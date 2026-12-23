@@ -7446,11 +7446,19 @@ describe('the ear turns with the camera (#1324)', () => {
         assert.ok(entry !== undefined && entry.bearing !== undefined, 'the contact has a bearing');
         return panFor(ResolutionTier.Track, entry.bearing);
       };
-      assert.ok(panAt(0) > 0.8, 'facing the top of the map, east is right');
-      assert.ok(panAt(180) < -0.8, 'turned round, east is drawn left and sounds left');
+      assert.ok(panAt(0) > 0.7, 'facing the top of the map, east is right');
+      assert.ok(panAt(180) < -0.7, 'turned round, east is drawn left and sounds left');
       // A quarter turn is the case that pins which way the yaw runs: a turned
       // and an unturned sign agree at 0 and 180 for a contact due east.
-      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.8, 'a quarter turn: south is drawn left');
+      assert.ok(panAt(90, { x: 2000, y: 2600 }) < -0.7, 'a quarter turn: south is drawn left');
+      // How far across the picture, and not merely which side of it. The ear is
+      // the camera's focus, so a contact the player had just centred used to be
+      // hard in one ear, and crossing the middle by a hull's length swung it to
+      // the other (#2229).
+      const nearly = panAt(0, { x: 2020, y: 2000 });
+      assert.ok(Math.abs(nearly) < 0.1, `drawn in the middle, it sounded at ${nearly}`);
+      const edge = panAt(0, { x: 4000, y: 2000 });
+      assert.ok(edge > 0.95, `drawn off the side of the screen, it sounded at ${edge}`);
     } finally {
       world.teardown();
     }
@@ -7473,8 +7481,9 @@ describe('the ear turns with the camera (#1324)', () => {
       const template = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
       const own = cannedSnapshot().units[0]!;
       let tick = 1000;
-      const returnPan = (yawDeg: number, dx: number, dy: number): number => {
-        probes.__perspectiveCamera(2000, 2000, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
+      let sounded = 0;
+      const returnPan = (yawDeg: number, dx: number, dy: number, from = own): number => {
+        probes.__perspectiveCamera(from.x, from.y, 1500, { yawDeg, pitchDeg: HOME_PITCH_DEG });
         world.frame(2);
         world.log.calls.length = 0;
         tick += 12;
@@ -7485,17 +7494,24 @@ describe('the ear turns with the camera (#1324)', () => {
         });
         const sent = world.log.calls.filter((call) => call.name === 'onSelfAudio').at(-1);
         assert.ok(sent !== undefined, 'the snapshot reached the mix');
-        // Picked out by its range: a ghost from an earlier snapshot is still
-        // tracked, and returns as well.
-        const echo = (sent.args[0] as SelfAudioFrame).returns.find(
-          (r) => Math.abs(r.rangeM - Math.hypot(dx, dy)) < 1e-6
-        );
-        assert.ok(echo !== undefined, 'the ping returned off the contact');
-        return echo.pan;
+        const { returns } = sent.args[0] as SelfAudioFrame;
+        assert.equal(returns.length, 1, 'one contact answered, and one contact was there');
+        assert.ok(Math.abs(returns[0]!.rangeM - Math.hypot(dx, dy)) < 1e-6, 'ranged from the hull');
+        const heard = world.log.calls.filter((call) => call.name === 'onContactAudio').at(-1);
+        const entry = (heard!.args[0] as ContactAudioFrame).entries.find((e) => e.id === 7777);
+        sounded = panFor(ResolutionTier.Track, entry!.bearing);
+        return returns[0]!.pan;
       };
-      assert.ok(returnPan(0, 600, 0) > 0.8, 'facing the top of the map, east returns right');
-      assert.ok(returnPan(180, 600, 0) < -0.8, 'turned round, east returns left');
-      assert.ok(returnPan(90, 0, 650) < -0.8, 'a quarter turn: south returns left');
+      assert.ok(returnPan(0, 600, 0) > 0.7, 'facing the top of the map, east returns right');
+      assert.ok(returnPan(180, 600, 0) < -0.7, 'turned round, east returns left');
+      assert.ok(returnPan(90, 0, 650) < -0.7, 'a quarter turn: south returns left');
+      // Wherever the camera is, a contact and its echo are one thing in one
+      // place. Panned from the hull, one east of it and left of the middle of the
+      // screen answered in the right ear and sounded in the left (#2229).
+      const away = { ...own, x: own.x + 1200, y: own.y + 300 };
+      const echo = returnPan(0, 600, 0, away);
+      assert.ok(echo < 0, 'the contact is drawn on the left');
+      assert.ok(Math.abs(echo - sounded) < 1e-6, `the echo at ${echo}, its contact at ${sounded}`);
     } finally {
       world.teardown();
     }

@@ -51,6 +51,7 @@ import {
 import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headlessAudio.ts';
 import { StubClient, StubRoom, stubCallbacks } from './support/colyseusStub.ts';
 import { cannedMap, cannedNodes, cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
+import { LEAVE_S } from '../src/audio/engine.ts';
 import { GameCanvas, type GameCanvasProps } from '../src/game/GameCanvas.tsx';
 import { heldUiScale, panelType } from '../src/game/uiScale.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
@@ -174,9 +175,9 @@ async function mount(
       await act(async () => {
         tree.unmount();
       });
-      // `audio.destroy()` is fired and not awaited by the effect's cleanup —
-      // React cleanups are synchronous — so the device closes a microtask
-      // later. Flushing here is what lets a test assert it actually did.
+      // React cleanups are synchronous, so everything the effect let go of
+      // finishes going in turns of its own. The mix takes longest, since it
+      // fades before its device closes: `wentQuiet` waits for that one.
       await act(async () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
       });
@@ -195,6 +196,11 @@ async function mount(
 async function firstGesture(world: Mounted): Promise<void> {
   dispatchWindow('pointerdown', {});
   await world.settle();
+}
+
+/** Wait out the fade a match leaves on, after which its device is closed. */
+async function wentQuiet(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, LEAVE_S * 1000 + 50));
 }
 
 /** Hand the shell a whole match, the way the room does on join. */
@@ -477,6 +483,28 @@ describe('the shell: what it wires to what', () => {
       );
     } finally {
       await world.unmount();
+    }
+  });
+
+  it('sounds from the start on a page its player has already touched (#2229)', async () => {
+    // The click that opened the match is a gesture, and it is over before the
+    // match is on screen. Waiting for another, a player who sat and listened to
+    // a mission heard none of it, and its first lines all at once on a click.
+    Object.defineProperty(globalThis.navigator, 'userActivation', {
+      configurable: true,
+      value: { hasBeenActive: true, isActive: false },
+    });
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      const g = globalThis as unknown as { window: { __audioProbe: () => { state: string } } };
+      assert.equal(g.window.__audioProbe().state, 'running');
+    } finally {
+      await world.unmount();
+      Object.defineProperty(globalThis.navigator, 'userActivation', {
+        configurable: true,
+        value: undefined,
+      });
     }
   });
 
@@ -985,6 +1013,7 @@ describe('the shell: the persistent world view', () => {
     await world.unmount();
 
     assert.equal(host.childNodes.length, 0, 'the canvas left the old host');
+    await wentQuiet();
     assert.equal(audioContext.state, 'closed', 'the mix closed its device');
     assert.equal(world.hosts.get('game-host')?.listenerCount(), 0, 'no HUD listener survived');
     const before = world.gl.ledger.frames;
@@ -1503,6 +1532,7 @@ describe('the shell: leaving', () => {
     assert.equal(world.app.destroyed, true, 'the chart was destroyed');
     assert.equal(world.gl.disposed, true, 'the GL renderer was disposed');
     assert.equal(world.room.left, true, 'the seat was given up');
+    await wentQuiet();
     assert.equal(audioContext.state, 'closed', 'and the audio device was released');
     assert.equal(g.window.__perspectiveProbe, undefined, 'the conn probe was removed');
     assert.equal(world.hosts.get('game-host')?.listenerCount(), 0, 'no listener outlived it');

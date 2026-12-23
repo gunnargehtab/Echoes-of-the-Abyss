@@ -1,16 +1,28 @@
 /**
  * Which contacts get a voice, and which one loses it.
  *
- * docs/audio-direction.md §12 caps the contact bus at 24 simultaneous voices:
- * "beyond this the low band turns to mud and nothing is legible". The mix is
- * the game's primary information channel, so running out of voices is not a
- * performance concern that degrades quality — it is an *information* concern
- * that decides what the player is told.
+ * docs/audio-direction.md §12 caps the contact bus: "beyond this the low band
+ * turns to mud and nothing is legible". The mix is the game's primary
+ * information channel, so running out of voices is not a performance concern
+ * that degrades quality — it is an *information* concern that decides what the
+ * player is told.
  *
- * Hence the stealing order, and hence the exemption: **a Tier-4 track is never
- * stolen.** It is the only exact information the player has, and losing it to
- * a crowd of distant Tier-1 smears would be the mix lying by omission at
- * exactly the moment precision matters most.
+ * **And it is the ordinary case, not the limit of it** (#2229). A skirmish
+ * tracks some twenty contacts from its first minutes to its last, creatures
+ * most of them, so what this file decides is what a match sounds like. It used
+ * to hold 24, in the order they came, and one first detection in five was
+ * refused a voice because something older had it: the log said HEARD and
+ * nothing had been.
+ *
+ * So the order is by what the player is owed next. **News comes first**: a
+ * contact just heard, or just resolved further than it ever was, takes a voice
+ * from anything that is not news itself, and gives it back to nobody in
+ * particular as it ages. Echoes of what has gone give way to what is there, and
+ * are never given a voice they did not already have: an echo is the end of a
+ * sound, and one nobody heard the start of is a contact announced on leaving.
+ * Under both of those the old order stands, lowest tier first, and **a Tier-4
+ * track is stolen only for news**: it is the only exact information the player
+ * has, and it is on the screen, exactly.
  *
  * Deliberately pure — no AudioContext, no nodes, no timers. The policy is the
  * part that has to be right, so it is the part that is unit-testable.
@@ -19,7 +31,10 @@
 import { ResolutionTier } from '@echoes/shared';
 
 /** SPEC — docs/audio-direction.md §12. */
-export const MAX_CONTACT_VOICES = 24;
+export const MAX_CONTACT_VOICES = 8;
+
+/** Below this freshness a contact is an echo of itself, and a live one may have its voice. */
+const LIVE = 0.98;
 
 export interface VoiceRequest {
   /** Opaque per-observer contact handle. Stable for as long as the contact is. */
@@ -29,6 +44,8 @@ export interface VoiceRequest {
   gain: number;
   /** Echo tick this contact was resolved on; the age tie-break. */
   tick: number;
+  /** Whether the contact is news — `ContactMixer` says what counts. Absent is not. */
+  news?: boolean;
 }
 
 export interface Voice extends VoiceRequest {
@@ -80,8 +97,10 @@ export class VoiceAllocator {
       existing.tier = request.tier;
       existing.gain = request.gain;
       existing.tick = request.tick;
+      existing.news = request.news;
       return { voice: existing, stolen: null };
     }
+    if (request.gain < LIVE && request.news !== true) return { voice: null, stolen: null };
 
     let slot = this.freeSlots.pop();
     let stolen: Voice | null = null;
@@ -118,27 +137,37 @@ export class VoiceAllocator {
   /**
    * Which voice to steal for `incoming`, or null if none may be taken.
    *
-   * Order, from docs/audio-direction.md §12: lowest tier first, then oldest,
-   * then quietest. A Tier-4 track is excluded outright, and a candidate must
-   * rank strictly below the incoming contact — otherwise a stream of distant
-   * Tier-1 contacts would churn the bus, each evicting the last, and the
-   * player would hear a mix that never settles.
+   * Order, from docs/audio-direction.md §12: echoes first, then the lowest
+   * tier, then the oldest, then the quietest. Which of them may be taken at all
+   * is `yields`, and a candidate has to rank below the incoming contact by
+   * something that lasts — otherwise a stream of distant Tier-1 contacts would
+   * churn the bus, each evicting the last, and the player would hear a mix that
+   * never settles.
    */
   private victim(incoming: VoiceRequest): Voice | null {
     let best: Voice | null = null;
 
     for (const voice of this.voices.values()) {
-      if (voice.tier >= ResolutionTier.Track) continue;
-      if (voice.tier >= incoming.tier) continue;
-
+      if (!this.yields(voice, incoming)) continue;
       if (best === null || this.ranksLower(voice, best)) best = voice;
     }
 
     return best;
   }
 
+  /** Whether `voice` may be taken for `incoming`. */
+  private yields(voice: Voice, incoming: VoiceRequest): boolean {
+    if (incoming.news === true) return voice.news !== true;
+    if (voice.news === true) return false;
+    // Nothing asks for a voice as an echo, so giving one up to something live is
+    // a change the bus makes once.
+    if (voice.gain < LIVE && voice.tier <= incoming.tier) return true;
+    return voice.tier < ResolutionTier.Track && voice.tier < incoming.tier;
+  }
+
   /** True when `a` is a better victim than `b`. */
   private ranksLower(a: Voice, b: Voice): boolean {
+    if (a.gain < LIVE !== b.gain < LIVE) return a.gain < LIVE;
     if (a.tier !== b.tier) return a.tier < b.tier;
     // Oldest = smallest tick.
     if (a.tick !== b.tick) return a.tick < b.tick;

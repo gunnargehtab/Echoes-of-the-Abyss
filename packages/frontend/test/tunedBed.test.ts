@@ -61,14 +61,13 @@ describe('the Fields ring at a fifth', () => {
     assert.equal(half.root, TUNED.CEILING / 2);
   });
 
-  it('sits under the residue, which sits under contacts', () => {
-    // §6 puts the mark bed 6 dB under the live contact bus; this puts the
-    // water another 6 dB under that. Both halves as one assertion, so a change
-    // to either ceiling has to face the ordering.
-    const MARK_CEILING = 0.34;
-    const ratio = MARK_CEILING / TUNED.CEILING;
-    assert.ok(Math.abs(20 * Math.log10(ratio) - 6) < 0.2, 'the bed is not 6 dB under the marks');
-    assert.equal(TUNED.CORRIDOR_CEILING, MARK_CEILING);
+  it('sets the corridor 6 dB over the water it is written on', () => {
+    // §9: "made louder". The step up is the one relation the ceilings can
+    // state between themselves. How the bed stands against the residue is a
+    // loudness and not a gain, since one is a sine and the other a band of
+    // noise, so it is read off rendered audio (tools/audio-meter).
+    const over = 20 * Math.log10(TUNED.CORRIDOR_CEILING / TUNED.CEILING);
+    assert.ok(Math.abs(over - 6) < 0.1, `the corridor sits ${over.toFixed(1)} dB over the bed`);
   });
 
   it('adds the chapter-house’s third only where the formation rises', () => {
@@ -232,24 +231,45 @@ describe('reading a corridor off what the wire carries', () => {
     assert.ok(Math.abs(corridorFrom(east, EAR, Math.PI / 2)!.pan) < 1e-9, 'a quarter turn: centre');
   });
 
-  it('picks the flattest line, then the nearest', () => {
-    // Three pairs in range. The failing one wins wherever it is: the question
-    // the sound answers is "is a line failing".
+  it('hears a failing line over a whole one that is nearer, then the nearest', () => {
+    // The question the sound answers is "is a line failing", so the one that is
+    // wins from further off.
     const nodes: TunedNode[] = [
       { x: 0, y: 0, hpFraction: 1 },
       { x: 400, y: 0, hpFraction: 1 },
-      { x: 4000, y: 0, hpFraction: 0.1 },
-      { x: 4400, y: 0, hpFraction: 0.1 },
+      { x: 2000, y: 0, hpFraction: 0.1 },
+      { x: 2400, y: 0, hpFraction: 0.1 },
     ];
     const reading = corridorFrom(nodes, EAR);
     assert.ok(reading !== null);
     assert.equal(reading.hpFraction, 0.1);
-    assert.equal(reading.rangeM, 4200);
+    assert.equal(reading.rangeM, 2200);
 
     // With nothing failing, the nearest wins.
     const healthy = nodes.map((n) => ({ ...n, hpFraction: 1 }));
     const near = corridorFrom(healthy, EAR);
     assert.ok(near !== null);
     assert.equal(near.rangeM, 200);
+
+    // And a scratch is not a failure: a line at 99% is as whole as any.
+    const scratched = nodes.map((n) => ({ ...n, hpFraction: n.hpFraction === 1 ? 1 : 0.99 }));
+    assert.equal(corridorFrom(scratched, EAR)?.rangeM, 200);
+  });
+
+  it('is not silenced here by a line failing out of earshot (#2229)', () => {
+    // §9 fades a corridor to nothing at four kilometres. A line past that is
+    // one nobody can hear, and choosing it for being the flattest played it at
+    // zero in place of the sound one standing beside the listener.
+    const reading = corridorFrom(
+      [
+        { x: 0, y: 0, hpFraction: 1 },
+        { x: 400, y: 0, hpFraction: 1 },
+        { x: TUNED.CORRIDOR_RANGE_M, y: 0, hpFraction: 0.1 },
+        { x: TUNED.CORRIDOR_RANGE_M + 400, y: 0, hpFraction: 0.1 },
+      ],
+      EAR
+    );
+    assert.equal(reading?.rangeM, 200);
+    assert.equal(reading?.hpFraction, 1);
   });
 });

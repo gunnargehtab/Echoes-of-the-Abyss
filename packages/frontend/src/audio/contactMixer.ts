@@ -23,6 +23,7 @@
  */
 
 import type { Biome, Faction, FaunaSpecies, OrdnanceKind, ResolutionTier } from '@echoes/shared';
+import { SIM } from '@echoes/shared';
 import type { VoiceInputs } from './contactVoice.ts';
 import type { VoiceAllocator } from './voiceAllocator.ts';
 import type { BusRung } from './precedence.ts';
@@ -68,6 +69,13 @@ export interface ContactAudioEntry {
   bearing?: number;
   /** Range in metres. Absent at Tier 1 — the server sent no position. */
   rangeM?: number;
+  /** Seconds until the player's own ping hears this contact answer, on the tick it goes out. */
+  echoDelayS?: number;
+  /**
+   * This is the tick the contact was acquired on: the renderer's call, because
+   * its brackets close on the same one and the two are one event (§3, §11).
+   */
+  acquired?: boolean;
 }
 
 export interface ContactAudioFrame {
@@ -76,10 +84,53 @@ export interface ContactAudioFrame {
   entries: ContactAudioEntry[];
 }
 
+/**
+ * How long a contact stays news, seconds — §13. TUNABLE.
+ *
+ * Long enough for its first two thumps to be heard with the water held back,
+ * and short enough that the water is back before the next contact, which in a
+ * skirmish is about six seconds away.
+ */
+export const NEWS_S = 2.5;
+
+/**
+ * Seconds from one arrival to the next where several land on one tick. TUNABLE.
+ *
+ * A ping, or a match's first snapshot, resolves everything at once, and said at
+ * once it was one blow: seven contacts landing together measured 3 dB over the
+ * exposure strike, which §5 and §12 keep as the loudest event in the game
+ * (#2229). Said in turn they are heard as several, the one worth most first.
+ *
+ * Short enough that a full bus of them (`MAX_CONTACT_VOICES`) is through inside
+ * the 400 ms a minimap mark takes to arrive, so §2 holds for the last of them.
+ */
+export const ARRIVAL_GAP_S = 0.05;
+
+/**
+ * Seconds from one lock tone to the next where several are owed at once and no
+ * ping's echoes are there to space them. TUNABLE. The tone is short, and the same
+ * tone, so two of them closer than this are one tone twice as loud.
+ */
+export const LOCK_GAP_S = 0.12;
+
+/** A contact this faded that comes back is a contact coming back: ten seconds unheard. */
+const FADED = 0.5;
+
+/** What the mixer remembers of a contact between snapshots, voiced or not. */
+interface Remembered {
+  /** The furthest it has ever been resolved. */
+  best: ResolutionTier;
+  freshness: number;
+  /** Server tick it was last news on. */
+  newsTick: number;
+}
+
 /** What the mixer needs of a voice. Narrow on purpose, so tests can fake it. */
 export interface VoiceLike {
   update(inputs: VoiceInputs, now: number): void;
   stop(now: number): void;
+  /** What the voice costs the bus, in voices sounding without a break. */
+  readonly load: number;
 }
 
 export type VoiceFactory = (slot: number) => VoiceLike;
@@ -96,6 +147,9 @@ export type Spatialisation = 'stereo' | 'mono';
 
 export class ContactMixer {
   private readonly live = new Map<number, VoiceLike>();
+  private readonly known = new Map<number, Remembered>();
+  /** Audio-clock time the last piece of news stops being one. */
+  private newsUntil = 0;
   private spatialisation: Spatialisation = 'stereo';
   /**
    * Whether a classified contact is heard as *what it is* — §8's families,
@@ -124,30 +178,23 @@ export class ContactMixer {
   }
 
   /**
-   * This mixer's claim on the Precedence Law's chain — §2, §13.
+   * This mixer's claim on the Precedence Law's chain at `now` — §2, §13.
    *
-   * `'contact'` for exactly as long as a voice is on the bus, and that is the
-   * whole of the rule: §3 binds a voice to a contact "for as long as the
-   * contact is tracked, including its 20 s ghost decay", and §13's table is
-   * headed *while this sounds*. A looping voice sounds continuously, so the
-   * row applies continuously. It is not a transient the way an own cue is,
-   * and it is deliberately not modelled as one — a duck that expired while
-   * the contact it was making room for was still sounding would put the water
-   * back over the news.
+   * `'contact'` while a contact is **news**, and not for as long as one is
+   * tracked. §13 ducks a line for "a contact arriving mid-sentence" and §10
+   * ducks the score for "a new contact": an arrival, both times. Until #707 the
+   * row was claimed by nobody and ducked nothing. Since, it had been claimed by
+   * any voice at all, on the reasoning that a voice which sounds without a
+   * break is news without one, and in five counted skirmishes something was
+   * tracked in 99 ticks of every hundred (#2229). So the water, the score and
+   * the crew were each turned down for the whole of every match, and nothing
+   * could be heard to give way to a contact because all of it already had.
    *
-   * This getter exists because until #707 the `contact` row of `DUCK_TABLE`
-   * was unreachable: the engine folded only the self mixer's cue and a line
-   * being spoken, nothing ever named `contact` as the loudest rung, and so a
-   * live contact ducked nothing at all. §13's row was transcribed correctly
-   * and never applied — the same shape of fault as #661's two, a level the
-   * doc states with nothing in the graph making it true.
-   *
-   * Read off the allocator rather than the `live` map because the allocator
-   * is what actually decides a voice exists: a refused contact is tracked and
-   * drawn and has no voice, and a contact with no voice is not sounding.
+   * §6's margin does not lean on this any more either: `MARK_CEILING` holds it
+   * on its own, Silent Running included.
    */
-  get activeRung(): BusRung | null {
-    return this.allocator.size > 0 ? 'contact' : null;
+  rungAt(now: number): BusRung | null {
+    return now < this.newsUntil ? 'contact' : null;
   }
 
   setSpatialisation(mode: Spatialisation): void {
@@ -166,6 +213,13 @@ export class ContactMixer {
   /** Voices currently sounding. Exposed for the headless harness and tests. */
   get activeCount(): number {
     return this.live.size;
+  }
+
+  /** What the live voices cost the bus between them — `crowdGain`'s argument. */
+  get load(): number {
+    let sum = 0;
+    for (const voice of this.live.values()) sum += voice.load;
+    return sum;
   }
 
   /**
@@ -190,8 +244,23 @@ export class ContactMixer {
       this.live.delete(id);
       this.allocator.release(id);
     }
+    for (const id of [...this.known.keys()]) if (!present.has(id)) this.known.delete(id);
 
-    for (const entry of frame.entries) {
+    const heard = frame.entries.map((entry) => ({ entry, news: this.isNews(entry, frame.tick) }));
+    // Asked for in the order they are owed, so a slot that has come free goes to
+    // the contact worth most and not to the one the chart happened to list first.
+    heard.sort(
+      (a, b) =>
+        Number(b.news) - Number(a.news) ||
+        b.entry.tier - a.entry.tier ||
+        b.entry.freshness - a.entry.freshness ||
+        (a.entry.rangeM ?? Infinity) - (b.entry.rangeM ?? Infinity) ||
+        a.entry.id - b.entry.id
+    );
+
+    let arrivals = 0;
+    let locks = 0;
+    for (const { entry, news } of heard) {
       const result = this.allocator.allocate({
         contactId: entry.id,
         tier: entry.tier,
@@ -200,6 +269,7 @@ export class ContactMixer {
         // one already fading is the one the player is least owed.
         gain: entry.freshness,
         tick: frame.tick,
+        news,
       });
 
       if (result.stolen !== null) {
@@ -221,8 +291,52 @@ export class ContactMixer {
         this.live.set(entry.id, voice);
       }
 
-      voice.update(this.inputsFor(entry), now);
+      const inputs = this.inputsFor(entry);
+      if (this.known.get(entry.id)!.newsTick === frame.tick) {
+        inputs.breaksInS = arrivals++ * ARRIVAL_GAP_S;
+        this.newsUntil = now + NEWS_S;
+      }
+      // A ping finds everything in its radius on one tick, so each tone waits for
+      // its contact's echo: ahead of the sweep it gave the sweep's answer away.
+      if (entry.acquired === true) {
+        inputs.lockInS = entry.echoDelayS ?? locks++ * LOCK_GAP_S;
+      }
+      voice.update(inputs, now);
     }
+    if (this.live.size === 0) this.newsUntil = 0;
+  }
+
+  /**
+   * Note a picture nobody could hear, so that a hidden tab coming back is not
+   * told of everything it missed as though all of it had just happened.
+   */
+  miss(frame: ContactAudioFrame): void {
+    const present = new Set(frame.entries.map((entry) => entry.id));
+    for (const id of [...this.known.keys()]) if (!present.has(id)) this.known.delete(id);
+    for (const entry of frame.entries) this.isNews(entry, frame.tick);
+  }
+
+  /**
+   * Whether a contact is news on this tick, remembering what was known of it.
+   *
+   * Three things are: a contact never heard before, one resolved further than
+   * it ever has been, and one back from ten seconds of silence — §3, "the
+   * return of a sound that was dying is itself a warning". *Ever* is the word
+   * that matters. A contact at the edge of a tier crosses it four or five times
+   * a minute, and with twenty of them on the chart every crossing counted would
+   * be news without end, which is where this rule came in.
+   */
+  private isNews(entry: ContactAudioEntry, tick: number): boolean {
+    const known = this.known.get(entry.id);
+    if (known === undefined) {
+      this.known.set(entry.id, { best: entry.tier, freshness: entry.freshness, newsTick: tick });
+      return true;
+    }
+    const returned = known.freshness < FADED && entry.freshness > known.freshness;
+    if (entry.tier > known.best || returned) known.newsTick = tick;
+    if (entry.tier > known.best) known.best = entry.tier;
+    known.freshness = entry.freshness;
+    return tick - known.newsTick < NEWS_S * SIM.TICK_HZ;
   }
 
   /**
@@ -256,6 +370,8 @@ export class ContactMixer {
   clear(now: number): void {
     for (const voice of this.live.values()) voice.stop(now);
     this.live.clear();
+    this.known.clear();
+    this.newsUntil = 0;
     this.allocator.clear();
   }
 }

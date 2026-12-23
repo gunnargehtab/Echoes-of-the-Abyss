@@ -228,6 +228,7 @@ function recordingContext(): { context: AudioContext; scheduledHz: number[] } {
   const oscillator = () => {
     const { self, param } = node();
     self.frequency = param(true);
+    self.setPeriodicWave = () => undefined;
     return self;
   };
   const plain = () => {
@@ -245,6 +246,7 @@ function recordingContext(): { context: AudioContext; scheduledHz: number[] } {
     createBiquadFilter: plain,
     createBufferSource: plain,
     createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
+    createPeriodicWave: () => ({}),
   } as unknown as AudioContext;
   return { context, scheduledHz };
 }

@@ -8,7 +8,7 @@
  * send, the ducking so a contact is never buried under music.
  *
  *   AudioContext
- *   ├── musicBus ──► duck ──► trim ──┐
+ *   ├── musicBus  ──────────► trim ──┐
  *   ├── worldBus  ──────────► trim ──┤
  *   ├── contactBus ─────────► trim ──┤
  *   ├── speechBus ──────────► trim ──┼──► master ──► destination
@@ -30,11 +30,11 @@
  *
  * Two deliberate departures from §12, both recorded in the doc:
  *
- * 1. **The music sidechain is a measured duck, not a compressor sidechain.**
- *    Web Audio's DynamicsCompressorNode has no sidechain input — there is no
- *    way to key one node's compression from another's level. So the music bus
- *    carries a gain node driven from the contact bus's measured level, updated
- *    on the Echo tick. Same audible result, different mechanism.
+ * 1. **The music sidechain is the Precedence Law's, not a compressor's.** Web
+ *    Audio's DynamicsCompressorNode has no sidechain input — there is no way to
+ *    key one node's compression from another's level. What §10 wants of it is
+ *    that "a new contact ducks the score", and the mixer knows when a contact is
+ *    new, so the duck is `writeChain`'s row for one, on §10's attack.
  *
  * 2. **Voices are synthesised, not sampled.** The repository ships no audio
  *    assets, and sonar is unusually well suited to synthesis: tonal returns
@@ -45,9 +45,11 @@
 
 import { SIM, type EchoMarkKind, type MissionSpeaker, type MissionVoice } from '@echoes/shared';
 import { ContactMixer, type ContactAudioFrame, type Spatialisation } from './contactMixer.ts';
-import { ContactVoice, ensureNoiseBuffer } from './contactVoice.ts';
+import { ContactVoice } from './contactVoice.ts';
+import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
 import { TunedBed, tunedMixFor, type TunedInputs, type TunedMix } from './tunedBed.ts';
+import { WaterBed, waterMixFor } from './waterBed.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SelfMixer, type SelfAudioFrame } from './selfMixer.ts';
 import { playHail, readingSeconds } from './speechVoice.ts';
@@ -58,6 +60,8 @@ import {
   playBreakSilence,
   playExposure,
   playNotice,
+  playOwnGuns,
+  playRoutinePing,
   playPingReturn,
   playPingTransmit,
   playSourBite,
@@ -79,8 +83,26 @@ export const AUDIO_BUDGET_MS = 1;
  */
 export const MASTER_GAIN = 0.5;
 
-/** How far music ducks when the contact bus is busy, and how fast it recovers. */
-const DUCK = { FLOOR: 0.35, ATTACK_S: 0.08, RELEASE_S: 0.6 } as const;
+/**
+ * How the score gives way — §10: "a 4:1 ratio, 40 ms attack", as time
+ * constants. How far down is §13's table and nowhere else: it had been written
+ * twice, once there and once as a level measured off the contact bus, and
+ * applied both times took the score 19.6 dB down under anything tracked (#2229).
+ */
+const SCORE_DUCK = { ATTACK_S: 0.04 / 3, RELEASE_S: 0.6 } as const;
+
+/**
+ * How the player's own bed stands back for what shares its bus: §13's `self`
+ * cell under an exposure, and one step under any other cue of its own.
+ */
+const BED_UNDER = { EXPOSURE: duckFor('self', 'self-exposure'), CUE: 0.55 } as const;
+
+/**
+ * How long the plant and the score take to go once there is no fleet to follow,
+ * as a time constant: a machine winding down, not one switched off (§3, "A
+ * picture that stops is let go").
+ */
+const WIND_DOWN_S = 1.2;
 
 /**
  * SPEC — docs/audio-direction.md §12: "-18 LUFS integrated, -1 dBTP".
@@ -114,7 +136,8 @@ const DUCK = { FLOOR: 0.35, ATTACK_S: 0.08, RELEASE_S: 0.6 } as const;
  * So: a static soft-clip curve. It is exactly transparent below KNEE, bends
  * smoothly above it, and cannot exceed PEAK however hard it is driven. Every
  * engine renders it identically because it is arithmetic rather than a
- * behaviour, and it adds no latency, no gain, and nothing to pump.
+ * behaviour, and it adds no gain, nothing to pump, and 4 ms: the oversampling's
+ * own filters, which §2's 30 ms can spare.
  *
  * What it does not do is what a true look-ahead limiter would: the bend is
  * harmonic distortion rather than transparent gain reduction. That is the
@@ -126,8 +149,13 @@ const DUCK = { FLOOR: 0.35, ATTACK_S: 0.08, RELEASE_S: 0.6 } as const;
 const CEILING = {
   /** Linear. Below this the curve is the identity and the mix is untouched. */
   KNEE: 0.6,
-  /** -1 dBTP, as a linear peak. The curve approaches this and never passes it. */
-  PEAK: 0.891,
+  /**
+   * What the curve approaches and never passes, linear: -1.2 dB, for a true
+   * peak of -1. The curve is not the last thing to touch the signal. A shaper at
+   * 4x filters its output on the way back down, and the filter rings past the
+   * curve, by 1.7% on the worst case this graph can be asked for (#2229).
+   */
+  PEAK: 0.87,
   /**
    * Input range the curve covers, as a multiple of full scale.
    *
@@ -159,9 +187,8 @@ export function ceilingShape(level: number): number {
 
 /** The curve as a WaveShaperNode wants it: POINTS samples over [-RANGE, RANGE]. */
 export function ceilingCurve(): Float32Array<ArrayBuffer> {
-  // Allocated over an explicit ArrayBuffer for the same reason the analyser's
-  // read buffer is: the default Float32Array type admits a SharedArrayBuffer
-  // and `WaveShaperNode.curve` does not.
+  // Allocated over an explicit ArrayBuffer: the default Float32Array type
+  // admits a SharedArrayBuffer and `WaveShaperNode.curve` does not.
   const curve = new Float32Array(new ArrayBuffer(CEILING.POINTS * 4));
   const last = CEILING.POINTS - 1;
   for (let i = 0; i <= last; i++) {
@@ -171,7 +198,7 @@ export function ceilingCurve(): Float32Array<ArrayBuffer> {
 }
 
 /**
- * How far the contact bus comes down for carrying many voices at once (#663).
+ * How far the contact bus comes down for what it is carrying (#663).
  *
  * §12 budgets 24 simultaneous contact voices and says why: "beyond this the
  * low band turns to mud and nothing is legible". What it never said is what
@@ -184,11 +211,16 @@ export function ceilingCurve(): Float32Array<ArrayBuffer> {
  * dynamic range before the exposure strike gets there.
  *
  * So the bus holds roughly constant *power* as voices arrive rather than
- * constant amplitude per voice: 1/sqrt(n), which is the sum law for sources
+ * constant amplitude per voice: 1/sqrt(load), which is the sum law for sources
  * that are not in phase with each other. One contact is untouched — the
- * reference the per-voice levels were chosen against does not move — and the
- * whole 24-voice budget costs 13.8 dB, which is very close to what the same
- * measurement says twenty-four voices actually add.
+ * reference the per-voice levels were chosen against does not move — and
+ * twenty-four sounding without a break cost 13.8 dB, which is very close to
+ * what the same measurement says twenty-four such voices actually add.
+ *
+ * **The load is power and not a head count** (#2229). A thump sounds for a
+ * quarter of its period and a ghost fades to nothing, and charging each as a
+ * full voice turned a live contact down 9 dB under eight echoes of things that
+ * had left. `ContactVoice.load` says what each one really costs.
  *
  * **Every voice scales together**, so nothing about which contact is louder
  * than which changes, and §3's tier levels keep saying exactly what they said.
@@ -197,8 +229,8 @@ export function ceilingCurve(): Float32Array<ArrayBuffer> {
  * for, because that buries the one contact the player needed under the six
  * they did not.
  */
-export function crowdGain(voices: number): number {
-  return voices <= 1 ? 1 : 1 / Math.sqrt(voices);
+export function crowdGain(load: number): number {
+  return load <= 1 ? 1 : 1 / Math.sqrt(load);
 }
 
 /**
@@ -233,15 +265,16 @@ export const SELF_LOW_CUT_HZ = 60;
  * The low cut as a node — one definition, so the meter measures the bed
  * through the same filter the player hears it through.
  *
- * Q at Butterworth rather than the Web Audio default of 1, which would put a
- * 1 dB resonant lift at the corner: a filter added to take energy *out* of
- * that region has no business adding any back.
+ * Butterworth, so nothing at the corner is lifted: a filter added to take
+ * energy *out* of that region has no business adding any back. It did, for as
+ * long as `Q` was written as a ratio (`noise.ts`, BUTTERWORTH_DB): 1.7 dB at
+ * 88 Hz, on the loudest partial the plant has (#2229).
  */
 export function createSelfLowCut(context: AudioContext): BiquadFilterNode {
   const filter = context.createBiquadFilter();
   filter.type = 'highpass';
   filter.frequency.value = SELF_LOW_CUT_HZ;
-  filter.Q.value = Math.SQRT1_2;
+  filter.Q.value = BUTTERWORTH_DB;
   return filter;
 }
 
@@ -260,7 +293,12 @@ export function createSelfLowCut(context: AudioContext): BiquadFilterNode {
 export function createOutputChain(
   context: AudioContext,
   destination: AudioNode
-): { master: GainNode; ceiling: WaveShaperNode; speaker: SpeakerProfile } {
+): {
+  master: GainNode;
+  width: GainNode;
+  ceiling: WaveShaperNode;
+  speaker: SpeakerProfile;
+} {
   const headroom = context.createGain();
   headroom.gain.value = 1 / CEILING.RANGE;
   const ceiling = context.createWaveShaper();
@@ -274,10 +312,21 @@ export function createOutputChain(
   // with the fault #661 fixed.
   const speaker = createSpeakerProfile(context, headroom);
 
+  // §11's mono mode, made on the finished mix. A node told to be one channel
+  // sums whatever reaches it, so a sound with width and no position — the
+  // water's two sides, a partial's tail — is folded here along with anything
+  // written after this, where asking each of them to fold itself is a list
+  // somebody will forget to add to (#1329, #2229).
+  const width = context.createGain();
+  width.channelCountMode = 'explicit';
+  width.channelInterpretation = 'speakers';
+  width.channelCount = 2;
+  width.connect(speaker.input);
+
   const master = context.createGain();
   master.gain.value = MASTER_GAIN;
-  master.connect(speaker.input);
-  return { master, ceiling, speaker };
+  master.connect(width);
+  return { master, width, ceiling, speaker };
 }
 
 /** Decibels to linear gain — the settings screen speaks dB, the graph gain. */
@@ -307,6 +356,9 @@ export interface SpeechLine {
   text: string;
 }
 
+/** Seconds a match takes to go quiet on the way out of it. */
+export const LEAVE_S = 0.3;
+
 /** How the ramp of a user volume change is smoothed, in seconds. */
 const TRIM_RAMP_S = 0.03;
 
@@ -326,14 +378,10 @@ export class AudioEngine {
   private context: AudioContext | null = null;
   private buses: AudioBuses | null = null;
   private ceiling: WaveShaperNode | null = null;
-  private duckGain: GainNode | null = null;
-  private contactAnalyser: AnalyserNode | null = null;
-  /**
-   * Typed as backed by a plain ArrayBuffer rather than ArrayBufferLike:
-   * getFloatTimeDomainData refuses a SharedArrayBuffer-backed view, and the
-   * default Float32Array type is wide enough to include one.
-   */
-  private analyserBuffer = new Float32Array(new ArrayBuffer(0));
+  /** What the chain last asked of the score, so a change knows which way it goes. */
+  private scoreChain = 1;
+  /** The same, for the contact bus. */
+  private contactChain = 1;
 
   readonly voices = new VoiceAllocator(MAX_CONTACT_VOICES);
   private mixer: ContactMixer | null = null;
@@ -346,6 +394,8 @@ export class AudioEngine {
   private sourBed: SourBed | null = null;
   private markBed: MarkBed | null = null;
   private pendingMarks: Map<EchoMarkKind, number> | null = null;
+  /** The water itself, by biome (§9). Built and driven beside the tuned bed. */
+  private waterBed: WaterBed | null = null;
   private tunedBed: TunedBed | null = null;
   private pendingTuned: TunedInputs | null = null;
   /** The last mix the tuned bed was driven to — the harness's "does it ring". */
@@ -413,6 +463,8 @@ export class AudioEngine {
   private lastTickBuilt = 0;
   private detachLifecycle: (() => void) | null = null;
   private speaker: SpeakerProfile | null = null;
+  /** Where the finished mix is folded to one channel — see `createOutputChain`. */
+  private width: GainNode | null = null;
   /**
    * §11's speaker profile, held here and applied when the graph builds — the
    * graph is lazy, and settings load before the first gesture, exactly as the
@@ -420,11 +472,23 @@ export class AudioEngine {
    */
   private speakerProfile = false;
 
+  /**
+   * `'port'` is the shell's engine: the same buses, trims and output, and none
+   * of the match's layers behind them. The port plays one bed of its own on the
+   * music bus, and building the rest of the mix to stand silent under it cost a
+   * phone more than twice what the music did (#2229).
+   */
+  constructor(private readonly role: 'match' | 'port' = 'match') {}
+
+  /**
+   * Running, or one of the ways of not being. Only `running` is said of a
+   * context that runs: iOS has a state of its own for one a phone call took,
+   * and reading everything unfamiliar as fine is how it stayed taken (#2229).
+   */
   get state(): AudioEngineState {
     if (this.context === null) return 'idle';
-    if (this.context.state === 'suspended') return 'suspended';
-    if (this.context.state === 'closed') return 'unsupported';
-    return 'running';
+    if (this.context.state === 'running') return 'running';
+    return this.context.state === 'closed' ? 'unsupported' : 'suspended';
   }
 
   get worstTickCostMs(): number {
@@ -479,9 +543,11 @@ export class AudioEngine {
     // The output ceiling stands between master and the device, so every bus,
     // every trim and every one-shot is behind it — including the ones added
     // after this was written.
-    const { master, ceiling, speaker } = createOutputChain(context, context.destination);
+    const { master, width, ceiling, speaker } = createOutputChain(context, context.destination);
     this.ceiling = ceiling;
     this.speaker = speaker;
+    this.width = width;
+    width.channelCount = this.spatialisation === 'mono' ? 1 : 2;
     speaker.set(this.speakerProfile, context.currentTime);
     master.gain.value = MASTER_GAIN * this.masterVolume;
 
@@ -498,14 +564,9 @@ export class AudioEngine {
     const self = make();
     const ui = make();
 
-    // Music is the one bus that does not reach master directly: it passes
-    // through a duck so a contact is never buried under the score.
-    const duck = context.createGain();
-    duck.gain.value = 1;
-
     // User volume, one trim per bus, buffered values applied at build time.
-    // Music's trim sits after the duck so turning the score up cannot undo
-    // the Precedence Law's dip.
+    // Each sits after the bus gain the Precedence Law writes, so turning the
+    // score up cannot undo the dip under a contact.
     const trim = (bus: TrimBus): GainNode => {
       const node = context.createGain();
       node.gain.value = this.busTrims[bus];
@@ -521,7 +582,7 @@ export class AudioEngine {
       ui: trim('ui'),
     };
 
-    music.connect(duck).connect(this.trimNodes.music);
+    music.connect(this.trimNodes.music);
     world.connect(this.trimNodes.world);
     contact.connect(this.trimNodes.contact);
     // Speech has a trim like the rest and can be taken to zero with nothing
@@ -535,17 +596,13 @@ export class AudioEngine {
     self.connect(selfLowCut).connect(this.trimNodes.self);
     ui.connect(this.trimNodes.ui);
 
-    // Taps the contact bus to drive the duck. An analyser rather than a
-    // ScriptProcessor: this is measured once per Echo tick, not per sample.
-    const analyser = context.createAnalyser();
-    analyser.fftSize = 256;
-    contact.connect(analyser);
-    this.analyserBuffer = new Float32Array(new ArrayBuffer(analyser.fftSize * 4));
-
     this.buses = { music, world, contact, speech, self, ui, master };
     // Built here, at the unlock gesture, so the first contact of a match does
-    // not pay 44,100 samples of noise inside a 1 ms tick.
+    // not pay for eight seconds of noise inside a 1 ms tick.
     ensureNoiseBuffer(context);
+    this.attachLifecycle();
+    if (this.role === 'port') return;
+
     this.mixer = new ContactMixer(this.voices, () => {
       this.lastTickBuilt++;
       return new ContactVoice(context, contact);
@@ -561,6 +618,9 @@ export class AudioEngine {
     // residue does: it is the ocean, so §4's own-noise attenuation should make
     // a loud player deaf to the crystal exactly as it does to the past.
     this.tunedBed = new TunedBed(context, world);
+    // And the water both of them stand in, which is what the bus is *for*: §4
+    // opens it when the player goes quiet, and there has to be something there.
+    this.waterBed = new WaterBed(context, world);
 
     // The score is built here with every gain at zero and nothing started, and
     // begins on the first own-force frame — which the port's engine never
@@ -578,35 +638,36 @@ export class AudioEngine {
       bed: (mix, now) => bed.update(mix, now),
       sour: (mix, now) => sour.update(mix, now),
       sourBite: (at) => playSourBite(context, self, at),
-      world: (gain, now) => world.gain.setTargetAtTime(gain, now, 0.2),
+      world: (gain, now, rampS) => world.gain.setTargetAtTime(gain, now, rampS),
       transmit: (at) => playPingTransmit(context, self, at),
-      ret: (at, pan) => playPingReturn(context, self, at, this.heardPan(pan)),
+      routinePing: (at) => playRoutinePing(context, self, at),
+      ret: (at, pan, near) => playPingReturn(context, self, at, this.heardPan(pan), near),
+      ownGuns: (at, guns) => playOwnGuns(context, self, at, guns),
       exposure: (at, pan) => playExposure(context, self, at, this.heardPan(pan)),
       breakSilence: (at) => playBreakSilence(context, self, at),
       underFire: (at) => playUnderFire(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
-      notice: (at) => playNotice(context, ui, at),
+      notice: (at, lift) => playNotice(context, ui, at, lift),
     });
     this.mixer.setSpatialisation(this.spatialisation);
     this.mixer.setTimbre(this.contactTimbre);
-    this.duckGain = duck;
-    this.contactAnalyser = analyser;
-
-    this.attachLifecycle();
   }
 
   /**
-   * Resume after the first user gesture.
+   * Open the device, or open it again. `unlock.ts` says when it is asked.
    *
-   * Autoplay policy blocks a context created without one, and a game whose
-   * primary channel is audio cannot afford the player hunting for a mute
+   * Autoplay policy blocks a context created without a gesture, and a game
+   * whose primary channel is audio cannot afford the player hunting for a mute
    * button that is really a "start" button.
+   *
+   * A browser that will not open it yet may leave this pending rather than
+   * refuse, so a caller with something to do once it is open looks at `state`.
    */
   async unlock(): Promise<void> {
     this.start();
     if (this.context === null) return;
-    if (this.context.state === 'suspended') {
+    if (this.context.state !== 'running' && this.context.state !== 'closed') {
       try {
         await this.context.resume();
       } catch {
@@ -635,7 +696,7 @@ export class AudioEngine {
   }
 
   /**
-   * Per-Echo-tick work: update the duck from measured contact level.
+   * Per-Echo-tick work: apply whatever the snapshot brought.
    *
    * Called on the 5 Hz snapshot rather than per frame, because a contact's
    * *state* is aligned to the tick it actually arrives on — anything smoother
@@ -647,6 +708,10 @@ export class AudioEngine {
     const started = performance.now();
 
     this.lastTickBuilt = 0;
+    if (this.context?.state !== 'running') {
+      this.dropPending();
+      return;
+    }
     const mixer = this.mixer;
     const frame = this.pendingFrame;
     this.pendingFrame = null;
@@ -692,24 +757,30 @@ export class AudioEngine {
     // events of those buses and not of that one.
     this.writeChain();
 
-    const analyser = this.contactAnalyser;
-    const duck = this.duckGain;
-    const context = this.context;
-    if (analyser !== null && duck !== null && context !== null) {
-      analyser.getFloatTimeDomainData(this.analyserBuffer);
-      let peak = 0;
-      for (let i = 0; i < this.analyserBuffer.length; i++) {
-        const v = Math.abs(this.analyserBuffer[i]!);
-        if (v > peak) peak = v;
-      }
-      const target = peak > 0.02 ? DUCK.FLOOR : 1;
-      const ramp = target < duck.gain.value ? DUCK.ATTACK_S : DUCK.RELEASE_S;
-      duck.gain.setTargetAtTime(target, context.currentTime, ramp);
-    }
-
     const cost = performance.now() - started;
     this.lastTickMs = cost;
     if (cost > this.worstTickMs) this.worstTickMs = cost;
+  }
+
+  /**
+   * Let go of everything a tick would have voiced, unheard.
+   *
+   * A hidden tab suspends the context and holds its state (§12), and the
+   * snapshots keep coming. The clock they would be placed on is stopped, so
+   * everything placed on it lands on one instant: a player who looked away for
+   * five minutes came back to every strike, blow and line of those minutes at
+   * once (#2229). What is *state* is described again by the next snapshot, and
+   * what was an event is in the log, which is where §11 says to find it. The
+   * same holds before the device has been unlocked at all.
+   */
+  private dropPending(): void {
+    if (this.pendingSelf !== null) this.selfMixer?.miss(this.pendingSelf);
+    if (this.pendingFrame !== null) this.mixer?.miss(this.pendingFrame);
+    this.pendingFrame = null;
+    this.pendingMarks = null;
+    this.pendingTuned = null;
+    this.pendingSelf = null;
+    this.pendingSpeech = [];
   }
 
   /**
@@ -717,16 +788,14 @@ export class AudioEngine {
    * it also carries §4's own-noise attenuation, but it is written from here
    * like the others so every bus on the chain moves on the same tick.
    *
-   * Three independent claims now, not two. A line still being read while
-   * nothing else sounds ducks the score on its own; an own cue is the self
-   * mixer's; and a live contact is the contact mixer's — which until #707 was
-   * claimed by nobody, so `DUCK_TABLE`'s whole `contact` row was unreachable
-   * and a contact ducked neither the water nor the score. The rung written is
-   * the loudest of the three.
+   * Three independent claims, and the rung written is the loudest of them. A
+   * line still being read ducks the score on its own; an own cue is the self
+   * mixer's; and a contact that is news is the contact mixer's
+   * (`ContactMixer.rungAt`).
    *
-   * `releasePicture` writes it too: §13 ducks under a contact only while it
-   * sounds, so letting every voice go lifts the contact rung with them, as a
-   * frame that leaves every contact out does (#1326).
+   * `releasePicture` writes it too: with every voice let go there is no news,
+   * and the rung lifts with them, as it does on a frame that leaves every
+   * contact out (#1326).
    */
   private writeChain(): void {
     const buses = this.buses;
@@ -735,24 +804,37 @@ export class AudioEngine {
     const now = context.currentTime;
     const selfMixer = this.selfMixer;
     const speaking: BusRung | null = now < this.speechUntil ? 'speech' : null;
-    const contact = this.mixer?.activeRung ?? null;
-    const rung = louderRung(louderRung(selfMixer?.activeRung ?? null, speaking), contact);
+    const contact = this.mixer?.rungAt(now) ?? null;
+    const own = selfMixer?.activeRung ?? null;
+    const rung = louderRung(louderRung(own, speaking), contact);
     // The world bus takes the contact rung but never the speech one: §13 puts
     // the world's cell under a line at 1 deliberately, and `applyChain` says
     // why folding it in would be wrong.
     selfMixer?.applyChain(contact, now);
+    // The bed is on the self bus and is not the self bus: §13 leaves the bus
+    // alone so the strike and the ping can ride it, and the bed is what they
+    // have to be heard over.
+    this.selfBed?.giveWay(
+      own === 'self-exposure' ? BED_UNDER.EXPOSURE : own === 'self' ? BED_UNDER.CUE : 1,
+      now
+    );
     // Two independent claims on the contact bus, and they multiply: what the
     // Precedence Law says should be quiet right now, and how much of the bus
     // the voices currently on it are entitled to between them. Same shape as
     // the world bus's pair in selfMixer, and for the same reason — a bus
     // written by whichever rule ran last is a bus with a bug in it.
-    buses.contact.gain.setTargetAtTime(
-      duckFor('contact', rung) * crowdGain(this.voices.size),
-      now,
-      0.15
-    );
+    const contacts = duckFor('contact', rung) * crowdGain(this.mixer?.load ?? 0);
+    // Down at once and up slowly. On one slow ramp both ways the bus was still
+    // open to the level of one voice while eight of them arrived on it.
+    buses.contact.gain.setTargetAtTime(contacts, now, contacts < this.contactChain ? 0.02 : 0.15);
+    this.contactChain = contacts;
     buses.speech.gain.setTargetAtTime(duckFor('speech', rung), now, 0.15);
-    buses.music.gain.setTargetAtTime(duckFor('music', rung), now, 0.25);
+    const score = duckFor('music', rung);
+    if (score !== this.scoreChain) {
+      const ramp = score < this.scoreChain ? SCORE_DUCK.ATTACK_S : SCORE_DUCK.RELEASE_S;
+      buses.music.gain.setTargetAtTime(score, now, ramp);
+      this.scoreChain = score;
+    }
   }
 
   /**
@@ -777,6 +859,11 @@ export class AudioEngine {
    * so the shell lets that one go as well; a reconnection's first snapshot
    * brings back whatever the chart still tracks.
    *
+   * The plant and the score go with it. Both follow the fleet's SIG, and no
+   * snapshot is coming to say what that is: a bed holding "full plant" under
+   * the result card, or through a dropped signal, is the mix sounding surer than
+   * the server is (§1). They wind down, and the water is what is left.
+   *
    * The tuned bed is not let go, only narrowed (#1332). The crystal and the
    * player's own corridor are true with nothing ticking, so they keep
    * sounding; a corridor read off tracked Spires is dropped, because its
@@ -790,6 +877,11 @@ export class AudioEngine {
     const context = this.context;
     if (context === null) return;
     this.mixer?.update({ tick: 0, entries: [] }, context.currentTime);
+    this.pendingSelf = null;
+    this.selfMixer?.letGo();
+    this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
+    this.sourBed?.update({ gain: 0, rateHz: 0, bleeding: false }, context.currentTime);
+    this.score?.windDown(context.currentTime, WIND_DOWN_S);
     this.markBed?.update(new Map(), context.currentTime);
     if (this.tunedBed !== null && tuned !== null) {
       this.driveTuned(
@@ -808,6 +900,7 @@ export class AudioEngine {
     this.lastTunedInputs = inputs;
     this.lastTuned = mix;
     tunedBed.update(mix, now);
+    this.waterBed?.update(waterMixFor(inputs.shares), now);
   }
 
   /** Hand the mix the residue the player can currently read (§6). */
@@ -864,14 +957,19 @@ export class AudioEngine {
   }
 
   /**
-   * Forget every line not yet hailed (#1333).
+   * Forget the last run: every line not yet hailed (#1333), and every hull it
+   * remembers being hit.
    *
-   * A rematch is a new run, and a line queued in the last one — before the
-   * first gesture opened the device, say — would otherwise be hailed by the
-   * rematch's first tick, under a log the shell has just cleared.
+   * A rematch is a new run, and a line queued in the last one would otherwise be
+   * hailed by the rematch's first tick, under a log the shell has just cleared.
+   * An engagement is timed in server ticks, and the rematch's start again from
+   * nothing, so a hull carrying a recycled id had its first knock swallowed as
+   * the tail of a fight from the match before (#2229).
    */
-  dropSpeech(): void {
+  forgetRun(): void {
     this.pendingSpeech = [];
+    this.pendingSelf = null;
+    this.selfMixer?.reset();
   }
 
   /** Hail every queued line now, holding the speech rung for the longest. */
@@ -930,10 +1028,15 @@ export class AudioEngine {
    * Safe because bearing is never audio-only: it is in the contact log and on
    * the sonar scope, so mono costs the convenience of hearing where something
    * is, never the fact of it.
+   *
+   * Twice over: every voice with a position is placed in the middle, so it
+   * keeps the level it was given, and the mix is then folded to one channel,
+   * which is what reaches the sounds that have width instead.
    */
   setSpatialisation(mode: Spatialisation): void {
     this.spatialisation = mode;
     this.mixer?.setSpatialisation(mode);
+    if (this.width !== null) this.width.channelCount = mode === 'mono' ? 1 : 2;
   }
 
   /**
@@ -1073,6 +1176,26 @@ export class AudioEngine {
     return context.currentTime + 1 / SIM.ECHO_HZ;
   }
 
+  /**
+   * Go out, then release the device — for a player leaving, where `destroy` is
+   * for a page that is going away.
+   *
+   * Closing a context mid-note is a click, and every return to the port used to
+   * end in one (#2229): `useMenuAudio` fades the port out on the way in, and the
+   * way back was cut off at whatever sample it had got to.
+   */
+  async leave(): Promise<void> {
+    const context = this.context;
+    const master = this.buses?.master.gain;
+    if (context !== null && master !== undefined && context.state === 'running') {
+      const now = context.currentTime;
+      master.cancelScheduledValues(now);
+      master.setTargetAtTime(0, now, LEAVE_S / 5);
+      await new Promise((resolve) => setTimeout(resolve, LEAVE_S * 1000));
+    }
+    await this.destroy();
+  }
+
   /** Stop everything and release the device. */
   async destroy(): Promise<void> {
     this.detachLifecycle?.();
@@ -1088,6 +1211,8 @@ export class AudioEngine {
     this.pendingMarks = null;
     this.tunedBed?.stop(this.context?.currentTime ?? 0);
     this.tunedBed = null;
+    this.waterBed?.stop(this.context?.currentTime ?? 0);
+    this.waterBed = null;
     this.pendingTuned = null;
     this.lastTuned = null;
     this.lastTunedInputs = null;
@@ -1107,8 +1232,9 @@ export class AudioEngine {
     this.buses = null;
     this.ceiling = null;
     this.speaker = null;
-    this.duckGain = null;
-    this.contactAnalyser = null;
+    this.width = null;
+    this.scoreChain = 1;
+    this.contactChain = 1;
     this.trimNodes = null;
     if (context !== null) {
       try {

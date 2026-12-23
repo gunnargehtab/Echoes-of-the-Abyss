@@ -17,6 +17,7 @@ import { VoiceAllocator } from '../src/audio/voiceAllocator.ts';
 class FakeVoice implements VoiceLike {
   readonly updates: VoiceInputs[] = [];
   stopped = false;
+  readonly load = 1;
   update(inputs: VoiceInputs): void {
     this.updates.push(inputs);
   }
@@ -88,8 +89,9 @@ describe('contact mixer', () => {
       0
     );
 
-    assert.equal(built[0]!.last.faction, undefined);
-    assert.equal(built[1]!.last.faction, Faction.Hadron);
+    const at = (tier: ResolutionTier) => built.find((voice) => voice.last.tier === tier)!;
+    assert.equal(at(ResolutionTier.Bearing).last.faction, undefined);
+    assert.equal(at(ResolutionTier.Classification).last.faction, Faction.Hadron);
   });
 
   it('withholds identity entirely while the timbre families are off', () => {

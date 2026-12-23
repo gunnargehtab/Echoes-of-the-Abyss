@@ -71,6 +71,9 @@
  * loud one running away. That is the trade, stated rather than hidden.
  */
 
+import { Layer } from './layer.ts';
+import { BUTTERWORTH_DB } from './noise.ts';
+
 /**
  * The profile's fixed numbers. TUNABLE — §11 specifies the *behaviour* and the
  * band to preserve, and pins none of these.
@@ -156,8 +159,14 @@ export const SPEAKER_PROFILE = {
    * which is the recoverable direction, and with LIFT carrying the level a
    * gentle drive no longer manufactures, SIG 10 stays at -47.8 LUFS — above
    * the -51.5 that ruled out a gentle drive the first time.
+   *
+   * **Written here as 8, and it is the same sound** (#2229). A shaper reads its
+   * curve over an input of ±1, the curves here cover ±RANGE, and nothing scaled
+   * one to the other, so every drive in the paragraphs above rendered at twice
+   * its figure and the knee below at half of its own. The pre-gain is there now
+   * and the figures are the ones that were heard: 8 is what the player chose.
    */
-  DRIVE: 4,
+  DRIVE: 8,
   EVEN: 0.45,
 
   /**
@@ -182,8 +191,8 @@ export const SPEAKER_PROFILE = {
    * the range before the ceiling has anything to catch. Asymptotic to the same
    * -1 dBTP, so the profile can never be the reason the output clips.
    */
-  KNEE: 0.35,
-  PEAK: 0.891,
+  KNEE: 0.175,
+  PEAK: 0.4455,
 
   /**
    * Output trim, linear. Applied after the knee, so the knee still has
@@ -209,7 +218,7 @@ export const SPEAKER_PROFILE = {
    * volume and §11's +12 dB contact boost; too loud has this issue filed three
    * times.
    */
-  TRIM: 0.0496,
+  TRIM: 0.19,
 
   /**
    * A high shelf on the direct path, Hz and dB: where the score lives (§10,
@@ -330,7 +339,7 @@ function cascade(
     const section = context.createBiquadFilter();
     section.type = type;
     section.frequency.value = hz;
-    section.Q.value = Math.SQRT1_2;
+    section.Q.value = BUTTERWORTH_DB;
     if (first === null) first = section;
     else last!.connect(section);
     last = section;
@@ -345,9 +354,10 @@ export interface SpeakerProfile {
   /**
    * Turn the profile on or off, ramped.
    *
-   * A cross-fade between two always-built paths rather than a rewiring,
-   * because a player may flip this mid-match and a graph edge added or removed
-   * under a running mix is a click at best.
+   * A cross-fade between two paths rather than a switch, because a player may
+   * flip this mid-match and a graph edge added or removed under a running mix is
+   * a click at best. So each path is in the graph only while it can be heard,
+   * and it is joined and parted while its own level is nothing.
    */
   set(on: boolean, now: number): void;
 }
@@ -359,8 +369,10 @@ const SWITCH_S = 0.12;
  * Build the profile between `destination` and whatever feeds the returned
  * input.
  *
- * Both the profile chain and a plain bypass are built and both stay connected;
- * `set` moves the level between them.
+ * Both the profile chain and a plain bypass are built, and `set` moves the
+ * level between them. The profile is two shapers at four times the rate and
+ * nine filters, and wired up regardless it was 44% of what a quiet mix asked of
+ * the audio thread, on every machine that will never turn it on (#2229).
  */
 export function createSpeakerProfile(
   context: AudioContext,
@@ -369,13 +381,12 @@ export function createSpeakerProfile(
   const input = context.createGain();
 
   // --- the plain mix, for when the profile is off ---------------------------
-  const bypass = context.createGain();
-  bypass.gain.value = 1;
-  input.connect(bypass).connect(destination);
+  const bypass = new Layer(context, destination);
+  input.connect(bypass.level);
+  bypass.aim(1, context.currentTime, 0);
 
   // --- the profile ----------------------------------------------------------
-  const profile = context.createGain();
-  profile.gain.value = 0;
+  const profile = new Layer(context, destination);
 
   const summed = context.createGain();
   summed.gain.value = 1;
@@ -396,6 +407,14 @@ export function createSpeakerProfile(
   // speaker can actually radiate.
   const read = cascade(context, 'lowpass', SPEAKER_PROFILE.READ_HZ);
 
+  // Both curves cover ±RANGE and a shaper reads its curve over ±1, so each is
+  // fed through 1/RANGE, exactly as the output ceiling is (engine.ts).
+  const intoCurve = (): GainNode => {
+    const scale = context.createGain();
+    scale.gain.value = 1 / SPEAKER_PROFILE.RANGE;
+    return scale;
+  };
+
   const generator = context.createWaveShaper();
   generator.curve = harmonicCurve();
   generator.oversample = '4x';
@@ -406,7 +425,7 @@ export function createSpeakerProfile(
   lift.gain.value = SPEAKER_PROFILE.LIFT;
 
   input.connect(read.input);
-  read.output.connect(generator).connect(keep.input);
+  read.output.connect(intoCurve()).connect(generator).connect(keep.input);
   keep.output.connect(lift).connect(summed);
 
   // The static knee, then the trim — in that order, because a trim ahead of
@@ -420,13 +439,13 @@ export function createSpeakerProfile(
   const trim = context.createGain();
   trim.gain.value = SPEAKER_PROFILE.TRIM;
 
-  summed.connect(compress).connect(trim).connect(profile).connect(destination);
+  summed.connect(intoCurve()).connect(compress).connect(trim).connect(profile.level);
 
   return {
     input,
     set(on: boolean, now: number): void {
-      profile.gain.setTargetAtTime(on ? 1 : 0, now, SWITCH_S / 3);
-      bypass.gain.setTargetAtTime(on ? 0 : 1, now, SWITCH_S / 3);
+      profile.aim(on ? 1 : 0, now, SWITCH_S / 3);
+      bypass.aim(on ? 0 : 1, now, SWITCH_S / 3);
     },
   };
 }

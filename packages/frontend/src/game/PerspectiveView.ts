@@ -2973,6 +2973,11 @@ export class PerspectiveView {
     return this.flight;
   }
 
+  /** How far the camera stands from its focus, metres. The mix raises the ear by a share of it. */
+  get distanceM(): number {
+    return this.distance;
+  }
+
   /**
    * Enter flight where the camera is drawn (docs/free-water-slice.md §6): its
    * orientation kept, the eye moved only if it is out of legal water. Since

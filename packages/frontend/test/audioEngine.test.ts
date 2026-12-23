@@ -9,9 +9,9 @@
  *
  * It has one now (test/support/headlessAudio.ts), and it is a full model
  * rather than a shrug: nodes record their edges and parameters record their
- * writes, so the questions this file asks — does music reach master through
- * the duck, did the score dip when a contact sounded, did a voice get reused —
- * have real answers.
+ * writes, so the questions this file asks — does every bus reach master through
+ * its trim, did the score dip for a new contact, did a voice get reused — have
+ * real answers.
  *
  * The budget is asserted as **counted work**, never as milliseconds.
  * `AUDIO_BUDGET_MS = 1` is a wall-clock spec number, and a wall-clock maximum
@@ -43,6 +43,8 @@ import {
   dbToGain,
   type TrimBus,
 } from '../src/audio/engine.ts';
+import { ARRIVAL_GAP_S, NEWS_S } from '../src/audio/contactMixer.ts';
+import { THUMP } from '../src/audio/contactVoice.ts';
 import { MAX_CONTACT_VOICES } from '../src/audio/voiceAllocator.ts';
 import { INTERFACE_CUE_GAP_S, INTERFACE_CUE_TAPS } from '../src/audio/interfaceCue.ts';
 import { duckFor } from '../src/audio/precedence.ts';
@@ -52,8 +54,6 @@ import { LAYER_LEVEL, PEDAL_LEVEL, SCORE_LAYERS, scoreMixFor } from '../src/audi
 import type { ContactAudioEntry, ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 
-/** SPEC — docs/audio-direction.md §12, transcribed from `engine.ts`'s DUCK. */
-const DUCK_FLOOR = 0.35;
 /** The master gain the -18 LUFS / -1 dBTP target fixes, from `engine.ts`. */
 const MASTER_GAIN = 0.5;
 
@@ -257,12 +257,8 @@ describe('the audio engine: a drive signature that breathes, and stays put', () 
    * same sound. The contact still sounds — the tier's thump, panned, at its
    * range — which is why this asserts on the bump and not on the voice.
    *
-   * Tier 3 rather than the Track the fixtures above use, and that is the
-   * load-bearing part: Track also fires the acquisition lock tone, which sets
-   * a value outright at 0.56 and so answers a level test on its own. At Tier 3
-   * the mechanism's pulse is the *only* thing in a voice that writes a value
-   * rather than ramping to one, so the count of those writes is the mechanism
-   * itself rather than a proxy for it.
+   * Tier 3 rather than the Track the fixtures above use, so that nothing an
+   * acquisition adds can be counted for either.
    */
   const atTierThree = (tick: number): ContactAudioFrame => ({
     tick,
@@ -279,11 +275,13 @@ describe('the audio engine: a drive signature that breathes, and stays put', () 
     ],
   });
 
+  /** How high each event took the voice: a strike steps to its peak, a thump swells to one. */
   function pulses(context: HeadlessAudioContext, from: number): number[] {
     return voiceGains(context, from).flatMap((gain) =>
       gain.gain.writes
-        .filter((write) => write.method === 'setValueAtTime')
+        .filter((write) => write.method === 'setValueAtTime' || write.method === 'linearRamp')
         .map((write) => write.value)
+        .filter((value) => value > 0.1)
     );
   }
 
@@ -298,15 +296,16 @@ describe('the audio engine: a drive signature that breathes, and stays put', () 
   }
 
   /**
-   * `contactVoice.ts`'s two bump peaks, restated so a change to either fails
-   * here: `DRIVE_LEVEL.THUMP * BUMP` and `DRIVE_LEVEL.CLASSIFIED * BUMP`.
+   * `contactVoice.ts`'s two peaks, restated so a change to either fails here:
+   * `DRIVE_LEVEL.THUMP_PEAK * NEWS`, since the first thump of a contact says it
+   * is news, and `DRIVE_LEVEL.CLASSIFIED * BUMP`.
    *
    * Both tiers pulse — §3 gives the unclassified thump an "irregular period
    * 1.2-2.5 s" of its own, and switching the families off must not take that
    * away — so a pulse existing says nothing. What separates them is *which*
    * level it is bumped from, and how often.
    */
-  const THUMP_PEAK = 0.35 * 1.6;
+  const THUMP_PEAK = 0.56 * 1.4;
   const CLASSIFIED_PEAK = 0.5 * 1.6;
 
   it('leaves a Tier-3 contact on the tier thump while the families are off', () => {
@@ -435,7 +434,7 @@ describe('the audio engine: the ceiling the device sees', () => {
 });
 
 describe('the audio engine: the graph it builds', () => {
-  it('routes every bus to master, and only music through the duck', () => {
+  it('routes every bus to master through its own trim', () => {
     const { engine, context } = boot();
     try {
       const graph = engine.graph;
@@ -449,7 +448,7 @@ describe('the audio engine: the graph it builds', () => {
       // low cut stands before its trim so the bed, the Lid and every self
       // one-shot are behind it (#663), and a user turning the self slider down
       // must not be able to route around it.
-      for (const bus of BUSES.filter((name) => name !== 'music')) {
+      for (const bus of BUSES) {
         const node = graph[bus] as unknown as StubAudioNode;
         const expected = bus === 'self' ? 3 : 2;
         assert.equal(hops(node, master), expected, `${bus} reaches master through its trim`);
@@ -472,13 +471,6 @@ describe('the audio engine: the graph it builds', () => {
           `${bus} is not low-cut — only the self bus is`
         );
       }
-      // Music is the one that does not: bus -> duck -> trim -> master, so the
-      // Precedence Law's dip cannot be undone by turning the score up.
-      assert.equal(
-        hops(graph.music as unknown as StubAudioNode, master),
-        3,
-        'music passes through the duck on its way to its trim'
-      );
       // Master reaches the device, and reaches it through the ceiling. The
       // hop count is deliberately not the assertion: §11's speaker profile
       // (#663) sits between the two, and a test counting edges would have to
@@ -487,7 +479,6 @@ describe('the audio engine: the graph it builds', () => {
       assert.ok(hops(master, context.destination) > 0, 'master does not reach the device');
       assert.ok(hops(master, ceiling) > 0, 'master does not reach the device through the ceiling');
       assert.equal(hops(ceiling, context.destination), 1, 'the ceiling is the last node');
-      assert.ok(context.analyser !== undefined, 'the contact bus is tapped by an analyser');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -607,7 +598,7 @@ describe('the audio engine: what a tick costs', () => {
     try {
       const theirs = { pan: -0.5, rangeM: 800, hpFraction: 0.9 };
       const mine = { pan: 0.75, rangeM: 2000, hpFraction: 1 };
-      const tracked = { crystal: 1, riseM: 0, corridor: theirs, ownCorridor: null };
+      const tracked = { shares: [], crystal: 1, riseM: 0, corridor: theirs, ownCorridor: null };
       engine.applyTuned(tracked);
       engine.onEchoTick();
       assert.ok(engine.tunedMix!.corridor > 0, 'the premise: a tracked corridor sounding');
@@ -628,7 +619,7 @@ describe('the audio engine: what a tick costs', () => {
 
       // A nearer tracked line outranks the player's own while ticks run; at a
       // drop the bed falls back to the player's own line, not to silence.
-      engine.applyTuned({ crystal: 1, riseM: 0, corridor: theirs, ownCorridor: mine });
+      engine.applyTuned({ shares: [], crystal: 1, riseM: 0, corridor: theirs, ownCorridor: mine });
       engine.onEchoTick();
       assert.equal(engine.tunedMix!.corridorPan, theirs.pan, 'the premise: the nearer line wins');
       engine.releasePicture();
@@ -664,16 +655,15 @@ describe('the audio engine: what a tick costs', () => {
   });
 
   it('holds the contact bus to a constant power as voices arrive', () => {
-    // The fault #663 found behind the two #661 fixed: §12 budgets 24 voices
-    // and said nothing about what they cost between them, so they simply
-    // summed. Measured at the bus, seven classified contacts peaked at
-    // +1.7 dBFS and twenty-four at +7.9 — a mix built to be bent back by its
-    // own safety limiter, with none of the headroom §12 reserves for the
-    // exposure strike left to reserve.
+    // The fault #663 found behind the two #661 fixed: §12 caps the voices and
+    // said nothing about what they cost between them, so they simply summed.
+    // Measured at the bus, seven classified contacts peaked at +1.7 dBFS — a
+    // mix built to be bent back by its own safety limiter, with none of the
+    // headroom §12 reserves for the exposure strike left to reserve.
     //
-    // Asserted as the law rather than as four numbers: one voice is the
-    // reference and is untouched, more voices are quieter, and the whole
-    // budget lands where the sum law for sources out of phase puts it.
+    // Asserted as the law rather than as four numbers: one voice sounding
+    // without a break is the reference and is untouched, more are quieter, and
+    // the whole budget lands where the sum law for sources out of phase puts it.
     assert.equal(crowdGain(0), 1, 'an empty bus is not attenuated');
     assert.equal(crowdGain(1), 1, 'one contact is the reference and does not move');
     for (let voices = 2; voices <= MAX_CONTACT_VOICES; voices++) {
@@ -683,22 +673,25 @@ describe('the audio engine: what a tick costs', () => {
       );
     }
     assert.ok(
-      Math.abs(20 * Math.log10(crowdGain(MAX_CONTACT_VOICES)) + 13.8) < 0.1,
-      'the full voice budget does not cost the 13.8 dB the sum law puts it at'
+      Math.abs(20 * Math.log10(crowdGain(MAX_CONTACT_VOICES)) + 9) < 0.1,
+      'the full voice budget does not cost the 9 dB the sum law puts it at'
     );
 
     // And the engine actually writes it, multiplied into the Precedence Law's
     // own claim rather than replacing it — the two are independent facts about
     // the same bus, exactly as they are on the world bus.
+    // And a thump is charged for the part of its period it sounds, not for the
+    // whole of it: a head count turned a live contact down under silence (#2229).
     const { engine } = boot();
     try {
       const contact = engine.graph!.contact as unknown as StubGainNode;
-      engine.applyContacts(contactFrame(9));
+      engine.applyContacts(contactFrame(MAX_CONTACT_VOICES + 1));
       engine.onEchoTick();
       const written = contact.gain.writes.at(-1);
       assert.ok(written !== undefined, 'the tick wrote nothing to the contact bus');
+      const expected = duckFor('contact', 'contact') * crowdGain(MAX_CONTACT_VOICES * THUMP.DUTY);
       assert.ok(
-        Math.abs(written.value - duckFor('contact', null) * crowdGain(9)) < 1e-9,
+        Math.abs(written.value - expected) < 1e-9,
         `the bus was written to ${written.value}, not the duck times the crowd gain`
       );
     } finally {
@@ -818,12 +811,13 @@ describe('the audio engine: the Precedence Law and the trims', () => {
   });
 
   it('holds §6 residue margin under Silent Running, which is where it broke', () => {
-    // §6: a mark is "always at least 6 dB below the live contact bus", and
-    // both `markBed.ts` and `tunedBed.ts` build their ceilings on that claim.
-    // It is asserted here as arithmetic across the *whole* chain rather than
-    // at nominal bus gains, because the place it failed was the product:
-    // Silent Running multiplies the world bus by 1.995 (§4's inversion) and
-    // the contact duck that should have paid for it was unreachable.
+    // §6: a mark is "always at least 6 dB below the live contact bus". It is
+    // asserted here as arithmetic across the *whole* chain rather than at
+    // nominal bus gains, because the place it failed was the product: Silent
+    // Running multiplies the world bus by 1.995 (§4's inversion), and nothing
+    // paid for it. *Always* has two halves since #2229, a contact that is news
+    // and ducks the water and one that is merely there and does not, and the
+    // ceiling has to hold the second on its own.
     //
     // The contact bus's reference is one voice: `crowdGain` deliberately holds
     // the bus at constant power as voices arrive (#663, asserted above), so
@@ -843,13 +837,12 @@ describe('the audio engine: the Precedence Law and the trims', () => {
         'the Silent Running inversion was lost — the water must still open up'
       );
 
-      const residue = worldGain * MARK_CEILING;
-      const contactBus = duckFor('contact', 'contact');
-      const marginDb = 20 * Math.log10(residue / contactBus);
-      assert.ok(
-        marginDb <= -6,
-        `residue sits ${marginDb.toFixed(2)} dB under the contact bus, not §6's 6`
-      );
+      const marginDb = (waterGain: number): number =>
+        20 * Math.log10((waterGain * MARK_CEILING) / duckFor('contact', 'contact'));
+      assert.ok(marginDb(worldGain) <= -6, `${marginDb(worldGain).toFixed(2)} dB, not §6's 6`);
+      // Held past being news, with the water open all the way.
+      const held = 20 * Math.log10(SILENT_MIX.WORLD_GAIN * MARK_CEILING);
+      assert.ok(held <= -6, `a known contact: residue ${held.toFixed(2)} dB under it, not 6`);
 
       // And the inversion itself is intact: going quiet still opens the water
       // by §4's full 6 dB, because the duck multiplies both sides of it.
@@ -866,23 +859,28 @@ describe('the audio engine: the Precedence Law and the trims', () => {
     }
   });
 
-  it('ducks the score from the measured contact level, and lets it back up', () => {
+  it('ducks the score once for a new contact, and lets it back up under an old one', () => {
+    // §10: "a new contact ducks the score". It was ducked twice, by §13's table
+    // and again by a level measured off the contact bus, and for as long as
+    // anything was tracked, which is all of a match: 19.6 dB down for the length
+    // of it (#2229).
     const { engine, context } = boot();
     try {
-      const duck = (engine.graph!.music as unknown as StubAudioNode).outputs[0] as StubGainNode;
-      const analyser = context.analyser!;
+      const music = engine.graph!.music as unknown as StubGainNode;
+      const down = music.outputs[0] as StubGainNode;
+      assert.equal(down.outputs[0], engine.graph!.master as unknown as StubAudioNode);
+      const hold = (tick: number): void => {
+        engine.applyContacts(contactFrame(1, tick));
+        engine.onEchoTick();
+        context.advance(1 / SIM.ECHO_HZ);
+      };
 
-      // `target` rather than `value`: the duck is a ramp, and what this test
-      // asks is where the engine aimed it, not how far it has travelled since
-      // the clock has not moved.
-      analyser.level = 0.6;
-      engine.onEchoTick();
-      assert.equal(duck.gain.target, DUCK_FLOOR, 'a busy contact bus dips the music');
-
-      analyser.level = 0;
-      engine.onEchoTick();
-      assert.equal(duck.gain.target, 1, 'and silence releases it');
-      assert.ok(analyser.reads >= 2, 'the level was measured, not assumed');
+      hold(100);
+      assert.equal(music.gain.target, duckFor('music', 'contact'), 'the new contact');
+      assert.ok(music.gain.writes.at(-1)!.timeConstant! <= 0.04 / 3 + 1e-9, '§10: 40 ms');
+      for (let i = 1; i <= NEWS_S * SIM.ECHO_HZ + 1; i++) hold(100 + i * 12);
+      assert.equal(music.gain.target, 1, 'the score stayed down under a contact already known');
+      assert.equal(down.gain.writes.length, 0, 'the trim is the user’s and nothing else writes it');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -1167,6 +1165,7 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
   function pansHeard(mode: 'mono' | 'stereo'): number[] {
     const { engine, context } = boot();
     try {
+      const built = context.nodes.length;
       engine.setSpatialisation(mode);
       engine.applySelf(
         selfFrame({
@@ -1176,14 +1175,18 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
         })
       );
       engine.applyTuned({
+        shares: [],
         crystal: 1,
         riseM: 0,
         corridor: { pan: 1, rangeM: 400, hpFraction: 1 },
         ownCorridor: null,
       });
       engine.onEchoTick();
+      // A position is written when a sound is placed. A pan set once, as the
+      // graph is built, is a side of something wide and claims no bearing.
       const pans = context.nodes
         .filter((node): node is StubStereoPannerNode => node instanceof StubStereoPannerNode)
+        .filter((panner) => context.nodes.indexOf(panner) >= built || panner.pan.writes.length > 0)
         .map((panner) => panner.pan.target);
       if (mode === 'mono') assert.equal(engine.tunedMix?.corridorPan, 0, 'the mix reports it');
       return pans;
@@ -1204,6 +1207,231 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
     const pans = pansHeard('mono');
     assert.equal(pans.length, 3, `one panner each, not ${pans.length}`);
     for (const pan of pans) assert.equal(pan, 0, `a voice sat at ${pan} in mono`);
+  });
+
+  it('folds the finished mix to one channel, so nothing with width gets past it', () => {
+    // The water's two sides and a partial's tail have no position to centre.
+    const { engine, context } = boot();
+    try {
+      const master = engine.graph!.master as unknown as StubAudioNode;
+      const fold = master.outputs[0]!;
+      assert.equal(master.outputs.length, 1, 'the mix leaves master by more than one way');
+      assert.equal(fold.channelCountMode, 'explicit');
+      assert.equal(fold.channelCount, 2);
+      engine.setSpatialisation('mono');
+      assert.equal(fold.channelCount, 1);
+      engine.setSpatialisation('stereo');
+      assert.equal(fold.channelCount, 2);
+      assert.ok(fold.reaches(context.destination));
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+});
+
+/**
+ * The device: got, lost and come back to (#2229).
+ *
+ * Every fault here was live with every test above green, because a stub context
+ * was born running, never refused and never stopped its clock.
+ */
+describe('the audio engine: a device that is not always there', () => {
+  const lit = (tick: number): SelfAudioFrame =>
+    selfFrame({
+      tick,
+      events: [{ kind: SelfEventKind.Exposed, unitId: tick, bearing: 0 }],
+      returns: [{ rangeM: 500, pan: 0 }],
+    });
+  const line = { voice: 'concern', speakerId: 'marr', text: 'Hold your depth.' } as const;
+
+  it('keeps nothing for later while the clock is stopped', async () => {
+    // §12 suspends a hidden tab and holds state, and the snapshots keep coming.
+    // Each strike and line was placed on a clock that was not moving, so all of
+    // them sounded together on the way back.
+    const { engine, context } = boot();
+    try {
+      engine.applySelf(selfFrame());
+      engine.applyContacts(contactFrame(2));
+      engine.onEchoTick();
+      await context.suspend();
+      context.resetLedger();
+      for (let i = 1; i <= 50; i++) {
+        engine.applySelf(lit(100 + i * 12));
+        engine.applyContacts(contactFrame(2 + (i % 5), 100 + i * 12));
+        engine.say(line, false);
+        engine.onEchoTick();
+      }
+      assert.equal(context.createdCount, 0, 'a hidden tab built sounds');
+      assert.equal(context.ledger.scheduled, 0, 'and wrote parameters on a stopped clock');
+
+      await context.resume();
+      engine.onEchoTick();
+      assert.equal(engine.speechCuesFired, 0, 'a line from while the tab was away');
+      assert.deepEqual(
+        Object.values(engine.selfCuesFired).reduce((a, b) => a + b, 0),
+        0,
+        `a strike from while the tab was away (${JSON.stringify(engine.selfCuesFired)})`
+      );
+      // And the next thing to happen is heard as it always was.
+      engine.applySelf(lit(1000));
+      engine.onEchoTick();
+      assert.ok(Object.values(engine.selfCuesFired).some((count) => count > 0));
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('says a device a call has taken is not running, and asks for it back', async () => {
+    const { engine, context } = boot();
+    try {
+      context.state = 'interrupted';
+      assert.equal(engine.state, 'suspended', 'iOS’s own word for it read as running');
+      await engine.unlock();
+      assert.equal(engine.state, 'running');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('runs the fleet and the score down with the picture (§3)', () => {
+    // No snapshot is coming to say how loud the fleet is, and the plant held at
+    // its last level under the result card: at SIG 80, the loudest continuous
+    // sound there is, for as long as the card stayed up.
+    const { engine } = boot();
+    try {
+      engine.applySelf(selfFrame({ fleetSig: 80 }));
+      engine.applyContacts(contactFrame(3));
+      engine.onEchoTick();
+      const self = engine.graph!.self as unknown as StubAudioNode;
+      const bed = self.inputs.flatMap((node) => node.inputs).filter((n) => n.kind === 'GainNode');
+      assert.ok(
+        bed.some((node) => (node as StubGainNode).gain.target > 0),
+        'the premise: the plant is running'
+      );
+      engine.releasePicture();
+      assert.ok(
+        bed.every((node) => (node as StubGainNode).gain.target === 0),
+        'the plant held on under the result'
+      );
+      const music = engine.graph!.music as unknown as StubGainNode;
+      assert.equal(music.gain.target, 1, 'and the score’s duck never lifted');
+      const speech = engine.graph!.speech as unknown as StubGainNode;
+      assert.equal(speech.gain.target, 1, 'nor the deciding line’s');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('lets a stopped voice out of the graph, delay loop and all', () => {
+    // A loop still wired to the bus is still rendered, so an hour's contacts
+    // were an hour's worth of voices the audio thread was paying for.
+    const { engine, context } = boot();
+    try {
+      const built = context.nodes.length;
+      const contact = engine.graph!.contact as unknown as StubAudioNode;
+      for (let tick = 0; tick < 10; tick++) {
+        engine.applyContacts({ tick: tick * 12, entries: [entry(tick + 1)] });
+        engine.onEchoTick();
+        context.advance(1 / SIM.ECHO_HZ);
+      }
+      engine.applyContacts({ tick: 200, entries: [] });
+      engine.onEchoTick();
+      assert.ok(contact.inputs.length > 0, 'the premise: a voice is still fading');
+      context.advance(2);
+      assert.equal(contact.inputs.length, 0, 'voices nobody can hear are still on the bus');
+      const loops = context.nodes
+        .slice(built)
+        .filter((node) => node.outputs.some((out) => out.reaches(node)));
+      assert.equal(loops.length, 0, 'a feedback loop outlived its voice');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('says a crowd that arrives at once one after another, the best known first', () => {
+    // A ping resolves everything in its radius on one tick. Built together the
+    // voices ran in step and struck as one, 3 dB over the exposure strike.
+    const { engine, context } = boot();
+    try {
+      const before = context.nodes.length;
+      const entries = [
+        entry(1, { tier: ResolutionTier.Contact, bearing: undefined, rangeM: undefined }),
+        entry(2, { tier: ResolutionTier.Track }),
+        entry(3),
+        entry(4, { tier: ResolutionTier.Classification }),
+      ];
+      engine.applyContacts({ tick: 100, entries });
+      engine.onEchoTick();
+      const voices = context.nodes
+        .slice(before)
+        .filter((node): node is StubOscillatorNode => node instanceof StubOscillatorNode)
+        .filter((osc) => osc.periodicWave !== null);
+      assert.equal(voices.length, entries.length);
+      const starts = new Set(voices.map((osc) => osc.startedAt));
+      assert.equal(starts.size, entries.length, 'voices built on one tick run in step');
+
+      const thumps = voices.map((osc) => {
+        const level = osc.outputs[0] as StubGainNode;
+        return level.gain.writes.find((write) => write.method === 'linearRamp')!.at;
+      });
+      for (let i = 1; i < thumps.length; i++) {
+        const gap = thumps[i]! - thumps[i - 1]!;
+        assert.ok(
+          Math.abs(gap - ARRIVAL_GAP_S) <= THUMP.SCATTER_S,
+          `arrival ${i} came ${(gap * 1000).toFixed(0)} ms after the last`
+        );
+      }
+      // The voices are built in the order they are owed, so the first is the track.
+      assert.ok(thumps[0]! <= 0.03 + THUMP.RISE_S, '§2: a voice is heard inside 30 ms');
+      const whole = (MAX_CONTACT_VOICES - 1) * ARRIVAL_GAP_S + THUMP.SCATTER_S;
+      assert.ok(whole < 0.4, '§2: a full bus of them is heard before the last mark is drawn');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('builds the port’s engine without the match behind it', () => {
+    const match = boot();
+    const inMatch = match.context.createdCount;
+    void match.engine.destroy();
+    const context = installHeadlessAudio();
+    const port = new AudioEngine('port');
+    try {
+      port.start();
+      assert.ok(
+        context.createdCount * 4 < inMatch,
+        `${context.createdCount} nodes for a menu, ${inMatch} for a match`
+      );
+      port.applySelf(selfFrame());
+      port.applyContacts(contactFrame(3));
+      port.onEchoTick();
+      port.releasePicture();
+      assert.equal(port.activeContactVoices, 0);
+      assert.equal(port.scoreBand, null);
+    } finally {
+      void port.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('goes out before it goes away', async () => {
+    const { engine, context } = boot();
+    const master = engine.graph!.master as unknown as StubGainNode;
+    try {
+      const leaving = engine.leave();
+      assert.equal(master.gain.target, 0, 'cut off mid-wave, which is a click');
+      assert.equal(context.state, 'running', 'the device went before the fade');
+      await leaving;
+      assert.equal(context.state, 'closed');
+    } finally {
+      uninstallHeadlessAudio();
+    }
   });
 });
 

@@ -1,0 +1,247 @@
+/**
+ * The water's own sound — docs/audio-direction.md §9, "The water itself".
+ *
+ * §12 has always drawn the world bus as "ambience, biome beds, fauna", and
+ * until #2229 it carried residue and crystal and nothing else: open water with
+ * nothing detected in it rendered as digital silence. That cost §4 its best
+ * moment. Silent Running "opens the world bus +6 dB ... the map audibly fills
+ * with things that were always there", and there was nothing there to fill it.
+ *
+ * So the ocean has a noise floor, and it is six floors, because §9's table is
+ * six waters. What it must not be is information the player could mistake for a
+ * contact, and four rules see to that:
+ *
+ * - **It stays out of 40–160 Hz.** §10 gives that band to contacts for good,
+ *   and a noise floor in it would be the mix masking its own primary channel.
+ * - **It has no onsets.** Everything that moves in it moves on a random walk
+ *   turning a few times a minute (`noise.ts`, `createDrift`): a swell arrives
+ *   the way weather does. §6's rule for residue, for §6's reason.
+ * - **It is wide and nowhere.** The two sides are different noise, which has no
+ *   direction to hear, where a pan would be a bearing nobody resolved. It is
+ *   also what makes §3's Tier-1 voice stand out: that one is mono, dead centre,
+ *   and now the only thing there.
+ * - **It says only what the chart already shows.** The shares it is mixed from
+ *   are the public terrain around the ear, the same sweep the tuned bed reads.
+ *
+ * It rides the world bus, so everything the bus does reaches it: your own noise
+ * drowns it (§4), a contact hushes it (§13), and going quiet brings it up.
+ *
+ * Everything here is pure except `WaterBed`, for the reason `tunedBed.ts` gives.
+ */
+
+import { Biome } from '@echoes/shared';
+import { Layer, perBlock } from './layer.ts';
+import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
+
+/** One water, as synthesis. TUNABLE throughout, except where §9 is quoted. */
+export interface WaterVoicing {
+  /** Level against open water, dB. §9 pins one: the vent's +12. */
+  levelDb: number;
+  /** Bottom of the body, Hz. Above the contact band, always. */
+  lowHz: number;
+  /** Middle of the body's fall, Hz. The sea is dull: it loses 6 dB an octave through here. */
+  fallHz: number;
+  /** A current moving through it: where it sits, how far it wanders, how narrow and how loud. */
+  current: { hz: number; spanHz: number; q: number; gain: number };
+  /** The slow rise and fall of the whole: how often it turns, a second, and how deep, 0-1. */
+  swell: { hz: number; depth: number };
+  /** Turbulence on top of the swell, where the water is being torn rather than moved. */
+  churn?: { hz: number; depth: number };
+  /** Grain above 2 kHz, linear. Absent where §9 has the water absorb it. */
+  air?: number;
+  /** A comb, for the waters §9 gives one: the delay, seconds, and how much comes back. */
+  comb?: { delayS: number; feedback: number };
+}
+
+export const WATER: Record<Biome, WaterVoicing> = {
+  // The reference. Neutral, slow, and mostly distance.
+  [Biome.OpenWater]: {
+    levelDb: 0,
+    lowHz: 190,
+    fallHz: 520,
+    current: { hz: 560, spanHz: 260, q: 1.4, gain: 1.4 },
+    swell: { hz: 0.13, depth: 0.6 },
+    air: 0.1,
+  },
+  // SPEC — §9: "Broadband vent roar raises the noise floor +12 dB ... you can
+  // hear that you cannot hear."
+  [Biome.ThermalVein]: {
+    levelDb: 12,
+    lowHz: 190,
+    fallHz: 620,
+    current: { hz: 340, spanHz: 120, q: 0.9, gain: 1.4 },
+    swell: { hz: 0.45, depth: 0.3 },
+    churn: { hz: 11, depth: 0.34 },
+    air: 0.1,
+  },
+  // "Everything sounds close and dead": no top at all, and the whole of it
+  // leaning one way and then the other, as the strands do.
+  [Biome.KelpForest]: {
+    levelDb: -2,
+    lowHz: 190,
+    fallHz: 280,
+    current: { hz: 340, spanHz: 120, q: 1.2, gain: 1.4 },
+    swell: { hz: 0.3, depth: 0.8 },
+  },
+  // The quietest and the lowest. Broad on purpose: a narrow band down here is a
+  // moan, and a moan is a presence the chart does not show.
+  [Biome.AbyssalTrench]: {
+    levelDb: -3,
+    lowHz: 180,
+    fallHz: 280,
+    current: { hz: 330, spanHz: 110, q: 2, gain: 2.2 },
+    swell: { hz: 0.07, depth: 0.8 },
+  },
+  // "Comb filtering, slow phase drift." The comb is an octave under the tuned
+  // bed's root, so its teeth stand on 880 and 1,320 and the water is heard
+  // leaning on the pitches the crystal rings at. Quiet, because the crystal
+  // itself is the sound here (`tunedBed.ts`).
+  [Biome.ResonanceField]: {
+    levelDb: -9,
+    lowHz: 260,
+    fallHz: 900,
+    current: { hz: 900, spanHz: 200, q: 0.8, gain: 0.8 },
+    swell: { hz: 0.09, depth: 0.5 },
+    comb: { delayS: 1 / 440, feedback: 0.72 },
+  },
+  // "Strong early reflections": water among standing walls, hollow and close.
+  [Biome.CoralRuins]: {
+    levelDb: -3,
+    lowHz: 220,
+    fallHz: 800,
+    current: { hz: 700, spanHz: 240, q: 1.8, gain: 1.25 },
+    swell: { hz: 0.17, depth: 0.55 },
+    air: 0.16,
+    comb: { delayS: 0.023, feedback: 0.4 },
+  },
+};
+
+/** The biomes in the order the shares are given in: the enum's own. */
+const BIOMES = Object.keys(WATER).map((key) => Number(key) as Biome);
+
+/**
+ * Open water's level on the world bus, linear. TUNABLE.
+ *
+ * Under the residue and under the crystal, because the ocean is the least
+ * urgent true thing in the mix (§9, "Level"), and above the plant once the
+ * player goes quiet: at the output the open sea sits about 6 dB under the hull
+ * at rest, and Silent Running's +6 dB with the plant's own drop turns that
+ * over. That crossing is the whole of what this level is for.
+ */
+export const WATER_LEVEL = 0.12;
+
+/** Seconds to reach a new balance of waters. Slow: crossing into a kelp bed is not an event. */
+const RAMP_S = 2.5;
+
+/**
+ * Each biome's level, from its share of the water around the ear.
+ *
+ * Square-root shares, the sum law for sources that are not in phase, so a
+ * boundary is as loud as either side of it rather than a dip between two.
+ */
+export function waterMixFor(shares: readonly number[]): number[] {
+  return BIOMES.map((biome) => {
+    const share = Math.min(1, Math.max(0, shares[biome] ?? 0));
+    return WATER_LEVEL * Math.pow(10, WATER[biome].levelDb / 20) * Math.sqrt(share);
+  });
+}
+
+/**
+ * The Web Audio side: two noise readers, six waters filtered out of them, held
+ * for the match and moved only by `update`. Built with the graph, so a tick
+ * writes levels and builds nothing, and rendered only where the ear is.
+ */
+export class WaterBed {
+  private readonly waters: Layer[] = [];
+  private readonly sources: AudioBufferSourceNode[] = [];
+  private stopped = false;
+
+  constructor(
+    private readonly context: AudioContext,
+    destination: AudioNode
+  ) {
+    const { out: wide, sources } = createWideNoise(context);
+    this.sources.push(...sources);
+    for (const biome of BIOMES) this.waters.push(this.build(WATER[biome], wide, destination));
+  }
+
+  private build(water: WaterVoicing, noise: AudioNode, destination: AudioNode): Layer {
+    const layer = new Layer(this.context, destination);
+
+    const swell = this.gain(1 - water.swell.depth / 2);
+    this.wander(water.swell.hz, water.swell.depth / 2, swell.gain);
+    if (water.churn !== undefined) this.wander(water.churn.hz, water.churn.depth, swell.gain);
+
+    const body = this.filter('highpass', water.lowHz, BUTTERWORTH_DB);
+    // Two real poles set far apart rather than a corner: -12 dB of Q spreads
+    // this filter's bend over four octaves, which is a slope and not an edge.
+    const fall = this.filter('lowpass', water.fallHz, -12);
+    noise.connect(body).connect(fall).connect(swell);
+
+    const current = this.filter('bandpass', water.current.hz, water.current.q);
+    this.wander(0.09, water.current.spanHz, perBlock(current.frequency));
+    noise.connect(current).connect(this.gain(water.current.gain)).connect(swell);
+
+    if (water.air !== undefined) {
+      const above = this.filter('highpass', 2200, BUTTERWORTH_DB);
+      const below = this.filter('lowpass', 5200, BUTTERWORTH_DB);
+      noise.connect(above).connect(below).connect(this.gain(water.air)).connect(swell);
+    }
+
+    // A second floor under everything the branches above add: a current's skirt
+    // reaches further down than the body does, and the band under it is not ours.
+    const floor = this.filter('highpass', water.lowHz, BUTTERWORTH_DB);
+    swell.connect(floor).connect(layer.level);
+
+    if (water.comb !== undefined) {
+      const delay = this.context.createDelay(0.1);
+      delay.delayTime.value = water.comb.delayS;
+      const back = this.gain(water.comb.feedback);
+      floor.connect(delay);
+      delay.connect(back).connect(delay);
+      delay.connect(layer.level);
+    }
+    return layer;
+  }
+
+  private gain(value: number): GainNode {
+    const node = this.context.createGain();
+    node.gain.value = value;
+    return node;
+  }
+
+  private filter(type: BiquadFilterType, hz: number, q: number): BiquadFilterNode {
+    const node = this.context.createBiquadFilter();
+    node.type = type;
+    node.frequency.value = hz;
+    node.Q.value = q;
+    return node;
+  }
+
+  /** Let a parameter walk about where it was set, by up to `depth` either way. */
+  private wander(hz: number, depth: number, param: AudioParam): void {
+    const drift = createDrift(this.context, hz);
+    if (drift === null) return;
+    drift.connect(this.gain(depth)).connect(param);
+    this.sources.push(drift);
+  }
+
+  /** Aim every water at its level in `mix`, in `Biome` order. */
+  update(mix: readonly number[], now: number): void {
+    if (this.stopped) return;
+    this.waters.forEach((water, i) => water.aim(mix[i] ?? 0, now, RAMP_S / 3));
+  }
+
+  stop(now: number): void {
+    if (this.stopped) return;
+    this.stopped = true;
+    for (const water of this.waters) water.aim(0, now, 0.4);
+    for (const source of this.sources) {
+      try {
+        source.stop(now + 1.5);
+      } catch {
+        // Already stopped.
+      }
+    }
+  }
+}

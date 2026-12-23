@@ -22,6 +22,29 @@ import { LID, SILENT_RUNNING } from '@echoes/shared';
  * The world-bus figures are the doc's decibels converted once, here, rather
  * than scattered as magic numbers: −3 dB is 0.708, −8 dB is 0.398.
  */
+/**
+ * What a band is made of — §4's second column, as levels inside the bed.
+ *
+ * The bed used to be two things at every SIG, filtered noise and a 44 Hz tone,
+ * turned up. The table names six, and the differences between the rows are the
+ * readout: a player hears *which band they are in* and not only how loud they
+ * are (#2229).
+ */
+export interface PlantLayers {
+  /** Water along the hull: the noise under everything else. */
+  water: number;
+  /** "Drive hum enters, low harmonic." Absent below it, because it enters. */
+  tone: number;
+  /** "Machinery layer, rhythmic": one stroke, `rateHz` times a second. */
+  stroke: number;
+  /** "Cavitation": bubbles tearing off a screw driven too hard. */
+  cavitation: number;
+  /** "Structural rattle": plating with a resonance of its own, shaken. */
+  rattle: number;
+  /** "Hull creak": the boat settling, heard only while nothing else is running. */
+  creaks: boolean;
+}
+
 export interface SelfBand {
   /** Upper bound of the band, inclusive. */
   maxSig: number;
@@ -33,6 +56,8 @@ export interface SelfBand {
   cutoffHz: number;
   /** Machinery layer: rhythmic content enters partway up the scale. */
   rateHz: number;
+  /** What the band is made of. TUNABLE; which layers it has is SPEC. */
+  layers: PlantLayers;
   /** Label, for the HUD's visual equivalent (§11). */
   label: string;
 }
@@ -42,8 +67,9 @@ export const SELF_BANDS: readonly SelfBand[] = [
     maxSig: 15,
     selfGain: 0.18,
     worldGain: 1,
-    cutoffHz: 220,
+    cutoffHz: 300,
     rateHz: 0,
+    layers: { water: 2.7, tone: 0, stroke: 0, cavitation: 0, rattle: 0, creaks: true },
     label: 'hull creak',
   },
   {
@@ -52,6 +78,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
     worldGain: 1,
     cutoffHz: 340,
     rateHz: 0,
+    layers: { water: 0.9, tone: 0.4, stroke: 0, cavitation: 0, rattle: 0, creaks: false },
     label: 'drive hum',
   },
   {
@@ -61,6 +88,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
     worldGain: 0.708,
     cutoffHz: 620,
     rateHz: 2.2,
+    layers: { water: 0.6, tone: 0.36, stroke: 0.95, cavitation: 0, rattle: 0, creaks: false },
     label: 'machinery',
   },
   {
@@ -70,6 +98,7 @@ export const SELF_BANDS: readonly SelfBand[] = [
     worldGain: 0.398,
     cutoffHz: 1100,
     rateHz: 3.4,
+    layers: { water: 0.6, tone: 0.36, stroke: 0.95, cavitation: 0.22, rattle: 0.5, creaks: false },
     label: 'full plant',
   },
 ];
@@ -142,6 +171,7 @@ export interface SelfMix {
   worldGain: number;
   cutoffHz: number;
   rateHz: number;
+  layers: PlantLayers;
   label: string;
 }
 
@@ -155,6 +185,9 @@ export function selfMixFor(sig: number, silentRunning: boolean): SelfMix {
       // down to the hull, so the bed loses its top as well as its level.
       cutoffHz: SELF_BANDS[0]!.cutoffHz,
       rateHz: 0,
+      // And empty: a hull holding its breath does not creak either. What is
+      // left is the water going past, so the ear is free for the ocean.
+      layers: { ...SELF_BANDS[0]!.layers, creaks: false },
       label: 'silent running',
     };
   }
@@ -163,6 +196,7 @@ export function selfMixFor(sig: number, silentRunning: boolean): SelfMix {
     worldGain: band.worldGain,
     cutoffHz: band.cutoffHz,
     rateHz: band.rateHz,
+    layers: band.layers,
     label: band.label,
   };
 }

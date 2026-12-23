@@ -12,7 +12,8 @@
  * once, whose parameters move.
  */
 
-import { ensureNoiseBuffer } from './contactVoice.ts';
+import { Layer } from './layer.ts';
+import { BUTTERWORTH_DB, createDrift, createNoiseSource, startNoise } from './noise.ts';
 import {
   BREAK_SILENCE_S,
   SILENT_MIX,
@@ -30,17 +31,20 @@ export const PING_RETURN_WINDOW_S = 3;
 export const EXPOSURE_TAIL_S = 2;
 
 /**
- * The bed's low tone: its resting level, and what a machinery pulse peaks at.
- *
- * Named because the pulse has to multiply the *resting* level. It used to
- * multiply whatever the parameter happened to read, which is the resting level
- * only if the previous pulse has fully decayed — so each pulse compounded on
- * the tail of the last and the bed crept upward the longer a player stayed in
- * a machinery band. It converges rather than runs away, but the level it
- * converges to is not the one §4's table describes, and it is loudest exactly
- * where the bed is already loudest.
+ * One stroke of the machinery: how far it lifts the tone over the band's own
+ * level, and its shape in seconds. TUNABLE.
  */
-const TONE = { REST: 0.4, PULSE: 1.7 } as const;
+const STROKE = { LIFT: 1.8, RISE_S: 0.008, HOLD_S: 0.042, DECAY_S: 0.08 } as const;
+
+/**
+ * How far ahead of the caller the strokes are placed, seconds.
+ *
+ * `contactVoice.ts`'s `EVENT_HORIZON_S` and its whole argument, one bus over
+ * (#2229). A stroke placed only when the tick happened to ask landed on the
+ * tick: 2.2 Hz rendered at 1.67 and 3.4 at 2.5, on a live client at whatever
+ * the network made of it, and the plant ran slower than the table says it does.
+ */
+const STROKE_HORIZON_S = 0.3;
 
 /** SPEC — §4's "low harmonic". The plant's fundamental, Hz. */
 export const TONE_HZ = 44;
@@ -97,66 +101,263 @@ function toneWave(context: AudioContext): PeriodicWave | null {
   }
 }
 
+/** Loose plates, each with a note of its own: centre, Hz, and how sharply it rings. TUNABLE. */
+const PLATES = [
+  [643, 18],
+  [931, 22],
+  [1274, 20],
+] as const;
+
+/**
+ * The hull settling — §4's "hull creak". TUNABLE.
+ *
+ * Steel giving a little at a time, so it is a stick and a slip many times a
+ * second through the resonances of what it slips against. Two things it may not
+ * do, and both are §4's: it may not **rise**, because a crush cue is owed the
+ * rising gesture and this is not one, so every creak eases downward; and it may
+ * not come more often the deeper the hull is, because then it would be that cue.
+ */
+const CREAK = {
+  /** Slips a second at the start of a creak, and the range it is drawn from. */
+  SLIP_HZ: 17,
+  SLIP_SPAN_HZ: 7,
+  LENGTH_S: 0.9,
+  LENGTH_SPAN_S: 0.8,
+  /** Seconds from one to the next: never soon, and never when expected. */
+  GAP_S: 9,
+  GAP_SPAN_S: 14,
+  LEVEL: 0.5,
+  /** The steel it speaks through: centre, Hz; how sharply; how loud. */
+  STEEL: [
+    [238, 14, 1],
+    [391, 16, 0.8],
+    [644, 18, 0.45],
+    [1020, 18, 0.2],
+  ],
+} as const;
+
 /**
  * The continuous own-noise bed.
  *
- * Filtered noise plus a low tone, with an amplitude pulse once the machinery
- * band is reached. It is deliberately *not* a per-unit sound: §4 keys the bed
- * to peak SIG across the whole force, because the question it answers is "how
- * loud am I", not "how loud is this hull".
+ * §4's table as layers: water along the hull, the drive's tone, the machinery's
+ * stroke, and at full plant the cavitation and the rattle, over a hull that
+ * creaks when none of them is running. It is deliberately *not* a per-unit
+ * sound: §4 keys the bed to peak SIG across the whole force, because the
+ * question it answers is "how loud am I", not "how loud is this hull".
+ *
+ * Everything is built once and moved by parameters, creaks included, so a tick
+ * builds nothing (§12), and what a band does not use is not rendered while it
+ * is in it (`layer.ts`).
  */
 export class SelfBed {
   private readonly out: GainNode;
+  /** The bed's own way of giving ground to a cue on its bus — see `giveWay`. */
+  private readonly way: GainNode;
   private readonly filter: BiquadFilterNode;
-  private readonly noise: AudioBufferSourceNode | null;
-  private readonly noiseGain: GainNode;
+  private readonly water: GainNode;
   private readonly tone: OscillatorNode;
   private readonly toneGain: GainNode;
-  private nextPulseAt = 0;
+  /** Each stroke's own envelope, and the layer it is heard through. */
+  private readonly stroke: GainNode;
+  private readonly strokes: Layer;
+  private readonly cavitation: Layer;
+  private readonly rattle: Layer;
+  private readonly slip: OscillatorNode;
+  /** The same pair, for the creaks. */
+  private readonly creak: GainNode;
+  private readonly creaks: Layer;
+  private readonly sources: (OscillatorNode | AudioBufferSourceNode)[] = [];
+  private mix: SelfMix | null = null;
+  private nextStrokeAt = 0;
+  private nextCreakAt = 0;
+  private given = 1;
   private stopped = false;
 
-  constructor(context: AudioContext, destination: AudioNode) {
-    this.out = context.createGain();
-    this.out.gain.value = 0;
-    this.filter = context.createBiquadFilter();
-    this.filter.type = 'lowpass';
-    this.filter.frequency.value = 220;
+  constructor(
+    private readonly context: AudioContext,
+    destination: AudioNode
+  ) {
+    this.out = this.gain(0);
+    this.way = this.gain(1);
+    this.out.connect(this.way).connect(destination);
 
-    this.noiseGain = context.createGain();
-    this.noiseGain.gain.value = 0.6;
-    this.noise = createNoiseSource(context);
+    this.filter = this.biquad('lowpass', 220, BUTTERWORTH_DB);
+    this.filter.connect(this.out);
 
     this.tone = context.createOscillator();
     this.tone.frequency.value = TONE_HZ;
     const wave = toneWave(context);
     if (wave === null) this.tone.type = 'sine';
     else this.tone.setPeriodicWave(wave);
-    this.toneGain = context.createGain();
-    this.toneGain.gain.value = TONE.REST;
-
-    this.noise?.connect(this.noiseGain).connect(this.filter);
+    this.toneGain = this.gain(0);
     this.tone.connect(this.toneGain).connect(this.filter);
-    this.filter.connect(this.out).connect(destination);
-
     this.tone.start();
-    this.noise?.start();
+    this.sources.push(this.tone);
+
+    this.water = this.gain(0);
+    this.water.connect(this.filter);
+    this.cavitation = new Layer(context, this.out);
+    this.rattle = new Layer(context, this.out);
+    this.strokes = new Layer(context, this.out);
+    this.stroke = this.gain(0);
+    this.stroke.connect(this.strokes.level);
+    this.creaks = new Layer(context, this.out);
+    this.creak = this.gain(0);
+    this.creak.connect(this.creaks.level);
+
+    const noise = createNoiseSource(context);
+    if (noise !== null) {
+      noise.connect(this.water);
+      noise.connect(this.biquad('bandpass', 420, 0.9)).connect(this.stroke);
+      // Cavitation is hiss shredded: the bubbles come off in gusts.
+      const torn = this.gain(0.7);
+      this.wander(13, 0.5, torn.gain);
+      noise
+        .connect(this.biquad('bandpass', 2300, 0.7))
+        .connect(torn)
+        .connect(this.cavitation.level);
+      for (const [hz, q] of PLATES) {
+        // Each plate comes and goes on its own, which is what says "loose".
+        const shaken = this.gain(0.5);
+        this.wander(5, 0.7, shaken.gain);
+        noise
+          .connect(this.biquad('bandpass', hz, q))
+          .connect(shaken)
+          .connect(this.rattle.level);
+      }
+      startNoise(noise);
+      this.sources.push(noise);
+    }
+
+    this.slip = context.createOscillator();
+    this.slip.type = 'sawtooth';
+    this.slip.frequency.value = CREAK.SLIP_HZ;
+    for (const [hz, q, level] of CREAK.STEEL) {
+      this.slip
+        .connect(this.biquad('bandpass', hz, q))
+        .connect(this.gain(level))
+        .connect(this.creak);
+    }
+    this.slip.start();
+    this.sources.push(this.slip);
+  }
+
+  private gain(value: number): GainNode {
+    const node = this.context.createGain();
+    node.gain.value = value;
+    return node;
+  }
+
+  private biquad(type: BiquadFilterType, hz: number, q: number): BiquadFilterNode {
+    const node = this.context.createBiquadFilter();
+    node.type = type;
+    node.frequency.value = hz;
+    node.Q.value = q;
+    return node;
+  }
+
+  private wander(hz: number, depth: number, param: AudioParam): void {
+    const drift = createDrift(this.context, hz);
+    if (drift === null) return;
+    drift.connect(this.gain(depth)).connect(param);
+    this.sources.push(drift);
   }
 
   /** Apply a mix. Cheap enough for every Echo tick. */
   update(mix: SelfMix, now: number): void {
     if (this.stopped) return;
-    // Silent Running's 600 ms is the doc's number and the whole point of the
-    // cue: fast enough to feel like a decision, slow enough to hear the world
-    // open up behind it.
-    this.out.gain.setTargetAtTime(mix.selfGain, now, SILENT_MIX.RAMP_S / 3);
-    this.filter.frequency.setTargetAtTime(mix.cutoffHz, now, SILENT_MIX.RAMP_S / 3);
-
-    if (mix.rateHz > 0 && now >= this.nextPulseAt) {
-      this.nextPulseAt = now + 1 / mix.rateHz;
-      this.toneGain.gain.cancelScheduledValues(now);
-      this.toneGain.gain.setValueAtTime(TONE.REST * TONE.PULSE, now);
-      this.toneGain.gain.setTargetAtTime(TONE.REST, now + 0.02, 0.12);
+    if (mix.label !== this.mix?.label) this.enter(mix, now);
+    this.mix = mix;
+    if (mix.rateHz > 0) this.placeStrokes(mix, now);
+    if (mix.layers.creaks && now >= this.nextCreakAt) {
+      this.settle(now);
+      this.nextCreakAt = now + CREAK.GAP_S + CREAK.GAP_SPAN_S * turnOf(now, 3.77);
     }
+  }
+
+  /**
+   * Cross into a band, over Silent Running's 600 ms: fast enough to feel like a
+   * decision, slow enough to hear the world open up behind it.
+   *
+   * On the change and not on every tick, because the strokes are already on the
+   * clock ahead of the caller and a write here would land on top of them.
+   */
+  private enter(mix: SelfMix, now: number): void {
+    const { layers } = mix;
+    const ramp = SILENT_MIX.RAMP_S / 3;
+    this.toneGain.gain.cancelScheduledValues(now);
+    this.stroke.gain.cancelScheduledValues(now);
+    this.nextStrokeAt = now;
+    this.out.gain.setTargetAtTime(mix.selfGain, now, ramp);
+    this.filter.frequency.setTargetAtTime(mix.cutoffHz, now, ramp);
+    this.water.gain.setTargetAtTime(layers.water, now, ramp);
+    this.toneGain.gain.setTargetAtTime(layers.tone, now, ramp);
+    this.stroke.gain.setTargetAtTime(0, now, ramp);
+    this.strokes.aim(mix.rateHz > 0 ? 1 : 0, now, ramp);
+    this.cavitation.aim(layers.cavitation, now, ramp);
+    this.rattle.aim(layers.rattle, now, ramp);
+    this.creaks.aim(layers.creaks ? 1 : 0, now, ramp);
+    // A hull that has just gone quiet settles before it speaks, and one that
+    // has just started up is not heard creaking over its own drive.
+    this.creak.gain.cancelScheduledValues(now);
+    this.creak.gain.setTargetAtTime(0, now, ramp);
+    this.nextCreakAt = mix.layers.creaks ? now + CREAK.GAP_S : 0;
+  }
+
+  /** Every stroke owed between the caller's clock and the horizon. */
+  private placeStrokes(mix: SelfMix, now: number): void {
+    if (this.nextStrokeAt < now) this.nextStrokeAt = now;
+    const { tone, stroke } = mix.layers;
+    while (this.nextStrokeAt < now + STROKE_HORIZON_S) {
+      const at = this.nextStrokeAt;
+      // Both anchored to the band's own level, never to what the parameter
+      // reads: a stroke that settled back onto the last one's tail would climb.
+      this.toneGain.gain.setTargetAtTime(tone * STROKE.LIFT, at, STROKE.RISE_S);
+      this.toneGain.gain.setTargetAtTime(tone, at + STROKE.HOLD_S, STROKE.DECAY_S);
+      this.stroke.gain.setTargetAtTime(stroke, at, STROKE.RISE_S);
+      this.stroke.gain.setTargetAtTime(0, at + STROKE.HOLD_S, STROKE.DECAY_S);
+      this.nextStrokeAt = at + 1 / mix.rateHz;
+    }
+  }
+
+  /** One creak: leaning on the steel, and the steel giving. */
+  private settle(now: number): void {
+    const length = CREAK.LENGTH_S + CREAK.LENGTH_SPAN_S * turnOf(now, 2.9);
+    const slips = CREAK.SLIP_HZ + CREAK.SLIP_SPAN_HZ * turnOf(now, 5.3);
+    const rate = this.slip.frequency;
+    rate.setValueAtTime(slips * 1.25, now);
+    rate.linearRampToValueAtTime(slips, now + length * 0.5);
+    rate.linearRampToValueAtTime(slips * 0.62, now + length);
+    const level = this.creak.gain;
+    level.setValueAtTime(0, now);
+    level.linearRampToValueAtTime(CREAK.LEVEL, now + length * 0.3);
+    level.linearRampToValueAtTime(CREAK.LEVEL * 0.6, now + length * 0.65);
+    level.linearRampToValueAtTime(0, now + length);
+  }
+
+  /**
+   * Stand back while a cue on this bus sounds — §13's `self` cell, which had no
+   * node to be true of (#2229).
+   *
+   * §13 leaves the self *bus* alone on purpose: the exposure strike and the ping
+   * ride it, and ducking it would duck them. The bed is not the bus. It is the
+   * one thing on it that is atmosphere, and at full plant it measured louder
+   * than the strike it was sounding under, so a player who had been lit while
+   * loud was told by nothing they could hear.
+   */
+  giveWay(gain: number, now: number): void {
+    if (this.stopped || gain === this.given) return;
+    // Out of the way at once; back over about a second.
+    this.way.gain.setTargetAtTime(gain, now, gain < this.given ? 0.02 : 0.35);
+    this.given = gain;
+  }
+
+  /** The plant run down to nothing, held ready: the next mix starts it again. */
+  windDown(now: number, rampS: number): void {
+    if (this.stopped) return;
+    this.mix = null;
+    this.out.gain.cancelScheduledValues(now);
+    this.out.gain.setTargetAtTime(0, now, rampS);
   }
 
   stop(now: number): void {
@@ -164,13 +365,19 @@ export class SelfBed {
     this.stopped = true;
     this.out.gain.cancelScheduledValues(now);
     this.out.gain.setTargetAtTime(0, now, 0.15);
-    try {
-      this.tone.stop(now + 0.5);
-      this.noise?.stop(now + 0.5);
-    } catch {
-      // Already stopped.
+    for (const source of this.sources) {
+      try {
+        source.stop(now + 0.5);
+      } catch {
+        // Already stopped.
+      }
     }
   }
+}
+
+/** A figure between 0 and 1 that this instant fixes and the next one does not repeat. */
+function turnOf(now: number, rate: number): number {
+  return (now * rate) % 1;
 }
 
 /**
@@ -186,7 +393,7 @@ export class SelfBed {
  * exist yet. Nothing here descends into it.
  */
 export class SourBed {
-  private readonly out: GainNode;
+  private readonly out: Layer;
   private readonly filter: BiquadFilterNode;
   private readonly noise: AudioBufferSourceNode | null;
   private readonly pulse: GainNode;
@@ -194,8 +401,7 @@ export class SourBed {
   private stopped = false;
 
   constructor(context: AudioContext, destination: AudioNode) {
-    this.out = context.createGain();
-    this.out.gain.value = 0;
+    this.out = new Layer(context, destination);
 
     this.filter = context.createBiquadFilter();
     this.filter.type = 'bandpass';
@@ -206,8 +412,10 @@ export class SourBed {
     this.pulse.gain.value = 1;
 
     this.noise = createNoiseSource(context);
-    this.noise?.connect(this.filter).connect(this.pulse).connect(this.out).connect(destination);
-    this.noise?.start();
+    if (this.noise !== null) {
+      this.noise.connect(this.filter).connect(this.pulse).connect(this.out.level);
+      startNoise(this.noise);
+    }
   }
 
   update(mix: SourMix, now: number): void {
@@ -215,38 +423,125 @@ export class SourBed {
     // Ramped, never set: §4 makes the souring texture *state*, and a level
     // that stepped on the 5 Hz Echo tick would have an onset — which is the
     // one thing the doc says this sound must not have.
-    this.out.gain.setTargetAtTime(mix.gain, now, SOUR_MIX.RAMP_S / 3);
+    this.out.aim(mix.gain, now, SOUR_MIX.RAMP_S / 3);
+    if (!this.out.rendered) return;
 
     if (mix.rateHz <= 0) {
       // Leaving the bleed leaves the pulse open rather than mid-dip, so the
       // texture fades out at full width instead of stuttering as it goes.
+      this.pulse.gain.cancelScheduledValues(now);
       this.pulse.gain.setTargetAtTime(1, now, 0.2);
       this.nextPulseAt = 0;
       return;
     }
-    if (now >= this.nextPulseAt) {
-      this.nextPulseAt = now + 1 / mix.rateHz;
+    // Ahead of the tick, as the strokes above are: §4 pins this rate at 0.6 Hz,
+    // and waiting for a tick to notice rendered it at 0.56.
+    if (this.nextPulseAt < now) this.nextPulseAt = now;
+    while (this.nextPulseAt < now + STROKE_HORIZON_S) {
+      const at = this.nextPulseAt;
       // A soft attack, deliberately: the bleed is being paid, not landing.
       // 40 ms in is far too slow to read as a transient and still slow enough
       // to feel like a pulse rather than a tremolo.
-      this.pulse.gain.cancelScheduledValues(now);
-      this.pulse.gain.setValueAtTime(this.pulse.gain.value, now);
-      this.pulse.gain.linearRampToValueAtTime(1, now + 0.04);
-      this.pulse.gain.setTargetAtTime(0.45, now + 0.04, 0.18);
+      this.pulse.gain.setTargetAtTime(1, at, 0.013);
+      this.pulse.gain.setTargetAtTime(0.45, at + 0.04, 0.18);
+      this.nextPulseAt = at + 1 / mix.rateHz;
     }
   }
 
   stop(now: number): void {
     if (this.stopped) return;
     this.stopped = true;
-    this.out.gain.cancelScheduledValues(now);
-    this.out.gain.setTargetAtTime(0, now, 0.15);
+    this.out.aim(0, now, 0.15);
     try {
       this.noise?.stop(now + 0.5);
     } catch {
       // Already stopped.
     }
   }
+}
+
+/** One struck tone: where it starts, where it goes, how hard and for how long. */
+interface Tone {
+  type?: OscillatorType;
+  hz: number;
+  /** Where the pitch bends to, and over how long; absent is a tone that holds. */
+  toHz?: number;
+  bendS?: number;
+  peak: number;
+  attackS: number;
+  /** Time constant of the decay, seconds: a fall to a third in this long. */
+  decayS: number;
+}
+
+/** One burst of noise through a filter, on `Tone`'s terms. */
+interface Burst extends Omit<Tone, 'type'> {
+  type: 'bandpass' | 'lowpass';
+  toHz: number;
+  bendS: number;
+  /** A ratio for a bandpass and decibels for a lowpass (`noise.ts`, BUTTERWORTH_DB). */
+  q: number;
+}
+
+/** Time constants to sound for after the attack: -52 dB, which is gone. */
+const DECAYS_HEARD = 6;
+
+/**
+ * The envelope every one-shot here has: up in a straight line, down on a curve.
+ *
+ * A time constant and not a ramp to 0.0001. An exponential ramp to nearly zero
+ * falls 80 dB in the time it is given, so a strike "0.4 s long" was over in 40
+ * ms, and the cues that were written longest were the ones that lost most
+ * (#2229). A constant says how long a thing rings, which is what §5 describes.
+ */
+function shape(param: AudioParam, at: number, tone: Pick<Tone, 'peak' | 'attackS' | 'decayS'>) {
+  param.setValueAtTime(0, at);
+  param.linearRampToValueAtTime(tone.peak, at + tone.attackS);
+  param.setTargetAtTime(0, at + tone.attackS, tone.decayS);
+}
+
+function endOf(at: number, tone: Pick<Tone, 'attackS' | 'decayS'>): number {
+  return at + tone.attackS + tone.decayS * DECAYS_HEARD;
+}
+
+function strikeTone(context: AudioContext, destination: AudioNode, at: number, tone: Tone): void {
+  const osc = context.createOscillator();
+  const gain = context.createGain();
+  osc.type = tone.type ?? 'sine';
+  osc.frequency.setValueAtTime(tone.hz, at);
+  if (tone.toHz !== undefined) {
+    osc.frequency.exponentialRampToValueAtTime(tone.toHz, at + (tone.bendS ?? endOf(0, tone)));
+  }
+  shape(gain.gain, at, tone);
+  osc.connect(gain).connect(destination);
+  osc.start(at);
+  osc.stop(endOf(at, tone));
+}
+
+function strikeNoise(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  burst: Burst
+): void {
+  const noise = createNoiseSource(context);
+  if (noise === null) return;
+  const filter = context.createBiquadFilter();
+  const gain = context.createGain();
+  filter.type = burst.type;
+  filter.Q.value = burst.q;
+  filter.frequency.setValueAtTime(burst.hz, at);
+  filter.frequency.exponentialRampToValueAtTime(burst.toHz, at + burst.bendS);
+  shape(gain.gain, at, burst);
+  noise.connect(filter).connect(gain).connect(destination);
+  startNoise(noise, at);
+  noise.stop(endOf(at, burst));
+}
+
+function panned(context: AudioContext, destination: AudioNode, pan: number): AudioNode {
+  const panner = context.createStereoPanner();
+  panner.pan.value = Math.max(-1, Math.min(1, pan));
+  panner.connect(destination);
+  return panner;
 }
 
 /**
@@ -257,9 +552,8 @@ export class SourBed {
  * bottom of the column is ever voiced it must rise, and a player who cannot
  * resolve a cue into a direction has been spent rather than told.
  *
- * Thin and high where the under-fire knock is low and dull, and peaking below
- * the exposure strike's 0.9 — §12 keeps the loudest event in the game for
- * being lit, and losing grace on a clock you started is not that.
+ * Thin and high where the under-fire knock is low and dull, and the quietest of
+ * the alarms (§5's order): losing grace on a clock you started is not being lit.
  */
 export function playSourBite(context: AudioContext, destination: AudioNode, at: number): void {
   const osc = context.createOscillator();
@@ -277,7 +571,7 @@ export function playSourBite(context: AudioContext, destination: AudioNode, at: 
   filter.frequency.exponentialRampToValueAtTime(500, at + SOUR_BITE_S);
 
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(0.42, at + 0.01);
+  gain.gain.linearRampToValueAtTime(0.3, at + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, at + SOUR_BITE_S);
 
   osc.connect(filter).connect(gain).connect(destination);
@@ -288,11 +582,34 @@ export function playSourBite(context: AudioContext, destination: AudioNode, at: 
 /**
  * Transmit — "a commitment sound: it must feel like slamming a door" (§5).
  *
+ * So the door comes first: a shut, heavy thud and the air it moves, and then the
+ * sweep going out from it. It was the sweep alone, which is a departure with
+ * nothing behind it.
+ *
  * A descending sweep rather than a rising one. Rising reads as a question;
  * this is an announcement, and the player has just told everything within
  * 2,400 m exactly where they are.
  */
 export function playPingTransmit(context: AudioContext, destination: AudioNode, at: number): void {
+  strikeTone(context, destination, at, {
+    hz: 150,
+    toHz: 62,
+    bendS: 0.14,
+    peak: 0.62,
+    attackS: 0.004,
+    decayS: 0.1,
+  });
+  strikeNoise(context, destination, at, {
+    type: 'lowpass',
+    hz: 2600,
+    toHz: 300,
+    bendS: 0.2,
+    q: BUTTERWORTH_DB,
+    peak: 0.42,
+    attackS: 0.002,
+    decayS: 0.045,
+  });
+
   const osc = context.createOscillator();
   const gain = context.createGain();
   osc.type = 'sawtooth';
@@ -306,9 +623,8 @@ export function playPingTransmit(context: AudioContext, destination: AudioNode, 
   filter.frequency.exponentialRampToValueAtTime(200, at + PING_TRANSMIT_S);
 
   gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(0.5, at + 0.02);
-  gain.gain.setValueAtTime(0.5, at + PING_TRANSMIT_S * 0.6);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + PING_TRANSMIT_S);
+  gain.gain.linearRampToValueAtTime(0.33, at + 0.03);
+  gain.gain.setTargetAtTime(0, at + 0.25, 0.3);
 
   osc.connect(filter).connect(gain).connect(destination);
   osc.start(at);
@@ -316,40 +632,85 @@ export function playPingTransmit(context: AudioContext, destination: AudioNode, 
 }
 
 /**
+ * A picket's set going round — docs/systems-echo.md §5's cadence ping, on the
+ * hull that carries it. TUNABLE.
+ *
+ * The top of the same sweep, short and well under it, with no door: this is
+ * equipment working and not a decision being made.
+ */
+export function playRoutinePing(context: AudioContext, destination: AudioNode, at: number): void {
+  strikeTone(context, destination, at, {
+    hz: 1400,
+    toHz: 900,
+    bendS: 0.3,
+    peak: 0.07,
+    attackS: 0.02,
+    decayS: 0.08,
+  });
+}
+
+/**
+ * A return's pitch, Hz.
+ *
+ * It was 880, which is the root the Fields ring at (§9, "Tuned water"), so in
+ * crystal country a ping's returns were the water's own note played louder.
+ * This stands between that and the score's lowest partial, 150 cents from each.
+ */
+export const PING_RETURN_HZ = 962;
+
+/**
  * One return, scheduled by range.
  *
  * §5: "echoes arriving over the following 3 s, ordered by range so near
  * contacts return first. The player literally hears the sweep resolve the
- * map." The ordering is the information — a scatter of simultaneous blips
- * would carry none of it.
+ * map." `near` is 1 at the hull that pinged and 0 at the edge of what it
+ * reveals: a near return is louder and harder, and a far one arrives soft.
  */
 export function playPingReturn(
   context: AudioContext,
   destination: AudioNode,
   at: number,
-  pan: number
+  pan: number,
+  near: number
 ): void {
-  const osc = context.createOscillator();
-  const gain = context.createGain();
-  const panner = context.createStereoPanner();
-  panner.pan.value = Math.max(-1, Math.min(1, pan));
-
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(880, at);
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(0.22, at + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
-
-  osc.connect(gain).connect(panner).connect(destination);
-  osc.start(at);
-  osc.stop(at + 0.25);
+  const out = panned(context, destination, pan);
+  strikeTone(context, out, at, {
+    hz: PING_RETURN_HZ,
+    peak: 0.08 + 0.12 * near,
+    attackS: 0.006 + 0.012 * (1 - near),
+    decayS: 0.12,
+  });
+  strikeTone(context, out, at, {
+    hz: PING_RETURN_HZ * 2,
+    peak: 0.04 * near,
+    attackS: 0.004,
+    decayS: 0.05,
+  });
 }
+
+/**
+ * What a hull rings at when a pulse hits it: Hz, how hard, and for how long.
+ * TUNABLE. A plate's modes are not a harmonic series, which is what makes this
+ * steel and not a chord, and none of them is a note the score or the crystal owns.
+ */
+const HULL_MODES = [
+  [418, 0.3, 0.4],
+  [662, 0.27, 0.34],
+  [1013, 0.3, 0.3],
+  [1487, 0.26, 0.22],
+  [2231, 0.18, 0.14],
+] as const;
 
 /**
  * Exposure — the loudest event in the game (§5, §12).
  *
  * "A hard, close, panned strike, followed by a two-second tail. There is no
  * visual equivalent that arrives sooner. **If you have been lit, you know.**"
+ *
+ * Somebody's pulse striking your plating: the crack of it, the hull ringing at
+ * its own modes, and two seconds of that dying away. It used to be the quietest
+ * alarm in the game: 10 dB under a broken silence and 7 under your own ping
+ * (#2229).
  *
  * Panned, because the server sent a bearing and this is the one cue entitled
  * to use it: the strike came *from* somewhere and the player felt it.
@@ -360,42 +721,29 @@ export function playExposure(
   at: number,
   pan: number
 ): void {
-  const panner = context.createStereoPanner();
-  panner.pan.value = Math.max(-1, Math.min(1, pan));
-  panner.connect(destination);
-
-  // The strike: a short, hard, broadband hit.
-  const noise = createNoiseSource(context);
-  if (noise !== null) {
-    const strikeFilter = context.createBiquadFilter();
-    strikeFilter.type = 'bandpass';
-    strikeFilter.Q.value = 1.2;
-    strikeFilter.frequency.setValueAtTime(2200, at);
-    strikeFilter.frequency.exponentialRampToValueAtTime(400, at + 0.35);
-
-    const strikeGain = context.createGain();
-    strikeGain.gain.setValueAtTime(0, at);
-    strikeGain.gain.linearRampToValueAtTime(0.9, at + 0.006);
-    strikeGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.4);
-
-    noise.connect(strikeFilter).connect(strikeGain).connect(panner);
-    noise.start(at);
-    noise.stop(at + 0.45);
+  const out = panned(context, destination, pan);
+  strikeNoise(context, out, at, {
+    type: 'bandpass',
+    hz: 2300,
+    toHz: 600,
+    bendS: 0.5,
+    q: 0.7,
+    peak: 2.1,
+    attackS: 0.003,
+    decayS: 0.11,
+  });
+  for (const [hz, peak, decayS] of HULL_MODES) {
+    strikeTone(context, out, at, { hz, peak, attackS: 0.003, decayS });
   }
-
-  // The tail: two seconds of ringing, so the moment does not simply end. This
-  // is what makes exposure feel like a consequence rather than a notification.
-  const tail = context.createOscillator();
-  const tailGain = context.createGain();
-  tail.type = 'triangle';
-  tail.frequency.setValueAtTime(310, at);
-  tail.frequency.exponentialRampToValueAtTime(120, at + EXPOSURE_TAIL_S);
-  tailGain.gain.setValueAtTime(0, at);
-  tailGain.gain.linearRampToValueAtTime(0.35, at + 0.03);
-  tailGain.gain.exponentialRampToValueAtTime(0.0001, at + EXPOSURE_TAIL_S);
-  tail.connect(tailGain).connect(panner);
-  tail.start(at);
-  tail.stop(at + EXPOSURE_TAIL_S + 0.05);
+  strikeTone(context, out, at, {
+    type: 'triangle',
+    hz: 310,
+    toHz: 120,
+    bendS: EXPOSURE_TAIL_S,
+    peak: 0.42,
+    attackS: 0.02,
+    decayS: EXPOSURE_TAIL_S / 5,
+  });
 }
 
 /**
@@ -406,19 +754,33 @@ export function playExposure(
  * the player wince rather than merely notice a meter move.
  */
 export function playBreakSilence(context: AudioContext, destination: AudioNode, at: number): void {
-  const osc = context.createOscillator();
-  const gain = context.createGain();
-  osc.type = 'square';
-  osc.frequency.setValueAtTime(240, at);
-  osc.frequency.exponentialRampToValueAtTime(70, at + BREAK_SILENCE_S);
-
-  gain.gain.setValueAtTime(0, at);
-  gain.gain.linearRampToValueAtTime(0.6, at + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, at + BREAK_SILENCE_S);
-
-  osc.connect(gain).connect(destination);
-  osc.start(at);
-  osc.stop(at + BREAK_SILENCE_S + 0.05);
+  strikeNoise(context, destination, at, {
+    type: 'lowpass',
+    hz: 1500,
+    toHz: 200,
+    bendS: 0.35,
+    q: BUTTERWORTH_DB,
+    peak: 0.45,
+    attackS: 0.002,
+    decayS: 0.07,
+  });
+  // The square is what makes it a machine starting and not a drum; its top is
+  // what made it louder than being lit.
+  const dull = context.createBiquadFilter();
+  dull.type = 'lowpass';
+  dull.Q.value = BUTTERWORTH_DB;
+  dull.frequency.setValueAtTime(1800, at);
+  dull.frequency.exponentialRampToValueAtTime(260, at + 0.5);
+  dull.connect(destination);
+  strikeTone(context, dull, at, {
+    type: 'square',
+    hz: 240,
+    toHz: 70,
+    bendS: BREAK_SILENCE_S,
+    peak: 0.4,
+    attackS: 0.004,
+    decayS: BREAK_SILENCE_S / 5,
+  });
 }
 
 /**
@@ -428,38 +790,74 @@ export function playBreakSilence(context: AudioContext, destination: AudioNode, 
  * Dull and close where the exposure strike is bright and directional: this is
  * the hull carrying the hit to you, not the water carrying a ping. Unpanned
  * for the same reason the break-silence transient is — it is *your* hull, and
- * the scope pulse says which one. Deliberately below the exposure strike's
- * 0.9 peak: §12 reserves the loudest event in the game for being lit.
+ * the scope pulse says which one. Under the exposure strike, and over the
+ * plant: a hit has to be heard by the player least able to hear it.
  */
 export function playUnderFire(context: AudioContext, destination: AudioNode, at: number): void {
-  // The knock: a low, hard thud.
-  const knock = context.createOscillator();
-  const knockGain = context.createGain();
-  knock.type = 'sine';
-  knock.frequency.setValueAtTime(190, at);
-  knock.frequency.exponentialRampToValueAtTime(55, at + 0.16);
-  knockGain.gain.setValueAtTime(0, at);
-  knockGain.gain.linearRampToValueAtTime(0.55, at + 0.005);
-  knockGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.28);
-  knock.connect(knockGain).connect(destination);
-  knock.start(at);
-  knock.stop(at + 0.32);
-
-  // The rattle: a short burst of low-passed noise — plating, not water.
-  const noise = createNoiseSource(context);
-  if (noise !== null) {
-    const rattleFilter = context.createBiquadFilter();
-    rattleFilter.type = 'lowpass';
-    rattleFilter.frequency.setValueAtTime(900, at);
-    rattleFilter.frequency.exponentialRampToValueAtTime(200, at + 0.2);
-    const rattleGain = context.createGain();
-    rattleGain.gain.setValueAtTime(0, at);
-    rattleGain.gain.linearRampToValueAtTime(0.3, at + 0.008);
-    rattleGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.24);
-    noise.connect(rattleFilter).connect(rattleGain).connect(destination);
-    noise.start(at);
-    noise.stop(at + 0.28);
+  // The knock.
+  strikeTone(context, destination, at, {
+    hz: 190,
+    toHz: 58,
+    bendS: 0.18,
+    peak: 0.6,
+    attackS: 0.004,
+    decayS: 0.11,
+  });
+  strikeNoise(context, destination, at, {
+    type: 'lowpass',
+    hz: 900,
+    toHz: 220,
+    bendS: 0.3,
+    q: BUTTERWORTH_DB,
+    peak: 0.4,
+    attackS: 0.004,
+    decayS: 0.08,
+  });
+  // The rattle: plates further along the hull taking it up one after another.
+  for (const [hz, peak, lagS] of [
+    [347, 0.13, 0.03],
+    [559, 0.1, 0.065],
+    [871, 0.06, 0.1],
+  ] as const) {
+    strikeTone(context, destination, at + lagS, { hz, peak, attackS: 0.003, decayS: 0.11 });
   }
+}
+
+/**
+ * Own guns — the recoil, felt through the hull (§5, "Your guns").
+ *
+ * Low, round and short, with nothing in it above the plant's own register: a
+ * gun is noise you are making (§1's third law), not news, so it takes no rung
+ * and moves nothing out of its way. `guns` is how many went off together, and
+ * more of them are heavier and not merely louder.
+ */
+export function playOwnGuns(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  guns: number
+): void {
+  const weight = Math.min(1.8, Math.sqrt(guns));
+  // No two alike, or a battery is a machine and the beat is the Consortium's.
+  const turn = 0.9 + 0.2 * turnOf(at, 7.13);
+  strikeTone(context, destination, at, {
+    hz: 128 * turn,
+    toHz: 56,
+    bendS: 0.12,
+    peak: 0.54 * weight,
+    attackS: 0.006,
+    decayS: 0.085,
+  });
+  strikeNoise(context, destination, at, {
+    type: 'lowpass',
+    hz: 760 * turn,
+    toHz: 190,
+    bendS: 0.3,
+    q: BUTTERWORTH_DB,
+    peak: 0.5 * weight,
+    attackS: 0.006,
+    decayS: 0.09,
+  });
 }
 
 /**
@@ -468,7 +866,12 @@ export function playUnderFire(context: AudioContext, destination: AudioNode, at:
  * spoken once and never dramatised, and it is the first sound the ui bus has
  * ever carried, so it sets that bus's register — confirmations, never events.
  */
-export function playNotice(context: AudioContext, destination: AudioNode, at: number): void {
+export function playNotice(
+  context: AudioContext,
+  destination: AudioNode,
+  at: number,
+  lift = 1
+): void {
   for (const [offset, freq] of [
     [0, 620],
     [0.11, 430],
@@ -478,23 +881,10 @@ export function playNotice(context: AudioContext, destination: AudioNode, at: nu
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, at + offset);
     gain.gain.setValueAtTime(0, at + offset);
-    gain.gain.linearRampToValueAtTime(0.16, at + offset + 0.012);
+    gain.gain.linearRampToValueAtTime(0.16 * lift, at + offset + 0.012);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + offset + 0.09);
     osc.connect(gain).connect(destination);
     osc.start(at + offset);
     osc.stop(at + offset + 0.12);
-  }
-}
-
-function createNoiseSource(context: AudioContext): AudioBufferSourceNode | null {
-  const buffer = ensureNoiseBuffer(context);
-  if (buffer === null) return null;
-  try {
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    return source;
-  } catch {
-    return null;
   }
 }

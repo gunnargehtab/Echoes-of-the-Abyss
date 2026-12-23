@@ -120,7 +120,7 @@ describe('the speaker profile: the harmonics §11 asks for', () => {
 
 describe('the speaker profile: the knee', () => {
   it('passes quiet material through untouched', () => {
-    for (const level of [0, 0.05, 0.2, SPEAKER_PROFILE.KNEE]) {
+    for (const level of [0, 0.05, SPEAKER_PROFILE.KNEE / 2, SPEAKER_PROFILE.KNEE]) {
       assert.equal(compressShape(level), level, `${level} was altered below the knee`);
       assert.equal(compressShape(-level), -level, `${-level} was altered below the knee`);
     }
@@ -155,8 +155,7 @@ describe('the speaker profile: the graph', () => {
     );
     const input = profile.input as unknown as StubAudioNode;
 
-    // Both paths are built and both stay connected: a toggle mid-match that
-    // added or removed an edge under a running mix would be a click.
+    // Both paths are built at once, so a toggle mid-match has nothing to build.
     assert.ok(input.outputs.length >= 3, 'the profile did not fan out into its paths');
     const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
     assert.equal(shapers.length, 2, 'the harmonic generator and the knee are both shapers');
@@ -214,6 +213,53 @@ describe('the speaker profile: the graph', () => {
     );
   });
 
+  it('is in the graph only while it can be heard, and joins and leaves it silently', () => {
+    // Four-times oversampled shapers and nine filters, rendered whether or not
+    // the setting is on, were 44% of a quiet mix on every desktop (#2229). An
+    // edge under a running mix is a click unless its own gain is nothing, so
+    // what is asserted is the order: joined before the fade, parted after it.
+    const context = new HeadlessAudioContext();
+    const out = context.createGain();
+    const profile = createSpeakerProfile(
+      context as unknown as AudioContext,
+      out as unknown as AudioNode
+    );
+    const reading = context.nodes.find(
+      (node) => node instanceof StubBiquadFilterNode && node.type === 'lowpass'
+    )!;
+    const input = profile.input as unknown as StubAudioNode;
+    assert.ok(input.reaches(out), 'the plain mix has no way out');
+    assert.equal(reading.reaches(out), false, 'the profile is rendered while it is off');
+
+    profile.set(true, context.currentTime);
+    assert.ok(reading.reaches(out), 'turned on, it is not in the mix');
+    context.advance(2);
+    profile.set(false, context.currentTime);
+    assert.ok(reading.reaches(out), 'the edge was cut with the fade still to come');
+    context.advance(2);
+    assert.equal(reading.reaches(out), false, 'faded out, it is still being rendered');
+    assert.ok(input.reaches(out), 'and the plain mix did not come back');
+  });
+
+  it('feeds each curve over the range it was drawn for', () => {
+    // A shaper reads its curve over ±1 and both of these cover ±RANGE. With
+    // nothing between, the drive rendered at twice its figure and the knee at
+    // half (#2229): right by ear, and a different number from the one written.
+    const context = new HeadlessAudioContext();
+    createSpeakerProfile(
+      context as unknown as AudioContext,
+      context.createGain() as unknown as AudioNode
+    );
+    const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
+    assert.equal(shapers.length, 2);
+    for (const shaper of shapers) {
+      assert.deepEqual(
+        shaper.inputs.map((node) => (node as StubGainNode).gain?.value),
+        [1 / SPEAKER_PROFILE.RANGE]
+      );
+    }
+  });
+
   it('gives the score’s band back what the trim takes, and never lifts the reconstruction', () => {
     // #1603: TRIM was set on a scene that is almost all low band, which
     // reaches the output through LIFT first. The band above the cut took TRIM
@@ -247,7 +293,9 @@ describe('the speaker profile: the graph', () => {
     );
     const shapers = context.nodes.filter((node) => node instanceof StubWaveShaperNode);
     const read = filters.filter((node) => node.type === 'lowpass');
-    const generator = shapers.find((shaper) => read.some((node) => node.outputs.includes(shaper)));
+    const generator = shapers.find((shaper) =>
+      read.some((node) => node.outputs.some((scale) => scale.outputs.includes(shaper)))
+    );
     const knee = shapers.find((shaper) => shaper !== generator);
     assert.ok(generator !== undefined && knee !== undefined);
     assert.equal(generator.reaches(shelf), false, 'the shelf lifts the reconstruction too');

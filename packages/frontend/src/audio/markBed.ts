@@ -18,7 +18,8 @@
  */
 
 import { EchoMarkKind } from '@echoes/shared';
-import { ensureNoiseBuffer } from './contactVoice.ts';
+import { Layer, perBlock } from './layer.ts';
+import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
 
 /** SPEC — §6. The band residue is confined to. */
 const BAND = { lowHz: 120, highHz: 800 } as const;
@@ -26,11 +27,13 @@ const BAND = { lowHz: 120, highHz: 800 } as const;
 /**
  * Ceiling on the mark bus, as a linear gain.
  *
- * §6 requires marks sit "at least 6 dB below the live contact bus". −6 dB is
- * 0.5; this is below that, because the contact bus itself is not always at
- * full and the margin has to hold when it is not.
+ * §6 requires marks sit "at least 6 dB below the live contact bus", and the
+ * place that is hardest to keep is Silent Running, which lifts everything on
+ * this bus by 6 (§4). So this is 12 dB under, and the margin is this number's
+ * alone. It used to be 9 and lean on the contact duck for the rest, which held
+ * while the duck was on for the whole of a match and is no longer (#2229).
  */
-export const MARK_CEILING = 0.34;
+export const MARK_CEILING = 0.25;
 
 /**
  * Seconds to reach a new level.
@@ -40,76 +43,186 @@ export const MARK_CEILING = 0.34;
  */
 const RAMP_S = 2.5;
 
-interface Bed {
-  gain: GainNode;
-  filter: BiquadFilterNode;
-  source: AudioBufferSourceNode | null;
-  osc: OscillatorNode | null;
+/**
+ * The groan — §6's "slow settling groan, descending". TUNABLE.
+ *
+ * It has to go down for three minutes without arriving, and without ever
+ * starting again, because a start is a transient. So it is a scale that falls
+ * for ever: notes spread evenly down the band, each fading in at the top of it
+ * and out at the bottom, so there is always one leaving and one coming and the
+ * whole of it is always sinking. It stops short of 160 Hz, which §6's band goes
+ * under and §10 keeps for contacts.
+ */
+export const GROAN = { TOP_HZ: 640, FOOT_HZ: 170, FALL_S: 27, NOTES: 3, LEVEL: 0.15 } as const;
+
+/** One note of the groan at an instant: its pitch, and how much of it there is, 0-1. */
+export function groanAt(note: number, now: number): { hz: number; level: number } {
+  const fallen = (now / GROAN.FALL_S + note / GROAN.NOTES) % 1;
+  return {
+    hz: GROAN.TOP_HZ * Math.pow(GROAN.FOOT_HZ / GROAN.TOP_HZ, fallen),
+    level: Math.sin(Math.PI * fallen) ** 2,
+  };
 }
 
-/** Voicing per kind — §6's table, as filter settings rather than samples. */
-const VOICING: Record<EchoMarkKind, { centreHz: number; q: number; tone: number | null }> = {
-  // "Overlapping metallic decay, no strikes." Narrow and ringing, up the band.
-  [EchoMarkKind.Battle]: { centreHz: 620, q: 3.2, tone: null },
-  // "Slow settling groan, descending." Low, wide, and tonal underneath.
-  [EchoMarkKind.DestroyedStructure]: { centreHz: 180, q: 1.1, tone: 63 },
-  // "Steady, tonal, unhurried — the sound of someone else's economy."
-  [EchoMarkKind.IndustrialHum]: { centreHz: 300, q: 6, tone: 97 },
+/** How often a ring comes and goes, a second. Slow enough that none of them arrives. */
+const RING_TURN_HZ = 0.35;
+
+interface Bed {
+  layer: Layer;
+  sources: (AudioBufferSourceNode | OscillatorNode)[];
+  /** The groan's notes, on the one bed that has them. */
+  notes: { osc: OscillatorNode; gain: GainNode }[];
+}
+
+interface Voicing {
+  /**
+   * What brings the kind to the same loudness as the others, linear.
+   *
+   * One ceiling over four voicings is four loudnesses: a narrow band keeps a
+   * twentieth of the noise it is given. Measured as they were written they lay
+   * 15 to 23 dB under a contact, where §6 asks for six and warns of a mark
+   * mistaken "for *nothing*" (#2229). These put each about 12 under a thump at
+   * full residue, so Silent Running's +6 dB lands on §6's margin.
+   */
+  level: number;
+  /** The noise in it: where it sits and how narrow. */
+  centreHz: number;
+  q: number;
+  /** The notes in it, each coming and going on its own. Every one inside §6's band. */
+  ringsHz: readonly number[];
+  ringLevel: number;
+  /** Whether it settles (`GROAN`). */
+  settles: boolean;
+}
+
+/** Voicing per kind — §6's table, as synthesis rather than samples. TUNABLE. */
+export const VOICING: Record<EchoMarkKind, Voicing> = {
+  // "Overlapping metallic decay, no strikes." Hull plate still ringing: modes
+  // that are no chord, swelling and dying across each other.
+  [EchoMarkKind.Battle]: {
+    level: 1.15,
+    centreHz: 620,
+    q: 3.2,
+    ringsHz: [287, 431, 611, 742],
+    ringLevel: 0.05,
+    settles: false,
+  },
+  // "Slow settling groan, descending." Low and wide, with the groan through it.
+  [EchoMarkKind.DestroyedStructure]: {
+    level: 0.95,
+    centreHz: 180,
+    q: 1.1,
+    ringsHz: [],
+    ringLevel: 0,
+    settles: true,
+  },
+  // "Steady, tonal, unhurried — the sound of someone else's economy." Two notes
+  // an octave and a twelfth over a 97 Hz machine that is not itself here: 97 is
+  // the contacts' (§10), and it stood in this table for a year behind a filter
+  // that took it straight back out.
+  [EchoMarkKind.IndustrialHum]: {
+    level: 1.3,
+    centreHz: 300,
+    q: 6,
+    ringsHz: [194, 291],
+    ringLevel: 0.05,
+    settles: false,
+  },
   // A wake is churned water closing again: bright, wide, and atonal — the
   // least *settled* residue in the game, because it is the newest. No tone at
   // all, so it never reads as a machine the way the hum does.
-  [EchoMarkKind.TorpedoWake]: { centreHz: 740, q: 0.9, tone: null },
+  [EchoMarkKind.TorpedoWake]: {
+    level: 1.2,
+    centreHz: 740,
+    q: 0.9,
+    ringsHz: [],
+    ringLevel: 0,
+    settles: false,
+  },
 };
 
 export class MarkBed {
   private readonly beds = new Map<EchoMarkKind, Bed>();
+  private readonly noise: AudioBufferSourceNode[];
   private stopped = false;
 
   constructor(context: AudioContext, destination: AudioNode) {
+    // One pair of readers for all four beds: which kind of residue it is, is in
+    // the filters, and they are never the only thing sounding.
+    const { out: wide, sources } = createWideNoise(context);
+    this.noise = sources;
     for (const kind of [
       EchoMarkKind.Battle,
       EchoMarkKind.DestroyedStructure,
       EchoMarkKind.IndustrialHum,
       EchoMarkKind.TorpedoWake,
     ]) {
-      const voicing = VOICING[kind];
-      const gain = context.createGain();
-      gain.gain.value = 0;
-
-      const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = voicing.centreHz;
-      filter.Q.value = voicing.q;
-
-      // A second filter to hold the top of the band: §6 gives a ceiling of
-      // 800 Hz, and a single bandpass at low Q leaks well past it.
-      const cap = context.createBiquadFilter();
-      cap.type = 'lowpass';
-      cap.frequency.value = BAND.highHz;
-
-      const cut = context.createBiquadFilter();
-      cut.type = 'highpass';
-      cut.frequency.value = BAND.lowHz;
-
-      const source = createNoise(context);
-      source?.connect(filter);
-
-      let osc: OscillatorNode | null = null;
-      if (voicing.tone !== null) {
-        osc = context.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.value = voicing.tone;
-        const toneGain = context.createGain();
-        toneGain.gain.value = 0.35;
-        osc.connect(toneGain).connect(filter);
-      }
-
-      filter.connect(cut).connect(cap).connect(gain).connect(destination);
-      source?.start();
-      osc?.start();
-
-      this.beds.set(kind, { gain, filter, source, osc });
+      this.beds.set(kind, this.build(context, wide, destination, VOICING[kind]));
     }
+  }
+
+  private build(
+    context: AudioContext,
+    noise: AudioNode,
+    destination: AudioNode,
+    voicing: Voicing
+  ): Bed {
+    const layer = new Layer(context, destination);
+    const level = context.createGain();
+    level.gain.value = voicing.level;
+
+    // Everything in a bed goes through both edges of §6's band, 120-800 Hz: a
+    // single bandpass at low Q leaks well past it.
+    const cut = context.createBiquadFilter();
+    cut.type = 'highpass';
+    cut.frequency.value = BAND.lowHz;
+    cut.Q.value = BUTTERWORTH_DB;
+    const cap = context.createBiquadFilter();
+    cap.type = 'lowpass';
+    cap.frequency.value = BAND.highHz;
+    cap.Q.value = BUTTERWORTH_DB;
+    cut.connect(cap).connect(level).connect(layer.level);
+
+    const bed: Bed = { layer, sources: [], notes: [] };
+
+    const filter = context.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = voicing.centreHz;
+    filter.Q.value = voicing.q;
+    noise.connect(filter).connect(cut);
+
+    for (const hz of voicing.ringsHz) {
+      const osc = context.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = hz;
+      const ring = context.createGain();
+      ring.gain.value = voicing.ringLevel;
+      const drift = createDrift(context, RING_TURN_HZ);
+      if (drift !== null) {
+        const depth = context.createGain();
+        depth.gain.value = voicing.ringLevel;
+        drift.connect(depth).connect(ring.gain);
+        bed.sources.push(drift);
+      }
+      osc.connect(ring).connect(cut);
+      osc.start();
+      bed.sources.push(osc);
+    }
+
+    if (voicing.settles) {
+      for (let note = 0; note < GROAN.NOTES; note++) {
+        const osc = context.createOscillator();
+        osc.type = 'triangle';
+        perBlock(osc.frequency);
+        const share = context.createGain();
+        share.gain.value = 0;
+        osc.connect(share).connect(cut);
+        osc.start();
+        bed.sources.push(osc);
+        bed.notes.push({ osc, gain: share });
+      }
+    }
+    return bed;
   }
 
   /**
@@ -127,35 +240,34 @@ export class MarkBed {
       // Saturating rather than linear: three faint marks and one strong one
       // should not sound the same, but ten should not be three times four.
       const level = MARK_CEILING * (1 - Math.exp(-total));
-      bed.gain.gain.setTargetAtTime(level, now, RAMP_S / 3);
+      bed.layer.aim(level, now, RAMP_S / 3);
+      if (!bed.layer.rendered) continue;
+      bed.notes.forEach((note, i) => {
+        // Aimed a tick ahead along a curve that takes half a minute, so what is
+        // heard is the curve. A note's return to the top is made while it is
+        // silent, which is the only place it could be made.
+        const { hz, level: share } = groanAt(i, now);
+        if (hz > note.osc.frequency.value * 1.5) note.osc.frequency.setValueAtTime(hz, now);
+        else note.osc.frequency.setTargetAtTime(hz, now, 0.1);
+        note.gain.gain.setTargetAtTime(share * GROAN.LEVEL, now, 0.1);
+      });
     }
   }
 
   stop(now: number): void {
     if (this.stopped) return;
     this.stopped = true;
+    const sources: (AudioBufferSourceNode | OscillatorNode)[] = [...this.noise];
     for (const bed of this.beds.values()) {
-      bed.gain.gain.cancelScheduledValues(now);
-      bed.gain.gain.setTargetAtTime(0, now, 0.4);
+      bed.layer.aim(0, now, 0.4);
+      sources.push(...bed.sources);
+    }
+    for (const source of sources) {
       try {
-        bed.source?.stop(now + 1.5);
-        bed.osc?.stop(now + 1.5);
+        source.stop(now + 1.5);
       } catch {
         // Already stopped.
       }
     }
-  }
-}
-
-function createNoise(context: AudioContext): AudioBufferSourceNode | null {
-  const buffer = ensureNoiseBuffer(context);
-  if (buffer === null) return null;
-  try {
-    const source = context.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    return source;
-  } catch {
-    return null;
   }
 }

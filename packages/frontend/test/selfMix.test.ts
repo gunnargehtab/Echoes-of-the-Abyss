@@ -37,13 +37,16 @@ import { PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 function recorder() {
   const calls: string[] = [];
   const worldGains: number[] = [];
-  const returns: { at: number; pan: number }[] = [];
+  const returns: { at: number; pan: number; near: number }[] = [];
+  const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
   const sink: SelfSink = {
     bed: () => calls.push('bed'),
     world: (gain) => worldGains.push(gain),
     transmit: () => calls.push('transmit'),
-    ret: (at, pan) => returns.push({ at, pan }),
+    routinePing: () => calls.push('routinePing'),
+    ret: (at, pan, near) => returns.push({ at, pan, near }),
+    ownGuns: (at, count) => guns.push({ at, guns: count }),
     exposure: () => calls.push('exposure'),
     breakSilence: () => calls.push('breakSilence'),
     underFire: () => calls.push('underFire'),
@@ -51,7 +54,7 @@ function recorder() {
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
   };
-  return { sink, calls, worldGains, returns, sourMixes };
+  return { sink, calls, worldGains, returns, guns, sourMixes };
 }
 
 function frame(over: Partial<SelfAudioFrame> = {}): SelfAudioFrame {

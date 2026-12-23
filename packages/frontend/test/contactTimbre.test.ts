@@ -460,7 +460,10 @@ const THUMP_PEAK = Math.max(
       );
       context.advance(1 / SIM.ECHO_HZ);
     }
-    return oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime').map((w) => w.value);
+    // A strike steps to its peak and a thump swells to one, so both are read.
+    return oscGain.gain.writes
+      .filter((w) => w.method === 'setValueAtTime' || w.method === 'linearRamp')
+      .map((w) => w.value);
   })()
 );
 

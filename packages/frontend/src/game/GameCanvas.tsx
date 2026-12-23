@@ -49,6 +49,7 @@ import { StripReadouts } from './StripReadouts.tsx';
 import type { ReadoutBox } from './readouts.ts';
 import { AudioEngine, dbToGain } from '../audio/engine.ts';
 import type { TunedInputs } from '../audio/tunedBed.ts';
+import { keepUnlocked } from '../audio/unlock.ts';
 import { driftCarryForMap, recordMissionResult, spentCadre } from '../progression/store.ts';
 import {
   GameClient,
@@ -421,16 +422,13 @@ export function GameCanvas({
 
     /**
      * Autoplay policy blocks an AudioContext created without a user gesture,
-     * so the mix starts on the first real input rather than at mount. A game
-     * whose primary information channel is audio cannot leave the player
-     * hunting for a start button that looks like a mute button
+     * so the mix starts here only where the player has already touched the
+     * page, which the click that opened this screen was, and on their first
+     * input otherwise. A game whose primary information channel is audio cannot
+     * leave the player hunting for a start button that looks like a mute button
      * (docs/audio-direction.md §12).
      */
-    const unlock = () => {
-      void audio.unlock();
-    };
-    window.addEventListener('pointerdown', unlock, { once: true });
-    window.addEventListener('keydown', unlock, { once: true });
+    const letBe = keepUnlocked(audio);
 
     /**
      * The whisper rule's two inputs (docs/audio-direction.md §13), held as
@@ -802,7 +800,7 @@ export function GameCanvas({
             // hailed is not the new run's to speak. Out here for the same
             // reason, so the drop lands before the rematch's first tick (#1333).
             if (lastPhase === MatchPhase.Ended && view.phase === MatchPhase.Playing) {
-              audio.dropSpeech();
+              audio.forgetRun();
             }
             lastPhase = view.phase;
             setSessionId(client?.sessionId ?? null);
@@ -953,9 +951,8 @@ export function GameCanvas({
         worldView.release(worldClaim, returningRef.current ? 'return' : 'leave');
       } else perspectiveRef.current?.destroy();
       perspectiveRef.current = null;
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-      void audio.destroy();
+      letBe();
+      void audio.leave();
       audioRef.current = null;
     };
     // The identity of a mount is the match it joins: the shell never changes
