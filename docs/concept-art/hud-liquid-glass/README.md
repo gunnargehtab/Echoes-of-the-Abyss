@@ -294,7 +294,10 @@ documents were amended from them (#2182):
   floors under it; the owner ended it at the rim on 20 December 2026, and §12.5 and
   [style-neon-noir.md](../../style-neon-noir.md) "The pane" lay it on the band alone. The
   owner took the browser's backdrop filter for the lens the same day: Chrome and Edge bend,
-  and the rest draw the field alone.
+  and the rest draw the field alone. The frames bend each colour a little further than
+  the last, for a fringe at the rim. The build bends all three alike, since 23 December
+  2026: the fringe held a match to 20 frames a second
+  ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)).
 - **§5's scope** is a round glass round the whole map. The frames draw a bearing scope,
   2,800 m from its centre to its rim; §5's is the square of the whole map, and §2 calls it
   the only view of it. The owner kept the whole map and took the round glass on 20

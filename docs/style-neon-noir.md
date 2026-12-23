@@ -316,10 +316,12 @@ A pane is four layers in its panel's outline, drawn in this order:
    outline, since the glass shows what lies behind it and not its own shadow.
 2. **The lens**, the whole outline. The water behind the pane is magnified about its
    centre, and bent outward across the rim band by a displacement map computed from the
-   outline's signed distance. The map is run three times, at 1, 1.03 and 1.06 times the
-   bend, and each run keeps one channel, red, green and blue, so a bright thing seen
-   through the rim fringes the way a real lens does. Then a 0.6 px blur, saturation 1.7 and
-   brightness 1.08, over the tint at seven tenths of its alpha.
+   outline's signed distance. The water is read once a pane, and every colour bends alike.
+   The frames read it three times, once a colour, for a fringe at the rim. That held a match
+   to 20 frames a second on the GTX 1070, and the owner took the single read on 23 December
+   2026 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Then a
+   0.6 px blur, saturation 1.7 and brightness 1.08, over the tint at seven tenths of its
+   alpha.
 3. **The field**, the outline inset by the rim band: the lens's output frosted by the
    navy's blur, saturation 1.5 and brightness 0.8, then capped (below), then veiled by
    `rgba(4, 9, 14, 0.18)` under the tint as a vertical gradient, 1.25, 0.7 and 1 times its

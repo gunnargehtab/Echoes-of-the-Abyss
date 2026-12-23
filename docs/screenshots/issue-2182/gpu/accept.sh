@@ -8,6 +8,7 @@
 #   clip                              clip.mjs on the merged tree, High
 #   time-{before,after}-{1,2}         gate 6's timing at High, unpaced and queued
 #   paced-{before,after}              the same paced, for the frame interval
+#   paced-low                         the merged tree paced at Low
 #   split, split-paced                split.mjs: what each part of the glass costs
 #   bend, bend-paced, bend-low        bend.mjs: what a cheaper bend would cost
 #
@@ -97,6 +98,7 @@ run split-paced "$AFTER" 0 split.mjs
 run bend "$AFTER" 0 bend.mjs UNPACED=1
 run bend-paced "$AFTER" 0 bend.mjs
 SETTINGS_JSON=$(settings low true)
+run paced-low "$AFTER" 0 time.mjs QUEUE_STEPS=100000
 run bend-low "$AFTER" 0 bend.mjs
 echo "done $(date +%T)" >> "$LOG"
 exit $FAILED
