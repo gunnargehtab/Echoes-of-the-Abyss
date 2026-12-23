@@ -12466,12 +12466,12 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     for (const dress of ['plate', 'bronze', 'seaglass', 'slate', 'cyanotype'] as const) {
       const world = await boot({ width: WIDE });
       try {
-        // By dress and not by seat: the plate VI card stands only before the
-        // first snapshot, so no seat wears it with a key drawn.
+        // By dress and not by seat: a seat wears the plate VI card only until
+        // its first snapshot, and this one needs a snapshot to grey its keys.
         (world.chart as unknown as { navyKit: DressKit }).navyKit = kitFor(dress);
         const base = cannedSnapshot(301);
         // A price out of reach, a depth its hull cannot carry a charge to, a
-        // suite recharging and a lock: every kind of line a greyed key says.
+        // suite recharging and a lock.
         world.chart.applySnapshot({
           ...base,
           nodules: 0,
