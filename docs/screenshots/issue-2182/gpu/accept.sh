@@ -70,7 +70,7 @@ run() { # name, ref, navy, steps module, then env for the drive
   [ $code = 0 ] || FAILED=1
 }
 settings() { echo "{\"reducedMotion\":$2,\"reducedMotionChosen\":true,\"graphicsQuality\":\"$1\"}"; }
-export VIEW_W=1920 VIEW_H=1080 QUEUE_STEPS=40000 SETTINGS_JSON
+export VIEW_W=1920 VIEW_H=1080 QUEUE_STEPS=60000 SETTINGS_JSON
 for q in low high; do
   SETTINGS_JSON=$(settings $q true)
   bare=0; [ $q = low ] && bare=1
