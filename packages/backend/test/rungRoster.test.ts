@@ -717,6 +717,24 @@ describe('the Acolyte — the ears that sit still', () => {
   });
 });
 
+/**
+ * When this hull's owner was told it pinged, in seconds from the call, over
+ * the span given. Read off the snapshot, so it is good to one Echo pass.
+ */
+function pingTimes(match: Match, eid: number, seconds: number): number[] {
+  const times: number[] = [];
+  for (let step = 1; step <= seconds * SIM.TICK_HZ; step++) {
+    const events = match.update(STEP_MS)?.get(0)?.selfEvents ?? [];
+    if (events.some((e) => e.kind === SelfEventKind.Ping && e.unitId === eid)) {
+      times.push(step / SIM.TICK_HZ);
+    }
+  }
+  return times;
+}
+
+/** One Echo pass, and the tick a countdown in floats may round by. */
+const PING_TIME_SLACK_S = 1 / SIM.ECHO_HZ + 1 / SIM.TICK_HZ;
+
 describe('the Beacon — the picket that shouts', () => {
   it('pings on its own clock, with nobody ordering it', () => {
     const { match } = skirmish(Faction.Bathyarch);
@@ -732,6 +750,58 @@ describe('the Beacon — the picket that shouts', () => {
     assert.ok(
       Math.abs(Acoustic.sig[beacon]! - CADENCE_PING.EMITTER_SIG) < 1,
       `the Beacon was heard at ${Acoustic.sig[beacon]!.toFixed(1)}, not its cadence figure`
+    );
+  });
+
+  it('pings every twenty seconds, counted from one ping to the next', () => {
+    // docs/units.md, Beacon: the schedule is what the hull sells its enemy, so
+    // it is the period that has to be true and not the quiet between pings.
+    // Five of them, so an error in each one adds up past the slack.
+    const { match } = skirmish(Faction.Bathyarch);
+    const beacon = hull(match, Faction.Bathyarch, UnitKind.Beacon, 3000, 3000);
+    const cadenceS = statsFor(UnitKind.Beacon).pingCadenceS!;
+    assert.equal(cadenceS, 20);
+
+    const times = pingTimes(match, beacon, cadenceS * 6 + 1);
+    assert.equal(times.length, 6, `pinged at ${times.join(', ')} s`);
+    times.forEach((at, i) => {
+      assert.ok(
+        Math.abs(at - cadenceS * (i + 1)) <= PING_TIME_SLACK_S,
+        `ping ${i + 1} came at ${at.toFixed(2)} s: ${times.join(', ')}`
+      );
+    });
+  });
+
+  it('drops the ping that falls due inside its commander’s own, and keeps the schedule', () => {
+    const { match } = skirmish(Faction.Bathyarch);
+    const beacon = hull(match, Faction.Bathyarch, UnitKind.Beacon, 3000, 3000);
+    const cadenceS = statsFor(UnitKind.Beacon).pingCadenceS!;
+
+    // The button, pressed one second before the picket's own ping is due.
+    advance(match, cadenceS - 1);
+    match.activeSonar(0, beacon);
+    const times = pingTimes(match, beacon, cadenceS + 2);
+    assert.equal(times.length, 2, `pinged at ${times.join(', ')} s`);
+    assert.ok(times[0]! <= PING_TIME_SLACK_S, 'the first is the commander’s');
+    assert.ok(
+      Math.abs(times[1]! - (cadenceS + 1)) <= PING_TIME_SLACK_S,
+      `the next came ${times[1]!.toFixed(2)} s after the button, off the schedule`
+    );
+  });
+
+  it('holds its clock through silence instead of restarting it', () => {
+    const { match } = skirmish(Faction.Bathyarch);
+    const beacon = hull(match, Faction.Bathyarch, UnitKind.Beacon, 3000, 3000);
+    const cadenceS = statsFor(UnitKind.Beacon).pingCadenceS!;
+
+    advance(match, cadenceS - 5);
+    match.setSilentRunning(0, beacon, true);
+    assert.deepEqual(pingTimes(match, beacon, cadenceS * 2), [], 'pinged under silence');
+    match.setSilentRunning(0, beacon, false);
+    const [first] = pingTimes(match, beacon, cadenceS);
+    assert.ok(
+      first !== undefined && Math.abs(first - 5) <= PING_TIME_SLACK_S,
+      `the held ping came ${first} s after the silence, not the five it had left`
     );
   });
 

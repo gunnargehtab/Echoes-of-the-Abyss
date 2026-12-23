@@ -180,10 +180,10 @@ export interface UnitStats {
    */
   holdBerths?: number;
   /**
-   * Seconds between the pings this hull fires on its own, for a hull that
-   * carries a picket set rather than the commander's button
-   * (docs/systems-echo.md §5, "A ping a hull fires itself"). The figures the
-   * ping is heard at are the mechanism's and live in `ACTIVE_SONAR.CADENCE`;
+   * Seconds from the start of one ping this hull fires on its own to the start
+   * of the next, for a hull that carries a picket set beside the commander's
+   * button (docs/systems-echo.md §5, "A ping a hull fires itself"). The figures
+   * the ping is heard at are the mechanism's and live in `CADENCE_PING`;
    * this is the hull's cycle, which is the part that differs per hull and the
    * part an enemy can learn. The Beacon is the first to carry it.
    */

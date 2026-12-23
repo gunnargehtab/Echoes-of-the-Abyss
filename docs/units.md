@@ -659,7 +659,9 @@ Beacon (Foundry)
   reveal and **2,156 m** of self-reveal, both falling out of the propagation model at that
   loudness rather than authored beside it ([systems-echo.md](systems-echo.md) §5). A cadence
   is a rhythm and a rhythm can be read: a Beacon buys its navy continuous coverage and sells
-  its enemy a schedule
+  its enemy a schedule. The twenty seconds run from the start of one ping to the start of the
+  next. A ping that falls due while its commander's own is still sounding is dropped, and the
+  one after it keeps its place
 - Faction-locked: yes. A picket that reveals its owner on a clock is only legible inside a
   doctrine that plans to be heard; anywhere else it is the Clarion test failed the same way
 
