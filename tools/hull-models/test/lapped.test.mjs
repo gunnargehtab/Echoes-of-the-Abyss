@@ -115,8 +115,14 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
   }
 });
 
-test('port is starboard turned over, corner for corner', () => {
-  const { parts } = build({ segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] });
+test('port is starboard turned over, corner for corner and facet for facet', () => {
+  const { shell, parts } = build({ segments: [...BODY.slice(0, 4), crescentShield(SHIELD)] });
+  // A quad cut on the other diagonal has the same corners, and stands higher or lower between them.
+  for (let x = -27; x <= 30; x += 0.9)
+    for (let z = 0.4; z <= 17; z += 1.1) {
+      const [port, starboard] = [shell.crown(x, -z), shell.crown(x, z)];
+      assert.ok(port === starboard || Math.abs(port - starboard) < 1e-6, `(${x}, ${z}): ${port}, ${starboard}`);
+    }
   const key = (x, y, z) => [x, y, z].map((v) => Math.round(v * 1e3) + 0).join(',');
   for (const { name, positions } of parts) {
     const corners = new Set();
@@ -151,15 +157,20 @@ test('what a fitting is seated by is the shell as cut, lips included', () => {
 
 test('a light lies on the skin of one plate, or is refused', () => {
   const lamp = new THREE.MeshStandardMaterial({ emissive: 0xc2465e });
-  const lay = (x, z) => {
+  const lay = (x, z, count = 3) => {
     const { shell, root } = build({ segments: BODY });
     root.updateMatrixWorld(true);
-    const points = pointRank({ size: 1.3, shell });
+    const points = pointRank({ size: count === 1 ? 0.5 : 1.3, count, shell });
     photophores(root, lamp, { spots: [['photophore_s0', x, 12, z]], points, rest: shell.rest });
-    return ['', '_mid', '_aft'].map((end) => root.getObjectByName(`photophore_s0${end}`).position);
+    return ['', '_mid', '_aft']
+      .map((end) => root.getObjectByName(`photophore_s0${end}`)?.position)
+      .filter(Boolean);
   };
   const rank = lay(-0.5, 6);
   assert.ok(rank[0].x > rank[1].x && rank[1].x > rank[2].x, 'the name is not foremost');
+  // A lone point goes where a rank does, and is small enough to lie wholly on a lip: not there either.
+  assert.equal(lay(-0.5, 6, 1).length, 1);
+  assert.throws(() => lay(4.45, 0, 1), /the lip of tergite_3/);
   // On the lip of plate 3, half under it, and off the shell altogether.
   assert.throws(() => lay(4.2, 6), /skin of one plate/);
   assert.throws(() => lay(3.2, 6), /skin of one plate/);
