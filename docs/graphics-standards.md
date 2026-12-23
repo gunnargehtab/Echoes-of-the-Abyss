@@ -808,7 +808,7 @@ its vertices twice.
 
 The Knights' surface is one image at 512², **1.33 MiB**, in development
 ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)), at the same three
-taps. Their ground edge is no image and no tap: three distances a vertex, on a High template
+taps. Their ground edge is no image and no tap: four distances a vertex, on a High template
 whose alloy and crystal share no vertex, and a few sums a fragment. Both add no draw and no
 triangle, and their reading on the named GPU is owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).

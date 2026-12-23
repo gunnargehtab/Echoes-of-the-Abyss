@@ -1386,13 +1386,16 @@ const REBATE_M = 0.05;
  * A plate's plan cut back `REBATE_M` wherever a strip lies along its rim
  * (#2251). A strip is cut to the plate's own outer line, so the plate's upright
  * rim and the strip's stood in one plane under two finishes, and which of the
- * two showed was a pixel's rounding, along the whole edge of ten hulls.
+ * two showed was a pixel's rounding, along the whole edge, on eleven hulls.
  *
  * The plate gives way and not the strip, so the strip still draws the outline
- * to the digit: it is wider than the step and stands over and under the
- * plate's faces, so the step is inside it. `strip` is any plan with a side on
- * the plate's; only the length they share is cut, so a strip that runs half an
- * edge leaves the other half where it was. `[x, z]` points both, in one frame.
+ * to the digit, and hides the step wherever it is as thick as the plate. Two
+ * are not: the Offertory's launch sills cover the top of the deck's rim and the
+ * Responsory's edge strips the foot of the wing's. The rest of the rim keeps a
+ * 5 cm step there, and the client grinds no edge on one (groundEdge.ts
+ * `STEP_M`). `strip` is any plan with a side on the plate's; only the length
+ * they share is cut, so a strip that runs half an edge leaves the other half
+ * where it was. `[x, z]` points both, in one frame.
  */
 export function rebate(outline, strip) {
   const n = outline.length;
@@ -1518,8 +1521,8 @@ export function forkedBow(root, { alloy, crystal, unlit, node }, opts) {
  * other Order hull buries its after end inside the drive prism; a hull that
  * keeps its section to the stern needs the end closed, or the conn view
  * looks in through it. `halfHeight` and `halfBeam` are the section's at the
- * last station with a hand's breadth over; `x` is the stern face and `t`
- * the plate's thickness forward of it.
+ * last station with a hand's breadth over; `x` is the plate's after face and
+ * `t` its thickness forward of it.
  */
 export function transom(root, mat, { x, t = 0.8, halfHeight, halfBeam, y = 0 }) {
   add(root, 'transom', box(t, 2 * halfHeight, 2 * halfBeam), mat, [x + t / 2, y, 0]);

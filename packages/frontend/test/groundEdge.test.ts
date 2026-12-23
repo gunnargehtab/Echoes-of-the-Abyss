@@ -1,10 +1,10 @@
 /**
  * The ground edge on the Knights' hulls (docs/art-direction.md, "A navy's
  * surface"; #2255). What that section promises: a line runs along every convex
- * crease of the alloy and the crystal over 25 degrees and along no other side; a
- * fragment knows how far it stands from its nearest edge in metres; the line
- * multiplies the material's own ink and is no lamp and no colour; and it is
- * High's alone, on the hulls and not on the navy's structures. The runner draws
+ * crease of the alloy and the crystal over 25 degrees, whole, and along no other
+ * side, a 5 cm step included; a fragment knows how far it stands from its nearest
+ * edge in metres; the line multiplies the material's own ink and is no lamp and no
+ * colour; and it is High's alone, on the hulls and not on the navy's structures. The runner draws
  * nothing, so what is held is the geometry and who wears it. A frame through
  * run-game holds the program.
  */
@@ -15,11 +15,18 @@ import {
   BoxGeometry,
   BufferAttribute,
   BufferGeometry,
+  ExtrudeGeometry,
   Material,
   Mesh,
   MeshStandardMaterial,
+  Path,
+  Plane,
   PlaneGeometry,
   ShaderLib,
+  Shape,
+  Triangle,
+  Vector2,
+  Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Faction, StructureKind, UnitKind } from '@echoes/shared';
@@ -36,8 +43,6 @@ import { navyEdge } from '../src/game/navySurfaces.ts';
 import { NAVY_EDGES } from '../src/game/navySurfaces.generated.ts';
 
 const RULE = { halfM: 0.18, lift: 1.7, deg: 25 };
-/** Farther than any corner of a model stands from a side. */
-const FAR = 500;
 
 /** Two faces that meet along z at the origin, each `run` across, the second turned `deg` down from the first. */
 function fold(deg: number, run = 4): BufferGeometry {
@@ -54,23 +59,44 @@ function fold(deg: number, run = 4): BufferGeometry {
   return geometry;
 }
 
-/** The sides of each triangle that carry a line, as the midpoints of the sides, "x y z". */
-function ground(geometry: BufferGeometry): string[] {
+/** A plate a metre thick over a plan, `[x, z]` points, its upper face at y 1: hadron.mjs lays them so. */
+function plate(
+  plan: readonly (readonly [number, number])[],
+  well: typeof plan = []
+): BufferGeometry {
+  const shape = new Shape(plan.map(([x, z]) => new Vector2(x, z)));
+  if (well.length > 0) shape.holes.push(new Path(well.map(([x, z]) => new Vector2(x, z))));
+  // The plan's second axis comes out as -z, so a place is asked for at -z too.
+  return new ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false }).rotateX(-Math.PI / 2);
+}
+
+/** How far a place on a part stands from its nearest edge line, as a fragment there reads it. */
+function reads(geometry: BufferGeometry, place: readonly [number, number, number]): number {
   const at = geometry.getAttribute('position');
   const edge = geometry.getAttribute(GROUND_EDGE_ATTRIBUTE);
-  const out: string[] = [];
-  for (let corner = 0; corner < at.count; corner += 3)
-    for (let k = 0; k < 3; k++) {
-      const [a, b, c] = [corner + k, corner + ((k + 1) % 3), corner + ((k + 2) % 3)];
-      if (edge.getComponent(a, k) > FAR) continue;
-      // The side's own two corners stand on it, and the one opposite stands off it.
-      assert.equal(edge.getComponent(b, k), 0);
-      assert.equal(edge.getComponent(c, k), 0);
-      assert.ok(edge.getComponent(a, k) > 0);
-      out.push([0, 1, 2].map((i) => (at.getComponent(b, i) + at.getComponent(c, i)) / 2).join(' '));
+  const p = new Vector3(...place);
+  const [triangle, weights] = [new Triangle(), new Vector3()];
+  let nearest = Infinity;
+  let on = 0;
+  for (let i = 0; i < at.count; i += 3) {
+    triangle.setFromAttributeAndIndices(at as BufferAttribute, i, i + 1, i + 2);
+    if (triangle.getArea() < 1e-9 || !triangle.containsPoint(p)) continue;
+    if (Math.abs(triangle.getPlane(new Plane()).distanceToPoint(p)) > 1e-5) continue;
+    triangle.getBarycoord(p, weights);
+    on++;
+    for (let slot = 0; slot < edge.itemSize; slot++) {
+      const read = [0, 1, 2].reduce(
+        (sum, k) => sum + weights.getComponent(k) * edge.getComponent(i + k, slot),
+        0
+      );
+      nearest = Math.min(nearest, read);
     }
-  return out;
+  }
+  assert.ok(on > 0, `no face at ${place}`);
+  return nearest;
 }
+/** Past the line's half-width a fragment draws no line, so how far past it stands is nobody's business. */
+const drawn = (distance: number): number => Math.min(distance, RULE.halfM);
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 async function template(key: RosterModelKey, high: boolean): Promise<Mesh[]> {
@@ -86,59 +112,104 @@ async function template(key: RosterModelKey, high: boolean): Promise<Mesh[]> {
 const named = (mesh: Mesh): string => (mesh.material as Material).name;
 
 describe('where a ground edge runs', () => {
-  it("is a box's twelve edges, each from both its faces, and none of its diagonals", () => {
-    const box = groundEdges(new BoxGeometry(20, 4, 6), RULE);
-    const sides = ground(box);
-    assert.equal(sides.length, 24);
-    const edges = new Set(sides);
-    assert.equal(edges.size, 12);
-    // An edge's middle stands on two of the box's six planes. A diagonal's stands on one.
-    for (const middle of edges) {
-      const [x, y, z] = middle.split(' ').map(Number) as [number, number, number];
-      const on = [Math.abs(x) === 10, Math.abs(y) === 2, Math.abs(z) === 3];
-      assert.equal(on.filter(Boolean).length, 2, middle);
-    }
+  it("is a box's twelve edges, read exactly over each face and never along a diagonal", () => {
+    const [x, y, z] = [10, 2, 3];
+    const box = groundEdges(new BoxGeometry(2 * x, 2 * y, 2 * z), RULE);
+    // Right into the corners, where each face is split and one half once lost the other's line.
+    for (const a of [-1, -0.99, -0.6, 0, 0.3, 0.97, 1])
+      for (const b of [-1, -0.96, -0.5, 0, 0.5, 0.96, 1]) {
+        const near = (half: number, t: number): number => half * (1 - Math.abs(t));
+        const top = Math.min(near(x, a), near(z, b));
+        assert.ok(Math.abs(drawn(reads(box, [a * x, y, b * z])) - drawn(top)) < 1e-5, `${a} ${b}`);
+        const side = Math.min(near(x, a), near(y, b));
+        assert.ok(Math.abs(drawn(reads(box, [a * x, b * y, z])) - drawn(side)) < 1e-5);
+      }
   });
 
   it('is a fold outward of more than the rule, and no join and no shallow one', () => {
-    // The two outer rims and the four ends of each strip are the rim of an open
-    // shell, which is ground too, so the crease is asked for by its place.
-    const crease = (deg: number): boolean => ground(groundEdges(fold(deg), RULE)).includes('0 0 0');
-    assert.equal(crease(24), false, 'a shallow fold');
-    assert.equal(crease(26), true, 'a fold past the rule');
-    assert.equal(crease(90), true, 'a corner');
-    assert.equal(crease(-90), false, 'an inward corner: a wing in its body');
-    assert.equal(crease(0), false, 'a flat plate');
+    // 5 cm from the fold and well clear of the shell's own rims.
+    const line = (deg: number): boolean =>
+      reads(groundEdges(fold(deg), RULE), [-0.05, 0, 1]) < RULE.halfM;
+    assert.equal(line(24), false, 'a shallow fold');
+    assert.equal(line(26), true, 'a fold past the rule');
+    assert.equal(line(90), true, 'a corner');
+    assert.equal(line(-90), false, 'an inward corner: a wing in its body');
+    assert.equal(line(0), false, 'a flat plate');
   });
 
   it("is an open shell's rim and never the line across it", () => {
-    const sides = ground(groundEdges(new PlaneGeometry(6, 4), RULE));
-    assert.deepEqual(sides.sort(), ['-3 0 0', '0 -2 0', '0 2 0', '3 0 0']);
+    const sheet = groundEdges(new PlaneGeometry(6, 4), RULE);
+    assert.ok(Math.abs(reads(sheet, [2.95, 1.2, 0]) - 0.05) < 1e-5);
+    assert.ok(Math.abs(reads(sheet, [-1, -1.9, 0]) - 0.1) < 1e-5);
+    // The middle of the sheet is on its diagonal.
+    assert.equal(drawn(reads(sheet, [0, 0, 0])), RULE.halfM);
   });
 
-  it('says how far a place stands from it, exactly across a face', () => {
-    // On the box's top face, 20 by 6: a place 1 m in from the near long side.
-    const box = groundEdges(new BoxGeometry(20, 4, 6), RULE);
-    const at = box.getAttribute('position');
-    const edge = box.getAttribute(GROUND_EDGE_ATTRIBUTE);
-    let read = 0;
-    for (let i = 0; i < at.count; i += 3) {
-      if (![0, 1, 2].every((k) => at.getY(i + k) === 2)) continue;
-      // Barycentric weights of (x, z) in the triangle, then the three distances by them.
-      const [ax, az, bx, bz, cx, cz] = [0, 1, 2].flatMap((k) => [at.getX(i + k), at.getZ(i + k)]);
-      const whole = (bx! - ax!) * (cz! - az!) - (cx! - ax!) * (bz! - az!);
-      const [x, z] = [3, 2];
-      const w1 = ((x - ax!) * (cz! - az!) - (cx! - ax!) * (z - az!)) / whole;
-      const w2 = ((bx! - ax!) * (z - az!) - (x - ax!) * (bz! - az!)) / whole;
-      const weights = [1 - w1 - w2, w1, w2];
-      if (weights.some((w) => w < 0)) continue;
-      const near = [0, 1, 2].map((k) =>
-        weights.reduce((sum, w, corner) => sum + w * edge.getComponent(i + corner, k), 0)
+  it('is no step a plate makes to pass under its strip, and still the rim above it', () => {
+    // A 10 by 4 m plate whose far rim steps in from x 3 to x 7, as `rebate` cuts it.
+    const stepped = (deep: number): BufferGeometry =>
+      groundEdges(
+        plate([
+          [0, 0],
+          [10, 0],
+          [10, 4],
+          [7, 4],
+          [7, 4 - deep],
+          [3, 4 - deep],
+          [3, 4],
+          [0, 4],
+        ]),
+        RULE
       );
-      assert.ok(Math.abs(Math.min(...near) - 1) < 1e-5, `${near}`);
-      read++;
-    }
-    assert.equal(read, 1);
+    const under = stepped(0.05);
+    // On the rim's own face, half way up it: beside the step, and beside the plate's real corner.
+    assert.equal(drawn(reads(under, [2.9, 0.5, -4])), RULE.halfM, 'the step is drawn');
+    assert.ok(Math.abs(reads(under, [0.1, 0.5, -4]) - 0.1) < 1e-5, 'the corner is not');
+    // And along its upper edge, beside the step as anywhere.
+    assert.ok(Math.abs(reads(under, [2.9, 0.95, -4]) - 0.05) < 1e-5);
+    assert.ok(Math.abs(reads(under, [5, 0.95, -3.95]) - 0.05) < 1e-5);
+    // A deeper one is a notch, and a notch has edges.
+    assert.ok(Math.abs(reads(stepped(0.3), [2.9, 0.5, -4]) - 0.1) < 1e-5);
+  });
+
+  it('stops where its crease does: a well in a deck throws no line across it', () => {
+    const deck = groundEdges(
+      plate(
+        [
+          [0, 0],
+          [20, 0],
+          [20, 10],
+          [0, 10],
+        ],
+        [
+          [8, 4],
+          [8, 6],
+          [12, 6],
+          [12, 4],
+        ]
+      ),
+      RULE
+    );
+    // Beside the well, on its own line; and in line with that, two metres past its end.
+    assert.ok(Math.abs(reads(deck, [10, 1, -3.9]) - 0.1) < 1e-5);
+    for (const along of [6, 5, 14, 15])
+      for (const off of [3.95, 4.05, 5.95, 6.05])
+        assert.equal(drawn(reads(deck, [along, 1, -off])), RULE.halfM, `${along} ${off}`);
+
+    // An L, its two arms parted by a seam that runs on from the inside corner's own edge.
+    const corner = new BufferGeometry();
+    // prettier-ignore
+    const faces = [
+      [0, 0], [10, 4], [10, 0], [0, 0], [6, 4], [10, 4], [0, 0], [0, 4], [6, 4],
+      [0, 4], [6, 10], [6, 4], [0, 4], [0, 10], [6, 10],
+    ];
+    const flat = new Float32Array(faces.flatMap(([x, z]) => [x!, 0, z!]));
+    corner.setAttribute('position', new BufferAttribute(flat, 3));
+    corner.computeVertexNormals();
+    const ell = groundEdges(corner, RULE);
+    assert.ok(Math.abs(reads(ell, [8, 0, 3.9]) - 0.1) < 1e-5, 'the inside edge has no line');
+    assert.ok(Math.abs(reads(ell, [5.9, 0, 7]) - 0.1) < 1e-5, 'the other has none');
+    for (const x of [1, 3, 5]) assert.equal(drawn(reads(ell, [x, 0, 3.95])), RULE.halfM, `${x}`);
   });
 
   it('comes back unshared, with every corner where it was and no triangle more', () => {
@@ -148,10 +219,10 @@ describe('where a ground edge runs', () => {
     assert.equal(edged.index, null);
     assert.deepEqual(edged.getAttribute('position').array, flat.getAttribute('position').array);
     assert.deepEqual(edged.getAttribute('normal').array, flat.getAttribute('normal').array);
-    assert.equal(
-      edged.getAttribute(GROUND_EDGE_ATTRIBUTE).count,
-      flat.getAttribute('position').count
-    );
+    const edge = edged.getAttribute(GROUND_EDGE_ATTRIBUTE);
+    assert.equal(edge.count, flat.getAttribute('position').count);
+    // One vec4: a quad's four sides, and one varying.
+    assert.equal(edge.itemSize, 4);
   });
 });
 

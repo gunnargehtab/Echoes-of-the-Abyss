@@ -11,11 +11,10 @@
  *
  * Where a crease runs is geometry, found once a template from the part's own
  * triangles (`groundEdges`). Each corner of a triangle carries its distance to
- * the triangle's three sides, or a distance out of reach where a side is no
- * crease, and three straight-line distances interpolate exactly across a flat
- * triangle. So a fragment knows how far it stands from the nearest edge with
- * no texture, no second pass and no line drawn: the cost is one attribute and
- * nine operations.
+ * up to four creases of the facet the triangle is part of, and a distance to a
+ * straight line interpolates exactly across a flat triangle. So a fragment knows
+ * how far it stands from the nearest edge with no texture, no second pass and no
+ * line drawn: the cost is one attribute and a few sums.
  *
  * The line fades by its share of the pixel once it is thinner than one, so it
  * dims with range and does not crawl.
@@ -27,10 +26,13 @@
 import { BufferAttribute, type BufferGeometry, type MeshStandardMaterial } from 'three';
 import type { NavyEdge } from './navySurfaces.generated.ts';
 
-/** The vertex attribute: a corner's distance to its triangle's three sides, in the file's units. */
+/** The vertex attribute: a corner's distance to four of its facet's creases, in the file's units. */
 export const GROUND_EDGE_ATTRIBUTE = 'groundEdge';
 
-/** A distance no line reaches, for a side that is no crease: on all three corners, so across the face. */
+/** Creases a triangle carries: a quad's four sides, and one vec4. */
+const SLOTS = 4;
+
+/** A distance no line reaches, for a slot with no crease: on all three corners, so across the face. */
 const OUT_OF_REACH = 1e3;
 
 /** Corners in one grain are one corner. This many grains a unit is half a millimetre on a hull. */
@@ -39,6 +41,45 @@ const WELD = 2000;
 /** A triangle with less than this area has no plane to fold about: a lathe's point draws them. */
 const NO_AREA = 1e-9;
 
+/** Faces that share a side and turn by less than this are one facet: a plate's quad is two. */
+const COPLANAR = Math.cos(Math.PI / 180);
+
+/**
+ * A wall narrower than this between a fold outward and a fold inward is a step
+ * and no edge, in metres. A plate steps in 5 cm under the strip laid along its
+ * rim (tools/hull-models/factions/hadron.mjs `rebate`), and where the strip is
+ * thinner than the plate the step shows.
+ */
+const STEP_M = 0.06;
+
+type Vec = readonly [number, number, number];
+const sub = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot = (a: Vec, b: Vec): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec, b: Vec): Vec => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const unit = (a: Vec): Vec => {
+  const size = Math.hypot(...a);
+  return [a[0] / size, a[1] / size, a[2] / size];
+};
+
+interface Face {
+  readonly corners: readonly [Vec, Vec, Vec];
+  readonly normal: Vec;
+  /** Each side by its two corners, the one opposite corner `k` at `k`; empty for a side of no length. */
+  readonly sides: readonly [string, string, string];
+}
+
+/** One crease of a facet: a stretch of straight line, and the way into the facet from it. */
+interface Crease {
+  readonly from: Vec;
+  readonly along: Vec;
+  readonly length: number;
+  readonly into: Vec;
+}
+
 /**
  * A part's geometry with `GROUND_EDGE_ATTRIBUTE` on it, unshared: the same
  * vertex stands at one distance in one triangle and at another in the next, so
@@ -46,103 +87,208 @@ const NO_AREA = 1e-9;
  *
  * A side is ground where the face over it turns away by more than `rule.deg`
  * and folds outward. An inward fold is a join, a wing's root in its body, and
- * takes no edge. A side no other face of the part shares is the rim of an open
- * shell, and is ground. The part's other parts are not asked: an edge buried in
- * its neighbour is hidden by it.
+ * takes no edge, and nor does a step (`STEP_M`). A side no other face of the
+ * part shares is the rim of an open shell, and is ground. The part's other parts
+ * are not asked: an edge buried in its neighbour is hidden by it.
+ *
+ * A triangle carries its whole facet's creases and not its own sides' alone. A
+ * plate's quad is two triangles, and a line along the side of the one runs on
+ * into the corner of the other: read by its own sides, each half cut the line
+ * short at the seam, and a long thin rim lost a quarter of it.
  */
 export function groundEdges(geometry: BufferGeometry, rule: NavyEdge): BufferGeometry {
   const soup = geometry.index === null ? geometry : geometry.toNonIndexed();
-  const position = soup.getAttribute('position');
-  const count = position.count;
-  const out = new Float32Array(count * 3).fill(OUT_OF_REACH);
+  const faces = facesOf(soup);
+  const { facetOf, creasesOf } = facetCreases(faces, Math.cos((rule.deg * Math.PI) / 180));
 
-  const faces = Math.floor(count / 3);
-  const at = (corner: number, axis: number): number => position.array[corner * 3 + axis]!;
-  const key = (corner: number): string =>
-    `${Math.round(at(corner, 0) * WELD)},${Math.round(at(corner, 1) * WELD)},${Math.round(at(corner, 2) * WELD)}`;
-  const normals = new Float64Array(faces * 3);
-  const middles = new Float64Array(faces * 3);
-  const flat = new Uint8Array(faces);
-  // Which faces meet at a side, by its two corners.
-  const sides = new Map<string, number[]>();
-  const names: string[] = [];
-  for (let f = 0; f < faces; f++) {
-    const [a, b, c] = [f * 3, f * 3 + 1, f * 3 + 2];
-    const u = [0, 1, 2].map((k) => at(b, k) - at(a, k)) as [number, number, number];
-    const v = [0, 1, 2].map((k) => at(c, k) - at(a, k)) as [number, number, number];
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const size = Math.hypot(n[0]!, n[1]!, n[2]!);
-    flat[f] = size < NO_AREA ? 1 : 0;
-    const welded = [key(a), key(b), key(c)] as const;
-    for (let k = 0; k < 3; k++) {
-      normals[f * 3 + k] = size > 0 ? n[k]! / size : 0;
-      middles[f * 3 + k] = (at(a, k) + at(b, k) + at(c, k)) / 3;
-      const [p, q] = [welded[(k + 1) % 3]!, welded[(k + 2) % 3]!];
-      const side = p < q ? `${p}|${q}` : `${q}|${p}`;
-      names.push(p === q ? '' : side);
-      if (flat[f] === 1 || p === q) continue;
-      const met = sides.get(side);
-      if (met === undefined) sides.set(side, [f]);
-      else met.push(f);
-    }
-  }
-
-  const alike = Math.cos((rule.deg * Math.PI) / 180);
-  for (let f = 0; f < faces; f++)
-    for (let k = 0; k < 3; k++) {
-      const side = names[f * 3 + k]!;
-      if (side === '') continue;
-      const mates = (sides.get(side) ?? []).filter((g) => g !== f);
-      const from = f * 3 + ((k + 1) % 3);
-      const to = f * 3 + ((k + 2) % 3);
-      const folds = (g: number): boolean => {
-        let turn = 0;
-        let below = 0;
-        for (let axis = 0; axis < 3; axis++) {
-          const n = normals[f * 3 + axis]!;
-          turn += n * normals[g * 3 + axis]!;
-          below += (middles[g * 3 + axis]! - at(from, axis)) * n;
-        }
-        return turn <= alike && below < -1e-5;
-      };
-      if (mates.length > 0 && !mates.some(folds)) continue;
-      // The corner opposite stands its height off the side, and the side's own two stand on it.
-      const along = [0, 1, 2].map((axis) => at(to, axis) - at(from, axis));
-      const up = [0, 1, 2].map((axis) => at(f * 3 + k, axis) - at(from, axis));
-      const area = Math.hypot(
-        up[1]! * along[2]! - up[2]! * along[1]!,
-        up[2]! * along[0]! - up[0]! * along[2]!,
-        up[0]! * along[1]! - up[1]! * along[0]!
+  const out = new Float32Array(faces.length * 3 * SLOTS).fill(OUT_OF_REACH);
+  faces.forEach((face, f) => {
+    if (face === null) return;
+    creasesOf(facetOf(f))
+      .map((crease) => reach(face, crease, rule.halfM))
+      .filter((one) => one !== null)
+      .sort((a, b) => b.area - a.area)
+      .slice(0, SLOTS)
+      .forEach(({ distances }, slot) =>
+        distances.forEach((d, corner) => {
+          out[(f * 3 + corner) * SLOTS + slot] = d;
+        })
       );
-      out[(f * 3 + k) * 3 + k] = area / Math.hypot(along[0]!, along[1]!, along[2]!);
-      out[from * 3 + k] = 0;
-      out[to * 3 + k] = 0;
-    }
-  soup.setAttribute(GROUND_EDGE_ATTRIBUTE, new BufferAttribute(out, 3));
+  });
+  soup.setAttribute(GROUND_EDGE_ATTRIBUTE, new BufferAttribute(out, SLOTS));
   return soup;
 }
 
+/** A flat list of triangles as faces, null for one of no area. */
+function facesOf(soup: BufferGeometry): (Face | null)[] {
+  const { array, count } = soup.getAttribute('position');
+  const at = (corner: number): Vec => [
+    array[corner * 3]!,
+    array[corner * 3 + 1]!,
+    array[corner * 3 + 2]!,
+  ];
+  const key = (p: Vec): string => p.map((v) => Math.round(v * WELD)).join(',');
+  return Array.from({ length: Math.floor(count / 3) }, (_, f) => {
+    const corners = [at(f * 3), at(f * 3 + 1), at(f * 3 + 2)] as const;
+    const n = cross(sub(corners[1], corners[0]), sub(corners[2], corners[0]));
+    if (Math.hypot(...n) < NO_AREA) return null;
+    const [a, b, c] = corners.map(key) as [string, string, string];
+    const side = (p: string, q: string): string =>
+      p === q ? '' : p < q ? `${p}|${q}` : `${q}|${p}`;
+    return { corners, normal: unit(n), sides: [side(b, c), side(c, a), side(a, b)] as const };
+  });
+}
+
+/** Which facet each face is part of, and each facet's creases. */
+function facetCreases(
+  faces: readonly (Face | null)[],
+  alike: number
+): { facetOf: (f: number) => number; creasesOf: (facet: number) => readonly Crease[] } {
+  const met = new Map<string, number[]>();
+  faces.forEach((face, f) =>
+    face?.sides.forEach((side) => {
+      if (side === '') return;
+      const there = met.get(side);
+      if (there === undefined) met.set(side, [f]);
+      else there.push(f);
+    })
+  );
+  const normal = (f: number): Vec => faces[f]!.normal;
+
+  const parent = faces.map((_, f) => f);
+  const facetOf = (f: number): number => {
+    let top = f;
+    while (parent[top] !== top) top = parent[top]!;
+    return top;
+  };
+  for (const there of met.values())
+    for (const f of there)
+      for (const g of there)
+        if (dot(normal(f), normal(g)) > COPLANAR) parent[facetOf(g)] = facetOf(f);
+  const members = new Map<number, number[]>();
+  faces.forEach((face, f) => {
+    if (face === null) return;
+    const facet = facetOf(f);
+    members.set(facet, [...(members.get(facet) ?? []), f]);
+  });
+
+  /** Which way the part turns from face `f` to face `g` over a corner they share: out, in or neither. */
+  const fold = (f: number, g: number, over: Vec): 'out' | 'in' | null => {
+    if (dot(normal(f), normal(g)) > alike) return null;
+    const [a, b, c] = faces[g]!.corners;
+    const middle: Vec = [0, 1, 2].map((k) => (a[k]! + b[k]! + c[k]!) / 3) as never;
+    return dot(sub(middle, over), normal(f)) < 0 ? 'out' : 'in';
+  };
+  const each = (facet: number, visit: (f: number, k: number, mates: number[]) => void): void => {
+    for (const f of members.get(facet)!)
+      faces[f]!.sides.forEach((side, k) => {
+        if (side !== '')
+          visit(
+            f,
+            k,
+            met.get(side)!.filter((g) => g !== f)
+          );
+      });
+  };
+  const crease = (f: number, k: number): Crease => {
+    const { corners } = faces[f]!;
+    const [from, to] = [corners[(k + 1) % 3]!, corners[(k + 2) % 3]!];
+    const along = unit(sub(to, from));
+    const off = sub(corners[k]!, from);
+    const run = dot(off, along);
+    const into = unit([0, 1, 2].map((i) => off[i]! - run * along[i]!) as never);
+    return { from, along, length: Math.hypot(...sub(to, from)), into };
+  };
+  /** Whether a facet is the wall of a step about one of its sides: narrow, and folding in beyond. */
+  const step = (facet: number, from: Vec, along: Vec): boolean => {
+    let widest = 0;
+    let inward = false;
+    each(facet, (f, k, mates) => {
+      const corner = faces[f]!.corners[k]!;
+      widest = Math.max(widest, Math.hypot(...cross(sub(corner, from), along)));
+      const over = faces[f]!.corners[(k + 1) % 3]!;
+      inward ||= mates.some((g) => fold(f, g, over) === 'in');
+    });
+    return inward && widest < STEP_M;
+  };
+
+  const found = new Map<number, Crease[]>();
+  const creasesOf = (facet: number): readonly Crease[] => {
+    const known = found.get(facet);
+    if (known !== undefined) return known;
+    const creases: Crease[] = [];
+    each(facet, (f, k, mates) => {
+      const line = crease(f, k);
+      const over = mates.filter((g) => fold(f, g, line.from) === 'out');
+      if (mates.length > 0 && over.length === 0) return;
+      const steps = [f, ...over].some((one) => step(facetOf(one), line.from, line.along));
+      if (!steps) creases.push(line);
+    });
+    found.set(facet, creases);
+    return creases;
+  };
+  return { facetOf, creasesOf };
+}
+
+/**
+ * How a crease of its facet reaches a face: the three corners' distances to it,
+ * and how much of the face lies within `halfM`. Null where none does.
+ *
+ * What a fragment reads is the distance to the whole line, and a crease is a
+ * stretch of one. So a face the line only runs on through, past the crease's
+ * end or behind it, as round a well in a deck, is not reached.
+ */
+function reach(
+  { corners }: Face,
+  { from, along, length, into }: Crease,
+  halfM: number
+): { distances: readonly number[]; area: number } | null {
+  const distances = corners.map((corner) => dot(sub(corner, from), into));
+  if (Math.min(...distances) < -1e-3 || Math.min(...distances) >= halfM) return null;
+  // The face cut off at `halfM`: along the crease, off it, one corner after another.
+  const near: [number, number][] = [];
+  corners.forEach((corner, i) => {
+    const next = (i + 1) % 3;
+    const [d, e] = [distances[i]!, distances[next]!];
+    const [s, t] = [dot(sub(corner, from), along), dot(sub(corners[next]!, from), along)];
+    if (d <= halfM) near.push([s, d]);
+    if (d <= halfM !== e <= halfM) near.push([s + ((t - s) * (halfM - d)) / (e - d), halfM]);
+  });
+  let area = 0;
+  let middle = 0;
+  near.forEach(([s, d], i) => {
+    const [t, e] = near[(i + 1) % near.length]!;
+    area += (s * e - t * d) / 2;
+    middle += ((s + t) * (s * e - t * d)) / 6;
+  });
+  if (Math.abs(area) < NO_AREA) return null;
+  middle /= area;
+  if (middle < -halfM || middle > length + halfM) return null;
+  return { distances: distances.map((d) => Math.max(0, d)), area: Math.abs(area) };
+}
+
 const VERTEX_HEAD = `
-attribute vec3 ${GROUND_EDGE_ATTRIBUTE};
+attribute vec4 ${GROUND_EDGE_ATTRIBUTE};
 uniform vec3 uGroundEdge;
-varying vec3 vGroundEdge;`;
+varying vec4 vGroundEdge;`;
 
 const VERTEX_BODY = `
 vGroundEdge = ${GROUND_EDGE_ATTRIBUTE} * uGroundEdge.z;`;
 
 const FRAGMENT_HEAD = `
 uniform vec3 uGroundEdge;
-varying vec3 vGroundEdge;`;
+varying vec4 vGroundEdge;`;
 
 // uGroundEdge: the line's half-width in metres, its lift, and metres a unit of
 // the file. Straight after the material's own colour, so the light, the relief
 // and the water read the edge as they read the plate.
 const FRAGMENT_BODY = `
 {
-  vec3 edgePixel = max( fwidth( vGroundEdge ), vec3( 1e-4 ) );
-  vec3 edgeOn = clamp( ( vec3( uGroundEdge.x ) - vGroundEdge ) / edgePixel + 0.5, 0.0, 1.0 );
-  edgeOn *= min( vec3( 1.0 ), vec3( 2.0 * uGroundEdge.x ) / edgePixel );
-  diffuseColor.rgb *= mix( 1.0, uGroundEdge.y, max( edgeOn.x, max( edgeOn.y, edgeOn.z ) ) );
+  vec4 edgePixel = max( fwidth( vGroundEdge ), vec4( 1e-4 ) );
+  vec4 edgeOn = clamp( ( vec4( uGroundEdge.x ) - vGroundEdge ) / edgePixel + 0.5, 0.0, 1.0 );
+  edgeOn *= min( vec4( 1.0 ), vec4( 2.0 * uGroundEdge.x ) / edgePixel );
+  edgeOn.xy = max( edgeOn.xy, edgeOn.zw );
+  diffuseColor.rgb *= mix( 1.0, uGroundEdge.y, max( edgeOn.x, edgeOn.y ) );
 }`;
 
 /** The anchors the patch needs of three's standard program, vertex then fragment. */

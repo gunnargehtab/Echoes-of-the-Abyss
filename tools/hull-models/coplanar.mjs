@@ -9,17 +9,19 @@
  * The depth buffer cannot order two faces in one plane, so which finish shows
  * there is a pixel's rounding, and it flickers as the camera moves. A strip
  * laid along a plate's edge and cut to the plate's own outline does it along
- * the whole rim, which is how ten Order hulls carried their violet strips.
+ * the whole rim, which is how eleven Order hulls carried their violet strips.
  *
- * Read as one plane: normals within a degree and planes within 1.5 mm, which
- * is under what the depth buffer tells apart at the conn view's nearest camera.
+ * Read as one plane: normals within a degree and planes within 1.5 mm, a step
+ * of the depth buffer 500 m from the conn view's eye. A step is 19 mm at
+ * 1,800 m, so two faces a few millimetres apart can still flicker from there,
+ * where the pair is under a pixel wide.
  * Two faces that look at each other, a lamp's foot on its plate, are a seat and
  * not a fault: neither is seen. Two of one finish are not one either, since
  * either draws the same pixel. The area is the overlap itself, each triangle of
  * the one clipped by the other's, so a strip half off its plate counts half.
  *
- * `test/coplanar.test.mjs` holds the hulls to none, and names the two that
- * still carry a little.
+ * `test/coplanar.test.mjs` holds the Knights' hulls to none, but for one lamp's
+ * foot on the Submersible. The Consortium's models still carry some (#2251).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';

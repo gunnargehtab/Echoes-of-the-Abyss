@@ -19,7 +19,7 @@
  * vocabulary with no approved binary behind it, so every number here is a
  * decision, and this header says which ones the block did not make.
  * Metre-true at 65 with no root scale: the tines' tips are the bow at x 32.5
- * and the transom face the stern at −32.5. Built in a state (models-plan.md
+ * and the drive's base the stern at −32.5. Built in a state (models-plan.md
  * §3.5): the mouth open, which is the only state the fork has.
  *
  * The body is the rung's blade — a four-facet spar laid flat, the Clarion's
@@ -156,7 +156,8 @@ hadron.bladeBody(root, alloy, {
   flat: BLADE,
 });
 // The flat transom: the section at the last station, r 2.3 → 0.9 by 2.44,
-// with a hand's breadth over, its face the stern at −32.5.
+// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// the drive's base: two finishes in one plane flicker (#2251).
 hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.55 });
 
 // The spine and its inlay, from inside the drive's base forward to where the

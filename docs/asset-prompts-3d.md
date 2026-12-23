@@ -652,9 +652,10 @@ Each carries its polished twin's hex, so it wears the same share of the ink:
 
 What it departs from in this file. The acceptance settles each:
 
-- **Block 2** asks for "polished pale alloy" and "mirror facets", and
-  [factions.md](factions.md) for "mirror-finish surfaces that catch light no other faction
-  produces". The facets stay and the mirror goes. What catches the light is the ground edge.
+- **Block 2** asks for "polished pale alloy" and "mirror facets".
+  [factions.md](factions.md) and [art-direction.md](art-direction.md) say "mirror-finish",
+  and [style-neon-noir.md](style-neon-noir.md) "razor-thin constant lines, mirror
+  speculars". The facets stay, the mirror goes, and the ground edge is the razor-thin line.
 - **The look the owner accepted on 17 December 2026** had the hulls' alloy at 1.5 times the
   register and the Clarion's blue-white bloom at High. The call said both would go.
 

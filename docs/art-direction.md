@@ -637,10 +637,10 @@ tiles.
   known by its edge, and a matte plate has none: a facet is one flat tone until the next
   begins. So a navy's table may name `edges`, and a material named there carries a thin line
   of its own ink, raised, along each convex crease. The crease is geometry, and the High
-  template writes each corner's distance to its own triangle's sides, so the line needs no
-  image, tap or pass (`packages/frontend/src/game/groundEdge.ts`). It multiplies the ink, so
-  hue stays the faction's (gate 4). It is lit as the plate is and emits nothing, so it goes
-  dark where the plate does (gate 3).
+  template writes each corner's distance to the creases of its own flat face, so the line
+  needs no image, tap or pass (`packages/frontend/src/game/groundEdge.ts`). A step under
+  6 cm deep takes none. It multiplies the ink, so hue stays the faction's (gate 4). It is lit
+  as the plate is and emits nothing, so it goes dark where the plate does (gate 3).
 
 *The Knights' surface is in development (#2255;
 [issue-2255](screenshots/issue-2255/README.md)), and its numbers are TUNABLE until the

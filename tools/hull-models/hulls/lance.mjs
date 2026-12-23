@@ -28,7 +28,7 @@
  * vocabulary with no approved binary behind it, so every number here is a
  * decision, and this header says which ones the block did not make.
  * Metre-true at 95 with no root scale: the collar's lip is the bow at
- * x 47.5 and the transom face the stern at −47.5 (`metreTrue` asserts it).
+ * x 47.5 and the drive's base the stern at −47.5 (`metreTrue` asserts it).
  * Built in a state (models-plan.md §3.5): loaded, the one torpedo in the
  * rail, because a spent Lance is the same hull with the rail empty and the
  * loaded one is the track an enemy sees.
@@ -201,7 +201,8 @@ hadron.bladeBody(root, alloy, {
   flat: BLADE,
 });
 // The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
-// with a hand's breadth over, its face the stern at −47.5.
+// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// the drive's base: two finishes in one plane flicker (#2251).
 hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.7 });
 
 // The spine and its inlay, from inside the drive's base forward to where
@@ -334,7 +335,7 @@ hadron.drive(
   }
 );
 
-// Metre-true as drawn: 95 from the transom face to the collar's lip, so the
+// Metre-true as drawn: 95 from the drive's base to the collar's lip, so the
 // scale this returns is 1 and the root carries nothing.
 metreTrue(root, L, { drawn: L });
 
