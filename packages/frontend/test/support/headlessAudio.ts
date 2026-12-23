@@ -191,16 +191,27 @@ export class StubAudioNode {
     this.context = context;
   }
 
+  /** The parameters this node moves, for a test that asks what is unsteady. */
+  readonly modulates = new Set<StubAudioParam>();
+
   connect<T extends StubAudioNode | StubAudioParam>(target: T): T {
     this.context.ledger.connected++;
-    if (target instanceof StubAudioParam) return target;
+    if (target instanceof StubAudioParam) {
+      this.modulates.add(target);
+      return target;
+    }
     this.outputs.push(target);
     target.inputs.push(this);
     return target;
   }
 
-  disconnect(target?: StubAudioNode): void {
+  disconnect(target?: StubAudioNode | StubAudioParam): void {
+    if (target instanceof StubAudioParam) {
+      this.modulates.delete(target);
+      return;
+    }
     if (target === undefined) {
+      this.modulates.clear();
       for (const out of this.outputs.splice(0)) {
         const at = out.inputs.indexOf(this);
         if (at >= 0) out.inputs.splice(at, 1);

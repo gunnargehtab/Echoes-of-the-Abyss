@@ -9,8 +9,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Biome, Faction, PERSISTENCE, ResolutionTier } from '@echoes/shared';
-import { ContactMixer, type ContactAudioEntry, type VoiceLike } from '../src/audio/contactMixer.ts';
+import { Biome, Faction, PERSISTENCE, ResolutionTier, SIM } from '@echoes/shared';
+import {
+  ARRIVAL_GAP_S,
+  ContactMixer,
+  LOCK_GAP_S,
+  NEWS_S,
+  type ContactAudioEntry,
+  type VoiceLike,
+} from '../src/audio/contactMixer.ts';
 import { panFor, type VoiceInputs } from '../src/audio/contactVoice.ts';
 import { VoiceAllocator } from '../src/audio/voiceAllocator.ts';
 
@@ -236,6 +243,106 @@ describe('contact mixer', () => {
     assert.ok(built.every((voice) => voice.stopped));
     assert.equal(mixer.activeCount, 0);
     assert.equal(allocator.size, 0);
+  });
+});
+
+/**
+ * What gives way to a contact, and for how long (§10, §13, #2229).
+ *
+ * A skirmish tracks some twenty contacts from its first minutes to its last, so
+ * anything that gave way for as long as one was tracked had given way for good.
+ */
+describe('a contact is news once', () => {
+  const step = SIM.TICK_HZ / SIM.ECHO_HZ;
+  /** Drive a mixer a snapshot at a time, on one clock. */
+  function drive() {
+    const { mixer, built } = harness();
+    let snapshot = 0;
+    const send = (...entries: ContactAudioEntry[]): void => {
+      mixer.update({ tick: ++snapshot * step, entries }, snapshot / SIM.ECHO_HZ);
+    };
+    const claims = (): boolean => mixer.rungAt(snapshot / SIM.ECHO_HZ) === 'contact';
+    const hold = (seconds: number, ...entries: ContactAudioEntry[]): void => {
+      for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) send(...entries);
+    };
+    return { mixer, built, send, hold, claims };
+  }
+
+  it('claims the chain when it is first heard, and gives it back while still sounding', () => {
+    const { mixer, send, hold, claims } = drive();
+    send(entry({ id: 1 }));
+    assert.ok(claims(), '§13: a contact arriving');
+    hold(NEWS_S + 0.2, entry({ id: 1 }));
+    assert.equal(claims(), false, 'the water stayed down for a contact already known');
+    assert.equal(mixer.activeCount, 1, 'and it is still sounding');
+  });
+
+  it('is news again only when it is known better than it ever was, or comes back', () => {
+    const { send, hold, claims } = drive();
+    const at = (tier: ResolutionTier, freshness = 1) => entry({ id: 1, tier, freshness });
+    hold(4, at(ResolutionTier.Bearing));
+    // Over the edge of a tier and back is four or five times a minute.
+    send(at(ResolutionTier.Contact));
+    send(at(ResolutionTier.Bearing));
+    assert.equal(claims(), false, 'a contact flickering at a tier’s edge is news without end');
+    send(at(ResolutionTier.Track));
+    assert.ok(claims(), 'a track is more than was ever known of it');
+    hold(4, at(ResolutionTier.Track));
+    // §3: "the return of a sound that was dying is itself a warning".
+    hold(1, at(ResolutionTier.Track, 0.9));
+    send(at(ResolutionTier.Track));
+    assert.equal(claims(), false, 'a second’s gap is not a sound that was dying');
+    hold(1, at(ResolutionTier.Track, 0.3));
+    send(at(ResolutionTier.Track));
+    assert.ok(claims());
+  });
+
+  it('remembers what a hidden tab was sent, and is not told of it on the way back', () => {
+    const { mixer, send, claims } = drive();
+    mixer.miss({ tick: 0, entries: [entry({ id: 1 }), entry({ id: 2 })] });
+    // Long enough that neither is still news by its own clock.
+    for (let i = 0; i < 20; i++) send(entry({ id: 1 }), entry({ id: 2 }));
+    const { mixer: other, send: sendOther, claims: otherClaims } = drive();
+    other.miss({ tick: -100 * step, entries: [entry({ id: 1 })] });
+    sendOther(entry({ id: 1 }));
+    assert.equal(otherClaims(), false, 'what happened behind a hidden tab was announced on return');
+    assert.equal(claims(), false);
+  });
+
+  it('says several arrivals in turn, the one worth most first', () => {
+    const { built, send } = drive();
+    send(
+      entry({ id: 1, tier: ResolutionTier.Contact }),
+      entry({ id: 2, tier: ResolutionTier.Track, rangeM: 3000 }),
+      entry({ id: 3, tier: ResolutionTier.Track, rangeM: 200 })
+    );
+    const said = built.map((voice) => [voice.last.rangeM, voice.last.breaksInS]);
+    assert.deepEqual(said, [
+      [200, 0],
+      [3000, ARRIVAL_GAP_S],
+      [undefined, 2 * ARRIVAL_GAP_S],
+    ]);
+    send(entry({ id: 1, tier: ResolutionTier.Contact }));
+    assert.equal(
+      built.find((voice) => voice.last.tier === ResolutionTier.Contact)!.last.breaksInS,
+      undefined,
+      'and once'
+    );
+  });
+
+  it('locks when the renderer says so, on the echo if there is one, one at a time if not', () => {
+    const { built, send } = drive();
+    const track = (id: number, over: Partial<ContactAudioEntry> = {}) =>
+      entry({ id, tier: ResolutionTier.Track, rangeM: id * 100, ...over });
+    send(track(1, { acquired: true }), track(2, { acquired: true }), track(3));
+    assert.deepEqual(
+      built.map((voice) => voice.last.lockInS),
+      [0, LOCK_GAP_S, undefined]
+    );
+    // Found by a ping: at once would be ahead of the sweep that finds it.
+    send(track(1), track(2), track(3), track(4, { acquired: true, echoDelayS: 1.7 }));
+    assert.equal(built.at(-1)!.last.lockInS, 1.7);
+    assert.equal(built[0]!.last.lockInS, undefined, 'held, it does not lock again');
   });
 });
 

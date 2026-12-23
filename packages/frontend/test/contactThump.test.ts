@@ -1,0 +1,179 @@
+/**
+ * The unclassified voice — docs/audio-direction.md §3, at the voice itself.
+ *
+ * With §8's families off, which is the default (#731), this is every contact in
+ * a match. It had been a held 55 Hz tone that wobbled by 3.4 dB, reported from a
+ * phone as a hum three times over, with every rule about *which* contact sounds
+ * and *where* tested and nothing about what it sounds like (#2229).
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { Biome, ResolutionTier, SIM } from '@echoes/shared';
+import {
+  HeadlessAudioContext,
+  StubBiquadFilterNode,
+  StubDelayNode,
+  StubOscillatorNode,
+  type StubAudioNode,
+  type StubGainNode,
+} from './support/headlessAudio.ts';
+import { ContactVoice, THUMP, VEIL, type VoiceInputs } from '../src/audio/contactVoice.ts';
+import { BIOME_VOICING } from '../src/audio/biome.ts';
+
+const TICK_S = 1 / SIM.ECHO_HZ;
+
+function rig(startAt = 0) {
+  const context = new HeadlessAudioContext();
+  context.advance(startAt);
+  const bus = context.createGain();
+  const from = context.nodes.length;
+  const voice = new ContactVoice(
+    context as unknown as AudioContext,
+    bus as unknown as AudioNode
+  );
+  const own = context.nodes.slice(from);
+  const osc = own.find((node): node is StubOscillatorNode => node instanceof StubOscillatorNode)!;
+  const filter = own.find(
+    (node): node is StubBiquadFilterNode => node instanceof StubBiquadFilterNode
+  )!;
+  const delay = own.find((node): node is StubDelayNode => node instanceof StubDelayNode)!;
+  const level = osc.outputs[0] as StubGainNode;
+  const inputs = (over: Partial<VoiceInputs> = {}): VoiceInputs => ({
+    tier: ResolutionTier.Bearing,
+    biome: Biome.OpenWater,
+    freshness: 1,
+    bearing: 0.4,
+    rangeM: 900,
+    ...over,
+  });
+  const run = (seconds: number, over: Partial<VoiceInputs> = {}): void => {
+    for (let t = 0; t < seconds - 1e-9; t += TICK_S) {
+      voice.update(inputs(over), context.currentTime);
+      context.advance(TICK_S);
+    }
+  };
+  return { context, bus, voice, osc, filter, delay, level, inputs, run };
+}
+
+/** When each thump begins, and how far it takes the voice's level. */
+function thumps(level: StubGainNode): { at: number; from: number; to: number }[] {
+  const { writes } = level.gain;
+  const out: { at: number; from: number; to: number }[] = [];
+  writes.forEach((write, i) => {
+    if (write.method !== 'linearRamp') return;
+    out.push({ at: writes[i - 1]!.at, from: writes[i - 1]!.value, to: write.value });
+  });
+  return out;
+}
+
+describe('the unclassified voice is a thump (§3)', () => {
+  it('sounds, and then does not', () => {
+    // "A low pressure-thump ... irregular period 1.2-2.5 s" is an event with
+    // water between it and the next. What is left of the voice there is the whole
+    // difference between that and a hum.
+    const { level, run } = rig();
+    run(20);
+    const heard = thumps(level);
+    assert.ok(heard.length >= 8, `${heard.length} thumps in 20 s`);
+    for (const { from, to } of heard) {
+      const depth = 20 * Math.log10(to / from);
+      assert.ok(depth > 24, `a thump stands only ${depth.toFixed(1)} dB over what it leaves`);
+    }
+    const sounding = THUMP.RISE_S + THUMP.HOLD_S + 3 * THUMP.DECAY_S;
+    for (let i = 1; i < heard.length; i++) {
+      const gap = heard[i]!.at - heard[i - 1]!.at;
+      assert.ok(gap >= 1.2 && gap <= 2.5, `${gap.toFixed(2)} s between thumps`);
+      assert.ok(gap > 2 * sounding, 'more of the voice is sound than silence');
+    }
+  });
+
+  it('opens at its own pitch, wherever in the match it opens', () => {
+    // A new oscillator stands at 440 Hz. Gliding from there, every contact in the
+    // game arrived as a whoop that fell three octaves in its first second.
+    for (const tier of [ResolutionTier.Contact, ResolutionTier.Bearing, ResolutionTier.Track]) {
+      const { voice, osc, inputs, context } = rig(100);
+      voice.update(inputs({ tier }), context.currentTime);
+      const first = osc.frequency.writes.find((write) => write.method !== 'cancel')!;
+      assert.equal(first.method, 'setValueAtTime', 'the pitch glides in from a node’s default');
+      assert.ok(first.value >= 40 && first.value <= 90, `§3: 40-90 Hz, not ${first.value}`);
+    }
+  });
+
+  it('comes out from behind the water as it is resolved, and names nothing', () => {
+    // §3: Tier 3 "still lightly veiled", Tier 4 not. With the families off this
+    // is all that tells the two apart, and they had been the same signal.
+    const corner = (over: Partial<VoiceInputs>): number => {
+      const { voice, filter, inputs } = rig();
+      voice.update(inputs(over), 0);
+      return filter.frequency.target;
+    };
+    const at = (tier: ResolutionTier) => corner({ tier });
+    assert.ok(at(ResolutionTier.Bearing) < at(ResolutionTier.Classification));
+    assert.ok(at(ResolutionTier.Classification) < at(ResolutionTier.Track));
+    assert.equal(VEIL[ResolutionTier.Track], 1);
+  });
+
+  it('dulls with range where range was sent, and never past hearing', () => {
+    const corner = (over: Partial<VoiceInputs>): number => {
+      const { voice, filter, inputs } = rig();
+      voice.update(inputs(over), 0);
+      return filter.frequency.target;
+    };
+    const near = corner({ rangeM: 200 });
+    const far = corner({ rangeM: 4000 });
+    assert.ok(far < near * 0.6, `§3: the low-pass tracks distance, ${near} Hz and ${far} Hz`);
+    // At Tier 1 the server sent no range, and a corner that moved would be one.
+    const heard = { tier: ResolutionTier.Contact, bearing: undefined } as const;
+    assert.equal(corner({ ...heard, rangeM: undefined }), corner({ ...heard, rangeM: 4000 }));
+    // The thump's own partials reach 216 Hz, and a phone has little else of it.
+    for (const biome of Object.keys(BIOME_VOICING).map((key) => Number(key) as Biome)) {
+      const dullest = corner({ biome, rangeM: 20_000 });
+      assert.ok(dullest > 3 * 72 * 1.35, `${Biome[biome]}: ${dullest} Hz filters out the thump`);
+    }
+  });
+
+  it('costs the bus what it puts on it', () => {
+    const { voice, inputs, context } = rig();
+    voice.update(inputs(), context.currentTime);
+    assert.equal(voice.load, THUMP.DUTY);
+    voice.update(inputs({ freshness: 0.1 }), context.currentTime);
+    assert.ok(voice.load < 0.01, 'an echo nobody can hear was charged as a contact');
+    voice.stop(context.currentTime);
+    assert.equal(voice.load, 0);
+  });
+
+  it('starts the train over when the contact is news, and takes back what was due', () => {
+    const { voice, level, inputs, context, run } = rig();
+    run(6);
+    const now = context.currentTime;
+    const before = level.gain.writes.length;
+    voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0.1 }), now);
+    const since = level.gain.writes.slice(before);
+    assert.equal(since[0]!.method, 'cancel', 'a thump already due lands on top of the news');
+    const next = thumps(level).at(-1)!;
+    assert.ok(Math.abs(next.at - (now + 0.1)) <= THUMP.SCATTER_S, `at ${next.at}, not ${now}`);
+    const ordinary = thumps(level)[1]!;
+    assert.ok(next.to > ordinary.to, 'news lands no harder than anything else');
+  });
+
+  it('sets the trench’s second arrival while nothing is coming out of it', () => {
+    // A delay line whose length glides plays what is in it at another speed: a
+    // copy of the contact bent to nearly twice its pitch, on every crossing.
+    const { voice, delay, inputs, context, run } = rig();
+    run(1);
+    const crossed = context.currentTime;
+    voice.update(inputs({ biome: Biome.AbyssalTrench }), crossed);
+    const moves = delay.delayTime.writes.filter((write) => write.at >= crossed);
+    assert.equal(moves.length, 1);
+    assert.equal(moves[0]!.method, 'setValueAtTime', 'the line glides');
+    const tap = delay.outputs.find((node) => node.reaches(voicePanner(context)))! as StubGainNode;
+    const shut = tap.gain.writes.find((write) => write.at === crossed && write.value === 0);
+    const open = tap.gain.writes.find((write) => write.value > 0 && write.at > crossed);
+    assert.ok(shut !== undefined, 'the tap was open while the line moved');
+    assert.ok(open!.at >= moves[0]!.at, 'and opened before it had');
+  });
+});
+
+function voicePanner(context: HeadlessAudioContext): StubAudioNode {
+  return context.nodes.find((node) => node.kind === 'StereoPannerNode')!;
+}

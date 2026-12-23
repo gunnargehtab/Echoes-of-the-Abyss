@@ -12,7 +12,14 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { LID, PERSISTENCE, SIM, SelfEventKind, type SelfEvent } from '@echoes/shared';
+import {
+  ACTIVE_SONAR,
+  LID,
+  PERSISTENCE,
+  SIM,
+  SelfEventKind,
+  type SelfEvent,
+} from '@echoes/shared';
 import {
   BED_TRIM,
   SELF_BANDS,
@@ -30,7 +37,13 @@ import {
   markOpacity,
   precedenceTiming,
 } from '../src/audio/precedence.ts';
-import { SelfMixer, type SelfAudioFrame, type SelfSink } from '../src/audio/selfMixer.ts';
+import {
+  OWN_GUNS_GAP_S,
+  SelfMixer,
+  returnDelayS,
+  type SelfAudioFrame,
+  type SelfSink,
+} from '../src/audio/selfMixer.ts';
 import type { SourMix } from '../src/audio/selfNoise.ts';
 import { PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
 
@@ -372,10 +385,145 @@ describe('self mixer', () => {
     assert.ok(byTime[byTime.length - 1]!.at <= PING_RETURN_WINDOW_S + 1e-9);
   });
 
+  it('brings each echo back when its range says, whatever else the ping found', () => {
+    // §5: "ordered by range so near contacts return first". Spread against the
+    // furthest thing found, a lone contact came back at three seconds whether it
+    // was at 850 m or at 50, and the delay said nothing (#2229).
+    const alone = (rangeM: number): number => {
+      const { sink, returns } = recorder();
+      new SelfMixer(sink).update(frame({ returns: [{ rangeM, pan: 0 }] }), 0);
+      return returns[0]!.at;
+    };
+    const { sink, returns } = recorder();
+    new SelfMixer(sink).update(
+      frame({
+        returns: [
+          { rangeM: 100, pan: 0 },
+          { rangeM: 850, pan: 0 },
+        ],
+      }),
+      0
+    );
+    assert.equal(alone(100), returns[0]!.at, 'a near contact’s echo moved for a far one’s');
+    assert.ok(alone(100) < 1 && alone(850) > 2.5, `${alone(100)} s and ${alone(850)} s`);
+    assert.ok(alone(850) <= PING_RETURN_WINDOW_S);
+    assert.equal(returnDelayS(ACTIVE_SONAR.REVEAL_RADIUS_M), PING_RETURN_WINDOW_S);
+    assert.ok(returns[0]!.near > returns[1]!.near, 'and near ones are heard to be near');
+  });
+
+  it('holds the water down until the last echo is in', () => {
+    // A ping is SIG 95, so its own returns come back into full plant.
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(
+      frame({ events: [event(SelfEventKind.Ping)], returns: [{ rangeM: 850, pan: 0 }] }),
+      0
+    );
+    mixer.update(frame({ tick: 12 }), 2.4);
+    assert.equal(mixer.activeRung, 'self');
+    mixer.update(frame({ tick: 24 }), 3.4);
+    assert.equal(mixer.activeRung, null);
+  });
+
+  it('never lets a second cue cut short the claim of the first', () => {
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(frame({ tick: 1, events: [event(SelfEventKind.Ping)] }), 0);
+    mixer.update(frame({ tick: 13, events: [event(SelfEventKind.Damaged, 4)] }), 0.2);
+    mixer.update(frame({ tick: 25 }), 1.2);
+    assert.equal(mixer.activeRung, 'self', 'a knock let the water up over the ping');
+  });
+
   it('schedules nothing when no ping is resolving', () => {
     const { sink, returns } = recorder();
     new SelfMixer(sink).update(frame(), 0);
     assert.equal(returns.length, 0);
+  });
+});
+
+describe('one cue for one thing that happened (#2229)', () => {
+  it('sounds each kind once a tick, however many hulls it happened to', () => {
+    // §4 states it for the bite: six copies of one sound at one instant are one
+    // piece of news at six times the amplitude. An ambush is four hulls breaking
+    // silence together, and it came out 11 dB over one.
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    const kinds = [
+      [SelfEventKind.BreakSilence, 'breakSilence'],
+      [SelfEventKind.Ping, 'transmit'],
+      [SelfEventKind.Damaged, 'underFire'],
+      [SelfEventKind.SourBleed, 'sourBite'],
+      [SelfEventKind.HarvesterIdle, 'notice'],
+    ] as const;
+    const events = kinds.flatMap(([kind]) => [1, 2, 3, 4].map((unitId) => event(kind, unitId)));
+    mixer.update(frame({ tick: 12, events }), 0);
+    for (const [, cue] of kinds) {
+      assert.equal(calls.filter((call) => call === cue).length, 1, `${cue}, four hulls`);
+    }
+    // And the next tick's is another.
+    mixer.update(frame({ tick: 24, events: [event(SelfEventKind.BreakSilence, 9)] }), 0.2);
+    assert.equal(calls.filter((call) => call === 'breakSilence').length, 2);
+  });
+
+  it('hears the player’s own guns, a broadside as one heavy sound', () => {
+    // Nothing had voiced them. §1's third law is that your own noise is audible
+    // to you, and a gun is the loudest thing most hulls do.
+    const { sink, guns } = recorder();
+    const mixer = new SelfMixer(sink);
+    const shots = (n: number) =>
+      Array.from({ length: n }, (_, unitId) => event(SelfEventKind.Fired, unitId, 0.4));
+    mixer.update(frame({ tick: 12, events: shots(3) }), 0);
+    assert.deepEqual(guns, [{ at: 0, guns: 3 }]);
+    // Inside the gap they wait, and add their weight to the next.
+    mixer.update(frame({ tick: 24, events: shots(2) }), OWN_GUNS_GAP_S * 0.4);
+    mixer.update(frame({ tick: 36, events: shots(1) }), OWN_GUNS_GAP_S * 0.8);
+    assert.equal(guns.length, 1, 'a drum roll on the bus the exposure strike rides');
+    mixer.update(frame({ tick: 48 }), OWN_GUNS_GAP_S * 1.2);
+    assert.equal(guns[1]!.guns, 3, 'three shots went unheard');
+    assert.equal(mixer.activeRung, null, 'and none of it ducks the water');
+  });
+
+  it('gives a picket’s routine ping its own small sound, and the commander theirs', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.update(
+      frame({ tick: 12, events: [event(SelfEventKind.Ping, 5)], routinePings: [5] }),
+      0
+    );
+    assert.deepEqual(
+      calls.filter((call) => call !== 'bed'),
+      ['routinePing'],
+      'a door slammed that nobody slammed'
+    );
+    assert.equal(mixer.activeRung, null);
+    mixer.update(frame({ tick: 24, events: [event(SelfEventKind.Ping, 6)], routinePings: [] }), 1);
+    assert.ok(calls.includes('transmit'));
+  });
+
+  it('opens the water for a hull that goes silent, though the rest are still loud', () => {
+    // §4 promises the moment to "the first time a player toggles it", and the
+    // whole force silent at once is a thing no counted skirmish ever did.
+    const { sink, worldGains } = recorder();
+    const mixer = new SelfMixer(sink);
+    const heard = (over: Partial<SelfAudioFrame>, now: number): number => {
+      mixer.update(frame(over), now);
+      mixer.applyChain(null, now);
+      return worldGains.at(-1)!;
+    };
+    const before = heard({ tick: 12, fleetSig: 30 }, 0);
+    const swell = heard({ tick: 24, fleetSig: 30, quieted: true }, 0.2);
+    assert.ok(20 * Math.log10(swell / before) >= 5.9, `${swell / before} is not +6 dB`);
+    assert.ok(swell <= SILENT_MIX.WORLD_GAIN);
+    assert.equal(heard({ tick: 36, fleetSig: 30 }, 2), swell, 'and holds long enough to hear');
+    assert.equal(heard({ tick: 48, fleetSig: 30 }, 4), before, 'then agrees with the HUD again');
+  });
+
+  it('keeps an engagement that opened behind a hidden tab one engagement', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    mixer.miss(frame({ tick: 60, events: [event(SelfEventKind.Damaged, 7)] }));
+    mixer.update(frame({ tick: 120, events: [event(SelfEventKind.Damaged, 7)] }), 0);
+    assert.ok(!calls.includes('underFire'), 'the log wrote its row while the tab was away');
   });
 });
 

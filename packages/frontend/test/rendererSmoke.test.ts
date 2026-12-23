@@ -54,6 +54,8 @@ import {
   ObjectiveStatus,
   type OwnUnit,
   UNIT_STATS,
+  EchoMarkKind,
+  type EchoSnapshot,
 } from '@echoes/shared';
 import {
   FOCUS_DRAG_M_PER_PX,
@@ -7410,6 +7412,114 @@ describe('a live track flashes and sprays when its hp falls (#1517)', () => {
     const { fired, added } = await strike(true);
     assert.equal(fired, 1);
     assert.equal(added, 1, 'the flash alone');
+  });
+});
+
+/**
+ * What the chart tells the mix about a snapshot (#2229).
+ *
+ * The mix knows only what it is handed here, so what it may not say has to be
+ * left out here too.
+ */
+describe('what the mix is told', () => {
+  /** Apply a snapshot, and hand back what one of the mix's callbacks was given for it. */
+  function telling<Frame>(world: Booted, name: string): (over: Partial<EchoSnapshot>) => Frame {
+    let tick = 1000;
+    return (over) => {
+      tick = over.tick ?? tick + SIM.TICK_HZ / SIM.ECHO_HZ;
+      world.log.calls.length = 0;
+      world.chart.applySnapshot({ ...cannedSnapshot(tick), ...over, tick });
+      return world.log.calls.filter((call) => call.name === name).at(-1)!.args[0] as Frame;
+    };
+  }
+
+  it('hears the hum of someone else’s economy, and not the player’s own', async () => {
+    // Marks carry no owner, a depot hums at every delivery, and the listener
+    // nearest it is the player whose depot it is.
+    const world = await boot();
+    try {
+      const hears = telling<Map<EchoMarkKind, number>>(world, 'onMarkAudio');
+      const bastion = cannedSnapshot().structures.find((s) => s.kind === StructureKind.Bastion)!;
+      const mark = (kind: EchoMarkKind, x: number, y: number) => [
+        { id: 900, kind, x, y, intensity: 0.7 },
+      ];
+      const home = hears({ marks: mark(EchoMarkKind.IndustrialHum, bastion.x + 90, bastion.y) });
+      assert.equal(home.get(EchoMarkKind.IndustrialHum), undefined, 'the player’s own depot');
+      const theirs = hears({ marks: mark(EchoMarkKind.IndustrialHum, 3200, 3000) });
+      assert.equal(theirs.get(EchoMarkKind.IndustrialHum), 0.7);
+      // What was fought over the depot is still news of the past.
+      const fought = hears({ marks: mark(EchoMarkKind.Battle, bastion.x, bastion.y) });
+      assert.equal(fought.get(EchoMarkKind.Battle), 0.7);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('tells a picket’s own cadence from an order to ping', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const picket = { ...cannedSnapshot().units[0]!, id: 4242, kind: UnitKind.Beacon };
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const near = [{ ...track, id: 7777, x: picket.x + 300, y: picket.y }];
+      const ping = [{ kind: SelfEventKind.Ping, unitId: picket.id }];
+      const routine = own({ units: [picket], contacts: near, selfEvents: ping });
+      assert.deepEqual(routine.routinePings, [picket.id]);
+      assert.deepEqual(routine.returns, [], 'nobody asked, so nothing answers');
+
+      const chart = world.chart as unknown as { selected: Set<number> };
+      chart.selected.clear();
+      chart.selected.add(picket.id);
+      dispatchWindow('keydown', { code: 'KeyP' });
+      const ordered = own({ units: [picket], contacts: near, selfEvents: ping });
+      assert.deepEqual(ordered.routinePings, []);
+      assert.equal(ordered.returns.length, 1);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('acquires a track once, and again only after it has really been lost', async () => {
+    // One rule for the lock tone and the brackets. A contact at the edge of
+    // Tier 4 crosses it for as long as it is there.
+    const world = await boot();
+    try {
+      const heard = telling<ContactAudioFrame>(world, 'onContactAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const at = (tier: ResolutionTier, tick: number): boolean | undefined =>
+        heard({ tick, contacts: [{ ...track, id: 7777, tier }] }).entries.find((e) => e.id === 7777)
+          ?.acquired;
+      const s = SIM.TICK_HZ;
+      assert.equal(at(ResolutionTier.Track, 2000), true);
+      assert.equal(at(ResolutionTier.Track, 2000 + s), undefined, 'held, not acquired again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 2 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 3 * s), undefined, 'a flicker locked again');
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 4 * s), undefined);
+      assert.equal(at(ResolutionTier.Bearing, 2000 + 12 * s), undefined);
+      assert.equal(at(ResolutionTier.Track, 2000 + 14 * s), true, 'lost for ten seconds, and won');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says when a hull goes silent, on the snapshot it does', async () => {
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const [first, second] = cannedSnapshot().units;
+      const units = (silentRunning: boolean) => [{ ...first!, silentRunning }, second!];
+      own({ units: units(false) });
+      assert.equal(own({ units: units(true) }).quieted, true);
+      assert.equal(
+        own({ units: units(true) }).quieted,
+        false,
+        'staying silent is not going silent'
+      );
+      own({ units: units(false) });
+      assert.equal(own({ units: units(true) }).quieted, true);
+    } finally {
+      world.teardown();
+    }
   });
 });
 
