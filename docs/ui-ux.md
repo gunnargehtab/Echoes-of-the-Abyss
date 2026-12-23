@@ -1810,7 +1810,7 @@ recipe's second stroke, 3 px wide at 18 %, since a drawn shape has no blur for t
 A cell is as wide as its icon and its longer line, never the frames' 124 units. The frames
 were drawn at 1,920 px, and fixed cells would run off a 1,440 px window at 100%. The second
 line holds room for the count and for the mix's word at their longest, so the cells after
-it stand still when the fleet grows or the plant changes.
+it stand still when either changes.
 
 When the strip runs short it gives up nine things, one at a time, each step keeping what
 the one before gave up:
@@ -1836,13 +1836,14 @@ What the second line says changes nothing that stands past the words. The first 
 measured with the mix's word as it is: the owner put its held room before the name and the
 labels, so a short word may keep what a long one costs. A strip with no room for the longest
 word even without the labels is measured with the second line at its widest from there on: that
-word, and two figures in each count. The plant and the counts then move the cells and nothing
-else. Measured with the line as it stood, the tube went to half its length as the peak passed
-40, or as a tenth hull passed 60, and a louder fleet showed a shorter bar. The price is a quiet
-fleet's: late in a match it has no clock at 1,440 px and half a tube at 1,280, and at 1,280 it
-opens without the draw's segments, where its own short line would have left them room. The
-cells still take steps as their own figures grow, `BERTHS` at the tenth berth or a stockpile at
-1,000, and as the alert comes up.
+word, and two figures in each count. A mission's `ALL` widens it by 27 units more, but an order
+is in force for a whole mission or not at all. The plant and the counts then move the cells and
+nothing else. Measured with the line as it stood, the tube went to half its length as the peak
+passed 40, or as a tenth hull passed 60, and a louder fleet showed a shorter bar. The price is
+a quiet fleet's: late in a match it has no clock at 1,440 px and half a tube at 1,280, and at
+1,280 it opens without the draw's segments, where its own short line would have left them room.
+The cells still take steps as their own figures grow, `BERTHS` at the tenth berth or a
+stockpile at 1,000, and as the alert comes up.
 
 The owner set the order in three calls (#2182). Two, on 21 December 2026, put the word's
 held room first, then the name, the cells' words and the clock: a narrow window loses words
@@ -1851,7 +1852,7 @@ repeat a number (5 and 6) before the clock, and the meter's length and its secon
 it. Until then nothing went after the clock, and late in a match the alert ran under the
 contact count in a 1,440 px window and off the glass in a 1,280 px one. With two stockpiles
 in hand and the alert up, all nine bring the strip down to 925 units in the widest navy's
-faces, so a 1,024 px window at 100% holds every number (§13).
+faces, so a 1,024 px window at 100% holds every number left (§13).
 
 The spoken name of a readout is its label and its value, `NODULES 600`, as it was before the
 glass. It keeps the label once the strip has given that up, and the meter's keeps `/ 100`.
