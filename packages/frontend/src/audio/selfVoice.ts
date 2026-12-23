@@ -555,10 +555,10 @@ function panned(context: AudioContext, destination: AudioNode, pan: number): Ste
 /**
  * The bite — the moment sour grace runs out (§4, "The Lid").
  *
- * The only transient the Lid gets, and it **descends**, because the answer to
- * it is to dive. The doc reserves the opposite gesture for a crush cue: if the
- * bottom of the column is ever voiced it must rise, and a player who cannot
- * resolve a cue into a direction has been spent rather than told.
+ * The only transient the Lid gets while the hull lives, and it **descends**,
+ * because the answer to it is to dive. The doc reserves the opposite gesture for
+ * a crush cue: if the bottom of the column is ever voiced it must rise, and a
+ * player who cannot resolve a cue into a direction has been spent rather than told.
  *
  * Thin and high where the under-fire knock is low and dull, and the quietest of
  * the alarms (§5's order): losing grace on a clock you started is not being lit.

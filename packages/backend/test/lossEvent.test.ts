@@ -15,6 +15,7 @@ import {
   SelfEventKind,
   StructureKind,
   UnitKind,
+  statsFor,
   type EchoSnapshot,
   type SelfEvent,
 } from '@echoes/shared';
@@ -94,6 +95,34 @@ describe('the lost event', () => {
     ]);
   });
 
+  it('tells of every hull and building there is, once, by what it was', () => {
+    const all = (kinds: object): number[] =>
+      Object.values(kinds).filter((kind) => typeof kind === 'number');
+    const hulls = all(UnitKind).filter((kind) => statsFor(kind).launchedFrom === undefined);
+    // The Bastion has a test of its own: what falls with it is scuttled.
+    const buildings = all(StructureKind).filter((kind) => kind !== StructureKind.Bastion);
+    const match = plainMatch();
+    const names = new Map([
+      ...hulls.map((kind, i): [number, string] => [
+        hull(match, kind, { x: 1000 + 200 * i, y: 9000 }),
+        `hull ${UnitKind[kind]}`,
+      ]),
+      ...buildings.map((kind, i): [number, string] => [
+        building(match, kind, 1000 + 400 * i, 3000),
+        `building ${StructureKind[kind]}`,
+      ]),
+    ]);
+    lossesOver(match, 0.5);
+    for (const eid of names.keys()) Health.hp[eid] = 0;
+    const told = lossesOver(match, 2).map(({ unitId, loss }) => [
+      unitId,
+      loss?.kind !== undefined
+        ? `hull ${UnitKind[loss.kind]}`
+        : `building ${StructureKind[loss!.structure!]}`,
+    ]);
+    assert.deepEqual(told.sort(), [...names].sort());
+  });
+
   it('says it was the depth, and that it was the Lid', () => {
     for (const [depth, cause] of [
       [2600, LossCause.Crush],
@@ -169,7 +198,7 @@ describe('the lost event', () => {
   });
 
   it('tells of a building that was gone before its owner had ever been shown it', () => {
-    // One of the 589 losses in nine counted matches: begun and gone inside a fifth of a
+    // One of the 590 losses in nine counted matches: begun and gone inside a fifth of a
     // second, so it was in no snapshot at all.
     const match = plainMatch();
     lossesOver(match, 0.5);

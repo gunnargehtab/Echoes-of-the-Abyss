@@ -507,11 +507,13 @@ return is something the server actually sent.
   looked at afterwards and a cross stands on nothing. The row says what took it when that was
   the water, the depth or the hull it was aboard: `Harvester lost — eruption`,
   `Corvette lost — crushed`, `Light Scout lost — still aboard`. Of anything else it says `lost`
-  and no more, because a spore eats a wall in silence ([systems-combat.md](systems-combat.md)
-  §9), and if a gun were named a row that named nothing would give the spore away. Two things
-  are no loss: a deck's craft, which its carrier builds again, and what is scuttled when a
-  commander is out ([game-identity.md](game-identity.md), "Scuttling"), which is the end of the
-  match for them and not thirty losses.
+  and no more. A gun or a torpedo is somebody's, and no cue points back at them (above). Nor
+  does the row say `under fire`, which the first blow has said already: a building that a spore
+  ate went in silence ([systems-combat.md](systems-combat.md) §9), and it would be the one whose
+  row had no word for what took it. Two things are no loss: a deck's craft, which its carrier
+  builds again, and what is scuttled when a commander is out
+  ([game-identity.md](game-identity.md), "Scuttling"), which is the end of the match for them and
+  not thirty losses.
 - **A harvester with nothing to do is a chore, not a threat**, and the scope says so in
   the interface's own ink: a dim breathing marker on the hull while the stall lasts, and
   one log row naming the reason the server actually has — the water is mined out, or no
@@ -1574,7 +1576,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
 | Industrial hum in the mix | The same stain in a cooler colour and a wider radius, so an economy reads differently from a fight at a glance |
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
-| **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it and what took it |
+| **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 

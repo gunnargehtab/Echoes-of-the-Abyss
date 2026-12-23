@@ -13753,11 +13753,11 @@ export class EchoRenderer {
   }
 
   /**
-   * Attention on the scope — docs/ui-ux.md §5 (#206, #209). Three cues,
+   * Attention on the scope — docs/ui-ux.md §5 (#206, #209, #2233). Four cues,
    * every one an own-force fact: the exposure wedge on the rim (a bearing,
-   * never a position), the under-fire pulse on the hull that was hit, and
-   * the idle marker on a harvester with nothing to do. And the cross where one
-   * of them went down.
+   * never a position), the under-fire pulse on the hull that was hit, the
+   * cross where a hull or a building went down, and the idle marker on a
+   * harvester with nothing to do.
    */
   private drawScopeAttention(og: Graphics, k: number, size: number, now: number): void {
     // The exposure wedge: §11's screen-edge flash given its scope-space twin

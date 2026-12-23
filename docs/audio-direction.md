@@ -120,7 +120,7 @@ It is three sounds because the mechanic is three states, and the split matters m
 | State | What the mix does | Why |
 | --- | --- | --- |
 | **Souring** — the grace running | A thin, dry, upper-mid texture ramped in over ~1 s, level rising with the grace **spent** | State, not news. Drifting up into the Lid is heard as the mix changing, not as an alert, and the rise *is* the countdown |
-| **The bite** — the grace expiring | One short descending figure on the self rung, 1.5 s | News, and the only transient the Lid gets. It is the moment the ledger opens |
+| **The bite** — the grace expiring | One short descending figure on the self rung, 1.5 s | News, and the only transient the Lid gets while the hull lives. It is the moment the ledger opens |
 | **Bleeding** — the grace gone | The same texture at full level, pulsing at 0.6 Hz | State again. A pulse rather than a tone, because a bleed is being *paid* — but a soft attack, so it never reads as a fresh event |
 
 **The souring texture claims no precedence rung.** It is bed, and a bed that ducked the contact bus would make the Lid deafen you — the bands above already own "being loud makes you deaf", and sour exposure is not loudness. The player in the Lid is bleeding, not deaf. Only the bite ducks, and it ducks on the ordinary `self` rung, below the exposure strike: being lit is still the loudest thing that can happen to you.
@@ -139,7 +139,7 @@ So the register is claimed here: **sour descends** — the bite falls, the textu
 
 ### A loss
 
-A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 589 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
+A hull or a building of the player's that is gone is the largest thing that can happen to their own force, and the mix said nothing of it (#2233). In nine counted matches 590 were lost. 543 of them went on a hit whose knock the fight had already spent, and 27 on no hit at all: the deep took them, or an eruption did.
 
 **It is a hull breaking up.** Bulkheads fold one after another over a second and a half, each through steel that rings for a moment after it, and the air goes out. It is several breaks where a blow is one knock, and nothing in it holds. It stands between a blow and a broken silence in level (§12) and is an own cue like either (§13). It is not panned, for the blow's reason: the log and the scope say which it was, and where.
 
@@ -780,10 +780,11 @@ window so they cannot disagree about what one engagement is. Hulls first hit on 
 are one knock and a row each (§5).
 
 **A loss is told whole** (#2233). `Match.reap` is the one place a death is made real, so it is
-where `Lost` is raised, and all 589 of those counted were told, once each. The event says what the
+where `Lost` is raised, and all 590 of those counted were told, once each. The event says what the
 thing was, where it went down, and what took it when that was the water, the depth or a sinking
-carrier. The client cannot look it up: by then it is in no list, and one of the 589, a
-building begun and gone between two snapshots, never had been.
+carrier. The client cannot always look it up. By then it is in no list, and though the client keeps
+the snapshot before, one of the 590 was not in that either: a building begun and gone between the
+two.
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
@@ -794,7 +795,7 @@ pulse change state on the same comparison. The bite is a `SourBleed` self-event 
 the crossing edge in the pressure system, which is the one place in the simulation that
 knows the exact tick a grace ran out — and it is the single exception to `Damaged`'s
 exclusion of attrition, granted because sour exposure is the only attrition in the game with
-a moment in it.
+a moment in it before the end. The end of either kind is a loss, told as any other.
 
 **The ui bus finally carries something.** The idle-harvester notice — two soft descending
 taps — is its first producer, and it sets the bus's register: the interface speaking, not

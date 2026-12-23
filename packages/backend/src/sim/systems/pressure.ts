@@ -107,7 +107,8 @@ export function pressureSystem(world: SimWorld, destroyed: number[]): void {
  * The one pass of the three that raises a self-event. The other two attrition
  * kinds are continuous costs with no moment in them; this one has a clock, and
  * the instant it runs out is the only thing about the Lid the mix is allowed
- * to announce (docs/audio-direction.md §4, "The Lid").
+ * to announce while the hull lives (docs/audio-direction.md §4, "The Lid"). What
+ * any of the three kills is told by the reaper, as every other loss is.
  */
 function lidPass(world: SimWorld, dt: number, destroyed: number[]): void {
   const entities = poisonable(world);
