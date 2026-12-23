@@ -88,10 +88,10 @@ export interface ContactAudioFrame {
  *
  * Long enough for an arrival's first two thumps to be heard with the water held
  * back. It is not short enough for the water to be back before the next one: in
- * counted skirmishes arrivals come five seconds apart on average and half of
- * them inside two and a half, so the chain is theirs for about two fifths of a
- * match. Were every contact made out better to claim it as well, which is two
- * pieces of news in three, it would be three fifths (#2229).
+ * counted skirmishes arrivals come four seconds apart on average and half of
+ * them inside two, so the chain is theirs for a little under half of a match. Were
+ * every contact made out better to claim it as well, which is more than half the
+ * news there is, it would be two thirds (#2229).
  */
 export const NEWS_S = 2.5;
 

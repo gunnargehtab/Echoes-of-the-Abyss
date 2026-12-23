@@ -64,7 +64,7 @@ A contact is **news** when it is first heard, when it is resolved further than i
 
 The first and the last of those are the contact **arriving**. An arrival is also what the score, the water and a line give way to (§10, §13), and what is struck harder, the first of several for all of them (§2). A contact made out better is one the player already has, and what is new about it is in its own voice: the wash, the veil lifting, the lock.
 
-Being *tracked* is not news, and three rules had treated it as though it were. A skirmish tracks some twenty contacts from its first minutes to its last, most of them creatures, so whatever gave way for as long as one was tracked had given way for good: counted, the score was 20 dB down, the water 10 and the crew 5 in 99 ticks of every hundred (#2229). Nor is being made out better an arrival. Two pieces of news in three are that, and with the water giving way to them all it was down for three fifths of a match. For arrivals it is two fifths.
+Being *tracked* is not news, and three rules had treated it as though it were. A skirmish tracks some twenty contacts from its first minutes to its last, most of them creatures, so whatever gave way for as long as one was tracked had given way for good: counted, the score was 20 dB down, the water 10 and the crew 5 in 99 ticks of every hundred (#2229). Nor is being made out better an arrival. More than half the news in a match is that, and with the water giving way to all of it the water was down for two thirds of one. For arrivals it is under half.
 
 ### Panning is information
 
@@ -319,9 +319,10 @@ the Knights. **The one cost is that the bed shares the register the in-game scor
 leaves the fifth alone, and the root and third with it, in the same way it already leaves the
 contact band alone (§10, "The score").
 
-**Level.** The bed sits 12 dB under the contact it carries and no louder than the memory of one
-(§6), which is the right order — the ocean is the least urgent true thing in the mix, and it is
-still true. Those are loudnesses, read off rendered audio (§12), and it is a phone that sets them:
+**Level.** The bed sits 12 dB or more under a contact that is no longer news, 7 on a phone in
+Silent Running, and no louder than the memory of one (§6), which is the right order — the ocean is
+the least urgent true thing in the mix, and it is still true. Those are loudnesses, read off
+rendered audio (§12), and it is a phone that sets them:
 §11's profile leaves this register 4 dB more than it leaves a contact's. They used to be gains,
 halved from the residue's, and a gain on two pure tones is not to be compared with one on a band of
 noise: full crystal came out level with a contact, over it under Silent Running, and 17 dB over the
@@ -627,12 +628,14 @@ peaked at +1.7 dBFS. What a voice costs is what it puts out and not that it exis
 thump sounds for a quarter of its period and an echo fades to nothing, and counting each as one
 turned a live contact down 9 dB under eight echoes of things that had left. Every voice scales
 together, so nothing about which contact is louder than which changes. What arrives under a cue of
-the player's own, as all that a ping finds does, is charged whole past the first until it has landed:
-the ping and its finds are one thing they did. For the law to be true the voices have to *be* out of phase: each starts at its own
-point in its cycle and stands a few cents off the rest, where five tracks found on consecutive ticks
-had cancelled to 17 dB under one of them. The last to start is the flattest, so that they go on
-parting. The other way round, the sharp ones make up their late start, and everything found on one
-tick comes into step two seconds later.
+the player's own, as all that a ping finds does, is charged whole past the first until it has
+landed: the ping and its finds are one thing they did.
+
+For the law to be true the voices have to *be* out of phase: each starts at its own point in its
+cycle and stands a few cents off the rest, where five tracks found on consecutive ticks had
+cancelled to 17 dB under one of them. The last to start is the flattest, so that they go on parting.
+The other way round, the sharp ones make up their late start, and everything found on one tick comes
+into step two seconds later.
 
 **A filter's Q is in decibels here** (#2229). Web Audio reads the `Q` of a low-pass or a high-pass
 that way and every other filter's as a ratio. Butterworth is -3.01, and the 0.707 everybody knows

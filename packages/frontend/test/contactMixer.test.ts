@@ -329,8 +329,8 @@ describe('a contact is news once', () => {
 
   it('claims the chain for one that arrives, and not for one it has made out better', () => {
     // §10: "a new contact ducks the score, once, and one already known does not".
-    // Two pieces of news in three are of a contact already on the chart, and each
-    // of them had put the water, the score and the crew down again.
+    // More than half the news in a match is of a contact already on the chart, and
+    // each piece of it had put the water, the score and the crew down again.
     const { built, send, hold, claims } = drive();
     const at = (tier: ResolutionTier) => entry({ id: 1, tier });
     send(at(ResolutionTier.Contact));
