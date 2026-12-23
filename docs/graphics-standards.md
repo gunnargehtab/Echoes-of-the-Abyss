@@ -931,7 +931,12 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   #1079's instanced own models, and their fix brought the close camera at 1.5 from
   1.84–1.90 to 1.76 ms with the layer on ([issue-1114](screenshots/issue-1114/README.md)):
   still over, by 0.06 ms that main gained in smaller steps after `8851d622` or that #1079
-  left, which two runs cannot separate. #1114 stays open for it.
+  left, which two runs cannot separate. #1114 stays open for it. High's ridges and cracks
+  ([art-direction.md](art-direction.md#long-ridges-and-cracked-basalt)) add 0.01 to 0.07 ms
+  at ratio 1 and 0.04 to 0.18 at 1.5 at the home, low and survey cameras, and **0.29 and
+  0.68 ms over a vent field**, which is no station of this line's
+  ([issue-2227](screenshots/issue-2227/README.md#gate-6)). Whether the line binds there, or
+  High's 8 ms alone does, is the owner's to say.
 - **CPU time.** `avgConnMs`, on − off, read −0.16 to +0.13 ms: run-to-run spread, since the
   layer adds no per-frame work on the CPU.
 - **Stations.** capture.mjs's four cameras and the fight station of `stations.mjs`, staged
