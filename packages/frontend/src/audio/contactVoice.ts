@@ -176,8 +176,9 @@ const DRIVE_LEVEL = {
  * between two contacts, so struck three harder a new one was still under something
  * the player had known for minutes, two times in three on a phone (#2229). Five
  * makes it fewer than one in four. Six would do a little more for the arrival and
- * too much to the rest: the speaker profile makes ten or fifteen of it, and a contact
- * a few kilometres off was left four over the water.
+ * too much to the rest: where a small speaker carries a thump the profile makes
+ * twelve to fifteen of it, and a contact a few kilometres off was left four over the
+ * water.
  */
 const KNOWN_LEVEL = 0.56;
 

@@ -107,8 +107,8 @@ const STRAY_STEPS = 8;
  * outlast it, milliseconds.
  *
  * One is heard to end before the next begins, which is how a change is heard. It
- * is also where the piece breathes: at hull creak there is nothing for a second or
- * three between two of them.
+ * is also where the piece breathes: at hull creak there can be nothing to hear for
+ * up to four seconds between two of them.
  */
 export const REST_STEPS = 20;
 export const OVERHANG_MS = 1000;
