@@ -72,9 +72,9 @@ const DATUM = 6;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN);
 
-const alloy = hadron.ink.paleAlloy();
-const shadow = hadron.ink.shadowIndigo();
-const crystal = hadron.ink.resonanceCrystal();
+const alloy = hadron.ink.satinAlloy();
+const shadow = hadron.ink.satinIndigo();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam(1.1);
 
 const root = new THREE.Group();

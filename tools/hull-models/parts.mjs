@@ -40,6 +40,8 @@
  * (`check.mjs` to the centimetre, `diff.mjs` to the triangle) — and a buffer
  * no constructor accounts for is printed as what it is: a table of points
  * the export pushed by hand, which is how the Commune scout's hull was found.
+ * A part written a flat face a facet (kit.mjs `flatFacets`, #2255) shares no
+ * corner between facets, so no constructor gives its counts: read its script.
  *
  * `--table` prints such a buffer the way a script carries one, to five
  * decimals, so a transcription is re-derivable from its file (#869, the

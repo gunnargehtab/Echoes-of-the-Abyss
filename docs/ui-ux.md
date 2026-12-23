@@ -507,11 +507,13 @@ return is something the server actually sent.
   looked at afterwards and a cross stands on nothing. The row says what took it when that was
   the water, the depth or the hull it was aboard: `Harvester lost — eruption`,
   `Corvette lost — crushed`, `Light Scout lost — still aboard`. Of anything else it says `lost`
-  and no more, because a spore eats a wall in silence ([systems-combat.md](systems-combat.md)
-  §9), and if a gun were named a row that named nothing would give the spore away. Two things
-  are no loss: a deck's craft, which its carrier builds again, and what is scuttled when a
-  commander is out ([game-identity.md](game-identity.md), "Scuttling"), which is the end of the
-  match for them and not thirty losses.
+  and no more. A gun or a torpedo is somebody's, and no cue points back at them (above). Nor
+  does the row say `under fire`, which the first blow has said already: a building that a spore
+  ate went in silence ([systems-combat.md](systems-combat.md) §9), and it would be the one whose
+  row had no word for what took it. Two things are no loss: a deck's craft, which its carrier
+  builds again, and what is scuttled when a commander is out
+  ([game-identity.md](game-identity.md), "Scuttling"), which is the end of the match for them and
+  not thirty losses.
 - **A vent waking under a hull is said while there is time to leave** (#2234), and it is the
   hull that is told of: `Harvester over a waking vent — 25 s to clear`, as the ring begins to
   close on it or as it sails in, with whatever time is left. If it is still there when the vent
@@ -1584,7 +1586,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
 | Industrial hum in the mix | The same stain in a cooler colour and a wider radius, so an economy reads differently from a fight at a glance |
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
-| **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it and what took it |
+| **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
@@ -1696,7 +1698,8 @@ Seven rules bind the glass:
    ([style-neon-noir.md](style-neon-noir.md)), held by all four.
 3. **Text holds its contrast whatever lies behind the glass.** Body and title ink at least
    7:1, labels 4.5:1, the tells and asks inks 3:1, a key's label 7:1 live and 4.5:1
-   greyed, and every information ink the lesser of 3:1 and four fifths of its contrast on
+   greyed, a greyed key's second line 4.5:1 as well, since it says what the order needs
+   (§7), and every information ink the lesser of 3:1 and four fifths of its contrast on
    the plate VI card, in every colour-vision palette. The floors hold over the brightest
    water the game draws behind that pane, a lamp's core or a searchlight's pool: the field
    caps how bright the water shows through it, so the floors hold over any of it. The rim's

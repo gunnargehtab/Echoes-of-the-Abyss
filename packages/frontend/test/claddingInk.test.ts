@@ -19,6 +19,11 @@
  * chart's sprite has no register: a pixel is drawn by its own albedo's value,
  * normalised per model nowhere.
  *
+ * And "The Knights' hull finish" (#2255), in development: a pale metal that is
+ * matte stands at 0.9 of the register and not at 1.5, by its own roughness, pale
+ * growth keeps its lift however rough it is, and every pale finish the approved
+ * models carry is on one side or the other.
+ *
  * And "Grey plate wears less of the ink" (#2158): a finish authored grey
  * wears 0.45, by its own saturation, in both renderers; a finish that is pale
  * and grey wears the lesser share; and the doc's table against the approved
@@ -39,6 +44,10 @@ import {
   INK_SHARE,
   INK_SHARE_GREY,
   INK_SHARE_PALE,
+  MATTE_FROM,
+  MATTE_LIFT,
+  MATTE_TO,
+  METAL_FROM,
   PALE_FROM,
   PALE_LIFT,
   PALE_TO,
@@ -63,6 +72,10 @@ const lum = (c: Color): number => linearLuminance(c.r, c.g, c.b);
 /** A saturation no curve calls grey: what a finish authored in a colour carries. */
 const COLOURED = 0.8;
 
+/** The Knights' alloy as their structures wear it, a near mirror, and as their hulls do: metalness, roughness. */
+const POLISHED = [0.85, 0.22] as const;
+const SATIN = [0.4, 0.74] as const;
+
 /** The Consortium's plate and its dark hull, as its module authors them. */
 const IRON_GREY = 0x8c8378;
 const HULL_BLACK = 0x0e1418;
@@ -78,19 +91,27 @@ function chroma(c: Color): number {
 }
 
 /** A hull of named finishes, each a box, as a GLB's materials arrive. */
-function hull(finishes: Record<string, number>): Group {
+function hull(
+  finishes: Record<string, number>,
+  [metalness, roughness]: readonly [number, number]
+): Group {
   const root = new Group();
   for (const [name, hex] of Object.entries(finishes)) {
-    const material = new MeshStandardMaterial({ color: hex });
+    const material = new MeshStandardMaterial({ color: hex, metalness, roughness });
     material.name = name;
     root.add(new Mesh(new BoxGeometry(10, 2, 4), material));
   }
   return root;
 }
 
-function recoloured(finishes: Record<string, number>, faction: Faction): Map<string, Color> {
+function recoloured(
+  finishes: Record<string, number>,
+  faction: Faction,
+  polish: readonly [number, number] = POLISHED
+): Map<string, Color> {
   const out = new Map<string, Color>();
-  buildTemplate(hull(finishes), { unit: UnitKind.Corvette, faction }).root.traverse((o) => {
+  const model = hull(finishes, polish);
+  buildTemplate(model, { unit: UnitKind.Corvette, faction }).root.traverse((o) => {
     if (o instanceof Mesh && o.material instanceof MeshStandardMaterial)
       out.set(o.material.name, o.material.color);
   });
@@ -104,6 +125,8 @@ interface Finish {
   authored: number;
   /** (max − min) / max of the base colour's linear channels. */
   saturation: number;
+  metalness: number;
+  roughness: number;
   /** The authored luminance of the brightest material on its model, which is what the register ranks by. */
   brightest: number;
 }
@@ -124,6 +147,8 @@ function approvedFinishes(): Finish[] {
         lamp: m.emissiveFactor !== undefined,
         authored: linearLuminance(r, g, b),
         saturation: linearSaturation(r, g, b),
+        metalness: m.pbrMetallicRoughness?.metallicFactor ?? 1,
+        roughness: m.pbrMetallicRoughness?.roughnessFactor ?? 1,
         brightest: 0,
       });
     }
@@ -225,14 +250,32 @@ describe('the share of ink a grey finish wears', () => {
 describe('the lift of a pale finish', () => {
   it('is 1 up to 0.55 of authored luminance and 1.5 from 0.80, as Block 2b states', () => {
     assert.equal(PALE_LIFT, 1.5);
-    for (const authored of [0, 0.051, 0.51, PALE_FROM]) assert.equal(paleLift(authored), 1);
+    for (const authored of [0, 0.051, 0.51, PALE_FROM])
+      assert.equal(paleLift(authored, ...POLISHED), 1);
     for (const authored of [PALE_TO, 0.815, 1])
-      assert.ok(Math.abs(paleLift(authored) - 1.5) < 1e-12);
+      assert.ok(Math.abs(paleLift(authored, ...POLISHED) - 1.5) < 1e-12);
+  });
+
+  it('is 0.9 for a matte metal: whole up to 0.5 of roughness, gone at 0.74, and nothing under pale moves', () => {
+    assert.equal(MATTE_LIFT, 0.9);
+    for (const roughness of [0, 0.22, MATTE_FROM])
+      assert.ok(Math.abs(paleLift(0.815, 0.4, roughness) - PALE_LIFT) < 1e-12, `${roughness}`);
+    for (const roughness of [MATTE_TO, 1])
+      assert.ok(Math.abs(paleLift(0.815, 0.4, roughness) - MATTE_LIFT) < 1e-12, `${roughness}`);
+    let last = paleLift(0.815, 0.4, 0);
+    for (let roughness = 0; roughness <= 1; roughness += 0.01) {
+      const at = paleLift(0.815, 0.4, roughness);
+      assert.ok(at <= last + 1e-12, `rougher and brighter at ${roughness.toFixed(2)}`);
+      last = at;
+      assert.equal(paleLift(PALE_FROM, 0.4, roughness), 1);
+      // Pale growth is no metal: it hid nothing, and keeps its lift.
+      assert.equal(paleLift(0.821, 0.05, roughness), paleLift(0.821, 0.05, 0));
+    }
   });
 
   it('rises by the measure the share falls by, so a finish cannot gain value and keep its ink', () => {
     for (let authored = 0; authored <= 1; authored += 0.01) {
-      const lifted = (paleLift(authored) - 1) / (PALE_LIFT - 1);
+      const lifted = (paleLift(authored, ...POLISHED) - 1) / (PALE_LIFT - 1);
       const faded = (INK_SHARE - inkShare(authored, COLOURED)) / (INK_SHARE - INK_SHARE_PALE);
       assert.ok(Math.abs(lifted - faded) < 1e-12, `the two part at ${authored.toFixed(2)}`);
     }
@@ -254,8 +297,9 @@ describe('the recolour of a navy', () => {
     assert.ok(Math.abs(chroma(got.get('shadow_indigo')!) - crystal) < 1e-6);
   });
 
-  it("draws the Clarion's alloy at 1.5 times the register and moves nothing else on it", () => {
-    // The Clarion's three claddings as authored. Block 2b: alloy at 0.24, its
+  it('draws polished alloy at 1.5 times the register and moves nothing else on its model', () => {
+    // The Clarion's three claddings as the owner accepted them, which the
+    // navy's structures still wear. Block 2b: alloy at 0.24, its
     // crystal still at 0.090, so 2.7 times over it where it stood 1.8.
     const clarion = { pale_alloy: 0xe6e9f2, resonance_crystal: 0x8b5cf6, shadow_indigo: 0x3b2e5a };
     const got = recoloured(clarion, Faction.Hadron);
@@ -269,14 +313,27 @@ describe('the recolour of a navy', () => {
     assert.ok(lum(got.get('shadow_indigo')!) < crystal);
   });
 
+  it("draws a hull's satin alloy at 0.9 of the register, its crystal where it was", () => {
+    // The Clarion's three claddings since #2255: the same values, matte.
+    const clarion = { satin_alloy: 0xe6e9f2, satin_crystal: 0x8b5cf6, satin_indigo: 0x3b2e5a };
+    const got = recoloured(clarion, Faction.Hadron, SATIN);
+    const alloy = lum(got.get('satin_alloy')!);
+    const crystal = lum(got.get('satin_crystal')!);
+    assert.ok(Math.abs(alloy - 0.9 * CLADDING_CEILING) < 1e-6, `alloy at ${alloy}`);
+    assert.ok(Math.abs(crystal - 0.09) < 5e-4, `crystal at ${crystal}`);
+    // Still the brightest finish on the hull, and still the least violet.
+    assert.ok(alloy / crystal > 1.55);
+    assert.ok(Math.abs(chroma(got.get('satin_alloy')!) - 0.2 * chroma(ink)) < 1e-6);
+  });
+
   it("leaves a navy with no pale finish on the ceiling: the Directorate's red", () => {
     const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
     assert.ok(Math.abs(lum(got.get('chitin_red')!) - CLADDING_CEILING) < 1e-6);
   });
 
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
-    // The Directorate's red is the brightest thing on every shell it has, at
-    // 0.051: a fade by rank on the model would grey it.
+    // The Directorate's red is the brightest thing on all but one of its
+    // structures, at 0.051: a fade by rank on the model would grey it.
     const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
     const red = new Color(ACTIVE_PALETTE.faction[Faction.Directorate].primary);
     assert.ok(Math.abs(chroma(got.get('chitin_red')!) - 0.7 * chroma(red)) < 1e-6);
@@ -421,10 +478,10 @@ describe('the approved models against Block 2b', () => {
 
   it('reads every navy model', () => assert.ok(finishes.length > 400, `${finishes.length}`));
 
-  it('carries three pale claddings and none between the two numbers', () => {
+  it('carries four pale claddings and none between the two numbers', () => {
     const cladding = finishes.filter((f) => !f.lamp);
     const pale = new Set(cladding.filter((f) => f.authored >= PALE_TO).map((f) => f.name));
-    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'spore_pod']);
+    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'satin_alloy', 'spore_pod']);
     const between = cladding.filter((f) => f.authored > PALE_FROM && f.authored < PALE_TO);
     assert.deepEqual(
       between.map((f) => `${f.file} ${f.name}`),
@@ -437,11 +494,12 @@ describe('the approved models against Block 2b', () => {
     // Block 2b's 0.70 row, palest first, each name at one value (rule 3).
     const inked = new Map<string, number>();
     for (const f of finishes) if (!f.lamp && f.authored < PALE_TO) inked.set(f.name, f.authored);
-    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7);
     assert.deepEqual(
       palest.map(([name, authored]) => `${name} ${authored.toFixed(3)}`),
       [
         'hazard_amber 0.510',
+        'horn_pale 0.337',
         'algae_hull 0.290',
         'algae_membrane 0.290',
         'alloy_dim 0.277',
@@ -449,6 +507,8 @@ describe('the approved models against Block 2b', () => {
         'resonance_crystal 0.198',
       ]
     );
+    // The hulls' ground crystal is the same token under a second name.
+    assert.equal(inked.get('satin_crystal'), inked.get('resonance_crystal'));
     assert.ok(palest[0]![1] < PALE_FROM);
     // The four primaries, as Block 2 gives them: none is pale.
     for (const hex of [0xf2b233, 0x1fa67a, 0x8b5cf6, 0x7a1b2e]) {
@@ -463,7 +523,8 @@ describe('the approved models against Block 2b', () => {
     );
     assert.deepEqual([...new Set(between.map((f) => f.name))], ['spore_haze']);
     assert.ok(Math.abs(inkShare(between[0]!.authored, between[0]!.saturation) - 0.61) < 5e-3);
-    assert.ok(Math.abs(paleLift(between[0]!.authored) - 1.09) < 5e-3);
+    const { authored, metalness, roughness } = between[0]!;
+    assert.ok(Math.abs(paleLift(authored, metalness, roughness) - 1.09) < 5e-3);
   });
 
   it('carries the greys, steels and near-blacks of the grey table, each at one share', () => {
@@ -482,6 +543,8 @@ describe('the approved models against Block 2b', () => {
       [
         'alloy_white 0.109 0.45',
         'pale_alloy 0.109 0.45',
+        'satin_alloy 0.109 0.45',
+        'horn_pale 0.210 0.45',
         'baffle_foam 0.274 0.45',
         'iron_grey 0.284 0.45',
         'alloy_dim 0.306 0.45',
@@ -489,16 +552,16 @@ describe('the approved models against Block 2b', () => {
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'spore_pod 0.580 0.65',
-        'chitin_trench 0.590 0.66',
+        'shell_black 0.590 0.66',
         'trench_black 0.590 0.66',
-        'trench_chitin 0.590 0.66',
         'dark_steel 0.607 0.68',
+        'satin_steel 0.607 0.68',
       ]
     );
-    // The three pale ones wear 0.20 by value, the lesser share.
+    // The four pale ones wear 0.20 by value, the lesser share.
     for (const f of rows.filter((f) => f.authored >= PALE_TO))
       assert.ok(Math.abs(inkShare(f.authored, f.saturation) - 0.2) < 1e-12, f.name);
-    // The four rows on the ease are dark: 0.026 linear luminance or under.
+    // The rows on the ease are dark: 0.026 linear luminance or under.
     for (const f of rows.filter((f) => f.saturation > GREY_TO && f.authored < PALE_TO))
       assert.ok(f.authored <= 0.0265, `${f.name} at ${f.authored}`);
   });
@@ -517,11 +580,66 @@ describe('the approved models against Block 2b', () => {
     assert.ok(Math.abs(inkShare(pod.authored, pod.saturation) - 0.2) < 1e-12);
   });
 
-  it('carries every pale cladding as the brightest finish on its model, so each stands at 0.24', () => {
+  it("draws every Directorate hull's shell at one level, for each carries the pale edge (#2248)", () => {
+    // The register is by rank, so the edge is what puts the shell where it is:
+    // a hull without one would draw its plates twice as bright as the next hull.
+    const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
+    const files = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
+    assert.equal(files.size, 14, [...files].join(' '));
+    const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
+    for (const file of files) {
+      const worn = clad.filter((f) => f.file === file);
+      const names = new Set(worn.map((f) => f.name));
+      for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
+        assert.ok(names.has(name), `${file} carries no ${name}`);
+      for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
+      // No plate is red, and none wears a structure's finish or an older hull's.
+      const others = [...names].filter(
+        (name) =>
+          !['shell_violet', 'shell_black', 'horn_pale', 'weld_steel', 'biolight_unlit'].includes(
+            name
+          )
+      );
+      assert.deepEqual(others, [], file);
+    }
+    const drawn = (name: string): number => {
+      const { authored } = clad.find((f) => f.name === name)!;
+      return CLADDING_CEILING * (0.42 + (0.58 * authored) / edge);
+    };
+    assert.ok(Math.abs(drawn('shell_violet') - 0.072) < 5e-4);
+    assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
+  });
+
+  it('carries every pale cladding as the brightest finish on its model, polished at 0.24 or matte at 0.144', () => {
     const pale = finishes.filter((f) => !f.lamp && f.authored >= PALE_TO);
     assert.ok(pale.length > 40, `${pale.length}`);
     for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
     assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
+    // Metal or not, and at one end of the roughness or the other: none sits on the ease.
+    const metal = pale.filter((f) => f.metalness >= METAL_FROM);
+    const matte = metal.filter((f) => f.roughness >= MATTE_TO);
+    assert.ok(metal.every((f) => f.roughness <= MATTE_FROM || f.roughness >= MATTE_TO));
+    assert.deepEqual([...new Set(matte.map((f) => f.name))], ['satin_alloy']);
+    for (const f of pale) {
+      const drawn = CLADDING_CEILING * paleLift(f.authored, f.metalness, f.roughness);
+      assert.ok(Math.abs(drawn - (matte.includes(f) ? 0.144 : 0.24)) < 1e-12, f.name);
+    }
+  });
+
+  it("clads all twenty of the Knights' hulls in satin and none of their structures", () => {
+    const knights = finishes.filter((f) => !f.lamp && f.file.endsWith('-hadron.glb'));
+    const satin = new Set(knights.filter((f) => f.name.startsWith('satin_')).map((f) => f.file));
+    const rest = new Set(knights.filter((f) => !f.name.startsWith('satin_')).map((f) => f.file));
+    assert.equal(satin.size, 20);
+    assert.equal(rest.size, 8);
+    assert.deepEqual(
+      [...satin].filter((file) => rest.has(file)),
+      [],
+      'a model wears both sets'
+    );
+    // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
+    for (const f of knights.filter((f) => satin.has(f.file)))
+      assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name} at ${f.roughness}`);
   });
 });
 

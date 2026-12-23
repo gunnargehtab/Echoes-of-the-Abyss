@@ -77,7 +77,7 @@
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       // Enough studio to give metal something to reflect and a dark plate a
       // floor under its shadows; the key still draws the form.
-      scene.environmentIntensity = 0.45;
+      scene.environmentIntensity = 0.45 * job.light;
 
       // A vertical gradient backdrop, mid-dark and hue-neutral: the Directorate's
       // plate is near-black, and a near-black model on a black ground is a
@@ -165,16 +165,16 @@
       scene.fog = new THREE.Fog('#262b31', span * 2.5, span * 9);
 
       // --- the rig: key, fill, rim, all camera-relative --------------------
-      const key = new THREE.DirectionalLight('#fff3e0', 2.6);
+      const key = new THREE.DirectionalLight('#fff3e0', 2.6 * job.light);
       key.castShadow = true;
       key.shadow.mapSize.set(4096, 4096);
       key.shadow.bias = -0.0004;
       scene.add(key, key.target);
-      const fill = new THREE.DirectionalLight('#cfe0ff', 0.7);
+      const fill = new THREE.DirectionalLight('#cfe0ff', 0.7 * job.light);
       scene.add(fill, fill.target);
-      const rim = new THREE.DirectionalLight('#ffffff', 1.6);
+      const rim = new THREE.DirectionalLight('#ffffff', 1.6 * job.light);
       scene.add(rim, rim.target);
-      scene.add(new THREE.HemisphereLight('#dfe8f0', '#2a2622', 0.35));
+      scene.add(new THREE.HemisphereLight('#dfe8f0', '#2a2622', 0.35 * job.light));
 
       /** Put a directional light at a bearing and height relative to the camera. */
       const aim = (light, target, camAz, dAz, el, dist) => {

@@ -151,6 +151,35 @@ function cells(tileM, nu, nv, jitter, seed) {
  */
 const PATTERNS = {
   /**
+   * Laid plate (#2255): flat plates side by side across the tile, each as wide
+   * along the keel as one of `widths`, in that order from the bow, and raked
+   * `rake` metres aft a metre out. `widths` sum to the tile, and a whole rake
+   * closes it. A plate rises `rise` metres a metre to a lip `lipM` wide at its
+   * after edge, and drops there to the next one's fore edge, so a joint is one
+   * line, lit or shaded by which way the light comes. A brushed grain runs along
+   * the keel, `brush` cells a tile that way and across.
+   *
+   * It draws nothing along `v` 0, so it needs no second image (`ABEAM`). The
+   * rake has a side, though: read by place alone, port would lean the way
+   * starboard does. So a table that draws it asks for `mirror`, and the client
+   * turns the image over to port of the keel.
+   */
+  laid(t) {
+    const wide = t.widths.reduce((sum, w) => sum + w, 0);
+    if (Math.abs(wide - t.tileM) > 1e-9 || !Number.isInteger(t.rake))
+      throw new Error(`laid: widths of ${wide} m at a rake of ${t.rake} do not close ${t.tileM} m`);
+    return (u, v) => {
+      let at = wrap(-(u + t.rake * v), t.tileM);
+      let i = 0;
+      while (i < t.widths.length - 1 && at >= t.widths[i]) at -= t.widths[i++];
+      const run = t.widths[i] - t.lipM;
+      const drop = Math.max(0, at - run) / t.lipM;
+      const plate = t.rise * Math.min(at, run) * (1 - drop * drop * (3 - 2 * drop));
+      return plate + t.brushM * noise(u, v, t.tileM, t.brush[0], t.brush[1], 51);
+    };
+  },
+
+  /**
    * A leaf's venation over growth lines. A midrib runs along `u` at `v` 0;
    * `laterals` veins a tile leave it and trail aft by `rake` metres a metre
    * out, thinning by `taper` towards the tile's edge, each wandering
@@ -229,6 +258,40 @@ const PATTERNS = {
       const off = Math.abs(station - Math.round(station)) * pitch;
       const web = t.webM * Math.sin((TAU * t.webs * v) / t.tileM);
       return t.rayM * ridge(off, t.rayHalfM) + web;
+    };
+  },
+
+  /**
+   * A wing-case (#2248): `ribs` low ribs a tile at constant `v`, so they run
+   * along the keel, over ground scored once between each two and pitted in a
+   * rank either side of the score. `pits` a rank, set half a pitch over on
+   * every other one, so four pits never stand square; the ranks lie 0.29 of a
+   * rib's pitch off it. Every line drifts `wanderM` off true, a swell of
+   * `swells` a tile runs along the ribs, and a fine mottle covers all of it.
+   *
+   * One rib stands on `v` 0, and it needs no second image (`ABEAM`): it is
+   * one of a rank a rib's pitch apart, no taller than the next, so a flank
+   * shows ribs at its axis as it does above and below it.
+   */
+  costate(t) {
+    const pitch = t.tileM / t.ribs;
+    const pitPitch = t.tileM / t.pits;
+    return (u, v) => {
+      const wander = t.wanderM * noise(u, v, t.tileM, t.wanderCells, t.wanderCells, 71);
+      const station = (v + wander) / pitch;
+      const nearest = Math.round(station);
+      const off = Math.abs(station - nearest) * pitch;
+      const rib = t.ribM * ridge(off, t.ribHalfM);
+      const score = t.scoreM * ridge(pitch / 2 - off, t.scoreHalfM);
+      // Two ranks a rib, one each side, told apart so that they stagger.
+      const rank = 2 * nearest + (station > nearest ? 1 : 0);
+      const along = u / pitPitch + 0.5 * wrap(rank, 2) + 0.18 * noise(u, v, t.tileM, 5, 5, 72);
+      const toPit = Math.abs(along - Math.round(along)) * pitPitch;
+      const pit = t.pitM * ridge(Math.hypot(toPit, off - 0.29 * pitch), t.pitHalfM);
+      const roll = 2 * noise(u, v, t.tileM, 4, 4, 73);
+      const swell = t.swellM * Math.sin((TAU * t.swells * u) / t.tileM + roll);
+      const fine = t.fineM * noise(u, v, t.tileM, t.fineCells[0], t.fineCells[1], 74);
+      return rib - score - pit + swell + fine;
     };
   },
 };

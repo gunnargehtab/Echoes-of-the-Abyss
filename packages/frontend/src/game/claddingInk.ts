@@ -19,16 +19,18 @@
  *
  * And how far over the register a pale finish is drawn (#2158, "A pale
  * finish stands over the register"): the conn view's alone, by the same
- * measure of pale.
+ * measure of pale. A pale metal that is matte stands a step under it instead,
+ * by its own metalness and roughness (#2255, "The Knights' hull finish").
  *
  * Value cannot tell grey plate from plate in its navy's colour, so a finish's
  * authored saturation is read too (#2158, "Grey plate wears less of the
  * ink"): the second thing of a model's colour that survives the recolour.
  *
  * The owner accepted all three on 17 December 2026, at both qualities, on the
- * named GPU's frames (#2154), so the eight numbers below are SPEC: each
+ * named GPU's frames (#2154), so their eight numbers below are SPEC: each
  * section of Block 2b prints its own as a table, and claddingInk.test.ts
- * holds the tables and these constants together.
+ * holds the tables and these constants together. The matte metal's four are
+ * TUNABLE, in development until the owner accepts the hulls that wear it.
  */
 import type { Color } from 'three';
 
@@ -59,9 +61,10 @@ export const INK_SHARE_PALE = 0.2;
  * (0.821). claddingInk.test.ts holds both sentences to the approved models.
  *
  * The value is the finish's own and not its rank on the model, which is what
- * the register uses. The Directorate's brightest finish is its red at 0.051,
- * and a fade by rank greyed every shell it has; by its own value a name fades
- * alike on every hull of its navy (Block 2b, rule 3).
+ * the register uses. The Directorate's brightest finish was its red at 0.051 on
+ * every hull until #2248, and is still on all but one of its structures: a fade
+ * by rank greyed every shell it had, and by its own value a name fades alike on
+ * every model of its navy (Block 2b, rule 3).
  */
 export const PALE_FROM = 0.55;
 export const PALE_TO = 0.8;
@@ -98,6 +101,29 @@ export const GREY_TO = 0.4;
  * 1 and 2.
  */
 export const PALE_LIFT = 1.5;
+
+/**
+ * TUNABLE — where a pale *metal* stands once it is matte (#2255, in development
+ * until the owner accepts it; docs/asset-prompts-3d.md, "The Knights' hull
+ * finish"). `PALE_LIFT` is a mirror's: a polished alloy shows its value only
+ * where it mirrors a light, so it was lifted to read as pale at all. A matte
+ * plate shows its value from every side, and at 1.5 it glows all over, which
+ * here is a noise no hull made. So it stands a step under the register, and the
+ * edge ground along it stands where the mirror did (groundEdge.ts).
+ */
+export const MATTE_LIFT = 0.9;
+
+/**
+ * TUNABLE — where a metal stops hiding its value in what it mirrors, as
+ * roughness: at 0.5 it still does, and at 0.74, the Knights' `satin_alloy`, it
+ * has. `METAL_FROM` is the metalness a finish is a metal from. Pale growth is
+ * none and hid nothing, so the Commune's `spore_pod` (0.05) and the haze its
+ * Veil wears keep the lift the owner accepted, as rough as they are.
+ * claddingInk.test.ts holds every pale finish to one side or the other.
+ */
+export const MATTE_FROM = 0.5;
+export const MATTE_TO = 0.74;
+export const METAL_FROM = 0.2;
 
 /** Rec. 709 luminance of linear channels, the measure every number here is in. */
 export function linearLuminance(r: number, g: number, b: number): number {
@@ -163,14 +189,23 @@ export function inkShare(authored: number, saturation: number): number {
   return Math.min(pale, grey);
 }
 
+/** How matte a metal is: 0 up to `MATTE_FROM` of roughness, 1 from `MATTE_TO`, eased between, and 0 for what is no metal. */
+function matteness(metalness: number, roughness: number): number {
+  if (metalness < METAL_FROM) return 0;
+  const t = Math.min(1, Math.max(0, (roughness - MATTE_FROM) / (MATTE_TO - MATTE_FROM)));
+  return t * t * (3 - 2 * t);
+}
+
 /**
- * What a finish's place on the register is multiplied by: 1, rising to
- * `PALE_LIFT` as it pales. By the finish's own value, as its share is, so a
- * name is lifted alike on every hull of its navy; where the register puts it
- * is still its rank on the model (rosterModels.ts `recolor`).
+ * What a finish's place on the register is multiplied by: 1, going to
+ * `PALE_LIFT` as it pales, or to `MATTE_LIFT` where it is a matte metal. By the
+ * finish's own value, metalness and roughness, so a name is lifted alike on
+ * every hull of its navy; where the register puts it is still its rank on the
+ * model (rosterModels.ts `recolor`).
  */
-export function paleLift(authored: number): number {
-  return 1 + (PALE_LIFT - 1) * paleness(authored);
+export function paleLift(authored: number, metalness: number, roughness: number): number {
+  const lift = PALE_LIFT + (MATTE_LIFT - PALE_LIFT) * matteness(metalness, roughness);
+  return 1 + (lift - 1) * paleness(authored);
 }
 
 /**

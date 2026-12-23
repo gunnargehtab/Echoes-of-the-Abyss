@@ -281,7 +281,7 @@ export interface SelfSink {
   notice(at: number, lift: number): void;
   /** The Lid's continuous texture — §4, "The Lid". State, never news. */
   sour(mix: SourMix, now: number): void;
-  /** The bite: sour grace running out. The Lid's one transient. */
+  /** The bite: sour grace running out. The Lid's one transient while the hull lives. */
   sourBite(at: number): void;
   /** A vent working up under a hull — §4, "An eruption". State, but for the first of it. */
   stir(mix: StirMix, pan: number, news: boolean, now: number): void;

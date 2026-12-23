@@ -1,0 +1,351 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "before": "7ba1ae86",
+ "after": "1f6fd196",
+ "runs": [
+  {
+   "ratio": 1,
+   "tree": "before",
+   "run": 1,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 7.05,
+     "gpuMs": 2.43,
+     "worstGpuMs": 3.06,
+     "loadMs": 7.51
+    },
+    {
+     "camera": "shelf",
+     "calls": 108,
+     "triangles": 229972,
+     "unqueuedMs": 6.28,
+     "gpuMs": 2.77,
+     "worstGpuMs": 3.26,
+     "loadMs": 7.73
+    },
+    {
+     "camera": "plain",
+     "calls": 77,
+     "triangles": 212825,
+     "unqueuedMs": 5.27,
+     "gpuMs": 1.92,
+     "worstGpuMs": 2.46,
+     "loadMs": 7.55
+    },
+    {
+     "camera": "vents",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 3.76,
+     "gpuMs": 2.27,
+     "worstGpuMs": 2.87,
+     "loadMs": 7.69
+    }
+   ]
+  },
+  {
+   "ratio": 1,
+   "tree": "after",
+   "run": 1,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 7.27,
+     "gpuMs": 2.45,
+     "worstGpuMs": 2.93,
+     "loadMs": 7.67
+    },
+    {
+     "camera": "shelf",
+     "calls": 108,
+     "triangles": 229972,
+     "unqueuedMs": 6.66,
+     "gpuMs": 2.77,
+     "worstGpuMs": 3.41,
+     "loadMs": 7.75
+    },
+    {
+     "camera": "plain",
+     "calls": 78,
+     "triangles": 214633,
+     "unqueuedMs": 5.48,
+     "gpuMs": 1.96,
+     "worstGpuMs": 3.22,
+     "loadMs": 7.61
+    },
+    {
+     "camera": "vents",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 3.97,
+     "gpuMs": 2.28,
+     "worstGpuMs": 2.82,
+     "loadMs": 7.69
+    }
+   ]
+  },
+  {
+   "ratio": 1,
+   "tree": "before",
+   "run": 2,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.48,
+     "gpuMs": 2.46,
+     "worstGpuMs": 2.99,
+     "loadMs": 7.77
+    },
+    {
+     "camera": "shelf",
+     "calls": 108,
+     "triangles": 229972,
+     "unqueuedMs": 6.48,
+     "gpuMs": 2.78,
+     "worstGpuMs": 3.25,
+     "loadMs": 7.87
+    },
+    {
+     "camera": "plain",
+     "calls": 76,
+     "triangles": 212473,
+     "unqueuedMs": 4.82,
+     "gpuMs": 1.94,
+     "worstGpuMs": 2.5,
+     "loadMs": 7.64
+    },
+    {
+     "camera": "vents",
+     "calls": 85,
+     "triangles": 215923,
+     "unqueuedMs": 4.72,
+     "gpuMs": 2.28,
+     "worstGpuMs": 2.87,
+     "loadMs": 7.65
+    }
+   ]
+  },
+  {
+   "ratio": 1,
+   "tree": "after",
+   "run": 2,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.35,
+     "gpuMs": 2.47,
+     "worstGpuMs": 3.05,
+     "loadMs": 7.72
+    },
+    {
+     "camera": "shelf",
+     "calls": 108,
+     "triangles": 229972,
+     "unqueuedMs": 5.67,
+     "gpuMs": 2.78,
+     "worstGpuMs": 3.29,
+     "loadMs": 7.86
+    },
+    {
+     "camera": "plain",
+     "calls": 78,
+     "triangles": 214633,
+     "unqueuedMs": 5.08,
+     "gpuMs": 1.95,
+     "worstGpuMs": 2.93,
+     "loadMs": 7.69
+    },
+    {
+     "camera": "vents",
+     "calls": 86,
+     "triangles": 216027,
+     "unqueuedMs": 4.97,
+     "gpuMs": 2.29,
+     "worstGpuMs": 3.78,
+     "loadMs": 7.67
+    }
+   ]
+  },
+  {
+   "ratio": 1.5,
+   "tree": "before",
+   "run": 1,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.64,
+     "gpuMs": 4.7,
+     "worstGpuMs": 5.34,
+     "loadMs": 7.89
+    },
+    {
+     "camera": "shelf",
+     "calls": 115,
+     "triangles": 232160,
+     "unqueuedMs": 6.45,
+     "gpuMs": 5.46,
+     "worstGpuMs": 6.12,
+     "loadMs": 8.02
+    },
+    {
+     "camera": "plain",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 4.52,
+     "gpuMs": 3.84,
+     "worstGpuMs": 4.71,
+     "loadMs": 7.72
+    },
+    {
+     "camera": "vents",
+     "calls": 75,
+     "triangles": 211167,
+     "unqueuedMs": 4.77,
+     "gpuMs": 4.62,
+     "worstGpuMs": 8.26,
+     "loadMs": 7.73
+    }
+   ]
+  },
+  {
+   "ratio": 1.5,
+   "tree": "after",
+   "run": 1,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.2,
+     "gpuMs": 4.78,
+     "worstGpuMs": 5.39,
+     "loadMs": 7.87
+    },
+    {
+     "camera": "shelf",
+     "calls": 115,
+     "triangles": 232160,
+     "unqueuedMs": 6.12,
+     "gpuMs": 5.48,
+     "worstGpuMs": 6.06,
+     "loadMs": 8.05
+    },
+    {
+     "camera": "plain",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 4.56,
+     "gpuMs": 3.85,
+     "worstGpuMs": 4.74,
+     "loadMs": 7.75
+    },
+    {
+     "camera": "vents",
+     "calls": 75,
+     "triangles": 211167,
+     "unqueuedMs": 4.98,
+     "gpuMs": 4.61,
+     "worstGpuMs": 9.56,
+     "loadMs": 7.82
+    }
+   ]
+  },
+  {
+   "ratio": 1.5,
+   "tree": "before",
+   "run": 2,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.17,
+     "gpuMs": 4.75,
+     "worstGpuMs": 5.62,
+     "loadMs": 7.93
+    },
+    {
+     "camera": "shelf",
+     "calls": 115,
+     "triangles": 232160,
+     "unqueuedMs": 7.37,
+     "gpuMs": 5.52,
+     "worstGpuMs": 7.74,
+     "loadMs": 8.04
+    },
+    {
+     "camera": "plain",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 4.83,
+     "gpuMs": 3.83,
+     "worstGpuMs": 5.01,
+     "loadMs": 7.75
+    },
+    {
+     "camera": "vents",
+     "calls": 82,
+     "triangles": 213843,
+     "unqueuedMs": 5.02,
+     "gpuMs": 4.61,
+     "worstGpuMs": 8.27,
+     "loadMs": 7.84
+    }
+   ]
+  },
+  {
+   "ratio": 1.5,
+   "tree": "after",
+   "run": 2,
+   "readings": [
+    {
+     "camera": "home",
+     "calls": 115,
+     "triangles": 232206,
+     "unqueuedMs": 6.09,
+     "gpuMs": 4.75,
+     "worstGpuMs": 5.99,
+     "loadMs": 7.92
+    },
+    {
+     "camera": "shelf",
+     "calls": 115,
+     "triangles": 232160,
+     "unqueuedMs": 5.94,
+     "gpuMs": 5.5,
+     "worstGpuMs": 6.19,
+     "loadMs": 8.07
+    },
+    {
+     "camera": "plain",
+     "calls": 77,
+     "triangles": 210867,
+     "unqueuedMs": 4.45,
+     "gpuMs": 3.83,
+     "worstGpuMs": 4.51,
+     "loadMs": 7.81
+    },
+    {
+     "camera": "vents",
+     "calls": 77,
+     "triangles": 212825,
+     "unqueuedMs": 4.89,
+     "gpuMs": 4.64,
+     "worstGpuMs": 9.33,
+     "loadMs": 7.85
+    }
+   ]
+  }
+ ]
+}

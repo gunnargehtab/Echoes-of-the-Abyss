@@ -38,9 +38,15 @@
  * `--surface <navy>` adds the model once more as the next column, its
  * cladding wearing that navy's surfaces as the High graphics quality puts
  * them on (#1811, surface.mjs): the client's own shader patch over the
- * images in packages/frontend/src/assets/surface/. So a kit hull stands
- * beside itself surfaced, and beside any file `--with` adds, from one
- * camera. A material with a normal map of its own keeps it and wears none.
+ * images in packages/frontend/src/assets/surface/, and the ground edges its
+ * navy has (#2255). So a kit hull stands beside itself surfaced, and beside
+ * any file `--with` adds, from one camera. A material with a normal map of
+ * its own keeps it and wears no surface.
+ *
+ * `--light <factor>` turns the whole rig down, 1 by default. The rig is set for
+ * dark plate and polished metal, and a matte pale hull burns white under it, as
+ * every Knights hull has been since #2255: they read at 0.4. `--exposure` cannot
+ * do this, since the frame has clipped before the tone curve is asked.
  *
  * Not a gate, like render.mjs: a picture informs a review and never passes
  * one. hull-intake and check.mjs measure; this shows.
@@ -77,7 +83,7 @@ const target = args.find(
 );
 if (!target) {
   console.error(
-    'usage: inspect.mjs <slug|file.glb> [--before <rev>] [--view id:az:el[:zoom][:parts]]'
+    'usage: inspect.mjs <slug|file.glb> [--before <rev>] [--light <factor>] [--view id:az:el[:zoom][:parts]]'
   );
   process.exit(1);
 }
@@ -92,6 +98,7 @@ const before = flag('--before', null);
 const out = resolve(flag('--out', `${slug}-inspect.png`));
 const title = flag('--title', before ? `${slug}: ${before} → working tree` : slug);
 const exposure = Number(flag('--exposure', 1.15));
+const light = Number(flag('--light', 1));
 const floorGap = Number(flag('--floor-gap', 0));
 const own = args.includes('--own');
 const surfaceNavy = flag('--surface', null);
@@ -288,6 +295,7 @@ try {
       width: tileW,
       height: tileH,
       exposure,
+      light,
       floorGap,
       own,
       views,
@@ -322,6 +330,8 @@ try {
       console.log(`${m.id}: ${m.surface} surface on ${t.surface.worn.join(', ') || 'no material'}`);
       if (t.surface.blades.length > 0)
         console.log(`${m.id}: ${t.surface.blades.length} blade(s): ${t.surface.blades.join(', ')}`);
+      if (t.surface.edged.length > 0)
+        console.log(`${m.id}: a ground edge on ${t.surface.edged.join(', ')}`);
       if (t.surface.missing.length > 0)
         console.warn(`${m.id}: no surface image for ${t.surface.missing.join(', ')}; left bare`);
     }

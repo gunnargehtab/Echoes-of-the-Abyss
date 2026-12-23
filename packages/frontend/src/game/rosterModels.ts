@@ -26,7 +26,8 @@
  *   What the ink does *not* set is how bright a navy is. Hue is the faction's
  *   and brightness is the renderer's, and the register every model is put on
  *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark. A
- *   finish authored pale stands over it (claddingInk.ts `paleLift`).
+ *   finish authored pale stands off it: over it, or a step under where it is a
+ *   matte metal (claddingInk.ts `paleLift`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
@@ -71,7 +72,9 @@ import {
   type BladeRule,
   type NavySurface,
 } from './navySurface.ts';
-import { navySurface } from './navySurfaces.ts';
+import { navyEdge, navySurface } from './navySurfaces.ts';
+import type { NavyEdge } from './navySurfaces.generated.ts';
+import { groundEdges, installGroundEdge } from './groundEdge.ts';
 import { installHullLight } from './hullLight.ts';
 import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
@@ -87,8 +90,8 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * makes for props, and it repairs two faults the old ×1.5 lift could not.
  *
  * An export's *absolute* darkness is arbitrary: across the approved roster the
- * brightest cladding material spans 0.05 linear (the Directorate's Light
- * Scout) to 0.82 (the Hadron foundry's `alloy_white`), because each design
+ * brightest cladding material spans 0.03 linear (the Commune's Thurible) to
+ * 0.82 (the Hadron foundry's `alloy_white`), because each design
  * brief was honoured on its own terms and nothing ever compared two of them.
  * Lifting all of them by one factor keeps that spread; normalising deletes it.
  *
@@ -105,10 +108,11 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * 0.16 × 0.42 = 0.067 against the props' 0.06 — which is the ordering
  * environmentModels.ts documents and could not previously satisfy.
  *
- * One kind of finish is drawn over it: one authored pale, by `paleLift`
- * (#2158). A register that lands every model's brightest finish on one number
- * cannot tell alloy from a dark navy's best red, and the Knights' alloy drew
- * as mid-grey steel.
+ * One kind of finish is drawn over it: one authored pale and polished, by
+ * `paleLift` (#2158). A register that lands every model's brightest finish on
+ * one number cannot tell alloy from a dark navy's best red, and the Knights'
+ * alloy drew as mid-grey steel. A matte one needs no lift to read as pale, and
+ * stands a step under it (#2255).
  */
 export const CLADDING_CEILING = 0.16;
 
@@ -386,7 +390,7 @@ function luminance(color: Color): number {
  * dark ink no longer darkens a navy — see `CLADDING_CEILING`. How much of
  * that chromaticity a cladding wears is `claddingInk`'s, by the value and
  * the saturation the finish was authored at: a navy's pale finishes fade
- * toward neutral (#2151) and stand over the register by `paleLift`, and its
+ * toward neutral (#2151) and stand off the register by `paleLift`, and its
  * grey plate wears less of the ink than its coloured plate (#2158).
  *
  * Emissive is treated differently from cladding on purpose. A lamp's resting
@@ -433,7 +437,7 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
       primary,
       authored,
       linearSaturation(r, g, b),
-      register * paleLift(authored)
+      register * paleLift(authored, material.metalness, material.roughness)
     );
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
@@ -457,12 +461,12 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
  *
  * `eachPart` sees every part's own geometry once its transform is baked and
  * before it is merged away, which is the last moment a part can be told from
- * its neighbours: the High template marks its blades there (#1844).
+ * its neighbours: the High template marks its blades there (#1844) and finds
+ * its creases (#2255). It answers the geometry to merge, the one it was given
+ * or another in its place.
  */
-export function mergeByMaterial(
-  root: Group,
-  eachPart?: (geometry: BufferGeometry, material: Material) => void
-): Group {
+export type EachPart = (geometry: BufferGeometry, material: Material) => BufferGeometry;
+export function mergeByMaterial(root: Group, eachPart?: EachPart): Group {
   root.updateMatrixWorld(true);
   const buckets = new Map<Material, BufferGeometry[]>();
   const unmergeable: Mesh[] = [];
@@ -473,9 +477,9 @@ export function mergeByMaterial(
       unmergeable.push(child);
       return;
     }
-    const geometry = (child.geometry as BufferGeometry).clone();
-    bakeTransform(geometry, child.matrixWorld);
-    eachPart?.(geometry, child.material);
+    const baked = (child.geometry as BufferGeometry).clone();
+    bakeTransform(baked, child.matrixWorld);
+    const geometry = eachPart?.(baked, child.material) ?? baked;
     const bucket = buckets.get(child.material);
     if (bucket === undefined) buckets.set(child.material, [geometry]);
     else bucket.push(geometry);
@@ -537,7 +541,7 @@ function normalise(
   scene: Group,
   key: RosterModelKey,
   high: boolean,
-  eachPart?: (geometry: BufferGeometry, material: Material) => void
+  eachPart?: EachPart
 ): Omit<Template, 'emissives' | 'world'> {
   const raw = new Box3().setFromObject(scene).getSize(new Vector3());
   if (raw.z > raw.x) scene.rotation.y = Math.PI / 2;
@@ -611,12 +615,18 @@ export function buildTemplate(
   // The High quality's template alone: which cladding wears which surface,
   // found before the parts are merged, since a surface that names a blade
   // has each part say whether it is one while it is still a part (#1844).
-  // Low passes nothing, and its geometry is what it always was.
+  // Which cladding wears a ground edge, too, since a part knows its own
+  // creases and a merged buffer does not (#2255). Low passes nothing, and its
+  // geometry is what it always was.
   const surfaces = new Map<Material, NavySurface>();
   const blades = new Map<Material, BladeRule>();
+  const edges = new Map<Material, NavyEdge>();
   if (high) {
     for (const material of materialClones.values()) {
-      if (!isCladding(material) || material.normalMap !== null) continue;
+      if (!isCladding(material)) continue;
+      const edge = navyEdge(FACTION_SLUG[key.faction], material.name);
+      if (edge !== null) edges.set(material, edge);
+      if (material.normalMap !== null) continue;
       const surface = navySurface(FACTION_SLUG[key.faction], material.name);
       if (surface === null) continue;
       surfaces.set(material, surface);
@@ -627,13 +637,16 @@ export function buildTemplate(
     copy,
     key,
     high,
-    blades.size === 0
+    blades.size === 0 && edges.size === 0
       ? undefined
       : (geometry, material) => {
           const rule = blades.get(material);
-          if (rule === undefined) return;
-          const frames = new BufferAttribute(bladeFrames(geometry, rule), 4);
-          geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, frames);
+          if (rule !== undefined) {
+            const frames = new BufferAttribute(bladeFrames(geometry, rule), 4);
+            geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, frames);
+          }
+          const edge = edges.get(material);
+          return edge === undefined ? geometry : groundEdges(geometry, edge);
         }
   );
   if (look === 'sorrowgate') {
@@ -656,6 +669,8 @@ export function buildTemplate(
       if (!isCladding(material)) continue;
       const surface = surfaces.get(material);
       if (surface !== undefined) installNavySurface(material, surface, template.baseScale);
+      const edge = edges.get(material);
+      if (edge !== undefined) installGroundEdge(material, edge, template.baseScale);
       installHullLight(material, template.seat);
       world.add(material);
     }

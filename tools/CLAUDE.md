@@ -39,9 +39,9 @@ tools/hull-models  Model GLBs authored as three.js scenes: kit.mjs (buildability
                    bake centres a map off it; advisory, held by test/plans.test.mjs (#2025).
                    contacts.mjs lists every pair of parts that meet or sit within --near
                    (1 mm, #1370), both ways round and inside only a closed part (#1373),
-                   and every part under y 0, testing only pairs whose boxes overlap. A
-                   contact is a question, mount or clip, so advisory too (#947, #953), held
-                   by test/contacts.test.mjs. blender/ is #1802's spike, in no gate (kit.py).
+                   and every part under y 0. A contact is a question, mount or clip, so
+                   advisory too (#947, #953). coplanar.mjs lists two finishes in one plane,
+                   which flicker (#2251). blender/ is #1802's spike, in no gate (kit.py).
 tools/hull-maps    The committed outputs of the approved models: build.mjs bakes
                    the sprite maps (Chromium), all 106 or the slugs named (#1055),
                    then outlines.mjs writes hullOutlines.generated.ts (no browser)

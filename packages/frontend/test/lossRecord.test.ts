@@ -5,7 +5,7 @@
  * here: which hull, what took it where the player may be told, and where.
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import type { Graphics } from 'pixi.js';
 import {
   LossCause,
@@ -23,16 +23,18 @@ async function boot() {
     chart,
     rows,
     send: (step: number, selfEvents: SelfEvent[] = []) => send(step, { selfEvents }),
-    /** Every stroke on the scope's overlay that is two lines crossed. */
-    crosses(): number {
+    /** Where on the scope every stroke of its overlay stands that is two lines crossed. */
+    crosses(): [number, number][] {
       app.frame();
       const { minimapOverlayG } = chart as unknown as { minimapOverlayG: Graphics };
-      return minimapOverlayG.context.instructions.filter((instruction) => {
-        if (instruction.action !== 'stroke') return false;
-        const steps = (instruction.data as { path: { instructions: { action: string }[] } }).path
-          .instructions;
-        return steps.map(({ action }) => action).join() === 'moveTo,lineTo,moveTo,lineTo';
-      }).length;
+      return minimapOverlayG.context.instructions.flatMap((instruction) => {
+        if (instruction.action !== 'stroke') return [];
+        type Step = { action: string; data: number[] };
+        const steps = (instruction.data as { path: { instructions: Step[] } }).path.instructions;
+        if (steps.map(({ action }) => action).join() !== 'moveTo,lineTo,moveTo,lineTo') return [];
+        const [from, to] = [steps[0]!.data, steps[1]!.data];
+        return [[(from[0]! + to[0]!) / 2, (from[1]! + to[1]!) / 2]];
+      });
     },
   };
 }
@@ -92,13 +94,44 @@ describe('a loss, on the screen (§5, §10)', () => {
     }
   });
 
-  it('marks the place on the scope with a cross for each', async () => {
+  it('marks the place on the scope with a cross for each, for eight seconds', async () => {
+    let now = 50_000;
+    const clock = mock.method(performance, 'now', () => now);
     const world = await boot();
     try {
       world.send(1);
-      assert.equal(world.crosses(), 0);
-      world.send(2, [lost({ kind: UnitKind.Corvette }, 901), lost({ kind: UnitKind.Reed }, 902)]);
-      assert.equal(world.crosses(), 2);
+      assert.deepEqual(world.crosses(), []);
+      world.send(2, [
+        lost({ kind: UnitKind.Corvette }, 901),
+        lost({ kind: UnitKind.Reed, x: 2400, y: 3200 }, 902),
+      ]);
+      const [near, far] = world.crosses();
+      // The scope is the map drawn small, so the two stand as the two places do.
+      const pxPerM = near![0] / 1200;
+      assert.ok(pxPerM > 0);
+      const [x, y] = [far![0] / pxPerM, far![1] / pxPerM];
+      assert.ok(Math.abs(near![1] / pxPerM - 800) < 1, `${near![1] / pxPerM} m down, not 800`);
+      assert.ok(Math.abs(x - 2400) < 1 && Math.abs(y - 3200) < 1, `at ${x}, ${y}, not 2400, 3200`);
+
+      now += 7_900;
+      assert.equal(world.crosses().length, 2);
+      now += 200;
+      assert.deepEqual(world.crosses(), []);
+    } finally {
+      world.chart.destroy();
+      clock.mock.restore();
+    }
+  });
+
+  it('starts a new match with no crosses of the last one on the scope', async () => {
+    const world = await boot();
+    try {
+      world.send(1);
+      world.send(2, [lost({ kind: UnitKind.Corvette })]);
+      assert.equal(world.crosses().length, 1);
+      world.chart.resetForNewMatch();
+      world.send(1);
+      assert.deepEqual(world.crosses(), []);
     } finally {
       world.chart.destroy();
     }

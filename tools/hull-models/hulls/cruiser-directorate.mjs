@@ -34,9 +34,9 @@
  * y = 0: the port comb's mast ends on the bow at +65 and the middle tail
  * blade on the stern at −65, 45.2 m across the limb tips, 39.8 m across
  * the combs' outer points and 20.75 m from the light organ's underside to
- * the long stern mast's point. 138 parts, 5,636 triangles, four materials:
- * the shared kinds' `bruise_violet`, `abyssal_red` and `trench_chitin`,
- * and `biolight_crimson` at the 6 the export burned at. No material is
+ * the long stern mast's point. 142 parts, 5,684 triangles, five materials:
+ * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * (`hullSkins`, #2248), and `biolight_crimson` at the 6 the export burned at. No material is
  * tagged for the navy's trim sheet, as none was on the port.
  *
  * WHAT IT IS, from the bow. Every figure is the part as cut, read off the
@@ -45,10 +45,10 @@
  *
  * - **Two hydrophone combs**, `antenna_fore_p` and `antenna_fore_s`, the
  *   reach: two calls at one set of numbers but the point (`antenna`).
- *   Each is a chitin scape, `_scape`, rooted in the head plate's shoulder
+ *   Each is a black scape, `_scape`, rooted in the head plate's shoulder
  *   at (+41.0, ±7.0), 1.2 m above the axis, running 7.5 m at 0.6 rad
  *   outboard of dead ahead and rising 0.8 m to an elbow at (+47.19,
- *   ±11.23); and a violet mast from the elbow, 4.5 m at 0.12 rad outboard
+ *   ±11.23); and a black mast from the elbow, 4.5 m at 0.12 rad outboard
  *   to a bend at (+51.66, ±11.77) and from the bend dead ahead and level
  *   to its point: +65, the bow, to port and +64.4 to starboard. The nose
  *   is at +47.08, so the port mast stands 17.92 m ahead of it and the
@@ -58,28 +58,28 @@
  *   apart, with nothing between them: this hull has no rostrum.
  * - **Seven spines down each mast's outboard edge**,
  *   `antenna_fore_p_hydrophone_0..6` and `antenna_fore_s_hydrophone_0..6`,
- *   red and five-sided, level with the mast, at a 1.7 m pitch from 0.4 m
+ *   pale and five-sided, level with the mast, at a 1.7 m pitch from 0.4 m
  *   ahead of the bend (x = +52.06 to +62.26), each pointing outboard and
  *   raked 0.45 rad ahead of square, 9 m long at the bend down to 4 m at
  *   the point, drawn on a radius of 0.85 m at the root (`antenna` `comb`).
  *   The longest ends 19.88 m off the keel, 8.1 m outboard of its mast's
  *   axis; the foremost ends at x = +64.0, short of the bow.
- * - **Eight shell plates**, `tergite_0..7`, violet and trench chitin turn
+ * - **Eight shell plates**, `tergite_0..7`, violet and black turn
  *   about from the head: orbs 17.36 m long from the head to the fifth,
  *   then 16.97, 16.20 and 15.43 m; 20.36, 24.24, 26.37, 27.15, 26.37,
  *   24.43, 21.33 and 17.45 m across; and 9.2, 10.8, 11.8, 12.0, 11.6,
  *   10.6, 9.2 and 7.6 m deep. Every plate is wider than it is long and
  *   the fourth is the widest. Each lies 6.85, 5.85, 5.85, 5.85, 5.66, 5.59
  *   and 5.32 m over the next, and where two cross the plan draws in. Each
- *   plate trails a red lip, `tergite_ridge_i`, an orb 0.74 of its plate's
+ *   plate trails a pale lip, `tergite_ridge_i`, an orb 0.74 of its plate's
  *   beam at the join, 15.07, 17.94, 19.52, 20.09, 19.52, 18.08, 15.78 and
  *   12.91 m across and inside the plan.
- * - **A crest and two eyes on the head**, red: `head_crest`, a blade
+ * - **A crest and two eyes on the head**: `head_crest`, a black blade
  *   9 m long, 2.8 m tall and 0.9 m thick on the keel line, pitched 0.14 rad
- *   down toward the nose; `eye_p`, 2.2 m across and 2.8 m tall at (+42.9,
+ *   down toward the nose; the eyes pale, `eye_p`, 2.2 m across and 2.8 m tall at (+42.9,
  *   −5.1), and `eye_s`, 1.7 m and 2.2 m at (+43.7, +4.7), the port one the
  *   larger as the export's was.
- * - **Six limbs a side**, `limb_s0..5` and `limb_p0..5`, chitin, paired
+ * - **Six limbs a side**, `limb_s0..5` and `limb_p0..5`, black, paired
  *   across the keel, a pair to each of plates 1 to 6 and rooted at the
  *   plate's widest station, x = +28.0, +16.5, +5.0, −6.5, −18.0 and −29.0
  *   (`limbs`): a five-sided spar 11 m long on radii of 1.4 m at the root
@@ -88,7 +88,7 @@
  *   off the keel. Each meets its own plate and nothing else
  *   (`contacts.mjs`).
  * - **Twelve darts, the torpedo hardpoints**, `dart_p0..6` and
- *   `dart_s0..4`, red, each on a chitin socket, `_socket`: seven to port,
+ *   `dart_s0..4`, steel, each on a black socket, `_socket`: seven to port,
  *   two each on plates 2, 3 and 4 and one on plate 5, and five to
  *   starboard, two each on plates 2 and 3 and one on plate 4, 7.8 m off
  *   the keel, a pair 3.8 m apart either side of its plate's centre and
@@ -96,24 +96,24 @@
  *   radii of 1.0 m at the tail and 0.4 m at the nose, its tail let 0.4 m
  *   into the crown, raked 0.5 rad up off the shell with its nose forward
  *   and canted 0.22 rad outboard. No dart stands on a join.
- * - **Sixteen dorsal spikes**, `dspike_p0..7` and `dspike_s0..7`, red and
+ * - **Sixteen dorsal spikes**, `dspike_p0..7` and `dspike_s0..7`, black and
  *   four-sided, a pair to a plate: the port one 2.4 m off the keel and
  *   1.6 m ahead of the plate's centre, the starboard 2.2 m off and 0.2 m
  *   aft of it, leaned aft. The port heights cycle 4.1, 5.2 and 6.4 m and
  *   the starboard 4.6, 5.9 and 3.4 m, the export's rule.
- * - **Nine whiskers in two ranks**, violet five-sided spines 5.4 m long:
+ * - **Nine whiskers in two ranks**, black five-sided spines 5.4 m long:
  *   `whisker_fwd_p0..3` on the head plate's port shoulder, 6.2 m off the
  *   keel at x = +34.9 to +39.4 as asked, and `whisker_aft_s0..4` on plate
  *   6's starboard shoulder, 6.0 m off at x = −34.0 to −28.0, each rank at
  *   a 1.5 m pitch and leaned outboard. Each carries its lamp, below.
- * - **Two after masts**, chitin five-sided spines on the last plate:
+ * - **Two after masts**, black five-sided spines on the last plate:
  *   `antenna_aft_p`, 12 m long, its point at (−43.14, −7.93) and 12.73 m
  *   above the axis, inside the plan; and `antenna_aft_s`, the accent,
  *   18 m long and leaned further over, its point at (−45.80, +14.52) and
  *   12.95 m above the axis. That point is 9.0 m outboard of the shell at
  *   its own station (`QUARTER_CLEAR`) and 5.1 m outboard of the tail
  *   fan's widest reach, 9.43 m off the keel.
- * - **A keel**, `keel`, chitin: 74 m of seven-sided spar under the
+ * - **A keel**, `keel`, black: 74 m of seven-sided spar under the
  *   plates, from −40 to +34, 3.65 m across and 4.68 m deep.
  * - **A light organ under the keel**, `light_organ_strip`, a lamp and a
  *   kit box: 66 m long, 1.6 m across and 0.6 m deep, from x = −36 to +30,
@@ -121,10 +121,10 @@
  *   and let 0.3 m into it. Its fore end is the hull's lowest point, 7.80 m
  *   under the axis. It meets the keel and nothing else (`contacts.mjs`).
  * - **A tail fan of seven blades**, `telson_0..6`, from one point at
- *   x = −45.5 (`tailFan`), chitin and violet turn about: the middle one
+ *   x = −45.5 (`tailFan`), black and violet turn about: the middle one
  *   19.5 m long and 5.25 m across, its point the stern; then 18, 15 and
  *   12 m long at 0.3, 0.6 and 0.9 rad off dead astern, 18.86 m across the
- *   outer pair. A red spike, `telson_spike`, 6 m long, lies over their
+ *   outer pair. A black spike, `telson_spike`, 6 m long, lies over their
  *   root.
  * - **Twenty-nine lamps**, below.
  *
@@ -221,15 +221,15 @@
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
  * - **The lip is the Corvette's**: the Dredge's ridge moved to the join
- *   and drawn inside the plan, 0.74 of the beam, so a join shows as a red
+ *   and drawn inside the plan, 0.74 of the beam, so a join shows as a pale
  *   band in value and a notch in the outline.
- * - **Darts by plate, on sockets, and red.** The export ran twelve at one
- *   pitch across its plate joins, in chitin, with no socket. Two, two,
+ * - **Darts by plate, on sockets, and steel.** The export ran twelve at one
+ *   pitch across its plate joins, in the shell's black, with no socket. Two, two,
  *   two and one, and two, two and one, keeps every socket on one plate;
  *   the count and the sides are the export's, seven to port and five to
  *   starboard.
  * - **The flank bands follow the shell.** The export's were two straight
- *   bars 78 units long, each ribbed three times in chitin. Each is one
+ *   bars 78 units long, each ribbed three times in black. Each is one
  *   run laid along the shoulder at 0.85 of the shell's half-beam, so it
  *   draws in at every join, and the ribs are gone: the joins break it.
  * - **What went**, as `node tools/hull-models/diff.mjs
@@ -301,8 +301,10 @@
  *   plates 1 and 6 to port and plates 1 and 5 to starboard, at x = +31.1,
  *   −26.4, +26.0 and −18.6 as seated, each lying on the facet under it.
  * - **A head mark and a tail mark**, the lit ports, `photophore_head` and
- *   `photophore_tail`: pads 1.6 m by 1.4 m, at (+44.8, +1.8) on the head
- *   plate and (−41.9, −1.2) on the last.
+ *   `photophore_tail`: each a rank of three points 0.86 m square and
+ *   1.35 m apart since #2248 (`pointRank`), where a pad 1.6 m by 1.4 m
+ *   stood, about (+43.9, +1.8) on the head plate and (−41.1, −1.2) on the
+ *   last.
  * - **Thirteen sensor lamps**: `antenna_tip_fp`, `_fs`, `_ap` and `_as`,
  *   level pads 1.1 m square under the points of the four masts, and
  *   `whisker_tip_fwd_p0..3` and `whisker_tip_aft_s0..4`, pads 0.9 m
@@ -327,18 +329,16 @@
  * 5 m of one across the keel along the hull; the two comb lamps are 0.55 m
  * apart along the hull, and `photophores` refuses a mirrored pair.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 234.6 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 234.1 m²
  * facing up, the light organ hidden and none floating: the bands 77.9
  * and 71.1, the
- * domes 49.4 together, the gills 21.9, the two marks 4.4 and the thirteen
+ * domes 49.4 together, the gills 21.9, the two marks 3.9 and the thirteen
  * sensor lamps 9.9, the least of them 0.50. The bake at E(55) = 22.88
- * read raw E = 67.84 and dimmed it ×0.338, and intake read 65.48 at its
- * 2 px/m; the light organ adds nothing to either, and the albedo and
+ * read raw E = 67.86 and dimmed it ×0.338; the light organ adds nothing to either, and the albedo and
  * emissive maps are the same bytes with it as without. The model before read 75.12, ×0.305 and 73.48, baked the same
  * day on the same machine, over 170.3 m². E is per pixel of plan, and the
  * plan covers 40,991 pixels of the map where it covered 27,761. Nothing
- * else is lit: the eyes, the crest, the lips, the darts, the comb spines
- * and the spikes are `abyssal_red`, cladding.
+ * else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_fore_p`, `antenna_aft_p`,
@@ -403,21 +403,19 @@ const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
 const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
 const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
 
-const violet = directorate.ink.bruiseViolet();
-const red = directorate.ink.abyssalRed();
-const chitin = directorate.ink.trenchChitin();
+const { violet, black, horn, steel } = directorate.hullSkins();
 // The strength is the export's own, 6 (`red_photophore` until #891).
-const photophore = directorate.ink.biolightCrimson(6);
+const LAMP = 6;
+const photophore = directorate.ink.biolightCrimson(LAMP);
 
 const root = new THREE.Group();
 root.name = 'directorate_cruiser';
 
-// Eight plates, violet and chitin turn about from the head, each trailing a
-// red lip: `tergites`' keys are the tergite hulls' violet, red and black,
-// and this hull's livery is the shared kinds'.
+// Eight plates, violet and black turn about from the head, each trailing a
+// pale lip.
 directorate.tergites(
   root,
-  { violet, red: chitin, black: red },
+  { violet, red: black, black, lip: horn },
   { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, cut }
 );
 /**
@@ -428,7 +426,7 @@ directorate.tergites(
 root.updateMatrixWorld(true);
 const NOSE = new THREE.Box3().setFromObject(root.getObjectByName('tergite_0')).max.x;
 
-// The head: a red crest on the keel line, pitched down toward the nose as
+// The head: a black crest on the keel line, pitched down toward the nose as
 // the export's was, and two eyes, the port one the larger. No rostrum: the
 // keel between the combs is open water from the nose to the bow.
 const CREST = { x: SEGMENTS[0][0] + 1, length: 9, height: 2.8 };
@@ -436,11 +434,11 @@ add(
   root,
   'head_crest',
   box(CREST.length, CREST.height, 0.9),
-  red,
+  black,
   [CREST.x, crown(CREST.x, 0) + CREST.height / 2 - 0.9, 0],
   [0, 0, -0.14]
 );
-directorate.eyes(root, red, {
+directorate.eyes(root, horn, {
   cut,
   eyes: [
     ['eye_p', 1.4, { at: [NOSE - 4.2, crown(NOSE - 4.2, -5.2) - 0.2, -5.2] }],
@@ -453,13 +451,13 @@ directorate.eyes(root, red, {
 // lamps under the points do not mirror (`photophores`). Each is a scape
 // out of the head's shoulder, a mast dead ahead from the bend, and a rank
 // of seven spines down the mast's outboard edge (`antenna` `comb`).
-const COMB = { count: 7, from: 0.4, pitch: 1.7, lengths: [9, 4], r: 0.85, rake: 0.45, mat: red };
+const COMB = { count: 7, from: 0.4, pitch: 1.7, lengths: [9, 4], r: 0.85, rake: 0.45, mat: horn };
 const MAST = { scape: [1.5, 1.3], whip: [1.3, 1.2, 0.5], to: { p: BOW, s: BOW - 0.6 } };
 const combs = {};
 for (const side of ['p', 's'])
   combs[side] = directorate.antenna(
     root,
-    { scape: chitin, whip: violet },
+    { scape: black, whip: black },
     {
       side,
       name: `antenna_fore_${side}`,
@@ -486,7 +484,7 @@ if (2 * Math.max(...MAST.scape, ...MAST.whip) >= BODY)
 // flank half a length back along the fold.
 const LIMB = { length: 11, fold: 0.45, y: -1.5, sink: 1.2, r: [1.4, 0.8], on: [1, 2, 3, 4, 5, 6] };
 const LIMB_REACH = [LIMB.length * Math.sin(LIMB.fold), LIMB.length * Math.cos(LIMB.fold)];
-directorate.limbs(root, chitin, {
+directorate.limbs(root, black, {
   xs: LIMB.on.map((i) => SEGMENTS[i][0] + LIMB_REACH[0] / 2),
   y: LIMB.y,
   rim,
@@ -519,7 +517,7 @@ if (2 * Math.max(...LIMB.r) >= BODY)
 
 // The torpedo hardpoints: twelve darts, seven to port and five to
 // starboard, grouped by plate so no dart stands on a join, each on a
-// chitin socket. A dart runs from its tail, let `sink` into the crown, to
+// black socket. A dart runs from its tail, let `sink` into the crown, to
 // its nose, `up` off the shell and canted `cant` outboard (the Corvette's
 // rule). Port: two each on plates 2, 3 and 4 and one on plate 5.
 // Starboard: two each on plates 2 and 3 and one on plate 4, the rank set
@@ -543,7 +541,7 @@ const dartsOn = (i, n) => {
 };
 directorate.darts(
   root,
-  { dart: red, socket: chitin },
+  { dart: steel, socket: black },
   {
     cut,
     radii: [0.4, 1.0],
@@ -573,20 +571,20 @@ directorate.spineRank(root, {
   spines: SEGMENTS.flatMap(([x], i) => [
     [
       `p${i}`,
-      red,
+      black,
       1.0,
       DSPIKE.p[i % 3],
       [x + 1.6, crown(x + 1.6, -2.4), -2.4],
       [-0.42, 0.9, -0.12],
     ],
-    [`s${i}`, red, 0.9, DSPIKE.s[i % 3], [x - 0.2, crown(x - 0.2, 2.2), 2.2], [-0.46, 0.9, 0.1]],
+    [`s${i}`, black, 0.9, DSPIKE.s[i % 3], [x - 0.2, crown(x - 0.2, 2.2), 2.2], [-0.46, 0.9, 0.1]],
   ]),
 });
 
 // The keel: a spar 74 m long under plates 0 to 7, pressed to 0.8 of its
 // depth across (`keel`'s default).
 const KEEL = { x: -3, y: -5.2, radii: [2.4, 1.6], length: 74 };
-directorate.keel(root, chitin, { ...KEEL, cut });
+directorate.keel(root, black, { ...KEEL, cut });
 
 // The light organ, `light_organ_strip`, under the keel where the export
 // had it (the header, "WHAT THE OWNER SET"): a kit box, as the export's
@@ -649,7 +647,7 @@ directorate.spineRank(root, {
   spines: ['p', 's'].map((side) => {
     const { length, base, dir } = AFT[side];
     const [x, z] = base;
-    return [`aft_${side}`, chitin, 1.0, length, [x, crown(x, z), z], dir];
+    return [`aft_${side}`, black, 1.0, length, [x, crown(x, z), z], dir];
   }),
 });
 // What the accent line says of the pair, held: half as long again.
@@ -688,7 +686,7 @@ directorate.spineRank(root, {
   on: PLATES,
   spines: whiskers.map(([n, x, z, dir]) => [
     n,
-    violet,
+    black,
     WHISKER.r,
     WHISKER.length,
     [x, crown(x, z), z],
@@ -703,19 +701,19 @@ const FAN = -45.5;
 directorate.tailFan(root, {
   at: [FAN, 0.2],
   blades: [
-    { bearing: -0.9, length: 12, r: 2.0, skin: chitin },
+    { bearing: -0.9, length: 12, r: 2.0, skin: black },
     { bearing: -0.6, length: 15, r: 2.4, skin: violet },
-    { bearing: -0.3, length: 18, r: 2.7, skin: chitin },
+    { bearing: -0.3, length: 18, r: 2.7, skin: black },
     { bearing: 0, length: FAN - STERN, r: 2.9, skin: violet },
-    { bearing: 0.3, length: 18, r: 2.7, skin: chitin },
+    { bearing: 0.3, length: 18, r: 2.7, skin: black },
     { bearing: 0.6, length: 15, r: 2.4, skin: violet },
-    { bearing: 0.9, length: 12, r: 2.0, skin: chitin },
+    { bearing: 0.9, length: 12, r: 2.0, skin: black },
   ],
 });
 directorate.spineRank(root, {
   name: 'telson',
   on: ['tergite_7'],
-  spines: [['spike', red, 0.7, 6, [FAN + 1.5, crown(FAN + 1.5, 0.3), 0.3], [-0.92, 0.38, 0]]],
+  spines: [['spike', black, 0.7, 6, [FAN + 1.5, crown(FAN + 1.5, 0.3), 0.3], [-0.92, 0.38, 0]]],
 });
 
 // "Sustained glow from vents, sensor arrays and lit ports" (the header,
@@ -782,16 +780,15 @@ directorate.photophores(root, photophore, {
   depth: 4.2,
   rest: SHELL,
 });
-// The head mark and the tail mark, "lit ports": a pad on the head plate
-// to starboard of the crest and one on the last plate to port of the keel.
+// The head mark and the tail mark, "lit ports": a rank of three points on
+// the head plate to starboard of the crest, and one on the last plate to port
+// of the keel.
 directorate.photophores(root, photophore, {
   spots: [
-    ['photophore_head', NOSE - 2.4, 8, 1.8],
-    ['photophore_tail', SEGMENTS[7][0] - 2.4, 8, -1.2],
+    ['photophore_head', NOSE - 3.2, 8, 1.8],
+    ['photophore_tail', SEGMENTS[7][0] - 1.6, 8, -1.2],
   ],
-  size: 1.6,
-  h: 0.4,
-  depth: 1.4,
+  points: directorate.pointRank({ size: 1.6, depth: 1.4, strength: LAMP }),
   rest: SHELL,
 });
 

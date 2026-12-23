@@ -974,8 +974,8 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
-   * TUNABLE until a frame of it is accepted (#2227; docs/art-direction.md,
-   * "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
+   * SPEC since the owner accepted it on 23 December 2026 (#2247;
+   * docs/art-direction.md, "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
    * after the seabed the owner named (docs/screenshots/issue-2227). Low
    * keeps `SEABED_DETAIL`'s dunes, whose strengths and current these ridges
    * take (seabedDetail.ts `reliefTail`).
@@ -991,7 +991,10 @@ export const HIGH_GRAPHICS = {
    * its foot starts at the crest: `LIP` is the power it dies away by, up the
    * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
    * how much of Low's scours silt and basalt keep, so the ground between is
-   * quiet; rock keeps them all.
+   * quiet; rock keeps them all. `DEPTH` is the share of a floor's dune
+   * strength a ridge takes, and `DUNES` the share of their old depth that
+   * Low's dunes keep between the ridges (#2247): the owner asked for both
+   * designs in one.
    */
   RIDGE: {
     SPACING_M: 300,
@@ -999,12 +1002,14 @@ export const HIGH_GRAPHICS = {
     MEANDER: [0.5, 0.06],
     RUN_M: 900,
     FADE: [0.3, 0.5],
-    LIP: 14,
-    SKIRT: 0.08,
+    DEPTH: 0.75,
+    LIP: 40,
+    SKIRT: 0.06,
+    DUNES: 0.45,
     SCOUR: 0.25,
   },
   /**
-   * TUNABLE, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
+   * SPEC, with `RIDGE`: the cracks between a Thermal Vein's cooled plates.
    * `PLATE_M` is a plate's width, near a Corvette's 80 m, and `JITTER` how far
    * a plate's middle strays in its cell of the lattice. At 0.55 the two plates
    * either side of a crack are always among the nine the shader reads, and
@@ -1024,8 +1029,8 @@ export const HIGH_GRAPHICS = {
     BEND: [0.1, 0.15],
     HALF_M: [0.8, 7],
     MEET: 0.3,
-    DEPTH: 0.2,
-    EDGE: 0.04,
+    DEPTH: 0.1,
+    EDGE: 0.02,
     EDGE_M: 24,
   },
 } as const;

@@ -12,6 +12,9 @@
  * And what the section says of a flank and a fin (#1844): a face that looks
  * abeam reads the second image of a pattern that drew one, and a blade reads
  * in a frame of its own, found from its shape on the High template alone.
+ *
+ * And of a pattern that leans (#2255): the Knights' plates are read at one
+ * place on both sides of the keel, and only a surface that asks is.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -140,6 +143,22 @@ describe("a navy's surface on a roster model", () => {
     assert.ok(!hasNavySurface('bathyarch'));
   });
 
+  it("gives the Directorate's two shells one image and one texture, and its structures none (#2248)", () => {
+    const { shell_violet: violet, shell_black: black, ...more } = NAVY_SURFACE_SCALES.directorate!;
+    assert.deepEqual(more, {}, 'the navy has a third surface');
+    assert.deepEqual({ ...black, image: undefined }, { ...violet, image: undefined });
+    const shells = ['shell_violet', 'shell_black'].map((name) => navySurface('directorate', name));
+    assert.ok(shells[0] && shells[1]);
+    assert.equal(shells[1].texture, shells[0].texture, 'one skin was loaded twice');
+    assert.deepEqual(
+      NAVY_SURFACE_NAMES.filter((name) => name.startsWith('directorate-')),
+      ['directorate-shell_violet']
+    );
+    // The edge and the steel are plain, and so is every finish a structure wears.
+    for (const plain of ['horn_pale', 'weld_steel', 'chitin_violet', 'chitin_red', 'trench_black'])
+      assert.equal(navySurface('directorate', plain), null, plain);
+  });
+
   it('asks for a template of its own wherever High draws, whatever the navy', () => {
     // Since #1814 the High template is also what the world pass lights, so a
     // navy with no surface drawn takes one too (test/hullLight.test.ts).
@@ -152,6 +171,57 @@ describe("a navy's surface on a roster model", () => {
     // and no light (art-direction.md, limit 2; #1814).
     assert.equal(highVariant('standard', true, false), false);
     assert.equal(highVariant('free-water', true, false), false);
+  });
+
+  it("ships the Knights' alloy, the one surface read turned over to port", () => {
+    assert.deepEqual(Object.keys(NAVY_SURFACE_SCALES.hadron!), ['satin_alloy']);
+    const alloy = navySurface('hadron', 'satin_alloy');
+    assert.ok(alloy && hasNavySurface('hadron'));
+    // Raked plates, one image: nothing in them runs along a flank's axis.
+    assert.equal(alloy.abeam, null);
+    // The structures' polished alloy wears none.
+    assert.equal(navySurface('hadron', 'pale_alloy'), null);
+    assert.equal(navySurface('hadron', 'alloy_white'), null);
+    const mirrored = Object.values(NAVY_SURFACE_SCALES).flatMap((navy) =>
+      Object.entries(navy).flatMap(([name, scale]) => (scale.mirror ? [name] : []))
+    );
+    assert.deepEqual(mirrored, ['satin_alloy']);
+
+    const plate = new MeshStandardMaterial();
+    assert.equal(installNavySurface(plate, alloy, 1), true);
+    assert.match(plate.customProgramCacheKey(), /:navy-surface-2-mirror$/);
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.physical.vertexShader,
+      fragmentShader: ShaderLib.physical.fragmentShader,
+    };
+    plate.onBeforeCompile(shader as never, null as never);
+    assert.match(shader.fragmentShader, /#define NAVY_MIRROR\n/);
+  });
+
+  it('reads a surface that leans at one place either side of the keel, its slope turned', () => {
+    const patched = (mirror: boolean): string => {
+      const shader = {
+        vertexShader: ShaderLib.physical.vertexShader,
+        fragmentShader: ShaderLib.physical.fragmentShader,
+      };
+      patchNavySurface(shader, false, mirror);
+      return shader.fragmentShader;
+    };
+    // One word apart, so a navy that does not lean compiles what it compiled.
+    assert.equal(patched(true).replace('\n#define NAVY_MIRROR', ''), patched(false));
+    assert.doesNotMatch(patched(false), /#define NAVY_MIRROR/);
+    const source = patched(true);
+    const branch = source.slice(source.indexOf('#ifdef NAVY_MIRROR'));
+    const body = branch.slice(0, branch.indexOf('#endif'));
+    assert.match(body, /navyHand\.y = navyAt\.z < 0\.0 \? - 1\.0 : 1\.0;/);
+    assert.match(body, /navyAt\.z = abs\( navyAt\.z \);/);
+    // The beam is `v` on the two planes that hold it. The third holds the height.
+    assert.match(source, /vec2 navySlopeX = [^;]*\* navyHand;/);
+    assert.match(source, /vec2 navySlopeY = [^;]*\* navyHand;/);
+    assert.match(source, /vec2 navySlopeZ = [^;]*uNavyScale\.y;/);
+    // And it is read before any tap is taken.
+    assert.ok(source.indexOf('#ifdef NAVY_MIRROR') < source.indexOf('texture2D( uNavySurface'));
   });
 
   it("leaves the Low quality's template as it was built before any surface", () => {
