@@ -41,7 +41,8 @@ An own model's cladding is the world pass's at High (#1814), on a template of it
 (`rosterModels.ts` `highVariant`), so Low's is never patched. It takes the Lid's glow and
 the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
 (#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
-`navySurface.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
+`navySurface.ts`) and, on the Knights' hulls, a line ground along its creases (#2255,
+`groundEdge.ts`). Its lamps, and a contact's whole model, stay in the tactical pass.
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with
 the ground's shadow read from its heights rather than rendered. Before the world pass each beam's

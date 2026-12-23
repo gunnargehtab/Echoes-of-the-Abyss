@@ -106,9 +106,9 @@ The Cruiser's 26 are its spine lamp's own glossy base, with the light out. No pl
 - **A wing's root on the Antiphon.** Its guard wings end on the blade's back and not inside it,
   as they do today, so their edge draws a short pale line there. It goes with step 2's shape.
 - **A quiet hull is a little brighter by its plate.** The alloy shows its value from every side
-  now, where the mirror was dark from most. The hull review read the median plate at 84 of 255
-  on the Herald where it was 52. The GPU run should set a quiet hull with its lamps out beside
-  a loud one.
+  now, where the mirror was dark from most. On the mock-up's roster the hull review read the
+  Herald's median plate at 84 of 255, where today's is 52. The GPU run should set a quiet hull
+  with its lamps out beside a loud one.
 - **Pale specks.** Software frames show a few along the strips. They go when multisampling is
   off, so the rasteriser is the likely cause. The GPU's frames should show none.
 
