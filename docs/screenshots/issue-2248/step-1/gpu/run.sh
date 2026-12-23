@@ -11,7 +11,6 @@
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
-#   shipped-{before,after}             the same with the glass on, as the game ships
 #
 #   bash docs/screenshots/issue-2248/step-1/gpu/run.sh [drive ...]   every drive, or those named
 #
@@ -99,10 +98,8 @@ timed() { # name, ref, then env for the drive
     --steps "$STEPS/time.mjs"
 }
 for r in 1 2; do
-  timed time-before-$r "$BEFORE" QUEUE_STEPS=24000
-  timed time-after-$r "$AFTER" QUEUE_STEPS=24000
+  timed time-before-$r "$BEFORE" QUEUE_STEPS=60000
+  timed time-after-$r "$AFTER" QUEUE_STEPS=60000
 done
-timed shipped-before "$BEFORE" GLASS=on QUEUE_STEPS=60000
-timed shipped-after "$AFTER" GLASS=on QUEUE_STEPS=60000
 echo "done $(date +%T)" >> "$LOG"
 exit $FAILED
