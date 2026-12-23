@@ -2647,7 +2647,9 @@ nine.
 It adds no pass, no draw call and no triangle: one byte a cell, and two reads a fragment, with
 those nine more on basalt. On the named GPU it adds at most 0.04 ms of queued GPU time at
 Home and over silt and 0.29 ms over a vent field, and the dearest camera reads 2.80 ms
-against gate 6's 8 ([issue-2227](screenshots/issue-2227/README.md#gate-6)).
+against gate 6's 8 ([issue-2227](screenshots/issue-2227/README.md#gate-6)). The dunes between
+the ridges read nothing new, and add 0.03 ms at most
+([issue-2247](screenshots/issue-2247/README.md#gate-6)).
 
 | What | Constant | Value |
 | --- | --- | --- |
