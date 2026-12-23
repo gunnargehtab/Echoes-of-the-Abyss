@@ -124,6 +124,22 @@ export class StubAudioParam {
     this.settled = value;
   }
 
+  /**
+   * Every approach that is let go again, which is what a thump is: when it began,
+   * how far it aimed, and where it was left. An event that steps is a strike and
+   * is not in here.
+   */
+  get swells(): { at: number; to: number; back: number }[] {
+    return this.writes.flatMap((write, i) => {
+      const next = this.writes[i + 1];
+      return write.method === 'setTargetAtTime' &&
+        next?.method === 'setTargetAtTime' &&
+        next.value < write.value
+        ? [{ at: write.at, to: write.value, back: next.value }]
+        : [];
+    });
+  }
+
   private record(
     method: ParamWrite['method'],
     value: number,

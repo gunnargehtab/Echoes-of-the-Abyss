@@ -438,7 +438,7 @@ function single(context: AudioContext, out: AudioNode, hail: Hail, at: number): 
       osc.start(at);
       osc.stop(at + HAIL_S + 0.02);
       // The band sits on the octave, which is what a small speaker plays; the
-      // note itself stands under it, or Vrey is heard an octave over himself.
+      // note itself stands under it, or Vrey is heard an octave too high.
       const note = context.createOscillator();
       const body = context.createGain();
       note.type = 'sine';

@@ -7536,6 +7536,31 @@ describe('what the mix is told', () => {
     }
   });
 
+  it('hears no echo off water its ping has just shown to be empty', async () => {
+    // A ping resolves everything in its radius on the tick it goes out, so a track
+    // still fading on the chart and missing from that snapshot has gone. To ask
+    // whether it had is the usual reason to ping it.
+    const world = await boot();
+    try {
+      const own = telling<SelfAudioFrame>(world, 'onSelfAudio');
+      const track = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
+      const at = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
+      own({ units: [hull], contacts: [at(811, 300), at(812, 600)] });
+      const { returns } = own({
+        units: [hull],
+        contacts: [at(811, 300)],
+        selfEvents: [{ kind: SelfEventKind.Ping, unitId: hull.id }],
+      });
+      assert.deepEqual(
+        returns.map((echo) => echo.contactId),
+        [811]
+      );
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('says when a hull goes quiet, on the snapshot it does', async () => {
     const world = await boot();
     try {

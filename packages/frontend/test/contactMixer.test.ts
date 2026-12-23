@@ -325,14 +325,17 @@ describe('a contact is news once', () => {
     const { built, send } = drive();
     send(
       entry({ id: 1, tier: ResolutionTier.Contact }),
-      entry({ id: 2, tier: ResolutionTier.Track, rangeM: 3000 }),
-      entry({ id: 3, tier: ResolutionTier.Track, rangeM: 200 })
+      entry({ id: 2, tier: ResolutionTier.Bearing, rangeM: 100 }),
+      entry({ id: 3, tier: ResolutionTier.Track, rangeM: 3000 }),
+      entry({ id: 4, tier: ResolutionTier.Track, rangeM: 200 })
     );
+    // Known best and then nearest: a track far off before a bearing close by.
     const said = built.map((voice) => [voice.last.rangeM, voice.last.breaksInS]);
     assert.deepEqual(said, [
       [200, 0],
       [3000, ARRIVAL_GAP_S],
-      [undefined, 2 * ARRIVAL_GAP_S],
+      [100, 2 * ARRIVAL_GAP_S],
+      [undefined, 3 * ARRIVAL_GAP_S],
     ]);
     send(entry({ id: 1, tier: ResolutionTier.Contact }));
     assert.equal(

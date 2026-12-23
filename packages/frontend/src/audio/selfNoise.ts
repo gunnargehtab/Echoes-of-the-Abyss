@@ -16,13 +16,6 @@
 import { LID, SILENT_RUNNING } from '@echoes/shared';
 
 /**
- * SPEC — §4's table. Each band gives the self bed's level and what it does to
- * the rest of the mix, as linear gains.
- *
- * The world-bus figures are the doc's decibels converted once, here, rather
- * than scattered as magic numbers: −3 dB is 0.708, −8 dB is 0.398.
- */
-/**
  * What a band is made of — §4's second column, as levels inside the bed.
  *
  * The bed used to be two things at every SIG, filtered noise and a 44 Hz tone,
@@ -45,6 +38,13 @@ export interface PlantLayers {
   creaks: boolean;
 }
 
+/**
+ * SPEC — §4's table. Each band gives the self bed's level and what it does to
+ * the rest of the mix, as linear gains.
+ *
+ * The world-bus figures are the doc's decibels converted once, here, rather
+ * than scattered as magic numbers: −3 dB is 0.708, −8 dB is 0.398.
+ */
 export interface SelfBand {
   /** Upper bound of the band, inclusive. */
   maxSig: number;

@@ -52,17 +52,6 @@ function rig(startAt = 0) {
   return { context, bus, voice, osc, filter, delay, level, inputs, run };
 }
 
-/** When each thump begins, and how far it takes the voice's level. */
-function thumps(level: StubGainNode): { at: number; from: number; to: number }[] {
-  const { writes } = level.gain;
-  const out: { at: number; from: number; to: number }[] = [];
-  writes.forEach((write, i) => {
-    if (write.method !== 'linearRamp') return;
-    out.push({ at: writes[i - 1]!.at, from: writes[i - 1]!.value, to: write.value });
-  });
-  return out;
-}
-
 describe('the unclassified voice is a thump (§3)', () => {
   it('sounds, and then does not', () => {
     // "A low pressure-thump ... irregular period 1.2-2.5 s" is an event with
@@ -70,10 +59,10 @@ describe('the unclassified voice is a thump (§3)', () => {
     // difference between that and a hum.
     const { level, run } = rig();
     run(20);
-    const heard = thumps(level);
+    const heard = level.gain.swells;
     assert.ok(heard.length >= 8, `${heard.length} thumps in 20 s`);
-    for (const { from, to } of heard) {
-      const depth = 20 * Math.log10(to / from);
+    for (const { to, back } of heard) {
+      const depth = 20 * Math.log10(to / back);
       assert.ok(depth > 24, `a thump stands only ${depth.toFixed(1)} dB over what it leaves`);
     }
     const sounding = THUMP.RISE_S + THUMP.HOLD_S + 3 * THUMP.DECAY_S;
@@ -147,10 +136,23 @@ describe('the unclassified voice is a thump (§3)', () => {
     voice.update(inputs({ tier: ResolutionTier.Track, breaksInS: 0 }), now);
     const since = level.gain.writes.slice(before);
     assert.equal(since[0]!.method, 'cancel', 'a thump already due lands on top of the news');
-    const next = thumps(level).at(-1)!;
+    const next = level.gain.swells.at(-1)!;
     assert.ok(next.at - now <= THUMP.SCATTER_S, `it was said ${next.at - now} s late`);
-    const ordinary = thumps(level)[1]!;
+    const ordinary = level.gain.swells[1]!;
     assert.ok(next.to > ordinary.to, 'news lands no harder than anything else');
+  });
+
+  it('is never stepped, though news lands on a thump still sounding', () => {
+    // One in five does. The level was pinned to its floor before the new thump
+    // rose from it, and a step down from the top of the last one is a click.
+    const { level, run } = rig();
+    run(2);
+    for (let i = 0; i < 10; i++) {
+      run(TICK_S, { breaksInS: 0 });
+      run(0.4 + i * TICK_S);
+    }
+    const set = level.gain.writes.filter((write) => write.method === 'setValueAtTime');
+    assert.deepEqual(set, [], 'the voice’s level jumps');
   });
 
   it('is accented once for a crowd, however many are in it', () => {
@@ -161,7 +163,7 @@ describe('the unclassified voice is a thump (§3)', () => {
       voice.update(inputs({ breaksInS }), context.currentTime);
       context.advance(TICK_S);
       run(1);
-      return thumps(level)[0]!;
+      return level.gain.swells[0]!;
     };
     assert.ok(arrives(0).to > arrives(0.1).to);
     assert.ok(Math.abs(arrives(0.1).at - 0.1) <= THUMP.SCATTER_S);

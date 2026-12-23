@@ -972,17 +972,18 @@ export class ContactVoice {
   /**
    * One thump, and the water it moves — §3's Tier-1 and Tier-2 rows.
    *
-   * Anchored to the voice's own level like `strike`, and for its reason, but
-   * ramped up to rather than stepped: a step is a click, and a click is a
-   * mechanism. All of it is parameters on nodes the voice already holds, so a
-   * thump builds nothing.
+   * Aimed at the voice's own levels like `strike`, and for its reason, but eased
+   * up to rather than stepped: a step is a click, and a click is a mechanism.
+   * It rises from wherever the level is and not from an anchor under it, because
+   * news can land on a thump still sounding, and pinning that one to its floor
+   * first was a step too. All of it is parameters on nodes the voice already
+   * holds, so a thump builds nothing.
    */
   private thump(at: number): void {
     const level = this.oscGain.gain;
     const peak = DRIVE_LEVEL.THUMP_PEAK * (this.accent ? DRIVE_LEVEL.NEWS : 1);
     this.accent = false;
-    level.setValueAtTime(this.oscBase, at);
-    level.linearRampToValueAtTime(peak, at + THUMP.RISE_S);
+    level.setTargetAtTime(peak, at, THUMP.RISE_S / 2);
     level.setTargetAtTime(this.oscBase, at + THUMP.RISE_S + THUMP.HOLD_S, THUMP.DECAY_S);
     this.osc.frequency.setValueAtTime(this.thumpHz * THUMP.SHARP, at);
     this.osc.frequency.setTargetAtTime(this.thumpHz, at, THUMP.SETTLE_S);

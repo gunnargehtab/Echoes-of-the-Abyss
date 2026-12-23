@@ -105,7 +105,14 @@ function drive(
     osc,
     writes: oscGain.gain.writes,
     events: oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime'),
-    pulses: oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime').map((w) => w.at),
+    // A family's strike steps the level and an unclassified thump eases it, so a
+    // voice with either is a voice with events.
+    pulses: [
+      ...oscGain.gain.writes.filter((w) => w.method === 'setValueAtTime'),
+      ...oscGain.gain.swells,
+    ]
+      .map((w) => w.at)
+      .sort((a, b) => a - b),
   };
 }
 
@@ -391,7 +398,7 @@ function clustersFrom(
   to = Infinity
 ): { at: number; span: number }[] {
   const at = instantsOf(gain).filter((t) => t >= from && t < to);
-  // The stub keeps the writes a `cancelScheduledValues` cancelled, so a thump
+  // The stub keeps the writes a `cancelScheduledValues` cancelled, so a strike
   // left in the window would shift every boundary by one and every span below
   // would be between two clusters rather than inside one. Cheap to assert, and
   // silent in exactly the way that would matter.
@@ -460,10 +467,7 @@ const THUMP_PEAK = Math.max(
       );
       context.advance(1 / SIM.ECHO_HZ);
     }
-    // A strike steps to its peak and a thump swells to one, so both are read.
-    return oscGain.gain.writes
-      .filter((w) => w.method === 'setValueAtTime' || w.method === 'linearRamp')
-      .map((w) => w.value);
+    return oscGain.gain.swells.map((thump) => thump.to);
   })()
 );
 

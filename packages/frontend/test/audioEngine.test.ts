@@ -277,10 +277,11 @@ describe('the audio engine: a drive signature that breathes, and stays put', () 
 
   /** How high each event took the voice: a strike steps to its peak, a thump swells to one. */
   function pulses(context: HeadlessAudioContext, from: number): number[] {
-    return voiceGains(context, from).flatMap((gain) =>
-      gain.gain.writes
-        .filter((write) => write.method === 'setValueAtTime' || write.method === 'linearRamp')
+    return voiceGains(context, from).flatMap(({ gain }) =>
+      gain.writes
+        .filter((write) => write.method === 'setValueAtTime')
         .map((write) => write.value)
+        .concat(gain.swells.map((thump) => thump.to))
         .filter((value) => value > 0.1)
     );
   }
@@ -1268,6 +1269,9 @@ describe('the audio engine: a device that is not always there', () => {
         engine.say(line, false);
         engine.onEchoTick();
       }
+      // The match can end behind the tab, and its last line is hailed off the tick.
+      engine.say(line, false);
+      engine.hailNow();
       assert.equal(context.createdCount, 0, 'a hidden tab built sounds');
       assert.equal(context.ledger.scheduled, 0, 'and wrote parameters on a stopped clock');
 
@@ -1383,7 +1387,7 @@ describe('the audio engine: a device that is not always there', () => {
 
       const thumps = voices.map((osc) => {
         const level = osc.outputs[0] as StubGainNode;
-        return level.gain.writes.find((write) => write.method === 'linearRamp')!.at;
+        return level.gain.swells[0]!.at;
       });
       for (let i = 1; i < thumps.length; i++) {
         const gap = thumps[i]! - thumps[i - 1]!;
@@ -1393,7 +1397,7 @@ describe('the audio engine: a device that is not always there', () => {
         );
       }
       // The voices are built in the order they are owed, so the first is the track.
-      assert.ok(thumps[0]! <= 0.03 + THUMP.RISE_S, '§2: a voice is heard inside 30 ms');
+      assert.ok(thumps[0]! <= 0.03, '§2: a voice is heard inside 30 ms');
       const whole = (MAX_CONTACT_VOICES - 1) * ARRIVAL_GAP_S + THUMP.SCATTER_S;
       assert.ok(whole < 0.4, '§2: a full bus of them is heard before the last mark is drawn');
     } finally {

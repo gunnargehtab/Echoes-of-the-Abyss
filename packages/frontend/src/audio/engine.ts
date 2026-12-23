@@ -947,9 +947,14 @@ export class AudioEngine {
    * is over, so the deciding tick's line reaches the client after that tick's
    * snapshot and would otherwise wait for one that never comes, while its log
    * row sits under the result card. Hailed on arrival it is still one event
-   * with its row (§13); the chain is rewritten so the rung holds for it.
+   * with its row (§13); the chain is rewritten so the rung holds for it. Behind a
+   * hidden tab it is let go, as a tick's would be (`dropPending`).
    */
   hailNow(): void {
+    if (this.context?.state !== 'running') {
+      this.pendingSpeech = [];
+      return;
+    }
     this.hailPending();
     this.writeChain();
   }

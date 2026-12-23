@@ -254,6 +254,10 @@ describe('reading a corridor off what the wire carries', () => {
     // And a scratch is not a failure: a line at 99% is as whole as any.
     const scratched = nodes.map((n) => ({ ...n, hpFraction: n.hpFraction === 1 ? 1 : 0.99 }));
     assert.equal(corridorFrom(scratched, EAR)?.rangeM, 200);
+
+    // Nor is one that can hardly be heard worth the line standing at the ear.
+    const faint = nodes.map((n) => (n.hpFraction === 1 ? n : { ...n, x: n.x + 1500 }));
+    assert.equal(corridorFrom(faint, EAR)?.rangeM, 200, 'a failing line 3.7 km off took its place');
   });
 
   it('is not silenced here by a line failing out of earshot (#2229)', () => {

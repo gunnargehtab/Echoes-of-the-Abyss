@@ -6,7 +6,7 @@
  * event with the event removed, band-limited to 120-800 Hz, and always at
  * least 6 dB below the live contact bus."
  *
- * That rule is why this is three continuous beds rather than one voice per
+ * That rule is why this is four continuous beds rather than one voice per
  * mark. A voice per mark would have onsets, and an onset is a transient: the
  * moment a scout drifted into range of a ninety-second-old battle site, the
  * mix would announce it like a detection. The past does not announce itself.
