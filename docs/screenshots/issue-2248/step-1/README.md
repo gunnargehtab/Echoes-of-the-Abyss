@@ -6,9 +6,8 @@ All fourteen hulls of the navy in one finish, built to
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
 Their shapes are step 2.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guide the
-work and are not offered for acceptance. The named GPU's frames, a clip and gate 6's timing are
-owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**[The GTX 1070's frames](#on-the-gtx-1070) are the ones offered for acceptance.** A software
+rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 ## Beside the target
 
@@ -85,6 +84,47 @@ stills at 12 a second, since a software rasteriser draws too slowly to record.
   opening fleet drew 65, 62 and 67 calls at the three cameras before and after, against the 150
   gate 6 allows, and 1,320 more triangles, 171,107 at most of 400,000. At High it drew 143, 113
   and 152 where it had drawn 141, 113 and 152.
+
+## On the GTX 1070
+
+Taken 23 December 2026 in Edge at 1,920 × 1,080: `main` just before the finish, `8bb1e788d`,
+against its merge, `d31d9dfeb`. [run.sh](gpu/run.sh) takes every drive below.
+
+![The Thurible at the target's camera: the target, and the built hull on the GPU](gpu/target-beside-built.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg) | All fourteen from above at High, before on the left |
+| [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | The same at Low |
+| [`gpu/side.jpg`](gpu/side.jpg) | All fourteen from low and side-on at High (yaw 0, pitch 18) |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Thurible low off the bow, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/closer.jpg`](gpu/closer.jpg) | At full size: the Succentor side-on, then the Thurible at 380 m and at 1,200 m |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Thurible and the Dredge, 240 stills at 60 a second |
+
+- **The build holds to its target**, and no plate on any hull reads pink.
+- **The sheen from low and side-on covers less, and its core is brighter on four hulls.**
+  Near-white pixels (over luma 140 of 255) fell on all eight hulls counted, by 5 to 42 %: from
+  5,366 to 3,466 on the Succentor. Those over luma 200 rose there from 363 to 1,126. They rose on the
+  Thurible, the Lure and the Dredge by less, and fell on the other four.
+- **In deep water the hull stands out, by less.** At 1,200 m the Thurible's median is 32 of
+  255 against the water's 6, where it was 49.
+- **The pale edge is quiet.** It reads up close and hardly at Close with the HUD on.
+- **At Home and Survey the Bastion and the Foundry draw the eye first.** They keep the old
+  pink ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)).
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.35, 2.35 | 2.40, 2.38 | 143 to 143 | 257,030 to 260,804 |
+| Close | 2.79, 2.80 | 2.78, 2.78 | 112 to 112 | 228,890 to 232,370 |
+| Low | 2.38, 2.40 | 2.38, 2.39 | 126 to 126 | 242,058 to 245,538 |
+| Survey | 2.21, 2.22 | 2.20, 2.21 | 147 to 147 | 268,203 to 271,977 |
+
+**The shell's texture costs 0.05 ms at most**, at Home, and nothing that shows over the runs'
+spread elsewhere. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs)
+says why). [timing.json](gpu/timing.json) holds every reading.
 
 ## What it leaves for step 2
 
