@@ -991,7 +991,10 @@ export const HIGH_GRAPHICS = {
    * its foot starts at the crest: `LIP` is the power it dies away by, up the
    * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
    * how much of Low's scours silt and basalt keep, so the ground between is
-   * quiet; rock keeps them all.
+   * quiet; rock keeps them all. `DEPTH` is the share of a floor's dune
+   * strength a ridge takes, and `DUNES` the share of their old depth that
+   * Low's dunes keep between the ridges (#2247): the owner asked for both
+   * designs in one.
    */
   RIDGE: {
     SPACING_M: 300,
@@ -999,8 +1002,10 @@ export const HIGH_GRAPHICS = {
     MEANDER: [0.5, 0.06],
     RUN_M: 900,
     FADE: [0.3, 0.5],
-    LIP: 14,
-    SKIRT: 0.08,
+    DEPTH: 0.75,
+    LIP: 40,
+    SKIRT: 0.06,
+    DUNES: 0.45,
     SCOUR: 0.25,
   },
   /**
@@ -1024,8 +1029,8 @@ export const HIGH_GRAPHICS = {
     BEND: [0.1, 0.15],
     HALF_M: [0.8, 7],
     MEET: 0.3,
-    DEPTH: 0.2,
-    EDGE: 0.04,
+    DEPTH: 0.1,
+    EDGE: 0.02,
     EDGE_M: 24,
   },
 } as const;
