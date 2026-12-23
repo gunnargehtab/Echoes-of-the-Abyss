@@ -413,8 +413,8 @@ export interface PublicLandmark {
 
 /**
  * The public landmarks of each placed map, by map id. One row: Sorrowgate's
- * transit arch, which the prologue draws and nothing else does: a second
- * landmark, or this one anywhere else, is a written decision in
+ * transit arch, drawn under the prologue's look and no other: a second
+ * landmark, or this one under another look, is a written decision in
  * graphics-standards.md gate 1.
  *
  * The arch's anchor (2550, 2125) is the `arch` marker over the escorts' seats,

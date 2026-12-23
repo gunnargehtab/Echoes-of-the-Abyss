@@ -15,8 +15,10 @@
 
 import { RIFT_PLACES, WORLD, type PlanPoint, type WorldRegion } from '@echoes/shared';
 import { HOME_DOLLY_M, HOME_PITCH_DEG, type CameraFrame } from './PerspectiveView.ts';
-import { mapProps, propSpec } from './environment.ts';
+import { landmarksFor } from './archStudy.ts';
+import { landmarkSpec, mapProps, propSpec } from './environment.ts';
 import { whenEnvTemplatesReady } from './environmentModels.ts';
+import { whenLandmarkTemplatesReady } from './landmarkModels.ts';
 import { overviewSkin } from './worldOverview.ts';
 import type { WorldLook } from './tutorialLook.ts';
 
@@ -97,19 +99,25 @@ export function inView(frame: CameraFrame, from: PlanPoint, view: PlanPoint): Ca
 /**
  * What the world fetches for a region before its room is joined (§7.6 step
  * 2, "the region's public ground and assets"): the overview's skin, and the
- * models of every prop the region's baseline ground stands, in the mission's
- * look. Public, all of it — the map's ground is the atlas's — and settled
- * either way: a piece that fails is done, so a launch is never held on it.
+ * models of every prop the region's baseline ground stands, its public
+ * landmark's among them, in the mission's look. Public, all of it — the map's
+ * ground is the atlas's — and settled either way: a piece that fails is done,
+ * so a launch is never held on it.
  */
 export function prepareRegion(region: WorldRegion, look: WorldLook): Promise<void> {
+  const landmarks = landmarksFor(region.mapId, look);
+  const placed = mapProps(region.mapId, look, landmarks);
   const props: { slug: string; footprintM: number; swayM: number }[] = [];
-  for (const slug of new Set(mapProps(region.mapId, look).map((placement) => placement.slug))) {
+  for (const slug of new Set(placed.map((placement) => placement.slug))) {
     const spec = propSpec(slug);
     if (spec !== undefined) props.push({ slug, footprintM: spec.footprintM, swayM: spec.swayM });
   }
-  return Promise.allSettled([overviewSkin(), whenEnvTemplatesReady(props, look)]).then(
-    () => undefined
-  );
+  const specs = landmarks.flatMap((landmark) => landmarkSpec(landmark.slug) ?? []);
+  return Promise.allSettled([
+    overviewSkin(),
+    whenEnvTemplatesReady(props, look),
+    whenLandmarkTemplatesReady(specs, look),
+  ]).then(() => undefined);
 }
 
 /** The cubic ease both ends of a travel settle on, 3t² − 2t³. */

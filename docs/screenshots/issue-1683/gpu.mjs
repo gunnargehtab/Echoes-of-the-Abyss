@@ -93,7 +93,7 @@ export default async ({ page, shot }) => {
   if (software) {
     console.log('WARNING: a software rasteriser drew this run; its milliseconds are not evidence.');
   }
-  const study = new URL(page.url()).searchParams.get('arch-study') === '1';
+  const study = new URL(page.url()).searchParams.get('arch-study') !== '0';
   assert.ok(study, 'the study is on: §11 times its switches');
   const switches = (s) => page.evaluate((s) => window.__archStudy(s), s);
   const stands = await switches({});

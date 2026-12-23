@@ -2,8 +2,9 @@
 
 ## 1. Status and decision
 
-**Shipped on 23 December 2026: the prologue draws the arch in every build
-([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), §11).** Until then it was a study behind a development flag, for
+**Shipped on 23 December 2026: every build draws the arch under the prologue's look
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), §11).** Until then it was
+a study behind a development flag, for
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 It does not replace the accepted [retained-geometry slice](visual-reboot.md).
 On 26 October the owner took the four decisions the first revision left open (§5) and asked
@@ -283,7 +284,7 @@ contract reads:
 | Where it is written | A shared table of public landmarks keyed by map id, beside `SORROWGATE_GROUND` in `packages/shared/src/ground.ts` but outside it, since `MapGround` holds ground alone by its own comment. It names the slug, the anchor (2550, 2125), yaw 0, the anchor cells and the origin's floor, 1,600 m. Public map data, identical for every client and every mission on the ground. The client imports it; the backend never does, so the simulation cannot read it |
 | State | Intact while all three anchor cells are water; ruined once any is rock in the published grid. Nothing else switches it |
 | Join | A session whose first ground already holds the collapse, such as a reload after 10:40, draws the ruined state from its first frame and plays no sequence |
-| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488). On the board the 570 m arch draws about 29 px, at canonical scale |
+| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488), so a travel waits for the arch's model as for every prop's (#2265). On the board the 570 m arch draws about 29 px, at canonical scale, where the frame holds Sorrowgate's detail: a tall window's does, and a wide one's two details are nearer regions ([world-map.md](world-map.md) §7.5) |
 | Locality | Both states stay inside the anchor cells and the one-cell ring a ground delta re-shades. A delta elsewhere never touches the arch |
 | Budget | One instance from the prop reservation, spent after the fields and before the scatter: four calls standing, 12,000 triangles at most. With the look's 50,356, that is 62,356 of 120,000 |
 | Scatter | Nothing on open ground whose footprint meets the plan of the state drawn. Today that removes nothing: on the literal no placement meets the intact plan, and after 10:40 none on open ground meets the ruined one; a crag on the wall's top stands on rock, outside the rule (held by `archStudy.test.ts`, both grids) |
@@ -292,7 +293,8 @@ contract reads:
 The baseline row took a decision. Drawing the arch in the session's layer alone would make
 it appear at the join and vanish at the swap, the defect #1488 removed for every other prop.
 
-**Isolation.** The arch draws on the prologue's mission look and on no other. Radicals on
+**Isolation.** The arch draws on the prologue's mission look and on no other. The campaign
+board's world wears that look, so it stands the still copy above ("Baseline"). Radicals on
 the same ground, every other mission and every skirmish draw no landmark, no arch light and
 no new motion, and re-entering one after the tutorial inherits nothing from it. One predicate
 reads it (`archStudyEnabled`, in the shape of `seabedDetailEnabled`). While this was a study,
@@ -690,11 +692,15 @@ arch until it falls held under an empty ring. The owner took the last call on Lo
 | --- | --- | --- |
 | Whether the arch goes into the shipped tutorial | Ship it now, so the first outside players ([#1578](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1578)) see what their first order names; the alternatives were to ship it after that playtest, or to keep it a study | **Ship it now** |
 
-So the prologue draws the arch in every build ([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)), and gate 1, the light and
-motion licences and the distance grade each say so. Nothing else moves: the model, the light,
-the motion, the mission and every number here are as accepted. Sorrowgate draws the Low
-quality whatever a player asks for, since the placed world is not lit yet
-(`graphicsQuality.ts`), so what ships is the frame the owner judged.
+So every build draws the arch under the prologue's look
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)), and gate 1, the light
+and motion licences and the distance grade each say so. The campaign board's world wears
+that look, so a travel to the tutorial stands the still copy §7's "Baseline" row gives it.
+Nothing else moves: the model, the light, the motion, the mission and every number here are
+as accepted.
+Sorrowgate draws the Low quality whatever a player asks for, since the placed world is not
+lit yet (`graphicsQuality.ts`), so what ships is the quality the owner judged, under the
+glass HUD (#2182) and the hull finishes that merged since.
 
 What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
 software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
@@ -785,8 +791,11 @@ itself.
   near-black lies inside 95–97 %, both at §9's pose of 3 December. C met §9's 85–90 % budget
   only while the lit soffit filled its frame, and that soffit now stands 240 m overhead.
 - **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
-  The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
-  would put it out of the frame (3 December, kept).
+  The window lay clear under the HUD's top bar at L when the look was accepted, so a taller
+  arch or a lower pose would have put it out of the frame (3 December, kept). The glass strip
+  that replaced the bar ([#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182))
+  ends 12 px lower and covers five of the window's eight rows, so L is read off the world's
+  own canvas, under the HUD.
 - **S.** No drift line reads as a chart mark, and no surface shimmers in motion. The owner
   held the first on 21 December, and the second the same day on the GPU clips.
 

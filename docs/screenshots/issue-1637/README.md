@@ -5,7 +5,8 @@ the Sorrowgate transit arch stood by its cells, its licensed light and motion, a
 evidence §9 asks for. Every frame is the real client through Tutorial → briefing → Descend,
 1440 × 900 at device pixel ratio 1, default settings, the HUD on, from
 `.claude/skills/run-game/scripts/drive.mjs` with `?arch-study=1` on the title URL for the
-"on" half and nothing for the "off" half. The rasteriser in the capture container is
+"on" half and nothing for the "off" half (since
+[#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), `?arch-study=0`). The rasteriser in the capture container is
 SwiftShader, so no frame time here is evidence; calls and triangles are.
 
 ## Increment A — the landmark stands (`a-*`)

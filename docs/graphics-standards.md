@@ -199,9 +199,11 @@ map's literal, so ground that changes under it never lifts it. That is not hand-
 it is public map data like the grid, identical on every client, one registry row with its
 own prompt block, intake and budget. The owner approved
 the route for the Sorrowgate arch study ([sorrowgate-arch-study.md](sorrowgate-arch-study.md)
-§7), accepted the arch's look on 17 December 2026, and on 23 December 2026 shipped it: the
-prologue draws Sorrowgate's arch in every build ([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)).
-Nothing else draws a landmark until a written decision here says so. Five rules hold one:
+§7), accepted the arch's look on 17 December 2026, and on 23 December 2026 shipped it: every
+build draws Sorrowgate's arch under the prologue's look: in the tutorial, and as a still copy
+wherever the campaign board's world draws Sorrowgate in detail
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). No other look draws
+a landmark until a written decision here says so. Five rules hold one:
 
 1. **Its state is the cells'.** Intact while every anchor cell is water, ruined once any is
    rock in the published grid. No mission schedule, timer, contact or occupancy switches it.

@@ -6,7 +6,17 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createServer } from 'vite';
-import { Biome, Faction, FREE_WATER_HIGH_LIFE, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
+import {
+  Biome,
+  Faction,
+  FREE_WATER_HIGH_LIFE,
+  HIGH_GRAPHICS,
+  paintGround,
+  PUBLIC_LANDMARKS,
+  SORROWGATE_GROUND,
+  SORROWGATE_REGION,
+  UnitKind,
+} from '@echoes/shared';
 
 // The Node asset shim intentionally has no URLs. Vite expands the real manifest;
 // only network/decode completion is controlled, not the cache or its consumers.
@@ -16,6 +26,7 @@ let roster;
 let palette;
 let EnvironmentLayer;
 let placeProps;
+let mapProps;
 let freeWaterPlacements;
 let surfaceTexture;
 let pending;
@@ -80,7 +91,7 @@ before(async () => {
   roster = await vite.ssrLoadModule('/src/game/rosterModels.ts');
   palette = await vite.ssrLoadModule('/src/game/palette.ts');
   ({ EnvironmentLayer } = await vite.ssrLoadModule('/src/game/environmentLayer.ts'));
-  ({ placeProps } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  ({ placeProps, mapProps } = await vite.ssrLoadModule('/src/game/environment.ts'));
   ({ freeWaterPlacements } = await vite.ssrLoadModule('/src/game/freeWaterDecoration.ts'));
   ({ surfaceTexture } = await vite.ssrLoadModule('/src/game/tutorialLook.ts'));
 });
@@ -269,6 +280,87 @@ describe('pending prop delivery', () => {
     await until(() => pending.length === 3);
     env.resetEnvironmentModels();
     await until(() => forgotten);
+  });
+});
+
+describe("a launch's preparation (world-map §7.6 step 2)", () => {
+  const ARCH = 'env-ruin-transit-arch';
+  let landmarks;
+  let prepareRegion;
+
+  before(async () => {
+    landmarks = await vite.ssrLoadModule('/src/game/landmarkModels.ts');
+    ({ prepareRegion } = await vite.ssrLoadModule('/src/game/worldTravel.ts'));
+  });
+  afterEach(() => landmarks.resetLandmarkModels());
+
+  const archLoads = () => pending.filter((p) => p.url.includes(ARCH));
+  /** Until every prop the map stands in this look, and `arches` copies of the arch, are asked for. */
+  const asked = (look, arches) => {
+    const slugs = new Set(mapProps('sorrowgate', look).map((p) => p.slug));
+    return until(() => archLoads().length >= arches && pending.length >= slugs.size + arches);
+  };
+
+  it("waits for Sorrowgate's arch as for its props, so the session's first rebuild stands it", async () => {
+    controlLoads();
+    let ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    // Twice: the still copy the travel ends on, and the session's own.
+    await asked('sorrowgate', 2);
+    const arch = archLoads();
+    for (const p of pending) if (!arch.includes(p)) p.resolve(source());
+    const file = readFileSync(
+      new URL(`../../../docs/concept-art/models/${ARCH}.glb`, import.meta.url)
+    );
+    const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+    for (const load of arch) {
+      await delay(30);
+      assert.equal(ready, false, 'a copy of the arch is still loading');
+      load.resolve(await new GLTFLoader().parseAsync(bytes.slice(0), ''));
+    }
+    await until(() => ready);
+    // The room's first ground: the arch is in the frame the travel held.
+    const cells = paintGround(SORROWGATE_GROUND);
+    const layer = new EnvironmentLayer('sorrowgate');
+    try {
+      layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
+      layer.rebuild(
+        {
+          cols: cells.cols,
+          rows: cells.rows,
+          cellM: cells.cellM,
+          biomes: Array.from(cells.biomes),
+          floor: Array.from(cells.floor),
+          ceiling: Array.from(cells.ceiling),
+        },
+        () => -200
+      );
+      assert.equal(layer.stats().landmarks, 1);
+    } finally {
+      layer.destroy();
+    }
+  });
+
+  it('counts an arch that fails to load as done, and asks for none under another look', async () => {
+    controlLoads();
+    mock.method(console, 'warn', () => {});
+    let ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    await asked('sorrowgate', 2);
+    const arch = archLoads();
+    for (const p of pending) {
+      if (arch.includes(p)) p.reject(new Error('controlled decode failure'));
+      else p.resolve(source());
+    }
+    await until(() => ready);
+    // Radicals' own launch onto the same ground (study §7, "Isolation").
+    controlLoads();
+    ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'standard').then(() => (ready = true));
+    await asked('standard', 0);
+    for (const p of pending) p.resolve(source());
+    await until(() => ready);
+    assert.deepEqual(archLoads(), []);
   });
 });
 

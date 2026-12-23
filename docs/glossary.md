@@ -202,7 +202,7 @@ Lamp halo
 Public landmark
 
 - An environment model a map places by name, at an authored anchor and yaw, where every other prop is placed by the scatter from the cells. Its state, intact or ruined, is read off the published cells it stands on, so only a ground change can ruin it. Render-only like every prop ([graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path) gate 1).
-- Sorrowgate's arch is the only one, and the prologue alone draws it ([sorrowgate-arch-study.md](sorrowgate-arch-study.md)). Not the procedural fallback's "slab-and-landmark" structure architecture, which is a structure's baked shape.
+- Sorrowgate's arch is the only one, drawn under the prologue's look alone: by the tutorial, and as a still copy wherever the campaign board's world draws Sorrowgate in detail ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §7). Not the procedural fallback's "slab-and-landmark" structure architecture, which is a structure's baked shape.
 
 Scavenger
 
