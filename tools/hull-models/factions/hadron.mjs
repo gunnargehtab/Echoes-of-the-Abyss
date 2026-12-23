@@ -105,9 +105,8 @@ const satin = (name, token, metalness, roughness) => {
  * docs/art-direction.md, and where the approved model needed a colour the
  * docs do not name, that model's own hex, exactly (kit.mjs `hex`) — and the
  * seam's base worn as cladding, derived from the fifth. The structures'
- * names carry the approved structure's value; the one a hull carries too,
- * `dark_steel` on the Offertory's cradle floors, is the structures' to the
- * value. Strength (`intensity`, the glTF emissive strength) is not part
+ * names carry the approved structure's value, and the hulls' dark steel is
+ * theirs by its hex. Strength (`intensity`, the glTF emissive strength) is not part
  * of a value: it is each model's resting loudness, approved at intake
  * against its SIG band and carried into the conn view exactly, so every
  * lamp factory takes it and each script passes its own; the default of 1
@@ -377,7 +376,8 @@ export const ink = {
  *
  * `untagged` keeps the sheet off the crystal: `resonance_crystal` is violet
  * stone and `crystal_seam_unlit` a lamp's base worn dark (`crystalSeamUnlit`),
- * neither of them ceramic, so both are laid out and left bare; the lamps are
+ * neither of them ceramic, so both are laid out and left bare, and so are the
+ * two a hull wears in their place (`satinCrystal`, `satinSeam`); the lamps are
  * never tagged (trim.mjs). `name` is the file sheets.mjs draws
  * (packages/frontend/src/assets/trim/hadron.png) and the tag a laid-out
  * material carries. The Responsory is the first hull on it; a second script
@@ -713,7 +713,7 @@ export function bowArray(root, { alloy, crystal, seam, node }, opts) {
  * compares in order; `name` and `edgeName` are for the
  * Cantus, whose wings are guard blades. `edge.mat` is for an edge the block
  * lights only under way — the Lance's guard edges, which carry the seam's
- * unlit finish (`ink.crystalSeamUnlit`, models-plan.md §3.2 rule 2) — and
+ * unlit finish (`ink.satinSeam`, models-plan.md §3.2 rule 2) — and
  * is the crystal otherwise, as `bowArray`'s `lip.mat` is. Given no outline,
  * the Responsory's wing is exactly what it was.
  *
@@ -1473,7 +1473,7 @@ export function rebate(outline, strip) {
  * bake: the crystal `edge` along the outer edge from shoulder to tip — the
  * Clarion's wing edge, on a blade that points forward — and the `seam`
  * along the inner edge, which is the light the block puts under way and so
- * carries the lamp family's unlit finish (`ink.crystalSeamUnlit`), because
+ * carries the lamp family's unlit finish (`ink.satinSeam`), because
  * a lamp dark at rest is a lamp this pipeline never shows (§3.2, rule 2).
  * `short` on each is how far from the tip its inner line stops, so a strip
  * stays inside a tine that has drawn to a point; `width` is measured
@@ -1587,7 +1587,7 @@ export function pressureHatches(root, { collar, door, rim }, opts) {
  * not, for the reason the
  * Directorate's Verger gives: a dome lit whole would be the light budget of
  * a hull three bands louder, and the block lights "a boss on the dome's
- * crown". The dome is `resonance_crystal` clad, as every unlit crystal on
+ * crown". The dome is `satin_crystal` clad, as every unlit crystal on
  * an Order hull is. The boss faces straight up with nothing over it — the
  * chart's one upward emitter on the centreline (models-plan.md §3.2, rule 5).
  * `name` is the stone's, `listening_dome` unless a script gives its own:
@@ -1878,7 +1878,7 @@ export function tailBlade(root, { alloy, crystal }, opts) {
  * a muzzle, no face of it points along the hull, and the cells carry no
  * lamp (models-plan.md §3.2, rule 4) — the light of a charge is the
  * charge's, above the hull — so the floor is the one dark cladding a hull
- * of this navy carries (`ink.darkSteel`, the Offertory's cradle floors),
+ * of this navy carries (`ink.satinSteel`, the Offertory's cradle floors),
  * never the seam's base.
  *
  * `crown(x, z)` is the shell's upper skin, the hull's own function of its
@@ -2089,7 +2089,7 @@ function inPlan(outline, x, z) {
  * full length, square-edged as every Order plane is; and a `_rib` down
  * the blade's own centreline, a bar of `rib.w` by `rib.h` from `rib.from`
  * to `rib.to` of its length, sunk `rib.sink` into the top face, in
- * `ribMat` — the lamp family's unlit finish (`ink.crystalSeamUnlit`),
+ * `ribMat` — the lamp family's unlit finish (`ink.satinSeam`),
  * because "each plate of the fan lit along its rib" is the singing band
  * and the resting model carries no lamp on the fan (models-plan.md §3.2,
  * rule 2). Nothing on the fan points along the hull and nothing on it
@@ -2344,7 +2344,7 @@ export function plectrumBlades(root, { alloy, crystal: pickMat }, opts) {
  * `ribs` — crossbars of `ribs.size` at each x in `ribs.at`, at `ribs.y` —
  * and by nothing else: open above, open at the flanks above the runners,
  * and the torpedo the only thing on the axis. The runners carry the lamp
- * family's unlit finish (`ink.crystalSeamUnlit`), because the block lights
+ * family's unlit finish (`ink.satinSeam`), because the block lights
  * the rail under way and a lamp dark at rest is a lamp this pipeline never
  * shows (§3.2, rule 2); the ribs are alloy. The `torpedo` is one capsule
  * (kit.mjs `capsule` — the turrets' ammo-pod idiom, `magazine` below) of

@@ -37,7 +37,7 @@
  * bow at +52.5 and the telson's on the stern at −52.5, 42.0 m across the
  * shield's shoulder, and 19.2 m from the lowest keel hoop to the top of
  * the tallest lid. 65 parts, 1,540 triangles, five materials:
- * `pale_alloy`, `shadow_indigo`, `resonance_crystal`, `dark_steel`, and
+ * `satin_alloy`, `satin_indigo`, `satin_crystal`, `satin_steel`, and
  * `crystal_seam` at strength 1. No accent: the Knights' symmetry is the
  * one nothing breaks, and every pair below is the kit's `bothSides`,
  * starboard first, port at −z (#642).

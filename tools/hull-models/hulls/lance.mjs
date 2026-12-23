@@ -63,7 +63,7 @@
  *   the Antiphon's span, and the widest thing on the hull, which is what
  *   "widest at the guard, amidships" needs the track to say. Along each
  *   leading edge a strip 0.7 m wide in the lamp family's unlit finish
- *   (`ink.crystalSeamUnlit`, through `edge.mat`, new for this hull): the
+ *   (`ink.satinSeam`, through `edge.mat`, new for this hull): the
  *   block lights the guard's leading edges under way, and a lamp dark at
  *   rest is a lamp this pipeline never shows (§3.2, rule 2). No canard.
  * - **The spike** (`spike`, new in the module) is where the hull stops
@@ -99,7 +99,7 @@
  *   hull whose block names an array. This block names a collar and "no
  *   gun".
  * - **The torpedo is alloy and finned.** The block says "the one torpedo"
- *   and no more. It is cut in the hull's `pale_alloy` rather than the
+ *   and no more. It is cut in the hull's `satin_alloy` rather than the
  *   turrets' dark steel so that from above the spike is the bright thing
  *   the guard and blade are, in a dark rail — "the weapon is the point of
  *   the ship" — and it carries a cross of tail fins because a capsule with

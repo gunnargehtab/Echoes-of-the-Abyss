@@ -48,7 +48,7 @@
  * above as a swept guard wing, which the block refuses by name. A tine's
  * mass is ahead of its root. Along each outer edge a crystal strip, the
  * Clarion's wing edge on a blade that points forward; along each inner edge
- * a seam in the lamp family's unlit finish (`ink.crystalSeamUnlit`, new for
+ * a seam in the lamp family's unlit finish (`ink.satinSeam`, new for
  * this hull), because the block lights the inner edges under way and a
  * lamp dark at rest is a lamp this pipeline never shows (§3.2, rule 2). The
  * emitter crystal stands in the throat on the axis, a crystal point 6.5 m
@@ -105,8 +105,9 @@
  * average of the idle 14, as every Order row bakes (models-plan.md §3.3) —
  * reads raw E 9.62 and dims by ×0.073 onto 0.71, four and a half times
  * above the ×1/64 floor the quiet end has to stay clear of and nowhere
- * near the ×64 ceiling. 15 parts, 256 triangles, bounds x ±32.5,
- * y −3.8..4.9, z ±10.
+ * near the ×64 ceiling. 15 parts, 272 triangles, bounds x ±32.5,
+ * y −3.8..4.9, z ±10: 256 until #2255 stepped each tine in under its two
+ * strips (`rebate`), and stood the transom 5 cm inside the drive's own face.
  *
  * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
  * in the plan", and shadow indigo an accent on it (docs/factions.md, the

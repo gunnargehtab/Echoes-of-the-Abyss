@@ -19,8 +19,8 @@
  * y = 0: the tines' two points are on the bow at +40 and the drive
  * prism's on the stern at −40, 25.8 m across the tines' outer edges and
  * 8.7 m from the keel blade's foot to the fin's head. 24 parts, 264
- * triangles, four materials: `pale_alloy`, `shadow_indigo`,
- * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
+ * triangles, four materials: `satin_alloy`, `satin_indigo`,
+ * `satin_crystal`, and `crystal_seam` at the 1.6 the export burned at.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
  * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *

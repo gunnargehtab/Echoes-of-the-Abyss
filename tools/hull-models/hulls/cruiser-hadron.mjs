@@ -19,8 +19,8 @@
  * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
  * hull's point is on the bow at +65 and the drive prism's on the stern at
  * −65, 44.0 m across the ring and 17.0 m from the keel blade's foot to the
- * masts' finials. 40 parts, 664 triangles, five materials: `pale_alloy`,
- * `shadow_indigo`, `resonance_crystal`, `crystal_seam` at 4.5 and
+ * masts' finials. 40 parts, 664 triangles, five materials: `satin_alloy`,
+ * `satin_indigo`, `satin_crystal`, `crystal_seam` at 4.5 and
  * `crystal_panel_glow` at 3.2, the two strengths the export burned at
  * (#649, #891). No accent: the Knights' symmetry is the one nothing
  * breaks, and every pair below is the kit's `bothSides`, starboard first,

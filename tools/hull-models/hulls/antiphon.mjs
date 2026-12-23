@@ -44,7 +44,7 @@
  *   is 1 m at the flanks and 2 m at the nose and tail. It is a ring on its
  *   side where the Responsory's are canted shoulders, and it is the one
  *   thing on the hull an enemy's track will show that is not a blade. The
- *   crystal is `resonance_crystal` clad, not a lamp: the block flares it
+ *   crystal is `satin_crystal` clad, not a lamp: the block flares it
  *   "when the deck opens", the resting bake is the state the chart shows,
  *   and a lamp dark at rest is a lamp this pipeline never shows
  *   (models-plan.md §3.2; the Responsory's header, twice).

@@ -35,8 +35,8 @@
  * at +50 and the telson's squared end on the stern at −50, 44.2 m across
  * the fan's outer blades, 36.0 m across the plectrum's tips, and 10.3 m
  * from the lowest keel hoop to the top of a pick. 36 parts, 974 triangles,
- * five materials: `pale_alloy`, `shadow_indigo`, `resonance_crystal`,
- * `crystal_seam_unlit`, and `crystal_seam` at strength 1. No accent: the
+ * five materials: `satin_alloy`, `satin_indigo`, `satin_crystal`,
+ * `satin_seam`, and `crystal_seam` at strength 1. No accent: the
  * Knights' symmetry is the one nothing breaks, and every pair below is the
  * kit's `bothSides`, starboard first, port at −z (#642).
  *
@@ -60,7 +60,7 @@
  *   the telson's lower face is 0.80 m over the axis, the inner pair lies on
  *   the axis, and the outer pair's upper face is 0.80 m under it. Each blade
  *   carries a rib down its own centreline from 0.08 to 0.92 of its length,
- *   0.6 m wide and 0.3 m proud, in `crystal_seam_unlit`. 0.05 m of water
+ *   0.6 m wide and 0.3 m proud, in `satin_seam`. 0.05 m of water
  *   stands between each rank's rib and the blade over it.
  * - **The hub**, `bladder_housing` (`domeHousing`): one alloy part cut as a
  *   table, a hexagon in plan about x = −30. A point on the keel 6.6 m

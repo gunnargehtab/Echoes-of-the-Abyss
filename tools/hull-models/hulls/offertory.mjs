@@ -47,7 +47,7 @@
  *   refused outside it; the guard is where the plan says so. 44 m across,
  *   0.367 of the length, the widest thing on the hull, because on an Order
  *   hull the beam is wing. The strip along each leading edge is in the
- *   seam's unlit finish (`ink.crystalSeamUnlit`, `edge.mat`): the block
+ *   seam's unlit finish (`ink.satinSeam`, `edge.mat`): the block
  *   lights it under way.
  * - **The grip** is the rung's blade — a four-facet spar pressed to 0.55 by
  *   1.6, the Antiphon's and the Cantus's section — fullest at 15 m in beam
@@ -106,7 +106,8 @@
  * were alloy across a shadow deck until #2033 (VALUE, below). They show
  * 3.3–12 m² each, so the median lands on a deck seam at 3.46 m over
  * twenty-six; no part moved, no lamp's plan changed, and the outline is
- * what it was. 21 parts and 1,076 triangles become 31 and 1,196.
+ * what it was. 21 parts and 1,076 triangles become 31 and 1,196, and 1,260
+ * since #2255 stepped the deck in under its sills and the guard under its edge.
  *
  * VALUE (#2033, off #2023). "Pale alloy is the body and the lightest value
  * in the plan", and shadow indigo an accent on it (docs/factions.md, the
@@ -138,10 +139,10 @@ const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
-// The cradle floor: the navy's dark steel (Block 2b's registry, the
-// structures' `dark_steel` to the value), the darkest cladding on the hull
-// under a pale-alloy deck, so an empty cradle reads as a void from straight
-// above.
+// The cradle floor: the navy's dark steel, matte as the hulls wear it (Block
+// 2b's registry, the structures' `dark_steel` by its hex), the darkest cladding
+// on the hull under a pale-alloy deck, so an empty cradle reads as a void from
+// straight above.
 const floor = hadron.ink.satinSteel();
 
 const root = new THREE.Group();

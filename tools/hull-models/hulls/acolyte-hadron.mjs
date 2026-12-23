@@ -32,8 +32,8 @@
  * the hull axis at y = 0: the blade's point is on the bow at +29 and the
  * drive prism's on the stern at −29, 34.0 m across the after bar from
  * point to point, and 7.0 m from the four hydrophones' points to the
- * dome's pole. 24 parts, 330 triangles, four materials: `pale_alloy`,
- * `shadow_indigo`, `resonance_crystal`, and `crystal_seam` at strength 1.
+ * dome's pole. 24 parts, 330 triangles, four materials: `satin_alloy`,
+ * `satin_indigo`, `satin_crystal`, and `crystal_seam` at strength 1.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
  * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *

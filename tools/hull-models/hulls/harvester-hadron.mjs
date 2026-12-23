@@ -27,8 +27,8 @@
  * y = 0: the nine teeth's points are on the bow at +37.5 and the drive
  * prism's on the stern at −37.5, 30.0 m across the hold-blades' tips and
  * 6.7 m from the keel blade's foot to the fin's head. 34 parts, 432
- * triangles, four materials: `pale_alloy`, `shadow_indigo`,
- * `resonance_crystal`, and `crystal_seam` at the 1.6 the export burned at.
+ * triangles, four materials: `satin_alloy`, `satin_indigo`,
+ * `satin_crystal`, and `crystal_seam` at the 1.6 the export burned at.
  * No accent: the Knights' symmetry is the one nothing breaks, and every
  * pair below is the kit's `bothSides`, starboard first, port at −z (#642).
  *
@@ -138,7 +138,7 @@
  *   keel line at x = +29, 2.5 m abaft the bar's axis. The table is at
  *   y = −2.2, 0.1 m over the keel blade's foot, the model's lowest point,
  *   so the model is no deeper.
- * - `work_lamp_yoke`: the same prism in `pale_alloy`, 1.0 m tall, 1.8 m
+ * - `work_lamp_yoke`: the same prism in `satin_alloy`, 1.0 m tall, 1.8 m
  *   from corner to corner at its head and 1.4 m at its foot, which is the
  *   lamp's head. The blade's lower edge at that station is 1.44 m under
  *   the axis: the yoke's head is 0.63 m over it, inside the blade, its
