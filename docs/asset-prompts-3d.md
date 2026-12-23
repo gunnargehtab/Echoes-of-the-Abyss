@@ -374,11 +374,14 @@ FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean forms
 — symmetric in body, asymmetric in detail, and regimented. Chitinous shell
 with red photophore biolights in asymmetric deep-sea patterns. Palette:
 abyssal red #7A1B2E, bruise violet #2D1B3D, trench black #0A0710, biolight
-crimson #C2465E. In plan, overlapping curved shell segments with a waist
-between each, never boxes; paired claws, antennae or planted limbs reaching
-ahead of the head with open water between them, one claw the crusher and the
-larger; a rank of limbs down each flank, paired across the keel and standing
-at least 4 m clear; photophores unpaired.
+crimson #C2465E. A hull's plates are violet and black by turns and none is
+red, with a thin matte edge of pale horn #A89A97 on each lip and on what it
+bites with, and each of its lights is a short rank of three small points. In
+plan, overlapping curved shell segments with a waist between each, never
+boxes; paired claws, antennae or planted limbs reaching ahead of the head
+with open water between them, one claw the crusher and the larger; a rank of
+limbs down each flank, paired across the keel and standing at least 4 m
+clear; photophores unpaired.
 ```
 
 ```text
@@ -675,21 +678,22 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' pale edge, [in development](#the-directorates-hull-finish--in-development-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes as a hull wears them ([in development](#the-knights-hull-finish--in-development-2255)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
 | Knights | emissive | `#9B6CF9` `crystal_panel_glow` · `#A77CFF` `resonance_node` |
 | Knights | lamp base | `#1A1030` · `#1E1038` · `#241744` · `#2A1A50` · `#3A2560` |
 
-### The Directorate's hull finish — in development (#2248)
+### The Directorate's hull finish — SPEC (#2248)
 
-*In development
-([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248)). On 23 December
-2026 the owner picked this navy's target from three mock-ups: a dark finish on all fourteen
-hulls, and then their shapes ([issue-2248](screenshots/issue-2248/README.md)). This is the
-finish. No frame of it is accepted, every number is TUNABLE, and the blocks in this file
-keep the words they had until the owner accepts one.*
+*Accepted on 23 December 2026, by the owner, on the named GPU's frames
+([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
+[step 1 on the GTX 1070](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). Its
+numbers are SPEC: the table below and `tools/hull-models/factions/directorate.mjs` say the same
+thing, and `tools/hull-models/test/finish.test.mjs` holds them together. The owner had picked
+this navy's target the same day from three mock-ups: this finish on all fourteen hulls, and then
+their shapes ([issue-2248](screenshots/issue-2248/README.md)).*
 
 The navy's hulls wore two finishes side by side: nine in `chitin_violet` and `chitin_red`,
 and the four shared kinds and the Submersible in six names of an older pass. The recolour
@@ -734,15 +738,29 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
 
-What it departs from in this file. The owner picked the first on 23 December 2026, on
-software frames, and the acceptance settles the other two:
+| What | Name | Value |
+| --- | --- | --- |
+| Every second plate, and what is grown broad beside it | `shell_violet` | `#2D1B3D`, metalness 0.12, roughness 0.5 |
+| The plates between, and most of what is grown off them | `shell_black` | `#0A0710`, metalness 0.14, roughness 0.5 |
+| The pale edge | `horn_pale` | `#A89A97`, metalness 0.12, roughness 0.62 |
+| Points a light is drawn as | `count` | 3 |
+| Strength a light is drawn up to, its area shrunk to hold its light | `strength` | 1.7 |
+| Step from point to point, of the side of the pad they stand for | `pitch` | 0.9 |
+| The relief's tile, at High | `tileM` | 16 m |
+| Ribs a tile, each along the keel | `ribs` | 4 |
+| A rib's height | `ribM` | 0.085 m |
+| The score's depth, between each two ribs | `scoreM` | 0.035 m |
+| Pits a tile, in the rank either side of a score | `pits` | 9 |
+| A pit's depth | `pitM` | 0.03 m |
 
-- **The Submersible's block** asks "a fainter red along the plate rims, the tail joints, the
-  rostrum and the claws". Those parts are unlit now, the rims and the claws in the pale edge
+What it changed in this file, settled with the acceptance:
+
+- **The Submersible's block** asked for "a fainter red along the plate rims, the tail joints,
+  the rostrum and the claws". Those parts are unlit, the rims and the claws in the pale edge
   and the rostrum in the shell, so its bow beam starts at its head light
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one.
-- **The Light Scout's reading** of 9 December has its plates "violet and trench chitin by
+- **The Light Scout's reading** of 9 December had its plates "violet and trench chitin by
   turns with red lips". Its lips are pale.
 - **Two hulls stand past the navy's panel band** (Block 2c, 1 to 3 m). The Submersible reads
   a median edge of 3.45 m over 64 panels and the Verger 3.60 m over 63. No panel was taken
@@ -1428,7 +1446,7 @@ Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet p
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
 and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
 hulls at 1.6–2.6 m, the structures at 2.6–7.1 — and the Submersible and the Verger over it
-since #2248 ([in development](#the-directorates-hull-finish--in-development-2248)); five Order hulls
+since [#2248](#the-directorates-hull-finish--spec-2248); five Order hulls
 (the Versicle at 1.5 m; the Reciter, the Responsory, the Antiphon and the Offertory at
 6.0–7.2 — the Responsory's block asks for fine ceramic panelling, so its 6.0, 6.4 until the
 facet pass thinned its rings, is a finding
@@ -1591,7 +1609,7 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   forward: four pairs put the aft waist on the band's 35 % ceiling, and limbs swept aft read
   as the Commune's trailing parts. "Nearly black, navigation marks only" is read as the glow
   band: three lamp domes are the only light, and the plates keep the navy's livery, violet
-  and trench chitin by turns with red lips.
+  and trench chitin by turns, with pale lips since #2248.
   The owner set six readings of the Cruiser the same day, with its lit sheet and floor test
   in hand ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its
   accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
@@ -1672,8 +1690,7 @@ clear of the shell and a claw laid forward from the elbow and in toward the
 hull. A spine on the crest of every plate and tail segment, leaning to port
 and to starboard by turns; marginal spines off the last plate and the tail
 at different stations each side; a pressure keel under the carapace. Dim
-red photophores, and a fainter red along the plate rims, the tail joints,
-the rostrum and the claws.
+red photophores; the plate rims and the claws in pale horn, unlit.
 ```
 
 The block pairs the kind with the Directorate, and every navy fields it, composing the plan

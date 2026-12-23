@@ -5,7 +5,7 @@
 last, and picked the third: "Lapped shells. 2's finish, and all 14 hulls reshaped". It is
 built in two steps, the finish on every hull and then the shapes, so there are two targets.
 
-Step 1, the finish, is built: [step-1](step-1/README.md).
+Step 1, the finish, is built and accepted: [step-1](step-1/README.md).
 
 ## The targets
 

@@ -3,10 +3,10 @@
 All fourteen hulls of the navy in one finish, built to
 [target-finish.png](../target-finish.png)
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 Their shapes are step 2.
 
-**[The GTX 1070's frames](#on-the-gtx-1070) are the ones offered for acceptance.** A software
+**The owner accepted it on 23 December 2026, on [the GTX 1070's frames](#on-the-gtx-1070).** A software
 rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 ## Beside the target
@@ -139,7 +139,7 @@ Each figure is the plan the lip shows from above.
 - **Broken ones.** The Harvester's second and third show either side of its cargo, and the
   Precentor's second as two scraps beside its dome.
 - **Panels.** The Submersible and the Verger stand past the navy's 1 to 3 m, at 3.45 and 3.60
-  ([asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+  ([asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 - **The Thurible's starboard claw.** The root of one finger pokes through the hand.
 
 ## Taking the frames

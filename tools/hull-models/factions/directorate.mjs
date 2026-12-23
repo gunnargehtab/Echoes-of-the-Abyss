@@ -317,8 +317,10 @@ export const ink = {
   floodlightHot: (intensity = 1) =>
     lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
 
-  // --- The hulls' own (#2248, in development until the owner accepts it): a
-  // dark shell in two of the navy's tokens, and a pale edge outside them. The
+  // --- The hulls' own (#2248): a dark shell in two of the navy's tokens, and a
+  // pale edge outside them. SPEC since the owner accepted them on 23 December
+  // 2026: docs/asset-prompts-3d.md, "The Directorate's hull finish", prints each
+  // number, and test/finish.test.mjs holds the two together. The
   // three names took over from two finishes this navy wore side by side. Nine
   // hulls were clad in `chitin_violet` and `chitin_red`, and the four shared
   // kinds and the Submersible in names of an earlier pass (#649):
@@ -365,8 +367,8 @@ export const ink = {
 };
 
 /**
- * The hulls' shell in relief, worn at the High graphics quality (#2248, in
- * development until the owner accepts it; surface.mjs draws it, surfaces.mjs
+ * The hulls' shell in relief, worn at the High graphics quality (#2248, SPEC
+ * with the finish it is worn in; surface.mjs draws it, surfaces.mjs
  * writes it into the client's assets, and docs/art-direction.md, "A navy's
  * surface", says how a hull wears one without a layout). One image for both
  * shells, because they are one skin: the plates of a hull line up rib for rib.
@@ -998,7 +1000,7 @@ export function dorsalSpines(root, black, { spines, r = 0.7, rake = -0.3, facets
  * The strength a pad's light is drawn up to when it is split into points. A
  * lamp rests at white along the navy's glow from 1.86 (glow.ts `lampCoreRest`,
  * `#C2465E` at 0.539 in its brightest channel), so a point at 1.7 is within a
- * tenth of as bright as one can be.
+ * tenth of as bright as one can be. SPEC, as the three points are (#2248).
  */
 const POINT_STRENGTH = 1.7;
 

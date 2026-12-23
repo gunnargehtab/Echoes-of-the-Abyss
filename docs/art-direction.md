@@ -679,10 +679,10 @@ for "growth rings and living bioluminescent veins"
 ([asset-prompts-3d.md](asset-prompts-3d.md)); these veins are relief and emit nothing.
 Their heights are in the table, in metres.
 
-*The Directorate's is in development
+*The Directorate's was accepted on 23 December 2026, on the named GPU's frames
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
-[issue-2248](screenshots/issue-2248/README.md)), and its table's numbers are TUNABLE until
-the owner accepts the hulls that wear it.* It is a beetle's wing-case, the insect half of a
+[issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)), and its numbers are
+SPEC, printed with the finish it is worn with.* It is a beetle's wing-case, the insect half of a
 block that asks for "insectoid, segmented crustacean forms": four low ribs a tile along the
 keel, the ground between two of them scored once down its middle, and a rank of pits either
 side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
@@ -690,7 +690,7 @@ one of a rank a rib's pitch apart, no taller than the next, so a flank shows rib
 axis as it does above and below it. One image serves both of the hulls' shells, `shell_violet` and
 `shell_black`, which are one skin in two colours. The structures wear none, and the finish it
 is worn with moves both qualities
-([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
 How far the client leans them is SPEC, promoted on 19 November 2026 with the owner's
 acceptance, at the values the accepted frames were taken with.

@@ -797,7 +797,7 @@ is not capped, as no High texture is. It is reported here: one image a navy mate
 a second for the flank of a pattern that draws along its own centreline. The Commune's
 hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as three
 uploads them with their mipmaps, once the navy's models have loaded at High. The
-Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
+Directorate's is one at 512² for both its shells, **1.33 MiB** (#2248). It
 adds three taps a clad fragment, which are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
 ([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)).
