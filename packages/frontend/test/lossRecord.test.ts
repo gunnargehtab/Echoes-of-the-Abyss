@@ -68,11 +68,11 @@ async function boot() {
       const { minimapOverlayG } = chart as unknown as { minimapOverlayG: Graphics };
       return minimapOverlayG.context.instructions.flatMap((instruction) => {
         if (instruction.action !== 'stroke') return [];
-        type Step = { action: string; data: [number, number] };
+        type Step = { action: string; data: number[] };
         const steps = (instruction.data as { path: { instructions: Step[] } }).path.instructions;
         if (steps.map(({ action }) => action).join() !== 'moveTo,lineTo,moveTo,lineTo') return [];
         const [from, to] = [steps[0]!.data, steps[1]!.data];
-        return [[(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]];
+        return [[(from[0]! + to[0]!) / 2, (from[1]! + to[1]!) / 2]];
       });
     },
   };
