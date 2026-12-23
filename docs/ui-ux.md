@@ -1473,20 +1473,25 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | --- | --- |
 | Tier-1 thump — mono, centred, level-locked | Directionless haze drawn on the *listener's* position, and a contact-log row reading `bearing unknown` |
 | Tier-2 wash, panned at partial authority | Blurred blob at the reported position; log row carries bearing and approximate range |
-| Tier-3 faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
-| Tier-4 full drive loop | Resolved silhouette with heading; log row in threat colour |
-| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change |
+| Tier-3 voice half out from behind the water, and with §14's toggle on its faction drive signature | Faction-coloured mark with its glyph; log row names the faction and unit class |
+| Tier-4 voice with nothing in front of it | Resolved silhouette with heading; log row in threat colour |
+| **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo (#2229) |
+| A first thump struck harder than the rest — a contact that is news | The mark fading in, and the log row for the detection |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
+| The water itself — a noise floor for the biomes around the camera | The biome tint of that ground |
 | Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`) |
 | The world bus giving way to your own noise | `– masking` beside that label: you are drowning yourself out, and it says so |
+| Hull creaks, cavitation and rattle | The same band label: `HULL CREAK`, `FULL PLANT` |
 | Silent Running's inversion — the world opening up | `SILENT RUNNING – open`, and the dimmed hulls already drawn for the mode |
+| The world swelling for three seconds as one hull goes quiet | That hull dimming |
 | **Exposure strike** — you have been lit | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
-| Being tracked, continuously | `TRACKED ×n` in the top bar — how well you are seen, never by whom |
 | Breaking silence to fire | An expanding ring on the hull that broke it, so the player knows *which* one gave the ambush away |
-| Active sonar transmit and its returns | The ping wavefront already drawn, expanding on the same clock |
+| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95, and each contact it found closing its brackets on its own echo. The wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is not drawn yet (#2237) |
+| A picket's own ping, small and unanswered | The same collar, at 80 |
+| Your own guns | The muzzle flash and the hull's collar |
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
 | Industrial hum in the mix | The same stain in a cooler colour and a wider radius, so an economy reads differently from a fight at a glance |
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |

@@ -92,16 +92,16 @@ tools/render-stack #974's audit and camera pairs, kept runnable rather than quot
                    its cost, and its pixels recomputed (#1003). framediff.mjs is dev-loop's
                    pair, floor and edge reader (#1952), tested by npm run test:render-stack.
 tools/audio-meter  What the mix measures, rather than what it was meant to.
-                   meter.mjs bundles the production audio classes, renders one
-                   layer at a time through Chromium's OfflineAudioContext, and
-                   reads the samples back with Node: loudness.mjs is ITU-R
-                   BS.1770-4 integrated LUFS and true peak, spectrum.mjs the
-                   band split that says where a layer's energy sits. Not an npm
-                   workspace and not a gate — it needs a browser, and a level is
-                   a judgement a number informs rather than settles. Readings
-                   are taken at the bus, before MASTER_GAIN, because a figure at
-                   the output says the mix is hot and a figure at the bus says
-                   which layer made it hot (#663).
+                   meter.mjs boots the production AudioEngine on an offline
+                   context in Chromium and ticks it as it renders (probe.mjs, a
+                   script a case), then reads the samples in Node: loudness.mjs
+                   is ITU-R BS.1770-4 integrated LUFS, the loudest 400 ms and
+                   true peak, spectrum.mjs the band split. A case leaves one bus
+                   up, to say which layer made the mix hot (#663), or all of
+                   them; --profile plays it as a phone does. The engine and not
+                   voices of its own, which measured a mix nobody heard (#2229).
+                   Not a workspace or a gate: it needs a browser, and a level is
+                   a judgement a number informs rather than settles.
 tools/invariants   check.mjs reads docs/invariants.md's table and asserts that
                    every holder it names still resolves — the file is there and
                    the quoted test name is still in it, matched against the file

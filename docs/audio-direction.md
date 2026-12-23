@@ -31,6 +31,8 @@ The Echo Layer ticks at **5 Hz** ([tech-stack.md](tech-stack.md)), so a detectio
 
 The fade-in is not decoration; it is the budget that keeps the precedence law true on every machine. A mark that pops instantly races the audio device's own output latency and will sometimes win.
 
+**Several arrivals are said in turn** (#2229). A ping, or a match's first snapshot, resolves everything on one tick, and struck together seven contacts were one blow, louder than the exposure strike that §5 keeps for the loudest thing in the game. So the one worth most is heard inside the 30 ms and the rest follow 50 ms apart. A full bus of them (§12) is through before the last minimap mark has reached full opacity.
+
 **Failure mode this prevents:** if the eye leads, players stop listening within one match, the mix becomes ambience, and the Echo Layer degrades into a conventional fog-of-war with a nice soundtrack.
 
 ---
@@ -46,17 +48,33 @@ Each tier gets a **voice** — a looping or one-shot sound bound to that contact
 | **3 — Classification** | Drive signature of the unit's family (§8), still lightly veiled | Full azimuth, distance-filtered | Reveal health or exact position |
 | **4 — Track** | Full drive loop, cavitation detail, and a single short lock tone on acquisition | Full azimuth and distance, matched to the rendered position | Sustain the lock tone — it fires once |
 
+### A thump is an event
+
+The voice of Tier 1 and Tier 2 is a thump with water either side of it: under half a second of pressure, and next to nothing until the next one. It was built as a tone, held for as long as the contact was tracked and wobbling by 3 dB, and seven of those are a chord of hum. *Hum* is the word the mix was reported in from a phone, three times (#663, #2229).
+
+With §8's families switched off, which is how the game ships, the same thump carries every tier, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash. Tier 3 lifts half the veil off the two of them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
+
+**The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5).
+
+### News
+
+A contact is **news** when it is first heard, when it is resolved further than it ever has been, and when it is heard again after ten seconds of fading. It stays news for two and a half. News is what takes a voice from something else (§12), what the score, the water and a line give way to (§10, §13), and what is struck harder.
+
+Being *tracked* is not news, and three rules had treated it as though it were. A skirmish tracks some twenty contacts from its first minutes to its last, most of them creatures, so whatever gave way for as long as one was tracked had given way for good: counted, the score was 20 dB down, the water 10 and the crew 5 in 99 ticks of every hundred (#2229).
+
 ### Panning is information
 
-This is the rule the whole section exists to protect. Stereo position is the player's ear reporting a bearing, and at Tier 1 the server has not given them one. A Tier-1 voice is therefore **mono, centred, and level-locked**, and it is the only sound in the game with that treatment — which makes it instantly identifiable as *"something is out there and I do not know where."*
+This is the rule the whole section exists to protect. Stereo position is the player's ear reporting a bearing, and at Tier 1 the server has not given them one. A Tier-1 voice is therefore **mono, centred, and level-locked**, and it is the only thing outside your own hull with that treatment: the water, the residue, the crystal and the score all have width (§6, §9, §10). That is what makes it instantly identifiable as *"something is out there and I do not know where."*
 
 **The ear faces the way the camera faces.** The right ear is the screen's right, not world east, so a sound is heard on the side its contact, flash or line is drawn, however the camera is turned ([free-camera.md](free-camera.md) §4). Every pan in the mix used to be measured from world east, which matched the screen only with the camera facing the top of the map: turned round, a contact drawn on the left sounded on the right (#1324).
+
+**A sound is placed by how far across the picture it is drawn**, and not merely by which side. The ear is over the camera's focus, raised by a third of the camera's distance from it. On the ground, where it used to be, a direction is all or nothing: the contact a player had just centred was hard in one ear, and five metres across the middle of the screen swung it to the other (#2229). A contact, its echo and its lock are placed by the one rule, so they are never in two places.
 
 ### Decay
 
 Ghost markers decay over 20 s. Their voices decay with them: level falls on the same curve as marker alpha, and the loop's period lengthens by up to 40% so a fading contact audibly slows rather than simply thinning. Contacts refreshed by a new detection snap back to full level in 80 ms — the return of a sound that was dying is itself a warning.
 
-**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, and the residue beds begin §6's slow fade, rather than holding their last level. A snapshot can follow the result — the deciding tick's, after every mission result and after a skirmish result reached on an Echo tick: the chart draws it, and the mix lets it go. The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back whatever the chart still tracks, and a rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
+**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid and the score go with them. All three follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot can follow the result — the deciding tick's, after every mission result and after a skirmish result reached on an Echo tick: the chart draws it, and the mix lets it go. The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
 
 ---
 
@@ -73,7 +91,13 @@ The SIG meter ([ui-ux.md](ui-ux.md) §3) is the readout. The **self-noise bed** 
 
 **Being loud makes you deaf.** This is not a simulated hydrophone limitation applied to detection maths — detection is unaffected — it is a mix behaviour that makes the cost of noise felt before it is understood. A player at SIG 80 is, correctly, having trouble hearing.
 
-Silent Running inverts it: the self bus drops **−18 dB** over 600 ms and the world bus opens **+6 dB**. The world gets louder because you got quieter, and the first time a player toggles it the map audibly fills with things that were always there. That moment is the sales pitch for the entire system.
+Each row is made of what it names, so a player hears which band they are in and not only how loud they are. The creaks stop when anything starts, the drive's tone is absent below 16 because it *enters*, and the machinery's strokes, the cavitation and the rattle each arrive with their row (#2229).
+
+**A band is entered at once and left after a second and a half.** SIG is a maximum over a fleet that starts, stops and fires, so it stands on an edge as often as inside a band, and the plant, the water and the score changed with it up to five times a second. The HUD's label keeps to the number.
+
+Silent Running inverts it: the plant drops to **−18 dB** over 600 ms, 19 dB under full plant and 3 under a hull at rest, and the world bus opens **+6 dB**. The world gets louder because you got quieter, and the first time a player toggles it the map audibly fills with things that were always there (§9, "The water itself"). That moment is the sales pitch for the entire system.
+
+**A hull going quiet is heard whatever the rest are doing** (#2229). The inversion belongs to a force that is quiet all together, so that the plant, the HUD and the score agree about it, and in eighty thousand counted ticks of skirmish that never once happened: something is always harvesting. So one hull going quiet swells the world bus by the same 6 dB for three seconds, and then the mix agrees with the HUD again. Quiet is running silent, or having no drive on at all. Cutting the drive ends the silent running, and a fleet that went that step further used to hear the ocean close.
 
 ### The Lid — sour exposure
 
@@ -108,8 +132,16 @@ So the register is claimed here: **sour descends** — the bite falls, the textu
 The ping is the game's signature decision ([systems-echo.md](systems-echo.md) §5) and it needs **three distinct audio events**, none of which may be confused for another.
 
 - **Transmit** — a 1.5 s outgoing sweep, dry, loud, unmistakably *yours*. It is a commitment sound: it must feel like slamming a door.
-- **Return** — echoes arriving over the following 3 s, ordered by range so near contacts return first. The player literally hears the sweep resolve the map. In a **Resonance Field** the returns arrive from wrong bearings and one to three of them are false ([environments.md](environments.md)) — audibly wrong, so the terrain teaches its own rule. Both are *sent*, not synthesised: the server reports the scattered bearing and the phantom as contacts ([systems-echo.md](systems-echo.md) §3, "Scattered water"), so the mix renders them exactly as it renders a true return and has nothing to add.
+- **Return** — echoes arriving over the following 3 s, ordered by range so near contacts return first. The player literally hears the sweep resolve the map. Each comes back when its *range* says, 0.6 s after the transmission for a contact alongside and 3 s for one at the edge of the reveal, whatever else was found: spread against the furthest, a lone contact answered at three seconds from 850 m and from 50 (#2229). Only what the ping found answers. A track still fading on the chart and gone from the water says nothing, which is usually what the ping was asking. In a **Resonance Field** the returns arrive from wrong bearings and one to three of them are false ([environments.md](environments.md)) — audibly wrong, so the terrain teaches its own rule. Both are *sent*, not synthesised: the server reports the scattered bearing and the phantom as contacts ([systems-echo.md](systems-echo.md) §3, "Scattered water"), so the mix renders them exactly as it renders a true return and has nothing to add.
 - **Exposure** — what an *enemy* ping sounds like when it resolves you: a hard, close, panned strike, followed by a two-second tail. There is no visual equivalent that arrives sooner. **If you have been lit, you know.** A hull is lit by the transmission's first pass, the pulse going out: one that sails into the radius later in the same ping is resolved by the pinger like any other but told nothing, since the pass on which it crosses the published radius would place the pinger (#1300).
+
+What waits for an echo is the echo, and the lock that comes with it. The contact's own voice opens inside §2's 30 ms, as every contact's does.
+
+**A ping nobody ordered is not the player's ping.** A picket's own set goes round with nobody at the button ([systems-echo.md](systems-echo.md) §5), for as long as the picket lives, and the commander's cue for each would teach the commander to stop hearing their own. It has a small sound of its own, claims no rung and is not answered: what it finds is news like anything else.
+
+**Your guns.** The player's own guns are heard through the hull, low, round and short, under everything above. They are noise you are making, which §1's third law says you must hear, and they are not news, so nothing gives way to them. Shots inside 0.45 s of each other are one sound, and a heavier one.
+
+**One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence or bite within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The log keeps a row for each.
 
 Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that plays before any fauna contact resolves — the only sound in the game that means *you have made a mistake that is now coming.*
 
@@ -128,12 +160,17 @@ Echo Marks are residue, not presence ([systems-echo.md](systems-echo.md) §7), a
 | Battle site | Overlapping metallic decay, no strikes | ~90 s |
 | Destroyed structure | Slow settling groan, descending | ~3 min |
 | Industrial hum | Steady, tonal, unhurried — the sound of someone else's economy | Slow decay |
+| Torpedo wake | Churned water closing: bright, wide, and no note in it at all | ~45 s |
 
 If a player can mistake a mark for a contact, the mark is mixed wrong. If a player can mistake a mark for *nothing*, it is mixed wrong in the other direction, and the scouting economy dies.
 
-**Implemented as three continuous beds, one per mark kind, rather than a voice per mark.** A voice per mark would have onsets, and an onset is a transient: the moment a scout drifted into range of a ninety-second-old battle site, the mix would announce it like a detection. The past does not announce itself. Each bed's level follows the summed intensity of that kind of residue the player can currently read, saturating rather than adding linearly, on a ramp far too slow to be heard as an attack.
+**Implemented as four continuous beds, one per mark kind, rather than a voice per mark.** A voice per mark would have onsets, and an onset is a transient: the moment a scout drifted into range of a ninety-second-old battle site, the mix would announce it like a detection. The past does not announce itself. Each bed's level follows the summed intensity of that kind of residue the player can currently read, saturating rather than adding linearly, on a ramp far too slow to be heard as an attack.
 
 The beds ride the **world** bus, not the contact bus. Residue is the environment remembering, not a detection — which also means §4's own-noise attenuation makes a loud player deaf to the past exactly as it does to the present. They carry no pan: a bed that panned would claim a bearing the mark layer never resolved. Where residue *is* lives on the screen, which is where [ui-ux.md](ui-ux.md) §11 wants it.
+
+**The 6 dB is held by the beds' own ceiling**, and where it is hardest to keep: against one contact's thump, in Silent Running, with this bus 6 dB up. It used to be kept with the help of the duck a contact put on the water, which held only while anything tracked was a duck (§3, "News").
+
+**The player's own depot is not in the hum** (#2229). A depot hums at every delivery, the listener nearest it is the player whose depot it is, and a mark carries no owner ([systems-echo.md](systems-echo.md) §7), so most of the hum anybody heard, 79 to 100% of it by seat in counted skirmishes, was the one economy they need no telling about. A hum within a mark's reach of somewhere the player's haulers unload is left to its stain on the chart.
 
 ---
 
@@ -203,9 +240,42 @@ PropagationFactor is a number in the detection maths and a **DSP chain** in the 
 | Coral Ruins | 0.8 occluded | Hard occlusion behind geometry | Strong early reflections | Acoustic shadows are sharp — one step sideways restores a contact |
 | Thermocline boundary | 0.3 across / 1.2 along | Heavy low-pass across the layer | — | Crossing it is a *whoomp*: the map changes state in the mix |
 
+### The water itself
+
+The table is what a biome does to a *contact*. What a biome sounds like with nothing in it was
+digital silence, until #2229: §12 has always drawn the world bus as the ocean's, and in open water
+with no residue about there was nothing on it, so §4's best moment opened a bus by 6 dB onto
+nothing. A vent could be heard not to hear only once something in it had been heard.
+
+So each biome has a noise floor, and what plays is the mix of them that stands within a kilometre
+of the ear.
+
+| Water | What it is |
+| --- | --- |
+| Open mid-water | The reference. Slow, dull and mostly distance, with a current wandering through it |
+| Thermal Vein | A roar, **+12 dB** over open water, and torn rather than moved. This is the table's own figure: masking is audible as masking |
+| Kelp Forest | Close and dead, with no top at all, and the whole of it leaning one way and then the other as the strands do |
+| Abyssal Trench | The lowest and the quietest, turning over about four times a minute |
+| Resonance Field | Thin, through a comb whose teeth stand on the crystal's root and fifth (below), and quiet, because the crystal is the sound here |
+| Coral Ruins | Hollow: water among standing walls, with the first reflection still in it |
+
+Four rules keep it from being mistaken for anything:
+
+- **It stays out of 40–160 Hz**, which §10 gives to contacts for good. A noise floor in that band
+  would be the mix masking its own primary channel.
+- **It has no onsets and no period.** Whatever moves in it moves on a random walk. A swell arrives
+  the way weather does, and an ocean with a beat would be a Consortium hull (§8).
+- **It is wide and nowhere.** Each ear is given noise of its own, which has no direction to hear.
+  A pan would be a bearing nobody resolved.
+- **It says only what the chart does.** The shares are the public terrain around the ear.
+
+It rides the world bus, so everything the bus does reaches it: your own noise drowns it (§4), news
+hushes it (§13), and going quiet brings it up. Open water stands a little under a hull at rest and
+well over one running silent. That crossing is the whole of what its level is for.
+
 ### Tuned water — the Fields' bed
 
-The table above is six colours. Every row of it changes how a contact *sounds*, and not one of
+The table at the head of this section is six colours. Every row of it changes how a contact *sounds*, and not one of
 them has a pitch in it, because a colour cannot be out of tune.
 
 The Resonance Fields are the exception, and they are the first water in the bible that is. Crystal
@@ -237,14 +307,17 @@ the Knights. **The one cost is that the bed shares the register the in-game scor
 leaves the fifth alone, and the root and third with it, in the same way it already leaves the
 contact band alone (§10, "The score").
 
-**Level.** The bed's ceiling is 6 dB under the mark bed, which §6 already put 6 dB under the live
-contact bus. So the water sits 12 dB under the contacts it carries and 6 dB under the memory of
-them, which is the right order — the ocean is the least urgent true thing in the mix, and it is
-still true. It rides the **world bus** beside the residue, so §2's chain ducks it under a contact,
+**Level.** The bed sits 12 dB under the contact it carries and no louder than the memory of one
+(§6), which is the right order — the ocean is the least urgent true thing in the mix, and it is
+still true. Those are loudnesses, read off rendered audio (§12). They used to be gains, halved from
+the residue's, and a gain on two pure tones is not to be compared with one on a band of noise: full
+crystal came out level with a contact, over it under Silent Running, and 17 dB over the residue
+(#2229). It rides the **world bus** beside the residue, so §2's chain ducks it under a contact,
 under the self bus and under a line of speech, and §4's own-noise attenuation makes a loud player
 deaf to the crystal exactly as it makes them deaf to the past. It never pans: the Fields are
 "diffuse, unlocatable" by the table above, and a bed that panned would claim a direction the water
-is defined by not having.
+is defined by not having. It has width instead, and that is where its unrest is: each note holds
+still in the middle, with a fainter copy at either side that wanders four cents.
 
 **The chord, and how the mix finds a chapter-house.** A chapter-house is cut into the formation
 that stands proudest of its slope, so the third arrives where the ground *rises*: measured against
@@ -284,6 +357,17 @@ corridor's fifth flat, twelve cents at the crossing and widening to fifty (a qua
   stops agreeing with it, so what is actually heard is the *beat* between the two, widening as the
   node falls. It is a slide rather than a step: §8 wants the line heard failing, and a step would
   report a threshold instead.
+- **A line that is failing brings the note it is failing** (#2229). The flat is heard as a beat
+  against a fifth that is true, and off crystal, which is most water, there was none: the warning
+  was a slow slide with nothing to judge it by. In crystal it was the other way about. The canyon's
+  whole fifth swayed, so a line in perfect health beat against it as deeply as a dying one. Now the
+  middle of every note is still, a whole line does not beat, and a failing one does anywhere.
+
+**Of several lines, the loudest at the ear is the one voiced, and a failing one counts for four
+times what it is heard at.** The question the sound answers is whether a line is failing, so a
+failure is heard over a whole line that is nearer. It has to be able to be heard, though: the
+flattest used to win outright, and one with a scratch on it at the edge of earshot silenced the
+one beside the player.
 
 **Who hears it.** The owner always, off their own `OwnStructure.hp`. Anyone else at **Tier 4 and
 not before** — a track is the tier that carries hull, so it is the tier at which somebody else's
@@ -326,7 +410,7 @@ audible has a caption that arrives with it.
 The score is dread, not action, and it is subordinate to information. Rules:
 
 - Music occupies **above 800 Hz and below 40 Hz**. The 40–160 Hz contact band belongs to contacts, permanently.
-- The music bus is side-chained to the contact bus at a 4:1 ratio, 40 ms attack. A new contact ducks the score. The score never ducks a contact.
+- The music bus gives way to the contact bus, by §13's table and on a 40 ms attack. A new contact ducks the score, once, and one already known does not (§3, "News"). The score never ducks a contact.
 - No stingers on detection. The contact voice is the stinger.
 - Combat does not trigger "combat music." Loudness does — the score follows the player's own SIG, which means the music swells when they are *exposed*, not when they are winning.
 
@@ -338,18 +422,24 @@ The score is the port's grammar played in the water: a pedal under 40 Hz, cold p
 
 | Band (§4) | Layers open | Partials it adds | Level of the open layers |
 | --- | --- | --- | --- |
-| Hull creak, ≤ 15 | 1 | The three lowest, long (3.0–6.0 s) | −6 dB |
-| Drive hum, ≤ 40 | 2 | One higher, a little shorter | −4 dB |
-| Machinery, ≤ 65 | 3 | One higher again | −2 dB |
+| Hull creak, ≤ 15 | 1 | The three lowest, long (3.0–6.0 s) | −8 dB |
+| Drive hum, ≤ 40 | 2 | One higher, a little shorter | −6 dB |
+| Machinery, ≤ 65 | 3 | One higher again | −3 dB |
 | Full plant, ≤ 100 | 4 | The top of the set, shortest (1.2–3.0 s) | 0 dB |
 
 So the swell is density, height and level together, and it is the player's own: the fleet's loudest **unit**, the figure §4's bed reads and the HUD has drawn since #623. It rises over about a second and falls back over about three, so a burst of speed is felt as a swell and its end as the swell taking its time to leave. The pedal rises with it, by less.
+
+The levels climb by 8 dB where they climbed by 6, because the plant climbs too. In the register the score sounds in, the plant's noise is 40 dB louder at SIG 80 than at SIG 10, and a partial that stood 35 dB clear of it at one stood 2 clear at the other: the music sank as it swelled (#2229). It may not follow the plant all the way up either, being subordinate to information. At full plant its loudest moment is under a contact's thump, on a phone as well.
+
+**It goes somewhere, and nobody can hum it** (#2229). Each 48 s phrase passes through four sonorities in an order of its own, twelve seconds of each with nothing new begun at the end, and none of the four is home. Every one has at least two notes the lowest layer can reach, because that layer is the whole score for a player who is barely audible, and something of it is always still in the water. Before that a quiet player had three notes for the length of a match, C under nearly all of it, and silences of up to 27 seconds that nobody would have heard as rest.
+
+**A partial is glass, and hangs.** It has its octave and its double octave, faintly, and two later, longer, quieter copies of itself, one to either side, each a few cents unsteady. The tail is written out rather than reverberated, so it is the same music on every launch. It is wide and not *over there*: a pan would be a bearing (§3). The port's partials are made the same way.
 
 **Under Silent Running only the pedal stays.** Every layer above 800 Hz closes on the world bus's own 0.6 s crossfade, and the pedal holds at its lowest level: a held breath. §4's inversion is the world getting louder because the player got quieter, and a score still drifting over the top of that moment would be the one thing in the mix not taking part in it. On a speaker that does not reach 31 Hz the held breath is silence, and §11's speaker profile does not change that: the pedal's only route to a phone is a harmonic series, and that series would land between 320 and 800 Hz, the register this section keeps music out of. So the score falls silent there, which still takes part in the moment (#1657).
 
 **It never touches the tuned bed.** §9's root, third and fifth (880, 1,100 and 1,320 Hz) are the Fields' own, and the score's partials stay at least 60 cents from each of them and from their octaves, on every map rather than only where crystal is in earshot: a score that changed key where the Fields begin would be a terrain readout. The set is a pentatonic on C and D with its A removed (1,046.5, 1,174.7, 1,396.9, 1,568, 2,093 and 2,349.3 Hz), which keeps the port's property of having no semitone to grind.
 
-**It starts when the server first describes the fleet.** The score is silent until the first own-force frame arrives, so the port's engine, which never receives one, never plays it, and nothing sounds in a match before the mix has a band to play. It rides the `music` bus, so the duck under a contact, the speech rung and the Music slider all reach it without the score knowing they exist. It is built at the unlock gesture and composed off the Echo tick, so a tick still builds no node.
+**It starts when the server first describes the fleet.** The score is silent until the first own-force frame arrives, so the port's engine, which never receives one, never plays it, and nothing sounds in a match before the mix has a band to play. It rides the `music` bus, so the duck under a contact, the speech rung and the Music slider all reach it without the score knowing they exist. It is built with the graph and composed off the Echo tick, a few seconds ahead of the clock, so a tick still builds no node.
 
 ### The port
 
@@ -359,7 +449,7 @@ The port's bed keeps every rule that is not about a match:
 
 | Rule | How the port keeps it |
 | --- | --- |
-| Above 800 Hz and below 40 Hz | A pedal at ~33 Hz and cold partials from 880 Hz up. Nothing between |
+| Above 800 Hz and below 40 Hz | A pedal at ~33 Hz and cold partials from 880 Hz up. Nothing between, and the weight of it is in the partials: the pedal had been 99.7% of what was played, on the first thing a player hears (#2229) |
 | The 40–160 Hz band belongs to contacts | Even here, where no contact is sounding. The port is where a player learns the vocabulary, and a menu that filled that band would spend itself teaching them to ignore the one the ocean speaks in |
 | No stingers | Nothing is triggered by anything. There is no event in a menu worth a sound the game has not already given a meaning |
 | Dread, not action | Sparse: one onset every two seconds or so, each lasting several, so the texture drifts rather than pulses. No melody — the port is a room, not a theme tune |
@@ -369,7 +459,7 @@ Two things it adds that the score does not. Onsets quantise to the 200 ms Echo g
 
 It plays on the same `music` bus the score will, which is how the Music slider and the master volume reach it without the bed knowing they exist — and it is the first thing in the game those sliders can be *heard* moving, which is the only way a volume control can honestly be judged.
 
-**The shell owns an AudioContext while it is on screen, and never at the same time as the match does.** A context is a device handle and browsers cap how many a page may hold open; the screen union in the shell makes the two mutually exclusive, and the menu's context is faded out and closed on the way into the water. Nothing plays before the first gesture — autoplay policy, and a game whose primary channel is audio cannot afford to look broken on its title screen.
+**The shell owns an AudioContext while it is on screen, and gives it up on the way into the water.** A context is a device handle and browsers cap how many a page may hold open; the screen union in the shell makes the two engines mutually exclusive, and the menu's is faded out and closed as the match opens its own. They overlap for the length of that fade, under half a second. The click that leaves the port is a gesture the match may use (§12), and the match has nothing to say until the room does. Leaving a match is the same the other way round. Nothing plays before the first gesture — autoplay policy, and a game whose primary channel is audio cannot afford to look broken on its title screen.
 
 ---
 
@@ -380,7 +470,7 @@ Because audio carries primary information, every audible fact **must** have a vi
 - **Contact log** — a running, timestamped text feed of every detection event, at the fidelity the player earned: `T+04:12 · HEARD · bearing unknown`. Specified in [ui-ux.md](ui-ux.md) §10.
 - **Visual-first preset** — inverts the precedence law: marks appear at ≤ 30 ms and audio follows. One toggle, no other behavioural change.
 - **Exposure indicator** — the "you have been pinged" cue also renders as a screen-edge flash on the bearing of the pinging emitter.
-- **Mono mode and HRTF off** — spatialisation is a rendering choice, never a source of information the mono mix lacks. Tier-2 bearing must remain readable in mono via the contact log and the minimap.
+- **Mono mode and HRTF off** — spatialisation is a rendering choice, never a source of information the mono mix lacks. Every sound with a position is placed in the middle, and the finished mix is folded to one channel, which is what reaches the sounds that have width instead (#2229). Tier-2 bearing must remain readable in mono via the contact log and the minimap.
 - **Independent buses** — contacts, self-noise, world, music, UI, each with its own slider. Contacts may be boosted to +12 dB above the reference mix.
 - **Speaker profile** — a compressed, small-speaker mix that preserves the 40–160 Hz contact band by adding harmonics rather than relying on fundamentals no laptop can reproduce. It carries that band, not the score's pedal below 40 Hz (§10). Built; see §12's scaffold status for what it measures and why it defaults on for a phone.
 
@@ -392,32 +482,47 @@ Because audio carries primary information, every audible fact **must** have a vi
 
 ```text
 AudioContext
-├── musicBus ──────────► compressor (sidechain from contactBus) ─┐
-├── worldBus  (ambience, biome beds, fauna) ─────────────────────┤
-├── contactBus ─────────────────────────────────────────────────┼─► master ─► destination
-│    └── per-contact voice: source → biomeFilter → panner → gain │
-├── speechBus (the hail and the murmur bed, §13) ───────────────┤
-├── selfBus   (own hull, drive, cavitation) ────────────────────┤
+├── musicBus  (the score, or the port's bed, §10) ──────────────┐
+├── worldBus  (the water, residue, crystal, §6 and §9) ─────────┤
+├── contactBus (hulls, creatures and ordnance, §3, §7) ─────────┼─► master ─► mono fold ─►
+│    └── per-contact voice: source → biomeFilter → panner → gain │     speaker profile (§11)
+├── speechBus (the hail and the murmur bed, §13) ───────────────┤      ─► ceiling ─► device
+├── selfBus   (own hull, drive, guns, sonar, §4 and §5) ────────┤
 └── uiBus     (the interface's notice and cues) ─────────────────┘
 ```
 
 | Constraint | Value | Reason |
 | --- | --- | --- |
-| Simultaneous contact voices | 24 | Beyond this the low band turns to mud and nothing is legible |
-| Voice stealing order | Lowest tier first, then oldest, then quietest | Never steal a Tier-4 track; it is the only exact information the player has |
+| Simultaneous contact voices | 8 | Beyond this the low band turns to mud and nothing is legible |
+| Who has one | News first (§3). Then what is there over the echo of what has gone, the higher tier, the newer, the louder | A first detection is the one thing the ear is owed that the eye has not got. A Tier-4 track gives its voice up only to news: it is the only exact information the player has, and it is on the screen |
 | Voice scheduling | Contact state on the 5 Hz Echo tick; a family's own event train on the audio clock | Contacts arrive on the tick, and anything smoother implies knowledge the server did not send. A mechanism's events are not that: they carry no server state, and holding them to the tick makes §8.1's faster families unrenderable — see below |
-| Audio thread budget | 1 ms per Echo tick on the main thread | The Echo Layer already owns 2 ms server-side; the client must not spend it again |
+| Main thread budget | 1 ms per Echo tick | The Echo Layer already owns 2 ms server-side; the client must not spend it again |
+| Audio thread budget | What nobody can hear is not rendered | A browser renders whatever is connected, at full price, at any gain, and this mix is mostly beds that are silent nearly all the time |
 | Format | Opus in WebM, AAC fallback | Browser coverage without shipping two full banks at full size |
 | Loudness target | −18 LUFS integrated, −1 dBTP | Headroom for the exposure cue, which is deliberately the loudest event in the game |
-| Tab blur | Suspend the context, hold state | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature |
+| Tab blur | Suspend the context, hold state, and play nothing that happened meanwhile | An unfocused tab that keeps emitting contact voices is a nuisance, not a feature, and one that saves them up is worse |
 
 **Determinism note:** audio is presentation only. No audio state may feed back into the simulation, and the mix must never be the reason two clients disagree.
 
 ### Scaffold status
 
-The engine exists (`packages/frontend/src/audio/`): the bus graph above, the 24-voice
-contact budget with its stealing policy, tick-aligned contact state, tab-blur suspend, and
-the first-gesture unlock.
+The engine exists (`packages/frontend/src/audio/`): the bus graph above, the contact budget and
+its order, tick-aligned contact state, tab-blur suspend, and the unlock.
+
+**Getting the device, and getting it back** (#2229). A browser opens an AudioContext only for a
+page its player has touched, and with a finger the press is not what counts: the release is. Both
+engines listened for one press and then stopped listening, so on a phone the port was silent for
+the whole of a first visit. Every gesture is offered now, until the device runs and again whenever
+it stops, because a call or another app can take a running one away and nothing announces that it
+may be had back (`unlock.ts`). A page already touched is not asked to be touched again. The click
+that opened a match is over before the match is on screen, and waiting for the next one left a
+player who sat and listened to a mission with nothing to listen to.
+
+**A stopped clock is given nothing to play** (#2229). A hidden tab suspends the context and the
+snapshots keep coming, and everything placed on a clock that is not moving lands on one instant: a
+player who looked away for two minutes came back to every strike, blow and line of them at once,
+11 dB over the battle they had left. What is state, the next snapshot describes again. What was an
+event is in the log, which is where §11 says to find it.
 
 **What the tick aligns, and what it does not** (#731). A contact's *state* arrives on the
 Echo tick and is applied there — tier, bearing, range, freshness — because that is when the
@@ -437,131 +542,87 @@ did not: its rate and its strength are the clock and the family's own row, and t
 of it that is server state — §3's decay, which lengthens a fading contact's period — is
 read off the freshness the tick delivered and changes only when that does. The distinction is the one this table's reason column was
 always making; it is written out here because the row's short form read as a ban on
-sub-tick scheduling of any kind, and three files' comments had taken it that way.
+sub-tick scheduling of any kind, and three files' comments had taken it that way. The plant's strokes and the
+Lid's pulse are placed the same way (#2229): struck when a tick noticed they were due, 2.2 strokes
+a second rendered as 1.67 and 3.4 as 2.5, so the machine ran at a rate of the snapshot's.
 
-The **-1 dBTP ceiling in the table above is now held by the graph** rather than assumed of
-the material. It has to be: the buses are summed, the world bus doubles under Silent
-Running, the contact trim may add 12 dB, and the exposure strike is meant to be the loudest
-event in the game — all correct on their own, and together they reached 1.85, or 5.3 dB past
-full scale, which the device turned into broadband distortion. The last node before the
-output is a soft-clip curve that is exactly transparent below 0.6 and asymptotic to -1 dBTP
-above it. Deliberately *not* a compressor: Chromium's `DynamicsCompressorNode` applies an
-internal makeup gain of 3-7 dB depending on threshold, which would move the integrated
-target by an amount no other engine need match.
+The **-1 dBTP ceiling in the table above is held by the graph** rather than assumed of the
+material. It has to be: the buses are summed, the world bus doubles under Silent Running, the
+contact trim may add 12 dB, and the exposure strike is meant to be the loudest event in the game —
+all correct on their own, and together they reached 1.85, or 5.3 dB past full scale, which the
+device turned into broadband distortion. The last node before the output is a soft-clip curve that
+is exactly transparent below 0.6 and asymptotic to -1.4 dB above it, which leaves the true peak
+under -1 once the shaper's own oversampling filter has rung past the curve. Deliberately *not* a
+compressor: Chromium's `DynamicsCompressorNode` applies an internal makeup gain of 3-7 dB
+depending on threshold, which would move the integrated target by an amount no other engine need
+match.
 
-The **`contact` row of §13's duck table is now reachable**, and until #707 it was not. The
-row was transcribed into `precedence.ts` correctly and applied to nothing: the engine folded
-only the self mixer's cue and a line being spoken, so no code path ever named `contact` as
-the loudest rung and a live contact ducked neither the water, nor the speaker, nor the score.
-Half of §2's chain was decorative. The contact mixer now claims the rung for exactly as long
-as a voice is on the bus — §3 binds a voice to a contact for as long as it is tracked, and
-§13's table is headed *while this sounds*, so for a looping voice the row applies
-continuously rather than as a transient.
+**What the mix measures.** `tools/audio-meter` boots the production engine on an offline context,
+ticks it as it renders, and reads the samples back to ITU-R BS.1770-4 with one bus up at a time,
+or all of them. A ceiling is a promise about the loudest instant; a player reaching for the volume
+control is answering the other twenty minutes, and nothing in the repository could read that
+number back until #663. It had then built its contact voices itself, with §8's families on and a
+tick apart, so the figures it recorded for the reported scene were of one no player had been
+played (#2229). Through the engine that ships, in LUFS at the output:
 
-What made that worth fixing over merely recording is §6's margin, which it was silently
-breaking. Residue is required to sit "always at least 6 dB below the live contact bus", and
-both `markBed.ts`'s ceiling and `tunedBed.ts`'s build on that figure — but §4's inversion
-multiplies the world bus by 1.995 under Silent Running, and the contact duck that pays for
-that was the unreachable one. Measured against the contact bus's one-voice reference, the
-residue bed at its ceiling sat **3.4 dB under** it instead of 6, and at full mark intensity
-with four contacts on the scope it came within 1.3 dB — which is §6's own named failure,
-"if a player can mistake a mark for a contact, the mark is mixed wrong". The residue most
-likely to be mistaken for one is the player's own depot: an industrial hum is written on
-every delivery, marks carry no owner by design ([systems-echo.md](systems-echo.md) §7), and
-so running silent made a player's own economy 6 dB louder in their own ears. The duck
-restores the margin without touching §4's inversion, which is a *ratio* and survives
-multiplication: going quiet still opens the water by the full 6 dB.
+| | Integrated | Loudest 400 ms | The same, on a phone (§11) |
+| --- | --- | --- | --- |
+| Exposure strike | | -14.5 | -24.9 |
+| Breaking silence | | -17.3 | -25.4 |
+| Ping | | -18.4 | -26.1 |
+| A blow | | -20.3 | -28.8 |
+| One contact, Tier 2 | -27.4 | -21.7 | -31.3 |
+| One own gun | | -25.9 | -36.8 |
+| Plant, hull creak to full plant | -39, -33, -28, -23 | | -49, -46, -40, -32 |
+| Plant, running silent | -42 | | -52 |
+| Open water, and in Silent Running | -41, -35 | | -46, -43 |
+| Residue at its ceiling, in Silent Running | -30 to -34 | -28 to -31 | -39 to -42 |
+| Score, hull creak to full plant | -43, -41, -36, -33 | -36 to -27 | -49, -46, -42, -38 |
+| #663's scene at SIG 35, and at SIG 80 | -22, -20 | -15, -14 | -30, -28 |
 
-Whether the owner's own hum should reach their own mark bed at all is a separate question
-this does not answer — the ownerless mark is what makes the scouting economy work, and the
-margin now holds whenever a contact is live, which may be the whole of it.
+The phone column is the loudest 400 ms for what happens once and the integrated figure for what
+goes on. Two runs agree to about half a decibel, since the noise in the mix is not the same noise.
+Two of these are rules and not readings. The exposure strike is the loudest thing that happens, on
+either output. It had been 10 dB under a broken silence: its strike was an exponential ramp down
+to nearly nothing, which falls 80 dB in the time it is given and so is 20 dB gone a quarter of the
+way through. And a scene with everything in it at once, contacts boosted by 12 dB, peaks at
+-1.1 dBTP.
 
-The **integrated half of that target is now measured** rather than assumed, which is what
-finally named the fault the ceiling could not reach. `tools/audio-meter` renders the
-production audio classes through an offline Web Audio engine and meters the samples to
-ITU-R BS.1770-4, per layer, at the bus. A ceiling is a promise about the loudest instant; a
-player reaching for the volume control is responding to the other twenty minutes, and
-nothing in the repository could read that number back.
+**The low band is spent where it can be heard.** The plant's fundamental is 44 Hz, and a phone
+speaker radiates nothing there. It answers with cone excursion, which comes back as
+intermodulation across the bands that do carry information, and a K-weighted meter calls the
+result quiet. So the tone's level is up its own harmonic series, where a small speaker is
+efficient and the ear puts back the fundamental it was not sent, and the self bus, alone, is
+high-passed at 60 Hz (#663). This does not spend §4's reservation of the low band for a crush
+cue: what is removed is below the plant's fundamental, where nothing is authored. The contact bus
+keeps its bottom octave, because §11 pins the contact band at 40-160 Hz and a filter there would
+delete the information the mix exists to deliver. §3's thump is voiced through its series for the
+same reason. The series is identical for every unclassified contact, which is the tier rule
+restated rather than bent.
 
-What it found was two faults, and both of them were the mix being authored on a desk and
-played on a phone.
+**The contact bus holds a constant power** as voices arrive: one over the root of what they cost,
+which is the sum law for sources out of phase (#663). They simply summed before that, and seven
+peaked at +1.7 dBFS. What a voice costs is what it puts out and not that it exists (#2229). A
+thump sounds for a quarter of its period and an echo fades to nothing, and counting each as one
+turned a live contact down 9 dB under eight echoes of things that had left. Every voice scales
+together, so nothing about which contact is louder than which changes. For the law to be true they
+have to *be* out of phase: each starts at its own point in its cycle and stands a few cents off
+the rest, where five tracks found on consecutive ticks had cancelled to 17 dB under one of them.
 
-**The self bed was 93-98% sub-60 Hz in every one of §4's four bands.** It was a filtered
-noise floor plus a bare 44 Hz sine, and a phone speaker radiates nothing at 44 Hz — it
-answers the tone with cone excursion, which comes back as intermodulation across the bands
-that do carry information. So the loudest continuous layer in the mix was spending almost
-all of itself on the one octave the reporting device could only turn into distortion, and it
-measured *quiet* the whole time, because a K-weighted meter discounts the bottom octave in
-exactly the way the ear does. §11's speaker profile already named the fix for the contact
-band and it is the same fix here: the fundamental stays at 44 Hz and stays present, and the
-level moves up its own harmonic series, where a small speaker is efficient and where the ear
-reconstructs the fundamental it was never sent. The self bus — and only the self bus — is
-then high-passed at 60 Hz, 12 dB per octave. This does not spend §4's reservation of the low
-band for a crush cue: "the low band the hull already occupies" is the bed's own 44-1,100 Hz,
-all of which passes. What is removed is below the plant's fundamental, where nothing is
-authored. The contact bus keeps its bottom octave, because §11 pins the contact band at
-40-160 Hz and a filter there would delete the information the mix exists to deliver. The
-same speaker-profile treatment is applied to §3's unclassified thump instead: seven tracked
-Tier-1 contacts measured 98% sub-60 Hz, since every voice below Tier 3 is the same 55 Hz
-sine by design, and it is voiced through its harmonic series now. The series is identical
-for every unclassified contact, which is the tier rule restated rather than bent — a fixed
-series says no more about what a contact is than a sine did.
+**A filter's Q is in decibels here** (#2229). Web Audio reads the `Q` of a low-pass or a high-pass
+that way and every other filter's as a ratio. Butterworth is -3.01, and the 0.707 everybody knows
+is a resonance. Three filters in the output chain were written with the ratio, and stood 1.7 dB
+proud at 88 Hz on the plant's loudest partial and 3.5 dB at 420 Hz in the profile's crossover,
+the middle of the band the hum was reported in.
 
-**The contact bus had no headroom policy at all.** The 24-voice budget in the table above
-exists so the low band stays legible, and it never said what the voices cost between them:
-they simply summed. Measured, one classified contact sits sensibly against the -18 LUFS
-target, seven peaked at +1.7 dBFS and twenty-four at +7.9 — a mix whose normal operating
-state was inside the soft-clip knee, with the headroom this table reserves for the exposure
-strike already spent. The bus now holds roughly constant *power* as voices arrive rather
-than constant amplitude per voice, at 1/√n, which is the sum law for sources that are not in
-phase with each other. One contact is untouched, so the reference the per-voice levels were
-chosen against does not move; the whole budget costs 13.8 dB, which is close to what the
-same measurement says twenty-four voices actually add. Every voice scales together, so
-nothing about which contact is louder than which changes and §3's tier levels keep saying
-exactly what they said. A crowded ocean is quieter per contact, which is also true of a
-crowded ocean; what it may not be is louder in total than the mix has room for, because that
-buries the one contact the player needed under the six they did not.
-
-**The bed's absolute level came down 4 dB**, and the figure is arithmetic rather than taste.
-The bed at full plant measured -17.6 LUFS integrated through the master gain — this table's
-target for the *entire mix*, reached by one continuous layer with the contact bus, the world
-bus and the exposure strike still to come. Summing the meter's figures for a loud moment
-(full plant, seven contacts, the tuned bed and the residue under §4's own -8 dB world
-attenuation) put the mix at -15.8 LUFS, and 4 dB off the bed alone puts that sum at -18.1.
-It is one trim over the whole of §4's table rather than four rewritten gains, because the
-*scale* is what §4 specifies and its absolute level is not — the steps between the bands
-come through untouched. It applies to Silent Running as well, and has to: that level is
-absolute where the bands are a scale, so trimming one and not the other would eventually
-have running silent come out louder than sitting still.
-
-**The whole mix has since been measured as a scene, and the layers were the wrong question.**
-Everything above was metered one layer at a time at its own bus, which answers "which layer
-made it hot" and cannot answer "how loud is the thing in the player's hand". Rendering the
-reported picture end to end — the bed at SIG 35, seven contacts at the tiers the log showed,
-through the buses, the master gain and the ceiling — puts the mix at **-21.9 LUFS**, four
-decibels *under* the target in the table above. At SIG 80 it is -18.8. The integrated level
-is not what is left wrong.
-
-What the same render says instead is that **78% of the mix's energy sits below 200 Hz** — 10%
-below 60 and 68% between 60 and 200 — and at SIG 80 it is 82%. That is the band a phone
-speaker is least able to reproduce: it is very inefficient there and distorts when driven,
-so level arriving in that band comes back as harshness rather than as loudness. A meter
-reports such a mix as comfortably within target, and a listener reports it as too loud,
-and both are right. It is also not an accident of any one layer — it is what this game's
-sound design *is*. The plant bed, §3's pressure-thump and §8's four drive signatures all
-live between 40 and 200 Hz, because that is what a submarine sounds like.
-
-Which makes §11's **speaker profile** the unbuilt feature this points at, rather than another
-level trim. It is written down and it has never existed, and every report of the mix being
-uncomfortable has come from a phone.
-
-**The speaker profile now exists** (`packages/frontend/src/audio/speakerProfile.ts`). It is a
-mix option on the output, after master and before the ceiling, and it is two paths summed:
+**The speaker profile** (`speakerProfile.ts`) is a mix option on the output, after master and
+before the ceiling, for a device that cannot play what most of this mix is made of: three quarters
+of #663's scene lies between 60 and 200 Hz, because that is what a submarine sounds like. It is two
+paths summed:
 
 - a **cut** — a 24 dB/octave high-pass at 210 Hz. The direct path does not carry the low
-  band at all. Above it sits a 12 dB high shelf at 600 Hz, which gives everything the direct
-  path carries above about 600 Hz back what the output trim takes: the score, the tuned bed,
-  and the upper partials of every other layer (#1603, below).
+  band at all. Above it sits a 9 dB high shelf at 600 Hz, which gives back some of what the output
+  trim takes.
 - a **harmonic path** — the half §11 specifies. It reads everything under 200 Hz, generates
   that band's harmonic series with a static non-linearity, and keeps only what lands above
   320 Hz, at the same slope. The fundamental is never sent and the ear puts it back, which
@@ -569,65 +630,33 @@ mix option on the output, after master and before the ceiling, and it is two pat
   starting at 300 Hz. A contact at 55 Hz stays a contact at 55 Hz rather than becoming one
   at 330.
 
-**Replacement, not attenuation, and the first build of this got that wrong.** It used a
--10 dB shelf on the direct path, reasoning that a full cut was heavy-handed. The result was
-that both paths carried the band — the reconstruction *and* the fundamentals it was
-reconstructing, ten decibels down. Ten decibels down is not gone, a sustained tone is the
-most noticeable thing in any mix, and the player reported the hum afterwards in the same
-word they had used before it. A reconstruction summed with the thing it reconstructs is not
-a reconstruction. The slope was the other half of the same mistake: one biquad a side leaks
-most of an octave either way, so the crossover smeared the band instead of moving it, and
-the smear is exactly the sustained low-mid a phone turns into a hum.
+**Replacement, not attenuation.** The first build put a -10 dB shelf on the direct path, reasoning
+that a full cut was heavy-handed, so both paths carried the band. Ten decibels down is not gone, a
+sustained tone is the most noticeable thing in any mix, and a reconstruction summed with the thing
+it reconstructs is not a reconstruction. The slope was the other half of the same mistake: one
+biquad a side leaks most of an octave either way, and the smear is the sustained low-mid a phone
+turns into a hum.
 
-Measured on the reported scene, the profile took the share of the mix between 60 and
-200 Hz from **68% to 4%**, and everything below 60 Hz to nothing, at the first drive (2.6%
-at the drive it now runs, below). The integrated figure goes from -21.9 to -28.6 LUFS — and
-that level is held deliberately rather than derived, because it is the one the player called
-fine. This round changes the spectrum and nothing else: a
-report of "better" that could be either change is a report that settles nothing.
+**The drive was chosen by ear, and it is 8.** Too gentle and quiet material makes no harmonics, so
+the profile stretches §4's scale; too hard and it flattens it. The setting that kept the scale
+closest was the hum reported a third time after #681. A `tanh` driven that hard is a clipper: it
+rebuilds the 44 Hz plant tone as a dense comb of harmonics 44 Hz apart, piled up between 300 and
+450 Hz, exactly where a phone speaker is most efficient. Five loudness-matched renders of the plant
+were played on the reporting phone, and this is the one the player said sounds right. A gentle
+drive also makes little level, so the harmonic path is mixed back at 6. This section called it
+drive 4 until #2229: a shaper reads its curve over ±1, the curves cover twice that, and nothing
+scaled one to the other. The pre-gain is there now, the figures are the ones that were heard, and
+the sound is the one that was chosen. The knee, likewise, is at 0.175.
 
-§11 asks for a *compressed* mix and the compression is paid twice: by a static soft knee at
-0.35, below the output ceiling's 0.6, and by the shaper's own saturation. The second is the
-one with teeth, and it is what the drive is tuned against — not a single reading but §4's
-scale, which the shaper distorts in both directions. Too little drive and the profile
-*expands* the scale, since quiet material generates almost no harmonic and the harmonic path
-is now the only thing carrying the band; too much and it flattens it. §4's climb from SIG 10
-to SIG 80 spans 14.3 dB unprofiled:
+§4's climb from SIG 10 to SIG 80 spans 16 dB through the profile and 16 without it. The trim is set
+so that one contact's thump is as loud on a phone as the tone it replaced; #663's scene, which had
+seven of those tones in it, comes out 2 dB quieter than the level the player called fine, with 9%
+of it between 60 and 200 Hz. The shelf is the least that leaves the exposure strike the loudest cue
+through the profile. It sits **before the knee** and on the direct path only, because after the
+knee it lifts the harmonic path's comb with it (#1603).
 
-| drive | §4's span, profiled | left between 60 and 200 Hz |
-| --- | --- | --- |
-| 8 | 18.0 dB — expanded | 8% |
-| 12 | 14.6 dB — unchanged | 6% |
-| 20 | 9.8 dB — compressed by a third | 4% |
-| 30 | 6.4 dB — half the scale gone | 4% |
-
-20 was the setting, and it was the hum reported a third time after #681. A `tanh` driven
-that hard is a clipper: it rebuilds the 44 Hz plant tone as a dense comb of harmonics 44 Hz
-apart, piled up between 300 and 450 Hz — exactly where a phone speaker is most efficient. With
-the bed alone at SIG 18, 78% of the profiled energy above 200 Hz sat on that comb against 13%
-unprofiled, and the harmonic path was supplying 18 dB of the bed's whole level. It also
-pushed the bed *towards* the contacts: 6.8 dB under the reported scene, against 9.5 dB
-unprofiled. The table above measured the scale and the band split, and neither is what a
-sustained tone sounds like.
-
-**Drive 4 is the setting, chosen by ear rather than by table.** Five loudness-matched renders
-of the SIG 18 bed were played on the reporting phone's speaker, and drive 4 is the one the
-player said sounds right. A gentle drive keeps the generator near linear, so the series falls
-away instead of running up the band: the bed's weight moves down to 200-320 Hz and the comb's
-share above 200 Hz falls to two-thirds. A gentle drive also generates far less level, so the
-harmonic path's mix-back rises from 0.55 to 6 — the lift, of 0.55, 1.5, 3 and 6, that keeps
-the bed closest to its unprofiled place under the contacts (12.0 dB) — and the output trim is
-re-derived so the reported scene still lands at -28.5 LUFS. The level is not the variable
-this round changes either.
-
-Measured through the production classes: §4's climb from SIG 10 to SIG 80 spans 17.0 dB
-profiled against 14.4 unprofiled — slightly widened rather than compressed by a third, which
-is the recoverable direction — and the idle bed sits at -47.7 LUFS, above the -51.5 that
-ruled out a gentler drive the first time. The share between 60 and 200 Hz on the reported
-scene is 2.6%, and below 60 Hz 0.2%.
-
-**It defaults on where the device implies a small speaker** — a coarse pointer on a narrow
-screen — on the same terms `reducedMotion` defaults to the OS preference: a player on a
+**It defaults on where the device implies a small speaker** — a coarse pointer on a small
+screen, whichever way up it is held — on the same terms `reducedMotion` defaults to the OS preference: a player on a
 phone should not have to find a setting before the game is bearable, and the default holds
 only until they touch the control. There is no Web API that reports how big a speaker is, so
 that test is a proxy and is written down as one.
@@ -636,55 +665,23 @@ What it is not is a real compressor. The knee has no time constants, so it can s
 passage running away and cannot lift a quiet one — `DynamicsCompressorNode` stays refused
 here for the reason the ceiling refuses it, and that reason has not changed.
 
-One layer is left reading hot and is deliberately not acted on here: the tuned bed at full
-crystal with a corridor in earshot measures -16.1 LUFS through the master gain. That is a
-maximal input rather than a common one, it sits entirely above 200 Hz so it is none of the
-fault above, and the standing-wave bed is a mechanic still taking shape. It is recorded, not
-chased.
+**What cannot be heard is not rendered** (#2229). A layer is connected to its bus while it has a
+level and parted from it once it has faded (`layer.ts`), a parameter that is always moving is read
+once a block rather than once a sample, a partial is built a few seconds before it sounds, and a
+stopped voice leaves the graph. Together they are what paid for the water. Rendered offline, a
+quiet match costs the audio thread 42 ms a second where it cost 74, a crowded one 70 where it cost
+229, and the port 21 where it cost 66.
 
-The **music bus now carries the port's bed** (§10, "The port") — the shell's own engine,
-opened on the first gesture in a menu and closed on the way into a match. The in-game score
-is written (§10, "The score", #1599): `score.ts`, four layers keyed to §4's bands, silent until
-the first own-force frame and pedal-only under Silent Running. `score.test.ts` holds its
-composition to the band law and to the tuned bed's pitches, and `audioEngine.test.ts` drives it
-through the engine. Measured with `tools/audio-meter`'s `score:` and `score-out:` cases: through
-master, the score reads -43.7 LUFS at hull creak and -36.6 at full plant, 17.6 dB under the
-SIG 80 scene, and the pedal alone under Silent Running reads -50.7. The pedal sits at a quarter
-of its first level, because at that level it was 91-96% of the score's energy below 60 Hz,
-which is #663's fault in a new layer; it is 63% at hull creak and 38% at full plant now. The
-speaker profile used to take the score 20 dB down where it took the scenes 6-12 dB: the output
-trim was set on a scene that is almost all low band, which reaches the output through the
-harmonic path's +15.6 dB lift first, and the direct path took the trim with no lift in front
-of it. In the run that measured the fix, the score at full plant read -36.5 and sat 17.5 dB
-under the SIG 80 scene; profiled, it read -55.9 and sat 28 dB under — §10's swell gone on the
-device the profile defaults on for. The full tuned bed took the same fault, -16.1 to -36.0.
-
-The direct path's high shelf is the fix (#1603). It sits on the direct path only, so the
-harmonic path's comb is not lifted with it. Its gain is solved rather than heard: 12 dB at a
-600 Hz corner puts the profiled score at -45.2, 17.3 dB under the profiled SIG 80 scene, moves
-the profiled Sorrowgate scenes by 0.2 dB or less and the bed-only cases within the meter's
-half-decibel run-to-run spread, so the reported scene keeps the level the
-player called fine. It sits **before the knee**, and that was measured against after it. After
-the knee, beside the trim, it lifts the harmonic path's series above 600 Hz too: the profiled
-scenes rise 2-3 dB, their peaks from -27.1 to -12.6 dBTP, and the SIG 80 scene's share above
-800 Hz from 7% to 23%. Before it, the full tuned bed is the one layer the shelf takes into the knee: profiled
-it reads -27.2 with its peak on the knee's ceiling, a loss of 11 dB like the scenes', and its
-share below 800 Hz stays under 1%, so the knee makes no difference tones in the band the hum
-was reported in. That is the knee doing what it is for, on a maximal input.
-
-Under Silent Running the profile leaves the pedal below the meter's gate: -50.8 LUFS unprofiled
-in this run (the -50.7 above, inside the meter's run-to-run spread), no reading profiled, its
-peak at -63.1 dBTP (`score-out:silent-running` and its `-profile` twin). This is §10's design,
-not a fault (#1657). The pedal is under the cut, so only the harmonic path could carry it, and
-that path rolls off below 320 Hz at 24 dB an octave: the pedal's first harmonic above 320 Hz is
-its 11th. Fed straight through `harmonicShape`, its series above 320 Hz reads -80 dB against the
-input at an input of 0.35 and -38 dB at full scale. The pedal enters at about 0.01, so no level
-the mix gives it reaches a phone. A series loud enough to hear would need a send about 40 dB
-hotter than the pedal, and would sit between 320 and 800 Hz, where §10 keeps music out.
+The **music bus carries the port's bed and the score** (§10). The shell opens an engine with the
+same buses and output as the match's and none of its layers; the match's score is silent until the
+first own-force frame, and pedal-only under Silent Running. `score.test.ts` holds its composition
+to the band law and to the tuned bed's pitches, and `audioEngine.test.ts` drives it through the
+engine. On a phone the held breath is silence, by §10's design and not by accident (#1657): the
+pedal is under the cut, and the first of its harmonics above 320 Hz is the 11th.
 
 Contacts are sonified (§3): a voice per contact, panned with the authority its tier earned,
-filtered by the biome it arrived through (§9), and carrying from Tier 3 up the timbre family
-of whatever the server said it **is** (§8, §8.1) — one of the four navies, the creature
+filtered by the biome it arrived through (§9), and carrying from Tier 3 up, where the setting for
+it is on (§8), the timbre family of whatever the server said it **is** (§8, §8.1) — one of the four navies, the creature
 family, or the ordnance family. The mix asks what a contact is rather than whose it is, and
 those six are the only answers it holds: a Tier-3 contact the server classified as none of
 them keeps the unidentifying thump of the tiers below, because a mix with no identity has
@@ -715,7 +712,8 @@ bleed, which are costs being paid rather than attacks being made. Its cue is a d
 and a rattle of plating, deliberately below the exposure strike, and the mixer collapses a
 sustained battering into one blow per ten quiet seconds per hull: the log records the
 first blow of an engagement (docs/ui-ux.md §5), and the ear and the record share the
-window so they cannot disagree about what one engagement is.
+window so they cannot disagree about what one engagement is. Hulls first hit on the same tick
+are one knock and a row each (§5).
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
@@ -795,6 +793,12 @@ The mixer forwards what it is given and never re-derives geometry, and the voice
 pan a tier that has no bearing even if handed one. Three layers, all defaulting to silence
 about what was not sent.
 
+**The mix is told what the chart knows.** An own ping's echoes come off what that ping's own
+snapshot carries and are placed from the ear, where their contacts are heard. A lock's time is
+handed to the tone and to the brackets together. A picket's routine ping is told from an order by
+the hull's SIG, 80 against the button's 95 ([systems-echo.md](systems-echo.md) §5). All of it is
+worked out in the renderer, off the snapshot, and none of it is asked of the server.
+
 **Measured** in the headless client with two clients in a live engagement: **0.1–0.3 ms**
 per Echo tick with six contact voices sounding, against the 1 ms budget. A single client
 peaks at 0.4 ms; the 2–3 ms outliers seen in the two-client runs are two pages contending
@@ -811,19 +815,21 @@ is a property of the algorithm and identical everywhere — a tick with nothing 
 allocates no node at all, and twenty ticks of an unchanged contact picture build no voice
 and allocate no node, because the mixer finds every voice already in hand. It boots the
 real engine against a stubbed `AudioContext` and holds the rest of this section too: every
-bus reaches master and only music through the duck, the duck follows the measured contact
-level, the voice cap holds however many returns arrive, a frame is inaudible until the tick
-applies it, a resent one-shot does not fire twice, contacts trim to +12 dB and nothing else
-above unity, and a client with no `AudioContext` at all stays fully playable in silence
-(§11).
+bus reaches master through its own trim, the score gives way once to a contact that is news and
+not at all to one already known, the voice cap holds however many returns arrive, a frame is
+inaudible until the tick applies it, a resent one-shot does not fire twice, contacts trim to
++12 dB and nothing else above unity, a stopped clock is given nothing to play, a stopped voice
+leaves the graph, and a client with no `AudioContext` at all stays fully playable in silence
+(§11). The stub's clock stops when its context does and its `resume` can be refused, because one
+that was born running and never stopped is why four of those went unnoticed (#2229).
 
-Two departures from the diagram above, both deliberate:
+Two things a reader might expect here and will not find, both deliberate:
 
-**The music sidechain is a measured duck, not a compressor sidechain.** Web Audio's
-`DynamicsCompressorNode` has no sidechain input — there is no way to key one node's
-compression from another node's level. The music bus therefore passes through a gain node
-driven from the contact bus's measured peak, updated on the Echo tick. Same audible result,
-different mechanism, and worth knowing before someone tries to "fix" it into a compressor.
+**A sidechain compressor on the music.** Web Audio's `DynamicsCompressorNode` has no sidechain
+input — there is no way to key one node's compression from another node's level. The score gives
+way by §13's table, written on the Echo tick from what the contact mixer knows to be news. It was
+also ducked by a level measured off the contact bus, from before that row could be reached (#707),
+and the two together took it 19.6 dB down under anything tracked (#2229).
 
 **Voices are synthesised rather than sampled.** The repository ships no audio assets, and
 sonar is unusually well suited to synthesis — tonal returns and filtered noise beds are what
@@ -834,11 +840,9 @@ the size budget and loading story in [tech-stack.md](tech-stack.md), "Audio asse
 **Tuned water is built** (§9, "Tuned water"). The Fields have a bed with notes in it — a just
 dyad at 880 and 1,320 Hz over the world bus, a third at 1,100 where the ground rises into
 chapter-house country, and a fourth voice that is a Standing Wave's own interval placed over the
-canyon's and panned to the line. It is four sine oscillators and one slow LFO, held open for the
-match and built at the unlock gesture rather than on first crystal, so the whole of its cost is
-outside the tick: the measured figure is unchanged at **0.1–0.3 ms** with contacts sounding,
-against the 1 ms budget. The crystal share is a 9×9 sweep of the public terrain grid around the
-ear, and the chord's datum — the deepest crystal cell on the map — is swept once and cached until
+canyon's and panned to the line. It is built with the graph rather than on first crystal, so the
+whole of its cost is outside the tick. The crystal share is a 9×9 sweep of the public terrain grid
+around the ear, the same sweep the water is mixed from, and the chord's datum — the deepest crystal cell on the map — is swept once and cached until
 the ground changes.
 
 **The corridor is the first thing in the mix assembled by inference rather than by report**, and
@@ -850,14 +854,27 @@ the exposure cue was not: this one is arithmetic over facts already on the playe
 than a guess at a fact the server withheld, and its failure mode is a bed voicing a line that is
 not there rather than an alarm firing on nothing.
 
-Two rows of §9's table are deliberately **not** voiced. The Abyssal Trench's *axial*
-behaviour needs PF as a function of bearing, which the simulation does not model — voicing
-it would be the mix claiming to know something the game does not. The thermocline boundary
-is a different case: the simulation *does* model it, but as a property of a listening pair's
-depths rather than of a place, so there is no biome for the voicing table to key on. That
-one is a gap, not an impossibility — the mix would have to read the local hull's own depth
-instead, and the *whoomp* of crossing the layer is a real event the player now experiences
-without hearing.
+**What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
+Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
+model, and voicing it would be the mix claiming to know something the game does not. The rest are
+gaps:
+
+- **The Sounder's answering call** (§5) has never been built, and it is the one warning this
+  document promises never to lose (#2231).
+- **§8's loudness.** The Knights' cone, the flank and wake in decibels and the Commune's going
+  quiet under 20 SIG all need a contact's own loudness, which no snapshot carries: a contact's
+  voice is as loud as its range, its water and its age make it (#2238).
+- **§9's *Space* column.** There is no reverberation in the client. The trench's second arrival,
+  the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1 the voice
+  lies under every filter in the table, so what tells a player their water there is the water.
+- **The thermocline.** The simulation models it as a property of a listening pair's depths rather
+  than of a place, so there is no biome for the voicing table to key on. The mix would have to
+  read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
+  now experiences without hearing.
+- **What other documents write as sounds**: a hazard's telegraph (#2234), a creature's tell when it
+  is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
+  machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239). And
+  the loss of a hull, which no document writes and the player is not told of (#2233).
 
 ---
 
@@ -885,6 +902,8 @@ The court's is the fifth because it is the one voice that is not heard through w
 
 After the hail the channel stays audibly **open** for as long as the line takes to read — band-passed noise gated at a syllable rate, in the register's own band and cadence (the concern's gate is metronomic, the plateaus' never repeats), and never voiced: no formants, no pitch, nothing a listener could take for a word. It reads as *someone is speaking on this channel* and as nothing more specific than that.
 
+**The five are one loudness and five materials** (#2229). A hail had spanned 16 dB from the quietest register to the loudest, with the plateaus' and the concern's almost wholly in the contacts' band, so on a laptop two voices out of five were not there. Each is levelled to the rest, and the breath and the machine have enough above the band to be told apart on a speaker that has none of it. The bed is levelled too, to be heard between a contact's thumps, and its gate really shuts between syllables.
+
 The length is the line's: **fifteen characters a second, never under 1.5 s, never over 8 s.** A player with their eyes on the water hears the channel close when the line would have been read, which is the cue to look at the log if they have not.
 
 ### Where it sits
@@ -898,12 +917,16 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | While this sounds | contact | speech | world | music |
 | --- | --- | --- | --- | --- |
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
-| A contact | — | 0.55 | 0.3 | 0.3 |
+| A contact, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
 | An own cue — the ping, a broken silence, a blow, the bite | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
+**Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
+
 The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water. It does not press them down; the one thing it presses down is the score.
+
+**The plant is on the self bus and is not the bus** (#2229). It is the one thing there that is atmosphere, and at full plant it was louder than the strike it was sounding under, so a player who had been lit while loud was told by nothing they could hear. It stands back by itself while an exposure or another own cue sounds, and the bus is still never written.
 
 ### Under a silence order, and under Silent Running
 
