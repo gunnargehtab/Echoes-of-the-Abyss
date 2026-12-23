@@ -14,8 +14,8 @@ still [the painted seabed](../issue-2227/target.png), and the cameras are
 
 - **A ridge is finer and lighter.** Its shade is at half its strength 22 m up the slope, where it
   was 38, and it takes 0.75 of a dune's depth.
-- **The old dunes are back between the ridges**, at 0.45 of their depth, on their own 110 m and
-  their own meander.
+- **The old dunes are back between the ridges**, at 0.45 of their depth, on their own 110 m,
+  wandering as far as they did.
 - **A crack is half as deep.** Its plates and widths are the same.
 
 ## The frames
@@ -61,7 +61,7 @@ of 0.1, which shows only in the corner of basalt at Home.
 
 [Dunes on the ridges' own wave](home-locked-dunes.jpg), three to a ridge, at 0.35 of the old
 depth, were staged too, with a `RIDGE.LIP` of 45 and a `RIDGE.SKIRT` of 0.05. They look much
-like the old dunes at Home. The old ones were taken because they are the design the owner named,
+like the mixture as built at Home. The old dunes were taken because they are the design the owner named,
 and because they do not stand at the same places between every pair of ridges.
 
 ## Gate 6

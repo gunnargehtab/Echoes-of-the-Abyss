@@ -2609,8 +2609,7 @@ relief has a shape of its own. Low keeps the
   built. Between the vents it is a faint line, and in a vent's pool a dim seam on lit stone.
   environments.md calls the cracks magma-lit: the light they stand in is the vents'. The
   painting's cracks are dark as well, and one with a glow of its own is not built. The embers
-  that
-  [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
+  that [style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs) sets in the
   cracked ground keep the places they had, on plate and crack alike.
 - **The basalt breaks up into the silt.** Its cracks end one by one across the biome's edge,
   within half a cell either side of it, so no authored square prints.
@@ -2629,7 +2628,7 @@ relief has a shape of its own. Low keeps the
   either reads as a step is the owner's to judge on the frames.
 
 Three ways to mix the two were drawn on the named GPU. **Dunes on the ridges' own wave, three
-to a ridge**, drawn at 0.35, look much like the old ones at Home, but two stand at the same
+to a ridge**, drawn at 0.35, look much like the ones taken at Home, but two stand at the same
 places between every pair of ridges, and they are not the dunes the owner had. **Dunes at a
 quarter of their depth** can hardly be told from bare silt there. **The old dunes at 0.45, on
 their own wave**, is taken: at Home they read, and a ridge still stands out of them.
