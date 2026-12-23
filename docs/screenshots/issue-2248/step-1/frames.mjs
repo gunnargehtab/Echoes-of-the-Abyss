@@ -11,6 +11,8 @@
  *   git apply docs/screenshots/issue-2248/step-1/roster.patch
  *
  * Start the dev servers again between two runs, so each gets a match of its own.
+ * `SIDE=1` takes the roster from low and side-on as well, where a shell's back mirrors the
+ * light above it, and `STILLS=240` makes the clip smooth enough to judge a shimmer by.
  * `QUALITY=low` draws at Low. Reduced motion holds the sway, so two runs frame alike.
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed browser;
  * without it Chromium's software rasteriser draws, about 15 s a frame at High, and such
@@ -133,6 +135,10 @@ if (mode === 'roster') {
     await drawn(3);
     await page.screenshot({ path: `${OUT}/${quality}-roster-${i + 1}.png` });
     console.log('roster', i + 1);
+    if (process.env.SIDE !== '1') continue;
+    await aim(x, z, 250, 0, 18, 380);
+    await drawn(3);
+    await page.screenshot({ path: `${OUT}/${quality}-side-${i + 1}.png` });
   }
 }
 if (mode === 'clip') {
@@ -141,7 +147,7 @@ if (mode === 'clip') {
   await page.waitForTimeout(1200);
   await hideHud();
   // Round the Thurible and the Dredge, from off the quarter to off the bow, coming down.
-  const STILLS = 48;
+  const STILLS = Number(process.env.STILLS ?? 48);
   for (let i = 0; i < STILLS; i++) {
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
@@ -149,7 +155,7 @@ if (mode === 'clip') {
     await drawn(2);
     await page.screenshot({ path: `${OUT}/${String(i).padStart(3, '0')}.png` });
   }
-  console.log(`${STILLS} stills: ffmpeg -framerate 12 -i %03d.png -pix_fmt yuv420p swing.mp4`);
+  console.log(`${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p swing.mp4`);
 }
 await browser.close();
 if (errors.length) {
