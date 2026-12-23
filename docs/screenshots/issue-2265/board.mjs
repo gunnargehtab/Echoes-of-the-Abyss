@@ -18,8 +18,8 @@
  *
  * A launch reads the world's own canvas, no HUD, in every frame drawn at the home
  * frame: what stands, and the mean luma of `BANDS`, top to foot, over two side
- * columns clear of the arch. The left one takes in the edge of the service lock's
- * roof, which only the session draws. Frame 0 is the first on the session's ground.
+ * columns clear of the arch. The left one takes in the edge of the service lock,
+ * which only the session draws. Frame 0 is the first on the session's ground.
  * `<TAG>.json` holds the readings and `<TAG>-<n>.png` frames -1 and 0. An address
  * holds two matches, so restart the server after every second launch.
  */
