@@ -823,6 +823,10 @@ whose alloy and crystal share no vertex, and a few sums a fragment. Both add no 
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
 ([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
 
+The Commune's finish, hulls and yards (#2280, in development), costs nothing that shows over the
+runs' spread on that GPU, and its dearest camera reads 2.54
+([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
+
 An own hull's searchlight
 ([art-direction.md](art-direction.md#an-own-hulls-searchlight)) adds no pass, target or
 camera. It adds one instanced draw to the scatter pass, a quad a beam and six at most,
