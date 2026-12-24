@@ -13,9 +13,11 @@ every built ship here (SwiftShader, the live client).
 
 ## Beside the trial
 
+![The Derrick, the Bulwark, and the Tender below the Caisson from 18 degrees, silent and at rest: the trial on the GTX 1070, and the built ships beside it](trial-beside-built.jpg)
+
 The target is the trial the owner took, the two "a trial" columns of
 [lamp-glass.jpg](../step-2/gpu/lamp-glass.jpg): the GTX 1070 drew it, with the number rewritten in each
-model as the page fetched it. The frame that stands the built ships beside it is still being taken.
+model as the page fetched it. The built ships are drawn in software at the same cameras.
 
 ## What was wrong
 
@@ -39,8 +41,19 @@ table, the glass with them, and lets no glass be glossier than the navy's glossi
 
 ## What a script counted
 
-[lamps-out.mjs](../lamps-out.mjs) is taking every model right round at 18 degrees, in steps of 10, with
-every light out and each lamp's glass as its file has it (`GLASS=1`). The count is still running.
+[lamps-out.mjs](../lamps-out.mjs) turns right round each model, in steps of 10 degrees, with every
+light out and each lamp's glass as its file has it (`GLASS=1`). It counts the pixels over luma 200,
+which only a lamp should reach. A view burns at 12 or more, and counts for the model it frames, whatever
+burns in it:
+
+| From 18 degrees | Hulls: views that burn, of 720 | Yards, of 288 | Worst view |
+| --- | --- | --- | --- |
+| Before | 30, on 9 of 20 | 15, on 5 of 8 | 962 px, the Bulwark |
+| Now | 0 | 0 | No pixel over 200 in any view |
+
+The Bulwark burned in 7 views of its 36, the Derrick in 6, the Cruiser and the Foundry in 5 each, and
+the Vent Tap in 4. From 10 degrees, the lowest a player gets, the three hulls tried burned in 16 of 108,
+the Bulwark, the Derrick and the Tender, and none does now.
 
 [white.mjs](white.mjs) counts near-white pixels over the eleven places below, every hull silent: 8,783
 before, and 6 now. The GTX 1070 read 8,689 before, and 79 in the trial.
@@ -68,7 +81,24 @@ the middle of the lamps, out of 255:
 
 ## The frames
 
-![The twenty hulls silent, seen from 18 degrees: before and now](silent-side.jpg)
+![The twenty hulls silent, seen from 18 degrees: before, now, and now at Low](silent-side.jpg)
+
+[low.mp4](low.mp4) is the clip: the camera past a silent Gantry and a silent Derrick from 18 degrees,
+before above now, 48 stills at 12 a second. The Derrick's floods flash white before as it comes abeam.
+
+![The opening fleet, all silent, at Home, Close and Survey with the HUD on: before on the left, now on the right](fleet.jpg)
+
+In a match, from the heights a player mostly plays at, nothing shows. Each side is a match of its own, so
+its contacts and its vents differ.
+
+The five hull portraits (`docs/concept-art/renders/`) are shot again. Their rig draws no surface duller
+than 0.5, so 0.03 to 0.18 % of their pixels moved.
+
+## What it leaves
+
+- **The run on the GTX 1070**, with the palettes and reduced motion.
+- **The other three navies' lamps** are polished to between 0.1 and 0.4, but for the Spore Veil's haze,
+  and were not filmed silent. The owner was told so on the call, and took this for the Consortium.
 
 ## Taking the frames
 

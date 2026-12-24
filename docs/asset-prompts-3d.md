@@ -878,8 +878,9 @@ were already. These ten are all that the navy's models carry
   ([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)). The lit lamps kept that
   0.4 until then. From low over the water a silent hull's flat ones burned white, the brightest things
   in the picture: the Derrick's floods, the Bulwark's deck panel, the Tender's skylight. At rest the
-  same lamps washed pale. Over the eleven places of [step 3](screenshots/issue-2296/step-3/README.md),
-  seen from 18 degrees, silent hulls showed 8,783 near-white pixels, and show 6.
+  same lamps washed pale. Turned right round at 18 degrees with every light out, the 28 models burned in
+  45 of 1,008 views, on 14 of them, and none does now
+  ([step 3](screenshots/issue-2296/step-3/README.md#what-a-script-counted)).
 - **A finish is mixed from coats, not ranked** ([The Consortium's
   coats](art-direction.md#the-consortiums-coats)). The navy's sheet says how much light a plate
   keeps, how far it has rusted and where its paint has worn off, and the client mixes each of the
