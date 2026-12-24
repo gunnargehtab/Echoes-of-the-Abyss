@@ -8,6 +8,7 @@
 #   roster-{high,low}-{before,after}   the same module's twenty hulls, eleven places
 #   side-{before,after}                the roster at High, side-on from 18 degrees, for glare
 #   silent-side-{before,after}         the same frames, every hull silent (step 3)
+#   yards-side-{before,after}          the yards at High from 18 degrees, at rest (step 3)
 #   glass-{before,after}               ../lamps-out.mjs, all 28 models turned right round at 18 degrees
 #                                      and at 10, the lowest a player gets: what the lamps' own glass
 #                                      mirrors, their light out (step 3)
@@ -105,6 +106,8 @@ for tree in before after; do
     node "$STEPS/frames.mjs" roster "$OUT/side-$tree"
   run silent-side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
     node "$STEPS/frames.mjs" silent "$OUT/silent-side-$tree"
+  run yards-side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
+    node "$STEPS/frames.mjs" yards "$OUT/yards-side-$tree"
   run glass-$tree "$ref" staging.patch GLASS=1 PITCH=18,10 \
     node "$STEPS/lamps-out.mjs" "$OUT/glass-$tree" all
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"

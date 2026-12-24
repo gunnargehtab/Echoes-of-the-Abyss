@@ -86,7 +86,7 @@ Stealth is a rounding error. Consortium units are the loudest in the game and ar
 
 ### Visual Identity
 
-Blocky, riveted, over-engineered. Steel, tungsten, hazard yellow, rust bleed. Everything is stencilled with an asset number. Hulls are *repaired*, never replaced — Consortium units are visibly patchworked, older armour showing through newer plate, and rust runs aft from every seam. Whatever lifts, digs, opens or fires is in worn yellow, chipped to the steel at its edges. The plate is matte. A hull's own lamps light its paint, so one that runs silent goes dark, paint and all. Silhouettes read as **rectangles and cylinders**: no curve unless a pressure vessel demanded it.
+Blocky, riveted, over-engineered. Steel, tungsten, hazard yellow, rust bleed. Everything is stencilled with an asset number. Hulls are *repaired*, never replaced — Consortium units are visibly patchworked, older armour showing through newer plate, and rust runs from every seam, aft on a hull and down on a yard. Whatever lifts, digs, opens or fires is in worn yellow, chipped to the steel at its edges. The plate is matte. A hull's own lamps light its paint, so one that runs silent goes dark, paint and all. Silhouettes read as **rectangles and cylinders**: no curve unless a pressure vessel demanded it.
 
 **Palette:** `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black
 

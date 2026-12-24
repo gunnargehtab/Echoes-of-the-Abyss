@@ -55,15 +55,19 @@ The Bulwark burned in 7 views of its 36, the Derrick in 6, the Cruiser and the F
 the Vent Tap in 4. From 10 degrees, the lowest a player gets, the three hulls tried burned in 16 of 108,
 the Bulwark, the Derrick and the Tender, and none does now.
 
-[white.mjs](white.mjs) counts near-white pixels over the eleven places below. The GTX 1070 counted the
-same places for the trial:
+[white.mjs](white.mjs) counts near-white pixels in the frames below, one bearing each. The GTX 1070
+counted the hulls' for the trial. A yard takes no order to go silent, so its lamps are read lit here and
+dark above:
 
-| Eleven places, from 18 degrees | Before | Now | The GTX 1070, before | Its trial |
+| From 18 degrees | Before | Now | The GTX 1070, before | Its trial |
 | --- | --- | --- | --- | --- |
-| Every hull silent | 8,783 | 6 | 8,689 | 79 |
-| At rest | 8,392 | 603 | 8,092 | 589 |
+| The twenty hulls silent, in eleven frames | 8,783 | 6 | 8,689 | 79 |
+| The same at Low | 8,699 | 5 | 8,586 | Not counted |
+| The twenty hulls at rest | 8,392 | 603 | 8,092 | 589 |
+| The eight yards at rest, in nine frames | 7,397 | 98 | Not counted | Not counted |
 
-What is left at rest is the motes in the searchlights, and no lamp.
+The Foundry's forge floor was the palest of all, 4,345 pixels of it, and is amber. What is left at rest
+is motes in the searchlights and specks in the water, and no lamp.
 
 ## From above
 
@@ -90,6 +94,8 @@ the middle of the lamps, out of 255:
 
 ![The twenty hulls silent, seen from 18 degrees: before, now, and now at Low](silent-side.jpg)
 
+![The eight yards at rest, seen from 18 degrees: before and now](yards-side.jpg)
+
 [low.mp4](low.mp4) is the clip: the camera past a silent Gantry and a silent Derrick from 18 degrees,
 before above now, 48 stills at 12 a second. The Derrick's floods flash white before as it comes abeam.
 
@@ -113,7 +119,7 @@ On a branch with [staging.patch](../step-1/staging.patch) applied, and the serve
 `STAGE=roster`. Before is `main` at `4c380c632`, and now is this step:
 
 ```bash
-PITCH=18 node docs/screenshots/issue-2296/step-1/frames.mjs silent <out-dir>   # and roster, at rest
+PITCH=18 node docs/screenshots/issue-2296/step-1/frames.mjs silent <out-dir>   # and roster and yards, at rest
 node docs/screenshots/issue-2296/step-1/frames.mjs silent <out-dir>            # from above
 node docs/screenshots/issue-2296/step-1/frames.mjs low <out-dir>               # the clip
 GLASS=1 PITCH=18 node docs/screenshots/issue-2296/lamps-out.mjs <out-dir> all
@@ -122,7 +128,7 @@ node docs/screenshots/issue-2296/step-2/paint.mjs <out.json>
 ```
 
 `QUALITY=low` draws at Low. On the GTX 1070 [step 1's run](../step-1/run.sh) takes them as its
-`glass`, `silent-side`, `side` and `silent-high` drives.
+`glass`, `silent-side`, `side`, `yards-side` and `silent-high` drives.
 [promotion.sh](../../issue-2255/step-1/promotion/promotion.sh) takes `bathyarch` now: the look's
 colour-vision palettes and reduced motion, which its acceptance owes that GPU.
 

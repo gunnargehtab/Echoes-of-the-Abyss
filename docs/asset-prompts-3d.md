@@ -350,15 +350,16 @@ which holds the bands a measured plan is judged against.
 FACTION — Bathyarch Consortium: boxy, riveted, over-engineered rectangles
 and cylinders; no curve unless a pressure vessel demanded it. Visibly
 patchworked repairs, older armour showing through newer plate: plate of
-three ages a clear step apart, rust running aft from every seam and rivet,
-and worn yellow paint, chipped to the steel at its edges, on whatever lifts,
-digs, opens or fires; an asset number stencilled on the back and both
-flanks; matte all over, lamp glass too, so nothing on it mirrors a light.
-Palette: hazard amber #F2B233, iron grey #8C8378, oxide brown #3D2B1F, hull
-black #0E1418. A submarine, never a surface ship: a pressure hull with a
-sail on it, plant, stacks, a low citadel and the fixed masts its UNIT block
-names allowed, but no flat deck with a house standing on it. Symmetric as a
-machine is; a crane or sponson off one side only where its job puts it.
+three ages a clear step apart; rust running from every seam and rivet, aft
+on a hull and down on a yard; worn yellow paint, chipped to the steel at its
+edges, on whatever lifts, digs, opens or fires; an asset number stencilled
+on the back and, on a hull, on both flanks; matte all over, lamp glass too,
+so nothing on it mirrors a light. Palette: hazard amber #F2B233, iron grey
+#8C8378, oxide brown #3D2B1F, hull black #0E1418. A submarine, never a
+surface ship: a pressure hull with a sail on it, plant, stacks, a low
+citadel and the fixed masts its UNIT block names allowed, but no flat deck
+with a house standing on it. Symmetric as a machine is; a crane or sponson
+off one side only where its job puts it.
 ```
 
 ```text
