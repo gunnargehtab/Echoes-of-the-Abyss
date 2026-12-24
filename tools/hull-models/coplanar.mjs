@@ -20,10 +20,13 @@
  * either draws the same pixel. The area is the overlap itself, each triangle of
  * the one clipped by the other's, so a strip half off its plate counts half.
  *
+ * Most are undersides or lie inside the model, where they are nobody's fault to find,
+ * so each pair says how much of it the game's camera can see: a line from the face to
+ * open water at some bearing and some pitch the conn view turns to.
+ *
  * `test/coplanar.test.mjs` holds the Knights' hulls to none, but for one lamp's
- * foot on the Submersible. Most of the Consortium's models still carry some, and
- * so do the Commune's Sower and the Refineries of the Commune and the Knights
- * (#2251).
+ * foot on the Submersible, and the Consortium's models to none in sight (#2296).
+ * The Commune's Refinery and its Sower still show some (#2251).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -39,6 +42,13 @@ const NEAR_M = 0.0015;
 const ALIKE = Math.cos(Math.PI / 180);
 /** Overlap under this is a sliver where two edges cross, square metres. */
 const SLIVER_M2 = 1e-4;
+/** Where the camera looks from, as directions to it: 10 to 88 degrees over the water (PerspectiveView.ts). */
+const LOOKS = [10, 22, 38, 55, 88].flatMap((pitch) =>
+  Array.from({ length: 12 }, (_, k) => {
+    const [up, round] = [(pitch * Math.PI) / 180, (k * Math.PI) / 6];
+    return [Math.cos(up) * Math.cos(round), Math.sin(up), Math.cos(up) * Math.sin(round)];
+  })
+);
 
 /**
  * A part's triangles with a plane each: `{ corners, n, d }`, none without
@@ -68,7 +78,7 @@ const boxOf = (corners) =>
     Math.max(...corners.map((c) => c[i])),
   ]);
 
-/** The area two triangles of one plane share: one clipped by the other's three sides. */
+/** What two triangles of one plane share, one clipped by the other's three sides: `{ m2, at }`, or null. */
 function overlap(p, q) {
   // Drop the axis the plane faces most: areas come back by that component.
   const axis = p.n.map(Math.abs).indexOf(Math.max(...p.n.map(Math.abs)));
@@ -104,24 +114,58 @@ function overlap(p, q) {
     }
     poly = next;
   }
-  return poly.length < 3 ? 0 : Math.abs(area(poly)) / Math.abs(p.n[axis]);
+  if (poly.length < 3) return null;
+  const at = [0, 0, 0];
+  at[i] = poly.reduce((sum, c) => sum + c[0], 0) / poly.length;
+  at[j] = poly.reduce((sum, c) => sum + c[1], 0) / poly.length;
+  at[axis] = (p.d - p.n[i] * at[i] - p.n[j] * at[j]) / p.n[axis];
+  return { m2: Math.abs(area(poly)) / Math.abs(p.n[axis]), at };
+}
+
+/** Whether a line from `at`, 2 cm off a face that looks along `n`, meets no face on its way to the camera from some bearing. */
+function inSight(faces, at, n) {
+  const from = at.map((c, k) => c + 0.02 * n[k]);
+  const meets = (look, { n: m, d, corners }) => {
+    const slope = m[0] * look[0] + m[1] * look[1] + m[2] * look[2];
+    if (Math.abs(slope) < 1e-9) return false;
+    const far = (d - m[0] * from[0] - m[1] * from[1] - m[2] * from[2]) / slope;
+    if (far < 1e-3) return false;
+    const hit = from.map((c, k) => c + far * look[k]);
+    // On one side of all three edges, by the axis the face looks along most.
+    const axis = m.map(Math.abs).indexOf(Math.max(...m.map(Math.abs)));
+    const [i, j] = [0, 1, 2].filter((k) => k !== axis);
+    let turn = 0;
+    for (let k = 0; k < 3; k++) {
+      const [a, b] = [corners[k], corners[(k + 1) % 3]];
+      const side = (b[i] - a[i]) * (hit[j] - a[j]) - (b[j] - a[j]) * (hit[i] - a[i]);
+      if (side * turn < 0) return false;
+      turn = side || turn;
+    }
+    return true;
+  };
+  return LOOKS.some(
+    (look) =>
+      n[0] * look[0] + n[1] * look[1] + n[2] * look[2] > 0.05 &&
+      !faces.some((face) => meets(look, face))
+  );
 }
 
 /**
  * Every pair of `parts` that shares a plane under two finishes, widest first:
- * `{ a, b, m2 }`, the parts' names and the area they share. A part that does
- * not occlude, a haze, is no surface and shares nothing.
+ * `{ a, b, m2, seen }`, the parts' names, the area they share and how much of it the
+ * camera can see. A part that does not occlude, a haze, is no surface and shares nothing.
  */
 export function sharedFaces(parts, { near = NEAR_M } = {}) {
   const solid = parts
     .filter((part) => occludes(part.finish))
     .map((part) => ({ part, faces: planes(part).map((f) => ({ ...f, box: boxOf(f.corners) })) }));
+  const every = solid.flatMap(({ faces }) => faces);
   const out = [];
   for (let i = 0; i < solid.length; i++)
     for (let j = i + 1; j < solid.length; j++) {
       const [a, b] = [solid[i], solid[j]];
       if (a.part.material === b.part.material) continue;
-      let m2 = 0;
+      let [m2, seen] = [0, 0];
       for (const p of a.faces)
         for (const q of b.faces) {
           if (p.n[0] * q.n[0] + p.n[1] * q.n[1] + p.n[2] * q.n[2] < ALIKE) continue;
@@ -134,9 +178,12 @@ export function sharedFaces(parts, { near = NEAR_M } = {}) {
             )
           )
             continue;
-          m2 += overlap(p, q);
+          const shared = overlap(p, q);
+          if (shared === null) continue;
+          m2 += shared.m2;
+          if (shared.m2 > SLIVER_M2 && inSight(every, shared.at, p.n)) seen += shared.m2;
         }
-      if (m2 > SLIVER_M2) out.push({ a: a.part.name, b: b.part.name, m2 });
+      if (m2 > SLIVER_M2) out.push({ a: a.part.name, b: b.part.name, m2, seen });
     }
   return out.sort((x, y) => y.m2 - x.m2);
 }
@@ -160,8 +207,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       continue;
     }
     const total = pairs.reduce((sum, { m2 }) => sum + m2, 0);
-    console.log(`${basename(file)}: ${total.toFixed(2)} m² under two finishes`);
-    for (const { a, b, m2 } of asked.length ? pairs : pairs.slice(0, 3))
-      console.log(`  ${m2.toFixed(2).padStart(7)} m²  ${a} · ${b}`);
+    const seen = pairs.reduce((sum, pair) => sum + pair.seen, 0);
+    console.log(
+      `${basename(file)}: ${total.toFixed(2)} m² under two finishes, ${seen.toFixed(2)} in sight`
+    );
+    pairs.sort((x, y) => y.seen - x.seen || y.m2 - x.m2);
+    for (const pair of asked.length ? pairs : pairs.slice(0, 3))
+      console.log(
+        `  ${pair.seen.toFixed(2).padStart(7)} of ${pair.m2.toFixed(2)} m²  ${pair.a} · ${pair.b}`
+      );
   }
 }

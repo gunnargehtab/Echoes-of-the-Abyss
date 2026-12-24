@@ -32,9 +32,10 @@
  * colours (#2248), and a second copy of the image would be a second download
  * and a second texture.
  *
- * A navy's `SURFACE` may name `edges` too: the ground edge a material wears
- * along its own creases (packages/frontend/src/game/groundEdge.ts), which is
- * three numbers and no image. They are written to the same module.
+ * A navy's `SURFACE` may name `edges` too: the edge a material wears along its
+ * own creases, ground bright (#2255) or worn to the metal (#2296;
+ * packages/frontend/src/game/groundEdge.ts), which is a few numbers and no image.
+ * They are written to the same module.
  */
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -121,8 +122,7 @@ export async function renderSource(rows) {
   }
   const edged = [...(await navySurfaces())].flatMap(([navy, { edges = {} }]) => {
     const lines = Object.entries(edges).map(
-      ([material, { halfM, lift, deg }]) =>
-        `${material}: { halfM: ${halfM}, lift: ${lift}, deg: ${deg} }`
+      ([material, edge]) => `${material}: ${JSON.stringify(edge)}`
     );
     return lines.length ? [[navy, lines]] : [];
   });
@@ -174,17 +174,25 @@ ${byNavy([...navies])}
 };
 
 /**
- * The ground edge a material wears along its creases (groundEdge.ts, #2255):
- * the line reaches \`halfM\` metres either side of a convex edge sharper than
- * \`deg\` degrees, and stands at \`lift\` times the material's own ink.
+ * The edge a material wears along its creases (groundEdge.ts): the line reaches
+ * \`halfM\` metres either side of a convex edge sharper than \`deg\` degrees.
+ * Ground (#2255), it is whole and stands at \`lift\` times the material's own ink.
+ * Worn (#2296), it is broken and shows the metal under the finish, at a linear
+ * luminance of \`bare\` and \`share\` of the way there, on a part no smaller than
+ * \`leastM\` metres long and across.
  */
 export interface NavyEdge {
   readonly halfM: number;
-  readonly lift: number;
   readonly deg: number;
+  readonly lift?: number;
+  readonly worn?: {
+    readonly bare: number;
+    readonly share: number;
+    readonly leastM: readonly [number, number];
+  };
 }
 
-/** Each navy's ground edges, by the material's own name. */
+/** Each navy's edges, by the material's own name. */
 export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdge>>>> = {
 ${byNavy(edged)}
 };

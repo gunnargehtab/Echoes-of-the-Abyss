@@ -101,7 +101,7 @@
  * lamps' own intensity in the conn view. Under way `applyLiveGlow` scales
  * them by E(62) / E(40), 4.8.
  *
- * 61 parts, 1,120 triangles, six materials; the file spans x −10 .. 10,
+ * 61 parts, 1,218 triangles, six materials; the file spans x −10 .. 10,
  * z −3.5 .. 3.5 and y −3 .. 4.02, so the bake neither rescales nor rotates,
  * and meta.json carries no warnings.
  *
@@ -199,7 +199,8 @@ bathyarch.craftDrive(root, { black, grey, rust, vent }, {
 // still clears the nose wedge and the bow lamp by about 2 m.
 bathyarch.craftGun(root, { black, grey, rust, amber }, {
   x: 3.0,
-  seat: { size: [2.4, 0.3, 2.4], y: 1.92 },
+  // Its fore edge 5 cm short of the drive cylinder's end, not in its plane (#2251).
+  seat: { size: [2.3, 0.3, 2.4], y: 1.92 },
   ring: { r: 1.0, h: 0.4, y: 2.27 },
   drum: { r: 0.8, rTop: 0.7, h: 0.8, y: 2.87 },
   cradle: { size: [1.6, 0.8, 1.1], dx: 0.2, y: 3.62 },
@@ -223,5 +224,12 @@ bathyarch.bowLamp(root, lampM, { at: [8.4, 1.1, 0], size: [0.5, 0.25, 0.8] });
 // returns is 1 and the root carries nothing.
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_spark: root scale ${k}, expected 1`);
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(frame_(rail|bar|post)|post_cap|gun_(drum|barrel))/);
+bathyarch.assetNumber(root, '020', {
+  deck: { on: 'drive_roof', at: [-6.1, -1.6], tall: 1.4 },
+  flanks: { on: 'nose_wedge', at: [7.5, 0.3], tall: 1.3 },
+});
 
 await exportGlb(root, 'spark-bathyarch.glb', { trim: bathyarch.TRIM });

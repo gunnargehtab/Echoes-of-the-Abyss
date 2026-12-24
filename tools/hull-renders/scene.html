@@ -46,7 +46,7 @@
       import * as THREE from 'three';
       import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       import * as FRAME from '/frame.js';
-      import { attachTrimSheets } from '/trimSheets.mjs';
+      import { attachTrimSheets } from '/trimSheets.js';
 
       const params = new URLSearchParams(location.search);
       const num = (k, d) => (params.has(k) ? Number(params.get(k)) : d);
@@ -210,8 +210,8 @@
       const hull = gltf.scene;
       // The sheet multiplies the plate's colour, as in the game, so it rides
       // the noir remap below rather than escaping it: it says where a plate
-      // ends, and darkens the band by its mean, about a seventh (0.86 linear
-      // for the Consortium's), rather than moving it.
+      // ends, and darkens the band by its mean rather than moving it. The
+      // Consortium's is coats (#2296), and is the plate's whole colour.
       const trim = await attachTrimSheets(hull, (name) => `/trim/${name}.png`, {
         anisotropy: FRAME.TRIM_SHEET.ANISOTROPY,
       });
@@ -295,7 +295,14 @@
           // Saturation is capped as well — plate is steel, and a saturated
           // hull would compete with the lamps, which are the only things in
           // this style allowed to carry colour as information.
-          if (m.color) {
+          //
+          // A finish under a sheet of coats is mixed whole, at levels already in
+          // the order the game draws them (#2296), so it takes one factor and
+          // keeps its hues: the paint and the rust are the look. Rust and amber
+          // plate give little back to a blue key, so at the band's own level the
+          // hulls went black, and 0.45 is where the five read as they did.
+          if (m.userData.coats) m.color.setScalar(0.45);
+          else if (m.color) {
             const hsl = { h: 0, s: 0, l: 0 };
             m.color.getHSL(hsl);
             m.color.setHSL(hsl.h, Math.min(hsl.s, 0.5), 0.08 + hsl.l * 0.1);

@@ -243,4 +243,11 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
   throw new Error(
     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
   );
-await exportGlb(root, 'vent-tap-bathyarch.glb', { trim: bathyarch.TRIM });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(clamp|valve)/);
+bathyarch.assetNumber(root, '019', {
+  deck: { on: 'draw_pipe', at: [40, 40], tall: 4.6, turn: 45 },
+});
+
+await exportGlb(root, 'vent-tap-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

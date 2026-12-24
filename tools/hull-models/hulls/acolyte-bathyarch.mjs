@@ -29,7 +29,7 @@
  * Metre-true at 58 m along +X, the hull axis at y = 0: the ram's point is
  * the bow at +29 and the screw hub's point the stern at −29, 23.8 m
  * across the pads, and 22.8 m from the hydrophones' faces to the sail's
- * cap. 118 parts, 2,200 triangles, five materials: `hull_black`,
+ * cap. 118 parts, 2,354 triangles, five materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is
  * named: the hull and its four pads are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the jacks'
@@ -337,4 +337,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^leg_\w+_(house|foot|ram)/);
+bathyarch.assetNumber(root, '058', {
+  deck: { on: ['tergite_0', 'shell_patch_0'], at: [16, 3.8], tall: 4.2 },
+  flanks: { on: 'tergite_1', at: [2.8, 1], tall: 4.2 },
+});
+
 await exportGlb(root, 'acolyte-bathyarch.glb', { trim: bathyarch.TRIM });
