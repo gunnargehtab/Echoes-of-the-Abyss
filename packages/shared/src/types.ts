@@ -752,7 +752,7 @@ export interface OwnUnit {
   /**
    * Present on a hull whose class has a gun and which its mission seated
    * weapons-cold: no gun, no tubes and no countermeasure suite, so the server
-   * drops its decoy and its mine. Absent on every armed hull, and on a class
+   * drops its decoy, its mine and its depth charge. Absent on every armed hull, and on a class
    * with no gun, whose kind already says so.
    *
    * Sent because `kind` cannot say it, and docs/ui-ux.md §7 wants DECOY and

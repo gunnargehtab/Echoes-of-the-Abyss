@@ -47,8 +47,7 @@ export function carriesDecoy(unit: OwnUnit): boolean {
  * The hint bar's words for a DECOY or a MINE that no selected hull can serve
  * because its mission seated it weapons-cold (docs/ui-ux.md §7), or null where
  * no selected hull is cold. Its own reason: *no armed hull selected* sends the
- * player looking for a gun, and the hull in hand is one that has a gun in
- * every other water.
+ * player looking for a gun, and the hull in hand is of a class that has one.
  */
 export function coldRefusal(order: 'DECOY' | 'MINE', units: readonly OwnUnit[]): string | null {
   return units.some((unit) => unit.weaponsCold === true)
