@@ -7,278 +7,219 @@
  * "The ears on the move, 60 m — a hull that is only ears (SIG 12 idle; HYD
  * 95, the cap; no weapon). Short segmented body carrying a hydrophone
  * array athwartships, so the plan is a cross and the hull is broader than
- * it is long amidships. Four overlapping plates, the third from the stern
- * the widest, with a waist at each of the three joins between them and a
- * fourth where the head plate meets its nose collar. The array is one slim
- * boom across the widest plate, far slimmer than any plate and standing
- * well clear of the shell either side, so each arm reads as a limb and the
- * plates as the body: ranks of spines along the boom, each spine laid over
- * toward the bow so the rank is a comb from above, the starboard rank one
- * longer. A bare antenna reaches ahead of the head off each shoulder of
- * the head plate, one either side of a pin of a rostrum on the keel, the
- * two a matched pair with open water between them. A studded listening
- * dome on the back, centred abaft the boom and narrower than the waist it
- * lies across. Folded walking limbs, three a side, paired across the keel,
- * one pair to each plate but the boom's, swept forward and standing clear
- * of the shell, so with the array's arm a rank of four stands down each
- * flank. A telson astern. Nearly black: four photophores in a pattern that
- * repeats on neither side."
+ * it is long amidships. Four lapped plates, the third from the stern the
+ * widest and the longest, each coming out narrow from under the plate
+ * ahead and flaring to a pale lip that stands over the plate astern, its
+ * after corners drawn out to points, with a waist at each of the three
+ * joins between them; the last plate the smallest, so the stern ends in
+ * its two points and the telson between them. The array is one slim boom
+ * across the widest plate, far slimmer than any plate and standing well
+ * clear of the shell either side, so each arm reads as a limb and the
+ * plates as the body: ranks of spines along the boom, each spine laid
+ * over toward the bow so the rank is a comb from above, the starboard
+ * rank one longer. A bare antenna reaches ahead of the head off each
+ * shoulder of the head plate, one either side of a pin of a rostrum on
+ * the keel, the two a matched pair with open water between them. A
+ * studded listening dome bedded in the widest plate's open back, abaft
+ * the boom and clear of both joins. Folded walking limbs, three a side,
+ * paired across the keel, one pair to each plate but the boom's, swept
+ * forward and standing clear of the shell, so with the array's arm a rank
+ * stands down each flank. A telson astern. Nearly black: four photophores
+ * in a pattern that repeats on neither side."
  *
  * Accent: the sixth hydrophone, `hydrophone_s5` — the outermost spine of the starboard rank, with no partner to port.
  *
- * Redrawn (#2066, a hull of #2023's rollout). The model before it was the
- * approved export's port (#638), with its marks seated in #907 and its
- * rings re-cut in #919: 64 units drawn for 60 m under a root scale, four
- * plates 7.6 to 10.2 m across behind a rostrum 5.8 m across whose point
- * was the bow, and a boom 2.3 m across from above with eleven hydrophones
- * stood up on it, 41.25 m over its tips. The law's measure read that
- * boom as body, so the widest body beam was 37.25 m, a notch counted from
- * 3.73 m and the deepest join was 2.25 m: mirror 0.96, no waist, no reach,
- * two limbs a side, no accent named, and the Consortium's Corvette the
- * nearest plan. The block named no reach. It was amended to the
- * law first (#2053) and this file answers the amended block. The owner
- * took each call in session, and "WHAT THE BLOCK DOES NOT SAY" lists what
- * was decided here.
+ * Redrawn in lapped plates (#2270, a hull of #2248's second step; the
+ * plate is `lappedShell`, factions/directorate.mjs, which the Thurible
+ * wore first, #2268). The model before it was four orbs with a rib across
+ * each join and a nose collar ahead of the head (#2066), and its dome lay
+ * across the join of the second and third plates, which left that join's
+ * pale line as two scraps beside it. The block was amended to the plate
+ * first, and this file answers the amended block. What a player knew the
+ * hull by is kept: the boom and its comb, to the metre; the studded dome
+ * abaft it; the small dome to port; the two antennae; three limbs a side.
+ * "WHAT MOVED" lists the rest.
  *
- * Metre-true at 60 m along +X, drawn in metres with the hull axis at
+ * Metre-true at 60 m along +X, drawn in metres with the plates' rims on
  * y = 0: the two antennae's points are the bow at +30 and the telson's
- * base ring the stern at −30, 48.0 m across the boom's tips and 13.04 m
- * from the underside of the pale line along the third plate's seam to the
- * dome spines' tips.
- * 74 parts, 3,302 triangles, five materials: the navy's `shell_violet`,
+ * base ring the stern at −30, 48.0 m across the boom's tips and 10.25 m
+ * from the third plate's underside to the tip of its dorsal spine.
+ * 74 parts, 2,244 triangles, five materials: the navy's `shell_violet`,
  * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
- * `biolight_crimson`.
+ * `biolight_crimson`. The model before was 74 parts and 3,302 triangles.
  *
- * WHAT IT IS, from the bow. Every figure is the part as cut, read off the
- * built file; a five-sided ring is a little under the radius it is drawn
- * on. Plates and seams are numbered from the stern.
+ * WHAT IT IS, from the bow. Every figure is read off the built file.
  *
- * - **Two antennae**, `antenna_s` and `antenna_p`, a matched pair: two
- *   calls at one set of numbers (`antenna`). Each is a black scape,
- *   `_scape`, rooted in the head plate's shoulder at (+18.4, ±4.35), 1 m
- *   above the axis, running 4 m in plan at 0.6 rad outboard of dead ahead
- *   and rising 0.6 m to an elbow at (+21.70, ±6.61); and a black whip from
- *   the elbow, 2.6 m at 0.1 rad outboard to a bend at (+24.29, ±6.87) and
- *   from the bend dead ahead and level, 1.6 m above the axis, to its point
- *   at +30, the bow. The nose is at +22.30, so each point stands 7.7 m
- *   ahead of it, and the two whips' axes are 13.74 m apart from the bends
- *   forward. Scape and whip are five-sided runs drawn on radii of 0.8 m
- *   at the shoulder down to 0.3 m at the point: from above the scape is
- *   1.46 m thick and the whip 1.34 m at the elbow. Each scape meets the
- *   head plate and its seam, and each whip its scape alone
- *   (`contacts.mjs`).
- * - **A rostrum on the keel**, `rostrum`, black: a five-sided point 6 m long
- *   from x = +19.40 to +25.40, 1.45 m across from above at its base, which
- *   is 2.9 m inside the nose, and 0.75 m across where it leaves the nose.
- *   Its point is 3.1 m ahead of the nose and 4.6 m short of the bow.
- * - **Four tergites**, `tergite_0..3`, violet and black by turns: orbs
- *   11.57, 13.50, 13.89 and 11.57 m long, 11.83, 14.54, 15.32 and 12.80 m
- *   across and 6.8, 8.4, 8.8 and 7.4 m deep, from x = −22.85 to −11.28,
- *   −13.52 to −0.02, −2.42 to +11.47 and +9.65 to +21.22. The second,
- *   third and fourth lie 2.24, 2.40 and 1.82 m over the plate astern.
- * - **Four seams**, `tergite_seam_0..3`, black: an orb centred 0.8 of its
- *   plate's half-length forward of the plate's centre, from x = −14.25 to
- *   −10.20, −3.49 to +1.24, +7.90 to +12.76 and +18.25 to +22.30; 10.65,
- *   13.09, 13.79 and 11.52 m across and 7.34, 9.07, 9.50 and 7.99 m deep.
- *   So each is 0.27 to 0.35 m taller than its plate above and below, a
- *   rib, and 0.59 to 0.77 m inside its plate's beam a side. The head
- *   plate's seam is the block's nose collar and its foremost point,
- *   +22.30, is the nose. Each seam carries a pale line along its crest,
- *   `tergite_crest_0..3`, inside its beam (#2248).
- * - **The array**, on the third plate. `array_boom`, steel: one five-sided
- *   spar athwartships at x = +3.6, 1 m abaft the station that plate is
- *   drawn about, its axis 3.4 m above the hull's, 40.6 m long and 1.43 m
- *   across from above. `boom_tip_s` and `boom_tip_p`, black: a five-sided
- *   point 3.7 m long beyond each end, so the array spans 48.0 m and each
- *   arm ends 16.34 m outboard of the plate's widest beam.
- *   `array_boom_sleeve`, black: a five-sided drum 11 m long across the
- *   keel and 3.04 m along it, its top 4.69 m above the axis, 0.29 m over
- *   the plate's crown.
- * - **The hydrophones**, pale, `hydrophone_s0..5` and `hydrophone_p0..4`:
- *   six to starboard at z = 9.6, 11.7, 13.8, 15.9, 18.0 and 20.1 m and
- *   five to port at the first five of those stations. Each is a
- *   five-sided spine drawn on a radius of 0.55 m at its root and 0.12 m at
- *   its tip, its base on the boom's axis, laid 0.85 rad from upright
- *   toward the bow and 0.15 rad outboard of dead ahead, 5.5 m and 7 m
- *   long by turns from the inboard one. To starboard the short ones reach
- *   4.16 m ahead of the boom's axis and 3.71 m above it and the long ones
- *   5.27 m and 4.70 m; to port each reaches as far ahead and stands a
- *   centimetre higher, since the five-sided section is turned alike
- *   either side and not mirrored.
- *   Each stands in a steel socket, `hydrophone_socket_*`, 1.3 m square and
- *   1 m tall, its underside 0.05 m over the boom's axis. The sixth
- *   starboard socket overhangs the boom's end by 0.45 m, onto the root of
- *   the tip; to port the boom runs 1.65 m bare from the fifth socket to
- *   its end.
- * - **The listening dome**, `dome`, black: 9.64 m long and 9.70 m across,
- *   centred on the keel at x = +0.6, 3 m abaft the boom's axis, from
- *   x = −4.27 to +5.37, its top 7.40 m above the axis. It lies across the
- *   join of the second and third plates, and the boom passes through its
- *   forward end. Six black five-sided spines stand round it,
- *   `dome_spine_0..5`, their tips 8.12 m above the axis, the top of the
- *   hull by a centimetre over the long port hydrophones. `dome_aft`,
- *   violet: 4.56 m by 4.68 m, on the second plate where it meets the
- *   first plate's seam, centred 4 m to port of the keel at x = −9.7, its
- *   top 4.66 m above the axis.
- * - **Four dorsal spines**, `dorsal_spine_0..3`, black, five-sided and
- *   raked 0.35 rad forward, one a plate: 4.2, 4.7, 5.2 and 5.6 m long,
- *   centred at x = −15.5, −7.7, +8.6 and +16.5, 1.8 m to port and 2.4 m to
- *   starboard of the keel by turns, their tips 6.41, 7.69, 7.76 and 8.02 m
- *   above the axis. Each meets its own plate and nothing else.
+ * - **Two antennae**, `antenna_s` and `antenna_p`, a matched pair
+ *   (`antenna`). Each is a black scape rooted in the head plate at (+16.6,
+ *   ±3.9), 0.6 m above the rims, 5.6 m long, splayed 0.55 rad outboard
+ *   and rising 1 m to an elbow at (+21.4, ±6.8); and a black whip from
+ *   the elbow, 2.6 m at 0.1 rad outboard and then dead ahead and level to
+ *   its point at +30.0, the bow. The head's nose is at +22.4, so each
+ *   stands 7.6 m ahead of it. The radii are the model before's, every run
+ *   under 1.8 m across from above.
+ * - **A rostrum on the keel**, black: a five-sided pin 6 m long from
+ *   x = +19.4 to +25.4, its base 3 m inside the head's nose.
+ * - **Four lapped plates**, `tergite_3..0`, the head first, black and
+ *   violet by turns. The head runs from a rounded nose at +22.4 to its
+ *   lip at +10.5 on the keel, 12.4 m across and 3.4 m tall there. The
+ *   third plate comes out from under it at +12.5 and runs to −4.0, 17.2 m
+ *   across and 4.3 m tall: the widest, and 16.5 m long. The second comes
+ *   out at −2.0 and runs to −15.5, 14.0 m across and 3.7 m tall. The last
+ *   comes out at −13.5 and runs to −21.0, 10.0 m across and 2.7 m tall.
+ *   Their after corners are drawn 1.9, 2.6, 1.75 and 2.5 m aft of their
+ *   lips, so the stern ends in two points at −23.5 with the telson
+ *   between them. Each plate is three parts and one closed solid: its
+ *   skin; its pale lip, `tergite_lip_i`; and `tergite_shade_i`, black, the
+ *   neck that comes out from under the lip ahead, the wall under its own
+ *   lip and its belly, 2.8 m deep under the third plate's lip.
+ * - **The array boom**, `array_boom`, steel: a spar 40.6 m long and 1.4 m
+ *   across from above, athwartships at x = +7.2 over the third plate, its
+ *   axis 2.2 m above the rims, with a black five-sided tip 3.7 m long at
+ *   each end: 48.0 m across. Its black sleeve, `array_boom_sleeve`, is
+ *   9 m long and 2.9 m across where the boom crosses the back. The
+ *   plate's crown is 3.2 m there, so the sleeve's axis is 1 m under the
+ *   crown on the keel and its underside 0.6 m under the shell at its two
+ *   ends, 4.5 m off the keel: bedded across the whole back. Outboard of
+ *   the sleeve the boom stands over the flanks and then over open water.
+ * - **The comb**: six pale hydrophones to starboard and five to port,
+ *   `hydrophone_s0..5` and `hydrophone_p0..4`, each in a steel socket on
+ *   the boom from 9.6 m off the keel at a 2.1 m pitch, 5.5 and 7 m long
+ *   by turns, laid 0.85 rad over toward the bow and 0.15 rad outboard
+ *   (`arrayBoom` `lay`). The sixth to starboard is the accent. Every
+ *   number of the boom and the comb is the model before's but the boom's
+ *   station and height and the sleeve.
+ * - **The listening dome**, `dome`, black on the violet third plate:
+ *   8.1 m long and 8.1 m across as cut, centred on the keel at x = +1.9,
+ *   5.3 m abaft the boom's axis, its top 4.6 m above the rims and 1.1 m
+ *   over the plate's crown; six black studs 3 m long round it. It stands
+ *   on that plate's skin alone: its foot runs from x = −1.0 to +5.3,
+ *   1.7 m short of the plate's own lip, and its widest ring is 0.85 to
+ *   2.4 m under the shell all the way round. The sleeve's after edge
+ *   meets its fore foot.
+ * - **The small dome**, `dome_aft`, violet on the black second plate, to
+ *   port: 3.8 m long and 3.9 m across at (−9.2, −2.0), its top 3.3 m
+ *   above the rims and 0.5 m over the plate under its centre, its widest
+ *   ring 0.65 to 2.1 m under the shell.
+ * - **Four dorsal spines**, `dorsal_spine_0..3` from the stern, black,
+ *   five-sided, raked 0.35 rad forward, one a plate and alternating
+ *   sides: 4.2 m at (−17.6, −1.5), 4.7 m at (−10.6, +2.4), 5.2 m at
+ *   (−1.4, −2.8) on the third plate abaft the dome, and 5.6 m at (+17.4,
+ *   +2.2) on the head. The third's tip, 7.5 m above the rims, is the top
+ *   of the hull. Each base is 0.8 m under its plate's crown, and each
+ *   stands 4 m or more along the hull from every light on its own side.
  * - **Three limbs a side**, `limb_s0..2` and `limb_p0..2`, black, paired
- *   across the keel, one pair on each plate but the third (`limbs`):
- *   rooted at x = −15.5, −6.0 and +12.8. Each is a five-sided spar 7 m
- *   long drawn on radii of 0.66 m at the root and 0.47 m at the tip, its
- *   axis 1.3 m under the hull's, laid athwartships and swept 0.4 rad
- *   forward. The tips are 11.25, 12.91 and 11.24 m off the keel, 5.34,
- *   5.64 and 4.84 m outboard of their plates' widest beams. Each meets
- *   its own plate and nothing else.
- * - **The telson**, `telson`, black: a seven-sided cone 9 m long, its
- *   base ring the stern at −30, 4.18 m across from above, its apex at −21,
- *   1.85 m inside the first plate; 7.15 m of it stands astern of that
- *   plate.
- * - **Four photophores**, below.
+ *   across the keel and numbered from the stern, rooted at x = −18.6,
+ *   −12.8 and +13.0: on the last, the second and the head plate, each
+ *   2.4 to 2.7 m ahead of its plate's lip, where the plate is widest.
+ *   Each is a five-sided spar 7.6 m long on radii of 0.66 to 0.47 m,
+ *   level 0.6 m under the rims and swept 0.4 rad forward, its root 1.8 m
+ *   inside its plate's flank at that height (`limbs`). The tips stand
+ *   9.0, 10.9 and 10.3 m off the keel.
+ * - **The telson**, `telson`, black: a seven-sided cone 12 m long, its
+ *   base ring the stern at −30, 4.2 m across from above, its apex at
+ *   −18.0, 3 m inside the last plate; 9 m of it stands astern of that
+ *   plate's lip on the keel and 6.5 m astern of its two corners.
+ * - **Four photophore marks**, below.
  *
- * THE PLAN, as `node tools/hull-models/plans.mjs` read the baked map on
- * 7 December 2026: mirror 0.96 (0.9642); fill 0.25 (0.2456); five waists
- * of 23, 26, 15, 25 and 17 %, stern to bow, at x = −13.4, −2.4, +9.1,
- * +12.1 and +18.6; forked reach 13 % (12.5), the map forked from
- * x = +22.5 to the bow; four limbs a side, the array's arm 15.75 m clear
- * either side and the three folded limbs, from the stern, 5.71, 5.81 and
- * 4.67 m to port and 5.62, 5.81 and 4.74 m to starboard; nearest plan
- * the Directorate's Chorister, then the Acolyte, and since #2029 redrew
- * it the Consortium's Thurible stands between them, the first plan of
- * another navy; the same command reads the nearest plan live. What the
- * measure asks of the shape, which a later edit can
- * break without any part looking wrong:
+ * WHAT IS ROOTED IN WHAT. The whole root end of each scape, of the
+ * rostrum, of every limb and of every dorsal spine and stud is inside the
+ * shell or the dome it stands on, and so is the telson's apex and both
+ * domes' undersides. Measured off the scene as built with `lappedShell`
+ * `inside`, a root end as its cap's ring and three rings inside it.
  *
- * - **A part 1.8 m across or more (3 % of the length) is read as body.**
- *   The boom is 1.43 m across from above, a socket 1.3 m, a spine 1.03 m at
- *   its root, a limb 1.26 m at its root, an antenna 1.46 m at most and the
- *   rostrum 0.75 m where it leaves the nose. So each arm of the array reads
- *   as one limb, 15.75 m clear with its rank on it, and the body is the
- *   four plates. The model before's boom read as body, and no join counted
- *   against a 37.25 m beam.
- * - **Four plates have three joins, and the measure reads five notches.**
- *   A notch counts from a tenth of the widest body beam, 16.25 m on the
- *   map at the boom's station: 1.63 m. The joins read 2.75 m deep at
- *   x = −13.4, 4.0 m at −2.4 and 3.5 m at +12.1. The fourth notch, 2.0 m
- *   at +9.1, is the forward join read a second time: the third plate
- *   drawing in abaft its own seam, which is 13.75 m across on the map at
- *   +10.4. The fifth, 2.25 m at +18.6, is the head plate against
- *   its nose collar, which reads 13.25 m across at +20.6 with the scapes
- *   rooted in it. The band rests on the three joins.
- * - **The reach is counted ahead of the body's nose**, which the measure
- *   reads at +22.5, and reads 7.5 m against the band's 6. Each antenna
- *   reads as one piece whose centre is ahead of that nose, so it is reach
- *   and not rank.
- * - **A limb counts at 4 m clear.** The fore pair reads 4.67 and 4.74 m,
- *   the nearest of the eight to the line.
- * - **The nearest plan is a Directorate hull**, and that lead is the
- *   body's beam (below).
- * - **The hull stays X-long by 12 m**: 60 m against the array's 48. The
- *   bake yaws a model whose Z footprint is the longer, so a longer array
- *   or a shorter hull turns this one a quarter turn on every map. Intake
- *   read it X-long, with no yaw and a rescale of 1.
+ * THE PLAN, as `node tools/hull-models/plans.mjs precentor` reads the
+ * baked map: mirror 0.96; fill 0.22; three waists of 23, 24 and 22 %,
+ * stern to bow, one at each join; forked reach 13 %; three limbs a side
+ * 4 m clear, the boom's arm 17.9 m to port and 17.75 m to starboard and
+ * two of the three walking limbs 4.6 to 5.0 m; the nearest plan a hull of
+ * its own navy. The same command reads which hull that is, live. What
+ * the measure asks of the shape, which a later edit can break without any
+ * part looking wrong:
  *
- * WHAT THE BLOCK DOES NOT SAY — decided here:
+ * - **A part 1.8 m thick or more (3 % of the length) is read as body.**
+ *   The boom, its sockets, the hydrophones' roots, the limbs, the
+ *   antennae and the rostrum are all under it, so each arm of the array
+ *   reads as a limb and the keel between the antennae as open water.
+ * - **A notch counts from a tenth of the widest body beam**, 16.25 m on
+ *   the map: 1.6 m. The three joins read 2.0, 3.0 and 2.5 m deep, stern
+ *   to bow.
+ * - **A drawn corner fills the notch behind it.** The measure takes a
+ *   lapped shell as body out to its corners, so a notch is read abaft
+ *   their points. The third plate comes out at 0.42 of its own lip and
+ *   widens evenly (`early: 1`), and the last at 0.52.
+ * - **The waists are counted over the middle 70 % of the length**, so
+ *   from x = −21. The last plate's lip is at −21.0 for that.
+ * - **The after limb reads 2.4 m clear and is not counted.** It roots in
+ *   the last plate, 10 m across, close astern of the second plate's
+ *   corners, 14 m across, and the measure reads a limb's reach from the
+ *   body beside it. The band asks three a side, and the boom's arm and
+ *   the other two limbs are three.
  *
- * - **Whose point is the bow**: the antennae's, both of them, at +30. The
- *   rostrum ends 4.6 m short of it.
- * - **How wide the body is**: 15.32 m at the third plate, a little over
- *   the Chorister's, and each plate 0.56 as tall as it is wide as drawn.
- *   The draft pass baked this plan with the widest plate 10.2, 14.5 and
- *   16.5 m across, and each read a lead over the first plan of another
- *   navy, the widest by far the most. The first is the model before's beam, and its nearest
- *   plan was the Directorate's Cruiser, which was outside its own bands
- *   until #2075 redrew it.
- *   Those builds were not baked again for this header.
- * - **How slim the boom is, and how the rank lies**: the numbers above.
- *   The draft pass baked the rank upright on this boom, which read the
- *   same bands, and a boom drawn on a radius of 1.22 m, the model
- *   before's, which read no waist and three limbs a side. Not baked again
- *   either.
- * - **How long the array is**: 48.0 m over the tips where the model before
- *   was 41.25 m, so each arm ends 16.34 m outboard of a wider plate where
- *   it ended 15.5 m.
- * - **What the boom wears**: a socket under every spine, a point on each
- *   end and a sleeve where it passes the shell, the model before's three,
- *   re-sized.
- * - **Where the reach came from.** The plates run 45.15 m, from −22.85 to
- *   the nose at +22.30, where the model before's ran 45.19 m. Ahead of
- *   the nose it had 9.05 m of rostrum and this has 7.7 m of antennae about
- *   3.1 m of rostrum; astern of the first plate its telson stood 5.77 m
- *   and this one's stands 7.15 m.
- * - **The rostrum is a pin**: five-sided on a radius of 0.8 m and 6 m
- *   long, where the model before drew a nine-sided cone 5.8 m across and
- *   11.25 m long.
- * - **Which plates carry limbs.** The model before's three pairs stood at
- *   one beam, the forward two either side of its boom, and the measure
- *   read the middle pair 2.75 m clear. The draft pass baked two pairs on
- *   this plan, which read three limbs a side with nothing spare. Not baked
- *   again.
- * - **Where the dome is, and its size**: across the after join of the
- *   boom's plate, 9.70 m across where that join reads 11.25 m on the map,
- *   so the waist shows 0.78 m a side of it. The model before's was 10.0 m
- *   across, centred 2.9 m abaft its boom.
- * - **A second dome and four dorsal spines**, which the model before had
- *   too: the block names neither.
- * - **Where the photophores lie**, below: one on each plate.
+ * WHAT MOVED from the model before, and why:
  *
- * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The test";
- * docs/screenshots/issue-2066/precentor-floor-test.png), the baked map
- * averaged eight pixels to one is 30 by 25, the grid begun at the map's
- * stern edge and centred across its beam; a grid begun elsewhere moves
- * every ink figure here. The plates are five rows solid
- * about the keel and a part-inked row either side. Each arm of the boom is
- * one column of seven pixels outboard of those at 0.59 to 0.70 of a pixel's
- * ink, with a fainter one at its tip, 0.42 to port and 0.39 to starboard.
- * The rank is the column ahead of it, 0.45 to 0.52 over six pixels to port
- * and 0.34 to 0.52 over seven to starboard, and a third of 0.05 to 0.31.
- * Each antenna is four pixels ahead of the nose with its ink in two rows:
- * 0.17 to 0.47 in the inner and 0.11 to 0.25 in the outer. Five rows of
- * water lie between the two in the last two columns, and the rostrum is
- * 0.39 and 0.06 on the keel in the two before them. The accent does not
- * read there, and the owner took it knowing that: the starboard rank's
- * seventh pixel carries 0.50 where its mirror to port carries 0.13.
+ * - **The plan.** Four orbs and a collar are a head, the boom's plate, a
+ *   second plate and a small last plate: widest at the boom and drawn
+ *   down at both ends, as the orbs were, since a lapped plate is widest
+ *   at its lip and four of one size read as a pipe cut off square. The
+ *   beams at the lips are 12.4, 17.2, 14.0 and 10.0 m for orbs 12.8,
+ *   15.3, 14.5 and 11.8 m across.
+ * - **The ribs, their pale lines and the nose collar are gone**: a lapped
+ *   plate's lip is its own after edge, the join is the lap, and the
+ *   head's rounded nose is the nose. The block's fourth waist went with
+ *   the collar.
+ * - **The dome lies on one plate.** It is 8.1 m across for 9.7 and
+ *   stands 1.3 m further forward, wholly on the boom's plate, where it
+ *   lay across a join. At 9.7 m it reached that plate's flanks.
+ * - **The boom** stands 3.6 m further forward on a longer plate, at +7.2
+ *   for +3.6, and 1.2 m lower, bedded in the back, where it stood on an
+ *   orb's crown. Its sleeve is 9 m long for 11.
+ * - **The small dome** is 3.9 m across for 4.7 and stands 2 m nearer the
+ *   keel: at 4 m off it, its outboard side overhung the plate's flank.
+ * - **The third dorsal spine** stands abaft the dome, at −1.4 for +8.6,
+ *   where it stood ahead of the boom: that is now the neck under the
+ *   head's lip.
+ * - **The antennae** root 1.8 m further aft and 0.45 m nearer the keel,
+ *   where the head is deep enough to hold a scape's whole root end, and
+ *   each scape is 1.6 m longer to the elbow it had.
+ * - **The telson** is 12 m long for 9, since the last plate ends 1.9 m
+ *   further forward than the last orb did. **The limbs** are 0.6 m longer,
+ *   rooted further inside a thinner shell.
+ * - **All four lights**, below.
  *
  * THE LIGHT. The resting band is 0–15, "nearly black" (SIG 12,
  * `tools/hull-maps/models.mjs`), and the block's four photophores: each a
- * rank of three points 0.49 m square and 0.99 m apart since #2248
- * (`pointRank`), where a pad 1.1 m square stood, each point dropped onto the
- * plate under it, its underside on the facet and tilted with it
- * (`photophores` `rest`, #907). The stations are (+14.5, +3.4) on
- * the fourth plate for `photophore_0`, (−4.7, −5.2) on the second for
- * `photophore_1`, (−15.6, +2.4) on the first for `photophore_2` and
- * (+7.4, −5.0) on the third for `photophore_3`: one a plate, two a side,
- * and the nearest two on opposite sides, `_0` and `_3`, are 7.1 m apart
- * along the hull.
+ * rank of three points 0.49 m square and 0.99 m apart (`pointRank`,
+ * #2248), the names and the strength the model before had. The stations
+ * are (+13.0, +2.5) on the head for `photophore_0`, (−6.0, −3.1) on the
+ * second plate for `photophore_1`, (−17.2, +1.7) on the last for
+ * `photophore_2` and (+4.4, −4.3) on the third for `photophore_3`,
+ * outboard of the dome: one a plate, two a side. Each lies on the skin of
+ * one plate, clear of every lip (`photophores` on a lapped shell refuses
+ * any other). They moved up to 3.0 m from the model before's stations,
+ * which were stations on orbs.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.9 m²
- * facing up at 1.7 times the strength, none hidden and none floating. The
- * bake at E(12) = 1.06 read raw E = 3.02 and dimmed it ×0.353. As pads they
- * read 4.6 m² at 1, 5.29 and ×0.201.
+ * facing up at 1.7 times the strength, none hidden and none floating, as
+ * it read on the orbs. The lit faces that look up, summed off the file,
+ * are 97.5 % of the model before's: `photophore_3` lies 41 to 43° off
+ * level, outboard of the dome, where the others lie 20 to 22°. The bake at
+ * E(12) = 1.06 read raw E = 3.35 and dimmed it ×0.316.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `limb_p*`, `hydrophone_p*`,
- * `hydrophone_socket_p*` and `boom_tip_p` are at −z, and so are
- * `dome_aft`, `dorsal_spine_0`, `dorsal_spine_2`, `photophore_1` and
- * `photophore_3`. The longer rank has been the starboard one in the block
- * since #650.
+ * `boom_tip_p`, `photophore_1` and `photophore_3` are at −z, and so are
+ * `dome_aft` and the first and third dorsal spines.
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
- * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
- * metres and settled on each part as placed: the four plates, their seams
- * and the dome fifteen round and seven down; the aft dome seven by four;
- * the telson seven; the rostrum, the boom, its sleeve and tips, every
- * hydrophone, limb and spine five. `node tools/hull-models/facets.mjs
- * directorate --parts` names no ring of this hull, and its unlit panels
- * read a median edge of 1.62 m over 62, inside the navy's 1 to 3 m. The
- * hull carries 61 rings, the model before's 53 and two for each pale line.
- *
- * `arrayBoom` learnt `lay`, `socket`, `sleeve` and a two-radius `hr` for
- * this redraw (directorate.mjs); every other builder is as the hulls before
- * it left it. */
+ * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`). The shell is
+ * no ring the measure reads: the last plate is cut seven facets from rim
+ * to rim, the second and the head nine and the third eleven, at the
+ * rule's count for a run that long, which Block 2c records as the lapped
+ * plate's exception. `node tools/hull-models/facets.mjs directorate
+ * --parts` names no ring of this hull, and its unlit panels read a median
+ * edge of 1.6 m over 59, inside the navy's 1 to 3 m.
+ */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
 
@@ -289,49 +230,46 @@ const STERN = -L / 2;
 const cut = directorate.cut();
 
 /**
- * The four tergites, stern first: `[x, half-length, half-height, half-beam]`,
- * the scales the orbs are drawn at, which are not their boxes: a
- * fifteen-by-seven orb is cut to 0.964 of its scale along the hull and
- * 0.970 across it, and to its full height. Height is 0.56 of the beam: a
- * low carapace under a wide array. The third plate is the widest and
- * carries the boom. The stations and beams are what the measure's waists,
- * reach and nearest plan rest on (the header, "THE PLAN").
+ * The four plates, stern first: `[fore, lip, half-beam at the lip, crown
+ * height at the lip, own]` in metres. The half-beams and heights are the
+ * orbs' this hull had (#2066); a plate carries them at its lip, where an
+ * orb carried them amidships. The third plate is the widest and the
+ * longest, and carries the boom and the dome. The stations and beams are
+ * what the measure's waists, reach and nearest plan rest on.
  */
-const SEGMENTS = [
-  [-17, 6, 3.4, 6.1],
-  [-6.7, 7, 4.2, 7.5],
-  [4.6, 7.2, 4.4, 7.9],
-  [15.5, 6, 3.7, 6.6],
+const PLATES = [
+  [-13.5, -21, 5.0, 3.0, { tuck: 0.52, early: 1, spur: 0.5 }],
+  [-2, -15.5, 7.0, 4.0, { tuck: 0.68, spur: 0.25 }],
+  [12.5, -4, 8.6, 4.5, { tuck: 0.42, early: 1, spur: 0.3 }],
+  [22.4, 10.5, 6.2, 3.6, { tuck: 0.72, spur: 0.3 }],
 ];
-const [TAIL, AFT, MID, HEAD] = SEGMENTS.map(([x]) => x);
-
-/** The Precentor's seam: a rib 1.08 of its plate's height, a little proud of it above and below. */
-const SEAM = { at: 0.8, size: [0.35, 1.08, 0.9] };
-/** The head's seam is the nose: its forward end, where the body stops. */
-const NOSE = HEAD + (SEAM.at + SEAM.size[0]) * SEGMENTS[3][1];
-
-/** Where the shell is at `(x, z)`, seams included, and its flank at `(x, y)`. */
-const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, SEAM);
-const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, SEAM);
+/** The same as `lappedShell` takes a plate: its middle, half-length, height and half-beam at the lip. */
+const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
+  (fore + lip) / 2,
+  (fore - lip) / 2,
+  tall,
+  beam,
+  own,
+]);
+const SHELL = directorate.lappedShell({ segments: SEGMENTS, cut });
+const { crown } = SHELL;
+const NOSE = PLATES[3][0];
 
 const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.1, shell: SEGMENTS });
+const LIGHT = directorate.pointRank({ size: 1.1, shell: SHELL });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_precentor';
 
-// The body: four overlapping plates with the hull's own seam each, violet
-// and black by turns from the stern. The rostrum is slender, under 1.8 m
-// across (3 % of the length) where it leaves the nose, or the measure reads
-// it as body and the reach as unforked. The telson's base ring is the stern.
-directorate.tergites(root, { violet, red: black, black, edge: horn }, {
-  segments: SEGMENTS,
-  seam: SEAM,
-  cut,
-});
+// The body: four lapped plates, violet and black by turns from the stern,
+// each trailing a pale lip over the plate astern. The rostrum is slender,
+// under 1.8 m across (3 % of the length) where it leaves the nose, or the
+// measure reads it as body and the reach as unforked. The telson's base
+// ring is the stern, its apex inside the tail plate.
+directorate.lappedPlates(root, { violet, black, lip: horn }, SHELL);
 directorate.rostrum(root, black, { tip: NOSE + 3, r: 0.8, length: 6, cut });
-directorate.telson(root, { violet: black, black }, { tip: STERN, r: 2.2, length: 9, cut });
+directorate.telson(root, { violet: black, black }, { tip: STERN, r: 2.2, length: 12, cut });
 
 // The hydrophone array, and the hull's argument: a boom athwartships over
 // the widest plate, six hydrophones to starboard against five to port, each
@@ -340,14 +278,14 @@ directorate.telson(root, { violet: black, black }, { tip: STERN, r: 2.2, length:
 // reads each arm as a limb and the four plates as the body (the header).
 // `arrayBoom` refuses matched ranks, so the accent cannot be lost to a tidy
 // edit.
-const BOOM = { x: MID - 1, y: 3.4 };
+const BOOM = { x: 7.2, y: 2.2 };
 directorate.arrayBoom(root, { steel, black, red: horn }, {
   ...BOOM,
   r: 0.75,
   halfSpan: 20.3,
   tip: 3.7,
-  sleeveR: 1.6,
-  sleeve: 11,
+  sleeveR: 1.5,
+  sleeve: 9,
   starboard: 6,
   port: 5,
   z0: 9.6,
@@ -359,16 +297,17 @@ directorate.arrayBoom(root, { steel, black, red: horn }, {
   cut,
 });
 
-// The listening dome, centred 3 m abaft the boom's axis and across the join
-// of the second and third plates, studded with six five-sided spines; and
-// the smaller violet dome on the second plate, off the centreline to port.
+// The listening dome, on the boom's plate abaft the boom and clear of both
+// joins, studded with six five-sided spines; and the smaller violet dome on
+// the second plate, off the centreline to port.
+const DOME = { x: 1.9, r: 4.2, ry: 3.1 };
+DOME.y = crown(DOME.x, 0) - 2;
+const AFT_DOME = { x: -9.2, z: -2, r: 2, ry: 2.1 };
+AFT_DOME.y = crown(AFT_DOME.x, AFT_DOME.z) - 1.6;
 directorate.listeningDome(root, { red: black, violet, black }, {
-  x: MID - 4,
-  y: 3.4,
-  r: 5,
-  ry: 4,
-  studs: { radius: 3, lift: 3.4, length: 3, r: 0.47 },
-  aft: { x: AFT - 3, y: crown(AFT - 3, -4) - 0.4, z: -4, r: 2.4, ry: 2 },
+  ...DOME,
+  studs: { radius: 2.6, lift: 2.4, length: 3, r: 0.47 },
+  aft: AFT_DOME,
   cut,
 });
 
@@ -379,26 +318,27 @@ directorate.listeningDome(root, { red: black, violet, black }, {
 const spine = (x, z, length) => [x, crown(x, z) + length / 2 - 0.8, z, length];
 directorate.dorsalSpines(root, black, {
   spines: [
-    spine(TAIL + 1.5, -1.8, 4.2),
-    spine(AFT - 1, 2.4, 4.7),
-    spine(MID + 4, -1.8, 5.2),
-    spine(HEAD + 1, 2.4, 5.6),
+    spine(-17.6, -1.5, 4.2),
+    spine(-10.6, 2.4, 4.7),
+    spine(-1.4, -2.8, 5.2),
+    spine(17.4, 2.2, 5.6),
   ],
   r: 0.65,
   rake: -0.35,
 });
 
 // The walking limbs, folded: three matched pairs, one on each plate but the
-// boom's, a tapered spar swept 0.4 rad forward. `limbs` takes a limb's
-// centre and asks the flank half a length back along the fold, so each
-// centre is set that far ahead of its root.
-const LIMB = { length: 7, fold: 0.4 };
-const LIMB_ROOTS = [TAIL + 1.5, AFT + 0.7, HEAD - 2.7];
+// boom's, a tapered spar swept 0.4 rad forward, each rooted ahead of its
+// plate's lip, where the plate is widest. `limbs` takes a limb's centre and
+// asks the flank half a length back along the fold, so each centre is set
+// that far ahead of its root.
+const LIMB = { length: 7.6, fold: 0.4 };
+const LIMB_ROOTS = [-18.6, -12.8, 13];
 directorate.limbs(root, black, {
   xs: LIMB_ROOTS.map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)),
-  y: -1.3,
-  rim,
-  sink: 0.8,
+  y: -0.6,
+  rim: SHELL.flank,
+  sink: 1.8,
   r: [0.66, 0.47],
   ...LIMB,
   cut,
@@ -406,29 +346,28 @@ directorate.limbs(root, black, {
 
 // The reach: two bare antennae, a matched pair, one off each shoulder of
 // the head plate, each whip's point on the bow.
+const SHOULDER = [16.6, 0.6, 3.9];
 for (const side of ['s', 'p'])
   directorate.antenna(root, { scape: black, whip: black }, {
     side,
-    shoulder: [HEAD + 2.9, 1, 4.35],
-    scape: { r: [0.8, 0.72], length: 4, splay: 0.6, rise: 0.6 },
+    shoulder: SHOULDER,
+    scape: { r: [0.8, 0.72], length: 5.6, splay: 0.55, rise: 1 },
     whip: { r: [0.72, 0.62, 0.3], length: 2.6, splay: 0.1, to: BOW },
   });
 
 // "Nearly black": four photophores, the whole light of a hull that idles
-// at SIG 12, each dropped onto the plate under it and none answering
-// another across the keel.
+// at SIG 12, each a rank of three points on one plate's open back and none
+// answering another across the keel.
+const beamOf = (x) => SHELL.half(x, SHELL.over(x, 0).plate);
+const at = (name, x, side, share = 0.6) => [name, x, 8, side * share * beamOf(x)];
 directorate.photophores(root, crimson, {
   spots: [
-    ['photophore_0', HEAD - 1, 0, 3.4],
-    ['photophore_1', AFT + 2, 0, -5.2],
-    ['photophore_2', TAIL + 1.4, 0, 2.4],
-    ['photophore_3', MID + 2.8, 0, -5],
-  ].map(([name, x, , z]) => [name, x, crown(x, z) + 1, z]),
-  rest: SEGMENTS.flatMap((_, i) => [
-    `tergite_${i}`,
-    `tergite_seam_${i}`,
-    `tergite_crest_${i}`,
-  ]),
+    at('photophore_0', 13, 1, 0.5),
+    at('photophore_1', -6, -1, 0.62),
+    at('photophore_2', -17.2, 1, 0.5),
+    at('photophore_3', 4.4, -1, 0.76),
+  ],
+  rest: SHELL.rest,
   points: LIGHT,
 });
 
