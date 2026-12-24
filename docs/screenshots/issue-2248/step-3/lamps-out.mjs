@@ -5,15 +5,15 @@
  *   .claude/skills/run-game/scripts/dev.sh start
  *   node docs/screenshots/issue-2248/step-3/lamps-out.mjs [Name,Name]
  *
- * The patch stands the fourteen hulls 260 m apart or more, so no hull is counted with another, and
- * its `?dark` puts out every lamp and beam, dulls the lit lamps' own glass, and clears the drifting
- * life and the wakes, which are lamps too. Turns right round each hull at High, 110 m off, in steps
- * of `STEP` degrees (10) at each pitch in `PITCH` (18 and 22), and counts the pixels over luma 200
- * of 255 in a 480 x 270 frame. Nothing there is lit of itself, so what is counted is a surface
- * mirroring a light of the rig. A view burns at 12 pixels or more, and one that does is counted
- * twice again, 20 frames apart, and the least of the three stands: a mirror stays, where the first
- * frames after a turn can run bright and a mote drifts by. The top 60 rows are left out, since the
- * base stands there behind the fleet and its steel is not a hull's.
+ * The patch stands the fourteen hulls 260 m apart or more. Its `?dark` puts out every lamp and beam,
+ * dulls the lit lamps' own glass, and clears the drifting life and the wakes, which are lamps too.
+ * Turns right round each hull at High, 110 m off, in steps of `STEP` degrees (10) at each pitch in
+ * `PITCH` (18 and 22), and counts the pixels over luma 200 of 255 in a 480 x 270 frame. Nothing there
+ * is lit of itself, so what is counted is a surface mirroring a light of the rig. Only the box the
+ * hull itself fills is counted, since its neighbours and the base stand behind it and burn on their
+ * own account. A view burns at 12 pixels or more, and one that does is counted twice again, 20 frames
+ * apart, and the least of the three stands: a mirror stays, where the first frames after a turn can
+ * run bright and a mote drifts by.
  *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
@@ -26,7 +26,9 @@ import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const { decodeRgb } = await import(pathToFileURL(resolve('tools/hull-models/png.mjs')).href);
+const tool = (name) => import(pathToFileURL(resolve('tools/hull-models', name)).href);
+const { decodeRgb } = await tool('png.mjs');
+const { readGlb } = await tool('glb.mjs');
 const require = createRequire(import.meta.url);
 const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
 let playwright;
@@ -42,8 +44,10 @@ const PITCHES = (process.env.PITCH ?? '18,22').split(',').map(Number);
 const STEP = Number(process.env.STEP ?? 10);
 const BRIGHT = 200;
 const BURNS = 12;
-const WIDTH = 480;
-const TOP = 60;
+const [WIDTH, HEIGHT] = [480, 270];
+/** packages/frontend/src/game/readability.ts, CONN_FOV_DEG. */
+const FOV_DEG = 40;
+const AWAY_M = 110;
 
 const named = process.argv[2]?.split(',');
 
@@ -72,7 +76,7 @@ await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout:
 await page.click('.lobby-ready');
 await page.waitForSelector('.lobby', { state: 'detached', timeout: 120000 });
 console.log('in the match');
-await page.setViewportSize({ width: WIDTH, height: 270 });
+await page.setViewportSize({ width: WIDTH, height: HEIGHT });
 await page.evaluate(() => {
   const [world, ...over] = document.querySelectorAll('canvas');
   for (const canvas of over) canvas.style.visibility = 'hidden';
@@ -99,7 +103,7 @@ const hulls = (await settled())
   .sort((a, b) => a.zM - b.zM || a.xM - b.xM)
   // The Harvester every match opens with is a second of its kind.
   .filter((unit, i, all) => all.findIndex((other) => other.name === unit.name) === i)
-  .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM, 110]);
+  .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM]);
 const wanted = named ? hulls.filter(([name]) => named.includes(name)) : hulls;
 
 /** Lets the light a view opens on settle: a frame or two, and more of them after a jump. */
@@ -112,19 +116,63 @@ const settle = (frames) =>
       }),
     frames
   );
-/** The pixels of the frame as it stands that only a lamp should reach, under the base's rows. */
-const bright = async () => {
+/** Every corner of a hull, about the middle of its own box, as the game hangs it; bow to +x. */
+const pointsOf = (name) => {
+  const slug = name.toLowerCase().replace(/ /g, '-');
+  const points = [];
+  for (const { positions } of readGlb(`docs/concept-art/models/${slug}-directorate.glb`).parts)
+    for (let i = 0; i < positions.length; i += 3) points.push(positions.slice(i, i + 3));
+  const middle = [0, 1, 2].map((axis) => {
+    let [low, high] = [Infinity, -Infinity];
+    for (const point of points)
+      [low, high] = [Math.min(low, point[axis]), Math.max(high, point[axis])];
+    return (low + high) / 2;
+  });
+  return points.map((point) => [0, 1, 2].map((axis) => point[axis] - middle[axis]));
+};
+/** The box those points fill in the frame, and two pixels more: `[x0, y0, x1, y1]`. */
+const boxOf = (points, yawDeg, pitchDeg) => {
+  const [yaw, pitch] = [yawDeg, pitchDeg].map((deg) => (deg * Math.PI) / 180);
+  const back = [Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)];
+  const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+  const up = [
+    back[1] * right[2] - back[2] * right[1],
+    back[2] * right[0] - back[0] * right[2],
+    back[0] * right[1] - back[1] * right[0],
+  ];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const px = HEIGHT / 2 / Math.tan((FOV_DEG * Math.PI) / 360);
+  let [x0, y0, x1, y1] = [WIDTH, HEIGHT, 0, 0];
+  for (const point of points) {
+    const scale = px / (AWAY_M - dot(point, back));
+    const x = WIDTH / 2 + dot(point, right) * scale;
+    const y = HEIGHT / 2 - dot(point, up) * scale;
+    [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
+  }
+  return [
+    Math.max(0, Math.floor(x0) - 2),
+    Math.max(0, Math.floor(y0) - 2),
+    Math.min(WIDTH, Math.ceil(x1) + 2),
+    Math.min(HEIGHT, Math.ceil(y1) + 2),
+  ];
+};
+/** The pixels in a box of the frame as it stands that only a lamp should reach. */
+const bright = async ([x0, y0, x1, y1]) => {
   const { pixels } = decodeRgb(await page.screenshot());
   let over = 0;
-  for (let i = 3 * TOP * WIDTH; i < pixels.length; i += 3)
-    if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) over++;
+  for (let y = y0; y < y1; y++)
+    for (let x = x0; x < x1; x++) {
+      const i = 3 * (y * WIDTH + x);
+      if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) over++;
+    }
   return over;
 };
 
 let views = 0;
 let burning = 0;
 let burnt = 0;
-for (const [name, x, z, depth, distance] of wanted) {
+for (const [name, x, z, depth] of wanted) {
+  const points = pointsOf(name);
   let hot = 0;
   let worst = 0;
   let where = '';
@@ -134,14 +182,15 @@ for (const [name, x, z, depth, distance] of wanted) {
       await page.evaluate(
         ([a, b, d, yawDeg, pitchDeg, focusDepthM]) =>
           window.__perspectiveCamera(a, b, d, { yawDeg, pitchDeg, focusDepthM }),
-        [x, z, distance, yaw, pitch, depth]
+        [x, z, AWAY_M, yaw, pitch, depth]
       );
       await settle(first ? 20 : 3);
       first = false;
-      let count = await bright();
+      const box = boxOf(points, yaw, pitch);
+      let count = await bright(box);
       for (let again = 0; again < 2 && count >= BURNS; again++) {
         await settle(20);
-        count = Math.min(count, await bright());
+        count = Math.min(count, await bright(box));
       }
       views++;
       if (count >= BURNS) hot++;
