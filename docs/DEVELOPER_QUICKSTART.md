@@ -116,7 +116,7 @@ format and the programmatic API.
 CI (`.github/workflows/ci.yml`) runs on pushes to `main` and pull requests.
 Static checks and the production build, model validation, three test shards, and
 documentation checks run in parallel. The existing required `build` check joins
-static checks and model validation, so both must pass.
+static checks, model validation and every test shard, so all of them must pass.
 
 `npm test` runs every suite. CI splits the frontend and backend suites by file
 across the test shards with `--test-shard`, runs shared on the last, and runs
