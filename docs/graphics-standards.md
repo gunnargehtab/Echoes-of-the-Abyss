@@ -805,9 +805,7 @@ Directorate's is one at 512² for both its shells, **1.33 MiB** (#2248). It
 adds three taps a clad fragment, and the paler vein the Commune's skin draws is read off the
 same three (#2280, in development). They are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
-([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). The Commune's finish,
-hulls and yards, costs nothing that shows over the runs' spread, and its dearest reads 2.54
-([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
+([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)).
 
 An own model's cladding in the world pass
 ([art-direction.md](art-direction.md#a-model-in-the-worlds-light)) adds no pass and no
@@ -822,6 +820,10 @@ taps. Their ground edge is no image and no tap: four distances a vertex, on a Hi
 whose alloy and crystal share no vertex, and a few sums a fragment. Both add no draw and no
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
 ([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
+
+The Commune's finish, hulls and yards (#2280, in development), costs nothing that shows over the
+runs' spread on that GPU, and its dearest camera reads 2.54
+([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
 
 An own hull's searchlight
 ([art-direction.md](art-direction.md#an-own-hulls-searchlight)) adds no pass, target or
