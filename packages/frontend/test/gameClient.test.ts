@@ -18,12 +18,14 @@
  */
 
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+import { CloseCode } from '@colyseus/sdk';
 import {
   AiDifficulty,
   Faction,
   FREE_WATER_MAP_ID,
   HarvestThrottle,
+  LIFECYCLE,
   MatchPhase,
   encodeEcho,
   CLIENT_MSG,
@@ -80,13 +82,27 @@ function recordingHandlers(): { handlers: GameClientHandlers; log: HandlerLog } 
   };
 }
 
+/**
+ * Every client a test connected, let go of after it as the shell lets go at
+ * unmount: one that holds a room is counting its silence, and Node waits for
+ * a running timer before a test file may end.
+ */
+const held: GameClient[] = [];
+
+/** A client over `net`, let go of when the test ends. */
+function clientOver(handlers: GameClientHandlers, net: StubClient): GameClient {
+  const client = new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks);
+  held.push(client);
+  return client;
+}
+
 async function connected(
   options: Parameters<GameClient['connect']>[0] = {}
 ): Promise<{ client: GameClient; room: StubRoom; net: StubClient; log: HandlerLog }> {
   const room = new StubRoom();
   const net = new StubClient(room);
   const { handlers, log } = recordingHandlers();
-  const client = new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks);
+  const client = clientOver(handlers, net);
   await client.connect(options);
   return { client, room, net, log };
 }
@@ -96,6 +112,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  for (const client of held.splice(0)) client.disconnect();
   clearStorage();
 });
 
@@ -314,7 +331,7 @@ describe('the match client: getting into a room', () => {
 
     const net = new StubClient(room);
     const { handlers, log } = recordingHandlers();
-    const client = new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks);
+    const client = clientOver(handlers, net);
     await client.connect({});
 
     assert.deepEqual(log.statuses(), ['connecting', 'connected']);
@@ -421,7 +438,7 @@ describe('the match client: getting into a room', () => {
     const net = new StubClient(room);
     net.fail('reconnect');
     const { handlers, log } = recordingHandlers();
-    const client = new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks);
+    const client = clientOver(handlers, net);
     await client.connect({});
 
     assert.ok(net.callOf('reconnect') !== undefined, 'the seat was tried');
@@ -451,7 +468,7 @@ describe('the match client: getting into a room', () => {
     const room = new StubRoom();
     const net = new StubClient(room);
     const { handlers } = recordingHandlers();
-    await new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks).connect({
+    await clientOver(handlers, net).connect({
       resume: false,
     });
     assert.equal(net.callOf('reconnect'), undefined, 'a solo game must not resurrect an old match');
@@ -461,7 +478,7 @@ describe('the match client: getting into a room', () => {
     const net = new StubClient();
     net.fail('joinOrCreate', { code: 526, message: 'This match is full.' });
     const { handlers, log } = recordingHandlers();
-    await new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks).connect({});
+    await clientOver(handlers, net).connect({});
 
     assert.deepEqual(log.statuses(), ['connecting', 'error']);
     assert.deepEqual(log.argsOf('onStatus').at(-1), [
@@ -477,7 +494,7 @@ describe('the match client: getting into a room', () => {
     const net = new StubClient();
     net.fail('joinOrCreate');
     const { handlers, log } = recordingHandlers();
-    await new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks).connect({});
+    await clientOver(handlers, net).connect({});
 
     assert.deepEqual(log.statuses(), ['connecting', 'error']);
     assert.deepEqual(log.argsOf('onStatus').at(-1), ['error', '', 'unanswered']);
@@ -488,7 +505,7 @@ describe('the match client: getting into a room', () => {
     const net = new StubClient();
     net.fail('joinOrCreate');
     const { handlers, log } = recordingHandlers();
-    const client = new GameClient(handlers, 'ws://test', net as unknown as never, stubCallbacks);
+    const client = clientOver(handlers, net);
     const first = client.connect({ resume: false });
     const second = client.connect({ resume: false });
     assert.equal(first, second, 'the second call is answered by the join under way');
@@ -798,6 +815,107 @@ describe('the match client: what the room says', () => {
       'leaving is not the same event as being dropped'
     );
     assert.equal(room.left, true);
+  });
+});
+
+/**
+ * A link that stalls with its socket still open (#2242, docs/tech-stack.md
+ * "Reconnection").
+ *
+ * The socket says nothing about it, so nothing here may be driven by `drop`:
+ * the room simply stops, and the client has to notice by itself.
+ */
+describe('the match client: a link that stalls', () => {
+  beforeEach(() => mock.timers.enable({ apis: ['setInterval'] }));
+  afterEach(() => mock.timers.reset());
+
+  /** Let `seconds` go by, one at a time, as they do. */
+  const pass = (seconds: number): void => {
+    for (let second = 0; second < seconds; second += 1) mock.timers.tick(1000);
+  };
+
+  /** A client in a match that has sent it one snapshot. */
+  async function playing(): Promise<Awaited<ReturnType<typeof connected>>> {
+    const world = await connected({});
+    world.room.changeState({ phase: MatchPhase.Playing });
+    world.room.emit('echo', encodeEcho(null, cannedSnapshot(100), 0));
+    return world;
+  }
+
+  it('says the signal is lost once the snapshots stop, and not before', async () => {
+    const { log } = await playing();
+    pass(LIFECYCLE.STALL_NOTICE_S - 1);
+    assert.equal(log.statuses().at(-1), 'connected', 'a short stall is a phone’s ordinary day');
+    pass(1);
+    assert.equal(log.statuses().at(-1), 'reconnecting');
+  });
+
+  it('is connected again on the next snapshot, and says so before handing it over', async () => {
+    const { room, log } = await playing();
+    pass(LIFECYCLE.STALL_NOTICE_S);
+    room.emit('echo', encodeEcho(cannedSnapshot(100), cannedSnapshot(112), 1, false));
+    assert.deepEqual(log.names().slice(-2), ['onStatus', 'onEcho'], 'the overlay goes first');
+    assert.equal(log.statuses().at(-1), 'connected');
+    assert.deepEqual(room.closes, [], 'the socket was good, and was kept');
+
+    pass(LIFECYCLE.STALL_NOTICE_S - 1);
+    assert.equal(log.statuses().at(-1), 'connected', 'and the count began again');
+  });
+
+  it('lets go of a socket that stays silent, once, so the seat is reconnected to', async () => {
+    const { room, log } = await playing();
+    pass(LIFECYCLE.STALL_DROP_S - 1);
+    assert.deepEqual(room.closes, []);
+    pass(1);
+    assert.deepEqual(room.closes, [CloseCode.MAY_TRY_RECONNECT], 'the code the SDK retries on');
+    pass(LIFECYCLE.STALL_DROP_S * 2);
+    assert.equal(room.closes.length, 1, 'the retries are the SDK’s from here');
+    assert.equal(log.statuses().at(-1), 'reconnecting');
+
+    room.reconnect();
+    assert.equal(log.statuses().at(-1), 'connected');
+    pass(LIFECYCLE.STALL_NOTICE_S);
+    assert.equal(log.statuses().at(-1), 'reconnecting', 'and the new link is watched like the old');
+  });
+
+  it('never calls a match quiet while its snapshots come', async () => {
+    const { room, log } = await playing();
+    for (let second = 1; second <= LIFECYCLE.STALL_DROP_S * 2; second += 1) {
+      pass(1);
+      room.emit('echo', encodeEcho(null, cannedSnapshot(100 + second), second));
+    }
+    assert.deepEqual(log.statuses(), ['connecting', 'connected']);
+  });
+
+  it('expects no snapshot of a ready room or a result', async () => {
+    const { room, log } = await connected({});
+    room.changeState({ phase: MatchPhase.Lobby });
+    pass(LIFECYCLE.STALL_DROP_S * 2);
+    room.changeState({ phase: MatchPhase.Playing });
+    pass(1);
+    room.changeState({ phase: MatchPhase.Ended });
+    pass(LIFECYCLE.STALL_DROP_S * 2);
+    assert.deepEqual(log.statuses(), ['connecting', 'connected']);
+  });
+
+  it('clears the notice when the match ends under it', async () => {
+    const { room, log } = await playing();
+    pass(LIFECYCLE.STALL_NOTICE_S);
+    room.changeState({ phase: MatchPhase.Ended });
+    pass(1);
+    assert.equal(log.statuses().at(-1), 'connected', 'a result is not left under the overlay');
+  });
+
+  it('stops counting once the player has left, or the room has failed', async () => {
+    const left = await playing();
+    left.client.disconnect();
+    pass(LIFECYCLE.STALL_DROP_S * 2);
+    assert.equal(left.log.statuses().at(-1), 'connected');
+
+    const failed = await playing();
+    failed.room.raiseError(4212, 'room is locked');
+    pass(LIFECYCLE.STALL_DROP_S * 2);
+    assert.equal(failed.log.statuses().at(-1), 'error', 'the failure keeps its own words');
   });
 });
 

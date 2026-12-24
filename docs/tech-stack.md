@@ -545,6 +545,16 @@ its reconnection token in `sessionStorage`, so a **page reload** resumes the mat
 per-tab and dying with the tab is exactly the right lifetime for a bearer credential to one
 seat in one match.
 
+**A link can stall without dropping, and the client notices by itself** (#2242). A socket
+reports a close and never a silence, so a frozen server, or a network that went away without
+a word, used to leave a live-looking match standing still: no overlay, own hulls where they
+were, and the mix holding its last level. A live match sends every seat a snapshot five times
+a second and has no pause, so the snapshots are the heartbeat. After
+`LIFECYCLE.STALL_NOTICE_S` (4 s) without one the client says the signal is lost, as it does
+for a drop, and the next snapshot clears it on the same socket. After
+`LIFECYCLE.STALL_DROP_S` (10 s) it closes that socket and reconnects to its seat. The ready
+room and the result send no snapshots and are not counted.
+
 **The fleet keeps making noise.** It is not frozen, hidden, or lifted out of the world:
 hulls hold station and keep emitting, and an opponent listening in the right place hears an
 unpiloted fleet exactly as it hears a piloted one. Anything gentler would make pulling your
