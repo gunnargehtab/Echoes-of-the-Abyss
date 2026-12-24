@@ -251,7 +251,7 @@
  * the orbs and does not now (packages/frontend/src/game/hullLampSeats.ts).
  *
  * SIG 22 is the glow table's dim band, and the bake is calibrated to it
- * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 12.42, gain
+ * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 12.34, gain
  * ×0.175, calibrated E 2.16.
  *
  * THE SIDES. Port is −z (kit.mjs `bothSides`, #642): `striker_p`, the
