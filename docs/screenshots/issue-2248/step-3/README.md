@@ -86,7 +86,8 @@ The Succentor's searchlight is up in the frame before because it was launching i
 ![The Bio-reactor side-on and from above, before and built](bio-reactor.jpg)
 
 The Bio-reactor is the fifteenth model: its throats and ports are the dark glass, and nothing else on it
-moved.
+moved. The throat at the end of the far arm burned side-on, and is dark now. The steel round it and the
+dome below it still burn.
 
 [swing.mp4](swing.mp4) is the clip: the camera passing the Succentor abeam, before above built,
 60 stills at 12 a second.
@@ -127,7 +128,8 @@ hull's lit hopper, 374 px, and the motes in the Cruiser's searchlight.
   ([scene.html](../../../../tools/hull-renders/scene.html)), so only the steel moved, in three of the
   five.
 - **Eight structures at the old finish,** until
-  [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
+  [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258). Side-on their steel and
+  their domes burn white as the hulls' did, the Bio-reactor's above among them.
 
 ## Taking the frames
 
