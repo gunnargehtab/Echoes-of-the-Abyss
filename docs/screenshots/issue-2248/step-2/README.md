@@ -27,13 +27,15 @@ The same camera, water and light. What differs, each on purpose:
 - **Lights moved** where one lay in a cell's collar or across a join. Each now lies on one plate.
 - **The lip lies flush** where the mock-up's stood 0.2 m proud, and the shield carries no ridges.
 
-![Today's hull above the built one, from low off the bow and from low and square abeam](thurible-low.jpg)
+![The target, today's hull and the built one from the target's other three cameras: low off the bow, at 1,200 m, and from 1,800 m with the HUD on](thurible-cameras.jpg)
 
-![Today's hull and the built one at 1,200 m, and from 1,800 m with the HUD on](thurible-deep-play.jpg)
+The target's own three cameras, its panels cut from the sheets the owner picked from.
 
-![The same at Low, today above and built below](thurible-lowq.jpg)
+![Today's hull and the built one, from low and square abeam](thurible-side.jpg)
 
-At Low there is no relief. The shape moves both qualities, as the target's call said.
+![Today's hull and the built one at Low](thurible-lowq.jpg)
+
+One model serves both qualities, so the shape moves Low too, where there is no relief.
 [thurible-swing.mp4](thurible-swing.mp4) is the clip: the camera round the built Thurible and
 today's Dredge at High, 48 stills at 12 a second.
 
@@ -46,11 +48,16 @@ today's Dredge at High, 48 stills at 12 a second.
 | Limbs 4 m clear, a side | 5 | 3 of 5 | the same |
 | Nearest plan | the Dredge | the Treble, 0.71 | the same |
 | Light from above | 100 % | 98.6 % | `step-1/held.mjs 871fc2e33` |
-| Near-white pixels in `low`, over luma 140 | 380 | 240 | a crop of the hull |
-| Near-white pixels in `side`, over luma 200 | 1,277 | 924 | the same |
+| Near-white pixels in `low`, over luma 140 and 200 | 380 and 0 | 240 and 0 | [glint.mjs](glint.mjs) |
+| Near-white pixels in `side`, over luma 140 and 200 | 4,060 and 1,277 | 3,513 and 924 | the same |
 
 The sixth finish is the shield's rim, `brim_black`, which wears no ribs. It is a draw call more for
 each Thurible in view, and no other hull carries it.
+
+**Two things follow the frame past the navy's own rules,** and Block 2c and the hull's block record
+them. The shield is cut 29 facets across, where a ring stops at fifteen, since its edge is the bow
+in plan and ran in straights of up to 12.6 m. And the four marginal spines the block asked for are
+gone: the target has none, and the drawn corners do their work.
 
 **No other model changed.** `held.mjs` reads the other thirteen part for part as they were.
 
