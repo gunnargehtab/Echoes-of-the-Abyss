@@ -66,9 +66,17 @@ The other thirteen hulls stood under the bar before, the Harvester nearest at 11
 
 ![Five views of the silent hulls, before and built, at High and at Low](silent.jpg)
 
+Here the ships run silent by the player's own key, so their lamps are dim and not out.
+[white.mjs](../../issue-2296/step-3/white.mjs) counts near-white pixels: luma over 200, and no more than 60
+between the channels. Over the five views 446 go to none at High, and 427 to none at Low. At rest the
+Dredge from 15° goes from 276 to 4, and its lamps are red where they were washed pale.
+
 ![The eight structures at rest, from low and from above, before and built](yards.jpg)
 
-YARDS
+A structure has no silence, so its lamps were washed pale and never white alone. From low the Refinery's
+bowl, the Slipway's line and the Vent Tap's floods are red now. At Low, where no glow spreads round the
+white steel, the Refinery goes from 691 near-white pixels to 3, the Vent Tap from 396 to 99 and the
+Slipway from 792 to 528. From above nothing shows.
 
 ![Home, Close and Survey with the HUD on, every hull silent, before and built](play.jpg)
 
