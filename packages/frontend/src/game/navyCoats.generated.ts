@@ -4,7 +4,7 @@
  * tools/hull-models/check.mjs holds this file to the draw.
  *
  * What the client must know to mix a navy's sheet of coats into its finishes
- * (packages/shared/src/coats.ts, #2296): the image's size in texels, and the row
+ * (packages/frontend/src/game/coats.ts, #2296): the image's size in texels, and the row
  * its stencilled figures start at, from which every finish wears the paint.
  */
 export interface CoatsSheet {

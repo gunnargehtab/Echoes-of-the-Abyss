@@ -438,4 +438,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(transducer_drum|drum_mast|drum_chock)/);
+bathyarch.assetNumber(root, '070', {
+  deck: { on: ['pressure_hull', 'crown_patch_1', 'crown_patch_3', 'crown_seam_2', 'crown_seam_3', 'crown_seam_4'], at: [-20.2, 0], tall: 5.6 },
+  flanks: { on: 'pressure_hull', at: [22.8, 0.3], tall: 5.4 },
+});
+
 await exportGlb(root, 'beacon-bathyarch.glb', { trim: bathyarch.TRIM });

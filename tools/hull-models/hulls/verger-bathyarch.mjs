@@ -390,4 +390,12 @@ bathyarch.seatedLamps(root, lampM, { on: 'bay_plate_1', lamps: [['port_b', [1.2,
 bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp', [1.0, 0.35, 1.6], [43.5, 0]]] });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(hatch_\w+_(collar|door)|fore_lock|aft_lock)/);
+bathyarch.assetNumber(root, '102', {
+  deck: { on: 'drive_duct', at: [-44.8, 0.5], tall: 4.8 },
+  flanks: { on: 'head_plate', at: [33.8, 1.4], tall: 5.6 },
+});
+
 await exportGlb(root, 'verger-bathyarch.glb', { trim: bathyarch.TRIM });

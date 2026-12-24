@@ -9,7 +9,7 @@
  * navy's ink. That can say how dark a plate is and nothing else. This sheet says
  * three things, a channel each: **red, the light a plate keeps** by its age, its
  * seams and its grime; **green, how far it has rusted**; **blue, where paint has
- * worn off**, 0 where it holds. None is a colour. packages/shared/src/coats.ts
+ * worn off**, 0 where it holds. None is a colour. packages/frontend/src/game/coats.ts
  * mixes a finish from them, so which steel, which rust and which paint stay the
  * palette's (docs/graphics-standards.md gate 4) and one image serves every finish.
  *
@@ -416,7 +416,7 @@ export function paintPlate(mesh) {
  * A face is laid so the rust on it runs `fall`: `aft` on a hull, `down` on a yard. That is the
  * way it runs along the face's longer side on one half of the sheet and across it on the other,
  * so which half a face takes is which of its sides the water runs along. A part starts on a plate
- * of its own, by its name, so no two of a size repeat. A plate keeps its shape: where a face has
+ * its name picks, so parts of one size stand on different plate. A plate keeps its shape: where a face has
  * more across than its band has strakes, or less, its plates are as much longer or shorter. A
  * round part is unrolled, and its ends meet on its underside.
  *
@@ -621,63 +621,73 @@ function layRound(mesh, { pos, count, box, normals, fall, size, lay }) {
 const numbers = new WeakMap();
 /** How square a face stands to whoever reads it, to be written on: 56 degrees off at the most. */
 const LEGIBLE = 0.55;
-/** A hundredth of a cell: what a number may lose off its plate before it is refused. */
+/** What a number may lose off its plate before it is refused, in cells. */
 const LOST = 0.01;
 
 /**
- * Stencil `text`, all figures, on the parts `on` names: `at` is the middle of its panel, [x, z] on a
- * `deck` and [x, y] on a flank, and `tall` the panel's height in metres. A panel is as wide as its
- * figures ask (`panelOf`). `side` is `deck`, read from starboard with the bow to the right, or
- * `port`, `starboard` or `flanks`, which is both, each read from abeam.
+ * Stencil `text`, all figures, on a part: `at` is the middle of its panel, [x, z] on a `deck` and
+ * [x, y] on a flank, and `tall` the panel's height in metres. A panel is as wide as its figures
+ * ask (`panelOf`). `side` is `deck`, read from starboard with the bow to the right, or `port` or
+ * `starboard`, read from abeam. `turn` swings a deck's panel off the keel, in degrees from the bow
+ * towards starboard.
  *
- *   stencil(root, { on: 'deck', text: '160', at: [8, 0], tall: 7 });
+ *   stencil(root, { on: ['casing', 'casing_patch_2'], text: '160', at: [-9, 0], tall: 7 });
  *
- * The whole panel has to lie on those parts, or the export says so and stops: half a number is worse
- * than none.
+ * The first part `on` names has to hold the whole panel, or the export says so and stops: half a
+ * number is worse than none. The others are plates lying on it, and the paint runs on over them.
  */
-export function stencil(root, { on, text, at, tall, side = 'deck' }) {
+export function stencil(root, { on, text, at, tall, side = 'deck', turn = 0 }) {
   if (!/^\d+$/.test(text)) throw new Error(`stencil: "${text}" is not a number`);
-  const asked = { on: [on].flat(), text, at, tall };
-  const sides = side === 'flanks' ? ['port', 'starboard'] : [side];
-  numbers.set(root, [...(numbers.get(root) ?? []), ...sides.map((s) => ({ ...asked, side: s }))]);
+  if (!(side in READER)) throw new Error(`stencil ${text}: no side named ${side}`);
+  const number = { on: [on].flat(), text, at, tall, side, turn };
+  numbers.set(root, [...(numbers.get(root) ?? []), number]);
 }
 
 /** The panel a number of `text` stands on, metres long and tall. */
 export const panelOf = (text, tall) => [(tall * text.length * CELL.wide) / CELL.tall, tall];
 
-/** Where a place in the world falls on a panel: cells along it, and its share down it. */
-function placeOn({ side, at: [x, c], text, tall }) {
-  const [long] = panelOf(text, tall);
-  const along = (m) => (m / long + 0.5) * text.length;
-  if (side === 'deck') return (p) => [along(p.x - x), (p.z - c) / tall + 0.5];
-  const hand = side === 'port' ? -1 : 1;
-  return (p) => [along(hand * (p.x - x)), (c - p.y) / tall + 0.5];
-}
-const LOOKS = {
-  deck: (n) => n.y,
-  starboard: (n) => n.z,
-  port: (n) => -n.z,
+/** The way to who reads each side: a face looks at them by how far its normal goes along it. */
+const READER = {
+  deck: new THREE.Vector3(0, 1, 0),
+  starboard: new THREE.Vector3(0, 0, 1),
+  port: new THREE.Vector3(0, 0, -1),
 };
 
-/** Cut one number into the plate it is asked on. Returns the vertices added. */
+/** Where a place in the world falls on a panel: cells along it, and its share down it. */
+function placeOn({ side, at: [x, c], text, tall, turn }) {
+  const [long] = panelOf(text, tall);
+  const along = (m) => (m / long + 0.5) * text.length;
+  const [cos, sin] = [Math.cos((turn * Math.PI) / 180), Math.sin((turn * Math.PI) / 180)];
+  const hand = side === 'port' ? -1 : 1;
+  return ({ x: px, y, z }) => {
+    if (side !== 'deck') return [along(hand * (px - x)), (c - y) / tall + 0.5];
+    const [dx, dz] = [px - x, z - c];
+    return [along(dx * cos + dz * sin), (dz * cos - dx * sin) / tall + 0.5];
+  };
+}
+
+/** Cut one number into the parts it is asked on. Returns the vertices added. */
 function setNumber(root, number, materials) {
   const { on, text, side } = number;
   const place = placeOn(number);
   let added = 0;
-  let written = 0;
-  for (const name of on) {
-    const mesh = root.getObjectByName(name);
-    if (!mesh?.isMesh) throw new Error(`stencil ${text}: no part named ${name}`);
-    if (!materials.has(mesh.material.name))
-      throw new Error(`stencil ${text}: ${name} wears no plate to write on`);
-    const cut = cutCells(mesh, place, LOOKS[side], text);
-    added += cut.added;
-    written += cut.cells;
-  }
-  if (Math.abs(written - text.length) > LOST)
-    throw new Error(
-      `stencil ${text}: ${written.toFixed(3)} of its ${text.length} cells lie on ${on.join(', ')} (${side})`
-    );
+  on.forEach((name, i) => {
+    const parts = [];
+    root.traverse((o) => o.isMesh && o.name === name && parts.push(o));
+    if (parts.length === 0) throw new Error(`stencil ${text}: no part named ${name}`);
+    let cells = 0;
+    for (const part of parts) {
+      if (!materials.has(part.material.name))
+        throw new Error(`stencil ${text}: ${name} wears no plate to write on`);
+      const cut = cutCells(part, place, READER[side], text);
+      added += cut.added;
+      cells += cut.cells;
+    }
+    if (i === 0 ? Math.abs(cells - text.length) > LOST : cells === 0)
+      throw new Error(
+        `stencil ${text} (${side}): ${cells.toFixed(2)} of its ${text.length} cells lie on ${name}`
+      );
+  });
   return added;
 }
 
@@ -686,12 +696,13 @@ const ONE_CORNER = 1e-5;
 const cornerKey = (at) => at.map((c) => Math.round(c / ONE_CORNER)).join();
 
 /**
- * Cut every face of `mesh` that `looks` at the reader along the cells of a number, and lay what lies
- * in a cell on its figure. A corner the cut makes on an edge is given to every face that meets
+ * Cut every face of `mesh` that looks at the `reader` along the cells of a number, and lay what lies
+ * in a cell on its figure, but a face the part itself stands over: a duct is hollow, and the far
+ * wall of it looks the same way. A corner the cut makes on an edge is given to every face that meets
  * there, so no face ends on the middle of another's side, where a gap a pixel wide would open.
  * Returns the vertices added and the cells covered.
  */
-function cutCells(mesh, place, looks, text) {
+function cutCells(mesh, place, reader, text) {
   const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
   const names = Object.keys(g.attributes);
   const count = g.attributes.position.count;
@@ -713,11 +724,11 @@ function cutCells(mesh, place, looks, text) {
   const pieces = [];
   const e1 = new THREE.Vector3();
   const e2 = new THREE.Vector3();
-  for (let k = 0; k < count; k += 3) {
-    const face = corners.slice(k, k + 3);
+  const all = Array.from({ length: count / 3 }, (_, t) => corners.slice(t * 3, t * 3 + 3));
+  for (const face of all) {
     e1.subVectors(face[1].world, face[0].world);
     e2.subVectors(face[2].world, face[0].world);
-    if (looks(e1.cross(e2).normalize()) < LEGIBLE) {
+    if (e1.cross(e2).normalize().dot(reader) < LEGIBLE || isUnder(face, all, reader)) {
       pieces.push(face);
       continue;
     }
@@ -735,6 +746,8 @@ function cutCells(mesh, place, looks, text) {
       const [cell, rest] = split(left, 0, i + 1, made);
       left = rest;
       if (!cell) continue;
+      if (cell.every(({ values }) => values.uv[1] * HEIGHT > FIGURES.from))
+        throw new Error(`stencil ${text}: another number stands there on ${mesh.name}`);
       cells += areaOf(cell.map(({ at }) => at));
       const v0 = (FIGURES.from + CELL_INSET) / HEIGHT;
       const v1 = (HEIGHT - CELL_INSET) / HEIGHT;
@@ -752,6 +765,19 @@ function cutCells(mesh, place, looks, text) {
   const soup = pieces.flatMap((piece) => triangles(withCorners(piece, made)));
   mesh.geometry = welded(soup.flat(), g.attributes);
   return { added: mesh.geometry.attributes.position.count - count, cells };
+}
+
+/** Whether another face of the same part stands between the middle of this one and the reader. */
+function isUnder(face, all, reader) {
+  const middle = face.reduce((sum, { world }) => sum.add(world), new THREE.Vector3());
+  const ray = new THREE.Ray(middle.divideScalar(3), reader);
+  const hit = new THREE.Vector3();
+  return all.some(
+    (other) =>
+      other !== face &&
+      ray.intersectTriangle(other[0].world, other[1].world, other[2].world, false, hit) &&
+      hit.distanceTo(middle) > ONE_CORNER
+  );
 }
 
 /** The area of a polygon given by its corners' two coordinates. */

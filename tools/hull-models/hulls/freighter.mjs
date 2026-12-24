@@ -543,4 +543,13 @@ bathyarch.beamPlates(root, { lampM }, {
 bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp', [1.2, 0.4, 3], [76.6, 0]]] });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(gantry_\d_(leg|beam)|hold_door_|crane_rail)/);
+bathyarch.assetNumber(root, '160', {
+  deck: { on: ['casing', 'casing_patch_2', 'casing_seam_2'], at: [-9.2, 0.3], tall: 7 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s2'], at: [-66, 1], tall: 6 },
+  port: { on: ['pressure_hull', 'flank_plate_p1'], at: [-66, 1], tall: 6 },
+});
+
 await exportGlb(root, 'freighter-bathyarch.glb', { trim: bathyarch.TRIM });

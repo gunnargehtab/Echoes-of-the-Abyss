@@ -401,4 +401,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^cell_\w+_(lid|collar)/);
+bathyarch.assetNumber(root, '105', {
+  deck: { on: ['pressure_hull', 'deck_walk', 'shell_patch_6', 'walk_seam_3'], at: [34.3, 1.2], tall: 6.2 },
+  flanks: { on: 'charge_bank_±', at: [25.7, -0.3], tall: 4.5 },
+});
+
 await exportGlb(root, 'thurible-bathyarch.glb', { trim: bathyarch.TRIM });

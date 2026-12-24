@@ -9,7 +9,7 @@
  * a pattern that draws along `v` 0 draws a second image without it, for a
  * face that looks abeam, on the first image's own scale. Since #2255 a pattern
  * of raked plates asks the client to turn it over to port, and a navy's table
- * names the ground edges its materials wear.
+ * names the edges its materials wear, ground bright or worn to the metal (#2296).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -239,7 +239,7 @@ test('laid plates rake aft, stand proud at the after lip and close on their tile
   assert.throws(() => surfaceHeight({ ...table, rake: 0.5 })(0, 0), /do not close/);
 });
 
-test("a table's mirror and its navy's ground edges are carried across and never drawn", async () => {
+test("a table's mirror and its navy's edges are carried across and never drawn", async () => {
   const navies = await navySurfaces();
   const { materials, edges } = navies.get('hadron');
   const { mirror, ...bare } = materials.satin_alloy;
@@ -253,11 +253,50 @@ test("a table's mirror and its navy's ground edges are carried across and never 
       source.includes(`${material}: { halfM: ${halfM}, lift: ${lift}, deg: ${deg} }`),
       material
     );
-  // An edge takes a material by its name, and only the Knights' table names any.
-  assert.deepEqual(
-    [...navies].filter(([, surface]) => surface.edges).map(([navy]) => navy),
-    ['hadron']
+  // An edge takes a material by its name. The Knights' are ground and the Consortium's worn, and
+  // no other navy's table names any.
+  const edged = [...navies].filter(([, surface]) => surface.edges);
+  assert.deepEqual(edged.map(([navy]) => navy).sort(), ['bathyarch', 'hadron']);
+  for (const [navy, surface] of edged)
+    for (const [material, edge] of Object.entries(surface.edges)) {
+      assert.equal(edge.worn !== undefined, navy === 'bathyarch', material);
+      assert.equal(edge.lift !== undefined, navy === 'hadron', material);
+    }
+  const { worn, halfM } = navies.get('bathyarch').edges.iron_grey;
+  assert.match(
+    source,
+    new RegExp(`iron_grey: \\{ halfM: ${halfM}, deg: 25, worn: \\{ bare: ${worn.bare}, share: ${worn.share}`)
   );
+});
+
+test('dished plate sinks between its frames, unevenly, and is dented here and there', async () => {
+  const table = (await navySurfaces()).get('bathyarch').materials.iron_grey;
+  assert.ok(!drawsAbeam(table), 'nothing is drawn along the axis alone');
+  // The panels as ruled, with no dent and no tooth: level along a frame, sunk between two.
+  const height = surfaceHeight({ ...table, dentM: 0, fineM: 0 });
+  const pitch = table.tileM / table.frames;
+  const depths = [];
+  for (let i = 0; i < table.frames; i++)
+    for (let j = 0; j < table.stringers; j++) {
+      let low = 0;
+      for (let a = 0; a < 12; a++)
+        for (let b = 0; b < 12; b++)
+          low = Math.min(low, height((i + a / 12) * pitch, (j - 0.5 + b / 12) * pitch));
+      depths.push(-low);
+    }
+  assert.ok(Math.max(...depths) > 0.6 * table.dishM && Math.max(...depths) <= table.dishM);
+  const shallow = depths.filter((d) => d < 0.3 * table.dishM).length;
+  assert.ok(shallow > depths.length / 2, `${shallow} of ${depths.length} panels hold their line`);
+  // A dent is a hollow, and under half the plate has one.
+  const struck = surfaceHeight({ ...table, dishM: 0, fineM: 0 });
+  let hollow = 0;
+  for (let a = 0; a < 48; a++)
+    for (let b = 0; b < 48; b++) {
+      const at = struck((a / 48) * table.tileM, (b / 48) * table.tileM);
+      assert.ok(at <= 0, 'a dent stands proud');
+      if (at < 0) hollow++;
+    }
+  assert.ok(hollow > 0.05 * 48 * 48 && hollow < 0.5 * 48 * 48, `${hollow} of ${48 * 48} struck`);
 });
 
 test('a finish that wears another\'s image draws none of its own', async () => {

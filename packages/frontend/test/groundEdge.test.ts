@@ -1,11 +1,12 @@
 /**
- * The ground edge on the Knights' hulls (docs/art-direction.md, "A navy's
- * surface"; #2255). What that section promises: a line runs along every convex
- * crease of the alloy and the crystal over 25 degrees, whole, and along no other
+ * The edge on the Knights' hulls and on the Consortium's plate (docs/art-direction.md,
+ * "A navy's surface"; #2255, #2296). What that section promises: a line runs along every
+ * convex crease of the finish over 25 degrees, whole, and along no other
  * side, a 5 cm step included; a fragment knows how far it stands from its nearest
- * edge in metres; the line multiplies the material's own ink and is no lamp and no
- * colour; and it is High's alone, on the hulls and not on the navy's structures. The runner draws
- * nothing, so what is held is the geometry and who wears it. A frame through
+ * edge in metres; it is no lamp and no colour, so the Knights' multiplies the material's own ink
+ * and the Consortium's is the grey under its finish; and it is High's alone, on the Knights' hulls
+ * and not on their structures, and on both of the Consortium's, but on none of its fittings. The
+ * runner draws nothing, so what is held is the geometry and who wears it. A frame through
  * run-game holds the program.
  */
 import assert from 'node:assert/strict';
@@ -40,7 +41,7 @@ import {
   patchGroundEdge,
 } from '../src/game/groundEdge.ts';
 import { navyEdge } from '../src/game/navySurfaces.ts';
-import { NAVY_EDGES } from '../src/game/navySurfaces.generated.ts';
+import { NAVY_EDGES, type NavyEdge } from '../src/game/navySurfaces.generated.ts';
 
 const RULE = { halfM: 0.18, lift: 1.7, deg: 25 };
 
@@ -226,10 +227,17 @@ describe('where a ground edge runs', () => {
   });
 });
 
-describe('who wears a ground edge', () => {
-  it("is the Knights' two hull finishes and nothing else of any navy", () => {
-    assert.deepEqual(Object.keys(NAVY_EDGES), ['hadron']);
+describe('who wears an edge', () => {
+  it("is the Knights' two hull finishes, ground, and the Consortium's three plates, worn", () => {
+    assert.deepEqual(Object.keys(NAVY_EDGES).sort(), ['bathyarch', 'hadron']);
     assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), ['satin_alloy', 'satin_crystal']);
+    // Its painted gear has none: what wears off a hook is on the sheet, chip by chip.
+    const plates = ['hull_black', 'iron_grey', 'oxide_rust'];
+    assert.deepEqual(Object.keys(NAVY_EDGES.bathyarch!).sort(), plates);
+    for (const { lift, worn } of Object.values(NAVY_EDGES.hadron!))
+      assert.ok(lift! > 1 && worn === undefined);
+    for (const { lift, worn } of Object.values(NAVY_EDGES.bathyarch!))
+      assert.ok(worn !== undefined && lift === undefined);
     assert.equal(navyEdge('hadron', 'satin_alloy'), NAVY_EDGES.hadron!.satin_alloy);
     assert.equal(navyEdge('hadron', 'pale_alloy'), null);
     assert.equal(navyEdge('pelagia', 'chitin_hull'), null);
@@ -266,6 +274,43 @@ describe('who wears a ground edge', () => {
       assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
   });
 
+  it("is every plate of the Consortium's, hull or yard, at High and at no other quality", async () => {
+    for (const key of [
+      { unit: UnitKind.Corvette, faction: Faction.Bathyarch },
+      { structure: StructureKind.Foundry, faction: Faction.Bathyarch },
+    ]) {
+      const [low, high] = [await template(key, false), await template(key, true)];
+      assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
+      for (const mesh of low)
+        assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
+      for (const mesh of high) {
+        const plate = NAVY_EDGES.bathyarch![named(mesh)] !== undefined;
+        assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), plate, named(mesh));
+        const program = (mesh.material as MeshStandardMaterial).customProgramCacheKey();
+        assert.equal(program.includes(':worn-edge'), plate, named(mesh));
+        assert.doesNotMatch(program, /ground-edge/);
+      }
+    }
+  });
+
+  it('is on no fitting: a small part, or a thin one, wears no worn line', () => {
+    const lined = (rule: NavyEdge, ...size: [number, number, number]): boolean => {
+      const { array } = groundEdges(new BoxGeometry(...size), rule).getAttribute(
+        GROUND_EDGE_ATTRIBUTE
+      );
+      return Math.min(...array) < rule.halfM;
+    };
+    for (const [name, rule] of Object.entries(NAVY_EDGES.bathyarch!)) {
+      const [long, across] = rule.worn!.leastM;
+      assert.equal(lined(rule, long + 0.1, across + 0.1, 1), true, `${name}: a plate`);
+      assert.equal(lined(rule, 1, across + 0.1, long + 0.1), true, `${name}: a plate, turned`);
+      assert.equal(lined(rule, long - 0.1, across + 0.1, 1), false, `${name}: a box`);
+      assert.equal(lined(rule, 30, across - 0.1, 1), false, `${name}: a rail`);
+    }
+    // The Knights' line is on every part they have, down to a fin.
+    assert.equal(lined(RULE, 1, 1, 0.2), true);
+  });
+
   it('refuses a lamp, and chains onto the hook a material already carries', () => {
     const lamp = new MeshStandardMaterial({ emissive: 0xc9a6ff });
     assert.equal(installGroundEdge(lamp, RULE, 1), false);
@@ -287,26 +332,32 @@ describe('who wears a ground edge', () => {
     plate.onBeforeCompile(shader as never, null as never);
     assert.equal(earlier, 1, 'the earlier hook did not run');
     assert.deepEqual(shader.uniforms.uGroundEdge!.value, [0.18, 1.7, 2]);
+    assert.equal(shader.uniforms.uGroundWorn, undefined);
   });
 });
 
 describe("the edge in three's own standard program", () => {
+  const standard = () => ({
+    vertexShader: ShaderLib.physical.vertexShader,
+    fragmentShader: ShaderLib.physical.fragmentShader,
+  });
+  /** The lines of a patched program that write the colour, and name the edge. */
+  const writes = ({ fragmentShader }: { fragmentShader: string }): string[] =>
+    fragmentShader
+      .split('\n')
+      .filter(
+        (line) => /[Ee]dge/.test(line) && /(diffuseColor|totalEmissive|gl_FragColor)/.test(line)
+      );
+
   it('finds each anchor, and only multiplies the ink the material already has', () => {
-    const shader = {
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
+    const shader = standard();
     for (const anchor of GROUND_EDGE_ANCHORS.vertex)
       assert.ok(shader.vertexShader.includes(anchor), `vertex: ${anchor}`);
     for (const anchor of GROUND_EDGE_ANCHORS.fragment)
       assert.ok(shader.fragmentShader.includes(anchor), `fragment: ${anchor}`);
     patchGroundEdge(shader);
     assert.match(shader.vertexShader, /vGroundEdge = groundEdge \* uGroundEdge\.z;/);
-    const written = shader.fragmentShader
-      .split('\n')
-      .filter(
-        (line) => /[Ee]dge/.test(line) && /(diffuseColor|totalEmissive|gl_FragColor)/.test(line)
-      );
+    const written = writes(shader);
     assert.equal(written.length, 1, 'the edge writes more than the ink');
     // One factor over all three channels, so the hue is the faction's still.
     assert.match(written[0]!, /diffuseColor\.rgb \*= mix\( 1\.0, uGroundEdge\.y, /);
@@ -315,5 +366,25 @@ describe("the edge in three's own standard program", () => {
       /texture2D\([^)]*[Ee]dge/,
       'the edge reads a texture'
     );
+  });
+
+  it('shows a grey under a worn finish and no hue, and breaks by a noise fixed on the hull', () => {
+    const shader = standard();
+    patchGroundEdge(shader, true);
+    assert.match(shader.vertexShader, /vGroundAt = position \* uGroundEdge\.z;/);
+    const written = writes(shader);
+    assert.equal(written.length, 1, 'the edge writes more than the ink');
+    // One number in all three channels: metal, which no palette colours (gate 4).
+    assert.match(written[0]!, /mix\( diffuseColor\.rgb, vec3\( uGroundEdge\.y \), /);
+    assert.match(shader.fragmentShader, /edgeNoise\( vGroundAt \/ 0\.9 \)/);
+    assert.doesNotMatch(shader.fragmentShader, /texture2D\([^)]*[Ee]dge/);
+
+    const material = new MeshStandardMaterial();
+    const rule = NAVY_EDGES.bathyarch!.iron_grey!;
+    assert.equal(installGroundEdge(material, rule, 1), true);
+    const installed = { uniforms: {} as Record<string, { value: unknown }>, ...standard() };
+    material.onBeforeCompile(installed as never, null as never);
+    assert.deepEqual(installed.uniforms.uGroundEdge!.value, [rule.halfM, rule.worn!.bare, 1]);
+    assert.equal(installed.uniforms.uGroundWorn!.value, rule.worn!.share);
   });
 });

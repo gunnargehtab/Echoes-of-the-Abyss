@@ -55,8 +55,9 @@ pixels over luma 200, which only a lamp should reach. A view burns at 12 pixels 
   metres. No two are alike.
 - **High alone** adds dented plate and bare metal along the worn edges.
 - **The finish** is matte everywhere, the unlit glass with it.
-- **The lamps.** None moved, in area, place or strength. The paint stays darker than any lamp:
-  it peaks at 122 of 255, where a silent ship's dimmed lamps start at 125 and a lamp at rest at 173.
+- **The lamps.** None moved, in area, place or strength. The paint stays darker than a lamp at
+  rest: it peaks at 122 of 255, and those start at 173. The silent Harvester filmed dimmed its own
+  to between 125 and 159.
 
 **It moves a rule**, and the call said so: a hull takes its hue from its navy's one ink
 ([graphics-standards.md](../../graphics-standards.md) gate 4), and rust is a second.
@@ -66,6 +67,9 @@ What does not transfer:
 - **The mock-up's loose ends.** Its numbers were 28 images laid through the hull by a search,
   so the Bulwark's is lost on its painted turret, the Broadside's has a stray dark square, and
   the Bio-reactor's cannot be seen.
+- **"Under even a silent ship's dimmed lamps"**, as the call put it. That is true of the
+  Harvester and of the quiet hulls. A hull that rests over SIG 22 dims further, and its lamps then
+  stand darker than its paint.
 - **The colour-vision palettes.** The mock-up left them alone. Two of them ink the Directorate
   brown, which the rust would sit beside.
 - **Finishes that share a plane** (#2251). Seven models carry them, and the mock-up kept them.

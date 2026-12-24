@@ -364,9 +364,13 @@ export function surfaceHeight(table, abeam = false) {
  * scale, so a byte of blue is the same height in both and the client shades
  * each about its own mean. Its `clipped` counts a height outside the first
  * image's range as well as a slope past the table's.
+ *
+ * A table that says `filtered` has its file written smaller (png.mjs), the
+ * pixels the same. It is a fetch and not a look, so a table drawn before #2296
+ * keeps the bytes it was committed at.
  */
 export function drawSurface(table) {
-  const { size, tileM, slope } = table;
+  const { size, tileM, slope, filtered } = table;
   const texelM = tileM / size;
   const sample = (height) => {
     const h = new Float64Array(size * size);
@@ -404,7 +408,8 @@ export function drawSurface(table) {
         pixels[i + 2] = Math.min(255, Math.max(0, blue));
         sum += pixels[i + 2];
       }
-    return { pixels, png: encodeRgb(size, size, pixels), mean: sum / (size * size * 255), clipped };
+    const png = encodeRgb(size, size, pixels, { filtered });
+    return { pixels, png, mean: sum / (size * size * 255), clipped };
   };
   return {
     size,

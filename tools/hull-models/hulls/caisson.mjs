@@ -738,4 +738,11 @@ bathyarch.deckHatches(root, { hatch: rust, wheel: black }, {
 const k = metreTrue(root, L, { drawn: L });
 if (k !== 1) throw new Error(`consortium_caisson: root scale ${k}, expected exactly 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(plough_plate|tube_door|caisson_course|stack_[ps]$)/);
+bathyarch.assetNumber(root, '090', {
+  deck: { on: ['pressure_hull', 'back_patch_0', 'back_patch_1', 'shoulder_plate_p0', 'shoulder_plate_s0', 'crown_seam_0', 'crown_seam_1'], at: [24.8, -0.3], tall: 6.8 },
+  flanks: { on: ['caisson', 'flank_plate_±0'], at: [32.5, 0.6], tall: 5.6 },
+});
+
 await exportGlb(root, 'caisson-bathyarch.glb', { trim: bathyarch.TRIM });

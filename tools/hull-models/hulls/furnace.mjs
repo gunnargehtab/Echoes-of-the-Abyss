@@ -738,4 +738,12 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_furnace: root scale ${k}, expected 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(frame_(leg|beam|cross|brace)|ladder_chord|burner_(hood|cheek)|gas_(flask|head))/);
+bathyarch.assetNumber(root, '115', {
+  deck: { on: ['pump_casing', 'casing_patch'], at: [-9.7, 0.2], tall: 6.4 },
+  starboard: { on: 'pressure_hull', at: [-2.7, 0.2], tall: 5 },
+  port: { on: ['pressure_hull', 'flank_plate_p2'], at: [-2.7, 0.2], tall: 5 },
+});
+
 await exportGlb(root, 'furnace-bathyarch.glb', { trim: bathyarch.TRIM });

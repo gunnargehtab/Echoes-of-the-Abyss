@@ -258,4 +258,11 @@ if (Math.abs(size.x - DRAWN) > 1e-3)
   throw new Error(
     `${root.name}: drawn ${size.x.toFixed(4)} units across; the header says ${DRAWN}`
   );
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(winch|capstan)/);
+bathyarch.assetNumber(root, '018', {
+  deck: { on: ['deck-plate', 'patch-plate-1'], at: [16.3, -6.7], tall: 11 },
+});
+
 await exportGlb(root, 'baffle-barge-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

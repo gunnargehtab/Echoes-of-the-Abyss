@@ -337,4 +337,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^leg_\w+_(house|foot|ram)/);
+bathyarch.assetNumber(root, '058', {
+  deck: { on: ['tergite_0', 'shell_patch_0'], at: [16, 3.8], tall: 4.2 },
+  flanks: { on: 'tergite_1', at: [2.8, 1], tall: 4.2 },
+});
+
 await exportGlb(root, 'acolyte-bathyarch.glb', { trim: bathyarch.TRIM });

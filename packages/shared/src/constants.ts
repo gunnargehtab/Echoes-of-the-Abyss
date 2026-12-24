@@ -1136,8 +1136,8 @@ export const TRIM_SHEET = {
    * PAINT are the two that lie over a plate, and PANEL the black one a number stands on where its
    * plate is pale. LIP is the rust at the edge of a chip, where half the paint is left.
    *
-   * Fresh paint is held under the lamps of a silent hull: a lamp is a loudness, and paint that
-   * matched one at 0.30 read as a ship that had not gone dark.
+   * Fresh paint is held under a lamp at rest, since a lamp is a loudness: at 0.30 a silent
+   * Harvester's paint matched its own dimmed lamps, and it read as a ship that had not gone dark.
    */
   COATS: {
     bathyarch: {

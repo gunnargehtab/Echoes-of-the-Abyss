@@ -429,4 +429,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(plectrum|fan_[ps]?\d*$|fan_\w+\d$|file_rail)/);
+bathyarch.assetNumber(root, '100', {
+  deck: { on: ['tergite_2', 'shell_patch_6'], at: [5.5, 0.3], tall: 5 },
+  flanks: { on: 'tergite_0', at: [31.5, 0.9], tall: 5.2 },
+});
+
 await exportGlb(root, 'lure-bathyarch.glb', { trim: bathyarch.TRIM });

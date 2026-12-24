@@ -741,4 +741,11 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_gantry: root scale ${k}, expected 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(gantry_(leg|tie|beam|bogie|trolley)|spreader_|launch_gate)/);
+bathyarch.assetNumber(root, '140', {
+  deck: { on: 'pressure_hull_bow', at: [60.4, 3], tall: 6.2 },
+  flanks: { on: 'skeg', at: [-57.5, -9.9], tall: 5.4 },
+});
+
 await exportGlb(root, 'gantry-bathyarch.glb', { trim: bathyarch.TRIM });

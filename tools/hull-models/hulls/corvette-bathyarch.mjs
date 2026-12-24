@@ -283,4 +283,13 @@ bathyarch.seatedLamps(root, lamp, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(sponson_|rack_strap)/);
+bathyarch.assetNumber(root, '080', {
+  deck: { on: ['pressure_hull', 'spine_plate', 'deck_patch_2', 'patch_iron_s1'], at: [-19, 1.4], tall: 5 },
+  starboard: { on: ['pressure_hull', 'patch_oxide_s2'], at: [25.5, -0.4], tall: 5.4 },
+  port: { on: 'pressure_hull', at: [25.5, -0.4], tall: 5.4 },
+});
+
 await exportGlb(root, 'corvette-bathyarch.glb', { trim: bathyarch.TRIM });

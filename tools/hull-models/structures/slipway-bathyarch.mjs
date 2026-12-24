@@ -132,4 +132,11 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
   throw new Error(
     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
   );
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^gantry_(leg|beam|trolley)/);
+bathyarch.assetNumber(root, '034', {
+  deck: { on: 'hall_roof', at: [39.5, 67.1], tall: 17 },
+});
+
 await exportGlb(root, 'slipway-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

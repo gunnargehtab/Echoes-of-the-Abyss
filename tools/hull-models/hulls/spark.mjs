@@ -224,4 +224,11 @@ bathyarch.bowLamp(root, lampM, { at: [8.4, 1.1, 0], size: [0.5, 0.25, 0.8] });
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_spark: root scale ${k}, expected 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(frame_(rail|bar|post)|post_cap|gun_(drum|barrel))/);
+bathyarch.assetNumber(root, '020', {
+  deck: { on: 'drive_roof', at: [-6.1, -1.6], tall: 1.4 },
+  flanks: { on: 'nose_wedge', at: [7.5, 0.3], tall: 1.3 },
+});
+
 await exportGlb(root, 'spark-bathyarch.glb', { trim: bathyarch.TRIM });

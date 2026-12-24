@@ -586,4 +586,12 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_broadside: root scale ${k}, expected 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(breech_door|muzzle_door|casing_(band|saddle))/);
+bathyarch.assetNumber(root, '120', {
+  deck: { on: ['pressure_hull', 'crown_patch_2', 'crown_seam_4'], at: [26.6, 0.3], tall: 6.6 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s0'], at: [-45.2, 0.1], tall: 5.4 },
+  port: { on: ['pressure_hull', 'flank_plate_p0', 'flank_plate_p1'], at: [-45.2, 0.1], tall: 5.4 },
+});
+
 await exportGlb(root, 'broadside-bathyarch.glb', { trim: bathyarch.TRIM });

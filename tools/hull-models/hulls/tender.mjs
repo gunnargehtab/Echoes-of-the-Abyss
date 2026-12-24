@@ -577,4 +577,13 @@ bathyarch.seatedLamps(root, vent, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(derrick_(mast|boom|step|head|hook)|stage_(kerb|knee)|gas_bottle)/);
+bathyarch.assetNumber(root, '085', {
+  deck: { on: ['pressure_hull', 'crown_patch_1', 'crown_seam_0', 'crown_seam_1'], at: [23, -1.8], tall: 6.6 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s1'], at: [-18.5, 0.6], tall: 5 },
+  port: { on: ['pressure_hull', 'flank_plate_p2'], at: [-18.5, 0.6], tall: 5 },
+});
+
 await exportGlb(root, 'tender-bathyarch.glb', { trim: bathyarch.TRIM });

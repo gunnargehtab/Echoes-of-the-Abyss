@@ -410,4 +410,13 @@ bathyarch.deckHatches(root, { hatch: black, wheel: rust }, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(screw_tunnel_|tower_(fwd|aft)_(leg|platform))/);
+bathyarch.assetNumber(root, '130', {
+  deck: { on: 'sail_cap', at: [24.8, 0], tall: 4 },
+  starboard: { on: ['pressure_hull', 'armor_s2'], at: [-4.2, 0.1], tall: 4.8 },
+  port: { on: ['pressure_hull', 'armor_p1'], at: [-4.2, 0.1], tall: 4.8 },
+});
+
 await exportGlb(root, 'cruiser-bathyarch.glb', { trim: bathyarch.TRIM });

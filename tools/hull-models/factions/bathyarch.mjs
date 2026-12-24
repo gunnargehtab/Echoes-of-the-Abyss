@@ -62,6 +62,7 @@ import {
   xLong,
 } from '../kit.mjs';
 import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
+import { paintPlate, stencil } from '../coats.mjs';
 
 /**
  * The Klaxon's palette — every material name the navy's twenty-four models
@@ -267,6 +268,41 @@ export const TRIM = {
 /** The same coats on a structure, which stands: its rust runs down, and its plate is a yard's (coats.mjs). */
 export const YARD_TRIM = { ...TRIM, fall: 'down' };
 
+/**
+ * Paint what a model works with in the Consortium's yellow (#2296): the parts `gear` matches, which
+ * are what lifts, digs, opens or fires on it. The paint is worn, and chipped to the steel at its
+ * edges (coats.mjs). A part already in `hazard_amber` is a warning and wears the bars, unless
+ * `gear` names it too: a hook or a gas bottle is yellow and warns of nothing.
+ */
+export function workingYellow(root, gear) {
+  const parts = [];
+  let paint = null;
+  root.traverse((o) => {
+    if (!o.isMesh || o.material.emissive.getHex() !== 0) return;
+    if (o.material.name === TRIM.bars) paint ??= o.material;
+    if (gear.test(o.name)) parts.push(o);
+  });
+  if (parts.length === 0) throw new Error(`workingYellow: ${gear} names no part`);
+  paint ??= ink.hazardAmber();
+  for (const part of parts) paintPlate(part).material = paint;
+}
+
+/**
+ * Enter a model in the register (#2296): "everything is stencilled with an asset number"
+ * (docs/factions.md). Three figures, on its back and, on a hull, on both flanks. A hull's is its
+ * length in metres, near enough, and a yard's its length in tens of them, so a number says how
+ * big the thing is; no two are alike (test/coats.test.mjs). Each place is `stencil`'s, and a
+ * flank's part names take `±` for `s` to starboard and `p` to port.
+ */
+export function assetNumber(root, text, { deck, flanks, starboard = flanks, port = flanks }) {
+  if (deck) stencil(root, { text, side: 'deck', ...deck });
+  for (const [side, place] of Object.entries({ starboard, port })) {
+    if (!place) continue;
+    const on = [place.on].flat().map((name) => name.replace('±', side[0]));
+    stencil(root, { text, side, ...place, on });
+  }
+}
+
 /** An edge worn to the metal under it, on plate and not on a fitting: a bright line round every patch is an outline. */
 const wornEdge = (halfM, bare) => ({
   halfM,
@@ -290,6 +326,7 @@ export const SURFACE = {
     iron_grey: {
       pattern: 'dished',
       also: ['hull_black', 'oxide_rust', 'hazard_amber'],
+      filtered: true,
       size: 512,
       tileM: 24,
       slope: 0.3,

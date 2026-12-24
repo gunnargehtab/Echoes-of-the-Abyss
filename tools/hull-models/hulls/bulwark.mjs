@@ -747,5 +747,12 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_bulwark: root scale ${k}, expected 1`);
 
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(turret(_face)?$|barrel_|ram_tooth|skirt_stay)/);
+bathyarch.assetNumber(root, '150', {
+  deck: { on: 'sail_cap', at: [-20, 0], tall: 6 },
+  flanks: { on: 'sail', at: [-21.2, 20.6], tall: 5.6 },
+});
+
 // OCCLUSION (#1111): the first hull baked, the header's OCCLUSION paragraph.
 await exportGlb(root, 'bulwark-bathyarch.glb', { trim: bathyarch.TRIM, occlusion: { size: 512 } });

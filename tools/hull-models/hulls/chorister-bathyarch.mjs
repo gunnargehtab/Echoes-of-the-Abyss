@@ -322,4 +322,12 @@ bathyarch.seatedLamps(root, vent, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(stub_wing|leg_thigh|leg_shin|gun_mount)/);
+bathyarch.assetNumber(root, '050', {
+  deck: { on: 'stern_plane_s', at: [-19.5, 6.4], tall: 3.7 },
+  flanks: { on: 'sheath_aft', at: [-9.5, 0.3], tall: 4.3 },
+});
+
 await exportGlb(root, 'chorister-bathyarch.glb', { trim: bathyarch.TRIM });

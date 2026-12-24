@@ -491,4 +491,13 @@ add(root, 'work_lamp', box(...WORK.lamp), lamp, [WORK.x, WORK.top - WORK.lamp[1]
 
 if (Math.abs(dredge.bow - BOW) > 1e-6) throw new Error(`harvester: the wheel's foremost bucket is at ${dredge.bow}`);
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(dredge_arm|dredge_axle|conveyor_(rail|leg|rib)|bucket_|work_lamp_boom)/);
+bathyarch.assetNumber(root, '075', {
+  deck: { on: ['pressure_hull', 'patch_deck'], at: [-14.7, 7.2], tall: 5.2 },
+  starboard: { on: ['pressure_hull', 'patch_s2'], at: [-20, -0.1], tall: 4.8 },
+  port: { on: 'pressure_hull', at: [-20, -0.1], tall: 4.8 },
+});
+
 await exportGlb(root, 'harvester-bathyarch.glb', { trim: bathyarch.TRIM });

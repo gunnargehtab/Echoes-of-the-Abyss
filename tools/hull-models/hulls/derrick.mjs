@@ -630,4 +630,13 @@ bathyarch.beamPlates(root, { lampM }, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(frame_(girder|leg|brace)|barbette$|barrel$|hammer_)/);
+bathyarch.assetNumber(root, '124', {
+  deck: { on: ['pressure_hull', 'crown_patch_0', 'crown_seam_2'], at: [2.2, -0.2], tall: 6.6 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s2'], at: [-48, 0], tall: 6 },
+  port: { on: ['pressure_hull', 'flank_plate_p2'], at: [-48, 0], tall: 6 },
+});
+
 await exportGlb(root, 'derrick-bathyarch.glb', { trim: bathyarch.TRIM });

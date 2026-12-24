@@ -431,4 +431,11 @@ bathyarch.deckHatches(root, { hatch: grey, wheel: rust }, {
 
 metreTrue(root, L, { drawn: DRAWN });
 holdCrown(root, CROWN, { tall: TALL });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^crane_(mast|jib|counter|hook)/);
+bathyarch.assetNumber(root, '001', {
+  deck: { on: 'dome', at: [56.4, 20], tall: 17 },
+});
+
 await exportGlb(root, 'bastion-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

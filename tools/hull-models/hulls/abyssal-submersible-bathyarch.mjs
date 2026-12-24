@@ -417,4 +417,12 @@ bathyarch.glowLamps(root, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(upper_arm|forearm|elbow|claw)/);
+bathyarch.assetNumber(root, '095', {
+  deck: { on: ['pressure_hull', 'crown-pad-1'], at: [19.3, 0.5], tall: 4.4 },
+  flanks: { on: 'pressure_hull', at: [-19.7, 2.5], tall: 4.4 },
+});
+
 await exportGlb(root, 'abyssal-submersible-bathyarch.glb', { trim: bathyarch.TRIM });

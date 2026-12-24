@@ -275,4 +275,13 @@ bathyarch.seatedLamps(root, lamp, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(sensor_head|sensor_cheek|boom_collar)/);
+bathyarch.assetNumber(root, '061', {
+  deck: { on: ['pressure_hull', 'spine_plate', 'spine_patch', 'spine_seam_0', 'shell_patch_p0'], at: [-9.2, 0], tall: 4.4 },
+  starboard: { on: ['pressure_hull', 'shell_patch_s1'], at: [-11.5, 0], tall: 4.2 },
+  port: { on: 'pressure_hull', at: [-11.5, 0], tall: 4.2 },
+});
+
 await exportGlb(root, 'light-scout-bathyarch.glb', { trim: bathyarch.TRIM });

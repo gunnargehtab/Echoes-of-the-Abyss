@@ -550,6 +550,42 @@ describe('what each palette is for', () => {
     });
   }
 
+  // docs/graphics-standards.md gate 4 (#2296): the Consortium's rust is the one second ink a
+  // navy's plate wears. It names nobody, so it is no other navy's and no light's.
+  it('the Consortium’s rust is no other navy’s, no light’s and no paint of its own, and the standard palette’s alone', () => {
+    const { rust, primary } = PALETTES.standard.faction[Faction.Bathyarch];
+    assert.ok(rust !== undefined);
+    const off = (ink: number, kind: Deficiency = 'none'): number => deltaE(rust, ink, kind);
+    const others = (p: Palette): Array<[string, number]> =>
+      FACTIONS.filter((f) => f !== Faction.Bathyarch).flatMap((f): Array<[string, number]> => [
+        [`${FACTION_NAME[f]} primary`, p.faction[f].primary],
+        [`${FACTION_NAME[f]} accent`, p.faction[f].accent],
+        [`${FACTION_NAME[f]} glow`, p.faction[f].glow],
+      ]);
+    for (const [what, ink] of others(PALETTES.standard))
+      assert.ok(off(ink) >= 40, `the rust is ${off(ink).toFixed(1)} dE from ${what}`);
+    for (const family of FAMILIES)
+      assert.ok(off(PALETTES.standard.worldLight[family]) >= WORLD_FLOOR, `the rust is ${family}`);
+    for (const t of TIERS) assert.ok(off(PALETTES.standard.tier[t].color) >= 30, `it is tier ${t}`);
+    assert.ok(off(primary) >= 30, 'the rust is the paint');
+
+    // Why it moves nowhere: to each eye the other three are for, it is inside the floor two navies
+    // keep, and an ink of the Directorate's. So there the plate rusts in its own primary.
+    for (const name of PALETTE_NAMES.filter((n) => n !== 'standard')) {
+      const [what, d] = others(PALETTES[name])
+        .map(([label, ink]): [string, number] => [label, off(ink, FOR[name])])
+        .sort((a, b) => a[1] - b[1])[0]!;
+      assert.ok(d < floorFor('faction') && what.startsWith('Directorate'), `${name}: ${what} ${d}`);
+    }
+    for (const name of PALETTE_NAMES)
+      for (const faction of FACTIONS)
+        assert.equal(
+          PALETTES[name].faction[faction].rust !== undefined,
+          name === 'standard' && faction === Faction.Bathyarch,
+          `${name}: ${FACTION_NAME[faction]}`
+        );
+  });
+
   it('the standard families would be a navy’s to a red-green eye', () => {
     // Why the families move: the measurement that refused one token for
     // every eye. Three of the five fall under the floor under deuteranopia
