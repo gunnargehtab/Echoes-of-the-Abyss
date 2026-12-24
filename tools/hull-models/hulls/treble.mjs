@@ -38,7 +38,7 @@
  * base ring the stern at −8, 7.0 m across the middle plate's corners and
  * 5.8 m from the middle plate's belly at −2.1 to the tip of the middle
  * dorsal spine. 23 parts, 570 triangles, five materials: the navy's
- * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * `shell_violet`, `shell_black`, `horn_pale` and `dull_steel`
  * (`hullSkins`, #2248), and `biolight_crimson`. The three orbs, their
  * ridges and the two pale lines were 514 of the 754 triangles the craft
  * had; the lapped shell is 330.

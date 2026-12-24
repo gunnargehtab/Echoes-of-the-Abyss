@@ -330,14 +330,27 @@ export const ink = {
   // wears any of those now, and the structures keep the carapace names above.
   /**
    * Every second plate of a hull's shell, and what is grown broad beside it:
-   * bruise violet, half polished.
+   * bruise violet, in satin.
+   *
+   * At the 0.5 the shells had until #2297 a back seen from low and side-on
+   * mirrored the key light, and burned white with every lamp out: a glow no lamp
+   * makes is a loudness no hull made (gate 3). At 0.62 the flattest backs still
+   * did. 0.74 is the step the owner picked on Look Calls, beside 0.85, where the
+   * ribs lose the last of their sheen.
    */
-  shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.5),
+  shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.74),
   /**
    * The plates between, and the spines, the joints and most limbs: trench black
    * at the shell's polish.
    */
-  shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.5),
+  shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.74),
+  /**
+   * What was fitted to a hull and not grown: the navy's steel, as dull as its
+   * shell (#2297). `weld_steel` at 0.44 is the structures' alone now, until they
+   * take the hulls' finish (#2258): one name is one value across a navy (Block
+   * 2b, rule 3), and the Dredge's deck hatch wore it as a white frame.
+   */
+  dullSteel: () => clad('dull_steel', hex('#3A3F4A'), 0.38, 0.74),
   /**
    * The pale edge: each plate's trailing lip and what a hull bites or listens
    * with. It is also what darkens the shell. The recolour sets a model's level
@@ -350,7 +363,7 @@ export const ink = {
    * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
    * a polished flat mirrors the key light from a low camera: at 0.36 the
    * Acolyte's eight feet flashed white with a halo, on a hull whose light is four
-   * dim marks. At 0.62 they are no brighter than the sheen on the shell.
+   * dim marks. At 0.62 they do not.
    */
   hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.62),
   /**
@@ -359,8 +372,8 @@ export const ink = {
    * name, and under this one the brim wears none, so it is the smooth dark
    * band round the dome that makes the head a crescent; in `shell_black` the
    * ribs ran over it and the crescent ran into the dome. Matte, for the pale
-   * edge's reason: at the shell's 0.5 the flat brim mirrored the key light at
-   * the bow from a low camera and read as a lamp. At 0.75 the low frame shows
+   * edge's reason: at the 0.5 the shell then had, the flat brim mirrored the key
+   * light at the bow from a low camera and read as a lamp. At 0.75 the low frame shows
    * less glint than the hull did in orbs. The floors of that hull's seven
    * cells wear it too, since a floor under the shell's ribs drew twice as
    * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
@@ -424,7 +437,8 @@ export const SURFACE = {
  *   an eye.
  * - `black` is everything else grown off the shell: spines, joints, antennae,
  *   keel, rostrum and most limbs.
- * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom.
+ * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom
+ *   (`ink.dullSteel`).
  * - `brim` is the Thurible's shield brim and its cells' floors, and nothing
  *   else (`ink.brimBlack`).
  *
@@ -435,7 +449,7 @@ export const hullSkins = () => ({
   violet: ink.shellViolet(),
   black: ink.shellBlack(),
   horn: ink.hornPale(),
-  steel: ink.weldSteel(),
+  steel: ink.dullSteel(),
   brim: ink.brimBlack(),
 });
 

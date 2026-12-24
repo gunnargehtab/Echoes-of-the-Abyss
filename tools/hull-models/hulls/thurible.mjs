@@ -43,7 +43,7 @@
  * point is the bow at +52.5 and the telson's the stern at −52.5, 54.9 m
  * across the limb tips and 23.9 m from the lowest keel rib to the top of
  * the tallest lid. 121 parts, 6,094 triangles, six materials: the navy's
- * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * `shell_violet`, `shell_black`, `horn_pale` and `dull_steel`
  * (`hullSkins`, #2248), `biolight_crimson`, and `brim_black`, which is
  * this hull's alone and one more draw call for each Thurible. It clads
  * the shield's brim and the seven cells' floors. The brim is the smooth

@@ -555,6 +555,7 @@ describe('the approved models against Block 2b', () => {
         'alloy_dim 0.306 0.45',
         'growth_ridge 0.332 0.45',
         'spore_pod 0.332 0.45',
+        'dull_steel 0.382 0.45',
         'weld_steel 0.382 0.45',
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
@@ -597,7 +598,7 @@ describe('the approved models against Block 2b', () => {
       for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
       // No plate is red, and none wears a structure's finish or an older hull's. A sixth
       // finish is a draw call more, and one hull earns it: the Thurible's smooth brim (#2268).
-      const own = ['shell_violet', 'shell_black', 'horn_pale', 'weld_steel', 'biolight_unlit'];
+      const own = ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel', 'biolight_unlit'];
       const others = [...names].filter((name) => !own.includes(name));
       assert.deepEqual(others, file === 'thurible-directorate.glb' ? ['brim_black'] : [], file);
     }
@@ -789,7 +790,7 @@ describe("Block 2b's numbers, as SPEC", () => {
     const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| On a hull |');
     assert.deepEqual(
       rows.map(([name]) => name),
-      ['shell_violet', 'shell_black', 'horn_pale', 'weld_steel']
+      ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel']
     );
     holds('directorate', rows);
   });

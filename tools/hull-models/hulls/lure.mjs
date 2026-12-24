@@ -48,7 +48,7 @@
  * 45.4 m across the fan's outer tips and 19.2 m from the lowest keel rib
  * at −8.2 to the top of the tallest spine. 118 parts, 5,422 triangles,
  * six materials: the navy's `shell_violet`, `shell_black`, `horn_pale`
- * and `weld_steel` (`hullSkins`, #2248), `biolight_unlit` and
+ * and `dull_steel` (`hullSkins`, #2248), `biolight_unlit` and
  * `biolight_crimson`. The seven orbs and their lips were 2,520 of the
  * 4,922 triangles the hull had; the lapped shell is 3,074, and buys every
  * plate a belly and a wall under its lip.
