@@ -362,12 +362,15 @@ repairs show as older plate a step darker than newer.
 FACTION — Pelagia Commune: organic, curved, asymmetric in detail —
 silhouettes read as leaves, seed-pods and swimming things. Grown
 chitin-and-algae composite hull with growth rings and living bioluminescent
-veins; nothing is painted. Palette: algae teal #1FA67A, bioluminescent green
-#8FE36B, spore pale #E8F0A3, deep chlorophyll #0B241E. In plan, one smooth
-body, or buds with open stem between them, never a row of segments; a few
-large fins or leaves trailing aft with open water between them and the body;
-no bristled edge; symmetric as a fish is, paired fins at one station with
-one of the pair the larger, and a stem's leaves alternating a side at a
+veins; nothing is painted. Every body grows in dark bands, each climbing to a
+pale lip, under thin rings of bone; every fin is a veined leaf with a pale
+rim; matte all over, so nothing on it mirrors a light. Palette: algae teal
+#1FA67A, bioluminescent green #8FE36B, spore pale #E8F0A3, deep chlorophyll
+#0B241E, and bone #B9C7A6 for a ring, a rib, a rim or a seed. In plan, one
+smooth body, or buds with open stem between them, never a row of segments; a
+few large fins or leaves trailing aft with open water between them and the
+body; no bristled edge; symmetric as a fish is, paired fins at one station
+with one of the pair the larger, and a stem's leaves alternating a side at a
 time.
 ```
 
@@ -478,7 +481,7 @@ finish stands in its polished twin's row
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539, [in development](#the-communes-hull-finish--in-development-2280)), the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539), the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -540,10 +543,10 @@ a pale metal that is matte stands at 0.9 of the register and not at 1.5
 ([The Knights' hull finish](#the-knights-hull-finish--spec-2255)). The
 structures' polished `pale_alloy` and `alloy_white` stay on it.
 
-*The Commune's `spore_pod` leaves it in
-[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development:
-authored at 0.539 it is under where pale starts
-([The Commune's hull finish](#the-communes-hull-finish--in-development-2280)).*
+The Commune's `spore_pod` left it with
+[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), accepted on
+24 December 2026: authored at 0.539 it is under where pale starts
+([The Commune's hull finish](#the-communes-hull-finish--spec-2280)).
 
 The owner picked 1.5 on software frames, beside the alloy as built and at twice the
 register, and accepted it on 17 December 2026 with the fade, on the named GPU's frames at
@@ -676,14 +679,15 @@ What the acceptance settled:
 The eight structures keep the polished finishes until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) matches them to their hulls.
 
-### The Commune's hull finish — in development (#2280)
+### The Commune's hull finish — SPEC (#2280)
 
-*In development
-([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280)). On 23 December
-2026 the owner picked this navy's target from three mock-ups: growth zones, on all twenty hulls
-and the eight structures in one step ([issue-2280](screenshots/issue-2280/README.md)). No frame
-of it is accepted, every number is TUNABLE, and the blocks in this file keep the words they had
-until the owner accepts one.*
+*Accepted as built on 24 December 2026, by the owner, on the named GPU's frames
+([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280);
+[issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)). It is the target the
+owner picked from three mock-ups the day before, growth zones, on all twenty hulls and the eight
+structures in one step ([the target](screenshots/issue-2280/README.md)). Its numbers are SPEC,
+and `packages/frontend/test/claddingInk.test.ts` holds the two tables here to the models and to
+the constant.*
 
 The navy's rings, ribs and fins were modelled, in greens a shade off the skin's own. A growth
 ring drew at most 8 % paler than what it stood on, so a hull read as one smooth pod. And the
@@ -752,15 +756,16 @@ No finish has metal in it now but the fitted steel (`tools/hull-models/factions/
 | --- | --- | --- |
 | What a finish under the navy's trim sheet stands at, as a multiple of its place on the register | `TRIM_SHEET.LIFT.pelagia` | 1.9 |
 
-What it departs from in this file. The owner picked the target with the first two said on the
-call, and the acceptance settles them:
+What the acceptance settled:
 
 - **The seed pods** drew near white, `#E8F0A3` at 1.5 times the register, in the look the owner
-  accepted on 17 December 2026.
+  accepted on 17 December 2026. They are bone.
 - **The Corvette's seeds** wore membrane, accepted on 13 December, because the near-white
   outshone its running lights. In bone they draw at two thirds of what that did, and matte.
 - **Block 2** gives the navy's skin as `#0B241E`, near black. A hull's skin is authored paler, and
   its sheet takes it back down.
+- **Two things stay as built.** Seen from astern, the zones on a yard's pod close on its end in a
+  ragged knot. And every other pod on the Slipway is bone, so they read as two kinds.
 
 ### What the approved models derived
 
@@ -772,7 +777,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
-| Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three [in development](#the-communes-hull-finish--in-development-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
+| Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
@@ -811,7 +816,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   plate, and what the hull bites or listens with: a claw's fingers or their tips, a jaw's
   teeth, a hydrophone, an eye. On the orbs step 1 found, a heavy collar or a raised ridge
   stayed black and the edge was a line along its crest, and some lips were buried. A
-  [lapped plate](#the-directorates-lapped-shells--in-development-2268)'s lip is its own after
+  [lapped plate](#the-directorates-lapped-shells--spec-2268)'s lip is its own after
   band, so every plate of the fourteen hulls shows one.
 - **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
@@ -835,7 +840,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
   as mirrored pairs, so port was stood half a step off starboard. The second step laid most
   of the navy's lights again, each on one lapped plate, and held what each hull shows from
-  above ([below](#the-directorates-lapped-shells--in-development-2268)).
+  above ([below](#the-directorates-lapped-shells--spec-2268)).
 - **At High the shell wears a relief**
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
@@ -848,6 +853,12 @@ What the acceptance settled:
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one, and the block says so.
 - **The Light Scout's reading** of 9 December had red lips on its plates. They are pale.
+- **The shells still mirror the key light side-on.** At a roughness of 0.5 a back seen from low and
+  abeam burns white, on the orbs and on the plates alike
+  ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)). No lamp makes that glow, and a
+  glow means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
+  The owner accepted both, and on 24 December 2026 asked for it to be calmed in a step of its own
+  ([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), which moves this table.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
@@ -855,13 +866,14 @@ What the acceptance settled:
 The eight structures keep the finish they had until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
 
-### The Directorate's lapped shells — in development (#2268)
+### The Directorate's lapped shells — SPEC (#2268)
 
-*In development
-([#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268)). The shape is the
-one the owner picked on 23 December 2026 from three mock-ups of the Thurible
-([issue-2248](screenshots/issue-2248/README.md), [step 2](screenshots/issue-2248/step-2/README.md)). No frame of it is accepted, and every number
-is TUNABLE.*
+*Accepted as built on 24 December 2026, by the owner, on the named GPU's frames
+([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
+[step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)). The shape is the one the
+owner picked the day before from three mock-ups of the Thurible
+([the target](screenshots/issue-2248/README.md)). Its numbers are SPEC, and
+`tools/hull-models/test/lapped.test.mjs` holds the table here to the builder.*
 
 The navy's hulls were spheres in a row, so a body read as beads. A lapped plate
 comes out narrow from under the plate ahead, flares to a lip that stands over the plate astern,
@@ -1607,7 +1619,7 @@ Bower at 0.8 m, the Submersible at 7.3, 7.8 since the facet pass) and three stru
 Refinery at 14.0 m, the Foundry at 15.7 and the Bastion at 31.4), every one inside its band
 since the Commune's panel pass — the Bower at 1.7 m, the Submersible at 3.4, the structures
 at 11.1–12.9 — and the Submersible over it and the Runner under it since #2280
-([in development](#the-communes-hull-finish--in-development-2280)); three Directorate hulls (the
+([their finish](#the-communes-hull-finish--spec-2280)); three Directorate hulls (the
 Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet pass) and four
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
 and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
@@ -1657,10 +1669,10 @@ finish, so the fins rise to the seeds' register. The Cruiser's seeds stay pale. 
 picked membrane on built sheets on 13 December 2026, over dark seeds and one pale seed a
 launcher, and accepted the pass the same day on the named GPU's frames, two hulls from
 450 m ([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-owners-calls-of-13-december)).
-*[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development, puts
-them in the navy's bone with every other seed: the near-white is gone from the navy, and a matte
-seed at 0.16 stands well under a running light
-([The Commune's hull finish](#the-communes-hull-finish--in-development-2280)).*
+[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280) put them in the navy's
+bone with every other seed, accepted on 24 December 2026: the near-white is gone from the navy,
+and a matte seed at 0.16 stands well under a running light
+([The Commune's hull finish](#the-communes-hull-finish--spec-2280)).
 
 ```text
 UNIT — Cruiser (any faction): heavy fleet anchor and command vessel (SIG 55

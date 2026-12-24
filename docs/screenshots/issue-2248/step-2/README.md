@@ -2,10 +2,12 @@
 
 The Directorate's hulls in plates that lap, built to [target.png](../target.png) a hull at a time
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-lapped-shells--in-development-2268)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-lapped-shells--spec-2268)).
 They wear step 1's finish, which is [accepted](../step-1/README.md). All fourteen are built.
 
-**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
+**The owner accepted the shapes as built on 24 December 2026, on
+[the GTX 1070's frames](#on-the-gtx-1070)**, and asked for the white side-on to be calmed in a step
+of its own ([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)). A software
 rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
 
 ## The Thurible, the pilot

@@ -197,6 +197,11 @@ were accepted on 23 December 2026, on the named GPU's frames of
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248),
 [#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)) were accepted the same day, at
 both qualities, with the surface each wears at High ([A navy's surface](#a-navys-surface)).
+**The Commune's growth zones**, on its hulls and its structures
+([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280)), and **the
+Directorate's lapped shapes** (#2248) were accepted on 24 December 2026, on the named GPU's frames of
+[issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070) and
+[issue-2248](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -610,9 +615,9 @@ tiles.
   keel. A pattern that draws there draws a second image without it, on the first one's
   scale, and the plane seen from the side reads that one. It costs no tap, and a pattern
   that draws nothing along `v` 0 has no second image.
-- **A leaf reads none.** *In development
+- **A leaf reads none.** *Accepted on 24 December 2026 with the Commune's growth zones
   ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280);
-  [issue-2280](screenshots/issue-2280/README.md)).* The model's frame stands a line at
+  [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).* The model's frame stands a line at
   constant `u` square to the keel, so a fin's rays crossed a raked blade, and #1844 turned
   each blade into a frame of its own to mend it. A Commune fin is a leaf now, and its veins
   are drawn on the navy's trim sheet, so Low shows them too
@@ -626,7 +631,7 @@ tiles.
   mean, as a baked occlusion map touches indirect light
   alone ([Bevels and baked occlusion](#bevels-and-baked-occlusion--spec)). A lamp wears
   none, so gate 3 holds unaltered. It adds no pass, call or triangle.
-- **A vein may be paler than its skin.** *In development (#2280).* A relief of 8 cm is under
+- **A vein may be paler than its skin.** *Accepted with it (#2280).* A relief of 8 cm is under
   a pixel at every conn camera, so a vein that is only relief is a lean in the light and
   nothing a player can name. A row may name a `pigment`: two heights over the image's mean,
   and what the ink is multiplied by at each. It is one number times the ink, so hue stays the
@@ -681,11 +686,11 @@ lip. The navy's block asks for "growth rings and living bioluminescent veins"
 ([asset-prompts-3d.md](asset-prompts-3d.md)); these veins emit nothing. Their heights are in
 the table, in metres.
 
-*The skin's pigment is in development (#2280), and its numbers are TUNABLE until the owner
-accepts the hulls that wear it.* `chitin_hull` draws at 0.92 of its ink up to 1.4 cm over the
+*The skin's pigment was accepted on 24 December 2026, on the named GPU's frames of the hulls that
+wear it (#2280).* `chitin_hull` draws at 0.92 of its ink up to 1.4 cm over the
 relief's mean, which is over its growth lines and its net, and climbs to 1.75 of it at 6.3 cm,
 which is a vein's own crest. The finish under it moves Low as well
-([The Commune's hull finish](asset-prompts-3d.md#the-communes-hull-finish--in-development-2280)).
+([The Commune's hull finish](asset-prompts-3d.md#the-communes-hull-finish--spec-2280)).
 
 *The Directorate's was accepted the same day, the same way
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
@@ -700,7 +705,7 @@ axis as it does above and below it. One image serves both of the hulls' shells, 
 is worn with moves both qualities
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
-The numbers that draw these two are SPEC, accepted with the hulls. A row is a material's in its
+The numbers that draw these two are SPEC, accepted with the hulls, and so are the pigment's. A row is a material's in its
 navy's `SURFACE` (`tools/hull-models/factions/`), and `tools/hull-models/test/surface.test.mjs`
 holds the two together. What the table leaves out, the drift, the mottle and the brushed
 grain's cells, is TUNABLE.
@@ -712,6 +717,8 @@ grain's cells, is TUNABLE.
 | `shell_violet` | The depth and half-width of the score between two, metres | `scoreM`, `scoreHalfM` | 0.035, 0.22 |
 | `shell_violet` | Pits a rank, a tile | `pits` | 9 |
 | `shell_violet` | A pit's depth and half-width, metres | `pitM`, `pitHalfM` | 0.03, 0.3 |
+| `chitin_hull` | Height over the relief's mean where the ink starts to pale, and where it is palest, metres | `pigment fromM`, `toM` | 0.014, 0.063 |
+| `chitin_hull` | The ink's multiple under the first, and at the second | `pigment ground`, `vein` | 0.92, 1.75 |
 | `satin_alloy` | Widths of the plates by turns, metres | `widths` | 9, 6, 3 |
 | `satin_alloy` | Sweep aft, metres a metre out | `rake` | 1 |
 | `satin_alloy` | Rise of a plate, metres a metre, and the width of its lip, metres | `rise`, `lipM` | 0.022, 0.4 |
@@ -3587,10 +3594,10 @@ of its mirror, and the 4.1 % does not move. A round part's end caps laid from wo
 The Commune's sheet ([#1110](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1110))
 keeps the layout machinery and takes a fourth draw mode, `grown`, for a navy whose Block 2 brief
 is "grown chitin-and-algae composite hull with growth rings ... nothing is painted": no plate at
-all, so no butt, lap, rivet, ramp, grime or stagger. *It is drawn again for
-[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development, and
-its numbers are TUNABLE until the owner accepts the hulls that wear it
-([issue-2280](screenshots/issue-2280/README.md)).* Until then it drew four thin lines a strake,
+all, so no butt, lap, rivet, ramp, grime or stagger. It was drawn again for
+[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), and accepted on
+24 December 2026 with the hulls and the structures that wear it
+([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)). Until then it drew four thin lines a strake,
 and at the conn view's nearest zoom they moved 113 pixels of a 50,700-pixel crop of the Reed: a
 mark is drawn for the camera that reads it, and no player read those.
 

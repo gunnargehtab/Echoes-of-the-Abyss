@@ -1116,10 +1116,10 @@ export const WORLD = {
 export const TRIM_SHEET = {
   ANISOTROPY: 4,
   /**
-   * TUNABLE — what a finish's place on the register is multiplied by where it
-   * wears a sheet, by the sheet's name, and 1 for a sheet with no entry (#2280, in
-   * development until the owner accepts the hulls; docs/asset-prompts-3d.md, "The
-   * Commune's hull finish"). A sheet multiplies the ink, so it can only darken it.
+   * SPEC — what a finish's place on the register is multiplied by where it wears a
+   * sheet, by the sheet's name, and 1 for a sheet with no entry (#2280;
+   * docs/asset-prompts-3d.md, "The Commune's hull finish"). A sheet multiplies the
+   * ink, so it can only darken it.
    * A sheet of plates takes back a tenth and no one misses it. The Commune's zones
    * take back two thirds, and without this its hulls are black by the thermocline.
    */

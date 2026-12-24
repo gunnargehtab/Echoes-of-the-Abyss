@@ -150,7 +150,7 @@ Lowest SIG in the game. Harvest at 18 SIG where others harvest at 50. Silent Run
 
 ### Visual Identity
 
-Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Hulls have growth rings. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
+Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Every body grows in dark bands, each climbing to a pale lip, under thin rings of bone, and every fin is a veined leaf with a pale rim. It is matte all over: nothing on the quiet navy mirrors a light. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
 
 **Palette:** `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll
 
@@ -219,7 +219,7 @@ They also **harvest fauna** for Biomass, and fauna are drawn to noise — *your*
 
 ### Visual Identity
 
-Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Symmetric in body, never in detail; everything is regimented.
+Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, shot through with **red biolights** arranged in the asymmetric patterns of real deep-sea photophores. A hull is armoured in plates that lap, each flaring to a pale lip over the next, its after corners drawn out to points. Units look *grown* and *disciplined at once* — organic forms in rigid military formation. Silhouettes read as **crustacean, segmented, many-limbed**. Symmetric in body, never in detail; everything is regimented.
 
 **Palette:** `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson
 

@@ -1,8 +1,8 @@
 /**
- * The promotion run of the two hull finishes, #2248's and #2255's: one navy's roster in one
- * live match at High, in one page, so every frame is read against its own match's.
+ * The promotion run of a navy's hull finish, #2248's, #2255's and #2280's: one navy's roster in
+ * one live match at High, in one page, so every frame is read against its own match's.
  *
- *   node docs/screenshots/issue-2255/step-1/promotion/promotion.mjs <directorate|hadron> <out-dir>
+ *   node docs/screenshots/issue-2255/step-1/promotion/promotion.mjs <directorate|hadron|pelagia> <out-dir>
  *
  * promotion.sh stages the hulls, starts the servers and runs it. It takes, in order:
  *
@@ -20,6 +20,7 @@ import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { SURFACE as DIRECTORATE } from '../../../../../tools/hull-models/factions/directorate.mjs';
 import { SURFACE as HADRON } from '../../../../../tools/hull-models/factions/hadron.mjs';
+import { SURFACE as PELAGIA } from '../../../../../tools/hull-models/factions/pelagia.mjs';
 import { drawSurface, surfaceHeight } from '../../../../../tools/hull-models/surface.mjs';
 import { encodeRgb } from '../../../../../tools/hull-models/png.mjs';
 
@@ -49,10 +50,19 @@ const NAVIES = {
     table: HADRON.materials.satin_alloy,
     guards: { plates: { rise: 0 }, brush: { brushM: 0 } },
   },
+  // The skin's pigment is read off its relief, so with a vein's height taken off its paler ink goes.
+  pelagia: {
+    lobby: 'Pelagia Commune',
+    hulls: 20,
+    views: { near: [1100, 2400, 250, 55], side: [1100, 2700, 250, 18], all: [1300, 2700, 900, 55] },
+    material: 'chitin_hull',
+    table: PELAGIA.materials.chitin_hull,
+    guards: { veins: { lateralM: 0, midribM: 0 }, net: { netM: 0 }, growth: { growthM: 0 } },
+  },
 };
 const [navy, OUT] = process.argv.slice(2);
 const spec = NAVIES[navy];
-if (!spec || !OUT) throw new Error('usage: promotion.mjs <directorate|hadron> <out-dir>');
+if (!spec || !OUT) throw new Error('usage: promotion.mjs <directorate|hadron|pelagia> <out-dir>');
 mkdirSync(OUT, { recursive: true });
 
 /** The table's image with one number off, its height on the committed image's scale and mean. */
