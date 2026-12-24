@@ -63,7 +63,7 @@
  * corner, past the rule's fifteen (`crescentShield` `across`, and Block
  * 2c, which records the exception). Its fore edge is the hull's bow in
  * plan, one curve 105.9 m round. At fifteen it ran in straights of 3.6 to
- * 17.6 m that the ribs ran off the end of; at 29 they are 1.4 to 6.3 m.
+ * 12.6 m that the ribs ran off the end of; at 29 they are 1.4 to 6.3 m.
  * The frame the owner picked has it smooth.
  *
  * WHAT IT IS, from the bow:

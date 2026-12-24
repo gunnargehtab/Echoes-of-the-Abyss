@@ -277,7 +277,7 @@ test('a rule lays a lone point where it fits, though a rank of three would not',
   assert.ok(Math.abs(laid - x) < 0.05, `moved ${(laid - x).toFixed(2)} m`);
 });
 
-test('the proportions the doc prints are the ones a plate is drawn at', () => {
+test('the proportions the doc prints are the ones a plate takes unless its hull gives its own', () => {
   const doc = readFileSync(new URL('../../../docs/asset-prompts-3d.md', import.meta.url), 'utf8');
   const from = doc.indexOf("### The Directorate's lapped shells");
   assert.ok(from >= 0, 'no section for the lapped shells');

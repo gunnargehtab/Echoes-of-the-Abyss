@@ -317,8 +317,8 @@ export const ink = {
   floodlightHot: (intensity = 1) =>
     lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
 
-  // --- The hulls' own (#2248, in development until the owner accepts it): a
-  // dark shell in two of the navy's tokens, and a pale edge outside them. The
+  // --- The hulls' own (#2248), SPEC: Block 2b's "The Directorate's hull
+  // finish". A dark shell in two of the navy's tokens, and a pale edge outside them. The
   // three names took over from two finishes this navy wore side by side. Nine
   // hulls were clad in `chitin_violet` and `chitin_red`, and the four shared
   // kinds and the Submersible in names of an earlier pass (#649):
@@ -367,10 +367,10 @@ export const ink = {
 };
 
 /**
- * The hulls' shell in relief, worn at the High graphics quality (#2248, in
- * development until the owner accepts it; surface.mjs draws it, surfaces.mjs
- * writes it into the client's assets, and docs/art-direction.md, "A navy's
- * surface", says how a hull wears one without a layout). One image for both
+ * The hulls' shell in relief, worn at the High graphics quality (#2248;
+ * surface.mjs draws it, surfaces.mjs writes it into the client's assets, and
+ * docs/art-direction.md, "A navy's surface", says how a hull wears one without a
+ * layout). The numbers its table prints are SPEC and the rest TUNABLE. One image for both
  * shells, because they are one skin: the plates of a hull line up rib for rib.
  *
  * It is a beetle's wing-case, the insect half of the navy's block ("spiked,

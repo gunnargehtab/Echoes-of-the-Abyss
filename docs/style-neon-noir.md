@@ -448,7 +448,7 @@ bronze, sea green, slate or cyanotype, which is no navy's signal colour.
 | Bathyarch Consortium | Hazard amber `#F2B233` | Sodium work-lamps, flicker on damage — industrial light that *labours* |
 | Pelagia Commune | Biolight green `#8FE36B` | Soft pulse (~0.5 Hz breathing), no hard edges — glow dims as hull drops |
 | Abyssal Directorate | Biolight crimson `#C2465E` | Rows of small points (plate II's eye-lines), never area glow — except a maw, below |
-| Hadron Knights | Resonance violet `#C9A6FF` | Razor-thin constant lines, mirror speculars — the only faction whose light never flickers |
+| Hadron Knights | Resonance violet `#C9A6FF` | Razor-thin constant lines, pale ground edges — the only faction whose light never flickers |
 
 ### Console accent — proposed
 
@@ -713,7 +713,7 @@ bone-white work-light and keeps its iron-grey cladding. Nodules follow it, as th
 amber in every other palette: ore is what the Consortium is *about*. Hadron's
 resonance violet becomes a deep instrument blue — this eye sees the violet as a
 dull blue-grey, 13.9 ΔE from the Consortium's cladding — and the Knights' "razor-thin constant lines,
-mirror speculars" is the half of their identity that was never in the hue.
+pale ground edges" is the half of their identity that was never in the hue.
 Resonance Crystal follows Hadron into a cold blue, which is the same argument
 the standard palette makes with violet: the resource and the faction that is
 made of it should read as the same substance.

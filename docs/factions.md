@@ -289,7 +289,7 @@ The shape is a quartered circle, measured from the hull's own bow: **×1.00 insi
 
 ### Visual Identity
 
-Symmetrical, blade-like, crystalline. Polished pale alloy and violet resonance crystal, with hard geometric facets and mirror-finish surfaces that catch light no other faction produces. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction whose symmetry is exact — no growth, repair or accent ever breaks it.
+Symmetrical, blade-like, crystalline. Pale alloy and violet resonance crystal, with hard geometric facets that catch light no other faction produces: matte on a hull, with a thin pale line ground along every edge, and polished to a mirror on a structure. Units hum — visibly, with heat-shimmer distortion around active crystal. Silhouettes read as **instruments and blades**: precise bilateral symmetry, the only faction whose symmetry is exact — no growth, repair or accent ever breaks it.
 
 **Palette:** `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow
 
