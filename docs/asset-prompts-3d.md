@@ -1036,14 +1036,15 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 | --- | --- | --- |
 | `shell_violet` | `#2D1B3D` | 0.12, 0.74 |
 | `shell_black` | `#0A0710` | 0.14, 0.74 |
-| `horn_pale` | `#A89A97` | 0.12, 0.62 |
+| `horn_pale` | `#A89A97` | 0.12, 0.74 |
 | `dull_steel` | `#3A3F4A` | 0.38, 0.74 |
 
-*The three at 0.74 are in development
-([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), and so is the dark lamp
-glass, `biolight_unlit`, at 0.9 for 0.4: the owner picked the step on software frames on
-24 December 2026, and no frame of it from the named GPU is accepted yet. The shells were accepted at
-0.5 and the steel at 0.44, as `weld_steel`, which the structures keep.*
+*Satin was accepted on 24 December 2026, on the named GPU's frames
+([step 3](screenshots/issue-2248/step-3/README.md#on-the-gtx-1070)): the shells at 0.74 for the 0.5 of
+the day before, the steel at 0.74 for the 0.44 the structures keep as `weld_steel`, and the dark lamp
+glass, `biolight_unlit`, at 0.9 for 0.4. The owner took the edge at 0.74 for 0.62 with them, from a trial
+on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls' own
+run is owed.*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
@@ -1057,8 +1058,9 @@ glass, `biolight_unlit`, at 0.9 for 0.4: the owner picked the step on software f
   band, so every plate of the fourteen hulls shows one.
 - **The edge is matte.** Polished, its flat faces mirrored the rim light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
-  mock-up's polish on 23 December 2026. At 0.62 it is the least dull cladding on a hull since the
-  shell went to 0.74.
+  mock-up's polish on 23 December 2026, at 0.62. From 12 degrees the lip of the Dredge's scoop and one
+  on the Succentor's back still burned, so it has been as dull as the shell since
+  [step 4](screenshots/issue-2248/step-4/README.md).
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
@@ -1098,10 +1100,9 @@ What the acceptance settled:
   No lamp makes that glow, and a glow means loudness
   ([graphics-standards.md](graphics-standards.md), gate 3). With every lamp out and each hull turned
   right round, ten burned in 71 of 1,008 views, and none does now
-  ([step 3](screenshots/issue-2248/step-3/README.md)). Those views are from 18 and 22 degrees: from 12
-  the pale edge still burns on
-  [two hulls](screenshots/issue-2248/step-3/README.md#the-pale-lips-from-low). From above at High, the hulls draw 15 % darker
-  on average, 8 to 19 by hull.
+  ([step 3](screenshots/issue-2248/step-3/README.md)). Those views are from 18 and 22 degrees. From 12
+  [the pale edge burned on two hulls](screenshots/issue-2248/step-3/README.md#the-pale-lips-from-low)
+  until it went as dull. From above at High, the hulls draw 15 % darker on average, 8 to 19 by hull.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
