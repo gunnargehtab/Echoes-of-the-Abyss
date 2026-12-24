@@ -1,0 +1,388 @@
+{
+  "quality": "high",
+  "state": "silent",
+  "yaw": 0,
+  "pitch": 55,
+  "rows": [
+    {
+      "name": "Light Scout",
+      "restSig": 6,
+      "sig": 3.5,
+      "glow": 0.836,
+      "gear": {
+        "pixels": 659,
+        "brightTenth": 82
+      },
+      "numbers": {
+        "pixels": 157,
+        "brightTenth": 83
+      },
+      "lamps": {
+        "pixels": 114,
+        "middle": 131
+      },
+      "over": false
+    },
+    {
+      "name": "Acolyte",
+      "restSig": 10,
+      "sig": 3.8,
+      "glow": 0.644,
+      "gear": {
+        "pixels": 972,
+        "brightTenth": 71
+      },
+      "numbers": {
+        "pixels": 458,
+        "brightTenth": 58
+      },
+      "lamps": {
+        "pixels": 88,
+        "middle": 154
+      },
+      "over": false
+    },
+    {
+      "name": "Lure",
+      "restSig": 14,
+      "sig": 4.2,
+      "glow": 0.495,
+      "gear": {
+        "pixels": 7769,
+        "brightTenth": 73
+      },
+      "numbers": {
+        "pixels": 418,
+        "brightTenth": 72
+      },
+      "lamps": {
+        "pixels": 187,
+        "middle": 134
+      },
+      "over": false
+    },
+    {
+      "name": "Verger",
+      "restSig": 14,
+      "sig": 4.2,
+      "glow": 0.495,
+      "gear": {
+        "pixels": 3082,
+        "brightTenth": 72
+      },
+      "numbers": {
+        "pixels": 411,
+        "brightTenth": 71
+      },
+      "lamps": {
+        "pixels": 304,
+        "middle": 133
+      },
+      "over": false
+    },
+    {
+      "name": "Chorister",
+      "restSig": 16,
+      "sig": 4.3,
+      "glow": 0.435,
+      "gear": {
+        "pixels": 1659,
+        "brightTenth": 68
+      },
+      "numbers": {
+        "pixels": 247,
+        "brightTenth": 69
+      },
+      "lamps": {
+        "pixels": 99,
+        "middle": 103
+      },
+      "over": false
+    },
+    {
+      "name": "Thurible",
+      "restSig": 16,
+      "sig": 4.3,
+      "glow": 0.435,
+      "gear": {
+        "pixels": 961,
+        "brightTenth": 62
+      },
+      "numbers": {
+        "pixels": 420,
+        "brightTenth": 68
+      },
+      "lamps": {
+        "pixels": 357,
+        "middle": 126
+      },
+      "over": false
+    },
+    {
+      "name": "Harvester",
+      "restSig": 18,
+      "sig": 4.5,
+      "glow": 0.381,
+      "gear": {
+        "pixels": 2287,
+        "brightTenth": 63
+      },
+      "numbers": {
+        "pixels": 423,
+        "brightTenth": 49
+      },
+      "lamps": {
+        "pixels": 192,
+        "middle": 126
+      },
+      "over": false
+    },
+    {
+      "name": "Abyssal Submersible",
+      "restSig": 22,
+      "sig": 4.8,
+      "glow": 0.293,
+      "gear": {
+        "pixels": 1919,
+        "brightTenth": 58
+      },
+      "numbers": {
+        "pixels": 360,
+        "brightTenth": 46
+      },
+      "lamps": {
+        "pixels": 815,
+        "middle": 110
+      },
+      "over": false
+    },
+    {
+      "name": "Corvette",
+      "restSig": 28,
+      "sig": 5.3,
+      "glow": 0.198,
+      "gear": {
+        "pixels": 1455,
+        "brightTenth": 55
+      },
+      "numbers": {
+        "pixels": 165,
+        "brightTenth": 57
+      },
+      "lamps": {
+        "pixels": 265,
+        "middle": 80
+      },
+      "over": false
+    },
+    {
+      "name": "Beacon",
+      "restSig": 30,
+      "sig": 5.5,
+      "glow": 0.174,
+      "gear": {
+        "pixels": 2810,
+        "brightTenth": 45
+      },
+      "numbers": {
+        "pixels": 216,
+        "brightTenth": 56
+      },
+      "lamps": {
+        "pixels": 481,
+        "middle": 62
+      },
+      "over": false
+    },
+    {
+      "name": "Freighter",
+      "restSig": 30,
+      "sig": 5.5,
+      "glow": 0.174,
+      "gear": {
+        "pixels": 6081,
+        "brightTenth": 50
+      },
+      "numbers": {
+        "pixels": 401,
+        "brightTenth": 57
+      },
+      "lamps": {
+        "pixels": 2115,
+        "middle": 90
+      },
+      "over": false
+    },
+    {
+      "name": "Furnace",
+      "restSig": 40,
+      "sig": 6.3,
+      "glow": 0.09,
+      "gear": {
+        "pixels": 5602,
+        "brightTenth": 48
+      },
+      "numbers": {
+        "pixels": 220,
+        "brightTenth": 54
+      },
+      "lamps": {
+        "pixels": 368,
+        "middle": 50
+      },
+      "over": true
+    },
+    {
+      "name": "Spark",
+      "restSig": 40,
+      "sig": 6.3,
+      "glow": 0.09,
+      "gear": {
+        "pixels": 302,
+        "brightTenth": 49
+      },
+      "numbers": {
+        "pixels": 4,
+        "brightTenth": 50
+      },
+      "lamps": {
+        "pixels": 43,
+        "middle": 55
+      },
+      "over": false
+    },
+    {
+      "name": "Broadside",
+      "restSig": 42,
+      "sig": 6.5,
+      "glow": 0.079,
+      "gear": {
+        "pixels": 3027,
+        "brightTenth": 43
+      },
+      "numbers": {
+        "pixels": 337,
+        "brightTenth": 52
+      },
+      "lamps": {
+        "pixels": 630,
+        "middle": 42
+      },
+      "over": true
+    },
+    {
+      "name": "Tender",
+      "restSig": 48,
+      "sig": 7,
+      "glow": 0.053,
+      "gear": {
+        "pixels": 1091,
+        "brightTenth": 44
+      },
+      "numbers": {
+        "pixels": 322,
+        "brightTenth": 50
+      },
+      "lamps": {
+        "pixels": 948,
+        "middle": 66
+      },
+      "over": false
+    },
+    {
+      "name": "Gantry",
+      "restSig": 52,
+      "sig": 7.3,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 4730,
+        "brightTenth": 46
+      },
+      "numbers": {
+        "pixels": 133,
+        "brightTenth": 45
+      },
+      "lamps": {
+        "pixels": 1115,
+        "middle": 52
+      },
+      "over": false
+    },
+    {
+      "name": "Cruiser",
+      "restSig": 55,
+      "sig": 7.6,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 2233,
+        "brightTenth": 44
+      },
+      "numbers": {
+        "pixels": 115,
+        "brightTenth": 50
+      },
+      "lamps": {
+        "pixels": 2133,
+        "middle": 56
+      },
+      "over": false
+    },
+    {
+      "name": "Derrick",
+      "restSig": 58,
+      "sig": 7.8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 13763,
+        "brightTenth": 46
+      },
+      "numbers": {
+        "pixels": 303,
+        "brightTenth": 50
+      },
+      "lamps": {
+        "pixels": 1955,
+        "middle": 60
+      },
+      "over": false
+    },
+    {
+      "name": "Caisson",
+      "restSig": 64,
+      "sig": 8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 3959,
+        "brightTenth": 43
+      },
+      "numbers": {
+        "pixels": 466,
+        "brightTenth": 49
+      },
+      "lamps": {
+        "pixels": 1613,
+        "middle": 59
+      },
+      "over": false
+    },
+    {
+      "name": "Bulwark",
+      "restSig": 70,
+      "sig": 8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 9424,
+        "brightTenth": 43
+      },
+      "numbers": {
+        "pixels": 297,
+        "brightTenth": 53
+      },
+      "lamps": {
+        "pixels": 5984,
+        "middle": 63
+      },
+      "over": false
+    }
+  ]
+}

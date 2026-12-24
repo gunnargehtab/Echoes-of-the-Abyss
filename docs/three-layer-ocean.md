@@ -333,7 +333,9 @@ What the phase settled:
   sprites.
 - **Gate 3 went live.** Lamps carry their intake-approved resting strength and swing with the
   hull's *live* SIG along the spec curve's exponent (`glow.ts`, node-tested): silent running
-  visibly darkens a hull, a ping flares it. Loudness is the lights, never the paint.
+  visibly darkens a hull, a ping flares it. Loudness is the lights, never the plate, but for the
+  Consortium's paint, which dims with the lamps that light it
+  ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)).
 - **Draw calls hold budget with the models on.** Design exports arrive as dozens of parts per
   hull; merging by material collapses the starting base — six model-backed entities, terrain,
   embers — to **~50–58 draw calls / ~50 k triangles**, inside Phase 1's 150 / 250 k caps.

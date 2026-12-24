@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The GPU run #2296's step owes on #1637, on the named GPU: the Consortium in working yellow, the
-# tree before it (BEFORE) against the built one (AFTER). Each drive on fresh servers, one at a
+# The GPU run #2296's steps owe on #1637, on the named GPU: the Consortium in working yellow, the
+# tree before a step (BEFORE) against the built one (AFTER). Each drive on fresh servers, one at a
 # time, headed in Edge, with nothing else on the machine (Windows, Git Bash):
 #
 #   target-{before,after}              frames.mjs: the target's cameras, one in deep water
@@ -8,9 +8,12 @@
 #   roster-{high,low}-{before,after}   the same module's twenty hulls, eleven places
 #   side-{before,after}                the roster at High, side-on from 18 degrees, for glare
 #   quiet-{before,after}               a Derrick at rest, then silent, beside a Gantry
+#   silent-{high,low}-{before,after}   the twenty hulls again, every one silent (step 2)
+#   silent-fleet-{before,after}        Home, Close and Survey, HUD on, the opening fleet silent
 #   fleet-{high,low}-{before,after}    Home, Close and Survey, HUD on, nothing staged
 #   far-{before,after}                 issue-2280's far.mjs: a slow slide at 900 m and 1,800, for shimmer
-#   clip                               the swing on the built tree, 240 stills
+#   clip, hush                         a swing on the built tree, and one in which two hulls go
+#                                      silent (step 2), 240 stills each
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (issue-2280's time.mjs says why)
 #
@@ -19,6 +22,7 @@
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2296/run, or OUT. AFTER is the
 # branch it is run from unless it is set. The run of 24 December 2026 set the merge, 31b2634ea.
+# Step 2 asks for some of the drives, between its own two trees (../step-2/README.md).
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2296/run}
 BEFORE=${BEFORE:-088505a39}
@@ -96,12 +100,19 @@ for tree in before after; do
     node "$STEPS/frames.mjs" roster "$OUT/side-$tree"
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
   run quiet-$tree "$ref" staging.patch node "$STEPS/frames.mjs" quiet "$OUT/quiet-$tree"
+  for q in high low; do
+    run silent-$q-$tree "$ref" staging.patch QUALITY=$q \
+      node "$STEPS/frames.mjs" silent "$OUT/silent-$q-$tree"
+  done
+  run silent-fleet-$tree "$ref" - SILENT=1 node "$STEPS/frames.mjs" fleet "$OUT/silent-fleet-$tree"
   run far-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 0 \
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/far-$tree" \
     --steps "$STEPS/far.mjs"
 done
-run clip "$AFTER" staging.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
+for swing in clip hush; do
+  run $swing "$AFTER" staging.patch STILLS=240 node "$STEPS/frames.mjs" $swing "$OUT/$swing"
+done
 timed() { # name, ref, then env for the drive
   local name=$1 ref=$2; shift 2
   run "$name" "$ref" - UNPACED=1 VIEW_W=1920 VIEW_H=1080 "$@" \

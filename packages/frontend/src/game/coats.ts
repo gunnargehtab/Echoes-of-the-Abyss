@@ -9,9 +9,15 @@
  * plate, the paint where it holds, the rust that got in, and the light over all of it.
  *
  * It is mixed once a finish, into a texture three reads as any other colour map, and not in the
- * shader. So the Low quality's program stays three's own, the mips are of the colour and not of
- * the shares, which paint chips would alias in, and whatever draws a model — the conn view, the
- * lit table, the portraits, the chart's bake — is handed one picture and cannot mix another.
+ * shader. So the mips are of the colour and not of the shares, which paint chips would alias in,
+ * and whatever draws a model — the conn view, the lit table, the portraits, the chart's bake — is
+ * handed one picture and cannot mix another.
+ *
+ * The one thing a hull still says of its own is how brightly its lamps burn, and they light its
+ * paint (#2309). A painted finish dims with them whole. On a plate only a number is paint, so the
+ * alpha a plate has no other use for holds the light that paint gives, and the program takes off what
+ * the lamps no longer do (modelLighting.ts `installLampLitPaint`). The light and not a share of the
+ * texel, since light is what a mip averages: a worn number, and one far off, dim by the right amount.
  *
  * Hue is still the palette's (docs/graphics-standards.md gate 4): the navy's ink, and its rust,
  * which is a second ink where the palette holds one (palette.ts) and the first where it does not.
@@ -78,18 +84,32 @@ export function barePlate({ LEVEL, INK, STAIN }: CoatFinish, inks: CoatInks): Li
   return [channel(0), channel(1), channel(2)];
 }
 
+/**
+ * What the paint keeps of its light with its hull's lamps out (#2309): enough to stand level with
+ * the navy's black plate, which the water lights and they do not.
+ */
+export const paintFloor = ({ PAINT, PANEL, FINISH }: NavyCoatLevels): number =>
+  FINISH[PANEL]!.LEVEL / PAINT;
+
+/** Fresh paint in full light, which a texel's alpha is a share of on a plate that holds a number. */
+export const paintLight = ({ PAINT }: NavyCoatLevels, { ink }: CoatInks): Linear => {
+  const [r, g, b] = hueOf(ink);
+  return [r * PAINT, g * PAINT, b * PAINT];
+};
+
 /** Fill a finish's texture with its bare plate, for the frames before its sheet is read. */
 export function layBare(finish: CoatFinish, inks: CoatInks, out: Uint8Array): void {
-  const texel = Uint8Array.of(...barePlate(finish, inks).map(byteOf), 255);
+  const texel = Uint8Array.of(...barePlate(finish, inks).map(byteOf), finish.PAINTED ? 255 : 0);
   new Uint32Array(out.buffer, out.byteOffset, out.length / 4).fill(
     new Uint32Array(texel.buffer)[0]!
   );
 }
 
 /**
- * One finish under a sheet of coats, as sRGB bytes, four a texel and opaque, the sheet's first row
- * first. Written into `out` where one is handed in, so a texture already on the GPU keeps its
- * buffer.
+ * One finish under a sheet of coats, four bytes a texel, the sheet's first row first: its colour in
+ * sRGB, and in the alpha what a number's paint gives of that, as a share of `paintLight`. A painted
+ * finish is paint whole, and its alpha says so. Written into `out` where one is handed in, so a
+ * texture already on the GPU keeps its buffer.
  */
 export function mixCoats(
   image: CoatsImage,
@@ -100,7 +120,7 @@ export function mixCoats(
 ): Uint8Array {
   const { width, height, figuresFrom, pixels, stride } = image;
   const bare = barePlate(finish, inks);
-  const paint = hueOf(inks.ink).map((c) => c * levels.PAINT);
+  const paint = paintLight(levels, inks);
   const rust = hueOf(inks.rust).map((c) => c * levels.RUST);
   const panel = barePlate(levels.FINISH[levels.PANEL]!, inks);
   const texels = width * height;
@@ -118,7 +138,7 @@ export function mixCoats(
       const painted = plate[c]! + (paint[c]! - plate[c]!) * holds;
       out[i * 4 + c] = BYTE_OF[(light * (painted + (rust[c]! - painted) * rusted) + 0.5) | 0]!;
     }
-    out[i * 4 + 3] = 255;
+    out[i * 4 + 3] = finish.PAINTED ? 255 : (255 * light * holds * (1 - rusted)) / STEPS + 0.5;
   }
   return out;
 }

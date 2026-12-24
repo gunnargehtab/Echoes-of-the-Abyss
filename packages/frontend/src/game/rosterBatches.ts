@@ -13,7 +13,8 @@
  * view moves and this class reads, and its meshes, never drawn, stay where the
  * lamp halo, the lamp reading and the Dream Loop look for its lamps. What it no
  * longer owns is a lamp material: gate 3 still dims each hull's lamps by its
- * own live SIG, as the `instanceGlow` attribute (modelLighting.ts). The High
+ * own live SIG, as the `instanceGlow` attribute (modelLighting.ts), and the
+ * paint they light by the same one (#2309). The High
  * quality's cladding carries one more, its instance's id among the casters:
  * a searchlight's lamp draws that cladding into its shadow's map
  * (searchlightCast.ts, #1928), and a model knows its own shadow by the id.
@@ -37,6 +38,7 @@ import {
 } from 'three';
 import { WORLD_LAYER } from './highFrame.ts';
 import { markLamp } from './lampHaloPass.ts';
+import { readsInstanceGlow } from './modelLighting.ts';
 import type { RosterModelInstance, Template } from './rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from './searchlightCast.ts';
 import { CASTERS, NO_CASTER } from './searchlights.ts';
@@ -51,7 +53,7 @@ interface Part {
   readonly mesh: InstancedMesh;
   /** The slots it draws from, which it shares with every part at its transform. */
   readonly frame: Frame;
-  /** Whether it draws a lamp, and so reads the batch's glow. */
+  /** Whether it draws a lamp. */
   readonly lit: boolean;
   /** Whether it is cladding the High world pass draws (`Template.world`). */
   readonly world: boolean;
@@ -84,7 +86,7 @@ class Batch {
   readonly lamps: readonly MeshStandardMaterial[];
   private parts: Part[] = [];
   private frames: Frame[] = [];
-  /** Each instance's gate-3 factor, which every lamp part reads; null without a lamp. */
+  /** Each instance's gate-3 factor, which every lamp part reads, and paint; null without either. */
   private glow: InstancedBufferAttribute | null = null;
   /**
    * Each instance's id among the casters, which every part with the High
@@ -223,12 +225,14 @@ class Batch {
       const materials = Array.isArray(source) ? source : [source];
       const drawn = materials.map((m) => this.materials.get(m) ?? m);
       const lit = materials.some((m) => this.materials.has(m));
+      // The paint its lamps light reads their factor too, off the one buffer (#2309).
+      const glows = lit || materials.some(readsInstanceGlow);
       let geometry = child.geometry as BufferGeometry;
       // Cladding the world's light is patched into, wherever it draws: a part
       // that mixes it with a lamp stays on the canvas and still runs the patch.
       const clad = materials.some((m) => this.template.world.has(m));
       // The template's buffers, shared, and this batch's own beside them.
-      const shell = lit || clad;
+      const shell = glows || clad;
       if (shell) geometry = shareBuffers(geometry);
       if (clad) {
         if (this.casters === null) {
@@ -240,7 +244,7 @@ class Batch {
         }
         geometry.setAttribute(CASTER_ATTRIBUTE, this.casters);
       }
-      if (lit) {
+      if (glows) {
         if (this.glow === null) {
           this.glow = new InstancedBufferAttribute(new Float32Array(this.capacity).fill(1), 1);
           this.glow.setUsage(DynamicDrawUsage);
