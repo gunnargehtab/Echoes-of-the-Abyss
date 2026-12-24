@@ -7,18 +7,21 @@
  * are laid over each other. A pixel of skin then keeps one luma, and one that shimmers does not:
  * its spread over the forty is the flicker. Read on the Abyssal Submersible, the broadest leaves
  * in the middle of the frame, and only where both trees are a hull and neither is a lamp.
+ * BOXES='[[900,"Freighter",1235,1478,348,426]]' reads another roster's hulls (#2296): the distance,
+ * a name, then x and y from and to.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { decodeRgb } from '../../../../../tools/hull-models/png.mjs';
 
 const dirs = process.argv.slice(2);
 if (dirs.length !== 2) throw new Error('usage: flicker.mjs <before-dir> <after-dir>');
-const BOXES = [
+const COMMUNE = [
   [900, 'leaf', 1122, 1172, 636, 654],
   [900, 'body', 1120, 1240, 580, 635],
   [1800, 'leaf', 1038, 1068, 586, 596],
   [1800, 'body', 1020, 1105, 552, 598],
 ];
+const BOXES = process.env.BOXES ? JSON.parse(process.env.BOXES) : COMMUNE;
 
 const readings = dirs.map((dir) => {
   const boxes = BOXES.map(([, , x0, x1, y0, y1]) => ({

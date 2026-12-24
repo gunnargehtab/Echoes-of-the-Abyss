@@ -858,7 +858,9 @@ runs' spread on that GPU, and its dearest camera reads 2.54
 
 The Consortium's surface (#2296, in development) is one image at 512² for its four finishes,
 **1.33 MiB**, at the same three taps. Its worn edge is the Knights' line with a noise over it: the
-same four distances a vertex, and two sums of noise a fragment. Its cost is owed on the named GPU.
+same four distances a vertex, and two sums of noise a fragment. On the named GPU the finish costs
+0.1 ms at most, and its dearest camera reads 2.91
+([issue-2296](screenshots/issue-2296/step-1/README.md#on-the-gtx-1070)).
 
 An own hull's searchlight
 ([art-direction.md](art-direction.md#an-own-hulls-searchlight)) adds no pass, target or

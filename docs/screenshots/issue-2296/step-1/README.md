@@ -5,12 +5,13 @@ All twenty hulls of the navy and its eight yards in one finish, built to
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296); the rule is in
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
 
-**No frame here is offered for acceptance.** A software rasteriser drew every one (SwiftShader,
-the live client), and they guided the build. The frames to accept are the GTX 1070's, which
-[run.sh](run.sh) takes and [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)
-is owed.
+**The frames to accept are the GTX 1070's**, [below](#on-the-gtx-1070), and they are not offered
+yet. On 24 December 2026 the owner asked for the paint to dim while a ship is silent, in a step of its
+own ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), and the two are
+judged together. A software rasteriser drew every other frame here (SwiftShader, the live client):
+they guided the build.
 
-Both sides of each pair are the game as it is: `main` at `726bde80a`, and this step. The step stands
+Both sides of each of its pairs are the game as it is: `main` at `726bde80a`, and this step. The step stands
 on a later `main` that draws nothing different, so only the Consortium differs.
 
 ## Beside the target
@@ -140,11 +141,73 @@ The rest, each by the script named:
 
 ## On the GTX 1070
 
-Owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). One command films
-every hull and yard, before and after, at both qualities, and times the frame:
+Taken 24 December 2026 in Edge at 1,920 × 1,080: `main` just before the finish, `088505a39`,
+against its merge, `31b2634ea`. [run.sh](run.sh) takes every drive below.
+
+![The Freighter, the Harvester and the Caisson at the target's camera: the target, and the built hulls on the GPU](gpu/target-beside-built.jpg)
+
+![The Bastion and the Foundry at theirs: the target, and the built yards on the GPU](gpu/yards-beside-target.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg) | All twenty from above at High, before on the left of each pair |
+| [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | The same at Low |
+| [`gpu/side.jpg`](gpu/side.jpg) | The same places at High, side-on from 18 degrees |
+| [`gpu/yards-high.jpg`](gpu/yards-high.jpg) | The eight yards at High |
+| [`gpu/yards-low.jpg`](gpu/yards-low.jpg) | The same at Low |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Freighter low off the bow, side-on, at 1,200 m, and the group from 1,800 m with the HUD on |
+| [`gpu/quiet.jpg`](gpu/quiet.jpg) | The Derrick at rest, then silent |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Bulwark and the Freighter, 240 stills at 60 a second |
+
+- **The build holds to both targets**, but for what is listed [above](#beside-the-target).
+- **The pale glare side-on is mostly gone.** Before, the Lure's fan, the Derrick's girders and the
+  Freighter's deck shone pale blue there. In all eleven frames fewer pixels are near white, the
+  lamps' own cores among them.
+- **Rust and numbers do not shimmer from afar.** Under a camera that slides a quarter of a pixel a
+  still, half the pixels of the Freighter's plate vary by no more than 0.53 of 255 at 900 m, for
+  0.40 before, and by 0.82 for 0.57 at 1,800. The Harvester, small and all gear, goes from 0.88 to
+  1.70 and from 1.91 to 3.43.
+- **From 1,800 m a hull's number cannot be read.** The Foundry's can, and the Bastion's
+  just about. The rust and the Harvester's yellow arm still show.
+- **A silent Derrick's paint outshines its lamps**, as it did in software. Its deck floods go from
+  180 of 255 to 68, and its brightest paint stays at 125. That is what #2309 changes.
+
+Near-white pixels over luma 140 of 255, before to built, at each place side-on. They are counted by
+[glint.mjs](../../issue-2248/step-2/glint.mjs) over the whole frame (`BOX=0,1920,0,1080`), so they
+hold the hulls behind too, and the pale cores of lamps, which did not change:
+
+| Place | Over 140 | Place | Over 140 |
+| --- | --- | --- | --- |
+| Light Scout, Corvette | 230 to 15 | Bulwark | 9,234 to 6,998 |
+| Chorister, Acolyte | 257 to 101 | Freighter | 6,805 to 2,974 |
+| Beacon, Harvester | 851 to 79 | Gantry, Derrick | 7,318 to 4,715 |
+| Caisson, Tender | 4,703 to 3,035 | Furnace, Verger | 4,259 to 1,272 |
+| Abyssal Submersible, Lure | 3,167 to 885 | Thurible, Spark | 2,025 to 570 |
+| Cruiser, Broadside | 2,048 to 1,571 | | |
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.36, 2.36 | 2.41, 2.42 | 134–136 to 134 | 250,530 to 250,770 |
+| Close | 2.79, 2.82 | 2.89, 2.91 | 105–107 to 109 | 227,730–229,890 to 231,722 |
+| Low | 2.38, 2.44 | 2.43, 2.43 | 116–117 to 118 | 236,960–237,068 to 238,350–238,478 |
+| Survey | 2.21, 2.22 | 2.25, 2.27 | 148 to 149 | 261,998–262,514 to 261,854 |
+
+**The finish costs 0.1 ms at most**, at Close, which is also the dearest camera, at 2.91. The HUD's
+glass is switched off in these drives ([time.mjs](../../issue-2280/step-1/gpu/time.mjs) says why).
+[timing.json](gpu/timing.json) holds every reading.
+
+The run takes about 25 minutes. The slide is read on its own, by
+[flicker.mjs](../../issue-2280/step-1/gpu/flicker.mjs):
 
 ```bash
-bash docs/screenshots/issue-2296/step-1/run.sh
+AFTER=31b2634ea bash docs/screenshots/issue-2296/step-1/run.sh
+BOXES='[[900,"Freighter",1235,1478,348,426],[900,"Harvester",512,605,668,708],
+  [1800,"Freighter",1102,1230,440,482],[1800,"Harvester",742,806,602,622]]' \
+  node docs/screenshots/issue-2280/step-1/gpu/flicker.mjs \
+  .dev-loop/2296/run/far-before .dev-loop/2296/run/far-after
 ```
 
 ## To take these frames again

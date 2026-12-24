@@ -9,8 +9,8 @@ no mock-up of it beside them. So what it is built to is two things they had seen
 as [step 1](../step-1/README.md) left it, and a silent ship that looks dark.
 
 **No frame here is offered for acceptance.** A software rasteriser drew every one (SwiftShader,
-the live client). The frames to accept are the GTX 1070's, which one run takes for both steps
-([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
+the live client). The frames to accept are the GTX 1070's, [owed below](#on-the-gtx-1070), and
+[step 1's](../step-1/README.md#on-the-gtx-1070) go to the owner with them.
 
 Before is step 1 as merged, `31b2634ea`. Now is this step.
 
@@ -107,15 +107,22 @@ record. The paint falls in the same frame as the lamps do.
 No draw, triangle, texture or pass. The light a number's paint gives sits in the alpha the textures
 already had, and the factor in the buffer the lamps already fill. Each finish's program takes a line.
 The navy's plate draws with three programs at Low, one more than before, and three at High, as
-before. Its time on the named GPU is owed with the rest.
+before. Its time on the named GPU is owed below.
 
 ## On the GTX 1070
 
-Step 1's run films this step too, once this is merged, so one command does both:
+Owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), once this is
+merged. Step 1's run read a silent Derrick's brightest paint at 125 of 255 beside floods at 68, and
+that is what this changes. Its [run.sh](../step-1/run.sh) takes the drives this step needs, some 15
+of its one-minute drives, with `AFTER` the merge:
 
 ```bash
-bash docs/screenshots/issue-2296/step-1/run.sh
+BEFORE=31b2634ea AFTER=<the merge> OUT=.dev-loop/2309/run \
+  bash docs/screenshots/issue-2296/step-1/run.sh \
+  {target,quiet,silent-high,silent-low,silent-fleet}-{before,after} hush time-{before,after}-{1,2}
 ```
+
+`target` is the control: at rest the two trees should draw one picture.
 
 ## To take these frames again
 

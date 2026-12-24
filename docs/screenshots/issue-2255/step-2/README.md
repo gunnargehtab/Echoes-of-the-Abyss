@@ -7,9 +7,8 @@ down the back, wings ground to an edge, and stones set in shadow indigo
 They wear step 1's finish, which is [accepted](../step-1/README.md). The Clarion is the pilot, and
 ten hulls follow it.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guided the
-work. The look is offered for acceptance on the GTX 1070's frames, asked for on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
 
 ## The Clarion, the pilot
 
@@ -118,10 +117,52 @@ fresh critic one. No gate saw these.
 - **An after end off the frame:** a fin more upright than the target's, over a dark channel half as
   wide, and the stones 0.8 m too far aft. These are the Clarion's own numbers.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: `main` just before the
+cut, `088505a39`, against the branch's build, `5c8b950de`, whose model is the one that merged. The two
+differ only in the cut, the Clarion and their tests and pages.
+
+![The Clarion at the target's camera: before, the target, and built on the GPU](gpu/clarion-target.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/clarion-target.jpg`](gpu/clarion-target.jpg) | The target's camera: before, the target, built |
+| [`gpu/clarion-cameras.jpg`](gpu/clarion-cameras.jpg) | Low off the bow, abeam, from astern, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/clarion-lowq.jpg`](gpu/clarion-lowq.jpg) | The hull at Low |
+| [`gpu/clarion-fleet.jpg`](gpu/clarion-fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/clarion-swing.mp4`](gpu/clarion-swing.mp4) | A clip: the camera round the hull, 240 stills at 60 a second, cropped to the middle |
+
+![Before and built from five more cameras](gpu/clarion-cameras.jpg)
+
+- **The stones read as cut stones,** near, low, abeam and from astern: a pale table, a lit ring
+  round it, and facets of two or three tones.
+- **The back's pale line is whole.** Along the near shoulder from the target's camera, under the five
+  stones, it shows at 344 of 345 columns of pixels. The target's shows at 311.
+- **It holds still in the clip,** as do the rings, on the 12 stills read one after the next. The marine
+  snow sparkles and the hull does not. At 1,280 wide the smallest stones' rings are a pixel thick, and
+  they fade as the camera comes low.
+- **No plate and no stone burns.** Abeam is the brightest view. With the lamps lit and the drifting
+  motes set aside, no pixel of the hull behind the horn passes 180 of 255 there, and 935 pass 140
+  where 2,579 did.
+- **Abeam, the pale lines across the wing and the back break into dots.** They did before the cut
+  too: at 14° a line is thinner than a pixel.
+- **From 1,800 m the two shapes read alike,** as the call told the owner.
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.26, 2.32 | 2.27, 2.30 | 124, 124 to 126, 124 | 204,598 to 207,302 |
+| Close | 2.71, 2.74 | 2.73, 2.73 | 103, 100 to 102, 102 | 195,658 to 198,382 |
+| Low | 2.36, 2.39 | 2.33, 2.42 | 105, 104 to 106, 105 | 197,482 to 200,186 |
+| Survey | 2.14, 2.16 | 2.14, 2.13 | 125, 125 to 127, 128 | 209,768 to 212,472 |
+
+**The cut costs nothing that shows over the runs' spread.** The triangles are each tree's most.
+[clarion-timing.json](gpu/clarion-timing.json) holds every reading.
+
 ## What it leaves
 
-- **The GTX 1070's run,** asked for on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 - **Ten hulls:** the Lance, the Reciter, the Responsory, the Herald and the Versicle in
   [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273), and the Antiphon, the
   Cantus, the Chorister, the Offertory and the Verger in
@@ -161,7 +202,8 @@ node docs/screenshots/issue-2255/step-1/frames.mjs clip <out-dir> Clarion
 node docs/screenshots/issue-2255/step-1/frames.mjs fleet <out-dir>
 ```
 
-On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes every drive, for any two revisions:
+On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes every drive, for any two revisions, in
+about 15 minutes:
 
 ```bash
 BEFORE=088505a39 AFTER=5c8b950de OUT=.dev-loop/2272/run HULL=Clarion \
