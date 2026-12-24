@@ -77,8 +77,8 @@ before → now:
 | Parts that touch nothing | none | none | 10 | none | none |
 
 - **No lamp moved,** by corner, normal or strength, and none shows less from above, near, low or
-  abeam. From one narrow band, 18° to 30° abaft the beam and 10° to 25° up, the Reciter's raked fin
-  hides some or all of its far wing lamp, which its box fin did not.
+  abeam. From the quarter the Reciter's raked fin hides more of its far wing lamp than the box fin did:
+  16 to 35 % more of it, 18° to 30° abaft the beam and 15° up.
 - **The outline from above is held** on each, to the hundredth of a per cent.
 - **The unlit lamps,** which a later band lights, show as much from above. From the player's camera the
   Lance's guard edges show 28 m² for 41 and the Herald's tine seams 14 for 25, since a strip on a ground

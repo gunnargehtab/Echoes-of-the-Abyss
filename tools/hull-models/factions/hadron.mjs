@@ -464,44 +464,41 @@ export const SURFACE = {
  * The Order's facet rule and panel bands (docs/asset-prompts-3d.md Block 2c,
  * #919; `tools/hull-models/facets.mjs` is the measure). A mirror facet is a
  * plane wide enough to hold one specular, and the Order cuts it at three
- * metres: the Responsory's blade lathed ten facets of 2.8 m at 4.6 m of
- * radius until it was cut (#2273), the Clarion's drive and emitter are cut
- * at 2.8–3.1, and the median
- * unlit part on an Order hull is 3.9 m on a side. Even counts only, so the
- * step is two: a regular polygon with an even count has a mirror line every
- * half facet, through opposite vertices and opposite edges alike, so laid on
- * the hull's axis it mirrors port to starboard — the law's own axis — however
- * the kit turns its first vertex, and crown to keel besides; an odd ring
- * mirrors on one axis only. Three parts are the exception, by a turn on
- * their nodes and not by their count — the Sentinel Turret's frustum and
- * the Sounding Spire's plinth and cap, twelve-gons turned the approved
- * octagons' eighth to keep the box their models are measured by
- * (`emplacement`, `plinth`). Four is the floor, the blade's diamond; four and
- * six are the sections, and a section keeps a count and not a shape: four
- * keeps every spar, point and prism in the navy, and six every hexagonal
- * prism — the horns, lips and drives (`spar`, `bowArray`; the Clarion's horn
- * carries 5.5 m faces and keeps), the stays, struts, pins, pipes, masts and
- * legs at 0.35–1.9 m of radius where the lattice would say four, and on the
- * structures the Refinery's silos at 18–27 m, the Foundry's wing halls at
- * 33–40, the Bio-reactor's cistern and the Tocsin's bell and collars. Since
- * the pass six also keeps what the files drew five-, seven-, eight-, ten-
- * and sixteen-sided and the Order cuts as its hexagon: every pipe of its
- * own, past 1.9 m too — the Bastion's standpipes at 5.1 m, the Spire's
+ * metres: the Responsory's blade lathed ten facets of 2.8 m at 4.6 m of radius
+ * until it was cut (#2273), and the Clarion's drive and emitter are cut at
+ * 2.8–3.1. Even counts only, so the step is two: a regular polygon with an
+ * even count has a mirror line every half facet, through opposite vertices and
+ * opposite edges alike, so laid on the hull's axis it mirrors port to
+ * starboard — the law's own axis — however the kit turns its first vertex, and
+ * crown to keel besides; an odd ring mirrors on one axis only. Three parts are
+ * the exception, by a turn on their nodes and not by their count — the
+ * Sentinel Turret's frustum and the Sounding Spire's plinth and cap,
+ * twelve-gons turned the approved octagons' eighth to keep the box their
+ * models are measured by (`emplacement`, `plinth`). Four is the floor, the
+ * blade's diamond; four and six are the sections, and a section keeps a count
+ * and not a shape: four keeps every spar, point and prism in the navy, and six
+ * every hexagonal prism — the horns, lips and drives (`spar`, `bowArray`; the
+ * Clarion's horn carries 5.5 m faces and keeps), the stays, struts, pins,
+ * pipes, masts and legs at 0.35–1.9 m of radius where the lattice would say
+ * four, and on the structures the Refinery's silos at 18–27 m, the Foundry's
+ * wing halls at 33–40, the Bio-reactor's cistern and the Tocsin's bell and
+ * collars. Since the pass six also keeps what the files drew five-, seven-,
+ * eight-, ten- and sixteen-sided and the Order cuts as its hexagon: every pipe
+ * of its own, past 1.9 m too — the Bastion's standpipes at 5.1 m, the Spire's
  * ballast pipes at 3.2, the Foundry's standpipes at 3.2 and the Refinery's
  * transfer pipes at 2.3 — the Refinery's exhaust stacks and their tips at
  * 4.5–5.1 (`PIPE_FACETS`), the turret's recoil struts at 1.0, and on the
- * Bio-reactor the footprint slab at 44 m, its kerb at 40 and the three
- * throat drums and their mouths (`feed_throat`) at 3.8–5.4. The Vent
- * Tap's draw pipes are the kit's and stay the rule's eight at 3.5 m: a
- * hexagon as the kit lays one has a flat on the crown, and the twelve pipe
- * lamps saddled on that crown stand 0.4 m off it. That
- * is by design: quartz is a hexagonal prism at a millimetre and at a metre,
- * and a resonance tower is a crystal the size of a building. Twelve is the
- * ceiling, a dodecagon at the rim — a cut stone, the coarsest of the four
- * navies' by the law's own ranking of their curves; past it a ring is a
- * wheel, and the Responsory's and the Antiphon's resonator rings, drawn at
- * twenty-eight until the pass, were its first cut: twelve round, the
- * Responsory's inner ring ten.
+ * Bio-reactor the footprint slab at 44 m, its kerb at 40 and the three throat
+ * drums and their mouths (`feed_throat`) at 3.8–5.4. The Vent Tap's draw pipes
+ * are the kit's and stay the rule's eight at 3.5 m: a hexagon as the kit lays
+ * one has a flat on the crown, and the twelve pipe lamps saddled on that crown
+ * stand 0.4 m off it. That is by design: quartz is a hexagonal prism at a
+ * millimetre and at a metre, and a resonance tower is a crystal the size of a
+ * building. Twelve is the ceiling, a dodecagon at the rim — a cut stone, the
+ * coarsest of the four navies' by the law's own ranking of their curves; past
+ * it a ring is a wheel, and the Responsory's and the Antiphon's resonator
+ * rings, drawn at twenty-eight until the pass, were its first cut: twelve
+ * round, the Responsory's inner ring ten.
  *
  * Panels: planes — a wing, a fin, a spar — and the seams "the Order builds
  * nothing bare" adds, two to six metres (`facets.mjs hadron` prints the
@@ -6902,8 +6899,8 @@ function cutFinAndKeel(root, alloy, { fin, keel = null, t, on: back, cut: own = 
  * The cut's metres for a hull of another size (#2273). `CUT`'s were picked on
  * the Clarion's 90 m, and on a craft of 22 m a setting 0.4 m out round its
  * stone is wider than the stone. So each is taken at the hull's share of that
- * length, and none under `floor`: a stand-off thinner than 3 cm is two
- * finishes in one plane to a camera 250 m off, whatever the hull's size
+ * length, and none is shrunk below `floor`: a stand-off thinner than 3 cm is
+ * two finishes in one plane to a camera 250 m off, whatever the hull's size
  * (`REBATE_M`, #2251). Shares and angles are not metres and are not here.
  *
  * Returns what each builder takes, by the option it takes it in: `sink` for
