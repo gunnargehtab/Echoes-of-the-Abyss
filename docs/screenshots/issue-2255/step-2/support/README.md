@@ -6,9 +6,8 @@ The Verger, the Cantus, the Antiphon, the Offertory and the Chorister wear
 eleven flat-backed hulls. [The five that fight](../fighting/README.md) came before them, and
 [the Clarion](../README.md), whose cut the owner accepted on 24 December 2026, before those.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guided the work.
-The five are offered for acceptance on the GTX 1070's frames, asked for on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The five are offered for acceptance on the GTX 1070's frames**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
 
 ![The five at the nearest camera at High, before and built](near.jpg)
 
@@ -103,11 +102,57 @@ on its notes, and a second one passed those three:
 **What step 1 left on the Antiphon is closed.** Its wings' root ends stood on the blade's back, with a
 short pale line round them. They end inside the hull now.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: the tree with the fighting
+hulls cut, `a46c58290`, against the build, `a8595c9d8`.
+
+![The five from the nearest camera and low off the bow, before and built](gpu/near-low.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/near-low.jpg`](gpu/near-low.jpg) | Near, and low off the bow, at High: before and built. The Chorister is drawn twice as large |
+| [`gpu/side-stern.jpg`](gpu/side-stern.jpg) | Abeam, and from astern |
+| [`gpu/lowq.jpg`](gpu/lowq.jpg) | Near, and low off the bow, at Low |
+| [`gpu/palettes.jpg`](gpu/palettes.jpg) | The five in the standard palette and the three colour-vision ones, each as drawn and as that eye sees it: the Cantus and the Offertory from 250 m, the others from 900 m |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Offertory, 240 stills at 60 a second, cropped to the middle |
+
+- **Each hull shows its ridge, and its stones where it has them,** near and from astern: a pale table, a
+  lit ring round it, and facets of two or three tones. The Verger's three are the largest in a row.
+- **The Chorister's dome reads as one cut stone** and does not burn, though its table is 13 % of its plan,
+  where the Clarion's are 1.3 %. From above that table is brighter than the dome was, luma 119 for 93.
+- **The Cantus's rail is no dark wall,** from low or abeam, at High or at Low. The lit back swells up to it.
+- **No hull burns.** With every lamp out the count named 2 of 60 views, and none before. In both, the
+  bright pixels stand beside a far ship and not on a hull that was turned. They are a gun's flash: a
+  staged hull fires now and then, and its flash is white for a few frames ([below](#a-flash-in-the-count)).
+- **The backs are calmer abeam.** Pixels over luma 140 go from 6,284 to 2,714 on the Verger, 4,691 to
+  2,274 on the Cantus and 829 to 365 on the Chorister. The two with decks change less.
+- **The pale lines are whole and hold still,** on 12 stills of the clip read one after the next.
+- **The palettes.** Stones, plates and lamps read apart in all three.
+- **Reduced motion.** With the motion off, two frames 20 s apart are the same to the pixel.
+
+Queued GPU milliseconds at High, unpaced, all twenty Knights hulls in the water, two runs of each tree
+taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.59, 2.45 | 2.44, 2.42 | 221 to 225 | 220,210 to 224,202 |
+| Close | 2.90, 2.87 | 2.92, 2.89 | 187 to 191 | 208,952 to 211,964 |
+| Low | 2.42, 2.43 | 2.46, 2.44 | 198 to 202 | 212,116 to 215,300 |
+| Survey | 2.04, 2.03 | 2.05, 2.05 | 243 to 249 | 229,434 to 234,978 |
+
+**The cut costs nothing that shows over the runs' spread.** The calls and the triangles are each tree's
+most. [timing.json](gpu/timing.json) holds every reading.
+
+### A flash in the count
+
+[glare.mjs](../../step-1/glare.mjs) takes one frame a view, so it can catch a shot. Read on every frame
+for a minute, the white marks last about ten, drift off a far hull's bow and fade, with the camera still
+as with it moving. That is the flash [gunFire.ts](../../../../../packages/frontend/src/game/gunFire.ts)
+draws: ten particles over 320 ms, white-hot first. So look at a flagged view before quoting it.
+
 ## What it leaves
 
-- **The GTX 1070's run,** asked for on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). The Chorister's table is
-  13 % of its plan, where the Clarion's are 1.3 %, so the run counts what burns with every lamp out.
 - **The draws at Low,** in
   [#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319).
 - **The Chorister's guard roots.** 0.22 m² of each one's closed end shows ahead of the segment it stands
@@ -130,6 +175,7 @@ node docs/screenshots/issue-2255/step-1/frames.mjs clip <out-dir> Offertory
 On the GTX 1070 [step 1's run](../../step-1/gpu/run.sh) takes every drive, for any two revisions:
 `HULLS='Verger Cantus Antiphon Offertory Chorister'` names the hulls, for the count too, and
 `HULL=Offertory` the clip's. `TIMED=roster` times all twenty, since the opening fleet has none of these.
+Thirteen drives took 12 minutes, and [the palettes' run](../../step-1/promotion/promotion.sh) two more.
 
 Related: [the pilot](../README.md) · [the fighting hulls](../fighting/README.md) ·
 [the targets](../../README.md) · [The Knights' cut](../../../../asset-prompts-3d.md#the-knights-cut--spec-2272) ·
