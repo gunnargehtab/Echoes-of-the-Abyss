@@ -1584,7 +1584,8 @@ can's. #2029 redrew that hull with collars 4 m across, which the rule cuts six, 
 rule, and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,530 since #2280 drew the fins' midribs,
+every one of the four a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
 Harvester, the Abyssal Submersible, the Bower, the Chorister, the Acolyte, the Lure and the
 Thurible: the Harvester's two went with its table
