@@ -63,6 +63,8 @@ await context.addInitScript(
   quality
 );
 const page = await context.newPage();
+// A software rasteriser that shares its machine can take over half a minute on one frame at High.
+page.setDefaultTimeout(180000);
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
