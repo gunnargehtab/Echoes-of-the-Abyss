@@ -818,8 +818,8 @@ every laid-out material of that navy, and nothing for a model whose script passe
 The Consortium's coats take more (#2296, in development): one texture a finish, four at
 512 × 1,024 and **10.67 MiB** for each palette the page has drawn in, mixed on the CPU from one
 file as the first of its models loads, a finish at a time. One texture mixed in the shader would be
-2.67, and would be mixed again for every fragment. The program they draw with takes one line, at Low
-too, for the paint a hull's lamps light (#2309): no texture, tap, pass or draw, and no upload that
+2.67, and would be mixed again for every fragment. The programs they draw with take a line each, at
+Low too, for the paint a hull's lamps light (#2309): no texture, tap, pass or draw, and no upload that
 the lamps did not already ask for.
 Nor are the vignette and the sway
 ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)): the browser

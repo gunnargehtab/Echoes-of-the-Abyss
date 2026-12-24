@@ -293,32 +293,75 @@ describe("a hull's own paint, lit by its own lamps (#2309)", () => {
     }
   });
 
-  it('dims the colour by the share of a texel that is paint, before a light reads it, and leaves it opaque', () => {
+  /** The standard program with the paint lit, its text and its uniforms. */
+  const lit = (figures?: readonly [number, number, number]) => {
     const material = new MeshStandardMaterial();
     const earlier = mock.fn();
     material.onBeforeCompile = earlier;
-    const keyBefore = material.customProgramCacheKey();
-    installLampLitPaint(material, FLOOR);
+    installLampLitPaint(material, FLOOR, figures);
     const shader = {
-      uniforms: {},
+      uniforms: {} as Record<string, { value: unknown }>,
       vertexShader: ShaderLib.standard.vertexShader,
       fragmentShader: ShaderLib.standard.fragmentShader,
     };
     material.onBeforeCompile(shader as never, null as never);
     assert.equal(earlier.mock.callCount(), 1, 'chained onto the earlier patch');
-    assert.ok(shader.vertexShader.includes(INSTANCE_GLOW_VERTEX));
-    const at = (text: string) => shader.fragmentShader.indexOf(text);
-    const dimmed = at(`diffuseColor.rgb *= mix( 1.0, ${paintShare(FLOOR)}, diffuseColor.a );`);
-    assert.ok(at('varying float vInstanceGlow') >= 0 && at('varying float vInstanceGlow') < dimmed);
-    assert.ok(dimmed > at('#include <map_fragment>'), 'after the coats are read');
-    assert.ok(at('diffuseColor.a = 1.0;') > dimmed, 'the mask is no transparency');
-    assert.ok(at('#include <lights_physical_fragment>') > dimmed, 'before the lights read it');
-    // Surface light: no lamp is made of it.
-    assert.doesNotMatch(shader.fragmentShader, /totalEmissiveRadiance \*= vInstanceGlow/);
-    assert.ok(readsInstanceGlow(material));
-    assert.notEqual(material.customProgramCacheKey(), keyBefore, 'a distinct program');
-    const other = new MeshStandardMaterial();
-    installLampLitPaint(other, FLOOR / 2);
-    assert.notEqual(other.customProgramCacheKey(), material.customProgramCacheKey());
+    return { material, ...shader };
+  };
+  const PAINT = [0.3, 0.22, 0.03] as const;
+
+  it('dims the colour before a light reads it, whole on gear and by a number’s paint on a plate, and never the emission', () => {
+    const [gear, plate] = [lit(), lit(PAINT)];
+    for (const [{ material, vertexShader, fragmentShader }, dim] of [
+      [gear, `diffuseColor.rgb *= ${paintShare(FLOOR)};`],
+      [plate, 'diffuseColor.rgb = max( diffuseColor.rgb - diffuseColor.a * uFigurePaint'],
+    ] as const) {
+      assert.ok(vertexShader.includes(INSTANCE_GLOW_VERTEX));
+      const at = (text: string) => fragmentShader.indexOf(text);
+      assert.ok(at('varying float vInstanceGlow') >= 0);
+      assert.ok(at('#include <map_fragment>') < at(dim), 'after the coats are read');
+      assert.ok(at(dim) < at('#include <lights_physical_fragment>'), 'before the lights read it');
+      // Surface light: no lamp is made of it.
+      assert.doesNotMatch(fragmentShader, /totalEmissiveRadiance \*= vInstanceGlow/);
+      assert.ok(readsInstanceGlow(material));
+    }
+    assert.deepEqual(plate.uniforms.uFigurePaint, { value: PAINT });
+    assert.match(plate.fragmentShader, /uniform vec3 uFigurePaint;/);
+    assert.match(plate.fragmentShader, /diffuseColor\.a = 1\.0;/, 'the mask is no transparency');
+    const keys = [new MeshStandardMaterial(), gear.material, plate.material].map((m) =>
+      m.customProgramCacheKey()
+    );
+    assert.equal(new Set(keys).size, 3, 'two of them share a program');
+  });
+
+  it('dims a number far off as it does close by, where a pixel averages it with its plate', () => {
+    const [, text] = /diffuseColor\.rgb = (max\([^;]*);/.exec(lit(PAINT).fragmentShader)!;
+    const dim = new Function(
+      ...['colour', 'alpha', 'paint', 'vInstanceGlow', 'min', 'max'],
+      `return ${text!
+        .replace('diffuseColor.rgb', 'colour')
+        .replace('diffuseColor.a', 'alpha')
+        .replace('uFigurePaint', 'paint')};`
+    ) as (...args: unknown[]) => number;
+    const dimmed = (colour: number, alpha: number, glow: number) =>
+      dim(colour, alpha, PAINT[0], glow, Math.min, Math.max);
+    const plate = 0.07;
+    for (const glow of [0.05, 0.4, 1, 6])
+      for (const [holds, kept] of [
+        [1, 1],
+        [0.5, 0.8],
+      ] as const) {
+        const alpha = holds * kept;
+        const figure = alpha * PAINT[0] + kept * (1 - holds) * plate;
+        const share = shareAt(glow, Math.min);
+        // Close by: the paint at its share, and what shows through it as it was.
+        const close = dimmed(figure, alpha, glow);
+        const want = alpha * PAINT[0] * share + kept * (1 - holds) * plate;
+        assert.ok(Math.abs(close - want) < 1e-6, `${close}, not ${want}`);
+        assert.ok(Math.abs(dimmed(plate, 0, glow) - plate) < 1e-12, 'a plate dims with it');
+        // Far off: one texel of a mip, half figure and half plate.
+        const far = dimmed((figure + plate) / 2, alpha / 2, glow);
+        assert.ok(Math.abs(far - (close + plate) / 2) < 1e-6, 'the mip dims by another rule');
+      }
   });
 });

@@ -89,7 +89,7 @@ await page.evaluate(async () => {
     });
     return [...found];
   };
-  /** A plate's texture with the paint of its numbers taken out, by the share its alpha gives. */
+  /** A plate's texture with its numbers dark: its alpha is the light their paint gives. */
   const unnumbered = new Map();
   const withoutNumbers = (map) => {
     if (unnumbered.has(map)) return unnumbered.get(map);
@@ -99,18 +99,18 @@ await page.evaluate(async () => {
     for (let i = 0; i < bare.length; i += 4)
       for (let c = 0; c < 3; c++) bare[i + c] *= 1 - data[i + 3] / 255;
     const copy = new map.constructor(bare, width, height);
-    for (const key of [
-      'colorSpace',
-      'wrapS',
-      'wrapT',
-      'anisotropy',
-      'flipY',
-      'magFilter',
-      'minFilter',
-      'generateMipmaps',
-    ])
-      // prettier-ignore
-      copy[key] = map[key];
+    const { name, colorSpace, wrapS, wrapT, anisotropy, flipY, magFilter, minFilter } = map;
+    Object.assign(copy, {
+      name,
+      colorSpace,
+      wrapS,
+      wrapT,
+      anisotropy,
+      flipY,
+      magFilter,
+      minFilter,
+    });
+    copy.generateMipmaps = true;
     copy.needsUpdate = true;
     unnumbered.set(map, told ? copy : null);
     return told ? copy : null;
@@ -155,19 +155,42 @@ for (let i = 0; ; i++) {
   if (ready) break;
 }
 if (state !== 'rest') {
-  const pick = (all) =>
-    page.evaluate((on) => {
-      const { selected, units } = window.hudChart;
-      selected.clear();
-      if (on) for (const { id, y } of units) if (y >= 2000 && y < 3300) selected.add(id);
-      window.hudChart.onSelectionChanged();
-    }, all);
-  await pick(true);
-  await page.keyboard.press(KEYS[state]);
-  await page.waitForFunction(() =>
-    window.hudChart.units.filter(({ y }) => y >= 2000 && y < 3300).every(({ sig }) => sig < 9)
+  // The staged hull of each kind: the Gantry launches craft, which take no order.
+  const ids = await page.evaluate(() =>
+    window.hudChart.units
+      .filter(({ y }) => y >= 2000 && y < 3300)
+      .sort((a, b) => a.id - b.id)
+      .filter(({ kind }, i, all) => all.findIndex((unit) => unit.kind === kind) === i)
+      .map(({ id }) => id)
   );
-  await pick(false);
+  const pick = (chosen) =>
+    page.evaluate((these) => {
+      const { selected } = window.hudChart;
+      selected.clear();
+      for (const id of these) selected.add(id);
+      window.hudChart.onSelectionChanged();
+    }, chosen);
+  const quiet = () =>
+    page
+      .waitForFunction(
+        (these) =>
+          window.hudChart.units.filter(({ id }) => these.includes(id)).every(({ sig }) => sig < 9),
+        ids,
+        { timeout: 15000 }
+      )
+      .then(
+        () => true,
+        () => false
+      );
+  // A match that is not live yet drops the press, so it is pressed until the server has them so.
+  let taken = false;
+  for (let i = 0; i < 6 && !taken; i++) {
+    await pick(ids);
+    await page.keyboard.press(KEYS[state]);
+    taken = await quiet();
+  }
+  if (!taken) throw new Error('the order to go quiet never took');
+  await pick([]);
 }
 await page.setViewportSize({ width: 640, height: 360 });
 await page.evaluate(() => {
@@ -193,6 +216,8 @@ const at = (sorted, share) =>
 
 const hulls = (await page.evaluate(() => window.__perspectiveLamps().units))
   .filter(({ zM, name }) => zM >= 2000 && zM < 3300 && (!asked || asked.split(',').includes(name)))
+  .sort((a, b) => a.id - b.id)
+  .filter(({ name }, i, all) => all.findIndex((other) => other.name === name) === i)
   .sort((a, b) => a.restSig - b.restSig);
 const rows = [];
 for (const { name, restSig, sig, xM, zM, depthM } of hulls) {

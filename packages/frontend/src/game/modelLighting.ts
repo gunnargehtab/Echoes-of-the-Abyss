@@ -131,18 +131,22 @@ const INSTANCE_GLOW_KEY = ':instance-glow-1';
 
 /**
  * Hand each hull's factor to the fragments as `vInstanceGlow`, and put `text` after `anchor` to use
- * it. Chained onto any earlier patch, and keyed so that `readsInstanceGlow` can tell.
+ * it, with whatever `colours` it reads. Chained onto any earlier patch, and keyed so that
+ * `readsInstanceGlow` can tell.
  */
 function readInstanceGlow(
   material: MeshStandardMaterial,
   anchor: string,
   text: string,
-  use = ''
+  use = '',
+  colours: Readonly<Record<string, { value: readonly [number, number, number] }>> = {}
 ): void {
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
+  const declared = Object.keys(colours).map((name) => `\nuniform vec3 ${name};`);
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
+    Object.assign(shader.uniforms, colours);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -154,7 +158,10 @@ varying float vInstanceGlow;`
       )
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${INSTANCE_GLOW_VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vInstanceGlow;')
+      .replace(
+        '#include <common>',
+        `#include <common>\nvarying float vInstanceGlow;${declared.join('')}`
+      )
       .replace(anchor, `${anchor}\n${text}`);
   };
   material.customProgramCacheKey = () => `${key}${INSTANCE_GLOW_KEY}${use}`;
@@ -179,16 +186,30 @@ export const paintShare = (floor: number): string =>
   `( 1.0 - ${(1 - floor).toFixed(6)} * ( 1.0 - min( vInstanceGlow, 1.0 ) ) )`;
 
 /**
- * Light a finish's paint by its hull's lamps (`paintShare`), by how much of a texel is paint: the
- * alpha of the colour map its coats are mixed into (coats.ts), which an opaque material has no
- * other use for. Surface light only, and never emission.
+ * Light a finish's paint by its hull's lamps (`paintShare`). Painted gear dims whole, the steel in
+ * its chips too, since what lights a crane lights what shows through it. A plate is no paint but
+ * where a number stands on it. There `figures` is fresh paint in full light and the alpha of the
+ * colour map how much of it is there (coats.ts), so what the lamps no longer give is taken off and
+ * the plate round it is left. Surface light only, and never emission.
  */
-export function installLampLitPaint(material: MeshStandardMaterial, floor: number): void {
+export function installLampLitPaint(
+  material: MeshStandardMaterial,
+  floor: number,
+  figures?: readonly [number, number, number]
+): void {
+  const share = paintShare(floor);
+  if (figures === undefined) {
+    const dim = `\tdiffuseColor.rgb *= ${share};`;
+    readInstanceGlow(material, '#include <map_fragment>', dim, `:paint-${floor}`);
+    return;
+  }
   readInstanceGlow(
     material,
     '#include <map_fragment>',
-    `\tdiffuseColor.rgb *= mix( 1.0, ${paintShare(floor)}, diffuseColor.a );\n\tdiffuseColor.a = 1.0;`,
-    `:paint-${floor}`
+    `\tdiffuseColor.rgb = max( diffuseColor.rgb - diffuseColor.a * uFigurePaint * ( 1.0 - ${share} ), 0.0 );
+\tdiffuseColor.a = 1.0;`,
+    `:figure-paint-${floor}`,
+    { uFigurePaint: { value: figures } }
   );
 }
 

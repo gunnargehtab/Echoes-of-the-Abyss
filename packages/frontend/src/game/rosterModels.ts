@@ -70,7 +70,7 @@ import {
   installLampLitPaint,
   keepGlowOutsideToneMapping,
 } from './modelLighting.ts';
-import { paintFloor } from './coats.ts';
+import { coatInks, paintFloor, paintLight } from './coats.ts';
 import { coatSheet, trimSheet } from './trimSheets.ts';
 import { installNavySurface, type NavySurface } from './navySurface.ts';
 import { navyEdge, navySurface } from './navySurfaces.ts';
@@ -436,9 +436,15 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
       material.color.setScalar(1);
       material.map = coats;
       if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
-      // Its paint, and a number on any of them, is lit by the hull's own lamps (#2309). After the
+      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309). After the
       // Dream Loop's hook, which replaces rather than chains.
-      installLampLitPaint(material, paintFloor(TRIM_SHEET.COATS[sheet as string]!));
+      const levels = TRIM_SHEET.COATS[sheet as string]!;
+      const gear = levels.FINISH[material.name]!.PAINTED;
+      installLampLitPaint(
+        material,
+        paintFloor(levels),
+        gear ? undefined : paintLight(levels, coatInks(ink))
+      );
       continue;
     }
     // A flat-coloured export has no ratios to keep, so every material takes

@@ -164,6 +164,28 @@ describe('the trim sheet on a roster model', () => {
     assert.notEqual(built(PALETTES.deuteranopia)[0]!.map, coats);
   });
 
+  it("lights a number by the hull's lamps in the ink its palette paints it (#2309)", () => {
+    const key = { unit: UnitKind.Bulwark, faction: Faction.Bathyarch };
+    for (const palette of Object.values(PALETTES)) {
+      const [plate] = materialsOf(buildTemplate(hull('bathyarch'), key, 'standard', palette).root);
+      const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+      plate!.onBeforeCompile(shader as never, null as never);
+      const { uFigurePaint } = shader.uniforms as { uFigurePaint: { value: number[] } };
+      const [r, g, b] = uFigurePaint.value as [number, number, number];
+      const { PAINT } = TRIM_SHEET.COATS.bathyarch!;
+      assert.ok(Math.abs(linearLuminance(r, g, b) - PAINT) < 1e-9, palette.name);
+      const ink = new MeshStandardMaterial({ color: palette.faction[Faction.Bathyarch].primary });
+      const { r: inkR, g: inkG, b: inkB } = ink.color;
+      const scale = PAINT / linearLuminance(inkR, inkG, inkB);
+      for (const [got, want] of [
+        [r, inkR],
+        [g, inkG],
+        [b, inkB],
+      ] as const)
+        assert.ok(Math.abs(got - want * scale) < 1e-4, `${palette.name}: another ink`);
+    }
+  });
+
   it('is read as every sheet is, and is plain plate until the file is', () => {
     const coats = coatSheet('bathyarch', 'hull_black', Faction.Bathyarch, ACTIVE_PALETTE);
     assert.ok(coats instanceof DataTexture);

@@ -140,22 +140,43 @@ const pick = (ids) =>
     for (const id of chosen) selected.add(id);
     window.hudChart.onSelectionChanged();
   }, ids);
-/** Run hulls silent by the player's own key, and wait until the server has them so. */
+/**
+ * Run hulls silent by the player's own key. A match that is not live yet drops the press, so it is
+ * pressed until the server has them so.
+ */
 const silence = async (ids) => {
-  await pick(ids);
-  await page.keyboard.press('Space');
-  await page.waitForFunction(
-    (chosen) =>
-      window.hudChart.units.filter(({ id }) => chosen.includes(id)).every(({ sig }) => sig < 9),
-    ids,
-    { timeout: 120000 }
-  );
-  await pick([]);
+  for (let i = 0; i < 6; i++) {
+    await pick(ids);
+    await page.keyboard.press('Space');
+    const taken = await page
+      .waitForFunction(
+        (chosen) =>
+          window.hudChart.units.filter(({ id }) => chosen.includes(id)).every(({ sig }) => sig < 9),
+        ids,
+        { timeout: 15000 }
+      )
+      .then(
+        () => true,
+        () => false
+      );
+    if (taken) return pick([]);
+  }
+  throw new Error('the order to go silent never took');
 };
-/** The staged hulls' ids: every match opens with a Harvester of its own besides. */
-const roster = () =>
-  page.evaluate(() =>
-    window.hudChart.units.filter(({ y }) => y >= 2000 && y < 3300).map(({ id }) => id)
+/**
+ * The staged hulls' ids, or those of them round a place: the first of each kind. Every match opens
+ * with a Harvester of its own besides, and the Gantry launches craft, which take no order.
+ */
+const roster = (x = 0, z = 0, withinM = Infinity) =>
+  page.evaluate(
+    ([atX, atY, within]) =>
+      window.hudChart.units
+        .filter(({ y }) => y >= 2000 && y < 3300)
+        .sort((a, b) => a.id - b.id)
+        .filter(({ kind }, i, all) => all.findIndex((unit) => unit.kind === kind) === i)
+        .filter(({ x, y }) => !(Math.hypot(x - atX, y - atY) > within))
+        .map(({ id }) => id),
+    [x, z, withinM]
   );
 
 const still = async (name) => {
@@ -239,12 +260,14 @@ if (mode === 'quiet') {
   // The two loudest pairs of lamps and paint the roster stands side by side.
   await models(20);
   await chart();
-  // The Derrick by its length on the deck: the staged pair settles where it settles.
-  const reads = () =>
-    page.evaluate(() =>
-      window.hudChart.units
-        .filter(({ x, y }) => Math.hypot(x - 1560, y - 2790) < 120)
-        .map(({ id, x, y, sig, silentRunning }) => ({ id, x, y, sig, silentRunning }))
+  // The Derrick is the southern one of the staged pair, wherever the two have settled.
+  const reads = async () =>
+    page.evaluate(
+      (pair) =>
+        window.hudChart.units
+          .filter(({ id }) => pair.includes(id))
+          .map(({ id, x, y, sig, silentRunning }) => ({ id, x, y, sig, silentRunning })),
+      await roster(1560, 2790, 120)
     );
   await showHud(false);
   await aim(1560, 2790, 250, 0, 55, 380);
@@ -266,14 +289,7 @@ if (swings) {
   const STILLS = Number(process.env.STILLS ?? 48);
   const hushAt = mode === 'hush' ? Math.round(STILLS / 3) : -1;
   for (let i = 0; i < STILLS; i++) {
-    if (i === hushAt)
-      await silence(
-        await page.evaluate(() =>
-          window.hudChart.units
-            .filter(({ x, y }) => Math.hypot(x - 1560, y - 2790) < 120)
-            .map(({ id }) => id)
-        )
-      );
+    if (i === hushAt) await silence(await roster(1560, 2790, 120));
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
     await aim(1560, midZ, 330 - 60 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);

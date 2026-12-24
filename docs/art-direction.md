@@ -3721,11 +3721,14 @@ no multiple of one ink says them.
   the shares, which paint chips would alias in. And the lit table, the portraits and the chart's
   bake mix with the client's code (`tools/hull-renders/trimSheets.mjs`), so none can draw another
   plate than the game's.
-- **And it says how much of each texel is paint** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)),
-  in the alpha an opaque plate has no other use for: all of a painted finish, the steel in its chips
-  too, and a number by the paint that holds, so never the plate round it. The hull's own lamps light
-  that paint. The program takes the factor they burn at, one number a hull, and dims the paint by it,
-  at Low as at High (`packages/frontend/src/game/modelLighting.ts` `installLampLitPaint`).
+- **The hull's own lamps light its paint** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)).
+  The program takes the factor they burn at, one number a hull, at Low as at High
+  (`packages/frontend/src/game/modelLighting.ts` `installLampLitPaint`). Painted gear dims by it
+  whole, the steel in its chips too. On a plate only a number is paint, so the texture holds apart
+  the light that paint gives, in the alpha an opaque plate has no other use for, and the program takes
+  off what the lamps no longer do. The plate round a number stays as it is. It is light that is held
+  and not a share of the texel, because light is what a mip averages: a number far off dims as it
+  does close by.
 - **Every plate is one of three ages.** On the sheet 45 % of it is new and keeps 0.9 to 1 of its
   light, 38 % is middling at 0.7 to 0.8, and the rest is old at 0.46 to 0.58. Age runs in patches,
   since a yard replaces a stretch of plate at a time. A plate is 9 to 21 m long in a strake of 6 m,

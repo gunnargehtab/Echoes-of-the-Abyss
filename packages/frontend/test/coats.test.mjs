@@ -4,17 +4,24 @@
  * it; paint lies only on a finish that is painted and holds only where the sheet says; a number is
  * paint on every finish, and stands on black where the plate is pale; rust is the sheet's and a
  * chip's lip; no hue is on a hull but the navy's two inks; and from playing height the pale plate,
- * the black one and the paint are three tones and not one. And the texture says how much of a texel
- * is paint, which a hull's own lamps light (#2309). The runner draws nothing, so what is held is the
- * arithmetic, and the shipped sheet read off its file. Who wears a mix is trimSheet.test.ts's, and
- * what the program does with the paint is modelLighting.test.ts's.
+ * the black one and the paint are three tones and not one. And the texture says how much light a
+ * number's paint gives, which a hull's own lamps throw on it (#2309). The runner draws nothing, so
+ * what is held is the arithmetic, and the shipped sheet read off its file. Who wears a mix is
+ * trimSheet.test.ts's, and what the program does with the paint is modelLighting.test.ts's.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Faction, TRIM_SHEET } from '@echoes/shared';
 import { decodeRgb } from '../../../tools/hull-models/png.mjs';
-import { barePlate, coatInks, layBare, mixCoats, paintFloor } from '../src/game/coats.ts';
+import {
+  barePlate,
+  coatInks,
+  layBare,
+  mixCoats,
+  paintFloor,
+  paintLight,
+} from '../src/game/coats.ts';
 import { byteLight, linearLuminance } from '../src/game/claddingInk.ts';
 import { NAVY_COATS } from '../src/game/navyCoats.generated.ts';
 import { PALETTES, PALETTE_NAMES } from '../src/game/palette.ts';
@@ -88,16 +95,41 @@ describe('a finish mixed from a sheet of coats', () => {
     }
   });
 
-  it('says how much of a texel is paint: gear whole, a number by what holds, and no plate (#2309)', () => {
-    const paint = (finish, shares, at) => texel(finish, shares, at)[3] / 255;
-    for (const finish of [STEEL, BLACK, OXIDE])
-      for (const worn of [0, 0.5, 1]) {
-        assert.equal(paint(finish, [1, 0.3, worn]), 0, 'a plate dims with the lamps');
-        // The plate round a figure is plate, or a number would stand in a dark square.
-        near(paint(finish, [1, 0.3, worn], { figures: true }), 1 - worn, 0.004, 'a figure');
+  it("holds a number's paint apart, so that taking it off leaves the plate and the rust (#2309)", () => {
+    const paint = paintLight(COATS, INKS);
+    near(light(paint), COATS.PAINT, 1e-9, 'fresh paint');
+    const rusty = wears(PAINTED, [1, 1, 1]);
+    for (const [name, finish] of Object.entries(COATS.FINISH))
+      for (const [kept, rusted, worn] of [
+        [1, 0, 0],
+        [1, 0, 1],
+        [0.6, 0, 0.4],
+        [0.8, 0.5, 0.2],
+        [1, 1, 0],
+      ]) {
+        const what = `${name} ${JSON.stringify({ kept, rusted, worn })}`;
+        const shares = [kept, rusted, worn];
+        if (finish.PAINTED) {
+          assert.equal(texel(finish, shares)[3], 255, `${what}: gear dims whole`);
+          continue;
+        }
+        assert.equal(texel(finish, shares)[3], 0, `${what}: a plate dims with the lamps`);
+        const at = { figures: true };
+        const given = texel(finish, shares, at)[3] / 255;
+        const holds = 1 - worn;
+        const rust = Math.max(rusted * finish.RUST, COATS.LIP * 4 * holds * (1 - holds));
+        near(given, kept * holds * (1 - rust), 0.004, `${what}: the paint's light`);
+        // What is left is as if the figure had never been painted, under the same rust.
+        const plate = barePlate(finish.PANELLED ? BLACK : finish, INKS);
+        wears(finish, shares, at).forEach((c, i) =>
+          near(
+            c - given * paint[i],
+            kept * (plate[i] * worn * (1 - rust) + rusty[i] * rust),
+            0.006,
+            `${what}: the plate left`
+          )
+        );
       }
-    // What lights a crane lights the steel its chips show.
-    for (const worn of [0, 0.5, 1]) assert.equal(paint(PAINTED, [1, 0, worn]), 1, 'a chip');
   });
 
   it('keeps the paint, with every lamp out, level with the black plate and no darker (#2309)', () => {

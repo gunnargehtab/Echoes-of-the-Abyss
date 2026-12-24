@@ -14,8 +14,10 @@
  * handed one picture and cannot mix another.
  *
  * The one thing a hull still says of its own is how brightly its lamps burn, and they light its
- * paint (#2309). So the alpha a finish has no other use for says how much of a texel is paint, and
- * the program dims that much of it with the lamps (modelLighting.ts `installLampLitPaint`).
+ * paint (#2309). A painted finish dims with them whole. On a plate only a number is paint, so the
+ * alpha a plate has no other use for holds the light that paint gives, and the program takes off what
+ * the lamps no longer do (modelLighting.ts `installLampLitPaint`). The light and not a share of the
+ * texel, since light is what a mip averages: a worn number, and one far off, dim by the right amount.
  *
  * Hue is still the palette's (docs/graphics-standards.md gate 4): the navy's ink, and its rust,
  * which is a second ink where the palette holds one (palette.ts) and the first where it does not.
@@ -89,6 +91,12 @@ export function barePlate({ LEVEL, INK, STAIN }: CoatFinish, inks: CoatInks): Li
 export const paintFloor = ({ PAINT, PANEL, FINISH }: NavyCoatLevels): number =>
   FINISH[PANEL]!.LEVEL / PAINT;
 
+/** Fresh paint in full light, which a texel's alpha is a share of on a plate that holds a number. */
+export const paintLight = ({ PAINT }: NavyCoatLevels, { ink }: CoatInks): Linear => {
+  const [r, g, b] = hueOf(ink);
+  return [r * PAINT, g * PAINT, b * PAINT];
+};
+
 /** Fill a finish's texture with its bare plate, for the frames before its sheet is read. */
 export function layBare(finish: CoatFinish, inks: CoatInks, out: Uint8Array): void {
   const texel = Uint8Array.of(...barePlate(finish, inks).map(byteOf), finish.PAINTED ? 255 : 0);
@@ -99,10 +107,9 @@ export function layBare(finish: CoatFinish, inks: CoatInks, out: Uint8Array): vo
 
 /**
  * One finish under a sheet of coats, four bytes a texel, the sheet's first row first: its colour in
- * sRGB, and in the alpha how much of it is paint. A painted finish is paint whole, the chips in it
- * too, since what lights a crane lights the steel that shows through; a number is by the paint that
- * holds, so the plate it stands on is not. Written into `out` where one is handed in, so a texture
- * already on the GPU keeps its buffer.
+ * sRGB, and in the alpha what a number's paint gives of that, as a share of `paintLight`. A painted
+ * finish is paint whole, and its alpha says so. Written into `out` where one is handed in, so a
+ * texture already on the GPU keeps its buffer.
  */
 export function mixCoats(
   image: CoatsImage,
@@ -113,7 +120,7 @@ export function mixCoats(
 ): Uint8Array {
   const { width, height, figuresFrom, pixels, stride } = image;
   const bare = barePlate(finish, inks);
-  const paint = hueOf(inks.ink).map((c) => c * levels.PAINT);
+  const paint = paintLight(levels, inks);
   const rust = hueOf(inks.rust).map((c) => c * levels.RUST);
   const panel = barePlate(levels.FINISH[levels.PANEL]!, inks);
   const texels = width * height;
@@ -131,7 +138,7 @@ export function mixCoats(
       const painted = plate[c]! + (paint[c]! - plate[c]!) * holds;
       out[i * 4 + c] = BYTE_OF[(light * (painted + (rust[c]! - painted) * rusted) + 0.5) | 0]!;
     }
-    out[i * 4 + 3] = 255 * (finish.PAINTED ? 1 : holds);
+    out[i * 4 + 3] = finish.PAINTED ? 255 : (255 * light * holds * (1 - rusted)) / STEPS + 0.5;
   }
   return out;
 }
