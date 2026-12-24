@@ -3,7 +3,7 @@
  *
  *   git apply docs/screenshots/issue-2248/step-3/staging.patch     # on a branch that is never pushed
  *   .claude/skills/run-game/scripts/dev.sh start
- *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play | reactor | lips pass]
+ *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play | reactor | lips pass | silent | yards]
  *
  * `target` is the picked frames' cameras: the Succentor, the Dredge and the Thurible, square abeam
  * from 18 degrees over the water and from the home pitch. A target sheet is 720 px about each
@@ -14,6 +14,10 @@
  * the dark lamp glass too, from the target's cameras at 300 m: start the servers with STAGE=reactor.
  * `lips` is #2318's target: the Dredge's scoop and the Succentor's lip where they burned, 10 degrees
  * off abeam, and the Dredge from above. `pass` is 48 stills of the camera passing the scoop.
+ *
+ * `silent` and `yards` are #2329's. `silent` orders every hull silent by the player's own key, so what
+ * comes after it is silent too, and takes the Dredge's lamps from low and from above. `yards` is the
+ * eight structures from abeam and from above: start the servers with STAGE=yards.
  *
  * `QUALITY=low` draws at Low. `VIEWS=side,near` takes some of the fleet's cameras and
  * `ONLY=Dredge,Lure` some of its hulls, so that pages can share the work: a software rasteriser
@@ -45,11 +49,23 @@ const PLAY = { home: [6000, 55], close: [1800, 55], survey: [18000, 88] };
 const MIDDLE = { xM: 1300, zM: 2640, depthM: 380 };
 /** Where STAGE=reactor stands the Bio-reactor: by the Bastion, since an eruption takes it on a vent. */
 const REACTOR = { xM: 1050, zM: 1760, depthM: 300 };
+/** Where the match and STAGE=yards stand each structure, and how far off a frame holds it, metres. */
+const YARDS = {
+  Bastion: [1200, 1200, 300, 520],
+  Foundry: [1650, 1200, 300, 420],
+  Refinery: [940, 3300, 500, 360],
+  SentinelTurret: [1460, 3300, 500, 260],
+  Cantor: [1980, 3300, 500, 300],
+  Slipway: [940, 3780, 500, 420],
+  VentTap: [1460, 3780, 500, 300],
+  BioReactor: [1050, 1760, 300, 300],
+};
 const SETS = ['target', 'swing', 'fleet', 'play'];
+const MORE = ['reactor', 'lips', 'pass', 'silent', 'yards'];
 const [OUT, ...asked] = process.argv.slice(2);
 const sets = asked.length ? asked : SETS;
-if (!OUT || sets.some((set) => ![...SETS, 'reactor', 'lips', 'pass'].includes(set)))
-  throw new Error(`usage: capture.mjs <out-dir> [${SETS.join(' ')} | reactor | lips pass]`);
+if (!OUT || sets.some((set) => ![...SETS, ...MORE].includes(set)))
+  throw new Error(`usage: capture.mjs <out-dir> [${[...SETS, ...MORE].join(' ')}]`);
 
 const browser = await playwright.chromium.launch({
   headless: process.env.HEADED !== '1',
@@ -132,6 +148,38 @@ const hull = (name) => staged.find((unit) => unit.name === name);
 await page.evaluate(({ xM, zM }) => window.__perspectiveCamera(xM, zM, 6000), MIDDLE);
 await page.waitForTimeout(2000);
 
+/**
+ * Run every hull silent. A match that is not live yet drops the key, so it is pressed until the server
+ * has them so; the chart the HUD reads knows each hull by its id and its orders.
+ */
+const silence = async () => {
+  await page.evaluate(async () => {
+    const { EchoRenderer } = await import('/src/game/EchoRenderer.ts');
+    const { applySnapshot } = EchoRenderer.prototype;
+    EchoRenderer.prototype.applySnapshot = function (snapshot) {
+      window.hudChart = this;
+      return applySnapshot.call(this, snapshot);
+    };
+  });
+  await page.waitForFunction(() => window.hudChart !== undefined);
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate(() => {
+      const { selected, units } = window.hudChart;
+      selected.clear();
+      for (const { id } of units) selected.add(id);
+      window.hudChart.onSelectionChanged();
+    });
+    await page.keyboard.press('Space');
+    const hushed = page.waitForFunction(
+      (least) => window.hudChart.units.filter((u) => u.silentRunning).length >= least,
+      HULLS,
+      { timeout: 12000 }
+    );
+    if (await hushed.then(Boolean, () => false)) return page.waitForTimeout(6000);
+  }
+  throw new Error('the order to go silent never took');
+};
+
 for (const set of sets) {
   const dir = `${OUT}/${set}`;
   mkdirSync(dir, { recursive: true });
@@ -159,6 +207,21 @@ for (const set of sets) {
     await shoot(`${dir}/succentor.png`, hull('Succentor'), [NEAREST_M, -10, 12]);
     await shoot(`${dir}/above.png`, hull('Dredge'), [NEAREST_M, ...VIEWS.near]);
   }
+  if (set === 'silent') {
+    await silence();
+    for (const [name, yaw, pitch] of [
+      ['Dredge', 0, 18],
+      ['Dredge', 10, 15],
+      ['Dredge', 0, 55],
+      ['Succentor', 0, 12],
+      ['Cruiser', 0, 18],
+    ])
+      await shoot(`${dir}/${name}-${pitch}.png`, hull(name), [NEAREST_M, yaw, pitch]);
+  }
+  if (set === 'yards')
+    for (const [name, [xM, zM, depthM, distance]] of Object.entries(YARDS))
+      for (const view of ['side', 'near'])
+        await shoot(`${dir}/${name}-${view}.png`, { xM, zM, depthM }, [distance, ...VIEWS[view]]);
   if (set === 'pass')
     for (let i = 0; i < 48; i++)
       await shoot(

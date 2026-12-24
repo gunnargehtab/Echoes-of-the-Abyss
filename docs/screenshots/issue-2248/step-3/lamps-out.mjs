@@ -15,6 +15,9 @@
  * apart, and the least of the three stands: a mirror stays, where the first frames after a turn can
  * run bright and a mote drifts by.
  *
+ * `GLASS=1` puts the lights out and leaves every lamp the glass its file gives it, so it counts what a
+ * silent ship's lamps mirror (#2329). Without it the count is blind to that.
+ *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
  * second started once the first is in its match. `HEADED=1 CHANNEL=msedge` counts on a desktop's GPU
@@ -67,7 +70,8 @@ await context.addInitScript(() =>
   )
 );
 const page = await context.newPage();
-await page.goto('http://localhost:5173/?map=ventfront-divide&dark', {
+const dark = process.env.GLASS === '1' ? 'dark=glass' : 'dark';
+await page.goto(`http://localhost:5173/?map=ventfront-divide&${dark}`, {
   waitUntil: 'domcontentloaded',
 });
 await page.waitForSelector('.lobby', { timeout: 120000 });
