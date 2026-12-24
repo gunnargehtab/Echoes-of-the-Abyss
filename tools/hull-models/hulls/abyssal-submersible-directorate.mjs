@@ -38,7 +38,7 @@
  *
  * Metre-true at 95 m along +X, the plates' rims on y = 0: the rostrum's
  * point is the bow at +47.5 and the middle telson blade's point the stern
- * at −47.5, 45.1 m across the elbows of the middle limb pair and 19.0 m
+ * at −47.5, 45.1 m across the elbows of the middle limb pair and 19.2 m
  * from the keel's underside at −7.8 to the tip of the tallest spine. 121
  * parts, 4,878 triangles, four materials: the navy's `shell_violet`,
  * `shell_black` and `horn_pale` (`hullSkins`, #2248), and
@@ -93,9 +93,11 @@
  *   Each plate is three parts and one closed solid: its skin; its pale
  *   lip, `tergite_lip_i`; and `tergite_shade_i`, black, which is the neck
  *   that comes out from under the lip ahead, the wall under its own lip
- *   and its belly. The belly is 0.85 of the crown's height deep
- *   (`lappedShell` `belly`), 6.6 m on the keel under plate 5's lip, where
- *   the navy's plate is 0.62: the block's "born to crush depth".
+ *   and its belly. The belly is 0.95 of the crown's height deep
+ *   (`lappedShell` `belly`), 7.4 m on the keel under plate 5's lip, where
+ *   the navy's plate is 0.62: the block's "born to crush depth". At 0.85
+ *   the body showed 85 % of what the orbs showed from abeam; at 0.95 it
+ *   shows 88 % from the home camera and from abeam and 93 % from low.
  * - **Two eyes on the head's shoulders**, pale, five facets round: the
  *   port one 1.8 m long, 1.7 m across and 2.2 m tall as cut, placed at
  *   (+28.2, −4.0), the starboard 2.3 m, 2.2 m and 2.8 m at (+27.1, +5.0).
@@ -118,8 +120,13 @@
  *   −2.6 forward and −3.4 aft, inside the plates' bellies all along.
  * - **Eight dorsal spines**, `dorsal_spine_0..7`, black and five-sided,
  *   numbered from the bow: one on the head and one on each plate and tail
- *   segment astern of it, 1.4 m ahead of the plate's middle on the head
- *   and the four plates and 0.9 m astern of it on the tail. Each is 0.12
+ *   segment astern of it, at x = +22.4, +15.2, −0.4, −8.4 and −23.6 on
+ *   the head and the four plates and 0.9 m astern of the middle on the
+ *   tail. A spine leans aft, so one abreast of a light on its own side,
+ *   or up to 4 m ahead of it, stands over that light from across the
+ *   keel: the port ones stand astern of their plate's port light and the
+ *   starboard ones 4.3 m or more ahead of their plate's starboard light,
+ *   where each stood 1.4 m ahead of its plate's middle. Each is 0.12
  *   of its plate's half-beam off the keel, to port on spines 0, 2, 4 and
  *   6 and to starboard on 1, 3, 5 and 7, and leans 33° off upright, aft
  *   and to its own side. They are 6.5, 7.1, 7.4, 7.0, 6.4, 5.4, 5.0 and
@@ -128,10 +135,12 @@
  *   black: one on each shoulder of the head and the four plates, 0.36 of
  *   the plate's half-beam off the keel and 0.35 of its half-length astern
  *   of its middle, 3.4 to 3.9 m long, leaning aft and outboard. The port
- *   one stands half a metre ahead of that station. The starboard one
- *   stands 3.4 m ahead of it, and 2.7 m on the head, short of the eye:
- *   3.9 to 4.4 m ahead of the starboard light on the head and plates 6, 5
- *   and 4, so no spine leans over a light.
+ *   one stands half a metre ahead of that station, astern of its plate's
+ *   port light. The starboard one stands 4.4 m ahead of it on plates 6, 5
+ *   and 4, 2.7 m on the head, short of the eye, and 3.4 m on plate 3,
+ *   which has no starboard light: 4.4 to 5.4 m ahead of the starboard
+ *   light's middle. At 3.4 m plate 5's still took four tenths of a point
+ *   of `photophore_s2` from off the port bow.
  * - **Seven marginal spines**, `rim_spine_*`, black: on plate 3, 4.4 m
  *   long, leaving the rim at x = −21.0 to port and −23.0 to starboard; on
  *   tail segment 2, 3.6 m, at −30.2 and −31.6; on tail segment 1, 3.0 m,
@@ -185,7 +194,7 @@
  *   beam and crown at its lip are its orb's.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 15.6 m through at plate 5. A plate's rims lie on y = 0 and
- *   its belly is 0.85 of its crown, 14.2 m through there. So the keel is
+ *   its belly is 0.95 of its crown, 15.0 m through there. So the keel is
  *   0.8 m higher, at −5.2, and every hip is 2.4 m inside the flank where
  *   it was 1.0: at 1.0 a tenth of each root end stood in open water.
  * - **The rostrum** is 1 m longer aft, its base where the prow is thick
@@ -282,7 +291,7 @@ const HEAD = SEGMENTS.length - 1;
 /** The first carapace plate; the three before it are the tail. */
 const TAIL = 3;
 
-const SHELL = directorate.lappedShell({ segments: SEGMENTS, belly: 0.85, cut });
+const SHELL = directorate.lappedShell({ segments: SEGMENTS, belly: 0.95, cut });
 /** The shell's height over a plan point, and the half-beam of the plate that shows on the keel there. */
 const { crown, rim, flank } = SHELL;
 
@@ -389,8 +398,13 @@ directorate.eyes(root, horn, {
 directorate.keel(root, black, { x: 2, y: -5.2, radii: [2.6, 1.8], length: 50, cut });
 
 // A spine on the crest of every plate and tail segment, numbered from the
-// bow, leaning aft and to port and starboard by turns. On the tail it stands
-// astern of its segment's centre, clear of the lip ahead.
+// bow, leaning aft and to port and starboard by turns. A spine leans aft, so
+// one abreast of a light on its own side, or up to 4 m ahead of it, stands
+// over that light from across the keel. So on the head and the four plates
+// each stands at its own station: the port ones astern of their plate's port
+// light and the starboard ones 4.3 m or more ahead of their plate's starboard
+// light. On the tail it stands 0.9 m astern of its segment's middle.
+const CREST = [22.4, 15.2, -0.4, -8.4, -23.6];
 directorate.spineRank(root, {
   name: 'dorsal_spine',
   on: SHELL.rest,
@@ -398,7 +412,7 @@ directorate.spineRank(root, {
     const [x, , , sz] = SEGMENTS[i];
     const side = k % 2 ? 1 : -1;
     const z = side * 0.12 * sz;
-    const sx = x + (i >= TAIL ? 1.4 : -0.9);
+    const sx = i >= TAIL ? CREST[k] : x - 0.9;
     const length = 3 + 0.3 * sz;
     return [k, black, 0.5 + 0.04 * sz, length, [sx, crown(sx, z), z], [-0.5, 0.84, 0.2 * side]];
   }),
@@ -406,11 +420,11 @@ directorate.spineRank(root, {
 
 // A shorter spine on each shoulder of the head and the four carapace plates,
 // leaning aft and out. The port one stands half a metre ahead of the plate's
-// own station; the starboard one 3.4 m ahead of it, and 2.7 m on the head,
-// short of the eye, which is 3.9 m or more ahead of that plate's starboard
-// light: abreast of the light
-// it leaned over it, and hid half of a point from the port side.
-for (const [side, sgn, lead] of [['p', -1, () => 0.5], ['s', 1, (i) => (i === HEAD ? 2.7 : 3.4)]])
+// own station; the starboard one 4.4 m ahead of it on plates 6, 5 and 4,
+// 2.7 m on the head, short of the eye, and 3.4 m on plate 3, which has no
+// starboard light. That is 4.4 m or more ahead of the plate's starboard
+// light: nearer, it leaned over the light and hid part of a point from port.
+for (const [side, sgn, lead] of [['p', -1, () => 0.5], ['s', 1, (i) => (i === HEAD ? 2.7 : i === TAIL ? 3.4 : 4.4)]])
   directorate.spineRank(root, {
     name: `shoulder_spine_${side}`,
     on: SHELL.rest,
