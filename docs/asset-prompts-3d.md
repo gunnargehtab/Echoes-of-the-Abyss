@@ -967,7 +967,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 | --- | --- | --- |
 | `shell_violet` | `#2D1B3D` | 0.12, 0.74 |
 | `shell_black` | `#0A0710` | 0.14, 0.74 |
-| `horn_pale` | `#A89A97` | 0.12, 0.62 |
+| `horn_pale` | `#A89A97` | 0.12, 0.74 |
 | `dull_steel` | `#3A3F4A` | 0.38, 0.74 |
 
 *The three at 0.74 are in development
