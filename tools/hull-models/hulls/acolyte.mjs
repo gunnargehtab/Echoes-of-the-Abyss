@@ -45,18 +45,18 @@
  *
  * Metre-true at 58 m along +X, drawn in metres with the plates' rims on
  * y = 0: the two fore hydrophones' foremost vertices are the bow at +29
- * and the telson's base ring the stern at −29, 31.3 m across the outer
- * edges of the square pair's hydrophones and 11.4 m from the eight
+ * and the telson's base ring the stern at −29, 32.9 m across the outer
+ * edges of the square pair's hydrophones and 12.2 m from the eight
  * hydrophones' points to the tip of the middle plate's dorsal spine.
- * 68 parts, 2,088 triangles, four materials: the navy's `shell_violet`,
+ * 68 parts, 2,280 triangles, four materials: the navy's `shell_violet`,
  * `shell_black` and `horn_pale` (`hullSkins`, #2248), and
  * `biolight_crimson`. The model before was 65 parts and 2,590 triangles.
  *
  * WHAT IT IS, from the bow. Every figure is read off the built file.
  *
  * - **The fore pair**, `limb_s0` and `limb_p0`, the fork. Each hip is a
- *   black orb centred at (+18.6, ±2.1), 0.6 m under the rims and 1.8 m
- *   inside the nose plate's flank. The knees are at (+22.4, ±4.4), 2.6 m
+ *   black orb centred at (+18.6, ±2.8), 0.6 m under the rims and 1.8 m
+ *   inside the nose plate's flank. The knees are at (+22.4, ±5.1), 2.6 m
  *   above the rims, 1.05 rad ahead of athwartships from the hips, and
  *   both hydrophones' foremost vertices are on the bow (`plantedLimbs`
  *   `to`). Nothing stands between the two limbs but the rostrum.
@@ -64,47 +64,49 @@
  *   hydrophone 2.66 m long by 2.53 m across from above and 4.2 m tall,
  *   where the other seven are 1.52 m by 1.45 m and 2.4 m tall. Its shank
  *   drops 4.2 m from the knee where theirs drop 6, so all eight points
- *   stand on one level, 5.8 m under the rims and 3.0 m under the middle
+ *   stand on one level, 5.8 m under the rims and 1.5 m under the middle
  *   plate's underside.
  * - **A rostrum on the keel**, `rostrum`, black: a five-sided point 6 m
  *   long from x = +19.1 to +25.1, its base 2.5 m inside the nose. Its
  *   point is 3.5 m ahead of the nose and 3.9 m short of the bow.
  * - **The nose plate**, `tergite_3`, black: from a rounded nose at +21.6
- *   to its lip at +13.5 on the keel, 11.6 m across and 2.9 m tall there,
+ *   to its lip at +13.5 on the keel, 12.2 m across and 3.7 m tall there,
  *   its corners drawn 1.2 m aft of the lip.
  * - **Three lapped plates behind it**, `tergite_2..0`, violet, black and
  *   violet. The head comes out from under the nose plate at +15.5 and
- *   runs to its lip at +2.5, 15.2 m across and 3.5 m tall. The middle
- *   plate comes out at +4.5 and runs to −11.5, 18.4 m across and 4.4 m
+ *   runs to its lip at +2.5, 16.0 m across and 4.5 m tall. The middle
+ *   plate comes out at +4.5 and runs to −11.5, 19.2 m across and 5.5 m
  *   tall, the widest. The last comes out at −9.5 and runs to −20.5,
- *   11.2 m across and 2.8 m tall. Their after corners are drawn 1.9, 2.8
- *   and 2.8 m aft of their lips, so the stern ends in two points at −23.3
- *   with the telson between them. Each plate is three parts and one
+ *   12.2 m across and 3.5 m tall. Their after corners are drawn 2.0, 2.9
+ *   and 3.05 m aft of their lips, so the stern ends in two points at
+ *   −23.55 with the telson between them. Each plate is three parts and one
  *   closed solid: its skin; its pale lip, `tergite_lip_i`; and
  *   `tergite_shade_i`, black, the neck that comes out from under the lip
- *   ahead, the wall under its own lip and its belly, 2.8 m deep under the
- *   middle plate's lip.
+ *   ahead, the wall under its own lip and its belly, three quarters as
+ *   deep as the crown is tall: 4.3 m under the middle plate's lip, so the
+ *   hull is 9.8 m from belly to crown there, where the orb was 8.8.
  * - **The listening dome**, `dome`, violet, on the keel at x = −4.4 on the
  *   black middle plate: 7.1 m long and 7.2 m across as cut, the model
- *   before's size, its top 4.6 m above the rims and 1.0 m over the
- *   plate's crown; six black `dome_spine`s round it. It stands on that
- *   plate's skin alone: its foot runs from x = −7.0 to −1.4, 3.3 m short
- *   of the plate's own lip and 2.7 m abaft the head's. Its widest ring is
- *   1.0 to 2.3 m under the shell all the way round.
+ *   before's size, its top 5.5 m above the rims and 1.0 m over the
+ *   plate's crown, as the model before's stood; six black `dome_spine`s
+ *   round it. It stands on that plate's skin alone: its foot runs from
+ *   x = −6.95 to −1.3, 3.3 m short of the plate's own pale lip and 3.8 m
+ *   abaft the head's lip. Its widest ring is 0.9 to 2.4 m under the shell
+ *   all the way round.
  * - **Three dorsal spines**, `dorsal_spine_0..2` from the stern, black,
  *   five-sided, raked 0.3 rad forward, one a plate and alternating sides:
  *   3.5 m long at (−16.0, −1.6) on the last plate, 4 m at (+0.9, +2.6)
  *   on the middle plate, ahead of the dome, and 3.5 m at (+9.0, −2.0) on
- *   the head. The middle one's tip, 5.6 m above the rims, is the top of
+ *   the head. The middle one's tip, 6.4 m above the rims, is the top of
  *   the hull. Each base is 0.8 m under its plate's crown.
  * - **Three pairs of flank limbs**, `limb_s1..3` and `limb_p1..3`, port
  *   the mirror of starboard at every station (the five-sided hydrophones
- *   are turned alike rather than mirrored, so the plan reaches 15.74 m to
- *   port and 15.59 m to starboard): hips at x = +4.6, −8.6 and −18.4, on
+ *   are turned alike rather than mirrored, so the plan reaches 16.52 m to
+ *   port and 16.37 m to starboard): hips at x = +4.6, −8.6 and −18.4, on
  *   the head, the middle and the last plate, each 2 to 3 m ahead of its
- *   plate's lip, where the plate is widest, 4.1, 5.9 and 3.3 m off the
- *   keel; raked 0.5 rad ahead, square and 0.6 rad astern; knees at (+6.9,
- *   ±8.4), (−8.6, ±10.9) and (−21.3, ±7.4).
+ *   plate's lip, 4.7, 6.7 and 3.9 m off the keel; raked 0.5 rad ahead,
+ *   square and 0.6 rad astern; knees at (+6.9, ±9.1), (−8.6, ±11.7) and
+ *   (−21.3, ±8.0).
  * - **Every limb** is five parts (`plantedLimbs`), at the model before's
  *   sizes: a black hip orb, a violet femur drawn on radii of 0.75 to
  *   0.65 m, a black knee orb drawn on 1.3 m, a violet shank on 0.65 to
@@ -112,7 +114,7 @@
  * - **The telson**, `telson`, black: a seven-sided cone 10.5 m long, its
  *   base ring the stern at −29, 3.8 m across from above, its apex at
  *   −18.5, 2 m inside the last plate; 8.5 m of it stands astern of that
- *   plate's lip on the keel and 5.7 m astern of its two corners.
+ *   plate's lip on the keel and 5.45 m astern of its two corners.
  * - **Four photophores**, below.
  *
  * WHAT IS ROOTED IN WHAT. Every hip's centre is 1.4 m inside its plate's
@@ -123,9 +125,9 @@
  * ring and three rings inside it.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs acolyte` reads the baked
- * map: mirror 0.95; fill 0.32; three waists of 31, 25 and 23 %, stern to
- * bow; forked reach 13 %; three limbs a side, 6.0, 7.4 and 7.5 m clear to
- * port and 5.8, 7.3 and 7.5 m to starboard; the nearest plan a hull of
+ * map: mirror 0.96; fill 0.33; three waists of 30, 20 and 20 %, stern to
+ * bow; forked reach 13 %; three limbs a side, 6.0, 7.4 and 7.8 m clear to
+ * port and 5.8, 7.5 and 7.5 m to starboard; the nearest plan a hull of
  * its own navy. The same command reads which hull that is, live. What
  * the measure asks of the shape, which a later edit can break without any
  * part looking wrong:
@@ -133,27 +135,29 @@
  * - **A part 1.74 m thick or more (3 % of the length) is read as body.**
  *   The bones and the rostrum are under it, so each limb reads as a limb
  *   and the keel ahead of the nose as open water.
- * - **A notch counts from a tenth of the widest body beam**, 16.75 m on
- *   the map: 1.7 m. The three joins read 3.75, 3.25 and 2.5 m deep, stern
- *   to bow. The third is the head against the nose plate. With the nose
- *   plate 5 m long it read as a cap on the head; at 8.1 m it is a plate.
+ * - **A notch counts from a tenth of the widest body beam**, 17.75 m on
+ *   the map: 1.8 m. The three joins read 3.75, 2.5 and 2.25 m deep, stern
+ *   to bow, and on the plates alone 2.25, 2.75 and 2.25 m: the after
+ *   join's reading is part limb, the after hips' roots being body. The
+ *   third is the head against the nose plate. With the nose plate 5 m
+ *   long it read as a cap on the head; at 8.1 m it is a plate.
  * - **A drawn corner fills the notch behind it.** The measure takes a
  *   lapped shell as body out to its corners, so a notch is read abaft
  *   their points. With the head's and the nose plate's corners at 0.3
- *   and 0.25 of their half-beams and the middle plate widening evenly
- *   from 0.55 of its lip, the two forward joins read 1.25 m each, and no
- *   waist; they are 0.25 and 0.2, and the middle plate comes out at 0.45
- *   and holds narrow a little longer (`early: 1.2`).
- * - **A waist over 35 % is no join.** The last plate at 0.55 of its lip
- *   read 38 % against the middle plate; it comes out at 0.68.
+ *   and 0.25 of their half-beams the two forward joins read 1.25 m each,
+ *   and no waist; they are 0.25 and 0.2.
+ * - **A waist over 35 % is no join, and one under a tenth of the beam is
+ *   none either.** The last plate at 0.55 of its lip read 38 % against
+ *   the middle plate, and at 0.7 the plates alone read 2.0 m where 1.8 m
+ *   counts; it comes out at 0.67.
  * - **The waists are counted over the middle 70 % of the length**, so
  *   from x = −20.3. The last plate's lip is at −20.5 for that.
  * - **The fore pair is reach and not rank.** Each fore limb reads as one
  *   piece whose centre is ahead of the body's nose, so the limbs counted
  *   are the three behind it a side.
- * - **A flank limb roots where its plate is widest**, close ahead of the
- *   lip. Rooted further forward, on the narrow of the plate, it stands
- *   beside the corner ahead and reads shorter by the corner.
+ * - **A flank limb roots close ahead of its plate's lip.** Rooted further
+ *   forward, on the narrow of the plate, it stands beside the corner
+ *   ahead and reads shorter by the corner.
  *
  * WHAT MOVED from the model before, and why:
  *
@@ -161,14 +165,19 @@
  *   middle plate and a small last plate: widest amidships and drawn down
  *   at both ends, as the orbs were, since a lapped plate is widest at its
  *   lip and three of one size read as a pipe cut off square. The beams at
- *   the lips are 11.6, 15.2, 18.4 and 11.2 m, for a collar 12.2 m across
- *   and orbs 13.6, 16.5 and 13.2 m.
+ *   the lips are 12.2, 16.0, 19.2 and 12.2 m, for a collar 12.2 m across
+ *   and orbs 13.6, 16.5 and 13.2 m, and the crowns there 3.7, 4.5, 5.5
+ *   and 3.5 m for orbs 3.6, 4.4 and 3.4 m in half-height. Taller and
+ *   wider at the lip than the orbs were amidships, because a plate is
+ *   narrow and low where it comes out: from the target's three cameras
+ *   the body shows 89, 96 and 94 % of the area the orbs showed. A first
+ *   draft at the orbs' own figures showed 74 to 78 %.
  * - **The nose collar is a plate**, 8.1 m long with the hull's rounded
  *   nose, where it was a seam orb 4.6 m long. The fore hips root in it,
  *   as they rooted in the collar.
  * - **The seams and their pale lines are gone**: a lapped plate's lip is
  *   its own after edge, and the join is the lap.
- * - **The hull is 2.6 m narrower across the limbs**, 31.3 m for 33.9: the
+ * - **The hull is 1.0 m narrower across the limbs**, 32.9 m for 33.9: the
  *   limbs are the size they were, rooted in flanks that stand nearer the
  *   keel. The flank hips stand at x = +4.6, −8.6 and −18.4 for +5.0, −5.0
  *   and −20.5, each by its plate's lip.
@@ -182,17 +191,17 @@
  * only, barely visible" (SIG 10, `tools/hull-maps/models.mjs`). Four
  * lights, each one point 0.84 m square on a knee's crown (`pointRank`
  * `count`, #2248), the names and the strength the model before had:
- * `photophore_s0` at (+22.4, +4.4), `photophore_p1` at (+6.9, −8.4),
- * `photophore_s2` at (−8.6, +10.9) and `photophore_p3` at (−21.3, −7.4),
+ * `photophore_s0` at (+22.4, +5.1), `photophore_p1` at (+6.9, −9.1),
+ * `photophore_s2` at (−8.6, +11.7) and `photophore_p3` at (−21.3, −8.0),
  * alternating sides down the hull. Each lit knee's partner across the
- * keel is dark. They moved with their knees, up to 3.8 m. No light lies on
+ * keel is dark. They moved with their knees, up to 3.6 m. No light lies on
  * the shell.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.8 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 3.1 m²
  * facing up at 1.7 times the strength, none hidden and none floating. The
- * lit faces that look up, summed off the file, are 99.5 % of the model
- * before's. The bake at E(10) = 0.92 read raw E = 3.59 and dimmed it
- * ×0.255. The lamps are on the knees for #784's reason: of a planted
+ * lit faces that look up, summed off the file, are 98.4 % of the model
+ * before's. The bake at E(10) = 0.92 read raw E = 3.34 and dimmed it
+ * ×0.276. The lamps are on the knees for #784's reason: of a planted
  * limb's three joints the knee is the one that stands clear of the shell,
  * on top, where the chart's straight-down bake sees it
  * (docs/models-plan.md §3.2, rule 5).
@@ -203,14 +212,14 @@
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
  * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`). The shell is
- * no ring the measure reads: the nose plate is cut seven facets from rim
- * to rim, the head and the last plate nine and the middle plate eleven,
- * at the rule's count for a run that long, which Block 2c records
+ * no ring the measure reads: the nose plate and the last plate are cut
+ * nine facets from rim to rim, the head eleven and the middle plate
+ * thirteen, at the rule's count for a run that long, which Block 2c records
  * as the lapped plate's exception. The dome is eleven by five; the telson
  * seven; the rostrum, every bone, every hydrophone and every spine five;
  * the hips and knees five by three. `node tools/hull-models/facets.mjs
  * directorate --parts` names no ring of this hull, and its unlit panels
- * read a median edge of 1.8 m over 54, inside the navy's 1 to 3 m.
+ * read a median edge of 1.8 m over 53, inside the navy's 1 to 3 m.
  *
  * `plantedLimbs` learnt `flank` for this redraw (directorate.mjs): the
  * shell's half-beam at a station and a height, for a hull whose shell is
@@ -228,17 +237,17 @@ const cut = directorate.cut();
 /**
  * The three plates and the nose collar ahead of them, stern first:
  * `[fore, lip, half-beam at the lip, crown height at the lip, own]` in
- * metres. The half-beams and heights are the orbs' this hull had (#2066);
- * a plate carries them at its lip, where an orb carried them amidships.
+ * metres. The middle plate is the widest and the tallest and the last
+ * the smallest (the header, "WHAT MOVED", has them beside the orbs').
  * The collar is a fourth plate, short, with the hull's rounded nose, and
  * the head comes out from under its lip: the third waist. The stations
  * and beams are what the measure's waists, reach and nearest plan rest on.
  */
 const PLATES = [
-  [-9.5, -20.5, 5.6, 3.0, { tuck: 0.68, early: 1, spur: 0.5 }],
-  [4.5, -11.5, 9.2, 4.6, { tuck: 0.45, early: 1.2, spur: 0.3 }],
-  [15.5, 2.5, 7.6, 3.8, { tuck: 0.5, spur: 0.25 }],
-  [21.6, 13.5, 5.8, 3.2, { tuck: 0.8, spur: 0.2 }],
+  [-9.5, -20.5, 6.1, 3.75, { tuck: 0.67, early: 1, spur: 0.5 }],
+  [4.5, -11.5, 9.6, 5.75, { tuck: 0.5, early: 1, spur: 0.3 }],
+  [15.5, 2.5, 8.0, 4.75, { tuck: 0.56, spur: 0.25 }],
+  [21.6, 13.5, 6.1, 4.0, { tuck: 0.85, spur: 0.2 }],
 ];
 /** The same as `lappedShell` takes a plate: its middle, half-length, height and half-beam at the lip. */
 const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
@@ -248,7 +257,7 @@ const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
   beam,
   own,
 ]);
-const SHELL = directorate.lappedShell({ segments: SEGMENTS, cut });
+const SHELL = directorate.lappedShell({ segments: SEGMENTS, belly: 0.75, cut });
 const { crown } = SHELL;
 const NOSE = PLATES[3][0];
 
