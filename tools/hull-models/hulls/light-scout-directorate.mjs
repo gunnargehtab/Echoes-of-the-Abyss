@@ -157,7 +157,7 @@
  *   is read from the drawn corner beside each.
  * - **The keel** is 0.45 m higher, 2 m shorter forward and 0.4 m slimmer
  *   at its fore end, its top inside the plates' bellies and its square
- *   fore end 0.1 m under the head's.
+ *   fore end 0.5 m under the belly over it.
  * - **The telson spike** is rooted inside the last plate and comes out
  *   under its lip; on the crown it ran through the lip.
  * - **The two after domes** stand 3.2 and 1.6 m further aft, on the open
@@ -199,7 +199,7 @@
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
  *
- * - **The lip is the plate's own after band** (`lappedShell`), 0.6 to
+ * - **The lip is the plate's own after band** (`lappedShell`), 0.5 to
  *   0.9 m wide, so a join shows as a pale band in value, a shadow under
  *   it and a notch in the outline.
  * - **The antennae point ahead.** The export raked them back over the
@@ -238,7 +238,7 @@
  * As seated, `photophore_dome_head` is on the head plate at (+9.6,
  * +0.55), `photophore_dome_p` on the third plate's port shoulder at
  * (−8.8, −2.8) and `photophore_dome_tail` on the last plate at (−20.2,
- * +0.85): a head, one flank and the tail, no two across the keel from
+ * +0.96): a head, one flank and the tail, no two across the keel from
  * one another, and there is no `photophore_dome_s`.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.4 m²
