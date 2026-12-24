@@ -1029,7 +1029,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 [issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). It is the first of two
 steps to [the target](screenshots/issue-2248/README.md) the owner picked that day: this dark
 finish on all fourteen hulls, and then their shapes. Its numbers are SPEC, and
-`packages/frontend/test/claddingInk.test.ts` holds the table here to the models.*
+`packages/frontend/test/claddingInk.test.ts` holds the two tables here to the models.*
 
 The navy's hulls wore two finishes side by side: nine in `chitin_violet` and `chitin_red`,
 and the four shared kinds and the Submersible in six names of an older pass. The recolour
@@ -1055,7 +1055,7 @@ The hulls and the eight structures share their lamps, so one set of glass serves
 | A lamp's glass | Base colour | Metalness, roughness | What wears it |
 | --- | --- | --- | --- |
 | `biolight_crimson` | `#1A0810` | 0, 0.9 | The navy's own light, on every model |
-| `gullet_glow` | `#2A0C14` | 0, 0.9 | The broad lights of the Dredge, the Refinery, the Slipway and the Vent Tap |
+| `gullet_glow` | `#2A0C14` | 0, 0.9 | The Dredge's gullet and hopper, the Refinery's two mouths, the Slipway's line and sill, and the Vent Tap's mouth and floods |
 | `forge_light` | `#40141C` | 0, 0.9 | The Foundry's line and its launch mouth |
 | `floodlight_hot` | `#40141C` | 0, 0.9 | The Refinery's stacks and lure lamps |
 | `biolight_unlit` | `#1A0810` | 0, 0.9 | A lamp the block lights in a later band, dark until then |

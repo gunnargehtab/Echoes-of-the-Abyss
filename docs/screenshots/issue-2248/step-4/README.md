@@ -77,8 +77,10 @@ Taken 24 December 2026 in Edge: `main` just before the merge, `b25412aac`, again
 - **A lit lamp still washes pale from low.** In [pass.mp4](gpu/pass.mp4) the Dredge's deck hatch turns
   white as the camera passes, and half the lamp in its scoop does. Their glass is at 0.4 and mirrors the
   same light. The count cannot see it, since it dulls the lamps' own glass first. The Consortium's lamps
-  [do the same](../../issue-2296/step-2/README.md#the-lamps-glass-burns-white-side-on). The owner had
-  both navies' glass dulled that evening, this one's in [step 5](../step-5/README.md).
+  [do the same](../../issue-2296/step-2/README.md#the-lamps-glass-burns-white-side-on). The owner asked
+  for both navies' glass to be dulled that evening
+  ([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)), this one's in
+  [step 5](../step-5/README.md).
 
 The run took six minutes:
 

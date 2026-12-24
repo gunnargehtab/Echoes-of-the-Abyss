@@ -112,7 +112,7 @@ for tree in before after; do
   STAGE=yards GLASS=1 PITCH=12,18 run glass-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs" all
   for q in high low; do
     STAGE=yards run silent-$q-$tree "$ref" staging.patch QUALITY=$q \
-      node "$STEPS/satin.mjs" "$OUT/silent-$q-$tree" lips yards silent pass
+      node "$STEPS/satin.mjs" "$OUT/silent-$q-$tree" lips yards silent pass play
   done
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
