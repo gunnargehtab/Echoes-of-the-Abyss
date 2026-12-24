@@ -1768,6 +1768,12 @@ export function tergiteCrown(segments, x, z, seam = {}) {
  * not mirror. `hatches` is `[{ side, plate, dx }]`, and the module's rule
  * places them: a mirrored pair across the keel is refused.
  *
+ * `flank(x, y)` seats them on a shell that is not `tergites`' orbs (#2270):
+ * a hull in lapped plates passes its `lappedShell`'s `flank` and gives each
+ * hatch its station, `[{ side, x }]`. The frame stands on the flank there
+ * and its axis is the flank's own normal, read off the slope either way.
+ * Unset, the hatches are seated on `segments` as before.
+ *
  * Why the rim is the light and the door is not: the block lights "the
  * hatch rims" at rest and the bays "through their hatches while they are
  * occupied" — a later band, which this pipeline draws by cladding, never
@@ -1791,13 +1797,25 @@ export function pressureHatches(root, { collar, door, rim, black }, opts) {
     tube = 0.3,
     dogs = { r: 0.28, lengths: [2.4, 2], reach: 0.8, hook: 0.25 },
     hatches,
+    flank,
     cut: rule = METRE,
   } = opts;
   noCount('pressureHatches', opts, 'facets');
   const up = new THREE.Vector3(0, 1, 0);
-  const seat = ({ side, plate, dx = 0 }) => {
-    const [cx, sx, sy, sz] = segments[plate];
+  const seat = ({ side, plate, dx = 0, x }) => {
     const sgn = side === 'p' ? -1 : 1;
+    if (flank) {
+      // The flank as the shell answers it, and its normal by the slope either way.
+      const e = 0.25;
+      const z = flank(x, y);
+      if (!(z > 0)) throw new Error(`hatch_${side}: no shell to seat on at x = ${x}, y = ${y}`);
+      const dzdx = (flank(x + e, y) - flank(x - e, y)) / (2 * e);
+      const dzdy = (flank(x, y + e) - flank(x, y - e)) / (2 * e);
+      const n = new THREE.Vector3(-dzdx, -dzdy, sgn).normalize();
+      const q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, n), 'XYZ');
+      return { at: [x, y, sgn * z], rot: [q.x, q.y, q.z] };
+    }
+    const [cx, sx, sy, sz] = segments[plate];
     const u = dx / sx;
     const v = y / sy;
     const w = Math.sqrt(1 - u * u - v * v);
@@ -2052,6 +2070,11 @@ function bone(root, name, mat, [rootR, tipR], a, b, rule) {
  *   different ankles. It needs a rake ahead of athwartships and a station
  *   ahead of the knee; either failing is refused.
  *
+ * `flank(x, y)` is the shell's half-beam at a station and a height, for a
+ * hull whose shell is not `tergites`' orbs: a hull in lapped plates passes
+ * its `lappedShell`'s `flank` and no `segments` (#2270). Unset, the hips
+ * are seated on `segments` and `seam` as before.
+ *
  * Returns the joints, `[{ side, i, hip, knee, ankle, d }]`, numbered a side
  * in the order given, so the hull can seat its light on them; `d` is the
  * limb's numbers as drawn, the rank's with its own laid over.
@@ -2067,6 +2090,7 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
     foot = { r: 0.8, length: 2.4 },
     limbs: list,
     paired = false,
+    flank: flankAt = (x, y) => tergiteFlank(segments, x, y, seam),
     cut: rule = METRE,
   } = opts;
   noCount('plantedLimbs', opts, 'facets');
@@ -2083,7 +2107,7 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
       tibia: { ...tibia, ...own.tibia },
       foot: { ...foot, ...own.foot },
     };
-    const flank = tergiteFlank(segments, x, d.hip.y, seam);
+    const flank = flankAt(x, d.hip.y);
     if (flank <= d.hip.sink)
       throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${d.hip.y}`);
     const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];

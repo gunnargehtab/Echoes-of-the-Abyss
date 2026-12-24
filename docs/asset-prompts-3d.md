@@ -1826,15 +1826,25 @@ hull's lowest point and inside its beam, so no model is deeper or wider.
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the
 shortest and cheapest hull in the roster, grown chitin over a pressure
-bladder (SIG 16 idle, 24 cruise). Three overlapping segments with the
-bladder showing through the middle one as a paler dome, a rostrum, a
-telson, folded walking limbs, one small dorsal spine-gun off the
-centreline. An antenna reaches ahead of the head either side of the
+bladder (SIG 16 idle, 24 cruise). Three lapped plates, the middle one the
+widest and the longest, each coming out narrow from under the plate ahead
+and flaring to a pale lip that stands over the plate astern, its after
+corners drawn out to points; the last plate the smallest, so the stern
+ends in its two points and the telson between them. The bladder shows
+through the middle plate as a paler dome, bedded in its open back clear of
+both joins. A rostrum, a telson, folded walking limbs, one small dorsal
+spine-gun off the centreline. An antenna reaches ahead of the head either side of the
 rostrum, with open water between them: a bare feeler off each shoulder of
 the head plate, the two a matched pair. Dim: a short row of photophores
 along one flank and one on the other, in a pattern that repeats on neither
 side.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the three segments are three plates, the last
+drawn small so the stern ends in points, and the seams between them went with the orbs. The
+two tail spines the model carried, which the block never named, went too: the last plate's
+drawn corners stand where they lay.
 
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
@@ -1942,23 +1952,33 @@ along the ribs and one lit bud at the node; the bloom flares when it seeds.
 UNIT — Precentor (pair with Directorate): the ears on the move, 60 m — a
 hull that is only ears (SIG 12 idle; HYD 95, the cap; no weapon). Short
 segmented body carrying a hydrophone array athwartships, so the plan is a
-cross and the hull is broader than it is long amidships. Four overlapping
-plates, the third from the stern the widest, with a waist at each of the
-three joins between them and a fourth where the head plate meets its nose
-collar. The array is one slim boom across the widest plate, far slimmer
+cross and the hull is broader than it is long amidships. Four lapped
+plates, the third from the stern the widest and the longest, each coming
+out narrow from under the plate ahead and flaring to a pale lip that
+stands over the plate astern, its after corners drawn out to points, with
+a waist at each of the three joins between them; the last plate the
+smallest, so the stern ends in its two points and the telson between
+them. The array is one slim boom across the widest plate, far slimmer
 than any plate and standing well clear of the shell either side, so each
 arm reads as a limb and the plates as the body: ranks of spines along the
 boom, each spine laid over toward the bow so the rank is a comb from
 above, the starboard rank one longer. A bare antenna reaches ahead of the
 head off each shoulder of the head plate, one either side of a pin of a
 rostrum on the keel, the two a matched pair with open water between them.
-A studded listening dome on the back, centred abaft the boom and narrower
-than the waist it lies across. Folded walking limbs, three a side, paired
+A studded listening dome bedded in the widest plate's open back, abaft
+the boom and clear of both joins. Folded walking limbs, three a side, paired
 across the keel, one pair to each plate but the boom's, swept forward and
-standing clear of the shell, so with the array's arm a rank of four
-stands down each flank. A telson astern. Nearly black: four photophores
+standing clear of the shell, so with the array's arm a rank stands down
+each flank. A telson astern. Nearly black: four photophores
 in a pattern that repeats on neither side.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The fourth waist went with the nose collar: a
+lapped head ends in its own rounded nose. The dome lies on the boom's plate, where it lay
+across a join and broke that join's pale line in two. And the limb rank is no longer counted
+as four: the after limb stands beside the wider plate ahead of it and reads 2.4 m clear, so
+the array's arm and two limbs are the three the law asks.
 
 ```text
 UNIT — Dredge (pair with Directorate): the hull for the floor of the map,
@@ -2047,21 +2067,32 @@ each bay, brightening only as it opens, and one navigation mark at the bow.
 UNIT — Verger (pair with Abyssal Directorate): the cohort's way down, 100 m —
 four berths of hull taken below the Shelf line at PR-3 (SIG 14 idle, 26 cruise,
 38 with a full hold; no weapon; 800 hull). A deep-pressure hull, ribbed and
-domed like the Precentor's: a head plate, four bay plates behind it,
-overlapping, a waist at each of the three joins between them, the two amidships
-plates the widest, and a stern plate drawn down to a single ducted drive. A
+domed like the Precentor's: a head plate, four bay plates behind it and a
+stern plate, lapped, each coming out narrow from under the plate ahead and
+flaring to a pale lip that stands over the plate astern, its after corners
+drawn out to points, a waist at each of the three joins between the bay plates,
+the two amidships plates the widest, and the stern plate the smallest, with a
+single ducted drive standing out of its after wall. A
 short rostrum on the keel with an antenna reaching ahead of the head either
 side of it and open water between: the port antenna the hydrophone comb, the
 heavier, a rank of spines down its outboard edge as the Precentor's boom
-carries them, and the starboard a bare feeler. A listening dome forward. Four
+carries them, and the starboard a bare feeler. A listening dome forward, bedded
+in the forward bay plate's open back clear of both joins. Four
 cohort bays set into its belly behind pressure hatches low on the flanks, one
 to a bay plate, alternating sides. A rank of four walking limbs down each
-flank, paired across the keel, one pair to a bay plate, rooted ahead of the bay
-and held out nearly square to the hull, clear of the shell. Ballast tanks
-flanking a heavy keel. Lit low and cold at the hatch rims and at a boss on the
+flank, paired across the keel, one pair to a bay plate, rooted abaft the bay,
+where the plate is widest, and held out nearly square to the hull, clear of the
+shell. Ballast tanks bedded in the belly either side of a heavy keel. Lit low and cold at the hatch rims and at a boss on the
 dome's crown; the doors behind the rims stay dark until the bays are occupied,
 when they glow through their hatches.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The dome lies on the forward bay plate, where
+it lay across the join behind the head. The limbs root abaft their bays and not ahead of
+them: a lapped plate is widest at its lip, and a limb rooted on the narrow of its plate does
+not reach past the corners of the plate ahead. The tanks are bedded in the belly, which is
+shallower than the orbs' was.
 
 The Verger was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, the ribbed pressure
@@ -2148,23 +2179,32 @@ UNIT — Acolyte (pair with Directorate): the ears that sit still, 58 m — the
 Listening made a hull that holds a chokepoint rather than driving past it
 (SIG 10 idle, 20 cruise; no weapon; HYD 60 under way, 85 stationary; PR 2,
 3 under the Directorate's baseline; 40 m/s; 90 nodules and 15 Biomass). A
-squat three-tergite carapace, wider in its limbs than in its shell: three
-overlapping plates, the middle one the widest, with a waist at each of the
-two joins between them and a third where the head plate meets its nose
-collar. Eight hydrophone limbs walked out and planted, paired across the
+squat carapace, wider in its limbs than in its shell: three lapped plates
+behind a nose plate, the middle one the widest, each coming out narrow
+from under the plate ahead and flaring to a pale lip that stands over the
+plate astern, its after corners drawn out to points, with a waist at each
+of the two joins between them and a third where the head plate comes out
+from under the nose plate; the last plate the smallest, so the stern ends
+in its two points and the telson between them. Eight hydrophone limbs walked out and planted, paired across the
 keel, slender in the bone and stout at the knee, each ending in a
 hydrophone spike planted point-down. The fore pair is rooted in the nose
-collar and planted ahead of the head, one either side of a short rostrum
+plate and planted ahead of the head, one either side of a short rostrum
 on the keel, with open water between them: the fork. The port fore
 hydrophone is the great ear, the larger of the pair. A rank of three limbs
 follows down each flank, the first raked ahead, the second square to the
 hull and the third raked astern, each standing clear of the shell. A
-telson, and a listening dome sunk low into the middle tergite. The limbs
+telson, and a listening dome sunk low into the middle plate's open back,
+clear of both joins. The limbs
 are the array and the model shows them down and planted, which is the
 posture it hears at 85 in; under way they fold flat under the shell.
 Nearly black: a photophore on every other limb's knee, alternating sides
 down the hull, so that no lit knee answers another across the keel.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
+plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
+the third waist is where the head comes out from under it.
 
 The Acolyte was written without a faction lock — the Biomass was the lock, as the
 Chorister's is — so a navy rendering for one fielded the plan the block then gave, the squat
