@@ -6,9 +6,8 @@ The Lance, the Reciter, the Responsory, the Herald and the Versicle wear
 [the pilot](../README.md), and the owner accepted its cut on 24 December 2026, for the ten hulls that
 follow it.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guided the work.
-The five are offered for acceptance on the GTX 1070's frames, asked for on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The five are offered for acceptance on the GTX 1070's frames**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
 
 ![The five at the nearest camera at High, before and built](near.jpg)
 
@@ -115,10 +114,56 @@ Responsory. No gate saw what they found, and
   dark wall between pale wings, on the live frames alone. The flank is a quarter of the half-beam wide
   now, under a roof at the navy's 15°.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: `main` before the cut,
+`4c380c632`, against the build, `a46c58290`.
+
+![The five from the nearest camera and low off the bow, before and built](gpu/near-low.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/near-low.jpg`](gpu/near-low.jpg) | Near, and low off the bow, at High: before and built. The Versicle is drawn twice as large |
+| [`gpu/side-stern.jpg`](gpu/side-stern.jpg) | Abeam, and from astern |
+| [`gpu/lowq.jpg`](gpu/lowq.jpg) | Near, and low off the bow, at Low |
+| [`gpu/palettes.jpg`](gpu/palettes.jpg) | The Reciter, the Clarion, the Responsory and the Lance in the standard palette and the three colour-vision ones |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Responsory, 240 stills at 60 a second, cropped to the middle |
+| [`gpu/arms.jpg`](gpu/arms.jpg) | The Responsory's rings, free and on the arms of #2314 |
+
+- **Each hull shows its ridge and its stones,** near, low and from astern: a pale table, a lit ring round
+  it, and facets of two or three tones. The Versicle's three are too small
+  for facets: near they are a pale mark on violet each, and from low dark bumps.
+- **The Responsory's flank is no dark wall.** Near, amidships, its median luma goes from 43 to 56 of 255.
+  Abeam the side under the rings is as dark as it was, 17 to 19. Low off the bow it is darker, 32 to 21,
+  under a roof that is lit.
+- **The pale lines are whole and hold still,** on 12 stills of the clip read one after the next.
+- **Nothing burns.** With every lamp out, 0 of 60 views, where the Herald burned in 1 before. Abeam, a
+  third of the Lance's bright wash is left: 1,157 pixels over luma 140, for 3,469.
+- **The palettes.** Stones, plates and lamps read apart in all three, on the four hulls filmed close. From
+  the 10th to the 90th percentile of CIE L\*, each read as its own eye sees it, the Reciter's back spans
+  23 in each, for 27 in the standard one.
+- **Reduced motion.** With the motion off, two frames 20 s apart are the same to the pixel.
+
+Queued GPU milliseconds at High, unpaced, all twenty Knights hulls in the water, two runs of each tree
+taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.43, 2.44 | 2.43, 2.44 | 216 to 221 | 215,826 to 220,210 |
+| Close | 2.86, 2.89 | 2.88, 2.88 | 182 to 188 | 206,366 to 208,948 |
+| Low | 2.42, 2.41 | 2.41, 2.43 | 193 to 198 | 209,536 to 212,116 |
+| Survey | 2.00, 2.03 | 2.03, 2.03 | 237 to 243 | 224,086 to 229,430 |
+
+**The cut costs nothing that shows over the runs' spread.** The calls and the triangles are each tree's
+most. [timing.json](gpu/timing.json) holds every reading.
+
+**The arms hold the rings.** The Responsory with the arms of
+[#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314), at `51e6d4fa8`, was filmed the
+same evening. Near and from astern each cradle is joined to the hull, with no water between. At Low it is
+too. Nothing on it burns in 12 views, and the arms' edges hold still in its clip.
+
 ## What it leaves
 
-- **The GTX 1070's run,** asked for on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 - **The five support hulls,** in
   [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 - **The Responsory's rings,** which stand 3 m beside the hull and are held by nothing
@@ -139,6 +184,7 @@ node docs/screenshots/issue-2255/step-1/frames.mjs clip <out-dir> Responsory
 On the GTX 1070 [step 1's run](../../step-1/gpu/run.sh) takes every drive, for any two revisions:
 `HULLS='Lance Reciter Responsory Herald Versicle'` names the hulls, for the count too, and
 `HULL=Responsory` the clip's. `TIMED=roster` times all twenty, since the opening fleet has none of these.
+The 15 drives took 14 minutes, and [the palettes' run](../../step-1/promotion/promotion.sh) two more.
 
 Related: [the pilot](../README.md) · [the targets](../../README.md) ·
 [The Knights' cut](../../../../asset-prompts-3d.md#the-knights-cut--spec-2272) ·
