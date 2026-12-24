@@ -30,7 +30,7 @@
  * and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at 100 m along
  * +X, the hull axis at y = 0: the ram's point is the bow at +50 and the
  * duct's after face the stern at −50, 28.2 m across the locks, and 30.0 m
- * from the keel ribs' feet to the sail's cap. 194 parts, 4,658 triangles,
+ * from the keel ribs' feet to the sail's cap. 194 parts, 4,854 triangles,
  * six materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_lamp_unlit` and `amber_lamp`. No accent is named: the hull and
  * its four locks are drawn to both sides, port at −z (#642). What differs
@@ -392,7 +392,7 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 metreTrue(root, L, { drawn: L });
 
 // What it works with, and the number it is entered under (#2296).
-bathyarch.workingYellow(root, /^(hatch_\w+_(collar|door)|fore_lock|aft_lock)/);
+bathyarch.workingYellow(root, /^(hatch_\w+_collar|fore_lock|aft_lock)/);
 bathyarch.assetNumber(root, '102', {
   deck: { on: 'drive_duct', at: [-44.8, 0.5], tall: 4.8 },
   flanks: { on: 'head_plate', at: [33.8, 1.4], tall: 5.6 },

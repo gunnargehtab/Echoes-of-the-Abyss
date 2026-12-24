@@ -29,7 +29,7 @@
  * NOT SAY" lists them. Metre-true at 100 m along +X, the hull axis at
  * y = 0: the ram's point is the bow at +50 and the telson's after edge
  * the stern at −50, 27.0 m across the fan, and 28.9 m from the keel ribs'
- * feet to the sail's cap. 176 parts, 3,248 triangles, six materials:
+ * feet to the sail's cap. 176 parts, 3,456 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_lamp_unlit` and `amber_lamp`. The hull and the fan are drawn to
  * both sides, port at −z (#642).
@@ -432,7 +432,7 @@ bathyarch.seatedLamps(root, lampM, {
 metreTrue(root, L, { drawn: L });
 
 // What it works with, and the number it is entered under (#2296).
-bathyarch.workingYellow(root, /^(plectrum|fan_[ps]?\d*$|fan_\w+\d$|file_rail)/);
+bathyarch.workingYellow(root, /^(plectrum|(telson|fan_[ps]\d)(_rivet|$)|file_rail)/);
 bathyarch.assetNumber(root, '100', {
   deck: { on: ['tergite_2', 'shell_patch_6'], at: [5.5, 0.3], tall: 5 },
   flanks: { on: 'tergite_0', at: [31.5, 0.9], tall: 5.2 },

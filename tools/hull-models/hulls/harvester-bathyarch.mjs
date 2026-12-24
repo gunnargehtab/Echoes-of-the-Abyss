@@ -22,7 +22,7 @@
  * at 75 m along +X, the hull axis at y = 0: the foremost bucket's face is
  * the bow at +37.5 and the screw hub's after face the stern at −37.5,
  * 23.0 m across the hull and 23.6 m over the patches on its flanks, and
- * 24.5 m from the keel skids' feet to the mast lamp. 134 parts, 2,304
+ * 24.5 m from the keel skids' feet to the mast lamp. 134 parts, 2,452
  * triangles, five materials: `hull_black`, `iron_grey`, `oxide_rust`,
  * `hazard_amber` and `amber_lamp` at the 3.5 the export burned at. The
  * stack to port and the mast to starboard are fittings inside the plan,
@@ -497,8 +497,7 @@ metreTrue(root, L, { drawn: L });
 bathyarch.workingYellow(root, /^(dredge_arm|dredge_axle|conveyor_(rail|leg|rib)|bucket_|work_lamp_boom)/);
 bathyarch.assetNumber(root, '075', {
   deck: { on: ['pressure_hull', 'patch_deck'], at: [-14.7, 7.2], tall: 5.2 },
-  starboard: { on: ['pressure_hull', 'patch_s2'], at: [-20, -0.1], tall: 4.8 },
-  port: { on: 'pressure_hull', at: [-20, -0.1], tall: 4.8 },
+  flanks: { on: 'pressure_hull', at: [-21, 0.3], tall: 4.4 },
 });
 
 await exportGlb(root, 'harvester-bathyarch.glb', { trim: bathyarch.TRIM });

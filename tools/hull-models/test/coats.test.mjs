@@ -8,7 +8,8 @@
  * closed part closed, or is refused.
  *
  * And of the Consortium's 28 committed models, read off the files: each has one
- * number, no two alike, and nothing stands in front of it.
+ * number, no two alike, whose every figure shows square on and to a player at the
+ * camera's home, with no lamp on it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +27,7 @@ import {
   panelOf,
   stencil,
 } from '../coats.mjs';
-import { readGlb, topDown } from '../glb.mjs';
+import { boundsOf, readGlb, topDown } from '../glb.mjs';
 import { decodeRgb } from '../png.mjs';
 import { COATS_FILE, navyTrims, renderCoats, repo, sheetPath } from '../sheets.mjs';
 import { TRIM, YARD_TRIM } from '../factions/bathyarch.mjs';
@@ -351,19 +352,74 @@ const SIDES = [
   ['starboard', 2, 1],
   ['port', 2, -1],
 ];
+/** The pitch the camera opens on and goes home to: `HOME_PITCH_DEG` in the client's PerspectiveView.ts. */
+const HOME_PITCH = 55;
 
 /**
- * What is stencilled on a file, read off its UVs, a side at a time, and the share of each number that
- * its reader sees. Faces laid on the figures that share corners are one piece, a scrap on a patch
+ * What a view shows of a number: of each figure's paint the share nothing stands in front of, and
+ * whether anything lit stands on its panel. `right` runs along the screen and `toward` points to
+ * the eye; a figure is its triangles, `{ owner, t, uv, corners }`, of the `parts` they came from.
+ */
+function shown(parts, figures, right, toward) {
+  const down = right.clone().cross(toward);
+  const mine = new Set(figures.flat().map(({ owner, t }) => `${owner}:${t}`));
+  const turned = parts.flatMap(({ positions, ...rest }, owner) => {
+    const split = { number: [], rest: [] };
+    for (let i = 0; i < positions.length; i += 3) {
+      const p = new THREE.Vector3().fromArray(positions, i);
+      const list = split[mine.has(`${owner}:${Math.floor(i / 9)}`) ? 'number' : 'rest'];
+      list.push(p.dot(right), p.dot(toward), p.dot(down));
+    }
+    return Object.entries(split)
+      .filter(([, list]) => list.length)
+      .map(([name, list]) => ({ ...rest, name, positions: Float32Array.from(list) }));
+  });
+  const { min, max } = boundsOf(turned);
+  const ppm = Math.max(4, 900 / (max[0] - min[0]));
+  const view = topDown(turned, ppm);
+  const inFront = (p) =>
+    turned[
+      view.owner[
+        Math.floor((p.dot(down) - min[2]) * ppm) * view.w +
+          Math.floor((p.dot(right) - min[0]) * ppm)
+      ]
+    ];
+  let isLit = false;
+  const shares = figures.map((faces) => {
+    const cell = Math.floor(mean(faces[0].uv.map(([u]) => u)) * 10);
+    let [paint, seen] = [0, 0];
+    for (let i = 0.5; i < 16; i++)
+      for (let j = 0.5; j < 24; j++) {
+        const [u, v] = [(cell + i / 16) / 10, 1 - (1 - j / 24) * (1 - FIGURES_FROM / HEIGHT)];
+        const isPaint = at(Math.floor(u * WIDTH), Math.floor(v * HEIGHT), WORN) < 0.5;
+        if (isPaint) paint++;
+        for (const {
+          uv: [a, b, c],
+          corners,
+        } of faces) {
+          const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]);
+          const s = ((u - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (v - a[1])) / area;
+          const r = ((b[0] - a[0]) * (v - a[1]) - (u - a[0]) * (b[1] - a[1])) / area;
+          if (s < 0 || r < 0 || s + r > 1) continue;
+          const p = corners[0].clone().multiplyScalar(1 - s - r);
+          const front = inFront(p.addScaledVector(corners[1], s).addScaledVector(corners[2], r));
+          if (front?.finish?.emissive?.some((e) => e > 0)) isLit = true;
+          if (isPaint && front?.name === 'number') seen++;
+          break;
+        }
+      }
+    return seen / paint;
+  });
+  return { shares, isLit };
+}
+
+/**
+ * What is stencilled on a file, read off its UVs, a side at a time, and what its reader and a
+ * player see of it. Faces laid on the figures that share corners are one piece, a scrap on a patch
  * goes with the nearest, and the pieces that face one side are that side's number.
  */
 function register(file) {
   const { parts } = readGlb(file);
-  // Pixels a metre: a drone's figures are a metre tall and a carrier's eight.
-  let half = 0;
-  for (const { positions } of parts)
-    for (let i = 0; i < positions.length; i += 3) half = Math.max(half, Math.abs(positions[i]));
-  const ppm = Math.max(3, Math.round(240 / half));
   const marks = [];
   parts.forEach(({ positions, uv0 }, owner) => {
     for (let t = 0; t < positions.length / 9; t++) {
@@ -425,47 +481,25 @@ function register(file) {
     const cell = 0.1 / steep;
     const along = (p) => (flat(p)[0] * grow[0] + flat(p)[1] * grow[1]) / steep;
     const starts = new Map();
-    for (const { uv, middle } of list) {
-      const u = mean(uv.map(([v]) => v)) * 10;
-      const from = along(middle) - (u - Math.floor(u)) * cell;
+    for (const mark of list) {
+      const u = mean(mark.uv.map(([v]) => v)) * 10;
+      const from = along(mark.middle) - (u - Math.floor(u)) * cell;
       const known = [...starts.keys()].find((at) => Math.abs(at - from) < 0.3 * cell);
-      if (known === undefined) starts.set(from, Math.floor(u));
+      if (known === undefined) starts.set(from, { figure: Math.floor(u), faces: [mark] });
+      else starts.get(known).faces.push(mark);
     }
-    const text = [...starts].sort((a, b) => a[0] - b[0]).map(([, figure]) => figure);
-    // Seen as its reader sees it: that way up, and everything else over it.
-    const mine = new Set(list.map(({ owner, t }) => `${owner}:${t}`));
-    const turned = parts.flatMap(({ positions, ...rest }, owner) => {
-      const split = { number: [], rest: [] };
-      for (let t = 0; t < positions.length / 9; t++)
-        for (let k = 0; k < 3; k++) {
-          const [x, y, z] = positions.subarray(t * 9 + k * 3, t * 9 + k * 3 + 3);
-          split[mine.has(`${owner}:${t}`) ? 'number' : 'rest'].push(
-            ...(axis === 1 ? [x, y, z] : [sign * x, sign * z, -y])
-          );
-        }
-      return Object.entries(split)
-        .filter(([, p]) => p.length)
-        .map(([name, p]) => ({
-          ...rest,
-          name,
-          tris: p.length / 9,
-          positions: Float32Array.from(p),
-        }));
+    const figures = [...starts].sort((a, b) => a[0] - b[0]).map(([, one]) => one);
+    // Its reader looks square at it, and a player down on it from the side its reader stands on.
+    const right = new THREE.Vector3(sign, 0, 0);
+    const square = new THREE.Vector3().setComponent(axis, sign);
+    const pitch = (HOME_PITCH * Math.PI) / 180;
+    const home = new THREE.Vector3(0, Math.sin(pitch), sign * Math.cos(pitch));
+    const faces = figures.map((one) => one.faces);
+    out.set(side, {
+      text: figures.map(({ figure }) => figure).join(''),
+      reader: shown(parts, faces, right, square),
+      player: shown(parts, faces, right, home),
     });
-    const alone = topDown(
-      turned.filter(({ name }) => name === 'number'),
-      ppm
-    );
-    const whole = topDown(turned, ppm);
-    let [seen, all] = [0, 0];
-    alone.owner.forEach((o, i) => {
-      if (o < 0) return;
-      const x = Math.round((alone.min[0] - whole.min[0]) * ppm) + (i % alone.w);
-      const y = Math.round((alone.min[2] - whole.min[2]) * ppm) + Math.floor(i / alone.w);
-      all++;
-      if (turned[whole.owner[y * whole.w + x]]?.name === 'number') seen++;
-    });
-    out.set(side, { text: text.join(''), seen: seen / all });
   }
   return out;
 }
@@ -488,7 +522,13 @@ test('every model of the Consortium wears a number of its own, whole, and in pla
     assert.match(text, /^\d{3}$/, `${file} wears ${text}`);
     assert.equal(taken.get(text), undefined, `${file} and ${taken.get(text)} both wear ${text}`);
     taken.set(text, file);
-    for (const [side, { seen }] of sides)
-      assert.ok(seen > 0.9, `${file}: ${(100 * seen).toFixed(0)} % of its ${side} number is seen`);
+    for (const [side, { reader, player }] of sides) {
+      const [square, home] = [reader, player].map(({ shares }) =>
+        shares.map((share) => `${Math.round(100 * share)} %`).join(', ')
+      );
+      assert.ok(Math.min(...reader.shares) > 0.9, `${file}: ${square} of its ${side} number shows`);
+      assert.ok(Math.min(...player.shares) > 0.8, `${file}: ${home} of its ${side} number is met`);
+      assert.ok(!reader.isLit, `${file}: a lamp stands on its ${side} number`);
+    }
   }
 });

@@ -102,7 +102,7 @@ export function mixCoats(
   const bare = barePlate(finish, inks);
   const paint = hueOf(inks.ink).map((c) => c * levels.PAINT);
   const rust = hueOf(inks.rust).map((c) => c * levels.RUST);
-  const panel = [levels.PANEL, levels.PANEL, levels.PANEL];
+  const panel = barePlate(levels.FINISH[levels.PANEL]!, inks);
   const texels = width * height;
   for (let i = 0; i < texels; i++) {
     const figures = i >= figuresFrom * width;

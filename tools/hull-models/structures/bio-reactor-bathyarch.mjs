@@ -197,7 +197,7 @@ if (size.z > size.x)
   );
 
 // What it works with, and the number it is entered under (#2296).
-bathyarch.workingYellow(root, /^(boom_leg|rake_tine)/);
+bathyarch.workingYellow(root, /^(intake_boom|boom_leg|rake_)/);
 bathyarch.assetNumber(root, '017', {
   deck: { on: 'vessel_crown', at: [-3, 3.5], tall: 8 },
 });

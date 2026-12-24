@@ -29,7 +29,7 @@
  * lists them. Metre-true at 70 m along +X with no root scale, the hull axis
  * at y = 0: the bow head's face is the bow at +35 and the screw hub's after
  * face the stern at −35, 22.8 m across the drum's heads, and 24.0 m from
- * the lower rudder's foot to the top of the mast lamp. 102 parts, 2,472
+ * the lower rudder's foot to the top of the mast lamp. 102 parts, 2,710
  * triangles, six materials: `hull_black`, `oxide_rust`, `iron_grey`,
  * `hazard_amber`, `amber_lamp` and `amber_vent`. No accent is named: the
  * hull, the drum, the fins and the tanks are drawn to both sides, port at
@@ -442,7 +442,7 @@ metreTrue(root, L, { drawn: L });
 // What it works with, and the number it is entered under (#2296).
 bathyarch.workingYellow(root, /^(transducer_drum|drum_mast|drum_chock)/);
 bathyarch.assetNumber(root, '070', {
-  deck: { on: ['pressure_hull', 'crown_patch_1', 'crown_patch_3', 'crown_seam_2', 'crown_seam_3', 'crown_seam_4'], at: [-20.2, 0], tall: 5.6 },
+  deck: { on: ['pressure_hull', 'crown_patch_1', 'crown_patch_3', 'crown_seam_2', 'crown_seam_3'], at: [-20.2, 0], tall: 4.8 },
   flanks: { on: 'pressure_hull', at: [22.8, 0.3], tall: 5.4 },
 });
 

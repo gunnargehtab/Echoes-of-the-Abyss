@@ -28,7 +28,7 @@
  * y = 0: the rubbing strake's face is the bow at +60 and the pressure
  * hull's stern face the stern at −60, 58.0 m across the frame's two side
  * girders, and 35.0 m from the skeg's foot to the sail's cap. 301 parts,
- * 4,512 triangles, seven materials: `hull_black`, `oxide_rust`,
+ * 4,712 triangles, seven materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, `amber_lamp`, `amber_vent` and
  * `amber_flood`. Port is −z (#642).
  *
@@ -634,9 +634,8 @@ metreTrue(root, L, { drawn: L });
 // What it works with, and the number it is entered under (#2296).
 bathyarch.workingYellow(root, /^(frame_(girder|leg|brace)|barbette$|barrel$|hammer_)/);
 bathyarch.assetNumber(root, '124', {
-  deck: { on: ['pressure_hull', 'crown_patch_0', 'crown_seam_2'], at: [2.2, -0.2], tall: 6.6 },
-  starboard: { on: ['pressure_hull', 'flank_plate_s2'], at: [-48, 0], tall: 6 },
-  port: { on: ['pressure_hull', 'flank_plate_p2'], at: [-48, 0], tall: 6 },
+  deck: { on: ['pressure_hull', 'crown_patch_0', 'crown_seam_2'], at: [2.2, 0], tall: 6.6 },
+  flanks: { on: ['pressure_hull', 'flank_plate_±2'], at: [-36, 0.5], tall: 6 },
 });
 
 await exportGlb(root, 'derrick-bathyarch.glb', { trim: bathyarch.TRIM });

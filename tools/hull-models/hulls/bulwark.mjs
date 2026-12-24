@@ -33,7 +33,7 @@
  * axis at y = 0: the teeth's tips are the bow at +75 and the pressure
  * hull's stern face the stern at −75, 68.0 m across the plates on the two
  * walls' outboard faces, and 45.3 m from the skeg's foot to the sail's
- * cap. 331 parts, 4,984 triangles, seven materials: `hull_black`,
+ * cap. 331 parts, 5,076 triangles, seven materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`, `amber_lamp`
  * and `amber_vent`. No accent is named: the hull, the skirts, the citadel
  * and the turret are drawn to both sides, port at −z (#642). What differs
@@ -751,7 +751,7 @@ if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_bulwark: root scale ${k}
 bathyarch.workingYellow(root, /^(turret(_face)?$|barrel_|ram_tooth|skirt_stay)/);
 bathyarch.assetNumber(root, '150', {
   deck: { on: 'sail_cap', at: [-20, 0], tall: 6 },
-  flanks: { on: 'sail', at: [-21.2, 20.6], tall: 5.6 },
+  flanks: { on: 'skirt_wall_±', at: [-5, -4.4], tall: 5.2 },
 });
 
 // OCCLUSION (#1111): the first hull baked, the header's OCCLUSION paragraph.

@@ -377,7 +377,7 @@ metreTrue(root, L, { drawn: DRAWN });
 // What it works with, and the number it is entered under (#2296).
 bathyarch.workingYellow(root, /^crane_(rail|\w+_(leg|bridge|bridge_chord|trolley|hook)(_|$))/);
 bathyarch.assetNumber(root, '032', {
-  deck: { on: 'hall_roof_ridge', at: [-75.5, 0.7], tall: 27 },
+  deck: { on: ['hall_roof_ridge', 'ridge_seam_1', 'ridge_seam_2'], at: [-75.5, 0.7], tall: 27 },
 });
 
 await exportGlb(root, 'foundry-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

@@ -261,9 +261,9 @@ if (Math.abs(size.x - DRAWN) > 1e-3)
   );
 
 // What it works with, and the number it is entered under (#2296).
-bathyarch.workingYellow(root, /^(winch|capstan)/);
+bathyarch.workingYellow(root, /^(winch-drum|capstan)/);
 bathyarch.assetNumber(root, '018', {
-  deck: { on: ['deck-plate', 'patch-plate-1'], at: [16.3, -6.7], tall: 11 },
+  deck: { on: 'deck-plate', at: [13.5, -6.8], tall: 9 },
 });
 
 await exportGlb(root, 'baffle-barge-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

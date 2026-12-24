@@ -272,7 +272,9 @@ export const YARD_TRIM = { ...TRIM, fall: 'down' };
  * Paint what a model works with in the Consortium's yellow (#2296): the parts `gear` matches, which
  * are what lifts, digs, opens or fires on it. The paint is worn, and chipped to the steel at its
  * edges (coats.mjs). A part already in `hazard_amber` is a warning and wears the bars, unless
- * `gear` names it too: a hook or a gas bottle is yellow and warns of nothing.
+ * `gear` names it too: a hook or a gas bottle is yellow and warns of nothing. A part in a finish
+ * the sheet leaves bare is refused, since a lamp that is dark until its band is no gear
+ * (docs/models-plan.md §3.2 rule 2).
  */
 export function workingYellow(root, gear) {
   const parts = [];
@@ -280,7 +282,10 @@ export function workingYellow(root, gear) {
   root.traverse((o) => {
     if (!o.isMesh || o.material.emissive.getHex() !== 0) return;
     if (o.material.name === TRIM.bars) paint ??= o.material;
-    if (gear.test(o.name)) parts.push(o);
+    if (!gear.test(o.name)) return;
+    if (TRIM.untagged.includes(o.material.name))
+      throw new Error(`workingYellow: ${o.name} is ${o.material.name}, which takes no paint`);
+    parts.push(o);
   });
   if (parts.length === 0) throw new Error(`workingYellow: ${gear} names no part`);
   paint ??= ink.hazardAmber();
@@ -291,8 +296,9 @@ export function workingYellow(root, gear) {
  * Enter a model in the register (#2296): "everything is stencilled with an asset number"
  * (docs/factions.md). Three figures, on its back and, on a hull, on both flanks. A hull's is its
  * length in metres, near enough, and a yard's its length in tens of them, so a number says how
- * big the thing is; no two are alike (test/coats.test.mjs). Each place is `stencil`'s, and a
- * flank's part names take `±` for `s` to starboard and `p` to port.
+ * big the thing is; but the Bastion is 001, the first thing entered. No two are alike. Each place
+ * is `stencil`'s, and shows every figure to a player's camera with nothing lit on it
+ * (test/coats.test.mjs). A flank's part names take `±` for `s` to starboard and `p` to port.
  */
 export function assetNumber(root, text, { deck, flanks, starboard = flanks, port = flanks }) {
   if (deck) stencil(root, { text, side: 'deck', ...deck });
@@ -6300,10 +6306,10 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  * "The plan is full, but not a box"). A side, all at one height `y`:
  *
  * - `shoulder_<side>`, a block from `shoulder.z[0]`, inside the hull, out
- *   to 5 cm past the upper arm's outboard face, so the two share no plane
- *   (#2251), `shoulder.x` along the keel;
+ *   to the upper arm's outboard face, `shoulder.x` along the keel;
  * - `upper_arm_<side>`, a box girder `upper.w` wide whose inboard face
- *   stands `off` from the keel, from inside the shoulder aft to the elbow;
+ *   stands `off` from the keel, from the shoulder's after face, which it
+ *   ends on and so shares no plane with (#2251), to inside the elbow;
  * - `elbow_<side>`, a block across both girders at the after end, with
  *   `elbow_pin_<side>`, a drum on Y through it;
  * - `forearm_<side>`, a girder `fore.w` wide, `gap` outboard of the upper
@@ -6314,7 +6320,7 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  * - `arm_rest_<side>`, a bracket under both girders at `rest.x`, from
  *   `rest.z`, inside whatever carries it, to the forearm's outboard face.
  *
- * Every girder runs `lap` into the block it meets, and the rest is `sink`
+ * Every other girder runs `lap` into the block it meets, and the rest is `sink`
  * up into both girders. Returns `outer`, the forearm's outboard face off
  * the keel, for a script to measure the clearance from: off the widest
  * band or frame the arm lies beside, not off the bare drum.
@@ -6324,15 +6330,14 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
   const zUpper = off + upper.w / 2;
   const zFore = off + upper.w + gap + fore.w / 2;
   const outer = off + upper.w + gap + fore.w;
-  const past = off + upper.w + 0.05;
   bothSides((side, sgn) => {
     const [sAft, sFore] = shoulder.x;
-    add(root, `shoulder_${side}`, box(sFore - sAft, shoulder.h, past - shoulder.z[0]), block, [
+    add(root, `shoulder_${side}`, box(sFore - sAft, shoulder.h, off + upper.w - shoulder.z[0]), block, [
       (sAft + sFore) / 2,
       y,
-      (sgn * (shoulder.z[0] + past)) / 2,
+      (sgn * (shoulder.z[0] + off + upper.w)) / 2,
     ]);
-    const upFore = sAft + lap;
+    const upFore = sAft;
     const upAft = elbow.x - lap;
     add(root, `upper_arm_${side}`, box(upFore - upAft, upper.h, upper.w), girderMat, [(upFore + upAft) / 2, y, sgn * zUpper]);
     add(root, `elbow_${side}`, box(elbow.l, elbow.h, outer - off + 2 * elbow.over), joint, [

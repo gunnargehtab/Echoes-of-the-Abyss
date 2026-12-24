@@ -70,9 +70,12 @@ describe('a finish mixed from a sheet of coats', () => {
     const paint = wears(PAINTED, [1, 0, 0]);
     for (const [name, finish] of Object.entries(COATS.FINISH)) {
       assert.deepEqual(wears(finish, [1, 0, 0], at), paint, `${name}: the figure`);
-      const cell = light(wears(finish, [1, 0, 1], at));
+      const round = wears(finish, [1, 0, 1], at);
+      const cell = light(round);
       assert.equal(finish.PANELLED, name === 'iron_grey');
-      near(cell, finish.PANELLED ? COATS.PANEL : finish.LEVEL, 0.004, `${name}: round it`);
+      // The black plate's own tone, so a number that runs on to a pale patch shows no square there.
+      if (finish.PANELLED) assert.deepEqual(round, wears(BLACK, [1, 0, 1], at));
+      near(cell, (finish.PANELLED ? BLACK : finish).LEVEL, 0.004, `${name}: round it`);
       // Read at a glance: the figure is three times what it stands on, bar on worn yellow gear,
       // which no number is stencilled on.
       if (!finish.PAINTED) assert.ok(light(paint) > 3 * cell, `${name}: ${cell}`);

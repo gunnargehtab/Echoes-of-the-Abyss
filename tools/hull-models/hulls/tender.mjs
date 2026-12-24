@@ -24,7 +24,7 @@
  * Metre-true at 85 m along +X, the hull axis at y = 0: the bow's face is
  * the bow at +42.5 and the screw hubs' after faces the stern at −42.5,
  * 38.8 m from the frames' port edge to the stage's face, and 25.2 m from
- * the frames' foot to the derricks' heads. 203 parts, 3,264 triangles,
+ * the frames' foot to the derricks' heads. 203 parts, 3,472 triangles,
  * eight materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_lamp`, `amber_vent`, `amber_flood` and `amber_lamp_unlit`. Port is
  * −z (#642).
@@ -582,8 +582,8 @@ metreTrue(root, L, { drawn: L });
 bathyarch.workingYellow(root, /^(derrick_(mast|boom|step|head|hook)|stage_(kerb|knee)|gas_bottle)/);
 bathyarch.assetNumber(root, '085', {
   deck: { on: ['pressure_hull', 'crown_patch_1', 'crown_seam_0', 'crown_seam_1'], at: [23, -1.8], tall: 6.6 },
-  starboard: { on: ['pressure_hull', 'flank_plate_s1'], at: [-18.5, 0.6], tall: 5 },
-  port: { on: ['pressure_hull', 'flank_plate_p2'], at: [-18.5, 0.6], tall: 5 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s0'], at: [-0.5, 0.3], tall: 5 },
+  port: { on: ['pressure_hull', 'flank_plate_p1'], at: [-0.5, 0.3], tall: 5 },
 });
 
 await exportGlb(root, 'tender-bathyarch.glb', { trim: bathyarch.TRIM });

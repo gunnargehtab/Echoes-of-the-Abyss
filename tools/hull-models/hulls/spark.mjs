@@ -101,7 +101,7 @@
  * lamps' own intensity in the conn view. Under way `applyLiveGlow` scales
  * them by E(62) / E(40), 4.8.
  *
- * 61 parts, 1,120 triangles, six materials; the file spans x −10 .. 10,
+ * 61 parts, 1,218 triangles, six materials; the file spans x −10 .. 10,
  * z −3.5 .. 3.5 and y −3 .. 4.02, so the bake neither rescales nor rotates,
  * and meta.json carries no warnings.
  *

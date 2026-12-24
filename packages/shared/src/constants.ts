@@ -1133,8 +1133,9 @@ export const TRIM_SHEET = {
    * rank among its model's.
    *
    * Every level is a linear luminance in full light, and the sheet takes a quarter back. RUST and
-   * PAINT are the two that lie over a plate, and PANEL the black one a number stands on where its
-   * plate is pale. LIP is the rust at the edge of a chip, where half the paint is left.
+   * PAINT are the two that lie over a plate, and PANEL names the finish a number stands on where
+   * its own plate is pale: the black one, so a number that runs from black plate on to a pale
+   * patch stands on one tone. LIP is the rust at the edge of a chip, where half the paint is left.
    *
    * Fresh paint is held under a lamp at rest, since a lamp is a loudness: at 0.30 a silent
    * Harvester's paint matched its own dimmed lamps, and it read as a ship that had not gone dark.
@@ -1143,7 +1144,7 @@ export const TRIM_SHEET = {
     bathyarch: {
       RUST: 0.145,
       PAINT: 0.24,
-      PANEL: 0.047,
+      PANEL: 'hull_black',
       LIP: 0.48,
       FINISH: {
         iron_grey: { LEVEL: 0.2, INK: 0.45, STAIN: 0, RUST: 1, PAINTED: false, PANELLED: true },
@@ -1173,7 +1174,7 @@ export const TRIM_SHEET = {
 export interface NavyCoatLevels {
   readonly RUST: number;
   readonly PAINT: number;
-  readonly PANEL: number;
+  readonly PANEL: string;
   readonly LIP: number;
   readonly FINISH: Readonly<Record<string, CoatFinish>>;
 }
@@ -1189,7 +1190,7 @@ export interface CoatFinish {
   readonly RUST: number;
   /** Whether it is painted, but where the sheet's paint has worn off. */
   readonly PAINTED: boolean;
-  /** Whether a number on it stands on a black panel. */
+  /** Whether a number on it stands on a panel of `PANEL`'s plate and not on its own. */
   readonly PANELLED: boolean;
 }
 

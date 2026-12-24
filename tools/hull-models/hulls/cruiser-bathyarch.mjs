@@ -23,7 +23,7 @@
  * face is the bow at +65 and the two tunnels' after edges the stern at
  * −65, 32.8 m across the tunnels' outboard walls, 33.0 m over the
  * stencils on them, and 32.9 m from the keel skids' feet to the
- * hydrophones' heads. 176 parts, 2,760 triangles, six materials:
+ * hydrophones' heads. 176 parts, 2,876 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_lamp`
  * at 3.5 and `amber_vent` at the 3.516 the export burned at. No accent is
  * named: every pair is drawn to both sides, port at −z (#642).
@@ -412,7 +412,7 @@ bathyarch.deckHatches(root, { hatch: black, wheel: rust }, {
 metreTrue(root, L, { drawn: L });
 
 // What it works with, and the number it is entered under (#2296).
-bathyarch.workingYellow(root, /^(screw_tunnel_|tower_(fwd|aft)_(leg|platform))/);
+bathyarch.workingYellow(root, /^(rack_frame|screw_tunnel_|tower_(fwd|aft)_(leg|platform))/);
 bathyarch.assetNumber(root, '130', {
   deck: { on: 'sail_cap', at: [24.8, 0], tall: 4 },
   starboard: { on: ['pressure_hull', 'armor_s2'], at: [-4.2, 0.1], tall: 4.8 },

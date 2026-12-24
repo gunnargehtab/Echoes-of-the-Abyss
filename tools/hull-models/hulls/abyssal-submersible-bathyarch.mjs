@@ -22,18 +22,18 @@
  * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
  * after face the stern at −47.5, 30.4 m across the claws' tips, and
  * 37.3 m from the skids' feet to the periscope's head. 140 parts and two
- * point lights, 3,140 triangles, four materials: `hull_black`,
- * `oxide_rust`, `iron_grey` and `amber_lamp` at the 2.6 the export burned
- * at. No accent is named: every pair is drawn to both sides, port at −z
- * (#642). The lamps and the parts the export named keep their hyphens;
- * the parts the navy's builders name have underscores.
+ * point lights, 3,378 triangles, five materials: `hull_black`,
+ * `oxide_rust`, `iron_grey`, `hazard_amber` and `amber_lamp` at the 2.6
+ * the export burned at. No accent is named: every pair is drawn to both
+ * sides, port at −z (#642). The lamps and the parts the export named keep
+ * their hyphens; the parts the navy's builders name have underscores.
  *
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * the manipulators, one folded on each bow quarter (`foldedManipulators`).
  * Measured off the model:
  *
  * - `shoulder_s` and `_p`: an oxide block 3.4 m long on the forward end
- *   frame, from 8.4 m off the keel, inside the frame, to 12.95 m.
+ *   frame, from 8.4 m off the keel, inside the frame, to 12.9 m.
  * - `upper_arm_*`: a grey box girder 2.2 m wide from the shoulder 14.6 m
  *   aft to the elbow, its inboard face 10.7 m off the keel: 1.2 m off
  *   the drum's flank and clear of the end frame.
@@ -421,7 +421,7 @@ metreTrue(root, L, { drawn: L });
 // What it works with, and the number it is entered under (#2296).
 bathyarch.workingYellow(root, /^(upper_arm|forearm|elbow|claw)/);
 bathyarch.assetNumber(root, '095', {
-  deck: { on: ['pressure_hull', 'crown-pad-1'], at: [19.3, 0.5], tall: 4.4 },
+  deck: { on: ['pressure_hull', 'patch-1'], at: [19, 4], tall: 4.2 },
   flanks: { on: 'pressure_hull', at: [-19.7, 2.5], tall: 4.4 },
 });
 
