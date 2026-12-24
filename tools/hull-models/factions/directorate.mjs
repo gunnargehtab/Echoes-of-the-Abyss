@@ -5998,12 +5998,17 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
           `astern of the lip at ${ahead.lipX.toFixed(2)}, with open water between. Lengthen ` +
           `one of the two (\`sx\`) or bring their stations together`
       );
-    if (fore > ahead.holdX + 1e-9 || lap >= 2 * sx)
+    if (lap >= 2 * sx)
+      throw new Error(
+        `lappedShell: ${laps} — it lies wholly under it: its own lip at x = ${aft.toFixed(2)} is ` +
+          `no further aft than the one ahead, at ${ahead.lipX.toFixed(2)}. Move the two apart`
+      );
+    if (fore > ahead.holdX + 1e-9)
       throw new Error(
         `lappedShell: ${laps} — its fore end at x = ${fore.toFixed(2)} stands ${lap.toFixed(2)} m ` +
           `ahead of the lip at ${ahead.lipX.toFixed(2)}, past x = ${ahead.holdX.toFixed(2)}, where ` +
-          `${ahead.name} is still drawing out of its own fore end. Shorten ${name} (\`sx\`), ` +
-          `lengthen ${ahead.name}, or move the two apart`
+          `${ahead.name} is still drawing out of its own fore end. Shorten ${name} (\`sx\`) or ` +
+          `move the two apart, by ${(fore - ahead.holdX).toFixed(2)} m between them`
       );
     const at = lap / (2 * sx);
     const [f, g] = [flare(at), grow(at)];
@@ -6021,7 +6026,8 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
         `lappedShell: ${laps} — to come out under that lip it would start ` +
           `${(2 * Math.max(0, b0)).toFixed(2)} m wide and ${Math.max(0, h0).toFixed(2)} m tall, for ` +
           `${(2 * b1).toFixed(2)} m and ${h1.toFixed(2)} m at its own lip ${(2 * sx - lap).toFixed(2)} m ` +
-          `on. Shorten the ${lap.toFixed(2)} m it lies under ${ahead.name}, or draw ${name} ` +
+          `on, and it may start at ${Math.round(100 * LAP_LEAST)} % of that or more. Shorten the ` +
+          `${lap.toFixed(2)} m it lies under ${ahead.name}, or draw ${name} ` +
           `nearer ${ahead.name}'s size`
       );
   }
@@ -6082,8 +6088,8 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
  *
  * `across` is its own count of facets from corner to corner, odd, in place
  * of the rule's. A shield's fore edge is the hull's bow in plan, one curve
- * 105.9 m round on the Thurible, and at the rule's ceiling of fifteen it is
- * cut in straights of 3.6 to 17.6 m, which the ribs of the navy's surface
+ * 105.9 m round on the Thurible, and at the rule's ceiling of fifteen it would
+ * be cut in straights of up to 12.6 m, which the ribs of the navy's surface
  * run off the end of. A body plate's edges are short and stay on the rule.
  * Block 2c records the exception.
  *
@@ -6391,13 +6397,18 @@ export function lappedShell(opts) {
    */
   const rim = (x, at, plate = over(x, 0)?.plate ?? null) =>
     plate === null ? 0 : at === undefined ? half(x, plate) : flank(x, at, plate);
-  /** Whether a point is inside the shell: within any one plate's solid. */
+  /**
+   * Whether a point is inside the shell: within any one plate's solid. The ray
+   * up from it stands a hair off the point, by two amounts no station shares,
+   * since on a plate's own station it would meet an edge two faces share and
+   * count it twice.
+   */
   const inside = (x, at, z) =>
     shapes.some((shape) => {
       let crossings = 0;
       for (const { v } of shape.faces) {
         const corners = v.map((id) => shape.points[id].p);
-        const w = weights(corners, 0, 2, x, z);
+        const w = weights(corners, 0, 2, x + 1.37e-5, z + 2.11e-5);
         if (w && w[0] * corners[0][1] + w[1] * corners[1][1] + w[2] * corners[2][1] > at) crossings++;
       }
       return crossings % 2 === 1;

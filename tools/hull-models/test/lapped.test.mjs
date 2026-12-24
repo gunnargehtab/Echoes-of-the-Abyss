@@ -8,11 +8,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { THREE } from '../kit.mjs';
 import { beamAt, isClosed, readGlb, sceneParts, topAt, topDown, windingFault } from '../glb.mjs';
 import {
+  LAPPED,
   crescentShield,
   cut,
   lappedPlates,
@@ -136,6 +137,25 @@ test('a hull whose plates do not lap is refused, and told so', () => {
   assert.doesNotThrow(() => lappedShell({ segments: BODY, cut: cut() }));
 });
 
+test('a refusal gives a remedy that works', () => {
+  // The plate astern starts too far forward under the head: the message says by how much.
+  const [body, head] = [
+    [4, 9, 6, 14],
+    [12, 6, 6, 13],
+  ];
+  const build = (first) => lappedShell({ segments: [first, head], cut: cut() });
+  let said = '';
+  assert.throws(
+    () => build(body),
+    ({ message }) => Boolean((said = message))
+  );
+  const by = Number(said.match(/apart, by ([\d.]+) m/)?.[1]);
+  assert.ok(by > 0, said);
+  assert.doesNotThrow(() => build([body[0] - by - 0.01, ...body.slice(1)]), 'moved apart');
+  assert.doesNotThrow(() => build([body[0], body[1] - by - 0.01, 6, 14]), 'shortened');
+  assert.doesNotMatch(said, /lengthen/i, 'a longer head starts further forward, and is worse');
+});
+
 test('a lifted series lifts its shield with it', () => {
   const segments = [...BODY.slice(0, 4), crescentShield(SHIELD)];
   const [low, high] = [0, 2.6].map((y) => build({ segments, y }).shell);
@@ -184,6 +204,17 @@ test('what a fitting is seated by is the shell as cut, lips included', () => {
         assert.ok(Math.abs(shell.flank(x, y) - drawn) < 1e-3, `flank at (${x}, ${y})`);
       }
     assert.ok(read > 500);
+    // And what a root is buried in, on the plates' own stations and off them alike.
+    for (const shape of shell.shapes)
+      for (const { p } of shape.points)
+        for (const off of [0, 0.013]) {
+          const [x, z] = [p[0] - off, 0.6 * p[2]];
+          const top = shell.crown(x, z);
+          // At the point of the nose the shell has no thickness to be inside of.
+          if (top === -Infinity || x > 29.5) continue;
+          assert.ok(!shell.inside(x, top + 0.01, z), `over the crown at (${x}, ${z})`);
+          assert.ok(shell.inside(x, top - 0.01, z), `just under the crown at (${x}, ${z})`);
+        }
   }
 });
 
@@ -244,6 +275,17 @@ test('a rule lays a lone point where it fits, though a rank of three would not',
   const laid = root.getObjectByName('photophore_s0').position.x;
   // A mark stands off a sloped plate along its normal, a centimetre here; a berth steps by ten.
   assert.ok(Math.abs(laid - x) < 0.05, `moved ${(laid - x).toFixed(2)} m`);
+});
+
+test('the proportions the doc prints are the ones a plate is drawn at', () => {
+  const doc = readFileSync(new URL('../../../docs/asset-prompts-3d.md', import.meta.url), 'utf8');
+  const from = doc.indexOf("### The Directorate's lapped shells");
+  assert.ok(from >= 0, 'no section for the lapped shells');
+  const section = doc.slice(from, doc.indexOf('\n### ', from + 1));
+  const rows = [...section.matchAll(/^\| [^|]+ \| `(\w+)` \| ([\d.]+) \|$/gm)];
+  assert.deepEqual(Object.fromEntries(rows.map(([, name, value]) => [name, Number(value)])), {
+    ...LAPPED,
+  });
 });
 
 /** The shipped hulls that wear the plate, one more with each of #2269 to #2271. */

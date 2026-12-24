@@ -769,6 +769,52 @@ What it changed in this file, settled with the acceptance:
 
 The eight structures keep the finish they had.
 
+### The Directorate's lapped shells — in development (#2268)
+
+*In development
+([#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268)). The shape is the
+one the owner picked on 23 December 2026 from three mock-ups of the Thurible
+([issue-2248](screenshots/issue-2248/README.md), [step 2](screenshots/issue-2248/step-2/README.md)). No frame of it is accepted, and every number
+is TUNABLE.*
+
+The navy's plates were spheres in a row (`tergites`), so a body read as beads. A lapped plate
+comes out narrow from under the plate ahead, flares to a lip that stands over the plate astern,
+and draws its two after corners out to points. So every join is a waist in the plan and a shadow
+from any camera, which is what the silhouette law has always asked for
+([factions.md](factions.md#the-directorate-overlapping-segments-reaching-forward)).
+
+- **One builder draws it** (`tools/hull-models/factions/directorate.mjs`, `lappedShell` and
+  `lappedPlates`). A hull hands over a table of stations and asks the shell back how high it
+  stands and how wide, and both are read off the facets as cut, so what is seated by them meets
+  the shell. A plate is fitted under the lip ahead whatever the two sizes, since most of the
+  navy's hulls are widest amidships behind a smaller head, and one that does not lap is refused.
+- **A plate is one closed solid.** From low, from astern and from underneath, what shows under a
+  lip is a dark face. The builder refuses a plate with an open edge.
+- **The pale edge is the plate's own after band.** Nothing can bury it, as step 1's lips were
+  buried on four hulls.
+- **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or
+  moved to the nearest clear station where a rule laid it.
+- **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
+  black shell's colour with no ribs, matte at 0.75, since at the shell's 0.5 the flat rim flashed
+  white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
+  stays square behind a scoop.
+
+| What | Name in `LAPPED` | Value |
+| --- | --- | --- |
+| Half-beam a plate comes out at, of its lip's | `tuck` | 0.66 |
+| Crown's height there, of its lip's | `low` | 0.75 |
+| How far aft a corner is drawn, of the half-beam | `spur` | 0.2 |
+| The pale lip, of the length | `lip` | 0.075 |
+| The dark neck, of the length | `neck` | 0.2 |
+| The underside's depth, of the crown's height | `belly` | 0.62 |
+| The raised axis, of the crown's height | `crest` | 0.16 |
+| A foremost plate's prow, of its length | `nose` | 0.55 |
+
+**Who wears it.** The Thurible, the pilot. The other thirteen follow in
+[#2269](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2269),
+[#2270](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2270) and
+[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271).
+
 ### One name, one value — held since #888
 
 Until #888 the approved binaries broke rule 3 nineteen times inside their own navies: four

@@ -5,7 +5,8 @@
 last, and picked the third: "Lapped shells. 2's finish, and all 14 hulls reshaped". It is
 built in two steps, the finish on every hull and then the shapes, so there are two targets.
 
-Step 1, the finish, is built and accepted: [step-1](step-1/README.md).
+Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, is under
+way a hull at a time: [step-2](step-2/README.md).
 
 ## The targets
 
@@ -45,7 +46,7 @@ What does not:
   The other thirteen hulls keep their own plans, claws and instruments. The plate that laps
   is what they share.
 - **The mock-up's loose ends.** It has had no contact sweep and no hull review. It draws
-  9,530 triangles where today's Thurible draws 4,810, and one port light lies mostly under a
+  9,530 triangles where today's Thurible draws 5,098, and one port light lies mostly under a
   lip.
 
 The pale edge is a new finish, outside the navy's four colours. The call said so, and offered

@@ -91,7 +91,7 @@
  *   its after edge from point to point, 1 m wide, at x = +8 on the keel:
  *   the corners reach 14.5 m aft of that, past the first join and the
  *   second. Its underside is 4.4 m deep on the keel and full: 3.3 m deep
- *   at the claws' roots and 1.5 m or more 2 m inside the rim, which is
+ *   at the claws' roots and 1.4 m or more 2 m inside the rim, which is
  *   what the claws, the rostrum and the fore limbs root in.
  * - **Five plates behind it**, `tergite_4..0`, black and violet turn
  *   about: 12.2, 12.4, 12.2, 11.8 and 11.4 m from fore end to lip on the
@@ -127,7 +127,7 @@
  *   inside the shell's flank at that height (`limbs`, `SHELL.flank`). The
  *   first three root under the shield, the third under a swept corner,
  *   and stand out from under its brim; the last two root in plates 3 and
- *   2, and lie mostly under the drawn corners of the plates ahead.
+ *   2, and about 60 % of each shows from above, the rest under its plate.
  * - **A ribbed keel**: a black spar 65 m long from x = +27 to −38, 5.3 m
  *   across from above and 6.7 m deep at its fore end, its top inside every
  *   plate's belly, with seven steel ribs round it, the lowest at −8.0.
@@ -148,7 +148,7 @@
  * three limbs a side standing 4 m clear; the nearest plan a hull of its
  * own navy. The same command reads which hull that is, live. Of the five
  * limbs drawn, the three under the shield stand 5.6 to 6.4 m clear, and
- * the last two 2.4 and 1.0 m, short of the corners beside them. The
+ * the last two about 2.4 m in the notch and 1 m past the corner there. The
  * measure takes a lapped shell as body out to its drawn corners.
  *
  * WHAT MOVED from the mock-up's numbers, and why:
@@ -287,8 +287,8 @@ const SHELL = directorate.lappedShell({
   segments: [...SEGMENTS, directorate.crescentShield(SHIELD)],
   cut,
 });
-/** Where the shell's crown is at `(x, z)`, lips included, and its flank at `(x, y)`. */
-const { crown, flank: rim } = SHELL;
+/** Where the shell's crown is at `(x, z)`, lips included. */
+const { crown } = SHELL;
 
 const { violet, black, horn, steel, brim } = directorate.hullSkins();
 const LIGHT = directorate.pointRank({ size: 1.4, shell: SHELL, across: ['photophore_p0'] });
