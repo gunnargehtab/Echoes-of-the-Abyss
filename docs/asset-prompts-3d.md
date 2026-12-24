@@ -792,13 +792,16 @@ from any camera, which is what the silhouette law has always asked for
   buried on four hulls. Every plate has one, the last of a tail and the Succentor's five deck
   plates with it: without, the deck read from low as one long hull.
 - **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or
-  moved to the nearest clear station where a rule laid it. A spine, a corner or a fitting that
-  hid one from the target's cameras was moved off it.
-- **Lapping puts no head in front of a searchlight that was clear.** A plate is flatter than its
+  moved to the nearest clear station where a rule laid it. No mark is lost from the home camera:
+  a spine, a corner or a fitting that hid one was moved off it. From low, six on far flanks went
+  behind a plate, a dome or a hopper, and the fleet shows as much of its light as it did
+  ([marks.mjs](screenshots/issue-2248/step-2/marks.mjs)).
+- **Lapping costs a hull 16 points of its own searchlight at most.** A plate is flatter than its
   sphere, so a lamp close behind a head loses its beam to it, as the Lure's and the Succentor's
-  did at first. No hull loses 20 points more of its beam than it did in spheres
-  ([own-plate.md](screenshots/issue-2185/own-plate.md)). Five lost most of theirs then and still
-  do: the Precentor, the Treble, the Dredge, the Chorister and the Light Scout.
+  did at first. The Verger lost the most, 16 % of its beam for none, past the 2 m the game leaves
+  out ([step 2's table](screenshots/issue-2248/step-2/README.md)). Five hulls lost most of theirs
+  in spheres and still do: the Precentor, the Treble, the Dredge, the Chorister and the Light
+  Scout.
 - **A hull keeps what tells it:** its length, its claws, booms, domes, fans and berths, its
   lamps by name, count and strength, and the light they show from above to within 4 %. And it
   keeps its size to the eye. A plate is as tall and as wide as its sphere at the lip alone, so

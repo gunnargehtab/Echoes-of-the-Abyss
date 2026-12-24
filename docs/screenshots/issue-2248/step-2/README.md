@@ -132,8 +132,9 @@ alone:
 - **The Verger's hatches and the Dredge's hopper moved** so that their lights show, and the Verger's
   limbs hang lower.
 - **The Precentor's listening dome is 8.1 m across for 9.7,** as wide as its plate can bed. It counts
-  three waists and three limbs a side for four of each, as the law asks: a lapped head needs no nose
-  collar, and the after limb stands 3.4 m clear beside a wider plate, where a limb is counted from 4.
+  three waists for five and three limbs a side for four, and the law asks three of each: a lapped head
+  needs no nose collar, and the after limb stands 3.4 m clear beside a wider plate, where a limb is
+  counted from 4.
 - **The Light Scout is 11.2 m in beam for 10.3.** Its share of its length stays under the Corvette's, by
   3 % where it was 7.
 - **The Submersible has ten shoulder spines and the Succentor four on its tail,** which hold their panels
@@ -148,6 +149,11 @@ alone:
   Succentor's deck. Each stands where a plate's buried fore end is seen almost edge on. This rasteriser
   places a triangle to a sixteenth of a pixel, where a GTX 1070 should place it to a 256th, so they
   should not show there.
+- **Seven marks behind the hull from the lower cameras.** The home camera loses none, and the fleet's
+  lit parts show as much as they did from all three: 89 % for 88 there, 65 % from low and 60 % from
+  abeam ([marks.mjs](marks.mjs)). But from low a mark on the far flank went behind a plate, a dome or a
+  hopper on each of six hulls, the Precentor, the Submersible, the Lure, the Dredge, the Thurible and
+  the Succentor, and from abeam another did on the Thurible.
 - **Eight structures in spheres,** until [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
 - **The last two limb pairs stand short of the corners ahead of them,** as in the target, so three
   pairs of the five are clear of the hull by the silhouette law's 4 m.
