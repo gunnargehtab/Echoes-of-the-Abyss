@@ -80,8 +80,8 @@ The flight's four escorts and the two tenders are Commune hulls, so they wear th
 mission's own laminate. The look the owner accepted there has one rule this could have broken: no
 part of the arch may outshine the escorts
 ([sorrowgate-arch-study.md](../../../sorrowgate-arch-study.md) §11). It holds, by half the margin
-it had. By that study's own capture, the arch's brightest window reads 28.21 against the escorts'
-30.81, where it read 28.58 against 33.59:
+it had. By that study's own capture, the arch's brightest window reads 28.13 against the escorts'
+30.68, where it read 28.58 against 33.59:
 
 ```bash
 VIEW_W=1920 VIEW_H=1080 SPAN_Z=45 SPAN_Y=290.95 SHOTS=H@30 TAG=a-H-on \
@@ -98,7 +98,7 @@ more:
 | Build | Hulls: views that burn, of 360 | Yards, of 144 | Worst view |
 | --- | --- | --- | --- |
 | `main` at `e7e58db8a`, with the same models | 32, on 18 of 20 | 6, on 3 of 8 | 1,316 px, the Sower |
-| This step | 0 | 0 | 4 px, the Verger |
+| This step | 0 | 0 | 9 px, the Runner and the Foundry |
 
 ![Three hulls and a yard with every lamp out: today's glare in each, the built ones with none](lamps-out.jpg)
 

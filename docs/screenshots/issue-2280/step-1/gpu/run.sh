@@ -6,6 +6,7 @@
 #   fleet-{low,high}-{before,after}    ../frames.mjs: Home, Close and Survey, HUD on
 #   roster-{low,high}-{before,after}   the same module's twenty hulls, over ../staging.patch
 #   yards-{low,high}-{before,after}    the same module's eight yards, and their target's camera
+#   astern-{before,after}              three of them from astern, where a pod's zones close
 #   target-{before,after}              the same module's target cameras, one in deep water
 #   quiet-{before,after}               quiet.mjs: a silent Corvette beside a pinging Light Scout
 #   clip                               the swing on the merged tree, 240 stills
@@ -88,6 +89,8 @@ for tree in before after; do
     run yards-$q-$tree "$ref" staging.patch QUALITY=$q \
       node "$STEPS/frames.mjs" yards "$OUT/yards-$q-$tree"
   done
+  run astern-$tree "$ref" staging.patch YAW=-90 PITCH=30 \
+    node "$STEPS/frames.mjs" yards "$OUT/astern-$tree" SentinelTurret SporeVeil VentTap
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
   run quiet-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 1 \
