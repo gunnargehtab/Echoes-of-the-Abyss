@@ -83,13 +83,14 @@
  *   `tergite_shade_i`, black, the neck that comes out from under the lip
  *   ahead, the wall under its own lip and its belly.
  * - **The bellies.** A pressure hull is round in section, so each plate
- *   is about as deep under the rims as it is tall over them: 8.1, 13.7,
- *   15.2, 15.2, 14.35 and 8.2 m, bow to stern. Under the three after bay
- *   plates the belly holds that depth from the lip all the way forward
- *   (`lappedShell` `trough`), and under the forward one half way to it,
- *   so the underside is one trough that steps at each join. With bellies
- *   that rose with their crowns it was saw-toothed, and the keel and the
- *   tanks were swallowed at every lip.
+ *   is about as deep under the rims as it is tall over them: 9.0, 14.3,
+ *   15.2, 15.2, 14.35 and 8.2 m, bow to stern. The three after bay plates
+ *   hold part of that depth forward of the lip (`lappedShell` `trough`),
+ *   0.45, 0.7 and all of it, bow to stern: as much as still comes out
+ *   from under the belly ahead. So the underside is nearly one trough
+ *   that steps at each join. With bellies that rose with their crowns it
+ *   was saw-toothed, and the keel and the tanks were swallowed at every
+ *   lip.
  * - **The listening dome**, violet: 10.8 m long and 10.9 m across as cut,
  *   centred on the keel at x = +17.6 on the forward bay plate, its top
  *   11.1 m above the rims and 2.0 m over the plate's crown under its
@@ -104,7 +105,7 @@
  *   6.0 m across at (+3.5, −5.5) on plate 3, its top 1.0 m over the
  *   plate, its widest ring 0.5 to 3.4 m under the shell.
  * - **Five dorsal spines**, black, five-sided, raked 0.35 rad forward,
- *   alternating sides down the hull: 5 m at (+29.5, +3) on the head, 8 m
+ *   on alternate sides from the stern to plate 3: 5 m at (+29.5, +3) on the head, 8 m
  *   at (+7.2, +4) on plate 3, 8 m at (−8, −3) on plate 2, 7 m at (−22.3,
  *   +4) on plate 1 and 5 m at (−37.5, −3) on the stern plate. The tallest
  *   tip is 17.6 m above the rims.
@@ -114,7 +115,8 @@
  *   forward bay plate (`spineRank`). Their stations along each plate are
  *   typed a spine at a time, so that every dorsal and shoulder spine
  *   stands 4 m or more along the hull from every light on its own side,
- *   a hatch's rim counted from its nearer edge.
+ *   a hatch's rim counted from its nearer edge, but for
+ *   `shoulder_spine_1`, 2.4 m from `hatch_s0`'s.
  * - **Four hatches**, `hatch_s0`, `hatch_p1`, `hatch_s2` and `hatch_p3`,
  *   numbered from the stern, one on each bay plate 4.2 m ahead of its lip
  *   (x = −30.8, −15.8, −0.8 and +14.2), alternating sides from starboard,
@@ -133,8 +135,8 @@
  *   touches a hatch (`contacts.mjs`). Each is 13.6 m long, five sides on
  *   radii of 1.35 and 0.8 m, level 6 m under the rims, which is under the
  *   hatches' feet, and square to the hull, its root 2.2 m inside the
- *   flank at that height (`limbs`). The tips are 23.25, 26.1, 25.1 and
- *   22.2 m off the keel, stern to bow.
+ *   flank at that height (`limbs`). The tips are 23.25, 25.95, 24.7 and
+ *   21.7 m off the keel, stern to bow.
  * - **The keel**: a black eleven-sided spar 44 m long from x = −31 to
  *   +13, 6.0 m across from above and 7.5 m deep, its underside at −17.8,
  *   2.6 m under the amidships bellies. Its fore end is raked: the
@@ -143,8 +145,9 @@
  * - **Two ballast tanks**, steel capsules 5.5 m across either side of the
  *   keel, 10.4 to 15.8 m below the rims: the starboard 35.6 m long from
  *   x = −27.8 to +7.8, the port 31.6 m from −19.8 to +11.8. Each is
- *   bedded in the bellies all along, 0.8 m of its top or more, and hangs
- *   1.5 m under them amidships.
+ *   bedded in the bellies all along, 0.8 m of the starboard one's top or
+ *   more and 0.3 m of the port one's, and hangs 1.5 m under them
+ *   amidships.
  * - **The ducted drive**: a violet duct 12.9 m across over the last 10 m
  *   of the hull, a black hub and three steel vanes inside it, as the
  *   model before had it. Its fore end is 3 m inside the stern plate's
@@ -177,12 +180,13 @@
  *   is drawn.
  * - **A notch counts from a tenth of the widest body beam.** The join
  *   behind the head is no waist and need not be: the forward bay plate
- *   is as wide as the head's lip, 11.3 m of half-beam, where the head's
- *   corners end. The join ahead of the stern plate is outside the middle
+ *   is 11.3 m of half-beam where the head's corners end, and the head's
+ *   lip 12 m. The join ahead of the stern plate is outside the middle
  *   70 % of the length. So the block's "a waist at each of the three
  *   joins between the bay plates" is those three and no more.
  * - **A hatch's collar is body, and takes the mirror with it**: 0.92
- *   with four lugs on alternate sides, where the plates alone read 0.94.
+ *   with four lugs on alternate sides, where the hull without them reads
+ *   0.98.
  * - **A limb is read from the body nearest its tip**, and a collar is
  *   body. The limbs are 13.6 m long and square to the hull for that: at
  *   10 m and swept 0.22 rad forward, the two a side that stand ahead of a
@@ -320,10 +324,10 @@ const cut = directorate.cut();
 const PLATES = [
   [-32.5, -43, 12.5, 8.2, { tuck: 0.6, early: 0.8, belly: 1 }],
   [-17.5, -35, 18, 12, { belly: 1.2, trough: 1 }],
-  [-2.5, -20, 22, 14.5, { tuck: 0.66, spur: 0.12, belly: 1.05, trough: 1 }],
-  [12.5, -5, 22, 14.5, { tuck: 0.6, spur: 0.15, belly: 1.05, trough: 1 }],
-  [26.5, 10, 19, 12.5, { early: 1.3, spur: 0.15, belly: 1.1, trough: 0.5 }],
-  [36.6, 24, 12, 9, { tuck: 0.8, nose: 0.42 }],
+  [-2.5, -20, 22, 14.5, { tuck: 0.66, spur: 0.12, belly: 1.05, trough: 0.7 }],
+  [12.5, -5, 22, 14.5, { tuck: 0.6, spur: 0.15, belly: 1.05, trough: 0.45 }],
+  [26.5, 10, 19, 12.5, { early: 1.3, spur: 0.15, belly: 1.15 }],
+  [36.6, 24, 12, 9, { tuck: 0.8, nose: 0.42, belly: 1 }],
 ];
 /** The same as `lappedShell` takes a plate: its middle, half-length, height and half-beam at the lip. */
 const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
@@ -395,7 +399,7 @@ directorate.listeningDome(root, { red: violet, violet, black, crimson }, {
   cut,
 });
 
-// Four dorsal spines on the four aft plates, alternating sides, numbered
+// Five dorsal spines, one on each plate but the forward bay's, numbered
 // from the stern, raked 0.35 forward and cut five-sided, each with its base
 // a metre into the shell. `dorsalSpines` refuses a mirrored pair; this rank
 // never offers one.
@@ -406,8 +410,8 @@ directorate.dorsalSpines(root, black, {
   rake: -0.35,
 });
 
-// Eight shoulder spines on the four aft plates (#919, the panel pass): a
-// pair a plate, six and five tenths of the half-beam out by turns, the port
+// Nine shoulder spines (#919, the panel pass): one to starboard on the
+// forward bay plate, and on the four aft plates a pair a plate, six and five tenths of the half-beam out by turns, the port
 // one aft of the starboard, the port the longer by a metre, so no pair
 // mirrors; each seated on its plate's open back (`spineRank`; kit.mjs `seat`).
 directorate.spineRank(root, {
@@ -449,7 +453,7 @@ directorate.pressureHatches(root, { collar: steel, door: unlit, rim: crimson, bl
 });
 
 // The limb ranks: four a side, a pair on each bay plate, rooted `LIMB.dx`
-// ahead of the bay, which is clear of the hatch collar there. `limbs` takes
+// ahead of its plate's lip, which is clear of the hatch collar there. `limbs` takes
 // a limb's centre and asks the flank half a length back along the fold, so
 // each centre is set that far ahead of its root.
 const LIMB = { length: 13.6, fold: 0, dx: 9.2, y: -6 };

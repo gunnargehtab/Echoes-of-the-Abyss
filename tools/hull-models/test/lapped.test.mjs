@@ -60,6 +60,20 @@ function solid(parts, plate) {
   return { ...own[0], name: `tergite_${plate}`, positions };
 }
 
+/** The heights a solid's faces cross the keel at, at a station. */
+function reach({ positions: v }, x) {
+  const at = [];
+  for (let i = 0; i < v.length; i += 9)
+    for (let e = 0; e < 3; e++) {
+      const [a, b] = [i + 3 * e, i + 3 * ((e + 1) % 3)];
+      if ((v[a] - x) * (v[b] - x) >= 0) continue;
+      const f = (x - v[a]) / (v[b] - v[a]);
+      if (Math.abs(v[a + 2] + f * (v[b + 2] - v[a + 2])) < 1.5)
+        at.push(v[a + 1] + f * (v[b + 1] - v[a + 1]));
+    }
+  return at;
+}
+
 test('every lip stands over the plate astern of it, from the keel to where that plate ends', () => {
   for (const segments of [BODY, CRAFT, SPINDLE]) {
     const { shell, parts } = build({ segments });
@@ -116,6 +130,8 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
     'no pale lip': { segments: BODY, lip: 0 },
     'no neck': { segments: BODY, neck: 0 },
     'lifted and renumbered': { segments: BODY, y: 2.6, first: 3 },
+    'a belly that keeps its depth': { segments: BODY, trough: 1 },
+    'a deck, near the height of the plate ahead': { segments: BODY, fit: 0.97, low: 0.97 },
     'a tail that widens at once': { segments: [[...BODY[0], { early: 0.7 }], ...BODY.slice(1)] },
   };
   for (const [name, opts] of Object.entries(sets)) {
@@ -135,6 +151,22 @@ test('a hull whose plates do not lap is refused, and told so', () => {
   refused([stern, fore, head], 'open water between two plates');
   refused([...BODY.slice(0, 4), [15, 2, 7, 16]], 'a head the plate astern stands out ahead of');
   assert.doesNotThrow(() => lappedShell({ segments: BODY, cut: cut() }));
+});
+
+test('a plate laps underneath too, or is refused (#2270)', () => {
+  // Deeper than the plate ahead, its fore wall would hang in the open and face the bow.
+  const deep = (own) => () => lappedShell({ segments: SPINDLE, cut: cut(), ...own });
+  assert.throws(deep({ trough: 1 }), /tergite_\d does not lap under tergite_\d underneath/);
+  assert.doesNotThrow(deep({ trough: 0 }));
+  for (const opts of [{ segments: BODY, trough: 1 }, { segments: SPINDLE }]) {
+    const { shell, parts } = build(opts);
+    for (const { plate, aft } of shell.plates.slice(0, -1)) {
+      const [fore, ahead] = [shell.plates[plate].fore, shell.plates[plate + 1]];
+      assert.ok(aft < fore && ahead.plate === plate + 1);
+      const under = (k) => Math.min(...reach(solid(parts, k), fore - 0.01));
+      assert.ok(under(plate) > under(plate + 1), `plate ${plate} comes out below the one ahead`);
+    }
+  }
 });
 
 test('a refusal gives a remedy that works', () => {

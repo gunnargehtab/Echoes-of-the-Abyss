@@ -6113,6 +6113,19 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   // The underside is as deep as the crown is tall there, by `belly`; `trough`
   // holds it toward its depth under the lip all the way forward.
   const D = (s) => o.belly * (H(s) + (o.trough ?? 0) * (h1 * prow(s) - H(s)));
+  const along = (station) => Math.min(1, Math.max(0, (fore - station) / (2 * sx)));
+  // Only the beam and the crown are fitted above. A belly deeper than the one
+  // ahead comes out below it, and its fore wall shows from under the bow.
+  if (ahead)
+    for (const station of [fore, ahead.lipX]) {
+      const hangs = ahead.bellyAt(station) - (y0 - D(along(station)));
+      if (hangs > 1e-9)
+        throw new Error(
+          `lappedShell: ${name} does not lap under ${ahead.name} underneath — at x = ` +
+            `${station.toFixed(2)} its belly hangs ${hangs.toFixed(2)} m below that plate's. Take some ` +
+            `off its \`trough\` or its \`belly\`, or give ${ahead.name} more`
+        );
+    }
   const under = (s, t) => [X(s, t), y0 - D(s) * Math.sqrt(Math.max(0, 1 - t * t)), t * B(s)];
   const lipAt = 1 - o.lip;
   // Along: the prow's own stations or the neck, then the rule's chord to the lip.
@@ -6127,7 +6140,6 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   if (o.lip <= 0) rows[rows.length - 1] = 1;
   const necks = nose > 0 || o.neck <= 0 ? 0 : 1;
   const n = rule.round(runOfCurve((u) => top(1, 2 * u - 1)) / TAU);
-  const along = (station) => Math.min(1, Math.max(0, (fore - station) / (2 * sx)));
   return {
     name,
     fore,
@@ -6138,6 +6150,7 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
     holdX: fore - Math.max(nose, 0.5) * 2 * sx,
     beamAt: (station) => B(along(station)),
     crownAt: (station) => y0 + H(along(station)) * across(0),
+    bellyAt: (station) => y0 - D(along(station)),
     top,
     under,
     cols: lapColumns(n),
@@ -6234,6 +6247,7 @@ export function crescentShield(spec) {
       holdX: nose - crown * (nose - lip),
       beamAt: () => brim * beam,
       crownAt: (station) => y + H(Math.min(1, Math.max(0, (nose - station) / (nose - lip))), 0),
+      bellyAt: (station) => under(Math.min(1, Math.max(0, (nose - station) / (nose - lip))), 0)[1],
       top,
       under,
       cols,
@@ -6382,7 +6396,8 @@ function foldOf({ points, faces }) {
  *   crown toward its fore end, so a run of plates is saw-toothed underneath
  *   and what hangs under it, a keel or a tank, is swallowed at every lip
  *   and hangs clear between. At 1 the belly is one depth from end to end
- *   and steps at each join (#2270, the Verger's).
+ *   and steps at each join (#2270, the Verger's). A plate whose belly would
+ *   come out below the one ahead's is refused, whichever option made it so.
  * - `y` lifts the series off the hull's axis, as `tergites`' does, and every
  *   answer below is in the hull's frame, so a lifted hull adds nothing.
  * - `cut` is the facet rule (`cut`). A plate's top is one run of facets rim
