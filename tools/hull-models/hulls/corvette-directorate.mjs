@@ -28,7 +28,7 @@
  * ends on the bow at +40 and the middle tail blade on the stern at −40,
  * 26.2 m across the limb tips and 9.1 m from the keel's underside to the
  * tallest spine's point. 99 parts, 2,730 triangles, five materials: the
- * navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * navy's `shell_violet`, `shell_black`, `horn_pale` and `dull_steel`
  * (`hullSkins`, #2248), and `biolight_crimson` at the 2.6 the export
  * burned at. The six orbs and their lips were 2,028 of the 3,328
  * triangles the hull had; the six plates are 1,430, and every one is a

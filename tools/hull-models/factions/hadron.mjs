@@ -5484,8 +5484,11 @@ export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The cut's numbers, every one TUNABLE: no frame of the cut is accepted yet.
- * A hull passes its own in `ground` or `cut` where its plan needs another.
+ * The cut's numbers. SPEC (docs/asset-prompts-3d.md, "The Knights' cut"): the
+ * owner accepted them on the Clarion on 24 December 2026, for all eleven
+ * hulls. `lead` and `steadyDeg` are TUNABLE until a frame of the hulls that
+ * brought them is accepted (#2273), and so is a number a hull passes for
+ * itself, in `ground` or `cut`, where its plan needs another.
  *
  * `edgeDeg` and `joinDeg` stand either side of the 25° at which the client
  * grinds a pale line along a crease (`SURFACE.edges`, groundEdge.ts). A crease
@@ -5510,12 +5513,12 @@ export const CUT = Object.freeze({
   edgeDeg: 26.5,
   joinDeg: 22,
   /**
-   * How near the line a crease of one angle may stand, degrees either side. A
+   * How far over the line a crease of one angle has to stand, degrees. A
    * stone set in a spine is level rings one over another, so each of its
    * creases is straight and turns by one angle its whole length: none can come
-   * and go, and it only has to be on one side of 25° for good. A tip lens is
-   * not such a part, since its crest turns by a different angle on each run,
-   * and it is held as a blade is.
+   * and go, and it only has to be over 25° for good, where its line shows. A
+   * tip lens is not such a part, since its crest turns by a different angle on
+   * each run, and it is held as a blade is.
    */
   steadyDeg: 0.5,
   /** How far under the skin a part that stands on the back is bedded, metres. */
@@ -5661,13 +5664,17 @@ function cutStrip(a, b) {
  * so its creases are free. `taper` says where one is let through: a blade
  * drawn to a point loses its section there, and its edges fade with it.
  * `steady` is for a part whose every crease turns by one angle its whole
- * length, a stone: it is held `steadyDeg` clear of the line and no further.
+ * length, a stone. None can come and go, so it is held `steadyDeg` clear of
+ * the line and no further, but over it: a stone whose spokes turn less shows
+ * no line there, and reads as one smooth bar. The Lance's and the
+ * Responsory's first stones did, at 21° (#2273).
  */
 function cutSolid(root, name, mat, triangles, opts = {}) {
   const { rule = CUT, taper = () => false, steady = false } = opts;
   const line = SURFACE.edges[mat.name]?.deg ?? 25;
+  // Under a stone's `soft` two triangles are one flat face.
   const [soft, hard] = steady
-    ? [line - rule.steadyDeg, line + rule.steadyDeg]
+    ? [rule.steadyDeg, line + rule.steadyDeg]
     : [rule.joinDeg, rule.edgeDeg];
   const key = (p) => p.map((v) => Math.round(v * 1e4)).join();
   const tris = triangles
@@ -5735,6 +5742,11 @@ function cutSolid(root, name, mat, triangles, opts = {}) {
     const convex = cutDot(cutSub(two.apex, one.a), n) < 0;
     const mid = one.a.map((v, i) => (v + one.b[i]) / 2);
     if (!ground || !convex || deg <= soft || deg >= hard || taper(mid)) continue;
+    if (steady)
+      throw new Error(
+        `${name}: the crease at ${cutAt(mid)} turns ${deg.toFixed(1)}°, under the ${hard}° a ` +
+          'stone needs to show its pale line there — shorten its `nose`'
+      );
     throw new Error(
       `${name}: the crease at ${cutAt(mid)} turns ${deg.toFixed(1)}°, between a join's ` +
         `${soft}° and an edge's ${hard}° — its pale line would come and go; ` +
@@ -6109,7 +6121,8 @@ const cutLozenge = (mid, long, wide, nose) => [
  * A table laid as a loose sheet over its stone is an open rim all the way
  * round.
  *
- * Refused, each with what to change: stones longer than their run; a channel
+ * Refused, each with what to change: stones longer than their run; a station
+ * the settings would replace; a channel
  * or a setting wider than the back under it; a foot that comes out of the
  * skin, or a top the skin comes through, between two stations; a stone that
  * reaches past its setting.
@@ -6147,8 +6160,18 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
       settings.push({ from: x, to: x + reach, long, half: (long * gem.aspect) / 2 + gem.margin });
       x += reach + gap;
     }
+    // The settings draw the channel along the run, so a station there would be dropped. The
+    // Versicle's was, and its channel closed to 0.12 m between two pale lines (#2273).
+    const near = 0.5;
+    const lost = run.find((s) => s.x >= from - near && s.x <= to + near);
+    if (lost)
+      throw new Error(
+        `${name}: the station at x ${lost.x} lies within ${near} m of the stones' run, ${from} to ` +
+          `${to}, where their settings draw the channel — move it under ${from - near} or over ` +
+          `${to + near}, or leave it out`
+      );
     run = [
-      ...run.filter((s) => s.x < from - 0.5),
+      ...run.filter((s) => s.x < from),
       ...settings.flatMap((s) => {
         const nose = gem.nose * (s.to - s.from);
         return [
@@ -6158,7 +6181,7 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
           { x: s.to, half: rule.neck, level: true },
         ];
       }),
-      ...run.filter((s) => s.x > to + 0.5),
+      ...run.filter((s) => s.x > to),
     ].filter((s, i, all) => i === 0 || s.x > all[i - 1].x + 1e-6);
   }
   // The crown runs straight between its knots, so a top that clears it at each clears it between.
@@ -7433,8 +7456,8 @@ export function closedSpar(root, name, mat, { profile, y = 0, flat = [1, 1] }) {
  * a `step` over it, as a set stone's is (`cutSpine`).
  *
  * Every facet is flat and every crease turns by one angle its whole length,
- * so the stone is held as a set stone is: half a degree clear of the pale
- * line and no further (`cutStack`).
+ * so the stone is held as a set stone is: from the girdle up, every crease
+ * turns far enough to draw its line (`cutStack`).
  *
  * Returns a back, for what beds in the stone: `height(x, z)` over the crown
  * facets and the top, null off the plan; `crown(x)`; `knots`, between which
@@ -7455,12 +7478,14 @@ export function greatStone(root, name, { crystal, table }, opts) {
     );
   const plan = [...side, ...[...side].reverse().map(([x, z]) => [x, -z])];
   const face = cutShrink(plan, share);
-  cutStack(root, name, crystal, [
+  const rings = [
     { plan: cutShrink(plan, culet), y: -depth },
     { plan, y: under },
     { plan, y: over },
     { plan: face, y: high },
-  ]);
+  ];
+  // Under the girdle only a camera under the hull looks, and no crease there owes a line.
+  cutStack(root, name, crystal, rings, { taper: ([, y]) => y < under - 1e-6 });
   const wide = Math.max(...face.map(([, z]) => z));
   if (wide < 4 * rebate)
     throw new Error(`${name}: its top is ${(2 * wide).toFixed(2)} m wide, too narrow for a table`);

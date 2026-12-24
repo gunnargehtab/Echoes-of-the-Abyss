@@ -36,7 +36,7 @@
  * base ring the stern at −25, 21.0 m across the tips of the middle limbs
  * and 12.4 m from the middle plate's underside to the tip of the middle
  * dorsal spine. 42 parts, 1,708 triangles, five materials: the navy's
- * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * `shell_violet`, `shell_black`, `horn_pale` and `dull_steel`
  * (`hullSkins`, #2248), and `biolight_crimson`. The model before was 44
  * parts and 2,322 triangles. The three plates are 1,050 of these, each a
  * closed solid with a belly and a wall under its lip.

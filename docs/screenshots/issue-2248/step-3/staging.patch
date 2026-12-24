@@ -1,0 +1,179 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index 56fc521..e5dbdde 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1264,19 +1264,37 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
++    // STAGED for #2297's count, never merged: all fourteen of a Directorate's hulls, well apart.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    for (const [kind, x, y] of [
++      [UnitKind.LightScout, 850, 2250],
++      [UnitKind.Corvette, 1150, 2250],
++      [UnitKind.Chorister, 850, 2510],
++      [UnitKind.Acolyte, 1150, 2510],
++      [UnitKind.Cruiser, 1450, 2250],
++      [UnitKind.AbyssalSubmersible, 850, 2770],
++      [UnitKind.Harvester, 1750, 2250],
++      [UnitKind.Precentor, 1450, 2510],
++      [UnitKind.Thurible, 1750, 2770],
++      [UnitKind.Dredge, 1450, 2770],
++      [UnitKind.Lure, 1150, 2770],
++      [UnitKind.Verger, 1750, 2510],
++      [UnitKind.Succentor, 850, 3030],
++      [UnitKind.Treble, 1150, 3030],
++    ] as const)
++      spawnUnit(this.world, { kind, slot, faction, x, y, depth: 380 });
++    // The Bio-reactor wears the dark lamp glass too (capture.mjs, `reactor`).
++    if (process.env.STAGE === 'reactor')
++      spawnStructure(this.world, {
++        kind: StructureKind.BioReactor,
+         slot,
+         faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
++        x: 1050,
++        y: 1760,
++        prebuilt: true,
+       });
+-    });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index aee8ae2..5817436 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -141,6 +141,7 @@ import {
+   structureSpriteCanvas,
+   structureSpriteSizeM,
+ } from './structureTextures.ts';
++import { DARK } from './lampInk.ts';
+ import { ACTIVE_PALETTE } from './palette.ts';
+ import {
+   applyLiveGlow,
+@@ -3187,7 +3188,7 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(DARK ? 40 : 250, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
+index e67acf4..56ece4f 100644
+--- a/packages/frontend/src/game/environmentLayer.ts
++++ b/packages/frontend/src/game/environmentLayer.ts
+@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
+ import type { MaskLandmarkPart } from './archMask.ts';
+ import { setDistanceGradeOn } from './distanceGrade.ts';
+ import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
++import { DARK } from './lampInk.ts';
+ import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+ import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+ import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
+@@ -464,7 +465,7 @@ export class EnvironmentLayer {
+ 
+     for (const [slug, list] of bySlug) {
+       const spec = propSpec(slug);
+-      if (spec === undefined) continue;
++      if (spec === undefined || (DARK && spec.life === true)) continue;
+       const template = envTemplate(
+         slug,
+         spec.footprintM,
+diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
+index 4830079..5ef617b 100644
+--- a/packages/frontend/src/game/hullLampSeats.ts
++++ b/packages/frontend/src/game/hullLampSeats.ts
+@@ -26,6 +26,7 @@
+  * light"; #2197).
+  */
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
++import { DARK } from './lampInk.ts';
+ import type { HullLamp } from './searchlights.ts';
+ 
+ /** The lit part a beam starts at, by the name its model's file gives it. */
+@@ -264,7 +265,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
+ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
+   const parts = HULL_LAMP_PARTS[slug];
+   const seats: Partial<Record<HullLamp, Vector3>> = {};
+-  if (parts === undefined) return seats;
++  if (parts === undefined || DARK) return seats;
+   scene.updateMatrixWorld(true);
+   for (const lamp of HULL_LAMPS) {
+     const name = parts[lamp];
+diff --git a/packages/frontend/src/game/hullWake.ts b/packages/frontend/src/game/hullWake.ts
+index cb7e7f0..709fb1e 100644
+--- a/packages/frontend/src/game/hullWake.ts
++++ b/packages/frontend/src/game/hullWake.ts
+@@ -28,6 +28,7 @@
+  * bubble (colour zero) adds nothing.
+  */
+ 
++import { DARK } from './lampInk.ts';
+ import {
+   AdditiveBlending,
+   BufferGeometry,
+@@ -300,7 +301,7 @@ export class HullWake {
+       this.colors.setXYZ(i, this.glow.r * fade, this.glow.g * fade, this.glow.b * fade);
+     }
+     this.alive = alive;
+-    this.points.visible = alive > 0;
++    this.points.visible = alive > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
+diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
+index 6006479..5103f03 100644
+--- a/packages/frontend/src/game/lampInk.ts
++++ b/packages/frontend/src/game/lampInk.ts
+@@ -10,6 +10,14 @@
+ import type { Color, MeshStandardMaterial } from 'three';
+ import { lampCoreRest } from './glow.ts';
+ 
++/**
++ * STAGED for #2297's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
++ * glass, clears the drifting life, whose jellies are lamps of their own, and the wakes, whose dots
++ * add up in a small frame, and lets the camera in.
++ */
++export const DARK =
++  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++
+ const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+ 
+ /**
+@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+   material.userData.exportIntensity = material.emissiveIntensity;
+   const { r, g, b } = material.emissive;
+   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
++  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
+ }
+diff --git a/packages/frontend/src/game/structureLamp.ts b/packages/frontend/src/game/structureLamp.ts
+index 559bc59..b93ae05 100644
+--- a/packages/frontend/src/game/structureLamp.ts
++++ b/packages/frontend/src/game/structureLamp.ts
+@@ -1,3 +1,4 @@
++import { DARK } from './lampInk.ts';
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
+ import { Faction, StructureKind } from '@echoes/shared';
+ 
+@@ -36,7 +37,7 @@ export function structureLamp(
+   faction: Faction
+ ): Vector3 | null {
+   const fixture = FIXTURES[kind];
+-  if (!fixture) return null;
++  if (!fixture || DARK) return null;
+   const mesh = scene.getObjectByName(typeof fixture === 'string' ? fixture : fixture[faction]);
+   if (
+     !(mesh instanceof Mesh) ||

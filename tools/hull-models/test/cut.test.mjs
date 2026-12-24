@@ -263,6 +263,22 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
   assert.deepEqual(SURFACE.edges.satin_table, SURFACE.edges.satin_crystal);
   let seen = 0;
   for (const [file, parts] of shipped) {
+    // Each facet is drawn: a crease the pale line leaves out joins two facets into one smooth bar.
+    // The Chorister's middle segment is a stone too, one the size of the hull.
+    for (const stone of parts.filter(({ name }) => /^(spine_inlay_\d+|segment_1)$/.test(name))) {
+      const least = SURFACE.edges.satin_crystal.deg + 0.5;
+      const widest = boundsOf(stone).max[2] - 1e-3;
+      const girdle = Math.min(
+        ...triangles(stone)
+          .flat()
+          .filter(([, , z]) => z > widest)
+          .map(([, y]) => y)
+      );
+      const dull = edges(stone).filter(
+        ({ deg, mid }) => mid[1] > girdle - 1e-3 && deg > 0.5 && deg < least
+      );
+      assert.deepEqual(dull, [], `${file} ${stone.name} reads smooth`);
+    }
     for (const stone of parts.filter(({ name }) => /^spine_inlay_\d+$/.test(name))) {
       seen += 1;
       // The metres here are the Clarion's, at 90 m. A shorter hull owes them at its own size, but for
@@ -515,6 +531,16 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     /shorten a stone or lengthen the inlay/
   );
   assert.doesNotThrow(at((root) => stones(root, on(), { stones: [8, 8, 8, 8] })));
+  // A slim stone with points as long as the Clarion's turns 21° at its spokes, and shows no facet.
+  const slim = (stone) => (root) => stones(root, on(), { stone });
+  assert.throws(at(slim({ aspect: 0.22 })), /shorten its `nose`/);
+  assert.doesNotThrow(at(slim({ aspect: 0.22, nose: 0.21 })));
+  // A station the settings would replace: it was dropped in silence, and the Versicle's channel
+  // closed to 0.12 m just ahead of its stones.
+  const ahead = (x) => (root) =>
+    stones(root, on(), { profile: [...RIDGE.slice(0, 2), [x, 1.4], ...RIDGE.slice(2)] });
+  assert.throws(at(ahead(12.5)), /move it under -24\.5 or over 12\.5, or leave it out/);
+  assert.doesNotThrow(at(ahead(12.6)));
   // A channel wider than the back it lies in.
   assert.throws(
     at((root) =>

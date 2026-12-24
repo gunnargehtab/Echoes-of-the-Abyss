@@ -288,7 +288,7 @@ const SEAT = [35.4, 36.7];
 // divide the back into abaft the dome: their settings meet on the ribs at
 // x −6 and 9 and end on the third at 23. Under the bow mark the channel is a
 // seat on the old spine's plane, so the mark lies where it lay.
-const SPINE_X = [-40, -32, -20, -4, 12, 24, 34];
+const SPINE_X = [-40, -32, 24, 34];
 const channel = hadron.spine(
   root,
   { ridge: shadow, crystal, table },

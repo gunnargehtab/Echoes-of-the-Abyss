@@ -270,7 +270,6 @@ hadron.spine(
       [MARK.x - MARK.size[0] / 2, 0.85, MARK.y - MARK.size[1] / 2 + 0.05],
       [MARK.x + MARK.size[0] / 2, 0.95, MARK.y - MARK.size[1] / 2 + 0.05],
       [-40, 1.2],
-      [4, 1.2],
       [12, 0.4],
     ],
     flat: [0.7, 1],

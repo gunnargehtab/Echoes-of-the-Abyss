@@ -586,7 +586,7 @@ twin's row:
 
 | Share of ink | Finishes, with authored saturation |
 | --- | --- |
-| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` (0.382) |
+| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` and `dull_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
 | 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
@@ -595,10 +595,10 @@ twin's row:
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
 
-0.40 sits just over `weld_steel`, the most saturated finish authored as a grey; 0.65 sits
-under `bio_vein_unlit`, the least saturated finish authored as a colour but one. The first four
-rows between are steels and near-blacks, at 0.026 linear luminance or under: dark enough that the
-share they wear moves little on screen. The fifth, `satin_table`, is a pale violet, and it wears
+0.40 sits just over the Directorate's two steels, the most saturated finishes authored as a grey;
+0.65 sits under `bio_vein_unlit`, the least saturated finish authored as a colour but one. The first
+four rows between are steels and near-blacks, at 0.026 linear luminance or under: dark enough that
+the share they wear moves little on screen. The fifth, `satin_table`, is a pale violet, and it wears
 0.69 for 0.70.
 
 The owner picked 0.45 on software frames, beside 0.70 and 0.20, and accepted it on
@@ -959,7 +959,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, so that a dark lamp mirrors nothing — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([in development](#the-knights-cut--in-development-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -982,13 +982,19 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 
 | On a hull | Base colour | Metalness, roughness |
 | --- | --- | --- |
-| `shell_violet` | `#2D1B3D` | 0.12, 0.5 |
-| `shell_black` | `#0A0710` | 0.14, 0.5 |
+| `shell_violet` | `#2D1B3D` | 0.12, 0.74 |
+| `shell_black` | `#0A0710` | 0.14, 0.74 |
 | `horn_pale` | `#A89A97` | 0.12, 0.62 |
-| `weld_steel` | `#3A3F4A` | 0.38, 0.44 |
+| `dull_steel` | `#3A3F4A` | 0.38, 0.74 |
+
+*The three at 0.74 are in development
+([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), and so is the dark lamp
+glass, `biolight_unlit`, at 0.9 for 0.4: the owner picked the step on software frames on
+24 December 2026, and no frame of it from the named GPU is accepted yet. The shells were accepted at
+0.5 and the steel at 0.44, as `weld_steel`, which the structures keep.*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
-  black tokens, half polished. No plate is red. What is grown broad beside the plates takes
+  black tokens, in satin. No plate is red. What is grown broad beside the plates takes
   the violet too: a dome, a claw's arm, a leaf of a tail fan, the Harvester's skirts and
   oars, the Acolyte's limb bones.
 - **The edge** is `horn_pale`, outside the navy's four tokens. It is the trailing lip of each
@@ -997,13 +1003,14 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   stayed black and the edge was a line along its crest, and some lips were buried. A
   [lapped plate](#the-directorates-lapped-shells--spec-2268)'s lip is its own after
   band, so every plate of the fourteen hulls shows one.
-- **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
+- **The edge is matte.** Polished, its flat faces mirrored the rim light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
-  mock-up's polish on 23 December 2026.
+  mock-up's polish on 23 December 2026. At 0.62 it is the least dull cladding on a hull since the
+  shell went to 0.74.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
-- **Everything else is black,** what was grown, or `weld_steel`, what was fitted.
+- **Everything else is black,** what was grown, or `dull_steel`, what was fitted.
 - **A square photophore is three small points** in a short rank along its plate's contour.
   The three stand on one part, read at their middles: one plate's skin. They give out what the pad did: area times strength is
   held. From above, ten hulls give 99 to 104 % of the light they gave, the Corvette 96, the
@@ -1032,18 +1039,22 @@ What the acceptance settled:
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one, and the block says so.
 - **The Light Scout's reading** of 9 December had red lips on its plates. They are pale.
-- **The shells still mirror the key light side-on.** At a roughness of 0.5 a back seen from low and
-  abeam burns white, on the orbs and on the plates alike
-  ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)). No lamp makes that glow, and a
-  glow means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
-  The owner accepted both, and on 24 December 2026 asked for it to be calmed in a step of its own
-  ([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), which moves this table.
+- **The shells went from half polished to satin** in
+  [#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297). At the 0.5 they were
+  accepted at, a back seen from low and abeam mirrored the rig's rim light and burned white, on the
+  orbs and on the plates alike ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)).
+  No lamp makes that glow, and a glow means loudness
+  ([graphics-standards.md](graphics-standards.md), gate 3). With every lamp out and each hull turned
+  right round, ten burned in 71 of 1,008 views, and none does now
+  ([step 3](screenshots/issue-2248/step-3/README.md)). From above at High, the hulls draw 15 % darker
+  on average, 8 to 19 by hull.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
 
 The eight structures keep the finish they had until
-[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
+[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), but for the dark glass on
+the Bio-reactor's throats and ports, which is matte with the hulls'.
 
 ### The Directorate's lapped shells — SPEC (#2268)
 
@@ -1089,7 +1100,7 @@ from any camera, which is what the silhouette law has always asked for
   a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
   the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
 - **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
-  black shell's colour with no ribs, matte at 0.75, since at the shell's 0.5 the flat rim flashed
+  black shell's colour with no ribs, matte at 0.75, since at the 0.5 the shell then had, the flat rim flashed
   white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
   stays square behind a scoop.
 

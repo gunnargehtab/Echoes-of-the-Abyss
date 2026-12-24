@@ -2,10 +2,10 @@
  * The Responsory — the Order's mid-tier, 95 m (docs/units.md, "The mid-tier").
  *
  * "A Clarion interrupted: the same long forward spine and the same fall away
- * astern, the faction's shape and not this hull's — broken amidships by a pair
- * of resonator shoulders, one each side, tuned rings standing proud of the
- * spine in a shallow cradle and canted outward, listening across the beam where
- * the cone hears nothing."
+ * astern, the faction's shape and not this hull's — … — broken amidships by a
+ * pair of resonator shoulders, one each side, tuned bronze rings standing proud
+ * of the spine in a shallow cradle and canted outward, listening across the
+ * beam where the cone hears nothing."
  *
  * "Its back is a ridge: a steep flank a side rises from a knife chine to a
  * shoulder, and a shallow facet runs on to a crown on the keel line. Three
@@ -33,6 +33,8 @@
  *   -11.9 to -2.9: the Clarion's row broken off after its middle stone,
  *   where the rings stand and the barrel takes the crown. Each is 0.22 of
  *   its length across, so the 9 m stone is as wide as the barrel, 1.98 m.
+ *   Their points are a fifth of their length (`nose` 0.21), so their spokes
+ *   turn 28.6° to 29.6° and take the pale line; at 0.28 they turned 21.4°.
  * - The sweep is `CUT`'s 0.3, since the block makes the rest of the hull
  *   the Clarion's. The keel line is 4.37 m under the axis, the loft's depth.
  * - The wings keep their plan, rooted at z 0.9. The ridge is 0.10 of the
@@ -49,7 +51,8 @@
  *   -11.9 where two settings meet, and at 6 and 22.
  * - 55 parts, 1,740 triangles, six finishes. No lamp moved. The crown turns
  *   24.1° to 29.5°, under 26.5° only on the stern's last run; the shoulder
- *   39.9° to 42.0°. The rings and cradles touch only each other, as before.
+ *   39.9° to 42.0°. The rings and cradles touch only each other, as before
+ *   (#2314).
  *
  * Two things changed in #645 (off #540 Phase 6), and both are lights the
  * built model of #531 carried sealed inside opaque parts — the emitter core
@@ -266,8 +269,8 @@ const root = new THREE.Group();
 root.name = 'hadron_responsory';
 
 // The body: a spar 9 m in section on 95 m, not a slab, cut with a ridge down
-// its back. The section is this hull's own (the header): a flank at 60° to a
-// shoulder 0.45 of the half-beam out, and the Clarion's 15° on to the crown.
+// its back. The section is this hull's own (the header): a flank at 57.5° to a
+// shoulder 0.4 of the half-beam out, and the Clarion's 15° on to the crown.
 const back = hadron.bladeBody(root, alloy, {
   profile: BODY,
   facets: 4,
@@ -304,7 +307,7 @@ hadron.spine(
       ],
     },
     stones: [5, 7, 9],
-    stone: { aspect: 0.22 },
+    stone: { aspect: 0.22, nose: 0.21 },
     cut: { batter: 0.55 },
   }
 );
