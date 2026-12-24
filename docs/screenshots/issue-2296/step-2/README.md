@@ -144,8 +144,8 @@ Taken 24 December 2026 in Edge at 1,920 × 1,080: the tree just before this step
 - **The gear reads as dark ochre, and not as black.** The brightest quarter of a silent Derrick's
   girder went from `116 92 33` to `52 42 27`: a hue of 36 degrees for 43, and two thirds of the
   saturation. A louder hull's number is hard to make out.
-- **What is brightest on a silent Derrick is its bare pale plate**, at 102 beside floods at 68. It
-  was so before, and this step does not touch it.
+- **From above, the brightest thing on a silent Derrick is its bare pale plate**, at 102 beside
+  floods at 68. It was so before, and this step does not touch it.
 - **With the drives cut** the lamps fall a little further than the paint, which has a floor. The
   Broadside's gear stands over them by 5 and the Spark's by 1, the numbers of those two and the
   Furnace by 4 to 13, and no other hull's paint does.
