@@ -101,7 +101,10 @@ const OTHERS = new RegExp(
     'landing_deck$|flight_deck$|bay_floor_|launch_sill_|cage_',
   ].join('|')})`
 );
-const cutParts = (parts) => parts.filter(({ name }) => !OTHERS.test(name));
+/** A part the cut draws on every other hull, and that one hull keeps as its own. */
+const KEPT = { 'verger-hadron.glb': ['keel'] }; // its heavy keel, a spar sunk along the belly
+const cutParts = (parts, file) =>
+  parts.filter(({ name }) => !OTHERS.test(name) && !KEPT[file]?.includes(name));
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
@@ -215,7 +218,7 @@ test('every part is one closed solid that faces out, and port is starboard turne
     }
   };
   judge(hull().parts, 'the fixture');
-  for (const [file, parts] of shipped) judge(cutParts(parts), file);
+  for (const [file, parts] of shipped) judge(cutParts(parts, file), file);
 });
 
 test('no crease stands near the angle a pale line starts at, so none comes and goes', () => {
@@ -226,7 +229,7 @@ test('no crease stands near the angle a pale line starts at, so none comes and g
     const { min, max } = boundsOf(parts);
     // Where a blade closes to its point its section goes, and its edges fade with it.
     const stern = min[0] + 0.2 * (max[0] - min[0]);
-    for (const part of cutParts(parts)) {
+    for (const part of cutParts(parts, file)) {
       const rule = SURFACE.edges[part.material];
       if (rule === undefined) continue;
       for (const { deg, length, mid } of edges(part)) {
@@ -331,11 +334,11 @@ test('a wing ends inside its tip stone, from above and from below', () => {
   });
   let seen = 0;
   for (const [file, parts] of shipped)
-    for (const stone of cutParts(parts).filter(({ name }) => /_edge_[sp]$/.test(name))) {
+    for (const stone of cutParts(parts, file).filter(({ name }) => /_edge_[sp]$/.test(name))) {
       const { min, max } = boundsOf(stone);
       // The plate it stands on: a wing, a guard wing or a guard blade, by the hull's own names.
       const wing = topAt(
-        cutParts(parts).filter((part) => part !== stone),
+        cutParts(parts, file).filter((part) => part !== stone),
         ...[0, 2].map((axis) => (min[axis] + max[axis]) / 2)
       ).part;
       for (const [from, [top, plate]] of Object.entries({
@@ -359,7 +362,9 @@ test('a wing ends inside its tip stone, from above and from below', () => {
 test('a fin and a keel rake aft: neither edge leans toward the bow on its way out', () => {
   // A hull may keep the upright box it has: the rake is the Clarion's (issue-2255/README.md).
   for (const [file, parts] of [['the fixture', hull().parts], ...shipped])
-    for (const blade of parts.filter(({ name }) => name === 'dorsal_fin' || name === 'keel')) {
+    for (const blade of cutParts(parts, file).filter(({ name }) =>
+      /^(dorsal_fin|keel)$/.test(name)
+    )) {
       const out = blade.name === 'keel' ? -1 : 1;
       const points = triangles(blade).flat();
       const far = Math.max(...points.map(([, y]) => out * y));
