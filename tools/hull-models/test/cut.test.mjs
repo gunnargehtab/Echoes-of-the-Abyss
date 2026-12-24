@@ -271,14 +271,19 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
       const { min, max } = boundsOf(stone);
       const [mid, side] = [(min[0] + max[0]) / 2, max[2]];
       const over = (x, z) => topAt(parts, x, z);
-      // Just off each side and each point, what is seen from above is the setting.
+      // Just off each side and each point, what is seen from above is the setting. The Offertory's
+      // deck cuts its spine in two, and its stones lie in the after one, `blade_spine_aft`.
       for (const [x, z] of [
         [mid, side + 0.2 * size],
         [mid, -side - 0.2 * size],
         [min[0] - 0.12 * size, 0],
         [max[0] + 0.12 * size, 0],
       ])
-        assert.equal(over(x, z)?.part.name, 'blade_spine', `${file} ${stone.name} at ${x}, ${z}`);
+        assert.match(
+          over(x, z)?.part.name ?? 'nothing',
+          /^blade_spine/,
+          `${file} ${stone.name} at ${x}, ${z}`
+        );
       // The wall under the crown facets: the widest the stone is, over the setting beside it.
       const widest = triangles(stone)
         .flat()

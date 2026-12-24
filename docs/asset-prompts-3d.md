@@ -3356,11 +3356,14 @@ launch sill lies along each chamfer ahead of its cradle, and a plain alloy
 point stands out ahead of the nose, because there is no gun to put there.
 Between the cradles a spine runs forward to the prow with a crystal inlay
 let into it. The guard is two crystal-edged blades swept out from under
-the deck's after corners, their leading edges at 45° to the keel — the
-cone's own 90°, and the craft launch only into it — and the widest thing
-on the hull. The grip is a narrow faceted shaft aft, a spine along it and
-a dorsal fin over it, to the drive prism in the spine, whose base is the
-stern: nothing behind the guard to hear. The cradles are built empty: a
+the deck's after corners, each ground from a ridge to its leading edge,
+their leading edges at 45° to the keel — the cone's own 90°, and the craft
+launch only into it — and the widest thing on the hull. The grip is a
+narrow blade aft with a low ridge down its back and flanks ground to a
+knife chine. Four cut crystal stones lie along it in a channel of shadow
+indigo, each shorter than the one ahead, and abaft them a raked dorsal fin
+stands over it, to the drive prism in the spine, whose base is the stern:
+nothing behind the guard to hear. The cradles are built empty: a
 craft aboard is the deck's count and not a hull, and a craft in the water
 is drawn as itself. Dim at rest but for the two launch sills, a mark on
 the deck's nose and one mark astern; under way, sustained glow up the

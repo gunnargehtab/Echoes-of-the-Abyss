@@ -43,20 +43,20 @@
  *   −22, under the deck's tail. It follows the crown, so the pitch the old
  *   ridge was given by hand is the back's own.
  * - `guard_wing_s` and `_p` lie in the chine's plane, y 0, where the plates
- *   lay under the deck at 1.95. Each root is carried in from z 2.5 to the
- *   keel line along the wing's own two edges, so the hull covers its whole
- *   end: this is what step 1 left open. The ridge is 0.07 of the chord, 1.96 m
- *   over the plane on the keel line and 0.88 under, inside the hull's 2.38
- *   and 2.57 there. The wing's top is 0.44 m or more under the deck.
+ *   lay under the deck at 1.95. Each is rooted in the back (`on: back`), and
+ *   at z 2.5, where the plate's root was, the hull covers its whole end:
+ *   this is what step 1 left open. The ridge is 0.07 of the chord, 1.79 m
+ *   over the plane at the root and 0.80 under, inside the hull's 2.03 and
+ *   1.70 there. The wing's top is 0.61 m or more under the deck.
  * - Each `guard_edge` stone keeps its plan. It is 1.29 m through its crest.
  * - `dorsal_fin` is rooted at y 0.69 on x −45 to −33 and ends at y 5.5 on
  *   x −45.96 to −37.56: a lean of 0.2 and a tip chord 0.7 of the foot's. The
  *   `keel` is rooted at y −2.39 on x −24 to 0 and ends at y −5.2 on x −24.56
  *   to −2.96. Both far ends are the boxes'.
- * - `wing_seam_0` is 5.4 m long, z 7.4 to 12.8, where it was 13.1: it stops
- *   short of the wing's ridge, so each seam lies on one face. The other two
- *   keep their plans, and their inboard ends are in the hull's flank.
- * - 36 parts, 1,200 triangles, five finishes: `satin_table` is new. No lamp
+ * - The six wing seams keep their plans. Each is a band round the wing's
+ *   section, 5 cm proud above and below (`wingSeams`), where a box laid on
+ *   one face would stand off the next.
+ * - 36 parts, 1,248 triangles, five finishes: `satin_table` is new. No lamp
  *   moved and the plan is the same to the cell. From below the bay floors
  *   show flush in the deck's underside, where the flat back hid them.
  *
@@ -181,7 +181,7 @@
  * alloy across a shadow deck until #2033 (VALUE, below) — and three
  * across each wing, athwart at x −22, −28 and −34 from the
  * spine or the body's flank outboard — to 1.35 m short of the edge strip
- * at −22 (to z 12.8 since the cut: CUT), 0.4 short of it at −28, and at −34, where no strip runs, to a
+ * at −22, 0.4 short of it at −28, and at −34, where no strip runs, to a
  * metre short of the swept trailing edge on the seam's centreline, its
  * corners 0.3–0.7 inside it. They show 3.5–12 m² each, so the median
  * lands on the fore spine at 4.27 m
@@ -354,18 +354,18 @@ hadron.deckRing(
 
 // Beam is wing, as on every Order hull: the guards, swept aft of the deck
 // and cupping it, ground to an edge in the chine's plane, a long stone along
-// each tip. Each root is carried in from z 2.5 to the keel line along the
-// wing's own two edges, so the hull covers its whole end.
-hadron.wings(
+// each tip, rooted in the back so the hull covers each root's whole end.
+const wing = hadron.wings(
   root,
   { alloy, crystal },
   {
+    on: back,
     ground: { rise: 0.07 },
     name: 'guard_wing',
     edgeName: 'guard_edge',
     outline: [
-      [-38 - (8 / 19.5) * 2.5, 0],
-      [-4 + (18 / 20.5) * 2.5, 0],
+      [-38, 2.5],
+      [-4, 2.5],
       [-22, 23],
       [-30, 22],
     ],
@@ -418,7 +418,7 @@ hadron.navMarkPair(root, seam, { x: 2, y: 3.75, z: 15.2 });
 // Seams across the deck and the guard wings (PANELS, the header), shadow
 // across pale plate: on the deck inside the crystal ring and between the
 // bays, and across the wings athwart from the spine or the body to short
-// of the edge strip.
+// of the edge strip, as bands round the wing's section.
 hadron.ceramicSeams(root, shadow, {
   name: 'deck_seam',
   on: 'landing_deck',
@@ -429,11 +429,11 @@ hadron.ceramicSeams(root, shadow, {
     ['3', [-14, 0], [-7, 0]],
   ],
 });
-hadron.ceramicSeams(root, shadow, {
+hadron.wingSeams(root, shadow, {
   name: 'wing_seam',
-  on: ['guard_wing_s', 'guard_wing_p'],
+  on: wing,
   pairs: [
-    ['0', [-22, 7.4], [-22, 12.8]],
+    ['0', [-22, 7.4], [-22, 20.5]],
     ['1', [-28, 3.0], [-28, 20.7]],
     ['2', [-34, 3.0], [-34, 11.0]],
   ],

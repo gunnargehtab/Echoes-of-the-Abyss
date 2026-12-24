@@ -6858,10 +6858,14 @@ function cutWings(root, { alloy, crystal, seam }, opts) {
           `shows at ${cutAt(shows.at)}; lessen the wing's \`rise\` or lower its \`y\``
       );
   }
-  // A strip along the leading edge goes inboard with the root.
+  // A strip along the leading edge goes inboard with the root, if it ran to
+  // the root as drawn. One that starts part-way out stays where it starts:
+  // the Offertory's comes out from under its deck's corner (#2274).
   const inboard = (plan) => {
     const rootZ = blade.plan[0][1];
+    const drawnRoot = Math.min(...outline.map(([, z]) => Math.abs(z)));
     const [a, b] = [...plan].sort((p, q) => Math.abs(p[1]) - Math.abs(q[1]));
+    if (Math.abs(a[1]) > drawnRoot + 1e-6) return plan;
     return plan.map((p) => {
       if (p !== a && p !== b) return p;
       const mate = plan.find((q) => q !== a && q !== b && onLead(q) === onLead(p));
@@ -7285,4 +7289,56 @@ export function wingSeams(root, mat, { on, name = 'wing_seam', w = 0.4, proud, p
       )
     );
   }
+}
+
+/**
+ * A level plate as a back (#2274): what `spine` takes as `on` for a channel
+ * that lies on a deck and not on a blade. The Offertory's fore spine runs
+ * along its flight deck between the cradles, and a pressed spar laid there
+ * was an open lathe. `y` is the plate's top, `from` and `to` its ends along
+ * the keel line and `halfBeam` its least half-width between them. The skin
+ * is level, so the channel's top is `proud` of the plate from side to side
+ * and its foot `sink` in it.
+ */
+export function plateBack({ y, from, to, halfBeam }) {
+  const height = (x, z) => (x < from || x > to || Math.abs(z) > halfBeam ? null : y);
+  return {
+    height,
+    belly: height,
+    crown: (x) => height(x, 0),
+    halfBeam: () => halfBeam,
+    knots: [from, to],
+    from,
+    to,
+    y,
+    shoulder: 1,
+  };
+}
+
+/**
+ * A pressed spar closed at both ends (#2274): `spar`'s own stations, press
+ * and height, four facets with a flat on the crown, as one solid. It is for
+ * a lamp that was drawn as a spar and has to keep its plan, its top and its
+ * finish: the Offertory's fore inlay, which a later band lights. A stone
+ * would redraw it, and the open lathe showed its inside at both ends.
+ */
+export function closedSpar(root, name, mat, { profile, y = 0, flat = [1, 1] }) {
+  const line = [...profile].sort((a, b) => a[0] - b[0]);
+  const ring = ([x, r]) => {
+    const [h, w] = [r * flat[0] * Math.SQRT1_2, r * flat[1] * Math.SQRT1_2];
+    return [
+      [x, y + h, w],
+      [x, y + h, -w],
+      [x, y - h, -w],
+      [x, y - h, w],
+    ];
+  };
+  const rings = line.map(ring);
+  const tris = [...cutFan(rings[0]), ...cutFan(rings.at(-1))];
+  for (let k = 0; k < rings.length - 1; k++)
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4;
+      tris.push(...cutQuad(rings[k][i], rings[k][j], rings[k + 1][j], rings[k + 1][i]));
+    }
+  return cutSolid(root, name, mat, tris);
 }

@@ -9,6 +9,49 @@
  * 58 m/s; PR 2; 420 nodules and 40 Resonance Crystal; a flight of two
  * Versicles, launched only into the hull's own forward cone.
  *
+ * CUT (#2274). The hull wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md). The fore half belongs to the deck and its
+ * cradles, so the stones lie along the grip alone, shortening aft as the
+ * grip narrows, and the fin rakes as a hilt's spur does. In metres:
+ *
+ * - `blade_hull` keeps the spar's plan. Its crown stands 2.80 m over a knife
+ *   chine at the fullest station, where the flat back stood 2.57, and its
+ *   keel line 2.57 under. The deck's underside is at 2.6 and the cradle
+ *   floors run from 2.5 to 2.9, starting 2.5 m out, where the skin is at
+ *   2.44. So the crown bites 0.20 m into the deck and passes under the
+ *   floors. Two facets lie at 8° and fold 14.8° to 15.9° on the keel line,
+ *   a join with no line, under the channel and the deck. The flank is
+ *   ground at 40° to a shoulder at 0.67 of the half-beam, which turns 27.7°
+ *   to 31.9°: at 38° one run of it turned 25.8°.
+ * - `blade_spine`, on the deck, is a channel on a level plate (`plateBack`)
+ *   as high and as wide as the pressed ridge: 0.84 m over the deck, 1.56 m
+ *   across, bedded 0.1 m in it. `spine_inlay` is the spar it was, closed at
+ *   both ends (`closedSpar`): the same plan, top and finish, since a later
+ *   band lights it. It shows 42.0 m² from above with the guard's edges,
+ *   for 42.1.
+ * - `blade_spine_aft` runs from x −52.8, inside the drive, to 9, under the
+ *   deck's after edge. Four stones of 5, 6, 7 and 8 m lie in it from x −26.2
+ *   to 2.2, each 0.4 m inside its setting at the points; the tallest table
+ *   tops out at y 3.73, under the deck's 3.8. From x −49.2 to −37 it is a
+ *   level rail at y 1.95, the old ridge's top under `stern_mark`, which lies
+ *   on it as it lay: 1.08 m over the crown at the mark and 0.56 m at x −40,
+ *   under the fin.
+ * - `guard_wing_s` and `_p` lie in the chine's plane, y 0, where the plates
+ *   lay at 1.9 under the deck. Rooted in the back (`on: back`), each keeps
+ *   its root at z 6, which the hull covers. The ridge is 0.10 of the chord,
+ *   0.71 m over the plane at the root. The deck's underside is 1.9 m over it.
+ * - Each `guard_edge` is a sheath over the grind from (8.5, 15.5) to the
+ *   tip, in the unlit finish, where the strip lay. `wings` carried a part
+ *   strip in to the root with the root; it leaves one where it starts now.
+ * - The four wing seams keep their plans, as bands round the wing's section
+ *   (`wingSeams`).
+ * - `dorsal_fin` is rooted at y 1.05 on x −45 to −35 and ends at y 5.25 on
+ *   x −46.47 to −41.47: a lean of 0.35 and a tip chord half the foot's. The
+ *   `keel` is rooted at y −2.15 on x −5 to 25 and ends at y −5.1 on x −6.03
+ *   to 16.47. Both far ends are the boxes'.
+ * - 39 parts, 1,864 triangles, seven finishes: `satin_table` is new. No lamp
+ *   moved and the plan is the same to the cell.
+ *
  * Built, not ported (#840): no approved binary behind it, so every number
  * here is a decision. Metre-true at 120 with no root scale: the bow prism's
  * point is the bow at x 60 and the drive prism's base the stern at −60
@@ -49,8 +92,8 @@
  *   hull the beam is wing. The strip along each leading edge is in the
  *   seam's unlit finish (`ink.satinSeam`, `edge.mat`): the block
  *   lights it under way.
- * - **The grip** is the rung's blade — a four-facet spar pressed to 0.55 by
- *   1.6, the Antiphon's and the Cantus's section — fullest at 15 m in beam
+ * - **The grip** has the plan of the rung's blade — a four-facet spar
+ *   pressed to 0.55 by 1.6, until the cut ground it (CUT) — fullest at 15 m in beam
  *   under the cradles and drawn to 2.7 m at x −53, where it closes inside
  *   the drive prism: a crystal point 10 m long with its base the stern,
  *   lifted 0.4 m so the after spine's end lies in it, "the drive in the
@@ -81,7 +124,8 @@
  * - **The spine is in two pieces**, as the Antiphon's is, because the deck
  *   cuts it: the fore ridge stands on the deck between the coamings with
  *   its inlay; the after ridge comes out from under the deck's after edge
- *   and runs down the grip onto the drive, uninlaid.
+ *   and runs down the grip onto the drive, uninlaid until the cut set its
+ *   stones (CUT).
  *
  * Resting light, all of it forward but for the one mark astern, and the
  * kit's audit clean: the two sills, 2.5 m² each facing up, the bow mark and
@@ -136,6 +180,7 @@ const BLADE = [0.55, 1.6];
 const shadow = hadron.ink.satinIndigo();
 const alloy = hadron.ink.satinAlloy();
 const crystal = hadron.ink.satinCrystal();
+const table = hadron.ink.satinTable();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
@@ -148,11 +193,26 @@ const floor = hadron.ink.satinSteel();
 const root = new THREE.Group();
 root.name = 'hadron_offertory';
 
-// The grip, and the body under all of it: 104 m of spar from inside the
-// drive at x −53 to inside the bow prism at 51, fullest from x 16 to 32
-// under the cradles, where its flat crown is 2.57 m up and the deck sits
-// on it.
-hadron.bladeBody(root, alloy, {
+/**
+ * The back's section, this hull's own and the Antiphon's angles (CUT, the
+ * header). The crown stands at 0.375 of the half-beam: through the deck's
+ * underside on the keel line, and under the cradle floors where they start,
+ * 2.5 m out. Its two facets lie at 8°, a join that draws no line, and the
+ * flank is ground at 40° to a shoulder that turns about 30°.
+ */
+const CROWN = 0.375;
+const [STEEP, SHALLOW] = [40, 8];
+const tan = (deg) => Math.tan((deg * Math.PI) / 180);
+const SHOULDER = (tan(STEEP) - CROWN) / (tan(STEEP) - tan(SHALLOW));
+
+/** The stern mark, where it has always lain, and the old after spine's top under it. */
+const MARK = { size: [1.0, 0.4, 0.8], x: -48.5, y: 2.05 };
+const RAIL = MARK.y - MARK.size[1] / 2 + 0.1;
+
+// The grip, and the body under all of it: 104 m of blade from inside the
+// drive at x −53 to inside the bow prism at 51, on the stations the pressed
+// spar had, fullest from x 16 to 32 under the cradles.
+const back = hadron.bladeBody(root, alloy, {
   profile: [
     [-53, 1.2],
     [-46, 2.6],
@@ -167,6 +227,7 @@ hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
+  ground: { slope: [STEEP, SHALLOW], shoulder: SHOULDER },
 });
 
 // The flight deck and its two cradles, empty, cut to the Versicle's plan;
@@ -196,48 +257,63 @@ hadron.cradleDeck(
   }
 );
 
-// The fore spine on the deck, between the coamings, with its inlay in the
-// unlit finish — it lights under way, up the ridge to the prow.
+// The fore spine on the deck, between the coamings: a channel on the deck's
+// top as high as the ridge stood, and in it the inlay as it was, closed, in
+// the unlit finish — it lights under way, up the ridge to the prow.
 hadron.spine(
   root,
-  { ridge: shadow, crystal: unlit, seam },
+  { ridge: shadow },
   {
+    on: hadron.plateBack({ y: DECK_TOP, from: 8, to: 53, halfBeam: 5 }),
     profile: [
       [9, 0.3],
       [13, 1.1],
       [45, 1.1],
       [50, 0.3],
     ],
-    y: 4.1,
     flat: [0.7, 1],
-    inlay: {
-      profile: [
-        [15, 0.3],
-        [18, 0.75],
-        [41, 0.75],
-        [44, 0.3],
-      ],
-      y: 4.6,
-      flat: [0.5, 1],
-    },
+    cut: { proud: 4.1 + 1.1 * 0.7 * Math.SQRT1_2 - DECK_TOP, batter: 1 },
   }
 );
-// The after spine, from under the deck's after edge down the grip onto the
-// drive's back.
+hadron.closedSpar(root, 'spine_inlay', unlit, {
+  profile: [
+    [15, 0.3],
+    [18, 0.75],
+    [41, 0.75],
+    [44, 0.3],
+  ],
+  y: 4.6,
+  flat: [0.5, 1],
+});
+// The after channel, from under the deck's after edge down the grip into the
+// drive. Four stones lie along the grip, each shorter than the one ahead.
+// Abaft them the channel is a level rail at the old spine's height, under
+// the fin and out to the stern mark, which lies on it as it lay.
+const rail = (x) => [x, 1.1, RAIL];
 hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     name: 'blade_spine_aft',
     profile: [
-      [-53, 0.3],
-      [-50, 0.8],
-      [-36, 1.8],
+      [-52.8, 0.3],
+      [-50.5, 0.8],
+      rail(MARK.x - 0.7),
+      ...back.knots.filter((x) => x > MARK.x - 0.6 && x < -37.1).map(rail),
+      rail(-37),
+      [-33, 1.8],
       [5, 2.0],
       [9, 0.4],
     ],
-    y: 1.5,
     flat: [0.7, 1],
+    inlay: {
+      profile: [
+        [-26.6, 0.4],
+        [2.6, 0.4],
+      ],
+    },
+    stones: [5, 6, 7, 8],
   }
 );
 
@@ -257,10 +333,12 @@ hadron.bowPrism(
 // The guard: the leading edge at 45° from under the deck's after corner to
 // the tip, the two lines crossing on the keel at x 24 under the cradles
 // (the header); the strip along it in the unlit finish.
-hadron.wings(
+const wing = hadron.wings(
   root,
   { alloy, crystal },
   {
+    on: back,
+    ground: { rise: 0.1 },
     name: 'guard_wing',
     edgeName: 'guard_edge',
     outline: [
@@ -270,7 +348,7 @@ hadron.wings(
       [-2, 20],
     ],
     t: 0.9,
-    y: 1.9,
+    y: 0,
     edge: {
       mat: unlit,
       outline: [
@@ -285,10 +363,14 @@ hadron.wings(
   }
 );
 
+// The fin and the keel, ground: thin raked blades rooted in the hull, on the
+// stations and to the far ends the boxes had.
 hadron.finAndKeel(root, alloy, {
+  on: back,
   fin: { x: -40, y: 3.0, length: 10, height: 4.5 },
   keel: { x: 10, y: -3.6, length: 30, height: 3 },
   t: 0.8,
+  cut: { rake: 0.35, tip: 0.5, keel: { rake: 0.35, tip: 0.75 } },
 });
 
 // The drive: a crystal point in the spine's line, its base the stern at
@@ -305,7 +387,7 @@ hadron.drive(
     length: 10,
     mat: crystal,
     ring: false,
-    mark: { mat: seam, size: [1.0, 0.4, 0.8], x: -48.5, y: 2.05 },
+    mark: { mat: seam, ...MARK },
   }
 );
 
@@ -324,9 +406,9 @@ hadron.ceramicSeams(root, shadow, {
     ['2', [16, 14.7], [40, 14.7]],
   ],
 });
-hadron.ceramicSeams(root, shadow, {
+hadron.wingSeams(root, shadow, {
   name: 'wing_seam',
-  on: ['guard_wing_s', 'guard_wing_p'],
+  on: wing,
   pairs: [
     ['0', [4, 12.1], [4, 18.4]],
     ['1', [6.5, 8.6], [6.5, 15.9]],
