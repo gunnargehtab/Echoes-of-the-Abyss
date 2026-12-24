@@ -2,7 +2,7 @@
  * The Graphics quality's predicates and status (docs/graphics-standards.md
  * gate 6, "Two graphics qualities"; docs/ui-ux.md §14). The setting's route
  * through the store is settingsStore.test.ts, its control settingsScreen.test.ts,
- * and what the view draws for it rendererSmoke.test.ts.
+ * and what the view draws for it rendererConnView.test.ts.
  */
 
 import assert from 'node:assert/strict';
