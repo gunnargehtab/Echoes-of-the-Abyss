@@ -5543,21 +5543,26 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The Treble's body: three tergites stern first as `tergites` takes them,
- * `[x, half-length, half-height, half-beam]`, the ridge they carry, the
- * telson that closes it and the tongue a berth runs out ahead of it —
- * metres, bow at +8 and stern at −8, the 16 m of `hullLengthM`. The
- * Dredge's ridge rather than the Chorister's seam, because the craft is
- * PR-4 like the hull that built it and wears the deep armour its carrier's
- * head and tail wear, drawn at a craft's `lift`: the Dredge's half-metre is
- * a quarter of this plate's height.
+ * The Treble's body: three lapped plates stern first as `lappedShell` takes
+ * them, `[its middle, its half-length, its crown's height at the lip, its
+ * half-beam there]`, what else that shell is handed (`lapped`), the telson
+ * that closes it and the tongue a berth runs out ahead of it — metres, bow
+ * at +8 and stern at −8, the 16 m of `hullLengthM`. The craft is PR-4 like
+ * the hull that built it and wears the plate its carrier's head and tail
+ * wear (#2271), drawn fuller than the navy's, since at 16 m the navy's
+ * proportions left a quarter less body than the orbs showed: it comes out
+ * at 0.85 of its lip's height and 0.74 of its beam, widens nearly evenly
+ * and is 0.85 of its crown deep in the belly. `bodyShell` is that shell,
+ * built once: the Treble's script draws it and a berth is cut to it.
  *
- * The widest plate is the middle one and the fore plate the shortest, so
- * the body's plan is a stubby lozenge — "stubby for the Directorate",
- * which is what the hand-drawn outline this retires already said — and a
- * spine-gun off the centreline to port of the fore plate, `gun`, which the
- * plan below counts because its muzzle stands a hand outside the plate's
- * taper. `lugs` is the waist station where a cradle's clasps close.
+ * The widest plate is the middle one, and a lapped plate is widest at its
+ * lip, so the body's plan is a stubby lozenge widest abaft the middle —
+ * "stubby for the Directorate", which is what the hand-drawn outline this
+ * retires already said — and a spine-gun off the centreline to port of the
+ * fore plate, `gun`, which the plan below counts because its muzzle stands
+ * a hand outside the plate's taper. `lugs` is the waist station where a
+ * cradle's clasps close: on the middle plate's flank ahead of its lip,
+ * where an orb's was at its middle.
  *
  * `tongue` is a cone on the keel, apex at the craft's bow, and no part of
  * the craft: it is the taper a cradle's floor runs out on from the head to
@@ -5572,16 +5577,25 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  */
 export const trebleBody = {
   segments: [
-    [-3.6, 3, 1.8, 2.7],
-    [0, 3.4, 2.2, 3.4],
-    [3.4, 2.8, 1.9, 2.8],
+    [-3.55, 2.05, 2.1, 2.85],
+    [0.05, 2.25, 2.6, 3.5, { tuck: 0.64 }],
+    [3.75, 2.15, 2.2, 3.05, { nose: 0.4, tuck: 0.8 }],
   ],
-  ridge: { at: -0.75, size: [0.25, 1.1, 0.92], lift: 0.15 },
+  lapped: { belly: 0.85, low: 0.85, tuck: 0.74, early: 1.2 },
   tongue: { tip: 8, r: 1.3, length: 5 },
   telson: { tip: -8, r: 1.1, length: 3 },
   gun: { x: 3.9, z: -0.8, r: [0.3, 0.22], length: 4.4 },
-  lugs: { x: 0, z: 3.3, size: [1.4, 0.8, 0.7] },
+  lugs: { x: -1.7, z: 3.05, size: [1.4, 0.8, 0.7] },
 };
+
+/** A lapped body's shell, built once a body: what its script draws and what a berth is cut to. */
+const BODY_SHELLS = new WeakMap();
+export function bodyShell(body, rule = cut()) {
+  if (!body.lapped) throw new Error('bodyShell: the body is not in lapped plates');
+  if (!BODY_SHELLS.has(body))
+    BODY_SHELLS.set(body, lappedShell({ segments: body.segments, cut: rule, ...body.lapped }));
+  return BODY_SHELLS.get(body);
+}
 
 /**
  * A body's half-beam at station `x` in plan: the widest of its plates, its
@@ -5596,13 +5610,16 @@ export function bodyHalfBeam(body, x) {
   const { segments, ridge, tongue: ro, telson: te, gun } = body;
   const cap = (u, s) => (Math.abs(u) < 1 ? s * Math.sqrt(1 - u * u) : 0);
   let h = 0;
-  for (const [cx, sx, , sz] of segments) {
-    h = Math.max(h, cap((x - cx) / sx, sz));
-    if (ridge) {
-      const u = (x - cx - ridge.at * sx) / (ridge.size[0] * sx);
-      h = Math.max(h, cap(u, ridge.size[2] * sz));
+  // A lapped body is as wide as its shell is cut, drawn corners included.
+  if (body.lapped) h = bodyShell(body).half(x);
+  else
+    for (const [cx, sx, , sz] of segments) {
+      h = Math.max(h, cap((x - cx) / sx, sz));
+      if (ridge) {
+        const u = (x - cx - ridge.at * sx) / (ridge.size[0] * sx);
+        h = Math.max(h, cap(u, ridge.size[2] * sz));
+      }
     }
-  }
   if (ro && x >= ro.tip - ro.length && x <= ro.tip)
     h = Math.max(h, (ro.r * (ro.tip - x)) / ro.length);
   if (te && x >= te.tip && x <= te.tip + te.length)
@@ -5768,9 +5785,11 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
     cut: rule = METRE,
   } = opts;
   // The craft's belly: the lowest of its plates and ridges under its axis.
+  // A lapped plate's belly is a share of its crown's height (`LAPPED.belly`).
   const { ridge } = craft;
+  const deep = craft.lapped ? { ...LAPPED, ...craft.lapped }.belly : 1;
   const belly = Math.max(
-    ...craft.segments.map(([, , sy]) => sy),
+    ...craft.segments.map(([, , sy]) => deep * sy),
     ...(ridge ? craft.segments.map(([, , sy]) => ridge.size[1] * sy - ridge.lift) : [])
   );
   const seat = belly + seatGap;
@@ -6052,9 +6071,11 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
       LAP_FIT * ahead.beamAt(fore),
       (LAP_FIT * ahead.beamAt(ahead.lipX) - b1 * f) / (1 - f)
     );
+    // `fit` is a deck's: how near the height of the plate ahead it may come out.
+    const snug = o.fit ?? LAP_FIT;
     const tall = Math.min(
-      LAP_FIT * (ahead.crownAt(fore) - y0),
-      (LAP_FIT * (ahead.crownAt(ahead.lipX) - y0) - h1 * g) / (1 - g)
+      snug * (ahead.crownAt(fore) - y0),
+      (snug * (ahead.crownAt(ahead.lipX) - y0) - h1 * g) / (1 - g)
     );
     [b0, h0] = [Math.min(b0, wide), Math.min(h0, tall)];
     if (b0 < LAP_LEAST * b1 || h0 < LAP_LEAST * h1)
@@ -6349,6 +6370,11 @@ function foldOf({ points, faces }) {
  *   default, and the Thurible, whose last plate ends on a telson, does not.
  * - `belly`, `crest`: the underside's depth and the raised axis, of the
  *   height.
+ * - `fit`: how much of the height of the plate ahead a plate may come out
+ *   at, 0.85 unless given (`LAP_FIT`), which is a step and a shadow at
+ *   every join. The Succentor's deck gives 0.97 with a `low` to match
+ *   (#2271): its joins are a waist in the rim and a line across the back,
+ *   and a berth lies over one. The beam a plate comes out at is not moved.
  * - `y` lifts the series off the hull's axis, as `tergites`' does, and every
  *   answer below is in the hull's frame, so a lifted hull adds nothing.
  * - `cut` is the facet rule (`cut`). A plate's top is one run of facets rim
