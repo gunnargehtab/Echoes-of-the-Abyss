@@ -48,10 +48,10 @@ three hulls in them wears it. With the shells and the steel alone in satin, the 
 ## What a script counted
 
 [lamps-out.mjs](lamps-out.mjs) turns right round each hull in steps of 10°, at 18° and 22° over the
-water, with every lamp and beam out, and counts the pixels over luma 200 of 255 in a 480 × 270
-frame. It stands 110 m off, nearer than the game's camera goes. The glass of the lamps it puts out is
-dulled for the count, and the drifting life and the wakes are hidden, so it says nothing of either. A
-view burns at 12 pixels or more:
+water, with every lamp and beam out, and counts the pixels over luma 200 of 255 in the box the hull
+fills of a 480 × 270 frame. It stands 110 m off, nearer than the game's camera goes. The glass of the
+lamps it puts out is dulled for the count, and the drifting life and the wakes are hidden, so it says
+nothing of either. A view burns at 12 pixels or more:
 
 | Hull | Before | Built |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ view burns at 12 pixels or more:
 | Acolyte | 1, 15 px | none, 0 px |
 | Chorister | none, 2 px | none, 0 px |
 | Corvette | none, 1 px | none, 0 px |
-| Treble | none, 1 px | none, 0 px |
+| Treble | none, 3 px | none, 0 px |
 | Light Scout | none, 0 px | none, 0 px |
 | **All fourteen** | **71 of 1,008, on ten hulls** | **none of 1,008** |
 
