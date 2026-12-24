@@ -349,7 +349,7 @@ limb that counts is a thin one. The pilot, the Directorate Corvette
 ([#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026)), shows what the
 floor keeps of them ([its floor test](screenshots/issue-2026/floor-test.png)). Its eight
 limbs, 1.9 m thick at the root, draw as ticks one pixel wide and four long, and its fork
-holds 5 px of open water. Its four waists, 25 to 29 % deep, are about a pixel a side on a
+holds 5 px of open water. Its five waists, 12 to 24 % deep, are about a pixel a side on a
 7 px beam and do not read there: they read on the baked map, at 4 px a metre. So at the
 floor a Directorate hull is told by its fork and its limb rank. Whether a waist must read
 there too is open
