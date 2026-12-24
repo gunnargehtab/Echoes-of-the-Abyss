@@ -1771,8 +1771,11 @@ export function tergiteCrown(segments, x, z, seam = {}) {
  * places them: a mirrored pair across the keel is refused.
  *
  * `flank(x, y)` seats them on a shell that is not `tergites`' orbs (#2270):
- * a hull in lapped plates passes its `lappedShell`'s `flank` and gives each
- * hatch its station, `[{ side, x }]`. The frame stands on the flank there
+ * a hull in lapped plates passes its `lappedShell`'s `rim` and gives each
+ * hatch its station, `[{ side, x }]`. `rim` and not the shell's own
+ * `flank`: abreast of a drawn corner `flank` answers with the corner, which
+ * is the plate ahead's and thin, and a hatch stands on the plate that shows
+ * on the keel at its station. The frame stands on the flank there
  * and its axis is the flank's own normal, read off the slope either way.
  * Unset, the hatches are seated on `segments` as before.
  *
@@ -1870,15 +1873,29 @@ export function pressureHatches(root, { collar, door, rim, black }, opts) {
  * station and `tube` thick, in `mat` (the keel's own unless given). The
  * Thurible's "ribbed pressure keel" (#785); the Verger passes none and is
  * unchanged.
+ *
+ * `rake` draws the fore end's underside aft by that many metres, the top
+ * staying where it is, so the keel's fore end is a raked stem and not a
+ * flat face hanging under the bow (#2270, the Verger's). None by default.
  */
 export function keel(root, mat, opts) {
-  const { x, y, z = 0, radii, length, squash = 0.8, ribs, cut: rule = METRE } = opts;
+  const { x, y, z = 0, radii, length, squash = 0.8, ribs, rake = 0, cut: rule = METRE } = opts;
   noCount('keel', opts, 'facets');
   // The spar is rolled onto X and then pressed across the beam, so the rule
   // reads it as the node lays it (`cut`).
   const pressed = { scale: [1, 1, squash], rot: [0, 0, -Math.PI / 2] };
   const sides = rule.cyl(radii[0], radii[1], length, pressed);
-  add(root, 'keel', cyl(radii[0], radii[1], length, sides), mat, [x, y, z], [0, 0, -Math.PI / 2], [
+  const spar = cyl(radii[0], radii[1], length, sides);
+  if (rake > 0) {
+    // The fore end is the cylinder's +Y, and the roll onto X lays its +X
+    // underneath: draw that end's underside aft, by its depth under the top.
+    const at = spar.attributes.position;
+    for (let i = 0; i < at.count; i++)
+      if (at.getY(i) > length / 2 - 1e-6)
+        at.setY(i, length / 2 - (rake * (at.getX(i) + radii[0])) / (2 * radii[0]));
+    spar.computeVertexNormals();
+  }
+  add(root, 'keel', spar, mat, [x, y, z], [0, 0, -Math.PI / 2], [
     1,
     1,
     squash,
@@ -6065,7 +6082,10 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   };
   const X = (s, t) => fore + (aft - fore) * s - spur * ease(0.76, 1, Math.abs(t)) ** 1.2 * s ** 3;
   const top = (s, t) => [X(s, t), y0 + H(s) * across(t), t * B(s)];
-  const under = (s, t) => [X(s, t), y0 - o.belly * H(s) * Math.sqrt(Math.max(0, 1 - t * t)), t * B(s)];
+  // The underside is as deep as the crown is tall there, by `belly`; `trough`
+  // holds it toward its depth under the lip all the way forward.
+  const D = (s) => o.belly * (H(s) + (o.trough ?? 0) * (h1 * prow(s) - H(s)));
+  const under = (s, t) => [X(s, t), y0 - D(s) * Math.sqrt(Math.max(0, 1 - t * t)), t * B(s)];
   const lipAt = 1 - o.lip;
   // Along: the prow's own stations or the neck, then the rule's chord to the lip.
   const lead = nose > 0 ? [0, 0.1, 0.35, 0.7, 1].map((u) => u * nose) : o.neck > 0 ? [0, o.neck] : [0];
@@ -6307,6 +6327,12 @@ function lapSolid(shape, name) {
  *   end, under 1 for one that widens at once: the last of a tail.
  * - `belly`, `crest`: the underside's depth and the raised axis, of the
  *   height.
+ * - `trough`: how far the underside keeps its depth under the lip all the
+ *   way forward, 0 to 1. At 0, the default, a plate's belly rises with its
+ *   crown toward its fore end, so a run of plates is saw-toothed underneath
+ *   and what hangs under it, a keel or a tank, is swallowed at every lip
+ *   and hangs clear between. At 1 the belly is one depth from end to end
+ *   and steps at each join (#2270, the Verger's).
  * - `y` lifts the series off the hull's axis, as `tergites`' does, and every
  *   answer below is in the hull's frame, so a lifted hull adds nothing.
  * - `cut` is the facet rule (`cut`). A plate's top is one run of facets rim
