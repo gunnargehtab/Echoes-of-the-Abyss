@@ -181,8 +181,8 @@ export const CLIFF_SHADOW_GAIN = 0.7;
 export const BIOME_BAND_M = 60;
 
 // The bake asks `bandedFill` and `reliefAtCell` once a pixel, so what they need is
-// at module level and they build no function of their own. The test loader names
-// every function as it is created (esbuild's keepNames, which tsx turns on), and up to
+// at module level and they build no function of their own. The test loader stamps a
+// name on each one as it is made (esbuild's keepNames, which tsx turns on), and up to
 // six a pixel made the bake over three times slower in the suite. `bakeWork.test.ts`
 // counts them.
 

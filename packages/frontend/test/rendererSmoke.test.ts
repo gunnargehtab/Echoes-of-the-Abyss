@@ -10,6 +10,12 @@
  * pooling, the input attach, the teardown. Those are ordinary JavaScript, and
  * this file boots the real classes and holds them to the promises they make.
  *
+ * It was one file until December 2026, and seven more now hold the parts of the
+ * picture: `rendererConnView`, `rendererCamera`, `rendererStrip`,
+ * `rendererCommandCard`, `rendererMarkers`, `rendererGlassCards` and
+ * `rendererGlassEdges`. A README under `docs/screenshots/` that names this file for
+ * a suite it does not hold means one of those.
+ *
  * Only the two rasterisers are stand-ins (test/support/headless.ts). Everything
  * else here is the shipped code path, including the vector-art fallback the
  * client runs on before its concept art decodes.
@@ -97,6 +103,12 @@ function symbolCounts(app: HeadlessApplication): {
   return { structures: at(3), contacts: at(5), units: at(6), ordnance: at(7) };
 }
 
+/**
+ * The probes every test below reads the HUD through, held to the one promise
+ * that separates them (#826): a budget counts every label the client pays
+ * for, and a contract quotes only the ones on the glass. Hand-built rather
+ * than booted, so a failure here is the probe's and not the renderer's.
+ */
 describe('renderer smoke test: the scene-graph probes', () => {
   it('quotes the labels that are drawn, and counts the ones that are not', () => {
     const stage = new Container();

@@ -31,12 +31,6 @@ import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import { ShaderMaterial } from 'three';
 import { barLabel, type Booted, boot } from './support/rendererSmoke.ts';
 
-/**
- * The probes every test below reads the HUD through, held to the one promise
- * that separates them (#826): a budget counts every label the client pays
- * for, and a contract quotes only the ones on the glass. Hand-built rather
- * than booted, so a failure here is the probe's and not the renderer's.
- */
 describe('free-water camera integration', () => {
   it('never turns a stored Enter NAV binding into preview confirmation', async () => {
     const world = await boot({ controlsStudy: true });

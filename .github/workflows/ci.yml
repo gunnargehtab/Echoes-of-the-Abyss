@@ -27,7 +27,7 @@ on:
 permissions:
   contents: read
 
-# A superseded run is wasted money. Force-pushing an amended commit used to
+# A superseded run is wasted time. Force-pushing an amended commit used to
 # leave the previous run grinding to completion for another twenty minutes;
 # now it is cancelled the moment its replacement starts.
 #
@@ -128,10 +128,10 @@ jobs:
       - name: Build shared package
         run: npm run build:shared
 
-      # Shared is 4 s; the frontend is a few heavy files (worldOverview,
-      # rendererSmoke, worldBorder, worldTravel, gameCanvas at 40-85 s each),
-      # so it is split by file like the backend rather than run whole on one
-      # shard. Measured locally: 112+85 s and 93+96 s. Tools run in docs.
+      # Shared is seconds. The frontend is split by file like the backend rather
+      # than run whole on one shard, and a file is the smallest thing a shard can
+      # deal: one that holds minutes holds its shard, as rendererSmoke did until
+      # it was split by topic (#2290). Tools run in docs.
       - name: Run shared tests
         if: matrix.shard == strategy.job-total
         run: npm -w packages/shared run test

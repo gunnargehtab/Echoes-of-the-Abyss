@@ -66,8 +66,8 @@ and that is this PR's failure, not infrastructure.
 
 ## 2. Re-run almost nothing — a local run answers the same question sooner
 
-A run takes minutes (`node tools/ci-time/read.mjs` prints how many), so a re-run is
-never the fast way to learn anything §1 can tell you in seconds. The generic rules
+A run takes minutes (`NODE_USE_ENV_PROXY=1 node tools/ci-time/read.mjs` prints how
+many), so a re-run is never the fast way to learn anything §1 can tell you in seconds. The generic rules
 allow one re-run per failure; here the rule is tighter:
 
 - **A re-run is allowed only when the job died before any test body ran** —

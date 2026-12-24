@@ -227,7 +227,14 @@ import { DragSpeed } from './cameraFeel.ts';
 import { readMovePreview, type MovePreview, type MovePreviewReading } from './movePreview.ts';
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { FACTION_NAME } from './factions.ts';
-import { DREDGE_STRUCK_TEXT, NO_DECOY_TEXT, carriesDecoy, dredgeStruck, fights } from './dredge.ts';
+import {
+  DREDGE_STRUCK_TEXT,
+  NO_DECOY_TEXT,
+  carriesDecoy,
+  coldRefusal,
+  dredgeStruck,
+  fights,
+} from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn } from './movementHolds.ts';
 import { hoverLine, priceTag, priceWords, shortfallLine } from './price.ts';
@@ -1139,7 +1146,9 @@ function decoyOrder(units: readonly OwnUnit[]): {
   refusal: string | null;
 } {
   const armed = units.filter(carriesDecoy);
-  if (armed.length === 0) return { ready: [], refusal: NO_DECOY_TEXT };
+  if (armed.length === 0) {
+    return { ready: [], refusal: coldRefusal('DECOY', units) ?? NO_DECOY_TEXT };
+  }
   const ready = armed.filter((u) => u.decoyCooldownS === undefined);
   if (ready.length > 0) return { ready, refusal: null };
   const coolingS = Math.min(...armed.map((u) => u.decoyCooldownS!));
@@ -1149,15 +1158,15 @@ function decoyOrder(units: readonly OwnUnit[]): {
 /**
  * Why a MINE press would lay nothing, or null where it lays, on the server's
  * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
- * while it has a mine left. One case it cannot see, as `carriesDecoy` cannot: a
- * mission's weapons-cold hull reads as armed here, and the server refuses it
- * (#2218). No separators, as in every refusal: the line is never shortened.
+ * while it has a mine left. A mission's weapons-cold hull has no rack, and says
+ * so (#2218). No separators, as in every refusal: the line is never shortened.
  */
 function mineRefusal(units: readonly OwnUnit[]): string | null {
   if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
   return units.some((u) => u.mines !== undefined)
     ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
-    : 'MINE: no hull selected carries mines — a hull with a gun does';
+    : (coldRefusal('MINE', units) ??
+        'MINE: no hull selected carries mines — a hull with a gun does');
 }
 
 /**

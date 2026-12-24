@@ -3629,6 +3629,12 @@ export class Match {
       ) {
         unit.decoyCooldownS = Countermeasure.cooldownRemainingS[eid]!;
       }
+      // By the component `deployNoisemaker` and `layMine` ask for, so the mark
+      // cannot part from what they refuse. Only a mission withholds it from a
+      // hull with a gun (`spawnUnit`'s `weaponsCold`, docs/ui-ux.md §7).
+      if (statsFor(unit.kind).attackDamage > 0 && !hasComponent(this.world, Countermeasure, eid)) {
+        unit.weaponsCold = true;
+      }
       if (hasComponent(this.world, DecoyMagazine, eid)) {
         unit.decoys = DecoyMagazine.decoys[eid]!;
         if (DecoyMagazine.layCooldownS[eid]! > 0) {

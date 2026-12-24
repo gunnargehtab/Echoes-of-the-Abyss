@@ -1,6 +1,6 @@
 /**
  * Marks the chart carries over the water: the ping preview's rings, a mission's named
- * markers, and where a marker's name may stand. The searchlight's two tests stand in
+ * markers, and where a marker's name may stand. The searchlight's three tests stand in
  * that last suite, where they were written.
  *
  * One of the renderer smoke files: `rendererSmoke.test.ts` says what the stand-ins
