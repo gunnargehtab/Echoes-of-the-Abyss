@@ -27,8 +27,9 @@
  * - The crown stands 4.06 m over the chine at x -1.2, and the keel line is the
  *   loft's, 4.37 m under and 1.84 at the last station. There the horn grows
  *   out of the hull: over the last metre its lower corners come through the V
- *   by 0.47 m at most, which shows from abeam and below alone. A keel deep
- *   enough to cover them ended in a step 1.4 m tall. The sweep is `CUT`'s.
+ *   by 0.50 m at most, which shows low from the side and from below, and
+ *   never from the home camera. A keel deep enough to cover them ended in a
+ *   step 1.4 m tall. The sweep is `CUT`'s.
  * - The nav marks cannot move. They lie on the roof at x -15.9, z 2.02 to
  *   2.60: the skin is 0.27 m under a mark's inboard lower edge and 0.09 m
  *   under its outboard one. A seat of indigo under each, the mark's box
