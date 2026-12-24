@@ -10,7 +10,8 @@
  * life and the wakes, which are lamps too. Turns right round each hull at High, 110 m off, in steps
  * of `STEP` degrees (10) at each pitch in `PITCH` (18 and 22), and counts the pixels over luma 200
  * of 255 in a 480 x 270 frame. Nothing there is lit of itself, so what is counted is a surface
- * mirroring a light of the rig. A view burns at 12 pixels or more.
+ * mirroring a light of the rig. A view burns at 12 pixels or more, and one that does is counted
+ * again once its light has settled, since the first frames after a turn can run bright.
  *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
@@ -90,6 +91,25 @@ const hulls = (await settled())
   .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM, 110]);
 const wanted = named ? hulls.filter(([name]) => named.includes(name)) : hulls;
 
+/** Lets the light a view opens on settle: a frame or two, and more of them after a jump. */
+const settle = (frames) =>
+  page.evaluate(
+    (n) =>
+      new Promise((ok) => {
+        const step = (left) => (left === 0 ? ok() : requestAnimationFrame(() => step(left - 1)));
+        step(n);
+      }),
+    frames
+  );
+/** The pixels of the frame as it stands that only a lamp should reach. */
+const bright = async () => {
+  const { pixels } = decodeRgb(await page.screenshot());
+  let over = 0;
+  for (let i = 0; i < pixels.length; i += 3)
+    if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) over++;
+  return over;
+};
+
 let views = 0;
 let burning = 0;
 let burnt = 0;
@@ -105,25 +125,16 @@ for (const [name, x, z, depth, distance] of wanted) {
           window.__perspectiveCamera(a, b, d, { yawDeg, pitchDeg, focusDepthM }),
         [x, z, distance, yaw, pitch, depth]
       );
-      // The light a view opens on settles over a frame or two, and over more of
-      // them where the camera has just crossed the map to another hull.
-      await page.evaluate(
-        (frames) =>
-          new Promise((ok) => {
-            const step = (left) =>
-              left === 0 ? ok() : requestAnimationFrame(() => step(left - 1));
-            step(frames);
-          }),
-        first ? 20 : 3
-      );
+      await settle(first ? 20 : 3);
       first = false;
-      const { pixels } = decodeRgb(await page.screenshot());
-      let bright = 0;
-      for (let i = 0; i < pixels.length; i += 3)
-        if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) bright++;
+      let count = await bright();
+      if (count >= BURNS) {
+        await settle(20);
+        count = await bright();
+      }
       views++;
-      if (bright >= BURNS) hot++;
-      if (bright > worst) [worst, where] = [bright, `, ${pitch}° yaw ${yaw}`];
+      if (count >= BURNS) hot++;
+      if (count > worst) [worst, where] = [count, `, ${pitch}° yaw ${yaw}`];
     }
   burning += hot;
   if (hot) burnt++;

@@ -824,7 +824,7 @@ shells were accepted at 0.5 and the steel at 0.44, as `weld_steel`, which the st
   stayed black and the edge was a line along its crest, and some lips were buried. A
   [lapped plate](#the-directorates-lapped-shells--spec-2268)'s lip is its own after
   band, so every plate of the fourteen hulls shows one.
-- **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
+- **The edge is matte.** Polished, its flat faces mirrored the rim light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
   mock-up's polish on 23 December 2026.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes

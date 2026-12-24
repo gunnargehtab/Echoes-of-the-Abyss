@@ -301,7 +301,7 @@ export const ink = {
    * Block 2b, rule 3); it recolours to near-black under any flag.
    *
    * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
-   * and one that is dark showed the key light. At 0.4 the Lure's fan ribs burned
+   * and one that is dark showed the rim light. At 0.4 the Lure's fan ribs burned
    * white from 20 degrees off abeam with the rest of the hull in satin, and the
    * Verger's doors from 40 (#2297).
    */
@@ -337,10 +337,10 @@ export const ink = {
    * bruise violet, in satin.
    *
    * At the 0.5 the shells had until #2297 a back seen from low and side-on
-   * mirrored the key light, and burned white with every lamp out: a glow no lamp
-   * makes is a loudness no hull made (gate 3). At 0.62 the flattest backs still
-   * did. 0.74 is the step the owner picked on Look Calls, beside 0.85, where the
-   * ribs lose the last of their sheen.
+   * mirrored the rig's rim light, which stands 17 degrees up, and burned white
+   * with every lamp out: a glow no lamp makes is a loudness no hull made (gate
+   * 3). At 0.62 the flattest backs still did. 0.74 is the step the owner picked
+   * on Look Calls, beside 0.85, where the ribs lose the last of their sheen.
    */
   shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.74),
   /**
@@ -365,7 +365,7 @@ export const ink = {
    *
    * Matte, where the mock-up's was polished to 0.36. Some of these parts are flat
    * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
-   * a polished flat mirrors the key light from a low camera: at 0.36 the
+   * a polished flat mirrors the rim light from a low camera: at 0.36 the
    * Acolyte's eight feet flashed white with a halo, on a hull whose light is four
    * dim marks. At 0.62 they do not.
    */
@@ -376,7 +376,7 @@ export const ink = {
    * name, and under this one the brim wears none, so it is the smooth dark
    * band round the dome that makes the head a crescent; in `shell_black` the
    * ribs ran over it and the crescent ran into the dome. Matte, for the pale
-   * edge's reason: at the 0.5 the shell then had, the flat brim mirrored the key
+   * edge's reason: at the 0.5 the shell then had, the flat brim mirrored the rim
    * light at the bow from a low camera and read as a lamp. At 0.75 the low frame shows
    * less glint than the hull did in orbs. The floors of that hull's seven
    * cells wear it too, since a floor under the shell's ribs drew twice as
