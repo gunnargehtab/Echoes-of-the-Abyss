@@ -96,7 +96,7 @@ const OTHERS = new RegExp(
     'array_|horn_seam_|emitter_|bow_prism$|stern_mark$|nav_(bow$|mark_)',
     'drive_(prism$|ring$|seam$|duct$|hub$|vane_)|wing_lamp_|deck_seam_',
     'rail_|torpedo|muzzle|lance', // the Lance's spike, and the Reciter's needle
-    'ring_|cradle_|resonator_ring|deck_ring', // the Responsory's rings
+    'ring_(?!arm_)|cradle_|resonator_ring|deck_ring', // the Responsory's rings; an arm is the cut's
     'node_|seam_|listening_dome$|dome_crown$|pressure_rib_|hatch_|ballast_pod_',
     'landing_deck$|flight_deck$|bay_floor_|launch_sill_|cage_',
   ].join('|')})`
@@ -480,9 +480,9 @@ test('nothing hangs off a hull that wears the cut', () => {
     }
     const held = new Set(['blade_hull']);
     for (const name of held) for (const next of met.get(name)) held.add(next);
-    // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305),
-    // and the Responsory's rings, each on a cradle beside the hull (#2314).
-    const free = /^(emitter_|ring_|cradle_lip_|resonator_ring_)/;
+    // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305).
+    // The Responsory's rings did until #2314 gave each cradle an arm, and are held like any part.
+    const free = /^emitter_/;
     const loose = [...met.keys()].filter((name) => !held.has(name) && !free.test(name));
     assert.deepEqual(loose, [], file);
   }

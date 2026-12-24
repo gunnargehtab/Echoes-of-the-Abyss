@@ -940,20 +940,35 @@ export function drive(root, { shadow, crystal, node }, opts) {
  * inside it, where both were twenty-eight. The alloy tube is the rule's too,
  * four at 0.87 m where it was eight; the crystal's is the Order's hexagonal
  * section, as it was, and so is the stay.
+ *
+ * `arm` bears each cradle on the hull (#2314). From #531 the cradle was a box
+ * placed beside the body by its own numbers, and on the Responsory it stood
+ * in open water, held by nothing. The arm is a ground blade in the wings'
+ * own section (`cutWing`), so it is the hull's shoulder and no strut: `on`
+ * the back it grows from, `chord` its two chords in metres, at the chine and
+ * at the cradle, about the ring's station, `y` its plane, and `ground` any
+ * of `CUT.wing`'s numbers. Its root is carried in under the skin as a wing's
+ * is, from `root` if the hull passes one (`cutWings`), and its far end stands
+ * `bed` metres inside the cradle's inboard face. An arm whose end the cradle
+ * does not cover, or that stands into the lip over it, is refused. Left
+ * unset, no arm is drawn, as none was.
  */
-export function resonatorRing(root, { shadow, alloy, crystal }, { x, y, z, r, cant }) {
+export function resonatorRing(root, { shadow, alloy, crystal }, opts) {
+  const { x, y, z, r, cant, arm = null } = opts;
   const tube = r * 0.15;
   const inner = { r: r * 0.74, tube: 0.35 };
+  const cradle = { size: [r * 1.7, 1.5, r * 0.9], at: [x, y - 1.9, z * 0.72] };
+  const lip = { size: [r * 1.8, 0.4, r * 1.0], at: [x, y - 1.1, z * 0.72] };
   bothSides((side, sgn) => {
-    add(root, `ring_cradle_${side}`, box(r * 1.7, 1.5, r * 0.9), shadow, [
-      x,
-      y - 1.9,
-      sgn * z * 0.72,
+    add(root, `ring_cradle_${side}`, box(...cradle.size), shadow, [
+      cradle.at[0],
+      cradle.at[1],
+      sgn * cradle.at[2],
     ]);
-    add(root, `cradle_lip_${side}`, box(r * 1.8, 0.4, r * 1.0), alloy, [
-      x,
-      y - 1.1,
-      sgn * z * 0.72,
+    add(root, `cradle_lip_${side}`, box(...lip.size), alloy, [
+      lip.at[0],
+      lip.at[1],
+      sgn * lip.at[2],
     ]);
     add(
       root,
@@ -980,6 +995,61 @@ export function resonatorRing(root, { shadow, alloy, crystal }, { x, y, z, r, ca
       [sgn * cant, 0, 0]
     );
   });
+  if (arm) ringArms(root, alloy, { x, cradle, lip, ...arm });
+}
+
+/**
+ * The two arms of `resonatorRing` (#2314): `ring_arm_s` and its mirror, drawn
+ * by `cutWings` from a plan of four corners, so the section, the knife edges
+ * and the root under the skin are a wing's. The plan narrows from `chord[0]`
+ * at the chine to `chord[1]` at its far end, the same either side of the
+ * ring's station: a ring is one instrument on one station, and an arm swept
+ * like a wing would read as a third pair of them.
+ */
+function ringArms(root, alloy, opts) {
+  const { x, cradle, lip, on, chord, y, bed = 0.3, ground = true, name = 'ring_arm' } = opts;
+  const { root: inner = null } = opts;
+  const face = cradle.at[2] - cradle.size[2] / 2;
+  const [chine, far] = [on.halfBeam(x), face + bed];
+  if (far - chine < 0.5)
+    throw new Error(
+      `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands on the hull's chine at ` +
+        `${chine.toFixed(2)} — there is no water for an arm to cross; draw the ring without one`
+    );
+  const outline = [
+    [x - chord[0] / 2, chine],
+    [x + chord[0] / 2, chine],
+    [x + chord[1] / 2, far],
+    [x - chord[1] / 2, far],
+  ];
+  const { blade } = cutWings(root, { alloy }, { name, outline, y, on, ground, root: inner });
+  // The arm bears on the cradle only if the box covers its whole end, and
+  // clears the lip only if it passes under it: read across the chord at the
+  // cradle's face, and under the lip's edge, which stands inboard of it.
+  const [floor, roof] = [-1, 1].map((sgn) => cradle.at[1] + (sgn * cradle.size[1]) / 2);
+  const soffit = lip.at[1] - lip.size[1] / 2;
+  const eave = lip.at[2] - lip.size[2] / 2;
+  const half = (z) => (chord[0] + ((chord[1] - chord[0]) * (z - chine)) / (far - chine)) / 2;
+  if (half(face) > cradle.size[0] / 2 - 0.05)
+    throw new Error(
+      `${name}: it is ${(2 * half(face)).toFixed(2)} m long at the cradle's inboard face, and the ` +
+        `cradle ${cradle.size[0].toFixed(2)} — shorten \`chord\``
+    );
+  for (const [z, low, top, what] of [
+    [face, floor, Math.min(roof, soffit), "the cradle's inboard face"],
+    [eave, -Infinity, soffit, "the lip's inboard edge"],
+  ])
+    for (let k = 0; k <= 16; k++) {
+      const at = x + (k / 8 - 1) * half(z);
+      const { over, under } = blade.skin(at, z);
+      if (y + over > top - 0.02 || y - under < low + 0.02)
+        throw new Error(
+          `${name}: at ${what}, x ${at.toFixed(2)}, it stands from y ${(y - under).toFixed(2)} to ` +
+            `${(y + over).toFixed(2)}, and what covers it there runs ` +
+            `${Number.isFinite(low) ? `from ${low.toFixed(2)} ` : ''}to ${top.toFixed(2)} — ` +
+            'move `y`, or lessen `ground.rise`'
+        );
+    }
 }
 
 /**
