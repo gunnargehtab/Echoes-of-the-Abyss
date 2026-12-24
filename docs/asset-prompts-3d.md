@@ -1825,15 +1825,25 @@ hull's lowest point and inside its beam, so no model is deeper or wider.
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the
 shortest and cheapest hull in the roster, grown chitin over a pressure
-bladder (SIG 16 idle, 24 cruise). Three overlapping segments with the
-bladder showing through the middle one as a paler dome, a rostrum, a
-telson, folded walking limbs, one small dorsal spine-gun off the
-centreline. An antenna reaches ahead of the head either side of the
+bladder (SIG 16 idle, 24 cruise). Three lapped plates, the middle one the
+widest and the longest, each coming out narrow from under the plate ahead
+and flaring to a pale lip that stands over the plate astern, its after
+corners drawn out to points; the last plate the smallest, so the stern
+ends in its two points and the telson between them. The bladder shows
+through the middle plate as a paler dome, bedded in its open back clear of
+both joins. A rostrum, a telson, folded walking limbs, one small dorsal
+spine-gun off the centreline. An antenna reaches ahead of the head either side of the
 rostrum, with open water between them: a bare feeler off each shoulder of
 the head plate, the two a matched pair. Dim: a short row of photophores
 along one flank and one on the other, in a pattern that repeats on neither
 side.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the three segments are three plates, the last
+drawn small so the stern ends in points, and the seams between them went with the orbs. The
+two tail spines the model carried, which the block never named, went too: the last plate's
+drawn corners stand where they lay.
 
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
