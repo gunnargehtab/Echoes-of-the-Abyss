@@ -236,12 +236,9 @@ test('a drawn corner of a lapped shell is no limb, and a limb stands clear of it
   assert.equal(found.port.length, 2, 'the limb abreast of a corner is gone, not near');
 });
 
-test('with every limb taken off a shipped hull in lapped plates, none is counted (#2268)', () => {
-  // What reaches off a flank and is not named a limb: the Precentor's boom, with the comb and the
-  // tips on it, the Dredge's claw to port and its boom to starboard, and the Harvester's skirts and oars.
-  const LIMB = /^(limb_|array_boom|hydrophone_|boom_tip_|claw_|dredge_(boom|tooth)|skirt_|oar_)/;
+/** Every shipped hull in lapped plates, with the plan of any of its parts drawn on the map its whole box bakes to. */
+function* lappedHulls() {
   const models = new URL('../../../docs/concept-art/models/', import.meta.url);
-  let read = 0;
   for (const file of readdirSync(models).filter((name) => name.endsWith('-directorate.glb'))) {
     const path = fileURLToPath(new URL(file, models));
     const { parts } = readGlb(path);
@@ -251,9 +248,40 @@ test('with every limb taken off a shipped hull in lapped plates, none is counted
     const hull = bakeBox(glbJson(path));
     const { width: w, height: h, fraction } = keelOf(hull, lengthM);
     const blank = { w, h, keel: fraction * h, ppm: w / lengthM };
+    const planned = (which) => ({ ...blank, m: footprint(which, hull, lengthM)(blank) });
+    yield { file, parts, shell, lengthM, planned, shellPlan: planned(shell).m };
+  }
+}
+
+test('the waists the law counts on a hull in lapped plates are its plates’ own (#2269)', () => {
+  // A limb's root beside a lip makes a dip of its own, and the Light Scout's fourth waist was one.
+  const own = ({ parts, shell, planned }) => waists(planned(parts), bodyOf(planned(shell)));
+  let read = 0;
+  for (const hull of lappedHulls()) {
+    const counted = own(hull).filter(({ share }) => share >= 0.1 && share <= 0.35).length;
+    const need = hull.lengthM > LAW.longM ? 3 : 2;
+    assert.ok(counted >= need, `${hull.file}: ${counted} of the ${need} waists are its plates'`);
+    // Its plates run into one tube, with every limb where it was, the hull has none.
+    const tube = hull.shell.filter(({ name }) => /^tergite_(shade_)?0$/.test(name));
+    assert.equal(
+      own({ ...hull, shell: tube }).length,
+      0,
+      `${hull.file}: one plate alone reads a waist`
+    );
+    read++;
+  }
+  assert.ok(read > 0, 'no hull in lapped plates');
+});
+
+test('with every limb taken off a shipped hull in lapped plates, none is counted (#2268)', () => {
+  // What reaches off a flank and is not named a limb: the Precentor's boom, with the comb and the
+  // tips on it, the Dredge's claw to port and its boom to starboard, and the Harvester's skirts and oars.
+  const LIMB = /^(limb_|array_boom|hydrophone_|boom_tip_|claw_|dredge_(boom|tooth)|skirt_|oar_)/;
+  let read = 0;
+  for (const { file, parts, shell, lengthM, planned, shellPlan } of lappedHulls()) {
     const seen = (which) => {
-      const plan = { ...blank, m: footprint(which, hull, lengthM)(blank) };
-      const found = limbs(plan, bodyOf(plan), footprint(shell, hull, lengthM)(blank));
+      const plan = planned(which);
+      const found = limbs(plan, bodyOf(plan), shellPlan);
       return Math.min(
         ...['port', 'starboard'].map((s) => found[s].filter((m) => m >= LAW.limbM).length)
       );
