@@ -35,7 +35,9 @@ numbers are the same paint, and all but go out. The rust along their edges is no
 
 [paint.mjs](paint.mjs) stands over each silent hull at the camera's home pitch. It takes the gear's
 paint, the numbers' paint and the lamps out of the frame in turn, so what each drew is what the
-frame lost. Out of 255, the brightest tenth of the paint against the middle of the lamps, at High:
+frame lost. Out of 255, the brightest tenth of the paint against the middle of the lamps, at High.
+Step 1's tree does not say which texel is a number's, so there the gear is read and the numbers are
+not:
 
 | Hull | SIG at rest | Lamps | Gear, before | Gear, now | Number, now |
 | --- | --- | --- | --- | --- | --- |
@@ -62,12 +64,12 @@ frame lost. Out of 255, the brightest tenth of the paint against the middle of t
 
 Bold is over the lamps. [readings/](readings/) holds these and Low's, as the script wrote them.
 
-- **At High the paint stood over the lamps on 12 of the twenty,** the twelve that rest over SIG 22.
-  Now the gear stands under them on 19 and level with them on the Broadside. The numbers, the
-  freshest paint on a hull, stay over on two, the Furnace by 4 and the Broadside by 10. A silent
-  Broadside's lamps read 42, and so does the black plate round its number.
-- **At Low it did on 11.** Now the gear is over on the Broadside alone, by 4. Its number is by 8, and
-  the Beacon's and the Furnace's by 1.
+- **At High the gear stood over the lamps on 12 of the twenty,** the twelve that rest over SIG 22.
+  Now it stands under them on 19 and level with them on the Broadside, 43 to 42, whose lamps are the
+  dimmest of the twenty. The numbers, the freshest paint on a hull, stand over them on two, the
+  Furnace by 4 and the Broadside by 10.
+- **At Low it did on 11.** Now it does on the Broadside alone, by 4. The numbers do on three, the
+  Broadside by 8 and the Beacon and the Furnace by 1.
 - **With the drives cut** it stands under on the three tried, the Freighter, the Derrick and the
   Bulwark (`STATE=off`).
 - **At rest nothing moved.** A Derrick shot at rest on both builds differs by more than 2 of 255 in
@@ -87,8 +89,10 @@ record. The paint falls in the same frame as the lamps do.
 
 - **By how loud the ship is, and not by the SILENT order.** The paint reads the one factor the lamps
   burn at. So it follows them wherever they are down: with the drive cut, which is quieter than
-  silence, and in a Spore Veil, which hushes a ship at rest. Read off the order, the paint would
-  outshine the lamps in both.
+  silence, and in a Spore Veil, which hushes a ship at rest and a yard too. Read off the order, the
+  paint would outshine the lamps in both.
+- **At Low as at High.** Step 1's recolour brought the paint to both, and at Low it outshone the
+  lamps on 11 hulls. Left to High, the fault would stay for whoever plays at Low.
 - **How far it falls: to the light of the black plate,** 0.3 of its own. That is no new number, since
   both are in `TRIM_SHEET.COATS`. Four were tried on the silent Derrick:
 

@@ -16,7 +16,7 @@ import {
   ShaderLib,
   ShaderMaterial,
 } from 'three';
-import { DEPTH, MODEL_LIGHTING, TRIM_SHEET, UNIT_STATS } from '@echoes/shared';
+import { DEPTH, MODEL_LIGHTING, STRUCTURE_STATS, TRIM_SHEET, UNIT_STATS } from '@echoes/shared';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
@@ -276,8 +276,11 @@ describe("a hull's own paint, lit by its own lamps (#2309)", () => {
     min: typeof Math.min
   ) => number;
 
-  it('is whole at rest and louder, and under that falls with the lamps to its floor, on every hull at every loudness', () => {
-    for (const { name, sigIdle } of Object.values(UNIT_STATS)) {
+  it('is whole at rest and louder, and under that falls with the lamps to its floor, on every hull and yard at every loudness', () => {
+    for (const { name, sigIdle } of [
+      ...Object.values(UNIT_STATS),
+      ...Object.values(STRUCTURE_STATS),
+    ]) {
       let before = 0;
       for (let sig = 0; sig <= 100; sig += 0.25) {
         const glow = glowFactor(sig, sigIdle);

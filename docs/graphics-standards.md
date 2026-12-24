@@ -305,11 +305,11 @@ HUD, not the ground.
 
 At the High graphics quality this gate is unchanged where it matters: an own lamp keeps
 its faction hue and the strength its SIG set, whatever passes run after it, and loudness
-is still read from the lamp, its halo and the collar alone. What High releases is the
-sentence above that makes the halo the only pass spreading light. Other passes may spread
-light there: world light in hues no faction owns, and an own lamp's only as far as its SIG
-says, as the halo does ([art-direction.md](art-direction.md#two-layers-two-laws), limits
-3 and 5).
+is still read from the lamp, its halo and the collar alone, but for the paint below that
+dims with its lamps. What High releases is the sentence above that makes the halo the only
+pass spreading light. Other passes may spread light there: world light in hues no faction
+owns, and an own lamp's only as far as its SIG says, as the halo does
+([art-direction.md](art-direction.md#two-layers-two-laws), limits 3 and 5).
 
 **One navy's paint dims with its lamps.** *In development
 ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)): the owner's call of

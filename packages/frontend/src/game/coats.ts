@@ -86,7 +86,7 @@ export function barePlate({ LEVEL, INK, STAIN }: CoatFinish, inks: CoatInks): Li
 
 /**
  * What the paint keeps of its light with its hull's lamps out (#2309): enough to stand level with
- * the navy's black plate, the darkest it has, which is lit by the water and not by them.
+ * the navy's black plate, which the water lights and they do not.
  */
 export const paintFloor = ({ PAINT, PANEL, FINISH }: NavyCoatLevels): number =>
   FINISH[PANEL]!.LEVEL / PAINT;
