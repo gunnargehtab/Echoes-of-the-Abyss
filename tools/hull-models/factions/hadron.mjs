@@ -5557,8 +5557,9 @@ export const CUT = Object.freeze({
     /** Its crest over the wall, and under it, metres. */
     crest: 0.2,
   },
-  // The raked fin and keel are the Clarion's shape, and stand here as what a hull
-  // gets if it asks for them: another passes its own `cut`, or keeps the fin it has.
+  // Defaults, for a hull that asks for a raked fin and keel. The Clarion's keel takes
+  // them, and its fin passes its own rake and tip in `cut`. Another hull may do the same
+  // or keep the fin it has.
   fin: {
     /** How far the trailing edge leans aft for each metre of height. */
     rake: 0.15,

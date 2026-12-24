@@ -35,6 +35,8 @@ which the model scales by 0.91 to its 90 m):
 - **The indigo runs on between the stones and the two ends,** where the target leaves bare back. One
   part draws it, so the dark line is whole from the horn to the stern, as it was. It folds over the
   ridge and stands 0.2 m high, where the target's lay across it as a slab 0.3 to 0.6 m high.
+- **It runs on under the stern mark too,** as a level seat 1.24 m wide that ends 1 m further aft than
+  the target's, so that the mark stands on something. It shows as a dark collar round the mark.
 - **The keel is a raked blade** where the target kept the box.
 - **Every part the cut draws is closed and rooted.** The mock-up had had no contact sweep: its keel
   hung clear of the hull, its stern mark touched nothing, and its wings stood through their tip
