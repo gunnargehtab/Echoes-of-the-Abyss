@@ -29,28 +29,30 @@
  * - `blade_hull` runs x −45 to 30 on the pressed spar's six stations, 11.9 m
  *   in beam at x −16. Its crown stands 3.00 m over the chine at its highest,
  *   x −14.2, and its keel line 2.18 m under. From above its outline is the
- *   spar's: the baked plan is the old one pixel for pixel, 14,643 of them.
+ *   spar's: of the 14,898 pixels the hull's baked plan covers, two on the
+ *   rim differ, each by a shade.
  * - The shoulder crease turns 27.4° to 29.0° from x −37.7 to the bow and
  *   26.9° on the run to the stern's point. The crown turns 27.1° to 30.1°
  *   forward of x −37.2 and 26.4° abaft it, where the blade closes. The joins
  *   that show are the two at the plan's knuckles, x −38 and −16, at 5° to
  *   8°, leaning aft 0.3 m a metre out.
  * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the crown.
- *   Five settings fill x −25 to 13 and touch at their points, each 0.5 m
- *   past its stone on every side. A setting is level under its stone, 8 cm
- *   over the crown, and for 0.1 m past it; the last 0.4 m of rim is a bevel
- *   that falls 0.30 to 0.51 m to a wall 0.1 m high. So its level top stands
- *   0.40 to 0.61 m over the back at its two rims, the most under the middle
- *   stone, and all but 0.1 m of that is slope.
+ *   Five settings fill x −24.5 to 12.5 and touch at their points, each
+ *   0.4 m past its stone on every side. A setting is level out to its rim,
+ *   5 cm over the crown at its highest station, on an upright wall. The
+ *   wall is as tall as the back's fall under it: 0.35, 0.43, 0.55, 0.46 and
+ *   0.38 m, stern to bow. From the home camera the middle stone shows
+ *   0.33 m of lit rim on the near side over 0.36 m of dark wall, and 0.20 m
+ *   of rim on the far side.
  * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
  *   each point 0.28 of the length. The two side facets lie at 60° and the
  *   four point facets at 47° to 50°; the spoke between a side facet and a
  *   point facet turns 27.0° to 27.6°. Each lies along its setting: 5 cm of
- *   girdle shows under the facets, 7 cm at most under the fourth and 15 cm
- *   at the ends of the second, where the crown bows under it. The middle
- *   one's table stands 4.20 m over the chine. Only the fin, the horn at
- *   5.08 and its lip at 5.22 stand higher. Each `spine_table_<i>` is a slab
- *   9 cm thick let 5 cm into its stone.
+ *   girdle shows under the facets, 7 cm at most under the fourth and 20 cm
+ *   at the ends of the second, where the crown's knuckle bows 15 cm under
+ *   it. The middle one's table stands 4.17 m over the chine. Only the fin,
+ *   the horn at 5.08 and its lip at 5.22 stand higher. Each
+ *   `spine_table_<i>` is a slab 9 cm thick let 5 cm into its stone.
  * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
  *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it, and 10 cm
  *   at its fore end. The mark did not move. It hung 0.66 m over the hull
@@ -79,7 +81,7 @@
  *   to −8.8: its tip chord is 0.9 of its foot's, both edges rake aft on the
  *   way down, and it is 0.72 m thick at its tip against 0.8 at its root. As
  *   a box it hung 0.3 m under the hull.
- * - 32 parts, 1,020 triangles, six finishes. Every part the cut draws is
+ * - 32 parts, 992 triangles, six finishes. Every part the cut draws is
  *   closed (the horn and its lip are open lathes, as they were), and
  *   `contacts.mjs` finds each in touch with the hull but the emitter and its
  *   core, which stand in the horn's mouth touching only each other, as they
@@ -195,8 +197,9 @@ const back = hadron.bladeBody(root, alloy, {
   ground: true,
 });
 // The spine's channel, brought up under the stern mark, and five stones where
-// the inlay ran. The inlay's two ends stand a metre further out than the
-// pressed bar's did, so each setting clears its stone by 0.5 m at the points.
+// the inlay ran. The inlay's two ends stand half a metre further out than the
+// pressed bar's did, so each setting clears its stone by 0.4 m at the points,
+// as it does abeam.
 hadron.spine(
   root,
   { ridge: shadow, crystal, table },
@@ -213,10 +216,10 @@ hadron.spine(
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-25, 0.5],
+        [-24.5, 0.5],
         [-14, 1.7],
         [4, 1.7],
-        [13, 0.5],
+        [12.5, 0.5],
       ],
     },
     stones: [5, 7, 9, 7, 5],

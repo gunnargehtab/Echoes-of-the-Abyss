@@ -692,47 +692,47 @@ ten-sided loft. So a back was one plate, a wing one slab and the long crystal on
 single tone from above when matte. The cut gives the same plans a section. A hull's outline,
 length and lamps do not move.
 
-- **A hull calls it and does not draw it** (`tools/hull-models/factions/hadron.mjs`, "The cut").
-  It hands over the tables it has: `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`,
-  `wings` with `ground`. `bladeBody` hands back the back, and whatever stands on the hull asks it
-  how high the skin is, read off the facets as cut.
+- **A hull calls it and does not draw it** (`tools/hull-models/factions/hadron.mjs`, "The cut"):
+  `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
+  tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
+  the back, and whatever stands on the hull asks it how high the skin is.
+- **Not built yet:** a stone along a wing's leading edge, or one that runs past the tip; a lamp
+  in a ground wing, and a `seated` one; a body that is a loft or a set of spars.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth. The joins between facets
   sweep aft from the crown, 0.3 m for each metre out, and show where the plan has a knuckle.
 - **No crease stands near 25°,** where the client starts its pale line
   ([A navy's surface](art-direction.md#a-navys-surface)). A builder refuses one between 22° and
-  26.5° on a blade, a wing or a fin, but for a blade's last run to a point. A stone's creases
-  are one angle their whole length, and are refused only within half a degree of 25°.
+  26.5° on a blade, a wing, a fin or a tip lens, but for a blade's last run to a point. A set
+  stone's creases are one angle their whole length, and are refused within half a degree of 25°.
 - **The long crystal is stones in a channel** of shadow indigo bedded in the back, set where the
   inlay ran. Each setting stands the same distance past its stone's points and the settings
-  touch at theirs. A setting is level under its stone, and its rim falls outward as a bevel.
+  touch at theirs. A setting is level out to its rim, so the rim shows lit round the stone.
 - **A stone has a table.** A low girdle, two side facets at 60° and four point facets at 47° to
   50°, and on top a flat slab in `satin_table`: the crystal-glow hex as cladding, at metalness
   0.1 and roughness 0.78. It emits nothing. It is a sixth finish on a hull that carried five.
 - **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
-  canard. An `edge` plan is cut as a lens that follows the wing's section, thinnest at its ends.
+  canard. An `edge` plan is cut as a lens on the wing's section, its wall 0.35 m at the tip's ends.
 - **A fin and a keel are thin raked blades,** rooted in the hull by the back's own height.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
 
 | What | Name in `CUT` | Value |
 | --- | --- | --- |
-| Shoulder, of the half-beam | `shoulder` | 0.65 |
 | The back's two slopes, chine to shoulder and on to the crown | `slope` | 44°, 15° |
-| A join's sweep aft, metres a metre out | `rake` | 0.3 |
+| Shoulder, of the half-beam; a join's sweep aft a metre out | `shoulder`, `rake` | 0.65, 0.3 m |
 | Least turn of an edge, most of a join | `edgeDeg`, `joinDeg` | 26.5°, 22° |
 | How deep a part is bedded | `sink` | 0.1 m |
 | Channel over the skin, and its top, of its foot | `spine.proud`, `batter` | 0.2 m, 0.85 |
 | A stone's width and each point, of its length | `stone.aspect`, `nose` | 1/3, 0.28 |
-| A setting round its stone, and its top over the crown | `stone.margin`, `seat` | 0.5 m, 0.08 m |
-| Its rim over the skin, its lean, its stone's girdle | `stone.edge`, `lean`, `lift` | 0.1, 0.1, 0.05 |
+| A setting round its stone, and its top over the crown | `stone.margin`, `seat` | 0.4 m, 0.05 m |
+| Its wall's lean, and its stone's girdle over it | `stone.lean`, `lift` | 0.05 m, 0.05 m |
 | Crown facets' rise, of the width; the table, of the girdle | `stone.up`, `table` | 0.39, 0.55 |
 | A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
-| A tip stone's wall at its corners, and clear of the wing | `tip.low`, `cover` | 0.175 m, 0.08 m |
-| A fin's lean aft a metre up, and its tip chord, of the foot's | `fin.rake`, `tip` | 0.15, 0.45 |
-| A keel's tip chord, of its foot's | `keel.tip` | 0.9 |
+| A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
+| A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
 
 **Who wears it.** The Clarion, the pilot. The other ten follow in
 [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
@@ -1538,8 +1538,8 @@ is not among the hexagons just named. Twelve is the ceiling, a dodecagon at the 
 stone; past it a ring is a wheel, and the Responsory's and the Antiphon's resonator rings,
 twenty-eight-faceted until the pass, were its first cut: twelve round now, the crystal ring
 inside the Responsory's ten. Panels run two to six metres: planes — a wing, a
-fin, a spar — and the seams "the Order builds nothing bare" adds; `facets.mjs hadron` reads
-each hull's own. The panel pass (#919, the eighth instalment) brought six of the seven Order models
+fin, a spar — and the seams "the Order builds nothing bare" adds; `facets.mjs hadron` prints
+the navy's median edge and each hull outside the band. The panel pass (#919, the eighth instalment) brought six of the seven Order models
 outside the bands inside them with the one division the Order has — "fine ceramic panelling
 over the whole hull, seams tight" (the Responsory's block): a straight seam of the finish the
 plate under it is not, pale alloy across a shadow hall and shadow across a pale wing or deck,

@@ -503,8 +503,9 @@ export const SURFACE = {
  * Responsory's inner ring ten.
  *
  * Panels: planes — a wing, a fin, a spar — and the seams "the Order builds
- * nothing bare" adds, two to six metres (`facets.mjs hadron` reads each
- * hull's own edge, and none is quoted here: a re-cut moves it). A
+ * nothing bare" adds, two to six metres (`facets.mjs hadron` prints the
+ * navy's median edge and each hull outside the band; no hull's own is
+ * quoted here, since a re-cut moves it). A
  * structure's band is the hull's at the chart's ratio of densities, 4 to
  * 1.5 px/m, rounded to the half metre — a judgement, and Block 2c says what
  * it rests on. The panel pass (#919, the eighth instalment) brought six of
@@ -5495,8 +5496,11 @@ export const CUT = Object.freeze({
   joinDeg: 22,
   /**
    * How near the line a crease of one angle may stand, degrees either side. A
-   * stone's creases are straight and turn by one angle their whole length, so
-   * none can come and go: it only has to be on one side of 25° for good.
+   * stone set in a spine is level rings one over another, so each of its
+   * creases is straight and turns by one angle its whole length: none can come
+   * and go, and it only has to be on one side of 25° for good. A tip lens is
+   * not such a part, since its crest turns by a different angle on each run,
+   * and it is held as a blade is.
    */
   steadyDeg: 0.5,
   /** How far under the skin a part that stands on the back is bedded, metres. */
@@ -5515,13 +5519,10 @@ export const CUT = Object.freeze({
     /** Each point's length as a share of the stone's. */
     nose: 0.28,
     /** How far a setting stands out round its stone, metres abeam. */
-    margin: 0.5,
-    /** Its level top over the crown, and how far that stays level past the stone, metres. */
-    seat: 0.08,
-    land: 0.1,
-    /** Its rim over the skin, and how far its foot stands out past the rim, metres. */
-    edge: 0.1,
-    lean: 0.1,
+    margin: 0.4,
+    /** Its level top over the crown, and how far its foot stands out past its rim, metres. */
+    seat: 0.05,
+    lean: 0.05,
     /** The least a setting may stand past its stone's points, metres. */
     least: 0.15,
     /** The crown facets' rise as a share of the width; the table as a share of the girdle. */
@@ -5564,7 +5565,8 @@ export const CUT = Object.freeze({
     /**
      * A keel's tip chord, of its foot's. Longer than a fin's: the keel is most
      * of what a hull shows under its chine from low and abeam, and one drawn in
-     * like a fin gives up a tenth of the hull's size to the eye there. Short of
+     * like a fin gives up 2.2 % of the Clarion's size to the eye from low and
+     * 3.4 % from abeam (docs/screenshots/issue-2255/step-2/held.mjs). Short of
      * 1: at 1 the leading edge rakes no more than the trailing one, and past it
      * the blade flares forward and thickens toward its tip, which is a ski and
      * not a keel.
@@ -5896,14 +5898,17 @@ const cutLozenge = (mid, long, wide, nose) => [
  * setting that stands the same distance past its two points, the settings
  * touch at their points (or stand `gap` apart), and together they fill the
  * run. A stone is `aspect` of its length across and its setting stands
- * `margin` out round it. A setting is level under its stone, `seat` over the
- * crown, and for a `land` past it; from there its rim falls outward as a bevel
- * to `edge` over the skin, and its foot stands a `lean` further out. So the
- * rim shows on every side of the stone from above and from the home camera
- * (from low the stone hides the far side), and what faces a camera beside the
- * hull is a lit slope over a wall a hand high. A level top carried to the
- * rim stood on a dark wall as tall as the back's fall. Between two settings
- * the channel draws in to a `neck`.
+ * `margin` out round it. A setting is level from side to side out to its
+ * rim, `seat` over the crown, on an upright wall whose foot stands a `lean`
+ * further out. So the rim shows lit on every side of the stone from above
+ * and from the home camera, over a thin dark line that is the wall; from low
+ * the stone hides the far side. On the Clarion's middle stone, as first cut,
+ * the home camera sees 0.33 m of rim on the near side over 0.36 m of wall,
+ * and 0.20 m of rim on the far side. The wall is as tall as the back's fall
+ * under the setting, which is why the setting is narrow and low: at half a
+ * metre out and 0.2 m up the wall was twice the rim, and a rim cut as a bevel
+ * to hide it showed no lit rim at all. Between two settings the channel draws
+ * in to a `neck`.
  *
  * A stone lies along its setting. Its girdle runs straight from one point's
  * station to the other's, `lift` over the highest the setting comes to that
@@ -5957,13 +5962,11 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
       ...run.filter((s) => s.x < from - 0.5),
       ...settings.flatMap((s) => {
         const nose = gem.nose * (s.to - s.from);
-        // Level under the stone and a `land` past it; the rest of the rim is the bevel.
-        const flat = s.half - gem.margin + gem.land;
         return [
-          { x: s.from, half: rule.neck, flat: rule.neck / 2, level: true },
-          { x: s.from + nose, half: s.half, flat, level: true },
-          { x: s.to - nose, half: s.half, flat, level: true },
-          { x: s.to, half: rule.neck, flat: rule.neck / 2, level: true },
+          { x: s.from, half: rule.neck, level: true },
+          { x: s.from + nose, half: s.half, level: true },
+          { x: s.to - nose, half: s.half, level: true },
+          { x: s.to, half: rule.neck, level: true },
         ];
       }),
       ...run.filter((s) => s.x > to + 0.5),
@@ -5971,12 +5974,15 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
   }
   // The crown runs straight between its knots, so a top that clears it at each clears it between.
   const halves = run.map(({ x, half }) => [x, half]);
-  const flats = run.map(({ x, flat = 0 }) => [x, flat]);
+  // Both ends are read before a knot is added: each one pushed is the new last element.
+  const [first, final] = [run[0].x, run.at(-1).x];
   for (const k of back.knots)
-    if (k > run[0].x && k < run.at(-1).x && !run.some((s) => Math.abs(s.x - k) < 0.05)) {
-      const level = settings.some((s) => k > s.from && k < s.to);
-      run.push({ x: k, half: cutRead(halves, k), flat: level ? cutRead(flats, k) : 0, level });
-    }
+    if (k > first && k < final && !run.some((s) => Math.abs(s.x - k) < 0.05))
+      run.push({
+        x: k,
+        half: cutRead(halves, k),
+        level: settings.some((s) => k > s.from && k < s.to),
+      });
   run.sort((a, b) => a.x - b.x);
   const at = run.map((s) => {
     const foot = s.level ? s.half + gem.lean : s.half / rule.batter;
@@ -5987,25 +5993,16 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
         `${name}: at x ${s.x} the channel is ${(2 * foot).toFixed(2)} m wide at its foot and the ` +
           'back is narrower — draw the spine in there'
       );
-    // A seat is level from side to side and the channel folds over the crown
-    // as the back does. A setting is level under its stone, and from there its
-    // rim falls as a bevel to `edge` over the skin, so what faces a camera
-    // beside the hull is a lit slope and the wall under it a hand high.
-    if (s.level) {
-      const top = crown + gem.seat;
-      const rim = Math.min(top, edge + gem.edge);
-      return { x: s.x, half: s.half, flat: s.flat, foot, top, rim, low: skin - rule.sink };
-    }
-    const top = Math.max(s.y ?? -Infinity, crown + rule.proud);
-    const seated = s.y !== undefined;
-    const rim = seated ? top : edge + rule.proud;
+    // A seat and a setting are level from side to side, and the channel between
+    // folds over the crown as the back does.
+    const top = Math.max(s.y ?? -Infinity, crown + (s.level ? gem.seat : rule.proud));
+    const level = s.level || s.y !== undefined;
     return {
       x: s.x,
       half: s.half,
-      flat: seated ? s.half : 0,
       foot,
       top,
-      rim,
+      rim: level ? top : edge + rule.proud,
       low: skin - rule.sink,
     };
   });
@@ -6018,19 +6015,20 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
           `${name}: between x ${at[i].x} and ${at[i + 1].x} the channel's foot comes out of the ` +
             'back — add a station there or deepen `sink`'
         );
-      if (mix('rim') < back.height(mix('x'), mix('half')) + 0.02)
+      if (
+        mix('rim') < back.height(mix('x'), mix('half')) + 0.02 ||
+        mix('top') < back.crown(mix('x')) + 0.02
+      )
         throw new Error(
           `${name}: between x ${at[i].x} and ${at[i + 1].x} the back comes through the channel's ` +
             'top — add a station there or raise `proud`'
         );
     }
   const mid = at.map((s) => [s.x, s.top, 0]);
-  const land = at.map((s) => [s.x, s.top, s.flat]);
   const rim = at.map((s) => [s.x, s.rim, s.half]);
   const foot = at.map((s) => [s.x, s.low, s.foot]);
   const under = at.map((s) => [s.x, s.low, 0]);
-  // Where the level part has no width, or reaches the rim, a strip here has no area and is dropped.
-  const lines = [mid, land, rim, foot, under];
+  const lines = [mid, rim, foot, under];
   const half = [
     ...lines.slice(1).flatMap((line, i) => cutStrip(lines[i], line)),
     ...[0, -1].flatMap((k) => cutFan(lines.map((line) => line.at(k)))),
@@ -6040,18 +6038,15 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
     const table = at.map((s) => [s.x, s[k]]);
     return (x) => cutRead(table, x);
   };
-  const [top, rimAt, halfAt, flatAt] = [read('top'), read('rim'), read('half'), read('flat')];
-  /** The channel's top at a place in plan: level out to its flat, then down to its rim. */
-  const topAt = (x, z) => {
-    const out = Math.abs(z) - flatAt(x);
-    return out <= 0 ? top(x) : top(x) + ((rimAt(x) - top(x)) * out) / (halfAt(x) - flatAt(x));
-  };
+  const [top, rimAt, halfAt] = [read('top'), read('rim'), read('half')];
+  /** The top at a place in plan: level where its rim is, folded over the keel line elsewhere. */
+  const topAt = (x, z) => top(x) + ((rimAt(x) - top(x)) * Math.abs(z)) / halfAt(x);
   settings.forEach((s, i) => {
     const centre = (s.from + s.to) / 2;
     const wide = s.long * gem.aspect;
     const girdle = cutLozenge(centre, s.long, wide, gem.nose);
     for (const [x, z] of girdle)
-      if (Math.abs(z) > flatAt(x) + 1e-9)
+      if (Math.abs(z) > halfAt(x) - 0.05)
         throw new Error(
           `${name}: stone ${i} reaches past its setting at x ${x.toFixed(1)} — widen \`margin\` or shorten \`nose\``
         );
@@ -6199,9 +6194,9 @@ function cutWing(outline, { y, rule, name }) {
 }
 
 /**
- * The stone along a ground wing's tip, as starboard's triangles: a lens, thin
- * at its two corners and thickest where the wing's ridge meets it, so the tip
- * reads as an arch and never as a strip. `edge` is the strip's plan, a side of
+ * The stone along a ground wing's tip, as starboard's triangles: a lens,
+ * thinnest at its two ends and thickest where the wing's ridge meets it, so the
+ * tip reads as an arch and never as a strip. `edge` is the strip's plan, a side of
  * it the wing's whole tip; `end` is the section the wing ends in (`cutWing`).
  *
  * Its two long sides are upright walls on the plan's own lines, which is what
@@ -6216,10 +6211,12 @@ function cutWing(outline, { y, rule, name }) {
  * over the taller wall's top and as far under its foot, and a facet falls
  * from it to each wall, above and below.
  *
- * `edge.t` is the most the stone may measure through at its thickest, wall to
- * wall: the strip's old thickness is no part of the plan, but a hull that
- * gives one caps the lens with it, and a wing that ends thicker is refused.
- * `edge.y` is not read. The stone is about the wing's plane.
+ * `edge.t` is the tallest either wall may stand: the strip's old thickness
+ * is no part of the plan, but a hull that gives one caps the walls with it,
+ * and a wing that ends thicker is refused. The stone itself is `crest` more
+ * through, above and below. `edge.y` is not read: the stone is about the
+ * wing's plane. Its creases are held as a blade's are (`CUT.edgeDeg`,
+ * `joinDeg`).
  */
 function cutTipStone(edge, outline, { end, skin }, { y, tip, name }) {
   const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
@@ -6266,11 +6263,12 @@ function cutTipStone(edge, outline, { end, skin }, { y, tip, name }) {
       crestLow: at(mid, -Math.max(outDown, inDown) - tip.crest),
     };
   });
-  const thick = Math.max(...stations.map((s) => s.up + s.down));
-  if (edge.t !== undefined && thick > edge.t)
+  const wall = Math.max(...stations.map((s) => s.up + s.down));
+  if (edge.t !== undefined && wall > edge.t)
     throw new Error(
-      `${name}: the wing ends in a stone ${thick.toFixed(2)} m through at its ridge, over the ` +
-        `${edge.t} m its \`t\` allows — thicken the edge's \`t\` or lessen the wing's \`rise\``
+      `${name}: its walls stand ${wall.toFixed(2)} m at the wing's ridge, over the ${edge.t} m ` +
+        `its \`t\` allows, and the stone is ${(wall + 2 * tip.crest).toFixed(2)} m through its crest — ` +
+        "thicken the edge's `t` or lessen the wing's `rise`"
     );
   const loop = ['outLow', 'outTop', 'crestTop', 'inTop', 'inLow', 'crestLow'];
   const tris = [];
@@ -6302,6 +6300,11 @@ function cutWings(root, { alloy, crystal }, opts) {
   const { edgeName = `${name}_edge` } = opts;
   const rule = { ...CUT.wing, ...(opts.ground === true ? {} : opts.ground) };
   const tip = { ...CUT.tip, ...opts.tip };
+  if (!outline)
+    throw new Error(
+      `${name}: a ground wing is cut from an \`outline\` of four corners, and none was given — ` +
+        'the wing drawn from `aft`, `fwd`, `inner` and `outer` is not built for the cut yet'
+    );
   if (opts.lamp || opts.seated)
     throw new Error(
       `${name}: a ground wing draws no \`lamp\` and is not \`seated\` yet — build that first`
@@ -6323,8 +6326,7 @@ function cutWings(root, { alloy, crystal }, opts) {
   const side = (sgn, tris) => tris.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]));
   bothSides((tag, sgn) => {
     cutSolid(root, `${name}_${tag}`, alloy, side(sgn, blade.tris));
-    if (stone)
-      cutSolid(root, `${edgeName}_${tag}`, edge.mat ?? crystal, side(sgn, stone), { steady: true });
+    if (stone) cutSolid(root, `${edgeName}_${tag}`, edge.mat ?? crystal, side(sgn, stone));
     if (fore) cutSolid(root, `canard_${tag}`, alloy, side(sgn, fore.tris));
   });
 }

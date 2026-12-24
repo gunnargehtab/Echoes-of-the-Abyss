@@ -87,9 +87,9 @@ const shipped = readdirSync(MODELS)
   .filter((file) => file.endsWith('-hadron.glb'))
   .map((file) => [file, readGlb(join(MODELS, file)).parts])
   .filter(([, parts]) => parts.some((part) => part.name === 'blade_hull' && isClosed(part)));
-/** What the cut draws on one: the horn, the drive and every lamp are other builders'. */
-const CUT_PARTS =
-  /^(blade_hull|blade_spine|spine_(inlay|table)_\d+|wing(_edge)?_[sp]|canard_[sp]|dorsal_fin|keel)$/;
+/** What other builders draw on one. Every part not named here is the cut's, and is judged. */
+const OTHERS = /^(array_|horn_seam_|emitter_|drive_prism$|stern_mark$)/;
+const cutParts = (parts) => parts.filter(({ name }) => !OTHERS.test(name));
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0);
@@ -127,6 +127,33 @@ function edges(part) {
       length: Math.hypot(...sub(a, b)),
       mid: a.map((v, i) => (v + b[i]) / 2),
     }));
+}
+
+/**
+ * What the home camera sees of a stone's setting, along one line across the hull at `x`: metres of
+ * lit rim nearer than the stone, of dark wall under it, and of lit rim beyond the stone. The camera
+ * stands abeam at 55°, so a place shows if it stands higher on the screen than all that is nearer.
+ */
+function settingSeen(parts, x) {
+  const [flat, tall] = [Math.sin, Math.cos].map((f) => f((55 * Math.PI) / 180));
+  const step = 0.005;
+  const seen = { near: 0, wall: 0, far: 0 };
+  let highest = -Infinity;
+  let last = null;
+  for (let z = 4; z > -4; z -= step) {
+    const hit = topAt(parts, x, z);
+    if (hit === null) continue;
+    const y = hit.point[1];
+    const up = y * tall - z * flat;
+    if (last && up > highest && hit.part.name.startsWith('blade_spine')) {
+      const level = Math.abs(y - last.y) / step < 0.25;
+      const side = level ? (z > 0 ? 'near' : 'far') : 'wall';
+      seen[side] += up - Math.max(highest, last.up);
+    }
+    highest = Math.max(highest, up);
+    last = { y, up };
+  }
+  return seen;
 }
 
 test('the back is a ridge: the skin falls from the crown to a knife chine on both sides', () => {
@@ -177,22 +204,18 @@ test('every part is one closed solid that faces out, and port is starboard turne
     }
   };
   judge(hull().parts, 'the fixture');
-  for (const [file, parts] of shipped)
-    judge(
-      parts.filter(({ name }) => CUT_PARTS.test(name)),
-      file
-    );
+  for (const [file, parts] of shipped) judge(cutParts(parts), file);
 });
 
 test('no crease stands near the angle a pale line starts at, so none comes and goes', () => {
   // The client grinds its line on a crease that turns more than `deg` (groundEdge.ts). The
-  // mock-up's shoulder turned 16 to 25.1°, and its line broke four times along the back.
+  // mock-up's shoulder turned 10.8 to 25.5°, and its line broke twice along the back.
   assert.ok(shipped.length >= 1);
   for (const [file, parts] of shipped) {
     const { min, max } = boundsOf(parts);
     // Where a blade closes to its point its section goes, and its edges fade with it.
     const stern = min[0] + 0.2 * (max[0] - min[0]);
-    for (const part of parts.filter(({ name }) => CUT_PARTS.test(name))) {
+    for (const part of cutParts(parts)) {
       const rule = SURFACE.edges[part.material];
       if (rule === undefined) continue;
       for (const { deg, length, mid } of edges(part)) {
@@ -231,9 +254,50 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
       const girdle = Math.max(...widest.map(([, y]) => y));
       const wall = girdle - over(mid, side + 0.05).point[1];
       assert.ok(wall < 0.25, `${file} ${stone.name} shows ${wall.toFixed(2)} m of wall`);
+      // From the home camera the target shows a lit rim on both sides and a thin dark line.
+      const { near, wall: dark, far } = settingSeen(parts, mid);
+      const read = `${file} ${stone.name}: lit ${near.toFixed(2)} m, dark ${dark.toFixed(2)}, far ${far.toFixed(2)}`;
+      assert.ok(near > 0.2 && far > 0.1, `${read} — the rim is not lit all round`);
+      assert.ok(dark < 0.4, `${read} — a black band stands under the stone`);
     }
   }
   assert.ok(seen >= 5, 'no hull is set with stones');
+});
+
+test('the channel clears the ridge at every station, stones or none', () => {
+  // `cutSpine` added a station at the crown's first knot and dropped the rest: the ridge stood
+  // 1.6 cm under one setting's top where the others clear it by 8, and through another hull's channel.
+  const clears = (parts, from, least) => {
+    const [skin, ...channels] = ['blade_hull', 'blade_spine'].flatMap((start) =>
+      parts.filter(({ name }) => name.startsWith(start))
+    );
+    assert.ok(channels.length > 0, `${from} has no channel`);
+    for (const channel of channels) {
+      const { min, max } = boundsOf(channel);
+      for (let x = min[0] + 0.05; x < max[0] - 0.05; x += 0.1) {
+        const [top, crown] = [channel, skin].map((part) => topAt([part], x, 0)?.point[1]);
+        if (top === undefined || crown === undefined) continue;
+        assert.ok(
+          top - crown > least,
+          `${from} ${channel.name}: ${(100 * (top - crown)).toFixed(1)} cm over the ridge at x ${x.toFixed(1)}`
+        );
+      }
+    }
+  };
+  for (const [file, parts] of shipped) clears(parts, file, 0.04);
+  clears(hull().parts, 'the fixture', 0.04);
+  // A plain channel over a crown with several knots under it, which only its two ends are given for.
+  const root = new THREE.Group();
+  const on = body(root);
+  stones(root, on, {
+    stones: [],
+    inlay: null,
+    profile: [
+      [-36, 1.2],
+      [26, 1.2],
+    ],
+  });
+  clears(sceneParts(root).parts, 'a plain channel', 0.1);
 });
 
 test('a wing ends inside its tip stone, from above and from below', () => {
@@ -245,9 +309,13 @@ test('a wing ends inside its tip stone, from above and from below', () => {
   });
   let seen = 0;
   for (const [file, parts] of shipped)
-    for (const stone of parts.filter(({ name }) => /^wing_edge_[sp]$/.test(name))) {
-      const wing = parts.find(({ name }) => name === stone.name.replace('_edge', ''));
+    for (const stone of cutParts(parts).filter(({ name }) => /_edge_[sp]$/.test(name))) {
       const { min, max } = boundsOf(stone);
+      // The plate it stands on: a wing, a guard wing or a guard blade, by the hull's own names.
+      const wing = topAt(
+        cutParts(parts).filter((part) => part !== stone),
+        ...[0, 2].map((axis) => (min[axis] + max[axis]) / 2)
+      ).part;
       for (const [from, [top, plate]] of Object.entries({
         above: [stone, wing],
         below: [turned(stone), turned(wing)],
@@ -349,12 +417,43 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     wings(root, mats, { ground: true, outline: WING, y: 0.65, edge: { ...strip, t } });
   assert.throws(at(tipped(0.4)), /thicken the edge's `t`/);
   assert.doesNotThrow(at(tipped(1.7)));
+  // The Verger's, once its walls are let stand: a lens's crest turns by a different angle on each
+  // run, so one of its creases can come near the line, and it is held as a blade is.
+  assert.throws(
+    at((root) =>
+      wings(root, mats, {
+        ground: true,
+        outline: [
+          [-38, 2],
+          [-12, 2],
+          [-24, 21],
+          [-33, 20],
+        ],
+        y: 0.4,
+        edge: {
+          outline: [
+            [-33, 20],
+            [-24, 21],
+            [-23.6, 19.9],
+            [-32.2, 18.9],
+          ],
+          t: 1.7,
+        },
+      })
+    ),
+    /between a join's/
+  );
   // What no hull has asked a ground wing for yet.
   assert.throws(
     at((root) =>
       wings(root, mats, { ground: true, outline: WING, y: 0.65, lamp: { size: [1, 1, 1] } })
     ),
     /lamp/
+  );
+  // The Responsory's call gives four numbers in place of an outline.
+  assert.throws(
+    at((root) => wings(root, mats, { ground: true, aft: -20, fwd: -4, inner: 3, outer: 14 })),
+    /an `outline` of four corners, and none was given/
   );
 });
 
