@@ -1549,6 +1549,7 @@ export function rebate(outline, strip) {
  */
 export function forkedBow(root, { alloy, crystal, unlit, node }, opts) {
   const { tip, shoulder, heel, throat, inner, t = 0.8, y = 0, edge, seam, emitter } = opts;
+  if (opts.ground) return cutTines(root, { alloy, crystal, unlit, node }, opts);
   const outline = [tip, shoulder, heel, [heel[0], inner], [throat[0], inner], throat];
   const toward = outline
     .reduce((c, [x, z]) => [c[0] + x, c[1] + z], [0, 0])
@@ -1577,7 +1578,8 @@ export function forkedBow(root, { alloy, crystal, unlit, node }, opts) {
  * last station with a hand's breadth over; `x` is the plate's after face and
  * `t` its thickness forward of it.
  */
-export function transom(root, mat, { x, t = 0.8, halfHeight, halfBeam, y = 0 }) {
+export function transom(root, mat, { x, t = 0.8, halfHeight, halfBeam, y = 0, on = null }) {
+  if (on) return cutTransom(root, mat, { x, t, halfBeam, on });
   add(root, 'transom', box(t, 2 * halfHeight, 2 * halfBeam), mat, [x + t / 2, y, 0]);
 }
 
@@ -5856,6 +5858,7 @@ export function groundBlade(root, name, mat, opts) {
     from: lo + x0,
     to: hi + x0,
     y: y0,
+    shoulder: inboard,
   };
 }
 
@@ -6162,12 +6165,22 @@ function cutSpine(root, { ridge, crystal, table }, back, opts) {
   const halves = run.map(({ x, half }) => [x, half]);
   // Both ends are read before a knot is added: each one pushed is the new last element.
   const [first, final] = [run[0].x, run.at(-1).x];
+  // A knot between two stations of one seat lies on that seat, or the seat dips there.
+  const seated = run.filter((s) => s.y !== undefined);
+  const seatAt = (k) => {
+    const after = seated.findIndex((s) => s.x > k);
+    if (after < 1) return undefined;
+    const [a, c] = [seated[after - 1], seated[after]];
+    const between = run.some((s) => s.y === undefined && s.x > a.x && s.x < c.x);
+    return between ? undefined : a.y + ((c.y - a.y) * (k - a.x)) / (c.x - a.x);
+  };
   for (const k of back.knots)
     if (k > first && k < final && !run.some((s) => Math.abs(s.x - k) < 0.05))
       run.push({
         x: k,
         half: cutRead(halves, k),
         level: settings.some((s) => k > s.from && k < s.to),
+        y: seatAt(k),
       });
   run.sort((a, b) => a.x - b.x);
   const at = run.map((s) => {
@@ -6864,4 +6877,139 @@ export function cutScaled(lengthM, { of = 90, floor = REBATE_M } = {}) {
     tip: pick(CUT.tip, ['low', 'cover', 'crest']),
     lead: pick(CUT.lead, ['proud', 'edge']),
   };
+}
+
+/**
+ * The Herald's tines, ground (#2273): what `forkedBow` draws when it is asked
+ * for `ground`, from the corners it has always taken. A tine has no root
+ * along the keel, so it is no `cutWing`. Its plan is four corners: `tip`,
+ * `shoulder`, `heel`, and a foot where the inner edge, carried aft through
+ * `throat`, comes to the heel's station inside the body. `inner` and `t` are
+ * the plate's and are not read.
+ *
+ * The tine is a hipped roof on that plan. One face rises from each of its
+ * three edges, the inner, the outer and the barb's, all at one slope, and
+ * the tine is the lowest of the three at every place. So each edge is a
+ * knife, each face is flat, and each crease turns by one angle its whole
+ * length. The slope is the one at which the ridge between the inner and the
+ * outer face turns `bevel` degrees, the turn of a ground wing's bevel
+ * (`CUT.wing`). The underside is the same roof at `under` of the height. The
+ * end at the heel's station is closed, and lies inside the body.
+ *
+ * The edges lie at `ground.y`, 0 unless a hull says: the level of a ground
+ * blade's chine, so the body's knife edge runs on as the tine's. The
+ * `emitter` keeps the `y` it had, since it is a lamp.
+ *
+ * The `edge` and the `seam` are sheaths over the grind on the plans they had
+ * (`cutSheath`, `CUT.lead`; a hull passes its own as `lead`).
+ */
+function cutTines(root, { alloy, crystal, unlit, node }, opts) {
+  const { tip, shoulder, heel, throat, edge, seam, emitter, y = 0 } = opts;
+  const rule = { ...CUT.wing, y: 0, ...(opts.ground === true ? {} : opts.ground) };
+  const run = (tip[1] - throat[1]) / (tip[0] - throat[0]);
+  const foot = [heel[0], throat[1] - run * (throat[0] - heel[0])];
+  if (foot[1] <= 0 || foot[1] >= heel[1])
+    throw new Error(
+      `tine: the inner edge comes to the heel's station at z ${foot[1].toFixed(2)}, off the ` +
+        `root from the keel to the heel at ${heel[1]} — move the heel aft or the throat out`
+    );
+  const corners = [foot, tip, shoulder, heel];
+  const mid = [0, 1].map((k) => corners.reduce((sum, p) => sum + p[k], 0) / 4);
+  /** An edge as its inward normal and its distance from the origin along it. */
+  const side = (a, b) => {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    let n = [-(b[1] - a[1]) / len, (b[0] - a[0]) / len];
+    if ((mid[0] - a[0]) * n[0] + (mid[1] - a[1]) * n[1] < 0) n = [-n[0], -n[1]];
+    return { n, c: a[0] * n[0] + a[1] * n[1] };
+  };
+  const [inner, outer, barb] = [side(foot, tip), side(shoulder, tip), side(heel, shoulder)];
+  const off = (s, p) => p[0] * s.n[0] + p[1] * s.n[1] - s.c;
+  // Where all three faces meet, and where the inner and the barb's meet on the root.
+  const meet = (a, b, c, d) => {
+    const [p, q] = [
+      [a.n[0] - b.n[0], a.n[1] - b.n[1], a.c - b.c],
+      [c.n[0] - d.n[0], c.n[1] - d.n[1], c.c - d.c],
+    ];
+    const det = p[0] * q[1] - p[1] * q[0];
+    return [(p[2] * q[1] - p[1] * q[2]) / det, (p[0] * q[2] - p[2] * q[0]) / det];
+  };
+  const peak = meet(inner, outer, outer, barb);
+  const station = { n: [1, 0], c: heel[0] };
+  const hip = meet(inner, barb, station, { n: [0, 0], c: 0 });
+  if (off(inner, peak) <= 0 || hip[1] <= foot[1] || hip[1] >= heel[1] || peak[0] <= heel[0])
+    throw new Error(
+      'tine: its three faces do not meet over its plan — the barb is too shallow for a hipped ' +
+        'tine; move the shoulder out or the heel forward'
+    );
+  // The slope at which the ridge turns `bevel` degrees.
+  const turn = (t) => {
+    const [a, b] = [inner, outer].map(({ n }) => [-t * n[0], 1, -t * n[1]]);
+    return Math.acos(cutDot(a, b) / Math.hypot(...a) / Math.hypot(...b));
+  };
+  let [low, high] = [0, 2];
+  for (let i = 0; i < 60; i++) {
+    const t = (low + high) / 2;
+    if (turn(t) < (rule.bevel * Math.PI) / 180) low = t;
+    else high = t;
+  }
+  const rise = (p) => low * Math.min(off(inner, p), off(outer, p), off(barb, p));
+  const over = (p) => [p[0], rule.y + Math.max(0, rise(p)), p[1]];
+  const under = (p) => [p[0], rule.y - rule.under * Math.max(0, rise(p)), p[1]];
+  const faces = (at) => [
+    [foot, tip, peak, hip].map(at),
+    [tip, shoulder, peak].map(at),
+    [shoulder, heel, hip, peak].map(at),
+  ];
+  const skin = { over: faces(over), under: faces(under) };
+  const tris = [
+    ...[...skin.over, ...skin.under].flatMap(cutFan),
+    ...cutFan([over(heel), over(hip), over(foot), under(hip)]),
+  ];
+  const edgePlan = strip(tip, shoulder, edge.width, mid, { inset: [edge.short, 0] });
+  const seamPlan = strip(throat, tip, seam.width, mid, {
+    cut: [0, seam.short],
+    inset: [0, seam.short],
+  });
+  const lead = { ...CUT.lead, ...opts.lead };
+  const sheath = (plan, a, b, c, d) =>
+    cutSheath({ plan: [a, b, c, d], lead: [a, b], faces: skin, y: rule.y }, plan, lead);
+  const edgeTris = sheath(edgePlan, shoulder, tip, foot, heel);
+  const seamTris = sheath(seamPlan, foot, tip, shoulder, heel);
+  const turned = (sgn, list) => list.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]));
+  bothSides((tag, sgn) => {
+    cutSolid(root, `tine_${tag}`, alloy, turned(sgn, tris));
+    cutSolid(root, `tine_edge_${tag}`, crystal, turned(sgn, edgeTris));
+    cutSolid(root, `tine_seam_${tag}`, unlit, turned(sgn, seamTris));
+  });
+  point(root, 'emitter_crystal', node, { y, ...emitter });
+  return { peak: over(peak), hip: over(hip), foot, slope: (Math.atan(low) * 180) / Math.PI };
+}
+
+/**
+ * A flat transom on a ground blade (#2273): what `transom` draws when it is
+ * handed the back (`on`). A box behind a ridged section stands its corners a
+ * metre over the chine. This is the body's own end section as a frame: crown,
+ * shoulders, chines and keel line, each `halfBeam` over the body's half-beam
+ * times as far from the axis, `t` thick, with a flat after face at `x`. Its
+ * plan is the box's own, `halfBeam` either side, and `halfHeight` is not
+ * read: the section says how tall it is.
+ */
+function cutTransom(root, mat, { x, t, halfBeam, on }) {
+  const at = on.from + 1e-6;
+  const grow = halfBeam / on.halfBeam(at);
+  const out = on.shoulder * on.halfBeam(at);
+  const ring = [
+    [on.height(at, 0), 0],
+    [on.height(at, out), out],
+    [on.y, on.halfBeam(at)],
+    [on.belly(at, 0), 0],
+  ].map(([h, z]) => [on.y + (h - on.y) * grow, z * grow]);
+  const face = (station) => ring.map(([h, z]) => [station, h, z]);
+  const [aft, fore] = [face(x), face(x + t)];
+  const half = [
+    ...ring.slice(1).flatMap((_, i) => cutQuad(aft[i], aft[i + 1], fore[i + 1], fore[i])),
+    ...cutFan(aft),
+    ...cutFan(fore),
+  ];
+  return cutSolid(root, 'transom', mat, cutBothSides(half));
 }

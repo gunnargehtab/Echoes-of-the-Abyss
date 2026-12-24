@@ -721,10 +721,16 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
   tip's ends. One along the leading edge is a sheath over the grind, in its own finish.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
+- **A tine is a hipped roof** (`forkedBow` with `ground`). It has no root along the keel, so
+  one face rises from each of its three edges at one slope, and the ridge between the inner
+  and the outer face turns `wing.bevel`. Its edges lie on the chine's level, and its two
+  strips are sheaths.
+- **A flat transom is the body's end section** (`transom` with `on`), a frame a hand proud of
+  the hull, where a box stood a metre over the chine. The Lance's is the box still.
 - **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
   `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off
   that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m
-  round its stone. Shares and angles do not scale.
+  round its stone. The Herald, 65 m, does too. Shares and angles do not scale.
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
   lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
   sweep, the fin and the keel; the Clarion's fin passes its own, a lean of 0.40 and a tip chord
@@ -2573,16 +2579,21 @@ plates: the water between each bar and the housing is the only narrowing in its 
 ```text
 UNIT — Herald (pair with Hadron Knights): the scout that scouts by leaving,
 65 m — the cone with its mouth open (SIG 14 idle; 45 cruise ahead, 15.8 on
-the beam, 4.5 astern; no weapon; HYD 55; 100 m/s). A short faceted blade
-hull, bilaterally symmetric, forked at the bow into two crystal-edged tines
-with an emitter crystal standing in the throat between them — the fork is
-the horn and the slot is the cone's mouth — widest just abaft the fork and
-drawn aft to a flat transom with the drive prism in the spine: no guard
-wings, no canards, nothing astern to hear. Nearly black at rest but for the
-crystal in the throat and the one mark astern; under way, sustained glow
-along the tines' inner edges, thrown forward out of the fork, and dark
-astern but for that mark — the quarter it is loud in is the quarter it
-faces, and the quarter it shows you is the one it runs in.
+the beam, 4.5 astern; no weapon; HYD 55; 100 m/s). A short blade hull,
+bilaterally symmetric, forked at the bow into two crystal-edged tines with
+an emitter crystal standing in the throat between them — the fork is the
+horn and the slot is the cone's mouth. Each tine is ground from a ridge to
+its three edges, and the outer edge is the crystal's. The hull has a ridge
+down its back, two facets a side from a knife chine, whose joins sweep
+forward as they run out, as the tines do, and two long pointed crystal
+stones set along the ridge in shadow indigo, a pair as the tines are. It is
+widest just abaft the fork and drawn aft to a flat transom in the hull's own
+section with the drive prism in the spine; a raked fin above and a keel
+blade below: no guard wings, no canards, nothing astern to hear. Nearly
+black at rest but for the crystal in the throat and the one mark astern;
+under way, sustained glow along the tines' inner edges, thrown forward out
+of the fork, and dark astern but for that mark — the quarter it is loud in
+is the quarter it faces, and the quarter it shows you is the one it runs in.
 ```
 
 ### The ordnance hulls — one a navy, and one corner of the triangle each
