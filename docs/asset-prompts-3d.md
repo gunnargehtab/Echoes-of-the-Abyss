@@ -2157,18 +2157,22 @@ UNIT — Acolyte (pair with Directorate): the ears that sit still, 58 m — the
 Listening made a hull that holds a chokepoint rather than driving past it
 (SIG 10 idle, 20 cruise; no weapon; HYD 60 under way, 85 stationary; PR 2,
 3 under the Directorate's baseline; 40 m/s; 90 nodules and 15 Biomass). A
-squat three-tergite carapace, wider in its limbs than in its shell: three
-overlapping plates, the middle one the widest, with a waist at each of the
-two joins between them and a third where the head plate meets its nose
-collar. Eight hydrophone limbs walked out and planted, paired across the
+squat carapace, wider in its limbs than in its shell: three lapped plates
+behind a nose plate, the middle one the widest, each coming out narrow
+from under the plate ahead and flaring to a pale lip that stands over the
+plate astern, its after corners drawn out to points, with a waist at each
+of the two joins between them and a third where the head plate comes out
+from under the nose plate; the last plate the smallest, so the stern ends
+in its two points and the telson between them. Eight hydrophone limbs walked out and planted, paired across the
 keel, slender in the bone and stout at the knee, each ending in a
 hydrophone spike planted point-down. The fore pair is rooted in the nose
-collar and planted ahead of the head, one either side of a short rostrum
+plate and planted ahead of the head, one either side of a short rostrum
 on the keel, with open water between them: the fork. The port fore
 hydrophone is the great ear, the larger of the pair. A rank of three limbs
 follows down each flank, the first raked ahead, the second square to the
 hull and the third raked astern, each standing clear of the shell. A
-telson, and a listening dome sunk low into the middle tergite. The limbs
+telson, and a listening dome sunk low into the middle plate's open back,
+clear of both joins. The limbs
 are the array and the model shows them down and planted, which is the
 posture it hears at 85 in; under way they fold flat under the shell.
 Nearly black: a photophore on every other limb's knee, alternating sides
@@ -2196,6 +2200,11 @@ hydrophone jacks planted through them: a house on the pad's top, a ram down thro
 hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks stand two on one
 pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
 clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
+plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
+the third waist is where the head comes out from under it.
+
 from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
 great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). #2031 redrew the
 Knights' to its own, on the owner's reading of 10 December 2026: one pale-alloy blade 9 m in

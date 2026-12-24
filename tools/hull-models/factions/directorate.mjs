@@ -2072,6 +2072,11 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
     cut: rule = METRE,
   } = opts;
   noCount('plantedLimbs', opts, 'facets');
+ * `flank(x, y)` is the shell's half-beam at a station and a height, for a
+ * hull whose shell is not `tergites`' orbs: a hull in lapped plates passes
+ * its `lappedShell`'s `flank` and no `segments` (#2270). Unset, the hips
+ * are seated on `segments` and `seam` as before.
+ *
   const count = { p: 0, s: 0 };
   const joints = list.map(({ side, x, rake = 0, to, ...own }) => {
     if (side !== 'p' && side !== 's')
@@ -2085,8 +2090,9 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
       tibia: { ...tibia, ...own.tibia },
       foot: { ...foot, ...own.foot },
     };
-    const flank = tergiteFlank(segments, x, d.hip.y, seam);
+    const flank = flankAt(x, d.hip.y);
     if (flank <= d.hip.sink)
+    flank: flankAt = (x, y) => tergiteFlank(segments, x, y, seam),
       throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${d.hip.y}`);
     const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
     const from = ([px, py, pz], reach, lift) => [
