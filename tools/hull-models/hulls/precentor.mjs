@@ -80,12 +80,12 @@
  *   across from above, athwartships at x = +7.2 over the third plate, its
  *   axis 3.2 m above the rims, with a black five-sided tip 3.7 m long at
  *   each end: 48.0 m across. Its black sleeve, `array_boom_sleeve`, is
- *   7.6 m long and 2.9 m across where the boom crosses the back. The
+ *   5.6 m long and 2.9 m across where the boom crosses the back. The
  *   plate's crown is 4.0 m there, so the sleeve stands 0.4 m over the
- *   crown on the keel, and at its two ends, 3.8 m off the keel, its
- *   underside is 0.3 m under the shell at its fore edge and 0.95 m at its
- *   after: bedded all round. Outboard of the sleeve the boom stands over
- *   the flanks and then over open water.
+ *   crown on the keel, and at its two ends, 2.8 m off the keel, its fore
+ *   edge is 0.05 m or more under the shell: bedded all round. Outboard
+ *   of the sleeve the boom stands over the flanks and then over open
+ *   water.
  * - **The comb**: six pale hydrophones to starboard and five to port,
  *   `hydrophone_s0..5` and `hydrophone_p0..4`, each in a steel socket on
  *   the boom from 9.6 m off the keel at a 2.1 m pitch, 5.5 and 7 m long
@@ -184,7 +184,7 @@
  *   drawn 4.7 m in half-height for 4, taller than it is wide, so that it
  *   stands 2.7 m out of a back that falls away from it.
  * - **The boom** stands 3.6 m further forward on a longer plate, at +7.2
- *   for +3.6, and 0.2 m lower. Its sleeve is 7.6 m long for 11: a lapped
+ *   for +3.6, and 0.2 m lower. Its sleeve is 5.6 m long for 11: a lapped
  *   back falls away faster than an orb's, and a longer sleeve's ends hung
  *   clear of it.
  * - **The small dome** is 3.6 m across for 4.7 and stands 2 m nearer the
@@ -212,7 +212,7 @@
  * `photophore_2` and (−1.3, −4.1) on the third for `photophore_3`,
  * abaft the dome: one a plate, two a side. Each lies on the skin of
  * one plate, clear of every lip (`photophores` on a lapped shell refuses
- * any other). Three moved up to 3.0 m from the model before's stations,
+ * any other). Three moved up to 2.4 m from the model before's stations,
  * which were stations on orbs, and `photophore_3` 8.8 m: it stood beside
  * the boom, which is the dome's flank now, too steep for a light.
  *
@@ -301,7 +301,7 @@ directorate.arrayBoom(root, { steel, black, red: horn }, {
   halfSpan: 20.3,
   tip: 3.7,
   sleeveR: 1.5,
-  sleeve: 7.6,
+  sleeve: 5.6,
   starboard: 6,
   port: 5,
   z0: 9.6,

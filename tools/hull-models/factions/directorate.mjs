@@ -1406,7 +1406,7 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  * root that boom and tooth together are not a lump. And a wider shell
  * wants a longer sleeve: the Precentor's was 11 m on an orb 15.3 m across,
  * where the ported model's was 5.6 m on one 10.2 m across. On a lapped
- * plate, whose back falls away faster than an orb's, it is 7.6 m (#2270):
+ * plate, whose back falls away faster than an orb's, it is 5.6 m (#2270):
  * longer, its ends hung clear of the back.
  */
 export function arrayBoom(root, { steel, black, red }, opts) {

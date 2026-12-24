@@ -104,7 +104,7 @@
  *   are turned alike rather than mirrored, so the plan reaches 16.52 m to
  *   port and 16.37 m to starboard): hips at x = +4.6, −8.6 and −18.4, on
  *   the head, the middle and the last plate, each 2 to 3 m ahead of its
- *   plate's lip, 4.7, 6.7 and 3.9 m off the keel; raked 0.5 rad ahead,
+ *   plate's lip, 4.7, 6.7 and 3.8 m off the keel; raked 0.5 rad ahead,
  *   square and 0.6 rad astern; knees at (+6.9, ±9.1), (−8.6, ±11.7) and
  *   (−21.3, ±8.0).
  * - **Every limb** is five parts (`plantedLimbs`), at the model before's
@@ -136,7 +136,7 @@
  *   The bones and the rostrum are under it, so each limb reads as a limb
  *   and the keel ahead of the nose as open water.
  * - **A notch counts from a tenth of the widest body beam**, 17.75 m on
- *   the map: 1.8 m. The three joins read 3.75, 2.5 and 2.25 m deep, stern
+ *   the map: 1.8 m. The three joins read 4.0, 2.75 and 2.25 m deep, stern
  *   to bow, and on the plates alone 2.25, 2.75 and 2.25 m: the after
  *   join's reading is part limb, the after hips' roots being body. The
  *   third is the head against the nose plate. With the nose plate 5 m
