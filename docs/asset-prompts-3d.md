@@ -889,13 +889,13 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   hue, so it is held under a lamp at rest.
 - **The paint dims with the lamps** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309):
   the owner's call of 24 December 2026). A silent hull's lamps dim by how loud it is at rest. Paint
-  that did not dim outshone them on the twelve of the twenty hulls that rest over SIG 22. So a hull's
-  own lamps light its paint, the gear and the numbers alike. At rest and at anything louder it is
-  whole. Under that it falls with them, down to what the black plate has, and a number all but goes
-  out. A silent Harvester keeps 0.57 of its paint's light and a silent Derrick a third. The rule reads
-  how loud the hull is and not which order it has, so a hull with its drive cut or in a Spore Veil,
-  whose lamps are down too, does the same, and so does a yard in a Veil. An enemy's paint never dims,
-  since the client is not told how loud an enemy is.
+  that did not dim outshone them at High on the twelve of the twenty hulls that rest over SIG 22, and
+  at Low on eleven of those. So a hull's own lamps light its paint, the gear and the numbers alike. At
+  rest and at anything louder it is whole. Under that it falls with them, down to what the black plate
+  has, and a number all but goes out. A silent Harvester keeps 0.57 of its paint's light and a silent
+  Derrick a third. The rule reads how loud the hull is and not which order it has, so a hull with its
+  drive cut or in a Spore Veil, whose lamps are down too, does the same, and so does a yard in a Veil.
+  An enemy's paint never dims, since the client is not told how loud an enemy is.
 - **At High the plate is dented and its edges are worn to the metal**
   ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
 - **No two finishes share a plane the camera can see**
