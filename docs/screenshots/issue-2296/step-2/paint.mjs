@@ -214,8 +214,8 @@ await page.evaluate(() => {
       el.style.visibility = 'hidden';
 });
 
-const drawn = (frames) =>
-  page.evaluate(
+const drawn = async (frames) => {
+  await page.evaluate(
     (n) =>
       new Promise((ok) => {
         const step = (left) => (left === 0 ? ok() : requestAnimationFrame(() => step(left - 1)));
@@ -223,6 +223,9 @@ const drawn = (frames) =>
       }),
     frames
   );
+  // A GPU draws those frames before a new view's light has settled (../step-1/frames.mjs).
+  if (process.env.HEADED === '1') await page.waitForTimeout(frames > 2 ? 700 : 150);
+};
 const luma = (pixels, i) => 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
 const at = (sorted, share) =>
   sorted.length ? Math.round(sorted[Math.floor(share * (sorted.length - 1))]) : null;

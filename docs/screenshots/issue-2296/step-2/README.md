@@ -8,9 +8,9 @@ The owner picked it on 24 December 2026 by its words, "The paint dims while a sh
 no mock-up of it beside them. So what it is built to is two things they had seen: the hull at rest,
 as [step 1](../step-1/README.md) left it, and a silent ship that looks dark.
 
-**No frame here is offered for acceptance.** A software rasteriser drew every one (SwiftShader,
-the live client). The frames to accept are the GTX 1070's, [owed below](#on-the-gtx-1070), and
-[step 1's](../step-1/README.md#on-the-gtx-1070) go to the owner with them.
+**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070), and
+[step 1's](../step-1/README.md#on-the-gtx-1070) with them. A software rasteriser drew every other
+frame here (SwiftShader, the live client).
 
 Before is step 1 as merged, `31b2634ea`. Now is this step.
 
@@ -111,22 +111,92 @@ record. The paint falls in the same frame as the lamps do.
 No draw, triangle, texture or pass. The light a number's paint gives sits in the alpha the textures
 already had, and the factor in the buffer the lamps already fill. Each finish's program takes a line.
 The navy's plate draws with three programs at Low, one more than before, and three at High, as
-before. Its time on the named GPU is owed below.
+before. Its time on the named GPU is [below](#on-the-gtx-1070).
 
 ## On the GTX 1070
 
-Owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), once this is
-merged. Step 1's run read a silent Derrick's brightest paint at 125 of 255 beside floods at 68, and
-that is what this changes. Its [run.sh](../step-1/run.sh) takes the drives this step needs, some 15
-of its one-minute drives, with `AFTER` the merge:
+Taken 24 December 2026 in Edge at 1,920 × 1,080: the tree just before this step's merge,
+`3dc9dc310`, against the merge, `51f399da7`.
+
+![The Derrick at rest and then silent, on the GPU: before on the left, now on the right](gpu/quiet.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/silent-high.jpg`](gpu/silent-high.jpg) | All twenty silent at High, before on the left of each pair |
+| [`gpu/silent-low.jpg`](gpu/silent-low.jpg) | The same at Low |
+| [`gpu/silent-side.jpg`](gpu/silent-side.jpg) | The same places at High, side-on from 18 degrees |
+| [`gpu/quiet.jpg`](gpu/quiet.jpg) | The Derrick at rest, then silent |
+| [`gpu/lamp-glass.jpg`](gpu/lamp-glass.jpg) | Three places side-on, silent and at rest, as built and in a trial with duller lamps |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet, all silent, at Home, Close and Survey, HUD on |
+| [`gpu/control.jpg`](gpu/control.jpg) | Step 1's five cameras with every hull at rest |
+| [`gpu/hush.mp4`](gpu/hush.mp4) | A clip: the camera round the Gantry and the Derrick as they go silent, 240 stills at 60 a second |
+
+- **From above, a silent hull's lamps stand over its gear on 19 of the twenty at High**, and on 18 at
+  Low. Before, the gear stood over them on 11 at each. The Broadside's still does, 44 to 42 at High
+  and 46 to 41 at Low, and the Furnace's at Low, 47 to 45. The numbers stand over the lamps on the
+  same two at High, by 10 and 4, and at Low on the Beacon and the Spark too, by 1.
+- **The software readings held.** At High the card's are within 4 of 255 of the table above, but for
+  the Light Scout's lamps, which it draws 17 brighter.
+- **Side-on, the paint still stands over the lamps on nine hulls**, for ten before, and by less: from
+  18 degrees a silent Derrick's gear is at 70 for 113, beside lamps at 30. What is left there is the
+  scene's light on the paint, blue-grey and not yellow.
+- **Side-on, a silent hull's flat lamps burn white.** [Below](#the-lamps-glass-burns-white-side-on).
+- **The gear reads as dark ochre, and not as black.** The brightest quarter of a silent Derrick's
+  girder went from `116 92 33` to `52 42 27`: a hue of 36 degrees for 43, and two thirds of the
+  saturation. A louder hull's number is hard to make out.
+- **What is brightest on a silent Derrick is its bare pale plate**, at 102 beside floods at 68. It
+  was so before, and this step does not touch it.
+- **With the drives cut** the lamps fall a little further than the paint, which has a floor. The
+  Broadside's gear stands over them by 5 and the Spark's by 1, the numbers of those two and the
+  Furnace by 4 to 13, and no other hull's paint does.
+- **At rest nothing moved.** From above, from low and side-on no more than 0.05 % of the pixels differ
+  by over 2 of 255. At 1,200 m 2.5 % do, all at one Caisson that was louder in the first take, its
+  stacks lit. The second is step 1's own frame again. With the HUD on, the contact log differs.
+- **In the clip** the paint falls in the same still as the lamps.
+
+### The lamps' glass burns white side-on
+
+![The Derrick, the Bulwark, the Caisson and the Tender from 18 degrees, silent and at rest: as built, and with duller lamp glass](gpu/lamp-glass.jpg)
+
+From 18 degrees, at the one bearing filmed, a silent hull's flat lamps mirror the scene's light. The
+Bulwark's deck panel, the Derrick's floods and the Tender's skylight are white, and the brightest
+things in the picture. Over the eleven places 8,689 pixels are near white: luma over 200 of 255, and
+no more than 60 between the channels. Before this step 8,762 were, so it did not bring them. Low
+shows 8,586, and at rest the same lamps are washed pale, 8,092. Step 1's count with every lamp out
+could not see it, because it dulls the lamps' own glass first.
+
+The glass has a roughness of 0.4, as most lamps of the other three navies have. A trial gave the
+Consortium's 0.9, the mock-up's own number for a lamp that is not lit, rewriting each model as the
+page fetched it. Silent, 79 pixels are left, and at rest 589. The lamps keep their amber at rest and
+are dull amber in silence, and from above they read within 10 of 255 of what they do now. Whether
+they are dulled is asked of the owner with the acceptance. The other three navies were not filmed
+silent.
+
+### What it costs on the card
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Now | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.42, 2.44 | 2.46, 2.44 | 134 to 134 | 250,770 to 250,770 |
+| Close | 2.90, 2.93 | 2.94, 2.95 | 109–110 to 110 | 231,722–232,090 to 232,090 |
+| Low | 2.43, 2.45 | 2.45, 2.48 | 118–122 to 122 | 238,350–239,138 to 239,138 |
+| Survey | 2.25, 2.27 | 2.26, 2.29 | 149 to 149 | 261,854 to 261,854 |
+
+**The dimming costs 0.03 ms at most**, about what two runs of one tree differ by, and the dearest
+camera reads 2.95. [timing.json](gpu/timing.json) holds every reading, and
+[gpu/readings/](gpu/readings/) what paint.mjs wrote.
+
+Step 1's [run.sh](../step-1/run.sh) takes the drives, about 16 minutes of them:
 
 ```bash
-BEFORE=31b2634ea AFTER=<the merge> OUT=.dev-loop/2309/run \
+BEFORE=3dc9dc310 AFTER=51f399da7 OUT=.dev-loop/2309/run \
   bash docs/screenshots/issue-2296/step-1/run.sh \
   {target,quiet,silent-high,silent-low,silent-fleet}-{before,after} hush time-{before,after}-{1,2}
 ```
 
-`target` is the control: at rest the two trees should draw one picture.
+The side-on frames are its `silent` drive with `PITCH=18`. paint.mjs ran on each tree by hand, with
+`HEADED=1 CHANNEL=msedge` and `PITCH=18` for the side-on readings, about a minute and a half a time.
 
 ## To take these frames again
 
