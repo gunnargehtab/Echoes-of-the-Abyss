@@ -24,6 +24,7 @@ import {
   renderSource,
   surfacePath,
 } from '../surfaces.mjs';
+import { UNDER_LEAVES } from '../trim.mjs';
 
 /** Rings alone: a sine along `u`, nothing along `v`. */
 const RINGS = {
@@ -180,16 +181,33 @@ test('a face that looks abeam reads no line along its axis', async () => {
     assert.equal(drawsAbeam(other), material === 'chitin_hull', material);
 });
 
-test("a table's blade rule is carried across and never drawn", async () => {
-  // What the navy calls a blade is read by the client, off a part's shape
-  // (packages/frontend/src/game/navySurface.ts `bladeFrame`). It moves no texel.
-  const table = (await navySurfaces()).get('pelagia').materials.algae_membrane;
-  assert.deepEqual(table.blade, { thick: 0.25, long: 2.35 });
-  const { blade, ...bare } = table;
-  assert.deepEqual(drawSurface(bare).pixels, drawSurface(table).pixels);
+test("a table's leaves and its pigment are carried across and never drawn", async () => {
+  // Which part is a leaf is its own layout's to say, and what a crest is
+  // multiplied by is the client's to do (packages/frontend/src/game/navySurface.ts).
+  // Neither moves a texel.
+  const { chitin_hull, growth_ridge, algae_membrane } = (await navySurfaces()).get(
+    'pelagia'
+  ).materials;
+  const { pigment, ...skin } = chitin_hull;
+  assert.deepEqual(drawSurface(skin).pixels, drawSurface(chitin_hull).pixels);
+  const { leaves, ...membrane } = algae_membrane;
+  assert.deepEqual(drawSurface(membrane).pixels, drawSurface(algae_membrane).pixels);
+  // A leaf is a rim of ridge round a face of membrane, so both finishes ask.
+  assert.ok(leaves && growth_ridge.leaves && !chitin_hull.leaves);
   const source = await renderSource(await drawAll());
-  assert.match(source, /blade: \{ thick: 0\.25, long: 2\.35 \}/);
-  assert.match(source, /chitin_hull: \{[^}]*abeamMean: 0\.\d{4}/);
+  const row = (name) => source.match(new RegExp(`${name}: \\{[^}]*\\}?[^}]*\\}`))[0];
+  for (const name of ['growth_ridge', 'algae_membrane'])
+    assert.match(row(name), new RegExp(`leafV: ${UNDER_LEAVES}\\b`), name);
+  assert.match(row('chitin_hull'), /abeamMean: 0\.\d{4}/);
+  assert.match(
+    row('chitin_hull').replace(/\s+/g, ' '),
+    /pigment: \{ fromM: 0\.014, toM: 0\.063, ground: 0\.92, vein: 1\.75 \}/
+  );
+  // The pigment is a vein's and not the ground's: it starts over the growth
+  // lines, the net and the pits, and is whole on a lateral's own crest.
+  const { reliefM, mean } = drawSurface(chitin_hull);
+  assert.ok(pigment.fromM > chitin_hull.growthM && pigment.fromM > chitin_hull.netM);
+  assert.ok(pigment.toM < chitin_hull.lateralM && pigment.toM < (1 - mean) * reliefM);
 });
 
 test('laid plates rake aft, stand proud at the after lip and close on their tile', async () => {

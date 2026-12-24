@@ -601,8 +601,8 @@ tiles.
   `v`, is the beam from above and from ahead and the height from the side. So the line
   where `v` is 0 is the model's centreline on a back, a bow and a stern, and its axis
   along a flank. A material is found by its navy and its own name. No GLB changed, and
-  every model of the navy that carries the material wears its surface: twenty-seven of
-  the Commune's twenty-eight carry at least one of the four.
+  every model of the navy that carries the material wears its surface: all twenty-eight of
+  the Commune's carry at least one of the four.
 - **A flank reads a second image.** *Accepted on 19 November 2026, on the named GPU's
   frames ([#1844](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1844);
   [issue-1844](screenshots/issue-1844/README.md#on-the-named-gpu)).* Whatever a pattern draws along `v` 0
@@ -610,24 +610,28 @@ tiles.
   keel. A pattern that draws there draws a second image without it, on the first one's
   scale, and the plane seen from the side reads that one. It costs no tap, and a pattern
   that draws nothing along `v` 0 has no second image.
-- **A blade reads in a frame of its own.** *Accepted with the flank (#1844).* The
-  model's frame stands a line at constant `u` square to the keel, which is root to tip
-  only on a fin that stands square off it. A material's row in the navy's table may name
-  a **blade**: a part at most `thick` of its depth through and at least `long` depths
-  long, measured along the principal axes of its own surface. A blade's place and normal
-  are turned into those axes before the three reads, its length where a hull's beam is
-  and its normal where a hull's height is, so a line at constant `u` runs along it. The
-  frame is found from the part's shape when the High template is built and rides on its
-  vertices, so no GLB changed and the fragment pays nothing. A part that is no blade
-  keeps the model's frame.
-- **It leans the normal and shades the indirect light, and nothing else.** The slope
+- **A leaf reads none.** *In development
+  ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280);
+  [issue-2280](screenshots/issue-2280/README.md)).* The model's frame stands a line at
+  constant `u` square to the keel, so a fin's rays crossed a raked blade, and #1844 turned
+  each blade into a frame of its own to mend it. A Commune fin is a leaf now, and its veins
+  are drawn on the navy's trim sheet, so Low shows them too
+  ([UV layout and trim sheets](#uv-layout-and-trim-sheets--spec)). A row that says `leaves`
+  is level on a leaf's face and on its rim, told by the part's own layout. The owner's pick of
+  23 December 2026 takes the rays accepted with the flank along with it. The call said so.
+- **It leans the normal and shades the indirect light.** The slope
   tilts the shading normal. The height lifts and lowers the rig's ambient and environment
   light, and the world's with them
   ([A model in the world's light](#a-model-in-the-worlds-light)), about the surface's own
   mean, as a baked occlusion map touches indirect light
-  alone ([Bevels and baked occlusion](#bevels-and-baked-occlusion--spec)). Colour is never
-  written, so hue stays the faction's ink (gate 4). A lamp wears none, so gate 3 holds
-  unaltered. It adds no pass, call or triangle.
+  alone ([Bevels and baked occlusion](#bevels-and-baked-occlusion--spec)). A lamp wears
+  none, so gate 3 holds unaltered. It adds no pass, call or triangle.
+- **A vein may be paler than its skin.** *In development (#2280).* A relief of 8 cm is under
+  a pixel at every conn camera, so a vein that is only relief is a lean in the light and
+  nothing a player can name. A row may name a `pigment`: two heights over the image's mean,
+  and what the ink is multiplied by at each. It is one number times the ink, so hue stays the
+  faction's (gate 4), and it takes the light the skin round it takes, so a vein in the dark is
+  dark (gate 3).
 - **It is the world layer's, at High alone.** A hull's surface is on the world layer
   ([Two layers, two laws](#two-layers-two-laws)). The High quality builds a model's
   template apart from Low's, so nothing Low draws is built, patched or keyed differently:
@@ -671,18 +675,17 @@ band. A flank reads the skin's second image, which has no midrib. Its `v` 0 is t
 margin, half a tile from the midrib: the laterals that came down off the back meet the
 ones that came up off the keel there, each at its thinnest, and both trail aft as the
 back's do. `growth_ridge` is a grain of rings square to the
-keel, `spore_pod` a pored skin, and `algae_membrane` a fin's rays. Its blade is at most a
-quarter as thick as it is deep and at least 2.35 times as long: 32 of the navy's 132
-membrane parts, the Corvette's two pectorals and its dorsal blade among them. A part's
-length is root to tip when it
-is rooted at one end, and 2.35 stands in the widest gap the roster's thin parts leave, between the
-Drifter's drive fluke at 2.03 and the Corvette's pectorals at 2.45. A broad paddle leaf, as the Verger's,
-a fluke as wide as it is long, a pod and a ring are not blades, and square to the keel is
-already root to tip on each. Both numbers are the table's own, as the heights are, and
-the frames the owner accepted for #1844 were taken with them. The navy's block asks
-for "growth rings and living bioluminescent veins"
-([asset-prompts-3d.md](asset-prompts-3d.md)); these veins are relief and emit nothing.
-Their heights are in the table, in metres.
+keel, `spore_pod` a pored skin, and `algae_membrane` rays square to the keel over a fine web.
+The rays were a fin's until #2280, and are a membrane body's now: a mantle, a sheath, a bay's
+lip. The navy's block asks for "growth rings and living bioluminescent veins"
+([asset-prompts-3d.md](asset-prompts-3d.md)); these veins emit nothing. Their heights are in
+the table, in metres.
+
+*The skin's pigment is in development (#2280), and its numbers are TUNABLE until the owner
+accepts the hulls that wear it.* `chitin_hull` draws at 0.92 of its ink up to 1.4 cm over the
+relief's mean, which is over its growth lines and its net, and climbs to 1.75 of it at 6.3 cm,
+which is a vein's own crest. The finish under it moves Low as well
+([The Commune's hull finish](asset-prompts-3d.md#the-communes-hull-finish--in-development-2280)).
 
 *The Directorate's was accepted the same day, the same way
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
@@ -730,8 +733,8 @@ first, then there.
 
 Two things a tile cannot do, which the Blender hull does. It cannot find a hull's own
 back, so the midrib follows the model's frame and a wide deck takes another every
-16 m. And it cannot find a fin's outline: a blade's rays run parallel along it and off
-its edge, where the Blender hull's close on its tip.
+16 m. And it cannot find a fin's outline, so what runs along a fin is laid out for it: a
+leaf's veins are the trim sheet's (#2280).
 
 Read on the named GPU's frames ([issue-1811](screenshots/issue-1811/README.md)), and
 closed (#1811):
@@ -752,7 +755,7 @@ each flank, were filed as
 [#1844](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1844) (D3) and mended
 there. The owner accepted its frames on 19 November 2026 and kept its three calls: a
 blade's rays run parallel in its own frame, a face seen abeam reads a second image, and
-the flank's laterals meet at the leaf's margin.
+the flank's laterals meet at the leaf's margin. #2280 takes the first away with the rays.
 
 #### A searchlight on a standing prop
 
@@ -3584,75 +3587,84 @@ of its mirror, and the 4.1 % does not move. A round part's end caps laid from wo
 The Commune's sheet ([#1110](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1110))
 keeps the layout machinery and takes a fourth draw mode, `grown`, for a navy whose Block 2 brief
 is "grown chitin-and-algae composite hull with growth rings ... nothing is painted": no plate at
-all, so no butt, lap, rivet, ramp, grime or stagger. It draws growth increments along each
-strake, lines of constant `v`, and the layout makes that one line two things: an unrolled part
-runs `v` along its axis, so the line is a ring round a stem, a pod or a sphere (it keeps
-its type and unrolls), and a flat part runs `v` across its shorter extent, so the line
-runs along a leaf's or a fin's span. Four increments a **6 m** strake, a metre and a half each,
-the facet rule's own edge for the navy; each sits up to **0.3** of its pitch off its station by
-an integer hash and wanders **±0.5 m** across the strake on 4 m cells, because a line at a
-regular pitch reads as ruled paper and a ring at every station as the segmented worm `kit.mjs`
-`loft` warns of. A line is **0.15 m** at **0.84** of the light, and about one in four is a check,
-**0.5 m** at **0.25**, each varying by the line within ±30 % in width and ±10 % in depth; both are
-held to a texel across the strake, as the lap is. **0.03** of tone is keyed on the increment, so
-the one step falls on a line and never on a strake's edge, under **0.04** of mottle in two octaves
-of 8 and 3.2 m cells and a **0.01** grain. The pitch in metres is the part's, since the bands stop
-at eight strakes: the Reed's 60.5 m stem lays on the eight-strake band at 7.6 m a strake and
-1.9 m an increment, and its two rings, 1.1 and 1.2 m along it, on the one-strake band at about
-0.3 m, a tone. The hero rings stay geometry (`growthRings`, `drumRings`), as the
-Consortium's `rivetRows` stand over its drawn rivets: the Reed's, on a 0.5 m tube, are over twice
-the drawn check, though the Runner's, on a 0.22 m tube, are finer than it. `mirror` is off, since the Commune refuses a
-mirrored pair, and `untagged` leaves `bio_vein_unlit` bare, the vein family's unlit base and the
-Knights' `crystal_seam_unlit` precedent, and `grown_steel`, the structures' fitted collars and
-pipes and the one thing on a Commune model not grown.
+all, so no butt, lap, rivet, ramp, grime or stagger. *It is drawn again for
+[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development, and
+its numbers are TUNABLE until the owner accepts the hulls that wear it
+([issue-2280](screenshots/issue-2280/README.md)).* Until then it drew four thin lines a strake,
+and at the conn view's nearest zoom they moved 113 pixels of a 50,700-pixel crop of the Reed: a
+mark is drawn for the camera that reads it, and no player read those.
+
+- **Growth zones, in the sheet's lower half.** A body grew a zone at a time, as a bracket fungus
+  does. Each zone is palest at its lip and falls away behind it to a dark groove. Down each band
+  they come about **6.5 m** apart, each from 0.62 to 1.47 of that by an integer hash, and climb
+  from **0.21** of the light to a lip that stands up to **0.55** short of full. The lip wanders
+  **±1.3 m** as it goes round and a line **0.6 m** wide under it is darker still, because a
+  regular ring is a machine's. Increments of 1.5 m and a mottle of 0.22 are for the near view.
+- **A zone runs round a part as far as its pole.** The layout runs `v` along a round part's skin,
+  from one end to the other, so a zone is a girdle round a pod or a stem and as wide on a blunt
+  nose as on the flank behind it. On the other navies' sheets `v` climbs the axis, and a nose that
+  has turned over past 45° is laid flat, as a cap: here that showed as a patch with a hard edge.
+- **An orb is banded fore and aft.** A dome's pole faces the camera, and zones that ringed it
+  closed on it there in a star. So an orb whose own axis stands up, a dome, a husk or a bladder,
+  is ringed about a level line along the keel, as a hull is, and its poles stand at its outline
+  (`levelLine`). It is so whichever way the orb is longer: the last husk of a row is broader than
+  it is long, and would lie across the others. The Bastion's dome alone runs athwart, as the
+  owner's frame has it, so the pod on its crown reads off it (`bandAthwart`). A spindle keeps the
+  axis it stands on. An orb's plate is stretched as its strake is: on that dome, 359 m long, a
+  strake is over three times its nominal, and a wave that was not stretched with it was a saw
+  tooth.
+- **Two leaves, in its upper half.** A fin's veins run from its root to its tip and out to its
+  margin, which no strake does. So each leaf is drawn whole, root at `u` 0 and tip at `u` 1: a
+  midrib, laterals swept toward the tip and alternating, nine a side on one and eight on the
+  other, and a net between. A script lays a fin's face on one of them corner by corner
+  (`tools/hull-models/trim.mjs` `leafUv`), and the layout leaves that part alone. There are two
+  because the Commune refuses a mirrored pair: port wears the second.
+- **A fin is a pale rim and a face let into it.** The plate a fin always was wears
+  `growth_ridge`, and with it the outline, so no plan moves. Its top is cut out where the leaf
+  goes, and the leaf closes the hole edge to edge and flush, stopping 0.42 m short of the plate's
+  edge on a blade 7 m across or more. Nothing lies under a leaf, so no zoom lets the two fight. A
+  face laid 5 cm over a whole plate did: a step of the depth buffer is 4 cm at the 2,600 m a match
+  opens at, and 15 cm at 5,000 m. And a lamp or a ring stands on a fin as it always did. 48 leaves
+  lie in the navy's fins, wings, flukes and beds. A swallow tail takes two, one a lobe, but for the
+  Reed's and the Rootstock's, which take one down the keel. A blade on edge is all rim, and the
+  Cruiser's lit frills stay the lamps they were.
+- **The sheet is dark, and the recolour gives some of it back.** Its mean is **0.361** in linear
+  light, where the other three navies' run from 0.857 to 0.938, because a zone is mostly the shade
+  behind a lip. A sheet can only darken the ink. So a finish under this one stands at **1.9** times
+  its place on the register (`TRIM_SHEET.LIFT`), and averages two thirds of that place with its
+  lips over it. A hull's skin is authored paler as well, and averages 0.067 where it averaged
+  0.07. A leaf averages 0.08 where a bare fin was up to 0.16, and a yard's skin 0.048 where it was
+  0.07: both are darker, as the picked frames have them.
+- **The Bastion and the Foundry wear it three and a third times the size**, a strake at 20 m and a
+  zone at about 22, and the other six yards wear it at a hull's. Both are as the owner's frames
+  drew them.
+
+`mirror` is off. `untagged` leaves the pale bare, `growth_ridge` and `spore_pod`, since a zone is
+read against it, with `bio_vein_unlit`, the vein family's unlit base, and `grown_steel`, the
+structures' fitted collars and pipes and the one thing on a Commune model not grown.
 
 Nothing on this sheet is a joint, so the plate, **16 m**, is two things only: the count a round
-part unrolls at, and the period of everything that varies along `u`, the wander's four cells and
-the mottle's two and five, each a whole number a plate. That period is what closes an unroll. A
-round part unrolls at whole plates, and one plate is half the **32 m** wrap, so a field repeating
-only every wrap met itself half a field out of phase at a one-plate part's unroll seam: the first
-sheet, at the Directorate's 8 m plate, left a row of dark diamonds down the Reed's port beam, one
-a ring, 51 levels off in the eight-strake band, where the fields a plate leave the two edges
-within the grain's 3. At 8 m with the fields a plate the coarse mottle would be one cell, flat
-along `u`, so the plate went to 16; a 16 m repeat is under one and a half periods along the
-21.5 m starboard leaf. The check is drawn for the camera that reads it, and the Commune's ink is
-what sets its depth: `chitin_hull` is nearly black at rest, and a sheet only darkens what the ink
-has. At the conn view's nearest zoom, about 5 px/m, a first check of 0.3 m at 0.55 moved 45
-pixels of a 50,700-pixel crop of the Reed from above by more than 16 levels of luma and no ring
-read; at 0.5 m and 0.25 it moves 113, and the rings read on the stem between its nodes and as
-lines along the leaves, the fine lines a tone ([the conn view](screenshots/issue-1110/conn-view.png):
-main, the first check and the final, the top row that crop's 390 by 130 pixels each doubled, the
-lower row a low camera for the look). The sheet is **39,782 bytes** at a mean linear luminance of **0.875**: over the
-Consortium's 0.857, under the Knights' 0.899 and the Directorate's 0.938, a matte skin girdled by
-a dark ring every few metres, so the register the conn view puts a navy on moves by an eighth.
+part unrolls at, and the period of everything that varies along `u`, the wander and the mottle,
+each a whole number of cells a plate. That period is what closes an unroll. A round part unrolls
+at whole plates, and one plate is half the **32 m** wrap, so a field repeating only every wrap met
+itself half a field out of phase at a one-plate part's seam: #1110's first sheet left a row of
+dark diamonds down the Reed's port beam, 51 levels off.
 
-The Reed is the first hull, the owner's choice: two of the three hulls in the Commune's opening
-escort (`OPENING_ESCORT`), and its block names the surface, "growth rings at two nodes where the
-stem swells". Its 16 parts lay **1,149** faces flat and **897** unrolled (1,496 on the one-strake
-band, 90 on two, none on four, 460 on eight), split **314** vertices and tag four materials,
-`chitin_hull`, `growth_ridge`, `algae_membrane` and `spore_pod`; `bio_vein_unlit` is laid out and
-bare, and the lamps are never tagged. `reed-pelagia.glb` goes from **122,148 to 132,652 bytes**
-(zlib's default gzip 37,407 to 42,633) with its 16 parts, 2,046 triangles and outline unchanged,
-so the sprite rebake changes the albedo alone (`reed-albedo.png`, 3,623 to 8,815 bytes), the
-height and emissive maps byte for byte what they were and the glow on its gate-3 target of 1.06.
-Those are the figures #1110 landed; before #2067 the file had already come to 127,580 bytes and
-260 split vertices. Since #2067 laid the Reed's fluke flat, its 16 parts lay
-**1,141** faces flat and **917** unrolled (1,578 on the one-strake band, none on two or four, 480
-on eight) and split **261** vertices, in 2,058 triangles and 127,348 bytes; the 90 faces on the
-two-strake band were the fluke's while it stood on edge.
-On the GPU the sheet is the same 512² RGBA8 upload with mipmaps, **1.33 MiB** once per navy
-present. With four staged Reeds on Ventfront, read on the GTX 1070 at `capture.mjs`' four
-cameras, calls and triangles are the same before and after (52–53 and 198,756–198,828), textures
-go from 19 to 20, and gate 6's queued GPU time reads 0.67 to 0.82 ms at pixel ratio 1 and 1.27 to
-1.71 ms at 1.5, within 0.02 ms a camera of main's
-([readings](screenshots/issue-1110/gate6.json)). [The lit table](screenshots/issue-1110/lit-table.png)
-shows the rings round the stem and the lines along the leaves close in. The Commune is
-Sorrowgate's navy, so its sheet is the one the tutorial's triplanar laminate will meet, the
-laminate multiplying `diffuseColor` after `map_fragment` with the sheet under it; in play that
-waits on the Commune's Light Scout, the tutorial's only Commune hull
-([mission-sorrowgate.md](mission-sorrowgate.md) §5), and until it is laid out
-`packages/frontend/test/trimSheet.test.ts` holds the chain on a stand-in tagged `pelagia` and
-built as a Commune Reed.
+An end cut square is still a cap, and it is measured from its own centre here. On the other
+navies' sheets it is measured from the world's origin and runs on past its band, onto another band
+of plates; here it would run into the leaves.
+
+The sheet is 256 texels along and 1,024 up, where the other navies' are 512 square. A zone wants
+rows, and half of them are the leaves': at 512 a side a row was 0.86 m of the Cruiser and 2.6 m of
+the Bastion, and a lip was soft and stepped at the near camera. It is **160,169 bytes**, and all
+twenty-eight of the navy's models wear it, tagged on six finishes: `chitin_hull` and
+`algae_membrane`, the yards' `deep_chlorophyll` and `algae_hull`, the Spore Veil's
+`algae_teal_dark` and the Submersible's `growth_ring_dark`. On the GPU it is as many texels as a
+square one, **1.33 MiB** with its mipmaps once the navy is present.
+
+The Commune is Sorrowgate's navy too. The tutorial's triplanar laminate multiplies `diffuseColor`
+after `map_fragment` with the sheet under it, on the escorts and the two tenders
+([mission-sorrowgate.md](mission-sorrowgate.md) §5).
 
 #### Ranked audit and remaining work
 
@@ -3671,7 +3683,7 @@ view's frame.
 | 3 | Bevel coverage and baked AO ([#1002](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1002)) | Both landed ("Bevels and baked occlusion — SPEC" above). Coverage measured: 30 of 190 extruded plates are bevelled, and plates are 3 % of 7,480 parts, so no primitive was added. The Knights' Bastion carries the first baked occlusion map and the Consortium's Bulwark the first hull's ([#1111](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1111)), each on its own UV set, read by the conn view alone, its silhouette unchanged; the next model is a call per model |
 | 4 | Vignette, chromatic split, camera sway ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)) | All three are built ([Atmosphere rides on top](#atmosphere-rides-on-top-in-screen-space)). The vignette and the sway use no pass. The split is a colour copy and one full-screen draw after the halo, and gate 6 allocates both. Existing shader-driven kelp sway and water fog are different effects; do not duplicate them. Respect gate 8 and reduced motion |
 | 5 | GLB gzip ([#1004](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1004)) | Built. The nginx image's `mime.types` names no `glb`, so `packages/frontend/nginx.conf` names the type in the models' own location and gzips them at level 6. Delivery cost, not frame quality |
-| 6 | UV layout and trim sheets ([#1005](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1005)) | Landed on all four navies: the Consortium's Bulwark and, since [#1107](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1107), its other twenty-three models, the Harvester since [#1124](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1124), and one hull a navy for the other three: the Directorate's Light Scout ([#1108](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1108)), the Knights' Responsory ([#1109](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1109)) and the Commune's Reed ([#1110](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1110)), each on its navy's sheet ("UV layout and trim sheets — SPEC" above). At #1005, 6,863 of 7,025 primitives carry UV0 and 13 carry `uvAlike`'s zeros, but attribute presence is not a layout: the Bulwark's 162 parts are laid out in metres by its script, and four materials are tagged for the Consortium's sheet, one PNG a navy attached at load, luminance only, hue still the palette's. Sorrowgate's triplanar surfaces are kept under it; the next hull in the other three navies is a call per hull |
+| 6 | UV layout and trim sheets ([#1005](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1005)) | Landed on all four navies: the Consortium's Bulwark and, since [#1107](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1107), its other twenty-three models, the Harvester since [#1124](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1124), and one hull a navy for the other three: the Directorate's Light Scout ([#1108](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1108)), the Knights' Responsory ([#1109](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1109)) and the Commune's Reed ([#1110](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1110)), its other twenty-seven models since [#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), each on its navy's sheet ("UV layout and trim sheets — SPEC" above). At #1005, 6,863 of 7,025 primitives carry UV0 and 13 carry `uvAlike`'s zeros, but attribute presence is not a layout: the Bulwark's 162 parts are laid out in metres by its script, and four materials are tagged for the Consortium's sheet, one PNG a navy attached at load, luminance only, hue still the palette's. Sorrowgate's triplanar surfaces are kept under it; the next hull in the Directorate or the Knights is a call per hull |
 | 7 | Shallow caustics ([#1006](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1006)) | Decided: none. The sunlit layer is the milky Lid, which scatters rather than focuses, and the water ramp already carries what light reaches the Shelf ("Shallow caustics — SPEC" above). Nothing to build |
 | 8 | WebGPU/TSL ([#1007](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1007)) | Defer migration until a separate feasibility decision. Water, survey, surface and sway shader patches depend on the current WebGL pipeline; this is not a renderer-constructor swap. The feasibility note is written ([webgpu-feasibility.md](webgpu-feasibility.md)): every patch has a TSL equivalent, but under r169 frame-wide tone mapping holds gate 3 only if every material carries its own curve, one-pixel points cost gate 6 triangles, and the halo's depth copy costs gate 6 a call or a target |
 

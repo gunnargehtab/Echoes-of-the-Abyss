@@ -37,12 +37,12 @@
  * waist at each join, the middle one membrane, a rostrum cone, a tail
  * cone, two pectorals, two flukes and a dorsal leaf. The law's measure
  * read a 52 % pinch on it, no accent, no part standing clear, and its
- * nearest plan the Directorate's Chorister. The block did not
- * move; every number below is a shape decision, and "WHAT THE BLOCK DID
- * NOT SAY" lists them. Metre-true at 50 m along +X, the hull axis at
- * y = 0: the body's own points are the bow at +25 and the stern at −25,
- * 28.7 m across the fins' margins, 9.82 m from the keel to the bladder's
- * crown and 10.09 m from the fore ring's underside to it. 14 parts, 3,238
+ * nearest plan the Directorate's Chorister. The block did not move; every
+ * number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
+ * lists them. Metre-true at 50 m along +X, the hull axis at y = 0: the
+ * body's own points are the bow at +25 and the stern at −25, 28.7 m
+ * across the fins' margins, 9.82 m from the keel to the bladder's crown
+ * and 10.09 m from the fore ring's underside to it. 14 parts, 3,234
  * triangles, five materials: `chitin_hull`, `growth_ridge`,
  * `algae_membrane`, `spore_pod` and `bio_light`.
  *
@@ -99,12 +99,12 @@
  *   bladder (`finPair`, `leafFin`): each a leaf on a stalk 1.2 m across,
  *   rooted 0.6 m under the axis with its root corners 0.35 to 0.61 m
  *   inside the flank, dipped 0.08 rad and trailing aft. Both are one
- *   leaf, 5.5 to 5.6 m across the blade. A fin's run is measured in
- *   plan from the middle of its root, at x = −7 and 4.56 m off the
- *   keel, to its tip. The port one runs 14.6 m, to x = −19.0, its
- *   margin 13.8 m off the keel. The starboard one's tip is drawn out:
- *   20.5 m, to x = −24.7 and 14.9 m off the keel. Each carries a ridge
- *   midrib.
+ *   leaf, 5.5 to 5.6 m across the blade. A fin's run is measured in plan
+ *   from the middle of its root, at x = −7 and 4.56 m off the keel, to
+ *   its tip. The port one runs 14.6 m, to x = −19.0, its margin 13.8 m
+ *   off the keel. The starboard one's tip is drawn out: 20.5 m, to
+ *   x = −24.7 and 14.9 m off the keel. Each is a pale plate with a veined
+ *   leaf let into its top face (#2280).
  * - **Three photophores**, below.
  *
  * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds are
@@ -153,9 +153,9 @@
  * carries 3.4 px of ink, more than the Drifter's.
  *
  * Two more differences are not outline and are not counted as one. The
- * back carries one pale window with a paler dome in it, where the
- * Drifter's carries two dark shells side by side: value. And this hull
- * is 25 px long at the floor, shorter than the Drifter: size, which the
+ * back carries one green window with a pale dome in it, where the
+ * Drifter's carries two pale shells side by side: value. And this hull is
+ * 25 px long at the floor, shorter than the Drifter: size, which the
  * law's finding of 2 December does not take for a difference of kind
  * (docs/factions.md: the three shared kinds "differed mostly by size").
  *
@@ -213,22 +213,19 @@
  *   `bio_vein` from the materials. The lobes' own names went with the
  *   lobes.
  * - **What it cost, declared.** 14 parts where there were 18 and 3,238
- *   triangles where there were 1,048. The baked map is 200 by 115 px
- *   where it was 200 by 86, and the plan 563 m² where it was 477 m²,
- *   counted on the baked albedo's alpha at 128 of 255 and over. The
- *   model's box is 10.09 m tall where it was 11.23 m over its dorsal
- *   leaf, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   triangles where there were 1,048 (14 and 3,234 now). The baked map is
+ *   200 by 115 px where it was 200 by 86, and the plan 563 m² where it
+ *   was 477 m², counted on the baked albedo's alpha at 128 of 255 and
+ *   over. The model's box is 10.09 m tall where it was 11.23 m over its
+ *   dorsal leaf, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.043 where it was 0.052.
- *   This variant carries no generated outline: the kind's is cut from
- *   the Directorate's file. Its two fins are blades to the client's High
- *   surface, 3.70 and 2.64 depths long over the 2.35 `SURFACE` draws its
- *   line at (factions/pelagia.mjs), as its two flukes were at 2.49: two
- *   blades before and two now.
+ *   This variant carries no generated outline: the kind's is cut from the
+ *   Directorate's file.
  *
- * THE VALUE. 0.37 of the plan is brighter than a linear luminance of 0.1
- * on the baked albedo where main's was 0.47: 206 m² of 563 where it was
- * 222 m² of 477. The fins and the window are what is pale now, where the
- * whole middle lobe and four membranes were.
+ * THE VALUE. 0.34 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo since #2280, where it was 0.37 and main's 0.47: the
+ * fins' rims and midribs, the window and its rim, the bladder's crown,
+ * and the lips of the growth zones down the body.
  *
  * THE LIGHT. SIG 16 is the glow table's second band, "Dim accent-colour
  * running lights along the hull line", and the block's "a short row of
@@ -272,17 +269,17 @@
  * 10° to 88° on a map (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and
  * from −60°, looking up, in the free-water study (`STUDY_PITCH_MIN_DEG`),
  * which this file does not read. At 55° itself one part of this hull
- * stands outside its silhouette from seven of the twelve bearings. It
- * was read again on 5 December 2026 on a raster: every part drawn
+ * stands outside its silhouette from seven of the twelve bearings. It was
+ * read again on 5 December 2026 on a raster: every part drawn
  * orthographic at 0.02 m a pixel against the silhouette of `pod_body` and
- * the two fins with their midribs, the hull turned to twelve bearings 30°
- * apart, at 55, 50, 45, 35 and 20° of pitch. At bearing 0° the camera is
- * on +Z, off the starboard beam; at 90° it is astern, and at 180° on −Z.
- * A part stands outside when a pixel of it is off the silhouette, and a
- * distance off it is from the farthest such pixel to the nearest pixel
- * of the silhouette. Nine parts are neither the body nor a fin: the two
- * rings, the window, its rim, the bladder, the spine-gun and the three
- * lamps.
+ * the two fins with the midribs they then had, the hull turned to twelve
+ * bearings 30° apart, at 55, 50, 45, 35 and 20° of pitch. At bearing 0°
+ * the camera is on +Z, off the starboard beam; at 90° it is astern, and
+ * at 180° on −Z. A part stands outside when a pixel of it is off the
+ * silhouette, and a distance off it is from the farthest such pixel to
+ * the nearest pixel of the silhouette. Nine parts are neither the body
+ * nor a fin: the two rings, the window, its rim, the bladder, the
+ * spine-gun and the three lamps.
  *
  * - **At 55°** one part stands outside from seven of the twelve
  *   bearings, and none from the other five. From 0° to 90° it is the
@@ -312,15 +309,15 @@
  * 3.00 and ×0.469, and main's read 5.01 and ×0.282: the band is kept,
  * and the gain is 58 times the ×1/64 floor.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs chorister-pelagia`): 17
+ * CONTACTS (`node tools/hull-models/contacts.mjs chorister-pelagia`): 15
  * pairs meet and every one is a mount: the body with each ring, the
- * window, its rim, the bladder, each fin and midrib, the spine-gun and
- * each photophore; the window with its rim and the bladder; each fin
- * with its midrib. No photophore meets a ring, the rim or the window.
- * Nothing is sealed inside another part: every part's vertices were
- * tested by ray parity against the body, the window, the rim and the
- * fins, and the largest share inside is the spine-gun's, six of seven
- * in the body with its point outside.
+ * window, its rim, the bladder, each fin, the spine-gun and each
+ * photophore; the window with its rim and the bladder; each fin with its
+ * leaf. No photophore meets a ring, the rim or the window. Nothing is
+ * sealed inside another part: every part's vertices were tested by ray
+ * parity against the body, the window, the rim and the fins, and the
+ * largest share inside is the spine-gun's, six of seven in the body with
+ * its point outside.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `walking_fin_p`,
  * `photophore_p0` and `photophore_p1` are at −z, and the spine-gun is
@@ -447,7 +444,6 @@ pelagia.finPair(
     t: 0.3,
     bevel: 0.12,
     dip: 0.08,
-    midrib: { r: 0.2 },
     cut,
   }
 );
@@ -488,4 +484,4 @@ pelagia.rimBuds(root, light, {
 
 // Built in metres from the start; this guards the length and centres it.
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'chorister-pelagia.glb');
+await exportGlb(root, 'chorister-pelagia.glb', { trim: pelagia.TRIM });

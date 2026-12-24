@@ -243,10 +243,14 @@ export function diffMap(kind, built, committed) {
   return out;
 }
 
-/** Lines describing how a navy's freshly drawn sheet differs from the committed PNG. */
+/**
+ * Lines describing how a navy's freshly drawn sheet differs from the committed PNG.
+ * A drawn image is `size` tall and as wide, unless it names a `width` (#2280).
+ */
 export function diffSheet(drawn, committed) {
-  if (committed.width !== drawn.size || committed.height !== drawn.size)
-    return [`trim sheet ${committed.width}×${committed.height} → ${drawn.size}×${drawn.size}`];
+  const { size, width = size } = drawn;
+  if (committed.width !== width || committed.height !== size)
+    return [`trim sheet ${committed.width}×${committed.height} → ${width}×${size}`];
   let differ = 0;
   let worst = 0;
   for (let i = 0; i < drawn.pixels.length; i++) {

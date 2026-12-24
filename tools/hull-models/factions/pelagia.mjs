@@ -73,6 +73,7 @@ import {
   seat,
 } from '../kit.mjs';
 import { facetsFor, orbFacets, ringsOf, ORB_FLOOR } from '../facets.mjs';
+import { bandAthwart, keepLayout, leafRim, leafUv } from '../trim.mjs';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = 2 * Math.PI;
@@ -85,84 +86,60 @@ const TAU = 2 * Math.PI;
  * one name at two finishes is two different surfaces on two hulls a player
  * sees side by side — "one name, one value, across a navy",
  * docs/asset-prompts-3d.md Block 2b rule 3, which finishes.mjs measures
- * over the committed files. Until #888 this module held a table per
- * authoring pass — `scoutInk`, `fleetInk`, `structureInk`, `bastionInk`,
- * `worksInk`, `veilInk`, `submersibleInk` — each a copy of its export's own
- * values, and eight names split. Re-finishing the navy is one edit here
- * now, and check.mjs compares the finish under the name, so an edit here
- * that is not re-run through every script fails.
+ * over the committed files. Re-finishing the navy is one edit here, and
+ * check.mjs compares the finish under the name, so an edit here that is not
+ * re-run through every script fails.
  *
- * The values are the hulls' — the Sower's pass, which fourteen models
- * carried — and where a name was split the other passes were brought onto
- * them (Block 2b, "One name, one value — held since #888": "the hull value
- * is canonical"):
+ * The values are #2280's, on every model at once, and in development until the
+ * owner accepts the hulls that wear them (Block 2b, "The Commune's hull
+ * finish"). Until then the navy was four greens a shade apart, half polished, and
+ * its rings, ribs and fins were there and could not be seen. Three rules set
+ * them:
  *
- * - `chitin_hull`, `growth_ridge`, `algae_membrane`: the Corvette, the
- *   Cruiser and the Harvester carried a glossier r184 finish — chitin at
- *   0.2 metal and 0.28 rough, the ridge #14332A at 0.12 and 0.45, the
- *   membrane at 0.15 and 0.32 — and the Light Scout a third: 0.05 and
- *   0.55, #14332A at 0.03 and 0.7, 0.04 and 0.5. All four now carry the
- *   Sower's.
- * - `algae_membrane` is single-sided. Those four had it two-sided, and no
- *   membrane part on any of them was an open sheet: every blade, pectoral,
- *   paddle and fluke was an extrusion 0.028 to 0.035 units thick with both
- *   caps (`membranes`, a builder #2028 retired with them), so one side
- *   showed no hole (#878 is the open-sheet case). The fourteen others were single-sided already, so the value the
- *   hulls carry is also the one the geometry needs. The three #2028
- *   rebuilt — the Scout, the Corvette and the Cruiser — carry `leafFin`
- *   and `tailFluke` plates instead, 0.3 to 0.6 m thick and closed alike.
- * - `bio_light` sits on the navy's near-black base, #0A1A08 at 0.4 rough
- *   (kit.mjs `lamp`). Those four carried the token as its own base,
- *   #8FE36B at 0.35, which made a lamp's *base* the brightest colour on the
- *   Harvester and the Scout and so the anchor the conn view set their
- *   whole cladding register by. A Commune model now anchors on its
- *   brightest finish by one rule: `spore_pod` where it carries one, else
- *   `algae_membrane`, so the two match every model with membrane and no
- *   spore pod exactly. The Sentinel Turret and the Thurible carry neither,
- *   and anchor on `algae_hull` and `growth_ridge` in turn. The rule, not a
- *   roll call, is kept here: the counts went stale as hulls were added and
- *   changed finish (#2146). The light is untouched: same emissive, each
- *   model's own strength. Since #891 it is the token's lamp on every model but for
- *   the Cruiser's frill: the structures' `biolight_green` (#14351A at
- *   0.35), the Submersible's `biolum-vein` (#14301A), the Veil's
- *   `bio-vein` and `bio-vein-dim` (#0F2A12 at 0.45 and 0.5) and the
- *   Cruiser's `bio_vein_lit` (#2A4A20, a green rather than a near-black)
- *   were one light on four bases under five names, and are this one on its
- *   hull base, each file's strength kept — the Veil carries it at 2.2 on
- *   the breathing lines and the crown's vein ring and 0.9 on the stalk
- *   tips and the other three rings (the rings lit again by #893), the
- *   Cruiser at 1.6 on the buds and 1.5 on its growth layers' vein rings
- *   (the lit rings and flank veins, before #2028 rebuilt it): one fixture
- *   at two loudnesses in one file.
- * - `algae_hull` is a structure name on no hull. The Bastion, the Foundry
- *   and the Refinery carry the algae token #1FA67A at 0.08 and 0.6; the
- *   Sentinel Turret carried #14664C at 0.62, a shade the docs do not name.
- *   Three models against one and the token against a derived shade: the
- *   turret moved. Their lamp, `biolight_green`, was the same story on a
- *   #14351A base against the turret's #123018, settled the same way; it
- *   is `bio_light` since #891 (above).
- * - `algae-teal` and `spore-pale` were two of the ten hyphenated names
- *   the r184 pass gave the Abyssal Submersible and the Spore Veil, and the
- *   two that split: #888 brought the Veil onto the Submersible's 0.1 / 0.7
- *   and 0.05 / 0.65 and left the ten their names, a fold being a finish
- *   decision of its own. #891 made it. Every one of the ten that shares
- *   its hex with a name of the navy's is that name, at the hulls' value or
- *   the structures' where the structures have a name of their own:
- *   the Submersible's `chitin-hull`, `algae-teal`, `spore-pale` and
- *   `biolum-vein` are `chitin_hull`, `algae_membrane`, `spore_pod` and
- *   `bio_light`; the Veil's `deep-chlorophyll` and `algae-teal` are the
- *   structures' `deep_chlorophyll` and `algae_hull`, its `spore-pale` is
- *   `spore_pod`, and its `bio-vein` and `bio-vein-dim` are `bio_light`
- *   (`bio-vein` was never `bio_vein`, the token against the Sower's
- *   #5FAE42 — it was `bio_light` under another name). Three keep their
- *   value and lose the hyphen: `growth_ring_dark` and `algae_teal_dark`,
- *   hexes of their own (the rings' #123C2E sits a shade off `growth_ridge`'s
- *   #14382C and stays, the rule being by hex), and `spore_haze`, a fixture
- *   of its own whose hex is `bio_light`'s light. In the same
- *   change `spore_pale`, the structures' name for the spore token at
- *   exactly `spore_pod`'s value, folded onto it.
+ * - **Nothing is polished.** What is grown has no metal in it and a roughness of
+ *   0.85 to 0.9, and the fitted steel stands at 0.78. At the 0.45 to 0.65 they
+ *   had, 18 of the 20 hulls burned white from the side with every lamp out, and
+ *   the Foundry's steel tanks with them. A glow no lamp makes is a noise no hull
+ *   made (gate 3).
+ * - **The pale is one value, and every model carries it.** `growth_ridge` and
+ *   `spore_pod` are one bone, #B9C7A6, and the brightest finish on each of the
+ *   twenty-eight that is not a lamp. The recolour ranks a model's finishes
+ *   against its brightest, so a model without it would draw its own skin as the
+ *   pale. At 0.539 linear luminance it is under where the recolour starts to
+ *   call a finish pale (claddingInk.ts `PALE_FROM`, 0.55), so it stands on the
+ *   register and takes no lift: bone, and no lamp.
+ * - **What the sheet covers is authored for the sheet.** Six finishes wear `TRIM`,
+ *   which is mostly shade: `chitin_hull`, `algae_membrane`, `deep_chlorophyll`,
+ *   `algae_hull`, `algae_teal_dark` and `growth_ring_dark`. They are drawn at 1.9
+ *   times the register for it (TRIM_SHEET.LIFT, packages/shared/src/constants.ts),
+ *   so a zone's lip stands over the ink and its groove under.
  *
- * No lamp changed colour, so no strength moved. Every lamp takes
+ * What a name says besides its value:
+ *
+ * - `algae_membrane` is single-sided, and no membrane part shows its back for it
+ *   (#878): a leaf's face is a closed slab, and an open shell, a mantle or a bay's
+ *   lip, meets the body it lies on.
+ * - `deep_chlorophyll` and `algae_hull` are the yards' names for the skin and the
+ *   membrane, because "nearly black — an ambush predator, navigation marks only
+ *   until it fires" (the Sentinel Turret block) is not the same darkening in
+ *   each navy, and a yard is darker than a hull. `grown_steel` is the fitted
+ *   things, collars, pipes and tanks, and the one metal in the navy.
+ * - `growth_ring_dark` is the Submersible's five broad rings, a step off its skin:
+ *   3 m wide, they are segments and not lines, and in bone they read as tape
+ *   round the hull. `algae_teal_dark` is the Spore Veil's three lobes.
+ * - `bio_vein_unlit` is the vein family's *unlit* finish: `bio_vein`'s base worn
+ *   as cladding by a part the block lights only in a later band, as the Glider's
+ *   tail veins, which light only while the drive turns and are built with it cut.
+ *   A lamp dark at rest is a lamp this pipeline never shows
+ *   (docs/models-plan.md §3.2), so the part carries the family's base and no
+ *   emissive, as the Directorate's `biolight_unlit` does on the Verger's bay
+ *   doors (#783). It is matte where the lamp is not: at the lamp's 0.4 the Lure's
+ *   dark dome mirrored a light and shone.
+ *
+ * THE LAMPS did not move with the finishes. `bio_light` sits on the navy's
+ * near-black base, #0A1A08 at 0.4 rough (kit.mjs `lamp`), and is the token's lamp
+ * on every model but for the Cruiser's frill (#891): a base on its token would be
+ * the brightest colour on its model and so the anchor. Every lamp takes
  * `intensity`, the `KHR_materials_emissive_strength` the file carries, and
  * each script passes its model's own: it is the one knob that reaches the
  * conn view — the bake calibrates a map's energy onto E(SIG) whatever the
@@ -171,28 +148,17 @@ const TAU = 2 * Math.PI;
  * *faint* has to be faint in the file. The default is the kit's 1, which
  * the Sower's pass burns at; the Drifter's seams and the Glider's wing veins
  * burn at 0.2, the shared kinds at 0.9 to 1.6 (the Submersible at 1 since
- * #2028, with its `bio_vein` at 0.35; its approved export burned at 2.2) and
- * the structures at 0.35 (the Veil's haze) to 3.84 (the Foundry's forge).
+ * #2028, with its `bio_vein` at 0.35) and the structures at 0.35 (the Veil's
+ * haze) to 3.84 (the Foundry's forge). One name at two strengths in one file is
+ * one fixture at two loudnesses: the Veil's `bio_light` at 2.2 on the breathing
+ * lines and 0.9 on the stalk tips, the Cruiser's at 1.6 and 1.5.
  *
  * The four tokens are docs/art-direction.md's; where a model needed a
  * colour the docs do not name, that model's own hex, exactly (kit.mjs
  * `hex`). `bio_vein`'s #5FAE42 is the Sower's own — a hue of its own, not
  * the biolight token dimmed (its linear channels are 0.42, 0.55 and 0.37
  * of the bud's) — which is the difference between a thread along a rib and
- * a bud. `bio_vein_unlit` is the vein family's *unlit* finish: `bio_vein`'s
- * base worn as cladding, at the lamp's own roughness, by a part the block
- * lights only in a later band — the Glider's tail veins, which light only
- * while the drive turns and are built with it cut. A lamp dark at rest is
- * a lamp this pipeline never shows (docs/models-plan.md §3.2), so the part
- * carries the family's base and no emissive, as the Directorate's
- * `biolight_unlit` does on the Verger's bay doors (#783).
- *
- * The structures carry their own names rather than a dimming factor on
- * the hulls', because "nearly black — an ambush predator, navigation marks
- * only until it fires" (the Sentinel Turret block) is not the same
- * darkening in each navy: `deep_chlorophyll` is the chitin hex at 0.1 and
- * 0.65 and `grown_steel` the fitted things — collars, pipes, tanks. The
- * works' two lamps of the spore token, `forge_light` ("the forge light
+ * a bud. The works' two lamps of the spore token, `forge_light` ("the forge light
  * across the bay and at its mouth") and `floodlight_pale` ("floodlit
  * working surfaces"), are polished to 0.3. The Cruiser's `sensor_frill_lit` is its
  * own: a lit membrane on a green of its own, two-sided like the sheet it
@@ -205,13 +171,13 @@ const TAU = 2 * Math.PI;
  * (Block 2b records it).
  */
 export const ink = {
-  // The hulls — the Sower's pass, on eighteen models.
-  chitinHull: () => clad('chitin_hull', hex('#0B241E'), 0.08, 0.6),
-  growthRidge: () => clad('growth_ridge', hex('#14382C'), 0.1, 0.65),
-  algaeMembrane: () => clad('algae_membrane', hex('#1FA67A'), 0.05, 0.55),
-  sporePod: () => clad('spore_pod', hex('#E8F0A3'), 0.05, 0.5),
+  // What is grown: the skin, the pale of the navy, and the leaf.
+  chitinHull: () => clad('chitin_hull', hex('#1E8463'), 0, 0.88),
+  growthRidge: () => clad('growth_ridge', hex('#B9C7A6'), 0, 0.88),
+  algaeMembrane: () => clad('algae_membrane', hex('#1FA67A'), 0, 0.9),
+  sporePod: () => clad('spore_pod', hex('#B9C7A6'), 0, 0.85),
   bioVein: (intensity = 1) => lamp('bio_vein', hex('#5FAE42'), hex('#061206'), 0.4, intensity),
-  bioVeinUnlit: () => clad('bio_vein_unlit', hex('#061206'), 0, 0.4),
+  bioVeinUnlit: () => clad('bio_vein_unlit', hex('#061206'), 0, 0.85),
   // The token's lamp, on every model since #891 (the header).
   bioLight: (intensity = 1) => lamp('bio_light', hex('#8FE36B'), hex('#0A1A08'), 0.4, intensity),
   // The Cruiser's own (the header).
@@ -220,20 +186,17 @@ export const ink = {
     m.side = THREE.DoubleSide;
     return m;
   },
-  // The structures: the turret, the Bastion and the two works.
-  deepChlorophyll: () => clad('deep_chlorophyll', hex('#0B241E'), 0.1, 0.65),
-  grownSteel: () => clad('grown_steel', hex('#22302C'), 0.35, 0.45),
-  algaeHull: () => clad('algae_hull', hex('#1FA67A'), 0.08, 0.6),
+  // The yards: the turret, the Bastion, the two works and the Veil.
+  deepChlorophyll: () => clad('deep_chlorophyll', hex('#0B241E'), 0, 0.88),
+  grownSteel: () => clad('grown_steel', hex('#22302C'), 0.35, 0.78),
+  algaeHull: () => clad('algae_hull', hex('#14664C'), 0, 0.9),
   forgeLight: (intensity = 1) =>
     lamp('forge_light', hex('#E8F0A3'), hex('#2E3A16'), 0.3, intensity),
   floodlightPale: (intensity = 1) =>
     lamp('floodlight_pale', hex('#E8F0A3'), hex('#3A3F1E'), 0.3, intensity),
-  // What the r184 pass's names left once #891 folded the rest (the
-  // header): the Abyssal Submersible's dark growth rings and the Spore
-  // Veil's dark teal and its haze — hexes nothing else in the navy carries,
-  // at the files' values, without the hyphens.
-  growthRingDark: () => clad('growth_ring_dark', hex('#123C2E'), 0.1, 0.85),
-  algaeTealDark: () => clad('algae_teal_dark', hex('#11563F'), 0.05, 0.8),
+  // The Abyssal Submersible's broad rings, and the Spore Veil's lobes and haze.
+  growthRingDark: () => clad('growth_ring_dark', hex('#123C2E'), 0, 0.88),
+  algaeTealDark: () => clad('algae_teal_dark', hex('#11563F'), 0, 0.9),
   sporeHaze: (intensity = 1) => {
     const m = lamp('spore_haze', hex('#8FE36B'), hex('#8FE36B'), 1, intensity);
     m.transparent = true;
@@ -243,102 +206,94 @@ export const ink = {
 };
 
 /**
- * The Commune's skin, as the trim sheet kit.mjs `exportGlb` lays a hull
- * over (trim.mjs `grown`, #1110): "grown chitin-and-algae composite hull
- * with growth rings ... nothing is painted" (Block 2), said in luminance
- * alone. There is no plate on it. A grown composite has no butt, lap or
- * rivet, so the sheet draws growth increments along each strake — lines of
- * constant v, which the layout runs along a round part's axis and across a
- * flat part's shorter extent, so one line is a ring round a stem, a pod, a
- * ridge or an orb and a vein along a leaf's span. Four a 6 m strake, the facet rule's own
- * increment of a metre and a half (`facets` below), each up to 0.3 of its
- * pitch either way off its station by hash (`jitter` 0.6 is the whole
- * range) and wandering 0.5 m across the strake on 4 m
- * cells — a line at a regular pitch is ruled paper, and a ring at every
- * station is the segmented worm kit.mjs `loft` warns of — 0.15 m wide at
- * 0.84 of the light, with about one in four a heavier check, 0.5 m at
- * 0.25: the mark that has to read at the conn view, where the fine lines
- * mipmap to a tone. It was 0.3 m at 0.55, the Order's 0.2 m hairline the
- * measure, until the owner's close frames: at the view's nearest zoom,
- * about 5 px/m, that moved 45 pixels of a 50,700-pixel crop of the Reed
- * from above by over 16 levels of luma and no ring read, because `chitin_hull` is nearly
- * black at rest (the block) and a sheet can only darken what the ink
- * already has — on a dark ink a ratio buys half the levels it buys the
- * Order's pale alloy. 0.5 m at 0.25 is two and a half pixels of ring cut
- * to a quarter, 113 pixels over 16 levels, and the rings read on the stem
- * between the nodes and as lines along the leaves, the fine lines still a
- * tone (#1107: a mark is drawn for the camera that reads it;
- * docs/screenshots/issue-1110/conn-view.png has the three frames). The pitch
- * in metres is the part's, since
- * the layout's bands stop at eight strakes: the Reed's 60.5 m stem carries
- * 1.9 m increments and its two rings, 1.1 and 1.2 m along it, about
- * 0.3 m, a tone. The hero rings stay geometry — `growthRings`,
- * `drumRings` — as the Klaxon's `rivetRows` stand over its
- * drawn rivets: the Reed's two, on a 0.5 m tube, are over twice the drawn
- * check, though the Runner's, on a 0.22 m tube, are finer than it. 0.03 of tone keyed on the
- * increment, so the one step falls on a line and never on a strake's
- * edge; 0.04 of mottle in two octaves from 8 m, the slow variation that
- * reads at range; 0.01 of grain. The plate is 16 m and the wrap 32.
- * Nothing on this sheet is a joint, so the plate is two things only: the
- * count a round part unrolls at (every round part on the Reed is one
- * plate, half a wrap) and the period of what varies along u — the
- * wander's four cells of 4 m, the mottle's two of 8 m and five of 3.2 m —
- * which is what closes a one-plate unroll on itself (trim.mjs `grown`).
- * It was the Directorate's 8 m, with the fields repeating a wrap, until
- * the review found the stem's unroll edges meeting half a field out of
- * phase, 51 levels apart in the eight-strake band, a row of dark diamonds
- * down the port beam; and at 8 m with the fields a plate the coarse mottle
- * would be one cell, which `valueNoise` draws flat along u. Sixteen keeps
- * every cell the size its key says, and a 16 m repeat is under one and a
- * half periods along the 21.5 m starboard leaf.
+ * The Commune's skin, as the trim sheet kit.mjs `exportGlb` lays a model over
+ * (trim.mjs `grown`, #1110, drawn again for #2280): "grown chitin-and-algae
+ * composite hull with growth rings ... nothing is painted" (Block 2), said in
+ * light alone, so Low and High both show it.
  *
- * The mean is 0.875 in linear light (sheets.mjs reports it): over the
- * Klaxon's riveted 0.857, under the Order's polished 0.899 and the
- * Directorate's 0.938, which is where a skin that is nearly black at rest
- * and girdled by a dark ring every few metres belongs on the register the
- * conn view puts a navy on (rosterModels.ts `CLADDING_CEILING`) — a grown
- * composite is matte, its checks cut deeper than the Klaxon's laps at 0.4
- * and twice as wide, and nothing else on it is a joint. It was 0.903 at
- * the shallower check; the drop is the checks alone, and the register
- * moves by an eighth rather than a tenth. `mirror` is off: the Commune
- * refuses a mirrored pair (the header), its leaves alternate and its wing
- * is to starboard, so a
- * layout that lands port as starboard turned over would be the Order's
- * symmetry on a hull grown to have none, and nothing on the sheet is keyed
- * on a band's middle. `untagged` keeps the sheet off `bio_vein_unlit`, the
- * vein family's base worn by a lamp the block lights in a later band
- * (`bioVeinUnlit`), as the Order leaves `crystal_seam_unlit` bare, and off
- * `grown_steel`, the structures' fitted collars, pipes and tanks, the one
- * thing on a Commune model that is not grown; the lamps are never tagged
- * (trim.mjs) and `spore_haze` is blended. `name` is the file sheets.mjs
- * draws (packages/frontend/src/assets/trim/pelagia.png) and the tag a
- * laid-out material carries. The Reed is the first hull on it; a second
- * script passes the same table.
+ * **Zones, in the lower half of the sheet.** A body grew a zone at a time, as a
+ * bracket fungus does: each is palest at its lip and falls away behind it to a
+ * dark groove. A zone is about 6.5 m, no two alike, and its lip wanders 1.3 m
+ * either way, because a regular ring is a machine's. Four a strake 0.15 m wide,
+ * which is what this sheet drew until #2280, moved 45 pixels of a 50,700-pixel
+ * crop at the nearest zoom: a mark is drawn for the camera that reads it
+ * (#1107). A lip stands up to 0.55 short of full light, so a body has a few
+ * strong lips and not a ladder of them. The fine increments and the mottle are
+ * for the near view.
+ *
+ * **Two leaves, in the upper half.** A midrib, laterals swept toward the tip and
+ * alternating, and a net between them, for the face of every fin (`leafFin`,
+ * below). Two and not one because the Commune refuses a mirrored pair (the
+ * header): port wears the second.
+ *
+ * **Twice as tall as a square sheet, and half as wide**, which is the same 1.33 MiB
+ * on the GPU. A zone runs across its strake and wants rows, and half of them are
+ * the leaves': at 512 a side a row was 0.86 m of the Cruiser and 2.6 m of the
+ * Bastion, and every lip was soft and stepped at the near camera.
+ *
+ * The sheet is dark: its mean is 0.36 in linear light where the other navies'
+ * run from 0.86 to 0.94, because a zone is mostly the shade behind a lip. The
+ * recolour stands what wears it at 1.9 times its place on the register
+ * (TRIM_SHEET.LIFT, packages/shared/src/constants.ts), so it averages two thirds
+ * of that place and a lip stands over it. A hull's skin is authored paler as well,
+ * and averages 0.067 where it averaged 0.07. A leaf averages 0.08 where a bare fin
+ * was up to 0.16, and a yard's skin 0.048 where it was 0.07: both are darker, as
+ * the picked frames have them.
+ *
+ * `untagged` is what no sheet is laid on. `growth_ridge` and `spore_pod` are the
+ * pale a zone is read against, `grown_steel` is the one thing on a Commune model
+ * that is not grown, and `bio_vein_unlit` is a lamp the block lights in a later
+ * band. Lamps are never tagged (trim.mjs) and `spore_haze` is blended.
+ *
+ * Each field repeats a plate, so a plate is what a round part unrolls at and
+ * nothing else: sixteen metres keeps the wander's four cells and the mottle's at
+ * the size their keys say. `mirror` is off, since the Commune's flanks are not
+ * each other's mirror.
  */
 export const TRIM = {
   name: 'pelagia',
   pattern: 'grown',
-  size: 512,
+  size: 1024,
+  width: 256,
   strakeM: 6,
   plateM: 16,
-  light: 0.98,
-  increments: 4,
-  jitter: 0.6,
-  ringM: 0.15,
-  ring: 0.84,
-  checkM: 0.5,
-  check: 0.25,
-  checkEvery: 4,
-  wanderM: 0.5,
+  light: 1,
+  zoneM: 6.5,
+  groove: 0.21,
+  climb: 1.5,
+  fade: 0.55,
+  grooveM: 0.6,
+  fineM: 1.5,
+  fine: 0.2,
+  wanderM: 1.3,
   wanderCellM: 4,
-  tone: 0.03,
-  mottle: 0.04,
-  mottleM: 8,
-  grain: 0.01,
-  samples: 4,
+  mottle: 0.22,
+  mottleM: 4,
+  grain: 0.02,
+  samples: 3,
+  leaf: {
+    runM: 30,
+    acrossM: 12,
+    laterals: [9, 8],
+    ground: 0.21,
+    climb: 0.44,
+    climbPow: 1.9,
+    shade: 0.5,
+    vein: 0.62,
+    net: 0.16,
+    mottle: 0.14,
+  },
   mirror: false,
-  untagged: ['bio_vein_unlit', 'grown_steel'],
+  untagged: ['bio_vein_unlit', 'grown_steel', 'growth_ridge', 'spore_pod'],
 };
+
+/**
+ * The opening base's lay of the same sheet, on the Bastion and the Foundry: every
+ * metre on it is three and a third, so a zone is about 22 m. The other six yards
+ * wear the hulls' own scale. Both are as the frames the owner picked drew them
+ * (docs/screenshots/issue-2280/README.md).
+ */
+export const TRIM_BASE = { ...TRIM, strakeM: 20, plateM: 160 / 3 };
 
 /**
  * The Commune's surfaces: one tiling relief for each of its four clad
@@ -366,44 +321,17 @@ export const TRIM = {
  * skin's second image, the same leaf from its margin with no midrib
  * (surface.mjs `veined`, #1844). A wide deck takes another every 16 m.
  *
- * A fin's rays ran along a chart of that fin. Here they stand square to the
- * keel, which is root to tip on a fin that stands square off it, and wander
- * a quarter metre so two fins do not rule alike. On a raked blade they
- * crossed the fin (#1844), so the membrane's row names a `blade`: a part at
- * most `thick` of its depth through and at least `long` depths long. The
- * client finds one by its shape and reads the tile along its length
- * (packages/frontend/src/game/navySurface.ts `bladeFrame`).
+ * **The skin's veins are paler than the skin** (`pigment`, #2280). A relief of
+ * 8 cm is under a pixel at every conn camera, so until then High's venation
+ * was a lean in the light and nothing a player could name. The ink pales from
+ * 1.4 cm over the mean, which is over the growth lines and the net, to 6.3 cm,
+ * which is a vein's own crest. A number times the ink is no light: a vein in the
+ * dark is dark, and gate 3 counts lamps.
  *
- * A part's length is root to tip when it is rooted at one end, and that is
- * every long fin in the roster: the Reed's and the Runner's leaves, the
- * Glider's wings, the tails, the Lure's four fan blades at 2.78 and up,
- * and the leaves `leafFin` draws from the Corvette's pectorals at 2.45
- * (the Chorister's flukes, swept `fins` at 2.49, were the next until
- * #2028 grew it two `leafFin` leaves, 2.64 and 3.70). What was rooted
- * along its length was short: the trim vanes cut as flank plates, 1.8 and
- * under, where square to the keel was right already, until #2067 grew
- * the Blight and the Weaver, the last two hulls to carry them, a
- * `finPair` each. Short too, and square to the keel still, is a fluke as
- * wide as it is long, the Drifter's at
- * 2.0, and so read the Verger's two paddle leaves at 1.8, which are rooted
- * at one end (hulls/verger-pelagia.mjs says so). `long` stands in the
- * widest gap the roster's thin parts leave between the two, from the
- * Drifter's drive fluke at 2.03 to the Corvette's pectorals, so no part
- * sits on it: 32 of the navy's 132 membrane parts are blades, counted off
- * the committed models on 11 December 2026 (30 of 132 before #2067 made
- * the Weaver's two vanes a `finPair`, blades at 2.59 and 2.63, and 28
- * before it did the same for the Blight's, at 2.62 and 2.66; 28 of 139
- * before the
- * Thurible's seven lids, none of them a blade, lay back on their pods in
- * ridge; 28 of 161 before its third instalment rebuilt the Harvester, the
- * Submersible and the Bower:
- * the Harvester's paddle reads 1.39 and the Bower's fluke 2.01, the
- * Submersible's flippers 3.62 and 3.94; 25 of 146 before the Chorister
- * and the Acolyte, two blades for two on the first and none on the
- * second, whose pads are ridge; 25 of 140 before the Lure, whose five fan
- * plates, two of them the gap's lower edge at 2.04 and the telson alone a
- * blade, became four `finPair` blades). A quarter of the depth through takes
- * every plate, 0.19 at most, and leaves a tendril, which is a third.
+ * **A membrane's rays are its bodies' alone** (`leaves`). They ran down each fin
+ * until #2280 too, in a frame the client found for it by its shape (#1844),
+ * since at High a fin had nothing else on it. A fin is a leaf now, and its veins
+ * are the trim sheet's at both qualities, so a leaf's face reads no relief.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
  * of what a camera sees of a hull, and the other three at 256² over 8 m.
@@ -437,6 +365,7 @@ export const SURFACE = {
       driftCells: 5,
       pitM: 0.01,
       pitCells: 40,
+      pigment: { fromM: 0.014, toM: 0.063, ground: 0.92, vein: 1.75 },
     },
     growth_ridge: {
       pattern: 'banded',
@@ -449,6 +378,7 @@ export const SURFACE = {
       driftCells: 4,
       fibre: [32, 5],
       fibreM: 0.035,
+      leaves: true,
     },
     spore_pod: {
       pattern: 'pored',
@@ -474,7 +404,7 @@ export const SURFACE = {
       wanderCells: [3, 4],
       webs: 32,
       webM: 0.003,
-      blade: { thick: 0.25, long: 2.35 },
+      leaves: true,
     },
   },
 };
@@ -825,19 +755,28 @@ export function podBody(root, mat, opts) {
  * default no model has and only the caller's `ring` kept out of the file.
  * `phase` is `podBody`'s: −π/2 puts a vertex of every ring on the crown, so
  * a ring the rule cuts on an odd count is the same either side of the keel.
+ *
+ * `stand` is `{ least, body, inset }`. A ring pressed less than its body stands
+ * over the back by a share of the body's girth, and near an end that is nothing:
+ * the skin's facets came through the ring, and in the navy's pale what was left
+ * read as scratches (#2280). A ring that would stand under `least` metres over
+ * the crown of a body pressed to `body`, `inset` wider than it at the beam, is
+ * pressed less again until it does. The beam is what it was, so no plan moves.
  */
 export function growthRings(root, mat, opts) {
   const { stations, squash = 0.72, tube = 0.9, wobble = 0, name = 'growth_ring', ring } = opts;
-  const { cut: rule = METRE, phase = 0 } = opts;
+  const { stand, cut: rule = METRE, phase = 0 } = opts;
   noCount(name, ring, 'facets');
-  const scale = [1, squash, 1];
-  stations.forEach(([x, r], i) =>
+  stations.forEach(([x, r], i) => {
+    const crown = r + tube;
+    const over = stand ? (stand.body * (crown + stand.inset) + stand.least) / crown : 0;
+    const scale = [1, Math.max(squash, over), 1];
     add(
       root,
       `${name}_${i}`,
       ruledRidge(
         rule,
-        { crown: r + tube, shoulder: r + tube - ring.rise, halfWidth: ring.halfWidth ?? tube },
+        { crown, shoulder: crown - ring.rise, halfWidth: ring.halfWidth ?? tube },
         { scale },
         phase
       ),
@@ -845,8 +784,8 @@ export function growthRings(root, mat, opts) {
       [x, 0, 0],
       [wobble * Math.sin(1 + i * 2.4), wobble * Math.cos(2 + i * 1.7), 0],
       scale
-    )
-  );
+    );
+  });
 }
 
 /**
@@ -861,9 +800,10 @@ export function growthRings(root, mat, opts) {
  * bevel — it is under the membrane and nothing looks at its rim.
  */
 export function bloomBed(root, mats, opts) {
-  const { membrane, chitin } = mats;
-  const { outline, y = 0, depth, bevel = 0, underside } = opts;
-  add(root, 'bloom_bed', plan(outline, depth, bevel), membrane, [0, y, 0]);
+  const { chitin } = mats;
+  const { outline, y = 0, depth, bevel = 0, margin, from, to, underside } = opts;
+  const bed = { outline, t: depth, bevel, at: [0, y, 0], margin, from, to };
+  leafPlate(root, 'bloom_bed', mats, bed);
   if (underside)
     add(root, 'bed_underside', plan(underside.outline, underside.depth), chitin, [
       0,
@@ -1117,14 +1057,11 @@ export function stemKeel(root, ridge, { from, to, height, y, t = 0.8 }) {
  * lobe is, and is its accent (#2028; docs/factions.md, the Commune's fourth
  * rule).
  */
-export function fins(root, membrane, { y = 0, pairs, bySide = false }) {
+export function fins(root, mats, { y = 0, pairs, bySide = false }) {
   const fin = ([name, corners, { t = 0.5, y: fy = y, grown } = {}], side, sgn) => {
     const own = grown && grown.side === side ? grown.corners : corners;
-    const geo = plan(
-      own.map(([x, z]) => [x, sgn * z]),
-      t
-    );
-    return add(root, `${name}_${side}`, geo, membrane, [0, fy, 0]);
+    const outline = own.map(([x, z]) => [x, sgn * z]);
+    leafPlate(root, `${name}_${side}`, mats, { outline, t, at: [0, fy, 0] });
   };
   if (bySide) bothSides((side, sgn) => pairs.forEach((pair) => fin(pair, side, sgn)));
   else pairs.forEach((pair) => bothSides((side, sgn) => fin(pair, side, sgn)));
@@ -1766,6 +1703,9 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
  * 0.62, 10 × 7 (`huskFlanks`). None is a table: the counts `parts.mjs`
  * could not name are a partial sphere's, w·(2h − 1) triangles where a
  * closed orb has 2w(h − 1).
+ *
+ * `athwart` has its growth zones follow one another from port to starboard,
+ * where the sheet's rule is fore and aft (trim.mjs `levelLine`).
  */
 export function grownDome(root, mat, opts) {
   const {
@@ -1776,12 +1716,14 @@ export function grownDome(root, mat, opts) {
     at,
     rot,
     scale,
+    athwart = false,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
   const placement = { scale, rot, yaw: frame === zLong };
   const counts = rule.orb(r, placement, { thetaLength: Math.PI * down });
-  frame.part(root, name, shell(r, counts, { down }), mat, at, rot, scale);
+  const dome = shell(r, counts, { down });
+  frame.part(root, name, athwart ? bandAthwart(dome) : dome, mat, at, rot, scale);
   // The settled `[round, down]`, so what rings the dome can sit on its rows (`domeRings`).
   return counts;
 }
@@ -2851,9 +2793,9 @@ export function glow(root, { name, color = hex('#8FE36B'), intensity, range, at 
 /**
  * A seed launcher — "visible torpedo hardpoints", grown: a frame of its own
  * (the export's `launcher_*` group, rolled out from the flank by its node),
- * a sheath of ridge in it, and a row of seeds along the sheath's back, in
- * the finish its hull hands it: spore pale on the Cruiser, membrane on the
- * Corvette since #2033.
+ * a sheath in it, and a row of seeds along the sheath's back, both in the
+ * finish their hull hands them: a membrane sheath on both, under spore pods
+ * on the Cruiser and ridge on the Corvette, which are one pale (#2280).
  * Three on the Corvette, three on the Cruiser, each its own `length` and
  * its own count of `seeds`, and the rest is the export's one rule, which
  * reproduces every node matrix in both files to the double: the sheath is
@@ -3015,9 +2957,9 @@ export function sweptVein(root, mat, opts) {
  * as the lobe, cut at the crown meridian and the equator. Exported
  * outboard then inboard, a bay at a time. The finish is the caller's: the
  * shells were membrane until #2028, and the Drifter's are ridge now, with
- * the membrane at their lips (`bayLips`), since two whole valves of the
- * navy's palest cladding were most of what the quietest hull showed from
- * above (hulls/drifter.mjs, THE VALUE).
+ * the membrane at their lips (`bayLips`): a bivalve's valves are shell, and
+ * its soft margin shows where they meet (hulls/drifter.mjs, THE BLOCK
+ * CHANGED).
  *
  * Each shell's two counts are the rule's for it as pressed (`cut`, #919),
  * which is the rule's share of the lobe's turn — a half turn round and a
@@ -3087,8 +3029,8 @@ export function baySeams(root, veinMat, opts) {
 /**
  * The lips of a bay's valves: where the two shells meet along the crown,
  * each carries a roll of membrane, the soft margin a bivalve shows at its
- * gape, one either side of the seam. So a valve whose face is a darker
- * cladding still shows the membrane the block names, in a strip along the
+ * gape, one either side of the seam. So a valve whose face is another
+ * finish still shows the membrane the block names, in a strip along the
  * line that parts, and the seam's light (`baySeams`) lies between the two
  * rolls. Each roll is a tube on the valve's own surface, over `span` of
  * the quarter turn forward of the crown and the same aft, through
@@ -3109,10 +3051,8 @@ export function baySeams(root, veinMat, opts) {
  * the crown does.
  *
  * One part a bay, `bay_lips_<side>`, both rolls in one buffer
- * (`mergeGeometries`): a roll on its own is a long thin arc of membrane,
- * which the client's blade rule would take for a fin and ray along its
- * length (`SURFACE`, above), and a bay's two lips are one mouth.
- * `bays` and `grow` are `bayValves'` own.
+ * (`mergeGeometries`), since a bay's two lips are one mouth. `bays` and
+ * `grow` are `bayValves'` own.
  */
 export function bayLips(root, membrane, opts) {
   const { bays, grow = 1.04, r = 0.5, clear = 0.17, sink = 0.44, span = 1 } = opts;
@@ -3172,16 +3112,16 @@ export function bayLips(root, membrane, opts) {
 }
 
 /**
- * The single muscle-drive fluke astern: one membrane paddle spanning the
- * keel from a plan outline of `[x, z]` in metres, `t` between its faces,
- * bevelled `bevel` and centred at `y`. One plate and not a pair, because
- * a drive is one muscle: the Spinner's flukes were `fins`, a mirrored pair
- * off a peduncle, until #2028, and a transport's tail is not that. The outline need not
- * be symmetric about the keel and should not quite be. kit.mjs `plan`'s
- * bevel stands the paddle's waist a bevel proud of the outline all round,
- * so an outline drawn to the stern lands the hull's aftmost point a bevel
- * further aft — a caller that wants the file metre-true draws to the
- * design stern less the bevel.
+ * The single muscle-drive fluke astern: one paddle spanning the keel from a
+ * plan outline of `[x, z]` in metres, `t` between its faces, bevelled `bevel`
+ * and centred at `y`, its margin in `ridge` and its face a leaf of `membrane`
+ * (`leafPlate`). One plate and not a pair, because a drive is one muscle: the
+ * Spinner's flukes were `fins`, a mirrored pair off a peduncle, until #2028,
+ * and a transport's tail is not that. The outline need not be symmetric about
+ * the keel and should not quite be. kit.mjs `plan`'s bevel stands the paddle's
+ * waist a bevel proud of the outline all round, so an outline drawn to the
+ * stern lands the hull's aftmost point a bevel further aft — a caller that
+ * wants the file metre-true draws to the design stern less the bevel.
  *
  * `rooted` is `leafFin`'s `{ inside, by }`, the host asked whether the
  * paddle is mounted. The root's two corners are the outline's first point
@@ -3192,7 +3132,7 @@ export function bayLips(root, membrane, opts) {
  * on the crown, and the Reed's stood 5 mm out of its own while only the
  * mid-plane was asked (#2133).
  */
-export function driveFluke(root, membrane, opts) {
+export function driveFluke(root, mats, opts) {
   const { outline, y = 0, t = 0.4, bevel = 0, name = 'drive_fluke', rooted } = opts;
   const paddle = plan(outline, t, bevel);
   if (rooted) {
@@ -3213,7 +3153,7 @@ export function driveFluke(root, membrane, opts) {
         `${name}: a root corner is ${least.toFixed(3)} m inside its host, under ${by}`
       );
   }
-  add(root, name, paddle, membrane, [0, y, 0]);
+  leafPlate(root, name, mats, { outline, t, bevel, at: [0, y, 0], geo: paddle });
 }
 
 /* --------------------------------------------------------------------------
@@ -3298,7 +3238,7 @@ function leafLeadingEdge(shape, inset, divisions = 10) {
  * (`leafLeadingEdge`), riding the top face `sink` below its crest — the one
  * lit part a wing carries, in whatever lamp the caller hands it.
  *
- * `<name>_<side>`, then `<name>_ring_<side><i>`, then `<name>_vein_<side>`,
+ * `<name>_<side>` and its `_face`, then `<name>_ring_<side><i>`, then `<name>_vein_<side>`,
  * `name` being `wing` unless said — the Glider's, until #2028. The Reed's two blades are
  * this leaf at a third of the chord and pass `leaf_blade`, because its own
  * block says the hull has no wing and a part called one would contradict it
@@ -3326,7 +3266,27 @@ export function leafWing(root, { membrane, ridge, vein: veinMat }, opts) {
   const toPlan = ([u, v]) => [x0 - u, z0 + sgn * v];
   const pts = shape.getPoints(segments).map((p) => [p.x, p.y]);
   if (pts.length > 2 && pts[0].join() === pts.at(-1).join()) pts.pop();
-  add(root, `${name}_${side}`, plan(pts.map(toPlan), t, bevel), membrane, [0, y0, 0]);
+  leafPlate(
+    root,
+    `${name}_${side}`,
+    { membrane, ridge },
+    {
+      outline: pts.map(toPlan),
+      t,
+      bevel,
+      at: [0, y0, 0],
+      // Down the middle of the blade. Its stalk and its tip both lie on its inboard
+      // edge, and a leaf laid from one to the other had its midrib on that edge.
+      cut: rowedFace(
+        chordRows(pts, Math.min(MARGIN, (MARGIN_SHARE * depth) / 2)).map(({ s, ...at }) => ({
+          s,
+          lead: toPlan(at.lead),
+          mid: toPlan(at.mid),
+          trail: toPlan(at.trail),
+        }))
+      ),
+    }
+  );
   const top = t / 2 + bevel;
   refuseMirror(`${name}_ring_${side}`, rings, (r) => `${r.at}|${r.halfWidth}|${r.proud}`);
   rings.forEach(({ at, halfWidth = 0.6, proud = 0.3, tube = 0.4, lean = 0 }, i) => {
@@ -3395,7 +3355,7 @@ export function tailKnuckle(root, ridge, opts) {
  * they are dark: they light only while the drive turns, and a part the
  * block lights in a later band is clad, not lit (docs/models-plan.md §3.2).
  *
- * `tail_knuckle`, then `tail_fluke`, then `tail_vein_<i>`.
+ * `tail_knuckle`, then `tail_fluke` and `tail_fluke_face`, then `tail_vein_<i>`.
  */
 export function foldedTail(root, { membrane, ridge, vein: veinMat }, opts) {
   const { hinge, pitch = 0, outline, t = 0.4, bevel = 0.15, knuckle, veins = [] } = opts;
@@ -3404,7 +3364,7 @@ export function foldedTail(root, { membrane, ridge, vein: veinMat }, opts) {
   noCount('tail_vein', opts.vein, 'facets');
   if (knuckle) tailKnuckle(root, ridge, { ...knuckle, cut: rule });
   const frame = group(root, 'tail', { at: hinge, rot: [0, 0, pitch] });
-  add(frame, 'tail_fluke', plan(outline, t, bevel), membrane);
+  leafPlate(frame, 'tail_fluke', { membrane, ridge }, { outline, t, bevel });
   const top = t / 2 + bevel - sink;
   veins.forEach((through, i) =>
     sweptVein(frame, veinMat, {
@@ -3797,11 +3757,13 @@ export function seedNodes(root, { chitin, ridge, seed: seedMat }, opts) {
 
 /**
  * The muscle-drive fluke stood on edge — "a narrow deep muscle-drive fluke
- * on edge astern", the Runner's block: `driveFluke`'s membrane paddle
- * turned a quarter about the keel, so its span is in height and its
- * thickness across the beam. `outline` is `[x, y]` in metres, the blade's
- * own plan in elevation; `t` between its faces, `bevel` as `plan` takes
- * it, and the whole laid at `z` — the keel line unless a hull wants it off.
+ * on edge astern", the Runner's block: `driveFluke`'s paddle turned a
+ * quarter about the keel, so its span is in height and its thickness across
+ * the beam. `outline` is `[x, y]` in metres, the blade's own plan in
+ * elevation; `t` between its faces, `bevel` as `plan` takes it, and the whole
+ * laid at `z` — the keel line unless a hull wants it off. It is `ridge` whole
+ * and has no leaf's face: what a camera above it sees is its edge, which on any
+ * fin is the pale margin.
  *
  * Its own builder because the two flukes are two different drives and the
  * plan is where the difference reads: a flat fluke is broad from above —
@@ -3817,13 +3779,13 @@ export function seedNodes(root, { chitin, ridge, seed: seedMat }, opts) {
  * design stern less the bevel, and draws it as two points at one x: the
  * miter at a corner of a constant-x edge carries exactly the bevel aft.
  */
-export function standingFluke(root, membrane, opts) {
+export function standingFluke(root, ridge, opts) {
   const { outline, y = 0, z = 0, t = 0.4, bevel = 0, name = 'drive_fluke' } = opts;
   const geo = plan(outline, t, bevel);
   // `plan` lays the outline's second coordinate on world z; a quarter turn
   // about the keel carries it to y and the slab's thickness to z.
   geo.rotateX(-Math.PI / 2);
-  add(root, name, geo, membrane, [0, y, z]);
+  add(root, name, leafRim(geo), ridge, [0, y, z]);
 }
 
 /**
@@ -4597,7 +4559,7 @@ function skinNormals(geo, x, r, slope) {
  * than the tail ahead of it, a pinch in the plan the silhouette law reads
  * as a segment join (docs/factions.md), and one let in at the beam and
  * proud of the back and keel alone is two crescents. The muscle is the
- * valve, which a caller clads in ridge.
+ * valve, in whatever finish a caller hands it.
  */
 export function siphonDrive(root, { duct: ductMat, valve: valveMat }, opts) {
   const { skin, join, root: rootX, lip, inner, squash = 1, valve, cut: rule = METRE } = opts;
@@ -5352,9 +5314,9 @@ export function radiusAt(profile, x) {
  * `stalk.length` of the span, then swells to `width` at `at` of what is
  * left and draws in to a point at the tip. `side` is +1 for a leaf whose
  * leading side is toward +x when it runs out to +z (a starboard fin
- * trailing aft) and −1 for its mirror. Returns `{ outline, mid, lead }`:
- * `mid(t)` is the midline and `lead(t, inset)` a point `inset` inside the
- * leading margin, each at `t` of the span.
+ * trailing aft) and −1 for its mirror. Returns `{ outline, runs, mid, lead, half }`:
+ * `mid(t)` is the midline, `lead(t, inset)` a point `inset` inside the
+ * leading margin and `half(t)` the half-width, each at `t` of the span.
  *
  * `drawn` is `{ from, by }`, a drip tip: the leaf is drawn out `by` metres
  * along the way its midline is running where it ends, every point past
@@ -5391,9 +5353,9 @@ export function stalkedLeaf(opts) {
   };
   const lead = [];
   const trail = [];
-  for (let i = 0; i <= segments; i++) {
-    // Stations crowd toward the tip, where the margin turns fastest.
-    const t = 1 - (1 - i / segments) ** 1.25;
+  // Stations crowd toward the tip, where the margin turns fastest.
+  const runs = Array.from({ length: segments + 1 }, (_, i) => 1 - (1 - i / segments) ** 1.25);
+  for (const [i, t] of runs.entries()) {
     const a = 1 - t;
     const px = 2 * a * t * cx + t * t * tx;
     const pz = 2 * a * t * cz + t * t * tz;
@@ -5411,8 +5373,11 @@ export function stalkedLeaf(opts) {
   };
   return {
     outline: [...lead, ...trail.reverse()],
+    // Where along its run the outline has its corners, two to a station.
+    runs,
     mid: (t) => draw(bare(t)),
     tip: draw([tx, tz]),
+    half,
     // On the midline where the blade is narrower than twice `inset`: the
     // stalk, and the last of the tip.
     lead: (t, inset = 0) => {
@@ -5424,6 +5389,263 @@ export function stalkedLeaf(opts) {
       return draw([px + (side * gz * w) / g, pz - (side * gx * w) / g]);
     },
   };
+}
+
+/* --------------------------------------------------------------------------
+ * A fin is a leaf (#2280): a pale margin, and a veined face let into it.
+ *
+ * The plate a fin always was is cut as it always was, and wears the ridge's
+ * pale: it is the margin, and with it the outline, so no plan moves. The face
+ * is a second part that closes a hole of its own shape in the plate's top,
+ * edge to edge and flush (`letIn`). It wears the membrane, and its UV0 lies on
+ * one of the two leaves of the navy's sheet (trim.mjs `leafUv`), so its veins
+ * run from its root to its tip at both graphics qualities. Until then High drew
+ * a fin's rays as relief and Low drew nothing on it at all (#1844).
+ *
+ * Let in and not laid on. The first cut laid the face 5 cm over a whole plate.
+ * From the camera a match opens on, 2,600 m out, a step of the depth buffer is
+ * 4 cm, and at 5,000 m it is 15 (10 m to 60 km in 24 bits, PerspectiveView.ts):
+ * parts of a leaf drew as rim, in patches that jumped as the camera moved. With
+ * nothing under the leaf there is nothing for it to fight. And what stands
+ * on a fin, a lamp, a ring or a vein, stands on it as it did when its top was
+ * one piece.
+ *
+ * The underside is the plate's, one blank pale face. The conn view shows it on
+ * a hull that rides over its eye, and the free-water study is the one camera
+ * that looks up on purpose (PerspectiveView.ts `STUDY_PITCH_MIN_DEG`). A
+ * midrib was a tube of ridge along the blade until the leaf drew its own.
+ * ------------------------------------------------------------------------ */
+
+/** The margin a face leaves bare, metres from the plate's own edge, on a blade 7 m across or more. */
+const MARGIN = 0.42;
+/** The most of its half-width a small plate gives to its margin. */
+const MARGIN_SHARE = 0.16;
+/** Rows a leaf is cut in, root to tip, where its plate's outline gives it none of its own. */
+const LEAF_ROWS = 8;
+/** The share of its stalk a leaf leaves bare, from the root. */
+const BARE = 0.7;
+
+/** Which of the sheet's two leaves a fin wears: port the second, so no pair is one leaf turned over. */
+const leafOf = (z) => (z < -1e-6 ? 1 : 0);
+
+/** A plan outline drawn in by `by` metres all round, a corner by its miter and by twice `by` at most. */
+function drawnIn(outline, by) {
+  const n = outline.length;
+  const area = outline.reduce((sum, [x, z], i) => {
+    const [x1, z1] = outline[(i + 1) % n];
+    return sum + x * z1 - x1 * z;
+  }, 0);
+  const hand = Math.sign(area);
+  const inward = ([ax, az], [bx, bz]) => {
+    const l = Math.hypot(bx - ax, bz - az) || 1;
+    return [(-hand * (bz - az)) / l, (hand * (bx - ax)) / l];
+  };
+  return outline.map((at, i) => {
+    const before = inward(outline[(i + n - 1) % n], at);
+    const after = inward(at, outline[(i + 1) % n]);
+    const m = [before[0] + after[0], before[1] + after[1]];
+    const k = Math.min(2, 2 / Math.max(0.3, m[0] * m[0] + m[1] * m[1]));
+    return [at[0] + m[0] * k * by, at[1] + m[1] * k * by];
+  });
+}
+
+/** Whether three places in plan, `[x, z]`, are wound to face up. */
+const facesUp = ([ax, az], [bx, bz], [cx, cz]) =>
+  (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0;
+
+/** The ground an outline covers in plan. */
+const groundOf = (loop) =>
+  Math.abs(
+    loop.reduce((sum, [x, z], i) => {
+      const [x1, z1] = loop[(i + 1) % loop.length];
+      return sum + x * z1 - x1 * z;
+    }, 0) / 2
+  );
+
+/** The one outline round a set of triangles in plan: the edges a single triangle has, end to end. */
+function outlineOf(tris) {
+  const key = ([x, z]) => `${x},${z}`;
+  const edges = new Map();
+  for (const tri of tris)
+    tri.forEach((from, i) => {
+      const to = tri[(i + 1) % 3];
+      if (!edges.delete(`${key(to)}|${key(from)}`)) edges.set(`${key(from)}|${key(to)}`, [from, to]);
+    });
+  const next = new Map([...edges.values()].map(([from, to]) => [key(from), to]));
+  const [[start]] = edges.values();
+  const loop = [start];
+  for (let at = next.get(key(start)); key(at) !== key(start); at = next.get(key(at))) loop.push(at);
+  if (loop.length !== edges.size) throw new Error('outlineOf: more than one outline');
+  return loop;
+}
+
+/**
+ * Let leaves into a plate: cut each one's shape out of the plate's top and hand
+ * back what closes it, a geometry a leaf in the plate's own frame. `leaves` are
+ * `{ points, rim, tris, which }`: `points` are `[x, z, s, t]`, a place in plan and
+ * its place on the leaf, `rim` the outline's points in order, `tris` the cut of
+ * the face, wound either way, and `which` the leaf of the sheet it wears. A leaf
+ * and its hole have the same corners, so no pixel falls between them. One that
+ * reaches the plate's own edge is refused: the hole would not be cut.
+ */
+function letIn(plate, leaves) {
+  const [at, normal] = ['position', 'normal'].map((name) => plate.getAttribute(name));
+  let top = -Infinity;
+  for (let i = 0; i < at.count; i++) top = Math.max(top, at.getY(i));
+  const position = [];
+  const facing = [];
+  const lid = [];
+  for (let i = 0; i < at.count; i += 3) {
+    const corners = [i, i + 1, i + 2];
+    if (corners.every((k) => top - at.getY(k) < 1e-6)) {
+      lid.push(corners.map((k) => [at.getX(k), at.getZ(k)]));
+      continue;
+    }
+    for (const k of corners) {
+      position.push(at.getX(k), at.getY(k), at.getZ(k));
+      facing.push(normal.getX(k), normal.getY(k), normal.getZ(k));
+    }
+  }
+  const loops = [outlineOf(lid), ...leaves.map(({ points, rim }) => rim.map((i) => points[i]))];
+  const [outline, ...holes] = loops.map((loop) => loop.map(([x, z]) => new THREE.Vector2(x, z)));
+  const all = loops.flat();
+  let left = loops.reduce((sum, loop, i) => sum + (i ? -1 : 1) * groundOf(loop), 0);
+  for (const tri of THREE.ShapeUtils.triangulateShape(outline, holes)) {
+    const places = tri.map((i) => all[i]);
+    left -= groundOf(places);
+    for (const [x, z] of facesUp(...places) ? places : places.reverse()) {
+      position.push(x, top, z);
+      facing.push(0, 1, 0);
+    }
+  }
+  if (Math.abs(left) > 1e-3) throw new Error("letIn: a leaf runs into its plate's edge");
+  plate.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  plate.setAttribute('normal', new THREE.Float32BufferAttribute(facing, 3));
+  plate.setAttribute('uv', new THREE.Float32BufferAttribute((position.length / 3) * 2, 2));
+  plate.clearGroups();
+  return leaves.map(({ points, tris, which }) => {
+    const geo = new THREE.BufferGeometry();
+    const flat = (each, size) => new THREE.Float32BufferAttribute(points.flatMap(each), size);
+    geo.setAttribute('position', flat(([x, z]) => [x, top, z], 3));
+    geo.setAttribute('normal', flat(() => [0, 1, 0], 3));
+    geo.setAttribute('uv', flat(([, , s, t]) => leafUv(which, s, t), 2));
+    geo.setIndex(
+      tris.flatMap((tri) => (facesUp(...tri.map((i) => points[i])) ? tri : [...tri].reverse()))
+    );
+    return keepLayout(geo);
+  });
+}
+
+/**
+ * The face of a blade cut in rows from its root to its tip: `rows` are
+ * `{ s, lead, mid, trail }`, a share of the run and three places in plan, and
+ * the last may close on a point. The leaf bends with the blade, its midrib on
+ * `mid` and its margins on the blade's own.
+ */
+function rowedFace(rows) {
+  const points = [];
+  const last = rows.length - 1;
+  const ids = rows.map(({ s, lead, mid, trail }, i) => {
+    const put = ([x, z], t) => points.push([x, z, s, t]) - 1;
+    if (Math.hypot(lead[0] - trail[0], lead[1] - trail[1]) < 1e-6) {
+      const one = put(mid, 0);
+      return [one, one, one];
+    }
+    // The midrib has no corner of its own where the leaf is cut off straight: one
+    // there would stand on the plate's edge and not at a corner of it.
+    if (i === 0 || i === last) return [put(lead, 1), null, put(trail, -1)];
+    return [put(lead, 1), put(mid, 0), put(trail, -1)];
+  });
+  const tris = [];
+  for (let i = 0; i < last; i++) {
+    const [[a, m, b], [c, n, d]] = [ids[i], ids[i + 1]];
+    if (m === null && n === null) tris.push([a, b, d], [a, d, c]);
+    else if (m === null) tris.push([a, b, n], [a, n, c], [b, d, n]);
+    else if (n === null) tris.push([a, m, c], [m, d, c], [m, b, d]);
+    else tris.push([a, m, n], [a, n, c], [m, b, d], [m, d, n]);
+  }
+  const rim = [...ids.map(([lead]) => lead), ...ids.map(([, , trail]) => trail).reverse()];
+  return {
+    points,
+    rim: rim.filter((id, i) => id !== rim[(i + 1) % rim.length]),
+    tris: tris.filter((tri) => new Set(tri).size === 3),
+  };
+}
+
+/**
+ * Rows for `rowedFace` down the middle of an outline that has no axis of its own:
+ * `outline` is `[u, v]`, along the leaf and across it, and each row spans it at one
+ * `u`, `margin` inside. Both ends close on a point, and the rows crowd toward them,
+ * where the outline turns.
+ */
+function chordRows(outline, margin) {
+  const inner = drawnIn(outline, margin);
+  const ends = [...inner].sort((a, b) => a[0] - b[0]);
+  const [root, tip] = [ends[0], ends.at(-1)];
+  const count = LEAF_ROWS + 4;
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const s = 0.5 - 0.5 * Math.cos((Math.PI * i) / count);
+    if (i === 0 || i === count) {
+      const end = i ? tip : root;
+      return { s, lead: end, mid: end, trail: end };
+    }
+    const u = root[0] + s * (tip[0] - root[0]);
+    const cuts = inner.flatMap((a, k) => {
+      const b = inner[(k + 1) % inner.length];
+      if ((a[0] - u) * (b[0] - u) > 0 || a[0] === b[0]) return [];
+      return [a[1] + ((b[1] - a[1]) * (u - a[0])) / (b[0] - a[0])];
+    });
+    const [lo, hi] = [Math.min(...cuts), Math.max(...cuts)];
+    return { s, lead: [u, hi], mid: [u, (lo + hi) / 2], trail: [u, lo] };
+  });
+}
+
+/**
+ * The face of a plate that is only an outline: a leaf laid straight across it
+ * from `from` toward `to`, and cut off where the plate's margin begins. The
+ * outline's first point and its last are its root's two corners, so without a
+ * `from` the leaf grows from between them, and without a `to` it points at the
+ * plate's middle.
+ */
+function cutFace(outline, { margin = MARGIN, from, to } = {}) {
+  const n = outline.length;
+  const mean = (list) => [0, 1].map((k) => list.reduce((sum, p) => sum + p[k], 0) / list.length);
+  const root = from ?? mean([outline[0], outline[n - 1]]);
+  const aim = to ?? mean(outline);
+  const run = Math.hypot(aim[0] - root[0], aim[1] - root[1]);
+  const [hx, hz] = [(aim[0] - root[0]) / run, (aim[1] - root[1]) / run];
+  const along = ([x, z]) => (x - root[0]) * hx + (z - root[1]) * hz;
+  const across = ([x, z]) => (z - root[1]) * hx - (x - root[0]) * hz;
+  const length = Math.max(...outline.map(along));
+  const half = Math.max(...outline.map((p) => Math.abs(across(p))));
+  const points = drawnIn(outline, Math.min(margin, MARGIN_SHARE * half)).map((p) => [
+    ...p,
+    Math.max(0, along(p) / length),
+    across(p) / half,
+  ]);
+  const flat = points.map(([x, z]) => new THREE.Vector2(x, z));
+  return {
+    points,
+    rim: points.map((_, i) => i),
+    tris: THREE.ShapeUtils.triangulateShape(flat, []),
+  };
+}
+
+/**
+ * A plate and its leaf, for a fin that is only an outline: the plate in
+ * `ridge`, then `<name>_face` in `membrane`, both at `at` turned by `rot`.
+ * `geo` is the plate where the caller has cut it already, and `cut` the leaf.
+ */
+function leafPlate(root, name, { membrane, ridge }, opts) {
+  const { outline, t, bevel = 0, at = [0, 0, 0], rot = [0, 0, 0], geo, cut, ...face } = opts;
+  const leaf = cut ?? cutFace(outline, face);
+  const side = leaf.points.reduce((sum, [, z]) => sum + z, 0) / leaf.points.length + at[2];
+  // A plate across the keel is on neither side of it, however its outline leans.
+  const which = outline.some(([, z]) => (z + at[2]) * side < 0) ? 0 : leafOf(side);
+  const plate = geo ?? plan(outline, t, bevel);
+  const [laid] = letIn(plate, [{ ...leaf, which }]);
+  add(root, name, leafRim(plate), ridge, at, rot);
+  add(root, `${name}_face`, laid, membrane, at, rot);
 }
 
 /**
@@ -5443,11 +5665,9 @@ export function stalkedLeaf(opts) {
  * tip's station along the keel is the part's own end, to the millimetre,
  * and its beam within a bevel (the section's header).
  *
- * `midrib` is the leaf's own vein: a tube of `r` along the midline from
- * the root to `to` of the span, riding the top face `sink` under its
- * crest, in the ridge finish — what makes the blade read as a leaf rather
- * than a wing in the conn view, and a line of the darker value down a
- * paler membrane from above.
+ * The plate is `ridge`, the leaf's pale margin, and `<name>_face` let into it
+ * is `membrane`, the leaf (the section above). A lit `membrane`, the Cruiser's
+ * frill, is the whole plate and has no face.
  *
  * A wing carries two things a fin does not — the Glider's block, "growth
  * rings across its blade and a stiffening vein along its leading edge":
@@ -5456,8 +5676,8 @@ export function stalkedLeaf(opts) {
  *   `r` swept `inset` inside the leading margin from `from` of the span to
  *   `to` (`stalkedLeaf` `lead`), riding the top face `sink` under its
  *   crest. Over the stalk, narrower than twice the inset, it runs down the
- *   midline. Its last station dives under the face, so the tube ends
- *   inside the blade as its root ends inside the body, and no end shows.
+ *   midline. Its last station dives under the face, so the tube ends inside
+ *   the blade as its root ends inside the body, and no end shows.
  * - `rings` are `[{ at, halfWidth, proud, inset }]`, each a ridge lathed
  *   round the keel's own axis (`ridgeRing`) at `at` of the blade's run
  *   along the keel, so a ring lies square to the keel as a body's do. It
@@ -5481,7 +5701,7 @@ export function stalkedLeaf(opts) {
  * says a fin roots in its body is a measurement a reviewer takes, and a
  * root station moved an inch along a tapering body is how it goes false.
  *
- * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
+ * `<name>`, then `<name>_face`, `<name>_ring_<i>` and `<name>_vein`.
  */
 export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
   const {
@@ -5495,7 +5715,6 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     t = 0.4,
     bevel = 0.15,
     dip = 0,
-    midrib,
     vein,
     rings = [],
     segments = 12,
@@ -5552,29 +5771,45 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     if (!(least >= by))
       throw new Error(`${name}: a root corner is ${sunk} m inside its host, under ${by}`);
   }
-  add(root, name, blade, membrane, [x0, y0, z0], rot);
-  if (midrib) {
-    const { r = 0.25, to = 0.86, sink = 0.08, steps = 10 } = midrib;
-    noCount(`${name}_rib`, midrib, 'facets');
-    const top = t / 2 + bevel - sink;
-    const through = [];
-    for (let i = 0; i <= 5; i++) {
-      const [px, pz] = leaf.mid((to * i) / 5);
-      through.push(new THREE.Vector3(px * fit, top, pz * fit));
-    }
-    const curve = new THREE.CatmullRomCurve3(through);
-    add(
-      root,
-      `${name}_rib`,
-      new THREE.TubeGeometry(curve, steps, r, rule.tube(r), false),
-      ridge,
-      [x0, y0, z0],
-      rot
-    );
-  }
   const top = t / 2 + bevel;
-  // An extrusion carries no index: three corners a triangle.
+  // A lit membrane is a lamp, and stays the one plate it was: a margin would
+  // take from the area gate 3 counts.
+  const lit = membrane.emissive.getHex() !== 0;
+  // The plate whole: what a ring asks its chord of, once a leaf is let into it.
   const face = blade.getAttribute('position');
+  let laid = null;
+  if (!lit) {
+    const margin = Math.max(0, MARGIN * Math.min(1, width / 7) - bevel);
+    // From a little way out along the stalk to where the blade is all margin.
+    const from = BARE * stalk.length;
+    let [a, b] = [stalk.length + (1 - stalk.length) * at, 1];
+    for (let i = 0; i < 30; i++) {
+      const m = (a + b) / 2;
+      if (leaf.half(m) > margin) a = m;
+      else b = m;
+    }
+    const to = Math.min(a, 0.985);
+    // A row on each of the outline's own stations between, so the leaf's edge runs
+    // beside the plate's and its margin is even: rows of another count cut a corner
+    // of the Lure's blade and crossed its edge.
+    const runs = [from, ...leaf.runs.filter((t) => t > from + 0.02 && t < to - 0.02), to];
+    const rows = runs.map((run, i) => {
+      const mid = leaf.mid(run);
+      const lead = i < runs.length - 1 ? leaf.lead(run, margin) : mid;
+      const trail = [2 * mid[0] - lead[0], 2 * mid[1] - lead[1]];
+      const fitted = ([px, pz]) => [px * fit, pz * fit];
+      return {
+        s: (run - from) / (0.985 - from),
+        lead: fitted(lead),
+        mid: fitted(mid),
+        trail: fitted(trail),
+      };
+    });
+    [laid] = letIn(blade, [{ ...rowedFace(rows), which: leafOf(sgn) }]);
+  }
+  add(root, name, lit ? blade : leafRim(blade), lit ? membrane : ridge, [x0, y0, z0], rot);
+  if (laid) add(root, `${name}_face`, laid, membrane, [x0, y0, z0], rot);
+  // An extrusion carries no index: three corners a triangle.
   const corner = (k) => [face.getX(k), face.getY(k), face.getZ(k)];
   rings.forEach(({ at: share, halfWidth = 0.6, proud = 0.3, inset = 0.35 }, i) => {
     noCount(`${name}_ring_${i}`, rings[i], 'facets');
@@ -5619,7 +5854,8 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
     noCount(`${name}_vein`, vein, 'facets');
     const through = [];
     for (let i = 0; i <= 12; i++) {
-      const [px, pz] = leaf.lead(from + ((to - from) * i) / 12, inset);
+      const run = from + ((to - from) * i) / 12;
+      const [px, pz] = leaf.lead(run, inset);
       through.push(new THREE.Vector3(px * fit, i < 12 ? top - sink : top - r - 0.06, pz * fit));
     }
     const curve = new THREE.CatmullRomCurve3(through, false, 'centripetal');
@@ -5641,7 +5877,7 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * is, `s` or `p`, drawn by `leafFin` from `root`, `[x, y, |z|]`, to `tip`,
  * `[x, |z|]`, at `width`, each beam given as a distance off the keel; the
  * other is the same leaf from the same station across the keel, drawn to
- * `ratio` of it about its own root, stalk and midrib alike. So the smaller
+ * `ratio` of it about its own root, stalk and all. So the smaller
  * fin's plan lies wholly inside the larger's mirrored across the keel, and
  * the pair costs the mirror band the larger's margin and nothing else:
  * drawn to 0.9, the Light Scout's pair reads 0.88, the Corvette's 0.94 and
@@ -5674,10 +5910,10 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
  * 11 December 2026. The Runner's map is 36 px across as built, and its reading
  * moved by 0.02 to 0.04 for each hundredth of its pair's ratio between
  * 0.92 and 0.96, up and down (hulls/runner.mjs).
- * `<name>_s`, `<name>_s_rib`, `<name>_p`, `<name>_p_rib`.
+ * `<name>_s`, `<name>_s_face`, `<name>_p`, `<name>_p_face`.
  */
 export function finPair(root, mats, opts) {
-  const { name, larger = 's', root: at, tip, width, stalk, midrib, drawn, ...more } = opts;
+  const { name, larger = 's', root: at, tip, width, stalk, drawn, ...more } = opts;
   const { ratio = drawn ? 1 : 0.9, ...rest } = more;
   const { rings, vein } = rest;
   if (drawn ? ratio !== 1 || !(drawn.by > 0) : !(ratio > 0 && ratio < 1))
@@ -5693,7 +5929,6 @@ export function finPair(root, mats, opts) {
       tip: [x0 + k * (tip[0] - x0), sgn * (z0 + k * (tip[1] - z0))],
       width: k * width,
       stalk: { width: k * stalk.width, length: stalk.length },
-      midrib: midrib && { ...midrib, r: k * (midrib.r ?? 0.25) },
       rings:
         rings &&
         rings.map((g) => ({
@@ -6115,14 +6350,18 @@ export function flukeOutline(opts) {
 }
 
 /**
- * The tail, lying flat — a swimming thing's fluke where `standingFluke`
- * is a blade on edge: one membrane plate spanning the keel on `flukeOutline`,
- * `t` between its faces and bevelled `bevel`, centred at `y`. One plate,
- * since a drive is one muscle (`driveFluke`). `span` and `stock` are the
- * part as cut, and it ends on the `tip` or the `cleft` a caller names,
- * whichever is further aft (the section's header).
+ * The tail, lying flat — a swimming thing's fluke where `standingFluke` is a
+ * blade on edge: one plate spanning the keel on `flukeOutline`, `t` between
+ * its faces and bevelled `bevel`, centred at `y`, its margin in `ridge`. One
+ * plate, since a drive is one muscle (`driveFluke`). A round fluke's face is
+ * one leaf of `membrane` down the keel, `<name>_face`. A swallow tail's is
+ * two, `<name>_face_s` and `<name>_face_p`, each from the stock to its own
+ * lobe's tip, because a leaf down the keel ends at the cleft and leaves both
+ * lobes bare. `span` and `stock` are the part as cut, and it ends on the `tip`
+ * or the `cleft` a caller names, whichever is further aft (the section's
+ * header).
  */
-export function tailFluke(root, membrane, opts) {
+export function tailFluke(root, { membrane, ridge }, opts) {
   const { name = 'tail_fluke', y = 0, t = 0.4, bevel = 0.15, ...shape } = opts;
   const outline = flukeOutline({
     ...shape,
@@ -6136,7 +6375,117 @@ export function tailFluke(root, membrane, opts) {
   const aft = Math.min(shape.tip, shape.cleft);
   const fit = (aft - shape.at) / (blade.boundingBox.min.x - shape.at);
   blade.translate(-shape.at, 0, 0).scale(fit, 1, 1).translate(shape.at, 0, 0);
-  add(root, name, blade, membrane, [0, y, 0]);
+  const fitted = outline.map(([x, z]) => [shape.at + (x - shape.at) * fit, z]);
+  // Each `[suffix, rows, which]`: a leaf's name, its rows and its place on the sheet.
+  const put = (faces) => {
+    const laid = letIn(
+      blade,
+      faces.map(([, rows, which]) => ({ ...rowedFace(rows), which }))
+    );
+    add(root, name, leafRim(blade), ridge, [0, y, 0]);
+    faces.forEach(([suffix], i) =>
+      add(root, `${name}_face${suffix}`, laid[i], membrane, [0, y, 0])
+    );
+  };
+  const half = (fitted.length - 1) / 2;
+  if (shape.cleft > shape.tip) {
+    // The outline is starboard's lobe out to its tip and back to the cleft, then port's.
+    const faces = [];
+    bothSides((side, sgn) => {
+      const lobe = fitted.slice(0, half + 1).map(([x, z]) => [x, sgn * z]);
+      faces.push([`_${side}`, lobeRows(lobe, shape.at), leafOf(sgn)]);
+    });
+    put(faces);
+    return;
+  }
+  // The midrib on the keel and the margins the two lobes', row by row at one
+  // share of the way round from the stock.
+  const inner = drawnIn(fitted, Math.min(MARGIN, MARGIN_SHARE * (shape.span / 2)));
+  const lobe = inner.slice(0, half + 1);
+  const gone = runOf(lobe);
+  const rows = lobe.map((lead, i) => {
+    const s = gone[i] / gone[half];
+    const mid = [lobe[0][0] + (lobe[half][0] - lobe[0][0]) * s, 0];
+    const trail = i === half ? lead : inner[inner.length - 1 - i];
+    return { s, lead, mid: i === half ? lead : mid, trail };
+  });
+  put([['', rows, 0]]);
+}
+
+/** How far along a path of points each one stands from the first. */
+function runOf(path) {
+  const gone = [0];
+  for (let i = 1; i < path.length; i++)
+    gone.push(gone[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  return gone;
+}
+
+/** A path as a function of the share of its length walked. */
+function walk(path) {
+  const gone = runOf(path);
+  return (share) => {
+    const d = share * gone.at(-1);
+    let i = 1;
+    while (i < path.length - 1 && gone[i] < d) i++;
+    const k = (d - gone[i - 1]) / (gone[i] - gone[i - 1]);
+    return [0, 1].map((n) => path[i - 1][n] + k * (path[i][n] - path[i - 1][n]));
+  };
+}
+
+/**
+ * The rows of one lobe of a swallow tail, for `rowedFace`: `lobe` is its half
+ * of `flukeOutline`, from the stock out to the tip and back to the cleft, and
+ * the leaf runs from the stock to the tip. Its leading margin is the lobe's own
+ * edge and its other one the keel as far as the cleft, then the edge from the
+ * cleft to the tip, with a row on the cleft so the corner is kept. Both stand a
+ * margin inside the plate, so the pale runs down the keel between the two.
+ */
+function lobeRows(lobe, at) {
+  const turn = (lobe.length - 1) / 2;
+  const cleft = lobe.at(-1);
+  const lead = walk(lobe.slice(0, turn + 1));
+  const inboard = [[at, 0], ...lobe.slice(turn).reverse()];
+  const trail = walk(inboard);
+  const toCleft = (at - cleft[0]) / runOf(inboard).at(-1);
+  const on = Math.max(1, Math.round(toCleft * LEAF_ROWS));
+  const pairs = Array.from({ length: LEAF_ROWS + 1 }, (_, i) => {
+    const share =
+      i <= on ? (toCleft * i) / on : toCleft + ((1 - toCleft) * (i - on)) / (LEAF_ROWS - on);
+    return [lead(i / LEAF_ROWS), trail(share)];
+  });
+  const across = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const margin = MARGIN * Math.min(1, Math.max(...pairs.map(across)) / 7);
+  // The first row stands a margin inside the plate's root too, where the plate is
+  // inside its hull: on the root's own edge there was no rim round the leaf to cut.
+  pairs[0] = [
+    lead(margin / runOf(lobe.slice(0, turn + 1)).at(-1)),
+    trail(margin / runOf(inboard).at(-1)),
+  ];
+  const rows = [];
+  let was = null;
+  for (const [i, pair] of pairs.entries()) {
+    const [a, b] = pair;
+    const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const s = i / LEAF_ROWS;
+    const wide = across(pair);
+    // The leaf closes on its point where the lobe has room for its margins and no
+    // more, which is short of the lobe's own tip.
+    const least = 2.5 * margin;
+    if (wide <= least) {
+      const k = (was.wide - least) / (was.wide - wide);
+      const end = [0, 1].map((n) => was.mid[n] + k * (mid[n] - was.mid[n]));
+      rows.push({ s: was.s + k * (s - was.s), lead: end, mid: end, trail: end });
+      break;
+    }
+    was = { s, mid, wide };
+    const by = margin / wide;
+    const drawn = (from, to) => [
+      from[0] + by * (to[0] - from[0]),
+      from[1] + by * (to[1] - from[1]),
+    ];
+    rows.push({ s, lead: drawn(a, b), mid, trail: drawn(b, a) });
+  }
+  return rows;
 }
 
 /**

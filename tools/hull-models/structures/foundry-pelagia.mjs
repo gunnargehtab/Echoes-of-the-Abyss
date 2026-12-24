@@ -70,7 +70,7 @@
  *   number of the vein is the file's; the radius was swept rather than
  *   guessed — 2.15 leaves 0.26 m, 2.12 meets, 2.10 lies on — and at 2.10
  *   it rests as they do. `diff.mjs` lists it beyond the relabel.
- * - The six materials are the navy's `ink`: the Bastion's five with
+ * - The seven materials are the navy's `ink`: the Bastion's six with
  *   `bio_light` at this file's 3.0999 (`biolight_green` until #891, and
  *   `spore_pale` is `spore_pod` since then), and `forge_light`, the spore
  *   token on a #2E3A16 base at 3.8398, on the forge line and the launch
@@ -145,34 +145,38 @@
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m, five to
  * sixteen (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at
  * this file's scale for each part as its node presses it, and the pass
- * re-cut every round part: the eight husk lobes sixteen round and five
- * rows over their 0.62 of a half turn at 41–64 m of radius, where the
- * export had 10 × 7; their twenty rings sixteen round at 16–53 m on tubes
- * of five to twelve at 0.9–2.8 m, where they had 20 on 4; the knuckles,
- * the outrigger lobes, the stern pod and the three buds sixteen by eight
- * at 7–65 m, where they had 7 × 5 to 10 × 6; the outrigger and stern
- * rings sixteen on tubes of seven and eight at 1.6–1.9 m, where they had
- * 16 and 18 on 4; the four veins three segments over 1.06–1.37 rad,
- * fourteen to eighteen a turn, on a tube of five at 1.1 m, where they had
- * 12 on 4; and the kit's parts at its numbers — the hull in progress and
- * the two tanks capsules of sixteen round with eight-segment caps at 12–13
- * m, where they had 7 and 8 on 3; the ten guides eight by four at 1.8 m
- * and the two warning lights seven by four at 1.65 m, where they had 5 × 4;
- * the cables five at 0.9 m, as they were; the launch mouth sixteen on a
- * tube of sixteen at 42 and 6.3 m, where it had 10 on 5, and its glow drum
- * sixteen at 25 m, where it had nine; the graft pipes fifteen at 3.7 m and
- * their flanges sixteen on a tube of five, where they had 7 and 10 on 5 —
- * and the five root anchors sixteen round with eight-segment caps at
- * 7.5–8.8 m, where they had 6 on 3. `facets.mjs pelagia` names one ring:
- * `lobe_ring_1_3_2`'s tube, nine at 2.02 m where the rule says eight —
- * pressed 1.74 by 1.55 on its node, it reads a step over at eight and a
- * step under at nine, and no count reads back on the rule, so the last is
- * built and the measure names it (pelagia.mjs `cut`). `hull_vein_1` is
- * swept out to R 2.34 from the file's 2.306: inside the sixteen-round lobe
- * it showed nothing from above (7.4 m² before the pass), and at 2.34 it
- * shows 13 and still rests on the lobe; `hull_vein_2` is swept in to 2.17
- * from 2.228, where it stood 0.67 m off its lobe, and lies on it. 87 parts
- * and 7,280 triangles become 87 and 12,660.
+ * re-cut every round part: the eight husk lobes sixteen round and five rows
+ * over their 0.62 of a half turn at 41–64 m of radius, where the export had
+ * 10 × 7; their twenty rings sixteen round at 16–53 m on tubes of five to
+ * twelve at 0.9–2.8 m, where they had 20 on 4; the knuckles, the outrigger
+ * lobes, the stern pod and the three buds sixteen by eight at 7–65 m, where
+ * they had 7 × 5 to 10 × 6; the outrigger and stern rings sixteen on tubes
+ * of seven and eight at 1.6–1.9 m, where they had 16 and 18 on 4; the four
+ * veins three segments over 1.06–1.37 rad, fourteen to eighteen a turn, on
+ * a tube of five at 1.1 m, where they had 12 on 4; and the kit's parts at
+ * its numbers — the hull in progress and the two tanks capsules of sixteen
+ * round with eight-segment caps at 12–13 m, where they had 7 and 8 on 3;
+ * the ten guides eight by four at 1.8 m and the two warning lights seven by
+ * four at 1.65 m, where they had 5 × 4; the cables five at 0.9 m, as they
+ * were; the launch mouth sixteen on a tube of sixteen at 42 and 6.3 m,
+ * where it had 10 on 5, and its glow drum sixteen at 25 m, where it had
+ * nine; the graft pipes fifteen at 3.7 m and their flanges sixteen on a
+ * tube of five, where they had 7 and 10 on 5 — and the five root anchors
+ * sixteen round with eight-segment caps at 7.5–8.8 m, where they had 6 on
+ * 3. `facets.mjs pelagia` names one ring: `lobe_ring_1_3_2`'s tube, nine at
+ * 2.02 m where the rule says eight — pressed 1.74 by 1.55 on its node, it
+ * reads a step over at eight and a step under at nine, and no count reads
+ * back on the rule, so the last is built and the measure names it
+ * (pelagia.mjs `cut`). `hull_vein_1` is swept out to R 2.34 from the file's
+ * 2.306: inside the sixteen-round lobe it showed nothing from above (7.4 m²
+ * before the pass), and at 2.34 it shows 13 and still rests on the lobe;
+ * `hull_vein_2` is swept in to 2.17 from 2.228, where it stood 0.67 m off
+ * its lobe, and lies on it. 87 parts and 7,280 triangles become 87 and
+ * 12,660.
+ *
+ * FINISH (#2280). The export had the husk lobes, the outriggers and the
+ * stern pod in algae under chitin rings. They are the navy's dark skin now,
+ * under rings of ridge, the pale every Commune model carries.
  *
  * PANELS (#919). The Commune's structure band is a median part from above
  * of 4–13.5 m on a side (Block 2c; pelagia.mjs `panels`), and this one read
@@ -221,6 +225,7 @@ const chitin = pelagia.ink.deepChlorophyll();
 const spore = pelagia.ink.sporePod();
 const forge = pelagia.ink.forgeLight(3.8397711422314402);
 const steel = pelagia.ink.grownSteel();
+const ring = pelagia.ink.growthRidge();
 const bio = pelagia.ink.bioLight(3.0999400442394323);
 
 const root = new THREE.Group();
@@ -234,7 +239,7 @@ const FLAT = [Math.PI / 2, 0, 0];
 // under the flank's roll, each ring at its own station with its own tube.
 pelagia.huskFlanks(
   root,
-  { skin: algae, ring: chitin },
+  { skin: chitin, ring },
   {
     cut,
     flanks: [
@@ -376,7 +381,7 @@ pelagia.grownNubs(root, spore, {
 // budded; and the stern pod with its ring and bud at the blind end.
 pelagia.outriggerLobes(
   root,
-  { skin: algae, ring: chitin, bud: spore },
+  { skin: chitin, ring, bud: spore },
   {
     cut,
     big: { r: 1.9, at: [6.6, 0.75, -1.6], rot: [0, 0.5, 0], scale: [1.25, 0.7, 0.95] },
@@ -387,7 +392,7 @@ pelagia.outriggerLobes(
 );
 pelagia.sternPod(
   root,
-  { skin: algae, ring: chitin, bud: spore },
+  { skin: chitin, ring, bud: spore },
   {
     cut,
     pod: { r: 3.1, at: [0.7, 1, -7.2], rot: [0, 0, 0], scale: [1.15, 0.75, 0.9] },
@@ -554,4 +559,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
 });
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'foundry-pelagia.glb');
+await exportGlb(root, 'foundry-pelagia.glb', { trim: pelagia.TRIM_BASE });

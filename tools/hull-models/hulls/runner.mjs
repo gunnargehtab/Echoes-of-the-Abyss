@@ -56,43 +56,42 @@
  *   docs/factions.md, "The Commune"). The node is at x −1, and the ring
  *   stands on it, 0.5 m long from x −1.25 to −0.75: at its mid-station it
  *   is 2.60 m across over a body 2.32 m across, 0.14 m proud of the skin
- *   on the beam, the crown and the keel. Both leaves root at x −0.7 and
- *   z ±0.66, half a metre inside the body's 1.18 m of radius there, and
- *   run aft from there, so each stalk leaves the body's outline
- *   between x −0.8 and x −1.35, under the ring but for its last 0.1 m.
- *   The script refuses the pair unless every vertex of each plate's two
- *   root corners lies 0.2 m or more under the body's flats (`leafFin`
- *   `rooted`); as built the least is 0.22 to starboard and 0.23 to port
- *   in that check's own measure, which divides y by the body's squash.
- *   From above, measured from where its stalk's middle leaves the body's
- *   outline, at x −1.07 and z ±1.15: the starboard leaf runs 5.44 m to a
- *   tip 4.33 m aft and 3.29 m outboard at (−5.40, 4.44), and is 1.73 m
- *   across the chord from that point to its tip at its fullest; the port
- *   leaf is the same leaf at 0.94 of it about its root, 5.07 m to a tip
- *   4.05 m aft and 3.06 m outboard at (−5.12, −4.21), and 1.62 m across
- *   its own. Each leaf bows outboard of its tip, so the plates' boxes end
- *   at z +4.50 and −4.27 and the plan is 8.8 m across, 0.63 of the
- *   length. Open water stands
+ *   on the beam, the crown and the keel. Both leaves root at x −0.7 and z
+ *   ±0.66, half a metre inside the body's 1.18 m of radius there, and run
+ *   aft from there, so each stalk leaves the body's outline between x −0.8
+ *   and x −1.35, under the ring but for its last 0.1 m. The script refuses
+ *   the pair unless every vertex of each plate's two root corners lies
+ *   0.2 m or more under the body's flats (`leafFin` `rooted`); as built
+ *   the least is 0.22 to starboard and 0.23 to port in that check's own
+ *   measure, which divides y by the body's squash. From above, measured
+ *   from where its stalk's middle leaves the body's outline, at x −1.07
+ *   and z ±1.15: the starboard leaf runs 5.44 m to a tip 4.33 m aft and
+ *   3.29 m outboard at (−5.40, 4.44), and is 1.73 m across the chord from
+ *   that point to its tip at its fullest; the port leaf is the same leaf
+ *   at 0.94 of it about its root, 5.07 m to a tip 4.05 m aft and 3.06 m
+ *   outboard at (−5.12, −4.21), and 1.62 m across its own. Each leaf bows
+ *   outboard of its tip, so the plates' boxes end at z +4.50 and −4.27 and
+ *   the plan is 8.8 m across, 0.63 of the length. Open water stands
  *   between each leaf and the body from x −1.5 aft, cut every quarter
  *   metre of station, starboard and then port: 0.19 and 0.20 m at x −1.5,
  *   0.58 and 0.55 at −2, 1.25 and 1.24 at −3, 2.24 and 2.31 at −4. Each
- *   leaf is 0.26 m through with its bevel and carries no ring, rib or
- *   vein. The ratio is 0.94 and not the 0.9 the module defaults to: the
- *   mirror band is the tight one on a hull whose map is 36 px across, and
- *   the reading does not fall steadily with the ratio. Built and baked at
- *   0.90, 0.92, 0.93, 0.95, 0.96 and 0.97 the same pair read 0.825, 0.853,
- *   0.893, 0.878, 0.857 and 0.860 against 0.911 at 0.94, the keel landing
- *   at a different place between two pixel rows each time; the map is a
- *   row narrower, 35 px, below 0.94.
+ *   leaf is 0.26 m through with its bevel, a pale plate with a veined face
+ *   let into it (#2280), and carries no ring, rib or modelled vein. The
+ *   ratio is 0.94 and not the 0.9 the module defaults to: the mirror band
+ *   is the tight one on a hull whose map is 36 px across, and the reading
+ *   does not fall steadily with the ratio. Built and baked at 0.90, 0.92,
+ *   0.93, 0.95, 0.96 and 0.97 the same pair read 0.825, 0.853, 0.893,
+ *   0.878, 0.857 and 0.860 against 0.911 at 0.94, the keel landing at a
+ *   different place between two pixel rows each time; the map is a row
+ *   narrower, 35 px, below 0.94.
  * - **Sized to the sheath it came from.** The body is 2.64 m across and
  *   1.65 m tall on 14 m, 0.19 of the length across, and fullest at x 2.4.
  *   Folded aft about the point where its stalk's middle leaves the body's
  *   outline, the starboard leaf's 5.44 m reaches x −6.51 and the port's
- *   5.07 m x −6.15,
- *   both short of the stern at −7, so the craft with its leaves folded
- *   along its body is still 14 m long. The Rootstock's hollows open longer
- *   than that and wider than this body (hulls/rootstock.mjs). Its point is
- *   forward, where each hollow's is.
+ *   5.07 m x −6.15, both short of the stern at −7, so the craft with its
+ *   leaves folded along its body is still 14 m long. The Rootstock's
+ *   hollows open longer than that and wider than this body
+ *   (hulls/rootstock.mjs). Its point is forward, where each hollow's is.
  * - **One gun, one node, off the keel.** The Reed's hollow lipped node at
  *   0.46 of its size — a mouth drawn 0.92 m across with a lip of 0.09,
  *   which the rule's five facets cut to 0.83 m across and 0.74 m tall, the
@@ -107,8 +106,9 @@
  *   Reed, whose own fluke stood on edge until #2067 laid it flat; this
  *   block asks for the tail "on edge" in its own words. Built 3.58 m deep
  *   and 0.46 m across with its bevel, its upper lobe the longer, rooted on
- *   the peduncle so the blade grows out of the muscle. The track keeps a
- *   thin stern where a flat fluke would give a second width.
+ *   the peduncle so the blade grows out of the muscle, and all of it
+ *   ridge, since a plate on edge has no top face for a leaf. The track
+ *   keeps a thin stern where a flat fluke would give a second width.
  * - **One mark.** The band table's floor row at both figures, and the
  *   fewest lamps there can be: 0.6 by 0.5 on the crown at x 1.4, 0.2 m to
  *   port, at strength 1 — the Drifter's rule for a mark at the same idle
@@ -118,18 +118,17 @@
  * The light, measured: `lightAudit`, printed on export, reads one lit part
  * and 0.4 m² facing up. Cut four cells to the metre from above (glb.mjs
  * `topDown`), nav_crown shows 0.38 m² on a 35.7 m² plan, nothing hidden.
- * The bake at E(4) = 0.599 reads raw E 6.78 → calibrated 0.60 at
- * a gain of ×0.090 at the maps' 4 px/m (raw 6.04 and ×0.096 at intake's
- * default 2): 5.8× above the ×1/64 floor and 710× under the ceiling. With
- * the leaves along the flanks the plan was 31.3 m² and the same mark
- * baked raw E 7.88 at ×0.077, 4.9× above the floor: the mark is the same
- * box, lit over the same 9 px, and E is read per pixel of the bake's mask,
- * which went from 567 px to 659. The margin over the floor is the quiet
- * end's trap in its sharpest form (docs/models-plan.md §3.2): a single
- * mark a little over the audit's own
- * 0.25 m² is still 1.1 % of a 36 m² plan, and the only other lever, its
- * strength, is the one the conn view keeps. 9 parts, 836 triangles, five
- * materials, bounds x ±7, y −1.5..2.0, z −4.3..4.5.
+ * The bake at E(4) = 0.599 reads raw E 6.78 → calibrated 0.60 at a gain of
+ * ×0.090 at the maps' 4 px/m (raw 6.04 and ×0.096 at intake's default 2):
+ * 5.8× above the ×1/64 floor and 710× under the ceiling. With the leaves
+ * along the flanks the plan was 31.3 m² and the same mark baked raw E 7.88
+ * at ×0.077, 4.9× above the floor: the mark is the same box, lit over the
+ * same 9 px, and E is read per pixel of the bake's mask, which went from
+ * 567 px to 659. The margin over the floor is the quiet end's trap in its
+ * sharpest form (docs/models-plan.md §3.2): a single mark a little over
+ * the audit's own 0.25 m² is still 1.1 % of a 36 m² plan, and the only
+ * other lever, its strength, is the one the conn view keeps. 11 parts, 990
+ * triangles, five materials, bounds x ±7, y −1.5..2.0, z −4.3..4.5.
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
@@ -137,17 +136,18 @@
  * and its ring to six at 1.3 m of radius, where they were twelve; the
  * gun's node, lip and seed to five at 0.2–0.5 m, where they were ten, ten
  * and eight. 9 parts and 1,308 triangles became 9 and 1,012 then, and 836
- * with the leaves `finPair`'s, 196 triangles each where a `leafWing`
- * blade was 284.
+ * with the leaves `finPair`'s, 196 triangles each where a `leafWing` blade
+ * was 284. With a face let into each (#2280) it is 11 and 990, and
+ * `facets.mjs pelagia` names the hull under the panel band, 1.3 m over 7
+ * panels against 1.5: what shows of each plate is the rim round its leaf.
  *
  * The outline is cut from the model (`hullOutlines.generated.ts`), and
  * silhouettes.ts carries no hand-drawn entry for the kind. It is eighteen
  * vertices, in shares of the length from the middle of the plan's box,
  * which the larger leaf puts 0.12 m to starboard of the keel: a body at
- * +0.086 and −0.094 forward
- * of the leaves, the two leaves out to +0.313 and −0.313 between 0.33 and
- * 0.38 of the length abaft amidships, and a stern from +0.008 to −0.025 —
- * the fluke on edge.
+ * +0.086 and −0.094 forward of the leaves, the two leaves out to +0.313
+ * and −0.313 between 0.33 and 0.38 of the length abaft amidships, and a
+ * stern from +0.008 to −0.025 — the fluke on edge.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -290,9 +290,10 @@ pelagia.seedNodes(
   }
 );
 
-// The drive: one paddle on edge, narrow and deep, its upper lobe the longer.
+// The drive: one paddle on edge, narrow and deep, its upper lobe the longer,
+// and pale all over, since a plate on edge has no top face for a leaf.
 const BEVEL = 0.08;
-pelagia.standingFluke(root, membrane, {
+pelagia.standingFluke(root, ridge, {
   t: 0.3,
   bevel: BEVEL,
   outline: [
@@ -322,4 +323,4 @@ pelagia.navMarks(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'runner-pelagia.glb');
+await exportGlb(root, 'runner-pelagia.glb', { trim: pelagia.TRIM });

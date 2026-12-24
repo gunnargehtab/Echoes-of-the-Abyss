@@ -9,14 +9,31 @@
  * view puts a navy on hardly moves; and the file comes back through glb.mjs
  * with the sheet on its solid unlit materials and the layout on every part,
  * and through images.mjs without it.
+ *
+ * And of the Commune's sheet, which is half leaves (#2280): its zones run
+ * round a part and close on every unroll, an orb is banded fore and aft unless
+ * its script says otherwise, a leaf is drawn whole and a script lays a fin's
+ * face on it, and nothing else is laid over a leaf.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import * as THREE from 'three';
-import { PLATES, bandsOf, drawTrimSheet, layoutTrim } from '../trim.mjs';
+import {
+  LEAVES,
+  PLATES,
+  UNDER_LEAVES,
+  bandAthwart,
+  bandsOf,
+  drawTrimSheet,
+  keepLayout,
+  layoutTrim,
+  leafRim,
+  leafUv,
+  sheetLayout,
+} from '../trim.mjs';
 import { readGlb, sceneParts } from '../glb.mjs';
 import { stripImages } from '../images.mjs';
 import { TRIM } from '../factions/bathyarch.mjs';
@@ -760,109 +777,411 @@ test("both triangles of a facet across the unroll's cut close the same way round
   for (const [key, us] of s) assert.deepEqual(us, p.get(key), `the twins' corner at ${key}`);
 });
 
-/** The Commune's sheet as it ships, drawn once: sixteen samples a texel take seconds. */
+/** The Commune's sheet as it ships, drawn once: nine samples a texel take seconds. */
 let grownSheet = null;
 const grown = () => (grownSheet ??= drawTrimSheet(PELAGIA));
 
-test('the Commune draws a grey grown sheet, bright, and the one sheets.mjs wrote', async () => {
+/** The zones alone, with nothing fine to blur what runs which way, and the leaves' half cut off. */
+let zonesAlone = null;
+const zones = () => {
+  zonesAlone ??= drawTrimSheet({ ...PELAGIA, fine: 0, mottle: 0, grain: 0, samples: 2 });
+  const { width: w, size: n, pixels } = zonesAlone;
+  return { w, n, rows: n * UNDER_LEAVES, at: (x, y) => pixels[y * w + x] };
+};
+
+test('the Commune draws a grey grown sheet, mostly shade, and the one sheets.mjs wrote', async () => {
   const trims = await navyTrims();
   assert.equal(trims.get('pelagia'), PELAGIA);
   const sheet = grown();
   // The committed file is an earlier draw, so this is the same sheet twice.
   assert.deepEqual(sheet.png, readFileSync(sheetPath('pelagia')));
   assert.equal(sheet.png[25], 0, 'PNG must have one grey channel, not faction colour');
-  // A matte grown skin girdled by a dark check every few metres: over
-  // riveted plate, under the Order's polish, so the register the conn view
-  // puts a navy on still moves by under a seventh.
-  const plate = drawTrimSheet(SPEC).mean;
-  const polish = drawTrimSheet(HADRON).mean;
-  assert.ok(sheet.mean > plate && sheet.mean < polish, `mean ${sheet.mean}`);
+  // A zone is the shade behind a lip, so this sheet takes most of the light
+  // where the others take a tenth. The recolour gives it back by name
+  // (packages/shared/src/constants.ts TRIM_SHEET.LIFT), so a sheet that lands
+  // somewhere else wants that number read again.
+  assert.ok(sheet.mean > 0.34 && sheet.mean < 0.38, `mean ${sheet.mean}`);
   assert.equal(sheet.wrapM, PLATES * PELAGIA.plateM);
+  // Tall, so a zone keeps the rows the leaves would have had of it, and no dearer to a
+  // frame than the square sheet gate 6 allows a navy (docs/graphics-standards.md).
+  assert.equal(sheet.width * sheet.size, 512 * 512);
+  assert.ok(sheet.size > sheet.width, 'the bands have the rows of half a square sheet');
+  // One sheet a navy, bands and leaves both: the bands keep their shares of the
+  // lower part, and the leaves have the rest.
+  assert.deepEqual(sheet.bands, bandsOf(true));
+  assert.equal(sheet.bands.at(-1).v1, UNDER_LEAVES);
+  for (const [i, b] of bandsOf().entries())
+    assert.ok(Math.abs(sheet.bands[i].v1 - UNDER_LEAVES * b.v1) < 1e-12, `${b.rows} strakes`);
 });
 
-test('grown lines run along the strake, no joint crosses them, and every plate repeats', () => {
-  // The lines alone: no grain, tone or mottle to blur what runs which way.
-  const bare = drawTrimSheet({ ...PELAGIA, tone: 0, mottle: 0, grain: 0, samples: 2 });
-  const n = bare.size;
-  const at = (x, y) => bare.pixels[y * n + x];
+test('grown zones run round a part, no joint crosses them, and every plate repeats', () => {
+  const { w, n, rows, at } = zones();
   let along = 0;
   let across = 0;
-  for (let y = 0; y < n - 1; y++)
-    for (let x = 0; x < n - 1; x++) {
+  for (let y = 0; y < rows - 1; y++)
+    for (let x = 0; x < w - 1; x++) {
       along += Math.abs(at(x + 1, y) - at(x, y));
       across += Math.abs(at(x, y + 1) - at(x, y));
     }
-  assert.ok(across > 10 * along, `lines change ${across} across the strake, ${along} along it`);
-  // A butt is a column dark through its strake, about a hundred levels
-  // under its neighbours; here every column of a band crosses about as much
-  // line as every other, a check wandering over the one-strake band's edge
-  // the most a column's total moves.
-  for (const b of bandsOf()) {
-    const y0 = b.v0 * n;
-    const y1 = b.v1 * n;
+  // A column is an eighth of a metre and a row about as much, so the two sums compare.
+  assert.ok(across > 5 * along, `zones change ${across} across the strake, ${along} along it`);
+  // A butt is a column dark through its strake, about a hundred levels under
+  // its neighbours; here a column stands off the next by what a lip wanders.
+  for (const b of bandsOf(true)) {
     const means = [];
-    for (let x = 0; x < n; x++) {
+    for (let x = 0; x < w; x++) {
       let sum = 0;
-      for (let y = y0; y < y1; y++) sum += at(x, y);
-      means.push(sum / (y1 - y0));
+      for (let y = b.v0 * n; y < b.v1 * n; y++) sum += at(x, y);
+      means.push(sum / ((b.v1 - b.v0) * n));
     }
     const spread = Math.max(...means) - Math.min(...means);
-    assert.ok(spread <= 16, `a column of the ${b.rows}-strake band stands ${spread} levels out`);
+    assert.ok(spread <= 8, `a column of the ${b.rows}-strake band stands ${spread} levels out`);
   }
   // A round part unrolls at whole plates, one plate being half a wrap, so
   // its unroll's two edges meet a plate apart in `u`: everything that varies
   // along the strake repeats every plate, or a one-plate stem wears a seam
   // down one beam (#1110, at review).
-  const plate = n / PLATES;
+  const plate = w / PLATES;
   let apart = 0;
-  for (let y = 0; y < n; y++)
+  for (let y = 0; y < rows; y++)
     for (let x = 0; x < plate; x++) apart = Math.max(apart, Math.abs(at(x, y) - at(x + plate, y)));
   assert.ok(apart <= 1, `a plate along, the sheet differs by ${apart} levels`);
-  // As shipped, the wrap closes: the step from the last column to the first
-  // is no bigger than a step inside the sheet's own grain.
-  const sheet = grown();
+  // As shipped, the wrap closes: the step from the last column to the first is
+  // no bigger than the steps inside the sheet.
+  const { pixels } = grown();
   let wrap = 0;
-  for (let y = 0; y < n; y++)
-    wrap = Math.max(wrap, Math.abs(sheet.pixels[y * n] - sheet.pixels[y * n + n - 1]));
-  assert.ok(wrap <= 2, `the horizontal wrap opens by ${wrap} levels`);
+  let inside = 0;
+  for (let y = 0; y < rows; y++) {
+    wrap = Math.max(wrap, Math.abs(pixels[y * w] - pixels[y * w + w - 1]));
+    for (let x = 0; x < w - 1; x++)
+      inside = Math.max(inside, Math.abs(pixels[y * w + x] - pixels[y * w + x + 1]));
+  }
+  assert.ok(wrap <= inside, `the horizontal wrap opens by ${wrap} levels, ${inside} inside`);
 });
 
-test('grown increments wander, space themselves unevenly, and come in two weights', () => {
-  const bare = drawTrimSheet({ ...PELAGIA, tone: 0, mottle: 0, grain: 0, samples: 2 });
-  const n = bare.size;
-  const at = (x, y) => bare.pixels[y * n + x];
-  /** Each dark run down column `x` of a band: its middle row and its darkest level. */
-  const lines = (x, b) => {
+test('grown lips wander, space themselves unevenly, and stand at heights of their own', () => {
+  const { w, n, at } = zones();
+  /** Each lip down column `x` of a band: the row it falls from and its light there. */
+  const lips = (x, b) => {
     const out = [];
-    let start = -1;
-    let darkest = 255;
-    for (let y = b.v0 * n; y <= b.v1 * n; y++) {
-      const dark = y < b.v1 * n && at(x, y) < 245;
-      if (dark) {
-        if (start < 0) start = y;
-        darkest = Math.min(darkest, at(x, y));
-      } else if (start >= 0) {
-        out.push({ y: (start + y - 1) / 2, darkest });
-        start = -1;
-        darkest = 255;
-      }
+    for (let y = b.v0 * n + 2; y < b.v1 * n - 1; y++) {
+      if (at(x, y - 1) - at(x, y + 1) < 45) continue;
+      const top = Math.max(at(x, y), at(x, y - 1), at(x, y - 2));
+      if (!out.length || y - out.at(-1).y > 3) out.push({ y, top });
     }
     return out;
   };
-  const two = band(2);
-  const here = lines(0, two).map((l) => l.y);
-  const there = lines(n / (2 * PLATES), two).map((l) => l.y);
-  // Half a plate along, a straight line would sit on the same row.
-  const moved = here.filter((y) => there.every((z) => Math.abs(z - y) > 1));
-  assert.ok(moved.length > 0, `every line at u 0 is half a plate on too: ${here} / ${there}`);
-  // A jig spaces its rings evenly; a grown strake does not.
-  const gaps = here.slice(1).map((y, i) => y - here[i]);
-  assert.ok(Math.max(...gaps) - Math.min(...gaps) > 2, `even gaps ${gaps}`);
-  // The checks are darker than the fine lines and fewer: two weights of line.
-  const all = bandsOf().flatMap((b) => lines(0, b));
-  const checks = all.filter((l) => l.darkest < 210);
-  const fine = all.filter((l) => l.darkest >= 215);
-  assert.ok(checks.length > 0 && fine.length > checks.length, `${checks.length} / ${fine.length}`);
+  const eight = bandsOf(true).find((b) => b.rows === 8);
+  const here = lips(0, eight);
+  const there = lips(w / (4 * PLATES), eight);
+  // 48 m of strakes at about 6.5 m a zone.
+  assert.ok(here.length >= 5 && here.length <= 9, `${here.length} zones`);
+  assert.equal(there.length, here.length, 'a lip closes on the next as it goes round');
+  // A quarter of a plate along, a ruled ring would sit on the same row.
+  const moved = here.filter((lip, i) => Math.abs(lip.y - there[i].y) > 1);
+  assert.ok(moved.length >= 3, `the lips hardly wander: ${moved.length} of ${here.length}`);
+  // A jig spaces its rings evenly; a grown thing does not.
+  const gaps = here.slice(1).map((lip, i) => lip.y - here[i].y);
+  assert.ok(Math.max(...gaps) > 1.4 * Math.min(...gaps), `even gaps ${gaps}`);
+  // And a few strong lips read where a ladder of them would not.
+  const tops = here.map((lip) => lip.top);
+  assert.ok(Math.max(...tops) - Math.min(...tops) > 30, `lips alike at ${tops}`);
+});
+
+test('a leaf has a midrib, laterals that alternate and sweep to its tip, and a shaded root', () => {
+  // The veins alone, on a ground of one level.
+  const {
+    width: w,
+    size: n,
+    pixels,
+  } = drawTrimSheet({
+    ...PELAGIA,
+    leaf: { ...PELAGIA.leaf, climb: 0, shade: 0, net: 0, mottle: 0 },
+    samples: 2,
+  });
+  const shipped = grown().pixels;
+  const read = (from, which, s, t) => {
+    const [u, v] = leafUv(which, s, t);
+    return from[Math.min(n - 1, Math.floor(v * n)) * w + Math.min(w - 1, Math.floor(u * w))];
+  };
+  /** Where a run at `t` crosses a vein, as shares of the leaf's run. */
+  const veins = (which, t) => {
+    const row = Array.from({ length: w }, (_, x) => read(pixels, which, (x + 0.5) / w, t));
+    const floor = Math.min(...row);
+    const out = [];
+    let start = -1;
+    row.forEach((at, x) => {
+      const on = at > floor + 40;
+      if (on && start < 0) start = x;
+      if (start >= 0 && (!on || x === w - 1)) {
+        // A vein cut by the leaf's own root or tip is not one to count.
+        if (start > 0 && x < w - 1) out.push((start + x - 1) / 2 / w);
+        start = -1;
+      }
+    });
+    return out;
+  };
+  for (let which = 0; which < LEAVES; which++) {
+    const count = PELAGIA.leaf.laterals[which];
+    const [port, starboard] = [veins(which, -0.45), veins(which, 0.45)];
+    for (const side of [port, starboard])
+      assert.ok(Math.abs(side.length - count) <= 1, `leaf ${which}: ${side.length} of ${count}`);
+    // Alternate: no vein of one side stands on one of the other's.
+    const step = 1 / count;
+    for (const s of port) {
+      const near = Math.min(...starboard.map((at) => Math.abs(at - s)));
+      assert.ok(near > 0.2 * step, `leaf ${which}: a pair of laterals at ${s.toFixed(2)}`);
+    }
+    // Swept: a step out from the midrib, each vein is a little farther along.
+    const out = veins(which, 0.4);
+    const swept = veins(which, 0.3).filter((s) => {
+      const same = out.reduce((a, b) => (Math.abs(b - s) < Math.abs(a - s) ? b : a));
+      return same - s > 0.005;
+    });
+    assert.ok(swept.length >= count - 2, `leaf ${which}: ${swept.length} of ${count} swept`);
+    // As shipped, the midrib is the palest line and the root lies in shade.
+    const mean = (t, from, to) => {
+      let sum = 0;
+      for (let i = 0; i < 64; i++) sum += read(shipped, which, from + ((to - from) * i) / 64, t);
+      return sum / 64;
+    };
+    assert.ok(mean(0, 0.1, 0.9) > mean(0.3, 0.1, 0.9) + 60, `leaf ${which}: no midrib`);
+    assert.ok(mean(0.5, 0, 0.12) < mean(0.5, 0.5, 0.9) - 20, `leaf ${which}: a lit root`);
+  }
+  // Two leaves and not one twice: the Commune refuses a mirrored pair.
+  let apart = 0;
+  for (let i = 0; i < 400; i++) {
+    const [s, t] = [((i * 37) % 97) / 97, (((i * 61) % 89) / 89) * 1.8 - 0.9];
+    apart += Math.abs(read(shipped, 0, s, t) - read(shipped, 1, s, t));
+  }
+  assert.ok(apart / 400 > 20, `the two leaves differ by ${apart / 400} levels`);
+});
+
+test('a leaf keeps the layout its script gave it, and its rim lies on one point of a leaf', () => {
+  const root = new THREE.Group();
+  const mat = steel();
+  const face = new THREE.PlaneGeometry(4, 2);
+  const uv = face.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, ...leafUv(1, uv.getX(i), 2 * uv.getY(i) - 1));
+  const given = [...uv.array];
+  const rim = leafRim(new THREE.BoxGeometry(5, 0.3, 3));
+  // One face on two fins is one geometry still: it reads the same on both.
+  const one = new THREE.Mesh(keepLayout(face), mat);
+  const two = new THREE.Mesh(face, mat);
+  two.position.set(30, 0, 9);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(24, 6, 8), mat);
+  root.add(one, two, new THREE.Mesh(rim, mat), body);
+  const laid = layoutTrim(root, sheetLayout(PELAGIA), PELAGIA);
+  assert.equal(two.geometry, one.geometry);
+  assert.deepEqual([...one.geometry.attributes.uv.array], given);
+  assert.equal(laid.own, 2 * 2 + 12, 'the triangles its script laid');
+  assert.equal(laid.flat, 12, 'and the body, laid here');
+  assert.equal(mat.userData.trim, 'pelagia');
+  // `leafUv` puts a whole leaf over the bands, and the rim on its margin.
+  for (const which of [0, 1])
+    for (const [s, t] of [
+      [0, -1],
+      [1, 1],
+      [0.5, 0],
+    ]) {
+      const [u, v] = leafUv(which, s, t);
+      assert.ok(u === s && v >= UNDER_LEAVES && v <= 1, `leaf ${which} at ${s}, ${t}: ${u}, ${v}`);
+    }
+  const on = new Set(
+    Array.from({ length: rim.attributes.uv.count }, (_, i) => rim.attributes.uv.getY(i))
+  );
+  assert.equal(on.size, 1);
+  assert.ok([...on][0] > UNDER_LEAVES);
+  for (let i = 0; i < body.geometry.attributes.uv.count; i++)
+    assert.ok(body.geometry.attributes.uv.getY(i) <= UNDER_LEAVES + 1e-6);
+});
+
+test('a rounded end is growth like the rest of its part, as far as the pole', () => {
+  // A seed with a blunt nose, its stations a metre and a half apart along the skin.
+  const stations = Array.from({ length: 13 }, (_, i) => {
+    const a = (Math.PI * i) / 12;
+    return new THREE.Vector2(i % 12 ? 5 * Math.sin(a) : 0, -5 * Math.cos(a));
+  });
+  const lay = (table) => {
+    const seed = new THREE.Mesh(new THREE.LatheGeometry(stations, 12), steel());
+    const root = new THREE.Group();
+    root.add(seed);
+    const laid = layoutTrim(root, sheetLayout(table), table);
+    return { laid, uv: seed.geometry.attributes.uv, at: seed.geometry.attributes.position };
+  };
+  const { laid, uv, at } = lay(PELAGIA);
+  // The other navies' sheets lay what turns past `SIDE` flat, as a plate has a flat end.
+  assert.ok(lay(SPEC).laid.flat > 0, 'mended for every navy: drop the condition');
+  assert.equal(laid.flat, 0, 'a nose laid flat shows a hard edge round it from ahead');
+  // As far along the sheet a station as along the skin, where up the axis the last two
+  // stations at either end are a tenth of the step amidships.
+  const rows = stations.map(({ y }) => {
+    const v = [];
+    for (let i = 0; i < uv.count; i++) if (Math.abs(at.getY(i) - y) < 1e-4) v.push(uv.getY(i));
+    assert.ok(Math.max(...v) - Math.min(...v) < 1e-5, `the ring at ${y.toFixed(1)} is not level`);
+    return v[0];
+  });
+  const steps = rows.slice(1).map((v, i) => v - rows[i]);
+  assert.ok(Math.max(...steps) < 1.02 * Math.min(...steps), `uneven steps ${steps}`);
+  // The pole closes each facet at its own middle and not at one angle for all twelve.
+  const poles = new Set();
+  for (let i = 0; i < uv.count; i++)
+    if (Math.hypot(at.getX(i), at.getZ(i)) < 1e-6) poles.add(uv.getX(i).toFixed(3));
+  assert.ok(poles.size >= 12, `${poles.size} places round a pole`);
+});
+
+test('an orb is banded fore and aft, and no pole of it faces the camera', () => {
+  const lay = (geometry, [x, y, z], { table = PELAGIA, at = [0, 0, 0] } = {}) => {
+    const orb = new THREE.Mesh(geometry, steel());
+    orb.scale.set(x, y, z);
+    orb.position.set(...at);
+    const root = new THREE.Group();
+    root.add(orb);
+    layoutTrim(root, sheetLayout(table), table);
+    const { position, uv } = orb.geometry.attributes;
+    return Array.from({ length: uv.count }, (_, i) => ({
+      at: [position.getX(i), position.getY(i), position.getZ(i)],
+      u: uv.getX(i),
+      v: uv.getY(i),
+    }));
+  };
+  /** Whether every corner at one station along an axis stands at one height on the sheet. */
+  const banded = (corners, axis) => {
+    const rows = new Map();
+    for (const { at, v } of corners) {
+      const [lo, hi] = rows.get(at[axis].toFixed(4)) ?? [Infinity, -Infinity];
+      rows.set(at[axis].toFixed(4), [Math.min(lo, v), Math.max(hi, v)]);
+    }
+    return [...rows.values()].every(([lo, hi]) => hi - lo < 1e-5);
+  };
+  const [X, Y, Z] = [0, 1, 2];
+  const dome = () => new THREE.SphereGeometry(1, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2);
+  const place = ({ u, v }) => `${u.toFixed(4)},${v.toFixed(4)}`;
+  // Whichever way it is longer: a row of husks is one row, though the last is broader than long.
+  for (const scale of [
+    [180, 96, 161],
+    [161, 96, 180],
+    [9, 4, 9],
+  ]) {
+    const laid = lay(dome(), scale);
+    assert.ok(banded(laid, X), `${scale}: not banded fore and aft`);
+    assert.ok(!banded(laid, Y), `${scale}: ringed about its pole`);
+    // Its crown is one place on the sheet, where a pole there was a ring of sixteen, and the
+    // angle starts there, so the cut the unroll closes on is under it.
+    const crown = laid.filter(({ at }) => at[Y] > 1 - 1e-6);
+    assert.equal(new Set(crown.map(place)).size, 1);
+    assert.ok(Math.abs(crown[0].u) < 1e-6, `${scale}: its crown is at ${crown[0].u}`);
+  }
+  // The line runs on a dome's foot, where its poles are, and not through the middle of its
+  // height: a half sphere's skin is a half circle, so half way round to the pole is half way.
+  const { v0, v1 } = bandsOf(true).find(({ rows }) => rows === 8);
+  const half = lay(dome(), [20, 20, 20]).filter(({ at }) => Math.abs(at[X] - Math.SQRT1_2) < 1e-6);
+  assert.ok(half.length > 0 && half.every(({ v }) => Math.abs((v - v0) / (v1 - v0) - 0.75) < 1e-3));
+  // Past eight strakes it is drawn to its own size, waves and zones alike: a dome a quarter
+  // of the size is the same picture, where at a nominal plate the great one's waves were teeth.
+  assert.deepEqual(
+    lay(dome(), [161, 96, 180]).map(place),
+    lay(dome(), [161 / 4, 24, 45]).map(place)
+  );
+  // Its script may say athwart, as the Bastion's dome does. A dome two parts share is copied
+  // for the second, and the script's word goes with the copy.
+  assert.ok(banded(lay(bandAthwart(dome()), [161, 96, 180]), Z));
+  const shared = bandAthwart(dome());
+  const pair = [0, 1].map(() => new THREE.Mesh(shared, steel()));
+  const both = new THREE.Group();
+  both.add(...pair);
+  layoutTrim(both, sheetLayout(PELAGIA), PELAGIA);
+  assert.notEqual(pair[1].geometry, shared);
+  for (const { geometry } of pair) {
+    const { position, uv } = geometry.attributes;
+    const corners = Array.from({ length: uv.count }, (_, i) => ({
+      at: [position.getX(i), position.getY(i), position.getZ(i)],
+      v: uv.getY(i),
+    }));
+    assert.ok(banded(corners, Z), 'a shared dome lost its script\'s word');
+  }
+  // A spindle keeps the axis it stands on, and so does every orb of another navy's sheet.
+  const orb = () => new THREE.SphereGeometry(1, 16, 16);
+  assert.ok(banded(lay(orb(), [6, 28, 6]), Y));
+  assert.ok(!banded(lay(dome(), [161, 96, 180], { table: SPEC }), X));
+  // A sphere is no spindle, though cut coarse it stands a little taller than it is wide.
+  for (const cut of [
+    [16, 8],
+    [13, 7],
+    [11, 5],
+  ])
+    assert.ok(banded(lay(new THREE.SphereGeometry(1, ...cut), [3, 3, 3]), X), `${cut}`);
+});
+
+test('the last bit of a corner moves nothing on the grown sheet', () => {
+  // Sines and powers differ in that bit from one machine to another (#1742), and check.mjs
+  // compares layouts to 1/4,096 of the sheet. Three kinds of tie turned on it here: a sphere's
+  // height against its width, two corners at one height (a cap's rim and its centre), and a
+  // facet square across the end of an orb, whose corners' angles have no middle.
+  const shapes = {
+    sphere: () => new THREE.SphereGeometry(11, 16, 8),
+    'odd sphere': () => new THREE.SphereGeometry(5, 11, 5),
+    dome: () => new THREE.SphereGeometry(40, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2),
+    drum: () => new THREE.CylinderGeometry(6, 6, 20, 12),
+    cone: () => new THREE.ConeGeometry(4, 9, 10),
+    torus: () => new THREE.TorusGeometry(9, 2, 6, 16),
+  };
+  const lay = (geometry, turn) => {
+    const mesh = new THREE.Mesh(geometry, steel());
+    mesh.rotation.set(...turn);
+    mesh.position.set(31.7, 4.1, -118.3);
+    const root = new THREE.Group();
+    root.add(mesh);
+    layoutTrim(root, sheetLayout(PELAGIA), PELAGIA);
+    const { index, attributes } = mesh.geometry;
+    const uv = attributes.uv;
+    // By triangle corner, since a nudge may split a vertex the plain shape did not.
+    return Array.from({ length: index ? index.count : uv.count }, (_, k) => {
+      const i = index ? index.getX(k) : k;
+      return [uv.getX(i), uv.getY(i)];
+    });
+  };
+  for (const [name, shape] of Object.entries(shapes))
+    for (const turn of [
+      [0, 0, 0],
+      [0, 0, Math.PI / 2],
+    ]) {
+      const plain = lay(shape(), turn);
+      for (let seed = 1; seed <= 24; seed++) {
+        const geometry = shape();
+        const { array } = geometry.attributes.position;
+        const nudged = new Float64Array(array.length);
+        let n = seed * 7919;
+        for (let i = 0; i < array.length; i++) {
+          n = (Math.imul(n, 1103515245) + 12345) >>> 0;
+          nudged[i] = array[i] + (((n >>> 16) % 3) - 1) * 1e-13;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(nudged, 3));
+        lay(geometry, turn).forEach(([u, v], k) => {
+          const off = Math.hypot(u - plain[k][0], v - plain[k][1]);
+          assert.ok(off < 1 / 4096, `${name}, corner ${k} moved ${off} of the sheet`);
+        });
+      }
+    }
+});
+
+test('a cap stays in its band under the leaves, wherever its part stands', () => {
+  // A drum off the keel. Its caps were measured from the world's origin, and on
+  // a sheet of bands alone they still are: they land on another band of plates.
+  const off = (table) => {
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 10, 12), steel());
+    drum.position.set(40, 6, -31);
+    const root = new THREE.Group();
+    root.add(drum);
+    layoutTrim(root, sheetLayout(table), table);
+    const { uv } = drum.geometry.attributes;
+    return Array.from({ length: uv.count }, (_, i) => uv.getY(i));
+  };
+  assert.ok(off(PELAGIA).every((v) => v >= -1e-6 && v <= UNDER_LEAVES + 1e-6));
+  assert.ok(
+    off(SPEC).some((v) => v < 0 || v > 1),
+    'mended for every navy: drop the condition'
+  );
 });
 
 test('`untagged` lays a cladding out and leaves it bare', () => {
@@ -886,15 +1205,25 @@ test('the Responsory is on the Knights sheet with its crystal bare', () => {
   for (const p of file.parts) assert.ok(p.uv0 && p.uv0.length === p.tris * 6, `${p.name} uv0`);
 });
 
-test('the Reed is on the Commune sheet with its unlit vein bare', () => {
-  const file = readGlb(join(repo, 'docs/concept-art/models/reed-pelagia.glb'));
-  assert.equal(file.trim.sheet, PELAGIA.name);
-  assert.deepEqual(
-    [...file.trim.materials].sort(),
-    ['algae_membrane', 'chitin_hull', 'growth_ridge', 'spore_pod']
-  );
-  assert.ok(file.parts.some((p) => p.material === 'bio_vein_unlit'), 'no vein to keep bare');
-  for (const p of file.parts) assert.ok(p.uv0 && p.uv0.length === p.tris * 6, `${p.name} uv0`);
+test('every model of the Commune is on its sheet, with the pale, the steel and the vein bare', () => {
+  const models = join(repo, 'docs/concept-art/models');
+  const files = readdirSync(models).filter((f) => f.endsWith('-pelagia.glb'));
+  assert.equal(files.length, 28);
+  const bare = new Set();
+  for (const name of files) {
+    const file = readGlb(join(models, name));
+    assert.equal(file.trim.sheet, PELAGIA.name, name);
+    const worn = new Set(file.trim.materials);
+    for (const p of file.parts) {
+      assert.ok(p.uv0 && p.uv0.length === p.tris * 6, `${name} ${p.name} uv0`);
+      if (PELAGIA.untagged.includes(p.material)) {
+        assert.ok(!worn.has(p.material), `${name} ${p.material}`);
+        bare.add(p.material);
+      }
+    }
+    assert.ok(worn.has('chitin_hull') || worn.has('deep_chlorophyll'), `${name} has a bare skin`);
+  }
+  assert.deepEqual([...bare].sort(), [...PELAGIA.untagged].sort());
 });
 
 test('the export tags the solid unlit materials for the sheet, and glb.mjs reads it back', async () => {

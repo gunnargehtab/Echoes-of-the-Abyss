@@ -70,16 +70,15 @@
  * measure read waists of 63 and 19 % on it, no accent, no part standing
  * clear, its nearest plan the Consortium's Lure, over the 0.85 at which
  * two kinds read as one, and its nearest Commune kin that tree's
- * Chorister. The block did not move;
- * every number below is a shape decision, and the two lists at the foot
- * name them. BUILT, and built in a state (docs/models-plan.md §3.5): the
- * fan spread, the plectrum raised. Metre-true at 100 m along +X, the
- * hull axis at y = 0: the bow is the body's own point at +50 and the
- * stern the two starboard blades' tips at −50, 64.12 m across the outer
- * blades' margins and 22.82 m from the keel's lowest ring to the highest
- * thorn's point. 39 parts, 5,278 triangles, five materials:
- * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein_unlit` and
- * `bio_light`.
+ * Chorister. The block did not move; every number below is a shape
+ * decision, and the two lists at the foot name them. BUILT, and built in
+ * a state (docs/models-plan.md §3.5): the fan spread, the plectrum
+ * raised. Metre-true at 100 m along +X, the hull axis at y = 0: the bow
+ * is the body's own point at +50 and the stern the two starboard blades'
+ * tips at −50, 64.12 m across the outer blades' margins and 22.82 m from
+ * the keel's lowest ring to the highest thorn's point. 39 parts, 5,374
+ * triangles, five materials: `chitin_hull`, `growth_ridge`,
+ * `algae_membrane`, `bio_vein_unlit` and `bio_light`.
  *
  * Every figure here was read off the built file on 4 December 2026, after
  * the last change to its geometry: a part's box from its vertices in the
@@ -167,27 +166,30 @@
  *   outline. Nine of its 77
  *   vertices are inside the body, its root, and it meets no other part.
  *   Nothing answers it to starboard.
- * - **The outer pair of fan blades at one station**, x = −10, 60 % of
- *   the length from the bow (`finPair`, `leafFin`): each a leaf of
- *   membrane on a stalk, rooted 1.5 m over the axis with its root
- *   corners up to 4.2 m inside the flank, dipped 0.03 rad and trailing
- *   aft, fullest at 0.72 of its run and round-shouldered there. One leaf
- *   both sides, 15.0 to 15.2 m across the blade. The port one runs
- *   41.6 m from root to tip, to x = −44.29, its margin 31.8 m off the
- *   keel. The starboard one's tip is drawn out: 47.4 m from root to tip,
- *   to x = −50.00, its margin 32.3 m off the keel. A rib of
- *   `bio_vein_unlit` 0.7 m through runs down each.
+ * - **The outer pair of fan blades at one station**, x = −10, 60 % of the
+ *   length from the bow (`finPair`, `leafFin`): each a leaf of membrane
+ *   on a stalk, rooted 1.5 m over the axis with its root corners up to
+ *   4.2 m inside the flank, dipped 0.03 rad and trailing aft, fullest at
+ *   0.72 of its run and round-shouldered there. One leaf both sides, 15.0
+ *   to 15.2 m across the blade. The port one runs 41.6 m from root to
+ *   tip, to x = −44.29, its margin 31.8 m off the keel. The starboard
+ *   one's tip is drawn out: 47.4 m from root to tip, to x = −50.00, its
+ *   margin 32.3 m off the keel. Each is a pale plate with the leaf let
+ *   into its top face, and the leaf draws its own midrib (#2280). Until
+ *   then a tube of `bio_vein_unlit` ran down each, for the light the
+ *   block gives a plate of the fan while it sings; a pass that lights it
+ *   wants the tube back.
  * - **The file**, `file_ridge`: twelve teeth of ridge on a bead down the
  *   back from x = −10.5 to −28.5, 0.7 m to starboard of the keel line,
  *   each seated on the body or on the ring under it, one part
  *   (`fileRidge`).
- * - **The inner pair of fan blades at one station**, x = −22, 72 % of
- *   the length: each a leaf of membrane on a stalk, rooted 0.8 m over
- *   the axis with its root corners up to 2.7 m inside the flank, 7.4 m
- *   across the blade. The port one runs 26.8 m from root to tip, to
- *   x = −47.00 and 16.0 m off the keel at its margin; the starboard
- *   one's tip is drawn out 3 m, 29.6 m from root to tip, to x = −50.00.
- *   A rib of `bio_vein_unlit` 0.56 m through runs down each.
+ * - **The inner pair of fan blades at one station**, x = −22, 72 % of the
+ *   length: each a leaf of membrane on a stalk, rooted 0.8 m over the
+ *   axis with its root corners up to 2.7 m inside the flank, 7.4 m across
+ *   the blade. The port one runs 26.8 m from root to tip, to x = −47.00
+ *   and 16.0 m off the keel at its margin; the starboard one's tip is
+ *   drawn out 3 m, 29.6 m from root to tip, to x = −50.00. Both are built
+ *   as the outer pair is.
  * - **Four photophores**, below.
  *
  * THE FAN ASTERN. "the plan is antennae forward and a fan astern, widest
@@ -421,9 +423,9 @@
  *   third rule refuses.
  * - **"five chitin plates opened wide astern, two a side about a
  *   telson"**. Four leaves, and of membrane. The body's own tail stands
- *   where the telson would, and ends among the blades, 10 m short of
- *   the stern. Every fin and leaf the navy grows is membrane, as
- *   main's fan was, on ridge spars.
+ *   where the telson would, and ends among the blades, 10 m short of the
+ *   stern. Every fin and leaf the navy grows is membrane with a pale
+ *   margin, as main's fan was membrane on ridge spars.
  * - **"under way the plates fold into a telson and the limb lies
  *   flat"**. One state is modelled, the one the block names
  *   (docs/models-plan.md §3.5).
@@ -515,32 +517,25 @@
  *   six of the ten photophores; `bladder_bud` in `spore_pod`, and that
  *   material from the file.
  * - **What it cost, declared.** 39 parts where there were 106 and 5,278
- *   triangles where there were 5,842. The baked map is 400 by 257 px
- *   where it was 400 by 192, and the plan 2,076 m² where it was
- *   2,396 m², counted on the baked albedo's alpha at 128 of 255 and
- *   over. The model is 22.82 m from keel to top where it was 29.22 m
- *   over its plectrum's knee, and the mean of the rim wash term,
- *   0.55 (1 − h)³ (packages/frontend/src/game/bake.ts), is 0.044 where
- *   it was 0.049. This variant carries no generated outline: the kind's
- *   is cut from the Directorate's file. All four membrane parts are
- *   blades to the client's High surface, 3.15, 2.78, 4.08 and 3.70
- *   depths long over the 2.35 `SURFACE` draws its line at
- *   (factions/pelagia.mjs), where one of main's five was, its telson at
- *   2.53.
+ *   triangles where there were 5,842 (39 and 5,374 now). The baked map is
+ *   400 by 257 px where it was 400 by 192, and the plan 2,076 m² where it
+ *   was 2,396 m², counted on the baked albedo's alpha at 128 of 255 and
+ *   over. The model is 22.82 m from keel to top where it was 29.22 m over
+ *   its plectrum's knee, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   (packages/frontend/src/game/bake.ts), is 0.044 where it was 0.049.
+ *   This variant carries no generated outline: the kind's is cut from the
+ *   Directorate's file.
  *
- * THE VALUE. 0.395 of the plan is brighter than a linear luminance of 0.1
- * on the baked albedo where main's was 0.24: 820 m² of 2,076 where it was
- * 580 m² of 2,396. The four blades are what is pale, as main's five
- * paddles were, and they are two fifths of the plan where the paddles
- * stood astern of a body 34 m across. The checklist's fourth question
- * (docs/asset-prompts-3d.md "Consistency checklist") is "Would it still
- * read as a black shape against black water when running silent?" The
- * body would: it is `chitin_hull`, the navy's darkest skin, it carries
- * every lamp, and 0.605 of the plan is at or under a linear luminance of
- * 0.1. The fan would not, and did not on main: `algae_membrane` is the
- * navy's pale skin on every hull that grows a leaf, and the Glider, at
- * SIG 8, is mostly pale on the same count. That is value and not light, and
- * no lamp was added to make it.
+ * THE VALUE. 0.36 of the plan is brighter than a linear luminance of 0.1 on
+ * the baked albedo since #2280, where it was 0.395 and main's 0.24: the
+ * rings, the thorns and the file, the rims and the midribs of the four
+ * blades, and the lips of the growth zones down the body. The checklist's
+ * fourth question (docs/asset-prompts-3d.md "Consistency checklist") is
+ * "Would it still read as a black shape against black water when running
+ * silent?" It is asked of the game's frame, where bone stands at 0.16 and a
+ * skin under its sheet averages 0.07 (rosterModels.ts `recolor`), and
+ * every lamp is on the skin. That is value and not light, and no lamp was
+ * added to make it.
  *
  * THE LIGHT. SIG 14 is the glow table's first band, "Nearly black;
  * navigation marks only, barely visible", and the block's "Nearly black
@@ -563,36 +558,36 @@
  * the law's reading of that rule a lamp inside the outline is in no
  * rank (THE CONN VIEW).
  *
- * Resting strengths against main's: `bio_light` burns at 0.3, as main's
- * ten did, and the conn view keeps that as each lamp's resting glow
- * (rosterModels.ts `recolor`). The ribs, the edge veins and the dome are
+ * Resting strengths against main's: `bio_light` burns at 0.3, as main's ten
+ * did, and the conn view keeps that as each lamp's resting glow
+ * (rosterModels.ts `recolor`). The edge veins and the dome are
  * `bio_vein_unlit`, which carries no emissive. The audit reads 3.8 m²
- * facing up from four lit parts and names none hidden or floating, and
- * the baked emissive is lit over 5.1 m² of the plan. The bake at
- * E(14) = 1.22 reads a raw E of 0.92 and applies ×1.322, where this hull's
- * first build, ten buds, read 2.01 and ×0.610, and main's read 1.76 and
- * ×0.693: the band is kept, and the gain is 85 times the ×1/64 floor and a
- * 48th of the ×64 cap. Navigation marks only: four buds a metre across on a
- * hull of 100 m, 3.8 m² of a 2,076 m² plan.
+ * facing up from four lit parts and names none hidden or floating, and the
+ * baked emissive is lit over 5.1 m² of the plan. The bake at E(14) = 1.22
+ * reads a raw E of 0.92 and applies ×1.322, where this hull's first build,
+ * ten buds, read 2.01 and ×0.610, and main's read 1.76 and ×0.693: the band
+ * is kept, and the gain is 85 times the ×1/64 floor and a 48th of the ×64
+ * cap. Navigation marks only: four buds a metre across on a hull of 100 m,
+ * 3.8 m² of a 2,076 m² plan.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs lure-pelagia`): 55 pairs
+ * CONTACTS (`node tools/hull-models/contacts.mjs lure-pelagia`): 51 pairs
  * meet and every one is a mount: the body with each ring, eye, thorn,
- * vein, blade, rib and photophore, the dome, its rim, the file, the
- * plectrum, the keel and its rings; the second to the fifth body ring
- * with the keel where they cross under the belly; the keel with its
- * rings; the two after rings with the file that rides over them; each
- * blade with its rib; the dome with its rim. No photophore meets a ring,
- * a vein or a blade, and the plectrum meets the body alone. Nothing is
- * sealed inside another part: every part's vertices were tested by ray
- * parity against every closed part, the eyes, the dome's rim, the thorns,
- * the keel, the blades, the plectrum and the photophores, and against the
- * body and the dome. The largest share of a part's vertices inside those,
- * by class: the dome 295 of 336, in the body and its rim with its crown
- * outside, as a layer risen out of a back is built; the file 119 of 209;
- * the rim 86 of 160; a rib 40 of 85, in its blade and the body; a ring 38
- * of 48; a keel ring 17 of 21, in the body and the keel; an eye 8 of 12;
- * a photophore 6 of 12; the keel 17 of 37; an edge vein 26 of 65; a thorn
- * 14 of 57; the plectrum 9 of 77; a blade 12 of 132; the body 13 of 454.
+ * vein, blade and photophore, the dome, its rim, the file, the plectrum,
+ * the keel and its rings; the second to the fifth body ring with the keel
+ * where they cross under the belly; the keel with its rings; the two
+ * after rings with the file that rides over them; each blade with its
+ * leaf; the dome with its rim. No photophore meets a ring, a vein or a
+ * blade, and the plectrum meets the body alone. Nothing is sealed inside
+ * another part: every part's vertices were tested by ray parity against
+ * every closed part, the eyes, the dome's rim, the thorns, the keel, the
+ * blades, the plectrum and the photophores, and against the body and the
+ * dome. The largest share of a part's vertices inside those, by class:
+ * the dome 295 of 336, in the body and its rim with its crown outside, as
+ * a layer risen out of a back is built; the file 119 of 209; the rim 86
+ * of 160; a ring 38 of 48; a keel ring 17 of 21, in the body and the
+ * keel; an eye 8 of 12; a photophore 6 of 12; the keel 17 of 37; an edge
+ * vein 26 of 65; a thorn 14 of 57; the plectrum 9 of 77; a blade 12 of
+ * 132; the body 13 of 454.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `fan_outer_p`,
  * `fan_inner_p`, `eye_p` and `photophore_p*` are at −z, the plectrum's
@@ -766,8 +761,8 @@ pelagia.grownKeel(root, ridge, {
 // stalks trailing aft about the body's own tail, both pairs rooted on the
 // abdomen. One leaf both sides in each pair, the starboard's tip drawn
 // out. Each blade is fullest at 0.7 of its run and round-shouldered there,
-// so the plan is widest where the fan ends. A rib in the unlit finish down
-// each: the fan's light is the singing band's.
+// so the plan is widest where the fan ends. The rib down each is its leaf's
+// own midrib, unlit: the fan's light is the singing band's.
 const OUTER = { x: -10, y: 1.5, f: 0.6, tipZ: 28, drawn: { from: 0.7, by: 6 } };
 const OUTER_LEAF = { width: 15, at: 0.72, sweep: 0.14, stalk: { width: 2.0, length: 0.17 } };
 const outerRootZ = OUTER.f * rAt(OUTER.x);
@@ -791,7 +786,7 @@ for (let i = 0; i < 50; i++) {
 const OUTER_TIP = (aft + fore) / 2;
 pelagia.finPair(
   root,
-  { membrane, ridge: unlit },
+  { membrane, ridge },
   {
     name: 'fan_outer',
     larger: 's',
@@ -802,7 +797,6 @@ pelagia.finPair(
     t: 0.5,
     bevel: 0.2,
     dip: 0.03,
-    midrib: { r: 0.35, to: 0.88, steps: 16 },
     segments: 16,
     cut,
   }
@@ -810,7 +804,7 @@ pelagia.finPair(
 const INNER = { x: -22, y: 0.8, f: 0.7 };
 pelagia.finPair(
   root,
-  { membrane, ridge: unlit },
+  { membrane, ridge },
   {
     name: 'fan_inner',
     larger: 's',
@@ -824,7 +818,6 @@ pelagia.finPair(
     t: 0.4,
     bevel: 0.15,
     dip: 0.03,
-    midrib: { r: 0.28, to: 0.88, steps: 10 },
     cut,
   }
 );
@@ -913,4 +906,4 @@ pelagia.rimBuds(root, light, {
 
 // Built in metres from the start; this guards the length and centres it.
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'lure-pelagia.glb');
+await exportGlb(root, 'lure-pelagia.glb', { trim: pelagia.TRIM });

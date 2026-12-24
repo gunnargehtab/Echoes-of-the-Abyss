@@ -34,9 +34,9 @@
  * DID NOT SAY" lists them. Metre-true at 95 m along +X, the hull axis at
  * y = 0: the seed's beak is on the bow at +47.5 and the awn's point on
  * the stern at −47.5, 55.7 m across the flippers' margins and 28.4 m from
- * keel to crown over the rings. 33 parts, 5,354 triangles, six
- * materials: `chitin_hull`, `growth_ring_dark`, `growth_ridge`,
- * `algae_membrane`, `bio_vein` at 0.35 and `bio_light`.
+ * keel to crown over the rings. 33 parts, 5,606 triangles, six materials:
+ * `chitin_hull`, `growth_ring_dark`, `growth_ridge`, `algae_membrane`,
+ * `bio_vein` at 0.35 and `bio_light`.
  *
  * Every figure here was read off the built file on 3 December 2026, after
  * the last change to its geometry: a part's box from its vertices in the
@@ -52,11 +52,11 @@
  *   27.3 m deep where it is fullest at x = +10. It is the deepest body the
  *   Commune fields, 0.29 of its length.
  * - **Five carapace rings**, `carapace_ring_0..4`, at x = +33, +23.5,
- *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, which
- *   for all its name is a step lighter than the skin (a linear luminance
- *   of 0.036 against `chitin_hull`'s 0.014), let 0.23 to 0.52 m inside
- *   it at the beam, so
- *   the outline is the seed's own, and pressed less than the seed so they
+ *   +14.5, −1.5 and −12: ridges 3 m wide in `growth_ring_dark`, a step
+ *   darker than the skin (a linear luminance of 0.036 against
+ *   `chitin_hull`'s 0.18; the skin was the darker of the two, at 0.014,
+ *   until #2280), let 0.23 to 0.52 m inside it at the beam, so the
+ *   outline is the seed's own, and pressed less than the seed so they
  *   stand 0.47 to 0.73 m over the back and as much under the keel
  *   (`growthRings`). The block's segments, in value and relief and not in
  *   the outline.
@@ -106,7 +106,7 @@
  * neighbour at all. Four things a player can point at tell the two apart
  * at the floor. The seed is 0.37 of its length across, broader than the
  * Cruiser's leaf. It is 47.5 px long there, shorter than the Cruiser. Its
- * back is banded across, five rings proud of the skin and a step lighter
+ * back is banded across, five rings proud of the skin and a step darker
  * than it, where the Cruiser's is three lit curves running fore and aft.
  * And from the conn it stands 27 m deep, nearly round, where the Cruiser
  * lies flat. The pair sit under the band's 0.85 and are the closest pair
@@ -140,23 +140,21 @@
  *   x = +36.5 to +39.8 for three eye sacs at +28.5 to +32.9; the rostrum
  *   mark, the two strand tips and the two flipper veins new.
  * - **What it cost, declared.** 33 parts where there were 48 and 5,354
- *   triangles where there were 7,116. The baked map is 380 by 223 px
- *   where it was 380 by 268, and the plan 2,262 m² where it was 3,323,
- *   counted on the baked albedo's alpha over 16 of 255.
- *   The model is 28.4 m from keel to crown where it was 53.2 m over its
- *   keel and tendrils, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   triangles where there were 7,116 (33 and 5,606 now). The baked map is
+ *   380 by 223 px where it was 380 by 268, and the plan 2,262 m² where it
+ *   was 3,323, counted on the baked albedo's alpha over 16 of 255. The
+ *   model is 28.4 m from keel to crown where it was 53.2 m over its keel
+ *   and tendrils, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.028 where it was 0.033
- *   over the same pixels.
- *   This variant carries no generated outline: the kind's is cut from the
- *   Directorate's file. The two flippers are blades to the client's High
- *   surface, 3.94 and 3.62 depths long over the 2.35 `SURFACE` draws its
- *   line at (factions/pelagia.mjs), where none of the port's thirteen
- *   membrane parts was; they are the hull's only membrane now.
+ *   over the same pixels. This variant carries no generated outline: the
+ *   kind's is cut from the Directorate's file. The two flippers' leaves
+ *   are the hull's only membrane.
  *
- * THE VALUE. 0.12 of the plan is brighter than a linear luminance of 0.1
- * on the baked albedo where the port's was 0.37: three of its six hoops
- * were `algae_membrane`, and the carapace here is chitin under rings a
- * step lighter, 0.036 against 0.014 and both far under that line. The
+ * THE VALUE. 0.14 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo, where this hull's first build read 0.12 and the
+ * port's 0.37: three of the port's six hoops were `algae_membrane`. The
+ * carapace is chitin under the navy's growth zones (#2280), over that
+ * line at a zone's lip alone, and the five rings are a step darker. The
  * block asks for a heavy carapace and dim lamps, and the darker plan is
  * the block's.
  *
@@ -171,10 +169,10 @@
  * ×1/64 floor.
  *
  * CONTACTS (`node tools/hull-models/contacts.mjs
- * abyssal-submersible-pelagia`): 42 pairs meet and every one is a mount:
- * the seed with each ring, rim, knot, flipper, midrib and lamp and with
- * the awn and its strands; each ring with its knots; each flipper with
- * its midrib and vein; the awn with its strands and their tips. No
+ * abyssal-submersible-pelagia`): 40 pairs meet and every one is a mount:
+ * the seed with each ring, rim, knot, flipper and lamp and with the awn
+ * and its strands; each ring with its knots; each flipper with its leaf,
+ * and the leaf with the vein; the awn with its strands and their tips. No
  * photophore meets a ring or a rim.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `flipper_p` is at
@@ -183,8 +181,11 @@
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
  * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
  * --parts` lists every ring off the rule and every hull whose panel edge
- * is outside the band of 1.5 to 5 m, and names this hull in neither
- * list. Without the knots and the nub it read 5.9 m over 13 panels, the
+ * is outside the band of 1.5 to 5 m. It names no ring of this hull, and it
+ * names the hull: 5.3 m over 20 panels. The two flippers' midribs, 3.6 m
+ * each, held it at 3.6 m until #2280 let a leaf into each plate. The leaf
+ * draws its midrib and side veins on the sheet, and the reader counts
+ * parts. Without the knots and the nub it read 5.9 m over 13 panels, the
  * seed's rings being most of what the chart counts; they are the panel
  * pass's own answer on the port (`grownNubs`), seven where it grew
  * thirteen.
@@ -252,11 +253,10 @@ const flankAt = (x, y) => rAt(x) * Math.sqrt(1 - (y / (rAt(x) * SQUASH)) ** 2);
 pelagia.podBody(root, chitin, { name: 'seed_hull', profile: SEED, squash: SQUASH, cut });
 
 // "Heavy segmented pressure carapace", grown: five broad growth rings
-// round the seed in `growth_ring_dark`, the export's name for a finish a
-// step lighter than the skin, let inside it at the beam
-// so the outline stays the seed's own and pressed less than it so they
-// stand proud of the back and of the keel. Segments in value, not in the
-// outline (docs/factions.md, the Commune's first rule).
+// round the seed in `growth_ring_dark`, a step darker than the skin, let
+// inside it at the beam so the outline stays the seed's own and pressed
+// less than it so they stand proud of the back and of the keel. Segments in
+// value, not in the outline (docs/factions.md, the Commune's first rule).
 const BAND = { tube: 0.9, inset: 0.45, halfWidth: 1.5 };
 const BANDS = [33, 23.5, 14.5, -1.5, -12];
 pelagia.growthRings(root, dark, {
@@ -336,7 +336,6 @@ pelagia.finPair(
     t: FLIPPER.t,
     bevel: FLIPPER.bevel,
     dip: 0.08,
-    midrib: { r: 0.3 },
     // "A fainter [light] along ... the claws": the limb's working end, a
     // vein down the outer half of each flipper's leading margin.
     vein: { r: 0.16, inset: 0.5, from: 0.5 },
@@ -386,4 +385,4 @@ pelagia.lightBuds(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'abyssal-submersible-pelagia.glb');
+await exportGlb(root, 'abyssal-submersible-pelagia.glb', { trim: pelagia.TRIM });

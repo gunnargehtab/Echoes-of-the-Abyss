@@ -477,12 +477,12 @@ finish stands in its polished twin's row
 
 | Share of ink | Finishes |
 | --- | --- |
-| 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) · the Commune's `spore_pod` (0.821) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` and `algae_hull` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539, [in development](#the-communes-hull-finish--in-development-2280)), the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
-just under the two palest finishes any navy carries. A lamp is
+just under the palest finish any navy carries, the Knights' alloy. A lamp is
 not cladding: its light is the glow ink's at its approved strength, and nothing here
 touches it. Its base is recoloured as cladding is, and one base sits between the two
 numbers: the Veil's `spore_haze` at 0.618, a haze at 0.16 opacity with nothing under it,
@@ -538,7 +538,12 @@ red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's ca
 The hulls' alloy left this rule in [#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255):
 a pale metal that is matte stands at 0.9 of the register and not at 1.5
 ([The Knights' hull finish](#the-knights-hull-finish--spec-2255)). The
-structures' polished `pale_alloy` and `alloy_white`, and the Commune's `spore_pod`, stay on it.
+structures' polished `pale_alloy` and `alloy_white` stay on it.
+
+*The Commune's `spore_pod` leaves it in
+[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development:
+authored at 0.539 it is under where pale starts
+([The Commune's hull finish](#the-communes-hull-finish--in-development-2280)).*
 
 The owner picked 1.5 on software frames, beside the alloy as built and at twice the
 register, and accepted it on 17 December 2026 with the fade, on the named GPU's frames at
@@ -575,19 +580,18 @@ twin's row:
 
 | Share of ink | Finishes, with authored saturation |
 | --- | --- |
-| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Directorate's `weld_steel` (0.382) |
+| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
 | 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
-| 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) · the Commune's `spore_pod` (0.580) |
+| 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
 
 0.40 sits just over `weld_steel`, the most saturated finish authored as a grey; 0.65 sits
-under `bio_vein_unlit`, the least saturated finish authored as a colour that is not pale.
-One colour sits under it: the Commune's `spore_pod`, a pale yellow at 0.580, which the
-lesser share holds at 0.20. The four rows between are steels and near-blacks, at 0.026
-linear luminance or under: dark enough that the share they wear moves little on screen.
+under `bio_vein_unlit`, the least saturated finish authored as a colour. The four rows between
+are steels and near-blacks, at 0.026 linear luminance or under: dark enough that the share they
+wear moves little on screen.
 
 The owner picked 0.45 on software frames, beside 0.70 and 0.20, and accepted it on
 17 December 2026 with the fade, on the named GPU's frames of every navy at both qualities.
@@ -656,9 +660,9 @@ Each carries its polished twin's hex, so it wears the same share of the ink:
 | Roughness where matte is complete | `MATTE_TO` | 0.74 |
 | Metalness under which a pale finish is no metal (TUNABLE, no frame shows it) | `METAL_FROM` | 0.2 |
 
-No pale finish the approved models carry stands near either limit. The pale metals are 0.22 or
-0.74 rough and at least 0.4 metal, and the pale growths are 0.05 metal. So either limit could
-move well to each side and no hull would change.
+No pale finish the approved models carry stands near either limit. The pale metals are 0.28 rough
+at most or 0.74, and at least 0.35 metal, and the one pale growth, the Spore Veil's haze, is no
+metal. So either limit could move well to each side and no hull would change.
 
 What the acceptance settled:
 
@@ -672,6 +676,92 @@ What the acceptance settled:
 The eight structures keep the polished finishes until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) matches them to their hulls.
 
+### The Commune's hull finish — in development (#2280)
+
+*In development
+([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280)). On 23 December
+2026 the owner picked this navy's target from three mock-ups: growth zones, on all twenty hulls
+and the eight structures in one step ([issue-2280](screenshots/issue-2280/README.md)). No frame
+of it is accepted, every number is TUNABLE, and the blocks in this file keep the words they had
+until the owner accepts one.*
+
+The navy's rings, ribs and fins were modelled, in greens a shade off the skin's own. A growth
+ring drew at most 8 % paler than what it stood on, so a hull read as one smooth pod. And the
+skin was glossy: with every lamp switched off, 18 of the 20 hulls burned white from low and
+side-on, in 32 of the 360 views [glare.mjs](screenshots/issue-2280/glare.mjs) takes of them.
+That is a glow no lamp makes, and a glow means loudness
+([graphics-standards.md](graphics-standards.md), gate 3).
+
+No finish has metal in it now but the fitted steel (`tools/hull-models/factions/pelagia.mjs`):
+
+| Finish | Base colour | Metalness, roughness | What wears it |
+| --- | --- | --- | --- |
+| `chitin_hull` | `#1E8463` | 0, 0.88 | A hull's skin |
+| `algae_membrane` | `#1FA67A` | 0, 0.9 | A leaf's face, and a body of membrane: a mantle, a sheath, a sac |
+| `growth_ridge` | `#B9C7A6` | 0, 0.88 | Every ring and rib, and the rim of every leaf |
+| `spore_pod` | `#B9C7A6` | 0, 0.85 | Seeds, pods and buds |
+| `deep_chlorophyll` | `#0B241E` | 0, 0.88 | A structure's skin |
+| `algae_hull` | `#14664C` | 0, 0.9 | A structure's collars, drums and grips |
+| `algae_teal_dark` | `#11563F` | 0, 0.9 | The Spore Veil's three lobes |
+| `growth_ring_dark` | `#123C2E` | 0, 0.88 | The Abyssal Submersible's five broad rings |
+| `bio_vein_unlit` | `#061206` | 0, 0.85 | A lamp the block lights in a later band |
+| `grown_steel` | `#22302C` | 0.35, 0.78 | What was fitted and not grown |
+
+- **Nothing mirrors a light, from any side.** That is what sets the roughness. The Foundry's steel
+  beam and the Lure's dark dome were the last two that did.
+- **One pale, on every model.** The register is by rank, so a model's brightest finish sets where
+  the rest of it draws. All twenty-eight carry `growth_ridge` or `spore_pod`, at one value, so a
+  skin draws alike on every one of them (`claddingInk.test.ts`). The Sentinel Turret carried
+  neither. Its gun's three ribs wear the pale now.
+- **The pale is bone and not a lamp.** At 0.539 linear luminance it is under where pale starts, so
+  it takes no lift and stands on the register, at 0.16. At 0.332 saturation it wears 0.45 of the
+  ink. The spore pale it replaces was drawn at 0.24.
+- **A skin stands over the register by what its sheet takes.** The navy's trim sheet draws growth
+  zones, which are mostly shade: its mean is 0.361 where the other navies' are 0.857 and up
+  ([UV layout and trim sheets](art-direction.md#uv-layout-and-trim-sheets--spec)). So a finish
+  under it draws at 1.9 times its place, and a lip stands over the ink where a groove falls under.
+- **What was pale by finish alone went dark,** so that on a hull pale means a ring, a rib, a rim or
+  a seed. The Harvester's hold lobes, the Bower's tail stock and the valve in the Verger's stern are
+  skin. The Bower's six pale lobes and its mats, the Cruiser's first and third mantles and every
+  launcher's sheath are membrane. On the yards the Bastion's dome and the Foundry's husks and pods
+  went from the pale algae to the dark skin, under pale rings. Three pale things are none of those,
+  and stand as the owner's frames drew them: the Drifter's four valves, the Slipway's husks and
+  floor, and the Bio-reactor's slab.
+- **A midrib is drawn, not built.** Eleven hulls carried a tube of ridge down each fin. The leaf's
+  own midrib replaces it, on the Lure's four fan ribs too, which this file has lit while it sings
+  and which were never lit in the game.
+- **The Submersible's five rings stay dark.** They are 3 m wide where a growth ring is one, and in
+  bone they read as tape round the hull. As segments a step under the skin they are what the owner
+  picked, with a lit rim abaft each.
+- **Seven rings stand higher, and one went.** Near an end of a hull a ring barely broke the skin,
+  and in bone what came through read as scratches. The Light Scout's two outer rings, the
+  Spinner's three, the Glider's after one and the Verger's foremost stand up to 0.2 m prouder.
+  The Glider's foremost is gone: a ring that small is cut on five sides
+  ([Block 2c](#block-2c--facets-and-panels-one-rule-a-navy)), and round a stem of thirteen only a
+  corner of it came through. All were inside the outline, so no plan moved.
+- **Two hulls read outside the panel band**
+  ([Block 2c](#block-2c--facets-and-panels-one-rule-a-navy)), and both are left there: the
+  Abyssal Submersible at 5.3 m and the Runner at 1.3 m, where it runs from 1.5 to 5. The measure
+  counts parts. A midrib drawn on the sheet is not one, and the plate round a leaf is a narrow
+  one.
+- **No lamp changed,** in its place, its strength or the area it shows.
+- **At High the skin's veins are paler than the skin**
+  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| What a finish under the navy's trim sheet stands at, as a multiple of its place on the register | `TRIM_SHEET.LIFT.pelagia` | 1.9 |
+
+What it departs from in this file. The owner picked the target with the first two said on the
+call, and the acceptance settles them:
+
+- **The seed pods** drew near white, `#E8F0A3` at 1.5 times the register, in the look the owner
+  accepted on 17 December 2026.
+- **The Corvette's seeds** wore membrane, accepted on 13 December, because the near-white
+  outshone its running lights. In bone they draw at two thirds of what that did, and matte.
+- **Block 2** gives the navy's skin as `#0B241E`, near black. A hull's skin is authored paler, and
+  its sheet takes it back down.
+
 ### What the approved models derived
 
 Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit on
@@ -682,7 +772,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
 | Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
-| Commune | cladding | `#14382C` `growth_ridge` · `#123C2E` `growth_ring_dark` · `#1FA67A` `algae_hull` (the token's hex under a second name) · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's fan ribs, tergite-edge veins and bladder dome, lit under way or singing) |
+| Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three [in development](#the-communes-hull-finish--in-development-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
 | Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
@@ -914,8 +1004,9 @@ on the Bastion and the Spire — with the
 turret's `nav_light` over `#241744` at 0.3: a family polished past the hulls' 0.4, as
 `alloy_white` is to `pale_alloy`, and one value under three names because the works' names
 onto `crystal_glow` would part the Order's Foundry from the other two and `crystal_glow`
-onto a works' name would misname the settlement's lamp. `growth_ring_dark` (`#123C2E`) sits a
-shade off `growth_ridge` (`#14382C`) and stays, the rule being by hex. `deep_chlorophyll`
+onto a works' name would misname the settlement's lamp. `growth_ring_dark` (`#123C2E`) sat a
+shade off `growth_ridge` (`#14382C`) and stayed, the rule being by hex. #2280 took the ridge to
+bone and left it the Submersible's. `deep_chlorophyll`
 and `algae_hull` are the Commune's
 structures' names beside the hulls' `chitin_hull` and `algae_membrane`, a step of finish
 apart on purpose (`factions/pelagia.mjs` says why); `spore_haze`'s base is the token at
@@ -1493,7 +1584,8 @@ can's. #2029 redrew that hull with collars 4 m across, which the rule cuts six, 
 rule, and the navy carries seven distinct counts a turn where it carried fifteen. The Commune's
 leaves twelve of its 1,428: the six on the four tables and six pressed tubes no count
 settles on (the
-Commune paragraph; the measure reads four of 1,547, every one a pressed tube, and
+Commune paragraph; the measure reads four of 1,530 since #2280 drew the fins' midribs,
+every one of the four a pressed tube, and
 fourteen counts a turn since #2028 rebuilt the Light Scout, the Corvette, the Cruiser, the
 Harvester, the Abyssal Submersible, the Bower, the Chorister, the Acolyte, the Lure and the
 Thurible: the Harvester's two went with its table
@@ -1514,7 +1606,8 @@ two Commune hulls (the
 Bower at 0.8 m, the Submersible at 7.3, 7.8 since the facet pass) and three structures (the
 Refinery at 14.0 m, the Foundry at 15.7 and the Bastion at 31.4), every one inside its band
 since the Commune's panel pass — the Bower at 1.7 m, the Submersible at 3.4, the structures
-at 11.1–12.9; three Directorate hulls (the
+at 11.1–12.9 — and the Submersible over it and the Runner under it since #2280
+([in development](#the-communes-hull-finish--in-development-2280)); three Directorate hulls (the
 Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet pass) and four
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
 and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
@@ -1564,6 +1657,10 @@ finish, so the fins rise to the seeds' register. The Cruiser's seeds stay pale. 
 picked membrane on built sheets on 13 December 2026, over dark seeds and one pale seed a
 launcher, and accepted the pass the same day on the named GPU's frames, two hulls from
 450 m ([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-owners-calls-of-13-december)).
+*[#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), in development, puts
+them in the navy's bone with every other seed: the near-white is gone from the navy, and a matte
+seed at 0.16 stands well under a running light
+([The Commune's hull finish](#the-communes-hull-finish--in-development-2280)).*
 
 ```text
 UNIT — Cruiser (any faction): heavy fleet anchor and command vessel (SIG 55

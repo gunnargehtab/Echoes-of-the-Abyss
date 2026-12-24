@@ -18,14 +18,20 @@
  * fitted things — two docking collars with lit mouths, two hull pipes, three
  * standpipes with flanges, two ballast tanks — in grown steel.
  *
- * A port of the approved export (docs/concept-art/models/bastion-pelagia.glb
- * at f7cce0f), part for part in its order, every number the export's own,
- * read off its nodes and its buffers with tools/hull-models/parts.mjs. Every
- * part comes from `factions/pelagia.mjs` but the ballast tanks and the
- * standpipes, which are the kit's `ballastTanks` and `flangedPipes` — the
- * Foundry's vocabulary (#652) — at this file's own numbers, in the export's
- * own frame. Nothing here is a shape decision;
- * where the export is odd the script is odd with it:
+ * A port of the approved export
+ * (docs/concept-art/models/bastion-pelagia.glb at f7cce0f), part for part
+ * in its order, every number the export's own, read off its nodes and its
+ * buffers with tools/hull-models/parts.mjs. Every part comes from
+ * `factions/pelagia.mjs` but the ballast tanks and the standpipes, which
+ * are the kit's `ballastTanks` and `flangedPipes` — the Foundry's
+ * vocabulary (#652) — at this file's own numbers, in the export's own
+ * frame. Nothing here is a shape decision; where the export is odd the
+ * script is odd with it:
+ *
+ * FINISH (#2280). The export had the dome in algae and its rings, its ribs
+ * and its knots in chitin, dark on dark. The dome is the navy's dark skin
+ * now, its rings and ribs are ridge, the pale every Commune model carries,
+ * and the knots are algae.
  *
  * - The dome and the crown pod are partial spheres, not tables: the counts
  *   `parts.mjs` could not name are a sphere's stopped short of its pole.
@@ -101,23 +107,23 @@
  * of 4–13.5 m on a side (Block 2c; pelagia.mjs `panels`), and this one read
  * 31.4 m over twenty-nine parts: a dome, four rings, seven roots, two
  * collars and a crown pod of 500–46,000 m² each, and six parts inside the
- * band. The pass knots the rings where they grew: twenty knots of chitin
- * on three of the four growth rings — five, seven and eight — 2.7–4.6 m of
- * radius, each seated on its ring half its radius in (`grownNubs`) at a
- * bearing of its own clear of the ribs, the veins, the pipes and the crown
- * pod. None on the third ring: a first cut's five there fell between the
- * eight ports a step below it, and the ring read as a string of light and
- * dark beads (hull-reviewer). Not at the ribs' crossings: the ribs stay at
- * the file's radius and run inside the dome below the second ring, so only
- * two of twenty crossings exist. Twenty where eighteen parts in the band
- * are the least, and cut toward the band's floor — a first cut's 4.2–7.1 m
- * knots were sixteen-round orbs of 224 triangles each, and these 2.7–4.6 m
- * ones are 88–224, the nine of 3.8 m and over still at the rule's ceiling
- * of sixteen, where the cut saved nothing — since the knots' triangles are
+ * band. The pass knots the rings where they grew: twenty knots on three of
+ * the four growth rings — five, seven and eight — 2.7–4.6 m of radius, each
+ * seated on its ring half its radius in (`grownNubs`) at a bearing of its
+ * own clear of the ribs, the veins, the pipes and the crown pod. None on
+ * the third ring: a first cut's five there fell between the eight ports a
+ * step below it, and the ring read as a string of light and dark beads
+ * (hull-reviewer). Not at the ribs' crossings: the ribs stay at the file's
+ * radius and run inside the dome below the second ring, so only two of
+ * twenty crossings exist. Twenty where eighteen parts in the band are the
+ * least, and cut toward the band's floor — a first cut's 4.2–7.1 m knots
+ * were sixteen-round orbs of 224 triangles each, and these 2.7–4.6 m ones
+ * are 88–224, the nine of 3.8 m and over still at the rule's ceiling of
+ * sixteen, where the cut saved nothing — since the knots' triangles are
  * gate 6's. They show 20–62 m² each, and the median part is 11.1 m over
- * forty-nine. 47 parts
- * and 10,124 triangles become 67 and 13,788; no part moved, no lamp's plan
- * changed, no plan grew, and the fit is the same 16.7179 across.
+ * forty-nine. 47 parts and 10,124 triangles become 67 and 13,788; no part
+ * moved, no lamp's plan changed, no plan grew, and the fit is the same
+ * 16.7179 across.
  *
  * HEIGHT (#960). The conn view stands a structure's y 0 at the 600 m working
  * depth, 132 m under the drawn surface (rosterModels.ts `standingY`, #958),
@@ -193,6 +199,7 @@ const chitin = pelagia.ink.deepChlorophyll();
 const spore = pelagia.ink.sporePod();
 const bio = pelagia.ink.bioLight(2.944720997756152);
 const steel = pelagia.ink.grownSteel();
+const ring = pelagia.ink.growthRidge();
 
 const root = new THREE.Group();
 root.name = 'bastion_pelagia';
@@ -204,11 +211,14 @@ const ARC_SCALE = [1, 0.9, 1.12];
 
 // The pressure dome: an orb of 6.2 stopped 0.56 of the way down, 0.88 tall
 // and 1.12 across, rolled 0.06 about the keel, on the rule's counts (the
-// file's were 18 × 10).
-const DOME_CUT = pelagia.grownDome(root, algae, {
+// file's were 18 × 10). Its zones follow one another athwart, as the owner's
+// frame has them, so the pod grown on its crown, banded fore and aft, reads
+// off it (#2280).
+const DOME_CUT = pelagia.grownDome(root, chitin, {
   name: 'pressure_dome',
   r: 6.2,
   down: 0.56,
+  athwart: true,
   cut,
   ...pelagia.verbatim(DOME, [0, 0, 0.06], [1, 0.88, 1.12]),
 });
@@ -225,7 +235,7 @@ const RINGS = [
   { t: 0.88, tube: 0.2 },
   { t: 1.12, tube: 0.16 },
 ];
-pelagia.domeRings(root, chitin, {
+pelagia.domeRings(root, ring, {
   cut,
   dome: { rows: DOME_CUT[1], down: 0.56 },
   centre: DOME,
@@ -236,7 +246,7 @@ pelagia.domeRings(root, chitin, {
   rings: RINGS,
 });
 
-// PANELS (#919): the rings knotted where they grew. Twenty knots of chitin
+// PANELS (#919): the rings knotted where they grew. Twenty knots of algae
 // on three of the four growth rings — five, seven and eight, none on the
 // third — each its own size and at a bearing of its own round the dome,
 // seated on its ring half its radius in (pelagia.mjs `grownNubs`). The
@@ -258,7 +268,7 @@ const onRing = (j, deg) => {
     DOME[2] + 1.1 * 1.12 * 6.2 * Math.sin(t) * Math.sin(a),
   ];
 };
-pelagia.grownNubs(root, chitin, {
+pelagia.grownNubs(root, algae, {
   name: 'ring_knot',
   on: RINGS.map((_, j) => `growth_ring_${j}`),
   cut,
@@ -292,7 +302,7 @@ pelagia.grownNubs(root, chitin, {
 // an opaque dome between its vertices is nothing the eye sees, and set out
 // by their sag (`domeArcs` `sag`) the ribs stood 0.7–2.3 m clear of the dome
 // and one ran into the crown bud (hull-reviewer, the first round).
-pelagia.domeArcs(root, chitin, {
+pelagia.domeArcs(root, ring, {
   name: 'reinforce_rib',
   cut,
   centre: DOME,
@@ -541,4 +551,4 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
   );
 holdCrown(root, CROWN, { tall: TALL });
-await exportGlb(root, 'bastion-pelagia.glb');
+await exportGlb(root, 'bastion-pelagia.glb', { trim: pelagia.TRIM_BASE });

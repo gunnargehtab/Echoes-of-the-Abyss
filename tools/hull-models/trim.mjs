@@ -107,22 +107,29 @@
  * between the two ways round falls on a facet edge and not down a
  * diagonal, on every laid model. Nothing on it
  * weathers, and `untagged` keeps the sheet off a cladding that is not
- * panelling (`layoutTrim`). The Commune's `grown` pattern (#1110) keeps
- * the bands and drops the plate altogether: a grown composite has no butt,
- * lap or rivet, so it draws growth increments along each strake — lines of
- * constant `v`, since the layout runs `v` along a round part's axis and
- * across a flat part's shorter extent, so the same line is a ring round a
- * pod or a stem and a vein along a leaf — each line jittered off its pitch,
- * wandering as it goes round, about one in four a heavier check, under a
- * faint mottle. Nothing on it is a joint, so a plate of the sheet is the
- * period of what varies along `u` — the wander and the mottle, a whole
- * number of cells each a plate — which is what closes a round part's
- * unroll at any whole number of plates, one included, and the wrap is two
- * of them.
+ * panelling (`layoutTrim`). The Commune's `grown` pattern (#1110, drawn
+ * again for #2280) keeps the bands and drops the plate altogether: a grown
+ * composite has no butt, lap or rivet, so it draws growth in zones along each
+ * strake, each palest at its lip and falling away behind it to a dark groove,
+ * the way a bracket fungus lays its year down. The layout runs `v` along a
+ * round part's axis and across a flat part's shorter extent, so a zone is a
+ * girdle round a pod or a stem, and a dome is banded fore and aft like the hull
+ * beside it (`levelLine`). Nothing on it is a joint, so a plate of the sheet is
+ * the period of what varies along `u` — the wander and the mottle, a whole
+ * number of cells each a plate — which is what closes a round part's unroll at
+ * any whole number of plates, one included, and the wrap is two of them.
+ *
+ * **A leaf brings its own layout.** A fin's veins run from its root to its tip
+ * and out to its margin, which no strake does, so a navy whose table has a
+ * `leaf` gives the upper half of its sheet to two leaves, and a script lays a
+ * fin's face on one of them corner by corner (`leafUv`) and hands it in with
+ * `keepLayout`. `layoutTrim` tags such a part and leaves its UV0 alone. One
+ * image still serves the navy, and one material wears both halves.
  */
 import * as THREE from 'three';
 import { occludes } from './glb.mjs';
 import { encodeGray } from './png.mjs';
+import { hash as scatter } from './surface.mjs';
 
 /** The sheet's channel: glTF TEXCOORD_0, three's `uv`. */
 export const TEXCOORD = 0;
@@ -144,6 +151,47 @@ const BANDS = [
   { rows: 4, share: 1 / 4 },
   { rows: 8, share: 1 / 2 },
 ];
+
+/**
+ * How far along a round part's skin a height on its axis stands, metres from its
+ * low end: the length of the least hull over the part's profile, `h` its corners'
+ * heights and `r` their distances off the axis. A cylinder's skin is as long as it
+ * is tall and a nose's is longer, so what a sheet draws every few metres up it is
+ * as wide where the skin turns over to the tip as where it runs straight. The hull
+ * and not the profile, since a hollow part has two walls at one height. Of corners at
+ * one height the farthest out is kept, whichever of them the last bit of a double puts
+ * first.
+ */
+function skinRun(h, r) {
+  const order = [...h.keys()].sort((a, b) => h[a] - h[b] || r[b] - r[a]);
+  const hull = [];
+  for (const k of order) {
+    const at = [h[k], r[k]];
+    if (hull.length && at[0] - hull.at(-1)[0] < 1e-6) {
+      if (at[1] <= hull.at(-1)[1]) continue;
+      hull.pop();
+    }
+    while (hull.length > 1) {
+      const [[x0, y0], [x1, y1]] = hull.slice(-2);
+      if ((x1 - x0) * (at[1] - y0) - (y1 - y0) * (at[0] - x0) < 0) break;
+      hull.pop();
+    }
+    hull.push(at);
+  }
+  const run = [0];
+  for (let i = 1; i < hull.length; i++)
+    run.push(run[i - 1] + Math.hypot(hull[i][0] - hull[i - 1][0], hull[i][1] - hull[i - 1][1]));
+  return {
+    length: run.at(-1),
+    at: (x) => {
+      let i = 1;
+      while (i < hull.length - 1 && hull[i][0] < x) i++;
+      if (hull.length < 2) return 0;
+      const t = (x - hull[i - 1][0]) / (hull[i][0] - hull[i - 1][0]);
+      return run[i - 1] + Math.min(1, Math.max(0, t)) * (run[i] - run[i - 1]);
+    },
+  };
+}
 
 /** Three's round constructors, by `geometry.type`; everything else is projected flat. */
 const ROUND = new Set([
@@ -218,14 +266,63 @@ const smoothstep = (a, b, x) => {
 
 const toSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
 
-/** The bands laid over a `size` sheet: `{ rows, v0, v1 }` each, v up the image. */
-export function bandsOf() {
+/** The share of a sheet's height its bands keep where its upper part is leaves: a leaf's `v` is over it. */
+export const UNDER_LEAVES = 1 / 2;
+/** Leaves on a sheet that has them, one over the other: two, so a pair need not wear one. */
+export const LEAVES = 2;
+
+/**
+ * The bands laid over a sheet: `{ rows, v0, v1 }` each, v up the image, over
+ * the whole of it or, on a sheet with leaves, its lower half.
+ */
+export function bandsOf(leaves = false) {
+  const height = leaves ? UNDER_LEAVES : 1;
   let v = 0;
   return BANDS.map((b) => {
-    const band = { rows: b.rows, v0: v, v1: v + b.share };
-    v += b.share;
+    const band = { rows: b.rows, v0: v, v1: v + b.share * height };
+    v = band.v1;
     return band;
   });
+}
+
+/**
+ * A place on leaf `which` of a sheet, as UV0: `s` its run, 0 at the root and 1
+ * at the tip, and `t` across it, -1 to 1 from margin to margin with the midrib
+ * at 0.
+ */
+export function leafUv(which, s, t) {
+  const tall = (1 - UNDER_LEAVES) / LEAVES;
+  return [s, UNDER_LEAVES + tall * (which + (t + 1) / 2)];
+}
+
+/** Geometries that carry a layout of their own, which `layoutTrim` leaves alone. */
+const placed = new WeakSet();
+
+/** Mark a geometry's `uv` as laid out by the script: a leaf's face, by `leafUv`. */
+export function keepLayout(geometry) {
+  placed.add(geometry);
+  return geometry;
+}
+
+/** Orbs whose zones follow one another athwart the keel on the grown sheet (`levelLine`). */
+const athwart = new WeakSet();
+
+/** Band an orb athwart, port to starboard, where the grown sheet's rule is fore and aft. */
+export function bandAthwart(geometry) {
+  athwart.add(geometry);
+  return geometry;
+}
+
+/**
+ * A leaf's rim: a whole part laid out on one point of a leaf's own margin, so
+ * whatever tells a leaf by its layout tells its rim by it too (the client leaves
+ * both level, packages/frontend/src/game/navySurface.ts).
+ */
+export function leafRim(geometry) {
+  const uv = geometry.getAttribute('uv');
+  const [u, v] = leafUv(0, 0, 1);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, u, v);
+  return keepLayout(geometry);
 }
 
 /**
@@ -233,8 +330,8 @@ export function bandsOf() {
  * drawing the pixels, which at sixteen samples a texel take a second and a
  * half that an export never looks at.
  */
-export function sheetLayout({ plateM = 12 } = {}) {
-  return { bands: bandsOf(), wrapM: PLATES * plateM };
+export function sheetLayout({ plateM = 12, leaf = null } = {}) {
+  return { bands: bandsOf(leaf !== null), wrapM: PLATES * plateM, leaves: leaf !== null };
 }
 
 /**
@@ -244,21 +341,85 @@ export function sheetLayout({ plateM = 12 } = {}) {
  * unroll closes; `seed` picks the field.
  */
 function valueNoise(xm, ym, cellM, cells, seed) {
-  const gx = xm / cellM;
-  const gy = ym / cellM;
+  return between(xm / cellM, ym / cellM, (i, j) => hash(seed, ((i % cells) + cells) % cells, j));
+}
+
+/** The value at a place on a lattice, eased between its cell's four corners, `at(i, j)` a corner's. */
+function between(gx, gy, at) {
   const ix = Math.floor(gx);
   const iy = Math.floor(gy);
   const sx = smoothstep(0, 1, gx - ix);
   const sy = smoothstep(0, 1, gy - iy);
-  const at = (i, j) => hash(seed, ((i % cells) + cells) % cells, j);
   const lo = at(ix, iy) + (at(ix + 1, iy) - at(ix, iy)) * sx;
   const hi = at(ix, iy + 1) + (at(ix + 1, iy + 1) - at(ix, iy + 1)) * sx;
   return lo + (hi - lo) * sy;
 }
 
 /**
- * Draw the sheet. `{ size, pixels, png, bands, wrapM, mean }`: `pixels`
+ * Where a band's zones end, foot to head, in metres of its strakes: each
+ * between 0.62 and 1.47 of `zoneM` on from the last by an integer hash, and
+ * the last on the band's own head. A jig spaces its rings evenly; a grown
+ * thing does not.
+ */
+function zoneStations(rows, strakeM, zoneM) {
+  const total = rows * strakeM;
+  const out = [0];
+  for (let i = 0, at = 0; at < total - 0.6 * zoneM; i++) {
+    at += zoneM * (0.62 + 0.85 * hash(rows, i, 41));
+    out.push(at);
+  }
+  out[out.length - 1] = total;
+  return out;
+}
+
+/** A soft ridge: 1 on its line, 0 from `half` off it. */
+const ridge = (d, half) => (d >= half ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * d) / half));
+
+/**
+ * One leaf's light at `s` of its run, 0 at the root, and `t` across it, -1 to
+ * 1 (`leafUv`). `runM` by `acrossM` is the leaf a metre is read on. A midrib
+ * runs root to tip and `laterals[which]` veins a side leave it, swept toward
+ * the tip and a half step apart between the sides, since a leaf alternates.
+ * Between two of them the ground climbs to the vein ahead of it, a net of
+ * veinlets crosses it, and the root lies in the shade of what it grew from.
+ *
+ * Its fields are drawn on surface.mjs's hash. This file's walks its integers
+ * in order, and the smooth ground of a leaf shows the comb that leaves.
+ */
+function leafShade(s, t, which, table) {
+  const { runM, acrossM, laterals, ground, climb, climbPow, shade, vein, net, mottle } = table;
+  const a = Math.abs(t);
+  const side = t < 0 ? 0 : 1;
+  const seed = 50 * which + 7 * side;
+  const field = (x, y, off) => between(x, y, (i, j) => scatter(seed + off, i + 64, j + 64));
+  const count = laterals[which];
+  // How far along the run a lateral left the midrib, the wander a hand's breadth.
+  const left = s - 0.19 * a - 0.07 * a * a + 0.036 * (field(s * 7, t * 3 + 9, 1) - 0.5);
+  const at = left * count + side / 2;
+  const cell = Math.floor(at);
+  const f = at - cell;
+  const strong = 0.55 + 0.45 * scatter(seed, cell + 40, 3);
+  let L = ground + climb * strong * f ** climbPow * (1 - 0.32 * a);
+  L *= 1 - shade * (1 - smoothstep(0.02, 0.32, s));
+  // Each vein thins as it goes out, the midrib as it nears the tip.
+  const off = (Math.min(f, 1 - f) / count) * runM;
+  const lateral = ridge(off, vein * (1 - 0.45 * a)) * (1 - 0.35 * a);
+  const wave = (a * 6 + 0.9 * field(s * 26, a * 4, 5)) % 1;
+  L += net * ridge(0.9 * (1 - 2 * Math.abs(wave - 0.5)), 0.42) * (1 - lateral);
+  const midrib = ridge((a * acrossM) / 2, vein * (1.12 - 0.75 * s));
+  L += (1 - L) * Math.max(0.8 * lateral, midrib);
+  return Math.max(0.02, L * (1 - mottle * field(s * 11, t * 5, 9)));
+}
+
+/**
+ * Draw the sheet. `{ size, width, pixels, png, bands, wrapM, mean }`: `pixels`
  * sRGB bytes, row 0 at v 0; `mean` the linear mean over the whole image.
+ *
+ * `size` is the texels up the sheet and `width` the texels along it, `size`
+ * again unless a navy says. What a sheet draws across its strakes wants the
+ * rows and what it draws along them the columns, so one that gives half its
+ * height to leaves is drawn twice as tall and half as wide, and costs a frame
+ * what a square one does.
  *
  * A seam is given one of two ways. `seamPx` and `weatherPx` are texels of a
  * 512 sheet, a seam both sides of the joint — but a texel is 4.7 cm along a
@@ -286,33 +447,29 @@ function valueNoise(xm, ym, cellM, cells, seed) {
  * and left it; four or fewer lay flat since #1124). The plate and tergite patterns do not
  * read the chamfer keys.
  *
- * The `grown` pattern (#1110) draws no joint on either axis. Each strake
- * carries `increments` growth lines along it, each sitting up to half of
- * `jitter` of its pitch either way off its station by an integer hash, so
- * no two strakes space theirs alike, and each wandering across the strake
- * by `wanderM` as it goes along, on a noise of `wanderCellM` cells, a
- * whole number of them a plate so the field repeats each plate, as the
- * mottle's do: a round part unrolls at whole plates and a one-plate part
- * spans half a wrap, so a field with the wrap's period met itself at the
- * unroll's seam half a field out of phase (the review's 51 levels down the
- * Reed's port beam). A straight line at a regular pitch reads as ruled
- * paper, and a segmented worm is what a lathe stacked from drums reads
- * as. A line
- * is `ringM` wide at `ring` of the light, and about one in `checkEvery` is
- * a heavier check, `checkM` at `check`, which is the mark that survives
- * the conn view's 3 px/m where the fine lines mipmap to a tone; both vary
- * a little in width and depth by the line, and both are held to a texel
- * across the strake as a lap's seam is. `tone` is keyed on the increment a
- * texel lies in rather than the strake, so the one step in tone falls on
- * a line and never on the strake's edge, and `mottle` in two octaves from
- * `mottleM` is the slow variation that reads at range. It reads none of
- * the plate's seam, lap, lip, weather, ramp, grime, rivet, arch, growth or
- * chamfer keys, and the other three patterns read none of these, so a
- * table that does not say `pattern: 'grown'` draws what it drew.
+ * The `grown` pattern (#1110, #2280) draws no joint on either axis. Down each
+ * band it lays growth zones about `zoneM` wide, no two alike (`zoneStations`),
+ * and a zone climbs from `groove` of the light at its foot to its lip by the
+ * power `climb` of the way up. Each lip stands up to `fade` short of full
+ * light by an integer hash, and a line `grooveM` wide under the last lip is
+ * darker still. Every lip wanders `wanderM` either way as it goes round, on a
+ * noise of `wanderCellM` cells and a finer one, so it is a grown edge and not a
+ * ruled one. Inside a zone fine increments dip by `fine` every `fineM`, and a
+ * `mottle` in two octaves from `mottleM` is the slow variation that reads at
+ * range. Every field repeats each plate and not each wrap: a round part unrolls
+ * at whole plates and a one-plate part spans half a wrap, so a field with the
+ * wrap's period met itself at the unroll's seam half a field out of phase (the
+ * #1110 review's 51 levels down the Reed's port beam). It reads none of the
+ * plate's seam, lap, lip, weather, tone, ramp, grime, rivet, arch, growth or
+ * chamfer keys, and the other three patterns read none of these.
+ *
+ * `leaf`, a table, draws `LEAVES` leaves over the sheet's upper half, root at
+ * `u` 0 and tip at `u` 1 (`leafShade`).
  */
 export function drawTrimSheet({
   pattern = 'plate',
   size = 512,
+  width = size,
   plateM = 12,
   strakeM = 6,
   seamPx = 3,
@@ -338,21 +495,22 @@ export function drawTrimSheet({
   archPx = 0,
   growth = 0,
   growthRings = 5,
-  increments = 4,
-  jitter = 0.6,
-  ringM = 0.15,
-  ring = 0.8,
-  checkM = 0.3,
-  check = 0.5,
-  checkEvery = 4,
+  zoneM = 6,
+  groove = 0.3,
+  climb = 1.5,
+  fade = 0.5,
+  grooveM = 0.6,
+  fineM = 1.5,
+  fine: fineDip = 0,
   wanderM = 0.5,
   wanderCellM = 4,
   mottle = 0,
-  mottleM = 8,
+  mottleM = 4,
+  leaf = null,
 } = {}) {
-  const bands = bandsOf();
-  const pixels = new Uint8Array(size * size);
-  const plateW = size / PLATES;
+  const bands = bandsOf(leaf !== null);
+  const pixels = new Uint8Array(width * size);
+  const plateW = width / PLATES;
   const wrapM = PLATES * plateM;
   // The seam and its weathering are given in texels of a 512 sheet, so a
   // sheet drawn smaller keeps the same plate.
@@ -360,14 +518,23 @@ export function drawTrimSheet({
   const weatherT = (weatherPx * size) / 512;
   // A metre seam is never thinner than a texel on either axis, or a band
   // would lose it between two texel centres.
-  const texU = wrapM / size;
+  const texU = wrapM / width;
   const seamU = Math.max(seamM, texU);
   // Grime's two octaves, each a whole number of cells a wrap so it tiles.
   const coarse = Math.max(1, Math.round(wrapM / grimeM));
   const fine = Math.max(1, Math.round((8 * wrapM) / (3 * grimeM)));
 
+  // The grown pattern's lips, a row a band, and the cells its wander takes a plate.
+  const zones = new Map(bands.map(({ rows }) => [rows, zoneStations(rows, strakeM, zoneM)]));
+  const cells = Math.max(1, Math.round(plateM / wanderCellM));
+
   /** The plate's light at (u, v), before the grain. */
   const shade = (u, v) => {
+    if (leaf && v >= UNDER_LEAVES) {
+      const at = ((v - UNDER_LEAVES) / (1 - UNDER_LEAVES)) * LEAVES;
+      const which = Math.min(LEAVES - 1, Math.floor(at));
+      return leafShade(u, 2 * (at - which) - 1, which, leaf);
+    }
     const bi = bands.findIndex((b) => v < b.v1);
     const band = bands[bi === -1 ? bands.length - 1 : bi];
     const span = (v - band.v0) / (band.v1 - band.v0);
@@ -375,73 +542,39 @@ export function drawTrimSheet({
     const t = span * band.rows - s;
     const strakeH = ((band.v1 - band.v0) * size) / band.rows;
     if (pattern === 'grown') {
-      // Growth increments along the strake (#1110): a line is named by its
-      // band, strake and index, and everything about it — its station off
-      // the pitch, its wander's field, whether it is a check, its width and
-      // depth — is hashed from that name, so a strake's lines never repeat
-      // its neighbour's and the draw is the same on every machine. The
-      // lines of the strakes either side are read too, since a line
-      // jittered and wandered toward the edge crosses it; past `reach` a
-      // line cannot touch the texel, so its wander is not computed, and it
-      // counts only as the increment the texel lies above.
-      // Every field that varies along u repeats each plate, not each wrap
-      // (#1110 review): a round part unrolls at whole plates, so a one-plate
-      // part spans half a wrap and its two unroll edges meet at u and
-      // u + ½, where a field with the wrap's period is half a field out of
-      // phase with itself — 51 levels in the eight-strake band, a row of
-      // dark diamonds down the Reed's port beam, one per ring. A whole
-      // number of cells a plate closes the lattice on every whole-plate
-      // unroll, odd or even, with `layoutMesh` untouched. At one cell a
-      // field is flat along u, so a navy's plate holds at least two of each.
-      const texV = strakeM / strakeH;
+      // The band is one growth, foot to head: a zone runs on over the edge of
+      // a strake, and what names it is its band and its place in the row.
+      const total = band.rows * strakeM;
+      const y = span * total;
       const xm = u * wrapM;
-      const tm = t * strakeM;
-      const pitch = strakeM / increments;
-      const cells = Math.max(1, Math.round(plateM / wanderCellM));
-      const reach = wanderM + 0.65 * Math.max(ringM, checkM);
-      let L = light;
-      let under = -Infinity;
-      let underId = null;
-      for (let ss = s - 1; ss <= s + 1; ss++) {
-        const k0 = ss < s ? Math.max(0, increments - 2) : 0;
-        const k1 = ss > s ? Math.min(1, increments - 1) : increments - 1;
-        for (let k = k0; k <= k1; k++) {
-          const id = [band.rows, ss, k];
-          const rest = (k + 0.5 + (hash(...id, 1) - 0.5) * jitter) * pitch + (ss - s) * strakeM;
-          const d0 = tm - rest;
-          if (Math.abs(d0) > reach) {
-            if (d0 > 0 && rest > under) {
-              under = rest;
-              underId = id;
-            }
-            continue;
-          }
-          const seed = 7 + 1000 * band.rows + 50 * (ss + 1) + k;
-          const y = rest + (valueNoise(xm, 0, plateM / cells, cells, seed) - 0.5) * 2 * wanderM;
-          const d = tm - y;
-          if (d > 0 && y > under) {
-            under = y;
-            underId = id;
-          }
-          const heavy = hash(...id, 2) < 1 / checkEvery;
-          const w = Math.max((heavy ? checkM : ringM) * (0.7 + 0.6 * hash(...id, 3)), texV);
-          if (Math.abs(d) < w / 2) {
-            const depth = Math.min(1, (heavy ? check : ring) * (0.9 + 0.2 * hash(...id, 4)));
-            L = Math.min(L, light * depth);
-          }
-        }
-      }
-      if (underId) L *= 1 - tone * hash(...underId, 5);
+      const lips = zones.get(band.rows);
+      const lip = (k) => {
+        const seed = 300 + 40 * band.rows + k;
+        const wide = valueNoise(xm, 0, plateM / cells, cells, seed);
+        const close = valueNoise(xm, 0, plateM / (3 * cells), 3 * cells, 900 + k);
+        return lips[k] + 2 * wanderM * (wide - 0.5 + 0.35 * (close - 0.5));
+      };
+      // The sheet's own ends are straight, since nothing stands past them.
+      const last = lips.length - 1;
+      let k = 0;
+      while (k < last - 1 && y >= lip(k + 1)) k++;
+      const foot = k === 0 ? 0 : lip(k);
+      const head = k === last - 1 ? total : lip(k + 1);
+      const up = Math.min(1, Math.max(0, (y - foot) / Math.max(0.2, head - foot)));
+      const strong = 1 - fade * hash(band.rows, k, 5);
+      let L = groove + (1 - groove) * strong * up ** climb;
+      const under = (y - foot) / grooveM;
+      if (k > 0 && under < 1) L = Math.min(L, groove * (0.5 + 0.5 * under));
+      L *= 1 - fineDip * (0.5 + 0.5 * Math.cos((2 * Math.PI * (y - foot)) / fineM)) ** 6;
       if (mottle) {
         const coarseN = Math.max(1, Math.round(plateM / mottleM));
-        const fineN = Math.max(1, Math.round((8 * plateM) / (3 * mottleM)));
-        const ym = (s + t) * strakeM;
+        const fineN = Math.max(1, Math.round((9 * plateM) / (4 * mottleM)));
         const n =
-          0.65 * valueNoise(xm, ym, plateM / coarseN, coarseN, 17) +
-          0.35 * valueNoise(xm, ym, plateM / fineN, fineN, 19);
-        L *= 1 - mottle * smoothstep(0.3, 0.8, n);
+          0.6 * valueNoise(xm, y, plateM / coarseN, coarseN, 17) +
+          0.4 * valueNoise(xm, y, plateM / fineN, fineN, 19);
+        L *= 1 - mottle * (1 - n);
       }
-      return L;
+      return L * light;
     }
     // A tergite overlaps across the shell, not in staggered rectangular
     // patches. The arch meets its neighbour at both strake edges; only
@@ -524,28 +657,30 @@ export function drawTrimSheet({
 
   let sum = 0;
   for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
+    for (let x = 0; x < width; x++) {
       // `samples` a side inside the texel, averaged in linear light, so a
       // rivet finer than a texel is drawn at its coverage (a metre seam is
       // held to a texel above, so it never is).
       let L = 0;
       for (let j = 0; j < samples; j++)
         for (let i = 0; i < samples; i++)
-          L += shade((x + (i + 0.5) / samples) / size, (y + (j + 0.5) / samples) / size);
+          L += shade((x + (i + 0.5) / samples) / width, (y + (j + 0.5) / samples) / size);
       L /= samples * samples;
-      L += grain * (hash(x, y) - 0.5);
+      // A leaf's ground is smooth between its veins, and takes no tooth.
+      if (!(leaf && y >= size * UNDER_LEAVES)) L += grain * (hash(x, y) - 0.5);
       L = Math.min(1, Math.max(0, L));
       sum += L;
-      pixels[y * size + x] = Math.round(255 * toSrgb(L));
+      pixels[y * width + x] = Math.round(255 * toSrgb(L));
     }
   }
   return {
     size,
+    width,
     pixels,
-    png: encodeGray(size, size, pixels),
+    png: encodeGray(width, size, pixels),
     bands,
     wrapM: PLATES * plateM,
-    mean: sum / (size * size),
+    mean: sum / (width * size),
   };
 }
 
@@ -632,6 +767,51 @@ function roundAxis(g) {
   return best;
 }
 
+/**
+ * The line an orb is ringed about on the grown sheet where its own axis stands up
+ * (#2280): `{ axis, up, centre }`, or null where it keeps its axis. A dome's pole faces
+ * the camera, and zones that ring it closed on it there in a star, their waves squeezed
+ * to saw teeth. Ringed about a level line fore and aft it is banded as the hull beside it
+ * is, with both its poles at its outline. They are on a dome's foot, so the line runs at
+ * the height of its widest corners and not through the middle of it.
+ *
+ * Fore and aft whichever way it is longer: the last husk of a row is broader than it is
+ * long, and would lie across its neighbours. A script may say athwart (`bandAthwart`). A
+ * spindle, an orb over a tenth taller than it is wide, keeps the axis it stands on. It is
+ * a tenth and not any, since a sphere cut eleven sides by five comes out 6 % taller than
+ * it is wide, and one cut sixteen by eight as tall as it is wide to the last bit of a
+ * double, which is not the same on every machine. The angle is measured from the crown for
+ * the same reason: `least` picks between two axes a level line has nothing along.
+ */
+function levelLine(g, own, pos, count) {
+  if (g.type !== 'SphereGeometry' || Math.abs(own.y) < SIDE) return null;
+  const up = own.y < 0 ? own.clone().negate() : own;
+  const axis = athwart.has(g) ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+  axis.addScaledVector(up, -axis.dot(up)).normalize();
+  const across = new THREE.Vector3().crossVectors(up, axis);
+  const v = new THREE.Vector3();
+  const span = (way, reach = null, over = 0) => {
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let k = 0; k < count; k++) {
+      v.fromArray(pos, k * 3);
+      if (reach && v.dot(reach) < over - 1e-6) continue;
+      lo = Math.min(lo, v.dot(way));
+      hi = Math.max(hi, v.dot(way));
+    }
+    return [lo, hi];
+  };
+  const [aft, fore] = span(axis);
+  const [port, starboard] = span(across);
+  const [foot, crown] = span(up);
+  if (crown - foot > 1.1 * Math.max(fore - aft, starboard - port)) return null;
+  const mid = ([lo, hi]) => (lo + hi) / 2;
+  const centre = new THREE.Vector3()
+    .addScaledVector(axis, mid([aft, fore]))
+    .addScaledVector(across, mid([port, starboard]))
+    .addScaledVector(up, mid(span(up, axis, fore)));
+  return { axis, up, centre };
+}
+
 /** The world axis least along `a`, as occlusion.mjs seeds a chart's basis. */
 function least(a) {
   const ax = Math.abs(a.x);
@@ -660,23 +840,27 @@ function least(a) {
  * turned lamp boxes move, which nothing samples — and for a box yawed 29° is
  * the box's own axes, since on the world plane it took its seams across its
  * own edges. A round part finds its own axis already and is not turned.
- * Returns
- * `{ parts, materials, flat, round, split, bands }`: `materials` the names
- * tagged, `flat` and `round` the triangles laid each way, `split` the
- * vertices added, `bands` how many faces took each band's rows.
+ * Returns `{ parts, materials, flat, round, own, split, bands }`: `materials`
+ * the names tagged, `flat` and `round` the triangles laid each way, `own`
+ * those a part brought laid (`keepLayout`), `split` the vertices added,
+ * `bands` how many faces took each band's rows.
  */
 export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirror = false } = {}) {
   if (!name) throw new Error("layoutTrim: the sheet needs a name (the navy's TRIM.name)");
   const bare = new Set(untagged);
   root.updateMatrixWorld(true);
-  const { bands, wrapM } = sheet;
+  const { bands } = sheet;
   const seen = new Set();
   const meshes = [];
   root.traverse((o) => {
     if (!o.isMesh) return;
     // A geometry two meshes share stands in two places, so the second gets
-    // its own copy, as occlusion.mjs gives it one.
-    if (seen.has(o.geometry)) o.geometry = o.geometry.clone();
+    // its own copy, as occlusion.mjs gives it one. One that brings its layout
+    // reads the same wherever it stands.
+    if (seen.has(o.geometry) && !placed.has(o.geometry)) {
+      const own = o.geometry.clone();
+      o.geometry = athwart.has(o.geometry) ? bandAthwart(own) : own;
+    }
     seen.add(o.geometry);
     meshes.push(o);
   });
@@ -687,12 +871,18 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
   let flat = 0;
   let round = 0;
   let split = 0;
+  let own = 0;
   for (const mesh of meshes) {
-    const stats = layoutMesh(mesh, bands, wrapM, strakeM, mirror);
-    flat += stats.flat;
-    round += stats.round;
-    split += stats.split;
-    for (const [rows, n] of stats.bands) used.set(rows, used.get(rows) + n);
+    if (placed.has(mesh.geometry)) {
+      const { index, attributes } = mesh.geometry;
+      own += (index ?? attributes.position).count / 3;
+    } else {
+      const stats = layoutMesh(mesh, sheet, strakeM, mirror);
+      flat += stats.flat;
+      round += stats.round;
+      split += stats.split;
+      for (const [rows, n] of stats.bands) used.set(rows, used.get(rows) + n);
+    }
     const m = mesh.material;
     const unlit = !m.emissive || m.emissive.getHex() === 0;
     const solid = occludes({
@@ -704,7 +894,7 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
       m.userData.trim = name;
     }
   }
-  return { parts: meshes.length, materials, flat, round, split, bands: used };
+  return { parts: meshes.length, materials, flat, round, own, split, bands: used };
 }
 
 /**
@@ -793,7 +983,9 @@ function extentsOf(pos, count) {
  * one facet add the same numbers the same way and agree to the bit; a
  * twin turned over adds them to rounding, and a sine sum under 1e-9 is
  * held to +0, so a facet centred on the cut closes toward +π on both twins
- * and every machine, not by the sign of a rounding error. A triangle with
+ * and every machine, not by the sign of a rounding error. The cosine's is
+ * held too: a facet square across the axis has no middle, and reads 0 and
+ * not a half turn. A triangle with
  * no coplanar neighbour — a cone's or a dome's apex — is its own facet.
  * Caps and anything not a side triangle are left at 0: nothing reads them.
  */
@@ -842,13 +1034,14 @@ function facetMids(pos, count, angle, normals, side) {
       cos += Math.cos(corners.get(k));
     }
     if (Math.abs(sin) < 1e-9) sin = 0;
+    if (Math.abs(cos) < 1e-9) cos = 0;
     const mid = Math.atan2(sin, cos);
     for (const t of facet) mids[t] = mid;
   }
   return mids;
 }
 
-function layoutMesh(mesh, bands, wrapM, strakeM, mirror) {
+function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   const g = mesh.geometry;
   const p = g.attributes.position;
   const idx = g.index;
@@ -923,15 +1116,23 @@ function layoutMesh(mesh, bands, wrapM, strakeM, mirror) {
   // and angle about it.
   let axis = null;
   let basis = null;
+  let centre = null;
   let height = null;
   let angle = null;
   let hMin = Infinity;
   let hMax = -Infinity;
   let rMax = 0;
+  let girth = 0;
   let plates = 1;
   let origin = 0;
+  let radius = null;
+  let local = 0;
+  let lying = null;
   if (isRound) {
-    axis = new THREE.Vector3().setFromMatrixColumn(m, roundAxis(g)).normalize();
+    local = roundAxis(g);
+    axis = new THREE.Vector3().setFromMatrixColumn(m, local).normalize();
+    lying = leaves ? levelLine(g, axis, pos, count) : null;
+    if (lying) axis = lying.axis;
     let u;
     // Under `mirror` a round part to one side of the keel is unrolled as its
     // starboard self (#1375): a port part's corners are turned over z → −z
@@ -967,17 +1168,16 @@ function layoutMesh(mesh, bands, wrapM, strakeM, mirror) {
       u.normalize();
       origin = 0.5 / PLATES;
     } else {
-      u = new THREE.Vector3().crossVectors(axis, least(axis)).normalize();
+      u = lying?.up ?? new THREE.Vector3().crossVectors(axis, least(axis)).normalize();
     }
     const w = new THREE.Vector3().crossVectors(axis, u);
     basis = [u, w];
-    const centre = new THREE.Vector3(
-      (min[0] + max[0]) / 2,
-      (min[1] + max[1]) / 2,
-      (min[2] + max[2]) / 2
-    );
+    centre =
+      lying?.centre ??
+      new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     height = new Float64Array(count);
     angle = new Float64Array(count);
+    radius = new Float64Array(count);
     const d = new THREE.Vector3();
     let rSum = 0;
     for (let k = 0; k < count; k++) {
@@ -989,32 +1189,62 @@ function layoutMesh(mesh, bands, wrapM, strakeM, mirror) {
       d.addScaledVector(axis, -h);
       const r = d.length();
       rSum += r;
+      radius[k] = r;
       if (r > rMax) rMax = r;
       angle[k] = Math.atan2(d.dot(w), d.dot(u));
     }
-    plates = Math.max(1, Math.round((2 * Math.PI * (rSum / count)) / (wrapM / PLATES)));
+    girth = 2 * Math.PI * (rSum / count);
+    plates = Math.max(1, Math.round(girth / (wrapM / PLATES)));
   }
+
+  // On the grown sheet a round part's ends are growth like the rest of it
+  // (#2280). `v` runs along the skin and not up the axis, so a zone is as wide on
+  // a blunt nose as on the flank behind it, and only a face cut square across the
+  // part is a cap: a nose turned over past `SIDE` was laid flat on a plate of its
+  // own, and showed a hard edge round it from ahead. A pole has no angle, so it
+  // takes the middle of the facet it closes.
+  const skin = axis && leaves ? skinRun(height, radius) : null;
+  // The bands stop at eight strakes, so on the Bastion's dome, 359 m long, a strake is over
+  // three times its nominal, and a wave of a nominal plate across it was a saw tooth. An
+  // orb's plate is stretched as its strake is, and a wave keeps its shape.
+  if (lying) {
+    const stretch = skin.length / (bandFor(bands, skin.length, strakeM).rows * strakeM);
+    plates = Math.max(1, Math.round(girth / ((wrapM / PLATES) * stretch)));
+  }
+  const square = (t) => {
+    if (lying) return false;
+    const at = [0, 1, 2].map((c) => p.getComponent(corner[t * 3 + c], local));
+    return Math.max(...at) - Math.min(...at) < 1e-6;
+  };
+  if (skin)
+    for (let k = 0; k < count; k++) {
+      if (radius[k] > 1e-6 * rMax) continue;
+      const [a, b] = [1, 2].map((n) => angle[k - (k % 3) + ((k + n) % 3)]);
+      angle[k] = Math.atan2(Math.sin(a) + Math.sin(b), Math.cos(a) + Math.cos(b));
+    }
 
   // Where each side triangle closes its angles toward, read once for the
   // part so the two triangles of one facet read the same (`facetMids`).
   let mids = null;
+  let side = null;
   if (axis) {
     const normals = [];
-    const side = new Uint8Array(count / 3);
+    side = new Uint8Array(count / 3);
     for (let t = 0; t < count / 3; t++) {
       const n = faceOf(t).clone();
       normals.push(n);
-      side[t] = Math.abs(n.dot(axis)) < SIDE ? 1 : 0;
+      side[t] = Math.abs(n.dot(axis)) < SIDE || (skin && !square(t)) ? 1 : 0;
     }
     mids = facetMids(pos, count, angle, normals, side);
   }
 
   for (let t = 0; t < count / 3; t++) {
     const n = faceOf(t);
-    if (axis && Math.abs(n.dot(axis)) < SIDE) {
+    if (side && side[t]) {
       // Unrolled: whole plates round the girth, strakes along the length.
       round++;
-      const band = bandFor(bands, hMax - hMin, strakeM);
+      const long = skin ? skin.length : hMax - hMin;
+      const band = bandFor(bands, long, strakeM);
       used.set(band.rows, used.get(band.rows) + 1);
       // A triangle across the unroll's cut is closed toward its facet's
       // middle (`facetMids`, #1447), so the plate the cut puts between the
@@ -1025,21 +1255,26 @@ function layoutMesh(mesh, bands, wrapM, strakeM, mirror) {
         let th = angle[k];
         if (th - mid > Math.PI) th -= 2 * Math.PI;
         else if (th - mid < -Math.PI) th += 2 * Math.PI;
+        const up = skin ? skin.at(height[k]) : height[k] - hMin;
         uv[k * 2] = (th / (2 * Math.PI)) * (plates / PLATES) + origin;
-        uv[k * 2 + 1] =
-          band.v0 + (hMax > hMin ? (height[k] - hMin) / (hMax - hMin) : 0.5) * (band.v1 - band.v0);
+        uv[k * 2 + 1] = band.v0 + (long > 0 ? up / long : 0.5) * (band.v1 - band.v0);
       }
       continue;
     }
     flat++;
     if (axis) {
-      // A cap, flat on the plane across the axis.
+      // A cap, flat on the plane across the axis, and measured from the world's
+      // origin rather than its part's centre: a cap off the keel runs on past its
+      // band. Bands fill most sheets, so it lands on other bands and reads as
+      // plate. Over the grown sheet's bands are its leaves (#2280), so there it is
+      // measured from the centre and stays where it was put.
       const band = bandFor(bands, 2 * rMax, strakeM);
       used.set(band.rows, used.get(band.rows) + 1);
       const d = new THREE.Vector3();
       for (let c = 0; c < 3; c++) {
         const k = t * 3 + c;
         d.set(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+        if (leaves) d.sub(centre);
         const s = d.dot(basis[0]);
         const w = d.dot(basis[1]);
         uv[k * 2] = (s + rMax) / wrapM;

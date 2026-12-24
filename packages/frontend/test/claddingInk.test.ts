@@ -40,7 +40,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Faction, UnitKind } from '@echoes/shared';
+import { Faction, TRIM_SHEET, UnitKind } from '@echoes/shared';
 import {
   GREY_FROM,
   GREY_TO,
@@ -271,7 +271,7 @@ describe('the lift of a pale finish', () => {
       assert.ok(at <= last + 1e-12, `rougher and brighter at ${roughness.toFixed(2)}`);
       last = at;
       assert.equal(paleLift(PALE_FROM, 0.4, roughness), 1);
-      // Pale growth is no metal: it hid nothing, and keeps its lift.
+      // What is no metal hid nothing, and keeps its lift.
       assert.equal(paleLift(0.821, 0.05, roughness), paleLift(0.821, 0.05, 0));
     }
   });
@@ -365,12 +365,13 @@ describe('the recolour of a navy', () => {
   });
 
   it('fades one name alike whatever else its hull carries', () => {
+    // Beside the spore token, which no cladding is authored in since #2280.
     const alone = recoloured({ algae_membrane: 0x1fa67a }, Faction.Pelagia);
-    const beside = recoloured({ algae_membrane: 0x1fa67a, spore_pod: 0xe8f0a3 }, Faction.Pelagia);
+    const beside = recoloured({ algae_membrane: 0x1fa67a, spore_pale: 0xe8f0a3 }, Faction.Pelagia);
     assert.ok(
       Math.abs(chroma(alone.get('algae_membrane')!) - chroma(beside.get('algae_membrane')!)) < 1e-6
     );
-    assert.ok(chroma(beside.get('spore_pod')!) < chroma(beside.get('algae_membrane')!) / 3);
+    assert.ok(chroma(beside.get('spore_pale')!) < chroma(beside.get('algae_membrane')!) / 3);
   });
 });
 
@@ -481,10 +482,10 @@ describe('the approved models against Block 2b', () => {
 
   it('reads every navy model', () => assert.ok(finishes.length > 400, `${finishes.length}`));
 
-  it('carries four pale claddings and none between the two numbers', () => {
+  it('carries three pale claddings and none between the two numbers', () => {
     const cladding = finishes.filter((f) => !f.lamp);
     const pale = new Set(cladding.filter((f) => f.authored >= PALE_TO).map((f) => f.name));
-    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'satin_alloy', 'spore_pod']);
+    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'satin_alloy']);
     const between = cladding.filter((f) => f.authored > PALE_FROM && f.authored < PALE_TO);
     assert.deepEqual(
       between.map((f) => `${f.file} ${f.name}`),
@@ -493,17 +494,18 @@ describe('the approved models against Block 2b', () => {
     );
   });
 
-  it("fades no navy's primary: hazard amber is the palest inked finish, under 0.55", () => {
+  it("fades no navy's primary: the Commune's bone is the palest inked finish, under 0.55", () => {
     // Block 2b's 0.70 row, palest first, each name at one value (rule 3).
     const inked = new Map<string, number>();
     for (const f of finishes) if (!f.lamp && f.authored < PALE_TO) inked.set(f.name, f.authored);
-    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 7);
+    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
     assert.deepEqual(
       palest.map(([name, authored]) => `${name} ${authored.toFixed(3)}`),
       [
+        'growth_ridge 0.539',
+        'spore_pod 0.539',
         'hazard_amber 0.510',
         'horn_pale 0.337',
-        'algae_hull 0.290',
         'algae_membrane 0.290',
         'alloy_dim 0.277',
         'iron_grey 0.232',
@@ -551,10 +553,11 @@ describe('the approved models against Block 2b', () => {
         'baffle_foam 0.274 0.45',
         'iron_grey 0.284 0.45',
         'alloy_dim 0.306 0.45',
+        'growth_ridge 0.332 0.45',
+        'spore_pod 0.332 0.45',
         'weld_steel 0.382 0.45',
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
-        'spore_pod 0.580 0.65',
         'brim_black 0.590 0.66',
         'shell_black 0.590 0.66',
         'trench_black 0.590 0.66',
@@ -562,7 +565,7 @@ describe('the approved models against Block 2b', () => {
         'satin_steel 0.607 0.68',
       ]
     );
-    // The four pale ones wear 0.20 by value, the lesser share.
+    // The three pale ones wear 0.20 by value, the lesser share.
     for (const f of rows.filter((f) => f.authored >= PALE_TO))
       assert.ok(Math.abs(inkShare(f.authored, f.saturation) - 0.2) < 1e-12, f.name);
     // The rows on the ease are dark: 0.026 linear luminance or under.
@@ -570,18 +573,13 @@ describe('the approved models against Block 2b', () => {
       assert.ok(f.authored <= 0.0265, `${f.name} at ${f.authored}`);
   });
 
-  it("greys no lamp's base, and no colour but a pale one: the rest start at 0.699", () => {
+  it("greys no lamp's base and no colour: the rest start at 0.699", () => {
     // Every lamp base and every cladding off the table above: none is under
     // 0.699, so 0.65 sits under them all.
     const rest = finishes.filter((f) => f.lamp || f.saturation >= GREY_FROM);
     const least = rest.reduce((a, b) => (b.saturation < a.saturation ? b : a));
     assert.ok(Math.abs(least.saturation - 0.699) < 5e-4, `${least.name} ${least.saturation}`);
     assert.ok(finishes.filter((f) => f.lamp).every((f) => f.saturation >= GREY_FROM));
-    // The one colour under 0.65 is the Commune's pod, a pale yellow: it is on
-    // the table, and its value holds it at 0.20.
-    const pod = finishes.find((f) => f.name === 'spore_pod')!;
-    assert.ok(pod.saturation < GREY_FROM && pod.authored >= PALE_TO);
-    assert.ok(Math.abs(inkShare(pod.authored, pod.saturation) - 0.2) < 1e-12);
   });
 
   it("draws every Directorate hull's shell at one level, for each carries the pale edge (#2248)", () => {
@@ -611,13 +609,46 @@ describe('the approved models against Block 2b', () => {
     assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
   });
 
+  it("draws every Commune model's skin at one level, for each carries the pale (#2280)", () => {
+    // By rank again: the rings and the seeds are what put the skin where it is.
+    const clad = finishes.filter((f) => f.file.endsWith('-pelagia.glb') && !f.lamp);
+    const pale = clad.filter((f) => ['growth_ridge', 'spore_pod'].includes(f.name));
+    const [{ authored: bone }] = pale as [Finish];
+    for (const f of pale) assert.equal(f.authored, bone, `${f.file} ${f.name}`);
+    assert.equal(new Set(pale.map((f) => f.file)).size, 28);
+    // The Veil's haze is a lamp on its own light, and the one base over the bone.
+    for (const f of clad)
+      if (!f.file.startsWith('spore-veil')) assert.equal(f.brightest, bone, f.file);
+    // Under where pale starts, so it stands on the register: no lift, and bone.
+    assert.ok(bone < PALE_FROM);
+    const drawn = (name: string, lift = 1): number => {
+      const { authored } = clad.find((f) => f.name === name)!;
+      return CLADDING_CEILING * (0.42 + (0.58 * authored) / bone) * lift;
+    };
+    assert.ok(Math.abs(drawn('growth_ridge') - 0.16) < 1e-9);
+    // And a skin under the zones by what they take back.
+    const { pelagia: lift } = TRIM_SHEET.LIFT;
+    assert.ok(Math.abs(drawn('chitin_hull', lift) - 0.1855) < 5e-4);
+    assert.ok(Math.abs(drawn('algae_membrane', lift) - 0.2224) < 5e-4);
+    assert.ok(Math.abs(drawn('deep_chlorophyll', lift) - 0.1323) < 5e-4);
+    assert.ok(Math.abs(drawn('algae_hull', lift) - 0.161) < 5e-4);
+  });
+
+  it('leaves no gloss and no metal on what the Commune grew', () => {
+    const clad = finishes.filter((f) => f.file.endsWith('-pelagia.glb') && !f.lamp);
+    const fitted = clad.filter((f) => f.metalness > 0);
+    assert.deepEqual([...new Set(fitted.map((f) => f.name))], ['grown_steel']);
+    for (const f of clad) assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name}: ${f.roughness}`);
+  });
+
   it('carries every pale cladding as the brightest finish on its model, polished at 0.24 or matte at 0.144', () => {
     const pale = finishes.filter((f) => !f.lamp && f.authored >= PALE_TO);
-    assert.ok(pale.length > 40, `${pale.length}`);
+    assert.ok(pale.length >= 27, `${pale.length}`);
     for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
     assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
     // Metal or not, and at one end of the roughness or the other: none sits on the ease.
     const metal = pale.filter((f) => f.metalness >= METAL_FROM);
+    assert.equal(metal.length, pale.length, 'pale growth is back on the lift');
     const matte = metal.filter((f) => f.roughness >= MATTE_TO);
     assert.ok(metal.every((f) => f.roughness <= MATTE_FROM || f.roughness >= MATTE_TO));
     assert.deepEqual([...new Set(matte.map((f) => f.name))], ['satin_alloy']);
@@ -714,6 +745,14 @@ describe("Block 2b's numbers, as SPEC", () => {
     });
   }
 
+  it("prints the lift under the Commune's sheet, TUNABLE until the owner accepts it", () => {
+    assert.deepEqual(printed("### The Commune's hull finish — in development (#2280)"), [
+      ['TRIM_SHEET.LIFT.pelagia', TRIM_SHEET.LIFT.pelagia],
+    ]);
+    // No other navy's sheet takes enough to be given back.
+    assert.deepEqual(Object.keys(TRIM_SHEET.LIFT), ['pelagia']);
+  });
+
   /** Every polish one navy's models carry a cladding at, as the doc prints it. */
   const worn = (navy: string, name: string): string[] => [
     ...new Set(
@@ -734,19 +773,34 @@ describe("Block 2b's numbers, as SPEC", () => {
     }
   });
 
+  /** Each `name | base colour | polish` row, against what the navy's models carry. */
+  const holds = (navy: string, rows: string[][]) => {
+    for (const [name, base, polish] of rows) {
+      assert.deepEqual(worn(navy, name!), [polish], name);
+      const { r, g, b } = new Color(base);
+      const { authored } = finishes.find(
+        (f) => f.name === name && f.file.endsWith(`-${navy}.glb`)
+      )!;
+      assert.ok(Math.abs(authored - linearLuminance(r, g, b)) < 1e-3, `${name} at ${authored}`);
+    }
+  };
+
   it("prints the Directorate's four hull finishes as the models carry them", () => {
     const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| On a hull |');
     assert.deepEqual(
       rows.map(([name]) => name),
       ['shell_violet', 'shell_black', 'horn_pale', 'weld_steel']
     );
-    for (const [name, base, polish] of rows) {
-      assert.deepEqual(worn('directorate', name!), [polish], name);
-      const { r, g, b } = new Color(base);
-      const { authored } = finishes.find(
-        (f) => f.name === name && f.file.endsWith('-directorate.glb')
-      )!;
-      assert.ok(Math.abs(authored - linearLuminance(r, g, b)) < 1e-3, `${name} at ${authored}`);
-    }
+    holds('directorate', rows);
+  });
+
+  it("prints the Commune's ten finishes, every cladding its models carry", () => {
+    const rows = table("### The Commune's hull finish — in development (#2280)", '| Finish |');
+    const clad = finishes.filter((f) => !f.lamp && f.file.endsWith('-pelagia.glb'));
+    assert.deepEqual(
+      rows.map(([name]) => name).sort(),
+      [...new Set(clad.map((f) => f.name))].sort()
+    );
+    holds('pelagia', rows);
   });
 });

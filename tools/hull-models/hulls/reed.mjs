@@ -120,27 +120,27 @@
  *   forward shows the chart nothing and the conn view's 55° is where a
  *   loaded hardpoint reads. #2067 left the stem forward of x 20.2 as it
  *   was, so neither hardpoint nor the bow mark moved.
- * - **The fluke lies flat, and forks.** `drive_fluke`, one membrane paddle
- *   across the keel on `driveFluke`: 7.2 m long, from its root at x −27.8
- *   to the stern, 8.25 m across, from z −4.62 to 3.62, and 0.8 m through.
- *   The port lobe is the wider and ends on the stern; the starboard lobe
- *   is the shorter, ending 0.27 m forward of it. The notch between them
- *   closes at x −32.98, 2.0 m in from the stern and 0.38 m to starboard of
- *   the keel. At x −28 the paddle is 1.00 m across on a peduncle 1.29 m
- *   wide, and its root is buried: every vertex of the root's two corners
- *   lies under the peduncle's facets, the four on the paddle's two faces
- *   by 0.045 m and the four on its waist by 0.18 to 0.19, or the script throws
- *   under 0.03 (`driveFluke` `rooted`). The faces are 0.50 m across at
- *   the root. They were 0.70 until #2133, and their corners, on the
- *   faces where the skin has fallen away from the crown, stood 5 mm out
- *   of it; the script then asked only about the mid-plane. The stem runs
- *   on into the blade: its crown stands over the paddle's top face for
- *   the first 1.7 m, as a midrib, its last 3 m are under the face, and it
- *   ends 0.5 m forward of the notch. 4.9 m of bare stem lie between the
- *   port leaf's tip and the root. At the chart's floor, 0.52 px a metre,
- *   the fluke is a wedge four pixels across at its widest and its fork
- *   opens at three of eight grid offsets tried: a notch 2 m deep is one
- *   floor pixel.
+ * - **The fluke lies flat, and forks.** `drive_fluke`, one paddle across
+ *   the keel on `driveFluke`, a pale plate with a veined leaf let into its
+ *   top face: 7.2 m long, from its root at x −27.8 to the stern, 8.25 m
+ *   across, from z −4.62 to 3.62, and 0.8 m through. The port lobe is the
+ *   wider and ends on the stern; the starboard lobe is the shorter, ending
+ *   0.27 m forward of it. The notch between them closes at x −32.98, 2.0 m
+ *   in from the stern and 0.38 m to starboard of the keel. At x −28 the
+ *   paddle is 1.00 m across on a peduncle 1.29 m wide, and its root is
+ *   buried: every vertex of the root's two corners lies under the
+ *   peduncle's facets, the four on the paddle's two faces by 0.045 m and
+ *   the four on its waist by 0.18 to 0.19, or the script throws under 0.03
+ *   (`driveFluke` `rooted`). The faces are 0.50 m across at the root. They
+ *   were 0.70 until #2133, and their corners, on the faces where the skin
+ *   has fallen away from the crown, stood 5 mm out of it; the script then
+ *   asked only about the mid-plane. The stem runs on into the blade: its
+ *   crown stands over the paddle's top face for the first 1.7 m, as a
+ *   midrib, its last 3 m are under the face, and it ends 0.5 m forward of
+ *   the notch. 4.9 m of bare stem lie between the port leaf's tip and the
+ *   root. At the chart's floor, 0.52 px a metre, the fluke is a wedge four
+ *   pixels across at its widest and its fork opens at three of eight grid
+ *   offsets tried: a notch 2 m deep is one floor pixel.
  * - **The vein, dark, node to node.** "Under way a dim vein along the stem
  *   from node to node" is a later band, so it is built and clad in
  *   `bio_vein_unlit` (docs/models-plan.md §3.2 rule 2; the Weaver's and the
@@ -167,19 +167,19 @@
  *   hull of the same length.
  *
  * The light, measured (`lightAudit`, printed on export): nav_bow 0.75 m²,
- * nav_tail 0.75 — 1.5 m² facing up, nothing hidden, on a plan of 408 m²
- * by glb.mjs `topDown`. The
- * bake at E(12) = 1.06 reads raw E 2.59 → calibrated 1.06 at a gain of
- * ×0.408: 26× above the ×1/64 floor docs/models-plan.md §3.2 warns the
- * quiet end about and 157× under the ×64 ceiling, with no lamp but the two
- * marks. Before #2067 the same bake read raw E 2.85 at ×0.372 on a 388 m²
- * plan. E is per pixel of plan, and the flat fluke shows 31 m² from above
- * where the one on edge showed 13, which is about half the fall: the
- * bake's mask grew 4.9 %, from 6,571 to 6,890 px. The rest is the tail
- * mark, which lights 15 map pixels at its new seat where it lit 16.
- * 16 parts, 2,058 triangles, six materials, bounds by the vertices x ±35,
- * y −2.2..2.3, z −8.4..10.0; the 18.4 m of beam is the two leaves and the
- * 4.5 m of height is the forward ring, with the vein over its crest.
+ * nav_tail 0.75 — 1.5 m² facing up, nothing hidden, on a plan of 408 m² by
+ * glb.mjs `topDown`. The bake at E(12) = 1.06 reads raw E 2.59 →
+ * calibrated 1.06 at a gain of ×0.408: 26× above the ×1/64 floor
+ * docs/models-plan.md §3.2 warns the quiet end about and 157× under the
+ * ×64 ceiling, with no lamp but the two marks. Before #2067 the same bake
+ * read raw E 2.85 at ×0.372 on a 388 m² plan. E is per pixel of plan, and
+ * the flat fluke shows 31 m² from above where the one on edge showed 13,
+ * which is about half the fall: the bake's mask grew 4.9 %, from 6,571 to
+ * 6,890 px. The rest is the tail mark, which lights 15 map pixels at its
+ * new seat where it lit 16. 19 parts, 2,296 triangles, six materials,
+ * bounds by the vertices x ±35, y −2.2..2.3, z −8.4..10.0; the 18.4 m of
+ * beam is the two leaves and the 4.5 m of height is the forward ring, with
+ * the vein over its crest.
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
@@ -190,40 +190,27 @@
  * where they were ten, ten and eight; the vein stays five, the floor. 16
  * parts and 2,448 triangles became 16 and 2,046; #2067's 2,058 are one
  * more station on the stem, 20 triangles, and a fluke of sixteen points
- * where it had seventeen, 8 fewer.
+ * where it had seventeen, 8 fewer. With a leaf let into each `leaf_blade`
+ * and the fluke (#2280) it is 19 and 2,296.
  *
- * TRIM (#1110). The first Commune hull laid out on the navy's trim sheet:
- * `exportGlb`'s `trim` takes the Commune's grown skin (factions/pelagia.mjs
- * `TRIM`, the `grown` pattern) and trim.mjs lays every part's UV0 in
- * metres before the export. The stem, its two rings, the nose, the nodes
- * and their lips and seeds unroll — v along each one's axis, so the
- * sheet's lines are rings round them, and each at one plate of the
- * sheet's 16 m, half a wrap, which the pattern closes on itself since
- * everything on it that varies along u repeats a plate (the review found
- * the first draw's fields, a wrap long, meeting half out of phase down the
- * port beam) — the two leaves lie flat with their lines along the span,
- * the fluke flat with its lines across the keel, lobe to lobe, since its
- * 8.25 m across is the longer of its extents against 7.2 along x, and the
- * vein, a `TubeGeometry` that trim.mjs does not count as round, is laid
- * flat too, 400 of the flat faces, and left bare: 1,141 faces flat and 917
- * unrolled, 1,578 on the one-strake band, none on two or four and 480 on
- * eight, which is the stem's 60.5 m (`PROFILE`, x −32.5 to 28) at 7.56 m a
- * strake and 1.89 m an increment.
- * 261 vertices split, no vertex moved, and four materials tagged —
- * `chitin_hull`, `growth_ridge`, `algae_membrane`, `spore_pod` — with
- * `bio_vein_unlit` laid out and left bare, since the table's `untagged`
- * names it: the vein is a lamp's base worn dark, not skin. The marks are
- * lamps and never tagged. As #1110 landed it the file went from 122,148 to
- * 132,652 bytes, the split vertices and the glTF JSON naming them and the
- * tags, with its parts, triangles, bounds and outline what they had been.
- * #2067 found it at 127,580 bytes, laying 1,149 faces flat and 897
- * unrolled and splitting 260 vertices, with 90 faces on the two-strake
- * band, all of them the fluke's, on edge and 10.9 m across its strakes;
- * with the fluke flat the file is 127,348 bytes. The two rings
- * above stay the hull's only geometry rings; the sheet's checks, a dark
- * 0.5 m line about one increment in four, read between the nodes as growth
- * marks on the stem's skin, the owner's call so the sheet reads at the
- * conn view, and add no part.
+ * TRIM (#1110, #2280). The first Commune hull laid out on the navy's trim
+ * sheet, and since #2280 one of twenty. `exportGlb`'s `trim` takes the
+ * Commune's grown skin (factions/pelagia.mjs `TRIM`, the `grown` pattern)
+ * and trim.mjs lays every part's UV0 in metres before the export. The stem,
+ * its two rings, the nose, the nodes and their lips and seeds unroll — v
+ * along each one's axis, so the sheet's growth zones are rings round them,
+ * and each at one plate of the sheet's 16 m, half a wrap, which the pattern
+ * closes on itself since everything on it that varies along u repeats a
+ * plate. The two leaves and the fluke lay their own (`leafRim`, `leafUv`),
+ * 864 faces: the face on one of the sheet's two leaves, root to tip, and
+ * the rim on the pale clear of both. The vein, a `TubeGeometry` that
+ * trim.mjs does not count as round, is laid flat. 952 of the other faces
+ * are on the one-strake band and 480 on eight, which is the stem's 60.5 m
+ * (`PROFILE`, x −32.5 to 28) at 7.56 m a strake. Two materials are tagged,
+ * `chitin_hull` and `algae_membrane`; `growth_ridge`, `spore_pod` and
+ * `bio_vein_unlit` are bare, since the table's `untagged` names them, and
+ * the marks are lamps and never tagged. The two rings stay the hull's only
+ * geometry rings.
  *
  * The outline is cut from the GLB (`tools/hull-maps/outlines.mjs`,
  * hullOutlines.generated.ts), nineteen vertices where the fluke on edge
@@ -518,13 +505,17 @@ const FLUKE = [
 // under the peduncle's skin, or the script throws (`driveFluke` `rooted`).
 // The faces' corners are the ones to ask: the skin is lowest over them.
 const ROOT_UNDER = 0.03;
-pelagia.driveFluke(root, membrane, {
-  y: 0,
-  t: FLUKE_T,
-  bevel: BEVEL,
-  outline: FLUKE,
-  rooted: { inside: underStem, by: ROOT_UNDER },
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    y: 0,
+    t: FLUKE_T,
+    bevel: BEVEL,
+    outline: FLUKE,
+    rooted: { inside: underStem, by: ROOT_UNDER },
+  }
+);
 
 // The node-to-node vein, dark: under way only, so clad in the vein's unlit
 // finish. It runs crest to crest and leaves the crown line to the bow mark.

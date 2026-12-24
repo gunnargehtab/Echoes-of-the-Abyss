@@ -60,13 +60,13 @@
  * limbs, and the rack as seven cups on the shield's back. On main at
  * 3a0f7921 the law's measure read no accent on it, two parts a side
  * standing clear, its nearest plan the Consortium's Thurible and its
- * nearest Commune kin the Sower. The block did not move;
- * every number below is a shape decision, and the two lists at the foot
- * name them. BUILT, not ported. Metre-true at 105 m along +X, the hull
- * axis at y = 0: the body's own points are the bow at +52.5 and the
- * stern at −52.5, 65.00 m across the pods' outer margins and 24.17 m
- * from the keel's lowest ring to the highest thorn's point. 55 parts,
- * 4,906 triangles, three materials: `chitin_hull`, `growth_ridge` and
+ * nearest Commune kin the Sower. The block did not move; every number
+ * below is a shape decision, and the two lists at the foot name them.
+ * BUILT, not ported. Metre-true at 105 m along +X, the hull axis at
+ * y = 0: the body's own points are the bow at +52.5 and the stern at
+ * −52.5, 65.00 m across the pods' outer margins and 24.17 m from the
+ * keel's lowest ring to the highest thorn's point. 55 parts, 5,152
+ * triangles, three materials: `chitin_hull`, `growth_ridge` and
  * `bio_light`.
  *
  * Every figure here was read off the built file on 4 December 2026, after
@@ -495,12 +495,13 @@
  * WHAT THE BLOCK DID NOT SAY, and the script decided:
  *
  * - **The rostrum and the telson are the body's points.**
- * - **The lids are ridge, not membrane.** Main's lids and the first
- *   build's were `algae_membrane`, the navy's pale skin. Lying face up
- *   they would be seven pale tabs in two rows on a hull whose every
- *   other part is dark, and the block has "the cells dark". In ridge
- *   they are a step off the pod's chitin, and `algae_membrane` leaves
- *   the file.
+ * - **The lids are ridge, not membrane**, and since #2280 the navy's
+ *   ridge is bone. Main's lids and the first build's were
+ *   `algae_membrane`, the palest cladding the navy then had, and ridge
+ *   was taken so that they would not lie face up as seven pale tabs in
+ *   two rows. They do now, each on a pale cup, by the owner's pick of the
+ *   whole navy's look. "The cells dark" in the block is a cell without a
+ *   lamp (docs/models-plan.md §3.2, rule 4), and none has one.
  * - **No hinge part.** The build before this one set a knuckle of ridge
  *   on each cup's after lip, `cell_*_node`. On that build's file, at
  *   32d9de64, each was the topmost part over 0.06 m² of the 0.45 m² it
@@ -530,22 +531,23 @@
  *   lying back where they were 5.9 by 5.3 m standing. The back carries
  *   six thorns where the rack left it none.
  * - **What it cost, declared.** 55 parts where there were 111 and 4,906
- *   triangles where there were 5,510. The baked map is 420 by 260 px
- *   where it was 420 by 261, and the plan 2,817 m² where it was 3,141 m²,
- *   counted on the baked albedo's alpha at 128 of 255 and over. The model
- *   is 24.17 m from keel to top where it was 31.93 m, and the mean of the
- *   rim wash term, 0.55 (1 − h)³ (packages/frontend/src/game/bake.ts), is
- *   0.027 where it was 0.041. This variant carries no generated outline:
- *   the kind's is cut from the Directorate's file. It has no membrane
- *   part, so no blade to the client's High surface, as none of main's
- *   seven lids was.
+ *   triangles where there were 5,510 (55 and 5,152 now). The baked map is
+ *   420 by 260 px where it was 420 by 261, and the plan 2,817 m² where it
+ *   was 3,141 m², counted on the baked albedo's alpha at 128 of 255 and
+ *   over. The model is 24.17 m from keel to top where it was 31.93 m, and
+ *   the mean of the rim wash term, 0.55 (1 − h)³
+ *   (packages/frontend/src/game/bake.ts), is 0.027 where it was 0.041.
+ *   This variant carries no generated outline: the kind's is cut from the
+ *   Directorate's file.
  *
- * THE VALUE. None of the plan is brighter than a linear luminance of
- * 0.1 on the baked albedo, where 0.015 of main's was, 47 m² of 3,141:
- * the lids' edges were what was pale, and the lids are ridge. The
+ * THE VALUE. 0.15 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo since #2280, where none was: the seven lids and
+ * their cups, the rings, the thorns and the keel's own are bone. The
  * checklist's fourth question (docs/asset-prompts-3d.md "Consistency
- * checklist"), "Would it still read as a black shape against black
- * water when running silent?", is answered by that count.
+ * checklist"), "Would it still read as a black shape against black water
+ * when running silent?", is asked of the game's frame, where bone stands
+ * at 0.16 and a skin under its sheet averages 0.07 (rosterModels.ts
+ * `recolor`).
  *
  * THE LIGHT. SIG 16 is the glow table's second band, "Dim accent-colour
  * running lights along the hull line", and the block's "rows of
@@ -871,4 +873,4 @@ const LAMP = { at: 0.66, r: 0.8, squash: 0.55 };
 
 // Built in metres from the start; this guards the length and centres it.
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'thurible-pelagia.glb');
+await exportGlb(root, 'thurible-pelagia.glb', { trim: pelagia.TRIM });

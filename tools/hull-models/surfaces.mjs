@@ -18,16 +18,19 @@
  * beside the images as a generated module rather than typed a second time.
  * check.mjs redraws every surface and holds both to the draw.
  *
- * A pattern that draws along `v` 0 has a second image, `<navy>-<material>-abeam.png`,
- * for a face that looks abeam (surface.mjs `ABEAM`, #1844), and its mean is
- * written with the first's. A row's `blade` is not drawn at all: it is what
- * the navy calls a blade of that material, and it is carried across so the
- * client can find one by its shape (navySurface.ts `bladeFrame`). Nor is its
- * `mirror`, which has the client turn the image over to port of the keel, for
- * a pattern whose lines lean (#2255). A row's `also` names other materials of
- * the navy that wear the same image: the Directorate's two shells are one skin
- * in two colours (#2248), and a second copy of the image would be a second
- * download and a second texture.
+ * A pattern that draws along `v` 0 has a second image,
+ * `<navy>-<material>-abeam.png`, for a face that looks abeam (surface.mjs
+ * `ABEAM`, #1844), and its mean is written with the first's. Three things a
+ * row says are not drawn at all, and are carried across for the client.
+ * `mirror` has it turn the image over to port of the keel, for a pattern whose
+ * lines lean (#2255). `leaves` has it leave a leaf level, its face, whose
+ * veins the trim sheet draws, and its rim. What crosses is the `v` a leaf is
+ * laid out over (trim.mjs `UNDER_LEAVES`, #2280). `pigment` has the finish
+ * pale with the height, and is the two heights and what the ink is multiplied
+ * by at each (#2280). A row's `also` names other materials of the navy that
+ * wear the same image: the Directorate's two shells are one skin in two
+ * colours (#2248), and a second copy of the image would be a second download
+ * and a second texture.
  *
  * A navy's `SURFACE` may name `edges` too: the ground edge a material wears
  * along its own creases (packages/frontend/src/game/groundEdge.ts), which is
@@ -38,6 +41,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import prettier from 'prettier';
 import { SURFACE_DIR, drawSurface } from './surface.mjs';
+import { UNDER_LEAVES } from './trim.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const repo = resolve(here, '../..');
@@ -76,8 +80,8 @@ export async function drawAll() {
     for (const [material, table] of Object.entries(surface.materials)) {
       const name = surfaceName(navy, material);
       const { abeam, ...drawn } = drawSurface(table);
-      const { blade = null, mirror = false, also = [] } = table;
-      rows.push({ name, navy, material, drawn, blade, mirror, also });
+      const { mirror = false, leaves = false, pigment = null, also = [] } = table;
+      rows.push({ name, navy, material, drawn, mirror, leaves, pigment, also });
       if (abeam !== null)
         rows.push({
           name: abeamName(name),
@@ -93,7 +97,8 @@ export async function drawAll() {
 /** The generated module's text for the rows `drawAll` returns. */
 export async function renderSource(rows) {
   const navies = new Map();
-  for (const { name, navy, material, drawn, blade, mirror, also = [], abeamOf } of rows) {
+  for (const row of rows) {
+    const { name, navy, material, drawn, mirror, leaves, pigment, also = [], abeamOf } = row;
     if (abeamOf !== undefined) continue;
     if (!navies.has(navy)) navies.set(navy, []);
     const abeam = rows.find((row) => row.abeamOf === name);
@@ -101,8 +106,12 @@ export async function renderSource(rows) {
       `tileM: ${drawn.tileM}, slope: ${drawn.slope}, ` +
       `reliefM: ${drawn.reliefM.toFixed(4)}, mean: ${drawn.mean.toFixed(4)}` +
       (abeam ? `, abeamMean: ${abeam.drawn.mean.toFixed(4)}` : '') +
-      (blade ? `, blade: { thick: ${blade.thick}, long: ${blade.long} }` : '') +
-      (mirror ? ', mirror: true' : '');
+      (mirror ? ', mirror: true' : '') +
+      (leaves ? `, leafV: ${UNDER_LEAVES}` : '') +
+      (pigment
+        ? `, pigment: { fromM: ${pigment.fromM}, toM: ${pigment.toM}, ` +
+          `ground: ${pigment.ground}, vein: ${pigment.vein} }`
+        : '');
     navies
       .get(navy)
       .push(
@@ -131,11 +140,14 @@ export async function renderSource(rows) {
  *
  * \`abeamMean\` is there when the pattern drew a second image for a face
  * that looks abeam, \`<navy>-<material>-abeam.png\`, and is that image's
- * mean on the first one's scale (#1844). \`blade\` is there when a blade of
- * the material reads its image in a frame of its own: a part at most
- * \`thick\` of its depth through and at least \`long\` depths long.
+ * mean on the first one's scale (#1844).
  * \`mirror\` is there when the pattern leans, and port reads starboard's
  * image turned over (#2255).
+ * \`leafV\` is there when a part laid out over that \`v\` is a leaf, and reads
+ * no relief: its veins are the navy's trim sheet's (#2280).
+ * \`pigment\` is there when the finish pales with the height: the ink is
+ * multiplied by \`ground\` up to \`fromM\` metres over the image's mean and
+ * by \`vein\` from \`toM\` (#2280).
  * \`image\` is there when the material wears another's image, and names it
  * (#2248).
  */
@@ -145,8 +157,14 @@ export interface NavySurfaceScale {
   readonly reliefM: number;
   readonly mean: number;
   readonly abeamMean?: number;
-  readonly blade?: { readonly thick: number; readonly long: number };
   readonly mirror?: true;
+  readonly leafV?: number;
+  readonly pigment?: {
+    readonly fromM: number;
+    readonly toM: number;
+    readonly ground: number;
+    readonly vein: number;
+  };
   readonly image?: string;
 }
 

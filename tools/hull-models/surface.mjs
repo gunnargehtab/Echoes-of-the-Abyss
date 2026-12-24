@@ -243,12 +243,10 @@ const PATTERNS = {
   },
 
   /**
-   * A fin's rays and the web between them. `rays` a tile at constant `u`,
-   * which is root to tip on a fin that stands square off the keel, each
-   * wandering `wanderM`; the web is `webs` fine lines a tile crossing them.
-   * A blade reads the tile in its own frame, `u` across it, so the same
-   * lines run along a raked one (the table's `blade`, which nothing here
-   * draws).
+   * A membrane's rays and the web between them. `rays` a tile at constant `u`,
+   * so a ray is a ring round a body, each wandering `wanderM`; the web is `webs`
+   * fine lines a tile crossing them. No fin wears it: a leaf's veins are the trim
+   * sheet's (the table's `leaves`, which nothing here draws).
    */
   rayed(t) {
     const pitch = t.tileM / t.rays;

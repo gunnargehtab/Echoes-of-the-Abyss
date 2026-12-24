@@ -18,10 +18,11 @@
  *
  * Two things are the navy's rules made load-bearing here rather than decorative:
  *
- * - **Beam is body.** The 54 m of beam is the bed itself — one membrane plate,
- *   no wing anywhere on the hull. It is also why the bed's margin is bevelled:
- *   a hard rim on the largest flat surface in the game reads as sheet metal,
- *   and this navy is grown.
+ * - **Beam is body.** The 54 m of beam is the bed itself — one plate, its
+ *   margin pale and the rest of its top one veined leaf (#2280), and no
+ *   wing anywhere on the hull. It is also why the bed's margin is bevelled:
+ *   a hard rim on the largest flat surface in the game reads as sheet
+ *   metal, and this navy is grown.
  * - **Light is a vein.** Fifteen lit parts and every one of them is a strip on
  *   an upward face — seven rib veins, six margin lights, one on the stem, and
  *   the single bud at the node. Nothing on this hull points a lamp at anything.
@@ -52,32 +53,32 @@
  * and from there its trailing edge runs on to the stern and its leading
  * edge turns 13° outboard, the two closing on a round tip. By the corners
  * drawn it is 4.7 m across where it is fullest, 7 m off the keel, and
- * narrows from there to the tip, where the port lobe is 3.8 m across
- * from root to tip. It reaches 14.1 m off the keel where `caudal_p`
- * reaches 8.5 m, 5.6 m further, which is 2.8 px at the floor
- * (0.5 px/m). The stern, the length and the box are as they were, and
- * the mirror reads 0.98 (`node tools/hull-models/plans.mjs`, off the
- * baked map). The nearest plan is the Bower's, a hull a player fields,
- * then the Harvester's (the dormant Commune Thurible's was second until
- * #2028 redrew it); of another navy's, the Consortium's Tender's since
- * #2030 redrew it (its Bulwark's before, and its dormant Thurible's led
- * that until #2029 redrew it as a submarine).
- * `plans.mjs` reads the nearest plan live. `diff.mjs`
- * against `main`'s file lists `caudal_s` and nothing
- * else: 47 parts as before, 1,830 triangles where there were 1,814.
- * Declared: the plan is 2,460 m² where it was 2,439, counted on the
- * baked albedo's alpha over 16 of 255; the baked albedo and height maps
- * moved and the emissive did not, no lamp having moved; 0.786 of the
- * plan is brighter than a linear luminance of 0.1 where 0.784 was; the
- * generated outline keeps its 20 vertices and carries the lobe, its
- * starboard caudal vertices 0.138 and 0.151 of the length off the keel
- * where the port's are 0.095; `caudal_s` is a blade to the client's High
- * surface at 3.04 depths long where it was 2.68, as `caudal_p` is; the
- * same 88 pairs of parts meet. The port lobe is the approved export's
- * flat four-cornered plate and stays; the starboard is that plate grown,
- * as flat and as thick, on eight corners. A drive redrawn as a grown
- * fluke is a different hull with a screenshot of its own. Read off the
- * built file on 3 December 2026, a part's box from its vertices.
+ * narrows from there to the tip, where the port lobe is 3.8 m across from
+ * root to tip. It reaches 14.1 m off the keel where `caudal_p` reaches
+ * 8.5 m, 5.6 m further, which is 2.8 px at the floor (0.5 px/m). The
+ * stern, the length and the box are as they were, and the mirror reads
+ * 0.98 (`node tools/hull-models/plans.mjs`, off the baked map). The
+ * nearest plan is the Bower's, a hull a player fields, then the
+ * Harvester's (the dormant Commune Thurible's was second until #2028
+ * redrew it); of another navy's, the Consortium's Tender's since #2030
+ * redrew it (its Bulwark's before, and its dormant Thurible's led that
+ * until #2029 redrew it as a submarine). `plans.mjs` reads the nearest
+ * plan live. `diff.mjs` against `main`'s file lists `caudal_s` and
+ * nothing else: 47 parts as before, 1,830 triangles where there were
+ * 1,814 (50 and 2,038 now, with #2280's leaf in the bed and in each
+ * caudal lobe). Declared: the plan is 2,460 m² where it was 2,439,
+ * counted on the baked albedo's alpha over 16 of 255; the baked albedo
+ * and height maps moved and the emissive did not, no lamp having moved;
+ * 0.786 of the plan was brighter than a linear luminance of 0.1 where
+ * 0.784 was, and 0.52 is since #2280, the bed being a leaf with a dark
+ * ground; the generated outline keeps its 20 vertices and carries the
+ * lobe, its starboard caudal vertices 0.138 and 0.151 of the length off
+ * the keel where the port's are 0.095; the same 88 pairs of parts met.
+ * The port lobe is the approved export's flat four-cornered plate and
+ * stays; the starboard is that plate grown, as flat and as thick, on
+ * eight corners. A drive redrawn as a grown fluke is a different hull
+ * with a screenshot of its own. Read off the built file on 3 December
+ * 2026, a part's box from its vertices.
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked at this
@@ -140,7 +141,7 @@ root.scale.setScalar(L / DRAWN);
 // first corner, and this is the start the approved export's caps were cut from.
 pelagia.bloomBed(
   root,
-  { membrane, chitin },
+  { membrane, ridge, chitin },
   {
     outline: [
       [18, -26],
@@ -158,6 +159,11 @@ pelagia.bloomBed(
     ],
     depth: 3,
     bevel: 1,
+    // The bed is one leaf: its midrib runs down the keel under the lit one, and
+    // its margin is twice a fin's, since the bed is a hull's whole beam.
+    margin: 0.9,
+    from: [-14, 0],
+    to: [47, 0],
     underside: {
       outline: [
         [18, -22],
@@ -273,21 +279,25 @@ const CAUDAL_GROWN = [
 ];
 // The caudal's corners from its root aft round the tip — the start the
 // approved export's caps are cut from, as with the bed above.
-pelagia.fins(root, membrane, {
-  y: 0.65,
-  pairs: [
-    [
-      'caudal',
+pelagia.fins(
+  root,
+  { membrane, ridge },
+  {
+    y: 0.65,
+    pairs: [
       [
-        [-40, 1.5],
-        [-45, 9],
-        [-41, 9],
-        [-36, 2],
+        'caudal',
+        [
+          [-40, 1.5],
+          [-45, 9],
+          [-41, 9],
+          [-36, 2],
+        ],
+        { grown: { side: 's', corners: CAUDAL_GROWN } },
       ],
-      { grown: { side: 's', corners: CAUDAL_GROWN } },
     ],
-  ],
-});
+  }
+);
 // The keel blade on the stem's back, exported after the caudal pair as the
 // approved model has it — check.mjs compares in order, and the first port's
 // blade ahead of the pair read as three parts changed.
@@ -310,4 +320,4 @@ pelagia.edgeLights(root, light, {
 });
 pelagia.navMarks(root, light, { marks: [['stem_light', -32, 6.65]], w: 1.2, h: 0.4, d: 0.8 });
 
-await exportGlb(root, 'sower-pelagia.glb');
+await exportGlb(root, 'sower-pelagia.glb', { trim: pelagia.TRIM });

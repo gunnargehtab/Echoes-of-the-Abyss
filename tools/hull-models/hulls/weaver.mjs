@@ -97,8 +97,8 @@
  *   was read off the crest alone, and its foot stood 0.10 to 0.19 m over
  *   the lip at its corners; it came down 0.24 m, the same box at the same
  *   station, and it shows the 0.75 m² from above it showed.
- * - **One pair of vanes at one station, starboard the larger.** "A pair
- *   of leaf trim vanes forward" was two vanes that were not a pair until
+ * - **One pair of vanes at one station, starboard the larger.** "A pair of
+ *   leaf trim vanes forward" was two vanes that were not a pair until
  *   #2067, plates rooted along their chords at x 19.5 and 16.5, the port
  *   one the larger, and the silhouette law asks the other thing
  *   (docs/factions.md, "The Commune": "paired fins sit at one station, one
@@ -106,32 +106,30 @@
  *   now, as the Drifter's and the Blight's vanes are: both rooted at x 16,
  *   between the second and third rings, at y −0.3 and z ±2.75, which is
  *   0.6 m inside the stem's 3.35 m of radius there, each a leaf on a
- *   stalk, dipped 0.1 rad and trailing aft, with a ridge midrib. The
- *   script refuses the pair unless every vertex of each plate's two root
- *   corners lies 0.2 or more under the stem's flats (`leafFin` `rooted`);
- *   as built the least is 0.46 to starboard and 0.47 to port in that
- *   check's own measure, which divides y by the stem's squash and so is
- *   not quite a depth in metres. From above, measured from the stem's
- *   outline at the root station (z ±3.35) to the tip: the starboard vane
- *   runs 7.0 m, its tip 5.1 m aft and 4.8 m outboard at (10.9, 8.2), and
- *   is 3.0 m across at its fullest; the port vane is the same leaf at
- *   0.72 of it about its root, 4.9 m to a tip 3.7 m aft and 3.3 m
- *   outboard at (12.3, −6.7), and 2.15 m across. Each leaf bows outboard
- *   of its tip, so the plates' boxes end at z +8.48 and −6.88. Each stalk
- *   is 1.1 and 0.8 m along the keel where it leaves the outline, under
- *   the 2.1 m the plan measure strips, so neither vane is read as body
- *   and neither fills the pinch between the seed body and the first bead.
- *   Open water stands between each vane and the hull from x 15 aft, cut
- *   every half metre of station against every other part: 1.1 m wide at
- *   x 15 and 5.2 m at x 11 to starboard, 0.95 m at x 15 and 3.9 m at
- *   12.5 to port. At x 15.5 and forward of it the stalk and the blade's
+ *   stalk, dipped 0.1 rad and trailing aft, a pale plate with a veined
+ *   leaf let into its top face (#2280). The script refuses the pair unless
+ *   every vertex of each plate's two root corners lies 0.2 or more under
+ *   the stem's flats (`leafFin` `rooted`); as built the least is 0.46 to
+ *   starboard and 0.47 to port in that check's own measure, which divides
+ *   y by the stem's squash and so is not quite a depth in metres. From
+ *   above, measured from the stem's outline at the root station (z ±3.35)
+ *   to the tip: the starboard vane runs 7.0 m, its tip 5.1 m aft and 4.8 m
+ *   outboard at (10.9, 8.2), and is 3.0 m across at its fullest; the port
+ *   vane is the same leaf at 0.72 of it about its root, 4.9 m to a tip
+ *   3.7 m aft and 3.3 m outboard at (12.3, −6.7), and 2.15 m across. Each
+ *   leaf bows outboard of its tip, so the plates' boxes end at z +8.48 and
+ *   −6.88. Each stalk is 1.1 and 0.8 m along the keel where it leaves the
+ *   outline, under the 2.1 m the plan measure strips, so neither vane is
+ *   read as body and neither fills the pinch between the seed body and the
+ *   first bead. Open water stands between each vane and the hull from x 15
+ *   aft, cut every half metre of station against every other part: 1.1 m
+ *   wide at x 15 and 5.2 m at x 11 to starboard, 0.95 m at x 15 and 3.9 m
+ *   at 12.5 to port. At x 15.5 and forward of it the stalk and the blade's
  *   root lie over the stem. Neither meets a ring: the ring at x 14 reaches
  *   z +3.21 and −3.14, and the vanes pass 1.2 m and more outboard of it.
  *   Each plate is 0.38 m through, 0.2 between its faces and a bevel of
- *   0.09 either side: thinner than the Blight's, because at 0.54 the port
- *   vane was over a quarter of its own 2.15 m depth through and the
- *   client's blade rule (pelagia.mjs `SURFACE`) took one of the pair for a
- *   leaf and not the other.
+ *   0.09 either side: thinner than the Blight's, since a vane of 2.15 m at
+ *   0.54 was over a quarter of its own breadth through.
  * - **Three rings, all forward.** At x 26, 21 and 14, each a ridge 0.6 m
  *   either side of its crest, lathed 0.4 m over the skin's radius and
  *   leaned its own way. As cut, each on its own count, a crest stands 0.27
@@ -182,43 +180,43 @@
  * The light, measured on 11 December 2026, after #2067's last change to
  * the plan: nav_bow shows 0.5 m² from above and nav_tail 0.75, on the
  * maps' four cells a metre, which the export prints as 1.3 m² facing up,
- * nothing hidden, on a plan of 510 m² by glb.mjs `topDown` (462
- * before). The bake at E(12) = 1.06 reads raw E 1.73 → calibrated 1.06
- * at a gain of ×0.611, over a mask of 8,510 px at 4 px a metre: 39×
- * above the ×1/64 floor docs/models-plan.md §3.2 warns the quiet end
- * about and 105× under the ×64 ceiling, with no lamp but the two marks —
- * the Glider and the Drifter both carry a vein or a seam this hull does
- * not light. Before #2067 the same bake read raw E 1.89 at ×0.562 over
- * 7,676 px: the lamps are the same two boxes, the plan is 10 % larger,
- * and the map is centred on a wider box. #2133 re-clad the tip and
- * lowered the tail mark, neither of which the bake reads from above: on
- * 12 December 2026 the export and the bake printed the same figures, and
- * the emissive map is the same file.
- * 22 parts, 2,920 triangles; by its vertices the model spans x ±35,
- * y −6.00..5.21 and z −6.88..8.48. The 15.4 m beam is the two vanes'
- * outer margins, the lip is 12.7 m across, and the 11.2 m of height is
- * the tail knuckle under the cup against the tip of the sepal at 50°,
- * which stands 0.12 m over the tail mark; the mark carried the height at
- * 5.33 until #2133 seated it (the export prints y to 5.7 and the
- * intake's box reads 11.7, three's bounding box overstating the rotated
- * sepals).
+ * nothing hidden, on a plan of 510 m² by glb.mjs `topDown` (462 before).
+ * The bake at E(12) = 1.06 reads raw E 1.73 → calibrated 1.06 at a gain
+ * of ×0.611, over a mask of 8,510 px at 4 px a metre: 39× above the ×1/64
+ * floor docs/models-plan.md §3.2 warns the quiet end about and 105× under
+ * the ×64 ceiling, with no lamp but the two marks — the Glider and the
+ * Drifter both carry a vein or a seam this hull does not light. Before
+ * #2067 the same bake read raw E 1.89 at ×0.562 over 7,676 px: the lamps
+ * are the same two boxes, the plan is 10 % larger, and the map is centred
+ * on a wider box. #2133 re-clad the tip and lowered the tail mark,
+ * neither of which the bake reads from above: on 12 December 2026 the
+ * export and the bake printed the same figures, and the emissive map is
+ * the same file. 23 parts, 2,982 triangles; by its vertices the model
+ * spans x ±35, y −6.00..5.21 and z −6.88..8.48. The 15.4 m beam is the
+ * two vanes' outer margins, the lip is 12.7 m across, and the 11.2 m of
+ * height is the tail knuckle under the cup against the tip of the sepal
+ * at 50°, which stands 0.12 m over the tail mark; the mark carried the
+ * height at 5.33 until #2133 seated it (the export prints y to 5.7 and
+ * the intake's box reads 11.7, three's bounding box overstating the
+ * rotated sepals).
  *
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres.
  * As built: the tip twelve at 2.9 m of radius; the stem sixteen, the
  * rule's ceiling, at 4.2 m; its three rings fourteen, sixteen and thirteen
  * at 3.3, 4.6 and 3.2 m; the lay port's cup and lip sixteen at 5.9 and
- * 6.3 m; the tail knuckle five by three; the three beads sixteen by
- * eight; the stem vein and the two midribs five, the floor. The stem and
- * the cup are both sixteen now, so the two lathes meet at the throat
- * vertex on vertex; the stem and the tip do not, and meet under a ring
- * (above). Before #2067 the nose was five at 1.1 m, the stem
- * ten at 2.5 m and the rings eight, eleven and twelve at 1.8–2.8 m, as
- * #919's pass had cut them. The sixteen-facet lip reaches the fluke's
- * top face under it, and sepal 1 stands 0.05 m off the cup's wall. 20
- * parts and 1,954 triangles became 22 and 2,920 with #2067: the two
- * midribs are 200, the two leaves 344 more than the two plates they
- * replace, the stem 288 more, the tip 86 and the rings 48.
+ * 6.3 m; the tail knuckle five by three; the three beads sixteen by eight;
+ * the stem vein five, the floor. The stem and the cup are both sixteen
+ * now, so the two lathes meet at the throat vertex on vertex; the stem and
+ * the tip do not, and meet under a ring (above). Before #2067 the nose was
+ * five at 1.1 m, the stem ten at 2.5 m and the rings eight, eleven and
+ * twelve at 1.8–2.8 m, as #919's pass had cut them. The sixteen-facet lip
+ * reaches the fluke's top face under it, and sepal 1 stands 0.05 m off the
+ * cup's wall. 20 parts and 1,954 triangles became 22 and 2,920 with #2067:
+ * the two midribs are 200, the two leaves 344 more than the two plates
+ * they replace, the stem 288 more, the tip 86 and the rings 48. With a
+ * leaf let into each vane and the fluke in the midribs' place (#2280) it
+ * is 23 and 2,982.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs weaver` read the baked
  * map on 11 December 2026: mirror 0.92; three waists, 58, 60 and 46 % of
@@ -413,7 +411,6 @@ pelagia.finPair(
     t: 0.2,
     bevel: 0.09,
     dip: 0.1,
-    midrib: { r: 0.14 },
     rooted: { inside: underSkin, by: 0.2 },
     cut,
   }
@@ -423,25 +420,29 @@ pelagia.finPair(
 const FLUKE_Y = -5.4;
 const BEVEL = 0.2;
 pelagia.tailKnuckle(root, ridge, { at: [-23.5, -4.95, 0], r: 1.4, squash: 0.75, cut });
-pelagia.driveFluke(root, membrane, {
-  y: FLUKE_Y,
-  t: 0.4,
-  bevel: BEVEL,
-  outline: [
-    [-22.5, 1.0],
-    [-27, 1.5],
-    [-29.6, 2.0],
-    [-31.4, 3.9],
-    [-33.4, 4.3],
-    [STERN + BEVEL, 2.2],
-    [STERN + BEVEL, -1.5],
-    [-33.0, -4.0],
-    [-30.8, -3.5],
-    [-29.4, -1.7],
-    [-27, -1.3],
-    [-22.5, -0.9],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    y: FLUKE_Y,
+    t: 0.4,
+    bevel: BEVEL,
+    outline: [
+      [-22.5, 1.0],
+      [-27, 1.5],
+      [-29.6, 2.0],
+      [-31.4, 3.9],
+      [-33.4, 4.3],
+      [STERN + BEVEL, 2.2],
+      [STERN + BEVEL, -1.5],
+      [-33.0, -4.0],
+      [-30.8, -3.5],
+      [-29.4, -1.7],
+      [-27, -1.3],
+      [-22.5, -0.9],
+    ],
+  }
+);
 
 // The stem vein, dark: under way only, so clad in the vein's unlit finish.
 const VEIN_R = 0.14;
@@ -490,4 +491,4 @@ pelagia.navMarks(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'weaver-pelagia.glb');
+await exportGlb(root, 'weaver-pelagia.glb', { trim: pelagia.TRIM });
