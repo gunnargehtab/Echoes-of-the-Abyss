@@ -59,6 +59,17 @@ export function createNoiseSource(context: AudioContext): AudioBufferSourceNode 
 }
 
 /**
+ * How far to raise noise for it to be as loud as at 48 kHz, where the mix was measured.
+ *
+ * White noise is spread over everything the device can carry, so at 96 kHz half of it is
+ * above hearing, and any band of what is left is 3 dB down. A sound with pitches in it
+ * stays where it was, and the two of them part.
+ */
+export function noiseLift(context: AudioContext): number {
+  return Math.sqrt(context.sampleRate / 48000);
+}
+
+/**
  * Successive shares of a whole, spread as evenly as any count of them can be:
  * the golden ratio's multiples. Where a reader starts in the noise, and which
  * way a voice's own clock is turned (`contactVoice.ts`), both want "different

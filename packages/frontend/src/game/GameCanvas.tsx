@@ -455,9 +455,8 @@ export function GameCanvas({
     let missionCounts = false;
 
     /**
-     * Set by a result, cleared by a rematch. The deciding tick's snapshot can
-     * follow the result — after every mission result, and after a skirmish
-     * result reached on an Echo tick — so a mix that let the picture go at the
+     * Set by a result, cleared by a rematch. The deciding tick's snapshot
+     * follows the result of a mission, so a mix that let the picture go at the
      * result alone would hear it again a moment later and hold it under the
      * result card until the room closes (#1326).
      */

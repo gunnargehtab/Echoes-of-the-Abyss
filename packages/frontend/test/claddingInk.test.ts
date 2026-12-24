@@ -19,7 +19,7 @@
  * chart's sprite has no register: a pixel is drawn by its own albedo's value,
  * normalised per model nowhere.
  *
- * And "The Knights' hull finish" (#2255), in development: a pale metal that is
+ * And "The Knights' hull finish" (#2255): a pale metal that is
  * matte stands at 0.9 of the register and not at 1.5, by its own roughness, pale
  * growth keeps its lift however rough it is, and every pale finish the approved
  * models carry is on one side or the other.
@@ -31,7 +31,10 @@
  *
  * The owner accepted all three on 17 December 2026, on the named GPU's frames
  * (#2154), so their numbers are SPEC: each section prints its own as a table,
- * and the tables and this file's constants say the same thing both ways.
+ * and the tables and this file's constants say the same thing both ways. On
+ * 23 December 2026 they accepted the Knights' hull finish and the Directorate's
+ * (#2248) the same way. Their sections print each finish as the models carry
+ * it, and two of the matte metal's limits stay TUNABLE, which no frame shows.
  */
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -675,6 +678,7 @@ describe('the approved models against Block 2b', () => {
 });
 
 describe("Block 2b's numbers, as SPEC", () => {
+  const finishes = approvedFinishes();
   const doc = readFileSync(new URL('../../../docs/asset-prompts-3d.md', import.meta.url), 'utf8');
   const HELD: Record<string, number> = {
     INK_SHARE,
@@ -685,6 +689,10 @@ describe("Block 2b's numbers, as SPEC", () => {
     INK_SHARE_GREY,
     GREY_FROM,
     GREY_TO,
+    MATTE_LIFT,
+    MATTE_FROM,
+    MATTE_TO,
+    METAL_FROM,
   };
   // Each section's heading, and the constants its table prints.
   const SECTIONS = [
@@ -697,27 +705,38 @@ describe("Block 2b's numbers, as SPEC", () => {
       '### Grey plate wears less of the ink — SPEC (#2158)',
       ['INK_SHARE_GREY', 'GREY_FROM', 'GREY_TO'],
     ],
+    [
+      "### The Knights' hull finish — SPEC (#2255)",
+      ['MATTE_LIFT', 'MATTE_FROM', 'MATTE_TO', 'METAL_FROM'],
+    ],
   ] as const;
 
-  /** The `What | Constant | Value` rows of the section under one heading. */
-  function printed(heading: string): [string, number][] {
+  /** The rows under one heading of the table that opens with `head`, cell by cell. */
+  function table(heading: string, head: string): string[][] {
     const from = doc.indexOf(heading);
     assert.ok(from >= 0, `asset-prompts-3d.md lost "${heading}"`);
     const to = doc.indexOf('\n### ', from + heading.length);
     const lines = doc.slice(from, to).split('\n');
-    const at = lines.findIndex((line) => line.startsWith('| What | Constant | Value |'));
+    const at = lines.findIndex((line) => line.startsWith(head));
     assert.ok(at >= 0, `"${heading}" prints no table`);
-    const rows: [string, number][] = [];
+    const rows: string[][] = [];
     for (const line of lines.slice(at + 2)) {
       if (!line.startsWith('|')) break;
-      const [, constant, value] = line
-        .split('|')
-        .slice(1, -1)
-        .map((cell) => cell.trim());
-      rows.push([constant!.replace(/`/g, ''), Number(value)]);
+      rows.push(
+        line
+          .split('|')
+          .slice(1, -1)
+          .map((cell) => cell.trim().replace(/`/g, ''))
+      );
     }
     return rows;
   }
+
+  const printed = (heading: string): [string, number][] =>
+    table(heading, '| What | Constant | Value |').map(([, constant, value]) => [
+      constant!,
+      Number(value),
+    ]);
 
   for (const [heading, owned] of SECTIONS) {
     it(`prints ${owned.join(', ')} as the constants hold them`, () => {
@@ -734,5 +753,56 @@ describe("Block 2b's numbers, as SPEC", () => {
     ]);
     // No other navy's sheet takes enough to be given back.
     assert.deepEqual(Object.keys(TRIM_SHEET.LIFT), ['pelagia']);
+  });
+
+  /** Every polish one navy's models carry a cladding at, as the doc prints it. */
+  const worn = (navy: string, name: string): string[] => [
+    ...new Set(
+      finishes
+        .filter((f) => f.name === name && !f.lamp && f.file.endsWith(`-${navy}.glb`))
+        .map((f) => `${f.metalness}, ${f.roughness}`)
+    ),
+  ];
+
+  it("prints the Knights' five hull finishes and their twins as the models carry them", () => {
+    const rows = table("### The Knights' hull finish — SPEC (#2255)", '| On a hull |');
+    const satin = finishes.filter((f) => f.name.startsWith('satin_')).map((f) => f.name);
+    assert.deepEqual(rows.map(([name]) => name).sort(), [...new Set(satin)].sort());
+    for (const [name, polish, twin] of rows) {
+      assert.deepEqual(worn('hadron', name!), [polish], name);
+      const [, polished, at] = twin!.match(/^(\w+) (.+)$/)!;
+      assert.deepEqual(worn('hadron', polished!), [at], polished);
+    }
+  });
+
+  /** Each `name | base colour | polish` row, against what the navy's models carry. */
+  const holds = (navy: string, rows: string[][]) => {
+    for (const [name, base, polish] of rows) {
+      assert.deepEqual(worn(navy, name!), [polish], name);
+      const { r, g, b } = new Color(base);
+      const { authored } = finishes.find(
+        (f) => f.name === name && f.file.endsWith(`-${navy}.glb`)
+      )!;
+      assert.ok(Math.abs(authored - linearLuminance(r, g, b)) < 1e-3, `${name} at ${authored}`);
+    }
+  };
+
+  it("prints the Directorate's four hull finishes as the models carry them", () => {
+    const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| On a hull |');
+    assert.deepEqual(
+      rows.map(([name]) => name),
+      ['shell_violet', 'shell_black', 'horn_pale', 'weld_steel']
+    );
+    holds('directorate', rows);
+  });
+
+  it("prints the Commune's ten finishes, every cladding its models carry", () => {
+    const rows = table("### The Commune's hull finish — in development (#2280)", '| Finish |');
+    const clad = finishes.filter((f) => !f.lamp && f.file.endsWith('-pelagia.glb'));
+    assert.deepEqual(
+      rows.map(([name]) => name).sort(),
+      [...new Set(clad.map((f) => f.name))].sort()
+    );
+    holds('pelagia', rows);
   });
 });

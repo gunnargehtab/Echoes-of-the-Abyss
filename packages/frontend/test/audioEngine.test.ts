@@ -23,7 +23,15 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Biome, EchoMarkKind, Faction, ResolutionTier, SelfEventKind, SIM } from '@echoes/shared';
+import {
+  Biome,
+  EchoMarkKind,
+  Faction,
+  HazardPhase,
+  ResolutionTier,
+  SelfEventKind,
+  SIM,
+} from '@echoes/shared';
 import {
   HeadlessAudioContext,
   installHeadlessAudio,
@@ -48,6 +56,7 @@ import { ARRIVAL_GAP_S, NEWS_S } from '../src/audio/contactMixer.ts';
 import { THUMP } from '../src/audio/contactVoice.ts';
 import { MAX_CONTACT_VOICES } from '../src/audio/voiceAllocator.ts';
 import { INTERFACE_CUE_GAP_S, INTERFACE_CUE_TAPS } from '../src/audio/interfaceCue.ts';
+import { BUBBLE_Q } from '../src/audio/eruption.ts';
 import { duckFor } from '../src/audio/precedence.ts';
 import type { Layer } from '../src/audio/layer.ts';
 import { MARK_CEILING, markLevels } from '../src/audio/markBed.ts';
@@ -590,6 +599,57 @@ describe('the audio engine: what a tick costs', () => {
       engine.applyContacts(contactFrame(2, 200));
       engine.onEchoTick();
       assert.equal(engine.activeContactVoices, 2);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('hears a vent through the hull that is over it, and any other through the water (#2234)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
+      const heard = (caught: boolean): { buses: boolean[]; opensTo: number } => {
+        const from = context.nodes.length;
+        engine.applySelf(selfFrame({ bursts: [{ pan: 0.5, near: 0.2, caught }] }));
+        engine.onEchoTick();
+        const made = context.nodes.slice(from);
+        const panner = made.find((node) => node instanceof StubStereoPannerNode)!;
+        const [last] = panner.inputs as StubBiquadFilterNode[];
+        return {
+          buses: [self, world].map((bus) => panner.reaches(bus)),
+          opensTo: last!.frequency.value,
+        };
+      };
+      const [under, weather] = [heard(true), heard(false)];
+      assert.deepEqual(under.buses, [true, false]);
+      assert.deepEqual(weather.buses, [false, true]);
+      // And the distance is in the one and not in the other, which has a hull there.
+      assert.ok(under.opensTo > 2 * weather.opensTo, `${under.opensTo}, ${weather.opensTo}`);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('stops a vent working up when the match ends with a hull still over it (#2234)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self } = engine.graph as unknown as Record<'self', StubGainNode>;
+      const bubbling = (): boolean =>
+        context.nodes.some(
+          (node) =>
+            node instanceof StubBiquadFilterNode && node.Q.value === BUBBLE_Q && node.reaches(self)
+        );
+      assert.equal(bubbling(), false, 'it is rendered with nobody over a vent');
+      const vent = { phase: HazardPhase.Warning, progress: 0.5, pan: 0, news: true };
+      engine.applySelf(selfFrame({ vent }));
+      engine.onEchoTick();
+      assert.ok(bubbling());
+      // No snapshot is coming to say that the hull is clear.
+      engine.releasePicture();
+      context.advance(3);
+      assert.equal(bubbling(), false, 'and boiled on under the result');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -1364,8 +1424,8 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
    * reach the contact mixer and nothing else, so the exposure strike, the
    * ping's returns and the tuned corridor still panned for the one listener
    * who had asked them not to (#1329). Each of those three is handed a hard
-   * pan here, and every panner the engine builds outside the contact mixer
-   * is read back.
+   * pan here, and so are the two sounds a vent makes, and every panner the
+   * engine builds outside the contact mixer is read back.
    */
   function pansHeard(mode: 'mono' | 'stereo'): number[] {
     const { engine, context } = boot();
@@ -1377,6 +1437,8 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
           // Bearing 0 at yaw 0 is cos 0: hard right.
           events: [{ kind: SelfEventKind.Exposed, unitId: 11, bearing: 0 }],
           returns: [{ rangeM: 900, pan: -1 }],
+          vent: { phase: HazardPhase.Warning, progress: 0.5, pan: -1, news: false },
+          bursts: [{ pan: -1, near: 1, caught: false }],
         })
       );
       engine.applyTuned({
@@ -1401,16 +1463,16 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
     }
   }
 
-  it('pans the strike, the return and the corridor in stereo — the control', () => {
+  it('pans the strike, the return, the corridor and a vent in stereo — the control', () => {
     const pans = pansHeard('stereo');
-    // The strike and the corridor hard right, the return hard left.
+    // The strike and the corridor hard right, the return and both of a vent's hard left.
     assert.equal(pans.filter((pan) => pan === 1).length, 2, `pans were ${pans.join(', ')}`);
-    assert.equal(pans.filter((pan) => pan === -1).length, 1, `pans were ${pans.join(', ')}`);
+    assert.equal(pans.filter((pan) => pan === -1).length, 3, `pans were ${pans.join(', ')}`);
   });
 
-  it('centres all three in mono', () => {
+  it('centres every one of them in mono', () => {
     const pans = pansHeard('mono');
-    assert.equal(pans.length, 3, `one panner each, not ${pans.length}`);
+    assert.equal(pans.length, 5, `one panner each, not ${pans.length}`);
     for (const pan of pans) assert.equal(pan, 0, `a voice sat at ${pan} in mono`);
   });
 

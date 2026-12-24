@@ -3,10 +3,11 @@
 All twenty hulls of the navy in one finish, built to
 [target-finish.png](../target-finish.png)
 ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-hull-finish--in-development-2255)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-hull-finish--spec-2255)).
 Eleven of them are cut again in step 2.
 
-**[The GTX 1070's frames](#on-the-gtx-1070) are the ones offered for acceptance.** A software
+**The owner accepted it as built on 23 December 2026, on
+[the GTX 1070's frames](#on-the-gtx-1070).** A software
 rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 Both sides of each pair stand on one base, `237d37798`. `main`'s seabed has moved since
@@ -149,6 +150,35 @@ Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. G
 **The texture and the line cost nothing that shows over the runs' spread**, 0.02 ms at most
 between like runs. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs)
 says why). [timing.json](gpu/timing.json) holds every reading.
+
+## The promotion run
+
+Taken 24 December 2026 on the same GPU, once the look was accepted, at `57d310c3`, which draws
+the hulls as `40d80a23a` did. One page holds one match, so each frame is read against its own.
+
+![The roster in the standard palette, deuteranopia, protanopia and tritanopia](promotion/palettes.jpg)
+
+Left to right: the standard palette, deuteranopia, protanopia, tritanopia.
+
+- **The palettes.** The plate stays pale and matte and the edge stays its lightest line in all
+  three. The violet goes blue in deuteranopia and protanopia. In tritanopia it is a grey-blue,
+  and there the edge and the flat facets carry the navy.
+- **Reduced motion.** Two shots 20 s apart with the snow off: held, no pixel moves by more than
+  2 of 255. With motion on, 22.03 % do.
+- **Each part of the drawing shows.** It was taken off alone and four hulls drawn again from
+  above. Two takes of the build differ by 0.00 %.
+
+| Taken off | Pixels moved by more than 2 of 255 |
+| --- | --- |
+| The plates' rise | 3.86 % |
+| The brushed grain | 0.27 % |
+| The 25° a crease must turn, to 1° | 0.49 % |
+
+Without the angle, a line crosses every bend of a blade's back. The grain is faint and stays
+TUNABLE. So do `MATTE_FROM` and `METAL_FROM`, which no frame can show: no pale finish on any
+approved model stands near either.
+
+[promotion.sh](promotion/promotion.sh) takes both navies in 5 minutes.
 
 ## What it leaves
 

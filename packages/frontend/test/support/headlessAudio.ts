@@ -6,7 +6,7 @@
  * were: Node has no `AudioContext`. The renderers' answer applies unchanged —
  * stub only what is genuinely unavailable, and let everything above it run for
  * real. Here that boundary is unusually favourable: the whole surface the
- * `src/audio` directory touches is nine factory methods and five `AudioParam`
+ * `src/audio` directory touches is ten factory methods and five `AudioParam`
  * names, so the graph the engine builds can be *fully* modelled rather than
  * merely tolerated.
  *
@@ -363,6 +363,15 @@ export class StubBufferSourceNode extends StubSourceNode {
   }
 }
 
+/** A source that is one steady value, which is what a push is. */
+export class StubConstantSourceNode extends StubSourceNode {
+  readonly offset: StubAudioParam;
+  constructor(context: HeadlessAudioContext) {
+    super('ConstantSourceNode', context);
+    this.offset = new StubAudioParam(1, context.ledger, context);
+  }
+}
+
 export class StubBiquadFilterNode extends StubAudioNode {
   type = 'lowpass';
   readonly frequency: StubAudioParam;
@@ -468,6 +477,10 @@ export class HeadlessAudioContext {
 
   createBufferSource(): StubBufferSourceNode {
     return this.track(new StubBufferSourceNode(this));
+  }
+
+  createConstantSource(): StubConstantSourceNode {
+    return this.track(new StubConstantSourceNode(this));
   }
 
   createBiquadFilter(): StubBiquadFilterNode {

@@ -6,7 +6,17 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createServer } from 'vite';
-import { Biome, Faction, FREE_WATER_HIGH_LIFE, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
+import {
+  Biome,
+  Faction,
+  FREE_WATER_HIGH_LIFE,
+  HIGH_GRAPHICS,
+  paintGround,
+  PUBLIC_LANDMARKS,
+  SORROWGATE_GROUND,
+  SORROWGATE_REGION,
+  UnitKind,
+} from '@echoes/shared';
 
 // The Node asset shim intentionally has no URLs. Vite expands the real manifest;
 // only network/decode completion is controlled, not the cache or its consumers.
@@ -16,6 +26,9 @@ let roster;
 let palette;
 let EnvironmentLayer;
 let placeProps;
+let mapProps;
+let mapPlacements;
+let landmarkModels;
 let freeWaterPlacements;
 let surfaceTexture;
 let pending;
@@ -60,6 +73,31 @@ function terrain() {
   };
 }
 
+/** Sorrowgate's literal, as the room's first ground carries it. */
+function sorrowgate() {
+  const cells = paintGround(SORROWGATE_GROUND);
+  return {
+    cols: cells.cols,
+    rows: cells.rows,
+    cellM: cells.cellM,
+    biomes: Array.from(cells.biomes),
+    floor: Array.from(cells.floor),
+    ceiling: Array.from(cells.ceiling),
+  };
+}
+
+const ARCH = 'env-ruin-transit-arch';
+const archLoads = () => pending.filter((p) => p.url.includes(ARCH));
+
+/** The arch's committed file, parsed afresh: a template build takes its scene apart. */
+function archSource() {
+  const file = readFileSync(
+    new URL(`../../../docs/concept-art/models/${ARCH}.glb`, import.meta.url)
+  );
+  const bytes = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength);
+  return new GLTFLoader().parseAsync(bytes, '');
+}
+
 function cladding(instance) {
   let result;
   instance.root.traverse((child) => {
@@ -80,7 +118,8 @@ before(async () => {
   roster = await vite.ssrLoadModule('/src/game/rosterModels.ts');
   palette = await vite.ssrLoadModule('/src/game/palette.ts');
   ({ EnvironmentLayer } = await vite.ssrLoadModule('/src/game/environmentLayer.ts'));
-  ({ placeProps } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  ({ placeProps, mapProps, mapPlacements } = await vite.ssrLoadModule('/src/game/environment.ts'));
+  landmarkModels = await vite.ssrLoadModule('/src/game/landmarkModels.ts');
   ({ freeWaterPlacements } = await vite.ssrLoadModule('/src/game/freeWaterDecoration.ts'));
   ({ surfaceTexture } = await vite.ssrLoadModule('/src/game/tutorialLook.ts'));
 });
@@ -91,6 +130,7 @@ after(async () => {
 afterEach(() => {
   mock.restoreAll();
   env.resetEnvironmentModels();
+  landmarkModels.resetLandmarkModels();
   roster.resetRosterModels();
   palette.setActivePalette('standard');
 });
@@ -269,6 +309,105 @@ describe('pending prop delivery', () => {
     await until(() => pending.length === 3);
     env.resetEnvironmentModels();
     await until(() => forgotten);
+  });
+});
+
+describe("the baseline detail's landmark (sorrowgate-arch-study §7, Baseline)", () => {
+  for (const [last, archFirst] of [
+    ['the props', true],
+    ['the arch', false],
+  ]) {
+    it(`stands beside the props it was handed with, ${last} loading last`, async () => {
+      controlLoads();
+      const stood = mapPlacements('sorrowgate', 'sorrowgate', PUBLIC_LANDMARKS.sorrowgate);
+      assert.equal(stood.landmarks.length, 1);
+      const slugs = new Set(stood.placements.map((p) => p.slug));
+      const layer = new EnvironmentLayer('sorrowgate');
+      try {
+        layer.rebuild(sorrowgate(), () => -200, stood.placements, stood.landmarks);
+        await until(() => archLoads().length === 1 && pending.length === slugs.size + 1);
+        const [arch] = archLoads();
+        const props = pending.filter((p) => p !== arch);
+        const landArch = async () => {
+          arch.resolve(await archSource());
+          await until(() => layer.stats().landmarks === 1);
+        };
+        const landProps = async () => {
+          for (const p of props) p.resolve(source());
+          await until(() => layer.stats().props === stood.placements.length);
+        };
+        await (archFirst ? landArch() : landProps());
+        await (archFirst ? landProps() : landArch());
+        assert.deepEqual(
+          [layer.stats().props, layer.stats().landmarks],
+          [stood.placements.length, 1],
+          'a prop that lands must not drop the landmark'
+        );
+      } finally {
+        layer.destroy();
+      }
+    });
+  }
+});
+
+describe("a launch's preparation (world-map §7.6 step 2)", () => {
+  let prepareRegion;
+
+  before(async () => {
+    ({ prepareRegion } = await vite.ssrLoadModule('/src/game/worldTravel.ts'));
+  });
+
+  /** Until every prop the map stands in this look, and `arches` copies of the arch, are asked for. */
+  const asked = (look, arches) => {
+    const slugs = new Set(mapProps('sorrowgate', look).map((p) => p.slug));
+    return until(() => archLoads().length >= arches && pending.length >= slugs.size + arches);
+  };
+
+  it("waits for Sorrowgate's arch as for its props, so the session's first rebuild stands it", async () => {
+    controlLoads();
+    let ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    // Twice: the still copy the travel ends on, and the session's own.
+    await asked('sorrowgate', 2);
+    const arch = archLoads();
+    for (const p of pending) if (!arch.includes(p)) p.resolve(source());
+    for (const load of arch) {
+      await delay(30);
+      assert.equal(ready, false, 'a copy of the arch is still loading');
+      load.resolve(await archSource());
+    }
+    await until(() => ready);
+    // The room's first ground: the arch is in the frame the travel held.
+    const layer = new EnvironmentLayer('sorrowgate');
+    try {
+      layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
+      layer.rebuild(sorrowgate(), () => -200);
+      assert.equal(layer.stats().landmarks, 1);
+    } finally {
+      layer.destroy();
+    }
+  });
+
+  it('counts an arch that fails to load as done, and asks for none under another look', async () => {
+    controlLoads();
+    mock.method(console, 'warn', () => {});
+    let ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    await asked('sorrowgate', 2);
+    const arch = archLoads();
+    for (const p of pending) {
+      if (arch.includes(p)) p.reject(new Error('controlled decode failure'));
+      else p.resolve(source());
+    }
+    await until(() => ready);
+    // Radicals' own launch onto the same ground (study §7, "Isolation").
+    controlLoads();
+    ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'standard').then(() => (ready = true));
+    await asked('standard', 0);
+    for (const p of pending) p.resolve(source());
+    await until(() => ready);
+    assert.deepEqual(archLoads(), []);
   });
 });
 

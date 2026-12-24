@@ -6,9 +6,9 @@
  *
  * "… mid-size deep-raiding hull, 95 m, born to crush depth (Pressure
  * Rating 3, SIG 22 idle). Heavy segmented pressure carapace: … Folded
- * manipulator limbs: … Dim red photophores, and a fainter red along the
- * plate rims, the tail joints, the rostrum and the claws." — in the
- * Commune's own light, and said the Commune's way: "in plan, one smooth
+ * manipulator limbs: … Dim red photophores. … another navy's has a fainter
+ * light along the plate rims, the tail joints, the rostrum and the claws." —
+ * in the Commune's own light, and said the Commune's way: "in plan, one smooth
  * body … a few large fins or leaves trailing aft with open water between
  * them and the body; no bristled edge; symmetric as a fish is, paired
  * fins at one station with one of the pair the larger."

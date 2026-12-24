@@ -1,0 +1,17 @@
+{"url":"http://localhost:5174/","mode":"warm","viewport":[1920,1080],"development":true,"bands":[[5,30],[40,60],[80,110],[130,170],[200,250],[300,350],[420,480]],"readings":[
+{"frame":-2,"ms":-8018,"sessionGround":false,"baseline":{"props":186,"landmarks":1},"props":0,"landmarks":0,"bands":[17.29,17.57,17.27,17.32,17.43,17.33,17.02]},
+{"frame":-1,"ms":-7698,"sessionGround":false,"baseline":{"props":186,"landmarks":1},"props":0,"landmarks":0,"bands":[17.29,17.57,17.27,17.32,17.43,17.33,17]},
+{"frame":0,"ms":0,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.53,15.86,16.25,16.3,16.35]},
+{"frame":1,"ms":2286,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.96,15.33,15.51,15.85,16.24,16.36,16.38]},
+{"frame":2,"ms":2942,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.96,15.34,15.52,15.85,16.25,16.39,16.36]},
+{"frame":3,"ms":3614,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.33,15.53,15.86,16.24,16.42,16.33]},
+{"frame":4,"ms":4261,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.54,15.86,16.24,16.44,16.3]},
+{"frame":5,"ms":5250,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.55,15.87,16.26,16.28,16.3]},
+{"frame":6,"ms":6307,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.55,15.86,16.25,16.31,16.23]},
+{"frame":7,"ms":7049,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.97,15.34,15.55,15.86,16.23,16.31,16.23]},
+{"frame":8,"ms":7842,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.54,15.86,16.25,16.31,16.23]},
+{"frame":9,"ms":8580,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.54,15.86,16.26,16.31,16.26]},
+{"frame":10,"ms":9200,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.55,15.86,16.24,16.3,16.28]},
+{"frame":11,"ms":9828,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.98,15.34,15.53,15.86,16.24,16.29,16.31]},
+{"frame":12,"ms":10443,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.97,15.34,15.53,15.86,16.22,16.29,16.35]},
+{"frame":13,"ms":11089,"sessionGround":true,"baseline":null,"props":186,"landmarks":1,"bands":[14.96,15.33,15.51,15.86,16.22,16.28,16.37]}]}

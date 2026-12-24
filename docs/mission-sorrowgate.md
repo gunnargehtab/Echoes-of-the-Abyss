@@ -814,6 +814,7 @@ not.
 | --- | --- |
 | The map, its seven regions, the roofed service lock | Implemented (#190) |
 | The arch closing at the transit, making the lock the only way out | Implemented (#197) — two `ground` beats at 10:40: the span goes solid across the map's width and the lock is cut straight back through it. A flood-fill test asserts that removing the lock leaves no route north at all |
+| The arch itself, standing over the flight until it falls | Implemented (#2265) — Sorrowgate's public landmark, drawn in the state its cells give: whole until the 10:40 `ground` beat turns them to rock, then the ruin. The travel from the campaign board stands a still copy, always whole. It is dressing, which the simulation never reads ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §7) |
 | The flight, admitted weapons-cold, PR-2 | Implemented (#190) |
 | Every party admitted weapons-cold | Implemented (#190) |
 | The silence order — ceiling, array, silence-debt | Implemented (#190) |

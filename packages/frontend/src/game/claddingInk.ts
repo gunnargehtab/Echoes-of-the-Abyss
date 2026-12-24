@@ -29,8 +29,9 @@
  * The owner accepted all three on 17 December 2026, at both qualities, on the
  * named GPU's frames (#2154), so their eight numbers below are SPEC: each
  * section of Block 2b prints its own as a table, and claddingInk.test.ts
- * holds the tables and these constants together. The matte metal's four are
- * TUNABLE, in development until the owner accepts the hulls that wear it.
+ * holds the tables and these constants together. The matte metal's joined them
+ * on 23 December 2026 with the Knights' hulls (#2255), but for two limits no
+ * accepted frame shows.
  */
 import type { Color } from 'three';
 
@@ -102,9 +103,8 @@ export const GREY_TO = 0.4;
 export const PALE_LIFT = 1.5;
 
 /**
- * TUNABLE — where a pale *metal* stands once it is matte (#2255, in development
- * until the owner accepts it; docs/asset-prompts-3d.md, "The Knights' hull
- * finish"). `PALE_LIFT` is a mirror's: a polished alloy shows its value only
+ * SPEC — where a pale *metal* stands once it is matte (#2255;
+ * docs/asset-prompts-3d.md, "The Knights' hull finish"). `PALE_LIFT` is a mirror's: a polished alloy shows its value only
  * where it mirrors a light, so it was lifted to read as pale at all. A matte
  * plate shows its value from every side, and at 1.5 it glows all over, which
  * here is a noise no hull made. So it stands a step under the register, and the
@@ -113,15 +113,20 @@ export const PALE_LIFT = 1.5;
 export const MATTE_LIFT = 0.9;
 
 /**
- * TUNABLE — where a metal stops hiding its value in what it mirrors, as
- * roughness: at 0.5 it still does, and at 0.74, the Knights' `satin_alloy`, it
- * has. `METAL_FROM` is the metalness a finish is a metal from. What is no metal
- * hid nothing, so the haze the Commune's Veil wears keeps the lift the owner
- * accepted, as rough as it is.
- * claddingInk.test.ts holds every pale finish to one side or the other.
+ * SPEC — the roughness at which a metal has stopped hiding its value in what
+ * it mirrors: 0.74, the Knights' `satin_alloy`.
+ */
+export const MATTE_TO = 0.74;
+
+/**
+ * TUNABLE — the roughness up to which a metal still hides it, and the metalness
+ * a finish is a metal from. What is no metal hid nothing, so the haze the
+ * Commune's Veil wears keeps the lift the owner accepted, as rough as it is. No
+ * approved model carries a pale finish near either limit, so no accepted frame
+ * shows one: claddingInk.test.ts holds every pale finish to one side or the
+ * other.
  */
 export const MATTE_FROM = 0.5;
-export const MATTE_TO = 0.74;
 export const METAL_FROM = 0.2;
 
 /** Rec. 709 luminance of linear channels, the measure every number here is in. */

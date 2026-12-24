@@ -74,6 +74,7 @@ import {
   FLIGHT_CAMERA,
   faunaStatsFor,
   HarvestIdleReason,
+  LossCause,
   HarvestThrottle,
   HazardPhase,
   inDirectorateShallows,
@@ -251,6 +252,7 @@ import {
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
+import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
 import {
   TUNED,
@@ -294,6 +296,7 @@ import {
   structureTexture,
 } from './structureTextures.ts';
 import { contactFidelity, ghostedHullTrack } from './trackFidelity.ts';
+import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
   TRACK_HIT_DOT_PX,
   TRACK_HIT_FLASH_ALPHA,
@@ -683,6 +686,32 @@ const BREAK_SILENCE_FLASH_MS = 2000;
  * same timestamp — one clock, two readers.
  */
 const UNDER_FIRE_PULSE_MS = 2000;
+
+/**
+ * How long the cross stands on the scope where a hull or a building was lost,
+ * milliseconds (§5). TUNABLE.
+ *
+ * Longer than the pulses, which stand on something that is still there to be
+ * looked at afterwards. This is a place and nothing in it, and the player who
+ * hears of it is usually looking at another one.
+ */
+const LOSS_MARK_MS = 8000;
+
+/** What took a hull, as its log row ends (docs/ui-ux.md §10). */
+const LOSS_CAUSE_WORDS: Record<LossCause, string> = {
+  [LossCause.Crush]: 'crushed',
+  [LossCause.Sour]: 'sour water',
+  [LossCause.Eruption]: 'eruption',
+  [LossCause.Storm]: 'storm',
+  [LossCause.Aboard]: 'still aboard',
+};
+
+/** Something of the player's own, as a log row speaks of it. */
+interface OwnSubject {
+  x: number;
+  y: number;
+  name: string;
+}
 
 /**
  * The faction glyph's smallest half-extent on screen, pixels.
@@ -2950,6 +2979,10 @@ export class EchoRenderer {
    */
   private previousUnits: OwnUnit[] = [];
   private previousStructures: OwnStructure[] = [];
+  /** Where each hull or building went down, for the scope (§5). */
+  private readonly losses: { x: number; y: number; atMs: number }[] = [];
+  /** Which vents the player's own hulls stand over, and which of them went off. */
+  private readonly ventWatch = new VentWatch();
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8112,6 +8145,8 @@ export class EchoRenderer {
     // water carries none of the last match's blows into it.
     this.lastTick = 0;
     this.underFire.clear();
+    this.losses.length = 0;
+    this.ventWatch.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8324,6 +8359,9 @@ export class EchoRenderer {
     for (const [id, hit] of this.underFire) {
       if (snapshot.tick - hit.tick >= UNDER_FIRE_REARM_TICKS) this.underFire.delete(id);
     }
+    while (this.losses.length > 0 && now - this.losses[0]!.atMs >= LOSS_MARK_MS) {
+      this.losses.shift();
+    }
   }
 
   /**
@@ -8427,6 +8465,19 @@ export class EchoRenderer {
           // and named whichever hull happened to be the maximum.
           this.emitOwnForceEvent(snapshot.tick, event.unitId, 'went loud');
           break;
+        case SelfEventKind.Lost: {
+          const { loss } = event;
+          if (loss === undefined) break;
+          const { x, y, kind, structure, cause } = loss;
+          const stats = kind !== undefined ? statsFor(kind) : structureStatsFor(structure!);
+          this.losses.push({ x, y, atMs: now });
+          this.writeOwnRow(
+            snapshot.tick,
+            { x, y, name: stats.name },
+            cause === undefined ? 'lost' : `lost — ${LOSS_CAUSE_WORDS[cause]}`
+          );
+          break;
+        }
         case SelfEventKind.SourBleed:
           // §11's half of the bite. The card and the ribbon already carry the
           // *states*, but only for the hull the player happens to be looking
@@ -8435,6 +8486,20 @@ export class EchoRenderer {
           this.emitOwnForceEvent(snapshot.tick, event.unitId, 'sour — bleeding');
           break;
       }
+    }
+
+    const { under, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
+    for (const { x, y, hulls, what } of rows) {
+      // One row however many are over it, as it is one sound: it is one vent, and one
+      // thing to do about it. One hull is where it is, and several are where the vent is.
+      const [hull] = hulls;
+      this.writeOwnRow(
+        snapshot.tick,
+        hull !== undefined && hulls.length === 1
+          ? { x: hull.x, y: hull.y, name: statsFor(hull.kind).name }
+          : { x, y, name: `${hulls.length} hulls` },
+        what
+      );
     }
 
     // The same peak the HUD draws, recomputed here rather than read off
@@ -8488,9 +8553,30 @@ export class EchoRenderer {
         return contactId === undefined ? event : { ...event, contactId };
       }),
       returns: this.pingReturns(now),
+      ...(under === undefined ? {} : { vent: { ...under, pan: this.fromEar(under).pan } }),
+      bursts: this.heardBursts(bursts),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };
+  }
+
+  /** How far a place on the ground is from the ear, and where across the picture. */
+  private fromEar({ x, y }: { x: number; y: number }): { rangeM: number; pan: number } {
+    const ear = this.earPosition();
+    return {
+      rangeM: Math.hypot(x - ear.x, y - ear.y),
+      pan: this.heardPan(x - ear.x, y - ear.y, undefined),
+    };
+  }
+
+  /** The vents that went off and can be heard to: under a hull, or near enough to the ear. */
+  private heardBursts(bursts: readonly VentBurst[]): BurstHeard[] {
+    return bursts
+      .map((burst) => {
+        const { rangeM, pan } = this.fromEar(burst);
+        return { pan, near: Math.max(0, 1 - rangeM / BURST_EARSHOT_M), caught: burst.caught };
+      })
+      .filter(({ near, caught }) => caught || near > 0);
   }
 
   /**
@@ -8808,7 +8894,7 @@ export class EchoRenderer {
    * the interval that ended with this snapshot, and a hull the blow destroyed
    * is no longer in it.
    */
-  private ownEntity(entityId: number): { x: number; y: number; name: string } | undefined {
+  private ownEntity(entityId: number): OwnSubject | undefined {
     const unit =
       this.units.find((u) => u.id === entityId) ??
       this.previousUnits.find((u) => u.id === entityId);
@@ -8880,7 +8966,10 @@ export class EchoRenderer {
    */
   private emitOwnForceEvent(tick: number, entityId: number, what: string): void {
     const subject = this.ownEntity(entityId);
-    if (subject === undefined) return;
+    if (subject !== undefined) this.writeOwnRow(tick, subject, what);
+  }
+
+  private writeOwnRow(tick: number, subject: OwnSubject, what: string): void {
     const name = subject.name;
     const entry: ContactLogEntry = {
       id: `own:${this.ownRowSeq++}`,
@@ -13704,10 +13793,11 @@ export class EchoRenderer {
   }
 
   /**
-   * Attention on the scope — docs/ui-ux.md §5 (#206, #209). Three cues,
+   * Attention on the scope — docs/ui-ux.md §5 (#206, #209, #2233). Four cues,
    * every one an own-force fact: the exposure wedge on the rim (a bearing,
-   * never a position), the under-fire pulse on the hull that was hit, and
-   * the idle marker on a harvester with nothing to do.
+   * never a position), the under-fire pulse on the hull that was hit, the
+   * cross where a hull or a building went down, and the idle marker on a
+   * harvester with nothing to do.
    */
   private drawScopeAttention(og: Graphics, k: number, size: number, now: number): void {
     // The exposure wedge: §11's screen-edge flash given its scope-space twin
@@ -13761,6 +13851,20 @@ export class EchoRenderer {
           alpha: (1 - t) * 0.9,
         });
       }
+    }
+
+    // Where something of the player's was lost: a diagonal cross, which no other mark on
+    // the scope is, so it is read with no colour at all. It holds and then goes, and
+    // does not move, so reduced motion has nothing to take from it.
+    for (const loss of this.losses) {
+      const t = (now - loss.atMs) / LOSS_MARK_MS;
+      if (t >= 1) continue;
+      const [x, y, arm] = [loss.x * k, loss.y * k, 5];
+      og.moveTo(x - arm, y - arm)
+        .lineTo(x + arm, y + arm)
+        .moveTo(x + arm, y - arm)
+        .lineTo(x - arm, y + arm)
+        .stroke({ width: 2, color: UI.threat, alpha: 0.95 * Math.min(1, (1 - t) * 4) });
     }
 
     // The idle marker: a dim slow breath on a harvester with nothing to do —

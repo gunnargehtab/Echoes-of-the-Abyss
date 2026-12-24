@@ -17,6 +17,7 @@ Dynamic, readable, faction-flavored threats that shape strategy.
 - Units pushed away by pressure shockwave
 - Buildings take reduced damage (but still vulnerable)
 - Can be used as natural defenses
+- A hull over a waking vent is told: once in the log, and by ear for as long as it stays ([audio-direction.md](audio-direction.md) §4, "An eruption")
 
 ### Faction Interactions
 

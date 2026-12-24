@@ -199,8 +199,11 @@ map's literal, so ground that changes under it never lifts it. That is not hand-
 it is public map data like the grid, identical on every client, one registry row with its
 own prompt block, intake and budget. The owner approved
 the route for the Sorrowgate arch study ([sorrowgate-arch-study.md](sorrowgate-arch-study.md)
-§7), and nothing draws a landmark outside that study's development flag until a written
-decision here promotes it. Five rules hold one:
+§7), accepted the arch's look on 17 December 2026, and shipped it on 23 December 2026
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). Every build draws it
+under the prologue's look: in the tutorial, and as a still copy wherever the campaign board's
+world draws Sorrowgate in detail. No other look draws a landmark until a written decision
+here says so. Five rules hold one:
 
 1. **Its state is the cells'.** Intact while every anchor cell is water, ruined once any is
    rock in the published grid. No mission schedule, timer, contact or occupancy switches it.
@@ -441,8 +444,8 @@ browser's compositor and a weaker card.
   (the owner, 15 December 2026,
   [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
 - **High is production code behind the setting**, not behind a development URL flag. The
-  arch study and the free-water study each stayed behind one, and neither has reached a
-  player.
+  arch study stayed behind one until the owner shipped it (gate 1), and the free-water study
+  still does, so it has reached no player.
 - **The ceiling is a constant** in `packages/shared/src/constants.ts` from the first code
   that reads it, tagged as this table tags it: `HIGH_GRAPHICS.FRAME_GPU_MS`, which the
   probe reports beside each reading.
@@ -798,7 +801,7 @@ is not capped, as no High texture is. It is reported here: one image a navy mate
 a second for the flank of a pattern that draws along its own centreline. The Commune's
 hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as three
 uploads them with their mipmaps, once the navy's models have loaded at High. The
-Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
+Directorate's is one at 512² for both its shells, **1.33 MiB** (#2248). It
 adds three taps a clad fragment, and the paler vein the Commune's skin draws is read off the
 same three (#2280, in development). They are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
@@ -811,7 +814,7 @@ fragment, read against the 8 ms on the named GPU. A model draws from a High
 template of its own for every navy, so a hull drawn at both qualities on one page holds
 its vertices twice.
 
-The Knights' surface is one image at 512², **1.33 MiB**, in development
+The Knights' surface is one image at 512², **1.33 MiB**
 ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)), at the same three
 taps. Their ground edge is no image and no tap: four distances a vertex, on a High template
 whose alloy and crystal share no vertex, and a few sums a fragment. Both add no draw and no

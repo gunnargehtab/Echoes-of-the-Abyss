@@ -33,6 +33,8 @@ import {
   MatchPhase,
   MissionOutcome,
   ObjectiveStatus,
+  SelfEventKind,
+  StructureKind,
   encodeEcho,
   SERVER_MSG,
   WORLD,
@@ -516,8 +518,7 @@ describe('the shell: what it wires to what', () => {
     // A voice stops only on a frame that leaves its contact out, and the mix
     // hears frames only on a snapshot: every voice used to hold its last level
     // under the result card and the reconnect overlay. The deciding tick's
-    // snapshot can follow the result — after every mission result, and after
-    // a skirmish result reached on an Echo tick — so the result cases send one
+    // snapshot follows the result of a mission, so the result cases send one
     // too, in that order: the order a first fix that let go at the result alone
     // never met.
     type Probe = { window: { __audioProbe: () => { contactVoices: number } } };
@@ -547,6 +548,28 @@ describe('the shell: what it wires to what', () => {
       } finally {
         await world.unmount();
       }
+    }
+  });
+
+  it('hears and writes the loss that decided a skirmish, sent just before its result (#2233)', async () => {
+    type Probe = { window: { __audioProbe: () => { selfCues: Record<string, number> } } };
+    const g = globalThis as unknown as Probe;
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      await firstGesture(world);
+      world.room.changeState({ phase: MatchPhase.Playing });
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(100), 0));
+      const last = cannedSnapshot(112);
+      const loss = { structure: StructureKind.Bastion, x: 1200, y: 800 };
+      last.selfEvents = [{ kind: SelfEventKind.Lost, unitId: 900, loss }];
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, last, 1));
+      world.room.emit(SERVER_MSG.gameOver, { winnerSlot: 1 });
+      await world.settle();
+      assert.equal(g.window.__audioProbe().selfCues.Lost, 1, 'the result cut it off');
+      assert.ok(shows(world.tree, 'Bastion lost'), 'and nothing on the screen names it');
+    } finally {
+      await world.unmount();
     }
   });
 

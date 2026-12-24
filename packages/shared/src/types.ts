@@ -980,6 +980,19 @@ export enum SelfEventKind {
    * shots inside one tick into one. A hull's own shot is its own information.
    */
   Fired = 7,
+  /**
+   * One of your hulls or buildings is gone — docs/ui-ux.md §5, "A loss is said
+   * once and named".
+   *
+   * Raised where the simulation makes a death real, once for each thing lost,
+   * whatever killed it. The client is told rather than left to notice an id
+   * missing from the roster and to guess at why.
+   *
+   * Never for a deck's craft, which its carrier builds again
+   * (docs/systems-combat.md §15), and never for what is scuttled when a commander
+   * is out: that is the end of the match for them, and not thirty losses.
+   */
+  Lost = 8,
 }
 
 export interface SelfEvent {
@@ -1016,6 +1029,8 @@ export interface SelfEvent {
    * and every inference available to it is sometimes wrong (see above).
    */
   idleReason?: HarvestIdleReason;
+  /** `Lost` only: what it was, where, and what took it where that may be told. */
+  loss?: Loss;
   /**
    * `Ping` only, and only when true: the hull's own set went round on its
    * cadence, with nobody at the button (docs/systems-echo.md §5, "A ping a hull
@@ -1028,6 +1043,47 @@ export interface SelfEvent {
    * own ping, and the commander's own beside a veil a picket's (#2229).
    */
   routine?: boolean;
+}
+
+/**
+ * One thing of the player's own that is gone, told whole.
+ *
+ * By the snapshot that carries it the thing is in no list, and the one before may
+ * not have it either: of 592 losses counted, one was a building begun and gone inside a
+ * single Echo pass (#2233). So the event says what it was and where, and nobody has to
+ * look it up.
+ */
+export interface Loss {
+  /** What a hull was. One of this and `structure` is always there. */
+  kind?: UnitKind;
+  /** What a building was. */
+  structure?: StructureKind;
+  /** Where it went down, metres. A hull in a hold goes down where its carrier does. */
+  x: number;
+  y: number;
+  /**
+   * What took it, when that was the water, the depth or the hull it was aboard.
+   * Absent for a weapon, a creature or a mission's own beat. The first two are
+   * somebody's, and no cue points back at them (docs/ui-ux.md §5). The absence claims
+   * nothing, not even that there was a gun: a spore eats a building in silence
+   * (docs/systems-combat.md §9), and a word for every loss but that one would be the
+   * tell it is built not to give.
+   */
+  cause?: LossCause;
+}
+
+/** What took a hull or a building, where the owner may be told (`Loss.cause`). */
+export enum LossCause {
+  /** Deeper than its rating for longer than it had hull (docs/systems-depth.md §2). */
+  Crush = 0,
+  /** The Lid's sour water (docs/systems-depth.md §2). */
+  Sour = 1,
+  /** A vent going off under it (docs/hazards.md §1). */
+  Eruption = 2,
+  /** A resonance storm standing over it (docs/hazards.md §5). */
+  Storm = 3,
+  /** In the hold of a carrier that sank (docs/systems-echo.md §3). */
+  Aboard = 4,
 }
 
 /**

@@ -448,7 +448,7 @@ bronze, sea green, slate or cyanotype, which is no navy's signal colour.
 | Bathyarch Consortium | Hazard amber `#F2B233` | Sodium work-lamps, flicker on damage — industrial light that *labours* |
 | Pelagia Commune | Biolight green `#8FE36B` | Soft pulse (~0.5 Hz breathing), no hard edges — glow dims as hull drops |
 | Abyssal Directorate | Biolight crimson `#C2465E` | Rows of small points (plate II's eye-lines), never area glow — except a maw, below |
-| Hadron Knights | Resonance violet `#C9A6FF` | Razor-thin constant lines, mirror speculars — the only faction whose light never flickers |
+| Hadron Knights | Resonance violet `#C9A6FF` | Razor-thin constant lines, pale ground edges — the only faction whose light never flickers |
 
 ### Console accent — proposed
 
@@ -713,7 +713,7 @@ bone-white work-light and keeps its iron-grey cladding. Nodules follow it, as th
 amber in every other palette: ore is what the Consortium is *about*. Hadron's
 resonance violet becomes a deep instrument blue — this eye sees the violet as a
 dull blue-grey, 13.9 ΔE from the Consortium's cladding — and the Knights' "razor-thin constant lines,
-mirror speculars" is the half of their identity that was never in the hue.
+pale ground edges" is the half of their identity that was never in the hue.
 Resonance Crystal follows Hadron into a cold blue, which is the same argument
 the standard palette makes with violet: the resource and the faction that is
 made of it should read as the same substance.
@@ -808,7 +808,7 @@ families, and nothing else on the ground ever emits:
 | `vent-ember` | `#E06A2B` | Thermal Veins | Sparse ember points in the cracked ground — the original carve-out, unchanged — and the steam over a chimney's mouth, puffs climbing on the 5 Hz grid |
 | `flora-biolight` | `#2E8C74` | Kelp Forest, Coral Ruins | Dim tips on kelp stalks and living coral — points and short lines, never a glowing canopy |
 | `crystal-seam` | `#5B4A8C` | Resonance Fields | A dull internal seam in the crystal props — violet is already licensed here ("resonance" is one of its three contexts) |
-| `civic-lamp` | `#B8875A` | Coral Ruins with a floor at 350 m or shallower — the Upper Concourse; in the arch study, its landmark ([licence](#the-arch-studys-licence)) | A steady tallow point standing low over the terminus, about one cell in three and never more than twelve to a map |
+| `civic-lamp` | `#B8875A` | Coral Ruins with a floor at 350 m or shallower — the Upper Concourse; and Sorrowgate's arch ([licence](#the-arch-studys-licence)) | A steady tallow point standing low over the terminus, about one cell in three and never more than twelve to a map |
 | `ore-trace` | `#7A5634` | Resource fields, any biome — the nodule bed | A dull glint in the crust of a few nodules on each bed: facets the size of a lump, never a lit drift. The same charge a crystal seam carries whole, in the trace of it the ore keeps ([economy.md](economy.md) §2's two modelled resources are one substance at two grades) |
 
 **These rules are the Low graphics quality's, and the chart's at both.** Since 11 November
@@ -1200,11 +1200,12 @@ tokens on 25 November 2026, at a software rasteriser's frames in
 
 On 26 October the owner licensed three things the rules above do not otherwise allow, for
 the Sorrowgate arch study ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §8) and
-nowhere else, and a fourth on 29 October (§11). They hold behind the study's development flag, on the prologue's own look,
-and on its public landmark alone ([graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path)
-gate 1). Production, every other mission and every skirmish keep the five families and the
-five rules as written. Promoting any of the four is a written decision here, not a flag
-flipped.
+nowhere else, and a fourth on 29 October (§11). On 23 December 2026 the owner shipped the
+arch with all four ([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)), so they
+hold in every build, on the prologue's own look and on its public landmark alone
+([graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path)
+gate 1). Every other mission and every skirmish keep the five families and the five rules as
+written, and any of the four anywhere else is a written decision here.
 
 1. **Civic lamps at the court.** `civic-lamp` may stand at 1,500 m, below the family's
    350 m floor: four lamps on the intact arch's south face, two to a pier, 20–40 m above its

@@ -13,7 +13,9 @@ on the mask's band tags (below). What this container cannot read is listed at th
 Every frame is the real client through Tutorial → briefing → Descend, one fresh session per
 half, 1920 × 1080 at device pixel ratio 1, HUD on, default settings. The renderer is
 SwiftShader in every JSON, so no frame time here is evidence; calls and triangles are. The
-study is on with `?arch-study=1` and off without it. Each was taken by
+study is on with `?arch-study=1` and off without it (since
+[#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), off is `?arch-study=0`).
+Each was taken by
 [`capture.mjs`](../issue-1674/capture.mjs), which now also reads §11's windows and masks:
 
 ```sh
@@ -518,7 +520,7 @@ the world map is not lit yet"), so the prologue's passes are round 9's: `canvas`
 `split-copy`, `split`, and the lamp halo's four at L. The control's match draws High.
 
 ```sh
-# a station, the study on; drop ?arch-study=1 for the off half
+# a station, the study on; the off half dropped ?arch-study=1 (since #2265 it opens with ?arch-study=0)
 VIEW_W=1920 VIEW_H=1080 SPAN_Z=45 SPAN_Y=290.95 SHOTS=C@30 TAG=q-C-on \
   node .claude/skills/run-game/scripts/drive.mjs --entry tutorial \
   --url 'http://localhost:5173/?arch-study=1' --out <dir> \

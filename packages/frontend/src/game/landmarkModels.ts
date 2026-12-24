@@ -353,6 +353,8 @@ export function stateBounds(state: LandmarkStateTemplate): Box3 {
 /** Templates per slug and look; null marks "still loading" or failed. */
 const templates = new Map<string, LandmarkTemplate | null>();
 const waiting = new Map<string, Set<() => void>>();
+/** Each load in hand, by template key, resolved when it ends either way. */
+const loads = new Map<string, Promise<void>>();
 let generation = 0;
 
 /**
@@ -380,7 +382,7 @@ export function landmarkTemplate(
   const listeners = new Set([onReady]);
   waiting.set(key, listeners);
   const started = generation;
-  load.then(
+  const ended = load.then(
     (scene) => {
       if (started !== generation) return;
       templates.set(key, buildLandmarkTemplate(scene, spec, look, { still }));
@@ -393,7 +395,28 @@ export function landmarkTemplate(
       console.warn(`Landmark model ${spec.slug} failed; the ground stands without it.`, error);
     }
   );
+  loads.set(key, ended);
   return null;
+}
+
+/**
+ * Settles once every named landmark's templates have loaded or failed, in
+ * `look`: a launch's preparation (docs/world-map.md §7.6, `prepareRegion`), as
+ * `whenEnvTemplatesReady` is the props'. Both copies, since the join trades
+ * one for the other: the still one the travel ends on, and the session's,
+ * which its first rebuild stands. A landmark that enters later appears on the
+ * held home frame, the defect #1488 removed for every other prop. One the
+ * page already holds, or has no model for, is ready at once.
+ */
+export async function whenLandmarkTemplatesReady(
+  specs: readonly LandmarkSpec[],
+  look: WorldLook
+): Promise<void> {
+  const ready = (spec: LandmarkSpec, still: boolean): Promise<void> | undefined => {
+    landmarkTemplate(spec, () => {}, look, still);
+    return loads.get(templateKey(spec.slug, look, still));
+  };
+  await Promise.all(specs.flatMap((spec) => [ready(spec, true), ready(spec, false)]));
 }
 
 /** One cache entry a slug, look and stillness: the still copy is its own geometry and materials. */
@@ -415,4 +438,5 @@ export function resetLandmarkModels(): void {
   generation++;
   templates.clear();
   waiting.clear();
+  loads.clear();
 }

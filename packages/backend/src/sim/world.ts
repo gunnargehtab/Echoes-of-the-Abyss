@@ -14,6 +14,8 @@ import {
   ResourceKind,
   SelfEventKind,
   type HarvestIdleReason,
+  type Loss,
+  type LossCause,
   FaunaStage,
   faunaStatsFor,
   ordnanceStatsFor,
@@ -495,6 +497,15 @@ export interface SimWorld extends IWorld {
    * `recordKill` still runs.
    */
   environmentalDeaths: Set<number>;
+  /**
+   * What the water or the depth killed this tick, cleared with the set above.
+   *
+   * Written by the pass that took the last of the hull, because by the time
+   * `Match.reap` makes the death real a hull at zero looks the same whatever
+   * took it there. What is not in here fell to a weapon, a creature or a beat,
+   * and its owner is told no cause (`Loss.cause`).
+   */
+  lossCauses: Map<number, LossCause>;
 }
 
 /** A self-event before it is bucketed by slot. `eid`, not a match-local id. */
@@ -522,6 +533,8 @@ export interface PendingSelfEvent {
   fromY?: number;
   /** `HarvesterIdle` only — why the hull ran out of work. */
   idleReason?: HarvestIdleReason;
+  /** `Lost` only — read off the entity while it is still there to be read. */
+  loss?: Loss;
   /** `Ping` only — a picket's own cadence sent it, and nobody ordered it. */
   routine?: boolean;
 }
@@ -631,6 +644,7 @@ export function createSimWorld(
   world.drift = new DriftHealth(terrain.widthM, terrain.heightM, driftCarry);
   world.driftNoise = new Float32Array(world.drift.regionCount);
   world.environmentalDeaths = new Set();
+  world.lossCauses = new Map();
   // Burn entity id 0 so components can use eid 0 as a "none" sentinel
   // (Weapon.orderedTargetEid, Harvester.nodeEid). bitecs hands out dense ids
   // from 0, so without this the first spawned entity would be untargetable.
