@@ -121,6 +121,6 @@ bash tools/hull-models/mock-build.sh
 LOOK=3 node docs/screenshots/issue-2296/capture.mjs <out-dir>
 ```
 
-Related: [art-direction.md](../../art-direction.md) · [factions.md](../../factions.md) ·
+Related: [step 1, as built](step-1/README.md) · [art-direction.md](../../art-direction.md) · [factions.md](../../factions.md) ·
 [asset-prompts-3d.md](../../asset-prompts-3d.md) ·
 [graphics-standards.md](../../graphics-standards.md)

@@ -20,7 +20,7 @@
 # branch it is run from unless it is set.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2296/run}
-BEFORE=${BEFORE:-726bde80a}
+BEFORE=${BEFORE:-088505a39}
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
 AFTER=${AFTER:-$(git rev-parse HEAD)}
 STEPS=.dev-loop/2296/steps # copied out of the tree, so both trees run the same modules

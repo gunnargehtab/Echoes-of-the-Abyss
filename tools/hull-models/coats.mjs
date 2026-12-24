@@ -15,8 +15,8 @@
  *
  * **Every plate is one of three ages**, and age runs in patches, since a yard
  * replaces a stretch of plate at a time. An old plate keeps half the light of a new
- * one, and its seams, its rivets and its paint have gone further. No two plates in a
- * strake are one length.
+ * one, and its seams, its rivets and its paint have gone further. A strake's plates are
+ * drawn from five lengths.
  *
  * **Rust runs with the water.** It trails aft on a hull and down on a yard (`fall`),
  * from the seam ahead of it and from each rivet. A face may lie either way across a
@@ -328,7 +328,7 @@ const strakesOf = (table) =>
     ])
   );
 
-/** The steps a coat is written in: a hundredth of it, which no eye tells and which halves the file. */
+/** The steps a coat is written in: a hundredth of it, which no eye tells and which takes a quarter off the file. */
 const STEP = 3;
 
 /**
@@ -416,9 +416,9 @@ export function paintPlate(mesh) {
  * A face is laid so the rust on it runs `fall`: `aft` on a hull, `down` on a yard. That is the
  * way it runs along the face's longer side on one half of the sheet and across it on the other,
  * so which half a face takes is which of its sides the water runs along. A part starts on a plate
- * its name picks, so parts of one size stand on different plate. A plate keeps its shape: where a face has
- * more across than its band has strakes, or less, its plates are as much longer or shorter. A
- * round part is unrolled, and its ends meet on its underside.
+ * its name picks, so two of a size need not match. A plate keeps its shape: where a face has more
+ * across than its band has strakes, or less, its plates are as much longer or shorter. A round part
+ * is unrolled, and its ends meet on its underside.
  *
  * A part whose finish is `bars` is a hazard strip and is laid on the bars, true to the metre, unless
  * `paintPlate` was handed it. Last, the numbers `stencil` was asked for are cut in.

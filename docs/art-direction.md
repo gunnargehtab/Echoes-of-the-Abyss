@@ -3714,13 +3714,13 @@ no multiple of one ink says them.
   mips are of the colour and not of the shares, which paint chips would alias in. And the lit
   table, the portraits and the chart's bake mix with the client's code
   (`tools/hull-renders/trimSheets.mjs`), so none can draw another plate than the game's.
-- **Every plate is one of three ages.** 42 % are new and keep 0.9 to 1 of their light, 33 % are
-  middling at 0.7 to 0.8, and the rest are old at 0.46 to 0.58. Age runs in patches, since a yard
-  replaces a stretch of plate at a time. A plate is 9 to 21 m long in a strake of 6 m, and no two
-  beside each other end at one place.
+- **Every plate is one of three ages.** On the sheet 45 % of it is new and keeps 0.9 to 1 of its
+  light, 38 % is middling at 0.7 to 0.8, and the rest is old at 0.46 to 0.58. Age runs in patches,
+  since a yard replaces a stretch of plate at a time. A plate is 9 to 21 m long in a strake of 6 m,
+  so few joints line up with the next strake's.
 - **Rust runs with the water:** aft on a hull and down on a yard, from the seam ahead of it and
-  from each rivet, up to 9 m on old plate. A face may lie either way across the water, so the
-  sheet holds its plate twice.
+  from each rivet. On old plate half of the streaks pass 3.8 m and one in ten 8.5 m. A face may lie
+  either way across the water, so the sheet holds its plate twice.
 - **Paint goes at the edges and the rivets first,** and off an old plate before a new one. What
   shows is the steel.
 - **Two bands are paint and not plate.** One is a hazard strip in slanting bars. The other is the
@@ -3732,10 +3732,11 @@ no multiple of one ink says them.
   that plate, as paint does.
 - **The layout is UV0 in metres still, with four differences.** One wrap is 48 m. A face under
   1.9 m across is a fitting and wears plain metal. A part starts on a plate its name picks, so two
-  of a size do not match. And a yard's plate is a hull's grown with the yard, whole at 90 m and up
+  of a size need not match. And a yard's plate is a hull's grown with the yard, whole at 90 m and up
   to three times that, since a hull's plate on a yard read as brick.
 
-It costs no pass, draw or tap. The file is 478 KB, where the grey one was 47. On the GPU it is
+It costs no pass and no tap. Four models ask one draw more, for paint they had none of: the
+Submersible, the Bastion, the Refinery and the Sentinel Turret. The file is 478 KB, where the grey one was 47. On the GPU it is
 four textures at 512 × 1,024, one a finish, and 10.67 MiB with their mipmaps where one took 1.33
 ([graphics-standards.md](graphics-standards.md) gate 6). Mixing in the shader instead would hold
 one texture, and would patch Low's program and alias the chips.

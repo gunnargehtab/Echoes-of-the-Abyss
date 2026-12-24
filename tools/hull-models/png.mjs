@@ -19,7 +19,7 @@
  * `encodeRgb` and `decodeRgb` are the same file at colour type 2, three
  * bytes a texel (#1811): a navy's surface carries two slopes and a height,
  * which one grey channel cannot. `filtered` picks each row the filter that
- * leaves the least of it (#2296), which takes a third off a sheet of coats.
+ * leaves the least of it (#2296), which takes a quarter off a sheet of coats.
  * It is asked for and not the rule, since a file drawn before it is held to
  * its bytes.
  */

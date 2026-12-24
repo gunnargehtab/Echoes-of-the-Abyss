@@ -215,12 +215,12 @@ export const ink = {
  * patchworked repairs, older armour showing through newer plate" and "rust bleed" (Block 2), under
  * the asset number docs/factions.md stencils on everything the Consortium owns.
  *
- * Strakes of 6 m, and plates of five lengths, so no butt lines up with the one beside it. `ages`
- * is the share of plate that is new and the share that is middling, and the rest is old; `tones`
- * the light each keeps, set far enough apart to be told from 250 m, where the sheet this replaced
- * held its plates within 12 % of one another and drew as one brown. `film` is the rust that lies
- * all over a plate of each age, and `trail` how far it runs, in metres from a seam and from a
- * rivet, and how strongly. A seam is a lap 0.25 m wide at `seam` of the plate's light, under a lip
+ * Strakes of 6 m, and plates of five lengths, so few butts line up with the one beside them. `ages`
+ * cuts the noise that ages a plate into new, middling and old, and these two draw a sheet that is
+ * 45 % new, 38 % middling and 18 % old. `tones` is the light each keeps, set far enough apart to
+ * be told from 250 m, where the sheet this replaced held its plates within 12 % of one another and
+ * drew as one brown. `film` is the rust that lies all over a plate of each age, and `trail` how far
+ * it runs from a seam and from a rivet, in metres a noise scales by 0.1 to 2, and how strongly. A seam is a lap 0.25 m wide at `seam` of the plate's light, under a lip
  * `lip` times it, with `weatherM` of dirt beside it: a joint narrower than a pixel at the conn
  * view's 3 px/m is mipmapped away (#1107). The rivets are drawn at 0.17 m for the same reason.
  *

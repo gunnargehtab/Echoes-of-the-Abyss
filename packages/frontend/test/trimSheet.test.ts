@@ -12,7 +12,7 @@
  *
  * The Consortium's sheet is coats and not a colour (#2296), so its finishes wear a
  * texture each, mixed in the palette's inks, and `color` says nothing. What the mix
- * draws is coats.test.ts's.
+ * draws is coats.test.mjs's.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';

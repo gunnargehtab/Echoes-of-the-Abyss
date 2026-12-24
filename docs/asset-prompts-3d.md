@@ -853,8 +853,9 @@ and the acceptance settles them:
 - **One ink a navy.** Rust is a second.
 - **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
   ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
-- **The register.** The other three navies' brightest finish stands at 0.16. The Consortium's steel
-  is 0.2 where it is new, and averages 0.14 over the sheet with its age, its seams and its rust.
+- **The register.** The Directorate's and the Knights' brightest finish stands at 0.16, and the
+  Commune's at 0.3 for a sheet that takes two thirds back. The Consortium's steel is 0.2 where it is
+  new, and averages 0.14 over the sheet with its age, its seams and its rust.
 
 ### What the approved models derived
 
