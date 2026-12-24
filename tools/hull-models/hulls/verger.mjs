@@ -274,7 +274,7 @@
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
  * facing up, none hidden and none floating, as it read on the orbs. The
  * lit faces that look up, summed off the file, are 103.4 % of the model
- * before's. The bake at E(14) = 1.22 read raw E = 6.29 and dimmed it ×0.194
+ * before's. The bake at E(14) = 1.22 read raw E = 6.31 and dimmed it ×0.193
  * (`tools/hull-maps/models.mjs`, sig 14).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard

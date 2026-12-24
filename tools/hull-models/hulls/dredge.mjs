@@ -42,7 +42,7 @@
  *
  * Metre-true at 120 m along +X, drawn in metres with the plates' rims on
  * y = 0: the starboard mandible's point is the bow at +60 and the
- * telson's base ring the stern at −60, 60.2 m across the feet of the
+ * telson's base ring the stern at −60, 60.1 m across the feet of the
  * third leg pair from the stern and 25.3 m from the feet to the tip of
  * the tallest spine as cut. 155 parts, 5,414 triangles, six materials:
  * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
@@ -197,10 +197,10 @@
  *   limb.
  * - **The reach is counted ahead of the body's nose**, the scoop's lip:
  *   a scoop more than 3.5 m longer breaks the band.
- * - **A notch counts from a tenth of the widest body beam**, 38.25 m on
- *   the map: 3.83 m. The three counted joins are 8.0, 9.0 and 7.0 m
+ * - **A notch counts from a tenth of the widest body beam**, 38.5 m on
+ *   the map: 3.85 m. The three counted joins are 8.0, 9.0 and 7.0 m
  *   deep. The measure rounds a drawn corner off, so the middle plate's
- *   lip, 47 m across, reads as a bulge of 38.25 m. The tail's join, at
+ *   lip, 47 m across, reads as a bulge of 38.5 m. The tail's join, at
  *   −34.9, is 2.5 m deep against the tail plate's bulge and is not
  *   counted; the law asks three.
  * - **The middle plate's `tuck`.** At 0.66 its join read 4.75 m and
@@ -218,18 +218,18 @@
  * - **The ridge is the lip.** The Dredge's raised ridge was a second orb
  *   across each plate's after edge with a pale line along it; a lapped
  *   plate's after edge stands over the plate astern by itself, and the
- *   pale edge is its own band. `TERGITE_RIDGE` keeps the name for the
- *   hulls not yet redrawn.
- * - **The head** comes out square behind the scoop where an orb's round
- *   end stood, and nearly as wide as its lip: drawn in to the navy's
- *   `tuck` it stood as a neck behind a scoop 38 m across.
+ *   pale edge is its own band.
+ * - **The head** closes in a blunt prow on the scoop's deck where an
+ *   orb's round end stood, and comes out nearly as wide as its lip: drawn
+ *   in to the navy's `tuck` it stood as a neck behind a scoop 38 m
+ *   across.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 18.8 m through at the middle plate. A plate's rims lie on
  *   y = 0 and its belly is 0.85 of its crown, 17.1 m through there.
  * - **The legs.** The hips are 4.4 m astern of the plates' middles, 3.6 m
  *   inside the flank for 1.2 and 0.8 m higher, and the thigh is 9 m out
  *   to its turn for 4.8 and 4 m on to the knee for 2.8, so the knees
- *   stand outboard of the corners. The stance is 60.2 m across the feet
+ *   stand outboard of the corners. The stance is 60.1 m across the feet
  *   where it was 65.1.
  * - **The claw's shoulder and the boom's** are 1.8 m inside the flank for
  *   1, and the arm runs to the elbow it had. **The boom** lies 0.9 m
@@ -261,8 +261,8 @@
  * plate's fore half is narrow and half under the lip ahead, so both
  * ranks moved aft, onto the flare, port still midway between starboard's.
  * Five marks down the back (`photophores` `rest`), each three points
- * 0.69 m square athwart the keel, one a plate, a metre astern of the
- * plate's middle: 6 m to port on plate 0 and 7.2 m on plate 4, 8 m to
+ * 0.69 m square athwart the keel, one a plate, 1.3 m ahead of the
+ * plate's middle, clear of the ranks beside them: 6 m to port on plate 0 and 7.2 m on plate 4, 8 m to
  * starboard on 1 and 3, and 8.5 m to port on the middle plate, outboard
  * of the hopper, where it was 10.7 m.
  *
@@ -273,9 +273,9 @@
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 137.2 m²
  * facing up, none hidden and none floating, and the light that shows from
- * above is 99.4 % of what the orbs showed
+ * above is 99.7 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(40) = 7.84
- * read raw E = 33.73 at the maps' 4 px/m and dimmed it ×0.234
+ * read raw E = 33.76 at the maps' 4 px/m and dimmed it ×0.232
  * (`tools/hull-maps/models.mjs`, sig 40). The bow beam starts at the
  * gullet, the mast beam at `photophore_dorsal_4`, the foremost of the
  * lights that tie for highest, and the floods at
@@ -602,7 +602,7 @@ directorate.plateEdgePhotophores(root, crimson, {
 directorate.photophores(root, crimson, {
   spots: SEGMENTS.map(([x, , sy], i) => [
     `photophore_dorsal_${i}`,
-    x - 1,
+    x + 1.3,
     sy,
     [-6, 8, -8.5, 8, -7.2][i],
   ]),

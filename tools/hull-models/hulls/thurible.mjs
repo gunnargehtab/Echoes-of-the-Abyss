@@ -218,7 +218,7 @@
  * a quarter of a metre, and a mark 0.62 m square reads 0.8 to 1.7 m² by
  * where it falls on them: moving one mark 0.2 m moved the sum by 0.8. The
  * lit faces that look up, summed off the file, are 99.1 % of the orbs'.
- * The bake at E(16) = 1.41 read raw E = 4.26 and dimmed it ×0.332
+ * The bake at E(16) = 1.41 read raw E = 4.25 and dimmed it ×0.332
  * (`tools/hull-maps/models.mjs`, sig 16). Nothing else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard

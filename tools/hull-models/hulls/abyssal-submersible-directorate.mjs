@@ -111,9 +111,9 @@
  *   pair. A black arm, `_arm`, five-sided on radii of 1.35 to 1.2 m, from
  *   a hip 2.4 m inside the flank 0.5 m astern of the plate's middle and
  *   1.5 m under the rims — x = +11.9, −0.1 and −11.8 — up and outboard to
- *   an elbow 2.6 m astern of the middle and 4.6 m above the rims, 6.8 m
- *   outboard of the plate's half-beam at its lip, at (+9.8, ±20.6),
- *   (−2.2, ±21.4) and (−13.9, ±20.2); the elbow, `_elbow`, a black orb
+ *   an elbow 4.6 m astern of the middle and 4.6 m above the rims, 6.8 m
+ *   outboard of the plate's half-beam at its lip, at (+7.8, ±20.6),
+ *   (−4.2, ±21.4) and (−15.9, ±20.2); the elbow, `_elbow`, a black orb
  *   of 1.4 m radius; and the claw, `_claw`, pale: one five-sided run from
  *   the elbow forward, down and inboard to a point 4.6 m ahead of the
  *   plate's middle and 2.6 m under the rims, 1.8 m outboard of the widest
@@ -125,13 +125,13 @@
  *   −2.6 forward and −3.4 aft, inside the plates' bellies all along.
  * - **Eight dorsal spines**, `dorsal_spine_0..7`, black and five-sided,
  *   numbered from the bow: one on the head and one on each plate and tail
- *   segment astern of it, at x = +22.4, +15.2, −0.4, −8.4 and −23.6 on
- *   the head and the four plates and 0.9 m astern of the middle on the
- *   tail. A spine leans aft, so one abreast of a light on its own side,
- *   or up to 4 m ahead of it, stands over that light from across the
- *   keel: the port ones stand astern of their plate's port light and the
- *   starboard ones 4.3 m or more ahead of their plate's starboard light,
- *   where each stood 1.4 m ahead of its plate's middle. Each is 0.12
+ *   segment astern of it, at x = +22.4, +15.2, −0.4, −8.4 and −22.6 on
+ *   the head and the four plates, and on the tail 0.4 m ahead of the
+ *   first segment's middle and 0.9 m astern of the other two's. A spine
+ *   leans aft, so one abreast of a light, or up to 6.6 m ahead of it,
+ *   can stand over that light from across the keel. Set so, each hides
+ *   13 % or less of any one point of a light from the home camera's
+ *   pitch, at any heading; each stood 1.4 m ahead of its plate's middle. Each is 0.12
  *   of its plate's half-beam off the keel, to port on spines 0, 2, 4 and
  *   6 and to starboard on 1, 3, 5 and 7, and leans 33° off upright, aft
  *   and to its own side. They are 6.5, 7.1, 7.4, 7.0, 6.4, 5.4, 5.0 and
@@ -208,6 +208,9 @@
  *   the keel, on the prow's shoulders: where they were is now the rim.
  * - **The limbs** hang from the same plates. A hip is 0.5 m astern of its
  *   plate's middle as it was, and the plates' middles moved 0.1 to 0.6 m.
+ *   An elbow is 2 m further aft, which holds the nearest plan in this
+ *   navy: with every hull of it in lapped plates, this one lay nearest
+ *   the Consortium's Thurible.
  * - **Ten shoulder spines are new**, and the marginal spines are seven
  *   for five. A lapped plate is one broad panel where an orb and its lip
  *   were two, and without them the hull's unlit panels read a median edge
@@ -249,7 +252,7 @@
  *
  * SIG 22 is the glow table's dim band, and the bake is calibrated to it
  * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 12.42, gain
- * ×0.173, calibrated E 2.16.
+ * ×0.175, calibrated E 2.16.
  *
  * THE SIDES. Port is −z (kit.mjs `bothSides`, #642): `striker_p`, the
  * crusher, `limb_p0..2`, `eye_p`, `shoulder_spine_p_*`, `rim_spine_p*`
@@ -368,7 +371,7 @@ const SHOULDER = { at: 0.36, aft: 0.35 };
 // The manipulator rank: three a side, a pair on each of plates 6, 5 and 4.
 const LIMB = {
   hip: { dx: -0.5, y: -1.5, sink: 2.4 },
-  elbow: { dx: -2.6, y: 4.6, out: 6.8 },
+  elbow: { dx: -4.6, y: 4.6, out: 6.8 },
   tip: { dx: 4.6, y: -2.6, clear: 1.8 },
   r: { arm: [1.35, 1.2], elbow: 1.4 },
   claw: { r: [1.2, 0.95, 0.05], bow: 0.9, at: 0.45 },
@@ -404,12 +407,11 @@ directorate.keel(root, black, { x: 2, y: -5.2, radii: [2.6, 1.8], length: 50, cu
 
 // A spine on the crest of every plate and tail segment, numbered from the
 // bow, leaning aft and to port and starboard by turns. A spine leans aft, so
-// one abreast of a light on its own side, or up to 4 m ahead of it, stands
-// over that light from across the keel. So on the head and the four plates
-// each stands at its own station: the port ones astern of their plate's port
-// light and the starboard ones 4.3 m or more ahead of their plate's starboard
-// light. On the tail it stands 0.9 m astern of its segment's middle.
-const CREST = [22.4, 15.2, -0.4, -8.4, -23.6];
+// one abreast of a light, or up to 6.6 m ahead of it, can stand over that
+// light from across the keel. So on the head and the four plates each stands
+// at its own station, and on the tail 0.9 m astern of its segment's middle,
+// but the first of the three, 0.4 m ahead of it, off `photophore_tail`.
+const CREST = [22.4, 15.2, -0.4, -8.4, -22.6];
 directorate.spineRank(root, {
   name: 'dorsal_spine',
   on: SHELL.rest,
@@ -417,7 +419,7 @@ directorate.spineRank(root, {
     const [x, , , sz] = SEGMENTS[i];
     const side = k % 2 ? 1 : -1;
     const z = side * 0.12 * sz;
-    const sx = i >= TAIL ? CREST[k] : x - 0.9;
+    const sx = i >= TAIL ? CREST[k] : x + (k === 5 ? 0.4 : -0.9);
     const length = 3 + 0.3 * sz;
     return [k, black, 0.5 + 0.04 * sz, length, [sx, crown(sx, z), z], [-0.5, 0.84, 0.2 * side]];
   }),
