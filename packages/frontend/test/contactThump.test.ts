@@ -298,7 +298,7 @@ describe('the unclassified voice is a thump (§3)', () => {
   it('strikes a fixture once a strike, and lets it go between them', () => {
     // docs/mission-thin-water.md §7: a housing is loud for a second in every few,
     // and seven of them are "a rhythm". On the ghost's curve each thumped at its
-    // own irregular wait whatever the machine did, 1.4 dB down between strikes.
+    // own irregular wait whatever the machine did, under 2 dB down between strikes.
     const { thumps, open } = struckTrain(5, 1, 60, 60);
     const heard = thumps.filter((at) => at < 60);
     assert.equal(heard.length, 12, `${heard.length} thumps for twelve strikes`);

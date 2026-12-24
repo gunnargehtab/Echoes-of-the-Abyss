@@ -140,8 +140,9 @@ const FADED = 0.5;
 function struckOf(entry: ContactAudioEntry): boolean | undefined {
   if (entry.tier < ResolutionTier.Classification || identityFor(entry) !== undefined) return;
   // Exactly one is this snapshot: the renderer stamps a contact on the tick that
-  // holds it (`contactAudioFrame`). One tick of slack and a strike a second long
-  // would run into the wait to its second thump, and be heard as two.
+  // holds it (`contactAudioFrame`), so the first one without it is the strike's end.
+  // Slack would hold the voice open past that, and a snapshot that came late could
+  // let a second thump through.
   return entry.freshness >= 1;
 }
 
