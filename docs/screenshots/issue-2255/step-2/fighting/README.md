@@ -139,8 +139,9 @@ Taken 24 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: `mai
   Abeam the side under the rings is as dark as it was, 17 to 19. Low off the bow it is darker, 32 to 21,
   under a roof that is lit.
 - **The pale lines are whole and hold still,** on 12 stills of the clip read one after the next.
-- **Nothing burns.** With every lamp out, 0 of 60 views, where the Herald burned in 1 before. Abeam, a
-  third of the Lance's bright wash is left: 1,157 pixels over luma 140, for 3,469.
+- **Nothing burns.** With every lamp out, 0 of 60 views. The count named 1 before, of the Herald, and that
+  was [a far ship's gun flash](../support/README.md#a-flash-in-the-count). Abeam, a third of the Lance's
+  bright wash is left: 1,157 pixels over luma 140, for 3,469.
 - **The palettes.** Stones, plates and lamps read apart in all three, on the four hulls filmed close. From
   the 10th to the 90th percentile of CIE L\*, each read as its own eye sees it, the Reciter's back spans
   23 in each, for 27 in the standard one.
