@@ -2412,6 +2412,22 @@ export const LIFECYCLE = {
   /** Seconds a dropped player keeps their slot and their fleet. */
   RECONNECT_GRACE_S: 90,
   /**
+   * Seconds without a snapshot, in a live match, before the client says the
+   * signal is lost (#2242). Snapshots come at `SIM.ECHO_HZ`, so this is twenty
+   * of them missed: past the second or two a phone's link stalls for.
+   */
+  STALL_NOTICE_S: 4,
+  /**
+   * Seconds without a snapshot before the client lets go of a socket that still
+   * claims to be open, and reconnects to its seat.
+   *
+   * Over the notice, so a link that was only slow keeps its socket. Over the
+   * SDK's five-second minimum uptime too, under which it gives the seat up
+   * instead of retrying. And far inside the grace above, which the server may
+   * have started already: it hangs up on a client that misses its pings.
+   */
+  STALL_DROP_S: 10,
+  /**
    * Players a lobby needs before it will start.
    *
    * One, not two, and deliberately. It was written when there was no AI
