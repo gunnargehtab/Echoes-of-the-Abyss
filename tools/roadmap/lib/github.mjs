@@ -9,6 +9,8 @@
  * honest page instead of a broken build.
  */
 
+import { isOutside } from './drift.mjs';
+
 const API = 'https://api.github.com';
 
 function headers(token) {
@@ -47,12 +49,13 @@ export async function fetchIssueStates(repo, numbers, token) {
 
 /**
  * Every issue in the repository, open and closed —
- * `[{number, title, url, state, stateReason, labels, parent}]`, pull requests
- * dropped (the issues endpoint lists them too). `parent` is the number of the
+ * `[{number, title, url, state, stateReason, labels, parent, outside}]`, pull
+ * requests dropped (the issues endpoint lists them too). `parent` is the number of the
  * issue this one is a sub-issue of, or null: an epic's row stands for its
  * sub-issues, so the drift check walks up to it. One page of a hundred per
  * call, so the whole tracker is a handful of requests rather than one per
- * number. Empty without a token, like everything else here.
+ * number. Empty without a token, like everything else here. `outside` marks an
+ * issue the owner did not file; lib/drift.mjs says why it matters.
  */
 export async function fetchAllIssues(repo, token) {
   const issues = [];
@@ -77,6 +80,7 @@ export async function fetchAllIssues(repo, token) {
           typeof label === 'string' ? label : label.name
         ),
         parent: parent === null ? null : Number(parent[1]),
+        outside: isOutside(issue.author_association),
       });
     }
     if (batch.length < 100) break;

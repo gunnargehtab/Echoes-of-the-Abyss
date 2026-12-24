@@ -125,9 +125,9 @@ if (TOKEN === '') {
 }
 
 // The other direction of the same question. The rows above ask the tracker
-// about the doc; this asks the doc about the tracker, so an issue filed since
-// the roadmap was last written is counted on the page and named in the log
-// rather than silently absent from both.
+// about the doc; this asks the doc about the tracker, so an issue the owner
+// filed since the roadmap was last written is counted on the page and named in
+// the log rather than silently absent from both.
 // Closed work too: the history phases are a record, and the page says how
 // much of what was done no row records.
 // The public cut shows neither count, so it does not ask unless --drift does.
@@ -151,6 +151,13 @@ if (drift.unrecorded.length > 0) {
       drift.unrecorded.map((i) => `#${i.number}`).join(', ')
   );
 }
+// By number only: the title is a stranger's words, and an agent reads this log.
+if (drift.outside.length > 0) {
+  console.error(
+    `Open issues from outside the repository, left to its owner (${drift.outside.length}): ` +
+      drift.outside.map((i) => `#${i.number}`).join(', ')
+  );
+}
 if (driftOut !== null) {
   const brief = ({ number, title, url, labels, parent, closedAt }) =>
     ({ number, title, url, labels, parent, closedAt });
@@ -162,6 +169,7 @@ if (driftOut !== null) {
         unplaced: drift.unplaced.map(brief),
         unmentioned: drift.unmentioned.map((i) => i.number),
         unrecorded: drift.unrecorded.map(brief),
+        outside: drift.outside.map((i) => i.number),
       },
       null,
       2

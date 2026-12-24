@@ -14,7 +14,7 @@ Two optional headings sit outside those caps: "## Open findings", when work is l
 
 <!--
 Only when the change needed a decision; otherwise delete this section. One bullet per
-option, the taken one marked **(recommended, taken)**. A reviewer picks another by saying so.
+option, the taken one marked **(recommended, taken)**. The owner picks another by saying so.
 -->
 
 ## Solution

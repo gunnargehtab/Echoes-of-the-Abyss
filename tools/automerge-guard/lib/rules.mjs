@@ -40,6 +40,11 @@ export const BLOCKED_PATHS = [
   // `loop-critic` grades every round against REVIEW.md's Important list, so a
   // firing that edits it would be rewriting its own grader (#2198).
   { file: 'REVIEW.md', kind: RULES },
+  // What keeps a stranger's issue off the public roadmap (docs/threat-model.md,
+  // TM-012). A roadmap sync edits none of them, so this stops no placement.
+  { file: 'tools/roadmap/build.mjs', kind: RULES },
+  { file: 'tools/roadmap/lib/drift.mjs', kind: RULES },
+  { file: 'tools/roadmap/lib/github.mjs', kind: RULES },
 ];
 
 /** Body headings that hand the merge to a person: findings still open, frames to judge. */
