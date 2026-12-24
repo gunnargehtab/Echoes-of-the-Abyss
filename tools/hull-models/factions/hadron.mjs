@@ -5476,8 +5476,11 @@ export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The cut's numbers, every one TUNABLE: no frame of the cut is accepted yet.
- * A hull passes its own in `ground` or `cut` where its plan needs another.
+ * The cut's numbers. SPEC (docs/asset-prompts-3d.md, "The Knights' cut"): the
+ * owner accepted them on the Clarion on 24 December 2026, for all eleven
+ * hulls. `lead` and `steadyDeg` are TUNABLE until a frame of the hulls that
+ * brought them is accepted (#2273), and so is a number a hull passes for
+ * itself, in `ground` or `cut`, where its plan needs another.
  *
  * `edgeDeg` and `joinDeg` stand either side of the 25° at which the client
  * grinds a pale line along a crease (`SURFACE.edges`, groundEdge.ts). A crease

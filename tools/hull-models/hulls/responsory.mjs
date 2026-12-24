@@ -51,7 +51,8 @@
  *   -11.9 where two settings meet, and at 6 and 22.
  * - 55 parts, 1,740 triangles, six finishes. No lamp moved. The crown turns
  *   24.1° to 29.5°, under 26.5° only on the stern's last run; the shoulder
- *   39.9° to 42.0°. The rings and cradles touch only each other, as before.
+ *   39.9° to 42.0°. The rings and cradles touch only each other, as before
+ *   (#2314).
  *
  * Two things changed in #645 (off #540 Phase 6), and both are lights the
  * built model of #531 carried sealed inside opaque parts — the emitter core
@@ -268,8 +269,8 @@ const root = new THREE.Group();
 root.name = 'hadron_responsory';
 
 // The body: a spar 9 m in section on 95 m, not a slab, cut with a ridge down
-// its back. The section is this hull's own (the header): a flank at 60° to a
-// shoulder 0.45 of the half-beam out, and the Clarion's 15° on to the crown.
+// its back. The section is this hull's own (the header): a flank at 57.5° to a
+// shoulder 0.4 of the half-beam out, and the Clarion's 15° on to the crown.
 const back = hadron.bladeBody(root, alloy, {
   profile: BODY,
   facets: 4,

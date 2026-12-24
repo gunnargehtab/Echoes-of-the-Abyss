@@ -480,7 +480,7 @@ test('nothing hangs off a hull that wears the cut', () => {
     const held = new Set(['blade_hull']);
     for (const name of held) for (const next of met.get(name)) held.add(next);
     // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305),
-    // and the Responsory's rings, each on a cradle beside the hull.
+    // and the Responsory's rings, each on a cradle beside the hull (#2314).
     const free = /^(emitter_|ring_|cradle_lip_|resonator_ring_)/;
     const loose = [...met.keys()].filter((name) => !held.has(name) && !free.test(name));
     assert.deepEqual(loose, [], file);
