@@ -885,6 +885,10 @@ and no row below is open.
 | The 20 s ghost smoothing away thirteen missions’ rhythms | [#2236](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2236) |
 | Two docs promising a loudness and a cone the mix cannot render | [#2238](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2238) |
 | Six smaller sounds the docs promise and nothing plays | [#2239](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2239) |
+| Torpedoes and Directorate hulls falling into step under contact timbre | [#2246](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2246) |
+| Known contacts louder than the exposure strike under contact timbre | [#2254](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2254) |
+| The water 3 dB quieter on a 96 kHz device than at 48 kHz | [#2261](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2261) |
+| A resonance storm killing a harvester with no sound and no log row | [#2262](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2262) |
 
 **Defects the loop finds**
 
@@ -970,6 +974,13 @@ and no row below is open.
 | A classified torpedo or depth charge logged as `contact` | [#2240](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2240) |
 | A picket pinging every 23 s where the docs say 20 | [#2241](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2241) |
 | A stalled link with no overlay while the chart goes on fading | [#2242](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2242) |
+| The Knights’ edge strips sharing a face with the plate under them | [#2251](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2251) |
+| A destroyed hull leaving the world view with nothing drawn | [#2259](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2259) |
+| The HUD glass’s bend holding a match to 20 frames a second | [#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264) |
+| The map edge’s colours striping the open water beside it at High | [#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267) |
+| A skirmish with no end when the last two Bastions fall on one step | [#2276](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2276) |
+| CHARGE staying live on a hull with no charge to drop | [#2283](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2283) |
+| The Directorate’s orb shell builders with no caller once its hulls are lapped | [#2286](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2286) |
 
 **How the project runs**
 
@@ -1021,6 +1032,8 @@ and no row below is open.
 | One searchlight a hull, thrown from the front | [#2186](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2186) |
 | Harvester searchlight beams: what they should show | [#2197](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2197) |
 | Cracked vent floors, and a few long ridges in place of even dunes | [#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227) |
+| Long ridges mixed with the old dunes, and fainter vent-floor cracks | [#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247) |
+| Sorrowgate’s arch drawn in the shipped tutorial | [#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265) |
 
 **Store art**
 
@@ -1150,6 +1163,21 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | --- | --- |
 | The match HUD dressed per navy from the four material directions | [#2178](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2178) |
 | A greyed key’s price line unreadable at 35 % alpha | [#2181](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2181) |
+
+**Hull looks, navy by navy**
+
+| Work | Issue |
+| --- | --- |
+| The Directorate’s shells lapped, dark and pale-edged | [#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248) |
+| The Knights’ hulls cut: satin alloy, ground edges, ridges and stones | [#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255) |
+| The Clarion’s cut, the pilot for eleven flat-backed Knights hulls | [#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272) |
+| The cut on the Knights’ five fighting hulls | [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) |
+| The cut on the Knights’ five support hulls | [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274) |
+| The Directorate’s and the Knights’ structures matched to their hulls | [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) |
+| The Commune’s growth zones, leaf fins and pale rings | [#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280) |
+
+Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) that serves no dated test. The owner picked each navy’s
+look, and accepts it from GPU frames.
 
 **Hulls to rebuild**
 
