@@ -545,8 +545,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * screen. Over every reason a mission greys a key with, in each navy's dress,
    * at 1,280 px and each UI scale, with the mission log up and without it, beside
    * the readout at the widest it stands at rest, `· UNDER`, and with no log beside
-   * the longest preview Alt shows. That preview and a log together leave a refusal
-   * no room, which §2 says. The runner sets every face at one width;
+   * the longest preview Alt shows. That preview and a log together leave some
+   * refusals no room at 150% and over, which §2 says. The runner sets every face at one width;
    * `HINT_ROWS_MAX` was read off the real ones in Chromium.
    */
   it('ends every mission refusal on the screen, at every scale on 1,280 px', async () => {

@@ -103,8 +103,8 @@ prompt down to its last clause, still longer than its row wraps at a word onto r
 no word of it dropped: up to four rows in all, which stop under the orders panel's cap, each
 ending short of any floating panel beside it (#2219). Where four rows cannot hold it, it
 stays one line and runs off the screen. On 1,280 px that takes a mission log and one of the
-longer previews of a held Alt together, `DIVE · BREAKS SILENCE` or one that adds `· CRUSH` or
-`· PR EDGE`, at 150% and over, and letting go of Alt wraps it; and a mission log that takes a
+longer previews of a held Alt together, such as `DIVE 72 SIG · FLOOR` at 200% or
+`DIVE · BREAKS SILENCE · CRUSH` from 150%, and letting go of Alt wraps it; and a mission log that takes a
 narrow window's whole width leaves it no row to wrap onto. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
