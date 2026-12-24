@@ -28,7 +28,7 @@
  * y = 0: the rubbing strake's face is the bow at +60 and the pressure
  * hull's stern face the stern at −60, 58.0 m across the frame's two side
  * girders, and 35.0 m from the skeg's foot to the sail's cap. 301 parts,
- * 4,712 triangles, seven materials: `hull_black`, `oxide_rust`,
+ * 4,664 triangles, seven materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, `amber_lamp`, `amber_vent` and
  * `amber_flood`. Port is −z (#642).
  *

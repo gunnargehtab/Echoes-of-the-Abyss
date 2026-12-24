@@ -27,7 +27,7 @@
  * them. Metre-true at 105 m along +X, the hull axis at y = 0: the ram's
  * point is the bow at +52.5 and the screw hub's point the stern at −52.5,
  * 25.2 m across the charge banks, and 25.6 m from the keel ribs' feet to
- * the sail's cap. 198 parts, 4,642 triangles, five materials:
+ * the sail's cap. 198 parts, 4,622 triangles, five materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber` and
  * `amber_lamp`. No accent is named: the hull and every slab on it are
  * drawn to both sides, port at −z (#642). What differs side to side is

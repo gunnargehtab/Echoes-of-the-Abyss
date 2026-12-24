@@ -24,7 +24,7 @@
  * Metre-true at 85 m along +X, the hull axis at y = 0: the bow's face is
  * the bow at +42.5 and the screw hubs' after faces the stern at −42.5,
  * 38.8 m from the frames' port edge to the stage's face, and 25.2 m from
- * the frames' foot to the derricks' heads. 203 parts, 3,472 triangles,
+ * the frames' foot to the derricks' heads. 203 parts, 3,424 triangles,
  * eight materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_lamp`, `amber_vent`, `amber_flood` and `amber_lamp_unlit`. Port is
  * −z (#642).

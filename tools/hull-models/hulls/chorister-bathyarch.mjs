@@ -21,7 +21,7 @@
  * Metre-true at 50 m along +X, the hull axis at y = 0: the ram's point is
  * the bow at +25 and the screw hub's after face the stern at −25, 19.4 m
  * across the stub wings and the stern planes, and 15.3 m from the keel's
- * foot to the sail's cap. 72 parts, 1,678 triangles, six materials:
+ * foot to the sail's cap. 72 parts, 1,654 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_lamp`
  * and `amber_vent`. Port is −z (#642).
  *

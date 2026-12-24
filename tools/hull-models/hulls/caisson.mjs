@@ -39,7 +39,7 @@
  * axis at y = 0: the stem plate's face is the bow at +45 and the screw
  * hub's after face the stern at −45, 23.5 m across the caisson's flange,
  * and 23.1 m from the lower rudder's foot to the stacks' throats. 186
- * parts, 3,972 triangles, seven materials: `hull_black`, `oxide_rust`,
+ * parts, 3,928 triangles, seven materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, `amber_flood`, `amber_vent` and
  * `amber_lamp`. No accent is named: the hull, the caisson, the plant, the
  * fins and the tanks are drawn to both sides, port at −z (#642). What

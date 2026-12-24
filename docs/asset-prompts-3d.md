@@ -801,12 +801,12 @@ The four finishes keep their hexes and are matte now (`tools/hull-models/faction
   another navy and 23.5 from the nearest light of the world, the vents' ember. Under each
   colour-vision palette it would fall on an ink of the Directorate's, so there the plate rusts in a
   darker shade of the primary (`palette.test.ts`).
-- **What lifts, digs, opens, fires or walks is painted.** Cranes and gantries, the Harvester's
-  arms and buckets, doors and their locks, gun barrels, legs. Each script names its own
-  (`workingYellow`), and a lamp that is dark until its band is never one of them. Three that do
-  none of this are painted because the frames the owner picked drew them so: the Cruiser's screw
-  tunnels, the Caisson's armour courses and the stays of the Bulwark's skirt. The paint is chipped
-  to the steel along its edges.
+- **What a model works with is painted.** Cranes and gantries, the Harvester's arms and buckets,
+  doors and their locks, gun barrels, legs, the Light Scout's sensor head, the Beacon's drum, the
+  Lure's fan. Each script names its own (`workingYellow`), and a lamp that is dark until its band is
+  never one of them. Four that do no work are painted because the frames the owner picked drew them
+  so: the Cruiser's screw tunnels, the Caisson's armour courses, the stays of the Bulwark's skirt and
+  the Chorister's stub wings. The paint is chipped to the steel along its edges.
 - **A hazard strip wears bars.** A part in `hazard_amber` that is not gear warns of something, and
   is paint in slanting bars with bare steel between them, 2.4 m a pair.
 - **A number on every model** (`assetNumber`), stencilled on its back and, on a hull, on both

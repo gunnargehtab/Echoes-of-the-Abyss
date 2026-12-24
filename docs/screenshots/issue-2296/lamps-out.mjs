@@ -10,6 +10,7 @@
  * steps of `STEP` degrees (10) at each pitch in `PITCH` (22), and counts the pixels over luma 200
  * of 255 in a 480 x 270 frame. Nothing there is lit of itself, so what is counted is a surface
  * mirroring a light of the rig. A view burns at 12 pixels or more. `LOOK` picks the mock-up's look.
+ * A view that burns is saved. `YAW=20,340` looks from those bearings alone, and `SAVE=1` saves all.
  *
  * issue-2280's count takes six bearings, 60 degrees apart, and a flat plate's flash is narrower
  * than that: six bearings passed the Furnace, and its dark glass burns from 0 to 20 degrees.
@@ -34,6 +35,9 @@ try {
 const NAVY = 'Bathyarch Consortium';
 const PITCHES = (process.env.PITCH ?? '22').split(',').map(Number);
 const STEP = Number(process.env.STEP ?? 10);
+const YAWS = process.env.YAW
+  ? process.env.YAW.split(',').map(Number)
+  : Array.from({ length: Math.ceil(360 / STEP) }, (_, i) => i * STEP);
 const BRIGHT = 200;
 const BURNS = 12;
 
@@ -105,7 +109,7 @@ if (process.env.LOOK) {
 }
 
 const hulls = units
-  .filter((unit) => unit.zM >= 2000 && unit.zM < 3240)
+  .filter((unit) => unit.zM >= 2000 && unit.zM < 3300)
   .sort((a, b) => a.zM - b.zM || a.xM - b.xM)
   // The Harvester every match opens with is a second of its kind.
   .filter((unit, i, all) => all.findIndex((other) => other.name === unit.name) === i)
@@ -126,7 +130,7 @@ for (const [name, x, z, depth, distance] of wanted) {
   let where = '';
   let first = true;
   for (const pitch of PITCHES)
-    for (let yaw = 0; yaw < 360; yaw += STEP) {
+    for (const yaw of YAWS) {
       await page.evaluate(
         ([a, b, d, yawDeg, pitchDeg, focusDepthM]) =>
           window.__perspectiveCamera(a, b, d, { yawDeg, pitchDeg, focusDepthM }),
@@ -150,16 +154,15 @@ for (const [name, x, z, depth, distance] of wanted) {
       for (let i = 0; i < pixels.length; i += 3)
         if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) bright++;
       views++;
-      if (bright >= BURNS) {
-        hot++;
+      if (bright >= BURNS) hot++;
+      if (bright >= BURNS || process.env.SAVE)
         writeFileSync(`${OUT}/${name}-${pitch}-${yaw}.png`, png);
-      }
       if (bright > worst) [worst, where] = [bright, `, ${pitch}° yaw ${yaw}`];
     }
   burning += hot;
   if (hot) burnt++;
   console.log(
-    `${name.padEnd(20)} ${hot} of ${(360 / STEP) * PITCHES.length} burn, worst ${worst}${where}`
+    `${name.padEnd(20)} ${hot} of ${YAWS.length * PITCHES.length} burn, worst ${worst}${where}`
   );
 }
 console.log(`\n${burning} of ${views} views burn, on ${burnt} of ${wanted.length} models`);

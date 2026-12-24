@@ -728,7 +728,11 @@ function cutCells(mesh, place, reader, text) {
   for (const face of all) {
     e1.subVectors(face[1].world, face[0].world);
     e2.subVectors(face[2].world, face[0].world);
-    if (e1.cross(e2).normalize().dot(reader) < LEGIBLE || isUnder(face, all, reader)) {
+    if (
+      e1.cross(e2).normalize().dot(reader) < LEGIBLE ||
+      !meets(face, text.length) ||
+      isUnder(face, all, reader)
+    ) {
       pieces.push(face);
       continue;
     }
@@ -765,6 +769,21 @@ function cutCells(mesh, place, reader, text) {
   const soup = pieces.flatMap((piece) => triangles(withCorners(piece, made)));
   mesh.geometry = welded(soup.flat(), g.attributes);
   return { added: mesh.geometry.attributes.position.count - count, cells };
+}
+
+/** Whether a face runs under a panel `long` cells long: one beside it, or past its end, stays whole. */
+function meets(face, long) {
+  let left = face;
+  for (const [axis, line, over] of [
+    [0, 0, 1],
+    [0, long, 0],
+    [1, 0, 1],
+    [1, 1, 0],
+  ]) {
+    left = split(left, axis, line, new Map())[over];
+    if (!left) return false;
+  }
+  return true;
 }
 
 /** Whether another face of the same part stands between the middle of this one and the reader. */

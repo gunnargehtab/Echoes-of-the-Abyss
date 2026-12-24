@@ -804,8 +804,9 @@ another shape as the Commune's 256 × 1,024 are, and 1.33 MiB for each navy with
 models have loaded, resident for the page's lifetime and shared by
 every laid-out material of that navy, and nothing for a model whose script passes no `trim`.
 The Consortium's coats take more (#2296, in development): one texture a finish, four at
-512 × 1,024 and **10.67 MiB**, mixed on the CPU at load from one file. One texture mixed in the
-shader would be 2.67, and would patch the program Low draws with.
+512 × 1,024 and **10.67 MiB** for each palette the page has drawn in, mixed on the CPU from one
+file as the first of its models loads, a finish at a time. One texture mixed in the shader would be
+2.67, and would patch the program Low draws with.
 Nor are the vignette and the sway
 ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)): the browser
 composites the one, and the other moves a camera the frame already draws through.

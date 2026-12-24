@@ -33,7 +33,7 @@
  * axis at y = 0: the teeth's tips are the bow at +75 and the pressure
  * hull's stern face the stern at −75, 68.0 m across the plates on the two
  * walls' outboard faces, and 45.3 m from the skeg's foot to the sail's
- * cap. 331 parts, 5,076 triangles, seven materials: `hull_black`,
+ * cap. 331 parts, 5,066 triangles, seven materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`, `amber_lamp`
  * and `amber_vent`. No accent is named: the hull, the skirts, the citadel
  * and the turret are drawn to both sides, port at −z (#642). What differs

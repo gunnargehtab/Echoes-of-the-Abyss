@@ -25,7 +25,7 @@
  * the hull axis at y = 0: the bow band's face is the bow at +80 and the
  * pressure hull's stern face the stern at −80, 55.0 m across the
  * galleries' faces, and 41.8 m from the skeg's foot to the sail's cap.
- * 280 parts, 5,614 triangles, five materials: `hull_black`, `oxide_rust`,
+ * 280 parts, 5,590 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber` and `amber_lamp`. No accent is named: the
  * hull, the galleries and their doors are drawn to both sides, port at −z
  * (#642). What differs side to side is inside the outline: the plates,

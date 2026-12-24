@@ -22,7 +22,7 @@
  * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
  * after face the stern at −47.5, 30.4 m across the claws' tips, and
  * 37.3 m from the skids' feet to the periscope's head. 140 parts and two
- * point lights, 3,378 triangles, five materials: `hull_black`,
+ * point lights, 3,302 triangles, five materials: `hull_black`,
  * `oxide_rust`, `iron_grey`, `hazard_amber` and `amber_lamp` at the 2.6
  * the export burned at. No accent is named: every pair is drawn to both
  * sides, port at −z (#642). The lamps and the parts the export named keep

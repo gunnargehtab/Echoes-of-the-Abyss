@@ -18,7 +18,7 @@
  * them. Metre-true at 60 m along +X, the hull axis at y = 0: the sensor
  * head's aperture is the bow at +30 and the screw's hub the stern at −30,
  * 13.0 m across the saddle tanks' straps and 17.4 m from the keel skid's
- * foot to the taller whip's tip. 63 parts, 1,396 triangles, five
+ * foot to the taller whip's tip. 63 parts, 1,364 triangles, five
  * materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, and
  * `amber_lamp` at the 3.5 the export burned at. No accent is named: every
  * pair is drawn to both sides, port at −z (#642).

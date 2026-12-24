@@ -29,7 +29,7 @@
  * lists them. Metre-true at 70 m along +X with no root scale, the hull axis
  * at y = 0: the bow head's face is the bow at +35 and the screw hub's after
  * face the stern at −35, 22.8 m across the drum's heads, and 24.0 m from
- * the lower rudder's foot to the top of the mast lamp. 102 parts, 2,710
+ * the lower rudder's foot to the top of the mast lamp. 102 parts, 2,634
  * triangles, six materials: `hull_black`, `oxide_rust`, `iron_grey`,
  * `hazard_amber`, `amber_lamp` and `amber_vent`. No accent is named: the
  * hull, the drum, the fins and the tanks are drawn to both sides, port at

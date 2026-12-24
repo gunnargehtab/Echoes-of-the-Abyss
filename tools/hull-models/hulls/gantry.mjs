@@ -32,7 +32,7 @@
  * +70 and the shops' after faces the stern at −70, the bed and the rudders
  * ending with them and the pressure hull's stern band 0.05 m inside,
  * 36.0 m across the shops' faces, and 42.8 m from the skeg's foot to the
- * worklight on the girder. 360 parts, 5,496 triangles, seven materials:
+ * worklight on the girder. 360 parts, 5,452 triangles, seven materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`,
  * `amber_vent` and `amber_lamp`. No accent is named: the hull, the shops
  * and the gantry's frame are drawn to both sides, port at −z (#642). What

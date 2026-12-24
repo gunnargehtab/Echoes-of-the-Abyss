@@ -289,6 +289,7 @@ test('a number is cut into its plate: no surface moves, and a closed part stays 
   const [steel, black] = [material('iron_grey'), material('hull_black')];
   const deck = part(root, 'deck', new THREE.BoxGeometry(60, 4, 20), steel);
   const patch = part(root, 'patch', new THREE.BoxGeometry(4, 0.4, 3), steel, [2, 2.1, 1]);
+  const far = part(root, 'deck', new THREE.BoxGeometry(60, 4, 20), steel, [0, 0, -40]);
   const drum = part(root, 'drum', new THREE.CylinderGeometry(9, 9, 50, 14), black, [0, 0, 60]);
   drum.rotation.z = Math.PI / 2;
   const before = [deck, drum].map((m) =>
@@ -320,6 +321,7 @@ test('a number is cut into its plate: no surface moves, and a closed part stays 
   const [long, tall] = panelOf('407', 6);
   assert.ok(Math.abs(area(deck) - long * tall) < 1e-3, `${area(deck)} m² for ${long * tall}`);
   assert.ok(area(patch) > 11.9, 'the paint stops at the patch');
+  assert.equal(faces(far).length, 12, 'a plate of that name with no number on it was cut');
 });
 
 test('a number is refused that runs off its plate, stands on another or has no part to stand on', () => {

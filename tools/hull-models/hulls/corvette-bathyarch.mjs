@@ -19,7 +19,7 @@
  * 80 m along +X, the hull axis at y = 0: the sonar boss's face is the bow
  * at +40 and the screw's hub the stern at −40, 21.5 m across the sponsons
  * and 23.1 m from the keel skid's foot to the mast lamp's head. 115
- * parts, 2,486 triangles, five materials: `hull_black`, `oxide_rust`,
+ * parts, 2,422 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, and `amber_lamp` at the 3.5 the export
  * burned at. No accent is named: every pair is drawn to both sides, port
  * at −z (#642).

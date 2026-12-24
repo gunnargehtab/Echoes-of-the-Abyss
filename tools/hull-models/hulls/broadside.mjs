@@ -44,7 +44,7 @@
  * Metre-true at 120 m along +X with no root scale, the hull's axis at
  * y = 0: the bow band's face is the bow at +60 and the stern's face the
  * stern at −60, 53.7 m across the muzzle flanges, and 28.2 m from the
- * shrouds' feet to the sail's cap. 192 parts, 4,108 triangles, six
+ * shrouds' feet to the sail's cap. 192 parts, 4,052 triangles, six
  * materials: `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_vent` and `amber_lamp`. No accent is named: the hull, the casings,
  * the tanks and the stern gear are drawn to both sides, port at −z (#642).

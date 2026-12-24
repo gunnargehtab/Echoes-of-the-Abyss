@@ -22,7 +22,7 @@
  * at 75 m along +X, the hull axis at y = 0: the foremost bucket's face is
  * the bow at +37.5 and the screw hub's after face the stern at −37.5,
  * 23.0 m across the hull and 23.6 m over the patches on its flanks, and
- * 24.5 m from the keel skids' feet to the mast lamp. 134 parts, 2,452
+ * 24.5 m from the keel skids' feet to the mast lamp. 134 parts, 2,420
  * triangles, five materials: `hull_black`, `iron_grey`, `oxide_rust`,
  * `hazard_amber` and `amber_lamp` at the 3.5 the export burned at. The
  * stack to port and the mast to starboard are fittings inside the plan,

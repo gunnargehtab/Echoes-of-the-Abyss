@@ -87,6 +87,13 @@ export function trimSheet(name: string): Texture | null {
 /** Each sheet of coats as bytes, read once whatever finishes and palettes are mixed from it. */
 const coats = new Map<string, Promise<Uint8ClampedArray>>();
 
+/**
+ * The mixes under way, one after another and a task apart. One takes about a frame of the CPU, and a
+ * navy's four fall due together when its sheet decodes, which can be the moment a player first
+ * meets it.
+ */
+let mixing: Promise<unknown> = Promise.resolve();
+
 async function readCoats(url: string, width: number, height: number): Promise<Uint8ClampedArray> {
   const image = new Image();
   image.src = url;
@@ -129,11 +136,13 @@ export function coatSheet(
   sheets.set(key, texture);
   if (typeof document === 'undefined') return texture;
   if (!coats.has(name)) coats.set(name, readCoats(url, width, height));
-  coats
-    .get(name)!
+  const file = coats.get(name)!;
+  mixing = mixing
+    .then(() => file)
     .then((pixels) => {
       mixCoats({ width, height, figuresFrom, pixels, stride: 4 }, levels!, under, inks, mixed);
       texture.needsUpdate = true;
+      return new Promise((next) => setTimeout(next));
     })
     // A sheet that will not decode leaves the plate bare, as a missing sheet does.
     .catch(() => undefined);
