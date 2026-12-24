@@ -790,8 +790,8 @@ Cantus, the Antiphon, the Offertory and the Chorister since
 - **A flat transom is the body's end section** (`transom` with `on`), a frame a hand proud of the
   hull, where a box stood a metre over the chine. The Herald and the Lance end in one.
 - **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
-  `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off that
-  keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m round its
+  `cutScaled` gives each at a hull's share of that length and shrinks none below 5 cm, the stand-off
+  that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m round its
   stone. The Herald, 65 m, does too. Shares and angles do not scale.
 
 #### What the support hulls added — TUNABLE (#2274)
@@ -1695,9 +1695,9 @@ to 2.75, and only past twenty does it land on a new spine.
 **Knights.** "Hard geometric facets that catch light no other
 faction produces"; "crystalline"; "the only faction whose symmetry is exact"
 ([art-direction.md](art-direction.md)). Planes are the least curved of the four, so the
-Order's edge is the top rung, three metres: the Responsory's blade lathes ten facets of
-2.8 m at 4.6 m of radius and the Clarion's drive and emitter are cut at 2.8–3.1. Even
-counts only, so the step is two: a regular polygon with an even count has a mirror line
+Order's edge is the top rung, three metres: the Responsory's blade lathed ten facets of
+2.8 m at 4.6 m of radius until it was cut (#2273), and the Clarion's drive and emitter are
+cut at 2.8–3.1. Even counts only, so the step is two: a regular polygon with an even count has a mirror line
 every half facet, through opposite vertices and opposite edges alike, so laid on the hull's
 axis it mirrors port to starboard — the law's own axis — however the kit turns its first
 vertex, and crown to keel besides; an odd ring mirrors on one axis only. Three parts are the

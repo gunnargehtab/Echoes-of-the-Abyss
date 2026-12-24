@@ -23,9 +23,9 @@
  * Measured on the file:
  *
  * - The cut's metres are the Clarion's at this craft's share of 90 m, and
- *   none under 5 cm (`hadron.cutScaled`): a setting stands 0.10 m out round
- *   its stone where a line hull's stands 0.4, and the channel 5 cm over the
- *   crown. Unscaled, a setting would be wider than the stone in it.
+ *   none is shrunk below 5 cm (`hadron.cutScaled`): a setting stands 0.10 m
+ *   out round its stone where a line hull's stands 0.4, and the channel 5 cm
+ *   over the crown. Unscaled, a setting would be wider than the stone in it.
  * - `blade_hull` is a ridge on the spar's eight stations: the crown 0.98 m
  *   over the chine at x −1.5 and the keel line 0.70 m under. The plan from
  *   above is the spar's to the pixel. Its joins lie square to the keel
@@ -52,9 +52,9 @@
  *   x −9.0 to −7.9, a chord of 1.2 m. The keel stands on x −5 to 0 and ends
  *   at y −1.4 on x −5.3 to −1.8.
  * - 16 parts, 604 triangles, six finishes (`satin_table` is new). The
- *   emitter did not move and shows as much from every camera. From low the
- *   craft shows 76 % of what the plates and boxes showed, and from near and
- *   abeam 84 %.
+ *   emitter did not move and shows as much from every camera. From near the
+ *   craft shows 84 % of what the plates and boxes showed, from low 76 % and
+ *   from abeam 85 %.
  *
  * A dagger, and the Lance's cone at 22 m: a point, a blade, a guard and a
  * grip, bow to stern, and the plan reads as all four.
