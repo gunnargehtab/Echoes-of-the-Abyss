@@ -84,7 +84,7 @@ export const INK_SHARE_GREY = 0.45;
  * SPEC — where grey starts and where it is complete, as the saturation of
  * the finish's authored base colour, (max − min) / max of its linear
  * channels. 0.40 sits just over every finish authored as a grey, the
- * Directorate's `weld_steel` (0.382) the most saturated of them. 0.65 sits
+ * Directorate's two steels (0.382) the most saturated of them. 0.65 sits
  * under every finish authored as a colour, the Commune's `bio_vein_unlit`
  * (0.699) the least saturated. claddingInk.test.ts holds both sentences to
  * the approved models, and the steels and near-blacks between the two.

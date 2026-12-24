@@ -198,7 +198,7 @@ The HUD's glass is switched off in these drives ([time.mjs](../step-1/gpu/time.m
 ## What it leaves
 
 - **The white sheen side-on**, above. Calming it means the shells' polish, which step 1's
-  acceptance covers, and not a shape.
+  acceptance covers, and not a shape. [Step 3](../step-3/README.md) is that.
 - **Thin upright lines, in software alone,** on the Chorister and the Precentor in `near` and across
   the Succentor's deck. Each stands where a plate's buried fore end is seen almost edge on. That
   rasteriser places a triangle to a sixteenth of a pixel, and the GTX 1070 draws none of them.

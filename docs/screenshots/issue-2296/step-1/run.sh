@@ -6,6 +6,7 @@
 #   target-{before,after}              frames.mjs: the target's cameras, one in deep water
 #   yards-{high,low}-{before,after}    the same module's yards, and their target's camera
 #   roster-{high,low}-{before,after}   the same module's twenty hulls, eleven places
+#   side-{before,after}                the roster at High, side-on from 18 degrees, for glare
 #   quiet-{before,after}               a Derrick at rest, then silent, beside a Gantry
 #   fleet-{high,low}-{before,after}    Home, Close and Survey, HUD on, nothing staged
 #   far-{before,after}                 issue-2280's far.mjs: a slow slide at 900 m and 1,800, for shimmer
@@ -17,7 +18,7 @@
 #
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2296/run, or OUT. AFTER is the
-# branch it is run from unless it is set.
+# branch it is run from unless it is set. The run of 24 December 2026 set the merge, 31b2634ea.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2296/run}
 BEFORE=${BEFORE:-088505a39}
@@ -91,6 +92,8 @@ for tree in before after; do
     run yards-$q-$tree "$ref" staging.patch QUALITY=$q \
       node "$STEPS/frames.mjs" yards "$OUT/yards-$q-$tree"
   done
+  run side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
+    node "$STEPS/frames.mjs" roster "$OUT/side-$tree"
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
   run quiet-$tree "$ref" staging.patch node "$STEPS/frames.mjs" quiet "$OUT/quiet-$tree"
   run far-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \

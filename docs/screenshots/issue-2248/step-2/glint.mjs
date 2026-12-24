@@ -3,7 +3,7 @@
  *
  *   node docs/screenshots/issue-2248/step-2/glint.mjs <frame.png> [frame.png ...]
  *
- * A flat part mirrors the rig's key light and reads as a lamp, and here a glow is loudness
+ * A flat part mirrors the rig's rim light and reads as a lamp, and here a glow is loudness
  * (docs/graphics-standards.md, gate 3). Counted over the crop a hull fills 250 m off, 560 to 1360
  * by 380 to 720 of a 1920 x 1080 frame: the pixels under 0.4 of saturation, so no lamp, over a luma
  * of 140 and of 200 of 255. Compare a hull with itself at one camera, never two hulls.

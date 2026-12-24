@@ -45,7 +45,7 @@
  * telson's base ring the stern at −60, 60.1 m across the feet of the
  * third leg pair from the stern and 25.3 m from the feet to the tip of
  * the tallest spine as cut. 155 parts, 5,414 triangles, six materials:
- * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * the navy's `shell_violet`, `shell_black`, `horn_pale` and `dull_steel`
  * (`hullSkins`, #2248), `gullet_glow` and `biolight_crimson`. The five
  * orbs, their ridges and pale lines and their spines were 2,790 of the
  * 5,072 triangles the hull had; the lapped shell is 3,042.

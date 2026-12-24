@@ -46,7 +46,7 @@
  * base ring the stern at −30, 48.0 m across the boom's tips and 12.45 m
  * from the third plate's underside to the tip of its dorsal spine.
  * 74 parts, 2,290 triangles, five materials: the navy's `shell_violet`,
- * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
+ * `shell_black`, `horn_pale` and `dull_steel` (`hullSkins`, #2248), and
  * `biolight_crimson`. The model before was 74 parts and 3,302 triangles.
  *
  * WHAT IT IS, from the bow. Every figure is read off the built file.
