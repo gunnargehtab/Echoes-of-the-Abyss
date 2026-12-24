@@ -855,8 +855,9 @@ export function canards(root, alloy, { from, to, inner, outer, t = 0.7 }) {
  *
  * `on` is a ground blade's back (#2272). With it the two boxes are read for
  * their stations and their far ends, and each is a thin raked blade rooted in
- * the hull (`cutFinAndKeel`); `cut` passes any of `CUT.fin`'s numbers, and
- * `cut.keel` any the keel alone takes (`CUT.keel`).
+ * the hull (`cutFinAndKeel`). `cut` passes any of `CUT.fin`'s numbers, and the
+ * keel takes them too but for its tip, which is `CUT.keel`'s; `cut.keel`
+ * passes any for the keel alone.
  */
 export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6, on = null, cut: own }) {
   if (on) return cutFinAndKeel(root, alloy, { fin, keel, t, on, cut: own });

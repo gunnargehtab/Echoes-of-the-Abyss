@@ -719,8 +719,9 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   canard. An `edge` plan is cut as a lens on the wing's section, its wall 0.35 m at the tip's ends.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
-  lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for
-  each. Another hull passes its own, or keeps the fin it has.
+  lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
+  sweep, the fin and the keel. Another hull passes its own stones. Of the rest it takes the
+  default, passes its own, or keeps the fin it has.
 
 | What | Name in `CUT` | Value |
 | --- | --- | --- |

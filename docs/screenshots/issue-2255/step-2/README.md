@@ -18,9 +18,10 @@ will take, and this hull wearing it.
 
 ![The Clarion at the target's camera: before, the target, and the built hull](clarion-target.jpg)
 
-The same camera, water and light, and one base for both hulls, `fa651d433`. The stones' places, the
-tip of the raked fin and the width of the dark channel are the target's to 3 cm. What differs, each on
-purpose (lengths are the script's, which the model scales by 0.91 to its 90 m):
+The same camera, water and light, and one base for both hulls, `fa651d433`. The stones' places and the
+tip of the raked fin are the target's. The dark channel's two wedges, under the fin and behind the horn,
+are about 3 cm a side wider than the target's. What differs, each on purpose (lengths are the script's,
+which the model scales by 0.91 to its 90 m):
 
 - **The back stands 3.00 m over its edge** where the target's stands 2.80. The pale line starts on a
   crease of 25°. The target's shoulder turned 10.8° to 25.5°, so its line broke twice along the
@@ -86,7 +87,7 @@ The opening fleet holds two Clarions. At these distances the two shapes read ali
 | Parts that touch nothing | `emitter_crystal`, `emitter_core`, `keel`, `stern_mark` | `emitter_crystal`, `emitter_core` |
 
 - **No lamp moved,** by corner, normal or strength, and as much of their light shows from every
-  camera. The old square fin hid a fifth of the stern mark from above, and the raked one hides 6 %.
+  camera. The old spine's tip hid a fifth of the stern mark from above, and the raked fin hides 6 %.
   The outline is held too: two rim pixels of the baked plan's 14,898 differ, by a shade.
 - **No plate burns.** [glare.mjs](../step-1/glare.mjs) puts every lamp out and turns round the hull.
   None of 12 views burns, before or built, and no pixel of the hull passes luma 200. The worst view
@@ -143,7 +144,9 @@ Each hull's own tables, handed to the builders as they stand:
 | Responsory | a loft, with no table to hand over | waits for the body | no outline to hand over |
 | Chorister | three spars | a spar | its seated guard is not built |
 
-A fin and a keel are taken wherever the body is.
+A fin and a keel are taken wherever the body is. The Reciter needs both cut: over a ground back its box
+fin would stand clear by up to 1.04 m, and its box keel hangs 0.90 m or more under the belly today. The
+Herald, the Antiphon, the Lance and the Versicle can keep the boxes they have.
 
 ## Taking the frames
 

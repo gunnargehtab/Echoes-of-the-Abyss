@@ -43,10 +43,10 @@
  *   settings fill x −23.7 to 13.3 and touch at their points, each 0.4 m
  *   past its stone on every side. A setting is level out to its rim, 5 cm
  *   over the crown at its highest station, on an upright wall. The wall is
- *   as tall as the back's fall under it: 0.35, 0.47, 0.55, 0.46 and 0.38 m,
- *   stern to bow. From the home camera the middle stone shows 0.33 m of lit
- *   rim on the near side over 0.36 m of dark wall, and 0.20 m of rim on the
- *   far side.
+ *   as tall as the back's fall under it: at most 0.35, 0.47, 0.55, 0.46 and
+ *   0.38 m, stern to bow. From the home camera the middle stone shows 0.33 m
+ *   of lit rim on the near side over 0.36 m of dark wall, and 0.20 m of rim
+ *   on the far side.
  * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
  *   and stand at x −23.3 to −18.3, −17.5 to −10.5, −9.7 to −0.7, 0.1 to 7.1
  *   and 7.9 to 12.9. Each point is 0.28 of the length. The two side facets
@@ -59,8 +59,9 @@
  *   Each `spine_table_<i>` is a slab 9 cm thick let 5 cm into its stone.
  * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
  *   −39.4, the mark's fore end, so the mark, whose underside is at 1.4, beds
- *   5 cm in it its whole length. The mark did not move. It hung 0.66 m over
- *   the hull before.
+ *   5 cm in it its whole length. Forward of the seat the spine drops 9.5 cm
+ *   to its station at x −39 and climbs from there. The mark did not move. It
+ *   hung 0.66 m over the hull before.
  * - `wing_s` and `wing_p` stand 1.03 m over their plane at the root's ridge
  *   and 0.69 m at the tip's, and 0.46 m under it at the root. The bevel is
  *   1.5 m wide square to the leading edge at the root, 2.8 m along the
