@@ -13,8 +13,9 @@ npm run test:roadmap
 
 ## The two cuts
 
-The repository is private and a Pages site is not, so one build reads GitHub once and
-writes the page twice:
+The site is for players and the tracker is not, so one build reads GitHub once and writes
+the page twice. The repository was private when that was decided (#1357) and is public now,
+so the private cut holds back engineering notes rather than a secret:
 
 | On the page | Public cut | Private cut |
 | --- | --- | --- |
@@ -221,8 +222,8 @@ proxy and needs nothing.
 
 ## Publishing is off by default
 
-The repository is private; a Pages site is not. Merging a workflow should never be the
-thing that decides to make part of a private repository public, so
+The site is the project's public face. Merging a workflow should never be the thing that
+decides to put one up, so
 `.github/workflows/pages.yml` builds both cuts and uploads each as an artifact on every
 relevant change, and **skips the deploy** until someone knowingly turns it on:
 

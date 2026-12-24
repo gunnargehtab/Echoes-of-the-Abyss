@@ -177,9 +177,9 @@ jobs:
       #
       #   * retryOn429 — docs/ROADMAP.md links ~20 GitHub issues, and an
       #     unauthenticated runner gets rate-limited without it.
-      #   * this repo's own github.com URLs are ignored. The repo is
-      #     private, so unauthenticated requests to its issues and clone URL
-      #     return 404 and every one of those links would fail forever.
+      #   * this repo's own github.com URLs are ignored. They are the rate
+      #     limit above several hundred times over, and an issue does not go
+      #     missing. (They used to be ignored because the repo was private.)
       #
       # Use the local gate's tracked-file list and empty-list guard too.
       - name: Check markdown links in docs
