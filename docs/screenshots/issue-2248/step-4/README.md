@@ -59,7 +59,7 @@ As [step 3's](../step-3/README.md#taking-the-frames), with its `staging.patch` o
 `51f399da7`:
 
 ```bash
-node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> lips play
+node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> lips pass play
 VIEWS=near node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> fleet     # QUALITY=low for Low
 PITCH=12 node docs/screenshots/issue-2248/step-3/lamps-out.mjs
 ```

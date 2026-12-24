@@ -104,7 +104,7 @@ for tree in before after; do
   run lamps-out-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs"
   STAGE=reactor run reactor-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/reactor-$tree" reactor
   run satin-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/satin-$tree" target fleet swing
-  run lips-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/lips-$tree" lips
+  run lips-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/lips-$tree" lips pass
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive
