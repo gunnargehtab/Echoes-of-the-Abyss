@@ -105,6 +105,10 @@ const hulls = (await settled())
   .filter((unit, i, all) => all.findIndex((other) => other.name === unit.name) === i)
   .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM]);
 const wanted = named ? hulls.filter(([name]) => named.includes(name)) : hulls;
+// On a GPU the models are in before the match lets go of its opening view (capture.mjs), so the
+// camera is sent once and given two seconds before the count.
+await page.evaluate(([, x, z]) => window.__perspectiveCamera(x, z, 6000), wanted[0]);
+await page.waitForTimeout(2000);
 
 /** Lets the light a view opens on settle: a frame or two, and more of them after a jump. */
 const settle = (frames) =>
