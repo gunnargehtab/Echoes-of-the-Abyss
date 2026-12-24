@@ -1,8 +1,11 @@
 /**
- * What #2255's finish left where it was, read off the twenty committed hulls beside the same
- * files at a revision.
+ * What #2255's finish left where it was, read off the twenty hulls at one revision beside the
+ * same files at another, or beside the working tree's.
  *
- *   node docs/screenshots/issue-2255/step-1/held.mjs 237d37798
+ *   node docs/screenshots/issue-2255/step-1/held.mjs 237d37798 939ccdd34
+ *
+ * The second is where step 1 merged. Step 2 cuts hulls again, which changes their parts, and
+ * ../step-2/held.mjs reads those.
  *
  * For each hull: the parts whose corners moved; the lamps that moved, by every corner, normal
  * and strength; the plan it lost or gained from above, in square metres; its box; its triangles;
@@ -17,8 +20,8 @@ import { sharedFaces } from '../../../../tools/hull-models/coplanar.mjs';
 import { boundsOf, readGlb, topDown } from '../../../../tools/hull-models/glb.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
-const rev = process.argv[2];
-if (!rev) throw new Error('usage: held.mjs <revision>');
+const [rev, later] = process.argv.slice(2);
+if (!rev) throw new Error('usage: held.mjs <revision> [<later revision>]');
 const HULLS = (
   'light-scout corvette harvester chorister cruiser clarion cantus reciter responsory lance ' +
   'tocsin offertory antiphon herald abyssal-submersible versicle verger acolyte thurible lure'
@@ -43,13 +46,14 @@ console.log('| Hull | Parts re-cut | Lamps moved | Plan, m² | Box | Triangles |
 console.log('| --- | --- | --- | --- | --- | --- | --- |');
 for (const hull of HULLS) {
   const file = `docs/concept-art/models/${hull}-hadron.glb`;
-  const old = join(scratch, `${hull}.glb`);
-  writeFileSync(
-    old,
-    execFileSync('git', ['show', `${rev}:${file}`], { cwd: root, maxBuffer: 1 << 28 })
-  );
-  const was = readGlb(old).parts;
-  const now = readGlb(join(root, file)).parts;
+  const at = (revision) => {
+    const copy = join(scratch, `${hull}-${revision}.glb`);
+    const show = ['show', `${revision}:${file}`];
+    writeFileSync(copy, execFileSync('git', show, { cwd: root, maxBuffer: 1 << 28 }));
+    return readGlb(copy).parts;
+  };
+  const was = at(rev);
+  const now = later ? at(later) : readGlb(join(root, file)).parts;
   if (was.map((p) => p.name).join() !== now.map((p) => p.name).join())
     throw new Error(`${hull}: a part was added, dropped, renamed or moved in the order`);
   const cut = now.filter((part, i) => !held(was[i], part));

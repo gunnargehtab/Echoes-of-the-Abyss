@@ -18,8 +18,9 @@ will take, and this hull wearing it.
 
 ![The Clarion at the target's camera: before, the target, and the built hull](clarion-target.jpg)
 
-The same camera, water and light, and one base for both hulls, `fa651d433`. What differs from the
-target, each on purpose (lengths are the script's, which the model scales by 0.91 to its 90 m):
+The same camera, water and light, and one base for both hulls, `fa651d433`. The stones' places, the
+tip of the raked fin and the width of the dark channel are the target's to 3 cm. What differs, each on
+purpose (lengths are the script's, which the model scales by 0.91 to its 90 m):
 
 - **The back stands 3.00 m over its edge** where the target's stands 2.80. The pale line starts on a
   crease of 25°. The target's shoulder turned 10.8° to 25.5°, so its line broke twice along the
@@ -31,7 +32,8 @@ target, each on purpose (lengths are the script's, which the model scales by 0.9
   home camera the middle stone shows 0.33 m of lit rim before it, 0.20 m beyond, and 0.36 m of dark
   wall; the target shows 0.30, 0.25 and 0.20.
 - **The indigo runs on between the stones and the two ends,** where the target leaves bare back. One
-  part draws it, so the dark line is whole from the horn to the stern, as it was.
+  part draws it, so the dark line is whole from the horn to the stern, as it was. It folds over the
+  ridge and stands 0.2 m high, where the target's lay across it as a slab 0.3 to 0.6 m high.
 - **The keel is a raked blade** where the target kept the box.
 - **Every part the cut draws is closed and rooted.** The mock-up had had no contact sweep: its keel
   hung clear of the hull, its stern mark touched nothing, and its wings stood through their tip
@@ -66,40 +68,41 @@ The opening fleet holds two Clarions. At these distances the two shapes read ali
 | The Clarion | At `fa651d433` | Now |
 | --- | --- | --- |
 | Parts | 23 | 32 |
-| Triangles | 364 | 992 |
+| Triangles | 364 | 1040 |
 | Finishes | 5 | 6 |
 | Lamps, and those that moved | 9 | 9, none moved |
 | Plan, m² | 902.8 | 902.8 |
 | Plan overlap | - | 100.00 %, 0.00 m² lost, 0.00 gained |
 | Light that shows from above, m² | 27.7 | 27.8 |
 | Light that shows from near, m² | 25.7 | 25.7 |
-| Hull to the eye from near, m² | 866 | 774, 89 % |
+| Hull to the eye from near, m² | 866 | 775, 89 % |
 | Light that shows from low, m² | 28.6 | 28.6 |
-| Hull to the eye from low, m² | 582 | 491, 84 % |
+| Hull to the eye from low, m² | 582 | 490, 84 % |
 | Light that shows from abeam, m² | 19.1 | 19.2 |
-| Hull to the eye from abeam, m² | 543 | 472, 87 % |
+| Hull to the eye from abeam, m² | 543 | 474, 87 % |
 | The crown turns, degrees | - | 26.4 to 30.1 |
 | The shoulder turns, degrees | - | 26.9 to 29.0 |
 | Unlit parts that are open shells | 4 | 1 |
 | Parts that touch nothing | `emitter_crystal`, `emitter_core`, `keel`, `stern_mark` | `emitter_crystal`, `emitter_core` |
 
 - **No lamp moved,** by corner, normal or strength, and as much of their light shows from every
-  camera. The outline is held too: two rim pixels of the baked plan's 14,898 differ, by a shade.
+  camera. The old square fin hid a fifth of the stern mark from above, and the raked one hides 6 %.
+  The outline is held too: two rim pixels of the baked plan's 14,898 differ, by a shade.
 - **No plate burns.** [glare.mjs](../step-1/glare.mjs) puts every lamp out and turns round the hull.
   None of 12 views burns, before or built, and no pixel of the hull passes luma 200. The worst view
   counts 8 pixels, the same 8 in both runs, at the top edge of the frame and off the hull.
 - **The hull is smaller to the eye** from low and abeam. A box and a slab show more of themselves than
   a blade does. The target reads 86 % and 89 % there.
 - **Draws and triangles.** At Low the opening fleet drew 66, 62 and 67 calls at the three cameras and
-  156,592 triangles at most: one call and 1,256 triangles more than before, of the 150 and the
-  400,000 gate 6 allows. At High it drew 118, 108 and 126 calls where it drew 118, 107 and 119, by
+  156,688 triangles at most: one call and 1,352 triangles more than before, of the 150 and the
+  400,000 gate 6 allows. At High it drew 120, 109 and 121 calls where it drew 118, 107 and 119, by
   what drifts into view too. The navy's twenty High templates hold 1.40 MB where they held 1.33.
 
 ## What the reviews turned
 
-The hull was cut five times. A `hull-reviewer` read three of them, and live frames sent back the other
-two. No gate saw these.
-[cut.test.mjs](../../../../tools/hull-models/test/cut.test.mjs) holds each of them now:
+The hull was cut six times. A `hull-reviewer` read four of them, live frames sent back two, and a
+fresh critic one. No gate saw these.
+[cut.test.mjs](../../../../tools/hull-models/test/cut.test.mjs) holds all but the last now:
 
 - **Stones that stood as blocks** on a black band 0.72 m high from the home camera. A bevel took the
   black away and the lit rim with it, so the settings are level again, narrower and lower.
@@ -109,6 +112,8 @@ two. No gate saw these.
 - **Tables with no ring.** Their finish had no edge line of its own.
 - **A wing that stood through its tip stone,** over 0.25 m² a side.
 - **A keel that leaned toward the bow.** It kept the hull's size from abeam and read as a wedge.
+- **An after end off the frame:** a fin more upright than the target's, over a dark channel half as
+  wide, and the stones 0.8 m too far aft. These are the Clarion's own numbers.
 
 ## What it leaves
 
@@ -121,8 +126,6 @@ two. No gate saw these.
   [What the builders make of them](#what-the-next-ten-need) is below.
 - **The horn.** It is drawn from outside alone, and the emitter floats in its mouth, as before
   ([#2305](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2305)).
-- **The stern's last metres.** The back closes to a point there, and 2.8 % of its pale line stops
-  short. No frame here shows it.
 
 ## What the next ten need
 
@@ -156,7 +159,7 @@ node docs/screenshots/issue-2255/step-1/frames.mjs fleet <out-dir>
 On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes every drive, for any two revisions:
 
 ```bash
-BEFORE=088505a39 AFTER=e2ab85c8b OUT=.dev-loop/2272/run HULL=Clarion \
+BEFORE=088505a39 AFTER=5c8b950de OUT=.dev-loop/2272/run HULL=Clarion \
   CAMERAS='deep near low play side stern' bash docs/screenshots/issue-2255/step-1/gpu/run.sh
 ```
 
