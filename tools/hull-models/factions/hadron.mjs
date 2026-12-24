@@ -6848,8 +6848,8 @@ function cutWings(root, { alloy, crystal, seam }, opts) {
   if (edge && !kind)
     throw new Error(
       `${edgeName}: its plan runs neither the whole tip, corner to corner, nor along the leading ` +
-        'edge — a strip that runs past the tip, or along the trailing edge, is not built for a ' +
-        'ground wing yet'
+        'edge — a strip that runs past the fore tip, or along the trailing edge, is not built ' +
+        'for a ground wing yet'
     );
   const cutIt = (root) =>
     cutWing(kind === 'tip' ? rebate(outline, edge.outline) : outline, {

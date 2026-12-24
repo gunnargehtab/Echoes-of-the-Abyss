@@ -68,9 +68,9 @@ before → now:
 - **No lamp moved,** by corner, normal or strength, and none shows less from above, near, low or
   abeam. More of the Verger's hatches shows near and from low. So does more of the Cantus's after seam,
   3.0 m² from above for 1.2, past a raked fin where a box stood.
-- **The outline from above is held** on each, to the hundredth of a per cent. The chart's own outline of
-  the Offertory keeps another of two stations whose beams differ by a centimetre, so one pair of its
-  points moves.
+- **The outline from above is held** on each, to the hundredth of a per cent. On the chart's own outline
+  of the Offertory one pair of points moves 1.5 m along the keel, at the same beam: three neighbouring
+  stations read one beam there, and rounding settles which of them is kept.
 - **The unlit lamps,** which a later band lights, show as much from above. From the player's camera the
   Offertory's guard edges show 12 m² for 18 and from low 7.5 for 16, since a strip on a ground edge is
   thin from its side. So the under-way light should not be sized on the old strips.
