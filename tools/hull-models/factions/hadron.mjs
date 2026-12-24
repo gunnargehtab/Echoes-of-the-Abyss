@@ -6318,7 +6318,8 @@ function cutWing(outline, { y, rule, name, root = null, step = 0 }) {
   const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
   const [aftRoot, foreRoot] = byBeam.slice(0, 2).sort((a, b) => a[0] - b[0]);
   const [aftTip, foreTip] = byBeam.slice(2).sort((a, b) => a[0] - b[0]);
-  const apex = cutMeet(foreRoot, foreTip, aftRoot, aftTip);
+  // `rule.apex` is for a plan whose two edges never meet (the Responsory's canard, #2273).
+  const apex = rule.apex ?? cutMeet(foreRoot, foreTip, aftRoot, aftTip);
   const span = [foreTip[0] - foreRoot[0], foreTip[1] - foreRoot[1]];
   const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   /** A line from `share` of the root's chord out to the tip, and how much height is left there. */
@@ -7290,6 +7291,79 @@ export function wingSeams(root, mat, { on, name = 'wing_seam', w = 0.4, proud, p
     );
   }
 }
+
+/**
+ * Seams across a ground blade's back (#2273): what `panelSeams` stood on a
+ * loft's flank as posts, for a hull whose flank is a facet. Each of `at` is
+ * `[x, inner]`, drawn as `<name>_s<i>` and its mirror `_p<i>`: a band `w`
+ * wide athwart the back at that station, from `inset` inside the chine in to
+ * `inner` metres from the keel line. It lies `proud` of the skin, is bedded
+ * `CUT.sink` under it, and folds over the shoulder as the back does, so it
+ * reads as a joint in the cladding and never as a part stood on it. A band
+ * whose inner end is outside the shoulder lies on the flank alone.
+ *
+ * The fold is found on each of the band's two sides, where the flank's line
+ * and the upper facet's cross. A station on a join between two facets would
+ * let the skin through the band between its corners, and is refused.
+ */
+export function backSeams(root, mat, opts) {
+  const { on, at, w = 0.3, proud = 0.06, inset = 0.05, name = 'panel_seam' } = opts;
+  at.forEach(([x, inner], i) => {
+    const side = (station) => {
+      const out = on.halfBeam(station) - inset;
+      const h = (z) => on.height(station, z);
+      // Each facet's line across the station and where the two cross, read again
+      // beside the crossing: a facet is not quite one plane from end to end.
+      const d = 0.05;
+      const cross = (a, b) => {
+        const [flank, upper] = [(h(b - d) - h(b)) / d, (h(a) - h(a + d)) / d];
+        // Two readings of one facet differ by a hair, and cross nowhere that means anything.
+        if (Math.abs(upper - flank) < 0.3) return NaN;
+        return (h(a) + upper * a - h(b) - flank * b) / (upper - flank);
+      };
+      let fold = cross(inner, out);
+      for (let k = 0; k < 4; k++)
+        fold = cross(Math.max(inner, fold - 4 * d), Math.min(out, fold + 4 * d));
+      // A band that ends outside the shoulder lies on the flank alone.
+      const folds = fold > inner + 2 * d && fold < out - 2 * d;
+      return (folds ? [inner, fold, out] : [inner, out]).map((z) => [station, h(z), z]);
+    };
+    const lines = [side(x - w / 2), side(x + w / 2)];
+    if (lines[0].length !== lines[1].length)
+      throw new Error(`${name} ${i}: the shoulder crosses its inner end at x ${x} — move that end`);
+    const last = lines[0].length - 1;
+    for (const t of [0.25, 0.5, 0.75])
+      for (let k = 0; k < last; k++) {
+        const mix = (j) =>
+          [0, 1, 2].map((c) => lines[j][k][c] + (lines[j][k + 1][c] - lines[j][k][c]) * t);
+        for (const p of [mix(0), mix(1), mix(0).map((v, c) => (v + mix(1)[c]) / 2)])
+          if (Math.abs(on.height(p[0], p[2]) - p[1]) > proud - 0.02)
+            throw new Error(
+              `${name} ${i}: the skin leaves the band at ${cutAt(p)} — a join between two facets ` +
+                'crosses it; move the station clear of the join'
+            );
+      }
+    const lift = (line, by) => line.map(([px, py, pz]) => [px, py + by, pz]);
+    const [top, low] = [lines.map((l) => lift(l, proud)), lines.map((l) => lift(l, -CUT.sink))];
+    const half = [
+      ...cutStrip2(top[0], top[1]),
+      ...cutStrip2(low[0], low[1]),
+      ...[0, 1].flatMap((j) => cutStrip2(top[j], low[j])),
+      ...[0, last].flatMap((k) => cutQuad(top[0][k], top[1][k], low[1][k], low[0][k])),
+    ];
+    bothSides((tag, sgn) =>
+      cutSolid(
+        root,
+        `${name}_${tag}${i}`,
+        mat,
+        half.map((tri) => tri.map(([px, py, pz]) => [px, py, sgn * pz]))
+      )
+    );
+  });
+}
+
+/** Quads between two lines of as many points, corner to corner. */
+const cutStrip2 = (a, b) => a.slice(1).flatMap((_, k) => cutQuad(a[k], a[k + 1], b[k + 1], b[k]));
 
 /**
  * A level plate as a back (#2274): what `spine` takes as `on` for a channel

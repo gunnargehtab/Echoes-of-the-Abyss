@@ -4487,8 +4487,15 @@ transom — broken amidships by a pair of resonator shoulders, one each side,
 tuned bronze rings standing proud of the spine in a shallow cradle and
 canted outward, listening across the beam where the cone hears nothing.
 They are the hull's argument and must read at distance as the one thing a
-Clarion does not have. The single energy emitter runs forward along the
-spine to the bow array as a slim faired barrel, no muzzle, no doors. Fine
+Clarion does not have. Its back is a ridge: a steep flank a side rises
+from a knife chine to a shoulder, and a shallow facet runs on to a crown on
+the keel line. Three cut crystal stones of 5, 7 and 9 m stand along the
+crown from the fin to the rings, in a channel of shadow indigo: the
+Clarion's row, broken off at its middle stone. The single energy emitter
+runs forward along the spine to the bow array as a slim faired barrel on a
+level bed of that indigo, no muzzle, no doors. The swept wings aft and the
+canards forward are ground to knife edges, with one long crystal stone
+along each wing tip; a thin raked fin above and a raked keel blade below. Fine
 ceramic panelling over the whole hull, seams tight, everything faired —
 the Order builds nothing bare. No lattice, no stack, no louvre, no rivet.
 Dark at rest but not black: the bow array holding a low standing glow and
