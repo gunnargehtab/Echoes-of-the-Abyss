@@ -871,7 +871,7 @@ describe("Block 2b's numbers, as SPEC", () => {
     );
     holds('bathyarch', rows);
     // Seen from low, a flat lamp at 0.4 mirrored the rig's rim light, and a silent hull's burned
-    // white. So no glass is glossier than the plate it stands on.
+    // white. So no glass is glossier than the navy's glossiest plate.
     const plate = Math.min(...own.filter((f) => !f.lamp).map((f) => f.roughness));
     const lamps = own.filter((f) => f.lamp);
     assert.equal(new Set(lamps.map((f) => f.file)).size, 28);

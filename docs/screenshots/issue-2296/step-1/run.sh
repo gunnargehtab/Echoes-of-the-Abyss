@@ -8,8 +8,9 @@
 #   roster-{high,low}-{before,after}   the same module's twenty hulls, eleven places
 #   side-{before,after}                the roster at High, side-on from 18 degrees, for glare
 #   silent-side-{before,after}         the same frames, every hull silent (step 3)
-#   glass-{before,after}               ../lamps-out.mjs, all 28 models turned right round at 18 degrees:
-#                                      what the lamps' own glass mirrors, their light out (step 3)
+#   glass-{before,after}               ../lamps-out.mjs, all 28 models turned right round at 18 degrees
+#                                      and at 10, the lowest a player gets: what the lamps' own glass
+#                                      mirrors, their light out (step 3)
 #   quiet-{before,after}               a Derrick at rest, then silent, beside a Gantry
 #   silent-{high,low}-{before,after}   the twenty hulls again, every one silent (step 2)
 #   silent-fleet-{before,after}        Home, Close and Survey, HUD on, the opening fleet silent
@@ -104,7 +105,7 @@ for tree in before after; do
     node "$STEPS/frames.mjs" roster "$OUT/side-$tree"
   run silent-side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
     node "$STEPS/frames.mjs" silent "$OUT/silent-side-$tree"
-  run glass-$tree "$ref" staging.patch GLASS=1 PITCH=18 \
+  run glass-$tree "$ref" staging.patch GLASS=1 PITCH=18,10 \
     node "$STEPS/lamps-out.mjs" "$OUT/glass-$tree" all
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
   run quiet-$tree "$ref" staging.patch node "$STEPS/frames.mjs" quiet "$OUT/quiet-$tree"

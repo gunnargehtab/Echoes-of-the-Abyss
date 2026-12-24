@@ -166,7 +166,7 @@ no more than 60 between the channels. Before this step 8,762 were, so it did not
 shows 8,586, and at rest the same lamps are washed pale, 8,092. Step 1's count with every lamp out
 could not see it, because it dulls the lamps' own glass first.
 
-The glass has a roughness of 0.4, as most lamps of the other three navies have. A trial gave the
+The glass had a roughness of 0.4, as most lamps of the other three navies have. A trial gave the
 Consortium's 0.9, the mock-up's own number for a lamp that is not lit, rewriting each model as the
 page fetched it. Silent, 79 pixels are left, and at rest 589. The lamps keep their amber at rest and
 are dull amber in silence, and from above they read within 10 of 255 of what they do now. The owner

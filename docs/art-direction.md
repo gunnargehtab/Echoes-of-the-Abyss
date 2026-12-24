@@ -3468,7 +3468,7 @@ Slipway. Each shape reads unchanged under `diff.mjs`.
 The sheet is on `hull_black`, `iron_grey`, `oxide_rust` and `hazard_amber` wherever a model
 carries them, and three finishes stay bare, the owner's calls. `baffle_foam`, the Baffle
 Barge's vanes and pads, is foam and not lapped plate. `amber_lamp_unlit`, the lamp family's
-base the Furnace and the Bio-reactor wear dark, stays bare as the Order's and the Commune's
+base, which five models wear dark, stays bare as the Order's and the Commune's
 do. `ground_rust` is `oxide_rust`'s hex under a second name
 ([asset-prompts-3d.md](asset-prompts-3d.md)) on the ground a structure stands in — the
 Bio-reactor's kelp holdfast and the Vent Tap's basalt chimney, lobes and apron — which under
@@ -4235,7 +4235,7 @@ Each faction has a full visual identity sheet (silhouette language, materials, p
 
 | Faction | Shapes | Palette | Silhouette |
 | --- | --- | --- | --- |
-| Bathyarch Consortium | Boxy, riveted, over-engineered rectangles and cylinders | `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black · `#9F5914` rust ([in development](#the-consortiums-coats)) | Heavy, slow, angular — visibly patchworked repairs |
+| Bathyarch Consortium | Boxy, riveted, over-engineered rectangles and cylinders | `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black · `#9F5914` rust ([on its plate alone](#the-consortiums-coats)) | Heavy, slow, angular — visibly patchworked repairs |
 | Pelagia Commune | Organic, curved, asymmetric in detail — leaves, seed-pods, swimming things | `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll | Sleek, stealthy — bioluminescence pulses with unit health |
 | Abyssal Directorate | Spiked, insectoid, chitinous — crustacean, segmented, many-limbed | `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson | Grown yet disciplined — organic forms in rigid formation |
 | Hadron Knights | Symmetrical, blade-like, crystalline — instruments and blades | `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow | Elite, precise, ground to an edge — the only faction whose symmetry is exact |

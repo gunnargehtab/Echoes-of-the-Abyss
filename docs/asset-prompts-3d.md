@@ -874,7 +874,7 @@ were already. These ten are all that the navy's models carry
 
 - **Nothing mirrors a light, from any side.** That is what sets the roughness. The Furnace's unlit
   burners were glass at 0.4, and showed three white lamps on its rails where no lamp is.
-- **A lamp's glass is as dull as the plate round it**
+- **A lamp's glass is as dull as plate**
   ([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)). The lit lamps kept that
   0.4 until then. From low over the water a silent hull's flat ones burned white, the brightest things
   in the picture: the Derrick's floods, the Bulwark's deck panel, the Tender's skylight. At rest the
@@ -955,7 +955,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Navy | Role | Values |
 | --- | --- | --- |
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
-| Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base, in its glass, worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
+| Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base, in its glass, worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting; the Lure's fan and telson ribs and edge rows, the Verger's bay doors, the Tender's two derrick lamps, and the Bio-reactor's throats, ports, stack mouths and hopper chute) · `#3D2B1F` `ground_rust` (the rust token's hex under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
