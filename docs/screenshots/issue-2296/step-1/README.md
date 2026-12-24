@@ -5,8 +5,11 @@ All twenty hulls of the navy and its eight yards in one finish, built to
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296); the rule is in
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
 
-**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
-rasteriser drew every other frame here (SwiftShader, the live client): they guided the build.
+**The frames to accept are the GTX 1070's**, [below](#on-the-gtx-1070), and they are not offered
+yet. On 24 December 2026 the owner asked for the paint to dim while a ship is silent, in a step of its
+own ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), and the two are
+judged together. A software rasteriser drew every other frame here (SwiftShader, the live client):
+they guided the build.
 
 Both sides of each of its pairs are the game as it is: `main` at `726bde80a`, and this step. The step stands
 on a later `main` that draws nothing different, so only the Consortium differs.
@@ -165,7 +168,7 @@ against its merge, `31b2634ea`. [run.sh](run.sh) takes every drive below.
 - **From 1,800 m a hull's number cannot be read.** The Foundry's can, and the Bastion's
   just about. The rust and the Harvester's yellow arm still show.
 - **A silent Derrick's paint outshines its lamps**, as it did in software. Its deck floods go from
-  180 of 255 to 68, and its brightest paint stays at 125.
+  180 of 255 to 68, and its brightest paint stays at 125. That is what #2309 changes.
 
 Near-white pixels over luma 140 of 255, before to built, at each place side-on. They are counted by
 [glint.mjs](../../issue-2248/step-2/glint.mjs) over the whole frame (`BOX=0,1920,0,1080`), so they
