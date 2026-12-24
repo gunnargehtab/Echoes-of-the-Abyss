@@ -36,17 +36,21 @@
  *   that show are the two at the plan's knuckles, x −38 and −16, at 5° to
  *   8°, leaning aft 0.3 m a metre out.
  * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the crown.
- *   Five settings fill x −25 to 13 and touch at their points. Each is level
- *   from side to side and stands 0.5 m past its stone on every side, so its
- *   top stands 0.5 to 0.7 m over the back at its two rims.
+ *   Five settings fill x −25 to 13 and touch at their points, each 0.5 m
+ *   past its stone on every side. A setting is level under its stone, 8 cm
+ *   over the crown, and for 0.1 m past it; the last 0.4 m of rim is a bevel
+ *   that falls 0.30 to 0.51 m to a wall 0.1 m high. So its level top stands
+ *   0.40 to 0.61 m over the back at its two rims, the most under the middle
+ *   stone, and all but 0.1 m of that is slope.
  * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
- *   each point 0.28 of the length, crown facets at 60°. The spoke between a
- *   side facet and a point facet turns 27.2° to 27.4°. Each lies along its
- *   setting: 5 cm of girdle shows under the facets, 7 cm at most under the
- *   fourth and 15 cm at the ends of the second, where the crown bows under
- *   it. The middle one's table stands 4.32 m over the chine, the highest
- *   thing on the hull but the fin. Each `spine_table_<i>` is a slab 9 cm
- *   thick let 5 cm into its stone.
+ *   each point 0.28 of the length. The two side facets lie at 60° and the
+ *   four point facets at 47° to 50°; the spoke between a side facet and a
+ *   point facet turns 27.0° to 27.6°. Each lies along its setting: 5 cm of
+ *   girdle shows under the facets, 7 cm at most under the fourth and 15 cm
+ *   at the ends of the second, where the crown bows under it. The middle
+ *   one's table stands 4.20 m over the chine. Only the fin, the horn at
+ *   5.08 and its lip at 5.22 stand higher. Each `spine_table_<i>` is a slab
+ *   9 cm thick let 5 cm into its stone.
  * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
  *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it, and 10 cm
  *   at its fore end. The mark did not move. It hung 0.66 m over the hull
@@ -55,15 +59,28 @@
  *   and 0.69 m at the tip's, and 0.46 m under it at the root. The bevel is
  *   1.5 m wide square to the leading edge at the root, 2.8 m along the
  *   chord. Its line turns 28.0° and the ridge 13.4°; on the canards 28.3°
- *   and 13.8°. A canard's ridge stands 0.41 m over its plane. Each
- *   `wing_edge` stone keeps the old strip's plan and stands y 0 to 1.7,
- *   0.3 m more than the strip, to hold the wing's end.
+ *   and 13.8°. A canard's ridge stands 0.41 m over its plane.
+ * - Each `wing_edge` stone keeps the old strip's plan, and is a lens about
+ *   the wing's own section. Its outer wall, on the tip, is 0.35 m high at
+ *   the fore and aft corners, 0.89 m where the bevel's line meets the tip
+ *   and 1.16 m at the ridge. Its inner wall, a metre inboard, takes the
+ *   wing's lines where they cross it, further forward: 0.61 m at its fore
+ *   corner, which is already inside the bevel, 0.92 m at the bevel's line,
+ *   1.19 m at the ridge and 0.35 m at its aft corner. Both stand 8 cm clear
+ *   of the wing's skin, and none of the wing stands over the stone from
+ *   above or below (test/cut.test.mjs, "a wing ends inside its tip
+ *   stone"). A crest down the middle of the plan stands
+ *   0.2 m over the taller wall and as far under, so the stone is 1.59 m
+ *   through at its thickest, 1.01 m at its fore end and 0.75 m at its aft.
  * - `dorsal_fin` is rooted at y 1.23 on x −38 to −26 and ends at y 7.2 on
  *   x −38.9 to −33.5, 0.8 m thick at its root. Its tip stands 0.5 m forward
  *   of the stern mark's fore end, so it hides none of the mark from above.
- * - `keel` is rooted at y −1.44 on x −28 to −6 and ends at y −5.5. As a box
- *   it hung 0.3 m under the hull.
- * - 32 parts, 924 triangles, six finishes. Every part is closed, and
+ * - `keel` is rooted at y −1.44 on x −28 to −6 and ends at y −5.5 on x −28.6
+ *   to −8.8: its tip chord is 0.9 of its foot's, both edges rake aft on the
+ *   way down, and it is 0.72 m thick at its tip against 0.8 at its root. As
+ *   a box it hung 0.3 m under the hull.
+ * - 32 parts, 1,020 triangles, six finishes. Every part the cut draws is
+ *   closed (the horn and its lip are open lathes, as they were), and
  *   `contacts.mjs` finds each in touch with the hull but the emitter and its
  *   core, which stand in the horn's mouth touching only each other, as they
  *   did in the approved export.
@@ -273,9 +290,9 @@ hadron.wings(
         [-27.5, 16],
         [-35, 14],
       ],
-      // Thicker than the strip was, and higher: the stone's girdle holds the wing's end.
-      t: 1.7,
-      y: 0.85,
+      // The strip's old numbers. `t` caps the stone's walls at their tallest; `y` is not read.
+      t: 1.4,
+      y: 0.8,
     },
     canard: {
       outline: [

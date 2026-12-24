@@ -82,11 +82,11 @@ function hull() {
   return { on, parts: sceneParts(root).parts };
 }
 
-/** Every hull in the repository that wears the cut, told by its stones' tables. */
+/** Every hull in the repository that wears the cut, told by its body: a pressed spar is an open lathe. */
 const shipped = readdirSync(MODELS)
   .filter((file) => file.endsWith('-hadron.glb'))
   .map((file) => [file, readGlb(join(MODELS, file)).parts])
-  .filter(([, parts]) => parts.some(({ name }) => name.startsWith('spine_table_')));
+  .filter(([, parts]) => parts.some((part) => part.name === 'blade_hull' && isClosed(part)));
 /** What the cut draws on one: the horn, the drive and every lamp are other builders'. */
 const CUT_PARTS =
   /^(blade_hull|blade_spine|spine_(inlay|table)_\d+|wing(_edge)?_[sp]|canard_[sp]|dorsal_fin|keel)$/;
@@ -162,7 +162,9 @@ test('every part is one closed solid that faces out, and port is starboard turne
   const judge = (parts, from) => {
     // Corners and not triangles: a flat face may be split along either diagonal.
     const corners = (part, sgn) =>
-      [...new Set(triangles(part).flatMap((tri) => tri.map(([x, y, z]) => key([x, y, sgn * z]))))].sort();
+      [
+        ...new Set(triangles(part).flatMap((tri) => tri.map(([x, y, z]) => key([x, y, sgn * z])))),
+      ].sort();
     for (const part of parts) {
       assert.ok(isClosed(part), `${from}: ${part.name} is a shell`);
       assert.equal(windingFault(part), null, `${from}: ${part.name}`);
@@ -207,10 +209,10 @@ test('no crease stands near the angle a pale line starts at, so none comes and g
 
 test('a stone lies low in an even dark rim, and its table wears the pale ring', () => {
   assert.deepEqual(SURFACE.edges.satin_table, SURFACE.edges.satin_crystal);
+  let seen = 0;
   for (const [file, parts] of shipped) {
-    const stonesOf = parts.filter(({ name }) => /^spine_inlay_\d+$/.test(name));
-    assert.ok(stonesOf.length >= 1, file);
-    for (const stone of stonesOf) {
+    for (const stone of parts.filter(({ name }) => /^spine_inlay_\d+$/.test(name))) {
+      seen += 1;
       const { min, max } = boundsOf(stone);
       const [mid, side] = [(min[0] + max[0]) / 2, max[2]];
       const over = (x, z) => topAt(parts, x, z);
@@ -231,6 +233,58 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
       assert.ok(wall < 0.25, `${file} ${stone.name} shows ${wall.toFixed(2)} m of wall`);
     }
   }
+  assert.ok(seen >= 5, 'no hull is set with stones');
+});
+
+test('a wing ends inside its tip stone, from above and from below', () => {
+  // The stone was cut to the wing's section at the tip, and its inner wall stands further in,
+  // where a swept wing is thicker already: a corner of pale plate stood up in the violet.
+  const turned = (part) => ({
+    ...part,
+    positions: part.positions.map((v, i) => (i % 3 === 1 ? -v : v)),
+  });
+  let seen = 0;
+  for (const [file, parts] of shipped)
+    for (const stone of parts.filter(({ name }) => /^wing_edge_[sp]$/.test(name))) {
+      const wing = parts.find(({ name }) => name === stone.name.replace('_edge', ''));
+      const { min, max } = boundsOf(stone);
+      for (const [from, [top, plate]] of Object.entries({
+        above: [stone, wing],
+        below: [turned(stone), turned(wing)],
+      }))
+        for (let x = min[0] + 0.025; x < max[0]; x += 0.05)
+          for (let z = min[2] + 0.025; z < max[2]; z += 0.05) {
+            if (topAt([top], x, z) === null) continue;
+            seen += 1;
+            assert.equal(
+              topAt([top, plate], x, z).part,
+              top,
+              `${file} ${wing.name} stands out of ${stone.name} from ${from} at ${x.toFixed(2)}, ${z.toFixed(2)}`
+            );
+          }
+    }
+  assert.ok(seen > 1000, 'no hull has a tip stone');
+});
+
+test('a fin and a keel rake aft: neither edge leans toward the bow on its way out', () => {
+  for (const [file, parts] of [['the fixture', hull().parts], ...shipped])
+    for (const blade of parts.filter(({ name }) => name === 'dorsal_fin' || name === 'keel')) {
+      const out = blade.name === 'keel' ? -1 : 1;
+      const points = triangles(blade).flat();
+      const far = Math.max(...points.map(([, y]) => out * y));
+      const tip = points.filter(([, y]) => out * y > far - 1e-3);
+      const root = points.filter(([, y]) => out * y <= far - 1e-3);
+      for (const [edge, end] of [
+        ['leading', Math.max],
+        ['trailing', Math.min],
+      ]) {
+        const [there, here] = [tip, root].map((ring) => end(...ring.map(([x]) => x)));
+        assert.ok(
+          there < here,
+          `${file} ${blade.name}: its ${edge} edge runs from x ${here.toFixed(1)} to ${there.toFixed(1)}`
+        );
+      }
+    }
 });
 
 test('nothing hangs off a hull that wears the cut', () => {
@@ -315,8 +369,8 @@ test('the numbers the doc prints are the ones the cut takes', () => {
   assert.ok(rows.length >= 10, `${rows.length} rows`);
   for (const row of rows) {
     const [, , names, printed] = row.split('|').map((cell) => cell.trim());
-    const values = [...printed.matchAll(/(\d+)\/(\d+)|\d+(?:\.\d+)?/g)].map(([text, over, under]) =>
-      under ? Number(over) / Number(under) : Number(text)
+    const values = [...printed.matchAll(/(\d+)\/(\d+)|\d+(?:\.\d+)?/g)].map(
+      ([text, over, under]) => (under ? Number(over) / Number(under) : Number(text))
     );
     let group = '';
     const held = [...names.matchAll(/`([\w.]+)`/g)].flatMap(([, name]) => {
