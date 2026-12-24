@@ -29,9 +29,9 @@ your reply and nothing on GitHub, when any of these holds:
 - it is closed, merged or a draft;
 - **its head is in a fork, or its author is not the owner.** The repository is public. A
   stranger's pull request is the owner's to open first, and its code never runs here;
-- it is labelled `automerge`. [`steward`](../steward/SKILL.md) §9 merges it as soon as CI is
-  green, often before a review would land, and the label already takes a critic's verdict or
-  a diff that only adds roadmap rows;
+- it is labelled `automerge`. The label already takes a critic's verdict or a diff that only
+  adds roadmap rows, and [`steward`](../steward/SKILL.md) §9 merges it unattended, at times
+  before a review would land;
 - a review by this skill, under the owner's login, already stands on it, and the owner has
   not asked for another.
 
@@ -43,7 +43,7 @@ the task carries the filter **Author equals `gunnargehtab`**. Without it the tas
 
 ## 2. Review it
 
-Run `/code-review medium <number>`. It reads [`REVIEW.md`](../../../REVIEW.md) for what
+Run `/code-review medium --include-nits <number>`. It reads [`REVIEW.md`](../../../REVIEW.md) for what
 counts as Important. Medium is what a review on this many pull requests can afford; use
 another level when the owner names one. **Check each finding against the code before it goes
 up**, since at that level the command does not, and drop what you cannot confirm. Read the
@@ -73,11 +73,12 @@ has no line in the diff, such as a false sentence in the pull request's own text
 > Automated review by `review-pr`, not the owner's decision, of `<short sha>`: 2 Important.
 > `<file>:<line>`: what breaks, and when.
 
-Post it whole, in one call to the pull request's `reviews` endpoint, and not with
-`/code-review --comment`, whose comments carry no name. The count is of Important findings
-alone: a nit that breaks a rule `REVIEW.md` makes Important counts as one, and the others are
-dropped. With none, say so in one line and stop there. If `/code-review` could not run, say
-that instead: a pull request with no review reads as reviewed and clean.
+Post it whole: in one call to the pull request's `reviews` endpoint or, through the MCP
+tools, as a pending review, its comments, and then the submit, without which nobody sees it.
+Never with `/code-review --comment`, whose comments carry no name. The count is of Important
+findings alone: a nit that breaks a rule `REVIEW.md` makes Important counts as one, and the
+others are dropped. With none, say so in one line and stop there. If `/code-review` could not
+run, say that instead: a pull request with no review reads as reviewed and clean.
 
 ## Related
 

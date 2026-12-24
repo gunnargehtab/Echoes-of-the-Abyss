@@ -17,7 +17,7 @@ are [`work-issue`](../work-issue/SKILL.md)'s ("Who may steer this loop").
 
 First look for an open pull request from a `claude/upkeep-*` branch **of this repository**:
 a fork can use the name. One exists: the owner has not taken it yet, so add nothing to it,
-since `review-pr` reads a pull request once, and go on to §4. None:
+since `review-pr` reads a pull request once, and do §4 and §6 only. None:
 
 ```bash
 git fetch origin main && git checkout -B claude/upkeep-<yyyy-mm-dd> origin/main
@@ -80,8 +80,9 @@ Nothing false in any of them: open none.
 
 ## 6. Leave the record
 
-End every run, a clean or a skipped one included, with one comment on the open
-`routine-log` issue, under 100 words, listing only the documents you finished:
+End every run with one comment on the open `routine-log` issue, under 100 words, listing
+only the documents you finished. A run that §1 cut short writes `Upkeep read: none` and the
+open pull request's number.
 
 > Upkeep read: `<path>`, `<path>`, …
 > Sentences fixed, findings filed, and CI's 90th percentile.
