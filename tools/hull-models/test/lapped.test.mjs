@@ -181,11 +181,13 @@ test('a tail closed to a point ends on the keel, with no lip and no corners (#22
   assert.ok(Math.abs(shell.plates.find(({ plate }) => plate === 0).aft - end) < 1e-9);
   assert.ok(shell.half(end + 0.01, 0) < 0.1 * stern[3], 'its end is a wall');
   assert.ok(!parts.some(({ name }) => name === 'tergite_lip_0'), 'it kept its lip');
-  for (const share of [-0.1, 1])
-    assert.throws(
-      () => lappedShell({ segments: [[...stern, { stern: share }], ...rest], cut: cut() }),
-      /stern/
-    );
+  const closed = (k, share) => () =>
+    lappedShell({
+      segments: BODY.map((station, i) => (i === k ? [...station, { stern: share }] : station)),
+      cut: cut(),
+    });
+  for (const share of [-0.1, 1, NaN]) assert.throws(closed(0, share), /a stern of/, `${share}`);
+  assert.throws(closed(2, 0.5), /only the last plate may close/);
 });
 
 test('a lifted series lifts its shield with it', () => {
@@ -331,8 +333,11 @@ test('on every shipped hull that wears the plate, none is hollow and no lip is b
   assert.ok(WORN.length > 0, 'no hull wears the lapped plate');
   for (const [file, parts] of WORN) {
     const lips = parts.filter(({ name }) => /^tergite_lip_\d+$/.test(name));
-    for (const { name } of lips) {
-      const part = solid(parts, name.replace('tergite_lip_', ''));
+    // By the dark parts, which every plate has: one closed to a point has no lip (#2269).
+    const plates = parts.filter(({ name }) => /^tergite_shade_\d+$/.test(name));
+    assert.ok(plates.length >= lips.length, `${file}: a lip on no plate`);
+    for (const { name } of plates) {
+      const part = solid(parts, name.replace('tergite_shade_', ''));
       assert.ok(isClosed(part), `${file}: ${part.name} is open`);
       assert.equal(windingFault(part), null, `${file}: ${part.name}`);
     }

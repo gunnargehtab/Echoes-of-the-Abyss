@@ -6002,7 +6002,7 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   // a point on the keel, as a prow is, in place of a lip, two corners and
   // the wall under them.
   const stern = o.stern ?? 0;
-  if (stern < 0 || stern >= 1)
+  if (!(stern >= 0 && stern < 1))
     throw new Error(`lappedShell: ${name} has a stern of ${stern} — a share of its length, under 1`);
   if (stern > 0) Object.assign(o, { lip: 0, spur: 0 });
   const spur = o.spur * sz;
@@ -6021,6 +6021,11 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   // own fore end, and under that plate's lip where the lip crosses it.
   let [b0, h0] = [o.tuck * sz, o.low * sy];
   if (ahead) {
+    if (ahead.closed)
+      throw new Error(
+        `lappedShell: ${ahead.name} closes to a point (\`stern\`), and ${name} stands astern of it — ` +
+          'only the last plate may close'
+      );
     const lap = fore - ahead.lipX;
     const laps = `${name} does not lap under ${ahead.name}`;
     if (lap <= 0)
@@ -6100,6 +6105,7 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
     // What the plate astern is fitted to: the lip on the keel, how far forward
     // a plate may come out from under this one, and its section at a station.
     lipX: aft,
+    closed: stern > 0,
     holdX: fore - Math.max(nose, 0.5) * 2 * sx,
     beamAt: (station) => B(along(station)),
     crownAt: (station) => y0 + H(along(station)) * across(0),
