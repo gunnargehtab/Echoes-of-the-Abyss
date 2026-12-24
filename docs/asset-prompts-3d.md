@@ -974,8 +974,8 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 ([step 3](screenshots/issue-2248/step-3/README.md#on-the-gtx-1070)): the shells at 0.74 for the 0.5 of
 the day before, the steel at 0.74 for the 0.44 the structures keep as `weld_steel`, and the dark lamp
 glass, `biolight_unlit`, at 0.9 for 0.4. The owner took the edge at 0.74 for 0.62 with them, from a trial
-on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls' own
-run is owed.*
+on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls
+draw as it did ([step 4](screenshots/issue-2248/step-4/README.md#on-the-gtx-1070)).*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes

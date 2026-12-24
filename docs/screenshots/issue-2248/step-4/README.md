@@ -6,9 +6,8 @@ fourteen hulls ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 accepted [satin](../step-3/README.md#on-the-gtx-1070) on 24 December 2026 and took this with it:
 "Accept, and dull the lips too".
 
-**The run on the GTX 1070 is owed** on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). A software rasteriser drew
-every built hull here (SwiftShader, the live client).
+**On the GTX 1070 the built hulls are the trial the owner took**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other built hull here (SwiftShader, the live client).
 
 ## The target
 
@@ -60,6 +59,33 @@ stills at 12 a second.
 From above the lips draw at 96 % of before at High and 98 % at Low, and still mark every plate
 ([lips.mjs](lips.mjs)). That is over the whole of each lip, its shaded side too, where step 3 put the
 trial's loss at a tenth.
+
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge: `main` just before the merge, `b25412aac`, against it, `4c380c632`.
+
+![The Dredge from 15 degrees, the Succentor from 12 and the Dredge from above: before, built, and the trial the owner took](gpu/lips.jpg)
+
+- **The build is the trial.** Pixels over luma 200 of 255 round the Dredge go from 513 to 270, and the
+  trial's were 256. Round the Succentor they go from 35 to none, as in the trial. What is left on the
+  Dredge is the lamp in its scoop.
+- **Nothing burns from 12 degrees** with every lamp out: 2 of 504 views before, 0 now. No view holds
+  more than 2 pixels over 200.
+- **From above the lips still mark every plate** ([above.jpg](gpu/above.jpg)). They draw at 96 % of
+  before, as the software frames said. The hulls before are step 3's own frames, whose models did not
+  change until this step.
+- **A lit lamp still washes pale from low.** In [pass.mp4](gpu/pass.mp4) the Dredge's deck hatch turns
+  white as the camera passes, and half the lamp in its scoop does. Their glass is at 0.4 and mirrors the
+  same light. The count cannot see it, since it dulls the lamps' own glass first. The Consortium's lamps
+  [do the same](../../issue-2296/step-2/README.md#the-lamps-glass-burns-white-side-on), and the owner is
+  asked there.
+
+The run took six minutes:
+
+```bash
+PITCH=12 BEFORE=b25412aac AFTER=4c380c632 OUT=.dev-loop/2318/run \
+  bash docs/screenshots/issue-2248/step-1/gpu/run.sh {lips,lamps-out}-{before,after} satin-after
+```
 
 ## Taking the frames
 
