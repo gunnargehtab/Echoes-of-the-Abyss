@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The documents the code has most likely left behind, worst first, for `/upkeep`.
+ * The documents nobody has touched while their code moved, most first, for `/upkeep`.
  * lib/drift.mjs says how they are ranked and what the order does not prove.
  *
  *   node tools/claude-docs/drift.mjs [--top=15]

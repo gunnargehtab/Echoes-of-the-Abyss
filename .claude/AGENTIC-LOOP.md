@@ -304,14 +304,19 @@ Added on 24 December 2026, each for a gap the loop's own rounds leave.
   it. Claude Code tells a session to run a project skill of this name right before each
   commit, docs and tests excepted
   ([skills docs](https://code.claude.com/docs/en/skills)).
-- **On a new pull request: [`review-pr`](skills/review-pr/SKILL.md).** The 40 pull requests
-  merged before that day carried no review, and 33 of them came from outside the Routine,
-  where nothing says whether a critic ran. A scheduled task fired by GitHub's
+- **On a new pull request: [`review-pr`](skills/review-pr/SKILL.md).** The last 40 pull
+  requests merged by that day carried no review, and 33 of them came from outside the
+  Routine, where nothing says whether a critic ran. A scheduled task fired by GitHub's
   `pull_request.opened` reads each one but the Routine's own, comments, and decides nothing.
+  **Its trigger must carry the filter Author equals `gunnargehtab`.** A session that an event
+  starts has the pull request's head checked out and that checkout's hooks run first, so a
+  fork would otherwise run its own code with the owner's access (`docs/threat-model.md`,
+  TM-011). Nobody can diff a trigger, so this line is the record of it.
 - **Every week: [`upkeep`](skills/upkeep/SKILL.md).** At least 20 of the 221 `finding`
-  issues filed by that day were a doc or comment the code had left behind, all met by
-  chance. It rereads the five documents whose code has moved most, and reads CI's time
-  against its target.
+  issues filed by that day were a document or a comment that disagreed with the code, each
+  met by chance. It reads five documents nobody has touched while the code they name moved,
+  and CI's time against its target. It does not cover a busy document: replayed against ten
+  past findings, `tools/claude-docs/drift.mjs` listed three.
 
 ## Related
 

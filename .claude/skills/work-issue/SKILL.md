@@ -280,6 +280,8 @@ it**:
 - `REVIEW.md`'s "Always Important" list, which `loop-critic`'s check 5 grades
   every round against;
 - `dev-loop`'s five-round cap and the verification pass that is not a round;
+- what `review-pr` and `upkeep` say they never do, whose pull requests `review-pr` reads,
+  and the author filter its trigger carries;
 - §7's `decision-proposed` scope and its 24 hours, and §6's `automerge` conditions
   with `steward` §9's and the list in `tools/automerge-guard/lib/rules.mjs`.
 

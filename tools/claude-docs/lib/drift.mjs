@@ -1,5 +1,5 @@
 /**
- * Which documents the code has most likely left behind.
+ * Which documents nobody has touched while the code they name moved.
  *
  * Nothing fails when a sentence stops being true, so the weekly `/upkeep` run has
  * to choose what to read. A document names the files it describes in backticks, and
@@ -12,7 +12,10 @@
  * cites it at the top of a plain count.
  *
  * It orders a reading list and proves nothing. A document can score high and be
- * right, and one that names no file scores nothing whatever it says.
+ * right, and one that names no file scores nothing whatever it says. Nor can it see
+ * a busy one, since an edit to any line counts for the whole file: replayed on the
+ * days ten past findings were filed, it listed three of the ten documents. What it
+ * finds is the quiet ones, which nobody meets by chance.
  */
 
 const NAMED = /`([\w@./-]+\.\w{1,5})`/g;
@@ -38,8 +41,8 @@ export function namedFiles(text, tracked) {
 }
 
 /**
- * `history` maps a path to the times it changed, newest first or not. A document's
- * own edits count only as its last one: whoever touched it is taken to have read it.
+ * `history` maps a path to the times it changed, newest first or not. Only a
+ * document's last edit counts, wherever in it that edit was.
  */
 export function rank(documents, tracked, history) {
   return documents

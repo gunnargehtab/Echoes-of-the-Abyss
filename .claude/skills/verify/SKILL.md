@@ -6,16 +6,16 @@ description: Check a change in the thing it changes, the running game or its har
 # Verify a change
 
 A green suite says the code agrees with its tests. This says the change does what it
-was for. It is one check rather than a round: find the row, run it, look at what came
+was for. It is a check rather than a round: find the row, run it, look at what came
 out, commit.
 
-Claude Code runs a project skill of this name before a commit that touches more than
-docs or tests. Pass straight through when the commit only merges `main`, or when the
-row already passed on this exact tree.
+Claude Code tells a session to run a project skill of this name right before a commit
+that touches more than docs or tests. Pass straight through when the commit only merges
+`main`, or when the row already passed on this exact tree.
 
 ## What to run, by what changed
 
-Take the strictest row that applies.
+Run every row that applies.
 
 | What changed | Run |
 | --- | --- |

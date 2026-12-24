@@ -15,7 +15,7 @@ npm run test:roadmap
 
 The site is for players and the tracker is not, so one build reads GitHub once and writes
 the page twice. The repository was private when that was decided (#1357) and is public now,
-so the private cut holds back engineering notes rather than a secret:
+so what the public cut leaves out is engineering notes rather than a secret:
 
 | On the page | Public cut | Private cut |
 | --- | --- | --- |
@@ -258,10 +258,12 @@ what a Bulwark looks like.
 same approved models, rendered: the page ships four frames, one Cruiser per navy, and not the
 other sixteen renders beside them or the scene that made them.
 
-**The render-stack audit is not**, by the owner's decision in #1357. It was public at
-their request when it was added, but it is the one page that names source files, line
-numbers and frame-budget readings: internal notes by this list's own measure. It ships in
-the private cut only, with the three frames it was written around.
+**The render-stack audit is not on the site**, by the owner's decision in #1357. It was
+public at their request when it was added, but it is the one page that names source files,
+line numbers and frame-budget readings: internal notes by this list's own measure. It ships
+in the private cut only, with the three frames it was written around. That keeps it off the
+page and no longer out of sight, now that the repository and its workflow artifacts are
+public.
 
 Gameplay footage and lore are for later; the page's footer says so, and the sections are
 laid out so they can take them.
