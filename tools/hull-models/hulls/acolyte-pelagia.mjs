@@ -222,11 +222,12 @@
  *   the pads lie low, under the back's height. This variant carries no
  *   generated outline.
  *
- * THE VALUE. 0.30 of the plan is brighter than a linear luminance of 0.1
+ * THE VALUE. 0.31 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo since #2280, where it was 0.060 and main's 0.034.
  * The pads were ridge then, a dark green, so that a hull this quiet
- * stayed this dark. It is its lamps that say quiet: the conn view holds
- * the brightest cladding on any hull at 0.16 (rosterModels.ts `recolor`).
+ * stayed this dark. It is its lamps that say quiet: in the conn view bone
+ * stands at 0.16, and a skin under its sheet averages 0.07 and stands at
+ * 0.19 where a lip is at full light (rosterModels.ts `recolor`).
  * The two drums are 2.5 px across at the floor; a first cut drew them
  * 6.2 m across.
  *

@@ -93,9 +93,10 @@
  * FINISH (#2280). The barrel's three recoil ribs were the body's own skin
  * and are ridge now: the pale is what sets the level the rest of a model
  * draws at (packages/frontend/src/game/claddingInk.ts), and this was the
- * one Commune model that carried none. The mound's ring stays algae. 94 %
- * of its arc is buried in the mound, as the file had it, and in the pale
- * what stands out read as two scratches.
+ * one Commune model that carried none. Two of the three show, the first
+ * being under the cowl as the file had it. The mound's ring stays algae.
+ * 94 % of its arc is buried in the mound, as the file had it, and in the
+ * pale what stands out read as two scratches.
  */
 import { THREE, drawn, eulerXYZ, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -280,4 +281,4 @@ pelagia.magazine(
 );
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'sentinel-turret-pelagia.glb', { trim: pelagia.TRIM_YARD });
+await exportGlb(root, 'sentinel-turret-pelagia.glb', { trim: pelagia.TRIM });

@@ -193,7 +193,7 @@
  *   the body; under the pod's nose and not under the fan, whose plate is
  *   the gear the beam lights the floor for.
  *
- * THE VALUE. 0.23 of the plan is brighter than a linear luminance of 0.1
+ * THE VALUE. 0.24 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo since #2280, where it was 0.074: the five rings,
  * the rims of the fan and the paddle, and the lips of the growth zones
  * down the pod and the hold. The hold is the pod's own skin and tells

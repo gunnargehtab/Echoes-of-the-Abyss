@@ -3604,12 +3604,14 @@ mark is drawn for the camera that reads it, and no player read those.
   from one end to the other, so a zone is a girdle round a pod or a stem and as wide on a blunt
   nose as on the flank behind it. On the other navies' sheets `v` climbs the axis, and a nose that
   has turned over past 45° is laid flat, as a cap: here that showed as a patch with a hard edge.
-- **An orb is banded across its longer side.** A dome's pole faces the camera, and zones that
-  ringed it closed on it there in a star. So an orb wider than it is tall, a dome, a husk or a
-  bladder, is ringed about the level line between its two farthest ends, as a hull is about its
-  keel, and its poles stand at its outline (`levelLine`). Its plate is stretched as its strake
-  is: on the Bastion's dome, 359 m long, a strake is over three times its nominal, and a wave
-  that was not stretched with it was a saw tooth.
+- **An orb is banded fore and aft.** A dome's pole faces the camera, and zones that ringed it
+  closed on it there in a star. So an orb whose own axis stands up, a dome, a husk or a bladder,
+  is ringed about a level line along the keel, as a hull is, and its poles stand at its outline
+  (`levelLine`). It is so whichever way the orb is longer: the last husk of a row is broader than
+  it is long, and would lie across the others. The Bastion's dome alone runs athwart, as the
+  owner's frame has it, so the pod on its crown reads off it (`bandAthwart`). An orb's plate is
+  stretched as its strake is: on that dome, 359 m long, a strake is over three times its nominal,
+  and a wave that was not stretched with it was a saw tooth.
 - **Two leaves, in its upper half.** A fin's veins run from its root to its tip and out to its
   margin, which no strake does. So each leaf is drawn whole, root at `u` 0 and tip at `u` 1: a
   midrib, laterals swept toward the tip and alternating, nine a side on one and eight on the
@@ -3619,19 +3621,22 @@ mark is drawn for the camera that reads it, and no player read those.
 - **A fin is a pale rim and a face let into it.** The plate a fin always was wears
   `growth_ridge`, and with it the outline, so no plan moves. Its top is cut out where the leaf
   goes, and the leaf closes the hole edge to edge and flush, stopping 0.42 m short of the plate's
-  edge on a blade 7 m across or more. Nothing lies under a leaf, so no zoom lets the two fight: a
-  face laid 5 cm over a whole plate drew as rim over 11 % of its area from the camera a match opens
-  on, and over 43 % from 5,000 m. And a lamp or a ring stands on a fin as it always did. 48 leaves
-  lie in the navy's fins, wings, flukes and beds. A swallow tail takes two, one a lobe. A blade on
-  edge is all rim, and the Cruiser's lit frills stay the lamps they were.
-- **The sheet is dark, and the recolour gives it back.** Its mean is **0.361** in linear light,
-  where the other three navies' run from 0.857 to 0.938, because a zone is mostly the shade behind
-  a lip. A sheet can only darken the ink. So a finish under this one stands at **1.9** times its
-  place on the register (`TRIM_SHEET.LIFT`), and the skin draws at the level its ink asks for with
-  its lips over it.
-- **A yard wears it three and a third times the size**, a strake at 20 m and a zone at about 22.
-  It is looked at whole, from three times as far, and at a hull's scale a dome's zones blur to a
-  tone.
+  edge on a blade 7 m across or more. Nothing lies under a leaf, so no zoom lets the two fight. A
+  face laid 5 cm over a whole plate did: a step of the depth buffer is 4 cm at the 2,600 m a match
+  opens at, and 15 cm at 5,000 m. And a lamp or a ring stands on a fin as it always did. 48 leaves
+  lie in the navy's fins, wings, flukes and beds. A swallow tail takes two, one a lobe, but the
+  Reed's and the Rootstock's, which are notched a quarter of the way in and take one down the
+  keel. A blade on edge is all rim, and the Cruiser's lit frills stay the lamps they were.
+- **The sheet is dark, and the recolour gives some of it back.** Its mean is **0.361** in linear
+  light, where the other three navies' run from 0.857 to 0.938, because a zone is mostly the shade
+  behind a lip. A sheet can only darken the ink. So a finish under this one stands at **1.9** times
+  its place on the register (`TRIM_SHEET.LIFT`), and averages two thirds of that place with its
+  lips over it. A hull's skin is authored paler as well, and averages 0.067 where it averaged
+  0.07. A leaf averages 0.08 where a bare fin was up to 0.16, and a yard's skin 0.048 where it was
+  0.07: both are darker, as the picked frames have them.
+- **The Bastion and the Foundry wear it three and a third times the size**, a strake at 20 m and a
+  zone at about 22. Every match opens on the two, from further off than on any hull. The other six
+  yards wear it at a hull's scale. Both are as the owner's frames drew them.
 
 `mirror` is off. `untagged` leaves the pale bare, `growth_ridge` and `spore_pod`, since a zone is
 read against it, with `bio_vein_unlit`, the vein family's unlit base, and `grown_steel`, the
@@ -3651,8 +3656,10 @@ of plates; here it would run into the leaves.
 The sheet is 256 texels along and 1,024 up, where the other navies' are 512 square. A zone wants
 rows, and half of them are the leaves': at 512 a side a row was 0.86 m of the Cruiser and 2.6 m of
 the Bastion, and a lip was soft and stepped at the near camera. It is **160,169 bytes**, and all
-twenty-eight of the navy's models wear it, tagged on the skin and the membrane. On the GPU it is as
-many texels as a square one, **1.33 MiB** with its mipmaps once the navy is present.
+twenty-eight of the navy's models wear it, tagged on six finishes: `chitin_hull` and
+`algae_membrane`, the yards' `deep_chlorophyll` and `algae_hull`, the Spore Veil's
+`algae_teal_dark` and the Submersible's `growth_ring_dark`. On the GPU it is as many texels as a
+square one, **1.33 MiB** with its mipmaps once the navy is present.
 
 The Commune is Sorrowgate's navy too. The tutorial's triplanar laminate multiplies `diffuseColor`
 after `map_fragment` with the sheet under it, on the escorts and the two tenders

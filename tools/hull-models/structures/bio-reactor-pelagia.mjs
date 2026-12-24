@@ -196,4 +196,4 @@ if (size.z > size.x)
   );
 if (Math.abs(size.x - DRAWN) > 1e-3)
   throw new Error(`${root.name}: drawn ${size.x}, DRAWN says ${DRAWN}`);
-await exportGlb(root, 'bio-reactor-pelagia.glb', { trim: pelagia.TRIM_YARD });
+await exportGlb(root, 'bio-reactor-pelagia.glb', { trim: pelagia.TRIM });

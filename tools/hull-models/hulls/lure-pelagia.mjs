@@ -532,8 +532,8 @@
  * blades, and the lips of the growth zones down the body. The checklist's
  * fourth question (docs/asset-prompts-3d.md "Consistency checklist") is
  * "Would it still read as a black shape against black water when running
- * silent?" It is asked of the game's frame, where the conn view holds the
- * brightest cladding on any hull at 0.16 (rosterModels.ts `recolor`), and
+ * silent?" It is asked of the game's frame, where bone stands at 0.16 and a
+ * skin under its sheet averages 0.07 (rosterModels.ts `recolor`), and
  * every lamp is on the skin. That is value and not light, and no lamp was
  * added to make it.
  *

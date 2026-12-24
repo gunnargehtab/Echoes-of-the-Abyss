@@ -113,12 +113,11 @@
  * strake, each palest at its lip and falling away behind it to a dark groove,
  * the way a bracket fungus lays its year down. The layout runs `v` along a
  * round part's axis and across a flat part's shorter extent, so a zone is a
- * girdle round a pod or a stem, and a dome is banded across its longer side
- * (`levelLine`). Nothing on it is a joint, so a plate of the
- * sheet is the period of what varies along `u` — the wander and the mottle, a
- * whole number of cells each a plate — which is what closes a round part's
- * unroll at any whole number of plates, one included, and the wrap is two of
- * them.
+ * girdle round a pod or a stem, and a dome is banded fore and aft like the hull
+ * beside it (`levelLine`). Nothing on it is a joint, so a plate of the sheet is
+ * the period of what varies along `u` — the wander and the mottle, a whole
+ * number of cells each a plate — which is what closes a round part's unroll at
+ * any whole number of plates, one included, and the wrap is two of them.
  *
  * **A leaf brings its own layout.** A fin's veins run from its root to its tip
  * and out to its margin, which no strake does, so a navy whose table has a
@@ -297,6 +296,15 @@ const placed = new WeakSet();
 /** Mark a geometry's `uv` as laid out by the script: a leaf's face, by `leafUv`. */
 export function keepLayout(geometry) {
   placed.add(geometry);
+  return geometry;
+}
+
+/** Orbs whose zones follow one another athwart the keel on the grown sheet (`levelLine`). */
+const athwart = new WeakSet();
+
+/** Band an orb athwart, port to starboard, where the grown sheet's rule is fore and aft. */
+export function bandAthwart(geometry) {
+  athwart.add(geometry);
   return geometry;
 }
 
@@ -756,25 +764,47 @@ function roundAxis(g) {
 
 /**
  * The line an orb is ringed about on the grown sheet where its own axis stands up
- * (#2280), or null where it keeps its axis. The line runs between its two farthest
- * corners the longer way, and fore and aft where the two ways are within a fiftieth. A
- * dome's pole faces the camera, and zones that ring it closed on it in a star, their
- * waves squeezed to saw teeth. Ringed about this line it is banded across its length, as
- * the hull beside it is, with both its poles at its outline: a dome's are on its foot, so
- * the line runs there and not through the middle of its height. An orb taller than it is
- * wide is a spindle, and keeps the axis it stands on.
+ * (#2280): `{ axis, up, centre }`, or null where it keeps its axis. A dome's pole faces
+ * the camera, and zones that ring it closed on it there in a star, their waves squeezed
+ * to saw teeth. Ringed about a level line fore and aft it is banded as the hull beside it
+ * is, with both its poles at its outline. They are on a dome's foot, so the line runs at
+ * the height of its widest corners and not through the middle of it.
+ *
+ * Fore and aft whichever way it is longer: the last husk of a row is broader than it is
+ * long, and would lie across its neighbours. A script may say athwart (`bandAthwart`). A
+ * spindle, an orb over a fiftieth taller than it is wide, keeps the axis it stands on. It
+ * is a fiftieth and not any, since a true sphere is as tall as it is wide to the last bit
+ * of a double, and that bit is not the same on every machine. The angle is measured from
+ * the crown for the same reason: `least` picks between two axes a level line has nothing
+ * along.
  */
-function levelLine(g, axis, pos, count, [x, y, z]) {
-  if (g.type !== 'SphereGeometry' || Math.abs(axis.y) < SIDE || y > Math.max(x, z)) return null;
-  const along = z > 1.02 * x ? 2 : 0;
-  const at = (k) => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
-  let [aft, fore] = [0, 0];
-  for (let k = 1; k < count; k++) {
-    if (pos[k * 3 + along] < pos[aft * 3 + along] - 1e-6) aft = k;
-    if (pos[k * 3 + along] > pos[fore * 3 + along] + 1e-6) fore = k;
-  }
-  const line = at(fore).sub(at(aft));
-  return { axis: line.clone().normalize(), centre: at(aft).addScaledVector(line, 0.5) };
+function levelLine(g, own, pos, count) {
+  if (g.type !== 'SphereGeometry' || Math.abs(own.y) < SIDE) return null;
+  const up = own.y < 0 ? own.clone().negate() : own;
+  const axis = athwart.has(g) ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+  axis.addScaledVector(up, -axis.dot(up)).normalize();
+  const across = new THREE.Vector3().crossVectors(up, axis);
+  const v = new THREE.Vector3();
+  const span = (way, reach = null, over = 0) => {
+    let [lo, hi] = [Infinity, -Infinity];
+    for (let k = 0; k < count; k++) {
+      v.fromArray(pos, k * 3);
+      if (reach && v.dot(reach) < over - 1e-6) continue;
+      lo = Math.min(lo, v.dot(way));
+      hi = Math.max(hi, v.dot(way));
+    }
+    return [lo, hi];
+  };
+  const [aft, fore] = span(axis);
+  const [port, starboard] = span(across);
+  const [foot, crown] = span(up);
+  if (crown - foot > 1.02 * Math.max(fore - aft, starboard - port)) return null;
+  const mid = ([lo, hi]) => (lo + hi) / 2;
+  const centre = new THREE.Vector3()
+    .addScaledVector(axis, mid([aft, fore]))
+    .addScaledVector(across, mid([port, starboard]))
+    .addScaledVector(up, mid(span(up, axis, fore)));
+  return { axis, up, centre };
 }
 
 /** The world axis least along `a`, as occlusion.mjs seeds a chart's basis. */
@@ -822,7 +852,10 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
     // A geometry two meshes share stands in two places, so the second gets
     // its own copy, as occlusion.mjs gives it one. One that brings its layout
     // reads the same wherever it stands.
-    if (seen.has(o.geometry) && !placed.has(o.geometry)) o.geometry = o.geometry.clone();
+    if (seen.has(o.geometry) && !placed.has(o.geometry)) {
+      const own = o.geometry.clone();
+      o.geometry = athwart.has(o.geometry) ? bandAthwart(own) : own;
+    }
     seen.add(o.geometry);
     meshes.push(o);
   });
@@ -1090,7 +1123,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   if (isRound) {
     local = roundAxis(g);
     axis = new THREE.Vector3().setFromMatrixColumn(m, local).normalize();
-    lying = leaves ? levelLine(g, axis, pos, count, extent) : null;
+    lying = leaves ? levelLine(g, axis, pos, count) : null;
     if (lying) axis = lying.axis;
     let u;
     // Under `mirror` a round part to one side of the keel is unrolled as its
@@ -1127,7 +1160,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
       u.normalize();
       origin = 0.5 / PLATES;
     } else {
-      u = new THREE.Vector3().crossVectors(axis, least(axis)).normalize();
+      u = lying?.up ?? new THREE.Vector3().crossVectors(axis, least(axis)).normalize();
     }
     const w = new THREE.Vector3().crossVectors(axis, u);
     basis = [u, w];

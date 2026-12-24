@@ -214,8 +214,8 @@
  * 0.39. #2280 made the navy's ridge bone, by the owner's pick, so the
  * valves are the palest thing here: two shells 16 by 6.8 m face up on the
  * back. No lamp is louder for it, the two seams and the mark being what
- * they were, and the conn view holds the brightest cladding on any hull
- * at 0.16 (rosterModels.ts `recolor`). What the valves' ink changes most
+ * they were, and the conn view stands the valves at 0.16, as it stands
+ * bone on any hull (rosterModels.ts `recolor`). What the valves' ink changes most
  * is the chart's sprite, which is drawn from the albedo.
  *
  * THE LIGHT. SIG 4 is the glow table's first band, "nearly black,

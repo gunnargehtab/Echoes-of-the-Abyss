@@ -35,14 +35,14 @@
  * Metre-true at 55 m along +X, the hull axis at y = 0: the stem's point is
  * on the bow at +27.5 and the knuckle the tail hinges on is the stern at
  * −27.5, 36.7 m across the wings' margins and 5.0 m from the keel to the
- * folded tail's forward tip. 23 parts, 3,588 triangles, six materials:
+ * folded tail's forward tip. 22 parts, 3,558 triangles, six materials:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein` at 0.2,
  * `bio_vein_unlit` and `bio_light`.
  *
  * Every figure here was read off the built file on 3 December 2026, after
- * the last change to its outline, and the counts and the two stem rings
- * on 24 December, after #2280 let a leaf into each wing and the folded
- * tail: a part's box from its vertices in the model's frame; a depth
+ * the last change to its outline, and the counts and the stem ring on 24
+ * December, after #2280 let a leaf into each wing and the folded tail and
+ * took a ring off: a part's box from its vertices in the model's frame; a depth
  * inside the skin by a ray along z from the vertex to the body; a height
  * over a part, or into it, by rays up onto the one and down onto the
  * other; a leaf's run and widths in plan, square to the line from its
@@ -57,12 +57,15 @@
  *   which is inside the knuckle, and closed at both; 6.15 m across and
  *   4.6 m deep where it is fullest, from x = −3 to +5. Named `stem`, as
  *   the part was. Cut with a vertex on the crown (`podBody` `phase`).
- * - **Two growth rings** round it forward of the wings, at x = +23 and
- *   +18: ridges let 0.04 to 0.07 m inside the skin at the beam, standing
- *   0.24 m over the back, both, and 0.19 and 0.28 m under the keel
- *   (`growthRings`): 0.06 and 0.15 m over it until #2280, when in bone
- *   what came through the skin read as scratches. None aft: the tail lies
- *   along the after third.
+ * - **One growth ring** round it forward of the wings, at x = +18: a ridge
+ *   let 0.05 and 0.06 m inside the skin at the beam, standing 0.22 m over
+ *   the back and 0.27 m under the keel (`growthRings`), and showing over
+ *   0.73 of the beam from above. It stood 0.15 m over the back until
+ *   #2280, when in bone what came through the skin read as scratches. A
+ *   second stood at x = +23. The navy's facet rule cuts a ring that small
+ *   on five sides, and round a stem of thirteen only a corner of it came
+ *   through, a scratch however it stood, so it went. None aft: the tail
+ *   lies along the after third.
  * - **Two wings at one station**, x = +12, forward of amidships (`finPair`,
  *   `leafFin`): each a leaf on a narrow stalk, rooted on the axis with
  *   its root corners 0.21 m and more inside the flank, dipped 0.05 rad,
@@ -153,19 +156,19 @@
  *   built and clad, not lit: the block lights them only while the drive
  *   turns, and the drive is cut (docs/models-plan.md §3.2, rule 2).
  * - **Two marks.** The band table's floor row is "navigation marks only",
- *   and the block's plural: `nav_bow` on the crown at x = +20.4, between
- *   the two stem rings, and `nav_wing` on the starboard wing at x = −9.7,
+ *   and the block's plural: `nav_bow` on the crown at x = +20.4, forward
+ *   of the stem ring, and `nav_wing` on the starboard wing at x = −9.7,
  *   13.0 m off the keel, between its after two rings. Both burn at 1, as
  *   the Spinner's two and the Drifter's one do. None on the port wing:
  *   the mark is on the accent.
- * - **Two stem rings, both forward** (#784), clear of the wings' roots.
+ * - **The stem ring, forward** (#784), clear of the wings' roots.
  * - **What went.** The port trim vane, `trim_vane_p`, and the unmirrored
  *   plan. Three names moved with the builder: `wing_ring_s0..2` are
  *   `wing_s_ring_0..2` and `wing_vein_s` is `wing_s_vein`, and the port
  *   wing brings `wing_p`, `wing_p_ring_0..2` and `wing_p_vein`. No wing
  *   carries a midrib of its own: its leaf draws one (#2280).
  * - **What it cost, declared.** 20 parts where there were 16 and 3,212
- *   triangles where there were 1,754 (23 and 3,588 now). Four lit parts
+ *   triangles where there were 1,754 (22 and 3,558 now). Four lit parts
  *   where there were three, the port wing's vein being the fourth;
  *   `nav_bow` is at x = +20.4 where it was at +22, and `nav_wing` at
  *   x = −9.7 and 13.0 m off the keel where it was at −15.5 and 9.2 m, and
@@ -183,12 +186,11 @@
  *   glow table's.
  * - **What moved on the body, declared.** The stem is 6.15 m across where
  *   it was 6.9 m, a profile 7.0 m across as cut, and 4.6 m deep where it
- *   was 5.2 m: a slimmer seed under two wings. Its two rings are tubes of
- *   0.3 m where they were 0.6 m, `stem_ring_0` 2.2 m across where it was
- *   3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on main they stood
- *   0.03 to 0.13 m past the stem's beam, two collars in the outline at
- *   the bow, and here they are let in at the beam and stood 0.06 and
- *   0.15 m over the back until #2280 raised them to 0.24. `tail_knuckle`
+ *   was 5.2 m: a slimmer seed under two wings. Its two rings became tubes
+ *   of 0.3 m where they were 0.6 m, let in at the beam where on main they
+ *   stood 0.03 to 0.13 m past it, two collars in the outline at the bow.
+ *   The after one is 4.0 m across where it was 5.3 m, and is the one #2280
+ *   left. `tail_knuckle`
  *   is 1.5 m across where it was 1.65 m, drawn to 0.9, and `tail_fluke`
  *   3.65 m across where it was 5.5 m, so it lies inside the stem's
  *   outline from above where it stood 0.9 m past it either side.
@@ -288,12 +290,12 @@ pelagia.podBody(root, chitin, {
   cut,
 });
 
-// Two growth rings forward of the wings' station, let inside the skin at
-// the beam so the outline stays the seed's own.
+// One growth ring forward of the wings' station, let inside the skin at the
+// beam so the outline stays the seed's own.
 const RING = { tube: 0.3, inset: 0.1 };
 pelagia.growthRings(root, ridge, {
   name: 'stem_ring',
-  stations: [23, 18].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
+  stations: [[18, rAt(18) - RING.tube - RING.inset]],
   squash: SQUASH * 1.15,
   stand: { least: 0.25, body: SQUASH, inset: RING.inset },
   tube: RING.tube,

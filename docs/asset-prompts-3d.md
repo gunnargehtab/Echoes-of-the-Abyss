@@ -731,10 +731,12 @@ No finish has metal in it now but the fitted steel (`tools/hull-models/factions/
 - **The Submersible's five rings stay dark.** They are 3 m wide where a growth ring is one, and in
   bone they read as tape round the hull. As segments a step under the skin they are what the owner
   picked, with a lit rim abaft each.
-- **Eight rings stand higher.** Near an end of a hull a ring barely broke the skin, and in bone
-  what came through read as scratches. The Light Scout's two outer rings, the Spinner's three, the
-  Glider's two and the Verger's foremost stand up to 0.2 m prouder. They are inside the outline
-  still, so no plan moved.
+- **Seven rings stand higher, and one went.** Near an end of a hull a ring barely broke the skin,
+  and in bone what came through read as scratches. The Light Scout's two outer rings, the
+  Spinner's three, the Glider's after one and the Verger's foremost stand up to 0.2 m prouder.
+  The Glider's foremost is gone: a ring that small is cut on five sides
+  ([Block 2c](#block-2c--facets-and-panels-one-rule-a-navy)), and round a stem of thirteen only a
+  corner of it came through. All were inside the outline, so no plan moved.
 - **Two hulls read outside the panel band**
   ([Block 2c](#block-2c--facets-and-panels-one-rule-a-navy)), and both are left there: the
   Abyssal Submersible at 5.3 m and the Runner at 1.3 m, where it runs from 1.5 to 5. The measure

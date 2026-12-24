@@ -70,7 +70,7 @@
  * counted on the baked albedo's alpha over 16 of 255; the baked albedo
  * and height maps moved and the emissive did not, no lamp having moved;
  * 0.786 of the plan was brighter than a linear luminance of 0.1 where
- * 0.784 was, and 0.51 is since #2280, the bed being a leaf with a dark
+ * 0.784 was, and 0.52 is since #2280, the bed being a leaf with a dark
  * ground; the generated outline keeps its 20 vertices and carries the
  * lobe, its starboard caudal vertices 0.138 and 0.151 of the length off
  * the keel where the port's are 0.095; the same 88 pairs of parts met.

@@ -144,9 +144,9 @@
  *   blade having been its top, so the sprite's relief is spread over a
  *   shorter range (packages/frontend/src/game/bake.ts); the mean of the
  *   rim wash term, 0.55 (1 − h)³, is 0.058 where it was 0.043, the
- *   pectorals lying low. 0.41 of the plan is brighter than a linear
- *   luminance of 0.1 on the baked albedo since #2280, where it was 0.38
- *   and 0.25 before that: the rims and the midribs of the pectorals and
+ *   pectorals lying low. 0.38 of the plan is brighter than a linear
+ *   luminance of 0.1 on the baked albedo, as before #2280, and it was 0.25
+ *   until #2028: the rims and the midribs of the pectorals and
  *   the fluke, the sacs' buds, and the lips of the growth zones.
  *
  * THE LIGHT. SIG 8 is the glow table's first band, "nearly black,

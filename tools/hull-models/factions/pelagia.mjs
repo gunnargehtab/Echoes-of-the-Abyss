@@ -73,7 +73,7 @@ import {
   seat,
 } from '../kit.mjs';
 import { facetsFor, orbFacets, ringsOf, ORB_FLOOR } from '../facets.mjs';
-import { keepLayout, leafRim, leafUv } from '../trim.mjs';
+import { bandAthwart, keepLayout, leafRim, leafUv } from '../trim.mjs';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const TAU = 2 * Math.PI;
@@ -108,11 +108,11 @@ const TAU = 2 * Math.PI;
  *   pale. At 0.539 linear luminance it is under where the recolour starts to
  *   call a finish pale (claddingInk.ts `PALE_FROM`, 0.55), so it stands on the
  *   register and takes no lift: bone, and no lamp.
- * - **What the sheet covers is authored for the sheet.** `chitin_hull`,
- *   `algae_membrane`, `deep_chlorophyll` and `algae_hull` wear `TRIM`, which is
- *   mostly shade. They are drawn over the register by what it takes
- *   (TRIM_SHEET.LIFT, packages/shared/src/constants.ts), so a zone's lip stands
- *   over the ink and its groove under.
+ * - **What the sheet covers is authored for the sheet.** Six finishes wear `TRIM`,
+ *   which is mostly shade: `chitin_hull`, `algae_membrane`, `deep_chlorophyll`,
+ *   `algae_hull`, `algae_teal_dark` and `growth_ring_dark`. They are drawn at 1.9
+ *   times the register for it (TRIM_SHEET.LIFT, packages/shared/src/constants.ts),
+ *   so a zone's lip stands over the ink and its groove under.
  *
  * What a name says besides its value:
  *
@@ -233,8 +233,12 @@ export const ink = {
  *
  * The sheet is dark: its mean is 0.36 in linear light where the other navies'
  * run from 0.86 to 0.94, because a zone is mostly the shade behind a lip. The
- * recolour gives that back (TRIM_SHEET.LIFT, packages/shared/src/constants.ts),
- * so a skin draws at the level its ink asks for and the lips stand over it.
+ * recolour stands what wears it at 1.9 times its place on the register
+ * (TRIM_SHEET.LIFT, packages/shared/src/constants.ts), so it averages two thirds
+ * of that place and a lip stands over it. A hull's skin is authored paler as well,
+ * and averages 0.067 where it averaged 0.07. A leaf averages 0.08 where a bare fin
+ * was up to 0.16, and a yard's skin 0.048 where it was 0.07: both are darker, as
+ * the picked frames have them.
  *
  * `untagged` is what no sheet is laid on. `growth_ridge` and `spore_pod` are the
  * pale a zone is read against, `grown_steel` is the one thing on a Commune model
@@ -284,11 +288,14 @@ export const TRIM = {
 };
 
 /**
- * The yards' lay of the same sheet: every metre on it is three and a third, so a
- * zone is about 22 m. A yard is 100 to 220 m across and is looked at whole, and
- * at a hull's scale a dome wore forty rings that mipmapped to a tone.
+ * The opening base's lay of the same sheet, on the Bastion and the Foundry: every
+ * metre on it is three and a third, so a zone is about 22 m. Every match opens on
+ * the two, from further off than on any hull, and at a hull's scale their small
+ * domes and husks blur to a tone there. The other six yards wear the hulls' own
+ * scale. Both are as the frames the owner picked drew them
+ * (docs/screenshots/issue-2280/README.md).
  */
-export const TRIM_YARD = { ...TRIM, strakeM: 20, plateM: 160 / 3 };
+export const TRIM_BASE = { ...TRIM, strakeM: 20, plateM: 160 / 3 };
 
 /**
  * The Commune's surfaces: one tiling relief for each of its four clad
@@ -795,7 +802,7 @@ export function growthRings(root, mat, opts) {
  * bevel — it is under the membrane and nothing looks at its rim.
  */
 export function bloomBed(root, mats, opts) {
-  const { membrane, chitin } = mats;
+  const { chitin } = mats;
   const { outline, y = 0, depth, bevel = 0, margin, from, to, underside } = opts;
   const bed = { outline, t: depth, bevel, at: [0, y, 0], margin, from, to };
   leafPlate(root, 'bloom_bed', mats, bed);
@@ -1698,6 +1705,9 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
  * 0.62, 10 × 7 (`huskFlanks`). None is a table: the counts `parts.mjs`
  * could not name are a partial sphere's, w·(2h − 1) triangles where a
  * closed orb has 2w(h − 1).
+ *
+ * `athwart` has its growth zones follow one another from port to starboard,
+ * where the sheet's rule is fore and aft (trim.mjs `levelLine`).
  */
 export function grownDome(root, mat, opts) {
   const {
@@ -1708,12 +1718,14 @@ export function grownDome(root, mat, opts) {
     at,
     rot,
     scale,
+    athwart = false,
     cut: rule = METRE,
   } = opts;
   noCount(name, opts, 'facets');
   const placement = { scale, rot, yaw: frame === zLong };
   const counts = rule.orb(r, placement, { thetaLength: Math.PI * down });
-  frame.part(root, name, shell(r, counts, { down }), mat, at, rot, scale);
+  const dome = shell(r, counts, { down });
+  frame.part(root, name, athwart ? bandAthwart(dome) : dome, mat, at, rot, scale);
   // The settled `[round, down]`, so what rings the dome can sit on its rows (`domeRings`).
   return counts;
 }
@@ -5394,13 +5406,15 @@ export function stalkedLeaf(opts) {
  *
  * Let in and not laid on. The first cut laid the face 5 cm over a whole plate.
  * From the camera a match opens on, 2,600 m out, a step of the depth buffer is
- * 4 cm, and past 3,600 m it is over 7: a third of the Corvette's leaves drew as
- * rim there, in patches that jumped as the camera moved (the review of #2280).
- * With nothing under the leaf there is nothing for it to fight. And what stands
+ * 4 cm, and at 5,000 m it is 15 (10 m to 60 km in 24 bits, PerspectiveView.ts):
+ * parts of a leaf drew as rim, in patches that jumped as the camera moved. With
+ * nothing under the leaf there is nothing for it to fight. And what stands
  * on a fin, a lamp, a ring or a vein, stands on it as it did when its top was
  * one piece.
  *
- * The underside is the plate's, since no camera of the game looks up. A
+ * The underside is the plate's, one blank pale face. The conn view shows it on
+ * a hull that rides over its eye, and the free-water study is the one camera
+ * that looks up on purpose (PerspectiveView.ts `STUDY_PITCH_MIN_DEG`). A
  * midrib was a tube of ridge along the blade until the leaf drew its own.
  * ------------------------------------------------------------------------ */
 

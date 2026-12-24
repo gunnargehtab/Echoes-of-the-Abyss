@@ -507,4 +507,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
 floodMasts(root, { steel, lamp: flood }, { mast: { radii: [0.1, 0.14], facets: cut.round(0.14) } });
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'refinery-pelagia.glb', { trim: pelagia.TRIM_YARD });
+await exportGlb(root, 'refinery-pelagia.glb', { trim: pelagia.TRIM });

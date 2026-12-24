@@ -545,8 +545,8 @@
  * their cups, the rings, the thorns and the keel's own are bone. The
  * checklist's fourth question (docs/asset-prompts-3d.md "Consistency
  * checklist"), "Would it still read as a black shape against black water
- * when running silent?", is asked of the game's frame, where the conn
- * view holds the brightest cladding on any hull at 0.16 (rosterModels.ts
+ * when running silent?", is asked of the game's frame, where bone stands
+ * at 0.16 and a skin under its sheet averages 0.07 (rosterModels.ts
  * `recolor`).
  *
  * THE LIGHT. SIG 16 is the glow table's second band, "Dim accent-colour

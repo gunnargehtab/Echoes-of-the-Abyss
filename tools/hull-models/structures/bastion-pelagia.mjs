@@ -211,11 +211,14 @@ const ARC_SCALE = [1, 0.9, 1.12];
 
 // The pressure dome: an orb of 6.2 stopped 0.56 of the way down, 0.88 tall
 // and 1.12 across, rolled 0.06 about the keel, on the rule's counts (the
-// file's were 18 × 10).
+// file's were 18 × 10). Its zones follow one another athwart, as the owner's
+// frame has them, so the pod grown on its crown, banded fore and aft, reads
+// off it (#2280).
 const DOME_CUT = pelagia.grownDome(root, chitin, {
   name: 'pressure_dome',
   r: 6.2,
   down: 0.56,
+  athwart: true,
   cut,
   ...pelagia.verbatim(DOME, [0, 0, 0.06], [1, 0.88, 1.12]),
 });
@@ -548,4 +551,4 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
   );
 holdCrown(root, CROWN, { tall: TALL });
-await exportGlb(root, 'bastion-pelagia.glb', { trim: pelagia.TRIM_YARD });
+await exportGlb(root, 'bastion-pelagia.glb', { trim: pelagia.TRIM_BASE });

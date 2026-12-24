@@ -242,7 +242,7 @@
  *   and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.143 where it was 0.139.
  *
- * THE VALUE. 0.20 of the plan is brighter than a linear luminance of 0.1
+ * THE VALUE. 0.19 of the plan is brighter than a linear luminance of 0.1
  * on the baked albedo since #2280, where it was 0.118 and #787's 0.108:
  * the lips of the growth zones on the bed and the lobes, the stalks'
  * pods, and the fluke's rim and midrib.

@@ -559,4 +559,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
 });
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'foundry-pelagia.glb', { trim: pelagia.TRIM_YARD });
+await exportGlb(root, 'foundry-pelagia.glb', { trim: pelagia.TRIM_BASE });
