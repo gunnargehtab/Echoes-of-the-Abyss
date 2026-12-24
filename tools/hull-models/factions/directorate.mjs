@@ -19,30 +19,36 @@
  *              dredge_boom_heel · dredge_boom_pivot · limb_s0..3 / p0..3
  *              (_knee), beside the panel pass's tergite_barb_0, 1, 3, 4 ·
  *              claw_spine_0..2 · scoop_tooth_0..4 (#919)
- *   Precentor  tergite_0..3 · tergite_seam_0..3 · rostrum · telson · array_boom ·
+ *   Precentor  tergite_0..3 · tergite_lip_0..3 · tergite_shade_0..3 (lapped plates
+ *              since #2270, where it carried tergite_seam_0..3) · rostrum · telson · array_boom ·
  *              array_boom_sleeve · hydrophone_s0..5 / p0..4 ·
  *              hydrophone_socket_s0..5 / p0..4 · boom_tip_p/s ·
  *              dome · dome_spine_0..5 · dome_aft · dorsal_spine_0..3 ·
  *              limb_p0..2 / s0..2 · photophore_0..3,
  *              and since #2066 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Chorister  tergite_0..2 · tergite_seam_0..2 · bladder_dome · rostrum ·
- *              telson · tail_spine_p/s · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
+ *   Chorister  tergite_0..2 · tergite_lip_0..2 · tergite_shade_0..2 (lapped plates
+ *              since #2270, where it carried tergite_seam_0..2 and
+ *              tail_spine_p/s) · bladder_dome · rostrum ·
+ *              telson · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
  *              wrote its row `_p`; its port turned the names round, #642 / #649),
  *              and since #2027 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Verger     tergite_0..5 · tergite_seam_0..5 · rostrum · antenna_p / antenna_s
+ *   Verger     tergite_0..5 · tergite_lip_0..5 · tergite_shade_0..5 (lapped plates
+ *              since #2270, where it carried tergite_seam_0..5) · rostrum · antenna_p / antenna_s
  *              (_scape) · antenna_p_hydrophone_0..4 · dome · dome_spine_0..5 ·
- *              dome_aft · dome_crown · dorsal_spine_0..3 · shoulder_spine_0..7 ·
+ *              dome_aft · dome_crown · dorsal_spine_0..4 · shoulder_spine_0..8 ·
  *              hatch_s0 / p1 / s2 / p3 (_collar, _door, _rim, _dog_0..1) ·
  *              limb_s0..3 / p0..3 · keel · ballast_tank_0..1 · drive_duct ·
  *              drive_hub · drive_vane_0..2 · photophore_0..3 — built here rather
  *              than read off an export (#783), the first of them; redrawn to the
  *              silhouette law (#2027)
- *   Acolyte    tergite_0..2 · tergite_seam_0..2 · rostrum · telson · dome ·
- *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..2 / p0..2 (_hip,
- *              _femur, _knee, _tibia, _foot) · photophore_s0..2 / p0..2 — built
+ *   Acolyte    tergite_0..3 · tergite_lip_0..3 · tergite_shade_0..3 (lapped plates
+ *              since #2270, the fourth the nose plate, where it carried
+ *              tergite_seam_0..2) · rostrum · telson · dome ·
+ *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..3 / p0..3 (_hip,
+ *              _femur, _knee, _tibia, _foot) · photophore_s0 / p1 / s2 / p3 — built
  *              (#784), the second
  *   Thurible   tergite_0..5 · tergite_lip_0..5 · tergite_shade_0..5 · tergite_brim_5 · rostrum · telson_spike ·
  *              claw_p / claw_s (_arm, _forearm, _tip_a, _tip_b) · eye_p / eye_s ·
@@ -958,8 +964,8 @@ export function telson(root, { violet, black }, opts) {
  * half-beam under one limb station and 22 under the next, and one `z`
  * rooted a limb in water at one end of the rank or buried it whole at the
  * other (#785). The Precentor passes one since #2066, for a rank whose
- * plates are three different beams; the Chorister passes none and is
- * unchanged.
+ * plates are three different beams, and the Chorister and the Verger
+ * since #2270, each its `lappedShell`'s `flank`.
  */
 export function limbs(root, steel, opts) {
   const { xs, y, z, r = 0.6, length = 6, fold = 0.45, rim, sink = 0.8, cut: rule = METRE } = opts;
@@ -1400,8 +1406,10 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  * read"). A boom the hull wants read as its arms is drawn slimmer than
  * that, with sockets no wider than the boom and teeth slim enough at the
  * root that boom and tooth together are not a lump. And a wider shell
- * wants a longer sleeve: the Precentor's is 11 m on a plate 15.3 m across,
- * where the ported model's was 5.6 m on one 10.2 m across.
+ * wants a longer sleeve: the Precentor's was 11 m on an orb 15.3 m across,
+ * where the ported model's was 5.6 m on one 10.2 m across. On a lapped
+ * plate, whose back falls away faster than an orb's, it is 7.6 m (#2270):
+ * longer, its ends hung clear of the back.
  */
 export function arrayBoom(root, { steel, black, red }, opts) {
   const { x, y, halfSpan, r = 1.3, starboard = 6, port = 5, z0 = 5, pitch = 2.6 } = opts;
@@ -1458,15 +1466,15 @@ export function arrayBoom(root, { steel, black, red }, opts) {
  * not its shape. `mount` places the mount block by its own `x`, `y`, `z`
  * where given, in place of the rule — half the barrel aft of the barrel's
  * centre, 0.2 m under it — which the Chorister does not follow: its mount
- * sits at its head plate's centre, x = 11.1, under a barrel centred at
- * 14.8, 0.115 m forward of where the rule puts it (#649 wrote the option
- * for the export's mount, which sat aft of the rule).
+ * sits half a metre ahead of the breech and 0.9 m under the barrel, bedded
+ * in a lapped head (#2270; #649 wrote the option for the export's mount,
+ * which sat aft of the rule).
  *
  * `mount.size` is the block's `[length, height, beam]` (#2027). The default
  * is the 2.4 × 1.6 × 2 the Chorister's export drew, in that file's units,
  * which were 59 to its 50 m: the Chorister is drawn in metres since its
- * redraw and passes the same block as it stood, 2.03 × 1.36 × 1.69 m. The
- * Thurible passes none and is unchanged.
+ * redraw and passes 2.03 × 1.6 × 1.69 m, the block as it stood but 0.24 m
+ * taller. The Thurible passes none and is unchanged.
  */
 export function spineGun(root, { steel, black }, opts) {
   const { x, y, z, r = 0.7, length = 9, mount = {}, cut: rule = METRE } = opts;
