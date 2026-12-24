@@ -43,7 +43,8 @@ the water, with every lamp and beam out. A view burns at 12 pixels over luma 200
 | Before | 2 | The Dredge from 20° forward of abeam, 199 px, and the Succentor from 20° aft of it, 31 px |
 | Built | none | No view holds a pixel over 200 |
 
-The GTX 1070 counted the same two views before, and none in the trial.
+The GTX 1070 counted two before as well, on the same two hulls, and none in the trial
+([step 3](../step-3/README.md#the-pale-lips-from-low)).
 
 ## The frames
 
