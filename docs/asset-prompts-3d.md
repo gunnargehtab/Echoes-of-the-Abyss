@@ -2497,19 +2497,23 @@ Drift where the wall is (SIG 14 idle, 24 cruise, 55 singing; no weapon; HYD
 domed and jointed: a slender rostrum on the keel with an antenna reaching
 ahead of the head either side of it and open water between, the port
 antenna the longer; two unequal eyes on the head's shoulders; three
-overlapping tergites and a jointed abdomen of four plates drawn down toward
-the stern, every plate lapped by the one ahead of it, a waist at every join;
-a rank of folded walking limbs down each flank, paired across the keel and
-standing clear of the shell, and marginal spines off the abdomen's rims
-astern of them at different stations each side; a ribbed pressure keel —
-with the abdomen's last plate spread into a sounding fan: five chitin plates
-opened wide astern, two a side about a telson, a file ridge down the
-abdomen's back with a plectrum limb raised over it from the port flank, its
-knee standing outboard of the shell, the one limb with no partner across
-the keel, and a resonating bladder in the abdomen forward of the fan,
-showing through the plate as a dome, a step darker than the plate at rest
-and paler than it only lit; a spine on the crest of each plate the file
-does not cross, leaning to port and to starboard by turns.
+lapped tergites and a jointed abdomen of four lapped plates drawn down
+toward the stern, the head's prow closed and rounded and every other plate
+coming out narrow from under the plate ahead and flaring like a bell to a
+pale lip that stands over the plate astern, its after corners drawn out to
+points, a waist and a shadow at every join; a rank of folded walking limbs
+down each flank, paired across the keel, each rooted under its plate's
+flare and standing clear of the corners, and marginal spines off the
+abdomen's rims astern of them at different stations each side; a ribbed
+pressure keel — with the abdomen's last plate spread into a sounding fan:
+five chitin plates opened wide astern, two a side about a telson, a file
+ridge down the back of the abdomen's first plate, between its neck and its
+lip, with a plectrum limb raised over it from the port flank of the plate
+astern, its knee standing outboard of the shell, the one limb with no
+partner across the keel, and a resonating bladder in the abdomen forward of
+the fan, showing through the plate as a dome, a step darker than the plate
+at rest and paler than it only lit; a spine on the crest of each plate the
+file does not stand on, leaning to port and to starboard by turns.
 The fan is an instrument and not a weapon — nothing on it points and nothing
 on it fires — and the plan is antennae forward and a fan astern, widest at
 the stern, where the sound leaves it. The model is the hull with its fan
@@ -2521,6 +2525,13 @@ through the shell and each plate of the fan lit along its rib — because the
 song is the loudest thing this hull does, and it is still a band short of a
 cutter.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). A plate here comes out at 0.56 of its lip's
+beam where the navy's comes out at 0.66, since the fan is the widest thing on the hull and a join
+counts as a waist from a tenth of that. The file stands on one plate where it crossed a join: a
+lapped join is a step 2 m tall, and a fin laid over it stood twice as tall astern of the lip as
+ahead of it.
 
 The Lure was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, a rostrum forward and
