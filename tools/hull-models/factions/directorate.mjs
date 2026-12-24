@@ -368,9 +368,11 @@ export const ink = {
    * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
    * a polished flat mirrors the rim light from a low camera: at 0.36 the
    * Acolyte's eight feet flashed white with a halo, on a hull whose light is four
-   * dim marks. At 0.62 they do not.
+   * dim marks. At 0.62 they did not, but from 12 degrees the lip of the Dredge's
+   * scoop and one on the Succentor's back still burned. So it is as dull as the
+   * shell it edges, at 0.74 (#2318).
    */
-  hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.62),
+  hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.74),
   /**
    * The brim of the Thurible's crescent shield, and that hull's alone (#2268):
    * the black shell's colour under a name of its own. A relief goes by finish
