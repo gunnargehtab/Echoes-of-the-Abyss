@@ -17,10 +17,9 @@
  * and a plate widens at once from under the plate ahead, so a berth has
  * deck under it. The deck's after edge is the aftmost plate's pale lip,
  * over the tail. At the bow, a head plate with a closed, rounded prow and
- * a pale lip over the deck, carrying the Precentor's studded listening
- * dome at seven eighths of its
- * size, with its violet aft dome off the centreline, and a short rostrum
- * on the keel. An antenna reaches ahead of the head either side of the
+ * a pale lip over the deck, carrying a studded listening dome 8.5 m
+ * across, six studs round it, with a violet aft dome 4 m across off the
+ * centreline, and a short rostrum on the keel. An antenna reaches ahead of the head either side of the
  * rostrum, wide-set, with open water between: a stout scape off each
  * shoulder and a bare whip from its elbow. The starboard antenna forks at
  * the elbow, a second, shorter and finer whip spread inboard of the first
@@ -54,7 +53,7 @@
  *
  * Metre-true at 130 m along +X, the plates' rims on y = 0: the starboard
  * antenna's point is the bow at +65 and the telson's base ring the stern
- * at −65, 64.3 m across the knees of the middle limb pair and 20.1 m from
+ * at −65, 64.3 m across the knees of the middle limb pair and 20.2 m from
  * the foot of a limb at −7.7 to the tip of the tallest clasp. 141 parts,
  * 7,542 triangles, five finishes: the navy's `shell_violet`,
  * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
@@ -119,11 +118,11 @@
  * - **Five cradles**, `cradle_s0`, `cradle_p0`, `cradle_s1`, `cradle_p1`
  *   and `cradle_s2` from the bow, one to a deck plate, alternating sides
  *   from starboard, each laid with its bow 30° outboard (`cradles`). They
- *   are asked at x = +19.2, +6.4, −6.4, −19.2 and −32, 10.5 m off the
- *   keel: a 12.8 m pitch, the foremost 3 m astern of the middle of its
+ *   are asked at x = +19.2, +6.8, −5.6, −18 and −30.4, 10.5 m off the
+ *   keel: a 12.4 m pitch, the foremost 3 m astern of the middle of its
  *   plate's open back, where that plate has widened from under the head,
- *   and the aftmost 2.2 m ahead of its own, short of the deck's after
- *   lip. In each, a black floor in the plan of the Treble's body grown
+ *   and the aftmost 3.9 m ahead of its own, its coaming short of the
+ *   deck's after lip. In each, a black floor in the plan of the Treble's body grown
  *   0.6 m, a steel coaming round it standing 1.3 m over the floor and
  *   open at the mouth, a lit sill across the mouth, two steel launch
  *   mandibles and two black clasps standing open at the craft's waist,
@@ -208,11 +207,9 @@
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 15.6 m through amidships. A plate's rims lie on y = 0 and
  *   its belly is 0.85 of its crown, 14.4 m through there.
- * - **The berths** stand on a 12.8 m pitch for 13.5 ("WHAT IT IS"), and
- *   are cut to the lapped craft: narrower at the mouth and widest at the
- *   waist, with the clasps 1.7 m further aft. A sill is 0.9 m deep for
- *   0.7, since it is as wide as the craft at the mouth and the five must
- *   give the light they gave.
+ * - **The berths** stand on a 12.4 m pitch for 13.5 ("WHAT IT IS"), and
+ *   are cut to the lapped craft, which is widest abaft its middle, with
+ *   the clasps 1.7 m further aft.
  * - **The limbs** are 2 m astern of the middle of each plate's open back
  *   and the rim spines 3.25 m ahead of it, where both stood at the orb's
  *   middle and 5 m ahead: at the middle a thigh passed under the corner
@@ -245,7 +242,7 @@
  * is the bow beam's lamp.
  *
  * "A sill lit across every cradle's mouth": five, at strength 1, each
- * 0.9 m deep and as wide as the craft at the mouth. The mast beam starts
+ * 0.7 m deep and as wide as the craft at the mouth. The mast beam starts
  * at `cradle_p1_sill`, the highest light on the hull; `cradle_s0_sill`,
  * which it started at, is the lowest of the five now that the foremost
  * berth stands on a plate that comes out low from under the head
@@ -255,7 +252,7 @@
  * hidden and none floating, and the light that shows from above is
  * 99.2 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(20) = 1.88
- * read raw E = 6.14 and dimmed it ×0.307 (`tools/hull-maps/models.mjs`,
+ * read raw E = 6.12 and dimmed it ×0.307 (`tools/hull-maps/models.mjs`,
  * sig 20).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -330,12 +327,13 @@ const { crown, rim, flank } = SHELL;
 /** The middle of each deck plate's open back, bow first: where a limb pair and a rim spine stand. */
 const PLATES = [22.25, 7.75, -5.75, -19.25, -34.25];
 /**
- * Where the five berths stand, bow first: the foremost 3 m astern of its
- * plate's middle, since that plate comes out narrow from under the head
- * and a berth's tongue needs deck under it, and the aftmost 2.2 m ahead
- * of its own, since a berth's stern may not overhang the deck's after lip.
+ * Where the five berths stand, bow first, on a 12.4 m pitch: the foremost
+ * 3 m astern of its plate's middle, since that plate comes out narrow
+ * from under the head and a berth's tongue needs deck under it, and the
+ * aftmost 3.9 m ahead of its own, its coaming short of the deck's after
+ * lip.
  */
-const BERTHS = [19.2, 6.4, -6.4, -19.2, -32];
+const BERTHS = [19.2, 6.8, -5.6, -18, -30.4];
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
@@ -407,9 +405,9 @@ directorate.antenna(root, { scape: black, whip: black }, {
   whip: { r: [1.4, 1.2, POINT], ...WHIP, to: BOW - 0.8 },
 });
 
-// The ears: the Precentor's studded dome at seven eighths of its size on the
-// head plate, 2 m ahead of its centre, and the violet aft dome 5.5 m
-// astern of it, off the centreline to port.
+// The ears: a studded dome 8.5 m across on the head plate's prow, and the
+// violet aft dome 6.9 m astern of it, off the centreline to port, both
+// ahead of the head's lip.
 const DOME = 40.6;
 const AFT = DOME - 6.9;
 directorate.listeningDome(root, { red: violet, violet, black }, {
@@ -431,9 +429,6 @@ directorate.cradles(root, { black, steel, lamp: crimson }, {
   craft: directorate.trebleBody,
   cant: Math.PI / 6,
   cradles: BERTHS.map((x, k) => ({ side: BERTH[k], x, z: 10.5 })),
-  // A sill is as wide as the craft at the mouth, and a lapped craft is narrower
-  // there than its orbs were: 0.9 m deep for 0.7, so the five give the light they gave.
-  sill: { d: 0.9, h: 0.3 },
   cut,
 });
 

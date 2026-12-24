@@ -2889,9 +2889,8 @@ line across the back, at each of the four, and never a ridge across it,
 and a plate widens at once from under the plate ahead, so a berth has
 deck under it. The deck's after edge is the aftmost plate's pale lip,
 over the tail. At the bow, a head plate with a closed, rounded prow and a
-pale lip over the deck,
-carrying the Precentor's studded listening dome at seven eighths of its
-size, with its violet aft dome off the centreline, and a short rostrum
+pale lip over the deck, carrying a studded listening dome 8.5 m across,
+six studs round it, with a violet aft dome 4 m across off the centreline, and a short rostrum
 on the keel. An antenna reaches ahead of the head either side of the
 rostrum, wide-set, with open water between: a stout scape off each
 shoulder and a bare whip from its elbow. The starboard antenna forks at
