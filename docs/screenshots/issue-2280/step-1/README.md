@@ -57,6 +57,11 @@ and the other six at a hull's, as the frames the owner picked from have them:
 
 ![The six smaller yards: the picked frame on the left of each pair, built on the right](six-yards.jpg)
 
+Those frames all look from one side. From astern, a round pod's zones close on its end in a
+rosette:
+
+![The Turret, the Spore Veil and the Vent Tap from astern: today above, built below](astern.jpg)
+
 ## In a match
 
 ![Home, Close and Survey with the HUD on, today and built](fleet.jpg)
@@ -175,6 +180,7 @@ node docs/screenshots/issue-2280/step-1/frames.mjs fleet <out-dir>
 node docs/screenshots/issue-2280/step-1/frames.mjs target <out-dir>   # wants staging.patch
 node docs/screenshots/issue-2280/step-1/frames.mjs roster <out-dir>   # and STAGE=roster
 node docs/screenshots/issue-2280/step-1/frames.mjs yards <out-dir>    # and STAGE=roster
+YAW=-90 PITCH=30 node docs/screenshots/issue-2280/step-1/frames.mjs yards <out-dir>   # from astern
 node docs/screenshots/issue-2280/step-1/frames.mjs clip <out-dir>     # and STAGE=roster
 node docs/screenshots/issue-2280/glare.mjs <out-dir>                  # and STAGE=roster
 ```

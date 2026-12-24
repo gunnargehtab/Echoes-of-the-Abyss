@@ -15,6 +15,7 @@
  *
  * Start the dev servers again between two runs, so each gets a match of its own.
  * `STILLS=240` makes the clip smooth enough to judge a shimmer by.
+ * `YAW=-90 PITCH=30` turns the `yards` camera from abeam to astern and lower.
  * `QUALITY=low` draws at Low. Reduced motion holds the sway, so two runs frame alike.
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed browser;
  * without it Chromium's software rasteriser draws, about 15 s a frame at High, and such
@@ -179,9 +180,10 @@ if (mode === 'yards') {
   await models(20);
   await page.waitForTimeout(1200);
   await showHud(false);
+  const [yaw, pitch] = [Number(process.env.YAW ?? 0), Number(process.env.PITCH ?? 55)];
   for (const name of asked.length ? asked : Object.keys(YARDS)) {
     const [x, z, depth, distance] = YARDS[name];
-    await aim(x, z, distance, 0, 55, depth);
+    await aim(x, z, distance, yaw, pitch, depth);
     await settled();
     await page.screenshot({ path: `${OUT}/${quality}-${name}.png` });
     console.log(name);
