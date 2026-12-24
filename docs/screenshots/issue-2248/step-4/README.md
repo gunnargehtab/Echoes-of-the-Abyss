@@ -38,7 +38,12 @@ roughness, which let the edge itself burn. It holds them all to the shell's now.
 [lamps-out.mjs](../step-3/lamps-out.mjs) turns right round each hull in steps of 10°, here at 12° over
 the water, with every lamp and beam out. A view burns at 12 pixels over luma 200 or more:
 
-COUNT12
+| | Views that burn, of 504 | Which |
+| --- | --- | --- |
+| Before | 2 | The Dredge from 20° forward of abeam, 199 px, and the Succentor from 20° aft of it, 31 px |
+| Built | none | No view holds a pixel over 200 |
+
+The GTX 1070 counted the same two views before, and none in the trial.
 
 ## The frames
 
@@ -51,7 +56,7 @@ COUNT12
 [pass.mp4](pass.mp4) is the clip: the camera passing the Dredge's scoop from 15°, before above built, 48
 stills at 12 a second.
 
-From above the lips are about a tenth darker, as the trial's were, and still mark every plate.
+From above the lips draw at 92 % of before ([lips.mjs](lips.mjs)), and still mark every plate.
 
 ## Taking the frames
 
