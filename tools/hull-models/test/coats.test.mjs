@@ -93,6 +93,33 @@ test('the sheet is three shares a texel, the same twice, and the one sheets.mjs 
   );
 });
 
+test('the accepted numbers are the ones the bible prints', () => {
+  // docs/art-direction.md, "The Consortium's coats": SPEC since 24 December 2026.
+  const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
+  const from = doc.indexOf('| What | Key in `TRIM` | Value |');
+  assert.ok(from >= 0, 'art-direction.md lost the table');
+  const rows = doc.slice(from, doc.indexOf('\n\n', from)).split('\n').slice(2);
+  assert.equal(rows.length, 10);
+  for (const row of rows) {
+    const [, keys, value] = row
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
+    // A first key of two words names the group its row's keys are in.
+    const [, group, names] = /^(?:(\w+) )?(.+)$/.exec(keys.replace(/`/g, ''));
+    const table = group ? TRIM[group] : TRIM;
+    assert.equal(
+      names
+        .split(', ')
+        .flatMap((name) => table[name])
+        .flat()
+        .join(', '),
+      value,
+      row
+    );
+  }
+});
+
 test('plate comes in three ages, each its own light, and the old has rusted and worn most', () => {
   // The four-strake band of each half: a strake's middle rows, plate by plate between its seams.
   const plates = [];

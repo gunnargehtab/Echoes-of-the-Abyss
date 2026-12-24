@@ -3,7 +3,7 @@
 # out: promotion.mjs once a navy, and once more for the Knights' crease angle, each on fresh
 # servers, one at a time, headed in Edge (Windows, Git Bash).
 #
-#   bash docs/screenshots/issue-2255/step-1/promotion/promotion.sh [directorate|hadron|pelagia|deg ...]
+#   bash docs/screenshots/issue-2255/step-1/promotion/promotion.sh [directorate|hadron|pelagia|bathyarch|deg ...]
 #
 # Both ports must be free and match.ts committed: each navy's own staging patch goes on and
 # comes off again. It writes to .dev-loop/promotion, or OUT.
@@ -38,6 +38,7 @@ for name in $WANTED; do
   navy=$name patch=$SHOTS/issue-2255/step-1/staging.patch deg=
   [ $name = directorate ] && patch=$SHOTS/issue-2248/step-1/roster.patch
   [ $name = pelagia ] && patch=$SHOTS/issue-2280/step-1/staging.patch
+  [ $name = bathyarch ] && patch=$SHOTS/issue-2296/step-1/staging.patch
   [ $name = deg ] && navy=hadron deg=1
   git apply "$patch" || exit 1
   STAGED=$patch

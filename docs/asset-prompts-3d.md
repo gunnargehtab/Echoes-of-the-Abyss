@@ -349,13 +349,17 @@ which holds the bands a measured plan is judged against.
 ```text
 FACTION — Bathyarch Consortium: boxy, riveted, over-engineered rectangles
 and cylinders; no curve unless a pressure vessel demanded it. Visibly
-patchworked repairs, older armour showing through newer plate. Palette:
-hazard amber #F2B233, iron grey #8C8378, oxide brown #3D2B1F, hull black
-#0E1418. A submarine, never a surface ship: a pressure hull with a sail on
-it, plant, stacks, a low citadel and the fixed masts its UNIT block names
-allowed, but no flat deck with a house standing on it. Symmetric as a
-machine is; a crane or sponson off one side only where its job puts it;
-repairs show as older plate a step darker than newer.
+patchworked repairs, older armour showing through newer plate: plate of
+three ages a clear step apart; rust running from every seam and rivet, aft
+on a hull and down on a yard; worn yellow paint, chipped to the steel at its
+edges, on whatever lifts, digs, opens or fires; an asset number stencilled
+on the back and, on a hull, on both flanks; matte all over, lamp glass too,
+so nothing on it mirrors a light. Palette: hazard amber #F2B233, iron grey
+#8C8378, oxide brown #3D2B1F, hull black #0E1418. A submarine, never a
+surface ship: a pressure hull with a sail on it, plant, stacks, a low
+citadel and the fixed masts its UNIT block names allowed, but no flat deck
+with a house standing on it. Symmetric as a machine is; a crane or sponson
+off one side only where its job puts it.
 ```
 
 ```text
@@ -494,7 +498,7 @@ wears 0.61.
 
 Both renderers read the share off the finish. The mesh takes it off the material, but for the
 Consortium's four under its coats, which are mixed
-([in development](#the-consortiums-hull-finish--in-development-2296)). The
+([their finish](#the-consortiums-hull-finish--spec-2296)). The
 chart's sprite takes each pixel's off the **finish map**, which the map bake draws beside the
 albedo: every material's base colour, without the navy's trim sheet. The sprite's value is
 still the albedo's, so a sheet's plates and seams read on it and leave its ink where the
@@ -690,10 +694,12 @@ The eight structures keep the polished finishes until
 *SPEC, for all eleven flat-backed hulls: the owner accepted it on 24 December 2026, on the
 GTX 1070's frames of the Clarion
 ([step 2](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070)). It is the shape they picked
-the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the ten hulls after it added, the
-[five that fight](#what-the-fighting-hulls-added--tunable-2273) and the
-[five that support them](#what-the-support-hulls-added--tunable-2274), is TUNABLE until frames of
-them are accepted, and so is any number a hull passes for itself.*
+the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the
+[five that fight](#what-the-fighting-hulls-added--spec-2273) added is SPEC with the numbers each passes
+for itself: the owner accepted them the same day, on
+[frames of their own](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070). What the
+[five that support them](#what-the-support-hulls-added--tunable-2274) added is TUNABLE until frames of
+them are accepted, and so is any number one of those passes for itself.*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
 ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
@@ -746,8 +752,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
-| A leading-edge sheath off the wing, inboard and at the edge (TUNABLE, #2273) | `lead.proud`, `edge` | 0.05, 0 |
-| How far over 25° a stone's every crease turns (TUNABLE, #2273) | `steadyDeg` | 0.5° |
+| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0 |
+| How far over 25° a stone's every crease turns | `steadyDeg` | 0.5° |
 
 **Who wears it.** All eleven that were flat-backed: the Clarion, the pilot; the Lance, the Reciter,
 the Responsory, the Herald and the Versicle since
@@ -755,7 +761,7 @@ the Responsory, the Herald and the Versicle since
 Cantus, the Antiphon, the Offertory and the Chorister since
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 
-#### What the fighting hulls added — TUNABLE (#2273)
+#### What the fighting hulls added — SPEC (#2273)
 
 - **Each hull has a section and stones of its own,** so five hulls are not five Clarions: four
   equal stones on the Lance, a row that shortens toward the Reciter's needle, one broken off at
@@ -776,6 +782,11 @@ Cantus, the Antiphon, the Offertory and the Chorister since
   the wing's own edges until the hull covers its whole end, and refuses a wing no root covers. A
   root the skin covers by millimetres shows its pale edge through it, so a hull may name one
   further in (`root`), as the Reciter does. The Clarion's roots were buried as drawn.
+- **A ring's cradle is borne on an arm**
+  ([#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314)). Handed `arm`,
+  `resonatorRing` draws a ground blade from the chine to 0.3 m inside the cradle, in the wings'
+  section and rooted as a wing is. It refuses a cradle the flank already bears, one with under
+  0.5 m of water to cross, and an arm whose end the cradle does not cover.
 - **A wing whose two edges never meet** names the point its lines run to (`ground.apex`). The
   Responsory's canard runs to its fore tip, so all three of its free edges are knives.
 - **A lamp on a ground wing lies on a level seat** in the finish the hull names (`lamp.seat`), its
@@ -907,33 +918,50 @@ What the acceptance settled:
 - **Two things stay as built.** Seen from astern, the zones on a yard's pod close on its end in a
   ragged knot. And every other pod on the Slipway is bone, so they read as two kinds.
 
-### The Consortium's hull finish — in development (#2296)
+### The Consortium's hull finish — SPEC (#2296)
 
-*In development
-([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)). On 24 December
-2026 the owner picked this navy's target from three mock-ups: working yellow, on all twenty hulls
-and the eight yards in one step ([issue-2296](screenshots/issue-2296/README.md)). No frame
-of it is accepted, every number is TUNABLE, and the blocks in this file keep the words they had
-until the owner accepts one.*
+*Accepted as built on 24 December 2026, by the owner, on the named GPU's frames
+([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)): the finish
+([step 1](screenshots/issue-2296/step-1/README.md#on-the-gtx-1070)) and the paint that dims with the
+lamps ([step 2](screenshots/issue-2296/step-2/README.md#on-the-gtx-1070)). It is the target the owner
+picked from three mock-ups that day, working yellow, on all twenty hulls and the eight yards in one
+step ([the target](screenshots/issue-2296/README.md)). The owner took the lamps' dull glass with them,
+from a trial on that GPU
+([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)), and the built models' own
+run is owed. Its numbers are SPEC, and `packages/frontend/test/claddingInk.test.ts` holds the two
+tables here to the models and to the constant.*
 
 Two finishes are 65 % of a Consortium hull seen from above, black plate and old oxide, and the
 recolour drew both as one dark brown. It sets a finish by its rank on its model, and both sat on
 the floor. No plate stood more than 12 % off the next. So the rust, the old plate and the asset
 numbers [factions.md](factions.md) writes could not be seen from any camera.
 
-The four finishes, and the glass of a lamp that is not lit yet, keep their hexes and are matte now
+The four finishes and the lamps' glass keep their hexes and are matte now, as the foam and the ground
+were already. These ten are all that the navy's models carry
 (`tools/hull-models/factions/bathyarch.mjs`):
 
-| Finish | Metalness, roughness | What wears it |
-| --- | --- | --- |
-| `iron_grey` | 0.12, 0.86 | Pale steel plate, sails, fins and fittings |
-| `hull_black` | 0.12, 0.86 | A pressure hull's plate |
-| `oxide_rust` | 0.05, 0.92 | Old plate, frames and straps |
-| `hazard_amber` | 0.12, 0.86 | Paint: the gear a model works with, and its hazard strips |
-| `amber_lamp_unlit` | 0, 0.9 | A lamp the block lights in a later band, dark until then |
+| Finish | Base colour | Metalness, roughness | What wears it |
+| --- | --- | --- | --- |
+| `iron_grey` | `#8C8378` | 0.12, 0.86 | Pale steel plate, sails, fins and fittings |
+| `hull_black` | `#0E1418` | 0.12, 0.86 | A pressure hull's plate |
+| `oxide_rust` | `#3D2B1F` | 0.05, 0.92 | Old plate, frames and straps |
+| `hazard_amber` | `#F2B233` | 0.12, 0.86 | Paint: the gear a model works with, and its hazard strips |
+| `amber_lamp` | `#1A1408` | 0, 0.9 | The glass of a lamp |
+| `amber_vent` | `#120E06` | 0, 0.9 | The same, on a vent |
+| `amber_flood` | `#2A2210` | 0, 0.9 | The same, on a floodlight |
+| `amber_lamp_unlit` | `#1A1408` | 0, 0.9 | The same, on a lamp the block lights in a later band, dark until then |
+| `baffle_foam` | `#1C1F22` | 0.1, 0.98 | The Baffle Barge's vanes and pads, which are foam |
+| `ground_rust` | `#3D2B1F` | 0.1, 0.95 | The kelp and the basalt two yards stand on |
 
 - **Nothing mirrors a light, from any side.** That is what sets the roughness. The Furnace's unlit
   burners were glass at 0.4, and showed three white lamps on its rails where no lamp is.
+- **A lamp's glass is as dull as plate**
+  ([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)). The lit lamps kept that
+  0.4 until then. From low over the water a silent hull's flat ones burned white, the brightest things
+  in the picture: the Derrick's floods, the Bulwark's deck panel, the Tender's skylight. At rest the
+  same lamps washed pale. Turned right round at 18 degrees with every light out, the 28 models burned in
+  45 of 1,008 views, on 14 of them, and none does now
+  ([step 3](screenshots/issue-2296/step-3/README.md#what-a-script-counted)).
 - **A finish is mixed from coats, not ranked** ([The Consortium's
   coats](art-direction.md#the-consortiums-coats)). The navy's sheet says how much light a plate
   keeps, how far it has rusted and where its paint has worn off, and the client mixes each of the
@@ -958,8 +986,8 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   but the Bastion is 001, the first thing entered. No two are alike. Every figure shows at the
   camera's home pitch, and no lamp stands on one (`coats.test.mjs`). It is cut into the plate it
   stands on, so it adds no part and no draw. A yard's is on top alone, where a player sees it.
-- **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
-  hue, so it is held under a lamp at rest.
+- **A lamp changed in its glass alone:** its place, its strength and the area it shows are as they
+  were. The paint is the lamps' own hue, so it is held under a lamp at rest.
 - **The paint dims with the lamps** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309):
   the owner's call of 24 December 2026). A silent hull's lamps dim by how loud it is at rest. Paint
   that did not dim outshone them at High on the twelve of the twenty hulls that rest over SIG 22, and
@@ -981,21 +1009,20 @@ What stands under the coats, in linear light at full:
 
 | What | `TRIM_SHEET.COATS.bathyarch` | Value |
 | --- | --- | --- |
-| Bare steel, and the share of the navy's ink it wears | `FINISH.iron_grey` `LEVEL`, `INK` | 0.2, 0.45 |
-| Black plate, the same | `FINISH.hull_black` `LEVEL`, `INK` | 0.072, 0.45 |
-| Old oxide, the same, and the share of rust it wears for good | `FINISH.oxide_rust` `LEVEL`, `INK`, `STAIN` | 0.07, 0.18, 0.47 |
-| The steel under the paint | `FINISH.hazard_amber` `LEVEL`, `INK` | 0.2, 0.45 |
+| Bare steel, the share of the navy's ink it wears, and of the sheet's rust | `FINISH.iron_grey` `LEVEL`, `INK`, `RUST` | 0.2, 0.45, 1 |
+| Black plate, the same | `FINISH.hull_black` `LEVEL`, `INK`, `RUST` | 0.072, 0.45, 0.9 |
+| Old oxide, the same, and the share of rust it wears for good | `FINISH.oxide_rust` `LEVEL`, `INK`, `RUST`, `STAIN` | 0.07, 0.18, 1, 0.47 |
+| The steel under the paint | `FINISH.hazard_amber` `LEVEL`, `INK`, `RUST` | 0.2, 0.45, 1 |
 | Fresh paint | `PAINT` | 0.24 |
 | The share of its light the paint keeps with its hull's lamps out | `FINISH.hull_black` `LEVEL` over `PAINT` | 0.3 |
 | Rust, whole | `RUST` | 0.145 |
 | The plate a number stands on where its own is pale | `PANEL` | `hull_black` |
 | Rust along the lip of a chip, where half the paint is left | `LIP` | 0.48 |
 
-What it departs from in this file. The owner picked the target with the first said on the call,
-and the acceptance settles them:
+What the acceptance settled:
 
-- **One ink a navy.** Rust is a second.
-- **Noise moves lamps and no plate.** The paint dims below a hull's rest.
+- **One ink a navy** was the rule, and rust is a second. The call the target was picked on said so.
+- **Noise moved lamps and no plate.** This navy's paint dims below its hull's rest.
 - **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
   ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
 - **The register.** The Directorate's and the Knights' brightest finish stands at 0.16, and the
@@ -1010,7 +1037,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Navy | Role | Values |
 | --- | --- | --- |
 | Consortium | emissive | `#B07A1E` `amber_vent` · `#FFD070` `amber_flood` |
-| Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting) · `#3D2B1F` `ground_rust` (the rust token's hex and finish under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
+| Consortium | cladding | `#1C1F22` `baffle_foam` (the Baffle Barge) · `#1A1408` `amber_lamp_unlit` (the lamp's base, in its glass, worn as cladding by a part the block lights only in a later band — the Furnace's burner nozzles, bow floods, ladder strips and manifold strip, lit only cutting; the Lure's fan and telson ribs and edge rows, the Verger's bay doors, the Tender's two derrick lamps, and the Bio-reactor's throats, ports, stack mouths and hopper chute) · `#3D2B1F` `ground_rust` (the rust token's hex under a second name — the Bio-reactor's kelp holdfast mat and the Vent Tap's basalt chimney, lobes and apron, ground the trim sheet leaves bare where the feet, clamp and flanges bolted into it keep their plate) |
 | Consortium | lamp base | `#1A1408` · `#120E06` · `#2A2210` |
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
@@ -4578,8 +4605,10 @@ hull's — a fine bow array, a hull that narrows to almost nothing at the
 transom — broken amidships by a pair of resonator shoulders, one each side,
 tuned bronze rings standing proud of the spine in a shallow cradle and
 canted outward, listening across the beam where the cone hears nothing.
-They are the hull's argument and must read at distance as the one thing a
-Clarion does not have. Its back is a ridge: a short steep flank a side
+Each cradle is borne on the end of a short blade ground out of the flank,
+a knife edge fore and aft, its root under the hull's skin as a wing's is.
+The rings are the hull's argument and must read at distance as the one thing
+a Clarion does not have. Its back is a ridge: a short steep flank a side
 rises from the chine to a shoulder, and a wide shallow facet runs on to a
 crown on the keel line. Three cut crystal stones of 5, 7 and 9 m stand along
 the crown from the fin to the rings, in a channel of shadow indigo: the

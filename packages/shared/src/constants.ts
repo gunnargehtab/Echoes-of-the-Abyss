@@ -1125,12 +1125,11 @@ export const TRIM_SHEET = {
    */
   LIFT: { pelagia: 1.9 } as Readonly<Record<string, number>>,
   /**
-   * TUNABLE — what stands under a sheet of coats, by the sheet's name (#2296, in development
-   * until the owner accepts the hulls; docs/asset-prompts-3d.md, "The Consortium's hull
-   * finish"). Such a sheet says how much light a plate keeps, how far it has rusted and where
-   * its paint has worn off, and the client mixes a finish from it (the frontend's coats.ts). So
-   * a finish here has a brightness of its own, the same on every model, where any other has its
-   * rank among its model's.
+   * SPEC — what stands under a sheet of coats, by the sheet's name (#2296;
+   * docs/asset-prompts-3d.md, "The Consortium's hull finish"). Such a sheet says how much light a
+   * plate keeps, how far it has rusted and where its paint has worn off, and the client mixes a
+   * finish from it (the frontend's coats.ts). So a finish here has a brightness of its own, the
+   * same on every model, where any other has its rank among its model's.
    *
    * Every level is a linear luminance in full light, and the sheet takes a quarter back. RUST and
    * PAINT are the two that lie over a plate, and PANEL names the finish a number stands on where

@@ -65,7 +65,15 @@ import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
 import { paintPlate, stencil } from '../coats.mjs';
 
 /**
- * The Klaxon's palette — every material name the navy's twenty-four models
+ * How rough the glass of a lamp is, lit or dark (#2323). At the kit's 0.4 a flat lamp mirrored the
+ * rig's rim light, so from low over the water a hull that had just gone silent showed white
+ * floods, panels and skylights, and a glow means loudness (docs/graphics-standards.md gate 3).
+ * What a lamp gives is all in its `emissive`, and this moves none of it.
+ */
+const GLASS = 0.9;
+
+/**
+ * The Klaxon's palette — every material name the navy's twenty-eight models
  * carry, one factory a name and one value a name (docs/asset-prompts-3d.md
  * Block 2b, rule 3). The four tokens of docs/art-direction.md as the
  * Bulwark's own materials carry them, and — where an approved model needed
@@ -114,7 +122,7 @@ export const ink = {
   groundRust: () => clad('ground_rust', hex('#3D2B1F'), 0.1, 0.95),
   /**
    * The amber lamp: the token in `emissive` on the kit's near-black base —
-   * the navy's plain amber fixture, on twenty-four models, hull or structure:
+   * the navy's plain amber fixture, on every model, hull or structure:
    * ports, floods, seams, strips, mast and running lights. The Light Scout,
    * the Corvette, the Cruiser, the Harvester and the Foundry carried it
    * amber through and through — the token in `color` as well — at 3.5
@@ -140,27 +148,21 @@ export const ink = {
    * token in `color` as well as in `emissive`, at 0.35 and 0.4 rough (#639,
    * #652), one value each and so no split for #888 to see. That base was
    * the brightest colour on all three models, 0.510 linear against
-   * `iron_grey`'s 0.232, and the recolour sets a model's register by its
-   * brightest material, lamp bases included (rosterModels.ts `recolor`):
-   * so the grey rendered at 0.109 on the three where the ceiling is 0.160.
-   * The black and the rust sit near the floor and move under a hundredth
-   * (0.068 to 0.070, 0.072 to 0.078); the grey is the change, ×1.46, up
-   * to the ceiling, where the Submersible — the one hull with no hazard
-   * amber on it — already puts its grey. The navy's other twenty models
-   * carry `hazard_amber` as cladding, so on them the amber takes the
-   * ceiling and the grey sits at 0.109 under it: per-model normalisation,
-   * which is the recolour's law and not the ink's to change. What the
-   * two names had left once the base is this one is 0.35 rough under an
-   * emissive on one of them, which is not a second fixture, so they folded
-   * here rather than onto a second near-black. Each file's strengths
-   * stand — 2.4 on the work lamps, 1.1 on the ports — which puts this name
-   * at two loudnesses inside the Bastion and the Refinery: one fixture at
-   * two settings, since strength is not part of a value (Block 2b). On the
-   * chart the lamp parts go near-black, as the five shared kinds' did with
-   * #888.
+   * `iron_grey`'s 0.232, and the recolour set a model's register by its
+   * brightest material, lamp bases included (rosterModels.ts `recolor`): so
+   * their grey rendered at 0.109 where the ceiling is 0.160. The navy's
+   * claddings have left that register since: the coats give each a level of
+   * its own (#2296). What the two names had left once the base is this one was
+   * 0.35 rough under an emissive on one of them, which is not a second
+   * fixture, so they folded here rather than onto a second near-black. Each
+   * file's strengths stand — 2.4 on the work lamps, 1.1 on the ports — which
+   * puts this name at two loudnesses inside the Bastion and the Refinery: one
+   * fixture at two settings, since strength is not part of a value (Block 2b).
+   * On the chart the lamp parts go near-black, as the five shared kinds' did
+   * with #888.
    */
   amberLamp: (intensity = 1) =>
-    lamp('amber_lamp', hex('#F2B233'), hex('#1A1408'), 0.4, intensity),
+    lamp('amber_lamp', hex('#F2B233'), hex('#1A1408'), GLASS, intensity),
   /**
    * The vent: the amber banked down to #B07A1E, on #120E06. The Cruiser's
    * four engine vents carried #F28A1E on an amber-through base, 0.5 rough,
@@ -170,28 +172,29 @@ export const ink = {
    * × strength holds at 0.817, the resting glow the conn view keeps.
    */
   amberVent: (intensity = 1) =>
-    lamp('amber_vent', hex('#B07A1E'), hex('#120E06'), 0.4, intensity),
+    lamp('amber_vent', hex('#B07A1E'), hex('#120E06'), GLASS, intensity),
   amberFlood: (intensity = 1) =>
-    lamp('amber_flood', hex('#FFD070'), hex('#2A2210'), 0.4, intensity),
+    lamp('amber_flood', hex('#FFD070'), hex('#2A2210'), GLASS, intensity),
   /**
-   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, with no
-   * emissive, and matte where the lamp is glass (#2296): at the lamp's 0.4 of
-   * roughness it mirrored a light of the rig, and the Furnace showed three white
-   * lamps on its rails that nothing had lit. It is worn as
-   * cladding by a part the block lights only in a later band
-   * (docs/models-plan.md §3.2 rule 2): the Furnace's burner nozzles, bow
+   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, in its
+   * glass, with no emissive. It went dull before the lit lamps did (#2296): at
+   * 0.4 the Furnace showed three white lamps on its rails that nothing had
+   * lit. It is worn as cladding by a part the block lights only in a later
+   * band (docs/models-plan.md §3.2 rule 2): the Furnace's burner nozzles, bow
    * floods, ladder strips and manifold strip, every one of them lit only
-   * cutting and built dark. The Derrick's louvres and bridge ports, the
-   * Bulwark's transom vents and bow lamp and the Foundry's roof seams and
-   * crane floods wore it from #890 to #893 — lamps the audit could not see
-   * from above, clad rather than moved; #893 relit every one of them where
-   * the chart can see it and named them in their blocks. The Directorate's
-   * `biolight_unlit`, the Commune's `bio_vein_unlit` and the Order's
-   * `crystal_seam_unlit` are the same rule in the other three navies. One
-   * name, one value (asset-prompts-3d.md Block 2b, rule 3); it recolours to
-   * near-black under any flag.
+   * cutting and built dark, the Lure's fan and telson ribs and edge rows, the
+   * Verger's bay doors, the Tender's two derrick lamps, and the Bio-reactor's
+   * throats, ports, stack mouths and hopper chute. The Derrick's louvres and
+   * bridge ports, the Bulwark's transom vents and bow lamp and the Foundry's
+   * roof seams and crane floods wore it from #890 to #893 — lamps the audit
+   * could not see from above, clad rather than moved; #893 relit every one of
+   * them where the chart can see it and named them in their blocks. The
+   * Directorate's `biolight_unlit`, the Commune's `bio_vein_unlit` and the
+   * Order's `crystal_seam_unlit` are the same rule in the other three navies.
+   * One name, one value (asset-prompts-3d.md Block 2b, rule 3); it recolours
+   * to near-black under any flag.
    */
-  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, 0.9),
+  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, GLASS),
   /**
    * The Baffle Barge's acoustic foam (#652): the near-black #1C1F22 of its
    * vanes and pads, nothing the docs name, rougher than anything else in
@@ -238,6 +241,9 @@ export const ink = {
  *
  * What a finish is under the coats — how bright its steel, which rust, which paint — is the
  * client's and not the sheet's (packages/shared/src/constants.ts, `TRIM_SHEET.COATS`).
+ *
+ * SPEC where docs/art-direction.md, "The Consortium's coats", prints a number, and
+ * test/coats.test.mjs holds the two together. The rest is TUNABLE.
  */
 export const TRIM = {
   name: 'bathyarch',

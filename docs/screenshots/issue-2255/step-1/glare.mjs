@@ -11,7 +11,8 @@
  * the navy's 20 hulls at High, 110 m off, at six bearings from above (55°) and six from low
  * (24°), and counts the pixels over luma 200 of 255 in a 480 x 270 frame. Nothing there is lit
  * of itself, so what is counted is plate mirroring a light of the rig. A view burns at 12
- * pixels or more. A hull behind another is counted with it.
+ * pixels or more. A hull behind another is counted with it, and so is the flash of a gun: the
+ * staged hulls fire now and then, so look at a view that burns before quoting it.
  *
  * About a second a view on a software rasteriser: four minutes for the navy, or name the hulls.
  * `HEADED=1 CHANNEL=msedge` counts on a desktop's GPU through an installed browser (gpu/run.sh,

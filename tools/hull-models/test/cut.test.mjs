@@ -14,7 +14,15 @@ import { fileURLToPath } from 'node:url';
 import { THREE } from '../kit.mjs';
 import { boundsOf, isClosed, readGlb, sceneParts, topAt, windingFault } from '../glb.mjs';
 import { contactsOf } from '../contacts.mjs';
-import { CUT, SURFACE, bladeBody, finAndKeel, spine, wings } from '../factions/hadron.mjs';
+import {
+  CUT,
+  SURFACE,
+  bladeBody,
+  finAndKeel,
+  resonatorRing,
+  spine,
+  wings,
+} from '../factions/hadron.mjs';
 
 const MODELS = fileURLToPath(new URL('../../../docs/concept-art/models', import.meta.url));
 const DOC = fileURLToPath(new URL('../../../docs/asset-prompts-3d.md', import.meta.url));
@@ -98,7 +106,7 @@ const OTHERS = new RegExp(
     'array_|horn_seam_|emitter_|bow_prism$|stern_mark$|nav_(bow$|mark_)',
     'drive_(prism$|ring$|seam$|duct$|hub$|vane_)|wing_lamp_|deck_seam_',
     'rail_|torpedo|muzzle|lance', // the Lance's spike, and the Reciter's needle
-    'ring_|cradle_|resonator_ring|deck_ring', // the Responsory's rings
+    'ring_(?!arm_)|cradle_|resonator_ring|deck_ring', // the Responsory's rings; an arm is the cut's
     'node_|seam_|listening_dome$|dome_crown$|pressure_rib_|hatch_|ballast_pod_',
     'landing_deck$|flight_deck$|bay_floor_|launch_sill_|cage_',
   ].join('|')})`
@@ -134,6 +142,8 @@ function facing([a, b, c]) {
 }
 /** What the hulls call the plates that carry their beam. */
 const PLATE = /^(wing|guard_wing|guard_blade|guard|canard|tine)_[sp]$/;
+/** What is rooted under the skin as a plate is: every plate, and the arm under a ring's cradle (#2314). */
+const ROOTED = (name) => PLATE.test(name) || /^ring_arm_[sp]$/.test(name);
 
 /** The convex creases of a part: degrees turned, length, and the middle. */
 function edges(part) {
@@ -402,7 +412,7 @@ test('a wing is rooted inside the hull: its closed end does not show over the sk
   // past the point of the segment it stands on, and carried in it would widen the plan.
   let seen = 0;
   for (const [file, parts] of shipped) {
-    for (const wing of cutParts(parts, file).filter(({ name }) => PLATE.test(name))) {
+    for (const wing of cutParts(parts, file).filter(({ name }) => ROOTED(name))) {
       // What may hide it: the hull, and the strips that sheathe this side's plate.
       const covers = parts
         .filter(
@@ -500,10 +510,12 @@ test('a fin and a keel rake aft: neither edge leans toward the bow on its way ou
     }
 });
 
-/** What stood free of a hull before the cut, and still does. */
+/**
+ * What stood free of a hull before the cut, and still does. The Responsory's rings did, each on a
+ * cradle beside the hull, until #2314 gave each cradle an arm: they are held like any part.
+ */
 const FREE = {
   'clarion-hadron.glb': /^emitter_/, // in its horn's mouth (#2305)
-  'responsory-hadron.glb': /^(ring_|cradle_lip_|resonator_ring_)/, // each beside the hull (#2314)
   'cantus-hadron.glb': /^cradle_foot_/, // 2 cm short of its strut
   'chorister-hadron.glb': /^rail_[sp]$/, // the spine-gun's, either side of the spine
 };
@@ -559,6 +571,41 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     ),
     /draw the spine in/
   );
+  // A ring's arm (#2314). Each remedy is asked what it mends: that the cradle is held. The
+  // fixture's chine is 5.22 m out on the ring's station, and over it the flank falls inboard, so a
+  // cradle 0.3 m inside the chine in plan still stands in open water.
+  const rings = { shadow: mats.ridge, alloy, crystal: mats.crystal };
+  const ring = (z, arm) => (root) => {
+    const on = body(root);
+    resonatorRing(root, rings, {
+      ...{ x: 1, y: 3.4, z, r: 5.8, cant: 0.42 },
+      arm: arm && { on, chord: [7, 5.6], y: 1, ground: { rise: 0.085 }, ...arm },
+    });
+    return contactsOf(sceneParts(root).parts).map((pair) => pair.join(' '));
+  };
+  const faceAt = (z) => (z + 2.61) / 0.72; // Where a ring stands for its cradle's face to stand at z.
+  const borne = (met) =>
+    ['blade_hull ring_arm_s', 'ring_cradle_s ring_arm_s'].every((pair) => met.includes(pair));
+  assert.ok(borne(ring(13.5, {})(new THREE.Group())), 'an arm meets the hull and its cradle');
+  // A cradle the flank bears needs no arm, and without one it is held.
+  assert.throws(at(ring(faceAt(4.4), {})), /draw the ring without one/);
+  assert.ok(ring(faceAt(4.4), null)(new THREE.Group()).includes('blade_hull ring_cradle_s'));
+  // One in the chine's plan and clear of the flank, and one 0.1 m off the chine, were told to go
+  // without an arm, and floated. The remedy is the ring moved in, above, or out.
+  assert.ok(!ring(faceAt(4.9), null)(new THREE.Group()).includes('blade_hull ring_cradle_s'));
+  for (const face of [4.9, 5.32])
+    assert.throws(at(ring(faceAt(face), {})), /move the ring in until the skin at that face/);
+  // At 0.5 m of water this fixture's short arm has a crease on the line, which is its own refusal.
+  assert.ok(borne(ring(faceAt(6), {})(new THREE.Group())));
+  // An end that stops at the cradle's face bears nothing, and was built in silence.
+  assert.throws(at(ring(13.5, { bed: 0 })), /give `bed` 0\.05 m or more/);
+  assert.ok(borne(ring(13.5, { bed: 0.05 })(new THREE.Group())));
+  // An end longer than the cradle that covers it, one under the cradle's floor, and one that passes
+  // the cradle's face and stands into the lip where it overhangs.
+  assert.throws(at(ring(13.5, { chord: [10.5, 10.2] })), /shorten `chord`/);
+  assert.throws(at(ring(13.5, { y: 0.9 })), /at the cradle's inboard face.* move `y`/);
+  assert.throws(at(ring(13.5, { y: 1.61 })), /at the lip's inboard edge.* move `y`/);
+  assert.ok(borne(ring(13.5, { y: 1.6 })(new THREE.Group())));
   // A fin over the edge of the hull.
   assert.throws(
     at((root) => finAndKeel(root, alloy, { on: on(), ...BOXES, fin: { ...BOXES.fin, x: -44 } })),

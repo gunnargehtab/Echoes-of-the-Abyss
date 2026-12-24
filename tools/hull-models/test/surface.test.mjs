@@ -330,19 +330,22 @@ test("a wing-case's rib on the axis is one of a rank, so a flank needs no second
   }
 });
 
-test('the accepted numbers of three navies are the ones the bible prints', async () => {
+test('the accepted numbers of four navies are the ones the bible prints', async () => {
   // docs/art-direction.md, "A navy's surface": SPEC since 23 December 2026 (#2248, #2255), and
-  // the Commune's pigment since the 24th (#2280).
+  // the Commune's pigment and the Consortium's plate since the 24th (#2280, #2296).
   const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
   const from = doc.indexOf('| Material | What | Keys | Value |');
   assert.ok(from >= 0, 'art-direction.md lost the table');
   const rows = doc.slice(from, doc.indexOf('\n\n', from)).split('\n').slice(2);
-  assert.equal(rows.length, 13);
+  assert.equal(rows.length, 21);
   const owner = {
     shell_violet: 'directorate',
     chitin_hull: 'pelagia',
     satin_alloy: 'hadron',
     satin_crystal: 'hadron',
+    iron_grey: 'bathyarch',
+    hull_black: 'bathyarch',
+    oxide_rust: 'bathyarch',
   };
   const navies = await navySurfaces();
   for (const row of rows) {
@@ -351,13 +354,13 @@ test('the accepted numbers of three navies are the ones the bible prints', async
       .slice(1, -1)
       .map((cell) => cell.trim());
     const names = keys.replace(/`/g, '').split(', ');
-    // A first key may say where its row's keys are: a ground edge, or a surface's pigment.
+    // A first key may say where its row's keys are: an edge, ground or worn, or a surface's pigment.
     const [, within] = /^(edge|pigment) /.exec(names[0]) ?? [];
     names[0] = names[0].replace(`${within} `, '');
     for (const material of materials.replace(/`/g, '').split(' and ')) {
       const surface = navies.get(owner[material]);
       const own = (within === 'edge' ? surface.edges : surface.materials)[material];
-      const table = within === 'pigment' ? own.pigment : own;
+      const table = within === 'pigment' ? own.pigment : { ...own, ...own.worn };
       assert.equal(names.flatMap((name) => table[name]).join(', '), value, row);
     }
   }

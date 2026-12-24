@@ -6,7 +6,8 @@ down the back, wings ground to an edge, and stones set in shadow indigo
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-cut--spec-2272)).
 They wear step 1's finish, which is [accepted](../step-1/README.md). The Clarion is the pilot. The
 owner accepted its cut on 24 December 2026, for the ten hulls that follow it:
-[five that fight](fighting/README.md) and [five that support them](support/README.md).
+[five that fight](fighting/README.md), which are accepted too, and
+[five that support them](support/README.md).
 
 **The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
 rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.

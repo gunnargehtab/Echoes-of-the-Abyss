@@ -311,22 +311,24 @@ pass spreading light. Other passes may spread light there: world light in hues n
 owns, and an own lamp's only as far as its SIG says, as the halo does
 ([art-direction.md](art-direction.md#two-layers-two-laws), limits 3 and 5).
 
-**One navy's lamps mirror nothing.** *The owner's call of 24 December 2026
-([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)), whose run on the named GPU
-is owed.* A lamp is glass over its light. At a roughness of 0.4, flat glass mirrored the rig's rim light
-from low over the water, so a Directorate hull running silent showed white panels, a glow no SIG set.
-The glass of every lamp that navy has, on a hull or a structure, is at 0.9
-([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
+**Two navies' lamps mirror nothing.** *The owner's calls of 24 December 2026
+([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323),
+[#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)), whose runs on the named GPU
+are owed.* A lamp is glass over its light. At a roughness of 0.4, flat glass mirrored the rig's rim light
+from low over the water, so a hull running silent showed white panels, a glow no SIG set. The glass of
+every lamp the Consortium and the Directorate have, on a hull or a structure, is at 0.9
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296),
+[The Directorate's](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
-**One navy's paint dims with its lamps.** *In development
-([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)): the owner's call of
-24 December 2026.* The Consortium paints its working gear and its numbers in the lamps' own hue. A
+**One navy's paint dims with its lamps.** *The owner's call of 24 December 2026
+([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), accepted that evening on
+the named GPU's frames.* The Consortium paints its working gear and its numbers in the lamps' own hue. A
 lamp dims by how loud its hull is at rest, so on a loud hull gone silent the paint stood brighter
 than the lamps beside it, and the hull did not look dark. Its lamps light its paint now. The paint
 is whole at rest and at anything louder, so a ping adds nothing to it. Under rest it falls with the
 lamps, and stops at the light its black plate has. No other plate changes with noise. An enemy's
 model is drawn at rest, lamps and paint, since no enemy's SIG crosses the wire
-([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)).
 
 ### 4. Palette discipline — hue belongs to the faction constant
 
@@ -362,9 +364,9 @@ attached at load that multiplies the recoloured ink, so it carries where a plate
 nothing of what colour it is; a sheet with a hue in it would reach a pixel, and is refused
 for the reason a hex is.
 
-**One navy's plate wears a second ink, and it is rust.** *In development
-([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)): the owner picked the
-look on 24 December 2026, on a call that said it moves this rule.* The Consortium's sheet is
+**One navy's plate wears a second ink, and it is rust.** *Accepted on 24 December 2026
+([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)). The call the owner picked
+the look on said it moves this rule.* The Consortium's sheet is
 [coats](art-direction.md#the-consortiums-coats): three shares a texel and still no hue, the light
 a plate keeps, how far it has rusted and where its paint has worn off. The client mixes the
 navy's four finishes from them in its palette's inks, the primary and `rust`. That ink is an entry
@@ -822,7 +824,7 @@ the same and no more, once a **navy** rather than once a model: 512², or as man
 another shape as the Commune's 256 × 1,024 are, and 1.33 MiB for each navy with a sheet whose
 models have loaded, resident for the page's lifetime and shared by
 every laid-out material of that navy, and nothing for a model whose script passes no `trim`.
-The Consortium's coats take more (#2296, in development): one texture a finish, four at
+The Consortium's coats take more (#2296): one texture a finish, four at
 512 × 1,024 and **10.67 MiB** for each palette the page has drawn in, mixed on the CPU from one
 file as the first of its models loads, a finish at a time. One texture mixed in the shader would be
 2.67, and would be mixed again for every fragment. The programs they draw with take a line each, at
@@ -863,7 +865,7 @@ The Commune's finish, hulls and yards (#2280), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
 ([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
 
-The Consortium's surface (#2296, in development) is one image at 512² for its four finishes,
+The Consortium's surface (#2296) is one image at 512² for its four finishes,
 **1.33 MiB**, at the same three taps. Its worn edge is the Knights' line with a noise over it: the
 same four distances a vertex, and two sums of noise a fragment. On the named GPU the finish costs
 0.1 ms at most ([step 1](screenshots/issue-2296/step-1/README.md#on-the-gtx-1070)) and the paint

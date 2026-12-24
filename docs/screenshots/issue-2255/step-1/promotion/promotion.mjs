@@ -1,8 +1,9 @@
 /**
- * The promotion run of a navy's hull finish, #2248's, #2255's and #2280's: one navy's roster in
- * one live match at High, in one page, so every frame is read against its own match's.
+ * The promotion run of a navy's hull finish, #2248's, #2255's, #2280's and #2296's: one navy's roster
+ * in one live match at High, in one page, so every frame is read against its own match's.
  *
- *   node docs/screenshots/issue-2255/step-1/promotion/promotion.mjs <directorate|hadron|pelagia> <out-dir>
+ *   node docs/screenshots/issue-2255/step-1/promotion/promotion.mjs <navy> <out-dir>
+ *                                                 # directorate, hadron, pelagia or bathyarch
  *
  * promotion.sh stages the hulls, starts the servers and runs it. It takes, in order:
  *
@@ -18,6 +19,7 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { SURFACE as BATHYARCH } from '../../../../../tools/hull-models/factions/bathyarch.mjs';
 import { SURFACE as DIRECTORATE } from '../../../../../tools/hull-models/factions/directorate.mjs';
 import { SURFACE as HADRON } from '../../../../../tools/hull-models/factions/hadron.mjs';
 import { SURFACE as PELAGIA } from '../../../../../tools/hull-models/factions/pelagia.mjs';
@@ -65,10 +67,25 @@ const NAVIES = {
     table: PELAGIA.materials.chitin_hull,
     guards: { veins: { lateralM: 0, midribM: 0 }, net: { netM: 0 }, growth: { growthM: 0 } },
   },
+  // One image serves its four finishes. Its worn edges are cut into the template and stay on.
+  bathyarch: {
+    lobby: 'Bathyarch Consortium',
+    hulls: 20,
+    views: {
+      near: [1560, 2790, 250, 55],
+      side: [1560, 2790, 250, 18],
+      all: [1300, 2700, 900, 55],
+      yards: [1425, 1200, 900, 55],
+    },
+    material: 'iron_grey',
+    table: BATHYARCH.materials.iron_grey,
+    guards: { dish: { dishM: 0 }, dents: { dentM: 0 } },
+  },
 };
 const [navy, OUT] = process.argv.slice(2);
 const spec = NAVIES[navy];
-if (!spec || !OUT) throw new Error('usage: promotion.mjs <directorate|hadron|pelagia> <out-dir>');
+if (!spec || !OUT)
+  throw new Error(`usage: promotion.mjs <${Object.keys(NAVIES).join('|')}> <out-dir>`);
 mkdirSync(OUT, { recursive: true });
 
 /** The table's image with one number off, its height on the committed image's scale and mean. */

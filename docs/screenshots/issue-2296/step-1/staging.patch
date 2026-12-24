@@ -82,7 +82,7 @@ index 56fc521ee..e8c43640e 100644
      const harvester = spawnUnit(this.world, {
        kind: UnitKind.Harvester,
 diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
-index aee8ae2ff..3cc829d20 100644
+index 6207d7f14..edb7c81b1 100644
 --- a/packages/frontend/src/game/PerspectiveView.ts
 +++ b/packages/frontend/src/game/PerspectiveView.ts
 @@ -3187,7 +3187,8 @@ export class PerspectiveView {
@@ -159,7 +159,7 @@ index cb7e7f02b..709fb1ee5 100644
      this.colors.needsUpdate = true;
    }
 diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
-index 60064792d..aa045d0ae 100644
+index 60064792d..01bd2720b 100644
 --- a/packages/frontend/src/game/lampInk.ts
 +++ b/packages/frontend/src/game/lampInk.ts
 @@ -10,6 +10,14 @@
@@ -169,19 +169,20 @@ index 60064792d..aa045d0ae 100644
 +/**
 + * STAGED for #2296's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
 + * glass, and clears the drifting life, whose jellies are lamps of their own, and the wakes, whose
-+ * dots add up in a small frame.
++ * dots add up in a small frame. `?dark=glass` leaves a lamp the glass its file gives it (#2323).
 + */
-+export const DARK =
-+  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++const dark = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('dark');
++export const DARK = dark !== null;
 +
  const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
  
  /**
-@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+@@ -26,4 +34,6 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
    material.userData.exportIntensity = material.emissiveIntensity;
    const { r, g, b } = material.emissive;
    material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
-+  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
++  if (DARK) material.emissiveIntensity = 0;
++  if (DARK && dark !== 'glass') material.roughness = 1;
  }
 diff --git a/packages/frontend/src/game/siltPlume.ts b/packages/frontend/src/game/siltPlume.ts
 index c457d3671..ea3648e0e 100644
