@@ -21,7 +21,7 @@ built hulls in software at the same cameras.
 ## What was wrong
 
 A polished flat mirrors the rig's rim light, which stands 17° up. At 0.62 two pale parts still did, seen
-from under 18° with every lamp out: the lip of the Dredge's scoop, and one lip on the Succentor's back.
+from 18° or lower with every lamp out: the lip of the Dredge's scoop, and one lip on the Succentor's back.
 No lamp makes that glow, and here a glow is loudness
 ([graphics-standards.md](../../../graphics-standards.md), gate 3).
 
@@ -57,7 +57,9 @@ The GTX 1070 counted two before as well, on the same two hulls, and none in the 
 [pass.mp4](pass.mp4) is the clip: the camera passing the Dredge's scoop from 15°, before above built, 48
 stills at 12 a second.
 
-From above the lips draw at 92 % of before ([lips.mjs](lips.mjs)), and still mark every plate.
+From above the lips draw at 96 % of before at High and 98 % at Low, and still mark every plate
+([lips.mjs](lips.mjs)). That is over the whole of each lip, its shaded side too, where step 3 put the
+trial's loss at a tenth.
 
 ## Taking the frames
 
