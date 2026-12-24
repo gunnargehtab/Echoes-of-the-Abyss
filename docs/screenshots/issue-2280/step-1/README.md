@@ -133,18 +133,19 @@ The rest, each by the script named:
 - **A leaf never fights its rim.** Nothing of the plate lies under one, which `leaf.test.mjs`
   holds. The first cut laid a face 5 cm over a whole plate, and a step of the depth buffer is 4 cm
   at the 2,600 m a match opens at, and 15 cm at 5,000 m.
-- **Rounding decides no dome** (`trim.test.mjs`). Twenty-four orbs are true spheres, as tall as
+- **Rounding decides no layout** (`trim.test.mjs`). Twenty-four orbs are true spheres, as tall as
   they are wide to the last bit of a double, and that bit chose the axis of each until the review
-  found it.
+  found it. It found two more such ties, and a test nudges every corner by a bit and holds the
+  layout still.
 - **Draws and triangles** ([draws.mjs](draws.mjs)). The twenty hulls ask 105 draw calls, as before,
   and 88,912 triangles for 88,796. The eight yards ask 49 for 46, since the Bastion, the Foundry
   and the Turret wear a pale they did not, and the same 70,502 triangles.
-- **Vertices** (the same). 134,819 for the hulls in 4.67 MB, where they held 123,025 in 4.31, and
-  83,957 for the yards in 3.05 MB, from 79,242 in 2.90: a sheet's seam is a split vertex.
+- **Vertices** (the same). 134,810 for the hulls in 4.67 MB, where they held 123,025 in 4.31, and
+  84,005 for the yards in 3.05 MB, from 79,242 in 2.90: a sheet's seam is a split vertex.
 - **Memory.** The navy's sheet is 1.33 MiB on the GPU, as it was, and High's surfaces are the same
   images.
 - **Bytes to fetch.** The sheet is 160 KB from 40, since the old one was nearly blank. The
-  twenty-eight models are 5.42 MB from 4.15 (1.63 from 1.27 gzipped), and the chart's maps of them
+  twenty-eight models are 5.41 MB from 4.15 (1.62 from 1.27 gzipped), and the chart's maps of them
   2.89 MB from 1.60, because their albedo carries the zones. The Consortium's are 2.24 MB.
 
 ## What it leaves

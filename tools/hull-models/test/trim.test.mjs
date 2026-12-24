@@ -1089,18 +1089,64 @@ test('an orb is banded fore and aft, and no pole of it faces the camera', () => 
   const orb = () => new THREE.SphereGeometry(1, 16, 16);
   assert.ok(banded(lay(orb(), [6, 28, 6]), Y));
   assert.ok(!banded(lay(dome(), [161, 96, 180], { table: SPEC }), X));
-  // A true sphere is as tall as it is wide to the last bit of a double, and that bit turns with
-  // the machine (#1742). It lies level whichever way the bit falls, and lays out the same.
-  const at = [31.7, 4.1, -118.3];
-  const sphere = lay(orb(), [11, 11, 11], { at });
-  assert.ok(banded(sphere, X), 'a true sphere is ringed about its pole');
-  for (const axis of [X, Y, Z])
-    for (const nudge of [-1e-12, 1e-12]) {
-      const scale = [11, 11, 11].map((r, i) => (i === axis ? r + nudge : r));
-      lay(orb(), scale, { at }).forEach(({ u, v }, i) => {
-        const off = Math.hypot(u - sphere[i].u, v - sphere[i].v);
-        assert.ok(off < 1 / 4096, `corner ${i} moved ${off} of the sheet for ${nudge} m`);
-      });
+  // A sphere is no spindle, though cut coarse it stands a little taller than it is wide.
+  for (const cut of [
+    [16, 8],
+    [13, 7],
+    [11, 5],
+  ])
+    assert.ok(banded(lay(new THREE.SphereGeometry(1, ...cut), [3, 3, 3]), X), `${cut}`);
+});
+
+test('the last bit of a corner moves nothing on the grown sheet', () => {
+  // Sines and powers differ in that bit from one machine to another (#1742), and check.mjs
+  // compares layouts to 1/4,096 of the sheet. Three kinds of tie turned on it here: a sphere's
+  // height against its width, two corners at one height (a cap's rim and its centre), and a
+  // facet square across the end of an orb, whose corners' angles have no middle.
+  const shapes = {
+    sphere: () => new THREE.SphereGeometry(11, 16, 8),
+    'odd sphere': () => new THREE.SphereGeometry(5, 11, 5),
+    dome: () => new THREE.SphereGeometry(40, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2),
+    drum: () => new THREE.CylinderGeometry(6, 6, 20, 12),
+    cone: () => new THREE.ConeGeometry(4, 9, 10),
+    torus: () => new THREE.TorusGeometry(9, 2, 6, 16),
+  };
+  const lay = (geometry, turn) => {
+    const mesh = new THREE.Mesh(geometry, steel());
+    mesh.rotation.set(...turn);
+    mesh.position.set(31.7, 4.1, -118.3);
+    const root = new THREE.Group();
+    root.add(mesh);
+    layoutTrim(root, sheetLayout(PELAGIA), PELAGIA);
+    const { index, attributes } = mesh.geometry;
+    const uv = attributes.uv;
+    // By triangle corner, since a nudge may split a vertex the plain shape did not.
+    return Array.from({ length: index ? index.count : uv.count }, (_, k) => {
+      const i = index ? index.getX(k) : k;
+      return [uv.getX(i), uv.getY(i)];
+    });
+  };
+  for (const [name, shape] of Object.entries(shapes))
+    for (const turn of [
+      [0, 0, 0],
+      [0, 0, Math.PI / 2],
+    ]) {
+      const plain = lay(shape(), turn);
+      for (let seed = 1; seed <= 24; seed++) {
+        const geometry = shape();
+        const { array } = geometry.attributes.position;
+        const nudged = new Float64Array(array.length);
+        let n = seed * 7919;
+        for (let i = 0; i < array.length; i++) {
+          n = (Math.imul(n, 1103515245) + 12345) >>> 0;
+          nudged[i] = array[i] + (((n >>> 16) % 3) - 1) * 1e-13;
+        }
+        geometry.setAttribute('position', new THREE.BufferAttribute(nudged, 3));
+        lay(geometry, turn).forEach(([u, v], k) => {
+          const off = Math.hypot(u - plain[k][0], v - plain[k][1]);
+          assert.ok(off < 1 / 4096, `${name}, corner ${k} moved ${off} of the sheet`);
+        });
+      }
     }
 });
 

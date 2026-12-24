@@ -158,14 +158,19 @@ const BANDS = [
  * heights and `r` their distances off the axis. A cylinder's skin is as long as it
  * is tall and a nose's is longer, so what a sheet draws every few metres up it is
  * as wide where the skin turns over to the tip as where it runs straight. The hull
- * and not the profile, since a hollow part has two walls at one height.
+ * and not the profile, since a hollow part has two walls at one height. Of corners at
+ * one height the farthest out is kept, whichever of them the last bit of a double puts
+ * first.
  */
 function skinRun(h, r) {
   const order = [...h.keys()].sort((a, b) => h[a] - h[b] || r[b] - r[a]);
   const hull = [];
   for (const k of order) {
     const at = [h[k], r[k]];
-    if (hull.length && at[0] - hull.at(-1)[0] < 1e-6) continue;
+    if (hull.length && at[0] - hull.at(-1)[0] < 1e-6) {
+      if (at[1] <= hull.at(-1)[1]) continue;
+      hull.pop();
+    }
     while (hull.length > 1) {
       const [[x0, y0], [x1, y1]] = hull.slice(-2);
       if ((x1 - x0) * (at[1] - y0) - (y1 - y0) * (at[0] - x0) < 0) break;
@@ -772,11 +777,11 @@ function roundAxis(g) {
  *
  * Fore and aft whichever way it is longer: the last husk of a row is broader than it is
  * long, and would lie across its neighbours. A script may say athwart (`bandAthwart`). A
- * spindle, an orb over a fiftieth taller than it is wide, keeps the axis it stands on. It
- * is a fiftieth and not any, since a true sphere is as tall as it is wide to the last bit
- * of a double, and that bit is not the same on every machine. The angle is measured from
- * the crown for the same reason: `least` picks between two axes a level line has nothing
- * along.
+ * spindle, an orb over a tenth taller than it is wide, keeps the axis it stands on. It is
+ * a tenth and not any, since a sphere cut eleven sides by five comes out 6 % taller than
+ * it is wide, and one cut sixteen by eight as tall as it is wide to the last bit of a
+ * double, which is not the same on every machine. The angle is measured from the crown for
+ * the same reason: `least` picks between two axes a level line has nothing along.
  */
 function levelLine(g, own, pos, count) {
   if (g.type !== 'SphereGeometry' || Math.abs(own.y) < SIDE) return null;
@@ -798,7 +803,7 @@ function levelLine(g, own, pos, count) {
   const [aft, fore] = span(axis);
   const [port, starboard] = span(across);
   const [foot, crown] = span(up);
-  if (crown - foot > 1.02 * Math.max(fore - aft, starboard - port)) return null;
+  if (crown - foot > 1.1 * Math.max(fore - aft, starboard - port)) return null;
   const mid = ([lo, hi]) => (lo + hi) / 2;
   const centre = new THREE.Vector3()
     .addScaledVector(axis, mid([aft, fore]))
@@ -978,7 +983,9 @@ function extentsOf(pos, count) {
  * one facet add the same numbers the same way and agree to the bit; a
  * twin turned over adds them to rounding, and a sine sum under 1e-9 is
  * held to +0, so a facet centred on the cut closes toward +π on both twins
- * and every machine, not by the sign of a rounding error. A triangle with
+ * and every machine, not by the sign of a rounding error. The cosine's is
+ * held too: a facet square across the axis has no middle, and reads 0 and
+ * not a half turn. A triangle with
  * no coplanar neighbour — a cone's or a dome's apex — is its own facet.
  * Caps and anything not a side triangle are left at 0: nothing reads them.
  */
@@ -1027,6 +1034,7 @@ function facetMids(pos, count, angle, normals, side) {
       cos += Math.cos(corners.get(k));
     }
     if (Math.abs(sin) < 1e-9) sin = 0;
+    if (Math.abs(cos) < 1e-9) cos = 0;
     const mid = Math.atan2(sin, cos);
     for (const t of facet) mids[t] = mid;
   }
