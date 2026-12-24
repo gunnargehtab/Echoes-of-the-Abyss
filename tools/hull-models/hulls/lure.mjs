@@ -97,7 +97,7 @@
  *   under the middle tergite's lip.
  * - **Two eyes on the head's shoulders**, pale: the port one 2.3 m across
  *   and 2.8 m tall as cut at (+31.3, −5.4), the starboard 1.8 m and 2.2 m
- *   at (+31.6, +6.5), five facets round, outboard of the bow lamp's rank.
+ *   at (+31.6, +5.6), five facets round, outboard of the bow lamp's rank.
  * - **Six dorsal spines**, black, leaned 33° aft and outboard, each 0.22
  *   of its plate's half-beam off the keel but plate 1's, at 0.28, clear of
  *   the bladder: 5 m to starboard on the head at x = +24.0, 6.5 m to port
@@ -175,10 +175,10 @@
  *   a stem ahead of it.
  * - **A notch counts from a tenth of the widest body beam, and the widest
  *   is the fan's**, 45.3 m on the map: 4.53 m. The three counted joins
- *   are 5.5, 6.75 and 5.5 m deep. At the navy's `tuck` of 0.66 they read
+ *   are 5.5, 6.75 and 6.5 m deep. At the navy's `tuck` of 0.66 they read
  *   2.75 to 5.0 m and one counted, which is why this hull's is 0.56 and
- *   the middle tergite's 0.52. The joins at −21.0 and −28.4 are 4.25 and
- *   3.75 m deep and are not counted; either reads about a quarter of its
+ *   the middle tergite's 0.52. The joins at −21.0 and −28.4 are 4.5 and
+ *   4.0 m deep and are not counted; either reads about a quarter of its
  *   bulge, in band if a rebake counts it.
  * - **The measure rounds a drawn corner off.** It opens the plan by a
  *   disc 3 % of the length across, and a corner is thinner than that, so
@@ -229,8 +229,7 @@
  *   the keel, inside the prow, and each scape that much longer to the
  *   elbow it had. **The rostrum** is 1.5 m longer aft. **The eyes** stand
  *   within a metre of the stations they had, the port one 1.2 m nearer
- *   the keel and the starboard one 0.9 m further from it: where they
- *   were is the prow's rim, or the bow lamp's beam.
+ *   the keel: where it was is the prow's rim.
  * - **The bladder** is 1.4 m further aft, on plate 1's skin clear of the
  *   lip ahead, and stands 1.3 m proud for 1.8: on the flatter plate a
  *   dome at 1.8 overhung its own foot.
@@ -261,7 +260,7 @@
  * stand 1.2 to 1.3 m further aft, where the lip ahead does not stand between
  * their first point and a camera over the bow, and `photophore_s5` 1.1 m
  * further aft, clear of plate 1's corner. All ten stand nearer the keel,
- * by up to 4.7 m: a plate is narrower than its orb was everywhere but at its lip.
+ * by up to 4.8 m: a plate is narrower than its orb was everywhere but at its lip.
  *
  * "Under way a dim row along each tergite's edge": fifteen studs in
  * `biolight_unlit`, 0.9 m square, at 0.86 of the plate's half-beam on the
@@ -273,7 +272,7 @@
  * bladder: the second and third bands are drawn and not lit
  * (docs/models-plan.md §3.2 rule 2).
  *
- * The light audit reads 11 m² facing up at 1.7 times the strength, none
+ * The light audit reads 11.2 m² facing up at 1.7 times the strength, none
  * hidden and none floating, and the light that shows from above is
  * 100.4 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(14) = 1.22
@@ -297,7 +296,7 @@
  * spines, the plectrum's bones and its pick five; the eyes and the
  * plectrum's three joints five by three. `node
  * tools/hull-models/facets.mjs directorate --parts` names no ring of this
- * hull, and its unlit panels read a median edge of 2.87 m over 77, inside
+ * hull, and its unlit panels read a median edge of 2.78 m over 77, inside
  * the navy's 1 to 3 m.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
@@ -379,7 +378,7 @@ directorate.eyes(root, horn, {
   cut,
   eyes: [
     ['eye_p', 1.4, { at: [31.3, crown(31.3, -5.4) - 0.2, -5.4] }],
-    ['eye_s', 1.1, { at: [31.6, crown(31.6, 6.5) - 0.2, 6.5] }],
+    ['eye_s', 1.1, { at: [31.6, crown(31.6, 5.6) - 0.2, 5.6] }],
   ],
 });
 

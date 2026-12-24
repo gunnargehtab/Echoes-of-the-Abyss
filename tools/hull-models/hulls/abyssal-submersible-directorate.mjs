@@ -168,9 +168,9 @@
  * on the facet under it (`spineRank` `on`).
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs abyssal-submersible`
- * reads the baked map: mirror 0.94; three waists of 19, 20 and 14 %,
+ * reads the baked map: mirror 0.93; three waists of 19, 22 and 15 %,
  * stern to bow, at x = −18.3, −7.4 and +4.8; forked reach 15 %; three
- * limbs a side standing 8.8 to 10.5 m clear; the nearest plan a hull of
+ * limbs a side standing 9.4 to 9.8 m clear; the nearest plan a hull of
  * its own navy, which the same command names live. Things the measure
  * asks of the shape, which a later edit can break without any part
  * looking wrong:
@@ -215,7 +215,7 @@
  *   for five. A lapped plate is one broad panel where an orb and its lip
  *   were two, and without them the hull's unlit panels read a median edge
  *   of 3.6 m, past the navy's 1 to 3 m; step 1 had left it at 3.45. With
- *   them they read 2.74 m over 80. The marginal spines moved to stations
+ *   them they read 2.75 m over 80. The marginal spines moved to stations
  *   clear of the drawn corners, which they are not: a corner is 1.1 to
  *   2.3 m of plate on the tail and a spine 2.6 to 4.4 m of spike.
  * - **The lights**, below.
