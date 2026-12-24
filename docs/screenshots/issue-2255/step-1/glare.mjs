@@ -14,12 +14,16 @@
  * pixels or more. A hull behind another is counted with it.
  *
  * About a second a view on a software rasteriser: four minutes for the navy, or name the hulls.
+ * `HEADED=1 CHANNEL=msedge` counts on a desktop's GPU through an installed browser (gpu/run.sh,
+ * `glare-before` and `glare-after`). Run it from the repository's root, wherever this file stands.
  */
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { decodeRgb } from '../../../../tools/hull-models/png.mjs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
+const { decodeRgb } = await import(pathToFileURL(resolve('tools/hull-models/png.mjs')).href);
 const require = createRequire(import.meta.url);
 const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
 let playwright;
@@ -39,7 +43,10 @@ const [OUT, only = null] = process.argv.slice(2);
 if (!OUT) throw new Error('usage: glare.mjs <out-dir> [Hull,Hull]');
 mkdirSync(OUT, { recursive: true });
 
-const browser = await playwright.chromium.launch();
+const browser = await playwright.chromium.launch({
+  headless: process.env.HEADED !== '1',
+  ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}),
+});
 const context = await browser.newContext({
   viewport: { width: 960, height: 540 },
   deviceScaleFactor: 1,

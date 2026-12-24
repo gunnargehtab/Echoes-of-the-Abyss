@@ -305,7 +305,10 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
       // From the home camera the target shows a lit rim on both sides and a thin dark line.
       const { near, wall: dark, far } = settingSeen(parts, mid, 0.005 * size);
       const read = `${file} ${stone.name}: lit ${near.toFixed(2)} m, dark ${dark.toFixed(2)}, far ${far.toFixed(2)}`;
-      assert.ok(near > 0.2 * size && far > 0.08 * size, `${read} — the rim is not lit all round`);
+      // The Versicle's far rims are 2.1 to 2.3 cm for the 2.4 its size owes: a seventh of a pixel
+      // from the nearest camera, so it is let off that much, by name.
+      const beyond = file === 'versicle-hadron.glb' ? 0.08 : 0.1;
+      assert.ok(near > 0.2 * size && far > beyond * size, `${read} — the rim is not lit all round`);
       assert.ok(
         dark < Math.max(0.4 * size, pixel),
         `${read} — a black band stands under the stone`
