@@ -37,26 +37,30 @@
  *   that show are the two at the plan's knuckles, x −38 and −16, at 5° to
  *   8°, leaning aft 0.3 m a metre out.
  * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the crown.
- *   Five settings fill x −24.5 to 12.5 and touch at their points, each
- *   0.4 m past its stone on every side. A setting is level out to its rim,
- *   5 cm over the crown at its highest station, on an upright wall. The
- *   wall is as tall as the back's fall under it: 0.35 m, 0.43 to 0.47 along
- *   the second, 0.55, 0.46 and 0.38, stern to bow. From the home camera the middle stone shows
- *   0.33 m of lit rim on the near side over 0.36 m of dark wall, and 0.20 m
- *   of rim on the far side.
+ *   Abaft the stones it is a wedge of indigo under the fin: from above its
+ *   half-width is 0.59 m at x −39, 1.16 at −36, 1.55 at −33 and 1.38 at −27,
+ *   and forward of them 1.17 at x 18, 0.96 at 24 and 0.40 at 27. Five
+ *   settings fill x −23.7 to 13.3 and touch at their points, each 0.4 m
+ *   past its stone on every side. A setting is level out to its rim, 5 cm
+ *   over the crown at its highest station, on an upright wall. The wall is
+ *   as tall as the back's fall under it: 0.35, 0.47, 0.55, 0.46 and 0.38 m,
+ *   stern to bow. From the home camera the middle stone shows 0.33 m of lit
+ *   rim on the near side over 0.36 m of dark wall, and 0.20 m of rim on the
+ *   far side.
  * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
- *   each point 0.28 of the length. The two side facets lie at 60° and the
- *   four point facets at 47° to 50°; the spoke between a side facet and a
- *   point facet turns 27.0° to 27.6°. Each lies along its setting: 5 cm of
- *   girdle shows under the facets, 7 cm at most under the fourth and 20 cm
- *   at the ends of the second, where the crown's knuckle bows 15 cm under
- *   it. The middle one's table stands 4.17 m over the chine. Only the fin,
- *   the horn at 5.08 and its lip at 5.22 stand higher. Each
- *   `spine_table_<i>` is a slab 9 cm thick let 5 cm into its stone.
+ *   and stand at x −23.3 to −18.3, −17.5 to −10.5, −9.7 to −0.7, 0.1 to 7.1
+ *   and 7.9 to 12.9. Each point is 0.28 of the length. The two side facets
+ *   lie at 60° and the four point facets at 47° to 50°; the spoke between a
+ *   side facet and a point facet turns 27.0° to 27.6°. Each lies along its
+ *   setting: 5 cm of girdle shows under the facets, 8 cm at most under the
+ *   fourth and 21 cm at the ends of the second, where the crown's knuckle
+ *   bows 16 cm under it. The middle one's table stands 4.15 m over the
+ *   chine. Only the fin, the horn at 5.08 and its lip at 5.22 stand higher.
+ *   Each `spine_table_<i>` is a slab 9 cm thick let 5 cm into its stone.
  * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
- *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it, and 10 cm
- *   at its fore end. The mark did not move. It hung 0.66 m over the hull
- *   before.
+ *   −39.4, the mark's fore end, so the mark, whose underside is at 1.4, beds
+ *   5 cm in it its whole length. The mark did not move. It hung 0.66 m over
+ *   the hull before.
  * - `wing_s` and `wing_p` stand 1.03 m over their plane at the root's ridge
  *   and 0.69 m at the tip's, and 0.46 m under it at the root. The bevel is
  *   1.5 m wide square to the leading edge at the root, 2.8 m along the
@@ -75,13 +79,15 @@
  *   0.2 m over the taller wall and as far under, so the stone is 1.59 m
  *   through at its thickest, 1.01 m at its fore end and 0.75 m at its aft.
  * - `dorsal_fin` is rooted at y 1.23 on x −38 to −26 and ends at y 7.2 on
- *   x −38.9 to −33.5, 0.8 m thick at its root. Its tip stands 0.5 m forward
- *   of the stern mark's fore end, so it hides none of the mark from above.
+ *   x −40.4 to −35.4, 0.8 m thick at its root: its trailing edge leans aft
+ *   0.4 m a metre up and its tip chord is 5/12 of its foot's, both this
+ *   hull's own. Its tip stands over the stern mark's fore end, and 94 % of
+ *   the mark shows from above.
  * - `keel` is rooted at y −1.44 on x −28 to −6 and ends at y −5.5 on x −28.6
  *   to −8.8: its tip chord is 0.9 of its foot's, both edges rake aft on the
  *   way down, and it is 0.72 m thick at its tip against 0.8 at its root. As
  *   a box it hung 0.3 m under the hull.
- * - 32 parts, 992 triangles, six finishes. Every part the cut draws is
+ * - 32 parts, 1,040 triangles, six finishes. Every part the cut draws is
  *   closed (the horn and its lip are open lathes, as they were), and
  *   `contacts.mjs` finds each in touch with the hull but the emitter and its
  *   core, which stand in the horn's mouth touching only each other, as they
@@ -197,9 +203,10 @@ const back = hadron.bladeBody(root, alloy, {
   ground: true,
 });
 // The spine's channel, brought up under the stern mark, and five stones where
-// the inlay ran. The inlay's two ends stand half a metre further out than the
-// pressed bar's did, so each setting clears its stone by 0.4 m at the points,
-// as it does abeam.
+// the inlay ran. The channel's stations fore and aft of the stones and the
+// inlay's two ends are this hull's, set to the frame the owner picked: a broad
+// wedge of indigo under the fin, and the stones from x −23.3 to 12.9, each
+// 0.4 m inside its setting at the points as it is abeam.
 hadron.spine(
   root,
   { ridge: shadow, crystal, table },
@@ -208,18 +215,22 @@ hadron.spine(
     profile: [
       [-42, 0.2],
       [-41, 0.9, MARK.y - MARK.size[1] / 2 + 0.05],
-      [-40, 0.9, MARK.y - MARK.size[1] / 2 + 0.05],
-      [-28, 1.4],
-      [16, 1.4],
-      [29, 0.8],
+      [MARK.x + MARK.size[0] / 2, 0.9, MARK.y - MARK.size[1] / 2 + 0.05],
+      [-39, 0.88],
+      [-34, 2.35],
+      [-26.5, 2.05],
+      [16.2, 1.84],
+      [24, 1.43],
+      [27, 0.6],
+      [29, 0.3],
     ],
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-24.5, 0.5],
+        [-23.7, 0.5],
         [-14, 1.7],
         [4, 1.7],
-        [12.5, 0.5],
+        [13.3, 0.5],
       ],
     },
     stones: [5, 7, 9, 7, 5],
@@ -309,11 +320,15 @@ hadron.wings(
     },
   }
 );
+// The fin's rake and tip chord are this hull's own, set to the frame the owner
+// picked: its tip runs x −40.4 to −35.4, over the stern mark's fore end. The
+// keel keeps `CUT`'s.
 hadron.finAndKeel(root, alloy, {
   on: back,
   fin: { x: -32, y: 4.7, length: 12, height: 5 },
   keel: { x: -17, y: -4, length: 22, height: 3 },
   t: 0.8,
+  cut: { rake: 0.402, tip: 5 / 12, keel: { rake: hadron.CUT.fin.rake } },
 });
 
 // The drive is a single crystal point, no ring; the mark abaft the spine is

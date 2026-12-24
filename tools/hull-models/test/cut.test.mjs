@@ -335,6 +335,7 @@ test('a wing ends inside its tip stone, from above and from below', () => {
 });
 
 test('a fin and a keel rake aft: neither edge leans toward the bow on its way out', () => {
+  // A hull may keep the upright box it has: the rake is the Clarion's (issue-2255/README.md).
   for (const [file, parts] of [['the fixture', hull().parts], ...shipped])
     for (const blade of parts.filter(({ name }) => name === 'dorsal_fin' || name === 'keel')) {
       const out = blade.name === 'keel' ? -1 : 1;
@@ -348,7 +349,7 @@ test('a fin and a keel rake aft: neither edge leans toward the bow on its way ou
       ]) {
         const [there, here] = [tip, root].map((ring) => end(...ring.map(([x]) => x)));
         assert.ok(
-          there < here,
+          there < here + 1e-3,
           `${file} ${blade.name}: its ${edge} edge runs from x ${here.toFixed(1)} to ${there.toFixed(1)}`
         );
       }

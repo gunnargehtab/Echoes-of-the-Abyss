@@ -692,9 +692,8 @@ one the owner picked on 23 December 2026 from three mock-ups of the Clarion
 No frame of it is accepted, and every number is TUNABLE.*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
-ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each a
-single tone from above when matte. The cut gives the same plans a section. A hull's outline,
-length and lamps do not move.
+ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
+tone from above when matte. The cut gives the same plans a section. Outline and lamps hold.
 
 - **A hull calls it and does not draw it** (`tools/hull-models/factions/hadron.mjs`, "The cut"):
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
@@ -703,8 +702,7 @@ length and lamps do not move.
 - **Not built yet:** a stone along a wing's leading edge, or one that runs past the tip; a lamp
   in a ground wing, and a `seated` one; a body that is a loft or a set of spars.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
-  crown on the keel line. The belly is a V at the spar's old depth. The joins between facets
-  sweep aft from the crown, 0.3 m for each metre out, and show where the plan has a knuckle.
+  crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
   ([A navy's surface](art-direction.md#a-navys-surface)). A builder refuses one between 22° and
   26.5° on a blade, a wing, a fin or a tip lens, but for a blade's last run to a point. A set
@@ -719,8 +717,10 @@ length and lamps do not move.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
   canard. An `edge` plan is cut as a lens on the wing's section, its wall 0.35 m at the tip's ends.
-- **A fin and a keel are thin raked blades,** rooted in the hull by the back's own height.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
+- **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
+  lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for
+  each. Another hull passes its own, or keeps the fin it has.
 
 | What | Name in `CUT` | Value |
 | --- | --- | --- |
@@ -738,7 +738,7 @@ length and lamps do not move.
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
 
-**Who wears it.** The Clarion, the pilot. The other ten follow in
+**Who wears it.** The Clarion, the pilot. The other ten take what is the navy's in
 [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 

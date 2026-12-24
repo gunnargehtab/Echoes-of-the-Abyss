@@ -5490,7 +5490,11 @@ export const CUT = Object.freeze({
   shoulder: 0.65,
   /** How steep the two facets of the back lie, degrees: chine to shoulder, shoulder to crown. */
   slope: [44, 15],
-  /** How far a join sweeps aft for each metre it runs out from the crown. */
+  /**
+   * How far a join sweeps aft for each metre it runs out from the crown. The
+   * sweep is the Clarion's, picked with its frame; a hull that keeps its joins
+   * square passes 0.
+   */
   rake: 0.3,
   edgeDeg: 26.5,
   joinDeg: 22,
@@ -5552,6 +5556,8 @@ export const CUT = Object.freeze({
     /** Its crest over the wall, and under it, metres. */
     crest: 0.2,
   },
+  // The raked fin and keel are the Clarion's shape, and stand here as what a hull
+  // gets if it asks for them: another passes its own `cut`, or keeps the fin it has.
   fin: {
     /** How far the trailing edge leans aft for each metre of height. */
     rake: 0.15,
@@ -5839,11 +5845,12 @@ export function groundBlade(root, name, mat, opts) {
 }
 
 /**
- * A stack of level rings as one solid: each ring a polygon of `[x, z]` at a
- * height, all of one count, the lowest and the highest closed by a face. A
- * wall between two rings of one plan is upright, and between a ring and a
- * smaller one of the same shape a facet, flat because both its edges are
- * level. It is the shape of a cut stone: bed, girdle, crown and table.
+ * A stack of rings as one solid: each ring a polygon of `[x, z]` at a height,
+ * or at a height that runs as one line along x for a stone that lies on a
+ * crown that slopes; all of one count, the lowest and the highest closed by a
+ * face. A wall between two rings of one plan is upright, and between a ring
+ * and a smaller one of the same shape a facet, flat because its two edges are
+ * parallel. It is the shape of a cut stone: bed, girdle, crown and table.
  */
 function cutStack(root, name, mat, rings, opts) {
   // A ring's height may be a line along x, for a stone that lies on a crown that slopes.
