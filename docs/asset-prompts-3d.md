@@ -1732,22 +1732,32 @@ slimmer for its length than the Corvette, so those two differ by fork and ring a
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
 hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
-segmented pressure carapace: a head plate and four shell plates behind it,
-overlapping, a waist at every join, then a jointed tail of three segments
-drawn down to a telson fan of three blades; a rostrum on the keel with one
-barb off its starboard edge and none to port, and two unequal eyes on the
-head's shoulders. Folded manipulator limbs: the foremost pair carried ahead
-of the head, one either side of the rostrum with open water between, each a
-thin arm out to an elbow, a forearm swelling to a club at the wrist and a
-claw shut back from the wrist toward the head, the port one the crusher,
-its club and its claw the larger; astern of them a rank of three down each
+segmented pressure carapace, deep in the belly: a head plate with a closed,
+rounded prow and four lapped shell plates behind it, each coming out narrow
+from under the plate ahead and flaring to a pale lip that stands over the
+plate astern, its after corners drawn out to points, a waist and a shadow
+at every join, then a jointed tail of three lapped segments drawn down to a
+telson fan of three blades; a rostrum on the keel with one barb off its
+starboard edge and none to port, and two unequal eyes on the head's
+shoulders. Folded manipulator limbs: the foremost pair carried ahead of the
+head, one either side of the rostrum with open water between, each a thin
+arm out to an elbow, a forearm swelling to a club at the wrist and a claw
+shut back from the wrist toward the head, the port one the crusher, its
+club and its claw the larger; astern of them a rank of three down each
 flank, paired across the keel, each an arm raised to an elbow standing
 clear of the shell and a claw laid forward from the elbow and in toward the
 hull. A spine on the crest of every plate and tail segment, leaning to port
-and to starboard by turns; marginal spines off the last plate and the tail
-at different stations each side; a pressure keel under the carapace. Dim
-red photophores; the plate rims and the claws in pale horn, unlit.
+and to starboard by turns, and a shorter spine on each shoulder of the head
+and the four plates; marginal spines off the last plate and the tail at
+different stations each side; a pressure keel under the carapace, its back
+inside the plates' bellies. Dim red photophores, each on one plate's skin;
+the lips and the claws in pale horn, unlit.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The shoulder spines are new with it: a lapped
+plate is one broad panel where an orb and its lip were two, and the hull's panels read past the
+navy's band without them.
 
 The block pairs the kind with the Directorate, and every navy fields it, composing the plan
 with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
