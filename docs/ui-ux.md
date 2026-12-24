@@ -98,7 +98,14 @@ further, since a preview at 20 px runs it to about 380 to 420 by navy. The line 
 fits, as the bare
 line does, so a prompt leads with what the next click does, and the attack-move's ends
 with the count of hulls it moves; a line that still does not fit, a long refusal having
-no clause to drop, stands bare rather than on the capsule's band. The owner took both
+no clause to drop, stands bare rather than on the capsule's band. Bare, a refusal, or a
+prompt down to its last clause, still longer than its row wraps at a word onto rows above it,
+no word of it dropped: up to four rows in all, which stop under the orders panel's cap, each
+ending short of any floating panel beside it (#2219). Where four rows cannot hold it, it
+stays one line and runs off the screen. On 1,280 px that takes a mission log and one of the
+longer previews of a held Alt together, such as `DIVE 72 SIG · FLOOR` at 200% or
+`DIVE · BREAKS SILENCE · CRUSH` from 150%, and letting go of Alt wraps it; and a mission log that takes a
+narrow window's whole width leaves it no row to wrap onto. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
 the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
@@ -2184,7 +2191,7 @@ The frames leave these open, or part from the game:
 | --- | --- |
 | The figures | in the body face with their words, as the Consortium's legend has them, where the frames set them in the data face |
 | A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
-| A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, and come back when it goes: the capsule answers a press and is brief, and the words never change |
+| A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, or where a bare hint wraps onto the rows they stand on, and come back when it goes: the capsule answers a press and is brief, and the words never change |
 | A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
 | The line | stays on the ladder through all of these. In a window under 922 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
 

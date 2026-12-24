@@ -4,6 +4,7 @@ import {
   EquirectangularReflectionMapping,
   FloatType,
   LinearSRGBColorSpace,
+  type Material,
   type MeshStandardMaterial,
   PMREMGenerator,
   RGBAFormat,
@@ -128,12 +129,24 @@ export const INSTANCE_GLOW_VERTEX = `#ifdef USE_INSTANCING
 
 const INSTANCE_GLOW_KEY = ':instance-glow-1';
 
-/** Chains onto any earlier patch; install it before `keepGlowOutsideToneMapping`. */
-export function installInstanceGlow(material: MeshStandardMaterial): void {
+/**
+ * Hand each hull's factor to the fragments as `vInstanceGlow`, and put `text` after `anchor` to use
+ * it, with whatever `colours` it reads. Chained onto any earlier patch, and keyed so that
+ * `readsInstanceGlow` can tell.
+ */
+function readInstanceGlow(
+  material: MeshStandardMaterial,
+  anchor: string,
+  text: string,
+  use = '',
+  colours: Readonly<Record<string, { value: readonly [number, number, number] }>> = {}
+): void {
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
+  const declared = Object.keys(colours).map((name) => `\nuniform vec3 ${name};`);
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
+    Object.assign(shader.uniforms, colours);
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
@@ -145,16 +158,62 @@ varying float vInstanceGlow;`
       )
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${INSTANCE_GLOW_VERTEX}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying float vInstanceGlow;')
       .replace(
-        '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= vInstanceGlow;'
-      );
+        '#include <common>',
+        `#include <common>\nvarying float vInstanceGlow;${declared.join('')}`
+      )
+      .replace(anchor, `${anchor}\n${text}`);
   };
-  material.customProgramCacheKey = () => `${key}${INSTANCE_GLOW_KEY}`;
+  material.customProgramCacheKey = () => `${key}${INSTANCE_GLOW_KEY}${use}`;
 }
 
-/** Whether `installInstanceGlow` patched this material, as the key says. */
-export function readsInstanceGlow(material: MeshStandardMaterial): boolean {
+/** Chains onto any earlier patch; install it before `keepGlowOutsideToneMapping`. */
+export function installInstanceGlow(material: MeshStandardMaterial): void {
+  readInstanceGlow(
+    material,
+    '#include <emissivemap_fragment>',
+    '\ttotalEmissiveRadiance *= vInstanceGlow;'
+  );
+}
+
+/**
+ * What a hull's own paint keeps of its light at its lamps' factor, as the expression its program
+ * evaluates (#2309; docs/asset-prompts-3d.md, "The Consortium's hull finish"). The lamps light the
+ * paint. So it is whole at rest and at anything louder, falls with them under that, and stops at
+ * `floor` with them out. It is never more than it is at rest, so it cannot read as a lamp.
+ */
+export const paintShare = (floor: number): string =>
+  `( 1.0 - ${(1 - floor).toFixed(6)} * ( 1.0 - min( vInstanceGlow, 1.0 ) ) )`;
+
+/**
+ * Light a finish's paint by its hull's lamps (`paintShare`). Painted gear dims whole, the steel in
+ * its chips too, since what lights a crane lights what shows through it. A plate is no paint but
+ * where a number stands on it. There `figures` is fresh paint in full light and the alpha of the
+ * colour map how much of it is there (coats.ts), so what the lamps no longer give is taken off and
+ * the plate round it is left. Surface light only, and never emission.
+ */
+export function installLampLitPaint(
+  material: MeshStandardMaterial,
+  floor: number,
+  figures?: readonly [number, number, number]
+): void {
+  const share = paintShare(floor);
+  if (figures === undefined) {
+    const dim = `\tdiffuseColor.rgb *= ${share};`;
+    readInstanceGlow(material, '#include <map_fragment>', dim, `:paint-${floor}`);
+    return;
+  }
+  readInstanceGlow(
+    material,
+    '#include <map_fragment>',
+    `\tdiffuseColor.rgb = max( diffuseColor.rgb - diffuseColor.a * uFigurePaint * ( 1.0 - ${share} ), 0.0 );
+\tdiffuseColor.a = 1.0;`,
+    `:figure-paint-${floor}`,
+    { uFigurePaint: { value: figures } }
+  );
+}
+
+/** Whether a material's program reads its hull's factor, a lamp's or a paint's, as the key says. */
+export function readsInstanceGlow(material: Material): boolean {
   return material.customProgramCacheKey().includes(INSTANCE_GLOW_KEY);
 }

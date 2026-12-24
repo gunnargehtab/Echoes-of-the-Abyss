@@ -34,7 +34,9 @@
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
  *   (E(SIG) = 0.45·e^(SIG/14), graphics-standards.md — the ratio needs only
  *   the e-folding, so 0.45 cancels). A hull running silent goes dark; a hull
- *   firing flares. The renderer showing it is new; the rule is not.
+ *   firing flares. The renderer showing it is new; the rule is not. The
+ *   Consortium's paint wears its lamps' hue, so it is lit by them and dims
+ *   with them under a hull's rest (#2309).
  *
  * What this module hands the view is a template and an instance of it; what
  * draws them is rosterBatches.ts, one `InstancedMesh` per template material
@@ -63,7 +65,12 @@ import { claddingInk, linearSaturation, paleLift } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
 import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
-import { installInstanceGlow, keepGlowOutsideToneMapping } from './modelLighting.ts';
+import {
+  installInstanceGlow,
+  installLampLitPaint,
+  keepGlowOutsideToneMapping,
+} from './modelLighting.ts';
+import { coatInks, paintFloor, paintLight } from './coats.ts';
 import { coatSheet, trimSheet } from './trimSheets.ts';
 import { installNavySurface, type NavySurface } from './navySurface.ts';
 import { navyEdge, navySurface } from './navySurfaces.ts';
@@ -267,7 +274,8 @@ export interface RosterModelInstance {
   emissives: readonly Emissive[];
   /**
    * Gate 3's factor on every lamp's resting strength at this hull's live SIG
-   * (`applyLiveGlow`), which the batch hands the lamp shader per instance.
+   * (`applyLiveGlow`), which the batch hands the lamp shader per instance, and
+   * the paint those lamps light (`installLampLitPaint`).
    */
   glow: number;
   /**
@@ -428,6 +436,15 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
       material.color.setScalar(1);
       material.map = coats;
       if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
+      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309). After the
+      // Dream Loop's hook, which replaces rather than chains.
+      const levels = TRIM_SHEET.COATS[sheet as string]!;
+      const gear = levels.FINISH[material.name]!.PAINTED;
+      installLampLitPaint(
+        material,
+        paintFloor(levels),
+        gear ? undefined : paintLight(levels, coatInks(ink))
+      );
       continue;
     }
     // A flat-coloured export has no ratios to keep, so every material takes

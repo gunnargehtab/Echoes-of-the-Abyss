@@ -125,6 +125,11 @@ const shoot = async (file, { xM, zM, depthM }, [distance, yawDeg, pitchDeg], fra
 };
 const hull = (name) => staged.find((unit) => unit.name === name);
 
+// On a GPU the models are in before the match lets go of its opening view, and the first two
+// stills caught that view: so the camera is sent once and given two seconds.
+await page.evaluate(({ xM, zM }) => window.__perspectiveCamera(xM, zM, 6000), MIDDLE);
+await page.waitForTimeout(2000);
+
 for (const set of sets) {
   const dir = `${OUT}/${set}`;
   mkdirSync(dir, { recursive: true });

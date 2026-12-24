@@ -38,13 +38,14 @@ D2): nothing holds the world's light under one, and no pass knows where a mark i
 An own hull's ground shadow is a mark too: at High it is the hull's own plan, multiplied on
 the canvas (`groundShadows.ts`, #2216), and at Low `depthCues.ts`'s disc.
 An own model's cladding is the world pass's at High (#1814), on a template of its own
-(`rosterModels.ts` `highVariant`), so Low's is never patched. It takes the Lid's glow and
+(`rosterModels.ts` `highVariant`), so none of its light reaches Low's. It takes the Lid's glow and
 the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
 (#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
 `navySurface.ts`) and a line along its creases (`groundEdge.ts`), ground on the Knights' hulls
 (#2255) and worn on the Consortium's plate (#2296). Its lamps, and a contact's whole model, stay
 in the tactical pass. At both qualities the Consortium's four finishes are mixed at load from its
-sheet of coats, a texture a finish and a palette (#2296, `coats.ts`, `trimSheets.ts`).
+sheet of coats, a texture a finish and a palette (#2296, `coats.ts`, `trimSheets.ts`), and the paint
+in them dims with the hull's lamps, by the factor they already take (#2309, `modelLighting.ts`).
 Each loud own hull throws a searchlight (#1836, `searchlights.ts`): one set of uniforms
 for the page, read by the lit ground, the cladding and the scatter pass's cones, with
 the ground's shadow read from its heights rather than rendered. Before the world pass each beam's

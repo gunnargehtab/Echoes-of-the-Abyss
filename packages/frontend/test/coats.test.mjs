@@ -4,15 +4,24 @@
  * it; paint lies only on a finish that is painted and holds only where the sheet says; a number is
  * paint on every finish, and stands on black where the plate is pale; rust is the sheet's and a
  * chip's lip; no hue is on a hull but the navy's two inks; and from playing height the pale plate,
- * the black one and the paint are three tones and not one. The runner draws nothing, so what is held
- * is the arithmetic, and the shipped sheet read off its file. Who wears a mix is trimSheet.test.ts's.
+ * the black one and the paint are three tones and not one. And the texture says how much light a
+ * number's paint gives, which a hull's own lamps throw on it (#2309). The runner draws nothing, so
+ * what is held is the arithmetic, and the shipped sheet read off its file. Who wears a mix is
+ * trimSheet.test.ts's, and what the program does with the paint is modelLighting.test.ts's.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Faction, TRIM_SHEET } from '@echoes/shared';
 import { decodeRgb } from '../../../tools/hull-models/png.mjs';
-import { barePlate, coatInks, layBare, mixCoats } from '../src/game/coats.ts';
+import {
+  barePlate,
+  coatInks,
+  layBare,
+  mixCoats,
+  paintFloor,
+  paintLight,
+} from '../src/game/coats.ts';
 import { byteLight, linearLuminance } from '../src/game/claddingInk.ts';
 import { NAVY_COATS } from '../src/game/navyCoats.generated.ts';
 import { PALETTES, PALETTE_NAMES } from '../src/game/palette.ts';
@@ -30,16 +39,20 @@ const light = (c) => linearLuminance(...c);
 const near = (a, b, by, what) =>
   assert.ok(Math.abs(a - b) <= by, `${what}: ${a.toFixed(4)}, not ${b.toFixed(4)}`);
 
-/** One texel of a sheet, `[light kept, rusted, worn]` in shares, as a finish wears it. */
-function wears(finish, [kept, rusted, worn], { figures = false, inks = INKS } = {}) {
+/** One texel of a sheet, `[light kept, rusted, worn]` in shares, as a finish's four bytes. */
+function texel(finish, [kept, rusted, worn], { figures = false, inks = INKS } = {}) {
   const pixels = Uint8Array.of(...[kept, rusted, worn].map((share) => Math.round(255 * share)));
-  const out = mixCoats(
+  return mixCoats(
     { width: 1, height: 1, figuresFrom: figures ? 0 : 1, pixels, stride: 3 },
     COATS,
     finish,
     inks
   );
-  assert.equal(out[3], 255, 'a plate is not opaque');
+}
+
+/** The same as a finish wears it, in linear light. */
+function wears(finish, shares, at) {
+  const out = texel(finish, shares, at);
   return [byteLight(out[0]), byteLight(out[1]), byteLight(out[2])];
 }
 
@@ -80,6 +93,48 @@ describe('a finish mixed from a sheet of coats', () => {
       // which no number is stencilled on.
       if (!finish.PAINTED) assert.ok(light(paint) > 3 * cell, `${name}: ${cell}`);
     }
+  });
+
+  it("holds a number's paint apart, so that taking it off leaves the plate and the rust (#2309)", () => {
+    const paint = paintLight(COATS, INKS);
+    near(light(paint), COATS.PAINT, 1e-9, 'fresh paint');
+    const rusty = wears(PAINTED, [1, 1, 1]);
+    for (const [name, finish] of Object.entries(COATS.FINISH))
+      for (const [kept, rusted, worn] of [
+        [1, 0, 0],
+        [1, 0, 1],
+        [0.6, 0, 0.4],
+        [0.8, 0.5, 0.2],
+        [1, 1, 0],
+      ]) {
+        const what = `${name} ${JSON.stringify({ kept, rusted, worn })}`;
+        const shares = [kept, rusted, worn];
+        if (finish.PAINTED) {
+          assert.equal(texel(finish, shares)[3], 255, `${what}: gear dims whole`);
+          continue;
+        }
+        assert.equal(texel(finish, shares)[3], 0, `${what}: a plate dims with the lamps`);
+        const at = { figures: true };
+        const given = texel(finish, shares, at)[3] / 255;
+        const holds = 1 - worn;
+        const rust = Math.max(rusted * finish.RUST, COATS.LIP * 4 * holds * (1 - holds));
+        near(given, kept * holds * (1 - rust), 0.004, `${what}: the paint's light`);
+        // What is left is as if the figure had never been painted, under the same rust.
+        const plate = barePlate(finish.PANELLED ? BLACK : finish, INKS);
+        wears(finish, shares, at).forEach((c, i) =>
+          near(
+            c - given * paint[i],
+            kept * (plate[i] * worn * (1 - rust) + rusty[i] * rust),
+            0.006,
+            `${what}: the plate left`
+          )
+        );
+      }
+  });
+
+  it('keeps the paint, with every lamp out, level with the black plate and no darker (#2309)', () => {
+    near(paintFloor(COATS) * COATS.PAINT, BLACK.LEVEL, 1e-9, 'the paint in the dark');
+    assert.ok(paintFloor(COATS) > 0 && paintFloor(COATS) < 1);
   });
 
   it('rusts by the share the sheet gives, times its own, and along the lip of a chip', () => {
@@ -153,6 +208,9 @@ describe('a finish mixed from a sheet of coats', () => {
     layBare(STEEL, INKS, before);
     assert.deepEqual([...before.subarray(0, 4)], [...before.subarray(12, 16)]);
     near(byteLight(before[1]), barePlate(STEEL, INKS)[1], 0.004, 'the plate before its sheet');
+    assert.equal(before[3], 0, 'a plate is paint until its sheet is read');
+    layBare(PAINTED, INKS, before);
+    assert.equal(before[3], 255, 'the gear is not');
   });
 });
 
