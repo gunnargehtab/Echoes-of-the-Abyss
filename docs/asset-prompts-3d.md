@@ -1851,7 +1851,7 @@ along one flank and one on the other, in a pattern that repeats on neither
 side.
 ```
 
-#2270 amended the block to the lapped plate the owner picked on #2248
+The block was amended in #2270 to the lapped plate the owner picked on #2248
 ([the target](screenshots/issue-2248/README.md)): the three segments are three plates, the last
 drawn small so the stern ends in points, and the seams between them went with the orbs. The
 two tail spines the model carried, which the block never named, went too: the last plate's
@@ -1984,7 +1984,7 @@ each flank. A telson astern. Nearly black: four photophores
 in a pattern that repeats on neither side.
 ```
 
-#2270 amended the block to the lapped plate the owner picked on #2248
+The block was amended in #2270 to the lapped plate the owner picked on #2248
 ([the target](screenshots/issue-2248/README.md)). The fourth waist went with the nose collar: a
 lapped head ends in its own rounded nose. The dome lies on the boom's plate, where it lay
 across a join and broke that join's pale line in two. And the limb rank is no longer counted
@@ -2085,33 +2085,37 @@ each bay, brightening only as it opens, and one navigation mark at the bow.
 ```text
 UNIT — Verger (pair with Abyssal Directorate): the cohort's way down, 100 m —
 four berths of hull taken below the Shelf line at PR-3 (SIG 14 idle, 26 cruise,
-38 with a full hold; no weapon; 800 hull). A deep-pressure hull, ribbed and
-domed like the Precentor's: a head plate, four bay plates behind it and a
-stern plate, lapped, each coming out narrow from under the plate ahead and
-flaring to a pale lip that stands over the plate astern, its after corners
-drawn out to points, a waist at each of the three joins between the bay plates,
-the two amidships plates the widest, and the stern plate the smallest, with a
-single ducted drive standing out of its after wall. A
-short rostrum on the keel with an antenna reaching ahead of the head either
-side of it and open water between: the port antenna the hydrophone comb, the
-heavier, a rank of spines down its outboard edge as the Precentor's boom
-carries them, and the starboard a bare feeler. A listening dome forward, bedded
-in the forward bay plate's open back clear of both joins. Four
-cohort bays set into its belly behind pressure hatches low on the flanks, one
-to a bay plate, alternating sides. A rank of four walking limbs down each
-flank, paired across the keel, one pair to a bay plate, rooted abaft the bay,
-where the plate is widest, and held out nearly square to the hull, clear of the
-shell. Ballast tanks bedded in the belly either side of a heavy keel. Lit low and cold at the hatch rims and at a boss on the
-dome's crown; the doors behind the rims stay dark until the bays are occupied,
-when they glow through their hatches.
+38 with a full hold; no weapon; 800 hull). A deep-pressure hull, domed like the
+Precentor's: a head plate, four bay plates behind it and a stern plate, lapped,
+each coming out narrow from under the plate ahead and flaring to a pale lip
+that stands over the plate astern, its after corners drawn out to points, a
+waist at each of the three joins between the bay plates, the two amidships
+plates the widest and as deep under the rims as they are tall over them, and
+the stern plate the smallest, with a single ducted drive standing out of its
+after wall. A short rostrum on the keel with an antenna reaching ahead of the
+head either side of it and open water between: the port antenna the hydrophone
+comb, the heavier, a rank of spines down its outboard edge as the Precentor's
+boom carries them, and the starboard a bare feeler. A listening dome forward,
+bedded in the forward bay plate's open back clear of both joins. Four cohort
+bays set into its belly behind pressure hatches low on the flanks, one to a bay
+plate, alternating sides, each standing off its flank on a collar square to the
+hull, a lug, so its rim shows past the corners of the plate ahead. A rank of
+four walking limbs down each flank, paired across the keel, one pair to a bay
+plate, rooted ahead of the bay and under its level and held out square to the
+hull, clear of the shell and of the hatch. Ballast tanks bedded in the belly
+either side of a heavy keel with a raked stem. Lit low and cold at the hatch
+rims and at a boss on the dome's crown; the doors behind the rims stay dark
+until the bays are occupied, when they glow through their hatches.
 ```
 
-#2270 amended the block to the lapped plate the owner picked on #2248
+The block was amended in #2270 to the lapped plate the owner picked on #2248
 ([the target](screenshots/issue-2248/README.md)). The dome lies on the forward bay plate, where
-it lay across the join behind the head. The limbs root abaft their bays and not ahead of
-them: a lapped plate is widest at its lip, and a limb rooted on the narrow of its plate does
-not reach past the corners of the plate ahead. The tanks are bedded in the belly, which is
-shallower than the orbs' was.
+it lay across the join behind the head. "Ribbed" went with the orbs' ribs: a lapped plate's lip
+is its own edge. The hatches stand on collars 3 m proud, square to the hull, where the orbs'
+stood 1.8 m: a lapped plate is widest at its lip, so a hatch ahead of the lip sits inboard of
+the corners of the plate ahead, and a short collar hid its rim behind them. The limbs root
+under the hatches' level, so no limb crosses a rim from the bow quarter. The tanks are bedded
+in the belly.
 
 The Verger was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, the ribbed pressure
@@ -2220,7 +2224,7 @@ Nearly black: a photophore on every other limb's knee, alternating sides
 down the hull, so that no lit knee answers another across the keel.
 ```
 
-#2270 amended the block to the lapped plate the owner picked on #2248
+The block was amended in #2270 to the lapped plate the owner picked on #2248
 ([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
 plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
 the third waist is where the head comes out from under it.
