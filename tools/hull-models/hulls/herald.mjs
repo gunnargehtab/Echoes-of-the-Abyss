@@ -49,12 +49,14 @@
  *   0.43 m deep. The edges lie at y 0, the chine's level, where the plate lay
  *   from 0 to 0.8: at 0.4 the heel and the throat hung 0.3 m over the flank.
  * - The crystal strip and the unlit seam are sheaths over the grind
- *   (`cutSheath`), 5 cm off the tine inboard and 3 cm at the edge, on the
- *   plans they had. 16.6 m² of seam shows from above, as before. From the
+ *   (`cutSheath`), 5 cm off the tine inboard and ending in its knife edge,
+ *   on the plans they had; the alloy under each stops 5 cm short of that
+ *   edge. The crystal runs to the tip and is the bow. 16.6 m² of seam shows from above, as before. From the
  *   side the crystal edge is a line where it was a band 1.2 m tall.
  * - Two stones, each 10 m by 1.8 m, stand at x −18.4 to 3.9 between the fin
  *   and the throat: a pair, as the tines are, and long, as they are. The run
  *   starts at x −19.5, clear of the fin's foot, where the inlay ran from −22.
+ *   Their points are 1.7 m (`nose` 0.17), so their spokes turn 27.9°.
  * - The cut's metres are taken at 65 m of 90 (`hadron.cutScaled`): a setting
  *   0.29 m round its stone and the channel 0.14 m over the crown. At CUT's
  *   own 0.4 m the two settings would be 2.6 m wide on a back of 7.8.
@@ -68,8 +70,8 @@
  * - Under the stern mark the spine is a level seat at y 1.75, 0.3 m over the
  *   crown, and the mark beds 5 cm in it. No lamp moved.
  * - 18 parts, 620 triangles, seven finishes (`satin_table` is new). From
- *   near the hull shows 86 % of what the plates showed, from low 78 % and
- *   from abeam 76 %. The emitter shows 4.9 m² from abeam where it showed 4.2.
+ *   near the hull shows 86 % of what the plates showed, from low 77 % and
+ *   from abeam 75 %. The emitter shows 4.9 m² from abeam where it showed 4.2.
  *
  * The body is the rung's blade's plan — a four-facet spar's, the Clarion's
  * section of 0.55 by 1.5 — 46 m long from the transom to the throat floor,
@@ -243,7 +245,7 @@ hadron.spine(
     },
     stones: [10, 10],
     cut: RULE.spine,
-    stone: { ...RULE.stone, aspect: 0.18 },
+    stone: { ...RULE.stone, aspect: 0.18, nose: 0.17 },
   }
 );
 

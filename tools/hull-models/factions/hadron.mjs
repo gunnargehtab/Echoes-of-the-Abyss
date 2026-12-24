@@ -196,7 +196,7 @@ export const ink = {
    *
    * Half as metal and three times as rough, a flat plate mirrors neither light
    * from any side. At 0.58 rough it still did, from low and side-on: the
-   * Lance's guard blades are flat, and showed the rim light at a grazing angle
+   * Lance's guard blades were flat then, and showed the rim light at a grazing angle
    * (docs/screenshots/issue-2255/README.md, "How it was drawn").
    *
    * A matte plate shows its value from every side where a mirror hides it, so
@@ -769,7 +769,7 @@ export function wings(root, { alloy, crystal, seam }, opts) {
   const { aft, fwd, inner, outer, tipChord = 8.5, t = 0.9 } = opts;
   const { outline = null, y = t, edge = null, lamp = null, canard = null, name = 'wing' } = opts;
   const { edgeName = `${name}_edge`, seated = false } = opts;
-  if (opts.ground) return cutWings(root, { alloy, crystal }, opts);
+  if (opts.ground) return cutWings(root, { alloy, crystal, seam }, opts);
   bothSides((side, sgn) => {
     if (outline) {
       const blade = edge ? rebate(outline, edge.outline) : outline;
@@ -5574,7 +5574,7 @@ export const CUT = Object.freeze({
   lead: {
     /** A leading-edge sheath's stand-off from the wing, metres: at its inner line, at the edge. */
     proud: 0.05,
-    edge: 0.03,
+    edge: 0,
   },
   keel: {
     /**
@@ -6140,7 +6140,7 @@ function cutMeet(a, b, c, d) {
  * trailing edge. Below, a ridge under the upper one at `under` of its height.
  * The root and the tip are closed.
  */
-function cutWing(outline, { y, rule, name }) {
+function cutWing(outline, { y, rule, name, root = null, step = 0 }) {
   if (outline.length !== 4)
     throw new Error(`${name}: a ground wing has four corners, and this plan has ${outline.length}`);
   const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
@@ -6188,15 +6188,80 @@ function cutWing(outline, { y, rule, name }) {
     { ...ray(1), h: 0 },
   ];
   const below = { ...ray(rule.ridge), h: -rule.under * rise };
+  // A root carried inboard (`root`, a z): each line runs on to it the way it
+  // came, and grows as it nears the keel, so the wing outside is what it was.
+  if (root !== null)
+    for (const l of [...lines, below]) {
+      const t = (root - l.from[1]) / (l.to[1] - l.from[1]);
+      const from = [l.from[0] + t * (l.to[0] - l.from[0]), root];
+      const grow = apex ? far(from, apex) / far(l.from, apex) : 1;
+      Object.assign(l, { from, h: l.h * grow, left: l.left / grow });
+    }
   const point = ({ from, to, left, h }, end) =>
     end === 0 ? [from[0], y + h, from[1]] : [to[0], y + h * left, to[1]];
   const face = (a, b) => cutQuad(point(a, 0), point(a, 1), point(b, 1), point(b, 0));
-  const upper = [face(lines[0], lines[1]), face(lines[1], lines[2]), face(lines[2], lines[3])];
-  const lower = [face(lines[0], below), face(below, lines[3])];
+  // A wing under a sheath stops `step` short of its leading edge, on a wall
+  // from its bevel down to its underside. The sheath itself stops `step`
+  // short of the tip, so the wing keeps its edge from there out: the tip's
+  // corner is the wing's, and the outline with it.
+  let lead = { upper: face(lines[0], lines[1]), lower: face(lines[0], below), wall: [], root: [] };
+  if (step > 0) {
+    const [p, q] = [lines[0].from, lines[0].to];
+    const size = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const run = [(q[0] - p[0]) / size, (q[1] - p[1]) / size];
+    let into = [-run[1] * step, run[0] * step];
+    const aft = lines[3].from;
+    if ((aft[0] - p[0]) * into[0] + (aft[1] - p[1]) * into[1] < 0) into = [-into[0], -into[1]];
+    const shift = (v) => [v[0] + into[0], v[1] + into[1]];
+    const start = cutMeet(shift(p), shift(q), lines[0].from, lines[3].from);
+    // The wall across the step stands halfway between the tip and the sheath's
+    // own end wall, and runs as they do.
+    const out = [q[0] - (run[0] * step) / 2, q[1] - (run[1] * step) / 2];
+    const tipRun = [lines[3].to[0] - q[0], lines[3].to[1] - q[1]];
+    const on = (other) => {
+      const [a, b, c] = [point(lines[0], 0), point(lines[0], 1), point(other, 0)];
+      const n = cutCross(cutSub(b, a), cutSub(c, a));
+      return ([x, z]) => [x, a[1] - (n[0] * (x - a[0]) + n[2] * (z - a[2])) / n[1], z];
+    };
+    const [over, under] = [on(lines[1]), on(below)];
+    const jog = cutMeet(shift(p), shift(q), out, [out[0] + tipRun[0], out[1] + tipRun[1]]);
+    const tipAt = point(lines[0], 1);
+    // Each fanned from the one corner that turns inward, which sees the rest.
+    lead = {
+      upper: cutFan([
+        over(jog),
+        over(out),
+        tipAt,
+        point(lines[1], 1),
+        point(lines[1], 0),
+        over(start),
+      ]),
+      lower: cutFan([
+        under(jog),
+        under(out),
+        tipAt,
+        point(below, 1),
+        point(below, 0),
+        under(start),
+      ]),
+      wall: [
+        ...cutQuad(over(start), over(jog), under(jog), under(start)),
+        [over(jog), over(out), under(jog)],
+      ],
+      root: [over(start), under(start)],
+    };
+  }
+  const upper = [lead.upper, face(lines[1], lines[2]), face(lines[2], lines[3])];
+  const lower = [lead.lower, face(below, lines[3])];
+  const rootCap = lead.root.length
+    ? [lead.root[0], ...lines.slice(1).map((l) => point(l, 0)), point(below, 0), lead.root[1]]
+    : [...lines, below].map((l) => point(l, 0));
   const tris = [
     ...upper.flat(),
     ...lower.flat(),
-    ...[0, 1].flatMap((end) => cutFan([...lines, below].map((l) => point(l, end)))),
+    ...lead.wall,
+    ...cutFan(rootCap),
+    ...cutFan([...lines, below].map((l) => point(l, 1))),
   ];
   // The section the wing ends in, for the stone that holds it: each line's
   // place along the tip from its fore corner, and how far the wing stands over
@@ -6213,8 +6278,8 @@ function cutWing(outline, { y, rule, name }) {
   });
   /** How far the wing's skin stands over and under its plane at a place in plan; nothing off it. */
   const skin = (x, z) => {
-    const over = cutHeight(upper.flat(), x, z);
-    const under = cutHeight(lower.flat(), x, z);
+    const over = cutHeight([face(lines[0], lines[1]), ...upper.slice(1)].flat(), x, z);
+    const under = cutHeight([face(lines[0], below), ...lower.slice(1)].flat(), x, z);
     return { over: over === null ? 0 : over - y, under: under === null ? 0 : y - under };
   };
   // The wing as a sheath reads it (`cutSheath`): its plan, its leading edge,
@@ -6224,8 +6289,13 @@ function cutWing(outline, { y, rule, name }) {
     over: [quad(lines[0], lines[1]), quad(lines[1], lines[2]), quad(lines[2], lines[3])],
     under: [quad(lines[0], below), quad(below, lines[3])],
   };
-  const plan = [foreRoot, foreTip, aftTip, aftRoot];
-  return { tris, end, skin, faces, plan, lead: [foreRoot, foreTip], y };
+  const plan = [lines[0].from, foreTip, aftTip, lines[3].from];
+  // The root's section, for whoever asks whether the hull covers it (`cutWings`).
+  const rootEnd = {
+    over: lines.map((l) => point(l, 0)),
+    under: [lines[0], below, lines[3]].map((l) => point(l, 0)),
+  };
+  return { tris, end, skin, faces, plan, lead: [lines[0].from, foreTip], y, rootEnd };
 }
 
 /** A convex plan cut to the part of it inside another, both `[x, z]` and either winding. */
@@ -6263,9 +6333,10 @@ function cutClip(subject, window) {
  *
  * It is how a strip along a leading edge is cut. A plate's strip lay where a
  * ground wing has its bevel, and a strip left as a slab would bury the grind.
- * The wing's knife edge lies in the sheath's leading wall, a line in a plane
- * and not a face, so the wing is not stepped back under it and no two
- * finishes share a plane (#2251).
+ * The sheath is cut from the whole wing and ends in the wing's own knife edge
+ * (`CUT.lead.edge`, 0). The wing drawn under it stops 5 cm short of that edge
+ * (`cutWing` `step`), since an edge of the wing's in the sheath's front showed
+ * through it as a dashed pale line (#2251).
  *
  * Every face of the wing the plan crosses gives the sheath a face of its
  * own, flat because the stand-off is a slope across the plan and the wing's
@@ -6484,7 +6555,7 @@ function cutTipStone(edge, outline, { end, skin }, { y, tip, name }) {
  * Port is starboard with z turned over, vertex for vertex. Starboard first,
  * wing then edge then canard, as `wings` has always written a side.
  */
-function cutWings(root, { alloy, crystal }, opts) {
+function cutWings(root, { alloy, crystal, seam }, opts) {
   const { outline, y, edge = null, canard = null, name = 'wing' } = opts;
   const { edgeName = `${name}_edge` } = opts;
   const rule = { ...CUT.wing, ...(opts.ground === true ? {} : opts.ground) };
@@ -6494,9 +6565,12 @@ function cutWings(root, { alloy, crystal }, opts) {
       `${name}: a ground wing is cut from an \`outline\` of four corners, and none was given — ` +
         'the wing drawn from `aft`, `fwd`, `inner` and `outer` is not built for the cut yet'
     );
-  if (opts.lamp || opts.seated)
+  if (opts.seated)
+    throw new Error(`${name}: a ground wing is not \`seated\` yet — build that first`);
+  if (opts.lamp && !opts.lamp.seat?.mat)
     throw new Error(
-      `${name}: a ground wing draws no \`lamp\` and is not \`seated\` yet — build that first`
+      `${name}: a lamp on a ground wing lies on a seat, and its finish was not given — ` +
+        'pass `lamp.seat.mat`'
     );
   // Where the edge's plan lies says what it is: along the whole tip a stone
   // the wing ends in, along the leading edge a sheath over the grind.
@@ -6529,24 +6603,86 @@ function cutWings(root, { alloy, crystal }, opts) {
         'edge — a strip that runs past the tip, or along the trailing edge, is not built for a ' +
         'ground wing yet'
     );
-  const blade = cutWing(kind === 'tip' ? rebate(outline, edge.outline) : outline, {
-    y,
-    rule,
-    name,
-  });
+  const cutIt = (root) =>
+    cutWing(kind === 'tip' ? rebate(outline, edge.outline) : outline, {
+      y,
+      rule,
+      name,
+      root,
+      step: kind === 'lead' ? REBATE_M : 0,
+    });
+  // Handed the back (`on`), the root is carried in toward the keel until the
+  // hull covers its whole end: a ground flank falls away where a pressed one
+  // stood, and a root left on the old flank shows its closed end over the skin.
+  let blade = cutIt(null);
+  if (opts.on) {
+    const hidden = ({ rootEnd }) => {
+      const along = (ring, skin, sgn) => {
+        for (let i = 0; i < ring.length - 1; i++)
+          for (let k = 0; k <= 8; k++) {
+            const at = ring[i].map((v, j) => v + ((ring[i + 1][j] - v) * k) / 8);
+            const cover = skin(at[0], at[2]);
+            if (cover === null || sgn * (cover - at[1]) < -1e-6) return at;
+          }
+        return null;
+      };
+      return along(rootEnd.over, opts.on.height, 1) ?? along(rootEnd.under, opts.on.belly, -1);
+    };
+    let shows = hidden(blade);
+    const start = Math.min(...byBeam.slice(2).map(([, z]) => Math.abs(z)));
+    for (let z = start; shows && z > 0.05; z -= 0.05) {
+      blade = cutIt(z - 0.05);
+      shows = hidden(blade) && { at: hidden(blade), z: z - 0.05 };
+    }
+    if (shows)
+      throw new Error(
+        `${name}: no root out to the keel is covered — at z ${shows.z.toFixed(2)} its end still ` +
+          `shows at ${cutAt(shows.at)}; lessen the wing's \`rise\` or lower its \`y\``
+      );
+  }
+  // A strip along the leading edge goes inboard with the root.
+  const inboard = (plan) => {
+    const rootZ = blade.plan[0][1];
+    const [a, b] = [...plan].sort((p, q) => Math.abs(p[1]) - Math.abs(q[1]));
+    return plan.map((p) => {
+      if (p !== a && p !== b) return p;
+      const mate = plan.find((q) => q !== a && q !== b && onLead(q) === onLead(p));
+      if (!mate || Math.abs(p[1]) <= rootZ) return p;
+      const t = (rootZ - p[1]) / (mate[1] - p[1]);
+      return [p[0] + t * (mate[0] - p[0]), rootZ];
+    });
+  };
   const stone =
     kind === 'tip'
       ? cutTipStone(edge, outline, blade, { y, tip, name: edgeName })
       : kind === 'lead'
-        ? cutSheath(blade, edge.outline, { ...CUT.lead, ...opts.lead })
+        ? cutSheath(blade, opts.on ? inboard(edge.outline) : edge.outline, {
+            ...CUT.lead,
+            ...opts.lead,
+          })
         : null;
   const fore = canard ? cutWing(canard.outline, { y: canard.y, rule, name: 'canard' }) : null;
   const side = (sgn, tris) => tris.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]));
+  // A lamp beds in its seat as far as it bedded in the plate, whose top was half a `t` over `y`.
+  const sunk = opts.lamp ? y + (opts.t ?? 0.9) / 2 - (opts.lamp.y - opts.lamp.size[1] / 2) : 0;
+  const pad = opts.lamp
+    ? cutLampSeat(
+        (x, z) => cutHeight(blade.faces.over.flatMap(cutFan), x, z),
+        { ...opts.lamp, seat: { bed: sunk, ...opts.lamp.seat } },
+        name
+      )
+    : null;
   bothSides((tag, sgn) => {
     cutSolid(root, `${name}_${tag}`, alloy, side(sgn, blade.tris));
     if (stone) cutSolid(root, `${edgeName}_${tag}`, edge.mat ?? crystal, side(sgn, stone));
+    if (pad) {
+      const { size, x, y: at, z, seat } = opts.lamp;
+      cutSolid(root, `${name}_seat_${tag}`, seat.mat, side(sgn, pad));
+      add(root, `${name}_lamp_${tag}`, box(...size), seam, [x, at, sgn * z]);
+    }
     if (fore) cutSolid(root, `canard_${tag}`, alloy, side(sgn, fore.tris));
   });
+  return { blade };
 }
 
 /**
@@ -6743,19 +6879,59 @@ function cutTines(root, { alloy, crystal, unlit, node }, opts) {
     [shoulder, heel, hip, peak].map(at),
   ];
   const skin = { over: faces(over), under: faces(under) };
-  const tris = [
-    ...[...skin.over, ...skin.under].flatMap(cutFan),
-    ...cutFan([over(heel), over(hip), over(foot), under(hip)]),
-  ];
   const edgePlan = strip(tip, shoulder, edge.width, mid, { inset: [edge.short, 0] });
   const seamPlan = strip(throat, tip, seam.width, mid, {
     cut: [0, seam.short],
     inset: [0, seam.short],
   });
+  // The tine drawn under its two sheaths stops 5 cm short of each edge a
+  // sheath lies on (`cutSheath`): the whole outer edge, and the inner one as
+  // far forward as the seam runs. Where a stepped line crosses a ridge the
+  // plan takes a corner, so each side of the plan lies in one face.
+  const pushed = (s) => ({ n: s.n, c: s.c + REBATE_M });
+  const [innerIn, outerIn] = [pushed(inner), pushed(outer)];
+  const across = (p) => ({ n: [1, 0], c: p[0] });
+  const none = { n: [0, 0], c: 0 };
+  const cross = (a, b) => meet(a, none, b, none);
+  // The step ends 5 cm ahead of the seam's own end wall, clear of its plane.
+  const ahead = Math.hypot(tip[0] - throat[0], tip[1] - throat[1]);
+  const seamEnd = [0, 1].map((k) => seamPlan[1][k] + ((tip[k] - throat[k]) * REBATE_M) / ahead);
+  const spoke = { n: [-inner.n[1], inner.n[0]], c: 0 };
+  spoke.c = seamEnd[0] * spoke.n[0] + seamEnd[1] * spoke.n[1];
+  const plan = [
+    cross(innerIn, across(heel)),
+    cross(innerIn, spoke),
+    seamEnd,
+    cross(outerIn, inner),
+    meet(inner, outer, outerIn, none),
+    meet(outer, barb, outerIn, none),
+    cross(outerIn, barb),
+    heel,
+    hip,
+  ];
+  // Each face's part of that plan, by the corners that lie in it.
+  const [f, n1, n2, t, q, q2, sh] = plan;
+  const cut = (at) => [
+    // Fanned from the one corner that turns inward, which sees the rest.
+    [n1, n2, t, q, peak, hip, f].map(at),
+    [q, q2, peak].map(at),
+    [q2, sh, heel, hip, peak].map(at),
+  ];
+  const tris = [
+    ...[...cut(over), ...cut(under)].flatMap(cutFan),
+    ...plan.flatMap((p, i) => {
+      const next = plan[(i + 1) % plan.length];
+      return cutQuad(over(p), over(next), under(next), under(p));
+    }),
+  ];
   const lead = { ...CUT.lead, ...opts.lead };
   const sheath = (plan, a, b, c, d) =>
     cutSheath({ plan: [a, b, c, d], lead: [a, b], faces: skin, y: rule.y }, plan, lead);
-  const edgeTris = sheath(edgePlan, shoulder, tip, foot, heel);
+  // A sheath stops 5 cm short of a wing's closed tip. A tine's tip is a point
+  // and the bow, so the crystal's plan is handed over 5 cm long and ends on it.
+  const reach = Math.hypot(tip[0] - shoulder[0], tip[1] - shoulder[1]);
+  const past = [0, 1].map((k) => tip[k] + ((tip[k] - shoulder[k]) * REBATE_M) / reach);
+  const edgeTris = sheath(edgePlan, shoulder, past, foot, heel);
   const seamTris = sheath(seamPlan, foot, tip, shoulder, heel);
   const turned = (sgn, list) => list.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]));
   bothSides((tag, sgn) => {
@@ -6794,4 +6970,101 @@ function cutTransom(root, mat, { x, t, halfBeam, on }) {
     ...cutFan(fore),
   ];
   return cutSolid(root, 'transom', mat, cutBothSides(half));
+}
+
+/**
+ * The seat under a lamp on a ground hull, as triangles (#2273). A lamp keeps
+ * the place it had on a plate, and a ground skin slopes away under it. So the
+ * hull carries a block there: the lamp's plan and `seat.margin` round it, its
+ * top the plane of the lamp's own underside raised by `seat.bed`, and its
+ * foot `CUT.sink` under the lowest skin beneath it. The lamp beds `bed` in
+ * it, as it bedded in the plate, and stands as far out. `lamp.pitch` tilts
+ * the top with the lamp. `skin(x, z)` is the surface the seat stands on.
+ *
+ * The skin must lie under the seat's top: by 2 cm round the lamp, where a
+ * skin level with the top would be two finishes in one plane, and at all
+ * under the lamp itself, which hides it. A skin that does not is refused,
+ * with what to change.
+ */
+function cutLampSeat(skin, lamp, name) {
+  const { size, x, y, z = 0, pitch = 0, seat } = lamp;
+  const { margin = 0.1, bed = 0 } = seat;
+  const top = (at) => y + ((at - x) * Math.sin(pitch) - size[1] / 2) / Math.cos(pitch) + bed;
+  const [fore, aft] = [x + size[0] / 2 + margin, x - size[0] / 2 - margin];
+  const [out, into] = [z + size[2] / 2 + margin, z - size[2] / 2 - margin];
+  const skins = [];
+  for (let i = 0; i <= 16; i++)
+    for (let k = 0; k <= 8; k++) {
+      const at = [aft + ((fore - aft) * i) / 16, into + ((out - into) * k) / 8];
+      const over = skin(...at);
+      if (over === null)
+        throw new Error(
+          `${name}: the lamp's seat at x ${at[0].toFixed(1)}, z ${at[1].toFixed(1)} is off the ` +
+            'skin under it — lessen `seat.margin`'
+        );
+      const under = Math.abs(at[0] - x) < size[0] / 2 && Math.abs(at[1] - z) < size[2] / 2;
+      if (over > top(at[0]) - (under ? -1e-3 : 0.02))
+        throw new Error(
+          `${name}: the skin stands ${(over - top(at[0])).toFixed(2)} m over the top of the ` +
+            `lamp's seat at x ${at[0].toFixed(1)}, z ${at[1].toFixed(1)} — lower the skin there ` +
+            "(a wing's `rise`, a back's `slope`) or raise `seat.bed`"
+        );
+      skins.push(over);
+    }
+  const foot = Math.min(...skins) - CUT.sink;
+  const ring = (h) => [
+    [aft, h(aft), into],
+    [fore, h(fore), into],
+    [fore, h(fore), out],
+    [aft, h(aft), out],
+  ];
+  const [low, up] = [ring(() => foot), ring(top)];
+  return [
+    ...cutFan(low),
+    ...cutFan(up),
+    ...low.flatMap((_, i) => cutQuad(low[i], low[(i + 1) % 4], up[(i + 1) % 4], up[i])),
+  ];
+}
+
+/**
+ * A seat under a lamp that lies on a ground blade's back (#2273): `on` the
+ * back, `lamp` the lamp's `size`, `x`, `y` and `pitch` as it is drawn, with
+ * `seat.margin` and `seat.bed` (`cutLampSeat`). For a lamp the spine's
+ * channel cannot reach under: a channel stands `proud` of the crown, and a
+ * lamp that lay on a plate's top lies on the crown itself.
+ */
+export function lampSeat(root, name, mat, { on, lamp }) {
+  return cutSolid(root, name, mat, cutLampSeat(on.height, { seat: {}, ...lamp }, name));
+}
+
+/**
+ * Seams across a ground wing (#2273): what `ceramicSeams` laid on a plate,
+ * for a wing that is no plate. Each of `pairs` is `[tag, a, b]`, the
+ * starboard seam's two ends `[x, z]`, drawn as `<name>_<tag>_s` and its
+ * mirror `_p`. A seam is a band `w` wide round the wing's own section
+ * between its ends, `proud` of the skin above and below (`cutSheath`), so it
+ * follows the bevel, the ridge and the fall, where a box laid on one face
+ * would stand off the next. `on` is what `wings` returned.
+ */
+export function wingSeams(root, mat, { on, name = 'wing_seam', w = 0.4, proud, pairs = [] }) {
+  const off = proud ?? CUT.lead.proud;
+  for (const [tag, a, b] of pairs) {
+    const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const n = [(-(b[1] - a[1]) * w) / 2 / long, ((b[0] - a[0]) * w) / 2 / long];
+    const plan = [
+      [a[0] + n[0], a[1] + n[1]],
+      [b[0] + n[0], b[1] + n[1]],
+      [b[0] - n[0], b[1] - n[1]],
+      [a[0] - n[0], a[1] - n[1]],
+    ];
+    const tris = cutSheath(on.blade, plan, { proud: off, edge: off });
+    bothSides((tag2, sgn) =>
+      cutSolid(
+        root,
+        `${name}_${tag}_${tag2}`,
+        mat,
+        tris.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]))
+      )
+    );
+  }
 }
