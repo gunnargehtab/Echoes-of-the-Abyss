@@ -785,8 +785,9 @@ A baked occlusion map ([art-direction.md](art-direction.md#bevels-and-baked-occl
 triangle either: a texture on materials the frame already draws, at most 512² a model,
 1.33 MiB as three uploads a PNG with its mipmaps, and only on the models a script bakes. A
 trim sheet ([art-direction.md](art-direction.md#uv-layout-and-trim-sheets--spec)) is allocated
-the same and no more, once a **navy** rather than once a model: 512² and 1.33 MiB for each
-navy with a sheet whose models have loaded, resident for the page's lifetime and shared by
+the same and no more, once a **navy** rather than once a model: 512², or as many texels in
+another shape as the Commune's 256 × 1,024 are, and 1.33 MiB for each navy with a sheet whose
+models have loaded, resident for the page's lifetime and shared by
 every laid-out material of that navy, and nothing for a model whose script passes no `trim`.
 Nor are the vignette and the sway
 ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)): the browser
@@ -798,7 +799,8 @@ a second for the flank of a pattern that draws along its own centreline. The Com
 hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as three
 uploads them with their mipmaps, once the navy's models have loaded at High. The
 Directorate's is one at 512² for both its shells, **1.33 MiB**, in development (#2248). It
-adds three taps a clad fragment, which are read against the 8 ms on the named GPU: the
+adds three taps a clad fragment, and the paler vein the Commune's skin draws is read off the
+same three (#2280, in development). They are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
 ([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)).
 
