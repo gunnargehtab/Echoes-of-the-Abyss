@@ -7,6 +7,11 @@
 #   yards-{high,low}-{before,after}    the same module's yards, and their target's camera
 #   roster-{high,low}-{before,after}   the same module's twenty hulls, eleven places
 #   side-{before,after}                the roster at High, side-on from 18 degrees, for glare
+#   silent-side-{before,after}         the same frames, every hull silent (step 3)
+#   yards-side-{before,after}          the yards at High from 18 degrees, at rest (step 3)
+#   glass-{before,after}               ../lamps-out.mjs, all 28 models turned right round at 18 degrees
+#                                      and at 10, the lowest a player gets: what the lamps' own glass
+#                                      mirrors, their light out (step 3)
 #   quiet-{before,after}               a Derrick at rest, then silent, beside a Gantry
 #   silent-{high,low}-{before,after}   the twenty hulls again, every one silent (step 2)
 #   silent-fleet-{before,after}        Home, Close and Survey, HUD on, the opening fleet silent
@@ -22,7 +27,8 @@
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2296/run, or OUT. AFTER is the
 # branch it is run from unless it is set. The run of 24 December 2026 set the merge, 31b2634ea.
-# Step 2 asks for some of the drives, between its own two trees (../step-2/README.md).
+# Steps 2 and 3 ask for some of the drives, each between its own two trees (../step-2/README.md,
+# ../step-3/README.md).
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2296/run}
 BEFORE=${BEFORE:-088505a39}
@@ -39,7 +45,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(held)" ] || { echo "ports already held"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 mkdir -p "$OUT" "$STEPS"
-cp docs/screenshots/issue-2296/step-1/{frames.mjs,staging.patch} \
+cp docs/screenshots/issue-2296/step-1/{frames.mjs,staging.patch} docs/screenshots/issue-2296/lamps-out.mjs \
   docs/screenshots/issue-2280/step-1/gpu/{far,time}.mjs tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
@@ -98,6 +104,12 @@ for tree in before after; do
   done
   run side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
     node "$STEPS/frames.mjs" roster "$OUT/side-$tree"
+  run silent-side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
+    node "$STEPS/frames.mjs" silent "$OUT/silent-side-$tree"
+  run yards-side-$tree "$ref" staging.patch YAW=0 PITCH=18 \
+    node "$STEPS/frames.mjs" yards "$OUT/yards-side-$tree"
+  run glass-$tree "$ref" staging.patch GLASS=1 PITCH=18,10 \
+    node "$STEPS/lamps-out.mjs" "$OUT/glass-$tree" all
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
   run quiet-$tree "$ref" staging.patch node "$STEPS/frames.mjs" quiet "$OUT/quiet-$tree"
   for q in high low; do

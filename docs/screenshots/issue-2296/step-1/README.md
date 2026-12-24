@@ -3,13 +3,12 @@
 All twenty hulls of the navy and its eight yards in one finish, built to
 [target.png](../target.png) and [target-yards.png](../target-yards.png)
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)).
 
-**The frames to accept are the GTX 1070's**, [below](#on-the-gtx-1070), and they are not offered
-yet. On 24 December 2026 the owner asked for the paint to dim while a ship is silent, in a step of its
-own ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), and the two are
-judged together. A software rasteriser drew every other frame here (SwiftShader, the live client):
-they guided the build.
+**The owner accepted it as built on 24 December 2026, on [the GTX 1070's frames](#on-the-gtx-1070)**,
+together with [step 2](../step-2/README.md), the paint that dims while a ship is silent
+([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)). A software rasteriser drew
+every other frame here (SwiftShader, the live client): they guided the build.
 
 Both sides of each of its pairs are the game as it is: `main` at `726bde80a`, and this step. The step stands
 on a later `main` that draws nothing different, so only the Consortium differs.
@@ -215,6 +214,7 @@ BOXES='[[900,"Freighter",1235,1478,348,426],[900,"Harvester",512,605,668,708],
 [frames.mjs](frames.mjs) takes them, on a branch with [staging.patch](staging.patch) applied, which
 stands the hulls and yards where the opening escort would be. Its header says how.
 
-Related: [the target](../README.md) · [art-direction.md](../../../art-direction.md) ·
+Related: [the target](../README.md) · [step 2](../step-2/README.md) · [step 3](../step-3/README.md) ·
+[art-direction.md](../../../art-direction.md) ·
 [asset-prompts-3d.md](../../../asset-prompts-3d.md) ·
 [graphics-standards.md](../../../graphics-standards.md)

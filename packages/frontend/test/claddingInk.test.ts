@@ -63,6 +63,7 @@ import {
   paleLift,
 } from '../src/game/claddingInk.ts';
 import { inkModelAlbedo, lightAndCompose } from '../src/game/bake.ts';
+import { paintFloor } from '../src/game/coats.ts';
 import { CLADDING_CEILING, buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE, PALETTES } from '../src/game/palette.ts';
 
@@ -761,6 +762,29 @@ describe("Block 2b's numbers, as SPEC", () => {
     });
   }
 
+  it("prints what stands under the Consortium's coats, every number the constant holds (#2296)", () => {
+    const COATS = TRIM_SHEET.COATS.bathyarch!;
+    const held = (keys: string): (number | string)[] => {
+      if (keys.endsWith(' over PAINT')) return [paintFloor(COATS)];
+      const [, finish, names] = keys.match(/^(?:FINISH\.(\w+) )?(.+)$/)!;
+      const from = (finish ? COATS.FINISH[finish] : COATS) as unknown as Record<string, number>;
+      return names!.split(', ').map((name) => from[name]!);
+    };
+    const rows = table("### The Consortium's hull finish — SPEC (#2296)", '| What |');
+    for (const [what, keys, value] of rows) assert.equal(held(keys!).join(', '), value, what);
+    // And none it holds is missing, but a stain of nothing and what a finish is or is not.
+    const all = rows.flatMap(([, keys]) => held(keys!));
+    const { FINISH, ...over } = COATS;
+    const numbers = [over, ...Object.values(FINISH)].flatMap((level) => Object.values(level));
+    for (const number of numbers) {
+      if (number === 0 || typeof number === 'boolean') continue;
+      const at = all.indexOf(number);
+      assert.ok(at >= 0, `the table is short of ${number}`);
+      all.splice(at, 1);
+    }
+    assert.deepEqual(all, [paintFloor(COATS)]);
+  });
+
   it("prints the lift under the Commune's sheet as the constant holds it", () => {
     assert.deepEqual(printed("### The Commune's hull finish — SPEC (#2280)"), [
       ['TRIM_SHEET.LIFT.pelagia', TRIM_SHEET.LIFT.pelagia],
@@ -769,11 +793,11 @@ describe("Block 2b's numbers, as SPEC", () => {
     assert.deepEqual(Object.keys(TRIM_SHEET.LIFT), ['pelagia']);
   });
 
-  /** Every polish one navy's models carry a cladding at, as the doc prints it. */
+  /** Every polish one navy's models carry a finish at, as the doc prints it. */
   const worn = (navy: string, name: string): string[] => [
     ...new Set(
       finishes
-        .filter((f) => f.name === name && !f.lamp && f.file.endsWith(`-${navy}.glb`))
+        .filter((f) => f.name === name && f.file.endsWith(`-${navy}.glb`))
         .map((f) => `${f.metalness}, ${f.roughness}`)
     ),
   ];
@@ -836,5 +860,21 @@ describe("Block 2b's numbers, as SPEC", () => {
       [...new Set(clad.map((f) => f.name))].sort()
     );
     holds('pelagia', rows);
+  });
+
+  it("prints the Consortium's finishes and its lamps' glass, every one its models carry (#2323)", () => {
+    const rows = table("### The Consortium's hull finish — SPEC (#2296)", '| Finish |');
+    const own = finishes.filter((f) => f.file.endsWith('-bathyarch.glb'));
+    assert.deepEqual(
+      rows.map(([name]) => name).sort(),
+      [...new Set(own.map((f) => f.name))].sort()
+    );
+    holds('bathyarch', rows);
+    // Seen from low, a flat lamp at 0.4 mirrored the rig's rim light, and a silent hull's burned
+    // white. So no glass is glossier than the navy's glossiest plate.
+    const plate = Math.min(...own.filter((f) => !f.lamp).map((f) => f.roughness));
+    const lamps = own.filter((f) => f.lamp);
+    assert.equal(new Set(lamps.map((f) => f.file)).size, 28);
+    for (const f of lamps) assert.ok(f.roughness >= plate, `${f.file} ${f.name}: ${f.roughness}`);
   });
 });

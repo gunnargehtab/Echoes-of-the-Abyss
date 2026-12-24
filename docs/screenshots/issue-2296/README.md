@@ -6,6 +6,10 @@ past the last, and picked the third: "3, working yellow". The eight yards were a
 question, and the answer was "With the hulls, in the first step". So it is built in one step,
 on 20 hulls and eight structures, and no hull is cut again.
 
+The owner accepted it that evening, on the named GPU's frames of [step 1](step-1/README.md#on-the-gtx-1070),
+the look at rest, and of [step 2](step-2/README.md#on-the-gtx-1070), the paint that dims while a ship is
+silent. [Step 3](step-3/README.md) dulls the lamps' glass, which the owner asked for with it.
+
 ## The targets
 
 ![A Freighter from above, rust between dark plates, 160 stencilled on its back and its gantries in worn yellow, with a Harvester and a Caisson below it](target.png)
@@ -122,6 +126,7 @@ LOOK=3 node docs/screenshots/issue-2296/capture.mjs <out-dir>
 ```
 
 Related: [step 1, as built](step-1/README.md) · [step 2, the paint dims](step-2/README.md) ·
+[step 3, the lamps' glass](step-3/README.md) ·
 [art-direction.md](../../art-direction.md) · [factions.md](../../factions.md) ·
 [asset-prompts-3d.md](../../asset-prompts-3d.md) ·
 [graphics-standards.md](../../graphics-standards.md)

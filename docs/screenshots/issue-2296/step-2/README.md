@@ -3,14 +3,15 @@
 A Consortium ship's own lamps light its yellow paint now, so the paint falls with them when the
 ship goes silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309); the
 rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)).
 The owner picked it on 24 December 2026 by its words, "The paint dims while a ship is silent", with
 no mock-up of it beside them. So what it is built to is two things they had seen: the hull at rest,
 as [step 1](../step-1/README.md) left it, and a silent ship that looks dark.
 
-**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070), and
-[step 1's](../step-1/README.md#on-the-gtx-1070) with them. A software rasteriser drew every other
-frame here (SwiftShader, the live client).
+**The owner accepted it as built on 24 December 2026, on [the GTX 1070's frames](#on-the-gtx-1070)**,
+[step 1's](../step-1/README.md#on-the-gtx-1070) with them, and asked for the lamps' glass to be dulled
+too ([step 3](../step-3/README.md)). A software rasteriser drew every other frame here (SwiftShader, the
+live client).
 
 Before is step 1 as merged, `31b2634ea`. Now is this step.
 
@@ -165,12 +166,12 @@ no more than 60 between the channels. Before this step 8,762 were, so it did not
 shows 8,586, and at rest the same lamps are washed pale, 8,092. Step 1's count with every lamp out
 could not see it, because it dulls the lamps' own glass first.
 
-The glass has a roughness of 0.4, as most lamps of the other three navies have. A trial gave the
+The glass had a roughness of 0.4, as most lamps of the other three navies have. A trial gave the
 Consortium's 0.9, the mock-up's own number for a lamp that is not lit, rewriting each model as the
 page fetched it. Silent, 79 pixels are left, and at rest 589. The lamps keep their amber at rest and
-are dull amber in silence, and from above they read within 10 of 255 of what they do now. Whether
-they are dulled is asked of the owner with the acceptance. The other three navies were not filmed
-silent.
+are dull amber in silence, and from above they read within 10 of 255 of what they do now. The owner
+took the trial with the acceptance, and [step 3](../step-3/README.md) builds it. The other three navies
+were not filmed silent.
 
 ### What it costs on the card
 
@@ -204,6 +205,6 @@ The side-on frames are its `silent` drive with `PITCH=18`. paint.mjs ran on each
 [staging.patch](../step-1/staging.patch) applied. `silent` is the roster, `quiet` the Derrick,
 `hush` the clip, and `SILENT=1` with `fleet`, on a tree without the patch, the match.
 
-Related: [step 1](../step-1/README.md) · [the target](../README.md) ·
+Related: [step 1](../step-1/README.md) · [step 3](../step-3/README.md) · [the target](../README.md) ·
 [graphics-standards.md](../../../graphics-standards.md) ·
 [asset-prompts-3d.md](../../../asset-prompts-3d.md)

@@ -1,5 +1,5 @@
 /**
- * #2296's frames, steps 1 and 2: the Consortium in working yellow, in a live match.
+ * #2296's frames, steps 1 to 3: the Consortium in working yellow, in a live match.
  *
  *   node docs/screenshots/issue-2296/step-1/frames.mjs target <out-dir>   # the target's five cameras
  *   node docs/screenshots/issue-2296/step-1/frames.mjs roster <out-dir>   # all twenty hulls, eleven places
@@ -9,6 +9,7 @@
  *   node docs/screenshots/issue-2296/step-1/frames.mjs fleet  <out-dir>   # Home, Close and Survey, HUD on
  *   node docs/screenshots/issue-2296/step-1/frames.mjs silent <out-dir>   # step 2: the roster, every hull silent
  *   node docs/screenshots/issue-2296/step-1/frames.mjs hush   <out-dir>   # step 2: a swing in which two hulls go silent
+ *   node docs/screenshots/issue-2296/step-1/frames.mjs low    <out-dir>   # step 3: past the same two silent, from 18 degrees
  *
  * `SILENT=1` orders the opening fleet silent before `fleet` shoots it.
  *
@@ -40,12 +41,12 @@ try {
 
 const NAVY = 'Bathyarch Consortium';
 const [mode, OUT, ...asked] = process.argv.slice(2);
-const MODES = ['target', 'roster', 'yards', 'quiet', 'clip', 'fleet', 'silent', 'hush'];
+const MODES = ['target', 'roster', 'yards', 'quiet', 'clip', 'fleet', 'silent', 'hush', 'low'];
 if (!MODES.includes(mode) || !OUT)
   throw new Error(`usage: frames.mjs <${MODES.join('|')}> <out-dir> [names]`);
 mkdirSync(OUT, { recursive: true });
 const quality = process.env.QUALITY ?? 'high';
-const swings = mode === 'clip' || mode === 'hush';
+const swings = ['clip', 'hush', 'low'].includes(mode);
 const size = swings ? { width: 1280, height: 720 } : { width: 1920, height: 1080 };
 
 const browser = await playwright.chromium.launch({
@@ -280,24 +281,26 @@ if (mode === 'quiet') {
 }
 if (swings) {
   await models(20);
-  if (mode === 'hush') await chart();
+  if (mode !== 'clip') await chart();
   await page.waitForTimeout(1200);
   await showHud(false);
   // Off one bow to the other, coming down: round the Freighter and the Bulwark, or round the
-  // Gantry and the Derrick, which go silent a third of the way.
-  const midZ = mode === 'hush' ? 2790 : 2500;
+  // Gantry and the Derrick, which go silent a third of the way. `low` stays down, and has them
+  // silent from the first still.
+  const midZ = mode === 'clip' ? 2500 : 2790;
   const STILLS = Number(process.env.STILLS ?? 48);
-  const hushAt = mode === 'hush' ? Math.round(STILLS / 3) : -1;
+  const hushAt = { clip: -1, hush: Math.round(STILLS / 3), low: 0 }[mode];
   for (let i = 0; i < STILLS; i++) {
     if (i === hushAt) await silence(await roster(1560, 2790, 120));
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
-    await aim(1560, midZ, 330 - 60 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);
+    const down = mode === 'low' ? [270, 18] : [330 - 60 * ease, 55 - 33 * ease];
+    await aim(1560, midZ, down[0], -40 + 80 * ease, down[1], 380);
     await drawn(2);
     await page.screenshot({ path: `${OUT}/${String(i).padStart(3, '0')}.png` });
   }
   console.log(
-    `${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p ${mode === 'hush' ? 'hush' : 'swing'}.mp4`
+    `${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p ${mode === 'clip' ? 'swing' : mode}.mp4`
   );
 }
 if (mode === 'fleet') {
