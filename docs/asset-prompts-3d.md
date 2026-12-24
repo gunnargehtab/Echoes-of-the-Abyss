@@ -1671,14 +1671,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
   mast's 12 m. The combs stay a matched pair: one comb the larger was not taken. It carries
   six limb pairs swept forward, and not six nearly square to the keel, five or four. "Large
-  layered hull" is eight plates, 27.15 m in beam as built, 0.21 of its length and not 0.18.
+  layered hull" is eight plates, 27.8 m in beam as built, 0.21 of its length and not 0.18.
   The "fixed hydrophone masts" are four, the two combs and the two after masts. The
   "prominent sensor arrays" are the combs' spines and the nine whiskers, which stand on the
   shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
   every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
   rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
   which is not the accent. A seventh reading followed its review: the light band down each
-  flank stays, the starboard one begun 4.3 m aft of the port's and ended 2.1 m ahead of it
+  flank stays, the starboard one begun 4.5 m aft of the port's and ended 2.3 m ahead of it
   as built. [factions.md](factions.md#silhouette-law) asks that the photophores be unpaired,
   and a run that differs in length and in both ends is read as meeting it, since the issue
   keeps both lamps' names. One band broken at a join, or ended a plate short, was not taken.
