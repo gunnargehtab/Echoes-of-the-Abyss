@@ -42,6 +42,8 @@ say so and name the other places it occurs.
   Copies of one figure in two places drift apart.
 - `.claude/hooks/session-start.sh`: a lockfile the session already changed survives a
   resume.
+- An HTTP route, `deploy/`, a workflow, or what the unattended loop reads or may merge:
+  the rows it touches in `docs/threat-model.md` still read true.
 
 ## Skip
 

@@ -23,7 +23,8 @@ GitHub access is `work-issue` §0's: the GitHub MCP tools when present under
 any prefix it names, else the REST API with `GITHUB_TOKEN`, and a refused
 write is a stop.
 
-First look for an open pull request from a `claude/roadmap-sync` branch. **One
+First look for an open pull request from a `claude/roadmap-sync` branch **of this
+repository**: a fork can use the name, and the build below would run its code. **One
 exists:** check it out, merge `origin/main` in (`steward` §3, never rebase),
 and add today's work to it. **None:** branch `claude/roadmap-sync-<yyyy-mm-dd>`
 from `origin/main`. One sync PR at a time, so a phase change waiting on a person
@@ -52,6 +53,10 @@ and its parent.
   as a duplicate or as not planned (the build drops those). The loop closes most
   issues within hours, so this is how its work reaches the record. Older
   unrecorded issues are a person's call: leave them, and count them in the body.
+
+**Never an issue from outside.** `drift.json` lists the open ones under `outside`, and the
+build keeps every one, closed or open, off both lists above: a placement puts words on a public page with no person
+in between (`work-issue`, "Who may steer this loop"). Count them in the body.
 
 A sub-issue whose parent has a row is placed already. An issue whose parent has
 no row: place the parent, an epic, not the sub-issue.
@@ -84,7 +89,7 @@ Change a phase's verdict only on evidence, and only these ways:
 
 - **Close Now** when every row in it is closed **and** its Done-when test holds,
   read from the tracker and the repository. A test that needs a person, such as
-  "a stranger reaches a win", holds only when an issue or comment records it.
+  "a stranger reaches a win", holds only when the owner's issue or comment records it.
   Write **Closed.** and one sentence on what closed it.
 - **Promote Next to Now** in the same edit, and write **Now.** with its opening
   sentence changed to match.
@@ -92,7 +97,7 @@ Change a phase's verdict only on evidence, and only these ways:
   in Now or Next and does not belong in Later. Use the next number. Write the
   verdict (**Next.**), at most five sentences on what it is and what it does not
   do, a **Done when:** line a tracker or a test can check, and its rows. Draw it
-  from Later's rows and open epics, citing the design doc each one answers to.
+  from Later's rows and the owner's open epics, citing the design doc each one answers to.
   Move a row from Later; never copy it.
 
 Never reopen or renumber a closed phase, never delete a row, and never edit

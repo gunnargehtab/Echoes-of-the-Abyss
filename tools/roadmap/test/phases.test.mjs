@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as content from '../lib/content.mjs';
-import { driftReport } from '../lib/drift.mjs';
+import { driftReport, isOutside } from '../lib/drift.mjs';
+import { fetchAllIssues } from '../lib/github.mjs';
 import { parseRoadmap } from '../lib/parse.mjs';
 import { render } from '../lib/render.mjs';
 
@@ -150,6 +151,7 @@ test('drift: an epic row stands for its sub-issues, open and closed', () => {
     stateReason,
     labels,
     parent,
+    outside: false,
   });
   const { unplaced, unrecorded } = driftReport({
     markdown: DOC,
@@ -175,6 +177,80 @@ test('drift: an epic row stands for its sub-issues, open and closed', () => {
     unrecorded.map((i) => i.number),
     [700]
   );
+});
+
+// `/roadmap-sync` places what `unplaced` and `unrecorded` name, and its pull
+// request can merge with no person in between, so neither may name an issue
+// anybody on GitHub could have filed.
+test('drift: an issue from outside is listed apart, and never for placing', () => {
+  const roadmap = parseRoadmap(DOC);
+  const issue = (number, state, outside, labels = []) => ({
+    number,
+    title: `Issue ${number}`,
+    url: url(number),
+    state,
+    stateReason: state === 'closed' ? 'completed' : null,
+    labels,
+    parent: null,
+    outside,
+  });
+  const { unplaced, unmentioned, unrecorded, outside } = driftReport({
+    markdown: DOC,
+    roadmap,
+    openIssues: [
+      issue(900, 'open', false),
+      issue(901, 'open', true, ['bug']), // the bug template labels it for anyone
+      issue(902, 'open', true, ['epic']), // and so does the epic template
+      issue(839, 'open', true), // the owner gave it a row, so it is placed
+    ],
+    closedIssues: [
+      issue(700, 'closed', false),
+      issue(701, 'closed', true), // an author can close their own as completed
+    ],
+  });
+  const numbers = (issues) => issues.map((i) => i.number);
+  assert.deepEqual(numbers(unplaced), [900]);
+  assert.deepEqual(numbers(unmentioned), [900]);
+  assert.deepEqual(numbers(unrecorded), [700]);
+  assert.deepEqual(numbers(outside), [901, 902]);
+});
+
+test('drift: only the owner is inside, and an issue nobody vouched for is not', () => {
+  assert.equal(isOutside('OWNER'), false);
+  for (const out of ['COLLABORATOR', 'CONTRIBUTOR', 'NONE', undefined, null]) {
+    assert.equal(isOutside(out), true, String(out));
+  }
+  const unmarked = { number: 900, title: 'x', url: url(900), state: 'open', labels: [], parent: null };
+  const { unplaced, outside } = driftReport({
+    markdown: DOC,
+    roadmap: parseRoadmap(DOC),
+    openIssues: [unmarked],
+  });
+  assert.deepEqual([unplaced.length, outside.length], [0, 1]);
+});
+
+// The mark is set where the API's answer is read, so that line is held here too:
+// without it every author above is a fixture's word.
+test('drift: the author GitHub names is the one the report judges', async (t) => {
+  const row = (number, association) => ({
+    number,
+    title: `Issue ${number}`,
+    html_url: url(number),
+    state: 'open',
+    labels: [{ name: 'bug' }],
+    author_association: association,
+  });
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => [row(900, 'OWNER'), row(901, 'NONE'), row(902, 'CONTRIBUTOR')],
+  }));
+  const { unplaced, outside } = driftReport({
+    markdown: DOC,
+    roadmap: parseRoadmap(DOC),
+    openIssues: await fetchAllIssues('owner/repo', 'token'),
+  });
+  assert.deepEqual(unplaced.map((i) => i.number), [900]);
+  assert.deepEqual(outside.map((i) => i.number), [901, 902]);
 });
 
 // The rule the document now states: one phase runs at a time. A second Now,

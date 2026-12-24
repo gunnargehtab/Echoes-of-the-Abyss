@@ -165,7 +165,7 @@ tools/roadmap      docs/ROADMAP.md rendered against live GitHub issue state, for
                    all Pages may show, with no issue link, title or count and
                    no audit; --private is everything, --single-file makes it
                    the one page a claude.ai artifact holds, and --drift writes
-                   the issues no row places as JSON, for roadmap-sync. Suite:
+                   the issues no row places as JSON, for roadmap-sync (#n alone from outside). Suite:
                    npm run test:roadmap. pages.yml publishes it, not ci.yml.
 tools/balance      Headless matches, telemetry, and a verdict against every
                    guard-rail the design bible names. run.mjs is a launcher only:
