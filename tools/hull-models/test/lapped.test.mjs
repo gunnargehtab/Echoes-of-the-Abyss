@@ -117,7 +117,6 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
     'no neck': { segments: BODY, neck: 0 },
     'lifted and renumbered': { segments: BODY, y: 2.6, first: 3 },
     'a tail that widens at once': { segments: [[...BODY[0], { early: 0.7 }], ...BODY.slice(1)] },
-    'a tail that closes to a point': { segments: [[...BODY[0], { stern: 0.5 }], ...BODY.slice(1)] },
   };
   for (const [name, opts] of Object.entries(sets)) {
     const { shell, parts } = build(opts);
@@ -172,22 +171,6 @@ test('a plate that folds back over itself is refused, and either remedy it names
   assert.doesNotThrow(drawn({ spur: most }), 'corners as long as it says');
   assert.throws(drawn({ spur: most + 0.01 }), /folds/, 'and no longer');
   assert.doesNotThrow(drawn({ spur: 0.4, early: 1 }), 'widening sooner');
-});
-
-test('a tail closed to a point ends on the keel, with no lip and no corners (#2269)', () => {
-  const [stern, ...rest] = BODY;
-  const { shell, parts } = build({ segments: [[...stern, { stern: 0.5 }], ...rest] });
-  const end = stern[0] - stern[1];
-  assert.ok(Math.abs(shell.plates.find(({ plate }) => plate === 0).aft - end) < 1e-9);
-  assert.ok(shell.half(end + 0.01, 0) < 0.1 * stern[3], 'its end is a wall');
-  assert.ok(!parts.some(({ name }) => name === 'tergite_lip_0'), 'it kept its lip');
-  const closed = (k, share) => () =>
-    lappedShell({
-      segments: BODY.map((station, i) => (i === k ? [...station, { stern: share }] : station)),
-      cut: cut(),
-    });
-  for (const share of [-0.1, 1, NaN]) assert.throws(closed(0, share), /a stern of/, `${share}`);
-  assert.throws(closed(2, 0.5), /only the last plate may close/);
 });
 
 test('a lifted series lifts its shield with it', () => {
@@ -333,7 +316,7 @@ test('on every shipped hull that wears the plate, none is hollow and no lip is b
   assert.ok(WORN.length > 0, 'no hull wears the lapped plate');
   for (const [file, parts] of WORN) {
     const lips = parts.filter(({ name }) => /^tergite_lip_\d+$/.test(name));
-    // By the dark parts, which every plate has: one closed to a point has no lip (#2269).
+    // By the dark parts, which every plate has: the Succentor's deck plates have no lip.
     const plates = parts.filter(({ name }) => /^tergite_shade_\d+$/.test(name));
     assert.ok(plates.length >= lips.length, `${file}: a lip on no plate`);
     for (const { name } of plates) {

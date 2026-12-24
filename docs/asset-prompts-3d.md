@@ -1659,7 +1659,7 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its accent is
   the long port whip, `antenna_p`: as built its point is 3 m ahead of the starboard's, 15.28 m
   and 12.28 m of reach. "Sleek" in the Light Scout block is read against the Corvette's share
-  of beam, not as a slim body. The hull is 10.28 m in beam as built, 0.17 of its length, since
+  of beam, not as a slim body. The hull is 11.2 m in beam as built, 0.187 of its length, since
   a body 8.2 m across kept it in band but thinned the lead that keeps its nearest plan in its
   own navy. It carries a long head plate and four plates behind it, and three limb pairs swept
   forward: four pairs put the aft waist on the band's 35 % ceiling, and limbs swept aft read
@@ -1671,14 +1671,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
   mast's 12 m. The combs stay a matched pair: one comb the larger was not taken. It carries
   six limb pairs swept forward, and not six nearly square to the keel, five or four. "Large
-  layered hull" is eight plates, 27.15 m in beam as built, 0.21 of its length and not 0.18.
+  layered hull" is eight plates, 27.8 m in beam as built, 0.21 of its length and not 0.18.
   The "fixed hydrophone masts" are four, the two combs and the two after masts. The
   "prominent sensor arrays" are the combs' spines and the nine whiskers, which stand on the
   shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
   every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
   rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
   which is not the accent. A seventh reading followed its review: the light band down each
-  flank stays, the starboard one begun 4.3 m aft of the port's and ended 2.1 m ahead of it
+  flank stays, the starboard one begun 4.5 m aft of the port's and ended 2.3 m ahead of it
   as built. [factions.md](factions.md#silhouette-law) asks that the photophores be unpaired,
   and a run that differs in length and in both ends is read as meeting it, since the issue
   keeps both lamps' names. One band broken at a join, or ended a plate short, was not taken.
@@ -1711,8 +1711,8 @@ Cruiser on 9 December, which leaves none:
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well, where a navy's three are drawn to different beams for their
-length: the Commune's three are, and so are the Directorate's, at 0.17, 0.18 and 0.21 of the
-length as built. The Consortium's Cruiser is broader for its length than its other two, and
+length: the Commune's three are, and so are the Directorate's, at 0.187, 0.193 and 0.214 of
+the length as built. The Consortium's Cruiser is broader for its length than its other two, and
 of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port

@@ -27,11 +27,11 @@
  * 80 m along +X, the plates' rims on y = 0: the crusher's fixed finger
  * ends on the bow at +40 and the middle tail blade on the stern at −40,
  * 26.2 m across the limb tips and 9.1 m from the keel's underside to the
- * tallest spine's point. 98 parts, 2,732 triangles, five materials: the
+ * tallest spine's point. 99 parts, 2,730 triangles, five materials: the
  * navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
  * (`hullSkins`, #2248), and `biolight_crimson` at the 2.6 the export
  * burned at. The six orbs and their lips were 2,028 of the 3,328
- * triangles the hull had; the six plates are 1,432, and every one is a
+ * triangles the hull had; the six plates are 1,430, and every one is a
  * closed solid with a belly and a wall under its lip.
  *
  * WHAT IT IS, from the bow:
@@ -42,9 +42,9 @@
  *   the elbow, bent 0.16 back inboard and widening to its knuckle; and
  *   two pale fingers side by side on the knuckle, the outboard one fixed
  *   and dead ahead, the inboard one closing 0.1 on it (`claw`,
- *   `clawReach`). The crusher, to port, has a hand 7.6 m long and 4.7 m
+ *   `clawReach`). The crusher, to port, has a hand 7.6 m long and 4.75 m
  *   across the knuckle from above, on an arm 1.8 m across, and reaches
- *   x = +40; the cutter, to starboard, a hand 7.0 m long and 3.5 m across
+ *   x = +40; the cutter, to starboard, a hand 7.0 m long and 3.25 m across
  *   on an arm 1.6 m across, and reaches +39.1. Those are the parts as
  *   cut: the hands are drawn on knuckle radii of 2.5 and 1.8 m and the
  *   arms on 1.0 and 0.9 m. The head's nose is at +28.4, so the cutter
@@ -54,22 +54,22 @@
  *   at the head's nose and its point at +37, with a black blade 8 m long
  *   standing on it.
  * - **Six lapped plates**, `tergite_0..5`, violet and black turn about
- *   from the head: 13.8, 11.8, 11.6, 11.0 and 10.0 m from fore end to lip
- *   on the keel and the last 10.4 m to its point, each coming out 1.6 m
- *   ahead of the lip before it. At their lips the first five are 13.2,
- *   15.4, 14.6, 13.0 and 11.0 m across, the second the widest, and their
- *   crowns 3.1, 3.5, 3.4, 3.0 and 2.5 m over the rims as cut. Each comes
- *   out at 0.7 of its lip's beam or less, and the two after corners of
- *   each are drawn 1.7 to 2.3 m aft of its lip. The last, 7.6 m across
- *   and 1.7 m tall, closes to a point on the keel at −32.2 over its after
- *   half and carries no lip (`lappedShell` `stern`): drawn like the rest
- *   it ended in a flat wall that the fan hid from above and nothing hid
- *   from astern. The head, `tergite_0`, is a plate like the rest with a
- *   closed, rounded prow: it widens at once from a point on the keel at
- *   +28.4 (`LAPPED.nose`, `early`). Each plate is three parts and one closed solid: its skin; its
- *   pale lip, `tergite_lip_i`, its own after band; and `tergite_shade_i`,
- *   black, which is the neck that comes out from under the lip ahead, the
- *   wall under its own lip and its belly, 1.2 to 2.3 m under the rims.
+ *   from the head: 13.8, 11.8, 11.6, 11.0, 10.0 and 8.8 m from fore end
+ *   to lip on the keel, each coming out 1.6 m ahead of the lip before it.
+ *   At their lips they are 13.2, 15.4, 14.6, 13.0, 11.0 and 8.0 m across,
+ *   the second the widest, and their crowns 3.1, 3.5, 3.4, 3.0, 2.5 and
+ *   1.8 m over the rims as cut. Each comes out at 0.7 of its lip's beam
+ *   or less, and the two after corners of each are drawn 1.2 to 2.3 m aft
+ *   of its lip. The last is clearly the smallest: it comes out at half
+ *   its lip's beam and widens evenly (`early: 1`, `tuck: 0.5`), so its
+ *   join is a waist like the rest, and its lip stands over the fan's
+ *   roots with a dark wall under it. The head, `tergite_0`, is a plate
+ *   like the rest with a closed, rounded prow: it widens at once from a
+ *   point on the keel at +28.4 (`LAPPED.nose`, `early`). Each plate is
+ *   three parts and one closed solid: its skin; its pale lip,
+ *   `tergite_lip_i`, its own after band; and `tergite_shade_i`, black,
+ *   which is the neck that comes out from under the lip ahead, the wall
+ *   under its own lip and its belly, 1.3 to 2.3 m under the rims.
  * - **Eyes and antennae on the head**: two pale eyes, the port one 1.4 m
  *   across and 1.8 m tall as cut at (+25.4, −2.4) and the starboard 1.1 m
  *   and 1.4 m at (+26.2, +1.9), five facets round; two black antennae
@@ -96,19 +96,20 @@
  *   black. Each stands 4 m or more along the hull from any light on its
  *   own side.
  * - **A keel**, 43 m of five-sided spar under the plates, from +20 to
- *   −23, its top inside every plate's belly.
+ *   −23, its top inside the bellies of the first five plates. It ends
+ *   1.2 m under the last plate's fore end, short of that plate's belly.
  * - **A tail fan of five blades**, `telson_0..4`, from one point at
  *   x = −29.4: leaves 8.4, 9.8, 10.6, 9.8 and 8.4 m long at 0.68, 0.34 and
  *   0 rad off dead astern, five-sided runs 2.9, 3.6 and 4.0 m across
  *   where they are widest and 0.9, 1.0 and 1.3 m deep, pressed to 0.3 of
  *   their height, black and violet turn about, 10.6 m across the outer
- *   points; and a black spike 4.2 m long over their root, rooted inside
- *   the last plate.
+ *   points; and a black spike 4.2 m long over their root, which comes out
+ *   through the wall under the last plate's lip.
  * - **Nine photophore marks**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette-directorate`
- * reads the baked map: mirror 0.95; four waists of 24, 20, 16 and 12 % in the
- * middle 70 % of the length, stern to bow; forked reach 13 % of the
+ * reads the baked map: mirror 0.95; five waists of 30, 24, 20, 16 and
+ * 12 %, stern to bow, one at each join; forked reach 13 % of the
  * length; four limbs a side standing 4 m clear; the nearest plan a hull
  * of its own navy, which the same command names live with the nearest kin
  * and the nearest size class. The measure takes a lapped shell as body
@@ -147,8 +148,8 @@
  *   0.33, clear of the light beside it.
  * - **The keel** is 0.3 m higher and 3 m shorter aft, where its top stood
  *   under the last plate's belly with water between.
- * - **The telson spike** is rooted inside the last plate; on the crown it
- *   ran through the lip the plate then had.
+ * - **The telson spike** is rooted inside the last plate and comes out
+ *   under its lip; on the crown it ran through the lip.
  * - **The nine lights**, below.
  *
  * WHAT THE BLOCK DID NOT SAY — decided here:
@@ -160,8 +161,8 @@
  * - **The crusher is to port.** The export drew its port limb a fifth
  *   larger than its starboard; the larger claw stays on that side.
  * - **Six plates, the widest second.** The export had five plates and
- *   four tail plates; six plates give five joins, four of them in the
- *   middle of the length. The beam is 15.4 m, 19 % of the length.
+ *   four tail plates; six plates give five joins, and each is a waist.
+ *   The beam is 15.4 m, 19 % of the length.
  * - **The lip is the plate's own after band** (`lappedShell`), 0.7 to
  *   1.0 m wide. Until #2269 it was a pale orb at each join.
  * - **Limbs on four plates, not six.** The head carries the claws and the
@@ -187,8 +188,8 @@
  * across a join.
  *
  * Unpaired, and measured so: the port marks stand at x = +18.5, +7.3,
- * −2.9, −7.6 and −21.0, the starboard at +23.0, +12.4 and −12.4, the
- * tail's at −26.0, so no mark has one across the keel within 4.5 m of
+ * −2.9, −8.1 and −21.0, the starboard at +23.0, +12.4 and −12.4, the
+ * tail's at −26.0, so no mark has one across the keel within 4.3 m of
  * its station. The stations are the ranks' middles, and `photophores`
  * `apart` refuses any closer than 4 m.
  *
@@ -199,9 +200,9 @@
  * theirs, 3.2 to 3.3 m off the keel, where no dart stands, which is what
  * keeps a port and a starboard mark on one plate 4 m apart.
  *
- * The light that shows from above is 100.7 % of what the orbs showed
+ * The light that shows from above is 100.4 % of what the orbs showed
  * (`docs/screenshots/issue-2248/step-1/held.mjs`). The bake at
- * E(28) = 3.33 read raw E = 10.63 and dimmed it ×0.314
+ * E(28) = 3.33 read raw E = 10.73 and dimmed it ×0.312
  * (`tools/hull-maps/models.mjs`, sig 28). Nothing else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -223,8 +224,7 @@
  *
  * Every part comes from `factions/directorate.mjs` but the rostrum's
  * blade, a kit box. `clawReach` and `tailFan`, and `name` and `arm.splay`
- * on `claw`, were written for this hull, and `lappedShell`'s `stern` for
- * it, the Light Scout and the Cruiser (#2269); `claw`'s one numeric default,
+ * on `claw`, were written for this hull; `claw`'s one numeric default,
  * `y`, is the first Dredge's.
  */
 import { THREE, add, box, metreTrue, exportGlb } from '../kit.mjs';
@@ -240,7 +240,8 @@ const cut = directorate.cut();
  * The six plates, bow first: `[fore, lip, half-beam at the lip, crown height
  * at the lip, own]` in metres. Each comes out 1.6 m ahead of the lip before
  * it; the head is a plate like the rest with a closed, rounded prow
- * (`LAPPED.nose`), and the last widens at once, since nothing covers it.
+ * (`LAPPED.nose`), and the last comes out at half its beam and widens
+ * evenly, so the join ahead of it is a waist.
  */
 const PLATES = [
   [28.4, 14.6, 6.6, 3.3, { early: 0.8 }],
@@ -248,7 +249,7 @@ const PLATES = [
   [6.0, -5.6, 7.3, 3.6],
   [-4.0, -15.0, 6.5, 3.2],
   [-13.4, -23.4, 5.5, 2.8],
-  [-21.8, -32.2, 4.3, 2.3, { early: 0.7, stern: 0.5 }],
+  [-21.8, -30.6, 4.0, 2.1, { early: 1, tuck: 0.5 }],
 ];
 const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
   (fore + lip) / 2,
@@ -260,7 +261,6 @@ const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
 const SHELL = directorate.lappedShell({ segments: SEGMENTS, tuck: 0.7, spur: 0.3, cut });
 /** Where the shell's crown is at `(x, z)`, lips included. */
 const { crown } = SHELL;
-const SKINS = SHELL.skins;
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const LIGHT = directorate.pointRank({
@@ -340,7 +340,8 @@ for (const side of ['p', 's'])
 
 // The limb ranks: four a side, a pair to each of plates 1 to 4. `limbs`
 // takes a limb's centre and asks the flank half a length back along the
-// fold, so each centre is set that far ahead of its plate's widest station.
+// fold, so each centre is set that far ahead of its root, which is under
+// its plate's flare, 2.8 to 3.2 m ahead of the lip.
 const LIMB = { length: 10.2, fold: 0.5 };
 const LIMB_ROOTS = [7.6, -2.4, -12, -20.6];
 directorate.limbs(root, black, {
@@ -384,7 +385,7 @@ directorate.darts(
   }
 );
 
-// The keel: a spar 46 m long under the plates, 3 m deep forward and 2 aft,
+// The keel: a spar 43 m long under the plates, 3 m deep forward and 2 aft,
 // pressed to 0.8 of that across (`keel`'s default).
 directorate.keel(root, black, { x: -1.5, y: -2.2, radii: [1.5, 1.0], length: 43, cut });
 
@@ -433,20 +434,20 @@ directorate.spineRank(root, {
 
 // "Dim accent running lights along the hull line": five marks down the
 // port line, three down the starboard and one on the last plate, each
-// `[name, plate, metres ahead of the plate's centre, side]` at 0.72 of the
-// half-beam, dropped onto the facet under it (`rest`). The two on the head
-// stand clear of the antennae over it. The port marks ride ahead of their
-// plates' centres and the starboard ones 3.0 and 2.9 m aft of theirs,
-// midway between two port stations and clear of the lip behind: a
+// `[name, x, z]`, the middle of a rank of three that runs along its plate
+// (`pointRank`). A plate is narrow where it comes out, so a mark out on the
+// hull line lies in the after half of its plate, outboard of the darts;
+// `_p3`, `_s0` and `_s1` lie in the fore half of theirs, nearer the keel,
+// which keeps a port and a starboard mark on one plate 4 m apart: a
 // starboard mark near a port one's station reads as a pair from above
-// (`apart`).
+// (`apart`). The two on the head stand clear of the antennae over it.
 const mark = (name, x, z) => [name, x, 6, z];
 directorate.photophores(root, photophore, {
   spots: [
     mark('photophore_p0', 18.5, -3.6),
     mark('photophore_p1', 7.3, -5.0),
     mark('photophore_p2', -2.9, -4.8),
-    mark('photophore_p3', -7.6, -3.2),
+    mark('photophore_p3', -8.1, -3.2),
     mark('photophore_p4', -21.0, -3.6),
     mark('photophore_s0', 23.0, 3.3),
     mark('photophore_s1', 12.4, 3.2),
