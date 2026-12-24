@@ -9,12 +9,16 @@
  * has no gun of its own; its gun is five Trebles, somewhere else (SIG 20
  * idle, 30 cruise, +35 at every launch; no gun; HYD 60; PR 4, the Dredge's
  * water; 900 hull; 34 m/s). The Dredge's deep carapace drawn out round a
- * deck. Aft, two small tail plates with the Dredge's raised ridge and a
- * spine each, a telson and two tail spines. Amidships, five broad low deck
- * plates, the flattest back the navy grows, each overlapping the next with
- * no lip between them: a join is a waist in the rim, at each of the four,
- * and never a ridge across the back. At the bow, a ridged head plate
- * carrying the Precentor's studded listening dome at seven eighths of its
+ * deck. Aft, two small lapped tail plates, each with a pale lip and a
+ * spine, a telson and two tail spines. Amidships, five broad low deck
+ * plates, the flattest back the navy grows, each lapping the next with no
+ * pale lip between them and no step: a join is a waist in the rim and a
+ * line across the back, at each of the four, and never a ridge across it,
+ * and a plate widens at once from under the plate ahead, so a berth has
+ * deck under it. The deck's after edge is the aftmost plate's pale lip,
+ * over the tail. At the bow, a head plate with a closed, rounded prow and
+ * a pale lip over the deck, carrying the Precentor's studded listening
+ * dome at seven eighths of its
  * size, with its violet aft dome off the centreline, and a short rostrum
  * on the keel. An antenna reaches ahead of the head either side of the
  * rostrum, wide-set, with open water between: a stout scape off each
@@ -38,300 +42,242 @@
  *
  * Accent: the odd whip, `antenna_s_branch` — the starboard antenna's second whip, no partner to port.
  *
- * Redrawn (#2027, a hull of #2023's rollout). The model before it was
- * built to the block as it then stood (#840; docs/models-plan.md §3.1):
- * five deck plates 32 m long on a 14 m pitch, a rostrum 8.3 m across to
- * the bow, rim spines of 9 and 10 m and four limbs a side folded under
- * the deck. The law's measure read that as one waist, no reach, three
- * "limbs" to port and two to starboard, which were the rim spines, no
- * accent, and a plan nearer the Treble's than the 0.85 band allows. The
- * block was amended to the law first and this file answers the amended
- * block; every number below is a
- * shape decision, and "WHAT THE BLOCK DOES NOT SAY" lists them.
+ * Redrawn in lapped plates (#2271, a hull of #2248's second step). The
+ * shell is `lappedShell`, the plate the owner picked on the Thurible
+ * (docs/screenshots/issue-2248/target.png; hulls/thurible.mjs), and the
+ * berths are cut to the Treble as that redraw left it (`trebleBody`,
+ * hulls/treble.mjs). The antennae, the dome, the berths' parts, the
+ * limbs and the telson are the hull #2027 drew, which was eight orbs in
+ * three series; "WHAT MOVED" lists what the plate changed, and "THE
+ * DECK" the one call this redraw took. This file at `1cd064534` has that
+ * hull's header.
  *
- * Metre-true at 130 m along +X, the hull axis at y = 0: the starboard
+ * Metre-true at 130 m along +X, the plates' rims on y = 0: the starboard
  * antenna's point is the bow at +65 and the telson's base ring the stern
- * at −65, 65.7 m across the knees of the middle limb pair and 19.9 m from
- * the underside of the middle deck plate to the tip of the tallest clasp.
- * 135 parts, 6,364 triangles, five finishes: the navy's `shell_violet`,
+ * at −65, 64.3 m across the knees of the middle limb pair and 20.1 m from
+ * the foot of a limb at −7.7 to the tip of the tallest clasp. 141 parts,
+ * 7,542 triangles, five finishes: the navy's `shell_violet`,
  * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
- * `biolight_crimson` at two strengths, 1 on the sills and 1.7 on the marks.
+ * `biolight_crimson` at two strengths, 1 on the sills and 1.7 on the
+ * marks. The eight orbs, three ridges and three pale lines were 2,520 of
+ * the 6,364 triangles the hull had; the lapped shell is 3,698.
+ *
+ * THE DECK. The block asks for five deck plates "with no lip between
+ * them: a join is a waist in the rim … and never a ridge across the
+ * back", and the navy's plate is a lip, a step and a shadow at every
+ * join. A flight deck stepped five times is a different ship, and a
+ * berth 16 m long lies over a join on a 13.5 m pitch. So a deck plate is
+ * the navy's plate drawn flat, by `FLAT`: it comes out at 0.97 of the
+ * height of the plate ahead (`low`, and `fit`, which is new in the module
+ * for this deck), where the navy's comes out at 0.85 or less; it widens
+ * at once (`early`); its corners are drawn half as far (`spur`); it has
+ * no raised axis, no dark neck and, between two deck plates, no pale lip.
+ * What is left of the lap is a step of 0.2 to 0.7 m across the back, a
+ * scalloped rim, and violet against black. The owner picked the lapped
+ * plate on a hull with no deck: this is a call for them to see.
  *
  * WHAT IT IS, from the bow:
  *
  * - **Two antennae**, `antenna_s` and `antenna_p`. Each is a black scape
- *   rooted in the head at (+43.5, ±8), 1.5 m above the axis, 6 m long,
- *   splayed 0.45 rad outboard and rising 0.8 m to an elbow at (+48.9,
- *   ±10.6); and a black whip from the elbow, 6 m at 0.85 rad outboard to
- *   a bend at (+52.9, ±15.1) and from the bend dead ahead and level to its
- *   point (`antenna`). The starboard whip's point is at +65.0, the bow;
- *   the port's at +64.2. The head's nose is at +48.8, so the starboard
- *   antenna stands 16.2 m ahead of it and the port 15.4 m. The starboard
- *   scape is drawn on radii of 1.75 to 1.5 m and its whip on 1.5, 1.3 and
- *   0.14; the port on 1.6 to 1.4 and 1.4, 1.2 and 0.14. Each whip's end
- *   is 0.25 m across as cut. From the bends forward the two whips' axes
- *   are 30.2 m apart.
+ *   rooted inside the head's prow at (+40.5, ±7), 1.5 m above the rims,
+ *   9.1 m long, splayed 0.40 rad outboard and rising 0.8 m to an elbow at
+ *   (+48.9, ±10.6); and a black whip from the elbow, 6 m at 0.85 rad
+ *   outboard to a bend at (+52.9, ±15.1) and from the bend dead ahead and
+ *   level to its point (`antenna`). The starboard whip's point is at
+ *   +65.0, the bow; the port's at +64.2. The head's nose is at +49.3. The
+ *   starboard scape is drawn on radii of 1.75 to 1.5 m and its whip on
+ *   1.5, 1.3 and 0.14; the port on 1.6 to 1.4 and 1.4, 1.2 and 0.14.
  * - **The odd whip**, `antenna_s_branch`, black: a second whip from the
- *   starboard elbow, 4.5 m at 0.45 rad inboard to a bend at (+53.0, +8.7)
- *   and from there level and still 0.35 rad inboard of dead ahead to a
- *   point at (+59.0, +6.4), 0.25 m across as cut, on radii of 1.1, 0.8
- *   and 0.14 m (`antenna` `branch`, `sweep`). Its point is 10.2 m ahead
- *   of the head's nose, 6 m short of the bow and 2 m ahead of the
- *   rostrum's. It spreads from the starboard whip all the way: their axes
- *   are 6.5 m apart at the two bends and 8.7 m apart at its point, where
- *   the model before the review ran them level and parallel 6.0 m apart.
- *   The port antenna carries none.
- * - **A rostrum on the keel**: a black five-sided point 12 m long and 2.9 m
- *   across from above at its base, which is 3.8 m inside the head's nose,
- *   its point at +57.0, 8.2 m ahead of the nose and 8 m short of the bow.
- * - **The head plate**, `tergite_7`, black: an orb 21.2 m long, 33.0 m
- *   across and 12.4 m deep as cut, from x = +27.6 to +48.8. It trails the
- *   Dredge's ridge, `tergite_ridge_7`, black: 5.3 m long from +27.4 to
- *   +32.7, 30.3 m across, its top 7.5 m above the axis, the dark collar
- *   between deck and head, a pale line along its crest (`tergite_crest_7`,
- *   #2248).
+ *   starboard elbow, 4.5 m at 0.45 rad inboard to a bend and from there
+ *   level and still 0.35 rad inboard of dead ahead to a point at +59.0,
+ *   on radii of 1.1, 0.8 and 0.14 m (`antenna` `branch`, `sweep`). The
+ *   port antenna carries none.
+ * - **A rostrum on the keel**: a black five-sided point 12.5 m long and
+ *   2.9 m across from above at its base, which is 4.8 m inside the head's
+ *   nose, its point at +57.0, 7.7 m ahead of the nose.
+ * - **The head plate**, `tergite_7`, black: 19.3 m from its nose at
+ *   x = +49.3 to its lip at +30, 34 m across at the lip and 6.0 m tall
+ *   there as cut, its prow closed and rounded, its pale lip,
+ *   `tergite_lip_7`, standing over the foremost deck plate.
  * - **The listening dome**, violet: 8.5 m long and 8.5 m across as cut,
- *   centred at x = +40.2 on the keel, its top 8.3 m above the axis, six
- *   black five-sided studs round it to 8.8 m. Astern of it and to port,
- *   `dome_aft`: a violet dome 4.0 m long and 4.1 m across at (+32.7,
- *   −3.5), its top at 6.2 m, on the head plate, its ridge and deck plate
- *   6 where the three cross.
+ *   centred at x = +40.6 on the keel, its top 7.2 m above the rims, six
+ *   black five-sided studs round it to 7.8 m. Astern of it and to port,
+ *   `dome_aft`: a violet dome 4.0 m across at (+33.7, −3.5), its top at
+ *   6.0 m, on the head plate's skin ahead of its lip.
  * - **Five deck plates**, `tergite_6..2`, violet and black by turns from
- *   the bow, with no lip: orbs centred at x = +21, +7.5, −6, −19.5 and
- *   −33, each 24.1 m long as cut, 46.5, 49.4, 50.4, 48.5 and 44.6 m
- *   across and 14.4, 15.4, 15.6, 15.0 and 13.8 m deep, 0.3 as tall as
- *   they are wide. Each lies 10.6 m over the next as cut; the head lies
- *   5.3 m over plate 6, and plate 2 lies 3.3 m over tail plate 1.
+ *   the bow: 17.5, 15.5, 15.5, 15.5 and 18.5 m from fore end to after
+ *   edge on the keel, 48, 51, 52, 50 and 46 m across there, and 7.2, 7.7,
+ *   7.8, 7.5 and 6.9 m tall, 0.3 as tall as they are wide. Their after
+ *   edges stand at x = +14.5, +1, −12.5, −26 and −42.5, each plate coming
+ *   out 2 m ahead of the edge before it. The foremost comes out from
+ *   under the head as the navy's plate does, lower than the head's lip;
+ *   the others as "THE DECK" says. The two end plates are the longer:
+ *   the foremost reaches forward under the head's lip and the aftmost
+ *   aft, so that the end berths have deck under them. The aftmost's edge
+ *   is a pale lip, `tergite_lip_2`, over the tail; the other four have
+ *   none.
  * - **Five cradles**, `cradle_s0`, `cradle_p0`, `cradle_s1`, `cradle_p1`
  *   and `cradle_s2` from the bow, one to a deck plate, alternating sides
- *   from starboard, each laid with its bow 30° outboard (`cradles`). Each
- *   is asked at its plate's centre and 10.5 m off the keel, which is the
- *   station its plane is fitted to the shell at; the frame stands up that
- *   plane's normal, and a plane on a dome's flank leans outboard. So each
- *   frame's origin, which is where a Treble's own origin goes when it is
- *   aboard, is as placed at (+21.1, +10.9), (+7.5, −10.8), (−6.0, +10.8),
- *   (−19.6, −10.8) and (−33.1, +10.9), 8.8 to 9.7 m above the axis. In
- *   it, a black floor in the plan of the Treble's body grown 0.6 m, a
- *   steel coaming round it standing 1.3 m over the floor
- *   and open at the mouth, a lit sill across the mouth, two steel launch
- *   mandibles and two black clasps standing open. No berth touches a part
- *   that is not a deck plate (`contacts.mjs`): `cradle_s0` stands on
- *   plates 6 and 5, `cradle_p0` on 6, 5 and 4, `cradle_s1` on 5, 4 and 3,
- *   `cradle_p1` on 4, 3 and 2 and `cradle_s2` on 3 and 2. The outboard
- *   mandible's point is 5.0 m ahead of its plate's centre and inside that
- *   plate's rim at the point's own station by 1.5, 2.8, 3.2, 2.4 and
- *   0.6 m, bow to stern; it is 2.8 to 5.8 m inside the plate's widest
- *   beam. The inboard mandible's point is 10.2 to 10.3 m ahead of the
- *   centre, and the sill's middle 3.6 m.
+ *   from starboard, each laid with its bow 30° outboard (`cradles`). They
+ *   are asked at x = +19.2, +6.4, −6.4, −19.2 and −32, 10.5 m off the
+ *   keel: a 12.8 m pitch, the foremost 3 m astern of the middle of its
+ *   plate's open back, where that plate has widened from under the head,
+ *   and the aftmost 2.2 m ahead of its own, short of the deck's after
+ *   lip. In each, a black floor in the plan of the Treble's body grown
+ *   0.6 m, a steel coaming round it standing 1.3 m over the floor and
+ *   open at the mouth, a lit sill across the mouth, two steel launch
+ *   mandibles and two black clasps standing open at the craft's waist,
+ *   which is 1.7 m astern of its middle now. No berth touches a part that
+ *   is not a deck plate (`contacts.mjs`).
  * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, black, paired
- *   across the keel, a pair at each deck plate's centre (`foldedLimbs`).
- *   Each is one five-sided run through three joints on radii of 1.5, 1.25
- *   and 0.35 m. The hip is 3 m under the axis and 1.2 m inside the flank,
- *   20.6, 22.3, 22.8, 21.7 and 19.5 m off the keel, bow to stern. The
- *   thigh runs 10.3 m, outboard, up and 0.25 rad ahead of square, to a
- *   knee 2 m above the axis, 2.2 m ahead of the hip and 29.3, 31.0, 31.5,
- *   30.4 and 28.2 m off the keel. The shank comes 12.1 m back down the
- *   same line to a foot 7.5 m under the axis, 0.4 m ahead of the hip and
- *   22.1, 23.7, 24.3, 23.2 and 21.0 m off the keel, which is 1.0 to 1.3 m
- *   inside its plate's rim as cut. On each knee a black orb,
- *   `limb_*_knee`, 2.5 m long, 2.6 m across and 3.2 m tall as cut. Each
- *   knee's centre is 5.9 to 6.3 m outboard of its plate's widest beam as
- *   cut, and its outer face 7.25 to 7.6 m. A limb touches its own plate
- *   and its own knee and nothing else (`contacts.mjs`).
+ *   across the keel, a pair to each deck plate, 2 m astern of the middle
+ *   of its open back (`foldedLimbs`). Each is one five-sided run through
+ *   three joints on radii of 1.5, 1.25 and 0.35 m. The hip is 2.6 m under
+ *   the rims and 4.4 m inside the flank. The thigh runs 13.4 m outboard,
+ *   4.6 m up and 0.25 rad ahead of square to a knee 2 m above the rims,
+ *   26.8 to 30.9 m off the keel. The shank comes back down the same line
+ *   to a foot 7.5 m under the rims, inside its plate's rim. On each knee
+ *   a black orb, `limb_*_knee`. A limb touches its own plate and its own
+ *   knee and nothing else (`contacts.mjs`).
  * - **Five rim spines**, `rim_spine_p0`, `_s0`, `_p1`, `_s1` and `_p2`
  *   from the bow, black and five-sided, 4.4 m long and 2 m across at the
  *   root: one to a deck plate on the flank its cradle is not on, leaving
- *   the rim 5 m ahead of the plate's centre, at x = +26, +12.5, −1, −14.5
- *   and −28, 1 m above the axis, canted 1.05 rad outboard and raked 0.25
- *   forward (`rimSpines`). Each point ends 1.4 to 1.5 m outboard of its
- *   plate's widest beam as cut.
- * - **Two tail plates**, `tergite_1`, black, and `tergite_0`, violet: orbs
- *   15.4 and 12.5 m long and 25.2 and 18.4 m across as cut, from x =
- *   −41.9 to −57.3 and −50.8 to −63.3. Each trails the Dredge's ridge,
- *   black, 3.9 and 3.1 m long and 23.2 and 17.0 m across, and carries one
- *   black spine raked 0.3 rad forward: 7 m at (−47.5, −4.5) on plate 1
- *   and 6 m at (−55, +3.5) on plate 0. Each ridge has its pale line
- *   too.
+ *   the rim 3.25 m ahead of the middle of the plate's open back, 5.25 m
+ *   ahead of that flank's limb and astern of the corner of the plate
+ *   ahead, 1 m above the rims, canted 1.05 rad outboard and raked 0.25
+ *   forward (`rimSpines`).
+ * - **Two tail plates**, `tergite_1`, black, and `tergite_0`, violet:
+ *   11 and 9.5 m from fore end to lip, 26 and 19 m across at the lip, the
+ *   lips at x = −51.5 and −59. Each carries one black spine raked 0.3 rad
+ *   forward, a metre ahead of its middle: 7 m long and 4.5 m to port on
+ *   plate 1 and 6 m and 3.5 m to starboard on plate 0.
  * - **The telson**, black: an eleven-sided cone, its base ring the stern,
- *   7.5 m across, its apex 11 m forward inside the tail. Two black tail
- *   spines 7 m long lie either side of it from x = −54.7 to −61.6, 5.3 to
- *   8.6 m off the keel.
+ *   7.5 m across, its apex 11 m forward inside the last plate. Two black
+ *   tail spines 7 m long lie either side of it from x = −56.2 to −63.0,
+ *   5.3 to 8.5 m off the keel.
  * - **Nineteen lights**, below.
  *
- * THE PLAN, as `node tools/hull-models/plans.mjs succentor` read the baked
- * map on 6 December 2026: mirror 0.98 (0.975); five waists of 14, 17, 17,
- * 17 and 21 %, stern to bow, at x = −26.8, −12.9, +1.0, +14.9 and +31.6,
- * the four deck joins and the join behind the head; forked reach 12 %
- * (11.7), the map forked from x = +49.1 to +64.1; five limbs a side
- * standing 7.0 to 7.5 m clear; nearest plan the Treble, then the Verger,
- * and the first plan of another navy the Consortium's Freighter since
- * #2030 redrew it (its Furnace before, since #2029 redrew its Harvester).
- * The command reads the nearest plan live. Six
- * things the measure asks of the shape,
- * which a later edit can break without any part looking wrong:
+ * WHAT IS ROOTED IN WHAT. The whole root end of each scape, of the
+ * rostrum and of every limb is inside the shell, but the foremost limb
+ * pair's, of which 99 % is, measured as 400 points over each cap
+ * (`lappedShell` `inside`). The telson's apex is inside the last plate.
+ * The listening dome's and the aft dome's lower halves are inside the
+ * head, and the rostrum's base meets the dome there, where neither
+ * shows.
+ *
+ * THE PLAN, as `node tools/hull-models/plans.mjs succentor` reads the
+ * baked map: mirror 0.98; three waists of 16, 14 and 13 %, stern to bow,
+ * three of the four deck joins; forked reach 12 %; five limbs a side
+ * standing 6.3 to 7.6 m clear. The same command names the nearest plan
+ * live and reads the overlap with the Treble's, which the law holds
+ * under 0.85. Things the measure asks of the shape, which a later edit
+ * can break without any part looking wrong:
  *
  * - **A part 3.9 m thick or more (3 % of the length) is read as body.**
  *   The rostrum is 2.9 m across at its base, the scapes and whips 3.5 m
  *   and under, the limbs 3.0 m at the hip and the knees 2.6 m, so the
  *   keel between the antennae reads as open water and each limb as a
- *   limb. The model before carried a rostrum 8.3 m across: body, and no
- *   fork.
- * - **The reach is counted ahead of the body's nose**, +48.8, where the
- *   model before had it at +53.5. It reads 15.25 m against the band's
- *   13: a head 2.25 m longer breaks it. It ends at the port whip's point,
- *   and reads the same 15.25 m with that point 0.25 m across as it did
- *   with it 0.9 m.
- * - **A notch counts from a tenth of the widest body beam**, 50.75 m on
- *   the map: 5.08 m. The four deck joins are 6.5, 8.25, 8.5 and 8.0 m
- *   deep, stern to bow, and the join behind the head 7.0 m. The join
- *   between tail plate 1 and the deck, at −44.25, is 2.75 m deep against
- *   what of the tail the measure's window takes in, which ends at −45.4,
- *   and is not counted. `PITCH` and `DECK_LENGTH` set the deck joins: a
- *   plate 25 m long on a 13.5 m pitch draws in to 0.84 of its beam where
- *   it meets the next.
+ *   limb.
+ * - **A notch counts from a tenth of the widest body beam**, 50 m on the
+ *   map: 5 m. The three counted joins are 7.0, 7.0 and 6.5 m deep. The
+ *   foremost deck join, at +13.3, is 3 m deep, since the plate ahead of
+ *   it is still widening from under the head, and is not counted; the
+ *   join behind the head is shallower still, a plate 48 m across coming
+ *   out from under one of 34. The law asks three. `FLAT`'s `tuck` sets them: at 0.72 a deck plate
+ *   comes out 36 to 37.5 m across.
  * - **The limbs are counted only from 4 m clear**, and the rim spines are
- *   kept under it: they read 3.2 to 3.4 m at 4.4 m long, and read 3.6 to
- *   3.8 m at 5 m. The two tail spines read 1.75 m. So the rank the measure
- *   counts is the limbs and nothing else.
- * - **The berths set the pitch.** On a 14 m pitch the foremost cradle's
- *   floor met the head's ridge and the aftermost's coaming met tail plate
- *   1 (`contacts.mjs`), and no ridge crosses a berth. At 13.5 m every
- *   berth stands on deck plates alone.
- * - **The nearest plan is a Directorate hull**, the Treble, ahead of the
- *   first plan of another navy, with the Verger close behind it. The
- *   Verger's nearest is this hull, then the Treble, and its first plan of
- *   another navy the Consortium's Freighter since #2030 redrew it (its
- *   Bulwark before, since #2029 redrew the Harvester): a lead that rests
- *   on this plan and the Treble's.
+ *   kept under it: they read 2.1 to 3.4 m at 4.4 m long. So the rank the
+ *   measure counts is the limbs and nothing else.
+ * - **The berths set where the deck's ends are.** A berth's tongue and
+ *   its stern both need deck under them (`cradles` refuses an overhang).
+ *   With five plates of one length the foremost berth's tongue stood
+ *   over open water beside the narrow fore end of its plate, and the
+ *   aftmost's stern over the tail.
  *
- * WHAT THE BLOCK DOES NOT SAY — decided here:
+ * WHAT MOVED from the orbs, and why:
  *
- * - **The deck is built empty** (#840). A craft aboard is not an entity,
- *   and a craft in the water is drawn as its own (docs/systems-combat.md
- *   §15): modelled into its cradle it would be drawn twice whenever the
- *   flight is out. So each cradle is cut to the craft that is not in it —
- *   the plan of the Treble's body grown 0.6 m and closed over its notches
- *   (`cradles`, `bodyPlan`, `trebleBody` in the module) — and five Treble
- *   files placed at the five frames' transforms sit in their berths with
- *   the floor's margin showing round every one from the telson to the
- *   head. The berths are not cut to the two antennae #2027 gave the
- *   craft (the owner's call): a seated craft's whips cross the floor's
- *   edge 6.0 to 6.5 m ahead of the frame's origin and stand past the
- *   tongue from there to their points, inside the launch mandibles, and
- *   the nearest part to either antenna is its own berth's coaming, 1.70
- *   to 1.84 m off across the five.
- * - **Seated on a dome** (#840). Each berth's floor is the least-squares
- *   plane of the shell under it lifted clear of the shell's highest point
- *   by a quarter metre, and floor and coaming run down into the shell
- *   past its lowest point. That point is 2.1 to 2.6 m under the floor,
- *   where the model before had 1.5 to 1.7 m: the creases between 25 m
- *   plates are deeper than between 32 m ones, and the berths stand that
- *   much taller on their downhill side for it.
- * - **The mouths are the Slipway's** (#840): each cradle open at the end
- *   a craft leaves by, forward and outboard, with the Slipway's lit
- *   launch sill across it, its two launch mandibles either side and a
- *   pair of its gantry claws at the craft's waist, standing open.
- * - **Antennae, bare and forked, not claws.** The law allows either
- *   reach. This hull has no gun and no tool, so it has no claw; units.md
- *   gives it HYD 60, "the ears the office implies", and the law calls the
- *   antennae "the Listening made visible". The Lure reaches with two bare
- *   whips and the Verger with two booms, one a comb: this one with three bare whips. As cut
- *   the outer two are 19.4 m apart at their elbows, where they are
- *   nearest, and 30.2 m apart by their axes from the bends forward; the
- *   odd whip comes no nearer the port whip than 17.9 m.
- * - **Feelers, and not a claw's two fingers.** Two runs from one elbow
- *   laid parallel, alike in thickness and blunt are a fixed finger and a
- *   dactyl, which is the Corvette's crusher, on a hull that has no tool.
- *   So the odd whip spreads from the long one and never runs beside it,
- *   is finer than it from the elbow (a radius of 1.1 m against 1.5), ends
- *   6 m astern of the long whip's point, and all three whips end 0.25 m
- *   across as cut, finer than the Lure's and the Verger's.
- * - **Which antenna forks**: the starboard, whose first whip's point is
- *   also the bow. The block's rule for the cradles and the Precentor's
- *   for its array are both "the starboard rank one longer".
- * - **The rostrum is slender**, 2.9 m across where the model before drew
- *   the Dredge's point 8.3 m across, and ends 8 m short of the bow.
- * - **The plates' lengths and the pitch.** The block gives five deck
- *   plates and no measure: 25 m of orb on a 13.5 m pitch, where the model
- *   before drew 32 m on 14 m and its joins did not show in the rim. The
- *   beams and heights are as they were. The head plate is the size it
- *   was, 4.7 m further aft; the tail plates are the size they were, 2.5
- *   and 1 m further aft.
- * - **How the limbs fold.** The block says they fold under the deck and
- *   the law holds a folded limb to its joint standing clear. So each is
- *   a leg shut: the thigh comes out from under the rim, the knee stands
- *   6 m outboard of the plate, and the shank goes back down the same
- *   line to a foot under the rim. The Verger
- *   holds straight spars out square and the Abyssal Submersible folds a
- *   claw forward along its hull; this folds in its own plane, so from
- *   above each limb is one tick with a knob on its end.
- * - **Five pairs, one to a deck plate, at the plate's centre**, where the
- *   rim is widest. The model before had four a side under the deck at
- *   stations of their own.
- * - **Where the spines went, and how long they are.** The block before
- *   #2027 stood them "between the mouths", and the model drew five of 9
- *   and 10 m near the plate joins. Each is now on its own plate, 5 m
- *   ahead of the limb, on the flank that plate's cradle is not on, and
- *   4.4 m long (the header, "THE PLAN"). A plate so carries its limb pair
- *   at its centre and, 5.0 m ahead of it, a spine on one flank and the
- *   point of its cradle's outboard mandible on the other; the sill across
- *   that mouth lies 3.6 m ahead of the centre.
- * - **The ears** (#840). The Precentor's studded dome, 8.52 m across as
- *   built and smaller than that hull's. It was typed at four fifths of the
- *   dome that hull carried until #2066 redrew it; this dome did not move —
- *   2 m ahead of the head plate's centre, and the violet aft
- *   dome 5.5 m astern of that centre and 3.5 m to port, both where the
- *   model before had them on the plate. Dark, as the Precentor's is.
+ * - **One series for three.** The tail, the deck and the head were three
+ *   calls with three lips; `lappedShell` fits each plate to the one
+ *   ahead, so they are one list, and a deck plate's differences are its
+ *   own entries (`FLAT`).
+ * - **The stations.** A deck orb 25 m long lay 10.6 m over the next on a
+ *   13.5 m pitch; a deck plate lies 2 m over it on the same pitch, but at
+ *   the ends ("THE PLAN"). The head's nose is 0.5 m further forward, at
+ *   +49.3, and each plate's beam and height at its after edge are its
+ *   orb's.
+ * - **The underside.** An orb was as deep under the axis as it was tall
+ *   over it, 15.6 m through amidships. A plate's rims lie on y = 0 and
+ *   its belly is 0.85 of its crown, 14.4 m through there.
+ * - **The berths** stand on a 12.8 m pitch for 13.5 ("WHAT IT IS"), and
+ *   are cut to the lapped craft: narrower at the mouth and widest at the
+ *   waist, with the clasps 1.7 m further aft. A sill is 0.9 m deep for
+ *   0.7, since it is as wide as the craft at the mouth and the five must
+ *   give the light they gave.
+ * - **The limbs** are 2 m astern of the middle of each plate's open back
+ *   and the rim spines 3.25 m ahead of it, where both stood at the orb's
+ *   middle and 5 m ahead: at the middle a thigh passed under the corner
+ *   of the plate ahead and touched it. The hips are 4.4 m inside the
+ *   flank for 1.2, and the thigh 13.4 m for 9, so the knees stand where
+ *   they stood, to 2.5 m.
+ * - **The antennae's shoulders** are 3 m further aft and 1 m nearer the
+ *   keel, inside the prow, and each scape that much longer to the elbow
+ *   it had. **The rostrum** is 0.5 m longer aft. **The dome** is 0.3 m
+ *   further forward and its aft dome 1 m, 6.9 m apart for 7.5, both
+ *   ahead of the head's lip.
+ * - **The tail's spines** are seated on the facet under them (`spineRank`
+ *   `on`) where `tergites` typed them over an orb's crown, and the tail
+ *   spines beside the telson are 1.5 m further aft, with the tail's lip.
+ * - **The lights**, below.
  *
- * THE LIGHT. The resting band is 16–35, "dim accent-colour running lights
- * along the hull line", and the model lights two things. A row of
- * photophores down each flank of the deck, each a rank of three points
- * 0.58 m square and 1.17 m apart since #2248 (`pointRank`), where a pad
- * 1.3 m square stood: eight to starboard from x = +26 to −37 and six to port
- * from +21.5 to −23.5, both at a 9 m pitch and port half a step off, each at 0.9 of
- * the flank's half-beam at its station and dropped onto the deck plate under
- * it (`rimPhotophores` `rest`, #907). And the five sills, one
- * across each cradle's mouth: the Slipway's own resting light, which is
- * also how the flight's count reads on the chart's loudness layer. A
- * launch floods the mouth for the instant of the +35: a transient, not a
- * lamp (docs/models-plan.md §3.2, rule 3). The dome, the floors, the
- * antennae and everything astern carry none.
+ * THE LIGHT. Fourteen marks and five sills, and nothing else.
  *
- * Unpaired, and measured so: no starboard mark is nearer than 4.5 m along
- * the hull to a port one (`apart`), and a rank's three points stand on one
- * plate. Two plates are three steps of 9 m, so a row repeats every second
- * plate and keeps off the joins (x = +14.25, +0.75, −12.75 and −26.25), but
- * for a corner of `photophore_rim_s6`, 0.03 m² over the last. Port ran at 12 m
- * while the marks were pads, 1.5 m from a starboard one at the nearest. As
- * ranks that laid eight pairs of points across the keel from each other, and
- * two ranks across a join.
+ * "Dim running lights along the hull line": a row down each flank of the
+ * deck (`rimPhotophores`), each mark a rank of three points 0.6 m square
+ * (`pointRank`), at 0.9 of the half-beam of the plate under it, on that
+ * plate's skin. Eight to starboard from x = +28 at an 8.7 m pitch and six
+ * to port from +23.9 at the same pitch, so a port mark stands 4.1 to
+ * 4.6 m from the starboard marks either side of it (`apart: 4`). They
+ * stood at +26 and +21.5 on a 9 m pitch. A rank may not lie across a
+ * join, and at 0.9 of a plate's beam the outboard launch mandible of a
+ * berth on that flank stands over a rank beside it: these are the
+ * stations, searched a tenth of a metre at a time, at which all fourteen
+ * lie on one plate each with no mandible over any. `photophore_rim_s0`
+ * is the bow beam's lamp.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 35.8 m²
- * facing up, none hidden and none floating: the five sills 22.8 m², 4.4
- * to 4.7 each, and the fourteen marks the rest, at 1.7 times the strength.
- * The bake at E(20) = 1.88 read raw E = 6.00 at the maps' 4 px/m and dimmed
- * it ×0.312 (`tools/hull-maps/models.mjs`, sig 20). With the marks as pads
- * it read 46.2 m², 7.52 and ×0.250.
+ * "A sill lit across every cradle's mouth": five, at strength 1, each
+ * 0.9 m deep and as wide as the craft at the mouth. The mast beam starts
+ * at `cradle_p1_sill`, the highest light on the hull; `cradle_s0_sill`,
+ * which it started at, is the lowest of the five now that the foremost
+ * berth stands on a plate that comes out low from under the head
+ * (packages/frontend/src/game/hullLampSeats.ts).
+ *
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads none
+ * hidden and none floating, and the light that shows from above is
+ * 99.2 % of what the orbs showed
+ * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(20) = 1.88
+ * read raw E = 6.14 and dimmed it ×0.307 (`tools/hull-maps/models.mjs`,
+ * sig 20).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `cradle_p*`, `limb_p*`,
- * `rim_spine_p*` and `photophore_rim_p*` are at −z, and so is `dome_aft`;
- * `antenna_s_branch` is at +z.
+ * `rim_spine_p*`, `photophore_rim_p*`, `tail_spine_p`, `tergite_spine_1`
+ * and `dome_aft` are at −z; `antenna_s` and its branch, `cradle_s*`,
+ * `limb_s*`, `rim_spine_s*`, `photophore_rim_s*`, `tail_spine_s` and
+ * `tergite_spine_0` at +z.
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
- * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
- * metres and settled on each part as placed: the eight plates and three
- * ridges fifteen round and seven down; the dome thirteen by seven and the
- * aft dome seven by four; the telson eleven; the knees five by three; the
- * rostrum, the antennae, the limbs, every spine, the mandibles and the
- * clasps five. `node tools/hull-models/facets.mjs directorate --parts`
- * names no ring of this hull, and the hull's unlit panels read a median
- * edge of 2.5 m over 85, inside the navy's 1 to 3 m.
+ * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`). The shell
+ * is no ring the measure reads: the head, the deck plates and tail plate
+ * 1 are fifteen facets from rim to rim and tail plate 0 eleven, where the
+ * rule's share for a half turn is seven (Block 2c records the exception).
+ * `node tools/hull-models/facets.mjs directorate --parts` names no ring
+ * of this hull, and its unlit panels read a median edge of 2.77 m over
+ * 81, inside the navy's 1 to 3 m.
  *
- * `foldedLimbs` and `antenna`'s `branch` were written for this hull
- * (directorate.mjs); `cradles`, `bodyPlan`, `bodyEnvelope`, `bodyHalfBeam`
- * and `trebleBody` are #840's, for this hull and the Treble; every other
- * builder is the older hulls' own.
+ * WHAT THE MODULE GAINED with this hull and its craft (#2271):
+ * `lappedShell`'s `fit`; `trebleBody.lapped` and `bodyShell`, the craft's
+ * shell built once for its own script and for `bodyHalfBeam`; and
+ * `cradles` reads a lapped craft's belly.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -343,93 +289,91 @@ const STERN = -L / 2;
 const cut = directorate.cut();
 
 /**
- * The tail, stern first: `[x, half-length, half-height, half-beam]`, the
- * scales the orbs are drawn at. Two plates growing toward the deck, 0.43
- * to 0.44 as tall as they are wide — a little rounder than the Dredge's,
- * because a tail is a pressure body — each with the Dredge's ridge
- * and a spine.
+ * The tail, stern first, as `lappedShell` takes a plate: `[its middle, its
+ * half-length, its crown's height at the lip, its half-beam there]`. Two
+ * plates growing toward the deck, 0.43 to 0.44 as tall as they are wide,
+ * a little rounder than the deck's because a tail is a pressure body,
+ * each with a pale lip and a spine.
  */
 const TAIL = [
-  [-57, 6.5, 4.2, 9.5],
-  [-49.5, 8, 5.6, 13],
+  [-54.25, 4.75, 4.2, 9.5, { early: 0.7 }],
+  [-46, 5.5, 5.6, 13],
 ];
 /**
- * The deck: five broad lipless plates, one a berth, 0.3 as tall as they
- * are wide and widest at the middle one. `PITCH` and `DECK_LENGTH` are
- * what the four waists rest on (the header, "THE PLAN"): a plate
- * `DECK_LENGTH` of half-length on that pitch draws in at each join.
+ * The deck: five broad plates, one a berth, 0.3 as tall as they are wide
+ * and widest at the middle one, each `DECK_LENGTH` of half-length on
+ * `PITCH`, so each comes out 2 m ahead of the lip before it. A deck plate
+ * is not the navy's plate in four things, all `FLAT`: it comes out nearly
+ * as tall as the plate ahead (`low`, `fit`), so a join is a line across
+ * the back and no step; it widens at once (`early`), so a berth has deck
+ * under it and the join is still a waist in the rim; it has no raised
+ * axis (`crest`); and no dark neck (`neck`). The four forward ones carry
+ * no pale lip either (`lip`): the block's "no lip between them". The
+ * aftmost's lip is the deck's after edge, over the tail.
  */
-const PITCH = 13.5;
-const DECK_LENGTH = 12.5;
+const FLAT = { low: 0.97, fit: 0.97, tuck: 0.72, early: 0.6, spur: 0.1, crest: 0, neck: 0 };
+/** Each deck plate's fore end and lip on the keel, its crown's height and its half-beam, stern first. */
 const DECK = [
-  [6.9, 23],
-  [7.5, 25],
-  [7.8, 26],
-  [7.7, 25.5],
-  [7.2, 24],
-].map(([sy, sz], k) => [-33 + PITCH * k, DECK_LENGTH, sy, sz]);
-/** The head: one plate with the ridge, carrying the dome. Its nose is where the reach is counted from. */
-const HEAD = [[38.3, 11, 6.2, 17]];
+  [-24, -42.5, 6.9, 23, FLAT],
+  [-10.5, -26, 7.5, 25, { ...FLAT, lip: 0 }],
+  [3, -12.5, 7.8, 26, { ...FLAT, lip: 0 }],
+  [16.5, 1, 7.7, 25.5, { ...FLAT, lip: 0 }],
+  [32, 14.5, 7.2, 24, { ...FLAT, low: 0.75, fit: 0.85, lip: 0 }],
+].map(([fore, lip, sy, sz, own]) => [(fore + lip) / 2, (fore - lip) / 2, sy, sz, own]);
+/** The head: one plate with a closed prow, carrying the dome. Its nose is where the reach is counted from. */
+const HEAD = [[39.65, 9.65, 6.2, 17]];
 
-/** The Dredge's ridge exactly (`tergites`' default). */
-const RIDGE = directorate.TERGITE_RIDGE;
-
-/** Where the shell's crown is at `(x, z)`, every series and lip included. */
-const crown = (x, z) =>
-  Math.max(
-    directorate.tergiteCrown(TAIL, x, z, RIDGE),
-    directorate.tergiteCrown(DECK, x, z, null),
-    directorate.tergiteCrown(HEAD, x, z, RIDGE)
-  );
-/** Where the shell's flank is at `(x, y)`, the same way. */
-const rim = (x, y) =>
-  Math.max(
-    directorate.tergiteFlank(TAIL, x, y, RIDGE),
-    directorate.tergiteFlank(DECK, x, y, null),
-    directorate.tergiteFlank(HEAD, x, y, RIDGE)
-  );
+/** One shell, numbered from the stern: the tail 0 and 1, the deck 2 to 6, the head 7. */
+const SHELL = directorate.lappedShell({ segments: [...TAIL, ...DECK, ...HEAD], belly: 0.85, cut });
+/** The shell's height over a plan point, the plate that shows on the keel at a station, and the outermost shell at a height. */
+const { crown, rim, flank } = SHELL;
+/** The middle of each deck plate's open back, bow first: where a limb pair and a rim spine stand. */
+const PLATES = [22.25, 7.75, -5.75, -19.25, -34.25];
+/**
+ * Where the five berths stand, bow first: the foremost 3 m astern of its
+ * plate's middle, since that plate comes out narrow from under the head
+ * and a berth's tongue needs deck under it, and the aftmost 2.2 m ahead
+ * of its own, since a berth's stern may not overhang the deck's after lip.
+ */
+const BERTHS = [19.2, 6.4, -6.4, -19.2, -32];
 
 const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
-const LIGHT = directorate.pointRank({ size: 1.3, shell: [...TAIL, ...DECK, ...HEAD] });
+const LIGHT = directorate.pointRank({ size: 1.3, shell: SHELL });
 const points = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_succentor';
 
-// The body, in three calls that number as one series from the stern: the
-// tail with the Dredge's ridge and a spine off each plate, the deck with
-// no lip, the head with the ridge again.
-directorate.tergites(root, { violet, red: black, black, edge: horn }, {
-  segments: TAIL,
-  lip: 'ridge',
-  spines: { lengths: [6, 7], r: 1, offsets: [3.5, 4.5] },
-  cut,
-});
-directorate.tergites(root, { violet, red: black, black }, {
-  segments: DECK,
-  lip: 'none',
-  first: 2,
-  cut,
-});
-directorate.tergites(root, { violet, red: black, black, edge: horn }, {
-  segments: HEAD,
-  lip: 'ridge',
-  first: 7,
-  cut,
+// The body: eight lapped plates in one series from the stern, violet and
+// black turn about. The tail's two, the aftmost deck plate and the head
+// trail a pale lip; the four deck plates between trail none.
+directorate.lappedPlates(root, { violet, black, lip: horn }, SHELL);
+
+// A spine off each tail plate, raked forward: starboard 3.5 m off the keel
+// on plate 0 and port 4.5 m on plate 1.
+const LEAN = [Math.sin(0.3), Math.cos(0.3), 0];
+directorate.spineRank(root, {
+  name: 'tergite_spine',
+  on: SHELL.rest,
+  spines: TAIL.map(([x], i) => {
+    const z = i % 2 ? -4.5 : 3.5;
+    return [i, black, 1, i % 2 ? 7 : 6, [x + 1, crown(x + 1, z), z], LEAN];
+  }),
 });
 
 // A short rostrum on the keel, between the antennae, its base inside the
 // head. Under 3.9 m across (3 % of the length), or the measure reads it as
 // body and the reach as unforked. The telson's base ring is the stern at
 // −65, its apex buried 11 m forward, and the Dredge's two tail spines off it.
-directorate.rostrum(root, black, { tip: 57, r: 1.6, length: 12, cut });
+const ROSTRUM = { tip: 57, r: 1.6, length: 12.5 };
+directorate.rostrum(root, black, { ...ROSTRUM, cut });
 directorate.telson(root, { violet: black, black }, {
   tip: STERN,
   r: 3.8,
   length: 11,
   cut,
-  tailSpines: { x: -58, y: 1.5, z: 6.5, r: 0.9, length: 7, splay: 0.35 },
+  tailSpines: { x: -59.5, y: 1.5, z: 6.5, r: 0.9, length: 7, splay: 0.35 },
 });
 
 // The antennae, each by its own call (`antenna`): the starboard one forks
@@ -437,8 +381,14 @@ directorate.telson(root, { violet: black, black }, {
 // is the bow, and the port one's is 0.8 m short of it. The second whip is
 // finer and spreads inboard of the first all the way to its point, 6 m
 // short of the bow: laid parallel the two were a claw's fingers.
-const SHOULDER = [43.5, 1.5, 8];
-const SCAPE = { length: 6, splay: 0.45, rise: 0.8 };
+// Each scape roots inside the head's prow and runs to the elbow it had.
+const SHOULDER = [40.5, 1.5, 7];
+const ELBOW = [48.9, 10.6];
+const SCAPE = {
+  length: Math.hypot(ELBOW[0] - SHOULDER[0], ELBOW[1] - SHOULDER[2]),
+  splay: Math.atan2(ELBOW[1] - SHOULDER[2], ELBOW[0] - SHOULDER[0]),
+  rise: 0.8,
+};
 const WHIP = { length: 6, splay: 0.85 };
 // Every whip ends on a radius of 0.14 m, 0.25 m across as cut: a feeler, where a
 // blunt end is a finger.
@@ -460,8 +410,8 @@ directorate.antenna(root, { scape: black, whip: black }, {
 // The ears: the Precentor's studded dome at seven eighths of its size on the
 // head plate, 2 m ahead of its centre, and the violet aft dome 5.5 m
 // astern of it, off the centreline to port.
-const DOME = HEAD[0][0] + 2;
-const AFT = HEAD[0][0] - 5.5;
+const DOME = 40.6;
+const AFT = DOME - 6.9;
 directorate.listeningDome(root, { red: violet, violet, black }, {
   x: DOME,
   y: crown(DOME, 0) - 1.2,
@@ -476,12 +426,14 @@ directorate.listeningDome(root, { red: violet, violet, black }, {
 // plate's centre, alternating sides from the bow — three to starboard and
 // two to port — each laid 30° outboard (the header).
 const BERTH = ['s', 'p', 's', 'p', 's'];
-const PLATES = [...DECK].reverse().map(([x]) => x);
 directorate.cradles(root, { black, steel, lamp: crimson }, {
   crown,
   craft: directorate.trebleBody,
   cant: Math.PI / 6,
-  cradles: PLATES.map((x, k) => ({ side: BERTH[k], x, z: 10.5 })),
+  cradles: BERTHS.map((x, k) => ({ side: BERTH[k], x, z: 10.5 })),
+  // A sill is as wide as the craft at the mouth, and a lapped craft is narrower
+  // there than its orbs were: 0.9 m deep for 0.7, so the five give the light they gave.
+  sill: { d: 0.9, h: 0.3 },
   cut,
 });
 
@@ -490,8 +442,8 @@ directorate.cradles(root, { black, steel, lamp: crimson }, {
 // 1.05 outboard, raked 0.25 forward. Short, so the measure counts the
 // limbs as the rank and not these (the header, "THE PLAN").
 directorate.rimSpines(root, black, {
-  rim,
-  spines: PLATES.map((x, k) => ({ side: BERTH[k] === 's' ? 'p' : 's', x: x + 5, length: 4.4 })),
+  rim: flank,
+  spines: PLATES.map((x, k) => ({ side: BERTH[k] === 's' ? 'p' : 's', x: x + 3.25, length: 4.4 })),
   r: 1,
   rake: -0.25,
   cant: 1.05,
@@ -501,12 +453,13 @@ directorate.rimSpines(root, black, {
 // The walking limbs, folded: five a side, a pair at each deck plate's
 // centre, the thigh out from under the rim to a knee and the shank back
 // down under the deck (`foldedLimbs`), the fold swept 0.25 forward.
+const LIMB_HIP = { y: -2.6, sink: 4.4 };
 directorate.foldedLimbs(root, { steel: black, black }, {
-  xs: PLATES,
-  rim,
-  hip: { y: -3, sink: 1.2 },
-  knee: { out: 9, rise: 5, r: 1.6 },
-  foot: { in: 7.5, drop: 9.5 },
+  xs: PLATES.map((x) => x - 2),
+  rim: flank,
+  hip: LIMB_HIP,
+  knee: { out: 13.4, rise: 4.6, r: 1.6 },
+  foot: { in: 9.5, drop: 9.5 },
   r: [1.5, 1.25, 0.35],
   sweep: 0.25,
   cut,
@@ -522,13 +475,13 @@ directorate.rimPhotophores(root, points, {
   crown,
   name: 'photophore_rim',
   ranks: {
-    s: { from: 26, pitch: 9, count: 8 },
-    p: { from: 21.5, pitch: 9, count: 6 },
+    s: { from: 28, pitch: 8.7, count: 8 },
+    p: { from: 23.9, pitch: 8.7, count: 6 },
   },
   at: 0.9,
   points: LIGHT,
   apart: 4,
-  rest: [2, 3, 4, 5, 6].map((i) => `tergite_${i}`),
+  rest: SHELL.rest,
 });
 
 // Built in metres from the start; this guards the length and centres it.

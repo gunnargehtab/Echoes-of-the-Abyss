@@ -299,7 +299,7 @@ metre of the highest its model draws.
 | Directorate | Acolyte | `photophore_s0` | — | — | — |
 | Directorate | Thurible | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Lure | `photophore_s0` | — | — | — |
-| Directorate | Succentor | `photophore_rim_s0` | `cradle_s0_sill` | — | — |
+| Directorate | Succentor | `photophore_rim_s0` | `cradle_p1_sill` | — | — |
 | Directorate | Treble | `photophore_p0` | — | — | — |
 | Knights | Light Scout | none | — | — | — |
 | Knights | Corvette | `seam_fore` | `seam_aft` | — | — |
@@ -2881,11 +2881,15 @@ flight into the band it is already in. It has no gun of its own; its gun
 is five Trebles, somewhere else (SIG 20 idle, 30 cruise, +35 at every
 launch; no gun; HYD 60; PR 4, the Dredge's water; 900 hull; 34 m/s; 300
 nodules and 60 Biomass). The Dredge's deep carapace drawn out round a
-deck. Aft, two small tail plates with the Dredge's raised ridge and a
-spine each, a telson and two tail spines. Amidships, five broad low deck
-plates, the flattest back the navy grows, each overlapping the next with
-no lip between them: a join is a waist in the rim, at each of the four,
-and never a ridge across the back. At the bow, a ridged head plate
+deck. Aft, two small lapped tail plates, each with a pale lip and a
+spine, a telson and two tail spines. Amidships, five broad low deck
+plates, the flattest back the navy grows, each lapping the next with no
+pale lip between them and no step: a join is a waist in the rim and a
+line across the back, at each of the four, and never a ridge across it,
+and a plate widens at once from under the plate ahead, so a berth has
+deck under it. The deck's after edge is the aftmost plate's pale lip,
+over the tail. At the bow, a head plate with a closed, rounded prow and a
+pale lip over the deck,
 carrying the Precentor's studded listening dome at seven eighths of its
 size, with its violet aft dome off the centreline, and a short rostrum
 on the keel. An antenna reaches ahead of the head either side of the
@@ -2917,6 +2921,14 @@ flank of the deck, never answering across the keel, and a sill lit
 across every cradle's mouth. Each mouth floods for the instant of a
 launch and is dim again after.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The deck is the one place the navy's plate is
+drawn flat: a deck plate comes out at 0.97 of the height of the plate ahead (`lappedShell`
+`fit`), where every other plate comes out at 0.85 or less and each join is a step and a shadow.
+A berth lies over a join, and the block has always asked for a waist in the rim and never a ridge
+across the back. **The owner has not seen the deck drawn either way**: it is a call for Look
+Calls, a flat deck with scalloped rims against a deck stepped like the rest of the navy.
 
 ```text
 UNIT — Treble (pair with Directorate): the Succentor's craft, 16 m — a
