@@ -8,10 +8,9 @@
  * state, cyan tells you, magenta asks you, glow only where it carries data.
  *
  * Two audiences, one page. The private cut is the whole page. The public cut
- * is the same page with nothing that reaches into the tracker: the repository
- * is private, so an issue link is a 404 that still names the issue, and an
- * issue's own title is engineering notes. Inside this module that is one
- * convention: a `repo` of null means "link nothing on GitHub".
+ * is the same page with nothing that reaches into the tracker: it is written for
+ * a player, and an issue's own title is engineering notes. Inside this module
+ * that is one convention: a `repo` of null means "link nothing on GitHub".
  */
 
 import { firstFiled, formatSpan, span } from './dates.mjs';
@@ -27,7 +26,7 @@ export const escape = (text) =>
 /**
  * The few inline markdown forms the roadmap uses, on already-escaped text.
  * Relative links (to other design docs) become plain text — the site has
- * nowhere to send them, and the repository is private. Bare `#123` becomes a
+ * nowhere of its own to send them. Bare `#123` becomes a
  * link to that issue, which is where the page's every number comes from.
  * With no `repo` (the public cut) neither links: every GitHub link the doc
  * holds is to one of its issues.
@@ -365,7 +364,8 @@ export function render({
   // than hidden, so the page never claims the rows are the whole of the work
   // when the build knows they are not. Each issue is listed by its own title
   // behind the count, so one filed this morning is on the next build's page
-  // before anybody has written it a row: the doc still owns where it goes.
+  // before anybody has written it a row: the doc still owns where it goes. An
+  // issue from outside is not here, and `drift.mjs` says why.
   const unplacedRow = (issue) => `<li class="item open" data-state="open">
   <span class="mark" aria-hidden="true"></span>
   <span class="work">${escape(issue.title)}</span>

@@ -90,9 +90,9 @@ const TAU = 2 * Math.PI;
  * check.mjs compares the finish under the name, so an edit here that is not
  * re-run through every script fails.
  *
- * The values are #2280's, on every model at once, and in development until the
- * owner accepts the hulls that wear them (Block 2b, "The Commune's hull
- * finish"). Until then the navy was four greens a shade apart, half polished, and
+ * The values are #2280's, on every model at once, and SPEC since the owner
+ * accepted the look on 24 December 2026 (Block 2b, "The Commune's hull
+ * finish"). Until #2280 the navy was four greens a shade apart, half polished, and
  * its rings, ribs and fins were there and could not be seen. Three rules set
  * them:
  *

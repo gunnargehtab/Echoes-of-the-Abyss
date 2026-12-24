@@ -114,12 +114,12 @@ format and the programmatic API.
 ## Docs and CI
 
 CI (`.github/workflows/ci.yml`) runs on pushes to `main` and pull requests.
-Static checks and the production build, model validation, two test shards, and
+Static checks and the production build, model validation, three test shards, and
 documentation checks run in parallel. The existing required `build` check joins
-static checks and model validation, so both must pass.
+static checks, model validation and every test shard, so all of them must pass.
 
 `npm test` runs every suite. CI splits the frontend and backend suites by file
-across both test shards with `--test-shard`, runs shared on shard 2, and runs
+across the test shards with `--test-shard`, runs shared on the last, and runs
 `test:tools` (roadmap, prose-budget, documentation tooling and hull tooling) in
 the docs job, which alone checks out `docs/screenshots`. None is optional.
 

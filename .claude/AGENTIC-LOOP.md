@@ -48,7 +48,7 @@ sessions; it does not replace `dev-loop` for repository changes.
 | Spec (`/spec/systems.md`) | `docs/` — the design bible, canonical, and the source of every SPEC constant | No — a second spec is the one thing `CLAUDE.md` is most emphatic against |
 | Invariants (`/spec/invariants.md`) | Was scattered — stated as an invariant in prose in one place, and asserted across the suites | **Yes** — `docs/invariants.md`, 37 rows over 81 holders (`npm run check:invariants` at `2da92bc`), each naming its source and the test that holds it, with that gate failing when a holder is gone |
 | Acceptance tests (`/spec/acceptance_tests.md`) | `tools/echo-sim/scenarios/*.json` with committed `.expected.json`, plus the three suites | No — the scenarios already are this, in a form a harness runs |
-| Harness (`run_headless.py`) | `tools/echo-sim`, `tools/balance`, `tools/audio-meter`, `hull-intake`, and the `run-game` browser drive | No — five harnesses exist; what was missing was a rule for which to reach for, now the evidence table in `dev-loop` |
+| Harness (`run_headless.py`) | `tools/echo-sim`, `tools/balance`, `tools/audio-meter`, `hull-intake`, and the `run-game` browser drive | No — five harnesses exist; what was missing was a rule for which to reach for, now the table in the `verify` skill |
 | Verifier (`verifier.py`) | `npm run gates` — every blocking CI gate, one pass, one exit code | No — and a parallel verifier would drift from CI, which is the exact failure `tools/gates.mjs` was written to end |
 | Per-cycle logs (`/logs/cycle_001.md`) | `work-issue` §8's per-firing comment on the run log (the open `routine-log` issue: #580, then #936), plus the claim and stopping comments on the worked issue — the log reaches whoever watches the loop, the issue comments whoever watches that issue | No — a per-cycle file per round would be a third record after the issue comment and the PR; `.dev-loop/` holds a round's scratch and is gitignored |
 | Loop script (`loop.py`) | Nothing | **Yes** — `skills/dev-loop/SKILL.md` |
@@ -102,9 +102,17 @@ The two guardrails #709 does not have, and this repository needs, are in
 never settle a docs/code disagreement silently, never send the client
 anything it has not resolved.
 
+A third came on 24 December 2026: **only the owner's words steer the loop.** The
+repository is public, so an issue, a comment or a review can come from anyone, and the
+loop used to take the oldest issue whoever had filed it. `work-issue`'s "Who may steer
+this loop" is the rule's one copy, and `docs/threat-model.md`, "The unattended loop", is
+what it answers. `tools/roadmap/lib/drift.mjs` enforces the half that reaches a public
+page, and `automerge-guard` keeps that file a person's to change. The rest is a rule the
+loop reads.
+
 Look work has one more, set by the owner in session on 11 November 2026 after the
 free-water slice was refused twice with every evidence row passing (#1694): **the target
-is a frame the owner named, and only the owner accepts against it.** `dev-loop`'s "Look work" holds
+is a frame the owner named, and only the owner accepts against it.** `dev-loop`'s `LOOK-WORK.md` holds
 the rules, `loop-critic` grades the picture before the diff, and
 `docs/graphics-standards.md` gate 6 bounds the High graphics quality by frame time. Since
 20 November 2026 the owner looks once, on the named GPU, when #1637's design work is
@@ -148,7 +156,7 @@ Until 25 September a design call stopped the run: the docs and the code disagree
 the firing wrote up two readings, applied `needs-decision` and let go. The
 repository owner changed that. Now `work-issue` §7 writes two or three options,
 takes the recommended one and keeps working, and the options go in the pull
-request's Options section, where a reviewer overturns a call in one comment. The
+request's Options section, where the owner overturns a call in one comment. The
 merge commit carries the body, so `git log --first-parent --grep='## Options'`
 lists every call the loop has taken.
 
@@ -176,8 +184,12 @@ the third verdict's only finding was a stale comment or a wording slip. That is 
 count of the log's firing entries by hand, addenda excluded. The critic gets a written brief and a fifteen-minute budget; two
 critics on #825 ran about 55 and 80 minutes. And the rules lost their incident
 histories, which #580 and `git log` keep: `wc -w` over `work-issue`, `dev-loop`,
-`loop-critic` and `steward` read 15,341 words at `1bf8280`, and about half that
-after (`wc -w` prints today's figure).
+`loop-critic` and `steward` read 15,341 words at `1bf8280`, and 7,949 at `676c9bb3e`.
+They were back at 11,774 at `a59b48eed`, so the second cut came with a ceiling:
+`npm run docs:claude` prints the four files' total and fails past it. What only some runs
+need moved beside the skill, to be read when it comes up:
+[`LOOK-WORK.md`](skills/dev-loop/LOOK-WORK.md) and
+[`EMPTY-BACKLOG.md`](skills/work-issue/EMPTY-BACKLOG.md).
 
 ## How it improves itself
 
@@ -287,6 +299,32 @@ it is allowed to select.
   the owner's. Its pull request carries `routine`, so it counts toward
   `work-issue` §2's cap of five.
 
+## Three checks outside the round
+
+Added on 24 December 2026, each for a gap the loop's own rounds leave.
+
+- **Before a commit: [`verify`](skills/verify/SKILL.md).** The table of what to check for
+  which change stood inside `dev-loop`, so a session that did not load `dev-loop` never saw
+  it. Claude Code tells a session to run a project skill of this name right before each
+  commit, docs and tests excepted
+  ([skills docs](https://code.claude.com/docs/en/skills)).
+- **On a new pull request: [`review-pr`](skills/review-pr/SKILL.md).** The last 40 pull
+  requests merged by that day carried no review, and 33 of them came from outside the
+  Routine, where nothing says whether a critic ran. A scheduled task fired by GitHub's
+  `pull_request.opened` reads each one not labelled `automerge`, comments, and decides
+  nothing. It reads once: one opened as a draft, or what is pushed later, waits for the owner
+  to ask. **Every trigger on the task must carry the filter Author equals `gunnargehtab`.** A
+  session that an event starts has the pull request's head checked out and that checkout's
+  hooks run first, so a fork would otherwise run its own code with the owner's access
+  (`docs/threat-model.md`, TM-011). **Its prompt must take the skill from `origin/main`**,
+  because the session may have loaded the head's copy. Nobody can diff a scheduled task, so
+  this is the record of both.
+- **Every week: [`upkeep`](skills/upkeep/SKILL.md).** At least 20 of the first 221 `finding`
+  issues were a document or a comment that disagreed with the code, each met by chance. It
+  reads five documents nobody has touched while the code they name moved, and CI's time
+  against its target. It does not cover a busy document: replayed against ten past findings,
+  `tools/claude-docs/drift.mjs` ranked three, at 4th, 15th and 21st.
+
 ## Related
 
 [`skills/dev-loop/SKILL.md`](skills/dev-loop/SKILL.md) ·
@@ -294,4 +332,7 @@ it is allowed to select.
 [`skills/work-issue/SKILL.md`](skills/work-issue/SKILL.md) ·
 [`skills/steward/SKILL.md`](skills/steward/SKILL.md) ·
 [`skills/roadmap-sync/SKILL.md`](skills/roadmap-sync/SKILL.md) ·
+[`skills/verify/SKILL.md`](skills/verify/SKILL.md) ·
+[`skills/review-pr/SKILL.md`](skills/review-pr/SKILL.md) ·
+[`skills/upkeep/SKILL.md`](skills/upkeep/SKILL.md) ·
 [`VENDORED-SKILLS.md`](VENDORED-SKILLS.md) · `../CLAUDE.md`

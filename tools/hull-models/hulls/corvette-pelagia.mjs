@@ -108,8 +108,8 @@
  *   length, clear of the skin by more than half their depth, with the
  *   dorsal blade between them. The export's were about 11.0, 10.6 and
  *   9.6 m long. Their names and the seven marks' are the export's.
- * - **The seeds are the navy's bone, with every ring and rim** (#2280, in
- *   development). Before that they were membrane (#2033, the owner's pick
+ * - **The seeds are the navy's bone, with every ring and rim**
+ *   (#2280). Before that they were membrane (#2033, the owner's pick
  *   from a sheet of three), and before that `spore_pod` in a near white.
  *   "Dim accent running lights" makes the seven marks the brightest
  *   things on the hull, and eleven seeds in that near white, the only

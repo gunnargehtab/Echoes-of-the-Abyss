@@ -25,11 +25,12 @@
  */
 
 import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import {
   Faction,
+  LIFECYCLE,
   MatchPhase,
   MissionOutcome,
   ObjectiveStatus,
@@ -417,7 +418,7 @@ describe('the shell: what it wires to what', () => {
       // it, so the two halves are wired here and nowhere else: the renderer
       // reports the boxes and this shell renders them. Neither half's own test
       // can see the join — `readouts.test.ts` supplies its own boxes and its
-      // own host, and `rendererSmoke.test.ts` never mounts the shell — which is
+      // own host, and `rendererStrip.test.ts` never mounts the shell — which is
       // exactly what CLAUDE.md says this file is for.
       const controls = world.tree.root.findAll(
         (node) =>
@@ -548,6 +549,37 @@ describe('the shell: what it wires to what', () => {
       } finally {
         await world.unmount();
       }
+    }
+  });
+
+  it('tells the player of a link that stalls, and lets the mix go of the picture (#2242)', async () => {
+    // The socket stays open and says nothing, so no drop is raised here: the
+    // match goes quiet, and the shell has to say so by itself.
+    type Probe = { window: { __audioProbe: () => { contactVoices: number } } };
+    const g = globalThis as unknown as Probe;
+    mock.timers.enable({ apis: ['setInterval'] });
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      await firstGesture(world);
+      world.room.changeState({ phase: MatchPhase.Playing });
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(100), 0));
+      await world.settle();
+      assert.ok(g.window.__audioProbe().contactVoices > 0, 'the premise, voices');
+      assert.equal(shows(world.tree, 'Signal lost'), false);
+
+      for (let s = 0; s < LIFECYCLE.STALL_NOTICE_S; s += 1) mock.timers.tick(1000);
+      await world.settle();
+      assert.ok(shows(world.tree, 'Signal lost'), 'the player is told');
+      assert.equal(g.window.__audioProbe().contactVoices, 0, 'a voice held on');
+
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(112), 1));
+      await world.settle();
+      assert.equal(shows(world.tree, 'Signal lost'), false, 'and told when it is back');
+      assert.ok(g.window.__audioProbe().contactVoices > 0, 'with the water sounding again');
+    } finally {
+      await world.unmount();
+      mock.timers.reset();
     }
   });
 

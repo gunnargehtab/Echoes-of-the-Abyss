@@ -149,15 +149,15 @@ Why each one earns its context:
 
 ### Why no repo-authored skill is user-invoked (#1921)
 
-The thirteen repo-authored descriptions cost 645 words a session. Eleven of them a
+The sixteen repo-authored descriptions cost 754 words a session. Twelve of them a
 session reaches on its own, sent by another skill, an agent or a `CLAUDE.md`: `dev-loop`
-by `work-issue` §5, `art-direction` by `dev-loop`, its five specialists by
-`art-direction`, `hull-intake` by `dev-loop` and `hull-designer`, `run-game` by
-`dev-loop` and `work-issue` §6, `balance-run` by the root `CLAUDE.md`. `steward` fires
-on a pull request's events. A flag would cut that reach. `work-issue` (60 words) stays
-too: `dev-loop` sends a session to its §7, and `steward` to its §4, §6 and §7. That
-leaves `roadmap-sync` (53), started by nothing but a person or its Routine, and it
-cannot take the flag yet.
+by `work-issue` §5, `verify` by `dev-loop` and by Claude Code itself before a commit,
+`art-direction` by `dev-loop`, its five specialists by `art-direction`, `hull-intake` by
+`verify` and `hull-designer`, `run-game` by `verify` and `work-issue` §6, `balance-run` by
+the root `CLAUDE.md`. `steward` fires on a pull request's events. A flag would cut that
+reach. `work-issue` (59 words) stays too: `dev-loop` sends a session to its §7, and `steward`
+to its §4, §6 and §7. That leaves `roadmap-sync` (51), `review-pr` (36) and `upkeep`
+(39), started by nothing but a person or their Routines, and they cannot take the flag yet.
 
 A session's Skill tool refuses a flagged skill, and its error forbids following the
 file "by other means" (probed with `grill-me` on 26 November 2026). The roadmap Routine's

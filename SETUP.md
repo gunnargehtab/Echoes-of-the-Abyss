@@ -239,8 +239,8 @@ them, so the host never clones this repository or runs a build. Each run ships
 `main`'s head, and only once CI has passed on it, so a CI run that finishes late
 can neither roll the host back nor leave a merge undeployed.
 
-Deploying is **off by default**, as publishing the roadmap is: the repository is
-private and the build is not. The workflow's header lists the switch
+Deploying is **off by default**, as publishing the roadmap is: a merge should not be
+what puts a server on the internet. The workflow's header lists the switch
 (`DEPLOY_PLAYTEST`), the host and SSH settings, and the key secret. Until they
 are set it builds nothing and stays green. `.github/workflows/pages.yml`
 publishes the roadmap site, not the game.

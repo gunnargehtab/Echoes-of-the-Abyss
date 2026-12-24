@@ -13,8 +13,9 @@ npm run test:roadmap
 
 ## The two cuts
 
-The repository is private and a Pages site is not, so one build reads GitHub once and
-writes the page twice:
+The site is for players and the tracker is not, so one build reads GitHub once and writes
+the page twice. The repository was private when that was decided (#1357) and is public now,
+so what the public cut leaves out is engineering notes rather than a secret:
 
 | On the page | Public cut | Private cut |
 | --- | --- | --- |
@@ -90,7 +91,7 @@ neon-noir register of `docs/style-neon-noir.md` under the Mouth lockup from `doc
   lost: the roll opens, the Done filter opens every roll, a search opens the ones that
   match, and the card's count and bar say the number either way. Filter by planned or done,
   search, expand all; `#phase-N` deep-links open the phase. In the private cut, one line
-  above the phases counts the open issues the roadmap has not placed in any row yet, so the
+  above the phases counts the owner's open issues the roadmap has not placed in a row yet, so the
   page never presents the rows as the whole of the work when they are not. It opens to list
   each one by number, title and link, so an issue filed today is on the next build's page
   before anybody writes it a row; the Planned filter and a search reach into that list too.
@@ -190,14 +191,14 @@ Each thing on the page has one owner, and each owner has a check:
 | Each upgrade's state | the GitHub API at build time, for the issue `UPGRADES` names | `pages.yml` rebuilds on issue events; `test/renderStack.test.mjs` fails if a card loses its tag |
 | The render-stack frames | `FRAMES`: Plate V, the Bathyarch Cruiser's portrait, #836's 12° Ventfront frame | `pages.yml` rebuilds when one changes; the test fails if any is missing |
 | The dates each phase ran | issue `created_at` / `closed_at`, at build time | nothing to drift — no date is typed anywhere, and a phase with open rows says *since* rather than guessing an end |
-| Open issues with no row | the GitHub API against the doc | the build log names them, and the private cut counts and lists them; epics and `routine-log` ledgers are not counted, being containers and records rather than missing work. An issue under an epic that has a row counts as placed — the doc gives an epic one row, not one per sub-issue |
-| Closed work with no row | the same, for closed issues | the build log names them and the private cut's "The road so far" counts them, so the record says how much it leaves out; duplicates and issues closed as not planned are not work done |
+| Open issues with no row | the GitHub API against the doc | the build log names them, and the private cut counts and lists them; one filed by anybody but the owner is in the log alone, by number (`docs/threat-model.md`, TM-012); epics and `routine-log` ledgers are not counted, being containers and records rather than missing work. An issue under an epic that has a row counts as placed — the doc gives an epic one row, not one per sub-issue |
+| Closed work with no row | the same, for closed issues | the build log names them and the private cut's "The road so far" counts them, so the record says how much it leaves out; duplicates and issues closed as not planned are not work done, and one filed by anybody but the owner is not counted |
 
 Two things stay on people, and a Routine does most of the first. **A new issue is not a row
 until somebody adds one.** "Sync the roadmap with the tracker" runs the `roadmap-sync` skill
 daily at 05:47 UTC: it places new and recently closed issues in rows, writes their copy, and
 may close, promote or add a phase, all in one pull request. Until that merges, the private
-cut lists every open issue the doc does not place, but only under "not yet placed", never in
+cut lists every open issue of the owner's the doc does not place, but only under "not yet placed", never in
 a phase. The build log names them too, and calls out separately the ones the doc does not
 mention at all, so the list to work through is in the Pages run's log and in the local
 build's output. And **numbers typed into the doc's prose** ("twelve issues are open")
@@ -221,8 +222,8 @@ proxy and needs nothing.
 
 ## Publishing is off by default
 
-The repository is private; a Pages site is not. Merging a workflow should never be the
-thing that decides to make part of a private repository public, so
+The site is the project's public face. Merging a workflow should never be the thing that
+decides to put one up, so
 `.github/workflows/pages.yml` builds both cuts and uploads each as an artifact on every
 relevant change, and **skips the deploy** until someone knowingly turns it on:
 
@@ -243,7 +244,7 @@ the player-facing copy in `lib/content.mjs` (itself transcribed from the design 
 mission and map counts, the dive's depths and the five species it draws (from
 `lib/ocean.mjs`, likewise transcribed), the roster contact sheet, one hull portrait per
 navy, the logo, and the display font. No source, no design bible, and no internal notes.
-Worth re-reading before enabling, because that is the moment it becomes public.
+Worth re-reading before enabling, because that is the moment the page goes live.
 
 **The roster sheet is public on purpose** — decided, so it does not have to be re-argued
 the next time somebody reads this list. The page ships the baked top-down picture and
@@ -257,10 +258,12 @@ what a Bulwark looks like.
 same approved models, rendered: the page ships four frames, one Cruiser per navy, and not the
 other sixteen renders beside them or the scene that made them.
 
-**The render-stack audit is not**, by the owner's decision in #1357. It was public at
-their request when it was added, but it is the one page that names source files, line
-numbers and frame-budget readings: internal notes by this list's own measure. It ships in
-the private cut only, with the three frames it was written around.
+**The render-stack audit is not on the site**, by the owner's decision in #1357. It was
+public at their request when it was added, but it is the one page that names source files,
+line numbers and frame-budget readings: internal notes by this list's own measure. It ships
+in the private cut only, with the three frames it was written around. That keeps it off the
+page and no longer out of sight, now that the repository and its workflow artifacts are
+public.
 
 Gameplay footage and lore are for later; the page's footer says so, and the sections are
 laid out so they can take them.

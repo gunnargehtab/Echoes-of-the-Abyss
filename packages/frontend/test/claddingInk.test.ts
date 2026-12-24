@@ -749,8 +749,8 @@ describe("Block 2b's numbers, as SPEC", () => {
     });
   }
 
-  it("prints the lift under the Commune's sheet, TUNABLE until the owner accepts it", () => {
-    assert.deepEqual(printed("### The Commune's hull finish — in development (#2280)"), [
+  it("prints the lift under the Commune's sheet as the constant holds it", () => {
+    assert.deepEqual(printed("### The Commune's hull finish — SPEC (#2280)"), [
       ['TRIM_SHEET.LIFT.pelagia', TRIM_SHEET.LIFT.pelagia],
     ]);
     // No other navy's sheet takes enough to be given back.
@@ -817,7 +817,7 @@ describe("Block 2b's numbers, as SPEC", () => {
   });
 
   it("prints the Commune's ten finishes, every cladding its models carry", () => {
-    const rows = table("### The Commune's hull finish — in development (#2280)", '| Finish |');
+    const rows = table("### The Commune's hull finish — SPEC (#2280)", '| Finish |');
     const clad = finishes.filter((f) => !f.lamp && f.file.endsWith('-pelagia.glb'));
     assert.deepEqual(
       rows.map(([name]) => name).sort(),

@@ -131,19 +131,19 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    build output, a glob must match something, and an exemption
                    nothing names any more fails — what a link checker cannot
                    see, since prose names a file more often than it links one.
-                   lib/length.mjs holds every CLAUDE.md under 200 lines (#899)
-                   and each authored skill description within 60 words (#1186), as a
-                   session loads those unasked, and each labels.yml description
-                   within GitHub's 100 characters (#1654); lib/agents.mjs fails
-                   an agent pinned to a model no one can spawn. Configs are
+                   lib/length.mjs holds every CLAUDE.md under 200 lines (#899), each authored
+                   skill description within 60 words (#1186), as a session loads those unasked,
+                   the loop's four rule files within one total (#2294), and each labels.yml
+                   description within GitHub's 100 characters (#1654); lib/agents.mjs fails an
+                   agent pinned to a model no one can spawn. Configs are
                    .claude/.markdownlint.json, which extends the root one and
                    turns MD018 off because those files open paragraphs with
                    issue numbers — the root four neither need that nor get it —
                    and .claude/.markdown-link-check.json, which checks relative
                    links only, because a link between two of these files is
-                   the one that goes stale unread. Runs in npm run gates
-                   and in CI's docs job; its own suite is npm run
-                   test:claude-docs.
+                   the one that goes stale unread. Runs in npm run gates and CI's docs
+                   job. drift.mjs is no gate: it ranks for /upkeep the documents nobody
+                   touched while their code moved. The suite is npm run test:claude-docs.
 tools/prose-budget How long a GitHub body is, in the words a person reads —
                    markdown scaffolding, template prompts, fenced evidence and
                    the attribution footer are not reading and do not count.
@@ -165,7 +165,7 @@ tools/roadmap      docs/ROADMAP.md rendered against live GitHub issue state, for
                    all Pages may show, with no issue link, title or count and
                    no audit; --private is everything, --single-file makes it
                    the one page a claude.ai artifact holds, and --drift writes
-                   the issues no row places as JSON, for roadmap-sync. Suite:
+                   the issues no row places as JSON, for roadmap-sync (#n alone from outside). Suite:
                    npm run test:roadmap. pages.yml publishes it, not ci.yml.
 tools/balance      Headless matches, telemetry, and a verdict against every
                    guard-rail the design bible names. run.mjs is a launcher only:
@@ -185,13 +185,13 @@ tools/lib          spawn.mjs, the one way a gate or a hull tool's npm install is
                    one without a shell returns status: null with error set rather
                    than throwing, which made every gate FAIL in 0.0s printing
                    nothing. preflight.mjs is preflight-deps' dependency check (#1828).
-tools/*.mjs        The two scripts that sit at the top of the tree.
-                   gates.mjs is every blocking gate in one pass — see the root
-                   CLAUDE.md's Commands section. preflight-deps.mjs is the install
-                   check that dev, build and test run first, so a stale node_modules
-                   fails at the front door instead of ten seconds into Vite (#301).
-                   Both are plain Node with no dependencies — preflight-deps
-                   because it has to run before anyone has a working install.
+tools/ci-time      read.mjs prints what main's CI runs took, median, 90th percentile and
+                   by job, against the one target in lib/reading.mjs; --check fails past
+                   it. Not a gate: it needs a token. Suite: npm run test:ci-time.
+tools/*.mjs        gates.mjs is every blocking gate in one pass — see the root CLAUDE.md's
+                   Commands section. preflight-deps.mjs is the install check that dev, build
+                   and test run first, so a stale node_modules fails at the front door, not ten
+                   seconds into Vite (#301); plain Node, since it runs before an install.
 ```
 
 Related: `CLAUDE.md` (the root file — the gate list and CI jobs) ·

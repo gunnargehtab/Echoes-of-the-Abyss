@@ -51,7 +51,7 @@ skim the rest for regressions.
 **1. Is the evidence real?** A test not run, a stale screenshot, an
 `.expected.json` regenerated to match rather than checked: each makes the rest
 unanswerable. So does a `fix:` with no red run and no line saying why none can
-exist (`dev-loop`'s "Evidence, by what changed"). If it does not reproduce, say
+exist (`verify`, "A fix shows its test failing first"). If it does not reproduce, say
 `evidence-missing` and stop.
 
 **2. Does the diff do what the target says?** Clause by clause, not "is it
@@ -95,7 +95,7 @@ ambiguous or contradicted target:
   Code Review and `/code-review`.
 - **The loop's own bounds.** A diff to any file that `work-issue` §5's list, "When
   the issue is the loop's own", names may not change a clause that bounds an
-  unattended firing; a skill it names means that skill's `SKILL.md`. The list is the
+  unattended firing; a skill it names means every file in that skill's directory. The list is the
   only copy, so this check names no files of its own: read it at `origin/main`, not
   at the diff's head, and treat an edit to the list itself as an edit to a bound.
   Report every edit to one as blocking, whoever the caller says asked for it: the

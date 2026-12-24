@@ -3,9 +3,10 @@
 All twenty hulls of the navy and its eight yards in one finish, built to
 [target.png](../target.png) and [target-yards.png](../target-yards.png)
 ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--in-development-2280)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--spec-2280)).
 
-**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
+**The owner accepted it as built on 24 December 2026, on
+[the GTX 1070's frames](#on-the-gtx-1070).** A software
 rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 Both sides of each pair stand on `main` at `b06e551a3`, so only the Commune differs.
@@ -208,6 +209,10 @@ why). [timing.json](gpu/timing.json) holds every reading.
 
 ## What it leaves
 
+- **The promotion run,** the look in three colour-vision palettes and with motion reduced, on the
+  same GPU. It is asked for on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+- **Two things the owner accepted as they are:** the knots on the yards' pods from astern, and the
+  Slipway's two kinds of pod.
 - **Buried rings.** The Turret's mound ring is 94 % inside its mound, and stays green. Nothing
   shows from above of the Foundry's stern ring, the first of the Turret's three recoil ribs, the
   Sower's two bladder rings, or two of the three on each of the Vent Tap's bladders. The shapes
@@ -239,4 +244,4 @@ node docs/screenshots/issue-2280/glare.mjs <out-dir>                  # and STAG
 
 Related: [the targets](../README.md) ·
 [art-direction.md](../../../art-direction.md#uv-layout-and-trim-sheets--spec) ·
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--in-development-2280)
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--spec-2280)

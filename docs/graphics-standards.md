@@ -369,7 +369,7 @@ The gate has **two rules**:
   track joins its template's instanced batch (`rosterBatches.ts`), so tracks of one kind
   and faction cost one draw per material together, and nothing below Track, no ghost, no
   ordnance and no animal is handed over (#1531, #1539).
-  `packages/frontend/test/rendererSmoke.test.ts` asserts the canned scene holds exactly
+  `packages/frontend/test/rendererConnView.test.ts` asserts the canned scene holds exactly
   its live tracks, and that a ghosted or classified one leaves it.
 
 The future [free-water study](free-water-slice.md) §5 licenses public decorative
@@ -384,7 +384,7 @@ draws one, is drawn only while the track is live —
 claims a present tense the Echo Layer never granted ([ui-ux.md](ui-ux.md) §4). Once a hull
 or structure track ghosts the world view draws nothing for it, and no flat outline rings a
 track live or ghosted (#1993): a 2D stroke reads off the model it rings at a low camera.
-`rendererSmoke.test.ts` asserts both.
+`rendererConnView.test.ts` asserts both.
 
 ### 6. Performance: one world scene, on measured budgets
 
@@ -803,10 +803,10 @@ hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as
 uploads them with their mipmaps, once the navy's models have loaded at High. The
 Directorate's is one at 512² for both its shells, **1.33 MiB** (#2248). It
 adds three taps a clad fragment, and the paler vein the Commune's skin draws is read off the
-same three (#2280, in development). They are read against the 8 ms on the named GPU: the
+same three (#2280). They are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
 ([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). Its lapped shapes
-(#2248 step 2, in development) cost nothing that shows over the runs' spread, and leave the
+(#2248 step 2) cost nothing that shows over the runs' spread, and leave the
 dearest there ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)).
 
 An own model's cladding in the world pass
@@ -823,7 +823,7 @@ whose alloy and crystal share no vertex, and a few sums a fragment. Both add no 
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
 ([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
 
-The Commune's finish, hulls and yards (#2280, in development), costs nothing that shows over the
+The Commune's finish, hulls and yards (#2280), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
 ([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
 
@@ -1060,7 +1060,8 @@ player reads and projects no mark, and only the world pass's light asks it.
 The gates above are reviewed by looking at the picture, because most of them are claims
 about the picture. Two things are not: whether the renderers *boot*, and whether a frame
 costs what it costs. Those are now held by a headless smoke test in the ordinary suite
-(`packages/frontend/test/rendererSmoke.test.ts`), which builds both painters against a
+(`packages/frontend/test/rendererSmoke.test.ts` and the `renderer*.test.ts` files it was
+split into), which builds both painters against a
 canned match — a snapshot with contacts at every tier, a building under construction, a
 hull below its Pressure Rating, hazards in three phases — and runs frames against them.
 

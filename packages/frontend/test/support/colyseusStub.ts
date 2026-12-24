@@ -14,6 +14,7 @@
  * on the wire, and `emit` is the server putting something on it.
  */
 
+import { CloseCode } from '@colyseus/sdk';
 import type { LobbyCallbacksFactory } from '../../src/net/GameClient.ts';
 
 /** One message this client would have sent to the server. */
@@ -222,6 +223,20 @@ export class StubRoom {
   /** Every `send` this room received, oldest first. */
   readonly sent: SentMessage[] = [];
   left = false;
+  /** Every code the client closed this room's socket with, oldest first. */
+  readonly closes: Array<number | undefined> = [];
+
+  /**
+   * The socket under the room. Closed with `MAY_TRY_RECONNECT` the SDK's own
+   * announces the drop at once, before the close has gone anywhere, and starts
+   * its retries: that is what lets a client let go of a link that is stalled.
+   */
+  readonly connection = {
+    close: (code?: number): void => {
+      this.closes.push(code);
+      if (code === CloseCode.MAY_TRY_RECONNECT) this.drop();
+    },
+  };
 
   private readonly messageHandlers = new Map<string, Listener>();
   private readonly stateHandlers: Listener[] = [];

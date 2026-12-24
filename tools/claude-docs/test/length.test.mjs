@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import {
   CLAUDE_MD_LINE_LIMIT,
   LABEL_DESCRIPTION_CHAR_LIMIT,
+  LOOP_RULES,
   SKILL_DESCRIPTION_WORD_LIMIT,
   labelDescriptions,
   lineCount,
+  loopRules,
   overlongClaudeFiles,
   overlongLabelDescriptions,
   overlongSkillDescriptions,
@@ -150,4 +152,15 @@ test('the character limit is inclusive and counts code points', () => {
     { name: 'over', chars: LABEL_DESCRIPTION_CHAR_LIMIT + 1 },
     { name: 'folded', chars: null },
   ]);
+});
+
+test("the loop's rule files are counted together, and nothing beside them is", () => {
+  const docs = LOOP_RULES.map((file) => ({ file, text: words(10) }));
+  const beside = { file: '.claude/skills/dev-loop/LOOK-WORK.md', text: words(500) };
+  assert.deepEqual(loopRules([...docs, beside]), { words: 40, missing: [] });
+});
+
+test('a loop rule file that moved is named, not quietly left out of the total', () => {
+  const docs = LOOP_RULES.slice(1).map((file) => ({ file, text: words(10) }));
+  assert.deepEqual(loopRules(docs).missing, [LOOP_RULES[0]]);
 });
