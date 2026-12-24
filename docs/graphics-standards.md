@@ -369,7 +369,7 @@ The gate has **two rules**:
   track joins its template's instanced batch (`rosterBatches.ts`), so tracks of one kind
   and faction cost one draw per material together, and nothing below Track, no ghost, no
   ordnance and no animal is handed over (#1531, #1539).
-  `packages/frontend/test/rendererSmoke.test.ts` asserts the canned scene holds exactly
+  `packages/frontend/test/rendererConnView.test.ts` asserts the canned scene holds exactly
   its live tracks, and that a ghosted or classified one leaves it.
 
 The future [free-water study](free-water-slice.md) §5 licenses public decorative
@@ -384,7 +384,7 @@ draws one, is drawn only while the track is live —
 claims a present tense the Echo Layer never granted ([ui-ux.md](ui-ux.md) §4). Once a hull
 or structure track ghosts the world view draws nothing for it, and no flat outline rings a
 track live or ghosted (#1993): a 2D stroke reads off the model it rings at a low camera.
-`rendererSmoke.test.ts` asserts both.
+`rendererConnView.test.ts` asserts both.
 
 ### 6. Performance: one world scene, on measured budgets
 
@@ -1060,7 +1060,8 @@ player reads and projects no mark, and only the world pass's light asks it.
 The gates above are reviewed by looking at the picture, because most of them are claims
 about the picture. Two things are not: whether the renderers *boot*, and whether a frame
 costs what it costs. Those are now held by a headless smoke test in the ordinary suite
-(`packages/frontend/test/rendererSmoke.test.ts`), which builds both painters against a
+(`packages/frontend/test/rendererSmoke.test.ts` and the `renderer*.test.ts` files it was
+split into), which builds both painters against a
 canned match — a snapshot with contacts at every tier, a building under construction, a
 hull below its Pressure Rating, hazards in three phases — and runs frames against them.
 

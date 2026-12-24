@@ -17,7 +17,7 @@ epic gets one row; its sub-issues do not.
 This document is also what the roadmap site renders (`tools/roadmap/build.mjs`). The site
 reads the phase tables, asks GitHub whether each issue is open, and draws that — so a table
 row is a claim that the work is tracked, not a claim that it is live. The tracker is what
-says which, and the site asks it on every build. The site also counts the open issues this
+says which, and the site asks it on every build. The site also counts the owner's open issues this
 document places in no table. A daily Routine places them, and may close, promote or add a
 phase; its pull request is how the rows below change unattended. The site shows the
 roster contact sheet `tools/hull-maps` bakes with the sprite maps, and dates every
@@ -138,7 +138,7 @@ What *is* done is substantial, and all of it stands:
 
 The engineering around it is in good order — server-authoritative hidden information,
 deterministic replays with a state hash, a benchmarked Echo pass, a test suite past 1,900
-cases, and a green CI in about two minutes. The audit's headline was that the discipline is
+cases, and a green CI. The audit's headline was that the discipline is
 production-grade and the *game* around the core mechanic is still a prototype: a six-hull
 roster shared across factions, no pathfinding, no competitive mode, matches that do not end,
 and nothing about shipping in place. Phase 10 was that list, Phases 11 to 14 worked

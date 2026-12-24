@@ -146,8 +146,8 @@ its numbers in digits with units, and nothing shown carries Markdown or a `§` (
 A ruleset on `main`, set in GitHub and not in this tree, requires a pull request and five checks
 by name: `build`, `test (shard 1)`, `test (shard 2)`, `docs` and `automerge-guard` (#2198). It
 also refuses a force-push to `main` or its deletion. A job skipped by its own `if` counts as
-passed, so `build` asserts the results of `checks` and `models` itself, and `automerge-guard`
-passes a pull request without the label. Each workflow's header says what it does.
+passed, so `build` asserts the results of `checks`, `models` and every `test` shard itself, and
+`automerge-guard` passes a pull request without the label. Each workflow's header says what it does.
 
 ## Contributing
 
