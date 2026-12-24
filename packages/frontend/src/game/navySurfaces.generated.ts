@@ -99,5 +99,6 @@ export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdg
   hadron: {
     satin_alloy: { halfM: 0.18, lift: 1.7, deg: 25 },
     satin_crystal: { halfM: 0.14, lift: 2.2, deg: 25 },
+    satin_table: { halfM: 0.14, lift: 2.2, deg: 25 },
   },
 };

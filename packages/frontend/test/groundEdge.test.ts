@@ -228,10 +228,16 @@ describe('where a ground edge runs', () => {
 });
 
 describe('who wears an edge', () => {
-  it("is the Knights' two hull finishes, ground, and the Consortium's three plates, worn", () => {
+  it("is the Knights' three hull finishes, ground, and the Consortium's three plates, worn", () => {
     assert.deepEqual(Object.keys(NAVY_EDGES).sort(), ['bathyarch', 'hadron']);
-    assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), ['satin_alloy', 'satin_crystal']);
-    // Its painted gear has none: what wears off a hook is on the sheet, chip by chip.
+    assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), [
+      'satin_alloy',
+      'satin_crystal',
+      'satin_table',
+    ]);
+    // The ring round a cut stone's table is the crystal's own line (#2272).
+    assert.deepEqual(navyEdge('hadron', 'satin_table'), navyEdge('hadron', 'satin_crystal'));
+    // The Consortium's painted gear has none: what wears off a hook is on the sheet, chip by chip.
     const plates = ['hull_black', 'iron_grey', 'oxide_rust'];
     assert.deepEqual(Object.keys(NAVY_EDGES.bathyarch!).sort(), plates);
     for (const { lift, worn } of Object.values(NAVY_EDGES.hadron!))
@@ -243,12 +249,12 @@ describe('who wears an edge', () => {
     assert.equal(navyEdge('pelagia', 'chitin_hull'), null);
   });
 
-  it('is a hull at High: its alloy and its crystal, no lamp, no other finish, and Low untouched', async () => {
+  it('is a hull at High: its alloy, crystal and stone tables, no lamp, no other finish, and Low untouched', async () => {
     const key = { unit: UnitKind.Clarion, faction: Faction.Hadron };
     const [low, high] = [await template(key, false), await template(key, true)];
     assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
     const worn = high.filter((mesh) => mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE));
-    assert.deepEqual(worn.map(named).sort(), ['satin_alloy', 'satin_crystal']);
+    assert.deepEqual(worn.map(named).sort(), ['satin_alloy', 'satin_crystal', 'satin_table']);
     high.forEach((mesh, i) => {
       const material = mesh.material as MeshStandardMaterial;
       const edged = worn.includes(mesh);

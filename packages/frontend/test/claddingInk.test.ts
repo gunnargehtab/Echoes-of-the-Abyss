@@ -498,13 +498,14 @@ describe('the approved models against Block 2b', () => {
     // Block 2b's 0.70 row, palest first, each name at one value (rule 3).
     const inked = new Map<string, number>();
     for (const f of finishes) if (!f.lamp && f.authored < PALE_TO) inked.set(f.name, f.authored);
-    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8);
+    const palest = [...inked].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 9);
     assert.deepEqual(
       palest.map(([name, authored]) => `${name} ${authored.toFixed(3)}`),
       [
         'growth_ridge 0.539',
         'spore_pod 0.539',
         'hazard_amber 0.510',
+        'satin_table 0.469',
         'horn_pale 0.337',
         'algae_membrane 0.290',
         'alloy_dim 0.277',
@@ -563,14 +564,17 @@ describe('the approved models against Block 2b', () => {
         'trench_black 0.590 0.66',
         'dark_steel 0.607 0.68',
         'satin_steel 0.607 0.68',
+        'satin_table 0.619 0.69',
       ]
     );
     // The three pale ones wear 0.20 by value, the lesser share.
     for (const f of rows.filter((f) => f.authored >= PALE_TO))
       assert.ok(Math.abs(inkShare(f.authored, f.saturation) - 0.2) < 1e-12, f.name);
-    // The rows on the ease are dark: 0.026 linear luminance or under.
+    // The rows on the ease are dark, 0.026 linear luminance or under, but for a cut stone's
+    // table (#2272), whose share the ease moves by 0.01.
     for (const f of rows.filter((f) => f.saturation > GREY_TO && f.authored < PALE_TO))
-      assert.ok(f.authored <= 0.0265, `${f.name} at ${f.authored}`);
+      if (f.name === 'satin_table') assert.ok(inkShare(0, f.saturation) > INK_SHARE - 0.012);
+      else assert.ok(f.authored <= 0.0265, `${f.name} at ${f.authored}`);
   });
 
   it("greys no lamp's base and no colour: the rest start at 0.699", () => {
@@ -764,12 +768,30 @@ describe("Block 2b's numbers, as SPEC", () => {
 
   it("prints the Knights' five hull finishes and their twins as the models carry them", () => {
     const rows = table("### The Knights' hull finish — SPEC (#2255)", '| On a hull |');
-    const satin = finishes.filter((f) => f.name.startsWith('satin_')).map((f) => f.name);
-    assert.deepEqual(rows.map(([name]) => name).sort(), [...new Set(satin)].sort());
+    // The sixth is a cut stone's table: no structure has one, and its own section prints it.
+    const satin = new Set(finishes.map((f) => f.name).filter((name) => name.startsWith('satin_')));
+    assert.ok(satin.delete('satin_table'));
+    assert.deepEqual(rows.map(([name]) => name).sort(), [...satin].sort());
     for (const [name, polish, twin] of rows) {
       assert.deepEqual(worn('hadron', name!), [polish], name);
       const [, polished, at] = twin!.match(/^(\w+) (.+)$/)!;
       assert.deepEqual(worn('hadron', polished!), [at], polished);
+    }
+  });
+
+  it("prints a cut stone's table as the hulls that wear it carry it (#2272)", () => {
+    const from = doc.indexOf("### The Knights' cut — in development (#2272)");
+    const cut = doc.slice(from, doc.indexOf('\n### ', from + 1)).replace(/\s+/g, ' ');
+    const said = cut.match(
+      /`satin_table`: the crystal-glow hex .* at metalness ([\d.]+) and roughness ([\d.]+)\./
+    );
+    assert.ok(said, 'the section no longer says how the table is finished');
+    assert.deepEqual(worn('hadron', 'satin_table'), [`${said[1]}, ${said[2]}`]);
+    // The token's hex, and no light: the glow is a lamp's alone (gate 3).
+    const { r, g, b } = new Color('#C9A6FF');
+    for (const f of finishes.filter((f) => f.name === 'satin_table')) {
+      assert.equal(f.lamp, false, f.file);
+      assert.ok(Math.abs(f.authored - linearLuminance(r, g, b)) < 1e-3, f.file);
     }
   });
 
