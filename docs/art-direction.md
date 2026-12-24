@@ -193,6 +193,10 @@ numbers are SPEC too, but for two limits no frame shows. **Long ridges among the
 cracked vent floors** ([#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247))
 were accepted on 23 December 2026, on the named GPU's frames of
 [issue-2247](screenshots/issue-2247/README.md#the-frames), and their numbers are SPEC too.
+**The Directorate's and the Knights' hull finishes**
+([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248),
+[#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)) were accepted the same day, at
+both qualities, with the surface each wears at High ([A navy's surface](#a-navys-surface)).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -630,13 +634,13 @@ tiles.
   `packages/frontend/test/navySurface.test.ts` holds that.
 - **A hull that brings a surface of its own keeps it.** A material with a normal map in
   its file wears no second one over it.
-- **A pattern that leans is turned over to port.** *In development
-  ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)).* Read by
-  place alone, a line raked aft going out to starboard rakes forward going out to port, and
+- **A pattern that leans is turned over to port.** *Accepted on 23 December
+  2026 with the Knights' hulls ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)).* Read
+  by place alone, a line raked aft going out to starboard rakes forward going out to port, and
   the Knights are exact mirrors by law ([factions.md](factions.md#silhouette-law)). A row
   that says `mirror` is read at one place on both sides of the keel, and port turns the
   slope round. It costs no tap.
-- **A ground edge runs along a hull's own creases.** *In development (#2255).* A blade is
+- **A ground edge runs along a hull's own creases.** *Accepted with it (#2255).* A blade is
   known by its edge, and a matte plate has none: a facet is one flat tone until the next
   begins. So a navy's table may name `edges`, and a material named there carries a thin line
   of its own ink, raised, along each convex crease. The crease is geometry, and the High
@@ -645,9 +649,10 @@ tiles.
   6 cm deep takes none. It multiplies the ink, so hue stays the faction's (gate 4). It is lit
   as the plate is and emits nothing, so it goes dark where the plate does (gate 3).
 
-*The Knights' surface is in development (#2255;
-[issue-2255](screenshots/issue-2255/README.md)), and its numbers are TUNABLE until the
-owner accepts the hulls that wear it.* The navy's one division of a surface is "fine ceramic
+*The Knights' surface was accepted on 23 December 2026, by the owner, on the named GPU's
+frames of the hulls that wear it (#2255;
+[issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).* The
+navy's one division of a surface is "fine ceramic
 panelling over the whole hull, seams tight" ([asset-prompts-3d.md](asset-prompts-3d.md), the
 Responsory's block). So `satin_alloy` is laid in flat plates nine, six and three metres wide
 by turns, swept a metre aft for each metre out. Each rises 2.2 cm a metre to a lip at its
@@ -655,7 +660,7 @@ after edge, and a brushed grain runs along the keel. The edge runs 18 cm either 
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
 The structures wear neither, and the finish under both moves Low as well
-([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--in-development-2255)).
+([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)).
 
 The Commune's four are the fields #1802 baked, said as tiles. `chitin_hull` is a leaf's
 venation over growth lines: a midrib, laterals trailing aft from it, and a net of
@@ -679,10 +684,10 @@ for "growth rings and living bioluminescent veins"
 ([asset-prompts-3d.md](asset-prompts-3d.md)); these veins are relief and emit nothing.
 Their heights are in the table, in metres.
 
-*The Directorate's is in development
+*The Directorate's was accepted the same day, the same way
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248);
-[issue-2248](screenshots/issue-2248/README.md)), and its table's numbers are TUNABLE until
-the owner accepts the hulls that wear it.* It is a beetle's wing-case, the insect half of a
+[issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)).* It
+is a beetle's wing-case, the insect half of a
 block that asks for "insectoid, segmented crustacean forms": four low ribs a tile along the
 keel, the ground between two of them scored once down its middle, and a rank of pits either
 side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
@@ -690,7 +695,26 @@ one of a rank a rib's pitch apart, no taller than the next, so a flank shows rib
 axis as it does above and below it. One image serves both of the hulls' shells, `shell_violet` and
 `shell_black`, which are one skin in two colours. The structures wear none, and the finish it
 is worn with moves both qualities
-([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
+
+The numbers that draw these two are SPEC, accepted with the hulls. A row is a material's in its
+navy's `SURFACE` (`tools/hull-models/factions/`), and `tools/hull-models/test/surface.test.mjs`
+holds the two together. What the table leaves out, the drift, the mottle and the brushed
+grain's cells, is TUNABLE.
+
+| Material | What | Keys | Value |
+| --- | --- | --- | --- |
+| `shell_violet` | Ribs along the keel, a tile of 16 m | `ribs` | 4 |
+| `shell_violet` | A rib's height and half-width, metres | `ribM`, `ribHalfM` | 0.085, 0.6 |
+| `shell_violet` | The depth and half-width of the score between two, metres | `scoreM`, `scoreHalfM` | 0.035, 0.22 |
+| `shell_violet` | Pits a rank, a tile | `pits` | 9 |
+| `shell_violet` | A pit's depth and half-width, metres | `pitM`, `pitHalfM` | 0.03, 0.3 |
+| `satin_alloy` | Widths of the plates by turns, metres | `widths` | 9, 6, 3 |
+| `satin_alloy` | Sweep aft, metres a metre out | `rake` | 1 |
+| `satin_alloy` | Rise of a plate, metres a metre, and the width of its lip, metres | `rise`, `lipM` | 0.022, 0.4 |
+| `satin_alloy` | Half-width of its ground edge, metres, and its ink's multiple | `edge halfM`, `lift` | 0.18, 1.7 |
+| `satin_crystal` | The same | `edge halfM`, `lift` | 0.14, 2.2 |
+| `satin_alloy` and `satin_crystal` | Angle over which a crease takes the edge, degrees | `edge deg` | 25 |
 
 How far the client leans them is SPEC, promoted on 19 November 2026 with the owner's
 acceptance, at the values the accepted frames were taken with.
@@ -3485,7 +3509,7 @@ does not prove this navy was measured. No GPU-time or motion pass is claimed her
 
 The Knights' sheet ([#1109](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1109))
 keeps the layout machinery and takes a third draw mode, `facet`, for a navy whose Block 2 brief
-is polished pale alloy and mirror facets and whose Responsory block is "fine ceramic panelling
+was polished pale alloy and mirror facets when it was drawn and whose Responsory block is "fine ceramic panelling
 over the whole hull, seams tight ... no rivet": an aligned grid with no stagger, lap, rivet,
 grime or ramp. Panels are **4.5 m** by **4 m**, two a **9 m** wrap — the facet rule's own grain
 (Block 2c cuts a mirror facet at a 3 m chord), and the half metre over four is parity: a round
@@ -3519,7 +3543,7 @@ violet stone and a dark seam are not panelling, so both are laid out and left ba
 lamps are never tagged. The Responsory is the first hull, the owner's choice: its 48 parts lay
 **584** faces flat and **572** unrolled — 856 on the one-strake band, 120 on two, 40 on four,
 140 on eight — split **138** vertices (140 since #1375) and tag two materials, `shadow_indigo` and `pale_alloy`
-(`satin_indigo` and `satin_alloy` since #2255, in development, with 32 triangles more where a
+(`satin_indigo` and `satin_alloy` since #2255, with 32 triangles more where a
 plate steps in under its edge).
 `responsory-hadron.glb` goes from **104,480 to 110,156 bytes** (zlib's default gzip 13,098 to
 15,676, as `tools/render-stack/audit.mjs` measures) with
@@ -4078,7 +4102,7 @@ Each faction has a full visual identity sheet (silhouette language, materials, p
 | Bathyarch Consortium | Boxy, riveted, over-engineered rectangles and cylinders | `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black | Heavy, slow, angular — visibly patchworked repairs |
 | Pelagia Commune | Organic, curved, asymmetric in detail — leaves, seed-pods, swimming things | `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll | Sleek, stealthy — bioluminescence pulses with unit health |
 | Abyssal Directorate | Spiked, insectoid, chitinous — crustacean, segmented, many-limbed | `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson | Grown yet disciplined — organic forms in rigid formation |
-| Hadron Knights | Symmetrical, blade-like, crystalline — instruments and blades | `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow | Elite, precise, mirror-finish — the only faction whose symmetry is exact |
+| Hadron Knights | Symmetrical, blade-like, crystalline — instruments and blades | `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow | Elite, precise, ground to an edge — the only faction whose symmetry is exact |
 
 This is the standard palette. Three substitutions ship beside it — deuteranopia, protanopia and tritanopia ([ui-ux.md](ui-ux.md) §11) — and their faction rows are tabled in [style-neon-noir.md](style-neon-noir.md). They replace hue only: the shape language, the [silhouette law](factions.md#silhouette-law) and the faction glyphs above are what identity actually rests on, which is why the hue is free to move.
 

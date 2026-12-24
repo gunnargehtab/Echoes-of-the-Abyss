@@ -79,7 +79,7 @@ export const NAVIES = {
     name: 'Hadron Knights',
     faction: 'Hadron',
     accent: '#C9A6FF',
-    // "Razor-thin constant lines, mirror speculars" — the one navy whose
+    // "Razor-thin constant lines, pale ground edges" — the one navy whose
     // light never flickers, in the one biome that answers it.
     water: '#07070F',
     biome: 'Resonance Field',

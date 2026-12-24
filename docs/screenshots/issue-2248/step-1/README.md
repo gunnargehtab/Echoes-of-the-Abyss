@@ -3,10 +3,11 @@
 All fourteen hulls of the navy in one finish, built to
 [target-finish.png](../target-finish.png)
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 Their shapes are step 2.
 
-**[The GTX 1070's frames](#on-the-gtx-1070) are the ones offered for acceptance.** A software
+**The owner accepted it as built on 23 December 2026, on
+[the GTX 1070's frames](#on-the-gtx-1070).** A software
 rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 ## Beside the target
@@ -126,6 +127,31 @@ Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. G
 spread elsewhere. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs)
 says why). [timing.json](gpu/timing.json) holds every reading.
 
+## The promotion run
+
+Taken 24 December 2026 on the same GPU, once the look was accepted, at `57d310c3`, which draws
+the hulls as `d31d9dfeb` did. One page holds one match, so each frame is read against its own.
+
+![The roster in the standard palette, deuteranopia, protanopia and tritanopia](promotion/palettes.jpg)
+
+Left to right: the standard palette, deuteranopia, protanopia, tritanopia.
+
+- **The palettes.** The shell stays dark and the points of light stay the brightest thing on it
+  in all three. In deuteranopia and protanopia the navy's red is a warm grey with amber lights.
+  Tritanopia keeps the red. The ribs and the pale edge are light and shade, and hold in each.
+- **Reduced motion.** Two shots 20 s apart with the snow off: held, no pixel moves by more than
+  2 of 255. With motion on, 14.23 % do.
+- **Each part of the relief shows.** It was taken off alone and the four hulls drawn
+  again from above. Two takes of the build differ by 0.00 %.
+
+| Taken off | Pixels moved by more than 2 of 255 |
+| --- | --- |
+| The ribs | 6.24 % |
+| The scores | 2.52 % |
+| The pits | 1.36 % |
+
+[promotion.sh](../../issue-2255/step-1/promotion/promotion.sh) takes this navy's in 2 minutes.
+
 ## What it leaves for step 2
 
 The shapes are as they were, and the pale edge shows where a lip was already short or broken.
@@ -139,7 +165,7 @@ Each figure is the plan the lip shows from above.
 - **Broken ones.** The Harvester's second and third show either side of its cargo, and the
   Precentor's second as two scraps beside its dome.
 - **Panels.** The Submersible and the Verger stand past the navy's 1 to 3 m, at 3.45 and 3.60
-  ([asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--in-development-2248)).
+  ([asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 - **The Thurible's starboard claw.** The root of one finger pokes through the hand.
 
 ## Taking the frames

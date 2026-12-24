@@ -2,8 +2,9 @@
  * The Hadron Knights — the Order's shape language.
  *
  * "Precise bilateral symmetry (the only faction with it); blade-like,
- * crystalline silhouettes — instruments and blades. Polished pale alloy with
- * violet resonance crystal, mirror facets" (docs/asset-prompts-3d.md, Block 2).
+ * crystalline silhouettes — instruments and blades. Pale alloy with violet
+ * resonance crystal, cut in flat facets": matte on a hull, polished on a
+ * structure (docs/asset-prompts-3d.md, Block 2).
  *
  * The vocabulary is read off the Clarion, which is the approved model every
  * later Order hull answers to — its own node names are the parts list, and its
@@ -181,7 +182,7 @@ export const ink = {
    */
   crystalSeamUnlit: () => clad('crystal_seam_unlit', hex('#1A1030'), 0, 0.4),
 
-  // --- The hulls' own (#2255, in development until the owner accepts it).
+  // --- The hulls' own (#2255), SPEC: Block 2b's "The Knights' hull finish".
   /**
    * The navy's alloy, matte. `pale_alloy` is a near mirror, and the water gives
    * a mirror nothing to show: a plate sat flat violet, or showed one of the
@@ -404,8 +405,8 @@ export const TRIM = {
 };
 
 /**
- * What an Order hull's cladding wears at High (#2255, in development until the
- * owner accepts it; docs/art-direction.md "A navy's surface").
+ * What an Order hull's cladding wears at High (#2255; docs/art-direction.md "A
+ * navy's surface", whose table's numbers are SPEC and the rest TUNABLE).
  *
  * The alloy is laid in plates swept aft from the keel, nine, six and three
  * metres wide by turns, each a hand proud at its after lip: "fine ceramic
