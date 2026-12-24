@@ -544,8 +544,10 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §2 (#2219): a refusal is never shortened, and it ends on the
    * screen. Over every reason a mission greys a key with, in each navy's dress,
    * at 1,280 px and each UI scale, with the mission log up and without it, beside
-   * the readout at the widest it stands at rest, `· UNDER`. The runner sets every
-   * face at one width; `HINT_ROWS_MAX` was read off the real ones in Chromium.
+   * the readout at the widest it stands at rest, `· UNDER`, and with no log beside
+   * the longest preview Alt shows. That preview and a log together leave a refusal
+   * no room, which §2 says. The runner sets every face at one width;
+   * `HINT_ROWS_MAX` was read off the real ones in Chromium.
    */
   it('ends every mission refusal on the screen, at every scale on 1,280 px', async () => {
     const reasons = [
@@ -558,6 +560,11 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       readoutCapsule: { x: number; y: number; w: number; h: number };
       ribbonReadout: Text;
       shallowsLegend: Text[];
+      previewPing: boolean;
+      pointerOverWater: boolean;
+      clickPreview(): unknown;
+      drawHintLine(): void;
+      drawShallowsLegend(): void;
       refuse(reason: string): void;
     };
     let wrapped = 0;
@@ -572,6 +579,17 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.match(chart.ribbonReadout.text, /UNDER$/, 'the premise: the widest at rest');
       const label = chart.selectionLabel;
       const height = 1376;
+      mock.method(chart, 'clickPreview', () => ({
+        depthM: 2600,
+        seconds: 0,
+        dives: false,
+        breaksSilence: true,
+        level: false,
+        crushes: true,
+        follows: false,
+        stopsShort: false,
+      }));
+      chart.pointerOverWater = true;
       try {
         world.app.resize(1280, height);
         for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
@@ -596,12 +614,22 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
             width: b.w * scale,
             height: b.h * scale,
           });
-          for (const up of [false, true]) {
+          for (const [up, preview] of [
+            [false, false],
+            [true, false],
+            [false, true],
+          ] as const) {
             world.chart.setPanelRects([orders, ...(up ? [log] : [])].map(px));
+            chart.previewPing = preview;
+            world.frame(1);
+            assert.match(chart.ribbonReadout.text, preview ? /SILENCE · CRUSH$/ : /UNDER$/);
             for (const reason of reasons) {
+              // The two passes a refusal moves, over the frame already drawn.
               chart.refuse(reason);
-              world.frame(1);
-              const at = `${faction} at ${scale}, ${up ? 'a' : 'no'} log: ${reason}`;
+              chart.drawHintLine();
+              chart.drawShallowsLegend();
+              const beside = `${up ? 'a' : 'no'} log, ${chart.ribbonReadout.text}`;
+              const at = `${faction} at ${scale}, ${beside}: ${reason}`;
               assert.equal(label.text.split('\n').join(' '), reason, `${at}: whole`);
               assert.ok(label.x + label.width <= 1280 / scale, `${at}: off the screen`);
               if (!label.text.includes('\n')) continue;

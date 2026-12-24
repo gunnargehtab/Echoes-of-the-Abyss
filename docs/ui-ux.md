@@ -98,12 +98,14 @@ further, since a preview at 20 px runs it to about 380 to 420 by navy. The line 
 fits, as the bare
 line does, so a prompt leads with what the next click does, and the attack-move's ends
 with the count of hulls it moves; a line that still does not fit, a long refusal having
-no clause to drop, stands bare rather than on the capsule's band. Bare, a refusal or a
-prompt longer than its row wraps at a word onto rows above it, never shortened: up to four
-rows in all, which stop under the orders panel's cap, each ending short of any floating
-panel beside it (#2219). Where four rows cannot hold it, it stays one line and runs off the
-screen: at 200% on 1,280 px while a held Alt widens the readout, and under a mission log that
-takes a narrow window's whole width. The owner took both
+no clause to drop, stands bare rather than on the capsule's band. Bare, a refusal, or a
+prompt down to its last clause, still longer than its row wraps at a word onto rows above it,
+no word of it dropped: up to four rows in all, which stop under the orders panel's cap, each
+ending short of any floating panel beside it (#2219). Where four rows cannot hold it, it
+stays one line and runs off the screen. On 1,280 px that takes a mission log and one of the
+longer previews of a held Alt together, `DIVE · BREAKS SILENCE` or one that adds `· CRUSH` or
+`· PR EDGE`, at 150% and over, and letting go of Alt wraps it; and a mission log that takes a
+narrow window's whole width leaves it no row to wrap onto. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
 the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
