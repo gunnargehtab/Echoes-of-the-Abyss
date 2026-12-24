@@ -294,14 +294,18 @@ export const ink = {
     lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), 0.4, intensity),
   /**
    * The photophore family's *unlit* finish: `biolight_crimson`'s base, at the
-   * hulls' value, with no emissive and the lamp's own finish (metalness 0,
-   * roughness 0.4). A part the block lights only in a later band is built
+   * hulls' value, with no emissive. A part the block lights only in a later band is built
    * and clad in this, never lit (docs/models-plan.md §3.2, rule 2) — the
    * Verger's bay hatches, which "glow through their hatches while they are
    * occupied" and are dark at rest. One name, one value (asset-prompts-3d.md
    * Block 2b, rule 3); it recolours to near-black under any flag.
+   *
+   * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
+   * and one that is dark showed the key light. At 0.4 the Lure's fan ribs burned
+   * white from 20 degrees off abeam with the rest of the hull in satin, and the
+   * Verger's doors from 40 (#2297).
    */
-  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, 0.4),
+  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, 0.9),
   gulletGlow: (intensity = 1) =>
     lamp('gullet_glow', hex('#E0506A'), hex('#2A0C14'), 0.4, intensity),
   /**
