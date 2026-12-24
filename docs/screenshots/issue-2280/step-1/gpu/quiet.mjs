@@ -57,7 +57,8 @@ export default async ({ page, shot }) => {
   await page.waitForTimeout(6000);
   await take('Light Scout');
   await page.keyboard.press('KeyP');
-  await page.waitForTimeout(500);
+  // A ping holds its loudness for 1.1 s, and the frame itself waits 0.4 of them.
+  await page.waitForTimeout(150);
   await frame('quiet-beside-loud');
   await page.waitForTimeout(6000);
   await frame('quiet');

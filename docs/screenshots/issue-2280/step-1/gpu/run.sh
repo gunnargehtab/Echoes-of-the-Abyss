@@ -5,7 +5,7 @@
 #
 #   fleet-{low,high}-{before,after}    ../frames.mjs: Home, Close and Survey, HUD on
 #   roster-{low,high}-{before,after}   the same module's twenty hulls, over ../staging.patch
-#   yards-{low,high}-{before,after}    the same module's eight yards
+#   yards-{low,high}-{before,after}    the same module's eight yards, and their target's camera
 #   target-{before,after}              the same module's target cameras, one in deep water
 #   quiet-{before,after}               quiet.mjs: a silent Corvette beside a pinging Light Scout
 #   clip                               the swing on the merged tree, 240 stills
@@ -18,8 +18,8 @@
 # free; the trap puts the branch back. It writes to .dev-loop/2280/run, or OUT.
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2280/run}
-BEFORE=${BEFORE:-BEFORE_REF}
-AFTER=${AFTER:-AFTER_REF}
+BEFORE=${BEFORE:-b06e551a3}
+AFTER=${AFTER:-967a92bd4}
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
 STEPS=.dev-loop/2280/steps # copied out of the tree, so both trees run the same modules
 LOG=$OUT/run.log

@@ -3,7 +3,7 @@
  *
  *   node docs/screenshots/issue-2280/step-1/frames.mjs target <out-dir>   # the target's five cameras
  *   node docs/screenshots/issue-2280/step-1/frames.mjs roster <out-dir>   # all twenty hulls, four a frame
- *   node docs/screenshots/issue-2280/step-1/frames.mjs yards  <out-dir>   # the eight yards, one a frame
+ *   node docs/screenshots/issue-2280/step-1/frames.mjs yards  <out-dir>   # the yards' target, then the eight, one a frame
  *   node docs/screenshots/issue-2280/step-1/frames.mjs clip   <out-dir>   # numbered stills of a swing round four hulls
  *   node docs/screenshots/issue-2280/step-1/frames.mjs fleet  <out-dir>   # Home, Close and Survey, HUD on
  *
@@ -162,8 +162,10 @@ if (mode === 'roster') {
   }
 }
 if (mode === 'yards') {
-  // Where staging.patch stands each: x, z, depth, and how far off its frame is.
+  // Where staging.patch stands each: x, z, depth, and how far off its frame is. The first is
+  // target-yards.png's own camera.
   const YARDS = {
+    BastionAndFoundry: [1425, 1200, 300, 900],
     Bastion: [1200, 1200, 300, 520],
     Foundry: [1650, 1200, 300, 420],
     Refinery: [940, 3300, 500, 360],
