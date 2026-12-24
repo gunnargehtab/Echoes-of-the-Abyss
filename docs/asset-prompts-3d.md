@@ -717,10 +717,10 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   oars, the Acolyte's limb bones.
 - **The edge** is `horn_pale`, outside the navy's four tokens. It is the trailing lip of each
   plate, and what the hull bites or listens with: a claw's fingers or their tips, a jaw's
-  teeth, a hydrophone, an eye. Where the lip is a heavy collar or a raised ridge, the lip
-  stays black and the edge is a line along its crest, inside its beam, so no plan moved.
-  Three lips go without, the Verger's after two and the Treble's foremost, since the next
-  plate buries them, and the Succentor's five deck plates have no lip.
+  teeth, a hydrophone, an eye. On the orbs step 1 found, a heavy collar or a raised ridge
+  stayed black and the edge was a line along its crest, and some lips were buried. A
+  [lapped plate](#the-directorates-lapped-shells--in-development-2268)'s lip is its own after
+  band, so every plate of the fourteen hulls shows one.
 - **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
   mock-up's polish on 23 December 2026.
@@ -729,8 +729,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
 - **Everything else is black,** what was grown, or `weld_steel`, what was fitted.
 - **A square photophore is three small points** in a short rank along its plate's contour.
-  The three stand on one part, read at their middles: a plate, or on the Verger's bow the
-  pale line along its lip. They give out what the pad did: area times strength is
+  The three stand on one part, read at their middles: one plate's skin. They give out what the pad did: area times strength is
   held. From above, ten hulls give 99 to 104 % of the light they gave, the Corvette 96, the
   Precentor 95, the Chorister 93 and the Submersible 91, whose rims no longer glow. The
   Acolyte's four knees take one point each: a knee is 2 m long, and a rank hung half over
@@ -742,9 +741,9 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   went from 27 to 18 % on the Dredge, 20 to 13 on the Verger and 50 to 37 on the Succentor.
 - **Some lights moved,** where a rank did not fit its pad's station. The Dredge's and the
   Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
-  as mirrored pairs. Port stands half a step off starboard now, 1.8 m from it at the nearest
-  on the one and 4.5 m on the other. The Chorister's port light moved 5.4 m aft, off a seam,
-  and on five more hulls lights moved by under a metre.
+  as mirrored pairs, so port was stood half a step off starboard. The second step laid most
+  of the navy's lights again, each on one lapped plate, and held what each hull shows from
+  above ([below](#the-directorates-lapped-shells--in-development-2268)).
 - **At High the shell wears a relief**
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
@@ -757,10 +756,9 @@ What the acceptance settled:
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one, and the block says so.
 - **The Light Scout's reading** of 9 December had red lips on its plates. They are pale.
-- **Two hulls stand past the navy's panel band** (Block 2c, 1 to 3 m). The Submersible reads
-  a median edge of 3.45 m over 64 panels and the Verger 3.60 m over 63. No panel was taken
-  away: the measure skips lit parts, and on one hull the rims and claws went dark and joined
-  the count, on the other four long pale lines did. The second step redraws both.
+- **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
+  redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
+  They read 2.7 and 2.5 m now.
 
 The eight structures keep the finish they had until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
@@ -1501,8 +1499,8 @@ at 11.1–12.9; three Directorate hulls (the
 Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet pass) and four
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
 and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
-hulls at 1.6–2.6 m, the structures at 2.6–7.1 — and the Submersible and the Verger over it
-since #2248 ([the finish](#the-directorates-hull-finish--spec-2248)); five Order hulls
+hulls at 1.6–2.6 m, the structures at 2.6–7.1 — but for the Submersible and the Verger, over
+it from #2248 until the lapped plates of #2271 and #2270; five Order hulls
 (the Versicle at 1.5 m; the Reciter, the Responsory, the Antiphon and the Offertory at
 6.0–7.2 — the Responsory's block asks for fine ceramic panelling, so its 6.0, 6.4 until the
 facet pass thinned its rings, is a finding
