@@ -676,6 +676,63 @@ What the acceptance settled:
 The eight structures keep the polished finishes until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) matches them to their hulls.
 
+### The Knights' cut — in development (#2272)
+
+*In development
+([#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272)). The shape is the
+one the owner picked on 23 December 2026 from three mock-ups of the Clarion
+([issue-2255](screenshots/issue-2255/README.md), [step 2](screenshots/issue-2255/step-2/README.md)).
+No frame of it is accepted, and every number is TUNABLE.*
+
+Eleven hulls were pressed spars: a four-sided lathe laid flat. So a back was one level plate, a
+wing one slab and the long crystal one bar, and in the matte finish each is a single tone from
+above. The cut gives the same plans a section. A hull's outline, length and lamps do not move.
+
+- **A hull calls it and does not draw it** (`tools/hull-models/factions/hadron.mjs`, "The cut").
+  It hands over the tables it has: `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`,
+  `wings` with `ground`. `bladeBody` hands back the back, and whatever stands on the hull asks it
+  how high the skin is, read off the facets as cut.
+- **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
+  crown on the keel line. The belly is a V at the spar's old depth. The joins between facets
+  sweep aft from the crown, half a metre for each metre out.
+- **An edge turns 28° or more and a join 22° or less.** The client grinds its pale line past 25°
+  ([A navy's surface](art-direction.md#a-navys-surface)), so a crease near that line shows on one
+  stretch and not the next. A builder refuses one between the two. A blade's last run to a point
+  is let through, since its section closes there.
+- **The long crystal is stones in a channel.** The spine's own table draws a channel of shadow
+  indigo bedded in the back. Stones are set where the inlay ran. One rule lays them out: each
+  setting stands the same distance past its stone's points, and the settings touch at theirs.
+- **A stone has a table.** A girdle wall, sloped crown facets, and on top a flat slab in
+  `satin_table`: the crystal-glow hex as cladding, at metalness 0.1 and roughness 0.78. It emits
+  nothing. It is a sixth finish on a hull that carried five.
+- **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls from it to the
+  leading edge. Every wing is one section at its own size, so its creases turn alike on all.
+  An `edge` plan is cut as one long stone with an upright girdle, which keeps the outline.
+- **A fin and a keel are thin raked blades,** rooted in the hull by the back's own height.
+- **Each part is one closed solid, and port is starboard turned over.** A builder refuses an
+  open edge, a channel or a stone that does not bed, and a foot that runs off the hull.
+
+| What | Name in `CUT` | Value |
+| --- | --- | --- |
+| Shoulder, of the half-beam | `shoulder` | 0.65 |
+| The back's two slopes, chine to shoulder and on to the crown | `slope` | 50°, 17° |
+| A join's sweep aft, metres a metre out | `rake` | 0.5 |
+| Least turn of an edge, most of a join | `edgeDeg`, `joinDeg` | 28°, 22° |
+| How deep a part is bedded | `sink` | 0.1 m |
+| Channel over the skin, and its top, of its foot | `spine.proud`, `batter` | 0.2 m, 0.85 |
+| A stone's width and each point, of its length | `stone.aspect`, `nose` | 1/3, 0.2 |
+| A setting round its stone | `stone.margin` | 0.5 m |
+| Crown facets' rise, of the width, and the table, of the girdle | `stone.up`, `table` | 0.3, 0.55 |
+| A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.085, 0.42 |
+| A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 32°, 0.7 |
+| A fin's lean aft a metre up, and its tip chord, of the foot's | `fin.rake`, `tip` | 0.15, 0.45 |
+
+**Who wears it.** The Clarion, the pilot. The other ten flat-backed hulls follow in
+[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
+[#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274): the Antiphon, the
+Cantus, the Chorister, the Herald, the Lance, the Offertory, the Reciter, the Responsory, the
+Verger and the Versicle.
+
 ### The Commune's hull finish — in development (#2280)
 
 *In development
@@ -1991,10 +2048,16 @@ is the dome and reads darker than they do, not paler.
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
 made a ship, a longer hull built around a bow array (SIG 62 ahead, 6
-astern; an energy weapon). A faceted blade hull, widest aft, bilaterally
-symmetric, flaring at the bow into a six-facet horn with an emitter crystal
-standing in its mouth; canards at the bow, swept guard wings with crystal
-edges aft, a crystal inlay along the spine. Lit at the horn's lip and along
+astern; an energy weapon). A blade hull with a ridge down its back, widest
+aft, bilaterally symmetric: two facets a side rise from a knife chine to a
+crown on the keel line, and the joins between them sweep aft. Five cut
+crystal stones stand along the crown, each six-sided with a point fore and
+aft and a paler flat table, set in a channel of shadow indigo that runs on
+to both ends. The bow flares into a six-facet horn with an emitter crystal
+standing in its mouth. Canards at the bow and swept guard wings aft, each
+ground from a ridge to its leading edge, with one long crystal stone along
+each wing tip; a thin raked fin above and a raked keel blade below. Lit at
+the horn's lip and along
 six seams over the horn's back and shoulders, dark astern but for one
 mark — louder than a Corvette in front, quieter behind.
 ```

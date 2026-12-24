@@ -16,6 +16,11 @@
  *   canard_p/s   12 m long, 0.7 m thick, forward
  *   dorsal_fin   5 m ·  keel 3 m ·  drive_prism at the stern
  *
+ * Those are the approved export's figures, and the plan they describe is the
+ * rule still. Since #2272 the Clarion's section is cut and not pressed ("The
+ * cut", at the foot of this file): the same stations and the same beam under
+ * a ridged back, and wings ground from a ridge to an edge.
+ *
  * So an Order hull is a **narrow faceted spar with thin planar wings**, and its
  * beam is wing rather than body. A wide flat extrusion reads as a slab from
  * above and is the one silhouette this navy must never have.
@@ -210,6 +215,14 @@ export const ink = {
    * and side-on, on the Lance's guard edges and the Offertory's.
    */
   satinSeam: () => satin('satin_seam', '#1A1030', 0, 0.8),
+  /**
+   * A cut stone's table (#2272): the flat face ground across the top of a stone
+   * set in a hull's spine, a clear step paler than the stone round it. The hex is
+   * the crystal-glow token's, worn as cladding: it emits nothing, and it is as
+   * matte as the stone, since a level face any glossier mirrors the rig's light
+   * from low and reads as a lamp that no SIG lit (gate 3).
+   */
+  satinTable: () => satin('satin_table', '#C9A6FF', 0.1, 0.78),
   /** `dark_steel` on a hull: the Offertory's cradle floors and the Thurible's eight cell floors. */
   satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
 
@@ -547,8 +560,19 @@ const METRE = cut();
  * The rung's three are drawn on their own `profile` instead — the approved
  * models' `[x, r]` stations, four facets laid `flat` (`spar` below) — because
  * a port transcribes, and none of them is the fraction-of-length swell here.
+ *
+ * `ground` cuts that same table with a ridge down its back in place of the
+ * press (`groundBlade`, #2272): `true`, or the hull's own `joins` and any of
+ * `CUT`'s numbers. It returns the back, which `spine` and `finAndKeel` take
+ * as `on`.
  */
-export function bladeBody(root, mat, { bow, stern, maxR, facets, profile = null, flat }) {
+export function bladeBody(root, mat, opts) {
+  const { bow, stern, maxR, facets, profile = null, flat, ground = null } = opts;
+  if (ground) {
+    if (!profile) throw new Error('bladeBody: a ground blade is cut from a table of stations');
+    const own = ground === true ? {} : ground;
+    return groundBlade(root, 'blade_hull', mat, { profile, facets, flat, ...own });
+  }
   if (profile) return spar(root, 'blade_hull', mat, { profile, facets, flat });
   // The lofted body is round, so its count is the rule's at its fullest
   // section — ten on the Responsory's 4.6 m — unless a hull cuts a section.
@@ -597,10 +621,17 @@ export function bladeBody(root, mat, { bow, stern, maxR, facets, profile = null,
  * that reads against the body in value (docs/factions.md, the Knights'
  * value rule; #2033): every hull that calls this hands it over. Left unset
  * the ridge is `alloy`, as every one was until then.
+ *
+ * `on` is a ground blade's back (`bladeBody` with `ground`, #2272). With it
+ * the same `profile` and `flat` draw a channel bedded in that back and not a
+ * ridge at `y`, and `stones` sets cut stones where the `inlay`'s table ran,
+ * each with a table in the `table` finish (`cutSpine`). `y` is not read: the
+ * back says how high it is.
  */
-export function spine(root, { alloy, ridge = alloy, crystal, seam }, opts) {
+export function spine(root, { alloy, ridge = alloy, crystal, seam, table }, opts) {
   const { from, to, y, thread = false, profile = null, flat, inlay = null } = opts;
-  const { name = 'blade_spine' } = opts;
+  const { name = 'blade_spine', on = null } = opts;
+  if (on) return cutSpine(root, { ridge, crystal, table }, on, opts);
   if (profile) {
     spar(root, name, ridge, { profile, y, flat });
     if (inlay) spineInlay(root, crystal, inlay);
@@ -724,11 +755,17 @@ export function bowArray(root, { alloy, crystal, seam, node }, opts) {
  * `edge` left out draws none — and `seated` (see `plane`) stands each plate
  * on its node's height as the early pass did; the canard takes its own
  * `seated` if it says so, and the wing's otherwise (#649).
+ *
+ * `ground` grinds the same outlines to an edge in place of extruding them,
+ * and cuts the `edge` plan as a long stone (`cutWings`, #2272): `true`, or
+ * any of `CUT.wing`'s numbers. `t` is not read by it, and `lamp` and `seated`
+ * are not drawn: no hull that asks for them is ground yet.
  */
 export function wings(root, { alloy, crystal, seam }, opts) {
   const { aft, fwd, inner, outer, tipChord = 8.5, t = 0.9 } = opts;
   const { outline = null, y = t, edge = null, lamp = null, canard = null, name = 'wing' } = opts;
   const { edgeName = `${name}_edge`, seated = false } = opts;
+  if (opts.ground) return cutWings(root, { alloy, crystal }, opts);
   bothSides((side, sgn) => {
     if (outline) {
       const blade = edge ? rebate(outline, edge.outline) : outline;
@@ -811,8 +848,13 @@ export function canards(root, alloy, { from, to, inner, outer, t = 0.7 }) {
  * albedo shows). Since #2033 the ridge under it is shadow indigo on every
  * such hull, and on the Chorister's spar, so the fin shows on it as a pale
  * line in the albedo map too.
+ *
+ * `on` is a ground blade's back (#2272). With it the two boxes are read for
+ * their stations and their far ends, and each is a thin raked blade rooted in
+ * the hull (`cutFinAndKeel`); `cut` passes any of `CUT.fin`'s numbers.
  */
-export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6 }) {
+export function finAndKeel(root, alloy, { fin, keel = null, t = 0.6, on = null, cut: own }) {
+  if (on) return cutFinAndKeel(root, alloy, { fin, keel, t, on, cut: own });
   if (fin.outline) {
     const { outline, height, y } = fin;
     plane(root, 'dorsal_fin', alloy, { outline, t: height, y, seated: true }, 1);
@@ -5399,4 +5441,789 @@ export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
     unlit,
     polar(a, cistern.at, mouth.y)
   );
+}
+
+/* ---------------------------------------------------------------------------
+ * The cut (#2272; docs/asset-prompts-3d.md, "The Knights' cut").
+ *
+ * Eleven hulls were pressed spars: a four-sided lathe laid flat, so the back
+ * was one level plate, a wing one slab, and the crystal along the spine one
+ * bar. Matte, each of those is a single tone from above. The cut gives the
+ * same plans a section: the back is a ridge of two facets a side, a wing is
+ * ground from a ridge to its leading edge, and the long crystal is stones,
+ * each in a setting of shadow indigo. It is the kite blades' ridge and knife
+ * chine (`kiteBlade`) said for a hull that keeps its stations.
+ *
+ * A hull does not draw any of it. It hands over the tables it already has —
+ * a body's `[x, r]` stations and its `flat` press, a wing's four corners and
+ * its `edge` plan, a fin's box — and asks for the cut: `bladeBody` with
+ * `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`. What
+ * comes back from `bladeBody` is the back, and everything that stands on the
+ * hull asks it how high the skin is, read off the facets as cut.
+ *
+ * Each part is one closed solid, port is starboard turned over vertex for
+ * vertex, and a builder refuses what would ship as a fault (`cutSolid` and
+ * the checks beside each builder), saying what to change.
+ * ------------------------------------------------------------------------ */
+
+/**
+ * The cut's numbers, every one TUNABLE: no frame of the cut is accepted yet.
+ * A hull passes its own in `ground` or `cut` where its plan needs another.
+ *
+ * `edgeDeg` and `joinDeg` stand either side of the 25° at which the client
+ * grinds a pale line along a crease (`SURFACE.edges`, groundEdge.ts). A crease
+ * between them takes the line on one stretch and loses it on the next as the
+ * section changes along the hull, which is how a mock-up's shoulder came to
+ * flicker. So an edge is cut to turn `edgeDeg` or more, a join `joinDeg` or
+ * less, and nothing is left between.
+ */
+export const CUT = Object.freeze({
+  /** Where the shoulder runs, as a share of the half-beam out from the keel. */
+  shoulder: 0.65,
+  /** How steep the two facets of the back lie, degrees: chine to shoulder, shoulder to crown. */
+  slope: [50, 17],
+  /** How far a join sweeps aft for each metre it runs out from the crown. */
+  rake: 0.5,
+  edgeDeg: 28,
+  joinDeg: 22,
+  /** How far under the skin a part that stands on the back is bedded, metres. */
+  sink: 0.1,
+  spine: {
+    /** The channel's top over the crown, metres. */
+    proud: 0.2,
+    /** The top's width as a share of the foot's: the wall leans in. */
+    batter: 0.85,
+    /** Half the channel's width where two settings meet, metres. */
+    neck: 0.2,
+  },
+  stone: {
+    /** A stone's width as a share of its length. */
+    aspect: 1 / 3,
+    /** Each point's length as a share of the stone's. */
+    nose: 0.2,
+    /** How far a setting stands out round its stone, metres abeam. */
+    margin: 0.5,
+    /** The least a setting may stand past its stone's points, metres. */
+    least: 0.15,
+    /** The crown facets' rise as a share of the width; the table as a share of the girdle. */
+    up: 0.3,
+    table: 0.55,
+    /** Metres: the girdle over the setting's highest, the bed under its lowest, the table's step. */
+    lift: 0.1,
+    bed: 0.1,
+    step: 0.04,
+  },
+  wing: {
+    /** The ridge's height at the root, as a share of the chord square to the leading edge. */
+    rise: 0.085,
+    /** Where the ridge leaves the root, as a share of the chord back from the leading edge. */
+    ridge: 0.42,
+    /** Degrees the bevel turns from the face behind it, and its height as a share of the ridge's. */
+    bevel: 32,
+    land: 0.7,
+    /** The underside's ridge as a share of the upper one. */
+    under: 0.6,
+  },
+  tip: {
+    /** A tip stone's girdle as a share of the strip's thickness; its table as a share of its plan. */
+    girdle: 0.65,
+    table: 0.55,
+  },
+  fin: {
+    /** How far the trailing edge leans aft for each metre of height. */
+    rake: 0.15,
+    /** The tip's chord as a share of the foot's; the ridge's place back from the leading edge. */
+    tip: 0.45,
+    ridge: 0.45,
+  },
+});
+
+const cutSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cutCross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const cutDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cutAt = (p) => `x ${p[0].toFixed(1)}, y ${p[1].toFixed(1)}, z ${p[2].toFixed(1)}`;
+/** Starboard and its mirror: the same triangles with z turned over. */
+const cutBothSides = (half) => [...half, ...half.map((t) => t.map(([x, y, z]) => [x, y, -z]))];
+/** A flat polygon as a fan of triangles from its first corner. */
+const cutFan = (ring) => ring.slice(1, -1).map((p, i) => [ring[0], p, ring[i + 2]]);
+/** A quad's two triangles. */
+const cutQuad = (a, b, c, d) => [
+  [a, b, c],
+  [a, c, d],
+];
+/** A table of `[x, value]` read at a station, level past either end. */
+function cutRead(table, x) {
+  if (x <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    const [x0, v0] = table[i - 1];
+    const [x1, v1] = table[i];
+    if (x <= x1) return v0 + ((v1 - v0) * (x - x0)) / (x1 - x0);
+  }
+  return table.at(-1)[1];
+}
+
+/**
+ * Triangles between two lines of points that run the same way along x, each
+ * step taken on whichever line is behind. Two lines with their knots at
+ * different stations are joined so, and the edges between them lean the way
+ * the knots are offset: it is what sweeps a back's joins aft.
+ */
+function cutStrip(a, b) {
+  const out = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length - 1 || j < b.length - 1) {
+    const stepA = j === b.length - 1 || (i < a.length - 1 && a[i + 1][0] <= b[j + 1][0]);
+    if (stepA) out.push([a[i], a[i + 1], b[j]]);
+    else out.push([a[i], b[j + 1], b[j]]);
+    if (stepA) i++;
+    else j++;
+  }
+  return out;
+}
+
+/**
+ * One cut part: a closed solid from loose triangles, wound outward, checked,
+ * and added flat-faced (kit.mjs `faceted`).
+ *
+ * The triangles come in any winding. A side is two triangles' or the solid is
+ * open, and an open rim is refused: the client grinds a pale line along a rim
+ * (groundEdge.ts), and from low it shows the part's inside. The winding is
+ * then carried from one triangle across each side to the next, and turned over
+ * whole if the volume comes out negative, so no builder winds by hand.
+ *
+ * A convex crease between `joinDeg` and `edgeDeg` is refused (`CUT`), on a
+ * finish that wears a ground edge (`SURFACE.edges`): shadow indigo wears none,
+ * so its creases are free. `taper` says where one is let through: a blade
+ * drawn to a point loses its section there, and its edges fade with it.
+ */
+function cutSolid(root, name, mat, triangles, { rule = CUT, taper = () => false } = {}) {
+  const key = (p) => p.map((v) => Math.round(v * 1e4)).join();
+  const tris = triangles
+    .filter(([a, b, c]) => Math.hypot(...cutCross(cutSub(b, a), cutSub(c, a))) > 1e-9)
+    .map((t) => [...t]);
+  const sides = new Map();
+  tris.forEach((t, f) =>
+    t.forEach((a, k) => {
+      const ends = [key(a), key(t[(k + 1) % 3])];
+      const id = [...ends].sort().join('|');
+      if (!sides.has(id)) sides.set(id, []);
+      sides.get(id).push({ f, k, forward: ends[0] < ends[1] });
+    })
+  );
+  for (const [, uses] of sides) {
+    if (uses.length === 2) continue;
+    const { f, k } = uses[0];
+    throw new Error(
+      `${name}: an open edge at ${cutAt(tris[f][k])} — ${uses.length} faces share it, ` +
+        'and a cut part is one closed solid; close the shell there'
+    );
+  }
+  // Carry one winding across every side.
+  const seen = new Array(tris.length).fill(false);
+  for (let start = 0; start < tris.length; start++) {
+    if (seen[start]) continue;
+    seen[start] = true;
+    const queue = [start];
+    while (queue.length) {
+      const f = queue.pop();
+      for (let k = 0; k < 3; k++) {
+        const ends = [key(tris[f][k]), key(tris[f][(k + 1) % 3])];
+        const forward = ends[0] < ends[1];
+        const other = sides.get([...ends].sort().join('|')).find((use) => use.f !== f);
+        if (seen[other.f]) continue;
+        const g = tris[other.f];
+        const theirs = key(g[other.k]) < key(g[(other.k + 1) % 3]);
+        if (theirs === forward) tris[other.f] = [g[0], g[2], g[1]];
+        seen[other.f] = true;
+        queue.push(other.f);
+      }
+    }
+  }
+  const volume = tris.reduce((sum, [a, b, c]) => sum + cutDot(a, cutCross(b, c)) / 6, 0);
+  if (volume < 0) tris.forEach((t, f) => (tris[f] = [t[0], t[2], t[1]]));
+  // Every crease, read as the client reads it, on a finish it grinds an edge on.
+  const ground = mat.name in SURFACE.edges;
+  const normal = ([a, b, c]) => {
+    const n = cutCross(cutSub(b, a), cutSub(c, a));
+    const size = Math.hypot(...n);
+    return n.map((v) => v / size);
+  };
+  const faces = new Map();
+  tris.forEach((t, f) =>
+    t.forEach((a, k) => {
+      const id = [key(a), key(t[(k + 1) % 3])].sort().join('|');
+      if (!faces.has(id)) faces.set(id, []);
+      faces.get(id).push({ f, a, b: t[(k + 1) % 3], apex: t[(k + 2) % 3] });
+    })
+  );
+  for (const [one, two] of faces.values()) {
+    const n = normal(tris[one.f]);
+    const deg =
+      (Math.acos(Math.max(-1, Math.min(1, cutDot(n, normal(tris[two.f]))))) * 180) / Math.PI;
+    const convex = cutDot(cutSub(two.apex, one.a), n) < 0;
+    const mid = one.a.map((v, i) => (v + one.b[i]) / 2);
+    if (!ground || !convex || deg <= rule.joinDeg || deg >= rule.edgeDeg || taper(mid)) continue;
+    throw new Error(
+      `${name}: the crease at ${cutAt(mid)} turns ${deg.toFixed(1)}°, between a join's ` +
+        `${rule.joinDeg}° and an edge's ${rule.edgeDeg}° — its pale line would come and go; ` +
+        'steepen or flatten one of the two faces'
+    );
+  }
+  const points = [];
+  const index = tris.map((t) => t.map((p) => points.push(p) - 1));
+  return add(root, name, uvAlike(faceted(points, index)), mat);
+}
+
+/** The height of a sheet of triangles over `[x, z]` in plan, or null off it. */
+function cutHeight(sheet, x, z) {
+  for (const [a, b, c] of sheet) {
+    const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]);
+    if (Math.abs(d) < 1e-12) continue;
+    const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d;
+    const v = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d;
+    const w = 1 - u - v;
+    if (u < -1e-9 || v < -1e-9 || w < -1e-9) continue;
+    return u * a[1] + v * b[1] + w * c[1];
+  }
+  return null;
+}
+
+/**
+ * A blade with a ridge down its back, from the stations and the press its
+ * pressed spar was drawn by (`spar`). The plan is the spar's own, station for
+ * station, so the outline from above does not move; what changes is the
+ * section. The chine lies on the axis's height. Over it the back rises in two
+ * facets a side, steep to a shoulder at `shoulder` of the half-beam and
+ * shallow to a crown on the keel line (`slope`, degrees). Under it one facet a
+ * side falls to a keel line at the spar's own depth, so the belly is a V.
+ *
+ * The shoulder's and the crown's knots stand ahead of the chine's, by `rake`
+ * metres for each metre they lie inboard of it, so every join between facets
+ * sweeps aft from the crown, as the laid plates do (`SURFACE`). The lead is a
+ * share of the beam, so it closes with the blade toward a point and the
+ * section holds its angles there. `joins` adds stations between the
+ * profile's, for a join where the plan has no knuckle.
+ *
+ * The section is given as angles and not as heights because the angles are
+ * what the pale line reads. A crease that falls between a join and an edge is
+ * refused (`cutSolid`), but for the last run to an end drawn to under a
+ * quarter of the widest station, where a blade closes to its point.
+ *
+ * Returns the back, for whatever stands on it: `height(x, z)` and
+ * `belly(x, z)` are the skin's height over the root's y = 0 at a place in
+ * plan, read off the facets as cut and null off the plan; `crown(x)` is
+ * `height(x, 0)`; `halfBeam(x)` the chine; `knots` the crown's stations,
+ * between which it runs straight; `from` and `to` the two ends. A ridge that
+ * must stop where a deck starts is this builder called over a shorter table:
+ * nothing here reaches past the stations it is handed.
+ */
+export function groundBlade(root, name, mat, opts) {
+  const { profile, facets: sides = 4, flat = [1, 1], x: x0 = 0, y: y0 = 0, joins = [] } = opts;
+  const rule = { ...CUT, ...opts };
+  if (sides !== 4)
+    throw new Error(
+      `${name}: a ground blade is cut from a four-sided spar, and this one has ${sides}`
+    );
+  // The pressed square's corners stand at 45°: its half-beam and its depth.
+  const corner = Math.cos(Math.PI / sides);
+  const line = [...profile].sort((a, b) => a[0] - b[0]);
+  const halfBeam = (x) => cutRead(line, x) * flat[1] * corner;
+  const depth = (x) => cutRead(line, x) * flat[0] * corner;
+  const [steep, shallow] = rule.slope.map((deg) => Math.tan((deg * Math.PI) / 180));
+  const inboard = rule.shoulder;
+  const shoulderY = (x) => (1 - inboard) * halfBeam(x) * steep;
+  const crownY = (x) => shoulderY(x) + inboard * halfBeam(x) * shallow;
+  const lo = line[0][0];
+  const hi = line.at(-1)[0];
+  const stations = [...new Set([...line.map(([x]) => x), ...joins])].sort((a, b) => a - b);
+  if (stations[0] < lo || stations.at(-1) > hi)
+    throw new Error(`${name}: a join outside the stations ${lo} to ${hi}`);
+  /** A line's knots: the stations, each led forward by its share of the beam there. */
+  const led = (share) => {
+    const inner = stations.slice(1, -1).map((x) => x + rule.rake * share * halfBeam(x));
+    inner.forEach((x, i) => {
+      if (i > 0 && x <= inner[i - 1] + 0.05)
+        throw new Error(
+          `${name}: the joins at ${stations[i]} and ${stations[i + 1]} cross on their way to the ` +
+            'crown — lessen `rake` or part the two stations'
+        );
+    });
+    // A join led past the bow has no back left to cross.
+    return [lo, ...inner.filter((x) => x < hi - 0.5), hi];
+  };
+  const chine = stations.map((x) => [x, 0, halfBeam(x)]);
+  const shoulder = led(1 - inboard).map((x) => [x, shoulderY(x), inboard * halfBeam(x)]);
+  const crown = led(1).map((x) => [x, crownY(x), 0]);
+  const keel = stations.map((x) => [x, -depth(x), 0]);
+  // The plan is the stations' own: a knot that stood outside it would redraw the outline.
+  for (const [x, , z] of [...shoulder, ...crown, ...keel])
+    if (z > halfBeam(x) + 1e-9)
+      throw new Error(
+        `${name}: a knot at x ${x.toFixed(1)} stands outside the plan — lessen \`shoulder\``
+      );
+  const lift = (sheet) => sheet.map((t) => t.map(([x, y, z]) => [x + x0, y + y0, z]));
+  const back = lift([...cutStrip(chine, shoulder), ...cutStrip(shoulder, crown)]);
+  const belly = lift(cutStrip(chine, keel));
+  const ends = lift(
+    [0, -1].flatMap((k) => cutFan([crown.at(k), shoulder.at(k), chine.at(k), keel.at(k)]))
+  );
+  // A blade closes to a point where an end is under a quarter of its widest station.
+  const widest = Math.max(...line.map(([, r]) => r));
+  const pointed = [line[0][1], line.at(-1)[1]].map((r) => r < widest / 4);
+  const knots = crown.map(([x]) => x + x0);
+  const taper = ([x]) =>
+    (pointed[0] && x < knots[1] + 1e-6) || (pointed[1] && x > knots.at(-2) - 1e-6);
+  cutSolid(root, name, mat, cutBothSides([...back, ...belly, ...ends]), { rule, taper });
+  const height = (x, z) => cutHeight(back, x, Math.abs(z));
+  return {
+    height,
+    belly: (x, z) => cutHeight(belly, x, Math.abs(z)),
+    crown: (x) => height(x, 0),
+    halfBeam: (x) => halfBeam(x - x0),
+    knots,
+    from: lo + x0,
+    to: hi + x0,
+    y: y0,
+  };
+}
+
+/**
+ * A stack of level rings as one solid: each ring a polygon of `[x, z]` at a
+ * height, all of one count, the lowest and the highest closed by a face. A
+ * wall between two rings of one plan is upright, and between a ring and a
+ * smaller one of the same shape a facet, flat because both its edges are
+ * level. It is the shape of a cut stone: bed, girdle, crown and table.
+ */
+function cutStack(root, name, mat, rings, opts) {
+  const at = ({ plan: outline, y }) => outline.map(([x, z]) => [x, y, z]);
+  const levels = rings.map(at);
+  const n = levels[0].length;
+  const tris = [...cutFan(levels[0]), ...cutFan(levels.at(-1))];
+  for (let k = 0; k < levels.length - 1; k++)
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tris.push(...cutQuad(levels[k][i], levels[k][j], levels[k + 1][j], levels[k + 1][i]));
+    }
+  return cutSolid(root, name, mat, tris, opts);
+}
+
+/** A plan drawn in toward its own middle, to `share` of its size. */
+function cutShrink(outline, share) {
+  const mid = [0, 1].map((k) => outline.reduce((sum, p) => sum + p[k], 0) / outline.length);
+  return outline.map((p) => p.map((v, k) => mid[k] + (v - mid[k]) * share));
+}
+
+/** A stone's plan on the keel line: six sides, a point fore and aft, mirrored about the keel. */
+const cutLozenge = (mid, long, wide, nose) => [
+  [mid + long / 2, 0],
+  [mid + long / 2 - nose * long, wide / 2],
+  [mid - long / 2 + nose * long, wide / 2],
+  [mid - long / 2, 0],
+  [mid - long / 2 + nose * long, -wide / 2],
+  [mid + long / 2 - nose * long, -wide / 2],
+];
+
+/**
+ * The channel down a ground back, and the stones set in it: `blade_spine`,
+ * one solid of shadow indigo from one end of the spine's stations to the
+ * other, and for each stone a `spine_inlay_<i>` of crystal and a
+ * `spine_table_<i>` on it. `spine` calls this when it is handed a back (`on`).
+ *
+ * The channel takes the spine's own table: its `[x, r]` stations and `flat`
+ * give its foot's half-width, as they gave the old ridge's. Its top lies
+ * `proud` of the back and folds over the keel line as the back does, and its
+ * wall leans in to `batter` of the foot, whose corners lie `sink` under the
+ * skin. So the channel is a band of one depth on a crown that rises, falls
+ * and slopes away either side, and never a block standing on it. A station
+ * may carry a third number, its top's height over the root's y = 0: a seat,
+ * level from side to side, for a part whose place is given, as a lamp's is.
+ * The top is never under `proud` of the crown, whatever a station says.
+ *
+ * `stones` are lengths in metres, stern to bow, and they are set where the
+ * inlay ran: between the first and the last station of the `inlay`'s table.
+ * One rule lays them out, so no two settings can overlap. Each stone has a
+ * setting that stands the same distance past its two points, the settings
+ * touch at their points (or stand `gap` apart), and together they fill the
+ * run. A stone is `aspect` of its length across and its setting stands
+ * `margin` out round it. Between two settings the channel draws in to a
+ * `neck`.
+ *
+ * A stone is level on a setting that is not. Its girdle wall reaches from
+ * `bed` under the lowest of the setting beneath it to `lift` over the
+ * highest, then sloped crown facets, then a flat top. Its table is a slab of
+ * its own let into that top and standing a `step` over it, in a paler finish
+ * (`ink.satinTable`). A table laid as a loose sheet over its stone is an open
+ * rim all the way round.
+ *
+ * Refused, each with what to change: stones longer than their run; a channel
+ * or a setting wider than the back under it; a foot that comes out of the
+ * skin, or a top the skin comes through, between two stations; a stone that
+ * reaches past its setting.
+ *
+ * Returns `top(x)`, the channel's height on the keel line at a station,
+ * `topAt(x, z)`, its height at a place in plan, and `settings`, each
+ * `{ from, to, long, half, y }` with `y` its stone's girdle.
+ */
+function cutSpine(root, { ridge, crystal, table }, back, opts) {
+  const { profile, flat = [1, 1], inlay = null, stones = [], gap = 0, name = 'blade_spine' } = opts;
+  const rule = { ...CUT.spine, sink: CUT.sink, ...opts.cut };
+  const gem = { ...CUT.stone, ...opts.stone };
+  const corner = Math.SQRT1_2;
+  const line = [...profile].sort((a, b) => a[0] - b[0]);
+  // Stations as { x, half, y }: half the top's width, and a height where one is set.
+  let run = line.map(([x, r, seat]) => ({ x, half: r * flat[1] * corner * rule.batter, y: seat }));
+  const settings = [];
+  if (stones.length > 0) {
+    if (!inlay)
+      throw new Error(`${name}: stones are set where the inlay ran, and no inlay was given`);
+    if (!table) throw new Error(`${name}: a stone's table wants its finish (ink.satinTable)`);
+    const from = Math.min(...inlay.profile.map(([x]) => x));
+    const to = Math.max(...inlay.profile.map(([x]) => x));
+    const total = stones.reduce((sum, long) => sum + long, 0);
+    const past = (to - from - gap * (stones.length - 1) - total) / (2 * stones.length);
+    if (past < gem.least)
+      throw new Error(
+        `${name}: ${stones.length} stones of ${total} m in a run of ${to - from} m leave each ` +
+          `setting ${past.toFixed(2)} m past its stone, under ${gem.least} — shorten a stone or lengthen the inlay`
+      );
+    let x = from;
+    for (const long of stones) {
+      const reach = long + 2 * past;
+      settings.push({ from: x, to: x + reach, long, half: (long * gem.aspect) / 2 + gem.margin });
+      x += reach + gap;
+    }
+    run = [
+      ...run.filter((s) => s.x < from - 0.5),
+      ...settings.flatMap((s) => {
+        const nose = gem.nose * (s.to - s.from);
+        return [
+          { x: s.from, half: rule.neck },
+          { x: s.from + nose, half: s.half },
+          { x: s.to - nose, half: s.half },
+          { x: s.to, half: rule.neck },
+        ];
+      }),
+      ...run.filter((s) => s.x > to + 0.5),
+    ].filter((s, i, all) => i === 0 || s.x > all[i - 1].x + 1e-6);
+  }
+  // The crown runs straight between its knots, so a top that clears it at each clears it between.
+  const halves = run.map(({ x, half }) => [x, half]);
+  for (const k of back.knots)
+    if (k > run[0].x && k < run.at(-1).x && !run.some((s) => Math.abs(s.x - k) < 0.05))
+      run.push({ x: k, half: cutRead(halves, k) });
+  run.sort((a, b) => a.x - b.x);
+  const at = run.map((s) => {
+    const foot = s.half / rule.batter;
+    const [crown, edge, skin] = [0, s.half, foot].map((z) => back.height(s.x, z));
+    if (crown === null) throw new Error(`${name}: station ${s.x} is off the back`);
+    if (skin === null)
+      throw new Error(
+        `${name}: at x ${s.x} the channel is ${(2 * foot).toFixed(2)} m wide at its foot and the ` +
+          'back is narrower — draw the spine in there'
+      );
+    // A seat is level from side to side; without one the top folds over the crown as the back does.
+    const seat = Math.max(s.y ?? -Infinity, crown + rule.proud);
+    const rim = s.y === undefined ? edge + rule.proud : seat;
+    return { x: s.x, half: s.half, foot, top: seat, rim, low: skin - rule.sink };
+  });
+  for (let i = 0; i < at.length - 1; i++)
+    for (const t of [0.25, 0.5, 0.75]) {
+      const mix = (k) => at[i][k] + (at[i + 1][k] - at[i][k]) * t;
+      const skin = back.height(mix('x'), mix('foot'));
+      if (skin === null || mix('low') > skin - 0.01)
+        throw new Error(
+          `${name}: between x ${at[i].x} and ${at[i + 1].x} the channel's foot comes out of the ` +
+            'back — add a station there or deepen `sink`'
+        );
+      if (mix('rim') < back.height(mix('x'), mix('half')) + 0.02)
+        throw new Error(
+          `${name}: between x ${at[i].x} and ${at[i + 1].x} the back comes through the channel's ` +
+            'top — add a station there or raise `proud`'
+        );
+    }
+  const mid = at.map((s) => [s.x, s.top, 0]);
+  const rim = at.map((s) => [s.x, s.rim, s.half]);
+  const foot = at.map((s) => [s.x, s.low, s.foot]);
+  const under = at.map((s) => [s.x, s.low, 0]);
+  const half = [
+    ...cutStrip(mid, rim),
+    ...cutStrip(rim, foot),
+    ...cutStrip(foot, under),
+    ...[0, -1].flatMap((k) => cutFan([mid.at(k), rim.at(k), foot.at(k), under.at(k)])),
+  ];
+  cutSolid(root, name, ridge, cutBothSides(half));
+  const read = (k) => {
+    const table = at.map((s) => [s.x, s[k]]);
+    return (x) => cutRead(table, x);
+  };
+  const [top, rimAt, halfAt] = [read('top'), read('rim'), read('half')];
+  /** The channel's top at a place in plan, folded over the keel line. */
+  const topAt = (x, z) => top(x) + ((rimAt(x) - top(x)) * Math.abs(z)) / halfAt(x);
+  settings.forEach((s, i) => {
+    const centre = (s.from + s.to) / 2;
+    const wide = s.long * gem.aspect;
+    const girdle = cutLozenge(centre, s.long, wide, gem.nose);
+    for (const [x, z] of girdle)
+      if (Math.abs(z) > halfAt(x) - 0.05)
+        throw new Error(
+          `${name}: stone ${i} reaches past its setting at x ${x.toFixed(1)} — widen \`margin\` or shorten \`nose\``
+        );
+    // Level on a top that is not: the wall reaches from under the lowest of the
+    // setting beneath the stone to over the highest.
+    const span = [s.from, ...at.map((k) => k.x).filter((k) => k > s.from && k < s.to), s.to];
+    const high = Math.max(...span.map(top)) + gem.lift;
+    const bed = Math.min(...girdle.map(([x, z]) => topAt(x, z))) - gem.bed;
+    s.y = high;
+    const crownTop = high + gem.up * wide;
+    const face = cutShrink(girdle, gem.table);
+    cutStack(root, `spine_inlay_${i}`, crystal, [
+      { plan: girdle, y: bed },
+      { plan: girdle, y: high },
+      { plan: face, y: crownTop },
+    ]);
+    // The slab stands 5 cm inside the stone's top face, so no two finishes share a plane (#2251).
+    const slab = cutShrink(face, 1 - REBATE_M / ((wide * gem.table) / 2));
+    cutStack(root, `spine_table_${i}`, table, [
+      { plan: slab, y: crownTop - REBATE_M },
+      { plan: slab, y: crownTop + gem.step },
+    ]);
+  });
+  return { top, topAt, settings };
+}
+
+/** Where two lines in plan cross, `a` toward `b` and `c` toward `d`; null where they run alongside. */
+function cutMeet(a, b, c, d) {
+  const u = [b[0] - a[0], b[1] - a[1]];
+  const v = [d[0] - c[0], d[1] - c[1]];
+  const cross = u[0] * v[1] - u[1] * v[0];
+  if (Math.abs(cross) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * v[1] - (c[1] - a[1]) * v[0]) / cross;
+  return [a[0] + t * u[0], a[1] + t * u[1]];
+}
+
+/**
+ * One wing ground to an edge, as starboard's triangles: `outline` its four
+ * corners in plan, `[x, z]`, in any order; the two nearest the keel are the
+ * root and the higher x of each pair is forward. `y` is the wing's plane. The
+ * ridge stands `rise` of the root's chord over it, the chord taken square to
+ * the leading edge, so every wing in the navy is one section at its own size
+ * and a crease that clears the rule on one clears it on all. The plate's old
+ * thickness is not read.
+ *
+ * Every line on it runs through the point where the leading and the trailing
+ * edge would meet, and stands over the plane in proportion to its distance
+ * from that point. So the ridge, the bevel's upper line and both edges are
+ * straight, every face between two of them is flat, and the section is the
+ * same shape from root to tip, only smaller: the creases turn by one angle
+ * their whole length. The two edges lie in the plane itself, so each is a
+ * knife edge and the outline is the plan's own.
+ *
+ * Above, three faces: the bevel, ground from the leading edge up to `land` of
+ * the ridge's height and turned `bevel` degrees from the face behind it; the
+ * run on to the ridge, `ridge` of the root's chord back; and the fall to the
+ * trailing edge. Below, a ridge under the upper one at `under` of its height.
+ * The root and the tip are closed.
+ */
+function cutWing(outline, { y, rule, name }) {
+  if (outline.length !== 4)
+    throw new Error(`${name}: a ground wing has four corners, and this plan has ${outline.length}`);
+  const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+  const [aftRoot, foreRoot] = byBeam.slice(0, 2).sort((a, b) => a[0] - b[0]);
+  const [aftTip, foreTip] = byBeam.slice(2).sort((a, b) => a[0] - b[0]);
+  const apex = cutMeet(foreRoot, foreTip, aftRoot, aftTip);
+  const span = [foreTip[0] - foreRoot[0], foreTip[1] - foreRoot[1]];
+  const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  /** A line from `share` of the root's chord out to the tip, and the share of its height left there. */
+  const ray = (share) => {
+    const from = [0, 1].map((k) => foreRoot[k] + share * (aftRoot[k] - foreRoot[k]));
+    const toward = apex ?? [from[0] + span[0], from[1] + span[1]];
+    const to =
+      share === 0 ? foreTip : share === 1 ? aftTip : cutMeet(from, toward, foreTip, aftTip);
+    return { from, to, left: apex ? far(to, apex) / far(from, apex) : 1 };
+  };
+  // The bevel turns `bevel` degrees from the face behind it, so the angle the
+  // pale line reads is the rule and a thick wing's bevel is the steeper one.
+  // Both slopes are taken square to the leading edge, and halving finds the
+  // width at which they stand that far apart.
+  const length = Math.hypot(...span);
+  const off = ([x, z]) =>
+    Math.abs((x - foreRoot[0]) * span[1] - (z - foreRoot[1]) * span[0]) / length;
+  const chord = off(aftRoot);
+  const rise = rule.rise * chord;
+  const land = rule.land * rise;
+  const turn = (wide) =>
+    Math.atan(land / wide) - Math.atan((rise - land) / (rule.ridge * chord - wide));
+  let [narrow, broad] = [1e-3, rule.ridge * chord - 1e-3];
+  for (let i = 0; i < 60; i++) {
+    const wide = (narrow + broad) / 2;
+    if (turn(wide) > (rule.bevel * Math.PI) / 180) narrow = wide;
+    else broad = wide;
+  }
+  const bevelShare = narrow / chord;
+  if (bevelShare > rule.ridge - 0.05)
+    throw new Error(
+      `${name}: the bevel reaches ${(bevelShare * 100).toFixed(0)} % of the chord and the ridge ` +
+        `stands at ${rule.ridge * 100} % — the wing is too thick for its chord; lessen \`rise\` or \`land\``
+    );
+  const lines = [
+    { ...ray(0), h: 0 },
+    { ...ray(bevelShare), h: land },
+    { ...ray(rule.ridge), h: rise },
+    { ...ray(1), h: 0 },
+  ];
+  const below = { ...ray(rule.ridge), h: -rule.under * rise };
+  const point = ({ from, to, left, h }, end) =>
+    end === 0 ? [from[0], y + h, from[1]] : [to[0], y + h * left, to[1]];
+  const face = (a, b) => cutQuad(point(a, 0), point(a, 1), point(b, 1), point(b, 0));
+  const tris = [
+    ...face(lines[0], lines[1]),
+    ...face(lines[1], lines[2]),
+    ...face(lines[2], lines[3]),
+    ...face(lines[0], below),
+    ...face(below, lines[3]),
+    ...[0, 1].flatMap((end) => cutFan([...lines, below].map((l) => point(l, end)))),
+  ];
+  const tipY = [lines[1], lines[2], below].map((l) => point(l, 1)[1]);
+  return { tris, tip: [Math.min(...tipY), Math.max(...tipY)] };
+}
+
+/**
+ * The ground wings: what `wings` draws when it is asked for `ground`, from
+ * the same outline, `y`, `edge` and `canard` it has always taken.
+ *
+ * The wing is `cutWing`. Where an `edge` plan lies along its rim the wing
+ * stops 5 cm short of it, as the plate did (`rebate`), and the edge is a long
+ * stone in place of a strip: the plan it was given, an upright girdle wall,
+ * and facets above and below up to a table. The wall is what holds the
+ * outline to the digit and what the wing ends inside, so a girdle thinner
+ * than the wing under it is refused. The stone's top and bottom stand where
+ * the strip's did, at `edge.y` ± half of `edge.t`.
+ *
+ * Port is starboard with z turned over, vertex for vertex. Starboard first,
+ * wing then edge then canard, as `wings` has always written a side.
+ */
+function cutWings(root, { alloy, crystal }, opts) {
+  const { outline, y, edge = null, canard = null, name = 'wing' } = opts;
+  const { edgeName = `${name}_edge` } = opts;
+  const rule = { ...CUT.wing, ...(opts.ground === true ? {} : opts.ground) };
+  const tip = { ...CUT.tip, ...opts.tip };
+  if (opts.lamp || opts.seated)
+    throw new Error(`${name}: a ground wing draws no \`lamp\` and is not \`seated\` yet — build that first`);
+  const blade = cutWing(edge ? rebate(outline, edge.outline) : outline, { y, rule, name });
+  let stone = null;
+  if (edge) {
+    const wall = (tip.girdle * edge.t) / 2;
+    if (blade.tip[0] < edge.y - wall || blade.tip[1] > edge.y + wall)
+      throw new Error(
+        `${edgeName}: the wing ends ${(blade.tip[1] - blade.tip[0]).toFixed(2)} m thick under a ` +
+          `girdle of ${(2 * wall).toFixed(2)} m about y ${edge.y} — thicken the edge's \`t\` or lessen the wing's \`rise\``
+      );
+    const face = cutShrink(edge.outline, tip.table);
+    stone = [
+      { plan: face, y: edge.y - edge.t / 2 },
+      { plan: edge.outline, y: edge.y - wall },
+      { plan: edge.outline, y: edge.y + wall },
+      { plan: face, y: edge.y + edge.t / 2 },
+    ];
+  }
+  const fore = canard ? cutWing(canard.outline, { y: canard.y, rule, name: 'canard' }) : null;
+  const side = (sgn, tris) => tris.map((tri) => tri.map(([x, h, z]) => [x, h, sgn * z]));
+  bothSides((tag, sgn) => {
+    cutSolid(root, `${name}_${tag}`, alloy, side(sgn, blade.tris));
+    if (stone)
+      cutStack(
+        root,
+        `${edgeName}_${tag}`,
+        edge.mat ?? crystal,
+        stone.map((ring) => ({ plan: ring.plan.map(([x, z]) => [x, sgn * z]), y: ring.y }))
+      );
+    if (fore) cutSolid(root, `canard_${tag}`, alloy, side(sgn, fore.tris));
+  });
+}
+
+/**
+ * A fin or a keel as a thin raked blade: `foot` its two stations on the hull,
+ * `[aft, fore]`, `root` the height it is rooted at and `tip` the height of
+ * its far end, above the root for a fin and below it for a keel. The trailing
+ * edge leans aft by `rake` a metre of height and the tip's chord is `tip` of
+ * the foot's, so the leading edge is the raked one. A ridge `t` thick at the
+ * root runs up each side, `ridge` of the chord back, and both edges are
+ * knives.
+ *
+ * The two edges and the ridge meet at one point past the tip and the blade
+ * thins toward it, so each of its four faces is flat and its creases turn by
+ * one angle from root to tip (`cutWing` is the same construction lying down).
+ */
+function cutFin(root, name, mat, { foot: [aft, fore], root: low, tip: high, t, rule }) {
+  const tall = high - low;
+  const chord = fore - aft;
+  const tipAft = aft - rule.rake * Math.abs(tall);
+  const left = rule.tip;
+  const at = (share, end) => {
+    const from = fore - share * chord;
+    return end === 0 ? [from, low] : [tipAft + (1 - share) * left * chord, high];
+  };
+  const edge = (share, end, z = 0) => [...at(share, end), z];
+  const half = (end) => (end === 0 ? t / 2 : (t / 2) * left);
+  const flank = (sgn) => [
+    ...cutQuad(
+      edge(0, 0),
+      edge(0, 1),
+      edge(rule.ridge, 1, sgn * half(1)),
+      edge(rule.ridge, 0, sgn * half(0))
+    ),
+    ...cutQuad(
+      edge(rule.ridge, 0, sgn * half(0)),
+      edge(rule.ridge, 1, sgn * half(1)),
+      edge(1, 1),
+      edge(1, 0)
+    ),
+  ];
+  const cap = (end) =>
+    cutFan([
+      edge(0, end),
+      edge(rule.ridge, end, half(end)),
+      edge(1, end),
+      edge(rule.ridge, end, -half(end)),
+    ]);
+  return cutSolid(root, name, mat, [...flank(1), ...flank(-1), ...cap(0), ...cap(1)]);
+}
+
+/**
+ * The fin and the keel of a ground hull: what `finAndKeel` draws when it is
+ * handed the back (`on`), from the boxes it has always taken — `x`, `y`,
+ * `length` and `height` — which give each blade its two stations and its far
+ * end. The other end is not the box's: the fin is rooted `sink` under the
+ * lowest of the back beneath its foot and the keel `sink` over the highest of
+ * the belly, so neither can stand off the hull, as a boxed keel placed by its
+ * own number could and did.
+ */
+function cutFinAndKeel(root, alloy, { fin, keel = null, t, on: back, cut: own = {} }) {
+  const rule = { ...CUT.fin, sink: CUT.sink, ...own };
+  const stand = (name, box, skin, sgn) => {
+    const foot = [box.x - box.length / 2, box.x + box.length / 2];
+    const ridge = foot[1] - rule.ridge * box.length;
+    const under = [
+      skin(foot[0], 0),
+      skin(foot[1], 0),
+      skin(ridge, t / 2),
+      ...back.knots.filter((k) => k > foot[0] && k < foot[1]).map((k) => skin(k, 0)),
+    ];
+    if (under.some((h) => h === null))
+      throw new Error(`${name}: its foot from x ${foot[0]} to ${foot[1]} runs off the hull`);
+    const rootY = sgn > 0 ? Math.min(...under) - rule.sink : Math.max(...under) + rule.sink;
+    const tip = box.y + (sgn * box.height) / 2;
+    if (sgn * (tip - rootY) < 1)
+      throw new Error(
+        `${name}: its far end at y ${tip} is under a metre from the hull at ${rootY.toFixed(2)}`
+      );
+    cutFin(root, name, alloy, { foot, root: rootY, tip, t, rule });
+  };
+  stand('dorsal_fin', fin, back.height, 1);
+  if (keel) stand('keel', keel, back.belly, -1);
 }

@@ -2,27 +2,66 @@
  * The Clarion — the Order's line hull, 90 m (docs/units.md, "Clarion (Knights)").
  *
  * "The line hull, 90 m — the cone made a ship, a longer hull built around a
- * bow array (SIG 62 ahead, 6 astern; an energy weapon). A faceted blade hull,
- * widest aft, bilaterally symmetric, flaring at the bow into a six-facet horn
- * with an emitter crystal standing in its mouth; canards at the bow, swept
- * guard wings with crystal edges aft, a crystal inlay along the spine. Lit at
- * the horn's lip and along six seams over the horn's back and shoulders,
- * dark astern but for one mark — louder than a Corvette in front, quieter
- * behind."
+ * bow array (SIG 62 ahead, 6 astern; an energy weapon). A blade hull with a
+ * ridge down its back, widest aft, bilaterally symmetric: two facets a side
+ * rise from a knife chine to a crown on the keel line, and the joins between
+ * them sweep aft. Five cut crystal stones stand along the crown, each
+ * six-sided with a point fore and aft and a paler flat table, set in a
+ * channel of shadow indigo that runs on to both ends. The bow flares into a
+ * six-facet horn with an emitter crystal standing in its mouth. Canards at
+ * the bow and swept guard wings aft, each ground from a ridge to its leading
+ * edge, with one long crystal stone along each wing tip; a thin raked fin
+ * above and a raked keel blade below. Lit at the horn's lip and along six
+ * seams over the horn's back and shoulders, dark astern but for one mark —
+ * louder than a Corvette in front, quieter behind."
  * (docs/asset-prompts-3d.md, Block 3.)
  *
- * The approved model is the one `factions/hadron.mjs` was read off, and this
- * is its port (#586): the committed binary transcribed part for part, in its
- * own export order, every number below the approved file's own. What the
- * module could not yet say — a body, a spine and a horn that are open lathes
- * of four and six facets laid flat rather than a round loft and a cylinder, a
- * lit lip, six seams ringing the horn, a wing and a canard that are their own
- * swept plans, and a drive and an emitter that are four-sided crystal points —
- * went into the module as options and builders rather than being drawn here,
- * because the Cantus and the Reciter are cut the same way.
+ * CUT (#2272). The first hull to wear the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs). Until then this
+ * was the port of the approved export (#586): a body, a spine and an inlay
+ * that were three pressed lathes, wings and canards that were plates, a fin
+ * and a keel that were boxes. The body, the spine, the wings, the fin and
+ * the keel are cut now, from the tables the port had. The horn, its lip, the
+ * emitter, the six seams, the drive and the stern mark are the port's still,
+ * number for number. What the model does, measured on the file in the
+ * script's own units, which the root scales by 90 / 98.5:
  *
- * Three things a reader will want to check; the second is the approved
- * model's, the first and the third this script's own since #890 and #640:
+ * - `blade_hull` runs x −45 to 30 on the pressed spar's six stations, 11.9 m
+ *   in beam at x −16. Its crown stands 3.58 m over the chine at its highest
+ *   and its keel line 2.18 m under. From above its outline is the spar's: the
+ *   baked plan is the old one but for 5 pixels of rim in 14,648.
+ * - The shoulder crease turns 29.5° to 33.1° from stern to bow. The crown
+ *   turns 29.3° to 34.1° forward of x −36.6 and 27.6° on the last run to the
+ *   stern's point. The joins that show are the two at the plan's knuckles,
+ *   x −38 and −16, at 5° to 9°, leaning aft half a metre a metre out.
+ * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the back.
+ *   Five settings fill x −24 to 12, where the inlay ran, and touch at their
+ *   points; each stands 0.3 m past its stone's points and 0.5 m out abeam.
+ * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide.
+ *   The middle one's table stands 4.76 m over the chine, the highest thing
+ *   on the hull but the fin. Each `spine_table_<i>` is a slab 9 cm thick let
+ *   5 cm into its stone.
+ * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
+ *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it. The mark
+ *   did not move. It hung 0.66 m over the hull before.
+ * - `wing_s` and `wing_p` stand 0.73 m over their plane at the root's ridge
+ *   and 0.44 m under it. The bevel's line turns 31.4° and the ridge 11° to
+ *   12°, on the canards too. Each `wing_edge` stone keeps the old strip's
+ *   plan and its top and bottom, y 0.1 to 1.5.
+ * - `dorsal_fin` is rooted at y 1.44 on x −38 to −26 and ends at y 7.2 on
+ *   x −38.9 to −33.5, 0.8 m thick at its root. Its tip stands 0.5 m forward
+ *   of the stern mark's fore end, so it hides none of the mark from above.
+ * - `keel` is rooted at y −1.44 on x −28 to −6 and ends at y −5.5. As a box
+ *   it hung 0.3 m under the hull.
+ * - 32 parts, 960 triangles, six finishes. Every part is closed, and
+ *   `contacts.mjs` finds each in touch with the hull but the emitter and its
+ *   core, which stand in the horn's mouth touching only each other, as they
+ *   did in the approved export.
+ * - No lamp moved: nine lit parts, 26.3 m² facing up.
+ *
+ * Three things about the parts the port still draws; the second is the
+ * approved model's, the first and the third this script's own since #890
+ * and #640:
  *
  * - The horn's seams are 14 m boxes at the radius the horn has at x 35.3, so
  *   the flare buries the forward two-thirds of each in the horn and the run
@@ -71,8 +110,7 @@
  * Knights' value rule). The approved export had the two the other way
  * round, an indigo blade under an alloy ridge, and the owner picked the
  * swap from a lit sheet of three options: `blade_hull` is pale alloy and
- * `blade_spine` shadow indigo. No part moved and no lamp changed;
- * `diff.mjs clarion-hadron` lists those two finishes and nothing else.
+ * `blade_spine` shadow indigo, cut or pressed.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
@@ -93,22 +131,30 @@ import * as hadron from '../factions/hadron.mjs';
 const L = 90;
 const DRAWN = 98.5;
 
-/** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
+/**
+ * The press every rung hull's spar was laid to, 0.55 tall by 1.5 wide. The
+ * ground blade reads it for its plan and its keel line's depth.
+ */
 const BLADE = [0.55, 1.5];
 
 const shadow = hadron.ink.satinIndigo();
 const alloy = hadron.ink.satinAlloy();
 const crystal = hadron.ink.satinCrystal();
+const table = hadron.ink.satinTable();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
+
+/** The stern mark, where the approved file has it. The spine is brought up under it. */
+const MARK = { size: [1.2, 0.4, 0.8], x: -40, y: 1.6 };
 
 const root = new THREE.Group();
 root.name = 'hadron_clarion';
 root.scale.setScalar(L / DRAWN);
 
-// The body: 75 m of spar from x −45 to 30, 11.9 m in beam and 4.4 m in
-// section, widest at x −16 — a blade laid flat, and the beam is still wing.
-hadron.bladeBody(root, alloy, {
+// The body: 75 m of blade from x −45 to 30, on the stations the pressed spar
+// had, so the plan is the spar's. The back comes back from it, and the spine,
+// the fin and the keel ask it where the skin is.
+const back = hadron.bladeBody(root, alloy, {
   profile: [
     [-45, 0.2],
     [-38, 2.6],
@@ -119,19 +165,22 @@ hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
+  ground: { joins: [-27, -6, 12] },
 });
-// The spine and its inlay, each a smaller four-facet ridge on its own stations.
+// The spine's channel on its old stations, and five stones where the inlay ran.
 hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     profile: [
-      [-40, 0.2],
+      [-42, 0.2],
+      [-41, 0.9, MARK.y - MARK.size[1] / 2 + 0.05],
+      [-40, 0.9, MARK.y - MARK.size[1] / 2 + 0.05],
       [-28, 1.4],
       [16, 1.4],
-      [28, 0.8],
+      [29, 0.8],
     ],
-    y: 2.0,
     flat: [0.7, 1],
     inlay: {
       profile: [
@@ -140,9 +189,8 @@ hadron.spine(
         [4, 1.7],
         [12, 0.5],
       ],
-      y: 3.0,
-      flat: [0.5, 1],
     },
+    stones: [5, 7, 9, 7, 5],
   }
 );
 
@@ -189,12 +237,15 @@ hadron.hornSeams(root, seam, {
   bearings: [60, 20, -60, -40, -20, 40].map((deg) => (deg * Math.PI) / 180),
 });
 
-// Beam is wing, as it is on every Order hull: 34 m of it, 0.9 m thick, the
-// crystal edge a strip along the tip, and the canard in each side's group.
+// Beam is wing, as it is on every Order hull: 34 m of it, ground from a ridge
+// to its leading edge, a long stone along each tip, and the canard in each
+// side's group. `t` is the plate's old thickness, which a ground wing does
+// not read: its ridge is a share of its chord.
 hadron.wings(
   root,
   { alloy, crystal },
   {
+    ground: true,
     outline: [
       [-22, 3],
       [-6, 3],
@@ -226,6 +277,7 @@ hadron.wings(
   }
 );
 hadron.finAndKeel(root, alloy, {
+  on: back,
   fin: { x: -32, y: 4.7, length: 12, height: 5 },
   keel: { x: -17, y: -4, length: 22, height: 3 },
   t: 0.8,
@@ -244,7 +296,7 @@ hadron.drive(
     length: 6,
     mat: crystal,
     ring: false,
-    mark: { mat: seam, size: [1.2, 0.4, 0.8], x: -40, y: 1.6 },
+    mark: { mat: seam, ...MARK },
   }
 );
 

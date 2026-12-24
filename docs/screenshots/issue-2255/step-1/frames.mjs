@@ -115,11 +115,14 @@ const own = () => page.evaluate(() => window.__perspectiveLamps().units);
 
 if (mode === 'target') {
   // ../capture.mjs's cameras: which Clarion (0 the shallower), dolly, yaw, pitch and the HUD.
+  // Two more by name alone (#2272): low and square abeam, and from astern.
   const CAMERAS = {
     near: [0, 250, 0, 55, false],
     low: [0, 250, 38, 24, false],
     deep: [1, 250, 0, 55, false],
     play: [0, 1800, 0, 55, true],
+    side: [0, 250, 0, 14, false],
+    stern: [0, 250, 145, 28, false],
   };
   await models(8);
   const hulls = (await own())
@@ -128,7 +131,7 @@ if (mode === 'target') {
   if (hulls.length < 2) throw new Error('two Clarions wanted: start the servers without STAGE');
   await aim(hulls[0].xM, hulls[0].zM, 250, 0, 55, hulls[0].depthM);
   await page.waitForTimeout(1500);
-  for (const name of asked.length ? asked : Object.keys(CAMERAS)) {
+  for (const name of asked.length ? asked : ['near', 'low', 'deep', 'play']) {
     const [which, distance, yaw, pitch, hud] = CAMERAS[name];
     const { xM, zM, depthM } = hulls[which];
     await showHud(hud);
