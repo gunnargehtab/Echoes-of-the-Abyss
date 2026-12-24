@@ -38,8 +38,9 @@
  *   it there, so as much of the rail shows as did: from x 21.5 on.
  * - Each wing is ground thin: its ridge stands 0.49 m over its plane at the
  *   root (`rise` 0.065, where CUT's is 0.12). At 0.07 the wing stands
- *   through the lamp's seat. Its root is carried in to z 2.38, where the
- *   hull covers it. The strip along the tip is a stone (`cutTipStone`).
+ *   through the lamp's seat. Its root is carried in to z 2.01, 0.10 m under
+ *   the skin (`root`): at z 2.38 the hull covered it by 3 mm, and its pale
+ *   edge came through. The strip along the tip is a stone (`cutTipStone`).
  * - Each wing lamp is where it was, on a level seat of shadow indigo 0.1 m
  *   round it, its top at y 1.03 where the plate's top was. The lamp beds
  *   0.10 m in it and stands 0.18 m out, as it did on the plate.
@@ -54,7 +55,9 @@
  *   the drive seam, so it hides none of it from above. The keel stands on
  *   x −28.0 to −5.6 and ends at y −5.6 on x −29.3 to −15.8.
  * - 33 parts, 1004 triangles, six finishes (`satin_table` is new). No lamp
- *   moved, and none shows less from any camera. From near the hull shows
+ *   moved, and none shows less from above, near, low or abeam (held.mjs).
+ *   From astern the fin hides a third of the far wing lamp, which the box
+ *   fin did not (the review of #2273). From near the hull shows
  *   87 % of what the plates and boxes showed, from low 79 % and from abeam
  *   78 %.
  *
@@ -239,6 +242,9 @@ const wing = hadron.wings(
   {
     ground: { rise: 0.065 },
     on: back,
+    // The cover alone stopped the root at z 2.38, 3 mm under the skin, and its pale edge came
+    // through the back for 3 m a side. From 2.15 it is carried to z 2.01, 0.10 m under.
+    root: 2.15,
     outline: [
       [-28, 3],
       [-10, 3],

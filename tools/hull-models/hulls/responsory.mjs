@@ -14,45 +14,52 @@
  * its middle stone." (docs/asset-prompts-3d.md, Block 3.)
  *
  * CUT (#2273). The hull wears the Knights' cut ("The cut", hadron.mjs), on
- * the loft's own eight stations, so the plan is the loft's. The section was
- * chosen from what stood on the loft:
+ * the loft's own eight stations, so the plan is the loft's. The section is
+ * a short flank at 70° under a wide roof: the shoulder 0.75 of the
+ * half-beam out, and `CUT`'s 15° on to the crown.
  *
- * - The nav marks lie at x -15.9, z 2.02 to 2.60, inboard lower edge at
- *   y 3.42, and cannot move. A flank at 57.5° runs 0.07 m under that edge.
- *   A seat of indigo, the mark's box 5 cm inside its plan and 0.6 m deep,
- *   fills the wedge under the outboard edge, 0.40 m at most. A flank at 60°
- *   buried a sixth of each mark from above.
- * - The barrel's lower edge is at y 5.05 at x -1 and 4.90 at x 21. A
- *   shoulder at 0.4 of the half-beam and `CUT`'s 15° on to the crown stand
- *   the crown 4.80 m over the chine at x -2.6. The box spine's top was 5.2.
- * - The spine is one channel from x -41 to 28, 0.2 m proud. Under the barrel
- *   it is a level bed 5 cm over the barrel's lower edge: 0.31 m over the
- *   crown at x -1 and 1.42 m at x 21, where the box stood 1.9 m over the
- *   loft. Its walls lean in to 0.55 of the foot.
+ * - Why: the live key light falls from astern and the far side, so a near
+ *   facet darkens with its slope. A first cut at 57.5° and 0.4 showed the
+ *   home camera 4.6 m of dark flank amidships and 0.6 m of roof. A roof at
+ *   24° kept the crown 0.45 m higher under the barrel, but stood a 0.42 m
+ *   dark wall under the 9 m stone, which cut.test.mjs refuses, and showed
+ *   less of the far roof past the bed. So the flatter, paler roof.
+ * - The crown stands 4.06 m over the chine at x -1.2; the keel line is the
+ *   loft's, 4.37 m under, but for the last station, deepened from 1.84 to
+ *   2.9 m so the belly covers the horn's after end. The sweep is `CUT`'s.
+ * - The nav marks cannot move. They lie on the roof at x -15.9, z 2.02 to
+ *   2.60: the skin is 0.27 m under a mark's inboard lower edge and 0.09 m
+ *   under its outboard one. A seat of indigo under each, the mark's box
+ *   5 cm inside its plan and 0.45 m deep, fills that.
+ * - The spine is one channel from x -39.9, inside the drive ring, to 29.6,
+ *   the after end of the array's lit ridge. Under the barrel it is a level
+ *   bed in which the barrel lies 0.3 m deep: its top is 1.29 m over the
+ *   crown at x -1 and 2.2 m at x 21, and it runs on to y 4.3 at the array,
+ *   under the lit plates. It is 1.16 m wide on top and 2.1 m at its foot.
  * - Three stones, 5, 7 and 9 m, at x -25.5 to -20.5, -19.7 to -12.7 and
  *   -11.9 to -2.9: the Clarion's row broken off after its middle stone,
  *   where the rings stand and the barrel takes the crown. Each is 0.22 of
  *   its length across, so the 9 m stone is as wide as the barrel, 1.98 m.
  *   Their points are a fifth of their length (`nose` 0.21), so their spokes
- *   turn 28.6° to 29.6° and take the pale line; at 0.28 they turned 21.4°.
- * - The sweep is `CUT`'s 0.3, since the block makes the rest of the hull
- *   the Clarion's. The keel line is 4.37 m under the axis, the loft's depth.
- * - The wings keep their plan, rooted at z 0.9. The ridge is 0.10 of the
- *   chord, 1.84 m over the plane at the root, and the bevel 31°: at 29° its
+ *   take the pale line. Their settings meet at x -20.1 and -12.3.
+ * - The wings keep their plan, rooted at z 1.15. The ridge is 0.10 of the
+ *   chord, 1.82 m over the plane at the root, and the bevel 31°: at 29° its
  *   crease turned 25.1° on this taper. Each `wing_edge` is a lens along the
  *   whole tip, 9 m where the strip was 8.55.
  * - A canard's fore and after edges never meet, so its lines run to its
  *   fore tip (`ground.apex`): three knife edges, a ridge 1.44 m at the root.
  * - `dorsal_fin` keeps its box's foot, x -38.5 to -27.5, and its top, y 9.1.
- *   It leans aft 0.3 a metre to a tip at x -40.6 to -36.2, 4 m clear of the
- *   stern mark. `keel` takes `CUT`'s, rooted at y -2.77.
+ *   It is rooted at y 1.64 and leans aft 0.3 a metre to a tip at x -40.7 to
+ *   -36.3, 4 m clear of the stern mark. `keel` leans as far, 0.3 a metre,
+ *   with `CUT`'s tip chord: x -30 to -10 at y -2.77, x -31.0 to -13.0 at -6.2.
  * - `panel_seam_*` were posts on the loft's flank, two a side buried in it.
- *   They are bands 0.3 m wide across the back (`backSeams`), at x -19.7 and
- *   -11.9 where two settings meet, and at 6 and 22.
- * - 55 parts, 1,740 triangles, six finishes. No lamp moved. The crown turns
- *   24.1° to 29.5°, under 26.5° only on the stern's last run; the shoulder
- *   39.9° to 42.0°. The rings and cradles touch only each other, as before
- *   (#2314).
+ *   They are bands 0.3 m wide over the roof and the flank (`backSeams`), at
+ *   x -20.1 and -12.3 where two settings meet, at 6, and at 26 ahead of the
+ *   canard.
+ * - 55 parts, 1,744 triangles, six finishes. No lamp moved, and none shows
+ *   less from above, near, low or abeam. The crown turns 25.0° to 29.6°,
+ *   under 26.5° only on the stern's last run; the shoulder 52.2° to 54.7°.
+ *   The rings and cradles touch only each other, as before (#2314).
  *
  * Two things changed in #645 (off #540 Phase 6), and both are lights the
  * built model of #531 carried sealed inside opaque parts — the emitter core
@@ -165,18 +172,19 @@
  * band, 120 on two, 40 on four, 140 on eight, 138 vertices split, no
  * triangle moved — and tags the alloy and the indigo for it (`satin_alloy`
  * and `satin_indigo` since #2255, with 624 faces flat and 564 unrolled;
- * 1,316 and 424 since #2273).
+ * 1,320 and 424 since #2273).
  * The crystal is laid out and left bare (the table's `untagged`):
- * the lip, the ring crystals, the drive ring, the inlay, the edge strips
- * and the emitter are violet stone, not panelling, and the five lamps are
- * never tagged. The table's `mirror` has every flat face laid along the
+ * the lip, the ring crystals, the drive ring, the stones and their tables,
+ * the edge stones and the emitter are violet stone, not panelling, and the
+ * seven lamps are never tagged. The table's `mirror` has every flat face laid along the
  * beam measure its plates from the centreline out, so the wing seams, the
  * panel seams, the cradle lips and the canards carry their joints at one
  * |z| on both sides, where the first layout, measuring from each part's
  * own low edge, put the port twin's elsewhere (the review of #1109); the
  * flat skin differs from its mirror by under 3 sRGB levels through a
  * 16-texel blur (docs/screenshots/issue-1109/mirror.mjs). The blade
- * unrolls at four plates round its 19.4 m girth, the horn at four, the
+ * unrolled at four plates round its 19.4 m girth until #2273, whose
+ * blade is flat facets laid flat; the horn unrolls at four, the
  * drive at two, so every butt on one beam has its twin on the other; the
  * emitter barrel, four facets at 4.8 m round, is laid flat since #1124
  * (trim.mjs `PRISM`), its four facets on the plan — their y/z tie goes to
@@ -201,8 +209,9 @@
  * to 15,676), the split vertices and the JSON naming the layout and the
  * tags. Since #1107 a flat part turned off the axes is laid in its own
  * frame (trim.mjs `frameOf`), which here is the three lamp boxes seated on
- * the hull's curve — `stern_mark`, `nav_mark_s`, `nav_mark_p` — and no
- * tagged plate: a lamp is never tagged, so nothing samples the UVs that
+ * the hull's curve — `stern_mark`, `nav_mark_s`, `nav_mark_p` — and, since
+ * #2273, the two indigo seats under the nav marks, which are tagged. At
+ * #1107 no tagged plate was among them, so nothing sampled the UVs that
  * moved. The counts and the raw bytes above are unchanged, and zlib's
  * gzip goes from 15,676 to 15,477.
  *
@@ -256,48 +265,59 @@ const PRESS = [Math.cos(Math.PI / 10) * Math.SQRT2, Math.SQRT2];
 
 /** The emitter barrel, where it was: a diamond of 0.85 to 1.0 m on the crown at y 5.9. */
 const BARREL = { from: -1, to: 21, y: 5.9, r: [0.85, 1.0] };
+/** How deep the barrel beds in the channel under it, metres: the box spine held it 0.50 to 0.65. */
+const BED = 0.3;
+/** The lit ridge of the array: its after end and its underside, which the bed runs forward to. */
+const ARRAY = { x: 29.6, y: 4.3 };
 /** The two nav marks, where #907 seated them on the loft's shoulder facet (the header). */
 const NAV = {
   size: [1.6, 0.3, 0.5],
   at: [-15.94174, 3.39709, 2.30807],
   rot: [0.628, 0.01018, 0.03135],
   // How far its seat runs down under it, metres.
-  seat: 0.6,
+  seat: 0.45,
 };
+
+/** The section (the header): a short flank at 70° under a roof at `CUT`'s 15°. */
+const SECTION = { slope: [70, 15], shoulder: 0.75 };
+/**
+ * The keel line: the loft's depth at every station but the last, which is
+ * deepened from 1.84 m so the V belly covers the horn's after end.
+ */
+const KEEL = BODY.map(([x, r], i) => [x, i === BODY.length - 1 ? 2.9 : r * Math.cos(Math.PI / 10)]);
 
 const root = new THREE.Group();
 root.name = 'hadron_responsory';
 
 // The body: a spar 9 m in section on 95 m, not a slab, cut with a ridge down
-// its back. The section is this hull's own (the header): a flank at 57.5° to a
-// shoulder 0.4 of the half-beam out, and the Clarion's 15° on to the crown.
+// its back. The section is this hull's own (the header): a flank at 70° to a
+// shoulder 0.75 of the half-beam out, and `CUT`'s 15° on to the crown.
 const back = hadron.bladeBody(root, alloy, {
   profile: BODY,
   facets: 4,
   flat: PRESS,
-  ground: { slope: [57.5, 15], shoulder: 0.4 },
+  ground: { ...SECTION, keel: KEEL },
 });
 // The spine's channel, and no thread (the header). Three stones from the fin
-// to the rings, then a level bed under the barrel where the crown falls away.
+// to the rings, then a level bed under the barrel, run on forward to the array.
 const bed = (x) =>
   BARREL.y -
   BARREL.r[0] -
   ((BARREL.r[1] - BARREL.r[0]) * (x - BARREL.from)) / (BARREL.to - BARREL.from) +
-  0.05;
+  BED;
 hadron.spine(
   root,
   { ridge: shadow, crystal, table },
   {
     on: back,
     profile: [
-      [-41, 0.3],
+      [-39.9, 0.6],
       [-38, 1.1],
       [-30, 1.8],
       [-26.5, 1.9],
-      [BARREL.from, 1.9, bed(BARREL.from)],
-      [BARREL.to, 1.9, bed(BARREL.to)],
-      [24.5, 1.4],
-      [28, 0.5],
+      [BARREL.from, 1.5, bed(BARREL.from)],
+      [BARREL.to, 1.5, bed(BARREL.to)],
+      [ARRAY.x, 1.3, ARRAY.y],
     ],
     flat: [0.7, 1],
     inlay: {
@@ -401,16 +421,16 @@ hadron.drive(root, { shadow, crystal, node }, { x: -43.6, r: 2.3, mark: { on: 'd
 hadron.backSeams(root, shadow, {
   on: back,
   at: [
-    [-19.7, 0.6],
-    [-11.9, 0.6],
+    [-20.1, 0.6],
+    [-12.3, 0.6],
     [6, 1.6],
-    [22, 1.6],
+    [26, 1.3],
   ],
 });
 
 // Two navigation marks abaft the rings — with the drive's stern mark, the
-// only light that is not forward — where they lay (the header), each bedded
-// 5 cm in a seat of shadow indigo that stands in the flank under it.
+// only light that is not forward — where they lay (the header), each on a
+// seat of shadow indigo that stands in the roof under it.
 bothSides((side, sgn) => {
   const at = [NAV.at[0], NAV.at[1], sgn * NAV.at[2]];
   const rot = [sgn * NAV.rot[0], sgn * NAV.rot[1], NAV.rot[2]];
