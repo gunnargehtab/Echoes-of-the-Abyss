@@ -6,8 +6,8 @@ description: The weekly look at what drifts while nobody is looking, prose that 
 # Weekly upkeep
 
 Prose drifts quietly: nothing fails when a sentence stops being true. At least 20 of the
-221 `finding` issues filed by 24 December 2026 were a document or a comment that disagreed
-with the code, each met by somebody reading it for another reason. This reads the documents
+first 221 `finding` issues were a document or a comment that disagreed with the code, each
+met by somebody reading it for another reason. This reads the documents
 nobody has had a reason to open.
 
 One pull request at most, and it changes prose only. GitHub access, and whose words count,
@@ -16,8 +16,8 @@ are [`work-issue`](../work-issue/SKILL.md)'s ("Who may steer this loop").
 ## 1. Pick five documents
 
 First look for an open pull request from a `claude/upkeep-*` branch **of this repository**:
-a fork can use the name. One exists: check it out, merge `origin/main` in, and add this
-week's work to it. None:
+a fork can use the name. One exists: the owner has not taken it yet, so add nothing to it,
+since `review-pr` reads a pull request once, and go on to §4. None:
 
 ```bash
 git fetch origin main && git checkout -B claude/upkeep-<yyyy-mm-dd> origin/main
@@ -51,8 +51,9 @@ when a wrong one turns up.
 - **It describes**: the tree, the tools, what is built. Fix the sentence. Replace a figure
   that will move again with the command that prints it.
 - **It specifies**: a mechanic, a SPEC number, what a screen promises. The docs are
-  canonical, so the code may be the bug. File one `finding` citing both lines, with the
-  options and a recommendation (`work-issue` §7), and leave the sentence.
+  canonical, so the code may be the bug. Unless an open issue already says it, file one
+  `finding` citing both lines, with the options and a recommendation (`work-issue` §7), and
+  leave the sentence.
 - **It is a rule nobody follows any more**, or it bounds the loop (`work-issue` §5's list).
   File it the same way, and leave the sentence: a rule is not wrong because it was broken.
 - **It is inside the balance freeze**: leave it, and say so in the record.
@@ -79,8 +80,8 @@ Nothing false in any of them: open none.
 
 ## 6. Leave the record
 
-End every run, a clean one included, with one comment on the open `routine-log` issue,
-under 100 words, listing only the documents you finished:
+End every run, a clean or a skipped one included, with one comment on the open
+`routine-log` issue, under 100 words, listing only the documents you finished:
 
 > Upkeep read: `<path>`, `<path>`, …
 > Sentences fixed, findings filed, and CI's 90th percentile.

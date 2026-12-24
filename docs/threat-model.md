@@ -269,9 +269,10 @@ another channel leaks it is not yet checked.
 Added on 24 December 2026, against `main` at `a59b48ee`. The repository is public, and
 scheduled Routines act on its tracker with nobody watching: `/work-issue` takes one issue to
 a pull request every six hours, `/roadmap-sync` places issues in `docs/ROADMAP.md` once a
-day, `/review-pr` comments on each new pull request of the owner's that is not labelled
-`routine`, and `/upkeep` corrects documents once a week. All of them act with the owner's
-GitHub access, and `steward` §9 merges a pull request labelled `automerge` once CI is green.
+day, `/review-pr` comments on each pull request the owner opens ready for review and without
+the label `automerge`, and `/upkeep` corrects documents once a week. All of them act with the
+owner's GitHub access, and `steward` §9 merges a pull request labelled `automerge` once CI is
+green.
 `.claude/AGENTIC-LOOP.md` maps the loop.
 
 **What a stranger can do.** With a free GitHub account: open an issue, through a template

@@ -6,8 +6,22 @@ import { namedFiles, parseHistory, rank } from '../lib/drift.mjs';
 const TRACKED = ['src/match.ts', 'src/hub.ts', 'a/index.ts', 'b/index.ts', 'docs/other.md'];
 
 test('a document names a file by its path, or by a name only one file has', () => {
-  const text = 'See `src/match.ts`, `hub.ts`, `index.ts`, `docs/other.md` and `gone/hub.ts`; match.ts.';
+  const text =
+    'See `src/match.ts`, `hub.ts`, `index.ts`, `docs/other.md` and `gone/hub.ts`; match.ts.';
   assert.deepEqual([...namedFiles(text, TRACKED)].sort(), ['src/hub.ts', 'src/match.ts']);
+});
+
+test('the end of a path names a file when only one has it, and a line number is no part of it', () => {
+  const tracked = [
+    'packages/a/src/ai/commander.ts',
+    'packages/b/src/ai/doctrine.ts',
+    'c/ai/doctrine.ts',
+  ];
+  const named = (text) => [...namedFiles(text, tracked)];
+  assert.deepEqual(named('`ai/commander.ts`'), ['packages/a/src/ai/commander.ts']);
+  assert.deepEqual(named('`commander.ts:12`'), ['packages/a/src/ai/commander.ts']);
+  assert.deepEqual(named('`src/ai/commander.ts:12-40`'), ['packages/a/src/ai/commander.ts']);
+  assert.deepEqual(named('`ai/doctrine.ts` and `mmander.ts`'), []);
 });
 
 test('the score is the share of a file that came after the document, not its commits', () => {
@@ -25,7 +39,10 @@ test('the score is the share of a file that came after the document, not its com
     TRACKED,
     history
   );
-  assert.deepEqual(ranked.map(({ file }) => file), ['docs/new-code.md', 'docs/hub-only.md']);
+  assert.deepEqual(
+    ranked.map(({ file }) => file),
+    ['docs/new-code.md', 'docs/hub-only.md']
+  );
   assert.equal(ranked[0].score, 0.75);
 });
 

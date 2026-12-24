@@ -18,6 +18,12 @@ import { fileURLToPath } from 'node:url';
 
 import { parseHistory, rank } from './lib/drift.mjs';
 
+const top = process.argv.find((a) => a.startsWith('--top='))?.slice(6) ?? '15';
+if (!/^[1-9]\d*$/.test(top)) {
+  process.stderr.write(`--top takes a whole number from 1 up, not "${top}".\n`);
+  process.exit(2);
+}
+
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const git = (...args) => {
   const { status, stdout, stderr } = spawnSync('git', args, {
@@ -33,7 +39,9 @@ const git = (...args) => {
 };
 
 if (git('rev-parse', '--is-shallow-repository').trim() === 'true') {
-  process.stderr.write('A shallow clone holds too little history to rank: git fetch --unshallow.\n');
+  process.stderr.write(
+    'A shallow clone holds too little history to rank: git fetch --unshallow.\n'
+  );
   process.exit(2);
 }
 
@@ -57,10 +65,9 @@ const documents = tracked
   .map((file) => ({ file, text: readFileSync(resolve(repo, file), 'utf8') }));
 const history = parseHistory(git('log', '--no-merges', '--format=@%ct', '--name-only'));
 
-const top = Number(process.argv.find((a) => a.startsWith('--top='))?.slice(6) ?? 15);
 const ranked = rank(documents, tracked, history);
 console.log(`${ranked.length} of ${documents.length} documents name code that has moved since.\n`);
-for (const { file, last, score, moved } of ranked.slice(0, top)) {
+for (const { file, last, score, moved } of ranked.slice(0, Number(top))) {
   const day = new Date(last * 1000).toISOString().slice(0, 10);
   const worst = moved
     .slice(0, 3)

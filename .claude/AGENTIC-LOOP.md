@@ -307,18 +307,19 @@ Added on 24 December 2026, each for a gap the loop's own rounds leave.
 - **On a new pull request: [`review-pr`](skills/review-pr/SKILL.md).** The last 40 pull
   requests merged by that day carried no review, and 33 of them came from outside the
   Routine, where nothing says whether a critic ran. A scheduled task fired by GitHub's
-  `pull_request.opened` reads each one but the Routine's own, comments, and decides nothing;
-  one opened as a draft waits for the owner to ask. **Every trigger on the task must carry the
-  filter Author equals `gunnargehtab`.** A session that an event starts has the pull request's
-  head checked out and that checkout's hooks run first, so a fork would otherwise run its own
-  code with the owner's access (`docs/threat-model.md`, TM-011). **Its prompt must take the
-  skill from `origin/main`**, because the session may have loaded the head's copy. Nobody can
-  diff a scheduled task, so this is the record of both.
-- **Every week: [`upkeep`](skills/upkeep/SKILL.md).** At least 20 of the 221 `finding`
-  issues filed by that day were a document or a comment that disagreed with the code, each
-  met by chance. It reads five documents nobody has touched while the code they name moved,
-  and CI's time against its target. It does not cover a busy document: replayed against ten
-  past findings, `tools/claude-docs/drift.mjs` ranked three, at 8th, 11th and 18th.
+  `pull_request.opened` reads each one not labelled `automerge`, comments, and decides
+  nothing. It reads once: one opened as a draft, or what is pushed later, waits for the owner
+  to ask. **Every trigger on the task must carry the filter Author equals `gunnargehtab`.** A
+  session that an event starts has the pull request's head checked out and that checkout's
+  hooks run first, so a fork would otherwise run its own code with the owner's access
+  (`docs/threat-model.md`, TM-011). **Its prompt must take the skill from `origin/main`**,
+  because the session may have loaded the head's copy. Nobody can diff a scheduled task, so
+  this is the record of both.
+- **Every week: [`upkeep`](skills/upkeep/SKILL.md).** At least 20 of the first 221 `finding`
+  issues were a document or a comment that disagreed with the code, each met by chance. It
+  reads five documents nobody has touched while the code they name moved, and CI's time
+  against its target. It does not cover a busy document: replayed against ten past findings,
+  `tools/claude-docs/drift.mjs` ranked three, at 4th, 15th and 21st.
 
 ## Related
 

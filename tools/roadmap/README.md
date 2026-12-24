@@ -244,7 +244,7 @@ the player-facing copy in `lib/content.mjs` (itself transcribed from the design 
 mission and map counts, the dive's depths and the five species it draws (from
 `lib/ocean.mjs`, likewise transcribed), the roster contact sheet, one hull portrait per
 navy, the logo, and the display font. No source, no design bible, and no internal notes.
-Worth re-reading before enabling, because that is the moment it becomes public.
+Worth re-reading before enabling, because that is the moment the page goes live.
 
 **The roster sheet is public on purpose** — decided, so it does not have to be re-argued
 the next time somebody reads this list. The page ships the baked top-down picture and
