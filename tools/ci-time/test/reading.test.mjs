@@ -21,23 +21,59 @@ test('a percentile is a value that happened, by nearest rank', () => {
   assert.equal(percentile([], 90), null);
 });
 
+// A run from `from` to `to`, on a clock the runs share.
+const span = (id, from, to, extra = {}) =>
+  run(id, 0, { run_started_at: at(from), updated_at: at(to), ...extra });
+
 test('only a green first attempt is timed', () => {
   const runs = timedRuns([
-    run(1, 200),
-    run(2, 20, { conclusion: 'cancelled' }),
-    run(3, 90, { conclusion: 'failure' }),
-    run(4, 60, { run_attempt: 2 }),
+    span(1, 0, 200),
+    span(2, 1000, 1020, { conclusion: 'cancelled' }),
+    span(3, 2000, 2090, { conclusion: 'failure' }),
+    span(4, 3000, 3060, { run_attempt: 2 }),
+    span(5, 4000, 4010, { conclusion: null }),
   ]);
   assert.deepEqual(runs, [{ id: 1, seconds: 200 }]);
 });
 
+test('a run that waited behind another is timed from when it could start', () => {
+  const runs = timedRuns([
+    span(3, 250, 900), // landed while 2 was waiting or running
+    span(2, 100, 600), // landed 100 s into 1, which ran to 300
+    span(1, 0, 300),
+  ]);
+  assert.deepEqual(runs, [
+    { id: 3, seconds: 300 },
+    { id: 2, seconds: 300 },
+    { id: 1, seconds: 300 },
+  ]);
+});
+
+test('a run waits behind a failed one too, and not behind a cancelled or re-run one', () => {
+  assert.deepEqual(
+    timedRuns([span(1, 0, 300, { conclusion: 'failure' }), span(2, 100, 600)]),
+    [{ id: 2, seconds: 300 }]
+  );
+  assert.deepEqual(
+    timedRuns([span(1, 0, 300, { conclusion: 'cancelled' }), span(2, 100, 600)]),
+    [{ id: 2, seconds: 500 }]
+  );
+  // The first run was run again a day later, so its end is after everything.
+  assert.deepEqual(
+    timedRuns([span(1, 0, 90000, { run_attempt: 2 }), span(2, 100, 600)]),
+    [{ id: 2, seconds: 500 }]
+  );
+});
+
 test('the target is judged on the tail: a good median does not excuse it', () => {
-  const quick = Array.from({ length: 8 }, (_, i) => run(i, 100));
-  const slow = [run(8, TARGET.seconds + 1), run(9, TARGET.seconds + 1)];
-  const missed = report(timedRuns([...quick, ...slow]), []);
+  const taking = (...times) => times.map((seconds, id) => ({ id, seconds }));
+  const quick = Array.from({ length: 8 }, () => 100);
+  const over = TARGET.seconds + 1;
+  const missed = report(taking(...quick, over, over), []);
   assert.equal(missed.ok, false);
-  assert.match(missed.text, /median 100 s, 90th percentile 301 s.*\n.*Missed\./);
-  const met = report(timedRuns([...quick, run(8, TARGET.seconds), run(9, 900)]), []);
+  assert.ok(missed.text.includes(`median 100 s, ${TARGET.percentile}th percentile ${over} s`));
+  assert.match(missed.text, /Missed\./);
+  const met = report(taking(...quick, TARGET.seconds, 3 * TARGET.seconds), []);
   assert.equal(met.ok, true, 'exactly on the target is within it, and one outlier in ten is not the tail');
 });
 

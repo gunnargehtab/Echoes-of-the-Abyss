@@ -138,7 +138,7 @@ What *is* done is substantial, and all of it stands:
 
 The engineering around it is in good order — server-authoritative hidden information,
 deterministic replays with a state hash, a benchmarked Echo pass, a test suite past 1,900
-cases, and a green CI in about two minutes. The audit's headline was that the discipline is
+cases, and a green CI. The audit's headline was that the discipline is
 production-grade and the *game* around the core mechanic is still a prototype: a six-hull
 roster shared across factions, no pathfinding, no competitive mode, matches that do not end,
 and nothing about shipping in place. Phase 10 was that list, Phases 11 to 14 worked

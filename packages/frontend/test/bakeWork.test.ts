@@ -1,12 +1,13 @@
 /**
- * The seabed bake makes no function per pixel.
+ * The seabed bake makes no named function per pixel.
  *
  * Counted rather than timed, for the reason `packages/backend/CLAUDE.md` gives: a
  * count is a property of the code and a stopwatch is a property of the runner. A
  * closure per pixel is invisible in review and cheap-looking in a profile of the
- * shipped build, and it was most of this suite's time: the test loader names every
- * function as it is created (esbuild's `keepNames`, which tsx turns on), and each
- * name is a call to `Object.defineProperty`. That call is what is counted here.
+ * shipped build, and it was most of this suite's time: the test loader keeps the name
+ * of every function bound to one (esbuild's `keepNames`, which tsx turns on), and
+ * each is a call to `Object.defineProperty` as the function is made. That call is
+ * what is counted here, so an inline callback, which has no name, is not seen.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';

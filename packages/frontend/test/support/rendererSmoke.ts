@@ -2,7 +2,7 @@
  * What the renderer smoke files share: a booted `EchoRenderer` over the canned
  * match, and the readers that ask its scene graph what was drawn.
  *
- * The suites were one file until December 2026. It held 283 tests and 14,800
+ * The suites were one file until December 2026. It held some 280 tests in 14,800
  * lines, and `--test-shard` deals files, so whichever CI shard drew it ran for
  * minutes after the other had finished. They are split by the part of the picture
  * they hold; `rendererSmoke.test.ts` keeps the frame itself and the reasoning
@@ -85,7 +85,7 @@ export function barNames(world: { chart: EchoRenderer }): Text[] {
  * The width the glass frames draw the strip at, and the one its whole row of
  * cells is written for (docs/ui-ux.md §12.5, "What stands on the glass"). The
  * canned strip's eleven readouts run past 1,280 px at 100% since its cells took
- * their words (#2182), which the suite below holds at the scales that do it.
+ * their words (#2182), which `rendererStrip.test.ts` holds at the scales that do it.
  */
 export const STRIP_WIDTH_PX = 1920;
 
