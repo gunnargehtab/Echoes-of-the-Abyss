@@ -5,12 +5,13 @@
  *   node tools/hull-models/surfaces.mjs                    # its texture
  *   node tools/hull-models/hulls/thurible-lapped.mjs       # target.png, or thurible-finish.mjs for target-finish.png
  *   .claude/skills/run-game/scripts/dev.sh start
- *   node docs/screenshots/issue-2248/capture.mjs <out-dir> [near low deep play]
+ *   node docs/screenshots/issue-2248/capture.mjs <out-dir> [near low deep play side]
  *
  * The patch stands two of the hull where the opening escort would be, one over the
  * shelf at 380 m and one in open water at 1,200 m. Start the servers again between
  * two runs, so each gets a match of its own. `HULL=Lure` shoots another kind, for the
- * hulls that follow, once the match holds two of it.
+ * hulls that follow, once the match holds two of it. `QUALITY=low` draws at Low.
+ * `side` is step 2's own camera, low and square abeam: what hangs off a hull shows there.
  *
  * `HEADED=1 CHANNEL=msedge` draws on a desktop's GPU through an installed browser.
  * Without it Chromium's software rasteriser draws, about 14 s a frame.
@@ -35,6 +36,7 @@ const CAMERAS = {
   low: [0, 250, 38, 24, false],
   deep: [1, 250, 0, 55, false],
   play: [0, 1800, 0, 55, true],
+  side: [0, 250, 0, 18, false],
 };
 const [OUT, ...asked] = process.argv.slice(2);
 const wanted = asked.length ? asked : Object.keys(CAMERAS);
@@ -51,11 +53,13 @@ const context = await browser.newContext({
   deviceScaleFactor: 1,
   reducedMotion: 'reduce',
 });
-await context.addInitScript(() =>
-  window.localStorage.setItem(
-    'echoes.settings',
-    JSON.stringify({ version: 1, graphicsQuality: 'high', graphicsQualityChosen: true })
-  )
+await context.addInitScript(
+  (graphicsQuality) =>
+    window.localStorage.setItem(
+      'echoes.settings',
+      JSON.stringify({ version: 1, graphicsQuality, graphicsQualityChosen: true })
+    ),
+  process.env.QUALITY ?? 'high'
 );
 const page = await context.newPage();
 const errors = [];

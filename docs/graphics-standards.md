@@ -43,7 +43,7 @@ but the occlusion map a script bakes in
 ([art-direction.md](art-direction.md#uv-layout-and-trim-sheets--spec)) is the navy's, drawn
 once into the client's assets, and leaves a model only a UV layout and a name. The
 Bulwark is `pressure_hull` + `armour_tier_1..3` + `flank_plate_p0..p3`; the
-Dredge is `tergite_0..n` + `tergite_ridge_0..n` + `tergite_spine_0..n`. Because those
+Dredge is `tergite_0..n` + `tergite_lip_0..n` + `tergite_spine_0..n`. Because those
 repeating series are loops, a hull can be *built* as well as exported, and
 `tools/hull-models/` is that path: a shared kit (metres, bow on +X, port on -z, the
 export), one module a navy holding its shape language, and one script a model composing

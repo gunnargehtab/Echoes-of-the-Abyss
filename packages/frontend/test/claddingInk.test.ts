@@ -555,6 +555,7 @@ describe('the approved models against Block 2b', () => {
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'spore_pod 0.580 0.65',
+        'brim_black 0.590 0.66',
         'shell_black 0.590 0.66',
         'trench_black 0.590 0.66',
         'dark_steel 0.607 0.68',
@@ -596,14 +597,11 @@ describe('the approved models against Block 2b', () => {
       for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
         assert.ok(names.has(name), `${file} carries no ${name}`);
       for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
-      // No plate is red, and none wears a structure's finish or an older hull's.
-      const others = [...names].filter(
-        (name) =>
-          !['shell_violet', 'shell_black', 'horn_pale', 'weld_steel', 'biolight_unlit'].includes(
-            name
-          )
-      );
-      assert.deepEqual(others, [], file);
+      // No plate is red, and none wears a structure's finish or an older hull's. A sixth
+      // finish is a draw call more, and one hull earns it: the Thurible's smooth brim (#2268).
+      const own = ['shell_violet', 'shell_black', 'horn_pale', 'weld_steel', 'biolight_unlit'];
+      const others = [...names].filter((name) => !own.includes(name));
+      assert.deepEqual(others, file === 'thurible-directorate.glb' ? ['brim_black'] : [], file);
     }
     const drawn = (name: string): number => {
       const { authored } = clad.find((f) => f.name === name)!;

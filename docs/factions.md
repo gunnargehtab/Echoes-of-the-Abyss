@@ -345,7 +345,7 @@ limb that counts is a thin one. The pilot, the Directorate Corvette
 ([#2026](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2026)), shows what the
 floor keeps of them ([its floor test](screenshots/issue-2026/floor-test.png)). Its eight
 limbs, 1.9 m thick at the root, draw as ticks one pixel wide and four long, and its fork
-holds 5 px of open water. Its four waists, 25 to 29 % deep, are about a pixel a side on a
+holds 5 px of open water. Its five waists, 12 to 30 % deep, are about a pixel a side on a
 7 px beam and do not read there: they read on the baked map, at 4 px a metre. So at the
 floor a Directorate hull is told by its fork and its limb rank. Whether a waist must read
 there too is open
@@ -525,7 +525,10 @@ centreline, and the measure takes it from the model.
   length.
 - **Limbs** are read off the stripped parts along each flank, each limb's reach measured
   from the body's outline. A stripped part that touches the keel, such as a blade's
-  point or a bar across a slot, belongs to neither flank. A model mirrored to the millimetre
+  point or a bar across a slot, belongs to neither flank. On a hull in lapped plates the shell
+  is body out to its drawn corners, though a corner is as thin as a limb: so a corner is no
+  limb, and a limb's reach is read from the corner beside it
+  ([#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268)). A model mirrored to the millimetre
   still bakes a map whose outline differs from its reflection by a pixel, which can carry a
   part's reading across a threshold on one flank alone. So a plan whose differences from its reflection
   form a seam at most a pixel thick along its outline is read made even across the keel,

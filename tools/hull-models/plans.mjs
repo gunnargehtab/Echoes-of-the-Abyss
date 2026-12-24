@@ -58,7 +58,10 @@
  *   farthest pixel from the body. A limb counts at 4 m or more. A plan that
  *   differs from its reflection only in a seam a pixel thick along its
  *   outline is mirrored, and its limbs are read off it made even across the
- *   keel (`evenPlan`, #2098).
+ *   keel (`evenPlan`, #2098). On a hull in lapped plates the shell is body out
+ *   to its drawn corners, which are thin enough to be stripped as a limb is: so
+ *   a corner is no limb, and a limb stands clear of the corner beside it
+ *   (`footprint`, #2268).
  * - **Accent**: a line in the hull script's header (its leading doc comment)
  *   that starts `Accent:`, one a part. Absent is "none".
  *
@@ -71,6 +74,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodeRgba } from './png.mjs';
+import { readGlb } from './glb.mjs';
 import { NAVIES } from './finishes.mjs';
 import { UNITS } from '../hull-maps/models.mjs';
 
@@ -540,6 +544,47 @@ export function reach(plan, body = bodyOf(plan)) {
 
 // --- limbs -------------------------------------------------------------------
 
+/** The parts of a shell in lapped plates (directorate.mjs `lappedPlates`), or none on any other hull. */
+export const lappedParts = (parts) =>
+  parts.some(({ name }) => /^tergite_lip_\d+$/.test(name))
+    ? parts.filter(({ name }) => /^tergite_/.test(name))
+    : [];
+
+/**
+ * What `parts` cover of a plan, as a function of the plan, since the even plan
+ * of a mirrored hull stands on rows of its own: one byte a pixel, 1 where a face
+ * lies under the pixel's middle. `box` is the one the bake centred on
+ * (`bakeBox`), so the pixels are the map's.
+ */
+export const footprint = (parts, box, lengthM) => (plan) => {
+  const { w, h, keel, ppm } = plan;
+  const out = new Uint8Array(w * h);
+  const scale = (lengthM / (box.max[0] - box.min[0])) * ppm;
+  for (const { positions: a } of parts)
+    for (let t = 0; t < a.length; t += 9) {
+      const px = [0, 3, 6].map((i) => (a[t + i] - box.min[0]) * scale);
+      const py = [2, 5, 8].map((i) => keel + a[t + i] * scale);
+      const det = (px[1] - px[0]) * (py[2] - py[0]) - (px[2] - px[0]) * (py[1] - py[0]);
+      if (Math.abs(det) < 1e-9) continue;
+      const [y0, y1] = [
+        Math.max(0, Math.floor(Math.min(...py))),
+        Math.min(h, Math.ceil(Math.max(...py))),
+      ];
+      const [x0, x1] = [
+        Math.max(0, Math.floor(Math.min(...px))),
+        Math.min(w, Math.ceil(Math.max(...px))),
+      ];
+      for (let y = y0; y < y1; y++)
+        for (let x = x0; x < x1; x++) {
+          const [dx, dy] = [x + 0.5 - px[0], y + 0.5 - py[0]];
+          const u = (dx * (py[2] - py[0]) - (px[2] - px[0]) * dy) / det;
+          const v = ((px[1] - px[0]) * dy - dx * (py[1] - py[0])) / det;
+          if (u >= 0 && v >= 0 && u + v <= 1) out[y * w + x] = 1;
+        }
+    }
+  return out;
+};
+
 /**
  * The pieces beside the body: what is solid and not body, in 8-connected
  * pieces whose centre lies over the body's length, a flank each by which
@@ -548,10 +593,12 @@ export function reach(plan, body = bodyOf(plan)) {
  * pieces astern its tail, not a flank's limbs. A piece touching the keel, a
  * pixel whose centre lies within half a row of it, is the keel's: a blade's
  * point or a bar across a slot, which a centre on the keel itself once
- * filed to starboard (#2098).
+ * filed to starboard (#2098). `shell`, a mask of the plan, is body too, however
+ * thin (#2268).
  */
-export function limbs(plan, body = bodyOf(plan)) {
+export function limbs(plan, bulk = bodyOf(plan), shell = null) {
   const { w, h, m, keel, ppm } = plan;
+  const body = shell ? bulk.map((v, i) => (v || (shell[i] && m[i]) ? 1 : 0)) : bulk;
   const rest = new Uint8Array(w * h);
   let bx0 = w;
   let bx1 = -1;
@@ -667,10 +714,11 @@ export function evenPlan(plan) {
  * Limbs as the roster reads them: off the even plan when the plan is
  * mirrored, so a mirrored hull reads the same rank down both flanks, and
  * off the plan as baked when it is not, so a part on one flank stays one.
+ * `shell` is a `footprint`, laid on whichever plan is read.
  */
-export function flankLimbs(plan, body = bodyOf(plan)) {
+export function flankLimbs(plan, body = bodyOf(plan), shell = null) {
   const even = evenPlan(plan);
-  return even ? limbs(even) : limbs(plan, body);
+  return even ? limbs(even, bodyOf(even), shell?.(even)) : limbs(plan, body, shell?.(plan));
 }
 
 // --- overlap -------------------------------------------------------------
@@ -852,7 +900,8 @@ export function readHull(entry, scripts = scriptsByModel()) {
   const navy = entry.model.match(/-([a-z]+)\.glb$/)?.[1];
   if (!NAVIES.includes(navy)) throw new Error(`${entry.model}: no navy suffix`);
   const map = decodeRgba(readFileSync(join(MAPS, `${entry.slug}-albedo.png`)));
-  const keel = keelOf(bakeBox(glbJson(join(MODELS, entry.model))), entry.lengthM);
+  const box = bakeBox(glbJson(join(MODELS, entry.model)));
+  const keel = keelOf(box, entry.lengthM);
   if (Math.abs(keel.width - map.width) > 1 || Math.abs(keel.height - map.height) > 1)
     throw new Error(
       `${entry.slug}: map is ${map.width}×${map.height}, its model bakes ${keel.width}×${keel.height} — rebake before reading its keel`
@@ -860,6 +909,7 @@ export function readHull(entry, scripts = scriptsByModel()) {
   const plan = planOf(map, keel.fraction, entry.lengthM);
   const body = bodyOf(plan);
   const script = scripts.get(entry.model);
+  const shell = lappedParts(readGlb(join(MODELS, entry.model)).parts);
   const r = {
     slug: entry.slug,
     navy,
@@ -870,7 +920,7 @@ export function readHull(entry, scripts = scriptsByModel()) {
     fill: fill(plan),
     waists: waists(plan, body),
     reach: reach(plan, body),
-    limbs: flankLimbs(plan, body),
+    limbs: flankLimbs(plan, body, shell.length ? footprint(shell, box, entry.lengthM) : null),
     script: script?.file ?? null,
     accents: script ? accentsOf(script.source) : [],
     grid: canonical(plan),
