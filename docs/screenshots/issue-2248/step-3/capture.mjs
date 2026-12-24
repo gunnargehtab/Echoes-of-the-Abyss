@@ -28,6 +28,7 @@
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
+import { YARDS } from './yards.mjs';
 
 const require = createRequire(import.meta.url);
 const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
@@ -49,17 +50,6 @@ const PLAY = { home: [6000, 55], close: [1800, 55], survey: [18000, 88] };
 const MIDDLE = { xM: 1300, zM: 2640, depthM: 380 };
 /** Where STAGE=reactor stands the Bio-reactor: by the Bastion, since an eruption takes it on a vent. */
 const REACTOR = { xM: 1050, zM: 1760, depthM: 300 };
-/** Where the match and STAGE=yards stand each structure, and how far off a frame holds it, metres. */
-const YARDS = {
-  Bastion: [1200, 1200, 300, 520],
-  Foundry: [1650, 1200, 300, 420],
-  Refinery: [940, 3300, 500, 360],
-  SentinelTurret: [1460, 3300, 500, 260],
-  Cantor: [1980, 3300, 500, 300],
-  Slipway: [940, 3780, 500, 420],
-  VentTap: [1460, 3780, 500, 300],
-  BioReactor: [1050, 1760, 300, 300],
-};
 const SETS = ['target', 'swing', 'fleet', 'play'];
 const MORE = ['reactor', 'lips', 'pass', 'silent', 'yards'];
 const [OUT, ...asked] = process.argv.slice(2);

@@ -3,7 +3,7 @@
  *
  *   git apply docs/screenshots/issue-2248/step-3/staging.patch
  *   .claude/skills/run-game/scripts/dev.sh start
- *   node docs/screenshots/issue-2248/step-3/lamps-out.mjs [Name,Name]
+ *   node docs/screenshots/issue-2248/step-3/lamps-out.mjs [yards|all|Name,Name]
  *
  * The patch stands the fourteen hulls 260 m apart or more. Its `?dark` puts out every lamp and beam,
  * dulls the lit lamps' own glass, and clears the drifting life and the wakes, which are lamps too.
@@ -16,7 +16,9 @@
  * run bright and a mote drifts by.
  *
  * `GLASS=1` puts the lights out and leaves every lamp the glass its file gives it, so it counts what a
- * silent ship's lamps mirror (#2329). Without it the count is blind to that.
+ * silent ship's lamps mirror (#2329). Without it the count is blind to that. `yards` counts the eight
+ * structures in place of the hulls, each from yards.mjs's distance, and `all` both: start the servers
+ * with STAGE=yards.
  *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
@@ -28,6 +30,7 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { YARDS } from './yards.mjs';
 
 const tool = (name) => import(pathToFileURL(resolve('tools/hull-models', name)).href);
 const { decodeRgb } = await tool('png.mjs');
@@ -52,7 +55,8 @@ const [WIDTH, HEIGHT] = [480, 270];
 const FOV_DEG = 40;
 const AWAY_M = 110;
 
-const named = process.argv[2]?.split(',');
+const asked = process.argv[2] ?? 'hulls';
+const named = ['hulls', 'yards', 'all'].includes(asked) ? null : asked.split(',');
 
 const browser = await playwright.chromium.launch({
   headless: process.env.HEADED !== '1',
@@ -107,8 +111,11 @@ const hulls = (await settled())
   .sort((a, b) => a.zM - b.zM || a.xM - b.xM)
   // The Harvester every match opens with is a second of its kind.
   .filter((unit, i, all) => all.findIndex((other) => other.name === unit.name) === i)
-  .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM]);
-const wanted = named ? hulls.filter(([name]) => named.includes(name)) : hulls;
+  .map(({ name, xM, zM, depthM }) => [name, xM, zM, depthM, AWAY_M]);
+const yards = Object.entries(YARDS).map(([name, at]) => [name, ...at]);
+const wanted = named
+  ? [...hulls, ...yards].filter(([name]) => named.includes(name))
+  : { hulls, yards, all: [...hulls, ...yards] }[asked];
 // On a GPU the models are in before the match lets go of its opening view (capture.mjs), so the
 // camera is sent once and given two seconds before the count.
 await page.evaluate(([, x, z]) => window.__perspectiveCamera(x, z, 6000), wanted[0]);
@@ -164,6 +171,16 @@ const boxOf = (points, yawDeg, pitchDeg) => {
     Math.min(HEIGHT, Math.ceil(y1) + 2),
   ];
 };
+/** The same for a structure, as the page reads it: how high the ground bears it, only the page knows. */
+const yardBox = async (x, z) => {
+  const { x0, y0, x1, y1 } = await page.evaluate(
+    ([a, b]) =>
+      window.__perspectiveLamps().structures.find(({ xM, zM }) => Math.hypot(xM - a, zM - b) < 50)
+        .screen,
+    [x, z]
+  );
+  return [Math.max(0, x0), Math.max(0, y0), Math.min(WIDTH, x1), Math.min(HEIGHT, y1)];
+};
 /** The pixels in a box of the frame as it stands that only a lamp should reach. */
 const bright = async ([x0, y0, x1, y1]) => {
   const { pixels } = decodeRgb(await page.screenshot());
@@ -179,8 +196,8 @@ const bright = async ([x0, y0, x1, y1]) => {
 let views = 0;
 let burning = 0;
 let burnt = 0;
-for (const [name, x, z, depth] of wanted) {
-  const points = pointsOf(name);
+for (const [name, x, z, depth, awayM] of wanted) {
+  const points = name in YARDS ? null : pointsOf(name);
   let hot = 0;
   let worst = 0;
   let where = '';
@@ -190,11 +207,11 @@ for (const [name, x, z, depth] of wanted) {
       await page.evaluate(
         ([a, b, d, yawDeg, pitchDeg, focusDepthM]) =>
           window.__perspectiveCamera(a, b, d, { yawDeg, pitchDeg, focusDepthM }),
-        [x, z, AWAY_M, yaw, pitch, depth]
+        [x, z, awayM, yaw, pitch, depth]
       );
       await settle(first ? 20 : 3);
       first = false;
-      const box = boxOf(points, yaw, pitch);
+      const box = points ? boxOf(points, yaw, pitch) : await yardBox(x, z);
       let count = await bright(box);
       for (let again = 0; again < 2 && count >= BURNS; again++) {
         await settle(20);

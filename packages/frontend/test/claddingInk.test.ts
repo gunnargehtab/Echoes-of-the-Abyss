@@ -778,11 +778,11 @@ describe("Block 2b's numbers, as SPEC", () => {
     assert.deepEqual(Object.keys(TRIM_SHEET.LIFT), ['pelagia']);
   });
 
-  /** Every polish one navy's models carry a cladding at, as the doc prints it. */
+  /** Every polish one navy's models carry a finish at, as the doc prints it. */
   const worn = (navy: string, name: string): string[] => [
     ...new Set(
       finishes
-        .filter((f) => f.name === name && !f.lamp && f.file.endsWith(`-${navy}.glb`))
+        .filter((f) => f.name === name && f.file.endsWith(`-${navy}.glb`))
         .map((f) => `${f.metalness}, ${f.roughness}`)
     ),
   ];
@@ -833,6 +833,16 @@ describe("Block 2b's numbers, as SPEC", () => {
     assert.deepEqual(
       rows.map(([name]) => name),
       ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel']
+    );
+    holds('directorate', rows);
+  });
+
+  it("prints the glass of the Directorate's lamps, every one its models carry (#2329)", () => {
+    const rows = table("### The Directorate's hull finish — SPEC (#2248)", "| A lamp's glass |");
+    const lamps = finishes.filter((f) => f.lamp && f.file.endsWith('-directorate.glb'));
+    assert.deepEqual(
+      rows.map(([name]) => name).sort(),
+      [...new Set(lamps.map((f) => f.name)), 'biolight_unlit'].sort()
     );
     holds('directorate', rows);
   });

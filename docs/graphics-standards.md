@@ -311,6 +311,13 @@ pass spreading light. Other passes may spread light there: world light in hues n
 owns, and an own lamp's only as far as its SIG says, as the halo does
 ([art-direction.md](art-direction.md#two-layers-two-laws), limits 3 and 5).
 
+**A dull lamp mirrors nothing.** *The owner's call of 24 December 2026
+([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)), whose run on the named GPU
+is owed.* A lamp is glass over its light, and flat glass at 0.4 mirrored the rig's rim light from low
+over the water. So a Directorate hull running silent showed white panels, a glow no SIG set. The glass
+of every lamp that navy has, on a hull or a structure, is at 0.9
+([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
+
 **One navy's paint dims with its lamps.** *In development
 ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)): the owner's call of
 24 December 2026.* The Consortium paints its working gear and its numbers in the lamps' own hue. A
