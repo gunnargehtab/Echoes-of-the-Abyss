@@ -1,5 +1,5 @@
 /**
- * #2296 step 1's frames: the Consortium in working yellow, in a live match.
+ * #2296's frames, steps 1 and 2: the Consortium in working yellow, in a live match.
  *
  *   node docs/screenshots/issue-2296/step-1/frames.mjs target <out-dir>   # the target's five cameras
  *   node docs/screenshots/issue-2296/step-1/frames.mjs roster <out-dir>   # all twenty hulls, eleven places
@@ -7,6 +7,10 @@
  *   node docs/screenshots/issue-2296/step-1/frames.mjs quiet  <out-dir>   # a Derrick at rest, then silent, beside a Gantry
  *   node docs/screenshots/issue-2296/step-1/frames.mjs clip   <out-dir>   # numbered stills of a swing round two hulls
  *   node docs/screenshots/issue-2296/step-1/frames.mjs fleet  <out-dir>   # Home, Close and Survey, HUD on
+ *   node docs/screenshots/issue-2296/step-1/frames.mjs silent <out-dir>   # step 2: the roster, every hull silent
+ *   node docs/screenshots/issue-2296/step-1/frames.mjs hush   <out-dir>   # step 2: a swing in which two hulls go silent
+ *
+ * `SILENT=1` orders the opening fleet silent before `fleet` shoots it.
  *
  * `fleet` takes the game as it is. The rest want hulls and yards standing where the opening
  * escort would be, on a branch that is never pushed:
@@ -36,11 +40,13 @@ try {
 
 const NAVY = 'Bathyarch Consortium';
 const [mode, OUT, ...asked] = process.argv.slice(2);
-if (!['target', 'roster', 'yards', 'quiet', 'clip', 'fleet'].includes(mode) || !OUT)
-  throw new Error('usage: frames.mjs <target|roster|yards|quiet|clip|fleet> <out-dir> [names]');
+const MODES = ['target', 'roster', 'yards', 'quiet', 'clip', 'fleet', 'silent', 'hush'];
+if (!MODES.includes(mode) || !OUT)
+  throw new Error(`usage: frames.mjs <${MODES.join('|')}> <out-dir> [names]`);
 mkdirSync(OUT, { recursive: true });
 const quality = process.env.QUALITY ?? 'high';
-const size = mode === 'clip' ? { width: 1280, height: 720 } : { width: 1920, height: 1080 };
+const swings = mode === 'clip' || mode === 'hush';
+const size = swings ? { width: 1280, height: 720 } : { width: 1920, height: 1080 };
 
 const browser = await playwright.chromium.launch({
   headless: process.env.HEADED !== '1',
@@ -115,6 +121,42 @@ const showHud = (shown) =>
         el.style.visibility = on ? '' : 'hidden';
   }, shown);
 const own = () => page.evaluate(() => window.__perspectiveLamps().units);
+/** Catch the chart the HUD reads at its next snapshot: it knows each hull by its id and its orders. */
+const chart = async () => {
+  await page.evaluate(async () => {
+    const { EchoRenderer } = await import('/src/game/EchoRenderer.ts');
+    const { applySnapshot } = EchoRenderer.prototype;
+    EchoRenderer.prototype.applySnapshot = function (snapshot) {
+      window.hudChart = this;
+      return applySnapshot.call(this, snapshot);
+    };
+  });
+  await page.waitForFunction(() => window.hudChart !== undefined);
+};
+const pick = (ids) =>
+  page.evaluate((chosen) => {
+    const { selected } = window.hudChart;
+    selected.clear();
+    for (const id of chosen) selected.add(id);
+    window.hudChart.onSelectionChanged();
+  }, ids);
+/** Run hulls silent by the player's own key, and wait until the server has them so. */
+const silence = async (ids) => {
+  await pick(ids);
+  await page.keyboard.press('Space');
+  await page.waitForFunction(
+    (chosen) =>
+      window.hudChart.units.filter(({ id }) => chosen.includes(id)).every(({ sig }) => sig < 9),
+    ids,
+    { timeout: 120000 }
+  );
+  await pick([]);
+};
+/** The staged hulls' ids: every match opens with a Harvester of its own besides. */
+const roster = () =>
+  page.evaluate(() =>
+    window.hudChart.units.filter(({ y }) => y >= 2000 && y < 3300).map(({ id }) => id)
+  );
 
 const still = async (name) => {
   await settled();
@@ -141,7 +183,7 @@ if (mode === 'target') {
     await still(name);
   }
 }
-if (mode === 'roster') {
+if (mode === 'roster' || mode === 'silent') {
   // Two hulls a place, where staging.patch's columns settle: the large ones push each other apart.
   const PLACES = {
     'LightScout-Corvette': [1080, 2338],
@@ -157,6 +199,10 @@ if (mode === 'roster') {
     'Thurible-Spark': [1560, 3215],
   };
   await models(20);
+  if (mode === 'silent') {
+    await chart();
+    await silence(await roster());
+  }
   await page.waitForTimeout(1200);
   await showHud(false);
   const [yaw, pitch] = [Number(process.env.YAW ?? 0), Number(process.env.PITCH ?? 55)];
@@ -190,18 +236,9 @@ if (mode === 'yards') {
   }
 }
 if (mode === 'quiet') {
-  // The two loudest pairs of lamps and paint the roster stands side by side. A silent hull's
-  // lamps dim by its SIG, and its paint does not.
+  // The two loudest pairs of lamps and paint the roster stands side by side.
   await models(20);
-  await page.evaluate(async () => {
-    const { EchoRenderer } = await import('/src/game/EchoRenderer.ts');
-    const { applySnapshot } = EchoRenderer.prototype;
-    EchoRenderer.prototype.applySnapshot = function (snapshot) {
-      window.hudChart = this;
-      return applySnapshot.call(this, snapshot);
-    };
-  });
-  await page.waitForFunction(() => window.hudChart !== undefined);
+  await chart();
   // The Derrick by its length on the deck: the staged pair settles where it settles.
   const reads = () =>
     page.evaluate(() =>
@@ -213,41 +250,46 @@ if (mode === 'quiet') {
   await aim(1560, 2790, 250, 0, 55, 380);
   await still('rest');
   const [derrick] = (await reads()).sort((a, b) => b.y - a.y);
-  await page.evaluate((id) => {
-    const chart = window.hudChart;
-    chart.selected.clear();
-    chart.selected.add(id);
-    chart.onSelectionChanged();
-  }, derrick.id);
-  await page.keyboard.press('Space');
-  await page.waitForFunction(
-    (id) => window.hudChart.units.find((unit) => unit.id === id)?.sig < 9,
-    derrick.id,
-    { timeout: 120000 }
-  );
+  await silence([derrick.id]);
   await page.waitForTimeout(1500);
   await still('silent');
   console.log(JSON.stringify(await reads()));
 }
-if (mode === 'clip') {
+if (swings) {
   await models(20);
+  if (mode === 'hush') await chart();
   await page.waitForTimeout(1200);
   await showHud(false);
-  // Round the Freighter and the Bulwark, off one bow to the other, coming down.
+  // Off one bow to the other, coming down: round the Freighter and the Bulwark, or round the
+  // Gantry and the Derrick, which go silent a third of the way.
+  const midZ = mode === 'hush' ? 2790 : 2500;
   const STILLS = Number(process.env.STILLS ?? 48);
+  const hushAt = mode === 'hush' ? Math.round(STILLS / 3) : -1;
   for (let i = 0; i < STILLS; i++) {
+    if (i === hushAt)
+      await silence(
+        await page.evaluate(() =>
+          window.hudChart.units
+            .filter(({ x, y }) => Math.hypot(x - 1560, y - 2790) < 120)
+            .map(({ id }) => id)
+        )
+      );
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
-    await aim(1560, 2500, 330 - 60 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);
+    await aim(1560, midZ, 330 - 60 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);
     await drawn(2);
     await page.screenshot({ path: `${OUT}/${String(i).padStart(3, '0')}.png` });
   }
   console.log(
-    `${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p swing.mp4`
+    `${STILLS} stills: ffmpeg -framerate ${STILLS / 4} -i %03d.png -pix_fmt yuv420p ${mode === 'hush' ? 'hush' : 'swing'}.mp4`
   );
 }
 if (mode === 'fleet') {
   await models(1);
+  if (process.env.SILENT === '1') {
+    await chart();
+    await silence(await page.evaluate(() => window.hudChart.units.map(({ id }) => id)));
+  }
   await page.waitForTimeout(1500);
   const units = await own();
   const mid = (key) => units.reduce((sum, unit) => sum + unit[key], 0) / units.length;

@@ -4442,7 +4442,8 @@ A hit on the player's own hull or structure (#1510) flashes that hull's lamps an
 short spray from it: bubbles in the faction glow climbing, pale hull fragments sinking.
 Both scale with the share of hull the blow took, full at a fifth. The flash lifts gate 3's
 lamp factor for about a third of a second, to twice its ceiling at full, since a hull under
-fire is usually loud and already at the ceiling; the spray lives 1.2 s. The
+fire is usually loud and already at the ceiling; the spray lives 1.2 s. On a Consortium hull gone
+quiet the flash lights the paint as well, and no further than at rest (#2309). The
 trigger is the server's `Damaged` self-event, and the size is the difference of two own
 snapshots, so nothing unresolved is drawn. Reduced motion keeps the flash and drops the
 spray.
