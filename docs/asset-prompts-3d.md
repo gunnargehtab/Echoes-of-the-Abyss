@@ -810,9 +810,10 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 | `dull_steel` | `#3A3F4A` | 0.38, 0.74 |
 
 *The three at 0.74 are in development
-([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)): the owner picked the step
-on software frames on 24 December 2026, and no frame of it from the named GPU is accepted yet. The
-shells were accepted at 0.5 and the steel at 0.44, as `weld_steel`, which the structures keep.*
+([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), and so is the dark lamp
+glass, `biolight_unlit`, at 0.9 for 0.4: the owner picked the step on software frames on
+24 December 2026, and no frame of it from the named GPU is accepted yet. The shells were accepted at
+0.5 and the steel at 0.44, as `weld_steel`, which the structures keep.*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
@@ -826,7 +827,8 @@ shells were accepted at 0.5 and the steel at 0.44, as `weld_steel`, which the st
   band, so every plate of the fourteen hulls shows one.
 - **The edge is matte.** Polished, its flat faces mirrored the rim light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
-  mock-up's polish on 23 December 2026.
+  mock-up's polish on 23 December 2026. At 0.62 it is the least dull cladding on a hull since the
+  shell went to 0.74.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
@@ -859,18 +861,21 @@ What the acceptance settled:
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one, and the block says so.
 - **The Light Scout's reading** of 9 December had red lips on its plates. They are pale.
-- **The shells still mirror the key light side-on.** At a roughness of 0.5 a back seen from low and
-  abeam burns white, on the orbs and on the plates alike
-  ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)). No lamp makes that glow, and a
-  glow means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
-  The owner accepted both, and on 24 December 2026 asked for it to be calmed in a step of its own
-  ([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), which moves this table.
+- **The shells went from half polished to satin** in
+  [#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297). At the 0.5 they were
+  accepted at, a back seen from low and abeam mirrored the rig's rim light and burned white, on the
+  orbs and on the plates alike ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)).
+  No lamp makes that glow, and a glow means loudness
+  ([graphics-standards.md](graphics-standards.md), gate 3). Now COUNTSENTENCE
+  ([step 3](screenshots/issue-2248/step-3/README.md)). From above, a hull draws about an eighth
+  darker.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
 
 The eight structures keep the finish they had until
-[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
+[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), but for the dark glass on
+the Bio-reactor's throats and ports, which is matte with the hulls'.
 
 ### The Directorate's lapped shells — SPEC (#2268)
 
@@ -916,7 +921,7 @@ from any camera, which is what the silhouette law has always asked for
   a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
   the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
 - **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
-  black shell's colour with no ribs, matte at 0.75, since at the shell's 0.5 the flat rim flashed
+  black shell's colour with no ribs, matte at 0.75, since at the 0.5 the shell then had the flat rim flashed
   white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
   stays square behind a scoop.
 

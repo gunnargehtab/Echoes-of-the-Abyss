@@ -244,7 +244,8 @@ export const ink = {
   chitinRedDark: () => clad('chitin_red_dark', hex('#4E1220'), 0.14, 0.55),
   trenchBlack: () => clad('trench_black', hex('#0A0710'), 0.32, 0.42),
   /**
-   * #3A3F4A, the hulls' value, on every model since #888. The r184 structure
+   * A structure's steel: a hull's is `dullSteel` since #2297. #3A3F4A, the
+   * hulls' value, on every model since #888. The r184 structure
    * passes carried #27313B — the turret first (#639), then the Bastion, the
    * Cantor, the Foundry and the Refinery copying it (#652) — the same finish
    * a shade darker, which Block 2b ("One name, one value — held since #888")
@@ -301,9 +302,9 @@ export const ink = {
    * Block 2b, rule 3); it recolours to near-black under any flag.
    *
    * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
-   * and one that is dark showed the rim light. At 0.4 the Lure's fan ribs burned
-   * white from 20 degrees off abeam with the rest of the hull in satin, and the
-   * Verger's doors from 40 (#2297).
+   * and one that is dark showed the rim light. At 0.4 the Lure's five fan ribs
+   * burned white from 20 degrees off abeam with the rest of the hull in satin
+   * (#2297).
    */
   biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, 0.9),
   gulletGlow: (intensity = 1) =>
@@ -352,7 +353,7 @@ export const ink = {
    * What was fitted to a hull and not grown: the navy's steel, as dull as its
    * shell (#2297). `weld_steel` at 0.44 is the structures' alone now, until they
    * take the hulls' finish (#2258): one name is one value across a navy (Block
-   * 2b, rule 3), and the Dredge's deck hatch wore it as a white frame.
+   * 2b, rule 3), and the Dredge's hopper rim wore it as a white frame.
    */
   dullSteel: () => clad('dull_steel', hex('#3A3F4A'), 0.38, 0.74),
   /**
@@ -948,7 +949,7 @@ export function telson(root, { violet, black }, opts) {
 }
 
 /**
- * Walking limbs, folded under the flanks: two ranks of `weld_steel` legs at
+ * Walking limbs, folded under the flanks: two ranks of black legs at
  * `xs`, athwartships and folded down by `fold` radians. Matched ranks are
  * this navy's regimentation, and the one place a mirrored pair is the rule.
  *

@@ -11,7 +11,9 @@
  * of `STEP` degrees (10) at each pitch in `PITCH` (18 and 22), and counts the pixels over luma 200
  * of 255 in a 480 x 270 frame. Nothing there is lit of itself, so what is counted is a surface
  * mirroring a light of the rig. A view burns at 12 pixels or more, and one that does is counted
- * again once its light has settled, since the first frames after a turn can run bright.
+ * twice again, 20 frames apart, and the least of the three stands: a mirror stays, where the first
+ * frames after a turn can run bright and a mote drifts by. The top 60 rows are left out, since the
+ * base stands there behind the fleet and its steel is not a hull's.
  *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
@@ -36,6 +38,8 @@ const PITCHES = (process.env.PITCH ?? '18,22').split(',').map(Number);
 const STEP = Number(process.env.STEP ?? 10);
 const BRIGHT = 200;
 const BURNS = 12;
+const WIDTH = 480;
+const TOP = 60;
 
 const named = process.argv[2]?.split(',');
 
@@ -61,7 +65,7 @@ await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout:
 await page.click('.lobby-ready');
 await page.waitForSelector('.lobby', { state: 'detached', timeout: 120000 });
 console.log('in the match');
-await page.setViewportSize({ width: 480, height: 270 });
+await page.setViewportSize({ width: WIDTH, height: 270 });
 await page.evaluate(() => {
   const [world, ...over] = document.querySelectorAll('canvas');
   for (const canvas of over) canvas.style.visibility = 'hidden';
@@ -101,11 +105,11 @@ const settle = (frames) =>
       }),
     frames
   );
-/** The pixels of the frame as it stands that only a lamp should reach. */
+/** The pixels of the frame as it stands that only a lamp should reach, under the base's rows. */
 const bright = async () => {
   const { pixels } = decodeRgb(await page.screenshot());
   let over = 0;
-  for (let i = 0; i < pixels.length; i += 3)
+  for (let i = 3 * TOP * WIDTH; i < pixels.length; i += 3)
     if (0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2] > BRIGHT) over++;
   return over;
 };
@@ -128,9 +132,9 @@ for (const [name, x, z, depth, distance] of wanted) {
       await settle(first ? 20 : 3);
       first = false;
       let count = await bright();
-      if (count >= BURNS) {
+      for (let again = 0; again < 2 && count >= BURNS; again++) {
         await settle(20);
-        count = await bright();
+        count = Math.min(count, await bright());
       }
       views++;
       if (count >= BURNS) hot++;
