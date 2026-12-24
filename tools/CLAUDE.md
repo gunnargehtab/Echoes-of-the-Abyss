@@ -185,13 +185,13 @@ tools/lib          spawn.mjs, the one way a gate or a hull tool's npm install is
                    one without a shell returns status: null with error set rather
                    than throwing, which made every gate FAIL in 0.0s printing
                    nothing. preflight.mjs is preflight-deps' dependency check (#1828).
-tools/*.mjs        The two scripts that sit at the top of the tree.
-                   gates.mjs is every blocking gate in one pass — see the root
-                   CLAUDE.md's Commands section. preflight-deps.mjs is the install
-                   check that dev, build and test run first, so a stale node_modules
-                   fails at the front door instead of ten seconds into Vite (#301).
-                   Both are plain Node with no dependencies — preflight-deps
-                   because it has to run before anyone has a working install.
+tools/ci-time      read.mjs prints what main's CI runs took, median, 90th percentile and
+                   by job, against the one target in lib/reading.mjs; --check fails past
+                   it. Not a gate: it needs a token. Suite: npm run test:ci-time.
+tools/*.mjs        gates.mjs is every blocking gate in one pass — see the root CLAUDE.md's
+                   Commands section. preflight-deps.mjs is the install check that dev, build
+                   and test run first, so a stale node_modules fails at the front door, not ten
+                   seconds into Vite (#301); plain Node, since it runs before an install.
 ```
 
 Related: `CLAUDE.md` (the root file — the gate list and CI jobs) ·

@@ -180,6 +180,39 @@ export const CLIFF_SHADOW_GAIN = 0.7;
  */
 export const BIOME_BAND_M = 60;
 
+// The bake asks `bandedFill` and `reliefAtCell` once a pixel, so what they need is
+// at module level and they build no function of their own. The test loader names
+// every function as it is created (esbuild's keepNames, which tsx turns on), and up to
+// six a pixel made the bake over three times slower in the suite. `bakeWork.test.ts`
+// counts them.
+
+/** Rock is ceiling-deeper-than-floor, as it is on the wire. */
+const isRockCell = (terrain: TerrainPayload, i: number): boolean =>
+  terrain.ceiling[i]! > terrain.floor[i]!;
+
+const fillOf = (biome: Biome): number => BIOME_COLOR[biome] ?? BIOME_COLOR[Biome.OpenWater];
+
+/** Whether the fill eases into cell `near`, `d` metres in from the edge they share. */
+const bandsInto = (terrain: TerrainPayload, own: Biome, near: number, d: number): boolean =>
+  !(near < 0 || isRockCell(terrain, near) || terrain.biomes[near] === own || d >= BIOME_BAND_M);
+
+const bandWeight = (d: number): number => 0.5 * (1 - smooth(d / BIOME_BAND_M));
+
+/** One channel of a cell's fill mixed with its two neighbours' by their weights. */
+const bandChannel = (
+  shift: number,
+  own: number,
+  fillX: number,
+  wx: number,
+  fillY: number,
+  wy: number
+): number =>
+  Math.round(
+    ((own >> shift) & 0xff) * (1 - wx - wy) +
+      ((fillX >> shift) & 0xff) * wx +
+      ((fillY >> shift) & 0xff) * wy
+  );
+
 /**
  * The fill at a world position: the home cell's biome fill, eased into each
  * open neighbour of another biome across `BIOME_BAND_M` of its nearest edge
@@ -193,41 +226,29 @@ export function bandedFill(terrain: TerrainPayload, xM: number, yM: number): num
   const row = Math.min(rows - 1, Math.max(0, Math.floor(yM / cellM)));
   const index = row * cols + col;
   const own = terrain.biomes[index] as Biome;
-  const fillOf = (biome: Biome) => BIOME_COLOR[biome] ?? BIOME_COLOR[Biome.OpenWater];
   const ownFill = fillOf(own);
-  const isRock = (i: number) => terrain.ceiling[i]! > terrain.floor[i]!;
-  if (isRock(index)) return ownFill;
-  /** The neighbour across the nearer of two opposite edges, and its weight. */
-  const across = (dLow: number, dHigh: number, low: number | null, high: number | null) => {
-    const near = dLow <= dHigh ? low : high;
-    const d = Math.min(dLow, dHigh);
-    if (near === null || isRock(near) || terrain.biomes[near] === own || d >= BIOME_BAND_M) {
-      return null;
-    }
-    return { fill: fillOf(terrain.biomes[near] as Biome), w: 0.5 * (1 - smooth(d / BIOME_BAND_M)) };
-  };
-  const x = across(
-    xM - col * cellM,
-    (col + 1) * cellM - xM,
-    col > 0 ? index - 1 : null,
-    col < cols - 1 ? index + 1 : null
+  if (isRockCell(terrain, index)) return ownFill;
+  // The neighbour across the nearer of each two opposite edges, or -1 off the map.
+  const west = xM - col * cellM;
+  const east = (col + 1) * cellM - xM;
+  const north = yM - row * cellM;
+  const south = (row + 1) * cellM - yM;
+  const nearX = west <= east ? (col > 0 ? index - 1 : -1) : col < cols - 1 ? index + 1 : -1;
+  const nearY = north <= south ? (row > 0 ? index - cols : -1) : row < rows - 1 ? index + cols : -1;
+  const dX = Math.min(west, east);
+  const dY = Math.min(north, south);
+  const intoX = bandsInto(terrain, own, nearX, dX);
+  const intoY = bandsInto(terrain, own, nearY, dY);
+  if (!intoX && !intoY) return ownFill;
+  const wx = intoX ? bandWeight(dX) : 0;
+  const wy = intoY ? bandWeight(dY) : 0;
+  const fillX = intoX ? fillOf(terrain.biomes[nearX] as Biome) : 0;
+  const fillY = intoY ? fillOf(terrain.biomes[nearY] as Biome) : 0;
+  return (
+    (bandChannel(16, ownFill, fillX, wx, fillY, wy) << 16) |
+    (bandChannel(8, ownFill, fillX, wx, fillY, wy) << 8) |
+    bandChannel(0, ownFill, fillX, wx, fillY, wy)
   );
-  const y = across(
-    yM - row * cellM,
-    (row + 1) * cellM - yM,
-    row > 0 ? index - cols : null,
-    row < rows - 1 ? index + cols : null
-  );
-  if (x === null && y === null) return ownFill;
-  const wx = x?.w ?? 0;
-  const wy = y?.w ?? 0;
-  const channel = (shift: number) =>
-    Math.round(
-      ((ownFill >> shift) & 0xff) * (1 - wx - wy) +
-        (((x?.fill ?? 0) >> shift) & 0xff) * wx +
-        (((y?.fill ?? 0) >> shift) & 0xff) * wy
-    );
-  return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
 
 /** Detail wavelengths, metres. Fixed globally so the *field* is continuous and
@@ -292,6 +313,24 @@ export const cellBlend = (t: number) => t;
 
 const NO_RELIEF: BiomeRelief = { amplitudeM: 0, roughness: 0, blockiness: 0, mottle: 0 };
 
+/** One cell's own relief, the map's edge cell standing in past the edge. */
+function cellRelief(terrain: TerrainPayload, r: number, c: number): BiomeRelief {
+  const { cols, rows } = terrain;
+  const i = Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, c));
+  if (isRockCell(terrain, i)) return NO_RELIEF;
+  return BIOME_RELIEF[terrain.biomes[i] as Biome] ?? BIOME_RELIEF[Biome.OpenWater];
+}
+
+/** Four cell centres' values, mixed across and then down. */
+const lerp2 = (
+  v00: number,
+  v10: number,
+  v01: number,
+  v11: number,
+  fx: number,
+  fy: number
+): number => v00 + (v10 - v00) * fx + (v01 + (v11 - v01) * fx - v00 - (v10 - v00) * fx) * fy;
+
 /**
  * The relief parameters at a continuous cell coordinate (`x / cellM - 0.5`),
  * interpolated between the four nearest cell centres by `cellBlend`, the same
@@ -303,29 +342,19 @@ const NO_RELIEF: BiomeRelief = { amplitudeM: 0, roughness: 0, blockiness: 0, mot
  * edge whose fields differ, the Coral Ruins grid against its neighbours most.
  */
 export function reliefAtCell(terrain: TerrainPayload, cx: number, cy: number): BiomeRelief {
-  const { cols, rows } = terrain;
   const c0 = Math.floor(cx);
   const r0 = Math.floor(cy);
   const fx = cellBlend(cx - c0);
   const fy = cellBlend(cy - r0);
-  const at = (r: number, c: number): BiomeRelief => {
-    const i = Math.min(rows - 1, Math.max(0, r)) * cols + Math.min(cols - 1, Math.max(0, c));
-    if (terrain.ceiling[i]! > terrain.floor[i]!) return NO_RELIEF;
-    return BIOME_RELIEF[terrain.biomes[i] as Biome] ?? BIOME_RELIEF[Biome.OpenWater];
-  };
-  const b00 = at(r0, c0);
-  const b10 = at(r0, c0 + 1);
-  const b01 = at(r0 + 1, c0);
-  const b11 = at(r0 + 1, c0 + 1);
-  const lerp2 = (k: keyof BiomeRelief) =>
-    b00[k] +
-    (b10[k] - b00[k]) * fx +
-    (b01[k] + (b11[k] - b01[k]) * fx - b00[k] - (b10[k] - b00[k]) * fx) * fy;
+  const b00 = cellRelief(terrain, r0, c0);
+  const b10 = cellRelief(terrain, r0, c0 + 1);
+  const b01 = cellRelief(terrain, r0 + 1, c0);
+  const b11 = cellRelief(terrain, r0 + 1, c0 + 1);
   return {
-    amplitudeM: lerp2('amplitudeM'),
-    roughness: lerp2('roughness'),
-    blockiness: lerp2('blockiness'),
-    mottle: lerp2('mottle'),
+    amplitudeM: lerp2(b00.amplitudeM, b10.amplitudeM, b01.amplitudeM, b11.amplitudeM, fx, fy),
+    roughness: lerp2(b00.roughness, b10.roughness, b01.roughness, b11.roughness, fx, fy),
+    blockiness: lerp2(b00.blockiness, b10.blockiness, b01.blockiness, b11.blockiness, fx, fy),
+    mottle: lerp2(b00.mottle, b10.mottle, b01.mottle, b11.mottle, fx, fy),
   };
 }
 
