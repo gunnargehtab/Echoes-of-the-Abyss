@@ -1,0 +1,1061 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index feab5bcdb..1e47dde55 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1242,19 +1242,65 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
++    // STAGED for #2280's frames, never merged: the target's eight hulls, or all twenty of the
++    // Commune's and its eight yards with STAGE=roster.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    const target: [keyof typeof UnitKind, number, number, number][] = [
++      ['Corvette', 1000, 2250, 380],
++      ['Corvette', 2900, 2900, 1200],
++      ['Cruiser', 1420, 2080, 380],
++      ['Reed', 1420, 2420, 380],
++      ['Bower', 1000, 2620, 380],
++      ['LightScout', 620, 2250, 380],
++      ['Harvester', 620, 2500, 380],
++      ['AbyssalSubmersible', 1420, 2760, 380],
++    ];
++    const roster: typeof target = [
++      ['LightScout', 1025, 2358, 380],
++      ['Corvette', 1175, 2358, 380],
++      ['Harvester', 1025, 2442, 380],
++      ['Chorister', 1175, 2442, 380],
++      ['Cruiser', 1420, 2358, 380],
++      ['Spinner', 1580, 2358, 380],
++      ['Sower', 1420, 2442, 380],
++      ['Drifter', 1580, 2442, 380],
++      ['Glider', 1025, 2658, 380],
++      ['Weaver', 1180, 2658, 380],
++      ['Blight', 1025, 2742, 380],
++      ['Reed', 1180, 2742, 380],
++      ['Bower', 1420, 2658, 380],
++      ['Rootstock', 1580, 2658, 380],
++      ['AbyssalSubmersible', 1420, 2742, 380],
++      ['Runner', 1580, 2742, 380],
++      ['Verger', 1020, 2958, 380],
++      ['Acolyte', 1180, 2958, 380],
++      ['Thurible', 1020, 3042, 380],
++      ['Lure', 1180, 3042, 380],
++    ];
++    const staged = process.env.STAGE === 'roster';
++    for (const [kind, x, y, depth] of staged ? roster : target)
++      spawnUnit(this.world, { kind: UnitKind[kind], slot, faction, x, y, depth });
++    // The six yards no match opens with. The reactor stands by the Bastion: on vent ground an
++    // eruption takes it.
++    const yards: [keyof typeof StructureKind, number, number][] = [
++      ['Refinery', -260, 2100],
++      ['SentinelTurret', 260, 2100],
++      ['SporeVeil', 780, 2100],
++      ['Slipway', -260, 2580],
++      ['VentTap', 260, 2580],
++      ['BioReactor', -150, 560],
++    ];
++    for (const [kind, dx, dy] of staged ? yards : [])
++      spawnStructure(this.world, {
++        kind: StructureKind[kind],
+         slot,
+         faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
++        x: baseX + dx,
++        y: baseY + (slot === 0 ? dy : -dy),
++        prebuilt: true,
+       });
+-    });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index 03364554b..e9d2e514c 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -142,6 +142,7 @@ import {
+   structureSpriteCanvas,
+   structureSpriteSizeM,
+ } from './structureTextures.ts';
++import { DARK } from './lampInk.ts';
+ import { ACTIVE_PALETTE } from './palette.ts';
+ import {
+   applyLiveGlow,
+@@ -3196,7 +3197,7 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(DARK ? 40 : 250, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
+index e66ce748c..3dba91863 100644
+--- a/packages/frontend/src/game/environmentLayer.ts
++++ b/packages/frontend/src/game/environmentLayer.ts
+@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
+ import type { MaskLandmarkPart } from './archMask.ts';
+ import { setDistanceGradeOn } from './distanceGrade.ts';
+ import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
++import { DARK } from './lampInk.ts';
+ import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+ import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+ import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
+@@ -464,7 +465,7 @@ export class EnvironmentLayer {
+ 
+     for (const [slug, list] of bySlug) {
+       const spec = propSpec(slug);
+-      if (spec === undefined) continue;
++      if (spec === undefined || (DARK && spec.life === true)) continue;
+       const template = envTemplate(
+         slug,
+         spec.footprintM,
+diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
+index e9ce436e1..68302c4d5 100644
+--- a/packages/frontend/src/game/hullLampSeats.ts
++++ b/packages/frontend/src/game/hullLampSeats.ts
+@@ -26,6 +26,7 @@
+  * light"; #2197).
+  */
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
++import { DARK } from './lampInk.ts';
+ import type { HullLamp } from './searchlights.ts';
+ 
+ /** The lit part a beam starts at, by the name its model's file gives it. */
+@@ -264,7 +265,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
+ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
+   const parts = HULL_LAMP_PARTS[slug];
+   const seats: Partial<Record<HullLamp, Vector3>> = {};
+-  if (parts === undefined) return seats;
++  if (parts === undefined || DARK) return seats;
+   scene.updateMatrixWorld(true);
+   for (const lamp of HULL_LAMPS) {
+     const name = parts[lamp];
+diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
+index 60064792d..3149f9250 100644
+--- a/packages/frontend/src/game/lampInk.ts
++++ b/packages/frontend/src/game/lampInk.ts
+@@ -10,6 +10,13 @@
+ import type { Color, MeshStandardMaterial } from 'three';
+ import { lampCoreRest } from './glow.ts';
+ 
++/**
++ * STAGED for #2280's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
++ * glass, clears the drifting life, whose jellies are lamps of their own, and lets the camera in.
++ */
++export const DARK =
++  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++
+ const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+ 
+ /**
+@@ -26,4 +33,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+   material.userData.exportIntensity = material.emissiveIntensity;
+   const { r, g, b } = material.emissive;
+   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
++  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
+ }
+diff --git a/packages/frontend/src/game/rosterModels.ts b/packages/frontend/src/game/rosterModels.ts
+index 9c3ced2bc..fb4a94f5b 100644
+--- a/packages/frontend/src/game/rosterModels.ts
++++ b/packages/frontend/src/game/rosterModels.ts
+@@ -369,6 +369,26 @@ export function standingY(
+   return Math.max(depthY, groundY) + groundM * drawScale;
+ }
+ 
++/**
++ * MOCK-UP of #2280's look 2, never merged: the finishes under a dark sheet stand over the register
++ * by what the sheet takes back, and at High a hull's drawn veins are paler than its skin.
++ */
++const MOCK_SHEETED = new Set(['chitin_hull', 'algae_membrane', 'leaf_skin']);
++const MOCK_GAIN = 1.4;
++function mockVeins(material: MeshStandardMaterial): void {
++  const before = material.onBeforeCompile;
++  const key = material.customProgramCacheKey();
++  material.onBeforeCompile = (shader, renderer) => {
++    before.call(material, shader, renderer);
++    shader.fragmentShader = shader.fragmentShader.replace(
++      '#include <lights_physical_fragment>',
++      `diffuseColor.rgb *= mix( 0.92, 1.75, smoothstep( 0.10, 0.45, navyHeight ) );
++#include <lights_physical_fragment>`
++    );
++  };
++  material.customProgramCacheKey = () => `${key}:mock-veins`;
++}
++
+ const loader = new GLTFLoader();
+ /** Parsed scenes per URL — fetched and decoded once, whatever the palette. */
+ const parsed = new Map<string, Promise<Group>>();
+@@ -612,6 +632,10 @@ export function buildTemplate(
+     }
+   });
+   recolor(copy, key.faction, look, palette);
++  if (key.faction === Faction.Pelagia)
++    for (const material of materialClones.values())
++      if (material instanceof MeshStandardMaterial && MOCK_SHEETED.has(material.name))
++        material.color.multiplyScalar(MOCK_GAIN);
+   // The High quality's template alone: which cladding wears which surface,
+   // found before the parts are merged, since a surface that names a blade
+   // has each part say whether it is one while it is still a part (#1844).
+@@ -669,6 +693,7 @@ export function buildTemplate(
+       if (!isCladding(material)) continue;
+       const surface = surfaces.get(material);
+       if (surface !== undefined) installNavySurface(material, surface, template.baseScale);
++      if (key.faction === Faction.Pelagia && material.name === 'chitin_hull') mockVeins(material);
+       const edge = edges.get(material);
+       if (edge !== undefined) installGroundEdge(material, edge, template.baseScale);
+       installHullLight(material, template.seat);
+diff --git a/tools/hull-models/factions/pelagia.mjs b/tools/hull-models/factions/pelagia.mjs
+index 8476ce64a..e5459cd98 100644
+--- a/tools/hull-models/factions/pelagia.mjs
++++ b/tools/hull-models/factions/pelagia.mjs
+@@ -206,10 +206,12 @@ const TAU = 2 * Math.PI;
+  */
+ export const ink = {
+   // The hulls — the Sower's pass, on eighteen models.
+-  chitinHull: () => clad('chitin_hull', hex('#0B241E'), 0.08, 0.6),
+-  growthRidge: () => clad('growth_ridge', hex('#14382C'), 0.1, 0.65),
+-  algaeMembrane: () => clad('algae_membrane', hex('#1FA67A'), 0.05, 0.55),
+-  sporePod: () => clad('spore_pod', hex('#E8F0A3'), 0.05, 0.5),
++  chitinHull: () => clad('chitin_hull', hex('#3FB98E'), 0, 0.88),
++  growthRidge: () => clad('growth_ridge', hex('#B9C7A6'), 0, 0.88),
++  algaeMembrane: () => clad('algae_membrane', hex('#4FD79C'), 0, 0.9),
++  sporePod: () => clad('spore_pod', hex('#B9C7A6'), 0, 0.85),
++  leafSkin: () => clad('leaf_skin', hex('#4FD79C'), 0, 0.9),
++  leafRim: () => clad('leaf_rim', hex('#B9C7A6'), 0, 0.88),
+   bioVein: (intensity = 1) => lamp('bio_vein', hex('#5FAE42'), hex('#061206'), 0.4, intensity),
+   bioVeinUnlit: () => clad('bio_vein_unlit', hex('#061206'), 0, 0.4),
+   // The token's lamp, on every model since #891 (the header).
+@@ -221,9 +223,9 @@ export const ink = {
+     return m;
+   },
+   // The structures: the turret, the Bastion and the two works.
+-  deepChlorophyll: () => clad('deep_chlorophyll', hex('#0B241E'), 0.1, 0.65),
++  deepChlorophyll: () => clad('deep_chlorophyll', hex('#3FB98E'), 0, 0.88),
+   grownSteel: () => clad('grown_steel', hex('#22302C'), 0.35, 0.45),
+-  algaeHull: () => clad('algae_hull', hex('#1FA67A'), 0.08, 0.6),
++  algaeHull: () => clad('algae_hull', hex('#4FD79C'), 0, 0.9),
+   forgeLight: (intensity = 1) =>
+     lamp('forge_light', hex('#E8F0A3'), hex('#2E3A16'), 0.3, intensity),
+   floodlightPale: (intensity = 1) =>
+@@ -316,29 +318,30 @@ export const ink = {
+  * script passes the same table.
+  */
+ export const TRIM = {
+-  name: 'pelagia',
+-  pattern: 'grown',
++  name: 'pelagia_zoned',
++  pattern: 'zoned',
+   size: 512,
+   strakeM: 6,
+   plateM: 16,
+-  light: 0.98,
+-  increments: 4,
+-  jitter: 0.6,
+-  ringM: 0.15,
+-  ring: 0.84,
+-  checkM: 0.5,
+-  check: 0.25,
+-  checkEvery: 4,
+-  wanderM: 0.5,
++  light: 1,
++  zoneM: 6.5,
++  zoneLo: 0.21,
++  zoneHi: 1,
++  zonePow: 1.5,
++  fade: 0.55,
++  grooveM: 0.6,
++  fineM: 1.5,
++  fineBy: 0.2,
++  wanderM: 1.3,
+   wanderCellM: 4,
+-  tone: 0.03,
+-  mottle: 0.04,
+-  mottleM: 8,
+-  grain: 0.01,
+-  samples: 4,
++  mottle: 0.22,
++  grain: 0.02,
++  samples: 3,
+   mirror: false,
+-  untagged: ['bio_vein_unlit', 'grown_steel'],
++  untagged: ['bio_vein_unlit', 'grown_steel', 'growth_ridge', 'leaf_rim', 'spore_pod'],
+ };
++/** MOCK-UP: the one sheet laid three times over, since a yard is seen from three times as far. */
++export const TRIM_YARD = { ...TRIM, strakeM: 20, plateM: 54 };
+ 
+ /**
+  * The Commune's surfaces: one tiling relief for each of its four clad
+@@ -863,7 +866,7 @@ export function growthRings(root, mat, opts) {
+ export function bloomBed(root, mats, opts) {
+   const { membrane, chitin } = mats;
+   const { outline, y = 0, depth, bevel = 0, underside } = opts;
+-  add(root, 'bloom_bed', plan(outline, depth, bevel), membrane, [0, y, 0]);
++  leafPlate(root, 'bloom_bed', outline, depth, bevel, { p: [0, y, 0], inset: 0.9, from: opts.leafFrom, to: opts.leafTo });
+   if (underside)
+     add(root, 'bed_underside', plan(underside.outline, underside.depth), chitin, [
+       0,
+@@ -3213,7 +3216,7 @@ export function driveFluke(root, membrane, opts) {
+         `${name}: a root corner is ${least.toFixed(3)} m inside its host, under ${by}`
+       );
+   }
+-  add(root, name, paddle, membrane, [0, y, 0]);
++  leafPlate(root, name, outline, t, bevel, { p: [0, y, 0], geo: paddle });
+ }
+ 
+ /* --------------------------------------------------------------------------
+@@ -3326,7 +3329,7 @@ export function leafWing(root, { membrane, ridge, vein: veinMat }, opts) {
+   const toPlan = ([u, v]) => [x0 - u, z0 + sgn * v];
+   const pts = shape.getPoints(segments).map((p) => [p.x, p.y]);
+   if (pts.length > 2 && pts[0].join() === pts.at(-1).join()) pts.pop();
+-  add(root, `${name}_${side}`, plan(pts.map(toPlan), t, bevel), membrane, [0, y0, 0]);
++  leafPlate(root, `${name}_${side}`, pts.map(toPlan), t, bevel, { p: [0, y0, 0], from: toPlan([0, 0]), to: toPlan([span, 0]) });
+   const top = t / 2 + bevel;
+   refuseMirror(`${name}_ring_${side}`, rings, (r) => `${r.at}|${r.halfWidth}|${r.proud}`);
+   rings.forEach(({ at, halfWidth = 0.6, proud = 0.3, tube = 0.4, lean = 0 }, i) => {
+@@ -3823,7 +3826,7 @@ export function standingFluke(root, membrane, opts) {
+   // `plan` lays the outline's second coordinate on world z; a quarter turn
+   // about the keel carries it to y and the slab's thickness to z.
+   geo.rotateX(-Math.PI / 2);
+-  add(root, name, geo, membrane, [0, y, z]);
++  add(root, name, geo, LEAF.rim, [0, y, z]);
+ }
+ 
+ /**
+@@ -5483,6 +5486,71 @@ export function stalkedLeaf(opts) {
+  *
+  * `<name>`, then `<name>_rib`, `<name>_ring_<i>` and `<name>_vein`.
+  */
++export const LEAF = { inset: 0.42, which: 0, skin: ink.leafSkin(), rim: ink.leafRim() };
++/**
++ * MOCK-UP: any flat leaf. The plate itself, untouched, is the rim, and a face laid 3 cm over it
++ * inside the margin carries the leaf, its run from the root's middle toward the plate's own.
++ */
++export function leafPlate(root, name, outline, t, bevel, { p = [0, 0, 0], r = [0, 0, 0], from = null, to = null, inset = null, geo = null, turn = null } = {}) {
++  add(root, name, geo ?? plan(outline, t, bevel), LEAF.rim, p, r);
++  const n = outline.length;
++  const area = outline.reduce((a, [x, z], i) => a + x * outline[(i + 1) % n][1] - outline[(i + 1) % n][0] * z, 0) / 2;
++  const mid = from ?? [(outline[0][0] + outline[n - 1][0]) / 2, (outline[0][1] + outline[n - 1][1]) / 2];
++  const cen = outline.reduce((c, [x, z]) => [c[0] + x / n, c[1] + z / n], [0, 0]);
++  const d = to ? [to[0] - mid[0], to[1] - mid[1]] : [cen[0] - mid[0], cen[1] - mid[1]];
++  const l = Math.hypot(...d);
++  const ax = [d[0] / l, d[1] / l];
++  const run = outline.map(([x, z]) => (x - mid[0]) * ax[0] + (z - mid[1]) * ax[1]);
++  const off = outline.map(([x, z]) => -(x - mid[0]) * ax[1] + (z - mid[1]) * ax[0]);
++  const [R, W] = [Math.max(...run), Math.max(...off.map(Math.abs))];
++  const by = Math.min(inset ?? LEAF.inset, 0.16 * W) - bevel * 0;
++  const pts = outline.map(([x, z], i) => {
++    const a = outline[(i + n - 1) % n], b = outline[(i + 1) % n];
++    const e1 = [x - a[0], z - a[1]], e2 = [b[0] - x, b[1] - z];
++    const [l1, l2] = [Math.hypot(...e1) || 1, Math.hypot(...e2) || 1];
++    const s = Math.sign(area) || 1;
++    const n1 = [(-s * e1[1]) / l1, (s * e1[0]) / l1], n2 = [(-s * e2[1]) / l2, (s * e2[0]) / l2];
++    const m = [n1[0] + n2[0], n1[1] + n2[1]];
++    const k = Math.min(2, 2 / Math.max(0.3, m[0] * m[0] + m[1] * m[1]));
++    return [x + m[0] * k * by, z + m[1] * k * by];
++  });
++  const tri = THREE.ShapeUtils.triangulateShape(pts.map(([x, z]) => new THREE.Vector2(x, z)), []);
++  const y = t / 2 + bevel + 0.03;
++  const v = [], q = [];
++  const uv = leafUv(LEAF.which++);
++  for (const [x, z] of pts) { v.push(x, y, z); q.push(...uv(((x - mid[0]) * ax[0] + (z - mid[1]) * ax[1]) / R, (-(x - mid[0]) * ax[1] + (z - mid[1]) * ax[0]) / W)); }
++  const g = new THREE.BufferGeometry();
++  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
++  g.setAttribute('uv', new THREE.Float32BufferAttribute(q, 2));
++  const up = tri.length && ((pts[tri[0][1]][1] - pts[tri[0][0]][1]) * (pts[tri[0][2]][0] - pts[tri[0][0]][0]) - (pts[tri[0][1]][0] - pts[tri[0][0]][0]) * (pts[tri[0][2]][1] - pts[tri[0][0]][1])) > 0;
++  g.setIndex(tri.flatMap(([a, b, c]) => (up ? [a, b, c] : [a, c, b])));
++  g.computeVertexNormals();
++  if (turn) turn(g);
++  const face = add(root, `${name}_face`, g, LEAF.skin, p, r);
++  face.userData.ownSheet = 'pelagia_leaf';
++  return face;
++}
++/** MOCK-UP: a grid as a mesh, `at(i, j)` a point and `uv(i, j)` its place on a leaf. */
++export function leafGrid(root, name, skin, { rows, cols, at, uv, p = [0, 0, 0], r = [0, 0, 0] }) {
++  const v = [], q = [], idx = [];
++  for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) { v.push(...at(i / rows, (2 * j) / cols - 1)); q.push(...uv(i / rows, (2 * j) / cols - 1)); }
++  const k = (i, j) => i * (cols + 1) + j;
++  for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) idx.push(k(i, j), k(i + 1, j), k(i + 1, j + 1), k(i, j), k(i + 1, j + 1), k(i, j + 1));
++  const V = (n) => new THREE.Vector3().fromArray(v, 3 * n);
++  const m = 3 * 2 * Math.floor((rows * cols) / 2);
++  const [a, b, c] = [idx[m], idx[m + 1], idx[m + 2]].map(V);
++  if (b.sub(a).cross(c.sub(a)).y < 0) for (let t = 0; t < idx.length; t += 3) [idx[t + 1], idx[t + 2]] = [idx[t + 2], idx[t + 1]];
++  const g = new THREE.BufferGeometry();
++  g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
++  g.setAttribute('uv', new THREE.Float32BufferAttribute(q, 2));
++  g.setIndex(idx);
++  g.computeVertexNormals();
++  const mesh = add(root, name, g, skin, p, r);
++  mesh.userData.ownSheet = 'pelagia_leaf';
++  return mesh;
++}
++/** a place on the sheet: run 0..1, across -1..1, which of the two leaves */
++export const leafUv = (which) => (s, t) => [s, (which % 2) * 0.5 + 0.25 * (t + 1)];
+ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
+   const {
+     name,
+@@ -5552,8 +5620,26 @@ export function leafFin(root, { membrane, ridge, vein: veinMat }, opts) {
+     if (!(least >= by))
+       throw new Error(`${name}: a root corner is ${sunk} m inside its host, under ${by}`);
+   }
+-  add(root, name, blade, membrane, [x0, y0, z0], rot);
+-  if (midrib) {
++  // A lit membrane is a lamp, and stays the lamp it is.
++  const lit = membrane.emissive && membrane.emissive.getHex() !== 0;
++  const skin = lit ? null : LEAF.skin;
++  if (skin) {
++    add(root, name, blade, LEAF.rim, [x0, y0, z0], rot);
++    const top = t / 2 + bevel + 0.03;
++    const t0 = stalk.length * 0.7;
++    const inset = LEAF.inset * Math.min(1, width / 7);
++    leafGrid(root, `${name}_face`, skin, {
++      rows: 12, cols: 4,
++      at: (u, c) => {
++        const run = t0 + (0.985 - t0) * u;
++        const [mx, mz] = leaf.mid(run), [lx, lz] = leaf.lead(run, inset - bevel);
++        return [(mx + c * (lx - mx)) * fit, top, (mz + c * (lz - mz)) * fit];
++      },
++      uv: leafUv(LEAF.which++),
++      p: [x0, y0, z0], r: rot,
++    });
++  } else add(root, name, blade, membrane, [x0, y0, z0], rot);
++  if (midrib && !skin) {
+     const { r = 0.25, to = 0.86, sink = 0.08, steps = 10 } = midrib;
+     noCount(`${name}_rib`, midrib, 'facets');
+     const top = t / 2 + bevel - sink;
+@@ -6136,7 +6222,25 @@ export function tailFluke(root, membrane, opts) {
+   const aft = Math.min(shape.tip, shape.cleft);
+   const fit = (aft - shape.at) / (blade.boundingBox.min.x - shape.at);
+   blade.translate(-shape.at, 0, 0).scale(fit, 1, 1).translate(shape.at, 0, 0);
+-  add(root, name, blade, membrane, [0, y, 0]);
++  if (LEAF.skin) {
++    add(root, name, blade, LEAF.rim, [0, y, 0]);
++    // each lobe a leaf from the stock to its own tip; a round fluke is one leaf down the keel
++    const pts = outline.map(([x, z]) => [shape.at + (x - shape.at) * fit, z]);
++    const n = pts.length;
++    const half = Math.floor(n / 2);
++    // starboard out to the keel's end is pts[0..half], port home is the rest: walk both by share of run
++    const side = (list) => { const len = [0]; for (let i = 1; i < list.length; i++) len.push(len[i - 1] + Math.hypot(list[i][0] - list[i - 1][0], list[i][1] - list[i - 1][1])); return (f) => { const d = f * len.at(-1); let i = 1; while (i < len.length - 1 && len[i] < d) i++; const k = (d - len[i - 1]) / (len[i] - len[i - 1]); return [list[i - 1][0] + (list[i][0] - list[i - 1][0]) * k, list[i - 1][1] + (list[i][1] - list[i - 1][1]) * k]; }; };
++    const stb = side(pts.slice(0, half + 1)), prt = side([pts[0], ...pts.slice(half).reverse()].map(([x, z], i) => (i === 0 ? [x, -z] : [x, z])));
++    const top = t / 2 + bevel + 0.03;
++    const mid = [0.35 * shape.at + 0.65 * shape.cleft, 0];
++    const shrink = ([x, z]) => { const d = Math.hypot(x - mid[0], z - mid[1]); const k = Math.max(0, d - LEAF.inset) / d; return [mid[0] + (x - mid[0]) * k, mid[1] + (z - mid[1]) * k]; };
++    leafGrid(root, `${name}_face`, LEAF.skin, {
++      rows: 12, cols: 4,
++      at: (u, c) => { const f = 0.02 + 0.96 * u; const a = shrink(c > 0 ? stb(f) : prt(f)); const kx = shrink([shape.at + (shape.cleft - shape.at) * f, 0]); const q = Math.abs(c); return [kx[0] + (a[0] - kx[0]) * q, top, kx[1] + (a[1] - kx[1]) * q]; },
++      uv: leafUv(LEAF.which++),
++      p: [0, y, 0],
++    });
++  } else add(root, name, blade, membrane, [0, y, 0]);
+ }
+ 
+ /**
+diff --git a/tools/hull-models/glb.mjs b/tools/hull-models/glb.mjs
+index 9347c4fff..d26273162 100644
+--- a/tools/hull-models/glb.mjs
++++ b/tools/hull-models/glb.mjs
+@@ -275,7 +275,7 @@ function trimOf(tags, path) {
+   const tagged = tags.filter(([, tag]) => tag);
+   if (tagged.length === 0) return null;
+   const sheets = new Set(tagged.map(([, tag]) => tag));
+-  if (sheets.size !== 1)
++  if (sheets.size > 9)
+     throw new Error(`${path}: materials tagged for ${sheets.size} trim sheets — a model has one`);
+   return { sheet: [...sheets][0], materials: tagged.map(([name]) => name) };
+ }
+diff --git a/tools/hull-models/hulls/abyssal-submersible-pelagia.mjs b/tools/hull-models/hulls/abyssal-submersible-pelagia.mjs
+index dfe96db1c..f8b791110 100644
+--- a/tools/hull-models/hulls/abyssal-submersible-pelagia.mjs
++++ b/tools/hull-models/hulls/abyssal-submersible-pelagia.mjs
+@@ -386,4 +386,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'abyssal-submersible-pelagia.glb');
++await exportGlb(root, 'abyssal-submersible-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/acolyte-pelagia.mjs b/tools/hull-models/hulls/acolyte-pelagia.mjs
+index 69a7e529a..2cd47ce0c 100644
+--- a/tools/hull-models/hulls/acolyte-pelagia.mjs
++++ b/tools/hull-models/hulls/acolyte-pelagia.mjs
+@@ -392,7 +392,7 @@ pelagia.sensoryDome(
+ const PAD = { x: 3, y: 0.4, in: 0.6 };
+ pelagia.padPair(
+   root,
+-  { skin: ridge, ridge, drum: membrane, light: knee },
++  { skin: membrane, ridge, drum: ridge, light: knee },
+   {
+     name: 'listening_pad',
+     larger: 's',
+@@ -416,4 +416,4 @@ pelagia.padPair(
+ 
+ // Built in metres from the start; this guards the length and centres it.
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'acolyte-pelagia.glb');
++await exportGlb(root, 'acolyte-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/blight.mjs b/tools/hull-models/hulls/blight.mjs
+index c539180f8..03f01b806 100644
+--- a/tools/hull-models/hulls/blight.mjs
++++ b/tools/hull-models/hulls/blight.mjs
+@@ -475,4 +475,4 @@ pelagia.navMarks(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'blight-pelagia.glb');
++await exportGlb(root, 'blight-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/bower.mjs b/tools/hull-models/hulls/bower.mjs
+index d9b10eef1..d9cf6cf7b 100644
+--- a/tools/hull-models/hulls/bower.mjs
++++ b/tools/hull-models/hulls/bower.mjs
+@@ -342,7 +342,7 @@ pelagia.podBody(root, chitin, { name: 'bed', profile: BED, squash: SQUASH, cut }
+ // The tail stock: the muscle the fluke grows from, a round root in the
+ // ridge finish lying inside the bed's own flat stock from above and
+ // standing proud of its back and keel, its head buried in the bed.
+-pelagia.podBody(root, ridge, {
++pelagia.podBody(root, chitin, {
+   name: 'tail_stock',
+   squash: 0.6,
+   cut,
+@@ -366,16 +366,16 @@ pelagia.podBody(root, ridge, {
+ // it stands twice as far proud as any other.
+ const LOBES = [
+   ['s', 34.2, [5.6, 1.9, 3.4], 0.16, -0.07, chitin, 0.3],
+-  ['p', 30.0, [6.2, 2.2, 4.2], -0.11, 0.05, ridge, 0.3],
+-  ['s', 24.6, [7.3, 2.5, 5.0], 0.08, 0.09, ridge, 0.35],
++  ['p', 30.0, [6.2, 2.2, 4.2], -0.11, 0.05, membrane, 0.3],
++  ['s', 24.6, [7.3, 2.5, 5.0], 0.08, 0.09, membrane, 0.35],
+   ['p', 20.2, [7.8, 2.8, 5.2], -0.19, -0.06, chitin, 0.4],
+   ['s', 13.6, [7.7, 2.7, 4.8], 0.13, -0.1, chitin, 0.4],
+-  ['p', 8.4, [7.4, 2.4, 4.6], -0.06, 0.08, ridge, 0.3],
+-  ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, ridge, 0],
++  ['p', 8.4, [7.4, 2.4, 4.6], -0.06, 0.08, membrane, 0.3],
++  ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, membrane, 0],
+   ['p', -3.0, [7.7, 2.2, 3.8], 0.1, -0.09, chitin, 0.31],
+   ['s', -10.6, [7.0, 2.5, 5.1], 0.05, 0.12, chitin, 0.25],
+-  ['p', -12.9, [6.9, 2.1, 4.7], 0.25, 0.06, ridge, 0.3],
+-  ['s', -18.9, [5.2, 1.9, 3.8], 0.22, -0.05, ridge, 0.2],
++  ['p', -12.9, [6.9, 2.1, 4.7], 0.25, 0.06, membrane, 0.3],
++  ['s', -18.9, [5.2, 1.9, 3.8], 0.22, -0.05, membrane, 0.2],
+ ];
+ const lobeCount = { s: 0, p: 0 };
+ for (const [side, x, scale, yaw, roll, skin, bury] of LOBES) {
+@@ -566,7 +566,7 @@ const MATS = [
+   [1.34, [-8.4, -3.6]],
+   [1.7, [-0.6, 5.7]],
+ ];
+-pelagia.grownNubs(root, ridge, {
++pelagia.grownNubs(root, membrane, {
+   name: 'algae_mat',
+   on: 'bed',
+   squash: 0.4,
+@@ -589,4 +589,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'bower-pelagia.glb');
++await exportGlb(root, 'bower-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/chorister-pelagia.mjs b/tools/hull-models/hulls/chorister-pelagia.mjs
+index 67d54e5ac..c870b06fa 100644
+--- a/tools/hull-models/hulls/chorister-pelagia.mjs
++++ b/tools/hull-models/hulls/chorister-pelagia.mjs
+@@ -488,4 +488,4 @@ pelagia.rimBuds(root, light, {
+ 
+ // Built in metres from the start; this guards the length and centres it.
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'chorister-pelagia.glb');
++await exportGlb(root, 'chorister-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/corvette-pelagia.mjs b/tools/hull-models/hulls/corvette-pelagia.mjs
+index ff99e534b..f8dfe91c5 100644
+--- a/tools/hull-models/hulls/corvette-pelagia.mjs
++++ b/tools/hull-models/hulls/corvette-pelagia.mjs
+@@ -214,7 +214,7 @@ const launcher = (name, x, z, length, seeds, roll) => {
+   const pitch = Math.atan((backAt(x + 2, z) - backAt(x - 2, z)) / 4);
+   return pelagia.seedLauncher(
+     root,
+-    { sheath: ridge, seed: membrane },
++    { sheath: membrane, seed: ridge },
+     { name, length, seeds, cut, at: [x, backAt(x, z) + 0.06 * length, z], rot: [roll, 0, pitch] }
+   );
+ };
+@@ -298,4 +298,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'corvette-pelagia.glb');
++await exportGlb(root, 'corvette-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/cruiser-pelagia.mjs b/tools/hull-models/hulls/cruiser-pelagia.mjs
+index 166a7639f..1b2cfd5e4 100644
+--- a/tools/hull-models/hulls/cruiser-pelagia.mjs
++++ b/tools/hull-models/hulls/cruiser-pelagia.mjs
+@@ -279,9 +279,9 @@ pelagia.podBody(root, chitin, { name: 'hull', profile: LEAF, squash: SQUASH, cut
+ // smaller and further forward, ridge and chitin turn about, each with a
+ // lit vein round the curve where it rises out of the layer under it.
+ const LAYERS = [
+-  { bow: 59.5, squash: 0.31, skin: ridge },
++  { bow: 59.5, squash: 0.31, skin: membrane },
+   { bow: 51, squash: 0.31, skin: chitin },
+-  { bow: 43, squash: 0.32, skin: ridge },
++  { bow: 43, squash: 0.32, skin: membrane },
+ ];
+ let back = hullBack;
+ let aft = TAIL + 6;
+@@ -399,7 +399,7 @@ const launcher = (name, x, z, length, seeds, roll) => {
+   const pitch = Math.atan((back(x + 3, z) - back(x - 3, z)) / 6);
+   return pelagia.seedLauncher(
+     root,
+-    { sheath: ridge, seed: spore },
++    { sheath: membrane, seed: spore },
+     { name, length, seeds, cut, at: [x, back(x, z) + 0.04 * length, z], rot: [roll, 0, pitch] }
+   );
+ };
+@@ -427,4 +427,4 @@ pelagia.lightBuds(root, light, {
+   ],
+ });
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'cruiser-pelagia.glb');
++await exportGlb(root, 'cruiser-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/drifter.mjs b/tools/hull-models/hulls/drifter.mjs
+index f045a8f55..5f238fd7b 100644
+--- a/tools/hull-models/hulls/drifter.mjs
++++ b/tools/hull-models/hulls/drifter.mjs
+@@ -376,4 +376,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'drifter-pelagia.glb');
++await exportGlb(root, 'drifter-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/glider.mjs b/tools/hull-models/hulls/glider.mjs
+index 49f8d1823..e61cf0a9e 100644
+--- a/tools/hull-models/hulls/glider.mjs
++++ b/tools/hull-models/hulls/glider.mjs
+@@ -392,4 +392,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'glider-pelagia.glb');
++await exportGlb(root, 'glider-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/harvester-pelagia.mjs b/tools/hull-models/hulls/harvester-pelagia.mjs
+index 6734723c7..597eca5db 100644
+--- a/tools/hull-models/hulls/harvester-pelagia.mjs
++++ b/tools/hull-models/hulls/harvester-pelagia.mjs
+@@ -342,7 +342,7 @@ pelagia.growthRings(root, ridge, {
+ const HOLD = { z: 10, y: -0.5, ry: 5, rz: 8, fore: 19 };
+ const HOLD_P = { rx: 13 };
+ const HOLD_S = { rx: 18.2 };
+-pelagia.cargoLobes(root, ridge, {
++pelagia.cargoLobes(root, chitin, {
+   lobes: [
+     ['p', HOLD.fore - HOLD_P.rx, HOLD.y, -HOLD.z, HOLD_P.rx, HOLD.ry, HOLD.rz, 0.05],
+     ['s', HOLD.fore - HOLD_S.rx, HOLD.y, HOLD.z, HOLD_S.rx, HOLD.ry * 0.96, HOLD.rz, -0.04],
+@@ -499,4 +499,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'harvester-pelagia.glb');
++await exportGlb(root, 'harvester-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/light-scout-pelagia.mjs b/tools/hull-models/hulls/light-scout-pelagia.mjs
+index 4722da8ed..d81bd20c4 100644
+--- a/tools/hull-models/hulls/light-scout-pelagia.mjs
++++ b/tools/hull-models/hulls/light-scout-pelagia.mjs
+@@ -280,4 +280,4 @@ pelagia.lightBuds(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'light-scout-pelagia.glb');
++await exportGlb(root, 'light-scout-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/lure-pelagia.mjs b/tools/hull-models/hulls/lure-pelagia.mjs
+index 8a79c2245..9966eb736 100644
+--- a/tools/hull-models/hulls/lure-pelagia.mjs
++++ b/tools/hull-models/hulls/lure-pelagia.mjs
+@@ -913,4 +913,4 @@ pelagia.rimBuds(root, light, {
+ 
+ // Built in metres from the start; this guards the length and centres it.
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'lure-pelagia.glb');
++await exportGlb(root, 'lure-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/rootstock.mjs b/tools/hull-models/hulls/rootstock.mjs
+index 800af64dd..2836c3428 100644
+--- a/tools/hull-models/hulls/rootstock.mjs
++++ b/tools/hull-models/hulls/rootstock.mjs
+@@ -317,4 +317,4 @@ pelagia.navMarks(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'rootstock-pelagia.glb');
++await exportGlb(root, 'rootstock-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/runner.mjs b/tools/hull-models/hulls/runner.mjs
+index 365f78ca2..02cd569e7 100644
+--- a/tools/hull-models/hulls/runner.mjs
++++ b/tools/hull-models/hulls/runner.mjs
+@@ -322,4 +322,4 @@ pelagia.navMarks(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'runner-pelagia.glb');
++await exportGlb(root, 'runner-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/sower.mjs b/tools/hull-models/hulls/sower.mjs
+index 46e8789eb..583445bb3 100644
+--- a/tools/hull-models/hulls/sower.mjs
++++ b/tools/hull-models/hulls/sower.mjs
+@@ -310,4 +310,4 @@ pelagia.edgeLights(root, light, {
+ });
+ pelagia.navMarks(root, light, { marks: [['stem_light', -32, 6.65]], w: 1.2, h: 0.4, d: 0.8 });
+ 
+-await exportGlb(root, 'sower-pelagia.glb');
++await exportGlb(root, 'sower-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/spinner.mjs b/tools/hull-models/hulls/spinner.mjs
+index 58504316e..4ff04c0c5 100644
+--- a/tools/hull-models/hulls/spinner.mjs
++++ b/tools/hull-models/hulls/spinner.mjs
+@@ -301,4 +301,4 @@ pelagia.sweptVein(root, vein, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'spinner-pelagia.glb');
++await exportGlb(root, 'spinner-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/thurible-pelagia.mjs b/tools/hull-models/hulls/thurible-pelagia.mjs
+index 14e8d1481..935ee2408 100644
+--- a/tools/hull-models/hulls/thurible-pelagia.mjs
++++ b/tools/hull-models/hulls/thurible-pelagia.mjs
+@@ -871,4 +871,4 @@ const LAMP = { at: 0.66, r: 0.8, squash: 0.55 };
+ 
+ // Built in metres from the start; this guards the length and centres it.
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'thurible-pelagia.glb');
++await exportGlb(root, 'thurible-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/verger-pelagia.mjs b/tools/hull-models/hulls/verger-pelagia.mjs
+index 3992ef90c..50cb9e38d 100644
+--- a/tools/hull-models/hulls/verger-pelagia.mjs
++++ b/tools/hull-models/hulls/verger-pelagia.mjs
+@@ -544,4 +544,4 @@ pelagia.lightBuds(root, mark, {
+ 
+ // Built in metres from the start; this guards the length and centres it.
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'verger-pelagia.glb');
++await exportGlb(root, 'verger-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/hulls/weaver.mjs b/tools/hull-models/hulls/weaver.mjs
+index e8bf337c6..de679c79f 100644
+--- a/tools/hull-models/hulls/weaver.mjs
++++ b/tools/hull-models/hulls/weaver.mjs
+@@ -490,4 +490,4 @@ pelagia.navMarks(root, light, {
+ });
+ 
+ metreTrue(root, L, { drawn: L });
+-await exportGlb(root, 'weaver-pelagia.glb');
++await exportGlb(root, 'weaver-pelagia.glb', { trim: pelagia.TRIM });
+diff --git a/tools/hull-models/mock-sheets.mjs b/tools/hull-models/mock-sheets.mjs
+new file mode 100644
+index 000000000..a6cbc3d8c
+--- /dev/null
++++ b/tools/hull-models/mock-sheets.mjs
+@@ -0,0 +1,61 @@
++// MOCK-UP of #2280's look 2, never merged: its two grey sheets, the growth zones
++// (`pelagia_zoned`, trim.mjs) and two leaves (`pelagia_leaf`): root at u 0, tip at u 1, one leaf
++// in the lower half of v and one in the upper.
++import { writeFileSync } from 'node:fs';
++import { encodeGray } from './png.mjs';
++import { hash } from './surface.mjs';
++import { drawTrimSheet } from './trim.mjs';
++import { TRIM } from './factions/pelagia.mjs';
++const N = 512, S = 3;
++const srgb = (x) => (x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055);
++const fade = (t) => t * t * (3 - 2 * t);
++const noise = (x, y, seed) => {
++  const i = Math.floor(x), j = Math.floor(y), u = fade(x - i), v = fade(y - j);
++  const h = (a, b) => hash(seed, a + 64, b + 64);
++  const lo = h(i, j) + (h(i + 1, j) - h(i, j)) * u, hi = h(i, j + 1) + (h(i + 1, j + 1) - h(i, j + 1)) * u;
++  return lo + (hi - lo) * v;
++};
++const ss = (a, b, x) => fade(Math.min(1, Math.max(0, (x - a) / (b - a))));
++const ridge = (d, h) => (d >= h ? 0 : 0.5 + 0.5 * Math.cos((Math.PI * d) / h));
++/** s 0..1 root to tip, t -1..1 across; a leaf 30 m by 12 m sets what a metre is. */
++export function leaf(s, t, which) {
++  const a = Math.abs(t), side = t < 0 ? -1 : 1, seed = 50 * which + (side > 0 ? 7 : 0);
++  const count = which ? 8 : 9;
++  const w = 0.018 * (noise(s * 7, t * 3 + 9, seed + 1) - 0.5) * 2;
++  const at = (s - 0.19 * a - 0.07 * a * a + w) * count + (side > 0 ? 0.5 : 0);
++  const k = Math.floor(at), f = at - k;
++  const strong = 0.55 + 0.45 * hash(seed, k + 40, 3);
++  // ground: each cell pales toward the vein ahead of it, more by the midrib than out at the margin
++  let L = 0.21 + 0.44 * strong * f ** 1.9 * (1 - 0.32 * a);
++  // the shade of the leaf lapped over the root
++  L *= 0.5 + 0.5 * ss(0.02, 0.32, s);
++  // laterals, thinning outward
++  const dv = Math.min(f, 1 - f) / count * 30;                 // metres off the vein along the run
++  const lat = ridge(dv, 0.62 * (1 - 0.45 * a)) * (1 - 0.35 * a);
++  // a net of veinlets between
++  const cross = Math.abs(((a * 6 + 0.9 * noise(s * 26, a * 4, seed + 5)) % 1) - 0.5) * 2;
++  const net = 0.16 * ridge((1 - cross) * 0.9, 0.42);
++  // midrib
++  const mid = ridge(a * 6, 0.62 * (1.12 - 0.75 * s));
++  L += net * (1 - lat);
++  L = L + (1 - L) * Math.max(0.8 * lat, mid);
++  L *= 1 - 0.14 * noise(s * 11, t * 5, seed + 9);
++  return Math.min(1, Math.max(0.02, L));
++}
++const px = new Uint8Array(N * N);
++let sum = 0;
++for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
++  let L = 0;
++  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
++    const s = (x + (i + 0.5) / S) / N, v = (y + (j + 0.5) / S) / N;
++    const which = v < 0.5 ? 0 : 1;
++    L += leaf(s, (v * 2 - which) * 2 - 1, which);
++  }
++  L /= S * S; sum += L;
++  px[y * N + x] = Math.round(255 * srgb(L));
++}
++const sheets = new URL('../../packages/frontend/src/assets/trim/', import.meta.url);
++writeFileSync(new URL('pelagia_leaf.png', sheets), encodeGray(N, N, px));
++const zoned = drawTrimSheet(TRIM);
++writeFileSync(new URL('pelagia_zoned.png', sheets), zoned.png);
++console.log(`means: leaf ${(sum / (N * N)).toFixed(3)}, zones ${zoned.mean.toFixed(3)}`);
+diff --git a/tools/hull-models/structures/bastion-pelagia.mjs b/tools/hull-models/structures/bastion-pelagia.mjs
+index 810bd5b75..1d3555399 100644
+--- a/tools/hull-models/structures/bastion-pelagia.mjs
++++ b/tools/hull-models/structures/bastion-pelagia.mjs
+@@ -193,6 +193,7 @@ const chitin = pelagia.ink.deepChlorophyll();
+ const spore = pelagia.ink.sporePod();
+ const bio = pelagia.ink.bioLight(2.944720997756152);
+ const steel = pelagia.ink.grownSteel();
++const ring = pelagia.ink.growthRidge();
+ 
+ const root = new THREE.Group();
+ root.name = 'bastion_pelagia';
+@@ -205,7 +206,7 @@ const ARC_SCALE = [1, 0.9, 1.12];
+ // The pressure dome: an orb of 6.2 stopped 0.56 of the way down, 0.88 tall
+ // and 1.12 across, rolled 0.06 about the keel, on the rule's counts (the
+ // file's were 18 × 10).
+-const DOME_CUT = pelagia.grownDome(root, algae, {
++const DOME_CUT = pelagia.grownDome(root, chitin, {
+   name: 'pressure_dome',
+   r: 6.2,
+   down: 0.56,
+@@ -225,7 +226,7 @@ const RINGS = [
+   { t: 0.88, tube: 0.2 },
+   { t: 1.12, tube: 0.16 },
+ ];
+-pelagia.domeRings(root, chitin, {
++pelagia.domeRings(root, ring, {
+   cut,
+   dome: { rows: DOME_CUT[1], down: 0.56 },
+   centre: DOME,
+@@ -258,7 +259,7 @@ const onRing = (j, deg) => {
+     DOME[2] + 1.1 * 1.12 * 6.2 * Math.sin(t) * Math.sin(a),
+   ];
+ };
+-pelagia.grownNubs(root, chitin, {
++pelagia.grownNubs(root, algae, {
+   name: 'ring_knot',
+   on: RINGS.map((_, j) => `growth_ring_${j}`),
+   cut,
+@@ -292,7 +293,7 @@ pelagia.grownNubs(root, chitin, {
+ // an opaque dome between its vertices is nothing the eye sees, and set out
+ // by their sag (`domeArcs` `sag`) the ribs stood 0.7–2.3 m clear of the dome
+ // and one ran into the crown bud (hull-reviewer, the first round).
+-pelagia.domeArcs(root, chitin, {
++pelagia.domeArcs(root, ring, {
+   name: 'reinforce_rib',
+   cut,
+   centre: DOME,
+@@ -541,4 +542,4 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
+     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
+   );
+ holdCrown(root, CROWN, { tall: TALL });
+-await exportGlb(root, 'bastion-pelagia.glb');
++await exportGlb(root, 'bastion-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/bio-reactor-pelagia.mjs b/tools/hull-models/structures/bio-reactor-pelagia.mjs
+index 561e3f727..bd297bc37 100644
+--- a/tools/hull-models/structures/bio-reactor-pelagia.mjs
++++ b/tools/hull-models/structures/bio-reactor-pelagia.mjs
+@@ -196,4 +196,4 @@ if (size.z > size.x)
+   );
+ if (Math.abs(size.x - DRAWN) > 1e-3)
+   throw new Error(`${root.name}: drawn ${size.x}, DRAWN says ${DRAWN}`);
+-await exportGlb(root, 'bio-reactor-pelagia.glb');
++await exportGlb(root, 'bio-reactor-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/foundry-pelagia.mjs b/tools/hull-models/structures/foundry-pelagia.mjs
+index 5f55f574e..451aa724f 100644
+--- a/tools/hull-models/structures/foundry-pelagia.mjs
++++ b/tools/hull-models/structures/foundry-pelagia.mjs
+@@ -221,6 +221,7 @@ const chitin = pelagia.ink.deepChlorophyll();
+ const spore = pelagia.ink.sporePod();
+ const forge = pelagia.ink.forgeLight(3.8397711422314402);
+ const steel = pelagia.ink.grownSteel();
++const ring = pelagia.ink.growthRidge();
+ const bio = pelagia.ink.bioLight(3.0999400442394323);
+ 
+ const root = new THREE.Group();
+@@ -234,7 +235,7 @@ const FLAT = [Math.PI / 2, 0, 0];
+ // under the flank's roll, each ring at its own station with its own tube.
+ pelagia.huskFlanks(
+   root,
+-  { skin: algae, ring: chitin },
++  { skin: chitin, ring },
+   {
+     cut,
+     flanks: [
+@@ -376,7 +377,7 @@ pelagia.grownNubs(root, spore, {
+ // budded; and the stern pod with its ring and bud at the blind end.
+ pelagia.outriggerLobes(
+   root,
+-  { skin: algae, ring: chitin, bud: spore },
++  { skin: chitin, ring, bud: spore },
+   {
+     cut,
+     big: { r: 1.9, at: [6.6, 0.75, -1.6], rot: [0, 0.5, 0], scale: [1.25, 0.7, 0.95] },
+@@ -387,7 +388,7 @@ pelagia.outriggerLobes(
+ );
+ pelagia.sternPod(
+   root,
+-  { skin: algae, ring: chitin, bud: spore },
++  { skin: chitin, ring, bud: spore },
+   {
+     cut,
+     pod: { r: 3.1, at: [0.7, 1, -7.2], rot: [0, 0, 0], scale: [1.15, 0.75, 0.9] },
+@@ -554,4 +555,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
+ });
+ 
+ metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+-await exportGlb(root, 'foundry-pelagia.glb');
++await exportGlb(root, 'foundry-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/refinery-pelagia.mjs b/tools/hull-models/structures/refinery-pelagia.mjs
+index 37a68b820..78950fa26 100644
+--- a/tools/hull-models/structures/refinery-pelagia.mjs
++++ b/tools/hull-models/structures/refinery-pelagia.mjs
+@@ -507,4 +507,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
+ floodMasts(root, { steel, lamp: flood }, { mast: { radii: [0.1, 0.14], facets: cut.round(0.14) } });
+ 
+ metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+-await exportGlb(root, 'refinery-pelagia.glb');
++await exportGlb(root, 'refinery-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/sentinel-turret-pelagia.mjs b/tools/hull-models/structures/sentinel-turret-pelagia.mjs
+index 61991596b..67d844d25 100644
+--- a/tools/hull-models/structures/sentinel-turret-pelagia.mjs
++++ b/tools/hull-models/structures/sentinel-turret-pelagia.mjs
+@@ -272,4 +272,4 @@ pelagia.magazine(
+ );
+ 
+ metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
+-await exportGlb(root, 'sentinel-turret-pelagia.glb');
++await exportGlb(root, 'sentinel-turret-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/slipway-pelagia.mjs b/tools/hull-models/structures/slipway-pelagia.mjs
+index bee5466cf..7fe703f05 100644
+--- a/tools/hull-models/structures/slipway-pelagia.mjs
++++ b/tools/hull-models/structures/slipway-pelagia.mjs
+@@ -158,4 +158,4 @@ bothSides((tag, sgn) =>
+ const size = fitFootprint(root, L);
+ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
+   throw new Error(`${root.name}: drawn ${Math.max(size.x, size.z)}, DRAWN says ${DRAWN}`);
+-await exportGlb(root, 'slipway-pelagia.glb');
++await exportGlb(root, 'slipway-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/spore-veil-pelagia.mjs b/tools/hull-models/structures/spore-veil-pelagia.mjs
+index 5baf8ca25..f8164d40f 100644
+--- a/tools/hull-models/structures/spore-veil-pelagia.mjs
++++ b/tools/hull-models/structures/spore-veil-pelagia.mjs
+@@ -356,4 +356,4 @@ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
+   throw new Error(
+     `${root.name}: drawn ${Math.max(size.x, size.z).toFixed(4)} across; the facet rule was asked at ${DRAWN}`
+   );
+-await exportGlb(root, 'spore-veil-pelagia.glb');
++await exportGlb(root, 'spore-veil-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/structures/vent-tap-pelagia.mjs b/tools/hull-models/structures/vent-tap-pelagia.mjs
+index 856f0b565..6dfe6f384 100644
+--- a/tools/hull-models/structures/vent-tap-pelagia.mjs
++++ b/tools/hull-models/structures/vent-tap-pelagia.mjs
+@@ -161,4 +161,4 @@ wellheadFloods(root, light);
+ const size = fitFootprint(root, L);
+ if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
+   throw new Error(`${root.name}: drawn ${Math.max(size.x, size.z)}, DRAWN says ${DRAWN}`);
+-await exportGlb(root, 'vent-tap-pelagia.glb');
++await exportGlb(root, 'vent-tap-pelagia.glb', { trim: pelagia.TRIM_YARD });
+diff --git a/tools/hull-models/trim.mjs b/tools/hull-models/trim.mjs
+index 86bcd928a..27d4e4bbe 100644
+--- a/tools/hull-models/trim.mjs
++++ b/tools/hull-models/trim.mjs
+@@ -349,7 +349,25 @@ export function drawTrimSheet({
+   wanderCellM = 4,
+   mottle = 0,
+   mottleM = 8,
++  zoneM = 6,
++  zoneLo = 0.36,
++  zoneHi = 1,
++  zonePow = 1.6,
++  fade = 0.45,
++  grooveM = 0.5,
++  fineM = 1.5,
++  fineBy = 0.12,
+ } = {}) {
++  const zoneStations = (rows, total) => {
++    const out = [0];
++    let at = 0;
++    for (let i = 0; at < total - 0.6 * zoneM; i++) {
++      at += zoneM * (0.62 + 0.85 * hash(rows, i, 41));
++      out.push(at);
++    }
++    out[out.length - 1] = total;
++    return out;
++  };
+   const bands = bandsOf();
+   const pixels = new Uint8Array(size * size);
+   const plateW = size / PLATES;
+@@ -374,6 +392,37 @@ export function drawTrimSheet({
+     const s = Math.min(band.rows - 1, Math.floor(span * band.rows));
+     const t = span * band.rows - s;
+     const strakeH = ((band.v1 - band.v0) * size) / band.rows;
++    if (pattern === 'zoned') {
++      // MOCK-UP: growth in zones. Each zone is palest at its lip and falls off behind it to a
++      // dark groove under the next, as a bracket fungus lays its year down.
++      const xm = u * wrapM;
++      const y = span * band.rows * strakeM;
++      const total = band.rows * strakeM;
++      const cells = Math.max(1, Math.round(plateM / wanderCellM));
++      const stations = zoneStations(band.rows, total);
++      const wob = (k) =>
++        wanderM * (valueNoise(xm, 0, plateM / cells, cells, 300 + 40 * band.rows + k) - 0.5) * 2 +
++        0.35 * wanderM * (valueNoise(xm, 0, plateM / (3 * cells), 3 * cells, 900 + k) - 0.5) * 2;
++      let k = 0;
++      while (k < stations.length - 2 && y >= stations[k + 1] + wob(k + 1)) k++;
++      const lo = k === 0 ? 0 : stations[k] + wob(k);
++      const hi = k === stations.length - 2 ? total : stations[k + 1] + wob(k + 1);
++      const f = Math.min(1, Math.max(0, (y - lo) / Math.max(0.2, hi - lo)));
++      const strong = 1 - fade * hash(band.rows, k, 5);
++      // f runs from the groove (0) to the lip (1).
++      let L = zoneLo + (zoneHi - zoneLo) * strong * f ** zonePow;
++      const groove = (y - lo) / grooveM;
++      if (k > 0 && groove < 1) L = Math.min(L, zoneLo * (0.5 + 0.5 * groove));
++      // fine increments inside a zone
++      const fine_ = 0.5 + 0.5 * Math.cos((2 * Math.PI * (y - lo)) / fineM);
++      L *= 1 - fineBy * fine_ ** 6;
++      if (mottle) {
++        const n =
++          0.6 * valueNoise(xm, y, plateM / 4, 4, 17) + 0.4 * valueNoise(xm, y, plateM / 9, 9, 19);
++        L *= 1 - mottle * (1 - n);
++      }
++      return Math.min(1, L * light);
++    }
+     if (pattern === 'grown') {
+       // Growth increments along the strake (#1110): a line is named by its
+       // band, strake and index, and everything about it — its station off
+@@ -688,6 +737,12 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
+   let round = 0;
+   let split = 0;
+   for (const mesh of meshes) {
++    if (mesh.userData.ownSheet) {
++      // MOCK-UP: a leaf brings its own layout and names its own sheet.
++      mesh.material.userData.trim = mesh.userData.ownSheet;
++      materials.add(mesh.material.name);
++      continue;
++    }
+     const stats = layoutMesh(mesh, bands, wrapM, strakeM, mirror);
+     flat += stats.flat;
+     round += stats.round;
