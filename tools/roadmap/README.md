@@ -13,8 +13,9 @@ npm run test:roadmap
 
 ## The two cuts
 
-The repository is private and a Pages site is not, so one build reads GitHub once and
-writes the page twice:
+The site is for players and the tracker is not, so one build reads GitHub once and writes
+the page twice. The repository was private when that was decided (#1357) and is public now,
+so what the public cut leaves out is engineering notes rather than a secret:
 
 | On the page | Public cut | Private cut |
 | --- | --- | --- |
@@ -221,8 +222,8 @@ proxy and needs nothing.
 
 ## Publishing is off by default
 
-The repository is private; a Pages site is not. Merging a workflow should never be the
-thing that decides to make part of a private repository public, so
+The site is the project's public face. Merging a workflow should never be the thing that
+decides to put one up, so
 `.github/workflows/pages.yml` builds both cuts and uploads each as an artifact on every
 relevant change, and **skips the deploy** until someone knowingly turns it on:
 
@@ -243,7 +244,7 @@ the player-facing copy in `lib/content.mjs` (itself transcribed from the design 
 mission and map counts, the dive's depths and the five species it draws (from
 `lib/ocean.mjs`, likewise transcribed), the roster contact sheet, one hull portrait per
 navy, the logo, and the display font. No source, no design bible, and no internal notes.
-Worth re-reading before enabling, because that is the moment it becomes public.
+Worth re-reading before enabling, because that is the moment the page goes live.
 
 **The roster sheet is public on purpose** — decided, so it does not have to be re-argued
 the next time somebody reads this list. The page ships the baked top-down picture and
@@ -257,10 +258,12 @@ what a Bulwark looks like.
 same approved models, rendered: the page ships four frames, one Cruiser per navy, and not the
 other sixteen renders beside them or the scene that made them.
 
-**The render-stack audit is not**, by the owner's decision in #1357. It was public at
-their request when it was added, but it is the one page that names source files, line
-numbers and frame-budget readings: internal notes by this list's own measure. It ships in
-the private cut only, with the three frames it was written around.
+**The render-stack audit is not on the site**, by the owner's decision in #1357. It was
+public at their request when it was added, but it is the one page that names source files,
+line numbers and frame-budget readings: internal notes by this list's own measure. It ships
+in the private cut only, with the three frames it was written around. That keeps it off the
+page and no longer out of sight, now that the repository and its workflow artifacts are
+public.
 
 Gameplay footage and lore are for later; the page's footer says so, and the sections are
 laid out so they can take them.

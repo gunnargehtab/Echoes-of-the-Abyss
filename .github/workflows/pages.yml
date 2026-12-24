@@ -4,15 +4,16 @@
 # Two cuts from one build (#1357). The **public** cut is the only thing Pages
 # is given: no issue numbers, links or titles, no tracker counts, no audit.
 # The **private** cut is the whole page and the audit; it is uploaded as the
-# `roadmap-private` workflow artifact, which only people who can read this
-# repository can download. A claude.ai artifact of the private cut is kept by
+# `roadmap-private` workflow artifact, which anyone signed in to GitHub can
+# download, since the repository is public. It holds nothing the repository does
+# not show them already. A claude.ai artifact of the private cut is kept by
 # a Routine on the owner's account, not here: nothing a workflow holds can
 # publish one (tools/roadmap/README.md, "The private cut").
 #
-# Publishing is **opt-in and off by default**, which is deliberate. This
-# repository is private; a Pages site is not. Merging a workflow should never
-# be the thing that decides to make part of a private repository public, so the
-# deploy step runs only once someone has knowingly turned it on:
+# Publishing is **opt-in and off by default**, which is deliberate. The site is
+# the project's public face, and merging a workflow should never be the thing
+# that decides to put one up, so the deploy step runs only once someone has
+# knowingly turned it on:
 #
 #   1. Settings -> Pages -> Source: "GitHub Actions"
 #   2. Settings -> Secrets and variables -> Actions -> Variables:
