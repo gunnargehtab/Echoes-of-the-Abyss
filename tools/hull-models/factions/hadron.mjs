@@ -5566,10 +5566,10 @@ export const CUT = Object.freeze({
      * A keel's tip chord, of its foot's. Longer than a fin's: the keel is most
      * of what a hull shows under its chine from low and abeam, and one drawn in
      * like a fin gives up 2.2 % of the Clarion's size to the eye from low and
-     * 3.4 % from abeam (docs/screenshots/issue-2255/step-2/held.mjs). Short of
-     * 1: at 1 the leading edge rakes no more than the trailing one, and past it
-     * the blade flares forward and thickens toward its tip, which is a ski and
-     * not a keel.
+     * 3.4 % from abeam (a keel at 0.45, seen as step 2's held.mjs sees a hull).
+     * Short of 1: at 1 the leading edge rakes no more than the trailing one,
+     * and past it the blade flares forward and thickens toward its tip, which
+     * is a ski and not a keel.
      */
     tip: 0.9,
   },
@@ -5905,10 +5905,10 @@ const cutLozenge = (mid, long, wide, nose) => [
  * the stone hides the far side. On the Clarion's middle stone, as first cut,
  * the home camera sees 0.33 m of rim on the near side over 0.36 m of wall,
  * and 0.20 m of rim on the far side. The wall is as tall as the back's fall
- * under the setting, which is why the setting is narrow and low: at half a
- * metre out and 0.2 m up the wall was twice the rim, and a rim cut as a bevel
- * to hide it showed no lit rim at all. Between two settings the channel draws
- * in to a `neck`.
+ * under the setting, which is why the setting is narrow and low. At half a
+ * metre out and 0.2 m up that camera saw 0.72 m of wall under 0.41 of rim, and
+ * a rim cut as a bevel to hide the wall left 0.08 m lit on the near side and
+ * none on the far. Between two settings the channel draws in to a `neck`.
  *
  * A stone lies along its setting. Its girdle runs straight from one point's
  * station to the other's, `lift` over the highest the setting comes to that

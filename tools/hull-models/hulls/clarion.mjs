@@ -40,8 +40,8 @@
  *   Five settings fill x −24.5 to 12.5 and touch at their points, each
  *   0.4 m past its stone on every side. A setting is level out to its rim,
  *   5 cm over the crown at its highest station, on an upright wall. The
- *   wall is as tall as the back's fall under it: 0.35, 0.43, 0.55, 0.46 and
- *   0.38 m, stern to bow. From the home camera the middle stone shows
+ *   wall is as tall as the back's fall under it: 0.35 m, 0.43 to 0.47 along
+ *   the second, 0.55, 0.46 and 0.38, stern to bow. From the home camera the middle stone shows
  *   0.33 m of lit rim on the near side over 0.36 m of dark wall, and 0.20 m
  *   of rim on the far side.
  * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
