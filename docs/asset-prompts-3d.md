@@ -868,7 +868,8 @@ What the acceptance settled:
   No lamp makes that glow, and a glow means loudness
   ([graphics-standards.md](graphics-standards.md), gate 3). With every lamp out and each hull turned
   right round, ten burned in 71 of 1,008 views, and none does now
-  ([step 3](screenshots/issue-2248/step-3/README.md)). From above, a hull draws 15 % darker.
+  ([step 3](screenshots/issue-2248/step-3/README.md)). From above at High, the hulls draw 15 % darker
+  on average, 8 to 19 by hull.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
@@ -921,7 +922,7 @@ from any camera, which is what the silhouette law has always asked for
   a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
   the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
 - **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
-  black shell's colour with no ribs, matte at 0.75, since at the 0.5 the shell then had the flat rim flashed
+  black shell's colour with no ribs, matte at 0.75, since at the 0.5 the shell then had, the flat rim flashed
   white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
   stays square behind a scoop.
 

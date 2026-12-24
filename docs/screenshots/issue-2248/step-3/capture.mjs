@@ -3,14 +3,15 @@
  *
  *   git apply docs/screenshots/issue-2248/step-3/staging.patch     # on a branch that is never pushed
  *   .claude/skills/run-game/scripts/dev.sh start
- *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play]
+ *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play | reactor]
  *
  * `target` is the picked frames' cameras: the Succentor, the Dredge and the Thurible, square abeam
  * from 18 degrees over the water and from the home pitch. A target sheet is 720 px about each
  * one's middle, enlarged and named, one over the other. `swing` is stills of the camera passing the
  * Succentor abeam, where the old finish burned widest. `fleet` is every hull from the target's two
  * cameras and from low off the bow. `play` is Home, Close and Survey with the HUD on. All but
- * `play` stand 250 m off, the nearest the game's camera goes.
+ * `play` stand 250 m off, the nearest the game's camera goes. `reactor` is the Bio-reactor, which wears
+ * the dark lamp glass too, from the target's cameras at 300 m: start the servers with STAGE=reactor.
  *
  * `QUALITY=low` draws at Low. `VIEWS=side,near` takes some of the fleet's cameras and
  * `ONLY=Dredge,Lure` some of its hulls, so that pages can share the work: a software rasteriser
@@ -40,11 +41,13 @@ const VIEWS = { side: [0, 18], near: [0, 55], low: [38, 24] };
 const PLAY = { home: [6000, 55], close: [1800, 55], survey: [18000, 88] };
 /** The middle of the patch's fourteen berths: a fleet's own middle moves with what it launches. */
 const MIDDLE = { xM: 1300, zM: 2640, depthM: 380 };
+/** Where STAGE=reactor stands the Bio-reactor: by the Bastion, since an eruption takes it on a vent. */
+const REACTOR = { xM: 1050, zM: 1760, depthM: 300 };
 const SETS = ['target', 'swing', 'fleet', 'play'];
 const [OUT, ...asked] = process.argv.slice(2);
 const sets = asked.length ? asked : SETS;
-if (!OUT || sets.some((set) => !SETS.includes(set)))
-  throw new Error(`usage: capture.mjs <out-dir> [${SETS.join(' ')}]`);
+if (!OUT || sets.some((set) => ![...SETS, 'reactor'].includes(set)))
+  throw new Error(`usage: capture.mjs <out-dir> [${SETS.join(' ')} | reactor]`);
 
 const browser = await playwright.chromium.launch({
   headless: process.env.HEADED !== '1',
@@ -144,6 +147,9 @@ for (const set of sets) {
     for (const [name, [distance, pitch]] of Object.entries(PLAY))
       await shoot(`${dir}/${name}.png`, MIDDLE, [distance, 0, pitch]);
   }
+  if (set === 'reactor')
+    for (const view of ['side', 'near'])
+      await shoot(`${dir}/${view}.png`, REACTOR, [300, ...VIEWS[view]]);
   if (set === 'swing')
     for (let i = 0; i < 60; i++)
       await shoot(

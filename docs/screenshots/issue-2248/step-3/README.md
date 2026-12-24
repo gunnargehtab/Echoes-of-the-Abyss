@@ -49,7 +49,9 @@ three hulls in them wears it. With the shells and the steel alone in satin, the 
 
 [lamps-out.mjs](lamps-out.mjs) turns right round each hull in steps of 10°, at 18° and 22° over the
 water, with every lamp and beam out, and counts the pixels over luma 200 of 255 in a 480 × 270
-frame. It stands 110 m off, nearer than the game's camera goes. A view burns at 12 pixels or more:
+frame. It stands 110 m off, nearer than the game's camera goes. The glass of the lamps it puts out is
+dulled for the count, and the drifting life and the wakes are hidden, so it says nothing of either. A
+view burns at 12 pixels or more:
 
 | Hull | Before | Built |
 | --- | --- | --- |
@@ -81,13 +83,20 @@ The Succentor's searchlight is up in the frame before because it was launching i
 
 ![Home, Close and Survey with the HUD on, before and built](play.jpg)
 
+![The Bio-reactor side-on and from above, before and built](bio-reactor.jpg)
+
+The Bio-reactor is the fifteenth model: its throats and ports are the dark glass, and nothing else on it
+moved.
+
 [swing.mp4](swing.mp4) is the clip: the camera passing the Succentor abeam, before above built,
 60 stills at 12 a second.
 
 ## What it costs
 
-**From above, a hull draws 15 % darker,** lamps and all, where the call had said about an eighth.
-[shine.mjs](shine.mjs) reads the frames above at High:
+**From above at High, the hulls draw 15 % darker on average,** 8 to 19 by hull, lamps and all, where
+the call had said about an eighth. The ribs lose the most: on the lit flank they are fainter, and still
+drawn. The pale lips stand out more, since no sheen beside them is as bright
+([fleet-near.jpg](fleet-near.jpg)). [shine.mjs](shine.mjs) reads the frames above:
 
 | Hull | From above, mean luma | From abeam, px over 200 |
 | --- | --- | --- |
@@ -107,8 +116,8 @@ The Succentor's searchlight is up in the frame before because it was launching i
 | Treble | 36.0 to 31.3 | 11 to 0 |
 | **All fourteen** | **85 % of before** | **12,784 to 470** |
 
-What is left over 200 from abeam is light, and not shell: the Dredge's lit hopper, 374 px beside ten
-on one of its pale lips, and the motes in the Cruiser's searchlight.
+What is left over 200 from abeam is light, but for ten pixels on one of the Dredge's pale lips: that
+hull's lit hopper, 374 px, and the motes in the Cruiser's searchlight.
 
 ## What it leaves
 
@@ -134,7 +143,9 @@ node docs/screenshots/issue-2248/step-3/lamps-out.mjs
 node docs/screenshots/issue-2248/step-3/shine.mjs <before>/fleet <built>/fleet
 ```
 
-On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes both trees, and the count is its
-`lamps-out` drive. There is no timing to take: a finish adds no draw and no triangle.
+`STAGE=reactor` before `dev.sh` stands the Bio-reactor by the Bastion, for `capture.mjs <out-dir> reactor`.
+
+On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes both trees. The count is its `lamps-out`
+drive, and the Bio-reactor its `reactor` drive. There is no timing to take: a finish adds no draw and no triangle.
 
 Related: [the targets](../README.md) · [step 1](../step-1/README.md) · [step 2](../step-2/README.md)

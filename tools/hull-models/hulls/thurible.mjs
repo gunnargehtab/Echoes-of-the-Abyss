@@ -52,7 +52,7 @@
  * so in `shell_black` both wore the shell's ribs: the crescent ran into
  * the dome, and the floors drew twice as bright as the frame's. It is
  * that colour under a name with no relief, and matte, at 0.75, because at
- * the 0.5 the shell then had the flat brim mirrored the rim light at the
+ * the 0.5 the shell then had, the flat brim mirrored the rim light at the
  * bow from low (`ink.brimBlack`).
  *
  * The six orbs and their lips were 2,160 of the 5,098 triangles this hull

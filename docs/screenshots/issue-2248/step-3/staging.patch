@@ -1,8 +1,8 @@
 diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
-index de62e68de..066813bef 100644
+index 56fc521..e5dbdde 100644
 --- a/packages/backend/src/sim/match.ts
 +++ b/packages/backend/src/sim/match.ts
-@@ -1242,19 +1242,27 @@ export class Match {
+@@ -1264,19 +1264,37 @@ export class Match {
        prebuilt: true,
      });
  
@@ -13,12 +13,6 @@ index de62e68de..066813bef 100644
 -      const along = (i - (escort.length - 1) / 2) * 180;
 -      spawnUnit(this.world, {
 -        kind,
--        slot,
--        faction,
--        x: baseX + alongX * along + awayX * 350,
--        y: baseY + alongY * along + awayY * 350,
--      });
--    });
 +    // STAGED for #2297's count, never merged: all fourteen of a Directorate's hulls, well apart.
 +    void OPENING_ESCORT;
 +    void alongX;
@@ -40,14 +34,27 @@ index de62e68de..066813bef 100644
 +      [UnitKind.Treble, 1150, 3030],
 +    ] as const)
 +      spawnUnit(this.world, { kind, slot, faction, x, y, depth: 380 });
++    // The Bio-reactor wears the dark lamp glass too (capture.mjs, `reactor`).
++    if (process.env.STAGE === 'reactor')
++      spawnStructure(this.world, {
++        kind: StructureKind.BioReactor,
+         slot,
+         faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
++        x: 1050,
++        y: 1760,
++        prebuilt: true,
+       });
+-    });
  
      const harvester = spawnUnit(this.world, {
        kind: UnitKind.Harvester,
 diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
-index 03364554b..e9d2e514c 100644
+index aee8ae2..5817436 100644
 --- a/packages/frontend/src/game/PerspectiveView.ts
 +++ b/packages/frontend/src/game/PerspectiveView.ts
-@@ -142,6 +142,7 @@ import {
+@@ -141,6 +141,7 @@ import {
    structureSpriteCanvas,
    structureSpriteSizeM,
  } from './structureTextures.ts';
@@ -55,7 +62,7 @@ index 03364554b..e9d2e514c 100644
  import { ACTIVE_PALETTE } from './palette.ts';
  import {
    applyLiveGlow,
-@@ -3196,7 +3197,7 @@ export class PerspectiveView {
+@@ -3187,7 +3188,7 @@ export class PerspectiveView {
      this.target.z = yM;
      this.clampTarget();
      if (distanceM !== undefined) {
@@ -65,7 +72,7 @@ index 03364554b..e9d2e514c 100644
      if (this.feel !== null) {
        const goal = this.feel.goal;
 diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
-index e66ce748c..3dba91863 100644
+index e67acf4..56ece4f 100644
 --- a/packages/frontend/src/game/environmentLayer.ts
 +++ b/packages/frontend/src/game/environmentLayer.ts
 @@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
@@ -86,7 +93,7 @@ index e66ce748c..3dba91863 100644
          slug,
          spec.footprintM,
 diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
-index e9ce436e1..68302c4d5 100644
+index 4830079..5ef617b 100644
 --- a/packages/frontend/src/game/hullLampSeats.ts
 +++ b/packages/frontend/src/game/hullLampSeats.ts
 @@ -26,6 +26,7 @@
@@ -107,7 +114,7 @@ index e9ce436e1..68302c4d5 100644
    for (const lamp of HULL_LAMPS) {
      const name = parts[lamp];
 diff --git a/packages/frontend/src/game/hullWake.ts b/packages/frontend/src/game/hullWake.ts
-index cb7e7f02b..709fb1ee5 100644
+index cb7e7f0..709fb1e 100644
 --- a/packages/frontend/src/game/hullWake.ts
 +++ b/packages/frontend/src/game/hullWake.ts
 @@ -28,6 +28,7 @@
@@ -128,7 +135,7 @@ index cb7e7f02b..709fb1ee5 100644
      this.colors.needsUpdate = true;
    }
 diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
-index 60064792d..1fd945bd7 100644
+index 6006479..5103f03 100644
 --- a/packages/frontend/src/game/lampInk.ts
 +++ b/packages/frontend/src/game/lampInk.ts
 @@ -10,6 +10,14 @@
@@ -153,7 +160,7 @@ index 60064792d..1fd945bd7 100644
 +  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
  }
 diff --git a/packages/frontend/src/game/structureLamp.ts b/packages/frontend/src/game/structureLamp.ts
-index 559bc5933..b93ae050c 100644
+index 559bc59..b93ae05 100644
 --- a/packages/frontend/src/game/structureLamp.ts
 +++ b/packages/frontend/src/game/structureLamp.ts
 @@ -1,3 +1,4 @@

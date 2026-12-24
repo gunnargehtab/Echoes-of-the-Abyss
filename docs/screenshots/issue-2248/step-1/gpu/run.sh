@@ -11,6 +11,7 @@
 #   sheen-{before,after}               sheen.mjs: three hulls side-on, from three pitches
 #   lamps-out-{before,after}           ../../step-3/lamps-out.mjs: what still burns with every lamp
 #                                      out, right round each hull, over ../../step-3/staging.patch
+#   reactor-{before,after}             ../../step-3/capture.mjs: the Bio-reactor, side-on and above
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -40,6 +41,7 @@ cp $here/capture.mjs "$STEPS/target.mjs"
 cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,sheen.mjs,time.mjs}} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 cp $here/step-3/{lamps-out.mjs,staging.patch} "$STEPS/"
+cp $here/step-3/capture.mjs "$STEPS/satin.mjs"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
   [ -n "$DEV" ] || return
@@ -97,6 +99,7 @@ for tree in before after; do
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/sheen-$tree" \
     --steps "$STEPS/sheen.mjs"
   run lamps-out-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs"
+  STAGE=reactor run reactor-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/reactor-$tree" reactor
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive

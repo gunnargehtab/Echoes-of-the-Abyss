@@ -196,7 +196,9 @@ were accepted on 23 December 2026, on the named GPU's frames of
 **The Directorate's and the Knights' hull finishes**
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248),
 [#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)) were accepted the same day, at
-both qualities, with the surface each wears at High ([A navy's surface](#a-navys-surface)).
+both qualities, with the surface each wears at High ([A navy's surface](#a-navys-surface)). The
+Directorate's shells have gone to satin since, which is in development
+([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)).
 **The Commune's growth zones**, on its hulls and its structures
 ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280)), and **the
 Directorate's lapped shapes** (#2248) were accepted on 24 December 2026, on the named GPU's frames of
