@@ -822,11 +822,16 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   camera's home pitch, and no lamp stands on one (`coats.test.mjs`). It is cut into the plate it
   stands on, so it adds no part and no draw. A yard's is on top alone, where a player sees it.
 - **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
-  hue, so it is held under a lamp at rest. It does not dim when a ship goes silent, and a lamp
-  does, by how loud the ship is at rest. A silent Harvester's lamps, filmed on the mock-up, stay over
-  its paint. A silent Derrick's go under it: its floods read 68 of 255 beside paint at 97, where they
-  read level with its steel before. By the glow curve the turn comes at about SIG 22 at rest, which
-  eight of the twenty hulls are at or under.
+  hue, so it is held under a lamp at rest.
+- **The paint dims with the lamps** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309):
+  the owner's call of 24 December 2026). A silent hull's lamps dim by how loud it is at rest. Paint
+  that did not dim outshone them on the twelve of the twenty hulls that rest over SIG 22. So a hull's
+  own lamps light its paint, the gear and the numbers alike. At rest and at anything louder it is
+  whole. Under that it falls with them, down to what the black plate has, and a number all but goes
+  out. A silent Harvester keeps 0.57 of its paint's light and a silent Derrick 0.34. The rule reads
+  how loud the hull is and not which order it has, so a hull with its drive cut or in a Spore Veil,
+  whose lamps are down too, does the same. An enemy's paint never dims, since the client is not told
+  how loud an enemy is.
 - **At High the plate is dented and its edges are worn to the metal**
   ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
 - **No two finishes share a plane the camera can see**
@@ -844,6 +849,7 @@ What stands under the coats, in linear light at full:
 | Old oxide, the same, and the share of rust it wears for good | `FINISH.oxide_rust` `LEVEL`, `INK`, `STAIN` | 0.07, 0.18, 0.47 |
 | The steel under the paint | `FINISH.hazard_amber` `LEVEL`, `INK` | 0.2, 0.45 |
 | Fresh paint | `PAINT` | 0.24 |
+| The share of its light the paint keeps with its hull's lamps out | `FINISH.hull_black` `LEVEL` over `PAINT` | 0.3 |
 | Rust, whole | `RUST` | 0.145 |
 | The plate a number stands on where its own is pale | `PANEL` | `hull_black` |
 | Rust along the lip of a chip, where half the paint is left | `LIP` | 0.48 |
@@ -852,6 +858,7 @@ What it departs from in this file. The owner picked the target with the first sa
 and the acceptance settles them:
 
 - **One ink a navy.** Rust is a second.
+- **Noise moves lamps and no plate.** The paint dims below a hull's rest.
 - **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
   ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
 - **The register.** The Directorate's and the Knights' brightest finish stands at 0.16, and the

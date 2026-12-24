@@ -104,6 +104,11 @@ The picture is two layers, and each now has its own law.
    exactly the light a loud hull takes. So of what the world draws, loudness still moves
    only the hull's own lamps, halo and collar, and the HUD's SIG readout says the number
    outright besides ([A lantern lights what passes it](#a-lantern-lights-what-passes-it)).
+   One plate goes with them, by the owner's call of 24 December 2026
+   ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309), in
+   development): the Consortium's paint, which its hull's own lamps light. It dims as they
+   dim below the hull's rest and is never brighter than at rest
+   ([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
 6. **The tactical layer reads over the lit world.** A mark stands bare: nothing is drawn
    under it to hold the world's light back. The Lid's glow lights no ground paler than
    the palest the ladder weighs, so over ground the Lid alone lights each tactical rung's
@@ -3710,10 +3715,15 @@ no multiple of one ink says them.
   What a plate, the paint and the rust are is a table of the finish's own
   ([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)),
   and their hues are the palette's (gate 4).
-- **So a finish is one texture, worn as any colour map is.** Low's program stays three's own. The
-  mips are of the colour and not of the shares, which paint chips would alias in. And the lit
-  table, the portraits and the chart's bake mix with the client's code
-  (`tools/hull-renders/trimSheets.mjs`), so none can draw another plate than the game's.
+- **So a finish is one texture, worn as any colour map is.** The mips are of the colour and not of
+  the shares, which paint chips would alias in. And the lit table, the portraits and the chart's
+  bake mix with the client's code (`tools/hull-renders/trimSheets.mjs`), so none can draw another
+  plate than the game's.
+- **And it says how much of each texel is paint** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)),
+  in the alpha an opaque plate has no other use for: all of a painted finish, the steel in its chips
+  too, and a number by the paint that holds, so never the plate round it. The hull's own lamps light
+  that paint. The program takes the factor they burn at, one number a hull, and dims the paint by it,
+  at Low as at High (`packages/frontend/src/game/modelLighting.ts` `installLampLitPaint`).
 - **Every plate is one of three ages.** On the sheet 45 % of it is new and keeps 0.9 to 1 of its
   light, 38 % is middling at 0.7 to 0.8, and the rest is old at 0.46 to 0.58. Age runs in patches,
   since a yard replaces a stretch of plate at a time. A plate is 9 to 21 m long in a strake of 6 m,
@@ -3739,7 +3749,7 @@ It costs no pass and no tap. Four models ask one draw more, for paint they had n
 Submersible, the Bastion, the Refinery and the Sentinel Turret. The file is 478 KB, where the grey one was 47. On the GPU it is
 four textures at 512 × 1,024, one a finish, and 10.67 MiB with their mipmaps where one took 1.33
 ([graphics-standards.md](graphics-standards.md) gate 6). Mixing in the shader instead would hold
-one texture, and would patch Low's program and alias the chips.
+one texture, do that work again for every fragment at both qualities, and alias the chips.
 
 #### Ranked audit and remaining work
 

@@ -16,7 +16,7 @@ import {
   ShaderLib,
   ShaderMaterial,
 } from 'three';
-import { DEPTH, MODEL_LIGHTING } from '@echoes/shared';
+import { DEPTH, MODEL_LIGHTING, TRIM_SHEET, UNIT_STATS } from '@echoes/shared';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
@@ -24,11 +24,15 @@ import {
   GLOW_AFTER_TONE_MAPPING,
   INSTANCE_GLOW_VERTEX,
   installInstanceGlow,
+  installLampLitPaint,
   keepGlowOutsideToneMapping,
   keepsGlowOutsideToneMapping,
+  paintShare,
   readsInstanceGlow,
   waterEnvironmentSource,
 } from '../src/game/modelLighting.ts';
+import { paintFloor } from '../src/game/coats.ts';
+import { glowFactor } from '../src/game/glow.ts';
 import { waterColorAt } from '../src/game/water.ts';
 import type { WorldLook } from '../src/game/tutorialLook.ts';
 
@@ -261,5 +265,60 @@ describe("each instance's own glow on a shared lamp: gate 3 (#1079)", () => {
     installInstanceGlow(material);
     assert.equal(readsInstanceGlow(material), true, 'after it');
     assert.equal(readsInstanceGlow(material.clone()), false, 'a clone of it');
+  });
+});
+
+describe("a hull's own paint, lit by its own lamps (#2309)", () => {
+  const FLOOR = paintFloor(TRIM_SHEET.COATS.bathyarch!);
+  /** The expression the program evaluates, evaluated: GLSL's arithmetic here is JavaScript's. */
+  const shareAt = new Function('vInstanceGlow', 'min', `return ${paintShare(FLOOR)};`) as (
+    glow: number,
+    min: typeof Math.min
+  ) => number;
+
+  it('is whole at rest and louder, and under that falls with the lamps to its floor, on every hull at every loudness', () => {
+    for (const { name, sigIdle } of Object.values(UNIT_STATS)) {
+      let before = 0;
+      for (let sig = 0; sig <= 100; sig += 0.25) {
+        const glow = glowFactor(sig, sigIdle);
+        const share = shareAt(glow, Math.min);
+        const what = `${name} at SIG ${sig}`;
+        assert.ok(share >= before, `${what}: more paint for less noise`);
+        if (sig >= sigIdle) assert.equal(share, 1, `${what}: not the paint it rests in`);
+        else assert.ok(share < 1 && share >= FLOOR, `${what}: ${share}`);
+        // What a lamp loses is what the paint loses of the light that was the lamps'.
+        assert.ok(Math.abs(share - (FLOOR + (1 - FLOOR) * Math.min(1, glow))) < 1e-6, what);
+        before = share;
+      }
+    }
+  });
+
+  it('dims the colour by the share of a texel that is paint, before a light reads it, and leaves it opaque', () => {
+    const material = new MeshStandardMaterial();
+    const earlier = mock.fn();
+    material.onBeforeCompile = earlier;
+    const keyBefore = material.customProgramCacheKey();
+    installLampLitPaint(material, FLOOR);
+    const shader = {
+      uniforms: {},
+      vertexShader: ShaderLib.standard.vertexShader,
+      fragmentShader: ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, null as never);
+    assert.equal(earlier.mock.callCount(), 1, 'chained onto the earlier patch');
+    assert.ok(shader.vertexShader.includes(INSTANCE_GLOW_VERTEX));
+    const at = (text: string) => shader.fragmentShader.indexOf(text);
+    const dimmed = at(`diffuseColor.rgb *= mix( 1.0, ${paintShare(FLOOR)}, diffuseColor.a );`);
+    assert.ok(at('varying float vInstanceGlow') >= 0 && at('varying float vInstanceGlow') < dimmed);
+    assert.ok(dimmed > at('#include <map_fragment>'), 'after the coats are read');
+    assert.ok(at('diffuseColor.a = 1.0;') > dimmed, 'the mask is no transparency');
+    assert.ok(at('#include <lights_physical_fragment>') > dimmed, 'before the lights read it');
+    // Surface light: no lamp is made of it.
+    assert.doesNotMatch(shader.fragmentShader, /totalEmissiveRadiance \*= vInstanceGlow/);
+    assert.ok(readsInstanceGlow(material));
+    assert.notEqual(material.customProgramCacheKey(), keyBefore, 'a distinct program');
+    const other = new MeshStandardMaterial();
+    installLampLitPaint(other, FLOOR / 2);
+    assert.notEqual(other.customProgramCacheKey(), material.customProgramCacheKey());
   });
 });

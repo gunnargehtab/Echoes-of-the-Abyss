@@ -311,6 +311,16 @@ light there: world light in hues no faction owns, and an own lamp's only as far 
 says, as the halo does ([art-direction.md](art-direction.md#two-layers-two-laws), limits
 3 and 5).
 
+**One navy's paint dims with its lamps.** *In development
+([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)): the owner's call of
+24 December 2026.* The Consortium paints its working gear and its numbers in the lamps' own hue. A
+lamp dims by how loud its hull is at rest, so on a loud hull gone silent the paint stood brighter
+than the lamps beside it, and the hull did not look dark. Its lamps light its paint now. The paint
+is whole at rest and at anything louder, so a ping adds nothing to it. Under rest it falls with the
+lamps, and stops at the light its black plate has. No other plate changes with noise. An enemy's
+model is drawn at rest, lamps and paint, since no enemy's SIG crosses the wire
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
+
 ### 4. Palette discipline — hue belongs to the faction constant
 
 Every colour on screen traces to a source of truth: faction palettes to the four-row table
@@ -808,7 +818,9 @@ every laid-out material of that navy, and nothing for a model whose script passe
 The Consortium's coats take more (#2296, in development): one texture a finish, four at
 512 × 1,024 and **10.67 MiB** for each palette the page has drawn in, mixed on the CPU from one
 file as the first of its models loads, a finish at a time. One texture mixed in the shader would be
-2.67, and would patch the program Low draws with.
+2.67, and would be mixed again for every fragment. The program they draw with takes one line, at Low
+too, for the paint a hull's lamps light (#2309): no texture, tap, pass or draw, and no upload that
+the lamps did not already ask for.
 Nor are the vignette and the sway
 ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)): the browser
 composites the one, and the other moves a camera the frame already draws through.

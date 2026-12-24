@@ -4,15 +4,17 @@
  * it; paint lies only on a finish that is painted and holds only where the sheet says; a number is
  * paint on every finish, and stands on black where the plate is pale; rust is the sheet's and a
  * chip's lip; no hue is on a hull but the navy's two inks; and from playing height the pale plate,
- * the black one and the paint are three tones and not one. The runner draws nothing, so what is held
- * is the arithmetic, and the shipped sheet read off its file. Who wears a mix is trimSheet.test.ts's.
+ * the black one and the paint are three tones and not one. And the texture says how much of a texel
+ * is paint, which a hull's own lamps light (#2309). The runner draws nothing, so what is held is the
+ * arithmetic, and the shipped sheet read off its file. Who wears a mix is trimSheet.test.ts's, and
+ * what the program does with the paint is modelLighting.test.ts's.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Faction, TRIM_SHEET } from '@echoes/shared';
 import { decodeRgb } from '../../../tools/hull-models/png.mjs';
-import { barePlate, coatInks, layBare, mixCoats } from '../src/game/coats.ts';
+import { barePlate, coatInks, layBare, mixCoats, paintFloor } from '../src/game/coats.ts';
 import { byteLight, linearLuminance } from '../src/game/claddingInk.ts';
 import { NAVY_COATS } from '../src/game/navyCoats.generated.ts';
 import { PALETTES, PALETTE_NAMES } from '../src/game/palette.ts';
@@ -30,16 +32,20 @@ const light = (c) => linearLuminance(...c);
 const near = (a, b, by, what) =>
   assert.ok(Math.abs(a - b) <= by, `${what}: ${a.toFixed(4)}, not ${b.toFixed(4)}`);
 
-/** One texel of a sheet, `[light kept, rusted, worn]` in shares, as a finish wears it. */
-function wears(finish, [kept, rusted, worn], { figures = false, inks = INKS } = {}) {
+/** One texel of a sheet, `[light kept, rusted, worn]` in shares, as a finish's four bytes. */
+function texel(finish, [kept, rusted, worn], { figures = false, inks = INKS } = {}) {
   const pixels = Uint8Array.of(...[kept, rusted, worn].map((share) => Math.round(255 * share)));
-  const out = mixCoats(
+  return mixCoats(
     { width: 1, height: 1, figuresFrom: figures ? 0 : 1, pixels, stride: 3 },
     COATS,
     finish,
     inks
   );
-  assert.equal(out[3], 255, 'a plate is not opaque');
+}
+
+/** The same as a finish wears it, in linear light. */
+function wears(finish, shares, at) {
+  const out = texel(finish, shares, at);
   return [byteLight(out[0]), byteLight(out[1]), byteLight(out[2])];
 }
 
@@ -80,6 +86,23 @@ describe('a finish mixed from a sheet of coats', () => {
       // which no number is stencilled on.
       if (!finish.PAINTED) assert.ok(light(paint) > 3 * cell, `${name}: ${cell}`);
     }
+  });
+
+  it('says how much of a texel is paint: gear whole, a number by what holds, and no plate (#2309)', () => {
+    const paint = (finish, shares, at) => texel(finish, shares, at)[3] / 255;
+    for (const finish of [STEEL, BLACK, OXIDE])
+      for (const worn of [0, 0.5, 1]) {
+        assert.equal(paint(finish, [1, 0.3, worn]), 0, 'a plate dims with the lamps');
+        // The plate round a figure is plate, or a number would stand in a dark square.
+        near(paint(finish, [1, 0.3, worn], { figures: true }), 1 - worn, 0.004, 'a figure');
+      }
+    // What lights a crane lights the steel its chips show.
+    for (const worn of [0, 0.5, 1]) assert.equal(paint(PAINTED, [1, 0, worn]), 1, 'a chip');
+  });
+
+  it('keeps the paint, with every lamp out, level with the black plate and no darker (#2309)', () => {
+    near(paintFloor(COATS) * COATS.PAINT, BLACK.LEVEL, 1e-9, 'the paint in the dark');
+    assert.ok(paintFloor(COATS) > 0 && paintFloor(COATS) < 1);
   });
 
   it('rusts by the share the sheet gives, times its own, and along the lip of a chip', () => {
@@ -153,6 +176,9 @@ describe('a finish mixed from a sheet of coats', () => {
     layBare(STEEL, INKS, before);
     assert.deepEqual([...before.subarray(0, 4)], [...before.subarray(12, 16)]);
     near(byteLight(before[1]), barePlate(STEEL, INKS)[1], 0.004, 'the plate before its sheet');
+    assert.equal(before[3], 0, 'a plate is paint until its sheet is read');
+    layBare(PAINTED, INKS, before);
+    assert.equal(before[3], 255, 'the gear is not');
   });
 });
 
