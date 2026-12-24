@@ -11,9 +11,9 @@ name: CI
 # `runner_id: 0` and no logs at all.
 #
 # That incident is closed: the minutes were restored, this scoping removed the
-# duplicate run, and runs have completed normally ever since — four logged jobs
-# in about two minutes of wall clock. The symptom is recorded here so it stays
-# recognisable, not because it is a live constraint. A red check on a PR is that
+# duplicate run, and runs have completed normally ever since. The repository is
+# public now, and a public one is not billed for standard runners. The symptom is
+# recorded here so it stays recognisable, not because it is a live constraint. A red check on a PR is that
 # PR's failure; reproduce it locally before calling it anything else.
 #
 # `push` is therefore limited to main, which keeps every merge verified, and

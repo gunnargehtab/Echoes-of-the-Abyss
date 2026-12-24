@@ -18,7 +18,7 @@ and merge.
 ## 1. Before touching anything, reproduce locally — cheapest failure first
 
 Do not start from the job logs. Every CI gate is a command `CLAUDE.md` lists,
-and locally they fail in seconds where a re-run costs six billed minutes. Run
+and locally they fail in seconds where a re-run takes minutes. Run
 them in the order they fail cheapest, and stop at the first one that reproduces
 the red check:
 
@@ -66,24 +66,22 @@ and that is this PR's failure, not infrastructure.
 
 ## 2. Re-run almost nothing — a local run answers the same question sooner
 
-A full run bills about six Actions minutes across its four jobs and takes about
-two of wall clock, so a re-run is never the fast way to learn anything §1 can
-tell you in seconds. The generic rules allow one re-run per failure; here the
-rule is tighter:
+A run takes minutes (`node tools/ci-time/read.mjs` prints how many), so a re-run is
+never the fast way to learn anything §1 can tell you in seconds. The generic rules
+allow one re-run per failure; here the rule is tighter:
 
 - **A re-run is allowed only when the job died before any test body ran** —
   checkout, install, or the runner itself lost — and at most once. Everything
   else reproduces locally per §1, so a re-run tells you nothing a local run
-  would not, and costs six minutes to say it.
+  would not, and later.
 - **Batch fixes into one push.** The workflow cancels a branch's in-progress
-  run when a new push starts one, but the minutes already spent stay billed.
-  Three speculative pushes start three runs; one validated push starts one.
+  run when a new push starts one, so each speculative push restarts the wait.
   Run §1's gates on the whole change before pushing, not after.
 
 ### A three-second job is not a flake
 
-The Actions minutes ran out once, on 2026-08-25, and that is fixed. Treat a red check
-as this PR's failure. The signature, should it recur, is **every job finishing in about
+The Actions minutes ran out once, on 2026-08-25, while the repository was private; a
+public one is not billed for them. Treat a red check as this PR's failure. The signature, should it recur, is **every job finishing in about
 three seconds with `runner_id: 0` and no log**. A healthy run has a runner and a log
 per job: PR #482's took 21 to 72 seconds a job. On the three-second shape, comment once
 with the job durations and `runner_id`, and stop; the fix is a person's.
