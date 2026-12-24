@@ -1,8 +1,9 @@
-# Threat model: the game server
+# Threat model: the game server and the unattended loop
 
 What a stranger on the internet can do to the match server once
 `.github/workflows/deploy.yml` puts it on a public host, and what each risk is worth fixing
-first. Written for #1920 with the `security-threat-model` skill from
+first. The loop that changes this repository is a second system a stranger can reach, and
+has [its own section](#the-unattended-loop). Written for #1920 with the `security-threat-model` skill from
 `tech-leads-club/agent-skills`, against `main` at `6c70fa1e`. The skill's output
 contract fixes the section order below.
 
@@ -27,7 +28,7 @@ for what they cover.
 routes in `packages/backend/src/index.ts` and `src/http/`; `deploy/` and the deploy job.
 
 **Out of scope:** the client bundle except where it renders server text, the balance and
-render tooling under `tools/`, CI other than `deploy.yml`, and the VPS's own hardening (SSH,
+render tooling under `tools/`, CI other than `deploy.yml` (the loop's section takes the rest), and the VPS's own hardening (SSH,
 firewall, OS updates), which no file here describes.
 
 **Assumptions**, each recorded rather than confirmed, as #1920 asks of an unattended run:
@@ -263,13 +264,47 @@ secret, and a seeded run has to come back with the same handles. `matchRoom.test
 fails if a room ever names a seed. The tables above still describe `6c70fa1e`. The seed still keys `scatterLie` and the phantom dice; whether
 another channel leaks it is not yet checked.
 
+## The unattended loop
+
+Added on 24 December 2026, against `main` at `a59b48ee`. The repository is public, and two
+scheduled Routines act on its tracker with nobody watching: `/work-issue` takes one issue to
+a pull request every six hours, and `/roadmap-sync` places issues in `docs/ROADMAP.md` once a
+day. Both push with the owner's GitHub access, and `steward` §9 merges a pull request
+labelled `automerge` once CI is green. `.claude/AGENTIC-LOOP.md` maps the loop.
+
+**What a stranger can do.** With a free GitHub account: open an issue, through a template
+that applies `bug`, `docs`, `enhancement` or `epic` for them; edit that issue at any later
+time; comment on any issue or pull request; review one; and open a pull request from a fork.
+
+**What they cannot do.** Apply a label or an assignee of their own, or push here. No workflow
+gives a fork's code a secret: `automerge-guard`, the one on `pull_request_target`, never
+checks that code out, and the deploy key is `deploy.yml`'s alone, which wants a `push` to
+`main`.
+
+| Threat ID | Threat action | Impact | Existing controls (evidence) | Gaps | Recommended mitigations | Likelihood | Impact severity | Priority |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| TM-009 | File an issue the backlog loop takes as work | A change a stranger specified lands on `main`, and ships with the next deploy once `DEPLOY_PLAYTEST` is on (TM-008's "merged hostile change") | Only the owner's issues are work (`work-issue`, "Who may steer this loop"); a fresh `loop-critic` and every gate on each change; `automerge-guard` leaves the client, `.claude/` and `.github/` to a person | The rule is prose a model follows. The guard judges paths and not who asked, and clears `packages/backend/`, `packages/shared/` and `deploy/` | Select the issue in code, so that a stranger's text never reaches the model | Low: the author is checked before the text (Medium before) | High: unreviewed code on `main` | **Medium** (High before) |
+| TM-010 | Answer a `decision-proposed` call, claim an issue, or ask `steward` for a change | A call nobody here made, or a loop that stands down on request | Only the owner's login answers, claims or asks; a defect anyone reports is checked on its merits | The same prose rule | As TM-009 | Low | Medium: one wrong call, visible in the pull request's Options | **Low** (Medium before) |
+| TM-011 | Write instructions into text the loop reads: a comment on the owner's issue, or a fork's files | The loop acts for a stranger with the owner's access | Issues are listed without bodies; a fork's code never runs here; `.claude/settings.json` denies force-pushes, hard resets and auto-merge | A stranger's comment on the owner's issue arrives in the same read as the owner's | Read comments through a filter on the author | Low: it has to talk a model past a rule it has just read | High: a push, or a merge past the guard's list | **Medium** |
+| TM-012 | File an issue the roadmap sync places | A stranger's words on the public roadmap page, with no person in between | `tools/roadmap/lib/drift.mjs` drops an outside issue in code; `tools/roadmap/test/phases.test.mjs` holds it | None found | None | Low (Medium before) | Low: words on a page, and a revert | **Low** |
+
+**Evidence.** On that day the tracker held 981 issues: 973 filed by the owner's login, eight
+by the Claude app and none by anybody else, so no stranger had tried. `automerge-guard`
+cleared a diff of `packages/backend/src/index.ts`, `deploy/compose.playtest.yml` and
+`package.json`. 66 merged pull requests carried `automerge`.
+
+**What would move a ranking:** taking outside contributions, since a fork's pull request
+would then need a way in that is not the loop; and `DEPLOY_PLAYTEST`, which was off, since
+with it on TM-009 ends on the host.
+
 ## Quality check
 
 - **Entry points:** every route `index.ts` mounts, the matchmaker, the 32 client messages,
   the lobby messages, the report route, port 80 and the deploy are in the surface table.
 - **Trust boundaries:** each appears in a threat. Browser to nginx on 443 serves static
   files only, and no threat was found there.
-- **Runtime and CI:** TM-008 is the only CI threat, and it is kept apart from the runtime ones.
+- **Runtime and CI:** TM-008 is the only CI threat to the server, and it is kept apart from
+  the runtime ones. TM-009 to TM-012 are the loop's.
 - **User context:** none given, since the run was unattended. The five assumptions above
   stand in for it, and the open questions say which would move a ranking.
 

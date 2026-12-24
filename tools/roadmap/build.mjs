@@ -151,6 +151,13 @@ if (drift.unrecorded.length > 0) {
       drift.unrecorded.map((i) => `#${i.number}`).join(', ')
   );
 }
+// By number only: the title is a stranger's words, and an agent reads this log.
+if (drift.outside.length > 0) {
+  console.error(
+    `Open issues from outside the repository, left to its owner (${drift.outside.length}): ` +
+      drift.outside.map((i) => `#${i.number}`).join(', ')
+  );
+}
 if (driftOut !== null) {
   const brief = ({ number, title, url, labels, parent, closedAt }) =>
     ({ number, title, url, labels, parent, closedAt });
@@ -162,6 +169,7 @@ if (driftOut !== null) {
         unplaced: drift.unplaced.map(brief),
         unmentioned: drift.unmentioned.map((i) => i.number),
         unrecorded: drift.unrecorded.map(brief),
+        outside: drift.outside.map((i) => i.number),
       },
       null,
       2

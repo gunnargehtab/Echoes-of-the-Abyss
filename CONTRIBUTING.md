@@ -180,7 +180,11 @@ eight look issues were filed without even that. Whoever files a look issue appli
 label, a firing that finds look work without it applies it and stands down, and only a
 person removes it. A panel, a mark or a readout is not look work and does not take it.
 
-Three further labels are addressed to the unattended backlog Routine rather than to a
+The unattended backlog Routine takes only issues the owner filed, because the repository
+is public and the Routine can merge (`work-issue`, "Who may steer this loop"). A report
+from anyone else gets in when the owner files an issue that links it.
+
+Three further labels are addressed to that Routine rather than to a
 person, and each takes an issue off its list for a different reason. **`routine-log`**
 marks the run ledger the loop writes to, so it is never mistaken for a work item.
 **`needs-hardware`** marks work that is real but cannot be done in a container — a

@@ -102,6 +102,13 @@ The two guardrails #709 does not have, and this repository needs, are in
 never settle a docs/code disagreement silently, never send the client
 anything it has not resolved.
 
+A third came on 24 December 2026: **only the owner's words steer the loop.** The
+repository is public, so an issue, a comment or a review can come from anyone, and the
+loop used to take the oldest issue whoever had filed it. `work-issue`'s "Who may steer
+this loop" is the rule's one copy, and `docs/threat-model.md`, "The unattended loop", is
+what it answers. `tools/roadmap/lib/drift.mjs` enforces the half that reaches a public
+page; the rest is a rule the loop reads.
+
 Look work has one more, set by the owner in session on 11 November 2026 after the
 free-water slice was refused twice with every evidence row passing (#1694): **the target
 is a frame the owner named, and only the owner accepts against it.** `dev-loop`'s "Look work" holds
