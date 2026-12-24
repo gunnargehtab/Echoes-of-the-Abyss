@@ -6,7 +6,7 @@ down the back, wings ground to an edge, and stones set in shadow indigo
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-cut--spec-2272)).
 They wear step 1's finish, which is [accepted](../step-1/README.md). The Clarion is the pilot. The
 owner accepted its cut on 24 December 2026, for the ten hulls that follow it:
-[five that fight](fighting/README.md) and five that support them.
+[five that fight](fighting/README.md) and [five that support them](support/README.md).
 
 **The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
 rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
@@ -164,11 +164,12 @@ Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. G
 
 ## What it leaves
 
-- **Ten hulls:** the Lance, the Reciter, the Responsory, the Herald and the Versicle, which
-  [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) has cut
+- **The other ten hulls, cut since:** the Lance, the Reciter, the Responsory, the Herald and the
+  Versicle in [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273)
   ([frames](fighting/README.md)), and the Antiphon, the Cantus, the Chorister, the Offertory and the
-  Verger in [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
-  [What the builders made of them](#what-the-next-ten-need) at this step is below.
+  Verger in [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274)
+  ([frames](support/README.md)). [What the builders made of them](#what-the-next-ten-need) at this step
+  is below.
 - **The horn.** It is drawn from outside alone, and the emitter floats in its mouth, as before
   ([#2305](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2305)).
 

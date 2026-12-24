@@ -690,10 +690,10 @@ The eight structures keep the polished finishes until
 *SPEC, for all eleven flat-backed hulls: the owner accepted it on 24 December 2026, on the
 GTX 1070's frames of the Clarion
 ([step 2](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070)). It is the shape they picked
-the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What
-[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) added
-([below](#what-the-fighting-hulls-added--tunable-2273)) is TUNABLE until frames of its hulls are
-accepted, and so is any number a hull passes for itself.*
+the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the ten hulls after it added, the
+[five that fight](#what-the-fighting-hulls-added--tunable-2273) and the
+[five that support them](#what-the-support-hulls-added--tunable-2274), is TUNABLE until frames of
+them are accepted, and so is any number a hull passes for itself.*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
 ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
@@ -703,8 +703,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
   tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
   the back, and whatever stands on the hull asks it how high the skin is.
-- **Not built yet:** an edge that runs past the tip; a `seated` wing; a body that is a set of
-  spars.
+- **Not built:** a `seated` wing, since a ground wing lies about its plane, and a strip along a
+  trailing edge. A builder refuses each.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
@@ -749,9 +749,10 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A leading-edge sheath off the wing, inboard and at the edge (TUNABLE, #2273) | `lead.proud`, `edge` | 0.05, 0 |
 | How far over 25° a stone's every crease turns (TUNABLE, #2273) | `steadyDeg` | 0.5° |
 
-**Who wears it.** The Clarion, and the five fighting hulls of
-[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273): the Lance, the Reciter,
-the Responsory, the Herald and the Versicle. The five support hulls follow in
+**Who wears it.** All eleven that were flat-backed: the Clarion, the pilot; the Lance, the Reciter,
+the Responsory, the Herald and the Versicle since
+[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273); and the Verger, the
+Cantus, the Antiphon, the Offertory and the Chorister since
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 
 #### What the fighting hulls added — TUNABLE (#2273)
@@ -797,6 +798,31 @@ the Responsory, the Herald and the Versicle. The five support hulls follow in
   `cutScaled` gives each at a hull's share of that length and shrinks none below 5 cm, the stand-off
   that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m round its
   stone. The Herald, 65 m, does too. Shares and angles do not scale.
+
+#### What the support hulls added — TUNABLE (#2274)
+
+- **The stones stand where the back is free.** The Verger's three lie one to a bay its frames divide
+  the hold into. The Antiphon's three run ahead of its landing deck and the Offertory's four along
+  its grip, astern of the flight deck. The Cantus sets none, since its back is the node's.
+- **A hold is a back too** (`ground` with `hold`). Over its flank wall lie a short steep facet and a
+  wide shallow one, and under it a bilge facet falls to a flat belly where a blade has its V. It is
+  the Verger's, and what hugs it follows its section, as the frames do (`pressureRibs` with `on`).
+- **A low back may pass under a deck.** The Antiphon's and the Offertory's roofs lie at 8°, so their
+  two facets meet in a join under the channel and draw no line on the crown.
+- **A channel on a deck** lies on a level plate (`plateBack`), and a lamp that was drawn as a pressed
+  spar is closed at its ends and keeps its shape (`closedSpar`).
+- **A tip stone may run past the tip,** as the Cantus's does. Past the wing it closes to a spur at the
+  crest's height.
+- **A root may end in open water** where carrying it in would widen the plan. Each of the Chorister's
+  guards shows 0.22 m² of its own, where the plate's corner showed, and `cut.test.mjs` lets them off by
+  name.
+- **A segment of crystal is one great stone** (`greatStone`): a girdle, eight facets up to a flat
+  top, and a table let into it. It is the Chorister's dome. The rule on facets holds from the girdle
+  up, since only a camera under the hull sees the rest.
+- **A rail at its lamps' height wants the back brought up to it,** or it stands as a dark wall. The
+  Cantus's back swells under its seams (`swell`): from its foot the wall is 1.29 m at most, for 1.84.
+- **A spine over more than one body is a level rail** (`spineRail`), bedded in whatever lies under it.
+  It is the Chorister's, and holds its three lamps where they were.
 
 ### The Commune's hull finish — SPEC (#2280)
 
@@ -1026,8 +1052,8 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 ([step 3](screenshots/issue-2248/step-3/README.md#on-the-gtx-1070)): the shells at 0.74 for the 0.5 of
 the day before, the steel at 0.74 for the 0.44 the structures keep as `weld_steel`, and the dark lamp
 glass, `biolight_unlit`, at 0.9 for 0.4. The owner took the edge at 0.74 for 0.62 with them, from a trial
-on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls' own
-run is owed.*
+on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls
+draw as it did ([step 4](screenshots/issue-2248/step-4/README.md#on-the-gtx-1070)).*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
@@ -2226,7 +2252,12 @@ the limbs as one jack-leg stowed on each stub wing, 4.05 m clear of the two fram
 it. The Knights' Chorister keeps the plan it was given. In value its dome is said the other
 way round since #2033: the outer segments are pale alloy, the lightest value an Order plan
 carries ([factions.md](factions.md), the Knights' value rule), so the crystal middle segment
-is the dome and reads darker than they do, not paler.
+is the dome and reads darker than they do, not paler. Since #2274 it wears the Knights' cut on
+that plan. The outer segments are ridges, two facets a side from a knife chine to a crown. The
+middle one is a single great stone with a girdle, eight crown facets and a paler flat table,
+standing in the cage. The spine is a level rail of shadow indigo on each ridge that dies into
+a point of the stone, and it carries the three lamps where they were. The guards, the canards
+and the fin are ground blades.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone
@@ -2385,9 +2416,12 @@ edge is that plate's lip now, and stands over the plate astern.
 ```text
 UNIT — Cantus (pair with Hadron Knights): a resonance node on a hull, 80 m
 — the Sounding Spire's grant made mobile (SIG 10 moving; 80 singing, in
-every quarter; no weapon). A faceted lozenge blade, bilaterally symmetric,
-carrying an octahedral crystal amidships in a four-strut alloy cradle;
-guard blades aft, a dorsal fin, drive prism astern. Nearly black at rest —
+every quarter; no weapon). A faceted lozenge blade with a low ridge down
+its back, bilaterally symmetric, carrying an octahedral crystal amidships
+in a four-strut alloy cradle. A level rail of shadow indigo along the crown
+and no stones on it: the node is the stone. Guard blades aft, ground to an
+edge above and below, a long crystal stone along each tip; a raked dorsal
+fin, drive prism astern. Nearly black at rest —
 the node's four ridges barely marked — because the node is the light when
 it sings, and dark when it does not.
 ```
@@ -2499,18 +2533,27 @@ locks mirror and the hatches on them alternate sides by station, since one lock 
 amidships is the Corvette's sponson station and four locks on alternate sides bend the outline.
 The ballast tanks lie under the hull either side of a ribbed keel. It builds no antennae, comb
 or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
-it was given.
+it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--spec-2272) as
+a hold: a ridge down its back over a flank wall the four hatches stand on and a flat belly for
+the tanks and the keel, three long cut stones along the crown, their settings meeting under
+two of its three frames, guard wings ground to an edge and a broad raked fin
+(`tools/hull-models/hulls/verger-hadron.mjs`).
 
 ```text
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m
 — three berths of hull, and what it lands, lands with +1 PR for twenty seconds
 (SIG 12 idle, 35 cruise ahead, 3.5 astern; 44 ahead with a full hold; no
-weapon; 700 hull). A faceted blade hull in the Clarion's family with a wide
-three-bay landing deck across its back, the three bays let into it, a crystal
-resonator ring lying flat around the deck that is the grant made visible, swept
-guard wings framing the deck, and the drive in the spine. Lit from the bow back
-like every Order hull — a navigation mark at the bow and on each shoulder of the
-deck — and dark astern; the resonator ring flares when the deck opens.
+weapon; 700 hull). A blade hull in the Clarion's family with a low ridge down
+its back and flanks ground to a knife chine, and a wide three-bay landing deck
+across the back, the three bays let into it, a crystal resonator ring lying
+flat around the deck that is the grant made visible. Three cut crystal stones
+run from the deck's nose toward the bow, each shorter than the last, set in a
+channel of shadow indigo that runs on to the bow mark; a bare channel runs from
+the deck's tail to the drive in the spine. Swept guard wings framing the deck,
+ground from a ridge to the leading edge, one long crystal stone along each tip;
+a broad raked fin and a raked keel blade. Lit from the bow back like every
+Order hull — a navigation mark at the bow and on each shoulder of the deck —
+and dark astern; the resonator ring flares when the deck opens.
 ```
 
 ### The scouts — one a navy, and two ways of not being heard
@@ -3393,11 +3436,14 @@ launch sill lies along each chamfer ahead of its cradle, and a plain alloy
 point stands out ahead of the nose, because there is no gun to put there.
 Between the cradles a spine runs forward to the prow with a crystal inlay
 let into it. The guard is two crystal-edged blades swept out from under
-the deck's after corners, their leading edges at 45° to the keel — the
-cone's own 90°, and the craft launch only into it — and the widest thing
-on the hull. The grip is a narrow faceted shaft aft, a spine along it and
-a dorsal fin over it, to the drive prism in the spine, whose base is the
-stern: nothing behind the guard to hear. The cradles are built empty: a
+the deck's after corners, each ground from a ridge to its leading edge,
+their leading edges at 45° to the keel — the cone's own 90°, and the craft
+launch only into it — and the widest thing on the hull. The grip is a
+narrow blade aft with a low ridge down its back and flanks ground to a
+knife chine. Four cut crystal stones lie along it in a channel of shadow
+indigo, each shorter than the one ahead, and abaft them a raked dorsal fin
+stands over it, to the drive prism in the spine, whose base is the stern:
+nothing behind the guard to hear. The cradles are built empty: a
 craft aboard is the deck's count and not a hull, and a craft in the water
 is drawn as itself. Dim at rest but for the two launch sills, a mark on
 the deck's nose and one mark astern; under way, sustained glow up the
