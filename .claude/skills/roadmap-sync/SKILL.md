@@ -148,8 +148,7 @@ Subscribe to the pull request and drive it with `steward`.
 ## 7. End with one line
 
 Name the pull request and the count placed, or say why it stopped. Nothing goes
-on the `routine-log`: that log is `work-issue`'s, and the PR is this run's
-record.
+on the `routine-log`: the PR is this run's record.
 
 ## Related
 

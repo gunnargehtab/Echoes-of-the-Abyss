@@ -172,7 +172,9 @@ Seven steps, cheapest failure first.
    the 600-second foreground limit, so start it with `run_in_background` and act
    on its notification. The stop hook's "unpushed commits" nag while it runs is
    expected: push once it is green.
-4. **Capture evidence** that shows the change does what the target says (below).
+4. **Capture evidence** that shows the change does what the target says: the row of
+   [`verify`](../verify/SKILL.md)'s table for what changed. A `fix:` shows its test
+   failing first, as that skill says.
 5. **Critique.** Spawn a fresh `loop-critic` with the brief below.
 6. **Address the verdict.** Fix each finding, or write down why it is wrong. A
    `stop` verdict ends the loop now: under `work-issue`, stop per its §7.
@@ -180,30 +182,6 @@ Seven steps, cheapest failure first.
 
 Steps 3 and 5 do not substitute for each other. Green gates say nothing about the
 doc; a passing critic says nothing about the build.
-
-### Evidence, by what changed
-
-| What changed | Capture |
-| --- | --- |
-| Echo Layer, detection, propagation | A `tools/echo-sim` scenario, committed beside its `.expected.json` |
-| Simulation, missions, combat | The backend test file, run alone: `npm -w packages/backend exec -- node --import tsx --test test/<file>.test.ts` |
-| Anything rendered, HUD or world | A screenshot through [`run-game`](../run-game/SKILL.md), against a real match |
-| A look | "Look work" above: three frames beside the target frame, one clip, and Low's frame unchanged, which a change to gate 4's recolour does not owe |
-| A shader on a material already drawn | Frames at `tools/render-stack/capture.mjs`' four cameras, on and off, and gate 6's queued `avgGpuMs` from an unpaced run on the named GPU, owed on the collective GPU issue ("Look work") |
-| A screen, a panel, a control | Its frontend test, plus the accessibility path (`docs/ui-ux.md` §11) |
-| A hull, structure or prop | [`hull-intake`](../hull-intake/SKILL.md)'s bake and report; for an existing model, `node tools/hull-models/diff.mjs <slug>`, the lit sheet `node tools/hull-renders/inspect.mjs <slug> --before <base-sha>` and the sweep `node tools/hull-models/contacts.mjs <slug>` |
-| The mix | `tools/audio-meter` readings, one bus at a time and as a scene |
-| A performance path | Counted work (`Match.worstStepWork`, `Match.contactPathWalksLastPass`, nodes per tick), never a stopwatch |
-
-**A fix shows its test failing first.** A test that passes before the fix proves
-nothing, so a `fix:` captures its test failing with the fix undone, beside it
-passing. Write the test first and keep the red output, or, once the fix is committed,
-run the test on the base's copy of the fixed files: check them out with
-`git checkout $(git merge-base origin/main HEAD) -- <files>`, run it, and restore them
-with `git checkout HEAD -- <files>`. On an uncommitted fix that first checkout
-overwrites the fix. For a visual fix the before frame is the red run.
-Where nothing can fail here, such as a fault only another platform shows, one line
-says why.
 
 ### The critic's brief
 
@@ -348,6 +326,6 @@ in `tools/echo-sim/scenarios/` beside its expected output.
 
 `.claude/AGENTIC-LOOP.md` · [`work-issue`](../work-issue/SKILL.md) ·
 [`steward`](../steward/SKILL.md) · [`run-game`](../run-game/SKILL.md) ·
-[`hull-intake`](../hull-intake/SKILL.md) ·
+[`verify`](../verify/SKILL.md) · [`hull-intake`](../hull-intake/SKILL.md) ·
 [`balance-run`](../balance-run/SKILL.md) ·
 [`loop-critic`](../../agents/loop-critic.md)

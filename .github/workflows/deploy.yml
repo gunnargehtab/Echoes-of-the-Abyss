@@ -5,13 +5,13 @@
 # docker-compose.yml behind Caddy, which terminates TLS on 443 for the page and
 # on 3000 for the game server. The images are built on the runner and loaded
 # over SSH, so the host needs Docker, deploy/echoes-deploy.sh and the three files
-# it starts, and nothing else: no clone of this private repository, no registry
+# it starts, and nothing else: no clone of this repository, no registry
 # credential, and no Vite build on a small machine.
 #
-# Deploying is **opt-in and off by default**, for the reason pages.yml gives: the
-# repository is private, and a hosted build shows the game to anyone holding the
-# link. Nothing happens until someone sets, under Settings -> Secrets and
-# variables -> Actions:
+# Deploying is **opt-in and off by default**: a merge should never be the thing
+# that decides to put a game server on the internet, on a host somebody pays for
+# (docs/threat-model.md). Nothing happens until someone sets, under Settings ->
+# Secrets and variables -> Actions:
 #
 #   Variables  DEPLOY_PLAYTEST       true, at the repository level: the switch
 #                                    job reads it before any job binds the
