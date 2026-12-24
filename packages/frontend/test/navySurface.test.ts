@@ -158,7 +158,8 @@ describe("a navy's surface on a roster model", () => {
       ['directorate-shell_violet']
     );
     // The edge and the steel are plain, and so is every finish a structure wears.
-    for (const plain of ['horn_pale', 'weld_steel', 'chitin_violet', 'chitin_red', 'trench_black'])
+    const PLAIN = ['horn_pale', 'dull_steel', 'weld_steel', 'chitin_violet', 'chitin_red'];
+    for (const plain of [...PLAIN, 'trench_black'])
       assert.equal(navySurface('directorate', plain), null, plain);
   });
 

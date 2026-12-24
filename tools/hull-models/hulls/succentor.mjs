@@ -57,7 +57,7 @@
  * at −65, 64.3 m across the knees of the middle limb pair and 20.3 m from
  * the foot of a limb at −7.7 to the tip of the tallest clasp. 149 parts,
  * 7,822 triangles, five finishes: the navy's `shell_violet`,
- * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
+ * `shell_black`, `horn_pale` and `dull_steel` (`hullSkins`, #2248), and
  * `biolight_crimson` at two strengths, 1 on the sills and 1.7 on the
  * marks. The eight orbs, three ridges and three pale lines were 2,520 of
  * the 6,364 triangles the hull had; the lapped shell is 3,938.

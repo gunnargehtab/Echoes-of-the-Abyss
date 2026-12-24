@@ -6,9 +6,9 @@ last, and picked the third: "Lapped shells. 2's finish, and all 14 hulls reshape
 built in two steps, the finish on every hull and then the shapes, so there are two targets.
 
 Both steps are built on all fourteen hulls and accepted: the finish on 23 December 2026
-([step-1](step-1/README.md)), and the shapes on the 24th ([step-2](step-2/README.md)). A third
-calms the white the finish shows side-on
-([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)).
+([step-1](step-1/README.md)), and the shapes on the 24th ([step-2](step-2/README.md)). A third makes
+the shells satin, so that no back burns white side-on, and waits for the owner's eye on the named
+GPU's frames ([step-3](step-3/README.md)).
 
 ## The targets
 

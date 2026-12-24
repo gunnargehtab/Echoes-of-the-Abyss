@@ -51,7 +51,7 @@
  * 51.9 m across the tips of the widest limb pair and 35.4 m from the
  * keel's underside to the tip of the tallest spine. 99 parts, 5,452
  * triangles, six finishes: the navy's `shell_violet`, `shell_black`,
- * `horn_pale` and `weld_steel` (`hullSkins`, #2248), `biolight_unlit`,
+ * `horn_pale` and `dull_steel` (`hullSkins`, #2248), `biolight_unlit`,
  * and `biolight_crimson` at two strengths, 1 on the rims and the boss and
  * 1.7 on the marks. The model before was 95 parts and 5,114 triangles.
  *

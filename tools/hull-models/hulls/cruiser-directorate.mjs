@@ -45,7 +45,7 @@
  * the combs' outer points and 19.1 m from the light organ's underside to
  * the long stern mast's point. 150 parts, 6,998 triangles, five
  * materials: the navy's `shell_violet`, `shell_black`, `horn_pale` and
- * `weld_steel` (`hullSkins`, #2248), and `biolight_crimson` at the 6 the
+ * `dull_steel` (`hullSkins`, #2248), and `biolight_crimson` at the 6 the
  * export burned at. No material is tagged for the navy's trim sheet, as
  * none was on the port. The eight orbs and their lips were 2,880 of the
  * 5,684 triangles the hull had; the eight plates are 4,014, each a closed
