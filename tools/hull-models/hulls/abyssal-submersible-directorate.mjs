@@ -20,12 +20,11 @@
  * A spine on the crest of every plate and tail segment, leaning to port
  * and to starboard by turns; marginal spines off the last plate and the
  * tail at different stations each side; a pressure keel under the
- * carapace. Dim red photophores, and a fainter red along the plate rims,
- * the tail joints, the rostrum and the claws."
+ * carapace. Dim red photophores. The Directorate's has its plate rims and
+ * its claws edged pale and unlit; …"
  *
- * Its last sentence is the finish before #2248, and the block keeps it until
- * the owner accepts the one the navy's hulls wear now: the rims and the claws
- * are the pale edge, the rostrum the black shell, and none of them is lit.
+ * The rims and the claws are the pale edge, the rostrum the black shell, and
+ * none of them is lit. Until #2248 a fainter red ran along all of them.
  *
  * Accent: the crusher, `striker_p` — the port striker, its club and claw the larger.
  *
