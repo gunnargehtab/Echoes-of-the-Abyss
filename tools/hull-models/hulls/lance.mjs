@@ -25,8 +25,8 @@
  * and up the rail to the collar, thrown forward, faint on the beam and dark
  * astern but for that mark — the quarter it is loud in is the quarter it can
  * fire into."
- * (docs/asset-prompts-3d.md, Block 3, the ordnance hulls, as #785 amended
- * it)
+ * (docs/asset-prompts-3d.md, Block 3, the ordnance hulls, as #785 amended it
+ * and #2273 cut it)
  *
  * Built, not ported (#785, off #540 Phase 4): drawn from the module's
  * vocabulary with no approved binary behind it, so every number here is a

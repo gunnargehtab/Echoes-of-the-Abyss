@@ -57,7 +57,8 @@ await page.goto('http://localhost:5173/?map=ventfront-divide&dark', {
 });
 await page.waitForSelector('.lobby', { timeout: 60000 });
 await page.locator('.lobby-faction', { hasText: NAVY }).click();
-await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout: 8000 });
+// On fresh servers the page is still being bundled, and a busy machine answers late.
+await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout: 30000 });
 await page.click('.lobby-ready');
 await page.waitForSelector('.lobby', { state: 'detached', timeout: 60000 });
 await page.setViewportSize({ width: 480, height: 270 });

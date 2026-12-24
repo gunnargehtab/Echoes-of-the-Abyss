@@ -3,9 +3,10 @@
 The Knights' flat-backed hulls, cut again to [target.png](../target.png) a hull at a time: a ridge
 down the back, wings ground to an edge, and stones set in shadow indigo
 ([#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-cut--in-development-2272)).
-They wear step 1's finish, which is [accepted](../step-1/README.md). The Clarion is the pilot, and
-ten hulls follow it.
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-knights-cut--spec-2272)).
+They wear step 1's finish, which is [accepted](../step-1/README.md). The Clarion is the pilot. The
+owner accepted its cut on 24 December 2026, for the ten hulls that follow it:
+[five that fight](fighting/README.md) and five that support them.
 
 **The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
 rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
@@ -163,17 +164,17 @@ Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. G
 
 ## What it leaves
 
-- **Ten hulls:** the Lance, the Reciter, the Responsory, the Herald and the Versicle in
-  [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273), and the Antiphon, the
-  Cantus, the Chorister, the Offertory and the Verger in
-  [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
-  [What the builders make of them](#what-the-next-ten-need) is below.
+- **Ten hulls:** the Lance, the Reciter, the Responsory, the Herald and the Versicle, which
+  [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) has cut
+  ([frames](fighting/README.md)), and the Antiphon, the Cantus, the Chorister, the Offertory and the
+  Verger in [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
+  [What the builders made of them](#what-the-next-ten-need) at this step is below.
 - **The horn.** It is drawn from outside alone, and the emitter floats in its mouth, as before
   ([#2305](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2305)).
 
 ## What the next ten need
 
-Each hull's own tables, handed to the builders as they stand:
+Each hull's own tables, handed to the builders as they stood on 24 December 2026, before #2273:
 
 | Hull | Body | Spine | Wings |
 | --- | --- | --- | --- |
