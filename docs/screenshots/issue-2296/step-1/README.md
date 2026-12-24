@@ -30,8 +30,10 @@ The same cameras, water and light. What differs, each on purpose:
   hooks, and the whole of the Bio-reactor's arms. Bare again: the Caisson's stacks, so their hazard
   bands show, and the Baffle Barge's winch house.
 - **The Verger's bay doors stay dark.** They are lamps, which its block lights once they open.
-- **The rust is a purer orange,** `#9F5914` for the mock-up's `#9A5A26`. That one stood 37.6 dE
-  from the Directorate's red, and this stands 43.1.
+- **The rust is a purer orange,** `#9F5914` for the mock-up's `#9A5A26`, 8.5 dE from it. That one
+  stood 37.6 dE from the Directorate's red, and this stands 43.1. Two navies keep 30 from each
+  other. This step asks 40 of an ink that names no navy, which is its own number
+  ([graphics-standards.md](../../../graphics-standards.md) gate 4).
 - **Three palettes have no rust.** In the ones for colour-blind players it would fall on the
   Directorate's inks, so there a plate rusts in a darker shade of its navy's own.
 - **No two finishes share a plane the camera sees** (#2251). Seven models did, and the mock-up kept
@@ -64,9 +66,11 @@ A yard wears a hull's plate at up to three times the size, by how large the yard
 ![A Derrick at rest and then silent, beside a Gantry at rest: today above, built below](quiet.jpg)
 
 **The call told the owner the paint stays under the lamps, "even a silent ship's dimmed ones". That
-is not so for a loud hull.** A silent ship's lamps dim by how loud it is at rest. Eight hulls rest
-at SIG 22 or under, and there it holds. The other twelve dim further, and their paint then stands
-over them.
+is not so for a loud hull.** A silent ship's lamps dim by how loud it is at rest. Two hulls were
+filmed silent. The Harvester, SIG 18 at rest, kept its lamps over its paint in the mock-up, and the
+Derrick here does not. The other eighteen are worked out from the glow curve and not filmed: the
+turn comes at about SIG 22 at rest, where the two come out level. Eight hulls rest at that or under,
+and twelve over it.
 
 The Derrick's deck floods read 181 of 255 at rest and 68 silent, today and built alike, since no
 lamp was changed. The girder beside them reads up to 66 in today's steel, and up to 97 in paint. So
@@ -101,8 +105,8 @@ again for that. Until then the plume stood in three of its views on `main` and i
 
 - **No lamp moved on any model**, by corner, normal or strength, and each shows from above the
   light it showed, 100.0 % of it.
-- **Every plan holds**, cell for cell at 40 a metre, and every box. The outlines file did not
-  change by a byte.
+- **Every plan holds**, cell for cell at 19.4 a metre, or 6.4 on a yard over 200 m, and every box.
+  The outlines file did not change by a byte.
 - **No part came or went.** On 21 models every corner stands where it did, but for the plate a
   number is cut into, whose surface did not move. On the other seven the parts that shared a plane
   moved:

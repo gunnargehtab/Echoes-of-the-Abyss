@@ -359,8 +359,9 @@ const HOME_PITCH = 55;
 
 /**
  * What a view shows of a number: of each figure's paint the share nothing stands in front of, and
- * whether anything lit stands on its panel. `right` runs along the screen and `toward` points to
- * the eye; a figure is its triangles, `{ owner, t, uv, corners }`, of the `parts` they came from.
+ * whether anything lit stands before its panel, or before a figure's own paint. `right` runs along
+ * the screen and `toward` points to the eye; a figure is its triangles, `{ owner, t, uv, corners }`,
+ * of the `parts` they came from.
  */
 function shown(parts, figures, right, toward) {
   const down = right.clone().cross(toward);
@@ -386,7 +387,7 @@ function shown(parts, figures, right, toward) {
           Math.floor((p.dot(right) - min[0]) * ppm)
       ]
     ];
-  let isLit = false;
+  const lit = { panel: false, paint: false };
   const shares = figures.map((faces) => {
     const cell = Math.floor(mean(faces[0].uv.map(([u]) => u)) * 10);
     let [paint, seen] = [0, 0];
@@ -405,14 +406,17 @@ function shown(parts, figures, right, toward) {
           if (s < 0 || r < 0 || s + r > 1) continue;
           const p = corners[0].clone().multiplyScalar(1 - s - r);
           const front = inFront(p.addScaledVector(corners[1], s).addScaledVector(corners[2], r));
-          if (front?.finish?.emissive?.some((e) => e > 0)) isLit = true;
+          if (front?.finish?.emissive?.some((e) => e > 0)) {
+            lit.panel = true;
+            if (isPaint) lit.paint = true;
+          }
           if (isPaint && front?.name === 'number') seen++;
           break;
         }
       }
     return seen / paint;
   });
-  return { shares, isLit };
+  return { shares, lit };
 }
 
 /**
@@ -530,7 +534,8 @@ test('every model of the Consortium wears a number of its own, whole, and in pla
       );
       assert.ok(Math.min(...reader.shares) > 0.9, `${file}: ${square} of its ${side} number shows`);
       assert.ok(Math.min(...player.shares) > 0.8, `${file}: ${home} of its ${side} number is met`);
-      assert.ok(!reader.isLit, `${file}: a lamp stands on its ${side} number`);
+      assert.ok(!reader.lit.panel, `${file}: a lamp stands on its ${side} number`);
+      assert.ok(!player.lit.paint, `${file}: a lamp hides some of its ${side} number from home`);
     }
   }
 });

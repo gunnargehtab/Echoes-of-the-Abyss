@@ -68,8 +68,8 @@ What does not transfer:
   so the Bulwark's is lost on its painted turret, the Broadside's has a stray dark square, and
   the Bio-reactor's cannot be seen.
 - **"Under even a silent ship's dimmed lamps"**, as the call put it. That is true of the
-  Harvester and of the quiet hulls. A hull that rests over SIG 22 dims further, and its lamps then
-  stand darker than its paint.
+  Harvester, which was filmed. By the glow curve a hull that rests well over SIG 22 dims further,
+  and its lamps then stand darker than its paint.
 - **The colour-vision palettes.** The mock-up left them alone. Two of them ink the Directorate
   brown, which the rust would sit beside.
 - **Finishes that share a plane** (#2251). Seven models carry them, and the mock-up kept them.

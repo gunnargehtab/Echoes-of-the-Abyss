@@ -352,9 +352,11 @@ look on 24 December 2026, on a call that said it moves this rule.* The Consortiu
 a plate keeps, how far it has rusted and where its paint has worn off. The client mixes the
 navy's four finishes from them in its palette's inks, the primary and `rust`. That ink is an entry
 of the palette like the primary, and never the sheet's. It names no navy, so it stands 40 ΔE clear
-of every other navy's inks and 15 clear of every world light. A palette with no room for it holds
-none, and there the plate rusts in its primary (`packages/frontend/test/palette.test.ts`). A bare
-edge at High shows the grey of the metal, which has no hue.
+of every other navy's inks, where two navies keep 30 from each other, and 15 clear of every world
+light. The 40 is #2296's own number: the rust in the frame the owner picked, `#9A5A26`, stood 37.6
+from the Directorate's red, and `#9F5914` stands 43.1. A palette with no room for it holds none, and
+there the plate rusts in its primary (`packages/frontend/test/palette.test.ts`). A bare edge at High
+shows the grey of the metal, which has no hue.
 
 ### 5. The Asymmetric Fidelity Law is a rendering gate
 
