@@ -128,9 +128,20 @@ function shadeAt(mesh: Mesh, shades: BufferAttribute, xM: number, zM: number): n
 
 describe('renderer smoke test: the conn view', () => {
   it('builds a scene whose cost is a counted quantity, not a stopwatch', async () => {
+    // The frames are timed here and not by the runner. The snapshot holds one
+    // live track, whose model leaves the scene `LIVE_TRACK_MS` after it, so on
+    // a machine slow enough the count fell by a draw partway through.
+    let nowMs = 100_000;
+    const clock = mock.method(performance, 'now', () => nowMs);
     const world = await boot();
+    const run = (frames: number): void => {
+      for (let i = 0; i < frames; i++) {
+        nowMs += LIVE_TRACK_MS / 30;
+        world.frame(1);
+      }
+    };
     try {
-      world.frame(5);
+      run(5);
 
       assert.ok(world.gl.ledger.frames >= 5, 'the frame loop actually ran');
       assert.ok(world.gl.ledger.calls > 0, 'the scene has drawable objects in it');
@@ -141,10 +152,11 @@ describe('renderer smoke test: the conn view', () => {
 
       const calls = world.gl.ledger.calls;
       const triangles = world.gl.ledger.triangles;
-      world.frame(20);
+      run(20);
       assert.equal(world.gl.ledger.calls, calls, 'a still fleet costs the same calls every frame');
       assert.equal(world.gl.ledger.triangles, triangles, 'and the same triangles');
     } finally {
+      clock.mock.restore();
       world.teardown();
     }
   });
