@@ -5817,8 +5817,16 @@ export function groundBlade(root, name, mat, opts) {
   const depth = (x) => cutRead(line, x) * flat[0] * corner;
   const [steep, shallow] = rule.slope.map((deg) => Math.tan((deg * Math.PI) / 180));
   const inboard = rule.shoulder;
-  const shoulderY = (x) => (1 - inboard) * halfBeam(x) * steep;
-  const crownY = (x) => shoulderY(x) + inboard * halfBeam(x) * shallow;
+  // `swell` (#2274): a table of `[x, share]` that stands the back that much
+  // taller at a station, both facets together, 1 where none is given. The
+  // section is no longer one shape along the hull, so each facet is twisted
+  // between two stations and every crease turns by a different angle on each
+  // run; the crease rule reads them all the same. For a back that has to come
+  // up under a level rail whose lamps are given, and stay down under a mark
+  // on the old back's plane (the Cantus).
+  const swell = opts.swell ? (x) => cutRead(opts.swell, x) : () => 1;
+  const shoulderY = (x) => swell(x) * (1 - inboard) * halfBeam(x) * steep;
+  const crownY = (x) => shoulderY(x) + swell(x) * inboard * halfBeam(x) * shallow;
   const lo = line[0][0];
   const hi = line.at(-1)[0];
   const stations = [...new Set([...line.map(([x]) => x), ...joins])].sort((a, b) => a - b);

@@ -12,10 +12,10 @@
  * bilateral symmetry; blade-like, crystalline silhouettes". Three segments
  * on one axis, four-facet spars laid flat and pressed wide, the outer two
  * of pale alloy and the middle one of resonance crystal, which is the
- * bladder showing through; a spine of shadow indigo the length of the hull
- * over them; a cage of four alloy struts leaned in over the segments; a bow
- * prism for a rostrum and a drive prism for a telson, four-sided points
- * both; a guard plate and a canard each side, thin alloy plans, for the
+ * bladder showing through; a spine of shadow indigo over the outer two, a
+ * rail on each that dies into the crystal; a cage of four alloy struts
+ * leaned in over the segments; a bow prism for a rostrum and a drive prism
+ * for a telson, four-sided points both; a guard plate and a canard each side, thin alloy plans, for the
  * limbs; a dorsal fin; and the spine-gun — a rail each side of the spine
  * with the lit seam between them — with a navigation mark and a stern mark
  * riding the spine's two ends, three dim lamps in all.

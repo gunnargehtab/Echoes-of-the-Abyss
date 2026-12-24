@@ -32,8 +32,8 @@
  * rule — the plan kept, the light kept at the Directorate's band.
  *
  * CUT (#2274). The hull wears the Knights' cut ("The Knights' cut",
- * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs), the second
- * after the Clarion. It is a hold and not a blade, so the cut gives way to
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs). It is a hold
+ * and not a blade, so the cut gives way to
  * what the hold carries: a ridge over a flank wall the hatches keep, long
  * stones that count the bays between the frames, and a broad fin over a keel
  * that stays a spar. Measured on the file:
@@ -72,7 +72,12 @@
  * - `guard_wing_s` and `_p` are ground on a ridge 0.08 of the chord, for
  *   the cut's 0.12: 1.76 m over the plane at the root, 0.62 m at the tip,
  *   the bevel's line turning 27.5°. Each root is carried in from z 2 to the
- *   keel line, so the hull covers its end. Each `guard_edge` keeps its plan:
+ *   keel line, so the hull covers its end. The wing's plane is y −0.4,
+ *   where the plate's was 0.4: at 0.4 the wing stood up to 0.67 m over the
+ *   back's shoulder line and hid 15 m of it a side. Now it is 0.13 m under
+ *   that line at the nearest, x −24, and the line runs whole. Its ridge is
+ *   at y 1.48 at the root and its underside comes to −1.25, inside the hull.
+ *   Each `guard_edge` keeps its plan:
  *   walls 0.5 m at the corners and 1.06 m at the ridge, 1.95 m through.
  * - `dorsal_fin` is rooted at y 2.04 on x −31 to −23 and ends at y 6.83 on
  *   x −31.6 to −25.6: a lean of 0.12 and a tip chord 0.75 of the foot's,
@@ -395,7 +400,7 @@ hadron.wings(
       [-33, 20],
     ],
     t: 0.9,
-    y: 0.4,
+    y: -0.4,
     edge: {
       outline: [
         [-33, 20],
@@ -404,7 +409,7 @@ hadron.wings(
         [-32.2, 18.9],
       ],
       t: 1.4,
-      y: 0.55,
+      y: -0.25,
     },
   }
 );

@@ -24,8 +24,9 @@
  *   ground at 40° to a shoulder at 0.67 of the half-beam, which turns 27.7°
  *   to 31.9°: at 38° one run of it turned 25.8°.
  * - `blade_spine`, on the deck, is a channel on a level plate (`plateBack`)
- *   as high and as wide as the pressed ridge: 0.84 m over the deck, 1.56 m
- *   across, bedded 0.1 m in it. `spine_inlay` is the spar it was, closed at
+ *   on the pressed ridge's top line and plan: 0.84 m over the deck and
+ *   1.56 m across from x 13 to 45, running down to 0.45 m at x 9 and 50,
+ *   bedded 0.1 m in the deck. `spine_inlay` is the spar it was, closed at
  *   both ends (`closedSpar`): the same plan, top and finish, since a later
  *   band lights it. It shows 42.0 m² from above with the guard's edges,
  *   for 42.1.
@@ -258,21 +259,24 @@ hadron.cradleDeck(
 );
 
 // The fore spine on the deck, between the coamings: a channel on the deck's
-// top as high as the ridge stood, and in it the inlay as it was, closed, in
-// the unlit finish — it lights under way, up the ridge to the prow.
+// top on the pressed ridge's own top line, which runs down to each end, and
+// in it the inlay as it was, closed, in the unlit finish — it lights under
+// way, up the ridge to the prow.
+/** The pressed ridge's top at a station of radius `r`: its axis at 4.1, pressed 0.7. */
+const ridgeTop = (r) => 4.1 + r * 0.7 * Math.SQRT1_2;
 hadron.spine(
   root,
   { ridge: shadow },
   {
     on: hadron.plateBack({ y: DECK_TOP, from: 8, to: 53, halfBeam: 5 }),
     profile: [
-      [9, 0.3],
-      [13, 1.1],
-      [45, 1.1],
-      [50, 0.3],
+      [9, 0.3, ridgeTop(0.3)],
+      [13, 1.1, ridgeTop(1.1)],
+      [45, 1.1, ridgeTop(1.1)],
+      [50, 0.3, ridgeTop(0.3)],
     ],
     flat: [0.7, 1],
-    cut: { proud: 4.1 + 1.1 * 0.7 * Math.SQRT1_2 - DECK_TOP, batter: 1 },
+    cut: { proud: ridgeTop(0.3) - DECK_TOP, batter: 1 },
   }
 );
 hadron.closedSpar(root, 'spine_inlay', unlit, {

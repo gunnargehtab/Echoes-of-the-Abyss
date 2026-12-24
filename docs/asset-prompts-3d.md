@@ -2471,8 +2471,8 @@ The ballast tanks lie under the hull either side of a ribbed keel. It builds no 
 or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
 it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--in-development-2272) as
 a hold: a ridge down its back over a flank wall the four hatches stand on and a flat belly for
-the tanks and the keel, three long cut stones along the crown, one over each bay between its
-three frames, guard wings ground to an edge and a broad raked fin
+the tanks and the keel, three long cut stones along the crown, their settings meeting under
+its three frames, guard wings ground to an edge and a broad raked fin
 (`tools/hull-models/hulls/verger-hadron.mjs`).
 
 ```text

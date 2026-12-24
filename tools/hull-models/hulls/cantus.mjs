@@ -19,33 +19,44 @@
  * with its guard blades, and a rail that carries the seams. Measured on the
  * file, in the script's units, which the root scales by 80 / 91:
  *
- * - `blade_hull` keeps the spar's plan. Its crown stands 1.85 m over a knife
- *   chine at the fullest station, 0.85 of the old flat back's 2.18, and its
- *   keel line 2.18 under. Two facets a side, 20° and 14.2°, meet at a
- *   shoulder that turns 5.8° and draws no line. The crown turns 28.3° to
- *   28.5° and the chine 37.6° to 37.9°. The joins run square, so the hull is
- *   the same fore and aft, as the node is. The crown is low because the bow
- *   mark lies on the old back's plane, and a crown over it would bury it.
+ * - `blade_hull` keeps the spar's plan. Its crown stands 2.65 m over a knife
+ *   chine at the fullest station, where the flat back stood 2.18, and its
+ *   keel line 2.18 under. The section is two facets a side, 20° and 14.2°,
+ *   stood taller by a share that grows toward the rail's ends (`swell`):
+ *   1.43 amidships, 27.5° and 19.9°; 1.65 at x ±20; 2.0 at ±33.2, 36.1° and
+ *   26.9°; and 1 from x ±36.4 out. So the crown falls from 2.65 to 1.68 at
+ *   ±33 while the beam falls by more than half, and the facets are twisted
+ *   between stations. The shoulder turns 7.6° to 13.4° and draws no line.
+ *   The crown turns 39.9° to 53.7°, and 26.8° to 28.3° on the last runs to
+ *   the points. The keel line turns 37.6° to 37.9°. The joins run square, so
+ *   the hull is the same fore and aft, as the node is. From x ±36.4 out the
+ *   crown is the first cut's, 0.85 of the old flat back, because the bow
+ *   mark lies on that back's plane and a crown over it would bury it.
  * - `blade_spine` is a level rail at y 2.71, the old spine's flat top, from
- *   x −33.2 to 33.2: 0.86 m over the crown amidships and 1.86 m at x ±29. The
- *   forward seam lies on it and the node's two lower points bed in it, as
- *   before. It falls to a seat on the old back's plane from x 36.4 to 37.6,
- *   where `nav_bow` is dropped as it lay. The old spine's ends hung clear of
- *   the hull: its bow point stood 1.5 m over the back.
+ *   x −33.2 to 33.2. It stands 0.06 m over the crown amidships, 0.20 m at
+ *   x ±20, 0.77 m at ±29 and 1.03 m at ±33; on the first cut's back it stood
+ *   0.86, 1.19, 1.66 and 1.86 m. The forward seam lies on it and the node's
+ *   two lower points bed in it, as before. It falls to a seat on the old
+ *   back's plane from x 36.4 to 37.6, where `nav_bow` is dropped as it lay.
+ *   The old spine's ends hung clear of the hull: its bow point stood 1.5 m
+ *   over the back.
  * - `guard_blade_s` and `_p` lie in the chine's plane, y 0, where they lay
- *   at 0.8: over a low back a root at 0.8 stands clear of the roof. Each is
+ *   at 0.8, as they were cut for the first, lower back. Each is
  *   a lozenge too, a ridge 0.66 m over and under at the root, 0.06 of the
  *   chord. The bevel's line turns 29.8°. Each root is carried in from z 3
  *   to the keel line, so the hull covers its whole end.
  * - Each `guard_edge` stone keeps its plan, which runs 2 m past the blade's
  *   aft tip: a spur closes it there (`cutPastTip`). Walls 0.34 m at the
  *   corners and 0.85 m at the ridge, 1.3 m through its crest.
- * - `dorsal_fin` is rooted at y 0.69 on x −34 to −22 and ends at y 7.5 on
- *   x −35.7 to −29.1: a lean of 0.25 and a tip chord 0.55 of the foot's.
- *   The after seam passes through it, as it did. There is no keel.
- * - 27 parts, 664 triangles, five finishes: no stone, so no table. No lamp
- *   moved and the plan is the same to the cell. The four cradle feet touch
- *   nothing, as in the approved model, and the struts stand clear of the
+ * - `dorsal_fin` is rooted at y 1.24 on x −34.1 to −22.6 and ends at y 7.5
+ *   on x −35.7 to −29.1: the blade the first cut rooted at 0.69, a lean of
+ *   0.25 and a tip chord 0.55 of its 12 m foot, the same over the back to
+ *   the vertex. The after seam passes through it 0.44 m over the rail, and
+ *   3.0 m² of its 5.4 show from above, ahead of the fin's ridge and in a
+ *   sliver each side of it, as before the cut. There is no keel.
+ * - 27 parts, 712 triangles, five finishes: no stone, so no table. No lamp
+ *   moved or shows less, and the plan is the same to the cell. The four
+ *   cradle feet touch nothing, as in the approved model, and the struts stand clear of the
  *   hull, as they did.
  *
  * Until the cut this was a port of the approved binary (#586), part for part
@@ -143,6 +154,25 @@ const oldBack = (x) => (2.4 + ((0.2 - 2.4) * (x - 34)) / 6) * PRESS[0] * Math.SQ
 /** The bow mark's seat: that plane, from abaft the mark to ahead of it. */
 const SEAT = [36.4, 37.6];
 
+/** Where the level rail ends, fore and aft. */
+const RAIL_END = 33.2;
+/**
+ * How much taller the back stands than that section, by station (`swell`):
+ * 1 from the bow mark's seat out, so the seat clears the crown, and more
+ * toward each end of the rail, so the crown falls less than the beam does and
+ * the rail's wall stays low.
+ */
+const SWELL = [
+  [-SEAT[0], 1],
+  [-RAIL_END, 2.0],
+  [-20, 1.65],
+  [-8, 1.43],
+  [8, 1.43],
+  [20, 1.65],
+  [RAIL_END, 2.0],
+  [SEAT[0], 1],
+];
+
 const root = new THREE.Group();
 root.name = 'hadron_cantus';
 root.scale.setScalar(L / DRAWN);
@@ -165,7 +195,13 @@ const back = hadron.bladeBody(root, alloy, {
   profile: BODY,
   facets: 4,
   flat: PRESS,
-  ground: { slope: [STEEP, SHALLOW], shoulder: SHOULDER, rake: 0 },
+  ground: {
+    slope: [STEEP, SHALLOW],
+    shoulder: SHOULDER,
+    rake: 0,
+    swell: SWELL,
+    joins: [-SEAT[0], -RAIL_END, RAIL_END, SEAT[0]],
+  },
 });
 // No stones: the back of this hull belongs to the node. The channel is a level
 // rail at the old spine's height, which the two seams and the node's points
@@ -180,9 +216,9 @@ const channel = hadron.spine(
     on: back,
     profile: [
       [-36, 0.2],
-      rail(-33.2),
+      rail(-RAIL_END),
       ...back.knots.filter((x) => Math.abs(x) < 33).map(rail),
-      rail(33.2),
+      rail(RAIL_END),
       ...SEAT.map((x) => [x, 1.0, oldBack(x)]),
       [38.2, 0.2],
     ],
@@ -264,12 +300,50 @@ hadron.wings(
     },
   }
 );
-hadron.finAndKeel(root, alloy, {
-  on: back,
-  fin: { x: -28, y: 5, length: 12, height: 5 },
-  t: 0.8,
-  cut: { rake: 0.25, tip: 0.55 },
-});
+// The fin is the blade the first cut drew, which stood on a lower back: a
+// foot of 12 m at y 0.693 on x −34 to −22, 0.8 m thick there, its trailing
+// edge leaning 0.25 and its tip at y 7.5 a chord of 0.55. The back is higher
+// now, so the builder is handed that blade's own section at the height it
+// will root it, and the blade over the back is the same to the vertex: the
+// after seam passes through it and shows the two runs it showed.
+{
+  const OLD = { root: 0.693, tip: 7.5, aft: -34, fore: -22, t: 0.8, rake: 0.25, share: 0.55 };
+  const SINK = 0.1;
+  const tall = OLD.tip - OLD.root;
+  const chord = OLD.fore - OLD.aft;
+  /** That blade's section at a height: its two stations, its thickness, and its tip's share. */
+  const at = (y) => {
+    const f = (y - OLD.root) / tall;
+    const aftAt = OLD.aft - OLD.rake * (y - OLD.root);
+    const long = chord * (1 - (1 - OLD.share) * f);
+    return { aft: aftAt, fore: aftAt + long, t: OLD.t * (1 - (1 - OLD.share) * f), f };
+  };
+  // The builder roots a fin `sink` under the lowest skin beneath its foot.
+  let rootY = OLD.root;
+  for (let i = 0; i < 20; i++) {
+    const foot = at(rootY);
+    const ridge = foot.fore - 0.45 * (foot.fore - foot.aft);
+    const under = [
+      back.height(foot.aft, 0),
+      back.height(foot.fore, 0),
+      back.height(ridge, foot.t / 2),
+      ...back.knots.filter((k) => k > foot.aft && k < foot.fore).map((k) => back.height(k, 0)),
+    ];
+    rootY = Math.min(...under) - SINK;
+  }
+  const foot = at(rootY);
+  hadron.finAndKeel(root, alloy, {
+    on: back,
+    fin: {
+      x: (foot.aft + foot.fore) / 2,
+      y: (rootY + OLD.tip) / 2,
+      length: foot.fore - foot.aft,
+      height: OLD.tip - rootY,
+    },
+    t: foot.t,
+    cut: { rake: OLD.rake, tip: (OLD.share * chord) / (foot.fore - foot.aft), sink: SINK },
+  });
+}
 // A crystal point with neither ring nor mark: the stern of this hull shows no light at all.
 hadron.drive(
   root,
