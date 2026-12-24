@@ -125,9 +125,9 @@ if (TOKEN === '') {
 }
 
 // The other direction of the same question. The rows above ask the tracker
-// about the doc; this asks the doc about the tracker, so an issue filed since
-// the roadmap was last written is counted on the page and named in the log
-// rather than silently absent from both.
+// about the doc; this asks the doc about the tracker, so an issue the owner
+// filed since the roadmap was last written is counted on the page and named in
+// the log rather than silently absent from both.
 // Closed work too: the history phases are a record, and the page says how
 // much of what was done no row records.
 // The public cut shows neither count, so it does not ask unless --drift does.

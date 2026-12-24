@@ -107,7 +107,8 @@ repository is public, so an issue, a comment or a review can come from anyone, a
 loop used to take the oldest issue whoever had filed it. `work-issue`'s "Who may steer
 this loop" is the rule's one copy, and `docs/threat-model.md`, "The unattended loop", is
 what it answers. `tools/roadmap/lib/drift.mjs` enforces the half that reaches a public
-page; the rest is a rule the loop reads.
+page, and `automerge-guard` keeps that file a person's to change. The rest is a rule the
+loop reads.
 
 Look work has one more, set by the owner in session on 11 November 2026 after the
 free-water slice was refused twice with every evidence row passing (#1694): **the target
@@ -155,7 +156,7 @@ Until 25 September a design call stopped the run: the docs and the code disagree
 the firing wrote up two readings, applied `needs-decision` and let go. The
 repository owner changed that. Now `work-issue` §7 writes two or three options,
 takes the recommended one and keeps working, and the options go in the pull
-request's Options section, where a reviewer overturns a call in one comment. The
+request's Options section, where the owner overturns a call in one comment. The
 merge commit carries the body, so `git log --first-parent --grep='## Options'`
 lists every call the loop has taken.
 

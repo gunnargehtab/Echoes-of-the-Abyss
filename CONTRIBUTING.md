@@ -191,7 +191,7 @@ marks the run ledger the loop writes to, so it is never mistaken for a work item
 wall-clock frame timing needs an actual GPU. **`needs-decision`** marks a call a person
 has reserved, or work whose remainder sits inside the balance freeze. Any other design
 call the loop takes itself, in the open: options and a recommendation in the pull
-request, which a reviewer overturns in one comment (`work-issue` §7). Without the label a
+request, which the owner overturns in one comment (`work-issue` §7). Without the label a
 reserved issue is the *most* selectable thing in the backlog, since open, unassigned and
 unclaimed is what blocked looks like from outside. The loop applies `needs-decision` only
 for the freeze, with a comment saying so; a person applies it to reserve a call, and the

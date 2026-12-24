@@ -316,6 +316,7 @@ test('drift: open issues the roadmap has no row for, epics and ledgers excluded'
     title: `Issue ${number}`,
     url: url(number),
     labels,
+    outside: false,
   });
   const openIssues = [
     issue(440), // a row in Phase 10 — placed

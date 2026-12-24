@@ -14,12 +14,11 @@
  * - **unrecorded** — the same question asked of closed work: done, and on no
  *   row. The history phases are a record, and a record that silently misses
  *   half the work is not one, so the page says how much it misses.
- * - **outside** — open, on no row, and filed by somebody who cannot write here.
- *   The repository is public, `/roadmap-sync` places what the two lists above
- *   name, and its pull request can merge with no person in between: so without
- *   this, anyone could put a row on the public page by opening an issue. The
- *   owner sees these by number and files an issue of their own for one worth
- *   doing.
+ * - **outside** — open, on no row, and filed by anybody but the owner. The
+ *   repository is public, `/roadmap-sync` places what the two lists above name,
+ *   and its pull request can merge with no person in between: so without this,
+ *   anyone could put a row on the public page by opening an issue. The owner sees
+ *   these by number and files an issue of their own for one worth doing.
  *
  * An epic's row stands for its sub-issues (the roadmap's own rule: an epic
  * gets a row, its sub-issues do not), so an issue counts as placed when it or
@@ -33,11 +32,11 @@
  * the API lists them as issues, and `github.mjs` drops them.
  */
 
-/** What GitHub calls an author who can write to the repository. */
-const INSIDE = ['OWNER', 'MEMBER', 'COLLABORATOR'];
+/** By what GitHub calls the author: anything but the owner is outside. */
+export const isOutside = (association) => association !== 'OWNER';
 
-/** Closed by default: an association GitHub did not send, or a new one, is outside. */
-export const isOutside = (association) => !INSIDE.includes(association);
+/** Closed by default: an issue nobody marked as the owner's is outside too. */
+const fromOutside = (issue) => issue.outside !== false;
 
 /** Labels that mean "open, but not a piece of work the roadmap is missing". */
 const NOT_WORK = ['epic', 'routine-log'];
@@ -85,13 +84,13 @@ export function driftReport({ markdown, roadmap, openIssues, closedIssues = [] }
   const isWork = (issue) => !issue.labels.some((label) => NOT_WORK.includes(label));
   const byNumberAsc = (a, b) => a.number - b.number;
   const missing = openIssues.filter((issue) => !covered(issue)).sort(byNumberAsc);
-  const unplaced = missing.filter(isWork).filter((issue) => !issue.outside);
+  const unplaced = missing.filter(isWork).filter((issue) => !fromOutside(issue));
   // Before `isWork`: the epic template labels an issue for whoever files it.
-  const outside = missing.filter((issue) => issue.outside);
+  const outside = missing.filter(fromOutside);
   const unmentioned = unplaced.filter((issue) => !mentioned.has(issue.number));
   const unrecorded = closedIssues
     .filter(isWork)
-    .filter((issue) => !issue.outside)
+    .filter((issue) => !fromOutside(issue))
     .filter((issue) => !issue.labels.some((label) => NOT_DONE.includes(label)))
     .filter((issue) => issue.stateReason !== 'not_planned')
     .filter((issue) => !covered(issue))

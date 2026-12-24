@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import * as content from '../lib/content.mjs';
 import { driftReport, isOutside } from '../lib/drift.mjs';
+import { fetchAllIssues } from '../lib/github.mjs';
 import { parseRoadmap } from '../lib/parse.mjs';
 import { render } from '../lib/render.mjs';
 
@@ -150,6 +151,7 @@ test('drift: an epic row stands for its sub-issues, open and closed', () => {
     stateReason,
     labels,
     parent,
+    outside: false,
   });
   const { unplaced, unrecorded } = driftReport({
     markdown: DOC,
@@ -213,12 +215,42 @@ test('drift: an issue from outside is listed apart, and never for placing', () =
   assert.deepEqual(numbers(outside), [901, 902]);
 });
 
-test('drift: only an author who can write here is inside', () => {
-  for (const inside of ['OWNER', 'MEMBER', 'COLLABORATOR']) assert.equal(isOutside(inside), false);
-  // CONTRIBUTOR has had a pull request merged, which grants no access.
-  for (const out of ['CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', 'NONE', undefined, null]) {
+test('drift: only the owner is inside, and an issue nobody vouched for is not', () => {
+  assert.equal(isOutside('OWNER'), false);
+  for (const out of ['COLLABORATOR', 'CONTRIBUTOR', 'NONE', undefined, null]) {
     assert.equal(isOutside(out), true, String(out));
   }
+  const unmarked = { number: 900, title: 'x', url: url(900), state: 'open', labels: [], parent: null };
+  const { unplaced, outside } = driftReport({
+    markdown: DOC,
+    roadmap: parseRoadmap(DOC),
+    openIssues: [unmarked],
+  });
+  assert.deepEqual([unplaced.length, outside.length], [0, 1]);
+});
+
+// The mark is set where the API's answer is read, so that line is held here too:
+// without it every author above is a fixture's word.
+test('drift: the author GitHub names is the one the report judges', async (t) => {
+  const row = (number, association) => ({
+    number,
+    title: `Issue ${number}`,
+    html_url: url(number),
+    state: 'open',
+    labels: [{ name: 'bug' }],
+    author_association: association,
+  });
+  t.mock.method(globalThis, 'fetch', async () => ({
+    ok: true,
+    json: async () => [row(900, 'OWNER'), row(901, 'NONE'), row(902, 'CONTRIBUTOR')],
+  }));
+  const { unplaced, outside } = driftReport({
+    markdown: DOC,
+    roadmap: parseRoadmap(DOC),
+    openIssues: await fetchAllIssues('owner/repo', 'token'),
+  });
+  assert.deepEqual(unplaced.map((i) => i.number), [900]);
+  assert.deepEqual(outside.map((i) => i.number), [901, 902]);
 });
 
 // The rule the document now states: one phase runs at a time. A second Now,

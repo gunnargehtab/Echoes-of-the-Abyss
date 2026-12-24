@@ -55,8 +55,7 @@ export async function fetchIssueStates(repo, numbers, token) {
  * sub-issues, so the drift check walks up to it. One page of a hundred per
  * call, so the whole tracker is a handful of requests rather than one per
  * number. Empty without a token, like everything else here. `outside` marks an
- * issue filed by somebody who cannot write here; lib/drift.mjs says why it
- * matters.
+ * issue the owner did not file; lib/drift.mjs says why it matters.
  */
 export async function fetchAllIssues(repo, token) {
   const issues = [];
