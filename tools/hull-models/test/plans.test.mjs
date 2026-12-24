@@ -237,13 +237,15 @@ test('a drawn corner of a lapped shell is no limb, and a limb stands clear of it
 });
 
 test('with every limb taken off a shipped hull in lapped plates, none is counted (#2268)', () => {
+  // The Precentor's block counts its boom among its limbs, with the comb and the tips on it.
+  const LIMB = /^(limb_|array_boom|hydrophone_|boom_tip_)/;
   const models = new URL('../../../docs/concept-art/models/', import.meta.url);
   let read = 0;
   for (const file of readdirSync(models).filter((name) => name.endsWith('-directorate.glb'))) {
     const path = fileURLToPath(new URL(file, models));
     const { parts } = readGlb(path);
     const shell = lappedParts(parts);
-    if (!shell.length || !parts.some(({ name }) => /^limb_/.test(name))) continue;
+    if (!shell.length || !parts.some(({ name }) => LIMB.test(name))) continue;
     const { lengthM } = UNITS.find(({ model }) => model === file);
     const hull = bakeBox(glbJson(path));
     const { width: w, height: h, fraction } = keelOf(hull, lengthM);
@@ -257,7 +259,7 @@ test('with every limb taken off a shipped hull in lapped plates, none is counted
     };
     if (lengthM > LAW.longM) assert.ok(seen(parts) >= LAW.limbs, `${file} reads ${seen(parts)}`);
     assert.equal(
-      seen(parts.filter(({ name }) => !/^limb_/.test(name))),
+      seen(parts.filter(({ name }) => !LIMB.test(name))),
       0,
       `${file} without its limbs`
     );

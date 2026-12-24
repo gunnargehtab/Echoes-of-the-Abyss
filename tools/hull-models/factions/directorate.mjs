@@ -6287,6 +6287,20 @@ function lapSolid(shape, name) {
 }
 
 /**
+ * Where a plate's top looks down, or null. A plate that widens fast from
+ * under a narrow one, its corners drawn long, doubles its rim back over
+ * itself: every edge still closes, and from above it shows its back (#2270).
+ */
+function foldOf({ points, faces }) {
+  for (const { v, group } of faces) {
+    if (group !== 'top') continue;
+    const [a, b, c] = v.map((id) => points[id].p);
+    if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < -1e-9) return a;
+  }
+  return null;
+}
+
+/**
  * A hull's shell in lapped plates: what `tergites` drew as a run of orbs,
  * and what `tergiteCrown` and `tergiteFlank` answered for it.
  *
@@ -6310,6 +6324,8 @@ function lapSolid(shape, name) {
  *   ahead of the after half of the plate ahead, or of a foremost plate's
  *   prow: each message names the two plates and what to change.
  * - `spur`: how far aft the two after corners are drawn, of the half-beam.
+ *   Drawn too far on a plate that widens late, the rim folds back over the
+ *   plate, which is refused.
  * - `lip`, `neck`: the pale lip and the dark neck, of the length. `lip: 0`
  *   draws a plate with no pale edge, the Succentor's deck.
  * - `nose`: the rounded prow of a plate with nothing ahead of it, of its
@@ -6317,7 +6333,8 @@ function lapSolid(shape, name) {
  *   otherwise; `nose: 0` leaves a plate's fore end square, for one a scoop
  *   or a shield covers.
  * - `early`: the exponent a plate widens by where nothing covers its fore
- *   end, under 1 for one that widens at once: the last of a tail.
+ *   end, under 1 for one that widens at once: the last of a tail. At 1 it
+ *   widens evenly, which leaves room for longer corners.
  * - `stern`: a station's own, the after share of its length over which a
  *   last plate closes to a point on the keel, as a prow does (#2269). A
  *   last plate as wide as the hull otherwise ends in a flat wall under its
@@ -6375,9 +6392,24 @@ export function lappedShell(opts) {
   for (const { station, k, name, shield } of order) {
     if (shield && ahead)
       throw new Error(`lappedShell: ${name} is a shield, and ${ahead.name} stands ahead of it — a shield is a head`);
-    const shape = shield ?? lapPlate(name, station, defaults, rule, y, ahead);
-    shapes[k] = { ...shape, plate: first + k, ...lapSolid(shape, name) };
-    ahead = shape;
+    const laid = (at) => {
+      const shape = shield ?? lapPlate(name, at, defaults, rule, y, ahead);
+      return { ...shape, plate: first + k, ...lapSolid(shape, name) };
+    };
+    shapes[k] = laid(station);
+    const fold = foldOf(shapes[k]);
+    if (fold) {
+      const says = `lappedShell: ${name} folds over itself at x = ${fold[0].toFixed(2)}, z = ${fold[2].toFixed(2)}`;
+      if (shield) throw new Error(`${says} — its two corners (\`tip\`) are drawn too far aft for its beam`);
+      const [x, sx, sy, sz, own = {}] = station;
+      let most = Math.ceil(100 * (own.spur ?? defaults.spur)) - 1;
+      while (most > 0 && foldOf(laid([x, sx, sy, sz, { ...own, spur: most / 100 }]))) most--;
+      throw new Error(
+        `${says} — its corners may be drawn ${(most / 100).toFixed(2)} of its beam aft (\`spur\`), ` +
+          'or further where it widens sooner (`early` of 1)'
+      );
+    }
+    ahead = shapes[k];
   }
   // Every face of the shell in one list, for the questions below.
   const tris = shapes.flatMap((shape) =>

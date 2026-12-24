@@ -37,7 +37,7 @@ const CRAFT = BODY.map((station) => station.map((v) => v * 0.27));
 const SPINDLE = [
   [-20, 6, 3.5, 8],
   [-10, 6, 5, 12],
-  [0, 6, 6.2, 15],
+  [0, 6, 6.2, 15, { spur: 0.15 }],
   [10, 6, 5, 11],
   [21, 7, 3.4, 7],
 ];
@@ -117,6 +117,7 @@ test('no plate is hollow, and every one faces out, whatever a hull turns off', (
     'no neck': { segments: BODY, neck: 0 },
     'lifted and renumbered': { segments: BODY, y: 2.6, first: 3 },
     'a tail that widens at once': { segments: [[...BODY[0], { early: 0.7 }], ...BODY.slice(1)] },
+    'a tail that closes to a point': { segments: [[...BODY[0], { stern: 0.5 }], ...BODY.slice(1)] },
   };
   for (const [name, opts] of Object.entries(sets)) {
     const { shell, parts } = build(opts);
@@ -154,6 +155,37 @@ test('a refusal gives a remedy that works', () => {
   assert.doesNotThrow(() => build([body[0] - by - 0.01, ...body.slice(1)]), 'moved apart');
   assert.doesNotThrow(() => build([body[0], body[1] - by - 0.01, 6, 14]), 'shortened');
   assert.doesNotMatch(said, /lengthen/i, 'a longer head starts further forward, and is worse');
+});
+
+test('a plate that folds back over itself is refused, and either remedy it names mends it', () => {
+  // Every edge of it closes, so no other check sees it: a wide plate behind a narrow one, its corners long.
+  const drawn = (own) => () => {
+    const segments = SPINDLE.map((station, k) =>
+      k === 2 ? [...station.slice(0, 4), own] : station
+    );
+    return lappedShell({ segments, cut: cut() });
+  };
+  let said = '';
+  assert.throws(drawn({ spur: 0.4 }), ({ message }) => Boolean((said = message)));
+  const most = Number(said.match(/tergite_2 folds over itself.*drawn ([\d.]+) of its beam/)?.[1]);
+  assert.ok(most > 0 && most < 0.4, said);
+  assert.doesNotThrow(drawn({ spur: most }), 'corners as long as it says');
+  assert.throws(drawn({ spur: most + 0.01 }), /folds/, 'and no longer');
+  assert.doesNotThrow(drawn({ spur: 0.4, early: 1 }), 'widening sooner');
+});
+
+test('a tail closed to a point ends on the keel, with no lip and no corners (#2269)', () => {
+  const [stern, ...rest] = BODY;
+  const { shell, parts } = build({ segments: [[...stern, { stern: 0.5 }], ...rest] });
+  const end = stern[0] - stern[1];
+  assert.ok(Math.abs(shell.plates.find(({ plate }) => plate === 0).aft - end) < 1e-9);
+  assert.ok(shell.half(end + 0.01, 0) < 0.1 * stern[3], 'its end is a wall');
+  assert.ok(!parts.some(({ name }) => name === 'tergite_lip_0'), 'it kept its lip');
+  for (const share of [-0.1, 1])
+    assert.throws(
+      () => lappedShell({ segments: [[...stern, { stern: share }], ...rest], cut: cut() }),
+      /stern/
+    );
 });
 
 test('a lifted series lifts its shield with it', () => {
