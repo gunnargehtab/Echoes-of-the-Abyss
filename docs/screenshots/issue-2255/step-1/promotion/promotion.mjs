@@ -51,10 +51,16 @@ const NAVIES = {
     guards: { plates: { rise: 0 }, brush: { brushM: 0 } },
   },
   // The skin's pigment is read off its relief, so with a vein's height taken off its paler ink goes.
+  // Read its guards from above: a flank reads the skin's second image, which stays as committed.
   pelagia: {
     lobby: 'Pelagia Commune',
     hulls: 20,
-    views: { near: [1100, 2400, 250, 55], side: [1100, 2700, 250, 18], all: [1300, 2700, 900, 55] },
+    views: {
+      near: [1100, 2400, 250, 55],
+      side: [1100, 2700, 250, 18],
+      all: [1300, 2700, 900, 55],
+      yards: [1425, 1200, 900, 55],
+    },
     material: 'chitin_hull',
     table: PELAGIA.materials.chitin_hull,
     guards: { veins: { lateralM: 0, midribM: 0 }, net: { netM: 0 }, growth: { growthM: 0 } },

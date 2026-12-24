@@ -684,7 +684,8 @@ keel, `spore_pod` a pored skin, and `algae_membrane` rays square to the keel ove
 The rays were a fin's until #2280, and are a membrane body's now: a mantle, a sheath, a bay's
 lip. The navy's block asks for "growth rings and living bioluminescent veins"
 ([asset-prompts-3d.md](asset-prompts-3d.md)); these veins emit nothing. Their heights are in
-the table, in metres.
+the navy's `SURFACE`, in metres (`tools/hull-models/factions/pelagia.mjs`), and were accepted on
+19 November 2026 with [#1811](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1811).
 
 *The skin's pigment was accepted on 24 December 2026, on the named GPU's frames of the hulls that
 wear it (#2280).* `chitin_hull` draws at 0.92 of its ink up to 1.4 cm over the
@@ -707,8 +708,9 @@ is worn with moves both qualities
 
 The numbers that draw these two are SPEC, accepted with the hulls, and so are the pigment's. A row is a material's in its
 navy's `SURFACE` (`tools/hull-models/factions/`), and `tools/hull-models/test/surface.test.mjs`
-holds the two together. What the table leaves out, the drift, the mottle and the brushed
-grain's cells, is TUNABLE.
+holds the two together. What the table leaves out of the two navies' rows, the drift, the mottle
+and the brushed grain's cells, is TUNABLE. The Commune's relief was accepted before them, at the
+heights its `SURFACE` gives.
 
 | Material | What | Keys | Value |
 | --- | --- | --- | --- |

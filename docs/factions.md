@@ -150,7 +150,7 @@ Lowest SIG in the game. Harvest at 18 SIG where others harvest at 50. Silent Run
 
 ### Visual Identity
 
-Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Every body grows in dark bands, each climbing to a pale lip, under thin rings of bone, and every fin is a veined leaf with a pale rim. It is matte all over: nothing on the quiet navy mirrors a light. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
+Organic, curved, asymmetric in detail. Chitin and algae composite in deep green-teal, veined with living bioluminescence that **pulses with the unit's health** — a wounded Commune unit visibly dims. Bodies grow in dark bands, each climbing to a pale lip, and a growth ring is a thin line of bone on them, or a dark segment where it is broad. A fin that lies flat is a veined leaf with a pale rim. The quiet navy is matte all over: nothing on it mirrors a light. Nothing is painted; colour is pigment, and pigment is alive. Silhouettes read as **leaves, seed-pods, and swimming things**.
 
 **Palette:** `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll
 

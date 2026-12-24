@@ -6002,7 +6002,11 @@ function runOfCurve(at, steps = 48) {
   return run;
 }
 
-/** What a lapped plate is drawn with, unless a hull or one of its stations says otherwise. */
+/**
+ * What a lapped plate is drawn with, unless a hull or one of its stations says otherwise.
+ * SPEC: docs/asset-prompts-3d.md Block 2b, "The Directorate's lapped shells", whose table
+ * test/lapped.test.mjs holds to this one.
+ */
 export const LAPPED = {
   /** The half-beam a plate comes out from under the plate ahead at, of its lip's. */
   tuck: 0.66,

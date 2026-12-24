@@ -362,16 +362,16 @@ repairs show as older plate a step darker than newer.
 FACTION — Pelagia Commune: organic, curved, asymmetric in detail —
 silhouettes read as leaves, seed-pods and swimming things. Grown
 chitin-and-algae composite hull with growth rings and living bioluminescent
-veins; nothing is painted. Every body grows in dark bands, each climbing to a
-pale lip, under thin rings of bone; every fin is a veined leaf with a pale
-rim; matte all over, so nothing on it mirrors a light. Palette: algae teal
+veins; nothing is painted. Bodies grow in dark bands, each climbing to a pale
+lip; a growth ring is a thin line of bone, and a broad one a dark segment; a
+fin that lies flat is a veined leaf with a pale rim, and a blade on edge is
+all rim; matte all over, so nothing on it mirrors a light. Palette: algae teal
 #1FA67A, bioluminescent green #8FE36B, spore pale #E8F0A3, deep chlorophyll
-#0B241E, and bone #B9C7A6 for a ring, a rib, a rim or a seed. In plan, one
-smooth body, or buds with open stem between them, never a row of segments; a
-few large fins or leaves trailing aft with open water between them and the
-body; no bristled edge; symmetric as a fish is, paired fins at one station
-with one of the pair the larger, and a stem's leaves alternating a side at a
-time.
+#0B241E. In plan, one smooth body, or buds with open stem between them, never
+a row of segments; a few large fins or leaves trailing aft with open water
+between them and the body; no bristled edge; symmetric as a fish is, paired
+fins at one station with one of the pair the larger, and a stem's leaves
+alternating a side at a time.
 ```
 
 ```text
@@ -380,10 +380,11 @@ FACTION — Abyssal Directorate: spiked, insectoid, segmented crustacean forms
 with red photophore biolights in asymmetric deep-sea patterns. Palette:
 abyssal red #7A1B2E, bruise violet #2D1B3D, trench black #0A0710, biolight
 crimson #C2465E. In plan, overlapping curved shell segments with a waist
-between each, never boxes; paired claws, antennae or planted limbs reaching
-ahead of the head with open water between them, one claw the crusher and the
-larger; a rank of limbs down each flank, paired across the keel and standing
-at least 4 m clear; photophores unpaired.
+between each, never boxes; on a hull each plate laps the next, flaring to a
+pale lip, its after corners drawn out to points; paired claws, antennae or
+planted limbs reaching ahead of the head with open water between them, one
+claw the crusher and the larger; a rank of limbs down each flank, paired
+across the keel and standing at least 4 m clear; photophores unpaired.
 ```
 
 ```text
@@ -404,7 +405,7 @@ fork, a horn, a ring or a bar) beside its blade.
 Block 2's four values a navy are the brief. Counted the way
 `node tools/hull-models/finishes.mjs --hexes` counts them — every base colour and every
 emissive on a model named for a navy, as sRGB hex, the environment props aside — the
-approved models carry 49 distinct values between them, and 33 of those appear in no table
+approved models carry 51 distinct values between them, and 35 of those appear in no table
 in this repository; the other sixteen are Block 2's tokens, every one of which appears.
 That looks like a breach of gate 4 in [graphics-standards.md](graphics-standards.md) —
 "never introduce an unlisted hex value" — and it is not one. The reason is worth stating once, because it
@@ -1663,9 +1664,9 @@ accent running lights along the hull line.
 The Commune's Corvette carries its hardpoints in membrane
 ([#2033](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2033)). Its eleven torpedo seeds wore `spore_pod`, the navy's palest
 cladding, and on a lit sheet they outshone the seven running lights this block asks to be
-dim. Since [#2144](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2144) they wear `algae_membrane`, the fins' value: 0.36 in
+dim. From [#2144](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2144) until #2280 they wore `algae_membrane`, the fins' value: 0.36 in
 the chart's bake, a step over the sheath's 0.27, and in the conn view the hull's brightest
-finish, so the fins rise to the seeds' register. The Cruiser's seeds stay pale. The owner
+finish, so the fins rose to the seeds' register. The Cruiser's seeds stayed pale. The owner
 picked membrane on built sheets on 13 December 2026, over dark seeds and one pale seed a
 launcher, and accepted the pass the same day on the named GPU's frames, two hulls from
 450 m ([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-owners-calls-of-13-december)).
