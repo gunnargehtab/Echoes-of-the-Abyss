@@ -114,6 +114,9 @@ const TAP = { LEVEL: 0.35, CLOSE_S: 0.012 } as const;
 /** The thump's fundamental, Hz — §3's 40-90 Hz, Tier 1 and everything above it. */
 const TIER_HZ = { CONTACT: 55, BEARING: 72 } as const;
 
+/** §3's wait from one thump to the next, seconds: "irregular period 1.2-2.5 s". */
+const THUMP_WAIT = { LEAST_S: 1.2, MOST_S: 2.5 } as const;
+
 /** Built per context and cached; a wave is immutable and every voice wants it. */
 const THUMP_WAVE_BY_CONTEXT = new WeakMap<AudioContext, PeriodicWave>();
 
@@ -434,7 +437,8 @@ function periodAt(
   // wander alone moves an interval by twice what the slowing does, and half of
   // all fading trains did not sound as though they were slowing at all.
   if (timbre === null) {
-    return 1.85 + (draw() - 0.5) * 1.3 * freshness;
+    const { LEAST_S, MOST_S } = THUMP_WAIT;
+    return (LEAST_S + MOST_S) / 2 + (draw() - 0.5) * (MOST_S - LEAST_S) * freshness;
   }
   if (timbre.rateHz <= 0) return null;
   return (1 / timbre.rateHz) * (1 + (Math.sin(at * 3.7) * timbre.jitter) / 2);
@@ -530,6 +534,12 @@ export interface VoiceInputs {
   /** 0-1, where 1 is a fresh detection and 0 a fully decayed ghost. */
   freshness: number;
   /**
+   * Set only for a contact the server resolved and named as nothing, a mission's
+   * fixture: true while it is heard and false between strikes (§3, "Decay").
+   * Absent for everything else, which decays.
+   */
+  struck?: boolean;
+  /**
    * Seconds from now that this contact says it is news, on the one tick its
    * voice does (`contactMixer.ts`), and absent on every other.
    */
@@ -554,7 +564,9 @@ export function levelFor(inputs: Omit<VoiceInputs, 'bearing'>): number {
       ? 0.55
       : 0.25 + 0.6 / (1 + inputs.rangeM / FALLOFF_REFERENCE_M);
   const stands = inputs.known === true && inputs.forward !== true ? KNOWN_LEVEL : 1;
-  return byRange * voicingFor(inputs.biome).gain * inputs.freshness * stands;
+  // A fixture between strikes is not a sound going stale, it is one that has ended.
+  const heard = inputs.struck === false ? 0 : inputs.freshness;
+  return byRange * voicingFor(inputs.biome).gain * heard * stands;
 }
 
 /**
@@ -677,6 +689,9 @@ export class ContactVoice {
   private costs = 1;
   /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
   private placed = false;
+  /** When the last thump was placed, and whether a fixture has been let go since (§3, "Decay"). */
+  private thumpedAt = Number.NEGATIVE_INFINITY;
+  private letGo = false;
   /** Whether the next thump is the one that says the contact is news. */
   private accent = false;
   /** The delay the tap is set to, seconds, and the audio clock it may next be opened at. */
@@ -817,10 +832,11 @@ export class ContactVoice {
     // A refreshed contact snaps back; everything else eases. §3 makes the snap a
     // warning in its own right, so it must be audibly abrupt, and it is only one
     // if a contact that is merely further off than it was does not do it too.
-    const back = inputs.freshness > this.heard || inputs.breaksInS !== undefined;
+    const heard = inputs.struck === false ? 0 : inputs.freshness;
+    const back = heard > this.heard || inputs.breaksInS !== undefined;
     const ramp = back ? REFRESH_SNAP_S : 0.25;
     this.aim(this.out.gain, levelFor(inputs), now, ramp);
-    this.heard = inputs.freshness;
+    this.heard = heard;
     this.costs = inputs.known === true ? KNOWN_LEVEL : 1;
 
     // --- Timbre ------------------------------------------------------------
@@ -880,6 +896,7 @@ export class ContactVoice {
         this.noiseGain.gain.cancelScheduledValues(now);
         this.noiseGain.gain.setTargetAtTime(this.washRest, now, 0.3);
       }
+      this.followStrikes(inputs.struck, now);
       if (inputs.breaksInS !== undefined) {
         this.accent = inputs.accent === true;
         // News does not wait for the train to come round: whatever the voice had
@@ -890,8 +907,29 @@ export class ContactVoice {
     }
 
     this.tier = inputs.tier;
-    this.scheduleEvents(inputs, timbre, now);
+    if (inputs.struck !== false) this.scheduleEvents(inputs, timbre, now);
     this.placed = true;
+  }
+
+  /**
+   * Keep a fixture's train to the strikes the server reported — §3, "Decay".
+   *
+   * Let go, what is on the clock is taken back. Heard again, it thumps there and
+   * then: the train's own wait would put the thump anywhere in the next two and a
+   * half seconds, and a rhythm said late by a different amount each time is none.
+   *
+   * But never inside §3's shortest wait. A fixture at the edge of hearing comes and
+   * goes several times a second, and struck on each it would be a rattle.
+   */
+  private followStrikes(struck: boolean | undefined, now: number): void {
+    if (struck === false && !this.letGo) {
+      const owed = this.thumpedAt > now;
+      this.nextEventAt = owed ? this.thumpedAt : this.thumpedAt + THUMP_WAIT.LEAST_S;
+      if (this.placed) this.takeBack(now);
+    } else if (struck !== false && this.letGo) {
+      this.nextEventAt = Math.max(this.nextEventAt, now + this.turn * THUMP.SCATTER_S);
+    }
+    this.letGo = struck === false;
   }
 
   /** Unmake any thump still to come, and let one already sounding die from where it is. */
@@ -1056,6 +1094,7 @@ export class ContactVoice {
     const level = this.oscGain.gain;
     const peak = DRIVE_LEVEL.THUMP_PEAK * (this.accent ? DRIVE_LEVEL.NEWS : 1);
     this.accent = false;
+    this.thumpedAt = at;
     level.setTargetAtTime(peak, at, THUMP.RISE_S / 2);
     level.setTargetAtTime(this.oscBase, at + THUMP.RISE_S + THUMP.HOLD_S, THUMP.DECAY_S);
     this.osc.frequency.setValueAtTime(this.thumpHz * THUMP.SHARP, at);

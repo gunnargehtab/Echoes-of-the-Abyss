@@ -41,7 +41,7 @@ That bends the first law for a crowd, and this is how far. The fourth is heard a
 
 ## 3. Sonifying the Resolution Tiers
 
-Each tier gets a **voice** — a looping or one-shot sound bound to that contact, eight contacts at a time by §12's order, and kept through the 20 s ghost decay ([systems-echo.md](systems-echo.md) §4) unless something worth more wants it.
+Each tier gets a **voice** — a looping or one-shot sound bound to that contact, eight contacts at a time by §12's order, and kept through the 20 s ghost decay ([systems-echo.md](systems-echo.md) §4) unless something worth more wants it. A fixture's is let go sooner ("Decay", below).
 
 | Tier | Sound | Spatialisation | What it must never do |
 | --- | --- | --- | --- |
@@ -81,6 +81,10 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 ### Decay
 
 Ghost markers decay over 20 s. Their voices decay with them: level falls on the same curve as marker alpha, and the loop's period lengthens by up to 40% so a fading contact audibly slows rather than simply thinning. Contacts refreshed by a new detection snap back to full level in 80 ms — the return of a sound that was dying is itself a warning.
+
+**What the server names as nothing is let go between strikes** (#2236). A pump housing, a struck tap and a sounding are fixtures of a mission: at Tier 3 they resolve to no hull, no creature and no ordnance. Their rhythm is the news they carry, and the rhythm stopping is the warning ([mission-thin-water.md](mission-thin-water.md) §7). On the curve above, a machine heard for one second in five fell under 2 dB between strikes and took twenty seconds to go once it had stopped. So from Tier 3 up such a contact thumps when it is heard, goes on thumping at its tier's irregular wait for as long as it is, and falls silent within a second of the last snapshot that held it. The chart keeps its ghost for the 20 s as before, and the marker comes back to full on each strike. One at the edge of hearing, coming and going several times a second, still waits 1.2 s from one thump to the next, as any contact does. An arrival waiting its turn behind four or more others (§2) is let go unsaid if its strike has ended by then, and is heard on the next.
+
+Hulls and creatures keep the decay: theirs is a sound that was lost, and a fixture's is one that ended. Below Tier 3 nothing has been named, so a fixture there decays like anything else. The interval is the machine's own, sent by the server, and no mechanism of the mix (§8.1).
 
 **A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid, a vent working up and the score go with them. All four follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
 
@@ -772,7 +776,9 @@ it is on (§8), the timbre family of whatever the server said it **is** (§8, §
 family, or the ordnance family. The mix asks what a contact is rather than whose it is, and
 those six are the only answers it holds: a Tier-3 contact the server classified as none of
 them keeps the unidentifying thump of the tiers below, because a mix with no identity has
-nothing to say about identity.
+nothing to say about identity. Its timing is the exception: it sounds while it is heard and is
+let go between, where a contact with a name decays (§3, "Decay"). So the ear can tell a fixture
+from a hull at the tier where the server has said the contact is no hull.
 
 Nothing defaults. The lookup takes the identity and has no fallback branch, so a field added
 to a contact later cannot quietly become a navy — the wire rule (CLAUDE.md) applied one
@@ -982,8 +988,8 @@ gaps:
   read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
   now experiences without hearing.
 - **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
-  is roused (#2235), two missions' warnings of the room about to close (#2232), the beat of a
-  machine struck slower than a ghost fades (#2236), the bells and the held soundings (#2239).
+  is roused (#2235), two missions' warnings of the room about to close (#2232), the bells and the
+  held soundings (#2239).
 
 ---
 
