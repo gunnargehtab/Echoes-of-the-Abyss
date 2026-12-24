@@ -414,7 +414,7 @@ export const TRIM = {
   samples: 4,
   grain: 0,
   mirror: true,
-  untagged: ['resonance_crystal', 'crystal_seam_unlit', 'satin_crystal', 'satin_seam'],
+  untagged: ['resonance_crystal', 'crystal_seam_unlit', 'satin_crystal', 'satin_seam', 'satin_table'],
 };
 
 /**
@@ -464,8 +464,9 @@ export const SURFACE = {
  * The Order's facet rule and panel bands (docs/asset-prompts-3d.md Block 2c,
  * #919; `tools/hull-models/facets.mjs` is the measure). A mirror facet is a
  * plane wide enough to hold one specular, and the Order cuts it at three
- * metres: the Responsory's blade lathes ten facets of 2.8 m at 4.6 m of
- * radius, the Clarion's drive and emitter are cut at 2.8–3.1, and the median
+ * metres: the Responsory's blade lathed ten facets of 2.8 m at 4.6 m of
+ * radius until it was cut (#2273), the Clarion's drive and emitter are cut
+ * at 2.8–3.1, and the median
  * unlit part on an Order hull is 3.9 m on a side. Even counts only, so the
  * step is two: a regular polygon with an even count has a mirror line every
  * half facet, through opposite vertices and opposite edges alike, so laid on
@@ -5806,7 +5807,8 @@ export function groundBlade(root, name, mat, opts) {
   const corner = Math.cos(Math.PI / sides);
   const line = [...profile].sort((a, b) => a[0] - b[0]);
   const halfBeam = (x) => cutRead(line, x) * flat[1] * corner;
-  const depth = (x) => cutRead(line, x) * flat[0] * corner;
+  // `keel` is a hull's own keel line, `[x, depth]`, where the press's would not cover a part (#2273).
+  const depth = (x) => (opts.keel ? cutRead(opts.keel, x) : cutRead(line, x) * flat[0] * corner);
   const [steep, shallow] = rule.slope.map((deg) => Math.tan((deg * Math.PI) / 180));
   const inboard = rule.shoulder;
   const shoulderY = (x) => (1 - inboard) * halfBeam(x) * steep;
@@ -6638,7 +6640,9 @@ function cutWings(root, { alloy, crystal, seam }, opts) {
   // Handed the back (`on`), the root is carried in toward the keel until the
   // hull covers its whole end: a ground flank falls away where a pressed one
   // stood, and a root left on the old flank shows its closed end over the skin.
-  let blade = cutIt(null);
+  // `root` is a hull's own, a z: a root the skin covers by millimetres still shows its pale
+  // edge through it (the Reciter, #2273), and is carried further in than the cover asks.
+  let blade = cutIt(opts.root ?? null);
   if (opts.on) {
     const hidden = ({ rootEnd }) => {
       const along = (ring, skin, sgn) => {
@@ -6653,7 +6657,7 @@ function cutWings(root, { alloy, crystal, seam }, opts) {
       return along(rootEnd.over, opts.on.height, 1) ?? along(rootEnd.under, opts.on.belly, -1);
     };
     let shows = hidden(blade);
-    const start = Math.min(...byBeam.slice(2).map(([, z]) => Math.abs(z)));
+    const start = opts.root ?? Math.min(...byBeam.slice(2).map(([, z]) => Math.abs(z)));
     for (let z = start; shows && z > 0.05; z -= 0.05) {
       blade = cutIt(z - 0.05);
       shows = hidden(blade) && { at: hidden(blade), z: z - 0.05 };
