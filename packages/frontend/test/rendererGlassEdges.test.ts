@@ -1264,7 +1264,9 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
               assert.ok(line(world).length > 0, `${at}: the line stands with the ladder`);
               const end = reach(world);
               const capsule = chart.hintCapsule;
-              const clearOfHint = capsule === null || end + 8 <= capsule.x;
+              // A prompt a narrow window wraps stands on the words' rows (§2, #2219).
+              const wraps = chart.selectionLabel.text.includes('\n');
+              const clearOfHint = capsule === null ? !wraps : end + 8 <= capsule.x;
               const clearOfLog = !log || end + 8 <= panel.x / scale;
               const onScreen = end + 8 <= width / scale;
               // Given up for one of those and for nothing else.
