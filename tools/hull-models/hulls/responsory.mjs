@@ -64,7 +64,38 @@
  * - 55 parts, 1,744 triangles, six finishes. No lamp moved, and none shows
  *   less from above, near, low or abeam. The crown turns 25.0° to 29.6°,
  *   under 26.5° only on the stern's last run; the shoulder 52.2° to 54.7°.
- *   The rings and cradles touch only each other, as before (#2314).
+ *   The rings and cradles touched only each other, as before, until #2314
+ *   (ARMS).
+ *
+ * ARMS (#2314). Each cradle was a box placed by its own numbers. Its inboard
+ * face is at z 7.11 and the chine at 4.53 on the ring's station, so 2.58 m
+ * of open water lay between, and the ten ring parts met only each other.
+ * `ring_arm_s` and `ring_arm_p` bear the cradles now (`resonatorRing`'s
+ * `arm`): each a blade in the wings' own section on a plane at y 2.8, a
+ * knife edge fore and aft, alloy as the body is. The block has it since:
+ * "Each cradle is borne on the end of a short blade ground out of the
+ * flank, a knife edge fore and aft, its root under the hull's skin as a
+ * wing's is."
+ *
+ * - Its plan narrows about the ring's station, x 1: 7.0 m long at the chine
+ *   and 5.74 m at the cradle's face. It is 0.84 m thick at the chine and
+ *   0.69 m at the face.
+ * - The root is carried in to z 1.5, where the roof covers its ridge by
+ *   0.10 m, and stands 0.45 m off the spine's channel. The arm shows over
+ *   the roof from z 1.96 out, its ridge 0.35 m over the shoulder at x 1.5.
+ *   Its edges leave the flank at x -2.74 and 4.77, the fore one 1.08 m abaft
+ *   the seam's band at 6.
+ * - The far end stands 0.30 m inside the cradle's inboard face. At that
+ *   face the arm runs from y 2.59 to 3.27, in a box of 2.55 to 4.05, and at
+ *   the lip's inboard edge its top is 0.61 m under the lip.
+ * - `contacts.mjs` lists each arm with `blade_hull` and its `ring_cradle`,
+ *   and with nothing else. 55 parts and 1,744 triangles become 57 and
+ *   1,776; `diff.mjs` against the file as #2273 left it lists the two arms
+ *   added and no movement.
+ * - The outline is what it was, 32 points: a ring is the widest thing at
+ *   every station an arm crosses. The maps gain 14.8 m² of plan a side
+ *   between the chine and the lip. So raw E is 22.13 where it was 22.56, and
+ *   the bake's gain ×0.139 where ×0.137, with no lamp touched.
  *
  * Two things changed in #645 (off #540 Phase 6), and both are lights the
  * built model of #531 carried sealed inside opaque parts — the emitter core
@@ -177,7 +208,7 @@
  * band, 120 on two, 40 on four, 140 on eight, 138 vertices split, no
  * triangle moved — and tags the alloy and the indigo for it (`satin_alloy`
  * and `satin_indigo` since #2255, with 624 faces flat and 564 unrolled;
- * 1,320 and 424 since #2273).
+ * 1,320 and 424 since #2273, and 1,352 flat with #2314's arms).
  * The crystal is laid out and left bare (the table's `untagged`):
  * the lip, the ring crystals, the drive ring, the stones and their tables,
  * the edge stones and the emitter are violet stone, not panelling, and the
@@ -283,6 +314,16 @@ const NAV = {
   seat: 0.45,
 };
 
+/**
+ * The arm under each ring's cradle (ARMS, the header; #2314). `chord` is its
+ * length at the chine and at its far end, 0.3 m inside the cradle. The plane
+ * and the rise keep that end inside the cradle's box, whose floor is at
+ * y 2.55, and the ridge low on the roof. `root` carries it in until the roof
+ * covers it by 0.10 m: the builder's own root stops where the skin first
+ * covers the ridge, level with it.
+ */
+const ARM = { chord: [7.0, 5.6], y: 2.8, root: 1.5, ground: { rise: 0.085 } };
+
 /** The section (the header): a short flank at 70° under a roof at `CUT`'s 15°. */
 const SECTION = { slope: [70, 15], shoulder: 0.75 };
 
@@ -359,11 +400,19 @@ add(
 );
 
 // The resonator shoulders — the one thing a Clarion does not have. Cold at
-// rest, as the block has them (the header).
+// rest, as the block has them, and each cradle borne on an arm out of the
+// flank (ARMS, the header).
 hadron.resonatorRing(
   root,
   { shadow, alloy, crystal },
-  { x: 1, y: 5.2, z: 13.5, r: 5.8, cant: 0.42 }
+  {
+    x: 1,
+    y: 5.2,
+    z: 13.5,
+    r: 5.8,
+    cant: 0.42,
+    arm: { on: back, ...ARM },
+  }
 );
 
 // Beam is wing, as it is on every Order hull: the plan the wing always had,

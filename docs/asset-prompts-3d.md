@@ -778,6 +778,11 @@ Cantus, the Antiphon, the Offertory and the Chorister since
   the wing's own edges until the hull covers its whole end, and refuses a wing no root covers. A
   root the skin covers by millimetres shows its pale edge through it, so a hull may name one
   further in (`root`), as the Reciter does. The Clarion's roots were buried as drawn.
+- **A ring's cradle is borne on an arm**
+  ([#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314)). Handed `arm`,
+  `resonatorRing` draws a ground blade from the chine to 0.3 m inside the cradle, in the wings'
+  section and rooted as a wing is. It refuses a cradle the flank already bears, one with under
+  0.5 m of water to cross, and an arm whose end the cradle does not cover.
 - **A wing whose two edges never meet** names the point its lines run to (`ground.apex`). The
   Responsory's canard runs to its fore tip, so all three of its free edges are knives.
 - **A lamp on a ground wing lies on a level seat** in the finish the hull names (`lamp.seat`), its
@@ -4563,8 +4568,10 @@ hull's — a fine bow array, a hull that narrows to almost nothing at the
 transom — broken amidships by a pair of resonator shoulders, one each side,
 tuned bronze rings standing proud of the spine in a shallow cradle and
 canted outward, listening across the beam where the cone hears nothing.
-They are the hull's argument and must read at distance as the one thing a
-Clarion does not have. Its back is a ridge: a short steep flank a side
+Each cradle is borne on the end of a short blade ground out of the flank,
+a knife edge fore and aft, its root under the hull's skin as a wing's is.
+The rings are the hull's argument and must read at distance as the one thing
+a Clarion does not have. Its back is a ridge: a short steep flank a side
 rises from the chine to a shoulder, and a wide shallow facet runs on to a
 crown on the keel line. Three cut crystal stones of 5, 7 and 9 m stand along
 the crown from the fin to the rings, in a channel of shadow indigo: the
