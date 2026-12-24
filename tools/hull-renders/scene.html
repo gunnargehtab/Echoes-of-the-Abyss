@@ -296,10 +296,12 @@
           // hull would compete with the lamps, which are the only things in
           // this style allowed to carry colour as information.
           //
-          // A finish under a sheet of coats is mixed at a level of its own, 0.07
-          // to 0.24, so a tenth of it lands on the same band, plate by plate. Its
-          // hues are the game's: the paint and the rust are what was picked.
-          if (m.userData.coats) m.color.setScalar(0.1);
+          // A finish under a sheet of coats is mixed whole, at levels already in
+          // the order the game draws them (#2296), so it takes one factor and
+          // keeps its hues: the paint and the rust are the look. Rust and amber
+          // plate give little back to a blue key, so at the band's own level the
+          // hulls went black, and 0.45 is where the five read as they did.
+          if (m.userData.coats) m.color.setScalar(0.45);
           else if (m.color) {
             const hsl = { h: 0, s: 0, l: 0 };
             m.color.getHSL(hsl);

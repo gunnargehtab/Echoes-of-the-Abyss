@@ -488,7 +488,9 @@ touches it. Its base is recoloured as cladding is, and one base sits between the
 numbers: the Veil's `spore_haze` at 0.618, a haze at 0.16 opacity with nothing under it,
 wears 0.61.
 
-Both renderers read the share off the finish. The mesh takes it off the material. The
+Both renderers read the share off the finish. The mesh takes it off the material, but for the
+Consortium's four under its coats, which are mixed
+([in development](#the-consortiums-hull-finish--in-development-2296)). The
 chart's sprite takes each pixel's off the **finish map**, which the map bake draws beside the
 albedo: every material's base colour, without the navy's trim sheet. The sprite's value is
 still the albedo's, so a sheet's plates and seams read on it and leave its ink where the
@@ -717,7 +719,7 @@ No finish has metal in it now but the fitted steel (`tools/hull-models/factions/
   it takes no lift and stands on the register, at 0.16. At 0.332 saturation it wears 0.45 of the
   ink. The spore pale it replaces was drawn at 0.24.
 - **A skin stands over the register by what its sheet takes.** The navy's trim sheet draws growth
-  zones, which are mostly shade: its mean is 0.361 where the other navies' are 0.857 and up
+  zones, which are mostly shade: its mean is 0.361 where the Directorate's is 0.938
   ([UV layout and trim sheets](art-direction.md#uv-layout-and-trim-sheets--spec)). So a finish
   under it draws at 1.9 times its place, and a lip stands over the ink where a groove falls under.
 - **What was pale by finish alone went dark,** so that on a hull pale means a ring, a rib, a rim or
@@ -761,6 +763,86 @@ call, and the acceptance settles them:
   outshone its running lights. In bone they draw at two thirds of what that did, and matte.
 - **Block 2** gives the navy's skin as `#0B241E`, near black. A hull's skin is authored paler, and
   its sheet takes it back down.
+
+### The Consortium's hull finish — in development (#2296)
+
+*In development
+([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)). On 24 December
+2026 the owner picked this navy's target from three mock-ups: working yellow, on all twenty hulls
+and the eight yards in one step ([issue-2296](screenshots/issue-2296/README.md)). No frame
+of it is accepted, every number is TUNABLE, and the blocks in this file keep the words they had
+until the owner accepts one.*
+
+Two finishes are 65 % of a Consortium hull seen from above, black plate and old oxide, and the
+recolour drew both as one dark brown. It sets a finish by its rank on its model, and both sat on
+the floor. No plate stood more than 12 % off the next. So the rust, the old plate and the asset
+numbers [factions.md](factions.md) writes could not be seen from any camera.
+
+The four finishes keep their hexes and are matte now (`tools/hull-models/factions/bathyarch.mjs`):
+
+| Finish | Metalness, roughness | What wears it |
+| --- | --- | --- |
+| `iron_grey` | 0.12, 0.86 | Pale steel plate, sails, fins and fittings |
+| `hull_black` | 0.12, 0.86 | A pressure hull's plate |
+| `oxide_rust` | 0.05, 0.92 | Old plate, frames and straps |
+| `hazard_amber` | 0.12, 0.86 | Paint: the gear a model works with, and its hazard strips |
+| `amber_lamp_unlit` | 0, 0.9 | A lamp the block lights in a later band, dark until then |
+
+- **Nothing mirrors a light, from any side.** That is what sets the roughness. The Furnace's unlit
+  burners were glass at 0.4, and showed three white lamps on its rails where no lamp is.
+- **A finish is mixed from coats, not ranked** ([The Consortium's
+  coats](art-direction.md#the-consortiums-coats)). The navy's sheet says how much light a plate
+  keeps, how far it has rusted and where its paint has worn off, and the client mixes each of the
+  four from that (`packages/frontend/src/game/coats.ts`). So each has a brightness of its own, the
+  same on every model, and `claddingInk.ts` reads none of them. The chart still does, off the
+  hexes, so a sprite keeps its one ink and takes the plate's light from the sheet.
+- **Rust is a second ink**, `#9F5914`, the one hue on a hull that is not its navy's primary
+  ([graphics-standards.md](graphics-standards.md) gate 4). It stands 43 dE from the nearest ink of
+  another navy and 23.5 from the nearest light of the world, the vents' ember. Under each
+  colour-vision palette it would fall on an ink of the Directorate's, so there the plate rusts in a
+  darker shade of the primary (`palette.test.ts`).
+- **What lifts, digs, opens or fires is painted.** Cranes and gantries, the Harvester's arms and
+  buckets, doors and their locks, gun barrels, legs that walk. Each script names its own
+  (`workingYellow`). The paint is chipped to the steel along its edges.
+- **A hazard strip wears bars.** A part in `hazard_amber` that is not gear warns of something, and
+  is paint in slanting bars with bare steel between them, 2.4 m a pair.
+- **A number on every model** (`assetNumber`), stencilled on its back and, on a hull, on both
+  flanks. A hull's is its length in metres, near enough, and a yard's its length in tens of them,
+  and no two are alike. It is cut into the plate it stands on, so it adds no part and no draw. A
+  yard's is on top alone, where a player sees it.
+- **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
+  hue, so it is held under a lamp at rest. It does not dim when a ship goes silent, and a lamp
+  does: a hull that rests over SIG 22 dims its lamps below its paint, as it dims them below its
+  plate today.
+- **At High the plate is dented and its edges are worn to the metal**
+  ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
+- **No two finishes share a plane the camera can see**
+  ([#2251](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2251);
+  `coplanar.test.mjs`). Seven models had some, 1,922 m² in all, most of it the Slipway's gantry
+  legs in its halls' walls and the Foundry's aprons under its bay walls. Each pair is parted
+  inside the outline.
+
+What stands under the coats, in linear light at full:
+
+| What | `TRIM_SHEET.COATS.bathyarch` | Value |
+| --- | --- | --- |
+| Bare steel, and the share of the navy's ink it wears | `FINISH.iron_grey` `LEVEL`, `INK` | 0.2, 0.45 |
+| Black plate, the same | `FINISH.hull_black` `LEVEL`, `INK` | 0.072, 0.45 |
+| Old oxide, the same, and the share of rust it wears for good | `FINISH.oxide_rust` `LEVEL`, `INK`, `STAIN` | 0.07, 0.18, 0.47 |
+| The steel under the paint | `FINISH.hazard_amber` `LEVEL`, `INK` | 0.2, 0.45 |
+| Fresh paint | `PAINT` | 0.24 |
+| Rust, whole | `RUST` | 0.145 |
+| The black panel a number stands on where its plate is pale | `PANEL` | 0.047 |
+| Rust along the lip of a chip, where half the paint is left | `LIP` | 0.48 |
+
+What it departs from in this file. The owner picked the target with the first said on the call,
+and the acceptance settles them:
+
+- **One ink a navy.** Rust is a second.
+- **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
+  ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
+- **The register.** The other three navies' brightest finish stands at 0.16. The Consortium's steel
+  is 0.2 where it is new, and averages 0.14 over the sheet with its age, its seams and its rust.
 
 ### What the approved models derived
 

@@ -345,6 +345,17 @@ attached at load that multiplies the recoloured ink, so it carries where a plate
 nothing of what colour it is; a sheet with a hue in it would reach a pixel, and is refused
 for the reason a hex is.
 
+**One navy's plate wears a second ink, and it is rust.** *In development
+([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)): the owner picked the
+look on 24 December 2026, on a call that said it moves this rule.* The Consortium's sheet is
+[coats](art-direction.md#the-consortiums-coats): three shares a texel and still no hue, the light
+a plate keeps, how far it has rusted and where its paint has worn off. The client mixes the
+navy's four finishes from them in its palette's inks, the primary and `rust`. That ink is an entry
+of the palette like the primary, and never the sheet's. It names no navy, so it stands 40 ΔE clear
+of every other navy's inks and 15 clear of every world light. A palette with no room for it holds
+none, and there the plate rusts in its primary (`packages/frontend/test/palette.test.ts`). A bare
+edge at High shows the grey of the metal, which has no hue.
+
 ### 5. The Asymmetric Fidelity Law is a rendering gate
 
 The player's own force renders at full fidelity. The enemy renders **only at the fidelity
@@ -792,6 +803,9 @@ the same and no more, once a **navy** rather than once a model: 512², or as man
 another shape as the Commune's 256 × 1,024 are, and 1.33 MiB for each navy with a sheet whose
 models have loaded, resident for the page's lifetime and shared by
 every laid-out material of that navy, and nothing for a model whose script passes no `trim`.
+The Consortium's coats take more (#2296, in development): one texture a finish, four at
+512 × 1,024 and **10.67 MiB**, mixed on the CPU at load from one file. One texture mixed in the
+shader would be 2.67, and would patch the program Low draws with.
 Nor are the vignette and the sway
 ([#1003](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1003)): the browser
 composites the one, and the other moves a camera the frame already draws through.
@@ -826,6 +840,10 @@ triangle, and on the named GPU they cost nothing that shows over the runs' sprea
 The Commune's finish, hulls and yards (#2280, in development), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
 ([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
+
+The Consortium's surface (#2296, in development) is one image at 512² for its four finishes,
+**1.33 MiB**, at the same three taps. Its worn edge is the Knights' line with a noise over it: the
+same four distances a vertex, and two sums of noise a fragment. Its cost is owed on the named GPU.
 
 An own hull's searchlight
 ([art-direction.md](art-direction.md#an-own-hulls-searchlight)) adds no pass, target or

@@ -122,7 +122,8 @@ detail and seated stones — SPEC". Its rules hold for any cosmetic on that mate
   material for its navy's sheet, one grey PNG a navy in `src/assets/trim/` that
   `trimSheets.ts` attaches as `map` at load, multiplying the recoloured ink and never
   reaching `emissive` (#1005, the Bulwark first). `node tools/render-stack/audit.mjs`
-  counts what the library carries.
+  counts what the library carries. The Consortium's sheet is three shares and no colour
+  (#2296): `coats.ts` mixes each finish's `map` from it, in the palette's inks.
 - **A relief that must tile both ways needs no layout.** At High a navy material's
   surface (`navySurface.ts`, #1811) is read by a fragment's place on the model in metres,
   on three planes, from one slope-and-height image a material that
