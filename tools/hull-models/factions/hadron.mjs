@@ -6622,3 +6622,28 @@ function cutFinAndKeel(root, alloy, { fin, keel = null, t, on: back, cut: own = 
   stand('dorsal_fin', fin, back.height, 1);
   if (keel) stand('keel', keel, back.belly, -1);
 }
+
+/**
+ * The cut's metres for a hull of another size (#2273). `CUT`'s were picked on
+ * the Clarion's 90 m, and on a craft of 22 m a setting 0.4 m out round its
+ * stone is wider than the stone. So each is taken at the hull's share of that
+ * length, and none under `floor`: a stand-off thinner than 3 cm is two
+ * finishes in one plane to a camera 250 m off, whatever the hull's size
+ * (`REBATE_M`, #2251). Shares and angles are not metres and are not here.
+ *
+ * Returns what each builder takes, by the option it takes it in: `sink` for
+ * `finAndKeel`'s `cut`, `spine` for `spine`'s `cut`, `stone` for its `stone`,
+ * and `tip` and `lead` for `wings`.
+ */
+export function cutScaled(lengthM, { of = 90, floor = REBATE_M } = {}) {
+  const m = (v) => Math.min(v, Math.max(floor, (v * lengthM) / of));
+  const pick = (from, names) => Object.fromEntries(names.map((k) => [k, m(from[k])]));
+  const sink = m(CUT.sink);
+  return {
+    sink,
+    spine: { ...pick(CUT.spine, ['proud', 'neck']), sink },
+    stone: pick(CUT.stone, ['margin', 'seat', 'lean', 'least', 'lift', 'bed', 'step']),
+    tip: pick(CUT.tip, ['low', 'cover', 'crest']),
+    lead: pick(CUT.lead, ['proud', 'edge']),
+  };
+}

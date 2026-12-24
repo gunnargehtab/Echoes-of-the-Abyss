@@ -721,6 +721,10 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
   tip's ends. One along the leading edge is a sheath over the grind, in its own finish.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
+- **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
+  `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off
+  that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m
+  round its stone. Shares and angles do not scale.
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
   lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
   sweep, the fin and the keel; the Clarion's fin passes its own, a lean of 0.40 and a tip chord
@@ -3334,14 +3338,16 @@ by nobody, crewed by nobody, and launched only at what its carrier faces
 class's +10 discharge; 45 at 500 m on a 2.6 s cycle; 150 hull; 80 m/s; PR 2
 and no depth drive). A dagger in plan, bilaterally symmetric: a point, a
 blade, a guard and a grip. The point is the emitter crystal, standing on
-the blade's nose as the bow. The blade is a faceted spar drawn to it along
-straight flanks from the guard, a shadow indigo ridge down its back with a
-crystal fuller let into the ridge. The guard is two swept alloy bars,
-crystal-edged, their leading edges at 45° to the keel — the Lance's
-crossguard at a fifth of its span — each drawn to a point, and the widest
-thing on the craft. The grip is the same spar drawn in behind the guard to
-the drive prism, whose base is the flat stern and a hand wider than the
-grip, with a small dorsal fin over it and a keel blade under the guard. No
+the blade's nose as the bow. The blade is a spar drawn to it along straight
+flanks from the guard, with a ridge down its back, two facets a side from a
+knife chine, and three pointed crystal stones set along the ridge in shadow
+indigo, each longer than the one astern of it. The guard is two swept alloy
+bars, each ground from a ridge to its leading edge and crystal-edged, those
+edges at 45° to the keel — the Lance's crossguard at a fifth of its span —
+each drawn to a point, and the widest thing on the craft. The grip is the
+same spar drawn in behind the guard to the drive prism, whose base is the
+flat stern and a hand wider than the grip, with a small raked dorsal fin
+over it and a raked keel blade under the guard. No
 canopy, no hatch, no ports, no marks: nothing on it a crew would need. Its
 plan is the Offertory's cradle exactly, less a hand's clearance all round.
 Dim at rest but for the emitter crystal at the point; under way, sustained

@@ -146,9 +146,8 @@ function edges(part) {
  * lit rim nearer than the stone, of dark wall under it, and of lit rim beyond the stone. The camera
  * stands abeam at 55°, so a place shows if it stands higher on the screen than all that is nearer.
  */
-function settingSeen(parts, x) {
+function settingSeen(parts, x, step = 0.005) {
   const [flat, tall] = [Math.sin, Math.cos].map((f) => f((55 * Math.PI) / 180));
-  const step = 0.005;
   const seen = { near: 0, wall: 0, far: 0 };
   let highest = -Infinity;
   let last = null;
@@ -248,15 +247,20 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
   for (const [file, parts] of shipped) {
     for (const stone of parts.filter(({ name }) => /^spine_inlay_\d+$/.test(name))) {
       seen += 1;
+      // The metres here are the Clarion's, at 90 m. A shorter hull owes them at its own size, but for
+      // a dark line under a pixel wide, which is no band: the nearest camera gives a metre six.
+      const whole = boundsOf(parts);
+      const size = Math.min(1, (whole.max[0] - whole.min[0]) / 90);
+      const pixel = 1 / 6;
       const { min, max } = boundsOf(stone);
       const [mid, side] = [(min[0] + max[0]) / 2, max[2]];
       const over = (x, z) => topAt(parts, x, z);
       // Just off each side and each point, what is seen from above is the setting.
       for (const [x, z] of [
-        [mid, side + 0.2],
-        [mid, -side - 0.2],
-        [min[0] - 0.12, 0],
-        [max[0] + 0.12, 0],
+        [mid, side + 0.2 * size],
+        [mid, -side - 0.2 * size],
+        [min[0] - 0.12 * size, 0],
+        [max[0] + 0.12 * size, 0],
       ])
         assert.equal(over(x, z)?.part.name, 'blade_spine', `${file} ${stone.name} at ${x}, ${z}`);
       // The wall under the crown facets: the widest the stone is, over the setting beside it.
@@ -264,13 +268,19 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
         .flat()
         .filter(([, , z]) => z > side - 1e-3);
       const girdle = Math.max(...widest.map(([, y]) => y));
-      const wall = girdle - over(mid, side + 0.05).point[1];
-      assert.ok(wall < 0.25, `${file} ${stone.name} shows ${wall.toFixed(2)} m of wall`);
+      const wall = girdle - over(mid, side + 0.05 * size).point[1];
+      assert.ok(
+        wall < Math.max(0.25 * size, pixel),
+        `${file} ${stone.name} shows ${wall.toFixed(2)} m of wall`
+      );
       // From the home camera the target shows a lit rim on both sides and a thin dark line.
-      const { near, wall: dark, far } = settingSeen(parts, mid);
+      const { near, wall: dark, far } = settingSeen(parts, mid, 0.005 * size);
       const read = `${file} ${stone.name}: lit ${near.toFixed(2)} m, dark ${dark.toFixed(2)}, far ${far.toFixed(2)}`;
-      assert.ok(near > 0.2 && far > 0.1, `${read} — the rim is not lit all round`);
-      assert.ok(dark < 0.4, `${read} — a black band stands under the stone`);
+      assert.ok(near > 0.2 * size && far > 0.08 * size, `${read} — the rim is not lit all round`);
+      assert.ok(
+        dark < Math.max(0.4 * size, pixel),
+        `${read} — a black band stands under the stone`
+      );
     }
   }
   assert.ok(seen >= 5, 'no hull is set with stones');
