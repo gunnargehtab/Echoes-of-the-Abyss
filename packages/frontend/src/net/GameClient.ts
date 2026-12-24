@@ -682,9 +682,10 @@ export class GameClient {
       }
       // Still nothing: let go of the socket, by the door the SDK uses itself
       // when the browser goes offline. It announces the drop at once and
-      // starts its retries, and the server hands the seat over even while it
-      // believes in the old socket. Waiting on the old one instead could be
-      // for ever, under an overlay with no way out.
+      // starts its retries. The server holds a retry until it has let go of
+      // the old socket too, which `STALL_DROP_S` waits for. Waiting on the
+      // old one here instead could be for ever, under an overlay with no way
+      // out.
       if (this.silentS >= LIFECYCLE.STALL_DROP_S) {
         room.connection.close(CloseCode.MAY_TRY_RECONNECT);
       }

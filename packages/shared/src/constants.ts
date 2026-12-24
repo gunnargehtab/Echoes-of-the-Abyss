@@ -2423,8 +2423,10 @@ export const LIFECYCLE = {
    *
    * Over the notice, so a link that was only slow keeps its socket. Over the
    * SDK's five-second minimum uptime too, under which it gives the seat up
-   * instead of retrying. And far inside the grace above, which the server may
-   * have started already: it hangs up on a client that misses its pings.
+   * instead of retrying. And over the six to nine seconds the server's own
+   * pings take to end a socket that does not answer (every 3 s, two missed):
+   * until then it still seats the old one and holds a retry waiting. That is
+   * also when the grace above starts, so this stays far inside it.
    */
   STALL_DROP_S: 10,
   /**
