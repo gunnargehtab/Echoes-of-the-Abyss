@@ -173,6 +173,9 @@ import {
 } from '../src/game/uiScale.ts';
 import { clipSegment } from '../src/game/rimClip.ts';
 import { HULL_LENGTH_M } from '../src/game/silhouettes.ts';
+import { Match } from '../../backend/src/sim/match.ts';
+import { missionMapById } from '../../backend/src/sim/maps/index.ts';
+import { missionById } from '../../backend/src/sim/missions/index.ts';
 import type { RosterBatches } from '../src/game/rosterBatches.ts';
 import { buildTemplate, instantiate } from '../src/game/rosterModels.ts';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -12653,14 +12656,92 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     }
   });
 
+  /**
+   * #2218. A mission's weapons-cold hull has no countermeasure suite, so the
+   * server drops its decoy and its mine without a word, and by class it reads
+   * as armed. Held against the real match: each key is lit exactly where the
+   * server takes its order, in a fleet that is all cold and in one that is not.
+   */
+  it('greys DECOY and MINE for a mission’s weapons-cold hulls, and says why', async () => {
+    for (const id of ['ledger-exposure', 'seeding-thin-water']) {
+      const mission = missionById(id)!;
+      const match = new Match(missionMapById(mission.mapId)!, { mission, fauna: false, seed: 7 });
+      let own: EchoSnapshot | undefined;
+      while (own === undefined) own = match.update(1000 / SIM.TICK_HZ)?.get(mission.playerSlot);
+      const guns = own.units.filter((unit) => statsFor(unit.kind).attackDamage > 0);
+      const world = await squad([], WIDE);
+      try {
+        world.chart.applySnapshot({ ...cannedSnapshot(302), units: own.units });
+        const select = (units: OwnUnit[]) => {
+          const chart = world.chart as unknown as {
+            selected: Set<number>;
+            onSelectionChanged(): void;
+          };
+          chart.selected.clear();
+          for (const unit of units) chart.selected.add(unit.id);
+          chart.onSelectionChanged();
+          world.frame(1);
+        };
+        const taken: OwnUnit[] = [];
+        const dropped: OwnUnit[] = [];
+        for (const unit of guns) {
+          select([unit]);
+          for (const [label, code, order, served] of [
+            [
+              'DECOY',
+              'KeyN',
+              'onDeployNoisemaker',
+              match.deployNoisemaker(mission.playerSlot, unit.id),
+            ],
+            ['MINE', 'KeyM', 'onLayMine', match.layMine(mission.playerSlot, unit.id)],
+          ] as const) {
+            const where = `${id}, ${unit.id}: ${label}`;
+            const { cell } = key(world, label);
+            assert.equal(cell.enabled, served !== 0, `${where} is lit where the server drops it`);
+            world.log.calls.length = 0;
+            dispatchWindow('keydown', { code });
+            dispatchWindow('keyup', { code });
+            world.frame(1);
+            assert.equal(world.log.first(order) !== undefined, served !== 0, where);
+            if (served === 0) {
+              const why = `${label}: no hull selected is armed in this mission`;
+              assert.equal(cell.refusal, why);
+              assert.equal(chartOf(world).hintEntry().text, why, 'and the key says why');
+            }
+            if (label === 'DECOY') (served === 0 ? dropped : taken).push(unit);
+          }
+        }
+        assert.ok(dropped.length > 0, `${id} seats a cold hull`);
+        if (id === 'ledger-exposure') {
+          assert.equal(taken.length, 0, 'and no other kind');
+          continue;
+        }
+        // Armed and cold together: lit, and only the hull with a suite is sent.
+        assert.ok(taken.length > 0, `${id} seats an armed hull`);
+        select([dropped[0]!, taken[0]!]);
+        assert.equal(key(world, 'DECOY').cell.enabled, true);
+        assert.equal(key(world, 'MINE').cell.enabled, true);
+        world.log.calls.length = 0;
+        dispatchWindow('keydown', { code: 'KeyN' });
+        dispatchWindow('keyup', { code: 'KeyN' });
+        assert.deepEqual(world.log.first('onDeployNoisemaker')?.[0], [taken[0]!.id]);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('stands MINE’s refusal whole, at 100% and 200% on the narrowest window', async () => {
     // A refusal is never shortened (§2), and MINE's ends on the remedy. Read off
     // the drawn line, since what is cut there is whole in `hintEntry`.
     const empty = (unit: OwnUnit): OwnUnit =>
       unit.id === 11 ? { ...unit, kind: UnitKind.Spinner, mines: 0 } : unit;
+    const cold = (unit: OwnUnit): OwnUnit =>
+      unit.id === 11 ? { ...unit, weaponsCold: true } : unit;
     for (const scale of [1, 2]) {
       for (const [id, patch] of [
         [11, empty],
+        [11, cold],
         [13, (unit: OwnUnit) => unit],
       ] as const) {
         const world = await squad([id], 1280, patch, Faction.Pelagia);

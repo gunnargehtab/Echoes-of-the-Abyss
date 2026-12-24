@@ -5,10 +5,8 @@ All twenty hulls of the navy and its eight yards in one finish, built to
 ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280); the rule is in
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--in-development-2280)).
 
-**The frames offered for acceptance are the GTX 1070's, and they are owed.**
-[run.sh](gpu/run.sh) takes them in one command, and
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) lists the run. A
-software rasteriser drew every frame here (SwiftShader, the live client): those guided the build.
+**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
 
 Both sides of each pair stand on `main` at `b06e551a3`, so only the Commune differs.
 
@@ -155,17 +153,69 @@ The rest, each by the script named:
   twenty-eight models are 5.41 MB from 4.15 (1.62 from 1.27 gzipped), and the chart's maps of them
   2.89 MB from 1.60, because their albedo carries the zones. The Consortium's are 2.24 MB.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080: `main` just before the finish, `b06e551a3`,
+against its merge, `0222d3dc8`. [run.sh](gpu/run.sh) takes every drive below.
+
+![The Corvette at the target's camera: the target, and the built hull on the GPU](gpu/target-beside-built.jpg)
+
+![The Bastion and the Foundry at theirs: the target, and the built yards on the GPU](gpu/yards-beside-target.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg) | All twenty from above at High, before on the left |
+| [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | The same at Low |
+| [`gpu/yards-high.jpg`](gpu/yards-high.jpg) | The eight yards at High |
+| [`gpu/yards-low.jpg`](gpu/yards-low.jpg) | The same at Low |
+| [`gpu/astern.jpg`](gpu/astern.jpg) | The Turret, the Spore Veil and the Vent Tap from astern |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Corvette low off the bow, side-on, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/closer.jpg`](gpu/closer.jpg) | The Verger, the Corvette, the Spinner and the Drifter at three times the size |
+| [`gpu/quiet.jpg`](gpu/quiet.jpg) | A Light Scout and a Corvette at rest, pinging beside silent, and both quiet |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Cruiser, the Spinner, the Sower and the Drifter, 240 stills at 60 a second |
+
+- **The build holds to both targets**, but for what is listed [above](#beside-the-target).
+- **From astern the rosettes read as cut wood.** They are ragged knots on the ends of the pods,
+  the strongest on the Turret's head and mound, then the Spore Veil's near pod and the Vent Tap's
+  four. No playing camera starts there, but one can be turned to it.
+- **No dotted line runs on past a ring** on the Verger, the Spinner, the Corvette, the Drifter or
+  the Acolyte, from above at 250 m. None does on the Drifter from the clip's other angles.
+- **The veins do not shimmer from afar.** Under a camera that slides a quarter of a pixel a still
+  ([far.mjs](gpu/far.mjs)), a pixel of the Submersible's leaf varies by less than it did: 2.15 of
+  255 at the median for 2.75 at 900 m, and 2.80 for 3.96 at 1,800. Its banded body varies by a
+  little more, 1.58 for 1.02 and 2.24 for 1.37 ([flicker.mjs](gpu/flicker.mjs)).
+- **The fins no longer flash white side-on.** At the Corvette's side camera, near-white pixels
+  (over luma 140 of 255) fell from 1,785 to 49, which are its lamps.
+- **The Slipway's pods read as two kinds.** Six of its twelve, every other one, are bone.
+- **At Home and Close the Bastion's pale rings draw the eye first**, before its lamps.
+- **A silent hull still reads apart from a loud one.** At SIG 5 the Corvette's lamps go down to
+  points, and at SIG 95 the Light Scout wears three halos and a beam.
+
+Queued GPU milliseconds at High, unpaced, three runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.18, 2.19, 2.17 | 2.20, 2.17, 2.20 | 103 to 108–110 | 286,676 to 284,722 |
+| Close | 2.53, 2.52, 2.54 | 2.54, 2.53, 2.54 | 89 to 95–97 | 267,948 to 266,086–272,910 |
+| Low | 2.19, 2.22, 2.19 | 2.18, 2.43, 2.20 | 99 to 104 | 285,818 to 282,484 |
+| Survey | 1.99, 2.00, 1.99 | 1.99, 2.01, 1.99 | 100–102 to 108–109 | 305,180–305,568 to 293,870–297,298 |
+
+**The finish costs nothing that shows over the runs' spread.** The 2.43 holds one frame of 6.52 ms,
+which neither other run has, and the third pair was taken to settle it. The dearest camera is
+Close, at 2.54. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs) says
+why). [timing.json](gpu/timing.json) holds every reading.
+
 ## What it leaves
 
-- **The GTX 1070 run**, above.
 - **Buried rings.** The Turret's mound ring is 94 % inside its mound, and stays green. Nothing
   shows from above of the Foundry's stern ring, the first of the Turret's three recoil ribs, the
   Sower's two bladder rings, or two of the three on each of the Vent Tap's bladders. The shapes
   are old, and showing any of them is a change of shape.
-- **Pale hairlines.** On the review's lit table a dotted pale line runs on past the ends of some
+- **Pale hairlines, in software alone.** On the review's lit table a dotted pale line runs on past the ends of some
   rings, on the Verger, the Spinner, the Corvette, the Drifter and the Acolyte. Where it was
-  measured the ring is centimetres under the skin there, so it reads as the software rasteriser.
-  The GTX 1070's frames will say.
+  measured the ring is centimetres under the skin there. It was the software rasteriser: the
+  GTX 1070 draws none of them.
 - **The Slipway is nearly half bone.** Its husks and its floor wore the ridge's finish and still
   do, as the picked frame drew them.
 - **[#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267)'s stripes** in the

@@ -9,7 +9,15 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { Biome, Faction, PERSISTENCE, ResolutionTier, SIM } from '@echoes/shared';
+import {
+  Biome,
+  Faction,
+  FaunaSpecies,
+  OrdnanceKind,
+  PERSISTENCE,
+  ResolutionTier,
+  SIM,
+} from '@echoes/shared';
 import {
   ARRIVAL_GAP_S,
   ContactMixer,
@@ -234,6 +242,47 @@ describe('contact mixer', () => {
     mixer.update({ tick: 600, entries: [entry({ id: 8, freshness: halfway })] }, 10);
     assert.equal(built[0]!.last.freshness, halfway);
     assert.ok(PERSISTENCE.GHOST_MARKER_DECAY_S > 0);
+  });
+
+  it('tells the voice when a fixture is struck, and nothing else of its kind', () => {
+    // §3, "Decay": what the server resolved and named as nothing is let go between
+    // strikes. A name, or a tier that has not earned one yet, decays as ever. The
+    // families are off here, so nothing has a name by the time it is a voice.
+    const fixture = { tier: ResolutionTier.Classification, bearing: 0.4, rangeM: 800 };
+    const told = (over: Partial<ContactAudioEntry>, freshness: number) => {
+      const { mixer, built } = harness();
+      mixer.update({ tick: 0, entries: [entry({ id: 1, ...fixture, ...over })] }, 0);
+      mixer.update({ tick: 12, entries: [entry({ id: 1, ...fixture, ...over, freshness })] }, 0.2);
+      return built[0]!.last.struck;
+    };
+    for (const tier of [ResolutionTier.Classification, ResolutionTier.Track]) {
+      assert.equal(told({ tier }, 1), true);
+      assert.equal(told({ tier }, 0.99), false, 'the first snapshot without it is its end');
+      for (const named of [
+        { faction: Faction.Bathyarch },
+        { fauna: FaunaSpecies.Rasp },
+        { ordnance: OrdnanceKind.Torpedo },
+      ])
+        assert.equal(told({ tier, ...named }, 0.99), undefined, 'it has a name, and decays');
+    }
+    for (const tier of [ResolutionTier.Contact, ResolutionTier.Bearing])
+      assert.equal(told({ tier }, 0.99), undefined, 'the mix sorted it before the server had');
+  });
+
+  it('gives a fixture no voice between its strikes', () => {
+    // News waits two and a half seconds for a voice. Given one in the gap, the water
+    // would be held down for an arrival nobody can hear.
+    const { mixer, built } = harness(1);
+    const other = entry({ id: 1, tier: ResolutionTier.Track });
+    const fixture = (freshness: number) =>
+      entry({ id: 2, tier: ResolutionTier.Classification, freshness });
+    mixer.update({ tick: 0, entries: [other, fixture(1)] }, 0);
+    assert.equal(built.length, 1, 'the harness should have refused it');
+    mixer.update({ tick: 12, entries: [fixture(0.99)] }, 0.2);
+    assert.equal(built.length, 1, 'it was given a voice with nothing to say');
+    mixer.update({ tick: 24, entries: [fixture(1)] }, 0.4);
+    assert.equal(built.length, 2);
+    assert.notEqual(built[1]!.last.breaksInS, undefined, 'and it still arrives when it is heard');
   });
 
   it('stops the voice it stole, and refuses a contact worth less than the bus', () => {

@@ -9,6 +9,7 @@
 #   astern-{before,after}              three of them from astern, where a pod's zones close
 #   target-{before,after}              the same module's target cameras, one in deep water
 #   quiet-{before,after}               quiet.mjs: a silent Corvette beside a pinging Light Scout
+#   far-{before,after}                 far.mjs: a slow slide at 900 m and 1,800, for shimmer
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -33,7 +34,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(held)" ] || { echo "ports already held"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 mkdir -p "$OUT" "$STEPS"
-cp docs/screenshots/issue-2280/step-1/{frames.mjs,staging.patch,gpu/{quiet,time}.mjs} tools/render-stack/capture.mjs \
+cp docs/screenshots/issue-2280/step-1/{frames.mjs,staging.patch,gpu/{quiet,far,time}.mjs} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -96,6 +97,10 @@ for tree in before after; do
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 1 \
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/quiet-$tree" \
     --steps "$STEPS/quiet.mjs"
+  run far-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
+    node "$STEPS/drive.mjs" --headed --channel msedge --faction 1 \
+    --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/far-$tree" \
+    --steps "$STEPS/far.mjs"
 done
 run clip "$AFTER" staging.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive

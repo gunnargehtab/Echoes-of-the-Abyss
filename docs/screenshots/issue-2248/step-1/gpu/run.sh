@@ -8,6 +8,7 @@
 #                                      from above and from low and side-on
 #   target-{before,after}              ../../capture.mjs: the target's four cameras, one of
 #                                      them in deep water, over pair.patch
+#   sheen-{before,after}               sheen.mjs: three hulls side-on, from three pitches
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -34,7 +35,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 mkdir -p "$OUT" "$STEPS"
 here=docs/screenshots/issue-2248
 cp $here/capture.mjs "$STEPS/target.mjs"
-cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,time.mjs}} tools/render-stack/capture.mjs \
+cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,sheen.mjs,time.mjs}} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -88,6 +89,10 @@ for tree in before after; do
       node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree" 4 1 2 3
   done
   run target-$tree "$ref" pair.patch node "$STEPS/target.mjs" "$OUT/target-$tree"
+  run sheen-$tree "$ref" roster.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
+    node "$STEPS/drive.mjs" --headed --channel msedge --faction 2 \
+    --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/sheen-$tree" \
+    --steps "$STEPS/sheen.mjs"
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive
