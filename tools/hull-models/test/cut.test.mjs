@@ -87,8 +87,20 @@ const shipped = readdirSync(MODELS)
   .filter((file) => file.endsWith('-hadron.glb'))
   .map((file) => [file, readGlb(join(MODELS, file)).parts])
   .filter(([, parts]) => parts.some((part) => part.name === 'blade_hull' && isClosed(part)));
-/** What other builders draw on one. Every part not named here is the cut's, and is judged. */
-const OTHERS = /^(array_|horn_seam_|emitter_|drive_prism$|stern_mark$)/;
+/**
+ * What other builders draw on one: its lamps, its drive, its seams, and the instruments that make it
+ * the hull it is. Every part not named here is the cut's, and is judged.
+ */
+const OTHERS = new RegExp(
+  `^(${[
+    'array_|horn_seam_|emitter_|bow_prism$|transom$|drive_|stern_mark$|nav_',
+    'wing_lamp_|wing_seam_|deck_seam_|panel_seam_',
+    'rail_|torpedo|muzzle|lance', // the Lance's spike, and the Reciter's needle
+    'ring_|cradle_|resonator_ring|deck_ring', // the Responsory's rings
+    'node_|seam_|listening_dome$|dome_crown$|pressure_rib_|hatch_|ballast_pod_',
+    'landing_deck$|flight_deck$|bay_floor_|launch_sill_|cage_',
+  ].join('|')})`
+);
 const cutParts = (parts) => parts.filter(({ name }) => !OTHERS.test(name));
 
 const sub = (a, b) => a.map((v, i) => v - b[i]);

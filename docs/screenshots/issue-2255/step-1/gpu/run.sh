@@ -15,6 +15,9 @@
 #
 # Step 2 re-cuts one hull at a time: HULL=Clarion swings the clip round that hull alone, and
 # CAMERAS='deep near low side' names the target drive's cameras (frames.mjs lists them).
+# HULLS='Lance Herald' adds a drive that goes round each hull named, one at a time:
+#
+#   hulls-{high,low}-{before,after}    the same module's four views of each, over ../staging.patch
 #
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2255/run, or OUT.
@@ -87,6 +90,9 @@ for tree in before after; do
     run fleet-$q-$tree "$ref" - QUALITY=$q node "$STEPS/frames.mjs" fleet "$OUT/fleet-$q-$tree"
     run roster-$q-$tree "$ref" staging.patch QUALITY=$q \
       node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree"
+    # Unquoted: a name a hull.
+    [ -n "$HULLS" ] && run hulls-$q-$tree "$ref" staging.patch QUALITY=$q \
+      node "$STEPS/frames.mjs" hulls "$OUT/hulls-$q-$tree" $HULLS
   done
   # Unquoted: a name a camera.
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree" $CAMERAS

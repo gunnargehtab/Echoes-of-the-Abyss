@@ -701,8 +701,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
   tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
   the back, and whatever stands on the hull asks it how high the skin is.
-- **Not built yet:** a stone along a wing's leading edge, or one that runs past the tip; a lamp
-  in a ground wing, and a `seated` one; a body that is a loft or a set of spars.
+- **Not built yet:** an edge that runs past the tip; a lamp in a ground wing, and a `seated`
+  one; a body that is a loft or a set of spars.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
@@ -718,7 +718,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 - **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
-  canard. An `edge` plan is cut as a lens on the wing's section, its wall 0.35 m at the tip's ends.
+  canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
+  tip's ends. One along the leading edge is a sheath over the grind, in its own finish.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
   lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
@@ -740,6 +741,7 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
+| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0.03 |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
 
 **Who wears it.** The Clarion, the pilot. The other ten take what is the navy's in
@@ -2734,14 +2736,17 @@ lying in it, its nose standing in a crystal muzzle collar as the bow — the
 weapon is the point of the ship, and with it fired the hull is a hilt with
 no blade. The crossguard is two crystal-edged guard blades amidships opened
 to a right angle, their leading edges at 45° to the keel: the cone's own 90°
-drawn as the guard, and the tube launches only between them. The grip is a
-narrow faceted shaft aft to a flat transom with the drive prism in the
-spine — no canards, no guard wings astern, nothing behind the guard to hear,
-and nothing of the Reciter's needle. Dim at rest but for the crystal in the
-collar and the one mark astern; under way, sustained glow along the guard's
-leading edges and up the rail to the collar, thrown forward, faint on the
-beam and dark astern but for that mark — the quarter it is loud in is the
-quarter it can fire into.
+drawn as the guard, and the tube launches only between them. Each blade is
+ground from a ridge to that edge, and the edge itself is the crystal's. The
+grip is a narrow shaft aft with a ridge down its back, two facets a side
+from a knife chine, and four long pointed crystal stones set along the ridge
+in shadow indigo, to a flat transom with the drive prism in the spine; a
+thorn of a fin above and a swept keel blade below — no canards, no guard
+wings astern, nothing behind the guard to hear, and nothing of the Reciter's
+needle. Dim at rest but for the crystal in the collar and the one mark
+astern; under way, sustained glow along the guard's leading edges and up the
+rail to the collar, thrown forward, faint on the beam and dark astern but
+for that mark — the quarter it is loud in is the quarter it can fire into.
 ```
 
 ### The siege hulls — one a navy, and four answers to a wall
