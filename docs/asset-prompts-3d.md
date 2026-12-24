@@ -824,9 +824,9 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
 - **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
   hue, so it is held under a lamp at rest. It does not dim when a ship goes silent, and a lamp
   does, by how loud the ship is at rest. A silent Harvester's lamps, filmed on the mock-up, stay over
-  its paint. A silent Derrick's go under it: its floods read 68 of 255 beside paint at 97, where they read level
-  with its steel before. By the glow curve the turn comes at about SIG 22 at rest, which eight of
-  the twenty hulls are at or under.
+  its paint. A silent Derrick's go under it: its floods read 68 of 255 beside paint at 97, where they
+  read level with its steel before. By the glow curve the turn comes at about SIG 22 at rest, which
+  eight of the twenty hulls are at or under.
 - **At High the plate is dented and its edges are worn to the metal**
   ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
 - **No two finishes share a plane the camera can see**
