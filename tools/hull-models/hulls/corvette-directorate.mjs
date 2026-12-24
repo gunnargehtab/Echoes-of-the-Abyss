@@ -26,7 +26,7 @@
  * as they were; "WHAT MOVED" lists what the plates moved. Metre-true at
  * 80 m along +X, the plates' rims on y = 0: the crusher's fixed finger
  * ends on the bow at +40 and the middle tail blade on the stern at −40,
- * 26.2 m across the limb tips and 9.2 m from the keel's underside to the
+ * 26.2 m across the limb tips and 9.1 m from the keel's underside to the
  * tallest spine's point. 98 parts, 2,732 triangles, five materials: the
  * navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
  * (`hullSkins`, #2248), and `biolight_crimson` at the 2.6 the export
@@ -91,8 +91,10 @@
  *   crown on a black socket, raked 0.6 rad up off the shell with its nose
  *   forward and canted 0.12 rad outboard.
  * - **Five dorsal spines**, one a plate from the head aft, 0.8 m off the
- *   keel and alternating sides from port, 2.6 to 4.0 m long and leaned
- *   half a radian aft, black.
+ *   keel and alternating sides from starboard, at x = +18.4, +11.6, 0,
+ *   −12.2 and −18.0, 2.6 to 4.0 m long and leaned half a radian aft,
+ *   black. Each stands 4 m or more along the hull from any light on its
+ *   own side.
  * - **A keel**, 43 m of five-sided spar under the plates, from +20 to
  *   −23, its top inside every plate's belly.
  * - **A tail fan of five blades**, `telson_0..4`, from one point at
@@ -138,7 +140,8 @@
  *   comes out, and a dart whose tail stood there ran its nose through the
  *   lip ahead.
  * - **The dorsal spines** are 0.8 m off the keel for 1.2 to 1.8, clear of
- *   the darts.
+ *   the darts, and alternate from starboard where they did from port,
+ *   which keeps each 4 m along the hull from a light on its own side.
  * - **The eyes and the antennae** stand 0.3 to 1.3 m nearer the keel, on
  *   the prow, and the starboard antenna is splayed 0.15 where it was
  *   0.33, clear of the light beside it.
@@ -385,22 +388,28 @@ directorate.darts(
 // pressed to 0.8 of that across (`keel`'s default).
 directorate.keel(root, black, { x: -1.5, y: -2.2, radii: [1.5, 1.0], length: 43, cut });
 
-// Five dorsal spines, one a plate from the head aft, `[plate, z, length]`:
-// alternating sides from port, 1.6 m ahead of the plate's centre, leaned
-// half a radian aft and a little outboard, black.
+// Five dorsal spines, one a plate from the head aft, `[plate, x, z, length]`:
+// 0.8 m off the keel and alternating sides from starboard, leaned half a
+// radian aft and a little outboard, black. Each stands 4 m or more along
+// the hull from any light on its own side: abreast of one, a spine hides
+// part of it from the far side at the camera's 55°.
 directorate.spineRank(root, {
   name: 'dorsal_spine',
   on: SHELL.rest,
   spines: [
-    [0, -0.8, 3.2],
-    [1, 0.8, 4.0],
-    [2, -0.8, 3.6],
-    [3, 0.8, 3.0],
-    [4, -0.8, 2.6],
-  ].map(([i, z, length]) => {
-    const x = SEGMENTS[i][0] - 0.2 * SEGMENTS[i][1];
-    return [i, black, 0.8, length, [x, crown(x, z), z], [-0.48, 0.86, 0.18 * Math.sign(z)]];
-  }),
+    [0, 18.4, 0.8, 3.2],
+    [1, 11.6, -0.8, 4.0],
+    [2, 0, 0.8, 3.6],
+    [3, -12.2, -0.8, 3.0],
+    [4, -18, 0.8, 2.6],
+  ].map(([i, x, z, length]) => [
+    i,
+    black,
+    0.8,
+    length,
+    [x, crown(x, z), z],
+    [-0.48, 0.86, 0.18 * Math.sign(z)],
+  ]),
 });
 
 // The tail: five blades fanned from one point under the last plate's
