@@ -290,14 +290,14 @@ test('the proportions the doc prints are the ones a plate is drawn at', () => {
 
 /** The shipped hulls that wear the plate, one more with each of #2269 to #2271. */
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
-const LAPPED = readdirSync(MODELS)
+const WORN = readdirSync(MODELS)
   .filter((file) => file.endsWith('-directorate.glb'))
   .map((file) => [file, readGlb(fileURLToPath(new URL(file, MODELS))).parts])
   .filter(([, parts]) => parts.some(({ name }) => /^tergite_lip_\d+$/.test(name)));
 
 test('on every shipped hull that wears the plate, none is hollow and no lip is buried', () => {
-  assert.ok(LAPPED.length > 0, 'no hull wears the lapped plate');
-  for (const [file, parts] of LAPPED) {
+  assert.ok(WORN.length > 0, 'no hull wears the lapped plate');
+  for (const [file, parts] of WORN) {
     const lips = parts.filter(({ name }) => /^tergite_lip_\d+$/.test(name));
     for (const { name } of lips) {
       const part = solid(parts, name.replace('tergite_lip_', ''));
