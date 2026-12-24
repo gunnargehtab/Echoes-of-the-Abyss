@@ -37,8 +37,9 @@
  *   is thrown one way, where the Lance's four are equal and the Clarion's
  *   swell amidships. The run starts at x −6, clear of the fin's foot, where
  *   the fuller ran from −7. Their points are a fifth of their length
- *   (`nose` 0.21), so their spokes turn 27.6° to 29.8° and take the pale
- *   line.
+ *   (`nose` 0.21), so their spokes turn 28.3° to 29.8° and take the pale
+ *   line. Ahead of them the channel is the fuller: 0.62 m wide at x 3 and
+ *   drawn in to its end at x 6.
  * - Each guard blade is ground: its ridge stands 0.22 m over its plane at
  *   the root, which the hull covers where it is. The strip along its leading
  *   edge is a sheath over the grind (`cutSheath`), 5 cm off the wing at its
@@ -54,9 +55,6 @@
  *   emitter did not move and shows as much from every camera. From low the
  *   craft shows 76 % of what the plates and boxes showed, and from near and
  *   abeam 84 %.
- * - `cut.test.mjs` refuses the settings: it asks 0.2 m of setting beside a
- *   stone and 0.2 m of lit rim from the home camera, in metres a line hull
- *   set. This craft's widest stone is 0.75 m.
  *
  * A dagger, and the Lance's cone at 22 m: a point, a blade, a guard and a
  * grip, bow to stern, and the plan reads as all four.
@@ -207,8 +205,7 @@ hadron.spine(
     profile: [
       [-9.5, 0.15],
       [-8.5, 0.5],
-      [-2, 0.45],
-      [3, 0.5],
+      [3.05, 0.5],
       [6, 0.15],
     ],
     flat: [0.7, 1],

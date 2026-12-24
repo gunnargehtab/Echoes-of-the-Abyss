@@ -276,6 +276,11 @@ test('a stone lies low in an even dark rim, and its table wears the pale ring', 
         [max[0] + 0.12 * size, 0],
       ])
         assert.equal(over(x, z)?.part.name, 'blade_spine', `${file} ${stone.name} at ${x}, ${z}`);
+      // Each facet is drawn: a crease the pale line leaves out joins two facets into one smooth bar.
+      const dull = edges(stone).filter(
+        ({ deg }) => deg > 0.5 && deg < SURFACE.edges.satin_crystal.deg + 0.5
+      );
+      assert.deepEqual(dull, [], `${file} ${stone.name} reads smooth`);
       // The wall under the crown facets: the widest the stone is, over the setting beside it.
       const widest = triangles(stone)
         .flat()
@@ -496,6 +501,16 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     /shorten a stone or lengthen the inlay/
   );
   assert.doesNotThrow(at((root) => stones(root, on(), { stones: [8, 8, 8, 8] })));
+  // A slim stone with points as long as the Clarion's turns 21° at its spokes, and shows no facet.
+  const slim = (stone) => (root) => stones(root, on(), { stone });
+  assert.throws(at(slim({ aspect: 0.22 })), /shorten its `nose`/);
+  assert.doesNotThrow(at(slim({ aspect: 0.22, nose: 0.21 })));
+  // A station the settings would replace: it was dropped in silence, and the Versicle's channel
+  // closed to 0.12 m just ahead of its stones.
+  const ahead = (x) => (root) =>
+    stones(root, on(), { profile: [...RIDGE.slice(0, 2), [x, 1.4], ...RIDGE.slice(2)] });
+  assert.throws(at(ahead(12.5)), /move it under -24\.5 or over 12\.5, or leave it out/);
+  assert.doesNotThrow(at(ahead(12.6)));
   // A channel wider than the back it lies in.
   assert.throws(
     at((root) =>

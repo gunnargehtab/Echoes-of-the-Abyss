@@ -33,8 +33,8 @@
  * the lamps it had. The emitter, the drive and the mark are as they were.
  * Measured on the file:
  *
- * - `blade_hull` is a ridge on the spar's eight stations: the crown 2.27 m
- *   over the chine at x 6 and the keel line 1.63 m under. The plan from above
+ * - `blade_hull` is a ridge on the spar's eight stations: at x 6 the crown is
+ *   2.19 m over the chine and the keel line 1.63 m under. The plan from above
  *   is the spar's to the pixel. Its joins sweep forward as they run out
  *   (`rake` −0.4), where the Clarion's sweep aft: every line on this back
  *   opens toward the bow, as the fork does. The shoulder turns 26.8° to 32.7°
@@ -51,12 +51,13 @@
  * - The crystal strip and the unlit seam are sheaths over the grind
  *   (`cutSheath`), 5 cm off the tine inboard and ending in its knife edge,
  *   on the plans they had; the alloy under each stops 5 cm short of that
- *   edge. The crystal runs to the tip and is the bow. 16.6 m² of seam shows from above, as before. From the
- *   side the crystal edge is a line where it was a band 1.2 m tall.
+ *   edge. The crystal runs to the tip and is the bow. 16.6 m² of seam shows
+ *   from above, as before. From the side the crystal edge is a line where it
+ *   was a band 1.2 m tall.
  * - Two stones, each 10 m by 1.8 m, stand at x −18.4 to 3.9 between the fin
  *   and the throat: a pair, as the tines are, and long, as they are. The run
  *   starts at x −19.5, clear of the fin's foot, where the inlay ran from −22.
- *   Their points are 1.7 m (`nose` 0.17), so their spokes turn 27.9°.
+ *   Their points are 1.7 m (`nose` 0.17), so their spokes turn 32.6° to 33.0°.
  * - The cut's metres are taken at 65 m of 90 (`hadron.cutScaled`): a setting
  *   0.29 m round its stone and the channel 0.14 m over the crown. At CUT's
  *   own 0.4 m the two settings would be 2.6 m wide on a back of 7.8.
@@ -71,11 +72,11 @@
  *   crown, and the mark beds 5 cm in it. No lamp moved.
  * - 18 parts, 620 triangles, seven finishes (`satin_table` is new). From
  *   near the hull shows 86 % of what the plates showed, from low 77 % and
- *   from abeam 75 %. The emitter shows 4.9 m² from abeam where it showed 4.2.
+ *   from abeam 75 %. The two lamps show 4.9 m² from abeam where they showed 4.2.
  *
  * The body is the rung's blade's plan — a four-facet spar's, the Clarion's
  * section of 0.55 by 1.5 — 46 m long from the transom to the throat floor,
- * 8.9 m in beam and 3.9 m tall at its fullest station, x 6, which is 6.5 m
+ * 8.9 m in beam and 3.8 m tall at its fullest station, x 6, which is 6.5 m
  * abaft the throat: "widest just abaft the fork". Its beam-to-length is
  * 0.137, between the Clarion's and the Antiphon's. It keeps 4.9 m
  * of beam to the stern and ends square (`transom`), where every other Order
@@ -233,7 +234,6 @@ hadron.spine(
       [MARK.x - MARK.size[0] / 2, 0.85, MARK.y - MARK.size[1] / 2 + 0.05],
       [MARK.x + MARK.size[0] / 2, 0.95, MARK.y - MARK.size[1] / 2 + 0.05],
       [-26, 1.2],
-      [4, 1.2],
       [9, 0.3],
     ],
     flat: [0.7, 1],

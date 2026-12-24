@@ -2,10 +2,10 @@
  * The Responsory — the Order's mid-tier, 95 m (docs/units.md, "The mid-tier").
  *
  * "A Clarion interrupted: the same long forward spine and the same fall away
- * astern, the faction's shape and not this hull's — broken amidships by a pair
- * of resonator shoulders, one each side, tuned rings standing proud of the
- * spine in a shallow cradle and canted outward, listening across the beam where
- * the cone hears nothing."
+ * astern, the faction's shape and not this hull's — … — broken amidships by a
+ * pair of resonator shoulders, one each side, tuned bronze rings standing proud
+ * of the spine in a shallow cradle and canted outward, listening across the
+ * beam where the cone hears nothing."
  *
  * "Its back is a ridge: a steep flank a side rises from a knife chine to a
  * shoulder, and a shallow facet runs on to a crown on the keel line. Three
@@ -33,6 +33,8 @@
  *   -11.9 to -2.9: the Clarion's row broken off after its middle stone,
  *   where the rings stand and the barrel takes the crown. Each is 0.22 of
  *   its length across, so the 9 m stone is as wide as the barrel, 1.98 m.
+ *   Their points are a fifth of their length (`nose` 0.21), so their spokes
+ *   turn 28.6° to 29.6° and take the pale line; at 0.28 they turned 21.4°.
  * - The sweep is `CUT`'s 0.3, since the block makes the rest of the hull
  *   the Clarion's. The keel line is 4.37 m under the axis, the loft's depth.
  * - The wings keep their plan, rooted at z 0.9. The ridge is 0.10 of the
@@ -304,7 +306,7 @@ hadron.spine(
       ],
     },
     stones: [5, 7, 9],
-    stone: { aspect: 0.22 },
+    stone: { aspect: 0.22, nose: 0.21 },
     cut: { batter: 0.55 },
   }
 );
