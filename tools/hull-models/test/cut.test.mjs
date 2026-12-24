@@ -493,9 +493,9 @@ test('nothing hangs off a hull that wears the cut', () => {
     }
     const held = new Set(['blade_hull']);
     for (const name of held) for (const next of met.get(name)) held.add(next);
-    // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305).
-    // The Responsory's rings did until #2314 gave each cradle an arm, and are held like any part.
-    const free = /^emitter_/;
+    // What stood free before the cut still does, on the one hull that has it: the Clarion's emitter
+    // in its horn's mouth (#2305). The Responsory's rings did until #2314 gave each cradle an arm.
+    const free = file === 'clarion-hadron.glb' ? /^emitter_/ : /^$/;
     const loose = [...met.keys()].filter((name) => !held.has(name) && !free.test(name));
     assert.deepEqual(loose, [], file);
   }
@@ -539,26 +539,41 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     ),
     /draw the spine in/
   );
-  // A ring's arm (#2314). The fixture's chine is 5.22 m out on the ring's station, and a cradle
-  // 0.1 m off it was told to go without an arm, which is the fault the arm mends.
+  // A ring's arm (#2314). Each remedy is asked what it mends: that the cradle is held. The
+  // fixture's chine is 5.22 m out on the ring's station, and over it the flank falls inboard, so a
+  // cradle 0.3 m inside the chine in plan still stands in open water.
   const rings = { shadow: mats.ridge, alloy, crystal: mats.crystal };
-  const ring = (z, arm) => (root) =>
+  const ring = (z, arm) => (root) => {
+    const on = body(root);
     resonatorRing(root, rings, {
       ...{ x: 1, y: 3.4, z, r: 5.8, cant: 0.42 },
-      arm: arm && { on: body(root), chord: [7, 5.6], y: 1, ground: { rise: 0.085 }, ...arm },
+      arm: arm && { on, chord: [7, 5.6], y: 1, ground: { rise: 0.085 }, ...arm },
     });
+    return contactsOf(sceneParts(root).parts).map((pair) => pair.join(' '));
+  };
   const faceAt = (z) => (z + 2.61) / 0.72; // Where a ring stands for its cradle's face to stand at z.
-  assert.doesNotThrow(at(ring(13.5, {})));
-  assert.throws(at(ring(faceAt(5.12), {})), /draw the ring without one/);
-  assert.doesNotThrow(at(ring(faceAt(5.12), null)));
-  assert.throws(at(ring(faceAt(5.32), {})), /move the ring in until its cradle meets the hull/);
-  assert.doesNotThrow(at(ring(faceAt(6), {}))); // At 0.5 m this fixture's short arm has a crease on the line.
+  const borne = (met) =>
+    ['blade_hull ring_arm_s', 'ring_cradle_s ring_arm_s'].every((pair) => met.includes(pair));
+  assert.ok(borne(ring(13.5, {})(new THREE.Group())), 'an arm meets the hull and its cradle');
+  // A cradle the flank bears needs no arm, and without one it is held.
+  assert.throws(at(ring(faceAt(4.4), {})), /draw the ring without one/);
+  assert.ok(ring(faceAt(4.4), null)(new THREE.Group()).includes('blade_hull ring_cradle_s'));
+  // One in the chine's plan and clear of the flank, and one 0.1 m off the chine, were told to go
+  // without an arm, and floated. The remedy is the ring moved in, above, or out.
+  assert.ok(!ring(faceAt(4.9), null)(new THREE.Group()).includes('blade_hull ring_cradle_s'));
+  for (const face of [4.9, 5.32])
+    assert.throws(at(ring(faceAt(face), {})), /move the ring in until the skin at that face/);
+  // At 0.5 m of water this fixture's short arm has a crease on the line, which is its own refusal.
+  assert.ok(borne(ring(faceAt(6), {})(new THREE.Group())));
   // An end that stops at the cradle's face bears nothing, and was built in silence.
   assert.throws(at(ring(13.5, { bed: 0 })), /give `bed` 0\.05 m or more/);
-  assert.doesNotThrow(at(ring(13.5, { bed: 0.05 })));
-  // An end longer than the cradle that covers it, and one under the cradle's floor.
+  assert.ok(borne(ring(13.5, { bed: 0.05 })(new THREE.Group())));
+  // An end longer than the cradle that covers it, one under the cradle's floor, and one that passes
+  // the cradle's face and stands into the lip where it overhangs.
   assert.throws(at(ring(13.5, { chord: [10.5, 10.2] })), /shorten `chord`/);
-  assert.throws(at(ring(13.5, { y: 0.9 })), /move `y`, or lessen `ground\.rise`/);
+  assert.throws(at(ring(13.5, { y: 0.9 })), /at the cradle's inboard face.* move `y`/);
+  assert.throws(at(ring(13.5, { y: 1.61 })), /at the lip's inboard edge.* move `y`/);
+  assert.ok(borne(ring(13.5, { y: 1.6 })(new THREE.Group())));
   // A fin over the edge of the hull.
   assert.throws(
     at((root) => finAndKeel(root, alloy, { on: on(), ...BOXES, fin: { ...BOXES.fin, x: -44 } })),

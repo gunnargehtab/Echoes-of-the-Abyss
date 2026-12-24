@@ -86,7 +86,8 @@ before → now:
 - **The hulls are smaller to the eye** from low and abeam, as the Clarion is: a box and a slab show more
   of themselves than a blade does.
 - **The ten parts that touch nothing** are the Responsory's rings on their cradles, which stood free
-  before ([#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314)).
+  before. [#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314) has since given
+  each cradle an arm.
 - **No plate burns.** With every lamp out, none of the 60 views [glare.mjs](../../step-1/glare.mjs) takes
   of the five burns, before or built.
 - **Draws and triangles.** The navy's twenty hulls hold 103 materials for 98, a draw call each, since a
@@ -121,8 +122,9 @@ Responsory. No gate saw what they found, and
   [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 - **The five support hulls,** in
   [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
-- **The Responsory's rings,** which stand 3 m beside the hull and are held by nothing
-  ([#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314)).
+- **The Responsory's rings,** which stood 3 m beside the hull and were held by nothing.
+  [#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314) has since given each
+  cradle an arm.
 
 ## Taking the frames
 

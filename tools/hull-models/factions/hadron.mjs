@@ -951,7 +951,9 @@ export function drive(root, { shadow, crystal, node }, opts) {
  * is, from `root` if the hull passes one (`cutWings`), and its far end stands
  * `bed` metres inside the cradle's inboard face. An arm whose end the cradle
  * does not cover, or that stops short of it, or that stands into the lip over
- * it, is refused. Left unset, no arm is drawn, as none was.
+ * it, is refused. So is one with under 0.5 m of water to cross: a cradle the
+ * flank already bears is told to go without, and one that stands clear of it
+ * to move in or out. Left unset, no arm is drawn, as none was.
  */
 export function resonatorRing(root, { shadow, alloy, crystal }, opts) {
   const { x, y, z, r, cant, arm = null } = opts;
@@ -1012,18 +1014,31 @@ function ringArms(root, alloy, opts) {
   const face = cradle.at[2] - cradle.size[2] / 2;
   const [chine, far] = [on.halfBeam(x), face + bed];
   // The water is measured to the cradle's face, not to the arm's bedded end: a
-  // cradle 0.1 m off the chine was told to go without an arm, and floated.
-  if (face - chine <= 0)
-    throw new Error(
-      `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands on the hull's chine at ` +
-        `${chine.toFixed(2)} — there is no water for an arm to cross; draw the ring without one`
-    );
-  if (face - chine < 0.5)
+  // cradle 0.1 m off the chine was told to go without an arm, and floated. And
+  // it is measured at the cradle's own height: the chine is the widest line of
+  // the hull, and over it the flank has fallen inboard, so a cradle inside the
+  // chine in plan can still stand in open water.
+  const water = face - chine;
+  if (water < 0.5) {
+    const [floor, roof] = [-1, 1].map((sgn) => cradle.at[1] + (sgn * cradle.size[1]) / 2);
+    const met = [-1, -0.5, 0, 0.5, 1].some((k) => {
+      const at = x + (k * cradle.size[0]) / 2;
+      const [skin, belly] = [on.height(at, face), on.belly(at, face)];
+      return skin != null && belly != null && skin > floor + 0.02 && belly < roof - 0.02;
+    });
+    if (met)
+      throw new Error(
+        `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands in the hull's flank, ` +
+          'which bears it — there is no water for an arm to cross; draw the ring without one'
+      );
     throw new Error(
       `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands ` +
-        `${(face - chine).toFixed(2)} m off the hull's chine at ${chine.toFixed(2)}, too little ` +
-        'for a blade — move the ring in until its cradle meets the hull, or out to 0.5 m of water'
+        `${Math.abs(water).toFixed(2)} m ${water > 0 ? 'off' : 'inside'} the hull's chine at ` +
+        `${chine.toFixed(2)} and clear of its flank, with too little water for a blade — move ` +
+        "the ring in until the skin at that face reaches the cradle's floor at y " +
+        `${floor.toFixed(2)}, or out to 0.5 m of water`
     );
+  }
   // An end at the face or short of it was built in silence, and bore nothing.
   if (bed < 0.05)
     throw new Error(

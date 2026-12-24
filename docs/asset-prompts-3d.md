@@ -775,6 +775,11 @@ the Responsory, the Herald and the Versicle. The five support hulls follow in
   the wing's own edges until the hull covers its whole end, and refuses a wing no root covers. A
   root the skin covers by millimetres shows its pale edge through it, so a hull may name one
   further in (`root`), as the Reciter does. The Clarion's roots were buried as drawn.
+- **A ring's cradle is borne on an arm**
+  ([#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314)). Handed `arm`,
+  `resonatorRing` draws a ground blade from the chine to 0.3 m inside the cradle, in the wings'
+  section and rooted as a wing is. It refuses a cradle the flank already bears, one with under
+  0.5 m of water to cross, and an arm whose end the cradle does not cover.
 - **A wing whose two edges never meet** names the point its lines run to (`ground.apex`). The
   Responsory's canard runs to its fore tip, so all three of its free edges are knives.
 - **A lamp on a ground wing lies on a level seat** in the finish the hull names (`lamp.seat`), its
