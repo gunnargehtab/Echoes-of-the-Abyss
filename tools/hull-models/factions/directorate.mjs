@@ -4212,7 +4212,8 @@ export function jointedReach(side, joints) {
  * its gear outboard rather than walks: `limbs` is a leg folded forward,
  * `foldedLimbs` and `splayedLimbs` a leg with a knee.
  *
- * Each oar lies on one line from its root at height `y`: `sweep` radians
+ * Each oar lies on one line from its root at height `y`, or at its own
+ * `y` where an entry gives one (#2269, a skirt hung lower than the rest): `sweep` radians
  * astern of athwartships and `dip` radians below level, one pair of
  * angles for the rank, so the oars lie parallel as a bank does. The loom
  * is one five-sided frustum (`bone`) on `r` `[root, neck]`, `length` long.
@@ -4236,14 +4237,14 @@ export function oars(root, { loom: loomMat, blade: bladeMat }, opts) {
   const { lap = 0, feather = 0 } = blade;
   const joints = [];
   bothSides((side, sgn) =>
-    list.forEach(({ x, z }, i) => {
+    list.forEach(({ x, z, y: height = y }, i) => {
       const name = `oar_${side}${i}`;
       const dir = new THREE.Vector3(
         -Math.sin(sweep) * Math.cos(dip),
         -Math.sin(dip),
         sgn * Math.cos(sweep) * Math.cos(dip)
       );
-      const at = (d) => new THREE.Vector3(x, y, sgn * z).addScaledVector(dir, d).toArray();
+      const at = (d) => new THREE.Vector3(x, height, sgn * z).addScaledVector(dir, d).toArray();
       const [rootAt, neckAt, tipAt] = [at(0), at(length), at(length - lap + along)];
       bone(root, name, loomMat, r, rootAt, neckAt, rule);
       // The plate's own axes: its length on the oar's line, its width level
@@ -5976,18 +5977,9 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
   const fore = x + sx;
   const aft = x - sx;
   const [b1, h1] = [sz, sy];
-  // A closed stern (`stern`, #2269): the after share of the plate drawn in to
-  // a point on the keel, as a prow is, in place of a lip, two corners and
-  // the wall under them.
-  const stern = o.stern ?? 0;
-  if (stern < 0 || stern >= 1)
-    throw new Error(`lappedShell: ${name} has a stern of ${stern} — a share of its length, under 1`);
-  if (stern > 0) Object.assign(o, { lip: 0, spur: 0 });
   const spur = o.spur * sz;
   const nose = own.nose ?? (ahead ? 0 : o.nose);
-  const prow = (s) =>
-    (nose > 0 && s < nose ? Math.sqrt(1 - (1 - s / nose) ** 2) : 1) *
-    (stern > 0 && s > 1 - stern ? Math.sqrt(Math.max(0, 1 - ((s - 1 + stern) / stern) ** 2)) : 1);
+  const prow = (s) => (nose > 0 && s < nose ? Math.sqrt(1 - (1 - s / nose) ** 2) : 1);
   // The beam holds in under the lip ahead and flares late, so each join is a
   // waist in plan. `early` is for a plate nothing covers, the last of a tail.
   const flare = (s) => (o.early ? s ** o.early : 0.6 * s ** 1.5 + 0.4 * s ** 5);
@@ -6062,14 +6054,8 @@ function lapPlate(name, station, defaults, rule, y0, ahead) {
     ...(o.lip > 0 ? [1] : []),
   ];
   if (o.lip <= 0) rows[rows.length - 1] = 1;
-  if (stern > 0) {
-    // The stern's own stations, closer together toward the point, as a prow's are.
-    while (rows.length && rows[rows.length - 1] > 1 - stern - 1e-9) rows.pop();
-    rows.push(...[0, 0.3, 0.65, 0.9, 1].map((u) => 1 - stern * (1 - u)));
-  }
   const necks = nose > 0 || o.neck <= 0 ? 0 : 1;
-  // Cut across by its widest row: the lip's, or where a closed stern begins to draw in.
-  const n = rule.round(runOfCurve((u) => top(1 - stern, 2 * u - 1)) / TAU);
+  const n = rule.round(runOfCurve((u) => top(1, 2 * u - 1)) / TAU);
   const along = (station) => Math.min(1, Math.max(0, (fore - station) / (2 * sx)));
   return {
     name,
@@ -6296,12 +6282,6 @@ function lapSolid(shape, name) {
  *   or a shield covers.
  * - `early`: the exponent a plate widens by where nothing covers its fore
  *   end, under 1 for one that widens at once: the last of a tail.
- * - `stern`: a station's own, the after share of its length over which a
- *   last plate closes to a point on the keel, as a prow does (#2269). A
- *   last plate as wide as the hull otherwise ends in a flat wall under its
- *   lip, which a tail fan hides from above and nothing hides from astern.
- *   Such a plate has no lip and no drawn corners. Nothing passes it by
- *   default, and the Thurible, whose last plate ends on a telson, does not.
  * - `belly`, `crest`: the underside's depth and the raised axis, of the
  *   height.
  * - `y` lifts the series off the hull's axis, as `tergites`' does, and every
