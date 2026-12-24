@@ -290,6 +290,7 @@ export const phases = {
 };
 
 export const groups = {
+  'Hull looks, navy by navy': 'A new look for each navy’s ships',
   'Hulls to rebuild': 'Ships to rebuild',
   'The match that does not end': 'Matches that finish',
   'Performance and netcode': 'Smoother and faster',
@@ -774,6 +775,26 @@ export const items = {
   2181: 'The cost line on a greyed-out order button being too faint to read',
   2182: 'Whether a navy’s control panel may move its gauges to new places, or only change how they look',
   2161: 'A rule settled for how a colour-grading change to the look applies to both the Low and High graphics settings',
+  2246: 'Torpedoes and Directorate ships slipping into a shared beat, when each should keep its own uneven time',
+  2247: 'Long ridges mixed with the old dunes on the silt, and fainter cracks on the vent floors',
+  2248: 'The Directorate’s ships in dark, overlapping shells with pale edges',
+  2251: 'Edge strips on ten of the Knights’ ships that can flicker against the plate beneath them',
+  2254: 'Contacts you already know sounding louder than the warning that you have been exposed',
+  2255: 'The Knights’ ships in matte pale metal, with sharp ground edges and crystal cut like stones',
+  2258: 'The Directorate’s and the Knights’ buildings matched to the new look of their ships',
+  2259: 'A destroyed ship or building vanishing from the world view with nothing to show it',
+  2261: 'The sea sounding quieter on some high-end audio devices than it was meant to',
+  2262: 'A resonance storm that can destroy a harvester without a sound or a line in the log',
+  2264: 'The control panel’s bending glass holding a match to 20 frames a second',
+  2265: 'The arch at Sorrowgate standing in the tutorial for every player, where the first order sends you',
+  2267: 'Coloured stripes crossing the open water on both sides of the map in the High look',
+  2272: 'The Clarion, first of the Knights’ flat-backed ships to be cut to the new shape',
+  2273: 'The new cut shape for the Lance, Reciter, Responsory, Herald and Versicle',
+  2274: 'The new cut shape for the Knights’ Antiphon, Cantus, Chorister, Offertory and Verger',
+  2276: 'A skirmish that never ends if the last two Bastions fall at the same instant',
+  2280: 'The Commune’s ships and buildings with bands of growth, veined leaf fins and pale rings',
+  2283: 'The depth charge button staying lit for ships that have no charge to drop',
+  2286: 'Leftover ship-building code to clear away once the Directorate’s ships have their new shells',
   1574: 'The game online, played by people who did not build it, and its first tagged version',
 };
 

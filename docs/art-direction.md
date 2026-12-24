@@ -1135,8 +1135,8 @@ cone, its shadow and its share of the frame's six are as they were.
   the mast lamp and from abeam for a flood. So a cone starts on the lamp's own glass and
   moves with the *drawn* model at every dolly, as a yard's does.
 - **A lamp stands where its model draws it.** Foremost is not the stem, and highest is
-  not the hull's back. On 27 of the 61 models with a bow lamp the beam leaves 10 m or
-  more abaft the stem, and on 15 of the 38 with a mast lamp it leaves under half way
+  not the hull's back. On 28 of the 61 models with a bow lamp the beam leaves 10 m or
+  more abaft the stem, and on 14 of the 38 with a mast lamp it leaves under half way
   from the model's middle to its top: the Directorate's and the Knights' hulls draw
   their light low. [lit-parts.md](screenshots/issue-2177/lit-parts.md) lists every lit
   part of every model beside its row, and counts both. The other reading holds the mast

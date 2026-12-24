@@ -7,9 +7,12 @@
  * symmetrical; everything is regimented" (docs/factions.md).
  *
  * The vocabulary is read off the Dredge, the Precentor and the Chorister,
- * whose node names are the parts list:
+ * whose node names are the parts list. Since #2268 to #2271 a plate is three
+ * parts on every hull, `tergite_i`, `tergite_lip_i` and `tergite_shade_i`
+ * (`lappedShell`), written `plates 0..n` below; it was an orb, `tergite_i`, and a
+ * lip named `_ridge_i`, `_edge_i` or `_seam_i`:
  *
- *   Dredge     tergite_0..4 · tergite_ridge_0..4 · tergite_spine_0..4 · telson ·
+ *   Dredge     plates 0..4 · tergite_spine_0..4 · telson ·
  *              tail_spine_p/s · scoop · scoop_lip · mandible_p/s ·
  *              mandible_root_p/s · gullet · claw_arm · claw_forearm ·
  *              claw_tip_a/b · dredge_boom · dredge_tooth_0..2 · hopper ·
@@ -19,67 +22,69 @@
  *              dredge_boom_heel · dredge_boom_pivot · limb_s0..3 / p0..3
  *              (_knee), beside the panel pass's tergite_barb_0, 1, 3, 4 ·
  *              claw_spine_0..2 · scoop_tooth_0..4 (#919)
- *   Precentor  tergite_0..3 · tergite_seam_0..3 · rostrum · telson · array_boom ·
+ *   Precentor  plates 0..3 · rostrum · telson · array_boom ·
  *              array_boom_sleeve · hydrophone_s0..5 / p0..4 ·
  *              hydrophone_socket_s0..5 / p0..4 · boom_tip_p/s ·
  *              dome · dome_spine_0..5 · dome_aft · dorsal_spine_0..3 ·
  *              limb_p0..2 / s0..2 · photophore_0..3,
  *              and since #2066 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Chorister  tergite_0..2 · tergite_seam_0..2 · bladder_dome · rostrum ·
- *              telson · tail_spine_p/s · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
+ *   Chorister  plates 0..2 · bladder_dome · rostrum ·
+ *              telson · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
  *              wrote its row `_p`; its port turned the names round, #642 / #649),
  *              and since #2027 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Verger     tergite_0..5 · tergite_seam_0..5 · rostrum · antenna_p / antenna_s
+ *   Verger     plates 0..5 · rostrum · antenna_p / antenna_s
  *              (_scape) · antenna_p_hydrophone_0..4 · dome · dome_spine_0..5 ·
- *              dome_aft · dome_crown · dorsal_spine_0..3 · shoulder_spine_0..7 ·
+ *              dome_aft · dome_crown · dorsal_spine_0..4 · shoulder_spine_0..8 ·
  *              hatch_s0 / p1 / s2 / p3 (_collar, _door, _rim, _dog_0..1) ·
  *              limb_s0..3 / p0..3 · keel · ballast_tank_0..1 · drive_duct ·
  *              drive_hub · drive_vane_0..2 · photophore_0..3 — built here rather
  *              than read off an export (#783), the first of them; redrawn to the
  *              silhouette law (#2027)
- *   Acolyte    tergite_0..2 · tergite_seam_0..2 · rostrum · telson · dome ·
- *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..2 / p0..2 (_hip,
- *              _femur, _knee, _tibia, _foot) · photophore_s0..2 / p0..2 — built
+ *   Acolyte    plates 0..3, the fourth the nose plate · rostrum · telson · dome ·
+ *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..3 / p0..3 (_hip,
+ *              _femur, _knee, _tibia, _foot) · photophore_s0 / p1 / s2 / p3 — built
  *              (#784), the second
- *   Thurible   tergite_0..5 · tergite_ridge_0..5 · rostrum · telson_spike ·
+ *   Thurible   plates 0..5 · tergite_brim_5 · rostrum · telson_spike ·
  *              claw_p / claw_s (_arm, _forearm, _tip_a, _tip_b) · eye_p / eye_s ·
- *              dorsal_spine_0..5 · rim_spine_s0..1 / p0..1 · limb_s0..4 / p0..4 ·
+ *              dorsal_spine_0..5 · limb_s0..4 / p0..4 ·
  *              spine_gun · spine_gun_mount · keel · keel_rib_0..6 · cell_s0..3 /
  *              p0..2 (_collar, _well, _lid, _hinge) · photophore_s0..6 / p0..4 —
- *              built (#785), the third; redrawn to the silhouette law (#2027)
- *   Lure       tergite_0..6 · tergite_ridge_0..6 · rostrum · antenna_p / antenna_s
- *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..4 ·
+ *              built (#785), the third; redrawn to the silhouette law (#2027),
+ *              its foremost plate a crescent shield since #2268
+ *   Lure       plates 0..6 · rostrum · antenna_p / antenna_s
+ *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..5 ·
  *              limb_s0..3 / p0..3 · keel · keel_rib_0..5 · file_ridge · plectrum_hip /
  *              _femur / _knee / _tibia / _wrist · plectrum · rim_spine_s0..2 / p0..2 ·
  *              telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate, _rib) ·
  *              edge_row_6_s0..2 / p0..1 · edge_row_5_s0..2 / p0..2 ·
  *              edge_row_4_s0..1 / p0..1 · photophore_s0..5 / p0..3 — built (#786),
  *              the fourth; redrawn to the silhouette law (#2027)
- *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
+ *   Succentor  plates 0..7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
  *              _clasp_0..1) · antenna_s / antenna_p (_scape) · antenna_s_branch ·
- *              rim_spine_s0..1 / p0..2 · limb_s0..4 / p0..4 (_knee) ·
- *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
+ *              rim_spine_s0..1 / p0..2 · tail_rim_spine_s0..1 / p0..1 ·
+ *              limb_s0..4 / p0..4 (_knee) · photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
  *              redrawn to the silhouette law (#2027)
- *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson ·
+ *   Treble     plates 0..2 · rostrum · telson ·
  *              antenna_s / antenna_p (_scape) · spine_gun · spine_gun_mount ·
  *              dorsal_spine_0..1 · clasp_lug_s/p · photophore_s0 / p0 — whose
  *              body (`trebleBody`) both are cut from; redrawn to the
  *              silhouette law (#2027)
- *   Corvette   tergite_0..5 · tergite_ridge_0..5 · rostrum · rostrum_blade ·
+ *   Corvette   plates 0..5 · rostrum · rostrum_blade ·
  *              eye_p/s · antenna_p/s · claw_p / claw_s (_arm, _forearm, _tip_a,
  *              _tip_b) · limb_s0..3 / p0..3 · dart_p0..5 / s0..3 (+ _socket) ·
  *              keel · dorsal_spine_0..4 · telson_0..4 · telson_spike ·
  *              photophore_p0..4 / s0..2 / tail — a shared kind rebuilt on this
  *              vocabulary as the silhouette law's pilot (#2026; docs/factions.md)
- *   Submersible tergite_0..7 · tergite_ridge_0..7 · rostrum · rostrum_barb ·
+ *   Submersible plates 0..7 · rostrum · rostrum_barb ·
  *              striker_p / striker_s (_arm, _elbow, _forearm, _wrist, _claw) ·
  *              limb_p0..2 / s0..2 (_arm, _elbow, _claw) · eye_p/s · keel ·
- *              dorsal_spine_0..7 · rim_spine_p0..2 / s0..1 · telson_0..2 ·
+ *              dorsal_spine_0..7 · shoulder_spine_p_0..4 / s_0..4 ·
+ *              rim_spine_p0..3 / s0..2 · telson_0..2 ·
  *              photophore_p0..5 / s0..3 / head / tail — the Abyssal
  *              Submersible, the second shared kind rebuilt on this vocabulary
  *              (#2027), with `manipulator` written for its folded limbs
@@ -88,11 +93,13 @@
  * than any one hull:
  *
  * - **The body is a segment series.** Every Directorate hull is a run of
- *   overlapping tergites — squashed orbs, alternating bruise violet and
- *   trench black since #2248 (`hullSkins`), where they were violet and abyssal
- *   red, each with a pale edge where the next plate overlaps it and a
- *   spine off it — with a rostrum ahead and a telson astern. Nothing here is
- *   lathed: a carapace is plates, and the seams between them are the shape.
+ *   lapped tergites (`lappedShell`, at the foot of this file), alternating
+ *   bruise violet and trench black since #2248 (`hullSkins`), where they were
+ *   violet and abyssal red, each trailing a pale lip over the next and
+ *   carrying a spine — with a rostrum ahead and a telson astern. Nothing
+ *   here is lathed: a carapace is plates, and the seams between them are the
+ *   shape. Until #2268 a tergite was a squashed orb, which `tergites` still
+ *   draws and no hull asks for.
  * - **Asymmetric, yet regimented.** The spines rake the same way and alternate
  *   sides; the limbs fold at one angle in two matched ranks; the photophores
  *   run in ranks at a fixed pitch — starboard three to a plate, port two on
@@ -135,6 +142,7 @@ import {
   xLong,
   seat,
   pierced,
+  uvAlike,
 } from '../kit.mjs';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { facetsFor, orbFacets, ringsOf, ORB_FLOOR, isSection } from '../facets.mjs';
@@ -345,6 +353,20 @@ export const ink = {
    * dim marks. At 0.62 they are no brighter than the sheen on the shell.
    */
   hornPale: () => clad('horn_pale', hex('#A89A97'), 0.12, 0.62),
+  /**
+   * The brim of the Thurible's crescent shield, and that hull's alone (#2268):
+   * the black shell's colour under a name of its own. A relief goes by finish
+   * name, and under this one the brim wears none, so it is the smooth dark
+   * band round the dome that makes the head a crescent; in `shell_black` the
+   * ribs ran over it and the crescent ran into the dome. Matte, for the pale
+   * edge's reason: at the shell's 0.5 the flat brim mirrored the key light at
+   * the bow from a low camera and read as a lamp. At 0.75 the low frame shows
+   * less glint than the hull did in orbs. The floors of that hull's seven
+   * cells wear it too, since a floor under the shell's ribs drew twice as
+   * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
+   * one more draw call for each Thurible, and no other hull carries it.
+   */
+  brimBlack: () => clad('brim_black', hex('#0A0710'), 0.14, 0.75),
 };
 
 /**
@@ -403,6 +425,8 @@ export const SURFACE = {
  * - `black` is everything else grown off the shell: spines, joints, antennae,
  *   keel, rostrum and most limbs.
  * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom.
+ * - `brim` is the Thurible's shield brim and its cells' floors, and nothing
+ *   else (`ink.brimBlack`).
  *
  * A builder's roles are named for the finishes they were written in, so a hull
  * hands `tergites` its black as `red`.
@@ -412,6 +436,7 @@ export const hullSkins = () => ({
   black: ink.shellBlack(),
   horn: ink.hornPale(),
   steel: ink.weldSteel(),
+  brim: ink.brimBlack(),
 });
 
 /**
@@ -467,7 +492,7 @@ export const hullSkins = () => ({
  * limbs, so under Block 2 it gains limbs or spines at the pass — its lit
  * points are livery, which the metric drops (the limbs came with the model
  * #2027 redrew, four walking legs a side, and the model reads a median
- * edge of 2.15 m). A structure's band is the
+ * edge of 2.35 m). A structure's band is the
  * hull's at the chart's ratio of densities, 4 to 1.5 px/m, rounded to the
  * half metre — a judgement, and Block 2c says what it rests on. The panel
  * pass (#919, the seventh instalment) brought the seven models outside the
@@ -552,6 +577,8 @@ export function cut(m = 1, { press = 1 } = {}) {
   const pressed = (placement = {}) => Math.max(...(placement.scale ?? [1, 1, 1]));
   return {
     round,
+    /** A facet's edge in drawn units, for a part that is no ring (`lappedShell`). */
+    chord: facets.chordM / m,
     probe,
     settle,
     orb(radius, placement = {}, window = {}) {
@@ -932,8 +959,8 @@ export function telson(root, { violet, black }, opts) {
  * half-beam under one limb station and 22 under the next, and one `z`
  * rooted a limb in water at one end of the rank or buried it whole at the
  * other (#785). The Precentor passes one since #2066, for a rank whose
- * plates are three different beams; the Chorister passes none and is
- * unchanged.
+ * plates are three different beams, and the Chorister and the Verger
+ * since #2270, each its `lappedShell`'s `flank`.
  */
 export function limbs(root, steel, opts) {
   const { xs, y, z, r = 0.6, length = 6, fold = 0.45, rim, sink = 0.8, cut: rule = METRE } = opts;
@@ -995,7 +1022,9 @@ const POINT_STRENGTH = 1.7;
  * `size` and `depth` are the pad's, `strength` its lamp's. `shell` is the run of
  * plates the light lies on, as `tergites` takes them, and the rank follows the
  * contour of the plate under its middle, so its three points stand level and at
- * one tilt. Run straight, or along the rim, the outer two climb off the band the
+ * one tilt. On a hull in lapped plates `shell` is its `lappedShell` (#2268): the
+ * rank runs along the plate under it at one share of that plate's beam, and the
+ * builders that lay it hold it to one plate's skin, clear of every lip. Run straight, or along the rim, the outer two climb off the band the
  * middle lies on: at 0.7 of the beam they stood at 47 to 62° where a pad's tilt
  * is about 25. A pad longer athwart lays its rank athwart, and so does a light
  * `across` names, where the shell is short fore and aft: a tail segment, a lip.
@@ -1042,6 +1071,8 @@ function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
   const named = (stations) =>
     stations.map(([at, beam], i) => [`${name}${['', '_mid', '_aft'][i]}`, at, y, beam, ...rot]);
   if (athwart(name)) return named([1, 0, -1].map((k) => [x, z + k * pitch]));
+  // A lapped shell knows its own plates, and lays the rank along the one under it.
+  if (shell.lapped) return named(shell.rank(x, z, pitch));
   const outOn = ([cx, sx, , sz]) => Math.hypot((x - cx) / sx, z / sz);
   const topOn = (plate) => plate[2] * Math.sqrt(Math.max(0, 1 - outOn(plate) ** 2));
   const under = shell.reduce((a, b) => (a && topOn(a) >= topOn(b) ? a : b), null);
@@ -1096,6 +1127,13 @@ function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
  * (`pointRank`, #2248). `apart` is read on the spots, which are the ranks'
  * middles, since what must not answer across the keel is a light and three points
  * are one. A mirrored pair is refused on the points as laid.
+ *
+ * On a lapped shell (`pointRank` `shell`, a `lappedShell`) a light is also
+ * refused unless all three of its points lie on the skin of one plate: not on
+ * a lip, not under the lip ahead, not across a join (#2268). The mock-up of
+ * that shell had one mostly under a lip, which no reading caught. A station
+ * a hull types is the hull's to move, so this refuses and says why; the ranks
+ * laid by a rule (`rimPhotophores`, `plateEdgePhotophores`) move theirs.
  */
 export function photophores(root, crimson, opts) {
   const { spots, yaw = 0, rest, apart, points } = opts;
@@ -1106,6 +1144,14 @@ export function photophores(root, crimson, opts) {
   const laid = points ? spots.flatMap((spot) => pointsOf(points, spot)) : spots;
   refuseMirror('photophore', laid);
   if (apart) refuseAnswer('photophore', spots, apart);
+  if (points?.shell?.lapped)
+    for (const spot of spots) {
+      const why = points.shell.clear(pointsOf(points, spot).map(([, x, , z]) => [x, z]), points.side);
+      if (why)
+        throw new Error(
+          `${spot[0]}: a light lies on the skin of one plate, and ${why} — \`deck\` gives the run that shows (\`lappedShell\`)`
+        );
+    }
   laid.forEach(([name, x, y, z, rot]) => {
     const on = rest && seat(root, rest, [x, y, z], { stand: h / 2, sink, drop: true });
     add(
@@ -1162,20 +1208,30 @@ export function photophores(root, crimson, opts) {
  * lifts the three together. A side may give a `z` of its own, and a mirrored
  * point is refused. `apart` also refuses two lamps on opposite sides within that
  * many metres of each other along the hull, as `photophores` does.
+ *
+ * On a lapped shell (`points.shell`, a `lappedShell`, #2268) `segments` and
+ * `first` are the shell's unless given, the lamps rest on its parts, and `ridge`
+ * is not read: a lapped plate's lip is its own after edge, which a lamp never
+ * rides. A lamp the rule lands on a lip, under the lip ahead or across a join
+ * stands instead at the nearest station on its beam that is clear, aft to
+ * starboard and forward to port (`berth`).
  */
 export function plateEdgePhotophores(root, crimson, opts) {
   const {
-    segments,
     starboard = { count: 3, start: -0.5, pitch: 0.45 },
     port = { count: 2, start: -0.3, pitch: 0.55, every: 2 },
     y = 0.72,
     z = 0.66,
     size = 1.4,
     ridge,
-    first = 0,
     points,
     apart,
   } = opts;
+  // A lapped shell brings its own stations, numbering and parts (#2268). A
+  // shield among its stations is no plate with an edge, and carries no rank.
+  const lapped = points?.shell?.lapped ? points.shell : null;
+  const { first = lapped?.first ?? 0 } = opts;
+  const stations = opts.segments ?? lapped?.segments;
   const wide = points ? points.side : size;
   const h = points ? points.h : 0.4;
   const sink = points ? points.sink : 0;
@@ -1185,20 +1241,23 @@ export function plateEdgePhotophores(root, crimson, opts) {
   // that is on top, still at its own station.
   const lipOf = (i) =>
     [`tergite_ridge_${i}`, `tergite_crest_${i}`].filter((part) => root.getObjectByName(part));
-  const shell = segments.flatMap((_, k) => [
-    `tergite_${first + k}`,
-    ...(ahead ? lipOf(first + k) : []),
-  ]);
+  const segments = stations.map((station) => (Array.isArray(station) ? station : null));
+  const shell = lapped
+    ? lapped.rest
+    : segments.flatMap((_, k) => [`tergite_${first + k}`, ...(ahead ? lipOf(first + k) : [])]);
   const spots = [];
   const laid = [];
-  segments.forEach(([x, sx, sy, sz], k) => {
+  segments.forEach((station, k) => {
+    if (!station) return;
+    const [x, sx, sy, sz] = station;
     const i = first + k;
     const rank = (side, sgn, { count, start, pitch, z: beam = z }) => {
       for (let j = 0; j < count; j++) {
         const name = `photophore_${side}_${i}${j}`;
         let seed = [x + (start + pitch * j) * sx, y * sy, sgn * beam * sz];
         let on = shell;
-        if (ahead && k + 1 < segments.length) {
+        if (lapped) seed[0] = lapped.berth(seed[0], () => seed[2], points, 6, name);
+        if (ahead && !lapped && k + 1 < segments.length) {
           const [nx, nsx, nsy, nsz] = segments[k + 1];
           const cx = nx + ahead.at * nsx;
           const [a, b, c] = [ahead.size[0] * nsx, ahead.size[1] * nsy, ahead.size[2] * nsz];
@@ -1342,8 +1401,10 @@ export function listeningDome(root, { red, violet, black, crimson }, opts) {
  * read"). A boom the hull wants read as its arms is drawn slimmer than
  * that, with sockets no wider than the boom and teeth slim enough at the
  * root that boom and tooth together are not a lump. And a wider shell
- * wants a longer sleeve: the Precentor's is 11 m on a plate 15.3 m across,
- * where the ported model's was 5.6 m on one 10.2 m across.
+ * wants a longer sleeve: the Precentor's was 11 m on an orb 15.3 m across,
+ * where the ported model's was 5.6 m on one 10.2 m across. On a lapped
+ * plate, whose back falls away faster than an orb's, it is 5.6 m (#2270):
+ * longer, its ends hung clear of the back.
  */
 export function arrayBoom(root, { steel, black, red }, opts) {
   const { x, y, halfSpan, r = 1.3, starboard = 6, port = 5, z0 = 5, pitch = 2.6 } = opts;
@@ -1400,15 +1461,15 @@ export function arrayBoom(root, { steel, black, red }, opts) {
  * not its shape. `mount` places the mount block by its own `x`, `y`, `z`
  * where given, in place of the rule — half the barrel aft of the barrel's
  * centre, 0.2 m under it — which the Chorister does not follow: its mount
- * sits at its head plate's centre, x = 11.1, under a barrel centred at
- * 14.8, 0.115 m forward of where the rule puts it (#649 wrote the option
- * for the export's mount, which sat aft of the rule).
+ * sits half a metre ahead of the breech and 0.9 m under the barrel, bedded
+ * in a lapped head (#2270; #649 wrote the option for the export's mount,
+ * which sat aft of the rule).
  *
  * `mount.size` is the block's `[length, height, beam]` (#2027). The default
  * is the 2.4 × 1.6 × 2 the Chorister's export drew, in that file's units,
  * which were 59 to its 50 m: the Chorister is drawn in metres since its
- * redraw and passes the same block as it stood, 2.03 × 1.36 × 1.69 m. The
- * Thurible passes none and is unchanged.
+ * redraw and passes 2.03 × 1.6 × 1.69 m, the block as it stood but 0.24 m
+ * taller. The Thurible passes none and is unchanged.
  */
 export function spineGun(root, { steel, black }, opts) {
   const { x, y, z, r = 0.7, length = 9, mount = {}, cut: rule = METRE } = opts;
@@ -1555,6 +1616,12 @@ export function claw(root, { steel, black, tip = black }, opts) {
  * claw's point: a cone laid along the hull has a box as long as itself,
  * and the bake measures boxes (kit.mjs `metreTrue`).
  *
+ * A finger's `inset` stands it that far in from the hand's edge (#2268). The
+ * hand narrows toward the wrist and a finger is seated back inside it, so a
+ * root set with its outer edge on the knuckle's stands out through the
+ * hand's side where it starts, by a quarter of a metre on the Thurible's.
+ * None by default, which is every claw before that hull's.
+ *
  * Returns `{ x, y, z, arm, fore, tips }` for `claw`, and `elbow` and
  * `knuckle` as `[x, z]` for a header that states where they are.
  */
@@ -1573,7 +1640,7 @@ export function clawReach(side, { shoulder: [x, y, z], arm, hand, fixed, dactyl,
     pz + sgn * off * Math.cos(hand.bend),
   ];
   const finger = (f, outboard) => {
-    const from = ahead(across(knuckle, outboard * (hand.r[1] - f.r)), -back, hand.bend);
+    const from = ahead(across(knuckle, outboard * (hand.r[1] - f.r - (f.inset ?? 0))), -back, hand.bend);
     if (f.to !== undefined && f.close)
       throw new Error(`claw: a finger run \`to\` a station lies dead ahead — close ${f.close}`);
     const length = f.to === undefined ? f.length : f.to - from[0];
@@ -1706,6 +1773,15 @@ export function tergiteCrown(segments, x, z, seam = {}) {
  * not mirror. `hatches` is `[{ side, plate, dx }]`, and the module's rule
  * places them: a mirrored pair across the keel is refused.
  *
+ * `flank(x, y)` seats them on a shell that is not `tergites`' orbs (#2270):
+ * a hull in lapped plates passes its `lappedShell`'s `rim` and gives each
+ * hatch its station, `[{ side, x }]`. `rim` and not the shell's own
+ * `flank`: abreast of a drawn corner `flank` answers with the corner, which
+ * is the plate ahead's and thin, and a hatch stands on the plate that shows
+ * on the keel at its station. The frame stands on the flank there
+ * and its axis is the flank's own normal, read off the slope either way.
+ * Unset, the hatches are seated on `segments` as before.
+ *
  * Why the rim is the light and the door is not: the block lights "the
  * hatch rims" at rest and the bays "through their hatches while they are
  * occupied" — a later band, which this pipeline draws by cladding, never
@@ -1729,13 +1805,25 @@ export function pressureHatches(root, { collar, door, rim, black }, opts) {
     tube = 0.3,
     dogs = { r: 0.28, lengths: [2.4, 2], reach: 0.8, hook: 0.25 },
     hatches,
+    flank,
     cut: rule = METRE,
   } = opts;
   noCount('pressureHatches', opts, 'facets');
   const up = new THREE.Vector3(0, 1, 0);
-  const seat = ({ side, plate, dx = 0 }) => {
-    const [cx, sx, sy, sz] = segments[plate];
+  const seat = ({ side, plate, dx = 0, x }) => {
     const sgn = side === 'p' ? -1 : 1;
+    if (flank) {
+      // The flank as the shell answers it, and its normal by the slope either way.
+      const e = 0.25;
+      const z = flank(x, y);
+      if (!(z > 0)) throw new Error(`hatch_${side}: no shell to seat on at x = ${x}, y = ${y}`);
+      const dzdx = (flank(x + e, y) - flank(x - e, y)) / (2 * e);
+      const dzdy = (flank(x, y + e) - flank(x, y - e)) / (2 * e);
+      const n = new THREE.Vector3(-dzdx, -dzdy, sgn).normalize();
+      const q = new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up, n), 'XYZ');
+      return { at: [x, y, sgn * z], rot: [q.x, q.y, q.z] };
+    }
+    const [cx, sx, sy, sz] = segments[plate];
     const u = dx / sx;
     const v = y / sy;
     const w = Math.sqrt(1 - u * u - v * v);
@@ -1788,15 +1876,29 @@ export function pressureHatches(root, { collar, door, rim, black }, opts) {
  * station and `tube` thick, in `mat` (the keel's own unless given). The
  * Thurible's "ribbed pressure keel" (#785); the Verger passes none and is
  * unchanged.
+ *
+ * `rake` draws the fore end's underside aft by that many metres, the top
+ * staying where it is, so the keel's fore end is a raked stem and not a
+ * flat face hanging under the bow (#2270, the Verger's). None by default.
  */
 export function keel(root, mat, opts) {
-  const { x, y, z = 0, radii, length, squash = 0.8, ribs, cut: rule = METRE } = opts;
+  const { x, y, z = 0, radii, length, squash = 0.8, ribs, rake = 0, cut: rule = METRE } = opts;
   noCount('keel', opts, 'facets');
   // The spar is rolled onto X and then pressed across the beam, so the rule
   // reads it as the node lays it (`cut`).
   const pressed = { scale: [1, 1, squash], rot: [0, 0, -Math.PI / 2] };
   const sides = rule.cyl(radii[0], radii[1], length, pressed);
-  add(root, 'keel', cyl(radii[0], radii[1], length, sides), mat, [x, y, z], [0, 0, -Math.PI / 2], [
+  const spar = cyl(radii[0], radii[1], length, sides);
+  if (rake > 0) {
+    // The fore end is the cylinder's +Y, and the roll onto X lays its +X
+    // underneath: draw that end's underside aft, by its depth under the top.
+    const at = spar.attributes.position;
+    for (let i = 0; i < at.count; i++)
+      if (at.getY(i) > length / 2 - 1e-6)
+        at.setY(i, length / 2 - (rake * (at.getX(i) + radii[0])) / (2 * radii[0]));
+    spar.computeVertexNormals();
+  }
+  add(root, 'keel', spar, mat, [x, y, z], [0, 0, -Math.PI / 2], [
     1,
     1,
     squash,
@@ -1990,6 +2092,11 @@ function bone(root, name, mat, [rootR, tipR], a, b, rule) {
  *   different ankles. It needs a rake ahead of athwartships and a station
  *   ahead of the knee; either failing is refused.
  *
+ * `flank(x, y)` is the shell's half-beam at a station and a height, for a
+ * hull whose shell is not `tergites`' orbs: a hull in lapped plates passes
+ * its `lappedShell`'s `flank` and no `segments` (#2270). Unset, the hips
+ * are seated on `segments` and `seam` as before.
+ *
  * Returns the joints, `[{ side, i, hip, knee, ankle, d }]`, numbered a side
  * in the order given, so the hull can seat its light on them; `d` is the
  * limb's numbers as drawn, the rank's with its own laid over.
@@ -2005,6 +2112,7 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
     foot = { r: 0.8, length: 2.4 },
     limbs: list,
     paired = false,
+    flank: flankAt = (x, y) => tergiteFlank(segments, x, y, seam),
     cut: rule = METRE,
   } = opts;
   noCount('plantedLimbs', opts, 'facets');
@@ -2021,7 +2129,7 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
       tibia: { ...tibia, ...own.tibia },
       foot: { ...foot, ...own.foot },
     };
-    const flank = tergiteFlank(segments, x, d.hip.y, seam);
+    const flank = flankAt(x, d.hip.y);
     if (flank <= d.hip.sink)
       throw new Error(`limb_${side}${i}: no shell to root on at x = ${x}, y = ${d.hip.y}`);
     const out = [Math.sin(rake), 0, sgn * Math.cos(rake)];
@@ -2097,9 +2205,11 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * each at its own signed side — port −z (#642) — and a mirrored pair is
  * refused: "spines off the rims of the last two plates at different
  * stations each side" (docs/asset-prompts-3d.md, the Thurible block).
+ * `name` names a second rank on one hull, `${name}_${side}${i}`: the
+ * Succentor's tail carries one beside its deck's (#2271).
  */
 export function rimSpines(root, black, opts) {
-  const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5 } = opts;
+  const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5, name: rank = 'rim_spine' } = opts;
   const count = { p: 0, s: 0 };
   const placed = spines.map(({ side, x, y = 1, length }) => {
     if (side !== 'p' && side !== 's')
@@ -2114,7 +2224,7 @@ export function rimSpines(root, black, opts) {
     const dir = [-Math.sin(rake), Math.cos(rake) * Math.cos(cant), sgn * Math.cos(rake) * Math.sin(cant)];
     const reach = length / 2 - sink;
     const at = [x + dir[0] * reach, y + dir[1] * reach, sgn * half + dir[2] * reach];
-    return { name: `rim_spine_${side}${i}`, at, rot: [sgn * cant, 0, rake], length };
+    return { name: `${rank}_${side}${i}`, at, rot: [sgn * cant, 0, rake], length };
   });
   refuseMirror('rim_spine', placed.map(({ name, at }) => [name, ...at]));
   placed.forEach(({ name, at, rot, length }) =>
@@ -2155,11 +2265,17 @@ export function rimSpines(root, black, opts) {
  * `rest`, kit.mjs `seat`): the same stations, the same beams, the facet's
  * slope in place of the crown's. Without `rest` the rank lies on the
  * crown, as the Treble's dark edge rows still do; the Lure's rest since
- * #2027. `points` and `apart` are `photophores`' own (#2248).
+ * #2027. `points` and `apart` are `photophores`' own (#2248). On a lapped
+ * shell a mark keeps the rank's pitch only where the pitch lands it on a
+ * plate's skin: one it lands on a lip or under one is moved to the nearest
+ * station clear of both, aft to starboard and forward to port (#2268).
  */
 export function rimPhotophores(root, crimson, opts) {
-  const { rim, crown, ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
+  const { ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
   const { rest, points, apart } = opts;
+  // A lapped shell answers for its own rim and crown unless a hull gives others.
+  const lapped = points?.shell?.lapped ? points.shell : null;
+  const { rim = lapped && ((x) => lapped.rim(x)), crown = lapped?.crown } = opts;
   const up = new THREE.Vector3(0, 1, 0);
   const step = 0.3;
   const spots = [];
@@ -2168,7 +2284,12 @@ export function rimPhotophores(root, crimson, opts) {
     if (!rank) continue;
     const sgn = side === 'p' ? -1 : 1;
     for (let j = 0; j < rank.count; j++) {
-      const x = rank.from - rank.pitch * j;
+      const ruled = rank.from - rank.pitch * j;
+      // On a lapped shell a mark the rule lands on a lip, or under one, stands at
+      // the nearest station that is clear of it (`lappedShell` `berth`, #2268).
+      const x = points?.shell?.lapped
+        ? points.shell.berth(ruled, (station) => sgn * at * rim(station, 0), points, 6, `${name}_${side}${j}`)
+        : ruled;
       const half = rim(x, 0);
       if (half <= 0) throw new Error(`${name}_${side}${j}: no shell at x = ${x}`);
       const z = sgn * at * half;
@@ -2223,8 +2344,13 @@ export function rimPhotophores(root, crimson, opts) {
  * so the well's floor is trench black and the lids and collars the
  * spine-gun's steel: ordnance is machinery let into a grown shell, as the
  * Chorister's gun is bolted to its plate.
+ *
+ * `well` is the floor's own finish, `black` unless a hull gives one (#2268).
+ * On a hull in the hulls' shell the black is `shell_black`, which wears the
+ * navy's relief at High, and ribs across a floor 4 m wide catch the light:
+ * the Thurible's drew at 43 to 70 where a dark well reads in the twenties.
  */
-export function chargeRack(root, { steel, black }, opts) {
+export function chargeRack(root, { steel, black, well = black }, opts) {
   const {
     crown,
     cells,
@@ -2267,7 +2393,7 @@ export function chargeRack(root, { steel, black }, opts) {
   placed.forEach(({ name, at: [x, y, z] }) => {
     const top = y + proud;
     add(root, `${name}_collar`, loft(collar, facets), steel, [x, y - sink, z], [0, 0, Math.PI / 2]);
-    add(root, `${name}_well`, cyl(inner, inner, floor, wellSides), black, [x, top - depth - floor / 2, z]);
+    add(root, `${name}_well`, cyl(inner, inner, floor, wellSides), well, [x, top - depth - floor / 2, z]);
     // The lid turns about the hinge at the collar's aft edge: a roll of
     // `open` about Z lifts a flat disc's forward edge, and its centre swings
     // with it round the pin.
@@ -4132,7 +4258,8 @@ export function jointedReach(side, joints) {
  * its gear outboard rather than walks: `limbs` is a leg folded forward,
  * `foldedLimbs` and `splayedLimbs` a leg with a knee.
  *
- * Each oar lies on one line from its root at height `y`: `sweep` radians
+ * Each oar lies on one line from its root at height `y`, or at its own
+ * `y` where an entry gives one (#2269, a skirt hung lower than the rest): `sweep` radians
  * astern of athwartships and `dip` radians below level, one pair of
  * angles for the rank, so the oars lie parallel as a bank does. The loom
  * is one five-sided frustum (`bone`) on `r` `[root, neck]`, `length` long.
@@ -4156,14 +4283,14 @@ export function oars(root, { loom: loomMat, blade: bladeMat }, opts) {
   const { lap = 0, feather = 0 } = blade;
   const joints = [];
   bothSides((side, sgn) =>
-    list.forEach(({ x, z }, i) => {
+    list.forEach(({ x, z, y: height = y }, i) => {
       const name = `oar_${side}${i}`;
       const dir = new THREE.Vector3(
         -Math.sin(sweep) * Math.cos(dip),
         -Math.sin(dip),
         sgn * Math.cos(sweep) * Math.cos(dip)
       );
-      const at = (d) => new THREE.Vector3(x, y, sgn * z).addScaledVector(dir, d).toArray();
+      const at = (d) => new THREE.Vector3(x, height, sgn * z).addScaledVector(dir, d).toArray();
       const [rootAt, neckAt, tipAt] = [at(0), at(length), at(length - lap + along)];
       bone(root, name, loomMat, r, rootAt, neckAt, rule);
       // The plate's own axes: its length on the oar's line, its width level
@@ -5441,21 +5568,26 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * ------------------------------------------------------------------------ */
 
 /**
- * The Treble's body: three tergites stern first as `tergites` takes them,
- * `[x, half-length, half-height, half-beam]`, the ridge they carry, the
- * telson that closes it and the tongue a berth runs out ahead of it —
- * metres, bow at +8 and stern at −8, the 16 m of `hullLengthM`. The
- * Dredge's ridge rather than the Chorister's seam, because the craft is
- * PR-4 like the hull that built it and wears the deep armour its carrier's
- * head and tail wear, drawn at a craft's `lift`: the Dredge's half-metre is
- * a quarter of this plate's height.
+ * The Treble's body: three lapped plates stern first as `lappedShell` takes
+ * them, `[its middle, its half-length, its crown's height at the lip, its
+ * half-beam there]`, what else that shell is handed (`lapped`), the telson
+ * that closes it and the tongue a berth runs out ahead of it — metres, bow
+ * at +8 and stern at −8, the 16 m of `hullLengthM`. The craft is PR-4 like
+ * the hull that built it and wears the plate its carrier's head and tail
+ * wear (#2271), drawn fuller than the navy's, since at 16 m the navy's
+ * proportions left a quarter less body than the orbs showed: it comes out
+ * at up to 0.85 of its lip's height and 0.64 to 0.8 of its beam, widens nearly evenly
+ * and is 0.85 of its crown deep in the belly. `bodyShell` is that shell,
+ * built once: the Treble's script draws it and a berth is cut to it.
  *
- * The widest plate is the middle one and the fore plate the shortest, so
- * the body's plan is a stubby lozenge — "stubby for the Directorate",
- * which is what the hand-drawn outline this retires already said — and a
- * spine-gun off the centreline to port of the fore plate, `gun`, which the
- * plan below counts because its muzzle stands a hand outside the plate's
- * taper. `lugs` is the waist station where a cradle's clasps close.
+ * The widest plate is the middle one, and a lapped plate is widest at its
+ * lip, so the body's plan is a stubby lozenge widest abaft the middle —
+ * "stubby for the Directorate", which is what the hand-drawn outline this
+ * retires already said — and a spine-gun off the centreline to port of the
+ * fore plate, `gun`, which the plan below counts because its muzzle stands
+ * a hand outside the plate's taper. `lugs` is the waist station where a
+ * cradle's clasps close: on the middle plate's flank ahead of its lip,
+ * where an orb's was at its middle.
  *
  * `tongue` is a cone on the keel, apex at the craft's bow, and no part of
  * the craft: it is the taper a cradle's floor runs out on from the head to
@@ -5470,16 +5602,25 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  */
 export const trebleBody = {
   segments: [
-    [-3.6, 3, 1.8, 2.7],
-    [0, 3.4, 2.2, 3.4],
-    [3.4, 2.8, 1.9, 2.8],
+    [-3.55, 2.05, 2.1, 2.85, { tuck: 0.7 }],
+    [0.05, 2.25, 2.6, 3.5, { tuck: 0.64 }],
+    [3.75, 2.15, 2.2, 3.05, { nose: 0.4, tuck: 0.8 }],
   ],
-  ridge: { at: -0.75, size: [0.25, 1.1, 0.92], lift: 0.15 },
+  lapped: { belly: 0.85, low: 0.85, tuck: 0.74, early: 1.2 },
   tongue: { tip: 8, r: 1.3, length: 5 },
   telson: { tip: -8, r: 1.1, length: 3 },
   gun: { x: 3.9, z: -0.8, r: [0.3, 0.22], length: 4.4 },
-  lugs: { x: 0, z: 3.3, size: [1.4, 0.8, 0.7] },
+  lugs: { x: -1.7, z: 3.05, size: [1.4, 0.8, 0.7] },
 };
+
+/** A lapped body's shell, built once a body: what its script draws and what a berth is cut to. */
+const BODY_SHELLS = new WeakMap();
+export function bodyShell(body, rule = cut()) {
+  if (!body.lapped) throw new Error('bodyShell: the body is not in lapped plates');
+  if (!BODY_SHELLS.has(body))
+    BODY_SHELLS.set(body, lappedShell({ segments: body.segments, cut: rule, ...body.lapped }));
+  return BODY_SHELLS.get(body);
+}
 
 /**
  * A body's half-beam at station `x` in plan: the widest of its plates, its
@@ -5494,13 +5635,16 @@ export function bodyHalfBeam(body, x) {
   const { segments, ridge, tongue: ro, telson: te, gun } = body;
   const cap = (u, s) => (Math.abs(u) < 1 ? s * Math.sqrt(1 - u * u) : 0);
   let h = 0;
-  for (const [cx, sx, , sz] of segments) {
-    h = Math.max(h, cap((x - cx) / sx, sz));
-    if (ridge) {
-      const u = (x - cx - ridge.at * sx) / (ridge.size[0] * sx);
-      h = Math.max(h, cap(u, ridge.size[2] * sz));
+  // A lapped body is as wide as its shell is cut, drawn corners included.
+  if (body.lapped) h = bodyShell(body).half(x);
+  else
+    for (const [cx, sx, , sz] of segments) {
+      h = Math.max(h, cap((x - cx) / sx, sz));
+      if (ridge) {
+        const u = (x - cx - ridge.at * sx) / (ridge.size[0] * sx);
+        h = Math.max(h, cap(u, ridge.size[2] * sz));
+      }
     }
-  }
   if (ro && x >= ro.tip - ro.length && x <= ro.tip)
     h = Math.max(h, (ro.r * (ro.tip - x)) / ro.length);
   if (te && x >= te.tip && x <= te.tip + te.length)
@@ -5666,9 +5810,11 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
     cut: rule = METRE,
   } = opts;
   // The craft's belly: the lowest of its plates and ridges under its axis.
+  // A lapped plate's belly is a share of its crown's height (`LAPPED.belly`).
   const { ridge } = craft;
+  const deep = craft.lapped ? { ...LAPPED, ...craft.lapped }.belly : 1;
   const belly = Math.max(
-    ...craft.segments.map(([, , sy]) => sy),
+    ...craft.segments.map(([, , sy]) => deep * sy),
     ...(ridge ? craft.segments.map(([, , sy]) => ridge.size[1] * sy - ridge.lift) : [])
   );
   const seat = belly + seatGap;
@@ -5810,4 +5956,787 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
     });
   });
   return placed.map(({ name, at, rot, lift, gap }) => ({ name, at, rot, lift, gap }));
+}
+
+/* --------------------------------------------------------------------------
+ * The lapped shell (#2268, the pilot of #2248's second step): the plate the
+ * owner picked, "each overlapping the next" as docs/factions.md has always
+ * said it. A tergite here is no orb. It is a plate that comes out narrow
+ * from under the plate ahead, flares to a trailing lip that stands over the
+ * plate astern, and draws its two after corners out to points, so every
+ * join is a waist in the plan and a shadow from any camera.
+ *
+ * All fourteen hulls wear it since #2271. Each moved over from `tergites`'
+ * orbs by drawing its plates again as stations of the same form, and asking
+ * the shell it gets back what it asked `tergiteCrown` and `tergiteFlank`.
+ * The stations are not the orbs': an orb's half-length
+ * ran a third of the way under its neighbour, and a plate's lip is at
+ * `x - sx` where an orb's widest was at `x`. `lappedShell` fits each plate
+ * under the lip ahead of it whatever their sizes, and refuses a series that
+ * does not lap, saying what to change.
+ * ------------------------------------------------------------------------ */
+
+const ease = (a, b, x) => {
+  const u = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return u * u * (3 - 2 * u);
+};
+const bell = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+
+/**
+ * Stations across a plate, rim to rim: `n` facets, closer together toward
+ * each rim, where the shell turns down and the corners are drawn out. An odd
+ * count lays a facet along the keel and no edge on it.
+ */
+const lapColumns = (n, bias = (u) => 0.5 * u + 0.5 * Math.sin((Math.PI * u) / 2)) =>
+  Array.from({ length: n + 1 }, (_, j) => (j === 0 ? -1 : j === n ? 1 : bias(-1 + (2 * j) / n)));
+
+/** The length of a curve `at(u)` over 0..1, by chords. */
+function runOfCurve(at, steps = 48) {
+  let run = 0;
+  let a = at(0);
+  for (let k = 1; k <= steps; k++) {
+    const b = at(k / steps);
+    run += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+    a = b;
+  }
+  return run;
+}
+
+/** What a lapped plate is drawn with, unless a hull or one of its stations says otherwise. */
+export const LAPPED = {
+  /** The half-beam a plate comes out from under the plate ahead at, of its lip's. */
+  tuck: 0.66,
+  /** Its crown's height there, of the height at its lip. */
+  low: 0.75,
+  /** How far aft each after corner is drawn, of the lip's half-beam. */
+  spur: 0.2,
+  /** The pale lip, of the plate's length. */
+  lip: 0.075,
+  /** The dark neck where a plate comes out from under the lip ahead, of its length. */
+  neck: 0.2,
+  /** The underside's depth, of the crown's height at the same station. */
+  belly: 0.62,
+  /** The raised axis, of the crown's height. */
+  crest: 0.16,
+  /** The rounded prow of a foremost plate, of its length: 0 leaves it square. */
+  nose: 0.55,
+};
+
+/**
+ * How much of the plate ahead a plate may fill where it comes out from under
+ * it, in beam and in height, and the least of its own lip it may come out at
+ * before the join is no lap and the shell is refused.
+ */
+const LAP_FIT = 0.85;
+const LAP_LEAST = 0.3;
+
+/**
+ * One lapped plate as a shape: `top(s, t)` and `under(s, t)` over `s` 0..1
+ * bow to stern and `t` -1..1 port to starboard, which meet along both rims,
+ * with the stations it is cut at. `station` is `[x, sx, sy, sz, own]` as
+ * `lappedShell` takes it.
+ */
+function lapPlate(name, station, defaults, rule, y0, ahead) {
+  const [x, sx, sy, sz, own = {}] = station;
+  const o = { ...defaults, ...own };
+  const fore = x + sx;
+  const aft = x - sx;
+  const [b1, h1] = [sz, sy];
+  const spur = o.spur * sz;
+  const nose = own.nose ?? (ahead ? 0 : o.nose);
+  const prow = (s) => (nose > 0 && s < nose ? Math.sqrt(1 - (1 - s / nose) ** 2) : 1);
+  // The beam holds in under the lip ahead and flares late, so each join is a
+  // waist in plan. `early` is for a plate nothing covers, the last of a tail.
+  const flare = (s) => (o.early ? s ** o.early : 0.6 * s ** 1.5 + 0.4 * s ** 5);
+  const grow = (s) => 0.72 * s ** 0.62 + 0.28 * s ** 7;
+  // Where it comes out: `tuck` and `low` of its own lip, or less, as the plate
+  // ahead allows. Most hulls are widest amidships, behind a smaller head, and
+  // a share of a plate's own lip would bring it out wider and taller than the
+  // lip it comes out from under. So it is held inside the plate ahead at its
+  // own fore end, and under that plate's lip where the lip crosses it.
+  let [b0, h0] = [o.tuck * sz, o.low * sy];
+  if (ahead) {
+    const lap = fore - ahead.lipX;
+    const laps = `${name} does not lap under ${ahead.name}`;
+    if (lap <= 0)
+      throw new Error(
+        `lappedShell: ${laps} — its fore end at x = ${fore.toFixed(2)} is ${(-lap).toFixed(2)} m ` +
+          `astern of the lip at ${ahead.lipX.toFixed(2)}, with open water between. Lengthen ` +
+          `one of the two (\`sx\`) or bring their stations together`
+      );
+    if (lap >= 2 * sx)
+      throw new Error(
+        `lappedShell: ${laps} — it lies wholly under it: its own lip at x = ${aft.toFixed(2)} is ` +
+          `no further aft than the one ahead, at ${ahead.lipX.toFixed(2)}. Move the two apart`
+      );
+    if (fore > ahead.holdX + 1e-9)
+      throw new Error(
+        `lappedShell: ${laps} — its fore end at x = ${fore.toFixed(2)} stands ${lap.toFixed(2)} m ` +
+          `ahead of the lip at ${ahead.lipX.toFixed(2)}, past x = ${ahead.holdX.toFixed(2)}, where ` +
+          `${ahead.name} is still drawing out of its own fore end. Shorten ${name} (\`sx\`) or ` +
+          `move the two apart, by ${(fore - ahead.holdX).toFixed(2)} m between them`
+      );
+    const at = lap / (2 * sx);
+    const [f, g] = [flare(at), grow(at)];
+    const wide = Math.min(
+      LAP_FIT * ahead.beamAt(fore),
+      (LAP_FIT * ahead.beamAt(ahead.lipX) - b1 * f) / (1 - f)
+    );
+    // `fit` is a deck's: how near the height of the plate ahead it may come out.
+    const snug = o.fit ?? LAP_FIT;
+    const tall = Math.min(
+      snug * (ahead.crownAt(fore) - y0),
+      (snug * (ahead.crownAt(ahead.lipX) - y0) - h1 * g) / (1 - g)
+    );
+    [b0, h0] = [Math.min(b0, wide), Math.min(h0, tall)];
+    if (b0 < LAP_LEAST * b1 || h0 < LAP_LEAST * h1)
+      throw new Error(
+        `lappedShell: ${laps} — to come out under that lip it would start ` +
+          `${(2 * Math.max(0, b0)).toFixed(2)} m wide and ${Math.max(0, h0).toFixed(2)} m tall, for ` +
+          `${(2 * b1).toFixed(2)} m and ${h1.toFixed(2)} m at its own lip ${(2 * sx - lap).toFixed(2)} m ` +
+          `on, and it may start at ${Math.round(100 * LAP_LEAST)} % of that or more. Shorten the ` +
+          `${lap.toFixed(2)} m it lies under ${ahead.name}, or draw ${name} ` +
+          `nearer ${ahead.name}'s size`
+      );
+  }
+  const B = (s) => (b0 + (b1 - b0) * flare(s)) * prow(s);
+  const H = (s) => (h0 + (h1 - h0) * grow(s)) * prow(s);
+  // Three lobes across: a raised axis, and flatter flanks that turn down at the rim.
+  const across = (t) => {
+    const a = Math.abs(t);
+    if (a >= 1) return 0;
+    return (1 - o.crest) * (1 - a ** 2.5) ** 0.62 + o.crest * bell(a, 0, 0.2);
+  };
+  const X = (s, t) => fore + (aft - fore) * s - spur * ease(0.76, 1, Math.abs(t)) ** 1.2 * s ** 3;
+  const top = (s, t) => [X(s, t), y0 + H(s) * across(t), t * B(s)];
+  // The underside is as deep as the crown is tall there, by `belly`; `trough`
+  // holds it toward its depth under the lip all the way forward.
+  const D = (s) => o.belly * (H(s) + (o.trough ?? 0) * (h1 * prow(s) - H(s)));
+  const along = (station) => Math.min(1, Math.max(0, (fore - station) / (2 * sx)));
+  // Only the beam and the crown are fitted above. A belly deeper than the one
+  // ahead comes out below it, and its fore wall shows from under the bow.
+  if (ahead)
+    for (const station of [fore, ahead.lipX]) {
+      const hangs = ahead.bellyAt(station) - (y0 - D(along(station)));
+      if (hangs > 1e-9)
+        throw new Error(
+          `lappedShell: ${name} does not lap under ${ahead.name} underneath — at x = ` +
+            `${station.toFixed(2)} its belly hangs ${hangs.toFixed(2)} m below that plate's. Take some ` +
+            `off its \`trough\` or its \`belly\`, or give ${ahead.name} more`
+        );
+    }
+  const under = (s, t) => [X(s, t), y0 - D(s) * Math.sqrt(Math.max(0, 1 - t * t)), t * B(s)];
+  const lipAt = 1 - o.lip;
+  // Along: the prow's own stations or the neck, then the rule's chord to the lip.
+  const lead = nose > 0 ? [0, 0.1, 0.35, 0.7, 1].map((u) => u * nose) : o.neck > 0 ? [0, o.neck] : [0];
+  const from = lead[lead.length - 1];
+  const count = Math.max(1, Math.min(7, Math.ceil(((lipAt - from) * 2 * sx) / rule.chord)));
+  const rows = [
+    ...lead,
+    ...Array.from({ length: count }, (_, k) => from + (lipAt - from) * (1 - (1 - (k + 1) / count) ** 1.3)),
+    ...(o.lip > 0 ? [1] : []),
+  ];
+  if (o.lip <= 0) rows[rows.length - 1] = 1;
+  const necks = nose > 0 || o.neck <= 0 ? 0 : 1;
+  const n = rule.round(runOfCurve((u) => top(1, 2 * u - 1)) / TAU);
+  return {
+    name,
+    fore,
+    aft: aft - spur,
+    // What the plate astern is fitted to: the lip on the keel, how far forward
+    // a plate may come out from under this one, and its section at a station.
+    lipX: aft,
+    holdX: fore - Math.max(nose, 0.5) * 2 * sx,
+    beamAt: (station) => B(along(station)),
+    crownAt: (station) => y0 + H(along(station)) * across(0),
+    bellyAt: (station) => y0 - D(along(station)),
+    top,
+    under,
+    cols: lapColumns(n),
+    rows: () => rows,
+    role: (k) => (k < necks ? 'neck' : o.lip > 0 && k === rows.length - 2 ? 'lip' : 'skin'),
+  };
+}
+
+/**
+ * The crescent shield, the Thurible's head and that hull's alone (#2268): a
+ * dome standing out of a flat brim, the brim's two corners swept back to
+ * points past the first join, a pale lip along its after edge from point to
+ * point. In metres along the hull: `nose` its foremost station, `lip` its
+ * after edge on the keel, `tip` the two corners'; `beam` its half-beam and
+ * `tall` the dome's height over `y`, its own lift over the series'. `brim` is how far out the dome reaches,
+ * of the way to the rim, and `crown` where it is highest, of the way aft;
+ * `edge` is the lip's width in metres and `belly` the underside's depth, of
+ * `tall`. Handed to `lappedShell` among its stations, it is a plate of the
+ * series like any other, and takes the name its place gives it.
+ *
+ * `across` is its own count of facets from corner to corner, odd, in place
+ * of the rule's. A shield's fore edge is the hull's bow in plan, one curve
+ * 105.9 m round on the Thurible, and at the rule's ceiling of fifteen it would
+ * be cut in straights of up to 12.6 m, which the ribs of the navy's surface
+ * run off the end of. A body plate's edges are short and stay on the rule.
+ * Block 2c records the exception.
+ *
+ * `bilge` and `swell` shape the underside: the exponents its depth comes on
+ * by from the rim inward and from the fore edge aft, each under 1, and the
+ * smaller the fuller. What reaches ahead of a shield roots under it, close
+ * behind its fore edge, and at 0.6 and 0.8 the underside there was half a
+ * metre deep: the Thurible's claws hung under it in open water.
+ */
+export function crescentShield(spec) {
+  const { nose, lip, tip, beam, tall, belly = 0.5, brim = 0.84, crown = 0.62, edge = 1 } = spec;
+  const { across, y: lift = 0, bilge = 0.6, swell = 0.8 } = spec;
+  if (across !== undefined && (across % 2 !== 1 || across < 7))
+    throw new Error(`crescentShield: ${across} across — an odd count, seven or more`);
+  return (rule, name = 'shield', y0 = 0) => {
+    const y = y0 + lift;
+    const xf = (t) => tip + (nose - tip) * Math.sqrt(Math.max(0, 1 - Math.abs(t) ** 2.1));
+    const xa = (t) => tip + (lip - tip) * (1 - Math.abs(t) ** 3.4);
+    const X = (s, t) => xf(t) + (xa(t) - xf(t)) * s;
+    const FLAT = 0.11;
+    const H = (s, t) => {
+      const r = Math.min(1, Math.hypot(1 - Math.min(1, s / crown), t));
+      const dome =
+        r > brim
+          ? (FLAT * (1 - r)) / (1 - brim)
+          : FLAT + (1 - FLAT) * Math.max(0, 1 - (r / brim) ** 2.3) ** 0.62;
+      return tall * dome * (1 - 0.06 * ease(crown, 1, s));
+    };
+    const top = (s, t) => [X(s, t), y + H(s, t), t * beam];
+    const under = (s, t) => [
+      X(s, t),
+      y - belly * tall * Math.max(0, 1 - t * t) ** bilge * Math.sin(Math.PI * crown * s) ** swell,
+      t * beam,
+    ];
+    const n = across ?? rule.round(runOfCurve((u) => top(1, 2 * u - 1)) / TAU);
+    // Across: a seventh of the facets on the brim, two a side at the rule's
+    // fifteen, and the rest on the dome, closer together toward its foot,
+    // where it stands up out of the brim.
+    const outer = Math.max(2, Math.round((n - 1) / 7));
+    const inner = (n - 1 - 2 * outer) / 2;
+    const dome = Array.from({ length: inner + 1 }, (_, m) => {
+      const u = (2 * m + 1) / (2 * inner + 1);
+      return brim * (1 - (1 - u) ** 1.6);
+    });
+    // The fore edge runs aft fastest at the corner, as the root of the way
+    // left to it, so the brim's stations close up toward it by the square.
+    const half = [
+      ...dome,
+      ...Array.from({ length: outer }, (_, k) => 1 - (1 - brim) * (1 - (k + 1) / outer) ** 2),
+    ];
+    const cols = [...half.map((t) => -t).reverse(), ...half];
+    // Along, by the column: the dome's foot, three stations up it, its crown,
+    // one between that and the lip, the lip, the after edge. Past the brim's
+    // edge a column has no dome, and its foot is its fore edge.
+    const UP = [0.1, 0.3, 0.6];
+    const rows = (t) => {
+      const a = Math.abs(t);
+      const foot = a < brim - 1e-9 ? crown * (1 - Math.sqrt(brim * brim - a * a)) : a > brim + 1e-9 ? 0 : crown;
+      const span = Math.max(1e-9, xf(t) - xa(t));
+      const lipAt = Math.max(0.8, 1 - edge / span);
+      return [0, foot, ...UP.map((f) => foot + (crown - foot) * f), crown, (crown + lipAt) / 2, lipAt, 1];
+    };
+    const last = rows(0).length - 2;
+    return {
+      name,
+      fore: nose,
+      aft: tip,
+      // A plate comes out from under the dome abaft its crown, inside its foot.
+      lipX: lip,
+      holdX: nose - crown * (nose - lip),
+      beamAt: () => brim * beam,
+      crownAt: (station) => y + H(Math.min(1, Math.max(0, (nose - station) / (nose - lip))), 0),
+      bellyAt: (station) => under(Math.min(1, Math.max(0, (nose - station) / (nose - lip))), 0)[1],
+      top,
+      under,
+      cols,
+      rows,
+      role: (k, t) => (k === last ? 'lip' : k === 0 || Math.abs(t) > brim ? 'brim' : 'skin'),
+    };
+  };
+}
+
+/** Which part of its plate a role is drawn in: the skin, the pale lip, a shield's brim, or the shade under and between. */
+const LAP_PART = { skin: 'skin', lip: 'lip', neck: 'shade', brim: 'brim', under: 'shade', wall: 'shade' };
+
+/** Where a light may lie: a plate's open back, or a shield's flat brim. */
+const LAP_DECK = new Set(['skin', 'brim']);
+
+/**
+ * A shape cut into triangles: one closed solid, its faces sorted by role.
+ * Vertices that land on each other are one, so a quad that closes to an edge
+ * at a rim, a nose or a corner is a triangle or nothing, and the solid is
+ * held closed here: every edge is shared by two faces that run it opposite
+ * ways. A plate that is hollow from underneath never leaves this function.
+ */
+function lapSolid(shape, name) {
+  const points = [];
+  const seen = new Map();
+  const vertex = (p, st) => {
+    const key = p.map((v) => Math.round(v * 1e5)).join(',');
+    let id = seen.get(key);
+    if (id === undefined) {
+      id = points.length;
+      points.push({ p, st });
+      seen.set(key, id);
+    }
+    return id;
+  };
+  const faces = [];
+  const face = (a, b, c, role, group) => {
+    if (a !== b && b !== c && c !== a) faces.push({ v: [a, b, c], role, group });
+  };
+  // A sheet over the shape's own stations; `up` winds it to face +Y.
+  const sheet = (fn, cols, up, roleOf, group) => {
+    const grid = cols.map((t) => shape.rows(t).map((s) => vertex(fn(s, t), [s, t])));
+    for (let j = 0; j + 1 < cols.length; j++) {
+      const mid = (cols[j] + cols[j + 1]) / 2;
+      for (let k = 0; k + 1 < grid[j].length; k++) {
+        const [a, b, c, d] = [grid[j][k], grid[j + 1][k], grid[j][k + 1], grid[j + 1][k + 1]];
+        const role = roleOf(k, mid);
+        // Port takes the other diagonal, so the two sides are one shape (kit.mjs `sweep`, #2117).
+        const cut = mid < 0 ? [[a, c, d], [a, d, b]] : [[a, c, b], [b, c, d]];
+        for (const [p, q, r] of cut) up ? face(p, q, r, role, group) : face(p, r, q, role, group);
+      }
+    }
+    return grid;
+  };
+  const top = sheet(shape.top, shape.cols, true, shape.role, 'top');
+  // The underside is cut at the top's own stations. Cut coarser, its end
+  // would run a straighter line than the lip over it, and the wall between
+  // the two would lean out past a drawn corner and show from above.
+  const under = sheet(shape.under, shape.cols, false, () => 'under', 'under');
+  // A wall between the two sheets at one end, plumb under the top's edge.
+  const wall = (end, aft) => {
+    const T = top.map((col) => col[end < 0 ? col.length - 1 : 0]);
+    const U = under.map((col) => col[end < 0 ? col.length - 1 : 0]);
+    for (let j = 0; j + 1 < T.length; j++) {
+      const quad = [[T[j], T[j + 1], U[j]], [T[j + 1], U[j + 1], U[j]]];
+      for (const [a, b, c] of quad) aft ? face(a, c, b, 'wall', 'aft') : face(a, b, c, 'wall', 'fore');
+    }
+  };
+  wall(-1, true);
+  wall(0, false);
+  const edges = new Map();
+  for (const { v } of faces)
+    for (let e = 0; e < 3; e++) {
+      const [a, b] = [v[e], v[(e + 1) % 3]];
+      edges.set(`${a}>${b}`, (edges.get(`${a}>${b}`) ?? 0) + 1);
+    }
+  for (const [edge, count] of edges) {
+    const [a, b] = edge.split('>');
+    if (count !== 1 || edges.get(`${b}>${a}`) !== 1)
+      throw new Error(
+        `lappedShell: ${name} is not a closed solid — an edge at ` +
+          `${points[a].p.map((v) => v.toFixed(2))} is open`
+      );
+  }
+  return { points, faces };
+}
+
+/**
+ * Where a plate's top looks down, or null. A plate that widens fast from
+ * under a narrow one, its corners drawn long, doubles its rim back over
+ * itself: every edge still closes, and from above it shows its back (#2270).
+ */
+function foldOf({ points, faces }) {
+  for (const { v, group } of faces) {
+    if (group !== 'top') continue;
+    const [a, b, c] = v.map((id) => points[id].p);
+    if ((b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) < -1e-9) return a;
+  }
+  return null;
+}
+
+/**
+ * A hull's shell in lapped plates: what `tergites` drew as a run of orbs,
+ * and what `tergiteCrown` and `tergiteFlank` answered for it.
+ *
+ * `segments` are stations of the form `tergites` took, `[x, sx, sy, sz]`
+ * each, read for a plate: `x` its middle and `sx` its half-length, so it runs from
+ * `x + sx` to its lip at `x - sx`; `sz` its half-beam and `sy` its crown's
+ * height, both at the lip, where a plate is widest and tallest. In either
+ * order, stern first or bow first: a plate's number is its place in the
+ * list plus `first`, as `tergites` numbers them, and which plate laps which
+ * is read off the stations. A fifth element, an object, is that plate's own
+ * of anything in `LAPPED`, or `early`; the rest of `opts` sets the same
+ * for the whole series. A `crescentShield` stands in the list as a plate.
+ *
+ * - `tuck`, `low`: the half-beam and the height a plate comes out from
+ *   under the plate ahead at, of its lip's. The flare between them is the
+ *   waist. They are the most a plate comes out at: behind a smaller plate
+ *   it comes out at less, inside that plate at its own fore end and under
+ *   that plate's lip where the lip crosses it (`LAP_FIT`). A plate that
+ *   could do so only from under `LAP_LEAST` of its own lip is refused, and
+ *   so is a gap between two plates, and a plate whose fore end stands
+ *   ahead of the after half of the plate ahead, or of a foremost plate's
+ *   prow: each message names the two plates and what to change.
+ * - `spur`: how far aft the two after corners are drawn, of the half-beam.
+ *   Drawn too far on a plate that widens late, the rim folds back over the
+ *   plate, which is refused.
+ * - `lip`, `neck`: the pale lip and the dark neck, of the length. `lip: 0`
+ *   draws a plate with no pale edge, the Succentor's deck.
+ * - `nose`: the rounded prow of a plate with nothing ahead of it, of its
+ *   length. The foremost station takes `LAPPED.nose` unless it says
+ *   otherwise; `nose: 0` leaves a plate's fore end square, for one a scoop
+ *   or a shield covers.
+ * - `early`: the exponent a plate widens by where nothing covers its fore
+ *   end, under 1 for one that widens at once: the last of a tail. At 1 it
+ *   widens evenly, which leaves room for longer corners.
+ * - `belly`, `crest`: the underside's depth and the raised axis, of the
+ *   height.
+ * - `fit`: how much of the height of the plate ahead a plate may come out
+ *   at, 0.85 unless given (`LAP_FIT`), which is a step and a shadow at
+ *   every join. The Succentor's deck gives 0.97 with a `low` to match
+ *   (#2271): its joins are a waist in the rim and a line across the back,
+ *   and a berth lies over one. The beam a plate comes out at is not moved.
+ * - `trough`: how far the underside keeps its depth under the lip all the
+ *   way forward, 0 to 1. At 0, the default, a plate's belly rises with its
+ *   crown toward its fore end, so a run of plates is saw-toothed underneath
+ *   and what hangs under it, a keel or a tank, is swallowed at every lip
+ *   and hangs clear between. At 1 the belly is one depth from end to end
+ *   and steps at each join (#2270, the Verger's). A plate whose belly would
+ *   come out below the one ahead's is refused, whichever option made it so.
+ * - `y` lifts the series off the hull's axis, as `tergites`' does, and every
+ *   answer below is in the hull's frame, so a lifted hull adds nothing.
+ * - `cut` is the facet rule (`cut`). A plate's top is one run of facets rim
+ *   to rim and is cut as a ring is: the count whose facet is nearest the
+ *   rule's edge, odd, five to fifteen. Along, a facet is the rule's edge or
+ *   shorter. So the Thurible's plates are fifteen across and the Treble's
+ *   five. The rule gives a half turn its share, seven on an orb's back, so
+ *   this is an exception to it, which Block 2c records.
+ *
+ * Returns the shell, which draws nothing (`lappedPlates` does):
+ *
+ * - `rim(x)` and `rim(x, y)`: what a hull asked `tergiteFlank`, the
+ *   half-beam at a station of the plate that shows there on the keel, at
+ *   its widest or at a height; `rim(x, y, plate)` of a plate by number.
+ * - `crown(x, z)` and `flank(x, y)`: the shell's height over a plan point
+ *   and its outermost half-beam at a station and a height, lips and drawn
+ *   corners included, `-Infinity` and 0 where there is none. Abreast of a
+ *   corner `flank` is the corner, so a fitting is laid by `rim`.
+ * - `inside(x, y, z)`: whether a point is within a plate's solid, for a
+ *   hull that would know a root is buried. Both are read off the facets as cut, so a
+ *   part seated by them meets the shell and not a curve it falls short of.
+ *   `half(x)` is the widest it is at a station, at any height, and
+ *   `half(x, plate)` the widest that one plate is there.
+ * - `over(x, z)`: what is on top there, `{ y, plate, role, s, t }`, `role`
+ *   one of `skin`, `lip`, `neck` and `brim`; or null.
+ * - `deck(plate, z)`: `[aft, fore]`, the run of a plate's skin that shows at
+ *   beam `z`, clear of its own lip and of the plate ahead's.
+ * - `rest`, the names of the parts a light or a spine may rest on, and
+ *   `skins`, the plates' own; `plates`, `[{ name, plate, fore, aft }]`.
+ * - `rank`, `lay`, `clear` and `berth` are what `pointRank` and the
+ *   builders that lay light ask it, below.
+ */
+export function lappedShell(opts) {
+  const { segments, first = 0, y = 0, cut: rule = METRE, ...rest } = opts;
+  const defaults = { ...LAPPED, ...rest };
+  // Bow first, whatever order the stations came in: a plate is fitted to the
+  // one ahead of it, and the foremost has none.
+  const order = segments
+    .map((station, k) => {
+      const name = `tergite_${first + k}`;
+      const shield = typeof station === 'function' ? station(rule, name, y) : null;
+      return { station, k, name, shield, fore: shield ? shield.fore : station[0] + station[1] };
+    })
+    .sort((a, b) => b.fore - a.fore);
+  const shapes = [];
+  let ahead = null;
+  for (const { station, k, name, shield } of order) {
+    if (shield && ahead)
+      throw new Error(`lappedShell: ${name} is a shield, and ${ahead.name} stands ahead of it — a shield is a head`);
+    const laid = (at) => {
+      const shape = shield ?? lapPlate(name, at, defaults, rule, y, ahead);
+      return { ...shape, plate: first + k, ...lapSolid(shape, name) };
+    };
+    shapes[k] = laid(station);
+    const fold = foldOf(shapes[k]);
+    if (fold) {
+      const says = `lappedShell: ${name} folds over itself at x = ${fold[0].toFixed(2)}, z = ${fold[2].toFixed(2)}`;
+      if (shield) throw new Error(`${says} — its two corners (\`tip\`) are drawn too far aft for its beam`);
+      const [x, sx, sy, sz, own = {}] = station;
+      let most = Math.ceil(100 * (own.spur ?? defaults.spur)) - 1;
+      while (most > 0 && foldOf(laid([x, sx, sy, sz, { ...own, spur: most / 100 }]))) most--;
+      throw new Error(
+        `${says} — its corners may be drawn ${(most / 100).toFixed(2)} of its beam aft (\`spur\`), ` +
+          'or further where it widens sooner (`early` of 1)'
+      );
+    }
+    ahead = shapes[k];
+  }
+  // Every face of the shell in one list, for the questions below.
+  const tris = shapes.flatMap((shape) =>
+    shape.faces.map(({ v, role }) => {
+      const [a, b, c] = v.map((id) => shape.points[id]);
+      return { shape, role, p: [a.p, b.p, c.p], st: [a.st, b.st, c.st] };
+    })
+  );
+  // A face's share of a point on one of the three planes, or null off it.
+  const weights = ([a, b, c], i, j, u, v) => {
+    const det = (b[i] - a[i]) * (c[j] - a[j]) - (c[i] - a[i]) * (b[j] - a[j]);
+    if (Math.abs(det) < 1e-12) return null;
+    const l1 = ((u - a[i]) * (c[j] - a[j]) - (c[i] - a[i]) * (v - a[j])) / det;
+    const l2 = ((b[i] - a[i]) * (v - a[j]) - (u - a[i]) * (b[j] - a[j])) / det;
+    const l0 = 1 - l1 - l2;
+    return l0 < -1e-9 || l1 < -1e-9 || l2 < -1e-9 ? null : [l0, l1, l2];
+  };
+  const over = (x, z) => {
+    let hit = null;
+    for (const tri of tris) {
+      const w = weights(tri.p, 0, 2, x, z);
+      if (!w) continue;
+      const at = w[0] * tri.p[0][1] + w[1] * tri.p[1][1] + w[2] * tri.p[2][1];
+      if (!hit || at > hit.y) hit = { y: at, tri, w };
+    }
+    if (!hit) return null;
+    const { tri, w } = hit;
+    const mix = (k) => w[0] * tri.st[0][k] + w[1] * tri.st[1][k] + w[2] * tri.st[2][k];
+    return { y: hit.y, plate: tri.shape.plate, role: tri.role, s: mix(0), t: mix(1), shape: tri.shape };
+  };
+  const crown = (x, z) => over(x, z)?.y ?? -Infinity;
+  const flank = (x, at, plate = null) => {
+    let out = 0;
+    for (const tri of tris) {
+      if (plate !== null && tri.shape.plate !== plate) continue;
+      const w = weights(tri.p, 0, 1, x, at);
+      if (w) out = Math.max(out, w[0] * tri.p[0][2] + w[1] * tri.p[1][2] + w[2] * tri.p[2][2]);
+    }
+    return out;
+  };
+  const half = (x, plate = null) => {
+    let out = 0;
+    for (const { p, shape } of tris)
+      for (let e = 0; e < 3; e++) {
+        if (plate !== null && shape.plate !== plate) continue;
+        const [a, b] = [p[e], p[(e + 1) % 3]];
+        if ((a[0] - x) * (b[0] - x) > 0 || a[0] === b[0]) continue;
+        const f = (x - a[0]) / (b[0] - a[0]);
+        out = Math.max(out, Math.abs(a[2] + f * (b[2] - a[2])));
+      }
+    return out;
+  };
+  /**
+   * The rim a hull asks after at a station: the half-beam there of the plate
+   * that shows on the keel, at its widest or at the height `at`. Abreast of a
+   * drawn corner `flank` and `half(x)` answer with the corner, which is the
+   * plate ahead's and stands out past a waist; a light or a spine laid at a
+   * share of that lands in the water inside the notch. `plate` asks after
+   * one plate by number instead.
+   */
+  const rim = (x, at, plate = over(x, 0)?.plate ?? null) =>
+    plate === null ? 0 : at === undefined ? half(x, plate) : flank(x, at, plate);
+  /**
+   * Whether a point is inside the shell: within any one plate's solid. The ray
+   * up from it stands a hair off the point, by two amounts no station shares,
+   * since on a plate's own station it would meet an edge two faces share and
+   * count it twice.
+   */
+  const inside = (x, at, z) =>
+    shapes.some((shape) => {
+      let crossings = 0;
+      for (const { v } of shape.faces) {
+        const corners = v.map((id) => shape.points[id].p);
+        const w = weights(corners, 0, 2, x + 1.37e-5, z + 2.11e-5);
+        if (w && w[0] * corners[0][1] + w[1] * corners[1][1] + w[2] * corners[2][1] > at) crossings++;
+      }
+      return crossings % 2 === 1;
+    });
+  const shows = (plate, x, z) => {
+    const on = over(x, z);
+    return Boolean(on && on.plate === plate && on.role === 'skin');
+  };
+  const deck = (plate, z = 0) => {
+    const shape = shapes.find((one) => one.plate === plate);
+    if (!shape) throw new Error(`lappedShell: no plate ${plate}`);
+    const STEP = 0.05;
+    let run = null;
+    for (let x = shape.aft; x <= shape.fore; x += STEP)
+      if (shows(plate, x, z)) run = run ? [run[0], x] : [x, x];
+    if (!run) throw new Error(`lappedShell: tergite_${plate} shows no skin at z = ${z}`);
+    return run;
+  };
+  /**
+   * A light's three stations on the plate under `(x, z)`, foremost first:
+   * its middle and a point `pitch` either way along the plate at the same
+   * share of its beam, so the three stand at one tilt. Off the skin it runs
+   * along the keel, as `pointRank` lays one off any plate.
+   */
+  const rank = (x, z, pitch) => {
+    const on = over(x, z);
+    const straight = [1, 0, -1].map((k) => [x + k * pitch, z]);
+    if (!on || !LAP_DECK.has(on.role)) return straight;
+    const { shape } = on;
+    // A facet is flat and the shape is not, so the facet's own reading of
+    // where on the shape the point is can be a quarter of a metre out:
+    // step it onto the shape's own (s, t) for this plan point.
+    let { s, t } = on;
+    for (let i = 0; i < 12; i++) {
+      const e = 1e-4;
+      const p = shape.top(s, t);
+      const ds = shape.top(s + e, t);
+      const dt = shape.top(s, t + e);
+      const [a, b, c, d] = [(ds[0] - p[0]) / e, (dt[0] - p[0]) / e, (ds[2] - p[2]) / e, (dt[2] - p[2]) / e];
+      const det = a * d - b * c;
+      if (Math.abs(det) < 1e-12) break;
+      const [rx, rz] = [x - p[0], z - p[2]];
+      s = Math.min(1, Math.max(0, s + (d * rx - b * rz) / det));
+      t = Math.min(1, Math.max(-1, t + (a * rz - c * rx) / det));
+    }
+    const here = shape.top(s, t);
+    const along = (way) => {
+      let [lo, hi] = [0, 1];
+      for (let i = 0; i < 40; i++) {
+        const mid = (lo + hi) / 2;
+        const p = shape.top(Math.min(1, Math.max(0, s + way * mid)), t);
+        if (Math.hypot(p[0] - here[0], p[2] - here[2]) < pitch) lo = mid;
+        else hi = mid;
+      }
+      const p = shape.top(Math.min(1, Math.max(0, s + way * lo)), t);
+      return [p[0], p[2]];
+    };
+    return [along(-1), [x, z], along(1)];
+  };
+  /**
+   * Where a light's points stand, `[x, z]` each: one for a light of one
+   * point, three athwart for a light `pointRank` lays so, or the rank along
+   * its plate. What `photophores` lays and what `berth` tests are this.
+   */
+  const lay = ({ count, athwart, pitch }, name, x, z) =>
+    count === 1
+      ? [[x, z]]
+      : athwart?.(name)
+        ? [1, 0, -1].map((k) => [x, z + k * pitch])
+        : rank(x, z, pitch);
+  /**
+   * Why a light whose points stand at `spots`, `[x, z]` each and `side`
+   * square, may not lie there, or null when it may: every corner of every
+   * point is on one part, the skin of one plate or a shield's brim, so none
+   * is on a lip, under one, or across a join.
+   */
+  const clear = (spots, side) => {
+    const reach = side / 2;
+    let plate = null;
+    for (const [x, z] of spots)
+      for (const [dx, dz] of [[0, 0], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const on = over(x + dx * reach, z + dz * reach);
+        if (!on) return `no shell under (${x.toFixed(2)}, ${z.toFixed(2)})`;
+        if (!LAP_DECK.has(on.role))
+          return `the ${on.role} of tergite_${on.plate} is under (${x.toFixed(2)}, ${z.toFixed(2)})`;
+        const part = `${LAP_PART[on.role]} of tergite_${on.plate}`;
+        if (plate !== null && part !== plate) return `it lies across the ${plate} and the ${part}`;
+        plate = part;
+      }
+    return null;
+  };
+  /**
+   * The station at which a light the rule put at `x` may lie (`clear`), for
+   * a rank laid by a rule and not by hand: `x` itself if it is clear, or the
+   * nearest clear station aft of it for a light to starboard and forward of
+   * it for one to port, a tenth of a metre at a time as far as `reach`, and
+   * only then the other way. One way a side, because two ranks that land a
+   * mark each on one lip would otherwise both move to the same station, and
+   * be a pair. `zOf(x)` is the beam the rule puts the light at there, whose
+   * sign is its side. `name` is the light's, for one `pointRank` lays athwart.
+   */
+  const berth = (x, zOf, points, reach = 6, name = '') => {
+    const fits = (at) => {
+      const z = zOf(at);
+      return Number.isFinite(z) && !clear(lay(points, name, at, z), points.side);
+    };
+    const way = zOf(x) < 0 ? 1 : -1;
+    for (const turn of [way, -way])
+      for (let d = 0; d <= reach + 1e-9; d += 0.1) if (fits(x + turn * d)) return x + turn * d;
+    throw new Error(`lappedShell: no skin for a light within ${reach} m of x = ${x.toFixed(2)}`);
+  };
+  const parts = (shape) => [...new Set(shape.faces.map(({ role }) => LAP_PART[role]))];
+  const named = (shape, part) => (part === 'skin' ? shape.name : `tergite_${part}_${shape.plate}`);
+  return {
+    lapped: true,
+    segments,
+    first,
+    shapes,
+    crown,
+    flank,
+    rim,
+    half,
+    over,
+    inside,
+    deck,
+    rank,
+    lay,
+    clear,
+    berth,
+    plates: shapes.map(({ name, plate, fore, aft }) => ({ name, plate, fore, aft })),
+    skins: shapes.map(({ name }) => name),
+    rest: shapes.flatMap((shape) => parts(shape).map((part) => named(shape, part))),
+    partsOf: (shape) => parts(shape).map((part) => [part, named(shape, part)]),
+  };
+}
+
+/**
+ * Draw a `lappedShell`: three parts a plate, four on a shield. `tergite_${i}` is its skin,
+ * `violet` on the even plates and `black` on the odd, as `tergites` lays
+ * them, or the other way round with `{ black: 'even' }`, for a hull whose
+ * head would otherwise fall on the wrong one. The finishes are handed over
+ * as themselves, never swapped to turn the series: `shade` follows `black`.
+ * `tergite_lip_${i}` is its trailing lip, in
+ * `lip`, the navy's pale edge. `tergite_shade_${i}` is everything a lip
+ * shades or a camera sees under one, in `shade`, the black shell unless a
+ * hull says otherwise: the neck that comes out from under the plate ahead,
+ * the wall under its own lip and its underside. A shield's brim is a fourth
+ * part, `tergite_brim_${i}`, in `brim`, the shade's finish unless a hull
+ * gives it one.
+ *
+ * The three are one closed solid between them (`lapSolid`), smooth across
+ * the back from neck to lip and creased at the rim and at each wall, so
+ * from low, from astern and from underneath what shows under a lip is a
+ * dark face and never the inside of a sheet.
+ */
+export function lappedPlates(root, skins, shell, { black: turn = 'odd' } = {}) {
+  const { violet, black, lip, shade = black, brim = shade } = skins;
+  if (turn !== 'odd' && turn !== 'even') throw new Error(`lappedPlates: black is '${turn}' — 'odd' or 'even'`);
+  for (const shape of shell.shapes) {
+    const { points, faces, plate } = shape;
+    const dark = (plate % 2 === 1) === (turn === 'odd');
+    const finish = { skin: dark ? black : violet, lip, shade, brim };
+    // A normal a vertex and a sheet: the back is one smooth sheet whatever it is painted.
+    const normals = new Map();
+    for (const { v, group } of faces) {
+      const [a, b, c] = v.map((id) => points[id].p);
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      for (const id of v) {
+        const key = `${id}:${group}`;
+        const sum = normals.get(key) ?? [0, 0, 0];
+        normals.set(key, [sum[0] + n[0], sum[1] + n[1], sum[2] + n[2]]);
+      }
+    }
+    for (const [part, name] of shell.partsOf(shape)) {
+      const index = [];
+      const position = [];
+      const normal = [];
+      const slot = new Map();
+      for (const { v, role, group } of faces) {
+        if (LAP_PART[role] !== part) continue;
+        for (const id of v) {
+          const key = `${id}:${group}`;
+          if (!slot.has(key)) {
+            slot.set(key, position.length / 3);
+            position.push(...points[id].p);
+            const n = normals.get(key);
+            const size = Math.hypot(...n) || 1;
+            normal.push(n[0] / size, n[1] / size, n[2] / size);
+          }
+          index.push(slot.get(key));
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+      geo.setIndex(index);
+      add(root, name, uvAlike(geo), finish[part]);
+    }
+  }
 }

@@ -164,7 +164,7 @@ const notHighest = masts.filter((m) => top(m) - place(m, 'mast').y > 1);
 const notForemost = masts.filter((m) => {
   const high = rivals(m).filter((p) => top(m) - p.place.y <= 1);
   const fore = high.reduce((a, b) => (b.place.x > a.place.x ? b : a));
-  return fore.name !== m.parts.mast;
+  return lightOf(fore.name) !== lightOf(m.parts.mast);
 });
 const low = masts
   .map((m) => ({ m, share: m.seats.mast.y / m.halfHeight }))

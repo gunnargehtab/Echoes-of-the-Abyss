@@ -246,16 +246,19 @@ with a drive, sized to its berths. None carries a weapon.
   muscle-drive fluke, one pair of leaf trim vanes at one station (#2028). Resting lamps: one
   faint seam a bay, brightening as it opens, and one bow mark. The quietest hull in the
   roster.
-- **Verger.** `tergites` ribbed like the Precentor's: a head plate, four bay plates with a
-  waist at each of the three joins between them and a stern plate drawn down to the drive. A short
-  `rostrum` on the keel with an `antenna` either side of it, the port one the hydrophone
-  comb (`antenna`'s `comb`, new with #2027) and the starboard a bare feeler; `listeningDome`
-  forward; a rank of `limbs` down each flank, paired across the keel, one pair to a bay
-  plate and standing clear of the shell; `ballastTanks` flanking a heavy `keel`. New with
-  the first model: four cohort bays in the belly behind `pressureHatches`, one a bay plate
-  and alternating sides, and one `ductedDrive`. Resting lamps: low and cold at the hatch
-  rims and at a boss on the dome's crown; the bays' glow is a state. Redrawn to the
-  silhouette law in #2027; no lock when written (§3.4).
+- **Verger.** `lappedShell`: a head plate, four bay plates with a waist at each of the three
+  joins between them and a stern plate drawn down to the drive, their bellies as deep as their
+  crowns are tall at the lip, and the three after bay plates holding part of that depth
+  forward (`trough`, new with #2270). A short `rostrum` on the keel with an `antenna` either
+  side of it, the port one the hydrophone comb (`antenna`'s `comb`, new with #2027) and the
+  starboard a bare feeler; `listeningDome` forward; a rank of `limbs` down each flank, paired
+  across the keel, one pair to a bay plate and standing clear of the shell; `ballastTanks`
+  flanking a heavy `keel`, its fore end raked (`rake`, new with #2270). New with the first
+  model: four cohort bays in the belly behind `pressureHatches`, one a bay plate and
+  alternating sides, each a collar standing 3 m out of the flank, and one `ductedDrive`.
+  Resting lamps: low and cold at the hatch rims and at a boss on the dome's crown; the bays'
+  glow is a state. Redrawn to the silhouette law in #2027, and in lapped plates in #2270; no
+  lock when written (§3.4).
 - **Antiphon.** `bladeBody` in the Clarion's family, `wings` swept as guards, `drive` in the
   spine, `navMarks`. New: a three-bay landing deck across the back, its bays let into it, with `resonatorRing`
   around it as the grant made visible. Resting lamps: from the bow back, dark astern; the
@@ -289,15 +292,16 @@ with a drive, sized to its berths. None carries a weapon.
   and the muscle-drive tail folded flat along the stem. Resting lamps: navigation marks and
   the wing veins barely showing; the tail's veins light only while the drive turns and are
   clad.
-- **Acolyte.** Three squat `tergites`, overlapping, wider in limb than shell, a waist at
-  each of the two joins and a third where the head plate meets its nose collar; eight
+- **Acolyte.** A nose plate and three squat plates behind it (`lappedShell`), wider in limb
+  than shell, a waist at each of the three joins; eight
   hydrophone limbs walked out and planted (`plantedLimbs`), paired across the keel: a fore
-  pair rooted in the nose collar and planted ahead of the head either side of a short
+  pair rooted in the nose plate and planted ahead of the head either side of a short
   `rostrum`, the port one's hydrophone the great ear, and a rank of three down each flank,
   raked ahead, square and astern; `telson`, `listeningDome` sunk low into the middle
-  tergite. Resting lamps: a photophore on every other limb's knee, the one joint clear of
+  plate. Resting lamps: a photophore on every other limb's knee, the one joint clear of
   the shell, alternating sides so that none answers another across the keel. Redrawn to the
-  silhouette law in #2066, from six limbs in a hexapod's tripod stance with every knee lit;
+  silhouette law in #2066, from six limbs in a hexapod's tripod stance with every knee lit,
+  and in lapped plates in #2270, its nose collar a fourth plate;
   no lock when written (§3.4).
 - **Herald.** A short bilaterally symmetric `bladeBody`, widest just abaft the fork, drawn
   aft to a flat transom with the `drive` prism in the spine; no `wings`, no `canards`. New:
@@ -337,17 +341,16 @@ with a drive, sized to its berths. None carries a weapon.
   and not tubes: each pod is a whole bladder that leaves the hull. Resting lamps:
   navigation marks; the stem vein is under way only and clad; the pods carry no lamp.
 - **Thurible.** `rostrum` on the keel with a `claw` either side of it, the port one the
-  crusher (`clawReach`); a broad domed head shield and five plates behind it, each narrower
-  than the one ahead, a waist at every join (`tergites` in one call, each plate trailing
-  the Dredge's `ridge` at its join); a telson spike and a spine on each plate's crest
-  (`spineRank`), `eyes`, one `spineGun` off the centreline ahead of the rack, `rimSpines`
-  at different stations a side on the last two plates, a rank of `limbs` down each flank
-  ahead of them, paired across the keel and standing clear of the shell, a ribbed pressure
-  `keel`. `chargeRack`, new with the first model: the cells let into the back, open-topped
-  in two ranks, round wells with hinged lids standing open upward. Resting lamps:
-  `photophores` on the plates near their rims, asymmetric, each laid on its plate's own
-  facet; the cells carry no lamp. Redrawn to the silhouette law in #2027; no lock when
-  written.
+  crusher (`clawReach`); a crescent head shield, this hull's alone (`crescentShield`), and five
+  lapped plates behind it, each narrower than the one ahead and flaring to a lip over the one
+  astern, its after corners drawn out to points (`lappedShell` and `lappedPlates`, new with
+  #2268); a telson spike and a spine on each lip's crest (`spineRank`), `eyes`, one `spineGun`
+  off the centreline ahead of the rack, a rank of `limbs` down each flank, paired across the
+  keel and standing clear of the shell, a ribbed pressure `keel`. `chargeRack`, new with the
+  first model: the cells let into the back, open-topped in two ranks, round wells with hinged
+  lids standing open upward. Resting lamps: `photophores` on the plates, the dome and the
+  shield's brim, asymmetric, each laid on one plate's own facet; the cells carry no lamp.
+  Redrawn to the silhouette law in #2027, and in lapped plates in #2268; no lock when written.
 - **Lance.** Bilaterally symmetric: a spike, a crossguard and a grip. The spike, an open
   faceted rail the length of the forward third (`spike`, new) with the one torpedo (a
   capsule, the `magazine` pods' idiom, drawn by `spike`) lying in it and its nose in a
@@ -406,22 +409,22 @@ the Blight's, and §3.2 says which one the model lights.
   way only and clad (`sweptVein` in `bio_vein_unlit`); the sac's dome, the head and the hood
   carry no lamp; nothing brightens when it seeds, by design.
 - **Lure.** A slender `rostrum` on the keel with an `antenna` either side of it, the port
-  one the longer (new with #2027); three overlapping tergites and a jointed abdomen of four
-  plates, six joins, four of them waists the measure counts (`tergites` in one call, each
-  plate trailing the Dredge's `ridge` at its join, the abdomen's last plate the fan's
-  root); `eyes`, `bladderDome`
+  one the longer (new with #2027); three tergites and a jointed abdomen of four plates, all
+  seven lapped (`lappedShell` in one call), six joins, three of them waists the measure
+  counts, the abdomen's last plate the fan's root; `eyes`, `bladderDome`
   forward of the fan — a step darker than its plate, no lamp — a spine on the crest of each
-  plate the file does not cross (`spineRank`), a rank of `limbs` down each flank, paired
+  plate but the file's (`spineRank`), a rank of `limbs` down each flank, paired
   across the keel and standing clear of the shell, `rimSpines` at different stations a side
   on the three plates astern of them, a ribbed pressure `keel`. New with the first model:
   `soundingFan`, five chitin plates opened wide astern — the telson a plate on the keel
   line and two squared paddles a side yawed out about it, a rib in the unlit finish down
-  each; `fileRidge`, one saw-toothed fin down the abdomen's back off the keel line, riding
-  over a joint; `plectrumLimb`, one jointed limb raised from the port flank, its knee
+  each; `fileRidge`, one saw-toothed fin down the abdomen's longest plate, off the keel line;
+  `plectrumLimb`, one jointed limb raised from the port flank, its knee
   outboard of the shell, a flat pick aimed at the file. Resting lamps: `photophores` on
   the shell's shoulders, asymmetric, each laid on its plate's own facet; the tergite-edge
   rows (`rimPhotophores` in `biolight_unlit`, a row a carapace plate along its rim) and
-  the fan ribs are clad. Redrawn to the silhouette law in #2027; no lock when written.
+  the fan ribs are clad. Redrawn to the silhouette law in #2027, and in lapped plates in #2271;
+  no lock when written.
 - **Tocsin.** A bell on its side, crown forward (`bell`, new): two six-facet lathes pressed
   flat and sharing a ring at the shoulders — the skirt in three straight runs since #2068, a
   slender waist, a sound-bow and a rim band out to a lip astern that is the widest beam on
@@ -615,36 +618,36 @@ model of record by the owner's decision on #840.
   starboard, a `standingFluke` astern, and `navMarks`. No new builder. It is built in the
   water with its leaves spread, the only state in which it is drawn. Resting lamp: one mark
   on the crown. The lip's flare is the firing transient and carries no lamp.
-- **Succentor.** `tergites` in three calls through `first`. The tail is two plates with the
-  Dredge's `ridge` and a `spines` spine each. The deck is five lipless plates on a 13.5 m
-  pitch, 0.3 as tall as they are wide and 25 m long each, so each join is a waist in the rim
-  (#2027; they were 32 m on 14 m, and the rim ran straight). The head is one plate with the
-  ridge again. Then a slender `rostrum`, 2.9 m across, `telson` with the Dredge's tail
-  spines, and the Precentor's `listeningDome` at seven eighths with its `aft` dome. The reach
-  is two `antenna` calls, a scape and a bare whip each; the starboard one takes `branch`, a
-  second and finer whip from its elbow, which is the hull's accent. `sweep` spreads it
-  inboard of the first to its point, since two whips laid parallel are a claw's fingers,
-  and all three end 0.25 m across. `foldedLimbs` puts a pair at each
-  deck plate's centre, five a side: a thigh out from under the rim to a knee about 6 m clear
-  and the shank back under it. `rimSpines` puts one 4.4 m spine on each plate, 5 m ahead of
-  the limb on the flank its cradle is not on (port +26, −1 and −28, starboard +12.5 and
-  −14.5). `cradles` (#840): one to a deck plate, alternating sides from the bow,
-  three starboard and two port, each laid 30° outboard. Each cradle is a seat frame on the
-  shell's least-squares plane, lifted clear of it. It holds a black floor cut to `trebleBody`
-  through `bodyPlan`/`bodyEnvelope`, a steel coaming U open at the mouth, a lit sill across
-  it, two launch mandibles and two open clasps. It is built empty. Resting lamps: the two
-  `rimPhotophores` rows down the deck's flanks, starboard eight at 9 m and port six at
-  12 m, plus the five sills. The launch flood is a transient; the dome, the antennae and the
+- **Succentor.** Eight plates in one `lappedShell` call. The tail is two with a spine each
+  (`spineRank`). The deck is five, 15.5 to 18.5 m long and 46 to 52 m across, each nearly as
+  tall as the plate ahead (`fit`, new with #2271), so the back is flat under the berths and a
+  join is a waist in the rim and a thin pale lip. The head is one plate with a closed prow.
+  Then a slender `rostrum`, 2.9 m across, `telson` with the Dredge's tail spines, and a
+  `listeningDome` 8.5 m across with its `aft` dome. The reach is two `antenna` calls, a scape
+  and a bare whip each; the starboard one takes `branch`, a second and finer whip from its
+  elbow, which is the hull's accent. `sweep` spreads it inboard of the first to its point,
+  since two whips laid parallel are a claw's fingers, and all three end 0.25 m across.
+  `foldedLimbs` puts a pair at each deck plate, five a side: a thigh out from under the rim to
+  a knee about 6 m clear and the shank back under it. `rimSpines` puts one 4.4 m spine on each
+  deck plate, 5 m ahead of the limb on the flank its cradle is not on, and four on the tail's
+  rims. `cradles` (#840): one to a deck plate, alternating sides from the bow, three starboard
+  and two port, each laid 30° outboard. Each cradle is a seat frame on the shell's
+  least-squares plane, lifted clear of it. It holds a black floor cut to `trebleBody` through
+  `bodyPlan`/`bodyEnvelope`, a steel coaming U open at the mouth, a lit sill across it, two
+  launch mandibles and two open clasps. It is built empty. Resting lamps: the two rows of
+  `photophores` down the deck's flanks, eight to starboard and six to port at stations of their
+  own, plus the five sills. The launch flood is a transient; the dome, the antennae and the
   floors are dark.
-- **Treble.** `tergites` with the Dredge's ridge at a craft's lift, a needle of a `rostrum`,
-  `telson`, two `antenna` calls at one set of numbers (a matched pair off the fore plate's
-  shoulders, their points the bow), two `dorsalSpines` (port on the stern plate, starboard on
-  the middle one), and the marks laid on the slope by `rimPhotophores`. New: `trebleBody`,
-  the craft's stations stated once in the module because the Succentor's cradles are cut
-  from them, its bow cone named `tongue` since #2027, when the cradles kept it and the craft
-  took the needle; `craftGun`, the Chorister's spine-gun on a mount a craft's size;
-  `claspLugs` at the waist. Resting lamps: two 0.6 m marks, one a side, never opposite;
-  nothing else. Redrawn to the silhouette law in #2027.
+- **Treble.** Three plates in `lappedShell`, fuller than the navy's (`trebleBody.lapped`), a
+  needle of a `rostrum`, `telson`, two `antenna` calls at one set of numbers (a matched pair
+  off the fore plate's shoulders, their points the bow), two `dorsalSpines` (port on the stern
+  plate, starboard on the middle one), and the marks laid on the slope by `rimPhotophores`.
+  New: `trebleBody`, the craft's stations stated once in the module because the Succentor's
+  cradles are cut from them (`bodyShell` since #2271), its bow cone named `tongue` since #2027,
+  when the cradles kept it and the craft took the needle; `craftGun`, the Chorister's spine-gun
+  on a mount a craft's size; `claspLugs` at the waist. Resting lamps: two 0.6 m marks, one a
+  side, never opposite; nothing else. Redrawn to the silhouette law in #2027, and in lapped
+  plates in #2271.
 - **Offertory.** `bladeBody` on the Antiphon's section, 0.55 by 1.6. `spine` twice: the
   fore ridge stands on the deck between the coamings, its inlay in `crystalSeamUnlit`, and
   the after ridge runs down the grip. `bowPrism`, with its mark moved onto the deck's nose.

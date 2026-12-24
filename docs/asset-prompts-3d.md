@@ -214,17 +214,19 @@ every lit part of every model beside its row, and counts each rule over the 62.
   amidships. Three rows of the 61 take another, by more than a metre: the Consortium's
   Light Scout the dome on its keel line and not the pair 7 m ahead of it, and the
   Consortium's and the Directorate's Harvesters their work lamp, as all four do. Foremost is
-  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 38 m on the
+  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 39 m on the
   Succentor, and on 14 it leaves 2 m or more off the keel line. A light drawn as a rank of
   points, as the Directorate's are since #2248, is one lamp, and its foremost point carries
   the name.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
-  within a metre, and the foremost of those that stand that high. One row breaks that
-  tie the other way: the Directorate's Cruiser takes a dome and not the whisker's tip
-  ahead of it. Highest is not the hull's back. On 15 of the 38 it stands under half way
+  within a metre, and the foremost of those that stand that high. Three rows break that
+  tie the other way, all the Directorate's: the Cruiser takes a dome and not the whisker's
+  tip ahead of it, the Harvester its bow dome and not the lit bar over its mill, and the
+  Submersible a rank whose own seat stands that high, not the after end of a lower rank.
+  Highest is not the hull's back. On 14 of the 38 it stands under half way
   from the model's middle to its top, where a hull draws its light low: the Knights'
   Responsory's is the ridge of its array at mid-height. Sixteen stand abaft amidships,
-  and the Directorate's Thurible's is a photophore 15 m to port.
+  and the Directorate's Thurible's is a photophore 6 m to port, between two of its cells.
 - **A flood** is a lit part on each flank, a mirrored pair where the model draws one;
   four of the 14 pairs are not mirrors. A model names both or neither: a hull lit to one
   side alone would read as a turn.
@@ -290,16 +292,16 @@ metre of the highest its model draws.
 | Directorate | Light Scout | `photophore_dome_head` | — | — | — |
 | Directorate | Corvette | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Cruiser | `photophore_head` | `dome_s0` | `light_band_p` | `light_band_s` |
-| Directorate | Abyssal Submersible | `photophore_head` | `photophore_p1` | — | — |
+| Directorate | Abyssal Submersible | `photophore_head` | `photophore_s1` | — | — |
 | Directorate | Harvester | `work_lamp` | `dome_bow` | — | — |
 | Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
 | Directorate | Precentor | `photophore_0` | — | — | — |
-| Directorate | Dredge | `gullet` | `photophore_dorsal_3` | `photophore_p_21` | `photophore_s_22` |
+| Directorate | Dredge | `gullet` | `photophore_dorsal_4` | `photophore_p_21` | `photophore_s_22` |
 | Directorate | Verger | `photophore_3` | — | — | — |
 | Directorate | Acolyte | `photophore_s0` | — | — | — |
 | Directorate | Thurible | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Lure | `photophore_s0` | — | — | — |
-| Directorate | Succentor | `photophore_rim_s0` | `cradle_s0_sill` | — | — |
+| Directorate | Succentor | `photophore_rim_s0` | `cradle_p0_sill` | — | — |
 | Directorate | Treble | `photophore_p0` | — | — | — |
 | Knights | Light Scout | none | — | — | — |
 | Knights | Corvette | `seam_fore` | `seam_aft` | — | — |
@@ -581,7 +583,7 @@ twin's row:
 | 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
-| 0.66 | The Directorate's `shell_black` and `trench_black` (0.590) |
+| 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
@@ -773,7 +775,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three [in development](#the-communes-hull-finish--in-development-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -807,10 +809,10 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   oars, the Acolyte's limb bones.
 - **The edge** is `horn_pale`, outside the navy's four tokens. It is the trailing lip of each
   plate, and what the hull bites or listens with: a claw's fingers or their tips, a jaw's
-  teeth, a hydrophone, an eye. Where the lip is a heavy collar or a raised ridge, the lip
-  stays black and the edge is a line along its crest, inside its beam, so no plan moved.
-  Three lips go without, the Verger's after two and the Treble's foremost, since the next
-  plate buries them, and the Succentor's five deck plates have no lip.
+  teeth, a hydrophone, an eye. On the orbs step 1 found, a heavy collar or a raised ridge
+  stayed black and the edge was a line along its crest, and some lips were buried. A
+  [lapped plate](#the-directorates-lapped-shells--in-development-2268)'s lip is its own after
+  band, so every plate of the fourteen hulls shows one.
 - **The edge is matte.** Polished, its flat faces mirrored the key light from a low camera,
   and the Acolyte's hydrophones flashed white like lamps. The owner picked matte over the
   mock-up's polish on 23 December 2026.
@@ -819,8 +821,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
 - **Everything else is black,** what was grown, or `weld_steel`, what was fitted.
 - **A square photophore is three small points** in a short rank along its plate's contour.
-  The three stand on one part, read at their middles: a plate, or on the Verger's bow the
-  pale line along its lip. They give out what the pad did: area times strength is
+  The three stand on one part, read at their middles: one plate's skin. They give out what the pad did: area times strength is
   held. From above, ten hulls give 99 to 104 % of the light they gave, the Corvette 96, the
   Precentor 95, the Chorister 93 and the Submersible 91, whose rims no longer glow. The
   Acolyte's four knees take one point each: a knee is 2 m long, and a rank hung half over
@@ -832,9 +833,9 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
   went from 27 to 18 % on the Dredge, 20 to 13 on the Verger and 50 to 37 on the Succentor.
 - **Some lights moved,** where a rank did not fit its pad's station. The Dredge's and the
   Succentor's flank rows stood 1.4 and 1.5 m apart across the keel, and as ranks those read
-  as mirrored pairs. Port stands half a step off starboard now, 1.8 m from it at the nearest
-  on the one and 4.5 m on the other. The Chorister's port light moved 5.4 m aft, off a seam,
-  and on five more hulls lights moved by under a metre.
+  as mirrored pairs, so port was stood half a step off starboard. The second step laid most
+  of the navy's lights again, each on one lapped plate, and held what each hull shows from
+  above ([below](#the-directorates-lapped-shells--in-development-2268)).
 - **At High the shell wears a relief**
   ([A navy's surface](art-direction.md#a-navys-surface)). The finish itself moves both
   qualities.
@@ -847,13 +848,79 @@ What the acceptance settled:
   ([The lamp each beam starts at](#the-lamp-each-beam-starts-at)). The owner chose the pale
   rims, like the other thirteen hulls', over keeping the glow on this one, and the block says so.
 - **The Light Scout's reading** of 9 December had red lips on its plates. They are pale.
-- **Two hulls stand past the navy's panel band** (Block 2c, 1 to 3 m). The Submersible reads
-  a median edge of 3.45 m over 64 panels and the Verger 3.60 m over 63. No panel was taken
-  away: the measure skips lit parts, and on one hull the rims and claws went dark and joined
-  the count, on the other four long pale lines did. The second step redraws both.
+- **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
+  redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
+  They read 2.7 and 2.5 m now.
 
 The eight structures keep the finish they had until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
+
+### The Directorate's lapped shells — in development (#2268)
+
+*In development
+([#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268)). The shape is the
+one the owner picked on 23 December 2026 from three mock-ups of the Thurible
+([issue-2248](screenshots/issue-2248/README.md), [step 2](screenshots/issue-2248/step-2/README.md)). No frame of it is accepted, and every number
+is TUNABLE.*
+
+The navy's hulls were spheres in a row, so a body read as beads. A lapped plate
+comes out narrow from under the plate ahead, flares to a lip that stands over the plate astern,
+and draws its two after corners out to points. So every join is a waist in the plan and a shadow
+from any camera, which is what the silhouette law has always asked for
+([factions.md](factions.md#the-directorate-overlapping-segments-reaching-forward)).
+
+- **One builder draws it** (`tools/hull-models/factions/directorate.mjs`, `lappedShell` and
+  `lappedPlates`). A hull hands over a table of stations and asks the shell back how high it
+  stands and how wide, and both are read off the facets as cut, so what is seated by them meets
+  the shell. A plate is fitted under the lip ahead whatever the two sizes, since most of the
+  navy's hulls are widest amidships behind a smaller head, and one that does not lap is refused.
+- **A plate is one closed solid.** From low, from astern and from underneath, what shows under a
+  lip is a dark face. The builder refuses a plate with an open edge, one whose corners are
+  drawn so long that its rim folds back over it, and one whose belly hangs below the belly
+  ahead of it, and says what to change.
+- **The pale edge is the plate's own after band.** Nothing can bury it, as step 1's lips were
+  buried on four hulls. Every plate has one, the last of a tail and the Succentor's five deck
+  plates with it: without, the deck read from low as one long hull.
+- **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or
+  moved to the nearest clear station where a rule laid it. No mark is lost from the home camera:
+  a spine, a corner or a fitting that hid one was moved off it. From low, six on far flanks went
+  behind a plate, a dome or a hopper, and the fleet shows as much of its light as it did
+  ([marks.mjs](screenshots/issue-2248/step-2/marks.mjs)).
+- **Lapping costs a hull 16 points of its own searchlight at most.** A plate is flatter than its
+  sphere, so a lamp close behind a head loses its beam to it, as the Lure's and the Succentor's
+  did at first. The Verger lost the most, 16 % of its beam for none, past the 2 m the game leaves
+  out ([step 2's table](screenshots/issue-2248/step-2/README.md)). Five hulls lost most of theirs
+  in spheres and still do: the Precentor, the Treble, the Dredge, the Chorister and the Light
+  Scout.
+- **A hull keeps what tells it:** its length, its claws, booms, domes, fans and berths, its
+  lamps by name, count and strength, and the light they show from above to within 4 %. And it
+  keeps its size to the eye. A plate is as tall and as wide as its sphere at the lip alone, so
+  a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
+  the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
+- **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
+  black shell's colour with no ribs, matte at 0.75, since at the shell's 0.5 the flat rim flashed
+  white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
+  stays square behind a scoop.
+
+A plate takes these unless its hull gives its own, as the Thurible does for how wide and how tall
+each comes out and how far its corners are drawn:
+
+| What | Name in `LAPPED` | Value |
+| --- | --- | --- |
+| Half-beam a plate comes out at, of its lip's | `tuck` | 0.66 |
+| Crown's height there, of its lip's | `low` | 0.75 |
+| How far aft a corner is drawn, of the half-beam | `spur` | 0.2 |
+| The pale lip, of the length | `lip` | 0.075 |
+| The dark neck, of the length | `neck` | 0.2 |
+| The underside's depth, of the crown's height | `belly` | 0.62 |
+| The raised axis, of the crown's height | `crest` | 0.16 |
+| A foremost plate's prow, of its length | `nose` | 0.55 |
+
+**Who wears it.** All fourteen hulls: the Thurible, the pilot, and the other thirteen since
+[#2269](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2269),
+[#2270](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2270) and
+[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271). The eight structures
+wait for [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
 
 ### One name, one value — held since #888
 
@@ -1296,10 +1363,10 @@ seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
 are the rule's to re-cut. The pass (#919, the fifth instalment) binds the rule the Commune's
 way: `directorate.cut` settles every count on what the measure reads back off the part as its
-node presses it — a tergite is a unit orb drawn 17 × 10 × 26 m, and a count asked at its
+node presses it — a hull's tergite was a unit orb drawn 17 × 10 × 26 m until #2268, and a count asked at its
 major radius lands off the odd lattice as often as not — and every builder asks it, so a
 count a script still names is kept only as a section, read through the measure's own
-`isSection`, and is an error otherwise. The tergites from 4.5 m of radius settle at fifteen
+`isSection`, and is an error otherwise. Those tergites settled at fifteen from 4.5 m of radius
 round and seven down (the half-turn share of fifteen rounds down; the Treble's at nine and
 eleven by five), the keels at eleven, the rostra from five to fifteen by their radius, and
 every six and eight that was a builder's default — limbs, hydrophones, booms, mandibles,
@@ -1312,6 +1379,16 @@ Verger's, the Bastion's and the Foundry's ballast tanks, the Foundry's hull in p
 the turret's pod, where the rule's half-turn share is odd and a capsule draws an even count,
 built a segment over as the Order's are; read cap by cap since #1371, only the Verger's two
 are named.
+**The lapped plate is an exception to the share, and so is the Thurible's shield (#2268).** A
+part-turn takes its share of the count, so an orb's back, a half turn, is seven. A lapped
+plate (`lappedShell`) is no ring, and the measure reads none on it; its back is cut as one run
+from rim to rim at the rule's own count for a run that long, odd, five to fifteen: fifteen
+across the Thurible's plates where the share gives seven, and five across the Treble's. Its
+underside is cut at the same stations, so the wall under its lip stands plumb. The crescent
+shield goes past the ceiling, 29 from corner to corner (`crescentShield` `across`): its fore
+edge is that hull's bow in plan, 106 m round, and at fifteen it ran in straights of 3.6 to
+12.6 m. Both are the curve of the frame the owner picked on 23 December 2026
+([issue-2248](screenshots/issue-2248/README.md)), and neither is a count a ring may take.
 What the coarser rounds left standing off was reseated through the builders:
 the Cantor's forty-two hydrophone spines rooted on its dome (`shellSpines` `on`), its
 twenty-two photophores grown from shell and foot (`on`), its second ballast pipe stood on the
@@ -1514,7 +1591,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,903 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, and #2248 laid a pale line along twenty-four lips, two rings each), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,562 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, #2248 laid a pale line along twenty-four lips, two rings each, and #2268 to #2271 lapped the fourteen hulls' plates, which are no rings), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
@@ -1533,8 +1610,8 @@ at 11.1–12.9 — and the Submersible over it and the Runner under it since #22
 Verger, the Submersible and the Dredge, 4.0–5.2 m; 4.2–5.6 since the facet pass) and four
 structures (the Cantor at 2.4 m, under the band, the Bio-Reactor at 8.1, the Foundry at 11.0
 and the Bastion at 14.5), every one inside its band after the Directorate's panel pass — the
-hulls at 1.6–2.6 m, the structures at 2.6–7.1 — and the Submersible and the Verger over it
-since #2248 ([the finish](#the-directorates-hull-finish--spec-2248)); five Order hulls
+hulls at 1.6–2.6 m, the structures at 2.6–7.1 — but for the Submersible and the Verger, over
+it from #2248 until the lapped plates of #2271 and #2270; five Order hulls
 (the Versicle at 1.5 m; the Reciter, the Responsory, the Antiphon and the Offertory at
 6.0–7.2 — the Responsory's block asks for fine ceramic panelling, so its 6.0, 6.4 until the
 facet pass thinned its rings, is a finding
@@ -1695,7 +1772,7 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its accent is
   the long port whip, `antenna_p`: as built its point is 3 m ahead of the starboard's, 15.28 m
   and 12.28 m of reach. "Sleek" in the Light Scout block is read against the Corvette's share
-  of beam, not as a slim body. The hull is 10.28 m in beam as built, 0.17 of its length, since
+  of beam, not as a slim body. The hull is 11.2 m in beam as built, 0.187 of its length, since
   a body 8.2 m across kept it in band but thinned the lead that keeps its nearest plan in its
   own navy. It carries a long head plate and four plates behind it, and three limb pairs swept
   forward: four pairs put the aft waist on the band's 35 % ceiling, and limbs swept aft read
@@ -1707,14 +1784,14 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   accent is the long starboard stern mast, `antenna_aft_s`, 18 m as built against the port
   mast's 12 m. The combs stay a matched pair: one comb the larger was not taken. It carries
   six limb pairs swept forward, and not six nearly square to the keel, five or four. "Large
-  layered hull" is eight plates, 27.15 m in beam as built, 0.21 of its length and not 0.18.
+  layered hull" is eight plates, 27.8 m in beam as built, 0.21 of its length and not 0.18.
   The "fixed hydrophone masts" are four, the two combs and the two after masts. The
   "prominent sensor arrays" are the combs' spines and the nine whiskers, which stand on the
   shoulders inside the plan. `light_organ_strip` stays under the keel, since the issue keeps
   every lamp's name: as built it is 66 m long, and no map sees it. Accepted as built: no
   rostrum, seven tail blades, no keel spurs, no band ribs, and comb masts 0.6 m unequal,
   which is not the accent. A seventh reading followed its review: the light band down each
-  flank stays, the starboard one begun 4.3 m aft of the port's and ended 2.1 m ahead of it
+  flank stays, the starboard one begun 4.5 m aft of the port's and ended 2.3 m ahead of it
   as built. [factions.md](factions.md#silhouette-law) asks that the photophores be unpaired,
   and a run that differs in length and in both ends is read as meeting it, since the issue
   keeps both lamps' names. One band broken at a join, or ended a plate short, was not taken.
@@ -1747,8 +1824,8 @@ Cruiser on 9 December, which leaves none:
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well, where a navy's three are drawn to different beams for their
-length: the Commune's three are, and so are the Directorate's, at 0.17, 0.18 and 0.21 of the
-length as built. The Consortium's Cruiser is broader for its length than its other two, and
+length: the Commune's three are, and so are the Directorate's, at 0.187, 0.193 and 0.214 of
+the length as built. The Consortium's Cruiser is broader for its length than its other two, and
 of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
 of the three, not by the navy: the Dredge carries a claw, the Verger a comb on its port
@@ -1768,24 +1845,34 @@ slimmer for its length than the Corvette, so those two differ by fork and ring a
 ```text
 UNIT — Abyssal Submersible (pair with Directorate): mid-size deep-raiding
 hull, 95 m, born to crush depth (Pressure Rating 3, SIG 22 idle). Heavy
-segmented pressure carapace: a head plate and four shell plates behind it,
-overlapping, a waist at every join, then a jointed tail of three segments
-drawn down to a telson fan of three blades; a rostrum on the keel with one
-barb off its starboard edge and none to port, and two unequal eyes on the
-head's shoulders. Folded manipulator limbs: the foremost pair carried ahead
-of the head, one either side of the rostrum with open water between, each a
-thin arm out to an elbow, a forearm swelling to a club at the wrist and a
-claw shut back from the wrist toward the head, the port one the crusher,
-its club and its claw the larger; astern of them a rank of three down each
+segmented pressure carapace: a head plate with a closed, rounded prow and
+four lapped shell plates behind it, deep in the belly, each coming out
+narrow from under the plate ahead and flaring to a pale lip that stands
+over the plate astern, its after corners drawn out to points, a waist and a
+shadow at every join, then a jointed tail of three lapped segments drawn
+down to a telson fan of three blades; a rostrum on the keel with one barb
+off its starboard edge and none to port, and two unequal eyes on the head's
+shoulders. Folded manipulator limbs: the foremost pair carried ahead of the
+head, one either side of the rostrum with open water between, each a thin
+arm out to an elbow, a forearm swelling to a club at the wrist and a claw
+shut back from the wrist toward the head, the port one the crusher, its
+club and its claw the larger; astern of them a rank of three down each
 flank, paired across the keel, each an arm raised to an elbow standing
 clear of the shell and a claw laid forward from the elbow and in toward the
 hull. A spine on the crest of every plate and tail segment, leaning to port
-and to starboard by turns; marginal spines off the last plate and the tail
-at different stations each side; a pressure keel under the carapace. Dim
-red photophores. The Directorate's has its plate rims and its claws edged
-pale and unlit; another navy's has a fainter light along the plate rims,
-the tail joints, the rostrum and the claws.
+and to starboard by turns, and a shorter spine on each shoulder of the head
+and the four plates; marginal spines off the last plate and the tail at
+different stations each side; a pressure keel under the carapace, its back
+inside the plates' bellies. Dim red photophores. The Directorate's lie each
+on one plate's skin, and its lips and its claws are edged pale and unlit;
+another navy's has a fainter light along the plate rims, the tail joints,
+the rostrum and the claws.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The shoulder spines are new with it: a lapped
+plate is one broad panel where an orb and its lip were two, and the hull's panels read past the
+navy's band without them.
 
 The block pairs the kind with the Directorate, and every navy fields it, composing the plan
 with its own FACTION block ([factions.md](factions.md), "Silhouette law", rule 2). #2027
@@ -1863,15 +1950,25 @@ hull's lowest point and inside its beam, so no model is deeper or wider.
 ```text
 UNIT — Chorister (pair with Directorate): the cohort hull, 50 m — the
 shortest and cheapest hull in the roster, grown chitin over a pressure
-bladder (SIG 16 idle, 24 cruise). Three overlapping segments with the
-bladder showing through the middle one as a paler dome, a rostrum, a
-telson, folded walking limbs, one small dorsal spine-gun off the
-centreline. An antenna reaches ahead of the head either side of the
+bladder (SIG 16 idle, 24 cruise). Three lapped plates, the middle one the
+widest and the longest, each coming out narrow from under the plate ahead
+and flaring to a pale lip that stands over the plate astern, its after
+corners drawn out to points; the last plate the smallest, so the stern
+ends in its two points and the telson between them. The bladder shows
+through the middle plate as a paler dome, bedded in its open back clear of
+both joins. A rostrum, a telson, folded walking limbs, one small dorsal
+spine-gun off the centreline. An antenna reaches ahead of the head either side of the
 rostrum, with open water between them: a bare feeler off each shoulder of
 the head plate, the two a matched pair. Dim: a short row of photophores
 along one flank and one on the other, in a pattern that repeats on neither
 side.
 ```
+
+The block was amended in #2270 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the three segments are three plates, the last
+drawn small so the stern ends in points, and the seams between them went with the orbs. The
+two tail spines the model carried, which the block never named, went too: the last plate's
+drawn corners stand where they lay.
 
 The Chorister carries no faction lock, so a navy rendering for one fields it in its own
 shape language: the same cohort plan — three segments over the bladder, the rostrum, the
@@ -1979,31 +2076,44 @@ along the ribs and one lit bud at the node; the bloom flares when it seeds.
 UNIT — Precentor (pair with Directorate): the ears on the move, 60 m — a
 hull that is only ears (SIG 12 idle; HYD 95, the cap; no weapon). Short
 segmented body carrying a hydrophone array athwartships, so the plan is a
-cross and the hull is broader than it is long amidships. Four overlapping
-plates, the third from the stern the widest, with a waist at each of the
-three joins between them and a fourth where the head plate meets its nose
-collar. The array is one slim boom across the widest plate, far slimmer
+cross and the hull is broader than it is long amidships. Four lapped
+plates, the third from the stern the widest and the longest, each coming
+out narrow from under the plate ahead and flaring to a pale lip that
+stands over the plate astern, its after corners drawn out to points, with
+a waist at each of the three joins between them; the last plate the
+smallest, so the stern ends in its two points and the telson between
+them. The array is one slim boom across the widest plate, far slimmer
 than any plate and standing well clear of the shell either side, so each
 arm reads as a limb and the plates as the body: ranks of spines along the
 boom, each spine laid over toward the bow so the rank is a comb from
 above, the starboard rank one longer. A bare antenna reaches ahead of the
 head off each shoulder of the head plate, one either side of a pin of a
 rostrum on the keel, the two a matched pair with open water between them.
-A studded listening dome on the back, centred abaft the boom and narrower
-than the waist it lies across. Folded walking limbs, three a side, paired
+A studded listening dome bedded in the widest plate's open back, abaft
+the boom and clear of both joins. Folded walking limbs, three a side, paired
 across the keel, one pair to each plate but the boom's, swept forward and
-standing clear of the shell, so with the array's arm a rank of four
-stands down each flank. A telson astern. Nearly black: four photophores
+standing clear of the shell, so with the array's arm a rank stands down
+each flank. A telson astern. Nearly black: four photophores
 in a pattern that repeats on neither side.
 ```
+
+The block was amended in #2270 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The fourth waist went with the nose collar: a
+lapped head ends in its own rounded nose. The dome lies on the boom's plate, where it lay
+across a join and broke that join's pale line in two. And the limb rank is no longer counted
+as four: the after limb stands beside the wider plate ahead of it and reads 3.4 m clear, so
+the array's arm and two limbs are the three the law asks.
 
 ```text
 UNIT — Dredge (pair with Directorate): the hull for the floor of the map,
 120 m — the roster's only PR-4 entry (SIG 40 idle, 52 cruise). The Abyssal
 Submersible's deep body with the Directorate's armour grown over it, and
-it walks the floor it holds. Five wide overlapping tergites with a spine
-off each, a raised ridge across the back at each plate's after edge and a
-waist in the rim at each of the four joins. A scoop bow with a glowing
+it walks the floor it holds. Five wide lapped tergites with a spine off
+each, every one coming out narrow from under the plate ahead and flaring
+to a pale lip that stands over the plate astern, its after corners drawn
+out to points, a waist and a shadow at each of the four joins; the
+foremost comes out nearly as wide as its lip and closes in a short blunt
+prow that lies on the scoop's deck behind the gullet. A scoop bow with a glowing
 gullet in its mouth, and a mandible reaching ahead of it either side,
 wide of the gullet, with open water between the two on the centreline:
 each a single curved blade hooked in and down toward the floor, toothed
@@ -2017,8 +2127,13 @@ as a crab stands: a thigh out from under the rim and up to a knee
 standing above the rim and clear of the shell, and a shank down and out
 to a foot below the keel, the pairs fanned fore and aft and never folded.
 A hopper amidships lit around its throat. Sustained glow: rows of
-photophores along every plate edge.
+photophores along every plate edge, each on its own plate's skin short of
+the lip.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the raised ridge across each plate's after
+edge is that plate's lip now, and stands over the plate astern.
 
 ```text
 UNIT — Cantus (pair with Hadron Knights): a resonance node on a hull, 80 m
@@ -2083,22 +2198,37 @@ each bay, brightening only as it opens, and one navigation mark at the bow.
 ```text
 UNIT — Verger (pair with Abyssal Directorate): the cohort's way down, 100 m —
 four berths of hull taken below the Shelf line at PR-3 (SIG 14 idle, 26 cruise,
-38 with a full hold; no weapon; 800 hull). A deep-pressure hull, ribbed and
-domed like the Precentor's: a head plate, four bay plates behind it,
-overlapping, a waist at each of the three joins between them, the two amidships
-plates the widest, and a stern plate drawn down to a single ducted drive. A
-short rostrum on the keel with an antenna reaching ahead of the head either
-side of it and open water between: the port antenna the hydrophone comb, the
-heavier, a rank of spines down its outboard edge as the Precentor's boom
-carries them, and the starboard a bare feeler. A listening dome forward. Four
-cohort bays set into its belly behind pressure hatches low on the flanks, one
-to a bay plate, alternating sides. A rank of four walking limbs down each
-flank, paired across the keel, one pair to a bay plate, rooted ahead of the bay
-and held out nearly square to the hull, clear of the shell. Ballast tanks
-flanking a heavy keel. Lit low and cold at the hatch rims and at a boss on the
-dome's crown; the doors behind the rims stay dark until the bays are occupied,
-when they glow through their hatches.
+38 with a full hold; no weapon; 800 hull). A deep-pressure hull, domed like the
+Precentor's: a head plate, four bay plates behind it and a stern plate, lapped,
+each coming out narrow from under the plate ahead and flaring to a pale lip
+that stands over the plate astern, its after corners drawn out to points, a
+waist at each of the three joins between the bay plates, the two amidships
+plates the widest and as deep under the rims as they are tall over them, and
+the stern plate the smallest, with a single ducted drive standing out of its
+after wall. A short rostrum on the keel with an antenna reaching ahead of the
+head either side of it and open water between: the port antenna the hydrophone
+comb, the heavier, a rank of spines down its outboard edge as the Precentor's
+boom carries them, and the starboard a bare feeler. A listening dome forward,
+bedded in the forward bay plate's open back clear of both joins. Four cohort
+bays set into its belly behind pressure hatches low on the flanks, one to a bay
+plate, alternating sides, each standing off its flank on a collar square to the
+hull, a lug, so its rim shows past the corners of the plate ahead. A rank of
+four walking limbs down each flank, paired across the keel, one pair to a bay
+plate, rooted ahead of the bay and under its level and held out square to the
+hull, clear of the shell and of the hatch. Ballast tanks bedded in the belly
+either side of a heavy keel with a raked stem. Lit low and cold at the hatch
+rims and at a boss on the dome's crown; the doors behind the rims stay dark
+until the bays are occupied, when they glow through their hatches.
 ```
+
+The block was amended in #2270 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The dome lies on the forward bay plate, where
+it lay across the join behind the head. "Ribbed" went with the orbs' ribs: a lapped plate's lip
+is its own edge. The hatches stand on collars 3 m proud, square to the hull, where the orbs'
+stood 1.8 m: a lapped plate is widest at its lip, so a hatch ahead of the lip sits inboard of
+the corners of the plate ahead, and a short collar hid its rim behind them. The limbs root
+under the hatches' level, so no limb crosses a rim from the bow quarter. The tanks are bedded
+in the belly.
 
 The Verger was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, the ribbed pressure
@@ -2185,23 +2315,32 @@ UNIT — Acolyte (pair with Directorate): the ears that sit still, 58 m — the
 Listening made a hull that holds a chokepoint rather than driving past it
 (SIG 10 idle, 20 cruise; no weapon; HYD 60 under way, 85 stationary; PR 2,
 3 under the Directorate's baseline; 40 m/s; 90 nodules and 15 Biomass). A
-squat three-tergite carapace, wider in its limbs than in its shell: three
-overlapping plates, the middle one the widest, with a waist at each of the
-two joins between them and a third where the head plate meets its nose
-collar. Eight hydrophone limbs walked out and planted, paired across the
+squat carapace, wider in its limbs than in its shell: three lapped plates
+behind a nose plate, the middle one the widest, each coming out narrow
+from under the plate ahead and flaring to a pale lip that stands over the
+plate astern, its after corners drawn out to points, with a waist at each
+of the two joins between them and a third where the head plate comes out
+from under the nose plate; the last plate the smallest, so the stern ends
+in its two points and the telson between them. Eight hydrophone limbs walked out and planted, paired across the
 keel, slender in the bone and stout at the knee, each ending in a
 hydrophone spike planted point-down. The fore pair is rooted in the nose
-collar and planted ahead of the head, one either side of a short rostrum
+plate and planted ahead of the head, one either side of a short rostrum
 on the keel, with open water between them: the fork. The port fore
 hydrophone is the great ear, the larger of the pair. A rank of three limbs
 follows down each flank, the first raked ahead, the second square to the
 hull and the third raked astern, each standing clear of the shell. A
-telson, and a listening dome sunk low into the middle tergite. The limbs
+telson, and a listening dome sunk low into the middle plate's open back,
+clear of both joins. The limbs
 are the array and the model shows them down and planted, which is the
 posture it hears at 85 in; under way they fold flat under the shell.
 Nearly black: a photophore on every other limb's knee, alternating sides
 down the hull, so that no lit knee answers another across the keel.
 ```
+
+The block was amended in #2270 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
+plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
+the third waist is where the head comes out from under it.
 
 The Acolyte was written without a faction lock — the Biomass was the lock, as the
 Chorister's is — so a navy rendering for one fielded the plan the block then gave, the squat
@@ -2332,23 +2471,30 @@ not own, and a modest gun so it is not helpless between racks (SIG 16 idle,
 45-damage gun at 500 m; 620 hull; 42 m/s; 300 nodules and 40 Biomass). A
 horseshoe crab, segmented: a rostrum on the keel with a claw reaching ahead
 of the head either side of it and open water between, the port claw the
-crusher and the larger; then a broad domed head shield, the widest plate,
-two unequal eyes on its shoulders, and five shell plates behind it, each
-overlapped by the plate ahead and narrower than it, a waist at every join,
-drawn down to a telson spike, so the plan is a shield tapering to a tail by
-scallops; the charge rack let into the back as open-topped cells in two
-ranks, each a round well with a hinged lid, the lids standing open upward
-because up is the way this hull fires — a rack, not a tube, and no cell
-faces forward; one small spine-gun off the centreline ahead of the rack,
-laid forward, a spine on the crest of each plate leaning to port and to
-starboard by turns, spines off the rims of the last two plates at different
-stations each side, a rank of walking limbs down each flank ahead of them,
+crusher and the larger; then a crescent head shield, the widest plate, a
+dome standing out of a flat, smooth brim whose two corners are swept back
+to points past the first join, two unequal eyes on its shoulders; and five
+lapped shell plates behind it, each coming out narrow from under the plate
+ahead and flaring to a pale lip that stands over the plate astern, its
+after corners drawn out to points, a waist and a shadow at every join,
+drawn down to a telson spike, so the plan is a crescent tapering to a tail
+by barbed scallops; the charge rack let into the back as open-topped cells
+in two ranks, each a round well with a hinged lid, the lids standing open
+upward because up is the way this hull fires — a rack, not a tube, and no
+cell faces forward; one small spine-gun off the centreline ahead of the
+rack, laid forward, a spine on the crest of each lip raked aft, leaning to
+starboard and to port by turns, a rank of walking limbs down each flank,
 paired across the keel and folded forward, standing clear of the shell, a
 ribbed pressure keel under all of it. Dim: rows of photophores on the
-plates' flanks near their rims in a pattern that repeats on neither side,
-the cells dark; nothing on the hull flares when it fires, because the light
-and the 85 are the charge's, above it.
+plates' flanks, the dome and the shield's brim in a pattern that repeats on
+neither side, the cells dark; nothing on the hull flares when it fires,
+because the light and the 85 are the charge's, above it.
 ```
+
+The block was amended in #2268 to the shell the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the lapped plate is the navy's, and the
+other thirteen hulls take it next; the crescent shield is this hull's alone. The marginal
+spines the block asked for went with it: the plates' drawn corners do their work.
 
 The Thurible was written without a faction lock — the Biomass was the lock, as the
 Chorister's is — so a navy rendering for one fielded the plan the block then gave, a shield
@@ -2518,19 +2664,23 @@ Drift where the wall is (SIG 14 idle, 24 cruise, 55 singing; no weapon; HYD
 domed and jointed: a slender rostrum on the keel with an antenna reaching
 ahead of the head either side of it and open water between, the port
 antenna the longer; two unequal eyes on the head's shoulders; three
-overlapping tergites and a jointed abdomen of four plates drawn down toward
-the stern, every plate lapped by the one ahead of it, a waist at every join;
-a rank of folded walking limbs down each flank, paired across the keel and
-standing clear of the shell, and marginal spines off the abdomen's rims
-astern of them at different stations each side; a ribbed pressure keel —
-with the abdomen's last plate spread into a sounding fan: five chitin plates
-opened wide astern, two a side about a telson, a file ridge down the
-abdomen's back with a plectrum limb raised over it from the port flank, its
-knee standing outboard of the shell, the one limb with no partner across
-the keel, and a resonating bladder in the abdomen forward of the fan,
-showing through the plate as a dome, a step darker than the plate at rest
-and paler than it only lit; a spine on the crest of each plate the file
-does not cross, leaning to port and to starboard by turns.
+lapped tergites and a jointed abdomen of four lapped plates drawn down
+toward the stern, the head's prow closed and rounded and every other plate
+coming out narrow from under the plate ahead and flaring like a bell to a
+pale lip that stands over the plate astern, its after corners drawn out to
+points, a waist and a shadow at every join; a rank of folded walking limbs
+down each flank, paired across the keel, each rooted under its plate's
+flare and standing clear of the corners, and marginal spines off the
+abdomen's rims astern of them at different stations each side; a ribbed
+pressure keel — with the abdomen's last plate spread into a sounding fan:
+five chitin plates opened wide astern, two a side about a telson, a file
+ridge down the back of the abdomen's first plate, between its neck and its
+lip, with a plectrum limb raised over it from the port flank of the plate
+astern, its knee standing outboard of the shell, the one limb with no
+partner across the keel, and a resonating bladder in the abdomen forward of
+the fan, showing through the plate as a dome, a step darker than the plate
+at rest and paler than it only lit; a spine on the crest of each plate the
+file does not stand on, leaning to port and to starboard by turns.
 The fan is an instrument and not a weapon — nothing on it points and nothing
 on it fires — and the plan is antennae forward and a fan astern, widest at
 the stern, where the sound leaves it. The model is the hull with its fan
@@ -2542,6 +2692,13 @@ through the shell and each plate of the fan lit along its rib — because the
 song is the loudest thing this hull does, and it is still a band short of a
 cutter.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). A plate here comes out at 0.56 of its lip's
+beam where the navy's comes out at 0.66, since the fan is the widest thing on the hull and a join
+counts as a waist from a tenth of that. The file stands on one plate where it crossed a join: a
+lapped join is a step 2 m tall, and a fin laid over it stood twice as tall astern of the lip as
+ahead of it.
 
 The Lure was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, a rostrum forward and
@@ -2879,46 +3036,56 @@ flares for the instant it fires and is dark again.
 ```text
 UNIT — Succentor (pair with Directorate): the deep deck, 130 m — the
 precentor's deputy, a carrier that sits in the Abyssal and launches its
-flight into the band it is already in. It has no gun of its own; its gun
-is five Trebles, somewhere else (SIG 20 idle, 30 cruise, +35 at every
-launch; no gun; HYD 60; PR 4, the Dredge's water; 900 hull; 34 m/s; 300
-nodules and 60 Biomass). The Dredge's deep carapace drawn out round a
-deck. Aft, two small tail plates with the Dredge's raised ridge and a
-spine each, a telson and two tail spines. Amidships, five broad low deck
-plates, the flattest back the navy grows, each overlapping the next with
-no lip between them: a join is a waist in the rim, at each of the four,
-and never a ridge across the back. At the bow, a ridged head plate
-carrying the Precentor's studded listening dome at seven eighths of its
-size, with its violet aft dome off the centreline, and a short rostrum
-on the keel. An antenna reaches ahead of the head either side of the
-rostrum, wide-set, with open water between: a stout scape off each
-shoulder and a bare whip from its elbow. The starboard antenna forks at
-the elbow, a second, shorter and finer whip spread inboard of the first
-and never laid beside it, so the hull reaches with three whips, two to
-starboard and one to port, the starboard rank one longer as the
-Precentor's is; every whip ends in a fine point, a feeler and not a
-finger. On each deck plate sits one cradle, alternating sides from the
-bow as a Dredge's spines alternate: three to starboard and two to port,
+flight into the band it is already in. It has no gun of its own; its gun is
+five Trebles, somewhere else (SIG 20 idle, 30 cruise, +35 at every launch;
+no gun; HYD 60; PR 4, the Dredge's water; 900 hull; 34 m/s; 300 nodules and
+60 Biomass). The Dredge's deep carapace drawn out round a deck. Aft, two
+small lapped tail plates, each with a pale lip and a spine, marginal spines
+off their rims at different stations each side, a telson and two tail
+spines. Amidships, five broad low deck plates, the flattest back the navy
+grows, each lapping the next under a thin pale lip: the deck is flat, and a
+join is a waist in the rim and a pale line across the back, at each of the
+four, and never a ridge across it, and a plate widens at once from under
+the plate ahead, so a berth has deck under it. The deck's after edge is the
+aftmost plate's lip, over the tail. At the bow, a head plate with a closed,
+rounded prow and a pale lip over the deck, carrying a studded listening
+dome 8.5 m across, six studs round it, with a violet aft dome 4 m across
+off the centreline, and a short rostrum on the keel. An antenna reaches
+ahead of the head either side of the rostrum, wide-set, with open water
+between: a stout scape off each shoulder and a bare whip from its elbow.
+The starboard antenna forks at the elbow, a second, shorter and finer whip
+spread inboard of the first and never laid beside it, so the hull reaches
+with three whips, two to starboard and one to port, the starboard rank one
+longer as the Precentor's is; every whip ends in a fine point, a feeler and
+not a finger. On each deck plate sits one cradle, alternating sides from
+the bow as a Dredge's spines alternate: three to starboard and two to port,
 the starboard rank one longer. Each cradle is laid with its bow 30°
 outboard, so from above the five are ribs swept forward off a spine, and
-the count reads at 1 px/m. Each cradle is cut to the Treble that is not
-in it: a dark floor in the craft's body plan with a margin all round, and
-a steel coaming round it from the stern, open at the mouth. Past the
-mouth the floor runs on as a tongue between two launch mandibles, with a
-sill across the opening and two clasps standing open at the craft's
-waist. The deck is built empty: a craft aboard is the deck's count, and
-a craft in the water is drawn as its own. A rank of five walking limbs
-down each flank, paired across the keel, one pair to a deck plate, each
-folded at the knee: a thigh out from under the rim to a knee standing
-clear of the shell, and the shank folded back down under the deck. A
-short spine stands off the rim of each deck plate on the flank its
-cradle is not on, so each flank alternates mouth and spine from the bow,
-starboard a mouth first and port a spine first, with a knee between each
-two and a fifth astern of the last. Dim: a row of photophores down each
-flank of the deck, never answering across the keel, and a sill lit
-across every cradle's mouth. Each mouth floods for the instant of a
-launch and is dim again after.
+the count reads at 1 px/m. Each cradle is cut to the Treble that is not in
+it: a dark floor in the craft's body plan with a margin all round, and a
+steel coaming round it from the stern, open at the mouth. Past the mouth
+the floor runs on as a tongue between two launch mandibles, with a sill
+across the opening and two clasps standing open at the craft's waist. The
+deck is built empty: a craft aboard is the deck's count, and a craft in the
+water is drawn as its own. A rank of five walking limbs down each flank,
+paired across the keel, one pair to a deck plate, each folded at the knee:
+a thigh out from under the rim to a knee standing clear of the shell, and
+the shank folded back down under the deck. A short spine stands off the rim
+of each deck plate on the flank its cradle is not on, so each flank
+alternates mouth and spine from the bow, starboard a mouth first and port a
+spine first, with a knee between each two and a fifth astern of the last.
+Dim: a row of photophores down each flank of the deck, never answering
+across the keel, and a sill lit across every cradle's mouth. Each mouth
+floods for the instant of a launch and is dim again after.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The deck is the one place the navy's plate is
+drawn flat: a deck plate comes out at 0.97 of the height of the plate ahead (`lappedShell`
+`fit`), where every other plate comes out at 0.85 or less and each join is a step and a shadow.
+A berth lies over a join, and the block has always asked for a waist in the rim and never a ridge
+across the back. Every deck plate still trails the navy's pale lip, thinner than the rest, so the
+five plates read as five from a low camera.
 
 ```text
 UNIT — Treble (pair with Directorate): the Succentor's craft, 16 m — a
@@ -2927,8 +3094,10 @@ nobody, built on a deck and launched into its carrier's band, which it
 never leaves (SIG 8 idle, 14 cruise; a 12-damage gun at 320 m on a 2.2 s
 cycle; HYD 30; PR 4 like the hull that built it; 90 hull; 45 m/s; no
 price and no yard). The Chorister's cohort plan cut down to a craft:
-three overlapping tergites, the middle one widest, each with the
-Dredge's raised ridge, its carrier's deep armour. An antenna reaches
+three lapped tergites, the middle one widest, the fore one's prow closed
+and rounded and each of the others coming out narrow from under the plate
+ahead and flaring to a pale lip that stands over the plate astern, its
+after corners drawn out to points: its carrier's deep armour. An antenna reaches
 ahead of the head either side of a needle of a rostrum, with open water
 between them: a bare feeler off each shoulder of the fore plate, laid
 dead ahead and ended blunt, the two a matched pair. A telson closes a
@@ -2941,6 +3110,11 @@ are cut to that outline; aboard, the antennae lie inside the launch
 mandibles, their ends out past the tongue's edges. Nearly black: two
 navigation marks, one on each side and never opposite, barely visible.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). A lapped plate is widest at its lip, so the
+craft is widest abaft its middle and its clasp lugs stand there, and the Succentor's berths are
+cut to that body.
 
 ```text
 UNIT — Offertory (pair with Hadron Knights): the carrier, 120 m — the two

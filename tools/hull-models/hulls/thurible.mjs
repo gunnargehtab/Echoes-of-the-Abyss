@@ -5,258 +5,237 @@
  *
  * "A horseshoe crab, segmented: a rostrum on the keel with a claw reaching
  * ahead of the head either side of it and open water between, the port
- * claw the crusher and the larger; then a broad domed head shield, the
- * widest plate, two unequal eyes on its shoulders, and five shell plates
- * behind it, each overlapped by the plate ahead and narrower than it, a
- * waist at every join, drawn down to a telson spike, so the plan is a
- * shield tapering to a tail by scallops; the charge rack let into the back
- * as open-topped cells in two ranks, each a round well with a hinged lid,
- * the lids standing open upward because up is the way this hull fires — a
- * rack, not a tube, and no cell faces forward; one small spine-gun off the
- * centreline ahead of the rack, laid forward, a spine on the crest of each
- * plate leaning to port and to starboard by turns, spines off the rims of
- * the last two plates at different stations each side, a rank of walking
- * limbs down each flank ahead of them, paired across the keel and folded
- * forward, standing clear of the shell, a ribbed pressure keel under all
- * of it. Dim: rows of photophores on the plates' flanks near their rims
- * in a pattern that repeats on neither side, the cells dark; nothing on
- * the hull flares when it fires, because the light and the 85 are the
- * charge's, above it."
+ * claw the crusher and the larger; then a crescent head shield, the widest
+ * plate, a dome standing out of a flat, smooth brim whose two corners are
+ * swept back to points past the first join, two unequal eyes on its
+ * shoulders;
+ * and five lapped shell plates behind it, each coming out narrow from
+ * under the plate ahead and flaring to a pale lip that stands over the
+ * plate astern, its after corners drawn out to points, a waist and a
+ * shadow at every join, drawn down to a telson spike, so the plan is a
+ * crescent tapering to a tail by barbed scallops; the charge rack let into
+ * the back as open-topped cells in two ranks, each a round well with a
+ * hinged lid, the lids standing open upward because up is the way this
+ * hull fires — a rack, not a tube, and no cell faces forward; one small
+ * spine-gun off the centreline ahead of the rack, laid forward, a spine on
+ * the crest of each lip raked aft, leaning to starboard and to port by
+ * turns, a rank of walking limbs down each flank, paired across the keel
+ * and folded forward, standing clear of the shell, a ribbed pressure keel
+ * under all of it. Dim: rows of photophores on the plates' flanks, the
+ * dome and the shield's brim in a pattern that repeats on neither side, the cells dark; nothing on the hull flares when it fires,
+ * because the light and the 85 are the charge's, above it."
  *
  * Accent: the crusher claw, `claw_p` — the port one of the pair and the larger.
  *
- * Redrawn (#2027, the first hull of #2023's rollout after the Corvette's
- * pilot, #2026). The model before it was built to the block as it then
- * stood, "a shield over a tail": two great plates over four small ones,
- * which the law's measure read as no waist, no reach and two limbs to
- * port, over the band like the Commune's Thurible. The block was amended to the law
- * first and this file answers the amended block; every number below is a
- * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. The
- * horseshoe crab is the plan's *shape* — a shield, a tail, a spike — and
- * nothing here is an animal (docs/bestiary.md §3): it is six tergites.
+ * Redrawn in lapped plates (#2268, the pilot of #2248's second step). The
+ * owner picked a frame, docs/screenshots/issue-2248/target.png, drawn by a
+ * mock-up that bypassed this navy's module; this file is that ship built
+ * through it. The shell is `lappedShell` and the head `crescentShield`,
+ * both written for this hull in factions/directorate.mjs: the lapped plate
+ * is what the other thirteen hulls take next, and the shield is this
+ * hull's alone. The plates' and the shield's numbers are the mock-up's,
+ * and so are the fittings' stations, but where "WHAT MOVED" says. The
+ * model before it was six orbs (#2027). The horseshoe crab is the plan's
+ * *shape* — a shield, a tail, a spike — and nothing here is an animal
+ * (docs/bestiary.md §3).
  *
- * Metre-true at 105 m along +X, the hull axis at y = 0: the rostrum's
- * point is the bow at +52.5 and the telson's the stern at −52.5, 54.8 m
- * across the limb tips (55.3 on the bake, which boxes each part by its
- * uncut circle) and 25.2 m from the lowest keel rib to the top of the
- * tallest lid. 118 parts, 5,098 triangles, five materials:
- * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
- * (`hullSkins`, #2248), and `biolight_crimson`.
+ * Metre-true at 105 m along +X, the plates' rims on y = 0: the rostrum's
+ * point is the bow at +52.5 and the telson's the stern at −52.5, 54.9 m
+ * across the limb tips and 23.9 m from the lowest keel rib to the top of
+ * the tallest lid. 121 parts, 6,094 triangles, six materials: the navy's
+ * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
+ * (`hullSkins`, #2248), `biolight_crimson`, and `brim_black`, which is
+ * this hull's alone and one more draw call for each Thurible. It clads
+ * the shield's brim and the seven cells' floors. The brim is the smooth
+ * dark band round the dome that makes the head a crescent, and a cell is
+ * dark because nothing in it catches light. A relief goes by finish name,
+ * so in `shell_black` both wore the shell's ribs: the crescent ran into
+ * the dome, and the floors drew twice as bright as the frame's. It is
+ * that colour under a name with no relief, and matte, at 0.75, because at
+ * the shell's polish the flat brim mirrored the key light at the bow from
+ * low (`ink.brimBlack`).
+ *
+ * The six orbs and their lips were 2,160 of the 5,098 triangles this hull
+ * had; the lapped shell is 3,276. The five plates take 2,380 of them and
+ * buy the underside: every plate is a closed solid with a belly and a
+ * wall under its lip, where an orb's far half came free. The shield takes
+ * 896, of which 460 buy its outline: it is cut 29 facets from corner to
+ * corner, past the rule's fifteen (`crescentShield` `across`, and Block
+ * 2c, which records the exception). Its fore edge is the hull's bow in
+ * plan, one curve 105.9 m round. At fifteen it ran in straights of 3.6 to
+ * 12.6 m that the ribs ran off the end of; at 29 they are 1.4 to 6.3 m.
+ * The frame the owner picked has it smooth.
  *
  * WHAT IT IS, from the bow:
  *
- * - **A rostrum on the keel**: a black five-sided point 17 m long, 2.7 m
- *   across from above at its base, which is 1.7 m inside the head's nose,
- *   its point 15.3 m ahead of the nose.
- * - **Two claws either side of it.** Each is a violet arm rooted in the
- *   head 9.5 m off the keel at x = +33.5, under its forward edge, splayed
- *   0.42 rad outboard to an elbow; a violet hand from the elbow, bent 0.25 back
- *   inboard and widening to its knuckle; and two pale fingers side by
- *   side on the knuckle, the outboard one fixed and dead ahead, the
- *   inboard one closing 0.1 on it (`claw`, `clawReach`). The crusher, to
- *   port, has a hand 8.6 m long and 7.6 m across from above on an arm
- *   2.5 m thick, and reaches x = +51.6; the cutter, to starboard, a hand
- *   7.0 m long and 5.3 m across on an arm 2.2 m thick, and reaches +50.6.
- *   Those are the parts as cut, on knuckle radii of 4.0 and 2.8 m. The
- *   head's nose is at +37.2, so the crusher stands 14.4 m ahead of it and
- *   the cutter 13.4 m, the hands 15.1 m apart with nothing between them
- *   but the rostrum.
- * - **The head shield**, `tergite_5`, black: an orb 31.8 m long, 41.7 m
- *   across and 17.2 m deep as cut, from x = +5.4 to +37.2, the widest
- *   plate and nearly twice the length of the next. It carries five of the
- *   seven cells, the gun, both eyes, the claws and two of the five limbs a
- *   side.
- * - **Five plates behind it**, `tergite_4..0`, violet and black turn about:
- *   orbs 16.6, 15.4, 14.3, 13.1 and 12.0 m long and 36.8, 34.1, 30.8, 26.8
- *   and 21.3 m across as cut. Each plate lies 7.0, 5.0, 4.6, 4.0 and 3.3 m
- *   under the plate ahead of it, and where two cross the plan draws in:
- *   the measure finds the five joins at x = +9.5, −2.0, −12.6, −22.8 and
- *   −32.3. Each plate, the head too, trails a pale lip at its join with
- *   the plate astern, plate 0's on the telson's root, `tergite_ridge_i`:
- *   an orb 0.64 of its plate's beam, 4.1 m long on the head and 2.2 to
- *   1.6 m on the five, inside the plan.
- *   The Dredge's raised ridge and not the Foundry hulls' sunk seam: on a
- *   series whose plates grow toward the bow the ridge is the only lip
- *   that shows, each standing out of the smaller plate behind it as a
- *   pale band, which is what "jointed" looks like at 4 px/m.
- * - **Two eyes on the head's shoulders**, pale: the port one 2.3 m across
- *   and 3.0 m tall as cut at (+29, −15), the starboard 1.8 m and 2.3 m at
- *   (+31.5, +12.6), five facets round.
+ * - **A rostrum on the keel**: a black five-sided point 19 m long, 2.7 m
+ *   across from above at its base, which is 3.6 m inside the shield's
+ *   nose, its point 15.4 m ahead of it.
+ * - **Two claws either side of it.** Each is a violet arm rooted under the
+ *   shield's dome 8.5 m off the keel at x = +25.5, 14.9 m long to port and
+ *   14.4 m to starboard, splayed 0.36 rad outboard to an elbow; a violet
+ *   hand from the elbow, bent 0.25 back inboard and widening to its
+ *   knuckle; and two pale fingers side by side on the knuckle, the
+ *   outboard one fixed and dead ahead, the inboard one closing 0.1 on it
+ *   (`claw`, `clawReach`). The crusher, to port, has a hand 8.6 m long and
+ *   7.6 m across from above on knuckle radii of 4.0 m, and reaches
+ *   x = +51.6; the cutter, to starboard, a hand 7.0 m long and 5.3 m
+ *   across on 2.8 m, and reaches +50.6. The shield's nose is at +37.1, so
+ *   the crusher stands 14.5 m ahead of it and the cutter 13.5 m.
+ * - **The head shield**, `tergite_5`: a crescent 43.6 m from its nose to
+ *   the points of its two corners at x = −6.5, and 43.2 m across, the
+ *   widest plate. Its violet dome stands 8.9 m over the rims and is 36.3 m
+ *   across; round it lies a black brim, `tergite_brim_5`, smooth and
+ *   matte, which rises 1 m from an edge at the rim to the dome's foot and
+ *   is the whole of each swept corner. The pale lip, `tergite_lip_5`, runs
+ *   its after edge from point to point, 1 m wide, at x = +8 on the keel:
+ *   the corners reach 14.5 m aft of that, past the first join and the
+ *   second. Its underside is 4.4 m deep on the keel and full: 3.3 m deep
+ *   at the claws' roots and 1.4 m or more 2 m inside the rim, which is
+ *   what the claws, the rostrum and the fore limbs root in.
+ * - **Five plates behind it**, `tergite_4..0`, black and violet turn
+ *   about: 12.2, 12.4, 12.2, 11.8 and 11.4 m from fore end to lip on the
+ *   keel, each coming out 2 m ahead of the lip before it. As cut, plate 4
+ *   comes out 25.6 m across and 6.0 m tall and flares to 37.2 m and 7.9 m
+ *   at its lip; plate 0 from 13.2 m and 3.3 m to 21.6 m and 4.6 m. The two
+ *   after corners of each are drawn 2.7 to 4.6 m aft of its lip. Each is
+ *   three parts and one closed solid: its skin; its pale lip,
+ *   `tergite_lip_i`, 0.9 m wide; and `tergite_shade_i`, black, which is
+ *   the neck that comes out from under the lip ahead, the wall under its
+ *   own lip, its belly, and the fore end buried in the plate ahead.
+ * - **Two eyes on the brim**, pale: the port one 2.2 m across and 2.7 m
+ *   tall as cut at (+26.5, −12.6), the starboard 1.7 m and 2.1 m at
+ *   (+28.4, +11.2), five facets round.
  * - **The charge rack: seven cells in two ranks.** The starboard rank is
- *   three on the head at x = +29.3, +22.3 and +15.3, 7.1 m off the keel,
- *   and a fourth on plate 4 at +3.3, 6.3 m off it; the port rank two on
- *   the head at +25.8 and +18.8, 8.2 m off the keel, and a third on plate
- *   3 at −7.3, 6.7 m off it. Each is a steel collar 5.5 m across and 4 m
- *   tall, its foot 0.4 to 2.5 m inside the plate as cut and its top 1.5 to
- *   3.6 m proud of it; a black floor 4.3 m across, 1.2 m down the bore
- *   and 0.7 to 1.0 m above the plate at its centre, 0.18 m at the nearest
- *   under its footprint — a floor let in under a
- *   dome's crown is one the dome's own slope shows through on the uphill
- *   side, which the first run of the model before this one drew (#785);
- *   and a steel lid 5.4 m across standing open on a black hinge at the
- *   cell's after rim, a bar 1.45 m by 5.4 m from above (`chargeRack`).
- * - **One spine-gun**, to port: a steel barrel 5 m long and 1.1 m across,
- *   8.1 m off the keel in the port rank's line, its breech at x = +32.3 —
- *   0.25 m ahead of the foremost collar — and its muzzle at +37.3, half a
- *   metre past the head's edge; a black mount under the breech, its aft
- *   end inside the plate.
- * - **Six dorsal spines**, black, one on the crest of each plate 1.6 m
- *   ahead of its centre: 8.0 m long on the head down to 5.3 m on the last
- *   plate, leaned 33° aft and outboard, to starboard on the head and on
- *   plates 3 and 1 and to port on plates 4, 2 and 0.
+ *   three on the dome at x = +24, +17.9 and +11.9, 6 m off the keel, and a
+ *   fourth on plate 4 at +2.6, 6.4 m off it; the port rank two on the dome
+ *   at +22.4 and +15.2, 7 m off the keel, and a third on plate 3 at −7.4,
+ *   6.2 m off it. Each is a steel collar 5.1 m across and 4 m tall, its
+ *   foot under the shell all the way round; a matte black floor 1.2 m
+ *   down its bore, over the shell at every point of it; and a steel lid
+ *   standing open on a black hinge at the cell's after rim (`chargeRack`).
+ * - **One spine-gun**, to port: a steel barrel 5 m long, 8 m off the keel,
+ *   from x = +30.6 to +35.6, its muzzle 1.2 m past the shield's edge,
+ *   which is at +34.4 there; a black mount under the breech.
+ * - **Six dorsal spines**, black, one on the crest of each lip: 7.6 m long
+ *   on the shield's down to 4.4 m on the last, raked 47° aft, 0.7 m off
+ *   the keel to starboard on the shield and on plates 3 and 1 and to port
+ *   on plates 4, 2 and 0.
  * - **Five limbs a side**, `limb_s0..4` and `limb_p0..4`, black, paired
- *   across the keel: two on the head, rooted at x = +25 and +14.5, and one
- *   each on plates 4, 3 and 2 at the plate's widest station. Each is 9 m
- *   long, 2.3 m across at the root and 1.3 m at the tip from above (five
- *   sides on radii of 1.2 and 0.7 m), level at y = −2, swept 0.5 rad
- *   forward and reaching 8.8 m of beam, its root sunk 1.2 m into the flank
- *   (`limbs`, the Chorister's rule, the one pair the navy allows).
- * - **Four marginal spines**, `rim_spine_*`, black, on the two plates that
- *   carry no limb: 5 m long on plate 1, leaving the rim at x = −26.0 to
- *   starboard and −27.6 to port, and 4.4 m on plate 0, at −35.2 to port
- *   and −36.8 to starboard, raked 0.6 rad aft (`rimSpines`). The plan
- *   reads them 2.5 to 3.3 m clear of the body, so the measure does not
- *   count them as limbs.
- * - **A ribbed keel**: a black eleven-sided spar 65 m long from x = +27 to
- *   −38, 6.0 m across from above and 7.5 m deep at its fore end, its
- *   underside at −8.8, with seven steel ribs round it, the lowest at −9.3.
- * - **The telson**: a black five-sided spike 14 m long, 4.7 m across at
- *   its base inside the last plate, 10.5 m of it astern of the plate and
- *   its point the stern.
+ *   across the keel, rooted at x = +25, +14.5, +1.5, −8.5 and −18.5. Each
+ *   is 9.5 m long, level at y = −1.5, swept 0.5 rad forward, its root 2 m
+ *   inside the shell's flank at that height (`limbs`, `SHELL.flank`). The
+ *   first three root under the shield, the third under a swept corner,
+ *   and stand out from under its brim; the last two root in plates 3 and
+ *   2, and about 60 % of each shows from above, the rest under its plate.
+ * - **A ribbed keel**: a black spar 65 m long from x = +27 to −38, 5.3 m
+ *   across from above and 6.7 m deep at its fore end, its top inside every
+ *   plate's belly, with seven steel ribs round it, the lowest at −8.0.
+ * - **The telson**: a black five-sided spike 15 m long from inside the
+ *   last plate, 10.5 m of it astern of that plate's lip on the keel, its
+ *   point the stern.
  * - **Twelve photophore marks**, below.
  *
- * THE PLAN, as `node tools/hull-models/plans.mjs thurible` read the baked
- * map on 3 December 2026: mirror 0.96; five waists of 26, 24, 25, 26 and
- * 27 % stern to bow, every join inside the middle 70 % of the length;
- * forked reach 12 %; five limbs a side standing 5.3 to 7.7 m clear;
- * nearest plan the Directorate Harvester until #2027 redrew that hull,
- * which leaves the Dredge, redrawn since too, the nearest; then the
- * Succentor, the Treble, the Chorister since #2027 redrew it and the
- * Verger, with the Corvette far under; the first plan of another navy
- * the Consortium's Acolyte since #2029 redrew it, then its Freighter, and
- * its Caisson no longer since #2030 redrew that hull. The
- * Commune's Thurible, which this file's
- * model used to match closely, reads far under the band.
- * `node tools/hull-models/plans.mjs thurible` reads the nearest plan live.
- * Four things the measure asks of the
- * shape, which a later edit can break without any part looking wrong:
+ * WHAT IS ROOTED IN WHAT. The whole root end of each arm, of the rostrum
+ * and of every limb but the last pair is inside the shell, and 98 % of
+ * that pair's; every collar's foot is 0.15 m or more under the lowest
+ * shell on its ring, and every floor 0.14 m or more over the highest
+ * shell in its bore. Measured off the scene as built, a root end as 400
+ * points over its cap.
  *
- * - A part 3.15 m thick or more (3 % of the length) is read as body. The
- *   limbs are 2.3 m across and the arms 2.5 and 2.2 m, so the hands are
- *   joined to the head by those arms alone and stripped with them.
- * - The reach is forked only while nothing on the keel ahead of the head
- *   is body. The rostrum is 2.7 m across at its thickest, so it is
- *   stripped too and the keel between the claws reads as open water.
- * - The limbs are counted only from 4 m clear. The second pair roots
- *   where the head has drawn in and reads 5.3 and 5.6 m; the marginal
- *   spines are kept under 4 m so the tail does not read as two more pairs.
- * - The nearest plan is a Directorate hull, ahead of the Consortium's
- *   Acolyte and its Freighter. The
- *   first build's taper was steeper, and it read as near the Commune's
- *   Cruiser as the Directorate Harvester: the plates were drawn fuller
- *   for it.
+ * THE PLAN, as `node tools/hull-models/plans.mjs thurible` reads the baked
+ * map: mirror 0.97; three waists of 23, 19 and 19 %; forked reach 12 %;
+ * three limbs a side standing 4 m clear; the nearest plan a hull of its
+ * own navy. The same command reads which hull that is, live. Of the five
+ * limbs drawn, the three under the shield stand 5.6 to 6.4 m clear, and
+ * the last two about 2.4 m in the notch and 1 m past the corner there. The
+ * measure takes a lapped shell as body out to its drawn corners.
  *
- * WHAT THE BLOCK DID NOT SAY — decided here:
+ * WHAT MOVED from the mock-up's numbers, and why:
  *
- * - **Six plates, and their sizes.** The block gives a head and five
- *   plates and no measure. The head is 33 m of orb on a 43 m beam, the
- *   five 17.2 down to 12.4 m long on beams of 38 down to 22 m, as drawn.
- *   The second build drew six plates alike and read on the lit sheet as a
- *   pillbug; a head nearly twice the length of the next plate is what
- *   keeps "shield" in the plan.
- * - **The crusher is to port**, as the Corvette's is (#2026).
- * - **The lip is the Dredge's ridge, moved**, as on the Corvette:
- *   `tergites` draws a `'ridge'` at 0.75 of the half-length aft and 0.92
- *   of the beam, which fills the waist in plan. Here it is at 0.72, where
- *   the plates cross, and 0.64 of the beam, so the join shows as a pale
- *   band in value and as a notch in the outline.
- * - **Five limbs a side, two of them on the head.** The law asks three
- *   standing 4 m clear. An earlier build stood four on the plates behind
- *   the head and left the head bare, which is a third of the hull's
- *   flank; this one roots two on the head and one on each of the next
- *   three plates. The last two plates carry the marginal spines instead:
- *   a pair of 9 m limbs is nearly a 21 m plate's own width again.
- * - **Where the limbs and the spines went.** The block before #2027 asked
- *   for "spines off the shield's rim at different stations each side" and
- *   "folded walking limbs", which the model drew under the shield. The law
- *   pairs the limbs across the keel and stands them clear, so the unpaired
- *   stations moved to the crest spines, port and starboard by turns, and
- *   to the marginal spines, 1.6 m apart across the keel on each plate.
- * - **The rack follows the plates.** Seven cells as before — the stat is
- *   a cooldown, not a magazine. Five are on the head at a 7 m pitch, the
- *   port rank half a pitch aft of the starboard, so no cell answers
- *   another across the keel; the sixth and seventh are on plates 4 and 3,
- *   one a side, each on the middle of its plate's deck: the run between
- *   two lips is 8.3 m there, room for one 5.5 m collar in a rank. The
- *   ranks stand at 0.33 and 0.38 of the half-beam. The collars are sunk
- *   1.8 m (`chargeRack` `sink`): at the rule's 1.2 two of them showed
- *   0.1 and 0.2 m of daylight under the downhill edge on the plates as
- *   cut.
- * - **The gun points forward, as it did.** The block before #2027 said
- *   "no muzzle faces forward" of the rack, with the gun's barrel forward
- *   on the model; the block now says so: "no cell faces forward" and the
- *   gun "laid forward". The gun is 5 m where the model before it had
- *   8 m, so that its breech clears the foremost collar and its muzzle
- *   ends half a metre past the head's edge; its mount is set 1.25 m under
- *   the barrel, not `spineGun`'s 0.2, because the plate falls 2 m across
- *   the mount's footprint there.
- * - **The telson is a spike, point aft.** The navy's `telson` is a blunt
- *   cone, base at the stern; the block says "telson spike" and a plan
- *   that tapers to a tail ends in a point, so it is one `spineRank` spine
- *   laid along the keel.
- * - **Which eye is the larger.** The block says two, unequal, on the
- *   head's shoulders: the port one, on the crusher's side. The four marginal spines, which the block asks
- *   for, are what bring the hull's unlit panels from a median edge of
- *   3.3 m to 2.5 m, inside the navy's 1 to 3 m; the eyes move it 0.01 m.
- * - **Pale where it bites, black where it does not.** Lips, fingers and
- *   eyes are `horn_pale`; rostrum, limbs, spines, keel and telson are
- *   `shell_black`; the rack and the gun are `weld_steel` over black
- *   (#2248). Nothing on the hull but its lamps is a colour a lamp could be.
+ * - **Eleven of the twelve lights**, all but `photophore_s3`. A light
+ *   lies on one part, under no lip (`photophores` on a lapped shell
+ *   refuses any other). The mock-up's `_p2`, `_p3` and `_p4` each ran
+ *   their foremost point onto the neck, half a metre from the lip ahead,
+ *   and went 0.6 to 0.8 m aft; `_s4`, `_s5` and `_s6` went 0.8 to 1 m aft
+ *   so that no port mark stands within 4 m of a starboard one along the
+ *   hull. `_p1` lay under the rim of a cell's collar and `_s2` against
+ *   one: both went outboard, to 0.8 and 0.74 of the half-beam. `_s0` lay
+ *   across the dome's foot, which stands 64 to 86° off level, and lies on
+ *   the brim, 1.2 m further forward. `_p0` lay outboard of the two port
+ *   cells, where the dome hides it from the home camera; it lies between
+ *   them, athwart, since the 2 m between two collars is no room for a
+ *   rank laid along. `_s1` went 3 m aft, where the dome is 21° off level.
+ * - **The rack.** The mock-up's two foremost cells stood across the
+ *   dome's foot: shell showed inside their bores and their collars' feet
+ *   hung up to 2 m clear of it. On the starboard rank's line a collar
+ *   beds no further forward than x = +22.3, and on the port's +20.8. So
+ *   the five cells on the dome stand 2.3 to 4.6 m further aft, the
+ *   starboard rank 1.4 m nearer the keel and the port 1 m, where the dome
+ *   is flatter and a collar beds further forward; the starboard pitch
+ *   closed from 7.2 to 6.1 m and the port's is still 7.2. The two on the
+ *   plates did not move.
+ * - **The claws' shoulders** are 5.5 m further aft and 1.5 m nearer the
+ *   keel, under the dome, and each arm that much longer to the elbow it
+ *   had: the brim at x = +31 is 1 m thick, and an arm 2.8 m thick rooted
+ *   under it hung in open water. **The rostrum** is 2 m longer aft, for
+ *   the same reason. **The shield's underside** is fuller than the
+ *   mock-up's, which was open along the fore edge.
+ * - **The limbs** are level at −1.5 for −2, and rooted 2 m inside the
+ *   flank at their own height, where the mock-up rooted them 1.6 m inside
+ *   the widest the shell is at any height, which under a brim is water.
+ * - **The keel** is 0.3 m higher, at −4.1: at −4.4 its top was under the
+ *   bellies of the last three plates, with water between.
+ * - **The eyes** stand 0.2 m higher, clear of the brim's underside.
+ * - **Three fingers** stand in from their hands' edges, the two fixed ones
+ *   0.35 m and the cutter's dactyl 0.08 m (`clawReach` `inset`): a root
+ *   set on the knuckle's edge stood a quarter of a metre out through the
+ *   hand's side, on both claws.
+ * - **The marginal spines** this hull had are gone, as in the mock-up:
+ *   the plates' drawn corners do their work.
+ * - **The cut.** The mock-up cut each plate 26 facets across and the
+ *   shield 44, 9,530 triangles in all. Here every plate is 15 across and
+ *   the shield 29. The shield's three ridges, one on the keel and one
+ *   each side, 1.2 m wide, are not drawn. The lip is the plate's own
+ *   after band and stands on no step.
  *
- * THE LIGHT. "Dim: rows of photophores on the plates' flanks near their
- * rims in a pattern that repeats on neither side, the cells dark": twelve
- * marks, each a rank of three points 0.62 m square and 1.26 m apart since
- * #2248 (`pointRank`), where a pad 1.4 m square stood, seven down the
- * starboard side and five down the port. To starboard two are on the head and one on each
- * plate behind it; to port one is on the head and one on each of plates 4
- * to 1. Each lies on its plate's own facet at 0.7 of the flank's
- * half-beam at its station (`photophores` `rest`, kit.mjs `seat`), tilted
- * 17 to 28° off level, on an upward face, since the maps look straight
- * down (docs/models-plan.md §3.2 rule 5). "Near their rims" is as near the
- * rim as a mark can lie flat: at 0.8 the facet under it is the plate's
- * steep third band, about 50° off level, which the map draws at two
- * thirds the size and the conn view's camera, looking from +Z at 55°, sees
- * nearly edge-on on the port side.
+ * THE LIGHT. Twelve marks, each a rank of three points 0.62 m square and
+ * 1.26 m apart (`pointRank`), seven down the starboard side and five down
+ * the port. To starboard one is on the brim, one on the dome and one on
+ * each plate; to port one is on the dome and one on each of plates 3 to 0.
+ * Each rank runs along its plate at one share of the beam, so its three
+ * points stand at one tilt, but `_p0`, which runs athwart between the two
+ * port cells, 5.9 to 8.5 m off the keel. They lie 11 to 25° off level,
+ * but for `_s2` and `_p1` at 32 to 35°, outboard of a cell.
  *
- * Unpaired, and measured so: the starboard marks stand at x = +27.5,
- * +17.5, +6.2, −5.0, −15.0, −25.3 and −34.5, the port at +22.5, +0.5,
- * −10.2, −19.6 and −29.8. Every port mark is between two starboard
- * stations, 4.5 to 5.7 m from each, and the port side has none between
- * +22.5 and +0.5, where the starboard has two. `photophores` `apart`
- * refuses any pair closer than 4 m across the keel.
+ * Unpaired, and measured so: the starboard marks stand at x = +25.8,
+ * +13.4, +2.4, −9.0, −19.2, −29.4 and −39.2, the port at +18.8, −4.6,
+ * −15.0, −25.2 and −35.0. `photophores` `apart` refuses any pair closer
+ * than 4 m across the keel.
  *
- * The light audit reads 14.0 m² facing up at 1.7 times the strength, none
- * hidden and none floating. The bake at E(16) = 1.41 read raw E = 3.95 and
- * dimmed it ×0.357 (`tools/hull-maps/models.mjs`, sig 16). As pads they read
- * 24.4 m² at 1, 6.90 and ×0.204. Nothing else is lit.
+ * The light audit reads 13.9 m² facing up at 1.7 times the strength, none
+ * hidden and none floating; on the orbs it read 14.0. It counts cells of
+ * a quarter of a metre, and a mark 0.62 m square reads 0.8 to 1.7 m² by
+ * where it falls on them: moving one mark 0.2 m moved the sum by 0.8. The
+ * lit faces that look up, summed off the file, are 99.1 % of the orbs'.
+ * The bake at E(16) = 1.41 read raw E = 4.25 and dimmed it ×0.332
+ * (`tools/hull-maps/models.mjs`, sig 16). Nothing else is lit.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
- * (kit.mjs `bothSides`, #642). `claw_p`, `limb_p*`, `cell_p*`, `eye_p`,
- * `rim_spine_p*` and `photophore_p*` are all at −z, and so is the gun.
+ * (kit.mjs `bothSides`, #642). `claw_p`, `limb_p*`, `cell_p*`, `eye_p`
+ * and `photophore_p*` are all at −z, and so is the gun.
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
- * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
- * metres and settled on each part as placed: the six plates and their
- * lips fifteen round and seven down; the crusher's hand thirteen and the
- * cutter's nine; the keel eleven, its ribs thirteen, eleven and nine round
- * a five-sided tube; the lids nine and the wells seven; the arms, the
- * fingers, the limbs, the spines, the rostrum, the telson, the gun and the
- * hinges five; the eyes five by three. `node tools/hull-models/facets.mjs
- * directorate --parts` names no ring of this hull, and reads its unlit
- * panels at a median edge inside the navy's 1 to 3 m.
- *
- * Every part comes from `factions/directorate.mjs` as it stood: nothing
- * was added to it or to kit.mjs for this hull.
+ * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`). The shell is
+ * no ring the measure reads. Each plate is fifteen facets from rim to rim
+ * and seven along, where the rule's share for a half turn is seven, and
+ * the shield 29 and eight: Block 2c records both as exceptions. The
+ * crusher's hand is thirteen and the cutter's nine; the keel eleven; the
+ * lids nine and the wells seven; the arms, the fingers, the limbs, the
+ * spines, the rostrum, the telson, the gun and the hinges five; the eyes
+ * five by three. `node tools/hull-models/facets.mjs directorate --parts`
+ * names no ring of this hull, and its unlit panels read a median edge of
+ * 2.96 m, inside the navy's 1 to 3 m.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -268,88 +247,96 @@ const STERN = -L / 2;
 const cut = directorate.cut();
 
 /**
- * The carapace, stern first: `[x, half-length, half-height, half-beam]`,
- * the scales the orbs are drawn at (hulls/precentor.mjs). Six plates
- * growing toward the bow, the head shield the last and the widest.
+ * The five plates behind the head, stern first: `[fore, lip, half-beam at
+ * the fore end and at the lip, crown height at each, the corners' reach]`
+ * in metres, the numbers the owner's frame was drawn at (#2248,
+ * docs/screenshots/issue-2248/mockup.patch), but for one: the second
+ * plate's corners reach 2.7 m and not the frame's 3.4, at which that
+ * plate's rim folds back over itself and `lappedShell` refuses it. Each
+ * comes out 2 m ahead of the lip before it, and narrower, and lower.
  */
-const SEGMENTS = [
-  [-36, 6.2, 4.2, 11],
-  [-26.8, 6.8, 5.2, 13.8],
-  [-17.1, 7.4, 5.9, 15.9],
-  [-6.8, 8, 6.5, 17.6],
-  [4.2, 8.6, 7, 19],
-  [21.5, 16.5, 8.6, 21.5],
+const PLATES = [
+  [-30.6, -42, [6.6, 10.8], [3.4, 4.7], 4.6, { early: 0.7 }],
+  [-20.8, -32.6, [8.2, 13.8], [4.3, 5.9], 2.7],
+  [-10.6, -22.8, [9.8, 15.2], [5.1, 6.8], 3.2],
+  [-0.2, -12.6, [11.2, 17.0], [5.7, 7.5], 3.2],
+  [10, -2.2, [12.8, 18.6], [6.2, 8.1], 3.2],
 ];
-const HEAD = SEGMENTS.length - 1;
-
-/**
- * The trailing lip: the Dredge's ridge (`TERGITE_RIDGE`) moved to the join
- * and drawn inside the plan — 0.64 of the beam where the plate itself is
- * 0.69 — so it marks the waist in value and does not fill it (the
- * Corvette's rule, #2026).
- */
-const RIDGE = { at: -0.72, size: [0.13, 0.8, 0.64], lift: 0.4 };
-
-/** Where the shell's crown is at `(x, z)`, lips included, and its flank at `(x, y)`. */
-const crown = (x, z) => directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
-const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y, RIDGE);
-const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
-const SHELL = SEGMENTS.flatMap((_, i) => [`tergite_${i}`, `tergite_ridge_${i}`]);
-
-/**
- * A plate's deck, `[aft, fore]`: the run of its back between its own lip
- * and the lip of the plate ahead, which is where a cell can be let in. The
- * head's runs to its nose.
- */
-const lipOf = (i) => {
-  const [x, sx] = SEGMENTS[i];
-  const at = x + RIDGE.at * sx;
-  return [at - RIDGE.size[0] * sx, at + RIDGE.size[0] * sx];
+/** The same as `lappedShell` takes a plate: its middle, half-length, height and half-beam at the lip. */
+const SEGMENTS = PLATES.map(([fore, lip, [b0, b1], [h0, h1], spur, own]) => [
+  (fore + lip) / 2,
+  (fore - lip) / 2,
+  h1,
+  b1,
+  { tuck: b0 / b1, low: h0 / h1, spur: spur / b1, ...own },
+]);
+/** The head: a crescent shield from its nose to its lip, its corners swept back past the first join. */
+const SHIELD = {
+  nose: 37.2,
+  lip: 8,
+  tip: -6.5,
+  beam: 21.6,
+  tall: 8.9,
+  across: 29,
+  // A full underside, deep close behind the fore edge and close inside the
+  // rim: what the claws, the rostrum and the fore limbs root in.
+  bilge: 0.35,
+  swell: 0.45,
 };
-const deck = (i) => [lipOf(i)[1], i === HEAD ? SEGMENTS[i][0] + SEGMENTS[i][1] : lipOf(i + 1)[0]];
+const HEAD = SEGMENTS.length;
 
-const { violet, black, horn, steel } = directorate.hullSkins();
-const LIGHT = directorate.pointRank({ size: 1.4, shell: SEGMENTS });
+const SHELL = directorate.lappedShell({
+  segments: [...SEGMENTS, directorate.crescentShield(SHIELD)],
+  cut,
+});
+/** Where the shell's crown is at `(x, z)`, lips included. */
+const { crown } = SHELL;
+
+const { violet, black, horn, steel, brim } = directorate.hullSkins();
+const LIGHT = directorate.pointRank({ size: 1.4, shell: SHELL, across: ['photophore_p0'] });
 const crimson = directorate.ink.biolightCrimson(LIGHT.strength);
 
 const root = new THREE.Group();
 root.name = 'directorate_thurible';
 
-// Six plates, violet and black turn about from the stern, each trailing a
-// pale lip at its join with the plate astern.
-directorate.tergites(root, { violet, red: black, black, lip: horn }, {
-  segments: SEGMENTS,
-  lip: 'ridge',
-  ridge: RIDGE,
-  cut,
-});
+// Six lapped plates, black and violet turn about from the stern so that the
+// head is violet, each trailing a pale lip over the plate astern.
+directorate.lappedPlates(root, { violet, black, lip: horn, brim }, SHELL, { black: 'even' });
 
 // The rostrum's point is the bow at +52.5; its base is inside the head.
-directorate.rostrum(root, black, { tip: BOW, r: 1.5, length: 17, cut });
+directorate.rostrum(root, black, { tip: BOW, r: 1.5, length: 19, cut });
 
 // The telson: a spike from inside the last plate, its point the stern.
-const TELSON = 14;
+const TELSON = 15;
 directorate.spineRank(root, {
   name: 'telson',
-  spines: [['spike', black, 2.6, TELSON, [STERN + TELSON, 0, 0], [-1, 0, 0]]],
+  spines: [['spike', black, 2.2, TELSON, [STERN + TELSON, 0.4, 0], [-1, 0, 0]]],
 });
 
 // The claws, each by its own joints (`clawReach`): the crusher to port and
-// the cutter to starboard, either side of the rostrum.
+// the cutter to starboard, either side of the rostrum. Both root under the
+// dome, where the shield is deep enough to hold an arm's whole root end, and
+// each arm runs from there to the elbow the frame drew (`armTo`).
+const SHOULDER = [25.5, -1.6, 8.5];
+const armTo = ([ex, ez], r) => ({
+  r,
+  length: Math.hypot(ex - SHOULDER[0], ez - SHOULDER[2]),
+  splay: Math.atan2(ez - SHOULDER[2], ex - SHOULDER[0]),
+});
 const CLAWS = {
   p: {
-    shoulder: [33.5, -1, 9.5],
-    arm: { r: [1.3, 1.15], length: 7.5, splay: 0.42 },
+    shoulder: SHOULDER,
+    arm: armTo([39.4, 13.75], [1.4, 1.2]),
     hand: { r: [1.3, 4.0], length: 7.5, bend: 0.25 },
-    fixed: { r: 2.0, to: 51.6 },
+    fixed: { r: 2.0, to: 51.6, inset: 0.35 },
     dactyl: { r: 1.6, length: 4.8, close: -0.1 },
   },
   s: {
-    shoulder: [33.5, -1, 9.5],
-    arm: { r: [1.15, 1.0], length: 7, splay: 0.42 },
+    shoulder: SHOULDER,
+    arm: armTo([38.94, 13.55], [1.25, 1.05]),
     hand: { r: [1.15, 2.8], length: 6.2, bend: 0.25 },
-    fixed: { r: 1.4, to: 50.6 },
-    dactyl: { r: 1.1, length: 5.2, close: -0.1 },
+    fixed: { r: 1.4, to: 50.6, inset: 0.35 },
+    dactyl: { r: 1.1, length: 5.2, close: -0.1, inset: 0.08 },
   },
 };
 for (const side of ['p', 's'])
@@ -359,54 +346,49 @@ for (const side of ['p', 's'])
     { side, name: `claw_${side}`, ...directorate.clawReach(side, CLAWS[side]), cut }
   );
 
-// The limb ranks: five a side, two pairs on the head and a pair on each of
-// the three plates behind it, at the plate's widest station. `limbs` takes
-// a limb's centre and asks the flank half a length back along the fold, so
-// each centre is set that far ahead of its root.
-const LIMB = { length: 9, fold: 0.5 };
-const LIMB_ROOTS = [25, 14.5, SEGMENTS[4][0], SEGMENTS[3][0], SEGMENTS[2][0]];
+// The limb ranks: five a side, three pairs under the shield and a pair on
+// each of plates 3 and 2. `limbs` takes a limb's centre and asks the flank
+// half a length back along the fold, so each centre is set that far ahead
+// of its root. The flank is the shell's at the limb's own height: under a
+// brim the widest the shell is at any height is open water.
+const LIMB = { length: 9.5, fold: 0.5 };
+const LIMB_ROOTS = [25, 14.5, 1.5, -8.5, -18.5];
 directorate.limbs(root, black, {
   xs: LIMB_ROOTS.map((x) => x + (LIMB.length / 2) * Math.sin(LIMB.fold)),
-  y: -2,
-  rim,
-  sink: 1.2,
+  y: -1.5,
+  rim: SHELL.flank,
+  sink: 2,
   r: [1.2, 0.7],
   ...LIMB,
   cut,
 });
 
-// The charge rack: seven cells in two ranks. Five on the head at one
-// pitch from the first clear of its lip, the port rank half a pitch aft of
-// the starboard; then one to starboard on plate 4 and one to port on plate
-// 3, each on the middle of its deck, the ranks drawing in with the plates.
-const RANK = { s: 0.33, p: 0.38 };
-const CELL = 2.8;
-const PITCH = 7;
-const cell = (side, i, x = (deck(i)[0] + deck(i)[1]) / 2) => ({ side, x, z: RANK[side] * SEGMENTS[i][3] });
-const FIRST = deck(HEAD)[0] + CELL + 0.7;
-directorate.chargeRack(root, { steel, black }, {
+// The charge rack: seven cells in two ranks. Five on the dome, as far forward
+// as a collar beds all round with no shell in its bore, the port rank's two
+// 1.6 and 2.7 m aft of the starboard's first two; then one to starboard on
+// plate 4 and one to port on plate 3. The floors are `brim_black`: matte, and
+// under no relief.
+const CELLS = [
+  ['s', 24, 6],
+  ['s', 17.9, 6],
+  ['s', 11.9, 6],
+  ['s', 2.6, 6.4],
+  ['p', 22.4, 7],
+  ['p', 15.2, 7],
+  ['p', -7.4, 6.2],
+];
+directorate.chargeRack(root, { steel, black, well: brim }, {
   crown,
-  cells: [
-    cell('s', HEAD, FIRST + 2 * PITCH),
-    cell('s', HEAD, FIRST + PITCH),
-    cell('s', HEAD, FIRST),
-    cell('s', 4),
-    cell('p', HEAD, FIRST + 1.5 * PITCH),
-    cell('p', HEAD, FIRST + 0.5 * PITCH),
-    cell('p', 3),
-  ],
-  r: CELL,
+  cells: CELLS.map(([side, x, z]) => ({ side, x, z })),
+  r: 2.6,
   sink: 1.8,
   cut,
 });
 
 // "One small spine-gun off the centreline ahead of the rack": on the head,
-// in the port rank's line, its breech 0.25 m ahead of the foremost collar
-// and on the shell. The plate falls 2 m across the mount's footprint here,
-// so the mount is set 1.25 m under the barrel, not the rule's 0.2: its aft
-// end is in the plate, its low corner on it, and the barrel lies in its top.
-const GUN = { breech: FIRST + 2 * PITCH + CELL + 0.2, length: 5, z: -RANK.p * SEGMENTS[HEAD][3] };
-GUN.y = crown(GUN.breech, GUN.z) + 0.4;
+// in the port rank's line, its breech ahead of the foremost collar.
+const GUN = { breech: 30.6, length: 5, z: -8 };
+GUN.y = crown(GUN.breech, GUN.z) + 0.5;
 directorate.spineGun(
   root,
   { steel, black },
@@ -424,72 +406,62 @@ directorate.spineGun(
 // The ribbed pressure keel, from under the head's shoulders to the last plate.
 directorate.keel(root, black, {
   x: -5.5,
-  y: -5,
-  radii: [3.8, 2.4],
+  y: -4.1,
+  radii: [3.4, 2.1],
   length: 65,
   ribs: { count: 7, mat: steel, tube: 0.35, proud: 0.25, inset: 3 },
   cut,
 });
 
-// A spine on the crest of each plate, leaning aft and to port and starboard by turns.
+// A spine on the crest of each lip, raked aft, leaning to starboard and to port by turns.
+const CREST = [
+  [9.6, 7.6],
+  [-0.6, 6.8],
+  [-11, 6.3],
+  [-21.2, 5.7],
+  [-31, 5.1],
+  [-40.6, 4.4],
+];
 directorate.spineRank(root, {
   name: 'dorsal_spine',
-  on: PLATES,
-  spines: SEGMENTS.map(([x, , , sz], i) => {
-    const side = i % 2 ? 1 : -1;
-    const z = side * 0.05 * sz;
-    const sx = x + 1.6;
-    const length = 2.4 + 0.26 * sz;
-    return [i, black, 0.9, length, [sx, crown(sx, z), z], [-0.5, 0.84, 0.2 * side]];
+  on: SHELL.rest,
+  spines: CREST.map(([x, length], k) => {
+    const side = k % 2 ? -1 : 1;
+    const z = side * 0.7;
+    return [HEAD - k, black, 0.85, length, [x, crown(x, z), z], [-0.72, 0.68, 0.16 * side]];
   }),
-});
-
-// Marginal spines off the last two plates' rims, where no limb stands: one
-// a side on each, raked aft, the two of a plate at different stations.
-const MARGIN = 0.8;
-directorate.rimSpines(root, black, {
-  rim,
-  spines: [
-    { side: 's', x: SEGMENTS[1][0] + MARGIN, length: 5 },
-    { side: 'p', x: SEGMENTS[1][0] - MARGIN, length: 5 },
-    { side: 'p', x: SEGMENTS[0][0] + MARGIN, length: 4.4 },
-    { side: 's', x: SEGMENTS[0][0] - MARGIN, length: 4.4 },
-  ],
-  r: 0.9,
-  rake: 0.6,
-  cant: 1.05,
-  sink: 0.8,
 });
 
 // Two eyes on the head's shoulders, the port one the larger.
 directorate.eyes(root, horn, {
   cut,
   eyes: [
-    ['eye_p', 1.5, { at: [29, crown(29, -15) - 0.2, -15] }],
-    ['eye_s', 1.15, { at: [31.5, crown(31.5, 12.6) - 0.2, 12.6] }],
+    ['eye_p', 1.35, { at: [26.5, crown(26.5, -12.6) + 0.1, -12.6] }],
+    ['eye_s', 1.05, { at: [28.4, crown(28.4, 11.2) + 0.1, 11.2] }],
   ],
 });
 
-// The photophores: seven to starboard and five to port, each three points named by its
-// station and laid at 0.7 of the flank's half-beam there (the header).
-const at = (name, x, side, share = 0.7) => [name, x, 12, (side === 'p' ? -1 : 1) * share * rim(x, 0)];
+// The photophores: seven to starboard and five to port, each three points
+// named by its station and laid at a share of its own plate's half-beam.
+const beamOf = (x) => SHELL.half(x, SHELL.over(x, 0).plate);
+const at = (name, x, side, share = 0.62) => [name, x, 14, (side === 'p' ? -1 : 1) * share * beamOf(x)];
 directorate.photophores(root, crimson, {
   spots: [
-    at('photophore_s0', 27.5, 's'),
-    at('photophore_s1', 17.5, 's'),
-    at('photophore_s2', 6.2, 's'),
-    at('photophore_s3', -5, 's'),
-    at('photophore_s4', -15, 's'),
-    at('photophore_s5', -25.3, 's'),
-    at('photophore_s6', -34.5, 's'),
-    at('photophore_p0', 22.5, 'p'),
-    at('photophore_p1', 0.5, 'p'),
-    at('photophore_p2', -10.2, 'p'),
-    at('photophore_p3', -19.6, 'p'),
-    at('photophore_p4', -29.8, 'p'),
+    at('photophore_s0', 25.8, 's', 0.9),
+    at('photophore_s1', 13.4, 's'),
+    at('photophore_s2', 2.4, 's', 0.74),
+    at('photophore_s3', -9, 's'),
+    at('photophore_s4', -19.2, 's'),
+    at('photophore_s5', -29.4, 's'),
+    at('photophore_s6', -39.2, 's'),
+    ['photophore_p0', 18.8, 14, -7.2],
+    at('photophore_p1', -4.6, 'p', 0.8),
+    at('photophore_p2', -15, 'p'),
+    at('photophore_p3', -25.2, 'p'),
+    at('photophore_p4', -35, 'p'),
   ],
   points: LIGHT,
-  rest: SHELL,
+  rest: SHELL.rest,
   apart: 4,
 });
 
