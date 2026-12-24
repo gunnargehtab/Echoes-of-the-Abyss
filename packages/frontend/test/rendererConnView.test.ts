@@ -16,6 +16,7 @@ import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import { readsDisplayVeil, VEIL_SHADE_ATTRIBUTE } from '../src/game/veilShading.ts';
 import { VEIL_FLOOR_RGB } from '../src/game/acousticVeil.ts';
 import { LIVE_TRACK_MS } from '../src/game/trackFidelity.ts';
+import { HIT_LIFE_MS } from '../src/game/hullHit.ts';
 import {
   createHost,
   dispatchWindow,
@@ -139,6 +140,8 @@ describe('renderer smoke test: the conn view', () => {
         'the terrain heightfield made it into the scene as geometry'
       );
 
+      // Past the hits the snapshot opens on, which outlast its one live track.
+      world.frame(Math.ceil((HIT_LIFE_MS / 1000) * 60));
       const calls = world.gl.ledger.calls;
       const triangles = world.gl.ledger.triangles;
       world.frame(20);
