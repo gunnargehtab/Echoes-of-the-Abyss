@@ -792,9 +792,13 @@ from any camera, which is what the silhouette law has always asked for
   buried on four hulls. Every plate has one, the last of a tail and the Succentor's five deck
   plates with it: without, the deck read from low as one long hull.
 - **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or
-  moved to the nearest clear station where a rule laid it. No spine, corner or fitting stands
-  in front of one, and no head stands in its own searchlight
-  ([own-plate.md](screenshots/issue-2185/own-plate.md)).
+  moved to the nearest clear station where a rule laid it. A spine, a corner or a fitting that
+  hid one from the target's cameras was moved off it.
+- **Lapping puts no head in front of a searchlight that was clear.** A plate is flatter than its
+  sphere, so a lamp close behind a head loses its beam to it, as the Lure's and the Succentor's
+  did at first. No hull loses 20 points more of its beam than it did in spheres
+  ([own-plate.md](screenshots/issue-2185/own-plate.md)). Five lost most of theirs then and still
+  do: the Precentor, the Treble, the Dredge, the Chorister and the Light Scout.
 - **A hull keeps what tells it:** its length, its claws, booms, domes, fans and berths, its
   lamps by name, count and strength, and the light they show from above to within 4 %. And it
   keeps its size to the eye. A plate is as tall and as wide as its sphere at the lip alone, so

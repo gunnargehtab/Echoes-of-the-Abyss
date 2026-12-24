@@ -48,7 +48,7 @@
  *
  * Metre-true at 100 m along +X, the plates' rims on y = 0: the port
  * antenna's point is the bow at +50 and the duct's mouth the stern at −50,
- * 52.2 m across the tips of the widest limb pair and 35.4 m from the
+ * 51.9 m across the tips of the widest limb pair and 35.4 m from the
  * keel's underside to the tip of the tallest spine. 99 parts, 5,452
  * triangles, six finishes: the navy's `shell_violet`, `shell_black`,
  * `horn_pale` and `weld_steel` (`hullSkins`, #2248), `biolight_unlit`,
@@ -194,8 +194,8 @@
  * - **A plate folds over itself where it flares fast and its corners are
  *   long.** A corner is drawn aft by a share of the half-beam, and where
  *   the rim is running outboard faster than the corner runs aft the
- *   plate's edge doubles back in plan: the back faces show from above,
- *   and nothing in `lappedShell` refuses it. Plates 3 and 4, which come
+ *   plate's edge doubles back in plan, its back faces show from above, and
+ *   `lappedShell` refuses it. Plates 3 and 4, which come
  *   out from under narrower plates, did so at the default corner, 0.2:
  *   theirs are 0.15, and plate 4 widens evenly (`early: 1.3`).
  *
@@ -225,7 +225,7 @@
  * - **Volume: what was lost and what was kept.** A transport's silhouette
  *   has to say volume. The hull is 29.3 m from belly to crown amidships
  *   for 26.4 and 35.4 m over all for 36.5, and from the target's three
- *   cameras its body shows 89, 96 and 96 % of the area the orbs showed.
+ *   cameras its body shows 89, 95 and 94 % of the area the orbs showed.
  *   What was lost is the orbs' bulge between the joins: a plate is flat
  *   from neck to lip where an orb swelled, and narrow where it comes out.
  *   The first lapped draft stood 24.7 m amidships and showed 78 to 85 %.
@@ -241,7 +241,7 @@
  *   them amidships.
  * - **The limbs** are 13.6 m long for 10, square for 0.22 rad forward,
  *   and 6 m under the rims for 2, above. They root 5 m ahead of their
- *   hatches, as they did. The hull is 52.2 m across them for 57.1.
+ *   hatches, as they did. The hull is 51.9 m across them for 57.1.
  * - **The keel is 44 m long for 59**, under the after three and a half
  *   bay plates, and its fore end is raked where it was a flat face.
  *   **The tanks** are 8 m shorter each and stand about a metre lower and

@@ -32,10 +32,8 @@ it. Each shows before, at `73599196`, then 2 m, then 8 m, both at `b23656a9`.
   Knights' Corvette shows none. A lamp low on its deck grazes the plate, so little of its
   light lands there. No bow burns out, so no frame here asks for a share of its own.
 
-[own-plate.md](own-plate.md) has every model. Of 61, 24 lose nine tenths or more at 2 m.
-It was 24 on these frames, and 22 between two Harvesters' lamps moving
-([#2197](../issue-2197/README.md)) and the Directorate's hulls being lapped
-([#2248](../issue-2248/README.md)).
+[own-plate.md](own-plate.md) has every model. Of 61, 22 lose nine tenths or more at 2 m.
+It was 24 on these frames, before two Harvesters' lamps moved ([#2197](../issue-2197/README.md)).
 
 ## The look as built
 

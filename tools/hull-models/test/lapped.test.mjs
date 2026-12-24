@@ -348,9 +348,9 @@ test('on every shipped hull that wears the plate, none is hollow and no lip is b
   assert.ok(WORN.length > 0, 'no hull wears the lapped plate');
   for (const [file, parts] of WORN) {
     const lips = parts.filter(({ name }) => /^tergite_lip_\d+$/.test(name));
-    // By the dark parts, which every plate has: the Succentor's deck plates have no lip.
+    // Every plate has a dark part, and every plate trails a lip.
     const plates = parts.filter(({ name }) => /^tergite_shade_\d+$/.test(name));
-    assert.ok(plates.length >= lips.length, `${file}: a lip on no plate`);
+    assert.equal(lips.length, plates.length, `${file}: a plate with no lip`);
     for (const { name } of plates) {
       const part = solid(parts, name.replace('tergite_shade_', ''));
       assert.ok(isClosed(part), `${file}: ${part.name} is open`);

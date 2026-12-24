@@ -46,7 +46,7 @@ today's Dredge at High, 48 stills at 12 a second.
 | Parts, triangles, finishes | 118, 5,098, 5 | 121, 6,094, 6 | `parts.mjs` |
 | Mirror, waists, forked reach | 0.96; five of 24 to 27 %; 12 % | 0.97; three of 19 to 23 %; 12 % | `plans.mjs thurible` |
 | Limbs 4 m clear, a side | 5 | 3 of 5 | the same |
-| Nearest plan | the Dredge | the Treble, 0.71 | the same |
+| Nearest plan | the Dredge | the Treble, 0.70 | the same |
 | Light from above | 100 % | 98.5 % | `step-1/held.mjs 871fc2e33` |
 | Near-white pixels in `low`, over luma 140 and 200 | 380 and 0 | 240 and 0 | [glint.mjs](glint.mjs) |
 | Near-white pixels in `side`, over luma 140 and 200 | 4,060 and 1,277 | 3,513 and 924 | the same |
@@ -63,8 +63,6 @@ gone: the target has none, and the drawn corners do their work.
 back over itself for 0.17 m² a side, which no camera here shows and every check passed. The builder
 refuses a fold now, and that plate's corners reach 2.7 m. The numbers above are the plate as it is;
 the frames above and their near-white counts were taken before, and the fleet's sheets below after.
-
-**No other model changed.** `held.mjs` reads the other thirteen part for part as they were.
 
 ## The other thirteen
 
@@ -132,7 +130,9 @@ alone:
   as one long hull.
 - **The Verger's hatches and the Dredge's hopper moved** so that their lights show, and the Verger's
   limbs hang lower.
-- **The Precentor's listening dome is 8.1 m across for 9.7,** as wide as its plate can bed.
+- **The Precentor's listening dome is 8.1 m across for 9.7,** as wide as its plate can bed. It counts
+  three waists and three limbs a side for four of each, as the law asks: a lapped head needs no nose
+  collar, and the after limb stands 3.4 m clear beside a wider plate, where a limb is counted from 4.
 - **The Light Scout is 11.2 m in beam for 10.3.** Its share of its length stays under the Corvette's, by
   3 % where it was 7.
 - **The Submersible has ten shoulder spines and the Succentor four on its tail,** which hold their panels
