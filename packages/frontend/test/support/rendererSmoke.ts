@@ -2,7 +2,7 @@
  * What the renderer smoke files share: a booted `EchoRenderer` over the canned
  * match, and the readers that ask its scene graph what was drawn.
  *
- * The suites were one file until December 2026. It held 282 tests and 14,700
+ * The suites were one file until December 2026. It held 283 tests and 14,800
  * lines, and `--test-shard` deals files, so whichever CI shard drew it ran for
  * minutes after the other had finished. They are split by the part of the picture
  * they hold; `rendererSmoke.test.ts` keeps the frame itself and the reasoning

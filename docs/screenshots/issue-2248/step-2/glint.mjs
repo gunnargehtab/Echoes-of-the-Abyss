@@ -7,11 +7,12 @@
  * (docs/graphics-standards.md, gate 3). Counted over the crop a hull fills 250 m off, 560 to 1360
  * by 380 to 720 of a 1920 x 1080 frame: the pixels under 0.4 of saturation, so no lamp, over a luma
  * of 140 and of 200 of 255. Compare a hull with itself at one camera, never two hulls.
+ * BOX=x0,x1,y0,y1 is another crop, for a frame that holds a neighbour too.
  */
 import { readFileSync } from 'node:fs';
 import { decodeRgb } from '../../../../tools/hull-models/png.mjs';
 
-const [X0, X1, Y0, Y1] = [560, 1360, 380, 720];
+const [X0, X1, Y0, Y1] = (process.env.BOX ?? '560,1360,380,720').split(',').map(Number);
 const frames = process.argv.slice(2);
 if (!frames.length) throw new Error('usage: glint.mjs <frame.png> [frame.png ...]');
 for (const file of frames) {

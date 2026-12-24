@@ -5,9 +5,8 @@ The Directorate's hulls in plates that lap, built to [target.png](../target.png)
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-directorates-lapped-shells--in-development-2268)).
 They wear step 1's finish, which is [accepted](../step-1/README.md). All fourteen are built.
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guide the
-work and are not offered for acceptance. The named GPU's frames, a clip and gate 6's timing are
-owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The frames offered for acceptance are the GTX 1070's**, [below](#on-the-gtx-1070). A software
+rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
 
 ## The Thurible, the pilot
 
@@ -140,15 +139,67 @@ alone:
 - **The Submersible has ten shoulder spines and the Succentor four on its tail,** which hold their panels
   inside the navy's band.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080: `main` just before the shapes, `bfcf73fd1`,
+against their merge, `2fbc51c32`. [Step 1's run.sh](../step-1/gpu/run.sh) takes every drive below.
+
+![The Thurible at the target's camera: the target, and the built hull on the GPU](gpu/target-beside-built.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg) | All fourteen from above at High, before on the left |
+| [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | The same at Low |
+| [`gpu/side.jpg`](gpu/side.jpg) | All fourteen from low and side-on at High (yaw 0, pitch 18) |
+| [`gpu/sheen.jpg`](gpu/sheen.jpg) | The Succentor, the Dredge and the Thurible side-on, from 12, 18 and 30 degrees |
+| [`gpu/closer.jpg`](gpu/closer.jpg) | The Chorister, the Precentor and the Succentor's deck at three times the size |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Thurible low off the bow, side-on, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Thurible and the Dredge, 240 stills at 60 a second |
+
+- **The build holds to its target**, but for what is listed [above](#the-thurible-the-pilot).
+- **Side-on, the backs still burn white.** The Succentor's burns over nearly half its length, with a
+  halo, as today's does. It is the finish and not the shape: from 12 and 18 degrees the brightest part
+  is smaller on all three hulls counted, and from 30 the paler sheen is wider on all three.
+- **The Dredge's deck hatch wears a white frame** from there, before and built.
+- **No thin upright line shows** on the Chorister, the Precentor or the Succentor's deck. What
+  crosses the deck is the pale lip at each join.
+- **At Home and Close the Bastion and the Foundry draw the eye first.** They keep the old pink
+  ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)).
+
+Near-white pixels over luma 140 and over 200 of 255, before to built. Each is counted by
+[glint.mjs](glint.mjs) in [sheen.mjs](../step-1/gpu/sheen.mjs)'s frames, in a crop that holds
+that hull alone: `BOX=500,1420,420,680` for the Succentor, `560,1360,400,592` for the others.
+
+| Hull | 12 degrees | 18 degrees | 30 degrees |
+| --- | --- | --- | --- |
+| Succentor, over 140 | 11,280 to 10,040 | 12,871 to 11,899 | 10,676 to 12,289 |
+| Succentor, over 200 | 5,374 to 4,464 | 5,679 to 4,852 | 2,004 to 2,002 |
+| Dredge, over 140 | 9,380 to 10,741 | 10,449 to 11,056 | 6,776 to 9,242 |
+| Dredge, over 200 | 4,361 to 3,638 | 4,135 to 3,386 | 1,530 to 2,077 |
+| Thurible, over 140 | 3,724 to 3,681 | 3,725 to 3,020 | 2,696 to 4,245 |
+| Thurible, over 200 | 1,509 to 979 | 1,235 to 852 | 122 to 152 |
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.37, 2.37 | 2.34, 2.37 | 143 to 141 | 260,574–262,922 to 256,690 |
+| Close | 2.77, 2.78 | 2.76, 2.78 | 113 to 108 | 235,318 to 225,338 |
+| Low | 2.37, 2.39 | 2.37, 2.38 | 122 to 121 | 243,875 to 239,311 |
+| Survey | 2.19, 2.22 | 2.19, 2.21 | 151–152 to 145–149 | 273,949 to 267,701–268,477 |
+
+**The shapes cost nothing that shows over the runs' spread.** The dearest camera is Close, at 2.78.
+The HUD's glass is switched off in these drives ([time.mjs](../step-1/gpu/time.mjs) says why).
+[timing.json](gpu/timing.json) holds every reading.
+
 ## What it leaves
 
-- **An angle to look at on the GPU.** From 30° of pitch, abeam to starboard, the hull review counted
-  more near-white pixels than today's hull shows, 4,677 to 2,897, nearly all of them under the
-  brightest level. From 12° and 18° it counted no more.
-- **Thin upright lines, a pixel wide,** on the Chorister and the Precentor in `near` and across the
-  Succentor's deck. Each stands where a plate's buried fore end is seen almost edge on. This rasteriser
-  places a triangle to a sixteenth of a pixel, where a GTX 1070 should place it to a 256th, so they
-  should not show there.
+- **The white sheen side-on**, above. Calming it means the shells' polish, which step 1's
+  acceptance covers, and not a shape.
+- **Thin upright lines, in software alone,** on the Chorister and the Precentor in `near` and across
+  the Succentor's deck. Each stands where a plate's buried fore end is seen almost edge on. That
+  rasteriser places a triangle to a sixteenth of a pixel, and the GTX 1070 draws none of them.
 - **Seven marks behind the hull from the lower cameras.** The home camera loses none, and the fleet's
   lit parts show as much as they did from all three: 89 % for 88 there, 65 % from low and 60 % from
   abeam ([marks.mjs](marks.mjs)). But from low a mark on the far flank went behind a plate, a dome or a
@@ -165,7 +216,7 @@ abeam, where a part that hangs off a hull shows. The whole navy, the clip and th
 [step 1's run](../step-1/gpu/run.sh), which takes any two revisions:
 
 ```bash
-BEFORE=871fc2e33 AFTER=<this step's merge> OUT=.dev-loop/2268/run \
+BEFORE=bfcf73fd1 AFTER=2fbc51c32 OUT=.dev-loop/2268/run \
   bash docs/screenshots/issue-2248/step-1/gpu/run.sh
 ```
 

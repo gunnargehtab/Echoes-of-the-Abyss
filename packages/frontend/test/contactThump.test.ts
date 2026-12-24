@@ -276,6 +276,63 @@ describe('the unclassified voice is a thump (§3)', () => {
       }
   });
 
+  /** A fixture heard for the first `onS` of every `periodS`, until `untilS`. */
+  const struckTrain = (periodS: number, onS: number, untilS: number, forS: number) => {
+    const { voice, level, inputs, context } = rig();
+    const out = (voice as unknown as { out: StubGainNode }).out.gain;
+    const open: [number, number][] = [];
+    // Whole ticks: a sum of fifths drifts, and lands a strike on the tick after.
+    for (let tick = 0; tick < forS * SIM.ECHO_HZ; tick++) {
+      const into = tick % (periodS * SIM.ECHO_HZ);
+      const struck = tick < untilS * SIM.ECHO_HZ && into < onS * SIM.ECHO_HZ;
+      const since = into - onS * SIM.ECHO_HZ + 1;
+      const freshness = struck ? 1 : Math.max(0, 1 - (since * TICK_S) / 20);
+      const tier = ResolutionTier.Classification;
+      voice.update(inputs({ tier, struck, freshness }), context.currentTime);
+      open.push([tick / SIM.ECHO_HZ, out.target]);
+      context.advance(TICK_S);
+    }
+    return { thumps: soundedThumps(level), open };
+  };
+
+  it('strikes a fixture once a strike, and lets it go between them', () => {
+    // docs/mission-thin-water.md §7: a housing is loud for a second in every few,
+    // and seven of them are "a rhythm". On the ghost's curve each thumped at its
+    // own irregular wait whatever the machine did, under 2 dB down between strikes.
+    const { thumps, open } = struckTrain(5, 1, 60, 60);
+    const heard = thumps.filter((at) => at < 60);
+    assert.equal(heard.length, 12, `${heard.length} thumps for twelve strikes`);
+    for (const [i, at] of heard.entries())
+      assert.ok(at - 5 * i >= 0 && at - 5 * i <= THUMP.SCATTER_S + 1e-9, `strike ${i} at ${at}`);
+    for (const [at, level] of open) assert.equal(level > 0, at % 5 < 0.9, `at ${at} s`);
+  });
+
+  it('goes quiet when the machine does, and not twenty seconds after', () => {
+    // "A player who did not hears seven machines and then six."
+    const { thumps, open } = struckTrain(5, 1, 20, 40);
+    assert.ok(Math.max(...thumps) < 16, 'it thumped after its last strike');
+    assert.ok(open.every(([at, level]) => at < 16 || level === 0));
+  });
+
+  it('is no rattle at the edge of hearing', () => {
+    // Heard on every other snapshot, a fixture struck on each return would thump
+    // two and a half times a second.
+    const { voice, level, inputs, context } = rig();
+    for (let tick = 0; tick < 100; tick++) {
+      const struck = tick % 2 === 0;
+      const tier = ResolutionTier.Classification;
+      voice.update(inputs({ tier, struck, freshness: struck ? 1 : 0.99 }), context.currentTime);
+      context.advance(TICK_S);
+    }
+    const thumps = soundedThumps(level);
+    assert.ok(thumps.length >= 5, 'it said nothing at all');
+    for (let i = 1; i < thumps.length; i++)
+      assert.ok(
+        thumps[i]! - thumps[i - 1]! >= 1.2 - 1e-9,
+        `${thumps[i]! - thumps[i - 1]!} s apart`
+      );
+  });
+
   it('sets the trench’s second arrival while nothing is coming out of it', () => {
     // A delay line whose length glides plays what is in it at another speed: a
     // copy of the contact bent to nearly twice its pitch, on every crossing.
@@ -310,6 +367,17 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.ok(open.at - context.currentTime < 0.1, `${open.at - context.currentTime} s of nothing`);
   });
 });
+
+/** When each thump that was not taken back before it sounded began, seconds. */
+function soundedThumps(level: StubGainNode): number[] {
+  const { writes, swells } = level.gain;
+  return swells
+    .filter(({ at, to }) => {
+      const placed = writes.findIndex((write) => write.at === at && write.value === to);
+      return !writes.slice(placed).some((write) => write.method === 'cancel' && write.at <= at);
+    })
+    .map(({ at }) => at);
+}
 
 function voicePanner(context: HeadlessAudioContext): StubAudioNode {
   return context.nodes.find((node) => node.kind === 'StereoPannerNode')!;
