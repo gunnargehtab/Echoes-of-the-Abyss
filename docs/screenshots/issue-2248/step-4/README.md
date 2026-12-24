@@ -77,8 +77,8 @@ Taken 24 December 2026 in Edge: `main` just before the merge, `b25412aac`, again
 - **A lit lamp still washes pale from low.** In [pass.mp4](gpu/pass.mp4) the Dredge's deck hatch turns
   white as the camera passes, and half the lamp in its scoop does. Their glass is at 0.4 and mirrors the
   same light. The count cannot see it, since it dulls the lamps' own glass first. The Consortium's lamps
-  [do the same](../../issue-2296/step-2/README.md#the-lamps-glass-burns-white-side-on), and the owner is
-  asked there.
+  [do the same](../../issue-2296/step-2/README.md#the-lamps-glass-burns-white-side-on). The owner had
+  both navies' glass dulled that evening, this one's in [step 5](../step-5/README.md).
 
 The run took six minutes:
 
@@ -102,4 +102,4 @@ On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes them as its `lips`, `
 drives, with `PITCH=12` before the last.
 
 Related: [the targets](../README.md) · [step 1](../step-1/README.md) · [step 2](../step-2/README.md) ·
-[step 3](../step-3/README.md)
+[step 3](../step-3/README.md) · [step 5](../step-5/README.md)

@@ -324,8 +324,8 @@ export const ink = {
    * Refinery's stack throats and, since #947, its lure lamps over the
    * belt, "floodlit working surfaces, visible machinery light" — one lamp
    * colour on one base, each at its file's own strength (3.698 and 3.476).
-   * The approved files' own values (#652), but for a polish of 0.3. The
-   * Refinery's maw wore it too until #907 made the maw an aperture on
+   * The approved files' own values (#652), whose glass was polished to 0.3.
+   * The Refinery's maw wore it too until #907 made the maw an aperture on
    * `gullet_glow` (`crusherMaw`).
    */
   forgeLight: (intensity = 1) =>

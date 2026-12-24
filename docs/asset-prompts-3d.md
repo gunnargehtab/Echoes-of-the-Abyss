@@ -1055,8 +1055,8 @@ The hulls and the eight structures share their lamps, so one set of glass serves
 | A lamp's glass | Base colour | Metalness, roughness | What wears it |
 | --- | --- | --- | --- |
 | `biolight_crimson` | `#1A0810` | 0, 0.9 | The navy's own light, on every model |
-| `gullet_glow` | `#2A0C14` | 0, 0.9 | A mouth that feeds or launches: the Dredge's, the Refinery's, the Slipway's and the Vent Tap's |
-| `forge_light` | `#40141C` | 0, 0.9 | The Foundry's line |
+| `gullet_glow` | `#2A0C14` | 0, 0.9 | The broad lights of the Dredge, the Refinery, the Slipway and the Vent Tap |
+| `forge_light` | `#40141C` | 0, 0.9 | The Foundry's line and its launch mouth |
 | `floodlight_hot` | `#40141C` | 0, 0.9 | The Refinery's stacks and lure lamps |
 | `biolight_unlit` | `#1A0810` | 0, 0.9 | A lamp the block lights in a later band, dark until then |
 
