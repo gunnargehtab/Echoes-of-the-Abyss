@@ -1,0 +1,1344 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index 6905fe524..4643776c0 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1264,19 +1264,74 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
++    // STAGED for the Consortium's frames, never merged: all twenty of its hulls and its eight
++    // yards, two hulls a frame, in two columns far enough apart that no beam lights the next.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    const pairs: [number, number, keyof typeof UnitKind, keyof typeof UnitKind][] = [
++      [1080, 2300, 'LightScout', 'Corvette'],
++      [1080, 2500, 'Chorister', 'Acolyte'],
++      [1080, 2700, 'Beacon', 'Harvester'],
++      [1080, 2900, 'Caisson', 'Tender'],
++      [1080, 3100, 'AbyssalSubmersible', 'Lure'],
++      [1560, 2300, 'Cruiser', 'Broadside'],
++      [1560, 2500, 'Bulwark', 'Freighter'],
++      [1560, 2700, 'Gantry', 'Derrick'],
++      [1560, 2900, 'Furnace', 'Verger'],
++      [1560, 3100, 'Thurible', 'Spark'],
++    ];
++    const roster: [keyof typeof UnitKind, number, number, number][] = pairs.flatMap(
++      ([x, z, one, two]) => [
++        [one, x, z, 380] as [keyof typeof UnitKind, number, number, number],
++        [two, x, z + 100, 380] as [keyof typeof UnitKind, number, number, number],
++      ]
++    );
++    const target: typeof roster = [
++      ['Freighter', 1000, 2190, 380],
++      ['Harvester', 925, 2275, 380],
++      ['Caisson', 1050, 2275, 380],
++      ['Freighter', 2900, 2840, 1200],
++      ['Harvester', 2825, 2925, 1200],
++      ['Caisson', 2950, 2925, 1200],
++      ['Bulwark', 1520, 2060, 380],
++      ['Derrick', 1520, 2300, 380],
++      ['Caisson', 1500, 2460, 380],
++      ['Cruiser', 1520, 1880, 380],
++      ['LightScout', 660, 2080, 380],
++      ['Corvette', 1500, 2600, 380],
++      ['Beacon', 1760, 2180, 380],
++      ['Tender', 1760, 2400, 380],
++    ];
++    const staged = process.env.STAGE === 'roster';
++    // One group every navy has, to stand the four side by side.
++    const four: typeof roster = [
++      ['Cruiser', 1000, 2190, 380],
++      ['Corvette', 925, 2275, 380],
++      ['Harvester', 1050, 2275, 380],
++      ['Lure', 1080, 2700, 380],
++    ];
++    for (const [kind, x, y, depth] of process.env.STAGE === 'four' ? four : staged ? roster : target)
++      spawnUnit(this.world, { kind: UnitKind[kind], slot, faction, x, y, depth });
++    // The six yards no match opens with. The reactor stands by the Bastion: on vent ground an
++    // eruption takes it.
++    const yards: [keyof typeof StructureKind, number, number][] = [
++      ['Refinery', -260, 2100],
++      ['SentinelTurret', 260, 2100],
++      ['BaffleBarge', 780, 2100],
++      ['Slipway', -260, 2580],
++      ['VentTap', 260, 2580],
++      ['BioReactor', -150, 560],
++    ];
++    for (const [kind, dx, dy] of staged ? yards : [])
++      spawnStructure(this.world, {
++        kind: StructureKind[kind],
+         slot,
+         faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
++        x: baseX + dx,
++        y: baseY + (slot === 0 ? dy : -dy),
++        prebuilt: true,
+       });
+-    });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index aee8ae2ff..9c3db76b2 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -141,7 +141,9 @@ import {
+   structureSpriteCanvas,
+   structureSpriteSizeM,
+ } from './structureTextures.ts';
++import { DARK } from './lampInk.ts';
+ import { ACTIVE_PALETTE } from './palette.ts';
++import { mockKey } from './mockWorks.ts';
+ import {
+   applyLiveGlow,
+   rosterModelInstance,
+@@ -3187,7 +3189,7 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(40, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+@@ -5975,7 +5977,7 @@ export class PerspectiveView {
+         attitude: this.motion.attitude(unit.id, now, this.lean),
+         dimmed: unit.silentRunning,
+         modelDesc: { unit: unit.kind, faction: this.faction },
+-        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}`,
++        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}${mockKey()}`,
+         liveSig: unit.sig,
+         restSig: statsFor(unit.kind).sigIdle,
+         stands: false,
+@@ -6006,7 +6008,7 @@ export class PerspectiveView {
+         dimmed: !commissioned,
+         modelDesc: commissioned ? { structure: structure.kind, faction: this.faction } : null,
+         modelCacheKey: commissioned
+-          ? `structure:${structure.kind}:${this.faction}:${ACTIVE_PALETTE.name}`
++          ? `structure:${structure.kind}:${this.faction}:${ACTIVE_PALETTE.name}${mockKey()}`
+           : '',
+         liveSig: structure.sig,
+         restSig: structureStatsFor(structure.kind).sigIdle,
+diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
+index e67acf49c..56ece4f28 100644
+--- a/packages/frontend/src/game/environmentLayer.ts
++++ b/packages/frontend/src/game/environmentLayer.ts
+@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
+ import type { MaskLandmarkPart } from './archMask.ts';
+ import { setDistanceGradeOn } from './distanceGrade.ts';
+ import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
++import { DARK } from './lampInk.ts';
+ import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+ import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+ import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
+@@ -464,7 +465,7 @@ export class EnvironmentLayer {
+ 
+     for (const [slug, list] of bySlug) {
+       const spec = propSpec(slug);
+-      if (spec === undefined) continue;
++      if (spec === undefined || (DARK && spec.life === true)) continue;
+       const template = envTemplate(
+         slug,
+         spec.footprintM,
+diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
+index 4830079f9..5ef617b58 100644
+--- a/packages/frontend/src/game/hullLampSeats.ts
++++ b/packages/frontend/src/game/hullLampSeats.ts
+@@ -26,6 +26,7 @@
+  * light"; #2197).
+  */
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
++import { DARK } from './lampInk.ts';
+ import type { HullLamp } from './searchlights.ts';
+ 
+ /** The lit part a beam starts at, by the name its model's file gives it. */
+@@ -264,7 +265,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
+ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
+   const parts = HULL_LAMP_PARTS[slug];
+   const seats: Partial<Record<HullLamp, Vector3>> = {};
+-  if (parts === undefined) return seats;
++  if (parts === undefined || DARK) return seats;
+   scene.updateMatrixWorld(true);
+   for (const lamp of HULL_LAMPS) {
+     const name = parts[lamp];
+diff --git a/packages/frontend/src/game/hullWake.ts b/packages/frontend/src/game/hullWake.ts
+index cb7e7f02b..709fb1ee5 100644
+--- a/packages/frontend/src/game/hullWake.ts
++++ b/packages/frontend/src/game/hullWake.ts
+@@ -28,6 +28,7 @@
+  * bubble (colour zero) adds nothing.
+  */
+ 
++import { DARK } from './lampInk.ts';
+ import {
+   AdditiveBlending,
+   BufferGeometry,
+@@ -300,7 +301,7 @@ export class HullWake {
+       this.colors.setXYZ(i, this.glow.r * fade, this.glow.g * fade, this.glow.b * fade);
+     }
+     this.alive = alive;
+-    this.points.visible = alive > 0;
++    this.points.visible = alive > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
+diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
+index 60064792d..1fd945bd7 100644
+--- a/packages/frontend/src/game/lampInk.ts
++++ b/packages/frontend/src/game/lampInk.ts
+@@ -10,6 +10,14 @@
+ import type { Color, MeshStandardMaterial } from 'three';
+ import { lampCoreRest } from './glow.ts';
+ 
++/**
++ * STAGED for #2280's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
++ * glass, clears the drifting life, whose jellies are lamps of their own, and the wakes, whose dots
++ * add up in a small frame, and lets the camera in.
++ */
++export const DARK =
++  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++
+ const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+ 
+ /**
+@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+   material.userData.exportIntensity = material.emissiveIntensity;
+   const { r, g, b } = material.emissive;
+   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
++  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
+ }
+diff --git a/packages/frontend/src/game/mockWorks.ts b/packages/frontend/src/game/mockWorks.ts
+new file mode 100644
+index 000000000..e082f3c52
+--- /dev/null
++++ b/packages/frontend/src/game/mockWorks.ts
+@@ -0,0 +1,264 @@
++/**
++ * MOCK-UP, never merged: the Consortium's looks, swapped in a running match.
++ * `await window.__mockLook(n)` reads /mock/looks.json afresh and stands look `n` up; 0 is today's.
++ */
++import {
++  LinearFilter,
++  LinearMipmapLinearFilter,
++  NoColorSpace,
++  RepeatWrapping,
++  SRGBColorSpace,
++  TextureLoader,
++  Vector3,
++  type BufferGeometry,
++  type MeshStandardMaterial,
++  type Texture,
++} from 'three';
++import type { NavySurface } from './navySurface.ts';
++import type { NavyEdge } from './navySurfaces.generated.ts';
++
++type Rgb = [number, number, number];
++interface Finish {
++  /** Linear colour the finish draws at under full light. */
++  base: Rgb;
++  rough: number;
++  metal: number;
++  /** Paint over it: `a + b * wear`. */
++  paint?: [number, number];
++  /** What the sheet's rust is multiplied by. */
++  rust?: number;
++  /** How much of the sheet's light it takes: 1 all of it, 0 none. */
++  light?: number;
++  /** Hazard bars, metres a pair, painted over the base. */
++  bars?: number;
++  /** Whether a number stands on a black panel here, as it does on pale plate. */
++  panel?: number;
++  surface?: string;
++  edge?: NavyEdge;
++}
++interface Stencil {
++  file: string;
++  /** Plan rectangle in the script's metres: x from, z from, length, height; or on a flank. */
++  rect: [number, number, number, number];
++  side?: 'deck' | 'flank';
++}
++interface Look {
++  sheet: string;
++  inks: { rust: Rgb; paint: Rgb };
++  finishes: Record<string, Finish>;
++  stencils?: Record<string, Stencil[]>;
++  surfaces?: Record<string, NavySurface['scale'] & { file: string }>;
++  wear?: number;
++  lipRust?: number;
++}
++export const MOCK: { look: number; version: number; looks: Look[] } = {
++  look: 0,
++  version: 0,
++  looks: [],
++};
++const textures = new Map<string, Texture>();
++const load = (file: string, srgb: boolean, repeat = true): Texture => {
++  const url = `/mock/${file}?v=${MOCK.version}`;
++  const known = textures.get(url);
++  if (known !== undefined) return known;
++  const texture = new TextureLoader().load(url);
++  texture.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
++  if (repeat) texture.wrapS = texture.wrapT = RepeatWrapping;
++  texture.magFilter = LinearFilter;
++  texture.minFilter = LinearMipmapLinearFilter;
++  texture.anisotropy = 4;
++  texture.flipY = false;
++  textures.set(url, texture);
++  return texture;
++};
++if (typeof window !== 'undefined')
++  (window as unknown as { __mockLook: (n: number) => Promise<void> }).__mockLook = async (n) => {
++    const read = await fetch(`/mock/looks.json?v=${Date.now()}`);
++    MOCK.looks = (await read.json()) as Look[];
++    MOCK.version++;
++    MOCK.look = n;
++  };
++
++const lookOf = (slug: string): Look | null =>
++  MOCK.look > 0 && slug.endsWith('-bathyarch') ? (MOCK.looks[MOCK.look - 1] ?? null) : null;
++export const mockKey = (): string => `:mock-${MOCK.look}-${MOCK.version}`;
++export const mockModel = (slug: string): string | null =>
++  lookOf(slug) === null ? null : `/mock/models/${slug}.glb?v=${MOCK.version}`;
++const finishOf = (look: Look, name: string): Finish | undefined =>
++  look.finishes[name] ?? look.finishes[name.replace(/@.*/, '')];
++export function mockEdge(slug: string, name: string): NavyEdge | null {
++  const look = lookOf(slug);
++  return (look && finishOf(look, name)?.edge) ?? null;
++}
++export function mockSurface(slug: string, name: string): NavySurface | null {
++  const look = lookOf(slug);
++  const surface = look && finishOf(look, name)?.surface;
++  const row = surface ? look?.surfaces?.[surface] : undefined;
++  if (!row) return null;
++  const { file, ...scale } = row;
++  return { name: file, texture: load(file, false), abeam: null, scale };
++}
++
++const HEAD = `
++varying vec3 vWorksAt;
++varying vec3 vWorksNormal;`;
++const FRAGMENT = `
++uniform vec4 uWorks;
++uniform vec4 uWorksB;
++uniform vec3 uWorksRust;
++uniform vec3 uWorksPaint;
++uniform sampler2D uWorksStencil0;
++uniform sampler2D uWorksStencil1;
++uniform vec4 uWorksRect0;
++uniform vec4 uWorksRect1;
++uniform vec2 uWorksSide;
++#ifdef WORKS_EDGE
++varying vec4 vWorksEdge;
++uniform vec4 uWorksEdge;
++#endif
++float worksHash( vec3 p ) {
++  p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) );
++  p += dot( p, p.yxz + 33.33 );
++  return fract( ( p.x + p.y ) * p.z );
++}
++float worksNoise( vec3 p ) {
++  vec3 i = floor( p );
++  vec3 f = fract( p );
++  f = f * f * ( 3.0 - 2.0 * f );
++  return mix( mix( mix( worksHash( i ), worksHash( i + vec3( 1, 0, 0 ) ), f.x ),
++                   mix( worksHash( i + vec3( 0, 1, 0 ) ), worksHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
++              mix( mix( worksHash( i + vec3( 0, 0, 1 ) ), worksHash( i + vec3( 1, 0, 1 ) ), f.x ),
++                   mix( worksHash( i + vec3( 0, 1, 1 ) ), worksHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
++}
++float worksPanel( vec4 rect, float side ) {
++  if ( rect.z <= 0.0 ) return 0.0;
++  vec3 face = normalize( vWorksNormal );
++  vec2 at = side < 0.5 ? vWorksAt.xz : vWorksAt.xy;
++  vec2 off = abs( at - rect.xy - 0.5 * rect.zw ) - 0.5 * rect.zw - vec2( 0.35 );
++  float faces = side < 0.5 ? step( 0.6, face.y ) : step( 0.6, abs( face.z ) );
++  return ( 1.0 - smoothstep( -0.12, 0.12, max( off.x, off.y ) ) ) * faces;
++}
++float worksStencil( sampler2D sheet, vec4 rect, float side ) {
++  if ( rect.z <= 0.0 ) return 0.0;
++  vec3 face = normalize( vWorksNormal );
++  vec2 at = side < 0.5
++    ? vec2( ( vWorksAt.x - rect.x ) / rect.z, ( vWorksAt.z - rect.y ) / rect.w )
++    : vec2( face.z > 0.0 ? ( vWorksAt.x - rect.x ) / rect.z : 1.0 - ( vWorksAt.x - rect.x ) / rect.z,
++            1.0 - ( vWorksAt.y - rect.y ) / rect.w );
++  float faces = side < 0.5 ? step( 0.6, face.y ) : step( 0.6, abs( face.z ) );
++  vec2 inside = step( vec2( 0.0 ), at ) * step( at, vec2( 1.0 ) );
++  return texture2D( sheet, clamp( at, 0.0, 1.0 ) ).r * inside.x * inside.y * faces;
++}`;
++// uWorks: paint at no wear, what wear does to it, the rust's strength, how much of the light it takes.
++// uWorksB: hazard bars (metres a pair, 0 for none), the stencil's strength here, and two spare.
++const BODY = `
++{
++  vec4 coats = texture2D( map, vMapUv );
++  float worksLight = mix( 1.0, coats.r, uWorks.w );
++  float worksWear = coats.b;
++  float worksRust = coats.g * uWorks.z;
++  float worksPaint = clamp( uWorks.x + uWorks.y * worksWear, 0.0, 1.0 );
++  if ( uWorksB.x > 0.0 ) {
++    float bar = ( vWorksAt.x + vWorksAt.y + abs( vWorksAt.z ) ) / uWorksB.x;
++    float wide = fwidth( bar );
++    float tri = abs( fract( bar ) - 0.5 ) * 2.0;
++    float on = smoothstep( 0.5 - wide, 0.5 + wide, tri );
++    worksPaint *= mix( on, 0.5, clamp( wide * 2.0 - 0.6, 0.0, 1.0 ) );
++  }
++  float mark = max( worksStencil( uWorksStencil0, uWorksRect0, uWorksSide.x ),
++                    worksStencil( uWorksStencil1, uWorksRect1, uWorksSide.y ) );
++  worksPaint = max( worksPaint, mark * uWorksB.y * ( 1.0 - 0.3 * worksWear ) );
++  float panel = uWorksB.w * uWorksB.y * max( worksPanel( uWorksRect0, uWorksSide.x ), worksPanel( uWorksRect1, uWorksSide.y ) );
++  panel *= 1.0 - 0.5 * worksWear;
++  vec3 ink = mix( mix( diffuseColor.rgb, vec3( 0.05, 0.047, 0.042 ), panel ), uWorksPaint, worksPaint );
++  // A chip rusts at its lip, where the paint is going.
++  // A number is an entry in a register and is kept legible: it is painted again before the plate is.
++  worksRust *= 1.0 - 0.9 * mark * uWorksB.y;
++  worksLight = mix( worksLight, max( worksLight, 0.85 ), mark * uWorksB.y );
++  worksRust = max( worksRust, 2.4 * worksPaint * ( 1.0 - worksPaint ) * uWorksB.z );
++  ink = mix( ink, uWorksRust, clamp( worksRust, 0.0, 1.0 ) );
++#ifdef WORKS_EDGE
++  {
++    vec4 px = max( fwidth( vWorksEdge ), vec4( 1e-4 ) );
++    float n = 0.6 * worksNoise( vWorksAt / 0.9 ) + 0.4 * worksNoise( vWorksAt / 0.3 );
++    float reach = uWorksEdge.x * smoothstep( 0.46, 0.8, n ) * 1.9;
++    vec4 on = clamp( ( vec4( reach ) - vWorksEdge ) / px + 0.5, 0.0, 1.0 );
++    on *= min( vec4( 1.0 ), vec4( 2.0 * uWorksEdge.x ) / px );
++    on.xy = max( on.xy, on.zw );
++    float bare = max( on.x, on.y );
++    ink = mix( ink, vec3( uWorksEdge.y ) * vec3( 1.02, 1.0, 0.97 ), bare * uWorksEdge.w );
++    worksLight = mix( worksLight, 1.0, bare * uWorksEdge.w );
++  }
++#endif
++  diffuseColor.rgb = ink * worksLight;
++}`;
++
++export function dressWorks(
++  material: MeshStandardMaterial,
++  slug: string,
++  metres: number,
++  high: boolean
++): void {
++  const look = lookOf(slug);
++  const finish = look && finishOf(look, material.name);
++  // A lamp that is not lit is dark glass, and glossy it mirrors the rig's key light: on the Furnace's
++  // rails that reads as three white lamps. Dull it, and leave its colour alone.
++  if (look && material.name === 'amber_lamp_unlit') {
++    material.roughness = 0.9;
++    material.metalness = 0;
++    return;
++  }
++  if (!look || !finish || material.userData.trim === undefined) return;
++  material.color.setRGB(...finish.base);
++  material.roughness = finish.rough;
++  material.metalness = finish.metal;
++  material.map = load(look.sheet, true);
++  const stencils = look.stencils?.[slug.replace('-bathyarch', '')] ?? [];
++  const [one, two] = [stencils[0], stencils[1]];
++  const edge = high ? finish.edge : undefined;
++  const before = material.onBeforeCompile;
++  const key = material.customProgramCacheKey();
++  const blank = load(look.sheet, true);
++  const file = (s: Stencil | undefined) => (s ? load(s.file, false, false) : blank);
++  material.onBeforeCompile = (shader, renderer) => {
++    before.call(material, shader, renderer);
++    Object.assign(shader.uniforms, {
++      uWorks: { value: [...(finish.paint ?? [0, 0]), finish.rust ?? 1, finish.light ?? 1] },
++      uWorksB: { value: [finish.bars ?? 0, look.stencils ? 1 : 0, look.lipRust ?? 0.8, finish.panel ?? 0] },
++      uWorksRust: { value: look.inks.rust },
++      uWorksPaint: { value: look.inks.paint },
++      uWorksStencil0: { value: file(one) },
++      uWorksStencil1: { value: file(two) },
++      uWorksRect0: { value: one?.rect ?? [0, 0, 0, 0] },
++      uWorksRect1: { value: two?.rect ?? [0, 0, 0, 0] },
++      uWorksSide: { value: [one?.side === 'flank' ? 1 : 0, two?.side === 'flank' ? 1 : 0] },
++      uWorksMetres: { value: metres },
++      uWorksEdge: { value: [edge?.halfM ?? 0, edge?.lift ?? 0, metres, look.wear ?? 0.8] },
++    });
++    const define = edge ? '\n#define WORKS_EDGE' : '';
++    shader.vertexShader = shader.vertexShader
++      .replace(
++        '#include <common>',
++        `#include <common>${define}\nuniform float uWorksMetres;${HEAD}${edge ? '\nattribute vec4 groundEdge;\nvarying vec4 vWorksEdge;' : ''}`
++      )
++      .replace(
++        '#include <begin_vertex>',
++        `#include <begin_vertex>\nvWorksAt = position * uWorksMetres;\nvWorksNormal = normal;${edge ? '\nvWorksEdge = groundEdge * uWorksMetres;' : ''}`
++      );
++    shader.fragmentShader = shader.fragmentShader
++      .replace('#include <common>', `#include <common>${define}${HEAD}${FRAGMENT}`)
++      .replace('#include <map_fragment>', BODY);
++  };
++  material.customProgramCacheKey = () => `${key}:works${edge ? '-edge' : ''}`;
++  material.needsUpdate = true;
++}
++
++/** A fitting's edges are not worn: a bright line round every patch and rivet is an outline. */
++export function mockSmall(geometry: BufferGeometry): BufferGeometry {
++  if (MOCK.look === 0) return geometry;
++  geometry.computeBoundingBox();
++  const size = geometry.boundingBox!.getSize(new Vector3()).toArray().sort((a, b) => b - a);
++  if (size[1]! < 2.6 || size[0]! < 5)
++    (geometry.getAttribute('groundEdge').array as Float32Array).fill(1e3);
++  return geometry;
++}
+diff --git a/packages/frontend/src/game/rosterModels.ts b/packages/frontend/src/game/rosterModels.ts
+index b0b502a67..ff59cadc8 100644
+--- a/packages/frontend/src/game/rosterModels.ts
++++ b/packages/frontend/src/game/rosterModels.ts
+@@ -72,6 +72,7 @@ import { groundEdges, installGroundEdge } from './groundEdge.ts';
+ import { installHullLight } from './hullLight.ts';
+ import { NO_CASTER } from './searchlights.ts';
+ import { bakeTransform } from './bakeTransform.ts';
++import { dressWorks, mockSmall, mockEdge, mockKey, mockModel, mockSurface } from './mockWorks.ts';
+ import { structureLamp } from './structureLamp.ts';
+ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
+ 
+@@ -617,10 +618,13 @@ export function buildTemplate(
+   if (high) {
+     for (const material of materialClones.values()) {
+       if (!isCladding(material)) continue;
+-      const edge = navyEdge(FACTION_SLUG[key.faction], material.name);
++      const edge =
++        mockEdge(slugFor(key), material.name) ?? navyEdge(FACTION_SLUG[key.faction], material.name);
+       if (edge !== null) edges.set(material, edge);
+       if (material.normalMap !== null) continue;
+-      const surface = navySurface(FACTION_SLUG[key.faction], material.name);
++      const surface =
++        mockSurface(slugFor(key), material.name) ??
++        navySurface(FACTION_SLUG[key.faction], material.name);
+       if (surface !== null) surfaces.set(material, surface);
+     }
+   }
+@@ -632,7 +636,7 @@ export function buildTemplate(
+       ? undefined
+       : (geometry, material) => {
+           const edge = edges.get(material);
+-          return edge === undefined ? geometry : groundEdges(geometry, edge);
++          return edge === undefined ? geometry : mockSmall(groundEdges(geometry, edge));
+         }
+   );
+   if (look === 'sorrowgate') {
+@@ -650,13 +654,16 @@ export function buildTemplate(
+   // given a second over it. A blended material stays on the canvas, as a
+   // prop's cloud does: the world pass's alpha is what the water left.
+   const world = new Set<Material>();
++  for (const material of materialClones.values())
++    if (isCladding(material)) dressWorks(material, slugFor(key), template.baseScale, high);
+   if (high) {
+     for (const material of materialClones.values()) {
+       if (!isCladding(material)) continue;
+       const surface = surfaces.get(material);
+       if (surface !== undefined) installNavySurface(material, surface, template.baseScale);
+       const edge = edges.get(material);
+-      if (edge !== undefined) installGroundEdge(material, edge, template.baseScale);
++      if (edge !== undefined && mockModel(slugFor(key)) === null)
++        installGroundEdge(material, edge, template.baseScale);
+       installHullLight(material, template.seat);
+       world.add(material);
+     }
+@@ -754,10 +761,12 @@ export function rosterModelInstance(
+   if (load === undefined) return null;
+   // The caller's `high` has weighed whose model this is; only the look is left.
+   const lit = highVariant(look, high, true);
+-  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}`;
++  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}${mockKey()}`;
+   const template = templates.get(templateKey);
+   if (template === undefined) {
+-    loadTemplate(templateKey, `${slug}.glb`, load, key, look, lit);
++    const mock = mockModel(slug);
++    if (mock === null) loadTemplate(templateKey, `${slug}.glb`, load, key, look, lit);
++    else loadTemplate(templateKey, mock, () => Promise.resolve(mock), key, look, lit);
+     return null;
+   }
+   if (template === null) return null;
+diff --git a/packages/frontend/src/game/structureLamp.ts b/packages/frontend/src/game/structureLamp.ts
+index 559bc5933..b93ae050c 100644
+--- a/packages/frontend/src/game/structureLamp.ts
++++ b/packages/frontend/src/game/structureLamp.ts
+@@ -1,3 +1,4 @@
++import { DARK } from './lampInk.ts';
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
+ import { Faction, StructureKind } from '@echoes/shared';
+ 
+@@ -36,7 +37,7 @@ export function structureLamp(
+   faction: Faction
+ ): Vector3 | null {
+   const fixture = FIXTURES[kind];
+-  if (!fixture) return null;
++  if (!fixture || DARK) return null;
+   const mesh = scene.getObjectByName(typeof fixture === 'string' ? fixture : fixture[faction]);
+   if (
+     !(mesh instanceof Mesh) ||
+diff --git a/packages/frontend/vite.config.ts b/packages/frontend/vite.config.ts
+index 39b91ae0e..711180639 100644
+--- a/packages/frontend/vite.config.ts
++++ b/packages/frontend/vite.config.ts
+@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => ({
+   server: {
+     port: 5173,
+     strictPort: false,
++    hmr: false,
+   },
+   build: {
+     outDir: 'dist',
+diff --git a/tools/hull-models/kit.mjs b/tools/hull-models/kit.mjs
+index b8f4ef310..77f705c2e 100644
+--- a/tools/hull-models/kit.mjs
++++ b/tools/hull-models/kit.mjs
+@@ -1739,7 +1739,33 @@ export function tapExport(fn) {
+ export async function exportGlb(root, filename, { occlusion = null, trim = null } = {}) {
+   if (exportTap) return exportTap(root, filename);
+   const out = outputPath(filename);
+-  const laid = trim ? layoutTrim(root, sheetLayout(trim), trim) : null;
++  let laid = null;
++  if (process.env.MOCK_WORKS && trim) {
++    const [works, tools, { GEAR }] = await Promise.all([
++      import('./mock-works.mjs'),
++      import('./trim.mjs'),
++      import('./mock-gear.mjs'),
++    ]);
++    const slug = filename.replace('-bathyarch.glb', '');
++    const yard = /\/structures\//.test(process.argv[1]);
++    works.layoutWorks(root, { ...tools, fall: yard ? 'down' : 'aft' });
++    const bare = new Set(trim.untagged);
++    const painted = new Map();
++    const gear = GEAR[slug] ?? /^$/;
++    root.traverse((o) => {
++      if (!o.isMesh || o.material.emissive?.getHex()) return;
++      if (gear.test(o.name) && !o.material.name.includes('@')) {
++        const from = o.material;
++        if (!painted.has(from)) {
++          const coat = from.clone();
++          coat.name = `${from.name}@paint`;
++          painted.set(from, coat);
++        }
++        o.material = painted.get(from);
++      }
++      if (!bare.has(o.material.name)) o.material.userData.trim = trim.name;
++    });
++  } else laid = trim ? layoutTrim(root, sheetLayout(trim), trim) : null;
+   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
+   const unflatten = flatFacets(root);
+   const unshare = shareAlike(root);
+diff --git a/tools/hull-models/mock-build.sh b/tools/hull-models/mock-build.sh
+new file mode 100644
+index 000000000..24ecd49c9
+--- /dev/null
++++ b/tools/hull-models/mock-build.sh
+@@ -0,0 +1,11 @@
++#!/usr/bin/env bash
++# MOCK-UP: the coats sheet, the dents, the numbers, the three tables and the 28 models of looks 1 to 3.
++set -euo pipefail
++cd "$(dirname "$0")/../.."
++export HULL_MODELS_OUT="$PWD/packages/frontend/public/mock/models"
++mkdir -p "$HULL_MODELS_OUT"
++node tools/hull-models/mock-works.mjs a
++node tools/hull-models/mock-dish.mjs
++node tools/hull-models/mock-places.mjs
++python3 tools/hull-models/mock-looks.py
++grep -l "bathyarch.glb'" tools/hull-models/{hulls,structures}/*.mjs | MOCK_WORKS=1 xargs -P4 -n1 node > /dev/null
+diff --git a/tools/hull-models/mock-dish.mjs b/tools/hull-models/mock-dish.mjs
+new file mode 100644
+index 000000000..d353e198d
+--- /dev/null
++++ b/tools/hull-models/mock-dish.mjs
+@@ -0,0 +1,8 @@
++import { writeFileSync } from 'node:fs';
++import { drawSurface } from './surface.mjs';
++const t = { pattern: 'dished', size: 512, tileM: 24, slope: 0.3, frameM: 3, stringerM: 3, dishM: 0.075, dents: 6, dentM: 0.07, fineM: 0.003 };
++const d = drawSurface(t);
++writeFileSync(new URL('../../packages/frontend/public/mock/surface-dish.png', import.meta.url), d.png);
++const scale = { file: 'surface-dish.png', tileM: d.tileM, slope: d.slope, reliefM: d.reliefM, mean: d.mean };
++writeFileSync(new URL('../../packages/frontend/public/mock/dish.json', import.meta.url), JSON.stringify(scale));
++console.log(JSON.stringify(scale), 'clipped', d.clipped, d.png.length, 'bytes');
+diff --git a/tools/hull-models/mock-gear.mjs b/tools/hull-models/mock-gear.mjs
+new file mode 100644
+index 000000000..6c8d88627
+--- /dev/null
++++ b/tools/hull-models/mock-gear.mjs
+@@ -0,0 +1,31 @@
++/** MOCK-UP: what a hull paints in look 3. Hazard paint goes on what swings, lifts, opens or bites. */
++export const GEAR = {
++  'light-scout': /^(sensor_head|sensor_cheek|boom_collar)/,
++  corvette: /^(sponson_|rack_strap)/,
++  cruiser: /^(screw_tunnel_|tower_(fwd|aft)_(leg|platform))/,
++  'abyssal-submersible': /^(upper_arm|forearm|elbow|claw)/,
++  harvester: /^(dredge_arm|dredge_axle|conveyor_rail|conveyor_leg|conveyor_rib|bucket_|work_lamp_boom)/,
++  chorister: /^(stub_wing|leg_thigh|leg_shin|gun_mount)/,
++  tender: /^(derrick_(mast|boom|step)|stage_kerb|stage_knee)/,
++  bulwark: /^(turret(_face)?$|barrel_|ram_tooth|skirt_stay)/,
++  freighter: /^(gantry_\d_(leg|beam)|hold_door_|crane_rail)/,
++  beacon: /^(transducer_drum|drum_mast|drum_chock)/,
++  broadside: /^(breech_door|muzzle_door|casing_band|casing_saddle)/,
++  furnace: /^(frame_(leg|beam|cross|brace)|ladder_chord|burner_(hood|cheek))/,
++  caisson: /^(plough_plate|tube_door|caisson_course|stack_[ps]$)/,
++  derrick: /^(frame_(girder|leg|brace)|barbette$|barrel$|hammer_)/,
++  gantry: /^(gantry_(leg|tie|beam|bogie)|spreader_|launch_gate)/,
++  spark: /^(frame_(rail|bar|post)|gun_drum|gun_barrel)/,
++  acolyte: /^(leg_\w+_(house|foot|ram))/,
++  lure: /^(plectrum|fan_[ps]?\d*$|fan_\w+\d$|file_rail)/,
++  thurible: /^(cell_\w+_(lid|collar))/,
++  verger: /^(hatch_\w+_(collar|door)|fore_lock|aft_lock)/,
++  bastion: /^(crane_|jib_|collar_)/,
++  foundry: /^(crane_|gantry_|trolley|door)/,
++  refinery: /^(conveyor|belt|crane)/,
++  'sentinel-turret': /^(barrel|housing|glacis)/,
++  'baffle-barge': /^(winch|capstan|rail)/,
++  slipway: /^(gantry|crane|gate|leg|pylon)/,
++  'vent-tap': /^(clamp|valve|wheel)/,
++  'bio-reactor': /^(boom|valve|clamp)/,
++};
+diff --git a/tools/hull-models/mock-looks.py b/tools/hull-models/mock-looks.py
+new file mode 100644
+index 000000000..144f52574
+--- /dev/null
++++ b/tools/hull-models/mock-looks.py
+@@ -0,0 +1,60 @@
++# MOCK-UP: the stencil art and the three looks' tables, into packages/frontend/public/mock/.
++#   node tools/hull-models/mock-places.mjs && python3 tools/hull-models/mock-looks.py
++import json, os, sys
++from PIL import Image, ImageDraw
++pub = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../packages/frontend/public/mock/')
++os.makedirs(pub + 'stencil', exist_ok=True)
++rects = json.load(open(pub + 'rects.json'))
++NUMBER = {'light-scout':'061','corvette':'080','cruiser':'130','abyssal-submersible':'095','harvester':'075','chorister':'050','tender':'085','bulwark':'150','freighter':'160','beacon':'070','broadside':'120','furnace':'115','caisson':'090','derrick':'124','gantry':'140','spark':'020','acolyte':'058','lure':'100','thurible':'105','verger':'102','bastion':'001','foundry':'032','refinery':'028','sentinel-turret':'012','baffle-barge':'018','slipway':'034','vent-tap':'019','bio-reactor':'017'}
++# a stencil face on a 3 x 5 grid of strokes, corners cut, bridges left
++SEG = {'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}
++def digit(d, W, H):
++    im = Image.new('L', (W, H), 0); g = ImageDraw.Draw(im); s = round(H * .17); c = round(s * .75)
++    if d == '1':
++        x = (W - s) // 2; g.rectangle([x, 0, x + s, H], fill=255); g.polygon([(x - s, s + c), (x, 0), (x, s + c)], fill=255); return im
++    on = SEG[d]; m = H // 2
++    box = {'a':(0,0,W,s),'d':(0,H-s,W,H),'g':(0,m-s//2,W,m+s-s//2),'f':(0,0,s,m),'b':(W-s,0,W,m),'e':(0,m,s,H),'c':(W-s,m,W,H)}
++    for k in on: g.rectangle(box[k], fill=255)
++    for (x, y, sx, sy, need) in [(0,0,1,1,'af'),(W,0,-1,1,'ab'),(0,H,1,-1,'de'),(W,H,-1,-1,'cd')]:
++        if all(n in on for n in need): g.polygon([(x,y),(x+sx*c,y),(x,y+sy*c)], fill=0)
++    b = max(2, round(W * .085)); x = (W - b) // 2
++    for k in 'agd':
++        if k in on and d not in '7': g.rectangle([x, box[k][1], x + b, box[k][3]], fill=0)
++    return im
++def number(text, path, H=128):
++    W = round(H * .62); gap = round(H * .2); pad = round(H * .1)
++    total = len(text) * W + (len(text) - 1) * gap
++    im = Image.new('L', (total + 2 * pad, H + 2 * pad), 0)
++    for i, d in enumerate(text): im.paste(digit(d, W, H), (pad + i * (W + gap), pad))
++    im.convert('RGB').save(path); return im.size
++stencils = {}
++for slug, r in rects.items():
++    w, h = number(NUMBER[slug], f'{pub}stencil/{slug}.png')
++    x, z, L, B = r['rect']; k = min(L / w, B / h) * 0.94
++    stencils[slug] = [{'file': f'stencil/{slug}.png', 'rect': [round(x + (L - w * k) / 2, 2), round(z + (B - h * k) / 2, 2), round(w * k, 2), round(h * k, 2)], 'side': 'deck'}]
++def lin(h):
++    c = [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]; return [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in c]
++def lum(c): return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]
++def ink(h, share, L):
++    c = lin(h); y = lum(c); return [round(share * L * v / y + (1 - share) * L, 5) for v in c]
++AMBER = '#F2B233'; RUST = '#9A5A26'; OXIDE = '#3D2B1F'
++flanks = json.load(open(pub + 'flanks.json'))
++for slug, r in flanks.items():
++    if not r: continue
++    x, y, L, B = r; w, h = Image.open(f'{pub}stencil/{slug}.png').size; k = min(L / w, B / h) * .94
++    stencils[slug].append({'file': f'stencil/{slug}.png', 'rect': [round(x + (L - w * k) / 2, 2), round(y + (B - h * k) / 2, 2), round(w * k, 2), round(h * k, 2)], 'side': 'flank'})
++dish = json.load(open(pub + 'dish.json'))
++def steel(L): return ink(AMBER, .45, L)
++def fin(base, rough=.86, metal=.12, **e): return dict(base=base, rough=rough, metal=metal, surface='dish', **e)
++GREY, BLACK, OLD, PAINT = .2, .072, .07, .24
++one = {'sheet': 'sheet-a.png', 'inks': {'rust': ink(RUST, 1, .09), 'paint': ink(AMBER, .8, .22)}, 'surfaces': {'dish': dish},
++  'finishes': {'iron_grey': fin(steel(GREY), rust=0), 'hull_black': fin(ink(AMBER, .57, BLACK), rust=0), 'oxide_rust': fin(ink(AMBER, .7, .1), .92, .05, rust=0), 'hazard_amber': fin(ink(AMBER, .7, .19), rust=0)}}
++def edge(halfM, lift): return dict(halfM=halfM, lift=lift, deg=25)
++two = {'sheet': 'sheet-a.png', 'inks': {'rust': ink(RUST, 1.1, .145), 'paint': ink(AMBER, 1, PAINT)}, 'stencils': stencils, 'wear': .8, 'surfaces': {'dish': dish},
++  'finishes': {'iron_grey': fin(steel(GREY), rust=1, edge=edge(.16, .25), panel=1), 'hull_black': fin(ink(AMBER, .45, BLACK), rust=.9, edge=edge(.13, .13)),
++               'oxide_rust': fin(ink(OXIDE, 1.2, OLD), .92, .05, rust=1, edge=edge(.1, .12)), 'hazard_amber': fin(steel(GREY), rust=1, paint=[1, -1])}}
++three = json.loads(json.dumps(two))
++for name in ['iron_grey', 'hull_black', 'oxide_rust']: three['finishes'][name + '@paint'] = dict(two['finishes']['iron_grey'], paint=[1, -1])
++three['finishes']['hazard_amber']['bars'] = 2.4
++json.dump([one, two, three], open(pub + 'looks.json', 'w'))
++print('looks written')
+diff --git a/tools/hull-models/mock-places.mjs b/tools/hull-models/mock-places.mjs
+new file mode 100644
+index 000000000..88117db78
+--- /dev/null
++++ b/tools/hull-models/mock-places.mjs
+@@ -0,0 +1,71 @@
++/** MOCK-UP: where a number fits on each hull's back and flank: the widest level run of plate with no lamp on it. */
++import { readdirSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { readGlb, topDown } from './glb.mjs';
++const root = fileURLToPath(new URL('../../docs/concept-art/models/', import.meta.url));
++const pub = fileURLToPath(new URL('../../packages/frontend/public/mock/', import.meta.url));
++const out = {};
++for (const f of readdirSync(root).filter((f) => f.endsWith('-bathyarch.glb'))) {
++  const slug = f.replace('-bathyarch.glb', '');
++  const { parts } = readGlb(root + f);
++  const lit = parts.map((p) => (p.finish?.emissive ?? []).some((c) => c > 0));
++  let long = 0; for (const p of parts) for (let i = 0; i < p.positions.length; i += 3) long = Math.max(long, Math.abs(p.positions[i]) * 2);
++  const ppm = long > 200 ? 1 : 2;
++  const m = topDown(parts, ppm);
++  // Steps: how rough each cell is against its neighbours, and whether it is lit or water.
++  const bad = new Float64Array((m.w + 1) * (m.h + 1));
++  const S = (x, y) => bad[y * (m.w + 1) + x];
++  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
++    const i = y * m.w + x; let b = 0;
++    if (m.owner[i] < 0 || lit[m.owner[i]]) b = 40; else {
++      for (const j of [x + 1 < m.w ? i + 1 : i, y + 1 < m.h ? i + m.w : i]) { const d = Math.abs(m.height[j] - m.height[i]); if (d > 0.45) b += Math.min(8, d * 3); }
++    }
++    bad[(y + 1) * (m.w + 1) + x + 1] = b + S(x, y + 1) + S(x + 1, y) - S(x, y);
++  }
++  // The best is large, level and near the keel, in that order: a number cut by a step is no number.
++  let best = null;
++  for (let h = Math.round((long > 200 ? 30 : 7.5) * ppm); h >= Math.max(2, Math.round(1.6 * ppm)); h--) {
++    const w = Math.round(h * 2.35);
++    for (let y = 0; y + h <= m.h; y++) for (let x = 0; x + w <= m.w; x++) {
++      const b = (S(x + w, y + h) - S(x, y + h) - S(x + w, y) + S(x, y)) / (w * h);
++      if (b > 0.1) continue;
++      const cx = m.min[0] + (x + w / 2) / ppm; const cz = m.min[2] + (y + h / 2) / ppm;
++      const score = b * 22 - (h / ppm) / (long > 200 ? 30 : 7.5) + Math.abs(cz) * 0.022 - (cz > 0 ? 0.02 : 0) - cx * 0.0008;
++      if (!best || score < best.score) best = { score, b, rect: [m.min[0] + x / ppm, m.min[2] + y / ppm, w / ppm, h / ppm], cx, cz };
++    }
++  }
++  out[slug] = best && { rect: best.rect.map((v) => +v.toFixed(2)), long: +long.toFixed(0) };
++  console.log(slug.padEnd(22), best ? best.rect.map((v) => v.toFixed(1)).join(' ') : 'none', best ? 'rough ' + best.b.toFixed(2) : '');
++}
++writeFileSync(`${pub}rects.json`, JSON.stringify(out, null, 1));
++// And on each flank, as seen from abeam: the same search on the hull turned on its side.
++const flanks = {};
++for (const f of readdirSync(root).filter((f) => f.endsWith('-bathyarch.glb'))) {
++  const slug = f.replace('-bathyarch.glb', '');
++  const { parts } = readGlb(root + f);
++  const lit = parts.map((p) => (p.finish?.emissive ?? []).some((c) => c > 0));
++  const turned = parts.map((p) => { const q = new Float32Array(p.positions.length); for (let i = 0; i < q.length; i += 3) { q[i] = p.positions[i]; q[i + 1] = p.positions[i + 2]; q[i + 2] = -p.positions[i + 1]; } return { ...p, positions: q }; });
++  let long = 0; for (const p of parts) for (let i = 0; i < p.positions.length; i += 3) long = Math.max(long, Math.abs(p.positions[i]) * 2);
++  if (long > 200) continue;
++  const ppm = 2; const m = topDown(turned, ppm);
++  const bad = new Float64Array((m.w + 1) * (m.h + 1)); const S = (x, y) => bad[y * (m.w + 1) + x];
++  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
++    const i = y * m.w + x; let b = 0;
++    if (m.owner[i] < 0 || lit[m.owner[i]]) b = 40; else for (const j of [x + 1 < m.w ? i + 1 : i, y + 1 < m.h ? i + m.w : i]) { const d = Math.abs(m.height[j] - m.height[i]); if (d > 0.3) b += Math.min(8, d * 4); }
++    bad[(y + 1) * (m.w + 1) + x + 1] = b + S(x, y + 1) + S(x + 1, y) - S(x, y);
++  }
++  let best = null;
++  for (let h = Math.round(6 * ppm); h >= Math.round(1.5 * ppm) && !best; h--) {
++    const w = Math.round(h * 2.35);
++    for (let y = 0; y + h <= m.h; y++) for (let x = 0; x + w <= m.w; x++) {
++      const b = (S(x + w, y + h) - S(x, y + h) - S(x + w, y) + S(x, y)) / (w * h);
++      if (b > 0.12) continue;
++      const cx = m.min[0] + (x + w / 2) / ppm; const top = -(m.min[2] + y / ppm);
++      const score = b * 10 - top * 0.12 - Math.abs(cx) * 0.02;
++      if (!best || score < best.score) best = { score, rect: [m.min[0] + x / ppm, top - h / ppm, w / ppm, h / ppm] };
++    }
++  }
++  flanks[slug] = best && best.rect.map((v) => +v.toFixed(2));
++}
++writeFileSync(`${pub}flanks.json`, JSON.stringify(flanks));
++console.log(JSON.stringify(flanks));
+diff --git a/tools/hull-models/mock-works.mjs b/tools/hull-models/mock-works.mjs
+new file mode 100644
+index 000000000..6f297cbbd
+--- /dev/null
++++ b/tools/hull-models/mock-works.mjs
+@@ -0,0 +1,406 @@
++/**
++ * MOCK-UP, never merged: the Consortium's plate as three coats, and the layout that hangs them.
++ * One image: red is light, green is rust, blue is where paint has worn off.
++ *   node tools/hull-models/mock-works.mjs [variant]   # writes packages/frontend/public/mock/sheet-<variant>.png
++ */
++import * as THREE from 'three';
++import { mkdirSync, writeFileSync } from 'node:fs';
++import { fileURLToPath } from 'node:url';
++import { encodeRgb } from './png.mjs';
++import { hash } from './surface.mjs';
++
++export const WRAP = 48;
++const STRAKE = 6;
++export const W = 512;
++export const H = 1024;
++// Rows of texels: each half of the sheet holds the same bands, its rust trailing -u in the lower
++// half and -v in the upper one. `rows` strakes over `px` rows, `v` its variant.
++const BANDS = [
++  { rows: 1, px: 32, variant: 0 },
++  { rows: 1, px: 32, variant: 1 },
++  { rows: 2, px: 64, variant: 0 },
++  { rows: 4, px: 128, variant: 0 },
++  { rows: 8, px: 224, variant: 0 },
++  { rows: 0, px: 32, variant: 0 }, // plain: a fitting too small to be plate
++];
++export const bandsOf = (half) => {
++  let y = half * (H / 2);
++  return BANDS.map((b) => {
++    const out = { ...b, v0: y / H, v1: (y + b.px) / H };
++    y += b.px;
++    return out;
++  });
++};
++const smooth = (a, b, x) => {
++  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
++  return t * t * (3 - 2 * t);
++};
++const mix = (a, b, t) => a + (b - a) * t;
++/** Value noise in [0, 1), `period` cells round in x (0 for none). */
++function noise(x, y, seed, period = 0) {
++  const ix = Math.floor(x);
++  const iy = Math.floor(y);
++  const fx = x - ix;
++  const fy = y - iy;
++  const sx = fx * fx * (3 - 2 * fx);
++  const sy = fy * fy * (3 - 2 * fy);
++  const wrap = (i) => (period ? ((i % period) + period) % period : i);
++  const at = (i, j) => hash(seed, wrap(i) + 4096, j + 4096);
++  return mix(
++    mix(at(ix, iy), at(ix + 1, iy), sx),
++    mix(at(ix, iy + 1), at(ix + 1, iy + 1), sx),
++    sy
++  );
++}
++const LENGTHS = [9, 12, 15, 18, 21];
++function partition(seed) {
++  const cuts = [0];
++  for (let left = WRAP, i = 0; left > 0; i++) {
++    const open = LENGTHS.filter((l) => left - l === 0 || left - l >= 9);
++    const l = open[Math.floor(hash(seed, i, 77) * open.length)];
++    cuts.push(cuts.at(-1) + l);
++    left -= l;
++  }
++  const turn = 3 * Math.floor(hash(seed, 5, 78) * 16);
++  return cuts.slice(0, -1).map((c) => (c + turn) % WRAP).sort((a, b) => a - b);
++}
++const rowsSeen = new Map();
++const cutsOf = (seed) => {
++  if (!rowsSeen.has(seed)) rowsSeen.set(seed, partition(seed));
++  return rowsSeen.get(seed);
++};
++
++export const TABLE = {
++  // What share of plates are new, middling and old, and the light each keeps.
++  ages: [0.42, 0.33, 0.25],
++  tones: [
++    [0.9, 1],
++    [0.7, 0.8],
++    [0.46, 0.58],
++  ],
++  film: [0, 0.05, 0.22],
++  seam: 0.3,
++  seamM: 0.25,
++  lip: 1.18,
++  weather: 0.16,
++  weatherM: 0.8,
++  grime: 0.16,
++  rivetIn: 0.55,
++  rivetPitch: 1.2,
++  rivetR: 0.17,
++  streak: [2.4, 5.5, 9],
++  streakAmp: [0.6, 0.85, 1],
++  trail: [0.9, 1.8, 3],
++};
++
++/**
++ * A plate's three coats. `p` metres aft of its forward edge, `q` along that edge; the plate is `P`
++ * by `Q`. `gx`, `gy` are the sheet's own metres, for what runs on under a seam.
++ */
++function plate(T, p, q, P, Q, id, gx, gy, along, mx, my) {
++  // A yard replaces a stretch of plate at a time, so age runs in patches and not plate by plate.
++  const pick = Math.min(0.999, Math.max(0, 0.5 + 1.7 * (0.74 * noise(mx / 16, my / 9, 14, WRAP / 16) + 0.26 * hash(id, 1) - 0.5)));
++  const age = pick < T.ages[0] ? 0 : pick < T.ages[0] + T.ages[1] ? 1 : 2;
++  const [t0, t1] = T.tones[age];
++  let L = mix(t0, t1, hash(id, 2));
++  const edge = Math.min(p, P - p, q, Q - q);
++  // A plate was rolled and is not flat, and dirt lies on it.
++  L *= 1 + 0.07 * (hash(id, 3) < 0.5 ? -1 : 1) * (2 * (p / P) - 1);
++  const g1 = noise(gx / 6, gy / 3, 11, WRAP / 6);
++  const g2 = noise(gx / 1.5, gy / 0.8, 12, WRAP / 1.5);
++  L *= 1 - T.grime * smooth(0.35, 0.85, 0.6 * g1 + 0.4 * g2);
++  let rust = T.film[age] * (0.5 + noise(gx / 3, gy / 2, 13, WRAP / 3));
++
++  // Rust trails aft from the forward seam, each streak its own length.
++  const fine = noise(q / 0.55, id * 0.37, 21);
++  const wide = noise(q / 2.1, id * 0.61, 22);
++  const run = T.streak[age] * (0.12 + 1.5 * fine * fine * (0.35 + wide));
++  const d = p - T.seamM;
++  if (d >= 0 && d < run) rust = 1 - (1 - rust) * (1 - T.streakAmp[age] * (1 - d / run) ** 1.25);
++  // And from each rivet, down the two rows that run with the water and along the seam.
++  let head = 0;
++  for (const side of [q, Q - q]) {
++    const off = Math.abs(side - T.rivetIn);
++    if (off > 0.6) continue;
++    const j = Math.floor((p - T.rivetIn) / T.rivetPitch + 0.5);
++    for (const k of [j, j - 1, j - 2]) {
++      const at = T.rivetIn + k * T.rivetPitch;
++      if (at < T.rivetIn - 0.01 || at > P - T.rivetIn) continue;
++      const back = p - at;
++      if (k === j && Math.hypot(back, off) < T.rivetR) head = 1;
++      const tail = T.trail[age] * (0.3 + hash(id, k + 50, side === q ? 1 : 2));
++      if (back > 0 && back < tail)
++        rust =
++          1 -
++          (1 - rust) *
++            (1 - 0.85 * T.streakAmp[age] * (1 - back / tail) * Math.exp(-((off / 0.24) ** 2)));
++    }
++  }
++  if (Math.abs(p - T.rivetIn) < T.rivetR || Math.abs(P - p - T.rivetIn) < T.rivetR) {
++    const j = Math.round((q - T.rivetIn) / T.rivetPitch);
++    const at = T.rivetIn + j * T.rivetPitch;
++    const row = Math.abs(p - T.rivetIn) < T.rivetR ? p - T.rivetIn : P - p - T.rivetIn;
++    if (at > 0 && at < Q - 0.3 && Math.hypot(q - at, row) < T.rivetR) head = 1;
++  }
++  // Old plate blooms.
++  const b1 = noise(gx / 2.4 + 9, gy / 1.6, 31, WRAP / 2.4);
++  const b2 = noise(gx / 0.8, gy / 0.55, 32, WRAP / 0.8);
++  const bloom = 0.65 * b1 + 0.35 * b2;
++  rust = 1 - (1 - rust) * (1 - [0, 0.35, 0.85][age] * smooth(0.62 - 0.07 * age, 0.8, bloom));
++
++  // Where paint has gone: along the edges and the rivet lines, in chips drawn out along the water,
++  // and more of it the older the plate.
++  const [ex, ey] = along ? [gx, gy] : [gy, gx];
++  const c1 = noise(gx / 1.5 + 3, gy / 0.9, 41, WRAP / 1.5);
++  const c2 = noise(gx / 0.5, gy / 0.35, 42, WRAP / 0.5);
++  const c3 = noise(gx / 0.24, gy / 0.2, 44, WRAP / 0.24);
++  const chip = 0.42 * c1 + 0.36 * c2 + 0.22 * c3;
++  const reach = Math.exp(-edge / 0.75);
++  const worn = chip + 0.4 * reach + [-0.02, 0.05, 0.16][age];
++  let wear = smooth(0.66, 0.72, worn);
++  const scrape = noise(ex / 7, ey / 0.24, 43);
++  wear = Math.max(wear, 0.7 * smooth(0.9, 0.95, scrape));
++  if (head) wear = 1;
++
++  // The lap: shadow under the edge that is covered, a lit lip on the edge that covers.
++  const far = Math.min(p, Q - q);
++  const near = Math.min(P - p, q);
++  if (far < T.seamM) return [L * T.seam, Math.max(rust, [0.15, 0.4, 0.7][age]), 1];
++  if (near < T.seamM) return [Math.min(1, L * T.lip + 0.05), rust * 0.5, 1];
++  L *= 1 - T.weather * (1 - smooth(0, T.weatherM, Math.min(far, near) - T.seamM));
++  if (head) L = Math.min(1, L * 1.22 + 0.04);
++  return [L, Math.min(1, rust), wear];
++}
++
++/** The three coats at a place on the sheet. */
++function shade(T, u, v) {
++  const half = v < 0.5 ? 0 : 1;
++  const bands = bandsOf(half);
++  const band = bands.find((b) => v < b.v1) ?? bands.at(-1);
++  const gx = u * WRAP;
++  if (band.rows === 0) {
++    const n = noise(gx / 1.5, v * 300, 51, 32);
++    return [0.86 + 0.1 * n, 0.04 + 0.2 * n * n, smooth(0.66, 0.8, n)];
++  }
++  const span = ((v - band.v0) / (band.v1 - band.v0)) * band.rows;
++  const s = Math.min(band.rows - 1, Math.floor(span));
++  const ym = (span - s) * STRAKE;
++  const seed = 1000 * half + 100 * band.rows + 10 * band.variant + s;
++  const cuts = cutsOf(seed);
++  let k = cuts.length - 1;
++  while (k >= 0 && cuts[k] > gx) k--;
++  const from = k < 0 ? cuts.at(-1) - WRAP : cuts[k];
++  const to = k === cuts.length - 1 ? cuts[0] + WRAP : cuts[k + 1];
++  const id = seed * 16 + ((k + cuts.length) % cuts.length);
++  const gy = s * STRAKE + ym + 50 * band.rows;
++  return half === 0
++    ? plate(T, to - gx, ym, to - from, STRAKE, id, gx, gy, true, (from + to) / 2, gy - ym + 3)
++    : plate(T, STRAKE - ym, gx - from, STRAKE, to - from, id, gx, gy, false, (from + to) / 2, gy - ym + 3);
++}
++const toSrgb = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
++
++export function drawWorks(T = TABLE, samples = 2) {
++  const pixels = new Uint8Array(W * H * 3);
++  const sum = [0, 0, 0];
++  for (let y = 0; y < H; y++)
++    for (let x = 0; x < W; x++) {
++      const c = [0, 0, 0];
++      for (let j = 0; j < samples; j++)
++        for (let i = 0; i < samples; i++) {
++          const at = shade(T, (x + (i + 0.5) / samples) / W, (y + (j + 0.5) / samples) / H);
++          for (let n = 0; n < 3; n++) c[n] += at[n];
++        }
++      for (let n = 0; n < 3; n++) {
++        c[n] = Math.min(1, Math.max(0, c[n] / samples ** 2 + (n ? 0 : 0.02 * (hash(x, y) - 0.5))));
++        sum[n] += c[n];
++        pixels[(y * W + x) * 3 + n] = Math.round(255 * toSrgb(c[n]));
++      }
++    }
++  return { pixels, png: encodeRgb(W, H, pixels), mean: sum.map((s) => s / (W * H)) };
++}
++
++/* ---------------------------------------------------------------- the layout */
++
++const ROUND = new Set(['CylinderGeometry', 'ConeGeometry', 'LatheGeometry', 'SphereGeometry', 'TorusGeometry', 'CapsuleGeometry']);
++const nameHash = (s) => {
++  let h = 7;
++  for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 0x85ebca6b) ^ (h >>> 13);
++  return h >>> 0;
++};
++const bandFor = (bands, crossM, pick) => {
++  if (crossM < 1.9) return bands.at(-1);
++  let best = null;
++  for (const b of bands) {
++    if (b.rows === 0 || (b.rows === 1 && b.variant !== pick)) continue;
++    const d = Math.abs(Math.log(crossM / (b.rows * STRAKE)));
++    if (!best || d < best.d) best = { d, b };
++  }
++  return best.b;
++};
++
++/**
++ * Lay a model on the sheet. A face is laid so that its rust trails aft, on a hull, or down, on a
++ * yard: by the family of bands whose rust runs that way across it. Each part starts on a plate of
++ * its own, so no two parts of a size repeat, and a round part closes on its underside.
++ */
++export function layoutWorks(root, { frameOf, roundAxis, facetsOf, writeUv, facetMids, fall = 'aft' }) {
++  root.updateMatrixWorld(true);
++  const seen = new Set();
++  // A yard is built of bigger plate than a hull: laid at a hull's size it reads as a brick wall.
++  const whole = new THREE.Box3().setFromObject(root).getSize(new THREE.Vector3());
++  const big = fall === 'aft' ? 1 : Math.min(3, Math.max(1, Math.max(whole.x, whole.z) / 90));
++  root.traverse((mesh) => {
++    if (!mesh.isMesh) return;
++    if (seen.has(mesh.geometry)) {
++      const type = mesh.geometry.type;
++      const params = mesh.geometry.parameters;
++      mesh.geometry = mesh.geometry.clone();
++      if (params) mesh.geometry.parameters = params;
++      mesh.geometry.type = type;
++    }
++    seen.add(mesh.geometry);
++    const g = mesh.geometry;
++    const at = g.attributes.position;
++    const idx = g.index;
++    const count = idx ? idx.count : at.count;
++    const m = mesh.matrixWorld;
++    const corner = new Uint32Array(count);
++    const pos = new Float64Array(count * 3);
++    const v = new THREE.Vector3();
++    for (let k = 0; k < count; k++) {
++      corner[k] = idx ? idx.getX(k) : k;
++      v.fromBufferAttribute(at, corner[k]).applyMatrix4(m).toArray(pos, k * 3);
++    }
++    const bounds = () => {
++      const lo = [Infinity, Infinity, Infinity];
++      const hi = [-Infinity, -Infinity, -Infinity];
++      for (let k = 0; k < count * 3; k++) {
++        lo[k % 3] = Math.min(lo[k % 3], pos[k]);
++        hi[k % 3] = Math.max(hi[k % 3], pos[k]);
++      }
++      return [lo, hi];
++    };
++    let [lo, hi] = bounds();
++    const round = ROUND.has(g.type) && (facetsOf(g) ?? Infinity) > 4;
++    const turn = round ? null : frameOf(m);
++    if (turn) {
++      const c = new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
++      for (let k = 0; k < count; k++)
++        v.fromArray(pos, k * 3).sub(c).applyMatrix3(turn).add(c).toArray(pos, k * 3);
++      [lo, hi] = bounds();
++    }
++    const size = [0, 1, 2].map((n) => hi[n] - lo[n]);
++    const h = nameHash(mesh.name || 'part');
++    const pick = h & 1;
++    const uv = new Float32Array(count * 2);
++    // A plate keeps its shape: where a face has more of it across than the band has strakes, or less,
++    // its plates are as much longer or shorter.
++    const put = (k, half, runM, across, band, crossM) => {
++      const stretch = band.rows ? Math.max(0.4, crossM / (band.rows * STRAKE)) : 1;
++      const cuts = band.rows ? cutsOf(1000 * half + 100 * band.rows + 10 * band.variant) : [0];
++      const start = cuts[(h >>> 3) % cuts.length];
++      uv[k * 2] = (start + runM / stretch) / WRAP;
++      uv[k * 2 + 1] = band.v0 + Math.min(1, Math.max(0, across)) * (band.v1 - band.v0);
++    };
++    const e1 = new THREE.Vector3();
++    const e2 = new THREE.Vector3();
++    const n = new THREE.Vector3();
++    const normalOf = (t) => {
++      const o = t * 9;
++      e1.set(pos[o + 3] - pos[o], pos[o + 4] - pos[o + 1], pos[o + 5] - pos[o + 2]);
++      e2.set(pos[o + 6] - pos[o], pos[o + 7] - pos[o + 1], pos[o + 8] - pos[o + 2]);
++      return n.crossVectors(e1, e2).normalize();
++    };
++    let axis = null;
++    let unroll = null;
++    if (round) {
++      axis = new THREE.Vector3().setFromMatrixColumn(m, roundAxis(g)).normalize();
++      // Fore, or up, is +v, whichever way the part was built.
++      const lead = Math.abs(axis.x) > 0.5 && fall === 'aft' ? axis.x : Math.abs(axis.y) > 0.5 ? axis.y : axis.x || axis.z;
++      if (lead < 0) axis.negate();
++      const crown = new THREE.Vector3(0, 1, 0);
++      crown.addScaledVector(axis, -crown.dot(axis));
++      if (crown.lengthSq() < 1e-6) crown.set(1, 0, 0).addScaledVector(axis, -axis.x);
++      crown.normalize();
++      const side = new THREE.Vector3().crossVectors(axis, crown);
++      const c = new THREE.Vector3((lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2);
++      const height = new Float64Array(count);
++      const angle = new Float64Array(count);
++      const radius = new Float64Array(count);
++      let [h0, h1, rSum, rMax] = [Infinity, -Infinity, 0, 0];
++      const d = new THREE.Vector3();
++      for (let k = 0; k < count; k++) {
++        d.fromArray(pos, k * 3).sub(c);
++        height[k] = d.dot(axis);
++        h0 = Math.min(h0, height[k]);
++        h1 = Math.max(h1, height[k]);
++        d.addScaledVector(axis, -height[k]);
++        radius[k] = d.length();
++        rSum += radius[k];
++        rMax = Math.max(rMax, radius[k]);
++        angle[k] = Math.atan2(d.dot(side), d.dot(crown));
++      }
++      const girth = (2 * Math.PI * rSum) / count;
++      const normals = [];
++      const flank = new Uint8Array(count / 3);
++      for (let t = 0; t < count / 3; t++) {
++        normals.push(normalOf(t).clone());
++        flank[t] = Math.abs(normals[t].dot(axis)) < 0.7 ? 1 : 0;
++      }
++      const mids = facetMids(pos, count, angle, normals, flank);
++      unroll = { height, angle, radius, h0, h1, rMax, girth, flank, mids, crown, side, c };
++    }
++    for (let t = 0; t < count / 3; t++) {
++      if (unroll) {
++        const { height, angle, h0, h1, rMax, girth, flank, mids, crown, side, c } = unroll;
++        if (flank[t]) {
++          const long = h1 - h0;
++          // A drum shorter than a strake but wide is one ring of plate; a thin pipe is plain.
++          const band = bandFor(bandsOf(1), girth / big < 4 ? 0 : Math.max(long / big, 2), pick);
++          for (let j = 0; j < 3; j++) {
++            const k = t * 3 + j;
++            let th = angle[k];
++            if (th - mids[t] > Math.PI) th -= 2 * Math.PI;
++            else if (th - mids[t] < -Math.PI) th += 2 * Math.PI;
++            put(k, 1, (th / (2 * Math.PI)) * girth, long > 0 ? (height[k] - h0) / long : 0.5, band, long);
++          }
++          continue;
++        }
++        const band = bandFor(bandsOf(1), (2 * rMax) / big, pick);
++        const d = new THREE.Vector3();
++        for (let j = 0; j < 3; j++) {
++          const k = t * 3 + j;
++          d.fromArray(pos, k * 3).sub(c);
++          put(k, 1, d.dot(side) + rMax, (d.dot(crown) + rMax) / (2 * rMax || 1), band, 2 * rMax);
++        }
++        continue;
++      }
++      normalOf(t);
++      const [ax, ay, az] = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
++      const dominant = ax >= ay - 1e-6 && ax >= az - 1e-6 ? 0 : ay >= az - 1e-6 ? 1 : 2;
++      const [a1, a2] = [(dominant + 1) % 3, (dominant + 2) % 3];
++      // What the rust runs along: the keel on a hull, the plumb on a yard, whichever the face holds.
++      const flow = (fall === 'aft' ? [0, 1] : [1, 0]).find((a) => a !== dominant);
++      const long = size[a1] >= size[a2] ? a1 : a2;
++      const other = flow === a1 ? a2 : a1;
++      // Along the plate where the flow runs the face's length, across it where it runs its width.
++      const half = long === flow ? 0 : 1;
++      const [run, cross] = half === 0 ? [flow, other] : [other, flow];
++      const band = bandFor(bandsOf(half), size[cross] / big, pick);
++      for (let j = 0; j < 3; j++) {
++        const k = t * 3 + j;
++        put(k, half, pos[k * 3 + run] - lo[run], size[cross] > 0 ? (pos[k * 3 + cross] - lo[cross]) / size[cross] : 0.5, band, size[cross]);
++      }
++    }
++    writeUv(g, uv, corner);
++  });
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++  const dir = fileURLToPath(new URL('../../packages/frontend/public/mock/', import.meta.url));
++  mkdirSync(dir, { recursive: true });
++  const t0 = Date.now();
++  const sheet = drawWorks(TABLE, Number(process.env.SAMPLES ?? 2));
++  writeFileSync(`${dir}sheet-${process.argv[2] ?? 'a'}.png`, sheet.png);
++  console.log(`sheet: ${sheet.png.length} bytes, means ${sheet.mean.map((v) => v.toFixed(3)).join(' ')}, ${Date.now() - t0} ms`);
++}
+diff --git a/tools/hull-models/surface.mjs b/tools/hull-models/surface.mjs
+index ff5929aed..2f9bf81f2 100644
+--- a/tools/hull-models/surface.mjs
++++ b/tools/hull-models/surface.mjs
+@@ -150,6 +150,40 @@ function cells(tileM, nu, nv, jitter, seed) {
+  * nothing for them.
+  */
+ const PATTERNS = {
++  /**
++   * MOCK-UP: plate starved between its frames. Water leans on a hull, so each panel is dished
++   * between the frames, `frameM` apart along the keel, and the stringers, `stringerM` apart across
++   * it, no two as deep; the frame under it stands as a soft ridge. And a hull that has been to work
++   * is dented: `dents` points a tile, each its own size.
++   */
++  dished(t) {
++    const nf = Math.round(t.tileM / t.frameM);
++    const ns = Math.round(t.tileM / t.stringerM);
++    // Each dent by its own number, so a dent is one bowl and no cell's edge cuts it.
++    const pitch = t.tileM / t.dents;
++    const hits = [];
++    for (let j = 0; j < t.dents; j++)
++      for (let i = 0; i < t.dents; i++) {
++        const k = hash(64, i, j);
++        if (k > 0.45)
++          hits.push([(i + hash(65, i, j)) * pitch, (j + hash(66, i, j)) * pitch, 0.5 + 1.1 * k, k]);
++      }
++    const gap = (d) => Math.abs(d - t.tileM * Math.round(d / t.tileM));
++    return (u, v) => {
++      const drift = 0.12 * noise(u, v, t.tileM, 5, 5, 62);
++      const a = (u / t.tileM) * nf + drift;
++      const b = (v / t.tileM) * ns + 0.5 + drift;
++      const i = Math.floor(a);
++      const j = Math.floor(b);
++      // Most panels hold and a few have gone, so what shows is uneven plate and not a grid.
++      const deep = hash(63, wrap(i, nf), wrap(j, ns)) ** 2.5;
++      const bow = Math.sin(Math.PI * (a - i)) * Math.sin(Math.PI * (b - j));
++      let hit = 0;
++      for (const [x, y, r, k] of hits) hit += k * ridge(Math.hypot(gap(u - x), 1.4 * gap(v - y)), r);
++      return -t.dishM * deep * bow - t.dentM * hit + t.fineM * noise(u, v, t.tileM, 60, 60, 65);
++    };
++  },
++
+   /**
+    * Laid plate (#2255): flat plates side by side across the tile, each as wide
+    * along the keel as one of `widths`, in that order from the bow, and raked
+diff --git a/tools/hull-models/trim.mjs b/tools/hull-models/trim.mjs
+index 06455c45b..7ba487822 100644
+--- a/tools/hull-models/trim.mjs
++++ b/tools/hull-models/trim.mjs
+@@ -229,7 +229,7 @@ const TIE = 1e-6;
+  * `radialSegments`, by its `capSegments` (kit.mjs's capsule is a plain
+  * BufferGeometry, not a `ROUND` type, and is laid flat already).
+  */
+-function facetsOf(g) {
++export function facetsOf(g) {
+   const p = g.parameters;
+   if (!p) return null;
+   if (p.capSegments !== undefined) return p.radialSegments;
+@@ -716,7 +716,7 @@ function bandFor(bands, crossM, strakeM) {
+  * gave a cube-like drum's own axis the larger spread (the Lure's `can_1`,
+  * 0.994 against 1).
+  */
+-function roundAxis(g) {
++export function roundAxis(g) {
+   const p = g.attributes.position;
+   const corners = new Map();
+   for (let i = 0; i < p.count; i++) {
+@@ -917,7 +917,7 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
+  * turned back it lays as it would square, and past 45° it lays as the next
+  * quarter turn.
+  */
+-function frameOf(m) {
++export function frameOf(m) {
+   const q = new THREE.Quaternion();
+   m.decompose(new THREE.Vector3(), q, new THREE.Vector3());
+   const R = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
+@@ -989,7 +989,7 @@ function extentsOf(pos, count) {
+  * no coplanar neighbour — a cone's or a dome's apex — is its own facet.
+  * Caps and anything not a side triangle are left at 0: nothing reads them.
+  */
+-function facetMids(pos, count, angle, normals, side) {
++export function facetMids(pos, count, angle, normals, side) {
+   const tris = count / 3;
+   const keys = new Array(count);
+   for (let k = 0; k < count; k++)
+@@ -1327,7 +1327,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
+  * split copies a vertex's every attribute as it was. Returns the vertices
+  * added.
+  */
+-function writeUv(g, uv, corner) {
++export function writeUv(g, uv, corner) {
+   if (!g.index) {
+     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+     return 0;
