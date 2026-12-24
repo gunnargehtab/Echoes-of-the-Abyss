@@ -26,12 +26,15 @@
  *   1.43 amidships, 27.5° and 19.9°; 1.65 at x ±20; 2.0 at ±33.2, 36.1° and
  *   26.9°; and 1 from x ±36.4 out. So the crown falls from 2.65 to 1.68 at
  *   ±33 while the beam falls by more than half, and the facets are twisted
- *   between stations. The shoulder turns 7.6° to 13.4° and draws no line.
+ *   between stations. The shoulder turns 3.9° to 18.0° and draws no line.
  *   The crown turns 39.9° to 53.7°, and 26.8° to 28.3° on the last runs to
- *   the points. The keel line turns 37.6° to 37.9°. The joins run square, so
- *   the hull is the same fore and aft, as the node is. From x ±36.4 out the
- *   crown is the first cut's, 0.85 of the old flat back, because the bow
- *   mark lies on that back's plane and a crown over it would bury it.
+ *   the points. The keel line turns 37.6° to 37.9°. The joins run square and
+ *   the stations are the same fore and aft, as the node is. A twisted facet
+ *   is two triangles split one way, so the skins ahead and astern differ by
+ *   up to 0.11 m, and where the two turn a degree or more the chine's pale
+ *   line stops short: 1.3 of the 51 m that shows from home. From x ±36.4
+ *   out the crown is the first cut's, 0.85 of the old flat back, because the
+ *   bow mark lies on that back's plane and a crown over it would bury it.
  * - `blade_spine` is a level rail at y 2.71, the old spine's flat top, from
  *   x −33.2 to 33.2. It stands 0.06 m over the crown amidships, 0.20 m at
  *   x ±20, 0.77 m at ±29 and 1.03 m at ±33; on the first cut's back it stood
@@ -52,8 +55,8 @@
  *   on x −35.7 to −29.1: the blade the first cut rooted at 0.69, a lean of
  *   0.25 and a tip chord 0.55 of its 12 m foot, the same over the back to
  *   the vertex. The after seam passes through it 0.44 m over the rail, and
- *   3.0 m² of its 5.4 show from above, ahead of the fin's ridge and in a
- *   sliver each side of it, as before the cut. There is no keel.
+ *   at 80 m 2.8 m² of its 5.2 show from above, ahead of the fin's ridge and
+ *   in a sliver each side of it, where the box fin left 1.1. There is no keel.
  * - 27 parts, 712 triangles, five finishes: no stone, so no table. No lamp
  *   moved or shows less, and the plan is the same to the cell. The four
  *   cradle feet touch nothing, as in the approved model, and the struts stand clear of the
@@ -179,8 +182,8 @@ root.scale.setScalar(L / DRAWN);
 
 // The body: 80 m of blade, symmetric about the node, 12.7 m in beam, on the
 // stations the pressed spar had. Its back is low, two facets a side that meet
-// at a soft shoulder, and its joins run square across it, so the hull is the
-// same fore and aft, as the node is.
+// at a soft shoulder, and its joins run square across it, at the same
+// stations fore and aft, as the node is.
 const BODY = [
   [-40, 0.2],
   [-34, 2.4],

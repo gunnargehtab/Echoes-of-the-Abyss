@@ -811,7 +811,7 @@ Cantus, the Antiphon, the Offertory and the Chorister since
   top, and a table let into it. It is the Chorister's dome. The rule on facets holds from the girdle
   up, since only a camera under the hull sees the rest.
 - **A rail at its lamps' height wants the back brought up to it,** or it stands as a dark wall. The
-  Cantus's back swells under its seams (`swell`): the wall is 1.03 m at most, for 1.86.
+  Cantus's back swells under its seams (`swell`): from its foot the wall is 1.29 m at most, for 1.84.
 - **A spine over more than one body is a level rail** (`spineRail`), bedded in whatever lies under it.
   It is the Chorister's, and holds its three lamps where they were.
 
@@ -2526,7 +2526,7 @@ or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger k
 it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--spec-2272) as
 a hold: a ridge down its back over a flank wall the four hatches stand on and a flat belly for
 the tanks and the keel, three long cut stones along the crown, their settings meeting under
-its three frames, guard wings ground to an edge and a broad raked fin
+two of its three frames, guard wings ground to an edge and a broad raked fin
 (`tools/hull-models/hulls/verger-hadron.mjs`).
 
 ```text

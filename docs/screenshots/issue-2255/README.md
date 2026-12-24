@@ -6,8 +6,9 @@ last, and picked the third: "3, cut hulls: 2 first, then the 11 flat-backed hull
 one". It is built in two steps, the finish on every hull and then the shapes, so there are
 two targets.
 
-Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, has its
-pilot, the Clarion: [step-2](step-2/README.md).
+Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, is built on
+all eleven: the Clarion, the pilot, which is accepted, and the ten after it
+([step-2](step-2/README.md)).
 
 ## The targets
 

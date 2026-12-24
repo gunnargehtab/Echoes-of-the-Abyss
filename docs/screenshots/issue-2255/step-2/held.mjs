@@ -83,15 +83,18 @@ const area = (cells, of = () => true) => [...cells.values()].filter(of).length /
 /** What a cut hull's back is: a blade, or the first of the Chorister's two alloy segments. */
 const SKIN = /^(blade_hull|segment_[02])$/;
 
-/** The back's two long creases, starboard, by where their middles stand: degrees and metres. */
+/** The back's two long creases, starboard, by where their ends stand: degrees. */
 function creases(parts) {
   const blade = parts.find(({ name }) => SKIN.test(name));
   const sides = new Map();
+  // The corners of a flank or a belly face: the chine's, or the top of a hold's wall. An end's do not count.
+  const edge = new Set();
   const key = (q) => q.map((v) => Math.round(v * 1e4)).join();
   for (const tri of corners(blade)) {
     const n = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
     const size = Math.hypot(...n);
     if (size < 1e-9) continue;
+    if (n[1] / size < 1e-6 && Math.abs(n[0] / size) < 0.9) for (const a of tri) edge.add(key(a));
     tri.forEach((a, k) => {
       const b = tri[(k + 1) % 3];
       const id = [key(a), key(b)].sort().join('|');
@@ -99,22 +102,30 @@ function creases(parts) {
       sides.get(id).push({ a, b, n: n.map((v) => v / size) });
     });
   }
+  const ends = corners(blade).flat();
+  const reach = [Math.min, Math.max].map((pick) => pick(...ends.map(([x]) => x)));
+  const points = new Set(ends.filter(([x]) => reach.includes(x)).map(key));
   const long = [...sides.values()]
     .filter((pair) => pair.length === 2)
     .map(([{ a, b, n }, other]) => ({
       deg: (Math.acos(Math.max(-1, Math.min(1, dot(n, other.n)))) * 180) / Math.PI,
       run: Math.abs(a[0] - b[0]),
-      mid: a.map((v, k) => (v + b[k]) / 2),
       up: n[1] > 0 && other.n[1] > 0,
+      crown: [a, b].every(([, , z]) => Math.abs(z) < 1e-3),
+      // Both ends off the edge and off the keel line, where a twisted facet's own diagonal has one, but
+      // for the point a hull closes to. A flat facet's diagonal there turns under 3 degrees.
+      shoulder:
+        [a, b].every((q) => !edge.has(key(q)) && (q[2] > 1e-3 || points.has(key(q)))) &&
+        [a, b].some((q) => q[2] > 1e-3),
     }))
-    .filter(({ run, deg, up }) => up && run > 1 && deg > 12);
+    .filter(({ run, deg, up }) => up && run > 1 && deg > 3);
   const range = (list) => {
     const degs = list.map(({ deg }) => deg);
     return degs.length ? `${Math.min(...degs).toFixed(1)} to ${Math.max(...degs).toFixed(1)}` : '-';
   };
   return {
-    crown: range(long.filter(({ mid }) => Math.abs(mid[2]) < 1e-3)),
-    shoulder: range(long.filter(({ mid }) => mid[2] > 1e-3)),
+    crown: range(long.filter(({ crown }) => crown)),
+    shoulder: range(long.filter(({ shoulder }) => shoulder)),
   };
 }
 

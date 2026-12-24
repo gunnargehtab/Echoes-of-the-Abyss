@@ -19,7 +19,7 @@
  *   keel line 2.57 under. The deck's underside is at 2.6 and the cradle
  *   floors run from 2.5 to 2.9, starting 2.5 m out, where the skin is at
  *   2.44. So the crown bites 0.20 m into the deck and passes under the
- *   floors. Two facets lie at 8° and fold 14.8° to 15.9° on the keel line,
+ *   floors. Two facets lie at 8° and fold 10.2° to 15.9° on the keel line,
  *   a join with no line, under the channel and the deck. The flank is
  *   ground at 40° to a shoulder at 0.67 of the half-beam, which turns 27.7°
  *   to 31.9°: at 38° one run of it turned 25.8°.

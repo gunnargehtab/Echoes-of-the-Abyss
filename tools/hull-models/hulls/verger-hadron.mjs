@@ -73,9 +73,9 @@
  *   the cut's 0.12: 1.76 m over the plane at the root, 0.62 m at the tip,
  *   the bevel's line turning 27.5°. Each root is carried in from z 2 to the
  *   keel line, so the hull covers its end. The wing's plane is y −0.4,
- *   where the plate's was 0.4: at 0.4 the wing stood up to 0.67 m over the
- *   back's shoulder line and hid 15 m of it a side. Now it is 0.13 m under
- *   that line at the nearest, x −24, and the line runs whole. Its ridge is
+ *   where the plate's was 0.4: at 0.4 the wing stood up to 0.70 m over the
+ *   back's shoulder line and hid 15 m of it a side. Now it is 0.10 m under
+ *   that line at the nearest, x −23.6, and the line runs whole. Its ridge is
  *   at y 1.48 at the root and its underside comes to −1.25, inside the hull.
  *   Each `guard_edge` keeps its plan:
  *   walls 0.5 m at the corners and 1.06 m at the ridge, 1.95 m through.
@@ -166,7 +166,7 @@
  * And the family's parts the block does not name, which every Order hull
  * carries (the Herald's header, same reasoning): a spine channel with
  * stones along the crown; swept guard wings with a crystal stone along
- * each tip, about a plane at y 0.4, 21 m to the tip — the hull's beam,
+ * each tip, about a plane at y −0.4, 21 m to the tip — the hull's beam,
  * 42 m, is wing; a dorsal fin on the spine at x −31..−23; and the Cantus's
  * answer to an unarmed Order bow, a plain alloy
  * point with one mark 6 m ahead of the dome, between it and the prism
@@ -195,7 +195,7 @@
  * twenty-three, inside the hulls' 2–6 m band, so the hull carries no seams: a
  * rib, a collar and the dome each divide the plan where a seam would.
  *
- * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 61 pairs,
+ * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 59 pairs,
  * every one a mount — each part on the body it is seated in or rooted
  * under; the ribs round the hold and over the channel, landing on the
  * keel's sunk top; each stone in its setting and each table in its stone; each door's edge
