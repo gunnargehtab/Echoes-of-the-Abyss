@@ -28,8 +28,8 @@
  * issues — `VENDORED-SKILLS.md` records each copy's upstream as a backticked
  * slug rather than a link, so there is barely anything here to resolve. A
  * marketplace that reorganises its paths should not redden a local
- * `npm run gates`, and this repository's own github.com URLs 404 unauthenticated,
- * which `.markdown-link-check.json` already records for `docs/`.
+ * `npm run gates`, and this repository's own github.com URLs are a rate limit
+ * rather than a check, which `.markdown-link-check.json` ignores for `docs/` too.
  * What the gate is actually for is the link between two of these files, which
  * goes stale the moment a skill is renamed and which nothing else reads.
  * `.claude/.markdown-link-check.json` is where that scoping is declared.
@@ -123,10 +123,13 @@ const REPO_AUTHORED_SKILLS = [
   'hull-intake',
   'map-design',
   'material-design',
+  'review-pr',
   'roadmap-sync',
   'run-game',
   'steward',
   'unit-design',
+  'upkeep',
+  'verify',
   'work-issue',
   'world-design',
 ];

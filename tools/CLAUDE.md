@@ -141,9 +141,9 @@ tools/claude-docs  markdownlint, a relative-link check, and a path check over
                    issue numbers — the root four neither need that nor get it —
                    and .claude/.markdown-link-check.json, which checks relative
                    links only, because a link between two of these files is
-                   the one that goes stale unread. Runs in npm run gates
-                   and in CI's docs job; its own suite is npm run
-                   test:claude-docs.
+                   the one that goes stale unread. Runs in npm run gates and CI's docs
+                   job. drift.mjs is no gate: it ranks the documents their code has
+                   outrun, for /upkeep. Its own suite is npm run test:claude-docs.
 tools/prose-budget How long a GitHub body is, in the words a person reads —
                    markdown scaffolding, template prompts, fenced evidence and
                    the attribution footer are not reading and do not count.
