@@ -11,9 +11,9 @@ name: CI
 # `runner_id: 0` and no logs at all.
 #
 # That incident is closed: the minutes were restored, this scoping removed the
-# duplicate run, and runs have completed normally ever since — four logged jobs
-# in about two minutes of wall clock. The symptom is recorded here so it stays
-# recognisable, not because it is a live constraint. A red check on a PR is that
+# duplicate run, and runs have completed normally ever since. The repository is
+# public now, and a public one is not billed for standard runners. The symptom is
+# recorded here so it stays recognisable, not because it is a live constraint. A red check on a PR is that
 # PR's failure; reproduce it locally before calling it anything else.
 #
 # `push` is therefore limited to main, which keeps every merge verified, and
@@ -27,7 +27,7 @@ on:
 permissions:
   contents: read
 
-# A superseded run is wasted money. Force-pushing an amended commit used to
+# A superseded run is wasted time. Force-pushing an amended commit used to
 # leave the previous run grinding to completion for another twenty minutes;
 # now it is cancelled the moment its replacement starts.
 #
@@ -41,22 +41,28 @@ concurrency:
 # Models and static checks overlap; both still feed the existing required build
 # check. The join job costs another rounded runner minute but avoids silently
 # dropping model validation from branch protection when moving it out of build.
+# The test shards feed it too: the ruleset on main names only the first two, so
+# this is what requires a third, and adding one needs no edit there.
 # Baseline run 37661465072: 198 s wall clock, 11 rounded Linux job-minutes.
 # By run 39129858609 it was 315 s, all of it shard 2: the client suites, then
-# half the backend. Both suites are now split across both shards.
+# half the backend. Both suites are now split across every shard.
 # Compare both measures on warm-cache runs, not just the fastest job.
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [checks, models]
+    needs: [checks, models, test]
     if: always()
     steps:
-      - name: Require static checks and model validation
+      - name: Require static checks, model validation and every test shard
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MODELS_RESULT: ${{ needs.models.result }}
-        run: test "$CHECKS_RESULT" = success && test "$MODELS_RESULT" = success
+          TEST_RESULT: ${{ needs.test.result }}
+        run: >
+          test "$CHECKS_RESULT" = success
+          && test "$MODELS_RESULT" = success
+          && test "$TEST_RESULT" = success
 
   checks:
     runs-on: ubuntu-latest
@@ -115,10 +121,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      # Both shards report; a failure in one should not hide the other's.
+      # Every shard reports; a failure in one should not hide another's.
       fail-fast: false
+      # Three since two took 268 s and 317 s on two runners, either side of the
+      # five minutes tools/ci-time holds (#2290).
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     name: test (shard ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7.0.1
@@ -128,10 +136,10 @@ jobs:
       - name: Build shared package
         run: npm run build:shared
 
-      # Shared is 4 s; the frontend is a few heavy files (worldOverview,
-      # rendererSmoke, worldBorder, worldTravel, gameCanvas at 40-85 s each),
-      # so it is split by file like the backend rather than run whole on one
-      # shard. Measured locally: 112+85 s and 93+96 s. Tools run in docs.
+      # Shared is seconds. The frontend is split by file like the backend rather
+      # than run whole on one shard, and a file is the smallest thing a shard can
+      # deal: one that holds minutes holds its shard, as rendererSmoke did until
+      # it was split by topic (#2290). Tools run in docs.
       - name: Run shared tests
         if: matrix.shard == strategy.job-total
         run: npm -w packages/shared run test
@@ -175,11 +183,11 @@ jobs:
 
       # Config for the link checker lives in .markdown-link-check.json:
       #
-      #   * retryOn429 — docs/ROADMAP.md links ~20 GitHub issues, and an
-      #     unauthenticated runner gets rate-limited without it.
-      #   * this repo's own github.com URLs are ignored. The repo is
-      #     private, so unauthenticated requests to its issues and clone URL
-      #     return 404 and every one of those links would fail forever.
+      #   * retryOn429 — a shared runner gets rate-limited by the sites the
+      #     docs link without it.
+      #   * this repo's own github.com URLs are ignored. docs/ROADMAP.md alone
+      #     links 450 issues, which is a rate limit rather than a check, and an
+      #     issue does not go missing.
       #
       # Use the local gate's tracked-file list and empty-list guard too.
       - name: Check markdown links in docs

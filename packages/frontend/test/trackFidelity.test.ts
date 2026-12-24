@@ -11,7 +11,7 @@
  *
  * What the conn view is handed — the live Tier-4 hull and structure tracks and
  * nothing else of the enemy (#1531, #1539) — is asserted where it lives, in
- * rendererSmoke.test.ts.
+ * rendererConnView.test.ts.
  */
 
 import assert from 'node:assert/strict';

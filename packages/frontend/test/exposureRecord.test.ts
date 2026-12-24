@@ -48,7 +48,7 @@ interface Booted {
 /**
  * Boot the chart alone — no conn view, because nothing here draws the world.
  *
- * The callbacks are a proxy for the same reason `rendererSmoke.test.ts` uses
+ * The callbacks are a proxy for the same reason `support/rendererSmoke.ts` uses
  * one: the interface is a list of notifications with no return values, so a
  * hand-written double adds nothing but a maintenance burden. Contact rows are
  * pulled out of it because they are the whole subject.

@@ -1,7 +1,7 @@
 /**
  * The High graphics quality's lit ground (docs/art-direction.md, "Two layers,
  * two laws"; #1801): what the bake hands a light, and the patch that lights
- * it. How the frame draws it is rendererSmoke.test.ts; how it looks is the
+ * it. How the frame draws it is rendererConnView.test.ts; how it looks is the
  * frames in docs/screenshots/issue-1801.
  */
 

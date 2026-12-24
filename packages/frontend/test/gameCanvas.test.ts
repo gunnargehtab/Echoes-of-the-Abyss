@@ -417,7 +417,7 @@ describe('the shell: what it wires to what', () => {
       // it, so the two halves are wired here and nowhere else: the renderer
       // reports the boxes and this shell renders them. Neither half's own test
       // can see the join — `readouts.test.ts` supplies its own boxes and its
-      // own host, and `rendererSmoke.test.ts` never mounts the shell — which is
+      // own host, and `rendererStrip.test.ts` never mounts the shell — which is
       // exactly what CLAUDE.md says this file is for.
       const controls = world.tree.root.findAll(
         (node) =>
