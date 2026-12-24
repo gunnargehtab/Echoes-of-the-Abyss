@@ -38,8 +38,8 @@ your reply and nothing on GitHub, when any of these holds:
 **The trigger has to say the same, because for a fork this section comes too late.** A
 session that a pull request event starts has the pull request's own head checked out, and
 that checkout's hooks run before any skill is read
-([scheduled tasks](https://code.claude.com/docs/en/routines)). So the task's GitHub trigger
-carries the filter **Author equals `gunnargehtab`**. Without it the task stays off.
+([scheduled tasks](https://code.claude.com/docs/en/routines)). So every GitHub trigger on
+the task carries the filter **Author equals `gunnargehtab`**. Without it the task stays off.
 
 ## 2. Review it
 
@@ -59,7 +59,8 @@ finding and never a request.
 
 One review with the event `COMMENT`. Each finding goes on its line and opens with
 "`review-pr`, automated:", because a thread shows that comment without the review's body.
-The body is under 100 words, the count first and then the most serious finding:
+The body is under 100 words: the count, then the most serious finding, then each one that
+has no line in the diff, such as a false sentence in the pull request's own text.
 
 > Automated review by `review-pr`, not the owner's decision, of `<short sha>`: 2 Important.
 > `<file>:<line>`: what breaks, and when.

@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Check a change in the thing it changes, the running game or its harness, before committing it. Use right before each commit that touches code, and whenever a sentence says something works. Names the one check for each kind of change.
+description: Check a change in the thing it changes, the running game or its harness, before committing it. Use right before each commit that touches code, and whenever a sentence says something works. Names what to check for each kind of change.
 ---
 
 # Verify a change

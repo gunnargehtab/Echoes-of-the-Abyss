@@ -281,7 +281,7 @@ it**:
   every round against;
 - `dev-loop`'s five-round cap and the verification pass that is not a round;
 - what `review-pr` says it never does, whose pull requests it reads, and the author filter
-  its trigger carries;
+  on every trigger of its task;
 - `upkeep`'s one pull request, prose only, with neither `routine` nor `automerge`;
 - §7's `decision-proposed` scope and its 24 hours, and §6's `automerge` conditions
   with `steward` §9's and the list in `tools/automerge-guard/lib/rules.mjs`.
