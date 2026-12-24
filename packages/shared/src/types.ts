@@ -750,6 +750,18 @@ export interface OwnUnit {
    */
   decoyCooldownS?: number;
   /**
+   * Present on a hull whose class has a gun and which its mission seated
+   * weapons-cold: no gun, no tubes and no countermeasure suite, so the server
+   * drops its decoy and its mine. Absent on every armed hull, and on a class
+   * with no gun, whose kind already says so.
+   *
+   * Sent because `kind` cannot say it, and docs/ui-ux.md §7 wants DECOY and
+   * MINE greyed with a reason before the press rather than dropped after it
+   * (#2218). Own hulls only: which of another party's hulls is unarmed is
+   * nothing a listener has resolved.
+   */
+  weaponsCold?: true;
+  /**
    * Decoys left in a laying hull's magazine, and the seconds until the next lay
    * (docs/systems-combat.md §5, "A screen, laid"). Absent on every hull without
    * a rack, which is every hull but the Weaver.

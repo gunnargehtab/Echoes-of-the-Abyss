@@ -32,16 +32,28 @@ export function fights(unit: OwnUnit): boolean {
 
 /**
  * Carries the noisemaker suite: a hull with a gun, `spawnUnit`'s
- * `attackDamage > 0` (docs/systems-combat.md §5). That is the server's gate
- * but for a mission's weapons-cold hulls, which `OwnUnit` cannot tell apart
- * from armed ones. Not `fights`:
+ * `attackDamage > 0` (docs/systems-combat.md §5), that its mission did not
+ * seat weapons-cold (#2218). Not `fights`:
  * a Weaver or a tender is in the army and has no gun. A missing
  * `decoyCooldownS` read as "ready" for both, so DECOY lit for a hull the server
- * refuses without a word (#1363). By kind, as `fights` is, since no refit arms
- * a hull.
+ * refuses without a word (#1363). The gun is read by kind, as `fights` is,
+ * since no refit arms a hull.
  */
 export function carriesDecoy(unit: OwnUnit): boolean {
-  return statsFor(unit.kind).attackDamage > 0;
+  return statsFor(unit.kind).attackDamage > 0 && unit.weaponsCold !== true;
+}
+
+/**
+ * The hint bar's words for a DECOY or a MINE that no selected hull can serve
+ * because its mission seated it weapons-cold (docs/ui-ux.md §7), or null where
+ * no selected hull is cold. Its own reason: *no armed hull selected* sends the
+ * player looking for a gun, and the hull in hand is one that has a gun in
+ * every other water.
+ */
+export function coldRefusal(order: 'DECOY' | 'MINE', units: readonly OwnUnit[]): string | null {
+  return units.some((unit) => unit.weaponsCold === true)
+    ? `${order}: no hull selected is armed in this mission`
+    : null;
 }
 
 /** The hint bar's words for a DECOY no selected hull can drop (docs/ui-ux.md §7). */
