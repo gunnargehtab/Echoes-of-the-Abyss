@@ -13,6 +13,9 @@
 #
 #   bash docs/screenshots/issue-2255/step-1/gpu/run.sh [drive ...]   every drive, or those named
 #
+# Step 2 re-cuts one hull at a time: HULL=Clarion swings the clip round that hull alone, and
+# CAMERAS='deep near low side' names the target drive's cameras (frames.mjs lists them).
+#
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2255/run, or OUT.
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -85,13 +88,17 @@ for tree in before after; do
     run roster-$q-$tree "$ref" staging.patch QUALITY=$q \
       node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree"
   done
-  STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree"
+  # Unquoted: a name a camera.
+  STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree" $CAMERAS
   run quiet-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 3 \
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/quiet-$tree" \
     --steps "$STEPS/quiet.mjs"
 done
-run clip "$AFTER" staging.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
+swing=roster
+[ -n "$HULL" ] && swing= # one hull stands where the target drive's do
+STAGE=$swing run clip "$AFTER" staging.patch STILLS=240 \
+  node "$STEPS/frames.mjs" clip "$OUT/clip" $HULL
 timed() { # name, ref, then env for the drive
   local name=$1 ref=$2; shift 2
   run "$name" "$ref" - UNPACED=1 VIEW_W=1920 VIEW_H=1080 "$@" \
