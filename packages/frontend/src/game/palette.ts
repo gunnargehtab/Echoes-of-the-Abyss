@@ -65,6 +65,15 @@ export interface FactionInk {
    * moves its own four for the eye it is for.
    */
   consoleAccent: number;
+  /**
+   * The second ink a navy's own plate wears: the Consortium's rust (#2296), the one
+   * hue on a hull that is not its navy's primary (docs/graphics-standards.md gate 4). It
+   * names nobody, so it stands 40 dE clear of every other navy's inks and as far from
+   * a world light as those lights stand from a navy (palette.test.ts). Absent where a
+   * colour-vision palette has no room for it, since the red-green pair ink the
+   * Directorate brown, and the plate then rusts in a darker shade of `primary`.
+   */
+  rust?: number;
 }
 
 /** Only the colours that carry information. Chrome is shared — see `CHROME`. */
@@ -274,6 +283,7 @@ const STANDARD: Palette = {
       accent: 0x8c8378,
       glow: 0xf2b233,
       consoleAccent: 0x8c8378,
+      rust: 0x9f5914,
     },
     [Faction.Pelagia]: {
       primary: 0x1fa67a,

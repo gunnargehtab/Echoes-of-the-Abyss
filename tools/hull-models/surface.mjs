@@ -292,6 +292,43 @@ const PATTERNS = {
       return rib - score - pit + swell + fine;
     };
   },
+
+  /**
+   * Plate the sea leans on (#2296): dished between its frames, `frames` a tile along the keel and
+   * `stringers` across it, so the frame under it stands as a soft ridge. Each panel has its own
+   * depth, up to `dishM` and mostly far less, or what showed would be a grid and not uneven plate.
+   * And it has been to work: `dents` by `dents` places a tile are struck, a little over half of
+   * them, each its own size and up to `dentM` deep. A fine tooth of `fineM` covers all of it.
+   *
+   * It draws nothing along `v` 0 that a stringer does not draw elsewhere, so it needs no second
+   * image (`ABEAM`).
+   */
+  dished(t) {
+    const pitch = t.tileM / t.dents;
+    // Each dent by its own number, so a dent is one bowl and no cell's edge cuts it.
+    const hits = [];
+    for (let j = 0; j < t.dents; j++)
+      for (let i = 0; i < t.dents; i++) {
+        const size = hash(64, i, j);
+        if (size > 0.45)
+          hits.push([(i + hash(65, i, j)) * pitch, (j + hash(66, i, j)) * pitch, size]);
+      }
+    const gap = (d) => Math.abs(d - t.tileM * Math.round(d / t.tileM));
+    return (u, v) => {
+      const drift = 0.12 * noise(u, v, t.tileM, 5, 5, 62);
+      const a = (u / t.tileM) * t.frames + drift;
+      const b = (v / t.tileM) * t.stringers + 0.5 + drift;
+      const i = Math.floor(a);
+      const j = Math.floor(b);
+      const deep = hash(63, wrap(i, t.frames), wrap(j, t.stringers)) ** 2.5;
+      const bow = Math.sin(Math.PI * (a - i)) * Math.sin(Math.PI * (b - j));
+      let dent = 0;
+      for (const [x, y, size] of hits)
+        dent += size * ridge(Math.hypot(gap(u - x), 1.4 * gap(v - y)), 0.5 + 1.1 * size);
+      const fine = t.fineM * noise(u, v, t.tileM, t.fineCells, t.fineCells, 65);
+      return fine - t.dishM * deep * bow - t.dentM * dent;
+    };
+  },
 };
 
 /**

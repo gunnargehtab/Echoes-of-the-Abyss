@@ -370,4 +370,4 @@ bathyarch.plateSeams(root, rust, {
 });
 
 metreTrue(root, L, { drawn: DRAWN });
-await exportGlb(root, 'foundry-bathyarch.glb', { trim: bathyarch.TRIM });
+await exportGlb(root, 'foundry-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

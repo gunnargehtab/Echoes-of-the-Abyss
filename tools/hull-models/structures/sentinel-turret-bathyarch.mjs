@@ -242,4 +242,4 @@ bathyarch.baseLamp(
 }
 
 metreTrue(root, L, { drawn: DRAWN });
-await exportGlb(root, 'sentinel-turret-bathyarch.glb', { trim: bathyarch.TRIM });
+await exportGlb(root, 'sentinel-turret-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

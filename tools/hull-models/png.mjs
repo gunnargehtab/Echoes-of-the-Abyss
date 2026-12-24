@@ -18,7 +18,10 @@
  *
  * `encodeRgb` and `decodeRgb` are the same file at colour type 2, three
  * bytes a texel (#1811): a navy's surface carries two slopes and a height,
- * which one grey channel cannot.
+ * which one grey channel cannot. `filtered` picks each row the filter that
+ * leaves the least of it (#2296), which takes a third off a sheet of coats.
+ * It is asked for and not the rule, since a file drawn before it is held to
+ * its bytes.
  */
 import { deflateSync, inflateSync } from 'node:zlib';
 
@@ -51,11 +54,50 @@ export function encodeGray(width, height, pixels) {
 }
 
 /** A `width` × `height` RGB image, three bytes a texel, row 0 first. */
-export function encodeRgb(width, height, pixels) {
-  return encode(width, height, pixels, 3, 'encodeRgb');
+export function encodeRgb(width, height, pixels, { filtered = false } = {}) {
+  return encode(width, height, pixels, 3, 'encodeRgb', filtered);
 }
 
-function encode(width, height, pixels, channels, who) {
+/** What PNG's five row filters read a byte against: `a` to its left, `b` above it, `c` above that one's left. */
+const PREDICT = [
+  () => 0,
+  (a) => a,
+  (a, b) => b,
+  (a, b) => (a + b) >> 1,
+  (a, b, c) => {
+    const [pa, pb, pc] = [Math.abs(b - c), Math.abs(a - c), Math.abs(a + b - 2 * c)];
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  },
+];
+
+/** A row under the filter that leaves the least of it, its number first. */
+function filteredRow(pixels, y, stride, channels) {
+  const from = y * stride;
+  const at = (i) => (i < from ? 0 : pixels[i]);
+  let best = null;
+  PREDICT.forEach((predict, filter) => {
+    const row = Buffer.alloc(stride + 1);
+    row[0] = filter;
+    let left = 0;
+    for (let i = 0; i < stride; i++) {
+      const above = y > 0;
+      const byte =
+        (pixels[from + i] -
+          predict(
+            at(from + i - channels),
+            above ? pixels[from + i - stride] : 0,
+            above && i >= channels ? pixels[from + i - stride - channels] : 0
+          )) &
+        255;
+      row[i + 1] = byte;
+      left += Math.min(byte, 256 - byte);
+    }
+    if (!best || left < best.left) best = { row, left };
+  });
+  return best.row;
+}
+
+function encode(width, height, pixels, channels, who, filtered = false) {
   const stride = width * channels;
   if (pixels.length !== stride * height)
     throw new Error(`${who}: ${pixels.length} bytes for ${width} × ${height}`);
@@ -66,6 +108,10 @@ function encode(width, height, pixels, channels, who) {
   ihdr[9] = channels === 1 ? 0 : 2; // greyscale, or truecolour
   const rows = Buffer.alloc((stride + 1) * height);
   for (let y = 0; y < height; y++) {
+    if (filtered) {
+      rows.set(filteredRow(pixels, y, stride, channels), y * (stride + 1));
+      continue;
+    }
     rows[y * (stride + 1)] = 0; // filter: none
     rows.set(pixels.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
   }

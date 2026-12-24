@@ -248,6 +248,9 @@ function facetsOf(g) {
   }
 }
 
+/** Whether a part is unrolled and not laid flat: a round type of more than `PRISM` facets. */
+export const unrolls = (g) => ROUND.has(g.type) && (facetsOf(g) ?? Infinity) > PRISM;
+
 /** [0, 1) from integers, the same on every machine. */
 export function hash(...ints) {
   let h = 2166136261;
@@ -716,7 +719,7 @@ function bandFor(bands, crossM, strakeM) {
  * gave a cube-like drum's own axis the larger spread (the Lure's `can_1`,
  * 0.994 against 1).
  */
-function roundAxis(g) {
+export function roundAxis(g) {
   const p = g.attributes.position;
   const corners = new Map();
   for (let i = 0; i < p.count; i++) {
@@ -917,7 +920,7 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
  * turned back it lays as it would square, and past 45° it lays as the next
  * quarter turn.
  */
-function frameOf(m) {
+export function frameOf(m) {
   const q = new THREE.Quaternion();
   m.decompose(new THREE.Vector3(), q, new THREE.Vector3());
   const R = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
@@ -989,7 +992,7 @@ function extentsOf(pos, count) {
  * no coplanar neighbour — a cone's or a dome's apex — is its own facet.
  * Caps and anything not a side triangle are left at 0: nothing reads them.
  */
-function facetMids(pos, count, angle, normals, side) {
+export function facetMids(pos, count, angle, normals, side) {
   const tris = count / 3;
   const keys = new Array(count);
   for (let k = 0; k < count; k++)
@@ -1049,8 +1052,8 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   const m = mesh.matrixWorld;
   // A round type of `PRISM` facets or fewer is plates, and takes the flat
   // path below with the boxes (#1124; the header says why the count alone).
-  const prism = ROUND.has(g.type) && (facetsOf(g) ?? Infinity) <= PRISM;
-  const isRound = ROUND.has(g.type) && !prism;
+  const isRound = unrolls(g);
+  const prism = ROUND.has(g.type) && !isRound;
   const corner = new Uint32Array(count);
   const pos = new Float64Array(count * 3);
   const v = new THREE.Vector3();
@@ -1327,7 +1330,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
  * split copies a vertex's every attribute as it was. Returns the vertices
  * added.
  */
-function writeUv(g, uv, corner) {
+export function writeUv(g, uv, corner) {
   if (!g.index) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     return 0;

@@ -1,6 +1,6 @@
 /**
- * The ground edge a navy's cladding wears along its own creases, at the High
- * graphics quality (#2255; docs/art-direction.md, "A navy's surface").
+ * The edge a navy's cladding wears along its own creases, at the High graphics
+ * quality (#2255; docs/art-direction.md, "A navy's surface").
  *
  * A blade is known by its edge, and a matte plate has none: each facet is one
  * flat tone and the next one starts. So every convex crease of a part carries a
@@ -8,6 +8,12 @@
  * no lamp and no colour. The line multiplies the ink the recolour gave the
  * material, so its hue stays the faction's (gate 4), and it takes the light the
  * plate takes, so it goes dark where the plate does (gate 3).
+ *
+ * That edge is **ground**, whole and straight, and is the Knights'. The
+ * Consortium's is **worn** (#2296): the finish has rubbed off along the corner and
+ * what shows is the metal under it. So it comes and goes along a crease and in
+ * from it, by a noise fixed on the hull, it is grey and not the ink's, and a
+ * fitting wears none, where a line round every patch would be an outline.
  *
  * Where a crease runs is geometry, found once a template from the part's own
  * triangles (`groundEdges`). Each corner of a triangle carries its distance to
@@ -98,6 +104,11 @@ interface Crease {
  */
 export function groundEdges(geometry: BufferGeometry, rule: NavyEdge): BufferGeometry {
   const soup = geometry.index === null ? geometry : geometry.toNonIndexed();
+  if (rule.worn !== undefined && isFitting(soup, rule.worn.leastM)) {
+    const none = new Float32Array(soup.getAttribute('position').count * SLOTS).fill(OUT_OF_REACH);
+    soup.setAttribute(GROUND_EDGE_ATTRIBUTE, new BufferAttribute(none, SLOTS));
+    return soup;
+  }
   const faces = facesOf(soup);
   const { facetOf, creasesOf } = facetCreases(faces, Math.cos((rule.deg * Math.PI) / 180));
 
@@ -117,6 +128,14 @@ export function groundEdges(geometry: BufferGeometry, rule: NavyEdge): BufferGeo
   });
   soup.setAttribute(GROUND_EDGE_ATTRIBUTE, new BufferAttribute(out, SLOTS));
   return soup;
+}
+
+/** Whether a part is under `leastM` metres on its longest side, or on the next. */
+function isFitting(geometry: BufferGeometry, [long, across]: readonly [number, number]): boolean {
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox!;
+  const spans = [max.x - min.x, max.y - min.y, max.z - min.z].sort((a, b) => b - a);
+  return spans[0]! < long || spans[1]! < across;
 }
 
 /** A flat list of triangles as faces, null for one of no area. */
@@ -278,6 +297,33 @@ const FRAGMENT_HEAD = `
 uniform vec3 uGroundEdge;
 varying vec4 vGroundEdge;`;
 
+// Where a worn edge stands on the model, in metres, for the noise that breaks it.
+const WORN_VERTEX_HEAD = `
+varying vec3 vGroundAt;`;
+
+const WORN_VERTEX_BODY = `
+vGroundAt = position * uGroundEdge.z;`;
+
+const WORN_FRAGMENT_HEAD = `
+uniform float uGroundWorn;
+varying vec3 vGroundAt;
+float edgeHash( vec3 p ) {
+  p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) );
+  p += dot( p, p.yxz + 33.33 );
+  return fract( ( p.x + p.y ) * p.z );
+}
+float edgeNoise( vec3 p ) {
+  vec3 i = floor( p );
+  vec3 f = fract( p );
+  f = f * f * ( 3.0 - 2.0 * f );
+  vec2 o = vec2( 0.0, 1.0 );
+  vec4 low = vec4( edgeHash( i ), edgeHash( i + o.yxx ), edgeHash( i + o.xyx ), edgeHash( i + o.yyx ) );
+  vec4 high = vec4( edgeHash( i + o.xxy ), edgeHash( i + o.yxy ), edgeHash( i + o.xyy ), edgeHash( i + o.yyy ) );
+  vec4 deep = mix( low, high, f.z );
+  vec2 up = mix( deep.xy, deep.zw, f.y );
+  return mix( up.x, up.y, f.x );
+}`;
+
 // uGroundEdge: the line's half-width in metres, its lift, and metres a unit of
 // the file. Straight after the material's own colour, so the light, the relief
 // and the water read the edge as they read the plate.
@@ -290,22 +336,40 @@ const FRAGMENT_BODY = `
   diffuseColor.rgb *= mix( 1.0, uGroundEdge.y, max( edgeOn.x, edgeOn.y ) );
 }`;
 
+// The same line with its reach drawn in by the noise, to nothing where the finish holds, and what
+// is under the finish in place of a lift: uGroundEdge.y is its luminance and uGroundWorn how far
+// to it the edge has gone.
+const WORN_FRAGMENT_BODY = `
+{
+  vec4 edgePixel = max( fwidth( vGroundEdge ), vec4( 1e-4 ) );
+  float edgeRub = 0.6 * edgeNoise( vGroundAt / 0.9 ) + 0.4 * edgeNoise( vGroundAt / 0.3 );
+  float edgeReach = uGroundEdge.x * smoothstep( 0.46, 0.8, edgeRub );
+  vec4 edgeOn = clamp( ( vec4( edgeReach ) - vGroundEdge ) / edgePixel + 0.5, 0.0, 1.0 );
+  edgeOn *= min( vec4( 1.0 ), vec4( uGroundEdge.x ) / edgePixel );
+  edgeOn.xy = max( edgeOn.xy, edgeOn.zw );
+  diffuseColor.rgb = mix( diffuseColor.rgb, vec3( uGroundEdge.y ), max( edgeOn.x, edgeOn.y ) * uGroundWorn );
+}`;
+
 /** The anchors the patch needs of three's standard program, vertex then fragment. */
 export const GROUND_EDGE_ANCHORS = {
   vertex: ['#include <common>', '#include <begin_vertex>'],
   fragment: ['#include <common>', '#include <map_fragment>'],
 } as const;
 
-/** The program with the edge read into it. Exported for the test that holds the anchors. */
-export function patchGroundEdge(shader: { vertexShader: string; fragmentShader: string }): void {
+/** The program with the edge read into it, ground or worn. Exported for the test that holds the anchors. */
+export function patchGroundEdge(
+  shader: { vertexShader: string; fragmentShader: string },
+  worn = false
+): void {
   const [vCommon, vBegin] = GROUND_EDGE_ANCHORS.vertex;
   const [fCommon, fMap] = GROUND_EDGE_ANCHORS.fragment;
+  const only = (text: string): string => (worn ? text : '');
   shader.vertexShader = shader.vertexShader
-    .replace(vCommon, `${vCommon}${VERTEX_HEAD}`)
-    .replace(vBegin, `${vBegin}${VERTEX_BODY}`);
+    .replace(vCommon, `${vCommon}${VERTEX_HEAD}${only(WORN_VERTEX_HEAD)}`)
+    .replace(vBegin, `${vBegin}${VERTEX_BODY}${only(WORN_VERTEX_BODY)}`);
   shader.fragmentShader = shader.fragmentShader
-    .replace(fCommon, `${fCommon}${FRAGMENT_HEAD}`)
-    .replace(fMap, `${fMap}${FRAGMENT_BODY}`);
+    .replace(fCommon, `${fCommon}${FRAGMENT_HEAD}${only(WORN_FRAGMENT_HEAD)}`)
+    .replace(fMap, `${fMap}${worn ? WORN_FRAGMENT_BODY : FRAGMENT_BODY}`);
 }
 
 /**
@@ -322,12 +386,14 @@ export function installGroundEdge(
   if (material.emissive.getHex() !== 0) return false;
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
+  const { halfM, lift = 1, worn } = edge;
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer);
-    shader.uniforms.uGroundEdge = { value: [edge.halfM, edge.lift, metresPerUnit] };
-    patchGroundEdge(shader);
+    shader.uniforms.uGroundEdge = { value: [halfM, worn?.bare ?? lift, metresPerUnit] };
+    if (worn !== undefined) shader.uniforms.uGroundWorn = { value: worn.share };
+    patchGroundEdge(shader, worn !== undefined);
   };
-  material.customProgramCacheKey = () => `${key}:ground-edge`;
+  material.customProgramCacheKey = () => `${key}:${worn === undefined ? 'ground' : 'worn'}-edge`;
   material.userData.groundEdge = true;
   material.needsUpdate = true;
   return true;
