@@ -6,9 +6,9 @@ The Directorate's fourteen hulls in a duller shell, so that nothing on them burn
 owner asked for it when they accepted [the shapes](../step-2/README.md) on 24 December 2026, and
 picked the step from two the same day: "1, satin", over a matte like the Commune's.
 
-**The frames offered for acceptance are the GTX 1070's**, in [their own section](#on-the-gtx-1070),
-and they wait for the owner's eye. A software rasteriser drew every frame above it (SwiftShader, the
-live client).
+**The owner accepted it as built on 24 December 2026, on [the GTX 1070's frames](#on-the-gtx-1070)**,
+and asked for the pale lips to be dulled too ([step 4](../step-4/README.md)). A software rasteriser drew
+every frame above that section (SwiftShader, the live client).
 
 ## The target
 
@@ -180,8 +180,8 @@ Dredge's frame stand over luma 200 from 15 degrees and 143 from 18, and 104 of t
 
 **A trial at 0.74, the shells' own number, burns nowhere:** in none of the same 504 views, and on
 neither hull at 250 m from 10 to 18 degrees. From above it takes a tenth off the lips' brightness, and
-they still read. The trial rewrote the number in each model as the page fetched it. It is not built:
-whether to move it is the owner's call.
+they still read. The trial rewrote the number in each model as the page fetched it. The owner took it,
+and [step 4](../step-4/README.md) builds it.
 
 ### The palettes, the motion and the relief
 
@@ -204,8 +204,8 @@ as the game draws it and as that eye sees it
 
 ## What it leaves
 
-- **The pale edge is the least dull cladding on a hull now,** at 0.62 beside 0.74, and on the GTX 1070
-  it burns on two hulls [from low](#the-pale-lips-from-low). That is the number to move.
+- **The pale edge is the least dull cladding on a hull,** at 0.62 beside 0.74, and on the GTX 1070 it
+  burns on two hulls [from low](#the-pale-lips-from-low). [Step 4](../step-4/README.md) moves it.
 - **The portraits cannot show it.** Their rig draws no surface duller than 0.5
   ([scene.html](../../../../tools/hull-renders/scene.html)), so only the steel moved, in three of the
   five.

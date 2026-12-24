@@ -14,6 +14,7 @@
 #   reactor-{before,after}             ../../step-3/capture.mjs: the Bio-reactor, side-on and above
 #   satin-{before,after}               the same module's other sets: the picked frames' cameras, all
 #                                      fourteen hulls, and the camera passing the Succentor abeam
+#   lips-{before,after}                its #2318 set: the Dredge's scoop and the Succentor's lip from low
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -103,6 +104,7 @@ for tree in before after; do
   run lamps-out-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs"
   STAGE=reactor run reactor-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/reactor-$tree" reactor
   run satin-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/satin-$tree" target fleet swing
+  run lips-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/lips-$tree" lips
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive

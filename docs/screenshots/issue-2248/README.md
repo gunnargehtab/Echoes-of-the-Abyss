@@ -6,9 +6,9 @@ last, and picked the third: "Lapped shells. 2's finish, and all 14 hulls reshape
 built in two steps, the finish on every hull and then the shapes, so there are two targets.
 
 Both steps are built on all fourteen hulls and accepted: the finish on 23 December 2026
-([step-1](step-1/README.md)), and the shapes on the 24th ([step-2](step-2/README.md)). A third makes
-the shells satin, so that no back burns white side-on, and waits for the owner's eye on the named
-GPU's frames ([step-3](step-3/README.md)).
+([step-1](step-1/README.md)), and the shapes on the 24th ([step-2](step-2/README.md)). A third made
+the shells satin, so that no back burns white side-on, and was accepted that evening
+([step-3](step-3/README.md)). A fourth dulls the pale lips to match ([step-4](step-4/README.md)).
 
 ## The targets
 

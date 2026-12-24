@@ -3,7 +3,7 @@
  *
  *   git apply docs/screenshots/issue-2248/step-3/staging.patch     # on a branch that is never pushed
  *   .claude/skills/run-game/scripts/dev.sh start
- *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play | reactor]
+ *   node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> [target swing fleet play | reactor | lips]
  *
  * `target` is the picked frames' cameras: the Succentor, the Dredge and the Thurible, square abeam
  * from 18 degrees over the water and from the home pitch. A target sheet is 720 px about each
@@ -12,6 +12,8 @@
  * cameras and from low off the bow. `play` is Home, Close and Survey with the HUD on. All but
  * `play` stand 250 m off, the nearest the game's camera goes. `reactor` is the Bio-reactor, which wears
  * the dark lamp glass too, from the target's cameras at 300 m: start the servers with STAGE=reactor.
+ * `lips` is #2318's: the Dredge's scoop and the Succentor's lip where they burned, the Dredge from
+ * above, and 48 stills of the camera passing the scoop.
  *
  * `QUALITY=low` draws at Low. `VIEWS=side,near` takes some of the fleet's cameras and
  * `ONLY=Dredge,Lure` some of its hulls, so that pages can share the work: a software rasteriser
@@ -46,8 +48,8 @@ const REACTOR = { xM: 1050, zM: 1760, depthM: 300 };
 const SETS = ['target', 'swing', 'fleet', 'play'];
 const [OUT, ...asked] = process.argv.slice(2);
 const sets = asked.length ? asked : SETS;
-if (!OUT || sets.some((set) => ![...SETS, 'reactor'].includes(set)))
-  throw new Error(`usage: capture.mjs <out-dir> [${SETS.join(' ')} | reactor]`);
+if (!OUT || sets.some((set) => ![...SETS, 'reactor', 'lips'].includes(set)))
+  throw new Error(`usage: capture.mjs <out-dir> [${SETS.join(' ')} | reactor | lips]`);
 
 const browser = await playwright.chromium.launch({
   headless: process.env.HEADED !== '1',
@@ -151,6 +153,18 @@ for (const set of sets) {
   if (set === 'play') {
     for (const [name, [distance, pitch]] of Object.entries(PLAY))
       await shoot(`${dir}/${name}.png`, MIDDLE, [distance, 0, pitch]);
+  }
+  if (set === 'lips') {
+    await shoot(`${dir}/dredge.png`, hull('Dredge'), [NEAREST_M, 18, 15]);
+    await shoot(`${dir}/succentor.png`, hull('Succentor'), [NEAREST_M, -17, 12]);
+    await shoot(`${dir}/above.png`, hull('Dredge'), [NEAREST_M, ...VIEWS.near]);
+    for (let i = 0; i < 48; i++)
+      await shoot(
+        `${dir}/pass-${String(i).padStart(2, '0')}.png`,
+        hull('Dredge'),
+        [NEAREST_M, -6 + i, 15],
+        i === 0 ? 16 : 2
+      );
   }
   if (set === 'reactor')
     for (const view of ['side', 'near'])
