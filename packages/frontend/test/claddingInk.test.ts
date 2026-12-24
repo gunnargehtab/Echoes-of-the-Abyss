@@ -610,6 +610,17 @@ describe('the approved models against Block 2b', () => {
     assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
   });
 
+  it('leaves nothing glossier than the pale edge on a Directorate hull, so only a lamp burns (#2297)', () => {
+    // Seen from low, a flat plate mirrors the rig's rim light. The shells at 0.5, the steel at 0.44
+    // and the dark lamp glass at 0.4 burned white there with every lamp out.
+    const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
+    const hulls = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
+    assert.equal(hulls.size, 14);
+    const edge = clad.find((f) => f.name === 'horn_pale')!.roughness;
+    for (const f of clad.filter((f) => hulls.has(f.file)))
+      assert.ok(f.roughness >= edge, `${f.file} ${f.name}: ${f.roughness}`);
+  });
+
   it("draws every Commune model's skin at one level, for each carries the pale (#2280)", () => {
     // By rank again: the rings and the seeds are what put the skin where it is.
     const clad = finishes.filter((f) => f.file.endsWith('-pelagia.glb') && !f.lamp);

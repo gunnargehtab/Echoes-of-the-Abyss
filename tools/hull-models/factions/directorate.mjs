@@ -345,8 +345,8 @@ export const ink = {
    */
   shellViolet: () => clad('shell_violet', hex('#2D1B3D'), 0.12, 0.74),
   /**
-   * The plates between, and the spines, the joints and most limbs: trench black
-   * at the shell's polish.
+   * The plates between, and the spines, the joints and most limbs: trench black,
+   * as dull as the violet.
    */
   shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.74),
   /**

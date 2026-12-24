@@ -9,6 +9,8 @@
 #   target-{before,after}              ../../capture.mjs: the target's four cameras, one of
 #                                      them in deep water, over pair.patch
 #   sheen-{before,after}               sheen.mjs: three hulls side-on, from three pitches
+#   lamps-out-{before,after}           ../../step-3/lamps-out.mjs: what still burns with every lamp
+#                                      out, right round each hull, over ../../step-3/staging.patch
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -37,6 +39,7 @@ here=docs/screenshots/issue-2248
 cp $here/capture.mjs "$STEPS/target.mjs"
 cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,sheen.mjs,time.mjs}} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
+cp $here/step-3/{lamps-out.mjs,staging.patch} "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
   [ -n "$DEV" ] || return
@@ -93,6 +96,7 @@ for tree in before after; do
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 2 \
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/sheen-$tree" \
     --steps "$STEPS/sheen.mjs"
+  run lamps-out-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs"
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive

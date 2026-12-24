@@ -17,12 +17,16 @@
  *
  * issue-2296's count for another navy. issue-2280's six bearings, 60 degrees apart, step over a flat
  * plate's flash. Two minutes a hull on a software rasteriser: two runs may share a server, the
- * second started once the first is in its match.
+ * second started once the first is in its match. `HEADED=1 CHANNEL=msedge` counts on a desktop's GPU
+ * through an installed browser (../step-1/gpu/run.sh, `lamps-out-before` and `lamps-out-after`).
+ * Run it from the repository's root, wherever this file stands.
  */
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
-import { decodeRgb } from '../../../../tools/hull-models/png.mjs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
+const { decodeRgb } = await import(pathToFileURL(resolve('tools/hull-models/png.mjs')).href);
 const require = createRequire(import.meta.url);
 const root = execSync('npm root -g', { encoding: 'utf8' }).trim();
 let playwright;
@@ -43,7 +47,10 @@ const TOP = 60;
 
 const named = process.argv[2]?.split(',');
 
-const browser = await playwright.chromium.launch();
+const browser = await playwright.chromium.launch({
+  headless: process.env.HEADED !== '1',
+  ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}),
+});
 const context = await browser.newContext({
   viewport: { width: 960, height: 540 },
   deviceScaleFactor: 1,
