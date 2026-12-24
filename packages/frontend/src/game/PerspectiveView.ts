@@ -5443,9 +5443,10 @@ export class PerspectiveView {
 
     if (model !== null) {
       model.root.scale.setScalar(model.baseScale * draw);
-      // Loudness is the lights, not the paint: live SIG swings the lamps
-      // around the intake-approved resting strength (gate 3), so a hull
-      // running silent goes dark instead of translucent.
+      // Loudness is the lights, not how solid a hull is drawn: live SIG swings
+      // the lamps around the intake-approved resting strength (gate 3), and
+      // the Consortium's paint they light with them (#2309), so a hull running
+      // silent goes dark instead of translucent.
       applyLiveGlow(model, spec.liveSig, spec.restSig);
       handle.restGlow = model.glow;
     } else {

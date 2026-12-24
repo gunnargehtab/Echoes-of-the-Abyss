@@ -6,9 +6,9 @@ The Directorate's fourteen hulls in a duller shell, so that nothing on them burn
 owner asked for it when they accepted [the shapes](../step-2/README.md) on 24 December 2026, and
 picked the step from two the same day: "1, satin", over a matte like the Commune's.
 
-**The frames offered for acceptance are the GTX 1070's, and they are owed** on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), with the colour-vision
-palettes. A software rasteriser drew every frame here (SwiftShader, the live client).
+**The frames offered for acceptance are the GTX 1070's**, in [their own section](#on-the-gtx-1070),
+and they wait for the owner's eye. A software rasteriser drew every frame above it (SwiftShader, the
+live client).
 
 ## The target
 
@@ -120,10 +120,92 @@ drawn. The pale lips stand out more, since no sheen beside them is as bright
 What is left over 200 from abeam is light, but for ten pixels on one of the Dredge's pale lips: that
 hull's lit hopper, 374 px, and the motes in the Cruiser's searchlight.
 
+## On the GTX 1070
+
+Taken 24 December 2026 in Edge at 1,920 × 1,080: `main` just before the satin, `dedd6ef0d`, against
+its merge, `92f148e15`. [Step 1's run.sh](../step-1/gpu/run.sh) takes every drive below.
+
+![The Succentor, the Dredge and the Thurible side-on: the picked frame on the left, the built hulls on the GPU on the right](gpu/target-beside-built-side.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/side.jpg`](gpu/side.jpg) | All fourteen side-on at High, each before and in satin |
+| [`gpu/target-beside-built-near.jpg`](gpu/target-beside-built-near.jpg) | The picked frame from above, beside the build |
+| [`gpu/roster-high.jpg`](gpu/roster-high.jpg), [`gpu/roster-low.jpg`](gpu/roster-low.jpg) | All fourteen from above, at High and at Low |
+| [`gpu/sheen.jpg`](gpu/sheen.jpg) | The Succentor, the Dredge and the Thurible side-on, from 12, 18 and 30 degrees |
+| [`gpu/closer.jpg`](gpu/closer.jpg) | The ribs on three backs from above, at more than twice the size |
+| [`gpu/cameras.jpg`](gpu/cameras.jpg) | The Thurible low off the bow, side-on, at 1,200 m, and from 1,800 m with the HUD on |
+| [`gpu/fleet.jpg`](gpu/fleet.jpg) | The opening fleet at Home, Close and Survey, HUD on |
+| [`gpu/reactor.jpg`](gpu/reactor.jpg) | The Bio-reactor side-on and from above |
+| [`gpu/pass.mp4`](gpu/pass.mp4) | A clip: the camera passing the Succentor abeam, before above satin |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera round the Thurible and the Dredge, 240 stills at 60 a second |
+
+- **The build is the frame that was picked**, from the side and from above.
+- **No back burns.** At 18 and 22 degrees, with every lamp out, 68 of 1,008 views burned before, on
+  ten hulls. In satin none does.
+- **Two hulls' pale lips still do, seen from lower.** [Below](#the-pale-lips-from-low).
+- **The ribs still read.** From above they stand off the plate by 18 to 48 % less on six hulls, the
+  Succentor's by the most. Side-on they lose 7 to 19 %, and stand out more than they did, since the
+  plate round them no longer glares ([ribs.py](gpu/ribs.py)).
+- **From above the hulls draw at 86 % of before,** as the software frames said.
+- **The Succentor's searchlight** is up in some frames and not in others. It was launching Trebles.
+
+Near-white pixels over luma 140 and over 200 of 255, before to satin, counted as
+[step 2](../step-2/README.md#on-the-gtx-1070) counted them:
+
+| Hull | 12 degrees | 18 degrees | 30 degrees |
+| --- | --- | --- | --- |
+| Succentor, over 140 | 9,586 to 1,291 | 12,295 to 658 | 12,575 to 240 |
+| Succentor, over 200 | 4,424 to 62 | 5,049 to 12 | 2,143 to 0 |
+| Dredge, over 140 | 10,741 to 2,294 | 11,057 to 2,380 | 9,242 to 1,056 |
+| Dredge, over 200 | 3,638 to 177 | 3,386 to 333 | 2,077 to 0 |
+| Thurible, over 140 | 3,681 to 94 | 3,020 to 145 | 4,245 to 192 |
+| Thurible, over 200 | 979 to 8 | 852 to 0 | 152 to 0 |
+
+Most of what is left over 200 is lamp: the Dredge's deck hatch and the Succentor's launch bars.
+
+### The pale lips from low
+
+![The Dredge from 15 degrees, the Succentor from 12 and the Dredge from above: as built, and in a trial with duller lips](gpu/lips.jpg)
+
+The rim light stands 17° up, and the camera goes down to 10°. So the count was taken again from 12
+degrees: `PITCH=12` before the run's `lamps-out` drives. There 53 of 504 views burned before, and
+two do in satin. Both are the pale edge, `horn_pale`, at its 0.62:
+
+- **The frame round the Dredge's hopper,** seen from 10 to 26 degrees forward of abeam.
+- **One lip on the Succentor's back,** seen from 10 to 24 degrees aft of it.
+
+A player can see it. At 250 m, as near as the camera goes, and with every lamp out, 592 pixels of the
+Dredge's frame stand over luma 200 from 15 degrees and 143 from 18, and 104 of the Succentor's lip.
+
+**A trial at 0.74, the shells' own number, burns nowhere:** in none of the same 504 views, and on
+neither hull at 250 m from 10 to 18 degrees. From above it takes a tenth off the lips' brightness, and
+they still read. The trial rewrote the number in each model as the page fetched it. It is not built:
+whether to move it is the owner's call.
+
+### The palettes, the motion and the relief
+
+![The Dredge, the Lure and the Verger in the standard palette, deuteranopia, protanopia and tritanopia](gpu/palettes.jpg)
+
+Left to right: the standard palette, deuteranopia, protanopia, tritanopia. Each hull is drawn twice,
+as the game draws it and as that eye sees it
+([contrast.py](../../issue-2280/step-1/promotion/contrast.py) holds the model).
+
+- **The palettes.** Lamps, lips and plates read apart in all three. On the Dredge the lightness of
+  each stays within 4 points of 100 of the standard palette's: plates 10, lips and lit plates 28,
+  lamps 61.
+- **Reduced motion.** Two shots 20 s apart with the snow off: held, no pixel moves by more than 2 of
+  255. With motion on, 11.31 % do.
+- **Each part of the relief shows.** Taken off alone, the ribs move 4.28 % of the pixels, the
+  scores 1.77 % and the pits 0.92 %. Two takes of the build differ by 0.00 %, a launched Treble's
+  corner left out of all of them.
+
+[promotion.sh](../../issue-2255/step-1/promotion/promotion.sh) takes this navy's.
+
 ## What it leaves
 
-- **The pale edge is the least dull cladding on a hull now,** at 0.62 beside 0.74. If the GTX 1070
-  draws white lips, that is the number to move.
+- **The pale edge is the least dull cladding on a hull now,** at 0.62 beside 0.74, and on the GTX 1070
+  it burns on two hulls [from low](#the-pale-lips-from-low). That is the number to move.
 - **The portraits cannot show it.** Their rig draws no surface duller than 0.5
   ([scene.html](../../../../tools/hull-renders/scene.html)), so only the steel moved, in three of the
   five.
@@ -148,6 +230,7 @@ node docs/screenshots/issue-2248/step-3/shine.mjs <before>/fleet <built>/fleet
 `STAGE=reactor` before `dev.sh` stands the Bio-reactor by the Bastion, for `capture.mjs <out-dir> reactor`.
 
 On the GTX 1070 [step 1's run](../step-1/gpu/run.sh) takes both trees. The count is its `lamps-out`
-drive, and the Bio-reactor its `reactor` drive. There is no timing to take: a finish adds no draw and no triangle.
+drive, the Bio-reactor its `reactor` drive, and the fourteen hulls and the picked frames' cameras its
+`satin` drive. There is no timing to take: a finish adds no draw and no triangle.
 
 Related: [the targets](../README.md) · [step 1](../step-1/README.md) · [step 2](../step-2/README.md)

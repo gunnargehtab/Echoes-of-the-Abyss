@@ -792,7 +792,7 @@ describe("Block 2b's numbers, as SPEC", () => {
   });
 
   it("prints a cut stone's table as the hulls that wear it carry it (#2272)", () => {
-    const from = doc.indexOf("### The Knights' cut — in development (#2272)");
+    const from = doc.indexOf("### The Knights' cut — SPEC (#2272)");
     const cut = doc.slice(from, doc.indexOf('\n### ', from + 1)).replace(/\s+/g, ' ');
     const said = cut.match(
       /`satin_table`: the crystal-glow hex .* at metalness ([\d.]+) and roughness ([\d.]+)\./

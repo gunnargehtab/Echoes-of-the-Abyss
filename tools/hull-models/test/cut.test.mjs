@@ -95,8 +95,8 @@ const shipped = readdirSync(MODELS)
  */
 const OTHERS = new RegExp(
   `^(${[
-    'array_|horn_seam_|emitter_|bow_prism$|transom$|drive_|stern_mark$|nav_',
-    'wing_lamp_|wing_seam_|deck_seam_|panel_seam_',
+    'array_|horn_seam_|emitter_|bow_prism$|stern_mark$|nav_(bow$|mark_)',
+    'drive_(prism$|ring$|seam$|duct$|hub$|vane_)|wing_lamp_|deck_seam_',
     'rail_|torpedo|muzzle|lance', // the Lance's spike, and the Reciter's needle
     'ring_|cradle_|resonator_ring|deck_ring', // the Responsory's rings
     'node_|seam_|listening_dome$|dome_crown$|pressure_rib_|hatch_|ballast_pod_',
@@ -224,12 +224,13 @@ test('every part is one closed solid that faces out, and port is starboard turne
     for (const part of parts) {
       assert.ok(isClosed(part), `${from}: ${part.name} is a shell`);
       assert.equal(windingFault(part), null, `${from}: ${part.name}`);
-      const twin = part.name.endsWith('_s')
-        ? parts.find(({ name }) => name === part.name.replace(/_s$/, '_p'))
-        : part.name.endsWith('_p')
-          ? null
-          : part;
-      if (twin) assert.deepEqual(corners(part, 1), corners(twin, -1), `${from}: ${part.name}`);
+      // A side's letter ends the name, or stands before a number: `wing_s`, `panel_seam_s0`. A part
+      // with neither is its own twin.
+      if (/_p\d*$/.test(part.name)) continue;
+      const port = part.name.replace(/_s(\d*)$/, '_p$1');
+      const twin = parts.find(({ name }) => name === port);
+      assert.ok(twin, `${from}: ${part.name} has no twin to port`);
+      assert.deepEqual(corners(part, 1), corners(twin, -1), `${from}: ${part.name}`);
     }
   };
   judge(hull().parts, 'the fixture');

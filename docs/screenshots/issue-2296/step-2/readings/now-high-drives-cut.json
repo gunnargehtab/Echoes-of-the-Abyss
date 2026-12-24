@@ -1,0 +1,65 @@
+{
+  "quality": "high",
+  "state": "off",
+  "yaw": 0,
+  "pitch": 55,
+  "rows": [
+    {
+      "name": "Freighter",
+      "restSig": 30,
+      "sig": 2.8,
+      "glow": 0.143,
+      "gear": {
+        "pixels": 5927,
+        "brightTenth": 48
+      },
+      "numbers": {
+        "pixels": 398,
+        "brightTenth": 55
+      },
+      "lamps": {
+        "pixels": 2041,
+        "middle": 84
+      },
+      "over": false
+    },
+    {
+      "name": "Derrick",
+      "restSig": 58,
+      "sig": 3.9,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 13762,
+        "brightTenth": 46
+      },
+      "numbers": {
+        "pixels": 303,
+        "brightTenth": 50
+      },
+      "lamps": {
+        "pixels": 1955,
+        "middle": 60
+      },
+      "over": false
+    },
+    {
+      "name": "Bulwark",
+      "restSig": 70,
+      "sig": 4,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 9424,
+        "brightTenth": 43
+      },
+      "numbers": {
+        "pixels": 297,
+        "brightTenth": 53
+      },
+      "lamps": {
+        "pixels": 5984,
+        "middle": 63
+      },
+      "over": false
+    }
+  ]
+}

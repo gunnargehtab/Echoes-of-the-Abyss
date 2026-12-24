@@ -71,6 +71,15 @@ export const HINT_LINE_HEIGHT = 20;
  */
 const PANEL_GAP = 8;
 
+/**
+ * The most rows a bare refusal or prompt wraps onto, its own included
+ * (docs/ui-ux.md §2, #2219). Four hold every reason a mission authors at 200%
+ * on 1,280 px, beside a readout saying `· UNDER` and a mission log. At the
+ * widest pitch of the four data faces, 15, they stand 65 over the console,
+ * under the 66 the orders panel's cap leaves (`PANEL_CAP_UNITS`).
+ */
+export const HINT_ROWS_MAX = 4;
+
 /** Between a floating panel's foot and the hint line. */
 const HINT_BREATH = 4;
 

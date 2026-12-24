@@ -5,7 +5,8 @@
  * What it must hold: forty hulls of one kind cost one call a material, where
  * drawn one by one they cost forty; every slot lands exactly where its root's
  * meshes say it is, which is where the lamp halo and the lamp reading look;
- * each hull's lamps keep their own gate-3 factor; a batch's range stays dense
+ * each hull's lamps keep their own gate-3 factor, and the paint they light takes
+ * the same one (#2309); a batch's range stays dense
  * as hulls leave and its bounds follow them; and one hull's lamps can be
  * marked in the stencil without its siblings'.
  *
@@ -37,6 +38,9 @@ async function template(key) {
 }
 
 const BEACON = { unit: UnitKind.Beacon, faction: Faction.Bathyarch };
+
+/** A part that draws a lamp, as gate 3 tells one: its emission has a colour. */
+const isLamp = (part) => part.material.emissive.getHex() !== 0;
 
 /** `count` instances in a row along x, attached and placed as the view does. */
 function fleet(batches, built, count) {
@@ -132,9 +136,7 @@ describe('own models drawn instanced (#1079)', () => {
     assert.ok(built.emissives.length > 0);
     assert.equal(quiet.emissives, loud.emissives, 'one set of lamps for the kind');
 
-    const lamps = batches.group.children.filter((part) =>
-      part.geometry.hasAttribute('instanceGlow')
-    );
+    const lamps = batches.group.children.filter(isLamp);
     assert.ok(lamps.length > 0, 'a lamp part carries the attribute');
     for (const part of lamps) {
       const glow = part.geometry.getAttribute('instanceGlow');
@@ -147,14 +149,40 @@ describe('own models drawn instanced (#1079)', () => {
       assert.ok(readsInstanceGlow(material), 'the lamp shader reads it');
       assert.ok(keepsGlowOutsideToneMapping(material), 'and still adds its glow after the curve');
     }
-    const cladding = batches.group.children.filter(
-      (part) => !part.geometry.hasAttribute('instanceGlow')
-    );
-    assert.ok(cladding.length > 0);
-    for (const part of cladding) {
-      assert.equal(part.geometry, meshesOf(quiet)[batches.group.children.indexOf(part)].geometry);
-    }
     batches.dispose();
+  });
+
+  it('hands the paint its lamps light their factor, off the one buffer, and no other cladding (#2309)', async () => {
+    for (const [key, painted] of [
+      [BEACON, ['hazard_amber', 'hull_black', 'iron_grey', 'oxide_rust']],
+      [{ unit: UnitKind.Corvette, faction: Faction.Directorate }, []],
+      [{ unit: UnitKind.Corvette, faction: Faction.Pelagia }, []],
+      [{ unit: UnitKind.Corvette, faction: Faction.Hadron }, []],
+    ]) {
+      const batches = new RosterBatches();
+      const [quiet] = fleet(batches, await template(key), 2);
+      applyLiveGlow(quiet, 5, 30);
+      batches.place(quiet);
+      const parts = batches.group.children;
+      const [buffer, ...more] = new Set(
+        parts.filter(isLamp).map((part) => part.geometry.getAttribute('instanceGlow'))
+      );
+      assert.deepEqual(more, [], "a second buffer to upload for one hull's change");
+      const cladding = parts.filter((part) => !isLamp(part));
+      assert.ok(cladding.length > 0);
+      const lit = cladding.filter((part) => part.geometry.hasAttribute('instanceGlow'));
+      assert.deepEqual(lit.map((part) => part.material.name).sort(), painted, slugFor(key));
+      for (const part of lit) {
+        assert.equal(part.geometry.getAttribute('instanceGlow'), buffer, 'a buffer of its own');
+        assert.ok(readsInstanceGlow(part.material), 'carried and never read');
+      }
+      // The rest draws the template's own buffers, and its program asks for no factor.
+      for (const part of cladding.filter((p) => !lit.includes(p))) {
+        assert.equal(part.geometry, meshesOf(quiet)[parts.indexOf(part)].geometry);
+        assert.equal(readsInstanceGlow(part.material), false, 'read and never carried');
+      }
+      batches.dispose();
+    }
   });
 
   it('keeps the drawn range dense as hulls leave, and lets an empty kind go', async () => {
@@ -216,7 +244,10 @@ describe('own models drawn instanced (#1079)', () => {
     assert.equal(solo.length, parts, 'the one hull draws from a batch of its own');
     assert.ok(solo.every((part) => part.count === 1));
     assert.ok(batches.group.children.slice(0, parts).every((part) => part.count === 2));
-    const soloLamps = solo.filter((p) => p.geometry.hasAttribute('instanceGlow'));
+    const soloLamps = solo.filter(isLamp);
+    assert.ok(
+      soloLamps.length > 0 && soloLamps.every((p) => p.geometry.hasAttribute('instanceGlow'))
+    );
     for (const part of soloLamps) {
       assert.ok(part.material.stencilWrite, 'its own lamps are');
       assert.ok(!shared.includes(part.material));

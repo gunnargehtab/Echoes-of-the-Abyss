@@ -338,6 +338,7 @@ import {
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  HINT_ROWS_MAX,
   READOUT_MIN_WIDTH,
   READOUT_RISE,
   READOUT_X,
@@ -2346,6 +2347,8 @@ export class EchoRenderer {
    * refusal or an armed key's prompt (docs/ui-ux.md §2, #2182).
    */
   private hintCapsule: { x: number; y: number; w: number; h: number } | null = null;
+  /** Whether the bare hint wrapped onto rows above its own this frame (docs/ui-ux.md §2, #2219). */
+  private hintWrapped = false;
   /** The scope's two range-ring numbers, 900 m then 2,400 m (#1096). */
   private scopeRingLabels: Text[] = [];
 
@@ -13180,6 +13183,8 @@ export class EchoRenderer {
     const y1 = midY + half + CAPSULE_GAP;
     if (x1 > this.hudWidth()) return null;
     if (this.hintCapsule !== null && x1 > this.hintCapsule.x) return null;
+    // A wrapped hint's upper rows start where the dash does.
+    if (this.hintWrapped) return null;
     // By each panel's own box, never by a column: the mission log is there only
     // once a line is spoken, and at 900 px and under it takes the window's whole
     // width (App.css).
@@ -14426,7 +14431,7 @@ export class EchoRenderer {
    * sits in — a hint running off the screen edge reads as a broken HUD rather
    * than as a long hint, and the clause that would be cut is always the least
    * load-bearing one. A refusal carries no separators, so it is never what
-   * gets shortened.
+   * gets shortened: one longer than its row wraps (`wrapHint`, #2219).
    *
    * While it carries a refusal or an armed key's prompt it stands in a
    * capsule of its own, centred over the console and lit faintly in asks
@@ -14441,6 +14446,7 @@ export class EchoRenderer {
     const { text, passing } = this.hintEntry();
     label.text = text;
     this.hintCapsule = null;
+    this.hintWrapped = false;
     // Every line in the capsule is in the asks ink, as the frames draw it, a
     // refusal's too (docs/ui-ux.md §2, the owner, 21 December 2026); a bare
     // line keeps the label's.
@@ -14516,8 +14522,71 @@ export class EchoRenderer {
         hintX = Math.max(hintX, this.readoutCapsule.x + this.readoutCapsule.w + 12);
       }
     }
-    trim(rowEnd(consoleTop - HINT_LINE_HEIGHT, hintX) - hintX);
-    label.position.set(hintX, consoleTop - HINT_LINE_HEIGHT);
+    const rowTop = consoleTop - HINT_LINE_HEIGHT;
+    const room = rowEnd(rowTop, hintX) - hintX;
+    trim(room);
+    let y = rowTop;
+    // Only what a press or an armed key put there: it is brief, where a line
+    // that stands all match would hold the water above its row all match.
+    if (passing && label.width > room) {
+      const rows = this.wrapHint(label.text, hintX, rowTop, room);
+      if (rows !== null) {
+        label.text = rows.text;
+        y = rows.y;
+        this.hintWrapped = true;
+      }
+    }
+    label.position.set(hintX, y);
+  }
+
+  /**
+   * A bare hint longer than its row, broken at its words onto the rows above
+   * it, or null where they cannot hold it (docs/ui-ux.md §2, #2219).
+   *
+   * The last row is the hint's own, so the block grows upward, and stops under
+   * the orders panel's cap (`HINT_ROWS_MAX`). The mission log's foot stands on
+   * the hint's own row, so an upper row ends short of it by its measured box, as
+   * the legend's words do.
+   */
+  private wrapHint(
+    text: string,
+    x: number,
+    rowTop: number,
+    lastRoom: number
+  ): { text: string; y: number } | null {
+    const { style } = this.selectionLabel;
+    const pitch = CanvasTextMetrics.measureText(text, style).lineHeight;
+    const roomAt = (top: number): number => {
+      let end = this.hudWidth() - 12;
+      for (const panel of [...this.panelRects, ...this.hintRowPanels]) {
+        const y0 = panel.y / this.uiScale;
+        const y1 = y0 + panel.height / this.uiScale;
+        const right = (panel.x + panel.width) / this.uiScale;
+        if (y1 > top && y0 < top + pitch && right > x) {
+          end = Math.min(end, panel.x / this.uiScale - 12);
+        }
+      }
+      return end - x;
+    };
+    const words = text.split(' ');
+    for (let count = 2; count <= HINT_ROWS_MAX; count++) {
+      const top = rowTop - (count - 1) * pitch;
+      const rows: string[] = [];
+      let next = 0;
+      for (let row = 0; row < count; row++) {
+        const room = row === count - 1 ? lastRoom : roomAt(top + row * pitch);
+        let line = '';
+        while (next < words.length) {
+          const longer = line === '' ? words[next]! : `${line} ${words[next]!}`;
+          if (CanvasTextMetrics.measureText(longer, style).width > room) break;
+          line = longer;
+          next++;
+        }
+        rows.push(line);
+      }
+      if (next === words.length && !rows.includes('')) return { text: rows.join('\n'), y: top };
+    }
+    return null;
   }
 
   /**

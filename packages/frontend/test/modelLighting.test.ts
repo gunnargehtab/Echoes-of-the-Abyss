@@ -16,7 +16,7 @@ import {
   ShaderLib,
   ShaderMaterial,
 } from 'three';
-import { DEPTH, MODEL_LIGHTING } from '@echoes/shared';
+import { DEPTH, MODEL_LIGHTING, STRUCTURE_STATS, TRIM_SHEET, UNIT_STATS } from '@echoes/shared';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
@@ -24,11 +24,15 @@ import {
   GLOW_AFTER_TONE_MAPPING,
   INSTANCE_GLOW_VERTEX,
   installInstanceGlow,
+  installLampLitPaint,
   keepGlowOutsideToneMapping,
   keepsGlowOutsideToneMapping,
+  paintShare,
   readsInstanceGlow,
   waterEnvironmentSource,
 } from '../src/game/modelLighting.ts';
+import { paintFloor } from '../src/game/coats.ts';
+import { glowFactor } from '../src/game/glow.ts';
 import { waterColorAt } from '../src/game/water.ts';
 import type { WorldLook } from '../src/game/tutorialLook.ts';
 
@@ -261,5 +265,106 @@ describe("each instance's own glow on a shared lamp: gate 3 (#1079)", () => {
     installInstanceGlow(material);
     assert.equal(readsInstanceGlow(material), true, 'after it');
     assert.equal(readsInstanceGlow(material.clone()), false, 'a clone of it');
+  });
+});
+
+describe("a hull's own paint, lit by its own lamps (#2309)", () => {
+  const FLOOR = paintFloor(TRIM_SHEET.COATS.bathyarch!);
+  /** The expression the program evaluates, evaluated: GLSL's arithmetic here is JavaScript's. */
+  const shareAt = new Function('vInstanceGlow', 'min', `return ${paintShare(FLOOR)};`) as (
+    glow: number,
+    min: typeof Math.min
+  ) => number;
+
+  it('is whole at rest and louder, and under that falls with the lamps to its floor, on every hull and yard at every loudness', () => {
+    for (const { name, sigIdle } of [
+      ...Object.values(UNIT_STATS),
+      ...Object.values(STRUCTURE_STATS),
+    ]) {
+      let before = 0;
+      for (let sig = 0; sig <= 100; sig += 0.25) {
+        const glow = glowFactor(sig, sigIdle);
+        const share = shareAt(glow, Math.min);
+        const what = `${name} at SIG ${sig}`;
+        assert.ok(share >= before, `${what}: more paint for less noise`);
+        if (sig >= sigIdle) assert.equal(share, 1, `${what}: not the paint it rests in`);
+        else assert.ok(share < 1 && share >= FLOOR, `${what}: ${share}`);
+        // What a lamp loses is what the paint loses of the light that was the lamps'.
+        assert.ok(Math.abs(share - (FLOOR + (1 - FLOOR) * Math.min(1, glow))) < 1e-6, what);
+        before = share;
+      }
+    }
+  });
+
+  /** The standard program with the paint lit, its text and its uniforms. */
+  const lit = (figures?: readonly [number, number, number]) => {
+    const material = new MeshStandardMaterial();
+    const earlier = mock.fn();
+    material.onBeforeCompile = earlier;
+    installLampLitPaint(material, FLOOR, figures);
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.standard.vertexShader,
+      fragmentShader: ShaderLib.standard.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, null as never);
+    assert.equal(earlier.mock.callCount(), 1, 'chained onto the earlier patch');
+    return { material, ...shader };
+  };
+  const PAINT = [0.3, 0.22, 0.03] as const;
+
+  it('dims the colour before a light reads it, whole on gear and by a number’s paint on a plate, and never the emission', () => {
+    const [gear, plate] = [lit(), lit(PAINT)];
+    for (const [{ material, vertexShader, fragmentShader }, dim] of [
+      [gear, `diffuseColor.rgb *= ${paintShare(FLOOR)};`],
+      [plate, 'diffuseColor.rgb = max( diffuseColor.rgb - diffuseColor.a * uFigurePaint'],
+    ] as const) {
+      assert.ok(vertexShader.includes(INSTANCE_GLOW_VERTEX));
+      const at = (text: string) => fragmentShader.indexOf(text);
+      assert.ok(at('varying float vInstanceGlow') >= 0);
+      assert.ok(at('#include <map_fragment>') < at(dim), 'after the coats are read');
+      assert.ok(at(dim) < at('#include <lights_physical_fragment>'), 'before the lights read it');
+      // Surface light: no lamp is made of it.
+      assert.doesNotMatch(fragmentShader, /totalEmissiveRadiance \*= vInstanceGlow/);
+      assert.ok(readsInstanceGlow(material));
+    }
+    assert.deepEqual(plate.uniforms.uFigurePaint, { value: PAINT });
+    assert.match(plate.fragmentShader, /uniform vec3 uFigurePaint;/);
+    assert.match(plate.fragmentShader, /diffuseColor\.a = 1\.0;/, 'the mask is no transparency');
+    const keys = [new MeshStandardMaterial(), gear.material, plate.material].map((m) =>
+      m.customProgramCacheKey()
+    );
+    assert.equal(new Set(keys).size, 3, 'two of them share a program');
+  });
+
+  it('dims a number far off as it does close by, where a pixel averages it with its plate', () => {
+    const [, text] = /diffuseColor\.rgb = (max\([^;]*);/.exec(lit(PAINT).fragmentShader)!;
+    const dim = new Function(
+      ...['colour', 'alpha', 'paint', 'vInstanceGlow', 'min', 'max'],
+      `return ${text!
+        .replace('diffuseColor.rgb', 'colour')
+        .replace('diffuseColor.a', 'alpha')
+        .replace('uFigurePaint', 'paint')};`
+    ) as (...args: unknown[]) => number;
+    const dimmed = (colour: number, alpha: number, glow: number) =>
+      dim(colour, alpha, PAINT[0], glow, Math.min, Math.max);
+    const plate = 0.07;
+    for (const glow of [0.05, 0.4, 1, 6])
+      for (const [holds, kept] of [
+        [1, 1],
+        [0.5, 0.8],
+      ] as const) {
+        const alpha = holds * kept;
+        const figure = alpha * PAINT[0] + kept * (1 - holds) * plate;
+        const share = shareAt(glow, Math.min);
+        // Close by: the paint at its share, and what shows through it as it was.
+        const close = dimmed(figure, alpha, glow);
+        const want = alpha * PAINT[0] * share + kept * (1 - holds) * plate;
+        assert.ok(Math.abs(close - want) < 1e-6, `${close}, not ${want}`);
+        assert.ok(Math.abs(dimmed(plate, 0, glow) - plate) < 1e-12, 'a plate dims with it');
+        // Far off: one texel of a mip, half figure and half plate.
+        const far = dimmed((figure + plate) / 2, alpha / 2, glow);
+        assert.ok(Math.abs(far - (close + plate) / 2) < 1e-6, 'the mip dims by another rule');
+      }
   });
 });

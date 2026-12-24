@@ -1139,8 +1139,9 @@ export const TRIM_SHEET = {
    *
    * Fresh paint is held under a lamp at rest, since a lamp is a loudness: at 0.30 a silent
    * Harvester's paint matched its own dimmed lamps, and it read as a ship that had not gone dark.
-   * At 0.24 a hull that rests well over SIG 22 still dims its lamps below its paint. Whether it may
-   * is the owner's call, put with this step.
+   * At 0.24 a louder hull gone silent still did, so a hull's lamps light its paint now and it dims
+   * with them (#2309, the owner's call of 24 December 2026). It stops at PANEL's LEVEL over PAINT,
+   * 0.3 (coats.ts `paintFloor`), so moving either also moves how dark a silent hull's paint goes.
    */
   COATS: {
     bathyarch: {

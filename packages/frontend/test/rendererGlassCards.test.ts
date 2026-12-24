@@ -43,13 +43,17 @@ import {
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
+  HINT_ROW_UNITS,
   MISSION_LOG_RIGHT,
   MISSION_LOG_WIDTH,
+  PANEL_CAP_UNITS,
   READOUT_MIN_WIDTH,
+  RIBBON_TOP,
+  RIBBON_UNITS,
 } from '../src/game/uiScale.ts';
 import { Match } from '../../backend/src/sim/match.ts';
 import { missionMapById } from '../../backend/src/sim/maps/index.ts';
-import { missionById } from '../../backend/src/sim/missions/index.ts';
+import { MISSIONS, missionById } from '../../backend/src/sim/missions/index.ts';
 import { FACTION_PALETTE, sigColor, UI } from '../src/game/palette.ts';
 import { CHROME, contrast, DRESS, HUD_DRESS, laid } from '../src/game/hudDress.ts';
 import { kitFor, type DressKit } from '../src/game/hudDressKit.ts';
@@ -534,6 +538,128 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     } finally {
       placing.teardown();
     }
+  });
+
+  /**
+   * docs/ui-ux.md §2 (#2219): a refusal is never shortened, and it ends on the
+   * screen. Over every reason a mission greys a key with, in each navy's dress,
+   * at 1,280 px and each UI scale, with the mission log up and without it, beside
+   * the readout at the widest it stands at rest, `· UNDER`, and with no log beside
+   * the longest preview Alt shows. That preview and a log together leave some
+   * refusals no room at 150% and over, which §2 says. The runner sets every face at one width;
+   * `HINT_ROWS_MAX` was read off the real ones in Chromium.
+   */
+  it('ends every mission refusal on the screen, at every scale on 1,280 px', async () => {
+    const reasons = [
+      ...new Set(MISSIONS.flatMap((mission) => mission.locks.map((lock) => lock.reason))),
+    ];
+    assert.ok(reasons.length >= 30, `the premise: ${reasons.length} reasons`);
+    type Chart = {
+      selectionLabel: Text;
+      hintCapsule: object | null;
+      readoutCapsule: { x: number; y: number; w: number; h: number };
+      ribbonReadout: Text;
+      shallowsLegend: Text[];
+      previewPing: boolean;
+      pointerOverWater: boolean;
+      clickPreview(): unknown;
+      drawHintLine(): void;
+      drawShallowsLegend(): void;
+      refuse(reason: string): void;
+    };
+    let wrapped = 0;
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await selected(faction, { depth: 1900 });
+      const chart = world.chart as unknown as Chart;
+      assert.match(chart.ribbonReadout.text, /UNDER$/, 'the premise: the widest at rest');
+      const label = chart.selectionLabel;
+      const height = 1376;
+      mock.method(chart, 'clickPreview', () => ({
+        depthM: 2600,
+        seconds: 0,
+        dives: false,
+        breaksSilence: true,
+        level: false,
+        crushes: true,
+        follows: false,
+        stopsShort: false,
+      }));
+      chart.pointerOverWater = true;
+      try {
+        world.app.resize(1280, height);
+        for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
+          world.chart.setUiScale(scale);
+          const consoleTop = height / scale - CONSOLE_HEIGHT;
+          // App.css: the log is `32vw` wide here at the most, its navy's band
+          // outside that, 18% of the height, and its foot is on the hint row.
+          const logH = (0.18 * height) / scale;
+          const logW = Math.min(MISSION_LOG_WIDTH, (0.32 * 1280) / scale) + 24;
+          const log = {
+            x: 1280 / scale - MISSION_LOG_RIGHT - logW,
+            y: height / scale - HINT_ROW_UNITS - logH,
+            w: logW,
+            h: logH,
+          };
+          // The orders panel at its cap, which stands whether the log does or not.
+          const orders = { x: RIBBON_UNITS, y: RIBBON_TOP, w: 288, h: 0 };
+          orders.h = height / scale - PANEL_CAP_UNITS;
+          const px = (b: typeof log) => ({
+            x: b.x * scale,
+            y: b.y * scale,
+            width: b.w * scale,
+            height: b.h * scale,
+          });
+          for (const [up, preview] of [
+            [false, false],
+            [true, false],
+            [false, true],
+          ] as const) {
+            world.chart.setPanelRects([orders, ...(up ? [log] : [])].map(px));
+            chart.previewPing = preview;
+            world.frame(1);
+            assert.match(chart.ribbonReadout.text, preview ? /SILENCE · CRUSH$/ : /UNDER$/);
+            for (const reason of reasons) {
+              // The two passes a refusal moves, over the frame already drawn.
+              chart.refuse(reason);
+              chart.drawHintLine();
+              chart.drawShallowsLegend();
+              const beside = `${up ? 'a' : 'no'} log, ${chart.ribbonReadout.text}`;
+              const at = `${faction} at ${scale}, ${beside}: ${reason}`;
+              assert.equal(label.text.split('\n').join(' '), reason, `${at}: whole`);
+              assert.ok(label.x + label.width <= 1280 / scale, `${at}: off the screen`);
+              if (!label.text.includes('\n')) continue;
+              wrapped += 1;
+              assert.equal(chart.hintCapsule, null, `${at}: bare`);
+              assert.ok(label.y + label.height <= consoleTop, `${at}: over the console`);
+              const readout = chart.readoutCapsule;
+              assert.ok(label.x >= readout.x + readout.w, `${at}: on the readout`);
+              assert.ok(label.y >= orders.y + orders.h, `${at}: under the orders panel`);
+              // The legend beside the readout stands where the upper rows do.
+              assert.ok(!chart.shallowsLegend.some((line) => line.visible), `${at}: the legend`);
+              const { lineHeight } = CanvasTextMetrics.measureText(label.text, label.style);
+              label.text.split('\n').forEach((row, i) => {
+                const { width } = CanvasTextMetrics.measureText(row, label.style);
+                const top = label.y + i * lineHeight;
+                const clear =
+                  !up ||
+                  label.x + width <= log.x ||
+                  top >= log.y + log.h ||
+                  top + lineHeight <= log.y;
+                assert.ok(clear, `${at}: "${row}" is under the log`);
+              });
+            }
+          }
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+    assert.ok(wrapped > 0, 'the premise: some refusal is longer than its row');
   });
 
   /**

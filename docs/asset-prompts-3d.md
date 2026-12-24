@@ -482,7 +482,7 @@ finish stands in its polished twin's row
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539), the Consortium's `hazard_amber` (0.510), the Knights' `satin_table` (0.469, [in development](#the-knights-cut--in-development-2272)), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539), the Consortium's `hazard_amber` (0.510), the Knights' `satin_table` (0.469), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -591,7 +591,7 @@ twin's row:
 | 0.57 | The Consortium's `hull_black` (0.519) |
 | 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
-| 0.69 | The Knights' `satin_table` (0.619), a cut stone's table ([in development](#the-knights-cut--in-development-2272)) |
+| 0.69 | The Knights' `satin_table` (0.619), a cut stone's table ([the cut](#the-knights-cut--spec-2272)) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
 
@@ -628,8 +628,8 @@ lamp switched off all twenty hulls still burned, in 168 of the 240 views
 means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
 
 The hulls wear five finishes of their own now (`tools/hull-models/factions/hadron.mjs`).
-Each carries its polished twin's hex, so it wears the same share of the ink. A sixth, on a cut
-stone's table, is [in development](#the-knights-cut--in-development-2272):
+Each carries its polished twin's hex, so it wears the same share of the ink. A sixth lies on a cut
+stone's table ([The Knights' cut](#the-knights-cut--spec-2272)):
 
 | On a hull | Metalness, roughness | Its twin, on a structure |
 | --- | --- | --- |
@@ -685,13 +685,15 @@ What the acceptance settled:
 The eight structures keep the polished finishes until
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) matches them to their hulls.
 
-### The Knights' cut — in development (#2272)
+### The Knights' cut — SPEC (#2272)
 
-*In development
-([#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272)). The shape is the
-one the owner picked on 23 December 2026 from three mock-ups of the Clarion
-([issue-2255](screenshots/issue-2255/README.md), [step 2](screenshots/issue-2255/step-2/README.md)).
-No frame of it is accepted, and every number is TUNABLE.*
+*SPEC, for all eleven flat-backed hulls: the owner accepted it on 24 December 2026, on the
+GTX 1070's frames of the Clarion
+([step 2](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070)). It is the shape they picked
+the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the ten hulls after it added, the
+[five that fight](#what-the-fighting-hulls-added--tunable-2273) and the
+[five that support them](#what-the-support-hulls-added--tunable-2274), is TUNABLE until frames of
+them are accepted, and so is any number a hull passes for itself.*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
 ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
@@ -701,47 +703,28 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
   tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
   the back, and whatever stands on the hull asks it how high the skin is.
-- **Not built yet:** an edge that runs past the tip; a `seated` wing; a body that is a loft
-  or a set of spars.
+- **Not built:** a `seated` wing, since a ground wing lies about its plane, and a strip along a
+  trailing edge. A builder refuses each.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
   ([A navy's surface](art-direction.md#a-navys-surface)). A builder refuses one between 22° and
-  26.5° on a blade, a wing, a fin or a tip lens, but for a blade's last run to a point. A set
-  stone's creases are one angle their whole length, and are refused within half a degree of 25°.
+  26.5° on a blade, a wing, a fin or a tip lens, but for a blade's last run to a point.
 - **The long crystal is stones in a channel** of shadow indigo bedded in the back, set where the
   inlay ran. Each setting stands the same distance past its stone's points and the settings
   touch at theirs. A setting is level out to its rim, so the rim shows lit round the stone.
 - **A stone has a table.** A low girdle, two side facets at 60° and four point facets, at 47°
-  to 50° on the Clarion and 34° to 43° on a slimmer stone, and on top a flat slab in
-  `satin_table`: the crystal-glow hex as cladding, at metalness 0.1 and roughness 0.78. It
-  emits nothing. It is a sixth finish on a hull that carried five.
+  to 50° on the Clarion, and on top a flat slab in `satin_table`: the crystal-glow hex as
+  cladding, at metalness 0.1 and roughness 0.78. It emits nothing. It is a sixth finish on a hull
+  that carried five.
 - **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
   canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
-  tip's ends. One along the leading edge is a sheath over the grind, in its own finish. It ends
-  in the wing's knife edge, and the alloy under it stops 5 cm short of that edge.
-- **A wing is rooted under the skin.** Handed the back (`on`), `wings` carries the root in
-  along the wing's own edges until the hull covers its whole end, and refuses a wing no root
-  covers. The Clarion's roots were buried as drawn.
+  tip's ends.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
-- **A lamp keeps its place, and the hull comes to it.** A lamp on a ground wing lies on a level
-  seat in the finish the hull names (`lamp.seat`), its top where the plate's top was. A
-  wing that stands through the seat is refused. `lampSeat` lays the same under a lamp on the
-  back, where a channel cannot reach.
-- **A seam across a ground wing is a band** round the wing's section (`wingSeams`), since a
-  box laid on one face stands off the next.
-- **A tine is a hipped roof** (`forkedBow` with `ground`). It has no root along the keel, so
-  one face rises from each of its three edges at one slope, and the ridge between the inner
-  and the outer face turns `wing.bevel`. Its edges lie on the chine's level, and its two
-  strips are sheaths.
-- **A flat transom is the body's end section** (`transom` with `on`), a frame a hand proud of
-  the hull, where a box stood a metre over the chine. The Herald and the Lance end in one.
-- **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
-  `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off
-  that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m
-  round its stone. The Herald, 65 m, does too. Shares and angles do not scale.
+- **A lamp keeps its place, and the hull comes to it.** The Clarion's channel rises to a level
+  seat under the stern mark.
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
   lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
   sweep, the fin and the keel; the Clarion's fin passes its own, a lean of 0.40 and a tip chord
@@ -762,13 +745,75 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
-| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0 |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
+| A leading-edge sheath off the wing, inboard and at the edge (TUNABLE, #2273) | `lead.proud`, `edge` | 0.05, 0 |
+| How far over 25° a stone's every crease turns (TUNABLE, #2273) | `steadyDeg` | 0.5° |
 
-**Who wears it.** The Clarion, the pilot, and the Lance, the Versicle, the Herald and the
-Reciter. The other six take what is the navy's in
-[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
+**Who wears it.** All eleven that were flat-backed: the Clarion, the pilot; the Lance, the Reciter,
+the Responsory, the Herald and the Versicle since
+[#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273); and the Verger, the
+Cantus, the Antiphon, the Offertory and the Chorister since
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
+
+#### What the fighting hulls added — TUNABLE (#2273)
+
+- **Each hull has a section and stones of its own,** so five hulls are not five Clarions: four
+  equal stones on the Lance, a row that shortens toward the Reciter's needle, one broken off at
+  the Responsory's rings, two long ones behind the Herald's fork, and three that lengthen toward
+  the Versicle's point. The Reciter's back is flatter and the Responsory's flank steeper than the
+  Clarion's, since what stands on each could not move. A loft hands over its stations as a table.
+- **The back carries the hull's light.** The key light comes from above, from astern and from the
+  usual camera's far side, so a near facet darkens as it steepens. A flank that fills the hull's
+  side reads as a dark wall between pale wings. So a steep flank stays narrow, under a wide roof at
+  the navy's 15°. The Responsory's stands at 70° on a quarter of its half-beam, and its chine is no
+  knife.
+- **A stone shows every facet.** Each of its creases has to turn 25.5° or more: under the client's
+  line two facets join, and the stone reads as one smooth bar. So a slim stone has short points,
+  and its point facets lie at 33° to 44°.
+- **An edge along the leading edge is a sheath** over the grind, in its own finish. It ends in the
+  wing's knife edge, and the alloy under it stops 5 cm short of that edge.
+- **A wing is rooted under the skin.** Handed the back (`on`), `wings` carries the root in along
+  the wing's own edges until the hull covers its whole end, and refuses a wing no root covers. A
+  root the skin covers by millimetres shows its pale edge through it, so a hull may name one
+  further in (`root`), as the Reciter does. The Clarion's roots were buried as drawn.
+- **A wing whose two edges never meet** names the point its lines run to (`ground.apex`). The
+  Responsory's canard runs to its fore tip, so all three of its free edges are knives.
+- **A lamp on a ground wing lies on a level seat** in the finish the hull names (`lamp.seat`), its
+  top where the plate's top was. A wing that stands through the seat is refused. `lampSeat` lays
+  the same under a lamp on the back, where a channel cannot reach.
+- **A seam across a cut hull is a band,** round a wing's section (`wingSeams`) or over a back's
+  shoulder (`backSeams`), since a box laid on one face stands off the next.
+- **A tine is a hipped roof** (`forkedBow` with `ground`). It has no root along the keel, so one
+  face rises from each of its three edges at one slope, and the ridge between the inner and the
+  outer face turns `wing.bevel`. Its edges lie on the chine's level, and its two strips are
+  sheaths.
+- **A flat transom is the body's end section** (`transom` with `on`), a frame a hand proud of the
+  hull, where a box stood a metre over the chine. The Herald and the Lance end in one.
+- **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
+  `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off that
+  keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m round its
+  stone. The Herald, 65 m, does too. Shares and angles do not scale.
+
+#### What the support hulls added — TUNABLE (#2274)
+
+- **The stones stand where the back is free.** The Verger's three lie one to a bay its frames divide
+  the hold into. The Antiphon's three run ahead of its landing deck and the Offertory's four along
+  its grip, astern of the flight deck. The Cantus sets none, since its back is the node's.
+- **A hold is a back too** (`ground` with `hold`). Over its flank wall lie a short steep facet and a
+  wide shallow one, and under it a bilge facet falls to a flat belly where a blade has its V. It is
+  the Verger's, and what hugs it follows its section, as the frames do (`pressureRibs` with `on`).
+- **A low back may pass under a deck.** The Antiphon's and the Offertory's roofs lie at 8°, so their
+  two facets meet in a join under the channel and draw no line on the crown.
+- **A channel on a deck** lies on a level plate (`plateBack`), and a lamp that was drawn as a pressed
+  spar is closed at its ends and keeps its shape (`closedSpar`).
+- **A tip stone may run past the tip.** Its spur is cut on the wing's own section, as the Cantus's is.
+- **A segment of crystal is one great stone** (`greatStone`): a girdle, eight facets up to a flat
+  top, and a table let into it. It is the Chorister's dome. The rule on facets holds from the girdle
+  up, since only a camera under the hull sees the rest.
+- **A rail at its lamps' height wants the back brought up to it,** or it stands as a dark wall. The
+  Cantus's back swells under its seams (`swell`): the wall is 1.03 m at most, for 1.86.
+- **A spine over more than one body is a level rail** (`spineRail`), bedded in whatever lies under it.
+  It is the Chorister's, and holds its three lamps where they were.
 
 ### The Commune's hull finish — SPEC (#2280)
 
@@ -910,11 +955,16 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   camera's home pitch, and no lamp stands on one (`coats.test.mjs`). It is cut into the plate it
   stands on, so it adds no part and no draw. A yard's is on top alone, where a player sees it.
 - **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
-  hue, so it is held under a lamp at rest. It does not dim when a ship goes silent, and a lamp
-  does, by how loud the ship is at rest. A silent Harvester's lamps, filmed on the mock-up, stay over
-  its paint. A silent Derrick's go under it: its floods read 68 of 255 beside paint at 97, where they
-  read level with its steel before. By the glow curve the turn comes at about SIG 22 at rest, which
-  eight of the twenty hulls are at or under.
+  hue, so it is held under a lamp at rest.
+- **The paint dims with the lamps** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309):
+  the owner's call of 24 December 2026). A silent hull's lamps dim by how loud it is at rest. Paint
+  that did not dim outshone them at High on the twelve of the twenty hulls that rest over SIG 22, and
+  at Low on eleven of those. So a hull's own lamps light its paint, the gear and the numbers alike. At
+  rest and at anything louder it is whole. Under that it falls with them, down to what the black plate
+  has, and a number all but goes out. A silent Harvester keeps 0.57 of its paint's light and a silent
+  Derrick a third. The rule reads how loud the hull is and not which order it has, so a hull with its
+  drive cut or in a Spore Veil, whose lamps are down too, does the same, and so does a yard in a Veil.
+  An enemy's paint never dims, since the client is not told how loud an enemy is.
 - **At High the plate is dented and its edges are worn to the metal**
   ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
 - **No two finishes share a plane the camera can see**
@@ -932,6 +982,7 @@ What stands under the coats, in linear light at full:
 | Old oxide, the same, and the share of rust it wears for good | `FINISH.oxide_rust` `LEVEL`, `INK`, `STAIN` | 0.07, 0.18, 0.47 |
 | The steel under the paint | `FINISH.hazard_amber` `LEVEL`, `INK` | 0.2, 0.45 |
 | Fresh paint | `PAINT` | 0.24 |
+| The share of its light the paint keeps with its hull's lamps out | `FINISH.hull_black` `LEVEL` over `PAINT` | 0.3 |
 | Rust, whole | `RUST` | 0.145 |
 | The plate a number stands on where its own is pale | `PANEL` | `hull_black` |
 | Rust along the lip of a chip, where half the paint is left | `LIP` | 0.48 |
@@ -940,6 +991,7 @@ What it departs from in this file. The owner picked the target with the first sa
 and the acceptance settles them:
 
 - **One ink a navy.** Rust is a second.
+- **Noise moves lamps and no plate.** The paint dims below a hull's rest.
 - **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
   ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
 - **The register.** The Directorate's and the Knights' brightest finish stands at 0.16, and the
@@ -962,7 +1014,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, so that a dark lamp mirrors nothing — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
-| Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([in development](#the-knights-cut--in-development-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
+| Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([the cut](#the-knights-cut--spec-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
 | Knights | emissive | `#9B6CF9` `crystal_panel_glow` · `#A77CFF` `resonance_node` |
 | Knights | lamp base | `#1A1030` · `#1E1038` · `#241744` · `#2A1A50` · `#3A2560` |
 
@@ -1046,7 +1098,9 @@ What the acceptance settled:
   No lamp makes that glow, and a glow means loudness
   ([graphics-standards.md](graphics-standards.md), gate 3). With every lamp out and each hull turned
   right round, ten burned in 71 of 1,008 views, and none does now
-  ([step 3](screenshots/issue-2248/step-3/README.md)). From above at High, the hulls draw 15 % darker
+  ([step 3](screenshots/issue-2248/step-3/README.md)). Those views are from 18 and 22 degrees: from 12
+  the pale edge still burns on
+  [two hulls](screenshots/issue-2248/step-3/README.md#the-pale-lips-from-low). From above at High, the hulls draw 15 % darker
   on average, 8 to 19 by hull.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
@@ -2469,7 +2523,7 @@ locks mirror and the hatches on them alternate sides by station, since one lock 
 amidships is the Corvette's sponson station and four locks on alternate sides bend the outline.
 The ballast tanks lie under the hull either side of a ribbed keel. It builds no antennae, comb
 or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
-it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--in-development-2272) as
+it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--spec-2272) as
 a hold: a ridge down its back over a flank wall the four hatches stand on and a flat belly for
 the tanks and the keel, three long cut stones along the crown, their settings meeting under
 its three frames, guard wings ground to an edge and a broad raked fin
@@ -4503,10 +4557,10 @@ transom — broken amidships by a pair of resonator shoulders, one each side,
 tuned bronze rings standing proud of the spine in a shallow cradle and
 canted outward, listening across the beam where the cone hears nothing.
 They are the hull's argument and must read at distance as the one thing a
-Clarion does not have. Its back is a ridge: a steep flank a side rises
-from a knife chine to a shoulder, and a shallow facet runs on to a crown on
-the keel line. Three cut crystal stones of 5, 7 and 9 m stand along the
-crown from the fin to the rings, in a channel of shadow indigo: the
+Clarion does not have. Its back is a ridge: a short steep flank a side
+rises from the chine to a shoulder, and a wide shallow facet runs on to a
+crown on the keel line. Three cut crystal stones of 5, 7 and 9 m stand along
+the crown from the fin to the rings, in a channel of shadow indigo: the
 Clarion's row, broken off at its middle stone. The single energy emitter
 runs forward along the spine to the bow array as a slim faired barrel on a
 level bed of that indigo, no muzzle, no doors. The swept wings aft and the
