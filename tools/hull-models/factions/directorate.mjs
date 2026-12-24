@@ -2208,9 +2208,11 @@ export function plantedLimbs(root, { steel, black, red }, opts) {
  * each at its own signed side — port −z (#642) — and a mirrored pair is
  * refused: "spines off the rims of the last two plates at different
  * stations each side" (docs/asset-prompts-3d.md, the Thurible block).
+ * `name` names a second rank on one hull, `${name}_${side}${i}`: the
+ * Succentor's tail carries one beside its deck's (#2271).
  */
 export function rimSpines(root, black, opts) {
-  const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5 } = opts;
+  const { rim, spines, r = 0.9, rake = -0.25, cant = 1.0, sink = 0.8, facets = 5, name: rank = 'rim_spine' } = opts;
   const count = { p: 0, s: 0 };
   const placed = spines.map(({ side, x, y = 1, length }) => {
     if (side !== 'p' && side !== 's')
@@ -2225,7 +2227,7 @@ export function rimSpines(root, black, opts) {
     const dir = [-Math.sin(rake), Math.cos(rake) * Math.cos(cant), sgn * Math.cos(rake) * Math.sin(cant)];
     const reach = length / 2 - sink;
     const at = [x + dir[0] * reach, y + dir[1] * reach, sgn * half + dir[2] * reach];
-    return { name: `rim_spine_${side}${i}`, at, rot: [sgn * cant, 0, rake], length };
+    return { name: `${rank}_${side}${i}`, at, rot: [sgn * cant, 0, rake], length };
   });
   refuseMirror('rim_spine', placed.map(({ name, at }) => [name, ...at]));
   placed.forEach(({ name, at, rot, length }) =>
@@ -5577,7 +5579,7 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * the hull that built it and wears the plate its carrier's head and tail
  * wear (#2271), drawn fuller than the navy's, since at 16 m the navy's
  * proportions left a quarter less body than the orbs showed: it comes out
- * at 0.85 of its lip's height and 0.74 of its beam, widens nearly evenly
+ * at up to 0.85 of its lip's height and 0.64 to 0.8 of its beam, widens nearly evenly
  * and is 0.85 of its crown deep in the belly. `bodyShell` is that shell,
  * built once: the Treble's script draws it and a berth is cut to it.
  *
@@ -5603,7 +5605,7 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  */
 export const trebleBody = {
   segments: [
-    [-3.55, 2.05, 2.1, 2.85],
+    [-3.55, 2.05, 2.1, 2.85, { tuck: 0.7 }],
     [0.05, 2.25, 2.6, 3.5, { tuck: 0.64 }],
     [3.75, 2.15, 2.2, 3.05, { nose: 0.4, tuck: 0.8 }],
   ],
