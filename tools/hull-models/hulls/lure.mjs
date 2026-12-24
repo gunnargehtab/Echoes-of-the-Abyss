@@ -45,12 +45,12 @@
  *
  * Metre-true at 100 m along +X, the plates' rims on y = 0: the port
  * antenna's point is the bow at +50 and the telson's end the stern at −50,
- * 45.4 m across the fan's outer tips and 20.6 m from the lowest keel rib
- * at −10.0 to the top of the tallest spine. 118 parts, 5,310 triangles,
+ * 45.4 m across the fan's outer tips and 19.2 m from the lowest keel rib
+ * at −8.2 to the top of the tallest spine. 118 parts, 5,422 triangles,
  * six materials: the navy's `shell_violet`, `shell_black`, `horn_pale`
  * and `weld_steel` (`hullSkins`, #2248), `biolight_unlit` and
  * `biolight_crimson`. The seven orbs and their lips were 2,520 of the
- * 4,922 triangles the hull had; the lapped shell is 2,962, and buys every
+ * 4,922 triangles the hull had; the lapped shell is 3,074, and buys every
  * plate a belly and a wall under its lip.
  *
  * WHAT IT IS, from the bow:
@@ -71,12 +71,15 @@
  *   its point at +44.5, 10.5 m ahead of the nose.
  * - **Three tergites**, `tergite_6`, `_5` and `_4`, black, violet and
  *   black: 16.5, 16.5 and 15.5 m from fore end to lip on the keel and
- *   26.0, 29.6 and 29.0 m across at the lip, where each is widest, their
- *   crowns 7.8, 8.9 and 8.7 m over the rims there as drawn. The head's
+ *   28.1, 32.0 and 31.3 m across at the lip, where each is widest, their
+ *   crowns 8.2, 9.3 and 9.1 m over the rims there as cut: 1.08 of the
+ *   orbs' beams and heights (`FULL`), since a plate is as wide and as
+ *   tall as its orb at its lip alone, and drawn at the orbs' own the body
+ *   showed 83 % of what the orbs showed from the home camera. The head's
  *   prow is closed and rounded, its nose at x = +34.0. The middle one is
  *   the widest plate.
  * - **Four abdomen plates**, `tergite_3..0`, violet and black turn about:
- *   12.0, 9.3, 8.6 and 7.6 m long and 26.4, 22.4, 18.8 and 14.4 m across
+ *   12.0, 9.3, 8.6 and 7.6 m long and 28.5, 24.2, 20.3 and 15.6 m across
  *   at the lip. Plate 3 is the longest of them because it carries the
  *   file. Plate 0 is the fan's root.
  * - **Six joins.** The lips stand on the keel at x = +17.5, +3.0, −10.5,
@@ -84,11 +87,13 @@
  *   1.6 to 2.0 m ahead of the lip before it, at 0.56 of its own lip's beam
  *   or less (`lappedShell` `tuck`; the middle tergite at 0.52), where the
  *   navy's plate comes out at 0.66, and flares to its lip: a bell. Its two
- *   after corners are drawn 1.4 to 3.0 m aft of its lip. Each plate is
+ *   after corners are drawn 1.6 to 3.2 m aft of its lip, plates 3 and
+ *   2's 2.1 and 1.8 m (`spur: 0.15`; at the navy's 0.2 their rims folded
+ *   back over themselves). Each plate is
  *   three parts and one closed solid: its skin; its pale lip,
  *   `tergite_lip_i`; and `tergite_shade_i`, black, the neck that comes out
  *   from under the lip ahead, the wall under its own lip and its belly,
- *   which is 0.8 of the crown's height deep (`belly`), 7.1 m on the keel
+ *   which is 0.8 of the crown's height deep (`belly`), 7.7 m on the keel
  *   under the middle tergite's lip.
  * - **Two eyes on the head's shoulders**, pale: the port one 2.3 m across
  *   and 2.8 m tall as cut at (+29.5, −5.4), the starboard 1.8 m and 2.2 m
@@ -97,8 +102,8 @@
  *   of its plate's half-beam off the keel but plate 1's, at 0.28, clear of
  *   the bladder: 5 m to starboard on the head at x = +24.0, 6.5 m to port
  *   on the middle tergite at +12.85, 5.5 m to starboard on the after one
- *   at −3.5, then 4.2 m to starboard on plate 2 at −25.0, 3.6 m to port on
- *   plate 1 at −32.4 and 3.2 m to starboard on plate 0 at −39.7. Plate 3
+ *   at −3.5, then 4.2 m to starboard on plate 2 at −25.8, 3.6 m to port on
+ *   plate 1 at −33.2 and 3.2 m to starboard on plate 0 at −39.7. Plate 3
  *   carries the file instead.
  * - **Four limbs a side**, `limb_s0..3` and `limb_p0..3`, black, paired
  *   across the keel and rooted at x = +20.8, +6.3, −7.4 and −18.1: 0.2 of
@@ -106,25 +111,26 @@
  *   first abdomen plate, under the flare. Each is 10.5 m long, five sides
  *   on radii of 1.1 and 0.65 m, its axis level at y = −2, swept 0.5 rad
  *   forward, its root 2.2 m inside the flank at that height (`limbs`).
- *   The widest pairs, on the middle and after tergites, are 35.5 m
- *   across their tips, 2.9 m outboard of the widest plate's corners a
+ *   The widest pairs, on the middle and after tergites, are 37.1 m
+ *   across their tips, 2.6 m outboard of the widest plate's corners a
  *   side.
  * - **A ribbed keel**: a black eleven-sided spar 46 m long from x = +27 to
  *   −19, 5.0 m across from above and 6.3 m deep at its fore end, its
- *   underside at −9.5 and its back at −3.1 forward and −3.9 aft, inside
+ *   underside at −7.7 and its back at −1.3 forward and −2.1 aft, inside
  *   the plates' bellies, with six steel ribs round it, the lowest at
- *   −10.0.
+ *   −8.2. Under the middle tergite's lip its underside is level with the
+ *   belly's.
  * - **The file ridge**, `file_ridge`: one black fin 8 m long from
  *   x = −11.3 to −19.3, 0.7 m thick, 1 m to starboard of the keel, on
  *   plate 3's skin between its neck and its lip. Eight teeth 0.8 m tall
  *   at a 1 m pitch on a crest line that rises aft with the plate, from
- *   y = 6.3 to 7.0, about a metre over the shell under it.
+ *   y = 6.75 to 7.5, about a metre over the shell under it.
  * - **The plectrum limb**, to port. A black hip inside plate 2's flank at
- *   (−23.5, −5.0), 1.5 m above the rims; a steel femur up and outboard to
- *   a black knee at (−18.5, −15.2), 8.9 m above them; a steel tibia back
- *   across the hull to a black wrist at (−14.7, −1.2), 9.4 m above them;
+ *   (−23.5, −5.6), 1.5 m above the rims; a steel femur up and outboard to
+ *   a black knee at (−18.5, −16.3), 9.4 m above them; a steel tibia back
+ *   across the hull to a black wrist at (−14.7, −1.2), 9.9 m above them;
  *   and the pick, a pale cone pressed to 0.3 of its width, from the wrist
- *   down to a tip at (−15.5, +1.0) and y = 7.7 — over the file, 0.2 m
+ *   down to a tip at (−15.5, +1.0) and y = 8.2 — over the file, 0.3 m
  *   above the tooth under it. The knee's centre stands 2.0 m outboard of
  *   plate 3's corner, the widest shell near it, in the outline.
  * - **Six marginal spines**, `rim_spine_*`, black, on the three plates
@@ -133,7 +139,7 @@
  *   to port and −32.8 to starboard; on plate 0, 3.4 m at −37.1 to
  *   starboard and 2.6 m at −36.3 to port; raked 0.6 rad aft (`rimSpines`).
  *   Each leaves its own plate's flank clear of the corner ahead of it,
- *   and plate 0's two clear of the fan.
+ *   its foot 1.1 m inside the flank, and plate 0's two clear of the fan.
  * - **The bladder**, `bladder_dome`: a black dome on violet plate 1 at
  *   (−31.3, +1.6), 5.2 m long and 5.8 m across as cut, its top 1.3 m over
  *   the shell under its centre, on that plate's skin all round.
@@ -147,8 +153,9 @@
  *   x = −39.5 and yawed 1.26 rad (72°). The telson's top face is at
  *   y = 1.2, and each pair lies 0.5 m under the plate inboard of it. A
  *   `_rib` in the unlit finish runs down each plate, 0.7 m wide, from 0.08
- *   to 0.92 of the plate's length (`soundingFan`). The roots lie inside
- *   plate 0, under its lip.
+ *   to 0.92 of the plate's length (`soundingFan`). The telson's root and
+ *   the inner pair's lie inside plate 0, under its lip; the outer pair's
+ *   stand at the lip, part of each astern of it.
  * - **Fifteen edge studs and ten photophore marks**, below.
  *
  * WHAT IS ROOTED IN WHAT. The whole root end of each scape, of the
@@ -157,8 +164,8 @@
  * keel's back is inside a plate's belly at every station tried along it.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs lure` reads the baked
- * map: mirror 0.95; three waists of 27, 28 and 26 %, stern to bow, at
- * x = −10.9, +2.4 and +17.3; forked reach 14 %; four limbs to port and
+ * map: mirror 0.96; three waists of 25, 27 and 24 %, stern to bow, at
+ * x = −11.1, +2.1 and +16.8; forked reach 14 %; four limbs to port and
  * three to starboard standing 4 m clear or more. The same command names
  * the nearest plan live. Things the measure asks of the shape, which a
  * later edit can break without any part looking wrong:
@@ -168,14 +175,14 @@
  *   a stem ahead of it.
  * - **A notch counts from a tenth of the widest body beam, and the widest
  *   is the fan's**, 45.3 m on the map: 4.53 m. The three counted joins
- *   are 5.5, 6.5 and 5.5 m deep. At the navy's `tuck` of 0.66 they read
+ *   are 5.5, 6.75 and 5.5 m deep. At the navy's `tuck` of 0.66 they read
  *   2.75 to 5.0 m and one counted, which is why this hull's is 0.56 and
- *   the middle tergite's 0.52. The joins at −21.1 and −28.6 are 4.0 and
- *   3.5 m deep and are not counted; either reads about a quarter of its
+ *   the middle tergite's 0.52. The joins at −21.0 and −28.4 are 4.25 and
+ *   3.75 m deep and are not counted; either reads about a quarter of its
  *   bulge, in band if a rebake counts it.
  * - **The measure rounds a drawn corner off.** It opens the plan by a
  *   disc 3 % of the length across, and a corner is thinner than that, so
- *   a lip 29.6 m across reads as a bulge of 23.25 m.
+ *   a lip 32 m across reads as a bulge of 25.25 m.
  * - **A part 3 m thick or more (3 % of the length) is read as body.** The
  *   limbs, the scapes and the whips are 2.5 m and under, and the rostrum
  *   2.7 m across, so the keel between the antennae reads as open water
@@ -186,17 +193,16 @@
  *   build at 10.5 m read three to port and two to starboard. Rooted
  *   under its own plate's flare it ends abreast of the plate's neck, with
  *   open water inboard.
- * - **The nearest plan.** As built, among the hulls of its own navy not
- *   yet lapped, a plan of another navy reads nearer than any of them, by
- *   0.02. The law asks the reverse. `plans.mjs` reads it again when the
- *   other thirteen wear the plate.
+ * - **The nearest plan** is read live by `plans.mjs`, and the law asks
+ *   that it be a hull of this navy. It is read again when the other
+ *   thirteen wear the plate.
  *
  * WHAT MOVED from the orbs, and why:
  *
  * - **The stations.** An orb ran a third of its length under its
  *   neighbour; a plate runs 1.6 to 2 m under the lip ahead. The three
  *   forward lips stand within 1.2 m of where the orbs' joins were, and
- *   each plate's beam and crown at its lip are its orb's.
+ *   each plate's beam and crown at its lip are 1.08 of its orb's.
  * - **The abdomen's first plate is 12 m long** where its orb was 12.7,
  *   and the three astern of it shorter than their orbs, so that the file
  *   stands on one plate.
@@ -211,8 +217,10 @@
  *   its own side stood over that light from across the keel.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 17.8 m through at the middle tergite. A plate's rims lie on
- *   y = 0 and its belly is 0.8 of its crown, 15.7 m through there. The
- *   keel is 2 m shorter aft, since plate 2's belly does not reach it.
+ *   y = 0 and its belly is 0.8 of its crown, 17.0 m through there. The
+ *   keel is 2 m shorter aft, since plate 2's belly does not reach it, and
+ *   1.8 m higher: under a belly shallower than an orb's it hung as a bar,
+ *   and its blunt fore end showed under the chin.
  * - **The limbs** are 10.5 m for 7.5, rooted 2.2 m inside the flank for
  *   1.0 and at 0.2 of the plate's length ahead of its lip ("THE PLAN").
  * - **The antennae's shoulders** are 2.5 m further aft and 1.9 m nearer
@@ -237,13 +245,15 @@
  * (`photophores` on a lapped shell refuses any other).
  *
  * Unpaired, and measured so: the starboard marks stand at x = +27, +13,
- * −1, −14, −22.5 and −37.6, on plates 6, 5, 4, 3, 2 and 0; the port at
- * +20.5, +6.5, −6 and −30, on plates 6, 5, 4 and 1. Every port mark is
+ * −1, −14, −23.8 and −37.6, on plates 6, 5, 4, 3, 2 and 0; the port at
+ * +20.5, +6.5, −6 and −31.2, on plates 6, 5, 4 and 1. Every port mark is
  * between two starboard stations, 5.0 to 8.0 m from each, and the port
- * side has none between −6 and −30, where the starboard has two.
+ * side has none between −6 and −31.2, where the starboard has two.
  * `photophores` `apart` refuses any pair closer than 4 m across the keel.
- * Nine stand at the station they had and `photophore_s5` 1.1 m further
- * aft, clear of plate 1's corner. All ten stand nearer the keel, by up to
+ * Seven stand at the station they had. `photophore_s4` and `_p3` stand
+ * 1.3 and 1.2 m further aft, where the lip ahead does not stand between
+ * their first point and a camera over the bow, and `photophore_s5` 1.1 m
+ * further aft, clear of plate 1's corner. All ten stand nearer the keel, by up to
  * 5.1 m: a plate is narrower than its orb was everywhere but at its lip.
  *
  * "Under way a dim row along each tergite's edge": fifteen studs in
@@ -256,11 +266,11 @@
  * bladder: the second and third bands are drawn and not lit
  * (docs/models-plan.md §3.2 rule 2).
  *
- * The light audit reads 10.3 m² facing up at 1.7 times the strength, none
+ * The light audit reads 10.6 m² facing up at 1.7 times the strength, none
  * hidden and none floating, and the light that shows from above is
- * 100.1 % of what the orbs showed
+ * 100.4 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(14) = 1.22
- * read raw E = 4.62 and dimmed it ×0.265 (`tools/hull-maps/models.mjs`,
+ * read raw E = 4.40 and dimmed it ×0.276 (`tools/hull-maps/models.mjs`,
  * sig 14). The bow beam starts at `photophore_s0`
  * (packages/frontend/src/game/hullLampSeats.ts).
  *
@@ -280,7 +290,7 @@
  * spines, the plectrum's bones and its pick five; the eyes and the
  * plectrum's three joints five by three. `node
  * tools/hull-models/facets.mjs directorate --parts` names no ring of this
- * hull, and its unlit panels read a median edge of 2.78 m over 77, inside
+ * hull, and its unlit panels read a median edge of 2.87 m over 77, inside
  * the navy's 1 to 3 m.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
@@ -299,15 +309,21 @@ const cut = directorate.cut();
  * three tergites, plate 6 the head. The tergites are 0.6 of their
  * half-beam tall and the abdomen 0.5.
  */
+/**
+ * Every plate's crown and half-beam beside its orb's. At the orbs' own
+ * (1) the lapped body showed 83 % of what the orbs showed from the home
+ * camera: a plate is as wide and as tall as its orb at its lip alone.
+ */
+const FULL = 1.08;
 const SEGMENTS = [
   [-37.2, 3.8, 3.6, 7.2, { early: 0.7 }],
   [-30.7, 4.3, 4.7, 9.4],
-  [-23.35, 4.65, 5.6, 11.2],
-  [-14.5, 6.0, 6.6, 13.2],
+  [-23.35, 4.65, 5.6, 11.2, { spur: 0.15 }],
+  [-14.5, 6.0, 6.6, 13.2, { spur: 0.15 }],
   [-2.75, 7.75, 8.7, 14.5],
   [11.25, 8.25, 8.9, 14.8, { tuck: 0.52 }],
   [25.75, 8.25, 7.8, 13],
-];
+].map(([x, sx, sy, sz, own = {}]) => [x, sx, FULL * sy, FULL * sz, own]);
 
 const SHELL = directorate.lappedShell({ segments: SEGMENTS, tuck: 0.56, belly: 0.8, cut });
 /** The shell's height over a plan point, the half-beam of the plate that shows on the keel at a station, and the outermost shell at a height. */
@@ -387,8 +403,8 @@ directorate.spineRank(root, {
     [6, 1, 5, 24, 0.22],
     [5, -1, 6.5, 12.85, 0.22],
     [4, 1, 5.5, -3.5, 0.22],
-    [2, 1, 4.2, -25, 0.22],
-    [1, -1, 3.6, -32.4, 0.28],
+    [2, 1, 4.2, -25.8, 0.22],
+    [1, -1, 3.6, -33.2, 0.28],
     [0, 1, 3.2, -39.7, 0.22],
   ].map(([i, side, length, sx, share], k) => {
     const z = side * share * SEGMENTS[i][3];
@@ -397,7 +413,8 @@ directorate.spineRank(root, {
 });
 
 // The limb ranks: four a side, a pair on each tergite and one on the first
-// abdomen plate, rooted at the plate's centre. `limbs` takes a limb's
+// abdomen plate, rooted 0.2 of the plate's length ahead of its lip, under
+// the flare. `limbs` takes a limb's
 // centre and asks the flank half a length back along the fold, so each
 // centre is set that far ahead of its root.
 const LIMB = { length: 10.5, fold: 0.5 };
@@ -412,23 +429,25 @@ directorate.limbs(root, black, {
   cut,
 });
 
-// The ribbed pressure keel, from under the head to under plate 2.
+// The ribbed pressure keel, from under the head to under plate 3's lip,
+// its back and most of its depth inside the bellies.
 directorate.keel(root, black, {
   x: 4,
-  y: -6.3,
+  y: -4.5,
   radii: [3.2, 2.4],
   length: 46,
   ribs: { count: 6, mat: steel, tube: 0.35, proud: 0.25, inset: 3 },
   cut,
 });
 
-// The file ridge down plates 3 and 2, a metre to starboard of the keel.
+// The file ridge down plate 3, between its neck and its lip, a metre to
+// starboard of the keel.
 const FILE = { z: 1, from: -11.3, to: -19.3 };
 directorate.fileRidge(root, black, {
   crown,
   ...FILE,
   teeth: 8,
-  top: [6.3, 7.0],
+  top: [6.75, 7.5],
   tooth: 0.8,
   rake: 0.3,
   sink: 0.8,
@@ -440,9 +459,9 @@ directorate.fileRidge(root, black, {
 const HIP = { x: -23.5, y: 1.5, sink: 1.8 };
 directorate.plectrumLimb(root, { steel, black, tip: horn }, {
   hip: [HIP.x, HIP.y, -(rim(HIP.x, HIP.y) - HIP.sink)],
-  knee: [-18.5, 8.9, -15.2],
-  wrist: [-14.7, 9.4, -1.2],
-  tip: [-15.5, 7.7, 1],
+  knee: [-18.5, 9.4, -16.3],
+  wrist: [-14.7, 9.9, -1.2],
+  tip: [-15.5, 8.2, 1],
   joints: { hip: 1.3, knee: 1.15, wrist: 0.85 },
   femur: [1.0, 0.85],
   tibia: [0.85, 0.65],
@@ -464,7 +483,7 @@ directorate.rimSpines(root, black, {
   r: 0.9,
   rake: 0.6,
   cant: 1.05,
-  sink: 0.8,
+  sink: 1.1,
 });
 
 // The sounding fan, spread, all of it astern of the stations the measure
@@ -491,7 +510,7 @@ directorate.soundingFan(root, { skins: [violet, black, violet], rib: unlit }, {
 });
 
 // "Under way a dim row along each tergite's edge": unlit studs, each on its
-// plate's facet, the port rows 2 m aft of the starboard.
+// plate's facet, the port rows 1.3 to 2 m aft of the starboard.
 const EDGE = { rim, crown, at: 0.86, size: 0.9, h: 0.35, rest: SHELL.rest };
 directorate.rimPhotophores(root, unlit, {
   ...EDGE,
@@ -509,7 +528,7 @@ directorate.rimPhotophores(root, unlit, {
   ranks: { s: { from: -0.5, pitch: 4, count: 2 }, p: { from: -2.5, pitch: 4, count: 2 } },
 });
 
-// The photophores: six to starboard and four to port, at 0.7 of the flank's
+// The photophores: six to starboard and four to port, at 0.58 of the plate's
 // half-beam at each station, none within 4 m of one across the keel.
 const at = (name, x, side, share = 0.58) => [name, x, 12, (side === 'p' ? -1 : 1) * share * rim(x)];
 directorate.photophores(root, crimson, {
@@ -518,12 +537,12 @@ directorate.photophores(root, crimson, {
     at('photophore_s1', 13, 's'),
     at('photophore_s2', -1, 's'),
     at('photophore_s3', -14, 's'),
-    at('photophore_s4', -22.5, 's'),
+    at('photophore_s4', -23.8, 's'),
     at('photophore_s5', -37.6, 's'),
     at('photophore_p0', 20.5, 'p'),
     at('photophore_p1', 6.5, 'p'),
     at('photophore_p2', -6, 'p'),
-    at('photophore_p3', -30, 'p'),
+    at('photophore_p3', -31.2, 'p'),
   ],
   points: LIGHT,
   rest: SHELL.rest,

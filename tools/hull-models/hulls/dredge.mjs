@@ -10,9 +10,10 @@
  * Five wide lapped tergites with a spine off each, every one coming out
  * narrow from under the plate ahead and flaring to a pale lip that stands
  * over the plate astern, its after corners drawn out to points, a waist
- * and a shadow at each of the four joins; the foremost comes out square
- * and nearly as wide as its lip from behind the scoop, which covers its
- * fore end. A scoop bow with a glowing gullet in its mouth,
+ * and a shadow at each of the four joins; the foremost comes out nearly
+ * as wide as its lip and closes in a short blunt prow that lies on the
+ * scoop's deck behind the gullet. A scoop bow with a glowing gullet in
+ * its mouth,
  * and a mandible reaching ahead of it either side, wide of the gullet,
  * with open water between the two on the centreline: each a single curved
  * blade hooked in and down toward the floor, toothed along its inner edge
@@ -43,11 +44,11 @@
  * y = 0: the starboard mandible's point is the bow at +60 and the
  * telson's base ring the stern at −60, 60.2 m across the feet of the
  * third leg pair from the stern and 25.3 m from the feet to the tip of
- * the tallest spine as cut. 155 parts, 5,292 triangles, six materials:
+ * the tallest spine as cut. 155 parts, 5,414 triangles, six materials:
  * the navy's `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
  * (`hullSkins`, #2248), `gullet_glow` and `biolight_crimson`. The five
  * orbs, their ridges and pale lines and their spines were 2,790 of the
- * 5,072 triangles the hull had; the lapped shell is 2,860.
+ * 5,072 triangles the hull had; the lapped shell is 3,042.
  *
  * WHAT IT IS, from the bow:
  *
@@ -86,11 +87,13 @@
  *   3.9 m tall as cut and no two alike, between 5.9 m to port of the keel
  *   and 5.2 m to starboard.
  * - **The head plate**, `tergite_4`, violet: 17.5 m from its fore end at
- *   x = +30 to its lip at +12.5, and 37 m across at the lip. Its fore end
- *   is square and 34 m across (`nose: 0`, `tuck: 0.92`), 6.5 m tall on
- *   the keel, and stands 1.8 m astern of the gullet's after face, over
- *   the scoop, whose back is 9.4 m inside it. It has no dark neck, since
- *   no plate laps it.
+ *   x = +30 to its lip at +12.5, and 37 m across at the lip. It comes out
+ *   nearly as wide as its lip (`tuck: 0.92`) and closes forward in a
+ *   blunt prow 5.25 m long (`nose: 0.3`), which lies on the scoop's deck
+ *   1.8 m astern of the gullet's after face: square (`nose: 0`), 97 m² of
+ *   black fore wall stood over the deck and read as a part missing its
+ *   front. The scoop's back is 9.4 m inside the plate and its two after
+ *   corners stand outside the plate's flanks.
  * - **The great claw**, to port (`clawReach`, `claw`). The shoulder is in
  *   the head plate at x = +15.5, 0.5 m above the rims and 1.8 m inside
  *   the flank. `claw_arm`, violet, runs from it outboard and forward to
@@ -126,12 +129,13 @@
  *   pale lip, `tergite_lip_i`; and `tergite_shade_i`, black, the neck
  *   that comes out from under the lip ahead, the wall under its own lip
  *   and its belly, which is 0.85 of the crown's height deep (`belly`),
- *   7.9 m on the keel under the middle plate's lip: the Submersible's
+ *   8.0 m on the keel under the middle plate's lip: the Submersible's
  *   deep body, which the block gives this hull.
  * - **Five tergite spines**, black and five-sided, one a plate, raked
  *   0.3 rad forward, each a metre ahead of its plate's middle: on plates
- *   0, 2 and 4 to starboard, 5 m off the keel and 6.5 m long, and on
- *   plates 1 and 3 to port, 6 m off it and 9 m long. The tallest tip,
+ *   0, 2 and 4 to starboard, 5 m off the keel, and 7.6 m on the middle
+ *   plate, outboard of the hopper's rim, and 6.5 m long, and on plates 1
+ *   and 3 to port, 6 m off it and 9 m long. The tallest tip,
  *   plate 1's, is 13.2 m above the rims. **Four barbs**, `tergite_barb_0`,
  *   `_1`, `_3` and `_4` (#919): a second, smaller spine 8 m off the keel
  *   on the same flank as that plate's spine, 4.5 m long on plates 0 and 4
@@ -159,11 +163,11 @@
  *   on the fourth. A leg touches its own plate and its own knee and
  *   nothing else (`contacts.mjs`).
  * - **The hopper**, on the middle plate: a black box 9.5 m long, 11 m
- *   across and 5 m tall from x = −15.9 to −6.4, centred 3 m to port of
- *   the keel; a steel rim 10.5 by 12 m on it, its top 10.6 m above the
- *   rims; and in the rim the lit throat, 6.4 m long and 6.3 m across. It
- *   stands on the middle plate's skin, between that plate's own lip and
- *   the lip ahead, and touches nothing else.
+ *   across and 5 m tall from x = −15.9 to −6.4, on the keel; a steel rim
+ *   10.5 by 12 m on it, its top 9.5 m above the rims; and in the rim the
+ *   lit throat, 6.4 m long and 6.3 m across. It stands on the middle
+ *   plate's skin, between that plate's own lip and the lip ahead, and
+ *   touches nothing else.
  * - **The telson**, black: a cone 12.5 m long whose base ring is the
  *   stern, 8.9 m across at −60, its apex buried in the tail plate at
  *   −47.5; 10.5 m of it stands astern of that plate's lip. Two black tail
@@ -179,9 +183,9 @@
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs dredge` reads the baked
  * map: mirror 0.93; three waists of 22, 24 and 19 %, stern to bow, at
- * x = −19.3, −3.5 and +11.0; forked reach 13 %; five limbs a side, the
+ * x = −19.1, −3.5 and +11.0; forked reach 13 %; five limbs a side, the
  * four legs and the claw to port and the four legs and the boom to
- * starboard, standing 7.5 to 13.4 m clear; the nearest plan a hull of
+ * starboard, standing 7.5 to 13.6 m clear; the nearest plan a hull of
  * its own navy, which the same command names live. Things the measure
  * asks of the shape, which a later edit can break without any part
  * looking wrong:
@@ -194,7 +198,7 @@
  * - **The reach is counted ahead of the body's nose**, the scoop's lip:
  *   a scoop more than 3.5 m longer breaks the band.
  * - **A notch counts from a tenth of the widest body beam**, 38.25 m on
- *   the map: 3.83 m. The three counted joins are 8.0, 9.25 and 7.0 m
+ *   the map: 3.83 m. The three counted joins are 8.0, 9.0 and 7.0 m
  *   deep. The measure rounds a drawn corner off, so the middle plate's
  *   lip, 47 m across, reads as a bulge of 38.25 m. The tail's join, at
  *   −34.9, is 2.5 m deep against the tail plate's bulge and is not
@@ -207,7 +211,7 @@
  *
  * WHAT MOVED from the orbs, and why:
  *
- * - **The stations.** An orb 21.6 m long lay 5.3 m over the next; a
+ * - **The stations.** An orb 21.6 m long lay 6.1 m over the next; a
  *   plate 17.5 m long lies 2 m over it, on the same 15.5 m pitch. The
  *   lips stand within 1.1 m of where the orbs' ridges did, and each
  *   plate's beam and crown at its lip are its orb's.
@@ -221,7 +225,7 @@
  *   `tuck` it stood as a neck behind a scoop 38 m across.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 18.8 m through at the middle plate. A plate's rims lie on
- *   y = 0 and its belly is 0.85 of its crown, 17.0 m through there.
+ *   y = 0 and its belly is 0.85 of its crown, 17.1 m through there.
  * - **The legs.** The hips are 4.4 m astern of the plates' middles, 3.6 m
  *   inside the flank for 1.2 and 0.8 m higher, and the thigh is 9 m out
  *   to its turn for 4.8 and 4 m on to the knee for 2.8, so the knees
@@ -236,7 +240,10 @@
  *   metre ahead of the plate's middle. The barbs of plates 0 and 4 stand
  *   ahead of the middle where they stood abaft it ("WHAT IT IS").
  * - **The hopper** stands 0.75 m further forward, between its plate's
- *   lip and the lip ahead.
+ *   lip and the lip ahead, on the keel where it stood 3 m to port, and
+ *   1.1 m lower: as it stood, it hid the middle plate's port lights from
+ *   the home camera. That plate's spine stands 7.6 m off the keel for 5,
+ *   outboard of the rim.
  * - **The lights**, below.
  *
  * THE LIGHT. SIG 40 is the fourth band, "sustained glow". The model
@@ -245,7 +252,7 @@
  * ranks keep their rule (`plateEdgePhotophores`): three a plate to
  * starboard on all five, at 0.7, 0.34 and −0.02 of a half-length astern
  * of the plate's middle and 0.58 of the lip's half-beam; and two to port
- * on plates 0, 2 and 4, at 0.52 and 0.16 astern of it and 0.66 of the
+ * on plates 0, 2 and 4, at 0.52 and 0.16 astern of it and 0.46 of the
  * half-beam. Twenty-one, each a rank of three points 0.58 m square and
  * 0.85 m apart (`pointRank`), each on the skin of one plate, clear of its
  * lip and of the lip ahead; a lamp the rule lands on a lip is moved to
@@ -256,7 +263,7 @@
  * Five marks down the back (`photophores` `rest`), each three points
  * 0.69 m square athwart the keel, one a plate, a metre astern of the
  * plate's middle: 6 m to port on plate 0 and 7.2 m on plate 4, 8 m to
- * starboard on 1 and 3, and 11.4 m to port on the middle plate, outboard
+ * starboard on 1 and 3, and 8.5 m to port on the middle plate, outboard
  * of the hopper, where it was 10.7 m.
  *
  * Unpaired, and measured so: `plateEdgePhotophores` refuses a starboard
@@ -264,13 +271,14 @@
  * point on another's mirror. The jaws, the claw, the boom and the legs
  * carry no light.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 137.9 m²
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 137.2 m²
  * facing up, none hidden and none floating, and the light that shows from
- * above is 99.1 % of what the orbs showed
+ * above is 99.4 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(40) = 7.84
- * read raw E = 33.62 at the maps' 4 px/m and dimmed it ×0.234
+ * read raw E = 33.73 at the maps' 4 px/m and dimmed it ×0.234
  * (`tools/hull-maps/models.mjs`, sig 40). The bow beam starts at the
- * gullet, the mast beam at `photophore_dorsal_3` and the floods at
+ * gullet, the mast beam at `photophore_dorsal_4`, the foremost of the
+ * lights that tie for highest, and the floods at
  * `photophore_p_21` and `photophore_s_22`
  * (packages/frontend/src/game/hullLampSeats.ts).
  *
@@ -315,9 +323,11 @@ const cut = directorate.cut();
  * middle, its half-length, its crown's height at the lip, its half-beam
  * there]`. Five plates of one length on one pitch, each coming out `LAP`
  * ahead of the lip before it. Every plate is 0.4 as tall as it is wide.
- * The head plate's fore end is square, since the scoop covers it, and it
+ * The head plate closes in a short blunt prow on the scoop's deck, and
  * comes out nearly as wide as its lip: nothing laps it, and a head drawn
  * in to the navy's `tuck` would stand as a neck behind the scoop's back.
+ * Plates 3 and 2 come out at 0.6 of their lip's height (`low`), so the
+ * two forward joins step as deep as the after ones.
  */
 const PITCH = 15.5;
 const PLATE = 8.75;
@@ -330,7 +340,13 @@ const SEGMENTS = [15.5, 21, 23.5, 21.5, 18.5].map((sz, i) => [
   PLATE,
   0.4 * sz,
   sz,
-  i === 4 ? { nose: 0, neck: 0, tuck: 0.92, low: 0.9 } : i === 2 ? { tuck: 0.6, spur: 0.15 } : {},
+  i === 4
+    ? { nose: 0.3, tuck: 0.92, low: 0.9 }
+    : i === 3
+      ? { low: 0.6 }
+      : i === 2
+        ? { tuck: 0.6, spur: 0.15, low: 0.6 }
+        : {},
 ]);
 
 const SHELL = directorate.lappedShell({ segments: SEGMENTS, belly: 0.85, cut });
@@ -361,7 +377,8 @@ directorate.spineRank(root, {
   name: 'tergite_spine',
   on: SHELL.rest,
   spines: SEGMENTS.map(([x], i) => {
-    const z = i % 2 ? -6 : 5;
+    // The middle plate's stands outboard of the hopper's rim.
+    const z = i % 2 ? -6 : i === 2 ? 7.6 : 5;
     return [i, black, 1.1, i % 2 ? 9 : 6.5, [x + SPINE.at, crown(x + SPINE.at, z), z], LEAN];
   }),
 });
@@ -488,8 +505,8 @@ directorate.dredgeBoom(root, { steel, black }, {
   cut,
 });
 
-// Four walking legs a side, a pair at the centre of each plate astern of
-// the head, planted and splayed: out from under the rim, up to a knee
+// Four walking legs a side, a pair to each plate astern of the head, rooted
+// where the plate has flared (`LEG.at`), planted and splayed: out from under the rim, up to a knee
 // standing clear of the shell, down to a foot under the keel. The ranks
 // fan, the hind pair raked astern and the fore pair ahead (`splayedLimbs`).
 const RAKE = [-0.45, -0.15, 0.15, 0.45];
@@ -507,24 +524,25 @@ directorate.splayedLimbs(root, { steel: black, black }, {
 });
 
 // The hopper amidships, lit around its throat: let into the middle plate's
-// back between its own ridge and the next plate's, to port of that plate's
-// spine.
+// back on the keel, between that plate's own lip and the lip ahead, low
+// enough that the plate's port lights show past it from the home camera.
 directorate.hopper(root, { black, steel, gullet }, {
   x: SEGMENTS[2][0] - 1.4,
-  y: 7.5,
-  z: -3,
+  y: 6.4,
+  z: 0,
   w: 9.5,
   h: 5,
   d: 11,
 });
 
-// The panel pass's spines (#919): a second, smaller spine abaft and outboard
-// of the first on four plates — not the third, where the hopper stands —
+// The panel pass's spines (#919): a second, smaller spine outboard of the
+// first on four plates, abaft it to port and ahead of it to starboard — not
+// the third, where the hopper stands —
 // three stepped along the claw's arm, at 0.35, 0.55 and 0.75 of it, as the
 // boom's teeth are stepped along the boom, and five teeth on the scoop's lip
 // raked forward over the mouth,
 // no two the same length. Black and five-sided, each seated on the plate,
-// ridge, arm or lip it grows from (`spineRank`; kit.mjs `seat`).
+// arm or lip it grows from (`spineRank`; kit.mjs `seat`).
 directorate.spineRank(root, {
   name: 'tergite_barb',
   on: SHELL.rest,
@@ -563,13 +581,13 @@ directorate.spineRank(root, {
 
 // "Rows of photophores along every plate edge": three a plate to starboard on
 // all five, two to port on every other one and midway between them, each three
-// points resting on the shell at their station (`plateEdgePhotophores`, #890, #894). `ridge` is passed as it
-// always was, so a lamp whose station fell under the ridge ahead would ride
-// that ridge's crown; on these plates none does, and every lamp lies on its
-// own plate (`contacts.mjs`).
+// points on its own plate's skin (`plateEdgePhotophores` on a lapped shell,
+// which moves a lamp the rule lands on a lip to the nearest clear station).
+// Port stands nearer the keel, at 0.46 of the half-beam, where the plate is
+// flatter and the hopper does not stand between a lamp and the home camera.
 directorate.plateEdgePhotophores(root, crimson, {
   starboard: { count: 3, start: -0.7, pitch: 0.36 },
-  port: { count: 2, start: -0.52, pitch: 0.36, every: 2, z: 0.66 },
+  port: { count: 2, start: -0.52, pitch: 0.36, every: 2, z: 0.46 },
   y: 0.72,
   z: 0.58,
   points: LIGHT,
@@ -577,8 +595,8 @@ directorate.plateEdgePhotophores(root, crimson, {
 });
 
 // Five marks down the spine, one a plate, side alternating with the tergite
-// spines they sit between, each seated on the plate or ridge under its
-// station (#894). The middle plate's stands outboard of the hopper.
+// spines they sit between, each seated on the plate under its station
+// (#894). The middle plate's stands outboard of the hopper's rim.
 // `photophores` refuses a mirrored pair, so this rank cannot quietly become
 // symmetrical.
 directorate.photophores(root, crimson, {
@@ -586,7 +604,7 @@ directorate.photophores(root, crimson, {
     `photophore_dorsal_${i}`,
     x - 1,
     sy,
-    [-6, 8, -11.4, 8, -7.2][i],
+    [-6, 8, -8.5, 8, -7.2][i],
   ]),
   points: DORSAL,
   rest: SHELL.rest,

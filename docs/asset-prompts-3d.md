@@ -294,7 +294,7 @@ metre of the highest its model draws.
 | Directorate | Harvester | `work_lamp` | `dome_bow` | — | — |
 | Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
 | Directorate | Precentor | `photophore_0` | — | — | — |
-| Directorate | Dredge | `gullet` | `photophore_dorsal_3` | `photophore_p_21` | `photophore_s_22` |
+| Directorate | Dredge | `gullet` | `photophore_dorsal_4` | `photophore_p_21` | `photophore_s_22` |
 | Directorate | Verger | `photophore_3` | — | — | — |
 | Directorate | Acolyte | `photophore_s0` | — | — | — |
 | Directorate | Thurible | `photophore_s0` | `photophore_p0` | — | — |
@@ -1999,8 +1999,8 @@ it walks the floor it holds. Five wide lapped tergites with a spine off
 each, every one coming out narrow from under the plate ahead and flaring
 to a pale lip that stands over the plate astern, its after corners drawn
 out to points, a waist and a shadow at each of the four joins; the
-foremost comes out square and nearly as wide as its lip from behind the
-scoop, which covers its fore end. A scoop bow with a glowing
+foremost comes out nearly as wide as its lip and closes in a short blunt
+prow that lies on the scoop's deck behind the gullet. A scoop bow with a glowing
 gullet in its mouth, and a mandible reaching ahead of it either side,
 wide of the gullet, with open water between the two on the centreline:
 each a single curved blade hooked in and down toward the floor, toothed
