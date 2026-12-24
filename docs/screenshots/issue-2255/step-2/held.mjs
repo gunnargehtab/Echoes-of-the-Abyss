@@ -80,9 +80,12 @@ function drawn(parts, [yaw, pitch]) {
 }
 const area = (cells, of = () => true) => [...cells.values()].filter(of).length / CELLS ** 2;
 
+/** What a cut hull's back is: a blade, or the first of the Chorister's two alloy segments. */
+const SKIN = /^(blade_hull|segment_[02])$/;
+
 /** The back's two long creases, starboard, by where their middles stand: degrees and metres. */
 function creases(parts) {
-  const blade = parts.find(({ name }) => name === 'blade_hull');
+  const blade = parts.find(({ name }) => SKIN.test(name));
   const sides = new Map();
   const key = (q) => q.map((v) => Math.round(v * 1e4)).join();
   for (const tri of corners(blade)) {
@@ -122,7 +125,7 @@ function loose(parts) {
     met.get(a)?.push(b);
     met.get(b)?.push(a);
   }
-  const held = new Set(['blade_hull']);
+  const held = new Set([parts.find(({ name }) => SKIN.test(name)).name]);
   for (const name of held) for (const next of met.get(name) ?? []) held.add(next);
   return [...met.keys()].filter((name) => !held.has(name));
 }

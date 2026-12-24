@@ -2177,7 +2177,12 @@ the limbs as one jack-leg stowed on each stub wing, 4.05 m clear of the two fram
 it. The Knights' Chorister keeps the plan it was given. In value its dome is said the other
 way round since #2033: the outer segments are pale alloy, the lightest value an Order plan
 carries ([factions.md](factions.md), the Knights' value rule), so the crystal middle segment
-is the dome and reads darker than they do, not paler.
+is the dome and reads darker than they do, not paler. Since #2274 it wears the Knights' cut on
+that plan. The outer segments are ridges, two facets a side from a knife chine to a crown. The
+middle one is a single great stone with a girdle, eight crown facets and a paler flat table,
+standing in the cage. The spine is a level rail of shadow indigo on each ridge that dies into
+a point of the stone, and it carries the three lamps where they were. The guards, the canards
+and the fin are ground blades.
 
 ```text
 UNIT — Clarion (pair with Hadron Knights): the line hull, 90 m — the cone

@@ -7416,3 +7416,198 @@ export function closedSpar(root, name, mat, { profile, y = 0, flat = [1, 1] }) {
     }
   return cutSolid(root, name, mat, tris);
 }
+
+/**
+ * A segment cut as one great stone (#2274): a pressed spar's stations and
+ * press, cut as a set stone is and at a hull's size. The Chorister's middle
+ * segment is its long crystal, and three spars on one axis leave no back to
+ * set a row of stones in. The plan is the spar's own, station for station and
+ * mirrored about the keel, so the outline from above does not move.
+ *
+ * The girdle is an upright wall on that plan from `girdle[0]` to `girdle[1]`
+ * over the axis. Over it one facet rises from each side of the plan to a top
+ * at `crown`, which is the plan drawn in to `share` of its size. Under it the
+ * same falls to a flat at the spar's own depth, the plan at `culet` of its
+ * size, so the stone is no deeper than the spar was. The table is a slab of
+ * its own in `table`, let into the top a `rebate` inside its rim and standing
+ * a `step` over it, as a set stone's is (`cutSpine`).
+ *
+ * Every facet is flat and every crease turns by one angle its whole length,
+ * so the stone is held as a set stone is: half a degree clear of the pale
+ * line and no further (`cutStack`).
+ *
+ * Returns a back, for what beds in the stone: `height(x, z)` over the crown
+ * facets and the top, null off the plan; `crown(x)`; `knots`, between which
+ * the keel line runs straight; `from` and `to`.
+ */
+export function greatStone(root, name, { crystal, table }, opts) {
+  const { profile, flat = [1, 1], x: x0 = 0, girdle, crown: high } = opts;
+  const { share = CUT.stone.table, culet = 0.35, step = CUT.stone.step, rebate = REBATE_M } = opts;
+  if (!table) throw new Error(`${name}: a stone's table wants its finish (ink.satinTable)`);
+  const [under, over] = girdle;
+  const line = [...profile].sort((a, b) => a[0] - b[0]);
+  const side = line.map(([x, r]) => [x + x0, r * flat[1] * Math.SQRT1_2]);
+  const depth = Math.max(...line.map(([, r]) => r)) * flat[0] * Math.SQRT1_2;
+  if (!(under < over && over < high && -depth < under))
+    throw new Error(
+      `${name}: the girdle from ${under} to ${over} must lie between the spar's depth at ` +
+        `${(-depth).toFixed(2)} and the crown at ${high}`
+    );
+  const plan = [...side, ...[...side].reverse().map(([x, z]) => [x, -z])];
+  const face = cutShrink(plan, share);
+  cutStack(root, name, crystal, [
+    { plan: cutShrink(plan, culet), y: -depth },
+    { plan, y: under },
+    { plan, y: over },
+    { plan: face, y: high },
+  ]);
+  const wide = Math.max(...face.map(([, z]) => z));
+  if (wide < 4 * rebate)
+    throw new Error(`${name}: its top is ${(2 * wide).toFixed(2)} m wide, too narrow for a table`);
+  const slab = cutShrink(face, 1 - rebate / wide);
+  cutStack(root, `${name}_table`, table, [
+    { plan: slab, y: high - rebate },
+    { plan: slab, y: high + step },
+  ]);
+  const lift = (ring, y) => ring.map(([x, z]) => [x, y, z]);
+  const [low, top] = [lift(plan, over), lift(face, high)];
+  const sheet = [
+    ...cutFan(top),
+    ...low.flatMap((_, i) => {
+      const j = (i + 1) % low.length;
+      return cutQuad(low[i], low[j], top[j], top[i]);
+    }),
+  ];
+  const height = (x, z) => cutHeight(sheet, x, z);
+  const ends = [side[0][0], side.at(-1)[0]];
+  const mid = (ends[0] + ends[1]) / 2;
+  return {
+    height,
+    crown: (x) => height(x, 0),
+    halfBeam: (x) => cutRead(side, x),
+    knots: [ends[0], ...ends.map((x) => mid + (x - mid) * share), ends[1]].sort((a, b) => a - b),
+    from: ends[0],
+    to: ends[1],
+    y: over,
+  };
+}
+
+/**
+ * A crystal point as a back (#2274): the skin of `point`'s pyramid, laid tip
+ * forward, for a rail that beds in one. `x`, `y`, `r` and `length` are the
+ * point's own. Its section stands on its corners, so the top is a ridge on
+ * the keel line that falls a metre for each metre abeam.
+ */
+export function pointBack({ x, y = 0, r, length }) {
+  const [base, tip] = [x - length / 2, x + length / 2];
+  const height = (at, z) => {
+    if (at < base || at > tip) return null;
+    const h = (r * (tip - at)) / length - Math.abs(z);
+    return h < 0 ? null : y + h;
+  };
+  return {
+    height,
+    crown: (at) => height(at, 0),
+    halfBeam: (at) => (at < base || at > tip ? 0 : (r * (tip - at)) / length),
+    knots: [base, tip],
+    from: base,
+    to: tip,
+    y,
+  };
+}
+
+/**
+ * A spine as a level rail over more bodies than one (#2274): the Chorister's
+ * is a spar over three segments and two points, and a channel lies on one
+ * back (`cutSpine`). `on` is the backs it crosses, and the skin under it is
+ * the highest of them at each place.
+ *
+ * `stations` are `[x, top, halfTop, halfFoot]`: the top's height over the
+ * root's y = 0, level from side to side, half its width, and half the foot's
+ * where the wall leans (the top's if left out). The top is given and not read
+ * off a crown, because what lies on it is a lamp whose place is given, and the
+ * hull comes up to it. The foot is one level under each station, `sink` under
+ * the lowest skin beneath it, so the rail is bedded wherever a body is under
+ * it and is a web where two bodies part. Where the rail is wider than the hull
+ * the foot is taken from what skin there is.
+ *
+ * Either end may die into a body: the skin may stand over the top on the
+ * first and the last run. Anywhere else a skin that comes within 2 cm of the
+ * top is refused, and so is a foot that comes out of the skin between two
+ * stations, each with what to change.
+ *
+ * Returns a back, for what stands on the rail: `height(x, z)` is its top, null
+ * off it; `top(x)`; `knots`, its stations.
+ */
+export function spineRail(root, name, mat, { on, stations, sink = CUT.sink }) {
+  const backs = [on].flat();
+  const skin = (x, z) =>
+    backs.reduce((best, back) => {
+      const h = back.height(x, z);
+      return h !== null && (best === null || h > best) ? h : best;
+    }, null);
+  /** The skin across a width at a station, wherever there is any. */
+  const across = (x, half) =>
+    [0, 0.25, 0.5, 0.75, 1].map((k) => skin(x, half * k)).filter((h) => h !== null);
+  const run = [...stations]
+    .sort((a, b) => a[0] - b[0])
+    .map(([x, top, half, foot = half]) => {
+      // A body that starts or stops at a station is read a hand either side of it.
+      const under = [-0.05, 0, 0.05].flatMap((d) => across(x + d, foot));
+      if (under.length === 0)
+        throw new Error(`${name}: station ${x} has no hull under it — end the rail on a body`);
+      return { x, top, half, foot, low: Math.min(...under, top) - sink };
+    });
+  const last = run.length - 1;
+  const over = (x, top, half, where) => {
+    const high = Math.max(-Infinity, ...across(x, half));
+    if (high > top - 0.02)
+      throw new Error(
+        `${name}: ${where} the hull stands ${(high - top).toFixed(2)} m over the rail's top — ` +
+          'raise the top there, or end the rail in that body'
+      );
+  };
+  run.forEach((s, i) => {
+    if (i > 0 && i < last) over(s.x, s.top, s.half, `at x ${s.x}`);
+  });
+  for (let i = 0; i < last; i++)
+    for (const t of [0.25, 0.5, 0.75]) {
+      const mix = (k) => run[i][k] + (run[i + 1][k] - run[i][k]) * t;
+      const between = `between x ${run[i].x} and ${run[i + 1].x}`;
+      const under = across(mix('x'), mix('foot'));
+      if (under.length > 0 && mix('low') > Math.min(...under) - 0.01)
+        throw new Error(
+          `${name}: ${between} the rail's foot comes out of the hull — add a station there ` +
+            'or deepen `sink`'
+        );
+      if (i > 0 && i + 1 < last) over(mix('x'), mix('top'), mix('half'), between);
+    }
+  const lines = [
+    run.map((s) => [s.x, s.top, 0]),
+    run.map((s) => [s.x, s.top, s.half]),
+    run.map((s) => [s.x, s.low, s.foot]),
+    run.map((s) => [s.x, s.low, 0]),
+  ];
+  const half = [
+    ...lines.slice(1).flatMap((line, i) => cutStrip2(lines[i], line)),
+    ...[0, -1].flatMap((k) => cutFan(lines.map((line) => line.at(k)))),
+  ];
+  cutSolid(root, name, mat, cutBothSides(half));
+  const read = (k) => {
+    const table = run.map((s) => [s.x, s[k]]);
+    return (x) => cutRead(table, x);
+  };
+  const [top, halfAt] = [read('top'), read('half')];
+  const height = (x, z) =>
+    x < run[0].x || x > run[last].x || Math.abs(z) > halfAt(x) + 1e-9 ? null : top(x);
+  return {
+    height,
+    belly: () => null,
+    top,
+    crown: top,
+    halfBeam: halfAt,
+    knots: run.map((s) => s.x),
+    from: run[0].x,
+    to: run[last].x,
+  };
+}

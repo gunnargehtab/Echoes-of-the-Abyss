@@ -82,11 +82,13 @@ function hull() {
   return { on, parts: sceneParts(root).parts };
 }
 
+/** What a cut hull's back is: a blade, or the Chorister's two alloy segments. */
+const SKIN = /^(blade_hull|segment_[02])$/;
 /** Every hull in the repository that wears the cut, told by its body: a pressed spar is an open lathe. */
 const shipped = readdirSync(MODELS)
   .filter((file) => file.endsWith('-hadron.glb'))
   .map((file) => [file, readGlb(join(MODELS, file)).parts])
-  .filter(([, parts]) => parts.some((part) => part.name === 'blade_hull' && isClosed(part)));
+  .filter(([, parts]) => parts.some((part) => SKIN.test(part.name) && isClosed(part)));
 /**
  * What other builders draw on one: its lamps, its drive, its seams, and the instruments that make it
  * the hull it is. Every part not named here is the cut's, and is judged.
@@ -311,14 +313,14 @@ test('the channel clears the ridge at every station, stones or none', () => {
   // `cutSpine` added a station at the crown's first knot and dropped the rest: the ridge stood
   // 1.6 cm under one setting's top where the others clear it by 8, and through another hull's channel.
   const clears = (parts, from, least) => {
-    const [skin, ...channels] = ['blade_hull', 'blade_spine'].flatMap((start) =>
-      parts.filter(({ name }) => name.startsWith(start))
-    );
+    const skins = parts.filter(({ name }) => SKIN.test(name));
+    // A channel, or the Chorister's rail over its three segments.
+    const channels = parts.filter(({ name }) => /^(blade_spine|spine_(fore|aft)$)/.test(name));
     assert.ok(channels.length > 0, `${from} has no channel`);
     for (const channel of channels) {
       const { min, max } = boundsOf(channel);
       for (let x = min[0] + 0.05; x < max[0] - 0.05; x += 0.1) {
-        const [top, crown] = [channel, skin].map((part) => topAt([part], x, 0)?.point[1]);
+        const [top, crown] = [[channel], skins].map((some) => topAt(some, x, 0)?.point[1]);
         if (top === undefined || crown === undefined) continue;
         assert.ok(
           top - crown > least,
@@ -376,6 +378,8 @@ test('a wing ends inside its tip stone, from above and from below', () => {
 test('a wing is rooted inside the hull: its closed end does not show over the skin', () => {
   // The flank of a pressed spar stood upright and buried a root that a ground flank falls away from
   // (#2273): the Lance's guard hung its front corner 0.42 m over the hull, with a pale line round it.
+  // The Chorister's guard keeps a corner in open water, where the plate had it: its root runs on
+  // past the point of the segment it stands on, and carried in it would widen the plan.
   let seen = 0;
   for (const [file, parts] of shipped) {
     for (const wing of cutParts(parts, file).filter(({ name }) => PLATE.test(name))) {
@@ -383,7 +387,7 @@ test('a wing is rooted inside the hull: its closed end does not show over the sk
       const covers = parts
         .filter(
           ({ name }) =>
-            name === 'blade_hull' ||
+            SKIN.test(name) ||
             (/_(edge|seam)_[sp]$/.test(name) && name.slice(-2) === wing.name.slice(-2))
         )
         .map((part) => [[part], [turned(part)]]);
@@ -405,7 +409,8 @@ test('a wing is rooted inside the hull: its closed end does not show over the sk
             if (!hidden) shown += (2 * area) / (cuts * (cuts + 1));
           }
       }
-      assert.ok(shown < 0.1, `${file} ${wing.name}: ${shown.toFixed(2)} m² of its root shows`);
+      const most = file === 'chorister-hadron.glb' && wing.name.startsWith('guard') ? 0.25 : 0.1;
+      assert.ok(shown < most, `${file} ${wing.name}: ${shown.toFixed(2)} m² of its root shows`);
     }
   }
   assert.ok(seen > 0, 'no hull has a wing');
@@ -475,6 +480,13 @@ test('a fin and a keel rake aft: neither edge leans toward the bow on its way ou
     }
 });
 
+/** What stood free of a hull before the cut, and still does. */
+const FREE = {
+  'clarion-hadron.glb': /^emitter_/, // in its horn's mouth (#2305)
+  'responsory-hadron.glb': /^(ring_|cradle_lip_|resonator_ring_)/, // each beside the hull (#2314)
+  'cantus-hadron.glb': /^cradle_foot_/, // 2 cm short of its strut
+  'chorister-hadron.glb': /^rail_[sp]$/, // the spine-gun's, either side of the spine
+};
 test('nothing hangs off a hull that wears the cut', () => {
   for (const [file, parts] of shipped) {
     const met = new Map(parts.map(({ name }) => [name, new Set()]));
@@ -482,12 +494,9 @@ test('nothing hangs off a hull that wears the cut', () => {
       met.get(a).add(b);
       met.get(b).add(a);
     }
-    const held = new Set(['blade_hull']);
+    const held = new Set([parts.find(({ name }) => SKIN.test(name)).name]);
     for (const name of held) for (const next of met.get(name)) held.add(next);
-    // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305),
-    // the feet of the Cantus's cradle, and the Responsory's rings, each on a cradle beside the hull.
-    const free = /^(emitter_|cradle_foot_|ring_|cradle_lip_|resonator_ring_)/;
-    const loose = [...met.keys()].filter((name) => !held.has(name) && !free.test(name));
+    const loose = [...met.keys()].filter((name) => !held.has(name) && !FREE[file]?.test(name));
     assert.deepEqual(loose, [], file);
   }
 });
