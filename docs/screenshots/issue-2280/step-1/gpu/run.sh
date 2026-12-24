@@ -19,7 +19,7 @@
 cd "$(git rev-parse --show-toplevel)" || exit 1
 OUT=${OUT:-.dev-loop/2280/run}
 BEFORE=${BEFORE:-b06e551a3}
-AFTER=${AFTER:-967a92bd4}
+AFTER=${AFTER:-693adeb83}
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
 STEPS=.dev-loop/2280/steps # copied out of the tree, so both trees run the same modules
 LOG=$OUT/run.log

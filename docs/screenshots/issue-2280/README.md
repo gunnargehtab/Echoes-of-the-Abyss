@@ -49,8 +49,8 @@ over luma 200, which only a lamp should reach. A view burns at 12 pixels or more
   finish on every model that is not a lamp. The Submersible's five rings are three metres wide
   and stay dark, a step under its skin.
 - **The zones.** Dark bands climb to a pale lip down every body, no two alike. They are the
-  navy's trim sheet, so Low shows them too. A yard wears them at three and a third times the
-  size.
+  navy's trim sheet, so Low shows them too. The Bastion and the Foundry wear them at three and a
+  third times the size, and the other six yards at a hull's.
 - **The leaf.** Every fin has a pale rim, and inside it a midrib, laterals and a net, drawn and
   not lit.
 - **The veins.** At High the skin's relief veins are paler than the skin. High's alone.
@@ -97,7 +97,9 @@ owner that at play distance the three read alike.
 [mockup.patch](mockup.patch) holds the mock-up whole: the finishes swapped in by hand, the
 sheets, the leaves, the pale veins, and the hulls and yards that stand in place of the opening
 escort. It is a record to read and not a builder: nothing in it ships, and its names and
-numbers are the mock-up's own.
+numbers are the mock-up's own. It lays all eight yards at three and a third times the size, which
+is how target-yards.png was drawn. The other six in yards-target.jpg were shot before that line
+was written, at a hull's scale.
 
 | What | The mock-up's value |
 | --- | --- |
