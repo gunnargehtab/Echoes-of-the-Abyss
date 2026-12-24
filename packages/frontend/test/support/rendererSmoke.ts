@@ -25,6 +25,21 @@ import {
 import { cannedMap, cannedNodes, cannedSnapshot, cannedTerrain } from './cannedMatch.ts';
 import { EchoRenderer, type RendererCallbacks } from '../../src/game/EchoRenderer.ts';
 
+/**
+ * The clock these suites run on: one 60 Hz frame for each frame pumped, and still in
+ * between. The machine's own clock made a slow runner part of the result (#2303). The
+ * canned match is one snapshot that nothing renews, so its live track leaves the world
+ * view after `LIVE_TRACK_MS` and its hits after `HIT_LIFE_MS`, and two frames a test
+ * compares could stand either side of one of them.
+ *
+ * A test about a stretch of time mocks `performance.now` over this one, most of them
+ * from 100,000 ms, so this starts well short of that.
+ */
+const FRAME_MS = 1000 / 60;
+const CLOCK_START_MS = 30_000;
+let framesPumped = 0;
+performance.now = () => CLOCK_START_MS + framesPumped * FRAME_MS;
+
 /** What the shell was told, in the order it was told. */
 export interface CallbackLog {
   calls: Array<{ name: string; args: unknown[] }>;
@@ -170,6 +185,7 @@ export async function boot(
     log,
     frame: (count = 1) => {
       for (let i = 0; i < count; i++) {
+        framesPumped += 1;
         pumpAnimationFrames();
         app.frame();
       }

@@ -196,6 +196,19 @@ describe('renderer smoke test: the scene-graph probes', () => {
 });
 
 describe('renderer smoke test: the chart', () => {
+  it('runs on a clock that moves with its frames, never with the machine (#2303)', async () => {
+    const world = await boot();
+    try {
+      const at = performance.now();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      assert.equal(performance.now(), at, 'time stands still between frames');
+      world.frame(60);
+      assert.ok(Math.abs(performance.now() - at - 1000) < 1e-6, 'and 60 frames are a second');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('boots against a canned match and builds the layers it promises', async () => {
     const world = await boot();
     try {
@@ -2293,6 +2306,8 @@ describe('what the mix is told', () => {
       const hull = { ...cannedSnapshot().units[0]!, sig: ACTIVE_SONAR.EMITTER_SIG };
       const at = (id: number, dx: number) => ({ ...track, id, x: hull.x + dx, y: hull.y });
       own({ units: [hull], contacts: [at(811, 300), at(812, 600)] });
+      // Two snapshots never share an instant, and the returns are told apart by it.
+      world.frame(1);
       const { returns } = own({
         units: [hull],
         contacts: [at(811, 300)],
