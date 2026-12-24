@@ -823,8 +823,9 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   stands on, so it adds no part and no draw. A yard's is on top alone, where a player sees it.
 - **No lamp changed,** in its place, its strength or the area it shows. The paint is the lamps' own
   hue, so it is held under a lamp at rest. It does not dim when a ship goes silent, and a lamp
-  does: a hull that rests over SIG 22 dims its lamps below its paint, as it dims them below its
-  plate today.
+  does. Eight hulls rest at SIG 22 or under, and their paint stays under their lamps then too. The
+  other twelve dim theirs below it: a silent Derrick's floods read 68 of 255 beside paint at 97,
+  where they read level with its steel before.
 - **At High the plate is dented and its edges are worn to the metal**
   ([A navy's surface](art-direction.md#a-navys-surface)). Everything else moves both qualities.
 - **No two finishes share a plane the camera can see**
