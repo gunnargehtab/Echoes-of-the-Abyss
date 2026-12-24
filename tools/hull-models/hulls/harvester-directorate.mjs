@@ -33,13 +33,26 @@
  * under a carapace, the mill at the bow with its mouth and teeth, the
  * skirts, the stern paddles, and the same lamps.
  *
+ * The carapace is in lapped plates (#2269, a hull of #2248's second
+ * step; docs/screenshots/issue-2248/target.png). From #2027 until then it
+ * was five orbs in a row under one long dorsal dome, each with a pale orb
+ * for a lip, and the dome buried the middle of three of those lips. It is
+ * `lappedShell` now (factions/directorate.mjs): each plate comes out
+ * narrow from under the plate ahead and flares to a pale lip that stands
+ * over the plate astern, its after corners drawn out to points, and the
+ * last closes to a point over the tail. The gut,
+ * the mill, the claws, the skirts, the oars, the tail and every lamp are
+ * the hull's own, as they were; "WHAT MOVED" lists what the plates moved.
+ *
  * Metre-true at 75 m along +X, drawn in metres with the hull axis at
  * y = 0, which is the cargo gut's: the crusher's point is the bow at
  * +37.5 and the after corners of the two middle paddles the stern at
- * −37.5, 39.2 m across the blades of the second oar pair and 13.3 m from
- * the gut's keel to the tip of the tallest nub as cut. 95 parts, 3,760
+ * −37.5, 38.0 m across the blades of the second oar pair and 12.5 m from
+ * the gut's keel to the tip of the tallest nub as cut. 99 parts, 3,830
  * triangles, four materials: the navy's `shell_black`, `shell_violet` and
- * `horn_pale` (`hullSkins`, #2248), and `biolight_crimson` at 2.4.
+ * `horn_pale` (`hullSkins`, #2248), and `biolight_crimson` at 2.4. The
+ * five orbs and their lips were 1,800 of the 3,760 triangles the hull
+ * had; the five plates are 1,894, each a closed solid with a belly.
  *
  * WHAT IT IS, from the bow:
  *
@@ -64,9 +77,9 @@
  *   upper over lower. The tips' axes are 8.8 m apart, and on the baked
  *   map the claws are 7.0 m apart where they are nearest, at x = +33.4,
  *   with nothing between them. The hands' outer faces are 11.5 m off the
- *   keel to port and 11.2 m to starboard. Each arm touches the head plate
- *   and its own shoulder, hand and knuckle; the port shoulder touches the
- *   gut as well as the head plate; nothing ahead of an elbow touches
+ *   keel to port and 11.2 m to starboard. Each shoulder stands through
+ *   the head plate's rim, its inboard half inside the plate, and the
+ *   port one touches the gut as well; nothing ahead of an elbow touches
  *   anything but its own claw (`contacts.mjs`).
  * - **The mill**, on the keel between the arms: `mill_housing`, a violet
  *   box 4.6 m long, 8.3 m across and 6 m tall from x = +21.1 to +25.7,
@@ -78,18 +91,27 @@
  *   +26.8 and +27.35. The lit ring's forward face, at +27.0, is the
  *   mill's nose: the crusher's point stands 10.5 m ahead of it and the
  *   cutter's 9.9 m.
- * - **The head plate**, `tergite_0`, violet: an orb 13.5 m long, 18.6 m
- *   across and 7.4 m deep as cut, from x = +9.0 to +22.5, its crown
- *   6.3 m above the axis.
+ * - **The head plate**, `tergite_0`, violet: a lapped plate 10.7 m long
+ *   from a square fore end at x = +22.5 to its lip at +11.8, where it is
+ *   19.2 m across and its crown 6.2 m above the axis. Its fore end is a
+ *   wall 12 m across behind the mill, which the housing stands 1.35 m
+ *   into: a head behind a mill carries no prow (`nose: 0`).
  * - **Four more plates**, `tergite_1..4`, black and violet by turns:
- *   orbs centred at x = +7.1, −1.6, −10.3 and −19.0, each 13.5 m long as
- *   cut, 22.3, 23.7, 21.9 and 18.2 m across and 8.0, 9.0, 7.8 and 7.2 m
- *   deep, the crowns 6.6, 7.1, 6.5 and 6.2 m above the axis. The five
- *   stand on one pitch of 8.7 m, so each lies 4.8 m over the next as
- *   cut. Each of the five trails a pale lip, `tergite_ridge_0..4`, an orb
- *   2.7 m long across its after edge, 13.8, 16.5, 17.5, 16.2 and 13.5 m
- *   across and inside the plan, its top 0.46 to 0.84 m over the plates
- *   under it at the keel.
+ *   10.5 m from fore end to lip on the keel and the last 15.5 m to its
+ *   point, each coming out 1.8 m ahead of the lip before it, the lips at
+ *   x = +3.1, −5.6 and −14.3. At their lips plates 1 to 3 are 23.0, 24.4
+ *   and 22.6 m across and their crowns 6.7, 7.15 and 6.6 m above the
+ *   axis; each comes out at 0.62 of its lip's beam, and its two after
+ *   corners are drawn 3.4 to 3.7 m aft of its lip, the head's 2.9 m. The
+ *   last, 16.2 m across and its crown 5.4 m above the axis, closes to a
+ *   point on the keel at −28 over its after half, over the first tail
+ *   plate, and carries no lip (`lappedShell` `stern`): drawn like the
+ *   rest it ended in a flat wall 18.8 m across with the tail coming out
+ *   of the middle of it. Each plate is one closed solid: its skin; its
+ *   pale lip, `tergite_lip_i`, its own after band, 0.8 m wide, which
+ *   nothing lies over; and `tergite_shade_i`, black, the neck that comes
+ *   out from under the lip ahead, the walls and the belly, which is
+ *   inside the gut on the keel line.
  * - **The cargo gut**, `cargo_gut`, black: one orb under the carapace,
  *   42.7 m long as cut from x = −24.4 to +18.2, 20.4 m across and 7.8 m
  *   deep, its centre 2.6 m under the plates' and 3.1 m astern of
@@ -97,40 +119,43 @@
  *   under the middles of plates 1, 2 and 3: 19.2, 21.2 and 19.8 m across,
  *   2.4, 2.4 and 2.2 m long and 1 m deep, each yawed its own way, their
  *   ends 0.7, 0.4 and 0.3 m proud of the gut's flank at their stations.
- *   From above the gut shows round the three after joins and not the
- *   bow one: at its widest 0.9, 1.1 and 1.0 m outboard of the shell to
- *   port and 0.7, 1.0 and 0.9 m to starboard, at x = −15.25, −6.5 and
- *   +3.0.
- * - **The dorsal dome**, `dorsal_dome`, black: an orb 23.3 m long, 8.9 m
- *   across and 3.6 m deep along the backs of plates 1 to 3, from
- *   x = −13.2 to +10.0, its top 8.1 m above the axis. Four black
- *   five-sided nubs on its crest, `nub_0..3`, 5 m apart from x = +5.9 to
- *   −9.1, 2.05, 2.4, 1.85 and 2.2 m long, leaned forward and outboard,
- *   0.9 m to port, 0.8 m to starboard, 1.1 m to port and 0.6 m to
- *   starboard of the keel. The second is the tallest point on the hull,
- *   9.4 m above the axis.
+ *   From above the gut shows in every join behind the head, either side
+ *   of the neck of the plate that comes out there, and it is what the
+ *   shadow under each lip falls on.
+ * - **The dorsal dome**, `dorsal_dome`, black: an orb 6.8 m long, 8.1 m
+ *   across and 3.4 m deep on the back of the middle plate alone, from
+ *   x = −4.3 to +2.5, its top 7.35 m above the axis, clear of the lip
+ *   ahead of it and of its own plate's. Four black five-sided nubs down
+ *   the keel line, `nub_0..3`, at x = +7.4, +0.6, −2.4 and −10.0, 2.05,
+ *   2.4, 1.85 and 2.2 m long, leaned forward and outboard, 0.9 m to port,
+ *   0.8 m to starboard, 1.1 m to port and 0.6 m to starboard of the keel:
+ *   the first on plate 1, the middle two on the dome and the last on
+ *   plate 3. The second is the tallest point on the hull, 8.6 m above
+ *   the axis.
  * - **Eight skirt plates**, `skirt_p0..3` and `skirt_s0..3`, four a side
- *   and paired across the keel, one on each flank of plates 1 to 4,
- *   0.5 m abaft the plate's centre: a box 6 m outboard, 5.1 m along the
- *   hull and 1.5 m thick, leaned 0.5 rad down and yawed 0.12, violet
- *   under a black plate and black under a violet one. Their outer
- *   edges are 13.2, 14.0, 13.0 and 11.15 m off the keel, bow to stern.
- *   Each carries a pale five-sided spike off the middle of its outer
- *   edge, `skirt_tip_*`, 2.96 m long, its point 0.95 m past the edge.
- *   Each skirt touches its own plate, and the first three a side the gut.
+ *   and paired across the keel, one under each flank of plates 1 to 4,
+ *   3 m ahead of the plate's lip, under its flare, and the last pair
+ *   under the last plate's widest station, x = −20.6, and 1.2 m nearer
+ *   the keel for its beam than the rest: a box 6 m outboard,
+ *   5.1 m along the hull and 1.5 m thick, leaned 0.5 rad down and yawed
+ *   0.12, violet under a black plate and black under a violet one, its
+ *   inboard end inside the plate. Their outer edges are 12.9, 13.4, 12.75
+ *   and 11.1 m off the keel, bow to stern. Each carries a pale five-sided
+ *   spike off the middle of its outer edge, `skirt_tip_*`, 2.96 m long,
+ *   its point 0.95 m past the edge. Each skirt touches its own plate, and
+ *   the first three a side the gut.
  * - **Eight oars**, `oar_p0..3` and `oar_s0..3` with a blade each
  *   (`oars`), one off each skirt and paired across the keel. The loom is
  *   a black five-sided run 6.2 m long on radii of 0.55 to 0.3 m, rooted
  *   in its skirt 0.8 m abaft the skirt's centre and 1 m outboard of it,
- *   swept 0.5 rad aft of abeam and dipped 0.25 rad: from (+5.8, ±11.0),
- *   (−2.9, ±11.7), (−11.6, ±10.8) and (−20.3, ±8.9), 1.35 m above the
- *   axis, to a neck 2.9 m astern, 5.3 m outboard and 1.5 m lower. The
+ *   0.55 m above the axis, swept 0.5 rad aft of abeam and dipped
+ *   0.25 rad, to a neck 2.9 m astern, 5.3 m outboard and 1.5 m lower. The
  *   blade is a violet plate 4 m long, 1.7 m across and 0.36 m thick,
  *   lying along the loom's line with 1.4 m of it lapped over the neck and
- *   feathered 0.3 rad; the blades' ends are 18.45, 19.2, 18.2 and 16.35 m
- *   off the keel on that line and their corners reach 19.6 m. All eight
- *   lie parallel. Each loom touches its skirt and its blade and nothing
- *   else; each blade touches its loom only.
+ *   feathered 0.3 rad; the blades' corners reach 18.5, 19.0, 18.4 and
+ *   16.7 m off the keel. All eight lie parallel. Each loom touches its
+ *   skirt and its blade and nothing else; each blade touches its loom
+ *   only.
  * - **Three tail plates**, `tail_1..3`, black, violet and black: orbs
  *   6.8, 5.8 and 4.6 m long and 11.6, 8.45 and 5.5 m across as cut, from
  *   x = −22.4 to −35.2, each lower than the last and the after two
@@ -144,18 +169,12 @@
  * - **The work lamp**, under the mill: THE WORK LAMP, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs harvester-directorate`
- * read the baked map on 6 December 2026: mirror 0.96 (0.957); four
- * waists of 26, 22, 27 and 25 % (25.8, 22.3, 26.7 and 24.7) stern to
- * bow, at x = −15.75, −7.1, +3.5 and +12.1, one at each join; forked
- * reach 13 % (12.7), the map forked from x = +27.1 to +36.4; four limbs
- * a side, the oars, standing 5.8 to 6.5 m clear to port and 5.7 to 6.5 m
- * to starboard; nearest plan the Succentor, then the Treble, the
- * Chorister and the Dredge, and the first plan of another navy the
- * Consortium's Freighter. The Knights' Harvester stood there until #2031 redrew it.
- * `node tools/hull-models/plans.mjs harvester-directorate` reads the
- * nearest plan live.
- * Six things the measure asks of the shape, which a later edit can break
- * without any part looking wrong:
+ * reads the baked map: mirror 0.96; four waists of 31, 22, 23 and 27 %,
+ * stern to bow, one at each join, the after one 4 points under the
+ * band's ceiling; forked reach 13 %; four limbs a side, the
+ * oars, standing 4 m clear; the nearest plan a hull of its own navy,
+ * which the same command names live. Five things the measure asks of the
+ * shape, which a later edit can break without any part looking wrong:
  *
  * - **A part 2.25 m thick or more (3 % of the length) is read as body.**
  *   The arms are 1.8 and 1.43 m across, the blades 1.7 m, the looms 1.1 m
@@ -165,48 +184,50 @@
  *   carry them are not: the keel ahead of the mill reads as open water
  *   and each claw as a claw.
  * - **The reach is counted ahead of the mill's nose**, where the keel
- *   stops being body: +26.9 on the map. It reads 9.5 m against the
- *   band's 7.5, so a mill 2 m further forward breaks it. It ends where
- *   the cutter's point thins out on the map, 0.4 m short of the point;
- *   the crusher's last metre stands alone and is not counted.
- * - **A notch counts from a tenth of the widest body beam**, 27.75 m on
- *   the map: 2.78 m. The four are 5.75, 5.75, 7.0 and 5.0 m deep, stern
- *   to bow.
- * - **The bulges are the skirts and the shoulders, and the notches the
- *   joins between them.** The body the measure reads is 22.25, 25.75,
- *   27.75 and 26.25 m across the four skirt pairs, stern to bow, and
- *   20.25 m across the shoulders; between them it draws in to the shell
- *   and the gut, 16.5, 20.0, 19.25 and 15.25 m. A skirt is 5.8 m along
- *   the hull as yawed on a pitch of 8.7 m, so 2.9 m of flank stands open
- *   at each join, and a skirt drawn across a join closes its notch. The
- *   three after notches end on the gut's flank and no plate's, so they
- *   are as deep as the gut is narrow; the bow notch ends on the shell.
+ *   stops being body, so a mill 2 m further forward breaks it.
+ * - **The bulges are the skirts and the plates' flares, and the notches
+ *   the joins between them.** A skirt is 5.8 m along the hull as yawed
+ *   and stands under its plate's flare, so the flank is open at each
+ *   join from one skirt to the corners of the plate ahead; a skirt drawn
+ *   across a join closes its notch. Each notch ends on the gut's flank,
+ *   so it is as deep as the gut is narrow.
  * - **The limbs are counted only from 4 m clear**, and nothing but the
- *   oars reads over 1.0 m, which is a skirt's spike. The oars are
- *   counted off their skirts, which are body: the shortest reads 5.7 m,
- *   so a skirt has 1.7 m to grow outboard under the same oar.
- * - **The nearest plan is a Directorate hull**, narrowly ahead of another
- *   navy's. A draft with the plates and the gut 6 % wider read nearer its
- *   nearest, with the Consortium's Beacon, as it stood before #2030, the
- *   nearest of another navy's,
- *   and waists of 25, 21,
- *   26 and 20 %; the plates kept the model before's beams ("WHAT THE BLOCK DOES
- *   NOT SAY").
+ *   oars reads so. The oars are counted off their skirts, which are body.
+ * - **The nearest plan is a Directorate hull.** A draft with the plates
+ *   and the gut 6 % wider read another navy's nearer.
+ *
+ * WHAT MOVED when the plates were lapped (#2269), and why:
+ *
+ * - **The dorsal dome is one plate long.** It was 23.3 m, along the backs
+ *   of plates 1 to 3, and lay over the middle of the lips of plates 1 and
+ *   2 and the fore end of plate 3's: a hump across three plates that lap
+ *   cannot lie on all three, and buried the edge the joins are read by.
+ *   It is 6.8 m, on plate 2, as tall as it stood. The nubs kept their
+ *   lengths, their leans and their sides; the outer two stand on plates
+ *   1 and 3, and the four are 6.8, 3 and 7.6 m apart where they were 5.
+ * - **The carapace's rims are 0.8 m lower**, 1.8 m over the gut's axis,
+ *   and each plate 0.9 m taller over them, so the crowns are within
+ *   0.2 m of where they were: a lapped plate as flat as the orbs' chords
+ *   flashed white from abeam.
+ * - **The skirts** hang under their plates' flares, 3 m ahead of each
+ *   lip, 0.8 m lower, their outer edges within 0.6 m of where they
+ *   stood; the oars went with them, 0.8 m lower. The hull is 38.0 m across the blades
+ *   where it was 39.2.
+ * - **The last plate closes over the tail** and has no lip, where the
+ *   orb's lip stood over the first tail plate.
+ * - **The head plate** is square at its fore end where the orb was
+ *   round, and 0.6 m wider at its lip.
+ * - **The five flank strips and the flank dome**, below.
  *
  * WHAT THE BLOCK DOES NOT SAY — decided here:
  *
  * - **The plates are shells.** The model before's five were boxes, which
- *   the FACTION block refuses by name. These are `tergites`' orbs with
- *   the lip the navy's other shell hulls trail (`lip: 'ridge'`), violet
- *   and black by turns. The model before's had a rim along each plate's
- *   lower edge, and this is a lip across each plate's after edge. As cut the five are within 0.35 m of
- *   the model before's across and their crowns within 0.3 m of its
- *   plates' tops. All five are 14 m long as drawn, 13.5 m as cut, on a
- *   pitch of 8.7 m.
- * - **The carapace's centre line is 2.6 m over the gut's axis**
- *   (`tergites`' `y`, new), which is what puts its crowns where the
- *   model before's plate tops were: the hull axis stays the gut's and
- *   the plates are a roof over it, not a shell round it.
+ *   the FACTION block refuses by name. These are `lappedShell`'s plates,
+ *   violet and black by turns, each with its own after band for a pale
+ *   lip.
+ * - **The carapace's rims are 1.8 m over the gut's axis** (`lappedShell`
+ *   `y`): the hull axis stays the gut's and the plates are a roof over
+ *   it, not a shell round it.
  * - **The gut is longer, and shows.** 42.7 m as cut where the model
  *   before's was 39.5 m, 20.4 m across where it was 20.6 m, as deep, and
  *   centred 1.5 m abaft the middle plate's centre, so that it ends under
@@ -214,16 +235,15 @@
  *   as they were and 19.2, 21.2 and 19.8 m across where they were 19.9,
  *   20.8 and 18.0 m, each cut to stand proud of the gut's flank at its
  *   own station, as they did.
- * - **The dome and the tail plates are orbs too**, drawn as wide as the
- *   model before's boxes; the dome as long, and the tail plates 1.3 to
- *   1.45 m longer as drawn, since an orb must lap its neighbour to read
- *   as a shell. The tail's colours are turned about, black, violet,
- *   black where the model before had violet, dark, violet, so the
- *   alternation runs on from the last carapace plate. The first tail
- *   plate's lip is gone: the last carapace plate's stands over it.
- * - **The nubs stand on the dome's crest**, 5 m apart, at the lengths
- *   they had. The model before stood them 9.3 to 10.1 m apart, the first
- *   and the last past the dome's ends.
+ * - **The dome and the tail plates are orbs**, the tail plates drawn as
+ *   wide as the model before's boxes and 1.3 to 1.45 m longer, since an
+ *   orb must lap its neighbour to read as a shell. The tail's colours are
+ *   turned about, black, violet, black where the model before had violet,
+ *   dark, violet, so the alternation runs on from the last carapace
+ *   plate. The first tail plate's lip is gone: the last carapace plate's
+ *   stands over it. They stay orbs under #2269: three small plates on a
+ *   stock that tilts up toward the paddles, which a lapped series, level
+ *   on one line of rims, does not draw.
  * - **The body is square to the keel.** The model before yawed and
  *   rolled its gut, plates, dome, tail plates and mill a few hundredths
  *   of a radian each and stood them a few tenths of a metre off the
@@ -237,10 +257,9 @@
  *   port and three to starboard on a pitch of its own, 9.3 m, the
  *   starboard three between the port four's stations. These are its
  *   plate at its size, lean and yaw and its spike, one a flank on each
- *   plate behind the head, where the shoulders are; the eighth is the
- *   starboard one on the last plate. Each follows its plate's rim, so
- *   the ranks draw in toward the stern where the model before's stood
- *   13.9 and 14.85 m off the keel by turns.
+ *   plate behind the head; the eighth is the starboard one on the last
+ *   plate. Each follows its plate's beam, so the ranks draw in toward
+ *   the stern.
  * - **The oars.** The owner's call gives four a side, one off each
  *   skirt, a thin shaft and a narrow blade, swept aft. Decided here: the
  *   loom's 6.2 m and its radii, the sweep of 0.5 rad and the dip of
@@ -266,11 +285,10 @@
  *   reach is counted from it ("THE PLAN"). The parts are the sizes they
  *   were.
  * - **The flank strips are broken at the joins**: three lengths of 4.5 m
- *   to port and two of 3.5 m to starboard, each lying on one plate,
- *   where the model before ran one straight bar down each flank of its
- *   boxes, 20.4 m to port and 13.9 m to starboard. A straight bar would
- *   bridge the waists. The lengths are what keeps the light facing up
- *   what it was (THE LIGHT).
+ *   to port and two of 3.5 m to starboard, each lying on one plate's open
+ *   back, where the model before ran one straight bar down each flank of
+ *   its boxes, 20.4 m to port and 13.9 m to starboard. A straight bar
+ *   would bridge the waists.
  * - **The bands and their seam strips stay under plates 1 to 3**, where
  *   the model before had them, rather than at the joins, where their
  *   ends would show in pairs.
@@ -288,21 +306,26 @@
  * model before lit and nothing else, on the same material at the same
  * strength: three seam strips along the gut's bands, `seam_strip_bow`,
  * `_mid` and `_aft`; the flank strips, `flank_strip_p0..2` on plates 1
- * to 3 at 0.8 of the half-beam and 0.6 m abaft the plate's centre, and
- * `flank_strip_s0` and `_s1` on plates 2 and 3 at 0.72 and 1.3 m ahead
- * of it, each dropped onto its shell and sunk 0.2 m (`photophores`
- * `rest`); `maw_bar`, 7.6 m across over the mill's housing, and
- * `maw_ring`, seven-sided round the mouth, the marks on the gear; and
- * three domes of 0.74 m radius, `dome_bow` on the head plate's crown
- * 0.15 m to port, `dome_flank_p` on plate 1's port flank 9.8 m off the
- * keel, and `dome_tail` on the second tail plate 0.25 m to port, each
- * seated on its part (`on`). Thirteen lamps where there were ten, the
- * two flank bars being five lengths. No port strip has a partner: plate
- * 1 carries one to port and none to starboard, and on plates 2 and 3
- * the starboard strip is a metre shorter, 1.9 m further forward and 0.9
- * to 1.0 m nearer the keel. The claws, the oars, the skirts and the
- * paddles carry no light. The work lamp is the fourteenth lit part, and
- * the one thing lit that the model before did not light.
+ * to 3, their middles 5.0 m ahead of the plate's lip and 5.2 to 5.6 m
+ * off the keel, and `flank_strip_s0` and `_s1` on plates 2 and 3, 5.7 m
+ * ahead of the lip and 4.3 to 4.7 m off the keel, each dropped onto its
+ * plate's skin and sunk 0.08 m (`photophores` `rest`); `maw_bar`, 7.6 m
+ * across over the mill's housing, and `maw_ring`, seven-sided round the
+ * mouth, the marks on the gear; and three domes of 0.74 m radius,
+ * `dome_bow` on the head plate's crown 0.15 m to port, `dome_flank_p` on
+ * plate 1's port shoulder 8.1 m off the keel, and `dome_tail` on the
+ * second tail plate 0.25 m to port, each seated on its part (`on`).
+ * Thirteen lamps. No port strip has a partner: plate 1 carries one to
+ * port and none to starboard, and on plates 2 and 3 the starboard strip
+ * is a metre shorter, 0.7 m further forward and 0.9 m nearer the keel. The claws, the oars, the skirts and the paddles carry no light.
+ * The work lamp is the fourteenth lit part.
+ *
+ * The five strips and the flank dome moved with the plates. A plate is
+ * narrow where it comes out and turns up into its lip, so a strip 4.5 m
+ * long lies along the middle of its plate, about 4 m nearer the keel
+ * than the orbs carried it, and is sunk 0.08 m where it was 0.2: sunk
+ * deeper, its ends went under the skin; the flank dome is 4.9 m further aft and 1.7 m nearer the keel, on
+ * the plate's back where the orb carried it on its flank.
  *
  * THE WORK LAMP (#2197, the owner's pick of 20 December 2026;
  * docs/art-direction.md "A Harvester's work light"). Measured off the
@@ -339,17 +362,13 @@
  * Harvester's beam leaves by its underside, at the floor under the bow.
  * No map reads it and gate 3 does not count it.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
- * facing up, four hidden and none floating: the port strips 7.4 m², the
- * starboard 3.6, the bar 3.9, the ring 3.75 and the domes 1.0, 0.9 and
- * 0.9. The model before read 20.8 m²: 7.6, 3.7, 3.9, 3.6 and domes of
- * 0.9, 0.4 and 0.7, its flank dome seated 0.38 m into a box. The bake
- * at E(18) = 1.63 read raw E = 12.71 at the maps' 4 px/m and dimmed it
- * ×0.127 (`tools/hull-maps/models.mjs`, sig 18), and intake read 12.53
- * at its 2 px/m. The model before read 11.83, ×0.137, and 11.67. No
- * lamp's material was touched. The bake read 12.71 and ×0.127 again on
- * 20 December 2026 with the work lamp built: the four maps came out byte
- * for byte what they were.
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 22.3 m²
+ * facing up, four hidden and none floating; on the orbs it read 21.5.
+ * The light that shows from above is 100.5 % of what the orbs showed
+ * (`docs/screenshots/issue-2248/step-1/held.mjs`). The bake at
+ * E(18) = 1.63 read raw E = 12.74 at the maps' 4 px/m and dimmed it
+ * ×0.127 (`tools/hull-maps/models.mjs`, sig 18). No lamp's material was
+ * touched.
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `claw_p_*`, `skirt_p*`, `skirt_tip_p*`,
@@ -358,21 +377,22 @@
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
  * (docs/asset-prompts-3d.md Block 2c; directorate.mjs `cut`), asked in
- * metres and settled on each part as placed: the gut, the five plates,
- * their lips, the dome and the first tail plate fifteen round and seven
- * down; the second tail plate thirteen and the third nine by five; the
- * mouth and the maw ring seven; the nubs, the skirt spikes, the oar
- * looms, the claw tips and the work lamp's socket five; the light domes
- * and the work lamp five by three. The six
- * mill teeth keep their square, the section the rule names on a `tooth`.
- * `node tools/hull-models/facets.mjs directorate --parts` names no ring
- * of this hull, and the hull's unlit panels read a median edge of 2.51 m
- * over 69, inside the navy's 1 to 3 m, where the model before read
- * 1.51 m over 48.
+ * metres and settled on each part as placed: the gut, the dome and the
+ * first tail plate fifteen round and seven down; the second tail plate
+ * thirteen and the third nine by five; the mouth and the maw ring seven;
+ * the nubs, the skirt spikes, the oar looms, the claw tips and the work
+ * lamp's socket five; the light domes and the work lamp five by three.
+ * The carapace is no ring the measure reads: its plates are fifteen
+ * facets from rim to rim but the first, thirteen, and the last, nine, the
+ * exception Block 2c records for a lapped plate. The six mill teeth keep
+ * their square, the section the rule names on a `tooth`. `node
+ * tools/hull-models/facets.mjs directorate --parts` names no ring of
+ * this hull, and the hull's unlit panels read a median edge of 2.49 m,
+ * inside the navy's 1 to 3 m.
  *
- * `jointedReach`, `oars` and `tergites`' `y` were written for this hull
- * (directorate.mjs, #2027); every other builder is the one the port was
- * written against or one an earlier redraw wrote.
+ * `jointedReach` and `oars` were written for this hull (directorate.mjs,
+ * #2027); every other builder is the one the port was written against or
+ * one an earlier redraw wrote.
  */
 import { THREE, box, part, drawn, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -384,35 +404,34 @@ const STERN = -L / 2;
 const cut = directorate.cut();
 
 /**
- * The carapace, bow first: `[x, half-length, half-height, half-beam]`, the
- * scales the orbs are drawn at, which are not their boxes
- * (hulls/precentor.mjs). Five plates of one half-length on one pitch, as
- * wide as cut as the model before drew its boxes and their crowns where
- * its plates' tops were, laid `LIFT` over the hull axis, which is the
- * cargo gut's. `PITCH` is what the waists rest on: the skirts ride it, one
- * pair a plate, and the joins between them are the notches (the header,
- * "THE PLAN"). Passed twice on purpose — the plates are built from them
- * and the skirts, the oars and the light are seated off them.
+ * The carapace, bow first: `[fore, lip, half-beam at the lip, crown height
+ * over the rims at the lip, own]` in metres, five lapped plates laid `LIFT`
+ * over the hull axis, which is the cargo gut's. The lips stand on one
+ * pitch but the last, which runs on over the first tail plate. The head is
+ * square at its fore end, behind the mill, and has no neck: nothing laps
+ * it. The skirts ride the plates, one pair each from plate 1 aft, and the
+ * joins between them are the plan's notches (the header, "THE PLAN").
  */
-const LIFT = 2.6;
-const PITCH = 8.7;
-const PLATE = 7;
-const HEAD = 15.8;
-const SEGMENTS = [
-  [9.6, 3.7],
-  [11.5, 4.0],
-  [12.2, 4.5],
-  [11.3, 3.9],
-  [9.4, 3.6],
-].map(([sz, sy], i) => [HEAD - PITCH * i, PLATE, sy, sz]);
-
-/** The trailing lip: the Corvette's, the Dredge's ridge moved to the join and drawn inside the plan. */
-const RIDGE = { at: -0.62, size: [0.2, 0.85, 0.74], lift: 0.4 };
-
-/** The shell's flank at `(x, y)` and its crown at `(x, z)`, lips included, in the hull's frame. */
-const rim = (x, y) => directorate.tergiteFlank(SEGMENTS, x, y - LIFT, RIDGE);
-const crown = (x, z) => LIFT + directorate.tergiteCrown(SEGMENTS, x, z, RIDGE);
-const PLATES = SEGMENTS.map((_, i) => `tergite_${i}`);
+const LIFT = 1.8;
+const PLATES = [
+  [22.5, 11.8, 9.6, 4.6, { nose: 0, neck: 0, early: 0.7 }],
+  [13.6, 3.1, 11.5, 5.0],
+  [4.9, -5.6, 12.2, 5.5],
+  [-3.8, -14.3, 11.3, 4.9],
+  [-12.5, -28.0, 9.4, 4.5, { early: 0.7, stern: 0.5 }],
+];
+const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
+  (fore + lip) / 2,
+  (fore - lip) / 2,
+  tall,
+  beam,
+  own,
+]);
+const SHELL = directorate.lappedShell({ segments: SEGMENTS, y: LIFT, tuck: 0.62, spur: 0.3, cut });
+/** The shell's crown at `(x, z)` and its flank at `(x, y)`, in the hull's frame. */
+const { crown } = SHELL;
+/** A plate's lip on the keel, by number. */
+const lipOf = (i) => PLATES[i][1];
 
 const { violet, black, horn } = directorate.hullSkins();
 // The strength is the approved export's own (`red_photophore` until #891).
@@ -424,37 +443,34 @@ const bar = (name, mat, size, t, e) => part(root, name, box(...size), mat, drawn
 
 // The cargo gut: one orb on the hull axis, and three violet bands across it,
 // one under the middle of each of plates 1 to 3, each leaned its own way.
-const GUT = { x: SEGMENTS[2][0] - 1.5, scale: [22, 3.9, 10.6] };
+const GUT = { x: -3.1, scale: [22, 3.9, 10.6] };
 directorate.carapaceOrbs(
   root,
   { skin: black },
   { name: 'cargo_gut', cut, plates: [{ r: 1, at: [GUT.x, 0, 0], scale: GUT.scale }] }
 );
 const BANDS = [
-  { name: 'a', strip: 'bow', plate: 1, half: 9.6, y: -0.37, yaw: 0.02, long: 2.4 },
-  { name: 'b', strip: 'mid', plate: 2, half: 10.6, y: -0.46, yaw: -0.015, long: 2.4 },
-  { name: 'c', strip: 'aft', plate: 3, half: 9.9, y: -0.28, yaw: 0.02, long: 2.2 },
+  { name: 'a', strip: 'bow', x: 7.1, half: 9.6, y: -0.37, yaw: 0.02, long: 2.4 },
+  { name: 'b', strip: 'mid', x: -1.6, half: 10.6, y: -0.46, yaw: -0.015, long: 2.4 },
+  { name: 'c', strip: 'aft', x: -10.3, half: 9.9, y: -0.28, yaw: 0.02, long: 2.2 },
 ];
 for (const b of BANDS)
   bar(
     `gut_band_${b.name}`,
     violet,
     [2 * b.half, 1.0, b.long],
-    [0, b.y, SEGMENTS[b.plate][0]],
+    [0, b.y, b.x],
     [0, b.yaw, 0]
   );
 
 // The carapace over it: five shell plates, violet and black turn about
 // from the head, each trailing a pale lip.
-directorate.tergites(
-  root,
-  { violet, red: black, black, lip: horn },
-  { segments: SEGMENTS, lip: 'ridge', ridge: RIDGE, y: LIFT, cut }
-);
+directorate.lappedPlates(root, { violet, black, lip: horn }, SHELL);
 
 // The dorsal dome along the back of plates 1 to 3, and four nubs on its
 // crest, each its own height, leaned forward and outboard by turns.
-const DOME = { x: SEGMENTS[2][0], y: 6.3, scale: [12, 1.8, 4.6] };
+const DOME = { x: -0.9, scale: [3.5, 1.7, 4.2] };
+DOME.y = crown(DOME.x, 0) - 0.7;
 directorate.carapaceOrbs(
   root,
   { skin: black },
@@ -462,18 +478,18 @@ directorate.carapaceOrbs(
 );
 directorate.spineRank(root, {
   name: 'nub',
-  on: ['dorsal_dome'],
+  on: [...SHELL.skins, 'dorsal_dome'],
   spines: [
-    [7.5, -0.9, 2.05],
-    [2.5, 0.8, 2.4],
-    [-2.5, -1.1, 1.85],
-    [-7.5, 0.6, 2.2],
-  ].map(([dx, z, length], i) => [
+    [7.4, -0.9, 2.05],
+    [0.6, 0.8, 2.4],
+    [-2.4, -1.1, 1.85],
+    [-10, 0.6, 2.2],
+  ].map(([x, z, length], i) => [
     i,
     black,
     0.8,
     length,
-    [DOME.x + dx, DOME.y + DOME.scale[1], z],
+    [x, Math.max(crown(x, z), i === 1 || i === 2 ? DOME.y + DOME.scale[1] : -Infinity), z],
     [0.33, 0.91, 0.25 * Math.sign(z)],
   ]),
 });
@@ -482,10 +498,11 @@ directorate.spineRank(root, {
 // 1 to 4, paired across the keel, violet and black turn about against the
 // plate over it, each leaned half a radian down and yawed 0.12, with a pale
 // spike off the middle of its outer edge.
-const SKIRT = { size: [6, 1.5, 5.1], y: 1.85, aft: 0.5, sink: 1.3, lean: 0.5, yaw: 0.12 };
+const SKIRT = { size: [6, 1.5, 5.1], y: 1.05, ahead: 3.0, sink: -1.0, lean: 0.5, yaw: 0.12 };
 const SKIRTED = [1, 2, 3, 4].map((i) => {
-  const x = SEGMENTS[i][0] - SKIRT.aft;
-  return { x, z: rim(x, SKIRT.y) - SKIRT.sink };
+  // The last plate has no lip: its skirt hangs where it is widest.
+  const x = i === 4 ? -20.6 : lipOf(i) + SKIRT.ahead;
+  return { x, z: SHELL.half(x, i) - (i === 4 ? 0.2 : SKIRT.sink) };
 });
 const skirt = (side, i) => {
   const sgn = side === 'p' ? 1 : -1; // the export's +x is port (kit.mjs `drawn`)
@@ -510,7 +527,7 @@ directorate.skirtPlates(
 
 // The oars: one off each skirt plate, four a side, paired across the keel
 // and lying parallel, swept aft (`oars`). The loom is rooted in the skirt.
-const OAR = { y: 1.35, length: 6.2, sweep: 0.5, dip: 0.25, r: [0.55, 0.3] };
+const OAR = { y: 0.55, length: 6.2, sweep: 0.5, dip: 0.25, r: [0.55, 0.3] };
 const BLADE = { size: [1.7, 0.36, 4], lap: 1.4, feather: 0.3 };
 directorate.oars(
   root,
@@ -705,33 +722,37 @@ for (const b of BANDS)
     `seam_strip_${b.strip}`,
     photophore,
     [2 * b.half - 0.65, 0.42, 0.46],
-    [0, b.y + 0.6, SEGMENTS[b.plate][0]],
+    [0, b.y + 0.6, b.x],
     [0, b.yaw, 0]
   );
-const strip = (name, i, dx, share, side) => {
+const strip = (name, i, ahead, share, side, long) => {
   const sgn = side === 'p' ? -1 : 1;
-  const [x, , , sz] = SEGMENTS[i];
-  return [name, x + dx, 9, sgn * share * sz];
+  const x = lipOf(i) + ahead;
+  // Laid by the plate's beam at the strip's fore end, where it is narrowest.
+  return [name, x, 9, sgn * share * SHELL.half(x + long / 2, i)];
 };
 directorate.photophores(root, photophore, {
   spots: [
-    strip('flank_strip_p0', 1, -0.6, 0.8, 'p'),
-    strip('flank_strip_p1', 2, -0.6, 0.8, 'p'),
-    strip('flank_strip_p2', 3, -0.6, 0.8, 'p'),
+    strip('flank_strip_p0', 1, 5.0, 0.66, 'p', 4.5),
+    strip('flank_strip_p1', 2, 5.0, 0.66, 'p', 4.5),
+    strip('flank_strip_p2', 3, 5.0, 0.66, 'p', 4.5),
   ],
   size: 4.5,
   h: 0.46,
   depth: 0.46,
-  rest: PLATES,
-  sink: 0.2,
+  rest: SHELL.skins,
+  sink: 0.08,
 });
 directorate.photophores(root, photophore, {
-  spots: [strip('flank_strip_s0', 2, 1.3, 0.72, 's'), strip('flank_strip_s1', 3, 1.3, 0.72, 's')],
+  spots: [
+    strip('flank_strip_s0', 2, 5.7, 0.58, 's', 3.5),
+    strip('flank_strip_s1', 3, 5.7, 0.58, 's', 3.5),
+  ],
   size: 3.5,
   h: 0.46,
   depth: 0.46,
-  rest: PLATES,
-  sink: 0.2,
+  rest: SHELL.skins,
+  sink: 0.08,
 });
 bar('maw_bar', photophore, [7.6, 1.0, 0.56], [0, 4.63, MILL.mouth]);
 directorate.drums(root, photophore, {
@@ -751,11 +772,11 @@ directorate.photophoreDomes(root, photophore, {
   domes: [
     [
       'dome_bow',
-      { at: [SEGMENTS[0][0] + 0.6, crown(SEGMENTS[0][0] + 0.6, -0.2), -0.2], on: 'tergite_0' },
+      { at: [16.4, crown(16.4, -0.2), -0.2], on: 'tergite_0' },
     ],
     [
       'dome_flank_p',
-      { at: [SEGMENTS[1][0] + 3.5, 3.4, -rim(SEGMENTS[1][0] + 3.5, 3.4)], on: 'tergite_1' },
+      { at: [5.6, crown(5.6, -7.9), -7.9], on: 'tergite_1' },
     ],
     ['dome_tail', { at: [TAIL[1].at[0], 2.6, -0.3], on: 'tail_2' }],
   ],
