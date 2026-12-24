@@ -1053,13 +1053,17 @@ test('an orb is banded across its longer side, and no pole of it faces the camer
     return [...rows.values()].every(([lo, hi]) => hi - lo < 1e-5);
   };
   const dome = () => new THREE.SphereGeometry(1, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2);
+  const place = ({ u, v }) => `${u.toFixed(4)},${v.toFixed(4)}`;
   // As the Bastion's stands: a little longer athwart, so its zones run across the view.
   const bastion = lay(dome(), [161, 96, 180]);
   assert.ok(banded(bastion, 2), 'not banded across its longer side');
   assert.ok(!banded(bastion, 1), 'ringed about its pole');
   // Its crown is one place on the sheet, where a pole there was a ring of sixteen.
   const crown = bastion.filter(({ at }) => at[1] > 1 - 1e-6);
-  assert.equal(new Set(crown.map(({ u, v }) => `${u.toFixed(4)},${v.toFixed(4)}`)).size, 1);
+  assert.equal(new Set(crown.map(place)).size, 1);
+  // Past eight strakes it is drawn to its own size, waves and zones alike: a dome a quarter
+  // of the size is the same picture, where at a nominal plate the great one's waves were teeth.
+  assert.deepEqual(bastion.map(place), lay(dome(), [161 / 4, 24, 45]).map(place));
   // As long as it is broad, it is banded fore and aft like the hull it sits on.
   assert.ok(banded(lay(dome(), [9, 4, 9]), 0));
   // A spindle keeps the axis it stands on, and so does every orb of another navy's sheet.

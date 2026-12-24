@@ -3607,7 +3607,9 @@ mark is drawn for the camera that reads it, and no player read those.
 - **An orb is banded across its longer side.** A dome's pole faces the camera, and zones that
   ringed it closed on it there in a star. So an orb wider than it is tall, a dome, a husk or a
   bladder, is ringed about the level line between its two farthest ends, as a hull is about its
-  keel, and its poles stand at its outline (`levelLine`).
+  keel, and its poles stand at its outline (`levelLine`). Its plate is stretched as its strake
+  is: on the Bastion's dome, 359 m long, a strake is over three times its nominal, and a wave
+  that was not stretched with it was a saw tooth.
 - **Two leaves, in its upper half.** A fin's veins run from its root to its tip and out to its
   margin, which no strake does. So each leaf is drawn whole, root at `u` 0 and tip at `u` 1: a
   midrib, laterals swept toward the tip and alternating, nine a side on one and eight on the

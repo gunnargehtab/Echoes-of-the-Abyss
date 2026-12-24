@@ -1081,6 +1081,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   let hMin = Infinity;
   let hMax = -Infinity;
   let rMax = 0;
+  let girth = 0;
   let plates = 1;
   let origin = 0;
   let radius = null;
@@ -1151,7 +1152,8 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
       if (r > rMax) rMax = r;
       angle[k] = Math.atan2(d.dot(w), d.dot(u));
     }
-    plates = Math.max(1, Math.round((2 * Math.PI * (rSum / count)) / (wrapM / PLATES)));
+    girth = 2 * Math.PI * (rSum / count);
+    plates = Math.max(1, Math.round(girth / (wrapM / PLATES)));
   }
 
   // On the grown sheet a round part's ends are growth like the rest of it
@@ -1161,6 +1163,13 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   // own, and showed a hard edge round it from ahead. A pole has no angle, so it
   // takes the middle of the facet it closes.
   const skin = axis && leaves ? skinRun(height, radius) : null;
+  // The bands stop at eight strakes, so on the Bastion's dome, 359 m long, a strake is over
+  // three times its nominal, and a wave of a nominal plate across it was a saw tooth. An
+  // orb's plate is stretched as its strake is, and a wave keeps its shape.
+  if (lying) {
+    const stretch = skin.length / (bandFor(bands, skin.length, strakeM).rows * strakeM);
+    plates = Math.max(1, Math.round(girth / ((wrapM / PLATES) * stretch)));
+  }
   const square = (t) => {
     if (lying) return false;
     const at = [0, 1, 2].map((c) => p.getComponent(corner[t * 3 + c], local));

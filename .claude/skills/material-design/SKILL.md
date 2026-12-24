@@ -126,8 +126,10 @@ detail and seated stones — SPEC". Its rules hold for any cosmetic on that mate
 - **A relief that must tile both ways needs no layout.** At High a navy material's
   surface (`navySurface.ts`, #1811) is read by a fragment's place on the model in metres,
   on three planes, from one slope-and-height image a material that
-  `tools/hull-models/surface.mjs` draws. It leans the normal and shades indirect light,
-  never `diffuseColor`, and it is installed only on the High quality's own template.
+  `tools/hull-models/surface.mjs` draws. It leans the normal and shades indirect light.
+  Where the navy's row names a `pigment` it also multiplies the ink by one number, so a vein
+  is paler and its hue is still the faction's (#2280). It is installed only on the High
+  quality's own template.
 
 ## Prove the surface
 
