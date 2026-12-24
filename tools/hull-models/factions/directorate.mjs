@@ -5527,8 +5527,11 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  * that closes it and the tongue a berth runs out ahead of it — metres, bow
  * at +8 and stern at −8, the 16 m of `hullLengthM`. The craft is PR-4 like
  * the hull that built it and wears the plate its carrier's head and tail
- * wear (#2271), its belly 0.8 of its crown deep. `bodyShell` is that
- * shell, built once: the Treble's script draws it and a berth is cut to it.
+ * wear (#2271), drawn fuller than the navy's, since at 16 m the navy's
+ * proportions left a quarter less body than the orbs showed: it comes out
+ * at 0.85 of its lip's height and 0.74 of its beam, widens nearly evenly
+ * and is 0.85 of its crown deep in the belly. `bodyShell` is that shell,
+ * built once: the Treble's script draws it and a berth is cut to it.
  *
  * The widest plate is the middle one, and a lapped plate is widest at its
  * lip, so the body's plan is a stubby lozenge widest abaft the middle —
@@ -5552,15 +5555,15 @@ export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
  */
 export const trebleBody = {
   segments: [
-    [-3.55, 2.05, 1.8, 2.7],
-    [0.05, 2.25, 2.2, 3.4],
-    [3.75, 2.15, 1.9, 2.8],
+    [-3.55, 2.05, 2.1, 2.85],
+    [0.05, 2.25, 2.6, 3.5, { tuck: 0.64 }],
+    [3.75, 2.15, 2.2, 3.05, { nose: 0.4, tuck: 0.8 }],
   ],
-  lapped: { belly: 0.8 },
+  lapped: { belly: 0.85, low: 0.85, tuck: 0.74, early: 1.2 },
   tongue: { tip: 8, r: 1.3, length: 5 },
   telson: { tip: -8, r: 1.1, length: 3 },
   gun: { x: 3.9, z: -0.8, r: [0.3, 0.22], length: 4.4 },
-  lugs: { x: -1.7, z: 2.9, size: [1.4, 0.8, 0.7] },
+  lugs: { x: -1.7, z: 3.05, size: [1.4, 0.8, 0.7] },
 };
 
 /** A lapped body's shell, built once a body: what its script draws and what a berth is cut to. */

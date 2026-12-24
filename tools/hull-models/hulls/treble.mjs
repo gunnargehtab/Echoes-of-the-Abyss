@@ -35,13 +35,13 @@
  *
  * Metre-true at 16 m along +X, drawn in metres with the plates' rims on
  * y = 0: the two antennae's points are the bow at +8 and the telson's
- * base ring the stern at −8, 6.8 m across the middle plate's corners and
- * 5.0 m from the middle plate's belly at −1.7 to the tip of the middle
- * dorsal spine. 23 parts, 550 triangles, five materials: the navy's
+ * base ring the stern at −8, 7.0 m across the middle plate's corners and
+ * 5.8 m from the middle plate's belly at −2.1 to the tip of the middle
+ * dorsal spine. 23 parts, 570 triangles, five materials: the navy's
  * `shell_violet`, `shell_black`, `horn_pale` and `weld_steel`
  * (`hullSkins`, #2248), and `biolight_crimson`. The three orbs, their
  * ridges and the two pale lines were 514 of the 754 triangles the craft
- * had; the lapped shell is 310.
+ * had; the lapped shell is 330.
  *
  * WHAT IT IS, from the bow:
  *
@@ -55,25 +55,31 @@
  *   stands 2.1 m ahead of it. The scape is drawn on radii of 0.24 to
  *   0.22 m and the whip on 0.22, 0.20 and 0.15 m, 0.27 m across at the
  *   point, which is a flat five-sided end and no apex. The pair is 4.2 m
- *   over its outer edges on a fore plate 5.6 m across at its lip.
+ *   over its outer edges on a fore plate 6.1 m across at its lip.
  * - **A needle of a rostrum on the keel**, `rostrum`, black: a five-sided
  *   point 1.6 m long, its base at +5.0 inside the fore plate; its point
  *   is at +6.6, 0.7 m ahead of the nose and 1.4 m short of the bow.
  * - **Three tergites**, `tergite_0..2`, numbered from the stern, violet,
  *   black and violet: 4.1, 4.5 and 4.3 m from fore end to lip on the
- *   keel, and 5.4, 6.8 and 5.6 m across at the lip, where each is widest.
+ *   keel, and 5.7, 7.0 and 6.1 m across at the lip, where each is widest.
  *   The fore plate's prow is closed and rounded, its nose at x = +5.9;
  *   the middle plate comes out 0.7 m ahead of the fore plate's lip and
  *   the stern plate 0.7 m ahead of the middle's. The lips stand on the
- *   keel at x = +1.6, −2.2 and −5.6, the crowns there 1.6, 1.9 and 1.5 m
- *   over the rims as cut, and the corners are drawn 0.5 to 0.7 m aft of
+ *   keel at x = +1.6, −2.2 and −5.6, the crowns there 1.9, 2.2 and 1.8 m
+ *   over the rims as cut, and the corners are drawn 0.6 to 0.7 m aft of
  *   their lips. Each plate is three parts and one closed solid: its skin;
  *   its pale lip, `tergite_lip_i`; and `tergite_shade_i`, black, the neck
  *   that comes out from under the lip ahead, the wall under its own lip
- *   and its belly, which is 0.8 of the crown's height deep.
+ *   and its belly, which is 0.85 of the crown's height deep. The craft's
+ *   plate is fuller than the navy's (`trebleBody.lapped`): it comes out
+ *   at 0.85 of its lip's height and 0.74 of its beam, the middle plate at
+ *   0.64 and the fore plate at 0.8 behind a blunter prow, and widens
+ *   nearly evenly (`early: 1.2`). Drawn at the navy's numbers the body
+ *   showed three quarters of what the orbs showed from the game's
+ *   cameras; drawn so it shows 90 to 95 %.
  * - **The spine-gun**, `spine_gun`, steel, the accent: one five-sided
  *   barrel 4.4 m long from x = +1.7 to +6.1, its axis 0.8 m to port of
- *   the keel and 1.8 m above the rims, on radii of 0.30 m at the breech
+ *   the keel and 2.1 m above the rims, on radii of 0.30 m at the breech
  *   to 0.22 m at the muzzle. The muzzle is 0.2 m ahead of the fore
  *   plate's nose. Its mount, `spine_gun_mount`, black: a block 1.2 m
  *   long, 0.8 m across and 0.6 m tall from x = +1.4 to +2.6, over the
@@ -82,12 +88,12 @@
  * - **Two dorsal spines**, `dorsal_spine_0..1`, black, five-sided and
  *   raked 0.3 rad forward, on alternate sides with the gun to port ahead
  *   of them: 1.8 m long at (−3.4, −0.8) on the stern plate and 2.2 m at
- *   (−0.6, +0.9) on the middle plate. The second's tip, 3.3 m above the
+ *   (−0.6, +0.9) on the middle plate. The second's tip, 3.7 m above the
  *   rims, is the top of the hull.
  * - **Two clasp lugs**, `clasp_lug_s` and `clasp_lug_p`, steel: a block
  *   1.4 m long, 0.8 m tall and 0.7 m out either side of the middle plate
- *   at x = −1.7, on the rims, from 2.6 to 3.3 m off the keel, its inner
- *   0.3 m inside the flank. Where a cradle's clasps close on a Treble
+ *   at x = −1.7, on the rims, from 2.75 to 3.45 m off the keel, its inner
+ *   0.45 m inside the flank. Where a cradle's clasps close on a Treble
  *   that is aboard: the one part that says this hull is carried, and a
  *   matched pair because it is machinery and unlit (`claspLugs`).
  * - **The telson**, `telson`, black: a five-sided cone, its base ring
@@ -101,7 +107,7 @@
  * is launched and never walks; no listening dome and no hatch.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs treble` reads the baked
- * map: mirror 0.97; two waists of 20 and 18 %, stern to bow, one at
+ * map: mirror 0.96; two waists of 14 and 17 %, stern to bow, one at
  * each join; forked reach 13 %; no limb either side. The same
  * command names the nearest plan live. Things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
@@ -119,8 +125,11 @@
  *   of the head is the body's foremost bulge and the reach is counted
  *   only ahead of it. The elbows stand 1.9 m off the keel, inside the
  *   prow's beam at the lip.
- * - **A notch counts from a tenth of the widest body beam**, 6.5 m on
- *   the map: 0.65 m. Each join reads 1.0 m deep.
+ * - **A notch counts from a tenth of the widest body beam**, 7.0 m on
+ *   the map: 0.7 m. The joins read 0.75 and 1.0 m deep, three pixels and
+ *   four, and two is under the floor: the middle plate's `tuck` of 0.64 is what holds the
+ *   forward join, and lugs drawn 0.1 m further out made the map a row
+ *   taller and read one waist and a reach under the band.
  *
  * WHAT MOVED from the orbs, and why:
  *
@@ -129,13 +138,13 @@
  *   they stood: the middle plate started ahead of the after half of the
  *   fore plate. The nose and the telson are where they were.
  * - **Widest abaft the middle.** A lapped plate is widest at its lip, so
- *   the craft is 6.8 m across at x = −2.2 to −2.9, where the orb was
+ *   the craft is 7.0 m across at x = −2.2 to −2.9, where the orb was
  *   6.4 m across at x = 0. The lugs moved 1.7 m aft with it, to the
  *   middle plate's flank ahead of its lip, and are no longer the widest
  *   thing on the hull: the middle plate's corners are.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 4.4 m through. A plate's rims lie on y = 0 and its belly is
- *   0.8 of its crown, 3.5 m through at the middle plate's lip. A berth's
+ *   0.85 of its crown, 4.3 m through at the middle plate's lip. A berth's
  *   floor is that much nearer the craft's axis (`cradles`).
  * - **The antennae's shoulders** are 0.4 m further aft and 0.6 m nearer
  *   the keel, inside the prow, and the elbows 0.4 m nearer the keel:
@@ -170,8 +179,8 @@
  * showed (docs/screenshots/issue-2248/step-1/held.mjs). A 16 m craft has
  * the least plan any hull has for its light to be a fraction of, so the
  * marks are as small as the maps' 4 px/m will still draw as a patch,
- * 2.4 px. The bake at E(8) = 0.80 read raw E = 10.38 and dimmed it
- * ×0.077 (`tools/hull-maps/models.mjs`, sig 8), clear of the ×1/64
+ * 2.4 px. The bake at E(8) = 0.80 read raw E = 8.12 and dimmed it
+ * ×0.098 (`tools/hull-maps/models.mjs`, sig 8), clear of the ×1/64
  * floor the quiet end must not touch (docs/models-plan.md §3.2).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -185,8 +194,8 @@
  * rim, the rule's floor (Block 2c records the exception). The rostrum,
  * the telson, the gun, the antennae and the dorsal spines are five-sided.
  * `node tools/hull-models/facets.mjs directorate --parts` names no ring
- * of this hull, and its unlit panels read a median edge of 1.15 m over
- * 15, inside the navy's 1 to 3 m.
+ * of this hull, and its unlit panels read a median edge of 1.32 m over
+ * 14, inside the navy's 1 to 3 m.
  *
  * Every part comes from `factions/directorate.mjs`. `trebleBody`,
  * `craftGun` and `claspLugs` were written for this hull (#840), and
