@@ -1976,7 +1976,7 @@ The block was amended in #2270 to the lapped plate the owner picked on #2248
 ([the target](screenshots/issue-2248/README.md)). The fourth waist went with the nose collar: a
 lapped head ends in its own rounded nose. The dome lies on the boom's plate, where it lay
 across a join and broke that join's pale line in two. And the limb rank is no longer counted
-as four: the after limb stands beside the wider plate ahead of it and reads 2.4 m clear, so
+as four: the after limb stands beside the wider plate ahead of it and reads 3.4 m clear, so
 the array's arm and two limbs are the three the law asks.
 
 ```text
