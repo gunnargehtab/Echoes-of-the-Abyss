@@ -5807,8 +5807,7 @@ export function groundBlade(root, name, mat, opts) {
   const corner = Math.cos(Math.PI / sides);
   const line = [...profile].sort((a, b) => a[0] - b[0]);
   const halfBeam = (x) => cutRead(line, x) * flat[1] * corner;
-  // `keel` is a hull's own keel line, `[x, depth]`, where the press's would not cover a part (#2273).
-  const depth = (x) => (opts.keel ? cutRead(opts.keel, x) : cutRead(line, x) * flat[0] * corner);
+  const depth = (x) => cutRead(line, x) * flat[0] * corner;
   const [steep, shallow] = rule.slope.map((deg) => Math.tan((deg * Math.PI) / 180));
   const inboard = rule.shoulder;
   const shoulderY = (x) => (1 - inboard) * halfBeam(x) * steep;

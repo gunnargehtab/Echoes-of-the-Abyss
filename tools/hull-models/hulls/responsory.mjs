@@ -7,8 +7,8 @@
  * of the spine in a shallow cradle and canted outward, listening across the
  * beam where the cone hears nothing."
  *
- * "Its back is a ridge: a steep flank a side rises from a knife chine to a
- * shoulder, and a shallow facet runs on to a crown on the keel line. Three
+ * "Its back is a ridge: a short steep flank a side rises from the chine to a
+ * shoulder, and a wide shallow facet runs on to a crown on the keel line. Three
  * cut crystal stones of 5, 7 and 9 m stand along the crown from the fin to
  * the rings, in a channel of shadow indigo: the Clarion's row, broken off at
  * its middle stone." (docs/asset-prompts-3d.md, Block 3.)
@@ -24,9 +24,11 @@
  *   24° kept the crown 0.45 m higher under the barrel, but stood a 0.42 m
  *   dark wall under the 9 m stone, which cut.test.mjs refuses, and showed
  *   less of the far roof past the bed. So the flatter, paler roof.
- * - The crown stands 4.06 m over the chine at x -1.2; the keel line is the
- *   loft's, 4.37 m under, but for the last station, deepened from 1.84 to
- *   2.9 m so the belly covers the horn's after end. The sweep is `CUT`'s.
+ * - The crown stands 4.06 m over the chine at x -1.2, and the keel line is the
+ *   loft's, 4.37 m under and 1.84 at the last station. There the horn grows
+ *   out of the hull: over the last metre its lower corners come through the V
+ *   by 0.47 m at most, which shows from abeam and below alone. A keel deep
+ *   enough to cover them ended in a step 1.4 m tall. The sweep is `CUT`'s.
  * - The nav marks cannot move. They lie on the roof at x -15.9, z 2.02 to
  *   2.60: the skin is 0.27 m under a mark's inboard lower edge and 0.09 m
  *   under its outboard one. A seat of indigo under each, the mark's box
@@ -42,10 +44,12 @@
  *   its length across, so the 9 m stone is as wide as the barrel, 1.98 m.
  *   Their points are a fifth of their length (`nose` 0.21), so their spokes
  *   take the pale line. Their settings meet at x -20.1 and -12.3.
- * - The wings keep their plan, rooted at z 1.15. The ridge is 0.10 of the
- *   chord, 1.82 m over the plane at the root, and the bevel 31°: at 29° its
- *   crease turned 25.1° on this taper. Each `wing_edge` is a lens along the
- *   whole tip, 9 m where the strip was 8.55.
+ * - The wings keep their plan, rooted at z 1.15. The ridge is 0.085 of the
+ *   chord, 1.55 m over the plane at the root, so the wing stays 7 cm or more
+ *   under the back's shoulder: at 0.10 it came up through it for 6 m a side
+ *   and broke the pale line there. The bevel is 31°, since at 29° its crease
+ *   turns 26.1° on this taper. Each `wing_edge` is a lens along the whole
+ *   tip, 9 m where the strip was 8.55.
  * - A canard's fore and after edges never meet, so its lines run to its
  *   fore tip (`ground.apex`): three knife edges, a ridge 1.44 m at the root.
  * - `dorsal_fin` keeps its box's foot, x -38.5 to -27.5, and its top, y 9.1.
@@ -280,11 +284,6 @@ const NAV = {
 
 /** The section (the header): a short flank at 70° under a roof at `CUT`'s 15°. */
 const SECTION = { slope: [70, 15], shoulder: 0.75 };
-/**
- * The keel line: the loft's depth at every station but the last, which is
- * deepened from 1.84 m so the V belly covers the horn's after end.
- */
-const KEEL = BODY.map(([x, r], i) => [x, i === BODY.length - 1 ? 2.9 : r * Math.cos(Math.PI / 10)]);
 
 const root = new THREE.Group();
 root.name = 'hadron_responsory';
@@ -296,7 +295,7 @@ const back = hadron.bladeBody(root, alloy, {
   profile: BODY,
   facets: 4,
   flat: PRESS,
-  ground: { ...SECTION, keel: KEEL },
+  ground: SECTION,
 });
 // The spine's channel, and no thread (the header). Three stones from the fin
 // to the rings, then a level bed under the barrel, run on forward to the array.
@@ -372,7 +371,7 @@ const wing = hadron.wings(
   root,
   { alloy, crystal },
   {
-    ground: { rise: 0.1, bevel: 31 },
+    ground: { rise: 0.085, bevel: 31 },
     on: back,
     outline: [
       [-42, 1.2],
