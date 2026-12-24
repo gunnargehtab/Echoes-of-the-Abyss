@@ -45,6 +45,11 @@ There the facets toward the camera go dark, and the stones' tables carry the vio
 130 pixels long at the nearest camera, so its stones are the smallest here: 2.4, 3.4 and 4.5 pixels
 wide.
 
+**The dark bars across the Reciter's lance at Low are gone,** and the lance did not change. They were a
+hole in the glow. At Low a lamp drawn before the plate that hides it still keeps the glow off that
+plate, and this model names its finishes in another order now
+([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)).
+
 The lit table is brighter than the game. On a hull as small as the Versicle the pale lines, which
 keep their width, cover most of it there.
 
@@ -72,11 +77,12 @@ before → now:
 | Parts that touch nothing | none | none | 10 | none | none |
 
 - **No lamp moved,** by corner, normal or strength, and none shows less from above, near, low or
-  abeam. From astern the Reciter's raked fin hides a third of one wing lamp, which its box fin did not.
+  abeam. From one narrow band, 18° to 30° abaft the beam and 10° to 25° up, the Reciter's raked fin
+  hides some or all of its far wing lamp, which its box fin did not.
 - **The outline from above is held** on each, to the hundredth of a per cent.
 - **The unlit lamps,** which a later band lights, show as much from above. From the player's camera the
-  Lance's show 28 m² for 41 and the Herald's 14 for 25, since a strip on a ground edge is thin from its
-  side. So the under-way light should not be sized on the old strips.
+  Lance's guard edges show 28 m² for 41 and the Herald's tine seams 14 for 25, since a strip on a ground
+  edge is thin from its side. So the under-way light should not be sized on the old strips.
 - **The hulls are smaller to the eye** from low and abeam, as the Clarion is: a box and a slab show more
   of themselves than a blade does.
 - **The ten parts that touch nothing** are the Responsory's rings on their cradles, which stood free
@@ -131,7 +137,8 @@ node docs/screenshots/issue-2255/step-1/frames.mjs clip <out-dir> Responsory
 ```
 
 On the GTX 1070 [step 1's run](../../step-1/gpu/run.sh) takes every drive, for any two revisions:
-`HULLS='Lance Reciter Responsory Herald Versicle'` names the hulls, and `HULL=Responsory` the clip's.
+`HULLS='Lance Reciter Responsory Herald Versicle'` names the hulls, for the count too, and
+`HULL=Responsory` the clip's. `TIMED=roster` times all twenty, since the opening fleet has none of these.
 
 Related: [the pilot](../README.md) · [the targets](../../README.md) ·
 [The Knights' cut](../../../../asset-prompts-3d.md#the-knights-cut--spec-2272) ·

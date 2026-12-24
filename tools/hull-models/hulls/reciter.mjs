@@ -56,10 +56,10 @@
  *   x −28.0 to −5.6 and ends at y −5.6 on x −29.3 to −15.8.
  * - 33 parts, 1004 triangles, six finishes (`satin_table` is new). No lamp
  *   moved, and none shows less from above, near, low or abeam (held.mjs).
- *   From astern the fin hides a third of the far wing lamp, which the box
- *   fin did not (the review of #2273). From near the hull shows
- *   87 % of what the plates and boxes showed, from low 79 % and from abeam
- *   78 %.
+ *   From 18° to 30° abaft the beam and under 25° up, the fin hides some or
+ *   all of the far wing lamp, which the box fin did not (the review of
+ *   #2273). From near the hull shows 87 % of what the plates and boxes
+ *   showed, from low 79 % and from abeam 78 %.
  *
  * A port of the approved binary (#586), and until the cut part for part and
  * in its order: the Clarion's body and spine cut a little longer and the
