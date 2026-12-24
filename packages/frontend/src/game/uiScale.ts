@@ -155,7 +155,7 @@ export const CAPSULE_PAD = 22;
 /**
  * The mission log's widest and its offset from the window's right edge, in
  * HUD units: App.css's `.mission-log` `width` and `right`, which
- * `rendererSmoke.test.ts` reads back so the two cannot drift apart.
+ * `rendererGlassCards.test.ts` reads back so the two cannot drift apart.
  */
 export const MISSION_LOG_WIDTH = 340;
 export const MISSION_LOG_RIGHT = 10;

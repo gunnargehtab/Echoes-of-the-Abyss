@@ -895,7 +895,7 @@ first light with a direction, so it is the first to cast a shadow.
 
 `packages/frontend/test/searchlights.test.ts` holds the gain to the halo's, the silent
 hull dark, the aim and the ground's shadow, and
-`packages/frontend/test/rendererSmoke.test.ts` counts the beams a frame draws. Limit 2
+`packages/frontend/test/rendererMarkers.test.ts` counts the beams a frame draws. Limit 2
 is held by what the view hands over: its own units, which the wire types as the
 player's (`OwnUnit`), and never a track.
 
@@ -1081,7 +1081,7 @@ lamp's, the accepted beam, and its strength, its aim and its shadow do not move.
 [asset-prompts-3d.md](asset-prompts-3d.md)'s table, the bow beam's aim unmoved, where
 the mast and the floods look, every lamp dark on Silent Running, the rounds and this
 table. `packages/frontend/test/hullLampSeats.test.mjs` holds all 62 models to the one beam
-each throws, and `packages/frontend/test/rendererSmoke.test.ts` counts a loud Corvette's
+each throws, and `packages/frontend/test/rendererMarkers.test.ts` counts a loud Corvette's
 one at High.
 
 | What | Constant | Value |
@@ -1214,7 +1214,7 @@ and less ground. Its one number, `LAMPS.FITTING_M`, is SPEC, and
 `packages/frontend/test/searchlights.test.ts` holds the thrower's id and its housing to
 each beam, and the cladding's program to this rule.
 `packages/frontend/test/searchlightCast.test.ts` holds the casters' pass to it, and
-`packages/frontend/test/rendererSmoke.test.ts` holds the view to drawing the thrower there.
+`packages/frontend/test/rendererMarkers.test.ts` holds the view to drawing the thrower there.
 
 #### A Harvester's work light
 
@@ -2446,7 +2446,7 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
 
 `packages/frontend/test/beamMotes.test.ts` holds the lattice still under a beam that
 moves, the fade inside the cell, the sink, the count and a mote's floor and ceiling, and
-`packages/frontend/test/rendererSmoke.test.ts` counts the snow's one draw at High with a
+`packages/frontend/test/rendererMarkers.test.ts` counts the snow's one draw at High with a
 loud hull and none at Low or on Silent Running.
 
 | What | Constant | Value |
