@@ -1973,9 +1973,12 @@ in a pattern that repeats on neither side.
 UNIT — Dredge (pair with Directorate): the hull for the floor of the map,
 120 m — the roster's only PR-4 entry (SIG 40 idle, 52 cruise). The Abyssal
 Submersible's deep body with the Directorate's armour grown over it, and
-it walks the floor it holds. Five wide overlapping tergites with a spine
-off each, a raised ridge across the back at each plate's after edge and a
-waist in the rim at each of the four joins. A scoop bow with a glowing
+it walks the floor it holds. Five wide lapped tergites with a spine off
+each, every one coming out narrow from under the plate ahead and flaring
+to a pale lip that stands over the plate astern, its after corners drawn
+out to points, a waist and a shadow at each of the four joins; the
+foremost comes out square and nearly as wide as its lip from behind the
+scoop, which covers its fore end. A scoop bow with a glowing
 gullet in its mouth, and a mandible reaching ahead of it either side,
 wide of the gullet, with open water between the two on the centreline:
 each a single curved blade hooked in and down toward the floor, toothed
@@ -1989,8 +1992,13 @@ as a crab stands: a thigh out from under the rim and up to a knee
 standing above the rim and clear of the shell, and a shank down and out
 to a foot below the keel, the pairs fanned fore and aft and never folded.
 A hopper amidships lit around its throat. Sustained glow: rows of
-photophores along every plate edge.
+photophores along every plate edge, each on its own plate's skin short of
+the lip.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)): the raised ridge across each plate's after
+edge is that plate's lip now, and stands over the plate astern.
 
 ```text
 UNIT — Cantus (pair with Hadron Knights): a resonance node on a hull, 80 m
