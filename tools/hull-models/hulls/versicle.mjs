@@ -36,17 +36,21 @@
  *   longer than the one astern, so the row widens toward the point: a craft
  *   is thrown one way, where the Lance's four are equal and the Clarion's
  *   swell amidships. The run starts at x −6, clear of the fin's foot, where
- *   the fuller ran from −7.
+ *   the fuller ran from −7. Their points are a fifth of their length
+ *   (`nose` 0.21), so their spokes turn 27.6° to 29.8° and take the pale
+ *   line.
  * - Each guard blade is ground: its ridge stands 0.22 m over its plane at
- *   the root. The strip along its leading edge is a sheath over the grind
- *   (`cutSheath`), 5 cm off the wing at its inner line and 3 cm at the edge;
- *   2.6 m² of unlit seam shows from above where 2.5 did.
+ *   the root, which the hull covers where it is. The strip along its leading
+ *   edge is a sheath over the grind (`cutSheath`), 5 cm off the wing at its
+ *   inner line and ending in the wing's own knife edge; the alloy under it
+ *   stops 5 cm short of that edge. 2.6 m² of unlit seam shows from above
+ *   where 2.5 did.
  * - The fin and the keel are raked blades, blunter than the Lance's barbs: a
  *   tip chord under half a metre is narrower than the two pale lines that
  *   run its edges. The fin stands on x −8.6 to −6.2 and ends at y 1.6 on
  *   x −9.0 to −7.9, a chord of 1.2 m. The keel stands on x −5 to 0 and ends
  *   at y −1.4 on x −5.3 to −1.8.
- * - 16 parts, 596 triangles, six finishes (`satin_table` is new). The
+ * - 16 parts, 604 triangles, six finishes (`satin_table` is new). The
  *   emitter did not move and shows as much from every camera. From low the
  *   craft shows 76 % of what the plates and boxes showed, and from near and
  *   abeam 84 %.
@@ -216,7 +220,7 @@ hadron.spine(
     },
     stones: [1.8, 2.6, 3.4],
     cut: RULE.spine,
-    stone: { ...RULE.stone, aspect: 0.22 },
+    stone: { ...RULE.stone, aspect: 0.22, nose: 0.21 },
   }
 );
 
@@ -229,6 +233,7 @@ hadron.wings(
   { alloy, crystal },
   {
     ground: true,
+    on: back,
     lead: RULE.lead,
     name: 'guard_blade',
     edgeName: 'guard_edge',

@@ -701,8 +701,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
   tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
   the back, and whatever stands on the hull asks it how high the skin is.
-- **Not built yet:** an edge that runs past the tip; a lamp in a ground wing, and a `seated`
-  one; a body that is a loft or a set of spars.
+- **Not built yet:** an edge that runs past the tip; a `seated` wing; a body that is a loft
+  or a set of spars.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
@@ -712,21 +712,32 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 - **The long crystal is stones in a channel** of shadow indigo bedded in the back, set where the
   inlay ran. Each setting stands the same distance past its stone's points and the settings
   touch at theirs. A setting is level out to its rim, so the rim shows lit round the stone.
-- **A stone has a table.** A low girdle, two side facets at 60° and four point facets at 47° to
-  50°, and on top a flat slab in `satin_table`: the crystal-glow hex as cladding, at metalness
-  0.1 and roughness 0.78. It emits nothing. It is a sixth finish on a hull that carried five.
+- **A stone has a table.** A low girdle, two side facets at 60° and four point facets, at 47°
+  to 50° on the Clarion and 34° to 43° on a slimmer stone, and on top a flat slab in
+  `satin_table`: the crystal-glow hex as cladding, at metalness 0.1 and roughness 0.78. It
+  emits nothing. It is a sixth finish on a hull that carried five.
 - **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
   canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
-  tip's ends. One along the leading edge is a sheath over the grind, in its own finish.
+  tip's ends. One along the leading edge is a sheath over the grind, in its own finish. It ends
+  in the wing's knife edge, and the alloy under it stops 5 cm short of that edge.
+- **A wing is rooted under the skin.** Handed the back (`on`), `wings` carries the root in
+  along the wing's own edges until the hull covers its whole end, and refuses a wing no root
+  covers. The Clarion's roots were buried as drawn.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
+- **A lamp keeps its place, and the hull comes to it.** A lamp on a ground wing lies on a level
+  seat in the finish the hull names (`lamp.seat`), its top where the plate's top was. A
+  wing that stands through the seat is refused. `lampSeat` lays the same under a lamp on the
+  back, where a channel cannot reach.
+- **A seam across a ground wing is a band** round the wing's section (`wingSeams`), since a
+  box laid on one face stands off the next.
 - **A tine is a hipped roof** (`forkedBow` with `ground`). It has no root along the keel, so
   one face rises from each of its three edges at one slope, and the ridge between the inner
   and the outer face turns `wing.bevel`. Its edges lie on the chine's level, and its two
   strips are sheaths.
 - **A flat transom is the body's end section** (`transom` with `on`), a frame a hand proud of
-  the hull, where a box stood a metre over the chine. The Lance's is the box still.
+  the hull, where a box stood a metre over the chine. The Herald and the Lance end in one.
 - **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
   `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off
   that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m
@@ -751,10 +762,11 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
-| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0.03 |
+| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0 |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
 
-**Who wears it.** The Clarion, the pilot. The other ten take what is the navy's in
+**Who wears it.** The Clarion, the pilot, and the Lance, the Versicle, the Herald and the
+Reciter. The other six take what is the navy's in
 [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 
@@ -2337,10 +2349,15 @@ it sings, and dark when it does not.
 ```text
 UNIT — Reciter (pair with Hadron Knights): the precise one, 100 m — the
 Clarion's forward spine drawn out further still into a lance (SIG 90 ahead,
-9 astern; a 1,000 m gun). A long faceted blade hull with swept guard wings
-aft, a crystal inlay along the spine and the gun rail running the length of
-the lance to a muzzle crystal. Lit from the bow back and dark astern: the
-quarter it is loud in is the quarter it faces, and the rail is the light.
+9 astern; a 1,000 m gun). A long blade hull with a low ridge down its back,
+two facets a side from a knife chine, and swept guard wings aft, each ground
+thin from a ridge to its leading edge, with a crystal stone along its tip
+and one lamp on a level seat inboard of it. Four pointed crystal stones are
+set along the ridge in shadow indigo, each shorter than the one astern of
+it, and the gun rail runs on from them the length of the lance to a muzzle
+crystal; a raked fin above and a raked keel blade below. Lit from the bow
+back and dark astern: the quarter it is loud in is the quarter it faces, and
+the rail is the light.
 ```
 
 ### The transports — one a navy, and a hold

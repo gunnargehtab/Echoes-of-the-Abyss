@@ -40,7 +40,7 @@
  * CUT (#2273). The Lance wears the Knights' cut ("The Knights' cut",
  * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs) on the plan, the
  * lamps and the instruments it had. The spike, the collar, the rail, the
- * torpedo, the transom and the drive are as they were. Measured on the file:
+ * torpedo and the drive are as they were. Measured on the file:
  *
  * - `blade_hull` is a ridge on the spar's nine stations: the crown 2.39 m
  *   over the chine at x 0 and the keel line 1.71 m under. The plan from
@@ -49,16 +49,22 @@
  *   one angle, and a sweep on the back would argue with it. So the shoulder
  *   turns 28.3° to 29.0° and the crown 29.1° to 30.0°, steadier than a swept
  *   back's.
- * - Four stones, each 8 m by 2 m with points 2.7 m long, stand at x −27.8 to
- *   6.6 between the fin and the guard, 0.4 m inside their settings. They are
- *   the grip's binding: equal and slim, where the Clarion's swell amidships,
- *   and pointed like the hull, a quarter as wide as long (`aspect` 0.25,
- *   `nose` 0.34). Their spokes turn under 21°, so they take no pale line.
- * - Each guard blade is ground: its ridge stands 0.72 m over its plane at
- *   the root. The strip along its leading edge is a sheath over the grind
- *   (`cutSheath`), 5 cm off the wing at its inner line and 3 cm at the edge,
- *   on the strip's old plan less 5 cm at the root; 85.1 m² of unlit seam
- *   shows from above where 84.6 did.
+ * - Four stones, each 8 m by 2 m with points 1.9 m long, stand at x −27.8 to
+ *   6.6, from the fin to 2.1 m ahead of the guard's after root, 0.4 m inside
+ *   their settings. They are the grip's binding: equal and slim, where the
+ *   Clarion's swell amidships, a quarter as wide as long (`aspect` 0.25,
+ *   `nose` 0.24). Their spokes turn 26.9° to 27.5°, so they take the pale
+ *   line the Clarion's wear; at `nose` 0.34 they turned under 21° and read
+ *   as smooth lenses.
+ * - Each guard blade is ground: its ridge stands 0.76 m over its plane at
+ *   the root. The root is carried in along the blade's own edges to z 1.05,
+ *   where the hull covers its whole end (`wings` with `on`); at z 3, on the
+ *   old flank, 2.55 m² of closed end a side stood over the ground skin.
+ * - The strip along its leading edge is a sheath over the grind
+ *   (`cutSheath`), 5 cm off the blade at its inner line and ending in the
+ *   blade's own knife edge, on the strip's old plan less 5 cm at the root
+ *   and at the tip. The alloy under it stops 5 cm short of that edge.
+ *   86.5 m² of unlit seam shows from above where 84.6 did.
  * - The fin is a thorn and the keel a swept blade, both this hull's: short at
  *   the tip and raked hard, as barbs on a spear. The fin stands on x −38 to
  *   −30 and ends at y 4.8 on x −39.6 to −37.6, clear of the stern mark by
@@ -66,7 +72,10 @@
  *   −3.2.
  * - Under the stern mark the spine is a level seat at y 1.75, and the mark
  *   beds 5 cm in it. Nothing floats, and no lamp moved.
- * - 28 parts, 900 triangles, seven finishes (`satin_table` is new). From
+ * - The transom is the body's end section as a frame (`transom` with `on`),
+ *   crown at y 1.38 and keel line at −0.99, 5.4 m across as the box was. The
+ *   box's corners stood 1 m over the chine of a ridged section.
+ * - 28 parts, 916 triangles, seven finishes (`satin_table` is new). From
  *   low the hull shows 82 % of what the plates and boxes showed, and from
  *   near and abeam 87 %.
  *
@@ -85,8 +94,9 @@
  *   lifted 0.5 m off the axis so the spine's after end lies inside it —
  *   "the drive prism in the spine". No ring.
  * - **The crossguard** is `wings` under the Cantus's names, re-angled: each
- *   guard blade one ground wing rooted along the flank from x 4.5 to
- *   13, its leading edge running from the root at (13, 3) to the tip at
+ *   guard blade one ground wing drawn from the flank at x 4.5 to 13 and
+ *   rooted inside it (CUT, above), its leading edge running from the flank
+ *   at (13, 3) to the tip at
  *   (−3.5, 19.5) — 16.5 m out for 16.5 m aft, 45° to the keel exactly, so
  *   the two leading edges open to the right angle the block asks for and
  *   the torpedo launches between them (extended, the two lines cross on
@@ -242,10 +252,10 @@ const back = hadron.bladeBody(root, alloy, {
   flat: BLADE,
   ground: { rake: 0 },
 });
-// The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
-// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// The flat transom: the body's own section at the last station, a hand's
+// breadth over (the header). Its face stands 5 cm inside the stern, which is
 // the drive's base: two finishes in one plane flicker (#2251).
-hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.7 });
+hadron.transom(root, alloy, { on: back, x: STERN + 0.05, t: 0.75, halfBeam: 2.7 });
 
 // The spine's channel, from inside the drive's base forward to where the
 // crown falls away ahead of the guard, with a seat under the stern mark, and
@@ -271,12 +281,13 @@ hadron.spine(
       ],
     },
     stones: [8, 8, 8, 8],
-    stone: { aspect: 0.25, nose: 0.34 },
+    stone: { aspect: 0.25, nose: 0.24 },
   }
 );
 
 // The crossguard: the wing builder under the Cantus's names, ground, the
-// leading edge from (13, 3) to (−3.5, 19.5) — 45° to the keel exactly — and
+// leading edge from (13, 3) to (−3.5, 19.5) — 45° to the keel exactly — its
+// root carried in under the skin (`on`), and
 // the strip along it 0.7 m wide in the seam's unlit finish, a sheath over the
 // grind, its inner line pulled a metre back from the tip so it stays inside
 // the point (the header). `t` and the edge's `t` and `y` are the plate's old
@@ -286,6 +297,7 @@ hadron.wings(
   { alloy, crystal },
   {
     ground: true,
+    on: back,
     name: 'guard_blade',
     edgeName: 'guard_edge',
     outline: [

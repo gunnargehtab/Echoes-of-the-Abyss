@@ -119,6 +119,19 @@ function triangles({ positions: v }) {
   return Array.from({ length: v.length / 9 }, (_, t) => [0, 3, 6].map((k) => at(9 * t + k)));
 }
 const key = (p) => p.map((v) => Math.round(v * 1e4)).join();
+/** A part turned over, so what `topAt` finds on it is its underside. */
+const turned = (part) => ({
+  ...part,
+  positions: part.positions.map((v, i) => (i % 3 === 1 ? -v : v)),
+});
+/** A triangle's own normal, and its area. */
+function facing([a, b, c]) {
+  const n = cross(sub(b, a), sub(c, a));
+  const size = Math.hypot(...n);
+  return { n: n.map((v) => v / size), area: size / 2 };
+}
+/** What the hulls call the plates that carry their beam. */
+const PLATE = /^(wing|guard_wing|guard_blade|guard|canard|tine)_[sp]$/;
 
 /** The convex creases of a part: degrees turned, length, and the middle. */
 function edges(part) {
@@ -328,19 +341,15 @@ test('the channel clears the ridge at every station, stones or none', () => {
 test('a wing ends inside its tip stone, from above and from below', () => {
   // The stone was cut to the wing's section at the tip, and its inner wall stands further in,
   // where a swept wing is thicker already: a corner of pale plate stood up in the violet.
-  const turned = (part) => ({
-    ...part,
-    positions: part.positions.map((v, i) => (i % 3 === 1 ? -v : v)),
-  });
   let seen = 0;
   for (const [file, parts] of shipped)
     for (const stone of cutParts(parts, file).filter(({ name }) => /_edge_[sp]$/.test(name))) {
       const { min, max } = boundsOf(stone);
-      // The plate it stands on: a wing, a guard wing or a guard blade, by the hull's own names.
-      const wing = topAt(
-        cutParts(parts, file).filter((part) => part !== stone),
-        ...[0, 2].map((axis) => (min[axis] + max[axis]) / 2)
-      ).part;
+      // The plate it covers: the one that carries this side's beam, whatever the hull calls it.
+      const wing = parts.find(
+        ({ name }) =>
+          PLATE.test(name) && !name.startsWith('canard') && name.endsWith(stone.name.slice(-2))
+      );
       for (const [from, [top, plate]] of Object.entries({
         above: [stone, wing],
         below: [turned(stone), turned(wing)],
@@ -357,6 +366,84 @@ test('a wing ends inside its tip stone, from above and from below', () => {
           }
     }
   assert.ok(seen > 1000, 'no hull has a tip stone');
+});
+
+test('a wing is rooted inside the hull: its closed end does not show over the skin', () => {
+  // The flank of a pressed spar stood upright and buried a root that a ground flank falls away from
+  // (#2273): the Lance's guard hung its front corner 0.42 m over the hull, with a pale line round it.
+  let seen = 0;
+  for (const [file, parts] of shipped) {
+    for (const wing of cutParts(parts, file).filter(({ name }) => PLATE.test(name))) {
+      // What may hide it: the hull, and the strips that sheathe this side's plate.
+      const covers = parts
+        .filter(
+          ({ name }) =>
+            name === 'blade_hull' ||
+            (/_(edge|seam)_[sp]$/.test(name) && name.slice(-2) === wing.name.slice(-2))
+        )
+        .map((part) => [[part], [turned(part)]]);
+      const inboard = wing.name.endsWith('_s') ? -1 : 1;
+      let shown = 0;
+      for (const tri of triangles(wing)) {
+        const { n, area } = facing(tri);
+        if (!(n[2] * inboard > 0.9)) continue; // Only its root faces the keel.
+        seen += 1;
+        const cuts = 24;
+        for (let i = 0; i < cuts; i++)
+          for (let j = 0; j < cuts - i; j++) {
+            const [u, v] = [(i + 1 / 3) / cuts, (j + 1 / 3) / cuts];
+            const p = [0, 1, 2].map((k) => tri[0][k] * (1 - u - v) + tri[1][k] * u + tri[2][k] * v);
+            const hidden = covers.some(([up, down]) => {
+              const [top, low] = [up, down].map((one) => topAt(one, p[0], p[2])?.point[1]);
+              return top !== undefined && p[1] < top + 1e-3 && -p[1] < low + 1e-3;
+            });
+            if (!hidden) shown += (2 * area) / (cuts * (cuts + 1));
+          }
+      }
+      assert.ok(shown < 0.1, `${file} ${wing.name}: ${shown.toFixed(2)} m² of its root shows`);
+    }
+  }
+  assert.ok(seen > 0, 'no hull has a wing');
+});
+
+test('no edge of a wing lies in a face of the strip that covers it', () => {
+  // Two finishes in one plane flicker (#2251), and an edge in a face does as a face does: the pale
+  // line of the Lance's guard came through the front wall of its sheath as a row of dashes.
+  for (const [file, parts] of shipped)
+    for (const wing of cutParts(parts, file).filter(({ name }) => PLATE.test(name))) {
+      const stem = wing.name.replace(/_[sp]$/, '');
+      const side = wing.name.slice(-2);
+      const strips = parts.filter(
+        ({ name }) =>
+          name.startsWith(stem.split('_')[0]) &&
+          /_(edge|seam)_[sp]$/.test(name) &&
+          name.endsWith(side)
+      );
+      const rims = new Map();
+      for (const tri of triangles(wing))
+        tri.forEach((a, k) =>
+          rims.set([key(a), key(tri[(k + 1) % 3])].sort().join('|'), [a, tri[(k + 1) % 3]])
+        );
+      for (const strip of strips)
+        for (const face of triangles(strip)) {
+          const { n, area } = facing(face);
+          if (!(area > 1e-3)) continue;
+          for (const [a, b] of rims.values()) {
+            // Three places along the edge: all in the face's plane, and on the face, is a shared line.
+            const inFace = [0.2, 0.5, 0.8].filter((t) => {
+              const p = a.map((v, i) => v + (b[i] - v) * t);
+              if (Math.abs(dot(sub(p, face[0]), n)) > 2e-3) return false;
+              return face.every(
+                (c, i) => dot(cross(sub(face[(i + 1) % 3], c), sub(p, c)), n) > -1e-6
+              );
+            });
+            assert.ok(
+              inFace.length < 2,
+              `${file} ${wing.name}: its edge at ${a.map((v) => v.toFixed(1))} lies in a face of ${strip.name}`
+            );
+          }
+        }
+    }
 });
 
 test('a fin and a keel rake aft: neither edge leans toward the bow on its way out', () => {
