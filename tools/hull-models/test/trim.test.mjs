@@ -11,8 +11,9 @@
  * and through images.mjs without it.
  *
  * And of the Commune's sheet, which is half leaves (#2280): its zones run
- * round a part and close on every unroll, a leaf is drawn whole and a script
- * lays a fin's face on it, and nothing else is laid over a leaf.
+ * round a part and close on every unroll, an orb is banded across its longer
+ * side, a leaf is drawn whole and a script lays a fin's face on it, and nothing
+ * else is laid over a leaf.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1026,6 +1027,44 @@ test('a rounded end is growth like the rest of its part, as far as the pole', ()
   for (let i = 0; i < uv.count; i++)
     if (Math.hypot(at.getX(i), at.getZ(i)) < 1e-6) poles.add(uv.getX(i).toFixed(3));
   assert.ok(poles.size >= 12, `${poles.size} places round a pole`);
+});
+
+test('an orb is banded across its longer side, and no pole of it faces the camera', () => {
+  const lay = (geometry, [x, y, z], table = PELAGIA) => {
+    const orb = new THREE.Mesh(geometry, steel());
+    orb.scale.set(x, y, z);
+    const root = new THREE.Group();
+    root.add(orb);
+    layoutTrim(root, sheetLayout(table), table);
+    const { position, uv } = orb.geometry.attributes;
+    return Array.from({ length: uv.count }, (_, i) => ({
+      at: [position.getX(i), position.getY(i), position.getZ(i)],
+      u: uv.getX(i),
+      v: uv.getY(i),
+    }));
+  };
+  /** Whether every corner at one station along an axis stands at one height on the sheet. */
+  const banded = (corners, axis) => {
+    const rows = new Map();
+    for (const { at, v } of corners) {
+      const [lo, hi] = rows.get(at[axis].toFixed(4)) ?? [Infinity, -Infinity];
+      rows.set(at[axis].toFixed(4), [Math.min(lo, v), Math.max(hi, v)]);
+    }
+    return [...rows.values()].every(([lo, hi]) => hi - lo < 1e-5);
+  };
+  const dome = () => new THREE.SphereGeometry(1, 16, 8, 0, 2 * Math.PI, 0, Math.PI / 2);
+  // As the Bastion's stands: a little longer athwart, so its zones run across the view.
+  const bastion = lay(dome(), [161, 96, 180]);
+  assert.ok(banded(bastion, 2), 'not banded across its longer side');
+  assert.ok(!banded(bastion, 1), 'ringed about its pole');
+  // Its crown is one place on the sheet, where a pole there was a ring of sixteen.
+  const crown = bastion.filter(({ at }) => at[1] > 1 - 1e-6);
+  assert.equal(new Set(crown.map(({ u, v }) => `${u.toFixed(4)},${v.toFixed(4)}`)).size, 1);
+  // As long as it is broad, it is banded fore and aft like the hull it sits on.
+  assert.ok(banded(lay(dome(), [9, 4, 9]), 0));
+  // A spindle keeps the axis it stands on, and so does every orb of another navy's sheet.
+  assert.ok(banded(lay(new THREE.SphereGeometry(1, 16, 16), [6, 28, 6]), 1));
+  assert.ok(!banded(lay(dome(), [161, 96, 180], SPEC), 2));
 });
 
 test('a cap stays in its band under the leaves, wherever its part stands', () => {

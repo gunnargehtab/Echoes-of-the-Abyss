@@ -113,7 +113,8 @@
  * strake, each palest at its lip and falling away behind it to a dark groove,
  * the way a bracket fungus lays its year down. The layout runs `v` along a
  * round part's axis and across a flat part's shorter extent, so a zone is a
- * girdle round a pod or a stem. Nothing on it is a joint, so a plate of the
+ * girdle round a pod or a stem, and a dome is banded across its longer side
+ * (`levelLine`). Nothing on it is a joint, so a plate of the
  * sheet is the period of what varies along `u` — the wander and the mottle, a
  * whole number of cells each a plate — which is what closes a round part's
  * unroll at any whole number of plates, one included, and the wrap is two of
@@ -753,6 +754,29 @@ function roundAxis(g) {
   return best;
 }
 
+/**
+ * The line an orb is ringed about on the grown sheet where its own axis stands up
+ * (#2280), or null where it keeps its axis. The line runs between its two farthest
+ * corners the longer way, and fore and aft where the two ways are within a fiftieth. A
+ * dome's pole faces the camera, and zones that ring it closed on it in a star, their
+ * waves squeezed to saw teeth. Ringed about this line it is banded across its length, as
+ * the hull beside it is, with both its poles at its outline: a dome's are on its foot, so
+ * the line runs there and not through the middle of its height. An orb taller than it is
+ * wide is a spindle, and keeps the axis it stands on.
+ */
+function levelLine(g, axis, pos, count, [x, y, z]) {
+  if (g.type !== 'SphereGeometry' || Math.abs(axis.y) < SIDE || y > Math.max(x, z)) return null;
+  const along = z > 1.02 * x ? 2 : 0;
+  const at = (k) => new THREE.Vector3(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]);
+  let [aft, fore] = [0, 0];
+  for (let k = 1; k < count; k++) {
+    if (pos[k * 3 + along] < pos[aft * 3 + along] - 1e-6) aft = k;
+    if (pos[k * 3 + along] > pos[fore * 3 + along] + 1e-6) fore = k;
+  }
+  const line = at(fore).sub(at(aft));
+  return { axis: line.clone().normalize(), centre: at(aft).addScaledVector(line, 0.5) };
+}
+
 /** The world axis least along `a`, as occlusion.mjs seeds a chart's basis. */
 function least(a) {
   const ax = Math.abs(a.x);
@@ -1061,9 +1085,12 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   let origin = 0;
   let radius = null;
   let local = 0;
+  let lying = null;
   if (isRound) {
     local = roundAxis(g);
     axis = new THREE.Vector3().setFromMatrixColumn(m, local).normalize();
+    lying = leaves ? levelLine(g, axis, pos, count, extent) : null;
+    if (lying) axis = lying.axis;
     let u;
     // Under `mirror` a round part to one side of the keel is unrolled as its
     // starboard self (#1375): a port part's corners are turned over z → −z
@@ -1103,11 +1130,9 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
     }
     const w = new THREE.Vector3().crossVectors(axis, u);
     basis = [u, w];
-    centre = new THREE.Vector3(
-      (min[0] + max[0]) / 2,
-      (min[1] + max[1]) / 2,
-      (min[2] + max[2]) / 2
-    );
+    centre =
+      lying?.centre ??
+      new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     height = new Float64Array(count);
     angle = new Float64Array(count);
     radius = new Float64Array(count);
@@ -1137,6 +1162,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   // takes the middle of the facet it closes.
   const skin = axis && leaves ? skinRun(height, radius) : null;
   const square = (t) => {
+    if (lying) return false;
     const at = [0, 1, 2].map((c) => p.getComponent(corner[t * 3 + c], local));
     return Math.max(...at) - Math.min(...at) < 1e-6;
   };

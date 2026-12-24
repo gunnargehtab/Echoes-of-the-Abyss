@@ -3604,6 +3604,10 @@ mark is drawn for the camera that reads it, and no player read those.
   from one end to the other, so a zone is a girdle round a pod or a stem and as wide on a blunt
   nose as on the flank behind it. On the other navies' sheets `v` climbs the axis, and a nose that
   has turned over past 45° is laid flat, as a cap: here that showed as a patch with a hard edge.
+- **An orb is banded across its longer side.** A dome's pole faces the camera, and zones that
+  ringed it closed on it there in a star. So an orb wider than it is tall, a dome, a husk or a
+  bladder, is ringed about the level line between its two farthest ends, as a hull is about its
+  keel, and its poles stand at its outline (`levelLine`).
 - **Two leaves, in its upper half.** A fin's veins run from its root to its tip and out to its
   margin, which no strake does. So each leaf is drawn whole, root at `u` 0 and tip at `u` 1: a
   midrib, laterals swept toward the tip and alternating, nine a side on one and eight on the
@@ -3646,9 +3650,11 @@ The sheet is 256 texels along and 1,024 up, where the other navies' are 512 squa
 rows, and half of them are the leaves': at 512 a side a row was 0.86 m of the Cruiser and 2.6 m of
 the Bastion, and a lip was soft and stepped at the near camera. It is **160,169 bytes**, and all
 twenty-eight of the navy's models wear it, tagged on the skin and the membrane. On the GPU it is as
-many texels as a square one, **1.33 MiB** with its mipmaps once the navy is present. The Commune is Sorrowgate's navy too, and the tutorial's triplanar
-laminate multiplies `diffuseColor` after `map_fragment` with the sheet under it, on the Commune's
-Light Scout ([mission-sorrowgate.md](mission-sorrowgate.md) §5).
+many texels as a square one, **1.33 MiB** with its mipmaps once the navy is present.
+
+The Commune is Sorrowgate's navy too. The tutorial's triplanar laminate multiplies `diffuseColor`
+after `map_fragment` with the sheet under it, on the escorts and the two tenders
+([mission-sorrowgate.md](mission-sorrowgate.md) §5).
 
 #### Ranked audit and remaining work
 
