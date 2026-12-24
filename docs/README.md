@@ -79,7 +79,7 @@ The design bible for **Echoes of the Abyss**. Start with the two system docs —
 | --- | --- |
 | **[art-direction.md](art-direction.md)** | Palettes, shape language, silhouette law, Echo Layer UI requirements |
 | **[visual-reboot.md](visual-reboot.md)** | The staged visual reboot: Sorrowgate tutorial target, role sheets, runtime surfaces and rollout boundary |
-| **[sorrowgate-arch-study.md](sorrowgate-arch-study.md)** | Civic-arch study: the owner's decisions, the dimensioned fit, the placement contract, the light and motion licence and the paired shot specification; the arch model is commissioned, and the model and prototype come next |
+| **[sorrowgate-arch-study.md](sorrowgate-arch-study.md)** | Civic-arch study: the owner's decisions, the dimensioned fit, the placement contract, the light and motion licence and the paired shot specification. Built, accepted on 17 December 2026, and drawn in the prologue since 23 December |
 | **[three-layer-ocean.md](three-layer-ocean.md)** | The presentation revision: WC3-lineage perspective camera, the visible seabed, band navigation, and the Lid — proposed in §7 and adopted |
 | **[free-camera.md](free-camera.md)** | The camera revision: free yaw and pitch, a focus that leaves the seabed, and the retirement of the no-rotation rule |
 | **[free-water-slice.md](free-water-slice.md)** | The unbuilt crater/kelp-jungle contract: six-degree flight, independent destination depth, bounded public wildlife and integrated acceptance |

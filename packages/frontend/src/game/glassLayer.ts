@@ -99,6 +99,23 @@ export function bends(): boolean {
 }
 
 /**
+ * The lens's bend over a pane `s`, as SVG markup: `map` displaces the water
+ * behind the pane once, by the navy's bend (style-neon-noir.md "The pane").
+ *
+ * Once and no more. A displacement reads the whole pane's backdrop, and a
+ * console has twelve panes. Three each, one a colour for a fringe at the rim,
+ * held a match to 20 frames a second on the GTX 1070 (#2264).
+ */
+export function lensFilter(id: string, s: PaneShape, map: string): string {
+  const box = `x="0" y="0" width="${s.w}" height="${s.h}"`;
+  return (
+    `<filter id="${id}-f" ${box} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
+    `<feImage href="${map}" ${box} preserveAspectRatio="none" result="map"/>` +
+    `<feDisplacementMap in="SourceGraphic" in2="map" scale="${+s.bend.toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`
+  );
+}
+
+/**
  * The rim and its ornament, as SVG markup over a pane `s` in `spec`.
  *
  * The sheen lies on the rim band and stops at the field's edge: an even-odd
@@ -242,21 +259,7 @@ export class GlassPane {
       `<filter id="${id}-tight" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation="1"/></filter>` +
       `<mask id="${id}-sm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="${w + 80}" height="${h + 80}">` +
       `<rect x="-40" y="-40" width="${w + 80}" height="${h + 80}" fill="#fff"/><path d="${d}" fill="#000"/></mask>` +
-      (lens
-        ? `<filter id="${id}-f" x="0" y="0" width="${w}" height="${h}" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
-          `<feImage href="${mapUrl(s)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="map"/>` +
-          // The map three times, each keeping one channel: a bright thing seen
-          // through the rim fringes the way a real lens does.
-          [1, 1.03, 1.06]
-            .map(
-              (m, i) =>
-                `<feDisplacementMap in="SourceGraphic" in2="map" scale="${+(s.bend * m).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${i}"/>` +
-                `<feColorMatrix in="d${i}" type="matrix" values="${['1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0'][i]}" result="c${i}"/>`
-            )
-            .join('') +
-          `<feComposite in="c0" in2="c1" operator="arithmetic" k2="1" k3="1" result="rg"/>` +
-          `<feComposite in="rg" in2="c2" operator="arithmetic" k2="1" k3="1"/></filter>`
-        : '') +
+      (lens ? lensFilter(id, s, mapUrl(s)) : '') +
       `</defs><g mask="url(#${id}-sm)">` +
       (opts.noDrop
         ? ''

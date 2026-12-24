@@ -32,6 +32,7 @@ import {
   FaunaSpecies,
   HAZARDS,
   HazardPhase,
+  LossCause,
   SILENT_RUNNING,
   statsFor,
   type HazardKind,
@@ -1022,6 +1023,7 @@ function applyEruption(world: SimWorld, hazard: Hazard, dt: number, destroyed: n
       destroyed.push(eid);
       // Nobody rendered this — see SimWorld.environmentalDeaths.
       world.environmentalDeaths.add(eid);
+      world.lossCauses.set(eid, LossCause.Eruption);
     }
 
     // The acoustic half. A hull being battered rings, and the whole map can
@@ -1067,6 +1069,7 @@ function applyStorm(world: SimWorld, hazard: Hazard, dt: number, destroyed: numb
     if (Health.hp[eid]! <= 0) {
       destroyed.push(eid);
       world.environmentalDeaths.add(eid);
+      world.lossCauses.set(eid, LossCause.Storm);
     }
   }
 }

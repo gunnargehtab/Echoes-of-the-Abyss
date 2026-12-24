@@ -2,9 +2,11 @@
 
 ## 1. Status and decision
 
-**Decisions taken, the arch authored and the study built behind its flag; production unchanged.** This is the next deliverable for
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637),
-not a replacement for the accepted [retained-geometry slice](visual-reboot.md).
+**Shipped on 23 December 2026: every build draws the arch under the prologue's look
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265), §11).** Until then it was
+a study behind a development flag, for
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+It does not replace the accepted [retained-geometry slice](visual-reboot.md).
 On 26 October the owner took the four decisions the first revision left open (§5) and asked
 for the documents authoring needs first: the dimensioned fit (§6), the placement contract
 (§7), the light and motion licence (§8) and the asset block in
@@ -16,7 +18,8 @@ built behind its flag (#1669). On 29 October the owner approved its normal-view 
 target and a new round cap (§11). On 30 October, with its first round measured, the owner
 restated the court bounce's bound in display terms, and after its second round set the
 bounce's gain and amended two of the opening's criteria (§11). On 17 December, on the named
-GPU's frames, the owner accepted the arch as round 9 leaned it, with no further round (§11).
+GPU's frames, the owner accepted the arch as round 9 leaned it, with no further round (§11),
+and on 23 December shipped it.
 
 On 26 October the owner selected **monumental civic infrastructure: heavy masonry,
 exposed structural ribs and damaged transit fittings**, with four priorities: layered
@@ -202,8 +205,9 @@ rather than stretched rules. Lit stone is the first exception to world light's r
 "never area glow", and it is held to the arch's own surfaces. A hull lit by a world lamp
 would read louder than its SIG (gate 3), and lit seabed would break the 5–10 % floor.
 Motion on the ground breaks Sorrowgate's "stillest habitat". It is held to the arch, and
-every motion sinks or states no bearing, because a current is a mechanic. Both hold behind
-the study's flag; production keeps the old rules until a written decision promotes them.
+every motion sinks or states no bearing, because a current is a mechanic. Both held behind
+the study's flag until the owner shipped the arch on 23 December (§11). Every other mission
+keeps the old rules.
 
 If the licensed light still cannot carry the result, bring paired evidence and a specific
 amendment back to the owner. Do not secretly increase emission, relabel a key-art light as
@@ -280,7 +284,7 @@ contract reads:
 | Where it is written | A shared table of public landmarks keyed by map id, beside `SORROWGATE_GROUND` in `packages/shared/src/ground.ts` but outside it, since `MapGround` holds ground alone by its own comment. It names the slug, the anchor (2550, 2125), yaw 0, the anchor cells and the origin's floor, 1,600 m. Public map data, identical for every client and every mission on the ground. The client imports it; the backend never does, so the simulation cannot read it |
 | State | Intact while all three anchor cells are water; ruined once any is rock in the published grid. Nothing else switches it |
 | Join | A session whose first ground already holds the collapse, such as a reload after 10:40, draws the ruined state from its first frame and plays no sequence |
-| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488). On the board the 570 m arch draws about 29 px, at canonical scale |
+| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488), so a travel waits for the arch's model as for every prop's (#2265). On the board the 570 m arch draws about 29 px, at canonical scale, where the frame holds Sorrowgate's detail: a tall window's does, and a wide one's two details are nearer regions ([world-map.md](world-map.md) §7.5) |
 | Locality | Both states stay inside the anchor cells and the one-cell ring a ground delta re-shades. A delta elsewhere never touches the arch |
 | Budget | One instance from the prop reservation, spent after the fields and before the scatter: four calls standing, 12,000 triangles at most. With the look's 50,356, that is 62,356 of 120,000 |
 | Scatter | Nothing on open ground whose footprint meets the plan of the state drawn. Today that removes nothing: on the literal no placement meets the intact plan, and after 10:40 none on open ground meets the ruined one; a crag on the wall's top stands on rock, outside the rule (held by `archStudy.test.ts`, both grids) |
@@ -289,12 +293,13 @@ contract reads:
 The baseline row took a decision. Drawing the arch in the session's layer alone would make
 it appear at the join and vanish at the swap, the defect #1488 removed for every other prop.
 
-**Isolation.** The study sits behind a development URL flag of its own, read by one
-predicate (`seabedDetailEnabled` is the shape), and draws only on the prologue's mission
-look. With the flag off, the tutorial is today's. With it on, Radicals on the same ground,
-every other mission and every skirmish draw no landmark, no arch light and no new motion,
-and re-entering one after the tutorial inherits nothing from it. Promoting the study is
-one line and a written decision.
+**Isolation.** The arch draws on the prologue's mission look and on no other. The campaign
+board's world wears that look, so it stands the still copy above ("Baseline"). Radicals on
+the same ground, every other mission and every skirmish draw no landmark, no arch light and
+no new motion, and re-entering one after the tutorial inherits nothing from it. One predicate
+reads it (`archStudyEnabled`, in the shape of `seabedDetailEnabled`). While this was a study,
+only a development build opened with `?arch-study=1` drew it. Since 23 December (§11) every
+build does, and `?arch-study=0` takes it out of a development build for an on/off pair.
 
 ## 8. Light and motion licence
 
@@ -412,8 +417,8 @@ The owner approved the placement route and the prototype's boundaries on 26 Octo
 On 27 October the owner approved the asset commission by name: the arch's block in
 [asset-prompts-3d.md](asset-prompts-3d.md#block-4b--public-landmarks-authored-no-faction-no-sig),
 inside §6's fit, recorded on the pull request that carries it. Model and code work for the
-study start from these documents once they are on `main`. Production remains unchanged while
-that work is reviewed. Any further approval the study needs is named the same way; a merged
+study start from these documents once they are on `main`. Production stayed unchanged until
+the owner shipped the arch (§11). Any further approval the study needs is named the same way; a merged
 documentation pull request, silence or an image score is never one.
 
 The eventual prototype succeeds only if the owner can accept all of the following in
@@ -581,7 +586,7 @@ a 150 m top: a side that leaves its pier vertically needs more than half the spa
 "Tall pointed arch" below carries it and replaces "Pointed opening", whose level bearing goes
 with the soffit it served. §6's springing, point and top rows carry the levels. The arch now
 stands through some 1,360 m of the drawn water column, from 1,600 m to about 240 m, so its
-upper masses fade toward the water at their own depths, as production's falloff has every
+upper masses fade toward the water at their own depths, as the ordinary falloff has every
 fragment do. Whether that reads is the
 owner's look, taken from the frames. The span face's window moves to the crown, and every
 reading is retaken.
@@ -645,7 +650,7 @@ criterion a window or mask answers held. The owner put the last call on them on 
 | --- | --- | --- |
 | The lean, and rounds 10 and 11 | Keep the lean, and open the ring's back in round 10, since at H the plain lit back is still most of what the arch shows; the alternatives were a cause the owner names, sending the lean back, or accepting the look as it stands with no further round | **Accept the look as it stands; no further round** |
 
-The leaning arch is the accepted look of the opening, behind the study's flag.
+The leaning arch is the accepted look of the opening.
 
 ### Decision of 21 December
 
@@ -678,16 +683,44 @@ chimney"): a mean of 91 to 102 with the stack's own lit mouth left out of the re
 it, against 79 to 86. Every reading §8 and this section hold under the ember's mean stays
 under each of those, so nothing went to the owner.
 
+### Decision of 23 December
+
+The look was accepted, but only a development build drew it. A player told to hold under the
+arch until it falls held under an empty ring. The owner took the last call on Look Calls:
+
+| Question | Recommended | Owner's decision |
+| --- | --- | --- |
+| Whether the arch goes into the shipped tutorial | Ship it now, so the first outside players ([#1578](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1578)) see what their first order names; the alternatives were to ship it after that playtest, or to keep it a study | **Ship it now** |
+
+So every build draws the arch under the prologue's look
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)), and gate 1, the light
+and motion licences and the distance grade each say so. The campaign board's world wears
+that look, so a travel to the tutorial stands the still copy §7's "Baseline" row gives it.
+Nothing else moves: the model, the light, the motion, the mission and every number here are
+as accepted.
+Sorrowgate draws the Low quality whatever a player asks for, since the placed world is not
+lit yet (`graphicsQuality.ts`), so what ships is the quality the owner judged, under the
+glass HUD (#2182) and the hull finishes that merged since.
+
+What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
+software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
+control and the return ([issue-1683](screenshots/issue-1683/README.md#9s-set-on-the-accepted-arch-21-december)).
+The clips ran on the named GPU that day, with reduced motion and without. The GPU's time is
+the reading of 3 December, 0.72 to 1.11 ms at the four stations
+([issue-1637/gpu](screenshots/issue-1637/gpu/README.md#the-tall-arch)); leaning the sides
+since then took 12 triangles off and moved no call. The shipped tutorial's own frames, from
+a production build, are in [issue-2265](screenshots/issue-2265/README.md).
+
 ### Permitted changes and their bounds
 
-Every change holds behind the study's flag, on the prologue's look (§7, "Isolation").
+Every change holds on the prologue's look alone (§7, "Isolation").
 
 | Change | Bound |
 | --- | --- |
 | Court bounce | A diffuse term on the landmark's own materials, as from the court floor: from the south and 30° below level, so the south faces and the soffit take it and the deck does not. In the rig's ambient colour, `MODEL_LIGHTING.AMBIENT_COLOR`, with no hue of its own. Its strength is bounded in display terms (30 October): the least whole gain on the ambient at which "H, masses" and "L" below both hold, and never one at which "H, order" fails, an arch pixel outside a pool reads over the escorts' brightest lamp pixel or the ember's mean breath, or an arch window over the escorts' laminate mean. The board's still copy takes none, as it takes no pool |
 | Diffuse ceiling | The landmark's brightest material at most 0.10 linear diffuse luminance, up from the props' 0.06; the materials keep their tokens' hues and ratios. This crosses the 0.067 cladding floor, so "H, order" below bounds it against the escorts' cladding. The board's still copy takes it too, since it is a material value |
 | Roughness | `structure_rib` 0.55–0.7, so the frame takes a sheen from the existing environment; `stone_dark` and `silt_drift` stay 0.9–1; metalness 0 throughout. The board's still copy takes it too |
-| Distance grade | Public ground beyond the focus fades further into the water it stands in. The measure is a fragment's range from the camera less the camera's distance to its focus. The fog factor is production's plus 0.35 × that excess over the reach, clamped to 0–0.35 extra and to 1 in all, linear between, and the extra is multiplied by `waterDensity`, so 0 draws none. The reach is 0.58 of the dolly, 1,500 m at the opening's 2,600 m, so it breathes with the dolly as the falloff does. Terrain and props only: the landmark keeps production's falloff, so at L, whose reach is 377 m, the Descent wall takes the full 0.35 and the arch none. The arch takes none at C either; C's far ground takes the grade, so C's darkness is read with it on. Never a hull, contact, glow, lamp, survey ink or HUD. No hue and no new pass |
+| Distance grade | Public ground beyond the focus fades further into the water it stands in. The measure is a fragment's range from the camera less the camera's distance to its focus. The fog factor is every map's plus 0.35 × that excess over the reach, clamped to 0–0.35 extra and to 1 in all, linear between, and the extra is multiplied by `waterDensity`, so 0 draws none. The reach is 0.58 of the dolly, 1,500 m at the opening's 2,600 m, so it breathes with the dolly as the falloff does. Terrain and props only: the landmark keeps every map's falloff, so at L, whose reach is 377 m, the Descent wall takes the full 0.35 and the arch none. The arch takes none at C either; C's far ground takes the grade, so C's darkness is read with it on. Never a hull, contact, glow, lamp, survey ink or HUD. No hue and no new pass. The region's baseline ground, which the campaign board and a travel draw, takes none, though the props on it do; so the grade darkens the far ground at a launch's join, by at most 0.9 of 255 levels ([issue-2265](screenshots/issue-2265/README.md#from-the-campaign-board)) |
 | Proud piers | The span's south face set back from Z +72 to no further north than Z +45, the plinth and footings staying where they are. The rail bed, brackets and catenary move with the face or onto the capitals; the hung fittings stay six at most, each still at least +60 m at its lowest |
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
@@ -758,8 +791,11 @@ itself.
   near-black lies inside 95–97 %, both at §9's pose of 3 December. C met §9's 85–90 % budget
   only while the lit soffit filled its frame, and that soffit now stands 240 m overhead.
 - **L.** The crown face's window and the Descent wall's differ by at least 5 luma, by mean.
-  The window lies about 13 px under the HUD's top bar at L, so a taller arch or a lower pose
-  would put it out of the frame (3 December, kept).
+  The window lay clear under the HUD's top bar at L when the look was accepted, so a taller
+  arch or a lower pose would have put it out of the frame (3 December, kept). The glass strip
+  that replaced the bar ([#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182))
+  ends 12 px lower and covers five of the window's eight rows, so L is read off the world's
+  own canvas, under the HUD.
 - **S.** No drift line reads as a chart mark, and no surface shimmers in motion. The owner
   held the first on 21 December, and the second the same day on the GPU clips.
 
@@ -773,8 +809,8 @@ refinement's base commit, beside the study off.
 
 The owner granted #1683 one new development loop of three rounds. Reaching it is a stall:
 the pull request stays open with its findings listed, and there is no reset and no fourth
-round without a new written grant. Production is unchanged; promotion remains a separate
-written decision (§5).
+round without a new written grant. Promotion was a separate written decision, taken on
+23 December (above).
 
 On 30 October, with round 3's critic leaving "H, masses"'s band clause open, the owner granted
 a fourth and a fifth round of #1683 for that clause alone. Reaching the fifth is a stall as above.

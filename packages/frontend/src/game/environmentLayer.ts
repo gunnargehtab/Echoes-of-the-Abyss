@@ -200,7 +200,7 @@ export class EnvironmentLayer {
   readonly plume = new VentPlume();
   /** Every field's sediment haze, one draw; in the group while a field stands (#1555). */
   readonly haze = new FieldHaze();
-  /** The arch study's silt sift, one draw; in the group while a landmark stands under the study (#1637). */
+  /** The arch study's silt sift, one draw; in the group while a landmark stands (#1637). */
   readonly sift = new LandmarkSift();
   /** The collapse's cloud, one draw, alive for the 14 s after the ground change. */
   readonly cloud = new CollapseCloud();
@@ -252,11 +252,11 @@ export class EnvironmentLayer {
   private landmarkTris = 0;
   /**
    * The map's public landmarks this layer draws (docs/graphics-standards.md
-   * gate 1): none, unless the view hands it the map's table — which it does
-   * only under the arch study's flag, on the prologue's look. Stood from the
-   * terrain each default rebuild, in the state its own cells give, so a ground delta
-   * that turns the anchor cells to rock stands the ruin on the same rebuild
-   * that re-shades them, and a session whose first ground already holds the
+   * gate 1): none, unless the view hands it the map's table, which it does
+   * on the prologue's look alone (archStudy.ts). Stood from the terrain each
+   * default rebuild, in the state its own cells give, so a ground delta that
+   * turns the anchor cells to rock stands the ruin on the same rebuild that
+   * re-shades them, and a session whose first ground already holds the
    * collapse stands it from its first frame.
    */
   private landmarks: readonly PublicLandmark[] = [];
@@ -472,9 +472,11 @@ export class EnvironmentLayer {
         () => {
           // A load belongs to the latest rebuild that subscribed to it, on
           // the path it took: the default one re-places, so the fields it
-          // stood stand again.
+          // stood stand again, and a handed list keeps the landmarks handed
+          // beside it, or the board's arch goes with the first prop to land
+          // (#2265).
           if (generation === this.generation) {
-            this.rebuild(terrain, groundY, standsFields ? undefined : placements);
+            this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
           }
         },
         this.look,

@@ -199,8 +199,11 @@ map's literal, so ground that changes under it never lifts it. That is not hand-
 it is public map data like the grid, identical on every client, one registry row with its
 own prompt block, intake and budget. The owner approved
 the route for the Sorrowgate arch study ([sorrowgate-arch-study.md](sorrowgate-arch-study.md)
-§7), and nothing draws a landmark outside that study's development flag until a written
-decision here promotes it. Five rules hold one:
+§7), accepted the arch's look on 17 December 2026, and shipped it on 23 December 2026
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). Every build draws it
+under the prologue's look: in the tutorial, and as a still copy wherever the campaign board's
+world draws Sorrowgate in detail. No other look draws a landmark until a written decision
+here says so. Five rules hold one:
 
 1. **Its state is the cells'.** Intact while every anchor cell is water, ruined once any is
    rock in the published grid. No mission schedule, timer, contact or occupancy switches it.
@@ -441,8 +444,8 @@ browser's compositor and a weaker card.
   (the owner, 15 December 2026,
   [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
 - **High is production code behind the setting**, not behind a development URL flag. The
-  arch study and the free-water study each stayed behind one, and neither has reached a
-  player.
+  arch study stayed behind one until the owner shipped it (gate 1), and the free-water study
+  still does, so it has reached no player.
 - **The ceiling is a constant** in `packages/shared/src/constants.ts` from the first code
   that reads it, tagged as this table tags it: `HIGH_GRAPHICS.FRAME_GPU_MS`, which the
   probe reports beside each reading.

@@ -13,7 +13,8 @@
  *     --entry tutorial --url 'http://localhost:5173/?arch-study=1' --out <dir> \
  *     --steps docs/screenshots/issue-1674/gpu.mjs
  *
- * The off half drops `?arch-study=1`. Each station is held for 240 frames of
+ * The off half opens with `?arch-study=0` (#2265); before that it dropped the
+ * flag. Each station is held for 240 frames of
  * both painters and 240 GPU frames, read unqueued and then behind the queue
  * load (`__perspectiveGpuQueue`, tools/render-stack/capture.mjs's method; C's
  * is heavier, `QUEUE_STEPS_C`), and C is read again with the pools off
@@ -147,7 +148,7 @@ export default async ({ page, shot, recordingStartedMs = null }) => {
   }
   const unpaced = process.env.UNPACED === '1';
   const reducedMotion = process.env.REDUCED_MOTION === '1';
-  const study = new URL(page.url()).searchParams.get('arch-study') === '1';
+  const study = new URL(page.url()).searchParams.get('arch-study') !== '0';
   const opening = await page.evaluate(() => window.__perspectiveProbe());
   const home = [opening.focus.xM, opening.focus.zM, opening.distance, { pitchDeg: opening.pitchDeg, yawDeg: opening.yawDeg, focusDepthM: null }];
   const probe = () => page.evaluate(() => window.__perspectiveProbe());

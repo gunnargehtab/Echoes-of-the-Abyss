@@ -37,6 +37,7 @@ import {
   LID,
   LID_GRACE_RECOVERY_PER_S,
   lidBleedPerSecond,
+  LossCause,
   SelfEventKind,
   type Faction,
 } from '@echoes/shared';
@@ -85,6 +86,7 @@ export function pressureSystem(world: SimWorld, destroyed: number[]): void {
     Pressure.unhealable[eid] = Math.min(Health.max[eid]!, Pressure.unhealable[eid]! + bite);
     if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) {
       destroyed.push(eid);
+      world.lossCauses.set(eid, LossCause.Crush);
     }
   }
 
@@ -105,7 +107,8 @@ export function pressureSystem(world: SimWorld, destroyed: number[]): void {
  * The one pass of the three that raises a self-event. The other two attrition
  * kinds are continuous costs with no moment in them; this one has a clock, and
  * the instant it runs out is the only thing about the Lid the mix is allowed
- * to announce (docs/audio-direction.md §4, "The Lid").
+ * to announce while the hull lives (docs/audio-direction.md §4, "The Lid"). A hull
+ * that it or the crush kills is told of by the reaper, as every other loss is.
  */
 function lidPass(world: SimWorld, dt: number, destroyed: number[]): void {
   const entities = poisonable(world);
@@ -144,6 +147,7 @@ function lidPass(world: SimWorld, dt: number, destroyed: number[]): void {
     Pressure.unhealable[eid] = Math.min(Health.max[eid]!, Pressure.unhealable[eid]! + bite);
     if (Health.hp[eid]! <= 0 && !destroyed.includes(eid)) {
       destroyed.push(eid);
+      world.lossCauses.set(eid, LossCause.Sour);
     }
   }
 }

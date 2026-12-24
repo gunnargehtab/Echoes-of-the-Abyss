@@ -100,7 +100,6 @@ import {
   type ResourceNodeInfo,
   type StructureKind,
   type UnitKind,
-  PUBLIC_LANDMARKS,
 } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { FACTION_PALETTE, sigColor, UI, WORLD_LIGHT, type PaletteName } from './palette.ts';
@@ -259,7 +258,7 @@ import { columnsFor, InkOcclusion } from './inkOcclusion.ts';
 import { FURNITURE_OUTLINE_ALPHA } from './ladder.ts';
 import { FaunaStipple } from './faunaStipple.ts';
 import { DREAM_LOOP } from './dreamLoop.ts';
-import { ARCH_STUDY_ON } from './archStudy.ts';
+import { ARCH_STUDY_ON, landmarksFor } from './archStudy.ts';
 import { maskTarget, readMaterialMask, type MaskPixels } from './archMask.ts';
 import { installDistanceGrade, setDistanceGrade } from './distanceGrade.ts';
 import {
@@ -1959,17 +1958,9 @@ export class PerspectiveView {
     if (this.terrain !== null) this.rebuildDressing();
   }
 
-  /**
-   * The public landmarks a layer draws on a map: the shared table's, under
-   * the arch study's development flag on the prologue's look alone, and none
-   * otherwise (archStudy.ts; docs/sorrowgate-arch-study.md §7 "Isolation").
-   * Radicals on the same ground is the standard look, so it draws none. This
-   * names the prologue's look, as Isolation requires, never a map: a layer
-   * draws any map's list.
-   */
+  /** The public landmarks a layer draws on a map, in this view's look (archStudy.ts). */
   private studyLandmarks(mapId: string | null): readonly PublicLandmark[] {
-    if (!ARCH_STUDY_ON || this.look !== 'sorrowgate' || mapId === null) return [];
-    return PUBLIC_LANDMARKS[mapId] ?? [];
+    return landmarksFor(mapId, this.look);
   }
 
   setIdentity(_slot: number, faction: Faction): void {
