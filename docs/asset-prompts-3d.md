@@ -1029,7 +1029,9 @@ What the acceptance settled:
   No lamp makes that glow, and a glow means loudness
   ([graphics-standards.md](graphics-standards.md), gate 3). With every lamp out and each hull turned
   right round, ten burned in 71 of 1,008 views, and none does now
-  ([step 3](screenshots/issue-2248/step-3/README.md)). From above at High, the hulls draw 15 % darker
+  ([step 3](screenshots/issue-2248/step-3/README.md)). Those views are from 18 and 22 degrees: from 12
+  the pale edge still burns on
+  [two hulls](screenshots/issue-2248/step-3/README.md#the-pale-lips-from-low). From above at High, the hulls draw 15 % darker
   on average, 8 to 19 by hull.
 - **Two hulls stood past the navy's panel band** (Block 2c, 1 to 3 m) until the second step
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
