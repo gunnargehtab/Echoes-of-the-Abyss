@@ -13,28 +13,31 @@
  *
  * It orders a reading list and proves nothing. A document can score high and be
  * right, and one that names no file scores nothing whatever it says. Nor can it see
- * a busy one, since an edit to any line counts for the whole file: replayed on the
- * days ten past findings were filed, it ranked three of the ten documents, at 8th,
- * 11th and 18th. What it finds is the quiet ones, which nobody meets by chance.
+ * a busy one, since an edit to any line counts for the whole file. Replayed on the
+ * days ten past findings were filed (#1249, #1277, #1367, #1392, #1416, #1469, #1728,
+ * #1782, #1940, #1986), it ranked three of the ten documents, at 4th, 15th and 21st.
+ * What it finds is the quiet ones, which nobody meets by chance.
  */
 
-const NAMED = /`([\w@./-]+\.\w{1,5})`/g;
+const NAMED = /`([\w@./-]+\.\w{1,5})(?::\d+(?:-\d+)?)?`/g;
 
 /**
- * The tracked files a document names: by path, or by a bare file name only one
- * tracked file has. Other markdown is left out, since prose citing prose is a link
- * and not a description of code.
+ * The tracked files a document names: by path, or by the end of a path when only one
+ * tracked file has that ending, with or without a line number. Other markdown is left
+ * out, since prose citing prose is a link and not a description of code.
  */
 export function namedFiles(text, tracked) {
   const paths = new Set(tracked);
-  const byName = new Map();
+  const byEnding = new Map();
   for (const path of tracked) {
-    const name = path.slice(path.lastIndexOf('/') + 1);
-    byName.set(name, byName.has(name) ? null : path);
+    for (let at = path.indexOf('/'); at !== -1; at = path.indexOf('/', at + 1)) {
+      const ending = path.slice(at + 1);
+      byEnding.set(ending, byEnding.has(ending) ? null : path);
+    }
   }
   const named = new Set();
   for (const [, span] of text.matchAll(NAMED)) {
-    const path = paths.has(span) ? span : span.includes('/') ? null : byName.get(span);
+    const path = paths.has(span) ? span : byEnding.get(span);
     if (path && !path.endsWith('.md')) named.add(path);
   }
   return named;
