@@ -295,10 +295,10 @@ export const ink = {
     lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), 0.4, intensity),
   /**
    * The photophore family's *unlit* finish: `biolight_crimson`'s base, at the
-   * hulls' value, with no emissive. A part the block lights only in a later band is built
-   * and clad in this, never lit (docs/models-plan.md §3.2, rule 2) — the
-   * Verger's bay hatches, which "glow through their hatches while they are
-   * occupied" and are dark at rest. One name, one value (asset-prompts-3d.md
+   * hulls' value, with no emissive. A part the block lights only in a later
+   * band is built and clad in this, never lit (docs/models-plan.md §3.2, rule
+   * 2) — the Verger's bay hatches, which "glow through their hatches while they
+   * are occupied" and are dark at rest. One name, one value (asset-prompts-3d.md
    * Block 2b, rule 3); it recolours to near-black under any flag.
    *
    * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
@@ -378,8 +378,8 @@ export const ink = {
    * band round the dome that makes the head a crescent; in `shell_black` the
    * ribs ran over it and the crescent ran into the dome. Matte, for the pale
    * edge's reason: at the 0.5 the shell then had, the flat brim mirrored the rim
-   * light at the bow from a low camera and read as a lamp. At 0.75 the low frame shows
-   * less glint than the hull did in orbs. The floors of that hull's seven
+   * light at the bow from a low camera and read as a lamp. At 0.75 the low frame
+   * shows less glint than the hull did in orbs. The floors of that hull's seven
    * cells wear it too, since a floor under the shell's ribs drew twice as
    * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
    * one more draw call for each Thurible, and no other hull carries it.
