@@ -14,7 +14,15 @@ import { fileURLToPath } from 'node:url';
 import { THREE } from '../kit.mjs';
 import { boundsOf, isClosed, readGlb, sceneParts, topAt, windingFault } from '../glb.mjs';
 import { contactsOf } from '../contacts.mjs';
-import { CUT, SURFACE, bladeBody, finAndKeel, spine, wings } from '../factions/hadron.mjs';
+import {
+  CUT,
+  SURFACE,
+  bladeBody,
+  finAndKeel,
+  resonatorRing,
+  spine,
+  wings,
+} from '../factions/hadron.mjs';
 
 const MODELS = fileURLToPath(new URL('../../../docs/concept-art/models', import.meta.url));
 const DOC = fileURLToPath(new URL('../../../docs/asset-prompts-3d.md', import.meta.url));
@@ -129,6 +137,8 @@ function facing([a, b, c]) {
 }
 /** What the hulls call the plates that carry their beam. */
 const PLATE = /^(wing|guard_wing|guard_blade|guard|canard|tine)_[sp]$/;
+/** What is rooted under the skin as a plate is: every plate, and the arm under a ring's cradle (#2314). */
+const ROOTED = (name) => PLATE.test(name) || /^ring_arm_[sp]$/.test(name);
 
 /** The convex creases of a part: degrees turned, length, and the middle. */
 function edges(part) {
@@ -376,7 +386,7 @@ test('a wing is rooted inside the hull: its closed end does not show over the sk
   // (#2273): the Lance's guard hung its front corner 0.42 m over the hull, with a pale line round it.
   let seen = 0;
   for (const [file, parts] of shipped) {
-    for (const wing of cutParts(parts).filter(({ name }) => PLATE.test(name))) {
+    for (const wing of cutParts(parts).filter(({ name }) => ROOTED(name))) {
       // What may hide it: the hull, and the strips that sheathe this side's plate.
       const covers = parts
         .filter(
@@ -526,6 +536,26 @@ test('a builder refuses what would ship as a fault, and its remedy mends it', ()
     ),
     /draw the spine in/
   );
+  // A ring's arm (#2314). The fixture's chine is 5.22 m out on the ring's station, and a cradle
+  // 0.1 m off it was told to go without an arm, which is the fault the arm mends.
+  const rings = { shadow: mats.ridge, alloy, crystal: mats.crystal };
+  const ring = (z, arm) => (root) =>
+    resonatorRing(root, rings, {
+      ...{ x: 1, y: 3.4, z, r: 5.8, cant: 0.42 },
+      arm: arm && { on: body(root), chord: [7, 5.6], y: 1, ground: { rise: 0.085 }, ...arm },
+    });
+  const faceAt = (z) => (z + 2.61) / 0.72; // Where a ring stands for its cradle's face to stand at z.
+  assert.doesNotThrow(at(ring(13.5, {})));
+  assert.throws(at(ring(faceAt(5.12), {})), /draw the ring without one/);
+  assert.doesNotThrow(at(ring(faceAt(5.12), null)));
+  assert.throws(at(ring(faceAt(5.32), {})), /move the ring in until its cradle meets the hull/);
+  assert.doesNotThrow(at(ring(faceAt(6), {}))); // At 0.5 m this fixture's short arm has a crease on the line.
+  // An end that stops at the cradle's face bears nothing, and was built in silence.
+  assert.throws(at(ring(13.5, { bed: 0 })), /give `bed` 0\.05 m or more/);
+  assert.doesNotThrow(at(ring(13.5, { bed: 0.05 })));
+  // An end longer than the cradle that covers it, and one under the cradle's floor.
+  assert.throws(at(ring(13.5, { chord: [10.5, 10.2] })), /shorten `chord`/);
+  assert.throws(at(ring(13.5, { y: 0.9 })), /move `y`, or lessen `ground\.rise`/);
   // A fin over the edge of the hull.
   assert.throws(
     at((root) => finAndKeel(root, alloy, { on: on(), ...BOXES, fin: { ...BOXES.fin, x: -44 } })),

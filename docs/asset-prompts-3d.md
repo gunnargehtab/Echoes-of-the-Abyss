@@ -4516,8 +4516,8 @@ tuned bronze rings standing proud of the spine in a shallow cradle and
 canted outward, listening across the beam where the cone hears nothing.
 Each cradle is borne on the end of a short blade ground out of the flank,
 a knife edge fore and aft, its root under the hull's skin as a wing's is.
-They are the hull's argument and must read at distance as the one thing a
-Clarion does not have. Its back is a ridge: a short steep flank a side
+The rings are the hull's argument and must read at distance as the one thing
+a Clarion does not have. Its back is a ridge: a short steep flank a side
 rises from the chine to a shoulder, and a wide shallow facet runs on to a
 crown on the keel line. Three cut crystal stones of 5, 7 and 9 m stand along
 the crown from the fin to the rings, in a channel of shadow indigo: the

@@ -950,8 +950,8 @@ export function drive(root, { shadow, crystal, node }, opts) {
  * of `CUT.wing`'s numbers. Its root is carried in under the skin as a wing's
  * is, from `root` if the hull passes one (`cutWings`), and its far end stands
  * `bed` metres inside the cradle's inboard face. An arm whose end the cradle
- * does not cover, or that stands into the lip over it, is refused. Left
- * unset, no arm is drawn, as none was.
+ * does not cover, or that stops short of it, or that stands into the lip over
+ * it, is refused. Left unset, no arm is drawn, as none was.
  */
 export function resonatorRing(root, { shadow, alloy, crystal }, opts) {
   const { x, y, z, r, cant, arm = null } = opts;
@@ -1011,10 +1011,24 @@ function ringArms(root, alloy, opts) {
   const { root: inner = null } = opts;
   const face = cradle.at[2] - cradle.size[2] / 2;
   const [chine, far] = [on.halfBeam(x), face + bed];
-  if (far - chine < 0.5)
+  // The water is measured to the cradle's face, not to the arm's bedded end: a
+  // cradle 0.1 m off the chine was told to go without an arm, and floated.
+  if (face - chine <= 0)
     throw new Error(
       `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands on the hull's chine at ` +
         `${chine.toFixed(2)} — there is no water for an arm to cross; draw the ring without one`
+    );
+  if (face - chine < 0.5)
+    throw new Error(
+      `${name}: the cradle's inboard face at z ${face.toFixed(2)} stands ` +
+        `${(face - chine).toFixed(2)} m off the hull's chine at ${chine.toFixed(2)}, too little ` +
+        'for a blade — move the ring in until its cradle meets the hull, or out to 0.5 m of water'
+    );
+  // An end at the face or short of it was built in silence, and bore nothing.
+  if (bed < 0.05)
+    throw new Error(
+      `${name}: its end stands ${bed.toFixed(2)} m inside the cradle's inboard face, and an arm ` +
+        'that stops at the face or short of it bears nothing — give `bed` 0.05 m or more'
     );
   const outline = [
     [x - chord[0] / 2, chine],
