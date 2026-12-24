@@ -2,15 +2,69 @@
  * The Responsory — the Order's mid-tier, 95 m (docs/units.md, "The mid-tier").
  *
  * "A Clarion interrupted: the same long forward spine and the same fall away
- * astern, the faction's shape and not this hull's — broken amidships by a pair
- * of resonator shoulders, one each side, tuned rings standing proud of the
- * spine in a shallow cradle and canted outward, listening across the beam where
- * the cone hears nothing."
+ * astern, the faction's shape and not this hull's — … — broken amidships by a
+ * pair of resonator shoulders, one each side, tuned bronze rings standing proud
+ * of the spine in a shallow cradle and canted outward, listening across the
+ * beam where the cone hears nothing."
  *
- * So it is a Clarion in every part except the one it argues with, and it is
- * built from the Order's vocabulary rather than beside it: a narrow faceted
- * spar, thin planar wings for the beam, the bow array carrying the light, and
- * the rings where a Clarion has canards.
+ * "Its back is a ridge: a short steep flank a side rises from the chine to a
+ * shoulder, and a wide shallow facet runs on to a crown on the keel line. Three
+ * cut crystal stones of 5, 7 and 9 m stand along the crown from the fin to
+ * the rings, in a channel of shadow indigo: the Clarion's row, broken off at
+ * its middle stone." (docs/asset-prompts-3d.md, Block 3.)
+ *
+ * CUT (#2273). The hull wears the Knights' cut ("The cut", hadron.mjs), on
+ * the loft's own eight stations, so the plan is the loft's. The section is
+ * a short flank at 70° under a wide roof: the shoulder 0.75 of the
+ * half-beam out, and `CUT`'s 15° on to the crown.
+ *
+ * - Why: the live key light falls from astern and the far side, so a near
+ *   facet darkens with its slope. A first cut at 57.5° and 0.4 showed the
+ *   home camera 4.6 m of dark flank amidships and 0.6 m of roof. A roof at
+ *   24° kept the crown 0.45 m higher under the barrel, but stood a 0.42 m
+ *   dark wall under the 9 m stone, which cut.test.mjs refuses, and showed
+ *   less of the far roof past the bed. So the flatter, paler roof.
+ * - The crown stands 4.06 m over the chine at x -1.2, and the keel line is the
+ *   loft's, 4.37 m under and 1.84 at the last station. There the horn grows
+ *   out of the hull: over the last metre its lower corners come through the V
+ *   by 0.50 m at most, which shows low from the side and from below, and
+ *   never from the home camera. A keel deep enough to cover them ended in a
+ *   step 1.4 m tall. The sweep is `CUT`'s.
+ * - The nav marks cannot move. They lie on the roof at x -15.9, z 2.02 to
+ *   2.60: the skin is 0.27 m under a mark's inboard lower edge and 0.09 m
+ *   under its outboard one. A seat of indigo under each, the mark's box
+ *   5 cm inside its plan and 0.45 m deep, fills that.
+ * - The spine is one channel from x -39.9, inside the drive ring, to 29.6,
+ *   the after end of the array's lit ridge. Under the barrel it is a level
+ *   bed in which the barrel lies 0.3 m deep: its top is 1.29 m over the
+ *   crown at x -1 and 2.2 m at x 21, and it runs on to y 4.3 at the array,
+ *   under the lit plates. It is 1.16 m wide on top and 2.1 m at its foot.
+ * - Three stones, 5, 7 and 9 m, at x -25.5 to -20.5, -19.7 to -12.7 and
+ *   -11.9 to -2.9: the Clarion's row broken off after its middle stone,
+ *   where the rings stand and the barrel takes the crown. Each is 0.22 of
+ *   its length across, so the 9 m stone is as wide as the barrel, 1.98 m.
+ *   Their points are a fifth of their length (`nose` 0.21), so their spokes
+ *   take the pale line. Their settings meet at x -20.1 and -12.3.
+ * - The wings keep their plan, rooted at z 1.15. The ridge is 0.085 of the
+ *   chord, 1.55 m over the plane at the root, so the wing stays 7 cm or more
+ *   under the back's shoulder: at 0.10 it came up through it for 6 m a side
+ *   and broke the pale line there. The bevel is 31°, since at 29° its crease
+ *   turns 26.1° on this taper. Each `wing_edge` is a lens along the whole
+ *   tip, 9 m where the strip was 8.55.
+ * - A canard's fore and after edges never meet, so its lines run to its
+ *   fore tip (`ground.apex`): three knife edges, a ridge 1.44 m at the root.
+ * - `dorsal_fin` keeps its box's foot, x -38.5 to -27.5, and its top, y 9.1.
+ *   It is rooted at y 1.64 and leans aft 0.3 a metre to a tip at x -40.7 to
+ *   -36.3, 4 m clear of the stern mark. `keel` leans as far, 0.3 a metre,
+ *   with `CUT`'s tip chord: x -30 to -10 at y -2.77, x -31.0 to -13.0 at -6.2.
+ * - `panel_seam_*` were posts on the loft's flank, two a side buried in it.
+ *   They are bands 0.3 m wide over the roof and the flank (`backSeams`), at
+ *   x -20.1 and -12.3 where two settings meet, at 6, and at 26 ahead of the
+ *   canard.
+ * - 55 parts, 1,744 triangles, six finishes. No lamp moved, and none shows
+ *   less from above, near, low or abeam. The crown turns 25.0° to 29.6°,
+ *   under 26.5° only on the stern's last run; the shoulder 52.2° to 54.7°.
+ *   The rings and cradles touch only each other, as before (#2314).
  *
  * Two things changed in #645 (off #540 Phase 6), and both are lights the
  * built model of #531 carried sealed inside opaque parts — the emitter core
@@ -81,7 +135,8 @@
  * thickness off (kit.mjs `seat`), and the nearest is the shoulder — the
  * second facet of the ten-facet body, from the top flat's edge at z 1.28
  * down to z 3.36 — so each lies on it at z ±2.3, rolled 36° outboard with
- * the facet and showing from above. Not dropped from its station: straight
+ * the facet and showing from above (the loft's facet: since #2273 each
+ * keeps that place on a seat, see CUT). Not dropped from its station: straight
  * under z 3.4 is the third facet, 72° from level, where a box would stand
  * nearly on edge and show under a cell. Same names, sizes and material;
  * `diff.mjs responsory-hadron` lists the three and no other part.
@@ -93,7 +148,7 @@
  * round, where it was twenty-eight, on the hexagonal tube it had; and the
  * emitter barrel four-sided at a metre of radius, a diamond with its ridge
  * on the crown, where it was ten. The body's ten at 4.6 m was the rule's
- * already and is asked of it now. 42 parts and 2,244 triangles become 42
+ * already, until #2273 cut it as a blade. 42 parts and 2,244 triangles become 42
  * and 1,084; `diff.mjs responsory-hadron fc217cb` lists the five re-cut
  * parts and no movement.
  *
@@ -112,7 +167,8 @@
  * drive prism at 4.12 m over twenty-eight; no part moved, no lamp's plan
  * changed, and the outline is what it was. 42 parts and 1,084 triangles
  * become 48 and 1,156, and 1,188 since #2255 stepped each wing in under its
- * edge strip.
+ * edge strip. Since #2273 the wing is ground and each seam is a band round
+ * its section, on the same ends (CUT).
  *
  * TRIM (#1109). The first Order hull laid out on the navy's trim sheet:
  * `exportGlb`'s `trim` takes the Order's panelling (factions/hadron.mjs
@@ -120,18 +176,20 @@
  * metres at export — 584 faces flat, 572 unrolled, 856 on the one-strake
  * band, 120 on two, 40 on four, 140 on eight, 138 vertices split, no
  * triangle moved — and tags the alloy and the indigo for it (`satin_alloy`
- * and `satin_indigo` since #2255, with 624 faces flat and 564 unrolled).
+ * and `satin_indigo` since #2255, with 624 faces flat and 564 unrolled;
+ * 1,320 and 424 since #2273).
  * The crystal is laid out and left bare (the table's `untagged`):
- * the lip, the ring crystals, the drive ring, the inlay, the edge strips
- * and the emitter are violet stone, not panelling, and the five lamps are
- * never tagged. The table's `mirror` has every flat face laid along the
+ * the lip, the ring crystals, the drive ring, the stones and their tables,
+ * the edge stones and the emitter are violet stone, not panelling, and the
+ * seven lamps are never tagged. The table's `mirror` has every flat face laid along the
  * beam measure its plates from the centreline out, so the wing seams, the
  * panel seams, the cradle lips and the canards carry their joints at one
  * |z| on both sides, where the first layout, measuring from each part's
  * own low edge, put the port twin's elsewhere (the review of #1109); the
  * flat skin differs from its mirror by under 3 sRGB levels through a
  * 16-texel blur (docs/screenshots/issue-1109/mirror.mjs). The blade
- * unrolls at four plates round its 19.4 m girth, the horn at four, the
+ * unrolled at four plates round its 19.4 m girth until #2273, whose
+ * blade is flat facets laid flat; the horn unrolls at four, the
  * drive at two, so every butt on one beam has its twin on the other; the
  * emitter barrel, four facets at 4.8 m round, is laid flat since #1124
  * (trim.mjs `PRISM`), its four facets on the plan — their y/z tie goes to
@@ -156,8 +214,9 @@
  * to 15,676), the split vertices and the JSON naming the layout and the
  * tags. Since #1107 a flat part turned off the axes is laid in its own
  * frame (trim.mjs `frameOf`), which here is the three lamp boxes seated on
- * the hull's curve — `stern_mark`, `nav_mark_s`, `nav_mark_p` — and no
- * tagged plate: a lamp is never tagged, so nothing samples the UVs that
+ * the hull's curve — `stern_mark`, `nav_mark_s`, `nav_mark_p` — and, since
+ * #2273, the two indigo seats under the nav marks, which are tagged. At
+ * #1107 no tagged plate was among them, so nothing sampled the UVs that
  * moved. The counts and the raw bytes above are unchanged, and zlib's
  * gzip goes from 15,676 to 15,477.
  *
@@ -172,7 +231,7 @@
  * are what they were; `diff.mjs responsory-hadron` lists those ten finishes
  * and nothing else.
  */
-import { THREE, bothSides, add, box, seat, exportGlb } from '../kit.mjs';
+import { THREE, bothSides, add, box, exportGlb } from '../kit.mjs';
 import * as hadron from '../factions/hadron.mjs';
 
 const L = 95;
@@ -182,17 +241,96 @@ const STERN = -L / 2;
 const shadow = hadron.ink.satinIndigo();
 const alloy = hadron.ink.satinAlloy();
 const crystal = hadron.ink.satinCrystal();
+const table = hadron.ink.satinTable();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
+
+/**
+ * The loft's plan as a table: the eight stations `bladeBody` lofted from
+ * `bow: 30, stern: STERN, maxR: 4.6`, whose ten facets stood a vertex on the
+ * beam, so the half-beam at a station is its radius.
+ */
+const MAX_R = 4.6;
+const BODY = [
+  [0, 0.001],
+  [0.06, 0.3],
+  [0.2, 0.62],
+  [0.4, 0.9],
+  [0.58, 1],
+  [0.76, 0.94],
+  [0.9, 0.72],
+  [1, 0.42],
+].map(([t, r]) => [STERN + (30 - STERN) * t, r === 0.001 ? r : MAX_R * r]);
+/**
+ * A ground blade reads a four-sided press: `[depth, half-beam]`, each over the
+ * square's corner at 45°. So the half-beam is the loft's radius, and the keel
+ * line lies where the loft's lowest facet lay, cos 18° of it under the axis.
+ */
+const PRESS = [Math.cos(Math.PI / 10) * Math.SQRT2, Math.SQRT2];
+
+/** The emitter barrel, where it was: a diamond of 0.85 to 1.0 m on the crown at y 5.9. */
+const BARREL = { from: -1, to: 21, y: 5.9, r: [0.85, 1.0] };
+/** How deep the barrel beds in the channel under it, metres: the box spine held it 0.50 to 0.65. */
+const BED = 0.3;
+/** The lit ridge of the array: its after end and its underside, which the bed runs forward to. */
+const ARRAY = { x: 29.6, y: 4.3 };
+/** The two nav marks, where #907 seated them on the loft's shoulder facet (the header). */
+const NAV = {
+  size: [1.6, 0.3, 0.5],
+  at: [-15.94174, 3.39709, 2.30807],
+  rot: [0.628, 0.01018, 0.03135],
+  // How far its seat runs down under it, metres.
+  seat: 0.45,
+};
+
+/** The section (the header): a short flank at 70° under a roof at `CUT`'s 15°. */
+const SECTION = { slope: [70, 15], shoulder: 0.75 };
 
 const root = new THREE.Group();
 root.name = 'hadron_responsory';
 
-// The body: a spar 9 m in section on 95 m, not a slab. The Clarion's rule.
-hadron.bladeBody(root, alloy, { bow: 30, stern: STERN, maxR: 4.6 });
-// The spine and its inlay, and no thread: the block lights one under way, and
-// a lamp dark at rest is a lamp this pipeline never shows (the header).
-hadron.spine(root, { ridge: shadow, crystal, seam }, { from: -34, to: 28, y: 4.4 });
+// The body: a spar 9 m in section on 95 m, not a slab, cut with a ridge down
+// its back. The section is this hull's own (the header): a flank at 70° to a
+// shoulder 0.75 of the half-beam out, and `CUT`'s 15° on to the crown.
+const back = hadron.bladeBody(root, alloy, {
+  profile: BODY,
+  facets: 4,
+  flat: PRESS,
+  ground: SECTION,
+});
+// The spine's channel, and no thread (the header). Three stones from the fin
+// to the rings, then a level bed under the barrel, run on forward to the array.
+const bed = (x) =>
+  BARREL.y -
+  BARREL.r[0] -
+  ((BARREL.r[1] - BARREL.r[0]) * (x - BARREL.from)) / (BARREL.to - BARREL.from) +
+  BED;
+hadron.spine(
+  root,
+  { ridge: shadow, crystal, table },
+  {
+    on: back,
+    profile: [
+      [-39.9, 0.6],
+      [-38, 1.1],
+      [-30, 1.8],
+      [-26.5, 1.9],
+      [BARREL.from, 1.5, bed(BARREL.from)],
+      [BARREL.to, 1.5, bed(BARREL.to)],
+      [ARRAY.x, 1.3, ARRAY.y],
+    ],
+    flat: [0.7, 1],
+    inlay: {
+      profile: [
+        [-25.9, 0.5],
+        [-2.5, 0.5],
+      ],
+    },
+    stones: [5, 7, 9],
+    stone: { aspect: 0.22, nose: 0.21 },
+    cut: { batter: 0.55 },
+  }
+);
 
 // The bow array, and the hull's whole resting light budget with it. The
 // crystal's tip is at 47.3; the core's leads it by 0.2 m, onto the bow at
@@ -205,8 +343,20 @@ hadron.bowArray(
 // The emitter runs aft from the array along the spine as a slim faired
 // barrel — the rule's four at a metre of radius (hadron.mjs `cut`, #919), a
 // diamond with its ridge on the crown, where the first build had ten.
-const barrel = new THREE.CylinderGeometry(0.85, 1.0, 22, hadron.cut().round(1.0));
-add(root, 'emitter_barrel', barrel, alloy, [10, 5.9, 0], [0, 0, Math.PI / 2]);
+const barrel = new THREE.CylinderGeometry(
+  BARREL.r[0],
+  BARREL.r[1],
+  BARREL.to - BARREL.from,
+  hadron.cut().round(1.0)
+);
+add(
+  root,
+  'emitter_barrel',
+  barrel,
+  alloy,
+  [(BARREL.from + BARREL.to) / 2, BARREL.y, 0],
+  [0, 0, Math.PI / 2]
+);
 
 // The resonator shoulders — the one thing a Clarion does not have. Cold at
 // rest, as the block has them (the header).
@@ -216,33 +366,95 @@ hadron.resonatorRing(
   { x: 1, y: 5.2, z: 13.5, r: 5.8, cant: 0.42 }
 );
 
-// Beam is wing, as it is on every Order hull.
-hadron.wings(root, { alloy, crystal }, { aft: -42, fwd: -8, inner: 1.2, outer: 17, tipChord: 9 });
-hadron.canards(root, alloy, { from: 12, to: 24, inner: 1.2, outer: 8 });
+// Beam is wing, as it is on every Order hull: the plan the wing always had,
+// ground, its root carried in under the skin, and a stone along the whole tip.
+const wing = hadron.wings(
+  root,
+  { alloy, crystal },
+  {
+    ground: { rise: 0.085, bevel: 31 },
+    on: back,
+    outline: [
+      [-42, 1.2],
+      [-8, 1.2],
+      [-33, 17],
+      [-42, 17],
+    ],
+    y: 0.9,
+    edge: {
+      outline: [
+        [-42, 17],
+        [-33, 17],
+        [-32, 16.2],
+        [-41.8, 16.2],
+      ],
+      t: 1.35,
+    },
+  }
+);
+// The canard's fore and after edges are square to the keel and never meet,
+// so its lines are drawn to its fore tip: a knife on all three free edges.
+hadron.wings(
+  root,
+  { alloy, crystal },
+  {
+    ground: { apex: [24, 8] },
+    on: back,
+    name: 'canard',
+    outline: [
+      [12, 1.2],
+      [24, 1.2],
+      [24, 8],
+      [12, 6.5],
+    ],
+    y: 0.7,
+  }
+);
 hadron.finAndKeel(root, alloy, {
+  on: back,
   fin: { x: -33, y: 6.4, length: 11, height: 5.4 },
   keel: { x: -20, y: -4.6, length: 20, height: 3.2 },
+  cut: { rake: 0.3, tip: 0.4 },
 });
 // The drive, and its mark on the prism's top flat (the header).
 hadron.drive(root, { shadow, crystal, node }, { x: -43.6, r: 2.3, mark: { on: 'drive_prism' } });
-hadron.panelSeams(root, shadow, { from: -26, to: 22, count: 4, halfBeam: 4.2 });
+hadron.backSeams(root, shadow, {
+  on: back,
+  at: [
+    [-20.1, 0.6],
+    [-12.3, 0.6],
+    [6, 1.6],
+    [26, 1.3],
+  ],
+});
 
 // Two navigation marks abaft the rings — with the drive's stern mark, the
-// only light that is not forward — each on the hull's shoulder facet,
-// seated from the file's station at z ±3.4 (the header).
+// only light that is not forward — where they lay (the header), each on a
+// seat of shadow indigo that stands in the roof under it.
 bothSides((side, sgn) => {
-  const laid = seat(root, 'blade_hull', [-16, 4.9, sgn * 3.4], { stand: 0.15 });
-  add(root, `nav_mark_${side}`, box(1.6, 0.3, 0.5), seam, laid.at, laid.rot);
+  const at = [NAV.at[0], NAV.at[1], sgn * NAV.at[2]];
+  const rot = [sgn * NAV.rot[0], sgn * NAV.rot[1], NAV.rot[2]];
+  // The seat is the mark's own box turned as it is, 5 cm inside its plan all
+  // round and run down into the flank, so none of the lamp is hidden by it.
+  const [long, tall, wide] = NAV.size;
+  const down = new THREE.Vector3(0, -(tall + NAV.seat) / 2, 0).applyEuler(new THREE.Euler(...rot));
+  add(
+    root,
+    `nav_seat_${side}`,
+    box(long - 0.1, NAV.seat, wide - 0.1),
+    shadow,
+    at.map((v, k) => v + down.getComponent(k)),
+    rot
+  );
+  add(root, `nav_mark_${side}`, box(...NAV.size), seam, at, rot);
 });
 
 // Seams across the wings — the block's "fine ceramic panelling ... seams
 // tight" where the hull was barest (PANELS, the header): three a wing,
-// athwart, from clear of the body's shoulder to short of the edge strip.
-hadron.ceramicSeams(root, shadow, {
-  name: 'wing_seam',
-  on: ['wing_s', 'wing_p'],
+// athwart, round the wing's own section.
+hadron.wingSeams(root, shadow, {
+  on: wing,
   w: 0.5,
-  h: 0.2,
   pairs: [
     ['0', [-38, 2.5], [-38, 15.7]],
     ['1', [-30, 3.5], [-30, 14.6]],

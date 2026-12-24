@@ -209,10 +209,12 @@ Directorate's shells went to satin on 24 December 2026
 ([#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280)), and **the
 Directorate's lapped shapes** (#2248) were accepted on 24 December 2026, on the named GPU's frames of
 [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070) and
-[issue-2248](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070). So was **the Consortium's
-working yellow**, on its hulls and its yards
+[issue-2248](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070). So was **the Knights' cut**
+([#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272)), on those of
+[issue-2255](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070), for the eleven hulls it goes to.
+So was **the Consortium's working yellow**, on its hulls and its yards
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)), with the paint that dims while a
-hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), on that GPU's frames of
+hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), on those of
 [issue-2296](screenshots/issue-2296/step-2/README.md#on-the-gtx-1070).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
@@ -687,9 +689,9 @@ after edge, and a brushed grain runs along the keel. The edge runs 18 cm either 
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
 The structures wear neither, and the finish under both moves Low as well
-([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). *In
-development (#2272):* a cut stone's table, `satin_table`, wears the crystal's edge, which draws a
-ring round it ([The Knights' cut](asset-prompts-3d.md#the-knights-cut--in-development-2272)).
+([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). A cut
+stone's table, `satin_table`, wears the crystal's edge, which draws a ring round it
+([The Knights' cut](asset-prompts-3d.md#the-knights-cut--spec-2272)).
 
 The Commune's four are the fields #1802 baked, said as tiles. `chitin_hull` is a leaf's
 venation over growth lines: a midrib, laterals trailing aft from it, and a net of

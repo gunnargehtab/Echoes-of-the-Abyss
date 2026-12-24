@@ -15,6 +15,13 @@
 #
 # Step 2 re-cuts one hull at a time: HULL=Clarion swings the clip round that hull alone, and
 # CAMERAS='deep near low side' names the target drive's cameras (frames.mjs lists them).
+# HULLS='Lance Herald' adds drives that go round each hull named, one at a time:
+#
+#   hulls-{high,low}-{before,after}    the same module's four views of each, over ../staging.patch
+#   glare-{before,after}               ../glare.mjs: what still burns on each with every lamp out
+#
+# The opening fleet is a Light Scout and two Clarions, so gate 6's timing draws no other cut
+# hull. TIMED=roster times the twenty of ../staging.patch in its place.
 #
 # It checks each tree out in turn, so run it from a clean tree on a branch, with both ports
 # free; the trap puts the branch back. It writes to .dev-loop/2255/run, or OUT.
@@ -34,7 +41,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(held)" ] || { echo "ports already held"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 mkdir -p "$OUT" "$STEPS"
-cp docs/screenshots/issue-2255/step-1/{frames.mjs,staging.patch,gpu/{quiet,time}.mjs} tools/render-stack/capture.mjs \
+cp docs/screenshots/issue-2255/step-1/{frames.mjs,glare.mjs,staging.patch,gpu/{quiet,time}.mjs} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -87,7 +94,12 @@ for tree in before after; do
     run fleet-$q-$tree "$ref" - QUALITY=$q node "$STEPS/frames.mjs" fleet "$OUT/fleet-$q-$tree"
     run roster-$q-$tree "$ref" staging.patch QUALITY=$q \
       node "$STEPS/frames.mjs" roster "$OUT/roster-$q-$tree"
+    # Unquoted: a name a hull.
+    [ -n "$HULLS" ] && run hulls-$q-$tree "$ref" staging.patch QUALITY=$q \
+      node "$STEPS/frames.mjs" hulls "$OUT/hulls-$q-$tree" $HULLS
   done
+  [ -n "$HULLS" ] && run glare-$tree "$ref" staging.patch \
+    node "$STEPS/glare.mjs" "$OUT/glare-$tree" "${HULLS// /,}"
   # Unquoted: a name a camera.
   STAGE= run target-$tree "$ref" staging.patch node "$STEPS/frames.mjs" target "$OUT/target-$tree" $CAMERAS
   run quiet-$tree "$ref" staging.patch VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 \
@@ -99,9 +111,11 @@ swing=roster
 [ -n "$HULL" ] && swing= # one hull stands where the target drive's do
 STAGE=$swing run clip "$AFTER" staging.patch STILLS=240 \
   node "$STEPS/frames.mjs" clip "$OUT/clip" $HULL
+water=-
+[ "$TIMED" = roster ] && water=staging.patch
 timed() { # name, ref, then env for the drive
   local name=$1 ref=$2; shift 2
-  run "$name" "$ref" - UNPACED=1 VIEW_W=1920 VIEW_H=1080 "$@" \
+  run "$name" "$ref" $water UNPACED=1 VIEW_W=1920 VIEW_H=1080 "$@" \
     node "$STEPS/drive.mjs" --headed --channel msedge --faction 3 \
     --url 'http://localhost:5173/?map=ventfront-divide' --out "$OUT/$name" \
     --steps "$STEPS/time.mjs"

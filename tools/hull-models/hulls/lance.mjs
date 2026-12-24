@@ -4,25 +4,29 @@
  *
  * "The committed shot, 95 m — one torpedo, a magazine of one, and a tube
  * that refuses any bearing outside the hull's own cone, so it can only fire
- * at what it faces, and a hull facing you is at its loudest (SIG 20 idle;
- * 50 cruise ahead, 17.5 on the beam, 5 astern; no gun; 380 hull; 65 m/s;
- * 320 nodules and 40 Resonance Crystal). A lance in plan, bilaterally
- * symmetric: a spike, a crossguard and a grip. The spike is an open faceted
- * rail the length of the forward third with the one torpedo lying in it,
- * its nose standing in a crystal muzzle collar as the bow — the weapon is
- * the point of the ship, and with it fired the hull is a hilt with no
- * blade. The crossguard is two crystal-edged guard blades amidships opened
- * to a right angle, their leading edges at 45° to the keel: the cone's own
- * 90° drawn as the guard, and the tube launches only between them. The grip
- * is a narrow faceted shaft aft to a flat transom with the drive prism in
- * the spine — no canards, no guard wings astern, nothing behind the guard
- * to hear, and nothing of the Reciter's needle. Dim at rest but for the
- * crystal in the collar and the one mark astern; under way, sustained glow
- * along the guard's leading edges and up the rail to the collar, thrown
- * forward, faint on the beam and dark astern but for that mark — the
- * quarter it is loud in is the quarter it can fire into."
- * (docs/asset-prompts-3d.md, Block 3, the ordnance hulls, as #785 amended
- * it)
+ * at what it faces, and a hull facing you is at its loudest (SIG 20 idle; 50
+ * cruise ahead, 17.5 on the beam, 5 astern; no gun; 380 hull; 65 m/s; 320
+ * nodules and 40 Resonance Crystal). A lance in plan, bilaterally symmetric:
+ * a spike, a crossguard and a grip. The spike is an open faceted rail the
+ * length of the forward third with the one torpedo lying in it, its nose
+ * standing in a crystal muzzle collar as the bow — the weapon is the point
+ * of the ship, and with it fired the hull is a hilt with no blade. The
+ * crossguard is two crystal-edged guard blades amidships opened to a right
+ * angle, their leading edges at 45° to the keel: the cone's own 90° drawn as
+ * the guard, and the tube launches only between them. Each blade is ground
+ * from a ridge to that edge, and the edge itself is the crystal's. The grip
+ * is a narrow shaft aft with a ridge down its back, two facets a side from a
+ * knife chine, and four long pointed crystal stones set along the ridge in
+ * shadow indigo, to a flat transom with the drive prism in the spine; a
+ * thorn of a fin above and a swept keel blade below — no canards, no guard
+ * wings astern, nothing behind the guard to hear, and nothing of the
+ * Reciter's needle. Dim at rest but for the crystal in the collar and the
+ * one mark astern; under way, sustained glow along the guard's leading edges
+ * and up the rail to the collar, thrown forward, faint on the beam and dark
+ * astern but for that mark — the quarter it is loud in is the quarter it can
+ * fire into."
+ * (docs/asset-prompts-3d.md, Block 3, the ordnance hulls, as #785 amended it
+ * and #2273 cut it)
  *
  * Built, not ported (#785, off #540 Phase 4): drawn from the module's
  * vocabulary with no approved binary behind it, so every number here is a
@@ -33,13 +37,55 @@
  * rail, because a spent Lance is the same hull with the rail empty and the
  * loaded one is the track an enemy sees.
  *
+ * CUT (#2273). The Lance wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs) on the plan, the
+ * lamps and the instruments it had. The spike, the collar, the rail, the
+ * torpedo and the drive are as they were. Measured on the file:
+ *
+ * - `blade_hull` is a ridge on the spar's nine stations: the crown 2.39 m
+ *   over the chine at x 0 and the keel line 1.71 m under. The plan from
+ *   above is the spar's to the pixel. Its joins lie square to the keel
+ *   (`rake` 0), as the bindings of a grip do: the guard's 45° is this hull's
+ *   one angle, and a sweep on the back would argue with it. So the shoulder
+ *   turns 28.3° to 29.0° and the crown 29.1° to 30.0°, steadier than a swept
+ *   back's.
+ * - Four stones, each 8 m by 2 m with points 1.9 m long, stand at x −27.8 to
+ *   6.6, from the fin to 2.1 m ahead of the guard's after root, 0.4 m inside
+ *   their settings. They are the grip's binding: equal and slim, where the
+ *   Clarion's swell amidships, a quarter as wide as long (`aspect` 0.25,
+ *   `nose` 0.24). Their spokes turn 26.9° to 27.5°, so they take the pale
+ *   line the Clarion's wear; at `nose` 0.34 they turned under 21° and read
+ *   as smooth lenses.
+ * - Each guard blade is ground: its ridge stands 0.76 m over its plane at
+ *   the root. The root is carried in along the blade's own edges to z 1.05,
+ *   where the hull covers its whole end (`wings` with `on`); at z 3, on the
+ *   old flank, 2.55 m² of closed end a side stood over the ground skin.
+ * - The strip along its leading edge is a sheath over the grind
+ *   (`cutSheath`), 5 cm off the blade at its inner line and ending in the
+ *   blade's own knife edge, on the strip's old plan less 5 cm at the root
+ *   and at the tip. The alloy under it stops 5 cm short of that edge.
+ *   86.5 m² of unlit seam shows from above where 84.6 did.
+ * - The fin is a thorn and the keel a swept blade, both this hull's: short at
+ *   the tip and raked hard, as barbs on a spear. The fin stands on x −38 to
+ *   −30 and ends at y 4.8 on x −39.6 to −37.6, clear of the stern mark by
+ *   1.9 m. The keel stands on x −13 to 5 and ends at y −3.9 on x −14 to
+ *   −3.2.
+ * - Under the stern mark the spine is a level seat at y 1.75, and the mark
+ *   beds 5 cm in it. Nothing floats, and no lamp moved.
+ * - The transom is the body's end section as a frame (`transom` with `on`),
+ *   crown at y 1.38 and keel line at −0.99, 5.4 m across as the box was. The
+ *   box's corners stood 1 m over the chine of a ridged section.
+ * - 28 parts, 916 triangles, seven finishes (`satin_table` is new). From
+ *   low the hull shows 82 % of what the plates and boxes showed, and from
+ *   near and abeam 87 %.
+ *
  * Three things in the block's order, and the plan reads as all three:
  *
- * - **The grip, and the body under all of it,** are one spar — the rung's
- *   blade, a four-facet lathe laid flat to the Clarion's section of 0.55 by
- *   1.5 — 67.5 m long from the transom to where its nose closes inside the
+ * - **The grip, and the body under all of it,** are one blade on the rung's
+ *   stations and press, 0.55 by 1.5, which give its plan and its keel line
+ *   — 67.5 m long from the transom to where its nose closes inside the
  *   torpedo's tail at x 20.5, fullest at x 0 under the guard, where it is
- *   9.3 m in beam and 3.4 m tall: a beam-to-length of 0.098, the narrowest
+ *   9.3 m in beam and 4.1 m tall: a beam-to-length of 0.098, the narrowest
  *   body in the navy, narrower than the Clarion's and the Herald's,
  *   because the block says "a narrow faceted shaft" and on this hull the
  *   beam is guard. It keeps 5.1 m of beam to the stern and ends square
@@ -48,8 +94,9 @@
  *   lifted 0.5 m off the axis so the spine's after end lies inside it —
  *   "the drive prism in the spine". No ring.
  * - **The crossguard** is `wings` under the Cantus's names, re-angled: each
- *   guard blade one plane 0.9 m thick rooted along the flank from x 4.5 to
- *   13, its leading edge running from the root at (13, 3) to the tip at
+ *   guard blade one ground wing drawn from the flank at x 4.5 to 13 and
+ *   rooted inside it (CUT, above), its leading edge running from the flank
+ *   at (13, 3) to the tip at
  *   (−3.5, 19.5) — 16.5 m out for 16.5 m aft, 45° to the keel exactly, so
  *   the two leading edges open to the right angle the block asks for and
  *   the torpedo launches between them (extended, the two lines cross on
@@ -111,14 +158,13 @@
  *   cut, and the ribs are what holds the torpedo. Nothing else is under it:
  *   the body ends inside its tail, so from the flank the forward third is a
  *   weapon in a cradle and not a hull with a weapon on it.
- * - **A spine with an unlit inlay, a dorsal fin and a keel.** The block
- *   names none of them; nor does the Herald's, and every Order hull but the
- *   Light Scout carries the three. They are what makes a bare spar read as
+ * - **A spine set with stones, a dorsal fin and a keel.** The block, as
+ *   first written, named none of them; nor did the Herald's, and every
+ *   Order hull but the Light Scout carries the three. They are what makes a bare spar read as
  *   the family from the conn view, and none is a lamp. The fin stands at
  *   x −38..−30, which "nothing astern" does not forbid — a fin is not heard
- *   — and the stern mark sits on the spine's crown at x −42.5..−41.5, 3.5 m
- *   clear of the fin's trailing edge, 0.35 m proud of the crown with the
- *   drive prism's ridge 0.5 m under it.
+ *   — and the stern mark sits on the spine at x −42.5..−41.5, on a seat
+ *   the spine makes for it (CUT, above).
  * - **What the track shows.** `outlines.mjs` cuts the widest thing at
  *   every station, so the generated outline is the hand-drawn one drawn
  *   thinner and with the guard's after edge as a step: the lip ±0.026 of
@@ -168,7 +214,7 @@ const L = 95;
 const BOW = L / 2;
 const STERN = -L / 2;
 
-/** The blade every rung hull is cut to: a four-facet section pressed to 0.55 tall by 1.5 wide. */
+/** The press the rung's spars were laid to: the ground blade's plan and its keel line's depth. */
 const BLADE = [0.55, 1.5];
 
 const shadow = hadron.ink.satinIndigo();
@@ -178,6 +224,11 @@ const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
 
+const table = hadron.ink.satinTable();
+
+/** The stern mark, where it was. The spine is brought up under it. */
+const MARK = { size: [1.0, 0.4, 0.8], x: -42, y: 1.9 };
+
 const root = new THREE.Group();
 root.name = 'hadron_lance';
 
@@ -185,7 +236,7 @@ root.name = 'hadron_lance';
 // fullest at x 0 under the guard, keeping its section to the stern where
 // the transom closes it and drawn in fast ahead of the guard so the nose
 // closes inside the torpedo's tail (the header).
-hadron.bladeBody(root, alloy, {
+const back = hadron.bladeBody(root, alloy, {
   profile: [
     [-47, 2.4],
     [-40, 2.9],
@@ -199,49 +250,53 @@ hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
+  ground: { rake: 0 },
 });
-// The flat transom: the section at the last station, r 2.4 → 0.93 by 2.55,
-// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// The flat transom: the body's own section at the last station, a hand's
+// breadth over (the header). Its face stands 5 cm inside the stern, which is
 // the drive's base: two finishes in one plane flicker (#2251).
-hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.7 });
+hadron.transom(root, alloy, { on: back, x: STERN + 0.05, t: 0.75, halfBeam: 2.7 });
 
-// The spine and its inlay, from inside the drive's base forward to where
-// the crown falls away ahead of the guard; the inlay is crystal clad and
-// unlit, as the Clarion's is.
+// The spine's channel, from inside the drive's base forward to where the
+// crown falls away ahead of the guard, with a seat under the stern mark, and
+// four equal stones between the fin and the guard (the header).
 hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     profile: [
       [-46, 0.3],
+      [MARK.x - MARK.size[0] / 2, 0.85, MARK.y - MARK.size[1] / 2 + 0.05],
+      [MARK.x + MARK.size[0] / 2, 0.95, MARK.y - MARK.size[1] / 2 + 0.05],
       [-40, 1.2],
-      [4, 1.2],
       [12, 0.4],
     ],
-    y: 1.3,
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-36, 0.3],
-        [-32, 0.8],
-        [0, 0.8],
-        [8, 0.3],
+        [-28.2, 0.3],
+        [7, 0.3],
       ],
-      y: 1.85,
-      flat: [0.5, 1],
     },
+    stones: [8, 8, 8, 8],
+    stone: { aspect: 0.25, nose: 0.24 },
   }
 );
 
-// The crossguard: the wing builder under the Cantus's names, the leading
-// edge from (13, 3) to (−3.5, 19.5) — 45° to the keel exactly — and the
-// strip along it 0.7 m wide in the seam's unlit finish, its inner line
-// pulled a metre back from the tip so it stays inside the point (the
-// header).
+// The crossguard: the wing builder under the Cantus's names, ground, the
+// leading edge from (13, 3) to (−3.5, 19.5) — 45° to the keel exactly — its
+// root carried in under the skin (`on`), and
+// the strip along it 0.7 m wide in the seam's unlit finish, a sheath over the
+// grind, its inner line pulled a metre back from the tip so it stays inside
+// the point (the header). `t` and the edge's `t` and `y` are the plate's old
+// numbers, which a ground wing and a sheath do not read.
 hadron.wings(
   root,
   { alloy, crystal },
   {
+    ground: true,
+    on: back,
     name: 'guard_blade',
     edgeName: 'guard_edge',
     outline: [
@@ -307,9 +362,12 @@ hadron.spike(
   }
 );
 
-// The fin's trailing edge is at x −38, 3.5 m clear of the stern mark's
-// forward face (the header); the keel under the guard.
+// The fin's foot ends at x −38 and its tip at −39.6, 1.9 m clear of the stern
+// mark's forward face; the keel under the guard. Both are this hull's own cut
+// (the header).
 hadron.finAndKeel(root, alloy, {
+  on: back,
+  cut: { rake: 0.5, tip: 0.25, keel: { rake: 0.4, tip: 0.6 } },
   fin: { x: -34, y: 3.0, length: 8, height: 3.6 },
   keel: { x: -4, y: -2.6, length: 18, height: 2.6 },
   t: 0.7,
@@ -331,7 +389,7 @@ hadron.drive(
     length: 9,
     mat: crystal,
     ring: false,
-    mark: { mat: seam, size: [1.0, 0.4, 0.8], x: -42, y: 1.9 },
+    mark: { mat: seam, ...MARK },
   }
 );
 

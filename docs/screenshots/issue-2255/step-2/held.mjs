@@ -7,7 +7,9 @@
  * For each hull named: its parts, triangles and finishes; the lamps, by every corner and by
  * strength; the plan from above, as the overlap of the two and the square metres lost and
  * gained; then, from above and from three cameras, the lit area that shows and the size of the
- * whole hull to the eye. A lamp behind the new back would read here and in no other check.
+ * whole hull to the eye. A lamp behind the new back would read here and in no other check, so the
+ * lamps that show a twentieth less from a camera than they did are named, each on its own. A
+ * lamp a later band lights (`satin_seam`) is read from above alone.
  * Last, how far the back's creases turn, since a pale line wants more than 25 degrees
  * (packages/frontend/src/game/groundEdge.ts), and the parts that touch nothing.
  *
@@ -30,6 +32,7 @@ const CELLS = 10;
 /** Where the eye stands: degrees round from starboard toward the bow, and up. */
 const CAMERAS = { above: [0, 90], near: [0, 55], low: [38, 24], abeam: [0, 14] };
 
+const UNLIT = 'satin_seam';
 const isLit = (part) => (part.finish?.emissive ?? []).some((c) => c > 0);
 const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
@@ -68,7 +71,8 @@ function drawn(parts, [yaw, pitch]) {
           const depth = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2]);
           const key = `${u},${v}`;
           const there = cells.get(key);
-          if (there === undefined || depth > there.depth) cells.set(key, { depth, lit });
+          if (there === undefined || depth > there.depth)
+            cells.set(key, { depth, lit, name: part.name, material: part.material });
         }
     }
   }
@@ -76,15 +80,21 @@ function drawn(parts, [yaw, pitch]) {
 }
 const area = (cells, of = () => true) => [...cells.values()].filter(of).length / CELLS ** 2;
 
-/** The back's two long creases, starboard, by where their middles stand: degrees and metres. */
+/** What a cut hull's back is: a blade, or the first of the Chorister's two alloy segments. */
+const SKIN = /^(blade_hull|segment_[02])$/;
+
+/** The back's two long creases, starboard, by where their ends stand: degrees. */
 function creases(parts) {
-  const blade = parts.find(({ name }) => name === 'blade_hull');
+  const blade = parts.find(({ name }) => SKIN.test(name));
   const sides = new Map();
+  // The corners of a flank or a belly face: the chine's, or the top of a hold's wall. An end's do not count.
+  const edge = new Set();
   const key = (q) => q.map((v) => Math.round(v * 1e4)).join();
   for (const tri of corners(blade)) {
     const n = cross(sub(tri[1], tri[0]), sub(tri[2], tri[0]));
     const size = Math.hypot(...n);
     if (size < 1e-9) continue;
+    if (n[1] / size < 1e-6 && Math.abs(n[0] / size) < 0.9) for (const a of tri) edge.add(key(a));
     tri.forEach((a, k) => {
       const b = tri[(k + 1) % 3];
       const id = [key(a), key(b)].sort().join('|');
@@ -92,22 +102,30 @@ function creases(parts) {
       sides.get(id).push({ a, b, n: n.map((v) => v / size) });
     });
   }
+  const ends = corners(blade).flat();
+  const reach = [Math.min, Math.max].map((pick) => pick(...ends.map(([x]) => x)));
+  const points = new Set(ends.filter(([x]) => reach.includes(x)).map(key));
   const long = [...sides.values()]
     .filter((pair) => pair.length === 2)
     .map(([{ a, b, n }, other]) => ({
       deg: (Math.acos(Math.max(-1, Math.min(1, dot(n, other.n)))) * 180) / Math.PI,
       run: Math.abs(a[0] - b[0]),
-      mid: a.map((v, k) => (v + b[k]) / 2),
       up: n[1] > 0 && other.n[1] > 0,
+      crown: [a, b].every(([, , z]) => Math.abs(z) < 1e-3),
+      // Both ends off the edge and off the keel line, where a twisted facet's own diagonal has one, but
+      // for the point a hull closes to. A flat facet's diagonal there turns under 3 degrees.
+      shoulder:
+        [a, b].every((q) => !edge.has(key(q)) && (q[2] > 1e-3 || points.has(key(q)))) &&
+        [a, b].some((q) => q[2] > 1e-3),
     }))
-    .filter(({ run, deg, up }) => up && run > 1 && deg > 12);
+    .filter(({ run, deg, up }) => up && run > 1 && deg > 3);
   const range = (list) => {
     const degs = list.map(({ deg }) => deg);
     return degs.length ? `${Math.min(...degs).toFixed(1)} to ${Math.max(...degs).toFixed(1)}` : '-';
   };
   return {
-    crown: range(long.filter(({ mid }) => Math.abs(mid[2]) < 1e-3)),
-    shoulder: range(long.filter(({ mid }) => mid[2] > 1e-3)),
+    crown: range(long.filter(({ crown }) => crown)),
+    shoulder: range(long.filter(({ shoulder }) => shoulder)),
   };
 }
 
@@ -118,7 +136,7 @@ function loose(parts) {
     met.get(a)?.push(b);
     met.get(b)?.push(a);
   }
-  const held = new Set(['blade_hull']);
+  const held = new Set([parts.find(({ name }) => SKIN.test(name)).name]);
   for (const name of held) for (const next of met.get(name) ?? []) held.add(next);
   return [...met.keys()].filter((name) => !held.has(name));
 }
@@ -157,8 +175,17 @@ try {
       lamps[0].size,
       `${lamps[1].size}, ${moved.length || 'none'} moved`
     );
+    const dimmer = [];
     for (const [name, camera] of Object.entries(CAMERAS)) {
       const [a, b] = [before, now].map((parts) => drawn(parts, camera));
+      for (const lamp of lamps[0].keys()) {
+        const [then, still] = [a, b].map((cells) => area(cells, (cell) => cell.name === lamp));
+        if (still < 0.95 * then)
+          dimmer.push(`\`${lamp}\` from ${name}, ${((100 * still) / then).toFixed(0)} %`);
+      }
+      const unlit = [a, b].map((cells) => area(cells, (cell) => cell.material === UNLIT));
+      if (name === 'above' && unlit[0] + unlit[1] > 0)
+        row('Unlit lamps that show from above, m²', unlit[0].toFixed(1), unlit[1].toFixed(1));
       if (name === 'above') {
         const both = [...a.keys()].filter((key) => b.has(key)).length;
         const either = a.size + b.size - both;
@@ -180,6 +207,7 @@ try {
           `${area(b).toFixed(0)}, ${((100 * area(b)) / area(a)).toFixed(0)} %`
         );
     }
+    row('Lamps that show less than they did', '-', dimmer.join('; ') || 'none');
     const [c0, c1] = [creases(before), creases(now)];
     row('The crown turns, degrees', c0.crown, c1.crown);
     row('The shoulder turns, degrees', c0.shoulder, c1.shoulder);
