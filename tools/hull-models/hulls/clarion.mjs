@@ -27,33 +27,43 @@
  * script's own units, which the root scales by 90 / 98.5:
  *
  * - `blade_hull` runs x −45 to 30 on the pressed spar's six stations, 11.9 m
- *   in beam at x −16. Its crown stands 3.58 m over the chine at its highest
- *   and its keel line 2.18 m under. From above its outline is the spar's: the
- *   baked plan is the old one but for 5 pixels of rim in 14,648.
- * - The shoulder crease turns 29.5° to 33.1° from stern to bow. The crown
- *   turns 29.3° to 34.1° forward of x −36.6 and 27.6° on the last run to the
- *   stern's point. The joins that show are the two at the plan's knuckles,
- *   x −38 and −16, at 5° to 9°, leaning aft half a metre a metre out.
- * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the back.
- *   Five settings fill x −24 to 12, where the inlay ran, and touch at their
- *   points; each stands 0.3 m past its stone's points and 0.5 m out abeam.
- * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide.
- *   The middle one's table stands 4.76 m over the chine, the highest thing
- *   on the hull but the fin. Each `spine_table_<i>` is a slab 9 cm thick let
- *   5 cm into its stone.
+ *   in beam at x −16. Its crown stands 3.00 m over the chine at its highest,
+ *   x −14.2, and its keel line 2.18 m under. From above its outline is the
+ *   spar's: the baked plan is the old one pixel for pixel, 14,643 of them.
+ * - The shoulder crease turns 27.4° to 29.0° from x −37.7 to the bow and
+ *   26.9° on the run to the stern's point. The crown turns 27.1° to 30.1°
+ *   forward of x −37.2 and 26.4° abaft it, where the blade closes. The joins
+ *   that show are the two at the plan's knuckles, x −38 and −16, at 5° to
+ *   8°, leaning aft 0.3 m a metre out.
+ * - `blade_spine` is one solid from x −42 to 29, 0.2 m proud of the crown.
+ *   Five settings fill x −25 to 13 and touch at their points. Each is level
+ *   from side to side and stands 0.5 m past its stone on every side, so its
+ *   top stands 0.5 to 0.7 m over the back at its two rims.
+ * - `spine_inlay_0` to `_4` are 5, 7, 9, 7 and 5 m long and a third as wide,
+ *   each point 0.28 of the length, crown facets at 60°. The spoke between a
+ *   side facet and a point facet turns 27.2° to 27.4°. Each lies along its
+ *   setting: 5 cm of girdle shows under the facets, 7 cm at most under the
+ *   fourth and 15 cm at the ends of the second, where the crown bows under
+ *   it. The middle one's table stands 4.32 m over the chine, the highest
+ *   thing on the hull but the fin. Each `spine_table_<i>` is a slab 9 cm
+ *   thick let 5 cm into its stone.
  * - Under the stern mark the spine is a level seat at y 1.45 from x −41 to
- *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it. The mark
- *   did not move. It hung 0.66 m over the hull before.
- * - `wing_s` and `wing_p` stand 0.73 m over their plane at the root's ridge
- *   and 0.44 m under it. The bevel's line turns 31.4° and the ridge 11° to
- *   12°, on the canards too. Each `wing_edge` stone keeps the old strip's
- *   plan and its top and bottom, y 0.1 to 1.5.
- * - `dorsal_fin` is rooted at y 1.44 on x −38 to −26 and ends at y 7.2 on
+ *   −40, so the mark, whose underside is at 1.4, beds 5 cm in it, and 10 cm
+ *   at its fore end. The mark did not move. It hung 0.66 m over the hull
+ *   before.
+ * - `wing_s` and `wing_p` stand 1.03 m over their plane at the root's ridge
+ *   and 0.69 m at the tip's, and 0.46 m under it at the root. The bevel is
+ *   1.5 m wide square to the leading edge at the root, 2.8 m along the
+ *   chord. Its line turns 28.0° and the ridge 13.4°; on the canards 28.3°
+ *   and 13.8°. A canard's ridge stands 0.41 m over its plane. Each
+ *   `wing_edge` stone keeps the old strip's plan and stands y 0 to 1.7,
+ *   0.3 m more than the strip, to hold the wing's end.
+ * - `dorsal_fin` is rooted at y 1.23 on x −38 to −26 and ends at y 7.2 on
  *   x −38.9 to −33.5, 0.8 m thick at its root. Its tip stands 0.5 m forward
  *   of the stern mark's fore end, so it hides none of the mark from above.
  * - `keel` is rooted at y −1.44 on x −28 to −6 and ends at y −5.5. As a box
  *   it hung 0.3 m under the hull.
- * - 32 parts, 960 triangles, six finishes. Every part is closed, and
+ * - 32 parts, 924 triangles, six finishes. Every part is closed, and
  *   `contacts.mjs` finds each in touch with the hull but the emitter and its
  *   core, which stand in the horn's mouth touching only each other, as they
  *   did in the approved export.
@@ -165,9 +175,11 @@ const back = hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
-  ground: { joins: [-27, -6, 12] },
+  ground: true,
 });
-// The spine's channel on its old stations, and five stones where the inlay ran.
+// The spine's channel, brought up under the stern mark, and five stones where
+// the inlay ran. The inlay's two ends stand a metre further out than the
+// pressed bar's did, so each setting clears its stone by 0.5 m at the points.
 hadron.spine(
   root,
   { ridge: shadow, crystal, table },
@@ -184,10 +196,10 @@ hadron.spine(
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-24, 0.5],
+        [-25, 0.5],
         [-14, 1.7],
         [4, 1.7],
-        [12, 0.5],
+        [13, 0.5],
       ],
     },
     stones: [5, 7, 9, 7, 5],
@@ -261,8 +273,9 @@ hadron.wings(
         [-27.5, 16],
         [-35, 14],
       ],
-      t: 1.4,
-      y: 0.8,
+      // Thicker than the strip was, and higher: the stone's girdle holds the wing's end.
+      t: 1.7,
+      y: 0.85,
     },
     canard: {
       outline: [

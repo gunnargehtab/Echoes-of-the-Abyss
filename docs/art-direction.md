@@ -664,7 +664,9 @@ after edge, and a brushed grain runs along the keel. The edge runs 18 cm either 
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
 The structures wear neither, and the finish under both moves Low as well
-([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)).
+([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). *In
+development (#2272):* a cut stone's table, `satin_table`, wears the crystal's edge, which draws a
+ring round it ([The Knights' cut](asset-prompts-3d.md#the-knights-cut--in-development-2272)).
 
 The Commune's four are the fields #1802 baked, said as tiles. `chitin_hull` is a leaf's
 venation over growth lines: a midrib, laterals trailing aft from it, and a net of

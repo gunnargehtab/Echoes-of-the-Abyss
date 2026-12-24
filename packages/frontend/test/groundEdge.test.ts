@@ -227,20 +227,26 @@ describe('where a ground edge runs', () => {
 });
 
 describe('who wears a ground edge', () => {
-  it("is the Knights' two hull finishes and nothing else of any navy", () => {
+  it("is the Knights' alloy, their crystal and a cut stone's table, and nothing else of any navy", () => {
     assert.deepEqual(Object.keys(NAVY_EDGES), ['hadron']);
-    assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), ['satin_alloy', 'satin_crystal']);
+    assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), [
+      'satin_alloy',
+      'satin_crystal',
+      'satin_table',
+    ]);
+    // The ring round a stone's table is the crystal's own line (#2272).
+    assert.deepEqual(navyEdge('hadron', 'satin_table'), navyEdge('hadron', 'satin_crystal'));
     assert.equal(navyEdge('hadron', 'satin_alloy'), NAVY_EDGES.hadron!.satin_alloy);
     assert.equal(navyEdge('hadron', 'pale_alloy'), null);
     assert.equal(navyEdge('pelagia', 'chitin_hull'), null);
   });
 
-  it('is a hull at High: its alloy and its crystal, no lamp, no other finish, and Low untouched', async () => {
+  it('is a hull at High: its alloy, crystal and stone tables, no lamp, no other finish, and Low untouched', async () => {
     const key = { unit: UnitKind.Clarion, faction: Faction.Hadron };
     const [low, high] = [await template(key, false), await template(key, true)];
     assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
     const worn = high.filter((mesh) => mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE));
-    assert.deepEqual(worn.map(named).sort(), ['satin_alloy', 'satin_crystal']);
+    assert.deepEqual(worn.map(named).sort(), ['satin_alloy', 'satin_crystal', 'satin_table']);
     high.forEach((mesh, i) => {
       const material = mesh.material as MeshStandardMaterial;
       const edged = worn.includes(mesh);

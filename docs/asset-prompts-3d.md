@@ -478,7 +478,7 @@ finish stands in its polished twin's row
 | Share of ink | Finishes |
 | --- | --- |
 | 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539, [in development](#the-communes-hull-finish--in-development-2280)), the Consortium's `hazard_amber` (0.510), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539, [in development](#the-communes-hull-finish--in-development-2280)), the Consortium's `hazard_amber` (0.510), the Knights' `satin_table` (0.469, [in development](#the-knights-cut--in-development-2272)), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -585,13 +585,15 @@ twin's row:
 | 0.57 | The Consortium's `hull_black` (0.519) |
 | 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
 | 0.68 | The Knights' `dark_steel` (0.607) |
+| 0.69 | The Knights' `satin_table` (0.619), a cut stone's table ([in development](#the-knights-cut--in-development-2272)) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
 | 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
 
 0.40 sits just over `weld_steel`, the most saturated finish authored as a grey; 0.65 sits
-under `bio_vein_unlit`, the least saturated finish authored as a colour. The four rows between
-are steels and near-blacks, at 0.026 linear luminance or under: dark enough that the share they
-wear moves little on screen.
+under `bio_vein_unlit`, the least saturated finish authored as a colour but one. The first four
+rows between are steels and near-blacks, at 0.026 linear luminance or under: dark enough that the
+share they wear moves little on screen. The fifth, `satin_table`, is a pale violet, and it wears
+0.69 for 0.70.
 
 The owner picked 0.45 on software frames, beside 0.70 and 0.20, and accepted it on
 17 December 2026 with the fade, on the named GPU's frames of every navy at both qualities.
@@ -620,7 +622,8 @@ lamp switched off all twenty hulls still burned, in 168 of the 240 views
 means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
 
 The hulls wear five finishes of their own now (`tools/hull-models/factions/hadron.mjs`).
-Each carries its polished twin's hex, so it wears the same share of the ink:
+Each carries its polished twin's hex, so it wears the same share of the ink. A sixth, on a cut
+stone's table, is [in development](#the-knights-cut--in-development-2272):
 
 | On a hull | Metalness, roughness | Its twin, on a structure |
 | --- | --- | --- |
@@ -694,44 +697,46 @@ above. The cut gives the same plans a section. A hull's outline, length and lamp
   how high the skin is, read off the facets as cut.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth. The joins between facets
-  sweep aft from the crown, half a metre for each metre out.
-- **An edge turns 28° or more and a join 22° or less.** The client grinds its pale line past 25°
-  ([A navy's surface](art-direction.md#a-navys-surface)), so a crease near that line shows on one
-  stretch and not the next. A builder refuses one between the two. A blade's last run to a point
-  is let through, since its section closes there.
+  sweep aft from the crown, 0.3 m for each metre out, and show where the plan has a knuckle.
+- **An edge turns 26.5° or more and a join 22° or less.** The client grinds its pale line past
+  25° ([A navy's surface](art-direction.md#a-navys-surface)), so a crease near that line shows on
+  one stretch and not the next. A builder refuses one between the two. A blade's last run to a
+  point is let through, since its section closes there.
 - **The long crystal is stones in a channel.** The spine's own table draws a channel of shadow
   indigo bedded in the back. Stones are set where the inlay ran. One rule lays them out: each
   setting stands the same distance past its stone's points, and the settings touch at theirs.
-- **A stone has a table.** A girdle wall, sloped crown facets, and on top a flat slab in
+  A setting's top is level from side to side, so its dark rim shows all round the stone.
+- **A stone has a table.** A low girdle, crown facets at 60°, and on top a flat slab in
   `satin_table`: the crystal-glow hex as cladding, at metalness 0.1 and roughness 0.78. It emits
   nothing. It is a sixth finish on a hull that carried five.
+- **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls from it to the
   leading edge. Every wing is one section at its own size, so its creases turn alike on all.
   An `edge` plan is cut as one long stone with an upright girdle, which keeps the outline.
 - **A fin and a keel are thin raked blades,** rooted in the hull by the back's own height.
-- **Each part is one closed solid, and port is starboard turned over.** A builder refuses an
-  open edge, a channel or a stone that does not bed, and a foot that runs off the hull.
+- **Each part is one closed solid, port the mirror of starboard.** A builder refuses an open
+  edge, a channel or a stone that does not bed, and a foot that runs off the hull.
 
 | What | Name in `CUT` | Value |
 | --- | --- | --- |
 | Shoulder, of the half-beam | `shoulder` | 0.65 |
-| The back's two slopes, chine to shoulder and on to the crown | `slope` | 50°, 17° |
-| A join's sweep aft, metres a metre out | `rake` | 0.5 |
-| Least turn of an edge, most of a join | `edgeDeg`, `joinDeg` | 28°, 22° |
+| The back's two slopes, chine to shoulder and on to the crown | `slope` | 44°, 15° |
+| A join's sweep aft, metres a metre out | `rake` | 0.3 |
+| Least turn of an edge, most of a join | `edgeDeg`, `joinDeg` | 26.5°, 22° |
 | How deep a part is bedded | `sink` | 0.1 m |
 | Channel over the skin, and its top, of its foot | `spine.proud`, `batter` | 0.2 m, 0.85 |
-| A stone's width and each point, of its length | `stone.aspect`, `nose` | 1/3, 0.2 |
+| A stone's width and each point, of its length | `stone.aspect`, `nose` | 1/3, 0.28 |
 | A setting round its stone | `stone.margin` | 0.5 m |
-| Crown facets' rise, of the width, and the table, of the girdle | `stone.up`, `table` | 0.3, 0.55 |
-| A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.085, 0.42 |
-| A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 32°, 0.7 |
+| Crown facets' rise, of the width; the table, of the girdle | `stone.up`, `table` | 0.39, 0.55 |
+| A stone's girdle over its setting | `stone.lift` | 0.05 m |
+| A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
+| A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A fin's lean aft a metre up, and its tip chord, of the foot's | `fin.rake`, `tip` | 0.15, 0.45 |
 
-**Who wears it.** The Clarion, the pilot. The other ten flat-backed hulls follow in
+**Who wears it.** The Clarion, the pilot. The other ten follow in
 [#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273) and
-[#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274): the Antiphon, the
-Cantus, the Chorister, the Herald, the Lance, the Offertory, the Reciter, the Responsory, the
-Verger and the Versicle.
+[#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274): the Antiphon, Cantus,
+Chorister, Herald, Lance, Offertory, Reciter, Responsory, Verger and Versicle.
 
 ### The Commune's hull finish — in development (#2280)
 
@@ -835,7 +840,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel` · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band — the Verger's bay doors, and the Lure's fan ribs and tergite-edge rows) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
-| Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
+| Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([in development](#the-knights-cut--in-development-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
 | Knights | emissive | `#9B6CF9` `crystal_panel_glow` · `#A77CFF` `resonance_node` |
 | Knights | lamp base | `#1A1030` · `#1E1038` · `#241744` · `#2A1A50` · `#3A2560` |
 
