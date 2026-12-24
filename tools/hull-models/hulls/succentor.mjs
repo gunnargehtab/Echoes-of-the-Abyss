@@ -10,32 +10,33 @@
  * idle, 30 cruise, +35 at every launch; no gun; HYD 60; PR 4, the Dredge's
  * water; 900 hull; 34 m/s). The Dredge's deep carapace drawn out round a
  * deck. Aft, two small lapped tail plates, each with a pale lip and a
- * spine, a telson and two tail spines. Amidships, five broad low deck
- * plates, the flattest back the navy grows, each lapping the next under a
- * thin pale lip: the deck is flat, and a join is a waist in the rim and a
- * pale line across the back, at each of the four, and never a ridge
- * across it, and a plate widens at once from under the plate ahead, so a
- * berth has deck under it. The deck's after edge is the aftmost plate's
- * lip, over the tail. At the bow, a head plate with a closed, rounded prow and
- * a pale lip over the deck, carrying a studded listening dome 8.5 m
- * across, six studs round it, with a violet aft dome 4 m across off the
- * centreline, and a short rostrum on the keel. An antenna reaches ahead of the head either side of the
- * rostrum, wide-set, with open water between: a stout scape off each
- * shoulder and a bare whip from its elbow. The starboard antenna forks at
- * the elbow, a second, shorter and finer whip spread inboard of the first
- * and never laid beside it, so the hull reaches with three whips, two to
- * starboard and one to port, the starboard rank one longer as the
- * Precentor's is; every whip ends in a fine point, a feeler and not a
- * finger. On each deck plate sits one cradle, alternating sides from the
- * bow: three to starboard and two to port. Each cradle is laid with its
- * bow 30° outboard and cut to the Treble that is not in it. A rank of five
- * walking limbs down each flank, paired across the keel, one pair to a
- * deck plate, each folded at the knee: a thigh out from under the rim to a
- * knee standing clear of the shell, and the shank folded back down under
- * the deck. A short spine stands off the rim of each deck plate on the
- * flank its cradle is not on, so each flank alternates mouth and spine
- * from the bow, starboard a mouth first and port a spine first, with a
- * knee between each two and a fifth astern of the last. Dim: a row of
+ * spine, marginal spines off their rims at different stations each side, a
+ * telson and two tail spines. Amidships, five broad low deck plates, the
+ * flattest back the navy grows, each lapping the next under a thin pale
+ * lip: the deck is flat, and a join is a waist in the rim and a pale line
+ * across the back, at each of the four, and never a ridge across it, and a
+ * plate widens at once from under the plate ahead, so a berth has deck
+ * under it. The deck's after edge is the aftmost plate's lip, over the
+ * tail. At the bow, a head plate with a closed, rounded prow and a pale
+ * lip over the deck, carrying a studded listening dome 8.5 m across, six
+ * studs round it, with a violet aft dome 4 m across off the centreline,
+ * and a short rostrum on the keel. An antenna reaches ahead of the head
+ * either side of the rostrum, wide-set, with open water between: a stout
+ * scape off each shoulder and a bare whip from its elbow. The starboard
+ * antenna forks at the elbow, a second, shorter and finer whip spread
+ * inboard of the first and never laid beside it, so the hull reaches with
+ * three whips, two to starboard and one to port, the starboard rank one
+ * longer as the Precentor's is; every whip ends in a fine point, a feeler
+ * and not a finger. On each deck plate sits one cradle, alternating sides
+ * from the bow: three to starboard and two to port. Each cradle is laid
+ * with its bow 30° outboard and cut to the Treble that is not in it. A
+ * rank of five walking limbs down each flank, paired across the keel, one
+ * pair to a deck plate, each folded at the knee: a thigh out from under
+ * the rim to a knee standing clear of the shell, and the shank folded back
+ * down under the deck. A short spine stands off the rim of each deck plate
+ * on the flank its cradle is not on, so each flank alternates mouth and
+ * spine from the bow, starboard a mouth first and port a spine first, with
+ * a knee between each two and a fifth astern of the last. Dim: a row of
  * photophores down each flank of the deck, never answering across the
  * keel, and a sill lit across every cradle's mouth."
  *
@@ -248,7 +249,8 @@
  * join, a port mark stands 4 m or more from the starboard marks either
  * side of it (`apart: 4`), and abreast of the waist of a berth on its own
  * flank a mark is hidden from across the keel by that berth's coaming.
- * From the home camera every port mark shows 98 % or more.
+ * From the home camera five of the six port marks show whole, and `_p4`
+ * 94 %.
  *
  * `photophore_rim_s0` is the bow beam's lamp, and stands at 0.94 of its
  * plate's half-beam, 16.5 m off the keel. At 0.9, close astern of the

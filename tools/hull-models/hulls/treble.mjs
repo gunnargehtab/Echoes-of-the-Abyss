@@ -175,7 +175,8 @@
  * stood at 0.55 of an orb's flank, each 0.2 m further from amidships
  * than it does now. The port mark is the bow beam's lamp and must stand
  * ahead of amidships (packages/frontend/src/game/hullLampSeats.ts); at
- * +0.4 the gun's mount hid a third of it from low off the bow.
+ * +0.4 the gun's mount and its own plate hid a third of it from low off
+ * the bow.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads two lit
  * parts, and the light that shows from above is 97.9 % of what the orbs
