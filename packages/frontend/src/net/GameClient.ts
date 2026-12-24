@@ -6,12 +6,13 @@
  * state it has not resolved — see packages/backend/src/rooms/MatchRoom.ts.
  */
 
-import { Callbacks, Client, type Room } from '@colyseus/sdk';
+import { Callbacks, Client, CloseCode, type Room } from '@colyseus/sdk';
 import type { MapSchema, Schema } from '@colyseus/schema';
 import {
   // A value, not just a type: `pushLobby` names the phase an undecoded state
   // stands in for.
   MatchPhase,
+  LIFECYCLE,
   FREE_WATER_DUEL_MAP_ID,
   FREE_WATER_MAP_ID,
   isFreeWaterMap,
@@ -366,6 +367,12 @@ export class GameClient {
   private missionId = '';
   /** True once the player has deliberately left; suppresses reconnection. */
   private leaving = false;
+  /** The beat a live match's silence is counted on (`watchSignal`). */
+  private signalWatch: ReturnType<typeof setInterval> | null = null;
+  /** Seconds counted since the room last sent a snapshot. */
+  private silentS = 0;
+  /** True while this client has called a link lost whose socket is still open. */
+  private stalled = false;
   /** The join under way, if any (`connect`). */
   private joining: Promise<void> | null = null;
   /**
@@ -593,6 +600,7 @@ export class GameClient {
     // client and the server sends it whole.
     this.echoLast = null;
     this.handle(room, SERVER_MSG.echo, (wire) => {
+      this.hearSignal();
       const snapshot = applyEchoWire(this.echoLast, wire);
       if (snapshot === null) return;
       this.echoLast = { seq: wire.seq, snapshot };
@@ -610,10 +618,16 @@ export class GameClient {
     // this is the edge-triggered version, for anything that must happen once.
     this.handle(room, SERVER_MSG.phase, () => this.pushLobby());
     this.watchLobby(room);
-    room.onError((code, message) => this.handlers.onStatus('error', `${code}: ${message ?? ''}`));
+    room.onError((code, message) => {
+      // The failure has its own words, and a stall counted under it would
+      // replace them with a promise to re-acquire.
+      this.unwatchSignal();
+      this.handlers.onStatus('error', `${code}: ${message ?? ''}`);
+    });
 
     room.onDrop(() => {
       if (this.leaving || room !== this.room) return;
+      this.unwatchSignal();
       this.handlers.onStatus('reconnecting');
     });
 
@@ -622,20 +636,75 @@ export class GameClient {
       this.echoLast = null;
       rememberToken(room.reconnectionToken, this.missionId);
       this.handlers.onStatus('connected');
+      this.watchSignal(room);
       this.pushLobby();
     });
 
     room.onLeave(() => {
       if (this.leaving || room !== this.room) return;
       this.unwatchLobby();
+      this.unwatchSignal();
       this.room = null;
       leaveReportRoom(room.roomId);
       rememberToken(null);
       this.handlers.onStatus('closed');
     });
 
+    this.watchSignal(room);
     this.pushLobby();
     return true;
+  }
+
+  /**
+   * Notice a link that has stalled with its socket still open (#2242,
+   * docs/tech-stack.md "Reconnection").
+   *
+   * A socket reports a close, never a silence: a frozen server, or a network
+   * that went away without a word, leaves it `OPEN` for minutes. Snapshots are
+   * the heartbeat, because a live match owes every seat one five times a
+   * second and has no pause. The ready room and the result owe none.
+   *
+   * Seconds are counted here rather than read off a clock. A page that was
+   * frozen, or a laptop that was asleep, wakes to a clock that has jumped and
+   * to snapshots still waiting in its queue, and one late beat is not a stall.
+   */
+  private watchSignal(room: MatchRoom): void {
+    this.unwatchSignal();
+    this.signalWatch = setInterval(() => {
+      if (room.state.phase !== MatchPhase.Playing) {
+        this.hearSignal();
+        return;
+      }
+      this.silentS += 1;
+      if (this.silentS === LIFECYCLE.STALL_NOTICE_S) {
+        this.stalled = true;
+        this.handlers.onStatus('reconnecting');
+      }
+      // Still nothing: let go of the socket, by the door the SDK uses itself
+      // when the browser goes offline. It announces the drop at once and
+      // starts its retries. The server holds a retry until it has let go of
+      // the old socket too, which `STALL_DROP_S` waits for. Waiting on the
+      // old one here instead could be for ever, under an overlay with no way
+      // out.
+      if (this.silentS >= LIFECYCLE.STALL_DROP_S) {
+        room.connection.close(CloseCode.MAY_TRY_RECONNECT);
+      }
+    }, 1000);
+  }
+
+  /** The room was heard from, or owes nothing: the count starts again. */
+  private hearSignal(): void {
+    this.silentS = 0;
+    if (!this.stalled) return;
+    this.stalled = false;
+    this.handlers.onStatus('connected');
+  }
+
+  private unwatchSignal(): void {
+    if (this.signalWatch !== null) clearInterval(this.signalWatch);
+    this.signalWatch = null;
+    this.silentS = 0;
+    this.stalled = false;
   }
 
   /**
@@ -1000,6 +1069,7 @@ export class GameClient {
   disconnect(): void {
     this.leaving = true;
     this.unwatchLobby();
+    this.unwatchSignal();
     // Leaving on purpose is not something to resume from — and StrictMode's
     // double-mount in development would otherwise leave a stale token behind
     // that the next mount tries, and fails, to redeem.
