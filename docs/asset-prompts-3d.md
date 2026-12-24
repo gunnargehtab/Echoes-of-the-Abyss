@@ -701,8 +701,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
   `bladeBody` with `ground`, `spine` and `finAndKeel` with `on`, `wings` with `ground`, on the
   tables it has. A hull may need numbers of its own (`ground`, `cut`). `bladeBody` hands back
   the back, and whatever stands on the hull asks it how high the skin is.
-- **Not built yet:** a stone along a wing's leading edge, or one that runs past the tip; a lamp
-  in a ground wing, and a `seated` one; a body that is a loft or a set of spars.
+- **Not built yet:** an edge that runs past the tip; a lamp in a ground wing, and a `seated`
+  one; a body that is a loft or a set of spars.
 - **The back is a ridge.** Two facets a side rise from a knife chine to a shoulder and on to a
   crown on the keel line. The belly is a V at the spar's old depth.
 - **No crease stands near 25°,** where the client starts its pale line
@@ -718,8 +718,13 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 - **The table wears the crystal's edge line** (`SURFACE.edges`), which is the ring round it.
 - **A wing is ground to an edge.** A ridge runs root to tip and a bevel falls to the leading
   edge: 29° in the section square to that edge, a crease of 28.0° on the wing and 28.3° on the
-  canard. An `edge` plan is cut as a lens on the wing's section, its wall 0.35 m at the tip's ends.
+  canard. An `edge` along the tip is cut as a lens on the wing's section, its wall 0.35 m at the
+  tip's ends. One along the leading edge is a sheath over the grind, in its own finish.
 - **Each part the cut draws is one closed solid, port the mirror of starboard.**
+- **A small hull takes the metres at its size.** They were picked on the Clarion's 90 m.
+  `cutScaled` gives each at a hull's share of that length and none under 5 cm, the stand-off
+  that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m
+  round its stone. Shares and angles do not scale.
 - **The Clarion's own, not the navy's:** the sweep of its joins aft from the crown, its stones'
   lengths and places, and its fin and keel as thin raked blades. `CUT` holds a default for the
   sweep, the fin and the keel; the Clarion's fin passes its own, a lean of 0.40 and a tip chord
@@ -740,6 +745,7 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A wing's ridge, of the chord, and where it stands | `wing.rise`, `ridge` | 0.12, 0.42 |
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
+| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0.03 |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
 
 **Who wears it.** The Clarion, the pilot. The other ten take what is the navy's in
@@ -2738,14 +2744,17 @@ lying in it, its nose standing in a crystal muzzle collar as the bow — the
 weapon is the point of the ship, and with it fired the hull is a hilt with
 no blade. The crossguard is two crystal-edged guard blades amidships opened
 to a right angle, their leading edges at 45° to the keel: the cone's own 90°
-drawn as the guard, and the tube launches only between them. The grip is a
-narrow faceted shaft aft to a flat transom with the drive prism in the
-spine — no canards, no guard wings astern, nothing behind the guard to hear,
-and nothing of the Reciter's needle. Dim at rest but for the crystal in the
-collar and the one mark astern; under way, sustained glow along the guard's
-leading edges and up the rail to the collar, thrown forward, faint on the
-beam and dark astern but for that mark — the quarter it is loud in is the
-quarter it can fire into.
+drawn as the guard, and the tube launches only between them. Each blade is
+ground from a ridge to that edge, and the edge itself is the crystal's. The
+grip is a narrow shaft aft with a ridge down its back, two facets a side
+from a knife chine, and four long pointed crystal stones set along the ridge
+in shadow indigo, to a flat transom with the drive prism in the spine; a
+thorn of a fin above and a swept keel blade below — no canards, no guard
+wings astern, nothing behind the guard to hear, and nothing of the Reciter's
+needle. Dim at rest but for the crystal in the collar and the one mark
+astern; under way, sustained glow along the guard's leading edges and up the
+rail to the collar, thrown forward, faint on the beam and dark astern but
+for that mark — the quarter it is loud in is the quarter it can fire into.
 ```
 
 ### The siege hulls — one a navy, and four answers to a wall
@@ -3333,14 +3342,16 @@ by nobody, crewed by nobody, and launched only at what its carrier faces
 class's +10 discharge; 45 at 500 m on a 2.6 s cycle; 150 hull; 80 m/s; PR 2
 and no depth drive). A dagger in plan, bilaterally symmetric: a point, a
 blade, a guard and a grip. The point is the emitter crystal, standing on
-the blade's nose as the bow. The blade is a faceted spar drawn to it along
-straight flanks from the guard, a shadow indigo ridge down its back with a
-crystal fuller let into the ridge. The guard is two swept alloy bars,
-crystal-edged, their leading edges at 45° to the keel — the Lance's
-crossguard at a fifth of its span — each drawn to a point, and the widest
-thing on the craft. The grip is the same spar drawn in behind the guard to
-the drive prism, whose base is the flat stern and a hand wider than the
-grip, with a small dorsal fin over it and a keel blade under the guard. No
+the blade's nose as the bow. The blade is a spar drawn to it along straight
+flanks from the guard, with a ridge down its back, two facets a side from a
+knife chine, and three pointed crystal stones set along the ridge in shadow
+indigo, each longer than the one astern of it. The guard is two swept alloy
+bars, each ground from a ridge to its leading edge and crystal-edged, those
+edges at 45° to the keel — the Lance's crossguard at a fifth of its span —
+each drawn to a point, and the widest thing on the craft. The grip is the
+same spar drawn in behind the guard to the drive prism, whose base is the
+flat stern and a hand wider than the grip, with a small raked dorsal fin
+over it and a raked keel blade under the guard. No
 canopy, no hatch, no ports, no marks: nothing on it a crew would need. Its
 plan is the Offertory's cradle exactly, less a hand's clearance all round.
 Dim at rest but for the emitter crystal at the point; under way, sustained
