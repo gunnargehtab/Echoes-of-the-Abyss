@@ -2066,21 +2066,32 @@ each bay, brightening only as it opens, and one navigation mark at the bow.
 UNIT — Verger (pair with Abyssal Directorate): the cohort's way down, 100 m —
 four berths of hull taken below the Shelf line at PR-3 (SIG 14 idle, 26 cruise,
 38 with a full hold; no weapon; 800 hull). A deep-pressure hull, ribbed and
-domed like the Precentor's: a head plate, four bay plates behind it,
-overlapping, a waist at each of the three joins between them, the two amidships
-plates the widest, and a stern plate drawn down to a single ducted drive. A
+domed like the Precentor's: a head plate, four bay plates behind it and a
+stern plate, lapped, each coming out narrow from under the plate ahead and
+flaring to a pale lip that stands over the plate astern, its after corners
+drawn out to points, a waist at each of the three joins between the bay plates,
+the two amidships plates the widest, and the stern plate the smallest, with a
+single ducted drive standing out of its after wall. A
 short rostrum on the keel with an antenna reaching ahead of the head either
 side of it and open water between: the port antenna the hydrophone comb, the
 heavier, a rank of spines down its outboard edge as the Precentor's boom
-carries them, and the starboard a bare feeler. A listening dome forward. Four
+carries them, and the starboard a bare feeler. A listening dome forward, bedded
+in the forward bay plate's open back clear of both joins. Four
 cohort bays set into its belly behind pressure hatches low on the flanks, one
 to a bay plate, alternating sides. A rank of four walking limbs down each
-flank, paired across the keel, one pair to a bay plate, rooted ahead of the bay
-and held out nearly square to the hull, clear of the shell. Ballast tanks
-flanking a heavy keel. Lit low and cold at the hatch rims and at a boss on the
+flank, paired across the keel, one pair to a bay plate, rooted abaft the bay,
+where the plate is widest, and held out nearly square to the hull, clear of the
+shell. Ballast tanks bedded in the belly either side of a heavy keel. Lit low and cold at the hatch rims and at a boss on the
 dome's crown; the doors behind the rims stay dark until the bays are occupied,
 when they glow through their hatches.
 ```
+
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The dome lies on the forward bay plate, where
+it lay across the join behind the head. The limbs root abaft their bays and not ahead of
+them: a lapped plate is widest at its lip, and a limb rooted on the narrow of its plate does
+not reach past the corners of the plate ahead. The tanks are bedded in the belly, which is
+shallower than the orbs' was.
 
 The Verger was written without a faction lock — the Biomass was the lock, as the Chorister's
 is — so a navy rendering for one fielded the plan the block then gave, the ribbed pressure
@@ -2189,6 +2200,11 @@ Nearly black: a photophore on every other limb's knee, alternating sides
 down the hull, so that no lit knee answers another across the keel.
 ```
 
+#2270 amended the block to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
+plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
+the third waist is where the head comes out from under it.
+
 The Acolyte was written without a faction lock — the Biomass was the lock, as the
 Chorister's is — so a navy rendering for one fielded the plan the block then gave, the squat
 shell, six limbs planted in a hexapod's tripod stance and the sunk dome, composed with its
@@ -2210,11 +2226,6 @@ hydrophone jacks planted through them: a house on the pad's top, a ram down thro
 hydrophone drum face down 2.2 m under the hull's belly. A side's three jacks stand two on one
 pad and one on the other, opposite ways port and starboard, since three in a rank each 4 m
 clear is the Directorate's limb rule. It keeps the six jacks and six lamps its file carried
-#2270 amended the block to the lapped plate the owner picked on #2248
-([the target](screenshots/issue-2248/README.md)). The nose collar is a nose plate, a fourth
-plate with the hull's rounded nose, since a lapped shell has no seam to stand as a collar;
-the third waist is where the head comes out from under it.
-
 from the block as it read before #2066, one lamp on each jack's house, and builds no fork, no
 great ear and no waists (`tools/hull-models/hulls/acolyte-bathyarch.mjs`). #2031 redrew the
 Knights' to its own, on the owner's reading of 10 December 2026: one pale-alloy blade 9 m in
