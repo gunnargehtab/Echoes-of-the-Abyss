@@ -3,8 +3,8 @@
 /**
  * The target, stated here and nowhere else: nine runs in ten on `main` finish
  * inside five minutes. The 90th percentile rather than the median, because the
- * slow run is the one somebody is waiting on, and a median hides it. The owner
- * took the five minutes on 24 December 2026 (#2290).
+ * slow run is the one somebody is waiting on, and a median hides it. Five minutes
+ * is the example in the thread #2290 came from, and the owner's to move.
  */
 export const TARGET = { percentile: 90, seconds: 300 };
 const TAIL = `${TARGET.percentile}th percentile`;
@@ -27,7 +27,8 @@ const seconds = (from, to) => (Date.parse(to) - Date.parse(from)) / 1000;
  * waits for it. That wait says how close together two merges landed and nothing
  * about the pipeline, so a run is timed from the end of the one before it when
  * that is later than its own start. Counted in, it put the 90th percentile at
- * 766 s where the runs themselves took 561.
+ * 766 s where the runs themselves took 561. A wait behind the first attempt of a
+ * run that was run again is still counted: GitHub keeps only the last attempt.
  */
 export function timedRuns(runs) {
   const ran = runs
@@ -37,7 +38,8 @@ export function timedRuns(runs) {
     .flatMap((run, i) => {
       if (run.conclusion !== 'success' || run.run_attempt !== 1) return [];
       const before = ran[i - 1]?.updated_at;
-      // A later attempt ends long after the runs that followed it, and none waited.
+      // GitHub can move a run's `updated_at` about 100 days on, so an end past this
+      // run's own is not one it waited for.
       const waited =
         before &&
         Date.parse(before) > Date.parse(run.run_started_at) &&

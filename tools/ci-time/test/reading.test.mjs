@@ -49,7 +49,7 @@ test('a run that waited behind another is timed from when it could start', () =>
   ]);
 });
 
-test('a run waits behind a failed one too, and not behind a cancelled or re-run one', () => {
+test('a run waits behind a failed one too, and not behind a cancelled one', () => {
   assert.deepEqual(
     timedRuns([span(1, 0, 300, { conclusion: 'failure' }), span(2, 100, 600)]),
     [{ id: 2, seconds: 300 }]
@@ -58,9 +58,9 @@ test('a run waits behind a failed one too, and not behind a cancelled or re-run 
     timedRuns([span(1, 0, 300, { conclusion: 'cancelled' }), span(2, 100, 600)]),
     [{ id: 2, seconds: 500 }]
   );
-  // The first run was run again a day later, so its end is after everything.
+  // GitHub moved the first run's end, months on, past everything that followed it.
   assert.deepEqual(
-    timedRuns([span(1, 0, 90000, { run_attempt: 2 }), span(2, 100, 600)]),
+    timedRuns([span(1, 0, 90000, { conclusion: 'failure' }), span(2, 100, 600)]),
     [{ id: 2, seconds: 500 }]
   );
 });

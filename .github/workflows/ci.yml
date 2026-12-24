@@ -41,22 +41,28 @@ concurrency:
 # Models and static checks overlap; both still feed the existing required build
 # check. The join job costs another rounded runner minute but avoids silently
 # dropping model validation from branch protection when moving it out of build.
+# The test shards feed it too: the ruleset on main names only the first two, so
+# this is what requires a third, and adding one needs no edit there.
 # Baseline run 37661465072: 198 s wall clock, 11 rounded Linux job-minutes.
 # By run 39129858609 it was 315 s, all of it shard 2: the client suites, then
-# half the backend. Both suites are now split across both shards.
+# half the backend. Both suites are now split across every shard.
 # Compare both measures on warm-cache runs, not just the fastest job.
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [checks, models]
+    needs: [checks, models, test]
     if: always()
     steps:
-      - name: Require static checks and model validation
+      - name: Require static checks, model validation and every test shard
         env:
           CHECKS_RESULT: ${{ needs.checks.result }}
           MODELS_RESULT: ${{ needs.models.result }}
-        run: test "$CHECKS_RESULT" = success && test "$MODELS_RESULT" = success
+          TEST_RESULT: ${{ needs.test.result }}
+        run: >
+          test "$CHECKS_RESULT" = success
+          && test "$MODELS_RESULT" = success
+          && test "$TEST_RESULT" = success
 
   checks:
     runs-on: ubuntu-latest
@@ -115,10 +121,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
-      # Both shards report; a failure in one should not hide the other's.
+      # Every shard reports; a failure in one should not hide another's.
       fail-fast: false
+      # Three since two took 268 s and 317 s on two runners, either side of the
+      # five minutes tools/ci-time holds (#2290).
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     name: test (shard ${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7.0.1
