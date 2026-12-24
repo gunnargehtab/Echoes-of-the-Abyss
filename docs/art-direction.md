@@ -211,7 +211,9 @@ Directorate's lapped shapes** (#2248) were accepted on 24 December 2026, on the 
 [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070) and
 [issue-2248](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070). So was **the Knights' cut**
 ([#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272)), on those of
-[issue-2255](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070), for the eleven hulls it goes to.
+[issue-2255](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070), for the eleven hulls it goes to,
+and the five of them that fight ([#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273))
+on [frames of their own](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 

@@ -6,8 +6,9 @@ The Lance, the Reciter, the Responsory, the Herald and the Versicle wear
 [the pilot](../README.md), and the owner accepted its cut on 24 December 2026, for the ten hulls that
 follow it.
 
-**The five are offered for acceptance on the GTX 1070's frames**, [below](#on-the-gtx-1070). A software
-rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
+**The owner accepted the five on 24 December 2026, as built**, on the GTX 1070's frames
+[below](#on-the-gtx-1070). A software rasteriser drew every other frame here (SwiftShader, the live
+client): they guided the work.
 
 ![The five at the nearest camera at High, before and built](near.jpg)
 

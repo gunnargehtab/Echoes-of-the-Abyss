@@ -690,10 +690,12 @@ The eight structures keep the polished finishes until
 *SPEC, for all eleven flat-backed hulls: the owner accepted it on 24 December 2026, on the
 GTX 1070's frames of the Clarion
 ([step 2](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070)). It is the shape they picked
-the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the ten hulls after it added, the
-[five that fight](#what-the-fighting-hulls-added--tunable-2273) and the
-[five that support them](#what-the-support-hulls-added--tunable-2274), is TUNABLE until frames of
-them are accepted, and so is any number a hull passes for itself.*
+the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the
+[five that fight](#what-the-fighting-hulls-added--spec-2273) added is SPEC with the numbers each passes
+for itself: the owner accepted them the same day, on
+[frames of their own](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070). What the
+[five that support them](#what-the-support-hulls-added--tunable-2274) added is TUNABLE until frames of
+them are accepted, and so is any number one of those passes for itself.*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
 ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
@@ -746,8 +748,8 @@ tone from above when matte. The cut gives the same plans a section. Outline and 
 | A bevel's turn, and its height, of the ridge's | `wing.bevel`, `land` | 29°, 0.9 |
 | A tip stone's corner wall, each side of the wing; its cover | `tip.low`, `cover` | 0.175, 0.08 m |
 | A fin's lean aft; its tip chord and a keel's | `fin.rake`, `tip`, `keel.tip` | 0.15, 0.45, 0.9 |
-| A leading-edge sheath off the wing, inboard and at the edge (TUNABLE, #2273) | `lead.proud`, `edge` | 0.05, 0 |
-| How far over 25° a stone's every crease turns (TUNABLE, #2273) | `steadyDeg` | 0.5° |
+| A leading-edge sheath off the wing, inboard and at the edge | `lead.proud`, `edge` | 0.05, 0 |
+| How far over 25° a stone's every crease turns | `steadyDeg` | 0.5° |
 
 **Who wears it.** All eleven that were flat-backed: the Clarion, the pilot; the Lance, the Reciter,
 the Responsory, the Herald and the Versicle since
@@ -755,7 +757,7 @@ the Responsory, the Herald and the Versicle since
 Cantus, the Antiphon, the Offertory and the Chorister since
 [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
 
-#### What the fighting hulls added — TUNABLE (#2273)
+#### What the fighting hulls added — SPEC (#2273)
 
 - **Each hull has a section and stones of its own,** so five hulls are not five Clarions: four
   equal stones on the Lance, a row that shortens toward the Reciter's needle, one broken off at

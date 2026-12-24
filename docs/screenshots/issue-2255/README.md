@@ -7,8 +7,8 @@ one". It is built in two steps, the finish on every hull and then the shapes, so
 two targets.
 
 Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, is built on
-all eleven: the Clarion, the pilot, which is accepted, and the ten after it
-([step-2](step-2/README.md)).
+all eleven ([step-2](step-2/README.md)): the Clarion, the pilot, and the five that fight, which are
+accepted, and the five that support them.
 
 ## The targets
 
