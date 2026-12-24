@@ -71,10 +71,12 @@
  *   its pale lip, `tergite_lip_i`; and `tergite_shade_i`, black, the neck
  *   that comes out from under the lip ahead, the wall under its own lip
  *   and its belly, which is 0.85 of the crown's height deep. The craft's
- *   plate is fuller than the navy's (`trebleBody.lapped`): it comes out
- *   at 0.85 of its lip's height and 0.74 of its beam, the middle plate at
- *   0.64 and the fore plate at 0.8 behind a blunter prow, and widens
- *   nearly evenly (`early: 1.2`). Drawn at the navy's numbers the body
+ *   plate is fuller than the navy's (`trebleBody.lapped`): it is asked
+ *   out at 0.85 of its lip's height, which the stern plate reaches and
+ *   the middle plate does not, held under the fore plate's lip; and at
+ *   0.7 of its beam on the stern plate, 0.64 on the middle one and 0.8 on
+ *   the fore plate, behind a blunter prow; and it widens nearly evenly
+ *   (`early: 1.2`). Drawn at the navy's numbers the body
  *   showed three quarters of what the orbs showed from the game's
  *   cameras; drawn so it shows 90 to 95 %.
  * - **The spine-gun**, `spine_gun`, steel, the accent: one five-sided
@@ -107,7 +109,7 @@
  * is launched and never walks; no listening dome and no hatch.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs treble` reads the baked
- * map: mirror 0.96; two waists of 14 and 17 %, stern to bow, one at
+ * map: mirror 0.96; two waists of 18 and 17 %, stern to bow, one at
  * each join; forked reach 13 %; no limb either side. The same
  * command names the nearest plan live. Things the measure asks of the
  * shape, which a later edit can break without any part looking wrong:
@@ -126,10 +128,11 @@
  *   only ahead of it. The elbows stand 1.9 m off the keel, inside the
  *   prow's beam at the lip.
  * - **A notch counts from a tenth of the widest body beam**, 7.0 m on
- *   the map: 0.7 m. The joins read 0.75 and 1.0 m deep, three pixels and
- *   four, and two is under the floor: the middle plate's `tuck` of 0.64 is what holds the
- *   forward join, and lugs drawn 0.1 m further out made the map a row
- *   taller and read one waist and a reach under the band.
+ *   the map: 0.7 m, three pixels. Both joins read 1.0 m deep, four
+ *   pixels: the stern plate's `tuck` of 0.7 and the middle plate's of
+ *   0.64 hold them, and at 0.74 the after join read three, with no room.
+ *   Lugs drawn 0.1 m further out make the map a row taller; it still
+ *   reads two waists, and the reach falls to 10.9 %.
  *
  * WHAT MOVED from the orbs, and why:
  *
@@ -167,20 +170,20 @@
  * never opposite": two pads 0.6 m square and 0.3 m thick, each on its
  * plate's own facet at 0.5 of the plate's half-beam at its station
  * (`rimPhotophores` `rest`), one to starboard on the stern plate at
- * x = −4.2 and one to port on the middle plate at +0.4, 4.6 m apart
+ * x = −4.2 and one to port on the middle plate at +0.2, 4.4 m apart
  * along the hull, each clear of its own lip and of the lip ahead. They
- * stood at 0.55 of an orb's flank, the starboard one 0.2 m further aft
- * than it does now, and the port mark's station is the one it had: it is
- * the bow beam's lamp and must stand ahead of amidships
- * (packages/frontend/src/game/hullLampSeats.ts).
+ * stood at 0.55 of an orb's flank, each 0.2 m further from amidships
+ * than it does now. The port mark is the bow beam's lamp and must stand
+ * ahead of amidships (packages/frontend/src/game/hullLampSeats.ts); at
+ * +0.4 the gun's mount hid a third of it from low off the bow.
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads two lit
- * parts, and the light that shows from above is 98.0 % of what the orbs
+ * parts, and the light that shows from above is 97.9 % of what the orbs
  * showed (docs/screenshots/issue-2248/step-1/held.mjs). A 16 m craft has
  * the least plan any hull has for its light to be a fraction of, so the
  * marks are as small as the maps' 4 px/m will still draw as a patch,
- * 2.4 px. The bake at E(8) = 0.80 read raw E = 8.12 and dimmed it
- * ×0.098 (`tools/hull-maps/models.mjs`, sig 8), clear of the ×1/64
+ * 2.4 px. The bake at E(8) = 0.80 read raw E = 8.67 and dimmed it
+ * ×0.092 (`tools/hull-maps/models.mjs`, sig 8), clear of the ×1/64
  * floor the quiet end must not touch (docs/models-plan.md §3.2).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
@@ -294,7 +297,7 @@ directorate.claspLugs(root, steel, BODY.lugs);
 
 // "Nearly black; navigation marks only": two marks, one aft to starboard
 // and one forward to port, never answering across the keel — each laid on
-// the shell's own slope at 0.55 of the half-beam, because a flat mark on a
+// the shell's own slope at 0.5 of the half-beam, because a flat mark on a
 // plate this small buries its uphill corner (`rimPhotophores`, #785). They
 // stay single pads where the navy's others are ranks of points (#2248): at
 // 0.6 m each is already as small as one of those.
@@ -304,7 +307,7 @@ directorate.rimPhotophores(root, crimson, {
   rest: SHELL.rest,
   ranks: {
     s: { from: -4.2, pitch: 1, count: 1 },
-    p: { from: 0.4, pitch: 1, count: 1 },
+    p: { from: 0.2, pitch: 1, count: 1 },
   },
   at: 0.5,
   size: 0.6,
