@@ -1139,6 +1139,8 @@ export const TRIM_SHEET = {
    *
    * Fresh paint is held under a lamp at rest, since a lamp is a loudness: at 0.30 a silent
    * Harvester's paint matched its own dimmed lamps, and it read as a ship that had not gone dark.
+   * At 0.24 a hull that rests well over SIG 22 still dims its lamps below its paint. Whether it may
+   * is the owner's call, put with this step.
    */
   COATS: {
     bathyarch: {
