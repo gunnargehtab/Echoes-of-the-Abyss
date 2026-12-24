@@ -134,7 +134,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
   'precentor-directorate': { bow: 'photophore_0' },
   'dredge-directorate': {
     bow: 'gullet',
-    mast: 'photophore_dorsal_3',
+    mast: 'photophore_dorsal_4',
     port: 'photophore_p_21',
     starboard: 'photophore_s_22',
   },
