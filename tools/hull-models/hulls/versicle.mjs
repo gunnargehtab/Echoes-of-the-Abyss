@@ -17,13 +17,53 @@
  * Offertory's cradles are cut to that outline, so the build asserts its own
  * bounds against it and fails rather than outgrow its cradle.
  *
+ * CUT (#2273). The Versicle wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs) on the plan, the
+ * lamp and the instruments it had. The point and the drive are as they were.
+ * Measured on the file:
+ *
+ * - The cut's metres are the Clarion's at this craft's share of 90 m, and
+ *   none is shrunk below 5 cm (`hadron.cutScaled`): a setting stands 0.10 m
+ *   out round its stone where a line hull's stands 0.4, and the channel 5 cm
+ *   over the crown. Unscaled, a setting would be wider than the stone in it.
+ * - `blade_hull` is a ridge on the spar's eight stations: the crown 0.98 m
+ *   over the chine at x −1.5 and the keel line 0.70 m under. The plan from
+ *   above is the spar's to the pixel. Its joins lie square to the keel
+ *   (`rake` 0), as the Lance's do: the guard's 45° is the one angle. The
+ *   shoulder turns 28.7° to 29.0° and the crown 29.7° to 30.0°.
+ * - Three stones, 1.8, 2.6 and 3.4 m long and 0.40, 0.57 and 0.75 m wide,
+ *   stand at x −5.9 to 2.4, from abaft the guard to ahead of it. Each is
+ *   longer than the one astern, so the row widens toward the point: a craft
+ *   is thrown one way, where the Lance's four are equal and the Clarion's
+ *   swell amidships. The run starts at x −6, clear of the fin's foot, where
+ *   the fuller ran from −7. Their points are a fifth of their length
+ *   (`nose` 0.21), so their spokes turn 28.3° to 29.8° and take the pale
+ *   line. Ahead of them the channel is the fuller: 0.62 m wide at x 3 and
+ *   drawn in to its end at x 6.
+ * - Each guard blade is ground: its ridge stands 0.22 m over its plane at
+ *   the root, which the hull covers where it is. The strip along its leading
+ *   edge is a sheath over the grind (`cutSheath`), 5 cm off the wing at its
+ *   inner line and ending in the wing's own knife edge; the alloy under it
+ *   stops 5 cm short of that edge. 2.6 m² of unlit seam shows from above
+ *   where 2.5 did.
+ * - The fin and the keel are raked blades, blunter than the Lance's barbs: a
+ *   tip chord under half a metre is narrower than the two pale lines that
+ *   run its edges. The fin stands on x −8.6 to −6.2 and ends at y 1.6 on
+ *   x −9.0 to −7.9, a chord of 1.2 m. The keel stands on x −5 to 0 and ends
+ *   at y −1.4 on x −5.3 to −1.8.
+ * - 16 parts, 604 triangles, six finishes (`satin_table` is new). The
+ *   emitter did not move and shows as much from every camera. From near the
+ *   craft shows 84 % of what the plates and boxes showed, from low 76 % and
+ *   from abeam 85 %.
+ *
  * A dagger, and the Lance's cone at 22 m: a point, a blade, a guard and a
  * grip, bow to stern, and the plan reads as all four.
  *
- * - **The blade** is the rung's four-facet spar pressed to 0.55 by 1.5, as
- *   the Lance and the Herald are, 19.4 m from inside the drive at x −10.2 to
- *   its nose inside the emitter at 9.2: fullest at x −1.5 where the guard
- *   leaves it, 3.8 m in beam and 1.4 m tall, and drawn from there to the
+ * - **The blade** is the rung's four-facet spar's plan, pressed to 0.55 by
+ *   1.5 as the Lance and the Herald are, 19.4 m from inside the drive at
+ *   x −10.2 to its nose inside the emitter at 9.2: fullest at x −1.5 where
+ *   the guard leaves it, 3.8 m in beam and 1.7 m tall, and drawn from there
+ *   to the
  *   point along a straight flank, so ahead of the guard the plan is a
  *   blade's long triangle and not a fish's lens. On a hull of 90 m that
  *   beam-to-length of 0.17 would be a slab; on one of 22 it is the least a
@@ -60,9 +100,9 @@
  *   "a hull nobody crews" is drawn as what is missing. The craft has no
  *   depth drive either (§15, "The band"), which a plan cannot show and a
  *   keel blade does not deny.
- * - **A spine with a cold inlay, a dorsal fin and a keel**, the three every
+ * - **A spine set with cold stones, a dorsal fin and a keel**, the three every
  *   Order hull but the Light Scout carries, at craft scale — the blade's
- *   ridge and its fuller, the fin 1.1 m high over the grip, the keel 0.9 m
+ *   ridge and its stones, the fin 1.1 m high over the grip, the keel 0.9 m
  *   under the guard, none of them a lamp. They are what makes a 22 m sliver
  *   read as the family from the conn view.
  * - **Dark astern with no mark.** The block's astern is 2 at rest and 5
@@ -72,20 +112,21 @@
  * Resting light: the emitter crystal alone, 0.88 m² facing up — nothing on
  * the flanks, nothing on the guard — and the kit's audit clean. The bake at
  * E(9) = 0.856 — the compass average of the idle 20 (models-plan.md §3.3) —
- * reads raw E 14.90 at the shipped 4 px/m and dims by ×0.057 onto it
- * (13.32 and ×0.065 at intake's 2 px/m): 3.6 times the ×1/64 floor, nearer
- * it than the Lance and the Herald, because a craft's plan is small and
- * any lamp a chart can see is a large share of it. 11 parts, 216
- * triangles, 200 until #2255 stepped each guard blade in under its edge
- * strip, bounds x ±11, y −1.4..1.6, z ±4.2. 22 m is 22 px on the chart
- * at 1 px/m and 88 at the shipped 4.
+ * reads raw E 15.14 at the shipped 4 px/m and dims by ×0.057 onto it
+ * (before the cut 14.90, and 13.32 and ×0.065 at intake's 2 px/m): 3.6
+ * times the ×1/64 floor, nearer it than the Lance and the Herald, because a
+ * craft's plan is small and any lamp a chart can see is a large share of it.
+ * Bounds x ±11, y −1.4..1.6, z ±4.2, on 11 parts and 216 triangles until the
+ * cut, 200 until #2255 stepped each guard blade in under its edge strip.
+ * 22 m is 22 px on the chart at 1 px/m and 88 at the shipped 4.
  *
  * PANELS (#919). The one Order model the panel pass leaves outside its
  * band, and `facets.mjs hadron` still names it: the median unlit part
- * from above is the spine inlay at 1.48 m on a side over nine, under the
+ * from above is 1.3 m on a side over twelve since the cut, under the
  * hulls' floor of 2 (docs/asset-prompts-3d.md Block 2c). The count is
- * what settles it. Two parts show 4 m² or more — the blade at 39 and the
- * spine at 7 — and seven show less: the two guard blades, the two edge
+ * what settles it, as it stood before the cut. Two parts showed 4 m² or
+ * more — the blade at 39 and the
+ * spine at 7 — and seven showed less: the two guard blades, the two edge
  * strips, the inlay, the drive and the fin, 0.6–2.6 m² each, every one a
  * part the family's hulls carry at craft scale. A median at the floor
  * needs more parts at 4 m² or over than under it — six new ones at 4 m²,
@@ -126,6 +167,10 @@ const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
+const table = hadron.ink.satinTable();
+
+/** The cut's metres at this craft's size (`hadron.cutScaled`). */
+const RULE = hadron.cutScaled(L);
 
 const root = new THREE.Group();
 root.name = 'hadron_versicle';
@@ -133,7 +178,7 @@ root.name = 'hadron_versicle';
 // The blade: a straight taper from the guard to the nose inside the
 // emitter's base, fullest at x −1.5 where the guard leaves it, and the grip
 // drawn in behind the guard to the drive's point at x −10.2.
-hadron.bladeBody(root, alloy, {
+const back = hadron.bladeBody(root, alloy, {
   profile: [
     [-10.2, 0.75],
     [-8.5, 1.0],
@@ -146,43 +191,47 @@ hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
+  ground: { rake: 0 },
 });
 
-// The spine and its inlay — the blade's ridge and its fuller — from over
-// the drive forward to where the blade falls away toward the point; the
-// inlay is crystal clad and cold, as the Clarion's is.
+// The spine's channel, from over the drive forward to where the blade falls
+// away toward the point, and three stones in it, each longer than the one
+// astern (the header). They are crystal clad and cold, as the Clarion's are.
 hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     profile: [
       [-9.5, 0.15],
       [-8.5, 0.5],
-      [-2, 0.45],
-      [3, 0.5],
+      [3.05, 0.5],
       [6, 0.15],
     ],
-    y: 0.62,
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-7, 0.1],
         [-6, 0.24],
-        [1, 0.24],
-        [2.5, 0.1],
+        [2.5, 0.24],
       ],
-      y: 0.84,
-      flat: [0.5, 1],
     },
+    stones: [1.8, 2.6, 3.4],
+    cut: RULE.spine,
+    stone: { ...RULE.stone, aspect: 0.22, nose: 0.21 },
   }
 );
 
-// The guard: the Lance's crossguard at 22 m, the leading edge at 45° to the
-// keel and the strip along it in the seam's unlit finish (the header).
+// The guard: the Lance's crossguard at 22 m, ground, the leading edge at 45°
+// to the keel and the strip along it a sheath in the seam's unlit finish (the
+// header). `t` and the edge's `t` and `y` are the plate's old numbers, which a
+// ground wing and a sheath do not read.
 hadron.wings(
   root,
   { alloy, crystal },
   {
+    ground: true,
+    on: back,
+    lead: RULE.lead,
     name: 'guard_blade',
     edgeName: 'guard_edge',
     outline: [
@@ -211,8 +260,11 @@ hadron.wings(
 // nose and its point the bow at x 11.
 hadron.point(root, 'emitter_crystal', node, { x: BOW - 1.05, y: 0.05, r: 0.45, length: 2.1 });
 
-// The fin over the grip, the keel under the guard.
+// The fin over the grip, the keel under the guard, both this craft's own cut
+// (the header).
 hadron.finAndKeel(root, alloy, {
+  on: back,
+  cut: { sink: RULE.sink, rake: 0.4, tip: 0.5, keel: { rake: 0.3, tip: 0.7 } },
   fin: { x: -7.4, y: 1.05, length: 2.4, height: 1.1 },
   keel: { x: -2.5, y: -0.95, length: 5, height: 0.9 },
   t: 0.25,

@@ -3,10 +3,13 @@
  *
  *   node docs/screenshots/issue-2255/step-1/frames.mjs target <out-dir>   # the target's four cameras
  *   node docs/screenshots/issue-2255/step-1/frames.mjs roster <out-dir>   # all twenty hulls, four a frame
+ *   node docs/screenshots/issue-2255/step-1/frames.mjs hulls  <out-dir> Lance Herald   # each hull named, alone
  *   node docs/screenshots/issue-2255/step-1/frames.mjs clip   <out-dir>   # numbered stills of a swing round four hulls
  *   node docs/screenshots/issue-2255/step-1/frames.mjs fleet  <out-dir>   # Home, Close and Survey, HUD on
  *
  * `clip <out-dir> Clarion` swings round that hull alone, on the servers `target` wants (#2272).
+ * `hulls` stands on the roster's servers and takes each hull from near, low off the bow, abeam and
+ * astern, or from the views VIEWS names (#2273).
  *
  * `fleet` takes the game as it is. The rest want hulls standing where the opening escort
  * would be, on a branch that is never pushed:
@@ -36,8 +39,8 @@ try {
 
 const NAVY = 'Hadron Knights';
 const [mode, OUT, ...asked] = process.argv.slice(2);
-if (!['target', 'roster', 'clip', 'fleet'].includes(mode) || !OUT)
-  throw new Error('usage: frames.mjs <target|roster|clip|fleet> <out-dir> [names]');
+if (!['target', 'roster', 'hulls', 'clip', 'fleet'].includes(mode) || !OUT)
+  throw new Error('usage: frames.mjs <target|roster|hulls|clip|fleet> <out-dir> [names]');
 mkdirSync(OUT, { recursive: true });
 const quality = process.env.QUALITY ?? 'high';
 const size = mode === 'clip' ? { width: 1280, height: 720 } : { width: 1920, height: 1080 };
@@ -60,13 +63,16 @@ await context.addInitScript(
   quality
 );
 const page = await context.newPage();
+// A software rasteriser that shares its machine can take over half a minute on one frame at High.
+page.setDefaultTimeout(180000);
 const errors = [];
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 await page.goto('http://localhost:5173/?map=ventfront-divide', { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('.lobby', { timeout: 60000 });
 await page.locator('.lobby-faction', { hasText: NAVY }).click();
-await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout: 8000 });
+// On fresh servers the page is still being bundled, and a busy machine answers late.
+await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY}")`, { timeout: 30000 });
 await page.click('.lobby-ready');
 await page.waitForSelector('.lobby', { state: 'detached', timeout: 60000 });
 
@@ -169,6 +175,26 @@ if (mode === 'roster') {
     await settled();
     await page.screenshot({ path: `${OUT}/${quality}-roster-${i + 1}.png` });
     console.log('roster', i + 1);
+  }
+}
+if (mode === 'hulls') {
+  // The target's cameras, yaw and pitch, round each hull in turn. A positive yaw stands toward the bow.
+  const VIEWS = { near: [0, 55], low: [38, 24], side: [0, 14], stern: [-145, 28] };
+  await aim(1300, 2700, 900, 0, 55, 380);
+  await models(20);
+  await page.waitForTimeout(1200);
+  await showHud(false);
+  const fleet = await own();
+  for (const name of asked) {
+    const hull = fleet.find((unit) => unit.name === name);
+    if (!hull)
+      throw new Error(`no ${name} among ${fleet.map((unit) => unit.name).sort()}: want STAGE=roster`);
+    for (const view of (process.env.VIEWS ?? 'near low side stern').split(' ')) {
+      await aim(hull.xM, hull.zM, 250, ...VIEWS[view], hull.depthM);
+      await settled();
+      await page.screenshot({ path: `${OUT}/${quality}-${name}-${view}.png` });
+    }
+    console.log(name);
   }
 }
 if (mode === 'clip') {

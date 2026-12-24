@@ -7,7 +7,9 @@
  * For each hull named: its parts, triangles and finishes; the lamps, by every corner and by
  * strength; the plan from above, as the overlap of the two and the square metres lost and
  * gained; then, from above and from three cameras, the lit area that shows and the size of the
- * whole hull to the eye. A lamp behind the new back would read here and in no other check.
+ * whole hull to the eye. A lamp behind the new back would read here and in no other check, so the
+ * lamps that show a twentieth less from a camera than they did are named, each on its own. A
+ * lamp a later band lights (`satin_seam`) is read from above alone.
  * Last, how far the back's creases turn, since a pale line wants more than 25 degrees
  * (packages/frontend/src/game/groundEdge.ts), and the parts that touch nothing.
  *
@@ -30,6 +32,7 @@ const CELLS = 10;
 /** Where the eye stands: degrees round from starboard toward the bow, and up. */
 const CAMERAS = { above: [0, 90], near: [0, 55], low: [38, 24], abeam: [0, 14] };
 
+const UNLIT = 'satin_seam';
 const isLit = (part) => (part.finish?.emissive ?? []).some((c) => c > 0);
 const cross = (a, b) => [
   a[1] * b[2] - a[2] * b[1],
@@ -68,7 +71,8 @@ function drawn(parts, [yaw, pitch]) {
           const depth = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2]);
           const key = `${u},${v}`;
           const there = cells.get(key);
-          if (there === undefined || depth > there.depth) cells.set(key, { depth, lit });
+          if (there === undefined || depth > there.depth)
+            cells.set(key, { depth, lit, name: part.name, material: part.material });
         }
     }
   }
@@ -157,8 +161,17 @@ try {
       lamps[0].size,
       `${lamps[1].size}, ${moved.length || 'none'} moved`
     );
+    const dimmer = [];
     for (const [name, camera] of Object.entries(CAMERAS)) {
       const [a, b] = [before, now].map((parts) => drawn(parts, camera));
+      for (const lamp of lamps[0].keys()) {
+        const [then, still] = [a, b].map((cells) => area(cells, (cell) => cell.name === lamp));
+        if (still < 0.95 * then)
+          dimmer.push(`\`${lamp}\` from ${name}, ${((100 * still) / then).toFixed(0)} %`);
+      }
+      const unlit = [a, b].map((cells) => area(cells, (cell) => cell.material === UNLIT));
+      if (name === 'above' && unlit[0] + unlit[1] > 0)
+        row('Unlit lamps that show from above, m²', unlit[0].toFixed(1), unlit[1].toFixed(1));
       if (name === 'above') {
         const both = [...a.keys()].filter((key) => b.has(key)).length;
         const either = a.size + b.size - both;
@@ -180,6 +193,7 @@ try {
           `${area(b).toFixed(0)}, ${((100 * area(b)) / area(a)).toFixed(0)} %`
         );
     }
+    row('Lamps that show less than they did', '-', dimmer.join('; ') || 'none');
     const [c0, c1] = [creases(before), creases(now)];
     row('The crown turns, degrees', c0.crown, c1.crown);
     row('The shoulder turns, degrees', c0.shoulder, c1.shoulder);

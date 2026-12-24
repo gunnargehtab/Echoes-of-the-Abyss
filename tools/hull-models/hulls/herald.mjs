@@ -3,17 +3,23 @@
  *
  * "The scout that scouts by leaving, 65 m — the cone with its mouth open
  * (SIG 14 idle; 45 cruise ahead, 15.8 on the beam, 4.5 astern; no weapon;
- * HYD 55; 100 m/s). A short faceted blade hull, bilaterally symmetric,
- * forked at the bow into two crystal-edged tines with an emitter crystal
- * standing in the throat between them — the fork is the horn and the slot
- * is the cone's mouth — widest just abaft the fork and drawn aft to a flat
- * transom with the drive prism in the spine: no guard wings, no canards,
- * nothing astern to hear. Nearly black at rest but for the crystal in the
- * throat and the one mark astern; under way, sustained glow along the
- * tines' inner edges, thrown forward out of the fork, and dark astern but
- * for that mark — the quarter it is loud in is the quarter it faces, and
- * the quarter it shows you is the one it runs in." (docs/asset-prompts-3d.md,
- * Block 3, the scouts, as #784 amended it)
+ * HYD 55; 100 m/s). A short blade hull, bilaterally symmetric, forked at the
+ * bow into two crystal-edged tines with an emitter crystal standing in the
+ * throat between them — the fork is the horn and the slot is the cone's
+ * mouth. Each tine is ground from a ridge to its three edges, and the outer
+ * edge is the crystal's. The hull has a ridge down its back, two facets a
+ * side from a knife chine, whose joins sweep forward as they run out, as the
+ * tines do, and two long pointed crystal stones set along the ridge in
+ * shadow indigo, a pair as the tines are. It is widest just abaft the fork
+ * and drawn aft to a flat transom in the hull's own section with the drive
+ * prism in the spine; a raked fin above and a keel blade below: no guard
+ * wings, no canards, nothing astern to hear. Nearly black at rest but for
+ * the crystal in the throat and the one mark astern; under way, sustained
+ * glow along the tines' inner edges, thrown forward out of the fork, and
+ * dark astern but for that mark — the quarter it is loud in is the quarter
+ * it faces, and the quarter it shows you is the one it runs in."
+ * (docs/asset-prompts-3d.md, Block 3, the scouts, as #784 amended it and
+ * #2273 cut it)
  *
  * Built, not ported (#784, off #540 Phase 4): drawn from the module's
  * vocabulary with no approved binary behind it, so every number here is a
@@ -22,9 +28,55 @@
  * and the drive's base the stern at −32.5. Built in a state (models-plan.md
  * §3.5): the mouth open, which is the only state the fork has.
  *
- * The body is the rung's blade — a four-facet spar laid flat, the Clarion's
+ * CUT (#2273). The Herald wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs) on the plan and
+ * the lamps it had. The emitter, the drive and the mark are as they were.
+ * Measured on the file:
+ *
+ * - `blade_hull` is a ridge on the spar's eight stations: at x 6 the crown is
+ *   2.19 m over the chine and the keel line 1.63 m under. The plan from above
+ *   is the spar's to the pixel. Its joins sweep forward as they run out
+ *   (`rake` −0.4), where the Clarion's sweep aft: every line on this back
+ *   opens toward the bow, as the fork does. The shoulder turns 26.8° to 32.7°
+ *   and the crown 26.7° to 30.0°. A sweep aft of 0.4 left creases of 15° to
+ *   26.4° by the throat, and one of 0.5 either way is refused.
+ * - Each tine is a hipped roof on four corners (`forkedBow` with `ground`):
+ *   tip, shoulder, heel, and a foot at (−3, 1.29) where the inner edge,
+ *   carried aft, comes to the heel's station inside the body. A face rises
+ *   14.7° from each of the three edges. They meet 0.95 m up at (8.6, 6.2).
+ *   The ridge from there to the tip turns 29.0°, the one aft to the root
+ *   28.8°, and the hip to the shoulder 9.7°. The underside is the same roof
+ *   0.43 m deep. The edges lie at y 0, the chine's level, where the plate lay
+ *   from 0 to 0.8: at 0.4 the heel and the throat hung 0.3 m over the flank.
+ * - The crystal strip and the unlit seam are sheaths over the grind
+ *   (`cutSheath`), 5 cm off the tine inboard and ending in its knife edge,
+ *   on the plans they had; the alloy under each stops 5 cm short of that
+ *   edge. The crystal runs to the tip and is the bow. 16.6 m² of seam shows
+ *   from above, as before. From the side the crystal edge is a line where it
+ *   was a band 1.2 m tall.
+ * - Two stones, each 10 m by 1.8 m, stand at x −18.4 to 3.9 between the fin
+ *   and the throat: a pair, as the tines are, and long, as they are. The run
+ *   starts at x −19.5, clear of the fin's foot, where the inlay ran from −22.
+ *   Their points are 1.7 m (`nose` 0.17), so their spokes turn 32.6° to 33.0°.
+ * - The cut's metres are taken at 65 m of 90 (`hadron.cutScaled`): a setting
+ *   0.29 m round its stone and the channel 0.14 m over the crown. At CUT's
+ *   own 0.4 m the two settings would be 2.6 m wide on a back of 7.8.
+ * - The transom is the body's end section as a frame (`transom` with `on`),
+ *   crown at y 1.31 and keel line at −0.94, 5.1 m across as the box was. The
+ *   box's corners stood 1 m over the chine of a ridged section.
+ * - The fin's leading edge is raked and its trailing edge nearly upright
+ *   (`rake` 0.2, `tip` 0.3): its tip ends at x −26.7, 0.3 m ahead of the
+ *   stern mark, so it hides none of the mark from above. The keel stands on
+ *   x −13 to 1 and ends at y −3.8 on x −13.8 to −6.8.
+ * - Under the stern mark the spine is a level seat at y 1.75, 0.3 m over the
+ *   crown, and the mark beds 5 cm in it. No lamp moved.
+ * - 18 parts, 620 triangles, seven finishes (`satin_table` is new). From
+ *   near the hull shows 86 % of what the plates showed, from low 77 % and
+ *   from abeam 75 %. The two lamps show 4.9 m² from abeam where they showed 4.2.
+ *
+ * The body is the rung's blade's plan — a four-facet spar's, the Clarion's
  * section of 0.55 by 1.5 — 46 m long from the transom to the throat floor,
- * 8.9 m in beam and 3.3 m tall at its fullest station, x 6, which is 6.5 m
+ * 8.9 m in beam and 3.8 m tall at its fullest station, x 6, which is 6.5 m
  * abaft the throat: "widest just abaft the fork". Its beam-to-length is
  * 0.137, between the Clarion's and the Antiphon's. It keeps 4.9 m
  * of beam to the stern and ends square (`transom`), where every other Order
@@ -35,8 +87,8 @@
  * the Antiphon's idiom — with no ring.
  *
  * The fork (`forkedBow`) is the whole of the hull's argument, and it is the
- * thing the module could not draw until now. Two tines, each one plane
- * 0.8 m thick: rooted along the body's flank from x −3 to the throat at
+ * thing the module could not draw until now. Two tines, each ground (CUT,
+ * above): rooted along the body's flank from x −3 to the throat at
  * 12.5, the shoulder at x 8 and z ±10 — the hull's beam, 20 m on 65, and
  * the beam is blade as it is on every Order hull; with no wing, the blade
  * is the tine — and each drawn forward to a point at x 32.5, z ±5.2, so
@@ -79,8 +131,9 @@
  *   from −28 through the mark, and review found the mark on the shipped
  *   emissive as two one-pixel dashes either side of the fin's root — one
  *   light named, none on the chart (§3.2, rule 1). The Clarion keeps 2 m
- *   between its fin and its mark; this keeps 1, and the mark stands 0.3 m
- *   proud of the crown with the drive prism's ridge 0.4 m under it.
+ *   between its fin and its mark; this keeps 1 at the foot, and the mark
+ *   stands 0.35 m proud of its seat with the drive prism's ridge 0.4 m under
+ *   it.
  * - **The slot flares.** "The slot is the cone's mouth" says what it is and
  *   not its shape; a mouth widens toward its lips, so the inner edges
  *   diverge forward from ±3 at the throat to ±5.2 at the tips while the
@@ -133,6 +186,13 @@ const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
+const table = hadron.ink.satinTable();
+
+/** The cut's metres at this hull's size (`hadron.cutScaled`). */
+const RULE = hadron.cutScaled(L);
+
+/** The stern mark, where it was. The spine is brought up under it. */
+const MARK = { size: [1.0, 0.4, 0.8], x: -27.5, y: 1.9 };
 
 const root = new THREE.Group();
 root.name = 'hadron_herald';
@@ -141,7 +201,7 @@ root.name = 'hadron_herald';
 // 14, fullest at x 6 just abaft the throat, keeping its section to the stern
 // where the transom closes it and drawn in fast ahead of the throat so the
 // nose sits under the emitter's base.
-hadron.bladeBody(root, alloy, {
+const back = hadron.bladeBody(root, alloy, {
   profile: [
     [-32.0, 2.3],
     [-26, 2.8],
@@ -154,47 +214,52 @@ hadron.bladeBody(root, alloy, {
   ],
   facets: 4,
   flat: BLADE,
+  ground: { rake: -0.4 },
 });
-// The flat transom: the section at the last station, r 2.3 → 0.9 by 2.44,
-// with a hand's breadth over. Its face stands 5 cm inside the stern, which is
+// The flat transom: the body's own section at the last station, a hand's
+// breadth over (the header). Its face stands 5 cm inside the stern, which is
 // the drive's base: two finishes in one plane flicker (#2251).
-hadron.transom(root, alloy, { x: STERN + 0.05, t: 0.75, halfHeight: 1.0, halfBeam: 2.55 });
+hadron.transom(root, alloy, { on: back, x: STERN + 0.05, t: 0.75, halfBeam: 2.55 });
 
-// The spine and its inlay, from inside the drive's base forward to where the
-// crown falls away at the throat; the inlay is crystal clad and unlit, as
-// the Clarion's is.
+// The spine's channel, from inside the drive's base forward to where the
+// crown falls away at the throat, with a seat under the stern mark, and two
+// long stones between the fin and the throat (the header).
 hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     profile: [
       [-31, 0.3],
+      [MARK.x - MARK.size[0] / 2, 0.85, MARK.y - MARK.size[1] / 2 + 0.05],
+      [MARK.x + MARK.size[0] / 2, 0.95, MARK.y - MARK.size[1] / 2 + 0.05],
       [-26, 1.2],
-      [4, 1.2],
       [9, 0.3],
     ],
-    y: 1.3,
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-22, 0.3],
-        [-18, 0.8],
-        [0, 0.8],
+        [-19.5, 0.3],
         [5, 0.3],
       ],
-      y: 1.85,
-      flat: [0.5, 1],
     },
+    stones: [10, 10],
+    cut: RULE.spine,
+    stone: { ...RULE.stone, aspect: 0.18, nose: 0.17 },
   }
 );
 
 // The fork, and the hull's whole argument (the header): two tines rooted
-// along the flank, the crystal edge outboard, the unlit seam inboard, and
-// the emitter crystal standing in the throat with its base in the nose.
+// along the flank and ground, the crystal edge outboard, the unlit seam
+// inboard, and the emitter crystal standing in the throat with its base in
+// the nose. `inner`, `t` and the strips' `t` are the plate's old numbers,
+// which a ground tine does not read; `y` is the emitter's alone.
 hadron.forkedBow(
   root,
   { alloy, crystal, unlit, node },
   {
+    ground: true,
+    lead: RULE.lead,
     tip: [BOW, 5.2],
     shoulder: [8, 10],
     heel: [-3, 4.2],
@@ -208,10 +273,12 @@ hadron.forkedBow(
   }
 );
 
-// The fin's leading edge is at x −26, a metre abaft the stern mark's forward
-// face: a first cut ran it from −28 and buried the mark inside it (the
-// header).
+// The fin's foot starts at x −26, a metre abaft the stern mark's forward
+// face: a first cut ran it from −28 and buried the mark inside it. Its tip
+// ends at −26.7, still clear of the mark (the header).
 hadron.finAndKeel(root, alloy, {
+  on: back,
+  cut: { sink: RULE.sink, rake: 0.2, tip: 0.3, keel: { rake: 0.3, tip: 0.5 } },
   fin: { x: -23, y: 3.2, length: 6, height: 3.4 },
   keel: { x: -6, y: -2.6, length: 14, height: 2.4 },
   t: 0.6,
@@ -219,7 +286,7 @@ hadron.finAndKeel(root, alloy, {
 
 // The drive: a crystal point in the spine's line, its base in the transom's
 // upper half at the stern; no ring, and the one mark astern on the spine's
-// crown at x −27.5 — the crown is at y 1.76 there and the prism's ridge
+// crown at x −27.5 — the seat is at y 1.75 there and the prism's ridge
 // 0.4 m under it — the only light on the hull that is not in the throat.
 hadron.drive(
   root,
@@ -233,7 +300,7 @@ hadron.drive(
     length: 8,
     mat: crystal,
     ring: false,
-    mark: { mat: seam, size: [1.0, 0.4, 0.8], x: -27.5, y: 1.9 },
+    mark: { mat: seam, ...MARK },
   }
 );
 
