@@ -155,6 +155,23 @@ add('contact:tier1-known-opening', { bus: 'contact', seconds: LONG_S, from: 5 },
   self: OPENING,
   contacts: [contact(1, Tier.Contact)],
 }));
+/**
+ * A mission's fixture, heard for a second in every five, and the same once it has
+ * stopped: its last strike is at 20 s and the reading starts six seconds later.
+ */
+const fixture = (now, until = Infinity) => {
+  const last = Math.floor(Math.min(now, until) / 5) * 5 + 1 - TICK_S;
+  const unheard = Math.max(0, now - last);
+  return contact(1, Tier.Classification, {
+    freshness: unheard < TICK_S / 2 ? 1 : Math.max(0.01, 1 - unheard / 20),
+  });
+};
+add('contact:fixture', { bus: 'contact', seconds: LONG_S, from: 5 }, (now) => ({
+  contacts: [fixture(now)],
+}));
+add('contact:fixture-stopped', { bus: 'contact', seconds: 36, from: 26 }, (now) => ({
+  contacts: [fixture(now, 20)],
+}));
 const crowd = Array.from({ length: 12 }, (_, i) =>
   contact(i, i % 3 === 0 ? Tier.Contact : Tier.Bearing, {
     ...(i % 3 === 0 ? {} : { bearing: i, rangeM: 700 + 250 * i }),

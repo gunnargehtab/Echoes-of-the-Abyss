@@ -25,6 +25,7 @@
 import { ResolutionTier, SIM } from '@echoes/shared';
 import type { Biome, Faction, FaunaSpecies, OrdnanceKind } from '@echoes/shared';
 import { THUMP, levelFor, panFor, type VoiceInputs } from './contactVoice.ts';
+import { identityFor } from './timbre.ts';
 import { LIVE, type VoiceAllocator, type VoiceRequest } from './voiceAllocator.ts';
 import type { BusRung } from './precedence.ts';
 
@@ -125,6 +126,24 @@ export const LOCK_GAP_S = 0.12;
 
 /** A contact this faded that comes back is a contact coming back: ten seconds unheard. */
 const FADED = 0.5;
+
+/**
+ * Whether a mission's fixture is being heard, or undefined for a contact that is
+ * none — §3, "Decay".
+ *
+ * A fixture is what the server resolved to Tier 3 and named as nothing. Below that
+ * tier the missing name says only that none was earned yet, so asking there would
+ * have the mix sort a machine from a hull before the server had. Read off the entry
+ * and not off what the voice is told, which has no name on anything while §8's
+ * families are off.
+ */
+function struckOf(entry: ContactAudioEntry): boolean | undefined {
+  if (entry.tier < ResolutionTier.Classification || identityFor(entry) !== undefined) return;
+  // Exactly one is this snapshot: the renderer stamps a contact on the tick that
+  // holds it (`contactAudioFrame`). One tick of slack and a strike a second long
+  // would run into the wait to its second thump, and be heard as two.
+  return entry.freshness >= 1;
+}
 
 /** What the mixer remembers of a contact between snapshots, voiced or not. */
 interface Remembered {
@@ -343,6 +362,9 @@ export class ContactMixer {
     let struck = false;
     for (const each of heard) {
       const { entry, news } = each;
+      // A fixture still waiting for a voice waits for its next strike too. Given one
+      // between them it would claim an arrival, and duck the water, for silence.
+      if (struckOf(entry) === false && !this.live.has(entry.id)) continue;
       const result = this.allocator.allocate(request(each));
 
       if (result.stolen !== null) {
@@ -528,6 +550,8 @@ export class ContactMixer {
       if (entry.fauna !== undefined) inputs.fauna = entry.fauna;
       if (entry.ordnance !== undefined) inputs.ordnance = entry.ordnance;
     }
+    const struck = struckOf(entry);
+    if (struck !== undefined) inputs.struck = struck;
     if (entry.rangeM !== undefined) inputs.rangeM = entry.rangeM;
     if (entry.bearing !== undefined && this.spatialisation === 'stereo') {
       inputs.bearing = entry.bearing;
