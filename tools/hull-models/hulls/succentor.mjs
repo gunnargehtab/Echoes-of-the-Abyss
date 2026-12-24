@@ -11,12 +11,12 @@
  * water; 900 hull; 34 m/s). The Dredge's deep carapace drawn out round a
  * deck. Aft, two small lapped tail plates, each with a pale lip and a
  * spine, a telson and two tail spines. Amidships, five broad low deck
- * plates, the flattest back the navy grows, each lapping the next with no
- * pale lip between them and no step: a join is a waist in the rim and a
- * line across the back, at each of the four, and never a ridge across it,
- * and a plate widens at once from under the plate ahead, so a berth has
- * deck under it. The deck's after edge is the aftmost plate's pale lip,
- * over the tail. At the bow, a head plate with a closed, rounded prow and
+ * plates, the flattest back the navy grows, each lapping the next under a
+ * thin pale lip: the deck is flat, and a join is a waist in the rim and a
+ * pale line across the back, at each of the four, and never a ridge
+ * across it, and a plate widens at once from under the plate ahead, so a
+ * berth has deck under it. The deck's after edge is the aftmost plate's
+ * lip, over the tail. At the bow, a head plate with a closed, rounded prow and
  * a pale lip over the deck, carrying a studded listening dome 8.5 m
  * across, six studs round it, with a violet aft dome 4 m across off the
  * centreline, and a short rostrum on the keel. An antenna reaches ahead of the head either side of the
@@ -53,27 +53,27 @@
  *
  * Metre-true at 130 m along +X, the plates' rims on y = 0: the starboard
  * antenna's point is the bow at +65 and the telson's base ring the stern
- * at −65, 64.3 m across the knees of the middle limb pair and 20.2 m from
- * the foot of a limb at −7.7 to the tip of the tallest clasp. 141 parts,
- * 7,542 triangles, five finishes: the navy's `shell_violet`,
+ * at −65, 64.3 m across the knees of the middle limb pair and 20.3 m from
+ * the foot of a limb at −7.7 to the tip of the tallest clasp. 149 parts,
+ * 7,822 triangles, five finishes: the navy's `shell_violet`,
  * `shell_black`, `horn_pale` and `weld_steel` (`hullSkins`, #2248), and
  * `biolight_crimson` at two strengths, 1 on the sills and 1.7 on the
  * marks. The eight orbs, three ridges and three pale lines were 2,520 of
- * the 6,364 triangles the hull had; the lapped shell is 3,698.
+ * the 6,364 triangles the hull had; the lapped shell is 3,938.
  *
- * THE DECK. The block asks for five deck plates "with no lip between
- * them: a join is a waist in the rim … and never a ridge across the
- * back", and the navy's plate is a lip, a step and a shadow at every
+ * THE DECK. The navy's plate is a lip, a step and a shadow at every
  * join. A flight deck stepped five times is a different ship, and a
- * berth 16 m long lies over a join on a 13.5 m pitch. So a deck plate is
- * the navy's plate drawn flat, by `FLAT`: it comes out at 0.97 of the
- * height of the plate ahead (`low`, and `fit`, which is new in the module
- * for this deck), where the navy's comes out at 0.85 or less; it widens
- * at once (`early`); its corners are drawn half as far (`spur`); it has
- * no raised axis, no dark neck and, between two deck plates, no pale lip.
- * What is left of the lap is a step of 0.2 to 0.7 m across the back, a
- * scalloped rim, and violet against black. The owner picked the lapped
- * plate on a hull with no deck: this is a call for them to see.
+ * berth 16 m long lies over a join. So a deck plate is the navy's plate
+ * drawn flat, by `FLAT`: it comes out at 0.97 of the height of the plate
+ * ahead (`low`, and `fit`, which is new in the module for this deck),
+ * where the navy's comes out at 0.85 or less; it widens at once
+ * (`early`); its corners are drawn half as far (`spur`); it has no raised
+ * axis and no dark neck; and its pale lip is 0.05 of its length, 0.8 to
+ * 0.9 m, for the navy's 0.075. So each join is a step of 0.4 to 0.8 m
+ * on the keel, about 2.5 m at 19 m out, where the plate astern is still
+ * widening, a scalloped rim, a pale line across the back, and violet
+ * against black. Drawn with no lips, as this file first had it, the deck
+ * read from low as one long hull with a notched rim.
  *
  * WHAT IT IS, from the bow:
  *
@@ -106,15 +106,15 @@
  * - **Five deck plates**, `tergite_6..2`, violet and black by turns from
  *   the bow: 17.5, 15.5, 15.5, 15.5 and 18.5 m from fore end to after
  *   edge on the keel, 48, 51, 52, 50 and 46 m across there, and 7.2, 7.7,
- *   7.8, 7.5 and 6.9 m tall, 0.3 as tall as they are wide. Their after
+ *   7.8, 7.5 and 6.9 m tall: the crown is 0.15 of the beam, and the
+ *   plate 0.28 as deep as it is wide with its belly. Their after
  *   edges stand at x = +14.5, +1, −12.5, −26 and −42.5, each plate coming
  *   out 2 m ahead of the edge before it. The foremost comes out from
  *   under the head as the navy's plate does, lower than the head's lip;
  *   the others as "THE DECK" says. The two end plates are the longer:
  *   the foremost reaches forward under the head's lip and the aftmost
- *   aft, so that the end berths have deck under them. The aftmost's edge
- *   is a pale lip, `tergite_lip_2`, over the tail; the other four have
- *   none.
+ *   aft, so that the end berths have deck under them. Each trails a thin
+ *   pale lip, `tergite_lip_6..2`; the aftmost's stands over the tail.
  * - **Five cradles**, `cradle_s0`, `cradle_p0`, `cradle_s1`, `cradle_p1`
  *   and `cradle_s2` from the bow, one to a deck plate, alternating sides
  *   from starboard, each laid with its bow 30° outboard (`cradles`). They
@@ -145,6 +145,10 @@
  *   ahead of that flank's limb and astern of the corner of the plate
  *   ahead, 1 m above the rims, canted 1.05 rad outboard and raked 0.25
  *   forward (`rimSpines`).
+ * - **Four marginal spines on the tail**, `tail_rim_spine_p0`, `_s0`,
+ *   `_s1` and `_p1`, black: 3.4 m long on plate 1, leaving the rim at
+ *   x = −46.5 to port and −48.2 to starboard, and 3 m on plate 0, at
+ *   −55.2 to starboard and −56.6 to port, raked 0.6 rad aft.
  * - **Two tail plates**, `tergite_1`, black, and `tergite_0`, violet:
  *   11 and 9.5 m from fore end to lip, 26 and 19 m across at the lip, the
  *   lips at x = −51.5 and −59. Each carries one black spine raked 0.3 rad
@@ -161,8 +165,7 @@
  * pair's, of which 99 % is, measured as 400 points over each cap
  * (`lappedShell` `inside`). The telson's apex is inside the last plate.
  * The listening dome's and the aft dome's lower halves are inside the
- * head, and the rostrum's base meets the dome there, where neither
- * shows.
+ * head, and the rostrum's base stands 0.58 m clear of the dome there.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs succentor` reads the
  * baked map: mirror 0.98; three waists of 16, 14 and 13 %, stern to bow,
@@ -182,8 +185,9 @@
  *   foremost deck join, at +13.3, is 3 m deep, since the plate ahead of
  *   it is still widening from under the head, and is not counted; the
  *   join behind the head is shallower still, a plate 48 m across coming
- *   out from under one of 34. The law asks three. `FLAT`'s `tuck` sets them: at 0.72 a deck plate
- *   comes out 36 to 37.5 m across.
+ *   out from under one of 34. The law asks three. `FLAT`'s `tuck` sets
+ *   them: at 0.72 the aftmost deck plate comes out 33 m across, and the
+ *   foremost, held under the head's lip, 22 m.
  * - **The limbs are counted only from 4 m clear**, and the rim spines are
  *   kept under it: they read 2.1 to 3.4 m at 4.4 m long. So the rank the
  *   measure counts is the limbs and nothing else.
@@ -224,42 +228,57 @@
  * - **The tail's spines** are seated on the facet under them (`spineRank`
  *   `on`) where `tergites` typed them over an orb's crown, and the tail
  *   spines beside the telson are 1.5 m further aft, with the tail's lip.
+ *   The four marginal spines on the tail are new: with a pale lip on
+ *   every deck plate the hull's unlit panels read a median edge of
+ *   3.47 m, past the navy's 1 to 3 m, and with them 2.77 m.
+ * - **The coamings** are cut to the craft's envelope with its notches
+ *   closed over 4 m (`cradles` `smooth`) for the builder's 1.2: at 1.2 a
+ *   lapped craft's corners put two dents in each side.
  * - **The lights**, below.
  *
  * THE LIGHT. Fourteen marks and five sills, and nothing else.
  *
  * "Dim running lights along the hull line": a row down each flank of the
- * deck (`rimPhotophores`), each mark a rank of three points 0.6 m square
+ * deck (`photophores`), each mark a rank of three points 0.6 m square
  * (`pointRank`), at 0.9 of the half-beam of the plate under it, on that
- * plate's skin. Eight to starboard from x = +28 at an 8.7 m pitch and six
- * to port from +23.9 at the same pitch, so a port mark stands 4.1 to
- * 4.6 m from the starboard marks either side of it (`apart: 4`). They
- * stood at +26 and +21.5 on a 9 m pitch. A rank may not lie across a
- * join, and at 0.9 of a plate's beam the outboard launch mandible of a
- * berth on that flank stands over a rank beside it: these are the
- * stations, searched a tenth of a metre at a time, at which all fourteen
- * lie on one plate each with no mandible over any. `photophore_rim_s0`
- * is the bow beam's lamp.
+ * plate's skin. Eight to starboard, at x = +25.2, +16.2, +6.6, −2.7,
+ * −11.1, −18.2, −30.6 and −39.9, and six to port, at +20.9, +12.2, +2.5,
+ * −7, −22.3 and −35.8. The stations are typed, where they stood on one
+ * 9 m pitch from +26 and +21.5: a rank may not lie on a lip or across a
+ * join, a port mark stands 4 m or more from the starboard marks either
+ * side of it (`apart: 4`), and abreast of the waist of a berth on its own
+ * flank a mark is hidden from across the keel by that berth's coaming.
+ * From the home camera every port mark shows 98 % or more.
+ *
+ * `photophore_rim_s0` is the bow beam's lamp, and stands at 0.94 of its
+ * plate's half-beam, 16.5 m off the keel. At 0.9, close astern of the
+ * head, the head's corner cut a quarter of the beam, and at the station
+ * this file first gave it, +28, nine tenths; the orbs cut none. From
+ * here it loses a hundredth
+ * (docs/screenshots/issue-2185/own-plate.mjs).
  *
  * "A sill lit across every cradle's mouth": five, at strength 1, each
  * 0.7 m deep and as wide as the craft at the mouth. The mast beam starts
- * at `cradle_p1_sill`, the highest light on the hull; `cradle_s0_sill`,
- * which it started at, is the lowest of the five now that the foremost
- * berth stands on a plate that comes out low from under the head
+ * at `cradle_p0_sill`, the foremost of the lights that stand within a
+ * metre of the highest; `cradle_s0_sill`, which it started at, is the
+ * lowest of the five now that the foremost berth stands on a plate that
+ * comes out low from under the head
  * (packages/frontend/src/game/hullLampSeats.ts).
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads none
  * hidden and none floating, and the light that shows from above is
- * 99.2 % of what the orbs showed
+ * 99.0 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bake at E(20) = 1.88
- * read raw E = 6.12 and dimmed it ×0.307 (`tools/hull-maps/models.mjs`,
+ * read raw E = 6.19 and dimmed it ×0.304 (`tools/hull-maps/models.mjs`,
  * sig 20).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard
  * (kit.mjs `bothSides`, #642). `antenna_p`, `cradle_p*`, `limb_p*`,
- * `rim_spine_p*`, `photophore_rim_p*`, `tail_spine_p`, `tergite_spine_1`
+ * `rim_spine_p*`, `tail_rim_spine_p*`, `photophore_rim_p*`,
+ * `tail_spine_p`, `tergite_spine_1`
  * and `dome_aft` are at −z; `antenna_s` and its branch, `cradle_s*`,
- * `limb_s*`, `rim_spine_s*`, `photophore_rim_s*`, `tail_spine_s` and
+ * `limb_s*`, `rim_spine_s*`, `tail_rim_spine_s*`, `photophore_rim_s*`,
+ * `tail_spine_s` and
  * `tergite_spine_0` at +z.
  *
  * FACETS (#919). One facet edge of 2 m on odd counts, five to fifteen
@@ -269,12 +288,13 @@
  * rule's share for a half turn is seven (Block 2c records the exception).
  * `node tools/hull-models/facets.mjs directorate --parts` names no ring
  * of this hull, and its unlit panels read a median edge of 2.77 m over
- * 81, inside the navy's 1 to 3 m.
+ * 89, inside the navy's 1 to 3 m.
  *
  * WHAT THE MODULE GAINED with this hull and its craft (#2271):
  * `lappedShell`'s `fit`; `trebleBody.lapped` and `bodyShell`, the craft's
- * shell built once for its own script and for `bodyHalfBeam`; and
- * `cradles` reads a lapped craft's belly.
+ * shell built once for its own script and for `bodyHalfBeam`;
+ * `cradles` reads a lapped craft's belly; and `rimSpines` takes a `name`
+ * for a second rank on one hull.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
@@ -297,25 +317,24 @@ const TAIL = [
   [-46, 5.5, 5.6, 13],
 ];
 /**
- * The deck: five broad plates, one a berth, 0.3 as tall as they are wide
- * and widest at the middle one, each `DECK_LENGTH` of half-length on
- * `PITCH`, so each comes out 2 m ahead of the lip before it. A deck plate
- * is not the navy's plate in four things, all `FLAT`: it comes out nearly
- * as tall as the plate ahead (`low`, `fit`), so a join is a line across
- * the back and no step; it widens at once (`early`), so a berth has deck
- * under it and the join is still a waist in the rim; it has no raised
- * axis (`crest`); and no dark neck (`neck`). The four forward ones carry
- * no pale lip either (`lip`): the block's "no lip between them". The
- * aftmost's lip is the deck's after edge, over the tail.
+ * The deck: five broad plates, one a berth, their crowns 0.15 of their
+ * beam and the middle one the widest, each coming out 2 m ahead of the lip
+ * before it. A deck plate is not the navy's plate in five things, all
+ * `FLAT`: it comes out nearly as tall as the plate ahead (`low`, `fit`),
+ * so a join is a small step; it widens at once (`early`), so a berth has
+ * deck under it and the join is still a waist in the rim; its corners are
+ * drawn half as far (`spur`); it has no raised axis (`crest`) and no dark
+ * neck (`neck`); and its pale lip is thin (`lip`). The aftmost's lip is
+ * the deck's after edge, over the tail.
  */
-const FLAT = { low: 0.97, fit: 0.97, tuck: 0.72, early: 0.6, spur: 0.1, crest: 0, neck: 0 };
+const FLAT = { low: 0.97, fit: 0.97, tuck: 0.72, early: 0.6, spur: 0.1, crest: 0, neck: 0, lip: 0.05 };
 /** Each deck plate's fore end and lip on the keel, its crown's height and its half-beam, stern first. */
 const DECK = [
   [-24, -42.5, 6.9, 23, FLAT],
-  [-10.5, -26, 7.5, 25, { ...FLAT, lip: 0 }],
-  [3, -12.5, 7.8, 26, { ...FLAT, lip: 0 }],
-  [16.5, 1, 7.7, 25.5, { ...FLAT, lip: 0 }],
-  [32, 14.5, 7.2, 24, { ...FLAT, low: 0.75, fit: 0.85, lip: 0 }],
+  [-10.5, -26, 7.5, 25, FLAT],
+  [3, -12.5, 7.8, 26, FLAT],
+  [16.5, 1, 7.7, 25.5, FLAT],
+  [32, 14.5, 7.2, 24, { ...FLAT, low: 0.75, fit: 0.85 }],
 ].map(([fore, lip, sy, sz, own]) => [(fore + lip) / 2, (fore - lip) / 2, sy, sz, own]);
 /** The head: one plate with a closed prow, carrying the dome. Its nose is where the reach is counted from. */
 const HEAD = [[39.65, 9.65, 6.2, 17]];
@@ -420,8 +439,8 @@ directorate.listeningDome(root, { red: violet, violet, black }, {
   cut,
 });
 
-// The deck: five cradles cut to the Treble, one a deck plate at the
-// plate's centre, alternating sides from the bow — three to starboard and
+// The deck: five cradles cut to the Treble, one a deck plate at `BERTHS`,
+// alternating sides from the bow — three to starboard and
 // two to port — each laid 30° outboard (the header).
 const BERTH = ['s', 'p', 's', 'p', 's'];
 directorate.cradles(root, { black, steel, lamp: crimson }, {
@@ -429,11 +448,14 @@ directorate.cradles(root, { black, steel, lamp: crimson }, {
   craft: directorate.trebleBody,
   cant: Math.PI / 6,
   cradles: BERTHS.map((x, k) => ({ side: BERTH[k], x, z: 10.5 })),
+  // The coaming follows the craft's envelope, not its notches: at the
+  // builder's 1.2 a lapped craft's corners put two dents in each side.
+  smooth: 4,
   cut,
 });
 
 // A spine off each deck plate's rim, on the flank its cradle is not on,
-// 5 m ahead of the plate's centre: rooted at y = 1 in the flank, canted
+// 3.25 m ahead of the middle of the plate's open back: rooted at y = 1 in the flank, canted
 // 1.05 outboard, raked 0.25 forward. Short, so the measure counts the
 // limbs as the rank and not these (the header, "THE PLAN").
 directorate.rimSpines(root, black, {
@@ -445,8 +467,27 @@ directorate.rimSpines(root, black, {
   sink: 0.8,
 });
 
-// The walking limbs, folded: five a side, a pair at each deck plate's
-// centre, the thigh out from under the rim to a knee and the shank back
+// Marginal spines off the two tail plates, at different stations each side,
+// raked aft: `tail_rim_spine_${side}${i}`. Short, as the deck's are, so the
+// measure does not count them as limbs. With a pale lip on every deck plate
+// the hull's unlit panels read past the navy's band without them.
+directorate.rimSpines(root, black, {
+  rim: flank,
+  name: 'tail_rim_spine',
+  spines: [
+    { side: 'p', x: -46.5, length: 3.4 },
+    { side: 's', x: -48.2, length: 3.4 },
+    { side: 's', x: -55.2, length: 3 },
+    { side: 'p', x: -56.6, length: 3 },
+  ],
+  r: 0.8,
+  rake: 0.6,
+  cant: 1.05,
+  sink: 0.8,
+});
+
+// The walking limbs, folded: five a side, a pair to each deck plate, 2 m
+// astern of the middle of its open back, the thigh out from under the rim to a knee and the shank back
 // down under the deck (`foldedLimbs`), the fold swept 0.25 forward.
 const LIMB_HIP = { y: -2.6, sink: 4.4 };
 directorate.foldedLimbs(root, { steel: black, black }, {
@@ -461,22 +502,27 @@ directorate.foldedLimbs(root, { steel: black, black }, {
 });
 
 // "Dim running lights along the hull line": a row down each flank of the
-// deck, laid on the shell's slope, eight to starboard and six to port at one
-// pitch, port half a step off, so the rows never answer each other across the
-// keel; each mark dropped onto the deck plate under it (`rest`, #907; the
-// header).
-directorate.rimPhotophores(root, points, {
-  rim,
-  crown,
-  name: 'photophore_rim',
-  ranks: {
-    s: { from: 28, pitch: 8.7, count: 8 },
-    p: { from: 23.9, pitch: 8.7, count: 6 },
-  },
-  at: 0.9,
+// deck, eight to starboard and six to port, each a rank of three points on
+// its own plate's skin at 0.9 of that plate's half-beam (`photophores` on a
+// lapped shell). The stations are typed: with a lip at every join no one
+// pitch clears the lips, the berths' outboard mandibles and the 4 m the rows
+// keep from each other across the keel. The foremost starboard mark is the
+// bow beam's lamp, and stands where the head does not cut the beam.
+const RIM = {
+  s: [[25.2, 0.94], 16.2, 6.6, -2.7, -11.1, -18.2, -30.6, -39.9],
+  p: [20.9, 12.2, 2.5, -7, -22.3, -35.8],
+};
+directorate.photophores(root, points, {
+  spots: ['s', 'p'].flatMap((side) =>
+    RIM[side].map((at, j) => {
+      const [x, share = 0.9] = [at].flat();
+      const z = (side === 'p' ? -1 : 1) * share * rim(x, 0);
+      return [`photophore_rim_${side}${j}`, x, crown(x, z) + 1, z];
+    })
+  ),
   points: LIGHT,
-  apart: 4,
   rest: SHELL.rest,
+  apart: 4,
 });
 
 // Built in metres from the start; this guards the length and centres it.

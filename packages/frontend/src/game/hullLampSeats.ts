@@ -142,7 +142,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
   'acolyte-directorate': { bow: 'photophore_s0' },
   'thurible-directorate': { bow: 'photophore_s0', mast: 'photophore_p0' },
   'lure-directorate': { bow: 'photophore_s0' },
-  'succentor-directorate': { bow: 'photophore_rim_s0', mast: 'cradle_p1_sill' },
+  'succentor-directorate': { bow: 'photophore_rim_s0', mast: 'cradle_p0_sill' },
   'treble-directorate': { bow: 'photophore_p0' },
 
   // The Knights' Light Scout draws its three marks abaft amidships.
