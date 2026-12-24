@@ -95,8 +95,8 @@
  *   centred on the keel at x = +17.6 on the forward bay plate, its top
  *   11.1 m above the rims and 2.0 m over the plate's crown under its
  *   centre. It stands on that plate's skin alone: its foot runs from
- *   x = +14.1 to +22.8, 2.9 m short of the plate's own lip and 1.2 m
- *   abaft the head's. The plate rises 2.2 m under its foot, so its after
+ *   x = +14.3 to +22.55, 3 m short of the plate's own lip and 1.45 m
+ *   abaft the head's. The plate rises 2.05 m under its foot, so its after
  *   side is the deeper bedded: its widest ring is 0.9 m under the shell
  *   at the fore end and 4.9 m at the after. Six black five-sided studs
  *   3.4 m long stand round it, and on its crown the lit boss,
@@ -115,14 +115,15 @@
  *   forward bay plate (`spineRank`). Their stations along each plate are
  *   typed a spine at a time, so that every dorsal and shoulder spine
  *   stands 4 m or more along the hull from every light on its own side,
- *   a hatch's rim counted from its nearer edge, but for
- *   `shoulder_spine_1`, 2.4 m from `hatch_s0`'s.
+ *   a hatch's rim counted from its nearer edge, but for three beside a
+ *   rim: `shoulder_spine_1` 2.4 m, `dorsal_spine_2` 3.3 m and
+ *   `dorsal_spine_3` 3.5 m from one.
  * - **Four hatches**, `hatch_s0`, `hatch_p1`, `hatch_s2` and `hatch_p3`,
  *   numbered from the stern, one on each bay plate 4.2 m ahead of its lip
  *   (x = −30.8, −15.8, −0.8 and +14.2), alternating sides from starboard,
  *   2 m below the rims. Each is a steel collar 5.7 m across at its mouth
  *   and 6.5 m long from above, a lug: it stands 3 m proud of the flank,
- *   square to the hull and canted 11 to 14° down, its foot 1.9 m inside
+ *   square to the hull and canted 10 to 13° down, its foot 1.9 m inside
  *   the flank all round. On its mouth are a door in the unlit finish, a
  *   lit rim, and two black dogs (`pressureHatches` `flank`). The rims
  *   reach 17.8, 21.15, 20.3 and 18.7 m off the keel, 3.5 to 3.9 m
@@ -146,8 +147,8 @@
  *   keel, 10.4 to 15.8 m below the rims: the starboard 35.6 m long from
  *   x = −27.8 to +7.8, the port 31.6 m from −19.8 to +11.8. Each is
  *   bedded in the bellies all along, 0.8 m of the starboard one's top or
- *   more and 0.3 m of the port one's, and hangs 1.5 m under them
- *   amidships.
+ *   more and 0.3 m of the port one's, and hangs 1.5 m under them at the
+ *   lips and up to 4.9 m between.
  * - **The ducted drive**: a violet duct 12.9 m across over the last 10 m
  *   of the hull, a black hub and three steel vanes inside it, as the
  *   model before had it. Its fore end is 3 m inside the stern plate's
@@ -206,8 +207,8 @@
  * showed from low off the bow. Each rim's pixels with the hull drawn,
  * over its pixels drawn alone, from the target's cameras, the four
  * hatches' range, the model before's in brackets: 58 to 61 % at the home
- * pitch (57 to 58); 79 to 80 % from low abeam (80 to 82); 67 to 69 %
- * from low off the bow (65 to 70); 70 to 83 % at the home pitch with the
+ * pitch (57 to 58); 78 to 80 % from low abeam (80 to 82); 67 to 68 %
+ * from low off the bow (65 to 70); 70 to 85 % at the home pitch with the
  * bow turned 60° to the eye (72 to 86). What hides the rest is the
  * hatch's own door and dogs, as it was. Three things bought it: the
  * collars 3 m proud and square to the hull, where a collar on the flank's
@@ -221,7 +222,7 @@
  *
  * - **The plates.** Each carries the orb's half-beam at its lip. They are
  *   8.7 to 14.1 m tall there for orbs 7 to 13.2 m in half-height, and
- *   8.1 to 15.2 m deep under the rims.
+ *   8.2 to 15.2 m deep under the rims.
  * - **Volume: what was lost and what was kept.** A transport's silhouette
  *   has to say volume. The hull is 29.3 m from belly to crown amidships
  *   for 26.4 and 35.4 m over all for 36.5, and from the target's three
@@ -271,10 +272,9 @@
  * hatches, up to 6.3 m, and the boss 3.9 m with the dome. Nothing astern
  * is lit: the block puts no light on the drive.
  *
- * The light audit (`lightAudit`, printed by `exportGlb`) reads 21.5 m²
- * facing up, none hidden and none floating, as it read on the orbs. The
- * lit faces that look up, summed off the file, are 103.3 % of the model
- * before's. The bake at E(14) = 1.22 read raw E = 6.31 and dimmed it ×0.193
+ * The light audit (`lightAudit`, printed by `exportGlb`) reads 23.1 m²
+ * facing up, none hidden and none floating. The lit faces that look up,
+ * summed off the file, are 103.3 % of the model before's. The bake at E(14) = 1.22 read raw E = 6.31 and dimmed it ×0.193
  * (`tools/hull-maps/models.mjs`, sig 14).
  *
  * THE SIDES. Port is −z: the bow is on +X and Y is up, so +z is starboard

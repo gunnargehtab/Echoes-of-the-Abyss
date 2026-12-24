@@ -248,16 +248,17 @@ with a drive, sized to its berths. None carries a weapon.
   roster.
 - **Verger.** `lappedShell`: a head plate, four bay plates with a waist at each of the three
   joins between them and a stern plate drawn down to the drive, their bellies as deep as their
-  crowns are tall and holding that depth forward (`trough`, new with #2270). A short `rostrum`
-  on the keel with an `antenna` either side of it, the port one the hydrophone comb
-  (`antenna`'s `comb`, new with #2027) and the starboard a bare feeler; `listeningDome`
-  forward; a rank of `limbs` down each flank, paired across the keel, one pair to a bay plate
-  and standing clear of the shell; `ballastTanks` flanking a heavy `keel`, its fore end raked
-  (`rake`, new with #2270). New with the first model: four cohort bays in the belly behind
-  `pressureHatches`, one a bay plate and alternating sides, each a collar standing 3 m out of
-  the flank, and one `ductedDrive`. Resting lamps: low and cold at the hatch rims and at a boss
-  on the dome's crown; the bays' glow is a state. Redrawn to the silhouette law in #2027, and
-  in lapped plates in #2270; no lock when written (§3.4).
+  crowns are tall at the lip, and the three after bay plates holding part of that depth
+  forward (`trough`, new with #2270). A short `rostrum` on the keel with an `antenna` either
+  side of it, the port one the hydrophone comb (`antenna`'s `comb`, new with #2027) and the
+  starboard a bare feeler; `listeningDome` forward; a rank of `limbs` down each flank, paired
+  across the keel, one pair to a bay plate and standing clear of the shell; `ballastTanks`
+  flanking a heavy `keel`, its fore end raked (`rake`, new with #2270). New with the first
+  model: four cohort bays in the belly behind `pressureHatches`, one a bay plate and
+  alternating sides, each a collar standing 3 m out of the flank, and one `ductedDrive`.
+  Resting lamps: low and cold at the hatch rims and at a boss on the dome's crown; the bays'
+  glow is a state. Redrawn to the silhouette law in #2027, and in lapped plates in #2270; no
+  lock when written (§3.4).
 - **Antiphon.** `bladeBody` in the Clarion's family, `wings` swept as guards, `drive` in the
   spine, `navMarks`. New: a three-bay landing deck across the back, its bays let into it, with `resonatorRing`
   around it as the grant made visible. Resting lamps: from the bow back, dark astern; the

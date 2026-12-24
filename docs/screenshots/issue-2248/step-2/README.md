@@ -101,8 +101,9 @@ Read with `parts.mjs`, `plans.mjs`, [step 1's held.mjs](../step-1/held.mjs), and
 area of the plates and domes against today's, from the target's camera, from low and from abeam; the
 pilot reads 92, 93 and 92. The last two are [glint.mjs](glint.mjs)'s near-white pixels: from abeam
 eleven of the thirteen flash less than today, the Treble as much and the Dredge a tenth more. From low
-the Verger's rise is a soft sheen on its prow, none of it over 200. No hull gained a finish, the fleet
-draws 4 % more triangles, and all 74 hulls of the roster stand in their navy's bands.
+the Verger's rise is a soft sheen, on the plate behind its dome and on its prow, none of it over 200.
+No hull gained a finish, the fleet draws 4 % more triangles, and all 74 hulls of the roster stand in
+their navy's bands.
 
 ### What the reviews turned
 
