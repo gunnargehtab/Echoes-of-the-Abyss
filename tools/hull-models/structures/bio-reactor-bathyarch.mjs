@@ -195,4 +195,11 @@ if (size.z > size.x)
   throw new Error(
     `${root.name}: drawn ${size.x.toFixed(2)} × ${size.z.toFixed(2)}; the arms' phase has to leave x the longer axis`
   );
-await exportGlb(root, 'bio-reactor-bathyarch.glb', { trim: bathyarch.TRIM });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(intake_boom|boom_leg|rake_)/);
+bathyarch.assetNumber(root, '017', {
+  deck: { on: 'vessel_crown', at: [-3, 3.5], tall: 8 },
+});
+
+await exportGlb(root, 'bio-reactor-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

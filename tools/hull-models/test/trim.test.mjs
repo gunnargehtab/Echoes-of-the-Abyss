@@ -5,10 +5,10 @@
  * plates along its longer side from its own edge; a round part unrolls at
  * whole plates so its seam closes on a seam; every corner gets a UV and no
  * vertex moves; two layouts of one scene are one layout, since check.mjs
- * compares them; the sheet stays bright enough that the register the conn
- * view puts a navy on hardly moves; and the file comes back through glb.mjs
+ * compares them; and the file comes back through glb.mjs
  * with the sheet on its solid unlit materials and the layout on every part,
- * and through images.mjs without it.
+ * and through images.mjs without it. The Consortium's sheet and layout are
+ * coats.mjs's, and coats.test.mjs holds them.
  *
  * And of the Commune's sheet, which is half leaves (#2280): its zones run
  * round a part and close on every unroll, an orb is banded fore and aft unless
@@ -36,14 +36,13 @@ import {
 } from '../trim.mjs';
 import { readGlb, sceneParts } from '../glb.mjs';
 import { stripImages } from '../images.mjs';
-import { TRIM } from '../factions/bathyarch.mjs';
 import { TRIM as DIRECTORATE } from '../factions/directorate.mjs';
 import { TRIM as HADRON } from '../factions/hadron.mjs';
 import { TRIM as PELAGIA } from '../factions/pelagia.mjs';
 import { navyTrims, repo, sheetPath } from '../sheets.mjs';
 
-/** The Klaxon's own sheet, as the navy draws it. */
-const SPEC = TRIM;
+/** Plain staggered plate, which no navy draws: what the layout is read on. */
+const SPEC = { name: 'plain', strakeM: 6, plateM: 12 };
 
 const steel = () => {
   const m = new THREE.MeshStandardMaterial();
@@ -312,92 +311,8 @@ test('every corner gets a UV, no vertex moves, and two layouts are one', () => {
   sceneParts(next.root).parts.forEach((p, i) => assert.deepEqual(p.uv0, after[i].uv0));
 });
 
-test('the sheet is bright, lapped, and the same twice', () => {
-  const a = drawTrimSheet(SPEC);
-  const b = drawTrimSheet(SPEC);
-  assert.ok(a.mean >= 0.85, `mean ${a.mean}`);
-  assert.deepEqual(a.pixels, b.pixels);
-  assert.ok(a.png.equals(b.png));
-  // The eight-strake band's first strake, down the middle of its first
-  // plate: the seam's shadow falls on the strake's top, and its foot is the
-  // lap's lit lip.
-  const eight = band(8);
-  const strakeH = ((eight.v1 - eight.v0) * a.size) / 8;
-  const y0 = Math.floor(eight.v0 * a.size);
-  const x = Math.floor(a.size / 4);
-  const at = (row) => a.pixels[row * a.size + x];
-  const mid = at(Math.floor(y0 + strakeH / 2));
-  const top = at(y0 + strakeH - 1);
-  const foot = at(y0);
-  assert.ok(mid > top + 40, `strake middle ${mid}, top ${top}`);
-  assert.ok(foot > mid, `lip ${foot}, middle ${mid}`);
-});
-
-test('a seam is as wide in metres along a plate as across a strake', () => {
-  const a = drawTrimSheet(SPEC);
-  const eight = band(8);
-  const strakeH = ((eight.v1 - eight.v0) * a.size) / 8;
-  const y0 = Math.floor(eight.v0 * a.size);
-  const texU = (PLATES * SPEC.plateM) / a.size;
-  const texV = SPEC.strakeM / strakeH;
-  // Texels darker than halfway between the plate and its seam, counted
-  // back from a joint: along the strake's middle row from the butt at
-  // u 0.5, and up the first plate's middle from the strake's top.
-  const plate = a.pixels[Math.floor(y0 + strakeH / 2) * a.size + Math.floor(a.size / 4)];
-  const dark = (v) => v < plate - 40;
-  let along = 0;
-  for (let x = a.size / 2 - 1; dark(a.pixels[Math.floor(y0 + strakeH / 2) * a.size + x]); x--)
-    along++;
-  let across = 0;
-  for (let y = y0 + strakeH - 1; dark(a.pixels[y * a.size + Math.floor(a.size / 4)]); y--) across++;
-  for (const [n, tex] of [
-    [along, texU],
-    [across, texV],
-  ])
-    assert.ok(Math.abs(n * tex - SPEC.seamM) <= tex, `${n} texels of ${tex} m for ${SPEC.seamM} m`);
-});
-
-test('a rivet is drawn at its area in metres, not grown to fill its texels', () => {
-  const a = drawTrimSheet(SPEC);
-  const bare = drawTrimSheet({ ...SPEC, rivet: 0 });
-  const eight = band(8);
-  const strakeH = ((eight.v1 - eight.v0) * a.size) / 8;
-  const y0 = Math.floor(eight.v0 * a.size);
-  const texU = (PLATES * SPEC.plateM) / a.size;
-  const texV = SPEC.strakeM / strakeH;
-  const lin = (b) => {
-    const c = b / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  // One rivet of the first strake's foot row, near its first plate's middle:
-  // the texels it darkens, each by the share of it the disc covers.
-  const pitch = SPEC.rivetPitchM;
-  const centre = (Math.floor(SPEC.plateM / 2 / pitch) - 0.5) * pitch;
-  let covered = 0;
-  const rows = new Set();
-  const cols = new Set();
-  for (let y = y0; y < y0 + strakeH / 2; y++)
-    for (let x = Math.floor((centre - pitch / 2) / texU); x < (centre + pitch / 2) / texU; x++) {
-      const i = y * a.size + x;
-      const dark = lin(bare.pixels[i]) - lin(a.pixels[i]);
-      if (dark <= 0) continue;
-      covered += dark / (lin(bare.pixels[i]) * (1 - SPEC.rivet));
-      rows.add(y);
-      cols.add(x);
-    }
-  const disc = Math.PI * SPEC.rivetM ** 2;
-  const area = covered * texU * texV;
-  assert.ok(
-    Math.abs(area - disc) <= 0.25 * disc,
-    `${area.toFixed(4)} m² for a ${disc.toFixed(4)} m² disc`
-  );
-  // No wider than the disc on either axis, plus the texel it starts in.
-  assert.ok(rows.size <= Math.ceil((2 * SPEC.rivetM) / texV) + 1, `${rows.size} rows`);
-  assert.ok(cols.size <= Math.ceil((2 * SPEC.rivetM) / texU) + 1, `${cols.size} columns`);
-});
-
-test('a table with no metre keys draws what it drew before them', async () => {
-  // The Consortium's table as #1005 shipped it, and the sha of the sheet it drew.
+test('plain plate draws what it drew when it was the first sheet', async () => {
+  // The table #1005 shipped, and the sha of the sheet it drew.
   const { createHash } = await import('node:crypto');
   const before = { size: 512, strakeM: 6, plateM: 12, seamPx: 1.5, weatherPx: 6 };
   const sheet = drawTrimSheet({ ...before, light: 0.98, seam: 0.45, weather: 0.1, tone: 0.08 });
@@ -407,7 +322,7 @@ test('a table with no metre keys draws what it drew before them', async () => {
   );
 });
 
-test('the Directorate draws repeatable grey chitin without changing the Consortium sheet', async () => {
+test('the Directorate draws repeatable grey chitin, bright, and the one sheets.mjs wrote', async () => {
   const trims = await navyTrims();
   assert.equal(trims.get('directorate'), DIRECTORATE);
   const sheet = drawTrimSheet(DIRECTORATE);
@@ -415,8 +330,7 @@ test('the Directorate draws repeatable grey chitin without changing the Consorti
   assert.equal(sheet.png[25], 0, 'PNG must have one grey channel, not faction colour');
   assert.ok(sheet.mean >= 0.85 && sheet.mean < 0.98, `mean ${sheet.mean}`);
   assert.equal(sheet.wrapM, 16);
-  assert.notDeepEqual(sheet.pixels, drawTrimSheet(SPEC).pixels);
-  assert.deepEqual(drawTrimSheet(SPEC).png, readFileSync(sheetPath('bathyarch')));
+  assert.deepEqual(sheet.png, readFileSync(sheetPath('directorate')));
 });
 
 test('tergite seams arch across strakes, with an overlap shadow rather than a rectangular grid', () => {
@@ -738,9 +652,9 @@ test("both triangles of a facet across the unroll's cut close the same way round
     return out;
   };
   const mat = steel();
-  const consortium = new THREE.Group();
-  const cap = place(consortium, new THREE.Mesh(frustum(0.32), mat), 'cap', 10, 0);
-  layoutTrim(consortium, drawTrimSheet(SPEC), SPEC);
+  const plain = new THREE.Group();
+  const cap = place(plain, new THREE.Mesh(frustum(0.32), mat), 'cap', 10, 0);
+  layoutTrim(plain, drawTrimSheet(SPEC), SPEC);
   const knights = new THREE.Group();
   // A fifth of a turn centres a facet on the cut, the case a triangle's own
   // middle split; the sine clamp that settles its side is not under test.

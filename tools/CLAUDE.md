@@ -21,11 +21,11 @@ tools/hull-models  Model GLBs authored as three.js scenes: kit.mjs (buildability
                    on a file neither an env- prop nor named -<navy>.glb (#888), and on a
                    closed part that faces in (glb.mjs windingFault, #2187); CI runs it in
                    the models job. It reads uv1 and the occlusion map a script bakes
-                   (#1002), UV0 and the trim tag one lays (trim.mjs, #1005), each navy's
-                   sheet (sheets.mjs) and each navy material's High surface (surface.mjs,
-                   surfaces.mjs, #1811). diff.mjs answers what check.mjs cannot — what a
-                   port changed about a shape — from the pre-port binary in git history,
-                   since after a port the committed file is the script's own output.
+                   (#1002), UV0 and the trim tag one lays (trim.mjs, #1005; coats.mjs, #2296),
+                   each navy's sheet (sheets.mjs) and each navy material's High surface
+                   (surface.mjs, surfaces.mjs, #1811). diff.mjs says what check.mjs cannot,
+                   what a port changed about a shape, from the pre-port binary in git
+                   history, since after a port the committed file is the script's own.
                    parts.mjs reads a file the way a script is written — each node's
                    transform, which primitive its buffer is, which nodes share one — and is
                    what a port transcribes from. Port is -z: the bow is on +X and Y is up,
@@ -40,8 +40,8 @@ tools/hull-models  Model GLBs authored as three.js scenes: kit.mjs (buildability
                    contacts.mjs lists every pair of parts that meet or sit within --near
                    (1 mm, #1370), both ways round and inside only a closed part (#1373),
                    and every part under y 0. A contact is a question, mount or clip, so
-                   advisory too (#947, #953). coplanar.mjs lists two finishes in one plane,
-                   which flicker (#2251). blender/ is #1802's spike, in no gate (kit.py).
+                   advisory too (#947, #953). coplanar.mjs lists two finishes in one plane, which
+                   flicker, and what the camera sees of it (#2251). blender/ is #1802's spike.
 tools/hull-maps    The committed outputs of the approved models: build.mjs bakes
                    the sprite maps (Chromium), all 106 or the slugs named (#1055),
                    then outlines.mjs writes hullOutlines.generated.ts (no browser)
@@ -61,8 +61,8 @@ tools/hull-renders The same models photographed rather than measured: render.mjs
                    an anchor that sinks into the seabed in the game rests on the table
                    here. scene.html draws the game's frame: the curve per material, glow
                    after it, lamp core and lamp halo, from the frontend through frame.mjs
-                   (#1015). Both pages put a navy's trim sheet on the materials tagged for
-                   it, as the conn view does (trimSheets.mjs, #1112); inspect.mjs --surface
+                   (#1015). Both pages, and hull-intake's, put a navy's trim sheet on the materials
+                   tagged for it, by the client's code (trimSheets.mjs, bundle.mjs); --surface
                    adds a column in a navy's High surface (#1811). Its page tone-maps lamps
                    too: take glow from scene.html or run-game. No workspace or gate — a picture is a
                    presentation artifact, and a model is still approved by hull-intake and

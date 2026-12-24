@@ -42,6 +42,12 @@ export interface NavySurfaceScale {
 export const NAVY_SURFACE_SCALES: Readonly<
   Record<string, Readonly<Record<string, NavySurfaceScale>>>
 > = {
+  bathyarch: {
+    iron_grey: { tileM: 24, slope: 0.3, reliefM: 0.0893, mean: 0.8443 },
+    hull_black: { tileM: 24, slope: 0.3, reliefM: 0.0893, mean: 0.8443, image: 'iron_grey' },
+    oxide_rust: { tileM: 24, slope: 0.3, reliefM: 0.0893, mean: 0.8443, image: 'iron_grey' },
+    hazard_amber: { tileM: 24, slope: 0.3, reliefM: 0.0893, mean: 0.8443, image: 'iron_grey' },
+  },
   directorate: {
     shell_violet: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984 },
     shell_black: { tileM: 16, slope: 1.2, reliefM: 0.1429, mean: 0.3984, image: 'shell_violet' },
@@ -65,20 +71,34 @@ export const NAVY_SURFACE_SCALES: Readonly<
 };
 
 /**
- * The ground edge a material wears along its creases (groundEdge.ts, #2255):
- * the line reaches `halfM` metres either side of a convex edge sharper than
- * `deg` degrees, and stands at `lift` times the material's own ink.
+ * The edge a material wears along its creases (groundEdge.ts): the line reaches
+ * `halfM` metres either side of a convex edge sharper than `deg` degrees.
+ * Ground (#2255), it is whole and stands at `lift` times the material's own ink.
+ * Worn (#2296), it is broken and shows the metal under the finish, at a linear
+ * luminance of `bare` and `share` of the way there, on a part no smaller than
+ * `leastM` metres long and across.
  */
 export interface NavyEdge {
   readonly halfM: number;
-  readonly lift: number;
   readonly deg: number;
+  readonly lift?: number;
+  readonly worn?: {
+    readonly bare: number;
+    readonly share: number;
+    readonly leastM: readonly [number, number];
+  };
 }
 
-/** Each navy's ground edges, by the material's own name. */
+/** Each navy's edges, by the material's own name. */
 export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdge>>>> = {
+  bathyarch: {
+    iron_grey: { halfM: 0.3, deg: 25, worn: { bare: 0.25, share: 0.8, leastM: [5, 2.6] } },
+    hull_black: { halfM: 0.25, deg: 25, worn: { bare: 0.13, share: 0.8, leastM: [5, 2.6] } },
+    oxide_rust: { halfM: 0.19, deg: 25, worn: { bare: 0.12, share: 0.8, leastM: [5, 2.6] } },
+  },
   hadron: {
     satin_alloy: { halfM: 0.18, lift: 1.7, deg: 25 },
     satin_crystal: { halfM: 0.14, lift: 2.2, deg: 25 },
+    satin_table: { halfM: 0.14, lift: 2.2, deg: 25 },
   },
 };

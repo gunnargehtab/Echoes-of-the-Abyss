@@ -1,0 +1,233 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index 56fc521ee..e8c43640e 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -1264,19 +1264,68 @@ export class Match {
+       prebuilt: true,
+     });
+ 
+-    // The navy's own kit, centred on the perpendicular whatever its length,
+-    // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
+-    escort.forEach((kind, i) => {
+-      const along = (i - (escort.length - 1) / 2) * 180;
+-      spawnUnit(this.world, {
+-        kind,
++    // STAGED for #2296's frames, never merged: the target's hulls, or with STAGE=roster all twenty
++    // of the Consortium's and its eight yards, two hulls a frame, in two columns far enough apart
++    // that no beam lights the next.
++    void OPENING_ESCORT;
++    void alongX;
++    void alongY;
++    const pairs: [number, number, keyof typeof UnitKind, keyof typeof UnitKind][] = [
++      [1080, 2300, 'LightScout', 'Corvette'],
++      [1080, 2500, 'Chorister', 'Acolyte'],
++      [1080, 2700, 'Beacon', 'Harvester'],
++      [1080, 2900, 'Caisson', 'Tender'],
++      [1080, 3100, 'AbyssalSubmersible', 'Lure'],
++      [1560, 2300, 'Cruiser', 'Broadside'],
++      [1560, 2500, 'Bulwark', 'Freighter'],
++      [1560, 2700, 'Gantry', 'Derrick'],
++      [1560, 2900, 'Furnace', 'Verger'],
++      [1560, 3100, 'Thurible', 'Spark'],
++    ];
++    const roster: [keyof typeof UnitKind, number, number, number][] = pairs.flatMap(
++      ([x, z, one, two]) => [
++        [one, x, z, 380] as [keyof typeof UnitKind, number, number, number],
++        [two, x, z + 100, 380] as [keyof typeof UnitKind, number, number, number],
++      ]
++    );
++    const target: typeof roster = [
++      ['Freighter', 1000, 2190, 380],
++      ['Harvester', 925, 2275, 380],
++      ['Caisson', 1050, 2275, 380],
++      ['Freighter', 2900, 2840, 1200],
++      ['Harvester', 2825, 2925, 1200],
++      ['Caisson', 2950, 2925, 1200],
++      ['Bulwark', 1520, 2060, 380],
++      ['Derrick', 1520, 2300, 380],
++      ['Caisson', 1500, 2460, 380],
++      ['Cruiser', 1520, 1880, 380],
++      ['LightScout', 660, 2080, 380],
++      ['Corvette', 1500, 2600, 380],
++      ['Beacon', 1760, 2180, 380],
++      ['Tender', 1760, 2400, 380],
++    ];
++    const staged = process.env.STAGE === 'roster';
++    for (const [kind, x, y, depth] of staged ? roster : target)
++      spawnUnit(this.world, { kind: UnitKind[kind], slot, faction, x, y, depth });
++    // The six yards no match opens with. The reactor stands by the Bastion: on vent ground an
++    // eruption takes it.
++    const yards: [keyof typeof StructureKind, number, number][] = [
++      ['Refinery', -260, 2100],
++      ['SentinelTurret', 260, 2100],
++      ['BaffleBarge', 780, 2100],
++      ['Slipway', -260, 2580],
++      ['VentTap', 260, 2580],
++      ['BioReactor', -150, 560],
++    ];
++    for (const [kind, dx, dy] of staged ? yards : [])
++      spawnStructure(this.world, {
++        kind: StructureKind[kind],
+         slot,
+         faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
++        x: baseX + dx,
++        y: baseY + (slot === 0 ? dy : -dy),
++        prebuilt: true,
+       });
+-    });
+ 
+     const harvester = spawnUnit(this.world, {
+       kind: UnitKind.Harvester,
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index aee8ae2ff..3cc829d20 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -3187,7 +3187,8 @@ export class PerspectiveView {
+     this.target.z = yM;
+     this.clampTarget();
+     if (distanceM !== undefined) {
+-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
++      // STAGED for #2296's frames, never merged: the glare count stands nearer than a player can.
++      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(40, distanceM));
+     }
+     if (this.feel !== null) {
+       const goal = this.feel.goal;
+diff --git a/packages/frontend/src/game/environmentLayer.ts b/packages/frontend/src/game/environmentLayer.ts
+index e67acf49c..56ece4f28 100644
+--- a/packages/frontend/src/game/environmentLayer.ts
++++ b/packages/frontend/src/game/environmentLayer.ts
+@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
+ import type { MaskLandmarkPart } from './archMask.ts';
+ import { setDistanceGradeOn } from './distanceGrade.ts';
+ import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
++import { DARK } from './lampInk.ts';
+ import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
+ import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+ import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
+@@ -464,7 +465,7 @@ export class EnvironmentLayer {
+ 
+     for (const [slug, list] of bySlug) {
+       const spec = propSpec(slug);
+-      if (spec === undefined) continue;
++      if (spec === undefined || (DARK && spec.life === true)) continue;
+       const template = envTemplate(
+         slug,
+         spec.footprintM,
+diff --git a/packages/frontend/src/game/hullLampSeats.ts b/packages/frontend/src/game/hullLampSeats.ts
+index 4830079f9..5ef617b58 100644
+--- a/packages/frontend/src/game/hullLampSeats.ts
++++ b/packages/frontend/src/game/hullLampSeats.ts
+@@ -26,6 +26,7 @@
+  * light"; #2197).
+  */
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
++import { DARK } from './lampInk.ts';
+ import type { HullLamp } from './searchlights.ts';
+ 
+ /** The lit part a beam starts at, by the name its model's file gives it. */
+@@ -264,7 +265,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
+ export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
+   const parts = HULL_LAMP_PARTS[slug];
+   const seats: Partial<Record<HullLamp, Vector3>> = {};
+-  if (parts === undefined) return seats;
++  if (parts === undefined || DARK) return seats;
+   scene.updateMatrixWorld(true);
+   for (const lamp of HULL_LAMPS) {
+     const name = parts[lamp];
+diff --git a/packages/frontend/src/game/hullWake.ts b/packages/frontend/src/game/hullWake.ts
+index cb7e7f02b..709fb1ee5 100644
+--- a/packages/frontend/src/game/hullWake.ts
++++ b/packages/frontend/src/game/hullWake.ts
+@@ -28,6 +28,7 @@
+  * bubble (colour zero) adds nothing.
+  */
+ 
++import { DARK } from './lampInk.ts';
+ import {
+   AdditiveBlending,
+   BufferGeometry,
+@@ -300,7 +301,7 @@ export class HullWake {
+       this.colors.setXYZ(i, this.glow.r * fade, this.glow.g * fade, this.glow.b * fade);
+     }
+     this.alive = alive;
+-    this.points.visible = alive > 0;
++    this.points.visible = alive > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
+diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
+index 60064792d..aa045d0ae 100644
+--- a/packages/frontend/src/game/lampInk.ts
++++ b/packages/frontend/src/game/lampInk.ts
+@@ -10,6 +10,14 @@
+ import type { Color, MeshStandardMaterial } from 'three';
+ import { lampCoreRest } from './glow.ts';
+ 
++/**
++ * STAGED for #2296's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
++ * glass, and clears the drifting life, whose jellies are lamps of their own, and the wakes, whose
++ * dots add up in a small frame.
++ */
++export const DARK =
++  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++
+ const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
+ 
+ /**
+@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+   material.userData.exportIntensity = material.emissiveIntensity;
+   const { r, g, b } = material.emissive;
+   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
++  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
+ }
+diff --git a/packages/frontend/src/game/siltPlume.ts b/packages/frontend/src/game/siltPlume.ts
+index c457d3671..ea3648e0e 100644
+--- a/packages/frontend/src/game/siltPlume.ts
++++ b/packages/frontend/src/game/siltPlume.ts
+@@ -37,6 +37,7 @@ import {
+ } from 'three';
+ import { BERTHS, HARVEST_THROTTLE, HarvestThrottle, type OwnUnit } from '@echoes/shared';
+ import { dredgeStruck } from './dredge.ts';
++import { DARK } from './lampInk.ts';
+ 
+ /**
+  * Derived — the loudest gear any harvester runs, Overburden's SIG: a plume at
+@@ -249,7 +250,7 @@ export class SiltPlume {
+       this.colors.setXYZ(i, SILT_COLOR.r * fade, SILT_COLOR.g * fade, SILT_COLOR.b * fade);
+     }
+     this.alive = alive;
+-    this.points.visible = alive > 0;
++    this.points.visible = alive > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
+@@ -295,7 +296,7 @@ export class SiltPlume {
+     }
+     for (let i = slot; i < this.alive; i++) this.colors.setXYZ(i, 0, 0, 0);
+     this.alive = slot;
+-    this.points.visible = slot > 0;
++    this.points.visible = slot > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
+diff --git a/packages/frontend/src/game/structureLamp.ts b/packages/frontend/src/game/structureLamp.ts
+index 559bc5933..b93ae050c 100644
+--- a/packages/frontend/src/game/structureLamp.ts
++++ b/packages/frontend/src/game/structureLamp.ts
+@@ -1,3 +1,4 @@
++import { DARK } from './lampInk.ts';
+ import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
+ import { Faction, StructureKind } from '@echoes/shared';
+ 
+@@ -36,7 +37,7 @@ export function structureLamp(
+   faction: Faction
+ ): Vector3 | null {
+   const fixture = FIXTURES[kind];
+-  if (!fixture) return null;
++  if (!fixture || DARK) return null;
+   const mesh = scene.getObjectByName(typeof fixture === 'string' ? fixture : fixture[faction]);
+   if (
+     !(mesh instanceof Mesh) ||

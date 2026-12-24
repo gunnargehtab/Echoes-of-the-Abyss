@@ -140,6 +140,9 @@ const LINEAR_OF_BYTE = Float32Array.from({ length: 256 }, (_, byte) => {
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 });
 
+/** One sRGB byte in linear light. */
+export const byteLight = (byte: number): number => LINEAR_OF_BYTE[byte]!;
+
 /** The linear luminance of an sRGB pixel, so a map's pixel and a mesh's material fade alike. */
 export function byteLuminance(r: number, g: number, b: number): number {
   return linearLuminance(LINEAR_OF_BYTE[r]!, LINEAR_OF_BYTE[g]!, LINEAR_OF_BYTE[b]!);

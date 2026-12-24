@@ -39,7 +39,7 @@
  * axis at y = 0: the stem plate's face is the bow at +45 and the screw
  * hub's after face the stern at −45, 23.5 m across the caisson's flange,
  * and 23.1 m from the lower rudder's foot to the stacks' throats. 186
- * parts, 3,740 triangles, seven materials: `hull_black`, `oxide_rust`,
+ * parts, 3,928 triangles, seven materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, `amber_flood`, `amber_vent` and
  * `amber_lamp`. No accent is named: the hull, the caisson, the plant, the
  * fins and the tanks are drawn to both sides, port at −z (#642). What
@@ -737,5 +737,12 @@ bathyarch.deckHatches(root, { hatch: rust, wheel: black }, {
 // carries it past the 94th row of the bake (#1956 review).
 const k = metreTrue(root, L, { drawn: L });
 if (k !== 1) throw new Error(`consortium_caisson: root scale ${k}, expected exactly 1`);
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(plough_plate|tube_door|caisson_course)/);
+bathyarch.assetNumber(root, '090', {
+  deck: { on: ['pressure_hull', 'back_patch_0', 'back_patch_1', 'shoulder_plate_s0', 'crown_seam_0', 'crown_seam_1'], at: [22.5, 1.1], tall: 6.8 },
+  flanks: { on: ['caisson', 'flank_plate_±0'], at: [32.5, 0.6], tall: 5.6 },
+});
 
 await exportGlb(root, 'caisson-bathyarch.glb', { trim: bathyarch.TRIM });

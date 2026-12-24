@@ -391,4 +391,11 @@ if (Math.abs(size.x - DRAWN) > 1e-3)
   throw new Error(
     `${root.name}: drawn ${size.x.toFixed(4)} units across; the header says ${DRAWN}`
   );
-await exportGlb(root, 'refinery-bathyarch.glb', { trim: bathyarch.TRIM });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^conveyor_/);
+bathyarch.assetNumber(root, '028', {
+  deck: { on: 'platform', at: [58.7, 8.7], tall: 27 },
+});
+
+await exportGlb(root, 'refinery-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

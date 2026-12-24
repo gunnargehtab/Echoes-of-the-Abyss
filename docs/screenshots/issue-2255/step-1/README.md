@@ -68,7 +68,7 @@ The Cruiser's 26 are its spine lamp's own glossy base, with the light out. No pl
 
 Three of them with every lamp out, today and built.
 
-`node docs/screenshots/issue-2255/step-1/held.mjs 237d37798`:
+`node docs/screenshots/issue-2255/step-1/held.mjs 237d37798 939ccdd34`:
 
 | Hull | Parts re-cut | Lamps moved | Plan, m² | Box | Triangles | Shared, m² |
 | --- | --- | --- | --- | --- | --- | --- |

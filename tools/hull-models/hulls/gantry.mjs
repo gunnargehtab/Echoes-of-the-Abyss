@@ -32,7 +32,7 @@
  * +70 and the shops' after faces the stern at −70, the bed and the rudders
  * ending with them and the pressure hull's stern band 0.05 m inside,
  * 36.0 m across the shops' faces, and 42.8 m from the skeg's foot to the
- * worklight on the girder. 360 parts, 5,336 triangles, seven materials:
+ * worklight on the girder. 360 parts, 5,452 triangles, seven materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_flood`,
  * `amber_vent` and `amber_lamp`. No accent is named: the hull, the shops
  * and the gantry's frame are drawn to both sides, port at −z (#642). What
@@ -740,5 +740,13 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 // so the scale this returns is 1 and the root carries nothing.
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_gantry: root scale ${k}, expected 1`);
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(gantry_(leg|tie|beam|bogie|trolley)|spreader_|launch_gate)/);
+bathyarch.assetNumber(root, '140', {
+  deck: { on: 'pressure_hull_bow', at: [58.5, 2.6], tall: 4.6 },
+  starboard: { on: ['pressure_hull', 'flank_plate_s1'], at: [38.5, 0.6], tall: 4.8 },
+  port: { on: 'pressure_hull', at: [38.5, 0.6], tall: 4.8 },
+});
 
 await exportGlb(root, 'gantry-bathyarch.glb', { trim: bathyarch.TRIM });

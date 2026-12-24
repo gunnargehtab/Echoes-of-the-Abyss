@@ -64,7 +64,7 @@ import { inkLamp } from './lampInk.ts';
 import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
 import { installInstanceGlow, keepGlowOutsideToneMapping } from './modelLighting.ts';
-import { trimSheet } from './trimSheets.ts';
+import { coatSheet, trimSheet } from './trimSheets.ts';
 import { installNavySurface, type NavySurface } from './navySurface.ts';
 import { navyEdge, navySurface } from './navySurfaces.ts';
 import type { NavyEdge } from './navySurfaces.generated.ts';
@@ -419,6 +419,17 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
 
   const brightest = Math.max(0, ...[...materials].map((material) => luminance(material.color)));
   for (const material of materials) {
+    const sheet: unknown = material.userData.trim;
+    // Under a sheet of coats a finish is mixed whole, plate, paint and rust, at a level of its own
+    // (#2296): the texture is its colour, and nothing is left for `color` to say.
+    const coats =
+      typeof sheet === 'string' ? coatSheet(sheet, material.name, faction, palette) : null;
+    if (coats !== null) {
+      material.color.setScalar(1);
+      material.map = coats;
+      if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
+      continue;
+    }
     // A flat-coloured export has no ratios to keep, so every material takes
     // the ceiling rather than collapsing onto the floor. The register is by
     // rank on this model; the fade and the pale lift are by the finish's own
@@ -427,7 +438,6 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
     const { r, g, b } = material.color;
     const ratio = brightest > 0 ? authored / brightest : 1;
     const register = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
-    const sheet: unknown = material.userData.trim;
     // A dark sheet takes the finish down, so the finish stands over the
     // register by what its navy says the sheet takes (#2280).
     const lift = typeof sheet === 'string' ? (TRIM_SHEET.LIFT[sheet] ?? 1) : 1;

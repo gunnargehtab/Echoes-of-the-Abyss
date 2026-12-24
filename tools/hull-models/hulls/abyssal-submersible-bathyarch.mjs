@@ -22,11 +22,11 @@
  * y = 0: the viewport's face is the bow at +47.5 and the screw hub's
  * after face the stern at −47.5, 30.4 m across the claws' tips, and
  * 37.3 m from the skids' feet to the periscope's head. 140 parts and two
- * point lights, 3,140 triangles, four materials: `hull_black`,
- * `oxide_rust`, `iron_grey` and `amber_lamp` at the 2.6 the export burned
- * at. No accent is named: every pair is drawn to both sides, port at −z
- * (#642). The lamps and the parts the export named keep their hyphens;
- * the parts the navy's builders name have underscores.
+ * point lights, 3,302 triangles, five materials: `hull_black`,
+ * `oxide_rust`, `iron_grey`, `hazard_amber` and `amber_lamp` at the 2.6
+ * the export burned at. No accent is named: every pair is drawn to both
+ * sides, port at −z (#642). The lamps and the parts the export named keep
+ * their hyphens; the parts the navy's builders name have underscores.
  *
  * WHAT STANDS 4 m CLEAR (docs/factions.md, the Consortium's fourth rule):
  * the manipulators, one folded on each bow quarter (`foldedManipulators`).
@@ -417,4 +417,12 @@ bathyarch.glowLamps(root, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(upper_arm|forearm|elbow|claw)/);
+bathyarch.assetNumber(root, '095', {
+  deck: { on: ['pressure_hull', 'patch-1'], at: [19, 4], tall: 4.2 },
+  flanks: { on: 'pressure_hull', at: [-19.7, 2.5], tall: 4.4 },
+});
+
 await exportGlb(root, 'abyssal-submersible-bathyarch.glb', { trim: bathyarch.TRIM });

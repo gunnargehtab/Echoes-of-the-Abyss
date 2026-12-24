@@ -31,7 +31,7 @@ import {
   Texture,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Faction, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
+import { Faction, HIGH_GRAPHICS, TRIM_SHEET, UnitKind } from '@echoes/shared';
 import { buildTemplate, highVariant } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import {
@@ -119,9 +119,31 @@ describe("a navy's surface on a roster model", () => {
       }
     }
     assert.equal(navySurface('pelagia', 'grown_steel'), null);
-    assert.equal(navySurface('bathyarch', 'hull_black'), null);
     assert.ok(hasNavySurface('pelagia'));
-    assert.ok(!hasNavySurface('bathyarch'));
+    assert.ok(!hasNavySurface('env'));
+  });
+
+  it("gives the Consortium's four finishes one dented plate and one texture (#2296)", () => {
+    const finishes = NAVY_SURFACE_SCALES.bathyarch!;
+    // The finishes its sheet of coats is laid on, and no other.
+    assert.deepEqual(
+      Object.keys(finishes).sort(),
+      Object.keys(TRIM_SHEET.COATS.bathyarch!.FINISH).sort()
+    );
+    const { iron_grey: steel, ...others } = finishes;
+    for (const [name, scale] of Object.entries(others)) {
+      assert.deepEqual({ ...scale, image: undefined }, { ...steel, image: undefined }, name);
+      const [worn, plain] = [navySurface('bathyarch', name), navySurface('bathyarch', 'iron_grey')];
+      assert.ok(worn && plain);
+      assert.equal(worn.texture, plain.texture, `${name} loaded the plate a second time`);
+    }
+    assert.deepEqual(
+      NAVY_SURFACE_NAMES.filter((name) => name.startsWith('bathyarch-')),
+      ['bathyarch-iron_grey']
+    );
+    // Foam, unlit glass and the silt a yard has settled into are no plate.
+    for (const plain of ['baffle_foam', 'amber_lamp_unlit', 'ground_rust'])
+      assert.equal(navySurface('bathyarch', plain), null, plain);
   });
 
   it("gives the Directorate's two shells one image and one texture, and its structures none (#2248)", () => {

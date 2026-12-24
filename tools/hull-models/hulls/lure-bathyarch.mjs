@@ -29,7 +29,7 @@
  * NOT SAY" lists them. Metre-true at 100 m along +X, the hull axis at
  * y = 0: the ram's point is the bow at +50 and the telson's after edge
  * the stern at −50, 27.0 m across the fan, and 28.9 m from the keel ribs'
- * feet to the sail's cap. 176 parts, 3,248 triangles, six materials:
+ * feet to the sail's cap. 176 parts, 3,408 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`,
  * `amber_lamp_unlit` and `amber_lamp`. The hull and the fan are drawn to
  * both sides, port at −z (#642).
@@ -266,7 +266,8 @@ const fan = bathyarch.soundingBoards(root, { skins: [grey, black], rib: unlit, k
   rib: { w: 0.7, h: 0.4, from: 0.14, to: 0.94, sink: 0.05 },
   knuckle: { l: 1.6, h: 0.5, w: 3.0, at: 1.6 },
   rivets: { pitch: 5, from: 5, size: [0.8, 0.35, 0.8], inset: 0.65 },
-  beam: { x: [-24, -20.8], h: 1.4 },
+  // The boards sit on it. Sunk into them, as the builder has it, its ends and theirs were one plane.
+  beam: { x: [-24, -20.8], h: 1.4, sink: 0 },
   beside: RING,
 });
 if (fan.clear < 4) throw new Error(`lure: the fan stands ${fan.clear} m clear of the frames`);
@@ -429,4 +430,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(plectrum|(telson|fan_[ps]\d)(_rivet|$)|file_rail)/);
+bathyarch.assetNumber(root, '100', {
+  deck: { on: ['tergite_2', 'shell_patch_6'], at: [5.5, 0.3], tall: 5 },
+  flanks: { on: 'tergite_0', at: [31.5, 0.9], tall: 5.2 },
+});
+
 await exportGlb(root, 'lure-bathyarch.glb', { trim: bathyarch.TRIM });

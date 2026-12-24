@@ -27,7 +27,7 @@
  * them. Metre-true at 105 m along +X, the hull axis at y = 0: the ram's
  * point is the bow at +52.5 and the screw hub's point the stern at −52.5,
  * 25.2 m across the charge banks, and 25.6 m from the keel ribs' feet to
- * the sail's cap. 198 parts, 4,496 triangles, five materials:
+ * the sail's cap. 198 parts, 4,622 triangles, five materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber` and
  * `amber_lamp`. No accent is named: the hull and every slab on it are
  * drawn to both sides, port at −z (#642). What differs side to side is
@@ -401,4 +401,12 @@ bathyarch.seatedLamps(root, lampM, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(cell_\w+_(lid|collar)|gun$)/);
+bathyarch.assetNumber(root, '105', {
+  deck: { on: ['pressure_hull', 'deck_walk', 'shell_patch_6', 'walk_seam_3'], at: [34.3, 1.2], tall: 6.2 },
+  flanks: { on: 'charge_bank_±', at: [25.7, -0.3], tall: 4.5 },
+});
+
 await exportGlb(root, 'thurible-bathyarch.glb', { trim: bathyarch.TRIM });

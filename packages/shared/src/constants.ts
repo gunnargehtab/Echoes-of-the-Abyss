@@ -1124,7 +1124,77 @@ export const TRIM_SHEET = {
    * take back two thirds, and without this its hulls are black by the thermocline.
    */
   LIFT: { pelagia: 1.9 } as Readonly<Record<string, number>>,
+  /**
+   * TUNABLE — what stands under a sheet of coats, by the sheet's name (#2296, in development
+   * until the owner accepts the hulls; docs/asset-prompts-3d.md, "The Consortium's hull
+   * finish"). Such a sheet says how much light a plate keeps, how far it has rusted and where
+   * its paint has worn off, and the client mixes a finish from it (the frontend's coats.ts). So
+   * a finish here has a brightness of its own, the same on every model, where any other has its
+   * rank among its model's.
+   *
+   * Every level is a linear luminance in full light, and the sheet takes a quarter back. RUST and
+   * PAINT are the two that lie over a plate, and PANEL names the finish a number stands on where
+   * its own plate is pale: the black one, so a number that runs from black plate on to a pale
+   * patch stands on one tone. LIP is the rust at the edge of a chip, where half the paint is left.
+   *
+   * Fresh paint is held under a lamp at rest, since a lamp is a loudness: at 0.30 a silent
+   * Harvester's paint matched its own dimmed lamps, and it read as a ship that had not gone dark.
+   * At 0.24 a hull that rests well over SIG 22 still dims its lamps below its paint. Whether it may
+   * is the owner's call, put with this step.
+   */
+  COATS: {
+    bathyarch: {
+      RUST: 0.145,
+      PAINT: 0.24,
+      PANEL: 'hull_black',
+      LIP: 0.48,
+      FINISH: {
+        iron_grey: { LEVEL: 0.2, INK: 0.45, STAIN: 0, RUST: 1, PAINTED: false, PANELLED: true },
+        hull_black: {
+          LEVEL: 0.072,
+          INK: 0.45,
+          STAIN: 0,
+          RUST: 0.9,
+          PAINTED: false,
+          PANELLED: false,
+        },
+        oxide_rust: {
+          LEVEL: 0.07,
+          INK: 0.18,
+          STAIN: 0.47,
+          RUST: 1,
+          PAINTED: false,
+          PANELLED: false,
+        },
+        hazard_amber: { LEVEL: 0.2, INK: 0.45, STAIN: 0, RUST: 1, PAINTED: true, PANELLED: false },
+      },
+    },
+  } as Readonly<Record<string, NavyCoatLevels>>,
 } as const;
+
+/** What a navy's finishes are under its sheet of coats: `TRIM_SHEET.COATS`. */
+export interface NavyCoatLevels {
+  readonly RUST: number;
+  readonly PAINT: number;
+  readonly PANEL: string;
+  readonly LIP: number;
+  readonly FINISH: Readonly<Record<string, CoatFinish>>;
+}
+
+/** One finish under a sheet of coats, by its material's own name. */
+export interface CoatFinish {
+  /** Its bare plate's linear luminance in full light. */
+  readonly LEVEL: number;
+  /** The share of the navy's ink that plate wears, and of its rust for good. Neutral is the rest. */
+  readonly INK: number;
+  readonly STAIN: number;
+  /** What the sheet's rust is multiplied by on it. */
+  readonly RUST: number;
+  /** Whether it is painted, but where the sheet's paint has worn off. */
+  readonly PAINTED: boolean;
+  /** Whether a number on it stands on a panel of `PANEL`'s plate and not on its own. */
+  readonly PANELLED: boolean;
+}
 
 /**
  * Silt detail and seated stones — docs/art-direction.md "Silt detail and seated

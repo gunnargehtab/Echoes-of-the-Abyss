@@ -108,6 +108,7 @@ import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { bakeOcclusion, occlusionImage } from './occlusion.mjs';
 import { layoutTrim, sheetLayout } from './trim.mjs';
+import { layoutCoats } from './coats.mjs';
 import { embedImages } from './images.mjs';
 import {
   sceneParts,
@@ -1725,7 +1726,8 @@ export function tapExport(fn) {
  * `occlusion`, when given, is `bakeOcclusion`'s options (occlusion.mjs:
  * `size`, `rays`, `reach`), and the file carries the baked map on every
  * solid material; `trim`, when given, is a navy's sheet table (trim.mjs:
- * `name`, `strakeM`, `plateM` and the sheet's own numbers), and the file
+ * `name`, `strakeM`, `plateM` and the sheet's own numbers, or a sheet of
+ * `coats`, coats.mjs, which lays the part's numbers in too), and the file
  * carries the layout on every part's UV0 and the sheet's name on every
  * solid unlit material — the image itself is the navy's, drawn once by
  * sheets.mjs. Both run first, since they lay UV sets on the geometry the
@@ -1739,7 +1741,7 @@ export function tapExport(fn) {
 export async function exportGlb(root, filename, { occlusion = null, trim = null } = {}) {
   if (exportTap) return exportTap(root, filename);
   const out = outputPath(filename);
-  const laid = trim ? layoutTrim(root, sheetLayout(trim), trim) : null;
+  const laid = trim && (trim.coats ? layoutCoats(root, trim) : layoutTrim(root, sheetLayout(trim), trim));
   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
   const unflatten = flatFacets(root);
   const unshare = shareAlike(root);
@@ -1774,8 +1776,9 @@ export async function exportGlb(root, filename, { occlusion = null, trim = null 
         ? `\n  trim: ${trim.name} on uv0, ${laid.flat} faces flat and ${laid.round} unrolled, ` +
           (laid.own ? `${laid.own} laid by the script, ` : '') +
           `${[...laid.bands].map(([rows, n]) => `${n} at ${rows}`).join(', ')} strakes, ` +
-          `${laid.split} vertices split, a wrap every ${sheetLayout(trim).wrapM} m, ` +
-          `${laid.materials.size} materials tagged`
+          `${laid.split} vertices split, a wrap every ${trim.wrapM ?? sheetLayout(trim).wrapM} m, ` +
+          `${laid.materials.size} materials tagged` +
+          (laid.numbers?.length ? `, numbered ${[...new Set(laid.numbers)].join(', ')}` : '')
         : '') +
       (ao
         ? `\n  occlusion: ${ao.size}² on uv1, ${ao.charts} charts filling ${Math.round(100 * ao.coverage)} % ` +

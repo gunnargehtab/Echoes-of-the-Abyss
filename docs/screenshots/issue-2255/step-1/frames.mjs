@@ -6,6 +6,8 @@
  *   node docs/screenshots/issue-2255/step-1/frames.mjs clip   <out-dir>   # numbered stills of a swing round four hulls
  *   node docs/screenshots/issue-2255/step-1/frames.mjs fleet  <out-dir>   # Home, Close and Survey, HUD on
  *
+ * `clip <out-dir> Clarion` swings round that hull alone, on the servers `target` wants (#2272).
+ *
  * `fleet` takes the game as it is. The rest want hulls standing where the opening escort
  * would be, on a branch that is never pushed:
  *
@@ -115,11 +117,15 @@ const own = () => page.evaluate(() => window.__perspectiveLamps().units);
 
 if (mode === 'target') {
   // ../capture.mjs's cameras: which Clarion (0 the shallower), dolly, yaw, pitch and the HUD.
+  // Two more by name alone (#2272): low and square abeam, and from the port quarter, astern. A
+  // positive yaw stands toward the bow.
   const CAMERAS = {
     near: [0, 250, 0, 55, false],
     low: [0, 250, 38, 24, false],
     deep: [1, 250, 0, 55, false],
     play: [0, 1800, 0, 55, true],
+    side: [0, 250, 0, 14, false],
+    stern: [0, 250, -145, 28, false],
   };
   await models(8);
   const hulls = (await own())
@@ -128,12 +134,19 @@ if (mode === 'target') {
   if (hulls.length < 2) throw new Error('two Clarions wanted: start the servers without STAGE');
   await aim(hulls[0].xM, hulls[0].zM, 250, 0, 55, hulls[0].depthM);
   await page.waitForTimeout(1500);
-  for (const name of asked.length ? asked : Object.keys(CAMERAS)) {
+  // The deep one first: at 1,200 m the hull is 200 m under its rating, and the sea has crushed
+  // it before a software rasteriser has drawn three frames of the other.
+  const wanted = (asked.length ? asked : ['deep', 'near', 'low', 'play']).toSorted(
+    (a, b) => Number(b === 'deep') - Number(a === 'deep')
+  );
+  for (const name of wanted) {
     const [which, distance, yaw, pitch, hud] = CAMERAS[name];
     const { xM, zM, depthM } = hulls[which];
     await showHud(hud);
     await aim(xM, zM, distance, yaw, pitch, depthM);
     await settled();
+    if ((await own()).filter((unit) => unit.name === 'Clarion').length < 2 && name === 'deep')
+      throw new Error('the deep Clarion was crushed before its frame: start the servers again');
     await page.screenshot({ path: `${OUT}/${quality}-${name}.png` });
     console.log(name, `the Clarion at ${depthM} m`);
   }
@@ -159,8 +172,13 @@ if (mode === 'roster') {
   }
 }
 if (mode === 'clip') {
+  const [name] = asked;
   await aim(1300, 2700, 900, 0, 55, 380);
-  await models(20);
+  await models(name ? 8 : 20);
+  const [hull] = (await own())
+    .filter((unit) => unit.name === name)
+    .sort((a, b) => a.depthM - b.depthM);
+  if (name && !hull) throw new Error(`no ${name}: start the servers without STAGE`);
   await page.waitForTimeout(1200);
   await showHud(false);
   // Round the Cruiser, the Clarion, the Cantus and the Reciter, off one bow to the other, coming down.
@@ -168,7 +186,8 @@ if (mode === 'clip') {
   for (let i = 0; i < STILLS; i++) {
     const t = i / (STILLS - 1);
     const ease = t * t * (3 - 2 * t);
-    await aim(1500, 2400, 300 - 40 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);
+    if (hull) await aim(hull.xM, hull.zM, 250, -50 + 115 * ease, 55 - 37 * ease, hull.depthM);
+    else await aim(1500, 2400, 300 - 40 * ease, -40 + 80 * ease, 55 - 33 * ease, 380);
     await drawn(2);
     await page.screenshot({ path: `${OUT}/${String(i).padStart(3, '0')}.png` });
   }
