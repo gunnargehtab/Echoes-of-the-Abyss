@@ -6,8 +6,9 @@ All twenty hulls of the navy and its eight yards in one finish, built to
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-communes-hull-finish--spec-2280)).
 
 **The owner accepted it as built on 24 December 2026, on
-[the GTX 1070's frames](#on-the-gtx-1070).** A software
-rasteriser drew every other frame here (SwiftShader, the live client): those guided the build.
+[the GTX 1070's frames](#on-the-gtx-1070).** The same card drew
+[the promotion run](#the-promotion-run). A software rasteriser drew every other frame here
+(SwiftShader, the live client): those guided the build.
 
 Both sides of each pair stand on `main` at `b06e551a3`, so only the Commune differs.
 
@@ -207,10 +208,59 @@ which neither other run has, and the third pair was taken to settle it. The dear
 Close, at 2.54. The HUD's glass is switched off in these drives ([time.mjs](gpu/time.mjs) says
 why). [timing.json](gpu/timing.json) holds every reading.
 
+## The promotion run
+
+Taken 24 December 2026 on the same GPU, once the look was accepted, at `088505a39`. One page holds
+one match, so each frame is read against its own.
+
+![The Corvette, the Bastion and the Foundry in the standard palette, deuteranopia, protanopia and tritanopia, each as drawn and as the eye it serves sees it](promotion/palettes.jpg)
+
+Left to right: the standard palette, deuteranopia, protanopia, tritanopia. Each part is there as
+drawn, and under it as the eye its palette serves sees it, by a model of that eye (Machado,
+Oliveira and Fernandes 2009). The standard column is the same twice.
+
+- **The palettes.** The bands, the leaves and the lamps read apart in all three, because lightness
+  carries them. As that eye sees it, no part's light and dark stand closer than in the standard
+  palette. In deuteranopia and protanopia the navy is blue and its lamps a pale blue. In
+  tritanopia the Commune keeps its standard colours, and in the near view no pixel moves by more
+  than 2 of 255 from the standard palette's.
+- **The green pools by the yards** in the two red-green palettes are the kelp's own light, which
+  has a colour of its own there
+  ([style-neon-noir.md](../../../style-neon-noir.md), "Rule 5 in the colour-vision palettes").
+- **Reduced motion.** Two shots 20 s apart with the snow off: held, no pixel moves by more than
+  2 of 255. With motion on, 5.59 % do.
+
+The lightness from dark to light in each part, in CIE L\* of 100, from the 10th percentile to the
+90th ([contrast.py](promotion/contrast.py)):
+
+| Part | Standard | Deuteranopia | Protanopia | Tritanopia |
+| --- | --- | --- | --- | --- |
+| The Corvette's bands | 24.7 | 27.0 | 29.5 | 25.0 |
+| The veins and rim of its fin | 19.2 | 20.2 | 21.5 | 19.6 |
+| The Bastion's rings and zones | 31.7 | 38.6 | 41.1 | 31.9 |
+| The Foundry's pods | 14.3 | 14.7 | 16.9 | 14.8 |
+| The dimmest of their lamps, L\* itself | 91.9 | 83.8 | 87.8 | 91.3 |
+
+Then each part of the skin's relief was taken off alone, and the near view drawn again. Two takes
+of the build differ by 0.00 %:
+
+| Taken off | Pixels moved by more than 2 of 255 | The most one moves, on the Corvette |
+| --- | --- | --- |
+| The veins | 0.49 % | 69 |
+| The net | 0.09 % | 8 |
+| The growth lines | 0.10 % | 7 |
+
+The veins show. The net and the growth lines are faint, even as near as the camera goes.
+
+[promotion.sh](../../issue-2255/step-1/promotion/promotion.sh) takes it in under three minutes:
+
+```bash
+bash docs/screenshots/issue-2255/step-1/promotion/promotion.sh pelagia
+python docs/screenshots/issue-2280/step-1/promotion/contrast.py .dev-loop/promotion/pelagia
+```
+
 ## What it leaves
 
-- **The promotion run,** the look in three colour-vision palettes and with motion reduced, on the
-  same GPU. It is asked for on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 - **Two things the owner accepted as they are:** the knots on the yards' pods from astern, and the
   Slipway's two kinds of pod.
 - **Buried rings.** The Turret's mound ring is 94 % inside its mound, and stays green. Nothing
