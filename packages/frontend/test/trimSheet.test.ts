@@ -9,11 +9,16 @@
  * a Commune hull in the tutorial wears both. The loader cannot decode an
  * image here, so the sheet's texture is made and cached without one, and
  * what is held is ownership, not pixels.
+ *
+ * The Consortium's sheet is coats and not a colour (#2296), so its finishes wear a
+ * texture each, mixed in the palette's inks, and `color` says nothing. What the mix
+ * draws is coats.test.mjs's.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   BoxGeometry,
+  DataTexture,
   Group,
   Mesh,
   MeshStandardMaterial,
@@ -22,9 +27,10 @@ import {
 } from 'three';
 import { Faction, TRIM_SHEET, UnitKind } from '@echoes/shared';
 import { buildTemplate } from '../src/game/rosterModels.ts';
-import { ACTIVE_PALETTE } from '../src/game/palette.ts';
+import { NAVY_COATS } from '../src/game/navyCoats.generated.ts';
+import { ACTIVE_PALETTE, PALETTES, type Palette } from '../src/game/palette.ts';
 import { INK_SHARE_GREY, linearLuminance } from '../src/game/claddingInk.ts';
-import { TRIM_SHEET_NAMES, trimSheet } from '../src/game/trimSheets.ts';
+import { TRIM_SHEET_NAMES, coatSheet, trimSheet } from '../src/game/trimSheets.ts';
 
 /** Two plates and a lamp, the plates on one material tagged as a laid-out GLB's is. */
 function hull(tag: string): Group {
@@ -54,9 +60,20 @@ const materialsOf = (root: Group): MeshStandardMaterial[] => {
 describe('the trim sheet on a roster model', () => {
   it('filters every sheet at four taps', () => assert.equal(TRIM_SHEET.ANISOTROPY, 4));
 
-  for (const name of ['bathyarch', 'directorate', 'hadron', 'pelagia'])
+  /** The sheets that are one grey channel, read as the file is. */
+  const GREY = TRIM_SHEET_NAMES.filter((name) => NAVY_COATS[name] === undefined);
+
+  it('is three grey sheets and one of coats', () => {
+    assert.deepEqual([...GREY].sort(), ['directorate', 'hadron', 'pelagia']);
+    assert.deepEqual(Object.keys(NAVY_COATS), ['bathyarch']);
+    assert.ok(TRIM_SHEET_NAMES.includes('bathyarch'));
+    assert.deepEqual(Object.keys(TRIM_SHEET.COATS), Object.keys(NAVY_COATS));
+    // Shares of light, rust and wear are no colour, so nobody is handed the file as one.
+    assert.equal(trimSheet('bathyarch'), null);
+  });
+
+  for (const name of GREY)
     it(`ships ${name}, once, as a repeating sRGB texture`, () => {
-      assert.ok(TRIM_SHEET_NAMES.includes(name), `sheets: ${TRIM_SHEET_NAMES}`);
       const sheet = trimSheet(name);
       assert.ok(sheet);
       assert.equal(trimSheet(name), sheet, 'a second ask made a second texture');
@@ -83,17 +100,13 @@ describe('the trim sheet on a roster model', () => {
       assert.equal(m.map, second[i].map, 'a second template uploaded another sheet');
       assert.equal(m.map, m.name === 'iron_grey' ? trimSheet('directorate') : null);
     });
-    assert.notEqual(trimSheet('directorate'), trimSheet('bathyarch'));
-    assert.notEqual(trimSheet('hadron'), trimSheet('bathyarch'));
-    assert.notEqual(trimSheet('hadron'), trimSheet('directorate'));
-    for (const other of ['bathyarch', 'directorate', 'hadron'])
-      assert.notEqual(trimSheet('pelagia'), trimSheet(other));
+    assert.equal(new Set(GREY.map(trimSheet)).size, GREY.length, 'two navies share a sheet');
   });
 
   it('stands a finish over the register by what its sheet takes, and moves no hue (#2280)', () => {
     const key = { unit: UnitKind.Corvette, faction: Faction.Pelagia };
     const [bare] = materialsOf(buildTemplate(hull('no-such-navy'), key).root);
-    for (const name of TRIM_SHEET_NAMES) {
+    for (const name of GREY) {
       const lift = TRIM_SHEET.LIFT[name] ?? 1;
       assert.equal(lift > 1, name === 'pelagia', name);
       const [plate, lamp] = materialsOf(buildTemplate(hull(name), key).root);
@@ -105,9 +118,9 @@ describe('the trim sheet on a roster model', () => {
   });
 
   it('attaches the tagged material to its sheet, under the faction ink, and never a lamp', () => {
-    const template = buildTemplate(hull('bathyarch'), {
-      unit: UnitKind.Bulwark,
-      faction: Faction.Bathyarch,
+    const template = buildTemplate(hull('directorate'), {
+      unit: UnitKind.Corvette,
+      faction: Faction.Directorate,
     });
     const materials = materialsOf(template.root);
     // One draw for the two plates, one for the lamp: the merge kept the bucket.
@@ -115,11 +128,11 @@ describe('the trim sheet on a roster model', () => {
     const plate = materials.find((m) => m.name === 'iron_grey');
     const lamp = materials.find((m) => m.name === 'amber_lamp');
     assert.ok(plate && lamp);
-    assert.equal(plate.map, trimSheet('bathyarch'), 'the plate did not take the sheet');
+    assert.equal(plate.map, trimSheet('directorate'), 'the plate did not take the sheet');
     assert.equal(lamp.map, null, 'the lamp took one');
     // Hue is the palette's: what the plate holds over its neutral share, a
     // grey finish's (claddingInk.ts), has the primary's chromaticity.
-    const ink = ACTIVE_PALETTE.faction[Faction.Bathyarch].primary;
+    const ink = ACTIVE_PALETTE.faction[Faction.Directorate].primary;
     const primary = new MeshStandardMaterial({ color: ink }).color;
     const sum = primary.r + primary.g + primary.b;
     const { r, g, b } = plate.color;
@@ -128,6 +141,61 @@ describe('the trim sheet on a roster model', () => {
     for (const c of ['r', 'g', 'b'] as const)
       assert.ok(Math.abs((plate.color[c] - neutral) / got - primary[c] / sum) < 1e-6, `hue ${c}`);
     assert.ok(lamp.emissiveIntensity > 0);
+  });
+
+  it("lays the Consortium's coats on a finish as its whole colour, and never on a lamp (#2296)", () => {
+    const key = { unit: UnitKind.Bulwark, faction: Faction.Bathyarch };
+    const built = (palette: Palette) =>
+      materialsOf(buildTemplate(hull('bathyarch'), key, 'standard', palette).root);
+    const [plate, lamp, ...more] = built(ACTIVE_PALETTE);
+    assert.deepEqual([plate!.name, lamp!.name, more], ['iron_grey', 'amber_lamp', []]);
+    const coats = coatSheet('bathyarch', 'iron_grey', Faction.Bathyarch, ACTIVE_PALETTE);
+    assert.equal(plate!.map, coats, 'the plate did not take its coats');
+    assert.deepEqual(plate!.color.toArray(), [1, 1, 1], 'a second colour lies over the coats');
+    assert.equal(lamp!.map, null, 'the lamp took them');
+    assert.ok(lamp!.emissiveIntensity > 0);
+
+    // One texture a finish and a palette, whatever the models: a second hull uploads nothing.
+    assert.equal(built(ACTIVE_PALETTE)[0]!.map, coats);
+    const wearers = Object.keys(TRIM_SHEET.COATS.bathyarch!.FINISH).flatMap((finish) =>
+      Object.values(PALETTES).map((p) => coatSheet('bathyarch', finish, Faction.Bathyarch, p))
+    );
+    assert.equal(new Set(wearers).size, wearers.length, 'two finishes or two palettes share one');
+    assert.notEqual(built(PALETTES.deuteranopia)[0]!.map, coats);
+  });
+
+  it('is read as every sheet is, and is plain plate until the file is', () => {
+    const coats = coatSheet('bathyarch', 'hull_black', Faction.Bathyarch, ACTIVE_PALETTE);
+    assert.ok(coats instanceof DataTexture);
+    assert.equal(coats.colorSpace, SRGBColorSpace);
+    assert.equal(coats.wrapS, RepeatWrapping);
+    assert.equal(coats.flipY, false);
+    assert.equal(coats.anisotropy, TRIM_SHEET.ANISOTROPY);
+    assert.equal(coats.generateMipmaps, true);
+    const { width, height, data } = coats.image as {
+      width: number;
+      height: number;
+      data: Uint8Array;
+    };
+    const { bathyarch: sheet } = NAVY_COATS;
+    assert.deepEqual(
+      [width, height, data.length],
+      [sheet!.width, sheet!.height, 4 * width * height]
+    );
+    const bare = [...data.subarray(0, 4)];
+    assert.ok(Math.min(...bare) > 0 && bare[3] === 255, `${bare}`);
+    assert.ok(data.every((byte, i) => byte === bare[i % 4]));
+  });
+
+  it('has no coats for a finish the navy left bare, nor for another navy', () => {
+    for (const [sheet, finish] of [
+      ['bathyarch', 'baffle_foam'],
+      ['bathyarch', 'amber_lamp_unlit'],
+      ['bathyarch', 'ground_rust'],
+      ['directorate', 'iron_grey'],
+      ['no-such-navy', 'iron_grey'],
+    ] as const)
+      assert.equal(coatSheet(sheet, finish, Faction.Bathyarch, ACTIVE_PALETTE), null, finish);
   });
 
   it('keeps the sheet under the Sorrowgate laminate on a Commune hull', () => {

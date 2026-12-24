@@ -639,6 +639,7 @@ difference than that would be decoration.
 | `crystal-seam` (world light) | `#5B4A8C` | `#584996` | `#584996` |
 | `ore-trace` (world light) | `#7A5634` | `#7A5643` | `#7A5643` |
 | Bathyarch primary · accent | `#F2B233` · `#8C8378` | `#F5C542` · `#8C8378` | `#FFCF5C` · `#8C8378` |
+| Bathyarch rust, on its plate alone (#2296, in development) | `#9F5914` | none: the primary, darker | none: the primary, darker |
 | Pelagia primary · accent | `#1FA67A` · `#8FE36B` | `#2E9BD6` · `#9BE0FF` | `#2E9BD6` · `#9BE0FF` |
 | Directorate primary · accent | `#7A1B2E` · `#C2465E` | `#5E3A0F` · `#A8701C` | `#7A5218` · `#C98A2E` |
 | Hadron primary · accent | `#8B5CF6` · `#C9A6FF` | `#2323A0` · `#6660D8` | `#2323A0` · `#6660D8` |
@@ -701,6 +702,7 @@ the margin the jelly lantern was given
 | Jelly lantern (world light, High) | `#C56BC7` | `#CB68C3` |
 | Comb light (world light, High) | `#D2DC28` | `#6A422A` |
 | Bathyarch primary · accent | `#F2B233` · `#8C8378` | `#F0E0C8` · `#8C8378` |
+| Bathyarch rust, on its plate alone (#2296, in development) | `#9F5914` | none: the primary, darker |
 | Pelagia primary · accent | `#1FA67A` · `#8FE36B` | `#1FA67A` · `#8FE36B` |
 | Directorate primary · accent | `#7A1B2E` · `#C2465E` | `#A02030` · `#E0566B` |
 | Hadron primary · accent | `#8B5CF6` · `#C9A6FF` | `#0A3348` · `#1F6EA0` |

@@ -78,8 +78,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readGlb, boundsOf, finishFields, diffNodes, windingFault } from './glb.mjs';
 import { decodeGray, decodeRgb } from './png.mjs';
-import { drawTrimSheet } from './trim.mjs';
-import { navyTrims, sheetPath } from './sheets.mjs';
+import { COATS_FILE, drawSheet, navyTrims, renderCoats, sheetPath } from './sheets.mjs';
 import {
   SURFACE_FILE,
   drawAll as drawSurfaces,
@@ -399,11 +398,12 @@ try {
   // Each navy's trim sheet is drawn once into the client's assets
   // (sheets.mjs), so the committed image is held to the draw as the
   // occlusion map is held to the bake: two grey levels of slack, no more.
+  // A sheet of coats holds three shares a texel, not one (coats.mjs, #2296).
   for (const [name, trim] of await navyTrims()) {
-    const drawn = drawTrimSheet(trim);
+    const drawn = drawSheet(trim);
     let committed;
     try {
-      committed = decodeGray(readFileSync(sheetPath(name)));
+      committed = (trim.coats ? decodeRgb : decodeGray)(readFileSync(sheetPath(name)));
     } catch {
       failed++;
       console.error(`✗ trim sheet ${name}.png is not committed — run tools/hull-models/sheets.mjs`);
@@ -418,6 +418,19 @@ try {
       );
     } else console.log(`✓ trim sheet ${name}.png agrees with its draw`);
   }
+  let coats = null;
+  try {
+    coats = readFileSync(COATS_FILE, 'utf8');
+  } catch {
+    /* missing counts as drift */
+  }
+  if (coats !== (await renderCoats())) {
+    failed++;
+    console.error(
+      `✗ ${COATS_FILE.slice(repo.length + 1)} ${coats === null ? 'is missing' : 'disagrees with the draw'}\n` +
+        '  run `node tools/hull-models/sheets.mjs` and commit it'
+    );
+  } else console.log(`✓ ${COATS_FILE.slice(repo.length + 1)} agrees with the draw`);
 
   // Each navy material's surface is drawn once into the client's assets too
   // (surfaces.mjs, #1811), three bytes a texel, and held to the same slack.

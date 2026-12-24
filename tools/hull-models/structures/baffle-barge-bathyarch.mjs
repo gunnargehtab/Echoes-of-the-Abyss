@@ -164,7 +164,8 @@ bathyarch.patchPlates(
     plates: [
       ['brown', [1.2, 0.1, 0.8], [1.7, 0.91, -0.7], 0.12],
       ['grey', [0.8, 0.7, 0.1], [-2.1, 0.2, 1.56]],
-      ['paint', [0.9, 0.5, 0.1], [2.2, -0.3, -1.56]],
+      // Short of the skirt's end, which the file drew it flush with (#2251).
+      ['paint', [0.9, 0.5, 0.1], [2.15, -0.3, -1.56]],
     ],
   }
 );
@@ -258,4 +259,11 @@ if (Math.abs(size.x - DRAWN) > 1e-3)
   throw new Error(
     `${root.name}: drawn ${size.x.toFixed(4)} units across; the header says ${DRAWN}`
   );
-await exportGlb(root, 'baffle-barge-bathyarch.glb', { trim: bathyarch.TRIM });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(winch-drum|capstan)/);
+bathyarch.assetNumber(root, '018', {
+  deck: { on: 'deck-plate', at: [13.5, -6.8], tall: 9 },
+});
+
+await exportGlb(root, 'baffle-barge-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

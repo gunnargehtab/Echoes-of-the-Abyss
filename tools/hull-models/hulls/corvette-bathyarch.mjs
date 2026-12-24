@@ -19,7 +19,7 @@
  * 80 m along +X, the hull axis at y = 0: the sonar boss's face is the bow
  * at +40 and the screw's hub the stern at −40, 21.5 m across the sponsons
  * and 23.1 m from the keel skid's foot to the mast lamp's head. 115
- * parts, 2,224 triangles, five materials: `hull_black`, `oxide_rust`,
+ * parts, 2,422 triangles, five materials: `hull_black`, `oxide_rust`,
  * `iron_grey`, `hazard_amber`, and `amber_lamp` at the 3.5 the export
  * burned at. No accent is named: every pair is drawn to both sides, port
  * at −z (#642).
@@ -283,4 +283,13 @@ bathyarch.seatedLamps(root, lamp, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(sponson_|rack_strap)/);
+bathyarch.assetNumber(root, '080', {
+  deck: { on: ['pressure_hull', 'spine_plate'], at: [-22, 0.3], tall: 3.6 },
+  starboard: { on: ['pressure_hull', 'patch_oxide_s2'], at: [23.8, -0.2], tall: 5 },
+  port: { on: 'pressure_hull', at: [23.8, -0.2], tall: 5 },
+});
+
 await exportGlb(root, 'corvette-bathyarch.glb', { trim: bathyarch.TRIM });

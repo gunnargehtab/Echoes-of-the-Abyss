@@ -30,10 +30,12 @@
  * the colour is the faction's ink, recoloured from the active palette at
  * load (rosterModels.ts, docs/graphics-standards.md gate 4), so the hue on
  * screen is still the palette's and the sheet says only where a plate ends.
+ * The Consortium's says more, in three shares and still no colour, and has a
+ * draw and a layout of its own (coats.mjs, #2296).
  * It is written in linear light and encoded sRGB, as a base colour is read,
- * and held bright: its mean is reported, and the Consortium's reads
- * about 0.86 of white, so the register rosterModels.ts puts a navy on
- * (`CLADDING_CEILING`) moves by a seventh. Emissive is untouched, since
+ * and its mean is reported: the Directorate's and the Order's are held
+ * bright, about 0.9 of white, so the register rosterModels.ts puts a navy on
+ * (`CLADDING_CEILING`) moves by a tenth. Emissive is untouched, since
  * a base-colour map never reaches `emissive` (gate 3), and a lamp material
  * is not tagged at all: the layout lays every part, and the tag goes to the
  * solid, unlit materials (glb.mjs `occludes`). Sorrowgate's triplanar
@@ -78,11 +80,9 @@
  * **The sheet is drawn, not painted.** `drawTrimSheet` rasterises the bands
  * from the navy's numbers: `PLATES` plates a wrap, half a plate of stagger
  * on alternate strakes, a seam at `seam` of the plate's light with
- * weathering beside it — in texels of a 512² sheet, or in metres as a lap
- * with a lit lip (#1107; `drawTrimSheet` says why) — each plate at its own
- * tone from an integer hash, ramped along its length, under grime and a
- * grain. Every number is the navy's (factions/bathyarch.mjs `TRIM` is the
- * first, and its `name` is the sheet's file and tag), so the image is
+ * weathering beside it, each plate at its own tone from an integer hash,
+ * under a grain. Every number is the navy's (its `TRIM` table, whose `name`
+ * is the sheet's file and tag), so the image is
  * reproduced wherever the script runs and compared texel by texel. The
  * Directorate's `tergite` pattern keeps the bands but curves their
  * transverse seams, without the stagger or longitudinal grid: shadow under
@@ -247,6 +247,9 @@ function facetsOf(g) {
       return null;
   }
 }
+
+/** Whether a part is unrolled and not laid flat: a round type of more than `PRISM` facets. */
+export const unrolls = (g) => ROUND.has(g.type) && (facetsOf(g) ?? Infinity) > PRISM;
 
 /** [0, 1) from integers, the same on every machine. */
 export function hash(...ints) {
@@ -421,22 +424,15 @@ function leafShade(s, t, which, table) {
  * height to leaves is drawn twice as tall and half as wide, and costs a frame
  * what a square one does.
  *
- * A seam is given one of two ways. `seamPx` and `weatherPx` are texels of a
- * 512 sheet, a seam both sides of the joint — but a texel is 4.7 cm along a
- * plate and 19 cm across a strake of every band but the one-strake band, so
- * a seam in texels is four times wider across those strakes than along them.
- * `seamM` and `weatherM`, when a navy gives them, are metres on both axes
- * (#1107), with the lap: a seam's shadow falls on the plate's far end and
- * the strake's top, and `lip`, when given, is the light the overlapping edge
- * catches on the near side. `ramp`, `grime` and `rivet` are off at 0
- * (`rivetM` is a rivet's radius), so a table that names none of the metre
- * keys draws what it drew before them, texel for texel.
+ * `seamPx` and `weatherPx` are texels of a 512 sheet, a seam both sides of the
+ * joint. A plate that laps, rusts and is riveted is the Consortium's, and is
+ * drawn on a sheet of coats (coats.mjs, #2296) and not on this one.
  *
  * The `facet` pattern reads `seamM` as a hairline centred on the joint,
  * half each side, and `chamferM` as a flat band of `chamfer` light beyond
  * it on both sides (#1109): a plane's edge catches the key wherever the
- * plane is, so no side is the shadow side. It reads no lap, lip, weather,
- * ramp, grime, rivet, arch or growth, and its tone is keyed on the
+ * plane is, so no side is the shadow side. It reads no weather, arch or
+ * growth, and its tone is keyed on the
  * strake's distance from the band's middle rather than the strake, so the
  * sheet is the same under v → v0 + v1 − v within every band — which is how
  * `layoutMesh` lays the port face of a keel-centred part against its
@@ -460,8 +456,8 @@ function leafShade(s, t, which, table) {
  * at whole plates and a one-plate part spans half a wrap, so a field with the
  * wrap's period met itself at the unroll's seam half a field out of phase (the
  * #1110 review's 51 levels down the Reed's port beam). It reads none of the
- * plate's seam, lap, lip, weather, tone, ramp, grime, rivet, arch, growth or
- * chamfer keys, and the other three patterns read none of these.
+ * plate's seam, weather, tone, arch, growth or chamfer keys, and the other
+ * patterns read none of these.
  *
  * `leaf`, a table, draws `LEAVES` leaves over the sheet's upper half, root at
  * `u` 0 and tip at `u` 1 (`leafShade`).
@@ -475,21 +471,12 @@ export function drawTrimSheet({
   seamPx = 3,
   weatherPx = 8,
   seamM = 0,
-  weatherM = 0,
   light = 0.98,
   seam = 0.35,
   weather = 0.08,
-  lip = 0,
   chamferM = 0,
   chamfer = 0,
   tone = 0.08,
-  ramp = 0,
-  grime = 0,
-  grimeM = 8,
-  rivet = 0,
-  rivetM = 0.07,
-  rivetPitchM = 0.6,
-  rivetInM = 0.35,
   samples = 1,
   grain = 0.015,
   archPx = 0,
@@ -520,9 +507,6 @@ export function drawTrimSheet({
   // would lose it between two texel centres.
   const texU = wrapM / width;
   const seamU = Math.max(seamM, texU);
-  // Grime's two octaves, each a whole number of cells a wrap so it tiles.
-  const coarse = Math.max(1, Math.round(wrapM / grimeM));
-  const fine = Math.max(1, Math.round((8 * wrapM) / (3 * grimeM)));
 
   // The grown pattern's lips, a row a band, and the cells its wander takes a plate.
   const zones = new Map(bands.map(({ rows }) => [rows, zoneStations(rows, strakeM, zoneM)]));
@@ -599,8 +583,7 @@ export function drawTrimSheet({
       // two halves of a butt are one value, and the wrap closes to the
       // level. The chamfer runs on from it at its own light, the same on
       // both sides, since a plane's edge catches the key from wherever the
-      // plane faces. Nothing ramps, grimes or rivets a polished plane, so
-      // the keys below are not read.
+      // plane faces.
       const texV = strakeM / strakeH;
       const seamV = Math.max(seamM, texV);
       const du = Math.min(a, 1 - a) * plateM;
@@ -609,49 +592,15 @@ export function drawTrimSheet({
       if (du < seamU / 2 + chamferM || dv < seamV / 2 + chamferM) return Math.max(L, chamfer);
       return L;
     }
-    // A plate is never quite flat: a slow ramp along it, its sign the plate's.
-    if (ramp) L *= 1 + ramp * (hash(7, band.rows, s, p) < 0.5 ? -1 : 1) * (2 * a - 1);
-    if (grime) {
-      const xm = u * wrapM;
-      const ym = (s + t) * strakeM;
-      const n =
-        0.65 * valueNoise(xm, ym, wrapM / coarse, coarse, 11) +
-        0.35 * valueNoise(xm, ym, wrapM / fine, fine, 13);
-      L *= 1 - grime * smoothstep(0.35, 0.8, n);
-    }
-    // Texel seams, the plate's or a tergite's; the metre keys below are the
-    // plate pattern's alone.
-    if (!(seamM > 0)) {
-      const du = Math.min(a, 1 - a) * plateW;
-      const d = chitin ? du : Math.min(du, Math.min(t, 1 - t) * strakeH);
-      if (d < seamT) return L * seam;
-      const wear = 1 - smoothstep(seamT, seamT + weatherT, d);
-      // Shadow under the overlapping lip, a clean edge above it. Growth
-      // follows that same curve and fades at the lip instead of crossing it.
-      L *= 1 - weather * wear * (chitin && a > 0.5 ? 0 : 1);
-      if (chitin)
-        L -= growth * (0.5 + 0.5 * Math.cos(a * growthRings * Math.PI * 2)) * Math.sin(a * Math.PI);
-      return L;
-    }
-    const texV = strakeM / strakeH;
-    const seamV = Math.max(seamM, texV);
-    const near = Math.min((a * plateM) / seamU, (t * strakeM) / seamV);
-    const far = Math.min(((1 - a) * plateM) / seamU, ((1 - t) * strakeM) / seamV);
-    if (far < 1 || (!lip && near < 1)) return L * seam;
-    if (near < 1) return Math.max(L, lip);
-    const past = Math.min(
-      Math.min(a, 1 - a) * plateM - seamU,
-      Math.min(t, 1 - t) * strakeM - seamV
-    );
-    L *= 1 - weather * (1 - smoothstep(0, weatherM, past));
-    // A row of rivets in from each strake edge, along the strake, stopping
-    // short of a butt: a disc of radius `rivetM` in metres, which the
-    // samples take at its coverage of the texel rather than grown to fill it.
-    if (rivet && Math.min(a, 1 - a) * plateM > rivetInM) {
-      const along = (((u * wrapM) % rivetPitchM) + rivetPitchM) % rivetPitchM;
-      const rv = Math.min(Math.abs(t * strakeM - rivetInM), Math.abs((1 - t) * strakeM - rivetInM));
-      if (Math.hypot(along - rivetPitchM / 2, rv) < rivetM) L *= rivet;
-    }
+    const du = Math.min(a, 1 - a) * plateW;
+    const d = chitin ? du : Math.min(du, Math.min(t, 1 - t) * strakeH);
+    if (d < seamT) return L * seam;
+    const wear = 1 - smoothstep(seamT, seamT + weatherT, d);
+    // Shadow under the overlapping lip, a clean edge above it. Growth
+    // follows that same curve and fades at the lip instead of crossing it.
+    L *= 1 - weather * wear * (chitin && a > 0.5 ? 0 : 1);
+    if (chitin)
+      L -= growth * (0.5 + 0.5 * Math.cos(a * growthRings * Math.PI * 2)) * Math.sin(a * Math.PI);
     return L;
   };
 
@@ -659,7 +608,7 @@ export function drawTrimSheet({
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < width; x++) {
       // `samples` a side inside the texel, averaged in linear light, so a
-      // rivet finer than a texel is drawn at its coverage (a metre seam is
+      // line finer than a texel is drawn at its coverage (a metre seam is
       // held to a texel above, so it never is).
       let L = 0;
       for (let j = 0; j < samples; j++)
@@ -716,7 +665,7 @@ function bandFor(bands, crossM, strakeM) {
  * gave a cube-like drum's own axis the larger spread (the Lure's `can_1`,
  * 0.994 against 1).
  */
-function roundAxis(g) {
+export function roundAxis(g) {
   const p = g.attributes.position;
   const corners = new Map();
   for (let i = 0; i < p.count; i++) {
@@ -917,7 +866,7 @@ export function layoutTrim(root, sheet, { strakeM = 6, name, untagged = [], mirr
  * turned back it lays as it would square, and past 45° it lays as the next
  * quarter turn.
  */
-function frameOf(m) {
+export function frameOf(m) {
   const q = new THREE.Quaternion();
   m.decompose(new THREE.Vector3(), q, new THREE.Vector3());
   const R = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
@@ -989,7 +938,7 @@ function extentsOf(pos, count) {
  * no coplanar neighbour — a cone's or a dome's apex — is its own facet.
  * Caps and anything not a side triangle are left at 0: nothing reads them.
  */
-function facetMids(pos, count, angle, normals, side) {
+export function facetMids(pos, count, angle, normals, side) {
   const tris = count / 3;
   const keys = new Array(count);
   for (let k = 0; k < count; k++)
@@ -1049,8 +998,8 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
   const m = mesh.matrixWorld;
   // A round type of `PRISM` facets or fewer is plates, and takes the flat
   // path below with the boxes (#1124; the header says why the count alone).
-  const prism = ROUND.has(g.type) && (facetsOf(g) ?? Infinity) <= PRISM;
-  const isRound = ROUND.has(g.type) && !prism;
+  const isRound = unrolls(g);
+  const prism = ROUND.has(g.type) && !isRound;
   const corner = new Uint32Array(count);
   const pos = new Float64Array(count * 3);
   const v = new THREE.Vector3();
@@ -1327,7 +1276,7 @@ function layoutMesh(mesh, { bands, wrapM, leaves = false }, strakeM, mirror) {
  * split copies a vertex's every attribute as it was. Returns the vertices
  * added.
  */
-function writeUv(g, uv, corner) {
+export function writeUv(g, uv, corner) {
   if (!g.index) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     return 0;

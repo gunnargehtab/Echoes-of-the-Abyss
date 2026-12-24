@@ -657,6 +657,12 @@ tiles.
   needs no image, tap or pass (`packages/frontend/src/game/groundEdge.ts`). A step under
   6 cm deep takes none. It multiplies the ink, so hue stays the faction's (gate 4). It is lit
   as the plate is and emits nothing, so it goes dark where the plate does (gate 3).
+- **A worn edge is the same line, broken, and bare metal.** *In development
+  ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296);
+  [issue-2296](screenshots/issue-2296/README.md)).* A hull rubs along its corners first. So where
+  a row says `worn`, a noise fixed on the hull draws the line in and out from its crease and to
+  nothing in places, and what shows is the grey under the finish and not the ink raised. It is on
+  plate and on no fitting: a line round every patch is an outline.
 
 *The Knights' surface was accepted on 23 December 2026, by the owner, on the named GPU's
 frames of the hulls that wear it (#2255;
@@ -708,7 +714,18 @@ axis as it does above and below it. One image serves both of the hulls' shells, 
 is worn with moves both qualities
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
-The numbers that draw these two are SPEC, accepted with the hulls, and so are the pigment's. A row is a material's in its
+*The Consortium's is in development (#2296), and its numbers are TUNABLE until the owner
+accepts the hulls that wear it.* It is plate the sea leans on: dished between frames three metres
+apart, each panel by its own depth and up to 7.5 cm, and struck here and there by a dent up to
+7 cm deep. One image serves the navy's four finishes, `iron_grey`, `hull_black`, `oxide_rust` and
+`hazard_amber`, on hulls and structures alike. The edge reaches up to 30 cm either side of a
+crease over 25° on the grey, 25 on the black and 19 on the oxide, four fifths of the way to a
+metal at 0.25, 0.13 and 0.12 of full light. The paint has none, since its chips are on the navy's
+sheet. A part under 5 m long or 2.6 m across is a fitting. The finish under it moves Low as well
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)).
+
+The numbers that draw the Directorate's and the Knights' are SPEC, accepted with the hulls, and so
+are the Commune's pigment's. A row is a material's in its
 navy's `SURFACE` (`tools/hull-models/factions/`), and `tools/hull-models/test/surface.test.mjs`
 holds the two together. What the table leaves out of the two navies' rows, the drift, the mottle
 and the brushed grain's cells, is TUNABLE. The Commune's relief was accepted before them, at the
@@ -3273,6 +3290,11 @@ takes 13 s and the Bulwark's 57 s. A hull drawn at 60 m has less for a map to sa
 *For [#1005](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1005), row 6 of the
 audit below: a UV layout the kit writes, a sheet the kit draws, and the first hull on it.*
 
+*The Consortium's sheet is [coats](#the-consortiums-coats) since
+[#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296), in development. What
+this section measures of that navy, its laps, its rivets, its bytes and its frames, is the grey
+sheet it wore until then. The layout is how the other three navies' models are still laid.*
+
 **UV0 is laid out by the script that builds the model, in metres.** Until this, UV0 on a
 part said only that it merges (kit.mjs `uvAlike`): a three constructor carried its own 0..1
 parameterisation, an extruded plate its outline's metres, a sweep zeros, and nothing sampled
@@ -3325,8 +3347,8 @@ colour is the faction's ink, recoloured from the active palette at load (`roster
 gate 4), so hue is still the palette's and the sheet says only where a plate ends. It never
 reaches `emissive`, so gate 3 holds unaltered, and it adds no pass, call or triangle, so
 gates 6 and 8 are untouched. The sheet is held bright for the register the conn view puts a
-navy on (`CLADDING_CEILING`): the Consortium's reads a mean of **0.86** in linear light, so
-its models land a seventh under it. Sorrowgate's triplanar surfaces
+navy on (`CLADDING_CEILING`): the Consortium's grey one read a mean of **0.86** in linear light, so
+its models landed a seventh under it. Sorrowgate's triplanar surfaces
 ([visual-reboot.md](visual-reboot.md)) are kept: the laminate multiplies `diffuseColor`
 after three's `map_fragment`, so a Commune hull in the tutorial wears both, the sheet under
 the laminate, and `packages/frontend/test/trimSheet.test.ts` holds the chain.
@@ -3336,22 +3358,13 @@ gave its seam in texels, and a texel is 4.7 cm along a plate but 19 cm across a 
 the two-, four- and eight-strake bands, so a butt was drawn 9 cm wide and a strake seam
 38 cm. The conn view draws a hull at about 3 px/m, where the butts mipmapped away and a
 hull read as stripes, and the 0.08 patchwork, the one signal coarse enough to survive,
-moved a lit hull by a grey level or two. Since
-[#1107](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1107) a navy may give
-its joints in metres (`seamM`, `weatherM`), and the Consortium's are drawn as laps: a
-**0.25 m** seam at **0.4** of the plate on the plate's far end and the strake's top, a lit
-lip as wide on the near side, and **0.8 m** of weathering beside both, so a joint is about
-a pixel's shadow beside a pixel's light at the conn view's range. Its patchwork is
-**0.12**, each plate ramped **±5 %** along its length, under **5 %** of grime in two
-octaves, cells of 8 and 3 m, each a whole number of cells a wrap so the sheet still tiles.
-Its rivets are the lap's, discs **0.14 m** across at a 0.6 m pitch 0.45 m in from each
-strake edge, read close in; the hero rivets stay geometry, `rivetRows`' boxes 0.3 to 1 m
-across (the Bulwark's 0.9 and 1 m), two to seven times the drawn ones. Each texel averages
-sixteen samples in linear light, so a rivet finer than a texel is drawn at its coverage
-rather than grown to the texel; a seam is never drawn narrower than a texel on either axis,
-which the Consortium's 0.25 m never is. A table that names none of these keys draws what
-it drew before, texel for texel, and `tools/hull-models/test/trim.test.mjs` holds that, a
-seam's width on both axes and a rivet's area, each in metres. The sheet is filtered at
+moved a lit hull by a grey level or two. So since
+[#1107](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1107) the Consortium's
+joints were laps in metres, a **0.25 m** seam at **0.4** of the plate beside a lit lip as wide
+and **0.8 m** of weathering, over a patchwork of **0.12** and rivets **0.14 m** across. Its coats keep the seam, the weathering and the
+rule: a joint is about a pixel's shadow beside a pixel's light at the conn view's range. The
+patchwork it kept at 0.12 still drew as one brown, which is what #2296 took up. The sheet is
+filtered at
 four taps (`TRIM_SHEET.ANISOTROPY`, Sorrowgate's number), so a deck seen from the low
 camera keeps its plates, and the lit table and the portraits filter it the same
 (`tools/hull-renders/trimSheets.mjs`); that is a sampler state, not a pass, call or texel
@@ -3379,7 +3392,8 @@ were. The sheet reaches the sprite's value and not its ink: the bake also writes
 pass, the albedo without the sheet, and the sprite reads each pixel's share of ink from it,
 as the mesh reads its material
 ([asset-prompts-3d.md](asset-prompts-3d.md#chroma-falls-as-value-rises--spec-2151),
-Block 2b, #2158). The lit table (`tools/hull-renders/inspect.mjs`) and the portraits
+Block 2b, #2158). A sheet of coats reaches it as a shade: how light the mix is at each texel
+against that finish with nothing on it. The lit table (`tools/hull-renders/inspect.mjs`) and the portraits
 (`tools/hull-renders/render.mjs`) attach the sheet too, by the name each material carries, as
 `trimSheets.ts` does ([#1112](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1112),
 `tools/hull-renders/trimSheets.mjs`), so a reviewer judges the plates the conn view draws; an
@@ -3566,7 +3580,7 @@ changes the albedo alone (`responsory-albedo.png`, 7,191 to 19,047 bytes, 21,963
 at 4 px/m) and the height and emissive maps are byte for byte what they were, the glow on its
 gate-3 target of 3.10. The sheet is
 **1,653 bytes**, flat fields compressing where plate and chitin do not, at a mean linear
-luminance of **0.899**: under the Directorate's 0.938, over the Consortium's 0.857, so a
+luminance of **0.899**: under the Directorate's 0.938, over the 0.857 of the Consortium's grey one, so a
 polished navy is not darker than riveted plate on the register the conn view puts it on. On
 the GPU it is the same 512² RGBA8 upload with mipmaps, **1.33 MiB** once per navy present, no
 draw or triangle more. With four staged Responsories on Ventfront, read on the GTX 1070 at
@@ -3640,7 +3654,7 @@ mark is drawn for the camera that reads it, and no player read those.
   Reed's and the Rootstock's, which take one down the keel. A blade on edge is all rim, and the
   Cruiser's lit frills stay the lamps they were.
 - **The sheet is dark, and the recolour gives some of it back.** Its mean is **0.361** in linear
-  light, where the other three navies' run from 0.857 to 0.938, because a zone is mostly the shade
+  light, where the Directorate's is 0.938 and the Knights' 0.899, because a zone is mostly the shade
   behind a lip. A sheet can only darken the ink. So a finish under this one stands at **1.9** times
   its place on the register (`TRIM_SHEET.LIFT`), and averages two thirds of that place with its
   lips over it. A hull's skin is authored paler as well, and averages 0.067 where it averaged
@@ -3676,6 +3690,58 @@ square one, **1.33 MiB** with its mipmaps once the navy is present.
 The Commune is Sorrowgate's navy too. The tutorial's triplanar laminate multiplies `diffuseColor`
 after `map_fragment` with the sheet under it, on the escorts and the two tenders
 ([mission-sorrowgate.md](mission-sorrowgate.md) §5).
+
+#### The Consortium's coats
+
+*In development ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296);
+[issue-2296](screenshots/issue-2296/README.md)). Every number here is TUNABLE until the owner
+accepts the hulls that wear it.*
+
+A grey sheet multiplies a navy's ink, so it can say how dark a plate is and nothing else. The
+Consortium is "hazard yellow, rust bleed", with "older armour showing through newer plate"
+([factions.md](factions.md)). Rust and worn paint are each a second thing to say of a plate, and
+no multiple of one ink says them.
+
+- **The sheet holds three shares a texel, and no colour.** Red is the light a plate keeps by its
+  age, its seams and its dirt. Green is how far it has rusted. Blue is where its paint has worn
+  off. `tools/hull-models/coats.mjs` draws it from the navy's `TRIM`
+  (`tools/hull-models/factions/bathyarch.mjs`) with no random number in it, and
+  `npm run check:models` holds the committed file to the draw.
+- **The client mixes each finish from it, once, at load** (`packages/frontend/src/game/coats.ts`):
+  the bare plate, the paint where it holds, the rust that got in, and the light over all of it.
+  What a plate, the paint and the rust are is a table of the finish's own
+  ([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--in-development-2296)),
+  and their hues are the palette's (gate 4).
+- **So a finish is one texture, worn as any colour map is.** Low's program stays three's own. The
+  mips are of the colour and not of the shares, which paint chips would alias in. And the lit
+  table, the portraits and the chart's bake mix with the client's code
+  (`tools/hull-renders/trimSheets.mjs`), so none can draw another plate than the game's.
+- **Every plate is one of three ages.** On the sheet 45 % of it is new and keeps 0.9 to 1 of its
+  light, 38 % is middling at 0.7 to 0.8, and the rest is old at 0.46 to 0.58. Age runs in patches,
+  since a yard replaces a stretch of plate at a time. A plate is 9 to 21 m long in a strake of 6 m,
+  so few joints line up with the next strake's.
+- **Rust runs with the water:** aft on a hull and down on a yard, from the seam ahead of it and
+  from each rivet. On old plate half of the streaks pass 3.8 m and one in ten 8.5 m. A face may lie
+  either way across the water, so the sheet holds its plate twice.
+- **Paint goes at the edges and the rivets first,** and off an old plate before a new one. What
+  shows is the steel.
+- **Two bands are paint and not plate.** One is a hazard strip in slanting bars. The other is the
+  ten stencilled figures.
+- **A number is cut into the plate it stands on.** The export splits the faces under it along the
+  edges of its figures' cells and lays those faces on the figures. So it adds no part and no draw,
+  nothing stands proud to flicker, no outline moves, and a closed part stays closed
+  (`tools/hull-models/test/coats.test.mjs`). It runs on over the patches and seams that lie on
+  that plate, as paint does.
+- **The layout is UV0 in metres still, with four differences.** One wrap is 48 m. A face under
+  1.9 m across is a fitting and wears plain metal. A part starts on a plate its name picks, so two
+  of a size need not match. And a yard's plate is a hull's grown with the yard, whole at 90 m and up
+  to three times that, since a hull's plate on a yard read as brick.
+
+It costs no pass and no tap. Four models ask one draw more, for paint they had none of: the
+Submersible, the Bastion, the Refinery and the Sentinel Turret. The file is 478 KB, where the grey one was 47. On the GPU it is
+four textures at 512 × 1,024, one a finish, and 10.67 MiB with their mipmaps where one took 1.33
+([graphics-standards.md](graphics-standards.md) gate 6). Mixing in the shader instead would hold
+one texture, and would patch Low's program and alias the chips.
 
 #### Ranked audit and remaining work
 
@@ -4122,7 +4188,7 @@ Each faction has a full visual identity sheet (silhouette language, materials, p
 
 | Faction | Shapes | Palette | Silhouette |
 | --- | --- | --- | --- |
-| Bathyarch Consortium | Boxy, riveted, over-engineered rectangles and cylinders | `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black | Heavy, slow, angular — visibly patchworked repairs |
+| Bathyarch Consortium | Boxy, riveted, over-engineered rectangles and cylinders | `#F2B233` hazard amber · `#8C8378` iron grey · `#3D2B1F` oxide brown · `#0E1418` hull black · `#9F5914` rust ([in development](#the-consortiums-coats)) | Heavy, slow, angular — visibly patchworked repairs |
 | Pelagia Commune | Organic, curved, asymmetric in detail — leaves, seed-pods, swimming things | `#1FA67A` algae teal · `#8FE36B` bioluminescent green · `#E8F0A3` spore pale · `#0B241E` deep chlorophyll | Sleek, stealthy — bioluminescence pulses with unit health |
 | Abyssal Directorate | Spiked, insectoid, chitinous — crustacean, segmented, many-limbed | `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson | Grown yet disciplined — organic forms in rigid formation |
 | Hadron Knights | Symmetrical, blade-like, crystalline — instruments and blades | `#8B5CF6` resonance violet · `#E6E9F2` alloy white · `#3B2E5A` shadow indigo · `#C9A6FF` crystal glow | Elite, precise, ground to an edge — the only faction whose symmetry is exact |

@@ -242,4 +242,11 @@ bathyarch.baseLamp(
 }
 
 metreTrue(root, L, { drawn: DRAWN });
-await exportGlb(root, 'sentinel-turret-bathyarch.glb', { trim: bathyarch.TRIM });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^barrel/);
+bathyarch.assetNumber(root, '012', {
+  deck: { on: 'turret_housing', at: [-24.8, -9.1], tall: 6, turn: -29 },
+});
+
+await exportGlb(root, 'sentinel-turret-bathyarch.glb', { trim: bathyarch.YARD_TRIM });

@@ -62,6 +62,7 @@ import {
   xLong,
 } from '../kit.mjs';
 import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
+import { paintPlate, stencil } from '../coats.mjs';
 
 /**
  * The Klaxon's palette — every material name the navy's twenty-four models
@@ -90,19 +91,20 @@ import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
  */
 export const ink = {
   /*
-   * The three claddings, at the hulls' finish. The Sentinel Turret, the
-   * Bastion and the Refinery carried the same three hexes a shade more
-   * metal and a good deal less rough — 0.3/0.45, 0.3/0.52 and 0.1/0.75, an
-   * earlier authoring pass's, kept to the value by their ports (#639,
-   * #652) — and #888 brought them onto these. Metalness and roughness
-   * survive the recolour where a hue does not, so that was the one split in
-   * this navy a player could have seen.
+   * The four claddings, matte (#2296, docs/asset-prompts-3d.md "The Consortium's hull finish").
+   * A plate that mirrors nothing shows its own value from every side, which is what the coats
+   * on it are for, and no light of the rig comes back off it as a lamp would. Until then the
+   * grey stood at 0.32 metal and 0.72 rough and the paint at 0.15 and 0.6. The hex is what the
+   * chart and a palette's ink are read off; how bright each is drawn is `TRIM_SHEET.COATS`.
+   *
+   * The Sentinel Turret, the Bastion and the Refinery carried the same hexes at an earlier
+   * pass's finish until #888 brought every model onto one value a name.
    */
-  hullBlack: () => clad('hull_black', hex('#0E1418'), 0.25, 0.85),
-  ironGrey: () => clad('iron_grey', hex('#8C8378'), 0.32, 0.72),
-  oxideRust: () => clad('oxide_rust', hex('#3D2B1F'), 0.1, 0.95),
-  hazardAmber: () => clad('hazard_amber', hex('#F2B233'), 0.15, 0.6),
-  // `oxide_rust`'s hex and finish under a name of its own, as the Order's
+  hullBlack: () => clad('hull_black', hex('#0E1418'), 0.12, 0.86),
+  ironGrey: () => clad('iron_grey', hex('#8C8378'), 0.12, 0.86),
+  oxideRust: () => clad('oxide_rust', hex('#3D2B1F'), 0.05, 0.92),
+  hazardAmber: () => clad('hazard_amber', hex('#F2B233'), 0.12, 0.86),
+  // `oxide_rust`'s hex under a name of its own, as the Order's
   // `alloy_white` is `pale_alloy`'s hex: the ground a structure stands on —
   // the Bio-reactor's kelp holdfast mat, the Vent Tap's basalt chimney,
   // lobes and apron — which is kelp and rock and not plate, so the trim
@@ -172,8 +174,10 @@ export const ink = {
   amberFlood: (intensity = 1) =>
     lamp('amber_flood', hex('#FFD070'), hex('#2A2210'), 0.4, intensity),
   /**
-   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, at the
-   * lamp's own metalness and roughness and with no emissive — worn as
+   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, with no
+   * emissive, and matte where the lamp is glass (#2296): at the lamp's 0.4 of
+   * roughness it mirrored a light of the rig, and the Furnace showed three white
+   * lamps on its rails that nothing had lit. It is worn as
    * cladding by a part the block lights only in a later band
    * (docs/models-plan.md §3.2 rule 2): the Furnace's burner nozzles, bow
    * floods, ladder strips and manifold strip, every one of them lit only
@@ -187,7 +191,7 @@ export const ink = {
    * name, one value (asset-prompts-3d.md Block 2b, rule 3); it recolours to
    * near-black under any flag.
    */
-  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, 0.4),
+  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, 0.9),
   /**
    * The Baffle Barge's acoustic foam (#652): the near-black #1C1F22 of its
    * vanes and pads, nothing the docs name, rougher than anything else in
@@ -207,63 +211,145 @@ export const ink = {
 };
 
 /**
- * The Klaxon's plate, as the trim sheet kit.mjs `exportGlb` lays a hull
- * over (trim.mjs, #1005): "riveted, over-engineered rectangles ... visibly
- * patchworked repairs, older armour showing through newer plate" (Block 2),
- * said in luminance alone. Strakes of 6 m and plates of 12 m: under the
- * Bulwark's first flank plates (22 m at a 26 m pitch, 7 and
- * 9 m deep), so a hung plate reads as several welded ones rather than one
- * seam per part.
+ * The Klaxon's plate, as the coats kit.mjs `exportGlb` lays a model on (coats.mjs, #2296): "visibly
+ * patchworked repairs, older armour showing through newer plate" and "rust bleed" (Block 2), under
+ * the asset number docs/factions.md stencils on everything the Consortium owns.
  *
- * The joints are drawn for the conn view's ~3 px/m (#1107): a lapped seam
- * 0.25 m wide on both axes, at 0.4 of the plate, under a lit lip as wide,
- * with 0.8 m of weathering beside it, since a joint narrower than a pixel
- * there is mipmapped away; a 0.12 patchwork between plates, each ramped
- * ±5 % along its length, and 5 % of grime in two octaves from 8 m. Its
- * rivets are the lap's own, discs of 0.07 m radius at a 0.6 m pitch 0.45 m
- * in from each strake edge, and read close in only. The hero rivets stay
- * geometry, boxes 0.3 to 1 m across as `rivetRows` laid them when the
- * sheet was drawn (the Bulwark's 0.9 and 1 m, until #2030 redrew it), two
- * to seven times the drawn ones. The sheet's mean holds above 0.85
- * (trim.test.mjs), so the register the conn view puts a navy on moves by a
- * seventh. Hue is not here: the sheet multiplies the ink rosterModels.ts
- * recolours from the palette (gate 4). `untagged` keeps the sheet off
- * `baffle_foam`, the Baffle Barge's acoustic vanes and pads (`baffleFoam`),
- * which are foam and not lapped, riveted plate, and off `amber_lamp_unlit`,
- * the lamp family's base worn dark by a part the block lights in a later
- * band (`amberLampUnlit`), as the Order leaves `crystal_seam_unlit` bare and
- * the Commune `bio_vein_unlit`, and off `ground_rust`, the Bio-reactor's
- * kelp holdfast and the Vent Tap's basalt (`groundRust`): ground, kelp and
- * basalt are not plate, and under `oxide_rust`'s name they wore its rivets.
- * All three are laid out and left bare, and the lamps are never tagged
- * (trim.mjs). `name` is the file sheets.mjs draws
- * (packages/frontend/src/assets/trim/bathyarch.png) and the tag a laid-out
- * material carries. The Bulwark was the first hull on it (#1005); since
- * #1107 every Consortium model is laid on it, each script passing this one
- * table.
+ * Strakes of 6 m, and plates of five lengths, so few butts line up with the one beside them. `ages`
+ * cuts the noise that ages a plate into new, middling and old, and these two draw a sheet that is
+ * 45 % new, 38 % middling and 18 % old. `tones` is the light each keeps, set far enough apart to
+ * be told from 250 m, where the sheet this replaced held its plates within 12 % of one another and
+ * drew as one brown. `film` is the rust that lies all over a plate of each age, and `trail` how far
+ * it runs from a seam and from a rivet, in metres a noise scales by 0.1 to 2, and how strongly. A seam is a lap 0.25 m wide at `seam` of the plate's light, under a lip
+ * `lip` times it, with `weatherM` of dirt beside it: a joint narrower than a pixel at the conn
+ * view's 3 px/m is mipmapped away (#1107). The rivets are drawn at 0.17 m for the same reason.
+ *
+ * `bars` is the finish that marks a hazard: every part of it is laid on the paint in bars, a pair
+ * every `barsM`, but the gear `workingYellow` paints whole.
+ *
+ * `untagged` keeps the coats off `baffle_foam`, the Baffle Barge's acoustic vanes and pads
+ * (`baffleFoam`), which are foam and not lapped, riveted plate, off `amber_lamp_unlit`, the lamp
+ * family's base worn dark by a part the block lights in a later band (`amberLampUnlit`), as the
+ * Order leaves `crystal_seam_unlit` bare and the Commune `bio_vein_unlit`, and off `ground_rust`,
+ * the Bio-reactor's kelp holdfast and the Vent Tap's basalt (`groundRust`): ground, kelp and
+ * basalt are not plate, and under `oxide_rust`'s name they wore its rivets. All three are laid out
+ * and left bare, and the lamps are never tagged. `name` is the file sheets.mjs draws
+ * (packages/frontend/src/assets/trim/bathyarch.png) and the tag a laid-out material carries.
+ *
+ * What a finish is under the coats — how bright its steel, which rust, which paint — is the
+ * client's and not the sheet's (packages/shared/src/constants.ts, `TRIM_SHEET.COATS`).
  */
 export const TRIM = {
   name: 'bathyarch',
-  size: 512,
+  coats: true,
   strakeM: 6,
-  plateM: 12,
+  wrapM: 48,
+  lengthsM: [9, 12, 15, 18, 21],
+  ages: [0.42, 0.33],
+  tones: [
+    [0.9, 1],
+    [0.7, 0.8],
+    [0.46, 0.58],
+  ],
+  film: [0, 0.05, 0.22],
+  seam: 0.3,
   seamM: 0.25,
+  lip: 1.18,
+  weather: 0.16,
   weatherM: 0.8,
-  light: 1,
-  seam: 0.4,
-  lip: 1,
-  weather: 0.1,
-  tone: 0.12,
-  ramp: 0.05,
-  grime: 0.05,
-  grimeM: 8,
-  rivet: 0.7,
-  rivetM: 0.07,
-  rivetPitchM: 0.6,
-  rivetInM: 0.45,
-  samples: 4,
-  grain: 0.015,
+  grime: 0.16,
+  rivet: { inM: 0.55, pitchM: 1.2, radiusM: 0.17 },
+  trail: { seamM: [2.4, 5.5, 9], rivetM: [0.9, 1.8, 3], strength: [0.6, 0.85, 1] },
+  bars: 'hazard_amber',
+  barsM: 2.4,
   untagged: ['amber_lamp_unlit', 'baffle_foam', 'ground_rust'],
+};
+
+/** The same coats on a structure, which stands: its rust runs down, and its plate is a yard's (coats.mjs). */
+export const YARD_TRIM = { ...TRIM, fall: 'down' };
+
+/**
+ * Paint what a model works with in the Consortium's yellow (#2296): the parts `gear` matches, which
+ * are what lifts, digs, opens or fires on it. The paint is worn, and chipped to the steel at its
+ * edges (coats.mjs). A part already in `hazard_amber` is a warning and wears the bars, unless
+ * `gear` names it too: a hook or a gas bottle is yellow and warns of nothing. A part in a finish
+ * the sheet leaves bare is refused, since a lamp that is dark until its band is no gear
+ * (docs/models-plan.md §3.2 rule 2).
+ */
+export function workingYellow(root, gear) {
+  const parts = [];
+  let paint = null;
+  root.traverse((o) => {
+    if (!o.isMesh || o.material.emissive.getHex() !== 0) return;
+    if (o.material.name === TRIM.bars) paint ??= o.material;
+    if (!gear.test(o.name)) return;
+    if (TRIM.untagged.includes(o.material.name))
+      throw new Error(`workingYellow: ${o.name} is ${o.material.name}, which takes no paint`);
+    parts.push(o);
+  });
+  if (parts.length === 0) throw new Error(`workingYellow: ${gear} names no part`);
+  paint ??= ink.hazardAmber();
+  for (const part of parts) paintPlate(part).material = paint;
+}
+
+/**
+ * Enter a model in the register (#2296): "everything is stencilled with an asset number"
+ * (docs/factions.md). Three figures, on its back and, on a hull, on both flanks. A hull's is its
+ * length in metres, near enough, and a yard's its length in tens of them, so a number says how
+ * big the thing is; but the Bastion is 001, the first thing entered. No two are alike. Each place
+ * is `stencil`'s, and shows every figure to a player's camera with nothing lit on it
+ * (test/coats.test.mjs). A flank's part names take `±` for `s` to starboard and `p` to port.
+ */
+export function assetNumber(root, text, { deck, flanks, starboard = flanks, port = flanks }) {
+  if (deck) stencil(root, { text, side: 'deck', ...deck });
+  for (const [side, place] of Object.entries({ starboard, port })) {
+    if (!place) continue;
+    const on = [place.on].flat().map((name) => name.replace('±', side[0]));
+    stencil(root, { text, side, ...place, on });
+  }
+}
+
+/** An edge worn to the metal under it, on plate and not on a fitting: a bright line round every patch is an outline. */
+const wornEdge = (halfM, bare) => ({
+  halfM,
+  deg: 25,
+  worn: { bare, share: 0.8, leastM: [5, 2.6] },
+});
+
+/**
+ * What the Klaxon's cladding wears at High (#2296; docs/art-direction.md, "A navy's surface").
+ *
+ * One plate under every finish, dished between frames three metres apart and dented: 9 cm from its
+ * highest point to its lowest, over eight panels of a hull's strake. The edges are where the
+ * finish has gone. A hull rubs along its corners first, so each convex crease of a plate shows
+ * bare metal in stretches, up to a hand's breadth either side: on steel as bright as steel is,
+ * and on the black and the old oxide a step over what is on them. Paint has its own chips on the
+ * sheet, and wears none.
+ */
+export const SURFACE = {
+  name: 'bathyarch',
+  materials: {
+    iron_grey: {
+      pattern: 'dished',
+      also: ['hull_black', 'oxide_rust', 'hazard_amber'],
+      filtered: true,
+      size: 512,
+      tileM: 24,
+      slope: 0.3,
+      frames: 8,
+      stringers: 8,
+      dishM: 0.075,
+      dents: 6,
+      dentM: 0.07,
+      fineM: 0.003,
+      fineCells: 60,
+    },
+  },
+  edges: {
+    iron_grey: wornEdge(0.3, 0.25),
+    hull_black: wornEdge(0.25, 0.13),
+    oxide_rust: wornEdge(0.19, 0.12),
+  },
 };
 
 /**
@@ -3101,20 +3187,24 @@ export function baseLamp(root, { lampMat, black }, { at, bracket, r, cut: rule =
  * is the hull on the blocks, the posts — a square iron column with a rust
  * brace collar, a black square pylon — and the hall: a riveted shed in
  * "boxy, riveted, over-engineered rectangles and cylinders". Every number
- * is the approved slipway-bathyarch.glb's own and is the default.
+ * is the approved slipway-bathyarch.glb's own and is the default, but for the
+ * three that drew two finishes in one plane (#2251).
  * ------------------------------------------------------------------------ */
 
-/** A gantry leg: a square iron column, 44 m tall, 32 m out from the slip's centre. */
+/**
+ * A gantry leg: a square iron column, 44 m tall, 31.7 m out from the slip's centre. The file
+ * had 32, its inner face in the hall wall's own plane, so the two finishes flickered (#2251).
+ */
 export const slipwayLeg = (grey) =>
-  sidedPost({ name: 'gantry_leg', geo: () => box(6, 44, 6), mat: grey, y: 22, spread: 32 });
+  sidedPost({ name: 'gantry_leg', geo: () => box(6, 44, 6), mat: grey, y: 22, spread: 31.7 });
 
 /** The collar on a leg: a rust brace plate round the column at 30 m. */
 export const slipwayBrace = (rust) =>
   sidedPost({ name: 'gantry_leg_brace', geo: () => box(8, 3, 8), mat: rust, y: 30, spread: 32 });
 
-/** A head pylon: a black square column, 50 m tall, 34 m out. */
+/** A head pylon: a black square column 34 m out, and 49 m tall, which is the lintel's foot (#2251). */
 export const slipwayPylon = (black) =>
-  sidedPost({ name: 'head_pylon', geo: () => box(12, 50, 12), mat: black, y: 25, spread: 34 });
+  sidedPost({ name: 'head_pylon', geo: () => box(12, 49, 12), mat: black, y: 24.5, spread: 34 });
 
 /**
  * The hull in progress on the keel blocks: an iron box 110 m long with a
@@ -3158,7 +3248,8 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
     bands = { y: 50, r: 4.4, h: 2 },
     patches = [
       { size: [40, 3.2, 16], at: [-60, 32.6, 46], mat: rust },
-      { size: [24, 3.2, 12], at: [90, 32.6, 64], mat: grey },
+      // Its fore end inside the vent it runs under, where the file had the two flush (#2251).
+      { size: [24, 3.2, 12], at: [89.4, 32.6, 64], mat: grey },
     ],
     stripe = { size: [296, 0.6, 2], y: 32.6, z: 30 },
     apron = { size: [320, 2, 8], y: 1, z: 27 },
@@ -6098,8 +6189,10 @@ export function beltConveyor(root, { belt, rail, rib, leg }, opts) {
   const lift = (h) => [up * nx * h, up * ny * h];
   bothSides((side, sgn) => {
     const z = sgn * (width / 2 + rails.w / 2 - (rails.sink ?? 0.05));
-    const [lx, ly] = lift((rails.h - t) / 2);
-    girder(root, `conveyor_rail_${side}`, rail, [a[0] + lx, a[1] + ly, z], [b[0] + lx, b[1] + ly, z], [rails.h, rails.w]);
+    // 5 cm clear of the belt's own underside and ends, so no face of the two is one plane (#2251).
+    const [lx, ly] = lift((rails.h - t) / 2 + 0.05);
+    const [sx, sy] = [(0.05 * dx) / len, (0.05 * dy) / len];
+    girder(root, `conveyor_rail_${side}`, rail, [a[0] + lx + sx, a[1] + ly + sy, z], [b[0] + lx - sx, b[1] + ly - sy, z], [rails.h, rails.w]);
   });
   const pitch = Math.atan2(dy, dx);
   for (let i = 0; i < ribs.count; i++) {
@@ -6215,7 +6308,8 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  * - `shoulder_<side>`, a block from `shoulder.z[0]`, inside the hull, out
  *   to the upper arm's outboard face, `shoulder.x` along the keel;
  * - `upper_arm_<side>`, a box girder `upper.w` wide whose inboard face
- *   stands `off` from the keel, from inside the shoulder aft to the elbow;
+ *   stands `off` from the keel, from the shoulder's after face, which it
+ *   ends on and so shares no plane with (#2251), to inside the elbow;
  * - `elbow_<side>`, a block across both girders at the after end, with
  *   `elbow_pin_<side>`, a drum on Y through it;
  * - `forearm_<side>`, a girder `fore.w` wide, `gap` outboard of the upper
@@ -6226,7 +6320,7 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  * - `arm_rest_<side>`, a bracket under both girders at `rest.x`, from
  *   `rest.z`, inside whatever carries it, to the forearm's outboard face.
  *
- * Every girder runs `lap` into the block it meets, and the rest is `sink`
+ * Every other girder runs `lap` into the block it meets, and the rest is `sink`
  * up into both girders. Returns `outer`, the forearm's outboard face off
  * the keel, for a script to measure the clearance from: off the widest
  * band or frame the arm lies beside, not off the bare drum.
@@ -6243,7 +6337,7 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
       y,
       (sgn * (shoulder.z[0] + off + upper.w)) / 2,
     ]);
-    const upFore = sAft + lap;
+    const upFore = sAft;
     const upAft = elbow.x - lap;
     add(root, `upper_arm_${side}`, box(upFore - upAft, upper.h, upper.w), girderMat, [(upFore + upAft) / 2, y, sgn * zUpper]);
     add(root, `elbow_${side}`, box(elbow.l, elbow.h, outer - off + 2 * elbow.over), joint, [

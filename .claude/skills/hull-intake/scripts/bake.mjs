@@ -48,6 +48,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bundle } from '../../../../tools/hull-renders/bundle.mjs';
 import { spawn } from '../../../../tools/lib/spawn.mjs';
 
 const require = createRequire(import.meta.url);
@@ -81,7 +82,9 @@ const maxMaterials = Number(flag('--max-materials') || 2);
 const glowE = Number(flag('--glow-e') || 0);
 // The navy's trim sheet (#1005): a model's laid-out materials are tagged for
 // it and carry no image of their own, so the albedo pass is handed the sheet
-// the conn view would attach, or the chart's sprite loses the plates.
+// the conn view would attach, or the chart's sprite loses the plates. The page
+// attaches it with the client's own code (tools/hull-renders/trimSheets.mjs),
+// so a bake with --trim needs the workspace install, and packages/shared built.
 const trimPath = flag('--trim');
 
 if (!['hull', 'env'].includes(category)) {
@@ -117,8 +120,8 @@ if (isEnv && glowE > 0) {
 // --- three.js, installed once outside the repo -----------------------------
 // packages/frontend depends on three, but page.html imports it by URL through
 // an importmap (/deps/node_modules/three/) that the server below answers from
-// a throwaway prefix under the system temp dir, so the bake needs no workspace
-// install. Pinned to the version packages/frontend resolves, so a bake runs the
+// a throwaway prefix under the system temp dir, so a bake without --trim needs no
+// workspace install. Pinned to the version packages/frontend resolves, so a bake runs the
 // r187 the client ships; tools/hull-renders shares the prefix.
 const THREE_VERSION = '0.187.0';
 const depsDir = join(tmpdir(), 'hull-intake-deps');
@@ -177,9 +180,14 @@ const MIME = {
   '.glb': 'model/gltf-binary',
   '.json': 'application/json',
 };
+const trimJs = trimPath ? await bundle('trimSheets') : null;
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let file;
+  if (url.pathname === '/trimSheets.js' && trimJs !== null) {
+    res.writeHead(200, { 'Content-Type': MIME['.js'] }).end(trimJs);
+    return;
+  }
   if (url.pathname === '/page.html') file = join(here, 'page.html');
   else if (url.pathname === '/model.glb') file = resolve(modelPath);
   else if (url.pathname === '/trim.png' && trimPath) file = resolve(trimPath);

@@ -49,7 +49,7 @@
  * with no root scale, the hull's axis at y = 0: the burner hoods' forward
  * edges are the bow at +57.5 and the stern's face the stern at −57.5, 34 m
  * across the banks' outboard faces, and 29.4 m from the shrouds' feet to
- * the bow floods' tops. 361 parts, 6,236 triangles, seven materials:
+ * the bow floods' tops. 361 parts, 6,402 triangles, seven materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_vent`,
  * `amber_lamp` and `amber_lamp_unlit`. No accent is named: the hull, the
  * banks, the gantry, the ladders and the stern gear are drawn to both
@@ -737,5 +737,12 @@ bathyarch.seatedLamps(root, lampM, { on: 'pressure_hull_bow', lamps: [['bow_lamp
 // carries nothing.
 const k = metreTrue(root, L, { drawn: L });
 if (Math.abs(k - 1) > 1e-6) throw new Error(`consortium_furnace: root scale ${k}, expected 1`);
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(frame_(leg|beam|cross|brace)|ladder_chord|burner_(hood|cheek)|gas_(flask|head))/);
+bathyarch.assetNumber(root, '115', {
+  deck: { on: ['pump_casing', 'casing_patch'], at: [-9.7, 0.2], tall: 6.4 },
+  flanks: { on: ['pressure_hull', 'flank_plate_±0'], at: [-14.5, 0.3], tall: 4.8 },
+});
 
 await exportGlb(root, 'furnace-bathyarch.glb', { trim: bathyarch.TRIM });

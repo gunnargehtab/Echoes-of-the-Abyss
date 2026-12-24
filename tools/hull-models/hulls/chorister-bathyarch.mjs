@@ -21,7 +21,7 @@
  * Metre-true at 50 m along +X, the hull axis at y = 0: the ram's point is
  * the bow at +25 and the screw hub's after face the stern at −25, 19.4 m
  * across the stub wings and the stern planes, and 15.3 m from the keel's
- * foot to the sail's cap. 72 parts, 1,504 triangles, six materials:
+ * foot to the sail's cap. 72 parts, 1,654 triangles, six materials:
  * `hull_black`, `oxide_rust`, `iron_grey`, `hazard_amber`, `amber_lamp`
  * and `amber_vent`. Port is −z (#642).
  *
@@ -322,4 +322,12 @@ bathyarch.seatedLamps(root, vent, {
 });
 
 metreTrue(root, L, { drawn: L });
+
+// What it works with, and the number it is entered under (#2296).
+bathyarch.workingYellow(root, /^(stub_wing|leg_thigh|leg_shin|gun$)/);
+bathyarch.assetNumber(root, '050', {
+  deck: { on: 'stern_plane_s', at: [-19.5, 6.4], tall: 3.7 },
+  flanks: { on: 'sheath_aft', at: [-9.5, 0.3], tall: 4.3 },
+});
+
 await exportGlb(root, 'chorister-bathyarch.glb', { trim: bathyarch.TRIM });
