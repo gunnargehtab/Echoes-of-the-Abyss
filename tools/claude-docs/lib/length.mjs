@@ -37,6 +37,27 @@ export const CLAUDE_MD_LINE_LIMIT = 200;
  */
 export const SKILL_DESCRIPTION_WORD_LIMIT = 60;
 
+/**
+ * The rules one unattended change is worked under, from choosing the issue to the
+ * merge, and how many words the four files may hold between them.
+ *
+ * The owner had them cut once, on 25 September, from 15,341 words (`wc -w`) to
+ * 7,949. By 24 December they stood at 11,774 again, and nobody had decided that:
+ * each addition was a few lines, and none paid for itself. So a new rule pays here
+ * as it does in a `CLAUDE.md`, by replacing an old one.
+ *
+ * One total rather than four, because a rule moves between these files and the
+ * reader is the same. What only some runs need goes in a file beside the skill,
+ * read when its branch comes up, and is not counted: `LOOK-WORK.md` is one.
+ */
+export const LOOP_RULES = [
+  '.claude/skills/work-issue/SKILL.md',
+  '.claude/skills/dev-loop/SKILL.md',
+  '.claude/skills/steward/SKILL.md',
+  '.claude/agents/loop-critic.md',
+];
+export const LOOP_RULES_WORD_LIMIT = 9000;
+
 /** Lines in `text`, where a final newline ends a line rather than starting one. */
 export function lineCount(text) {
   if (text === '') return 0;
@@ -101,6 +122,18 @@ export function overlongSkillDescriptions(documents, limit = SKILL_DESCRIPTION_W
       return { file, words: description === null ? null : wordCount(description) };
     })
     .filter(({ words }) => words === null || words > limit);
+}
+
+/**
+ * The words `LOOP_RULES` hold between them, and any of the four that `documents` does
+ * not carry: a renamed file would otherwise leave the total and pass.
+ */
+export function loopRules(documents) {
+  const text = new Map(documents.map((document) => [document.file, document.text]));
+  return {
+    words: LOOP_RULES.reduce((sum, file) => sum + wordCount(text.get(file) ?? ''), 0),
+    missing: LOOP_RULES.filter((file) => !text.has(file)),
+  };
 }
 
 /**
