@@ -38,6 +38,8 @@ const NEAREST_M = 250;
 const VIEWS = { side: [0, 18], near: [0, 55], low: [38, 24] };
 /** tools/render-stack/capture.mjs's distances and pitches. */
 const PLAY = { home: [6000, 55], close: [1800, 55], survey: [18000, 88] };
+/** The middle of the patch's fourteen berths: a fleet's own middle moves with what it launches. */
+const MIDDLE = { xM: 1300, zM: 2640, depthM: 380 };
 const SETS = ['target', 'swing', 'fleet', 'play'];
 const [OUT, ...asked] = process.argv.slice(2);
 const sets = asked.length ? asked : SETS;
@@ -139,10 +141,8 @@ for (const set of sets) {
           ...VIEWS[view],
         ]);
   if (set === 'play') {
-    const mid = (key) => staged.reduce((sum, unit) => sum + unit[key], 0) / staged.length;
-    const middle = { xM: mid('xM'), zM: mid('zM'), depthM: mid('depthM') };
     for (const [name, [distance, pitch]] of Object.entries(PLAY))
-      await shoot(`${dir}/${name}.png`, middle, [distance, 0, pitch]);
+      await shoot(`${dir}/${name}.png`, MIDDLE, [distance, 0, pitch]);
   }
   if (set === 'swing')
     for (let i = 0; i < 60; i++)

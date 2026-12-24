@@ -73,6 +73,8 @@ frame. It stands 110 m off, nearer than the game's camera goes. A view burns at 
 
 ![Every hull side-on at High, before and built](fleet-side.jpg)
 
+The Succentor's searchlight is up in the frame before because it was launching its Trebles.
+
 ![The same from above](fleet-near.jpg)
 
 ![The same from above at Low](fleet-lowq.jpg)
