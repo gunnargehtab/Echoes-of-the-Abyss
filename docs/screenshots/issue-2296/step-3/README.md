@@ -55,8 +55,15 @@ The Bulwark burned in 7 views of its 36, the Derrick in 6, the Cruiser and the F
 the Vent Tap in 4. From 10 degrees, the lowest a player gets, the three hulls tried burned in 16 of 108,
 the Bulwark, the Derrick and the Tender, and none does now.
 
-[white.mjs](white.mjs) counts near-white pixels over the eleven places below, every hull silent: 8,783
-before, and 6 now. The GTX 1070 read 8,689 before, and 79 in the trial.
+[white.mjs](white.mjs) counts near-white pixels over the eleven places below. The GTX 1070 counted the
+same places for the trial:
+
+| Eleven places, from 18 degrees | Before | Now | The GTX 1070, before | Its trial |
+| --- | --- | --- | --- | --- |
+| Every hull silent | 8,783 | 6 | 8,689 | 79 |
+| At rest | 8,392 | 603 | 8,092 | 589 |
+
+What is left at rest is the motes in the searchlights, and no lamp.
 
 ## From above
 
