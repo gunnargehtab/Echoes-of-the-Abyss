@@ -7,9 +7,12 @@
  * symmetrical; everything is regimented" (docs/factions.md).
  *
  * The vocabulary is read off the Dredge, the Precentor and the Chorister,
- * whose node names are the parts list:
+ * whose node names are the parts list. Since #2268 to #2271 a plate is three
+ * parts on every hull, `tergite_i`, `tergite_lip_i` and `tergite_shade_i`
+ * (`lappedShell`), written `plates 0..n` below; it was an orb, `tergite_i`, and a
+ * lip named `_ridge_i`, `_edge_i` or `_seam_i`:
  *
- *   Dredge     tergite_0..4 · tergite_ridge_0..4 · tergite_spine_0..4 · telson ·
+ *   Dredge     plates 0..4 · tergite_spine_0..4 · telson ·
  *              tail_spine_p/s · scoop · scoop_lip · mandible_p/s ·
  *              mandible_root_p/s · gullet · claw_arm · claw_forearm ·
  *              claw_tip_a/b · dredge_boom · dredge_tooth_0..2 · hopper ·
@@ -19,24 +22,20 @@
  *              dredge_boom_heel · dredge_boom_pivot · limb_s0..3 / p0..3
  *              (_knee), beside the panel pass's tergite_barb_0, 1, 3, 4 ·
  *              claw_spine_0..2 · scoop_tooth_0..4 (#919)
- *   Precentor  tergite_0..3 · tergite_lip_0..3 · tergite_shade_0..3 (lapped plates
- *              since #2270, where it carried tergite_seam_0..3) · rostrum · telson · array_boom ·
+ *   Precentor  plates 0..3 · rostrum · telson · array_boom ·
  *              array_boom_sleeve · hydrophone_s0..5 / p0..4 ·
  *              hydrophone_socket_s0..5 / p0..4 · boom_tip_p/s ·
  *              dome · dome_spine_0..5 · dome_aft · dorsal_spine_0..3 ·
  *              limb_p0..2 / s0..2 · photophore_0..3,
  *              and since #2066 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Chorister  tergite_0..2 · tergite_lip_0..2 · tergite_shade_0..2 (lapped plates
- *              since #2270, where it carried tergite_seam_0..2 and
- *              tail_spine_p/s) · bladder_dome · rostrum ·
+ *   Chorister  plates 0..2 · bladder_dome · rostrum ·
  *              telson · dorsal_spine_0..2 · limb_p0..2 / s0..2 ·
  *              spine_gun · spine_gun_mount · photophore_s0..3 / p0 (the export
  *              wrote its row `_p`; its port turned the names round, #642 / #649),
  *              and since #2027 redrew it to the silhouette law
  *              antenna_s / antenna_p (_scape)
- *   Verger     tergite_0..5 · tergite_lip_0..5 · tergite_shade_0..5 (lapped plates
- *              since #2270, where it carried tergite_seam_0..5) · rostrum · antenna_p / antenna_s
+ *   Verger     plates 0..5 · rostrum · antenna_p / antenna_s
  *              (_scape) · antenna_p_hydrophone_0..4 · dome · dome_spine_0..5 ·
  *              dome_aft · dome_crown · dorsal_spine_0..4 · shoulder_spine_0..8 ·
  *              hatch_s0 / p1 / s2 / p3 (_collar, _door, _rim, _dog_0..1) ·
@@ -44,50 +43,48 @@
  *              drive_hub · drive_vane_0..2 · photophore_0..3 — built here rather
  *              than read off an export (#783), the first of them; redrawn to the
  *              silhouette law (#2027)
- *   Acolyte    tergite_0..3 · tergite_lip_0..3 · tergite_shade_0..3 (lapped plates
- *              since #2270, the fourth the nose plate, where it carried
- *              tergite_seam_0..2) · rostrum · telson · dome ·
+ *   Acolyte    plates 0..3, the fourth the nose plate · rostrum · telson · dome ·
  *              dome_spine_0..5 · dorsal_spine_0..2 · limb_s0..3 / p0..3 (_hip,
  *              _femur, _knee, _tibia, _foot) · photophore_s0 / p1 / s2 / p3 — built
  *              (#784), the second
- *   Thurible   tergite_0..5 · tergite_lip_0..5 · tergite_shade_0..5 · tergite_brim_5 · rostrum · telson_spike ·
+ *   Thurible   plates 0..5 · tergite_brim_5 · rostrum · telson_spike ·
  *              claw_p / claw_s (_arm, _forearm, _tip_a, _tip_b) · eye_p / eye_s ·
  *              dorsal_spine_0..5 · limb_s0..4 / p0..4 ·
  *              spine_gun · spine_gun_mount · keel · keel_rib_0..6 · cell_s0..3 /
  *              p0..2 (_collar, _well, _lid, _hinge) · photophore_s0..6 / p0..4 —
  *              built (#785), the third; redrawn to the silhouette law (#2027),
- *              and in lapped plates behind a crescent shield (#2268), the
- *              first hull on `lappedShell`
- *   Lure       tergite_0..6 · tergite_ridge_0..6 · rostrum · antenna_p / antenna_s
- *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..4 ·
+ *              its foremost plate a crescent shield since #2268
+ *   Lure       plates 0..6 · rostrum · antenna_p / antenna_s
+ *              (_scape) · eye_p / eye_s · bladder_dome · dorsal_spine_0..5 ·
  *              limb_s0..3 / p0..3 · keel · keel_rib_0..5 · file_ridge · plectrum_hip /
  *              _femur / _knee / _tibia / _wrist · plectrum · rim_spine_s0..2 / p0..2 ·
  *              telson (_plate, _rib) · fan_s0..1 / p0..1 (_plate, _rib) ·
  *              edge_row_6_s0..2 / p0..1 · edge_row_5_s0..2 / p0..2 ·
  *              edge_row_4_s0..1 / p0..1 · photophore_s0..5 / p0..3 — built (#786),
  *              the fourth; redrawn to the silhouette law (#2027)
- *   Succentor  tergite_0..7 · tergite_ridge_0..1, 7 · tergite_spine_0..1 · rostrum ·
+ *   Succentor  plates 0..7 · tergite_spine_0..1 · rostrum ·
  *              telson · tail_spine_s/p · dome · dome_spine_0..5 · dome_aft ·
  *              cradle_s0..2 / p0..1 (_floor, _coaming, _sill, _mandible_0..1,
  *              _clasp_0..1) · antenna_s / antenna_p (_scape) · antenna_s_branch ·
- *              rim_spine_s0..1 / p0..2 · limb_s0..4 / p0..4 (_knee) ·
- *              photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
+ *              rim_spine_s0..1 / p0..2 · tail_rim_spine_s0..1 / p0..1 ·
+ *              limb_s0..4 / p0..4 (_knee) · photophore_rim_s0..7 / p0..5 — built (#840), with its craft;
  *              redrawn to the silhouette law (#2027)
- *   Treble     tergite_0..2 · tergite_ridge_0..2 · rostrum · telson ·
+ *   Treble     plates 0..2 · rostrum · telson ·
  *              antenna_s / antenna_p (_scape) · spine_gun · spine_gun_mount ·
  *              dorsal_spine_0..1 · clasp_lug_s/p · photophore_s0 / p0 — whose
  *              body (`trebleBody`) both are cut from; redrawn to the
  *              silhouette law (#2027)
- *   Corvette   tergite_0..5 · tergite_ridge_0..5 · rostrum · rostrum_blade ·
+ *   Corvette   plates 0..5 · rostrum · rostrum_blade ·
  *              eye_p/s · antenna_p/s · claw_p / claw_s (_arm, _forearm, _tip_a,
  *              _tip_b) · limb_s0..3 / p0..3 · dart_p0..5 / s0..3 (+ _socket) ·
  *              keel · dorsal_spine_0..4 · telson_0..4 · telson_spike ·
  *              photophore_p0..4 / s0..2 / tail — a shared kind rebuilt on this
  *              vocabulary as the silhouette law's pilot (#2026; docs/factions.md)
- *   Submersible tergite_0..7 · tergite_ridge_0..7 · rostrum · rostrum_barb ·
+ *   Submersible plates 0..7 · rostrum · rostrum_barb ·
  *              striker_p / striker_s (_arm, _elbow, _forearm, _wrist, _claw) ·
  *              limb_p0..2 / s0..2 (_arm, _elbow, _claw) · eye_p/s · keel ·
- *              dorsal_spine_0..7 · rim_spine_p0..2 / s0..1 · telson_0..2 ·
+ *              dorsal_spine_0..7 · shoulder_spine_p_0..4 / s_0..4 ·
+ *              rim_spine_p0..3 / s0..2 · telson_0..2 ·
  *              photophore_p0..5 / s0..3 / head / tail — the Abyssal
  *              Submersible, the second shared kind rebuilt on this vocabulary
  *              (#2027), with `manipulator` written for its folded limbs
@@ -96,13 +93,13 @@
  * than any one hull:
  *
  * - **The body is a segment series.** Every Directorate hull is a run of
- *   overlapping tergites — squashed orbs, alternating bruise violet and
- *   trench black since #2248 (`hullSkins`), where they were violet and abyssal
- *   red, each with a pale edge where the next plate overlaps it and a
- *   spine off it — with a rostrum ahead and a telson astern. Nothing here is
- *   lathed: a carapace is plates, and the seams between them are the shape.
- *   Since #2268 a tergite is being redrawn as a lapped plate, hull by hull,
- *   the Thurible first (`lappedShell`, at the foot of this file).
+ *   lapped tergites (`lappedShell`, at the foot of this file), alternating
+ *   bruise violet and trench black since #2248 (`hullSkins`), where they were
+ *   violet and abyssal red, each trailing a pale lip over the next and
+ *   carrying a spine — with a rostrum ahead and a telson astern. Nothing
+ *   here is lathed: a carapace is plates, and the seams between them are the
+ *   shape. Until #2268 a tergite was a squashed orb, which `tergites` still
+ *   draws and no hull asks for.
  * - **Asymmetric, yet regimented.** The spines rake the same way and alternate
  *   sides; the limbs fold at one angle in two matched ranks; the photophores
  *   run in ranks at a fixed pitch — starboard three to a plate, port two on
@@ -495,7 +492,7 @@ export const hullSkins = () => ({
  * limbs, so under Block 2 it gains limbs or spines at the pass — its lit
  * points are livery, which the metric drops (the limbs came with the model
  * #2027 redrew, four walking legs a side, and the model reads a median
- * edge of 2.15 m). A structure's band is the
+ * edge of 2.35 m). A structure's band is the
  * hull's at the chart's ratio of densities, 4 to 1.5 px/m, rounded to the
  * half metre — a judgement, and Block 2c says what it rests on. The panel
  * pass (#919, the seventh instalment) brought the seven models outside the
@@ -5969,12 +5966,12 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
  * plate astern, and draws its two after corners out to points, so every
  * join is a waist in the plan and a shadow from any camera.
  *
- * `tergites` and its orbs stay for the hulls not yet redrawn. A hull moves
- * over by drawing its plates again as stations of the same form, and asking
+ * All fourteen hulls wear it since #2271. Each moved over from `tergites`'
+ * orbs by drawing its plates again as stations of the same form, and asking
  * the shell it gets back what it asked `tergiteCrown` and `tergiteFlank`.
- * The stations it handed `tergites` are not those: an orb's half-length
- * runs a third of the way under its neighbour, and a plate's lip is at
- * `x - sx` where an orb's widest is at `x`. `lappedShell` fits each plate
+ * The stations are not the orbs': an orb's half-length
+ * ran a third of the way under its neighbour, and a plate's lip is at
+ * `x - sx` where an orb's widest was at `x`. `lappedShell` fits each plate
  * under the lip ahead of it whatever their sizes, and refuses a series that
  * does not lap, saying what to change.
  * ------------------------------------------------------------------------ */

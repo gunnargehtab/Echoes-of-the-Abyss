@@ -214,14 +214,16 @@ every lit part of every model beside its row, and counts each rule over the 62.
   amidships. Three rows of the 61 take another, by more than a metre: the Consortium's
   Light Scout the dome on its keel line and not the pair 7 m ahead of it, and the
   Consortium's and the Directorate's Harvesters their work lamp, as all four do. Foremost is
-  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 38 m on the
+  not the stem. On 28 of the 61 the beam leaves 10 m or more abaft it, 39 m on the
   Succentor, and on 14 it leaves 2 m or more off the keel line. A light drawn as a rank of
   points, as the Directorate's are since #2248, is one lamp, and its foremost point carries
   the name.
 - **The mast lamp is the highest lamp the model draws** once the bow's is taken, to
-  within a metre, and the foremost of those that stand that high. One row breaks that
-  tie the other way: the Directorate's Cruiser takes a dome and not the whisker's tip
-  ahead of it. Highest is not the hull's back. On 15 of the 38 it stands under half way
+  within a metre, and the foremost of those that stand that high. Three rows break that
+  tie the other way, all the Directorate's: the Cruiser takes a dome and not the whisker's
+  tip ahead of it, the Harvester its bow dome and not the lit bar over its mill, and the
+  Submersible a rank whose own seat stands that high, not the after end of a lower rank.
+  Highest is not the hull's back. On 14 of the 38 it stands under half way
   from the model's middle to its top, where a hull draws its light low: the Knights'
   Responsory's is the ridge of its array at mid-height. Sixteen stand abaft amidships,
   and the Directorate's Thurible's is a photophore 6 m to port, between two of its cells.
@@ -771,7 +773,7 @@ one the owner picked on 23 December 2026 from three mock-ups of the Thurible
 ([issue-2248](screenshots/issue-2248/README.md), [step 2](screenshots/issue-2248/step-2/README.md)). No frame of it is accepted, and every number
 is TUNABLE.*
 
-The navy's plates were spheres in a row (`tergites`), so a body read as beads. A lapped plate
+The navy's hulls were spheres in a row, so a body read as beads. A lapped plate
 comes out narrow from under the plate ahead, flares to a lip that stands over the plate astern,
 and draws its two after corners out to points. So every join is a waist in the plan and a shadow
 from any camera, which is what the silhouette law has always asked for
@@ -783,12 +785,21 @@ from any camera, which is what the silhouette law has always asked for
   the shell. A plate is fitted under the lip ahead whatever the two sizes, since most of the
   navy's hulls are widest amidships behind a smaller head, and one that does not lap is refused.
 - **A plate is one closed solid.** From low, from astern and from underneath, what shows under a
-  lip is a dark face. The builder refuses a plate with an open edge, and one whose corners are
-  drawn so long that its rim folds back over it, and says how long they may be.
+  lip is a dark face. The builder refuses a plate with an open edge, one whose corners are
+  drawn so long that its rim folds back over it, and one whose belly hangs below the belly
+  ahead of it, and says what to change.
 - **The pale edge is the plate's own after band.** Nothing can bury it, as step 1's lips were
-  buried on four hulls.
+  buried on four hulls. Every plate has one, the last of a tail and the Succentor's five deck
+  plates with it: without, the deck read from low as one long hull.
 - **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or
-  moved to the nearest clear station where a rule laid it.
+  moved to the nearest clear station where a rule laid it. No spine, corner or fitting stands
+  in front of one, and no head stands in its own searchlight
+  ([own-plate.md](screenshots/issue-2185/own-plate.md)).
+- **A hull keeps what tells it:** its length, its claws, booms, domes, fans and berths, its
+  lamps by name, count and strength, and the light they show from above to within 4 %. And it
+  keeps its size to the eye. A plate is as tall and as wide as its sphere at the lip alone, so
+  a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
+  the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
 - **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
   black shell's colour with no ribs, matte at 0.75, since at the shell's 0.5 the flat rim flashed
   white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
@@ -808,10 +819,11 @@ each comes out and how far its corners are drawn:
 | The raised axis, of the crown's height | `crest` | 0.16 |
 | A foremost plate's prow, of its length | `nose` | 0.55 |
 
-**Who wears it.** The Thurible, the pilot. The other thirteen follow in
+**Who wears it.** All fourteen hulls: the Thurible, the pilot, and the other thirteen since
 [#2269](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2269),
 [#2270](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2270) and
-[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271).
+[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271). The eight structures
+wait for [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
 
 ### One name, one value — held since #888
 
@@ -1253,10 +1265,10 @@ seven is a builder's default on four hulls and not a
 section; the plates' twelve is one count on every size of tergite, and an even one; both
 are the rule's to re-cut. The pass (#919, the fifth instalment) binds the rule the Commune's
 way: `directorate.cut` settles every count on what the measure reads back off the part as its
-node presses it — a tergite is a unit orb drawn 17 × 10 × 26 m, and a count asked at its
+node presses it — a hull's tergite was a unit orb drawn 17 × 10 × 26 m until #2268, and a count asked at its
 major radius lands off the odd lattice as often as not — and every builder asks it, so a
 count a script still names is kept only as a section, read through the measure's own
-`isSection`, and is an error otherwise. The tergites from 4.5 m of radius settle at fifteen
+`isSection`, and is an error otherwise. Those tergites settled at fifteen from 4.5 m of radius
 round and seven down (the half-turn share of fifteen rounds down; the Treble's at nine and
 eleven by five), the keels at eleven, the rostra from five to fifteen by their radius, and
 every six and eight that was a builder's default — limbs, hydrophones, booms, mandibles,
@@ -1481,7 +1493,7 @@ Thurible: the Harvester's two went with its table
 and two of the six tubes with those hulls), and the navy carries eighteen distinct counts a turn where it carried
 thirty-five, every ring from 4 m of radius up on sixteen a turn but the tables' and the
 part-turn arcs the measure reads a turn at a time. The Directorate's leaves eight of its
-1,589 (the measure reads 1,875 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, #2248 laid a pale line along twenty-four lips, two rings each, and #2268 lapped the Thurible's plates, which are no rings), every one a capsule meridian on the odd share (the Directorate paragraph), and the
+1,589 (the measure reads 1,562 since #2026 rebuilt the Corvette, #2027 the Thurible, the Lure, the Abyssal Submersible, the Verger, the Succentor, the Dredge and the Harvester, #2066 the Acolyte and the Precentor, #2248 laid a pale line along twenty-four lips, two rings each, and #2268 to #2271 lapped the fourteen hulls' plates, which are no rings), every one a capsule meridian on the odd share (the Directorate paragraph), and the
 navy carries seventeen distinct counts a turn where it carried twenty-four. Since the
 measure reads a capsule cap by cap (#1371), the Order's pods read on the rule and the
 Directorate's eight capsule meridians are two, the Verger's tanks, whose caps of three
