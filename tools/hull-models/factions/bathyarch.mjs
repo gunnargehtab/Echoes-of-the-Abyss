@@ -65,6 +65,14 @@ import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
 import { paintPlate, stencil } from '../coats.mjs';
 
 /**
+ * How rough the glass of a lamp is, lit or dark (#2323). At the kit's 0.4 a flat lamp mirrored the
+ * rig's rim light, so from low over the water a hull that had just gone silent showed white
+ * floods, panels and skylights, and a glow means loudness (docs/graphics-standards.md gate 3).
+ * What a lamp gives is all in its `emissive`, and this moves none of it.
+ */
+const GLASS = 0.9;
+
+/**
  * The Klaxon's palette — every material name the navy's twenty-four models
  * carry, one factory a name and one value a name (docs/asset-prompts-3d.md
  * Block 2b, rule 3). The four tokens of docs/art-direction.md as the
@@ -160,7 +168,7 @@ export const ink = {
    * #888.
    */
   amberLamp: (intensity = 1) =>
-    lamp('amber_lamp', hex('#F2B233'), hex('#1A1408'), 0.4, intensity),
+    lamp('amber_lamp', hex('#F2B233'), hex('#1A1408'), GLASS, intensity),
   /**
    * The vent: the amber banked down to #B07A1E, on #120E06. The Cruiser's
    * four engine vents carried #F28A1E on an amber-through base, 0.5 rough,
@@ -170,15 +178,14 @@ export const ink = {
    * × strength holds at 0.817, the resting glow the conn view keeps.
    */
   amberVent: (intensity = 1) =>
-    lamp('amber_vent', hex('#B07A1E'), hex('#120E06'), 0.4, intensity),
+    lamp('amber_vent', hex('#B07A1E'), hex('#120E06'), GLASS, intensity),
   amberFlood: (intensity = 1) =>
-    lamp('amber_flood', hex('#FFD070'), hex('#2A2210'), 0.4, intensity),
+    lamp('amber_flood', hex('#FFD070'), hex('#2A2210'), GLASS, intensity),
   /**
-   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, with no
-   * emissive, and matte where the lamp is glass (#2296): at the lamp's 0.4 of
-   * roughness it mirrored a light of the rig, and the Furnace showed three white
-   * lamps on its rails that nothing had lit. It is worn as
-   * cladding by a part the block lights only in a later band
+   * The lamp family's *unlit* finish: `amber_lamp`'s base, #1A1408, in its
+   * glass, with no emissive. It went dull before the lit lamps did (#2296): at
+   * 0.4 the Furnace showed three white lamps on its rails that nothing had
+   * lit. It is worn as cladding by a part the block lights only in a later band
    * (docs/models-plan.md §3.2 rule 2): the Furnace's burner nozzles, bow
    * floods, ladder strips and manifold strip, every one of them lit only
    * cutting and built dark. The Derrick's louvres and bridge ports, the
@@ -191,7 +198,7 @@ export const ink = {
    * name, one value (asset-prompts-3d.md Block 2b, rule 3); it recolours to
    * near-black under any flag.
    */
-  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, 0.9),
+  amberLampUnlit: () => clad('amber_lamp_unlit', hex('#1A1408'), 0, GLASS),
   /**
    * The Baffle Barge's acoustic foam (#652): the near-black #1C1F22 of its
    * vanes and pads, nothing the docs name, rougher than anything else in
@@ -238,6 +245,9 @@ export const ink = {
  *
  * What a finish is under the coats — how bright its steel, which rust, which paint — is the
  * client's and not the sheet's (packages/shared/src/constants.ts, `TRIM_SHEET.COATS`).
+ *
+ * SPEC where docs/art-direction.md, "The Consortium's coats", prints a number, and
+ * test/coats.test.mjs holds the two together. The rest is TUNABLE.
  */
 export const TRIM = {
   name: 'bathyarch',
