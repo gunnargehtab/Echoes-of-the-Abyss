@@ -223,10 +223,6 @@ Spiked, insectoid, chitinous. Abyssal shell in bruise-black and deep violet, sho
 
 **Palette:** `#7A1B2E` abyssal red · `#2D1B3D` bruise violet · `#0A0710` trench black · `#C2465E` biolight crimson
 
-A hull is violet and black plate with a thin edge of pale horn, `#A89A97`, outside the four, and no
-plate of it is red ([asset-prompts-3d.md](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)). The red is
-the structures'.
-
 ### Superweapon — **Trench Awakening**
 
 A sustained infrasonic call that summons the Rift's fauna. The Directorate does not control what
