@@ -38,8 +38,8 @@ over luma 200, which only a lamp should reach. A view burns at 12 pixels or more
 
 | Look | Views that burn, of 360 | Hulls that burn, of 20 | Worst view |
 | --- | --- | --- | --- |
-| Today | 33 | 18 | The Sower, 1,316 pixels of 129,600, from abeam at 18° |
-| 2, growth zones | 11 | 11 | The Bower, 127 pixels, from the same place |
+| Today | 32 | 18 | The Sower, 1,316 pixels of 129,600, from abeam at 18° |
+| 2, growth zones | 1 | 1 | The Lure, 18 pixels, from the same place |
 
 ## What transfers
 
@@ -65,8 +65,8 @@ What does not transfer:
 - **The mock-up's loose ends.** Its leaves were single-sided faces 3 cm over the plate, with no
   winding check, no contact sweep and no hull review.
 - **Two sheets.** The mock-up drew its leaves on a sheet of their own. A navy has one.
-- **Three parts it left behind.** The Turret's ring stayed dark, the Sower's bed carried its
-  leaf athwart, and a forked tail was one leaf folded over its cleft.
+- **Two parts it left behind.** The Sower's bed carried its leaf athwart, and a swallow tail
+  was one leaf folded over its cleft.
 
 ## Cameras
 

@@ -6,7 +6,8 @@
  *   node docs/screenshots/issue-2280/glare.mjs <out-dir> [hulls|yards|Name,Name]
  *
  * Either patch's `?dark` puts out every lamp and beam, dulls the lamps' own glass, and clears the
- * drifting life, since a jelly behind a hull is a lamp too. Turns round each of the navy's 20
+ * drifting life and the wakes, since a jelly behind a hull is a lamp too and a wake's dots add up
+ * to a white line in a frame this small. Turns round each of the navy's 20
  * hulls at High, 110 m off, at six bearings from above (55°), from low (24°) and from lower still
  * (18°), and counts the pixels over luma 200 of 255 in a 480 x 270 frame. Nothing there is lit of
  * itself, so what is counted is a skin mirroring a light of the rig. A view burns at 12 pixels or

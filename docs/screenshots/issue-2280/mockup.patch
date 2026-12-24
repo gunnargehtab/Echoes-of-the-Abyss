@@ -141,17 +141,39 @@ index e9ce436e1..68302c4d5 100644
    scene.updateMatrixWorld(true);
    for (const lamp of HULL_LAMPS) {
      const name = parts[lamp];
+diff --git a/packages/frontend/src/game/hullWake.ts b/packages/frontend/src/game/hullWake.ts
+index cb7e7f02b..709fb1ee5 100644
+--- a/packages/frontend/src/game/hullWake.ts
++++ b/packages/frontend/src/game/hullWake.ts
+@@ -28,6 +28,7 @@
+  * bubble (colour zero) adds nothing.
+  */
+ 
++import { DARK } from './lampInk.ts';
+ import {
+   AdditiveBlending,
+   BufferGeometry,
+@@ -300,7 +301,7 @@ export class HullWake {
+       this.colors.setXYZ(i, this.glow.r * fade, this.glow.g * fade, this.glow.b * fade);
+     }
+     this.alive = alive;
+-    this.points.visible = alive > 0;
++    this.points.visible = alive > 0 && !DARK;
+     this.positions.needsUpdate = true;
+     this.colors.needsUpdate = true;
+   }
 diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
-index 60064792d..3149f9250 100644
+index 60064792d..1fd945bd7 100644
 --- a/packages/frontend/src/game/lampInk.ts
 +++ b/packages/frontend/src/game/lampInk.ts
-@@ -10,6 +10,13 @@
+@@ -10,6 +10,14 @@
  import type { Color, MeshStandardMaterial } from 'three';
  import { lampCoreRest } from './glow.ts';
  
 +/**
 + * STAGED for #2280's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
-+ * glass, clears the drifting life, whose jellies are lamps of their own, and lets the camera in.
++ * glass, clears the drifting life, whose jellies are lamps of their own, and the wakes, whose dots
++ * add up in a small frame, and lets the camera in.
 + */
 +export const DARK =
 +  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
@@ -159,7 +181,7 @@ index 60064792d..3149f9250 100644
  const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
  
  /**
-@@ -26,4 +33,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
    material.userData.exportIntensity = material.emissiveIntensity;
    const { r, g, b } = material.emissive;
    material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
