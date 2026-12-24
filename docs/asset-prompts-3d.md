@@ -2925,8 +2925,10 @@ nobody, built on a deck and launched into its carrier's band, which it
 never leaves (SIG 8 idle, 14 cruise; a 12-damage gun at 320 m on a 2.2 s
 cycle; HYD 30; PR 4 like the hull that built it; 90 hull; 45 m/s; no
 price and no yard). The Chorister's cohort plan cut down to a craft:
-three overlapping tergites, the middle one widest, each with the
-Dredge's raised ridge, its carrier's deep armour. An antenna reaches
+three lapped tergites, the middle one widest, the fore one's prow closed
+and rounded and each of the others coming out narrow from under the plate
+ahead and flaring to a pale lip that stands over the plate astern, its
+after corners drawn out to points: its carrier's deep armour. An antenna reaches
 ahead of the head either side of a needle of a rostrum, with open water
 between them: a bare feeler off each shoulder of the fore plate, laid
 dead ahead and ended blunt, the two a matched pair. A telson closes a
@@ -2939,6 +2941,11 @@ are cut to that outline; aboard, the antennae lie inside the launch
 mandibles, their ends out past the tongue's edges. Nearly black: two
 navigation marks, one on each side and never opposite, barely visible.
 ```
+
+The block was amended in #2271 to the lapped plate the owner picked on #2248
+([the target](screenshots/issue-2248/README.md)). A lapped plate is widest at its lip, so the
+craft is widest abaft its middle and its clasp lugs stand there, and the Succentor's berths are
+cut to that body.
 
 ```text
 UNIT — Offertory (pair with Hadron Knights): the carrier, 120 m — the two
