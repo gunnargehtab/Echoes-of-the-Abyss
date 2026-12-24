@@ -806,7 +806,10 @@ Cantus, the Antiphon, the Offertory and the Chorister since
   two facets meet in a join under the channel and draw no line on the crown.
 - **A channel on a deck** lies on a level plate (`plateBack`), and a lamp that was drawn as a pressed
   spar is closed at its ends and keeps its shape (`closedSpar`).
-- **A tip stone may run past the tip.** Its spur is cut on the wing's own section, as the Cantus's is.
+- **A tip stone may run past the tip,** as the Cantus's does. Past the wing it closes to a spur at the
+  crest's height.
+- **A root may end in open water** where carrying it in would widen the plan. The Chorister's guards show
+  0.22 m² of theirs, where the plate's corner showed, and `cut.test.mjs` lets them off by name.
 - **A segment of crystal is one great stone** (`greatStone`): a girdle, eight facets up to a flat
   top, and a table let into it. It is the Chorister's dome. The rule on facets holds from the girdle
   up, since only a camera under the hull sees the rest.

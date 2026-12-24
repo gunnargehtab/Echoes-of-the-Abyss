@@ -70,7 +70,7 @@
  *   the fourth bay's stone. The tables stand 3.94, 4.00 and 3.86 m up. A
  *   setting's wall is 0.49 m at most.
  * - `guard_wing_s` and `_p` are ground on a ridge 0.08 of the chord, for
- *   the cut's 0.12: 1.76 m over the plane at the root, 0.62 m at the tip,
+ *   the cut's 0.12: 1.88 m over the plane at the root, 0.62 m at the tip,
  *   the bevel's line turning 27.5°. Each root is carried in from z 2 to the
  *   keel line, so the hull covers its end. The wing's plane is y −0.4,
  *   where the plate's was 0.4: at 0.4 the wing stood up to 0.70 m over the

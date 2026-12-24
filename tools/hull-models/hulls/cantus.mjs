@@ -45,7 +45,7 @@
  *   over the back.
  * - `guard_blade_s` and `_p` lie in the chine's plane, y 0, where they lay
  *   at 0.8, as they were cut for the first, lower back. Each is
- *   a lozenge too, a ridge 0.66 m over and under at the root, 0.06 of the
+ *   a lozenge too, a ridge 0.77 over and under at the root, 0.06 of the
  *   chord. The bevel's line turns 29.8°. Each root is carried in from z 3
  *   to the keel line, so the hull covers its whole end.
  * - Each `guard_edge` stone keeps its plan, which runs 2 m past the blade's
@@ -55,8 +55,8 @@
  *   on x −35.7 to −29.1: the blade the first cut rooted at 0.69, a lean of
  *   0.25 and a tip chord 0.55 of its 12 m foot, the same over the back to
  *   the vertex. The after seam passes through it 0.44 m over the rail, and
- *   at 80 m 2.8 m² of its 5.2 show from above, ahead of the fin's ridge and
- *   in a sliver each side of it, where the box fin left 1.1. There is no keel.
+ *   at 80 m 3.0 m² of its 5.4 show from above, ahead of the fin's ridge and
+ *   in a sliver each side of it, where the box fin left 1.2. There is no keel.
  * - 27 parts, 712 triangles, five finishes: no stone, so no table. No lamp
  *   moved or shows less, and the plan is the same to the cell. The four
  *   cradle feet touch nothing, as in the approved model, and the struts stand clear of the

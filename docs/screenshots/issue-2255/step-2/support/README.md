@@ -21,7 +21,7 @@ Each of these carries something the ridge has to give way to:
 | Hull | Its stones, stern to bow | Its back | What it keeps |
 | --- | --- | --- | --- |
 | Verger, 100 m | 13, 13 and 12 m: one to a bay of the hold | A hold: a flank wall over a bilge, under two shallow facets | The hatches, the dome, the frames, which follow the new section, and the heavy keel |
-| Cantus, 80 m | None: its back is the node's | A steep narrow ridge under a level rail for the two seams | The node and its cradle |
+| Cantus, 80 m | None: its back is the node's | A low ridge that swells up to a level rail for the two seams | The node and its cradle |
 | Antiphon, 110 m | 7, 5.5 and 4 m, ahead of the deck | Low, so the deck lies on it | The landing deck, its ring and its bays |
 | Offertory, 120 m | 5, 6, 7 and 8 m, along the grip | Low, so it passes under the cradles | The flight deck, both cradles and the fore spine's unlit lamp |
 | Chorister, 50 m | One great stone, 15.6 by 9.7 m: its dome | Two ridges, one each side of the stone | Three segments, the cage, the gun rails and a point at each end |
@@ -67,8 +67,10 @@ before → now:
 
 - **No lamp moved,** by corner, normal or strength, and none shows less from above, near, low or
   abeam. More of the Verger's hatches shows near and from low. So does more of the Cantus's after seam,
-  2.8 m² from above for 1.1, past a raked fin where a box stood.
-- **The outline from above is held** on each, to the hundredth of a per cent.
+  3.0 m² from above for 1.2, past a raked fin where a box stood.
+- **The outline from above is held** on each, to the hundredth of a per cent. The chart's own outline of
+  the Offertory keeps another of two stations whose beams differ by a centimetre, so one pair of its
+  points moves.
 - **The unlit lamps,** which a later band lights, show as much from above. From the player's camera the
   Offertory's guard edges show 12 m² for 18 and from low 7.5 for 16, since a strip on a ground edge is
   thin from its side. So the under-way light should not be sized on the old strips.
@@ -108,6 +110,10 @@ short pale line round them. They end inside the hull now.
   13 % of its plan, where the Clarion's are 1.3 %, so the run counts what burns with every lamp out.
 - **The draws at Low,** in
   [#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319).
+- **The Chorister's guard roots.** 0.22 m² of each one's closed end shows ahead of the segment it stands
+  on, where the plate's corner showed. Carried in, the root would widen the plan by 0.18 m².
+- **A few gaps in the Cantus's pale line.** Along the chine it stops short over 1.3 of the 51 m that shows
+  from the home camera, where a twisted facet's two halves turn a degree or more. The review accepted it.
 
 ## Taking the frames
 
