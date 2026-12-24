@@ -625,6 +625,15 @@ describe('the approved models against Block 2b', () => {
       assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
   });
 
+  it("leaves no lamp's glass glossier than the shell on a Directorate hull or yard (#2329)", () => {
+    // At 0.4 a flat lamp mirrored the rim light, and the silent Dredge showed two white panels.
+    const own = finishes.filter((f) => f.file.endsWith('-directorate.glb'));
+    const shell = own.find((f) => f.name === 'shell_violet')!.roughness;
+    const lamps = own.filter((f) => f.lamp);
+    assert.equal(new Set(lamps.map((f) => f.file)).size, 22);
+    for (const f of lamps) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
+  });
+
   it("draws every Commune model's skin at one level, for each carries the pale (#2280)", () => {
     // By rank again: the rings and the seeds are what put the skin where it is.
     const clad = finishes.filter((f) => f.file.endsWith('-pelagia.glb') && !f.lamp);
