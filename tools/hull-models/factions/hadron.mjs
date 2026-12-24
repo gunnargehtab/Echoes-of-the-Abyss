@@ -5585,8 +5585,7 @@ export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
  * owner accepted them on the Clarion on 24 December 2026, for all eleven
  * hulls, and `lead` and `steadyDeg` with the five that fight (#2273) the same
  * day. A number a hull passes for itself, in `ground` or `cut`, where its plan
- * needs another, is SPEC on those six and TUNABLE on the five that support
- * them until a frame of them is accepted (#2274).
+ * needs another, is SPEC too, accepted on frames of that hull (#2273, #2274).
  *
  * `edgeDeg` and `joinDeg` stand either side of the 25° at which the client
  * grinds a pale line along a crease (`SURFACE.edges`, groundEdge.ts). A crease

@@ -6,8 +6,9 @@ The Verger, the Cantus, the Antiphon, the Offertory and the Chorister wear
 eleven flat-backed hulls. [The five that fight](../fighting/README.md) came before them, and
 [the Clarion](../README.md), whose cut the owner accepted on 24 December 2026, before those.
 
-**The five are offered for acceptance on the GTX 1070's frames**, [below](#on-the-gtx-1070). A software
-rasteriser drew every other frame here (SwiftShader, the live client): they guided the work.
+**The owner accepted the five on 24 December 2026, as built**, on the GTX 1070's frames
+[below](#on-the-gtx-1070). A software rasteriser drew every other frame here (SwiftShader, the live
+client): they guided the work.
 
 ![The five at the nearest camera at High, before and built](near.jpg)
 
