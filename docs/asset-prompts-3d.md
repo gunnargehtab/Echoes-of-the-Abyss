@@ -695,11 +695,11 @@ The eight structures keep the polished finishes until
 GTX 1070's frames of the Clarion
 ([step 2](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070)). It is the shape they picked
 the day before from three mock-ups ([issue-2255](screenshots/issue-2255/README.md)). What the
-[five that fight](#what-the-fighting-hulls-added--spec-2273) added is SPEC with the numbers each passes
-for itself: the owner accepted them the same day, on
-[frames of their own](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070). What the
-[five that support them](#what-the-support-hulls-added--tunable-2274) added is TUNABLE until frames of
-them are accepted, and so is any number one of those passes for itself.*
+[five that fight](#what-the-fighting-hulls-added--spec-2273) and the
+[five that support them](#what-the-support-hulls-added--spec-2274) added is SPEC too, with the numbers
+each hull passes for itself. The owner accepted both the same day, on frames of
+[the first five](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070) and of
+[the other five](screenshots/issue-2255/step-2/support/README.md#on-the-gtx-1070).*
 
 Ten of the eleven were pressed spars, a four-sided lathe laid flat, and the Responsory a
 ten-sided loft. So a back was one plate, a wing one slab and the long crystal one bar, each one
@@ -805,7 +805,7 @@ Cantus, the Antiphon, the Offertory and the Chorister since
   that keeps two finishes out of one plane. The Versicle, 22 m, passes them: a setting 0.10 m round its
   stone. The Herald, 65 m, does too. Shares and angles do not scale.
 
-#### What the support hulls added — TUNABLE (#2274)
+#### What the support hulls added — SPEC (#2274)
 
 - **The stones stand where the back is free.** The Verger's three lie one to a bay its frames divide
   the hold into. The Antiphon's three run ahead of its landing deck and the Offertory's four along
