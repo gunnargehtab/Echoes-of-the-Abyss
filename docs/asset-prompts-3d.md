@@ -2446,12 +2446,17 @@ three frames, guard wings ground to an edge and a broad raked fin
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m
 — three berths of hull, and what it lands, lands with +1 PR for twenty seconds
 (SIG 12 idle, 35 cruise ahead, 3.5 astern; 44 ahead with a full hold; no
-weapon; 700 hull). A faceted blade hull in the Clarion's family with a wide
-three-bay landing deck across its back, the three bays let into it, a crystal
-resonator ring lying flat around the deck that is the grant made visible, swept
-guard wings framing the deck, and the drive in the spine. Lit from the bow back
-like every Order hull — a navigation mark at the bow and on each shoulder of the
-deck — and dark astern; the resonator ring flares when the deck opens.
+weapon; 700 hull). A blade hull in the Clarion's family with a low ridge down
+its back and flanks ground to a knife chine, and a wide three-bay landing deck
+across the back, the three bays let into it, a crystal resonator ring lying
+flat around the deck that is the grant made visible. Three cut crystal stones
+run from the deck's nose toward the bow, each shorter than the last, set in a
+channel of shadow indigo that runs on to the bow mark; a bare channel runs from
+the deck's tail to the drive in the spine. Swept guard wings framing the deck,
+ground from a ridge to the leading edge, one long crystal stone along each tip;
+a broad raked fin and a raked keel blade. Lit from the bow back like every
+Order hull — a navigation mark at the bow and on each shoulder of the deck —
+and dark astern; the resonator ring flares when the deck opens.
 ```
 
 ### The scouts — one a navy, and two ways of not being heard
