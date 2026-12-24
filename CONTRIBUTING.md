@@ -182,7 +182,8 @@ person removes it. A panel, a mark or a readout is not look work and does not ta
 
 The unattended backlog Routine takes only issues the owner filed, because the repository
 is public and the Routine can merge (`work-issue`, "Who may steer this loop"). A report
-from anyone else gets in when the owner files an issue that links it.
+from anyone else gets in when the owner files an issue that states the work in their own
+words.
 
 Three further labels are addressed to that Routine rather than to a
 person, and each takes an issue off its list for a different reason. **`routine-log`**
@@ -208,8 +209,8 @@ labels on that issue alone on 2 December 2026 (`dev-loop`, "Look work").
 
 Two labels hand a person's wait to the loop, both added on 21 October (#1483).
 **`decision-proposed`** marks a small correctness call with its options and a
-recommendation posted: a reply decides it, and after 24 hours of silence the loop
-takes the recommendation (`work-issue` §7). **`automerge`** marks a `routine` pull
+recommendation posted: the owner's reply decides it, and after 24 hours of silence the
+loop takes the recommendation (`work-issue` §7). **`automerge`** marks a `routine` pull
 request that `steward` merges once CI is green, and never one that changes what the
 client draws: the `automerge-guard` check fails that one (`steward` §9). Removing
 either label hands the call back to a person.

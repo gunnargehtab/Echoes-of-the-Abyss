@@ -54,8 +54,8 @@ and its parent.
   issues within hours, so this is how its work reaches the record. Older
   unrecorded issues are a person's call: leave them, and count them in the body.
 
-**Never an issue from outside.** `drift.json` lists those under `outside`, and the build
-keeps them off both lists above: a placement puts words on a public page with no person
+**Never an issue from outside.** `drift.json` lists the open ones under `outside`, and the
+build keeps every one, closed or open, off both lists above: a placement puts words on a public page with no person
 in between (`work-issue`, "Who may steer this loop"). Count them in the body.
 
 A sub-issue whose parent has a row is placed already. An issue whose parent has

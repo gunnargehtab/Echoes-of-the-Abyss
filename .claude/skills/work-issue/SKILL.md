@@ -43,13 +43,14 @@ and never in its own words: the next firing reads that log as the loop's.
 
 ## 0. Check GitHub access first
 
-- **GitHub MCP tools present:** use them; the rest of this file assumes them.
-  `list_issues` cannot ask by author, so pass its `fields` without `title` and `body`,
-  keep the rows whose `user` is the owner, and read those issues one by one. They
+- **GitHub MCP tools present:** use them; the rest of this file assumes them. They
   come under one of three prefixes: `mcp__github__*` in a cloud session,
   `mcp__claude_ai_github__*` from the owner's claude.ai `github` connector, and
   `mcp__plugin_github_github__*` from the GitHub plugin. A check for one prefix
   alone reads a session that has another as absent.
+  Neither list tool can ask by author, so pass `fields` without `title` and `body`: keep
+  the rows of `list_issues` whose `user` is the owner, and those of `list_pull_requests`
+  whose `head` is in this repository, and read each of those on its own.
 - **Absent under all three:** use the REST API with `GITHUB_TOKEN` or `GH_TOKEN`:
 
   ```bash
@@ -267,7 +268,8 @@ A firing may edit these files like any other work, **except the clauses that bou
 it**:
 
 - "Who may steer this loop", where `steward` and `roadmap-sync` apply it, and the
-  filter in `tools/roadmap/lib/drift.mjs` and `tools/roadmap/lib/github.mjs`;
+  filter in `tools/roadmap/build.mjs`, `tools/roadmap/lib/drift.mjs` and
+  `tools/roadmap/lib/github.mjs`;
 - §2's open-PR cap and what counts against it;
 - §3's exclusions, oldest-first, and both claim checks: §1's, and §6's re-check
   with its rule that the loop always yields;

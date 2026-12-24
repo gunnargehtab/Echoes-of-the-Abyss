@@ -13,7 +13,8 @@
  *   all, not even in prose. Those are the ones that need a sentence.
  * - **unrecorded** — the same question asked of closed work: done, and on no
  *   row. The history phases are a record, and a record that silently misses
- *   half the work is not one, so the page says how much it misses.
+ *   half the work is not one, so the page says how much it misses. Both this and
+ *   the first count the owner's issues alone, for the reason below.
  * - **outside** — open, on no row, and filed by anybody but the owner. The
  *   repository is public, `/roadmap-sync` places what the two lists above name,
  *   and its pull request can merge with no person in between: so without this,

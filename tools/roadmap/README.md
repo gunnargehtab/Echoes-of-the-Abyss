@@ -191,7 +191,7 @@ Each thing on the page has one owner, and each owner has a check:
 | The render-stack frames | `FRAMES`: Plate V, the Bathyarch Cruiser's portrait, #836's 12° Ventfront frame | `pages.yml` rebuilds when one changes; the test fails if any is missing |
 | The dates each phase ran | issue `created_at` / `closed_at`, at build time | nothing to drift — no date is typed anywhere, and a phase with open rows says *since* rather than guessing an end |
 | Open issues with no row | the GitHub API against the doc | the build log names them, and the private cut counts and lists them; one filed by anybody but the owner is in the log alone, by number (`docs/threat-model.md`, TM-012); epics and `routine-log` ledgers are not counted, being containers and records rather than missing work. An issue under an epic that has a row counts as placed — the doc gives an epic one row, not one per sub-issue |
-| Closed work with no row | the same, for closed issues | the build log names them and the private cut's "The road so far" counts them, so the record says how much it leaves out; duplicates and issues closed as not planned are not work done |
+| Closed work with no row | the same, for closed issues | the build log names them and the private cut's "The road so far" counts them, so the record says how much it leaves out; duplicates and issues closed as not planned are not work done, and one filed by anybody but the owner is not counted |
 
 Two things stay on people, and a Routine does most of the first. **A new issue is not a row
 until somebody adds one.** "Sync the roadmap with the tracker" runs the `roadmap-sync` skill

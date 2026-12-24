@@ -44,7 +44,7 @@ test('the guard is on its own list, so no pull request can loosen it unseen', ()
 });
 
 test("what tells the owner's issues from a stranger's is the loop's own rules", () => {
-  const filter = ['tools/roadmap/lib/drift.mjs', 'tools/roadmap/lib/github.mjs'];
+  const filter = ['build.mjs', 'lib/drift.mjs', 'lib/github.mjs'].map((f) => `tools/roadmap/${f}`);
   assert.deepEqual(kinds(filter), filter.map((path) => [path, RULES]));
 });
 
