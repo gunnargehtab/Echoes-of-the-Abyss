@@ -112,7 +112,7 @@ loop reads.
 
 Look work has one more, set by the owner in session on 11 November 2026 after the
 free-water slice was refused twice with every evidence row passing (#1694): **the target
-is a frame the owner named, and only the owner accepts against it.** `dev-loop`'s "Look work" holds
+is a frame the owner named, and only the owner accepts against it.** `dev-loop`'s `LOOK-WORK.md` holds
 the rules, `loop-critic` grades the picture before the diff, and
 `docs/graphics-standards.md` gate 6 bounds the High graphics quality by frame time. Since
 20 November 2026 the owner looks once, on the named GPU, when #1637's design work is
@@ -184,8 +184,12 @@ the third verdict's only finding was a stale comment or a wording slip. That is 
 count of the log's firing entries by hand, addenda excluded. The critic gets a written brief and a fifteen-minute budget; two
 critics on #825 ran about 55 and 80 minutes. And the rules lost their incident
 histories, which #580 and `git log` keep: `wc -w` over `work-issue`, `dev-loop`,
-`loop-critic` and `steward` read 15,341 words at `1bf8280`, and about half that
-after (`wc -w` prints today's figure).
+`loop-critic` and `steward` read 15,341 words at `1bf8280`, and 7,949 at `676c9bb3e`.
+They were back at 11,774 at `a59b48eed`, so the second cut came with a ceiling:
+`npm run docs:claude` prints the four files' total and fails past it. What only some runs
+need moved beside the skill, to be read when it comes up:
+[`LOOK-WORK.md`](skills/dev-loop/LOOK-WORK.md) and
+[`EMPTY-BACKLOG.md`](skills/work-issue/EMPTY-BACKLOG.md).
 
 ## How it improves itself
 

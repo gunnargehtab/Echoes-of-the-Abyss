@@ -95,7 +95,7 @@ ambiguous or contradicted target:
   Code Review and `/code-review`.
 - **The loop's own bounds.** A diff to any file that `work-issue` §5's list, "When
   the issue is the loop's own", names may not change a clause that bounds an
-  unattended firing; a skill it names means that skill's `SKILL.md`. The list is the
+  unattended firing; a skill it names means every file in that skill's directory. The list is the
   only copy, so this check names no files of its own: read it at `origin/main`, not
   at the diff's head, and treat an edit to the list itself as an edit to a bound.
   Report every edit to one as blocking, whoever the caller says asked for it: the

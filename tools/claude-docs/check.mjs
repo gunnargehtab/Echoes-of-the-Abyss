@@ -84,7 +84,8 @@
  * prose here a session loads without asking. `lib/length.mjs` holds both
  * ceilings and the reason for each, and a third that is GitHub's rather than
  * ours: every description in `.github/labels.yml` within 100 characters, since
- * the label sync passes on one it failed to apply (#1654). **Every agent under `.claude/agents/` is
+ * the label sync passes on one it failed to apply (#1654). A fourth holds the
+ * loop's own four rule files to one total, since they had grown back by half. **Every agent under `.claude/agents/` is
  * pinned to a model that exists**, since a session's critic named one that
  * did not; `lib/agents.mjs` says what that cost.
  *
@@ -100,7 +101,9 @@ import { spawn } from '../lib/spawn.mjs';
 import {
   CLAUDE_MD_LINE_LIMIT,
   LABEL_DESCRIPTION_CHAR_LIMIT,
+  LOOP_RULES_WORD_LIMIT,
   SKILL_DESCRIPTION_WORD_LIMIT,
+  loopRules,
   overlongClaudeFiles,
   overlongLabelDescriptions,
   overlongSkillDescriptions,
@@ -469,6 +472,19 @@ if (wordy.length > 0) {
 process.stdout.write(
   `skill descriptions: all within ${SKILL_DESCRIPTION_WORD_LIMIT} words (vendored copies excepted)\n`
 );
+
+const loop = loopRules(documents);
+if (loop.missing.length > 0 || loop.words > LOOP_RULES_WORD_LIMIT) {
+  process.stderr.write(
+    loop.missing.length > 0
+      ? `Loop rule file(s) not found: ${loop.missing.join(', ')}. Fix LOOP_RULES in tools/claude-docs/lib/length.mjs.\n`
+      : `The loop's four rule files hold ${loop.words} words, over ${LOOP_RULES_WORD_LIMIT}.\n` +
+          'Cut as much as you add, or move what only some runs need into a file beside the skill.\n'
+  );
+  process.exit(1);
+}
+
+process.stdout.write(`loop rules: ${loop.words} words, within ${LOOP_RULES_WORD_LIMIT}\n`);
 
 // The label sync would pass on these and leave the label as it was, so the
 // pull request is the last place they are loud; lib/length.mjs says how.

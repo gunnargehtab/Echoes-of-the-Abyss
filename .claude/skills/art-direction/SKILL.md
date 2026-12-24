@@ -60,7 +60,7 @@ outputs. Any GLB change also goes through the separate hull-reviewer.
 Stop on the brief's written criteria, not on a beauty score. For look work a round stops
 with its frames beside the target frame, and only the owner accepts the look. Every
 call put to the owner, an acceptance or a pick, goes on the Look Calls page
-([dev-loop](../dev-loop/SKILL.md), "Every call goes to the owner on one page"). Report
+([look work](../dev-loop/LOOK-WORK.md), "Every call goes to the owner on one page"). Report
 measured GPU work and the hardware that produced timings. The probe's conn and overlay
 milliseconds are CPU time and its frame time an interval. Its GPU milliseconds are a timer
 query over every pass of the conn view's frame, read on a GPU, unpaced and queued, and
