@@ -31,6 +31,53 @@
  * Verger's row is the Directorate's, and the variant takes the Chorister's
  * rule — the plan kept, the light kept at the Directorate's band.
  *
+ * CUT (#2274). The hull wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md; "The cut", factions/hadron.mjs), the second
+ * after the Clarion. It is a hold and not a blade, so the cut gives way to
+ * what the hold carries: a ridge over a flank wall the hatches keep, long
+ * stones that count the bays between the frames, and a broad fin over a keel
+ * that stays a spar. Measured on the file:
+ * - `blade_hull` keeps the spar's plan and is a hold in section
+ *   (`groundHold`). At its fullest, x −4, the crown stands 2.85 m over the
+ *   axis, where the flat top stood 2.72. A facet at 14° falls to a shoulder
+ *   5.58 m out and one at 60° to the wall's top at 0.14 m. The wall is the
+ *   spar's own flank plane, 1.90 m tall, down to −1.76. A bilge facet falls
+ *   to a flat belly 4.82 m out, at the spar's depth, −2.72. The crown turns
+ *   27.5° to 28.0°, the shoulder 45.2° to 46.0°, the wall's top 27.7° to
+ *   30.0°, its foot 53.7° to 58.0° and the bilge 32.0°. The joins run
+ *   square across the back, as the frames do, and turn 0.8° to 13.7°.
+ * - The hatches did not move: each is seated on the same flank plane. A
+ *   collar is taller than the wall, so its upper corner passes through the
+ *   60° facet and up to 0.3 m of its foot shows under the bilge.
+ * - The belly is flat for the pods and the keel, which are sheared to it.
+ *   The keel stays a spar: it is the block's "heavy keel".
+ * - `pressure_rib_0` to `_2` are the same hoops, on the pressed section. The
+ *   cut hull falls away inside each: 1.13 m under the hoop at the shoulder
+ *   and 2.0 m at the corner. `rib_web_0` to `_2` close that, plates 0.3 m
+ *   thick in the hoops' indigo, 5 cm inside the pressed section (`ribWebs`).
+ *   Hoop and web read as one frame the hull passes through. Each hoop's top
+ *   stands 5 to 7 cm over the crown, so it shows whole from above.
+ * - `blade_spine` runs x −41 to 37.4, 5 cm proud of the crown and not the
+ *   cut's 20: the old spine fell faster than the crown does toward the bow,
+ *   and the bow mark lies on it. From x 35.4 to 36.7 the channel is a seat
+ *   on the old spine's plane, 23 cm over the crown aft and 7 cm forward, and
+ *   `nav_bow` is dropped on it where it lay.
+ * - Three stones, `spine_inlay_0` to `_2`: 13, 13 and 12 m long and a fifth
+ *   as wide, at x −20 to −7, −5 to 8 and 10 to 22, each point 0.15 of the
+ *   length. One lies over each bay abaft the dome, and their settings meet
+ *   under the hoops at x −6 and 9 and end under the third at 23. The dome is
+ *   the fourth bay's stone. The tables stand 3.94, 4.00 and 3.86 m up. A
+ *   setting's wall is 0.49 m at most.
+ * - `guard_wing_s` and `_p` are ground on a ridge 0.08 of the chord, for
+ *   the cut's 0.12: 1.76 m over the plane at the root, 0.62 m at the tip,
+ *   the bevel's line turning 27.5°. Each `guard_edge` stone keeps its plan:
+ *   walls 0.5 m at the corners and 1.06 m at the ridge, 1.95 m through.
+ * - `dorsal_fin` is rooted at y 2.04 on x −31 to −23 and ends at y 6.83 on
+ *   x −31.6 to −25.6: a lean of 0.12 and a tip chord 0.75 of the foot's,
+ *   broader and more upright than the Clarion's, on a hull that carries.
+ * - No lamp moved, and the plan from above is the same to the cell.
+ *   `listening_dome`, the two pods and the keel are open lathes still.
+ *
  * THE PLAN KEPT. Three decisions hulls/verger.mjs took for the kind stand
  * here, in the Order's shapes: the bays open low on the FLANKS, not under
  * the belly, because the chart bakes straight down and the conn view looks
@@ -42,17 +89,17 @@
  * as a crystal held in a frame, which is how hulls/chorister-hadron.mjs
  * says its bladder:
  *
- * - **The body is the family's blade** (`bladeBody`): a four-facet spar
- *   88 m from x −45 to 43, pressed 0.6 tall by 1.4 wide on 6.4 m of radius
- *   at its fullest, x −4 — 12.7 m in beam and 5.4 m tall, the Chorister's
- *   own section (its segments are `[0.6, 1.4]`) and a height-to-beam of
- *   0.43, taller than the Clarion's and the Antiphon's. A first cut
+ * - **The body is the family's blade** (`bladeBody`), cut from a four-facet
+ *   spar (CUT, above): 88 m from x −45 to 43, on stations pressed 0.6 tall
+ *   by 1.4 wide on 6.4 m of radius at the fullest, x −4 — 12.7 m in beam,
+ *   the Chorister's own press (its segments are `[0.6, 1.4]`). A first cut
  *   put four berths' volume into a hexagon as tall as it was wide, 13 m
  *   on 14, and review read it as a barrel with a cone on it (B1): neither
- *   view rewards depth, and no approved Order body stands taller for its beam. So
+ *   view rewards depth, and no approved Order body stands taller for its
+ *   beam. So
  *   the hold is the Chorister's framed segment at the Verger's length, and
- *   the four facets laid on a flat give the hull a vertical flank facet,
- *   5.4 m tall at the fullest station, which is where a hatch goes.
+ *   the four facets laid on a flat gave the hull a vertical flank facet,
+ *   which is where a hatch goes. The cut keeps 1.9 m of it.
  * - **Four hatches, two mirrored pairs** (`pressureHatches`), on that flank
  *   facet at x 2 and 16, half a metre under the axis: six-facet alloy
  *   collars 1.9 m in radius standing 1.4 m proud and sunk 0.7, each with a
@@ -66,21 +113,21 @@
  *   of amidships, in the full section, because an Order hull is lit from
  *   the bow back and dark astern (every Order block): the rims are the
  *   hull's flank light and they are its forward half's. "Low on the
- *   flanks": the collar's centre is 0.5 m under the axis on a flank 5.2 m
- *   tall there, its foot 0.2 m over the chine — the same two fifths up
- *   from the keel as the Directorate's.
- * - **Three pressure ribs** (`pressureRibs`): square shadow-indigo hoops hugging
- *   the blade at x −6, 9 and 23 — one abaft the after pair, one between
- *   the pairs, one ahead of the forward pair — so the bays read as held
- *   between frames. Each passes through the spine's base at the crown,
- *   hidden in it, and the two amidships land on the keel under the belly:
+ *   flanks": the collar's centre is 0.5 m under the axis, two fifths up
+ *   from the keel as the Directorate's is.
+ * - **Three pressure ribs** (`pressureRibs`): square shadow-indigo hoops round
+ *   the pressed section at x −6, 9 and 23, each closed to the hull by a
+ *   web — one abaft the after pair, one between the pairs, one ahead of
+ *   the forward pair — so the bays read as held
+ *   between frames. Each passes over the crown and the channel's neck,
+ *   and the two amidships land on the keel under the belly:
  *   the keel runs x −34 to 20, both hoops' lower runs cross its sunk top
  *   inside its width, and 0.19 m of each shows on the keel's flank where
  *   the belly falls away. Nothing else crosses a hoop (the pods end 0.65 m
  *   short of the after one).
  * - **The listening dome** (`listeningDome`) is a crystal cut stone on the
- *   crown's flat at x 30: a dome of 3.4 m pressed 0.9, six facets round
- *   and two down, sunk 0.6 and drawn past its equator so its skirt is
+ *   ridge at x 30, where the spar's flat top put it: a dome of 3.4 m
+ *   pressed 0.9, six facets round and two down, sunk 0.6 and drawn past its equator so its skirt is
  *   inside the hull, and on its pole the lit boss, a four-sided point
  *   1.2 m in half-diagonal and 1.0 m tall with its base sunk 0.45 under
  *   the pole.
@@ -111,12 +158,11 @@
  *   beam. Dark: the block lights nothing astern.
  *
  * And the family's parts the block does not name, which every Order hull
- * carries (the Herald's header, same reasoning): a spine with a crystal
- * inlay along the crown, sheared to follow it (`spar`, the Antiphon's after
- * ridge) from x −41 to 38, standing 0.5 m proud and 2 m wide; swept guard
- * wings with crystal edge strips aft, 0.9 m thick at y 0.4, 21 m to the
- * tip — the hull's beam, 42 m, is wing; a dorsal fin on the spine at x
- * −31..−23; and the Cantus's answer to an unarmed Order bow, a plain alloy
+ * carries (the Herald's header, same reasoning): a spine channel with
+ * stones along the crown; swept guard wings with a crystal stone along
+ * each tip, about a plane at y 0.4, 21 m to the tip — the hull's beam,
+ * 42 m, is wing; a dorsal fin on the spine at x −31..−23; and the Cantus's
+ * answer to an unarmed Order bow, a plain alloy
  * point with one mark 6 m ahead of the dome, between it and the prism
  * (hulls/antiphon.mjs: no array, "no weapon").
  *
@@ -131,22 +177,22 @@
  * The bake at E(14) = 1.22 reads raw E 8.54 and dims by ×0.143: nine times
  * clear of the ×1/64 floor the quiet end must not touch, and nowhere near
  * the ×64 ceiling a light-starved hull runs into. Rims first, the boss
- * second, the mark last — the block's own order. 34 parts, 954 triangles,
+ * second, the mark last — the block's own order. 42 parts, 1,478 triangles,
  * bounds x ±50, y −5.0..6.8, z ±21.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
- * no ring off the rule. The body, the
- * ribs' rings, the spine, inlay, keel, pods, bow prism, hub and boss are
- * the diamond (the body read at 9.0 m, its pressed beam); the dome six
+ * no ring off the rule. The ribs' rings, the keel, the pods, the bow prism,
+ * the hub and the boss are the diamond, and the body is cut from one (CUT,
+ * above), no ring the measure reads; the dome six
  * round and two down; the collars, doors, duct and rims six; the rim and
  * rib tubes four. The median unlit part from above is 3.2 m on a side over
- * eighteen, inside the hulls' 2–6 m band, so the hull carries no seams: a
+ * twenty-three, inside the hulls' 2–6 m band, so the hull carries no seams: a
  * rib, a collar and the dome each divide the plan where a seam would.
  *
- * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 53 pairs,
+ * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 67 pairs,
  * every one a mount — each part on the body it is seated in or rooted
- * under; the ribs through the spine's base and the inlay inside it, hidden
- * in the part they cross, and landing on the keel's sunk top; each door's edge
+ * under; the ribs over the channel, each on its web, and landing on the
+ * keel's sunk top; each stone in its setting and each table in its stone; each door's edge
  * inside its rim's tube; the hub, the vanes and the duct's forward face on
  * the body's tail; the boss on the dome's pole. No lamp is hidden and none
  * floats (`exportGlb`, no warning).
@@ -178,6 +224,7 @@ const FLAT = Math.SQRT1_2;
 const shadow = hadron.ink.satinIndigo();
 const alloy = hadron.ink.satinAlloy();
 const crystal = hadron.ink.satinCrystal();
+const table = hadron.ink.satinTable();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const cut = hadron.cut();
@@ -210,38 +257,63 @@ const radius = (x) => {
   const [x1, r1] = BODY[k];
   return r0 + ((r1 - r0) * (x - x0)) / (x1 - x0);
 };
-/** The crown's height at `x`: the blade's top flat under the press; the belly is its mirror. */
+/**
+ * The pressed spar's flat top at `x`, and its belly the mirror. The belly is
+ * still there. The top is not, but the dome, the fin's tip and the bow mark
+ * were placed by it and stay where it put them.
+ */
 const crown = (x) => radius(x) * FLAT * HOLD[0];
 
-hadron.bladeBody(root, alloy, { profile: BODY, facets: 4, flat: HOLD });
+// The hold, cut: the spar's plan, its flank kept as a wall for the hatches
+// and its belly as a table for the pods and the keel, under a ridge. The
+// joins run square across the back, as the frames do (`rake: 0`).
+const back = hadron.bladeBody(root, alloy, {
+  profile: BODY,
+  facets: 4,
+  flat: HOLD,
+  ground: { hold: { crown: 1.05, bilge: [0.76, 0.65] }, slope: [60, 14], shoulder: 0.88, rake: 0 },
+});
 
-// The spine and its inlay along the crown, each a four-facet ridge sheared
-// to the crown's own rise and fall (a station's third number): the spine's
-// axis 0.2 m under the crown at every body station, so it stands 0.5 m
-// proud from the drive to the dome and on to the bow; the inlay's axis a
-// tenth under the spine's flat top.
+// The old spine's flat top, which the bow mark was dropped onto: its axis ran
+// 0.2 m under the pressed crown, from 1.4 m of radius at x 34 to 0.3 at 38.
+const spineTop = (x) => {
+  const at = (sx, r) => crown(sx) - 0.2 + r * 0.7 * FLAT;
+  return at(34, 1.4) + ((at(38, 0.3) - at(34, 1.4)) * (x - 34)) / 4;
+};
+/** The bow mark's seat: the old top's own plane, from abaft the mark to ahead of it. */
+const SEAT = [35.4, 36.7];
+
+// The channel along the crown, and three stones, one over each bay the frames
+// divide the back into abaft the dome: their settings meet on the ribs at
+// x −6 and 9 and end on the third at 23. Under the bow mark the channel is a
+// seat on the old spine's plane, so the mark lies where it lay.
 const SPINE_X = [-40, -32, -20, -4, 12, 24, 34];
-const spineAxis = (x) => crown(x) - 0.2;
-hadron.spine(
+const channel = hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal, table },
   {
+    on: back,
     profile: [
-      [-41, 0.3, spineAxis(-41)],
-      ...SPINE_X.map((x) => [x, 1.4, spineAxis(x)]),
-      [38, 0.3, spineAxis(38)],
+      [-41, 0.3],
+      ...SPINE_X.map((x) => [x, 1.4]),
+      ...SEAT.map((x) => [x, 1.0, spineTop(x)]),
+      [37.4, 0.3],
     ],
     flat: [0.7, 1],
     inlay: {
       profile: [
-        [-38, 0.3, spineAxis(-38) + 0.59],
-        ...SPINE_X.slice(1, -1).map((x) => [x, 0.9, spineAxis(x) + 0.59]),
-        [33, 0.3, spineAxis(33) + 0.59],
+        [-21, 0.3],
+        [23, 0.3],
       ],
-      flat: [0.5, 1],
     },
+    stones: [13, 13, 12],
+    stone: { aspect: 1 / 5, nose: 0.15 },
+    cut: { proud: 0.05 },
   }
 );
+for (const x of SEAT)
+  if (Math.abs(channel.top(x) - spineTop(x)) > 1e-9)
+    throw new Error(`verger: the crown stands through the bow mark's seat at x ${x}`);
 
 // The bow: a plain alloy point, its tip the bow at x 50, and one mark on
 // the spine's flat top ahead of the dome, between it and the prism — the
@@ -272,14 +344,16 @@ hadron.listeningDome(
   }
 );
 
-// Three pressure ribs hugging the blade (the header).
-hadron.pressureRibs(root, shadow, {
+// Three pressure ribs, hoops on the pressed section the hold was cut from,
+// and a web in each that closes the hoop to the cut hull (the header).
+const RIBS = {
   stations: [-6, 9, 23].map((x) => [x, radius(x)]),
   tube: 0.35,
   lift: 0.1,
   flat: HOLD,
-  facets: 4,
-});
+};
+hadron.pressureRibs(root, shadow, { ...RIBS, facets: 4 });
+hadron.ribWebs(root, shadow, { ...RIBS, t: 0.3 });
 
 // The four cohort bays: two mirrored pairs of hatches on the vertical flank
 // facet, half a metre under the axis (the header says why pairs, and why
@@ -302,11 +376,13 @@ hadron.pressureHatches(
 );
 
 // Beam is wing, as on every Order hull: the guards, swept aft, their roots
-// inside the body from x −38 to −12, the crystal edge a strip along the tip.
+// inside the body from x −38 to −12, the crystal edge a stone along the tip.
 hadron.wings(
   root,
   { alloy, crystal },
   {
+    ground: { rise: 0.08 },
+    tip: { crest: 0.4, low: 0.25, cover: 0.08 },
     name: 'guard_wing',
     edgeName: 'guard_edge',
     outline: [
@@ -363,8 +439,10 @@ hadron.spar(root, 'keel', alloy, {
 // The dorsal fin on the spine's flat top, abaft the wing roots: its base at
 // the spine's top at x −31 and sunk into the climb of it forward.
 hadron.finAndKeel(root, alloy, {
-  fin: { x: -27, y: spineAxis(-31) + 0.49 + 2.25, length: 8, height: 4.5 },
+  on: back,
+  fin: { x: -27, y: crown(-31) + 0.29 + 2.25, length: 8, height: 4.5 },
   t: 0.8,
+  cut: { rake: 0.12, tip: 0.75 },
 });
 
 // The ducted drive on the stern, dark (the header).

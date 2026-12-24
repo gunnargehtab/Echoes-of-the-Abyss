@@ -2421,7 +2421,11 @@ locks mirror and the hatches on them alternate sides by station, since one lock 
 amidships is the Corvette's sponson station and four locks on alternate sides bend the outline.
 The ballast tanks lie under the hull either side of a ribbed keel. It builds no antennae, comb
 or limbs (`tools/hull-models/hulls/verger-bathyarch.mjs`). The Knights' Verger keeps the plan
-it was given.
+it was given. Since #2274 it wears [the Knights' cut](#the-knights-cut--in-development-2272) as
+a hold: a ridge down its back over a flank wall the four hatches stand on and a flat belly for
+the tanks and the keel, three long cut stones along the crown, one over each bay between its
+three frames, guard wings ground to an edge and a broad raked fin
+(`tools/hull-models/hulls/verger-hadron.mjs`).
 
 ```text
 UNIT — Antiphon (pair with Hadron Knights): the Order's way of arriving, 110 m
