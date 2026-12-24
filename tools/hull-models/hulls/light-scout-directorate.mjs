@@ -39,7 +39,7 @@
  *
  * Metre-true at 60 m along +X, drawn in metres with the plates' rims on
  * y = 0: the port whip's point is the bow at +30 and the middle tail
- * blade's the stern at −30, 20.8 m across the limb tips and 6.3 m from
+ * blade's the stern at −30, 20.3 m across the limb tips and 5.7 m from
  * the keel's underside to the forward ridge's tip. 37 parts, 1,380
  * triangles, four materials: the navy's `shell_violet`, `shell_black`
  * and `horn_pale` (`hullSkins`, #2248), and `biolight_crimson` at the 2.6
@@ -79,13 +79,16 @@
  *   the lip before it. At their lips the first four are 10.0, 10.8, 10.0
  *   and 8.8 m across, the second the widest, and their crowns 2.35, 2.5,
  *   2.35 and 2.0 m over the rims as cut; their after corners are drawn
- *   1.3 to 1.6 m aft of the lip. The head plate is the long one, a
+ *   1.3 to 1.6 m aft of the lip. Each comes out at 0.6 of its lip's
+ *   beam and of its height, so every join is a waist and every lip a
+ *   step. The head plate is the long one, a
  *   carapace over the fore third with a closed, rounded prow whose point
- *   is the nose, at +14.72. The last, 7.8 m across and 1.5 m tall, closes
- *   to a point on the keel at −25 over its after half and carries no lip
- *   (`lappedShell` `stern`): drawn like the rest it ended in a flat wall
- *   that the fan hid from above and nothing hid from astern. Each plate
- *   is one closed solid: its skin; its pale lip, `tergite_lip_i`; and
+ *   is the nose, at +14.72. The last comes out at half its beam, widens
+ *   evenly to 6.9 m across and 1.35 m tall, and closes to a point on the
+ *   keel at −25 over its after half; it carries no lip (`lappedShell`
+ *   `stern`), and the two parts it has are its skin and its shade: drawn like the rest it ended in a flat wall
+ *   that the fan hid from above and nothing hid from astern. Each of the
+ *   first four is one closed solid in three parts: its skin; its pale lip, `tergite_lip_i`; and
  *   `tergite_shade_i`, black, the neck that comes out from under the lip
  *   ahead, the wall under its own lip and its belly, 1.0 to 1.7 m under
  *   the rims.
@@ -98,14 +101,16 @@
  *   (`limbs`): a five-sided spar 8.6 m long on radii of 0.65 m at the
  *   root and 0.4 m at the tip, its axis 0.2 m under the rims, swept
  *   0.55 rad forward, its root 1.5 m inside the flank at its own height.
- *   The tips are 10.4, 10.05 and 9.5 m off the keel. Each meets its own
- *   plate and the neck of the plate astern inside it, and nothing else.
+ *   The tips are 10.1, 9.8 and 9.3 m off the keel. Each meets its own
+ *   plate and, where a neighbour's buried end lies inside that plate,
+ *   the neighbour's shade; nothing else (`contacts.mjs`).
  * - **Two dorsal ridges**, `ridge_a` and `ridge_b`, black five-sided
  *   spines leaned half a radian aft: 2.8 m long on the head plate 1.0 m
  *   to port of the keel at x = +7, and 2.4 m on the third plate 0.9 m to
- *   starboard at x = −7.6. The forward one's tip is the top of the hull.
- * - **A keel**, `keel`, black: 28 m of five-sided spar under the plates,
- *   from −17 to +11, its top inside every plate's belly.
+ *   starboard at x = −6.0, 2.8 m along the hull from the port dome. The
+ *   forward one's tip is the top of the hull.
+ * - **A keel**, `keel`, black: 26 m of five-sided spar under the plates,
+ *   from −17 to +9, its top inside the belly of every plate over it.
  * - **A tail fan of three blades**, `telson_0..2`, from one point at
  *   x = −22.8 (`tailFan`): the middle one black, 7.2 m long and 2.53 m
  *   across, its point the stern; the outer two violet, 7.6 m long at
@@ -115,8 +120,11 @@
  * - **Three photophore domes**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs light-scout-directorate`
- * reads the baked map: mirror 0.96; fill 0.32; four waists of 12, 24, 17
- * and 14 %, stern to bow, one at each join; forked reach 20 %; three limbs a side
+ * reads the baked map: mirror 0.96; fill 0.31; five notches of 15, 27,
+ * 24, 21 and 13 %, stern to bow, all in the band, the limbs' roots among
+ * what it reads. With the limbs taken off, the shell alone draws in 16,
+ * 33, 33 and 30 % at its four joins, stern to bow, read off the built
+ * file's plates. Forked reach 20 %; three limbs a side
  * standing 4 m clear; the nearest plan a hull of its own navy, which the
  * same command names live with the nearest kin and the nearest size
  * class. The measure takes a lapped shell as body out to its drawn
@@ -149,9 +157,11 @@
  *   nose, and a scape rooted 2.2 m behind that point stood in open
  *   water. From the elbow forward the whips are where they were.
  * - **The limbs** are 0.3 m higher, rooted under the flare of their
- *   plates and not at an orb's middle, and 8.6 m long for 7: the reach
+ *   plates, 2.5 to 2.9 m aft of the orbs' middles, and 8.6 m long for 7: the reach
  *   is read from the drawn corner beside each.
- * - **The keel** is 0.25 m higher, its top inside the plates' bellies.
+ * - **The keel** is 0.45 m higher, 2 m shorter forward and 0.4 m slimmer
+ *   at its fore end, its top inside the plates' bellies and its square
+ *   fore end 0.5 m under the head's.
  * - **The telson spike** is rooted inside the last plate; on the crown it
  *   ran through the lip.
  * - **The two after domes** stand 3.2 and 1.6 m further aft, on the open
@@ -219,9 +229,10 @@
  * AT THE CHART'S FLOOR, half a pixel a metre (docs/factions.md, "The
  * test"; docs/screenshots/issue-2075/light-scout-floor-test.png): that
  * reading is #2075's, taken on the orbs' map, and it has not been taken
- * again on the lapped plates. What it rested on has not moved: the two
- * whips, a row each with five rows of water between them, the three
- * limbs a side, and the accent in the last column to port. The waists
+ * again on the lapped plates. From the elbows forward nothing it rested
+ * on has moved: the two whips, a row each with five rows of water
+ * between them, and the accent in the last column to port. The three
+ * limbs a side stand 2.5 to 2.9 m further aft at the root. The waists
  * do not read there (docs/factions.md, #2051).
  *
  * THE LIGHT. The resting band is 0–15, "nearly black, navigation marks
@@ -236,9 +247,9 @@
  *
  * The light audit (`lightAudit`, printed by `exportGlb`) reads 2.4 m²
  * facing up over the three, none hidden and none floating, and the
- * light that shows from above is 100.2 % of what the orbs showed
+ * light that shows from above is 100.1 % of what the orbs showed
  * (`docs/screenshots/issue-2248/step-1/held.mjs`). The bake at
- * E(6) = 0.69 read raw E = 4.69 and dimmed it ×0.147. Nothing else is
+ * E(6) = 0.69 read raw E = 4.72 and dimmed it ×0.147. Nothing else is
  * lit: the eyes and the lips are `horn_pale`, and the ridges and the
  * spike `shell_black`.
  *
@@ -256,7 +267,7 @@
  * fan's blades and the spike are five; the eyes and the domes five by
  * three. `node tools/hull-models/facets.mjs directorate --parts` names
  * no ring of this hull, and its unlit panels read a median edge of
- * 2.57 m, inside the navy's 1 to 3 m.
+ * 2.56 m, inside the navy's 1 to 3 m.
  *
  * Every part comes from `factions/directorate.mjs`. `lappedShell`'s
  * `stern` was written for this hull, the Corvette and the Cruiser
@@ -281,7 +292,7 @@ const PLATES = [
   [4.5, -4.4, 5.4, 2.8],
   [-3.1, -11.4, 5.0, 2.6],
   [-10.1, -17.8, 4.4, 2.3],
-  [-16.5, -25.0, 4.4, 2.0, { early: 0.7, stern: 0.5 }],
+  [-16.5, -25.0, 4.4, 2.0, { early: 1, tuck: 0.5, stern: 0.5 }],
 ];
 const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
   (fore + lip) / 2,
@@ -290,7 +301,13 @@ const SEGMENTS = PLATES.map(([fore, lip, beam, tall, own = {}]) => [
   beam,
   own,
 ]);
-const SHELL = directorate.lappedShell({ segments: SEGMENTS, tuck: 0.7, spur: 0.3, cut });
+const SHELL = directorate.lappedShell({
+  segments: SEGMENTS,
+  tuck: 0.6,
+  low: 0.6,
+  spur: 0.3,
+  cut,
+});
 /** Where the shell's crown is at `(x, z)`, lips included. */
 const { crown } = SHELL;
 /** The head plate's forward end: the point of its rounded prow. */
@@ -302,8 +319,8 @@ const photophore = directorate.ink.biolightCrimson(2.6);
 const root = new THREE.Group();
 root.name = 'directorate_light_scout';
 
-// Five plates, violet and black turn about from the head, each trailing a
-// pale lip.
+// Five plates, violet and black turn about from the head, the first four
+// trailing a pale lip and the last closed to a point.
 directorate.lappedPlates(root, { violet, black, lip: horn }, SHELL);
 // The nose read off the head plate as built, which is what the reach's
 // guard measures from. `NOSE` above is the same end by hand, and a side
@@ -359,8 +376,8 @@ if (Math.min(...WHIP_REACH) < L / 5)
     `light scout: the whips reach ${WHIP_REACH.map((c) => c.toFixed(2))} m ahead of the nose`
   );
 
-// The limb ranks: three a side, a pair to each of plates 1 to 3, rooted at
-// the plate's widest station. `limbs` takes a limb's centre and asks the
+// The limb ranks: three a side, a pair to each of plates 1 to 3, rooted
+// under the plate's flare, 1.6 to 1.8 m ahead of its lip. `limbs` takes a limb's centre and asks the
 // flank half a length back along the fold.
 const LIMB = { length: 8.6, fold: 0.55, y: -0.2, sink: 1.5, roots: [-2.6, -9.6, -16.2] };
 const LIMB_REACH = [LIMB.length * Math.sin(LIMB.fold), LIMB.length * Math.cos(LIMB.fold)];
@@ -410,14 +427,14 @@ directorate.spineRank(root, {
       black,
       0.5,
       2.4,
-      [-7.6, crown(-7.6, 0.9), 0.9],
+      [-6.0, crown(-6.0, 0.9), 0.9],
       [-0.48, 0.86, 0.15],
     ],
   ],
 });
 
 // The keel: a spar under the plates, pressed to 0.8 of its depth across.
-directorate.keel(root, black, { x: -3, y: -1.45, radii: [1.0, 0.6], length: 28, cut });
+directorate.keel(root, black, { x: -4, y: -1.25, radii: [0.8, 0.6], length: 26, cut });
 
 // The tail: three blades fanned from one point inside the last plate, the
 // middle one ending on the stern, and the spike over their root.

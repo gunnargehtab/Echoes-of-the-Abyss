@@ -1659,7 +1659,7 @@ Each feature is an argument about sound or depth, as the law asks of every rule:
   ([#2075](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2075)). Its accent is
   the long port whip, `antenna_p`: as built its point is 3 m ahead of the starboard's, 15.28 m
   and 12.28 m of reach. "Sleek" in the Light Scout block is read against the Corvette's share
-  of beam, not as a slim body. The hull is 10.28 m in beam as built, 0.17 of its length, since
+  of beam, not as a slim body. The hull is 10.8 m in beam as built, 0.18 of its length, since
   a body 8.2 m across kept it in band but thinned the lead that keeps its nearest plan in its
   own navy. It carries a long head plate and four plates behind it, and three limb pairs swept
   forward: four pairs put the aft waist on the band's 35 % ceiling, and limbs swept aft read
@@ -1711,7 +1711,7 @@ Cruiser on 9 December, which leaves none:
 
 A feature is a noun a player can point at, not the whole of the difference. The 0.75 is
 met by proportion as well, where a navy's three are drawn to different beams for their
-length: the Commune's three are, and so are the Directorate's, at 0.17, 0.18 and 0.21 of the
+length: the Commune's three are, and so are the Directorate's, at 0.18, 0.19 and 0.21 of the
 length as built. The Consortium's Cruiser is broader for its length than its other two, and
 of the Knights' only the Light Scout differs, as the paragraph below records. Each redraw names its feature in the hull script's header, as the
 Commune's three do under "THE PLAN FEATURE THE OTHER TWO LACK". A feature is lacked by the other two
