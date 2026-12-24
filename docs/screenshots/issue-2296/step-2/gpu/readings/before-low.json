@@ -1,0 +1,328 @@
+{
+  "quality": "low",
+  "state": "silent",
+  "yaw": 0,
+  "pitch": 55,
+  "rows": [
+    {
+      "name": "Light Scout",
+      "restSig": 6,
+      "sig": 3.5,
+      "glow": 0.836,
+      "gear": {
+        "pixels": 606,
+        "brightTenth": 83
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 123,
+        "middle": 147
+      },
+      "over": false
+    },
+    {
+      "name": "Acolyte",
+      "restSig": 10,
+      "sig": 3.8,
+      "glow": 0.644,
+      "gear": {
+        "pixels": 938,
+        "brightTenth": 83
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 98,
+        "middle": 154
+      },
+      "over": false
+    },
+    {
+      "name": "Lure",
+      "restSig": 14,
+      "sig": 4.2,
+      "glow": 0.495,
+      "gear": {
+        "pixels": 7738,
+        "brightTenth": 93
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 212,
+        "middle": 133
+      },
+      "over": false
+    },
+    {
+      "name": "Verger",
+      "restSig": 14,
+      "sig": 4.2,
+      "glow": 0.495,
+      "gear": {
+        "pixels": 3217,
+        "brightTenth": 93
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 329,
+        "middle": 121
+      },
+      "over": false
+    },
+    {
+      "name": "Chorister",
+      "restSig": 16,
+      "sig": 4.3,
+      "glow": 0.435,
+      "gear": {
+        "pixels": 1712,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 113,
+        "middle": 103
+      },
+      "over": false
+    },
+    {
+      "name": "Thurible",
+      "restSig": 16,
+      "sig": 4.3,
+      "glow": 0.435,
+      "gear": {
+        "pixels": 996,
+        "brightTenth": 86
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 374,
+        "middle": 126
+      },
+      "over": false
+    },
+    {
+      "name": "Harvester",
+      "restSig": 18,
+      "sig": 4.5,
+      "glow": 0.381,
+      "gear": {
+        "pixels": 2320,
+        "brightTenth": 89
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 234,
+        "middle": 122
+      },
+      "over": false
+    },
+    {
+      "name": "Abyssal Submersible",
+      "restSig": 22,
+      "sig": 4.8,
+      "glow": 0.293,
+      "gear": {
+        "pixels": 2056,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 889,
+        "middle": 110
+      },
+      "over": false
+    },
+    {
+      "name": "Corvette",
+      "restSig": 28,
+      "sig": 5.3,
+      "glow": 0.198,
+      "gear": {
+        "pixels": 2258,
+        "brightTenth": 88
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 322,
+        "middle": 78
+      },
+      "over": true
+    },
+    {
+      "name": "Beacon",
+      "restSig": 30,
+      "sig": 5.5,
+      "glow": 0.174,
+      "gear": {
+        "pixels": 3003,
+        "brightTenth": 78
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 529,
+        "middle": 61
+      },
+      "over": true
+    },
+    {
+      "name": "Freighter",
+      "restSig": 30,
+      "sig": 5.5,
+      "glow": 0.174,
+      "gear": {
+        "pixels": 8625,
+        "brightTenth": 88
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 1973,
+        "middle": 88
+      },
+      "over": false
+    },
+    {
+      "name": "Furnace",
+      "restSig": 40,
+      "sig": 6.3,
+      "glow": 0.09,
+      "gear": {
+        "pixels": 7164,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 375,
+        "middle": 41
+      },
+      "over": true
+    },
+    {
+      "name": "Spark",
+      "restSig": 40,
+      "sig": 6.3,
+      "glow": 0.09,
+      "gear": {
+        "pixels": 542,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 199,
+        "middle": 32
+      },
+      "over": true
+    },
+    {
+      "name": "Broadside",
+      "restSig": 42,
+      "sig": 6.5,
+      "glow": 0.079,
+      "gear": {
+        "pixels": 3501,
+        "brightTenth": 88
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 641,
+        "middle": 42
+      },
+      "over": true
+    },
+    {
+      "name": "Tender",
+      "restSig": 48,
+      "sig": 7,
+      "glow": 0.053,
+      "gear": {
+        "pixels": 1529,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 963,
+        "middle": 66
+      },
+      "over": true
+    },
+    {
+      "name": "Gantry",
+      "restSig": 52,
+      "sig": 7.3,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 6967,
+        "brightTenth": 90
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 1315,
+        "middle": 52
+      },
+      "over": true
+    },
+    {
+      "name": "Cruiser",
+      "restSig": 55,
+      "sig": 7.6,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 3283,
+        "brightTenth": 84
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 2586,
+        "middle": 55
+      },
+      "over": true
+    },
+    {
+      "name": "Derrick",
+      "restSig": 58,
+      "sig": 7.8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 16620,
+        "brightTenth": 91
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 2170,
+        "middle": 58
+      },
+      "over": true
+    },
+    {
+      "name": "Caisson",
+      "restSig": 64,
+      "sig": 8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 4197,
+        "brightTenth": 85
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 1660,
+        "middle": 58
+      },
+      "over": true
+    },
+    {
+      "name": "Bulwark",
+      "restSig": 70,
+      "sig": 8,
+      "glow": 0.05,
+      "gear": {
+        "pixels": 10614,
+        "brightTenth": 87
+      },
+      "numbers": null,
+      "lamps": {
+        "pixels": 6123,
+        "middle": 63
+      },
+      "over": true
+    }
+  ]
+}
