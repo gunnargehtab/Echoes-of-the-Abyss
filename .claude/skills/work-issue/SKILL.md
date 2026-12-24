@@ -280,8 +280,9 @@ it**:
 - `REVIEW.md`'s "Always Important" list, which `loop-critic`'s check 5 grades
   every round against;
 - `dev-loop`'s five-round cap and the verification pass that is not a round;
-- what `review-pr` and `upkeep` say they never do, whose pull requests `review-pr` reads,
-  and the author filter its trigger carries;
+- what `review-pr` says it never does, whose pull requests it reads, and the author filter
+  its trigger carries;
+- `upkeep`'s one pull request, prose only, with neither `routine` nor `automerge`;
 - §7's `decision-proposed` scope and its 24 hours, and §6's `automerge` conditions
   with `steward` §9's and the list in `tools/automerge-guard/lib/rules.mjs`.
 
@@ -467,8 +468,8 @@ the only record of how often the five-round cap binds.
 rather than posting a second comment.
 
 **Say when the log has a gap behind you.** A firing can be rejected before §0 and
-write nothing. If the last entry is older than the Routine's interval, which its
-prompt states, name the gap in your entry.
+write nothing. If the last entry of a firing is older than the Routine's interval,
+which its prompt states, name the gap in your entry. `upkeep`'s weekly line is not one.
 
 **Your final reply repeats the entry.** It is what the completion notification
 shows a person. A notification is not a record, though; this log is.

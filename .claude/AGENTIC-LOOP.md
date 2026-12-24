@@ -311,12 +311,13 @@ Added on 24 December 2026, each for a gap the loop's own rounds leave.
   **Its trigger must carry the filter Author equals `gunnargehtab`.** A session that an event
   starts has the pull request's head checked out and that checkout's hooks run first, so a
   fork would otherwise run its own code with the owner's access (`docs/threat-model.md`,
-  TM-011). Nobody can diff a trigger, so this line is the record of it.
+  TM-011). **Its prompt must take the skill from `origin/main`**, because the session may have
+  loaded the head's copy. Nobody can diff a scheduled task, so this is the record of both.
 - **Every week: [`upkeep`](skills/upkeep/SKILL.md).** At least 20 of the 221 `finding`
   issues filed by that day were a document or a comment that disagreed with the code, each
   met by chance. It reads five documents nobody has touched while the code they name moved,
   and CI's time against its target. It does not cover a busy document: replayed against ten
-  past findings, `tools/claude-docs/drift.mjs` listed three.
+  past findings, `tools/claude-docs/drift.mjs` ranked three, at 8th, 11th and 18th.
 
 ## Related
 

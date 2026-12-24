@@ -174,7 +174,7 @@ spelling here, so a probe for `.github/pull_request_template.md` finds nothing a
 `work-issue` picks an issue, `dev-loop` runs the change as a closed loop — built against a
 written target, validated by `npm run gates`, graded each round by a fresh `loop-critic` —
 and `steward` drives the pull request to green. `roadmap-sync` keeps `docs/ROADMAP.md`'s
-rows and phases in step with the tracker. `verify` names the one check before a commit,
+rows and phases in step with the tracker. `verify` names what to check before a commit,
 `review-pr` reads a new pull request from outside the session that wrote it, and `upkeep`
 rereads the quietest docs, and CI's time, weekly. Each skill holds its own rules, and
 `.claude/AGENTIC-LOOP.md` maps where every guardrail is enforced.

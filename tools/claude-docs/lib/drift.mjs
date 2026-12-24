@@ -14,8 +14,8 @@
  * It orders a reading list and proves nothing. A document can score high and be
  * right, and one that names no file scores nothing whatever it says. Nor can it see
  * a busy one, since an edit to any line counts for the whole file: replayed on the
- * days ten past findings were filed, it listed three of the ten documents. What it
- * finds is the quiet ones, which nobody meets by chance.
+ * days ten past findings were filed, it ranked three of the ten documents, at 8th,
+ * 11th and 18th. What it finds is the quiet ones, which nobody meets by chance.
  */
 
 const NAMED = /`([\w@./-]+\.\w{1,5})`/g;

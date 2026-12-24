@@ -23,13 +23,20 @@ week's work to it. None:
 git fetch origin main && git checkout -B claude/upkeep-<yyyy-mm-dd> origin/main
 ```
 
-Then `node tools/claude-docs/drift.mjs` ranks the documents nobody has touched while the
-code they name moved. It cannot see a busy one: an edit anywhere resets the whole file, so
-`docs/ui-ux.md` scores nothing, and is left to the people who keep editing it.
+Then `node tools/claude-docs/drift.mjs --top=45` ranks the documents nobody has touched
+while the code they name moved. It cannot see a busy one: an edit anywhere resets the whole
+file, so `docs/ui-ux.md` scores nothing, and is left to the people who keep editing it.
 
 Take the five highest that no run has read in eight weeks. Each run leaves a line starting
-`Upkeep read:` on the open `routine-log` issue (§6); after a rollover, the issue its body
-links holds the older ones.
+`Upkeep read:` on the open `routine-log` issue (§6). Print those lines alone, never the log:
+
+```bash
+gh api "repos/gunnargehtab/Echoes-of-the-Abyss/issues/<log>/comments?per_page=100&page=<p>&since=$(date -u -d '56 days ago' +%FT%TZ)" \
+  --jq '"page of \(length)", (.[] | select(.user.login == "gunnargehtab") | .body | scan("Upkeep read:.*"))'
+```
+
+Go on to the next page while one holds 100. A log opened less than eight weeks ago names its
+predecessor in its body: read that one the same way.
 
 ## 2. Check every claim in them
 
