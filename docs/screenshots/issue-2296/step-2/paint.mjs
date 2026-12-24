@@ -9,13 +9,14 @@
  * camera's home pitch and shoots it: as it is, with its gear's paint black, with its
  * numbers' paint black, and with its lamps out. What a frame loses is what that part drew, so
  * nothing here is told where a lamp or a girder is. A pixel is paint's where it lost 40 % of its
- * luma, a lamp's where it lost 25 %, and both over 6 of 255. A last frame, as the first, drops the
- * pixels that moved by themselves: the water's life drifts behind a hull.
+ * luma, so the rust along a figure's edge is not, a lamp's where it lost 25 %, and both over 6 of
+ * 255. A last frame, as the first, drops the pixels that moved by themselves: the water's life drifts
+ * behind a hull.
  *
  * It prints the brightest tenth of the paint against the middle of the lamps, and says OVER where
  * the paint is the brighter. `STATE=rest` leaves the hulls as they stand, `STATE=off` cuts their
- * drives. `QUALITY=low` reads Low, `YAW` and `PITCH` look from elsewhere. On a tree before #2309 no
- * texture says which texel is a number's, and the numbers go unread.
+ * drives. `QUALITY=low` reads Low, `YAW` and `PITCH` look from elsewhere. A tree before #2309 does not
+ * say which texel is a number's, and there the numbers go unread.
  *
  * About 20 s a hull on a software rasteriser.
  */
@@ -89,31 +90,43 @@ await page.evaluate(async () => {
     });
     return [...found];
   };
-  /** A plate's texture with its numbers dark: its alpha is the light their paint gives. */
+  const decode = (byte) => {
+    const c = byte / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const encode = (c) => 255 * (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+  /**
+   * A plate's texture without its numbers: its alpha is the light their paint gives, in the ink the
+   * finish hands its program. Null on a tree before #2309, whose finishes hand it none.
+   */
   const unnumbered = new Map();
-  const withoutNumbers = (map) => {
+  const withoutNumbers = (finish, map) => {
     if (unnumbered.has(map)) return unnumbered.get(map);
-    const { data, width, height } = map.image;
-    const told = data.some((byte, i) => i % 4 === 3 && byte === 0);
-    const bare = data.slice();
-    for (let i = 0; i < bare.length; i += 4)
-      for (let c = 0; c < 3; c++) bare[i + c] *= 1 - data[i + 3] / 255;
-    const copy = new map.constructor(bare, width, height);
-    const { name, colorSpace, wrapS, wrapT, anisotropy, flipY, magFilter, minFilter } = map;
-    Object.assign(copy, {
-      name,
-      colorSpace,
-      wrapS,
-      wrapT,
-      anisotropy,
-      flipY,
-      magFilter,
-      minFilter,
-    });
-    copy.generateMipmaps = true;
-    copy.needsUpdate = true;
-    unnumbered.set(map, told ? copy : null);
-    return told ? copy : null;
+    const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+    try {
+      finish.onBeforeCompile(shader, null);
+    } catch {
+      // The paint's hook has run by then: High's, which follow it, want three's own text.
+    }
+    const paint = shader.uniforms.uFigurePaint?.value;
+    let copy = null;
+    if (paint !== undefined) {
+      const { data, width, height } = map.image;
+      const bare = data.slice();
+      for (let i = 0; i < bare.length; i += 4) {
+        const given = data[i + 3] / 255;
+        if (given === 0) continue;
+        for (let c = 0; c < 3; c++)
+          bare[i + c] = encode(Math.max(0, decode(data[i + c]) - given * paint[c]));
+        bare[i + 3] = 0;
+      }
+      copy = new map.constructor(bare, width, height);
+      const { name, colorSpace, wrapS, wrapT, anisotropy, flipY, magFilter, minFilter } = map;
+      Object.assign(copy, { name, colorSpace, wrapS, wrapT, anisotropy, flipY });
+      Object.assign(copy, { magFilter, minFilter, generateMipmaps: true, needsUpdate: true });
+    }
+    unnumbered.set(map, copy);
+    return copy;
   };
   /** Take one part of the hull at a place out of the frame, or put every part back. */
   window.takeOut = (x, z, part) => {
@@ -124,7 +137,7 @@ await page.evaluate(async () => {
       if (finish.name === 'hazard_amber') finish.color.setScalar(part === 'gear' ? 0 : 1);
       else if (finish.map?.name?.startsWith('coats-')) {
         finish.userData.coats ??= finish.map;
-        const bare = withoutNumbers(finish.userData.coats);
+        const bare = withoutNumbers(finish, finish.userData.coats);
         if (bare === null) told = false;
         finish.map = part === 'numbers' && bare !== null ? bare : finish.userData.coats;
       }

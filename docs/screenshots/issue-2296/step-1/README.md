@@ -76,6 +76,9 @@ The Derrick's deck floods read 181 of 255 at rest and 68 silent, today and built
 lamp was changed. The girder beside them reads up to 66 in today's steel, and up to 97 in paint. So
 the ship that has gone quiet keeps a yellow that does not glow.
 
+The owner was asked what that paint should do, and picked paint that dims with the lamps
+([step 2](../step-2/README.md), #2309).
+
 ## In a match
 
 ![Home, Close and Survey with the HUD on, today and built](fleet.jpg)

@@ -892,7 +892,7 @@ The four finishes, and the glass of a lamp that is not lit yet, keep their hexes
   that did not dim outshone them on the twelve of the twenty hulls that rest over SIG 22. So a hull's
   own lamps light its paint, the gear and the numbers alike. At rest and at anything louder it is
   whole. Under that it falls with them, down to what the black plate has, and a number all but goes
-  out. A silent Harvester keeps 0.57 of its paint's light and a silent Derrick 0.34. The rule reads
+  out. A silent Harvester keeps 0.57 of its paint's light and a silent Derrick a third. The rule reads
   how loud the hull is and not which order it has, so a hull with its drive cut or in a Spore Veil,
   whose lamps are down too, does the same. An enemy's paint never dims, since the client is not told
   how loud an enemy is.
