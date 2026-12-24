@@ -199,7 +199,8 @@ bathyarch.craftDrive(root, { black, grey, rust, vent }, {
 // still clears the nose wedge and the bow lamp by about 2 m.
 bathyarch.craftGun(root, { black, grey, rust, amber }, {
   x: 3.0,
-  seat: { size: [2.4, 0.3, 2.4], y: 1.92 },
+  // Its fore edge 5 cm short of the drive cylinder's end, not in its plane (#2251).
+  seat: { size: [2.3, 0.3, 2.4], y: 1.92 },
   ring: { r: 1.0, h: 0.4, y: 2.27 },
   drum: { r: 0.8, rTop: 0.7, h: 0.8, y: 2.87 },
   cradle: { size: [1.6, 0.8, 1.1], dx: 0.2, y: 3.62 },

@@ -42,9 +42,9 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from 'esbuild';
 import { SHEET_DIR } from '../hull-models/trim.mjs';
 import { spawn } from '../lib/spawn.mjs';
+import { bundle } from './bundle.mjs';
 import { CHROMIUM_ARGS, emptyFrame } from './chromium.mjs';
 import { KINDS, NAVIES, NEW_KINDS, shots } from './shots.mjs';
 
@@ -107,27 +107,14 @@ if (!existsSync(threeAt) || JSON.parse(readFileSync(threeAt, 'utf8')).version !=
   }
 }
 
-// --- the game's frame, bundled for the page ---------------------------------
+// --- the game's own code, bundled for the page --------------------------------
 // frame.mjs re-exports the conn view's lamp ink, lamp core, glow after the
-// curve and lamp halo from packages/frontend (#1015). three stays external so
-// the page's importmap gives the bundle and the page the same three; shared
-// resolves to its build output, so it must be built.
-if (!existsSync(join(repo, 'packages/shared/dist/index.js'))) {
-  console.error('packages/shared/dist is missing — run `npm run build:shared` first.');
-  process.exit(1);
-}
-const frameJs = (
-  await build({
-    entryPoints: [join(here, 'frame.mjs')],
-    bundle: true,
-    format: 'esm',
-    platform: 'browser',
-    target: 'es2022',
-    external: ['three', 'three/*'],
-    write: false,
-    logLevel: 'error',
-  })
-).outputFiles[0].contents;
+// curve and lamp halo from packages/frontend (#1015), and trimSheets.mjs mixes a
+// navy's coats with the client's code (#2296).
+const BUNDLES = {
+  '/frame.js': await bundle('frame'),
+  '/trimSheets.js': await bundle('trimSheets'),
+};
 
 // --- Playwright, same resolution dance as hull-intake's bake.mjs -------------
 function loadPlaywright() {
@@ -173,12 +160,11 @@ let currentModel = null;
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let file;
-  if (url.pathname === '/frame.js') {
-    res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(frameJs);
+  if (Object.hasOwn(BUNDLES, url.pathname)) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(BUNDLES[url.pathname]);
     return;
   }
   if (url.pathname === '/scene.html') file = join(here, 'scene.html');
-  else if (url.pathname === '/trimSheets.mjs') file = join(here, 'trimSheets.mjs');
   else if (url.pathname === '/model.glb') file = currentModel;
   else if (url.pathname.startsWith('/trim/')) {
     // The name comes from the model's extras, so it may only ever name a sheet.

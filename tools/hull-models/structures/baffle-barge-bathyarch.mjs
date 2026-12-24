@@ -164,7 +164,8 @@ bathyarch.patchPlates(
     plates: [
       ['brown', [1.2, 0.1, 0.8], [1.7, 0.91, -0.7], 0.12],
       ['grey', [0.8, 0.7, 0.1], [-2.1, 0.2, 1.56]],
-      ['paint', [0.9, 0.5, 0.1], [2.2, -0.3, -1.56]],
+      // Short of the skirt's end, which the file drew it flush with (#2251).
+      ['paint', [0.9, 0.5, 0.1], [2.15, -0.3, -1.56]],
     ],
   }
 );

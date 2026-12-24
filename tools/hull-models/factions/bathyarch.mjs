@@ -3181,20 +3181,24 @@ export function baseLamp(root, { lampMat, black }, { at, bracket, r, cut: rule =
  * is the hull on the blocks, the posts — a square iron column with a rust
  * brace collar, a black square pylon — and the hall: a riveted shed in
  * "boxy, riveted, over-engineered rectangles and cylinders". Every number
- * is the approved slipway-bathyarch.glb's own and is the default.
+ * is the approved slipway-bathyarch.glb's own and is the default, but for the
+ * three that drew two finishes in one plane (#2251).
  * ------------------------------------------------------------------------ */
 
-/** A gantry leg: a square iron column, 44 m tall, 32 m out from the slip's centre. */
+/**
+ * A gantry leg: a square iron column, 44 m tall, 31.7 m out from the slip's centre. The file
+ * had 32, its inner face in the hall wall's own plane, so the two finishes flickered (#2251).
+ */
 export const slipwayLeg = (grey) =>
-  sidedPost({ name: 'gantry_leg', geo: () => box(6, 44, 6), mat: grey, y: 22, spread: 32 });
+  sidedPost({ name: 'gantry_leg', geo: () => box(6, 44, 6), mat: grey, y: 22, spread: 31.7 });
 
 /** The collar on a leg: a rust brace plate round the column at 30 m. */
 export const slipwayBrace = (rust) =>
   sidedPost({ name: 'gantry_leg_brace', geo: () => box(8, 3, 8), mat: rust, y: 30, spread: 32 });
 
-/** A head pylon: a black square column, 50 m tall, 34 m out. */
+/** A head pylon: a black square column 34 m out, and 49 m tall, which is the lintel's foot (#2251). */
 export const slipwayPylon = (black) =>
-  sidedPost({ name: 'head_pylon', geo: () => box(12, 50, 12), mat: black, y: 25, spread: 34 });
+  sidedPost({ name: 'head_pylon', geo: () => box(12, 49, 12), mat: black, y: 24.5, spread: 34 });
 
 /**
  * The hull in progress on the keel blocks: an iron box 110 m long with a
@@ -3238,7 +3242,8 @@ export function slipwayHall(hall, { black, grey, rust, amber, flood }, opts) {
     bands = { y: 50, r: 4.4, h: 2 },
     patches = [
       { size: [40, 3.2, 16], at: [-60, 32.6, 46], mat: rust },
-      { size: [24, 3.2, 12], at: [90, 32.6, 64], mat: grey },
+      // Its fore end inside the vent it runs under, where the file had the two flush (#2251).
+      { size: [24, 3.2, 12], at: [89.4, 32.6, 64], mat: grey },
     ],
     stripe = { size: [296, 0.6, 2], y: 32.6, z: 30 },
     apron = { size: [320, 2, 8], y: 1, z: 27 },
@@ -6178,8 +6183,10 @@ export function beltConveyor(root, { belt, rail, rib, leg }, opts) {
   const lift = (h) => [up * nx * h, up * ny * h];
   bothSides((side, sgn) => {
     const z = sgn * (width / 2 + rails.w / 2 - (rails.sink ?? 0.05));
-    const [lx, ly] = lift((rails.h - t) / 2);
-    girder(root, `conveyor_rail_${side}`, rail, [a[0] + lx, a[1] + ly, z], [b[0] + lx, b[1] + ly, z], [rails.h, rails.w]);
+    // 5 cm clear of the belt's own underside and ends, so no face of the two is one plane (#2251).
+    const [lx, ly] = lift((rails.h - t) / 2 + 0.05);
+    const [sx, sy] = [(0.05 * dx) / len, (0.05 * dy) / len];
+    girder(root, `conveyor_rail_${side}`, rail, [a[0] + lx + sx, a[1] + ly + sy, z], [b[0] + lx - sx, b[1] + ly - sy, z], [rails.h, rails.w]);
   });
   const pitch = Math.atan2(dy, dx);
   for (let i = 0; i < ribs.count; i++) {
@@ -6293,7 +6300,8 @@ export function boltRing(root, mat, { name, x, radius, count, r, h, y = 0, cut: 
  * "The plan is full, but not a box"). A side, all at one height `y`:
  *
  * - `shoulder_<side>`, a block from `shoulder.z[0]`, inside the hull, out
- *   to the upper arm's outboard face, `shoulder.x` along the keel;
+ *   to 5 cm past the upper arm's outboard face, so the two share no plane
+ *   (#2251), `shoulder.x` along the keel;
  * - `upper_arm_<side>`, a box girder `upper.w` wide whose inboard face
  *   stands `off` from the keel, from inside the shoulder aft to the elbow;
  * - `elbow_<side>`, a block across both girders at the after end, with
@@ -6316,12 +6324,13 @@ export function foldedManipulators(root, { girder: girderMat, block, joint, claw
   const zUpper = off + upper.w / 2;
   const zFore = off + upper.w + gap + fore.w / 2;
   const outer = off + upper.w + gap + fore.w;
+  const past = off + upper.w + 0.05;
   bothSides((side, sgn) => {
     const [sAft, sFore] = shoulder.x;
-    add(root, `shoulder_${side}`, box(sFore - sAft, shoulder.h, off + upper.w - shoulder.z[0]), block, [
+    add(root, `shoulder_${side}`, box(sFore - sAft, shoulder.h, past - shoulder.z[0]), block, [
       (sAft + sFore) / 2,
       y,
-      (sgn * (shoulder.z[0] + off + upper.w)) / 2,
+      (sgn * (shoulder.z[0] + past)) / 2,
     ]);
     const upFore = sAft + lap;
     const upAft = elbow.x - lap;

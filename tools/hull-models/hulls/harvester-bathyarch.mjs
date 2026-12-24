@@ -258,7 +258,8 @@ if (dredge.clear < 4) throw new Error(`harvester: the wheel stands ${dredge.clea
 
 // The crusher: the plant on the crown the belt feeds, hard against the hold
 // trunk it fills.
-const CRUSHER = { x: [3.5, 10], half: 3.8, h: 5 };
+// Its forward face 5 cm inside the hull's own end, where the two were one plane (#2251).
+const CRUSHER = { x: [3.5, 9.95], half: 3.8, h: 5 };
 const CR_X = (CRUSHER.x[0] + CRUSHER.x[1]) / 2;
 const CR_L = CRUSHER.x[1] - CRUSHER.x[0];
 add(root, 'crusher_house', box(CR_L, CRUSHER.h + 0.4, 2 * CRUSHER.half), grey, [CR_X, CROWN - 0.4 + (CRUSHER.h + 0.4) / 2, 0]);

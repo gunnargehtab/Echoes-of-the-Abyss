@@ -266,7 +266,8 @@ const fan = bathyarch.soundingBoards(root, { skins: [grey, black], rib: unlit, k
   rib: { w: 0.7, h: 0.4, from: 0.14, to: 0.94, sink: 0.05 },
   knuckle: { l: 1.6, h: 0.5, w: 3.0, at: 1.6 },
   rivets: { pitch: 5, from: 5, size: [0.8, 0.35, 0.8], inset: 0.65 },
-  beam: { x: [-24, -20.8], h: 1.4 },
+  // The boards sit on it. Sunk into them, as the builder has it, its ends and theirs were one plane.
+  beam: { x: [-24, -20.8], h: 1.4, sink: 0 },
   beside: RING,
 });
 if (fan.clear < 4) throw new Error(`lure: the fan stands ${fan.clear} m clear of the frames`);

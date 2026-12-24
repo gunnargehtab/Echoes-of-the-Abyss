@@ -149,7 +149,9 @@ bathyarch.productionHall(
     roof: { size: [40, 1.6, 34], at: [0, 20.2, -18] },
     ridge: { size: [10, 2.6, 30], at: [0, 22.2, -18] },
     gable: { size: [30, 6, 1.6], at: [0, 16.5, -1.4] },
-    lintel: { size: [26, 2.6, 2.2], at: [0, 12.2, -1.6] },
+    // Past the lit strip on it at both ends, and the walls below past theirs: the file drew each
+    // pair to one plane, where the plate and the lamp flickered (#2251).
+    lintel: { size: [26.2, 2.6, 2.2], at: [0, 12.2, -1.6] },
     ribs: { size: [2, 15, 2.4], x: 19.9, y: 10.4, stations: [-6, -14, -22, -30] },
   }
 );
@@ -203,10 +205,11 @@ bathyarch.launchBay(
   put,
   { grey, black, amber, lampM },
   {
-    walls: { size: [2.6, 5.6, 27], x: 12.3, y: 4.4, z: 12.5 },
+    walls: { size: [2.6, 5.6, 27.1], x: 12.3, y: 4.4, z: 12.55 },
     aft: { size: [22, 5.6, 2.2], at: [0, 4.4, -0.2] },
     sill: { size: [24.6, 1.4, 2.4], at: [0, 2.3, 25.6] },
-    aprons: { size: [9, 1.2, 28], x: 17.5, y: 6.6, z: 12 },
+    // Each from its wall's outer face: the file ran them 0.6 under the walls' tops, in one plane.
+    aprons: { size: [8.4, 1.2, 28], x: 17.8, y: 6.6, z: 12 },
     stripes: { size: [0.8, 0.3, 26], x: 13.9, y: 7.25, z: 12 },
     floor: { size: [21.5, 0.8, 24.5], at: [0, 2.2, 12.3] },
     backwall: { size: [21.5, 4.2, 0.8], at: [0, 4.6, 0.9] },

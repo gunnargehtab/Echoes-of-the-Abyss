@@ -33,7 +33,7 @@
  * Measured off the model:
  *
  * - `shoulder_s` and `_p`: an oxide block 3.4 m long on the forward end
- *   frame, from 8.4 m off the keel, inside the frame, to 12.9 m.
+ *   frame, from 8.4 m off the keel, inside the frame, to 12.95 m.
  * - `upper_arm_*`: a grey box girder 2.2 m wide from the shoulder 14.6 m
  *   aft to the elbow, its inboard face 10.7 m off the keel: 1.2 m off
  *   the drum's flank and clear of the end frame.

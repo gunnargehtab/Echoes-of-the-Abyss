@@ -2,7 +2,8 @@
  * coplanar.mjs reads where two finishes lie in one plane, and only there: two
  * faces that look at each other are a seat, two of one finish draw one pixel,
  * and a strip half off its plate shares half of itself (#2251). And the
- * Knights' hulls, whose edge strips were the fault, share nothing since #2255.
+ * Knights' hulls, whose edge strips were the fault, share nothing since #2255,
+ * and the Consortium's models nothing the camera can see since #2296.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -136,4 +137,34 @@ test("no Knights hull has two finishes in one plane, and one lamp's foot aside",
     ['abyssal-submersible-hadron.glb core_seam core_ridge']
   );
   assert.ok(shared[0].m2 < 0.01, `${shared[0].m2}`);
+});
+
+test('a shared plane is in sight only from over the model, and only where nothing covers it', () => {
+  const slab = { name: 'slab', size: [10, 1, 10], at: [0, 0, 0], mat: ALLOY };
+  const [over, below] = [0.25, -0.25].map((y) =>
+    strip({ name: y > 0 ? 'over' : 'below', size: [4, 0.5, 4], at: [0, y, 0] })
+  );
+  const read = (...boxes) =>
+    sharedFaces(scene(boxes))
+      .map(({ b, m2, seen }) => [b, Math.round(m2), Math.round(seen)])
+      .sort();
+  // An underside is a seat on the seabed or a keel over it, and no camera is down there.
+  assert.deepEqual(read(slab, over, below), [
+    ['below', 16, 0],
+    ['over', 16, 16],
+  ]);
+  const awning = { name: 'awning', size: [60, 0.05, 60], at: [0, 0.6, 0], mat: ALLOY };
+  assert.deepEqual(read(slab, over, awning), [['over', 16, 0]]);
+});
+
+test('no Consortium model shows two finishes in one plane (#2251)', () => {
+  const files = readdirSync(MODELS).filter((f) => f.endsWith('-bathyarch.glb'));
+  assert.equal(files.length, 28);
+  const seen = files.flatMap((file) =>
+    sharedFaces(readGlb(join(MODELS, file)).parts)
+      // A palm's breadth is what two bolts make.
+      .filter((pair) => pair.seen > 0.01)
+      .map((pair) => `${file} ${pair.a} ${pair.b} ${pair.seen.toFixed(2)} m²`)
+  );
+  assert.deepEqual(seen, []);
 });

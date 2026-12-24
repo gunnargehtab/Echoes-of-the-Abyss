@@ -63,6 +63,7 @@ import { HIGH_GRAPHICS, TRIM_SHEET } from '@echoes/shared';
 import { SURFACE_DIR } from '../hull-models/surface.mjs';
 import { SHEET_DIR } from '../hull-models/trim.mjs';
 import { spawn } from '../lib/spawn.mjs';
+import { bundle } from './bundle.mjs';
 import { CHROMIUM_ARGS, emptyFrame } from './chromium.mjs';
 
 const require = createRequire(import.meta.url);
@@ -218,28 +219,10 @@ const sheetAt = (modelId, name) => {
   return at;
 };
 
-// The conn view's surface patch, bundled for the page as render.mjs bundles
-// frame.mjs: three external, so the page's importmap gives both one three.
-let surfaceJs = null;
-if (surfaceNavy !== null) {
-  if (!existsSync(join(repo, 'packages/shared/dist/index.js'))) {
-    console.error('packages/shared/dist is missing — run `npm run build:shared` first.');
-    process.exit(1);
-  }
-  const { build } = await import('esbuild');
-  surfaceJs = (
-    await build({
-      entryPoints: [join(here, 'surface.mjs')],
-      bundle: true,
-      format: 'esm',
-      platform: 'browser',
-      target: 'es2022',
-      external: ['three', 'three/*'],
-      write: false,
-      logLevel: 'error',
-    })
-  ).outputFiles[0].contents;
-}
+// The client's own code, bundled for the page: the mix of a navy's coats
+// (#2296) and, for --surface, the conn view's surface patch.
+const BUNDLES = { '/trimSheets.js': await bundle('trimSheets') };
+if (surfaceNavy !== null) BUNDLES['/surface.js'] = await bundle('surface');
 
 const MIME = {
   '.html': 'text/html',
@@ -251,12 +234,11 @@ const MIME = {
 const server = createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   let path = null;
-  if (url.pathname === '/surface.js' && surfaceJs !== null) {
-    res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(surfaceJs);
+  if (Object.hasOwn(BUNDLES, url.pathname)) {
+    res.writeHead(200, { 'Content-Type': 'text/javascript' }).end(BUNDLES[url.pathname]);
     return;
   }
   if (url.pathname === '/inspect.html') path = join(here, 'inspect.html');
-  else if (url.pathname === '/trimSheets.mjs') path = join(here, 'trimSheets.mjs');
   else if (url.pathname.startsWith('/surface/')) {
     // Only ever a drawn surface's name: a navy, a hyphen, a material.
     const name = url.pathname.slice('/surface/'.length).replace(/\.png$/, '');
