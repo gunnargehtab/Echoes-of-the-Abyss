@@ -43,10 +43,16 @@ test('the guard is on its own list, so no pull request can loosen it unseen', ()
   ]);
 });
 
+test("what tells the owner's issues from a stranger's is the loop's own rules", () => {
+  const filter = ['build.mjs', 'lib/drift.mjs', 'lib/github.mjs'].map((f) => `tools/roadmap/${f}`);
+  assert.deepEqual(kinds(filter), filter.map((path) => [path, RULES]));
+});
+
 test('what the roadmap sync and a docs or backend change touch stays clear', () => {
   assert.deepEqual(
     blockedPaths([
       'docs/ROADMAP.md',
+      'tools/roadmap/lib/content.mjs',
       'docs/world-atlas.md',
       'packages/backend/src/sim/match.ts',
       'packages/shared/src/constants.ts',

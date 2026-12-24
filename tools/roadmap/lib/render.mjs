@@ -365,7 +365,8 @@ export function render({
   // than hidden, so the page never claims the rows are the whole of the work
   // when the build knows they are not. Each issue is listed by its own title
   // behind the count, so one filed this morning is on the next build's page
-  // before anybody has written it a row: the doc still owns where it goes.
+  // before anybody has written it a row: the doc still owns where it goes. An
+  // issue from outside is not here, and `drift.mjs` says why.
   const unplacedRow = (issue) => `<li class="item open" data-state="open">
   <span class="mark" aria-hidden="true"></span>
   <span class="work">${escape(issue.title)}</span>
