@@ -2318,9 +2318,12 @@ edge is that plate's lip now, and stands over the plate astern.
 ```text
 UNIT — Cantus (pair with Hadron Knights): a resonance node on a hull, 80 m
 — the Sounding Spire's grant made mobile (SIG 10 moving; 80 singing, in
-every quarter; no weapon). A faceted lozenge blade, bilaterally symmetric,
-carrying an octahedral crystal amidships in a four-strut alloy cradle;
-guard blades aft, a dorsal fin, drive prism astern. Nearly black at rest —
+every quarter; no weapon). A faceted lozenge blade with a low ridge down
+its back, bilaterally symmetric, carrying an octahedral crystal amidships
+in a four-strut alloy cradle. A level rail of shadow indigo along the crown
+and no stones on it: the node is the stone. Guard blades aft, ground to an
+edge above and below, a long crystal stone along each tip; a raked dorsal
+fin, drive prism astern. Nearly black at rest —
 the node's four ridges barely marked — because the node is the light when
 it sings, and dark when it does not.
 ```

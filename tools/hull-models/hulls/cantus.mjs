@@ -4,15 +4,54 @@
  *
  * "A resonance node on a hull, 80 m — the Sounding Spire's grant made mobile
  * (SIG 10 moving; 80 singing, in every quarter; no weapon). A faceted lozenge
- * blade, bilaterally symmetric, carrying an octahedral crystal amidships in a
- * four-strut alloy cradle; guard blades aft, a dorsal fin, drive prism astern.
+ * blade with a low ridge down its back, bilaterally symmetric, carrying an
+ * octahedral crystal amidships in a four-strut alloy cradle. A level rail of
+ * shadow indigo along the crown and no stones on it: the node is the stone.
+ * Guard blades aft, ground to an edge above and below, a long crystal stone
+ * along each tip; a raked dorsal fin, drive prism astern.
  * Nearly black at rest — the node's four ridges barely marked — because the
  * node is the light when it sings, and dark when it does not."
  * (docs/asset-prompts-3d.md, Block 3, the rung's roster.)
  *
- * A port of the approved binary (#586), part for part and in its order. The
- * body is the Clarion's blade drawn symmetric end to end, the spine has no
- * inlay, and the node that takes the array's place is `resonanceNode` in
+ * CUT (#2274). The hull wears the Knights' cut ("The Knights' cut",
+ * docs/asset-prompts-3d.md). The back of this hull belongs to the node, so
+ * the cut sets no stones on it and keeps low: a lozenge blade in one plane
+ * with its guard blades, and a rail that carries the seams. Measured on the
+ * file, in the script's units, which the root scales by 80 / 91:
+ *
+ * - `blade_hull` keeps the spar's plan. Its crown stands 1.85 m over a knife
+ *   chine at the fullest station, 0.85 of the old flat back's 2.18, and its
+ *   keel line 2.18 under. Two facets a side, 20° and 14.2°, meet at a
+ *   shoulder that turns 5.8° and draws no line. The crown turns 28.3° to
+ *   28.5° and the chine 37.6° to 37.9°. The joins run square, so the hull is
+ *   the same fore and aft, as the node is. The crown is low because the bow
+ *   mark lies on the old back's plane, and a crown over it would bury it.
+ * - `blade_spine` is a level rail at y 2.71, the old spine's flat top, from
+ *   x −33.2 to 33.2: 0.86 m over the crown amidships and 1.86 m at x ±29. The
+ *   forward seam lies on it and the node's two lower points bed in it, as
+ *   before. It falls to a seat on the old back's plane from x 36.4 to 37.6,
+ *   where `nav_bow` is dropped as it lay. The old spine's ends hung clear of
+ *   the hull: its bow point stood 1.5 m over the back.
+ * - `guard_blade_s` and `_p` lie in the chine's plane, y 0, where they lay
+ *   at 0.8: over a low back a root at 0.8 stands clear of the roof. Each is
+ *   a lozenge too, a ridge 0.66 m over and under at the root, 0.06 of the
+ *   chord. The bevel's line turns 29.8°. Each root is carried in from z 3
+ *   to the keel line, so the hull covers its whole end.
+ * - Each `guard_edge` stone keeps its plan, which runs 2 m past the blade's
+ *   aft tip: a spur closes it there (`cutPastTip`). Walls 0.34 m at the
+ *   corners and 0.85 m at the ridge, 1.3 m through its crest.
+ * - `dorsal_fin` is rooted at y 0.69 on x −34 to −22 and ends at y 7.5 on
+ *   x −35.7 to −29.1: a lean of 0.25 and a tip chord 0.55 of the foot's.
+ *   The after seam passes through it, as it did. There is no keel.
+ * - 27 parts, 664 triangles, five finishes: no stone, so no table. No lamp
+ *   moved and the plan is the same to the cell. The four cradle feet touch
+ *   nothing, as in the approved model, and the struts stand clear of the
+ *   hull, as they did.
+ *
+ * Until the cut this was a port of the approved binary (#586), part for part
+ * and in its order, and the node, the cradle, the seams, the ridges, the
+ * drive and the bow prism still are. The body was the Clarion's blade drawn
+ * symmetric end to end, the spine has no inlay, and the node that takes the array's place is `resonanceNode` in
  * `factions/hadron.mjs`: two flattened four-facet lozenges, a point at the
  * apex, four legs and their feet, two lit seams on the spine, four lit ridges
  * — strut then foot a leg at a time, seams next, ridges last, which is the
@@ -41,7 +80,8 @@
  * (`resonanceNode` `spineSeams.on`, by name — `seam_aft` passes through the
  * dorsal fin, rests by the measure, and is not moved), and the mark on the
  * hull's back (`bowPrism` `mark.on`), where its 8° of pitch is the back's
- * own fall toward the prism. Not on the prism: the prism's section is a
+ * own fall toward the prism. Since the cut that back is the spine's seat on
+ * the same plane (CUT, above). Not on the prism: the prism's section is a
  * diamond with a ridge on the crown, and a box dropped on a ridge takes
  * one facet's 45° of roll, which no centreline mark on a bilateral hull can
  * carry; and "abaft it" is the block's word for where the mark is. Same
@@ -80,41 +120,79 @@ const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 
+/** The press the spar was laid to, which the ground blade reads for its plan and its keel line. */
+const PRESS = [0.55, 1.6];
+/**
+ * The back's two slopes, degrees: 20 from the chine to a shoulder at 0.65 of
+ * the half-beam, and from there whatever puts the crown at 0.85 of the pressed
+ * spar's half-depth, 14.2. That is under the old flat back, so the bow mark's
+ * seat clears the crown, and the shoulder is a join of 6° that draws no line.
+ */
+const SHOULDER = 0.65;
+const STEEP = 20;
+const SHALLOW =
+  (Math.atan(
+    ((0.85 * PRESS[0]) / PRESS[1] - (1 - SHOULDER) * Math.tan((STEEP * Math.PI) / 180)) / SHOULDER
+  ) *
+    180) /
+  Math.PI;
+/** The old spine's flat top: its axis at 2.2 and 1.2 m of radius pressed 0.6. */
+const RAIL = 2.2 + 1.2 * 0.6 * Math.SQRT1_2;
+/** The pressed spar's flat back on its last run to the bow, where the bow mark was dropped. */
+const oldBack = (x) => (2.4 + ((0.2 - 2.4) * (x - 34)) / 6) * PRESS[0] * Math.SQRT1_2;
+/** The bow mark's seat: that plane, from abaft the mark to ahead of it. */
+const SEAT = [36.4, 37.6];
+
 const root = new THREE.Group();
 root.name = 'hadron_cantus';
 root.scale.setScalar(L / DRAWN);
 
-// The body: 80 m of spar, symmetric about the node, 12.7 m in beam and 4.4 m
-// in section — a shade wider than the Clarion's blade, for the node it carries.
-hadron.bladeBody(root, alloy, {
-  profile: [
-    [-40, 0.2],
-    [-34, 2.4],
-    [-20, 4.6],
-    [-8, 5.6],
-    [8, 5.6],
-    [20, 4.6],
-    [34, 2.4],
-    [40, 0.2],
-  ],
+// The body: 80 m of blade, symmetric about the node, 12.7 m in beam, on the
+// stations the pressed spar had. Its back is low, two facets a side that meet
+// at a soft shoulder, and its joins run square across it, so the hull is the
+// same fore and aft, as the node is.
+const BODY = [
+  [-40, 0.2],
+  [-34, 2.4],
+  [-20, 4.6],
+  [-8, 5.6],
+  [8, 5.6],
+  [20, 4.6],
+  [34, 2.4],
+  [40, 0.2],
+];
+const back = hadron.bladeBody(root, alloy, {
+  profile: BODY,
   facets: 4,
-  flat: [0.55, 1.6],
+  flat: PRESS,
+  ground: { slope: [STEEP, SHALLOW], shoulder: SHOULDER, rake: 0 },
 });
-// No inlay: the back of this hull belongs to the node.
-hadron.spine(
+// No stones: the back of this hull belongs to the node. The channel is a level
+// rail at the old spine's height, which the two seams and the node's points
+// lie on, and it falls at the bow to a seat on the old back's plane under the
+// bow mark. A station stands on each of the crown's knots, or the rail would
+// dip to the crown there.
+const rail = (x) => [x, 1.2, RAIL];
+const channel = hadron.spine(
   root,
-  { ridge: shadow, crystal, seam },
+  { ridge: shadow, crystal },
   {
+    on: back,
     profile: [
       [-36, 0.2],
-      [-26, 1.2],
-      [26, 1.2],
-      [36, 0.2],
+      rail(-33.2),
+      ...back.knots.filter((x) => Math.abs(x) < 33).map(rail),
+      rail(33.2),
+      ...SEAT.map((x) => [x, 1.0, oldBack(x)]),
+      [38.2, 0.2],
     ],
-    y: 2.2,
     flat: [0.6, 1],
+    cut: { proud: 0.05 },
   }
 );
+for (const x of SEAT)
+  if (Math.abs(channel.top(x) - oldBack(x)) > 1e-9)
+    throw new Error(`cantus: the crown stands through the bow mark's seat at x ${x}`);
 
 // The node, and the hull's whole argument.
 hadron.resonanceNode(
@@ -160,16 +238,20 @@ hadron.wings(
   root,
   { alloy, crystal },
   {
+    ground: { rise: 0.06, under: 1 },
     name: 'guard_blade',
     edgeName: 'guard_edge',
+    // The root is carried in to the keel line along the blade's own two
+    // edges (from z 3), so the hull covers its whole end: the lines all run
+    // to one point, and the blade outside the hull is the same.
     outline: [
-      [-30, 3],
-      [-18, 3],
+      [-30 - (10 / 9) * 3, 0],
+      [-18 - (4 / 9) * 3, 0],
       [-14, 12],
       [-20, 12],
     ],
     t: 0.8,
-    y: 0.8,
+    y: 0,
     edge: {
       outline: [
         [-22, 12],
@@ -182,7 +264,12 @@ hadron.wings(
     },
   }
 );
-hadron.finAndKeel(root, alloy, { fin: { x: -28, y: 5, length: 12, height: 5 }, t: 0.8 });
+hadron.finAndKeel(root, alloy, {
+  on: back,
+  fin: { x: -28, y: 5, length: 12, height: 5 },
+  t: 0.8,
+  cut: { rake: 0.25, tip: 0.55 },
+});
 // A crystal point with neither ring nor mark: the stern of this hull shows no light at all.
 hadron.drive(
   root,
@@ -192,11 +279,15 @@ hadron.drive(
 // The bow: a plain alloy point where the Clarion has its horn, and one mark
 // abaft it — the hull saying it has no array, in the place a Knight would look
 // for one — lying on the hull's back under its station (the header).
-hadron.bowPrism(root, { alloy, seam }, {
-  x: 42,
-  r: 2.0,
-  length: 8,
-  mark: { size: [1, 0.4, 0.8], x: 37, y: 1.6, on: 'blade_hull' },
-});
+hadron.bowPrism(
+  root,
+  { alloy, seam },
+  {
+    x: 42,
+    r: 2.0,
+    length: 8,
+    mark: { size: [1, 0.4, 0.8], x: 37, y: 1.6, on: 'blade_spine' },
+  }
+);
 
 await exportGlb(root, 'cantus-hadron.glb');

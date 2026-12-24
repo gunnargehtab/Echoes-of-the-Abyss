@@ -1692,9 +1692,15 @@ export function listeningDome(root, { crystal: domeMat, seam }, opts) {
  * alloy on the Lure's and the Thurible's keels, under the hull, and shadow
  * indigo on the Verger since #2033, whose hoops show from above on an
  * alloy blade and step from it in value.
+ *
+ * `on` is a ground hold's back (`bladeBody` with `ground.hold`, #2274). A
+ * pressed hoop stands off a cut hull at all four corners, so with it each
+ * hoop is cut to the hold's own section at its station, read off the hold
+ * (`cutRibs`), and a station is its `x` alone.
  */
 export function pressureRibs(root, mat, opts) {
   const { stations, tube = 0.35, lift = 0.1, flat, facets = 4, name = 'pressure_rib' } = opts;
+  if (opts.on) return cutRibs(root, mat, opts);
   stations.forEach(([x, r, y = 0], i) =>
     add(
       root,
@@ -1708,35 +1714,6 @@ export function pressureRibs(root, mat, opts) {
       [1, flat[0], flat[1]]
     )
   );
-}
-
-/**
- * The webs of a rank of pressure ribs: at each of the ribs' `stations` a
- * plate `t` thick across the hull, cut to the pressed section the hoop was
- * drawn round, `inset` metres of radius inside it, as `rib_web_<i>`. A hoop
- * hugs a pressed spar, and a ground hull (`groundHold`, #2274) falls away
- * from it at all four corners: the hoop would stand over the back as a bar on
- * two posts, with water under it. The web closes that, so hoop and web are
- * one frame and the hull passes through it. It takes the hoops' own finish.
- *
- * A four-sided tube stands corner-on to the hull, so `inset` under the skin it
- * is `tube − lift − inset` wide either side of its station. The plate is
- * refused unless it is thinner than that, which keeps every edge of it inside
- * the hoop: from above and from abeam it adds nothing to the hoop's outline.
- * The inset also keeps it off the plane of a flank the hull still has (#2251).
- */
-export function ribWebs(root, mat, opts) {
-  const { stations, flat, tube = 0.35, lift = 0.1, inset = REBATE_M, t, name = 'rib_web' } = opts;
-  const room = 2 * (tube - lift - inset);
-  if (t >= room)
-    throw new Error(
-      `${name}: a web ${t} m thick shows past its hoop, whose tube is ${room.toFixed(2)} m ` +
-        'through where the web meets it — thin the web'
-    );
-  stations.forEach(([x, r, y = 0], i) => {
-    const half = (r - inset) * Math.SQRT1_2;
-    add(root, `${name}_${i}`, box(t, 2 * half * flat[0], 2 * half * flat[1]), mat, [x, y, 0]);
-  });
 }
 
 /**
@@ -5974,11 +5951,76 @@ function groundHold(root, name, mat, opts) {
     crown: (x) => height(x, 0),
     halfBeam: (x) => halfBeam(x - x0),
     wall: (x) => [footY(x - x0) + y0, topY(x - x0) + y0],
+    /** Starboard's half of the section at a station, crown to belly, as `[z, y]`. */
+    section: (x) =>
+      [
+        [0, crownY(x - x0)],
+        [inboard * halfBeam(x - x0), shoulderY(x - x0)],
+        [halfBeam(x - x0), topY(x - x0)],
+        [halfBeam(x - x0), footY(x - x0)],
+        [tableShare * halfBeam(x - x0), -depth(x - x0)],
+      ].map(([z, y]) => [z, y + y0]),
     knots,
     from: lo + x0,
     to: hi + x0,
     y: y0,
   };
+}
+
+/**
+ * Pressure ribs on a ground hold: what `pressureRibs` draws when it is handed
+ * the hold's back (`on`), one closed hoop at each of `stations`, an `x` each.
+ *
+ * A hoop is a four-sided tube laid corner-on round the hold's section at its
+ * station, which the hold itself gives (`groundHold` `section`), so a hoop
+ * cannot leave a hull that is cut again. Its middle line stands `lift` off
+ * the skin, square to each facet and mitred at each corner of the section.
+ * Its inner corner is `tube` inside that line, under the skin, and its outer
+ * `tube` outside it; fore and aft it is `tube` either side of the station.
+ * It runs over the roof and the crown, down the flank wall, round the bilge
+ * and across the belly, and whatever lies along the crown under `lift` it
+ * passes over.
+ *
+ * `lift` and `tube` are taken at the beam's press, `flat[1]` on a corner at
+ * 45°, as the pressed hoop took them on the flank: so the beam from above is
+ * the pressed hoop's own. The pressed hoop took them at `flat[0]` over the
+ * crown, less than half as much, and this one stands the same all round.
+ */
+function cutRibs(root, mat, { on: hold, stations, tube = 0.35, lift = 0.1, flat = [1, 1], name = 'pressure_rib' }) {
+  if (!hold.section) throw new Error(`${name}: a cut rib is laid round a ground hold's section`);
+  const press = flat[1] * Math.SQRT1_2;
+  stations.forEach((station, i) => {
+    const x = Array.isArray(station) ? station[0] : station;
+    const half = hold.section(x);
+    // The whole ring, starboard down and port back up; the crown is its own mirror.
+    const ring = [...half, ...half.slice(1).reverse().map(([z, y]) => [-z, y])];
+    const n = ring.length;
+    const out = ring.map((p, k) => {
+      const [a, b] = [ring[(k + n - 1) % n], ring[(k + 1) % n]];
+      const normal = (from, to) => {
+        const [dz, dy] = [to[0] - from[0], to[1] - from[1]];
+        const size = Math.hypot(dz, dy);
+        return [-dy / size, dz / size];
+      };
+      const [n0, n1] = [normal(a, p), normal(p, b)];
+      const mid = [n0[0] + n1[0], n0[1] + n1[1]];
+      // A mitre: the corner of two lines each moved out by one distance.
+      const scale = 2 / (mid[0] ** 2 + mid[1] ** 2);
+      return (d) => [p[0] + mid[0] * scale * d, p[1] + mid[1] * scale * d];
+    });
+    const at = (k, d, dx) => {
+      const [z, y] = out[k](d * press);
+      return [x + dx, y, z];
+    };
+    const loop = (k) => [at(k, lift - tube, 0), at(k, lift, tube), at(k, lift + tube, 0), at(k, lift, -tube)];
+    const tris = [];
+    for (let k = 0; k < n; k++) {
+      const [here, next] = [loop(k), loop((k + 1) % n)];
+      for (let c = 0; c < 4; c++)
+        tris.push(...cutQuad(here[c], here[(c + 1) % 4], next[(c + 1) % 4], next[c]));
+    }
+    cutSolid(root, `${name}_${i}`, mat, tris);
+  });
 }
 
 /**
@@ -6497,6 +6539,27 @@ function cutSheath(wing, plan, { proud, edge }) {
 }
 
 /**
+ * The corner of a tip strip's plan that lies on the wing's tip line abaft
+ * the wing's aft tip, or null: a strip that starts on the fore tip and runs
+ * on past the aft one.
+ */
+function cutPastTip(outline, strip) {
+  const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
+  const [aftTip, foreTip] = byBeam.slice(2).sort((a, b) => a[0] - b[0]);
+  const along = [aftTip[0] - foreTip[0], aftTip[1] - foreTip[1]];
+  const reach = Math.hypot(...along);
+  const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6;
+  if (!strip.some((p) => same(p, foreTip)) || strip.some((p) => same(p, aftTip))) return null;
+  return (
+    strip.find(([x, z]) => {
+      const d = [x - foreTip[0], z - foreTip[1]];
+      const off = Math.abs(d[0] * along[1] - d[1] * along[0]) / reach;
+      return off < 1e-6 && (d[0] * along[0] + d[1] * along[1]) / reach > reach + 1e-6;
+    }) ?? null
+  );
+}
+
+/**
  * The stone along a ground wing's tip, as starboard's triangles: a lens,
  * thinnest at its two ends and thickest where the wing's ridge meets it, so the
  * tip reads as an arch and never as a strip. `edge` is the strip's plan, a side of
@@ -6520,12 +6583,21 @@ function cutSheath(wing, plan, { proud, edge }) {
  * through, above and below. `edge.y` is not read: the stone is about the
  * wing's plane. Its creases are held as a blade's are (`CUT.edgeDeg`,
  * `joinDeg`).
+ *
+ * A plan may run past the wing's aft tip along the tip's own line, as the
+ * Cantus's does by 2 m (`cutPastTip`, #2274). The stone is cut to the wing as
+ * far as the wing goes, and from there its outer wall runs on to the plan's
+ * corner and its two sides close on the inner wall's aft corner: a spur, at
+ * the crest's height, with no wing in it.
  */
 function cutTipStone(edge, outline, { end, skin }, { y, tip, name }) {
   const byBeam = [...outline].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]));
   const [aftTip, foreTip] = byBeam.slice(2).sort((a, b) => a[0] - b[0]);
   const same = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6;
-  const inner = edge.outline.filter((p) => !same(p, aftTip) && !same(p, foreTip));
+  const past = cutPastTip(outline, edge.outline);
+  const inner = edge.outline.filter(
+    (p) => !same(p, aftTip) && !same(p, foreTip) && !(past && same(p, past))
+  );
   if (inner.length !== 2)
     throw new Error(`${name}: a tip stone's plan has four corners, two of them the wing's tips`);
   const [aftIn, foreIn] = [...inner].sort((a, b) => a[0] - b[0]);
@@ -6566,6 +6638,22 @@ function cutTipStone(edge, outline, { end, skin }, { y, tip, name }) {
       crestLow: at(mid, -Math.max(outDown, inDown) - tip.crest),
     };
   });
+  if (past) {
+    // The spur: the outer wall runs on to the plan's own corner at `low`, and
+    // the inner wall has ended, so the stone closes to that wall's aft corner.
+    const from = stations.at(-1);
+    const mid = mix(past, aftIn, 0.5);
+    stations.push({
+      up: tip.low,
+      down: tip.low,
+      outTop: [past[0], y + tip.low, past[1]],
+      outLow: [past[0], y - tip.low, past[1]],
+      inTop: from.inTop,
+      inLow: from.inLow,
+      crestTop: [mid[0], from.crestTop[1], mid[1]],
+      crestLow: [mid[0], from.crestLow[1], mid[1]],
+    });
+  }
   const wall = Math.max(...stations.map((s) => s.up + s.down));
   if (edge.t !== undefined && wall > edge.t)
     throw new Error(
@@ -6635,7 +6723,7 @@ function cutWings(root, { alloy, crystal }, opts) {
     edge.outline.some((p) => Math.hypot(p[0] - corner[0], p[1] - corner[1]) < 1e-6);
   const kind = !edge
     ? null
-    : tips.every(meets)
+    : tips.every(meets) || cutPastTip(outline, edge.outline)
       ? 'tip'
       : edge.outline.filter(onLead).length >= 2
         ? 'lead'

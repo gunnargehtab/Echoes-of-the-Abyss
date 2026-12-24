@@ -51,12 +51,13 @@
  *   60° facet and up to 0.3 m of its foot shows under the bilge.
  * - The belly is flat for the pods and the keel, which are sheared to it.
  *   The keel stays a spar: it is the block's "heavy keel".
- * - `pressure_rib_0` to `_2` are the same hoops, on the pressed section. The
- *   cut hull falls away inside each: 1.13 m under the hoop at the shoulder
- *   and 2.0 m at the corner. `rib_web_0` to `_2` close that, plates 0.3 m
- *   thick in the hoops' indigo, 5 cm inside the pressed section (`ribWebs`).
- *   Hoop and web read as one frame the hull passes through. Each hoop's top
- *   stands 5 to 7 cm over the crown, so it shows whole from above.
+ * - `pressure_rib_0` to `_2` are cut to the hold's own section at their
+ *   stations, read off the hold (`pressureRibs` `on`). A pressed hoop stood
+ *   up to 2.0 m off the cut roof at its corners. Each is a closed tube laid
+ *   corner-on, its middle line 0.10 m off the skin all round, 0.25 m under
+ *   it and 0.45 m over, 0.7 m fore and aft. The beam is the pressed hoop's,
+ *   13.5 m at x −6. Over the crown it stands 0.46 m, where the pressed one
+ *   stood 0.19 over its flat top, and it passes over the channel's neck.
  * - `blade_spine` runs x −41 to 37.4, 5 cm proud of the crown and not the
  *   cut's 20: the old spine fell faster than the crown does toward the bow,
  *   and the bow mark lies on it. From x 35.4 to 36.7 the channel is a seat
@@ -70,7 +71,8 @@
  *   setting's wall is 0.49 m at most.
  * - `guard_wing_s` and `_p` are ground on a ridge 0.08 of the chord, for
  *   the cut's 0.12: 1.76 m over the plane at the root, 0.62 m at the tip,
- *   the bevel's line turning 27.5°. Each `guard_edge` stone keeps its plan:
+ *   the bevel's line turning 27.5°. Each root is carried in from z 2 to the
+ *   keel line, so the hull covers its end. Each `guard_edge` keeps its plan:
  *   walls 0.5 m at the corners and 1.06 m at the ridge, 1.95 m through.
  * - `dorsal_fin` is rooted at y 2.04 on x −31 to −23 and ends at y 6.83 on
  *   x −31.6 to −25.6: a lean of 0.12 and a tip chord 0.75 of the foot's,
@@ -115,14 +117,13 @@
  *   hull's flank light and they are its forward half's. "Low on the
  *   flanks": the collar's centre is 0.5 m under the axis, two fifths up
  *   from the keel as the Directorate's is.
- * - **Three pressure ribs** (`pressureRibs`): square shadow-indigo hoops round
- *   the pressed section at x −6, 9 and 23, each closed to the hull by a
- *   web — one abaft the after pair, one between the pairs, one ahead of
- *   the forward pair — so the bays read as held
- *   between frames. Each passes over the crown and the channel's neck,
+ * - **Three pressure ribs** (`pressureRibs`): shadow-indigo hoops round the
+ *   hold's section at x −6, 9 and 23 — one abaft the after pair, one
+ *   between the pairs, one ahead of the forward pair — so the bays read
+ *   as held between frames. Each passes over the crown and the channel's neck,
  *   and the two amidships land on the keel under the belly:
  *   the keel runs x −34 to 20, both hoops' lower runs cross its sunk top
- *   inside its width, and 0.19 m of each shows on the keel's flank where
+ *   inside its width, and 0.45 m of each shows on the keel's flank where
  *   the belly falls away. Nothing else crosses a hoop (the pods end 0.65 m
  *   short of the after one).
  * - **The listening dome** (`listeningDome`) is a crystal cut stone on the
@@ -177,21 +178,21 @@
  * The bake at E(14) = 1.22 reads raw E 8.54 and dims by ×0.143: nine times
  * clear of the ×1/64 floor the quiet end must not touch, and nowhere near
  * the ×64 ceiling a light-starved hull runs into. Rims first, the boss
- * second, the mark last — the block's own order. 42 parts, 1,478 triangles,
+ * second, the mark last — the block's own order. 39 parts, 1,562 triangles,
  * bounds x ±50, y −5.0..6.8, z ±21.
  *
  * FACETS and PANELS (Block 2c; `node tools/hull-models/facets.mjs hadron`):
- * no ring off the rule. The ribs' rings, the keel, the pods, the bow prism,
+ * no ring off the rule. The keel, the pods, the bow prism,
  * the hub and the boss are the diamond, and the body is cut from one (CUT,
- * above), no ring the measure reads; the dome six
+ * above), no ring the measure reads, as the ribs are cut round it; the dome six
  * round and two down; the collars, doors, duct and rims six; the rim and
  * rib tubes four. The median unlit part from above is 3.2 m on a side over
  * twenty-three, inside the hulls' 2–6 m band, so the hull carries no seams: a
  * rib, a collar and the dome each divide the plan where a seam would.
  *
- * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 67 pairs,
+ * Contacts (`node tools/hull-models/contacts.mjs verger-hadron`): 61 pairs,
  * every one a mount — each part on the body it is seated in or rooted
- * under; the ribs over the channel, each on its web, and landing on the
+ * under; the ribs round the hold and over the channel, landing on the
  * keel's sunk top; each stone in its setting and each table in its stone; each door's edge
  * inside its rim's tube; the hub, the vanes and the duct's forward face on
  * the body's tail; the boss on the dome's pole. No lamp is hidden and none
@@ -344,16 +345,15 @@ hadron.listeningDome(
   }
 );
 
-// Three pressure ribs, hoops on the pressed section the hold was cut from,
-// and a web in each that closes the hoop to the cut hull (the header).
-const RIBS = {
-  stations: [-6, 9, 23].map((x) => [x, radius(x)]),
+// Three pressure ribs, each a hoop cut to the hold's own section at its
+// station and standing one stand-off from it all round (the header).
+hadron.pressureRibs(root, shadow, {
+  on: back,
+  stations: [-6, 9, 23],
   tube: 0.35,
   lift: 0.1,
   flat: HOLD,
-};
-hadron.pressureRibs(root, shadow, { ...RIBS, facets: 4 });
-hadron.ribWebs(root, shadow, { ...RIBS, t: 0.3 });
+});
 
 // The four cohort bays: two mirrored pairs of hatches on the vertical flank
 // facet, half a metre under the axis (the header says why pairs, and why
@@ -385,9 +385,12 @@ hadron.wings(
     tip: { crest: 0.4, low: 0.25, cover: 0.08 },
     name: 'guard_wing',
     edgeName: 'guard_edge',
+    // The root is carried in to the keel line along the wing's own two edges
+    // (from z 2), so the hull covers its whole end: the lines all run to one
+    // point, and the wing outside the hull is the same.
     outline: [
-      [-38, 2],
-      [-12, 2],
+      [-38 - (5 / 18) * 2, 0],
+      [-12 + (12 / 19) * 2, 0],
       [-24, 21],
       [-33, 20],
     ],

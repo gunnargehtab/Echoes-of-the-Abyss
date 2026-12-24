@@ -392,8 +392,10 @@ test('nothing hangs off a hull that wears the cut', () => {
     }
     const held = new Set(['blade_hull']);
     for (const name of held) for (const next of met.get(name)) held.add(next);
-    // The Clarion's emitter stands free in its horn's mouth, as the approved export had it.
-    const loose = [...met.keys()].filter((name) => !held.has(name) && !/^emitter_/.test(name));
+    // What stood free before the cut still does: the Clarion's emitter in its horn's mouth (#2305),
+    // and the feet of the Cantus's cradle.
+    const free = /^(emitter_|cradle_foot_)/;
+    const loose = [...met.keys()].filter((name) => !held.has(name) && !free.test(name));
     assert.deepEqual(loose, [], file);
   }
 });
