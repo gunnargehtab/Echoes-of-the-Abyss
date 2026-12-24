@@ -226,8 +226,8 @@
  * on the baked albedo since #2280, where it was 0.060 and main's 0.034.
  * The pads were ridge then, a dark green, so that a hull this quiet
  * stayed this dark. It is its lamps that say quiet: in the conn view bone
- * stands at 0.16, and a skin under its sheet averages 0.07 and stands at
- * 0.19 where a lip is at full light (rosterModels.ts `recolor`).
+ * stands at 0.16, and a skin under its sheet averages 0.07, with a lip at
+ * 0.17 at most (rosterModels.ts `recolor`).
  * The two drums are 2.5 px across at the floor; a first cut drew them
  * 6.2 m across.
  *

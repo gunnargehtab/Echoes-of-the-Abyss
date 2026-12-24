@@ -98,7 +98,7 @@ const TAU = 2 * Math.PI;
  *
  * - **Nothing is polished.** What is grown has no metal in it and a roughness of
  *   0.85 to 0.9, and the fitted steel stands at 0.78. At the 0.45 to 0.65 they
- *   had, every hull burned white from low and side-on with all its lamps out, and
+ *   had, 18 of the 20 hulls burned white from the side with every lamp out, and
  *   the Foundry's steel tanks with them. A glow no lamp makes is a noise no hull
  *   made (gate 3).
  * - **The pale is one value, and every model carries it.** `growth_ridge` and
@@ -289,10 +289,8 @@ export const TRIM = {
 
 /**
  * The opening base's lay of the same sheet, on the Bastion and the Foundry: every
- * metre on it is three and a third, so a zone is about 22 m. Every match opens on
- * the two, from further off than on any hull, and at a hull's scale their small
- * domes and husks blur to a tone there. The other six yards wear the hulls' own
- * scale. Both are as the frames the owner picked drew them
+ * metre on it is three and a third, so a zone is about 22 m. The other six yards
+ * wear the hulls' own scale. Both are as the frames the owner picked drew them
  * (docs/screenshots/issue-2280/README.md).
  */
 export const TRIM_BASE = { ...TRIM, strakeM: 20, plateM: 160 / 3 };

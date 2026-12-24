@@ -3609,9 +3609,10 @@ mark is drawn for the camera that reads it, and no player read those.
   is ringed about a level line along the keel, as a hull is, and its poles stand at its outline
   (`levelLine`). It is so whichever way the orb is longer: the last husk of a row is broader than
   it is long, and would lie across the others. The Bastion's dome alone runs athwart, as the
-  owner's frame has it, so the pod on its crown reads off it (`bandAthwart`). An orb's plate is
-  stretched as its strake is: on that dome, 359 m long, a strake is over three times its nominal,
-  and a wave that was not stretched with it was a saw tooth.
+  owner's frame has it, so the pod on its crown reads off it (`bandAthwart`). A spindle keeps the
+  axis it stands on. An orb's plate is stretched as its strake is: on that dome, 359 m long, a
+  strake is over three times its nominal, and a wave that was not stretched with it was a saw
+  tooth.
 - **Two leaves, in its upper half.** A fin's veins run from its root to its tip and out to its
   margin, which no strake does. So each leaf is drawn whole, root at `u` 0 and tip at `u` 1: a
   midrib, laterals swept toward the tip and alternating, nine a side on one and eight on the
@@ -3624,9 +3625,9 @@ mark is drawn for the camera that reads it, and no player read those.
   edge on a blade 7 m across or more. Nothing lies under a leaf, so no zoom lets the two fight. A
   face laid 5 cm over a whole plate did: a step of the depth buffer is 4 cm at the 2,600 m a match
   opens at, and 15 cm at 5,000 m. And a lamp or a ring stands on a fin as it always did. 48 leaves
-  lie in the navy's fins, wings, flukes and beds. A swallow tail takes two, one a lobe, but the
-  Reed's and the Rootstock's, which are notched a quarter of the way in and take one down the
-  keel. A blade on edge is all rim, and the Cruiser's lit frills stay the lamps they were.
+  lie in the navy's fins, wings, flukes and beds. A swallow tail takes two, one a lobe, but for the
+  Reed's and the Rootstock's, which take one down the keel. A blade on edge is all rim, and the
+  Cruiser's lit frills stay the lamps they were.
 - **The sheet is dark, and the recolour gives some of it back.** Its mean is **0.361** in linear
   light, where the other three navies' run from 0.857 to 0.938, because a zone is mostly the shade
   behind a lip. A sheet can only darken the ink. So a finish under this one stands at **1.9** times
@@ -3635,8 +3636,8 @@ mark is drawn for the camera that reads it, and no player read those.
   0.07. A leaf averages 0.08 where a bare fin was up to 0.16, and a yard's skin 0.048 where it was
   0.07: both are darker, as the picked frames have them.
 - **The Bastion and the Foundry wear it three and a third times the size**, a strake at 20 m and a
-  zone at about 22. Every match opens on the two, from further off than on any hull. The other six
-  yards wear it at a hull's scale. Both are as the owner's frames drew them.
+  zone at about 22, and the other six yards wear it at a hull's. Both are as the owner's frames
+  drew them.
 
 `mirror` is off. `untagged` leaves the pale bare, `growth_ridge` and `spore_pod`, since a zone is
 read against it, with `bio_vein_unlit`, the vein family's unlit base, and `grown_steel`, the

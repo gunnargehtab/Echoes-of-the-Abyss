@@ -1083,8 +1083,23 @@ test('an orb is banded fore and aft, and no pole of it faces the camera', () => 
     lay(dome(), [161, 96, 180]).map(place),
     lay(dome(), [161 / 4, 24, 45]).map(place)
   );
-  // Its script may say athwart, as the Bastion's dome does.
+  // Its script may say athwart, as the Bastion's dome does. A dome two parts share is copied
+  // for the second, and the script's word goes with the copy.
   assert.ok(banded(lay(bandAthwart(dome()), [161, 96, 180]), Z));
+  const shared = bandAthwart(dome());
+  const pair = [0, 1].map(() => new THREE.Mesh(shared, steel()));
+  const both = new THREE.Group();
+  both.add(...pair);
+  layoutTrim(both, sheetLayout(PELAGIA), PELAGIA);
+  assert.notEqual(pair[1].geometry, shared);
+  for (const { geometry } of pair) {
+    const { position, uv } = geometry.attributes;
+    const corners = Array.from({ length: uv.count }, (_, i) => ({
+      at: [position.getX(i), position.getY(i), position.getZ(i)],
+      v: uv.getY(i),
+    }));
+    assert.ok(banded(corners, Z), 'a shared dome lost its script\'s word');
+  }
   // A spindle keeps the axis it stands on, and so does every orb of another navy's sheet.
   const orb = () => new THREE.SphereGeometry(1, 16, 16);
   assert.ok(banded(lay(orb(), [6, 28, 6]), Y));

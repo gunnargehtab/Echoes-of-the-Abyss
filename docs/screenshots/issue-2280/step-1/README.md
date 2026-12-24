@@ -25,12 +25,14 @@ The same cameras, water and light. What differs, each on purpose:
 - **A nose is ringed to its point, and a dome is banded all the way over.** The mock-up laid a
   blunt end flat, which showed as a patch with a hard edge round it. A dome's waves are as broad
   as its zones, where the frame's were teeth. Its zones follow one another the way the frame's do,
-  fore and aft, and athwart on the Bastion's dome. Four parts over 3 m across are the exception.
-  The Harvester's two cargo lobes and two mounds on the Spore Veil ran athwart in the frames, and
-  run here with the body they sit on.
+  fore and aft, and athwart on the Bastion's dome. Ten parts over 10 m across are the exception.
+  The Harvester's two cargo lobes, the Bower's four gill mounds, two of the Weaver's decoy pods
+  and two mounds on the Spore Veil ran athwart in the frames, and run here with the body they sit
+  on. So do some of the Bower's small mats.
 - **A leaf is let into its fin.** The mock-up laid it 3 cm over the plate, and from the camera a
   match opens on the two would have flickered.
-- **A deep swallow tail wears two leaves**, one a lobe, and the Sower's one runs down its keel.
+- **A swallow tail wears two leaves**, one a lobe, but for the Reed's and the Rootstock's. The
+  Sower's one leaf runs down its keel.
 - **Seven rings stand up to 0.2 m prouder, and one is gone.** They barely broke the skin, and in
   the pale that read as scratches. The Glider's foremost read so at any height: cut on five sides
   round a stem of thirteen, it showed one corner.
