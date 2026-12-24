@@ -98,8 +98,8 @@
  *   19.2 m across and its crown 6.2 m above the axis. Its fore end is a
  *   wall 12 m across behind the mill, which the housing stands 1.35 m
  *   into: a head behind a mill carries no prow (`nose: 0`). It comes out
- *   at 0.55 of its lip's height (`low`), so its fore edge is one clean
- *   line over the housing.
+ *   at 0.55 of its lip's height (`low`), so its fore edge goes in under
+ *   the housing, whose after edge is one clean line across it.
  * - **Four more plates**, `tergite_1..4`, black and violet by turns:
  *   10.5 m from fore end to lip on the keel, each coming out 1.8 m ahead
  *   of the lip before it, the lips at x = +3.1, −5.6, −14.3 and −23.0.
@@ -115,7 +115,7 @@
  *   gut on the keel line.
  * - **The cargo gut**, `cargo_gut`, black: one orb under the carapace,
  *   42.7 m long as cut from x = −24.4 to +18.2, 20.4 m across and 7.8 m
- *   deep, its centre 2.6 m under the plates' and 3.1 m astern of
+ *   deep, its centre 1.8 m under the plates' and 3.1 m astern of
  *   amidships. Three violet bands across it, `gut_band_a`, `_b` and `_c`,
  *   under the middles of plates 1, 2 and 3: 19.2, 21.2 and 19.8 m across,
  *   2.4, 2.4 and 2.2 m long and 1 m deep, each yawed its own way, their
@@ -162,8 +162,8 @@
  *   whose lip stands over it.
  * - **Four paddles**, `paddle_0..3`, black and violet by turns: plates
  *   4.63 m long, 2.4 m tall and 0.37 m thick, fanned about one point on
- *   the keel and rooted in the last tail plate, from x = −32.3 to the
- *   stern.
+ *   the keel, from x = −32.3 to the stern, a quarter of each and half
+ *   or more of its fore end inside the last tail plate.
  * - **Thirteen lamps**: THE LIGHT, below.
  * - **The work lamp**, under the mill: THE WORK LAMP, below.
  *
@@ -694,7 +694,7 @@ const TAILSHELL = directorate.lappedShell({
 directorate.lappedPlates(root, { violet, black, lip: horn }, TAILSHELL);
 const PADDLE = {
   size: [0.37, 2.4, 4.63],
-  y: -0.37,
+  y: 0.7,
   fan: [
     [0.09, -0.7],
     [0.03, -0.25],

@@ -109,8 +109,9 @@
  *   1.4 m at the root and 0.8 m at the tip, its axis 0.8 m under the
  *   rims, swept 0.45 rad forward, its root 3 m inside the flank at its
  *   own height. The tips are 18.6, 19.5, 19.8, 19.5, 18.7 and 17.6 m off
- *   the keel. Each meets its own plate and the buried fore end of the
- *   plate astern inside it, and nothing else (`contacts.mjs`).
+ *   the keel. Each meets its own plate and, but for the last pair, the
+ *   buried fore end of the plate astern inside it, and nothing else
+ *   (`contacts.mjs`).
  * - **Twelve darts, the torpedo hardpoints**, `dart_p0..6` and
  *   `dart_s0..4`, steel, each on a black socket, `_socket`: seven to port,
  *   two each on plates 2, 3 and 4 and one on plate 5, and five to
@@ -123,13 +124,12 @@
  *   shell with its nose forward and canted 0.1 rad outboard. Every one
  *   stands on its plate's open back, and none runs through a lip.
  * - **Sixteen dorsal spikes**, `dspike_p0..7` and `dspike_s0..7`, black and
- *   four-sided, a pair to a plate: the port one 2.4 m off the keel and
- *   5.4 m ahead of the plate's lip, the starboard 2.2 m off and 3.6 m
- *   ahead of it, leaned aft, but where a plate carries a mark, a dome or
- *   a gill, which is every plate but the head: there the pair is set by
- *   hand (`DSPIKE.ahead`), so that a spike stands 3.4 m or more along
- *   the hull from a light on its own side and off the line from a light
- *   to the camera at `low`. The port heights cycle 4.1, 5.2 and 6.4 m
+ *   four-sided, a pair to a plate, leaned aft: the port one 2.4 m off
+ *   the keel, the starboard 2.2 m. Every plate carries a mark, a dome or
+ *   a gill, so each pair is set along it by hand (`DSPIKE.ahead`): a
+ *   spike stands 3.4 m or more along the hull from a light on its own
+ *   side, or 2.8 m from the head's mark and 2.9 m from the tail's, and
+ *   off the line from a light to the camera at `low`. The port heights cycle 4.1, 5.2 and 6.4 m
  *   and the starboard 4.6, 5.9 and 3.4 m, the export's rule.
  * - **Nine whiskers in two ranks**, black five-sided spines 5.4 m long:
  *   `whisker_fwd_p0..3` on the head plate's port shoulder, 6.2 m off the
@@ -210,7 +210,7 @@
  *   their plates and their sizes. The domes and the gills stand in the
  *   after half of their plates, where the lip ahead does not hide them
  *   from `low`, the domes up to 2.4 m nearer the keel and the gills 2.2
- *   to 3.5 m nearer it. `dome_s2` is abreast of the after four whiskers,
+ *   to 3.1 m nearer it. `dome_s2` is abreast of the after three whiskers,
  *   inboard of them, where it was ahead of all five.
  * - **The crest** is 0.9 m shorter, about the middle it had: a lapped
  *   head carries its lip where the crest's after end stood. **The eyes**
@@ -295,8 +295,7 @@
  *   five joins by 0.5, 1.0, 1.5, 1.8 and 2.0 m in plan, bow to stern,
  *   never by the 3 m a run at one share of the beam jumped from a lip to
  *   a neck, which read as a saw.
- * - **What went**, as `node tools/hull-models/diff.mjs
- *   cruiser-directorate` lists it, thirty-three names: `body_core`; the
+ * - **What went** with the export's hull (#2075), thirty-three names: `body_core`; the
  *   eight box plates and their rims, `plate_rank_0..7` and
  *   `plate_rim_0..7`, whose place `tergite_0..7` and their lips took; `head_shield`; `ventral_keel`, which is `keel` now, the name the
  *   navy's builder gives it; `keel_spur_a` and `_b`; the three tail plates
