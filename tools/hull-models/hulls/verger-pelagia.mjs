@@ -37,7 +37,7 @@
  * them. Metre-true at 100 m along +X, the hull axis at y = 0: the body's
  * point is on the bow at +50 and the siphon's lip on the stern at −50,
  * 50.9 m across the vanes' margins and 22.7 m from the keel to the
- * amidships ring's crest. 32 parts, 6,672 triangles, six finishes:
+ * amidships ring's crest. 32 parts, 6,790 triangles, six finishes:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein`,
  * `bio_vein_unlit` and `bio_light`.
  *
@@ -62,9 +62,10 @@
  * - **"Ribbed": five growth rings** round it at x = +44, +37.5, +8, −26
  *   and −35: ridges let 0.03 to 0.29 m inside the skin at the beam, so
  *   the outline from above is the body's own, and pressed less than the
- *   body so they stand 0.10, 0.32, 0.81, 0.42 and 0.23 m over the back
- *   and 0.12, 0.36, 0.81, 0.41 and 0.25 m under the keel
- *   (`growthRings`).
+ *   body so they stand 0.21, 0.32, 0.81, 0.42 and 0.23 m over the back
+ *   and 0.22, 0.36, 0.81, 0.41 and 0.25 m under the keel (`growthRings`).
+ *   The one at the bow stood 0.10 m until #2280, when in bone what came
+ *   through the skin read as scratches.
  * - **"Domed": the listening dome forward**, `listening_dome`, a membrane
  *   lobe 12 m long and 10.8 m across sunk in the crown at x = +28, 0.9 m
  *   to starboard of the keel line, its pole 2.53 m over the back under
@@ -90,47 +91,47 @@
  *   inside the outline.
  * - **One pair of trim vanes at one station**, x = −14, abaft the bays
  *   (`finPair`, `leafFin`): each a paddle leaf on a narrow stalk, rooted
- *   1.2 m under the axis with its root corners 0.32 m and more inside
- *   the flank, dipped 0.06 rad, trailing aft. The starboard leaf runs
- *   23.1 m from root to tip, 13.2 m across its blade and 2.3 m across
- *   its stalk, to x = −33.5 and 26.3 m off the keel; the port one is the
- *   same leaf at 0.9 of it — 20.8 m, 11.9 m and 2.1 m, to x = −31.6 and
- *   24.6 m off the keel. Each carries a ridge midrib.
- * - **The single ducted drive, a siphon**: the pod's own tail drawn on
- *   to a mouth, on one curve. `siphon_duct` is a hollow lathe of chitin
- *   15 m long, pressed to the pod's own 0.7 and cut on its sixteen
- *   facets. It has the hull's outer line from x = −38 to the lip, 12 m,
- *   where the pod has it forward of that: the two share the ring of
- *   sixteen vertices at −38, and each goes under the other from it,
- *   5 cm at the first station and 20 cm at the second, the duct forward
- *   to its root at −35. So nothing leaves the pod at an angle. Along the
- *   beam the line's slope falls from 0.34 m a metre at x = −26 to 0.12
- *   at −47, never by more than 0.021 from one metre to the next (1.2°),
- *   and across the joint from 0.202 in the metre ahead of it to 0.190 in
- *   the metre abaft and 0.179 in the next; along the crown it falls from
- *   0.24 to 0.08, by 0.015 at most, and across the joint from 0.142 to
- *   0.133 and then 0.126. The line is one curve and so is the light on
- *   it. A lathe averages a ring's normals over the two bands that meet
- *   on it, and on the shared ring each part's second band was its own
- *   run under the other's skin, so on the beam the pod's leaned 12.5°
- *   aft and the duct's 9.7°, and a faint shading line showed at −38
- *   from abeam (#2028 review). `siphonDrive` now writes that ring's
- *   normals in both parts from the skin's own slope through the
- *   stations either side of it: 11.1° aft on the beam and 7.8° on the
- *   crown, the same in both, read off the built file's two parts in
- *   the world frame; no vertex moved, and the maps bake as they did
- *   (docs/screenshots/issue-2028/verger-seam-before-after.png).
- *   The beam falls at every station read: 13.2 m at
- *   x = −30, 10.0 m at −36, 9.1 m at −38, 7.7 m at −42, 6.6 m at −46,
- *   6.1 m at −48 and 5.8 m at −49.2, each metre from −27 to −48 and
- *   each 0.2 m from there aft, where the lip rolls over to 4.8 m across
- *   on the stern. `siphon_valve` is the mouth held shut, in
- *   `growth_ridge`, the muscle that works it: 4.9 m across and 3.3 m
+ *   1.2 m under the axis with its root corners 0.32 m and more inside the
+ *   flank, dipped 0.06 rad, trailing aft. The starboard leaf runs 23.1 m
+ *   from root to tip, 13.2 m across its blade and 2.3 m across its stalk,
+ *   to x = −33.5 and 26.3 m off the keel; the port one is the same leaf
+ *   at 0.9 of it — 20.8 m, 11.9 m and 2.1 m, to x = −31.6 and 24.6 m off
+ *   the keel. Each is a pale plate with a veined leaf let into its top
+ *   face (#2280).
+ * - **The single ducted drive, a siphon**: the pod's own tail drawn on to
+ *   a mouth, on one curve. `siphon_duct` is a hollow lathe of chitin 15 m
+ *   long, pressed to the pod's own 0.7 and cut on its sixteen facets. It
+ *   has the hull's outer line from x = −38 to the lip, 12 m, where the
+ *   pod has it forward of that: the two share the ring of sixteen
+ *   vertices at −38, and each goes under the other from it, 5 cm at the
+ *   first station and 20 cm at the second, the duct forward to its root
+ *   at −35. So nothing leaves the pod at an angle. Along the beam the
+ *   line's slope falls from 0.34 m a metre at x = −26 to 0.12 at −47,
+ *   never by more than 0.021 from one metre to the next (1.2°), and
+ *   across the joint from 0.202 in the metre ahead of it to 0.190 in the
+ *   metre abaft and 0.179 in the next; along the crown it falls from 0.24
+ *   to 0.08, by 0.015 at most, and across the joint from 0.142 to 0.133
+ *   and then 0.126. The line is one curve and so is the light on it. A
+ *   lathe averages a ring's normals over the two bands that meet on it,
+ *   and on the shared ring each part's second band was its own run under
+ *   the other's skin, so on the beam the pod's leaned 12.5° aft and the
+ *   duct's 9.7°, and a faint shading line showed at −38 from abeam (#2028
+ *   review). `siphonDrive` now writes that ring's normals in both parts
+ *   from the skin's own slope through the stations either side of it:
+ *   11.1° aft on the beam and 7.8° on the crown, the same in both, read
+ *   off the built file's two parts in the world frame; no vertex moved,
+ *   and the maps bake as they did
+ *   (docs/screenshots/issue-2028/verger-seam-before-after.png). The beam
+ *   falls at every station read: 13.2 m at x = −30, 10.0 m at −36, 9.1 m
+ *   at −38, 7.7 m at −42, 6.6 m at −46, 6.1 m at −48 and 5.8 m at −49.2,
+ *   each metre from −27 to −48 and each 0.2 m from there aft, where the
+ *   lip rolls over to 4.8 m across on the stern. `siphon_valve` is the
+ *   mouth held shut, in the duct's own chitin: 4.9 m across and 3.3 m
  *   tall with its rim in the duct's wall 1.1 m inside the lip, drawn
  *   1.5 m forward to a crease and back to a knot on the axis, closed
  *   there (`siphonDrive`). Nothing in the bore is flat, and nothing
- *   astern is membrane. No ring round the mouth: "WHAT THE BLOCK DID
- *   NOT SAY" gives why.
+ *   astern is membrane. No ring round the mouth: "WHAT THE BLOCK DID NOT
+ *   SAY" gives why.
  * - **Seven lights**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs verger-pelagia` read the
@@ -180,17 +181,18 @@
  *   falls, and closed its bore with a straight nozzle and a flat cap.
  *   Dark: nothing astern is lit.
  * - **No ring round the mouth, and the valve is the muscle.** #1438
- *   girdled the siphon with `siphon_ring`. On a tail that narrows all
- *   the way a ring cannot be both things asked of it: one that stands
- *   proud of the duct all the way round is wider than the tail just
- *   ahead of it, a pinch in the plan; one let in at the beam and proud
- *   of the back and keel alone, as the pod's five are, was two
- *   crescents on a duct this small, one over the crown and one under
- *   the keel with nothing round the beam. So it went. What says
- *   "muscle" at the mouth is the valve, clad in `growth_ridge` as the
- *   hatches' sphincter rings are, where it was `algae_membrane`: the
- *   navy's palest cladding was the brightest value at the hull's end
- *   from low astern, the lens this script took off the hatch doors.
+ *   girdled the siphon with `siphon_ring`. On a tail that narrows all the
+ *   way a ring cannot be both things asked of it: one that stands proud
+ *   of the duct all the way round is wider than the tail just ahead of
+ *   it, a pinch in the plan; one let in at the beam and proud of the back
+ *   and keel alone, as the pod's five are, was two crescents on a duct
+ *   this small, one over the crown and one under the keel with nothing
+ *   round the beam. So it went. What says "muscle" at the mouth is the
+ *   valve's pucker, and it is dark. #1438 had it in `algae_membrane`,
+ *   then the navy's palest cladding, the brightest value at the hull's
+ *   end from low astern and the lens this script took off the hatch
+ *   doors. #2028 put it in `growth_ridge`, and #2280 in chitin, since the
+ *   ridge is the pale now.
  * - **The dome is a membrane lobe with a lit bud** (#1438), off the keel
  *   line 0.9 m to starboard: the navy grows nothing on the line. Its
  *   light is the boss on its crown and never the dome.
@@ -207,11 +209,7 @@
  *   the law's pair at one station, starboard the larger by a ninth, the
  *   smaller drawn inside the larger's mirror image (`finPair`). Short and
  *   broad, for a hull that is all hold: under twice as long as wide,
- *   where the Drifter's are slim. A leaf that broad is no blade by the
- *   client's rule (packages/frontend/src/game/navySurface.ts
- *   `bladeFrame`): it reads 1.80 depths long under a line of 2.35, so on
- *   the High surface the membrane's rays stay square to the keel on
- *   these two, 54° off their midribs.
+ *   where the Drifter's are slim.
  * - **The amidships ring is at the beam, x = +8**: the one station where
  *   a ring girdles the pod between the hatches, 1.7 m clear of the port
  *   rim aft of it and 1.9 m of the starboard rim forward. It crosses the
@@ -244,21 +242,22 @@
  *   is 15 m long where it was 13.5 m and its lip 4.8 m across where it
  *   was 11.2 m.
  * - **What it cost, declared.** 32 parts where there were 37, the four
- *   lobes, the dorsal vane, the nozzle's pucker and the siphon's ring
- *   out and the two midribs in, and 6,672 triangles where there were
- *   4,414. The seven
+ *   lobes, the dorsal vane, the nozzle's pucker and the siphon's ring out
+ *   and the two midribs in, and 6,672 triangles where there were 4,414 (32
+ *   and 6,790 now, a leaf in each vane in its midrib's place). The seven
  *   lamps keep their names; the rims moved with their hatches, and
- *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind
- *   has no generated outline of this navy's. The baked map is 400 by
- *   204 px where it was 400 by 138, and the plan 2,134 m² where it was
- *   1,842 m². With the tail faired (the third cut), it is 1.1 m wider
- *   at x = −37 than the second cut's and wider from −31 to −48,
- *   `growth_ring_0` rides it at 10.0 m across where it was 9.5 m, and
- *   the keel's aft point is 0.05 m higher. The model is 22.7 m from keel to top where it was 22.4 m,
- *   and the mean of the rim wash term, 0.55 (1 − h)³, is 0.023 where it
- *   was 0.018. 0.18 of the plan is brighter than a linear luminance of
- *   0.1 on the baked albedo where 0.05 was, the two paddles being
- *   `algae_membrane`.
+ *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind has
+ *   no generated outline of this navy's. The baked map is 400 by 204 px
+ *   where it was 400 by 138, and the plan 2,134 m² where it was 1,842 m².
+ *   With the tail faired (the third cut), it is 1.1 m wider at x = −37 than
+ *   the second cut's and wider from −31 to −48, `growth_ring_0` rides it at
+ *   10.0 m across where it was 9.5 m, and the keel's aft point is 0.05 m
+ *   higher. The model is 22.7 m from keel to top where it was 22.4 m, and
+ *   the mean of the rim wash term, 0.55 (1 − h)³, is 0.023 where it was
+ *   0.018. 0.20 of the plan is brighter than a linear luminance of 0.1 on
+ *   the baked albedo since #2280, where it was 0.18 and 0.05 before that:
+ *   the rings, the paddles' rims and midribs, and the lips of the growth
+ *   zones.
  *
  * THE LIGHT. SIG 14 is the glow table's first band, and the block's "lit
  * low and cold at the hatch rims and at a boss on the dome's crown". The
@@ -267,14 +266,13 @@
  * 0.44 — and names none hidden or floating. The bake at E(14) = 1.22
  * reads a raw E of 6.04 and applies ×0.202, 12.9 times the ×1/64 floor.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs verger-pelagia`): 38
+ * CONTACTS (`node tools/hull-models/contacts.mjs verger-pelagia`): 36
  * pairs meet, every one a mount — 21 parts on the body, the duct among
  * them, on the ring the two share; the after ring round the siphon's
- * root, under the skin; the ring at −26 and the amidships ring across
- * the keel, and the amidships ring across the port bladder; each
- * hatch's rim on its ring and its door in its rim; the dome's ring and
- * boss on the dome; the siphon's valve in the duct; each vane's midrib
- * on its vane.
+ * root, under the skin; the ring at −26 and the amidships ring across the
+ * keel, and the amidships ring across the port bladder; each hatch's rim
+ * on its ring and its door in its rim; the dome's ring and boss on the
+ * dome; the siphon's valve in the duct; each vane's leaf on its plate.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `trim_vane_p`,
  * `hatch_p1_*`, `hatch_p3_*` and `ballast_bladder_p` are at −z.
@@ -367,6 +365,7 @@ const RING = { tube: 0.6, inset: 0.2 };
 pelagia.growthRings(root, ridge, {
   stations: [-35, -26, 8, 37.5, 44].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
   squash: SQUASH * 1.1,
+  stand: { least: 0.2, body: SQUASH, inset: RING.inset },
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.6 },
@@ -482,10 +481,10 @@ pelagia.ballastBladders(root, chitin, {
 
 // The single ducted drive, a siphon: the tail drawn on to a mouth, the
 // skin's own line from the joint to the lip, the lip rolled over, and the
-// mouth held shut by a valve of ridge, the muscle that works it.
+// mouth held shut by a valve in the skin's own chitin (the header).
 pelagia.siphonDrive(
   root,
-  { duct: chitin, valve: ridge },
+  { duct: chitin, valve: chitin },
   {
     skin: SKIN,
     join: JOIN,
@@ -526,7 +525,6 @@ pelagia.finPair(
     t: VANE.t,
     bevel: VANE.bevel,
     dip: 0.06,
-    midrib: { r: 0.32 },
     cut,
   }
 );
@@ -544,4 +542,4 @@ pelagia.lightBuds(root, mark, {
 
 // Built in metres from the start; this guards the length and centres it.
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'verger-pelagia.glb');
+await exportGlb(root, 'verger-pelagia.glb', { trim: pelagia.TRIM });

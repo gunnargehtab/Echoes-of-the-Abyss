@@ -17,15 +17,12 @@
  * the client's own `bakeTransform`, which keeps a mirrored part's faces
  * towards the eye (#1812). Each part keeps its name for a `--view` to frame.
  *
- * Two things follow the client since #1844. A surface whose pattern drew a
- * second image for a face that looks abeam has it loaded beside the first,
- * and a material whose surface names a blade has each part say whether it is
- * one, by the client's own `bladeFrames`, once it is baked. A third since
- * #2255: a material its navy gives a ground edge has each part carry its own
- * creases, by the client's `groundEdges`, whether or not it wears a surface.
+ * Two things follow the client besides. A surface whose pattern drew a second
+ * image for a face that looks abeam has it loaded beside the first (#1844). And
+ * a material its navy gives a ground edge has each part carry its own creases,
+ * by the client's `groundEdges`, whether or not it wears a surface (#2255).
  */
 import {
-  BufferAttribute,
   LinearFilter,
   LinearMipmapLinearFilter,
   NoColorSpace,
@@ -34,11 +31,7 @@ import {
 } from 'three';
 import { bakeTransform } from '../../packages/frontend/src/game/bakeTransform.ts';
 import { groundEdges, installGroundEdge } from '../../packages/frontend/src/game/groundEdge.ts';
-import {
-  NAVY_BLADE_ATTRIBUTE,
-  bladeFrames,
-  installNavySurface,
-} from '../../packages/frontend/src/game/navySurface.ts';
+import { installNavySurface } from '../../packages/frontend/src/game/navySurface.ts';
 import {
   NAVY_EDGES,
   NAVY_SURFACE_SCALES,
@@ -92,7 +85,6 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
   };
   const worn = [];
   const missing = [];
-  const blades = [];
   for (const material of materials) {
     const scale = scales[material.name];
     // A material that brings a normal map of its own keeps it, as in the game.
@@ -107,14 +99,6 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
     }
     if (!installNavySurface(material, { name, texture, abeam, scale }, 1)) continue;
     worn.push(material.name);
-    if (scale.blade === undefined) continue;
-    for (const mesh of flat) {
-      if (mesh.material !== material) continue;
-      const frames = bladeFrames(mesh.geometry, scale.blade);
-      mesh.geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, new BufferAttribute(frames, 4));
-      // The turn that changes nothing ends in a 1 and starts with three 0s.
-      if (frames[3] !== 1) blades.push(mesh.name);
-    }
   }
   const edged = [];
   for (const material of materials) {
@@ -125,5 +109,5 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
     for (const mesh of flat)
       if (mesh.material === material) mesh.geometry = groundEdges(mesh.geometry, edge);
   }
-  return { worn, missing, blades, edged };
+  return { worn, missing, edged };
 }

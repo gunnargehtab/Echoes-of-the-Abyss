@@ -161,4 +161,4 @@ wellheadFloods(root, light);
 const size = fitFootprint(root, L);
 if (Math.abs(Math.max(size.x, size.z) - DRAWN) > 1e-3)
   throw new Error(`${root.name}: drawn ${Math.max(size.x, size.z)}, DRAWN says ${DRAWN}`);
-await exportGlb(root, 'vent-tap-pelagia.glb');
+await exportGlb(root, 'vent-tap-pelagia.glb', { trim: pelagia.TRIM_YARD });

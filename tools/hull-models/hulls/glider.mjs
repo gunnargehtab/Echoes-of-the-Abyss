@@ -35,17 +35,19 @@
  * Metre-true at 55 m along +X, the hull axis at y = 0: the stem's point is
  * on the bow at +27.5 and the knuckle the tail hinges on is the stern at
  * −27.5, 36.7 m across the wings' margins and 5.0 m from the keel to the
- * folded tail's forward tip. 20 parts, 3,212 triangles, six materials:
+ * folded tail's forward tip. 23 parts, 3,588 triangles, six materials:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein` at 0.2,
  * `bio_vein_unlit` and `bio_light`.
  *
  * Every figure here was read off the built file on 3 December 2026, after
- * the last change to its geometry: a part's box from its vertices in the
- * model's frame; a depth inside the skin by a ray along z from the vertex
- * to the body; a height over a part, or into it, by rays up onto the one
- * and down onto the other; a leaf's run and widths in plan, square to the
- * line from its root to its tip; a blade's area as the sum of its
- * triangles that face straight up.
+ * the last change to its outline, and the counts and the two stem rings
+ * on 24 December, after #2280 let a leaf into each wing and the folded
+ * tail: a part's box from its vertices in the model's frame; a depth
+ * inside the skin by a ray along z from the vertex to the body; a height
+ * over a part, or into it, by rays up onto the one and down onto the
+ * other; a leaf's run and widths in plan, square to the line from its
+ * root to its tip; a blade's area as the sum of its triangles that face
+ * straight up.
  *
  * WHAT IT IS, from the bow:
  *
@@ -57,8 +59,10 @@
  *   the part was. Cut with a vertex on the crown (`podBody` `phase`).
  * - **Two growth rings** round it forward of the wings, at x = +23 and
  *   +18: ridges let 0.04 to 0.07 m inside the skin at the beam, standing
- *   0.06 and 0.15 m over the back and 0.05 and 0.20 m under the keel
- *   (`growthRings`). None aft: the tail lies along the after third.
+ *   0.24 m over the back, both, and 0.19 and 0.28 m under the keel
+ *   (`growthRings`): 0.06 and 0.15 m over it until #2280, when in bone
+ *   what came through the skin read as scratches. None aft: the tail lies
+ *   along the after third.
  * - **Two wings at one station**, x = +12, forward of amidships (`finPair`,
  *   `leafFin`): each a leaf on a narrow stalk, rooted on the axis with
  *   its root corners 0.21 m and more inside the flank, dipped 0.05 rad,
@@ -159,34 +163,35 @@
  *   plan. Three names moved with the builder: `wing_ring_s0..2` are
  *   `wing_s_ring_0..2` and `wing_vein_s` is `wing_s_vein`, and the port
  *   wing brings `wing_p`, `wing_p_ring_0..2` and `wing_p_vein`. No wing
- *   carries a midrib: the vein and the rings are this leaf's.
+ *   carries a midrib of its own: its leaf draws one (#2280).
  * - **What it cost, declared.** 20 parts where there were 16 and 3,212
- *   triangles where there were 1,754. Four lit parts where there were
- *   three, the port wing's vein being the fourth; `nav_bow` is at
- *   x = +20.4 where it was at +22, and `nav_wing` at x = −9.7 and 13.0 m
- *   off the keel where it was at −15.5 and 9.2 m, and both are buds
- *   where they were boxes. The generated outline had 12 vertices where it
- *   had 15, and has 13 since #2136 mirrored the tool's two sides. The
- *   baked map is 220 by 147 px where it was 220 by 99, and
+ *   triangles where there were 1,754 (23 and 3,588 now). Four lit parts
+ *   where there were three, the port wing's vein being the fourth;
+ *   `nav_bow` is at x = +20.4 where it was at +22, and `nav_wing` at
+ *   x = −9.7 and 13.0 m off the keel where it was at −15.5 and 9.2 m, and
+ *   both are buds where they were boxes. The generated outline had 12
+ *   vertices where it had 15, and has 13 since #2136 mirrored the tool's
+ *   two sides. The baked map is 220 by 147 px where it was 220 by 99, and
  *   the plan 730 m² where it was 612 m². The model is 5.0 m from keel to
  *   top where it was 5.4 m; the mean height on the baked map is 0.53
- *   where it was 0.63, two wings lying low where one did, and the mean
- *   of the rim wash term, 0.55 (1 − h)³, is 0.071 where it was 0.039.
- *   0.63 of the plan is brighter than a linear luminance of 0.1 on the
- *   baked albedo where 0.56 was: the wings are `algae_membrane`, the
- *   navy's one fin ink, and they are most of this plan. No band binds a
- *   plan's value; "nearly black" is the glow table's.
- * - **What moved on the body, declared.** The stem is 6.15 m across
- *   where it was 6.9 m, a profile 7.0 m across as cut, and 4.6 m deep
- *   where it was 5.2 m: a slimmer seed under two wings. Its two rings
- *   are tubes of 0.3 m where they were 0.6 m, `stem_ring_0` 2.2 m across
- *   where it was 3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on
- *   main they stood 0.03 to 0.13 m past the stem's beam, two collars in
- *   the outline at the bow, and here they are let in at the beam and
- *   stand 0.06 and 0.15 m over the back. `tail_knuckle` is 1.5 m across
- *   where it was 1.65 m, drawn to 0.9, and `tail_fluke` 3.65 m across
- *   where it was 5.5 m, so it lies inside the stem's outline from above
- *   where it stood 0.9 m past it either side.
+ *   where it was 0.63, two wings lying low where one did, and the mean of
+ *   the rim wash term, 0.55 (1 − h)³, is 0.071 where it was 0.039. 0.49
+ *   of the plan is brighter than a linear luminance of 0.1 on the baked
+ *   albedo since #2280, where it was 0.63 and 0.56 before that: the wings
+ *   are most of this plan, and each is a pale rim round a leaf whose
+ *   ground is dark. No band binds a plan's value; "nearly black" is the
+ *   glow table's.
+ * - **What moved on the body, declared.** The stem is 6.15 m across where
+ *   it was 6.9 m, a profile 7.0 m across as cut, and 4.6 m deep where it
+ *   was 5.2 m: a slimmer seed under two wings. Its two rings are tubes of
+ *   0.3 m where they were 0.6 m, `stem_ring_0` 2.2 m across where it was
+ *   3.35 m and `stem_ring_1` 4.0 m where it was 5.3 m: on main they stood
+ *   0.03 to 0.13 m past the stem's beam, two collars in the outline at
+ *   the bow, and here they are let in at the beam and stood 0.06 and
+ *   0.15 m over the back until #2280 raised them to 0.24. `tail_knuckle`
+ *   is 1.5 m across where it was 1.65 m, drawn to 0.9, and `tail_fluke`
+ *   3.65 m across where it was 5.5 m, so it lies inside the stem's
+ *   outline from above where it stood 0.9 m past it either side.
  * - **Where the keel lies on the sprite, declared.** The keel is on
  *   z = 0 in the file: the stem is 3.08 m either side of it. The bake
  *   centres a map on the model's box and not on its keel
@@ -290,6 +295,7 @@ pelagia.growthRings(root, ridge, {
   name: 'stem_ring',
   stations: [23, 18].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
   squash: SQUASH * 1.15,
+  stand: { least: 0.25, body: SQUASH, inset: RING.inset },
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.3 },
@@ -387,9 +393,9 @@ pelagia.lightBuds(root, light, {
   cut,
   buds: [
     ['nav_bow', 0.45, { at: [20.5, 2, 0], on: 'stem' }],
-    ['nav_wing', 0.45, { at: [-9.7, 1, 13], on: 'wing_s' }],
+    ['nav_wing', 0.45, { at: [-9.7, 1, 13], on: ['wing_s', 'wing_s_face'] }],
   ],
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'glider-pelagia.glb');
+await exportGlb(root, 'glider-pelagia.glb', { trim: pelagia.TRIM });

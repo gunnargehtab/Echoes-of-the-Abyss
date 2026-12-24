@@ -328,8 +328,6 @@ try {
       console.warn(`${m.id}: no sheet named ${t.missing.join(', ')}; left bare`);
     if (t.surface) {
       console.log(`${m.id}: ${m.surface} surface on ${t.surface.worn.join(', ') || 'no material'}`);
-      if (t.surface.blades.length > 0)
-        console.log(`${m.id}: ${t.surface.blades.length} blade(s): ${t.surface.blades.join(', ')}`);
       if (t.surface.edged.length > 0)
         console.log(`${m.id}: a ground edge on ${t.surface.edged.join(', ')}`);
       if (t.surface.missing.length > 0)

@@ -19,14 +19,14 @@
  * standing out of its flanks, two pectorals and two flukes as mirrored
  * swept plates and a dorsal blade — and the law's measure read no fin
  * standing clear of it and its nearest plan another navy's, the
- * Directorate's Abyssal Submersible. The block has not moved;
- * every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
- * lists them. Metre-true at 55 m along +X, the hull axis at y = 0: the
- * spinneret's point is on the bow at +27.5 and the flukes' two points on
- * the stern at −27.5, 27.6 m across the pectorals' margins and 9.1 m from
- * the keel to the tallest sac's bud. 21 parts, 3,098 triangles, five
- * materials: `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_light`
- * and `bio_vein`.
+ * Directorate's Abyssal Submersible. The block has not moved; every number
+ * below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them.
+ * Metre-true at 55 m along +X, the hull axis at y = 0: the spinneret's
+ * point is on the bow at +27.5 and the flukes' two points on the stern at
+ * −27.5, 27.6 m across the pectorals' margins and 9.1 m from the keel to
+ * the tallest sac's bud. 23 parts, 3,188 triangles, five materials:
+ * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_light` and
+ * `bio_vein`.
  *
  * Every figure here was read off the built file on 3 December 2026, after
  * the last change to its geometry: a part's box from its vertices in the
@@ -49,8 +49,9 @@
  * - **Three growth rings** round it at x = +14.5, −6.5 and −15.5: ridges
  *   let 0.05 to 0.18 m inside the skin at the beam, so the outline from
  *   above is the body's own, and pressed less than the body so they stand
- *   0.14, 0.25 and 0.06 m over the back and as much under the keel
- *   (`growthRings`).
+ *   0.27, 0.28 and 0.25 m over the back at the most and as much under the
+ *   keel (`growthRings`): 0.14, 0.25 and 0.06 m until #2280, when in bone
+ *   what came through the skin read as scratches.
  * - **The four mine sacs**, on the shoulders of the swell (`mineSacs`):
  *   membrane bladders of 2.4, 2.0, 2.1 and 2.5 m, two a side and no two
  *   opposite — at x = +0.5 and +6.5 to starboard, −1.5 and +4.5 to port —
@@ -64,8 +65,8 @@
  *   aft past the sacs. The starboard leaf runs 17.8 m from root to tip,
  *   5.2 m across its blade and 1.3 m across its stalk, to x = −2.5 and
  *   14.4 m off the keel; the port one is the same leaf at 0.9 of it —
- *   16.1 m, 4.7 m and 1.1 m, to x = −1.1 and 13.2 m off the keel. Each
- *   carries a ridge midrib.
+ *   16.1 m, 4.7 m and 1.1 m, to x = −1.1 and 13.2 m off the keel. Each is
+ *   a pale plate with a veined leaf let into its top face (#2280).
  * - **The tail flukes**, `tail_flukes`: one plate lying flat, rooted
  *   1.25 m across at x = −21.2 with its root corners 0.17 m inside the
  *   tail, forked to two flukes 11.0 m across at their points on the
@@ -101,16 +102,16 @@
  *   stays the hull's argument: four bladders, each its own size, none
  *   opposite another. `mineSacs` refuses a matched pair.
  * - **The sacs are smaller, and the payload is out of the plan.** They
- *   are 4.0 to 4.8 m across where the export's were 5.0 to 6.0 m, 0.46
- *   of the volume by their boxes, because four of the export's size do
- *   not fit on a back 12 m across; and where the export's stood to 8.5
- *   and 8.7 m off the keel on a pod 7.5 m to the side, a metre of sac in
- *   the outline, these stop 0.7 m inside it. So from above the
- *   mine-layer's load is relief and value on the back, four pale
- *   bladders on dark chitin, and no part of the outline. What carries
- *   the kind in plan at the conn's floor of half a pixel a metre is the
- *   swell, 12 m across forward of amidships on a tail 3.8 m across, and
- *   the fork astern, 11 m across.
+ *   are 4.0 to 4.8 m across where the export's were 5.0 to 6.0 m, 0.46 of
+ *   the volume by their boxes, because four of the export's size do not
+ *   fit on a back 12 m across; and where the export's stood to 8.5 and
+ *   8.7 m off the keel on a pod 7.5 m to the side, a metre of sac in the
+ *   outline, these stop 0.7 m inside it. So from above the mine-layer's
+ *   load is relief and value on the back, four bladders a step lighter
+ *   than the chitin, each under a pale bud, and no part of the outline.
+ *   What carries the kind in plan at the conn's floor of half a pixel a
+ *   metre is the swell, 12 m across forward of amidships on a tail 3.8 m
+ *   across, and the fork astern, 11 m across.
  * - **The spinneret is long**: a quarter of the length, 9 m of it ahead of
  *   the body. It is 1.6 m across, under the 3 % of the length at which the
  *   waist measure strips a part as it strips a stalk. Close in a player
@@ -128,23 +129,25 @@
  *   `fluke_p` and `fluke_s`.
  * - **What it cost, declared.** 21 parts as before, the two midribs and
  *   the one fluke in, the two flukes and the blade out, and 3,098
- *   triangles where there were 1,110. The three lamps keep their names
- *   and all moved, each given here as metres abaft the bow: `nav_bow` is
- *   on the back at 14.7 m (x = +12.8), abaft the forward ring, where it
- *   was at the spinneret's root at 8.0 m; `nav_dorsal` on the back abaft
- *   the swell at 38.5 m (x = −11) where it was on the blade at 37.6 m;
- *   `dorsal_vein` runs from 16.8 to 32.2 m where it ran from 17.0 to
- *   29.5 m. The generated outline keeps its 20 vertices. The file is
- *   true to the metre now, bow at +27.5, where the export's box sat
- *   2.9 m forward of its origin. The baked map is 220 by 111 px where it
- *   was 220 by 86, and the plan 412 m² where it was 523 m². The model is
- *   9.1 m from keel to top where it was 13.1 m, the blade having been
- *   its top, so the sprite's relief is spread over a shorter range
- *   (packages/frontend/src/game/bake.ts); the mean of the rim wash term,
- *   0.55 (1 − h)³, is 0.058 where it was 0.043, the pectorals lying low.
- *   0.38 of the plan is brighter than a linear luminance of 0.1 on the
- *   baked albedo where 0.25 was, the pectorals and the flukes being
- *   `algae_membrane`.
+ *   triangles where there were 1,110 (23 and 3,188 now, a leaf in each
+ *   pectoral and in each lobe of the fluke in the midribs' place). The
+ *   three lamps keep their names and all moved, each given here as metres
+ *   abaft the bow: `nav_bow` is on the back at 14.7 m (x = +12.8), abaft
+ *   the forward ring, where it was at the spinneret's root at 8.0 m;
+ *   `nav_dorsal` on the back abaft the swell at 38.5 m (x = −11) where it
+ *   was on the blade at 37.6 m; `dorsal_vein` runs from 16.8 to 32.2 m
+ *   where it ran from 17.0 to 29.5 m. The generated outline keeps its 20
+ *   vertices. The file is true to the metre now, bow at +27.5, where the
+ *   export's box sat 2.9 m forward of its origin. The baked map is 220 by
+ *   111 px where it was 220 by 86, and the plan 412 m² where it was
+ *   523 m². The model is 9.1 m from keel to top where it was 13.1 m, the
+ *   blade having been its top, so the sprite's relief is spread over a
+ *   shorter range (packages/frontend/src/game/bake.ts); the mean of the
+ *   rim wash term, 0.55 (1 − h)³, is 0.058 where it was 0.043, the
+ *   pectorals lying low. 0.41 of the plan is brighter than a linear
+ *   luminance of 0.1 on the baked albedo since #2280, where it was 0.38
+ *   and 0.25 before that: the rims and the midribs of the pectorals and
+ *   the fluke, the sacs' buds, and the lips of the growth zones.
  *
  * THE LIGHT. SIG 8 is the glow table's first band, "nearly black,
  * navigation marks only": two buds of `bio_light`, 0.5 m of radius, each
@@ -220,6 +223,7 @@ const RING = { tube: 0.35, inset: 0.12 };
 pelagia.growthRings(root, ridge, {
   stations: [14.5, -6.5, -15.5].map((x) => [x, rAt(x) - RING.tube - RING.inset]),
   squash: SQUASH * 1.12,
+  stand: { least: 0.25, body: SQUASH, inset: RING.inset },
   tube: RING.tube,
   wobble: 0.05,
   ring: { rise: 0.35 },
@@ -258,24 +262,27 @@ pelagia.finPair(
     t: FIN.t,
     bevel: FIN.bevel,
     dip: 0.08,
-    midrib: { r: 0.2 },
     cut,
   }
 );
 
 // "Tail flukes": one plate lying flat off the tail, forked to two flukes.
-pelagia.tailFluke(root, membrane, {
-  name: 'tail_flukes',
-  at: -21.3,
-  tip: STERN,
-  cleft: -23.5,
-  span: 11,
-  stock: 1.4,
-  lead: 0.3,
-  trail: -0.25,
-  t: 0.3,
-  bevel: 0.12,
-});
+pelagia.tailFluke(
+  root,
+  { membrane, ridge },
+  {
+    name: 'tail_flukes',
+    at: -21.3,
+    tip: STERN,
+    cleft: -23.5,
+    span: 11,
+    stock: 1.4,
+    lead: 0.3,
+    trail: -0.25,
+    t: 0.3,
+    bevel: 0.12,
+  }
+);
 
 // "A spinneret at the bow": a ridge needle drawn out ahead of the spindle,
 // its base inside the nose.
@@ -301,4 +308,4 @@ pelagia.sweptVein(root, vein, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'spinner-pelagia.glb');
+await exportGlb(root, 'spinner-pelagia.glb', { trim: pelagia.TRIM });

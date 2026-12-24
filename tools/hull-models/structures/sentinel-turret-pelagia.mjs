@@ -77,11 +77,11 @@
  * 0.525 of a turn and sixteen down, where it was nineteen and twenty; the
  * quills six, where they were four; the barrel's root and mid sixteen and
  * its tip thirteen at 3–6.9 m, where they were seven, seven and six; the
- * iris and the three ribs sixteen on five, where they were eight and nine on
- * four; the pip and the three nav marks five round, where they were five by
- * eight; the five root grips and the ammo pod sixteen round on caps of
- * eight, where they were six and seven on three; the feed pipe ten, where it
- * was six; the flange fourteen on five, where it was nine on four. The
+ * iris and the three ribs sixteen on five, where they were eight and nine
+ * on four; the pip and the three nav marks five round, where they were five
+ * by eight; the five root grips and the ammo pod sixteen round on caps of
+ * eight, where they were six and seven on three; the feed pipe ten, where
+ * it was six; the flange fourteen on five, where it was nine on four. The
  * capsules' leaned boxes grew with their counts, so `DRAWN` is 8.0286 where
  * the file measured 7.9848 and the whole model sits 0.55 % smaller in its
  * 120 m, recentred 0.38 m along its length. 28 parts and 1,675 triangles
@@ -89,6 +89,13 @@
  * band: the file's nine-sided rings had their flats inside a seven-sided
  * frustum's vertices, and both round now, the rings' inner flats stand
  * 0.25–0.41 m off it.
+ *
+ * FINISH (#2280). The barrel's three recoil ribs were the body's own skin
+ * and are ridge now: the pale is what sets the level the rest of a model
+ * draws at (packages/frontend/src/game/claddingInk.ts), and this was the
+ * one Commune model that carried none. The mound's ring stays algae. 94 %
+ * of its arc is buried in the mound, as the file had it, and in the pale
+ * what stands out read as two scratches.
  */
 import { THREE, drawn, eulerXYZ, metreTrue, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -119,6 +126,7 @@ const LAID = Math.PI / 2 - 0.13;
 const body = pelagia.ink.deepChlorophyll();
 const steel = pelagia.ink.grownSteel();
 const algae = pelagia.ink.algaeHull();
+const pale = pelagia.ink.growthRidge();
 const bio = pelagia.ink.bioLight(0.9533138767058983);
 
 const root = new THREE.Group();
@@ -184,10 +192,10 @@ const head = pelagia.grownHead(
 
 // The gun as a limb, in a frame of its own off the head — yawed 0.35 and
 // pitched 0.9 — three joints swelling toward the root, the iris and the one
-// lit bud at the muzzle, and three ribs banding the root in the cowl's ink.
+// lit bud at the muzzle, and three pale ribs banding the root.
 pelagia.grownBarrel(
   head,
-  { rootMat: steel, mid: algae, tip: steel, iris: body, rib: body, pip: bio },
+  { rootMat: steel, mid: algae, tip: steel, iris: body, rib: pale, pip: bio },
   {
     ...drawn([0.55, 0.15, 0.45], eulerXYZ([0.9, 0.35, 0], 'YXZ')),
     cut,
@@ -272,4 +280,4 @@ pelagia.magazine(
 );
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'sentinel-turret-pelagia.glb');
+await exportGlb(root, 'sentinel-turret-pelagia.glb', { trim: pelagia.TRIM_YARD });

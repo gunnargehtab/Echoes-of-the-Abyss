@@ -124,34 +124,34 @@
  *   Weaver's, the Glider's and the Drifter's — and nothing else on the
  *   hull is lit: the sac, the head and the hood carry no lamp, the vein
  *   is clad.
- * - **One pair of vanes at one station, starboard the larger.** "Leaf
- *   trim vanes forward" was two vanes that were not a pair until #2067,
- *   rooted along their chords under the waist at x 17 and 16, and the
- *   silhouette law's measure read the body's outline between them and the
- *   waist as a notch (docs/factions.md, "The Commune": "paired fins sit at
- *   one station, one a side, and one of the pair is the larger"). They are
+ * - **One pair of vanes at one station, starboard the larger.** "Leaf trim
+ *   vanes forward" was two vanes that were not a pair until #2067, rooted
+ *   along their chords under the waist at x 17 and 16, and the silhouette
+ *   law's measure read the body's outline between them and the waist as a
+ *   notch (docs/factions.md, "The Commune": "paired fins sit at one
+ *   station, one a side, and one of the pair is the larger"). They are
  *   `finPair` leaves now, as the Drifter's vanes are: both rooted at x 18,
  *   between the two forward rings, at y −1 and z ±4.3, which is 1.2 m
  *   inside the pod's 5.5 m of radius there, each a leaf on a stalk, dipped
- *   0.1 rad and trailing aft, with a ridge midrib. The script refuses the
- *   pair unless every vertex of each plate's two root corners lies 0.2 m
- *   or more under the pod's flats (`leafFin` `rooted`); as built the least
- *   is 0.53 to starboard and 0.61 to port in that check's own measure,
- *   which divides y by the pod's squash and so reads a little over the
- *   radial depth in metres. From above, measured from
- *   the pod's outline at the root station (z ±5.5) to the tip: the
- *   starboard vane runs 8.9 m, its tip 7.2 m aft and 5.3 m outboard at
- *   (10.8, 10.8), and is 3.9 m across at its fullest; the port vane is the
- *   same leaf at 0.74 of it about its root, 6.4 m to a tip 5.3 m aft and
- *   3.6 m outboard at (12.7, −9.1), and 2.8 m across. Each leaf bows
- *   outboard of its tip, so the plates' boxes end at z +11.39 and −9.52.
- *   Open water stands between each vane and the hull from x 16.5 aft, cut
- *   every half metre of station against every other part: 0.3 to 0.9 m
- *   wide from x 16.5 to 14.5 and 3.95 m at x 11 to starboard, 0.1 to
- *   0.9 m from 16.5 to 14.5 and 2.2 m at x 13 to port. At x 17 and forward of it
- *   the stalk and the blade's root lie over the pod. Neither meets a ring:
- *   the ring at x 20 ends at 19.13 and the plates at 18.64 and 18.48, and
- *   the vanes pass 1.1 m and more outboard of the ring at x 13.
+ *   0.1 rad and trailing aft, a pale plate with a veined leaf let into its
+ *   top face (#2280). The script refuses the pair unless every vertex of
+ *   each plate's two root corners lies 0.2 m or more under the pod's flats
+ *   (`leafFin` `rooted`); as built the least is 0.53 to starboard and 0.61
+ *   to port in that check's own measure, which divides y by the pod's
+ *   squash and so reads a little over the radial depth in metres. From
+ *   above, measured from the pod's outline at the root station (z ±5.5) to
+ *   the tip: the starboard vane runs 8.9 m, its tip 7.2 m aft and 5.3 m
+ *   outboard at (10.8, 10.8), and is 3.9 m across at its fullest; the port
+ *   vane is the same leaf at 0.74 of it about its root, 6.4 m to a tip
+ *   5.3 m aft and 3.6 m outboard at (12.7, −9.1), and 2.8 m across. Each
+ *   leaf bows outboard of its tip, so the plates' boxes end at z +11.39 and
+ *   −9.52. Open water stands between each vane and the hull from x 16.5
+ *   aft, cut every half metre of station against every other part: 0.3 to
+ *   0.9 m wide from x 16.5 to 14.5 and 3.95 m at x 11 to starboard, 0.1 to
+ *   0.9 m from 16.5 to 14.5 and 2.2 m at x 13 to port. At x 17 and forward
+ *   of it the stalk and the blade's root lie over the pod. Neither meets a
+ *   ring: the ring at x 20 ends at 19.13 and the plates at 18.64 and 18.48,
+ *   and the vanes pass 1.1 m and more outboard of the ring at x 13.
  * - **Four rings, none over the sac.** At x 20, 13, −9 and −17, each a
  *   0.75 m ridge cresting 0.5 m proud of the skin and leaned its own way:
  *   the forward pair either side of the bow mark and of the vanes' root
@@ -176,7 +176,7 @@
  * ×64 ceiling, with no lamp but the two marks. Before #2067 the same bake
  * read raw E 1.10 at ×0.835 over 13,176 px: the lamps are untouched, the
  * plan is 2.7 % larger, and the map is centred on a wider box, so the two
- * marks land elsewhere on the pixel grid. 22 parts, 2,658 triangles; by
+ * marks land elsewhere on the pixel grid. 23 parts, 2,734 triangles; by
  * its vertices the model spans x ±40, y −4.90..8.37 and z −9.52..11.39.
  * The pod is 13.6 m across; the 20.9 m beam is the two vanes' outer
  * margins, and the 13.3 m of height is the hood over the head against the
@@ -186,17 +186,18 @@
  * FACETS (#919). The Commune's rule is one facet edge of 1.5 m
  * (docs/asset-prompts-3d.md Block 2c; pelagia.mjs `cut`), asked in metres,
  * and the pass re-cut what was off it: the pod to sixteen at 6.7 m of
- * radius, where it was fourteen, and its four rings to sixteen at 4.9–6.7
- * m, where they were fourteen; the two husk lobes to ten at 2.3–2.4 m,
- * where they were twelve; on the arm, the root and elbow knuckles to five
- * by three, where they were ten by six, both stems to five, where they
- * were seven, the head to seven by four at 1.7 m, where it was twelve by
- * six, and the hood over it to four by two — the rule's share of its 198°
- * and 108°, under three's floor of three round and two down, so the floor
- * — where it was twelve by six. The spore sac was sixteen by eight and
- * stays so; the vein stays five, the floor. 20 parts and 2,468 triangles
- * became 20 and 2,114; #2067's two leaves and their two midribs make it 22
- * and 2,658.
+ * radius, where it was fourteen, and its four rings to sixteen at
+ * 4.9–6.7 m, where they were fourteen; the two husk lobes to ten at
+ * 2.3–2.4 m, where they were twelve; on the arm, the root and elbow
+ * knuckles to five by three, where they were ten by six, both stems to
+ * five, where they were seven, the head to seven by four at 1.7 m, where
+ * it was twelve by six, and the hood over it to four by two — the rule's
+ * share of its 198° and 108°, under three's floor of three round and two
+ * down, so the floor — where it was twelve by six. The spore sac was
+ * sixteen by eight and stays so; the vein stays five, the floor. 20 parts
+ * and 2,468 triangles became 20 and 2,114; #2067's two vanes and their two
+ * midribs made it 22 and 2,658, and with a leaf let into each vane and the
+ * fluke in the midribs' place (#2280) it is 23 and 2,734.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs blight` read the baked
  * map on 11 December 2026: mirror 0.93; no waist, where the two unpaired
@@ -384,7 +385,6 @@ pelagia.finPair(
     t: VANE.t,
     bevel: VANE.bevel,
     dip: 0.1,
-    midrib: { r: 0.16 },
     rooted: { inside: underSkin, by: 0.2 },
     cut,
   }
@@ -392,27 +392,31 @@ pelagia.finPair(
 
 // The muscle-drive fluke, one paddle off the peduncle, its port lobe the shorter.
 const BEVEL = 0.2;
-pelagia.driveFluke(root, membrane, {
-  y: 0,
-  t: 0.4,
-  bevel: BEVEL,
-  outline: [
-    [-30, 1.2],
-    [-31.6, 2.6],
-    [-33.4, 4.3],
-    [-35.5, 5.4],
-    [-37.6, 5.4],
-    [-39.1, 3.8],
-    [STERN + BEVEL, 1.8],
-    [STERN + BEVEL, -1.4],
-    [-39.0, -3.3],
-    [-37.2, -4.8],
-    [-35.2, -4.9],
-    [-33.4, -4.0],
-    [-31.6, -2.4],
-    [-30, -1.0],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    y: 0,
+    t: 0.4,
+    bevel: BEVEL,
+    outline: [
+      [-30, 1.2],
+      [-31.6, 2.6],
+      [-33.4, 4.3],
+      [-35.5, 5.4],
+      [-37.6, 5.4],
+      [-39.1, 3.8],
+      [STERN + BEVEL, 1.8],
+      [STERN + BEVEL, -1.4],
+      [-39.0, -3.3],
+      [-37.2, -4.8],
+      [-35.2, -4.9],
+      [-33.4, -4.0],
+      [-31.6, -2.4],
+      [-30, -1.0],
+    ],
+  }
+);
 
 // The seeding arm, standing in the cleft and presented.
 pelagia.seedingArm(
@@ -475,4 +479,4 @@ pelagia.navMarks(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'blight-pelagia.glb');
+await exportGlb(root, 'blight-pelagia.glb', { trim: pelagia.TRIM });

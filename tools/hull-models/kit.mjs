@@ -1772,6 +1772,7 @@ export async function exportGlb(root, filename, { occlusion = null, trim = null 
       `  light: ${light.lit.length} lit parts, ${light.totalM2} m² facing up` +
       (laid
         ? `\n  trim: ${trim.name} on uv0, ${laid.flat} faces flat and ${laid.round} unrolled, ` +
+          (laid.own ? `${laid.own} laid by the script, ` : '') +
           `${[...laid.bands].map(([rows, n]) => `${n} at ${rows}`).join(', ')} strakes, ` +
           `${laid.split} vertices split, a wrap every ${sheetLayout(trim).wrapM} m, ` +
           `${laid.materials.size} materials tagged`

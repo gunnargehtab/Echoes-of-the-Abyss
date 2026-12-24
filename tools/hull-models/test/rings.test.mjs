@@ -107,6 +107,24 @@ test("a ring's face keeps the band's normals, hard at each shoulder and smooth a
   });
 });
 
+test('a ring told to stand clear of its body does near an end, and the outline is the same', () => {
+  // A ring stands over a back by a share of the body's girth, so the small one here would
+  // stand 0.14 m, which the skin's facets come through (#2280). The others stand clear already.
+  const stand = { least: 0.25, body: 0.62, inset: 0.15 };
+  const reach = ({ parts }, k) =>
+    parts.map(({ positions }) => Math.max(...positions.filter((_, i) => i % 3 === k)));
+  const level = { ...OPTS, wobble: 0 };
+  const [was, now] = [rings(level), rings({ ...level, stand })];
+  assert.deepEqual(reach(now, 2), reach(was, 2), 'a ring moved at the beam');
+  const crowns = OPTS.stations.map(([, r]) => r + OPTS.tube);
+  reach(now, 1).forEach((top, i) => {
+    const over = top - stand.body * (crowns[i] + stand.inset);
+    assert.ok(over > stand.least - 1e-6, `ring ${i} stands ${over.toFixed(3)} m`);
+    if (i > 0) assert.ok(Math.abs(top - crowns[i] * OPTS.squash) < 1e-6, `ring ${i} was raised`);
+  });
+  assert.ok(now.parts.every((part) => isClosed(part) && !windingFault(part)));
+});
+
 test('no committed model carries an open growth ring', () => {
   const open = [];
   for (const file of readdirSync(MODELS).filter((f) => f.endsWith('.glb')))

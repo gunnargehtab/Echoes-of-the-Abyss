@@ -20,15 +20,14 @@
  * four lit veins, with a keel lobe, a jaw pouch, four crests, two masts,
  * three launchers rolled out from the flanks, five membranes and a
  * peduncle — and the law's measure read its mirror at 0.849 under a band
- * of 0.85 and its nearest plan as the Directorate's Harvester.
- * Every number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY"
- * lists them. Metre-true at 130 m along +X, the hull axis at y = 0: the
- * leaf's nose is on the bow at +65 and the tail whip's point on the stern
- * at −65, 79.1 m across the fins' margins, 16.2 m from the keel to the
- * crown, 18.3 m to the top of the launchers' sheaths on it, 18.8 m to the
- * top of their seeds and 24.8 m to the lit tip of the main mast. 52 parts,
- * 12,312 triangles, seven materials: `chitin_hull`, `growth_ridge`,
- * `spore_pod`,
+ * of 0.85 and its nearest plan as the Directorate's Harvester. Every
+ * number below is a shape decision, and "WHAT THE BLOCK DID NOT SAY" lists
+ * them. Metre-true at 130 m along +X, the hull axis at y = 0: the leaf's
+ * nose is on the bow at +65 and the tail whip's point on the stern at −65,
+ * 79.1 m across the fins' margins, 16.2 m from the keel to the crown,
+ * 18.3 m to the top of the launchers' sheaths on it, 18.8 m to the top of
+ * their seeds and 24.8 m to the lit tip of the main mast. 52 parts, 12,244
+ * triangles, seven materials: `chitin_hull`, `growth_ridge`, `spore_pod`,
  * `algae_membrane`, `sensor_frill_lit` at its 0.9, and `bio_light` twice,
  * at the 1.6 and 1.5 the export burned its buds and its veins at.
  *
@@ -46,14 +45,14 @@
  *   point at both ends.
  * - **Three growth layers on its back**, `mantle_1..3`: the same leaf
  *   drawn at 0.89, 0.73 and 0.58 of its size with its nose at x = +59.5,
- *   +51 and +43, ridge and chitin turn about (`mantle`, `leafOn`). Each is
- *   sized so that its two tips stand at one height on the keel line of
+ *   +51 and +43, membrane and chitin turn about (`mantle`, `leafOn`). Each
+ *   is sized so that its two tips stand at one height on the keel line of
  *   the layer under it and sunk 0.1 m below that, so it rises out of the
  *   back in a pointed leaf at the bow and at the stern alike. From above
  *   they are 95.4, 77.9 and 61.7 m long and 35.7, 29.1 and 23 m across,
- *   wholly inside the outline, and each stands 0.9, 1.3 and 1.2 m over
- *   the one under it at the most: the "large layered hull" is three steps
- *   in value and height, and none in the plan.
+ *   wholly inside the outline, and each stands 0.9, 1.3 and 1.2 m over the
+ *   one under it at the most: the "large layered hull" is three steps in
+ *   value and height, and none in the plan.
  * - **Three lit veins**, `vein_ring_1..3`: a tube of 0.32 m swept round
  *   the closed curve where each layer rises out of the one under it, its
  *   centre 0.1 m over that crossing — 95 m long and 34 m across, 78 m and
@@ -73,7 +72,8 @@
  *   42.1 m from root to tip, 13 m across its blade and 2.8 m across its
  *   stalk, and reaches 40.6 m off the keel; the port one is the same leaf
  *   at 0.9 of it — 37.9 m, 11.7 m and 2.5 m, to 38.4 m off the keel and
- *   x = −26.2. Each carries a ridge midrib.
+ *   x = −26.2. Each is a pale plate with a veined leaf let into its top
+ *   face (#2280).
  * - **The three torpedo hardpoints on the crown**, seed launchers in the
  *   export's count and seeds (`seedLauncher`), all inside the innermost
  *   vein: `launcher_port_fwd` at x = +22 with five seeds, its sheath
@@ -276,12 +276,12 @@ const hullBack = (x, z) =>
 pelagia.podBody(root, chitin, { name: 'hull', profile: LEAF, squash: SQUASH, cut });
 
 // "Large layered hull": three growth layers, each the body's own leaf drawn
-// smaller and further forward, ridge and chitin turn about, each with a
+// smaller and further forward, membrane and chitin turn about, each with a
 // lit vein round the curve where it rises out of the layer under it.
 const LAYERS = [
-  { bow: 59.5, squash: 0.31, skin: ridge },
+  { bow: 59.5, squash: 0.31, skin: membrane },
   { bow: 51, squash: 0.31, skin: chitin },
-  { bow: 43, squash: 0.32, skin: ridge },
+  { bow: 43, squash: 0.32, skin: membrane },
 ];
 let back = hullBack;
 let aft = TAIL + 6;
@@ -324,7 +324,6 @@ pelagia.finPair(
     t: FIN.t,
     bevel: FIN.bevel,
     dip: 0.06,
-    midrib: { r: 0.4 },
     cut,
   }
 );
@@ -399,7 +398,7 @@ const launcher = (name, x, z, length, seeds, roll) => {
   const pitch = Math.atan((back(x + 3, z) - back(x - 3, z)) / 6);
   return pelagia.seedLauncher(
     root,
-    { sheath: ridge, seed: spore },
+    { sheath: membrane, seed: spore },
     { name, length, seeds, cut, at: [x, back(x, z) + 0.04 * length, z], rot: [roll, 0, pitch] }
   );
 };
@@ -427,4 +426,4 @@ pelagia.lightBuds(root, light, {
   ],
 });
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'cruiser-pelagia.glb');
+await exportGlb(root, 'cruiser-pelagia.glb', { trim: pelagia.TRIM });

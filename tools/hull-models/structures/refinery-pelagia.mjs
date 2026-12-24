@@ -49,8 +49,8 @@
  * - Three of the six anchors and the third silo's vein the file writes in
  *   three's (±π, b, c − π) form of the XYZ Euler, written here as the plain
  *   (0, π − b, c) of the same matrix.
- * - The six materials are the navy's `ink`: the Bastion's five with
- *   `bio_light` at 2.6 (`biolight_green` until #891; `spore_pale` is
+ * - The six materials are the navy's `ink`: the Bastion's but its ridge,
+ *   with `bio_light` at 2.6 (`biolight_green` until #891; `spore_pale` is
  *   `spore_pod` since then, the same value), and `floodlight_pale`, the
  *   spore token on a #3A3F1E base at 3.2587.
  * - `crusher_maw` (#894): the export stood the lit slab on the house's
@@ -507,4 +507,4 @@ pelagia.rootButtresses(root, [algae, chitin], {
 floodMasts(root, { steel, lamp: flood }, { mast: { radii: [0.1, 0.14], facets: cut.round(0.14) } });
 
 metreTrue(root, L, { drawn: DRAWN, datum: DATUM });
-await exportGlb(root, 'refinery-pelagia.glb');
+await exportGlb(root, 'refinery-pelagia.glb', { trim: pelagia.TRIM_YARD });

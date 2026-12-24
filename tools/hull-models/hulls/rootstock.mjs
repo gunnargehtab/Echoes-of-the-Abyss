@@ -120,7 +120,7 @@
  * nav_tail 0.75 — 1.5 m² facing up on a 1,290 m² plan, nothing hidden. The
  * bake at E(8) = 0.797 reads raw E 1.43 → calibrated 0.80 at a gain of
  * ×0.557 at the maps' 4 px/m (×0.518 at intake's default 2): 36× above the
- * ×1/64 floor and 115× under the ×64 ceiling. 26 parts, 5,172 triangles,
+ * ×1/64 floor and 115× under the ×64 ceiling. 27 parts, 5,352 triangles,
  * six materials, bounds x ±57.5, y ±3.9, z −14.6..14.4 by the export's box
  * measure and −12.5..12.3 by its vertices.
  *
@@ -132,8 +132,8 @@
  * fourteen; the four bud nodes to ten by five at 2.3 m, where they were
  * ten by six, and the four scars to five by three, where they were eight
  * by five; the vein stays five, the floor. The sheaths and their linings
- * are sweeps and carry no ring. 26 parts and 5,300 triangles become 26 and
- * 5,172.
+ * are sweeps and carry no ring. 26 parts and 5,300 triangles became 26 and
+ * 5,172, and with a leaf let into the fluke (#2280) it is 27 and 5,352.
  *
  * The hand-drawn entry in silhouettes.ts stays until the kind is wired
  * (docs/models-plan.md §2). The generated outline is twenty-eight vertices:
@@ -269,27 +269,31 @@ pelagia.buddingSheaths(
 // of the stern and meets it on a constant-x edge, so the miter carries
 // exactly the bevel aft and the stern is −57.500.
 const BEVEL = 0.25;
-pelagia.driveFluke(root, membrane, {
-  y: 0,
-  t: 0.6,
-  bevel: BEVEL,
-  outline: [
-    [-44.0, 1.2],
-    [-46.5, 3.6],
-    [-50.0, 6.0],
-    [-53.5, 7.2],
-    [STERN + BEVEL, 6.2],
-    [STERN + BEVEL, 4.6],
-    [-55.0, 2.6],
-    [-53.2, 0.5],
-    [-55.2, -2.6],
-    [-56.2, -4.8],
-    [-54.4, -6.2],
-    [-50.6, -5.4],
-    [-47.0, -3.3],
-    [-44.0, -1.1],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    y: 0,
+    t: 0.6,
+    bevel: BEVEL,
+    outline: [
+      [-44.0, 1.2],
+      [-46.5, 3.6],
+      [-50.0, 6.0],
+      [-53.5, 7.2],
+      [STERN + BEVEL, 6.2],
+      [STERN + BEVEL, 4.6],
+      [-55.0, 2.6],
+      [-53.2, 0.5],
+      [-55.2, -2.6],
+      [-56.2, -4.8],
+      [-54.4, -6.2],
+      [-50.6, -5.4],
+      [-47.0, -3.3],
+      [-44.0, -1.1],
+    ],
+  }
+);
 
 // The vein along the stolon, node to node: under way only, so clad, and
 // wandering to starboard of the crown line so the crown is the bow mark's.
@@ -317,4 +321,4 @@ pelagia.navMarks(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'rootstock-pelagia.glb');
+await exportGlb(root, 'rootstock-pelagia.glb', { trim: pelagia.TRIM });

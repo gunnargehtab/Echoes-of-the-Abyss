@@ -42,7 +42,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const sheet = drawTrimSheet(trim);
     writeFileSync(sheetPath(name), sheet.png);
     console.log(
-      `${name}.png: ${sheet.size}², ${sheet.png.length} bytes, a wrap every ${sheet.wrapM} m, ` +
+      `${name}.png: ${sheet.width} × ${sheet.size}, ${sheet.png.length} bytes, a wrap every ${sheet.wrapM} m, ` +
         `mean ${sheet.mean.toFixed(3)}`
     );
   }

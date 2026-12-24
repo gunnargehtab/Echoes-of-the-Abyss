@@ -10,11 +10,14 @@
  *
  * `abeamMean` is there when the pattern drew a second image for a face
  * that looks abeam, `<navy>-<material>-abeam.png`, and is that image's
- * mean on the first one's scale (#1844). `blade` is there when a blade of
- * the material reads its image in a frame of its own: a part at most
- * `thick` of its depth through and at least `long` depths long.
+ * mean on the first one's scale (#1844).
  * `mirror` is there when the pattern leans, and port reads starboard's
  * image turned over (#2255).
+ * `leafV` is there when a part laid out over that `v` is a leaf, and reads
+ * no relief: its veins are the navy's trim sheet's (#2280).
+ * `pigment` is there when the finish pales with the height: the ink is
+ * multiplied by `ground` up to `fromM` metres over the image's mean and
+ * by `vein` from `toM` (#2280).
  * `image` is there when the material wears another's image, and names it
  * (#2248).
  */
@@ -24,8 +27,14 @@ export interface NavySurfaceScale {
   readonly reliefM: number;
   readonly mean: number;
   readonly abeamMean?: number;
-  readonly blade?: { readonly thick: number; readonly long: number };
   readonly mirror?: true;
+  readonly leafV?: number;
+  readonly pigment?: {
+    readonly fromM: number;
+    readonly toM: number;
+    readonly ground: number;
+    readonly vein: number;
+  };
   readonly image?: string;
 }
 
@@ -41,16 +50,17 @@ export const NAVY_SURFACE_SCALES: Readonly<
     satin_alloy: { tileM: 18, slope: 0.9, reliefM: 0.1956, mean: 0.3886, mirror: true },
   },
   pelagia: {
-    chitin_hull: { tileM: 16, slope: 1.2, reliefM: 0.1409, mean: 0.1619, abeamMean: 0.1457 },
-    growth_ridge: { tileM: 8, slope: 1.6, reliefM: 0.1109, mean: 0.4982 },
-    spore_pod: { tileM: 8, slope: 0.8, reliefM: 0.0415, mean: 0.6336 },
-    algae_membrane: {
-      tileM: 8,
-      slope: 1,
-      reliefM: 0.0755,
-      mean: 0.1902,
-      blade: { thick: 0.25, long: 2.35 },
+    chitin_hull: {
+      tileM: 16,
+      slope: 1.2,
+      reliefM: 0.1409,
+      mean: 0.1619,
+      abeamMean: 0.1457,
+      pigment: { fromM: 0.014, toM: 0.063, ground: 0.92, vein: 1.75 },
     },
+    growth_ridge: { tileM: 8, slope: 1.6, reliefM: 0.1109, mean: 0.4982, leafV: 0.5 },
+    spore_pod: { tileM: 8, slope: 0.8, reliefM: 0.0415, mean: 0.6336 },
+    algae_membrane: { tileM: 8, slope: 1, reliefM: 0.0755, mean: 0.1902, leafV: 0.5 },
   },
 };
 

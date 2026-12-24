@@ -40,14 +40,13 @@
  * rim in an even rank, a nose standing out of its bow and a fluke on its
  * stern: a filled plan whose nearest was another navy's, the Consortium's
  * Bulwark as that hull then stood. The lobes are the hull's brief and stay
- * lobes; what
- * changed is their rhythm and the stern. The block moved in two clauses,
- * which "THE BLOCK CHANGED" gives; every number below is a shape
- * decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true at
- * 105 m along +X, the bed's axis at y = 0: the bed's own bow is on the
+ * lobes; what changed is their rhythm and the stern. The block moved in
+ * two clauses, which "THE BLOCK CHANGED" gives; every number below is a
+ * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true
+ * at 105 m along +X, the bed's axis at y = 0: the bed's own bow is on the
  * bow at +52.5 and the fluke's lobes on the stern at −52.5, 58.7 m from
  * the port margin at z = −28.1 to the grown lobe's at +30.6, and 21.3 m
- * from the keel to the tallest stalk's tip. 132 parts, 8,836 triangles,
+ * from the keel to the tallest stalk's tip. 133 parts, 8,866 triangles,
  * six materials: `chitin_hull`, `growth_ridge`, `algae_membrane`,
  * `spore_pod`, `bio_vein_unlit` and `bio_light`. Built in its state, as
  * docs/models-plan.md §3.5 says a stated hull is: the lobes spread, the
@@ -74,17 +73,17 @@
  *   `edge_lobe_p_0..4` (`lobe`): sessile, each an orb pressed flat and
  *   set its own way. Ten have 0.2 to 0.4 of their half-width buried in
  *   the bed and the rest standing 2.4 to 3.8 m proud of the rim at their
- *   station. They alternate a side at a time from x = +34.2 to −18.9,
- *   in both finishes, and no two share a size or a spacing: 10.1 to
+ *   station. They alternate a side at a time from x = +34.2 to −18.9, in
+ *   membrane and in chitin, and no two share a size or a spacing: 10.1 to
  *   15.3 m long, every one under 0.15 of the length both ways, and ten
  *   different steps from one station to the next: 4.2, 5.4, 4.4, 6.6,
- *   5.2, 8.1, 3.3, 7.6, 2.3 and 6.0 m.
- *   Every lobe overlaps the next on its flank in plan, outboard of the
- *   rim: nine pairs, each sharing 1.2 to 3.4 m² of open plan, the join
- *   between two lobes never less than 1.0 m past the rim. So the margin
- *   is lobes from x = +39.7 to −24.0 to starboard and +36.2 to −19.6 to
- *   port, and the bed's own rim is the outline only forward of the
- *   first lobe and abaft the last on each flank.
+ *   5.2, 8.1, 3.3, 7.6, 2.3 and 6.0 m. Every lobe overlaps the next on
+ *   its flank in plan, outboard of the rim: nine pairs, each sharing 1.2
+ *   to 3.4 m² of open plan, the join between two lobes never less than
+ *   1.0 m past the rim. So the margin is lobes from x = +39.7 to −24.0 to
+ *   starboard and +36.2 to −19.6 to port, and the bed's own rim is the
+ *   outline only forward of the first lobe and abaft the last on each
+ *   flank.
  * - **The grown lobe**, `edge_lobe_s_3`, the fourth to starboard, at
  *   x = +0.3: no longer than the longest of the rest, 15.2 m, and nearly round,
  *   15.6 m across, with its centre on the rim, so it stands 7.8 m proud
@@ -113,16 +112,16 @@
  *   under the axis and inside the bed's outline, so they show from
  *   abeam and from below, and neither on the chart nor from the conn's
  *   55°, as on `main`.
- * - **Forty-three algae mats** over the back in ridge, 1.2 to 2 m
+ * - **Forty-three algae mats** over the back in membrane, 1.2 to 2 m
  *   (`grownNubs`), in colonies clear of the organs, the stalks' feet, the
  *   marks, the stock and the lobes.
- * - **The stern**: `tail_stock`, a round root of ridge 22.3 m long, 8.8 m
- *   across and 5.3 m deep, its head buried in the bed and its length
- *   lying inside the bed's own flat stock from above, 10 m of it showing
- *   abaft the bed's shoulder; and `drive_fluke`, one membrane paddle
- *   lying flat off it, two round lobes and a shallow notch, 26.6 m
- *   across and 13.2 m long, its root 0.58 m inside the stock at
- *   x = −39.8.
+ * - **The stern**: `tail_stock`, a round root of chitin 22.3 m long,
+ *   8.8 m across and 5.3 m deep, its head buried in the bed and its
+ *   length lying inside the bed's own flat stock from above, 10 m of it
+ *   showing abaft the bed's shoulder; and `drive_fluke`, one paddle lying
+ *   flat off it, a pale plate with a veined leaf let into its top face,
+ *   two round lobes and a shallow notch, 26.6 m across and 13.2 m long,
+ *   its root 0.58 m inside the stock at x = −39.8.
  * - **Four marks**, buds of 0.8 to 0.95 m: on the bow at x = +44, on the
  *   starboard back at +15, on the port back at −12 and on the stock at
  *   −32. None is opposite another and none is on the keel line.
@@ -230,26 +229,23 @@
  *   moved onto the bed that is left.
  *   The fluke's root is at x = −39.6 where it was at −38.
  * - **What it cost, declared.** 132 parts where there were 131 and 8,836
- *   triangles where there were 6,078: the bed is 2,048 where the table
- *   was 224 and the nose 192, the stock 768, the lobes 2,464 where they
- *   were 2,016, the pouches 220 where they were 342 and the marks 80
- *   where they were 48; the organs, the stalks, the mats and the fluke
- *   are as they were, 1,280, 480, 1,380 and 116. It is 58.7 m across
- *   where it was 58.2 m, 0.56 of its length where it was 0.55. The
- *   generated outline was 26 vertices where it was 29, and is 25 since
- *   #2136 mirrored the tool's two sides. The baked map is
- *   420 by 243 px where it was 420 by 246, and the plan 3,993 m² where
- *   it was 4,461. The bed is 9.5 m from keel to crown where the table
- *   was 9.1 m, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   triangles where there were 6,078 (133 and 8,866 now): the bed is
+ *   2,048 where the table was 224 and the nose 192, the stock 768, the
+ *   lobes 2,464 where they were 2,016, the pouches 220 where they were
+ *   342 and the marks 80 where they were 48; the organs, the stalks, the
+ *   mats and the fluke are as they were, 1,280, 480, 1,380 and 116. It is
+ *   58.7 m across where it was 58.2 m, 0.56 of its length where it was
+ *   0.55. The generated outline was 26 vertices where it was 29, and is
+ *   25 since #2136 mirrored the tool's two sides. The baked map is 420 by
+ *   243 px where it was 420 by 246, and the plan 3,993 m² where it was
+ *   4,461. The bed is 9.5 m from keel to crown where the table was 9.1 m,
+ *   and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.143 where it was 0.139.
- *   The fluke is not a blade to the client's High surface, 2.01 depths
- *   long under the 2.35 `SURFACE` draws its line at
- *   (factions/pelagia.mjs), where it was 1.78; nor are the gill mounds
- *   and the stalks' upper stems, the other membrane parts, as before.
  *
- * THE VALUE. 0.118 of the plan is brighter than a linear luminance of 0.1
- * on the baked albedo where #787's was 0.108: the fluke and the four
- * mounds are the membrane, as they were, on a smaller plan.
+ * THE VALUE. 0.20 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo since #2280, where it was 0.118 and #787's 0.108:
+ * the lips of the growth zones on the bed and the lobes, the stalks'
+ * pods, and the fluke's rim and midrib.
  *
  * THE LIGHT. SIG 10 is the glow table's first band, "nearly black,
  * navigation marks only": four buds of `bio_light` seated on the skin
@@ -260,15 +256,15 @@
  * block lighting them only under way and grown out (docs/models-plan.md
  * §3.2 rule 2).
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs bower-pelagia`): 183
+ * CONTACTS (`node tools/hull-models/contacts.mjs bower-pelagia`): 186
  * pairs meet and every one is a mount or a lobe overlapping the next:
  * `bed · tail_stock` and `bed · drive_fluke`, the fluke's root lying in
- * the bed's flat stock as well as the round one; the bed with each
- * lobe, pouch, mound, mat and stalk foot and with three marks;
- * `tail_stock · drive_fluke` and `tail_stock · nav_tail`; nine pairs of
- * neighbouring lobes, `edge_lobe_s_0 · s_1` to `s_4 · s_5` and
- * `edge_lobe_p_0 · p_1` to `p_3 · p_4`; each organ's and each stalk's
- * own parts. No pouch, mat, mark or organ meets a lobe.
+ * the bed's flat stock as well as the round one, and its leaf with all
+ * three; the bed with each lobe, pouch, mound, mat and stalk foot and
+ * with three marks; `tail_stock · drive_fluke` and `tail_stock ·
+ * nav_tail`; nine pairs of neighbouring lobes, `edge_lobe_s_0 · s_1` to
+ * `s_4 · s_5` and `edge_lobe_p_0 · p_1` to `p_3 · p_4`; each organ's and
+ * each stalk's own parts. No pouch, mat, mark or organ meets a lobe.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `edge_lobe_p_*`,
  * `gill_*_p0` and `_p1`, `brood_nub_p_*` and `nav_beam_p` are at −z.
@@ -276,11 +272,11 @@
  * FACETS (#919). The Commune's rule, a chord of 1.5 m, asked in metres
  * through `pelagia.cut`: `node tools/hull-models/facets.mjs pelagia
  * --parts` lists every ring off the rule and every hull whose panel edge
- * is outside the band of 1.5 to 5 m, and names this hull in neither
- * list. The mats are the panel pass's: forty-three low domes in the ridge
- * finish, none under 1.2 m, since a mat that size is cut as a pentagon of
- * three rows whose plan is 1.78 r², under the band's 2.25 m² below 1.12 m
- * of radius, and none over 2 m, since their triangles are gate 6's.
+ * is outside the band of 1.5 to 5 m, and names this hull in neither list.
+ * The mats are the panel pass's: forty-three low domes in membrane, none
+ * under 1.2 m, since a mat that size is cut as a pentagon of three rows
+ * whose plan is 1.78 r², under the band's 2.25 m² below 1.12 m of radius,
+ * and none over 2 m, since their triangles are gate 6's.
  */
 import { THREE, exportGlb, metreTrue } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -340,9 +336,9 @@ const bilgeAt = (x, out) => -SQUASH * rAt(x) * Math.sqrt(1 - out * out);
 pelagia.podBody(root, chitin, { name: 'bed', profile: BED, squash: SQUASH, cut });
 
 // The tail stock: the muscle the fluke grows from, a round root in the
-// ridge finish lying inside the bed's own flat stock from above and
-// standing proud of its back and keel, its head buried in the bed.
-pelagia.podBody(root, ridge, {
+// bed's own skin lying inside its flat stock from above and standing proud
+// of its back and keel, its head buried in the bed.
+pelagia.podBody(root, chitin, {
   name: 'tail_stock',
   squash: 0.6,
   cut,
@@ -366,16 +362,16 @@ pelagia.podBody(root, ridge, {
 // it stands twice as far proud as any other.
 const LOBES = [
   ['s', 34.2, [5.6, 1.9, 3.4], 0.16, -0.07, chitin, 0.3],
-  ['p', 30.0, [6.2, 2.2, 4.2], -0.11, 0.05, ridge, 0.3],
-  ['s', 24.6, [7.3, 2.5, 5.0], 0.08, 0.09, ridge, 0.35],
+  ['p', 30.0, [6.2, 2.2, 4.2], -0.11, 0.05, membrane, 0.3],
+  ['s', 24.6, [7.3, 2.5, 5.0], 0.08, 0.09, membrane, 0.35],
   ['p', 20.2, [7.8, 2.8, 5.2], -0.19, -0.06, chitin, 0.4],
   ['s', 13.6, [7.7, 2.7, 4.8], 0.13, -0.1, chitin, 0.4],
-  ['p', 8.4, [7.4, 2.4, 4.6], -0.06, 0.08, ridge, 0.3],
-  ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, ridge, 0],
+  ['p', 8.4, [7.4, 2.4, 4.6], -0.06, 0.08, membrane, 0.3],
+  ['s', 0.3, [7.6, 3.2, 7.8], 0.06, 0.04, membrane, 0],
   ['p', -3.0, [7.7, 2.2, 3.8], 0.1, -0.09, chitin, 0.31],
   ['s', -10.6, [7.0, 2.5, 5.1], 0.05, 0.12, chitin, 0.25],
-  ['p', -12.9, [6.9, 2.1, 4.7], 0.25, 0.06, ridge, 0.3],
-  ['s', -18.9, [5.2, 1.9, 3.8], 0.22, -0.05, ridge, 0.2],
+  ['p', -12.9, [6.9, 2.1, 4.7], 0.25, 0.06, membrane, 0.3],
+  ['s', -18.9, [5.2, 1.9, 3.8], 0.22, -0.05, membrane, 0.2],
 ];
 const lobeCount = { s: 0, p: 0 };
 for (const [side, x, scale, yaw, roll, skin, bury] of LOBES) {
@@ -496,28 +492,32 @@ pelagia.broodNubs(root, spore, {
 // off the stock, two round lobes and a shallow notch between them, the
 // starboard lobe the fuller. The outline main drew, its root on the stock.
 const BEVEL = 0.3;
-pelagia.driveFluke(root, membrane, {
-  y: -0.3,
-  t: 0.7,
-  bevel: BEVEL,
-  outline: [
-    [-39.6, 2.2],
-    [-42.7, 7.8],
-    [-45.5, 11.4],
-    [-48.6, 13.1],
-    [-51.1, 12.2],
-    [STERN + BEVEL, 9.4],
-    [STERN + BEVEL, 4.6],
-    [-50.2, 0.8],
-    [STERN + BEVEL, -4.2],
-    [STERN + BEVEL, -9.2],
-    [-50.8, -12.0],
-    [-48.1, -12.8],
-    [-45.2, -10.6],
-    [-42.5, -6.6],
-    [-39.8, -2.2],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    y: -0.3,
+    t: 0.7,
+    bevel: BEVEL,
+    outline: [
+      [-39.6, 2.2],
+      [-42.7, 7.8],
+      [-45.5, 11.4],
+      [-48.6, 13.1],
+      [-51.1, 12.2],
+      [STERN + BEVEL, 9.4],
+      [STERN + BEVEL, 4.6],
+      [-50.2, 0.8],
+      [STERN + BEVEL, -4.2],
+      [STERN + BEVEL, -9.2],
+      [-50.8, -12.0],
+      [-48.1, -12.8],
+      [-45.2, -10.6],
+      [-42.5, -6.6],
+      [-39.8, -2.2],
+    ],
+  }
+);
 
 // PANELS (#919): algae mats over the back, in colonies (the header).
 // `[r, [x, z]]` each.
@@ -566,7 +566,7 @@ const MATS = [
   [1.34, [-8.4, -3.6]],
   [1.7, [-0.6, 5.7]],
 ];
-pelagia.grownNubs(root, ridge, {
+pelagia.grownNubs(root, membrane, {
   name: 'algae_mat',
   on: 'bed',
   squash: 0.4,
@@ -589,4 +589,4 @@ pelagia.lightBuds(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'bower-pelagia.glb');
+await exportGlb(root, 'bower-pelagia.glb', { trim: pelagia.TRIM });

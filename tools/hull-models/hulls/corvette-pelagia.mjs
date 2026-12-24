@@ -20,7 +20,7 @@
  * them. Metre-true at 80 m along +X, the hull axis at y = 0: the body's
  * nose is on the bow at +40 and the fluke's trailing round on the stern at
  * −40, 34.5 m across the pectorals' margins and 12.8 m from the keel to
- * the dorsal blade's point. 31 parts, 3,468 triangles, four materials:
+ * the dorsal blade's point. 32 parts, 3,566 triangles, four materials:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, and `bio_light` at the
  * 1.3 the export burned at.
  *
@@ -59,11 +59,12 @@
  *   of amidships (`finPair`, `leafFin`): each rooted 0.8 m inside the
  *   flank and 1 m under the axis, dipped 0.08 rad, its tip aft at x = −2.
  *   The starboard leaf runs 20.9 m from root to tip, 8.4 m across its
- *   blade and 1.9 m across its stalk, and reaches 17.8 m off the keel;
- *   the port one is the same leaf at 0.9 of it — 18.8 m, 7.6 m and 1.7 m,
- *   to 16.6 m off the keel and x = −0.1. Each carries a ridge midrib.
+ *   blade and 1.9 m across its stalk, and reaches 17.8 m off the keel; the
+ *   port one is the same leaf at 0.9 of it — 18.8 m, 7.6 m and 1.7 m, to
+ *   16.6 m off the keel and x = −0.1. Each is a pale plate with a veined
+ *   leaf let into its top face (#2280).
  * - **The three torpedo hardpoints on the back**, seed launchers in the
- *   export's count — a ridge sheath with a row of membrane seeds along it
+ *   export's count — a membrane sheath with a row of pale seeds along it
  *   (`seedLauncher`): `launcher_port_fwd` at x = +9, its sheath 10.3 m
  *   long, with four seeds; `launcher_starboard` at −3, 9.8 m and four;
  *   `launcher_port_aft` at −12.5, 8.4 m and three. Each lies along the
@@ -73,10 +74,12 @@
  * - **A dorsal blade** standing on the back amidships, 11.4 m long, its
  *   point 7.7 m over the axis and 3.1 m over the back, raked aft
  *   (`standingFluke`): a line on the keel from above, a fin from the conn
- *   camera.
- * - **A round fluke**, `tail_fluke`: one plate lying flat, rooted 2.2 m
- *   across on the stock at x = −31.4 and fanning to 15.1 m across, its
- *   trailing margin one round that ends on the stern (`tailFluke`).
+ *   camera. All of it is ridge: a plate on edge has no top face for a
+ *   leaf.
+ * - **A round fluke**, `tail_fluke`: one pale plate lying flat with a
+ *   veined leaf let into its top face, rooted 2.2 m across on the stock
+ *   at x = −31.4 and fanning to 15.1 m across, its trailing margin one
+ *   round that ends on the stern (`tailFluke`).
  * - **Seven running lights**, below.
  *
  * THE PLAN, as `node tools/hull-models/plans.mjs corvette` read the baked
@@ -105,19 +108,16 @@
  *   length, clear of the skin by more than half their depth, with the
  *   dorsal blade between them. The export's were about 11.0, 10.6 and
  *   9.6 m long. Their names and the seven marks' are the export's.
- * - **The seeds are membrane, not spore pale** (#2033, the owner's pick
- *   from a sheet of three). "Dim accent running lights" makes the seven
- *   marks the brightest things on the hull, and eleven seeds in
- *   `spore_pod`, the navy's palest cladding, outshone them on a lit
- *   sheet. The chart's bake takes a cladding in at 0.22 + 0.3 of its luma
- *   (bake.ts) before it shades it and adds the lamps: 0.49 for spore pale
- *   over a body at 0.25, where membrane is 0.36, the fins' value and
- *   still a step over the sheath's 0.27. The conn view sets a hull's
- *   cladding by its brightest finish (rosterModels.ts `recolor`), and
- *   with no spore pod on the hull that is the membrane now, as on the
- *   Light Scout and the Harvester. In the conn view the seeds keep the
- *   0.160 they had and the fins rise from 0.100 to it. The owner kept
- *   the pick knowing that. The Cruiser's stay pale: it is the loud ship.
+ * - **The seeds are the navy's bone, with every ring and rim** (#2280, in
+ *   development). Before that they were membrane (#2033, the owner's pick
+ *   from a sheet of three), and before that `spore_pod` in a near white.
+ *   "Dim accent running lights" makes the seven marks the brightest
+ *   things on the hull, and eleven seeds in that near white, the only
+ *   pale thing on the hull, outshone them on a lit sheet. The near white
+ *   is gone from the navy: bone is drawn at two thirds of what it was,
+ *   and matte, and three rings and four fins on this hull wear it with
+ *   the seeds, so a seed is not the bright thing among dark ones any
+ *   more.
  * - **The round fluke**, where the Scout forks.
  * - **Starboard the larger, by a ninth**, the smaller drawn inside the
  *   larger's mirror image (`finPair`).
@@ -208,13 +208,13 @@ pelagia.growthRings(root, ridge, {
 
 // "Visible torpedo hardpoints": three seed launchers on the back, two to
 // port and one to starboard, each lying along the skin under it, rolled
-// outboard with it and standing most of its depth clear. The seeds wear
-// the fins' membrane: pale, they outshone the running lights on a lit sheet.
+// outboard with it and standing most of its depth clear. The seeds are the
+// navy's bone, as its rings are (the header).
 const launcher = (name, x, z, length, seeds, roll) => {
   const pitch = Math.atan((backAt(x + 2, z) - backAt(x - 2, z)) / 4);
   return pelagia.seedLauncher(
     root,
-    { sheath: ridge, seed: membrane },
+    { sheath: membrane, seed: ridge },
     { name, length, seeds, cut, at: [x, backAt(x, z) + 0.06 * length, z], rot: [roll, 0, pitch] }
   );
 };
@@ -241,25 +241,28 @@ pelagia.finPair(
     t: FIN.t,
     bevel: FIN.bevel,
     dip: 0.08,
-    midrib: { r: 0.28 },
     cut,
   }
 );
 
 // The round fluke: a fan from the tail stock, its trailing margin one round.
-pelagia.tailFluke(root, membrane, {
-  at: -31.5,
-  tip: -36.8,
-  cleft: STERN,
-  span: 15,
-  stock: 2.2,
-  lead: 0.2,
-  trail: 0.3,
-});
+pelagia.tailFluke(
+  root,
+  { membrane, ridge },
+  {
+    at: -31.5,
+    tip: -36.8,
+    cleft: STERN,
+    span: 15,
+    stock: 2.2,
+    lead: 0.2,
+    trail: 0.3,
+  }
+);
 
 // A dorsal blade standing on the back, raked aft: a line down the keel
 // from above, and what makes the body a fish from the conn camera.
-pelagia.standingFluke(root, membrane, {
+pelagia.standingFluke(root, ridge, {
   name: 'dorsal_blade',
   outline: [
     [5.5, 4.2],
@@ -298,4 +301,4 @@ pelagia.lightBuds(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'corvette-pelagia.glb');
+await exportGlb(root, 'corvette-pelagia.glb', { trim: pelagia.TRIM });

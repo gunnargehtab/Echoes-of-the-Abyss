@@ -55,17 +55,17 @@
  * Rebuilt to the silhouette law (#2028, off #2023). The hull #1439 built
  * was three lobes in a row with six jointed limbs planted from their
  * flanks, each its own way: the law's measure read its mirror at 0.71
- * under a band of 0.85, two shallow waists of 13 and 15 %, no accent,
- * and its nearest plan the Directorate's Acolyte, over the 0.85 at which
- * two kinds read as one. The block did
- * not move; every number below is a shape decision, and "WHAT THE BLOCK
- * DID NOT SAY" lists them. Metre-true at 58 m along +X, the hull axis at
- * y = 0: the body's own points are the bow at +29 and the stern at −29,
- * 49.0 m across the pads' margins and 9.30 m from the keel to the crest
- * of the dome's ring. 13 parts, 3,916 triangles, four materials:
- * `chitin_hull`, `growth_ridge`, `algae_membrane`, and `bio_light` at
- * the 0.3 main's knees burned at. Built in its listening state, as
- * docs/models-plan.md §3.5 says a stated hull is: the pads out.
+ * under a band of 0.85, two shallow waists of 13 and 15 %, no accent, and
+ * its nearest plan the Directorate's Acolyte, over the 0.85 at which two
+ * kinds read as one. The block did not move; every number below is a
+ * shape decision, and "WHAT THE BLOCK DID NOT SAY" lists them. Metre-true
+ * at 58 m along +X, the hull axis at y = 0: the body's own points are the
+ * bow at +29 and the stern at −29, 49.0 m across the pads' margins and
+ * 9.30 m from the keel to the crest of the dome's ring. 13 parts, 4,010
+ * triangles, four materials: `chitin_hull`, `growth_ridge`,
+ * `algae_membrane`, and `bio_light` at the 0.3 main's knees burned at.
+ * Built in its listening state, as docs/models-plan.md §3.5 says a stated
+ * hull is: the pads out.
  *
  * Every figure here was read off the built file on 4 December 2026, after
  * the last change to its geometry: a part's box from its vertices in the
@@ -117,10 +117,10 @@
  *   dipped 0.06 rad, outboard margin down.
  * - **On each pad**: `_rib`, the petiole in the round, a tube of ridge
  *   0.8 m through from the root to 5.5 m down the pad's axis, where it
- *   ends under the drum; `_drum`, the hydrophone, a low dome of membrane
- *   4.9 by 4.7 m across, centred at x = −11.4 and 18.0 m off the keel,
- *   its crest 0.47 m over the pad's face; and `_bud`, the knee's
- *   photophore, below.
+ *   ends under the drum; `_drum`, the hydrophone, a low dome of ridge 4.9
+ *   by 4.7 m across, centred at x = −11.4 and 18.0 m off the keel, its
+ *   crest 0.47 m over the pad's face; and `_bud`, the knee's photophore,
+ *   below.
  *
  * LARGE PARTS (docs/factions.md: "At most four fins, leaves or fronds
  * are large, each at least 15 % of the length"): two, the pads, 22.2 and
@@ -191,8 +191,10 @@
  *   petiole's rib and the bud on its knee.
  * - **A pad, not a blade.** The array is the hull's ears, and a round
  *   leaf on a petiole is the round thing a grown navy has
- *   (factions/pelagia.mjs `stalkedPad`). The pad is ridge, a step
- *   lighter than the shell, and the membrane is its drum.
+ *   (factions/pelagia.mjs `stalkedPad`). The pad is membrane, and its
+ *   petiole and its drum are ridge, the navy's pale: until #2280, when
+ *   ridge was a green a step off the shell, the pad was ridge and the
+ *   drum membrane.
  * - **Starboard the larger, by a drip tip.** Both pads are one outline
  *   forward of their fullest station, and abaft it the starboard one's
  *   holds the port one's mirror image: 173.4 m² in plan against 161.5,
@@ -211,24 +213,22 @@
  * - **What moved, declared.** Six lamps are two (THE LIGHT). The dome is
  *   at x = +6 where it was at −1.
  * - **What it cost, declared.** 13 parts where there were 46 and 3,916
- *   triangles where there were 1,842. The baked map is 232 by 196 px
- *   where it was 232 by 141, and the plan 923 m² where it was 707 m²,
- *   counted on the baked albedo's alpha at 128 of 255 and over. The model
- *   is 9.30 m from keel to top where it was 10.84 m over its planted
- *   feet, and the mean of the rim wash term, 0.55 (1 − h)³
+ *   triangles where there were 1,842 (13 and 4,010 now). The baked map is
+ *   232 by 196 px where it was 232 by 141, and the plan 923 m² where it
+ *   was 707 m², counted on the baked albedo's alpha at 128 of 255 and
+ *   over. The model is 9.30 m from keel to top where it was 10.84 m over
+ *   its planted feet, and the mean of the rim wash term, 0.55 (1 − h)³
  *   (packages/frontend/src/game/bake.ts), is 0.041 where it was 0.024:
  *   the pads lie low, under the back's height. This variant carries no
- *   generated outline. None of its three membrane parts is a blade to the
- *   client's High surface, as none of main's seven was
- *   (factions/pelagia.mjs `SURFACE`): the dome and the drums are squat,
- *   and the pads are ridge.
+ *   generated outline.
  *
- * THE VALUE. 0.060 of the plan is brighter than a linear luminance of
- * 0.1 on the baked albedo where main's was 0.034: 55 m² of 923 where it
- * was 24 m² of 707. The dome is what it was and the two drums are new,
- * 2.5 px across at the floor. A first cut drew them 6.2 m across and
- * read 0.084; the pads themselves are ridge so that a hull this quiet
- * stays this dark.
+ * THE VALUE. 0.30 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo since #2280, where it was 0.060 and main's 0.034.
+ * The pads were ridge then, a dark green, so that a hull this quiet
+ * stayed this dark. It is its lamps that say quiet: the conn view holds
+ * the brightest cladding on any hull at 0.16 (rosterModels.ts `recolor`).
+ * The two drums are 2.5 px across at the floor; a first cut drew them
+ * 6.2 m across.
  *
  * THE LIGHT. SIG 10 is the glow table's first band, "Nearly black;
  * navigation marks only, barely visible", and the block's "a photophore
@@ -387,12 +387,12 @@ pelagia.sensoryDome(
 
 // "six hydrophone limbs walked out and planted", grown as the law grows a
 // shared kind's limbs: one pair of pads at one station, each on a petiole
-// out from the flank and trailing aft, a membrane drum in its middle and a
+// out from the flank and trailing aft, a pale drum in its middle and a
 // photophore on the petiole's knee. Starboard's is drawn out to a drip tip.
 const PAD = { x: 3, y: 0.4, in: 0.6 };
 pelagia.padPair(
   root,
-  { skin: ridge, ridge, drum: membrane, light: knee },
+  { skin: membrane, ridge, drum: ridge, light: knee },
   {
     name: 'listening_pad',
     larger: 's',
@@ -416,4 +416,4 @@ pelagia.padPair(
 
 // Built in metres from the start; this guards the length and centres it.
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'acolyte-pelagia.glb');
+await exportGlb(root, 'acolyte-pelagia.glb', { trim: pelagia.TRIM });

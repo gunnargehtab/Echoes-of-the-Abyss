@@ -90,6 +90,20 @@ describe('the trim sheet on a roster model', () => {
       assert.notEqual(trimSheet('pelagia'), trimSheet(other));
   });
 
+  it('stands a finish over the register by what its sheet takes, and moves no hue (#2280)', () => {
+    const key = { unit: UnitKind.Corvette, faction: Faction.Pelagia };
+    const [bare] = materialsOf(buildTemplate(hull('no-such-navy'), key).root);
+    for (const name of TRIM_SHEET_NAMES) {
+      const lift = TRIM_SHEET.LIFT[name] ?? 1;
+      assert.equal(lift > 1, name === 'pelagia', name);
+      const [plate, lamp] = materialsOf(buildTemplate(hull(name), key).root);
+      for (const c of ['r', 'g', 'b'] as const)
+        assert.ok(Math.abs(plate!.color[c] - lift * bare!.color[c]) < 1e-9, `${name} ${c}`);
+      // A lamp wears no sheet, so nothing under one is lifted (gate 3).
+      assert.equal(lamp!.map, null);
+    }
+  });
+
   it('attaches the tagged material to its sheet, under the faction ink, and never a lamp', () => {
     const template = buildTemplate(hull('bathyarch'), {
       unit: UnitKind.Bulwark,

@@ -9,40 +9,35 @@
  * the page, read as data. The loader cannot decode an image here, so what is
  * held is ownership, not pixels; a frame through run-game holds the program.
  *
- * And what the section says of a flank and a fin (#1844): a face that looks
- * abeam reads the second image of a pattern that drew one, and a blade reads
- * in a frame of its own, found from its shape on the High template alone.
- *
- * And of a pattern that leans (#2255): the Knights' plates are read at one
- * place on both sides of the keel, and only a surface that asks is.
+ * And what the section says of a flank (#1844): a face that looks abeam reads
+ * the second image of a pattern that drew one. Of a pattern that leans (#2255):
+ * the Knights' plates are read at one place on both sides of the keel, and only
+ * a surface that asks is. And of the Commune's leaves and veins (#2280): a leaf
+ * is level, told by its own layout, and a vein is paler than the skin by one
+ * number times the ink.
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   BoxGeometry,
-  BufferGeometry,
   Group,
   Material,
   Mesh,
   MeshStandardMaterial,
   NoColorSpace,
   RepeatWrapping,
-  Quaternion,
   ShaderLib,
   Texture,
-  Vector3,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Faction, HIGH_GRAPHICS, UnitKind } from '@echoes/shared';
-import { buildTemplate, highVariant, slugFor } from '../src/game/rosterModels.ts';
+import { buildTemplate, highVariant } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import {
-  NAVY_BLADE_ATTRIBUTE,
   NAVY_SURFACE_ANCHORS,
-  bladeFrame,
-  bladeFrames,
   installNavySurface,
+  navyPigmentUniform,
   navySurfaceUniform,
   patchNavySurface,
 } from '../src/game/navySurface.ts';
@@ -81,33 +76,19 @@ const KEY = { unit: UnitKind.Corvette, faction: Faction.Pelagia };
 const build = (high: boolean, raw = hull()) =>
   materialsOf(buildTemplate(raw, KEY, 'standard', ACTIVE_PALETTE, high).root);
 
-/** The Commune's rule for a blade of its membrane, as the draw wrote it. */
-const BLADE = NAVY_SURFACE_SCALES.pelagia!.algae_membrane!.blade!;
-
-/** The distinct frames a template's geometry of one material carries, as "x y z w". */
-function framesOf(root: Group, material: string): Set<string> | null {
-  let frames: Set<string> | null = null;
-  root.traverse((o) => {
-    if (!(o instanceof Mesh) || (o.material as Material).name !== material) return;
-    const attribute = (o.geometry as BufferGeometry).getAttribute(NAVY_BLADE_ATTRIBUTE);
-    if (attribute === undefined) return;
-    frames ??= new Set();
-    for (let i = 0; i < attribute.count; i++)
-      frames.add(
-        [attribute.getX(i), attribute.getY(i), attribute.getZ(i), attribute.getW(i)]
-          .map((n) => n.toFixed(4))
-          .join(' ')
-      );
-  });
-  return frames;
-}
-
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
-async function committed(unit: UnitKind): Promise<Group> {
-  const bytes = readFileSync(new URL(`${slugFor({ unit, faction: Faction.Pelagia })}.glb`, MODELS));
+async function committed(file: string): Promise<Group> {
+  const bytes = readFileSync(new URL(file, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   return (await new GLTFLoader().parseAsync(buffer, '')).scene;
 }
+
+/** Three's own standard program, as a hook is handed it. */
+const program = () => ({
+  uniforms: {} as Record<string, { value: unknown }>,
+  vertexShader: ShaderLib.physical.vertexShader,
+  fragmentShader: ShaderLib.physical.fragmentShader,
+});
 
 describe("a navy's surface on a roster model", () => {
   it('ships the Commune four, each once, as repeating data', () => {
@@ -189,23 +170,16 @@ describe("a navy's surface on a roster model", () => {
 
     const plate = new MeshStandardMaterial();
     assert.equal(installNavySurface(plate, alloy, 1), true);
-    assert.match(plate.customProgramCacheKey(), /:navy-surface-2-mirror$/);
-    const shader = {
-      uniforms: {} as Record<string, { value: unknown }>,
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
+    assert.match(plate.customProgramCacheKey(), /:navy-surface-3-mirror$/);
+    const shader = program();
     plate.onBeforeCompile(shader as never, null as never);
     assert.match(shader.fragmentShader, /#define NAVY_MIRROR\n/);
   });
 
   it('reads a surface that leans at one place either side of the keel, its slope turned', () => {
     const patched = (mirror: boolean): string => {
-      const shader = {
-        vertexShader: ShaderLib.physical.vertexShader,
-        fragmentShader: ShaderLib.physical.fragmentShader,
-      };
-      patchNavySurface(shader, false, mirror);
+      const shader = program();
+      patchNavySurface(shader, mirror ? { mirror } : {});
       return shader.fragmentShader;
     };
     // One word apart, so a navy that does not lean compiles what it compiled.
@@ -250,16 +224,20 @@ describe("a navy's surface on a roster model", () => {
         material.name
       );
       assert.equal(
-        material.customProgramCacheKey().includes(':navy-surface-2'),
+        material.customProgramCacheKey().includes(':navy-surface-3'),
         worn,
         material.name
       );
-      // Only the membrane has blades, so only its program reads a part's frame.
+      // A leaf's face is membrane and its rim is ridge, so those two programs
+      // ask a part whether it is one. The skin's veins alone are pigment.
+      const asks = (trait: string): boolean =>
+        new RegExp(`:navy-surface-3[-a-z]*-${trait}`).test(material.customProgramCacheKey());
       assert.equal(
-        material.customProgramCacheKey().includes(':navy-surface-2-blades'),
-        material.name === 'algae_membrane',
+        asks('leaf'),
+        ['algae_membrane', 'growth_ridge'].includes(material.name),
         material.name
       );
+      assert.equal(asks('pigment'), material.name === 'chitin_hull', material.name);
       // Gate 4: the ink is the recolour's. Gate 3: so is the light.
       assert.deepEqual(material.color, low[i]!.color, `${material.name} changed its ink`);
       assert.deepEqual(material.emissive, low[i]!.emissive);
@@ -297,12 +275,8 @@ describe("a navy's surface on a roster model", () => {
     };
     skin.customProgramCacheKey = () => 'earlier';
     assert.equal(installNavySurface(skin, surface, 2), true);
-    assert.equal(skin.customProgramCacheKey(), 'earlier:navy-surface-2');
-    const shader = {
-      uniforms: {} as Record<string, { value: unknown }>,
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
+    assert.equal(skin.customProgramCacheKey(), 'earlier:navy-surface-3-pigment');
+    const shader = program();
     skin.onBeforeCompile(shader as never, null as never);
     assert.equal(earlier, 1, 'the earlier hook did not run');
     assert.equal(shader.uniforms.uNavySurface!.value, surface.texture);
@@ -311,27 +285,24 @@ describe("a navy's surface on a roster model", () => {
     // The skin's flank reads its second image, about that image's own mean.
     assert.equal(shader.uniforms.uNavyAbeam!.value, surface.abeam);
     assert.equal(shader.uniforms.uNavyAbeamMean!.value, surface.scale.abeamMean);
-    assert.doesNotMatch(shader.vertexShader, /navyBlade/);
+    const { pigment, reliefM } = surface.scale;
+    assert.deepEqual(shader.uniforms.uNavyPigment!.value, navyPigmentUniform(pigment!, reliefM));
+    assert.equal(shader.uniforms.uNavyLeafV, undefined);
 
     // A surface with one image reads it on all three planes, about one mean.
     const ridge = navySurface('pelagia', 'growth_ridge')!;
     const ring = new MeshStandardMaterial();
     installNavySurface(ring, ridge, 1);
-    const ringed = {
-      uniforms: {} as Record<string, { value: unknown }>,
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
+    const ringed = program();
     ring.onBeforeCompile(ringed as never, null as never);
     assert.equal(ringed.uniforms.uNavyAbeam!.value, ridge.texture);
     assert.equal(ringed.uniforms.uNavyAbeamMean!.value, ridge.scale.mean);
+    assert.equal(ringed.uniforms.uNavyLeafV!.value, ridge.scale.leafV);
+    assert.equal(ringed.uniforms.uNavyPigment, undefined);
   });
 
   it("finds every anchor it patches in three's own standard program", () => {
-    const shader = {
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
+    const shader = program();
     for (const anchor of NAVY_SURFACE_ANCHORS.vertex)
       assert.ok(shader.vertexShader.includes(anchor), `vertex: ${anchor}`);
     for (const anchor of NAVY_SURFACE_ANCHORS.fragment)
@@ -353,132 +324,93 @@ describe("a navy's surface on a roster model", () => {
     // so it alone reads the image drawn without what runs along v 0 (#1844).
     assert.match(shader.fragmentShader, /navyAbeam = texture2D\( uNavyAbeam, navyAt\.xy \)/);
     assert.equal(shader.fragmentShader.match(/texture2D\( uNavy/g)?.length, 3, 'a fourth tap');
-    // No part's frame is read unless the material has blades.
-    assert.doesNotMatch(shader.vertexShader, /navyBlade/);
-    const bladed = {
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-    };
-    patchNavySurface(bladed, true);
-    assert.match(bladed.vertexShader, /attribute vec4 navyBlade;/);
-    assert.match(bladed.vertexShader, /vNavyAt = navyTurn\( navyBlade, vNavyAt \);/);
-    // A blade costs the fragment stage nothing: the turn is the vertex stage's.
-    assert.equal(bladed.fragmentShader, shader.fragmentShader);
-    // Colour is never written: hue stays the ink's.
-    assert.doesNotMatch(shader.fragmentShader, /diffuseColor[^;]*navy/);
   });
 
-  it('finds a blade by its shape, and gives it a frame along its own length', () => {
-    // A fin 20 long, 4 deep and 0.4 through, standing on the back and raked
-    // 0.6 rad aft: the model's frame would rule it square to the keel.
-    const rake = 0.6;
-    const fin = new BoxGeometry(20, 4, 0.4).rotateZ(rake);
-    const frame = bladeFrame(fin, BLADE);
-    assert.ok(frame);
-    const turn = new Quaternion(...frame);
-    assert.ok(Math.abs(turn.length() - 1) < 1e-9);
-    // Its length lands on the frame's z, its normal on y and its depth on x:
-    // the plane seen from above reads it, u across the blade and v along it.
-    const along = new Vector3(Math.cos(rake), Math.sin(rake), 0).applyQuaternion(turn);
-    const through = new Vector3(0, 0, 1).applyQuaternion(turn);
-    const across = new Vector3(-Math.sin(rake), Math.cos(rake), 0).applyQuaternion(turn);
-    assert.ok(Math.abs(Math.abs(along.z) - 1) < 1e-6, `along ${along.toArray()}`);
-    assert.ok(Math.abs(Math.abs(through.y) - 1) < 1e-6, `through ${through.toArray()}`);
-    assert.ok(Math.abs(Math.abs(across.x) - 1) < 1e-6, `across ${across.toArray()}`);
-    // One blade has one frame, however its triangles are held or ordered.
-    const flat = fin.toNonIndexed();
-    assert.deepEqual(bladeFrame(flat, BLADE), frame);
-    const frames = bladeFrames(fin, BLADE);
-    assert.equal(frames.length, fin.getAttribute('position').count * 4);
-    for (let i = 0; i < frames.length; i += 4)
-      assert.deepEqual([...frames.subarray(i, i + 4)], [...new Float32Array(frame)]);
+  it('leaves a leaf level and pales a vein, each only where the scale asks', () => {
+    const bare = program();
+    patchNavySurface(bare);
+    for (const source of [bare.vertexShader, bare.fragmentShader])
+      assert.doesNotMatch(source, /#define NAVY_/);
 
-    // What is no blade keeps the model's frame, where a ray square to the
-    // keel is already root to tip: a vane rooted along its length, a fluke
-    // as wide as it is long, a tendril, a pod.
-    for (const [name, squat] of [
-      ['a trim vane', new BoxGeometry(4.5, 3.3, 0.4)],
-      ['a round fluke', new BoxGeometry(10, 10, 0.8)],
-      ['a tendril', new BoxGeometry(60, 8, 3.2)],
-      ['a pod', new BoxGeometry(9, 9, 9)],
-    ] as const) {
-      assert.equal(bladeFrame(squat.rotateZ(rake), BLADE), null, name);
-      const none = bladeFrames(squat, BLADE);
-      assert.deepEqual([...none.subarray(0, 4)], [0, 0, 0, 1], name);
+    const leaf = program();
+    patchNavySurface(leaf, { leafV: 0.5 });
+    // Both stages, since the layout crosses between them. three declares `uv`
+    // for every built-in material, whether or not it carries a map.
+    assert.match(leaf.vertexShader, /#define NAVY_LEAF\n/);
+    assert.match(leaf.fragmentShader, /#define NAVY_LEAF\n/);
+    assert.match(leaf.vertexShader, /vNavyV = uv\.y;/);
+    // The weights are the one thing the lean, the shade and the pigment share, so
+    // a leaf is level in all three. Settled before any of them is summed.
+    const level = leaf.fragmentShader.indexOf('navyWeight *= step( vNavyV, uNavyLeafV );');
+    assert.ok(level > leaf.fragmentShader.indexOf('navyWeight /='));
+    assert.ok(level < leaf.fragmentShader.indexOf('vec3 navyRise = navyWeight.x'));
+    assert.ok(level < leaf.fragmentShader.indexOf('navyHeight = dot( navyWeight'));
+
+    const skin = program();
+    patchNavySurface(skin, NAVY_SURFACE_SCALES.pelagia!.chitin_hull!);
+    assert.match(skin.fragmentShader, /#define NAVY_PIGMENT\n/);
+    // Gate 4: the one line that writes colour multiplies it by a number, so hue
+    // stays the ink's. It is after the height is settled and before any light.
+    const writes = skin.fragmentShader.match(/diffuseColor[^;]*navy[^;]*;/gi) ?? [];
+    assert.equal(writes.length, 1);
+    assert.match(
+      writes[0]!.replace(/\s+/g, ' '),
+      /^diffuseColor\.rgb \*= mix\( uNavyPigment\.z, uNavyPigment\.w, smoothstep\( uNavyPigment\.x, uNavyPigment\.y, navyHeight \) \);$/
+    );
+    const at = skin.fragmentShader.indexOf(writes[0]!);
+    assert.ok(at > skin.fragmentShader.indexOf('navyHeight = dot('));
+    assert.ok(at < skin.fragmentShader.indexOf('#include <lights_physical_fragment>'));
+  });
+
+  it("keeps the veins' pigment inside the relief and near the ink the recolour gave", () => {
+    const { pigment, reliefM, mean } = NAVY_SURFACE_SCALES.pelagia!.chitin_hull!;
+    assert.ok(pigment);
+    const [from, to, ground, vein] = navyPigmentUniform(pigment, reliefM);
+    assert.ok(Math.abs(from - pigment.fromM / reliefM) < 1e-12);
+    // A height is a share of the relief about the mean, so no crest stands over
+    // 1 less the mean: a pigment that ended past it would never be whole.
+    assert.ok(0 < from && from < to && to < 1 - mean, `${from} to ${to} over a mean of ${mean}`);
+    assert.ok(ground < 1 && vein > 1 && vein < 2, 'a vein is paler than its skin and no lamp');
+  });
+
+  it('tells every leaf of the Commune by its layout, and nothing else', async () => {
+    // A leaf is a rim of ridge and, unless it stands on edge, a face of membrane
+    // over it (tools/hull-models/factions/pelagia.mjs). Both are laid out over
+    // `leafV` whole, and every other part of the two finishes is under it whole,
+    // so no part is half level.
+    const { algae_membrane: face, growth_ridge: rim } = NAVY_SURFACE_SCALES.pelagia!;
+    assert.equal(face!.leafV, rim!.leafV);
+    const over = face!.leafV!;
+    const files = readdirSync(MODELS).filter((file) => file.endsWith('-pelagia.glb'));
+    assert.equal(files.length, 28);
+    let leaves = 0;
+    for (const file of files) {
+      const parts = new Map<string, { finish: string; leaf: boolean }>();
+      (await committed(file)).traverse((o) => {
+        if (!(o instanceof Mesh)) return;
+        const finish = (o.material as Material).name;
+        if (finish !== 'algae_membrane' && finish !== 'growth_ridge') return;
+        const uv = o.geometry.getAttribute('uv');
+        const v = Array.from({ length: uv.count }, (_, i) => uv.getY(i));
+        const leaf = v.every((at) => at > over - 1e-6) && v.some((at) => at > over + 1e-3);
+        if (!leaf)
+          assert.ok(
+            v.every((at) => at < over + 1e-6),
+            `${file} ${o.name}: half over the line`
+          );
+        parts.set(o.name, { finish, leaf });
+      });
+      for (const [name, { finish, leaf }] of parts) {
+        const isFace = /_face(_[sp])?$/.test(name);
+        if (isFace) {
+          assert.ok(leaf && finish === 'algae_membrane', `${file} ${name}`);
+          const plate = parts.get(name.replace(/_face(_[sp])?$/, ''));
+          assert.ok(plate?.leaf && plate.finish === 'growth_ridge', `${file} ${name} has no rim`);
+          leaves++;
+        } else if (leaf) assert.equal(finish, 'growth_ridge', `${file} ${name}`);
+      }
     }
-    assert.equal(bladeFrame(new BufferGeometry().setFromPoints([]), BLADE), null);
-  });
-
-  it('marks blades on the High template alone, and on the membrane alone', () => {
-    const raw = hull();
-    const fin = new Mesh(new BoxGeometry(20, 4, 0.4).rotateZ(0.6), materialsOf(raw)[3]!);
-    assert.equal((fin.material as Material).name, 'algae_membrane');
-    raw.add(fin);
-    const low = buildTemplate(raw, KEY, 'standard', ACTIVE_PALETTE, false).root;
-    const high = buildTemplate(raw, KEY, 'standard', ACTIVE_PALETTE, true).root;
-    // Low's geometry is what it always was: no part of it carries a frame.
-    for (const name of [...COMMUNE, 'grown_steel', 'bio_light'])
-      assert.equal(framesOf(low, name), null, `Low's ${name}`);
-    // At High every part of the membrane carries one, so they still merge
-    // into one draw: the fin its own, the squat part the turn that changes
-    // nothing. No other material has blades, and none carries a frame.
-    const frames = framesOf(high, 'algae_membrane');
-    assert.ok(frames);
-    assert.equal(frames.size, 2);
-    assert.ok(frames.has('0.0000 0.0000 0.0000 1.0000'));
-    for (const name of ['chitin_hull', 'growth_ridge', 'spore_pod', 'grown_steel', 'bio_light'])
-      assert.equal(framesOf(high, name), null, `High's ${name}`);
-    const count = (root: Group) => materialsOf(root).length;
-    assert.equal(count(high), count(low), 'a frame split a material into two draws');
-  });
-
-  it("finds the Corvette's three blades and none of the Verger's vanes", async () => {
-    // Three of the Corvette's four membranes are leaves: two pectorals 2.45
-    // depths long and the dorsal blade #1844 names, 2.97. Its fan fluke is
-    // 1.75, as wide as it is long, and keeps the model's frame (#2028).
-    const corvette = buildTemplate(
-      await committed(UnitKind.Corvette),
-      KEY,
-      'standard',
-      ACTIVE_PALETTE,
-      true
-    ).root;
-    const fins = framesOf(corvette, 'algae_membrane');
-    assert.ok(fins);
-    assert.equal(fins.size, 4);
-    assert.ok(fins.has('0.0000 0.0000 0.0000 1.0000'));
-    // The Verger's are a pair of broad trim vanes, the larger 1.80 depths
-    // long, and a listening dome: square to the keel is right for each. (The
-    // Drifter stood here until #2028 put its vanes on stalks, which made them
-    // leaves, and the Blight until #2067 did the same, as it did the Weaver's.)
-    const verger = buildTemplate(
-      await committed(UnitKind.Verger),
-      { unit: UnitKind.Verger, faction: Faction.Pelagia },
-      'standard',
-      ACTIVE_PALETTE,
-      true
-    ).root;
-    assert.deepEqual([...framesOf(verger, 'algae_membrane')!], ['0.0000 0.0000 0.0000 1.0000']);
-    // The rule's neighbours, so a table that moves it says what moved: the
-    // Corvette's pectorals above are the nearest blades at 2.45, then the
-    // Drifter's vanes at 2.62, and the Drifter's drive fluke at 2.03 is
-    // the nearest thin part fielded that is not one (the Rootstock's bud
-    // sheaths, 2.07, are too thick through). The Chorister's port fin is 2.64
-    // and the Spinner's pectorals 3.48. The Spinner's forked fluke, 1.74, and
-    // its sacs are squatter still, and the Drifter's bay lips are long but
-    // nearly half as thick as they are deep.
-    const blades = async (unit: UnitKind) => {
-      const key = { unit, faction: Faction.Pelagia };
-      const root = buildTemplate(await committed(unit), key, 'standard', ACTIVE_PALETTE, true).root;
-      const frames = framesOf(root, 'algae_membrane')!;
-      frames.delete('0.0000 0.0000 0.0000 1.0000');
-      return frames.size;
-    };
-    assert.equal(await blades(UnitKind.Chorister), 2);
-    assert.equal(await blades(UnitKind.Drifter), 2);
-    assert.equal(await blades(UnitKind.Blight), 2);
-    assert.equal(await blades(UnitKind.Weaver), 2);
-    assert.equal(await blades(UnitKind.Spinner), 2);
+    assert.ok(leaves > 40, `${leaves} leaves`);
   });
 
   it('reads an image by the scale its draw wrote', () => {

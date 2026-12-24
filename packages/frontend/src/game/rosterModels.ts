@@ -27,7 +27,8 @@
  *   and brightness is the renderer's, and the register every model is put on
  *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark. A
  *   finish authored pale stands off it: over it, or a step under where it is a
- *   matte metal (claddingInk.ts `paleLift`).
+ *   matte metal (claddingInk.ts `paleLift`). One under a dark trim sheet stands
+ *   over it by what the sheet takes (`TRIM_SHEET.LIFT`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
@@ -42,7 +43,6 @@
 
 import {
   Box3,
-  BufferAttribute,
   BufferGeometry,
   Color,
   Group,
@@ -55,7 +55,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Faction, StructureKind, structureStatsFor, UnitKind } from '@echoes/shared';
+import { Faction, StructureKind, structureStatsFor, TRIM_SHEET, UnitKind } from '@echoes/shared';
 import { ACTIVE_PALETTE, type Palette } from './palette.ts';
 import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
@@ -65,13 +65,7 @@ import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts'
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
 import { installInstanceGlow, keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { trimSheet } from './trimSheets.ts';
-import {
-  NAVY_BLADE_ATTRIBUTE,
-  bladeFrames,
-  installNavySurface,
-  type BladeRule,
-  type NavySurface,
-} from './navySurface.ts';
+import { installNavySurface, type NavySurface } from './navySurface.ts';
 import { navyEdge, navySurface } from './navySurfaces.ts';
 import type { NavyEdge } from './navySurfaces.generated.ts';
 import { groundEdges, installGroundEdge } from './groundEdge.ts';
@@ -90,8 +84,8 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * makes for props, and it repairs two faults the old ×1.5 lift could not.
  *
  * An export's *absolute* darkness is arbitrary: across the approved roster the
- * brightest cladding material spans 0.03 linear (the Commune's Thurible) to
- * 0.82 (the Hadron foundry's `alloy_white`), because each design
+ * brightest cladding material spans 0.05 linear (the Directorate's red, on its
+ * structures) to 0.82 (the Hadron foundry's `alloy_white`), because each design
  * brief was honoured on its own terms and nothing ever compared two of them.
  * Lifting all of them by one factor keeps that spread; normalising deletes it.
  *
@@ -108,11 +102,12 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * 0.16 × 0.42 = 0.067 against the props' 0.06 — which is the ordering
  * environmentModels.ts documents and could not previously satisfy.
  *
- * One kind of finish is drawn over it: one authored pale and polished, by
+ * Two kinds of finish are drawn over it. One authored pale and polished is, by
  * `paleLift` (#2158). A register that lands every model's brightest finish on
  * one number cannot tell alloy from a dark navy's best red, and the Knights'
  * alloy drew as mid-grey steel. A matte one needs no lift to read as pale, and
- * stands a step under it (#2255).
+ * stands a step under it (#2255). And one under a trim sheet that is mostly shade
+ * is, by what its navy says the sheet takes back (`TRIM_SHEET.LIFT`, #2280).
  */
 export const CLADDING_CEILING = 0.16;
 
@@ -432,19 +427,21 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
     const { r, g, b } = material.color;
     const ratio = brightest > 0 ? authored / brightest : 1;
     const register = CLADDING_CEILING * (CLADDING_FLOOR + (1 - CLADDING_FLOOR) * ratio);
+    const sheet: unknown = material.userData.trim;
+    // A dark sheet takes the finish down, so the finish stands over the
+    // register by what its navy says the sheet takes (#2280).
+    const lift = typeof sheet === 'string' ? (TRIM_SHEET.LIFT[sheet] ?? 1) : 1;
     claddingInk(
       material.color,
       primary,
       authored,
       linearSaturation(r, g, b),
-      register * paleLift(authored, material.metalness, material.roughness)
+      register * paleLift(authored, material.metalness, material.roughness) * lift
     );
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).
-    if (typeof material.userData.trim === 'string') {
-      material.map = trimSheet(material.userData.trim);
-    }
+    if (typeof sheet === 'string') material.map = trimSheet(sheet);
     if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
   }
 }
@@ -461,9 +458,8 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
  *
  * `eachPart` sees every part's own geometry once its transform is baked and
  * before it is merged away, which is the last moment a part can be told from
- * its neighbours: the High template marks its blades there (#1844) and finds
- * its creases (#2255). It answers the geometry to merge, the one it was given
- * or another in its place.
+ * its neighbours: the High template finds its creases there (#2255). It answers
+ * the geometry to merge, the one it was given or another in its place.
  */
 export type EachPart = (geometry: BufferGeometry, material: Material) => BufferGeometry;
 export function mergeByMaterial(root: Group, eachPart?: EachPart): Group {
@@ -612,14 +608,11 @@ export function buildTemplate(
     }
   });
   recolor(copy, key.faction, look, palette);
-  // The High quality's template alone: which cladding wears which surface,
-  // found before the parts are merged, since a surface that names a blade
-  // has each part say whether it is one while it is still a part (#1844).
-  // Which cladding wears a ground edge, too, since a part knows its own
-  // creases and a merged buffer does not (#2255). Low passes nothing, and its
-  // geometry is what it always was.
+  // The High quality's template alone: which cladding wears which surface, and
+  // which wears a ground edge. That one is found before the parts are merged,
+  // since a part knows its own creases and a merged buffer does not (#2255).
+  // Low passes nothing, and its geometry is what it always was.
   const surfaces = new Map<Material, NavySurface>();
-  const blades = new Map<Material, BladeRule>();
   const edges = new Map<Material, NavyEdge>();
   if (high) {
     for (const material of materialClones.values()) {
@@ -628,23 +621,16 @@ export function buildTemplate(
       if (edge !== null) edges.set(material, edge);
       if (material.normalMap !== null) continue;
       const surface = navySurface(FACTION_SLUG[key.faction], material.name);
-      if (surface === null) continue;
-      surfaces.set(material, surface);
-      if (surface.scale.blade !== undefined) blades.set(material, surface.scale.blade);
+      if (surface !== null) surfaces.set(material, surface);
     }
   }
   const template = normalise(
     copy,
     key,
     high,
-    blades.size === 0 && edges.size === 0
+    edges.size === 0
       ? undefined
       : (geometry, material) => {
-          const rule = blades.get(material);
-          if (rule !== undefined) {
-            const frames = new BufferAttribute(bladeFrames(geometry, rule), 4);
-            geometry.setAttribute(NAVY_BLADE_ATTRIBUTE, frames);
-          }
           const edge = edges.get(material);
           return edge === undefined ? geometry : groundEdges(geometry, edge);
         }

@@ -25,8 +25,8 @@
  * at 75 m along +X, the hull axis at y = 0: the dredge fan's middle
  * scallop is on the bow at +37.5 and the paddle's round on the stern at
  * −37.5, 36 m across the two hold lobes and 15.4 m from the foot of
- * `growth_ring_2` under the keel to the top of `cargo_light`. 27 parts,
- * 4,100 triangles, four materials: `chitin_hull`, `growth_ridge`,
+ * `growth_ring_2` under the keel to the top of `cargo_light`. 29 parts,
+ * 4,190 triangles, four materials: `chitin_hull`, `growth_ridge`,
  * `algae_membrane` and `bio_light` at 0.9.
  *
  * Every figure here was read off the built file on 3 December 2026, after
@@ -38,15 +38,15 @@
  *
  * WHAT IT IS, from the bow:
  *
- * - **The dredge fan**, `dredge_fan`: one plate in the ridge finish
- *   across the bow, 32.4 m across and 10.8 m long, 1.3 m thick over its
- *   bevel and lying 1.35 to 2.65 m under the axis. Its back edge is
- *   square to the keel at x = +26.7, let into the nose, with both corners
- *   rounded; its front is a half-oval of seven scallops 0.9 m deep, the
- *   middle one on the bow. It stands 8.9 m outboard of the pod each side
- *   where they meet and 4.2 m, 2.1 px at the floor (0.5 px/m), outboard
- *   of the pod's widest beam, so it is the bow there as well as from the
- *   conn.
+ * - **The dredge fan**, `dredge_fan`: one pale plate across the bow with
+ *   a veined leaf let into its top face, 32.4 m across and 10.8 m long,
+ *   1.3 m thick over its bevel and lying 1.35 to 2.65 m under the axis.
+ *   Its back edge is square to the keel at x = +26.7, let into the nose,
+ *   with both corners rounded; its front is a half-oval of seven scallops
+ *   0.9 m deep, the middle one on the bow. It stands 8.9 m outboard of
+ *   the pod each side where they meet and 4.2 m, 2.1 px at the floor
+ *   (0.5 px/m), outboard of the pod's widest beam, so it is the bow there
+ *   as well as from the conn.
  * - **Seven fan ribs**, `fan_rib_1..7`: one along each scallop in the
  *   body's own darker skin, 4.1 to 6.2 m long, standing 0.3 m over the
  *   plate. None is inside the body.
@@ -59,8 +59,8 @@
  *   height, 58.5 m from its blunt nose at +30 to its tail point at −28.5
  *   and closed at both. 24 m across and 13.9 m deep where it is fullest
  *   at x = +4, and drawn down aft to a stock 7 m across from x = −22.
- * - **The hold, one lobe on each flank** (`cargoLobes`), in the ridge
- *   finish: orbs 16 m across and 10 m deep with their centres 10 m off
+ * - **The hold, one lobe on each flank** (`cargoLobes`), in the pod's own
+ *   chitin: orbs 16 m across and 10 m deep with their centres 10 m off
  *   the keel, so each reaches 18 m off it, 6 m (3 px) outboard of the
  *   pod, and the hold is the widest thing on the hull. Both start at
  *   x = +19. `cargo_lobe_p` is 26.0 m long, to −7.0; `cargo_lobe_s` is
@@ -71,10 +71,10 @@
  *   as much under the keel (`growthRings`). The second and third run
  *   from one hold lobe across the back to the other, and the fourth
  *   meets the starboard lobe alone.
- * - **The drive**: `drive_paddle`, one membrane plate lying flat off the
- *   stock, round, no fork and no points, 15.7 m across and 11.3 m long,
- *   its root 0.70 m inside the pod at x = −26.6 and its round on the
- *   stern.
+ * - **The drive**: `drive_paddle`, one pale plate lying flat off the
+ *   stock with a veined leaf let into its top face, round, no fork and no
+ *   points, 15.7 m across and 11.3 m long, its root 0.70 m inside the pod
+ *   at x = −26.6 and its round on the stern.
  * - **Five running lights**, buds of 0.55 to 0.8 m: on the back ahead of
  *   the hold at x = +25.6; on the port hold lobe at (+9, z −11); on the
  *   back between the lobes at (+5.5, −1.6); on the starboard hold lobe
@@ -178,17 +178,14 @@
  *   sides the port's `cargo_lobe_port` and `_starboard` had, and the
  *   three tendrils keep their names.
  * - **What it cost, declared.** 25 parts where there were 30 and 3,900
- *   triangles where there were 3,396. The generated outline is 32
- *   vertices where it was 33. The baked map is 300 by 144 px where it was
- *   300 by 211, and the plan 1,750 m² where it was 1,588. The model is
- *   15.4 m from foot to top where it was 34.6, so the sprite's relief is
- *   spread over less than half the range
+ *   triangles where there were 3,396 (29 and 4,190 now, with #2197's work
+ *   lamp and its stalk and #2280's two leaves). The generated outline is
+ *   32 vertices where it was 33. The baked map is 300 by 144 px where it
+ *   was 300 by 211, and the plan 1,750 m² where it was 1,588. The model
+ *   is 15.4 m from foot to top where it was 34.6, so the sprite's relief
+ *   is spread over less than half the range
  *   (packages/frontend/src/game/bake.ts) and the mean of the rim wash
- *   term, 0.55 (1 − h)³, is 0.035 where it was 0.049. The paddle is the
- *   hull's one membrane part and is not a blade to the client's High
- *   surface, 1.39 depths long under the 2.35 `SURFACE` draws its line at
- *   (factions/pelagia.mjs), where the port's three paddles and two fluke
- *   blades were five.
+ *   term, 0.55 (1 − h)³, is 0.035 where it was 0.049.
  * - **How the work lamp hangs** (#2197). The block says under the bow, on
  *   a short mount, face down. Decided here: a bud as the running lights
  *   are buds, 0.05 m under the brow light's radius; a stalk of the pod's
@@ -196,12 +193,12 @@
  *   the body; under the pod's nose and not under the fan, whose plate is
  *   the gear the beam lights the floor for.
  *
- * THE VALUE. 0.074 of the plan is brighter than a linear luminance of 0.1
- * on the baked albedo, as 0.074 of the port's was: the paddle alone is
- * `algae_membrane`. The fan, the hold and the rings are ridge on a chitin
- * pod, both under that line, so the hold and the gear separate from the
- * body by one value step and by relief, not by brightness. The block's
- * rest state is "dim".
+ * THE VALUE. 0.23 of the plan is brighter than a linear luminance of 0.1
+ * on the baked albedo since #2280, where it was 0.074: the five rings,
+ * the rims of the fan and the paddle, and the lips of the growth zones
+ * down the pod and the hold. The hold is the pod's own skin and tells
+ * from it by relief and by its own zones, and the gear tells by its pale
+ * rim. The block's rest state is "dim", which is its lamps.
  *
  * THE LIGHT. SIG 18 is the glow table's second band, "dim — running
  * lights or marks", and that is what is here: five buds of `bio_light` at
@@ -242,21 +239,21 @@
  * by its underside, at the floor under the bow. No map reads it and gate 3
  * does not count it.
  *
- * CONTACTS (`node tools/hull-models/contacts.mjs harvester-pelagia`): 31
- * pairs meet and every one is a mount: the body with each ring, each
- * hold lobe, the fan, the paddle and three lamps; the middle three
- * rings with the hold lobes they run into, five pairs; each hold lobe
- * with its lamp; the fan with its seven ribs and three tendrils; the
- * body with the work lamp's stalk and the stalk with its bulb. The
- * body is not a closed part, so that tool cannot say a part is inside
- * it: the fan, ribs and tendrils were read vertex by vertex against it
- * instead, and no vertex of any is inside. The fan is rooted through
- * the nose all the same. The fan's plan is 268.0 m², the exact area of
- * its triangles from above; drawn on a 0.05 m raster, 34.8 m² of it
- * lies inside `pod_body`'s plan, between x = +26.70 and +29.95; and the
- * plate's mid-plane at y = −2 is inside the pod's own section over
- * 25.4 m² of that, which is its mount. No vertex of it is inside only because its back edge has
- * none there.
+ * CONTACTS (`node tools/hull-models/contacts.mjs harvester-pelagia`): 35
+ * pairs meet and every one is a mount: the body with each ring, each hold
+ * lobe, the fan, the paddle and three lamps; the middle three rings with
+ * the hold lobes they run into, five pairs; each hold lobe with its lamp;
+ * the fan with its three tendrils and its leaf, and that leaf with the
+ * seven ribs; the paddle with its leaf, and both leaves with the body; the
+ * body with the work lamp's stalk and the stalk with its bulb. The body is
+ * not a closed part, so that tool cannot say a part is inside it: the fan,
+ * ribs and tendrils were read vertex by vertex against it instead, and no
+ * vertex of any is inside. The fan is rooted through the nose all the same.
+ * The fan's plan is 268.0 m², the exact area of its triangles from above;
+ * drawn on a 0.05 m raster, 34.8 m² of it lies inside `pod_body`'s plan,
+ * between x = +26.70 and +29.95; and the plate's mid-plane at y = −2 is
+ * inside the pod's own section over 25.4 m² of that, which is its mount. No
+ * vertex of it is inside only because its back edge has none there.
  *
  * THE SIDES. −z is port (kit.mjs `bothSides`, #642): `cargo_lobe_p`,
  * `flank_light_port` and `feed_tendril_port` are at −z.
@@ -334,7 +331,7 @@ pelagia.growthRings(root, ridge, {
   cut,
 });
 
-// "Wide cargo body": the hold is a pair of lobes in the ridge finish, one
+// "Wide cargo body": the hold is a pair of lobes in the pod's own skin, one
 // swelling out of each flank and carrying the outline 6 m past the pod's
 // own beam. Both stand as far off the keel and start at one station; the
 // starboard one is drawn out aft, which is the accent.
@@ -342,7 +339,7 @@ pelagia.growthRings(root, ridge, {
 const HOLD = { z: 10, y: -0.5, ry: 5, rz: 8, fore: 19 };
 const HOLD_P = { rx: 13 };
 const HOLD_S = { rx: 18.2 };
-pelagia.cargoLobes(root, ridge, {
+pelagia.cargoLobes(root, chitin, {
   lobes: [
     ['p', HOLD.fore - HOLD_P.rx, HOLD.y, -HOLD.z, HOLD_P.rx, HOLD.ry, HOLD.rz, 0.05],
     ['s', HOLD.fore - HOLD_S.rx, HOLD.y, HOLD.z, HOLD_S.rx, HOLD.ry * 0.96, HOLD.rz, -0.04],
@@ -359,8 +356,8 @@ const holdTop = (side, x, z) => {
   return HOLD.y + ry * Math.sqrt(1 - u * u - v * v);
 };
 
-// "External intake dredge gear": the dredge fan, one plate in the ridge
-// finish across the bow and broader than the pod, its back edge square
+// "External intake dredge gear": the dredge fan, one pale plate across the
+// bow with a leaf let into it, broader than the pod, its back edge square
 // to the keel and let into the nose, its two corners rounded, and its
 // front a half-oval of seven scallops to the bow; a rib in the body's own
 // skin lying along each scallop; and three feed tendrils hung from under
@@ -374,25 +371,29 @@ const fanAt = (deg, k = 1) => {
 };
 const SCALLOPS = [72, 48, 24, 0, -24, -48, -72];
 const inFrom = (deg, d) => fanAt(deg, 1 - d / FAN_REACH);
-pelagia.driveFluke(root, ridge, {
-  name: 'dredge_fan',
-  y: FAN.y,
-  t: FAN.t,
-  bevel: FAN.bevel,
-  outline: [
-    [FAN.x, FAN.half - 3.2],
-    [FAN.x + 0.6, FAN.half - 1.1],
-    ...SCALLOPS.flatMap((deg) => [
-      inFrom(deg + 12, FAN.notch),
-      fanAt(deg + 6, 0.995),
-      fanAt(deg),
-      fanAt(deg - 6, 0.995),
-    ]),
-    inFrom(-84, FAN.notch),
-    [FAN.x + 0.6, -(FAN.half - 1.1)],
-    [FAN.x, -(FAN.half - 3.2)],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    name: 'dredge_fan',
+    y: FAN.y,
+    t: FAN.t,
+    bevel: FAN.bevel,
+    outline: [
+      [FAN.x, FAN.half - 3.2],
+      [FAN.x + 0.6, FAN.half - 1.1],
+      ...SCALLOPS.flatMap((deg) => [
+        inFrom(deg + 12, FAN.notch),
+        fanAt(deg + 6, 0.995),
+        fanAt(deg),
+        fanAt(deg - 6, 0.995),
+      ]),
+      inFrom(-84, FAN.notch),
+      [FAN.x + 0.6, -(FAN.half - 1.1)],
+      [FAN.x, -(FAN.half - 3.2)],
+    ],
+  }
+);
 // `[deg, half-length, half-width]`: a rib lying along its scallop and
 // ending 0.6 m inside its tip, each its own.
 const RIBS = [
@@ -433,26 +434,30 @@ pelagia.tendrils(root, ridge, {
 // The drive: one round paddle lying flat off the stock, no fork and no
 // points, the starboard side a little the fuller.
 const PADDLE = { y: 0, t: 0.5, bevel: 0.2 };
-pelagia.driveFluke(root, membrane, {
-  name: 'drive_paddle',
-  y: PADDLE.y,
-  t: PADDLE.t,
-  bevel: PADDLE.bevel,
-  outline: [
-    [-26.4, 1.9],
-    [-29.5, 5.6],
-    [-32, 7.5],
-    [-34.5, 7.8],
-    [-36.4, 6.4],
-    [STERN + PADDLE.bevel, 3.4],
-    [STERN + PADDLE.bevel, -3.2],
-    [-36.3, -6.2],
-    [-34.4, -7.5],
-    [-31.9, -7.2],
-    [-29.4, -5.3],
-    [-26.6, -1.9],
-  ],
-});
+pelagia.driveFluke(
+  root,
+  { membrane, ridge },
+  {
+    name: 'drive_paddle',
+    y: PADDLE.y,
+    t: PADDLE.t,
+    bevel: PADDLE.bevel,
+    outline: [
+      [-26.4, 1.9],
+      [-29.5, 5.6],
+      [-32, 7.5],
+      [-34.5, 7.8],
+      [-36.4, 6.4],
+      [STERN + PADDLE.bevel, 3.4],
+      [STERN + PADDLE.bevel, -3.2],
+      [-36.3, -6.2],
+      [-34.4, -7.5],
+      [-31.9, -7.2],
+      [-29.4, -5.3],
+      [-26.6, -1.9],
+    ],
+  }
+);
 
 // "Dim at rest — running lights or marks along the hull": five buds, no
 // two answering across the keel — one on the back ahead of the hold, one
@@ -499,4 +504,4 @@ pelagia.lightBuds(root, light, {
 });
 
 metreTrue(root, L, { drawn: L });
-await exportGlb(root, 'harvester-pelagia.glb');
+await exportGlb(root, 'harvester-pelagia.glb', { trim: pelagia.TRIM });

@@ -56,9 +56,10 @@ export const INK_SHARE_PALE = 0.2;
  * SPEC — where pale starts and where it is complete, as the linear
  * luminance of the finish's authored base colour. 0.55 sits just over the
  * Consortium's `hazard_amber` (0.510), the palest finish authored in its
- * navy's primary, so no navy's primary fades. 0.80 sits just under the two palest any
- * navy carries: the Knights' alloy (0.815) and the Commune's `spore_pod`
- * (0.821). claddingInk.test.ts holds both sentences to the approved models.
+ * navy's primary, so no navy's primary fades. 0.80 sits just under the palest any
+ * navy carries, the Knights' alloy (0.815). claddingInk.test.ts holds both sentences
+ * to the approved models. The Commune's bone (0.539) stands just under the first on
+ * purpose (#2280): it is pale beside its navy's skin and takes no lift.
  *
  * The value is the finish's own and not its rank on the model, which is what
  * the register uses. The Directorate's brightest finish was its red at 0.051 on
@@ -83,11 +84,9 @@ export const INK_SHARE_GREY = 0.45;
  * the finish's authored base colour, (max − min) / max of its linear
  * channels. 0.40 sits just over every finish authored as a grey, the
  * Directorate's `weld_steel` (0.382) the most saturated of them. 0.65 sits
- * under every finish authored as a colour that is not pale, the Commune's
- * `bio_vein_unlit` (0.699) the least saturated; its `spore_pod` (0.580) is
- * a colour under it, pale, and held at 0.20 by `inkShare`'s lesser share.
- * claddingInk.test.ts holds both sentences to the approved models, and the
- * steels and near-blacks between the two.
+ * under every finish authored as a colour, the Commune's `bio_vein_unlit`
+ * (0.699) the least saturated. claddingInk.test.ts holds both sentences to
+ * the approved models, and the steels and near-blacks between the two.
  */
 export const GREY_FROM = 0.65;
 export const GREY_TO = 0.4;
@@ -116,9 +115,9 @@ export const MATTE_LIFT = 0.9;
 /**
  * TUNABLE — where a metal stops hiding its value in what it mirrors, as
  * roughness: at 0.5 it still does, and at 0.74, the Knights' `satin_alloy`, it
- * has. `METAL_FROM` is the metalness a finish is a metal from. Pale growth is
- * none and hid nothing, so the Commune's `spore_pod` (0.05) and the haze its
- * Veil wears keep the lift the owner accepted, as rough as they are.
+ * has. `METAL_FROM` is the metalness a finish is a metal from. What is no metal
+ * hid nothing, so the haze the Commune's Veil wears keeps the lift the owner
+ * accepted, as rough as it is.
  * claddingInk.test.ts holds every pale finish to one side or the other.
  */
 export const MATTE_FROM = 0.5;
