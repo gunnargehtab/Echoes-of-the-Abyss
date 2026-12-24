@@ -785,7 +785,8 @@ from any camera, which is what the silhouette law has always asked for
   the shell. A plate is fitted under the lip ahead whatever the two sizes, since most of the
   navy's hulls are widest amidships behind a smaller head, and one that does not lap is refused.
 - **A plate is one closed solid.** From low, from astern and from underneath, what shows under a
-  lip is a dark face. The builder refuses a plate with an open edge.
+  lip is a dark face. The builder refuses a plate with an open edge, and one whose corners are
+  drawn so long that its rim folds back over it, and says how long they may be.
 - **The pale edge is the plate's own after band.** Nothing can bury it, as step 1's lips were
   buried on four hulls.
 - **A light lies on one plate's skin.** On a lip, under one or across a join, it is refused, or

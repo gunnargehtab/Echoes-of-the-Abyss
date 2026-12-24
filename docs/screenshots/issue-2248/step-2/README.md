@@ -47,7 +47,7 @@ today's Dredge at High, 48 stills at 12 a second.
 | Mirror, waists, forked reach | 0.96; five of 24 to 27 %; 12 % | 0.97; three of 19 to 23 %; 12 % | `plans.mjs thurible` |
 | Limbs 4 m clear, a side | 5 | 3 of 5 | the same |
 | Nearest plan | the Dredge | the Treble, 0.71 | the same |
-| Light from above | 100 % | 98.6 % | `step-1/held.mjs 871fc2e33` |
+| Light from above | 100 % | 98.5 % | `step-1/held.mjs 871fc2e33` |
 | Near-white pixels in `low`, over luma 140 and 200 | 380 and 0 | 240 and 0 | [glint.mjs](glint.mjs) |
 | Near-white pixels in `side`, over luma 140 and 200 | 4,060 and 1,277 | 3,513 and 924 | the same |
 
@@ -58,6 +58,11 @@ each Thurible in view, and no other hull carries it.
 them. The shield is cut 29 facets across, where a ring stops at fifteen, since its edge is the bow
 in plan and ran in straights of up to 12.6 m. And the four marginal spines the block asked for are
 gone: the target has none, and the drawn corners do their work.
+
+**One corner is shorter than in these frames.** At the target's 3.4 m, the second plate's rim folded
+back over itself for 0.17 m² a side, which no camera here shows and every check passed. The builder
+refuses a fold now, and that plate's corners reach 2.7 m. The numbers above are the plate as it is;
+the frames and their near-white counts were taken before.
 
 **No other model changed.** `held.mjs` reads the other thirteen part for part as they were.
 

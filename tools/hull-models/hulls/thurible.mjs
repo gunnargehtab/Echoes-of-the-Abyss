@@ -98,7 +98,7 @@
  *   keel, each coming out 2 m ahead of the lip before it. As cut, plate 4
  *   comes out 25.6 m across and 6.0 m tall and flares to 37.2 m and 7.9 m
  *   at its lip; plate 0 from 13.2 m and 3.3 m to 21.6 m and 4.6 m. The two
- *   after corners of each are drawn 3.2 to 4.6 m aft of its lip. Each is
+ *   after corners of each are drawn 2.7 to 4.6 m aft of its lip. Each is
  *   three parts and one closed solid: its skin; its pale lip,
  *   `tergite_lip_i`, 0.9 m wide; and `tergite_shade_i`, black, which is
  *   the neck that comes out from under the lip ahead, the wall under its
@@ -250,12 +250,14 @@ const cut = directorate.cut();
  * The five plates behind the head, stern first: `[fore, lip, half-beam at
  * the fore end and at the lip, crown height at each, the corners' reach]`
  * in metres, the numbers the owner's frame was drawn at (#2248,
- * docs/screenshots/issue-2248/mockup.patch). Each comes out 2 m ahead of
- * the lip before it, and narrower, and lower.
+ * docs/screenshots/issue-2248/mockup.patch), but for one: the second
+ * plate's corners reach 2.7 m and not the frame's 3.4, at which that
+ * plate's rim folds back over itself and `lappedShell` refuses it. Each
+ * comes out 2 m ahead of the lip before it, and narrower, and lower.
  */
 const PLATES = [
   [-30.6, -42, [6.6, 10.8], [3.4, 4.7], 4.6, { early: 0.7 }],
-  [-20.8, -32.6, [8.2, 13.8], [4.3, 5.9], 3.4],
+  [-20.8, -32.6, [8.2, 13.8], [4.3, 5.9], 2.7],
   [-10.6, -22.8, [9.8, 15.2], [5.1, 6.8], 3.2],
   [-0.2, -12.6, [11.2, 17.0], [5.7, 7.5], 3.2],
   [10, -2.2, [12.8, 18.6], [6.2, 8.1], 3.2],
