@@ -55,19 +55,20 @@ The Bulwark burned in 7 views of its 36, the Derrick in 6, the Cruiser and the F
 the Vent Tap in 4. From 10 degrees, the lowest a player gets, the three hulls tried burned in 16 of 108,
 the Bulwark, the Derrick and the Tender, and none does now.
 
-[white.mjs](white.mjs) counts near-white pixels in the frames below, one bearing each. The GTX 1070
-counted the hulls' for the trial. A yard takes no order to go silent, so its lamps are read lit here and
-dark above:
+[white.mjs](white.mjs) counts near-white pixels in frames from 18 degrees, one bearing each. The GTX
+1070 counted the hulls' for the trial. A yard takes no order to go silent, so its lamps are read lit
+here and dark above:
 
-| From 18 degrees | Before | Now | The GTX 1070, before | Its trial |
+| In the frame | Before | Now | The GTX 1070, before | Its trial |
 | --- | --- | --- | --- | --- |
 | The twenty hulls silent, in eleven frames | 8,783 | 6 | 8,689 | 79 |
 | The same at Low | 8,699 | 5 | 8,586 | Not counted |
 | The twenty hulls at rest | 8,392 | 603 | 8,092 | 589 |
 | The eight yards at rest, in nine frames | 7,397 | 98 | Not counted | Not counted |
 
-The Foundry's forge floor was the palest of all, 4,345 pixels of it, and is amber. What is left at rest
-is motes in the searchlights and specks in the water, and no lamp.
+The Foundry was the palest yard: 4,345 pixels over its forge floor, a roof seam, its rim strips and a
+crane's lamp. All are amber now. What is left at rest is motes in the searchlights and specks in the
+water, and no lamp.
 
 ## From above
 

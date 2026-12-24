@@ -3,7 +3,7 @@
  *
  *   node docs/screenshots/issue-2296/step-3/white.mjs <before-dir> <after-dir>
  *
- * Each folder holds ../step-1/frames.mjs's `silent` or `roster` frames, taken side-on with PITCH=18.
+ * Each folder holds ../step-1/frames.mjs's `silent`, `roster` or `yards` frames, taken with PITCH=18.
  * A pixel is near white over luma 200 of 255 with no more than 60 between its channels. A lamp's own
  * light is amber and is not, so what is counted is a surface mirroring the rig. It is the measure
  * step 2's run on the GTX 1070 took (../step-2/README.md, "The lamps' glass burns white side-on").
