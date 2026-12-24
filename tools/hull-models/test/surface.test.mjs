@@ -260,7 +260,7 @@ test("a table's mirror and its navy's ground edges are carried across and never 
   );
 });
 
-test('a finish that wears another\'s image draws none of its own', async () => {
+test("a finish that wears another's image draws none of its own", async () => {
   // The Directorate's two shells are one skin in two colours (#2248).
   const rows = await drawAll();
   const own = rows.filter((row) => row.navy === 'directorate').map((row) => row.name);
@@ -281,28 +281,42 @@ test("a wing-case's rib on the axis is one of a rank, so a flank needs no second
     return sum / 512;
   };
   for (let k = 0; k < table.ribs; k++) {
-    assert.ok(Math.abs(along(k * pitch) - table.ribM) < 1e-9, `rib ${k} stands ${along(k * pitch)}`);
+    assert.ok(
+      Math.abs(along(k * pitch) - table.ribM) < 1e-9,
+      `rib ${k} stands ${along(k * pitch)}`
+    );
     assert.ok(Math.abs(along((k + 0.5) * pitch) + table.scoreM) < 1e-9, `score ${k}`);
   }
 });
 
-test('the accepted numbers of two navies are the ones the bible prints', async () => {
-  // docs/art-direction.md, "A navy's surface": SPEC since 23 December 2026 (#2248, #2255).
+test('the accepted numbers of three navies are the ones the bible prints', async () => {
+  // docs/art-direction.md, "A navy's surface": SPEC since 23 December 2026 (#2248, #2255), and
+  // the Commune's pigment since the 24th (#2280).
   const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
   const from = doc.indexOf('| Material | What | Keys | Value |');
   assert.ok(from >= 0, 'art-direction.md lost the table');
   const rows = doc.slice(from, doc.indexOf('\n\n', from)).split('\n').slice(2);
-  assert.equal(rows.length, 11);
-  const owner = { shell_violet: 'directorate', satin_alloy: 'hadron', satin_crystal: 'hadron' };
+  assert.equal(rows.length, 13);
+  const owner = {
+    shell_violet: 'directorate',
+    chitin_hull: 'pelagia',
+    satin_alloy: 'hadron',
+    satin_crystal: 'hadron',
+  };
   const navies = await navySurfaces();
   for (const row of rows) {
-    const [materials, , keys, value] = row.split('|').slice(1, -1).map((cell) => cell.trim());
+    const [materials, , keys, value] = row
+      .split('|')
+      .slice(1, -1)
+      .map((cell) => cell.trim());
     const names = keys.replace(/`/g, '').split(', ');
-    const edge = names[0].startsWith('edge ');
-    names[0] = names[0].replace('edge ', '');
+    // A first key may say where its row's keys are: a ground edge, or a surface's pigment.
+    const [, within] = /^(edge|pigment) /.exec(names[0]) ?? [];
+    names[0] = names[0].replace(`${within} `, '');
     for (const material of materials.replace(/`/g, '').split(' and ')) {
       const surface = navies.get(owner[material]);
-      const table = (edge ? surface.edges : surface.materials)[material];
+      const own = (within === 'edge' ? surface.edges : surface.materials)[material];
+      const table = within === 'pigment' ? own.pigment : own;
       assert.equal(names.flatMap((name) => table[name]).join(', '), value, row);
     }
   }

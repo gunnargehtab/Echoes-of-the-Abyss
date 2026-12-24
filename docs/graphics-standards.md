@@ -803,10 +803,10 @@ hull skin is two at 512² and its other three one each at 256², **3.67 MiB** as
 uploads them with their mipmaps, once the navy's models have loaded at High. The
 Directorate's is one at 512² for both its shells, **1.33 MiB** (#2248). It
 adds three taps a clad fragment, and the paler vein the Commune's skin draws is read off the
-same three (#2280, in development). They are read against the 8 ms on the named GPU: the
+same three (#2280). They are read against the 8 ms on the named GPU: the
 Directorate's cost 0.05 ms at most, and its dearest camera reads 2.78
 ([issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). Its lapped shapes
-(#2248 step 2, in development) cost nothing that shows over the runs' spread, and leave the
+(#2248 step 2) cost nothing that shows over the runs' spread, and leave the
 dearest there ([step 2](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070)).
 
 An own model's cladding in the world pass
@@ -823,7 +823,7 @@ whose alloy and crystal share no vertex, and a few sums a fragment. Both add no 
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
 ([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
 
-The Commune's finish, hulls and yards (#2280, in development), costs nothing that shows over the
+The Commune's finish, hulls and yards (#2280), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
 ([issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).
 

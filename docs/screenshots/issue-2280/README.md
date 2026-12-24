@@ -4,7 +4,8 @@
 2026 the owner compared three mock-ups of the Commune Corvette on Look Calls, each a step
 past the last, and picked the second: "2, growth zones". The eight yards were a second
 question, and the answer was "With the hulls, in the first step". So it is built in one step,
-on 20 hulls and eight structures, and no hull is cut again.
+on 20 hulls and eight structures, and no hull is cut again. The owner accepted it as built the
+day after, on [the named GPU's frames](step-1/README.md#on-the-gtx-1070).
 
 ## The targets
 

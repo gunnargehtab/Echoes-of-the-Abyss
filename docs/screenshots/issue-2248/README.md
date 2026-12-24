@@ -5,8 +5,10 @@
 last, and picked the third: "Lapped shells. 2's finish, and all 14 hulls reshaped". It is
 built in two steps, the finish on every hull and then the shapes, so there are two targets.
 
-Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, is built
-on all fourteen hulls and waits for the owner's eye: [step-2](step-2/README.md).
+Both steps are built on all fourteen hulls and accepted: the finish on 23 December 2026
+([step-1](step-1/README.md)), and the shapes on the 24th ([step-2](step-2/README.md)). A third
+calms the white the finish shows side-on
+([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)).
 
 ## The targets
 
