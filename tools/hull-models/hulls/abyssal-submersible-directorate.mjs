@@ -94,11 +94,11 @@
  *   lip, `tergite_lip_i`; and `tergite_shade_i`, black, which is the neck
  *   that comes out from under the lip ahead, the wall under its own lip
  *   and its belly. The belly is 0.85 of the crown's height deep
- *   (`lappedShell` `belly`), 6.5 m on the keel under plate 5's lip, where
+ *   (`lappedShell` `belly`), 6.6 m on the keel under plate 5's lip, where
  *   the navy's plate is 0.62: the block's "born to crush depth".
  * - **Two eyes on the head's shoulders**, pale, five facets round: the
  *   port one 1.8 m long, 1.7 m across and 2.2 m tall as cut, placed at
- *   (+28.2, −4.0), the starboard 2.3 m, 2.2 m and 2.8 m at (+26.6, +5.0).
+ *   (+28.2, −4.0), the starboard 2.3 m, 2.2 m and 2.8 m at (+27.1, +5.0).
  * - **Three limbs a side**, `limb_p0..2` and `limb_s0..2`, paired across
  *   the keel on plates 6, 5 and 4, one call each at the same numbers a
  *   pair. A black arm, `_arm`, five-sided on radii of 1.35 to 1.2 m, from
@@ -127,8 +127,11 @@
  * - **Ten shoulder spines**, `shoulder_spine_p_0..4` and `_s_0..4`,
  *   black: one on each shoulder of the head and the four plates, 0.36 of
  *   the plate's half-beam off the keel and 0.35 of its half-length astern
- *   of its middle, the port one a metre ahead of the starboard, 3.4 to
- *   3.9 m long, leaning aft and outboard.
+ *   of its middle, 3.4 to 3.9 m long, leaning aft and outboard. The port
+ *   one stands half a metre ahead of that station. The starboard one
+ *   stands 3.4 m ahead of it, and 2.7 m on the head, short of the eye:
+ *   3.9 to 4.4 m ahead of the starboard light on the head and plates 6, 5
+ *   and 4, so no spine leans over a light.
  * - **Seven marginal spines**, `rim_spine_*`, black: on plate 3, 4.4 m
  *   long, leaving the rim at x = −21.0 to port and −23.0 to starboard; on
  *   tail segment 2, 3.6 m, at −30.2 and −31.6; on tail segment 1, 3.0 m,
@@ -182,12 +185,12 @@
  *   beam and crown at its lip are its orb's.
  * - **The underside.** An orb was as deep under the axis as it was tall
  *   over it, 15.6 m through at plate 5. A plate's rims lie on y = 0 and
- *   its belly is 0.85 of its crown, 14.1 m through there. So the keel is
+ *   its belly is 0.85 of its crown, 14.2 m through there. So the keel is
  *   0.8 m higher, at −5.2, and every hip is 2.4 m inside the flank where
  *   it was 1.0: at 1.0 a tenth of each root end stood in open water.
  * - **The rostrum** is 1 m longer aft, its base where the prow is thick
  *   enough to hold all of it: a prow's point is thinner than an orb's end.
- * - **The eyes** stand 1.4 and 2.2 m further aft and 1.2 to 1.4 m nearer
+ * - **The eyes** stand 1.4 and 1.7 m further aft and 1.2 to 1.4 m nearer
  *   the keel, on the prow's shoulders: where they were is now the rim.
  * - **The limbs** hang from the same plates. A hip is 0.5 m astern of its
  *   plate's middle as it was, and the plates' middles moved 0.1 to 0.6 m.
@@ -195,7 +198,7 @@
  *   for five. A lapped plate is one broad panel where an orb and its lip
  *   were two, and without them the hull's unlit panels read a median edge
  *   of 3.6 m, past the navy's 1 to 3 m; step 1 had left it at 3.45. With
- *   them they read 2.78 m over 80. The marginal spines moved to stations
+ *   them they read 2.74 m over 80. The marginal spines moved to stations
  *   clear of the drawn corners, which they are not: a corner is 1.1 to
  *   2.3 m of plate on the tail and a spine 2.6 to 4.4 m of spike.
  * - **The lights**, below.
@@ -219,12 +222,16 @@
  * `photophores` refuses a mirrored pair and, at `apart: 4`, any two marks
  * on opposite sides within 4 m of each other along the hull.
  *
- * Eleven of the twelve moved, by 3.5 m at
- * most: a station that was the middle of an orb is the neck of a plate,
- * and `photophore_tail` went 0.6 m outboard, clear of the spine beside
- * it. The light that shows from above is 98.9 % of what the orbs showed
+ * Eleven of the twelve moved, by 3.5 m at most, and the twelfth turned:
+ * `photophore_head` stands where it did, and its rank runs fore and aft
+ * along the prow where it ran athwart. For the rest, a station that was
+ * the middle of an orb is the neck of a plate, and `photophore_tail` went
+ * 0.6 m outboard, clear of the spine beside it. The light that shows from
+ * above is 98.9 % of what the orbs showed
  * (docs/screenshots/issue-2248/step-1/held.mjs). The bow beam starts at
- * `photophore_head` (packages/frontend/src/game/hullLampSeats.ts).
+ * `photophore_head` and the mast beam at `photophore_s1`, on plate 6,
+ * which stands within a metre of the hull's highest light; `_p1` did on
+ * the orbs and does not now (packages/frontend/src/game/hullLampSeats.ts).
  *
  * SIG 22 is the glow table's dim band, and the bake is calibrated to it
  * (tools/hull-maps/models.mjs `sig: 22`, E = 2.17): raw E 12.42, gain
@@ -374,7 +381,7 @@ directorate.eyes(root, horn, {
   cut,
   eyes: [
     ['eye_p', 1.1, { at: [28.2, crown(28.2, -4) - 0.2, -4] }],
-    ['eye_s', 1.4, { at: [26.6, crown(26.6, 5) - 0.2, 5] }],
+    ['eye_s', 1.4, { at: [27.1, crown(27.1, 5) - 0.2, 5] }],
   ],
 });
 
@@ -398,15 +405,19 @@ directorate.spineRank(root, {
 });
 
 // A shorter spine on each shoulder of the head and the four carapace plates,
-// the port one of a pair a metre ahead of the starboard, leaning aft and out.
-for (const [side, sgn, lead] of [['p', -1, 0.5], ['s', 1, -0.5]])
+// leaning aft and out. The port one stands half a metre ahead of the plate's
+// own station; the starboard one 3.4 m ahead of it, and 2.7 m on the head,
+// short of the eye, which is 3.9 m or more ahead of that plate's starboard
+// light: abreast of the light
+// it leaned over it, and hid half of a point from the port side.
+for (const [side, sgn, lead] of [['p', -1, () => 0.5], ['s', 1, (i) => (i === HEAD ? 2.7 : 3.4)]])
   directorate.spineRank(root, {
     name: `shoulder_spine_${side}`,
     on: SHELL.rest,
     spines: [7, 6, 5, 4, 3].map((i, k) => {
       const [x, sx, , sz] = SEGMENTS[i];
       const z = sgn * SHOULDER.at * sz;
-      const at = x - SHOULDER.aft * sx + lead;
+      const at = x - SHOULDER.aft * sx + lead(i);
       return [k, black, 0.6, 1.6 + 0.16 * sz, [at, crown(at, z), z], [-0.5, 0.78, 0.38 * sgn]];
     }),
   });

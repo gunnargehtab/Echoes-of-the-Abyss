@@ -128,7 +128,7 @@ export const HULL_LAMP_PARTS: Readonly<Record<string, HullLampParts>> = {
     port: 'light_band_p',
     starboard: 'light_band_s',
   },
-  'abyssal-submersible-directorate': { bow: 'photophore_head', mast: 'photophore_p1' },
+  'abyssal-submersible-directorate': { bow: 'photophore_head', mast: 'photophore_s1' },
   'harvester-directorate': { bow: WORK_LAMP, mast: 'dome_bow' },
   'chorister-directorate': { bow: 'photophore_s3', mast: 'photophore_s2' },
   'precentor-directorate': { bow: 'photophore_0' },

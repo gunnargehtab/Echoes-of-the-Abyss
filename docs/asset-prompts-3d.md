@@ -290,7 +290,7 @@ metre of the highest its model draws.
 | Directorate | Light Scout | `photophore_dome_head` | — | — | — |
 | Directorate | Corvette | `photophore_s0` | `photophore_p0` | — | — |
 | Directorate | Cruiser | `photophore_head` | `dome_s0` | `light_band_p` | `light_band_s` |
-| Directorate | Abyssal Submersible | `photophore_head` | `photophore_p1` | — | — |
+| Directorate | Abyssal Submersible | `photophore_head` | `photophore_s1` | — | — |
 | Directorate | Harvester | `work_lamp` | `dome_bow` | — | — |
 | Directorate | Chorister | `photophore_s3` | `photophore_s2` | — | — |
 | Directorate | Precentor | `photophore_0` | — | — | — |
