@@ -58,7 +58,8 @@ pixels over luma 200 or more:
 **What burns on a structure is not its lamps.** It is the steel and the shells, which wait for
 [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258). The glass took its share off
 three of them: at worst the Refinery goes from 181 px to 116, the Slipway from 729 to 677 and the Vent Tap
-from 1,708 to 1,698.
+from 1,708 to 1,698. With the lamps' glass dulled right out of the count, as the script does without
+`GLASS=1`, the three burn in the same number of views and at worst read 116, 680 and 1,698.
 
 The other thirteen hulls stood under the bar before, the Harvester nearest at 11 px, and hold none now.
 
@@ -68,15 +69,25 @@ The other thirteen hulls stood under the bar before, the Harvester nearest at 11
 
 Here the ships run silent by the player's own key, so their lamps are dim and not out.
 [white.mjs](../../issue-2296/step-3/white.mjs) counts near-white pixels: luma over 200, and no more than 60
-between the channels. Over the five views 446 go to none at High, and 427 to none at Low. At rest the
-Dredge from 15° goes from 276 to 4, and its lamps are red where they were washed pale.
+between the channels. Over the five views 446 go to none at High, and 427 to none at Low. From above the
+small lights on the Dredge's far side were pale dots and are red now, where the call had said that nothing
+shows from there.
+
+![All fourteen hulls at rest from 18 degrees, before and built](fleet-side.jpg)
+
+![The same from above](fleet-near.jpg)
+
+At rest the Dredge alone changes. From 18° its frame goes from 380 near-white pixels to 6, and its hopper
+and scoop are red where they were washed pale. No other hull's frame moves by more than 9, from there or
+from above. What is left is the light of searchlights in the water and on the ground, as before.
 
 ![The eight structures at rest, from low and from above, before and built](yards.jpg)
 
-A structure has no silence, so its lamps were washed pale and never white alone. From low the Refinery's
-bowl, the Slipway's line and the Vent Tap's floods are red now. At Low, where no glow spreads round the
-white steel, the Refinery goes from 691 near-white pixels to 3, the Vent Tap from 396 to 99 and the
-Slipway from 792 to 528. From above nothing shows.
+A structure cannot run silent, so its lamps are always lit, and from low they were washed pale. The
+Refinery's bowl, the Slipway's line and the Vent Tap's floods are red now. At Low, where no glow spreads
+round the white steel, the Refinery goes from 691 near-white pixels to 3, the Vent Tap from 396 to 99 and
+the Slipway from 792 to 528. From above two of the Vent Tap's rim lamps go from pale to red, and nothing
+else shows.
 
 ![Home, Close and Survey with the HUD on, every hull silent, before and built](play.jpg)
 
@@ -91,7 +102,8 @@ than 0.5, so at most 0.13 % of a picture moved.
 - **The run on the GTX 1070.**
 - **The structures' steel and shells** still burn white from low. They keep the finish they had until
   [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
-- **The Commune's and the Knights' lamps** are polished too, and were not filmed silent.
+- **The Commune's and the Knights' lamps** are polished too, and were not filmed silent
+  ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)).
 
 ## Taking the frames
 
@@ -100,6 +112,7 @@ is `main` at `7bff3db23`:
 
 ```bash
 node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> lips yards silent pass play   # QUALITY=low
+VIEWS=side,near node docs/screenshots/issue-2248/step-3/capture.mjs <out-dir> fleet         # without STAGE
 GLASS=1 PITCH=12,18 node docs/screenshots/issue-2248/step-3/lamps-out.mjs all
 ```
 
