@@ -26,9 +26,11 @@
  *   (`hullSkins`), and every spine is horn, "studded with hydrophone spines",
  *   as what a hull listens with is.
  * - The three shell plates are open patches of a sphere. The export drew them
- *   two-sided, in a violet of their own until #2258. They are the one-sided
- *   black shell now, a finish the model already draws: they lie a metre or so
- *   over the dome, so a second face has nothing to show but the dome behind it.
+ *   two-sided, in a violet of their own until #2258. They are one-sided steel
+ *   now, a finish the model already draws: they lie a metre or so over the
+ *   dome, so a second face has nothing to show but the dome behind it. Steel,
+ *   as the lower tier is, because the black shell is lost on the violet one
+ *   (directorate.mjs `hullSkins`).
  * - The three plates are patches of three spheres, 5.53, 5.531 and 5.532,
  *   a millimetre apart, at the dome's own centre; each fills its own window
  *   of the sphere.
@@ -167,12 +169,12 @@ const crimson = directorate.ink.biolightCrimson(3.6);
 const root = new THREE.Group();
 root.name = 'cantor_listening_dome';
 
-// Two tiers, violet under black, turned 0.16 and 0.42, and the weld collar
+// Two tiers, steel under black, turned 0.16 and 0.42, and the weld collar
 // on the upper one's top edge.
 directorate.carapaceTiers(root, {
   cut,
   tiers: [
-    { name: 'base_tier_low', skin: violet, radii: [6.6, 7.5], length: 1.3, ...drawn([0, 0.65, 0], [0, 0.16, 0]) },
+    { name: 'base_tier_low', skin: steel, radii: [6.6, 7.5], length: 1.3, ...drawn([0, 0.65, 0], [0, 0.16, 0]) },
     {
       name: 'base_tier_high',
       skin: black,
@@ -187,7 +189,7 @@ directorate.carapaceTiers(root, {
 // The dome and its three shell plates, all centred 2.25 up.
 directorate.domeShell(
   root,
-  { shell: violet, plate: black },
+  { shell: violet, plate: steel },
   {
     cut,
     r: 5.4,

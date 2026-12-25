@@ -19,8 +19,8 @@
  * frames and the head gate are the kit's `slipwayBed`, `slipwayGantry` and
  * `slipwayHeadGate` — the faction-neutral skeleton all four files share
  * (#652, after the Vent Tap's #608) — in the ships' finishes since #2258
- * (`hullSkins`): the black shell for the slab, the blocks and the floor,
- * steel for the beams, the trolleys and their cables. The two lamps are the
+ * (`hullSkins`): the black shell for the slab and the blocks, steel for the
+ * floor, the beams, the trolleys and their cables. The two lamps are the
  * file's to the value, with no emissive strength written: the gullet glow
  * for the line and the sill, biolight crimson for the worklights. What is
  * the Directorate's comes from
@@ -125,12 +125,13 @@ const crimson = directorate.ink.biolightCrimson();
 const root = new THREE.Group();
 root.name = 'slipway_directorate';
 
-// The bed: the slab, the keel blocks and the floor in black, the line in gullet
-// glow, and the Directorate's violet carapace on the blocks under a black deck.
+// The bed: the slab and the keel blocks in black, the floor between them in
+// steel, the line in gullet glow, and the Directorate's violet carapace on the
+// blocks under a horn deck.
 slipwayBed(
   root,
-  { slab: black, floor: black, line: gullet, keel: black },
-  { hull: (r) => directorate.slipwayHull(r, { hull: violet, deck: black }, { cut }) }
+  { slab: black, floor: steel, line: gullet, keel: black },
+  { hull: (r) => directorate.slipwayHull(r, { hull: violet, deck: horn }, { cut }) }
 );
 
 // Three gantries: leaning steel legs with horn claws, a steel beam, trolley

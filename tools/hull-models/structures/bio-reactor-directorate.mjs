@@ -98,7 +98,8 @@ const OUTFLOW = -Math.PI / 6;
 const deg = (d) => (d * Math.PI) / 180;
 
 // Two blacks of one colour: the shell's, which wears the ships' ribs at High,
-// and the brim's, which wears none, on the holdfast mat. That is ground.
+// and the brim's, which wears none, on the holdfast mat and the slab. Those are
+// ground, and a shell's ribs run over a flat slab like the lines of a deck.
 const { violet, black, horn, steel, brim } = directorate.hullSkins();
 const lampM = directorate.ink.biolightCrimson();
 const unlit = directorate.ink.biolightUnlit();
@@ -112,7 +113,7 @@ root.name = 'bio_reactor_directorate';
 // #919); the pad keeps the kit's turn of an eighth, a flat to the bow.
 reactorBed(
   root,
-  { holdfast: brim, slab: black, kerb: horn, lamp: lampM },
+  { holdfast: brim, slab: brim, kerb: horn, lamp: lampM },
   {
     mat: { facets: cut.round },
     pad: { facets: cut.round },

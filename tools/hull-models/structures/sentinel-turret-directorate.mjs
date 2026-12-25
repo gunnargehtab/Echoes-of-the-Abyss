@@ -116,7 +116,7 @@ root.name = 'sentinel_turret_directorate';
 // the collar the head turns in, and the skirt at its foot.
 directorate.carapaceMound(
   root,
-  { violet, black, steel },
+  { violet, black, horn },
   {
     cut,
     mound: { r: 3, down: 0.42, ...drawn([0.15, 0, -0.1], [0, 0, 0], [1.15, 0.85, 1]) },

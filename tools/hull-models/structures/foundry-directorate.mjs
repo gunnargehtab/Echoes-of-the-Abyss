@@ -428,7 +428,7 @@ foundryBay(
 const crane = {
   steel,
   finial: black,
-  trolley: black,
+  trolley: steel,
   cable: steel,
   load: steel,
   warnlight: crimson,

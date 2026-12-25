@@ -723,15 +723,19 @@ their hulls' finishes now, name for name.
 **The Directorate's.**
 
 - **A yard goes by its hulls' roles.** What is plated turns about `shell_violet` and `shell_black`: the
-  Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body, every scute. Seams,
-  claws, mandibles, teeth and the Cantor's hydrophone spines are `horn_pale`, and pipes, cranes and tanks
-  `dull_steel`. No part is red.
+  Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body, every scute. The seams,
+  ridges and rings between shells are `horn_pale`, as are claws, mandibles, teeth and the Cantor's
+  hydrophone spines. Pipes, cranes and tanks are `dull_steel`. No part is red.
+- **A flat shell laid on a shell is lost.** The two draw alike, at 0.072 and 0.068, and what shows where
+  a plate ends on a hull is the pale lip between them. So the Cantor's lower tier, its three plates and
+  the Slipway's floor are `dull_steel`, and the deck of the hull on the Slipway's blocks is `horn_pale`.
+  A tergite or a scute stays shell on shell, since its curve shows it.
 - **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's. In its
   hulls' paint alone the opening base stood 11.4 L\* over the ground at Survey, in the mock-up, where the
   Commune's and the Consortium's accepted ones stand 13.2 and 13.0. A quarter over, it stands 14.1
   ([step 2](screenshots/issue-2258/step-2/README.md)).
 - **The Vent Tap and the Bio-Reactor wear a second black,** `brim_black`, which has no ribs, on the rock
-  the one stands on and the holdfast mat under the other. Ribs would make a shell of either. It costs
+  the one stands on and the mat and the slab under the other. Ribs would make a shell of either. It costs
   each a draw call, and the Cantor saves one, so the navy asks 120 of its 160
   ([the budget](graphics-standards.md#low-the-counted-budgets), "A mixed fleet").
 

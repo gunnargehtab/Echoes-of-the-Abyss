@@ -15,7 +15,18 @@ Knights' ([step 1](../step-1/README.md)); no Knights model is in any frame.
 
 ![The Bastion and the Foundry at the target's camera: the target above, the built yards below](target-beside-built.jpg)
 
-Every part of the eight models wears what the mock-up gave it.
+Every part of the eight models wears what the mock-up gave it, but eleven on six yards:
+
+- **Six were shell on shell, and lost.** The two shells draw alike, and no pale seam runs between these:
+  the Cantor's lower tier and its three plates, and the Slipway's floor, beside a black slab and under
+  black keel blocks. They are dull steel. The deck of the hull on the Slipway's blocks is horn.
+- **Four go by the navy's own roles,** which the mock-up's table had missed. The Refinery's ridge at the
+  crusher is horn, as its other five are, and the turret's collar, as the Cantor's is. The Foundry's two
+  trolleys are steel, as its cranes are.
+- **One is calmer.** The Bio-Reactor's slab wears the plain black of the mat under it. A shell's ribs ran
+  over it, flat as it is, like the lines of a deck.
+
+![The Cantor, the Slipway, the turret and the Refinery: the mock-up on the left, built on the right](mock-up-beside-built.jpg)
 
 ## In a match
 
@@ -74,8 +85,8 @@ The brightest built view shows 2 pixels over the line.
 
 - **No part and no lamp moved**, by any corner, and no lamp changed its finish or its strength.
 - **The Vent Tap and the Bio-Reactor cost a draw more each.** They wear the shell's black, and on the rock
-  the one stands on and the holdfast mat under the other a second with no ribs. **The Cantor costs one
-  less:** its three shell plates had a two-sided violet of their own, and are the one-sided black shell now.
+  the one stands on and the mat and the slab under the other a second with no ribs. **The Cantor costs one
+  less:** its three shell plates had a two-sided violet of their own, and are one-sided steel now.
   So the navy's own models ask 120 calls at Low, of the 160 a navy may
   ([graphics-standards.md](../../../graphics-standards.md#low-the-counted-budgets), "A mixed fleet").
 - **The chart's maps** of height and light are byte for byte what they were, so the outline and the

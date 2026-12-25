@@ -418,8 +418,14 @@ export const SURFACE = {
  *   the ground the Vent Tap and the Bio-Reactor stand on (`ink.brimBlack`).
  *
  * A yard goes by the same roles: its tiers, tergites and scutes alternate as
- * plates do, its claws, mandibles and weld seams are horn, and its pipes,
- * cranes and tanks are steel.
+ * plates do, its claws and mandibles are horn and so is every seam, ridge and
+ * ring between two shells, and its pipes, cranes and tanks are steel.
+ *
+ * The two shells draw alike, 0.072 and 0.068, and it is the pale lip between
+ * them that shows where one plate ends. So a shell laid on a shell with no horn
+ * between the two is lost, and one of the pair is steel or horn instead: the
+ * Cantor's lower tier and its three plates, the Slipway's floor, the deck of
+ * the hull on its blocks.
  *
  * A hull builder's roles are named for the finishes they were written in, so a
  * hull hands `tergites` its black as `red`. A yard's are named for these.
@@ -3155,12 +3161,12 @@ export function carapaceHead(root, { skin, black, horn, crimson }, opts) {
  * a tube's section a script names (`torusOf`): the file's were [10, 6],
  * [5, 9] and [4, 14], and the collar keeps its five.
  */
-export function carapaceMound(root, { violet, black, steel }, opts) {
+export function carapaceMound(root, { violet, black, horn }, opts) {
   const { mound, collar, skirt, cut: rule = METRE } = opts;
   noCount('base_mound', mound, 'facets');
   part(root, 'base_mound', shellOf(rule, mound.r, mound, by(mound, zLong)), violet, mound);
   const collarRing = torusOf(rule, 'base_collar', collar.R, collar.tube, collar.facets, by(collar, zLong));
-  part(root, 'base_collar', torus(collar.R, collar.tube, ...collarRing), steel, collar);
+  part(root, 'base_collar', torus(collar.R, collar.tube, ...collarRing), horn, collar);
   const skirtRing = torusOf(rule, 'mound_skirt', skirt.R, skirt.tube, skirt.facets, by(skirt, zLong));
   part(root, 'mound_skirt', torus(skirt.R, skirt.tube, ...skirtRing), black, skirt);
 }
@@ -3364,15 +3370,15 @@ export const slipwayPylon = (violet, rule = METRE) =>
  * pressed to 112 m long and 12 m tall, with a slim black deck on it. The kit's
  * `slipwayBed` calls this between the last block and the sill.
  */
-export function slipwayHull(root, { hull: violet, deck: black }, opts = {}) {
+export function slipwayHull(root, { hull: skin, deck: decking }, opts = {}) {
   const {
     body = { at: [-50, 7, 0], r: [56, 6, 10] },
     deck = { size: [60, 1, 8], at: [-60, 12, 0] },
     cut: rule = METRE,
   } = opts;
   noCount('hull_in_progress', body, 'facets');
-  add(root, 'hull_in_progress', orb(rule, body.r), violet, body.at, [0, 0, 0], body.r);
-  add(root, 'hull_in_progress_deck', box(...deck.size), black, deck.at);
+  add(root, 'hull_in_progress', orb(rule, body.r), skin, body.at, [0, 0, 0], body.r);
+  add(root, 'hull_in_progress_deck', box(...deck.size), decking, deck.at);
 }
 
 /**
@@ -5097,7 +5103,7 @@ export function siloRank(root, { violet, black, light }, opts) {
  * The head: the crusher, a carapace dome at `at` scaled `scale`, with the
  * maw cut into the shoulder that faces the hopper (`crusherMaw`: `hole`
  * names the cells, `recess` the floor's depth, both in the dome's own
- * frame), horn teeth on the lip `teeth.lip` names, and a black ridge at its aft
+ * frame), horn teeth on the lip `teeth.lip` names, and a horn ridge at its aft
  * edge where the body's last plate meets it. Two horn mandibles flank the maw,
  * rooted on the shell beside the hole's sides, reaching out along the
  * mouth's axis and hooking in and down toward the belt, each tip stopping
@@ -5127,7 +5133,7 @@ export function refineryHead(root, { violet, black, horn, gullet, light }, opts)
   add(root, 'crusher_maw', mouth.maw.geo, gullet, at, [0, 0, 0], scale);
   add(root, 'crusher_maw_throat', mouth.throat.geo, black, at, [0, 0, 0], scale);
   const ridgeS = [ridge.size[0] * scale[0], ridge.size[1] * scale[1], ridge.size[2] * scale[2]];
-  add(root, 'crusher_ridge', dome(rule, ridgeS), black, [at[0] + ridge.at * scale[0], 0, at[2]], [0, 0, 0], ridgeS);
+  add(root, 'crusher_ridge', dome(rule, ridgeS), horn, [at[0] + ridge.at * scale[0], 0, at[2]], [0, 0, 0], ridgeS);
   mawTeeth(root, horn, {
     r: teeth.r,
     length: teeth.length,
