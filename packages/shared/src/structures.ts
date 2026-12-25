@@ -168,7 +168,7 @@ export const STRUCTURE_STATS: Record<StructureKind, StructureStats> = {
     cost: 250,
     buildTimeS: 30,
     radiusM: 60,
-    heightM: 103,
+    heightM: 102,
     acceptsDeposits: false,
     constructible: true,
     // Solved from docs/systems-combat.md §9's band: a turret takes about
