@@ -22,9 +22,9 @@
  * - Seven places evenly round the crystal, a `_footing` slab squared to
  *   the ring at each. Five `shard_N` stand, five-sided dressed stones
  *   each leaning 13° in toward the crystal with its head cut on a slant
- *   that faces it. `shard_2` is a stump, and `shard_2_fallen` lies along
- *   the ring from its footing toward the third place. `shard_6` stands to
- *   half its height, and `shard_6_head` lies in toward the crystal with
+ *   that faces it. `shard_5` is a stump, and `shard_5_fallen` lies along
+ *   the ring from its footing toward the sixth place. `shard_7` stands to
+ *   half its height, and `shard_7_head` lies in toward the crystal with
  *   its end up on the plinth. Nobody tends it any more.
  *
  * And three `seam_N` in `violet_seam`, the resonance crystal's material
@@ -146,16 +146,16 @@ for (const k of [0, 2, 4]) {
 // through it, leaning 13° in toward the crystal, its head cut on a slant
 // that faces it. Placed and not grown: the spacing and the lean are exact,
 // and only the heights differ, by a set list. Five stand. Nobody tends it
-// any more: the second (`FELLED`) broke off 1.5 m up and lies along the
-// ring toward the third, its foot end on its own footing; the sixth
+// any more: the fifth (`FELLED`) broke off 1.5 m up and lies along the
+// ring toward the sixth, its foot end on its own footing; the seventh
 // (`SNAPPED`) broke at half its height, and its head lies in toward the
 // crystal from the floor up onto the plinth's lower course.
 // ---------------------------------------------------------------------------
 const RING = 10.1;
 const LEAN = rad(13);
 const HEIGHTS = [8.4, 7.2, 8.0, 7.4, 8.6, 7.0, 7.8];
-const FELLED = 1;
-const SNAPPED = 5;
+const FELLED = 4;
+const SNAPPED = 6;
 const bearing = (k) => rad(12) + (2 * Math.PI * k) / HEIGHTS.length;
 const place = (k) =>
   new THREE.Vector3(Math.cos(bearing(k)), 0, Math.sin(bearing(k))).multiplyScalar(RING);
@@ -210,7 +210,7 @@ HEIGHTS.forEach((h, k) => {
       .sub(foot)
       .normalize();
     const a = foot.clone().addScaledVector(toward, 0.9).setY(1.42);
-    const b = foot.clone().addScaledVector(toward, 6.5).setY(0.5);
+    const b = foot.clone().addScaledVector(toward, 6.5).setY(0.17);
     const lie = b.clone().sub(a);
     const across = new THREE.Vector3(-toward.z, 0, toward.x);
     const up = new THREE.Vector3().crossVectors(across, lie).normalize();
