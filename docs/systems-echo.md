@@ -540,7 +540,7 @@ borrowed is the torpedo's 60°: that is a *listening* aperture on a weapon
 ([systems-combat.md](systems-combat.md) §5), it belongs to every faction's ordnance, and reading
 it as a Knight emission angle would be the wrong number arrived at by coincidence.
 
-| Where the listener stands, from the emitter's bow | Factor | In the mix |
+| Where the listener stands, from the emitter's bow | Factor | In decibels |
 | --- | --- | --- |
 | **The cone** — within 45° either side | **1.00** | 0 dB. The SIG the hull lists |
 | **The flank** — 45° to 135°, either beam | **0.35** | −9 dB |
@@ -553,14 +553,16 @@ thermocline pair factor × this. It is not a fifth kind of arithmetic; it is a f
 one the game already has, which is what keeps a Knight in a Thermal Vein quieter than a Knight in
 open water without anybody writing that rule down.
 
-**The two factors are the mix, made honest.** [audio-direction.md](audio-direction.md) already
-places Knight emissions off-axis at **up to −20 dB**, and that document's second law is that the
-mix may never sound more certain than the server is. 0.10 is −20 dB and 0.35 is −9 dB, so the
-instruction the audio doc was already carrying becomes a *rendering* of the model instead of a
-decoration on top of one. **0.10 is the derived one** — *up to −20 dB* was already written down,
-and solving for it fixes the wake the way the spec'd 2,400 m self-reveal fixes `BASE_THRESHOLD`.
-The flank is then the level the mix owed a name to and never had. A model that disagreed with the
-mix at either end would make the loudest channel in the game a liar.
+**The wake's figure came from the mix, and the mix does not carry it.**
+[audio-direction.md](audio-direction.md) once placed Knight emissions off-axis at *up to −20 dB*.
+**0.10 is that figure as a factor**, and solving for it fixes the wake the way the spec'd 2,400 m
+self-reveal fixes `BASE_THRESHOLD`. The flank, at −9 dB, is the level between, which nothing had
+named. Neither was ever rendered: a contact reaches its listener as a tier and not as a loudness,
+so **the cone is heard as the tier it earns** ([audio-direction.md](audio-direction.md) §8,
+#2238). The factors stand as the model's own, and the decibel column is arithmetic on them rather
+than an instruction to the mix. What a player hears of the cone is §4's ladder. From flank to
+cone is ×2.86, so a hull that held a bare Contact on the flank holds at least a Classification in
+the cone.
 
 **Sectors, not a curve.** A cosine would be more physical and unreadable: a player cannot infer a
 falloff from a contact, and §4's whole argument is that partial information has to be *reasoned

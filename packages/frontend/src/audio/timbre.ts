@@ -70,7 +70,8 @@ export const FACTION_TIMBRE: Record<Faction, ContactTimbre> = {
     jitter: 0,
     wave: 'square',
   },
-  // Breathing: muscle and fluid, arrhythmic, nearly gone under 20 SIG.
+  // Breathing: muscle and fluid, arrhythmic. No softer for being quiet: a
+  // contact carries no loudness, so a low SIG is heard as a lower tier (§8).
   [Faction.Pelagia]: {
     mechanism: 'breathing',
     baseHz: 52,
