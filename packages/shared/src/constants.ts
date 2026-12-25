@@ -334,7 +334,8 @@ export const LOW_GRAPHICS = {
  * (#1801), and docs/art-direction.md, "Step 1's numbers — SPEC", prints each
  * (test/highSpec.test.ts in the frontend holds the two together). Change the
  * doc first, then the constant. That is every block here but the three at
- * the foot. Those three are SPEC as well, each accepted the same day (#1814,
+ * the foot, less one cell: `WATER.EDGE_M` (#2267) stays TUNABLE, since no
+ * accepted frame shows it. Those three are SPEC as well, each accepted the same day (#1814,
  * #1811, #1836) and printed by the section of that doc that owns it, under
  * the same test and the same rule. A later step's block is TUNABLE until a
  * frame of it is accepted: a look's numbers are written into `docs/` from the
