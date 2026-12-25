@@ -72,8 +72,9 @@ the orders panel's left edge to 10 px from the right, and its foot stands over t
 readout rather than on the hint line's row, so it covers neither the depth ladder nor its
 readout (#2222). Its head stands under the orders panel's foot, so no objective is covered:
 the log is a text box and scrolls, so it gives up height first, down to a title, a speaker
-and one line, and at a raised scale the orders panel then ends above that. The orders panel
-is the narrow one because it is
+and one line, and at a raised scale the orders panel then ends above that. A window under
+about 450 px tall does not hold both, and there the log's head stands over the orders
+panel's foot. The orders panel is the narrow one because it is
 the tall one: in the frames the glass was taken from, about 5,000 px of a 340 px orders
 panel lay in the centre of the water, and at 288 px its edge stops at x 384 of 1,920, a
 fifth of the way across (#2182). Those caps are the panels'
