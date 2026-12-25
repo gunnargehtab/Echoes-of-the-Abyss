@@ -19,6 +19,7 @@
  * own hulls.
  */
 
+import { Biome } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { reliefTextureGain, ROCK_FACE, ROCK_SHADOW } from './palette.ts';
 import {
@@ -27,7 +28,7 @@ import {
   rockSurfaceDepthM,
   ROCK_RISE_ABOVE_SHALLOWEST_M,
 } from './perspectiveTerrain.ts';
-import { ROCK_EDGE_GAIN, valueNoise } from './seabed.ts';
+import { BIOME_RELIEF, ROCK_EDGE_GAIN, valueNoise } from './seabed.ts';
 
 type Terrain = Pick<TerrainPayload, 'cols' | 'rows' | 'cellM' | 'floor' | 'ceiling'>;
 
@@ -378,6 +379,8 @@ export interface RoofGeometry {
   positions: Float32Array;
   /** Per vertex, sRGB 0–1: the stone before the veil touches it. */
   colors: Float32Array;
+  /** Per vertex, its cell's biome's relief row (roofStone.ts): metres, roughness, blockiness. */
+  grain: Float32Array;
   indices: Uint32Array;
 }
 
@@ -404,11 +407,14 @@ const rgb = (hex: number): [number, number, number] => [
  * - **The underside** at the ceiling depth, which a camera looking into a
  *   mouth sees as the passage's roof.
  *
+ * Every vertex carries its cell's biome's relief, which roofStone.ts draws the
+ * stone's grain from: the shape of the ground it stands in, and never its hue.
+ *
  * `grid` must be the heightfield built with the same `seed` and `rockTopM`,
  * since a curtain ends on its vertices.
  */
 export function buildRoofGeometry(
-  terrain: Terrain,
+  terrain: Terrain & Pick<TerrainPayload, 'biomes'>,
   passage: Passage,
   grid: HeightGrid,
   seed: number,
@@ -427,10 +433,13 @@ export function buildRoofGeometry(
 
   const positions: number[] = [];
   const colors: number[] = [];
+  const grain: number[] = [];
   const indices: number[] = [];
+  let relief = BIOME_RELIEF[Biome.OpenWater];
   const vertex = (x: number, y: number, z: number, c: readonly number[], gain: number) => {
     positions.push(x, y, z);
     colors.push(c[0]! * gain, c[1]! * gain, c[2]! * gain);
+    grain.push(relief.amplitudeM, relief.roughness, relief.blockiness);
     return positions.length / 3 - 1;
   };
   // a–b along one row, c–d the row after: two triangles.
@@ -455,6 +464,7 @@ export function buildRoofGeometry(
     const x0 = col * cellM;
     const z0 = row * cellM;
     const ceilingY = depthToWorldY(terrain.ceiling[index]!);
+    relief = BIOME_RELIEF[terrain.biomes[index] as Biome] ?? BIOME_RELIEF[Biome.OpenWater];
 
     // What lies across each edge: 'none' (more of this roof), 'lintel'
     // (water deeper than this ceiling), or 'curtain'.
@@ -521,6 +531,7 @@ export function buildRoofGeometry(
   return {
     positions: new Float32Array(positions),
     colors: new Float32Array(colors),
+    grain: new Float32Array(grain),
     indices: new Uint32Array(indices),
   };
 }

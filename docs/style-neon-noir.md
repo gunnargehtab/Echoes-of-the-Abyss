@@ -90,7 +90,8 @@ ground: `rock-face` sits below the palest biome fill, so ground you can enter al
 speaks louder than ground you cannot. Relief and mottle on rock are texture, centred
 on the ramp under the same cap as every texture, which keeps a lit crag under the
 palest fill; rims and cliff shadows darken only ([art-direction.md](art-direction.md)
-"Reading the Sea Floor"). `packages/frontend/src/game/seabed.ts` transcribes the ramp.
+"Reading the Sea Floor"). A roof's texture is the shape of the biome it stands in, in this
+ramp and not in that biome's fill. `packages/frontend/src/game/seabed.ts` transcribes the ramp.
 
 ### The props (the seabed's furniture)
 

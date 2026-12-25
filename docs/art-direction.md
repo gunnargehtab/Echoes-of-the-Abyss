@@ -3977,6 +3977,13 @@ Three further layers of the same texture-not-information rule:
   purpose, and stays there lifted: 1.15 × `rock-face` is still under the palest fill. Ground
   you can enter always speaks louder than ground you cannot, and the cyan blocked-ground
   overlay stays the only voice that says "not for *this* hull".
+- **A roof takes its biome's shape, never its hue.** The stone over a passage wears the relief
+  row of the ground it stands in: the Coral Ruins' laid blocks, in courses down its sides, or
+  the Resonance Field's broken bumps. Until
+  [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
+  colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
+  on all three channels, under the texture rules above, and marks no route and no mouth
+  (`packages/frontend/src/game/roofStone.ts`).
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**
   points in `#E06A2B` (SPEC — deliberately redder than Bathyarch's hazard amber),

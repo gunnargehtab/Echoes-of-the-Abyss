@@ -161,6 +161,7 @@ import {
   ROOF_OPEN_OPACITY,
   type Passages,
 } from './passages.ts';
+import { installRoofStone, ROOF_GRAIN_ATTRIBUTE } from './roofStone.ts';
 import { OwnMotion, type Attitude } from './ownMotion.ts';
 import { OrdnanceLayer } from './ordnanceLayer.ts';
 import { HullWake, wakeStrength, type WakeSource } from './hullWake.ts';
@@ -4137,6 +4138,7 @@ export class PerspectiveView {
         VEIL_SHADE_ATTRIBUTE,
         new BufferAttribute(new Float32Array(base.length).fill(1), 3)
       );
+      geometry.setAttribute(ROOF_GRAIN_ATTRIBUTE, new BufferAttribute(shape.grain, 3));
       geometry.setIndex(new BufferAttribute(shape.indices, 1));
       // Double-sided: the underside is seen from inside a mouth, and the
       // sides from either hand. Under High, opaque until it turns to glass:
@@ -4154,6 +4156,7 @@ export class PerspectiveView {
       // marks, and the halo falls on the stone and not round them (#2321).
       coverLamps(material, !this.high.on);
       installDisplayVeil(material);
+      installRoofStone(material, this.high.on ? 'relief' : 'paint');
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
       if (this.high.on) {

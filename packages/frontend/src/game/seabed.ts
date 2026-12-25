@@ -255,14 +255,14 @@ export function bandedFill(terrain: TerrainPayload, xM: number, yM: number): num
 /** Detail wavelengths, metres. Fixed globally so the *field* is continuous and
  * only its per-biome amplitude changes across a region boundary — varying the
  * frequency instead would print the authoring rectangles back onto the noise. */
-const WAVELENGTH_M = 420;
-const FAST_WAVELENGTH_M = 140;
+export const WAVELENGTH_M = 420;
+export const FAST_WAVELENGTH_M = 140;
 /** Coral's sampling grid: ruin-block sized, well above one bake pixel. */
-const BLOCK_M = 90;
+export const BLOCK_M = 90;
 /** Mottle wavelengths, metres — finer than the relief so the variegation
  * reads as surface, not as more shape. Both sit above one bake pixel. */
-const MOTTLE_WAVELENGTH_M = 170;
-const MOTTLE_FAST_WAVELENGTH_M = 55;
+export const MOTTLE_WAVELENGTH_M = 170;
+export const MOTTLE_FAST_WAVELENGTH_M = 55;
 
 /**
  * FNV-1a over the payload's dimensions and floor. The seed is the ground
