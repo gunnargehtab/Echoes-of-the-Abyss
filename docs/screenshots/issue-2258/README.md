@@ -8,7 +8,9 @@ Calls and took option 1 for each:
 - **The Knights:** "1, ships' finish in large plates, and the big dark bodies in pale alloy too".
 - **The Directorate:** "1, ships' finish with large ribs, a quarter brighter than theirs".
 
-Each navy's eight yards are built in a step of their own.
+Each navy's eight yards are built in a step of their own: [the Knights'](step-1/README.md) and
+[the Directorate's](step-2/README.md). The owner accepted both as built that same day, on the GTX 1070's
+frames, and took a darker rock for the Directorate's Vent Tap ([step 3](step-3/README.md)).
 
 ## The targets
 
@@ -22,7 +24,7 @@ Each navy's eight yards are built in a step of their own.
 [the Directorate](directorate-today.jpg).
 
 **A software rasteriser drew every frame here** (SwiftShader, the live client). They are what the
-owner picked from. The built yards are accepted on the named GPU's frames.
+owner picked from. The built yards were accepted on the named GPU's frames, which are in the steps.
 
 ## What was wrong
 

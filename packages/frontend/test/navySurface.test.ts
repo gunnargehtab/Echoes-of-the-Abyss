@@ -163,7 +163,7 @@ describe("a navy's surface on a roster model", () => {
       ['directorate-shell_violet']
     );
     // The edge and the steel are plain, and so is the black that is brim, rock and ground.
-    for (const plain of ['horn_pale', 'dull_steel', 'brim_black'])
+    for (const plain of ['horn_pale', 'dull_steel', 'brim_black', 'ground_black'])
       assert.equal(navySurface('directorate', plain), null, plain);
   });
 

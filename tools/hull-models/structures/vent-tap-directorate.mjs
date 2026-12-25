@@ -14,11 +14,12 @@
  * The chimney, the clamp, the manifold, the four arms and the eight floods
  * are the kit's `ventWellhead`, `ventDrawArm` and `wellheadFloods` — the
  * faction-neutral skeleton every navy bolts on the same way (#608) — in the
- * ships' finishes since #2258 (`hullSkins`): black for the rock, steel for the
- * pipework, a violet platform, crimson lamps and the gullet glow for the
- * floods. What is the Directorate's is the exchanger: a carapace alternating
- * black and violet arm to arm, its horn seam, three spines, four photophores
- * and a horn claw, from `factions/directorate.mjs`.
+ * ships' finishes since #2258 (`hullSkins`): steel for the pipework, a violet
+ * platform, crimson lamps and the gullet glow for the floods. The rock is black
+ * under a name of its own, which is drawn darker (`ink.groundBlack`). What is
+ * the Directorate's is the exchanger: a carapace alternating black and violet
+ * arm to arm, its horn seam, three spines, four photophores and a horn claw,
+ * from `factions/directorate.mjs`.
  *
  * THE LIGHT the top-down maps could not see. The export lit the sixteen
  * exchanger photophores at y 8 and 9, inside their carapace orbs — the
@@ -98,9 +99,11 @@ const cut = directorate.cut(L / DRAWN);
 const LOBE = [14, 6, 10];
 
 // Two blacks of one colour: the shell's, which wears the ships' ribs at High,
-// on the even carapaces and every spine, and the brim's, which wears none, on
-// the chimney, its lobes and the apron. Those are rock.
-const { violet, black, horn, steel, brim } = directorate.hullSkins();
+// on the even carapaces and every spine, and the ground's, which wears none and
+// is drawn darker, on the chimney, its lobes and the apron. Those are rock, and
+// `wellhead_flood_0` throws its pool on them.
+const { violet, black, horn, steel } = directorate.hullSkins();
+const ground = directorate.ink.groundBlack();
 const crimson = directorate.ink.biolightCrimson();
 const gullet = directorate.ink.gulletGlow();
 
@@ -112,7 +115,7 @@ root.name = 'vent_tap_directorate';
 // `asked`, #919).
 ventWellhead(
   root,
-  { rock: brim, mouth: gullet, steel, clamp: steel },
+  { rock: ground, mouth: gullet, steel, clamp: steel },
   {
     chimney: { facets: cut.round },
     lobes: { size: LOBE, facets: () => cut.orb(1, { scale: LOBE }) },

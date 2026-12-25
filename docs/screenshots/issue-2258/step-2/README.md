@@ -2,11 +2,12 @@
 
 All eight yards of the navy, built to [directorate-target.png](../directorate-target.png)
 ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)).
 
 **A software rasteriser drew every frame outside [the GTX 1070's](#on-the-gtx-1070)** (SwiftShader, the
-live client). They guided the build and are not offered for acceptance. The GPU's are, and the owner has
-not accepted them yet.
+live client). They guided the build. The owner accepted the yards as built on the GPU's, on
+25 December 2026, and took the darker apron of the trial for the Vent Tap, which is
+[step 3](../step-3/README.md).
 
 Before is `main` at `53da37d7c`, before either navy's step. Built is this step, which stands on the
 Knights' ([step 1](../step-1/README.md)); no Knights model is in any frame.
@@ -163,13 +164,10 @@ runs' spread at the other three. [timing.json](gpu/timing.json) holds every read
 
 ## What it leaves
 
-- **The owner's word on the look**, on the frames above, and on the Vent Tap's pool: as built, or with the
-  darker apron of the trial.
 - **One faint edge.** The Cantor's plate on its shaded side is lost at Low, as it was before.
 - **The round shapes.** The ships went from spheres to lapped plates in
   [#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268), and the yards keep theirs.
   This issue moves no shape.
-- **The prompt blocks** change when the look is accepted.
 
 ## Taking the frames
 
@@ -184,4 +182,5 @@ node docs/screenshots/issue-2258/held.mjs directorate 53da37d7c
 ```
 
 Related: [the targets](../README.md) · [step 1, the Knights'](../step-1/README.md) ·
+[step 3, the Vent Tap's rock](../step-3/README.md) ·
 [art-direction.md](../../../art-direction.md) · [graphics-standards.md](../../../graphics-standards.md)
