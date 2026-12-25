@@ -37,9 +37,6 @@ Every part of the eight models wears what the mock-up gave it, but eleven on six
 [swing.mp4](swing.mp4) is the clip: the camera past the Bastion and the Foundry at High, before above
 built, 36 stills at 12 a second, since a software rasteriser draws too slowly to record.
 
-The pale band over the dome at Home is the scope's sweep, which turns round the player's own Bastion
-(`packages/frontend/src/game/scopeSweep.ts`). It was elsewhere in the frame before.
-
 ## All eight
 
 ![The eight yards at High, before and built](yards-high.jpg)
@@ -68,7 +65,7 @@ over luma 200, which only a lamp should reach. A view burns at 12 or more, and t
 
 The brightest built view shows 2 pixels over the line.
 
-![Every lamp out: four yards before, and the same four built, each at its own brightest view](lamps-out.jpg)
+![Every lamp out: four yards before, each at its brightest view, and the same four built](lamps-out.jpg)
 
 [held.mjs](../held.mjs) reads the eight models against the same files on `main`:
 
@@ -97,9 +94,9 @@ The brightest built view shows 2 pixels over the line.
 | Look | Over the ground at Survey, L\* | Colour from its ships |
 | --- | --- | --- |
 | High, before | 21.3 | 5.8 |
-| **High, built** | **14.1** | **1.6** |
+| **High, built** | **14.2** | **1.6** |
 | Low, before | 15.9 | 3.1 |
-| Low, built | 12.3 | 2.9 |
+| Low, built | 12.4 | 2.9 |
 
 The Commune's and the Consortium's bases, accepted on 24 December 2026, stand 13.2 and 13.0 over the
 ground at High. At its ships' own level this one stood 11.4, in the mock-up, so it is drawn a quarter
@@ -109,6 +106,10 @@ brighter than they are (`YARD_LIFT`).
 
 - **The run on the GTX 1070** ([run.sh](../run.sh)), with the palettes and gate 6's timing: the ribs are
   work a fragment, on yards that wore none.
+- **Three faint edges,** for those frames to judge. At Low the Slipway's steel gantries cross a steel floor,
+  and only their lit strips draw two of the beams. One lit line on that floor lies in a gantry's pool of
+  light, and the new floor returns more of it, so the pool is as bright as the line. And the Cantor's plate
+  on its shaded side is lost at Low, as it was before.
 - **The round shapes.** The ships went from spheres to lapped plates in
   [#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268), and the yards keep theirs.
   This issue moves no shape.

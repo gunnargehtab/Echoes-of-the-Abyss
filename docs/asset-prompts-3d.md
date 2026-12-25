@@ -732,7 +732,7 @@ their hulls' finishes now, name for name.
   A tergite or a scute stays shell on shell, since its curve shows it.
 - **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's. In its
   hulls' paint alone the opening base stood 11.4 L\* over the ground at Survey, in the mock-up, where the
-  Commune's and the Consortium's accepted ones stand 13.2 and 13.0. A quarter over, it stands 14.1
+  Commune's and the Consortium's accepted ones stand 13.2 and 13.0. A quarter over, it stands 14.2
   ([step 2](screenshots/issue-2258/step-2/README.md)).
 - **The Vent Tap and the Bio-Reactor wear a second black,** `brim_black`, which has no ribs, on the rock
   the one stands on and the mat and the slab under the other. Ribs would make a shell of either. It costs
