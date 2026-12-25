@@ -2231,7 +2231,8 @@ gives the log its room, and stands in the middle of a window that holds both. A 
 and under gives the log its whole width (§2), and there the log is put away with the rest.
 
 **A verdict is read whole, in its own ink.** The canvas writes a match's across the middle of the
-window, and its card stands clear below. A mission's card lists the objectives, so it covered that
+window, and its card stands clear below, in any window 400 px tall or more: in a short one the
+water under the card gives way first. A mission's card lists the objectives, so it covered that
 line or ran through its letters, by how much the ending had to say. A mission's outcome is its
 card's heading, then, and the canvas writes none. A heading is in the friendly teal for a mission
 complete, in red for a match or a mission lost, and in the tells ink for a match won and for a
@@ -2925,7 +2926,8 @@ written for the player who has not played yet
 - **An added opponent starts at Recruit.** It plays slower and plainer and knows exactly
   what a Veteran knows ([tech-stack.md](tech-stack.md), "Difficulty is decision quality"),
   so it is the one a first match should meet. Its difficulty is shown as both choices side
-  by side, the current one pressed, so it reads as the control it is.
+  by side, the current one pressed, so it reads as the control it is, and its name is in the
+  tells ink (§12.5), which a person's never is.
 - **Alone, the room says so and offers an opponent first.** While no other seat is filled,
   Add opponent is the emphasised button and takes the focus, and the line beside it says
   that readying now goes into the water alone. Neither button moves: Ready keeps its place

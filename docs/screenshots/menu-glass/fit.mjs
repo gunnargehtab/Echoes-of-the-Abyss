@@ -4,9 +4,10 @@
 //     every screen of the port
 //   node docs/screenshots/menu-glass/fit.mjs <navy 0-3>
 //     every face of the esc menu over a live match, at 100 % and at the largest UI scale
-//     each window holds
-// It exits 1 where the section says a screen fits and it does not. A squarer window at the
-// largest scale may scroll, and is printed all the same.
+//     each window holds, then how far under the canvas's verdict the match's result stands
+//     ("A verdict is read whole")
+// It exits 1 where the section says a screen fits and it does not, or a card cuts the verdict or
+// leaves the window. A squarer window at the largest scale may scroll, and is printed all the same.
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -31,6 +32,10 @@ await page.addInitScript(() => {
   const frame = window.requestAnimationFrame.bind(window);
   const waiting = [];
   window.requestAnimationFrame = (then) => (window.__still ? waiting.push(then) : frame(then));
+  window.__draw = () => {
+    window.__still = false;
+    waiting.splice(0).forEach((then) => frame(then));
+  };
 });
 const press = (name) => page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
 let wrong = 0;
@@ -139,7 +144,53 @@ if (part === 'port') {
       await page.waitForTimeout(150);
     }
   }
+
+  // The line is the canvas's own, so the match draws again from here.
+  await page.evaluate(() => window.__draw());
+  await page.keyboard.press('Escape');
+  await press('Resign');
+  await page.click('.esc-menu-abandon');
+  await page.waitForSelector('.result-panel', { timeout: 30_000 });
+  const gaps = [];
+  for (const [width, height] of sizes(
+    '1280x400 1280x520 1280x600 1366x657 1280x720 1440x900 1920x1080'
+  )) {
+    await page.setViewportSize({ width, height });
+    // The canvas has to draw the line again, at this window's middle.
+    await page.waitForTimeout(2_000);
+    const card = await page.locator('.result-panel').boundingBox();
+    const alone = await page.addStyleTag({
+      content:
+        '.perspective-host, .glass-host, .result, .contact-log, .objectives { visibility: hidden !important }' +
+        '.game-host { clip-path: none !important } body, .game-root { background: #000 !important }',
+    });
+    const seen = (await page.screenshot()).toString('base64');
+    await alone.evaluate((style) => style.remove());
+    // The lowest row the line inks, which is in the threat's red: the resignation is a loss.
+    const foot = await page.evaluate(async (data) => {
+      const image = new Image();
+      image.src = `data:image/png;base64,${data}`;
+      await image.decode();
+      const sheet = new OffscreenCanvas(image.width, image.height).getContext('2d');
+      sheet.drawImage(image, 0, 0);
+      const middle = Math.round(image.height / 2);
+      const across = image.width * 4;
+      const band = sheet.getImageData(0, middle - 40, image.width, 80).data;
+      for (let row = 79; row >= 0; row--) {
+        let inked = 0;
+        for (let at = row * across; at < (row + 1) * across; at += 4) {
+          if (band[at] > 150 && band[at + 1] < 110 && band[at + 2] < 110) inked++;
+        }
+        if (inked > 6) return middle - 40 + row + 1;
+      }
+      return null;
+    }, seen);
+    const gap = foot === null ? null : Math.round(card.y - foot);
+    if (gap === null || gap < 0 || card.y + card.height > height + 0.5) wrong++;
+    gaps.push(`${width}x${height} ${gap}`);
+  }
+  console.log(`the verdict, px over its card: ${gaps.join(', ')}`);
 }
-console.log(wrong === 0 ? 'as §12.5 says' : `${wrong} windows run over that §12.5 says fit`);
+console.log(wrong === 0 ? 'as §12.5 says' : `${wrong} windows are not as §12.5 says`);
 await browser.close();
 process.exit(wrong === 0 ? 0 : 1);

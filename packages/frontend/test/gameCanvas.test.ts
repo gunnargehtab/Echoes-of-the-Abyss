@@ -115,6 +115,8 @@ async function mount(
     refuse?: boolean | { code: number; message: string };
     /** A tab nobody is looking at: the socket answers, and no animation frame runs. */
     hidden?: boolean;
+    /** React as `main.tsx` mounts it, where one update can be drawn ahead of another. */
+    concurrent?: boolean;
     props?: Partial<GameCanvasProps>;
   } = {}
 ): Promise<Mounted> {
@@ -157,6 +159,8 @@ async function mount(
           hosts.set(className, host);
           return host;
         },
+        // Not in the types: @types/react-test-renderer has no word for it.
+        ...{ unstable_isConcurrent: options.concurrent === true },
       }
     );
   });
@@ -1132,6 +1136,35 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
+  it('draws the menu with the join it waited for, and never under the notice (§9.5)', async () => {
+    // React draws a key press ahead of a message still waiting its turn. Escape
+    // on the heels of the join was let in by a status the page had yet to draw,
+    // and "Listening…" stood over the open menu until it did.
+    const world = await mount({ hang: true, concurrent: true });
+    const drawnFirst = (then: () => void): void =>
+      (world.tree as unknown as { unstable_flushSync(then: () => void): void }).unstable_flushSync(
+        then
+      );
+    try {
+      await act(async () => {
+        world.net.answerHung();
+        for (let turn = 0; turn < 10; turn++) await Promise.resolve();
+        drawnFirst(() => dispatchWindow('keydown', { code: 'Escape' }));
+        const { notice, menu, inert } = standing(world);
+        assert.ok(notice, 'the premise: the join is in, and the page has not drawn it');
+        assert.equal(menu, false, 'the notice has no menu under it');
+        assert.equal(inert, false, 'and nothing is held for one');
+      });
+      await world.settle();
+      const { notice, menu, inert } = standing(world);
+      assert.ok(menu, 'the press was heard, and the menu comes up with the join');
+      assert.equal(notice, false, 'in place of the notice');
+      assert.ok(inert);
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('closes the menu as a result comes up, however late that is (§9.5)', async () => {
     // An outcome is seen the moment it exists. On a seat resumed into a match
     // that is over it waits for the HUD (§2), and the menu is the way out of
@@ -1162,6 +1195,13 @@ describe('the shell: the glass over the water', () => {
           assert.ok(shows(world.tree, verdict), `the result of ${what} ${when}`);
           assert.equal(shows(world.tree, 'Holding station'), false, 'with no menu over it');
           assert.equal(world.hosts.get('game-under')?.inert, false, 'and buttons that answer');
+          // Opened over the result it is the player's own, and it stays while the
+          // room goes on talking: another commander asks for a rematch there.
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+          world.room.seat('seat-2', { name: 'Korrin', slot: 1, ready: true });
+          await world.settle();
+          assert.ok(shows(world.tree, 'Holding station'), `the menu, over ${what} ${when}`);
         } finally {
           await world.unmount();
         }
@@ -1204,7 +1244,10 @@ describe('the shell: the glass over the water', () => {
             const { notice, menu, room, hud, panels, result, inert } = now;
             const after = `${what}: ${order.slice(0, i + 1).join(', ')}`;
             assert.ok(notice || menu || room || hud, `bare water. ${after}`);
-            assert.ok(!(notice && (menu || room || result)), `something under a notice. ${after}`);
+            assert.ok(
+              !(notice && (menu || room || hud || panels || result)),
+              `something under a notice. ${after}`
+            );
             assert.ok(hud || !(panels || result), `a panel or a result before its HUD. ${after}`);
             assert.ok(
               !(menu && result && !was.result),
@@ -1226,10 +1269,12 @@ describe('the shell: the glass over the water', () => {
 
   it('writes a match’s verdict on the canvas, and leaves a mission’s to its card (§12.5)', async () => {
     // A mission's card lists the objectives, so it stands as high as that line
-    // and ran through its letters. A match's stands clear below it.
-    for (const [ending, line] of [
-      [ENDINGS[0]!, 'VICTORY'],
-      [ENDINGS[1]!, 'COMPLETE'],
+    // and ran through its letters. A match's stands clear below it. Every word
+    // is looked for: a mission has no winner, so one that did write the match's
+    // line would write that it was lost.
+    for (const [ending, written] of [
+      [ENDINGS[0]!, ['VICTORY']],
+      [ENDINGS[1]!, []],
     ] as const) {
       const world = await mount({ props: ending.props });
       try {
@@ -1241,8 +1286,13 @@ describe('the shell: the glass over the water', () => {
         ending.end(world);
         await world.settle();
         assert.ok(shows(world.tree, ending.verdict), `the premise: the result of ${ending.what}`);
-        const written = textSaying(world.app.stage, line) !== null;
-        assert.equal(written, ending === ENDINGS[0], `the canvas on the end of ${ending.what}`);
+        assert.deepEqual(
+          ['VICTORY', 'DEFEAT', 'COMPLETE'].filter(
+            (word) => textSaying(world.app.stage, word) !== null
+          ),
+          written,
+          `the canvas on the end of ${ending.what}`
+        );
       } finally {
         await world.unmount();
       }

@@ -1008,6 +1008,14 @@ export function GameCanvas({
     rendererRef.current?.focusOn(x, y);
   }, []);
 
+  const live = status === 'connected';
+  /**
+   * The esc menu is up. Not on the press alone: React draws a key press ahead
+   * of a message still waiting its turn, so `Esc` on the heels of the join drew
+   * the menu under "Listening…" until the join was drawn too.
+   */
+  const menuUp = live && menuOpen;
+
   /**
    * While the esc menu is up, the water cannot hear the keyboard (§9.5). The
    * renderer holds the window-level key listeners, so it is the one that has
@@ -1016,13 +1024,13 @@ export function GameCanvas({
    * through it. The DOM half goes `inert` so Tab cannot walk under the glass
    * onto a live button — the property rather than the attribute, because
    * React 18 has no boolean `inert`. At mount both refs are still null and
-   * both halves start with the flag down, which agrees with `menuOpen`'s
+   * both halves start with the flag down, which agrees with `menuUp`'s
    * initial state.
    */
   useEffect(() => {
-    rendererRef.current?.setMenuOpen(menuOpen);
-    if (underRef.current !== null) underRef.current.inert = menuOpen;
-  }, [menuOpen]);
+    rendererRef.current?.setMenuOpen(menuUp);
+    if (underRef.current !== null) underRef.current.inert = menuUp;
+  }, [menuUp]);
 
   /**
    * The panels again once a new UI scale is on them: three scale by a CSS
@@ -1056,7 +1064,6 @@ export function GameCanvas({
   }, []);
 
   const phase = lobby?.phase ?? MatchPhase.Lobby;
-  const live = status === 'connected';
   /**
    * The ready room is up. A mission has none (below), so its Lobby is a moment
    * of waiting, and so is a room with nobody in it: that is the state's own
@@ -1252,7 +1259,7 @@ export function GameCanvas({
       {/* Above everything it made inert. It never coexists with the notice
           below: a signal that is not 'connected' closes the menu and refuses to
           open it, and a joined player's wait stands aside for it. */}
-      {menuOpen && (
+      {menuUp && (
         // The seat's own glass, as the console's round it; the port's in the
         // ready room, where the seat changes with every card a commander
         // tries (docs/ui-ux.md §12.5, rule 5).
@@ -1285,7 +1292,7 @@ export function GameCanvas({
           </button>
         </div>
       )}
-      {(!live || (waiting && !menuOpen)) && !glFailed && (
+      {(!live || (waiting && !menuUp)) && !glFailed && (
         // The menu is a player's way out of a wait, so the notice stands aside
         // for it. A travelled entry waiting on its room holds the frame the travel
         // ended on (docs/world-map.md §7.6 step 3): the wait is a caption at

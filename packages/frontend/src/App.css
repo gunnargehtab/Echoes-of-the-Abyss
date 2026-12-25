@@ -1049,18 +1049,24 @@
  * The result card sits in the lower third rather than over the middle: the
  * canvas already draws the verdict across the centre of the screen, and the
  * world behind it stays readable — the contact log is still there to scroll.
+ *
+ * Three rows: what is over the card, the card, and the water under it. The
+ * first takes in the verdict's letters, which end within 20 units of the
+ * middle, so in a short window the last gives way and the card keeps clear of
+ * the line (docs/ui-ux.md §12.5).
  */
 .result {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  grid-template-rows: minmax(calc(50% + 20px * var(--ui-scale, 1)), 1fr) auto minmax(0, 16vh);
   justify-content: center;
-  padding-bottom: 16vh;
+  align-content: end;
   pointer-events: none;
 }
 
 .result-panel {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -1092,6 +1098,10 @@
  * and on what setting. The note beneath the roster says the thing that
  * actually matters — difficulty is decision quality, never information.
  */
+.lobby-roster-row.ai .lobby-roster-name {
+  color: var(--glass-tells);
+}
+
 .lobby-roster-ai {
   display: flex;
   justify-content: flex-end;

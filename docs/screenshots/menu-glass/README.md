@@ -57,7 +57,9 @@ How far each screen ran past its window, in px, at 1,280 × 720, 1,366 × 768, 1
 `fit.mjs` reads that in fifteen windows from 1,280 × 720 to 2,560 × 1,600, eleven of them 16:10
 or wider. Every screen of the port fits all fifteen, and so do the esc menu's four faces at
 100 %, in each navy's glass. At the largest UI scale each window holds they fit the eleven. In
-the other four Settings runs 77 to 203 px over and Controls up to 337, and they scroll.
+the other four Settings runs 77 to 203 px over and Controls up to 337, and they scroll. In a
+match it then resigns, and reads how far the canvas's verdict stands over the result's card: 3 px
+at the least, in a window 400 px tall, and 44 or more from 720 up.
 
 Lowest contrast of any text against the pixels behind it, read off frames like these. The
 floors over the brightest water are `menuGlass.test.ts`'s, for every well on all five glasses.
@@ -78,4 +80,6 @@ trench country* reads about 2.9:1.
 same page joined from a hidden tab, a match that ended while its player was away, and another such
 with the menu opened in the wait. It finds no gap in any: the notice stands until the HUD has
 drawn in its navy's glass, and the panels, or the result, come up with it. A result closes the
-menu as it comes up.
+menu as it comes up. A development build can stop drawing on a fault of its own
+([#2348](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2348)), which reads as a wait
+with no end, so it prints any page error too.

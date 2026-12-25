@@ -14,9 +14,11 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { createElement } from 'react';
+import type { ReactTestInstance } from 'react-test-renderer';
 import { AiDifficulty, Faction, type LobbyPlayerView } from '@echoes/shared';
 import './support/headless.ts';
 import { click, render, type Rendered } from './support/screen.ts';
+import { APP_CSS, parseCss, rulesTargeting, type Node } from './support/cssBox.ts';
 import { Lobby } from '../src/game/Lobby.tsx';
 
 function seat(over: Partial<LobbyPlayerView> = {}): LobbyPlayerView {
@@ -295,6 +297,34 @@ describe('the ready room: the roster', () => {
       assert.match(classesOf(1), /\bdropped\b/, 'and the dropped one');
       assert.match(classesOf(2), /\bai\b/, 'and the AI');
       assert.ok(view.shows('(you)'), 'your own seat is named as yours');
+    } finally {
+      await view.unmount();
+    }
+  });
+
+  it('sets an AI commander’s name in the ink that tells, and a person’s in the pane’s (§14)', async () => {
+    // Read off the sheet, since the class says nothing alone: the row kept it
+    // when the glass went on, and the ink was gone.
+    const { view } = await lobby([
+      seat(),
+      seat({ sessionId: 'seat-2', name: 'Korrin', faction: Faction.Hadron }),
+      seat({ sessionId: 'ai-3', name: 'Cohort', faction: Faction.Directorate, isAi: true }),
+    ]);
+    const sheet = parseCss(APP_CSS).filter((rule) => rule.selector.includes('.lobby-roster'));
+    const asNode = (one: ReactTestInstance): Node => ({
+      tag: String(one.type),
+      classes: String(one.props.className ?? '').split(' '),
+    });
+    try {
+      const inks = view.allByClass('lobby-roster-row').map((row) => {
+        const name = row.findByProps({ className: 'lobby-roster-name' });
+        const of = { ...asNode(name), ancestors: [asNode(row)] };
+        return rulesTargeting(sheet, of, new Set(['color']))
+          .flatMap((rule) => rule.declarations)
+          .filter(([property]) => property === 'color')
+          .at(-1)?.[1];
+      });
+      assert.deepEqual(inks, [undefined, undefined, 'var(--glass-tells)']);
     } finally {
       await view.unmount();
     }

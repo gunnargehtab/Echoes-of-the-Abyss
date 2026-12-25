@@ -7,8 +7,10 @@
 //     4. a match that ended while its player was away, resumed
 //     5. another such, with the menu opened in the wait
 // A gap is water with no notice, no menu, no ready room and no HUD, a HUD before its glass, a
-// floating panel before its navy, a result on no glass, under the notice or with buttons that
-// answer nothing, or a wait still up after a minute. It prints each and exits 1 on any.
+// floating panel before its navy, a menu under the notice, a result on no glass, under the
+// notice or with buttons that answer nothing, or a wait still up after a minute. It prints each
+// and exits 1 on any. A page error is printed too: a development build can stop drawing on one
+// of its own (#2348), and that reads as a wait with no end.
 import { createRequire } from 'node:module';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -54,7 +56,9 @@ const open = async () => {
     };
     frame(look);
   });
-  return context.newPage();
+  const page = await context.newPage();
+  page.on('pageerror', (error) => console.log(`  page error: ${error.message}`));
+  return page;
 };
 
 let gaps = 0;
@@ -70,7 +74,9 @@ const report = async (page, what, sign = '.contact-log') => {
     const bare = now.match && now.notice === null && !now.menu && !now.room && !now.hud;
     const early = (now.hud && !now.glass) || (now.panels > 0 && now.navy === null);
     const covered =
-      now.result === 'on none' || (now.result !== null && (now.notice !== null || now.inert));
+      (now.notice !== null && (now.menu || now.result !== null)) ||
+      now.result === 'on none' ||
+      (now.result !== null && now.inert);
     if (bare || early || covered) gaps++;
     console.log(`  ${bare || early || covered ? 'GAP' : ' ok'} ${JSON.stringify(now)}`);
   }

@@ -159,9 +159,9 @@ describe('a dialog over a match', () => {
   });
 
   it('ranks two dialogs as the page paints them, whichever of them opened first', () => {
-    // Nothing over a match has a z-index, so what is on top is what stands
-    // later in the document. A result that opened under the menu was taken for
-    // the one on top: it hid the menu, which went on holding it inert.
+    // No dialog has a z-index, so the one on top is the one that stands later
+    // in the document. A result that opened under the menu was taken for the
+    // one on top: it hid the menu, which went on holding it inert.
     const result = new Boxed(box(400, 500, 400, 150));
     const over = menu();
     const match = new Match([]);

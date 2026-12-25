@@ -10,9 +10,9 @@
  * does the HUD's glass, which has nothing in it to read.
  *
  * Dialogs stack in the order the page paints them, which is the order they
- * stand in the document, since nothing over a match has a `z-index`. The one on
- * top puts away the ones it meets with the rest, so no two outlines cut from
- * the canvas overlap.
+ * stand in the document, since no dialog has a `z-index`. The one on top puts
+ * away the ones it meets with the rest, so no two outlines cut from the canvas
+ * overlap.
  */
 
 import { outlinePath, shapeFor } from './glassPane.ts';
