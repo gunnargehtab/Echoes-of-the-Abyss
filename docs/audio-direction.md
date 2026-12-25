@@ -273,7 +273,7 @@ Two families, on the same terms as the four above: each owns a mechanism, and th
 
 **Two, not fifteen.** A voice per species and per kind would put eleven new signatures into the 40–160 Hz octave §11 already flags as the one laptop and phone speakers do not reproduce, and a distinction the target hardware cannot render is not a distinction. Fifteen learnable signatures is also the confusion half of dread-not-confusion.
 
-**The beat stays the Consortium's.** Both families wander, and the screw is the one that had to be made to: four events a second on an exact period is a beat, whatever the row it sits in is called.
+**The beat stays the Consortium's.** Both families wander, and the screw is the one that had to be made to: four events a second on an exact period is a beat, whatever the row it sits in is called. Each voice draws its own wander, as a thump draws its wait (§3). Worked out from the clock, as it was, a torpedo repeated itself every seven events and two could fall into step (#2246), which is a beat again.
 
 **Separation is a property, not a preference.** No two mechanisms in this game may produce the same interval between events. Each family's period band — its rate, widened by its own wander — is disjoint from every other's, with the slower band's shortest interval at least 1.2× the faster band's longest. Each family's fundamental sits at least 10 Hz clear of every navy fundamental and of every octave of one inside the audible band, so no family is heard as another detuned.
 
@@ -599,9 +599,9 @@ that direction. A live client's snapshots arrive on the network rather than on a
 what it rendered there was one click per snapshot at whatever interval the snapshots came
 in at — not a metronome, and not a mechanism either: a rate the wire chose rather than one
 §8 did. An event train tells the player nothing the tick
-did not: its rate and its strength are the clock and the family's own row, and the one term
-of it that is server state — §3's decay, which lengthens a fading contact's period — is
-read off the freshness the tick delivered and changes only when that does. The distinction is the one this table's reason column was
+did not: its rate and its strength are the clock and the family's own row, its wander is the
+voice's own draw, and the one term of it that is server state — §3's decay, which lengthens a
+fading contact's period — is read off the freshness the tick delivered and changes only when that does. The distinction is the one this table's reason column was
 always making; it is written out here because the row's short form read as a ban on
 sub-tick scheduling of any kind, and three files' comments had taken it that way. The plant's strokes and the
 Lid's pulse are placed the same way (#2229): struck when a tick noticed they were due, 2.2 strokes

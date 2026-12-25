@@ -244,8 +244,8 @@ export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_
  * instead, which is what #731 asks for in as many words — "clicks inside a
  * tick would need their own scheduling, not the tick's amplitude bump". What
  * that buys past the clicks is that **what a mechanism sounds like stops
- * depending on how often it is asked**: given the same contact state, the same
- * events at the same instants whether the caller runs at 5 Hz or at 60, which
+ * depending on how often it is asked**: given the same contact state, one voice
+ * lands the same events at the same instants whether the caller runs at 5 Hz or at 60, which
  * is what makes §8.1's separation a property of the mix rather than of its
  * driver. "Given the same state" is not a hedge — §3's decay stretches the
  * period, and freshness is delivered by the tick, so a caller that sampled it
@@ -254,7 +254,7 @@ export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_
  * None of it abandons §12's tick alignment. What arrives on the tick is what
  * the server sent — tier, bearing, range, freshness — and an event train adds
  * nothing to it: its rate and its strength are the family's own row and the
- * clock. The one term of the train that *is* server state is §3's decay
+ * clock, and its wander is the voice's own draw. The one term of the train that *is* server state is §3's decay
  * stretch, which comes off `inputs.freshness` and therefore changes on the
  * tick and nowhere else, so the train still tells the player nothing the tick
  * had not already told them. §12's own preamble asks for "sample-accurate
@@ -410,15 +410,15 @@ export const ENVELOPE = {
 } as const;
 
 /**
- * The period between one event of a mechanism and the next, at an instant.
+ * The period between one event of a mechanism and the next.
  *
- * A function of the event's *own* time rather than of the caller's, which is
- * what lets `scheduleEvents` walk a train forward past the horizon without the
- * shape of it depending on who asked or when.
+ * Drawn once an event and never read off a clock, the caller's or the audio
+ * one. So `scheduleEvents` can walk a train forward past the horizon without
+ * the shape of it depending on who asked or when, and every voice wanders by
+ * itself.
  */
-function periodAt(
+function periodAfter(
   timbre: ContactTimbre | null,
-  at: number,
   draw: () => number,
   freshness: number
 ): number | null {
@@ -441,7 +441,11 @@ function periodAt(
     return (LEAST_S + MOST_S) / 2 + (draw() - 0.5) * (MOST_S - LEAST_S) * freshness;
   }
   if (timbre.rateHz <= 0) return null;
-  return (1 / timbre.rateHz) * (1 + (Math.sin(at * 3.7) * timbre.jitter) / 2);
+  // A family's wander is drawn for the thump's reason. Off the clock, ordnance
+  // repeated itself every seven events and the Directorate every sixteen, and two
+  // voices of either could fall into step (#2246). The Consortium's wander is
+  // nothing, so whatever it draws its period is exact.
+  return (1 / timbre.rateHz) * (1 + (draw() - 0.5) * timbre.jitter);
 }
 
 /**
@@ -674,9 +678,9 @@ export class ContactVoice {
   private stopped = false;
 
   /** This voice's own share of everything the voices divide between them, 0-1. */
-  private readonly turn = nextShare();
-  /** What its thumps' waits are drawn from — see `periodAt`. */
-  private readonly draw = lcg(Math.floor(this.turn * 2 ** 31));
+  private readonly turn: number;
+  /** What the waits between its events are drawn from — see `periodAfter`. */
+  private readonly draw: () => number;
   /** The thump's fundamental at this tier, Hz. */
   private thumpHz: number = TIER_HZ.CONTACT;
   /** Where the wash rests and how high a thump takes it; equal is no wash. */
@@ -698,8 +702,14 @@ export class ContactVoice {
   private delayS = 0;
   private tapOpensAt = 0;
 
-  constructor(context: AudioContext, destination: AudioNode) {
+  /**
+   * `turn` is every voice's own and the game never passes one. It is a parameter
+   * so that two voices can be given the same draws and their trains compared.
+   */
+  constructor(context: AudioContext, destination: AudioNode, turn = nextShare()) {
     this.context = context;
+    this.turn = turn;
+    this.draw = lcg(Math.floor(turn * 2 ** 31));
 
     this.out = context.createGain();
     this.out.gain.value = 0;
@@ -988,7 +998,8 @@ export class ContactVoice {
    *
    * The loop walks the *event train* rather than the caller's ticks, which is
    * the whole of `EVENT_HORIZON_S`'s argument: an event's time is a function
-   * of the event before it and of nothing whatever the caller did. A decaying
+   * of the event before it and the voice's own draw, and of nothing whatever
+   * the caller did. A decaying
    * contact's period lengthens as it goes, so a fading return audibly *slows*
    * rather than merely thinning (§3).
    */
@@ -1004,7 +1015,7 @@ export class ContactVoice {
 
     while (this.nextEventAt < horizon) {
       const at = this.nextEventAt;
-      const period = periodAt(timbre, at, this.draw, inputs.freshness);
+      const period = periodAfter(timbre, this.draw, inputs.freshness);
       if (period === null) {
         // An eventless mechanism has no pulse at all, so emit nothing and
         // carry the train forward — the bump is a *re-trigger*, and "keep it

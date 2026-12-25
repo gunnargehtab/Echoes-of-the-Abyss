@@ -87,8 +87,9 @@ const HINT_BREATH = 4;
  * The hint line's row and the console under it, from the window's foot: where
  * a panel standing on the console's edge puts its foot. GameCanvas hands it and
  * `CONSOLE_HEIGHT` to CSS as `--hint-row-units` and `--console-units`:
- * `.flight-panel`'s and `.mission-log`'s `bottom` take the first, and
- * `.decorative-life`'s, on the row itself, the second.
+ * `.flight-panel`'s and `.mission-log`'s `bottom` take the first, the log's in
+ * a window over 900 px (`READOUT_ROW_UNITS`), and `.decorative-life`'s, on the
+ * row itself, the second.
  */
 export const HINT_ROW_UNITS = CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
@@ -149,6 +150,16 @@ export const READOUT_GAP = 18;
 /** The readout capsule's top above the console's: 62. */
 export const READOUT_RISE = READOUT_GAP + CAPSULE_HEIGHT;
 
+/**
+ * The readout capsule's row and the console under it, from the window's foot,
+ * with a floating panel's breath: 312 today. In a window of 900 px and under the
+ * mission log reaches across to the depth ladder, over the readout's own
+ * columns, so its foot stands here and not on the hint row. GameCanvas hands it
+ * to CSS as `--readout-row-units`. The orders panel's cap ends on the same line
+ * (`PANEL_CAP_UNITS`).
+ */
+export const READOUT_ROW_UNITS = CONSOLE_HEIGHT + READOUT_RISE + HINT_BREATH;
+
 /** Between the ribbon's pane's foot and the console's top: its readout's capsule, its gap and one more. */
 export const RIBBON_BOTTOM_PAD = READOUT_RISE + CAPSULE_GAP;
 
@@ -171,10 +182,10 @@ export const MISSION_LOG_RIGHT = 10;
 
 /**
  * How far the hint's capsule keeps from each edge of the screen: the mission
- * log's width and its offset, and a capsule's gap. The log's foot stands on
- * the hint row (`HINT_ROW_UNITS`), 24 over the console, and the capsule rises
- * to 52, so a capsule wider than this would run under the log. Centred, it
- * keeps the same from the left, where the readout's capsule is.
+ * log's width and its offset, and a capsule's gap. In a window over 900 px the
+ * log's foot stands on the hint row (`HINT_ROW_UNITS`), 24 over the console, and
+ * the capsule rises to 52, so a capsule wider than this would run under the log.
+ * Centred, it keeps the same from the left, where the readout's capsule is.
  */
 export const HINT_CAPSULE_EDGE = MISSION_LOG_WIDTH + MISSION_LOG_RIGHT + CAPSULE_GAP;
 
