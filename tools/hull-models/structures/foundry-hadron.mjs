@@ -13,7 +13,7 @@
  * docs/art-direction.md's.
  *
  * The Order's is two wing halls either side of the bay — a six-facet drum
- * each, pointed at both ends, crested in alloy, ridged in crystal, three
+ * each, pointed at both ends, crested in indigo, ridged in crystal, three
  * port lights on its shoulder — the bay between them with its forge line,
  * an octahedron of a hull in progress, a lip either side and a rank of five
  * crystal guides along the floor inboard of each, two gantry cranes over it
@@ -51,10 +51,11 @@
  *   file's name. The lit crystal is `resonance_crystal_dim`, the turret's
  *   fixture, since #888: the file lit it under the cladding's name
  *   `resonance_crystal`, over #2A1650 at metalness 0.1, and a name that is
- *   a cladding on the hulls and a lamp here is two names. `shadow_indigo`
- *   is at the hulls' metalness of 0.35 for the same reason; the file had
- *   the turret's 0.25. Neither emissive moved, so the strengths are the
- *   file's.
+ *   a cladding on one model and a lamp here is two names. Neither emissive
+ *   moved, so the strengths are the file's.
+ * - The claddings are the ships' own since #2258 (hadron.mjs `ink`). The
+ *   halls and the gate's crossbeam are alloy under indigo crests, where the
+ *   file had indigo halls crested in alloy.
  *
  * SIDES. Every pair is the export's `_r`/`_l` (`hadron.pair`), mirrored
  * across the export's x, the `_r` at +x. This is a Z-long export, so the
@@ -207,12 +208,12 @@ const DATUM = 0;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN);
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.alloyWhite();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
 // The two strengths are the approved export's own floats (#639 review, N1).
 const crystal = hadron.ink.resonanceCrystalDim(2.118362294686672);
 const forge = hadron.ink.forgeLight(3.7930280838563952);
-const steel = hadron.ink.darkSteel();
+const steel = hadron.ink.satinSteel();
 
 const root = new THREE.Group();
 root.name = 'foundry_hadron';
@@ -279,7 +280,7 @@ gantryCrane(root, crane, { ...order, n: 1, at: [0, 0, 2.7], load: load(3.55) });
 // on the other two files — the file had it at 7, in the water (LIGHT).
 hadron.launchGate(
   root,
-  { alloy, glow: forge, shadow, crystal },
+  { alloy, glow: forge, crystal },
   {
     pylon: { r: 0.35, length: 3.4, at: [2, 2.6, 7.1] },
     threshold: { size: [3.8, 0.22, 0.6], at: [0, 0.5, 6] },

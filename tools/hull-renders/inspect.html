@@ -123,7 +123,7 @@
             root,
             m.surface,
             (name) => `/surface/${name}.png`,
-            { anisotropy: job.surfaceAnisotropy }
+            { anisotropy: job.surfaceAnisotropy, slug: m.slug }
           );
         }
         root.traverse((o) => {

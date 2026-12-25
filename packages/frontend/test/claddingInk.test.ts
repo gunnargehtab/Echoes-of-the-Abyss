@@ -76,7 +76,7 @@ const lum = (c: Color): number => linearLuminance(c.r, c.g, c.b);
 /** A saturation no curve calls grey: what a finish authored in a colour carries. */
 const COLOURED = 0.8;
 
-/** The Knights' alloy as their structures wear it, a near mirror, and as their hulls do: metalness, roughness. */
+/** The Knights' alloy as it was until #2255 and #2258, a near mirror, and as it is: metalness, roughness. */
 const POLISHED = [0.85, 0.22] as const;
 const SATIN = [0.4, 0.74] as const;
 
@@ -302,9 +302,9 @@ describe('the recolour of a navy', () => {
   });
 
   it('draws polished alloy at 1.5 times the register and moves nothing else on its model', () => {
-    // The Clarion's three claddings as the owner accepted them, which the
-    // navy's structures still wear. Block 2b: alloy at 0.24, its
-    // crystal still at 0.090, so 2.7 times over it where it stood 1.8.
+    // The Clarion's three claddings as the owner accepted them on 17 December
+    // 2026. Block 2b: alloy at 0.24, its crystal still at 0.090, so 2.7 times
+    // over it where it stood 1.8. No model wears it polished now (#2258).
     const clarion = { pale_alloy: 0xe6e9f2, resonance_crystal: 0x8b5cf6, shadow_indigo: 0x3b2e5a };
     const got = recoloured(clarion, Faction.Hadron);
     const alloy = lum(got.get('pale_alloy')!);
@@ -483,10 +483,10 @@ describe('the approved models against Block 2b', () => {
 
   it('reads every navy model', () => assert.ok(finishes.length > 400, `${finishes.length}`));
 
-  it('carries three pale claddings and none between the two numbers', () => {
+  it("carries one pale cladding, the Knights' alloy, and none between the two numbers", () => {
     const cladding = finishes.filter((f) => !f.lamp);
     const pale = new Set(cladding.filter((f) => f.authored >= PALE_TO).map((f) => f.name));
-    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'satin_alloy']);
+    assert.deepEqual([...pale], ['satin_alloy']);
     const between = cladding.filter((f) => f.authored > PALE_FROM && f.authored < PALE_TO);
     assert.deepEqual(
       between.map((f) => `${f.file} ${f.name}`),
@@ -509,13 +509,11 @@ describe('the approved models against Block 2b', () => {
         'satin_table 0.469',
         'horn_pale 0.337',
         'algae_membrane 0.290',
-        'alloy_dim 0.277',
         'iron_grey 0.232',
-        'resonance_crystal 0.198',
+        'satin_crystal 0.198',
+        'chitin_hull 0.177',
       ]
     );
-    // The hulls' ground crystal is the same token under a second name.
-    assert.equal(inked.get('satin_crystal'), inked.get('resonance_crystal'));
     assert.ok(palest[0]![1] < PALE_FROM);
     // The four primaries, as Block 2 gives them: none is pale.
     for (const hex of [0xf2b233, 0x1fa67a, 0x8b5cf6, 0x7a1b2e]) {
@@ -548,13 +546,10 @@ describe('the approved models against Block 2b', () => {
         (f) => `${f.name} ${f.saturation.toFixed(3)} ${inkShare(0, f.saturation).toFixed(2)}`
       ),
       [
-        'alloy_white 0.109 0.45',
-        'pale_alloy 0.109 0.45',
         'satin_alloy 0.109 0.45',
         'horn_pale 0.210 0.45',
         'baffle_foam 0.274 0.45',
         'iron_grey 0.284 0.45',
-        'alloy_dim 0.306 0.45',
         'growth_ridge 0.332 0.45',
         'spore_pod 0.332 0.45',
         'dull_steel 0.382 0.45',
@@ -564,12 +559,11 @@ describe('the approved models against Block 2b', () => {
         'brim_black 0.590 0.66',
         'shell_black 0.590 0.66',
         'trench_black 0.590 0.66',
-        'dark_steel 0.607 0.68',
         'satin_steel 0.607 0.68',
         'satin_table 0.619 0.69',
       ]
     );
-    // The three pale ones wear 0.20 by value, the lesser share.
+    // The pale one wears 0.20 by value, the lesser share.
     for (const f of rows.filter((f) => f.authored >= PALE_TO))
       assert.ok(Math.abs(inkShare(f.authored, f.saturation) - 0.2) < 1e-12, f.name);
     // The rows on the ease are dark, 0.026 linear luminance or under, but for a cut stone's
@@ -667,37 +661,29 @@ describe('the approved models against Block 2b', () => {
     for (const f of clad) assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name}: ${f.roughness}`);
   });
 
-  it('carries every pale cladding as the brightest finish on its model, polished at 0.24 or matte at 0.144', () => {
+  it('carries the pale cladding as the brightest finish on each model that wears it, matte at 0.144', () => {
     const pale = finishes.filter((f) => !f.lamp && f.authored >= PALE_TO);
-    assert.ok(pale.length >= 27, `${pale.length}`);
-    for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
-    assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
-    // Metal or not, and at one end of the roughness or the other: none sits on the ease.
-    const metal = pale.filter((f) => f.metalness >= METAL_FROM);
-    assert.equal(metal.length, pale.length, 'pale growth is back on the lift');
-    const matte = metal.filter((f) => f.roughness >= MATTE_TO);
-    assert.ok(metal.every((f) => f.roughness <= MATTE_FROM || f.roughness >= MATTE_TO));
-    assert.deepEqual([...new Set(matte.map((f) => f.name))], ['satin_alloy']);
+    // Every Knights hull and yard (#2258), so a base stands at its ships' level.
+    assert.equal(new Set(pale.map((f) => f.file)).size, 28);
     for (const f of pale) {
+      assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
+      assert.ok(f.metalness >= METAL_FROM && f.roughness >= MATTE_TO, `${f.file} sits on the ease`);
       const drawn = CLADDING_CEILING * paleLift(f.authored, f.metalness, f.roughness);
-      assert.ok(Math.abs(drawn - (matte.includes(f) ? 0.144 : 0.24)) < 1e-12, f.name);
+      assert.ok(Math.abs(drawn - 0.144) < 1e-12, f.name);
     }
+    // A polished one would stand at 0.24, and nothing in the roster is polished pale metal.
+    assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
+    assert.ok(Math.abs(paleLift(0.815, 0.85, MATTE_FROM) - PALE_LIFT) < 1e-12);
   });
 
-  it("clads all twenty of the Knights' hulls in satin and none of their structures", () => {
+  it("clads every one of the Knights' hulls and yards in satin, and nothing in anything else (#2258)", () => {
     const knights = finishes.filter((f) => !f.lamp && f.file.endsWith('-hadron.glb'));
-    const satin = new Set(knights.filter((f) => f.name.startsWith('satin_')).map((f) => f.file));
-    const rest = new Set(knights.filter((f) => !f.name.startsWith('satin_')).map((f) => f.file));
-    assert.equal(satin.size, 20);
-    assert.equal(rest.size, 8);
-    assert.deepEqual(
-      [...satin].filter((file) => rest.has(file)),
-      [],
-      'a model wears both sets'
-    );
-    // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
-    for (const f of knights.filter((f) => satin.has(f.file)))
+    assert.equal(new Set(knights.map((f) => f.file)).size, 28);
+    for (const f of knights) {
+      assert.match(f.name, /^satin_/, `${f.file} wears ${f.name}`);
+      // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
       assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name} at ${f.roughness}`);
+    }
   });
 });
 
@@ -811,16 +797,17 @@ describe("Block 2b's numbers, as SPEC", () => {
     ),
   ];
 
-  it("prints the Knights' five hull finishes and their twins as the models carry them", () => {
-    const rows = table("### The Knights' hull finish — SPEC (#2255)", '| On a hull |');
-    // The sixth is a cut stone's table: no structure has one, and its own section prints it.
+  it("prints the Knights' five finishes as the models carry them, and none they replaced is left", () => {
+    const rows = table("### The Knights' hull finish — SPEC (#2255)", '| Finish |');
+    // The sixth is a cut stone's table: its own section prints it.
     const satin = new Set(finishes.map((f) => f.name).filter((name) => name.startsWith('satin_')));
     assert.ok(satin.delete('satin_table'));
     assert.deepEqual(rows.map(([name]) => name).sort(), [...satin].sort());
-    for (const [name, polish, twin] of rows) {
+    for (const [name, polish, replaced] of rows) {
       assert.deepEqual(worn('hadron', name!), [polish], name);
-      const [, polished, at] = twin!.match(/^(\w+) (.+)$/)!;
-      assert.deepEqual(worn('hadron', polished!), [at], polished);
+      const old = [...replaced!.matchAll(/([a-z]+(?:_[a-z]+)+) [\d.]+, [\d.]+/g)].map((m) => m[1]!);
+      assert.ok(old.length > 0, `${name} says nothing of what it replaced`);
+      for (const gone of old) assert.deepEqual(worn('hadron', gone), [], `${gone} is back`);
     }
   });
 

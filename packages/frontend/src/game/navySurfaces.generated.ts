@@ -102,3 +102,13 @@ export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdg
     satin_table: { halfM: 0.14, lift: 2.2, deg: 25 },
   },
 };
+
+/**
+ * How many times a ship's size a model lays its navy's surface and edges, by its
+ * file's name without the extension (#2258). A model it leaves out lays them at
+ * a ship's size.
+ */
+export const NAVY_YARD_SIZES: Readonly<Record<string, number>> = {
+  'bastion-hadron': 3.3333333333333335,
+  'foundry-hadron': 3.3333333333333335,
+};

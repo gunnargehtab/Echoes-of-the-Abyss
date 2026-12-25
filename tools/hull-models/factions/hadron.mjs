@@ -3,8 +3,8 @@
  *
  * "Precise bilateral symmetry (the only faction with it); blade-like,
  * crystalline silhouettes — instruments and blades. Pale alloy with violet
- * resonance crystal, cut in flat facets": matte on a hull, polished on a
- * structure (docs/asset-prompts-3d.md, Block 2).
+ * resonance crystal, cut in flat facets": matte, with a pale line ground along
+ * each edge (docs/asset-prompts-3d.md, Block 2).
  *
  * The vocabulary is read off the Clarion, which is the approved model every
  * later Order hull answers to — its own node names are the parts list, and its
@@ -83,7 +83,7 @@ import {
 import { facetsFor, orbFacets, pressedOrb } from '../facets.mjs';
 
 /**
- * A hull's cladding (#2255): matte, and flat-shaded, so every facet the navy
+ * The navy's cladding (#2255): matte, and flat-shaded, so every facet the navy
  * cuts is written as a flat face (kit.mjs `flatFacets`). The Order's facets are
  * planes by law, and a shared normal drew them as curves.
  */
@@ -110,39 +110,24 @@ const satin = (name, token, metalness, roughness) => {
  * materials for the five the hulls share — the four tokens of
  * docs/art-direction.md, and where the approved model needed a colour the
  * docs do not name, that model's own hex, exactly (kit.mjs `hex`) — and the
- * seam's base worn as cladding, derived from the fifth. The structures'
- * names carry the approved structure's value, and the hulls' dark steel is
- * theirs by its hex. Strength (`intensity`, the glTF emissive strength) is not part
+ * seam's base worn as cladding, derived from the fifth. The dark steel is the
+ * approved structures' by its hex. Strength (`intensity`, the glTF emissive strength) is not part
  * of a value: it is each model's resting loudness, approved at intake
  * against its SIG band and carried into the conn view exactly, so every
  * lamp factory takes it and each script passes its own; the default of 1
  * writes none, as the hulls have always carried (kit.mjs `lamp`).
  *
- * Since #2255 a hull's claddings and a structure's are two sets. The five
- * `satin_` names are the hulls' alone, and the names they took over from,
- * `pale_alloy`, `shadow_indigo`, `resonance_crystal`, `crystal_seam_unlit`
- * and `dark_steel`, are the structures' alone now, at the values the hulls
- * gave them.
+ * The hulls and the yards wear one set of claddings, the `satin_` names. The
+ * hulls took them in #2255, and until #2258 the eight structures kept the
+ * polished ones they replaced: `pale_alloy`, `alloy_white` and `alloy_dim`,
+ * `shadow_indigo`, `resonance_crystal`, `crystal_seam_unlit` and `dark_steel`.
+ * So a polished base stood among matte ships, and burned white from low.
+ * Which part of a yard is alloy follows the ships too: seen from above, alloy
+ * is 57 to 91 % of a ship's cladding, and it was 20 % of the Slipway's and 44 %
+ * of the Foundry's (docs/screenshots/issue-2258/plan-share.mjs). So a yard's
+ * broad bodies are alloy and the strips laid over them indigo.
  */
 export const ink = {
-  /**
-   * The token, at the hulls' 0.35. Until #888 the Bastion, the Foundry, the
-   * Refinery and the Sounding Spire carried it at the turret's metalness of
-   * 0.25, and the Sentinel Turret at #2C2244 / 0.25 — a shade darker and
-   * duller, the approved turret's own (#639), one of the splits Block 2b
-   * ("One name, one value — held since #888") records, settled on its rule
-   * that the hull value is canonical. All five are here now.
-   */
-  shadowIndigo: () => clad('shadow_indigo', hex('#3B2E5A'), 0.35, 0.45),
-  paleAlloy: () => clad('pale_alloy', hex('#E6E9F2'), 0.85, 0.22),
-  /**
-   * The crystal-violet token as cladding: every hull's until #2255 ground
-   * theirs (`satinCrystal`), and three structures' still. The four settlement
-   * structures lit their crystal under this name until #888; that is
-   * `resonanceCrystalDim` now, because a name that is a cladding on some
-   * models and a lamp on others is two names.
-   */
-  resonanceCrystal: () => clad('resonance_crystal', hex('#8B5CF6'), 0.4, 0.18),
   /**
    * The lit seam: the crystal-glow token over the navy's near-black base at
    * the kit's roughness. Until #888 the four Z-long shared kinds — the Light
@@ -174,22 +159,9 @@ export const ink = {
   // a shade bluer, and every Order hull since has carried it.
   resonanceNode: (intensity = 1) =>
     lamp('resonance_node', hex('#A77CFF'), hex('#2A1A50'), 0.4, intensity),
+  // --- The claddings (#2255), SPEC: Block 2b's "The Knights' hull finish".
   /**
-   * The seam's base worn as cladding: a part the block lights only in a
-   * later band — the Herald's tine seams, lit under way and dark at rest —
-   * is built as a part and carries the lamp family's *unlit* finish, never
-   * a lamp (docs/models-plan.md §3.2, rule 2; the Directorate's
-   * `biolightUnlit` is the same rule for its bay doors). It is `crystal_seam`'s
-   * own base, `#1A1030`, at the lamp's metalness and roughness, so the seam
-   * lit and the seam dark are one value apart and nothing else (Block 2b,
-   * rule 3); it recolours to near-black under any flag. The Bio-reactor wears
-   * it; a hull wears it matte since #2255 (`satinSeam`).
-   */
-  crystalSeamUnlit: () => clad('crystal_seam_unlit', hex('#1A1030'), 0, 0.4),
-
-  // --- The hulls' own (#2255), SPEC: Block 2b's "The Knights' hull finish".
-  /**
-   * The navy's alloy, matte. `pale_alloy` is a near mirror, and the water gives
+   * The navy's alloy, matte. `pale_alloy` was a near mirror, and the water gives
    * a mirror nothing to show: a plate sat flat violet, or showed one of the
    * rig's two lights whole and burned white, which here is a glow no lamp made.
    * With every lamp off all twenty hulls still burned from some side.
@@ -206,13 +178,17 @@ export const ink = {
   satinAlloy: () => satin('satin_alloy', '#E6E9F2', 0.4, 0.74),
   /** The accent under the alloy: the shadow-indigo token, its sheen off. */
   satinIndigo: () => satin('satin_indigo', '#3B2E5A', 0.3, 0.8),
-  /** Resonance crystal ground and not polished: the crystal-violet token as a hull's cladding. */
+  /** Resonance crystal ground and not polished: the crystal-violet token as cladding. */
   satinCrystal: () => satin('satin_crystal', '#8B5CF6', 0.1, 0.78),
   /**
-   * The seam's base worn as cladding on a hull, for a part the block lights
-   * only in a later band (`crystalSeamUnlit` says why such a part is built).
-   * At the lamp's own 0.4 rough it is near black from above and white from low
-   * and side-on, on the Lance's guard edges and the Offertory's.
+   * The seam's base worn as cladding: a part the block lights only in a later
+   * band — the Herald's tine seams, lit under way and dark at rest, or the
+   * Bio-reactor's throats — is built as a part and carries the lamp family's
+   * *unlit* finish, never a lamp (docs/models-plan.md §3.2, rule 2; the
+   * Directorate's `biolightUnlit` is the same rule for its bay doors). It is
+   * `crystal_seam`'s own base, `#1A1030`, and it recolours to near-black under
+   * any flag. At the lamp's own 0.4 rough it is near black from above and white
+   * from low and side-on, on the Lance's guard edges and the Offertory's.
    */
   satinSeam: () => satin('satin_seam', '#1A1030', 0, 0.8),
   /**
@@ -223,25 +199,11 @@ export const ink = {
    * from low and reads as a lamp that no SIG lit (gate 3).
    */
   satinTable: () => satin('satin_table', '#C9A6FF', 0.1, 0.78),
-  /** `dark_steel` on a hull: the Offertory's cradle floors and the Thurible's eight cell floors. */
-  satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
-
-  /*
-   * The structures' claddings. A Sentinel Turret is "nearly black — an
-   * ambush predator, navigation marks only until it fires"
-   * (docs/asset-prompts-3d.md, the Sentinel Turret block), and the navy's
-   * polished `pale_alloy` is the opposite of that, so the structures carry
-   * names of their own rather than a dimming factor on the hull's: the
-   * Order dulls a *metal*, where the Directorate darkens a body colour and
-   * the Consortium's turret banks its one `amber_lamp` to 2.4, and one factor
-   * would be overridden three times in four. Values are the approved
-   * turret's (#639) and the r184 settlement pass's (#652).
+  /**
+   * The navy's dark steel: the Offertory's cradle floors, the Thurible's eight
+   * cell floors, and a yard's pipes, masts and struts.
    */
-  darkSteel: () => clad('dark_steel', hex('#1C2230'), 0.4, 0.4),
-  alloyDim: () => clad('alloy_dim', hex('#8A8FA3'), 0.35, 0.32),
-  // `pale_alloy`'s hex dulled to 0.35 / 0.28 under a name of its own — the
-  // Bastion's, the Spire's, the Foundry's and the Refinery's cladding.
-  alloyWhite: () => clad('alloy_white', hex('#E6E9F2'), 0.35, 0.28),
+  satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
 
   /*
    * The structures' lamps, each polished past the hulls' kit 0.4: 0.15 on
@@ -259,9 +221,9 @@ export const ink = {
    * cannot write and was set after — and took this name, the navy's own for
    * exactly that fixture, at the value the name already had: the kit's lamp
    * convention (metalness 0) over #1E1038. Neither base is a token, and
-   * neither is the register's anchor on any of the five (`alloy_dim` and
-   * `alloy_white` are), so what moved is a near-black under a lit face.
-   * Their strengths are the files' floats, unchanged.
+   * neither is the register's anchor on any of the five (the alloy is), so
+   * what moved is a near-black under a lit face. Their strengths are the
+   * files' floats, unchanged.
    */
   resonanceCrystalDim: (intensity = 1) =>
     lamp('resonance_crystal_dim', hex('#8B5CF6'), hex('#1E1038'), 0.15, intensity),
@@ -274,8 +236,7 @@ export const ink = {
   // #891 left it so: the works' names onto this one would part the Order's
   // Foundry from every other navy's, and this one onto a works' name would
   // misname the Bastion's and the Spire's lamp. With `nav_light` these are
-  // a family polished past the hulls' kit 0.4, as `alloy_white` is to
-  // `pale_alloy`.
+  // a family polished past the hulls' kit 0.4.
   crystalGlow: (intensity = 1) =>
     lamp('crystal_glow', hex('#C9A6FF'), hex('#3A2560'), 0.2, intensity),
   forgeLight: (intensity = 1) =>
@@ -291,7 +252,7 @@ export const ink = {
    * float rather than the 0.06 it was typed as (#652 review). Its base was
    * the crystal-glow token #C9A6FF, the export's; #891 put it on the seam's
    * near-black with the Cruiser's two, the last bases in the navy that were
-   * not. Under `alloy_white` it never anchored the Spire, and at six
+   * not. Under the alloy it never anchored the Spire, and at six
    * percent the move is a tint the conn view can barely show. On the chart
    * it is the largest of the three: the albedo pass renders every material
    * opaque (hull-intake's page.html), so the sheath bakes as a solid disc
@@ -390,10 +351,9 @@ export const ink = {
  * plate on the register the conn view puts it on (rosterModels.ts
  * `CLADDING_CEILING`).
  *
- * `untagged` keeps the sheet off the crystal: `resonance_crystal` is violet
- * stone and `crystal_seam_unlit` a lamp's base worn dark (`crystalSeamUnlit`),
- * neither of them ceramic, so both are laid out and left bare, and so are the
- * two a hull wears in their place (`satinCrystal`, `satinSeam`); the lamps are
+ * `untagged` keeps the sheet off the crystal: `satin_crystal` and a cut stone's
+ * `satin_table` are violet stone and `satin_seam` a lamp's base worn dark, none
+ * of them ceramic, so all three are laid out and left bare; the lamps are
  * never tagged (trim.mjs). `name` is the file sheets.mjs draws
  * (packages/frontend/src/assets/trim/hadron.png) and the tag a laid-out
  * material carries. The Responsory is the first hull on it; a second script
@@ -414,11 +374,11 @@ export const TRIM = {
   samples: 4,
   grain: 0,
   mirror: true,
-  untagged: ['resonance_crystal', 'crystal_seam_unlit', 'satin_crystal', 'satin_seam', 'satin_table'],
+  untagged: ['satin_crystal', 'satin_seam', 'satin_table'],
 };
 
 /**
- * What an Order hull's cladding wears at High (#2255; docs/art-direction.md "A
+ * What the Order's cladding wears at High (#2255; docs/art-direction.md "A
  * navy's surface", whose table's numbers are SPEC and the rest TUNABLE).
  *
  * The alloy is laid in plates swept aft from the keel, nine, six and three
@@ -434,6 +394,12 @@ export const TRIM = {
  * accepted mirror stood and leaves the plate under it matte; the crystal's is
  * finer and brighter. No part of it is a lamp or a colour: it is the material's
  * ink and it takes the light the plate takes.
+ *
+ * `yards` lays both larger on the opening base (#2258): every metre of the
+ * plates and the edges is three and a third on the Bastion and the Foundry,
+ * which are 440 and 320 m across and are looked at from further off than a
+ * ship. At a ship's size the plates read there as thin stripes. The other six
+ * yards wear a ship's, as the Commune's do (pelagia.mjs `TRIM_BASE`).
  */
 export const SURFACE = {
   name: 'hadron',
@@ -458,6 +424,7 @@ export const SURFACE = {
     // A cut stone's table wears the crystal's line: it is the ring round the table (#2272).
     satin_table: { halfM: 0.14, lift: 2.2, deg: 25 },
   },
+  yards: { 'bastion-hadron': 10 / 3, 'foundry-hadron': 10 / 3 },
 };
 
 /**
@@ -3128,7 +3095,7 @@ const sided = (sgn, [x, y, z], [a = 0, b = 0, c = 0] = []) =>
  * growth, knowingly (#919, round two). docs/asset-prompts-3d.md Block 2c
  * names the three.
  */
-export function emplacement(root, { shadow, steel, dim }, opts) {
+export function emplacement(root, { shadow, steel, alloy }, opts) {
   const { at, yaw = 0, r, rTop = r * 0.84, height, collar, blades, cut: rule = METRE } = opts;
   const sides = rule.round(Math.max(r, rTop));
   part(root, 'base_frustum', cyl(rTop, r, height, sides), shadow, drawn(at, [0, yaw, 0]));
@@ -3155,7 +3122,7 @@ export function emplacement(root, { shadow, steel, dim }, opts) {
         root,
         `skirt_blade_${i}_${tag}`,
         cyl(0, blades.r, length, 4),
-        i % 2 ? dim : steel,
+        i % 2 ? alloy : steel,
         sided(sgn, c.toArray(), [e.x, e.y, e.z])
       )
     );
@@ -3186,7 +3153,7 @@ export function emplacement(root, { shadow, steel, dim }, opts) {
  * pins and pipes are, every one of them six, and the feed pipes beside
  * these on the same emplacement are six already.
  */
-export function gunHead(root, { shadow, steel, dim }, { at, wedge, visor, crest, struts }) {
+export function gunHead(root, { shadow, steel, alloy }, { at, wedge, visor, crest, struts }) {
   pair((tag, sgn) =>
     part(
       root,
@@ -3198,7 +3165,7 @@ export function gunHead(root, { shadow, steel, dim }, { at, wedge, visor, crest,
   );
   const head = group(root, 'turret_head', drawn(at));
   const wedgeGeo = cyl(wedge.r[0], wedge.r[1], wedge.height, 6);
-  part(head, 'head_wedge', wedgeGeo, dim, drawn([0, 0, 0], [0, 0, 0], wedge.scale));
+  part(head, 'head_wedge', wedgeGeo, alloy, drawn([0, 0, 0], [0, 0, 0], wedge.scale));
   part(head, 'head_visor', box(...visor.size), shadow, drawn(visor.at, visor.rot));
   part(head, 'head_crest', cyl(0, crest.r, crest.length, 4), steel, drawn(crest.at, crest.rot));
   return head;
@@ -3220,11 +3187,11 @@ export function gunHead(root, { shadow, steel, dim }, { at, wedge, visor, crest,
  * rule's counts (`cut`, #919): four round by two down at the turret's 0.82 m,
  * an octahedron, where the file had five by four. Returns the group.
  */
-export function railGun(parent, { steel, dim, vane, pip }, opts) {
+export function railGun(parent, { steel, alloy, vane, pip }, opts) {
   const { at, pitch, root: bar, mid, vanes, tip, pip: dot, cut: rule = METRE } = opts;
   const g = group(parent, 'barrel_group', drawn(at, [pitch, 0, 0]));
   part(g, 'rail_root', box(...bar.size), steel, drawn([0, 0, bar.z]));
-  part(g, 'rail_mid', box(...mid.size), dim, drawn([0, 0, mid.z]));
+  part(g, 'rail_mid', box(...mid.size), alloy, drawn([0, 0, mid.z]));
   pair((tag, sgn) =>
     part(g, `rail_vane_${tag}`, box(...vanes.size), vane, sided(sgn, [vanes.x, 0, vanes.z]))
   );
@@ -3305,7 +3272,7 @@ export function navMarks(root, light, { marks, r, on = null, cut: rule = METRE }
  * posts, which are pyramids: an alloy leg drawn to a point with a crystal
  * finial standing on it, and a taller alloy pylon at the head; and the
  * hall, a blade laid on its side with a crest along its back, five crystal
- * spines each on a lit seam, a lit lip along the slip, and four alloy
+ * spines each on a lit seam, a lit lip along the slip, and four indigo
  * buttresses wedged against the outer wall. Bilateral to the digit, as the
  * Order is. Every number is the approved slipway-hadron.glb's own and is
  * the default.
@@ -3350,14 +3317,17 @@ export function slipwayHull(root, { hull: alloy, deck: shadow }, opts = {}) {
 
 /**
  * One hall flanking the slip, on `sgn`'s side, built into `hall` (the
- * `hall_s` or `hall_p` frame the script makes): the blade hall — a shadow
+ * `hall_s` or `hall_p` frame the script makes): the blade hall — an alloy
  * spar 304 m long laid on its side and pressed wide (1.75 across) — with
- * the alloy crest along its back, five crystal spines standing off it
+ * the indigo crest along its back, five crystal spines standing off it
  * each over a lit seam, the alloy lip along the slip's edge with its lit
- * seam, and four alloy buttresses: triangles in plan stood on their base
+ * seam, and four indigo buttresses: triangles in plan stood on their base
  * against the outer wall, reaching outward. Every z is `sgn` times the
  * file's, and the buttress is drawn reaching `sgn` outward, so each hall's
- * wedge is its own buffer, as the approved file has them.
+ * wedge is its own buffer, as the approved file has them. The file had the
+ * hall indigo, and the crest and the buttresses alloy; #2258 turned them
+ * round, so the broad body is alloy as a ship's is (`ink`) and what lies on
+ * it is not. The lip stays alloy, for the slip's floor beside it is indigo.
  */
 export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
   const {
@@ -3392,8 +3362,8 @@ export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
     buttresses = { xs: [-110, -40, 30, 100], halfBase: 8, reach: 20, t: 6, y: -1, z: 78 },
     panelSeams = null,
   } = opts;
-  spar(hall, 'blade_hall', shadow, { ...blade, z: sgn * z });
-  spar(hall, 'blade_crest', alloy, { ...crest, z: sgn * z });
+  spar(hall, 'blade_hall', alloy, { ...blade, z: sgn * z });
+  spar(hall, 'blade_crest', shadow, { ...crest, z: sgn * z });
   for (let i = 0; i < spines.count; i++) {
     const x = spines.from + spines.pitch * i;
     add(hall, `crystal_spine_${i}`, cyl(0, spines.r, spines.h, 4), crystal, [x, spines.y, sgn * z]);
@@ -3411,16 +3381,16 @@ export function slipwayHall(hall, { shadow, alloy, crystal, seam }, opts) {
       buttresses.t
     );
     wedge.translate(0, buttresses.t / 2, 0);
-    add(hall, `buttress_${i}`, wedge, alloy, [x, buttresses.y, sgn * buttresses.z]);
+    add(hall, `buttress_${i}`, wedge, shadow, [x, buttresses.y, sgn * buttresses.z]);
   });
   // The panel pass's seams across the hall's back (#919; `ceramicSeams`,
-  // "Panels" below): at each x of `stations`, one alloy strip from the
+  // "Panels" below): at each x of `stations`, one indigo strip from the
   // slip-side edge to short of the crest and one from the crest to the
   // outer edge, `w` wide and `h` tall, each laid on the blade under it.
   // Left out, the hall is the approved file's.
   if (panelSeams) {
     const { stations, w, h, inboard, outboard } = panelSeams;
-    ceramicSeams(hall, alloy, {
+    ceramicSeams(hall, shadow, {
       name: 'hall_seam',
       on: 'blade_hall',
       w,
@@ -5124,6 +5094,9 @@ const inKit = (frame, t) => (frame === xLong ? t : drawn(t).at);
  * facet and rolled with it (kit.mjs `seat`, `drop`), where the file hung
  * it level over the slope — 1.65 m off the drum at 320 m by the resting
  * measure (#907). Without it the ridge is at the file's `[x, y]`.
+ *
+ * The drum and its points are alloy and the crest indigo. The file had the
+ * drum indigo under an alloy crest; #2258 turned the two round (`ink`).
  */
 export function hallWings(root, { shadow, alloy, crystal: ridgeMat, light }, opts) {
   const { frame = zLong, hull, crest, ridge, ends, lights, cut: rule = METRE } = opts;
@@ -5134,13 +5107,13 @@ export function hallWings(root, { shadow, alloy, crystal: ridgeMat, light }, opt
       root,
       `wing_hull_${tag}`,
       cyl(hull.r, hull.r, hull.length, 6),
-      shadow,
+      alloy,
       hullAt,
       hullRot,
       press
     );
     const [crestAt, crestRot] = mirrored(sgn, [crest.x, crest.y, 0], [0, 0, crest.roll]);
-    frame.part(root, `wing_crest_${tag}`, box(...crest.size), alloy, crestAt, crestRot);
+    frame.part(root, `wing_crest_${tag}`, box(...crest.size), shadow, crestAt, crestRot);
     const [ridgeAt] = mirrored(sgn, [ridge.x, ridge.y, 0]);
     if (ridge.on) {
       const laid = seat(root, `wing_hull_${tag}`, inKit(frame, ridgeAt), {
@@ -5174,10 +5147,11 @@ export function hallWings(root, { shadow, alloy, crystal: ridgeMat, light }, opt
  * `launchMouth`, under its own names and shapes: a four-sided pylon of
  * `pylon.r` by `pylon.length` either side, `_r` at +x, on one buffer; the
  * lit threshold of `threshold.size` across the sill; the crossbeam of
- * `crossbeam.size` over the pylons; and the gate crystal, an octahedron of
- * `crystal.r` drawn tall by `crystal.scale`, on the beam. In that order.
+ * `crossbeam.size` over the pylons, alloy as they are since #2258; and the
+ * gate crystal, an octahedron of `crystal.r` drawn tall by `crystal.scale`,
+ * on the beam. In that order.
  */
-export function launchGate(root, { alloy, glow, shadow, crystal: lit }, opts) {
+export function launchGate(root, { alloy, glow, crystal: lit }, opts) {
   const { frame = zLong, pylon, threshold, crossbeam, crystal: gem } = opts;
   const post = cyl(0, pylon.r, pylon.length, 4);
   pair((tag, sgn) => {
@@ -5185,7 +5159,7 @@ export function launchGate(root, { alloy, glow, shadow, crystal: lit }, opts) {
     frame.part(root, `gate_pylon_${tag}`, post, alloy, at);
   });
   frame.part(root, 'gate_threshold', box(...threshold.size), glow, threshold.at);
-  frame.part(root, 'gate_crossbeam', box(...crossbeam.size), shadow, crossbeam.at);
+  frame.part(root, 'gate_crossbeam', box(...crossbeam.size), alloy, crossbeam.at);
   frame.part(root, 'gate_crystal', octa(gem.r), lit, gem.at, [0, 0, 0], gem.scale);
 }
 
@@ -5237,8 +5211,8 @@ export function rakedBlades(root, { shadow, alloy }, opts) {
  * [0.7, 1.9, 0.7] at `h` + 0.85 `r`; and a tip light, an orb of `light.r`
  * at the rule's counts (four by two at 2 m, where the file had six by
  * five), at `h` + 1.9 `r`. Those ratios are the file's: three sizes
- * of silo carry them to the digit. Body and tip alternate alloy and shadow
- * by the silo's `n`, the even silos' bodies in alloy. A silo is drawn once
+ * of silo carry them to the digit. Every body is alloy and every tip indigo:
+ * the file alternated the two by the silo's `n` until #2258. A silo is drawn once
  * a `tag` — `_c` on the centreline, `_r` at +x and `_l` its mirror — its
  * five parts together, each its own buffer.
  */
@@ -5251,11 +5225,10 @@ export function silos(root, { alloy, shadow, crystal: seamMat, steel, light }, o
     h,
     at: [x, z],
   } of ranks) {
-    const [body, tip] = n % 2 ? [shadow, alloy] : [alloy, shadow];
     for (const tag of tags) {
       const sx = tag === 'l' ? -x : x;
       const name = (stem) => `${stem}${n}_${tag}`;
-      frame.part(root, name('silo_'), cyl(0.8 * r, r, h, 6), body, [sx, h / 2, z]);
+      frame.part(root, name('silo_'), cyl(0.8 * r, r, h, 6), alloy, [sx, h / 2, z]);
       frame.part(root, name('silo_seam_'), box(0.22, 0.82 * h, 0.22), seamMat, [
         sx,
         h / 2,
@@ -5273,7 +5246,7 @@ export function silos(root, { alloy, shadow, crystal: seamMat, steel, light }, o
         root,
         name('silo_tip_'),
         octa(0.55 * r),
-        tip,
+        shadow,
         [sx, h + 0.85 * r, z],
         [0, 0, 0],
         [0.7, 1.9, 0.7]
@@ -5307,15 +5280,16 @@ export function mawBlades(root, shadow, { frame = xLong, r, length, at: [x, y, z
  * the Order builds nothing bare" (the Responsory's block), the Clarion's
  * own `panel_seam` parts and `panelSeams` above. A seam here is a strip of
  * the finish the plate under it is not — pale alloy across a shadow-indigo
- * hall or crown, shadow indigo across a pale-alloy wing or deck (a hull's
- * deck was shadow under alloy seams until #2033) — standing a little
+ * crown, shadow indigo across a pale-alloy wing, deck or hall (a hull's
+ * deck was shadow under alloy seams until #2033, and the Slipway's halls
+ * until #2258) — standing a little
  * proud and laid on the plate under its own station (kit.mjs `seat`,
  * `drop`), so a script hands over the two ends in plan and the plate settles
  * the height and the lie. Every seam is straight, and a pair mirrors port to
  * starboard to the digit, since this navy cannot draw a line unmirrored. On
  * the one structure whose flank is facets and not plates — the Sentinel
  * Turret's frustum — the division is the facet itself made to show: a plate
- * of the dim alloy on each clear facet, "mirror facets" (Block 2), seated on
+ * of alloy on each clear facet, "cut in flat facets" (Block 2), seated on
  * the facet it faces (`facetPlates`). Nothing here is a coplanar split of
  * one finish, which the chart cannot see, nothing is a lamp, and no part
  * moves; each script's header says what its model took and where, and the
@@ -5400,10 +5374,11 @@ export { THREE };
 /**
  * The render vessel, Hadron Knights: a crystal-framed dome. The Order's
  * settlement idiom, on a bed rather than a floor — a plinth, a dome over it,
- * three alloy arches thrown across the dome on the thirds, two collars round
+ * three indigo arches thrown across the dome on the thirds, two collars round
  * it, and the crystal core standing out of its crown, which is the Sounding
  * Spire's "pale alloy frame around a violet crystal core" doing a different
- * job.
+ * job, turned round: the frame is the dark of the two here, since the dome is
+ * the pale.
  *
  * An arch is one half-torus in the x–y plane, yawed onto its bearing and
  * drawn to the dome's own height by its node — three of them, so six ribs
@@ -5426,17 +5401,20 @@ export { THREE };
  * seams are where they were, level at their stations: each stands on a
  * ridge of the dome — a meridian's edge — which passes through its
  * underside, so each still rests on the dome it marks.
+ *
+ * The plinth and the dome are alloy, and the arches and the collars indigo,
+ * since #2258 (`ink`), where the first build had them the other way round.
  */
 export function reactorVessel(root, { shadow, alloy, crystal: crystalMat, lampM, unlit }, opts) {
   const { plinth: base, dome, arches, collars, core, mark, seams, cut: rule = METRE } = opts;
-  plinth(root, 'vessel_plinth', shadow, { cut: rule, ...base });
+  plinth(root, 'vessel_plinth', alloy, { cut: rule, ...base });
   const quarter = Math.PI / 2;
   const [round, down] = dome.facets ?? rule.orb(Math.max(...dome.r), { thetaLength: quarter });
   add(
     root,
     'reactor_vessel',
     new THREE.SphereGeometry(1, round, down, 0, Math.PI * 2, 0, quarter),
-    shadow,
+    alloy,
     [0, dome.y, 0],
     [0, 0, 0],
     dome.r
@@ -5467,14 +5445,14 @@ export function reactorVessel(root, { shadow, alloy, crystal: crystalMat, lampM,
         arches.tubular ?? rule.round(arched, Math.PI),
         Math.PI
       ),
-      alloy,
+      shadow,
       [0, dome.y, 0],
       [0, a, 0],
       arches.scale
     )
   );
   collars.at.forEach(([proud, y], i) =>
-    ring(root, `dome_collar_${i}`, alloy, {
+    ring(root, `dome_collar_${i}`, shadow, {
       r: skin(y) + proud,
       t: collars.t,
       at: [0, y, 0],
@@ -5482,7 +5460,7 @@ export function reactorVessel(root, { shadow, alloy, crystal: crystalMat, lampM,
     })
   );
   add(root, 'crystal_core', octa(core.r), crystalMat, [0, core.y, 0], [0, core.yaw, 0], core.scale);
-  ring(root, 'core_collar', alloy, {
+  ring(root, 'core_collar', shadow, {
     r: core.collar.r,
     t: core.collar.t,
     at: [0, core.collar.y, 0],
@@ -5506,7 +5484,10 @@ export function reactorVessel(root, { shadow, alloy, crystal: crystalMat, lampM,
  * as the kit's `reactorIntakeArm` takes them; the mouth is the crystal
  * seam's unlit finish for the same reason the vessel's seams are. The two
  * collars are rings and take the rule's counts (`cut`, #919): twelve round,
- * as they were, on a tube of four where the first build had five.
+ * as they were, on a tube of four where the first build had five. The
+ * cistern is alloy, as the vessel is, and so is its cap, where the first
+ * build had an indigo cistern under it (#2258): the mouth is dark at rest, and
+ * on an indigo cap it would not show.
  */
 export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
   const { bearing: a, conduit, collars, cistern, cap, mouth, cut: rule = METRE } = opts;
@@ -5535,7 +5516,7 @@ export function reactorOutflow(root, { shadow, alloy, unlit }, opts) {
     root,
     'outflow_cistern',
     cyl(cistern.r[0], cistern.r[1], cistern.h, 6, Math.PI / 6),
-    shadow,
+    alloy,
     polar(a, cistern.at, cistern.y),
     [0, -a, 0]
   );

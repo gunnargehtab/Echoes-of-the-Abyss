@@ -42,8 +42,7 @@
  *   for nodule `i`, which past π the file decomposes as (i − π, π − 2i,
  *   3i − π), the same rotation. The one light row is on the centreline
  *   after the second rail; the rails carry none.
- * - The silos are one ratio set at three sizes (`hadron.silos`); the tips
- *   alternate shadow and alloy against their bodies.
+ * - The silos are one ratio set at three sizes (`hadron.silos`).
  * - The three blade pairs sit 0.7 out from anchors at (4.51, 0.55, 6.2),
  *   (4.84, 0.55, 0.8) and (4.07, 0.55, −5.2) on axes whose z is 0.4 of
  *   their y and whose x is each one's own, transcribed (`rakedBlades`).
@@ -52,10 +51,12 @@
  *   file's name. The lit crystal is `resonance_crystal_dim`, the turret's
  *   fixture, since #888: the file lit it under the cladding's name
  *   `resonance_crystal`, over #2A1650 at metalness 0.1, and a name that is
- *   a cladding on the hulls and a lamp here is two names. `shadow_indigo`
- *   is at the hulls' metalness of 0.35 for the same reason; the file had
- *   the turret's 0.25. Neither emissive moved, so the strengths are the
- *   file's.
+ *   a cladding on one model and a lamp here is two names. Neither emissive
+ *   moved, so the strengths are the file's.
+ * - The claddings are the ships' own since #2258 (hadron.mjs `ink`). Every
+ *   silo, the crusher house and the hoppers are alloy, and the silo tips and
+ *   the cowl indigo. The file alternated the silos' two, with the house in
+ *   steel, the cowl in alloy and the hoppers in indigo.
  *
  * SIDES. Every pair is the export's `_r`/`_l` (`hadron.pair`) and mirrors
  * across the export's x, the `_r` at +x — which on an unyawed X-long file
@@ -143,11 +144,11 @@ const DATUM = 0;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN);
 
-const alloy = hadron.ink.alloyWhite();
+const alloy = hadron.ink.satinAlloy();
 // The two strengths are the approved export's own floats (#639 review, N1).
 const crystal = hadron.ink.resonanceCrystalDim(2.996320537090334);
-const steel = hadron.ink.darkSteel();
-const shadow = hadron.ink.shadowIndigo();
+const steel = hadron.ink.satinSteel();
+const shadow = hadron.ink.satinIndigo();
 const glow = hadron.ink.floodlightGlow(4.392641074180667);
 
 const root = new THREE.Group();
@@ -172,7 +173,7 @@ hadron.silos(
 // and the two stacks, kind by kind.
 crusher(
   root,
-  { house: steel, cowl: alloy, maw: glow },
+  { house: alloy, cowl: shadow, maw: glow },
   {
     house: { size: [5.2, 3.2, 3.4], at: [0, 1.6, -4.8] },
     cowl: {
@@ -255,7 +256,7 @@ const gantry = (suffix, row, sgn) =>
 const hopper = (suffix, sgn) =>
   intakeHopper(
     root,
-    { hopper: shadow, mouth: glow },
+    { hopper: alloy, mouth: glow },
     {
       suffix,
       hopper: { radii: [1.3, 0.8], h: 1.2, facets: cut.round, at: [sgn * 8.6, 0.6, 8.6] },

@@ -44,8 +44,9 @@ An own model's cladding is the world pass's at High (#1814), on a template of it
 (`rosterModels.ts` `highVariant`), so none of its light reaches Low's. It takes the Lid's glow and
 the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
 (#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
-`navySurface.ts`) and a line along its creases (`groundEdge.ts`), ground on the Knights' hulls
-(#2255) and worn on the Consortium's plate (#2296). Its lamps, and a contact's whole model, stay
+`navySurface.ts`) and a line along its creases (`groundEdge.ts`), ground on the Knights' alloy
+(#2255) and worn on the Consortium's plate (#2296), a yard's laid larger where its navy says so
+(#2258, `navyYardSize`). Its lamps, and a contact's whole model, stay
 in the tactical pass. At both qualities the Consortium's four finishes are mixed at load from its
 sheet of coats, a texture a finish and a palette (#2296, `coats.ts`, `trimSheets.ts`), and the paint
 in them dims with the hull's lamps, by the factor they already take (#2309, `modelLighting.ts`).

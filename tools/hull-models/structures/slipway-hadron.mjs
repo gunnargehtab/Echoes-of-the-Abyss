@@ -17,16 +17,18 @@
  * in its order, every number the export's own, read off parts.mjs. The bed,
  * the three gantry frames and the head gate are the kit's `slipwayBed`,
  * `slipwayGantry` and `slipwayHeadGate` — the faction-neutral skeleton all
- * four files share (#652, after the Vent Tap's #608) — in the Order's hull
- * `ink`, which the file's five materials match to the value with no
- * emissive strength written: shadow indigo for the ground, the blocks and
- * the trolleys, pale alloy for the beams, the resonance node for the line
- * and the sill, the crystal seam for the worklights. What is the Order's
+ * four files share (#652, after the Vent Tap's #608) — in the Order's
+ * `ink`, the file's lamps to the value with no emissive strength written, and
+ * the ships' own claddings since #2258: alloy for the slab and the beams,
+ * indigo for the slip's floor, the blocks and the trolleys, the resonance
+ * node for the line and the sill, the crystal seam for the worklights. The
+ * file had the slab indigo. What is the Order's
  * comes from `factions/hadron.mjs`: a spar of a hull on the blocks (the
  * blade every Order hull is), pyramids for posts — alloy legs with crystal
  * finials, taller alloy pylons under a crystal lintel — and the blade hall:
- * a spar laid on its side with an alloy crest, five crystal spines on lit
- * seams, a lit lip, four alloy buttresses.
+ * an alloy spar laid on its side with an indigo crest, five crystal spines on
+ * lit seams, a lit lip, four indigo buttresses. The file had the hall indigo,
+ * and the crest and the buttresses alloy (`slipwayHall`).
  *
  * THE FILE IS X-LONG, so nothing here is yawed: the export lies along +X
  * with the mouth at −x and the head gate at +x, and every part is placed by
@@ -71,7 +73,7 @@
  * "Panels"): thirty-one parts under 30 m² — the spines, the posts, the
  * finials, the trolleys and the lesser keel blocks — against twenty-three
  * over, on two halls of 8,000 m² each whose backs were bare. Sixteen seams
- * of alloy across the shadow halls, eight a hall (`slipwayHall`
+ * across the halls, indigo on alloy since #2258, eight a hall (`slipwayHall`
  * `panelSeams`), each 2.6 units wide standing 0.8 proud and laid on the
  * blade under it, at x ±25 and ±75 between the spines: one from the
  * slip-side edge to half a unit short of the crest and one from the crest
@@ -94,20 +96,20 @@ import * as hadron from '../factions/hadron.mjs';
 
 const L = 340;
 
-const shadow = hadron.ink.shadowIndigo();
+const shadow = hadron.ink.satinIndigo();
 const node = hadron.ink.resonanceNode();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 
 const root = new THREE.Group();
 root.name = 'slipway_hadron';
 
-// The bed: shadow slab, floor and keel blocks, the line in the node's
+// The bed: an alloy slab, shadow floor and keel blocks, the line in the node's
 // violet, and the Order's alloy spar on the blocks under a shadow deck.
 slipwayBed(
   root,
-  { slab: shadow, floor: shadow, line: node, keel: shadow },
+  { slab: alloy, floor: shadow, line: node, keel: shadow },
   { hull: (r) => hadron.slipwayHull(r, { hull: alloy, deck: shadow }) }
 );
 

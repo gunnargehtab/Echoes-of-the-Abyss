@@ -41,8 +41,13 @@ import {
   navySurfaceUniform,
   patchNavySurface,
 } from '../src/game/navySurface.ts';
-import { NAVY_SURFACE_NAMES, hasNavySurface, navySurface } from '../src/game/navySurfaces.ts';
-import { NAVY_SURFACE_SCALES } from '../src/game/navySurfaces.generated.ts';
+import {
+  NAVY_SURFACE_NAMES,
+  hasNavySurface,
+  navySurface,
+  navyYardSize,
+} from '../src/game/navySurfaces.ts';
+import { NAVY_SURFACE_SCALES, NAVY_YARD_SIZES } from '../src/game/navySurfaces.generated.ts';
 
 const COMMUNE = ['chitin_hull', 'growth_ridge', 'spore_pod', 'algae_membrane'];
 
@@ -183,9 +188,9 @@ describe("a navy's surface on a roster model", () => {
     assert.ok(alloy && hasNavySurface('hadron'));
     // Raked plates, one image: nothing in them runs along a flank's axis.
     assert.equal(alloy.abeam, null);
-    // The structures' polished alloy wears none.
-    assert.equal(navySurface('hadron', 'pale_alloy'), null);
-    assert.equal(navySurface('hadron', 'alloy_white'), null);
+    // The strips and the fittings are plain.
+    assert.equal(navySurface('hadron', 'satin_indigo'), null);
+    assert.equal(navySurface('hadron', 'satin_steel'), null);
     const mirrored = Object.values(NAVY_SURFACE_SCALES).flatMap((navy) =>
       Object.entries(navy).flatMap(([name, scale]) => (scale.mirror ? [name] : []))
     );
@@ -197,6 +202,23 @@ describe("a navy's surface on a roster model", () => {
     const shader = program();
     plate.onBeforeCompile(shader as never, null as never);
     assert.match(shader.fragmentShader, /#define NAVY_MIRROR\n/);
+  });
+
+  it("lays the opening base's larger, over the ship's own texture (#2258)", () => {
+    for (const slug of ['bastion-hadron', 'foundry-hadron'])
+      assert.equal(navyYardSize(slug), 10 / 3, slug);
+    for (const slug of ['refinery-hadron', 'clarion-hadron', 'bastion-pelagia'])
+      assert.equal(navyYardSize(slug), 1, slug);
+    const files = readdirSync(new URL('../../../docs/concept-art/models/', import.meta.url));
+    for (const slug of Object.keys(NAVY_YARD_SIZES))
+      assert.ok(files.includes(`${slug}.glb`), `${slug} is no model`);
+
+    const yard = navySurface('hadron', 'satin_alloy', 10 / 3)!;
+    const ship = navySurface('hadron', 'satin_alloy')!;
+    assert.equal(yard.texture, ship.texture, 'one image was loaded twice');
+    // The same slopes over more metres, so the same look and only larger.
+    assert.ok(Math.abs(yard.scale.tileM - 60) < 1e-9);
+    assert.deepEqual({ ...yard.scale, tileM: 18 }, ship.scale);
   });
 
   it('reads a surface that leans at one place either side of the keel, its slope turned', () => {
