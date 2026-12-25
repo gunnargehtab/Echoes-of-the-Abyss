@@ -86,7 +86,7 @@ describe('the quartered circle — §8', () => {
   it('is heard as the tier it earns: a contact on the flank is classified in the cone', () => {
     // docs/audio-direction.md §8 (#2238). No contact carries its loudness, so
     // the ladder is the whole of what a player hears of the cone. Over every
-    // ratio a flank listener can hold at Contact or better, not over one range.
+    // ratio on the flank from Contact up to Track, where no rung is left to climb.
     const T = TIER_THRESHOLD_MULTIPLIER;
     for (let flank = T.CONTACT; flank < T.TRACK; flank += 0.01) {
       const cone = tierFromRatio((flank / S.FLANK) * S.CONE);
