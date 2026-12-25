@@ -67,8 +67,13 @@ corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and
 labels beside it (#1650), 288 px wide at 100% UI scale, its glass's band within that, so it
 stands from x 96 to 384; the contact log (§10) top-right, 340
 px wide and at most 30% of the screen's height; and the mission log bottom-right, clear of
-the console, 340 px wide and at most 18%, or in a window of 900 px and under its whole width
-less 10 px a side. The orders panel is the narrow one because it is
+the console, 340 px wide and at most 18%. In a window of 900 px and under the log runs from
+the orders panel's left edge to 10 px from the right, and its foot stands over the depth
+readout rather than on the hint line's row, so it covers neither the depth ladder nor its
+readout (#2222). It is a text box and scrolls, so it gives up height there before its head
+covers the orders panel's foot, down to a title, a speaker and one line. At a raised scale a
+short window has no room for that much, and the log's head stands over the end of a long
+orders panel. The orders panel is the narrow one because it is
 the tall one: in the frames the glass was taken from, about 5,000 px of a 340 px orders
 panel lay in the centre of the water, and at 288 px its edge stops at x 384 of 1,920, a
 fifth of the way across (#2182). Those caps are the panels'
@@ -104,8 +109,7 @@ no word of it dropped: up to four rows in all, which stop under the orders panel
 ending short of any floating panel beside it (#2219). Where four rows cannot hold it, it
 stays one line and runs off the screen. On 1,280 px that takes a mission log and one of the
 longer previews of a held Alt together, such as `DIVE 72 SIG · FLOOR` at 200% or
-`DIVE · BREAKS SILENCE · CRUSH` from 150%, and letting go of Alt wraps it; and a mission log that takes a
-narrow window's whole width leaves it no row to wrap onto. The owner took both
+`DIVE · BREAKS SILENCE · CRUSH` from 150%, and letting go of Alt wraps it. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
 the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
@@ -2192,7 +2196,7 @@ The frames leave these open, or part from the game:
 | The figures | in the body face with their words, as the Consortium's legend has them, where the frames set them in the data face |
 | A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
 | A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, or where a bare hint wraps onto the rows they stand on, and come back when it goes: the capsule answers a press and is brief, and the words never change |
-| A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
+| A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does, at the right, in a window over 900 px too narrow for both. At 900 px and under its foot stands over the readout and so over them, and they stand with the log up or without it |
 | The line | stays on the ladder through all of these. In a window under 922 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
 
 ---

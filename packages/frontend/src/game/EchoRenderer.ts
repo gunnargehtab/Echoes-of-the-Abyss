@@ -13186,8 +13186,8 @@ export class EchoRenderer {
     // A wrapped hint's upper rows start where the dash does.
     if (this.hintWrapped) return null;
     // By each panel's own box, never by a column: the mission log is there only
-    // once a line is spoken, and at 900 px and under it takes the window's whole
-    // width (App.css).
+    // once a line is spoken, and at 900 px and under it reaches across them but
+    // stands its foot over the readout (App.css).
     if (this.underPanel(x0, y0, x1, y1)) return null;
     return { keyX, wordX, midY };
   }
@@ -14465,7 +14465,7 @@ export class EchoRenderer {
     // raised UI scale a hint run under it reads as covered rather than as
     // long. Only the panels handed over for this row (`setHintRowPanels`): the
     // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
-    // the mission log's foot is on `HINT_ROW_UNITS`, #1762), so they are not
+    // the mission log's foot is never under `HINT_ROW_UNITS`, #1762), so they are not
     // read here. The rects arrive in canvas px, so the HUD's are those over
     // the scale.
     const rowEnd = (rowTop: number, from: number): number => {
@@ -14544,9 +14544,9 @@ export class EchoRenderer {
    * it, or null where they cannot hold it (docs/ui-ux.md §2, #2219).
    *
    * The last row is the hint's own, so the block grows upward, and stops under
-   * the orders panel's cap (`HINT_ROWS_MAX`). The mission log's foot stands on
-   * the hint's own row, so an upper row ends short of it by its measured box, as
-   * the legend's words do.
+   * the orders panel's cap (`HINT_ROWS_MAX`). In a window over 900 px the mission
+   * log's foot stands on the hint's own row, so an upper row ends short of it by
+   * its measured box, as the legend's words do.
    */
   private wrapHint(
     text: string,

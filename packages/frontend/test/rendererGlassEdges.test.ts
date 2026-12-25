@@ -27,6 +27,7 @@ import {
   CONSOLE_HEIGHT,
   HINT_ROW_UNITS,
   MISSION_LOG_RIGHT,
+  READOUT_ROW_UNITS,
   RIBBON_END,
   RIBBON_PANE_WIDTH,
   RIBBON_PANE_X,
@@ -1218,34 +1219,54 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
   /**
    * The mission log's box in canvas px, as App.css lays it and scales it from
    * its corner: content-box, so the slate's band of 11 and the border stand
-   * outside a wide window's 340, and in a narrow one the sheet takes both
-   * back out.
+   * outside a wide window's 340. In a narrow one the sheet takes both back
+   * out, and the log runs from the ladder's names with its foot over the
+   * readout (#2222).
    */
   const logBox = (width: number, height: number, scale: number): PanelRect => {
-    const laid = width <= 900 ? width / scale - 20 : Math.min(340, (0.32 * width) / scale) + 24;
+    const narrow = width <= 900;
+    const laid = narrow
+      ? width / scale - RIBBON_UNITS - MISSION_LOG_RIGHT
+      : Math.min(340, (0.32 * width) / scale) + 24;
     const right = width - MISSION_LOG_RIGHT * scale;
-    const foot = height - HINT_ROW_UNITS * scale;
+    const foot = height - (narrow ? READOUT_ROW_UNITS : HINT_ROW_UNITS) * scale;
     return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
   };
 
   it('never stands under a panel, the hint or the screen edge, at any width', async () => {
-    const widths = parseCss(APP_CSS)
-      .filter((rule) => rule.selector === '.mission-log')
-      .flatMap((rule) => rule.declarations.map(([name, value]) => [rule.condition, name, value]))
-      .filter(([, name]) => name === 'width');
+    const said = (property: string): Array<[string | null, string]> =>
+      parseCss(APP_CSS)
+        .filter((rule) => rule.selector === '.mission-log')
+        .flatMap((rule) =>
+          rule.declarations
+            .filter(([name]) => name === property)
+            .map(([, value]): [string | null, string] => [
+              rule.condition,
+              value.replace(/\s+/g, ' '),
+            ])
+        );
+    const narrow = '@media (max-width: 900px)';
     assert.deepEqual(
-      widths.map(([, , value]) => value),
+      [said('width'), said('bottom')],
       [
-        'min(340px, calc(32vw / var(--ui-scale, 1)))',
-        'calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px))',
+        [
+          [null, 'min(340px, calc(32vw / var(--ui-scale, 1)))'],
+          [
+            narrow,
+            'calc( 100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px) )',
+          ],
+        ],
+        [
+          [null, 'calc(var(--hint-row-units) * var(--ui-scale, 1))'],
+          [narrow, 'calc(var(--readout-row-units) * var(--ui-scale, 1))'],
+        ],
       ],
       'the premise: the box above is the sheet\u2019s own'
     );
-    assert.match(String(widths[1]![0]), /max-width: 900px/, 'whole in a narrow window');
 
     const world = await match(1920, Faction.Directorate, 300);
     const chart = chartOf(world);
-    const seen = { stood: 0, went: 0, stoodBare: 0 };
+    const seen = { stood: 0, went: 0, stoodBare: 0, stoodUnder: 0 };
     try {
       for (const scale of [1, 1.3]) {
         world.chart.setUiScale(scale);
@@ -1267,17 +1288,19 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
               // A prompt a narrow window wraps stands on the words' rows (§2, #2219).
               const wraps = chart.selectionLabel.text.includes('\n');
               const clearOfHint = capsule === null ? !wraps : end + 8 <= capsule.x;
-              const clearOfLog = !log || end + 8 <= panel.x / scale;
+              // A narrow window's log stands its foot over the words (#2222).
+              const clearOfLog = !log || width <= 900 || end + 8 <= panel.x / scale;
               const onScreen = end + 8 <= width / scale;
               // Given up for one of those and for nothing else.
               assert.equal(stands, clearOfHint && clearOfLog && onScreen, at);
-              if (stands && !log && width <= 900) seen.stoodBare += 1;
+              if (stands && width <= 900) seen[log ? 'stoodUnder' : 'stoodBare'] += 1;
             }
           }
         }
       }
-      assert.ok(seen.stood > 40 && seen.went > 40, `the premise: ${JSON.stringify(seen)}`);
-      assert.ok(seen.stoodBare > 5, 'with no log up they stand in a narrow window too');
+      assert.ok(seen.stood > 40 && seen.went > 10, `the premise: ${JSON.stringify(seen)}`);
+      assert.ok(seen.stoodBare > 5, 'they stand in a narrow window too');
+      assert.equal(seen.stoodUnder, seen.stoodBare, 'and as often with the log up');
     } finally {
       world.teardown();
     }

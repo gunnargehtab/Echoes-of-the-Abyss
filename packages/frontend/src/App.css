@@ -2409,10 +2409,15 @@ button.objectives-row .objectives-text {
   /* The contact log hides at this width; the orders panel may not. It is the
      only place the mission states what it wants, so it shrinks instead. It
      keeps the base rule's `left`, clear of the ribbon's labels: at 32px it sat
-     on `SHELF` here as it did at 40 everywhere else (#1650). */
+     on `SHELF` here as it did at 40 everywhere else (#1650). Its share
+     is magnified with it, so the base rule's cap has to bind as well: from about
+     170%, in a window just tall enough for that, the share alone ran the foot
+     down over the depth readout (#2222). */
   .objectives {
     width: 46vw;
-    max-height: calc(26vh - 2 * var(--dress-pad, 0px));
+    max-height: calc(
+      min(26vh, 100vh / var(--ui-scale, 1) - var(--panel-cap-units)) - 2 * var(--dress-pad, 0px)
+    );
   }
 }
 
@@ -2498,14 +2503,31 @@ button.objectives-row .objectives-text {
 }
 
 @media (max-width: 900px) {
-  /* The window's width, 10 panel units in from each side. The panel is
-     content-box, so its 1 px border and the glass's padding come out of the
-     width, or its left rim leaves the window; and it grows from its right-hand
-     corner, so the scale does too, or the first letters of every line go with
-     it (#2182). The height divides by the scale as the base rule's does. */
+  /* The window's width, from the orders panel's left edge to 10 panel units in
+     from the right, so clear of the depth ladder and its names, with its foot
+     over the depth readout rather than on the hint row: the readout is on
+     screen whenever a hull is in hand (docs/ui-ux.md §2, §8, #2222). The panel
+     is content-box, so its 1 px border and the glass's padding come out of the
+     width, or its left rim goes over the ladder; and it grows from its
+     right-hand corner, so the scale does too (#2182). */
   .mission-log {
-    width: calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px));
-    max-height: calc(18vh / var(--ui-scale, 1) - 2 * var(--dress-pad, 0px));
+    bottom: calc(var(--readout-row-units) * var(--ui-scale, 1));
+    width: calc(
+      100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px)
+    );
+    /* The base rule's 18%, or less where that would put its head over the orders
+       panel's foot: this panel scrolls, and an objective may not be covered
+       (§2). The room is the window less that panel's 26%, the cap's units, the
+       two borders and a gap of 8. Never under 98, which holds the title, who
+       speaks and one line in the widest band. At a raised scale the two do not
+       both fit, and the head stands over the orders' foot. */
+    max-height: calc(
+      min(
+          18vh / var(--ui-scale, 1),
+          max(98px, 100vh / var(--ui-scale, 1) - 26vh - var(--panel-cap-units) - 12px)
+        ) -
+        2 * var(--dress-pad, 0px)
+    );
   }
 }
 
