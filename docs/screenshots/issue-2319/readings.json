@@ -101,6 +101,22 @@
    { "camera": "survey", "calls": 68, "triangles": 117444, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
   ]
  },
+ "opening, kelp-labyrinth, a Harvester at work": {
+  "consortium": [
+   { "camera": "home", "calls": 75, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 73, "triangles": 158758, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 75, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 77, "triangles": 166482, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "opening, ventfront-divide, a Harvester at work": {
+  "consortium": [
+   { "camera": "home", "calls": 71, "triangles": 170170, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 68, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 68, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 73, "triangles": 170718, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
  "met, the Consortium's hulls": {
   "commune": [
    { "camera": "home", "calls": 274, "triangles": 419952, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },

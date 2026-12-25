@@ -58,6 +58,9 @@ A software rasteriser drew these (SwiftShader). Its counts matched the GTX 1070'
 - **The rest of the frame is 40 to 45 calls** where the whole force shows: the map, its props, the
   water, the marks, the lamp halo and the chromatic split. The other two maps read 40 to 47 with the
   Consortium's opening on them.
+- **A Harvester at work adds two,** its silt and its sparks (`AT_WORK=1`). The Kelp Labyrinth reads 49
+  with them.
+- **A site under construction adds two,** a flat sprite drawn back and front.
 - **A fight adds twelve at most:** ten for ordnance of every kind, one for hits and one for guns.
 - **The triangles fit beside a navy's own base,** at 363,582 of the 400,000. The Commune's with one of
   each of the Directorate's hulls in sight draws 420,524.
@@ -65,7 +68,7 @@ A software rasteriser drew these (SwiftShader). Its counts matched the GTX 1070'
 ## In a match nobody staged
 
 [matches.mjs](matches.mjs) plays eight matches between four computer commanders and adds up what each
-seat would have drawn, looking at the whole map, less a fight's own calls:
+seat would have drawn, looking at the whole map, less a fight's own calls and a working Harvester's:
 
 - **14 of the 32 seats would have passed 150** at some moment, in seven of the eight matches. The
   dearest frame is 192, and a seat is over for 8.3 % of its match at most.
@@ -79,14 +82,15 @@ seat would have drawn, looking at the whole map, less a fight's own calls:
 ## What a call costs
 
 The GTX 1070 has drawn more than this at Low. In October a hull cost its calls one by one, and
-[issue-1027](../issue-1027/README.md) read four forces that way, unpaced, at pixel ratio 1. The
+[issue-1027](../issue-1027/README.md) read five forces that way, unpaced, at pixel ratio 1. The
 display's interval is 16.7 ms.
 
 | Force | Calls | GPU, queued, ms | Conn view's CPU, ms | Whole frame, ms |
 | --- | ---: | ---: | ---: | ---: |
 | The opening | 64 | 0.68–0.83 | 0.74–1.06 | 3.5–4.7 |
 | 20 Submersibles and a dozen structures | 200, 164 at Close | 0.79–0.99 | 1.43–1.83 | 6.1–8.2 |
-| 40 Scouts | 251 | 0.82–0.94 | 1.47–1.69 | 6.4–7.2 |
+| 40 Scouts and four structures | 250–252 | 0.82–0.94 | 1.47–1.69 | 6.4–7.2 |
+| 40 Beacons and four structures | 290–292 | 0.80–1.03 | 1.94–2.49 | 7.2–8.2 |
 | 40 Beacons and a dozen structures | 336, 242 at Close | 0.79–0.94 | 1.81–2.26 | 8.0–9.0 |
 
 [run.sh](run.sh) times today's frames on the same card: the opening, the whole force beside its base,

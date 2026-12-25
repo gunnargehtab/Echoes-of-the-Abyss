@@ -691,12 +691,13 @@ read at Low on Ventfront, one of every hull it can have and Harvesters up to the
 It does not take a mixed fleet. In eight matches between four computer commanders, 14 of the 32
 seats would have passed 150 at some moment, up to 192. Their own models asked 78 at most, and the
 enemies they tracked took them past it. So on 25 December 2026 the owner raised Low's calls from
-150 to **300**. By those readings the parts of the dearest frame add up to 298: 147 for one
-navy's own models, 47 for the map, the water, the marks and the halo, 12 for a fight, and 92 for
-the most enemy kinds a seat tracked at once. Nothing caps what a seat tracks. Three whole enemy
-navies would ask up to 410, and that edge is recorded, not budgeted. The named GPU drew 336 calls
-at Low in October, its hulls one by one, in 8.0 to 9.0 ms a frame unpaced
-([issue-1027](screenshots/issue-1027/README.md)), and today's frames are owed a run
+150 to **300**. By those readings a frame's parts add up to 300, each at its highest: 147 for one
+navy's own models, 49 for the map, the water, the marks, the halo and a Harvester at work, 12 for a
+fight, and 92 for the most enemy kinds a seat tracked at once. A site under construction is two
+more, and nothing caps what a seat tracks: three whole enemy navies would ask up to 410. Both are
+recorded, not budgeted. No frame read has every part at its highest, and the dearest is the table's
+276. The named GPU drew 336 calls at Low in October, its hulls one by one, in 8.0 to 9.0 ms a frame
+unpaced ([issue-1027](screenshots/issue-1027/README.md)), and today's frames are owed a run
 ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 
 The triangles' limit did not move, and the table's last row passes it, with one of each of the
@@ -708,7 +709,7 @@ flies and its eight kinds of structure, a call a finish. The dearest navy asked 
 set, so there is room for one more look the size of the Knights' cut, which took theirs from 119 to
 128. `lowBudget.test.mjs` adds each navy's up from the committed files, so a look that takes a navy
 past its share fails there and not in a match. The share holds a look and not a frame: at the full
-160 the parts above would add up to 311, and the probe is what holds a frame.
+160 the parts above would add up to 313, and the probe is what holds a frame.
 
 A classified animal drawn as stipple ([map-visuals.md](map-visuals.md) §8) is overlay
 ink, not conn geometry: it spends no draw call and no triangle here, it is priced in

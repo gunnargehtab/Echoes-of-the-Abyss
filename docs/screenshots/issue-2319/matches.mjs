@@ -8,11 +8,12 @@
  *     --import tsx ../../docs/screenshots/issue-2319/matches.mjs /tmp/costs.json
  *
  * A model is a call a finish however many hulls wear it, and its triangles for each. So a seat asks
- * for what it has in the water, each yard commissioned, each site under construction, and each enemy
- * hull or structure it holds at Track or held one Echo pass before: the conn view draws a track as its
- * model for two (graphics-standards.md gate 5). REST is the frame's others: the map, the water, the
- * props, the marks and the halo, as the staged readings leave them (README.md). It counts the whole map
- * as if seen from the survey camera, and leaves out a fight's own calls, twelve at most. One match a
+ * for what it has in the water, each yard commissioned, and each enemy hull or structure it holds at
+ * Track or held one Echo pass before: the conn view draws a track as its model for two
+ * (graphics-standards.md gate 5). A site under construction is two calls, a flat sprite drawn back and
+ * front. REST is the frame's others: the map, the water, the props, the marks and the halo, as the
+ * staged readings leave them (README.md). It counts the whole map as if seen from the survey camera,
+ * and leaves out a fight's own calls, twelve at most, and a working Harvester's two. One match a
  * process: bitecs keeps its ids for the page.
  */
 import { readFileSync } from 'node:fs';
@@ -60,7 +61,8 @@ for (let tick = 0; tick < MINUTES * 60 * SIM.TICK_HZ && match.result === null; t
     const theirs = [...new Map([...row.last, ...heard]).values()];
     row.last = heard;
     const [fleet, tracks] = [calls(mine), calls(theirs)];
-    const frame = REST.calls + fleet + tracks + (own.structures.length - stands.length);
+    const sites = 2 * (own.structures.length - stands.length);
+    const frame = REST.calls + fleet + tracks + sites;
     row.heaviest = Math.max(row.heaviest, REST.triangles + triangles(mine) + triangles(theirs));
     row.own = Math.max(row.own, fleet);
     row.ticks++;
