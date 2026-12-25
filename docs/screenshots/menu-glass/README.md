@@ -5,9 +5,8 @@ owner asked for in December 2026. The rule is [ui-ux.md](../../ui-ux.md) §12.5,
 glass", and the port's fifth glass is in [style-neon-noir.md](../../style-neon-noir.md), "The
 pane".
 
-Every frame is the software rasteriser's, at Low graphics, in a window of 1,440 × 900 unless its
-row says otherwise. None is the named GPU's and none times one: that run is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+Every frame outside [the GTX 1070's](#on-the-gtx-1070) is the software rasteriser's, at Low graphics,
+in a window of 1,440 × 900 unless its row says otherwise.
 
 ```bash
 bash .claude/skills/run-game/scripts/dev.sh start
@@ -23,7 +22,7 @@ node docs/screenshots/menu-glass/fit.mjs <navy 0-3>
 ```
 
 Run one at a time. The server seats two matches at a time for one address and holds a left seat
-for 90 seconds, so restart it between runs. `gpu.mjs` is the owed run's, and its header has the
+for 90 seconds, so restart it between runs. `gpu.mjs` is the timing's, and its header has the
 command.
 
 ## Frames
@@ -43,6 +42,43 @@ In a pair, the left is `main` at `7ee2046a9` and the right is this change.
 | `board.jpg` | The campaign board, over the world it stands on |
 | `bend.jpg` | Why no `z-index` may stand between a pane and the page. In a window of 900 × 560: left, the credits' pane over a lattice as built; right, the same with `z-index: 1` on its panel. The lens bends nothing there and the field is flat grey |
 | `hud-panels.jpg` | The same fault on `main`'s HUD, which this change leaves alone: over the lattice the strip bends its lines, and the orders and the contact log do not ([#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344)) |
+
+## On the GTX 1070
+
+Taken 25 December 2026 in Edge, this change at `6abca4a88` against `main` at `a26395ea8`.
+**A match keeps the browser's full pace with each menu open, at High and at Low.** `gpu.mjs` at
+1,920 × 1,080 read a frame every, in ms:
+
+| Open over the match | High, paced | Low, paced | High, unpaced | Low, unpaced |
+| --- | ---: | ---: | ---: | ---: |
+| The match alone | 17.7 | 17.6–17.7 | 10.8 | 10.0 |
+| The menu | 17.6–17.7 | 17.6–17.7 | 7.3 | 5.3 |
+| Settings | 17.6 | 17.6 | 7.3 | 5.8 |
+| Controls | 17.6 | 17.6–17.8 | 8.7 | 7.0 |
+
+- **The pace that day was 17.5 to 17.6 ms,** on an empty page too, where the same screen read 16.7 on 23
+  December. A paced figure is read against that. The slowest here misses about one frame in 80, and no
+  single frame took more than 27.2 ms.
+- **A menu costs less than it puts away.** Unpaced, the match draws faster with any of the three open
+  than alone.
+
+The frames are at High, in a window of 1,440 × 900. In a pair, the left is `main` and the right is this
+change:
+
+| Frame | What it shows |
+| --- | --- |
+| `gpu/title.jpg` | The title |
+| `gpu/menu.jpg` | The esc menu over a match, in the Consortium's bronze |
+| `gpu/navies.jpg` | The same in each navy's glass |
+| `gpu/settings.jpg` | Settings over a match |
+| `gpu/results.jpg` | The ready room and a match's result; below, a mission's card, staged over a skirmish, and the menu about to leave |
+| `gpu/port.jpg` | The port's other screens: the board, a solo game, the match browser; below, a briefing, the credits and the record |
+
+![The esc menu over a live match, before and in the Consortium's bronze glass](gpu/menu.jpg)
+
+The panes bend, tint and light as the software's do. [#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344)
+shows here too: the orders and the contact log stand flat grey beside them. `gpu/timing.json` holds every
+reading.
 
 ## Measured
 
