@@ -702,9 +702,9 @@ wear their hulls' finishes now, name for name. The Directorate's follow in a ste
   hull's cladding. It was 64 % of the Bastion's, 44 % of the Foundry's and 20 % of the Slipway's, and is
   75, 58 and 68 % now. So a yard's broad bodies are alloy: the plinths, the Foundry's halls, every
   silo, the Slipway's slab and halls, the Bio-reactor's vessel. What lies on one is shadow indigo, a
-  strip, a frame or a buttress, for alloy on alloy does not show. Two stay alloy: the lip along the
-  Slipway's slip, whose floor beside it is indigo, and two pairs of the ribs on the Bastion's dome,
-  which were alloy on an alloy dome before.
+  strip, a frame or a buttress, for alloy on alloy does not show. Three stay alloy: the lip along the
+  Slipway's slip, whose floor beside it is indigo, the flanges of the Foundry's standpipes, and two
+  pairs of the ribs on the Bastion's dome, which were alloy on an alloy dome before.
 - **The opening base lays its surface larger.** At a hull's size the plates read as thin stripes on
   the Bastion and the Foundry, 440 and 320 m across, so they lay the plates and the ground edge larger.
   The other six wear a hull's size.
