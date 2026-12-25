@@ -8,7 +8,7 @@
  * "Industrial scrap (any biome) | env-mining-rig | 36 m | 44 m | ≤ 2,000
  * | none" (docs/asset-prompts-3d.md, Block 4), under the dead-works
  * variant of ENV STYLE: whoever built it, it carries no navy's palette,
- * grammar or markings. Two materials, 873 triangles, 44.46 m tall by
+ * grammar or markings. Two materials, 900 triangles, 44.46 m tall by
  * 34.8 by 36 across by intake's measure (`sizeM`), which takes
  * `--footprint-m 36 --max-tris 2000` for this row.
  *
@@ -19,10 +19,12 @@
  *
  * - A deck 20 m square on four legs, turned 10° about the line through
  *   two of its feet: the +x +z leg is through the floor, the −x −z one
- *   hangs off it with its pad, and the other two stand. A girt and
- *   diagonals between the legs, one diagonal gone on each face of the
- *   punched leg.
- * - On the deck a winch house with its roof stove in, a mud tank, and the
+ *   ends in its pad clear of the floor, and the other two stand. The
+ *   deck's +x +z corner is torn off and lies at the punched leg's foot,
+ *   and that leg stands up through the gap. A girt 5 m up each face
+ *   between the legs and diagonals over it, from the girt to the deck,
+ *   one diagonal gone on each face of the punched leg.
+ * - On the deck a winch house under one sloped roof, a mud tank, and the
  *   stub of a crane's pedestal. No lamp, mast or housing for one.
  * - The derrick: four posts and a lattice of three-sided members
  *   (seabed.mjs `girder`), a further 6° over on its own base toward +x,
@@ -86,23 +88,50 @@ const quad = (y, [x0, x1], [z0, z1]) => [
 const slab = ([x0, x1], [y0, y1], [z0, z1]) =>
   seabed.hexa(quad(y0, [x0, x1], [z0, z1]), quad(y1, [x0, x1], [z0, z1]));
 
-// The deck, and what is left on it: a winch house with its roof stove in on
-// one side, a mud tank on its chocks, and the stub of a crane's pedestal.
-onRig('deck', slab([-HALF, HALF], [DECK - 2, DECK], [-HALF, HALF]));
+// The deck, in two pieces that leave its +x +z corner out: the corner tore
+// off round the leg that went through, along a line from 6 m out on x to
+// 4.4 m, and the leg stands up through the gap. The torn corner lies on
+// the floor at that leg's foot.
+const deckPiece = (corners) =>
+  seabed.hexa(
+    corners.map(([x, z]) => [x, DECK - 2, z]),
+    corners.map(([x, z]) => [x, DECK, z])
+  );
+onRig(
+  'deck',
+  deckPiece([
+    [-HALF, -HALF],
+    [HALF, -HALF],
+    [HALF, 4],
+    [-HALF, 5],
+  ])
+);
+onRig(
+  'deck_wing',
+  deckPiece([
+    [-HALF, 5],
+    [6, 4.2],
+    [4.4, HALF],
+    [-HALF, HALF],
+  ])
+);
+// What is left on the deck: a winch house under one sloped roof, outboard
+// of the derrick's −x −z post, a mud tank, and the stub of a crane's
+// pedestal.
 onRig(
   'winch_house',
-  seabed.hexa(quad(DECK - 0.1, [-9, -3.4], [-9, -4.2]), [
-    [-9, DECK + 4.2, -9],
-    [-3.4, DECK + 2.6, -9],
-    [-3.4, DECK + 3.1, -4.2],
-    [-9, DECK + 4.2, -4.2],
+  seabed.hexa(quad(DECK - 0.1, [-9.7, -5.6], [-9.7, -3.2]), [
+    [-9.7, DECK + 4.2, -9.7],
+    [-5.6, DECK + 2.8, -9.7],
+    [-5.6, DECK + 2.8, -3.2],
+    [-9.7, DECK + 4.2, -3.2],
   ])
 );
 onRig('mud_tank', seabed.pipe([2.6, DECK + 1.45, -7.4], [9.2, DECK + 1.45, -6.6], 1.6, 8));
 onRig('crane_pedestal', seabed.girder([-7.2, DECK - 0.1, 7], [-7.4, DECK + 5.2, 7.1], 1.7));
 
-// The legs: 1.8 m square, drawn 9 m past their feet so the floor decides
-// where each one ends; a pad under every foot but the one that went
+// The legs: 1.8 m square. Three are drawn 9 m past their feet so the floor
+// decides where each one ends; a pad under every foot but the one that went
 // through.
 const CORNERS = [
   ['punched', 1, 1],
@@ -112,12 +141,14 @@ const CORNERS = [
 ];
 for (const [name, sx, sz] of CORNERS) {
   const [x, z] = [sx * LEG, sz * LEG];
-  onRig(`leg_${name}`, seabed.girder([x, -9, z], [x, DECK - 1.9, z], 1.8));
+  // The lifted leg ends in its pad; the punched one stands 3 m over the deck.
+  const [low, high] = [name === 'lifted' ? 0.4 : -9, name === 'punched' ? DECK + 3 : DECK - 1.9];
+  onRig(`leg_${name}`, seabed.girder([x, low, z], [x, high, z], 1.8));
   if (name !== 'punched')
     onRig(`pad_${name}`, slab([x - 2.3, x + 2.3], [0, 0.9], [z - 2.3, z + 2.3]));
 }
 // Bracing between the legs: a girt 5 m up on each face, and a cross of two
-// diagonals under it — one diagonal gone from the punched leg's two faces,
+// diagonals over it, from the girt to the deck — one diagonal gone from the punched leg's two faces,
 // where the frame racked.
 const face = (k) => {
   const [, ax, az] = CORNERS[k];
@@ -231,6 +262,28 @@ for (const [i, bearing] of [0.4, 2.3, 4.5].entries()) {
     spoil
   );
 }
+
+// The torn corner: a slab of deck on the floor against the punched leg,
+// one edge up on the first of the thrown slabs.
+add(
+  rig,
+  'deck_torn',
+  seabed.hexa(
+    [
+      [punched.x + 0.9, 0.2, punched.z + 0.4],
+      [punched.x + 5.6, -0.4, punched.z + 0.2],
+      [punched.x + 5.0, -0.3, punched.z + 5.2],
+      [punched.x + 1.0, 1.5, punched.z + 4.6],
+    ],
+    [
+      [punched.x + 0.9, 1.7, punched.z + 0.4],
+      [punched.x + 5.6, 1.5, punched.z + 0.2],
+      [punched.x + 5.0, 1.6, punched.z + 5.2],
+      [punched.x + 1.0, 3.2, punched.z + 4.6],
+    ]
+  ),
+  steel
+);
 
 const { fit, buried } = seabed.inter(rig, FOOTPRINT);
 if (buried.length) throw new Error(`env_mining_rig: the floor took ${buried.join(', ')} whole`);
