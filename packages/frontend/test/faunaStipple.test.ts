@@ -18,13 +18,18 @@ import { DRIFT } from '@echoes/shared';
 import type { JellyCluster, ShoalTell } from '@echoes/shared';
 import {
   BELL_AXIS_REACH_M,
+  burstSettle,
+  DOT_MAX_PX,
   FaunaStipple,
   JELLY_BELLS_PER_FIELD,
   JELLY_DOTS_PER_FIELD,
   JELLY_PULSE_S,
   PULSE_WRAP_S,
   SHOAL_BURST_S,
+  SHOAL_DASH,
+  SHOAL_DASH_M,
   SHOAL_DOTS,
+  SHOAL_FISH,
   SHOAL_FORMED_GAIN,
   SHOAL_FORMED_RADIUS_M,
   SHOAL_GATHER_S,
@@ -32,12 +37,12 @@ import {
   SHOAL_SCATTERED_GAIN,
   SHOAL_SCATTERED_RADIUS_M,
   SHOAL_TWINKLE_S,
-  burstSettle,
   type StippleFrame,
 } from '../src/game/faunaStipple.ts';
+import { CONN_FOV_DEG } from '../src/game/readability.ts';
 import { FURNITURE_DOT_GAIN } from '../src/game/ladder.ts';
 import { PALETTE_NAMES, PALETTES, setActivePalette } from '../src/game/palette.ts';
-import { DEPTH_VISUAL_M_PER_M } from '../src/game/perspectiveTerrain.ts';
+import { DEPTH_VISUAL_M_PER_M, depthToWorldY } from '../src/game/perspectiveTerrain.ts';
 
 const JELLIES: JellyCluster[] = [
   { id: 71, x: 1800, y: 2400, depth: 1200 },
@@ -277,10 +282,13 @@ describe('fauna stipple: what a field says (§8)', () => {
       // `w` (the body, and each step down a tentacle). Each such group whose
       // offsets average to zero on the plan keeps its centre on the anchor at
       // every phase, so the whole bell does too: it contracts, and goes nowhere.
+      // A shoal's tails take its heads' own scale with no lag, held below, so
+      // the shoal is one group.
       for (const cloud of [stipple.jellies, stipple.shoals]) {
         const groups = new Map<string, { x: number; z: number; n: number }>();
         for (const dot of dots(cloud)) {
-          const key = `${dot.anchor.join(',')} w=${dot.offset[3]}`;
+          const step = cloud.kind === 'shoal' ? 'all' : dot.offset[3];
+          const key = `${dot.anchor.join(',')} w=${step}`;
           const g = groups.get(key) ?? { x: 0, z: 0, n: 0 };
           g.x += dot.offset[0];
           g.z += dot.offset[2];
@@ -298,6 +306,12 @@ describe('fauna stipple: what a field says (§8)', () => {
           );
         }
       }
+      const shoalShader = (stipple.shoals.points.material as ShaderMaterial).vertexShader;
+      assert.match(shoalShader, /float trail = .* - aDot\.w \* 0\.0+ \);/, 'a tail lags its head');
+      const [, tail, head] = shoalShader.match(
+        /squeeze = mix\( 1\.0 - ([\d.]+) \* trail, 1\.0 - ([\d.]+) \* beat, body \)/
+      )!;
+      assert.equal(tail, head, 'a tail breathes further than its head');
       // And nothing in the shader moves a dot but that scale. `world` is
       // written once, as the anchor plus the scaled offset, and it is what
       // reaches `gl_Position`; the clock reaches the three pulse terms and
@@ -316,6 +330,87 @@ describe('fauna stipple: what a field says (§8)', () => {
           assert.match(line, allowed, `the clock reaches more than the pulse: ${line.trim()}`);
         }
       }
+    } finally {
+      stipple.dispose();
+    }
+  });
+
+  it('draws a shoal as fish on one heading, so it is not the marine snow (#2372)', () => {
+    // Snow is single dots. At 320 m, where a formed shoal could not be told
+    // from it, a fish is a dash wider than any mote may rasterise, and all of
+    // a shoal's lie one way.
+    const stipple = new FaunaStipple();
+    try {
+      const two: ShoalTell[] = [
+        { id: 61, x: 2500, y: 3400, depth: 250, scattered: false },
+        { id: 62, x: 900, y: 1400, depth: 250, scattered: false },
+      ];
+      stipple.setLife([], two);
+      const all = dots(stipple.shoals);
+      assert.equal(all.length, 2 * SHOAL_FISH * SHOAL_DASH);
+      const headings = two.map((_, s) => {
+        const own = all.slice(s * SHOAL_DOTS, (s + 1) * SHOAL_DOTS);
+        const bearings = new Set<string>();
+        for (let fish = 0; fish < SHOAL_FISH; fish++) {
+          const [head, mid, tail] = own.slice(fish * SHOAL_DASH, (fish + 1) * SHOAL_DASH);
+          const leg = (a: typeof head, b: typeof head) => [
+            b!.offset[0] - a!.offset[0],
+            b!.offset[2] - a!.offset[2],
+          ];
+          for (const [dx, dz] of [leg(head, mid), leg(mid, tail)]) {
+            assert.ok(Math.abs(Math.hypot(dx!, dz!) - SHOAL_DASH_M) < 1e-3, 'a dash of one length');
+            bearings.add(Math.atan2(dz!, dx!).toFixed(2));
+          }
+          assert.ok(head!.seed[1] > mid!.seed[1] && mid!.seed[1] > tail!.seed[1], 'head first');
+        }
+        assert.equal(bearings.size, 1, `shoal ${s} swims ${bearings.size} ways`);
+        return [...bearings][0];
+      });
+      assert.notEqual(headings[0], headings[1], 'every shoal lies the same way');
+      const pxPerM = 1080 / (2 * Math.tan((CONN_FOV_DEG * Math.PI) / 360)) / 320;
+      const dashPx = (SHOAL_DASH - 1) * SHOAL_DASH_M * pxPerM;
+      assert.ok(dashPx > 5 * DOT_MAX_PX, `a fish is ${dashPx.toFixed(0)} px at 320 m`);
+    } finally {
+      stipple.dispose();
+    }
+  });
+
+  it('hangs a field in the water it has: no bell and no tentacle under the ground (#2372)', () => {
+    // Marr Plateau re-homes its Tetherjelly to 250 m over ground of 300 to
+    // 320 m (docs/bestiary.md §4), and a tentacle drew 44 m of its length into
+    // 11 to 15 m of drawn water. Read at rest and at a contraction's stretch,
+    // which is as far as a dot goes down.
+    const stretched = 1.12;
+    const field: JellyCluster = { id: 7, x: 1800, y: 1500, depth: 250 };
+    const lowest = (stipple: FaunaStipple) =>
+      Math.min(...dots(stipple.jellies).map((d) => d.anchor[1] + d.offset[1] * stretched));
+    const stipple = new FaunaStipple();
+    try {
+      stipple.setLife([field], []);
+      const free = Array.from(
+        stipple.jellies.points.geometry.getAttribute('aDot').array as Float32Array
+      );
+      for (const floorM of [300, 320]) {
+        const groundY = depthToWorldY(floorM);
+        assert.ok(
+          lowest(stipple) < groundY,
+          'positive control: with no ground known, it is buried'
+        );
+        stipple.setGround(() => groundY);
+        assert.ok(lowest(stipple) > groundY, `a dot under a ${floorM} m floor`);
+        const tentacles = dots(stipple.jellies).filter((d) => d.offset[3] > 0);
+        assert.ok(
+          tentacles.some((d) => d.offset[1] < -4),
+          'no tentacle left to see'
+        );
+        stipple.setGround(null);
+      }
+      // Over a floor deep enough for it, the field is the one it always was.
+      stipple.setGround(() => depthToWorldY(2600));
+      assert.deepEqual(
+        Array.from(stipple.jellies.points.geometry.getAttribute('aDot').array as Float32Array),
+        free
+      );
     } finally {
       stipple.dispose();
     }

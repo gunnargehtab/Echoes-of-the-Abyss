@@ -389,7 +389,12 @@ the Echo Layer knows.
 
 - **Public life is stipple furniture (rung 5).** A Tetherjelly field is drawn as a slow
   pulsing bloom of stipple bells at its public position, inside its true 250 m radius and at
-  its public working depth. A Lampfry shoal is a stipple mote cloud. Both were public as discs
+  its public working depth. A Lampfry shoal is a cloud of fish, each a dash of three dots, and
+  every dash of a shoal lies one way: marine snow is single dots, and at 320 m a shoal of them
+  could not be told from it
+  ([#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372)). The heading is
+  the shoal's own and never turns, so it states no current and no course, and past about 2 km
+  a fish closes into one dot. Both were public as discs
   and motes before Phase 3. Stipple changed how they look, never what they say.
 - **Pulse in place; never drift sideways.** A bell may contract and relax, and tentacles may
   trail with it. A field may not travel across the chart. Lateral motion states a current, and
@@ -596,8 +601,9 @@ Four choices a reviewer should see:
 - **A bell is a figure, not a measurement.** It is drawn at its own shape in world units, like
   a hull model, not squashed by the column's 0.22. Its *position* says the depth. It was
   reviewed on the Ventfront Divide, where duct clusters hang over deep water. On a shallow
-  map, such as Marr Plateau's canopy band, the tentacles may reach the seabed; that frame is
-  unchecked.
+  map, Marr Plateau's canopy band, they drew 65 to 75% of their length under the seabed until
+  [#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372): now a bell keeps 9
+  drawn metres of water under it, and its tentacles are as long as the water they have.
 - **Every motion is a scale about a fixed axis.** A bell contracts and relaxes, its tentacles
   follow with a lag, and a shoal breathes and twinkles. Each group of dots that scales
   together averages to its axis, and no pulse term exceeds 1 on the plan, so nothing travels at

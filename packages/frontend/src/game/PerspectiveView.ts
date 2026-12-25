@@ -3939,6 +3939,7 @@ export class PerspectiveView {
       this.environment.rebuild(terrain, groundY);
     }
     this.standWorldLights(terrain);
+    this.life.setGround(groundY);
   }
 
   /**
