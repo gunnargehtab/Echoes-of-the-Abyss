@@ -277,6 +277,7 @@ import {
 import {
   mapPlacements,
   stoneSeats,
+  type KelpBed,
   type LandmarkStand,
   type PropPlacement,
   type StoneSeat,
@@ -1280,6 +1281,8 @@ export class PerspectiveView {
   private sources: SourceCells | null = null;
   private readonly litPools: { value: Texture } = { value: NO_POOLS };
   private worldLightCount = 0;
+  /** Where every source stands, as last stood: what the volumes are built from. */
+  private lightSites: WorldLightSite[] = [];
   /**
    * The palette the standing pools and volumes were built in. They bake each
    * family's token, so the frame stands them again when the active one moves.
@@ -1945,10 +1948,12 @@ export class PerspectiveView {
    * Which map the room says this is: where its dunes' current comes from,
    * and which public landmarks its ground stands (gate 1). The landmarks
    * are the layer's to stand on the next rebuild, so a map named after the
-   * ground arrived rebuilds the dressing now.
+   * ground arrived rebuilds the dressing now. Its kelp beds come with it and
+   * are dressed the same way (environment.ts `scatterBeds`, #2366).
    */
-  setMap(mapId: string): void {
+  setMap(mapId: string, beds: readonly KelpBed[] = []): void {
     this.mapId = mapId;
+    this.environment.setBeds(beds);
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);
     }
@@ -2057,6 +2062,8 @@ export class PerspectiveView {
     // Rewritten only when a public layer changed: a field or shoal was born or
     // died, or a shoal scattered or reformed. A still sea costs nothing here.
     this.life.setLife(snapshot.jellies, snapshot.shoals);
+    // A bed that has stopped gripping lies down, and its glow leaves the water.
+    if (this.environment.setBedPhases(snapshot.hazards)) this.standVolumes();
     const arrivedAt = performance.now();
     this.decorationTickMs = (snapshot.tick * 1000) / SIM.TICK_HZ;
     this.decorationArrivedMs = arrivedAt;
@@ -3948,13 +3955,14 @@ export class PerspectiveView {
     this.worldLightCount = 0;
     this.searchGround?.dispose();
     this.searchGround = null;
+    this.lightSites = [];
     if (!this.high.on) {
       this.high.setLights(new Float32Array(0));
       return;
     }
     // Whether or not the map stands a source: a searchlight is a hull's.
     this.searchGround = groundHeightTexture(terrain, (xM, yM) => this.groundYAt(xM, yM));
-    const sites: WorldLightSite[] = [
+    this.lightSites = [
       ...ventEmbers(terrain, this.groundSeed).map((ember) => ({
         family: 'vent' as const,
         xM: ember.xM,
@@ -3968,13 +3976,27 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
-    const lights = worldLightsOf(sites, (xM, yM) => this.groundYAt(xM, yM));
+    const lights = worldLightsOf(this.lightSites, (xM, yM) => this.groundYAt(xM, yM));
     this.worldLightCount = lights.length;
-    this.high.setLights(volumeInstances(lights));
+    this.standVolumes();
     if (lights.length === 0) return;
     this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
     this.litPools.value = this.pools;
     this.sources = sourceCells(terrain, lights);
+  }
+
+  /**
+   * The light every source scatters in the water, less the glow of each kelp
+   * bed that lies open: its tips are on the ground, where its pool stays.
+   */
+  private standVolumes(): void {
+    if (!this.high.on) return;
+    const standing = this.lightSites.filter(
+      ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
+    );
+    this.high.setLights(
+      volumeInstances(worldLightsOf(standing, (xM, yM) => this.groundYAt(xM, yM)))
+    );
   }
 
   /**

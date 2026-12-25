@@ -36,6 +36,7 @@ import { Biome, HIGH_GRAPHICS, SEABED_DETAIL, TERRAIN_LIFT, WORLD } from '@echoe
 import type { TerrainPayload } from '../net/GameClient.ts';
 import type { StoneSeat } from './environment.ts';
 import { BIOME_COLOR, depthShade, reliefTextureGain, ROCK_FACE, scaleRgb } from './palette.ts';
+import { cellBlend } from './authoredFloor.ts';
 import { ROUNDED_CELLS, roundedCellsOf, roundedDistances } from './roundedCells.ts';
 
 /**
@@ -300,16 +301,7 @@ function latticeNoise(ix: number, iy: number, seed: number): number {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/**
- * The weight a cell centre's neighbour gets at fraction `t` of the way to it,
- * for everything upsampled from cells: the floor, and the relief parameters
- * over it. Linear, so the upsample is the bilinear one docs/map-visuals.md §4
- * rule 1 names. It was a smoothstep, whose zero slope at every centre made
- * each cell a flat tread and put its whole step in an S between two centres,
- * so an authored ramp or curve climbed as a staircase of 250 m terraces
- * (#1532). Either reaches one cell, which the partial rebuilds stand on.
- */
-export const cellBlend = (t: number) => t;
+export { cellBlend };
 
 const NO_RELIEF: BiomeRelief = { amplitudeM: 0, roughness: 0, blockiness: 0, mottle: 0 };
 

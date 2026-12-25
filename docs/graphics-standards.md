@@ -142,9 +142,9 @@ Approved model committed          docs/concept-art/models/env-*.glb
         │
         ▼
 Runtime instancing                packages/frontend/src/game/environment registry
-                                  (deterministic scatter from the terrain grid and
-                                  the room's resource fields; no offline map render —
-                                  props have no chart presence)
+                                  (deterministic scatter from the terrain grid, the
+                                  room's resource fields and its kelp beds; no offline
+                                  map render — props have no chart presence)
 ```
 
 Props never appear on the sonar scope or in the sprite bake: they are world dressing,
@@ -189,7 +189,13 @@ grid and the resource fields the room publishes once per match and never updates
 render-only — the simulation never reads where a prop stands. A field's ore stands by the
 same rule (#1555): its position, kind and starting stock are map data like the grid, and
 its depletion is not, so a bed reads none of it and a field looks the same full and mined
-out.
+out. A marked kelp bed grows by it too
+([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366)): the room
+publishes each bed's position and radius with the map, a garden's among them, and its
+plants stand in groves inside that ring, each whole on level Kelp Forest. What is left of a
+bed's crop is not map data either. The wire says only whether a bed grips, so that is all
+its plants may say: they lie down while it does not ([hazards.md](hazards.md) §4), and a
+bed half cut looks like a whole one.
 
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
@@ -538,6 +544,13 @@ time at the study's close station with the pools on and off. The refinement's co
 and distance grade ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §11) are fragment
 work of the same kind, the grade on every terrain and prop fragment of the prologue's look,
 read as GPU time with each on and off, the grade at the low and survey stations.
+
+A map's marked kelp beds spend inside the reservation at Low, 14 kelp clusters in a 400 m
+bed, and the open kelp of a map that marks any keeps under a third of its scatter. So
+Ventfront Divide, the tightest map, stands 117,624 of the 120,000 with its six beds grown,
+where it stood 115,802 with them bare. High stands the crater's kelp stands in them
+beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
+reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms.
 
 The free-water slice's crater fixture is the one carve-out from this reservation and from
 the frame's 400,000, by the owner's decision on #1712 (2 November 2026): a development

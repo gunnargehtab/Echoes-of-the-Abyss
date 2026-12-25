@@ -29,6 +29,15 @@
  */
 const SWAY_HOLD_S = 1.7;
 
+/**
+ * TUNABLE — a kelp bed lying open (#2366). A cutter, a blast or a bare crop
+ * stops a bed gripping (docs/hazards.md §4), and its kelp lies down for as
+ * long as it does: to `LAID` of its height, over `FALL_S`, and back up over
+ * `RISE_S`. The phase is all the wire says of a bed, so a bed half cut and a
+ * whole one stand alike, and no player learns the crop from the plants.
+ */
+const BED_OPEN = { LAID: 0.14, FALL_S: 1.6, RISE_S: 4 } as const;
+
 import {
   Color,
   Group,
@@ -38,12 +47,14 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
+import { HazardPhase } from '@echoes/shared';
+import type { HazardState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import {
   ENVIRONMENT_PROPS,
   placeAll,
   propSpec,
+  type KelpBed,
   type LandmarkStand,
   type PropPlacement,
   type PropSpec,
@@ -318,6 +329,15 @@ export class EnvironmentLayer {
    * on their own message after the ground and outlive its rebuilds.
    */
   private fields: readonly ResourceNodeInfo[] = [];
+  /** The room's kelp beds (environment.ts `scatterBeds`), held as the fields are. */
+  private beds: readonly KelpBed[] = [];
+  /** Which of them lie open, and how much of its height each one's kelp stands at now. */
+  private bedOpens: boolean[] = [];
+  private bedHeights: number[] = [];
+  /** The meshes standing in this build that hold a bed's plants, to pose again as one falls. */
+  private bedded: { meshes: InstancedMesh[]; list: PropPlacement[]; sinkM: number }[] = [];
+  private bedGround: ((xM: number, yM: number) => number) | null = null;
+  private bedTickMs: number | null = null;
   /**
    * The acoustic veil's ground shade (acousticVeil.ts, docs/ui-ux.md §4.5),
    * the view's display-space multiplier at a point, carried on each instance's
@@ -345,15 +365,29 @@ export class EnvironmentLayer {
     const placements =
       this.look === 'free-water'
         ? freeWaterPlacements(terrain, true, this.worldPass)
-        : placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks).placements;
+        : this.dressing(terrain).placements;
     const sites: WorldLightSite[] = [];
     for (const placement of placements) {
       if (placement.disabled === true || placement.motion !== undefined) continue;
       const family = propSpec(placement.slug)?.worldLight ?? 'none';
       if (family === 'none') continue;
-      sites.push({ family, xM: placement.xM, yM: placement.yM, scale: placement.scale });
+      sites.push({
+        family,
+        xM: placement.xM,
+        yM: placement.yM,
+        scale: placement.scale,
+        ...(placement.bed === undefined ? {} : { bed: placement.bed }),
+      });
     }
     return sites;
+  }
+
+  /** Everything the default rebuild stands on a map: the pure rule, given what this layer holds. */
+  private dressing(terrain: TerrainPayload): ReturnType<typeof placeAll> {
+    return placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
+      beds: this.beds,
+      high: this.worldPass,
+    });
   }
 
   /**
@@ -379,7 +413,7 @@ export class EnvironmentLayer {
     // them (environment.ts `placeAll`), or none.
     const standsFields = placements === undefined;
     if (placements === undefined) {
-      const all = placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks);
+      const all = this.dressing(terrain);
       placements = all.placements;
       stands = all.landmarks;
     }
@@ -452,6 +486,7 @@ export class EnvironmentLayer {
     if (sifts.length > 0) this.group.add(this.sift.points);
 
     if (placements.length === 0) return;
+    this.bedGround = groundY;
     // Where each standing slug tops out, per unit scale: the chimneys' mouths.
     const topM = new Map<string, number>();
 
@@ -489,22 +524,18 @@ export class EnvironmentLayer {
       const meshes = template.parts.map((part) => {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
-        list.forEach((placement, i) => {
-          TMP_POS.set(
-            placement.xM,
-            groundY(placement.xM, placement.yM) - sinkM * placement.scale,
-            placement.yM
-          );
-          TMP_QUAT.setFromAxisAngle(Y_AXIS, placement.yawRad);
-          TMP_SCALE.setScalar(placement.scale);
-          mesh.setMatrixAt(i, TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE));
-        });
+        list.forEach((placement, i) =>
+          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY))
+        );
         mesh.instanceMatrix.needsUpdate = true;
         this.shaded.push({ mesh, list });
         this.applyShade(mesh, list);
         this.group.add(mesh);
         return mesh;
       });
+      if (list.some((placement) => placement.bed !== undefined)) {
+        this.bedded.push({ meshes, list, sinkM });
+      }
       if (this.worldPass && !spec.life) this.casters.add(meshes, template);
       this.props += list.length;
       this.propTris += list.length * template.trianglesPerInstance;
@@ -522,6 +553,86 @@ export class EnvironmentLayer {
     const hazes = standsFields ? hazeSites(this.fields, terrain, groundY) : [];
     this.haze.build(hazes, this.shade);
     if (hazes.length > 0) this.group.add(this.haze.points);
+  }
+
+  /** Where a standing prop stands, in `TMP_MATRIX`: a bed's plant at its bed's height now. */
+  private standMatrix(
+    placement: PropPlacement,
+    sinkM: number,
+    groundY: (xM: number, yM: number) => number
+  ): Matrix4 {
+    TMP_POS.set(
+      placement.xM,
+      groundY(placement.xM, placement.yM) - sinkM * placement.scale,
+      placement.yM
+    );
+    TMP_QUAT.setFromAxisAngle(Y_AXIS, placement.yawRad);
+    TMP_SCALE.setScalar(placement.scale);
+    if (placement.bed !== undefined) TMP_SCALE.y *= this.bedHeights[placement.bed] ?? 1;
+    return TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+  }
+
+  /**
+   * Take the room's kelp beds. The caller rebuilds, as for the fields: the
+   * view owns *when*. Every bed starts a match gripping, and stands until a
+   * snapshot says otherwise.
+   */
+  setBeds(beds: readonly KelpBed[]): void {
+    this.beds = beds;
+    this.bedOpens = beds.map(() => false);
+    this.bedHeights = beds.map(() => 1);
+  }
+
+  /**
+   * Which beds the snapshot's public hazards say lie open; true when one
+   * changed. The plants fall and rise in `tick`.
+   */
+  setBedPhases(hazards: readonly HazardState[]): boolean {
+    let changed = false;
+    for (const [i, bed] of this.beds.entries()) {
+      const live = hazards.find(
+        (h) => h.kind === 'kelp-entanglement' && h.x === bed.x && h.y === bed.y
+      );
+      const open = live !== undefined && live.phase !== HazardPhase.Active;
+      if (open === this.bedOpens[i]) continue;
+      this.bedOpens[i] = open;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** Whether a bed's kelp lies down. */
+  bedOpen(index: number): boolean {
+    return this.bedOpens[index] ?? false;
+  }
+
+  /** Lay down or raise the plants of every bed whose phase has turned. */
+  private tickBeds(nowMs: number): void {
+    const dtS = Math.min(0.25, Math.max(0, nowMs - (this.bedTickMs ?? nowMs)) / 1000);
+    this.bedTickMs = nowMs;
+    let moved = false;
+    this.bedOpens.forEach((open, i) => {
+      const at = this.bedHeights[i]!;
+      const to = open ? BED_OPEN.LAID : 1;
+      if (at === to) return;
+      const step = ((1 - BED_OPEN.LAID) * dtS) / (open ? BED_OPEN.FALL_S : BED_OPEN.RISE_S);
+      this.bedHeights[i] = this.reducedMotion
+        ? to
+        : open
+          ? Math.max(to, at - step)
+          : Math.min(to, at + step);
+      moved = true;
+    });
+    const groundY = this.bedGround;
+    if (!moved || groundY === null) return;
+    for (const { meshes, list, sinkM } of this.bedded) {
+      list.forEach((placement, i) => {
+        if (placement.bed === undefined) return;
+        const matrix = this.standMatrix(placement, sinkM, groundY);
+        for (const mesh of meshes) mesh.setMatrixAt(i, matrix);
+      });
+      for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   /**
@@ -936,6 +1047,7 @@ export class EnvironmentLayer {
     this.smoke.tick(nowMs);
     this.haze.tick(nowMs, waterReachM);
     this.tickLandmarks(nowMs);
+    this.tickBeds(nowMs);
     if (this.swaying.length === 0) return;
     const time = this.reducedMotion ? SWAY_HOLD_S : nowMs / 1000;
     for (const sway of this.swaying) sway.uSwayTime.value = time;
@@ -1255,6 +1367,7 @@ export class EnvironmentLayer {
     this.landmarkTris = 0;
     this.swaying = [];
     this.shaded = [];
+    this.bedded = [];
     this.fixtureBatches.clear();
     this.fixtureGround = null;
     this.matchMs = 0;

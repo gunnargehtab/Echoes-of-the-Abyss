@@ -38,6 +38,7 @@ import { FlightPanel } from './FlightPanel.tsx';
 import { MovePreviewPanel } from './MovePreviewPanel.tsx';
 import type { MovePreviewReading } from './movePreview.ts';
 import type { FlightReading } from './flightCamera.ts';
+import { kelpBeds } from './environment.ts';
 import { FREE_WATER_CONTROLS, FREE_WATER_SLICE } from './freeWaterControls.ts';
 import { consoleBlocks } from './consoleLayout.ts';
 import { lookForMission } from './tutorialLook.ts';
@@ -671,7 +672,7 @@ export function GameCanvas({
           },
           onMap: (map) => {
             activeRenderer.setMap(map);
-            if (!cancelled) perspective.setMap(map.id);
+            if (!cancelled) perspective.setMap(map.id, kelpBeds(map.hazards));
             setMapName(map.name);
             setMaxSlots(map.seats);
           },

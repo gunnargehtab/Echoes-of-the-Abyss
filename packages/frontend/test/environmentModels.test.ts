@@ -19,6 +19,7 @@ import {
   AdditiveBlending,
   Box3,
   InstancedMesh,
+  Matrix4,
   Mesh,
   MeshStandardMaterial,
   ShaderLib,
@@ -28,9 +29,10 @@ import {
   type Material,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Biome, HazardPhase, type HazardState } from '@echoes/shared';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
-import { ENVIRONMENT_PROPS, type PropPlacement } from '../src/game/environment.ts';
+import { ENVIRONMENT_PROPS, placeProps, type PropPlacement } from '../src/game/environment.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import {
   buildTemplate,
@@ -143,6 +145,115 @@ describe('props and the lamps they stand before (#2321)', () => {
       layer.destroy();
       resetEnvironmentModels();
     }
+  });
+});
+
+/**
+ * A kelp bed's public phase (docs/hazards.md §4, #2366): its kelp lies down
+ * while the bed grips nothing, and stands again when it does. The phase is all
+ * the wire says of a bed (`HazardState` carries no crop), so this is all its
+ * plants can say.
+ */
+describe('a kelp bed that lies open', () => {
+  const bed = { x: 2000, y: 2000, radiusM: 400 };
+  const cells = 16;
+  const terrain = {
+    cols: cells,
+    rows: cells,
+    cellM: 250,
+    biomes: new Array(cells * cells).fill(Biome.KelpForest),
+    floor: new Array(cells * cells).fill(700),
+    ceiling: new Array(cells * cells).fill(0),
+  };
+  const hazard = (phase: HazardPhase, at = bed): HazardState => ({
+    id: 1,
+    kind: 'kelp-entanglement',
+    ...at,
+    phase,
+    progress: 0,
+    remainingS: 0,
+  });
+
+  /** Every kelp cluster's height as the layer draws it, a share of its own scale: the bed's, then the rest. */
+  const heights = (layer: EnvironmentLayer) => {
+    const placed = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed] });
+    const list = placed.filter((p) => p.slug === 'env-kelp-cluster');
+    const mesh = layer.group.children.find(
+      (child): child is InstancedMesh => child instanceof InstancedMesh
+    )!;
+    const matrix = new Matrix4();
+    const share = (i: number) => {
+      mesh.getMatrixAt(i, matrix);
+      return new Vector3().setFromMatrixColumn(matrix, 1).length() / list[i]!.scale;
+    };
+    const all = list.map((p, i) => ({ bed: p.bed, share: share(i) }));
+    return {
+      own: all.filter((h) => h.bed === 0).map((h) => h.share),
+      rest: all.filter((h) => h.bed === undefined).map((h) => h.share),
+    };
+  };
+
+  async function stood(run: (layer: EnvironmentLayer) => void): Promise<void> {
+    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-cluster')!;
+    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, spec.swayM));
+    const layer = new EnvironmentLayer();
+    try {
+      layer.setBeds([bed]);
+      layer.rebuild(terrain, () => 0);
+      run(layer);
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
+    }
+  }
+  const near = (list: number[], want: number) =>
+    list.length > 0 && list.every((share) => Math.abs(share - want) < 1e-4);
+  const run = (layer: EnvironmentLayer, fromMs: number, seconds: number) => {
+    for (let ms = fromMs; ms <= fromMs + seconds * 1000; ms += 100) layer.tick(ms);
+    return fromMs + seconds * 1000;
+  };
+
+  it('lies down when the phase turns, alone, and stands when it turns back', async () => {
+    await stood((layer) => {
+      let ms = run(layer, 0, 1);
+      assert.ok(near(heights(layer).own, 1), 'a gripping bed does not stand whole');
+      assert.equal(layer.setBedPhases([hazard(HazardPhase.Dormant)]), true);
+      assert.equal(layer.bedOpen(0), true);
+      ms = run(layer, ms, 3);
+      const open = heights(layer);
+      assert.ok(open.own.length >= 12 && open.own.every((share) => share < 0.2), 'still standing');
+      assert.ok(near(open.rest, 1), 'kelp outside the bed lay down with it');
+      assert.equal(layer.setBedPhases([hazard(HazardPhase.Active)]), true);
+      run(layer, ms, 6);
+      assert.ok(near(heights(layer).own, 1), 'the bed never stood again');
+    });
+  });
+
+  it('answers its own bed’s phase, and says nothing changed when nothing did', async () => {
+    await stood((layer) => {
+      assert.equal(layer.setBedPhases([hazard(HazardPhase.Active)]), false);
+      const other = hazard(HazardPhase.Dormant, { x: 900, y: 900, radiusM: 400 });
+      assert.equal(layer.setBedPhases([other]), false, 'another bed laid this one down');
+      run(layer, 0, 2);
+      assert.ok(near(heights(layer).own, 1));
+    });
+  });
+
+  it('cuts to it under reduced motion, and keeps it through a rebuild', async () => {
+    await stood((layer) => {
+      layer.setReducedMotion(true);
+      layer.setBedPhases([hazard(HazardPhase.Dormant)]);
+      layer.tick(0);
+      assert.ok(
+        heights(layer).own.every((share) => share < 0.2),
+        'it eased under reduced motion'
+      );
+      layer.rebuild(terrain, () => 0);
+      assert.ok(
+        heights(layer).own.every((share) => share < 0.2),
+        'a rebuild stood it up'
+      );
+    });
   });
 });
 

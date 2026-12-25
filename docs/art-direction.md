@@ -4246,7 +4246,23 @@ blocks, crags) from the environment branch of the pipeline of record
 the terrain grid the server already published. Props are dressing for what a cell
 already declares — a kelp cluster stands only in kelp, a crag only against rock —
 so they never *add* information, and they obey the same silence: desaturated,
-darker than any contact, lit only within the world-light families. A public landmark
+darker than any contact, lit only within the world-light families.
+
+**Props gather into places.** A cell that rolls its props alone stands them wherever its
+250 m allow, and a map of them is an even sprinkle in which no spot is worth remembering.
+So each block of five cells by five has one heart, where four of its cells meet, and two
+thirds of what the block would stand gather round it: a vent field is three or four
+stacks and their basalt within about 125 m, with bare plates to the next one. The rest stand
+alone between. The count on the map is about the one the densities gave, and a heart is the
+block's own, so ground that falls in still moves only what stood on it. One layout serves
+every map, picked so that each skirmish seat opens on a place and its buildings stand on
+clear ground
+([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Kelp gathers
+in the beds a map marks before it gathers anywhere else, since a bed is the kelp that
+drags, hides and pays ([systems-flora.md](systems-flora.md) §1). Sorrowgate is the
+exception and keeps an even scatter: its frames were accepted on it.
+
+A public landmark
 is the one prop a map places by name rather than by cell
 ([graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path)
 gate 1), and it keeps the same silence. Its licensed lamp pools are the one exception,

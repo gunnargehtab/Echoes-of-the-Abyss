@@ -64,6 +64,8 @@ export interface WorldLightSite {
   yM: number;
   /** The prop's scale, or 1: a larger stand is a brighter one. */
   scale?: number;
+  /** The kelp bed it grows in, whose glow leaves the water while the bed lies open. */
+  bed?: number;
 }
 
 /**

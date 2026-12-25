@@ -23,6 +23,7 @@ import type {
   EllipseShape,
   FaunaSpecies,
   HazardKind,
+  MapBloom,
   MapHeader,
   PolygonShape,
   RectShape,
@@ -94,32 +95,6 @@ export interface MapResource {
    * refuses a field below its own floor.
    */
   depthM?: number;
-  note?: string;
-}
-
-/**
- * A bloom-share node — docs/systems-flora.md §2, docs/economy.md §6.
- *
- * A position, and what `Match.seedBlooms` grows on it is a **kelp bed**: a
- * full-canopy field at `BLOOM_SHARE.TEND_RADIUS_M`, which is what the node
- * has been since the flora economy folded bloom-share onto the crop. So an
- * author writes one fact and the map gets all three readings of it — the
- * garden masks, it grips, and it pays.
- *
- * Ground, not a stockpile: it carries no `kind` and no `amount`, and tending
- * it takes nothing off it. It pays the Commune the bed's own regrowth while a
- * live Pelagia hull, neither silent nor engine-off, stands inside the same
- * radius (`bloomShare.ts`), and pays nothing otherwise.
- *
- * Authored on *surface plateau* ground only — Shelf band, per the balance
- * guard-rail (docs/systems-echo.md §10): the exposure is the mechanic, and
- * `maps.test.ts` refuses a bloom over deeper water. Public map data like every
- * region and resource here, which is the spec's own point — the quietest
- * faction earns its living where everyone can see them.
- */
-export interface MapBloom {
-  x: number;
-  y: number;
   note?: string;
 }
 
@@ -220,7 +195,7 @@ export interface MapDefinition<Region extends MapRegion = MapRegion> extends Map
   openingBastion?: true;
   resources: MapResource[];
   /** Bloom-share nodes — see `MapBloom`. Omitted is none, and no map is owed any. */
-  blooms?: MapBloom[];
+  blooms?: readonly MapBloom[];
   hazards: MapHazardSite[];
   /**
    * Where this map re-homes an ambient species — docs/bestiary.md §4, "One
