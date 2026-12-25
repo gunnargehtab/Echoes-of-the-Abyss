@@ -5,32 +5,34 @@
  *
  * "Directorate leavings (any biome) | env-chitin-growth | 22 m | 16 m |
  * ≤ 900 | none" (docs/asset-prompts-3d.md, Block 4), under ENV STYLE
- * itself: a grown form, no navy's markings, no light. Two materials, 843
- * triangles, 16.38 m tall by 22 by 19.6 across by intake's measure
+ * itself: a grown form, no navy's markings, no light. Two materials, 664
+ * triangles, 16.24 m tall by 21.5 by 22 across by intake's measure
  * (`sizeM`), which takes `--footprint-m 22 --max-tris 900` for this row.
  *
  * Authored as a seeded formula: there is no export. Drawn about a leaning
- * axis and held at the footprint by ×1.0600 after the floor's cut
+ * axis and held at the footprint by ×1.1138 after the floor's cut
  * (seabed.mjs `inter`); the comments' figures are the drawn ones. What
  * stands:
  *
  * - `stock`, in `stone_dark`: a seven-sided stock up an axis 15° off
  *   plumb, ending on a flat.
- * - Nineteen `plate_NN`, in `carapace`: fans ribbed like a scallop's
- *   valve, four ribs each, in one helix of three turns up the stock, each
- *   lapping the one before. Every plate's length, bearing, pitch and roll
- *   is drawn from the stream; three are 1.45 times their place's length
- *   and two places are bare.
+ * - Nineteen `plate_NN`, in `carapace`: smooth shells arched across, no
+ *   rib on them, each with its two outer corners drawn out past its rim
+ *   to points, in one helix of three turns up the stock, each standing
+ *   over the root of the one before. Every plate's length, bearing, pitch
+ *   and roll is drawn from the stream; three are 1.45 times their place's
+ *   length and two places are bare.
  * - `plate_shed`, in `carapace`, face up on the floor, and three
  *   `knuckle_N` of the stock's stone at its foot.
  *
- * It is a thing the Directorate made that went wild, and not a structure
- * of theirs: nothing on it is machined, lapped to a pattern or lit, and
- * no two plates are alike. Nor an animal (docs/bestiary.md §4): it is
- * rooted, it has no head, limb, jaw, eye or tail, its plates are broader
- * than they are long and end on a scalloped rim and not a point, and the
- * whorl is a cone wider than it is tall that ends on a flat stock, so
- * nothing is raised to strike. `contacts.mjs` lists no part that meets
+ * The plate is the Directorate's own: "plates that lap ... its after
+ * corners drawn out to points" (docs/factions.md). What says it went wild
+ * and is no structure of theirs is everything round the plate: no pale
+ * lip, no biolight, no limb, nothing regimented, no two plates one size
+ * or one bearing, and a stock that leans. Nor an animal (docs/bestiary.md
+ * §4): it is rooted, it has no head, limb, jaw, eye or tail, its plates
+ * are broader than they are long, and the whorl is wider than it is tall
+ * and ends on a flat stock, so nothing is coiled or raised to strike. `contacts.mjs` lists no part that meets
  * nothing.
  */
 import { THREE, add, faceted, exportGlb } from '../kit.mjs';
@@ -65,18 +67,21 @@ const out = (theta) =>
   ACROSS.clone().multiplyScalar(Math.cos(theta)).addScaledVector(ALONG, Math.sin(theta));
 
 /**
- * One plate: a fan, ribbed like a scallop's valve. `at` is its root,
- * `dir` the way it grows, `face` the way its ribbed face looks, `wing`
- * across it, `length` from root to rim and `spread` the angle its rim
- * subtends at the root. The rim is nine corners, furrow and rib by turns,
- * a rib standing `rib` of the length over the plate's plane and a furrow
- * as far under it, the rim's ends drooped and drawn in; the ribbed face
- * is the fan from the root's upper corner to the rim, eight facets that
- * fold on every rib and furrow. Under it the plate is 0.13 of its length
- * thick half way out and comes to an edge at the rim. Closed and facing
- * out (`closedOutward`); 36 triangles.
+ * One plate: a smooth shell, arched across, its two outer corners drawn
+ * out past its rim to points. `at` is its root, `dir` the way it grows,
+ * `face` the way its outer face looks, `wing` across it, `length` from
+ * root to rim and `spread` the angle its rim subtends at the root. The
+ * rim is seven corners; the five between its ends lie on one arch, `arch`
+ * of the length proud at the middle and falling away as the square of
+ * the way across, with no rib or furrow, and reach the plate's length,
+ * drawn in 0.05 of it toward the ends. The two end corners are the
+ * points: `point` of the length out from the root, swept 9° past the
+ * spread and drooped under the arch's foot. The outer face is the fan
+ * from the root's upper corner to the rim, six facets. Under it the plate
+ * is 0.12 of its length thick half way out and comes to an edge at the
+ * rim. Closed and facing out (`closedOutward`); 28 triangles.
  */
-function plate({ at, dir, face, wing, length, spread, rib = 0.075 }) {
+function plate({ at, dir, face, wing, length, spread, arch = 0.11, point: horn = 1.24 }) {
   const [d, f, w] = [v3(dir), v3(face), v3(wing)];
   const point = (along, across, proud) =>
     v3(at)
@@ -84,18 +89,18 @@ function plate({ at, dir, face, wing, length, spread, rib = 0.075 }) {
       .addScaledVector(w, across * length)
       .addScaledVector(f, proud * length)
       .toArray();
-  const RIM = 9;
+  const RIM = 7;
   const rim = [];
   const under = [];
   for (let j = 0; j < RIM; j++) {
     const e = (2 * j) / (RIM - 1) - 1;
-    const phi = (e * spread) / 2;
-    const reach = 1 - 0.16 * e * e;
-    const fold = (j % 2 ? rib : -rib) - 0.1 * e * e;
-    rim.push(point(reach * Math.cos(phi), reach * Math.sin(phi), fold));
-    under.push(
-      point(0.5 * reach * Math.cos(phi), 0.5 * reach * Math.sin(phi), -0.13 - 0.05 * e * e)
-    );
+    const tip = j === 0 || j === RIM - 1;
+    const phi = (e * spread) / 2 + (tip ? Math.sign(e) * rad(9) : 0);
+    const reach = tip ? horn : 1 - 0.05 * e * e;
+    const proud = arch * (1 - e * e) - 0.03 - (tip ? 0.06 : 0);
+    rim.push(point(reach * Math.cos(phi), reach * Math.sin(phi), proud));
+    const half = 0.5 * Math.min(reach, 1);
+    under.push(point(half * Math.cos(phi), half * Math.sin(phi), -0.12 - 0.05 * e * e));
   }
   // The root's two corners, sunk into what the plate stands on.
   const points = [point(-0.1, 0, 0.09), point(-0.1, 0, -0.3), ...rim, ...under];
@@ -150,17 +155,20 @@ add(
 );
 
 // ---------------------------------------------------------------------------
-// The whorl: twenty-one plates in one helix up the stock, three turns of
-// seven, each 51° round from the last and 0.62 m further up, so each laps
-// the one before it. The lowest reach 7 m from their roots and the highest
-// 3.2 m, held 18° above the square to the axis at the foot and 42° at the
-// head. A grown thing and not a made one: every plate's length is drawn
-// from 0.8 to 1.2 of its place's, its bearing ±9°, its pitch ±7° and its
-// roll ±8°, from the stream in that order, plate by plate from the foot.
-// And it kept growing: three plates (`WILD`) are 1.45 times their place's
-// length, and two places (`SHED`) are bare, their draws still taken.
+// The whorl: twenty-one places in one helix up the stock, three turns of
+// seven, each 51° round from the last and 0.6 m further up, so a plate
+// stands over the root of the one before. The lowest reach 6 m from
+// their roots to their rims and the highest 2.6 m, held 18° above the
+// square to the axis at the foot and 42° at the head. A grown thing and
+// not a made one: every plate's length is drawn from 0.8 to 1.2 of its
+// place's, its bearing ±9°, its pitch ±7° and its roll ±8°, from the
+// stream in that order, place by place from the foot. And it kept
+// growing: three plates (`WILD`) are 1.45 times their place's length,
+// and two places (`SHED`) are bare, their draws still taken.
 // ---------------------------------------------------------------------------
 const COUNT = 21;
+const LOW = 6;
+const HIGH = 2.6;
 const STEP = rad(360 / 7);
 const WILD = [3, 10, 15];
 const SHED = [6, 13];
@@ -168,11 +176,11 @@ for (let i = 0; i < COUNT; i++) {
   const u = i / (COUNT - 1);
   const draw = [rnd.between(0.8, 1.2), rnd.between(-9, 9), rnd.between(-7, 7), rnd.between(-8, 8)];
   if (SHED.includes(i)) continue;
-  const length = (7.0 - 3.8 * u) * draw[0] * (WILD.includes(i) ? 1.45 : 1);
+  const length = (LOW + (HIGH - LOW) * u) * draw[0] * (WILD.includes(i) ? 1.45 : 1);
   const theta = i * STEP + rad(draw[1]);
   const pitch = rad(18 + 24 * u + draw[2]);
   const roll = rad(draw[3]);
-  const s = 0.9 + 0.62 * i;
+  const s = 0.9 + 0.6 * i;
   const o = out(theta);
   const dir = o.clone().multiplyScalar(Math.cos(pitch)).addScaledVector(AXIS, Math.sin(pitch));
   const tangent = new THREE.Vector3().crossVectors(AXIS, o).normalize();
@@ -191,7 +199,7 @@ for (let i = 0; i < COUNT; i++) {
       face: face.toArray(),
       wing: wing.toArray(),
       length,
-      spread: rad(112),
+      spread: rad(104),
     }),
     chitin
   );
@@ -210,8 +218,8 @@ add(
     dir: [-0.62, -0.03, 0.78],
     face: [0.02, 1, 0.05],
     wing: [0.78, 0, 0.62],
-    length: 5.2,
-    spread: rad(112),
+    length: 3.4,
+    spread: rad(104),
   }),
   chitin
 );
