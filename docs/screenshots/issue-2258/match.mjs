@@ -55,9 +55,16 @@ export const yardsOf = (navy) => {
   };
 };
 
-/** Opens a match as `navy` at `quality`, in the `PALETTE` named, and hands back what a driver asks of it. */
-export async function open(navy, { quality = 'high', search = '', viewport }) {
-  if (!NAVY[navy]) throw new Error(`no navy ${navy}: ${Object.keys(NAVY).join(' or ')}`);
+/**
+ * Opens a match as `navy` at `quality`, in the `PALETTE` named, and hands back what a driver asks of it.
+ * `game` opens another map or a study by its address. A study has no lobby, so its `navy` is null.
+ */
+export async function open(
+  navy,
+  { quality = 'high', search = '', game = 'map=ventfront-divide', viewport }
+) {
+  if (navy !== null && !NAVY[navy])
+    throw new Error(`no navy ${navy}: ${Object.keys(NAVY).join(' or ')}`);
   const browser = await playwright.chromium.launch({
     headless: process.env.HEADED !== '1',
     ...(process.env.CHANNEL ? { channel: process.env.CHANNEL } : {}),
@@ -80,14 +87,14 @@ export async function open(navy, { quality = 'high', search = '', viewport }) {
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  await page.goto(`http://localhost:5173/?map=ventfront-divide${search}`, {
-    waitUntil: 'domcontentloaded',
-  });
-  await page.waitForSelector('.lobby');
-  await page.locator('.lobby-faction', { hasText: NAVY[navy].lobby }).click();
-  await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY[navy].lobby}")`);
-  await page.click('.lobby-ready');
-  await page.waitForSelector('.lobby', { state: 'detached' });
+  await page.goto(`http://localhost:5173/?${game}${search}`, { waitUntil: 'domcontentloaded' });
+  if (navy !== null) {
+    await page.waitForSelector('.lobby');
+    await page.locator('.lobby-faction', { hasText: NAVY[navy].lobby }).click();
+    await page.waitForSelector(`.lobby-faction.mine:has-text("${NAVY[navy].lobby}")`);
+    await page.click('.lobby-ready');
+    await page.waitForSelector('.lobby', { state: 'detached' });
+  }
   // A second page joins any lobby that is open, so a caller starts the next one after this line.
   console.log('in the match');
 

@@ -8,11 +8,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { ShaderChunk } from 'three';
-import { Biome, DEPTH, HIGH_GRAPHICS, MODEL_LIGHTING } from '@echoes/shared';
+import { PerspectiveCamera, ShaderChunk, Vector3, Vector4, type ShaderMaterial } from 'three';
+import { Biome, DEPTH, DEPTH_VISUAL_M_PER_M, HIGH_GRAPHICS, MODEL_LIGHTING } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
+import { HighFrame } from '../src/game/highFrame.ts';
 import { BIOME_COLOR, FACTION_PALETTE, UI, WATER_HUE } from '../src/game/palette.ts';
-import { WATER_RAMP_DEPTHS_M, waterLuminanceAt } from '../src/game/water.ts';
+import { WATER_RAMP_DEPTHS_M, waterLuminanceAt, waterReachM } from '../src/game/water.ts';
 import {
   highShownGrey,
   highShownGreyInverse,
@@ -23,6 +24,7 @@ import {
   waterHueTexture,
   waterLightAt,
 } from '../src/game/waterMedium.ts';
+import { glslProgram, type GlslSampler } from './support/glslRun.ts';
 import { highDisplayLinear } from './support/highDisplay.ts';
 
 const decode = (byte: number): number => {
@@ -109,61 +111,46 @@ describe('the water’s hue at High (#1801)', () => {
   });
 });
 
-/**
- * `echoesWaterHue` as the composite runs it, off its own text: the GLSL's lines
- * turned to JavaScript over arrays, so what is held is the program and not a
- * copy of it. Its divisions are the only operators a vector takes there.
- */
-function drawnHue(terrain: TerrainPayload): (xM: number, zM: number) => number[] {
-  const body = /vec3 echoesWaterHue\([^)]*\) \{\n([\s\S]*?)\n\}/.exec(WATER_MEDIUM_GLSL)?.[1];
-  assert.ok(body, 'the medium lost echoesWaterHue');
-  const js = body
-    .replace(/\bvec[23] (\w+) =/g, 'let $1 =')
-    .replace(/return (\w+) \/ (.+);/g, 'return div( $1, $2 );')
-    .replace(/(\w+) \/ (\w+)/g, 'div( $1, $2 )');
-  type Value = number | number[];
-  const at = (v: Value, k: number): number => (typeof v === 'number' ? v : v[k % v.length]!);
-  const each = (v: number[], f: (c: number, k: number) => number) => v.map(f);
+/** The map's hue texture as the composite samples it: filtered and clamped, as `waterHueTexture` sets it. */
+function hueMap(terrain: TerrainPayload): GlslSampler {
   const data = waterHueTexture(terrain).image.data as Uint8Array;
-  const { cols, rows, cellM } = terrain;
+  const { cols, rows } = terrain;
   const texelAt = (i: number, j: number, k: number) =>
     decode(
       data[
         (Math.min(rows - 1, Math.max(0, j)) * cols + Math.min(cols - 1, Math.max(0, i))) * 4 + k
       ]!
     );
-  const scope = {
-    vec2: (...v: number[]) => v,
-    vec3: (...v: number[]) => v,
-    div: (a: number[], b: Value) => each(a, (c, k) => c / at(b, k)),
-    clamp: (v: number[], lo: Value, hi: Value) =>
-      each(v, (c, k) => Math.min(at(hi, k), Math.max(at(lo, k), c))),
-    distance: (a: number[], b: number[]) => Math.hypot(...each(a, (c, k) => c - b[k]!)),
-    smoothstep: (lo: number, hi: number, v: number) => {
-      const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
-      return t * t * (3 - 2 * t);
-    },
-    mix: (a: number[], b: number[], t: number) => each(a, (c, k) => c + (b[k]! - c) * t),
-    dot: (a: number[], b: number[]) => a.reduce((sum, c, k) => sum + c * b[k]!, 0),
-    max: Math.max,
-    // Filtered and clamped, as `waterHueTexture` sets the sampler.
-    texture2D: (_: null, uv: number[]) => {
-      const x = uv[0]! * cols - 0.5;
-      const y = uv[1]! * rows - 0.5;
-      const [i, j] = [Math.floor(x), Math.floor(y)];
-      const [fx, fy] = [x - i, y - j];
-      const rgb = [0, 1, 2].map(
-        (k) =>
-          (texelAt(i, j, k) * (1 - fx) + texelAt(i + 1, j, k) * fx) * (1 - fy) +
-          (texelAt(i, j + 1, k) * (1 - fx) + texelAt(i + 1, j + 1, k) * fx) * fy
-      );
-      return Object.assign(rgb, { rgb });
-    },
-    tWaterHue: null,
-    uWaterMapM: [cols * cellM, rows * cellM],
+  return (uv) => {
+    const x = uv[0]! * cols - 0.5;
+    const y = uv[1]! * rows - 0.5;
+    const [i, j] = [Math.floor(x), Math.floor(y)];
+    const [fx, fy] = [x - i, y - j];
+    const rgb = [0, 1, 2].map(
+      (k) =>
+        (texelAt(i, j, k) * (1 - fx) + texelAt(i + 1, j, k) * fx) * (1 - fy) +
+        (texelAt(i, j + 1, k) * (1 - fx) + texelAt(i + 1, j + 1, k) * fx) * fy
+    );
+    return [...rgb, 1];
   };
-  const run = new Function(...Object.keys(scope), 'xz', js) as (...args: unknown[]) => number[];
-  return (xM, zM) => run(...Object.values(scope), [xM, zM]);
+}
+const mapM = ({ cols, rows, cellM }: TerrainPayload): number[] => [cols * cellM, rows * cellM];
+
+/** A biome's water as the composite wears it: its token at unit luminance. */
+const water = (biome: Biome): number[] => {
+  const token = linear(WATER_HUE[biome]);
+  return token.map((c) => c / luminance(token));
+};
+const apart = (a: readonly number[], b: readonly number[]): number =>
+  Math.max(...a.map((c, k) => Math.abs(c - b[k]!)));
+
+/** `echoesWaterHue` as the composite runs it, off its own text (support/glslRun.ts). */
+function drawnHue(terrain: TerrainPayload): (xM: number, zM: number) => number[] {
+  const { call } = glslProgram(WATER_MEDIUM_GLSL)({
+    tWaterHue: hueMap(terrain),
+    uWaterMapM: mapM(terrain),
+  });
+  return (xM, zM) => call.echoesWaterHue!([xM, zM]) as number[];
 }
 
 describe('the water’s hue past the map’s edge at High (#2267)', () => {
@@ -186,13 +173,6 @@ describe('the water’s hue past the map’s edge at High (#2267)', () => {
   const sizeM = 4 * cellM;
   const { EDGE_M } = HIGH_GRAPHICS.WATER;
   const drawn = drawnHue(terrain);
-  /** A biome's water as the composite wears it: its token at unit luminance. */
-  const water = (biome: Biome) => {
-    const token = linear(WATER_HUE[biome]);
-    return token.map((c) => c / luminance(token));
-  };
-  const apart = (a: readonly number[], b: readonly number[]) =>
-    Math.max(...a.map((c, k) => Math.abs(c - b[k]!)));
   /** Points round the map `pastM` out from it: off each edge every 50 m, and off each corner. */
   const round = (pastM: number): [number, number][] => {
     const at: [number, number][] = [];
@@ -236,6 +216,191 @@ describe('the water’s hue past the map’s edge at High (#2267)', () => {
         assert.ok(last - off < (1.6 * 10 * apart(edge, open)) / EDGE_M + 1e-9, 'a step');
         last = off;
       }
+    }
+  });
+});
+
+/**
+ * The hue the High composite gives the water a pixel looks into, by its own
+ * text and off its own frame. The pixel is the middle of a view down the
+ * line `ray`, which ends on ground `groundM` along it, or on none. `column`
+ * is what the water over a floor leaves of its light (water.ts).
+ */
+function seenHue(terrain: TerrainPayload, reachM: number) {
+  const { fragmentShader } = (new HighFrame() as unknown as { material: ShaderMaterial }).material;
+  const program = glslProgram(fragmentShader.slice(0, fragmentShader.indexOf('void main() {')));
+  const tWaterHue = hueMap(terrain);
+  const camera = new PerspectiveCamera(45, 16 / 9, 1, 60_000);
+  return (eye: Vector3, ray: Vector3, groundM?: number, column = 1): number[] => {
+    camera.position.copy(eye);
+    camera.lookAt(eye.clone().add(ray));
+    camera.updateMatrixWorld();
+    const unproject = camera.matrixWorld.clone().multiply(camera.projectionMatrixInverse);
+    const ground = eye.clone().addScaledVector(ray, groundM ?? 0);
+    // The world pass leaves in alpha what of a pixel's own light is left.
+    const left = groundM === undefined ? 0 : column * Math.exp(-((groundM / reachM) ** 2));
+    const { call, out } = program({
+      tWorld: () => [0, 0, 0, left],
+      tDepth: () => [groundM === undefined ? 1 : ground.project(camera).z * 0.5 + 0.5, 0, 0, 1],
+      tScatter: () => [0, 0, 0, 1],
+      tOcclusion: () => [1, 1, 1, 1],
+      uOcclusionTexel: [0, 0],
+      uInvViewProj: unproject.elements,
+      uEye: eye.toArray(),
+      uFocusDepthM: 600,
+      uReachM: reachM,
+      vUv: [0.5, 0.5],
+      vFarPoint: new Vector4(0, 0, 1, 1).applyMatrix4(unproject).toArray(),
+      tWaterHue,
+      uWaterMapM: mapM(terrain),
+    });
+    call.echoesHighLight!();
+    const medium = out().medium as number[];
+    return medium.map((c) => c / luminance(medium));
+  };
+}
+
+describe('the water behind the map at High (#2361)', () => {
+  const { FAR_LOST, HUE_REACH, MURK_DEPTH_M, MURK_RISE } = HIGH_GRAPHICS.WATER;
+  const open = water(Biome.OpenWater);
+  /** The least the water reaches, as it does close in. */
+  const reachM = waterReachM(0);
+  const cellM = 250;
+  const land = (side: number, biomeAt: (i: number, j: number) => Biome): TerrainPayload => ({
+    cols: side,
+    rows: side,
+    cellM,
+    biomes: Array.from({ length: side * side }, (_, n) => biomeAt(n % side, Math.floor(n / side))),
+    floor: new Array<number>(side * side).fill(1000),
+    ceiling: new Array<number>(side * side).fill(0),
+  });
+  /** Ten kilometres square: every biome on it, in blocks of a kilometre, or two and their coast. */
+  const cells = 40;
+  const sizeM = cells * cellM;
+  const patched = land(cells, (i, j) => BIOMES[((i >> 2) + 3 * (j >> 2)) % BIOMES.length]!);
+  const kelpBed = land(cells, () => Biome.KelpForest);
+  const coast = land(cells, (i) => (i < cells / 2 ? Biome.KelpForest : Biome.ThermalVein));
+  /** The world height of a depth in metres. */
+  const up = (depthM: number) => -depthM * DEPTH_VISUAL_M_PER_M;
+  /** A sight line toward `turnDeg`, rising by `rise`, the sine of its angle off level. */
+  const line = (turnDeg: number, rise: number): Vector3 => {
+    const flat = Math.sqrt(1 - rise * rise);
+    const turn = (turnDeg * Math.PI) / 180;
+    return new Vector3(flat * Math.cos(turn), rise, flat * Math.sin(turn));
+  };
+  const turns = Array.from({ length: 12 }, (_, k) => k * 30);
+
+  it('is open water’s over the horizon and under the near edge, whatever the line passes', () => {
+    // art-direction.md, "The water is a medium": "The water behind the map,
+    // over the horizon and under the near edge, is open water too, in its hue."
+    // From close in, and from the 1,000 m a low camera is flown at.
+    for (const [seen, heightM] of [
+      [seenHue(patched, reachM), 0],
+      [seenHue(patched, reachM), 40],
+      [seenHue(patched, waterReachM(1000)), 200],
+      [seenHue(patched, waterReachM(1000)), 900],
+    ] as const) {
+      for (const [x, z] of [
+        [sizeM / 2, sizeM / 2],
+        [0, sizeM / 2],
+        [-1500, sizeM / 2],
+        [sizeM + 1500, -1500],
+      ] as const) {
+        const eye = new Vector3(x, heightM, z);
+        for (const turn of turns) {
+          for (const rise of [-0.9, -0.5, -0.1, -0.001, 0, 0.001, 0.1, 0.5, 0.9]) {
+            const got = seen(eye, line(turn, rise));
+            const from = `from ${x}, ${heightM}, ${z} at ${turn}°, rising ${rise}`;
+            assert.ok(apart(got, open) < 1e-3, `${from}: ${got}`);
+          }
+        }
+      }
+    }
+  });
+
+  it('is what far ground melts into, and nearer ground keeps its biome’s own', () => {
+    // "Far ground eases to that hue as the swim takes the last fifth of its
+    // own light, so it melts into the water it stands against."
+    assert.equal((1 - FAR_LOST).toFixed(6), (1 / 5).toFixed(6));
+    const seen = seenHue(patched, reachM);
+    const drawn = drawnHue(patched);
+    /** How far along a line the swim has taken `share` of the ground's light. */
+    const swum = (share: number) => reachM * Math.sqrt(-Math.log(1 - share));
+    const eye = new Vector3(sizeM / 2, 100, sizeM / 2);
+    let turned = 0;
+    for (const turn of turns) {
+      const ray = line(turn, -0.05);
+      const own = (groundM: number) => {
+        const alongM = Math.min(eye.y / 0.05 + HUE_REACH * reachM, groundM);
+        return drawn(eye.x + ray.x * alongM, eye.z + ray.z * alongM);
+      };
+      for (const share of [0.3, 0.6, FAR_LOST - 1e-6]) {
+        const groundM = swum(share);
+        assert.ok(apart(seen(eye, ray, groundM), own(groundM)) < 1e-3, `${turn}°, ${share} lost`);
+      }
+      const farM = swum(1 - 1e-6);
+      const [far, over] = [seen(eye, ray, farM), seen(eye, ray)];
+      assert.ok(apart(far, over) < 1e-3, `at ${turn}° the ground's ${far} under ${over}`);
+      assert.ok(apart(far, open) < 1e-3, `at ${turn}° far ground wears ${far}`);
+      turned = Math.max(turned, apart(own(farM), open));
+    }
+    assert.ok(turned > 0.5, 'some of that far ground is a biome’s of another hue');
+    // The ease has no step in it, and does not turn back.
+    const bed = seenHue(kelpBed, reachM);
+    const gap = apart(water(Biome.KelpForest), open);
+    let last = gap;
+    for (let share = FAR_LOST; share < 1; share += 0.01) {
+      const off = apart(bed(eye, line(20, -0.05), swum(share)), open);
+      assert.ok(off <= last + 1e-6 && last - off < gap / 10, `a step at ${share.toFixed(2)} lost`);
+      last = off;
+    }
+    // What the column over a floor takes is no swim: the composite gives it
+    // back "in its biome's hue" ("The crater from above").
+    const floor = bed(eye, line(20, -0.9), swum(0.3), 0.05);
+    assert.ok(apart(floor, water(Biome.KelpForest)) < 1e-3, `a floor under the column: ${floor}`);
+  });
+
+  it('is the map’s water level with an eye in it, and open water’s 14.5 degrees off level', () => {
+    // "Level with it the water behind wears the mean hue of the biomes along
+    // the line, and by 14.5 degrees above or below it is open water's."
+    assert.equal(((Math.asin(MURK_RISE) * 180) / Math.PI).toFixed(1), '14.5');
+    const kelp = water(Biome.KelpForest);
+    const seen = seenHue(kelpBed, reachM);
+    const gap = apart(kelp, open);
+    /** One row of a 1,080 pixel frame, 45 degrees tall, at its middle. */
+    const row = (2 * Math.tan(Math.PI / 8)) / 1080;
+    for (const depthM of [MURK_DEPTH_M, 700]) {
+      const eye = new Vector3(sizeM / 2, up(depthM), sizeM / 2);
+      assert.ok(apart(seen(eye, line(20, 0)), kelp) < 1e-3, `${depthM} m down, level`);
+      for (const way of [-1, 1]) {
+        let last = gap;
+        for (let rise = 0; rise < MURK_RISE; rise += row) {
+          const off = apart(seen(eye, line(20, way * rise)), open);
+          assert.ok(off <= last + 1e-6, `${depthM} m down it turns back at ${way * rise}`);
+          assert.ok(last - off < gap / 100, `${depthM} m down, a line at ${way * rise}`);
+          last = off;
+        }
+        assert.ok(apart(seen(eye, line(20, way * MURK_RISE)), open) < 1e-3, `${depthM} m down`);
+      }
+    }
+    // Of a line over two biomes it is their mean, by the light the water adds
+    // along it: a quarter of that comes from past 1.18 of a reach.
+    const eye = new Vector3(sizeM / 2 - 1.18 * reachM, up(700), sizeM / 2);
+    const two = seenHue(coast, reachM)(eye, line(0, 0));
+    const vent = water(Biome.ThermalVein);
+    const mean = kelp.map((c, k) => 0.75 * c + 0.25 * vent[k]!);
+    assert.ok(apart(two, mean) < 0.05 * apart(kelp, vent), `${two} for ${mean}`);
+  });
+
+  it('comes to that with the dive, and not at the surface', () => {
+    const kelp = water(Biome.KelpForest);
+    const seen = seenHue(kelpBed, reachM);
+    let last = 0;
+    for (let depthM = 0; depthM <= MURK_DEPTH_M; depthM += 5) {
+      const off = apart(seen(new Vector3(sizeM / 2, up(depthM), sizeM / 2), line(20, 0)), open);
+      if (depthM === 0) assert.ok(off < 1e-3, 'at the surface it is open water’s');
+      assert.ok(off >= last - 1e-6 && off - last < apart(kelp, open) / 10, `a step at ${depthM} m`);
+      last = off;
     }
   });
 });

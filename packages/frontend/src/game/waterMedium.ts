@@ -12,7 +12,9 @@
  *    (docs/style-neon-noir.md "World light", the water hues). Hue is biome and
  *    biome is propagation factor, so water in its biome's hue tells the player
  *    what the ground under it does. Past the map's edge there is no biome to
- *    tell, so the hue eases out to open water's (#2267).
+ *    tell, so the hue eases out to open water's (#2267), and the water behind
+ *    the map's ground is open water's, but for the murk round an eye that is
+ *    in the water itself (#2361).
  * 2. **The brightness**, the Low ramp's own, carried through the grade and
  *    the tone curve: the composite adds the water's light before both, so
  *    each stop is the scene-referred level the two bring back to the stop's
@@ -122,15 +124,35 @@ export function waterLightAt(depthM: number): number {
 }
 
 /**
+ * How many points of a sight line the murk round the eye is read at, each for
+ * an equal share of the light the water adds along it. Read at one, a biome
+ * across the line stood up from the horizon as a block.
+ */
+const MURK_POINTS = 8;
+
+/**
  * The medium as the composite reads it: the water's light at a depth, and
- * the hue of the biome under a plan position, at unit luminance.
+ * two hues at unit luminance, the water's over a plan position and the
+ * water's behind the map's ground.
  *
  * A sight line runs far past the map, and the edge's cells held out there
- * drew their hues as stripes to the end of the water. So the hue is the
- * map's nearest, eased to open water's over `EDGE_M` past the edge.
+ * drew their hues as stripes to the end of the water. So `echoesWaterHue` is
+ * the map's nearest, eased to open water's over `EDGE_M` past the edge.
+ *
+ * `echoesHueBehind` is what a line that ends in no ground wears. From over
+ * the water such a line passes above the map or beneath it, so its hue is
+ * open water's: read off the map a set way along, it hung the map's colours
+ * over the horizon and under the near edge (#2361). An eye in the water does
+ * look through the map's, level with itself, and there the hue is the mean
+ * along the line. That murk ends at a set angle, not where the line leaves
+ * the water: the column is drawn at 0.22 of its depth, so a line a degree or
+ * two off level is soon out of it, and the turn would be a line on the
+ * horizon, as it was in the backdrop's ramp (water.ts `BACKDROP_SPAN_M`).
  */
 export const WATER_MEDIUM_GLSL = (() => {
+  const { EDGE_M, MURK_DEPTH_M, MURK_RISE } = HIGH_GRAPHICS.WATER;
   const open = new Color(WATER_HUE[Biome.OpenWater]);
+  const openY = 0.2126 * open.r + 0.7152 * open.g + 0.0722 * open.b;
   const last = WATER_LIGHT_STOPS[WATER_LIGHT_STOPS.length - 1]!;
   const lines = [
     'uniform sampler2D tWaterHue;',
@@ -149,14 +171,26 @@ export const WATER_MEDIUM_GLSL = (() => {
   lines.push(
     '  return light;',
     '}',
-    // The token's chromaticity alone: its brightness is the ramp's to say.
+    // The token's chromaticity alone: its brightness is the ramp's to say. The
+    // map's one level is asked for by name, so that a branch can skip the read.
     'vec3 echoesWaterHue( const in vec2 xz ) {',
     '  vec2 onMap = clamp( xz, vec2( 0.0, 0.0 ), uWaterMapM );',
-    '  vec3 hue = texture2D( tWaterHue, onMap / uWaterMapM ).rgb;',
-    `  hue = mix( hue, vec3( ${glsl(open.r)}, ${glsl(open.g)}, ${glsl(open.b)} ), smoothstep( 0.0, ${glsl(HIGH_GRAPHICS.WATER.EDGE_M)}, distance( xz, onMap ) ) );`,
+    '  vec3 hue = textureLod( tWaterHue, onMap / uWaterMapM, 0.0 ).rgb;',
+    `  hue = mix( hue, vec3( ${glsl(open.r)}, ${glsl(open.g)}, ${glsl(open.b)} ), smoothstep( 0.0, ${glsl(EDGE_M)}, distance( xz, onMap ) ) );`,
     '  return hue / max( 1e-4, dot( hue, vec3( 0.2126, 0.7152, 0.0722 ) ) );',
-    '}'
+    '}',
+    'vec3 echoesHueBehind( const in vec2 eyeM, const in float eyeDepthM, const in vec3 ray, const in float reachM ) {',
+    `  vec3 open = vec3( ${glsl(open.r / openY)}, ${glsl(open.g / openY)}, ${glsl(open.b / openY)} );`,
+    `  float murk = smoothstep( 0.0, ${glsl(MURK_DEPTH_M)}, eyeDepthM ) * ( 1.0 - smoothstep( 0.0, ${glsl(MURK_RISE)}, abs( ray.y ) ) );`,
+    '  if ( murk <= 0.0 ) return open;',
+    '  vec3 hue = vec3( 0.0 );'
   );
+  for (let i = 0; i < MURK_POINTS; i++) {
+    // The water adds 1 - exp( -d² ) of its light within d reaches (the fog's law).
+    const reaches = Math.sqrt(-Math.log(1 - (i + 0.5) / MURK_POINTS));
+    lines.push(`  hue += echoesWaterHue( eyeM + ray.xz * ( ${glsl(reaches)} * reachM ) );`);
+  }
+  lines.push(`  return mix( open, hue / ${glsl(MURK_POINTS)}, murk );`, '}');
   return lines.join('\n');
 })();
 

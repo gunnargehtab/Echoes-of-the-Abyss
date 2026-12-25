@@ -125,23 +125,35 @@ const COMPOSITE_FRAGMENT = [
   '  depth = texture2D( tDepth, vUv ).r;',
   // The water a pixel looks into: where there is ground, the water the ground
   // stands in, and where there is none, the Low backdrop's reading of the ray
-  // from the focus (water.ts `WaterBackdrop`). Its hue is the biome's under
-  // the water the light comes from, which is the water along the ray: most of
-  // a reach in from where the ray enters, or the ground itself where the ray
-  // ends sooner. Far ground and the open water over it then wear one hue.
+  // from the focus (water.ts `WaterBackdrop`).
   '  vec4 at = uInvViewProj * vec4( vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );',
   '  vec3 ground = at.xyz / at.w;',
   '  vec3 ray = normalize( vFarPoint.xyz / vFarPoint.w - uEye );',
   `  float openDepthM = uFocusDepthM - ray.y * ${glsl(BACKDROP_SPAN_M)};`,
   '  bool solid = depth < 1.0;',
   '  float depthM = solid ? echoesWaterDepthM( ground.y ) : openDepthM;',
-  '  float entry = uEye.y > 0.0 && ray.y < -1e-4 ? uEye.y / - ray.y : 0.0;',
-  `  float along = entry + ${glsl(HIGH_GRAPHICS.WATER.HUE_REACH)} * uReachM;`,
-  '  if ( solid ) along = min( along, distance( ground, uEye ) );',
-  '  vec2 under = uEye.xz + ray.xz * along;',
-  // The ramp's brightness in the biome's hue, by what the pixel's own light
-  // lost to the swim; then what the world's own sources scatter in it.
-  '  vec3 water = echoesWaterHue( under ) * echoesWaterLight( depthM );',
+  // Its hue over ground is the biome's under the water the light comes from,
+  // which is the water along the ray: most of a reach in from where the ray
+  // enters, or the ground itself where the ray ends sooner. Behind the ground
+  // it is `echoesHueBehind`'s, and ground whose own light the swim has all but
+  // taken eases to that, so the two meet in one hue (#2361). What the swim
+  // took is read off the fog's own depth, one over `at.w`, and not off alpha,
+  // which the column over a floor lowers too (water.ts `waterColumnDensity`).
+  '  vec3 hue = vec3( 0.0 );',
+  '  float behind = 1.0;',
+  '  if ( solid ) {',
+  '    float entry = uEye.y > 0.0 && ray.y < -1e-4 ? uEye.y / - ray.y : 0.0;',
+  `    float along = min( entry + ${glsl(HIGH_GRAPHICS.WATER.HUE_REACH)} * uReachM, distance( ground, uEye ) );`,
+  '    hue = echoesWaterHue( uEye.xz + ray.xz * along );',
+  '    float swum = uReachM > 0.0 ? 1.0 / ( at.w * uReachM ) : 0.0;',
+  `    behind = smoothstep( ${glsl(HIGH_GRAPHICS.WATER.FAR_LOST)}, 1.0, 1.0 - exp( - swum * swum ) );`,
+  '  }',
+  '  if ( behind > 0.0 ) {',
+  '    hue = mix( hue, echoesHueBehind( uEye.xz, echoesWaterDepthM( uEye.y ), ray, uReachM ), behind );',
+  '  }',
+  // The ramp's brightness in that hue, by what the pixel's own light lost to
+  // the swim; then what the world's own sources scatter in it.
+  '  vec3 water = hue * echoesWaterLight( depthM );',
   // The world's own light, less what the ground round it hides of the water
   // above: four reads of the half-size pass average its per-pixel turn.
   '  float open = 0.25 * (',
