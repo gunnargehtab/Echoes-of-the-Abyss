@@ -94,29 +94,29 @@ palest fill; rims and cliff shadows darken only ([art-direction.md](art-directio
 
 ### The props (the seabed's furniture)
 
-The twenty-four environment models of [asset-prompts-3d.md](asset-prompts-3d.md) Block 4, and
+The twenty-nine environment models of [asset-prompts-3d.md](asset-prompts-3d.md) Block 4, and
 the arch study's landmark in its Block 4b, take their base colours from this table. Each token is named for the glTF material that carries
 it, hyphenated. `basalt` and `coral_stone` each carry two values, so their tokens take a
 suffix saying which. Metalness is 0 on every one; roughness is the material's own:
 
 | Token | Hex | Roughness | Material | Props |
 | --- | --- | --- | --- | --- |
-| `stone-dark` | `#15181B` | 1 | `stone_dark` | Both crags, coral growth, ruin block, dome shard, nodule bed's lumps, transit arch's masonry, rim crab's legs, the three swimmers' fins and eyes, the rim ray's lobes, tail and eyes, the drift jelly's manubrium, oral lobes and photophore seats, the comb jelly's comb rows and mouth |
+| `stone-dark` | `#15181B` | 1 | `stone_dark` | Both crags, coral growth, ruin block, dome shard, nodule bed's lumps, transit arch's masonry, rim crab's legs, the three swimmers' fins and eyes, the rim ray's lobes, tail and eyes, the drift jelly's manubrium, oral lobes and photophore seats, the comb jelly's comb rows and mouth, chitin growth's stock and knuckles |
 | `stone-silt` | `#17150F` | 1 | `stone_silt` | Open boulder |
-| `silt-drift` | `#211E15` | 1 | `silt_drift` | Nodule bed's drift, transit arch's sediment |
-| `structure-rib` | `#160F0C` | 0.9 | `structure_rib` | Transit arch's exposed ribs and hung fittings |
+| `silt-drift` | `#211E15` | 1 | `silt_drift` | Nodule bed's drift, transit arch's sediment, wreck hauler's silt and growth, dead pipeline's silt, mining rig's spoil |
+| `structure-rib` | `#160F0C` | 0.9 | `structure_rib` | Transit arch's exposed ribs and hung fittings, wreck hauler's hull, dead pipeline's pipe and saddles, mining rig's deck, legs and derrick |
 | `basalt-trench` | `#14171A` | 0.96 | `basalt` | Trench slab, trench spire |
 | `basalt-vent` | `#121517` | 0.96 | `basalt` | Vent chimney, vent basalt |
-| `abyss-stone` | `#10161D` | 0.96 | `abyss_stone` | Resonance crystal, resonance pylon |
+| `abyss-stone` | `#10161D` | 0.96 | `abyss_stone` | Resonance crystal, resonance pylon, crystal shrine |
 | `coral-stone-ruin` | `#3A2B24` | 0.95 | `coral_stone` | Coral growth, ruin block, dome shard |
 | `coral-stone-living` | `#171D19` | 1 | `coral_stone` | Coral tower |
 | `kelp` | `#2A2916` | 0.96 | `kelp` | Kelp cluster, kelp stand (two-sided) |
-| `carapace` | `#2F1F1C` | 0.9 | `carapace` | Rim crab's shell, claws and eyestalks |
+| `carapace` | `#2F1F1C` | 0.9 | `carapace` | Rim crab's shell, claws and eyestalks, chitin growth's plates |
 | `fish-flank` | `#212A2B` | 0.8 | `fish_flank` | Shoal fry, outer fish, deep fish and rim ray: the body, and the deep fish's photophore seats; the drift jelly's bell; the comb jelly's skin; the rim manta's back, lobes, tail, fins, eyes and every mark on its belly |
 | `fish-belly` | `#555E61` | 0.8 | `fish_belly` | Rim manta's underside skin |
 | `ember-base` | `#0B0806` | 1 | `ember` | Vent chimney, under `vent-ember` |
 | `biolight-base` | `#0B1D19` | 1 | `biolight` | Kelp cluster, kelp stand, coral growth, under `flora-biolight` |
-| `violet-seam-base` | `#06050A` | 0.9 | `violet_seam` | Resonance crystal, under `crystal-seam` |
+| `violet-seam-base` | `#06050A` | 0.9 | `violet_seam` | Resonance crystal and crystal shrine, under `crystal-seam` |
 | `ore-trace-base` | `#0B0805` | 1 | `ore_trace` | Nodule bed's glint facets, under `ore-trace` |
 | `civic-lamp-base` | `#0D0907` | 1 | `civic_lamp` | Transit arch's lamp glass, under `civic-lamp` |
 
@@ -132,7 +132,9 @@ Five rules ride with the table:
   `coral-stone-ruin`, `coral-stone-living`, `kelp`, `stone-silt` and `silt-drift` carry a
   warm or green cast on purpose. They are growth and sediment, not bare rock. Coral stands
   where coral grows (Coral Ruins, Kelp Forest), kelp in the Kelp Forest and silt in Open
-  Water and under a nodule bed's lumps wherever a resource field is, so each cast belongs
+  Water, under a nodule bed's lumps wherever a resource field is, and against the three
+  dead works (#2371) wherever one lies, as the wreck's and the pipeline's drifts, the
+  growth on the wreck's edges and the rig's spoil, so each cast belongs
   to the ground it stands on (`ENVIRONMENT_PROPS`,
   `packages/frontend/src/game/environment.ts`). `silt-drift` is the one sediment paler
   than every stone: 1.73× `stone-silt`'s linear luminance (0.0131 against 0.0075), so
@@ -144,7 +146,9 @@ Five rules ride with the table:
 - **A rib is neither stone nor growth.** `structure-rib` is the built substrate that missing
   cladding exposes on the transit arch, warm with two centuries of water. At 0.0054 it sits
   at 0.61 of `stone-dark`, so the ribs read darker than the masonry they carry. On the arch
-  the ceiling rule puts the masonry at 0.68 of its sediment and the ribs at 0.41.
+  the ceiling rule puts the masonry at 0.68 of its sediment and the ribs at 0.41. The three
+  dead works (#2371) wear it whole under `silt-drift`, hull, pipe and lattice, so each sits
+  at that 0.41 of its own silt: dark work, paler ground.
 - **A body is neither, and is its own colour.** `carapace`, `fish-flank` and `fish-belly`
   are the eight public decorative bodies' (#1711, #1777, #1837, #1867, #1858,
   [asset-prompts-3d.md](asset-prompts-3d.md) Block 4's variant): the carapace a dark russet at sRGB hue 9°, redder than `coral-stone-ruin`; the
@@ -176,7 +180,9 @@ Five rules ride with the table:
   darker against their own body than any other body's second material. The gill slits, the blotches and the mouth on that belly are geometry in
   `fish-flank`, so they read at the back's level on the pale skin. Intake fences no base
   colour, only emissive, triangles, the count of materials and their vertex attributes, so
-  nothing but this rule holds a token's lightness.
+  nothing but this rule holds a token's lightness. One prop that is no body wears
+  `carapace` too: the chitin growth's plates (#2371), over a `stone-dark` stock at the
+  crab's 0.53, chitin being what the token was mixed for.
 - **A lamp's base is near-black.** The five `-base` tokens sit under the
   [World light](#world-light--the-terrain-carve-outs) families. The emissive is what reads,
   and the base does not compete with it.

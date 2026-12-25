@@ -2015,7 +2015,8 @@ one, one navy at a time, each under a `hull-reviewer` pass of its own; the table
 moved no GLB.
 
 The environment props (Block 4) carry no rule: "nothing manufactured" is the whole of their
-law, a crag's drum is a table under its export's own jittered vertices, and a chord is a
+law but for the dead-works variant's three, `env-wreck-hauler`, `env-dead-pipeline` and
+`env-mining-rig`, which are manufactured, dead, and under no navy's table; a crag's drum is a table under its export's own jittered vertices, and a chord is a
 gauge. The measure reads the fifteen and judges none.
 
 ## Block 3 — UNIT (one per generation)
@@ -3924,7 +3925,8 @@ ENV STYLE's "nothing manufactured, no machinery" refuses: the wreck, the dead pi
 and the abandoned rig. It covers those three slugs and nothing else, and the rest of
 ENV STYLE binds them as it binds a crag. The other two things that section names, the
 chitin growth and the crystal shrine, need no variant: one is grown and the other is
-stone and crystal, so both stand under ENV STYLE as it is written.
+stone and crystal in a ruined form, two of its seven stones down, so both stand under
+ENV STYLE's "natural or ruined form".
 
 The prop table — one row per asset, with the numbers intake and the registry check.
 `Footprint` is the canonical scale hull-intake sizes against (`--footprint-m`) and the
@@ -4417,16 +4419,17 @@ stopped, wherever it stopped. A surface ship and no submarine, 88 m as she was d
 box of a hull 15 m in beam, and 0.911 of that in the file, where her two pieces
 together span the 80 m. Two unequal sections lie apart on two headings. The after
 third sits upright, listing to port and down by the stern, its break a dark mouth into
-the hold, with a two-tier deckhouse whose roof is torn, the stump of a funnel, a hatch
-coaming and one cover askew. The forward half lies on her starboard side with her deck
-to the camera's side, built as frames and then plate: eight web frames, two holds open
+the hold, with a two-tier deckhouse under one sloped roof, the stump of a funnel, a
+hatch coaming and one cover askew. The forward half lies on her starboard side with her
+deck to the file's +z, built as frames and then plate: eight web frames, two holds open
 where their hatches were, and four bays of her uppermost side gone, so the frames and
 two stringers show through from above. Three plates and two lengths of frame lie on the
-floor between them. Silt is drifted against one side of both sections, in the break and
-at the stem, and thirteen crusts of growth sit on her upper edges, in the silt's own
-token since the cap is two materials. No propeller, rudder, lamp or marking.
+floor between them. Silt is drifted along the +z side of both sections, each drift
+turned to its section's heading, in the break, and heaped under the stem, and thirteen
+crusts of growth sit on her upper edges, in the silt's own token since the cap is two
+materials. No propeller, rudder, lamp or marking.
 `structure_rib` on the ship, `silt_drift` on the silt and the growth; 1,398 triangles;
-14 m tall (13.66) by 80 by 36.8 m. Intake takes `--footprint-m 80 --max-tris 2400` for
+14 m tall (13.65) by 80 by 37.1 m. Intake takes `--footprint-m 80 --max-tris 2400` for
 this row, over its default of 800, and no `--world-light`. Authored in
 `tools/hull-models/props/wreck-hauler.mjs`.
 
@@ -4444,47 +4447,55 @@ flanges and saddles, `silt_drift` on the silt; 660 triangles; 6 m tall (5.88) by
 `--world-light`. Authored in `tools/hull-models/props/dead-pipeline.mjs`.
 
 `env-mining-rig` is an abandoned drill rig, and the one tall thing of the three. A deck
-20 m square on four legs has turned 10° about the line through two of its feet: one leg
-is punched through the floor with three slabs of floor thrown up against it, and the
-leg opposite hangs clear of the floor with its pad. On the deck a winch house with its
-roof stove in, a mud tank and the stub of a crane's pedestal. Over it a lattice derrick
-of four posts, girts and three-sided diagonals, canted a further 6° on its own base,
-six of its diagonals gone, under a crown block with a drill string parted over the
-deck. Under it a spoil heap with two lower lobes, which is what makes the footprint. It
-carries no navy's palette, grammar or markings, whoever built it, and no lamp, mast or
-housing for one. `structure_rib` on the rig, `silt_drift` on the spoil; 873 triangles;
-44 m tall (44.46) by 34.8 by 36 m. Intake takes `--footprint-m 36 --max-tris 2000` for
-this row, and no `--world-light`. Authored in `tools/hull-models/props/mining-rig.mjs`.
+20 m square on four legs has turned 10° about the line through two of its feet. One leg
+is punched through the floor: the deck's corner over it is torn off and lies at its
+foot, the leg stands up through the gap, and three slabs of floor are thrown up against
+it. The leg opposite ends in its pad, clear of the floor. On the deck a winch house
+under one sloped roof, a mud tank and the stub of a crane's pedestal. Over it a lattice
+derrick of four posts, girts and three-sided diagonals, canted a further 6° on its own
+base, six of its diagonals gone, under a crown block with a drill string parted over
+the deck. Under it a spoil heap with two lower lobes, which is what makes the
+footprint. It carries no navy's palette, grammar or markings, whoever built it, and no
+lamp, mast or housing for one. `structure_rib` on the rig, `silt_drift` on the spoil;
+900 triangles; 44 m tall (44.46) by 34.8 by 36 m. Intake takes `--footprint-m 36
+--max-tris 2000` for this row, and no `--world-light`. Authored in
+`tools/hull-models/props/mining-rig.mjs`.
 
 `env-chitin-growth` is living armour that kept growing after nobody needed it. A
 seven-sided stock leans 15° off plumb and ends on a flat; up it, in one helix of three
-turns, stand nineteen plates, each a fan ribbed like a scallop's valve with four ribs
-and a scalloped rim, each lapping the one before. A grown thing and not a made one:
-every plate's length, bearing, pitch and roll is drawn from the script's seeded stream,
-three plates are 1.45 times their place's length, and two places are bare. One shed
+turns, stand nineteen plates. A plate is the Directorate's own
+([factions.md](factions.md), "plates that lap ... its after corners drawn out to
+points"): a smooth shell arched across, with no rib and no scalloped rim, its two outer
+corners drawn out past the rim to points, standing over the root of the one before. What
+went wild is everything round the plate: every plate's length, bearing, pitch and roll
+is drawn from the script's seeded stream, three plates are 1.45 times their place's
+length, two places are bare, and no two plates are one size or one bearing. One shed
 plate lies face up on the floor, and three knuckles of the stock's stone sit at its
-foot. It is a thing the Directorate made that went wild and not a structure of theirs:
-nothing machined, nothing lapped to a pattern, nothing lit. It is not an animal of
-[bestiary.md](bestiary.md) §4 either: it is rooted, it has no head, limb, jaw, eye or
-tail, its plates are broader than they are long, and the whorl is a cone wider than it
-is tall, so nothing is coiled or raised to strike. `carapace` on the plates,
-`stone_dark` on the stock and knuckles; 843 triangles; 16 m tall (16.38) by 22 by
-19.6 m. Intake takes `--footprint-m 22 --max-tris 900` for this row, and no
-`--world-light`. Authored in `tools/hull-models/props/chitin-growth.mjs`.
+foot. It is no structure of theirs: no pale lip, no biolight, no limb, nothing
+regimented. It is not an animal of [bestiary.md](bestiary.md) §4 either: it is rooted,
+it has no head, limb, jaw, eye or tail, its plates are broader than they are long, and
+the whorl is wider than it is tall and ends on a flat stock, so nothing is coiled or
+raised to strike. `carapace` on the plates, `stone_dark` on the stock and knuckles; 664
+triangles; 16 m tall (16.24) by 21.5 by 22 m. Intake takes `--footprint-m 22 --max-tris
+900` for this row, and no `--world-light`. Authored in
+`tools/hull-models/props/chitin-growth.mjs`.
 
-`env-crystal-shrine` is a Knights' shrine, placed by hands and not grown. A plinth of
-two eight-sided courses with two steps up one side carries one cut crystal on its axis:
-a six-sided prism stood plumb under a six-faced point, every ring level and regular.
-Round it stand seven dressed five-sided shards, evenly spaced, each leaning 13° in
-toward the crystal with its head cut on a slant that faces it, each on a footing slab
-squared to the ring. Nothing is pushed or scattered: the spacing and the lean are
-exact, and only the shards' heights differ, by a set list. That is what tells it from
+`env-crystal-shrine` is a Knights' shrine that nobody tends any more, placed by hands
+and not grown. A plinth of two eight-sided courses with two steps up one side carries
+one cut crystal on its axis: a six-sided prism stood plumb under a six-faced point,
+every ring level and regular. Round it are seven places, evenly spaced, a footing slab
+squared to the ring at each. Five dressed five-sided shards still stand, each leaning
+13° in toward the crystal with its head cut on a slant that faces it. The second is a
+stump, and its length lies along the ring toward the third; the sixth stands to half
+its height, and its head lies in toward the crystal with its end up on the plinth.
+Nothing that stands is pushed or scattered: the spacing and the lean are exact, and
+only the heights differ, by a set list. That is what tells it from
 `env-resonance-crystal`, a cluster of tilted shards on a mound, and from
 `env-resonance-pylon`, one ridged shaft on a mound. It alone of the five carries light:
 `crystal-seam`, the resonance crystal's `violet_seam` to the digit, as three beads down
 every other arris of the centre crystal from over its belt to near its apex, and
 nowhere else, which the script asserts. `abyss_stone` on the stone and crystal,
-`violet_seam` on the seams; 436 triangles; 18 m tall (18.41) by 24 by 23.5 m. Intake
+`violet_seam` on the seams; 463 triangles; 18 m tall (18.41) by 24 by 23.5 m. Intake
 takes `--footprint-m 24 --max-tris 1100 --world-light crystal` for this row. Authored
 in `tools/hull-models/props/crystal-shrine.mjs`.
 
@@ -4691,8 +4702,10 @@ For environment props (Block 4):
 
 - Silhouette readable at RTS camera distance, from the 55° pitch — does the height
   column actually show?
-- Darker and quieter than any vessel — desaturated, no manufactured surfaces, nothing
-  that could be mistaken for a structure or a contact?
+- Darker and quieter than any vessel — desaturated, no manufactured surfaces but on the
+  dead-works variant's three (`env-wreck-hauler`, `env-dead-pipeline`, `env-mining-rig`),
+  and on those nothing that reads as live or owned — nothing that could be mistaken for
+  a structure or a contact?
 - Emissive only where the table licenses a world-light family, and dim within it?
 - At most two materials (three on `env-coral-growth` and `env-nodule-bed` alone, two
   stones under the licensed light), inside the row's triangle budget?
