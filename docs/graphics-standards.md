@@ -311,12 +311,13 @@ pass spreading light. Other passes may spread light there: world light in hues n
 owns, and an own lamp's only as far as its SIG says, as the halo does
 ([art-direction.md](art-direction.md#two-layers-two-laws), limits 3 and 5).
 
-**Two navies' lamps mirror nothing.** *The owner's calls of 24 December 2026
-([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323),
-[#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)), whose runs on the named GPU
-are owed.* A lamp is glass over its light. At a roughness of 0.4, flat glass mirrored the rig's rim light
-from low over the water, so a hull running silent showed white panels, a glow no SIG set. The glass of
-every lamp the Consortium and the Directorate have, on a hull or a structure, is at 0.9
+**Two navies' lamps mirror nothing.** *The owner's calls of 24 December 2026: the Consortium's
+([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)), whose built models match the
+trial on the named GPU, and the Directorate's
+([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)), whose run there is owed.* A
+lamp is glass over its light. At a roughness of 0.4, flat glass mirrored the rig's rim light from low over
+the water, so a hull running silent showed white panels, a glow no SIG set. The glass of every lamp the
+Consortium and the Directorate have, on a hull or a structure, is at 0.9
 ([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296),
 [The Directorate's](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
