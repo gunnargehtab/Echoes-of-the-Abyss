@@ -109,6 +109,137 @@ describe('the water’s hue at High (#1801)', () => {
   });
 });
 
+/**
+ * `echoesWaterHue` as the composite runs it, off its own text: the GLSL's lines
+ * turned to JavaScript over arrays, so what is held is the program and not a
+ * copy of it. Its divisions are the only operators a vector takes there.
+ */
+function drawnHue(terrain: TerrainPayload): (xM: number, zM: number) => number[] {
+  const body = /vec3 echoesWaterHue\([^)]*\) \{\n([\s\S]*?)\n\}/.exec(WATER_MEDIUM_GLSL)?.[1];
+  assert.ok(body, 'the medium lost echoesWaterHue');
+  const js = body
+    .replace(/\bvec[23] (\w+) =/g, 'let $1 =')
+    .replace(/return (\w+) \/ (.+);/g, 'return div( $1, $2 );')
+    .replace(/(\w+) \/ (\w+)/g, 'div( $1, $2 )');
+  type Value = number | number[];
+  const at = (v: Value, k: number): number => (typeof v === 'number' ? v : v[k % v.length]!);
+  const each = (v: number[], f: (c: number, k: number) => number) => v.map(f);
+  const data = waterHueTexture(terrain).image.data as Uint8Array;
+  const { cols, rows, cellM } = terrain;
+  const texelAt = (i: number, j: number, k: number) =>
+    decode(
+      data[
+        (Math.min(rows - 1, Math.max(0, j)) * cols + Math.min(cols - 1, Math.max(0, i))) * 4 + k
+      ]!
+    );
+  const scope = {
+    vec2: (...v: number[]) => v,
+    vec3: (...v: number[]) => v,
+    div: (a: number[], b: Value) => each(a, (c, k) => c / at(b, k)),
+    clamp: (v: number[], lo: Value, hi: Value) =>
+      each(v, (c, k) => Math.min(at(hi, k), Math.max(at(lo, k), c))),
+    distance: (a: number[], b: number[]) => Math.hypot(...each(a, (c, k) => c - b[k]!)),
+    smoothstep: (lo: number, hi: number, v: number) => {
+      const t = Math.min(1, Math.max(0, (v - lo) / (hi - lo)));
+      return t * t * (3 - 2 * t);
+    },
+    mix: (a: number[], b: number[], t: number) => each(a, (c, k) => c + (b[k]! - c) * t),
+    dot: (a: number[], b: number[]) => a.reduce((sum, c, k) => sum + c * b[k]!, 0),
+    max: Math.max,
+    // Filtered and clamped, as `waterHueTexture` sets the sampler.
+    texture2D: (_: null, uv: number[]) => {
+      const x = uv[0]! * cols - 0.5;
+      const y = uv[1]! * rows - 0.5;
+      const [i, j] = [Math.floor(x), Math.floor(y)];
+      const [fx, fy] = [x - i, y - j];
+      const rgb = [0, 1, 2].map(
+        (k) =>
+          (texelAt(i, j, k) * (1 - fx) + texelAt(i + 1, j, k) * fx) * (1 - fy) +
+          (texelAt(i, j + 1, k) * (1 - fx) + texelAt(i + 1, j + 1, k) * fx) * fy
+      );
+      return Object.assign(rgb, { rgb });
+    },
+    tWaterHue: null,
+    uWaterMapM: [cols * cellM, rows * cellM],
+  };
+  const run = new Function(...Object.keys(scope), 'xz', js) as (...args: unknown[]) => number[];
+  return (xM, zM) => run(...Object.values(scope), [xM, zM]);
+}
+
+describe('the water’s hue past the map’s edge at High (#2267)', () => {
+  // The Ventfront Divide's west edge in little: vents between two kelp beds,
+  // and the edges of every other biome round them.
+  const cellM = 250;
+  const terrain: TerrainPayload = {
+    cols: 4,
+    rows: 4,
+    cellM,
+    biomes: [
+      [Biome.KelpForest, Biome.CoralRuins, Biome.AbyssalTrench, Biome.ResonanceField],
+      [Biome.ThermalVein, Biome.OpenWater, Biome.OpenWater, Biome.KelpForest],
+      [Biome.ThermalVein, Biome.OpenWater, Biome.OpenWater, Biome.ThermalVein],
+      [Biome.KelpForest, Biome.ThermalVein, Biome.ResonanceField, Biome.CoralRuins],
+    ].flat(),
+    floor: new Array<number>(16).fill(1000),
+    ceiling: new Array<number>(16).fill(0),
+  };
+  const sizeM = 4 * cellM;
+  const { EDGE_M } = HIGH_GRAPHICS.WATER;
+  const drawn = drawnHue(terrain);
+  /** A biome's water as the composite wears it: its token at unit luminance. */
+  const water = (biome: Biome) => {
+    const token = linear(WATER_HUE[biome]);
+    return token.map((c) => c / luminance(token));
+  };
+  const apart = (a: readonly number[], b: readonly number[]) =>
+    Math.max(...a.map((c, k) => Math.abs(c - b[k]!)));
+  /** Points round the map `pastM` out from it: off each edge every 50 m, and off each corner. */
+  const round = (pastM: number): [number, number][] => {
+    const at: [number, number][] = [];
+    for (let m = 0; m <= sizeM; m += 50) {
+      at.push([-pastM, m], [sizeM + pastM, m], [m, -pastM], [m, sizeM + pastM]);
+    }
+    const d = pastM * Math.SQRT1_2;
+    at.push([-d, -d], [sizeM + d, -d], [-d, sizeM + d], [sizeM + d, sizeM + d]);
+    return at;
+  };
+
+  it('is each cell’s own on the map, its outermost cells too', () => {
+    for (let i = 0; i < 16; i++) {
+      const [xM, zM] = [((i % 4) + 0.5) * cellM, (Math.floor(i / 4) + 0.5) * cellM];
+      const biome = terrain.biomes[i] as Biome;
+      assert.ok(apart(drawn(xM, zM), water(biome)) < 1e-9, `${Biome[biome]} at ${xM}, ${zM}`);
+    }
+  });
+
+  it('is open water’s past every edge, from the ease’s end out', () => {
+    // art-direction.md, "The water is a medium": the water outside the map is
+    // open water. Held to the last cell's, it ran on as stripes to the horizon.
+    const open = water(Biome.OpenWater);
+    for (const pastM of [EDGE_M, EDGE_M * 2, 20_000]) {
+      for (const [xM, zM] of round(pastM)) {
+        const got = drawn(xM, zM);
+        assert.ok(apart(got, open) < 1e-3, `${pastM} m out at ${xM}, ${zM}: ${got}`);
+      }
+    }
+  });
+
+  it('eases there from the edge’s own, with no step on the edge', () => {
+    const open = water(Biome.OpenWater);
+    for (const [k, [xM, zM]] of round(0).entries()) {
+      const edge = drawn(xM, zM);
+      let last = apart(edge, open);
+      for (let pastM = 10; pastM <= EDGE_M; pastM += 10) {
+        const off = apart(drawn(...round(pastM)[k]!), open);
+        assert.ok(off <= last + 1e-9, `${pastM} m out from ${xM}, ${zM} it turns back`);
+        // The steepest a smoothstep climbs is 1.5 over its width.
+        assert.ok(last - off < (1.6 * 10 * apart(edge, open)) / EDGE_M + 1e-9, 'a step');
+        last = off;
+      }
+    }
+  });
+});
+
 describe('the water’s brightness at High (#1801)', () => {
   it('stands: through the grade and the curve, each stop shows the Low ramp’s own luminance', () => {
     // art-direction.md "Reading the Water": "At the High graphics quality the

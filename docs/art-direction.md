@@ -284,7 +284,9 @@ Built so far:
 - **The water is a medium.** It keeps the depth ramp's brightness
   ([Reading the Water](#reading-the-water)), carried through the grade and the curve, and
   wears the hue of the biome under the water its light comes from, in that biome's water
-  token. A pixel takes that light by what the swim cost its own.
+  token. A pixel takes that light by what the swim cost its own. Past the map's edge there
+  is no biome, and the hue eases from the edge's to open water's over 750 m
+  ([#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267)).
 - **The world's own sources light the world.** The vent embers, the civic lamps and each
   prop that carries a licensed family stand as lights in their family's token. Each pools
   on the ground and scatters in the water as a volume that stops at the ground. They are
@@ -372,6 +374,7 @@ gives 1.8 face on.
 | Gain on the baked slope the light reads | `GROUND.RELIEF_GAIN` | 8 |
 | How fast a hollow of the silt loses the water above it | `GROUND.HOLLOW` | 7 |
 | Reaches along a sight line to the water whose hue a pixel wears | `WATER.HUE_REACH` | 0.8 |
+| How far past the map's edge the water's hue takes to ease to open water's, metres (TUNABLE, no accepted frame shows it) | `WATER.EDGE_M` | 750 |
 | Ambient occlusion's radius, metres | `AO.RADIUS_M` | 45 |
 | Radii inside which ground counts whole, and past which not at all | `AO.FALLOFF` | 0.6, 1.4 |
 | Gain on what the occlusion's taps found hidden | `AO.GAIN` | 2 |

@@ -3,7 +3,8 @@
  * 1's numbers — SPEC"; #1801). The owner accepted step 1's look on 19 November
  * 2026, so its numbers are SPEC: the doc's two tables and `HIGH_GRAPHICS` say
  * the same thing, in both directions, and a number moved in one place alone
- * fails here.
+ * fails here. One of its cells stays TUNABLE, `WATER.EDGE_M` (#2267), which no
+ * accepted frame shows.
  *
  * The same day the owner accepted an own model in the world's light (#1814),
  * a navy's surface (#1811) and an own hull's searchlight (#1836). Each of
