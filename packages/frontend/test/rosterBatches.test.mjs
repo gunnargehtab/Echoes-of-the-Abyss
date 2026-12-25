@@ -7,8 +7,9 @@
  * meshes say it is, which is where the lamp halo and the lamp reading look;
  * each hull's lamps keep their own gate-3 factor, and the paint they light takes
  * the same one (#2309); a batch's range stays dense
- * as hulls leave and its bounds follow them; and one hull's lamps can be
- * marked in the stencil without its siblings'.
+ * as hulls leave and its bounds follow them; one hull's lamps can be
+ * marked in the stencil without its siblings'; and no lamp marks it before
+ * everything opaque that could hide it has drawn (#2321).
  *
  * Counted work, never a stopwatch: calls and triangles are the headless
  * renderer's count of what the scene describes (test/support/headless.ts).
@@ -16,26 +17,50 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Frustum, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3 } from 'three';
+import {
+  BoxGeometry,
+  Frustum,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Scene,
+  Vector3,
+} from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { WebGLRenderList } from 'three/src/renderers/webgl/WebGLRenderLists.js';
+// A baked model's occlusion map (#1002) is an image three's loader can decode
+// only in a browser; nothing here measures it, so the parse goes without it.
+import { stripImages } from '../../../tools/hull-models/images.mjs';
 import { Faction, StructureKind, UnitKind } from '@echoes/shared';
 
 import { applyLiveGlow, buildTemplate, instantiate, slugFor } from '../src/game/rosterModels.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { glowFactor } from '../src/game/glow.ts';
 import { keepsGlowOutsideToneMapping, readsInstanceGlow } from '../src/game/modelLighting.ts';
+import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
-async function template(key) {
+async function template(key, high = false) {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
-  const raw = (await new GLTFLoader().parseAsync(buffer, '')).scene;
-  return buildTemplate(raw, key, 'standard');
+  const raw = (await new GLTFLoader().parseAsync(stripImages(buffer), '')).scene;
+  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high);
 }
+
+const kinds = (e) => Object.values(e).filter((v) => typeof v === 'number');
+
+/** Every roster model committed, so a new one is held the day it lands. */
+const ROSTER = kinds(Faction).flatMap((faction) =>
+  [
+    ...kinds(UnitKind).map((unit) => ({ unit, faction })),
+    ...kinds(StructureKind).map((structure) => ({ structure, faction })),
+  ].filter((key) => existsSync(new URL(`${slugFor(key)}.glb`, MODELS)))
+);
 
 const BEACON = { unit: UnitKind.Beacon, faction: Faction.Bathyarch };
 
@@ -337,5 +362,74 @@ describe('own models drawn instanced (#1079)', () => {
       [beacons, scouts, foundry].flatMap((kind) => meshesOf(kind[0]).map(() => kind.length))
     );
     batches.dispose();
+  });
+});
+
+/**
+ * The opaque draws of a frame in the order three makes them: its own render
+ * list, filled as its `projectObject` fills one, an item a material.
+ */
+function opaqueDraws(...roots) {
+  const list = new WebGLRenderList();
+  const camera = new PerspectiveCamera();
+  list.init();
+  for (const root of roots) {
+    root.traverse((object) => {
+      if (!(object instanceof Mesh)) return;
+      const { geometry, material } = object;
+      if (!Array.isArray(material)) list.push(object, geometry, material, 0, 0, null, camera);
+      else
+        for (const group of geometry.groups)
+          list.push(object, geometry, material[group.materialIndex], 0, 0, group, camera);
+    });
+  }
+  list.sort();
+  return list.opaque;
+}
+
+describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp halo — SPEC", #2321)', () => {
+  it('draws every opaque lamp after everything opaque, on every roster model at both qualities', async () => {
+    for (const high of [false, true]) {
+      const batches = new RosterBatches();
+      const slugOf = new Map();
+      for (const key of ROSTER) {
+        batches.attach(instantiate(await template(key, high)));
+        for (const part of batches.group.children)
+          if (!slugOf.has(part)) slugOf.set(part, slugFor(key));
+      }
+      batches.markLamps('all');
+      // The ground is rebuilt and a prop decodes mid-match, so the newest
+      // material in a frame can be a rock's that stands before a lamp.
+      const rock = new Mesh(new BoxGeometry(), new MeshBasicMaterial({ name: 'rock' }));
+      const draws = opaqueDraws(batches.group, rock);
+      const first = draws.findIndex((draw) => draw.material.stencilWrite);
+      const over = draws.slice(first).filter((draw) => !draw.material.stencilWrite);
+      const named = over.map((d) => `${slugOf.get(d.object) ?? 'the world'} ${d.material.name}`);
+      const where = high ? "High's templates" : 'Low';
+      assert.equal(
+        over.length,
+        0,
+        `${where}: ${over.length} draws can cover a lamp that has marked, ${named.slice(0, 4).join(', ')}`
+      );
+      const lit = new Set(draws.slice(first).map((draw) => slugOf.get(draw.object)));
+      assert.equal(lit.size, ROSTER.length, 'positive control: every model draws a lamp');
+      batches.dispose();
+    }
+  });
+
+  it('leaves a lamp that blends where it stood among the blended', async () => {
+    // three.js draws the blended after everything opaque and by distance: at
+    // the opaque lamps' order this haze would draw over what floats before it.
+    for (const key of [
+      { structure: StructureKind.SporeVeil, faction: Faction.Pelagia },
+      { structure: StructureKind.SoundingSpire, faction: Faction.Hadron },
+    ]) {
+      const batches = new RosterBatches();
+      batches.attach(instantiate(await template(key)));
+      const blended = batches.group.children.filter((part) => part.material.transparent);
+      assert.ok(blended.length > 0 && blended.every(isLamp), `${slugFor(key)} blends a lamp`);
+      for (const part of blended) assert.equal(part.renderOrder, 0, part.material.name);
+      batches.dispose();
+    }
   });
 });

@@ -37,7 +37,7 @@ import {
   type Object3D,
 } from 'three';
 import { WORLD_LAYER } from './highFrame.ts';
-import { markLamp } from './lampHaloPass.ts';
+import { LAMP_ORDER, markLamp } from './lampHaloPass.ts';
 import { readsInstanceGlow } from './modelLighting.ts';
 import type { RosterModelInstance, Template } from './rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from './searchlightCast.ts';
@@ -265,6 +265,11 @@ class Batch {
       // none, so every part of it stays where it was.
       const world = !lit && materials.every((m) => this.template.world.has(m));
       layer(mesh, world && this.worldPass);
+      // An opaque lamp draws after everything opaque that could hide it. A part
+      // is all lamp or all cladding, since a glTF primitive has one material. A
+      // blended lamp, a spore haze or a heat shimmer, already draws after
+      // everything opaque, and keeps its place among the blended.
+      if (lit && !materials.some((m) => m.transparent)) mesh.renderOrder = LAMP_ORDER;
       this.parts.push({ mesh, frame, lit, world, shell });
       this.group.add(mesh);
     });

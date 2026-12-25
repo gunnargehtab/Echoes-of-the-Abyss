@@ -3080,9 +3080,16 @@ plating, its texture and the hull's outline stay visible under it, and no channe
 white. Lamp pixels take none of it: while the halo is on, every own lamp material marks the
 pixels it draws in the canvas's stencil, at no extra draw, and the composite skips them
 sample by sample under 4× MSAA. A lamp therefore reads byte-identically with the halo on or
-off, at any strength, and gate 3's lamp core is untouched. The canvas always asks for a
-stencil buffer for this, so the setting can turn the halo on and off mid-match, and nothing
-else draws into it.
+off, at any strength, and gate 3's lamp core is untouched. An opaque lamp draws after
+everything else opaque on the canvas, so one that a plate, another hull or a rock hides
+marks nothing, and what hides it takes the halo
+([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). Two things hide
+a lamp and blend, so they draw later still, and take back the marks they cover: a closed
+passage roof at Low, and the flat sprite a hull or a yard wears until its model loads, or
+where its navy has none. The sprite's soft rim takes marks too, so a lamp seen through it
+takes some of the halo. A roof turned to glass, and a sprite dimmed for silence or a building
+site, show the lamp and leave its mark. The canvas always asks for a stencil buffer for this,
+so the setting can turn the halo on and off mid-match, and nothing else draws into it.
 
 **Colour.** Each splat takes its site material's emissive colour, the faction glow ink after
 the palette recolour, normalised so its brightest channel is 1, so the hue holds in all four
