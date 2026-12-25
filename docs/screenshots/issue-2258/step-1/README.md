@@ -4,9 +4,9 @@ All eight yards of the navy, built to [knights-target.png](../knights-target.png
 ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258); the rule is in
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guided the build and
-are not offered for acceptance. The run on the named GPU is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**A software rasteriser drew every frame outside [the GTX 1070's](#on-the-gtx-1070)** (SwiftShader, the
+live client). They guided the build and are not offered for acceptance. The GPU's are, and the owner has
+not accepted them yet.
 
 Both sides of each pair are the game as it is: `main` at `53da37d7c`, and this step on it.
 
@@ -110,13 +110,58 @@ So a base is duller than it was and still easy to find: the Commune's and the Co
 
 The last four stand on ground, a cap or a mount of their own that stays indigo.
 
+## On the GTX 1070
+
+Taken 25 December 2026 in Edge: `main` just before the step, `a26395ea8`, against the build, `55acd6ee8`,
+which `main` holds since `852ba39d7`. [run.sh](../run.sh) takes every drive below.
+
+![The Bastion and the Foundry at the target's camera: the target above, the built yards on the GPU below](gpu/target-beside-built.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/base-high.jpg`](gpu/base-high.jpg) | The two yards and their ships from the target's camera and from 18 degrees, before on the left |
+| [`gpu/base-low.jpg`](gpu/base-low.jpg) | The same at Low |
+| [`gpu/cameras-high.jpg`](gpu/cameras-high.jpg) | Home, Close and Survey with the HUD on |
+| [`gpu/cameras-low.jpg`](gpu/cameras-low.jpg) | The same at Low |
+| [`gpu/yards-high.jpg`](gpu/yards-high.jpg) | All eight from 50 degrees, before beside built |
+| [`gpu/yards-high-side.jpg`](gpu/yards-high-side.jpg) | The same from 18 degrees |
+| [`gpu/yards-low.jpg`](gpu/yards-low.jpg) | All eight at Low from 50 degrees |
+| [`gpu/yards-low-side.jpg`](gpu/yards-low-side.jpg) | The same from 18 degrees |
+| [`gpu/spire.jpg`](gpu/spire.jpg) | The Sounding Spire: High above, Low below |
+| [`gpu/lamps-out.jpg`](gpu/lamps-out.jpg) | Every lamp out: the Bastion, the Foundry, the Vent Tap and the Slipway, each at its own brightest view, before above built. The built Vent Tap has no pixel over the line, so its first view stands there |
+| [`gpu/palettes.jpg`](gpu/palettes.jpg) | The base in deuteranopia, protanopia and tritanopia |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera past the Bastion and the Foundry, before above built, 240 stills at 60 a second |
+
+- **The build holds to the target**, plate for plate, and the base and its ships now wear one alloy.
+- **No view burns with the lamps out.** Of 576, eight yards from 36 sides at 18 and at 10 degrees, 398
+  did before and none does. The brightest built view shows 8 pixels over the line, on the Foundry's
+  gantries, and 12 is a burn.
+- **The base is still easy to find at Survey.** It stands 17.5 L\* over the ground at High, for 28.5
+  before, and 13.1 at Low, for 16.5.
+- **It belongs with its ships.** The mean colours of the two yards and of the three ships at rest beside
+  the Bastion stand 10.1 apart in CIE Lab at High, for 12.6 before, and 5.1 at Low, for 7.1. The step's
+  6.7 and 3.7 were read over six ships, and three stood elsewhere in this run.
+- **The Sounding Spire at Low** is found by its crystal, as bright as it was. Its two blades
+  were a faint navy on the water and are near black now. From low its base loses its shine.
+- **The palettes hold.** The lower band on the Bastion's plinth reads in all three: a strong blue in the
+  two red-green ones, and in tritanopia a dark blue on slate, the faintest of the three.
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn, with the opening base in
+frame and the HUD's glass off. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.23, 2.18 | 2.26, 2.18 | 124 to 122–123 | 207,072 to 206,356–206,832 |
+| Close | 2.67, 2.62 | 2.65, 2.63 | 106–107 to 107 | 198,762 to 198,906 |
+| Low | 2.31, 2.25 | 2.25, 2.27 | 113 to 113 | 199,356 to 199,500 |
+| Survey | 2.08, 2.02 | 2.03, 2.03 | 131 to 132–133 | 212,830–212,988 to 214,492 |
+
+**The finish costs nothing that shows over the runs' spread.** The dearest camera is Close, at 2.65.
+[timing.json](gpu/timing.json) holds every reading.
+
 ## What it leaves
 
-- **The run on the GTX 1070** ([run.sh](../run.sh)), with the palettes and gate 6's timing: the surface
-  and the edge are work a fragment, on yards that wore neither. In a palette, look first at the
-  Bastion's lower band, indigo on its alloy plinth.
-- **The Sounding Spire is harder to see from above.** Its two dark blades and its horns lose the shine
-  they had against open water, most at Low ([yards-low.jpg](yards-low.jpg)). Its crystal is as bright.
+- **The owner's word on the look**, on the frames above.
 - **The lamps' own glass.** The Knights' is polished to between 0.1 and 0.4 and shows white points from
   low, on ships and yards ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)).
 - **The prompt blocks** still ask a structure for polished alloy. They change when the look is accepted.
