@@ -9,20 +9,20 @@
  * dead-works variant of ENV STYLE: a manufactured thing, "stopped long
  * ago: broken, listing, half buried, grown over", with no navy's palette,
  * grammar or markings, and nothing that reads as a live hull. Two
- * materials, 1,398 triangles, 13.66 m tall by 80 by 36.8 across by
+ * materials, 1,398 triangles, 13.65 m tall by 80 by 37.1 across by
  * intake's measure (`sizeM`), which takes `--footprint-m 80 --max-tris
  * 2400` for this row, over its default of 800.
  *
  * Authored as a formula: there is no export. She is drawn as the ship she
  * was, 88 m from transom to stem, and every figure in the comments below
  * is in that frame; the two sections are then posed, cut at the floor
- * (seabed.mjs `inter`) and held at the footprint by ×0.9114, so the file's
+ * (seabed.mjs `inter`) and held at the footprint by ×0.9106, so the file's
  * own figures are the comments' times that. What stands:
  *
  * - The after section, stations 0 to 32, in `structure_rib`: upright,
  *   listing to port and down by the stern, one closed skin whose break is
- *   a mouth turned in down the hold. On her deck a two-tier house with its
- *   roof torn, the stump of a funnel open at the top, a hatch coaming and
+ *   a mouth turned in down the hold. On her deck a two-tier house under
+ *   one sloped roof, the stump of a funnel open at the top, a hatch coaming and
  *   one cover askew on it.
  * - The forward section, stations 40 to 88, in `structure_rib`: on her
  *   starboard side with her deck to +z, swung off the after section's
@@ -33,8 +33,9 @@
  *   under the floor and is not built.
  * - Between them, where stations 32 to 40 were: three plates and two
  *   lengths of frame flat on the floor.
- * - In `silt_drift`: six drifts, against the +z side of both sections,
- *   in the break and at the stem; and thirteen crusts on her upper edges.
+ * - In `silt_drift`: six drifts, two along the after section's +z side
+ *   and two along the forward one's, each turned to its section's
+ *   heading, one in the break and one heaped under the stem; and thirteen crusts on her upper edges.
  *   The growth wears the silt's token because the cap is two materials.
  *
  * What keeps her from reading as a hull a player could meet: a surface
@@ -139,8 +140,8 @@ const AFT = pose([-27, -2.6, -6.5], [-0.26, 0.3, 0.07], [16, 0, 0]);
     }),
     AFT
   );
-  // The house: two tiers on the after deck, the upper one's roof torn down
-  // to one side; and the stump of a funnel, open at the top.
+  // The house: two tiers on the after deck, the upper one under a single
+  // roof that slopes down to starboard; and the stump of a funnel, open at the top.
   const quad = (y, [x0, x1], [z0, z1]) => [
     [x0, y, z0],
     [x1, y, z0],
@@ -300,8 +301,9 @@ fallen('frame_fallen_a', [8.5, 0.9, 0.9], [-5.5, -1.2], 0.25, 0.05);
 fallen('frame_fallen_b', [6.0, 0.9, 0.9], [-8.5, 7.0], -1.0);
 
 // ---------------------------------------------------------------------------
-// The silt, drifted against the +z side of both sections and into the
-// break, and the growth on her upper edges. Both in `silt_drift`: the cap
+// The silt, drifted against the +z side of both sections, each drift
+// turned to its section's own heading so it lies along the hull, and into
+// the break, and the growth on her upper edges. Both in `silt_drift`: the cap
 // is two materials, so what has grown on her is the colour of what has
 // settled on her, and reads as growth by its shape. Drawn from the stream
 // in this order.
@@ -317,7 +319,7 @@ heap('silt_aft_quarter', {
   rz: 4.4,
   h: 3.8,
   n: 10,
-  yaw: -0.3,
+  yaw: 0.3,
   lean: [1, -2.6],
 });
 heap('silt_aft_break', {
@@ -326,7 +328,7 @@ heap('silt_aft_break', {
   rz: 4.2,
   h: 3.2,
   n: 10,
-  yaw: -0.3,
+  yaw: 0.3,
   lean: [-1, -2.4],
 });
 heap('silt_break', { at: [-7, -1], rx: 7.5, rz: 10, h: 2.0, n: 10, yaw: 0.3, lean: [0.5, -1] });
@@ -336,7 +338,7 @@ heap('silt_fwd_hold', {
   rz: 4.6,
   h: 4.2,
   n: 10,
-  yaw: 0.5,
+  yaw: -0.5,
   lean: [0, -2.6],
 });
 heap('silt_fwd_bow', {
@@ -345,17 +347,17 @@ heap('silt_fwd_bow', {
   rz: 4.4,
   h: 3.4,
   n: 10,
-  yaw: 0.5,
+  yaw: -0.5,
   lean: [1, -2.4],
 });
 heap('silt_stem', {
-  at: floorOf(FWD, [85, 4, 0]),
+  at: floorOf(FWD, [84.5, 4.5, 0]),
   rx: 5,
-  rz: 5.6,
-  h: 2.6,
+  rz: 6.4,
+  h: 5.4,
   n: 8,
-  yaw: 0.5,
-  lean: [-1.6, 0],
+  yaw: -0.5,
+  lean: [-0.8, 0],
 });
 
 /** A crust: a squashed polyhedron laid at a world point with its flat axis up, spun and tipped. */
