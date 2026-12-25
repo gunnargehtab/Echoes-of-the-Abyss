@@ -368,6 +368,11 @@ describe('the shell: booting', () => {
         'function',
         'and the conn view exposed its own'
       );
+      // Joined is not yet in: the notice stands until the seat and the match's
+      // own state are (docs/ui-ux.md §2).
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
       assert.equal(shows(world.tree, 'Listening…'), false, 'the overlay stepped aside');
     } finally {
       await world.unmount();
@@ -894,6 +899,13 @@ describe('the shell: the glass over the water', () => {
       const world = await mount(options);
       try {
         assert.ok(away(world), `behind ${what}`);
+        // And its notice stands in the root and in nothing else, which is the
+        // place `menuGlass.test.ts` clears of what would flatten its glass.
+        const notice = world.tree.root.findAll(
+          (node) => typeof node.type === 'string' && node.props.className === 'game-overlay'
+        );
+        assert.equal(notice.length, 1);
+        assert.match(String(notice[0]!.parent!.props.className), /^game-root( |$)/);
       } finally {
         await world.unmount();
       }
@@ -913,6 +925,66 @@ describe('the shell: the glass over the water', () => {
       assert.equal(away(world), false, 'a match lost keeps the figures it had');
     } finally {
       await world.unmount();
+    }
+  });
+
+  it('keeps the wait up until the seat and the match are both in (§2)', async () => {
+    // They follow the join in messages of their own, in either order. Between
+    // them there is no HUD to stand up and no navy to dress a panel in, so a
+    // notice that went with the join left bare water, then a log on no glass.
+    const listening = (world: Mounted): boolean => shows(world.tree, 'Listening…');
+    const panels = (world: Mounted): string[] =>
+      ['contact-log', 'objectives', 'readouts'].filter(
+        (className) =>
+          world.tree.root.findAll(
+            (node) =>
+              typeof node.type === 'string' &&
+              String(node.props.className).split(' ').includes(className)
+          ).length > 0
+      );
+    const seat = (world: Mounted) =>
+      world.room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch });
+    const playing = (world: Mounted) => world.room.changeState(readyRoom(MatchPhase.Playing));
+    for (const props of [{}, { missionId: 'prologue-sorrowgate' }]) {
+      for (const [first, second] of [
+        [playing, seat],
+        [seat, playing],
+      ] as const) {
+        const world = await mount({ props });
+        try {
+          assert.ok(listening(world), 'joined, and nothing in');
+          first(world);
+          await world.settle();
+          assert.ok(listening(world), 'one of the two is no match yet');
+          assert.deepEqual(panels(world), [], 'and no panel stands on it');
+          second(world);
+          await world.settle();
+          assert.equal(listening(world), false, 'both, and the wait is over');
+          assert.ok(panels(world).includes('contact-log'), 'the log comes up with the HUD');
+        } finally {
+          await world.unmount();
+        }
+      }
+    }
+    // The way out of a wait that never ends is the menu, and it is not covered.
+    const stuck = await mount();
+    try {
+      dispatchWindow('keydown', { code: 'Escape' });
+      await stuck.settle();
+      assert.ok(shows(stuck.tree, 'Holding station'));
+      assert.equal(listening(stuck), false, 'the notice stands aside for it');
+    } finally {
+      await stuck.unmount();
+    }
+    // A ready room is what a skirmish waits for, whether or not the seat is in.
+    const room = await mount();
+    try {
+      room.room.changeState(readyRoom(MatchPhase.Lobby));
+      await room.settle();
+      assert.equal(listening(room), false);
+      assert.ok(shows(room.tree, 'Standing by'));
+    } finally {
+      await room.unmount();
     }
   });
 

@@ -345,37 +345,38 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     { tag: 'div', classes: [] },
     { tag: 'div', classes: ['app', 'app-over-world'] },
   ];
-  const match: Node[] = [
-    ...page,
-    { tag: 'div', classes: ['game-root', 'game-root-ashore'] },
-    { tag: 'div', classes: ['game-under'] },
-  ];
+  /** A match's root in each state `GameCanvas` puts it in: under way, waiting, and travelled. */
+  const roots: Node[] = [[], ['game-root-ashore'], ['game-root-held']].map((state) => ({
+    tag: 'div',
+    classes: ['game-root', ...state],
+  }));
 
-  /** Fail on the first rule that would cut a pane in `view` off from the page. */
-  const open = (view: Rendered, outside: Node[], what: string): void => {
+  /** Fail on the first rule that would cut a pane standing in `over` off from the page. */
+  const clear = (over: readonly Node[], what: string): void => {
+    over.forEach((node, i) => {
+      const found = rulesTargeting(
+        around,
+        { ...node, ancestors: over.slice(0, i) },
+        new Set(Object.keys(STACKS))
+      );
+      assert.deepEqual(
+        found.map((rule) => `${rule.selector} { ${rule.declarations.join('; ')} }`),
+        [],
+        `${what}: this cuts its glass off from the water behind it`
+      );
+    });
+  };
+
+  /** The same of every pane in `view`, which stands in `outside`. */
+  const open = (view: Rendered, outside: readonly Node[], what: string): void => {
     for (const pane of panes(view)) {
-      const over: Node[] = [
-        ...outside,
-        ...above(pane).map((node) => {
-          const classes = classesOf(node);
-          // What `MenuPanel` adds to one that has run out of window.
-          if (classes.includes('menu-panel')) classes.push('tight');
-          if (classes.includes('game-overlay')) classes.push('game-overlay-held');
-          return { tag: String(node.type), classes };
-        }),
-      ];
-      over.forEach((node, i) => {
-        const found = rulesTargeting(
-          around,
-          { ...node, ancestors: over.slice(0, i) },
-          new Set(Object.keys(STACKS))
-        );
-        assert.deepEqual(
-          found.map((rule) => `${rule.selector} { ${rule.declarations.join('; ')} }`),
-          [],
-          `${what}: this cuts its glass off from the water behind it`
-        );
+      const inside = above(pane).map((node) => {
+        const classes = classesOf(node);
+        // What `MenuPanel` adds to one that has run out of window.
+        if (classes.includes('menu-panel')) classes.push('tight');
+        return { tag: String(node.type), classes };
       });
+      clear([...outside, ...inside], what);
     }
   };
 
@@ -401,25 +402,39 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
   });
 
   it('leaves every menu over a match open to the match', async () => {
-    for (const [what, screen] of MATCH) {
-      const view = await render(screen());
-      try {
-        open(view, match, what);
-        if (what === 'the esc menu') {
-          await click(view, 'Settings');
-          open(view, match, "the menu's settings");
-          await click(view, 'Controls');
-          open(view, match, "the menu's controls");
+    for (const root of roots) {
+      const match = [...page, root, { tag: 'div', classes: ['game-under'] }];
+      for (const [what, screen] of MATCH) {
+        const view = await render(screen());
+        try {
+          open(view, match, what);
+          if (what === 'the esc menu') {
+            await click(view, 'Settings');
+            open(view, match, "the menu's settings");
+            await click(view, 'Controls');
+            open(view, match, "the menu's controls");
+          }
+        } finally {
+          await view.unmount();
         }
-      } finally {
-        await view.unmount();
+      }
+    }
+  });
+
+  it('leaves every notice open to the match, in the middle or held at its foot', () => {
+    // A wait, a failure and a match that stopped are one box, directly in the
+    // match's root: `gameCanvas.test.ts` holds it to that place.
+    for (const root of roots) {
+      for (const place of [[], ['game-overlay-held']]) {
+        const notice = { tag: 'div', classes: ['game-overlay', ...place] };
+        clear([...page, root, notice], `a notice in ${root.classes.join('.')}`);
       }
     }
   });
 
   it("sends no menu's pane behind its words by a `z-index`", () => {
     // It would paint right and bend nothing. The HUD's three floating panels
-    // do it, under their own names, and are no menu.
+    // do it, under their own names, and are no menu (#2344).
     assert.deepEqual(
       sheet.filter(ofPane).map((rule) => rule.selector),
       ['[data-dress] :is(.contact-log, .objectives, .mission-log) > .glass-backing']
@@ -494,6 +509,13 @@ describe("a menu's wells hold rule 3's floors (docs/ui-ux.md §12.5)", () => {
       const alpha = lit(well, 'glass-asks');
       reads(well, GLASS_INK.asks, 3, (on) => laid(on, GLASS_INK.asks, alpha));
     }
+  });
+
+  it('on the line a strip readout opens, which stands on no glass', () => {
+    // It opens over another panel's words, so its ground is the veil's ink whole
+    // (§12.5, "What stands on the glass").
+    assert.equal(ground('.readout-slot:hover .readout-detail'), 'rgb(4 9 14)');
+    assert.ok(contrast(GLASS_INK.label, 0x04090e) >= 4.5);
   });
 
   it('on a greyed key, whose words say what it needs', () => {

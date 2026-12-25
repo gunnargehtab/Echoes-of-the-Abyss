@@ -443,6 +443,34 @@ describe('the title screen: what the fall is allowed to do', () => {
     }
   });
 
+  it('lets go of the mark when a door is taken', async () => {
+    // A door taken goes with its screen and fires no blur, and the fall runs on
+    // behind the next one, where a mark would be nobody's hand.
+    const mark: { current: number | null } = { current: null };
+    const nothing = () => {};
+    const view = await render(
+      createElement(TitleScreen, {
+        mark,
+        onResume: nothing,
+        onSolo: nothing,
+        onMultiplayer: nothing,
+        onCampaign: nothing,
+        onTutorial: nothing,
+        onSettings: nothing,
+        onCredits: nothing,
+      })
+    );
+    try {
+      const door = view.allByClass('title-entry').at(-1)!;
+      await view.act(() => (door.props as { onFocus(): void }).onFocus());
+      assert.notEqual(mark.current, null, 'the premise: the focus marks the fall');
+      await view.act(() => (door.props as { onClick(): void }).onClick());
+      assert.equal(mark.current, null);
+    } finally {
+      await view.unmount();
+    }
+  });
+
   it('holds its frame and stops advancing under reduced motion', async () => {
     // §11 asks for information parity. This display carries no information, so
     // §14's reduction is to stop the motion rather than to replace it: the

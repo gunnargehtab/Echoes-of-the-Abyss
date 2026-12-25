@@ -60,8 +60,11 @@ the fleet block's counts and all the production block says but its title (§12.5
 back. The SIG meter itself stays, in §3's pre-snapshot form, and the contact count's place shows
 the connection status. A resumed match read `SIG 000`, a zero economy, `0 HULLS` and `T+00:00`
 for about 1.5 s, and three fixes held them (#1693, #1697, #1719). Until a match is under way the
-HUD has nothing to report at all, so it is put away while a join waits or has failed, and in the
-ready room (§14), and the water stands alone.
+HUD has nothing to report at all, so it is put away, its floating panels with it, while a join
+waits or has failed and in the ready room (§14). A wait lasts until the seat and the match's own
+state are both in, since they follow the join in messages of their own, and until the HUD has
+drawn in its navy's glass. The notice stands until then, and the HUD and its panels come up
+together.
 
 Three panels float above the console, each anchored to a corner so it scales from that
 corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and the band
@@ -1847,6 +1850,10 @@ The Consortium's legend from the list above stands under the second line. A thin
 stands before every cell, the clock's and the count's included, and the alert stands in its
 well instead. A readout the strip drops (§2) leaves no gap.
 
+The line a readout opens (§7) is a gloss under its cell, in the body face at 12 px in the label
+ink, rimmed as a key is. It opens over another panel's words, so it stands on the veil's own ink,
+opaque, and not on glass.
+
 Two things on the strip are lit, as rule 2 lets a live value be, by the glow recipe of
 [style-neon-noir.md](style-neon-noir.md#the-glow-recipe). The peak glows in its band's ink,
 14 px soft at 35 %. The alert's words glow in threat, 10 px soft, and its well takes the
@@ -2216,7 +2223,10 @@ that stand over the console, and a field frosted by a pixel would print the HUD'
 theirs. So the canvas HUD is cut to the dialog's outline, marks and words alike (rule 7), and a
 floating panel (§2) the dialog meets is hidden whole until it goes. The world stays, and so does
 the HUD's glass, so what shows through a menu is the match. Of two dialogs, the one on top puts
-the other away.
+the other away. A mission's result stands clear of the mission log, whose last line is the one
+that decided the run ([audio-direction.md](audio-direction.md) §13, "captions are the log"): it
+gives the log its room, and stands in the middle of a window that holds both. A window of 900 px
+and under gives the log its whole width (§2), and there the log is put away with the rest.
 
 **The water round a menu is shaded, and the water under it is not.** The shade is `abyss-void`,
 cut away under the pane for its shadows' reason (rule 1): 42 % round the esc menu, 35 % in the
@@ -2240,24 +2250,27 @@ paid (§9.5) is a well lit in threat, its words in the text ink: the red holds 3
 the line that has to be read.
 
 **A navy's name is set in the glass's ink, and its glyph and its rule in the navy's.** That is the
-board's column heads, a briefing's register and the ready room's four cards; the chart's marks are
-the only other place a menu wears a navy's colour. The Directorate's crimson holds 3:1 on a field
-and less on a key, and a name is read, so it takes the ink that holds 7:1.
+board's column heads, a briefing's register and the ready room's four cards; the chart's marks and
+region names are the only other place a menu wears a navy's colour. Over the brightest water the
+Directorate's crimson falls short of 3:1 on a field and further short on a key, and a name is read,
+so it takes the ink that holds 7:1.
 
 **Type.** A title stands in its glass's display face over a rule, a value in its data face, and
 every label, note and line of prose in Saira at 12 px or more. The port's two are the logo's
 face and the system's monospace.
 
 **A menu fits its window** (§2). One that runs out of height is set tight: its title and the line
-under it share a row, its rows close up, and a long list takes another column. So every screen
-of the port fits a window of 1,280 × 720, and the esc menu's fit the largest UI scale a window
-holds (§11). Until the glass, Settings ran 35 to 115 px past a window of 900 px or less, and part
+under it share a row, its rows close up, and a long list takes another column. So from
+1,280 × 720 up every screen of the port fits its window, and every face of the esc menu fits at
+the largest UI scale that window holds (§11). A smaller one scrolls. Until the glass, Settings ran 35 to 115 px past a window of 900 px or less, and part
 of that was off its top, where no scroll reached it.
 
 **A menu's bend is kept small**, because the bend is what a frame pays for on a graphics card
 (#2264) and Settings is larger than all of the console's panes together. A pane over
 200,000 px² is bent by a map of half its size each way, which draws the same bend. While the esc
-menu is up, the HUD's own panes, shaded behind it, keep their frost and give up theirs.
+menu is up, the HUD's own panes, shaded behind it, keep their frost and give up theirs. So at
+1,440 × 900 a frame bends 208,000 px² under the menu and 885,000 under its Settings, where the
+console alone bends 479,000.
 
 ---
 

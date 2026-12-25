@@ -566,6 +566,13 @@ export interface RendererCallbacks {
    * Emitted only when the strip changes, never per frame.
    */
   onReadouts(boxes: ReadoutBox[]): void;
+  /**
+   * This frame is the HUD's first in its seat's glass (docs/ui-ux.md §12.5,
+   * rule 5). The shell keeps its wait up until then: every frame before it was
+   * drawn in the card of a HUD with no seat, and the canvas holds the last one
+   * until this one is done.
+   */
+  onDressed?(): void;
 }
 
 /**
@@ -6591,6 +6598,9 @@ export class EchoRenderer {
       // SILENT's line says what the fleet's own noise does to its hearing.
       this.peakSig,
       this.fleetSilent,
+      // Its navy's own yard, whose cell a seat re-assigned before the first
+      // snapshot has nothing else here to move.
+      this.faction,
       screenWidth,
       barY,
     ].join('|');
@@ -7750,9 +7760,9 @@ export class EchoRenderer {
    *
    * The active dress is a module binding, as the palette's `UI` is, so the
    * first line makes this renderer's dress the one every draw below reads. The
-   * rest runs once per change of dress, which is once a match: a label keeps
-   * the face and the ink it was built with until told otherwise, so each is
-   * walked and moved role for role. Only a chrome ink moves. A label inked for
+   * rest runs once per change of dress, which is once a match and once a card
+   * tried in the ready room: a label keeps the face and the ink it was built
+   * with until told otherwise, so each is walked and moved role for role. Only a chrome ink moves. A label inked for
    * what it reports (a SIG band, a resource, a threat) matches no chrome ink
    * and is left as it is.
    *
@@ -7770,6 +7780,7 @@ export class EchoRenderer {
     if (dress === this.wornDress) return;
     const from = this.wornDress;
     this.wornDress = dress;
+    if (from.glass === null) this.callbacks.onDressed?.();
     // The scope's cached ground carries its frame, in the dress's ink, and
     // the section's carries the ribbon's two rules.
     this.minimapCachedSize = 0;

@@ -15,8 +15,12 @@ node docs/screenshots/menu-glass/frames.mjs <dir> port
 node docs/screenshots/menu-glass/frames.mjs <dir> match <navy 0-3> \
   lobby,menu,leave,mission,result
 node docs/screenshots/menu-glass/frames.mjs <dir> match 2 first
+node docs/screenshots/menu-glass/frames.mjs <dir> mission
 node docs/screenshots/menu-glass/bend.mjs <dir>
+node docs/screenshots/menu-glass/join.mjs
 ```
+
+`gpu.mjs` is the owed run's, and its header has the command.
 
 ## Frames
 
@@ -29,10 +33,12 @@ In a pair, the left is `main` at `7ee2046a9` and the right is this change.
 | `first-figures.jpg` | The HUD before the room's first figures, in the Directorate's glass: §3's dashes, where the plate VI card stood. The room's snapshots are held back in the page to show it, so the client has called the link lost as well, and its notice stands over the match in the port's glass |
 | `ready-room.jpg` | The ready room. The HUD, which had no figure to give, is put away, and the room has a `MENU` of its own |
 | `results.jpg` | A match's result as it was and is; below, a mission's, then the menu opened over a match's result, which puts the result away. The mission's card is staged over a skirmish: no mission ends in the time a drive has |
+| `mission-1280.jpg` | A mission's result at 1,280 × 720, over the tutorial. It stands 8 px clear of the mission log, whose last line is the one that decided the run. The card is staged |
 | `title.jpg` | The title. The hydrophone takes the window, and its strip is the match's own in size and place |
 | `settings.jpg` | Settings. Before, its title is off the top of the window, where no scroll reached it |
 | `board.jpg` | The campaign board, over the world it stands on |
 | `bend.jpg` | Why no `z-index` may stand between a pane and the page. Left, the credits' pane over a lattice as built; right, the same with `z-index: 1` on its panel. The lens bends nothing there and the field is flat grey |
+| `hud-panels.jpg` | The same fault on `main`'s HUD, which this change leaves alone: over the lattice the strip bends its lines, and the orders and the contact log do not ([#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344)) |
 
 ## Measured
 
@@ -46,10 +52,18 @@ How far each screen ran past its window, in px, at 1,280 × 720, 1,366 × 768, 1
 
 Lowest contrast of any text against the pixels behind it, read off frames like these. The
 floors over the brightest water are `menuGlass.test.ts`'s, for every well on all five glasses.
+The chart beside the board is not in it: it is a picture, hidden from a screen reader, and the
+board says the same in words. Its region names are small and in their navies' inks, and *The
+trench country* reads about 2.9:1.
 
 | Where | Lowest | Which |
 | --- | --- | --- |
 | The port's ten screens | 6.1:1 | a label on the match browser |
 | The ready room | 5.8:1 | the card of a navy someone else holds, greyed |
 | The esc menu, its cost and its Settings | 7.0:1 | the Directorate's |
-| A result | 5.3:1 | `Contact lost`, in the ink the banner is set in |
+| A match's result | 5.3:1 | `Contact lost`, in the track's red |
+| A mission's result | 4.5:1 | `Failed`, in the threat ink, whose floor is 3:1 |
+
+**From the click to the HUD.** `join.mjs` logs what stands on screen at every change, through a
+join of the tutorial and a resume of its seat, and exits 1 on a gap. It finds none: the notice
+stands until the HUD has drawn in its navy's glass, and the panels come up with it.

@@ -13,7 +13,7 @@
  * a live seat is a reload mid-match.
  */
 
-import { useEffect, type MutableRefObject } from 'react';
+import type { MutableRefObject } from 'react';
 import { hasStoredSession } from '../net/GameClient.ts';
 import { GlassBacking } from '../game/GlassBacking.tsx';
 import { MenuPanel } from './MenuPanel.tsx';
@@ -87,8 +87,6 @@ export function TitleScreen({
   const point = (bin: number | null) => {
     if (mark !== undefined) mark.current = bin;
   };
-  // A door taken leaves its entry with no blur to take the mark off with.
-  useEffect(() => () => point(null), []);
 
   const entries: Entry[] = [
     ...(held
@@ -189,7 +187,11 @@ export function TitleScreen({
               // the list points: a first run's Enter on Solo game put a
               // newcomer in a skirmish nothing had taught (#1587).
               autoFocus={entry.resume === true || (!held && entry.id === 'tutorial')}
-              onClick={entry.open}
+              // A door taken leaves its entry with no blur to take the mark off.
+              onClick={() => {
+                point(null);
+                entry.open();
+              }}
               onPointerEnter={() => point(markFor(index))}
               onPointerLeave={() => point(null)}
               onFocus={() => point(markFor(index))}

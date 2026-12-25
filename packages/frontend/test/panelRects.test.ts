@@ -228,10 +228,10 @@ describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", 
       .replace(/([\d.]+)vw/g, (_, n: string) => String((Number(n) / 100) * window))
       .replace(/(\d)px/g, '$1')
       .replace(/calc/g, '')
-      .replace(/min\(/g, 'Math.min(');
+      .replace(/(min|max)\(/g, 'Math.$1(');
     assert.match(
       sum,
-      /^(?:Math\.min|[\d\s+*/().,-])+$/,
+      /^(?:Math\.(?:min|max)|[\d\s+*/().,-])+$/,
       `a width this reader can resolve: ${value}`
     );
     return Function(`return (${sum});`)() as number;
@@ -262,6 +262,40 @@ describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", 
         }
       }
     }
+  });
+
+  it("leaves a mission's result a place clear of it, wherever it is a panel", () => {
+    // docs/audio-direction.md §13: captions are the log, and the last of them is
+    // the line that decided the run. A dialog hides a panel it meets
+    // (docs/ui-ux.md §12.5), so the card may not meet this one.
+    const cardWidth = last('.mission-result-card', 'width', false);
+    const [, whole, share] = /^min\((\d+)px, (\d+)%\)$/.exec(cardWidth)!;
+    const pads = ['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+      Number.parseFloat(last(`[data-dress='${dress}']`, '--dress-band', false))
+    );
+    for (const pad of pads) {
+      for (const scale of [0.75, 1, 1.12, 1.3, 1.57]) {
+        for (const window of [901, 1024, 1280, 1366, 1440, 1536, 1920]) {
+          const at = `${window} px at ${scale}, padded by ${pad}`;
+          const room =
+            window - px(last('.mission-result', 'padding-right', false), window, scale, pad);
+          const card = Math.min(Number(whole), (Number(share) / 100) * room);
+          const right = (room + card) / 2;
+          const width = px(last('.mission-log', 'width', false), window, scale, pad);
+          const edge = px(last('.mission-log', 'right', false), window, scale, pad);
+          const log = window - edge - (width + 2 * pad + 2) * scale;
+          assert.ok(
+            right <= log - 7.9,
+            `${at}: the card ends at ${right}, the log starts at ${log}`
+          );
+          assert.ok(card >= 380, `${at}: and the card keeps a measure to be read at, not ${card}`);
+          if (window >= 1440 && scale === 1)
+            assert.equal(right, (window + 610) / 2, `${at}: centred`);
+        }
+      }
+    }
+    // Where the log takes the whole width there is no side to stand clear on.
+    assert.equal(last('.mission-result', 'padding-right', true), '0');
   });
 
   it('stays inside its share of the height, however large it is drawn', () => {

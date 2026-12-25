@@ -325,14 +325,17 @@
      late would be a worse instrument than one that is simply there. */
   transform: scale(var(--ui-scale, 1));
   transform-origin: top left;
-  border: 1px solid rgba(255, 61, 166, 0.45);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  font-family: var(--font-data);
-  font-size: 0.68rem;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
+  /* A gloss on the veil's own ink (docs/ui-ux.md §12.5, "What stands on the
+     glass"), opaque: it opens over another panel's words, and a pane would
+     print them through it. */
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 30%, transparent);
+  border-radius: min(var(--dress-key), 8px);
+  background: rgb(4 9 14);
+  font-family: var(--dress-font-body);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--glass-label);
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
@@ -1064,8 +1067,8 @@
   pointer-events: auto;
 }
 
-/* The verdict is said by its words. The ink is the same one the canvas banner
-   behind it is set in. */
+/* The verdict is said by its words. A lost one is in the track's red, which
+   reads 5:1 on the field where the banner's threat ink reads 4.5. */
 .result-panel h2.result-lost {
   color: #ff6b5b;
 }
@@ -1325,7 +1328,14 @@
   gap: 0.35rem;
 }
 
-/* A short window: the lockup gives way before a door does. */
+/* A short window: the lockup gives way before a door does. At 720 px a held
+   seat's door, the seventh, is what it makes room for. */
+@media (max-height: 760px) {
+  .menu-screen-title > .menu-masthead {
+    zoom: 0.9;
+  }
+}
+
 @media (max-height: 700px) {
   .menu-screen-title > .menu-masthead {
     zoom: 0.72;
@@ -1421,7 +1431,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--glass-label);
+  color: var(--text-dim);
 }
 
 /* Out of window (MenuPanel.tsx): the title and what is said under it share a
@@ -1844,7 +1854,9 @@
 }
 
 /* Under the shade the HUD's own panes keep their frost and give up their bend,
-   so a frame with a menu open bends less water than one without (#2264). */
+   so a frame with a menu open bends what the menu does and no more (#2264). At
+   1,440 by 900 that is 208,000 px² under the menu and 885,000 under its
+   Settings, where the console alone bends 479,000. */
 .game-root:has(> .esc-menu) .game-under .glass-lens {
   backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.08) !important;
 }
@@ -2631,7 +2643,27 @@ button.objectives-row .objectives-text {
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 10vh;
+  /* Clear of the mission log, whose last line is the one that decided the run
+     (docs/audio-direction.md §13: captions are the log). Where a window cannot
+     hold the 610 px card in its middle and the log at its side, the card is in
+     the middle of what the log leaves it, less 8 px. The log is its own width
+     (its rule), and 38 units more: 10 from the edge, 2 of border and the widest
+     navy's rim band either side. */
+  padding-right: max(
+    0px,
+    calc(
+      610px - 100vw + 2 * (min(340px * var(--ui-scale, 1), 32vw) + 38px * var(--ui-scale, 1) + 8px)
+    )
+  );
   pointer-events: none;
+}
+
+/* Where the log takes the window's whole width (its own rule), nothing stands
+   clear of it, and a dialog puts it away like any other panel. */
+@media (max-width: 900px) {
+  .mission-result {
+    padding-right: 0;
+  }
 }
 
 .mission-result-card {
@@ -3043,7 +3075,7 @@ button.objectives-row .objectives-text {
 .menu-binding-key.capturing,
 .menu-binding-row.clash .menu-binding-key {
   border-color: var(--glass-asks);
-  background: color-mix(in srgb, var(--glass-asks) 12%, transparent);
+  background: color-mix(in srgb, var(--glass-asks) 7%, transparent);
   color: var(--glass-asks);
 }
 
@@ -3374,7 +3406,7 @@ button.objectives-row .objectives-text {
    plate's opacities) with a mark per slot in its campaign's ink. Tokens only:
    the faction inks arrive as `color` on the SVG groups from FACTION_PALETTE,
    so the colour-vision palettes apply, and every other stroke is chrome. The
-   halo belongs to the one lit mark, as the slot halo belongs to one slot.
+   halo belongs to the one lit mark, as the lift belongs to one slot.
    ------------------------------------------------------------------------- */
 /* The widest screen in the port, and the one with the least slack: twenty-nine
    slots have to fit without scrolling (§2), so it takes the screen's side

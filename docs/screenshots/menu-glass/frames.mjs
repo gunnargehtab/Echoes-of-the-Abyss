@@ -5,6 +5,8 @@
 //     the ready room, the esc menu's faces, a mission's card staged over the
 //     match, the match's result and the menu over that; `faces` is a list of
 //     lobby,first,menu,leave,settings,controls,mission,result
+//   node docs/screenshots/menu-glass/frames.mjs <out dir> mission
+//     a mission's card beside the mission log, over the tutorial at 1,280 by 720
 // The server seats two matches at a time for one address and holds a left seat
 // for a minute, so restart it between batches.
 import { createRequire } from 'node:module';
@@ -17,7 +19,7 @@ mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 const page = await browser.newPage({
-  viewport: { width: 1440, height: 900 },
+  viewport: part === 'mission' ? { width: 1280, height: 720 } : { width: 1440, height: 900 },
   deviceScaleFactor: part === 'port' ? 2 : 1,
   reducedMotion: 'reduce',
 });
@@ -84,7 +86,7 @@ const PORT = [
  * glass, since no mission ends in the time a drive has. React is found among
  * what the page has loaded, or the card's hooks would run in a second React.
  */
-async function mission() {
+async function mission(name) {
   await page.evaluate(async () => {
     const loaded = (name) =>
       performance
@@ -126,14 +128,19 @@ async function mission() {
   });
   await page.waitForSelector('.mission-result-card');
   await settle(900);
-  await shot('mission');
+  await shot(name);
   await page.evaluate(() => {
     window.__staged.unmount();
     document.getElementById('staged').remove();
   });
 }
 
-if (part === 'port') {
+if (part === 'mission') {
+  await page.goto('http://localhost:5173/?mission=prologue-sorrowgate');
+  await page.waitForSelector('.mission-log', { timeout: 60_000 });
+  await settle(1_500);
+  await mission('mission-1280');
+} else if (part === 'port') {
   for (const [screen, doors] of PORT) {
     await home();
     for (const door of doors) await press(door);
@@ -165,7 +172,7 @@ if (part === 'port') {
     await page.evaluate(() => (window.__let = true));
   }
   await settle(4_000);
-  if (wants('mission')) await mission();
+  if (wants('mission')) await mission('mission');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.esc-menu');
   await settle();

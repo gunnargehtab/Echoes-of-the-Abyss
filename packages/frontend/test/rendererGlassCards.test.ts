@@ -172,6 +172,11 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.equal(word.style.fontFamily, HUD_DRESS.bronze.fontBody, `"${word.text}" face`);
       }
 
+      // The shell shows the HUD on the first frame it draws in a navy's glass,
+      // and is told once: no later seat puts it back in the card of a HUD with none.
+      const told = () => world.log.calls.filter((call) => call.name === 'onDressed').length;
+      assert.equal(told(), 1);
+
       // A rematch or a resumed match: seated, and nothing heard yet.
       world.chart.resetForNewMatch();
       world.chart.setIdentity(0, Faction.Hadron);
@@ -193,6 +198,29 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       world.frame(2);
       knights('and once it has');
       assert.notEqual(hud.sigLabel.text, '---');
+      assert.equal(told(), 1);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lays the build page for the seat it has, before a snapshot can', async () => {
+    // docs/ui-ux.md §9: a navy's own structure is on its build page. The bar is
+    // laid again when what it reads changes, and before the first snapshot a
+    // seat re-assigned in the ready room is all of it that does.
+    const world = await boot({ width: STRIP_WIDTH_PX });
+    try {
+      world.chart.resetForNewMatch();
+      const pages = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron].map(
+        (faction) => {
+          world.chart.setIdentity(0, faction);
+          world.frame(1);
+          return barNames(world)
+            .map((text) => text.text)
+            .join(' ');
+        }
+      );
+      assert.equal(new Set(pages).size, 4, `four navies, four pages: ${pages.join(' | ')}`);
     } finally {
       world.teardown();
     }

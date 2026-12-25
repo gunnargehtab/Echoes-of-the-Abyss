@@ -254,6 +254,8 @@ export function GameCanvas({
    * are DOM and read `data-dress` on the wrapper below.
    */
   const [seatFaction, setSeatFaction] = useState<Faction | null>(null);
+  /** The canvas HUD has drawn in that navy's glass, and may be seen (`onDressed`). */
+  const [dressed, setDressed] = useState(false);
   /**
    * The match clock for a hold's countdown (docs/ui-ux.md §10.5, #1611), set
    * on the whole second and only while the mission has a hold to count down —
@@ -583,6 +585,7 @@ export function GameCanvas({
           onOpenMenu: () => {
             if (statusRef.current === 'connected') setMenuOpen(true);
           },
+          onDressed: () => setDressed(true),
         },
         harness?.application()
       );
@@ -1054,23 +1057,38 @@ export function GameCanvas({
   }, []);
 
   const phase = lobby?.phase ?? MatchPhase.Lobby;
+  const live = status === 'connected';
+  /**
+   * The ready room is up. A mission has none (below), so its Lobby is a moment
+   * of waiting, and so is a room with nobody in it: that is the state's own
+   * default, which a resumed client hears before the real one.
+   */
+  const readying =
+    live &&
+    lobby !== null &&
+    lobby.players.length > 0 &&
+    phase === MatchPhase.Lobby &&
+    missionId === undefined;
+  /**
+   * Nobody in the water yet: a room not joined, a seat not given, or a match
+   * not begun. The HUD has nothing to report then (docs/ui-ux.md §2), so what
+   * stands behind the wait, the refusal or the ready room is the water alone.
+   * The seat is read off the HUD, which has it once it has drawn in it.
+   */
+  const ashore =
+    status === 'connecting' || joinFailed !== null || !dressed || phase === MatchPhase.Lobby;
+  /**
+   * The wait, which outlasts the join: the seat and the match's own state come
+   * after it, each in a message of its own, and until both are in there is no
+   * HUD to stand up and no navy to dress a panel in.
+   */
+  const waiting = status === 'connecting' || (live && ashore && !readying);
   /**
    * A travelled entry not yet in its room, waiting or refused: the frame the
    * travel ended on, with the HUD detached and the wait or the failure a
    * caption at the foot (§7.6 steps 3 and the failure that interrupts them).
    */
-  const held = travelled && (status === 'connecting' || joinFailed !== null);
-  /**
-   * Nobody in the water yet: a room not joined, a seat not given, or a match
-   * not begun. The HUD has nothing to report then (docs/ui-ux.md §2), so what
-   * stands behind the wait, the refusal or the ready room is the water alone.
-   */
-  const ashore =
-    status === 'connecting' ||
-    joinFailed !== null ||
-    seatFaction === null ||
-    phase === MatchPhase.Lobby;
-  const live = status === 'connected';
+  const held = travelled && (waiting || joinFailed !== null);
   /** This seat's own readiness — what "Again" and "Rematch" toggle. */
   const selfReady = lobby?.players.find((player) => player.sessionId === sessionId)?.ready ?? false;
   /**
@@ -1143,8 +1161,8 @@ export function GameCanvas({
           {FREE_WATER_SLICE && live && phase === MatchPhase.Playing && (
             <p className="decorative-life">DECORATIVE LIFE — NO TACTICAL SIGNAL</p>
           )}
-          {live && phase !== MatchPhase.Lobby && <ContactLog entries={log} onFocus={focusOn} />}
-          {live && phase !== MatchPhase.Lobby && mission !== null && (
+          {live && !ashore && <ContactLog entries={log} onFocus={focusOn} />}
+          {live && !ashore && mission !== null && (
             <MissionPanel
               view={mission}
               {...(boundSig === null ? {} : { boundSig })}
@@ -1153,12 +1171,8 @@ export function GameCanvas({
               onCommanderAbility={() => clientRef.current?.commanderAbility()}
             />
           )}
-          {live && phase !== MatchPhase.Lobby && skirmish && (
-            <SkirmishOrders seated={seated} harvest={harvest} />
-          )}
-          {live && phase !== MatchPhase.Lobby && missionLines.length > 0 && (
-            <MissionLog lines={missionLines} />
-          )}
+          {live && !ashore && skirmish && <SkirmishOrders seated={seated} harvest={harvest} />}
+          {live && !ashore && missionLines.length > 0 && <MissionLog lines={missionLines} />}
           {/* Last of the in-match layer, and that is the whole of its stacking
             rule: nothing here carries a `z-index`, so DOM order is paint order
             (§2's "DOM order stacks them"). Rendered before the panels, the
@@ -1170,11 +1184,11 @@ export function GameCanvas({
             It takes nothing from the panels in exchange: the layer is
             `pointer-events: none` and the controls themselves sit inside the
             66 px strip, clear of the log's `top: 74px`. */}
-          {live && phase !== MatchPhase.Lobby && <StripReadouts boxes={readouts} host={hostRef} />}
+          {live && !ashore && <StripReadouts boxes={readouts} host={hostRef} />}
           {/* A mission has no faction to pick and no readiness to declare — the
           room pins both — so the ready room is not shown at all rather than
           shown empty. */}
-          {live && phase === MatchPhase.Lobby && lobby !== null && missionId === undefined && (
+          {readying && lobby !== null && (
             <DressContext.Provider value={PORT_DRESS}>
               <Lobby
                 mapName={mapName}
@@ -1218,9 +1232,9 @@ export function GameCanvas({
           )}
         </div>
       </DressContext.Provider>
-      {/* Above everything it made inert. It never coexists with the !live
-          overlay below: a signal that is not 'connected' closes the menu and
-          refuses to open it, so the overlay is always read unobstructed. */}
+      {/* Above everything it made inert. It never coexists with the notice
+          below: a signal that is not 'connected' closes the menu and refuses to
+          open it, and a joined player's wait stands aside for it. */}
       {menuOpen && (
         // The seat's own glass, as the console's round it; the port's in the
         // ready room, where the seat changes with every card a commander
@@ -1254,8 +1268,9 @@ export function GameCanvas({
           </button>
         </div>
       )}
-      {!live && !glFailed && (
-        // A travelled entry waiting on its room holds the frame the travel
+      {(!live || (waiting && !menuOpen)) && !glFailed && (
+        // The menu is a player's way out of a wait, so the notice stands aside
+        // for it. A travelled entry waiting on its room holds the frame the travel
         // ended on (docs/world-map.md §7.6 step 3): the wait is a caption at
         // the foot, not glass over the world, and so is a refused join. A
         // signal lost once in the room is information and keeps the glass.
@@ -1265,7 +1280,7 @@ export function GameCanvas({
         <div className={held ? 'game-overlay game-overlay-held' : 'game-overlay'}>
           <GlassBacking shade small />
           <h2>
-            {status === 'connecting' && 'Listening…'}
+            {waiting && 'Listening…'}
             {status === 'reconnecting' && 'Signal lost — re-acquiring'}
             {status === 'error' && (joinFailed === 'refused' ? 'Turned away' : 'No signal')}
             {status === 'closed' && 'Connection closed'}
