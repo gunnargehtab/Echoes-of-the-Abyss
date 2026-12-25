@@ -424,6 +424,45 @@ describe('the shell: the world behind the board', () => {
     }
   });
 
+  it('runs the hydrophone behind every screen the world is not behind, and one at a time', async () => {
+    // docs/ui-ux.md §14, "The listening room": a menu's glass bends whichever
+    // it is, so a screen with neither stands on nothing. Never both, and never
+    // in a match, whose water is real.
+    const view = await shell();
+    const falls = () => view.allByClass('port-fall').filter((node) => node.type === 'div').length;
+    const dressed = () => view.shows('090');
+    try {
+      assert.equal(falls(), 1, 'behind the title');
+      assert.ok(dressed(), 'where it is the instrument it is');
+      for (const [door, screen] of [
+        ['Settings', 'settings'],
+        ['Credits', 'the credits'],
+        ['Solo game', 'match setup'],
+        ['Multiplayer', 'the browser'],
+        ['Tutorial', "the Tutorial door's briefing"],
+      ] as const) {
+        await click(view, door);
+        assert.equal(falls(), 1, `behind ${screen}`);
+        assert.equal(dressed(), false, `with no axis over ${screen}`);
+        await click(view, 'Back');
+      }
+      await boardBriefing(view);
+      assert.equal(falls(), 0, "the board's briefing has the world");
+      await click(view, 'Back');
+      assert.equal(falls(), 0, 'and so has the board');
+      await click(view, 'The record');
+      assert.equal(falls(), 1, 'behind the record');
+    } finally {
+      await view.unmount();
+    }
+    const match = await shell('?map=smoke-basin');
+    try {
+      assert.equal(match.allByClass('port-fall').length, 0, 'and never in a match');
+    } finally {
+      await match.unmount();
+    }
+  });
+
   it('draws the world behind the board and its briefing only', async () => {
     const view = await shell();
     try {

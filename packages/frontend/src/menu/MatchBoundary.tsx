@@ -12,6 +12,7 @@
  */
 
 import { Component, type ReactNode } from 'react';
+import { GlassBacking } from '../game/GlassBacking.tsx';
 
 export interface MatchBoundaryProps {
   onRetry(): void;
@@ -31,6 +32,7 @@ export class MatchBoundary extends Component<MatchBoundaryProps, { failure: stri
     return (
       <div className="game-root">
         <div className="game-overlay">
+          <GlassBacking shade small />
           <h2>The match stopped</h2>
           {/* The error's own text stays, small, under the sentence: this is
               the one failure the client cannot explain, and a player quoting

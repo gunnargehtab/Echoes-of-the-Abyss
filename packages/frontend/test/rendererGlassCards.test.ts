@@ -140,9 +140,10 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
     return world;
   }
 
-  it("wears the seat's navy from the first snapshot, and plate VI before it", async () => {
-    // docs/ui-ux.md §12.5, rule 5. A seat is assigned in the lobby and changes
-    // with every card tried there, so an identity alone dresses nothing.
+  it("wears the seat's navy from the seat on, its figures come or not", async () => {
+    // docs/ui-ux.md §12.5, rule 5: a match opens in its navy's glass, with §3's
+    // pre-snapshot form in it, so no player sees the plate VI card. A seat
+    // re-assigned in the ready room re-dresses a HUD the shell has put away.
     type Dressed = {
       blockTitles: Text[];
       sigLabel: Text;
@@ -171,26 +172,55 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         assert.equal(word.style.fontFamily, HUD_DRESS.bronze.fontBody, `"${word.text}" face`);
       }
 
-      // A rematch is a lobby again: seated, and nothing heard yet.
+      // The shell shows the HUD on the first frame it draws in a navy's glass,
+      // and is told once: no later seat puts it back in the card of a HUD with none.
+      const told = () => world.log.calls.filter((call) => call.name === 'onDressed').length;
+      assert.equal(told(), 1);
+
+      // A rematch or a resumed match: seated, and nothing heard yet.
       world.chart.resetForNewMatch();
       world.chart.setIdentity(0, Faction.Hadron);
       world.frame(2);
-      assert.equal(DRESS.name, 'plate', 'seated and unheard: the port\u2019s card');
-      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.plate.fontDisplay);
-      for (const word of words(hud)) {
-        assert.equal(word.style.fontFamily, HUD_DRESS.plate.fontBody, `"${word.text}" face`);
-      }
+      const knights = (when: string): void => {
+        assert.equal(DRESS.name, 'cyanotype', `the Knights\u2019 glass ${when}`);
+        assert.equal(CHROME, HUD_DRESS.cyanotype.ink);
+        // Every label built in another glass's faces is moved, not only new ones.
+        assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.cyanotype.fontDisplay);
+        assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.cyanotype.fontData);
+        for (const word of words(hud)) {
+          assert.equal(word.style.fontFamily, HUD_DRESS.cyanotype.fontBody, `"${word.text}" face`);
+        }
+      };
+      knights('before the room has spoken');
+      assert.equal(hud.sigLabel.text, '---', 'with no figure in it yet (§3)');
 
       world.chart.applySnapshot(cannedSnapshot(301));
       world.frame(2);
-      assert.equal(DRESS.name, 'cyanotype', 'the Knights\u2019 glass, once the room has spoken');
-      assert.equal(CHROME, HUD_DRESS.cyanotype.ink);
-      // Every label built in the port's faces is moved, not only the new ones.
-      assert.equal(hud.blockTitles[0]!.style.fontFamily, HUD_DRESS.cyanotype.fontDisplay);
-      assert.equal(hud.sigLabel.style.fontFamily, HUD_DRESS.cyanotype.fontData);
-      for (const word of words(hud)) {
-        assert.equal(word.style.fontFamily, HUD_DRESS.cyanotype.fontBody, `"${word.text}" face`);
-      }
+      knights('and once it has');
+      assert.notEqual(hud.sigLabel.text, '---');
+      assert.equal(told(), 1);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lays the build page for the seat it has, before a snapshot can', async () => {
+    // docs/ui-ux.md §9: a navy's own structure is on its build page. The bar is
+    // laid again when what it reads changes, and before the first snapshot a
+    // seat re-assigned in the ready room is all of it that does.
+    const world = await boot({ width: STRIP_WIDTH_PX });
+    try {
+      world.chart.resetForNewMatch();
+      const pages = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron].map(
+        (faction) => {
+          world.chart.setIdentity(0, faction);
+          world.frame(1);
+          return barNames(world)
+            .map((text) => text.text)
+            .join(' ');
+        }
+      );
+      assert.equal(new Set(pages).size, 4, `four navies, four pages: ${pages.join(' | ')}`);
     } finally {
       world.teardown();
     }
@@ -199,9 +229,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
   it("stands the Klaxon's legend on the Consortium's strip alone, from its first snapshot", async () => {
     // docs/ui-ux.md §12.5, "Two legends": the Consortium's glass carries one
     // engraved legend, whether or not its bend is live, so under the Klaxon's
-    // 60 here. Before the first snapshot the strip wears plate VI (rule 5),
-    // and a lobby's seat changes with every card tried there. At the frames'
-    // width, where the strip has room for it.
+    // 60 here. Before the first snapshot the meter has no second line (§3), and
+    // the legend stands in it. At the frames' width, where the strip has room
+    // for it.
     const world = await boot({ width: STRIP_WIDTH_PX });
     const stage = world.app.stage as unknown as Container;
     try {
@@ -214,7 +244,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         world.chart.resetForNewMatch();
         world.chart.setIdentity(0, faction);
         world.frame(2);
-        assert.equal(textSaying(stage, 'KLAXON'), null, `on plate VI, seated as ${faction}`);
+        assert.equal(textSaying(stage, 'KLAXON'), null, `unheard, seated as ${faction}`);
         world.chart.applySnapshot({ ...cannedSnapshot(301), peakSig: 42 });
         world.frame(2);
         assert.equal(
@@ -351,9 +381,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       );
       assert.ok(!titled(), 'the round glass carries no title');
 
-      // The plate VI card: no disc, the square under its title.
-      world.chart.resetForNewMatch();
-      world.chart.setIdentity(0, Faction.Bathyarch);
+      // The plate VI card, a HUD's with no seat: no disc, the square under its
+      // title.
+      (world.chart as unknown as { navyKit: DressKit }).navyKit = kitFor('plate');
       world.frame(2);
       assert.equal(DRESS.name, 'plate');
       assert.equal(chart.scopeDisc(), null);
@@ -2241,8 +2271,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     for (const dress of ['plate', 'bronze', 'seaglass', 'slate', 'cyanotype'] as const) {
       const world = await boot({ width: WIDE });
       try {
-        // By dress and not by seat: a seat wears the plate VI card only until
-        // its first snapshot, and this one needs a snapshot to grey its keys.
+        // By dress and not by seat: no seat wears the plate VI card.
         (world.chart as unknown as { navyKit: DressKit }).navyKit = kitFor(dress);
         const base = cannedSnapshot(301);
         // A price out of reach, a depth its hull cannot carry a charge to, a

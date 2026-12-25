@@ -1,5 +1,5 @@
 /* The canvas is the application; chrome stays out of its way.
-   Panel anatomy transcribes docs/style-neon-noir.md ("UI chrome — the plate VI card"). */
+   Every panel is the glass of docs/style-neon-noir.md ("Navy dress"). */
 
 .app {
   width: 100vw;
@@ -162,6 +162,12 @@
   overflow: visible;
 }
 
+/* What a menu's pane shades: everything round it (glassLayer.ts `shade`), by
+   the depth its screen gives, and nothing where a screen gives none. */
+.glass-shade {
+  fill: rgb(3 8 14 / var(--pane-shade, 0));
+}
+
 /* The field's cap: the minimum of the water and a grey (hudDress.ts
    `solveCap`), under the veil. A blend rather than a filter, so it holds in
    a browser that cannot bend (rule 7). It is the field's sibling: inside a
@@ -174,71 +180,63 @@
   overflow: visible;
 }
 
+/* A wait or a failure, said in a pane of the port's glass in the middle of the
+   window (docs/ui-ux.md §14, "When something fails"). */
 .game-overlay {
   position: absolute;
   inset: 0;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(36rem, 100vw - 2rem);
+  height: fit-content;
+  margin: auto;
+  padding: calc(var(--dress-band-small) + 14px) calc(var(--dress-band-small) + 18px);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 2rem;
-  text-align: center;
-  color: var(--text-bright);
-  /* Glass over the scene, gradient downward into black: depth is always below. */
-  background: linear-gradient(rgba(7, 14, 26, 0.82), rgba(3, 8, 14, 0.92));
-  font-family: var(--font-data);
+  gap: 0.7rem;
+  color: var(--glass-text);
+  font-family: var(--dress-font-body);
+  text-align: left;
   pointer-events: none;
+  --pane-shade: 0.55;
 }
 
 /* A travelled entry's wait for its room (GameCanvas): the frame the travel
-   ended on stays in view, the HUD stays off until the first state brings it,
-   and the wait is said at the foot. */
+   ended on stays in view, the HUD stays off until it has drawn in its navy's
+   glass, and the wait is said at the foot. It is off behind every other wait as
+   well, a join that failed and the ready room, where it has no figure to give
+   and its words would print through the pane: what stands there is the water. */
 .game-root-held .game-host,
-.game-root-held .glass-host {
+.game-root-held .glass-host,
+.game-root-ashore .game-host,
+.game-root-ashore .glass-host {
   visibility: hidden;
 }
 
 .game-overlay-held {
-  justify-content: flex-end;
-  padding-bottom: 3rem;
-  background: none;
+  margin-bottom: 3rem;
+  --pane-shade: 0;
 }
 
-.game-overlay h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  /* Cyan is the interface voice; the halo is the glow recipe's second layer. */
-  color: var(--neon-cyan);
-  text-shadow: 0 0 8px rgba(53, 224, 255, 0.35);
+/* A wait is a title and nothing under it, so it has no rule. */
+.game-overlay h2:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .game-overlay p {
   margin: 0;
-  max-width: 34rem;
-  font-size: 0.85rem;
-  line-height: 1.6;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
-}
-
-.game-overlay code {
-  padding: 0.1rem 0.35rem;
-  /* Magenta bevel on glass — the plate VI card, at readout scale. */
-  border: 1px solid rgba(255, 61, 166, 0.55);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  box-shadow: 0 0 6px rgba(255, 61, 166, 0.2);
+  font-size: 0.92rem;
+  line-height: 1.5;
 }
 
 .game-overlay-detail {
-  font-size: 0.75rem;
-  opacity: 0.7;
+  font-family: var(--dress-font-data);
+  color: var(--glass-label);
+}
+
+.game-overlay p.game-overlay-detail {
+  font-size: 0.8rem;
 }
 
 /*
@@ -327,14 +325,17 @@
      late would be a worse instrument than one that is simply there. */
   transform: scale(var(--ui-scale, 1));
   transform-origin: top left;
-  border: 1px solid rgba(255, 61, 166, 0.45);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  font-family: var(--font-data);
-  font-size: 0.68rem;
-  line-height: 1.6;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
+  /* A gloss on the veil's own ink (docs/ui-ux.md §12.5, "What stands on the
+     glass"), opaque: it opens over another panel's words, and a pane would
+     print them through it. */
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 30%, transparent);
+  border-radius: min(var(--dress-key), 8px);
+  background: rgb(4 9 14);
+  font-family: var(--dress-font-body);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  color: var(--glass-label);
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
@@ -618,51 +619,281 @@
 }
 
 /*
+ * The menus' glass — docs/ui-ux.md §12.5, docs/style-neon-noir.md "Navy dress".
+ *
+ * Every menu is the HUD's one material: a pane its words stand in, and keys
+ * that are wells in the pane's field. The pane is `GlassBacking`'s, laid as the
+ * panel's first child, and which glass it is comes down as the `--dress-*`
+ * tokens at the foot of this file: the seat's navy over a match, the port's own
+ * everywhere else.
+ *
+ * Nothing from a panel out to the page may be a stacking context: no
+ * `z-index`, transform, filter, clip-path, mask or opacity under 1. The field's
+ * cap is a blend, a blend makes its stacking context a group of its own, and
+ * Chromium hands a pane inside one an empty backdrop, so the lens bends nothing
+ * and the field is flat grey. So the pane is not sent behind the words by a
+ * `z-index`: the words are positioned, and paint after it.
+ *
+ * Nothing here is lit but what a player has set or must answer (rule 2): a key
+ * that is on, in tells; a key that waits on them, in asks; a cost, in threat.
+ */
+.glass-backing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.menu-panel,
+.lobby-panel,
+.result-panel,
+.mission-result-card,
+.travel-bar {
+  position: relative;
+  box-sizing: border-box;
+  /* No word stands on the rim band (§12.5 rule 3). */
+  padding: calc(var(--dress-band) + 12px);
+  color: var(--glass-text);
+  font-family: var(--dress-font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.glass-backing ~ * {
+  position: relative;
+}
+
+/* A pane's title and the rule under it, as every block of the console has
+   them; the Knights' is doubled. */
+.menu-head h2,
+.lobby-head h2,
+.result-panel h2,
+.mission-result-panel h2,
+.game-overlay h2 {
+  position: relative;
+  margin: 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--dress-rule);
+  font-family: var(--dress-font-display);
+  font-size: calc(1.35rem * var(--dress-display-scale, 1));
+  font-weight: var(--dress-display-weight);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--glass-title);
+}
+
+.menu-head h2::after,
+.lobby-head h2::after,
+.result-panel h2::after,
+.mission-result-panel h2::after,
+.game-overlay h2::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: var(--dress-rule-under, transparent);
+}
+
+/*
+ * A key: a well in the pane's field (style-neon-noir.md "The pane"). Live, a
+ * breath of white from its top to its foot, with a glint along the top and the
+ * navy's rim at 16 %. Every control in a menu is one, whatever it is called.
+ */
+.menu-entry,
+.menu-map,
+.menu-commit,
+.menu-back,
+.menu-secondary,
+.menu-subscreen,
+.menu-subscreen-inline,
+.menu-layout,
+.menu-choice-option,
+.menu-browse-row,
+.menu-chip,
+.campaign-slot,
+.lobby-faction,
+.lobby-chip,
+.lobby-ready,
+.lobby-add-ai,
+.result-rematch,
+.result-exit,
+.mission-result-again,
+.mission-result-exit,
+.game-overlay-back {
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: linear-gradient(rgb(255 255 255 / 8%), rgb(255 255 255 / 2.5%));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%);
+  color: var(--glass-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu-entry:hover:not(:disabled),
+.menu-map:hover,
+.menu-commit:hover:not(:disabled),
+.menu-back:hover,
+.menu-secondary:hover,
+.menu-subscreen:hover,
+.menu-subscreen-inline:hover,
+.menu-layout:hover,
+.menu-choice-option:hover,
+.menu-browse-row:hover:not(:disabled),
+.menu-chip:hover:not(:disabled),
+.campaign-slot:hover:not([aria-disabled='true']),
+.lobby-faction:hover:not(:disabled),
+.lobby-chip:hover:not(:disabled),
+.lobby-ready:hover:not(:disabled),
+.lobby-add-ai:hover:not(:disabled),
+.result-rematch:hover:not(:disabled),
+.result-exit:hover,
+.mission-result-again:hover,
+.mission-result-exit:hover,
+.game-overlay-back:hover {
+  border-color: color-mix(in srgb, var(--dress-rim) 50%, transparent);
+  background: linear-gradient(rgb(255 255 255 / 15%), rgb(255 255 255 / 6%));
+}
+
+/* The ring that says where the keyboard is, in the ink that tells. */
+.menu-entry:focus-visible,
+.menu-map:focus-visible,
+.menu-commit:focus-visible,
+.menu-back:focus-visible,
+.menu-secondary:focus-visible,
+.menu-subscreen:focus-visible,
+.menu-subscreen-inline:focus-visible,
+.menu-layout:focus-visible,
+.menu-choice-option:focus-visible,
+.menu-browse-row:focus-visible,
+.menu-chip:focus-visible,
+.menu-binding-key:focus-visible,
+.menu-input:focus-visible,
+.campaign-slot:focus-visible,
+.lobby-faction:focus-visible,
+.lobby-chip:focus-visible,
+.lobby-ready:focus-visible,
+.lobby-add-ai:focus-visible,
+.result-rematch:focus-visible,
+.result-exit:focus-visible,
+.mission-result-again:focus-visible,
+.mission-result-exit:focus-visible,
+.game-overlay-back:focus-visible {
+  outline: 2px solid var(--glass-tells);
+  outline-offset: 2px;
+}
+
+/* On, or the way on: lit in the ink that tells, as a toggled key is. */
+.menu-commit,
+.lobby-ready,
+.result-rematch,
+.mission-result-again,
+.menu-map.mine,
+.lobby-chip[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--glass-tells) 62%, transparent);
+  background: color-mix(in srgb, var(--glass-tells) 11%, transparent);
+  color: var(--glass-tells);
+}
+
+.menu-commit:hover:not(:disabled),
+.lobby-ready:hover:not(:disabled),
+.result-rematch:hover:not(:disabled),
+.mission-result-again:hover {
+  border-color: var(--glass-tells);
+  background: color-mix(in srgb, var(--glass-tells) 20%, transparent);
+}
+
+/* Waiting on the player: lit in the ink that asks, as an armed key is. */
+.menu-resume,
+.lobby-add-ai.lead {
+  border-color: color-mix(in srgb, var(--glass-asks) 45%, transparent);
+  background: color-mix(in srgb, var(--glass-asks) 7%, transparent);
+  color: var(--glass-asks);
+}
+
+/* A greyed key: less white, less rim, no glint, and its words in `off`. */
+.menu-entry:disabled,
+.menu-commit:disabled,
+.menu-browse-row:disabled,
+.menu-chip:disabled,
+.lobby-ready:disabled,
+.lobby-add-ai:disabled,
+.result-rematch:disabled {
+  border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
+  background: rgb(255 255 255 / 2%);
+  box-shadow: none;
+  color: var(--glass-off);
+  cursor: default;
+}
+
+/* The words on a key that is a button and not a row: spaced capitals. */
+.menu-commit,
+.menu-back,
+.menu-secondary,
+.menu-chip,
+.lobby-ready,
+.lobby-add-ai,
+.lobby-chip,
+.result-rematch,
+.result-exit,
+.mission-result-again,
+.mission-result-exit,
+.game-overlay-back {
+  padding: 0.55rem 1.15rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/*
  * Lobby and result — docs/tech-stack.md "Match lifecycle", docs/style-neon-noir.md.
  *
  * DOM, not canvas: these are the only screens in the game that are chrome
  * rather than world, and they want focus rings, tab order and selectable text.
- * The plate VI card anatomy is the same as the contact log's — glass, magenta
- * bevel, cyan as the interface voice.
+ * Their panes and keys are the menus'.
  */
 .lobby {
+  --pane-shade: 0.35;
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 1rem;
   overflow-y: auto;
-  background: linear-gradient(rgba(7, 14, 26, 0.88), rgba(3, 8, 14, 0.95));
-  font-family: var(--font-data);
-  color: var(--text-dim);
 }
 
 .lobby-panel {
-  width: min(760px, 100%);
+  width: min(820px, 100%);
+  margin-block: auto;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.8rem;
 }
 
-/* The ready room is port chrome, so its header takes the display voice too. */
+/* The water on the title's right, as a console block has its count, and the
+   room's code under the rule. */
+.lobby-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
 .lobby-head h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 8px rgba(53, 224, 255, 0.35);
+  flex: 1 0 100%;
 }
 
 .lobby-map {
-  margin: 0.25rem 0 0;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  opacity: 0.65;
 }
 
 .lobby-factions {
@@ -670,209 +901,193 @@
   /* Two by two at panel width: four navies read as a set of four, and a
      3+1 row makes the odd one out look like an afterthought. */
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 0.6rem;
+  gap: 0.45rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* The card is the first place a commander meets their navy's colour, and it has
+   to be the same colour their hulls will burn: it inks the navy's glyph and the
+   card's rim, and lights the one card that is theirs. */
 .lobby-faction {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.15rem;
   width: 100%;
   height: 100%;
-  padding: 0.7rem 0.8rem;
-  /* The faction's own glow, passed in as a custom property: the card is the
-     first place a commander meets their navy's colour, and it has to be the
-     same colour their hulls will burn. */
-  border: 1px solid color-mix(in srgb, var(--faction) 45%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  color: var(--text-dim);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  padding: 0.6rem 0.95rem;
+  border-color: color-mix(in srgb, var(--faction) 45%, transparent);
 }
 
-.lobby-faction:hover:not(:disabled) {
+.lobby-faction.mine,
+.lobby-faction.mine:hover {
   border-color: var(--faction);
-  background: color-mix(in srgb, var(--faction) 10%, var(--abyss-glass));
-}
-
-.lobby-faction:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
-.lobby-faction.mine {
-  border-color: var(--faction);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--faction) 35%, transparent);
+  background: color-mix(in srgb, var(--faction) 12%, transparent);
 }
 
 .lobby-faction.taken {
+  border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
+  background: rgb(255 255 255 / 2%);
+  box-shadow: none;
+  color: var(--glass-off);
   cursor: not-allowed;
-  opacity: 0.4;
 }
 
 .lobby-faction-name {
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* A navy's glyph is in its ink, and its name in the glass's (§12.5): over the
+   brightest water the Directorate's crimson falls short of 3:1 on a field, and
+   further short on a key. */
+.lobby-faction-name svg,
+.campaign-head-name svg,
+.briefing-register svg {
   color: var(--faction);
 }
 
 .lobby-faction-doctrine {
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--glass-label);
 }
 
 .lobby-faction-summary {
-  font-size: 0.68rem;
-  line-height: 1.55;
-  opacity: 0.85;
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 .lobby-faction-holder {
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-cyan);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--glass-label);
 }
 
+.lobby-faction.taken :is(.lobby-faction-name svg, .lobby-faction-doctrine) {
+  color: var(--glass-off);
+}
+
+/* The roster is a well in the field, a rule between its rows. */
 .lobby-roster {
   margin: 0;
   padding: 0;
   list-style: none;
-  border: 1px solid rgba(255, 61, 166, 0.35);
-  border-radius: 4px;
-  background: var(--abyss-glass);
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(0 0 0 / 24%);
 }
 
 .lobby-roster-row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 0.8rem;
-  padding: 0.35rem 0.7rem;
-  font-size: 0.68rem;
+  grid-template-columns: 1fr auto minmax(6rem, auto);
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 1.6rem;
+  padding: 0.3rem 0.95rem;
+  font-size: 0.86rem;
 }
 
 .lobby-roster-row + .lobby-roster-row {
-  border-top: 1px solid rgba(255, 61, 166, 0.18);
+  border-top: 1px solid color-mix(in srgb, var(--dress-rim) 10%, transparent);
+}
+
+.lobby-roster-name {
+  font-weight: 600;
+}
+
+.lobby-roster-faction {
+  color: var(--glass-label);
 }
 
 .lobby-roster-state {
-  letter-spacing: 0.14em;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-align: right;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--glass-label);
 }
 
 .lobby-roster-row.ready .lobby-roster-state {
-  color: var(--text-cyan);
-  opacity: 1;
+  color: var(--glass-tells);
 }
 
 /* A dropped commander is still on the roster, and their fleet is still
    audible — the row dims rather than disappearing, because the slot is held. */
-.lobby-roster-row.dropped {
-  opacity: 0.45;
+.lobby-roster-row.dropped > * {
+  color: var(--glass-off);
 }
 
 .lobby-foot {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.6rem 0.8rem;
 }
 
-.lobby-ready,
-.result-rematch {
-  padding: 0.45rem 1.4rem;
-  border: 1px solid var(--neon-cyan);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--neon-cyan);
-  font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(53, 224, 255, 0.18);
-}
-
-.lobby-ready:hover:not(:disabled),
-.result-rematch:hover:not(:disabled) {
-  background: rgba(53, 224, 255, 0.12);
-}
-
-.lobby-ready:disabled,
-.result-rematch:disabled {
-  cursor: default;
-  opacity: 0.45;
+/* The room's other door, at the far end of its foot, as the console's MENU is
+   at the far end of its row. */
+.lobby-menu {
+  margin-left: auto;
 }
 
 .lobby-hint,
 .result-hint {
   margin: 0;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  opacity: 0.6;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--glass-label);
 }
 
 /*
  * The result card sits in the lower third rather than over the middle: the
  * canvas already draws the verdict across the centre of the screen, and the
  * world behind it stays readable — the contact log is still there to scroll.
+ *
+ * Three rows: what is over the card, the card, and the water under it. The
+ * first takes in the verdict's letters, which end within 20 units of the
+ * middle, so in a short window the last gives way and the card keeps clear of
+ * the line (docs/ui-ux.md §12.5).
  */
 .result {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: flex-end;
+  display: grid;
+  grid-template-rows: minmax(calc(50% + 20px * var(--ui-scale, 1)), 1fr) auto minmax(0, 16vh);
   justify-content: center;
-  padding-bottom: 16vh;
+  align-content: end;
   pointer-events: none;
-  font-family: var(--font-data);
-  color: var(--text-dim);
 }
 
 .result-panel {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 1.6rem;
-  border: 1px solid rgba(255, 61, 166, 0.45);
-  border-radius: 4px;
-  background: linear-gradient(rgba(7, 14, 26, 0.9), rgba(3, 8, 14, 0.94));
+  gap: 0.6rem;
+  min-width: 22rem;
   pointer-events: auto;
-  text-align: center;
 }
 
-/* The verdict is a title, so it takes the display voice — the same register
-   as the canvas banner behind it. */
-.result-panel h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+/* The verdict is said by its words, and its ink agrees with them: the ink that
+   tells for a match won, the track's red for one lost, which holds 5:1 over the
+   brightest water where the banner's threat ink holds 3.9. */
+.result-panel h2.result-won {
+  color: var(--glass-tells);
 }
 
-.result-won {
-  color: var(--neon-cyan);
-  text-shadow: 0 0 8px rgba(53, 224, 255, 0.35);
-}
-
-.result-lost {
+.result-panel h2.result-lost {
   color: #ff6b5b;
 }
 
 .result-line {
   margin: 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
+  font-size: 0.94rem;
 }
 
 /*
@@ -884,34 +1099,19 @@
  * actually matters — difficulty is decision quality, never information.
  */
 .lobby-roster-row.ai .lobby-roster-name {
-  color: var(--text-cyan);
+  color: var(--glass-tells);
 }
 
 .lobby-roster-ai {
   display: flex;
-  gap: 0.35rem;
+  justify-content: flex-end;
+  gap: 0.3rem;
 }
 
 .lobby-chip {
-  padding: 0 0.5rem;
-  border: 1px solid rgba(53, 224, 255, 0.4);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.lobby-chip:hover {
-  background: rgba(53, 224, 255, 0.12);
-}
-
-.lobby-chip:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 1px;
+  padding: 0.2rem 0.6rem;
+  border-radius: min(var(--dress-key), 8px);
+  font-size: 0.76rem;
 }
 
 /* Both difficulties side by side, the current one pressed (#1587): a lone
@@ -921,162 +1121,53 @@
   gap: 0.2rem;
 }
 
-.lobby-chip[aria-pressed='true'] {
-  border-color: var(--neon-cyan);
-  background: rgba(53, 224, 255, 0.16);
-  color: var(--neon-cyan);
-}
-
 .lobby-ai-note {
-  margin: -0.4rem 0 0;
-  font-size: 0.62rem;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  opacity: 0.55;
-}
-
-/* Secondary to Ready: adding an opponent is setup, readying is commitment.
-   Alone in the room it is emphasised instead (`.lead`), because Ready would
-   start an empty match (docs/ui-ux.md §14, "The ready room"). It keeps its
-   place, so nothing moves under a second click. */
-.lobby-add-ai {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid rgba(255, 61, 166, 0.5);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.lobby-add-ai:hover:not(:disabled) {
-  background: rgba(255, 61, 166, 0.12);
-}
-
-.lobby-add-ai:disabled {
-  cursor: default;
-  opacity: 0.35;
-}
-
-.lobby-add-ai.lead {
-  padding: 0.45rem 1.4rem;
-  border-color: var(--neon-magenta);
-  color: var(--neon-magenta);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  white-space: nowrap;
-  box-shadow: 0 0 10px rgba(255, 61, 166, 0.22);
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--glass-label);
 }
 
 /*
- * The shell — docs/ui-ux.md §14, docs/style-neon-noir.md.
- *
- * Same plate anatomy as the lobby and result screens: glass fills, magenta
- * bevels for what asks, cyan for what tells, tokens only. The wordmark is the
- * one place the reflection glow is licensed — "on key art and menus only" —
- * and the in-match HUD may not copy it.
+ * The shell — docs/ui-ux.md §14.
  */
 .menu-screen {
   position: absolute;
   inset: 0;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 1.5rem;
-  overflow-y: auto;
-  background: linear-gradient(var(--abyss-floor), var(--abyss-void) 55%, #000);
-  font-family: var(--font-data);
-  color: var(--text-dim);
+  padding: 1rem;
+  overflow: hidden auto;
+  --pane-shade: 0.35;
 }
 
+/* Auto margins rather than `align-items: center`: a panel taller than its
+   window is clipped at the top by the container's centring and cannot be
+   scrolled to, where auto margins fall to nothing and the panel starts at the
+   top. */
 .menu-panel {
   width: min(560px, 100%);
+  margin-block: auto;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 0.9rem;
 }
 
 /* ---------------------------------------------------------------------------
    The listening room — docs/ui-ux.md §14.
 
-   The one screen in the port that is not a centred card: an instrument down the
-   left, the lockup and the doors to its right. The instrument is decoration and
-   the component marks it `aria-hidden`; everything here is only how it looks.
-
-   The entries drop the plate VI card deliberately. That card is the in-match
-   voice and this screen is not the instrument it belongs to, so an entry is a
-   rule with a name on it and a port square at the near end. The magenta bevel,
-   the glass fill and the halo stay where they mean something.
+   The port's hydrophone, across the window: it runs behind every screen the
+   world is not behind, and a menu's glass bends it. It is decoration and the
+   component marks it `aria-hidden`; everything here is only how it looks.
    ------------------------------------------------------------------------- */
-.menu-screen-title {
-  padding: 0;
-  align-items: stretch;
-  justify-content: stretch;
-  /* The fall is sized to the panel, so a page-level scrollbar would resize it
-     and it would resize the page back. The side column scrolls instead. */
+.port-fall {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
   background: linear-gradient(var(--abyss-floor), var(--abyss-void) 58%, #000);
 }
 
-.title-fall {
-  position: relative;
-  flex: 0 0 clamp(15rem, 30vw, 27rem);
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  border-right: 1px solid rgba(53, 224, 255, 0.16);
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.title-fall-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.7rem 0.8rem 0.35rem;
-}
-
-.title-fall-head b {
-  font-weight: 400;
-  color: var(--text-cyan);
-}
-
-.title-fall-axis {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 0.8rem 0.55rem;
-  border-bottom: 1px solid rgba(53, 224, 255, 0.16);
-  font-size: 0.52rem;
-  letter-spacing: 0.1em;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-}
-
-.title-fall-axis span {
-  position: relative;
-}
-
-.title-fall-axis span::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -0.5rem;
-  width: 1px;
-  height: 0.3rem;
-  background: rgba(53, 224, 255, 0.45);
-}
-
-.title-fall-body {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
-.title-fall-canvas {
+.port-fall-canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -1084,200 +1175,200 @@
   height: 100%;
 }
 
-.title-fall-time {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 4.4rem;
-  pointer-events: none;
+/* On the title the fall comes out from under the strip, so the newest row, and
+   with it the mark under the player's hand, is the first one seen. */
+.port-fall-instrument .port-fall-canvas {
+  top: 66px;
+  height: calc(100% - 66px);
 }
 
-.title-fall-time i {
+/* The bearings, each over its own column, and the time down the right-hand
+   edge. Both stand on the fall, so each carries its own ground or the noise
+   reads straight through the digits. */
+.port-fall-axis {
   position: absolute;
-  right: 0.58rem;
-  translate: 0 -50%;
-  padding: 0 0.22rem;
+  inset: 74px 0 auto;
+}
+
+.port-fall-axis span,
+.port-fall-time i {
+  position: absolute;
+  padding: 0.1rem 0.35rem;
+  border-radius: 3px;
+  background: rgb(3 8 14 / 78%);
+  font-family: var(--dress-font-data);
+  font-size: 0.75rem;
   font-style: normal;
-  font-size: 0.52rem;
-  letter-spacing: 0.08em;
-  /* The gutter sits over the fall, so a label carries its own ground or the
-     noise reads straight through the digits. */
-  background: rgba(3, 8, 14, 0.78);
-  color: var(--text-cyan);
+  line-height: 1.2;
+  color: var(--glass-label);
   font-variant-numeric: tabular-nums;
 }
 
-.title-fall-time i::after {
+.port-fall-axis span {
+  translate: -50% 0;
+}
+
+.port-fall-axis span:first-child {
+  translate: 0.75rem 0;
+}
+
+/* The far end gives way to the gutter's `0 s`, which stands on its corner. */
+.port-fall-axis span:last-child {
+  translate: calc(-100% - 5rem) 0;
+}
+
+.port-fall-axis span::before {
   content: '';
   position: absolute;
-  right: -0.58rem;
+  left: 50%;
+  top: -8px;
+  width: 1px;
+  height: 6px;
+  background: var(--glass-label);
+}
+
+.port-fall-time {
+  position: absolute;
+  inset: 66px 0 0 auto;
+  width: 4.4rem;
+}
+
+.port-fall-time i {
+  right: 0.75rem;
+  translate: 0 -50%;
+}
+
+.port-fall-time i::after {
+  content: '';
+  position: absolute;
+  right: -0.75rem;
   top: 50%;
-  width: 0.46rem;
+  width: 0.55rem;
   height: 1px;
-  background: rgba(53, 224, 255, 0.4);
+  background: var(--glass-label);
 }
 
-.title-fall-foot {
+/* The instrument's strip: the match's own, in measure and place, 60 px tall, 6
+   under the window's top and 8 in from each side, and its cells are the
+   match's, a label over a value with a thin rule before each. */
+.title-strip {
+  position: absolute;
+  inset: 6px 8px auto;
+  box-sizing: border-box;
+  height: 60px;
+  padding: 0 calc(var(--dress-band-small) + 11px);
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  padding: 0.5rem 0.8rem 0.6rem;
-  border-top: 1px solid rgba(53, 224, 255, 0.16);
-  font-size: 0.52rem;
-  opacity: 0.7;
-  font-variant-numeric: tabular-nums;
+  gap: 1rem;
+  font-family: var(--dress-font-body);
 }
 
-.title-side {
-  flex: 1 1 auto;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.8rem;
-  padding: clamp(1.5rem, 4vw, 3.4rem);
-  overflow-y: auto;
-  /* `#root` centres text for the rest of the app; a column of rules does not
-     want that, and neither does a definition list. */
-  text-align: left;
-  /* The logo's context is allowed the one atmospheric statement of the brand:
-     a faint violet rise from the bottom edge — the Mouth is below. It belongs
-     to the void the lockup sits in rather than to the instrument, and the
-     reservation on violet holds everywhere else (docs/naming.md). */
-  background: radial-gradient(62% 34% at 46% 108%, rgba(139, 92, 246, 0.14), transparent 70%);
-}
-
-.menu-screen-title .title-masthead {
-  align-items: flex-start;
-  text-align: left;
-  gap: 0.7rem;
-  margin-bottom: 0;
-}
-
-/* Capped, because a rule that runs the width of a wide screen stops reading as
-   a row and starts reading as a divider. */
-.title-entries {
-  display: flex;
-  flex-direction: column;
-  max-width: 46rem;
-}
-
-.title-entry {
-  display: grid;
-  grid-template-columns: 0.5rem minmax(6.5rem, 9rem) 1fr;
-  align-items: baseline;
-  gap: 0 0.9rem;
-  padding: 0.6rem 0.2rem 0.58rem;
-  border: 0;
-  border-top: 1px solid rgba(111, 138, 156, 0.2);
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.title-entry:last-child {
-  border-bottom: 1px solid rgba(111, 138, 156, 0.2);
-}
-
-.title-entry-port {
-  width: 0.4rem;
-  height: 0.4rem;
-  translate: 0 -0.05rem;
-  border: 1px solid rgba(53, 224, 255, 0.4);
-}
-
-.title-entry .menu-entry-note {
-  font-size: 0.66rem;
-  opacity: 0.68;
-}
-
-.title-entry:hover,
-.title-entry:focus-visible {
-  border-top-color: var(--neon-magenta);
-  background: rgba(255, 61, 166, 0.06);
-}
-
-.title-entry:hover .title-entry-port,
-.title-entry:focus-visible .title-entry-port {
-  border-color: var(--neon-magenta);
-  background: var(--neon-magenta);
-}
-
-.title-entry:hover .menu-entry-label,
-.title-entry:focus-visible .menu-entry-label {
-  color: var(--neon-magenta);
-}
-
-.title-entry:hover .menu-entry-note,
-.title-entry:focus-visible .menu-entry-note {
-  opacity: 1;
-}
-
-.title-entry:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: -1px;
-}
-
-/* A held seat asks; magenta is the ink that asks. */
-.title-entry.menu-resume {
-  border-top-color: rgba(255, 61, 166, 0.65);
-}
-
-.title-entry.menu-resume .title-entry-port {
-  border-color: var(--neon-magenta);
-}
-
-.title-entry.menu-resume .menu-entry-label {
-  color: var(--neon-magenta);
-}
-
-/* The readable half of the instrument: the fall is hidden from assistive
-   technology, so what it is saying is said here in words. */
-.title-state {
-  display: grid;
-  grid-template-columns: max-content max-content;
-  gap: 0.3rem 1.6rem;
+.title-strip-name {
   margin: 0;
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
+  font-family: var(--dress-font-display);
+  font-size: calc(0.94rem * var(--dress-display-scale, 1));
+  font-weight: var(--dress-display-weight);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--glass-title);
+}
+
+.title-state {
+  flex: 1;
+  display: flex;
+  margin: 0;
+  text-align: left;
+}
+
+.title-state > div {
+  padding: 0 1rem;
+  border-left: 1px solid color-mix(in srgb, var(--dress-rim) 22%, transparent);
+  white-space: nowrap;
+}
+
+/* A strip that runs short gives up what the instrument is set to, which says
+   nothing, and keeps what the port's state is. */
+@media (max-width: 760px) {
+  .title-state-set {
+    display: none;
+  }
+}
+
+/* What the instrument is set to stands by its name; what it hears, at the far
+   end, as the match has its contact count. */
+.title-state > div:nth-child(4) {
+  margin-left: auto;
+}
+
+.title-state > div:last-child {
+  padding-right: 0;
 }
 
 .title-state dt {
-  opacity: 0.5;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--glass-label);
 }
 
 .title-state dd {
   margin: 0;
-  color: var(--text-cyan);
+  font-family: var(--dress-font-data);
+  font-size: 0.95rem;
+  line-height: 1.25;
+  color: var(--glass-text);
 }
 
-/* Narrow, the instrument turns sideways (§14). The time gutter goes with it —
-   five seconds of history has nothing worth labelling — and the menu, which is
-   the half that has to survive, takes the width. */
-@media (max-width: 880px) {
-  .menu-screen-title {
-    flex-direction: column;
-  }
+/* The title: the lockup over a pane of doors, under the instrument's strip. */
+.menu-screen-title {
+  --pane-shade: 0;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(74px + 0.75rem);
+}
 
-  .title-fall {
-    flex: 0 0 clamp(4.5rem, 13vh, 7rem);
-    border-right: 0;
-    border-bottom: 1px solid rgba(53, 224, 255, 0.16);
-  }
+.menu-screen-title > .menu-masthead {
+  margin-top: auto;
+}
 
-  .title-fall-axis,
-  .title-fall-time,
-  .title-fall-foot {
-    display: none;
-  }
+.menu-panel-title {
+  width: min(680px, 100%);
+  margin-block: 0 auto;
+}
 
-  .title-side {
-    justify-content: flex-start;
-    gap: 1.4rem;
+.title-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* A short window: the lockup gives way before a door does. At 720 px a held
+   seat's door, the seventh, is what it makes room for. */
+@media (max-height: 760px) {
+  .menu-screen-title > .menu-masthead {
+    zoom: 0.9;
   }
+}
+
+@media (max-height: 700px) {
+  .menu-screen-title > .menu-masthead {
+    zoom: 0.72;
+  }
+}
+
+/* A door on the title: its name and its note on one line. */
+.menu-entry.title-entry {
+  display: grid;
+  grid-template-columns: 8.2rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.9rem;
+  padding: 0.35rem 1rem;
+}
+
+.title-entry.menu-resume .menu-entry-note {
+  color: var(--glass-text);
 }
 
 /*
@@ -1286,12 +1377,30 @@
  * anatomy lives in the doc; this transcribes it.
  */
 .menu-masthead {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.7rem;
+  margin-bottom: 1.3rem;
   text-align: center;
-  margin-bottom: 0.4rem;
+}
+
+/* The void the lockup stands in: the noise falls silent round the mark, which
+   never sits on anything but the blacks (docs/naming.md "Rules"), and the
+   faint violet rise under it is the title's one atmospheric statement of the
+   brand. */
+.menu-masthead::before {
+  content: '';
+  position: absolute;
+  inset: -3.4rem -14rem -4rem;
+  background:
+    radial-gradient(38% 26% at 50% 88%, rgb(139 92 246 / 16%), transparent),
+    radial-gradient(closest-side, var(--abyss-void) 52%, transparent);
+}
+
+.menu-masthead > * {
+  position: relative;
 }
 
 .menu-wordmark {
@@ -1305,7 +1414,7 @@
 }
 
 /* The lockup speaks in the Mouth's violet — the one chrome context licensed
-   to (docs/naming.md); everything below the masthead stays cyan/magenta. */
+   to (docs/naming.md); everything below the masthead is the port's glass. */
 .menu-wordmark-name {
   font-size: clamp(2.6rem, 9vw, 4.2rem);
   font-weight: 700;
@@ -1334,92 +1443,77 @@
 
 .menu-tagline {
   margin: 0;
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  font-family: var(--font-data);
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--text-dim);
 }
 
-/* Screen headers speak in the logo's display voice; everything under them
-   stays in the data voice. */
-.menu-head h2 {
+/* Out of window (MenuPanel.tsx): the title and what is said under it share a
+   row, the rule runs under both, and everything stands closer. */
+.menu-panel.tight {
+  gap: 0.4rem;
+  padding: calc(var(--dress-band) + 6px) calc(var(--dress-band) + 12px);
+}
+
+.menu-panel.tight .menu-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--dress-rule);
+}
+
+.menu-panel.tight .menu-head h2 {
+  flex: none;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.menu-panel.tight .menu-head p {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 8px rgba(53, 224, 255, 0.35);
 }
 
+/* What a screen says under its title, in the label ink. */
 .menu-subtitle {
-  margin: 0.35rem 0 0;
-  font-size: 0.68rem;
-  line-height: 1.6;
-  letter-spacing: 0.06em;
-  opacity: 0.65;
+  margin: 0.55rem 0 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--glass-label);
 }
 
 .menu-entries {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
 }
 
+/* §11's 44 px floor holds here as on the console: a name over its note is
+   taller, and a name alone is held to it. */
 .menu-entry {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.6rem 0.9rem;
-  border: 1px solid rgba(255, 61, 166, 0.45);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.8rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-entry:hover:not(:disabled) {
-  border-color: var(--neon-magenta);
-  background: rgba(255, 61, 166, 0.08);
-  box-shadow: 0 0 12px rgba(255, 61, 166, 0.2);
-}
-
-.menu-entry:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
-/* Dimmed to 40%, never greyed out: a dead console still has phosphor in it.
-   The reason line stays readable — the shape of the finished game is on
-   screen, and it says what it waits on. */
-.menu-entry:disabled {
-  cursor: default;
-  opacity: 0.4;
+  justify-content: center;
+  gap: 0.1rem;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
 }
 
 .menu-entry-label {
-  letter-spacing: 0.14em;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
 .menu-entry-note {
-  font-size: 0.64rem;
-  letter-spacing: 0.06em;
-  color: var(--text-dim);
-}
-
-/* A held seat asks; magenta is the ink that asks. */
-.menu-resume {
-  border-color: var(--neon-magenta);
-  box-shadow: 0 0 12px rgba(255, 61, 166, 0.25);
-}
-
-.menu-resume .menu-entry-label {
-  color: var(--neon-magenta);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--glass-label);
 }
 
 .menu-field {
@@ -1429,37 +1523,36 @@
 }
 
 .menu-field-label {
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-cyan);
+  color: var(--glass-label);
 }
 
+/* A groove in the glass, as a track is: what is typed is a value. */
 .menu-input {
-  padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(255, 61, 166, 0.45);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-bright);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(0 0 0 / 30%);
+  color: var(--glass-text);
   font: inherit;
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-}
-
-.menu-input:focus-visible {
-  outline: 1px solid var(--neon-magenta);
-  outline-offset: 1px;
+  font-size: 0.92rem;
 }
 
 .menu-input::placeholder {
-  color: var(--text-dim);
-  opacity: 0.6;
+  color: var(--glass-off);
+  opacity: 1;
 }
 
 .menu-maps {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1468,188 +1561,251 @@
 .menu-map {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.15rem;
   width: 100%;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid rgba(53, 224, 255, 0.3);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  color: var(--text-dim);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-map:hover {
-  border-color: var(--neon-cyan);
-  background: rgba(53, 224, 255, 0.06);
-}
-
-.menu-map:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
-.menu-map.mine {
-  border-color: var(--neon-cyan);
-  box-shadow: 0 0 12px rgba(53, 224, 255, 0.22);
+  padding: 0.6rem 0.95rem;
 }
 
 .menu-map-name {
-  font-size: 0.78rem;
-  letter-spacing: 0.12em;
+  font-size: 0.94rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: var(--text-bright);
-}
-
-.menu-map.mine .menu-map-name {
-  color: var(--neon-cyan);
 }
 
 .menu-map-meta {
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  opacity: 0.6;
+  color: var(--glass-label);
 }
 
 .menu-map-use {
-  font-size: 0.66rem;
-  line-height: 1.5;
-  opacity: 0.8;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--glass-text);
 }
 
 .menu-foot {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  flex-wrap: wrap;
+  gap: 0.6rem;
 }
 
-.menu-commit {
-  padding: 0.45rem 1.4rem;
-  border: 1px solid var(--neon-cyan);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--neon-cyan);
-  font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(53, 224, 255, 0.18);
-}
-
-.menu-commit:hover {
-  background: rgba(53, 224, 255, 0.12);
-}
-
-.menu-back {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid rgba(255, 61, 166, 0.5);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.menu-back:hover {
-  background: rgba(255, 61, 166, 0.12);
-}
-
-.menu-commit:focus-visible,
-.menu-back:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
-/* Wider than the port's 560 px card, and left-aligned.
-
-   Both are the same fault: `#root` centres text for the app, so every toggle's
-   note was centred inside a 560 px column and ran to two or three ragged lines.
-   Flush left in a 720 px column, most of them are one line — which is 130 px off
-   a screen that has to fit without scrolling (§2). The sliders keep their own
-   grid, so only the prose moves. */
+/* Two columns, what is heard and what is seen, since one ran off the top of
+   every window under 1,080 px tall (§2). A narrow window has one. */
 .menu-panel-settings {
-  width: min(880px, 100%);
+  width: min(1180px, 100%);
   gap: 0.7rem;
 }
 
-/* Seventeen rows, and the gaps between them were 128 px of the 804 px this
-   screen used to need against a 672 px budget — more than any row. Tightened to
-   where the groups still read as groups, which the sliders' own labels do most
-   of anyway. */
 .menu-settings {
-  display: flex;
-  flex-direction: column;
-  gap: 0.24rem;
-  text-align: left;
+  columns: 2 24rem;
+  column-gap: 2rem;
+}
+
+.menu-settings > * {
+  margin: 0 0 0.42rem;
+  break-inside: avoid;
+}
+
+.menu-settings > .menu-choice-note {
+  margin: -0.25rem 0 0.55rem;
+}
+
+/* Tight, it runs on through three columns with no break between its halves. */
+.menu-panel.tight.menu-panel-settings {
+  width: min(1240px, 100%);
+}
+
+.menu-panel.tight .menu-settings {
+  columns: 3 20rem;
+  column-gap: 1.6rem;
+}
+
+.menu-panel.tight .menu-settings-head {
+  break-before: auto;
+  break-after: avoid;
+}
+
+/* A slider and the note that says what it does stay in one column. */
+.menu-slider-row:has(+ .menu-choice-note) {
+  break-after: avoid;
+}
+
+.menu-settings legend {
+  padding: 0;
+}
+
+.menu-settings-head {
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--glass-label);
+}
+
+.menu-settings-head:not(:first-child) {
+  break-before: column;
 }
 
 .menu-slider-row {
   display: grid;
-  grid-template-columns: 8.5rem 1fr 3.5rem;
+  grid-template-columns: 7.6rem minmax(0, 1fr) 3.2rem;
   align-items: center;
   gap: 0.7rem;
-  font-size: 0.7rem;
+  font-size: 0.84rem;
 }
 
-.menu-slider-label {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-cyan);
+.menu-slider-label,
+.menu-toggle-label {
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: var(--glass-text);
 }
 
-.menu-slider-row input[type='range'] {
-  accent-color: var(--neon-magenta);
-}
-
-/* UI scale held to a short window (§11) reads `200% → 112%`, which the 3.5rem
-   column would wrap; only that row widens, and only while it is held. */
+/* UI scale held to a short window (§11) reads `200% → 112%`, which the value's
+   own column would wrap; only that row widens, and only while it is held. */
 .menu-slider-row.held {
-  grid-template-columns: 8.5rem 1fr 5.6rem;
+  grid-template-columns: 7.6rem minmax(0, 1fr) 6.4rem;
 }
 
 .menu-slider-value {
+  font-family: var(--dress-font-data);
+  font-size: 0.8rem;
   text-align: right;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.75;
+  color: var(--glass-text);
+}
+
+/* The slider is the SIG tube's glass: a dark groove, its liquid in the ink that
+   tells, and a white thumb. `--fill` is the value, 0 to 100 %. */
+.menu-slider-row input {
+  /* Under full strength: a screen of ten full tubes is a wall of light, and a
+     setting at its default is nothing to look at. */
+  --slider-liquid: color-mix(in srgb, var(--glass-tells) 58%, transparent);
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-slider-row input::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(var(--slider-liquid) 0 0) 0 / var(--fill, 0%) 100% no-repeat
+    rgb(2 6 10 / 55%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--dress-rim) 22%, transparent),
+    inset 0 2px 0 rgb(255 255 255 / 14%);
+}
+
+.menu-slider-row input::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(2 6 10 / 55%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dress-rim) 22%, transparent);
+}
+
+.menu-slider-row input::-moz-range-progress {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--slider-liquid);
+}
+
+.menu-slider-row input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff, #c8d6e0);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+}
+
+.menu-slider-row input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #fff, #c8d6e0);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 55%);
+}
+
+.menu-slider-row input:focus-visible {
+  outline: 2px solid var(--glass-tells);
+  outline-offset: 2px;
+  border-radius: 10px;
 }
 
 .menu-toggle-row {
   display: grid;
-  grid-template-columns: auto auto 1fr;
-  align-items: baseline;
-  gap: 0.6rem;
-  font-size: 0.7rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0 0.7rem;
   cursor: pointer;
 }
 
-.menu-toggle-row input[type='checkbox'] {
-  accent-color: var(--neon-magenta);
+/* A switch: the same tube, lit in the ink that tells when it is on. */
+.menu-toggle-row input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  grid-row: span 2;
+  width: 34px;
+  height: 18px;
+  margin: 1px 0 0;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 30%, transparent);
+  border-radius: 9px;
+  background: rgb(2 6 10 / 55%);
+  cursor: pointer;
 }
 
-.menu-toggle-label {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-cyan);
+.menu-toggle-row input::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--glass-off);
+}
+
+.menu-toggle-row input:checked {
+  border-color: color-mix(in srgb, var(--glass-tells) 62%, transparent);
+  background: color-mix(in srgb, var(--glass-tells) 34%, rgb(2 6 10 / 55%));
+}
+
+.menu-toggle-row input:checked::before {
+  left: 18px;
+  background: #fff;
+}
+
+.menu-toggle-row input:focus-visible {
+  outline: 2px solid var(--glass-tells);
+  outline-offset: 2px;
 }
 
 .menu-toggle-note {
-  font-size: 0.62rem;
-  line-height: 1.4;
-  opacity: 0.6;
+  grid-column: 2;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--glass-label);
 }
 
 .menu-note {
   margin: 0;
-  font-size: 0.62rem;
-  line-height: 1.6;
-  letter-spacing: 0.04em;
-  opacity: 0.55;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--glass-label);
 }
 
 .menu-credits {
@@ -1657,67 +1813,36 @@
   flex-direction: column;
   gap: 0.35rem;
   margin: 0;
-  border: 1px solid rgba(255, 61, 166, 0.35);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  padding: 0.7rem 0.9rem;
 }
 
 .menu-credit-row {
   display: grid;
-  grid-template-columns: 8rem 1fr;
+  grid-template-columns: 7rem 1fr;
   gap: 0.8rem;
-  font-size: 0.7rem;
+  font-size: 0.86rem;
 }
 
 .menu-credit-row dt {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-cyan);
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .menu-credit-row dd {
   margin: 0;
-  opacity: 0.8;
+  color: var(--glass-label);
 }
 
-/* Exit routes back to the shell, from the result card and the dead-end
-   overlays. Secondary to Rematch: leaving is the quieter choice. */
+/* The ways out of a result, beside the way on. */
 .result-actions {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-.result-exit,
-.game-overlay-back {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid rgba(255, 61, 166, 0.5);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.result-exit:hover,
-.game-overlay-back:hover {
-  background: rgba(255, 61, 166, 0.12);
-}
-
-.result-exit:focus-visible,
-.game-overlay-back:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
 /* The overlay itself swallows clicks by design; its one button may not. */
 .game-overlay-back {
+  align-self: flex-start;
   pointer-events: auto;
-  margin-top: 0.6rem;
 }
 
 /* Retry and Back, side by side (docs/world-map.md §7.6, "A load or join failure"). */
@@ -1730,9 +1855,10 @@
  * The esc menu — docs/ui-ux.md §9.5.
  *
  * Glass, never blackout: there is no pause, and a menu that hid the water
- * would imply one. The port's own screens open inside this wrapper, so the
- * one override below swaps their void gradient for glass — same screens,
- * same plate anatomy, the match still visible behind them.
+ * would imply one. The pane is the seat's own glass, and the water round it is
+ * shaded rather than the water in it: the shade is cut away under the pane with
+ * its shadows (glassLayer.ts), so the dialog is the brightest thing on screen
+ * by leaving the match alone behind it. The wrapper holds the pointer.
  */
 .esc-menu {
   position: absolute;
@@ -1740,7 +1866,15 @@
 }
 
 .esc-menu .menu-screen {
-  background: linear-gradient(rgba(7, 14, 26, 0.78), rgba(3, 8, 14, 0.9));
+  --pane-shade: 0.42;
+}
+
+/* Under the shade the HUD's own panes keep their frost and give up their bend,
+   so a frame with a menu open bends what the menu does and no more (#2264). At
+   1,440 by 900 that is 208,000 px² under the menu and 885,000 under its
+   Settings, where the console alone bends 479,000. */
+.game-root:has(> .esc-menu) .game-under .glass-lens {
+  backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.08) !important;
 }
 
 /* §11's UI scale, the in-match half of it: the esc menu is match chrome, so
@@ -1753,51 +1887,50 @@
   zoom: var(--ui-scale, 1);
 }
 
-/* Leaving is armed (§1.5). Red warns you: the block names the cost before
-   the button that pays it exists to press. Opaque glass under the warning —
-   the one line that matters may not be washed out by a bright event in the
-   water behind it. */
+/* Leaving is armed (§1.5). Red warns you: the block names the cost before the
+   button that pays it exists to press. The well is lit in threat and the
+   sentence is set in the text ink, which holds 7:1 on it where the red holds
+   3:1: it is the one line here that has to be read. */
 .esc-menu-confirm {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.4rem;
   padding: 0.6rem;
-  border: 1px solid rgba(255, 59, 48, 0.55);
-  border-radius: 4px;
-  background: var(--abyss-glass);
+  border: 1px solid color-mix(in srgb, var(--neon-red) 62%, transparent);
+  border-radius: var(--dress-key);
+  background: color-mix(in srgb, var(--neon-red) 14%, transparent);
 }
 
 .esc-menu-warning {
   margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  letter-spacing: 0.08em;
-  color: var(--neon-red);
+  padding: 0.1rem 0.35rem 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--glass-text);
 }
 
+/* The key that pays it is lit in the red it is, and its words keep the text
+   ink, for the warning's reason. */
 .esc-menu-abandon {
-  border-color: rgba(255, 59, 48, 0.6);
+  border-color: color-mix(in srgb, var(--neon-red) 75%, transparent);
+  background: color-mix(in srgb, var(--neon-red) 30%, transparent);
 }
 
 .esc-menu-abandon:hover:not(:disabled) {
   border-color: var(--neon-red);
-  background: rgba(255, 59, 48, 0.1);
-  box-shadow: 0 0 12px rgba(255, 59, 48, 0.2);
-}
-
-.esc-menu-abandon .menu-entry-label {
-  color: var(--neon-red);
+  background: color-mix(in srgb, var(--neon-red) 42%, transparent);
 }
 
 /*
  * The mission chrome — docs/ui-ux.md §10, §11, §14.
  *
- * Same plate anatomy as the contact log and the lobby: glass fill, a bevel in
- * the ink that matches the panel's job, and colour drawn from the tokens
- * alone. Magenta asks, cyan tells, red warns — so the orders panel, which
- * tells you what is being asked of you and takes a click, carries the magenta
- * bevel the shell uses for anything interactive, and the mission log, which
- * only ever tells, carries cyan.
+ * Same anatomy as the contact log: a fill, a bevel in the ink that matches the
+ * panel's job, and colour drawn from the tokens alone. Magenta asks, cyan
+ * tells, red warns — so the orders panel, which tells you what is being asked
+ * of you and takes a click, carries the magenta bevel, and the mission log,
+ * which only ever tells, carries cyan. In a seat's glass both bevels are inked
+ * clear ("Navy dress", at the foot of this file).
  */
 
 /*
@@ -1805,42 +1938,38 @@
  * own .menu-panel, so only the record itself needs styling.
  */
 .briefing-meta {
-  margin: 0.35rem 0 0;
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
+  margin: 0.3rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-cyan);
-  opacity: 0.7;
+  color: var(--glass-label);
 }
 
 .briefing {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.8rem;
   padding: 0.9rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-magenta) 35%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-glass);
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(0 0 0 / 24%);
   /* The briefing is the longest prose in the game and it is read once, from
      top to bottom, before anything is at stake — so it gets a reading measure
      and a scrollbar rather than being cut down to a HUD panel's density. */
   max-height: 46vh;
   overflow-y: auto;
-  text-align: left;
 }
 
 .briefing-title {
-  font-size: 0.62rem;
-  letter-spacing: 0.2em;
-  color: var(--text-cyan);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: var(--glass-label);
 }
 
 .briefing-line {
   margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.75;
-  letter-spacing: 0.02em;
-  color: var(--text-bright);
+  font-size: 0.94rem;
+  line-height: 1.6;
 }
 
 /*
@@ -1849,12 +1978,12 @@
  * the shell's words and the speaker's never run together.
  */
 .briefing-orders {
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--text-dim) 40%, transparent);
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--dress-rule);
 }
 
 .briefing-orders .briefing-title {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.35rem;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -1862,22 +1991,30 @@
 .briefing-order-list {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.3rem;
   margin: 0;
-  padding-left: 1.2rem;
+  padding-left: 1.3rem;
 }
 
 .briefing-order {
-  font-size: 0.7rem;
-  line-height: 1.55;
-  color: var(--text-bright);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.briefing-order .objectives-weight {
+  font-size: 0.76rem;
+  color: var(--glass-label);
+}
+
+.briefing-order .objectives-weight.critical {
+  color: var(--glass-asks);
 }
 
 .briefing-withheld {
   margin: 0;
-  font-size: 0.7rem;
-  line-height: 1.6;
-  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--glass-label);
 }
 
 /*
@@ -2510,10 +2647,11 @@ button.objectives-row .objectives-text {
 }
 
 /*
- * The mission result. Lower third, like the match result and for the same
- * reason: the canvas draws the outcome across the centre of the screen, and
- * the contact log behind this panel is still the player's own record of what
- * they heard.
+ * The mission result. Lower third, like the match result: the water it ended on
+ * stays in view over it, and the contact log is still the player's own record of
+ * what they heard. Its heading is the outcome's only line, since the canvas
+ * writes a match's verdict where this card, with its objectives, would cut it
+ * in two (docs/ui-ux.md §12.5).
  */
 .mission-result {
   position: absolute;
@@ -2522,51 +2660,61 @@ button.objectives-row .objectives-text {
   align-items: flex-end;
   justify-content: center;
   padding-bottom: 10vh;
+  /* Clear of the mission log, whose last line is the one that decided the run
+     (docs/audio-direction.md §13: captions are the log). Where a window cannot
+     hold the 610 px card in its middle and the log at its side, the card is in
+     the middle of what the log leaves it, less 8 px. The log is its own width
+     (its rule), and 38 units more: 10 from the edge, 2 of border and the widest
+     navy's rim band either side. */
+  padding-right: max(
+    0px,
+    calc(
+      610px - 100vw + 2 * (min(340px * var(--ui-scale, 1), 32vw) + 38px * var(--ui-scale, 1) + 8px)
+    )
+  );
   pointer-events: none;
-  font-family: var(--font-data);
-  color: var(--text-dim);
+}
+
+/* Where the log takes the window's whole width (its own rule), nothing stands
+   clear of it, and a dialog puts it away like any other panel. */
+@media (max-width: 900px) {
+  .mission-result {
+    padding-right: 0;
+  }
+}
+
+.mission-result-card {
+  --text-bright: var(--glass-text);
+  --text-dim: var(--glass-label);
+  --text-cyan: var(--glass-tells);
+  width: min(610px, 92%);
+  pointer-events: auto;
 }
 
 .mission-result-panel {
-  width: min(560px, 92%);
   max-height: 46vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 1.6rem;
-  border: 1px solid color-mix(in srgb, var(--neon-magenta) 45%, transparent);
-  border-radius: 4px;
-  background: linear-gradient(
-    color-mix(in srgb, var(--abyss-floor) 90%, transparent),
-    color-mix(in srgb, var(--abyss-void) 94%, transparent)
-  );
-  pointer-events: auto;
-  text-align: center;
+  gap: 0.6rem;
 }
 
 .mission-result-panel h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  align-self: stretch;
 }
 
-.mission-result-complete {
+.mission-result-panel h2.mission-result-complete {
   color: var(--neon-teal);
-  text-shadow: 0 0 8px color-mix(in srgb, var(--neon-teal) 35%, transparent);
 }
 
 /* A partial result is a result, not a failure — so it is drawn in the ink
    that tells, never the ink that warns. */
-.mission-result-partial {
-  color: var(--neon-cyan);
+.mission-result-panel h2.mission-result-partial {
+  color: var(--glass-tells);
 }
 
-.mission-result-lost {
+.mission-result-panel h2.mission-result-lost {
   color: var(--neon-red);
 }
 
@@ -2611,11 +2759,12 @@ button.objectives-row .objectives-text {
    neither `--ui-scale` nor `--panel-type` reaches this card, so the scale
    range is one reading here rather than three.
 
-   Read the face before trusting any of that: `--font-data` is declared in
-   `index.css`, not here, and a harness that loads this sheet alone lays the
-   card out in Times New Roman — a proportional card no player sees, which
-   under-reports the overrun and hides that the face is monospace, where a
-   "widest glyph" reading does not exist at all.
+   Those figures are the card's before the glass, in the monospace at 0.72rem.
+   In Saira at 0.92rem a token of ordinary letters is no wider, so the faults
+   start later and the reasoning stands. Read the face before trusting a new
+   one: the faces are declared in `index.css`, not here, and a harness that
+   loads this sheet alone lays the card out in Times New Roman, a card no
+   player sees.
 
    Latent, as #773 and #809 were. Count the population this element actually
    renders, though, which is not the epilogue blocks: `runtime.ts` builds the
@@ -2627,9 +2776,8 @@ button.objectives-row .objectives-text {
    measure to spare at both widths. */
 .mission-result-line {
   margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.75;
-  letter-spacing: 0.02em;
+  font-size: 0.92rem;
+  line-height: 1.55;
   color: var(--text-bright);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -2640,7 +2788,7 @@ button.objectives-row .objectives-text {
   margin: 0.2rem 0 0;
   padding: 0.6rem 0 0;
   list-style: none;
-  border-top: 1px solid color-mix(in srgb, var(--neon-magenta) 25%, transparent);
+  border-top: 1px solid var(--dress-rule);
 }
 
 /* The middle track carries the mission's own sentence, rendered verbatim
@@ -2659,12 +2807,12 @@ button.objectives-row .objectives-text {
    Both of these are about how wide a *box* is, and a box is not ink. */
 .mission-result-objective {
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  grid-template-columns: 4.6rem minmax(0, 1fr) auto;
+  align-items: baseline;
   gap: 8px;
   padding: 3px 0;
-  font-size: 0.64rem;
-  line-height: 1.5;
-  text-align: left;
+  font-size: 0.86rem;
+  line-height: 1.4;
 }
 
 .mission-result-objective > * {
@@ -2672,9 +2820,9 @@ button.objectives-row .objectives-text {
 }
 
 .mission-result-status {
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.58rem;
+  font-size: 0.76rem;
   color: var(--text-dim);
 }
 
@@ -2738,149 +2886,116 @@ button.objectives-row .objectives-text {
   white-space: nowrap;
 }
 
+/* The foot starts where the words do, as the match's card has it. */
+.mission-result-actions,
+.mission-result-hint {
+  align-self: flex-start;
+}
+
 .mission-result-actions {
   display: flex;
   align-items: center;
   gap: 0.6rem;
 }
 
-.mission-result-again {
-  padding: 0.45rem 1.4rem;
-  border: 1px solid var(--neon-cyan);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--neon-cyan);
-  font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  cursor: pointer;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--neon-cyan) 18%, transparent);
-}
-
-.mission-result-again:hover {
-  background: color-mix(in srgb, var(--neon-cyan) 12%, transparent);
-}
-
-/* Leaving is the quieter choice, so it is the quieter button. */
-.mission-result-exit {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-magenta) 50%, transparent);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.mission-result-exit:hover {
-  background: color-mix(in srgb, var(--neon-magenta) 12%, transparent);
-}
-
-.mission-result-again:focus-visible,
-.mission-result-exit:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
 .mission-result-hint {
   margin: 0;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  opacity: 0.6;
+  font-size: 0.84rem;
+  color: var(--glass-label);
 }
 
 /* ---------------------------------------------------------------------------
    The rebinder — docs/ui-ux.md §9, §11 (#191).
 
-   Tokens only, per graphics-standards.md gate 4: magenta is interactive, cyan
-   passive, and a clash is the one place the palette's warning colour earns its
-   place. A capturing button is magenta because it is the only thing on screen
-   waiting for the player.
+   A capturing key is lit in what asks because it is the only thing on screen
+   waiting for the player, and so are the two keys a clash is between.
    ------------------------------------------------------------------------- */
 /* Wider than the 560 px card the rest of the port uses: this is a table of
-   twenty-eight rows and it has to fit without a scrollbar (§2). The width is
+   thirty-one rows and it has to fit without a scrollbar (§2). The width is
    what buys the hint its own line, which is most of the height. */
 .menu-panel-wide {
   width: min(1240px, 100%);
-  gap: 0.75rem;
-}
-
-.menu-subscreen {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  width: 100%;
-  padding: 0.7rem 0.9rem;
-  border: 1px solid color-mix(in srgb, var(--neon-magenta) 45%, transparent);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--neon-magenta) 7%, transparent);
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-subscreen:hover,
-.menu-subscreen:focus-visible {
-  background: color-mix(in srgb, var(--neon-magenta) 14%, transparent);
-  outline: none;
-}
-
-.menu-subscreen-note {
-  color: var(--text-dim);
-  font-size: 0.62rem;
-  letter-spacing: 0.04em;
-}
-
-.menu-layouts {
-  display: flex;
   gap: 0.6rem;
 }
 
+.menu-subscreen,
+.menu-subscreen-inline,
 .menu-layout {
-  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-layout.active {
-  border-color: color-mix(in srgb, var(--neon-cyan) 60%, transparent);
-  background: color-mix(in srgb, var(--neon-cyan) 10%, transparent);
-}
-
-.menu-layout-note {
-  color: var(--text-dim);
-  font-size: 0.58rem;
+  gap: 0.05rem;
+  box-sizing: border-box;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 600;
   letter-spacing: 0.03em;
 }
 
+.menu-subscreen {
+  width: 100%;
+}
+
+.menu-subscreen-note,
+.menu-layout-note {
+  color: var(--glass-label);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+/* The two layouts are one choice, drawn as the console's tab row is: a capsule,
+   and a white pill under the one on show. */
+.menu-layouts,
+.menu-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: 1.1rem;
+  background: rgb(2 6 10 / 40%);
+}
+
+.menu-layout,
+.menu-choice-option {
+  border-color: transparent;
+  border-radius: 1.1rem;
+  background: none;
+  box-shadow: none;
+  color: var(--glass-label);
+}
+
+.menu-layout.active,
+.menu-layout.active:hover,
+.menu-choice-option.active,
+.menu-choice-option.active:hover {
+  border-color: transparent;
+  background: linear-gradient(rgb(255 255 255 / 20%), rgb(255 255 255 / 6%));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 55%),
+    0 1px 5px rgb(0 0 0 / 40%);
+  color: var(--glass-text);
+}
+
+.menu-layout {
+  flex: 1 1 18rem;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.38rem 0.95rem;
+}
+
 /* A refusal and a clash warning share a treatment: both are the screen
-   telling the player something did not happen, which §7 requires it to do. */
+   telling the player something did not happen, which §7 requires it to do, and
+   both wait on them, so the well is lit in what asks. */
 .menu-refusal {
   margin: 0;
-  padding: 0.4rem 0.6rem;
-  border-left: 2px solid var(--neon-magenta);
-  background: color-mix(in srgb, var(--neon-magenta) 8%, transparent);
-  color: var(--text-bright);
-  font-size: 0.64rem;
-  line-height: 1.5;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--glass-asks) 45%, transparent);
+  border-radius: var(--dress-key);
+  background: color-mix(in srgb, var(--glass-asks) 7%, transparent);
+  color: var(--glass-text);
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 /* Forty rows in five groups, which is 1,207 px stacked — so it used to be a
@@ -2891,100 +3006,108 @@ button.objectives-row .objectives-text {
    depth three), so the balancing is the browser's and not a hand-assigned
    split that would go wrong the moment an action is added. */
 .menu-bindings {
-  columns: 26rem auto;
-  column-gap: 1.8rem;
+  columns: 24rem auto;
+  column-gap: 2rem;
 }
 
 /* A group is one piece: its heading may not be left at the foot of a column
    with its rows in the next one. */
 .menu-binding-group {
   break-inside: avoid;
-  margin-bottom: 0.9rem;
+  margin-bottom: 0.55rem;
 }
 
 .menu-binding-group h3 {
-  margin: 0 0 0.35rem;
-  color: var(--text-cyan);
-  font-size: 0.58rem;
-  font-weight: 400;
-  letter-spacing: 0.18em;
+  margin: 0 0 0.15rem;
+  color: var(--glass-label);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-/* Narrow enough that a hint stops wrapping, which is what actually cost the
-   height: at the old 11rem/7.5rem the hint had 184 px in a two-column list and
-   most of them ran to two lines, so 28 rows that should be 26 px each averaged
-   39 and ran to 56. Taking 1.5rem off the label and dropping the type a step
-   gives the hint about 250 px, which is one line for all but the longest.
-
-   `text-align: left` because it is not inherited — `#root` centres text for the
-   app, so every hint used to be centred inside its own cell, ragged down the
-   middle of a table whose other columns were flush. */
+/* Narrow enough that a hint stops wrapping, which is what actually costs the
+   height: a hint of two lines makes its row half as tall again, and there are
+   thirty-one rows. */
 .menu-binding-row {
   display: grid;
-  grid-template-columns: 9.5rem 1fr auto;
+  grid-template-columns: 9.6rem 1fr auto;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.26rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--glass-stroke) 45%, transparent);
-  font-size: 0.64rem;
-  text-align: left;
+  padding: 0.14rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--dress-rim) 10%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.3;
 }
 
-.menu-binding-row.clash .menu-binding-key {
-  border-color: var(--neon-magenta);
-  color: var(--neon-magenta);
+.menu-panel.tight .menu-binding-group {
+  margin-bottom: 0.25rem;
+}
+
+.menu-panel.tight .menu-binding-row {
+  padding: 0;
+}
+
+.menu-panel.tight .menu-binding-key {
+  padding: 0.02rem 0.45rem;
 }
 
 .menu-binding-label {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
-  color: var(--text-bright);
+  white-space: nowrap;
 }
 
 .menu-binding-hold {
-  color: var(--text-dim);
-  font-size: 0.52rem;
-  letter-spacing: 0.14em;
+  color: var(--glass-label);
+  font-size: 0.75rem;
   text-transform: uppercase;
 }
 
 .menu-binding-hint {
-  color: var(--text-dim);
-  font-size: 0.58rem;
+  color: var(--glass-label);
+  font-size: 0.76rem;
 }
 
-/* `auto` column and `nowrap`: the fixed controls carry key *phrases*, and
+/* A key cap, as the command card's keys wear: the data face in a small dark
+   well. `auto` column and `nowrap`: the fixed controls carry key *phrases*, and
    `Shift + right click` broke across two lines in any fixed column narrow
    enough for the rest of the table, which was the tallest row on the screen.
    Letting the column take its content costs width the hint can spare. */
 .menu-binding-key {
   white-space: nowrap;
-  padding: 0.24rem 0.4rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.64rem;
-  letter-spacing: 0.05em;
+  min-width: 2.2rem;
+  box-sizing: border-box;
+  padding: 0.14rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 22%, transparent);
+  border-radius: min(var(--dress-key), 6px);
+  background: rgb(0 0 0 / 30%);
+  color: var(--glass-text);
+  font-family: var(--dress-font-data);
+  font-size: 0.78rem;
+  line-height: 1.35;
   text-align: center;
   cursor: pointer;
 }
 
-.menu-binding-key.capturing {
-  border-color: var(--neon-magenta);
-  background: color-mix(in srgb, var(--neon-magenta) 14%, transparent);
-  color: var(--neon-magenta);
+.menu-binding-key:hover {
+  border-color: color-mix(in srgb, var(--dress-rim) 55%, transparent);
+}
+
+.menu-binding-key.capturing,
+.menu-binding-row.clash .menu-binding-key {
+  border-color: var(--glass-asks);
+  background: color-mix(in srgb, var(--glass-asks) 7%, transparent);
+  color: var(--glass-asks);
 }
 
 /* Not a button, and it should not look like one: these cannot be moved. */
 .menu-binding-key.static,
 .menu-binding-row.fixed .menu-binding-key {
-  border-style: dashed;
-  border-color: color-mix(in srgb, var(--glass-stroke) 60%, transparent);
-  color: var(--text-dim);
+  border-color: transparent;
+  background: rgb(0 0 0 / 16%);
+  color: var(--glass-label);
   cursor: default;
 }
 
@@ -2993,47 +3116,29 @@ button.objectives-row .objectives-text {
  * (docs/ui-ux.md §11). Buttons rather than inputs because each one *applies*
  * immediately: the whole point is to look at the screen in that palette and
  * decide, so it is a choice you make by seeing it, not by submitting a form.
- * `aria-pressed` keeps that legible to a screen reader.
+ * `aria-pressed` keeps that legible to a screen reader. Its capsule is the
+ * layouts'.
  */
 .menu-choice {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
-  margin: 0;
+  gap: 0.2rem;
   padding: 0;
   border: none;
 }
 
-.menu-choice-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
 .menu-choice-option {
-  flex: 1 1 7rem;
-  padding: 0.32rem 0.6rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-}
-
-.menu-choice-option.active {
-  border-color: color-mix(in srgb, var(--neon-cyan) 60%, transparent);
-  background: color-mix(in srgb, var(--neon-cyan) 10%, transparent);
+  flex: 1 1 5.6rem;
+  padding: 0.3rem 0.4rem;
+  font-size: 0.82rem;
+  text-align: center;
 }
 
 .menu-choice-note {
   margin: 0;
-  color: var(--text-dim);
-  font-size: 0.58rem;
-  line-height: 1.4;
-  letter-spacing: 0.03em;
+  color: var(--glass-label);
+  font-size: 0.76rem;
+  line-height: 1.35;
 }
 
 /*
@@ -3066,56 +3171,45 @@ button.objectives-row .objectives-text {
   width: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: baseline;
-  gap: 0.8rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.7rem;
-  text-align: left;
-  cursor: pointer;
-}
-
-.menu-browse-row:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--neon-cyan) 60%, transparent);
-  background: color-mix(in srgb, var(--neon-cyan) 8%, transparent);
-}
-
-/* Disabled dims to 40% and never greys out — style-neon-noir.md's rule: a dead
-   console still has phosphor in it. */
-.menu-browse-row:disabled {
-  opacity: 0.4;
-  cursor: default;
+  align-items: center;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.9rem;
 }
 
 .menu-browse-map {
-  letter-spacing: 0.08em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .menu-browse-seats {
-  color: var(--text-dim);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
+  color: var(--glass-label);
+  font-size: 0.84rem;
 }
 
 .menu-browse-action {
-  color: var(--text-cyan);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
+  color: var(--glass-tells);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
+.menu-browse-row:disabled :is(.menu-browse-seats, .menu-browse-action) {
+  color: var(--glass-off);
+}
+
+/* A well no room fills, as a command cell no order fills is drawn. */
 .menu-browse-empty {
   margin: 0;
-  padding: 0.7rem;
-  border: 1px dashed color-mix(in srgb, var(--glass-stroke) 55%, transparent);
-  border-radius: 3px;
-  color: var(--text-dim);
-  font-size: 0.64rem;
-  line-height: 1.5;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 8%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(0 0 0 / 14%);
+  color: var(--glass-label);
+  font-size: 0.86rem;
+  line-height: 1.45;
 }
 
 .menu-code {
@@ -3123,90 +3217,59 @@ button.objectives-row .objectives-text {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 0.6rem;
-  /* Left, like the ROOMS label above it — the panel centres its header, not
-     its controls. */
-  text-align: left;
 }
 
-.menu-chip {
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.menu-chip:disabled {
-  opacity: 0.4;
-  cursor: default;
+.menu-code .menu-chip {
+  min-height: 40px;
 }
 
 /* Quick match sits beside the commit rather than under it: a second way in,
    not a lesser one. */
 .menu-subscreen-inline {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.5rem 0.8rem;
-  border: 1px solid var(--glass-stroke);
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.7rem;
-  text-align: left;
-  cursor: pointer;
+  flex: 0 1 auto;
 }
 
 /* The room code, in the ready room and nowhere else. Monospace and selectable:
    it exists to be read out or pasted. */
 .lobby-code {
-  margin: 0.5rem 0 0;
+  margin: 0;
   display: flex;
-  align-items: baseline;
-  justify-content: center;
+  align-items: center;
   gap: 0.5rem;
 }
 
 .lobby-code-label {
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
+  font-size: 0.76rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--glass-label);
 }
 
 .lobby-code-value {
-  padding: 0.15rem 0.4rem;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 40%, transparent);
-  border-radius: 3px;
-  font-family: var(--font-data);
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-  color: var(--text-cyan);
+  padding: 0.1rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 22%, transparent);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 30%);
+  font-family: var(--dress-font-data);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: var(--glass-tells);
   user-select: all;
 }
 
 /* ---------------------------------------------------------------------------
    The campaign board — docs/ui-ux.md §14, "The campaign board".
 
-   Tokens only. The slots stay cyan and magenta; the column heads are the one
+   Tokens only. The slots are the port's keys; the column heads are the one
    place a navy's ink appears here, which is §12.5's licensed dress — ink on
    chrome, on a screen that is not the instrument. If the slots took the ink
    too, the board would become four boards.
 
-   No new motion. Twenty-nine cards each carrying a halo is precisely the
-   bloom-everything failure mode style-neon-noir.md names, so the halo belongs
-   to hover and focus, one slot at a time, and nothing on this screen moves —
-   which is why nothing on it needs a reduced-motion equivalent.
+   No new motion, and no slot is lit: twenty-nine keys each carrying a light is
+   precisely the bloom-everything failure mode style-neon-noir.md names. The
+   lift belongs to hover and focus, one slot at a time, and nothing on this
+   screen moves — which is why nothing on it needs a reduced-motion equivalent.
    ------------------------------------------------------------------------- */
-.menu-panel-board {
-  width: min(1100px, 100%);
-}
 
 .campaign-board {
   display: flex;
@@ -3234,23 +3297,23 @@ button.objectives-row .objectives-text {
 .campaign-head {
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
-  padding: 0.3rem 0.5rem 0.28rem;
+  gap: 0.05rem;
+  padding: 0.25rem 0.5rem 0.3rem;
   /* The navy's ink, and only on the head: a rule under the column rather than
      a box around it, so the head names the column without competing with the
      slots for the eye. */
   border-bottom: 1px solid color-mix(in srgb, var(--faction) 55%, transparent);
-  color: var(--faction);
+  color: var(--glass-title);
 }
 
 .campaign-head-name {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  font-family: var(--dress-font-display);
+  font-size: 1.02rem;
+  font-weight: var(--dress-display-weight);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -3259,15 +3322,12 @@ button.objectives-row .objectives-text {
 }
 
 .campaign-head-commander {
-  font-size: 0.55rem;
-  line-height: 1.35;
-  letter-spacing: 0.04em;
-  font-style: italic;
-  color: var(--text-dim);
+  font-size: 0.76rem;
+  line-height: 1.3;
+  color: var(--glass-label);
 }
 
 .campaign-slot {
-  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -3277,67 +3337,45 @@ button.objectives-row .objectives-text {
      collapsed to 31 px, which is a target an unsteady hand misses; the board has
      the room now, so it spends it here rather than on prose it no longer shows. */
   min-height: 44px;
-  padding: 0.38rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--neon-magenta) 45%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  color: var(--text-bright);
-  font: inherit;
-  font-size: 0.72rem;
-  text-align: left;
-  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.86rem;
 }
 
-/* Magenta asks, and only a door that opens is asking. */
-.campaign-slot:hover:not([aria-disabled='true']),
-.campaign-slot:focus-visible:not([aria-disabled='true']) {
-  border-color: var(--neon-magenta);
-  background: color-mix(in srgb, var(--neon-magenta) 8%, var(--abyss-glass));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--neon-magenta) 20%, transparent);
-}
-
-.campaign-slot:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
-}
-
-/* Desaturated and dimmed to 40% per the disabled rule in style-neon-noir.md —
-   a dead console still has phosphor in it. Never `disabled`: the slot keeps
-   its place in the tab order and keeps announcing its reason, which is the
-   whole argument of §14's "dimmed is not unreachable".
-   
-   The dimming is on the contents rather than on the button, because opacity
-   and filter apply to an element's focus outline too — dimming the slot as a
-   whole would dim the one mark that says a keyboard has reached it, and a
-   focus ring at 40% on a desaturated card is the thing that makes "reachable"
-   true only on paper. */
+/* A greyed key, as the glass draws one: a fainter well, and its words in the
+   `off` ink, which holds 4.5:1 where dimming to 40% read 2.6 to 3.5. Never
+   `disabled`: the slot keeps its place in the tab order and keeps announcing
+   its reason, which is the whole argument of §14's "dimmed is not
+   unreachable", and its focus ring is as bright as any other's. */
 .campaign-slot-unbuilt {
-  border-color: color-mix(in srgb, var(--text-dim) 45%, transparent);
+  border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
+  background: rgb(255 255 255 / 2%);
+  box-shadow: none;
+  color: var(--glass-off);
   cursor: default;
 }
 
-.campaign-slot-unbuilt > * {
-  opacity: 0.4;
-  filter: saturate(0.3);
+.campaign-slot-unbuilt .campaign-slot-ordinal {
+  color: var(--glass-off);
 }
 
 .campaign-slot-head {
   display: flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.5rem;
 }
 
 .campaign-slot-ordinal {
   flex: none;
   min-width: 1ch;
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  color: var(--text-dim);
+  font-family: var(--dress-font-data);
+  font-size: 0.76rem;
+  color: var(--glass-label);
 }
 
 .campaign-slot-title {
   flex: 1;
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -3346,8 +3384,7 @@ button.objectives-row .objectives-text {
    and keeps the ask. */
 .campaign-slot-tick {
   flex: none;
-  color: var(--neon-cyan);
-  text-shadow: 0 0 6px color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+  color: var(--glass-tells);
 }
 
 /* Announced, never drawn — the state word, and since #720 the slot's line too.
@@ -3392,35 +3429,15 @@ button.objectives-row .objectives-text {
    plate's opacities) with a mark per slot in its campaign's ink. Tokens only:
    the faction inks arrive as `color` on the SVG groups from FACTION_PALETTE,
    so the colour-vision palettes apply, and every other stroke is chrome. The
-   halo belongs to the one lit mark, as the slot halo belongs to one slot.
+   halo belongs to the one lit mark, as the lift belongs to one slot.
    ------------------------------------------------------------------------- */
-/* Auto block margins rather than the screen's `align-items: center`: a panel
-   taller than the viewport centred by the container is clipped at the top
-   and cannot be scrolled to, whereas auto margins collapse to zero when there
-   is no room and the panel starts at the top. The board and the record are
-   the two panels that can be taller than a phone. */
 /* The widest screen in the port, and the one with the least slack: twenty-nine
    slots have to fit without scrolling (§2), so it takes the screen's side
    padding down with it. Nothing is lost — the board is already inset from the
    viewport by its own column gaps. */
-.menu-screen-board {
-  padding: 0.9rem 1.5rem;
-}
-
-/* On a short screen every port screen gives its side padding back, for the
-   reason the board gives its up always: §2 requires these to fit, and 24 px of
-   top and bottom air is the cheapest thing on any of them to spend. The side
-   padding stays — a panel that touched the edges would read as clipped. */
-@media (max-height: 820px) {
-  .menu-screen {
-    padding: 0.9rem 1.5rem;
-  }
-}
-
 .menu-panel-board {
   width: min(1360px, 100%);
-  margin-block: auto;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 
 .campaign-body {
@@ -3443,9 +3460,10 @@ button.objectives-row .objectives-text {
   width: 100%;
   height: auto;
   display: block;
-  border: 1px solid color-mix(in srgb, var(--text-bright) 18%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-void);
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(3 8 14 / 62%);
   /* The chrome; a mark's group overrides it with its campaign's ink, and the
      prologue's group sets nothing, so its mark is chrome — nobody's. */
   color: var(--text-bright);
@@ -3568,32 +3586,29 @@ button.objectives-row .objectives-text {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.1rem;
   /* Tall enough for the longest line the board can light, so the chart above
      does not walk up and down the screen as the focus moves between slots. */
-  min-height: 8.5rem;
+  min-height: 9rem;
   padding: 0 0.2rem;
-  text-align: left;
 }
 
 .campaign-chart-title {
-  font-size: 0.6rem;
-  letter-spacing: 0.14em;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--glass-label);
 }
 
 .campaign-chart-ground {
-  font-size: 0.78rem;
-  letter-spacing: 0.04em;
-  color: var(--text-bright);
+  font-size: 0.98rem;
+  font-weight: 600;
 }
 
 .campaign-chart-facts {
-  font-size: 0.64rem;
-  line-height: 1.5;
-  letter-spacing: 0.04em;
-  color: var(--text-cyan);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--glass-tells);
 }
 
 /* The lit slot's line, at a reading size — this is the one place it is drawn
@@ -3602,10 +3617,9 @@ button.objectives-row .objectives-text {
    line changes length under the focus. */
 .campaign-chart-line {
   margin-top: 0.2rem;
-  font-size: 0.66rem;
-  line-height: 1.55;
-  letter-spacing: 0.02em;
-  color: var(--text-dim);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--glass-label);
 }
 
 /* Below the width the chart and four readable columns need, the chart goes
@@ -3620,145 +3634,130 @@ button.objectives-row .objectives-text {
     position: static;
     max-width: 300px;
   }
-}
 
-/* A second door in a footer that only had Back: cyan, because the record
-   tells and never asks. */
-.menu-secondary {
-  padding: 0.45rem 1.1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 50%, transparent);
-  border-radius: 3px;
-  background: var(--abyss-glass);
-  color: var(--text-cyan);
-  font: inherit;
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
+  /* Over the board it would push the board off the window, and it carries
+     nothing the slots do not, so it goes and its caption stays. */
+  .menu-panel.tight .campaign-chart {
+    max-width: none;
+  }
 
-.menu-secondary:hover {
-  background: rgba(53, 224, 255, 0.1);
-}
+  .menu-panel.tight .rift-chart {
+    display: none;
+  }
 
-.menu-secondary:focus-visible {
-  outline: 1px solid var(--text-cyan);
-  outline-offset: 2px;
+  .menu-panel.tight .campaign-chart-caption {
+    min-height: 0;
+  }
 }
 
 /* ---------------------------------------------------------------------------
    Who is speaking — docs/ui-ux.md §14, "Who is speaking".
 
-   The briefing's head names the reader and the register, in the navy's ink
-   and glyph where the register has a navy (§12.5's licensed dress) and in
-   chrome for the court, which has none. The paragraphs under it are
+   The briefing's head names the reader and the register, with the navy's glyph
+   and rule in its ink where the register has a navy (§12.5's licensed dress)
+   and in chrome for the court, which has none. The paragraphs under it are
    untouched; the words were always the mission's, and the name is now the
    mission's too.
    ------------------------------------------------------------------------- */
 .briefing-speaker {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--faction, var(--text-dim)) 40%, transparent);
+  gap: 0.15rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--faction, var(--dress-rim)) 40%, transparent);
 }
 
 .briefing-speaker-line {
-  font-size: 0.66rem;
-  line-height: 1.5;
-  letter-spacing: 0.03em;
-  color: var(--text-bright);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--glass-label);
 }
 
 .briefing-register {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  font-family: var(--dress-font-display);
+  font-size: 1.02rem;
+  font-weight: var(--dress-display-weight);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--faction, var(--text-cyan));
+  color: var(--glass-title);
 }
 
 /* ---------------------------------------------------------------------------
    The record — docs/ui-ux.md §14, "The record".
 
    The court's register on a screen: pages entered or withheld, and the count
-   read at the top. A withheld page keeps the disabled rule the board keeps
-   — dimmed to 40%, never removed, the reason attached — because a page the
-   player has not earned is still a fact about the shape of the record.
+   read at the top. A withheld page is greyed as the board's unbuilt slots are
+   — never removed, the reason attached — because a page the player has not
+   earned is still a fact about the shape of the record.
    ------------------------------------------------------------------------- */
 .menu-panel-record {
   width: min(760px, 100%);
-  margin-block: auto;
 }
 
 .record-count {
-  margin: 0.35rem 0 0;
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--text-cyan);
-  opacity: 0.7;
+  color: var(--glass-label);
 }
 
 .record-pages {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.5rem;
   max-height: 60vh;
   overflow-y: auto;
   padding-right: 0.2rem;
 }
 
+/* A page is a well in the field, as the briefing's text box is. */
+.record-page,
+.record-conclusion {
+  padding: 0.7rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--dress-rim) 16%, transparent);
+  border-radius: var(--dress-key);
+  background: rgb(0 0 0 / 24%);
+}
+
 .record-page {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 30%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-glass);
-  text-align: left;
+  gap: 0.4rem;
 }
 
 .record-conclusions {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  text-align: left;
+  gap: 0.4rem;
 }
 
 .record-conclusion {
-  padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 30%, transparent);
-  border-radius: 4px;
-  background: var(--abyss-glass);
   overflow-wrap: anywhere;
 }
 
 .record-conclusion summary {
   cursor: pointer;
-  font-size: 0.8rem;
-  line-height: 1.7;
-  color: var(--text-cyan);
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .record-conclusion summary:focus-visible {
-  outline: 2px solid var(--neon-cyan);
+  outline: 2px solid var(--glass-tells);
   outline-offset: 4px;
 }
 
 .record-conclusion-reading {
-  margin: 0.8rem 0 0;
-  padding-top: 0.8rem;
-  border-top: 1px solid color-mix(in srgb, var(--neon-cyan) 30%, transparent);
+  margin: 0.7rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--dress-rule);
   white-space: pre-wrap;
-  font-size: 0.72rem;
-  line-height: 1.7;
-  color: var(--text-bright);
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
 .record-page-head {
@@ -3770,59 +3769,55 @@ button.objectives-row .objectives-text {
 
 .record-page-era {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  font-family: var(--dress-font-display);
+  font-size: 1.1rem;
+  font-weight: var(--dress-display-weight);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--neon-cyan);
+  color: var(--glass-title);
 }
 
 .record-page-span {
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-dim);
+  color: var(--glass-label);
   white-space: nowrap;
 }
 
 .record-entry,
 .record-conclusion-note {
   margin: 0;
-  font-size: 0.72rem;
-  line-height: 1.7;
-  letter-spacing: 0.02em;
-  color: var(--text-bright);
+  font-size: 0.92rem;
+  line-height: 1.6;
 }
 
+/* A page not yet entered is greyed as a key is: a fainter well, and its words
+   in the `off` ink. */
 .record-page-withheld {
-  border-color: color-mix(in srgb, var(--text-dim) 45%, transparent);
+  border-color: color-mix(in srgb, var(--dress-rim) 8%, transparent);
+  background: rgb(0 0 0 / 14%);
 }
 
-.record-page-withheld > * {
-  opacity: 0.4;
-  filter: saturate(0.3);
+.record-page-withheld :is(.record-page-era, .record-page-span, .record-condition) {
+  color: var(--glass-off);
 }
 
 .record-condition {
   margin: 0;
-  font-size: 0.66rem;
-  line-height: 1.6;
-  font-style: italic;
-  color: var(--text-dim);
+  font-size: 0.88rem;
+  line-height: 1.5;
 }
 
 /* ---------------------------------------------------------------------------
    The world behind the board — docs/world-map.md §7.6 (#1462).
 
    The atlas is drawn behind the board, never in place of it. The backdrop
-   carries the menu's own gradient, and stands in while the world's code
-   loads, so a board whose world has not arrived, or cannot draw, is the board
-   as it always was. Over the world each screen's
-   gradient becomes a wash of the same colours, enough to keep the board's
-   type on the contrast it was set against, thin enough that the Rift reads
-   through it. All three alphas TUNABLE. Nothing here takes a pointer: the
-   board is the control. */
+   carries the port's own gradient, and stands in while the world's code
+   loads. The board's type stands on its pane's field, which holds its contrast
+   whatever is behind it, so the world is shaded round the pane and not under
+   it, and only as much as sets the board forward. Nothing here takes a
+   pointer: the board is the control. */
 .world-backdrop {
   position: absolute;
   inset: 0;
@@ -3832,14 +3827,6 @@ button.objectives-row .objectives-text {
 
 .world-backdrop canvas {
   display: block;
-}
-
-.app-over-world .menu-screen {
-  background: linear-gradient(
-    color-mix(in srgb, var(--abyss-floor) 55%, transparent),
-    color-mix(in srgb, var(--abyss-void) 45%, transparent) 55%,
-    color-mix(in srgb, #000 65%, transparent)
-  );
 }
 
 /* The travel's bar (TravelScreen.tsx): at the foot, so the frame above it is
@@ -3852,43 +3839,39 @@ button.objectives-row .objectives-text {
   justify-content: center;
   padding: 1.5rem;
   pointer-events: none;
-  font-family: var(--font-data);
-  color: var(--text-dim);
 }
 
 .travel-bar {
   display: flex;
   align-items: center;
-  gap: 1.4rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 35%, transparent);
-  border-radius: 3px;
-  background: var(--abyss-glass);
+  gap: 1.6rem;
+  padding: calc(var(--dress-band-small) + 8px) calc(var(--dress-band-small) + 14px);
   pointer-events: auto;
 }
 
 .travel-caption {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.1rem;
   margin: 0;
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
+  font-size: 0.86rem;
+  line-height: 1.4;
 }
 
 .travel-destination {
-  color: var(--text-bright);
-  letter-spacing: 0.1em;
+  font-weight: 600;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
 }
 
+.travel-ground,
 .travel-state {
-  opacity: 0.65;
+  color: var(--glass-label);
 }
 
 .travel-controls {
   display: flex;
-  gap: 0.9rem;
+  gap: 0.5rem;
 }
 /* The MOVE 3D preview magnifies whole, as the logs do (ui-ux.md §11): it
    scrolls under its height cap, so its rows need not all be on screen and the
@@ -3973,6 +3956,10 @@ button.objectives-row .objectives-text {
   font-variant-numeric: tabular-nums;
 }
 
+[data-dress] :is(.contact-log, .objectives, .mission-log) > .glass-backing {
+  z-index: -1;
+}
+
 /* No word stands on a pane's rim band (§12.5 rule 3): each panel is padded by
    its band, the logs by their navy's full band and the orders, a short pane,
    by three quarters of it (style-neon-noir.md "The pane"). The panels are
@@ -3991,13 +3978,6 @@ button.objectives-row .objectives-text {
   font-family: var(--dress-font-body);
 }
 
-[data-dress] .glass-backing {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
 [data-dress] .contact-log-title,
 [data-dress] .objectives-title,
 [data-dress] .mission-log-title {
@@ -4012,10 +3992,31 @@ button.objectives-row .objectives-text {
   --dress-font-body: 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
 }
 
+/* The port: clear glass, nobody's (§12.5 rule 5). On `.app`, so every menu has
+   it until a seat's navy is laid over it, and by name for the ready room, which
+   stands inside a match whose seat changes with every card. */
+.app,
+[data-dress='port'] {
+  --dress-band: 12px;
+  --dress-band-small: 9px;
+  --dress-rim: #d8f1ff;
+  --dress-key: 14px;
+  --dress-font-display: var(--font-display);
+  --dress-font-data: var(--font-data);
+  --dress-font-body: 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --dress-display-weight: 600;
+  --dress-display-scale: 1.2;
+  --dress-rule: rgba(216, 241, 255, 0.35);
+  --dress-rule-under: transparent;
+}
+
 /* Consortium: smoked bronze. */
 [data-dress='bronze'] {
   --dress-band: 12px;
   --dress-band-small: 9px;
+  --dress-rim: #ffe4be;
+  --dress-key: 12px;
+  --dress-display-scale: 1;
   --dress-font-display: 'Oxanium', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --dress-font-data: 'Share Tech Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 700;
@@ -4026,6 +4027,9 @@ button.objectives-row .objectives-text {
 [data-dress='seaglass'] {
   --dress-band: 13px;
   --dress-band-small: 10px;
+  --dress-rim: #d6ffec;
+  --dress-key: 14px;
+  --dress-display-scale: 0.92;
   --dress-font-display: 'Audiowide', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --dress-font-data: 'Space Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;
@@ -4036,6 +4040,9 @@ button.objectives-row .objectives-text {
 [data-dress='slate'] {
   --dress-band: 11px;
   --dress-band-small: 8px;
+  --dress-rim: #e2e4ff;
+  --dress-key: 5px;
+  --dress-display-scale: 1.06;
   --dress-font-display: 'Saira Stencil One', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --dress-font-data: 'Kode Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;
@@ -4046,6 +4053,10 @@ button.objectives-row .objectives-text {
 [data-dress='cyanotype'] {
   --dress-band: 10px;
   --dress-band-small: 8px;
+  --dress-rim: #e8f0ff;
+  --dress-key: 8px;
+  --dress-display-scale: 0.94;
+  --dress-rule-under: rgba(232, 240, 255, 0.2);
   --dress-font-display: 'Bruno Ace SC', 'Saira', 'Arial Narrow', 'Helvetica Neue', sans-serif;
   --dress-font-data: 'Geist Mono', ui-monospace, Consolas, monospace;
   --dress-display-weight: 400;

@@ -14,6 +14,9 @@
 import type { Faction, LobbyPlayerView } from '@echoes/shared';
 import { AiDifficulty, LIFECYCLE } from '@echoes/shared';
 import { FACTION_DOCTRINE, FACTION_FULL_NAME, FACTION_SUMMARY } from './factions.ts';
+import { FactionGlyph } from '../menu/FactionGlyph.tsx';
+import { GlassBacking } from './GlassBacking.tsx';
+import { PORT_DRESS } from './hudDress.ts';
 import { FACTION_PALETTE } from './palette.ts';
 
 /** Pick order, and the order the cards are laid out in. docs/factions.md. */
@@ -58,6 +61,11 @@ export interface LobbyProps {
   onAddAi(difficulty: AiDifficulty): void;
   onRemoveAi(sessionId: string): void;
   onAiDifficulty(sessionId: string, difficulty: AiDifficulty): void;
+  /**
+   * Open the esc menu, whose Return to port is this room's way out (§9.5). The
+   * console's own MENU is behind the room, where no pointer reaches it.
+   */
+  onMenu?(): void;
 }
 
 export function Lobby({
@@ -71,6 +79,7 @@ export function Lobby({
   onAddAi,
   onRemoveAi,
   onAiDifficulty,
+  onMenu,
 }: LobbyProps) {
   const self = players.find((player) => player.sessionId === sessionId) ?? null;
   const takenBy = new Map<Faction, LobbyPlayerView>();
@@ -115,8 +124,11 @@ export function Lobby({
   );
 
   return (
-    <div className="lobby" role="dialog" aria-label="Match lobby">
+    // The port's glass and not the seat's: the seat changes with every card a
+    // commander tries (docs/ui-ux.md §12.5, rule 5).
+    <div className="lobby" role="dialog" aria-label="Match lobby" data-dress={PORT_DRESS.name}>
       <div className="lobby-panel">
+        <GlassBacking shade />
         <header className="lobby-head">
           <h2>Standing by</h2>
           <p className="lobby-map">{mapName}</p>
@@ -148,7 +160,10 @@ export function Lobby({
                   aria-pressed={mine}
                   onClick={() => onChooseFaction(faction)}
                 >
-                  <span className="lobby-faction-name">{FACTION_FULL_NAME[faction]}</span>
+                  <span className="lobby-faction-name">
+                    <FactionGlyph faction={faction} />
+                    {FACTION_FULL_NAME[faction]}
+                  </span>
                   <span className="lobby-faction-doctrine">{FACTION_DOCTRINE[faction]}</span>
                   <span className="lobby-faction-summary">{FACTION_SUMMARY[faction]}</span>
                   {taken && <span className="lobby-faction-holder">{holder.name}</span>}
@@ -233,6 +248,11 @@ export function Lobby({
                     ? `Waiting on ${others} ${others === 1 ? 'commander' : 'commanders'}.`
                     : 'Starting…'}
           </p>
+          {onMenu !== undefined && (
+            <button type="button" className="menu-back lobby-menu" onClick={onMenu}>
+              Menu
+            </button>
+          )}
         </footer>
       </div>
     </div>

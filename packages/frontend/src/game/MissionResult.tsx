@@ -8,10 +8,11 @@
  *
  * **Partial is a result, not a failure.** The doc is explicit: a mission that
  * ends with some of it done ends, is read out, and does not ask to be
- * replayed. So the heading for it says "ended" and is drawn in the colour
- * that tells rather than the colour that warns. Calling it a loss on screen
- * would be the UI overruling the fiction about the one thing the fiction is
- * for.
+ * replayed. So the heading for it says *partial* in so many words (#1883) and
+ * is drawn in the colour that tells rather than the colour that warns. Calling
+ * it a loss on screen would be the UI overruling the fiction about the one
+ * thing the fiction is for. The heading is the outcome's only line: the canvas
+ * writes a match's verdict and never a mission's (docs/ui-ux.md §12.5).
  *
  * `MatchResult`'s rule carries over unchanged: what the player knew, never
  * what was true. The objectives listed below are the ones they were shown
@@ -20,6 +21,7 @@
  */
 
 import { MissionOutcome, type MissionResultPayload } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
 import { progressWords, statusClass, statusWord } from './objectiveWords.ts';
 
 /**
@@ -63,38 +65,41 @@ export function MissionResult({
 }: MissionResultProps) {
   return (
     <div className="mission-result" role="dialog" aria-label="Mission result">
-      <div className="mission-result-panel">
-        <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
-        {/* The authored reading, verbatim. It is the whole report. */}
-        <p className="mission-result-line">{result.epilogue}</p>
+      <div className="mission-result-card">
+        <GlassBacking dialog />
+        <div className="mission-result-panel">
+          <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
+          {/* The authored reading, verbatim. It is the whole report. */}
+          <p className="mission-result-line">{result.epilogue}</p>
 
-        <ul className="mission-result-objectives">
-          {result.objectives.map((objective) => (
-            <li
-              key={objective.id}
-              className={`mission-result-objective ${statusClass(objective, true)}`}
-            >
-              <span className="mission-result-status">{statusWord(objective, true)}</span>
-              <span className="mission-result-text">{objective.text}</span>
-              {objective.progress !== undefined && (
-                <span className="mission-result-progress">{progressWords(objective)}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+          <ul className="mission-result-objectives">
+            {result.objectives.map((objective) => (
+              <li
+                key={objective.id}
+                className={`mission-result-objective ${statusClass(objective, true)}`}
+              >
+                <span className="mission-result-status">{statusWord(objective, true)}</span>
+                <span className="mission-result-text">{objective.text}</span>
+                {objective.progress !== undefined && (
+                  <span className="mission-result-progress">{progressWords(objective)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        <div className="mission-result-actions">
-          <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
-            {ready ? 'Waiting…' : 'Again'}
-          </button>
-          <button type="button" className="mission-result-exit" onClick={onRecord}>
-            The record
-          </button>
-          <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
-            Return to port
-          </button>
+          <div className="mission-result-actions">
+            <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
+              {ready ? 'Waiting…' : 'Again'}
+            </button>
+            <button type="button" className="mission-result-exit" onClick={onRecord}>
+              The record
+            </button>
+            <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
+              Return to port
+            </button>
+          </div>
+          <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
         </div>
-        <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
       </div>
     </div>
   );

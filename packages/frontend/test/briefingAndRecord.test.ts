@@ -369,8 +369,8 @@ describe('the record: a page that is not yet entered is still on the page', () =
   });
 
   it('shows all six eras to a player who has finished nothing', async () => {
-    // §14: "a page not yet entered keeps the disabled rule the board keeps —
-    // dimmed to 40%, never removed, its condition attached in the register."
+    // §14: "a page not yet entered is greyed as the board's unbuilt slots are
+    // — never removed, its condition attached in the register."
     const { view } = await record();
     try {
       assert.equal(view.allByClass('record-page').length, RECORD_PAGES.length);

@@ -18,7 +18,7 @@
  * neither touches no node (§12.5 rule 6: the glass adds no motion).
  */
 
-import { GLASS_INK, LOG_FIELD, type GlassSpec, type HudDress } from './hudDress.ts';
+import { GLASS_INK, LOG_FIELD, type GlassSpec, type PaneDress } from './hudDress.ts';
 import { lensMap, outlinePath, shapeFor, type PaneShape, type ShapeOpts } from './glassPane.ts';
 
 /** What a pane needs besides its box. */
@@ -40,6 +40,13 @@ export interface PaneOpts extends ShapeOpts {
    * haloed.
    */
   lit?: boolean;
+  /**
+   * Shade everything round the pane, as a menu's does (docs/ui-ux.md §9.5), by
+   * the `--pane-shade` it inherits. Cut away under the glass with the shadows,
+   * for their reason: the pane shows what lies behind it, and would show its
+   * own shade.
+   */
+  shade?: boolean;
 }
 
 /**
@@ -61,6 +68,9 @@ export interface PaneRect extends PaneOpts {
   h: number;
 }
 
+/** How far a shade reaches past its pane, px: over any window's edge from any place in it. */
+const SHADE_REACH = 8000;
+
 const SVG = 'http://www.w3.org/2000/svg';
 let uid = 0;
 
@@ -70,11 +80,22 @@ const rgba = (c: number, a: number): string =>
 /** One map per shape: a console's blocks share a size, and a resize rebuilds few. */
 const mapCache = new Map<string, string>();
 
+/**
+ * How large a pane is before its map is drawn at half size and stretched, px².
+ * The browser hands the whole map over with every frame, so a menu's would cost
+ * as much as every pane of the console together; its band is a dozen px wide
+ * and its middle a plain ramp, so half the texels each way draw the same bend.
+ */
+const LARGE_PANE = 200_000;
+
+/** How many px of a pane `w` by `h` one texel of its map stands for. */
+export const mapStep = (w: number, h: number): number => (w * h > LARGE_PANE ? 2 : 1);
+
 function mapUrl(s: PaneShape): string {
   const key = [s.w, s.h, ...s.radius, ...s.chamfer, s.band, s.bend, s.mag].join(',');
   let url = mapCache.get(key);
   if (url === undefined) {
-    const { width, height, data } = lensMap(s);
+    const { width, height, data } = lensMap(s, mapStep(s.w, s.h));
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -112,6 +133,17 @@ export function lensFilter(id: string, s: PaneShape, map: string): string {
     `<filter id="${id}-f" ${box} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
     `<feImage href="${map}" ${box} preserveAspectRatio="none" result="map"/>` +
     `<feDisplacementMap in="SourceGraphic" in2="map" scale="${+s.bend.toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`
+  );
+}
+
+/**
+ * The shade round a pane, as SVG markup: the whole window less the pane's own
+ * outline, since the glass shows the water and not what dims it (rule 1).
+ */
+export function shadeMarkup(s: PaneShape): string {
+  return (
+    `<path class="glass-shade" fill-rule="evenodd" d="M${-SHADE_REACH},${-SHADE_REACH}` +
+    `H${s.w + SHADE_REACH}V${s.h + SHADE_REACH}H${-SHADE_REACH}Z ${outlinePath(s)}"/>`
   );
 }
 
@@ -214,7 +246,7 @@ export class GlassPane {
    * `dress`'s glass at UI scale `scale`. Rebuilds only on a change of shape.
    */
   set(
-    dress: HudDress,
+    dress: PaneDress,
     left: number,
     top: number,
     w: number,
@@ -260,7 +292,9 @@ export class GlassPane {
       `<mask id="${id}-sm" maskUnits="userSpaceOnUse" x="-40" y="-40" width="${w + 80}" height="${h + 80}">` +
       `<rect x="-40" y="-40" width="${w + 80}" height="${h + 80}" fill="#fff"/><path d="${d}" fill="#000"/></mask>` +
       (lens ? lensFilter(id, s, mapUrl(s)) : '') +
-      `</defs><g mask="url(#${id}-sm)">` +
+      `</defs>` +
+      (opts.shade ? shadeMarkup(s) : '') +
+      `<g mask="url(#${id}-sm)">` +
       (opts.noDrop
         ? ''
         : `<path d="${outlinePath(s, 6)}" transform="translate(0,8)" fill="#000" opacity=".34" filter="url(#${id}-soft)"/>`) +
@@ -327,7 +361,7 @@ export class GlassLayer {
   constructor(readonly host: HTMLElement) {}
 
   /** Lay `rects` in `dress`'s glass; `scale` turns HUD px into CSS px. */
-  sync(dress: HudDress, rects: readonly PaneRect[], scale: number): void {
+  sync(dress: PaneDress, rects: readonly PaneRect[], scale: number): void {
     const seen = new Set<string>();
     if (dress.glass !== null) {
       for (const r of rects) {

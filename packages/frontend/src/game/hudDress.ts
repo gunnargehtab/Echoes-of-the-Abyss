@@ -16,7 +16,7 @@
 import { Faction } from '@echoes/shared';
 import { PALETTES } from './palette.ts';
 
-/** The four glasses, and the plate VI card the port and an unseated match wear. */
+/** The four navies' glasses, and the plate VI card of a canvas HUD with no seat. */
 export type HudDressName = 'plate' | 'bronze' | 'seaglass' | 'slate' | 'cyanotype';
 
 /**
@@ -295,6 +295,15 @@ export function solveCap(spec: GlassSpec, log = false): number {
   return level / 255;
 }
 
+/**
+ * `solve`, run when it is first asked for: a cap takes some milliseconds a
+ * glass, and the port's screens load this table before any navy's is worn.
+ */
+function once(solve: () => number): () => number {
+  let value: number | undefined;
+  return () => (value ??= solve());
+}
+
 /** The ink set every glass shares, with its rim for the frame roles. */
 function glassInk(rim: number): DressInk {
   return {
@@ -320,13 +329,19 @@ function glassDress(
   glass: GlassSpec,
   faces: { display: string; displayWeight: '400' | '700'; data: string; dataWeights: string[] }
 ): HudDress {
+  const cap = once(() => solveCap(glass));
+  const logCap = once(() => solveCap(glass, true));
   return {
     name,
     label,
     ink: glassInk(glass.rim),
     glass,
-    cap: solveCap(glass),
-    logCap: solveCap(glass, true),
+    get cap() {
+      return cap();
+    },
+    get logCap() {
+      return logCap();
+    },
     fillAlpha: 0,
     quietFillAlpha: 0,
     fontDisplay: `'${faces.display}', ${BODY}`,
@@ -343,8 +358,9 @@ function glassDress(
 }
 
 /**
- * The port's chrome, and a match's before its seat is assigned: the plate VI
- * card of docs/style-neon-noir.md "UI chrome", cyan and magenta on glass.
+ * The canvas HUD's with no seat, which no screen shows (§12.5 rule 5): the
+ * plate VI card of docs/style-neon-noir.md "UI chrome", cyan and magenta on a
+ * dark card. The menus' is `PORT_DRESS`, below.
  */
 const PLATE: HudDress = {
   name: 'plate',
@@ -490,6 +506,56 @@ export const FACTION_DRESS: Record<Faction, Exclude<HudDressName, 'plate'>> = {
   [Faction.Directorate]: 'slate',
   [Faction.Hadron]: 'cyanotype',
 };
+
+/**
+ * What a pane of the page is cut and stained from: a navy's dress, or the
+ * port's, which no canvas HUD wears.
+ */
+export type PaneDress = Pick<HudDress, 'glass' | 'cap' | 'logCap'> & { name: string };
+
+/**
+ * The port's glass: docs/ui-ux.md §12.5 rule 5. The menus wear the HUD's one
+ * material, and the port belongs to no navy, so its tint is water's own and it
+ * carries no ornament. It is no entry of `HUD_DRESS`, since the canvas HUD
+ * never stands in the port. Its titles keep the logo's face (docs/naming.md)
+ * and its readouts the port's monospace; labels, keys and prose are the body
+ * face every glass shares.
+ */
+const PORT_GLASS: GlassSpec = {
+  tint: 0x3a78a0,
+  tintAlpha: 0.15,
+  rim: 0xd8f1ff,
+  radius: [18, 18, 18, 18],
+  chamfer: NO_CHAMFER,
+  band: 12,
+  bend: 240,
+  mag: 1.18,
+  frost: 1.2,
+  veil: 0.18,
+  studs: null,
+  titanium: false,
+  staff: false,
+  doubleRule: false,
+};
+
+const portCap = once(() => solveCap(PORT_GLASS));
+const portLogCap = once(() => solveCap(PORT_GLASS, true));
+
+export const PORT_DRESS = {
+  name: 'port',
+  label: 'Clear glass',
+  glass: PORT_GLASS,
+  get cap() {
+    return portCap();
+  },
+  get logCap() {
+    return portLogCap();
+  },
+  fontDisplay: PLATE.fontDisplay,
+  fontData: MONO_FALLBACK,
+  fontBody: BODY,
+  displayWeight: PLATE.displayWeight,
+} satisfies PaneDress & Partial<Omit<HudDress, 'name'>>;
 
 /** The dress for a seat: the navy's, or the plate VI card before one is assigned. */
 export function dressFor(faction: Faction | null): HudDress {

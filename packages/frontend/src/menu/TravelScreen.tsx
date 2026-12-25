@@ -20,6 +20,7 @@
 
 import { useEffect } from 'react';
 import { missionHeaderById } from '@echoes/shared';
+import { GlassBacking } from '../game/GlassBacking.tsx';
 import { groundFor, groundLine } from './riftChart.ts';
 
 export interface TravelScreenProps {
@@ -66,6 +67,7 @@ export function TravelScreen({
       aria-describedby="travel-caption"
     >
       <div className="travel-bar">
+        <GlassBacking small />
         {/* The dialog's description, so moving focus onto Skip reads where
             the travel is going; the state line is a live region, so the move
             from travelling to only the loading being left is said when it

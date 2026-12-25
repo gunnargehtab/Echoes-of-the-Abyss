@@ -40,6 +40,7 @@ import {
 import { loadSettings, saveSettings, type Settings } from '../settings/store.ts';
 import { FLIGHT_CAMERA } from '@echoes/shared';
 import { FREE_WATER_CONTROLS } from '../game/freeWaterControls.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export interface ControlsScreenProps {
   onBack(): void;
@@ -106,7 +107,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
 
   return (
     <div className="menu-screen" role="dialog" aria-label="Controls">
-      <div className="menu-panel menu-panel-wide">
+      <MenuPanel className="menu-panel-wide">
         <header className="menu-head">
           <h2>Controls</h2>
           <p className="menu-subtitle">
@@ -232,7 +233,7 @@ export function ControlsScreen({ onBack }: ControlsScreenProps) {
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

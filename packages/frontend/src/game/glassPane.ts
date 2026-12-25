@@ -84,15 +84,16 @@ const f = (n: number): number => +n.toFixed(2);
 /**
  * The pane's outline, `inset` px in, as an SVG path. A chamfer is a straight
  * cut; any other corner an arc. The field is this at the rim band's inset, the
- * dark inner line at 1.5 px and the rim line at 0.6.
+ * dark inner line at 1.5 px and the rim line at 0.6. `left` and `top` say where
+ * the pane stands, for an outline drawn in what it stands on.
  */
-export function outlinePath(s: PaneShape, inset = 0): string {
+export function outlinePath(s: PaneShape, inset = 0, left = 0, top = 0): string {
   const [rtl, rtr, rbr, rbl] = s.radius.map((v) => Math.max(0, v - inset));
   const [ctl, ctr, cbr, cbl] = s.chamfer.map((v) => (v ? Math.max(0, v - inset * 0.6) : 0));
-  const x0 = inset;
-  const y0 = inset;
-  const x1 = s.w - inset;
-  const y1 = s.h - inset;
+  const x0 = left + inset;
+  const y0 = top + inset;
+  const x1 = left + s.w - inset;
+  const y1 = top + s.h - inset;
   const p: string[] = [];
   if (ctl) p.push(`M${f(x0)},${f(y0 + ctl)} L${f(x0 + ctl)},${f(y0)}`);
   else p.push(`M${f(x0)},${f(y0 + rtl)} A${f(rtl)},${f(rtl)} 0 0 1 ${f(x0 + rtl)},${f(y0)}`);
@@ -125,7 +126,8 @@ export function signedDistance(s: PaneShape): (x: number, y: number) => number {
 }
 
 /**
- * The lens's displacement map, RGBA, `w` by `h` (rounded up to whole px).
+ * The lens's displacement map, RGBA, `w` by `h` (rounded up to whole px), or a
+ * texel every `step` px of it.
  *
  * Red steers x and green y, 128 for none. Across the pane the water is
  * magnified about its centre, so where a line of the world crosses the edge
@@ -133,17 +135,42 @@ export function signedDistance(s: PaneShape): (x: number, y: number) => number {
  * from beyond the rim, hardest at the edge, eased by a smoothstep, so the
  * water behind bends outward. One unit of the map is half the bend, in px.
  */
-export function lensMap(s: PaneShape): { width: number; height: number; data: Uint8ClampedArray } {
-  const width = Math.max(1, Math.ceil(s.w));
-  const height = Math.max(1, Math.ceil(s.h));
+export function lensMap(
+  s: PaneShape,
+  step = 1
+): { width: number; height: number; data: Uint8ClampedArray } {
+  const width = Math.max(1, Math.ceil(s.w / step));
+  const height = Math.max(1, Math.ceil(s.h / step));
   const data = new Uint8ClampedArray(width * height * 4);
   const sd = signedDistance(s);
   const bezel = s.band + 3;
   const k = (1 - 1 / s.mag) / (s.bend / 2);
+  const byte = (v: number): number => 128 + Math.max(-1, Math.min(1, v)) * 127;
+  // What the magnification alone writes, a column and a row at a time: past
+  // the bezel nothing else is added, and most of a menu's pane is past it.
+  const at = (texel: number): number => (texel + 0.5) * step;
+  const across = Float64Array.from({ length: width }, (_, x) => byte(-(at(x) - s.w / 2) * k));
+  const down = Float64Array.from({ length: height }, (_, y) => byte(-(at(y) - s.h / 2) * k));
+  // This far in from every edge a point is past the bezel, whatever the
+  // corners are cut to.
+  const past = Math.max(
+    bezel,
+    ...s.radius,
+    ...s.chamfer.map((c) => (c === 0 ? 0 : (c + bezel * Math.SQRT2) / 2))
+  );
   for (let y = 0; y < height; y++) {
+    const Y = at(y);
+    const within = Y > past && Y < s.h - past;
     for (let x = 0; x < width; x++) {
-      const X = x + 0.5;
-      const Y = y + 0.5;
+      const X = at(x);
+      const i = (y * width + x) * 4;
+      data[i + 2] = 128;
+      data[i + 3] = 255;
+      if (within && X > past && X < s.w - past) {
+        data[i] = across[x]!;
+        data[i + 1] = down[y]!;
+        continue;
+      }
       const d = sd(X, Y);
       let vx = 0;
       let vy = 0;
@@ -160,11 +187,8 @@ export function lensMap(s: PaneShape): { width: number; height: number; data: Ui
           vy += (ny / n) * m;
         }
       }
-      const i = (y * width + x) * 4;
-      data[i] = 128 + Math.max(-1, Math.min(1, vx)) * 127;
-      data[i + 1] = 128 + Math.max(-1, Math.min(1, vy)) * 127;
-      data[i + 2] = 128;
-      data[i + 3] = 255;
+      data[i] = byte(vx);
+      data[i + 1] = byte(vy);
     }
   }
   return { width, height, data };

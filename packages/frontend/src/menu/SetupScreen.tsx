@@ -16,6 +16,7 @@ import { useState } from 'react';
 import { DEFAULT_MAP_ID, MAP_HEADERS, SETUP_CARD } from '@echoes/shared';
 import { loadSettings, saveSettings } from '../settings/store.ts';
 import type { SetupMode } from '../net/rooms.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export type { SetupMode };
 
@@ -58,7 +59,7 @@ export function SetupScreen({ mode, onEngage, onBack }: SetupScreenProps) {
 
   return (
     <div className="menu-screen" role="dialog" aria-label="Match setup">
-      <div className="menu-panel">
+      <MenuPanel>
         <header className="menu-head">
           <h2>{HEADING[mode]}</h2>
           <p className="menu-subtitle">{SUBTITLE[mode]}</p>
@@ -123,7 +124,7 @@ export function SetupScreen({ mode, onEngage, onBack }: SetupScreenProps) {
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }
