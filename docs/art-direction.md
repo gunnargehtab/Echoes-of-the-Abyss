@@ -372,7 +372,7 @@ gives 1.8 face on. `WATER.EDGE_M` came later: on 25 December 2026 the owner took
 three widths, from the named GPU's frames
 ([issue-2267](screenshots/issue-2267/README.md#how-wide-the-ease-should-be)). The three
 rows under it came the same day, when the owner had far ground melt into the water behind
-a map ([issue-2361](screenshots/issue-2361/README.md)).
+a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays TUNABLE.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -388,7 +388,7 @@ a map ([issue-2361](screenshots/issue-2361/README.md)).
 | Reaches along a sight line to the water whose hue a pixel wears | `WATER.HUE_REACH` | 0.8 |
 | How far past the map's edge the water's hue takes to ease to open water's, metres | `WATER.EDGE_M` | 250 |
 | Share of its own light the swim has taken from ground where its hue starts to ease to the water behind it | `WATER.FAR_LOST` | 0.8 |
-| How deep the eye stands before the murk round it is whole, metres | `WATER.MURK_DEPTH_M` | 150 |
+| How deep the eye stands before the murk round it is whole, metres (TUNABLE, no accepted frame shows it) | `WATER.MURK_DEPTH_M` | 150 |
 | How far off level that murk reaches, as the sine of the angle | `WATER.MURK_RISE` | 0.25 |
 | Ambient occlusion's radius, metres | `AO.RADIUS_M` | 45 |
 | Radii inside which ground counts whole, and past which not at all | `AO.FALLOFF` | 0.6, 1.4 |

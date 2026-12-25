@@ -40,7 +40,9 @@
  *
  * On 25 December 2026 the owner took the width of the water's ease past the
  * map's edge (#2267), `WATER.EDGE_M`, a cell of step 1's own table, and had
- * far ground melt into the water behind a map (#2361), the three under it.
+ * far ground melt into the water behind a map (#2361), the three under it. One
+ * of the three stays TUNABLE, `WATER.MURK_DEPTH_M`, which no accepted frame
+ * shows.
  */
 
 import assert from 'node:assert/strict';

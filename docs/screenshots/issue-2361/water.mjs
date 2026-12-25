@@ -17,7 +17,10 @@
 import { mkdirSync } from 'node:fs';
 import { open } from '../issue-2258/match.mjs';
 
-/** Name, x, z, how far off, yaw, pitch, the HUD, and the focus's depth where it is not the seabed's. */
+/**
+ * Name, x, z, how far off, yaw, pitch, the HUD, and the focus's depth where it is not the seabed's.
+ * A shipped map's view goes no lower than 10 degrees. The study's does.
+ */
 const CAMERAS = {
   divide: [
     ['home', 600, 4000, 2600, -90, 55, true],
@@ -26,7 +29,7 @@ const CAMERAS = {
     ['in', 1000, 4000, 3500, -90, 12, false],
     ['near', 1000, 4000, 1500, -90, 12, false],
     ['kelp', 900, 2400, 1000, -90, 12, false],
-    ['under', 1100, 2600, 380, -150, 8, false],
+    ['under', 1100, 2600, 380, -150, 10, false],
   ],
   crater: [
     ['home', 709, 1710, 1200, -34, 15, true, 300],
@@ -78,11 +81,12 @@ if (clip) {
     return s * s * (3 - 2 * s);
   };
   for (let i = 0; i < stills; i++) {
-    // Tilt to the `in` camera, hold there, then dive to the `under` one.
+    // Tilt to the `in` camera, hold there, then dive toward the `under` one.
     const t = i / (stills - 1);
     const [tilt, dive] = [ease(0, 0.35, t), ease(0.45, 1, t)];
     const [away, pitch] = [3500 * (380 / 3500) ** dive, 48 - 36 * tilt - 4 * dive];
-    // The eye sinks evenly from 700 m over the Lid to 375 m under it. Depth is drawn at 0.22.
+    // The eye sinks from 700 m over the Lid to 315 m under it. The view stays at 10 degrees where the
+    // dive asks for less, which leaves the eye up to 60 m higher than asked. Depth is drawn at 0.22.
     const focus =
       dive === 0 ? 2607 : 1075 * dive - 700 + (away * Math.sin((pitch * Math.PI) / 180)) / 0.22;
     await m.aim(1000 + 100 * dive, 4000 - 1400 * dive, away, -90 - 60 * dive, pitch, focus);

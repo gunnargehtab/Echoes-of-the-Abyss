@@ -390,15 +390,17 @@ export const HIGH_GRAPHICS = {
    * took it of three widths on 25 December 2026 (#2267). At three cells, from
    * straight above, a stub of the edge's own hue still showed beside it.
    *
-   * The other three are the water behind the map's ground (#2361), which the
-   * owner took the same day. `FAR_LOST` is the share of its own light the swim
-   * has taken from ground where its hue starts to ease to that water's; the
-   * ease ends where all of that light is gone. At 0.7 the crown of the
-   * crater's far garden went blue, and at 0.9 a ridge veiled in a vent
-   * field's red still stood on the skyline. An eye under the surface looks
-   * through the map's water before that: `MURK_DEPTH_M` is how deep it stands
-   * before that murk is whole, so that the murk comes in with the dive, and
-   * `MURK_RISE` is how far off level it reaches, as the sine of the angle.
+   * The other three are the water behind the map's ground (#2361), into which
+   * the owner had far ground melt the same day. `FAR_LOST` is the share of its
+   * own light the swim has taken from ground where its hue starts to ease to
+   * that water's; the ease ends where all of that light is gone. At 0.7 the
+   * crown of the crater's far garden went blue, and at 0.9 a ridge veiled in a
+   * vent field's red still stood on the skyline. An eye under the surface
+   * looks through the map's water before that. `MURK_RISE` is how far off
+   * level that murk reaches, as the sine of the angle, and `MURK_DEPTH_M` how
+   * deep the eye stands before it is whole, so that it comes in with the dive.
+   * `MURK_DEPTH_M` stays TUNABLE: every eye of the accepted frames is over the
+   * surface or deeper than it.
    */
   WATER: { HUE_REACH: 0.8, EDGE_M: 250, FAR_LOST: 0.8, MURK_DEPTH_M: 150, MURK_RISE: 0.25 },
   /**

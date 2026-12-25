@@ -47,8 +47,9 @@ ground eases to it as the swim takes the last fifth of its light
 ![An eye 375 m deep over the kelp, looking toward the vents: before, the water behind is one red; built, the red lies level with the eye and gives way to blue over it](gpu/under.jpg)
 
 Level with the eye the water wears the mean hue of the biomes along the line, and 14.5 degrees over it, open
-water's. [The clip](gpu/horizon.mp4), before above built, tilts down to the horizon and dives under the Lid. No
-line crosses the water on the way.
+water's. Where a near wall stands before a far one, the far one is the bluer: that draws an upright edge left of the
+middle, 5 of 255 at most for 3 before. [The clip](gpu/horizon.mp4), before above built, tilts down to the horizon and
+dives under the Lid. No line crosses the water on the way.
 
 ## Gate 6
 
@@ -65,8 +66,8 @@ Unpaced, with the HUD's glass off, two drives a revision. Milliseconds of 8, the
 | The picture above, the eye 378 m deep | 2.04, 2.06 | 2.14, 2.14 | 82 |
 
 **At the cameras a match is played from it costs nothing that shows,** 0.03 ms at most, as much as two drives of one
-revision differ by. **An eye under the surface pays 0.09 ms** where the water behind fills nearly half the frame, for the
-eight reads of the map along its line.
+revision differ by. **An eye under the surface pays 0.09 ms** at the last camera, where 39 % of the frame changes colour,
+for the eight reads of the map along each line there.
 [timing.json](gpu/timing.json) holds every reading.
 
 ## The Low quality
@@ -101,8 +102,9 @@ node ../../../../../tools/render-stack/framediff.mjs home-base.png home-built.pn
 ![Three views in three columns: as it was, far ground melting into the blue, and far ground keeping its colour, with a red ridge on the skyline in the first and the last](gpu/options.jpg)
 
 **Far ground melts into the blue, on 25 December 2026,** of these three. The build draws what that trial drew: at
-its nine cameras, patches of 20 pixels differ by over 2 of 255 only on the vents' embers, a yard's lamps, one patch
-of kelp and the rings round the hulls. Two rules differ, and none of the nine shows either:
+its nine cameras, patches of 20 pixels differ by over 2 of 255 only where something moves: the vents' embers, animals
+that cross a light, a patch of the crater's kelp and the rings round the hulls. Two rules differ, and none of the nine
+shows either:
 
 - **A floor the water column takes keeps its biome's hue,** as "The crater from above" has it. The trial read the
   light lost off the pixel, the column's share with it. The build reads the swim's alone.
@@ -129,9 +131,9 @@ python docs/screenshots/issue-2361/gpu/water.py <dir-before> <dir-after>
 
 `HEADED=1 CHANNEL=msedge` before the driver draws on a desktop's GPU, and a third drive in a row wants a fresh
 server. Gate 6 is [capture.mjs](../../../tools/render-stack/capture.mjs) through the run-game driver, `UNPACED=1`
-at 1,920 × 1,080, with the glass's panes hidden and `QUEUE_STEPS=60000`. The last three cameras are rows a copy of
-it had in `STATIONS`: `['under', 380, 8]`, `['level', 900, 3]` and, over (1100, 2600) at a yaw of −150°,
-`['murk', 380, 8]`.
+at 1,920 × 1,080, with the glass's panes hidden and `QUEUE_STEPS=60000`. For the last three cameras add to its
+`STATIONS` `['under', 380, 10]`, `['level', 900, 10]` and, over (1100, 2600) at a yaw of −150°, `['murk', 380, 10]`.
+Ten degrees is the lowest a shipped map's view goes.
 
 Related: [art-direction.md](../../art-direction.md) · [graphics-standards.md](../../graphics-standards.md) ·
 [issue-2267](../issue-2267/README.md), whose run found this
