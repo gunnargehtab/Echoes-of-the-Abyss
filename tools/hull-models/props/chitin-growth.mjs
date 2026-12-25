@@ -18,10 +18,10 @@
  *   plumb, ending on a flat.
  * - Nineteen `plate_NN`, in `carapace`: smooth shells arched across, no
  *   rib on them, each with its two outer corners drawn out past its rim
- *   to points, in one helix of three turns up the stock, each standing
- *   over the root of the one before. Every plate's length, bearing, pitch
- *   and roll is drawn from the stream; three are 1.45 times their place's
- *   length and two places are bare.
+ *   to points, in one helix of three turns up the stock, each lapping
+ *   the one before, but for the two that follow a bare place. Every
+ *   plate's length, bearing, pitch and roll is drawn from the stream;
+ *   three are 1.45 times their place's length and two places are bare.
  * - `plate_shed`, in `carapace`, face up on the floor, and three
  *   `knuckle_N` of the stock's stone at its foot.
  *
@@ -156,8 +156,9 @@ add(
 
 // ---------------------------------------------------------------------------
 // The whorl: twenty-one places in one helix up the stock, three turns of
-// seven, each 51° round from the last and 0.6 m further up, so a plate
-// stands over the root of the one before. The lowest reach 6 m from
+// seven, each 51° round from the last and 0.6 m further up, each plate
+// lapping the one before, but for the two that follow a bare place. The
+// lowest reach 6 m from
 // their roots to their rims and the highest 2.6 m, held 18° above the
 // square to the axis at the foot and 42° at the head. A grown thing and
 // not a made one: every plate's length is drawn from 0.8 to 1.2 of its
@@ -214,7 +215,7 @@ add(
   growth,
   'plate_shed',
   plate({
-    at: [-4.6, 1.3, 4.6],
+    at: [-4.6, 0.35, 4.6],
     dir: [-0.62, -0.03, 0.78],
     face: [0.02, 1, 0.05],
     wing: [0.78, 0, 0.62],
