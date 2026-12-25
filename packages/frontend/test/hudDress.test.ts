@@ -703,7 +703,7 @@ describe("the kit's drawing (docs/ui-ux.md §12.5, rules 1, 3 and 4)", () => {
     });
   }
 
-  it('keeps the plate VI card until a match is heard: a fill, a bevel, a rule, eight ticks', () => {
+  it('keeps the plate VI card for a HUD with no seat: a fill, a bevel, a rule, eight ticks', () => {
     const kit = kitFor('plate');
     const plain = drawn((g) => kit.panel(g, { x: 0, y: 0, w: 100, h: 60 }));
     const headed = drawn((g) => kit.panel(g, { x: 0, y: 0, w: 100, h: 60 }, { headerH: 22 }));

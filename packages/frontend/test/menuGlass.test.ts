@@ -245,16 +245,16 @@ describe('every menu is a pane (docs/ui-ux.md §12.5, "The menus\' glass")', () 
     }
   };
 
-  for (const [what, screen] of [...PORT, ...MATCH]) {
-    it(`stands ${what} on one`, async () => {
+  it('stands every menu on one, laid before its words', async () => {
+    for (const [what, screen] of [...PORT, ...MATCH]) {
       const view = await render(screen());
       try {
         holds(view, what);
       } finally {
         await view.unmount();
       }
-    });
-  }
+    }
+  });
 
   it("stands the esc menu's Settings and Controls on one each", async () => {
     // The port's own screens over a live match (§9.5), so the same panel.
@@ -389,19 +389,19 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     assert.ok(found.some((rule) => rule.declarations.some(([p]) => p === 'transform')));
   });
 
-  for (const [what, screen] of PORT) {
-    it(`leaves ${what} open to the page`, async () => {
+  it('leaves every screen of the port open to the page', async () => {
+    for (const [what, screen] of PORT) {
       const view = await render(screen());
       try {
         open(view, page, what);
       } finally {
         await view.unmount();
       }
-    });
-  }
+    }
+  });
 
-  for (const [what, screen] of MATCH) {
-    it(`leaves ${what} open to the match`, async () => {
+  it('leaves every menu over a match open to the match', async () => {
+    for (const [what, screen] of MATCH) {
       const view = await render(screen());
       try {
         open(view, match, what);
@@ -414,8 +414,8 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
       } finally {
         await view.unmount();
       }
-    });
-  }
+    }
+  });
 
   it("sends no menu's pane behind its words by a `z-index`", () => {
     // It would paint right and bend nothing. The HUD's three floating panels

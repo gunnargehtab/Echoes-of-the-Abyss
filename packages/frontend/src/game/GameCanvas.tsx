@@ -1061,11 +1061,15 @@ export function GameCanvas({
    */
   const held = travelled && (status === 'connecting' || joinFailed !== null);
   /**
-   * Nobody in the water yet: a room not joined, or one whose match has not
-   * begun. The HUD has no figure to give then (docs/ui-ux.md §2), so what
+   * Nobody in the water yet: a room not joined, a seat not given, or a match
+   * not begun. The HUD has nothing to report then (docs/ui-ux.md §2), so what
    * stands behind the wait, the refusal or the ready room is the water alone.
    */
-  const ashore = status === 'connecting' || joinFailed !== null || phase === MatchPhase.Lobby;
+  const ashore =
+    status === 'connecting' ||
+    joinFailed !== null ||
+    seatFaction === null ||
+    phase === MatchPhase.Lobby;
   const live = status === 'connected';
   /** This seat's own readiness — what "Again" and "Rematch" toggle. */
   const selfReady = lobby?.players.find((player) => player.sessionId === sessionId)?.ready ?? false;

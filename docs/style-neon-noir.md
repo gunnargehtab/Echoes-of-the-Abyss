@@ -278,10 +278,10 @@ no information, which is bloom-everything by another route.
 ## UI chrome — the plate VI card
 
 The card the chrome was first drawn on, and what the glass took the place of
-([Navy dress](#navy-dress)): in a match on 20 December 2026, and in every menu after it.
-One surface still wears it, the canvas HUD until the room's first snapshot, and every
-information ink is still measured against it ("The pane", below). Anatomy of any such panel
-or build button, transcribed from the build-menu plate:
+([Navy dress](#navy-dress)): in a match on 20 December 2026, and in every menu after it. No
+screen shows it now. A HUD with no seat still keeps it, and every information ink is still
+measured against it ("The pane", below). Anatomy of any such panel or build button,
+transcribed from the build-menu plate:
 
 1. `abyss-panel` fill at 82–90 % opacity over the scene (glass, not opaque).
 2. 1 px `neon-magenta` bevel, outer halo per the glow recipe. Inactive panels

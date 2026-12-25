@@ -2757,7 +2757,7 @@ export class EchoRenderer {
    * whether the HUD draws in it yet.
    */
   private navyKit: DressKit = kitFor('plate');
-  /** The dress this frame draws in: the plate VI card until a match is heard. */
+  /** The dress this frame draws in: the seat's navy's, or the plate VI card with no seat. */
   private kit: DressKit = kitFor('plate');
   /** The dress the HUD's labels were last inked and set in; see `wearDress`. */
   private wornDress: HudDress = HUD_DRESS.plate;
@@ -7737,8 +7737,8 @@ export class EchoRenderer {
     this.worldRev++;
     this.slot = slot;
     this.faction = faction;
-    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, and only
-    // in a match. Until `wearDress` puts it on, the HUD stands in plate VI.
+    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, which
+    // `wearDress` puts on at the next frame.
     this.navyKit = kitFor(FACTION_DRESS[faction]);
     // Ask for its faces now: a lobby lasts seconds and a font file arrives in
     // one, so the first frame of the match is usually set in the real face.
@@ -7761,10 +7761,11 @@ export class EchoRenderer {
    * against the fallback stack keeps the fallback until its style next changes.
    */
   private wearDress(): void {
-    // §12.5 rule 5: a navy's dress is worn in a match. A seat is assigned in
-    // the lobby, and re-assigned on every card a commander tries there, so the
-    // dress waits for the room's first snapshot, which no lobby sends.
-    this.kit = this.heard ? this.navyKit : kitFor('plate');
+    // §12.5 rule 5: from the seat and not from the first snapshot, so a match
+    // opens in its navy's glass with its figures still to come. The ready room
+    // changes the seat on every card a commander tries there, and the shell
+    // puts the HUD away while it does (`GameCanvas`).
+    this.kit = this.navyKit;
     const dress = setHudDress(this.kit.dress.name);
     if (dress === this.wornDress) return;
     const from = this.wornDress;
@@ -11027,9 +11028,8 @@ export class EchoRenderer {
   /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
   private hasKlaxon(): boolean {
     // Whether or not its bend is live, so it waits on no figure the snapshot
-    // carries. It waits on the snapshot itself: before it the strip wears
-    // plate VI (§12.5 rule 5), and a lobby's seat changes with every card
-    // tried there.
+    // carries. It waits on the snapshot itself, as the line it stands in does
+    // (§3, "Before the first snapshot").
     return this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
   }
 

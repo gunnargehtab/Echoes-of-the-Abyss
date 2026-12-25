@@ -6,8 +6,8 @@
  * tube are drawn. `EchoRenderer` asks the active kit and never names a
  * material, so a dress is a kit and no edit to the HUD.
  *
- * Two kits: the plate VI card, worn until a match is heard, and the glass the
- * four navies share, drawn from each one's tokens. Three rules hold over both:
+ * Two kits: the plate VI card, for a HUD with no seat, and the glass the four
+ * navies share, drawn from each one's tokens. Three rules hold over both:
  *
  * - **Inside the box.** A recipe draws within the rect it is handed, so no
  *   dress costs more water than the Console's layout already spends.

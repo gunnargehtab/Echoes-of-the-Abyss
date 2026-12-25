@@ -16,7 +16,7 @@
 import { Faction } from '@echoes/shared';
 import { PALETTES } from './palette.ts';
 
-/** The four navies' glasses, and the plate VI card the canvas HUD wears until a match is heard. */
+/** The four navies' glasses, and the plate VI card of a canvas HUD with no seat. */
 export type HudDressName = 'plate' | 'bronze' | 'seaglass' | 'slate' | 'cyanotype';
 
 /**
@@ -358,9 +358,9 @@ function glassDress(
 }
 
 /**
- * The canvas HUD's until the room's first snapshot (§12.5 rule 5): the plate VI
- * card of docs/style-neon-noir.md "UI chrome", cyan and magenta on a dark card.
- * The menus' is `PORT_DRESS`, below.
+ * The canvas HUD's with no seat, which no screen shows (§12.5 rule 5): the
+ * plate VI card of docs/style-neon-noir.md "UI chrome", cyan and magenta on a
+ * dark card. The menus' is `PORT_DRESS`, below.
  */
 const PLATE: HudDress = {
   name: 'plate',
