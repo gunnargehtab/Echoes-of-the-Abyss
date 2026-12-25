@@ -1276,7 +1276,8 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
 
     // Commanders observe on the same Echo tick a player's client does, from
     // the same per-slot snapshot. They get no extra pass and no extra data.
-    for (const [slot, seat] of this.aiSeats) {
+    // MOCK-UP (#2258), never merged: no computer commander acts, so the staged water stays still.
+    for (const [slot, seat] of process.env.STAGE ? [] : this.aiSeats) {
       const snapshot = snapshots.get(slot);
       if (snapshot !== undefined) seat.observe(snapshot);
     }

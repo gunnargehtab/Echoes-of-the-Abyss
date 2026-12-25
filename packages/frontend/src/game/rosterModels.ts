@@ -79,6 +79,7 @@ import { groundEdges, installGroundEdge } from './groundEdge.ts';
 import { installHullLight } from './hullLight.ts';
 import { NO_CASTER } from './searchlights.ts';
 import { bakeTransform } from './bakeTransform.ts';
+import { mockCoat, mockEdge, mockKey, mockModel, mockSurface } from './mockYards.ts';
 import { structureLamp } from './structureLamp.ts';
 import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
 
@@ -635,6 +636,9 @@ export function buildTemplate(
     }
   });
   recolor(copy, key.faction, look, palette);
+  for (const material of materialClones.values())
+    if (material instanceof MeshStandardMaterial)
+      mockCoat(material, key.faction, 'structure' in key);
   // The High quality's template alone: which cladding wears which surface, and
   // which wears a ground edge. That one is found before the parts are merged,
   // since a part knows its own creases and a merged buffer does not (#2255).
@@ -644,10 +648,13 @@ export function buildTemplate(
   if (high) {
     for (const material of materialClones.values()) {
       if (!isCladding(material)) continue;
-      const edge = navyEdge(FACTION_SLUG[key.faction], material.name);
+      const edge = mockEdge(navyEdge(FACTION_SLUG[key.faction], material.name), 'structure' in key);
       if (edge !== null) edges.set(material, edge);
       if (material.normalMap !== null) continue;
-      const surface = navySurface(FACTION_SLUG[key.faction], material.name);
+      const surface = mockSurface(
+        navySurface(FACTION_SLUG[key.faction], material.name),
+        'structure' in key
+      );
       if (surface !== null) surfaces.set(material, surface);
     }
   }
@@ -781,10 +788,12 @@ export function rosterModelInstance(
   if (load === undefined) return null;
   // The caller's `high` has weighed whose model this is; only the look is left.
   const lit = highVariant(look, high, true);
-  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}`;
+  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}${mockKey()}`;
   const template = templates.get(templateKey);
   if (template === undefined) {
-    loadTemplate(templateKey, `${slug}.glb`, load, key, look, lit);
+    const mock = mockModel(slug, 'structure' in key);
+    if (mock === null) loadTemplate(templateKey, `${slug}.glb`, load, key, look, lit);
+    else loadTemplate(templateKey, mock, () => Promise.resolve(mock), key, look, lit);
     return null;
   }
   if (template === null) return null;

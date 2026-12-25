@@ -142,6 +142,7 @@ import {
   structureSpriteSizeM,
 } from './structureTextures.ts';
 import { ACTIVE_PALETTE } from './palette.ts';
+import { mockKey } from './mockYards.ts';
 import {
   applyLiveGlow,
   rosterModelInstance,
@@ -3187,7 +3188,7 @@ export class PerspectiveView {
     this.target.z = yM;
     this.clampTarget();
     if (distanceM !== undefined) {
-      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(250, distanceM));
+      this.distance = Math.min(this.mapDiagonal() * 2.2, Math.max(40, distanceM));
     }
     if (this.feel !== null) {
       const goal = this.feel.goal;
@@ -5976,7 +5977,7 @@ export class PerspectiveView {
         attitude: this.motion.attitude(unit.id, now, this.lean),
         dimmed: unit.silentRunning,
         modelDesc: { unit: unit.kind, faction: this.faction },
-        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}`,
+        modelCacheKey: `unit:${unit.kind}:${this.faction}:${ACTIVE_PALETTE.name}${mockKey()}`,
         liveSig: unit.sig,
         restSig: statsFor(unit.kind).sigIdle,
         stands: false,
@@ -6007,7 +6008,7 @@ export class PerspectiveView {
         dimmed: !commissioned,
         modelDesc: commissioned ? { structure: structure.kind, faction: this.faction } : null,
         modelCacheKey: commissioned
-          ? `structure:${structure.kind}:${this.faction}:${ACTIVE_PALETTE.name}`
+          ? `structure:${structure.kind}:${this.faction}:${ACTIVE_PALETTE.name}${mockKey()}`
           : '',
         liveSig: structure.sig,
         restSig: structureStatsFor(structure.kind).sigIdle,

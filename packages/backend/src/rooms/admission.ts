@@ -91,5 +91,6 @@ export class RoomAdmission {
 /** The process's ledger, at the bounds `ADMISSION` sets. */
 export const roomAdmission = new RoomAdmission(
   ADMISSION.MAX_LIVE_ROOMS,
-  ADMISSION.MAX_ROOMS_PER_ADDRESS
+  // MOCK-UP (#2258), never merged: many short matches from one machine.
+  process.env.STAGE ? 40 : ADMISSION.MAX_ROOMS_PER_ADDRESS
 );

@@ -1,3 +1,4 @@
+import { DARK } from './lampInk.ts';
 import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
 import { Faction, StructureKind } from '@echoes/shared';
 
@@ -36,7 +37,7 @@ export function structureLamp(
   faction: Faction
 ): Vector3 | null {
   const fixture = FIXTURES[kind];
-  if (!fixture) return null;
+  if (!fixture || DARK) return null;
   const mesh = scene.getObjectByName(typeof fixture === 'string' ? fixture : fixture[faction]);
   if (
     !(mesh instanceof Mesh) ||

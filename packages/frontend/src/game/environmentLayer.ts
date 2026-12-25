@@ -89,6 +89,7 @@ import type { WorldLook } from './tutorialLook.ts';
 import type { MaskLandmarkPart } from './archMask.ts';
 import { setDistanceGradeOn } from './distanceGrade.ts';
 import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
+import { DARK } from './lampInk.ts';
 import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
 import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
 import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
@@ -464,7 +465,7 @@ export class EnvironmentLayer {
 
     for (const [slug, list] of bySlug) {
       const spec = propSpec(slug);
-      if (spec === undefined) continue;
+      if (spec === undefined || (DARK && spec.life === true)) continue;
       const template = envTemplate(
         slug,
         spec.footprintM,

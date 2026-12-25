@@ -10,6 +10,15 @@
 import type { Color, MeshStandardMaterial } from 'three';
 import { lampCoreRest } from './glow.ts';
 
+/**
+ * STAGED for #2296's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
+ * glass, and clears the drifting life, whose jellies are lamps of their own, and the wakes, whose
+ * dots add up in a small frame. `?dark=glass` leaves a lamp the glass its file gives it (#2323).
+ */
+const dark =
+  typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('dark');
+export const DARK = dark !== null;
+
 const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
 
 /**
@@ -26,4 +35,6 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
   material.userData.exportIntensity = material.emissiveIntensity;
   const { r, g, b } = material.emissive;
   material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
+  if (DARK) material.emissiveIntensity = 0;
+  if (DARK && dark !== 'glass') material.roughness = 1;
 }

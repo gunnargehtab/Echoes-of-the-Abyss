@@ -26,6 +26,7 @@
  * light"; #2197).
  */
 import { Box3, Mesh, MeshStandardMaterial, Raycaster, Vector3, type Group } from 'three';
+import { DARK } from './lampInk.ts';
 import type { HullLamp } from './searchlights.ts';
 
 /** The lit part a beam starts at, by the name its model's file gives it. */
@@ -264,7 +265,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
 export function hullLampSeats(scene: Group, centre: Vector3, slug: string): HullLampSeats {
   const parts = HULL_LAMP_PARTS[slug];
   const seats: Partial<Record<HullLamp, Vector3>> = {};
-  if (parts === undefined) return seats;
+  if (parts === undefined || DARK) return seats;
   scene.updateMatrixWorld(true);
   for (const lamp of HULL_LAMPS) {
     const name = parts[lamp];

@@ -28,6 +28,7 @@
  * bubble (colour zero) adds nothing.
  */
 
+import { DARK } from './lampInk.ts';
 import {
   AdditiveBlending,
   BufferGeometry,
@@ -300,7 +301,7 @@ export class HullWake {
       this.colors.setXYZ(i, this.glow.r * fade, this.glow.g * fade, this.glow.b * fade);
     }
     this.alive = alive;
-    this.points.visible = alive > 0;
+    this.points.visible = alive > 0 && !DARK;
     this.positions.needsUpdate = true;
     this.colors.needsUpdate = true;
   }

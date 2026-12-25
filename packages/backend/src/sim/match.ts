@@ -1266,7 +1266,7 @@ export class Match {
 
     // The navy's own kit, centred on the perpendicular whatever its length,
     // so a navy that opens with four hulls one day spreads them the same way.
-    const escort = OPENING_ESCORT[faction];
+    const escort = process.env.STAGE !== undefined && slot === 0 ? [] : OPENING_ESCORT[faction];
     escort.forEach((kind, i) => {
       const along = (i - (escort.length - 1) / 2) * 180;
       spawnUnit(this.world, {
@@ -1277,6 +1277,54 @@ export class Match {
         y: baseY + alongY * along + awayY * 350,
       });
     });
+
+    // MOCK-UP staging for #2258, never merged. STAGE=beside stands six of the navy's hulls under the
+    // Bastion and the Foundry in place of the opening escort. STAGE=yards stands its six other yards too.
+    const stage = process.env.STAGE;
+    if (stage !== undefined && slot === 0) {
+      // Two columns, so that no ship lies in another's searchlight.
+      const beside: Partial<Record<Faction, [keyof typeof UnitKind, number, number][]>> = {
+        [Faction.Directorate]: [
+          ['LightScout', 1030, 1440],
+          ['Chorister', 1080, 1490],
+          ['Thurible', 1100, 1560],
+          ['Cruiser', 1740, 1430],
+          ['Dredge', 1690, 1480],
+          ['Verger', 1680, 1565],
+        ],
+        [Faction.Hadron]: [
+          ['LightScout', 1030, 1440],
+          ['Clarion', 1080, 1490],
+          ['Lance', 1100, 1560],
+          ['Cruiser', 1740, 1430],
+          ['Tocsin', 1690, 1480],
+          ['Verger', 1680, 1565],
+        ],
+      };
+      for (const [name, x, y] of beside[faction] ?? [])
+        spawnUnit(this.world, { kind: UnitKind[name], slot, faction, x, y });
+      if (stage === 'yards') {
+        const own = faction === Faction.Directorate ? 'Cantor' : 'SoundingSpire';
+        // The reactor stands by the Bastion: on vent ground an eruption takes it.
+        const yards: [keyof typeof StructureKind, number, number][] = [
+          ['Refinery', -260, 2100],
+          ['SentinelTurret', 260, 2100],
+          [own, 780, 2100],
+          ['Slipway', -260, 2580],
+          ['VentTap', 260, 2580],
+          ['BioReactor', -150, 560],
+        ];
+        for (const [kind, dx, dy] of yards)
+          spawnStructure(this.world, {
+            kind: StructureKind[kind],
+            slot,
+            faction,
+            x: baseX + dx,
+            y: baseY + dy,
+            prebuilt: true,
+          });
+      }
+    }
 
     const harvester = spawnUnit(this.world, {
       kind: UnitKind.Harvester,

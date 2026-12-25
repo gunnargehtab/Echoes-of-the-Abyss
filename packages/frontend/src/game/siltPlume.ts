@@ -37,6 +37,7 @@ import {
 } from 'three';
 import { BERTHS, HARVEST_THROTTLE, HarvestThrottle, type OwnUnit } from '@echoes/shared';
 import { dredgeStruck } from './dredge.ts';
+import { DARK } from './lampInk.ts';
 
 /**
  * Derived — the loudest gear any harvester runs, Overburden's SIG: a plume at
@@ -249,7 +250,7 @@ export class SiltPlume {
       this.colors.setXYZ(i, SILT_COLOR.r * fade, SILT_COLOR.g * fade, SILT_COLOR.b * fade);
     }
     this.alive = alive;
-    this.points.visible = alive > 0;
+    this.points.visible = alive > 0 && !DARK;
     this.positions.needsUpdate = true;
     this.colors.needsUpdate = true;
   }
@@ -295,7 +296,7 @@ export class SiltPlume {
     }
     for (let i = slot; i < this.alive; i++) this.colors.setXYZ(i, 0, 0, 0);
     this.alive = slot;
-    this.points.visible = slot > 0;
+    this.points.visible = slot > 0 && !DARK;
     this.positions.needsUpdate = true;
     this.colors.needsUpdate = true;
   }
