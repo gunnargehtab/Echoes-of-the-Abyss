@@ -39,8 +39,12 @@ ground eases to it as the swim takes the last fifth of its light
 - **The crater's far garden goes a shade bluer:** (1, 48, 40) before and (0, 47, 43) built.
 - **At the crater's Close the water over eye level goes from grey-green to blue:** (21, 41, 54) before and
   (11, 41, 68) built. At eye level it keeps the map's murk, (13, 29, 39) and (13, 29, 40).
+- **A nearer wall keeps its red, and now stands against blue:** (38, 14, 11) before and built, under water that goes
+  from (46, 16, 10) to (3, 26, 50). Ground melts from 1.27 reaches off, which is 3.2 km in the second row below.
 
-[water.py](gpu/water.py) reads both sets of numbers off the stills.
+![Two stills of the clip, before and built, as the eye comes down to the surface: a red vent wall on the skyline, against red water before and blue water built](gpu/near.jpg)
+
+[water.py](gpu/water.py) reads the steps and the colours off the stills.
 
 ## An eye under the surface
 

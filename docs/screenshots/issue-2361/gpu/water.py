@@ -2,8 +2,9 @@
 
   python docs/screenshots/issue-2361/gpu/water.py <dir-before> <dir-after>
 
-Reads the stills ../water.mjs takes. Boxes are x0, y0, x1, y1 in a 1920 x 1080 still. A water box
-holds no ground, panel or large animal in either still.
+Reads the stills ../water.mjs takes, the clip's from `clip/` in each folder. Boxes are x0, y0, x1, y1
+in a 1920 x 1080 still, or in the clip's 1280 x 720. A water box holds no ground, panel or large animal
+in either still.
 """
 import sys
 
@@ -26,6 +27,8 @@ COLOURS = [
     ("crater-high-close", "the water at eye level", (420, 520, 560, 560)),
     ("divide-high-survey", "the sea west of the map", (100, 300, 560, 800)),
     ("crater-high-survey", "the sea west of the crater", (420, 120, 620, 700)),
+    ("clip/clip-094", "the top of a near wall", (724, 215, 816, 225)),
+    ("clip/clip-094", "the water over it", (760, 190, 860, 202)),
 ]
 
 
