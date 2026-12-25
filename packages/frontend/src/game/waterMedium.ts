@@ -11,7 +11,8 @@
  * 1. **The hue**, a plan texture of each cell's water token
  *    (docs/style-neon-noir.md "World light", the water hues). Hue is biome and
  *    biome is propagation factor, so water in its biome's hue tells the player
- *    what the ground under it does.
+ *    what the ground under it does. Past the map's edge there is no biome to
+ *    tell, so the hue eases out to open water's (#2267).
  * 2. **The brightness**, the Low ramp's own, carried through the grade and
  *    the tone curve: the composite adds the water's light before both, so
  *    each stop is the scene-referred level the two bring back to the stop's
@@ -25,6 +26,7 @@
 
 import {
   ClampToEdgeWrapping,
+  Color,
   DataTexture,
   LinearFilter,
   RGBAFormat,
@@ -122,8 +124,13 @@ export function waterLightAt(depthM: number): number {
 /**
  * The medium as the composite reads it: the water's light at a depth, and
  * the hue of the biome under a plan position, at unit luminance.
+ *
+ * A sight line runs far past the map, and the edge's cells held out there
+ * drew their hues as stripes to the end of the water. So the hue is the
+ * map's nearest, eased to open water's over `EDGE_M` past the edge.
  */
 export const WATER_MEDIUM_GLSL = (() => {
+  const open = new Color(WATER_HUE[Biome.OpenWater]);
   const last = WATER_LIGHT_STOPS[WATER_LIGHT_STOPS.length - 1]!;
   const lines = [
     'uniform sampler2D tWaterHue;',
@@ -144,7 +151,9 @@ export const WATER_MEDIUM_GLSL = (() => {
     '}',
     // The token's chromaticity alone: its brightness is the ramp's to say.
     'vec3 echoesWaterHue( const in vec2 xz ) {',
-    '  vec3 hue = texture2D( tWaterHue, clamp( xz / uWaterMapM, 0.0, 1.0 ) ).rgb;',
+    '  vec2 onMap = clamp( xz, vec2( 0.0, 0.0 ), uWaterMapM );',
+    '  vec3 hue = texture2D( tWaterHue, onMap / uWaterMapM ).rgb;',
+    `  hue = mix( hue, vec3( ${glsl(open.r)}, ${glsl(open.g)}, ${glsl(open.b)} ), smoothstep( 0.0, ${glsl(HIGH_GRAPHICS.WATER.EDGE_M)}, distance( xz, onMap ) ) );`,
     '  return hue / max( 1e-4, dot( hue, vec3( 0.2126, 0.7152, 0.0722 ) ) );',
     '}'
   );

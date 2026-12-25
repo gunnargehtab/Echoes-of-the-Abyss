@@ -384,9 +384,11 @@ export const HIGH_GRAPHICS = {
   /**
    * The water. `HUE_REACH` is how far along a sight line, in reaches, the
    * water whose hue a pixel wears stands: most of the light the water adds
-   * comes from within one reach of where the line enters it.
+   * comes from within one reach of where the line enters it. `EDGE_M` is
+   * how far past the map's edge the edge's hue takes to ease out to open
+   * water's: three of a map's 250 m cells. TUNABLE, no accepted frame shows it.
    */
-  WATER: { HUE_REACH: 0.8 },
+  WATER: { HUE_REACH: 0.8, EDGE_M: 750 },
   /**
    * Ambient occlusion: how much of the world's own light, the Lid's glow and
    * the pools on the ground with it, the ground round a point hides from it.
