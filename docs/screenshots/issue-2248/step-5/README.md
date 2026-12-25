@@ -77,9 +77,11 @@ shows from there.
 
 ![The same from above](fleet-near.jpg)
 
-At rest the Dredge alone changes. From 18° its frame goes from 380 near-white pixels to 6, and its hopper
-and scoop are red where they were washed pale. No other hull's frame moves by more than 9, from there or
-from above. What is left is the light of searchlights in the water and on the ground, as before.
+At rest the Dredge alone loses white. From 18° its frame goes from 380 near-white pixels to 6, and its
+hopper and scoop are red where they were washed pale. No other hull's frame moves by more than 9, from
+there or from above. On most of them a few small lamps were pale pink where they caught the light, and are
+red now, the most on the Cruiser. What is left near white is the light of searchlights in the water and on
+the ground, as before.
 
 ![The eight structures at rest, from low and from above, before and built](yards.jpg)
 
