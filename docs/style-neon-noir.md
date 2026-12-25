@@ -385,10 +385,10 @@ the tells ink, 2 px off the key.
 | A text, a list, a roster | a well in black at 24 % |
 | A key's name | a tag in black at 30 %, in the data face |
 | A cost about to be paid | a well lit in `neon-red` at 14 %, its words in `text`. The key that pays it is lit at 30 % |
-| A navy to choose | a key rimmed in that navy's primary, its glyph in the same ink and its name in `text` |
+| A navy to choose | a key rimmed in that navy's neon signal ([below](#faction-accents-on-a-neon-noir-ground)), its glyph in the same ink and its name in `text` |
 
-A greyed key takes the `off` ink in place of the card's 40 %, since rule 3's floor for greyed
-words is 4.5:1 and a dimmed word holds under 3:1 on the field.
+A greyed key takes the `off` ink in place of the card's 40 %: rule 3's floor for greyed words is
+4.5:1, and words dimmed to 40 % read 2.6 to 3.5:1 on the field.
 
 | Navy | Tint | Tint alpha | Rim colour | Corners | Rim band | Bend | Magnified | Frost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |

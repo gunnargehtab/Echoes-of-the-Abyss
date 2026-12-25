@@ -2239,10 +2239,10 @@ under the one on show. A slider is the SIG tube, and a switch a short one. A cos
 paid (§9.5) is a well lit in threat, its words in the text ink: the red holds 3:1, and this is
 the line that has to be read.
 
-**A navy's name is set in the glass's ink, and its glyph and its rule in the navy's.** The board's
-column heads, a briefing's register and the ready room's four cards are the only places a menu
-wears a navy's colour, and the Directorate's crimson holds 3:1 on a field and less on a key. A
-name is read, so it takes the ink that holds 7:1.
+**A navy's name is set in the glass's ink, and its glyph and its rule in the navy's.** That is the
+board's column heads, a briefing's register and the ready room's four cards; the chart's marks are
+the only other place a menu wears a navy's colour. The Directorate's crimson holds 3:1 on a field
+and less on a key, and a name is read, so it takes the ink that holds 7:1.
 
 **Type.** A title stands in its glass's display face over a rule, a value in its data face, and
 every label, note and line of prose in Saira at 12 px or more. The port's two are the logo's

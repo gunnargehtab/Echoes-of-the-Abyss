@@ -1137,7 +1137,7 @@
 /* ---------------------------------------------------------------------------
    The listening room — docs/ui-ux.md §14.
 
-   The port's hydrophone, the window over: it runs behind every screen the
+   The port's hydrophone, across the window: it runs behind every screen the
    world is not behind, and a menu's glass bends it. It is decoration and the
    component marks it `aria-hidden`; everything here is only how it looks.
    ------------------------------------------------------------------------- */
@@ -3287,7 +3287,7 @@ button.objectives-row .objectives-text {
 }
 
 /* A greyed key, as the glass draws one: a fainter well, and its words in the
-   `off` ink, which holds 4.5:1 where dimming to 40% held under 3. Never
+   `off` ink, which holds 4.5:1 where dimming to 40% read 2.6 to 3.5. Never
    `disabled`: the slot keeps its place in the tab order and keeps announcing
    its reason, which is the whole argument of §14's "dimmed is not
    unreachable", and its focus ring is as bright as any other's. */

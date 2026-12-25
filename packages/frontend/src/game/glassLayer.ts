@@ -137,7 +137,7 @@ export function lensFilter(id: string, s: PaneShape, map: string): string {
 }
 
 /**
- * The shade round a pane, as SVG markup: the window over, less the pane's own
+ * The shade round a pane, as SVG markup: the whole window less the pane's own
  * outline, since the glass shows the water and not what dims it (rule 1).
  */
 export function shadeMarkup(s: PaneShape): string {
