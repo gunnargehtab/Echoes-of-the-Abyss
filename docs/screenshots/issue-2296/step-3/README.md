@@ -7,9 +7,8 @@ eight yards, so that a silent ship is dark from low as it is from above
 owner accepted [the look](../step-2/README.md#on-the-gtx-1070) on 24 December 2026 and took this with
 it: "Accept both steps, and dull the lamps' glass too".
 
-**The run on the GTX 1070 is owed** on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637). A software rasteriser drew
-every built ship here (SwiftShader, the live client).
+**The built ships match the trial on the GTX 1070**, [below](#on-the-gtx-1070). A software rasteriser
+drew every other built ship here (SwiftShader, the live client).
 
 ## Beside the trial
 
@@ -108,11 +107,65 @@ its contacts and its vents differ.
 The five hull portraits (`docs/concept-art/renders/`) are shot again. Their rig draws no surface duller
 than 0.5, so 0.03 to 0.18 % of their pixels moved.
 
+## On the GTX 1070
+
+Taken 25 December 2026 in Edge at 1,920 × 1,080, the clip at 1,280 × 720: the tree just before this
+step's merge, `305af9ec1`, against the merge, `4c57efd0a`.
+
+![Three places from 18 degrees, silent and at rest: the trial the owner took, and the built ships](gpu/trial-beside-built.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/trial-beside-built.jpg`](gpu/trial-beside-built.jpg) | The trial and the built ships at three places, silent and at rest |
+| [`gpu/silent-side.jpg`](gpu/silent-side.jpg) | All twenty silent from 18 degrees: before and built |
+| [`gpu/silent-side-low.jpg`](gpu/silent-side-low.jpg) | The same at Low |
+| [`gpu/yards-side.jpg`](gpu/yards-side.jpg) | The eight yards at rest, from 18 degrees |
+| [`gpu/silent-above.jpg`](gpu/silent-above.jpg) | All twenty silent from above |
+| [`gpu/palettes.jpg`](gpu/palettes.jpg) | The look in the standard palette and the three colour-vision ones, each as drawn and as that eye sees it |
+| [`gpu/low.mp4`](gpu/low.mp4) | A clip: past a silent Gantry and a silent Derrick from 18 degrees, before above built, 240 stills at 60 a second |
+
+- **The built lamps are the trial's.** In a box round each hull the two frames differ by more than 8 of
+  255 on 0.1 to 0.3 % of the pixels, specks in the water. Four boxes read more, up to 2.6 %, where a
+  craft's searchlight crosses them.
+- **A silent ship is dark from low.** Turned right round with every light out, no view of the 28 models
+  burns, from 18 degrees or from 10. Before, 84 of 2,016 did, on 15 models: 46 from 18 degrees and 38
+  from 10. The software count said 45 from 18.
+- **The yards were burning too.** The Foundry and the Vent Tap burned in 9 views each, the Slipway in 6,
+  the Refinery in 5 and the Baffle Barge in 2. The Refinery's worst, 536 pixels, was from 10 degrees.
+
+[white.mjs](white.mjs) on the frames from 18 degrees:
+
+| In the frame | Before | Built | The trial |
+| --- | --- | --- | --- |
+| The twenty hulls silent, in eleven frames | 8,689 | 7 | 83 |
+| The same at Low | 8,586 | 2 | Not taken |
+| The twenty hulls at rest | 8,410 | 653 | 615 |
+| The eight yards at rest, in nine frames | 7,467 | 157 | Not taken |
+
+What is left at rest is motes in the searchlights, specks in the water, and 44 pixels under a Harvester
+at work. No lamp is among it. Step 2 read the trial at 79 and 589 by a rule a shade narrower.
+
+- **From above no lamp goes under its paint.** [paint.mjs](../step-2/paint.mjs) on all twenty, silent at
+  High, against step 2's own readings on this card: the gear is over the lamps on none, for one. The
+  Broadside's is level with them at 44, where it stood 2 over. The numbers stand over them on the same
+  two hulls, the Broadside by 8, for 10, and the Furnace by 5, for 4. No paint moved, and
+  [readings/](gpu/readings/silent-high.json) holds every hull's.
+- **The palettes.** Lamps, paint and plate read apart in all three. From the 10th to the 90th percentile
+  of CIE L\*, each palette read as its own eye sees it, the Derrick's deck with its floods and its number
+  spans 29 to 31, for 30 in the standard one, and the Bastion's dome 31 to 32, for 31. There is no rust in
+  them, as the rule has it.
+- **Reduced motion.** With the motion off, two frames 20 s apart are the same to the pixel.
+- **The plates' dish and dents both show.** With the dish taken off, 11 % of a Derrick's pixels move by
+  more than 2 of 255 from above, and with the dents off 3 %. Two takes of one tree differ by none.
+
+It was not timed: a finish adds no draw. [frames.mjs](../step-1/frames.mjs) took the frames at Low and
+the clip by hand, as `silent` with `QUALITY=low PITCH=18` and as `low` with `STILLS=240`.
+
 ## What it leaves
 
-- **The run on the GTX 1070**, with the palettes and reduced motion.
 - **The other three navies' lamps** are polished to between 0.1 and 0.4, but for the Spore Veil's haze,
-  and were not filmed silent. The owner was told so on the call, and took this for the Consortium.
+  and were not filmed silent. The owner was told so on the call, and took this for the Consortium. The
+  Directorate's follow in [#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329).
 
 ## Taking the frames
 
@@ -129,9 +182,9 @@ node docs/screenshots/issue-2296/step-2/paint.mjs <out.json>
 ```
 
 `QUALITY=low` draws at Low. On the GTX 1070 [step 1's run](../step-1/run.sh) takes them as its
-`glass`, `silent-side`, `side`, `yards-side` and `silent-high` drives.
+`glass`, `silent-side`, `side`, `yards-side` and `silent-high` drives, 19 minutes of them.
 [promotion.sh](../../issue-2255/step-1/promotion/promotion.sh) takes `bathyarch` now: the look's
-colour-vision palettes and reduced motion, which its acceptance owes that GPU.
+colour-vision palettes and reduced motion, in two and a half more.
 
 Related: [the target](../README.md) · [step 1](../step-1/README.md) · [step 2](../step-2/README.md) ·
 [graphics-standards.md](../../../graphics-standards.md) ·
