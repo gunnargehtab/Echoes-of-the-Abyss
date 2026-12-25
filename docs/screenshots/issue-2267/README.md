@@ -43,18 +43,20 @@ Unpaced, with the HUD's glass off, two drives a revision. Milliseconds of 8, the
 
 ![The west edge from 7 km, straight down: before, then the ease at 250, 750 and 1,500 m, as drawn above and four times brighter below](gpu/widths.jpg)
 
-| Width | How far off the edge the old red shows, from 7 km | At Survey, Home, Close and the low cameras |
+| Width | How far off the edge the old red reads 3 of 255 or more, from 7 km | At Survey, Home, Close and the low cameras |
 | --- | ---: | --- |
-| 250 m | 6 pixels | Nothing shows |
-| 750 m, as first built | 30 pixels | Nothing shows |
-| 1,500 m | 66 pixels | A dark green edge at Close |
+| 250 m | 11 pixels | Nothing shows |
+| 750 m, as first built | 35 pixels | Nothing shows |
+| 1,500 m | 71 pixels | A dark green edge at Close |
+
+[colours.py](gpu/colours.py) counts them. In the picture, "as built" is the first build, at 750 m.
 
 At Survey the width does not matter. The water's colour is read 0.8 of a reach along the sight line, and a
 reach is 3.2 times the camera's distance, so beside the map's drawn edge it is already read some 10 km out.
 
 **From 7 km, 750 m leaves a faint stub of the red beside the edge.** 250 m, the one cell a biome's colour
-takes to ease inside the map, leaves none that shows. The two other widths were drawn on the same build,
-with the number rewritten in the client as the page fetched it.
+takes to ease inside the map, leaves none that shows. The 250 m and 1,500 m stills here are trials, drawn on
+the 750 m build with the number rewritten in the client as the page fetched it.
 
 ### The width the owner took
 
