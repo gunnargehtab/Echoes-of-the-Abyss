@@ -163,9 +163,10 @@ the clip by hand, as `silent` with `QUALITY=low PITCH=18` and as `low` with `STI
 
 ## What it leaves
 
-- **The other three navies' lamps** are polished to between 0.1 and 0.4, but for the Spore Veil's haze,
-  and were not filmed silent. The owner was told so on the call, and took this for the Consortium. The
-  Directorate's follow in [#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329).
+- **The Commune's and the Knights' lamps** are polished to between 0.1 and 0.4, but for the Spore Veil's
+  haze, and were not filmed silent
+  ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)). The Directorate's went dull
+  next ([issue-2248, step 5](../../issue-2248/step-5/README.md)).
 
 ## Taking the frames
 

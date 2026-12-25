@@ -1043,7 +1043,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, so that a dark lamp mirrors nothing — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, as the lit lamps' glass is since #2329, so that no lamp mirrors a light — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([the cut](#the-knights-cut--spec-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -1057,7 +1057,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 [issue-2248](screenshots/issue-2248/step-1/README.md#on-the-gtx-1070)). It is the first of two
 steps to [the target](screenshots/issue-2248/README.md) the owner picked that day: this dark
 finish on all fourteen hulls, and then their shapes. Its numbers are SPEC, and
-`packages/frontend/test/claddingInk.test.ts` holds the table here to the models.*
+`packages/frontend/test/claddingInk.test.ts` holds the two tables here to the models.*
 
 The navy's hulls wore two finishes side by side: nine in `chitin_violet` and `chitin_red`,
 and the four shared kinds and the Submersible in six names of an older pass. The recolour
@@ -1078,6 +1078,20 @@ glass, `biolight_unlit`, at 0.9 for 0.4. The owner took the edge at 0.74 for 0.6
 on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls
 draw as it did ([step 4](screenshots/issue-2248/step-4/README.md#on-the-gtx-1070)).*
 
+The hulls and the eight structures share their lamps, so one set of glass serves both:
+
+| A lamp's glass | Base colour | Metalness, roughness | What wears it |
+| --- | --- | --- | --- |
+| `biolight_crimson` | `#1A0810` | 0, 0.9 | The navy's own light, on every model |
+| `gullet_glow` | `#2A0C14` | 0, 0.9 | The Dredge's gullet and hopper, the Refinery's two mouths, the Slipway's line and sill, and the Vent Tap's mouth and floods |
+| `forge_light` | `#40141C` | 0, 0.9 | The Foundry's line and its launch mouth |
+| `floodlight_hot` | `#40141C` | 0, 0.9 | The Refinery's stacks and lure lamps |
+| `biolight_unlit` | `#1A0810` | 0, 0.9 | A lamp the block lights in a later band, dark until then |
+
+*The owner took the lit glass at 0.9, for 0.4 and the works' 0.3, on 24 December 2026, from a trial in
+software ([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329);
+[step 5](screenshots/issue-2248/step-5/README.md)). Its run on the named GPU is owed.*
+
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
   the violet too: a dome, a claw's arm, a leaf of a tail fan, the Harvester's skirts and
@@ -1093,6 +1107,9 @@ draw as it did ([step 4](screenshots/issue-2248/step-4/README.md#on-the-gtx-1070
   mock-up's polish on 23 December 2026, at 0.62. From 12 degrees the lip of the Dredge's scoop and one
   on the Succentor's back still burned, so it has been as dull as the shell since
   [step 4](screenshots/issue-2248/step-4/README.md).
+- **The lamps' glass is dull.** Flat and polished, it mirrored the rim light, and the Dredge running
+  silent showed white panels from low: its hopper and the lamp in its scoop. A lamp's light is all in
+  its `emissive`, so none moved in place, colour or strength.
 - **The edge darkens the shell.** The register is by rank, so a pale finish on a hull takes
   the rest down with it: the two shells draw at 0.072 and 0.068 linear, where the red plates
   drew at 0.160. So every hull carries it (`claddingInk.test.ts`).
@@ -1140,8 +1157,8 @@ What the acceptance settled:
   They read 2.7 and 2.5 m now.
 
 The eight structures keep the finish they had until
-[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), but for the dark glass on
-the Bio-reactor's throats and ports, which is matte with the hulls'.
+[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), but for their lamps' glass,
+which is the hulls'.
 
 ### The Directorate's lapped shells — SPEC (#2268)
 
