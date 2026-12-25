@@ -1,0 +1,171 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "time-before-1": [
+  {
+   "camera": "home",
+   "calls": 139,
+   "triangles": 259842,
+   "queuedGpuMs": 2.33,
+   "worstQueuedGpuMs": 3.37,
+   "avgFrameMs": 7.15,
+   "avgConnMs": 3.03,
+   "avgOverlayMs": 1.73
+  },
+  {
+   "camera": "close",
+   "calls": 112,
+   "triangles": 227610,
+   "queuedGpuMs": 2.74,
+   "worstQueuedGpuMs": 3.39,
+   "avgFrameMs": 6.58,
+   "avgConnMs": 2.81,
+   "avgOverlayMs": 1.62
+  },
+  {
+   "camera": "low",
+   "calls": 119,
+   "triangles": 232882,
+   "queuedGpuMs": 2.34,
+   "worstQueuedGpuMs": 3.01,
+   "avgFrameMs": 6.78,
+   "avgConnMs": 2.95,
+   "avgOverlayMs": 1.61
+  },
+  {
+   "camera": "survey",
+   "calls": 149,
+   "triangles": 268289,
+   "queuedGpuMs": 2.19,
+   "worstQueuedGpuMs": 3.59,
+   "avgFrameMs": 6.99,
+   "avgConnMs": 2.98,
+   "avgOverlayMs": 1.67
+  }
+ ],
+ "time-before-2": [
+  {
+   "camera": "home",
+   "calls": 139,
+   "triangles": 259842,
+   "queuedGpuMs": 2.36,
+   "worstQueuedGpuMs": 3.01,
+   "avgFrameMs": 6.89,
+   "avgConnMs": 2.95,
+   "avgOverlayMs": 1.68
+  },
+  {
+   "camera": "close",
+   "calls": 112,
+   "triangles": 227610,
+   "queuedGpuMs": 2.75,
+   "worstQueuedGpuMs": 3.41,
+   "avgFrameMs": 6.5,
+   "avgConnMs": 2.84,
+   "avgOverlayMs": 1.58
+  },
+  {
+   "camera": "low",
+   "calls": 119,
+   "triangles": 232882,
+   "queuedGpuMs": 2.35,
+   "worstQueuedGpuMs": 3.33,
+   "avgFrameMs": 6.54,
+   "avgConnMs": 2.89,
+   "avgOverlayMs": 1.54
+  },
+  {
+   "camera": "survey",
+   "calls": 148,
+   "triangles": 268217,
+   "queuedGpuMs": 2.19,
+   "worstQueuedGpuMs": 2.96,
+   "avgFrameMs": 6.92,
+   "avgConnMs": 2.97,
+   "avgOverlayMs": 1.67
+  }
+ ],
+ "time-after-1": [
+  {
+   "camera": "home",
+   "calls": 133,
+   "triangles": 253768,
+   "queuedGpuMs": 2.33,
+   "worstQueuedGpuMs": 3.29,
+   "avgFrameMs": 6.68,
+   "avgConnMs": 2.92,
+   "avgOverlayMs": 1.66
+  },
+  {
+   "camera": "close",
+   "calls": 110,
+   "triangles": 226710,
+   "queuedGpuMs": 2.79,
+   "worstQueuedGpuMs": 3.41,
+   "avgFrameMs": 6.46,
+   "avgConnMs": 2.89,
+   "avgOverlayMs": 1.59
+  },
+  {
+   "camera": "low",
+   "calls": 118,
+   "triangles": 231546,
+   "queuedGpuMs": 2.35,
+   "worstQueuedGpuMs": 3.21,
+   "avgFrameMs": 6.44,
+   "avgConnMs": 2.92,
+   "avgOverlayMs": 1.52
+  },
+  {
+   "camera": "survey",
+   "calls": 143,
+   "triangles": 262605,
+   "queuedGpuMs": 2.18,
+   "worstQueuedGpuMs": 2.9,
+   "avgFrameMs": 6.8,
+   "avgConnMs": 3.02,
+   "avgOverlayMs": 1.64
+  }
+ ],
+ "time-after-2": [
+  {
+   "camera": "home",
+   "calls": 133,
+   "triangles": 253768,
+   "queuedGpuMs": 2.37,
+   "worstQueuedGpuMs": 3.43,
+   "avgFrameMs": 6.4,
+   "avgConnMs": 2.86,
+   "avgOverlayMs": 1.59
+  },
+  {
+   "camera": "close",
+   "calls": 110,
+   "triangles": 226710,
+   "queuedGpuMs": 2.79,
+   "worstQueuedGpuMs": 3.67,
+   "avgFrameMs": 6.25,
+   "avgConnMs": 2.91,
+   "avgOverlayMs": 1.52
+  },
+  {
+   "camera": "low",
+   "calls": 118,
+   "triangles": 231546,
+   "queuedGpuMs": 2.38,
+   "worstQueuedGpuMs": 3,
+   "avgFrameMs": 6.09,
+   "avgConnMs": 2.87,
+   "avgOverlayMs": 1.45
+  },
+  {
+   "camera": "survey",
+   "calls": 143,
+   "triangles": 262605,
+   "queuedGpuMs": 2.2,
+   "worstQueuedGpuMs": 2.89,
+   "avgFrameMs": 6.66,
+   "avgConnMs": 3.04,
+   "avgOverlayMs": 1.6
+  }
+ ]
+}

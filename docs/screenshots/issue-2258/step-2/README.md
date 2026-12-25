@@ -4,9 +4,9 @@ All eight yards of the navy, built to [directorate-target.png](../directorate-ta
 ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258); the rule is in
 [asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
 
-**A software rasteriser drew every frame here** (SwiftShader, the live client). They guided the build and
-are not offered for acceptance. The run on the named GPU is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**A software rasteriser drew every frame outside [the GTX 1070's](#on-the-gtx-1070)** (SwiftShader, the
+live client). They guided the build and are not offered for acceptance. The GPU's are, and the owner has
+not accepted them yet.
 
 Before is `main` at `53da37d7c`, before either navy's step. Built is this step, which stands on the
 Knights' ([step 1](../step-1/README.md)); no Knights model is in any frame.
@@ -105,17 +105,67 @@ The Commune's and the Consortium's bases, accepted on 24 December 2026, stand 13
 ground at High. At its ships' own level this one stood 11.4, in the mock-up, so it is drawn a quarter
 brighter than they are (`YARD_LIFT`).
 
+## On the GTX 1070
+
+Taken 25 December 2026 in Edge: `main` just before the step, `9d723069b`, against the build, which `main`
+holds since `eb8f201d4`. [run.sh](../run.sh) takes every drive below but the player's view of one yard,
+which is [play.mjs](gpu/play.mjs), and the trial.
+
+![The Bastion and the Foundry at the target's camera: the target above, the built yards on the GPU below](gpu/target-beside-built.jpg)
+
+| Frame | What it shows |
+| --- | --- |
+| [`gpu/base-high.jpg`](gpu/base-high.jpg) | The two yards and their ships from the target's camera and from 18 degrees, before on the left |
+| [`gpu/base-low.jpg`](gpu/base-low.jpg) | The same at Low |
+| [`gpu/cameras-high.jpg`](gpu/cameras-high.jpg) | Home, Close and Survey with the HUD on |
+| [`gpu/cameras-low.jpg`](gpu/cameras-low.jpg) | The same at Low |
+| [`gpu/yards-high.jpg`](gpu/yards-high.jpg) | All eight from 50 degrees, before beside built |
+| [`gpu/yards-high-side.jpg`](gpu/yards-high-side.jpg) | The same from 18 degrees |
+| [`gpu/yards-low.jpg`](gpu/yards-low.jpg) | All eight at Low from 50 degrees |
+| [`gpu/yards-low-side.jpg`](gpu/yards-low-side.jpg) | The same from 18 degrees |
+| [`gpu/slipway.jpg`](gpu/slipway.jpg) | The Slipway, before beside built: at Low, at Low from Close, and at High |
+| [`gpu/vent-tap.jpg`](gpu/vent-tap.jpg) | The Vent Tap at High from 50 degrees, from 18 and from Close: before, built, and a trial with a darker apron |
+| [`gpu/lamps-out.jpg`](gpu/lamps-out.jpg) | Every lamp out: the Bastion, the Foundry, the Vent Tap and the Slipway, each at its own brightest view, before above built. The built Vent Tap and Slipway have no pixel over the line, so their first views stand there |
+| [`gpu/palettes.jpg`](gpu/palettes.jpg) | The base in deuteranopia, protanopia and tritanopia |
+| [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera past the Bastion and the Foundry, before above built, 240 stills at 60 a second |
+
+- **The build holds to the target**, rib for rib.
+- **It belongs with its ships.** The mean colours of the two yards and of the three ships at rest beside
+  the Bastion stand 1.6 apart in CIE Lab at High, for 6.5 before, and 2.0 at Low, for 3.8. The other three
+  ships of the mask stood elsewhere in this run.
+- **No view burns with the lamps out.** Of 576, eight yards from 36 sides at 18 and at 10 degrees, 136 did
+  before and none does. The brightest built view shows 2 pixels over the line, and 12 is a burn.
+- **The base is still easy to find at Survey.** It stands 14.6 L\* over the ground at High, for 21.8
+  before, and 13.2 at Low, for 16.9.
+- **The Slipway's gantries show at Low**, by the lit strip along each, its dark side and its black legs, and
+  from Close too. The beams' own steel hardly stands off the floor's: luma 58 over 50 to 56, where it was 80
+  over 47. The lit line under the last gantry reads 110 over 50. At High it crosses that gantry's pool of
+  light and shows faintly there, 110 over 95, where it was 112 over 60.
+- **The Vent Tap's pool is brighter than its lit mouth now.** At High it averages luma 147 beside a mouth at
+  114, and before the two were level at 115. It has gone from red to a pale pink, and from Close it is the
+  brightest thing on the yard, as it was before. At Low there is no pool. **With the rock and the apron at
+  0.65 of what the build draws them at**, the pool averages 120 and the apron is as dark as it was. The
+  trial rewrote `rosterModels.ts` as the page fetched it; nothing in the tree draws it.
+- **The palettes hold.** The lamps, the pale seams and claws and the ribbed shell read apart in all three.
+
+Queued GPU milliseconds at High, unpaced, two runs of each tree taken in turn, with the opening base in
+frame and the HUD's glass off. Gate 6 allows 8:
+
+| Camera | Before | Built | Calls | Triangles |
+| --- | --- | --- | --- | --- |
+| Home | 2.33, 2.36 | 2.33, 2.37 | 139 to 133 | 259,842 to 253,768 |
+| Close | 2.74, 2.75 | 2.79, 2.79 | 112 to 110 | 227,610 to 226,710 |
+| Low | 2.34, 2.35 | 2.35, 2.38 | 119 to 118 | 232,882 to 231,546 |
+| Survey | 2.19, 2.19 | 2.18, 2.20 | 148–149 to 143 | 268,217–268,289 to 262,605 |
+
+**The ribs cost about 0.04 ms at Close**, the dearest camera, at 2.79, and nothing that shows over the
+runs' spread at the other three. [timing.json](gpu/timing.json) holds every reading.
+
 ## What it leaves
 
-- **The run on the GTX 1070** ([run.sh](../run.sh)), with the palettes and gate 6's timing: the ribs are
-  work a fragment, on yards that wore none.
-- **Three faint edges,** for those frames to judge. At Low the Slipway's steel gantries cross a steel floor,
-  and only their lit strips draw two of the beams. One lit line on that floor lies in a gantry's pool of
-  light, and the new floor returns more of it, so the pool is as bright as the line. And the Cantor's plate
-  on its shaded side is lost at Low, as it was before.
-- **One bright pool,** for them too. The Vent Tap's flood lights a pool on its apron, and the new finish
-  returns more of it: luma 165 where it was 133, beside the yard's own lit mouth at 114. No lamp moved, and
-  the mock-up reads the same. The count above is with every beam out, so it does not say this.
+- **The owner's word on the look**, on the frames above, and on the Vent Tap's pool: as built, or with the
+  darker apron of the trial.
+- **One faint edge.** The Cantor's plate on its shaded side is lost at Low, as it was before.
 - **The round shapes.** The ships went from spheres to lapped plates in
   [#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268), and the yards keep theirs.
   This issue moves no shape.

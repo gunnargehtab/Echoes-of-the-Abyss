@@ -903,7 +903,9 @@ whose alloy and crystal share no vertex, and a few sums a fragment. Both add no 
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
 ([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)). Their eight yards wear both
 since #2258, in development, at no cost that shows either, and the opening base's dearest camera reads
-2.65 ([issue-2258](screenshots/issue-2258/step-1/README.md#on-the-gtx-1070)).
+2.65 ([issue-2258](screenshots/issue-2258/step-1/README.md#on-the-gtx-1070)). The Directorate's eight
+wear its ribs since the same issue, in development too: about 0.04 ms at the opening base's dearest camera,
+which reads 2.79 ([step 2](screenshots/issue-2258/step-2/README.md#on-the-gtx-1070)).
 
 The Commune's finish, hulls and yards (#2280), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
