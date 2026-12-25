@@ -81,6 +81,7 @@ import {
   HINT_ROW_UNITS,
   PANEL_CAP_UNITS,
   panelType,
+  READOUT_ROW_UNITS,
   RIBBON_UNITS,
 } from './uiScale.ts';
 
@@ -104,6 +105,7 @@ function cssVariables(uiScale: number, palette: PaletteName, commandsX: number):
     '--commands-x': `${commandsX}px`,
     '--console-units': `${CONSOLE_HEIGHT}px`,
     '--hint-row-units': `${HINT_ROW_UNITS}px`,
+    '--readout-row-units': `${READOUT_ROW_UNITS}px`,
     '--panel-type': panelType(uiScale),
     '--panel-cap-units': `${PANEL_CAP_UNITS}px`,
     '--ribbon-units': `${RIBBON_UNITS}px`,

@@ -10,7 +10,17 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { FLOATING_PANELS, HINT_ROW_PANELS, watchPanels } from '../src/game/panelRects.ts';
 import type { PanelRect } from '../src/game/EchoRenderer.ts';
-import { CONSOLE_HEIGHT, HINT_ROW_UNITS } from '../src/game/uiScale.ts';
+import {
+  CONSOLE_HEIGHT,
+  heldUiScale,
+  HINT_ROW_UNITS,
+  PANEL_CAP_UNITS,
+  READOUT_RISE,
+  READOUT_ROW_UNITS,
+  RIBBON_LABEL_ROOM,
+  RIBBON_LABEL_X,
+  RIBBON_UNITS,
+} from '../src/game/uiScale.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
 
 type Rect = { left: number; top: number; width: number; height: number };
@@ -165,6 +175,7 @@ function footUnits(bottom: string): number {
   const units = bottom
     .replace(/var\(--ui-scale, 1\)/g, '1')
     .replace(/var\(--hint-row-units\)/g, String(HINT_ROW_UNITS))
+    .replace(/var\(--readout-row-units\)/g, String(READOUT_ROW_UNITS))
     .replace(/var\(--console-units\)/g, String(CONSOLE_HEIGHT))
     .replace(/(\d)px/g, '$1')
     .replace(/calc/g, '');
@@ -203,11 +214,13 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
   });
 });
 
-describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", () => {
-  // At 900 px and under the log takes the window's width. The glass pads it by
+describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #2182, #2222)", () => {
+  // At 900 px and under the log took the window's width. The glass pads it by
   // the navy's band outside that width, which took its left rim off the window:
   // 14 px of it at 100% in the Directorate's glass. Its magnification grows it
   // from its right-hand corner, which took the first letters of every line too.
+  // And that width reached over the depth ladder's foot and its readout, so it
+  // runs from the orders panel's left edge now.
   const rules = parseCss(APP_CSS);
   const last = (selector: string, property: string, narrow: boolean): string => {
     const found = rules
@@ -221,44 +234,73 @@ describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", 
     assert.ok(found.length > 0, `App.css gives ${selector} a ${property}`);
     return found.at(-1)![1];
   };
-  const px = (value: string, window: number, scale: number, pad: number): number => {
+  /** A window, the scale its HUD is drawn at, and a navy's band round a panel. */
+  type At = { w: number; h: number; scale: number; pad: number };
+  const px = (value: string, { w, h, scale, pad }: At): number => {
     const sum = value
       .replace(/var\(--ui-scale, 1\)/g, String(scale))
       .replace(/var\(--dress-pad, 0px\)/g, String(pad))
-      .replace(/([\d.]+)vw/g, (_, n: string) => String((Number(n) / 100) * window))
+      .replace(/var\(--hint-row-units\)/g, String(HINT_ROW_UNITS))
+      .replace(/var\(--readout-row-units\)/g, String(READOUT_ROW_UNITS))
+      .replace(/var\(--panel-cap-units(?:, \d+px)?\)/g, String(PANEL_CAP_UNITS))
+      .replace(/var\(--ribbon-units(?:, \d+px)?\)/g, String(RIBBON_UNITS))
+      .replace(/([\d.]+)vw/g, (_, n: string) => String((Number(n) / 100) * w))
+      .replace(/([\d.]+)vh/g, (_, n: string) => String((Number(n) / 100) * h))
       .replace(/(\d)px/g, '$1')
       .replace(/calc/g, '')
       .replace(/(min|max)\(/g, 'Math.$1(');
     assert.match(
       sum,
       /^(?:Math\.(?:min|max)|[\d\s+*/().,-])+$/,
-      `a width this reader can resolve: ${value}`
+      `a length this reader can resolve: ${value}`
     );
     return Function(`return (${sum});`)() as number;
   };
+  /** Each navy's band under a property, and 0 for a panel with no glass. */
+  const bands = (property: string): number[] => [
+    0,
+    ...['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+      Number.parseFloat(last(`[data-dress='${dress}']`, property, false))
+    ),
+  ];
+  /** The log's box at its height's cap: content-box, its padding and 1 px border outside. */
+  const logBox = (at: At): { left: number; right: number; top: number; foot: number } => {
+    const narrow = at.w <= 900;
+    const right = at.w - px(last('.mission-log', 'right', narrow), at);
+    const foot = at.h - px(last('.mission-log', 'bottom', narrow), at);
+    const width = px(last('.mission-log', 'width', narrow), at) + 2 * at.pad + 2;
+    const height = px(last('.mission-log', 'max-height', narrow), at) + 2 * at.pad + 2;
+    return { left: right - width * at.scale, right, top: foot - height * at.scale, foot };
+  };
+  /** The orders panel's left edge, and its foot at its height's cap. */
+  const ordersBox = (at: At): { left: number; foot: number } => {
+    const narrow = at.w <= 900;
+    const cap = px(last('.objectives', 'max-height', narrow), at) + 2 * at.pad + 2;
+    return {
+      left: px(last('.objectives', 'left', narrow), at),
+      foot: px(last('.objectives', 'top', narrow), at) + cap * at.scale,
+    };
+  };
+  /** Every narrow window the game is drawn in, at the scale each setting is held to there. */
+  const narrowWindows = function* (): Generator<At & { said: string }> {
+    for (const setting of [0.75, 1, 1.25, 1.5, 1.75, 2]) {
+      for (const h of [390, 480, 600, 688, 768, 900, 1032, 1204, 1376, 1600, 2000]) {
+        for (const w of [480, 560, 680, 800, 900]) {
+          const scale = heldUiScale(setting, h);
+          yield { w, h, scale, pad: 0, said: `${w} x ${h} at ${scale.toFixed(3)}` };
+        }
+      }
+    }
+  };
 
   it('stay in the window at every width, scale and navy', () => {
-    const pads = ['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
-      Number.parseFloat(last(`[data-dress='${dress}']`, '--dress-band', false))
-    );
     assert.equal(last('[data-dress] .mission-log', 'padding', false), 'var(--dress-pad)');
     assert.equal(last('[data-dress] .mission-log', '--dress-pad', false), 'var(--dress-band)');
-    for (const pad of [0, ...pads]) {
+    for (const pad of bands('--dress-band')) {
       for (const scale of [0.75, 1, 1.3, 2]) {
-        for (const window of [480, 680, 900, 901, 1280, 1920]) {
-          const narrow = window <= 900;
-          const at = `${window} px at ${scale}, padded by ${pad}`;
-          const right = window - px(last('.mission-log', 'right', narrow), window, scale, pad);
-          // Content-box: the padding and the 1 px border stand outside the width.
-          const width = px(last('.mission-log', 'width', narrow), window, scale, pad);
-          const left = right - (width + 2 * pad + 2) * scale;
-          assert.ok(left >= 0, `${at}: its left edge at ${left}`);
-          if (!narrow) continue;
-          const offset = px(last('.mission-log', 'right', narrow), window, scale, pad);
-          assert.ok(
-            Math.abs(left - offset) < 0.01,
-            `${at}: ${left} from the left, ${offset} right`
-          );
+        for (const w of [480, 680, 900, 901, 1280, 1920]) {
+          const { left } = logBox({ w, h: 1000, scale, pad });
+          assert.ok(left >= 0, `${w} px at ${scale}, padded by ${pad}: its left edge at ${left}`);
         }
       }
     }
@@ -277,13 +319,11 @@ describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", 
       for (const scale of [0.75, 1, 1.12, 1.3, 1.57]) {
         for (const window of [901, 1024, 1280, 1366, 1440, 1536, 1920]) {
           const at = `${window} px at ${scale}, padded by ${pad}`;
-          const room =
-            window - px(last('.mission-result', 'padding-right', false), window, scale, pad);
+          const box = { w: window, h: 1000, scale, pad };
+          const room = window - px(last('.mission-result', 'padding-right', false), box);
           const card = Math.min(Number(whole), (Number(share) / 100) * room);
           const right = (room + card) / 2;
-          const width = px(last('.mission-log', 'width', false), window, scale, pad);
-          const edge = px(last('.mission-log', 'right', false), window, scale, pad);
-          const log = window - edge - (width + 2 * pad + 2) * scale;
+          const log = logBox(box).left;
           assert.ok(
             right <= log - 7.9,
             `${at}: the card ends at ${right}, the log starts at ${log}`
@@ -294,20 +334,66 @@ describe("the mission log's box in a narrow window (docs/ui-ux.md §2, #2182)", 
         }
       }
     }
-    // Where the log takes the whole width there is no side to stand clear on.
+    // Where the log reaches across the window there is no side to stand clear on.
     assert.equal(last('.mission-result', 'padding-right', true), '0');
   });
 
   it('stays inside its share of the height, however large it is drawn', () => {
     // §2: at most 18% of the screen, padding and all, the border apart.
-    for (const window of [900, 1280]) {
+    for (const w of [900, 1280]) {
       for (const scale of [0.75, 1, 1.3, 2]) {
         for (const pad of [0, 13]) {
-          const cap = last('.mission-log', 'max-height', window <= 900).replace(/vh/g, 'vw');
-          const height = (px(cap, 1000, scale, pad) + 2 * pad) * scale;
-          assert.ok(height <= 180.01, `${window} px wide at ${scale}: ${height} of 1,000`);
+          const { top, foot } = logBox({ w, h: 1000, scale, pad });
+          const height = foot - top - 2 * scale;
+          assert.ok(height <= 180.01, `${w} px wide at ${scale}: ${height} of 1,000`);
         }
       }
     }
+  });
+
+  it('never meet the depth ladder, its names or its readout (#2222)', () => {
+    // §8 wants the readout on screen whenever a hull is in hand, and it runs
+    // right as far as its line does, so a panel over its columns has to end
+    // above it whatever it says. The contact log is not drawn at these widths.
+    assert.equal(last('.contact-log', 'display', true), 'none');
+    assert.equal(last('[data-dress] .objectives', '--dress-pad', false), 'var(--dress-band-small)');
+    const names = RIBBON_LABEL_X + RIBBON_LABEL_ROOM;
+    for (const at of narrowWindows()) {
+      const readout = at.h - (CONSOLE_HEIGHT + READOUT_RISE) * at.scale;
+      for (const pad of bands('--dress-band')) {
+        const log = logBox({ ...at, pad });
+        assert.ok(log.left > names * at.scale, `${at.said}: the log's edge at ${log.left}`);
+        assert.ok(log.foot < readout, `${at.said}: the log's foot at ${log.foot}, over ${readout}`);
+        assert.ok(log.right - log.left > 100 * at.scale, `${at.said}: a column to read in`);
+      }
+      for (const pad of bands('--dress-band-small')) {
+        const orders = ordersBox({ ...at, pad });
+        assert.ok(orders.left > names * at.scale, `${at.said}: the orders' edge at ${orders.left}`);
+        assert.ok(orders.foot < readout, `${at.said}: the orders end at ${orders.foot}`);
+      }
+    }
+  });
+
+  it("keep the log's head off the orders panel's foot, at every scale (#2222)", () => {
+    // A row past the orders panel's cap can be scrolled to, and one under the
+    // log cannot, so neither panel's share may reach the other's box.
+    for (const at of narrowWindows()) {
+      if (at.h < 480) continue;
+      const pad = Math.max(...bands('--dress-band'));
+      const orders = ordersBox({ ...at, pad: Math.max(...bands('--dress-band-small')) });
+      const log = logBox({ ...at, pad });
+      assert.ok(log.top > orders.foot, `${at.said}: ${log.top} over ${orders.foot}`);
+      // The title is 29 units, and a speaker over one line of speech 45 at most.
+      const inside = (log.foot - log.top) / at.scale - 2 * pad - 2;
+      assert.ok(inside >= 74 - 0.01, `${at.said}: ${inside} units inside the log`);
+      // At 100% and under, the orders panel keeps the whole of its share.
+      const cap = orders.foot / at.scale - 74 - 2;
+      if (at.scale <= 1) assert.ok(Math.abs(cap - 0.26 * at.h) < 0.01, `${at.said}: ${cap}`);
+    }
+  });
+
+  it('keep an orders panel in a window too short for both (#2222)', () => {
+    const at = { w: 844, h: 390, scale: heldUiScale(1, 390), pad: 0 };
+    assert.ok(ordersBox(at).foot / at.scale - 74 - 2 >= 100, 'a title and a row');
   });
 });

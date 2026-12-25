@@ -2546,10 +2546,19 @@ button.objectives-row .objectives-text {
   /* The contact log hides at this width; the orders panel may not. It is the
      only place the mission states what it wants, so it shrinks instead. It
      keeps the base rule's `left`, clear of the ribbon's labels: at 32px it sat
-     on `SHELF` here as it did at 40 everywhere else (#1650). */
+     on `SHELF` here as it did at 40 everywhere else (#1650). Its share is
+     magnified with it, and at a raised scale ran the foot down under the mission
+     log, and from about 170% over the depth readout, in a window just tall
+     enough for that scale (#2222). So it leaves the log its least: the 112 is
+     that rule's 100 and 12. A row past the cap scrolls into sight here, and one
+     under the log could not. The 100 keeps the panel in a window too short for
+     both, under about 450 px. */
   .objectives {
     width: 46vw;
-    max-height: calc(26vh - 2 * var(--dress-pad, 0px));
+    max-height: calc(
+      min(26vh, max(100px, 100vh / var(--ui-scale, 1) - var(--panel-cap-units) - 112px)) - 2 *
+        var(--dress-pad, 0px)
+    );
   }
 }
 
@@ -2635,14 +2644,31 @@ button.objectives-row .objectives-text {
 }
 
 @media (max-width: 900px) {
-  /* The window's width, 10 panel units in from each side. The panel is
-     content-box, so its 1 px border and the glass's padding come out of the
-     width, or its left rim leaves the window; and it grows from its right-hand
-     corner, so the scale does too, or the first letters of every line go with
-     it (#2182). The height divides by the scale as the base rule's does. */
+  /* The window's width, from the orders panel's left edge to 10 panel units in
+     from the right, so clear of the depth ladder and its names, with its foot
+     over the depth readout rather than on the hint row: the readout is on
+     screen whenever a hull is in hand (docs/ui-ux.md §2, §8, #2222). The panel
+     is content-box, so its 1 px border and the glass's padding come out of the
+     width, or its left rim goes over the ladder; and it grows from its
+     right-hand corner, so the scale does too (#2182). */
   .mission-log {
-    width: calc(100vw / var(--ui-scale, 1) - 22px - 2 * var(--dress-pad, 0px));
-    max-height: calc(18vh / var(--ui-scale, 1) - 2 * var(--dress-pad, 0px));
+    bottom: calc(var(--readout-row-units) * var(--ui-scale, 1));
+    width: calc(
+      100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px)
+    );
+    /* The base rule's 18%, or less where that would put its head over the orders
+       panel's foot: this panel scrolls, and an objective may not be covered
+       (§2). The room is the window less that panel's 26%, the cap's units, the
+       two borders and a gap of 8. Never under 100, which holds the title, who
+       speaks and one line in the widest band, and which the orders panel's own
+       cap leaves it. */
+    max-height: calc(
+      min(
+          18vh / var(--ui-scale, 1),
+          max(100px, 100vh / var(--ui-scale, 1) - 26vh - var(--panel-cap-units) - 12px)
+        ) -
+        2 * var(--dress-pad, 0px)
+    );
   }
 }
 
@@ -2675,8 +2701,8 @@ button.objectives-row .objectives-text {
   pointer-events: none;
 }
 
-/* Where the log takes the window's whole width (its own rule), nothing stands
-   clear of it, and a dialog puts it away like any other panel. */
+/* Where the log reaches across the window (its own rule), nothing stands clear
+   beside it, and a dialog puts it away like any other panel. */
 @media (max-width: 900px) {
   .mission-result {
     padding-right: 0;
