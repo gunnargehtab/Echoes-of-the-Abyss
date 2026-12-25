@@ -57,7 +57,14 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Faction, StructureKind, structureStatsFor, TRIM_SHEET, UnitKind } from '@echoes/shared';
+import {
+  Faction,
+  StructureKind,
+  structureStatsFor,
+  TRIM_SHEET,
+  UnitKind,
+  YARD_LIFT,
+} from '@echoes/shared';
 import { ACTIVE_PALETTE, type Palette } from './palette.ts';
 import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
@@ -109,12 +116,14 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * 0.16 × 0.42 = 0.067 against the props' 0.06 — which is the ordering
  * environmentModels.ts documents and could not previously satisfy.
  *
- * Two kinds of finish are drawn over it. One authored pale and polished is, by
+ * Three kinds of finish are drawn over it. One authored pale and polished is, by
  * `paleLift` (#2158). A register that lands every model's brightest finish on
  * one number cannot tell alloy from a dark navy's best red, and the Knights'
  * alloy drew as mid-grey steel. A matte one needs no lift to read as pale, and
- * stands a step under it (#2255). And one under a trim sheet that is mostly shade
+ * stands a step under it (#2255). One under a trim sheet that is mostly shade
  * is, by what its navy says the sheet takes back (`TRIM_SHEET.LIFT`, #2280).
+ * And a yard's is, where its navy's ships are too dark for a base (`YARD_LIFT`,
+ * #2258).
  */
 export const CLADDING_CEILING = 0.16;
 
@@ -409,7 +418,13 @@ function luminance(color: Color): number {
  * not — the Directorate's `#C2465E` normalised to unit luminance clips its red
  * channel past 3.
  */
-function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palette): void {
+function recolor(
+  root: Group,
+  faction: Faction,
+  look: WorldLook,
+  palette: Palette,
+  yard: boolean
+): void {
   const ink = palette.faction[faction];
   const primary = new Color(ink.primary);
   const glow = new Color(ink.glow);
@@ -458,12 +473,15 @@ function recolor(root: Group, faction: Faction, look: WorldLook, palette: Palett
     // A dark sheet takes the finish down, so the finish stands over the
     // register by what its navy says the sheet takes (#2280).
     const lift = typeof sheet === 'string' ? (TRIM_SHEET.LIFT[sheet] ?? 1) : 1;
+    // A yard's cladding stands over its ships' by what its navy says a base needs (#2258). Its
+    // lamps do not: a lamp is a loudness, and its glass is the ships'.
+    const base = yard && !isLamp(material) ? (YARD_LIFT[faction] ?? 1) : 1;
     claddingInk(
       material.color,
       primary,
       authored,
       linearSaturation(r, g, b),
-      register * paleLift(authored, material.metalness, material.roughness) * lift
+      register * paleLift(authored, material.metalness, material.roughness) * lift * base
     );
     inkLamp(material, glow);
     // A material the script laid out for its navy's trim sheet takes the
@@ -634,7 +652,7 @@ export function buildTemplate(
         : cloneOf(child.material);
     }
   });
-  recolor(copy, key.faction, look, palette);
+  recolor(copy, key.faction, look, palette, 'structure' in key);
   // The High quality's template alone: which cladding wears which surface, and
   // which wears a ground edge. That one is found before the parts are merged,
   // since a part knows its own creases and a merged buffer does not (#2255).

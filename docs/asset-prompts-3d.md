@@ -409,8 +409,9 @@ fork, a horn, a ring or a bar) beside its blade.
 Block 2's four values a navy are the brief. Counted the way
 `node tools/hull-models/finishes.mjs --hexes` counts them — every base colour and every
 emissive on a model named for a navy, as sRGB hex, the environment props aside — the
-approved models carry 50 distinct values between them, and 34 of those appear in no table
-in this repository; the other sixteen are Block 2's tokens, every one of which appears.
+approved models carry 48 distinct values between them, and 33 of those appear in no table
+in this repository; the other fifteen are Block 2's tokens, every one of which appears but
+abyssal red, which no model has worn since #2258.
 That looks like a breach of gate 4 in [graphics-standards.md](graphics-standards.md) —
 "never introduce an unlisted hex value" — and it is not one. The reason is worth stating once, because it
 decides what a model author owes the palette and what they do not.
@@ -451,7 +452,7 @@ That is the rule, and it is the whole rule:
    says plate: authored grey, it stays greyer than a neighbour authored in a colour that
    is not pale, in every navy's ink.
 3. **One name, one value, across a navy.** This is the one that bites, and the only one the
-   render can tell you got wrong. Two parts called `weld_steel` at two different values are
+   render can tell you got wrong. Two parts called `dull_steel` at two different values are
    two different greys after the recolour, on two hulls that a player sees side by side.
 
 The registry below exists for rule 3 — so the next author copies rather than re-derives —
@@ -472,8 +473,9 @@ neutral.** Both renderers transcribe it from one curve (`claddingInk.ts`).
   linear luminance or under it is **0.70**. At 0.80 or over it is **0.20**. Between the
   two it eases from one to the other.
 - **The value is the finish's own, not its rank on the hull.** The Directorate's
-  brightest finish was its red, `chitin_red` at 0.051, on every shell it had until #2248,
-  and still is on seven of its eight structures: a fade by rank would grey them. By its own value a name fades alike on every hull, which is rule 3 again.
+  brightest finish was its red, `chitin_red` at 0.051, on every hull until #2248 and on seven
+  of its eight yards until #2258: a fade by rank would have greyed them. By its own value a
+  name fades alike on every model, which is rule 3 again.
 - **No strong colour is whole.** The owner's second remark, the same day: every navy's
   strong colours read too strong and somewhat artificial. The recolour lifts every navy to
   one register, and a dark ink lifted there is a colour its palette never held: the
@@ -589,10 +591,10 @@ What that does to the claddings the approved models carry:
 
 | Share of ink | Finishes, with authored saturation |
 | --- | --- |
-| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` and `dull_steel` (0.382) |
+| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `dull_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
-| 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
+| 0.66 | The Directorate's `shell_black` and `brim_black` (0.590) |
 | 0.68 | The Knights' `satin_steel` (0.607) |
 | 0.69 | The Knights' `satin_table` (0.619), a cut stone's table ([the cut](#the-knights-cut--spec-2272)) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
@@ -695,10 +697,10 @@ What the acceptance settled:
 below is TUNABLE, and the blocks in this file keep the words they had until the owner accepts one.*
 
 The Knights' and the Directorate's hulls went matte and their yards kept the polish. So a base stood
-out from its own fleet, and from low it burned white with every lamp out. The Knights' eight yards
-wear their hulls' finishes now, name for name. The Directorate's follow in a step of their own.
+out from its own fleet, and from low it burned white with every lamp out. All sixteen yards wear
+their hulls' finishes now, name for name.
 
-- **Which part is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
+- **Which part of a Knights yard is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
   hull's cladding. It was 64 % of the Bastion's, 44 % of the Foundry's and 20 % of the Slipway's, and is
   75, 58 and 68 % now. So a yard's broad bodies are alloy: the plinths, the Foundry's halls, every
   silo, the Slipway's slab and halls, the Bio-reactor's vessel. What lies on one is shadow indigo, a
@@ -710,11 +712,22 @@ wear their hulls' finishes now, name for name. The Directorate's follow in a ste
   The other six wear a hull's size.
 - **The Sentinel Turret is darker for it.** It had a dulled alloy of its own, which topped the register.
   The hulls' alloy stands at 0.9 of it.
+- **A Directorate yard goes by its hulls' roles.** What is plated turns about `shell_violet` and
+  `shell_black`: the Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body,
+  every scute. Seams, claws, mandibles, teeth and the Cantor's hydrophone spines are `horn_pale`, and
+  pipes, cranes and tanks `dull_steel`. No part is red.
+- **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's.
+  That is the darkest finish any navy wears, and a base in it goes under in a wide view, where a ship
+  has its lamps and its movement to be found by.
+- **Two Directorate yards wear every black as `brim_black`,** which has no ribs. The Vent Tap stands on
+  rock and the Bio-Reactor on a kelp holdfast, and ribs would make a shell of either. Wearing both
+  blacks would cost each a draw call.
 - **No shape, lamp, SIG or stat moved.**
 
-| What | Key in the navy's `SURFACE` | Value |
+| What | Where | Value |
 | --- | --- | --- |
-| The size of the surface and its edge on the Bastion and the Foundry, as a multiple of a hull's | `yards` | 3⅓ |
+| The size of the surface and its edge on the Bastion and the Foundry, as a multiple of a hull's | `yards` in the navy's `SURFACE` | 3⅓ |
+| What a Directorate yard's cladding is drawn at, as a multiple of its hulls' | `YARD_LIFT` | 1.25 |
 
 What it departs from in this file, which the acceptance settles: **Block 2** asks for "polished pale
 alloy with mirror facets" on a structure, and [factions.md](factions.md) says "polished to a mirror".
@@ -1073,7 +1086,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Commune | cladding | `#B9C7A6` `growth_ridge` and `spore_pod` · `#1E8463` `chitin_hull` · `#14664C` `algae_hull` (all three in [the navy's finish](#the-communes-hull-finish--spec-2280)) · `#123C2E` `growth_ring_dark` · `#11563F` `algae_teal_dark` · `#22302C` `grown_steel` · `#061206` `bio_vein_unlit` (the vein's base worn as cladding by a part the block lights only in a later band — the Glider's tail veins, dark with the drive cut, the Weaver's and the Blight's stem veins, and the Rootstock's node-to-node vein, lit under way; the Lure's tergite-edge veins and bladder dome, lit under way or singing) |
 | Commune | emissive | `#5FAE42` `bio_vein` (at strength 1 on the Sower and the Spinner, 0.2 on the Drifter's seams and the Glider's wing veins — a strength survives the recolour as a finish does) · `#E8F0A3` `forge_light` / `floodlight_pale` (the spore token as a light) |
 | Commune | lamp base | `#061206` · `#0A1A08` · `#2E3A16` · `#3A3F1E` · `#3F6B2E` (`sensor_frill_lit`, a lit membrane) |
-| Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, as the lit lamps' glass is since #2329, so that no lamp mirrors a light — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
+| Directorate | cladding | `#A89A97` `horn_pale` (the [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, #2268, and every black of the Vent Tap and the Bio-Reactor, #2258) · `#3A3F4A` `dull_steel` (the navy's steel, [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, as the lit lamps' glass is since #2329, so that no lamp mirrors a light — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
 | Knights | cladding | `#1C2230` `satin_steel` (the Offertory's cradle floors, the Thurible's cell floors, and a yard's pipes, masts and struts) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as this navy wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([the cut](#the-knights-cut--spec-2272)) · `#1A1030` `satin_seam` (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Bio-reactor's throats, dome seams and cistern mouth, the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
@@ -1094,7 +1107,7 @@ and the four shared kinds and the Submersible in six names of an older pass. The
 lifted the red 3.1 times over its own value, so a dark wine drew as pink plate. All fourteen
 take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 
-| On a hull | Base colour | Metalness, roughness |
+| Finish | Base colour | Metalness, roughness |
 | --- | --- | --- |
 | `shell_violet` | `#2D1B3D` | 0.12, 0.74 |
 | `shell_black` | `#0A0710` | 0.14, 0.74 |
@@ -1103,7 +1116,7 @@ take one set now (`tools/hull-models/factions/directorate.mjs`, `hullSkins`).
 
 *Satin was accepted on 24 December 2026, on the named GPU's frames
 ([step 3](screenshots/issue-2248/step-3/README.md#on-the-gtx-1070)): the shells at 0.74 for the 0.5 of
-the day before, the steel at 0.74 for the 0.44 the structures keep as `weld_steel`, and the dark lamp
+the day before, the steel at 0.74 for the 0.44 it had as `weld_steel`, and the dark lamp
 glass, `biolight_unlit`, at 0.9 for 0.4. The owner took the edge at 0.74 for 0.62 with them, from a trial
 on that GPU ([#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318)). The built hulls
 draw as it did ([step 4](screenshots/issue-2248/step-4/README.md#on-the-gtx-1070)).*
@@ -1186,9 +1199,9 @@ What the acceptance settled:
   redrew them: the Submersible, which read a median edge of 3.45 m, and the Verger, 3.60 m.
   They read 2.7 and 2.5 m now.
 
-The eight structures keep the finish they had until
-[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), but for their lamps' glass,
-which is the hulls'.
+The eight yards wear it since
+[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), in development
+([The yards in their ships' finish](#the-yards-in-their-ships-finish--in-development-2258)).
 
 ### The Directorate's lapped shells — SPEC (#2268)
 
@@ -1233,7 +1246,7 @@ from any camera, which is what the silhouette law has always asked for
   keeps its size to the eye. A plate is as tall and as wide as its sphere at the lip alone, so
   a hull that takes its spheres' numbers comes out a fifth smaller. From the target's cameras
   the body shows 87 % or more of what the spheres showed, where the picked frame shows 92.
-- **The crescent shield is the Thurible's alone,** and so is `brim_black`, its rim's finish: the
+- **The crescent shield is the Thurible's alone,** and of the hulls so is `brim_black`, its rim's finish: the
   black shell's colour with no ribs, matte at 0.75, since at the 0.5 the shell then had, the flat rim flashed
   white at the bow from a low camera. Every other head is a plate with a closed, rounded prow, or
   stays square behind a scoop.
@@ -1255,8 +1268,9 @@ each comes out and how far its corners are drawn:
 **Who wears it.** All fourteen hulls: the Thurible, the pilot, and the other thirteen since
 [#2269](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2269),
 [#2270](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2270) and
-[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271). The eight structures
-wait for [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258).
+[#2271](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2271). The eight yards keep
+their round shapes: [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)
+gives them the finish and moves no shape.
 
 ### One name, one value — held since #888
 
@@ -1274,8 +1288,8 @@ canonical.** A name carries the value its hulls carry, and where no hull carries
 value most of its structures do. Each navy's module holds one `ink` table, so re-finishing a
 fleet is one edit; and where a lamp's name split with one value sitting on its own token,
 lit through and through, it went onto the name's near-black base. Where one name was
-two things it became two names: the Cantor's three open shell plates are
-`chitin_violet_open`, double-sided, and the Knights' lit settlement crystal joined
+two things it became two names: the Cantor's three open shell plates were
+`chitin_violet_open`, double-sided, until #2258, and the Knights' lit settlement crystal joined
 `resonance_crystal_dim`. `npm run check:models` fails on a name at two values inside a navy,
 and on a model file that is neither an `env-` prop nor named `-<navy>.glb`;
 `node tools/hull-models/finishes.mjs` lists the splits.

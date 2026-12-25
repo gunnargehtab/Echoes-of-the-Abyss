@@ -40,7 +40,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Faction, TRIM_SHEET, UnitKind } from '@echoes/shared';
+import { Faction, StructureKind, TRIM_SHEET, UnitKind, YARD_LIFT } from '@echoes/shared';
 import {
   GREY_FROM,
   GREY_TO,
@@ -111,11 +111,12 @@ function hull(
 function recoloured(
   finishes: Record<string, number>,
   faction: Faction,
-  polish: readonly [number, number] = POLISHED
+  polish: readonly [number, number] = POLISHED,
+  kind: { unit: UnitKind } | { structure: StructureKind } = { unit: UnitKind.Corvette }
 ): Map<string, Color> {
   const out = new Map<string, Color>();
   const model = hull(finishes, polish);
-  buildTemplate(model, { unit: UnitKind.Corvette, faction }).root.traverse((o) => {
+  buildTemplate(model, { ...kind, faction }).root.traverse((o) => {
     if (o instanceof Mesh && o.material instanceof MeshStandardMaterial)
       out.set(o.material.name, o.material.color);
   });
@@ -330,14 +331,34 @@ describe('the recolour of a navy', () => {
     assert.ok(Math.abs(chroma(got.get('satin_alloy')!) - 0.2 * chroma(ink)) < 1e-6);
   });
 
-  it("leaves a navy with no pale finish on the ceiling: the Directorate's red", () => {
-    const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
-    assert.ok(Math.abs(lum(got.get('chitin_red')!) - CLADDING_CEILING) < 1e-6);
+  it("leaves a navy with no pale finish on the ceiling: the Directorate's horn", () => {
+    const got = recoloured({ horn_pale: 0xa89a97, shell_black: 0x0a0710 }, Faction.Directorate);
+    assert.ok(Math.abs(lum(got.get('horn_pale')!) - CLADDING_CEILING) < 1e-6);
+  });
+
+  it("draws the Directorate's yards a quarter over its ships in the same finishes, and no other navy's (#2258)", () => {
+    // Whatever it is clad in: the shell, the horn that sets its level, and the steel.
+    const finishes = { shell_violet: 0x2d1b3d, shell_black: 0x0a0710, horn_pale: 0xa89a97 };
+    for (const faction of FACTIONS) {
+      const ship = recoloured(finishes, faction);
+      const base = recoloured(finishes, faction, POLISHED, { structure: StructureKind.Bastion });
+      const by = faction === Faction.Directorate ? 1.25 : 1;
+      for (const [name, color] of ship) {
+        const { r, g, b } = base.get(name)!;
+        for (const [got, want] of [
+          [r, color.r],
+          [g, color.g],
+          [b, color.b],
+        ] as const)
+          assert.ok(Math.abs(got - by * want) < 1e-6, `${Faction[faction]} ${name}`);
+      }
+    }
+    assert.deepEqual(YARD_LIFT, { [Faction.Directorate]: 1.25 });
   });
 
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
-    // The Directorate's red is the brightest thing on all but one of its
-    // structures, at 0.051: a fade by rank on the model would grey it.
+    // The Directorate's red was the brightest thing on its hulls until #2248 and
+    // on its yards until #2258, at 0.051: a fade by rank on the model greys it.
     const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
     const red = new Color(ACTIVE_PALETTE.faction[Faction.Directorate].primary);
     assert.ok(Math.abs(chroma(got.get('chitin_red')!) - 0.7 * chroma(red)) < 1e-6);
@@ -553,12 +574,10 @@ describe('the approved models against Block 2b', () => {
         'growth_ridge 0.332 0.45',
         'spore_pod 0.332 0.45',
         'dull_steel 0.382 0.45',
-        'weld_steel 0.382 0.45',
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'brim_black 0.590 0.66',
         'shell_black 0.590 0.66',
-        'trench_black 0.590 0.66',
         'satin_steel 0.607 0.68',
         'satin_table 0.619 0.69',
       ]
@@ -582,22 +601,25 @@ describe('the approved models against Block 2b', () => {
     assert.ok(finishes.filter((f) => f.lamp).every((f) => f.saturation >= GREY_FROM));
   });
 
-  it("draws every Directorate hull's shell at one level, for each carries the pale edge (#2248)", () => {
+  it("draws every Directorate hull's and yard's shell at one level, for each carries the pale edge (#2248, #2258)", () => {
     // The register is by rank, so the edge is what puts the shell where it is:
-    // a hull without one would draw its plates twice as bright as the next hull.
+    // a model without one would draw its plates twice as bright as the next.
     const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
-    const files = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
-    assert.equal(files.size, 14, [...files].join(' '));
+    const files = new Set(clad.map((f) => f.file));
+    assert.equal(files.size, 22, [...files].join(' '));
     const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
+    // Two yards stand on rock and on ground, so every black they have is the one with no ribs.
+    const ribless = ['bio-reactor-directorate.glb', 'vent-tap-directorate.glb'];
     for (const file of files) {
       const worn = clad.filter((f) => f.file === file);
       const names = new Set(worn.map((f) => f.name));
-      for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
+      const black = ribless.includes(file) ? 'brim_black' : 'shell_black';
+      for (const name of ['shell_violet', black, 'horn_pale'])
         assert.ok(names.has(name), `${file} carries no ${name}`);
       for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
-      // No plate is red, and none wears a structure's finish or an older hull's. A sixth
-      // finish is a draw call more, and one hull earns it: the Thurible's smooth brim (#2268).
-      const own = ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel', 'biolight_unlit'];
+      // No plate is red, and none wears an older finish. A sixth finish is a draw call
+      // more, and one hull earns it: the Thurible's smooth brim (#2268).
+      const own = ['shell_violet', black, 'horn_pale', 'dull_steel', 'biolight_unlit'];
       const others = [...names].filter((name) => !own.includes(name));
       assert.deepEqual(others, file === 'thurible-directorate.glb' ? ['brim_black'] : [], file);
     }
@@ -609,15 +631,13 @@ describe('the approved models against Block 2b', () => {
     assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
   });
 
-  it('leaves nothing glossier than the shell on a Directorate hull, so only a lamp burns (#2297, #2318)', () => {
+  it('leaves nothing glossier than the shell on a Directorate hull or yard, so only a lamp burns (#2297, #2318)', () => {
     // Seen from low, a flat plate mirrors the rig's rim light. The shells at 0.5, the steel at 0.44,
     // the dark lamp glass at 0.4 and the pale edge at 0.62 burned white there with every lamp out.
     const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
-    const hulls = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
-    assert.equal(hulls.size, 14);
     const shell = clad.find((f) => f.name === 'shell_violet')!.roughness;
-    for (const f of clad.filter((f) => hulls.has(f.file)))
-      assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
+    assert.equal(new Set(clad.map((f) => f.file)).size, 22);
+    for (const f of clad) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
   });
 
   it("leaves no lamp's glass glossier than the shell on a Directorate hull or yard (#2329)", () => {
@@ -839,8 +859,8 @@ describe("Block 2b's numbers, as SPEC", () => {
     }
   };
 
-  it("prints the Directorate's four hull finishes as the models carry them", () => {
-    const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| On a hull |');
+  it("prints the Directorate's four finishes as the models carry them", () => {
+    const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| Finish |');
     assert.deepEqual(
       rows.map(([name]) => name),
       ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel']

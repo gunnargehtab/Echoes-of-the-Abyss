@@ -13,7 +13,7 @@
  * docs/art-direction.md's.
  *
  * The Directorate's is a carapace laid down either side of the bay: four
- * tergites a flank, each with its steel seam and — all but the bow plate —
+ * tergites a flank, each with its horn seam and — all but the bow plate —
  * a black spine raked the one way; two outrigger pods off the corners and
  * a spike off the big one; a stern carapace with its seam ring and spike
  * closing the blind end; the bay itself — floor, forge line, the hull in
@@ -61,13 +61,14 @@
  *   photophores are each their own radius (0.083 to 0.109) and height, and
  *   `photophoreDomes` refuses a mirrored pair among them as it does on a
  *   hull.
- * - The six materials are the navy's `ink`: `chitin_red`, `chitin_violet`,
- *   `trench_black`, `weld_steel`, `biolight_crimson` at this file's 2.277,
- *   and `forge_light` at its 3.698 on the forge line and the launch glow,
- *   as the export had them. The export carried the turret's `weld_steel`
- *   (#27313B) and a `biolight_crimson` on a #3A0D16 base, the settlement
- *   pass's own values under the hulls' names; #888 brought both onto the
- *   navy's (#3A3F4A and #1A0810). #890 clad the launch glow in
+ * - The four claddings are not the file's: since #2258 the Foundry wears its
+ *   ships' (`hullSkins`), the plates violet and black turn about, and horn on
+ *   the seams, the launch mandibles and the claws. The two lamps are the
+ *   navy's `ink`: `biolight_crimson` at this file's 2.277 and `forge_light`
+ *   at its 3.698 on the forge line and the launch glow, as the export had
+ *   them. The export carried a `biolight_crimson` on a #3A0D16 base, the
+ *   settlement pass's own value under the hulls' name; #888 brought it onto
+ *   the navy's (#1A0810). #890 clad the launch glow in
  *   `biolight_unlit`, the navy's rule-2 finish (asset-prompts-3d.md Block
  *   2b), and #893 gave it `forge_light` back; no value moved with either.
  * - #890 and #893, light placement. The light audit named fourteen lamps
@@ -225,10 +226,7 @@ const DATUM = 0;
 // The navy's facet rule at this file's scale (directorate.mjs `cut`, #919).
 const cut = directorate.cut(L / DRAWN);
 
-const red = directorate.ink.chitinRed();
-const steel = directorate.ink.weldSteel();
-const black = directorate.ink.trenchBlack();
-const violet = directorate.ink.chitinViolet();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const forge = directorate.ink.forgeLight(3.697972238428193);
 const crimson = directorate.ink.biolightCrimson(2.276723666358973);
 
@@ -256,7 +254,7 @@ const SPIKES = {
 // here (see the header) — then the −x rank.
 directorate.tergiteFlanks(
   root,
-  { violet, red, black, steel },
+  { violet, black, horn },
   {
     cut,
     footed: true,
@@ -338,7 +336,7 @@ directorate.spineRank(root, {
 // The outrigger pods off the corners and the stern carapace at the blind end.
 directorate.outriggerPods(
   root,
-  { violet, black, red },
+  { violet, black },
   {
     cut,
     big: { r: 1.8, at: [6.5, 0.7, -2], rot: [0, 0.5, 0], scale: [1.25, 0.7, 0.95] },
@@ -353,7 +351,7 @@ directorate.outriggerPods(
 );
 directorate.sternCarapace(
   root,
-  { red, steel, black },
+  { black, horn },
   {
     cut,
     carapace: { r: 3, at: [0.7, 1, -7.2], scale: [1.15, 0.72, 0.9] },
@@ -463,7 +461,7 @@ launchMouth(root, { mouth: black, glow: forge }, {
   mouth: { R: 1.7, tube: 0.3, facets: [5, cut.round], at: [0.1, 1.5, 6.7], scale: [1.15, 0.8, 1] },
   glow: { r: 1.35, h: 0.2, facets: cut.round, at: [0.1, 0.5, 6.0], rot: [0, 0, 0] },
 });
-directorate.launchMandibles(root, violet, {
+directorate.launchMandibles(root, horn, {
   r: 0.18,
   length: 1.5,
   mandibles: [
@@ -507,13 +505,13 @@ directorate.photophoreDomes(root, crimson, {
 // Two ballast tanks and two graft pipes with their flanges, at the kit's
 // defaults — this file's numbers — cut by the navy's rule (#919).
 ballastTanks(root, steel, { facets: cut.capsule });
-flangedPipes(root, { pipe: steel, flange: red }, {
+flangedPipes(root, { pipe: steel, flange: violet }, {
   pipe: { radii: [0.16, 0.2], facets: cut.round },
   flange: { R: 0.22, tube: 0.06, facets: [cut.round, cut.round] },
 });
 
-// Five anchor claws into the seabed, red and black by their number.
-directorate.anchorClaws(root, [red, black], {
+// Five anchor claws into the seabed.
+directorate.anchorClaws(root, horn, {
   claws: [
     {
       index: 0,

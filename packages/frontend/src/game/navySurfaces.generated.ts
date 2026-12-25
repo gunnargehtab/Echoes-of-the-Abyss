@@ -109,6 +109,8 @@ export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdg
  * a ship's size.
  */
 export const NAVY_YARD_SIZES: Readonly<Record<string, number>> = {
+  'bastion-directorate': 3.3333333333333335,
+  'foundry-directorate': 3.3333333333333335,
   'bastion-hadron': 3.3333333333333335,
   'foundry-hadron': 3.3333333333333335,
 };

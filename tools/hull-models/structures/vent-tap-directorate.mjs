@@ -14,11 +14,11 @@
  * The chimney, the clamp, the manifold, the four arms and the eight floods
  * are the kit's `ventWellhead`, `ventDrawArm` and `wellheadFloods` — the
  * faction-neutral skeleton every navy bolts on the same way (#608) — in the
- * Directorate's ink: trench black for the rock, weld steel for the pipework,
- * a red platform, crimson lamps and the gullet glow for the floods. What is
- * the Directorate's is the exchanger: a carapace alternating violet and red
- * arm to arm, its seam, three spines, four photophores and a claw, from
- * `factions/directorate.mjs`.
+ * ships' finishes since #2258 (`hullSkins`): black for the rock, steel for the
+ * pipework, a violet platform, crimson lamps and the gullet glow for the
+ * floods. What is the Directorate's is the exchanger: a carapace alternating
+ * black and violet arm to arm, its horn seam, three spines, four photophores
+ * and a horn claw, from `factions/directorate.mjs`.
  *
  * THE LIGHT the top-down maps could not see. The export lit the sixteen
  * exchanger photophores at y 8 and 9, inside their carapace orbs — the
@@ -97,22 +97,23 @@ const cut = directorate.cut(L / DRAWN);
 /** The kit's own lobe, pressed 14 × 6 × 10, so the rule reads it as laid (kit.mjs `ventWellhead`). */
 const LOBE = [14, 6, 10];
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+// The black here is the brim's, the shell's colour under a name that wears no
+// ribs: the chimney, its lobes and the apron are rock and no shell. The two
+// black carapaces and the spines share it, so the tap draws no finish more
+// than it did.
+const { violet, horn, steel, brim: black } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
 const gullet = directorate.ink.gulletGlow();
 
 const root = new THREE.Group();
 root.name = 'vent_tap_directorate';
 
-// The wellhead in trench black, the manifold in weld steel, the mouth a
+// The rock in black, the clamp and the manifold in steel, the mouth a
 // gullet — every round part on the rule's count at its own radius (kit.mjs
 // `asked`, #919).
 ventWellhead(
   root,
-  { rock: black, mouth: gullet, steel },
+  { rock: black, mouth: gullet, steel, clamp: steel },
   {
     chimney: { facets: cut.round },
     lobes: { size: LOBE, facets: () => cut.orb(1, { scale: LOBE }) },
@@ -127,14 +128,14 @@ ventWellhead(
   }
 );
 
-// Four arms on the diagonals, each with a carapace on its end — violet on the
-// even arms, red on the odd, as the tergites alternate along a hull; the
+// Four arms on the diagonals, each with a carapace on its end — black on the
+// even arms, violet on the odd, as the plates alternate along a hull; the
 // carapace's four photophores on its upper face, the run's last lamps (#890,
 // the header).
 radialSeries({ count: 4, phase: Math.PI / 4 }, (a, i) => {
   ventDrawArm(
     root,
-    { rock: black, steel, deck: red, lamp: crimson, flood: gullet },
+    { rock: steel, steel, deck: violet, lamp: crimson, flood: gullet },
     {
       bearing: a,
       pipe: { facets: cut.round },
@@ -146,7 +147,7 @@ radialSeries({ count: 4, phase: Math.PI / 4 }, (a, i) => {
   );
   directorate.carapaceHead(
     root,
-    { skin: i % 2 ? red : violet, black, steel, crimson },
+    { skin: i % 2 ? violet : black, black, horn, crimson },
     {
       cut,
       bearing: a,
