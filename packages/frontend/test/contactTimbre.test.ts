@@ -602,8 +602,8 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // Both readings are the median change between one event and the event `lag`
     // later, as a share of the family's wander: of a wait, a voice repeating
     // itself; of the gap to another voice's next event, two in step. Off the clock
-    // each family came under a tenth on one or the other. Drawn, nothing here comes
-    // under 0.2.
+    // each family came under a tenth on one or the other. Drawn, the least seen is
+    // about 0.19.
     const LAGS = 24;
     const LEAST = 0.1;
     const closest = (of: number[]): number => {
