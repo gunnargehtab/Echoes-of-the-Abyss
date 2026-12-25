@@ -152,7 +152,7 @@ between textures of equal sample count, and core WebGPU has no depth resolve, so
 only because the canvas is 4× MSAA. The copy becomes one of two things:
 
 - a full-screen draw that reads the multisampled depth and writes depth: one call toward
-  gate 6's 150, and new GPU time against its 0.40 ms bound at ratio 1;
+  gate 6's limit, and new GPU time against its 0.40 ms bound at ratio 1;
 - a canvas pass drawn into a target whose depth texture the splats sample directly. That
   adds a drawing-buffer-sized colour target and a full-screen copy of it onto the canvas.
 

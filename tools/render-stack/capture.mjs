@@ -11,9 +11,9 @@
  * `?mission=prologue-sorrowgate` is the tutorial, and a pair is two revisions
  * captured into two <dir>s; `VIEW_DPR=1.5` takes gate 6's second pixel ratio.
  * The quality is the stored setting's, High by default since #2175:
- * `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. Low's counts (150 calls,
- * 400,000 triangles) are asserted only on a frame drawn at Low; at High gate 6
- * reports them and does not cap them.
+ * `SETTINGS_JSON='{"graphicsQuality":"low"}'` takes Low. Low's limits on calls and
+ * triangles are the ones the probe reports (`LOW_GRAPHICS`), asserted only on a
+ * frame drawn at Low; at High gate 6 reports the counts and does not cap them.
  * Headed, because headless Chromium may rasterise through SwiftShader on a
  * machine with a GPU (drive.mjs), and `software` records when it did: that
  * frame time is the rasteriser's, not the scene's. connMs and overlayMs are
@@ -123,10 +123,16 @@ export default async ({ page, shot }) => {
     }
     const breaches = [];
     // Absent before #1801, when every frame was Low's.
-    const low = probe.graphicsQuality?.drawn !== 'high';
-    if (low && probe.drawCalls > 150) breaches.push(`${name}: draw budget (${probe.drawCalls})`);
-    if (low && probe.triangles > 400000) {
-      breaches.push(`${name}: triangle budget (${probe.triangles})`);
+    const quality = probe.graphicsQuality;
+    const low = quality?.drawn !== 'high';
+    // Low's limits are the client's own (`LOW_GRAPHICS`), so a pair of revisions is each held to
+    // the gate it was built under. A client before #2319 reports none, and these were its two.
+    const { frameCallBudget = 150, frameTriangleBudget = 400000 } = quality ?? {};
+    if (low && probe.drawCalls > frameCallBudget) {
+      breaches.push(`${name}: draw budget (${probe.drawCalls} of ${frameCallBudget})`);
+    }
+    if (low && probe.triangles > frameTriangleBudget) {
+      breaches.push(`${name}: triangle budget (${probe.triangles} of ${frameTriangleBudget})`);
     }
     if (OVER_BUDGET) breaches.forEach((breach) => console.log(`BREACH ${breach}`));
     else assert.deepEqual(breaches, [], 'gate 6');

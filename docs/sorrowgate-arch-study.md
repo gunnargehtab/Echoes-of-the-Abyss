@@ -394,7 +394,7 @@ outside the image, and raw PNGs alongside any annotated comparison. A drawing or
 paint-over is labelled as such and never occupies the in-engine evidence column.
 
 The future prototype must remain within [gate 6](graphics-standards.md#6-performance-one-world-scene-on-measured-budgets):
-150 calls and 400,000 triangles across the whole frame, including the prop layer's
+its calls and its 400,000 triangles across the whole frame, including the prop layer's
 existing reservation of roughly 30 calls / 120,000 triangles and 600 instances.
 The arch's own share is gate 6's study line: four calls and 12,000 triangles standing,
 one `Points` for the sift, and one for the cloud while it lives. There is no other new

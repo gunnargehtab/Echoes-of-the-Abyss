@@ -5,8 +5,8 @@
  * A hull's height above its own shadow *is* its depth (docs/art-direction.md,
  * "Depth is drawn, not implied"), so every own entity carries a plumb and a
  * shadow, and each used to be its own `Line` and `Mesh`: two unbatched draw
- * calls per hull, ninety-six at the berth ceiling, against the ≤150
- * whole-frame budget docs/graphics-standards.md sets with thirty already
+ * calls per hull, ninety-six at the berth ceiling, against the 150 a whole
+ * frame had then (docs/graphics-standards.md gate 6), with thirty already
  * reserved for the prop layer. All the plumbs are one `LineSegments` here and
  * all the shadows one `InstancedMesh`, each entity holding a slot in both,
  * updated in place from wherever the view puts the hull — the same instancing
