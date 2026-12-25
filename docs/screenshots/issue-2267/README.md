@@ -3,15 +3,16 @@
 At High the water past a map's edge kept the last cell's colour for ever. An edge of vents between two beds
 of kelp drew a red stripe between two green ones across the open sea
 ([#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267)). Now it eases to open water's
-colour over 750 m past the edge ([art-direction.md](../../art-direction.md), "The water is a medium").
+colour over 250 m past the edge ([art-direction.md](../../art-direction.md), "The water is a medium"). It was
+built at 750 m, and the owner took 250 m from the frames below.
 
 The four stills beside this page (`survey-*.png`, `low-camera-*.png`) are the software rasteriser's, taken
-with the change. The GTX 1070 drew everything below.
+with the change at 750 m. The GTX 1070 drew everything below.
 
 ## On the GTX 1070
 
 25 December 2026, in Edge at 1,920 × 1,080, on the Ventfront Divide: the base, `386d2217d`, against the
-change, `d6cfc8f19`.
+change at 750 m, `d6cfc8f19`.
 
 ![Survey at High: before, a red stripe between two green ones crosses the water on both sides of the map; built, the water is one blue](gpu/survey.jpg)
 
@@ -45,15 +46,26 @@ Unpaced, with the HUD's glass off, two drives a revision. Milliseconds of 8, the
 | Width | How far off the edge the old red shows, from 7 km | At Survey, Home, Close and the low cameras |
 | --- | ---: | --- |
 | 250 m | 6 pixels | Nothing shows |
-| 750 m, as built | 30 pixels | Nothing shows |
+| 750 m, as first built | 30 pixels | Nothing shows |
 | 1,500 m | 66 pixels | A dark green edge at Close |
 
 At Survey the width does not matter. The water's colour is read 0.8 of a reach along the sight line, and a
 reach is 3.2 times the camera's distance, so beside the map's drawn edge it is already read some 10 km out.
 
 **From 7 km, 750 m leaves a faint stub of the red beside the edge.** 250 m, the one cell a biome's colour
-takes to ease inside the map, leaves none that shows. The width is the owner's call. The two other widths
-were drawn on the same build, with the number rewritten in the client as the page fetched it.
+takes to ease inside the map, leaves none that shows. The two other widths were drawn on the same build,
+with the number rewritten in the client as the page fetched it.
+
+### The width the owner took
+
+**250 m, on 25 December 2026.**
+
+![The west edge from 7 km: before, at 750 m, the trial at 250 m and the build at 250 m, as drawn above and four times brighter below](gpu/taken.jpg)
+
+**The build draws what the trial drew.** At all seven cameras the water off the map differs from the
+trial's by 1 of 255 at most. The first section's readings of the open sea hold for it too: neighbouring
+patches at Survey differ by 1 at most, and Low is still unmoved. Gate 6 was not read again, since only the
+number in the shader changed.
 
 ### Found beside it
 
@@ -62,7 +74,9 @@ were drawn on the same build, with the number rewritten in the client as the pag
 **The map's colours still hang over the horizon where a low camera looks in from outside the map,** in a block
 with a straight foot: (22, 5, 3) over the line and (1, 9, 24) under it. It was so before too. That water is
 read over the map and not past its edge, so this change leaves it as it was
-([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
+([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)). The same camera shows a second red
+patch, under the map's near edge at the foot of the frame: (18, 4, 2) between (1, 8, 22), before and at every
+width.
 
 ## Taking the frames
 
