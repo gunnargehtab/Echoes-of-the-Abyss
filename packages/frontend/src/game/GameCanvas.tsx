@@ -10,7 +10,14 @@
  * lives in the renderer and only connection status crosses back into React.
  */
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import {
   LIFECYCLE,
   MatchPhase,
@@ -758,7 +765,6 @@ export function GameCanvas({
           },
           onMissionOver: (payload) => {
             setMissionOver(payload);
-            activeRenderer.setMissionOver(payload);
             matchOver = true;
             framed = false;
             audio.releasePicture();
@@ -771,10 +777,6 @@ export function GameCanvas({
             // reload on the result screen; `recordMissionResult` is idempotent
             // for exactly that reason.
             recordMissionResult(payload);
-            // A result outranks chrome: the menu steps aside so the outcome is
-            // seen the moment it exists (§9.5). Esc reopens it over the result,
-            // in its settled dress.
-            setMenuOpen(false);
           },
           onLobby: (view) => {
             // A rematch reuses the room and the connection, so nothing else
@@ -818,9 +820,6 @@ export function GameCanvas({
             }
             lastPhase = view.phase;
             setSessionId(client?.sessionId ?? null);
-            // Same rule as the mission's ending: a resolved match must be seen,
-            // so the menu does not stay open over the result card.
-            if (view.phase === MatchPhase.Ended) setMenuOpen(false);
           },
           onStatus: (next, why, failure) => {
             if (cancelled) return;
@@ -1078,6 +1077,24 @@ export function GameCanvas({
   const ashore =
     status === 'connecting' || joinFailed !== null || !dressed || phase === MatchPhase.Lobby;
   /**
+   * A result is up. Like every panel over the match it waits for the HUD, so on
+   * a seat resumed into a match already over it comes well after the ending.
+   */
+  const resultUp = live && !ashore && phase === MatchPhase.Ended;
+
+  /**
+   * A result outranks chrome: the menu steps aside as one comes up, so the
+   * outcome is seen the moment it exists (§9.5). Off the result, and not off
+   * the message that ended the match: a menu opened between the two, as the way
+   * out of the wait, stayed over the result and held its buttons inert. Before
+   * the paint, so neither is drawn through the other. Esc reopens the menu over
+   * the result, in its settled dress.
+   */
+  useLayoutEffect(() => {
+    if (resultUp) setMenuOpen(false);
+  }, [resultUp, missionOver]);
+
+  /**
    * The wait, which outlasts the join: the seat and the match's own state come
    * after it, each in a message of its own, and until both are in there is no
    * HUD to stand up and no navy to dress a panel in.
@@ -1212,7 +1229,7 @@ export function GameCanvas({
           only one of them is on screen: `MatchResult` reads `winnerSlot`,
           which a mission never sets, so it would report an evacuation as a
           defeat. */}
-          {live && !ashore && phase === MatchPhase.Ended && missionOver !== null && (
+          {resultUp && missionOver !== null && (
             <MissionResult
               result={missionOver}
               ready={selfReady}
@@ -1221,19 +1238,15 @@ export function GameCanvas({
               onRecord={onRecord}
             />
           )}
-          {live &&
-            !ashore &&
-            phase === MatchPhase.Ended &&
-            missionOver === null &&
-            lobby !== null && (
-              <MatchResult
-                winnerSlot={lobby.winnerSlot}
-                players={lobby.players}
-                sessionId={sessionId}
-                onRematch={setReady}
-                onExitToMenu={exit}
-              />
-            )}
+          {resultUp && missionOver === null && lobby !== null && (
+            <MatchResult
+              winnerSlot={lobby.winnerSlot}
+              players={lobby.players}
+              sessionId={sessionId}
+              onRematch={setReady}
+              onExitToMenu={exit}
+            />
+          )}
         </div>
       </DressContext.Provider>
       {/* Above everything it made inert. It never coexists with the notice

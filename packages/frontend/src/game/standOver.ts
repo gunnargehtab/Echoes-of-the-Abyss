@@ -9,8 +9,10 @@
  * would cut its own pane off from the water behind it. The world stays, and so
  * does the HUD's glass, which has nothing in it to read.
  *
- * Dialogs stack in the order they opened: the one on top puts away the ones it
- * meets with the rest, so no two outlines cut from the canvas overlap.
+ * Dialogs stack in the order the page paints them, which is the order they
+ * stand in the document, since nothing over a match has a `z-index`. The one on
+ * top puts away the ones it meets with the rest, so no two outlines cut from
+ * the canvas overlap.
  */
 
 import { outlinePath, shapeFor } from './glassPane.ts';
@@ -64,8 +66,11 @@ interface Standing {
   spec: GlassSpec;
 }
 
-/** The dialogs standing over each match, in the order they opened. */
+/** The dialogs standing over each match, bottom to top. */
 const standing = new Map<HTMLElement, Standing[]>();
+
+/** `Node.DOCUMENT_POSITION_FOLLOWING`: the other of two nodes is the later one. */
+const FOLLOWS = 4;
 
 /**
  * Lay out what stands over `match` again: which dialogs and panels are seen,
@@ -109,7 +114,10 @@ export function standOver(match: HTMLElement, dialog: HTMLElement, spec: GlassSp
   const list = standing.get(match) ?? [];
   standing.set(match, list);
   const mine = { dialog, spec };
-  list.push(mine);
+  const over = list.findIndex(
+    (other) => (dialog.compareDocumentPosition(other.dialog) & FOLLOWS) !== 0
+  );
+  list.splice(over < 0 ? list.length : over, 0, mine);
   const sizes = new ResizeObserver(() => standAgain(match));
   const watch = (): void => {
     sizes.disconnect();

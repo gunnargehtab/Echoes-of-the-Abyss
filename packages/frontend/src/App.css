@@ -1068,8 +1068,13 @@
   pointer-events: auto;
 }
 
-/* The verdict is said by its words. A lost one is in the track's red, which
-   holds 5:1 over the brightest water, where the banner's threat ink holds 3.9. */
+/* The verdict is said by its words, and its ink agrees with them: the ink that
+   tells for a match won, the track's red for one lost, which holds 5:1 over the
+   brightest water where the banner's threat ink holds 3.9. */
+.result-panel h2.result-won {
+  color: var(--glass-tells);
+}
+
 .result-panel h2.result-lost {
   color: #ff6b5b;
 }
@@ -2632,10 +2637,11 @@ button.objectives-row .objectives-text {
 }
 
 /*
- * The mission result. Lower third, like the match result and for the same
- * reason: the canvas draws the outcome across the centre of the screen, and
- * the contact log behind this panel is still the player's own record of what
- * they heard.
+ * The mission result. Lower third, like the match result: the water it ended on
+ * stays in view over it, and the contact log is still the player's own record of
+ * what they heard. Its heading is the outcome's only line, since the canvas
+ * writes a match's verdict where this card, with its objectives, would cut it
+ * in two (docs/ui-ux.md §12.5).
  */
 .mission-result {
   position: absolute;
@@ -2690,6 +2696,12 @@ button.objectives-row .objectives-text {
 
 .mission-result-panel h2.mission-result-complete {
   color: var(--neon-teal);
+}
+
+/* A partial result is a result, not a failure — so it is drawn in the ink
+   that tells, never the ink that warns. */
+.mission-result-panel h2.mission-result-partial {
+  color: var(--glass-tells);
 }
 
 .mission-result-panel h2.mission-result-lost {

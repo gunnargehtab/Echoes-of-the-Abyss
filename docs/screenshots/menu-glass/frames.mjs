@@ -8,7 +8,7 @@
 //   node docs/screenshots/menu-glass/frames.mjs <out dir> mission
 //     a mission's card beside the mission log, over the tutorial at 1,280 by 720
 // The server seats two matches at a time for one address and holds a left seat
-// for a minute, so restart it between batches.
+// for 90 seconds, so restart it between batches.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
 

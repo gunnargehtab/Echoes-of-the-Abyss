@@ -8,10 +8,11 @@
  *
  * **Partial is a result, not a failure.** The doc is explicit: a mission that
  * ends with some of it done ends, is read out, and does not ask to be
- * replayed. So the heading for it says "ended" and is drawn in the colour
- * that tells rather than the colour that warns. Calling it a loss on screen
- * would be the UI overruling the fiction about the one thing the fiction is
- * for.
+ * replayed. So the heading for it says *partial* in so many words (#1883) and
+ * is drawn in the colour that tells rather than the colour that warns. Calling
+ * it a loss on screen would be the UI overruling the fiction about the one
+ * thing the fiction is for. The heading is the outcome's only line: the canvas
+ * writes a match's verdict and never a mission's (docs/ui-ux.md §12.5).
  *
  * `MatchResult`'s rule carries over unchanged: what the player knew, never
  * what was true. The objectives listed below are the ones they were shown

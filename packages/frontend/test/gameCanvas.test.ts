@@ -49,6 +49,7 @@ import {
   HeadlessApplication,
   HeadlessWebGLRenderer,
   pumpAnimationFrames,
+  textSaying,
   type StubElement,
 } from './support/headless.ts';
 import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headlessAudio.ts';
@@ -271,6 +272,32 @@ function readyRoom(phase: MatchPhase) {
     ]),
   };
 }
+
+/** The two ways a match ends (`MatchRoom`), and the words its result opens on. */
+const ENDINGS = [
+  {
+    what: 'a match',
+    props: {},
+    verdict: 'The water is yours',
+    end: (world: Mounted): void =>
+      world.room.changeState({ ...readyRoom(MatchPhase.Ended), winnerSlot: 0 }),
+  },
+  {
+    what: 'a mission',
+    props: { missionId: 'prologue-sorrowgate' },
+    verdict: 'Mission complete',
+    end: (world: Mounted): void => {
+      world.room.emit(SERVER_MSG.missionOver, {
+        missionId: 'prologue-sorrowgate',
+        outcome: MissionOutcome.Complete,
+        epilogue: 'Fourteen out.',
+        objectives: [],
+        scenes: [],
+      });
+      world.room.changeState(readyRoom(MatchPhase.Ended));
+    },
+  },
+];
 
 /** Every string the panel's SIG chip renders, descending through it. */
 function ceilingChip(world: Mounted): string {
@@ -977,18 +1004,20 @@ describe('the shell: the glass over the water', () => {
     }
     // A seat resumed into a match that ended while it was away: its result is a
     // pane of the seat's glass too, so it waits as the panels do.
-    const over = await mount();
-    try {
-      over.room.changeState({ ...readyRoom(MatchPhase.Ended), winnerSlot: 0 });
-      await over.settle();
-      assert.ok(listening(over), 'no seat, so no navy to dress a result in');
-      assert.equal(shows(over.tree, 'The water is yours'), false, 'and none stands under it');
-      seat(over);
-      await over.settle();
-      assert.equal(listening(over), false);
-      assert.ok(shows(over.tree, 'The water is yours'), 'the verdict, once there is a navy');
-    } finally {
-      await over.unmount();
+    for (const { what, props, verdict, end } of ENDINGS) {
+      const over = await mount({ props });
+      try {
+        end(over);
+        await over.settle();
+        assert.ok(listening(over), `no seat, so no navy to dress ${what}'s result in`);
+        assert.equal(shows(over.tree, verdict), false, 'and none stands under the notice');
+        seat(over);
+        await over.settle();
+        assert.equal(listening(over), false);
+        assert.ok(shows(over.tree, verdict), 'the verdict, once there is a navy');
+      } finally {
+        await over.unmount();
+      }
     }
     // The way out of a wait that never ends is the menu, and it is not covered.
     const stuck = await mount();
@@ -1069,6 +1098,70 @@ describe('the shell: the glass over the water', () => {
       assert.equal(dress('game-under'), 'bronze', 'as the console round it is');
     } finally {
       await world.unmount();
+    }
+  });
+
+  it('closes the menu as a result comes up, however late that is (§9.5)', async () => {
+    // An outcome is seen the moment it exists. On a seat resumed into a match
+    // that is over it waits for the HUD (§2), and the menu is the way out of
+    // that wait: one opened there stood over the result and held it inert.
+    const seat = (world: Mounted) =>
+      world.room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch });
+    const seated = (phase: MatchPhase) => (world: Mounted) => {
+      seat(world);
+      world.room.changeState(readyRoom(phase));
+    };
+    for (const { what, props, verdict, end } of ENDINGS) {
+      for (const [when, before, last] of [
+        ['live', seated(MatchPhase.Playing), end],
+        ['resumed when it was over', end, seat],
+        // Its card comes with the second of two messages.
+        ...('missionId' in props
+          ? [['whose state says so first', seated(MatchPhase.Ended), end] as const]
+          : []),
+      ] as const) {
+        const world = await mount({ props });
+        try {
+          before(world);
+          await world.settle();
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+          assert.ok(shows(world.tree, 'Holding station'), 'the premise: the menu is up');
+          assert.equal(shows(world.tree, verdict), false, 'and there is no result yet');
+          last(world);
+          await world.settle();
+          assert.ok(shows(world.tree, verdict), `the result of ${what} ${when}`);
+          assert.equal(shows(world.tree, 'Holding station'), false, 'with no menu over it');
+          assert.equal(world.hosts.get('game-under')?.inert, false, 'and buttons that answer');
+        } finally {
+          await world.unmount();
+        }
+      }
+    }
+  });
+
+  it('writes a match’s verdict on the canvas, and leaves a mission’s to its card (§12.5)', async () => {
+    // A mission's card lists the objectives, so it stands as high as that line
+    // and ran through its letters. A match's stands clear below it.
+    for (const [ending, line] of [
+      [ENDINGS[0]!, 'VICTORY'],
+      [ENDINGS[1]!, 'COMPLETE'],
+    ] as const) {
+      const world = await mount({ props: ending.props });
+      try {
+        await joinMatch(world);
+        world.room.changeState(readyRoom(MatchPhase.Playing));
+        await world.settle();
+        // The other half of a match's ending, which no mission sends.
+        if (ending === ENDINGS[0]) world.room.emit(SERVER_MSG.gameOver, { winnerSlot: 0 });
+        ending.end(world);
+        await world.settle();
+        assert.ok(shows(world.tree, ending.verdict), `the premise: the result of ${ending.what}`);
+        const written = textSaying(world.app.stage, line) !== null;
+        assert.equal(written, ending === ENDINGS[0], `the canvas on the end of ${ending.what}`);
+      } finally {
+        await world.unmount();
+      }
     }
   });
 

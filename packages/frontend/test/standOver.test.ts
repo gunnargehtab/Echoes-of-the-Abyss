@@ -58,8 +58,11 @@ describe("what is cut from the HUD's canvas", () => {
 
 /** An element with a box, as much of one as `standOver` reads and writes. */
 class Boxed {
+  static made = 0;
   readonly style = { visibility: '', clipPath: '' };
   readonly offsetWidth: number;
+  /** Where it stands in the document: after every one made before it. */
+  private readonly place = Boxed.made++;
   constructor(
     public at: Rect,
     scale = 1
@@ -69,6 +72,10 @@ class Boxed {
   getBoundingClientRect() {
     const { x, y, w, h } = this.at;
     return { left: x, top: y, width: w, height: h };
+  }
+  /** `Node`'s own answer: 4 for one that follows this, 2 for one before it. */
+  compareDocumentPosition(other: Boxed): number {
+    return other.place > this.place ? 4 : 2;
   }
 }
 
@@ -149,6 +156,22 @@ describe('a dialog over a match', () => {
     standAgain(el(match));
     assert.equal(late.style.visibility, '', 'and is back once the dialog has moved off it');
     down();
+  });
+
+  it('ranks two dialogs as the page paints them, whichever of them opened first', () => {
+    // Nothing over a match has a z-index, so what is on top is what stands
+    // later in the document. A result that opened under the menu was taken for
+    // the one on top: it hid the menu, which went on holding it inert.
+    const result = new Boxed(box(400, 500, 400, 150));
+    const over = menu();
+    const match = new Match([]);
+    const menuDown = standOver(el(match), el(over), SLATE);
+    const resultDown = standOver(el(match), el(result), SLATE);
+    assert.equal(over.style.visibility, '', 'the menu is over the result, and is seen');
+    assert.equal(result.style.visibility, 'hidden', 'and the result is what is put away');
+    menuDown();
+    assert.equal(result.style.visibility, '');
+    resultDown();
   });
 
   it('gives the lower dialog back when the one over it goes', () => {

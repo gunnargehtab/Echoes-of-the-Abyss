@@ -35,7 +35,10 @@ await page.addInitScript(() => {
 const press = (name) => page.getByRole('button', { name: new RegExp(`^${name}`) }).click();
 let wrong = 0;
 
-/** Every window at one scale: what runs over, once two readings in a row agree. */
+/**
+ * Every window at one scale: what runs over, once its readings agree. One that runs over is
+ * read for a second more, since a busy machine lays out late.
+ */
 async function sweep(name, windows, scale, promised) {
   const over = [];
   for (const [width, height] of windows) {
@@ -44,7 +47,7 @@ async function sweep(name, windows, scale, promised) {
       const { heldUiScale } = await import('/src/game/uiScale.ts');
       const want = scale === null ? null : heldUiScale(scale, innerHeight);
       let last = '';
-      for (let same = 0; same < 3;) {
+      for (let same = 0, need = 3; same < need;) {
         await new Promise((resolve) => setTimeout(resolve, 40));
         const root = document.querySelector('.game-root');
         const held = root === null ? null : Number(root.style.getPropertyValue('--ui-scale'));
@@ -57,6 +60,7 @@ async function sweep(name, windows, scale, promised) {
         };
         const settled = want === null || Math.abs(held - want) < 1e-6;
         same = settled && JSON.stringify(now) === last ? same + 1 : 0;
+        need = now.y > 0 || now.x > 0 ? 25 : 3;
         last = JSON.stringify(now);
       }
       return JSON.parse(last);

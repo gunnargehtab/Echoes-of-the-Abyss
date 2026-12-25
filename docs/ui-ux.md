@@ -1114,8 +1114,9 @@ at the far end of its foot, since the console's stands behind it, out of the poi
 
 Two things outrank it, and both close it. **A lost signal**: the reconnect overlay is
 information the player must see, so the menu steps aside and will not open until the
-signal returns. **A result**: a match resolving while the menu is up closes it, because an
-outcome must be seen the moment it exists. Opened again over the result, the menu drops
+signal returns. **A result**: one coming up closes the menu, because an outcome must be seen
+the moment it exists: as the match resolves, or, on a seat resumed into a match already over,
+as its wait ends (§2). Opened again over the result, the menu drops
 the arming from Return to port and stops claiming the water is running — a resolved match
 has already spent everything the button could cost, and §1.5 cuts both ways: a confirmation
 for a cost that no longer exists is the same lie as no warning for one that does.
@@ -2228,6 +2229,14 @@ that decided the run ([audio-direction.md](audio-direction.md) §13, "captions a
 gives the log its room, and stands in the middle of a window that holds both. A window of 900 px
 and under gives the log its whole width (§2), and there the log is put away with the rest.
 
+**A verdict is read whole, in its own ink.** The canvas writes a match's across the middle of the
+window, and its card stands clear below. A mission's card lists the objectives, so it covered that
+line or ran through its letters, by how much the ending had to say. A mission's outcome is its
+card's heading, then, and the canvas writes none. A heading is in the friendly teal for a mission
+complete, in red for a match or a mission lost, and in the tells ink for a match won and for a
+partial result, which is a result and not a failure ([mission-sorrowgate.md](mission-sorrowgate.md)
+§8).
+
 **The water round a menu is shaded, and the water under it is not.** The shade is `abyss-void`,
 cut away under the pane for its shadows' reason (rule 1): 42 % round the esc menu, 35 % in the
 port and the ready room, 55 % round a wait or a failure. The title has none, since its
@@ -2263,7 +2272,7 @@ face and the system's monospace.
 under it share a row, its rows close up, and a long list takes another column. So from
 1,280 × 720 up every screen of the port fits its window, and so does every face of the esc menu
 at 100 %. At the largest UI scale a window holds (§11) the esc menu still fits a window of 16:10
-or wider, and in a squarer one its Settings and Controls scroll. Until the glass, Settings ran
+or wider, and in a squarer one its Settings and Controls may scroll. Until the glass, Settings ran
 35 to 115 px past a window of 900 px or less, and part of that was off its top, where no scroll
 reached it.
 

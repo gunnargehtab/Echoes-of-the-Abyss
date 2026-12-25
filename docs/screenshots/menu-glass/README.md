@@ -22,8 +22,9 @@ node docs/screenshots/menu-glass/fit.mjs port
 node docs/screenshots/menu-glass/fit.mjs <navy 0-3>
 ```
 
-The server seats two matches at a time for one address and holds a left seat for a minute, so
-restart it between runs. `gpu.mjs` is the owed run's, and its header has the command.
+Run one at a time. The server seats two matches at a time for one address and holds a left seat
+for 90 seconds, so restart it between runs. `gpu.mjs` is the owed run's, and its header has the
+command.
 
 ## Frames
 
@@ -73,7 +74,8 @@ trench country* reads about 2.9:1.
 | A mission's result | 4.5:1 | `Failed`, in the threat ink, whose floor is 3:1 |
 
 **From the click to the HUD.** `join.mjs` logs what stands on screen at every change, and exits
-1 on a gap. It takes four ways in: the tutorial joined, its seat resumed, a second match in the
-same page joined from a hidden tab, and a match that ended while its player was away. It finds no
-gap in any: the notice stands until the HUD has drawn in its navy's glass, and the panels, or the
-result, come up with it.
+1 on a gap. It takes five ways in: the tutorial joined, its seat resumed, a second match in the
+same page joined from a hidden tab, a match that ended while its player was away, and another such
+with the menu opened in the wait. It finds no gap in any: the notice stands until the HUD has
+drawn in its navy's glass, and the panels, or the result, come up with it. A result closes the
+menu as it comes up.

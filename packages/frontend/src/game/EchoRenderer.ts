@@ -81,7 +81,6 @@ import {
   inLid,
   LID,
   maxAudibleRangeM,
-  MissionOutcome,
   MovementHoldReason,
   ObjectiveStatus,
   onTheGround,
@@ -135,7 +134,6 @@ import {
   type EscortEars,
   type MissionAbility,
   type MissionMarker,
-  type MissionResultPayload,
   type MissionView,
   type MovementHold,
   type OwnOrdnance,
@@ -982,30 +980,6 @@ const REFUSAL_MS = 4000;
  * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
  */
 export const SILENT_WARN = 'silent running';
-
-/**
- * The banner a mission ends under — docs/mission-sorrowgate.md §8.
- *
- * Not a victory and not a defeat: nobody was beaten, so nothing here reads
- * `winnerSlot`, which a mission never sets. Partial is drawn in the ink that
- * tells rather than the ink that warns, because the doc is explicit that it
- * is a result and not a soft failure. It says *partial* in so many words:
- * "the mission ends" told a player only what they could already see (#1883).
- *
- * A function rather than a table because it reads the palette: a table built at
- * import time would hold whichever ink was active when the module loaded, and
- * a colour-vision palette moves two of these three (§11).
- */
-function missionBanner(outcome: MissionOutcome): { text: string; fill: number } {
-  switch (outcome) {
-    case MissionOutcome.Complete:
-      return { text: 'MISSION COMPLETE', fill: UI.friendly };
-    case MissionOutcome.Partial:
-      return { text: 'PARTIAL RESULT', fill: UI.accent };
-    case MissionOutcome.Lost:
-      return { text: 'MISSION LOST', fill: UI.threat };
-  }
-}
 
 /** Digit codes to control-group numbers. docs/ui-ux.md §9. */
 const DIGIT_KEYS: Record<string, number> = {
@@ -2872,8 +2846,6 @@ export class EchoRenderer {
    * answers for itself (docs/ui-ux.md §7).
    */
   private refusal: { reason: string; atMs: number } | null = null;
-  /** Non-null once a mission has concluded. A mission has no winner. */
-  private missionOver: MissionResultPayload | null = null;
 
   /**
    * The Precedence Law timing in effect. The visual-first preset (§11) swaps
@@ -7764,9 +7736,9 @@ export class EchoRenderer {
    * first line makes this renderer's dress the one every draw below reads. The
    * rest runs once per change of dress, which is once a match and once a card
    * tried in the ready room: a label keeps the face and the ink it was built
-   * with until told otherwise, so each is walked and moved role for role. Only a chrome ink moves. A label inked for
-   * what it reports (a SIG band, a resource, a threat) matches no chrome ink
-   * and is left as it is.
+   * with until told otherwise, so each is walked and moved role for role. Only
+   * a chrome ink moves. A label inked for what it reports (a SIG band, a
+   * resource, a threat) matches no chrome ink and is left as it is.
    *
    * A canvas label demands no font of the page, so the dress's two files are
    * asked for here, and the labels are re-set when they land: one rasterised
@@ -8045,10 +8017,6 @@ export class EchoRenderer {
     );
   }
 
-  setMissionOver(payload: MissionResultPayload): void {
-    this.missionOver = payload;
-  }
-
   /**
    * Whether the HUD offers the economy: construction not locked by the
    * mission, and a mission room's view in hand to say so (#1693). Every HUD
@@ -8153,14 +8121,12 @@ export class EchoRenderer {
     this.cancelDestination();
     this.homeCamera();
     this.gameOver = null;
-    // Both of these, and this is not optional: a mission followed by another
-    // run would otherwise keep a greyed-out ping key and a concluded mission's
-    // banner over live water for the rest of the session.
+    // Not optional: a mission followed by another run would otherwise keep a
+    // greyed-out ping key over live water for the rest of the session.
     this.missionLocks = [];
     this.missionHolds = [];
     this.missionStruck = [];
     this.refusal = null;
-    this.missionOver = null;
     this.units = [];
     this.cargo = [];
     this.structures = [];
@@ -12137,17 +12103,11 @@ export class EchoRenderer {
     // put an explanation on each number (§7, #724).
     this.recordStrip();
 
-    if (this.missionOver !== null) {
-      // Checked first, and never falling through to the match banner below:
-      // an evacuation announced as "THE RIFT FALLS SILENT — VICTORY" would be
-      // the HUD contradicting the only thing the mission was about, and a
-      // mission leaves `winnerSlot` at -1 so that banner would read every
-      // outcome as a defeat.
-      const banner = missionBanner(this.missionOver.outcome);
-      this.bannerLabel.text = banner.text;
-      this.bannerLabel.style.fill = banner.fill;
-      this.bannerLabel.position.set(screenWidth / 2, this.hudHeight() / 2);
-    } else if (this.gameOver !== null) {
+    // A match's verdict, and never a mission's: a mission sends no `gameOver`,
+    // since nobody was beaten, and its outcome is its card's own heading. That
+    // card lists the objectives, so it is tall enough to cut a line set here in
+    // two, where a match's stands clear under it (docs/ui-ux.md §12.5).
+    if (this.gameOver !== null) {
       const won = this.gameOver.winnerSlot === this.slot;
       // The loss names no cause, because the result carries none: a fallen
       // Bastion, a scuttling and a resignation (#1588) all arrive as one
