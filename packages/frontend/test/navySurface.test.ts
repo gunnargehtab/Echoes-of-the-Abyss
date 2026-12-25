@@ -162,7 +162,7 @@ describe("a navy's surface on a roster model", () => {
       NAVY_SURFACE_NAMES.filter((name) => name.startsWith('directorate-')),
       ['directorate-shell_violet']
     );
-    // The edge and the steel are plain, and so is the black that is brim, rock and ground.
+    // The edge and the steel are plain, and so are the two blacks of brim, mat and rock.
     for (const plain of ['horn_pale', 'dull_steel', 'brim_black', 'ground_black'])
       assert.equal(navySurface('directorate', plain), null, plain);
   });

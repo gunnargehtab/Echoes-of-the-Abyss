@@ -745,7 +745,9 @@ their hulls' finishes now, name for name, but for the rock under the Directorate
   a flood on its own apron. In the yard's black that pool averaged luma 147 beside a lit mouth at 114, where
   the two had been level before the yard was dressed. The owner took the darker rock from a trial on the
   named GPU, and the build draws as the trial did ([step 3](screenshots/issue-2258/step-3/README.md)).
-  Low throws no pool, and its rock is as dark, since one name is one value.
+  Low throws no pool, and its rock is as dark, since one name is one value. At 0.055 on the register the
+  rock stands under the palest prop's 0.06, the exception that
+  [the rig's rule](art-direction.md#the-rig-falls-with-depth) names.
 
 | What | Where | Value |
 | --- | --- | --- |

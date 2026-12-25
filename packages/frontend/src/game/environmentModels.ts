@@ -78,8 +78,10 @@ import {
  * makes the register the runtime's, as hue is for hulls — an export's
  * absolute darkness is irrelevant, only the ratio between its materials.
  * The value sits above the seafloor fill and below the darkest faction's
- * lifted cladding (rosterModels.ts LUMINANCE_LIFT), so a prop reads as a
- * shape at survey zoom and never as a contact.
+ * lifted cladding (rosterModels.ts `CLADDING_FLOOR`), so a prop reads as a
+ * shape at survey zoom and never as a contact. The rock the Directorate's Vent
+ * Tap stands on is under it (`GROUND_LIFT`, #2258): that is ground, and all
+ * that stands on it is over.
  */
 const ENV_LUMINANCE_CEILING = 0.06;
 

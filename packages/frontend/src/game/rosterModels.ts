@@ -141,8 +141,9 @@ export const CLADDING_CEILING = 0.16;
  * foundry's `satin_alloy` against its `satin_steel` — renders half a structure
  * as a hole, which is what a ratio-preserving normalisation alone would do.
  *
- * One finish is drawn under it, the rock the Directorate's Vent Tap stands on
- * (`GROUND_LIFT`, #2258): that is ground, and no part of the contact.
+ * One finish is drawn under it, and under the props, the rock the Directorate's
+ * Vent Tap stands on (`GROUND_LIFT`, #2258). It reads as ground, on a contact's
+ * yard as on an own one, and the shells, pipes and lamps on it are over both.
  */
 const CLADDING_FLOOR = 0.42;
 
@@ -483,7 +484,7 @@ function recolor(
     // A yard's cladding stands over its ships' by what its navy says a base needs (#2258), and
     // glass the block lights only later is cladding here. Its lit lamps do not: a lamp is a
     // loudness, and its glass is the ships'. The rock it stands on is drawn darker than the yard,
-    // so that the pool its own flood throws there does not outshine its lit mouth.
+    // so that the pool its own flood throws there stands about level with its lit mouth.
     const level = (YARD_LIFT[faction] ?? 1) * (GROUND_LIFT[material.name] ?? 1);
     const base = yard && !isLamp(material) ? level : 1;
     claddingInk(

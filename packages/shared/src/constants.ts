@@ -499,8 +499,9 @@ export const HIGH_GRAPHICS = {
    * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
    * true metres. The rim's floor stands over the key's, so the silhouette
    * holds. A model takes one share, at its own depth. The floors stand where
-   * the darkest cladding still out-reads the palest prop, which keeps the
-   * whole rig, to the foot of Mid-Water.
+   * an own hull's darkest cladding still out-reads the palest prop, which
+   * keeps the whole rig, to the foot of Mid-Water. The rock one yard stands
+   * on is under that prop at any depth (`GROUND_LIFT`).
    */
   HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
   /**

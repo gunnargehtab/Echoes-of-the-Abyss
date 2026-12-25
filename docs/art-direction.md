@@ -489,7 +489,9 @@ now fall on an own model's cladding with the water over it, and that 7 is 6.
 - **The ambient and the water's reflections stay**, and so does every light the world adds.
 - **Props, life and a contact keep the whole rig.** The floors are set so that, by
   arithmetic on a matte face, an own hull's darkest cladding still draws over the palest
-  prop to the foot of Mid-Water.
+  prop to the foot of Mid-Water. The rock under the Directorate's Vent Tap draws under that
+  prop at any depth ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)):
+  it is ground, and all that stands on it draws over.
 
 It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
 
