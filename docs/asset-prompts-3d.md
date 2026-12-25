@@ -4466,7 +4466,8 @@ seven-sided stock leans 15° off plumb and ends on a flat; up it, in one helix o
 turns, stand nineteen plates. A plate is the Directorate's own
 ([factions.md](factions.md), "plates that lap ... its after corners drawn out to
 points"): a smooth shell arched across, with no rib and no scalloped rim, its two outer
-corners drawn out past the rim to points, standing over the root of the one before. What
+corners drawn out past the rim to points, each lapping the one before, but for the two
+that follow a bare place. What
 went wild is everything round the plate: every plate's length, bearing, pitch and roll
 is drawn from the script's seeded stream, three plates are 1.45 times their place's
 length, two places are bare, and no two plates are one size or one bearing. One shed
@@ -4485,8 +4486,8 @@ and not grown. A plinth of two eight-sided courses with two steps up one side ca
 one cut crystal on its axis: a six-sided prism stood plumb under a six-faced point,
 every ring level and regular. Round it are seven places, evenly spaced, a footing slab
 squared to the ring at each. Five dressed five-sided shards still stand, each leaning
-13° in toward the crystal with its head cut on a slant that faces it. The second is a
-stump, and its length lies along the ring toward the third; the sixth stands to half
+13° in toward the crystal with its head cut on a slant that faces it. The fifth is a
+stump, and its length lies along the ring toward the sixth; the seventh stands to half
 its height, and its head lies in toward the crystal with its end up on the plinth.
 Nothing that stands is pushed or scattered: the spacing and the lean are exact, and
 only the heights differ, by a set list. That is what tells it from
