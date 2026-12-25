@@ -82,9 +82,20 @@ export interface HaloSplat {
 }
 
 /**
+ * Where a marking lamp's mesh stands in three's draw order (`renderOrder`):
+ * after everything else opaque on the canvas, which stands at 0 or under.
+ * Left to itself three draws opaque meshes a material at a time, so a lamp
+ * could mark the samples that a plate, another hull or a rock then covered,
+ * and the composite left a dark hole in the glow over it (#2321). Drawn last,
+ * a hidden lamp fails the depth test and marks nothing.
+ */
+export const LAMP_ORDER = 1;
+
+/**
  * Mark a lamp material's samples in the canvas stencil while it draws, or stop:
  * the composite skips every marked sample, so a lamp reads the same with the
- * halo on or off (SPEC, Composite). It costs no draw of its own.
+ * halo on or off (SPEC, Composite). It costs no draw of its own. Nothing takes
+ * a mark back, so what draws the lamp draws it at `LAMP_ORDER`.
  */
 export function markLamp(material: Material, mark: boolean): void {
   if (material.stencilWrite === mark) return;
