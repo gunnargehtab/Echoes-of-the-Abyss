@@ -15,7 +15,11 @@ export { Faction, TRIM_SHEET } from '@echoes/shared';
 export { PALETTES } from '../../packages/frontend/src/game/palette.ts';
 export { inkLamp } from '../../packages/frontend/src/game/lampInk.ts';
 export { keepGlowOutsideToneMapping } from '../../packages/frontend/src/game/modelLighting.ts';
-export { LampHaloPass, markLamp } from '../../packages/frontend/src/game/lampHaloPass.ts';
+export {
+  LAMP_ORDER,
+  LampHaloPass,
+  markLamp,
+} from '../../packages/frontend/src/game/lampHaloPass.ts';
 export { gatherHaloSplats } from '../../packages/frontend/src/game/haloSource.ts';
 export { LAMP_HALO } from '../../packages/frontend/src/game/lampHalo.ts';
 export {

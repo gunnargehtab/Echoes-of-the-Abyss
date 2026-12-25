@@ -265,8 +265,8 @@ class Batch {
       // none, so every part of it stays where it was.
       const world = !lit && materials.every((m) => this.template.world.has(m));
       layer(mesh, world && this.worldPass);
-      // An opaque lamp draws after everything that could hide it. A part is all
-      // lamp or all cladding, since a glTF primitive has one material. A
+      // An opaque lamp draws after everything opaque that could hide it. A part
+      // is all lamp or all cladding, since a glTF primitive has one material. A
       // blended lamp, a spore haze or a heat shimmer, already draws after
       // everything opaque, and keeps its place among the blended.
       if (lit && !materials.some((m) => m.transparent)) mesh.renderOrder = LAMP_ORDER;
