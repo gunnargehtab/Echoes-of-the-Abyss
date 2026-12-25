@@ -113,7 +113,8 @@ The last four stand on ground, a cap or a mount of their own that stays indigo.
 ## On the GTX 1070
 
 Taken 25 December 2026 in Edge: `main` just before the step, `a26395ea8`, against the build, `55acd6ee8`,
-which `main` holds since `852ba39d7`. [run.sh](../run.sh) takes every drive below.
+which `main` holds since `852ba39d7`. [run.sh](../run.sh) takes every drive below but the
+Spire's, which is [spire.mjs](gpu/spire.mjs).
 
 ![The Bastion and the Foundry at the target's camera: the target above, the built yards on the GPU below](gpu/target-beside-built.jpg)
 
@@ -128,6 +129,7 @@ which `main` holds since `852ba39d7`. [run.sh](../run.sh) takes every drive belo
 | [`gpu/yards-low.jpg`](gpu/yards-low.jpg) | All eight at Low from 50 degrees |
 | [`gpu/yards-low-side.jpg`](gpu/yards-low-side.jpg) | The same from 18 degrees |
 | [`gpu/spire.jpg`](gpu/spire.jpg) | The Sounding Spire: High above, Low below |
+| [`gpu/spire-play.jpg`](gpu/spire-play.jpg) | The same among the yards at Low, from Home, Close and Survey |
 | [`gpu/lamps-out.jpg`](gpu/lamps-out.jpg) | Every lamp out: the Bastion, the Foundry, the Vent Tap and the Slipway, each at its own brightest view, before above built. The built Vent Tap has no pixel over the line, so its first view stands there |
 | [`gpu/palettes.jpg`](gpu/palettes.jpg) | The base in deuteranopia, protanopia and tritanopia |
 | [`gpu/swing.mp4`](gpu/swing.mp4) | A clip: the camera past the Bastion and the Foundry, before above built, 240 stills at 60 a second |
@@ -141,7 +143,8 @@ which `main` holds since `852ba39d7`. [run.sh](../run.sh) takes every drive belo
 - **It belongs with its ships.** The mean colours of the two yards and of the three ships at rest beside
   the Bastion stand 10.1 apart in CIE Lab at High, for 12.6 before, and 5.1 at Low, for 7.1. The step's
   6.7 and 3.7 were read over six ships, and three stood elsewhere in this run.
-- **The Sounding Spire at Low** is found by its crystal, as bright as it was. Its two blades
+- **The Sounding Spire is as easy to find at Low** from Home, Close and Survey: what shows there is its
+  crystal, as bright as it was, inside its ring. Its two blades
   were a faint navy on the water and are near black now. From low its base loses its shine.
 - **The palettes hold.** The lower band on the Bastion's plinth reads in all three: a strong blue in the
   two red-green ones, and in tritanopia a dark blue on slate, the faintest of the three.
