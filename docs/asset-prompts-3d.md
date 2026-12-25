@@ -1090,7 +1090,7 @@ The hulls and the eight structures share their lamps, so one set of glass serves
 
 *The owner took the lit glass at 0.9, for 0.4 and the works' 0.3, on 24 December 2026, from a trial in
 software ([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329);
-[step 5](screenshots/issue-2248/step-5/README.md)). Its run on the named GPU is owed.*
+[step 5](screenshots/issue-2248/step-5/README.md)), and the built models match it on the named GPU.*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
