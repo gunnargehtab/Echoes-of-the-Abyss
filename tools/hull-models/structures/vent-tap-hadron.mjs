@@ -80,9 +80,9 @@ const DRAWN = 133.4508;
 // in metres. Asserted after the fit, since the fit is what sets the scale.
 const cut = hadron.cut(L / DRAWN);
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const seam = hadron.ink.crystalSeam();
 const node = hadron.ink.resonanceNode();
 

@@ -55,7 +55,7 @@ export const yardsOf = (navy) => {
   };
 };
 
-/** Opens a match as `navy` at `quality` and hands back what a driver asks of it. */
+/** Opens a match as `navy` at `quality`, in the `PALETTE` named, and hands back what a driver asks of it. */
 export async function open(navy, { quality = 'high', search = '', viewport }) {
   if (!NAVY[navy]) throw new Error(`no navy ${navy}: ${Object.keys(NAVY).join(' or ')}`);
   const browser = await playwright.chromium.launch({
@@ -68,12 +68,12 @@ export async function open(navy, { quality = 'high', search = '', viewport }) {
     reducedMotion: 'reduce',
   });
   await context.addInitScript(
-    (graphicsQuality) =>
+    ([graphicsQuality, palette]) =>
       window.localStorage.setItem(
         'echoes.settings',
-        JSON.stringify({ version: 1, graphicsQuality, graphicsQualityChosen: true })
+        JSON.stringify({ version: 1, graphicsQuality, graphicsQualityChosen: true, palette })
       ),
-    quality
+    [quality, process.env.PALETTE ?? 'standard']
   );
   const page = await context.newPage();
   page.setDefaultTimeout(240000);

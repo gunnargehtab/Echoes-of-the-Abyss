@@ -17,10 +17,11 @@
  * the client's own `bakeTransform`, which keeps a mirrored part's faces
  * towards the eye (#1812). Each part keeps its name for a `--view` to frame.
  *
- * Two things follow the client besides. A surface whose pattern drew a second
- * image for a face that looks abeam has it loaded beside the first (#1844). And
- * a material its navy gives a ground edge has each part carry its own creases,
- * by the client's `groundEdges`, whether or not it wears a surface (#2255).
+ * Three things follow the client besides. A surface whose pattern drew a second
+ * image for a face that looks abeam has it loaded beside the first (#1844). A
+ * material its navy gives a ground edge has each part carry its own creases,
+ * by the client's `groundEdges`, whether or not it wears a surface (#2255). And
+ * a yard its navy names lays both larger than a ship does (#2258).
  */
 import {
   LinearFilter,
@@ -35,6 +36,7 @@ import { installNavySurface } from '../../packages/frontend/src/game/navySurface
 import {
   NAVY_EDGES,
   NAVY_SURFACE_SCALES,
+  NAVY_YARD_SIZES,
 } from '../../packages/frontend/src/game/navySurfaces.generated.ts';
 
 /**
@@ -42,11 +44,13 @@ import {
  * on each cladding material it has one drawn for, `urlOf(name)` saying where
  * the driver serves the image, and its ground edges on each it has one for.
  * `root` is at its final yaw and has not been scaled, so a unit of its frame
- * is a metre, as an approved file's is.
+ * is a metre, as an approved file's is. `slug` is the model's file without its
+ * extension, which says at what size it lays both.
  */
-export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}) {
+export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1, slug = '' } = {}) {
   const scales = NAVY_SURFACE_SCALES[navy];
   if (scales === undefined) throw new Error(`no navy named ${navy} has a surface drawn`);
+  const size = NAVY_YARD_SIZES[slug] ?? 1;
   root.updateMatrixWorld(true);
   const meshes = [];
   root.traverse((o) => {
@@ -86,9 +90,10 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
   const worn = [];
   const missing = [];
   for (const material of materials) {
-    const scale = scales[material.name];
+    const drawn = scales[material.name];
     // A material that brings a normal map of its own keeps it, as in the game.
-    if (scale === undefined || !material.isMeshStandardMaterial || material.normalMap) continue;
+    if (drawn === undefined || !material.isMeshStandardMaterial || material.normalMap) continue;
+    const scale = { ...drawn, tileM: drawn.tileM * size };
     // Two finishes may share one image (navySurfaces.ts), so its name is the scale's to give.
     const name = `${navy}-${scale.image ?? material.name}`;
     const texture = await load(name);
@@ -102,9 +107,11 @@ export async function wearNavySurface(root, navy, urlOf, { anisotropy = 1 } = {}
   }
   const edged = [];
   for (const material of materials) {
-    const edge = NAVY_EDGES[navy]?.[material.name];
+    const line = NAVY_EDGES[navy]?.[material.name];
+    if (line === undefined) continue;
+    const edge = { ...line, halfM: line.halfM * size };
     // After the surface, as the client installs them, so the two chain alike.
-    if (edge === undefined || !installGroundEdge(material, edge, 1)) continue;
+    if (!installGroundEdge(material, edge, 1)) continue;
     edged.push(material.name);
     for (const mesh of flat)
       if (mesh.material === material) mesh.geometry = groundEdges(mesh.geometry, edge);

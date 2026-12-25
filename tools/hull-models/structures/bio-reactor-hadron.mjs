@@ -20,10 +20,10 @@
  * the Order's ink: shadow indigo for the holdfast, the kerb and the collars,
  * pale alloy for the slab and the booms, crystal seam for the run lights,
  * and the rake tines in resonance crystal, which is the one navy whose
- * cutters are not metal. What is the Order's is the vessel: a plinth, a dome,
- * three alloy arches across it, two collars and the crystal core standing
- * out of its crown, with a faceted conduit running out to a six-sided
- * cistern, from `factions/hadron.mjs`.
+ * cutters are not metal. What is the Order's is the vessel: an alloy plinth
+ * and dome, three indigo arches across it, two indigo collars and the crystal
+ * core standing out of its crown, with a faceted conduit running out to a
+ * six-sided cistern, from `factions/hadron.mjs`.
  *
  * WHAT IS LIT, AND WHY SO LITTLE. The block's resting band is "the slab's
  * run lights and one mark on the vessel's crown", so those seven parts are
@@ -79,11 +79,11 @@ const ARMS = { count: 3, phase: -Math.PI / 2 };
 const OUTFLOW = -Math.PI / 6;
 const deg = (d) => (d * Math.PI) / 180;
 
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.paleAlloy();
-const crystal = hadron.ink.resonanceCrystal();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
+const crystal = hadron.ink.satinCrystal();
 const lampM = hadron.ink.crystalSeam();
-const unlit = hadron.ink.crystalSeamUnlit();
+const unlit = hadron.ink.satinSeam();
 
 const root = new THREE.Group();
 root.name = 'bio_reactor_hadron';

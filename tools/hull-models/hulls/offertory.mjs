@@ -185,10 +185,9 @@ const table = hadron.ink.satinTable();
 const seam = hadron.ink.crystalSeam();
 const unlit = hadron.ink.satinSeam();
 const node = hadron.ink.resonanceNode();
-// The cradle floor: the navy's dark steel, matte as the hulls wear it (Block
-// 2b's registry, the structures' `dark_steel` by its hex), the darkest cladding
-// on the hull under a pale-alloy deck, so an empty cradle reads as a void from
-// straight above.
+// The cradle floor: the navy's dark steel (Block 2b's registry), the darkest
+// cladding on the hull under a pale-alloy deck, so an empty cradle reads as a
+// void from straight above.
 const floor = hadron.ink.satinSteel();
 
 const root = new THREE.Group();

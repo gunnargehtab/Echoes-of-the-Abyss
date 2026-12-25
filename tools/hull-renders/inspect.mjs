@@ -150,6 +150,8 @@ if (surfaceNavy !== null)
     label: `${slug}, wearing the ${surfaceNavy} surfaces`,
     file,
     surface: surfaceNavy,
+    // A yard may lay them larger than a ship does, by its file's name (#2258).
+    slug,
   });
 // `--with a,b` adds other models as further columns, for a family read.
 for (const other of (flag('--with', '') || '').split(',').filter(Boolean)) {
@@ -287,6 +289,7 @@ try {
         id: m.id,
         url: `/model/${m.id}.glb`,
         surface: m.surface ?? null,
+        slug: m.slug ?? '',
       })),
     }
   );

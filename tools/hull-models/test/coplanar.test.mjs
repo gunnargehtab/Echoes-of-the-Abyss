@@ -123,10 +123,11 @@ test('a rebate steps the plate in under its strip and nowhere else', () => {
   );
 });
 
+const STRUCTURES =
+  /^(bastion|bio-reactor|foundry|refinery|sentinel-turret|slipway|sounding-spire|vent-tap)-/;
+
 test("no Knights hull has two finishes in one plane, and one lamp's foot aside", () => {
-  const structures =
-    /^(bastion|bio-reactor|foundry|refinery|sentinel-turret|slipway|sounding-spire|vent-tap)-/;
-  const hulls = readdirSync(MODELS).filter((f) => f.endsWith('-hadron.glb') && !structures.test(f));
+  const hulls = readdirSync(MODELS).filter((f) => f.endsWith('-hadron.glb') && !STRUCTURES.test(f));
   assert.equal(hulls.length, 20);
   const shared = hulls.flatMap((file) =>
     sharedFaces(readGlb(join(MODELS, file)).parts).map(({ a, b, m2 }) => ({ file, a, b, m2 }))
@@ -137,6 +138,18 @@ test("no Knights hull has two finishes in one plane, and one lamp's foot aside",
     ['abyssal-submersible-hadron.glb core_seam core_ridge']
   );
   assert.ok(shared[0].m2 < 0.01, `${shared[0].m2}`);
+});
+
+test('no Knights yard shows two finishes in one plane (#2258)', () => {
+  // What two of them share is under a plinth's foot, on the seabed, or inside the crusher.
+  const files = readdirSync(MODELS).filter((f) => f.endsWith('-hadron.glb') && STRUCTURES.test(f));
+  assert.equal(files.length, 8);
+  const seen = files.flatMap((file) =>
+    sharedFaces(readGlb(join(MODELS, file)).parts)
+      .filter((pair) => pair.seen > 0)
+      .map((pair) => `${file} ${pair.a} ${pair.b} ${pair.seen.toFixed(2)} m²`)
+  );
+  assert.deepEqual(seen, []);
 });
 
 test('a shared plane is in sight only from over the model, and only where nothing covers it', () => {

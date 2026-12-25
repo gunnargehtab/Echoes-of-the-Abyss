@@ -152,15 +152,14 @@ const DRAWN = 9.66856606468874;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN);
 
-const steel = hadron.ink.darkSteel();
-// At the hulls' metalness of 0.35 since #888; the export had the turret's 0.25.
-const shadow = hadron.ink.shadowIndigo();
-const alloy = hadron.ink.alloyWhite();
+const steel = hadron.ink.satinSteel();
+const shadow = hadron.ink.satinIndigo();
+const alloy = hadron.ink.satinAlloy();
 // The two strengths are the approved export's own floats (#639 review, N1).
 // The lit crystal is `resonance_crystal_dim`, the turret's fixture, since
 // #888: the approved export lit it under the cladding's name
 // `resonance_crystal`, over #2A1650 at metalness 0.1, and a name that is a
-// cladding on the hulls and a lamp here is two names. The emissive did not
+// cladding on one model and a lamp here is two names. The emissive did not
 // move, so the strength is the file's.
 const crystal = hadron.ink.resonanceCrystalDim(2.1000000006830546);
 const glow = hadron.ink.crystalGlow(3.000000001062529);
@@ -179,9 +178,10 @@ root.name = 'sounding_spire';
 // was. At an eighth a twelve-gon does not mirror — the two are the navy's
 // exceptions with the turret's frustum, the owner's call (hadron.mjs
 // `emplacement`, `plinth`). The cap takes the plinth's turn so its corners
-// stand over the plinth's.
+// stand over the plinth's. The plinth is alloy under an indigo cap since
+// #2258 (hadron.mjs `ink`); the file had it in steel.
 const TURNED = { yaw: Math.PI / 8, cut };
-hadron.plinth(root, 'plinth', steel, { rTop: 3.1, r: 3.7, h: 1, y: 0.5, ...TURNED });
+hadron.plinth(root, 'plinth', alloy, { rTop: 3.1, r: 3.7, h: 1, y: 0.5, ...TURNED });
 hadron.plinth(root, 'plinth_cap', shadow, { rTop: 2.5, r: 3.15, h: 0.7, y: 1.35, ...TURNED });
 
 // Four legs on the diagonals, a claw on the end of each.

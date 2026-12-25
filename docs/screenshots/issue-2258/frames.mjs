@@ -13,7 +13,8 @@
  * | eight  | yards  | Each of the eight yards from 50 degrees, one a frame |
  * | side   | yards  | The same eight from 18 degrees |
  *
- * `QUALITY=low` draws at Low. Start the servers again between two runs, so each gets a match of its own.
+ * `QUALITY=low` draws at Low, and `PALETTE` names a colour-vision palette (deuteranopia, protanopia or
+ * tritanopia). Start the servers again between two runs, so each gets a match of its own.
  */
 import { mkdirSync } from 'node:fs';
 import { open, yardsOf } from './match.mjs';
@@ -25,6 +26,7 @@ if (!OUT || sets.some((set) => !SETS.includes(set)))
   throw new Error(`usage: frames.mjs <knights|directorate> <${SETS.join('|')}>[,...] <out-dir>`);
 mkdirSync(OUT, { recursive: true });
 const quality = process.env.QUALITY ?? 'high';
+const look = process.env.PALETTE ? `${quality}-${process.env.PALETTE}` : quality;
 const LARGE = { width: 1920, height: 1080 };
 const SMALL = { width: 960, height: 540 };
 const wide = sets.some((set) => set === 'eight' || set === 'side');
@@ -33,7 +35,7 @@ const match = await open(navy, {
   viewport: sets[0] === 'near' || sets[0] === 'play' ? LARGE : SMALL,
 });
 const { page, aim, settled, shoot, showHud } = match;
-const name = (what) => `${OUT}/${navy}-${quality}-${what}.png`;
+const name = (what) => `${OUT}/${navy}-${look}-${what}.png`;
 await match.models(wide ? 8 : 2);
 // A ship decodes once it is near enough to draw, so the whole base is looked at first.
 await aim(...(wide ? [1400, 2400, 9000] : [1425, 1290, 6000]), 0, 55, null);

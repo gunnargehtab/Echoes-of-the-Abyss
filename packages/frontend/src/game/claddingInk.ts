@@ -98,7 +98,8 @@ export const GREY_TO = 0.4;
  * was authored at, so alloy authored at 0.815 drew as bright as the
  * Directorate's red authored at 0.051: mid-grey steel, where the brief has it
  * pale. The owner picked 1.5 on 15 December 2026, on software frames, beside
- * 1 and 2.
+ * 1 and 2. No cladding is pale and polished since the Knights' yards took their
+ * ships' finish (#2258), so what is left on it is a lamp's base, the Veil's haze.
  */
 export const PALE_LIFT = 1.5;
 
