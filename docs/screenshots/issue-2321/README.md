@@ -12,7 +12,7 @@ holds every entity at SIG 80 or over, which is what a Knights' Bastion strikes a
 
 ## Before and after, at Low
 
-`main` at `7ee2046a9` is on the left and the fix on the right, at one camera.
+`main` at `7ee2046a9` is on the left and the fix on the right, with one camera and the same models.
 
 ![The crown of a Bastion twice: on the left the struts before its crystal are black, on the right they glow](bastion.jpg)
 
