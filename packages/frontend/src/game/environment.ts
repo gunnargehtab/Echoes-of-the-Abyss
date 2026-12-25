@@ -36,6 +36,7 @@ import {
 } from '@echoes/shared';
 import type { LandmarkState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
 import { authoredFloorAtM } from './authoredFloor.ts';
+import { leavings } from './leavings.ts';
 import type { WorldLook } from './tutorialLook.ts';
 
 /**
@@ -104,6 +105,13 @@ export interface PropSpec {
    * silt detail is (seabedDetail.ts), with the scour the bake gives it.
    */
   buryFraction?: number;
+  /**
+   * Lies along the ground rather than standing on it: its plan, X by Z metres,
+   * which the layer tilts to the slope the drawn seabed has under it. For what
+   * is long or flat enough to show air under one end (#2371). Absent for
+   * everything that stands plumb.
+   */
+  lies?: readonly [number, number];
   /**
    * Breathes steam from its mouth: docs/environments.md §1's Thermal Vein
    * plumes, drawn by ventPlume.ts in the vent world-light family. Absent on
@@ -406,6 +414,31 @@ export const ENVIRONMENT_PROPS: readonly PropSpec[] = [
     ...(slug === 'env-comb-jelly' ? { glint: 'comb' as const } : {}),
     ...(slug === 'env-rim-manta' ? { wing: true as const } : {}),
   })),
+  // What people left (#2371): stood by leavings.ts, a story to a quarter of the
+  // chart, and never by the scatter. Last, since a spec's place in this list is
+  // in the scatter's hash.
+  ...(
+    [
+      ['env-wreck-hauler', 80, 1398, [80, 37]],
+      ['env-dead-pipeline', 70, 660, [70, 17]],
+      ['env-mining-rig', 36, 900, [35, 36]],
+      ['env-chitin-growth', 22, 663, [22, 22]],
+      ['env-crystal-shrine', 24, 470, [24, 24]],
+    ] as const
+  ).map(([slug, footprintM, triBudget, lies]): PropSpec => ({
+    slug,
+    footprintM,
+    triBudget,
+    density: 0,
+    stands: [],
+    nearRock: 'any',
+    maxSlopeM: 0,
+    excludeRoofed: true,
+    scaleJitter: [1, 1],
+    worldLight: slug === 'env-crystal-shrine' ? 'crystal' : 'none',
+    swayM: 0,
+    lies,
+  })),
 ];
 
 /** Gate-6 reservation, both halves (docs/graphics-standards.md): instancing
@@ -595,7 +628,31 @@ export function placeAll(
     if (!spend(placement, spec)) return { placements, landmarks: admitted };
   }
   const openKelp = beds.length > 0 ? 'thinned' : 'whole';
-  for (const { placement, spec } of scatterProps(terrain, specs, look, openKelp)) {
+  const scattered = [...scatterProps(terrain, specs, look, openKelp)];
+  // What people left: the first of each story here, and the other quarters'
+  // at High, below. Sorrowgate's look keeps the dressing it was accepted in.
+  const stories =
+    look !== 'standard'
+      ? []
+      : leavings(
+          {
+            terrain,
+            fields,
+            beds,
+            always: scattered,
+            standing:
+              openKelp === 'whole' ? scattered : [...scatterProps(terrain, specs, look, 'whole')],
+          },
+          specs
+        );
+  const leave = (placement: PropPlacement) => {
+    const spec = specs.find((candidate) => candidate.slug === placement.slug);
+    return spec !== undefined && spend(placement, spec);
+  };
+  if (!stories.flatMap((quarters) => quarters[0] ?? []).every(leave)) {
+    return { placements, landmarks: admitted };
+  }
+  for (const { placement, spec } of scattered) {
     // The scatter makes room (gate 1, rule 4): nothing on open ground whose
     // footprint meets the plan of the state drawn. A prop that stands on rock
     // is not on open ground, so a crag on the wall's top keeps its place
@@ -620,6 +677,7 @@ export function placeAll(
         placements.push(placement);
       }
     }
+    for (const quarters of stories) placements.push(...quarters.slice(1).flat());
   }
   return { placements, landmarks: admitted };
 }
@@ -1158,6 +1216,18 @@ function placeOf(col: number, row: number): { share: number; corner: [number, nu
 export const OPEN_KELP_SHARE = 0.3;
 
 /**
+ * TUNABLE — the share of its density the plainest stone of two grounds keeps in
+ * the standard look (#2371). What people left (leavings.ts) stands inside gate
+ * 6's reservation, which the tightest map was already at, so the vein's boulders
+ * pay for the rig and its pipe, and the trench's spires for the growths. Not on
+ * Sorrowgate, which stands neither.
+ */
+export const PLAIN_SHARE: Readonly<Record<string, number>> = {
+  'env-vent-basalt': 0.73,
+  'env-trench-spire': 0.83,
+};
+
+/**
  * What a scatter stands of the open kelp: all of it, `OPEN_KELP_SHARE` of it,
  * or, with nothing else, the plants that share left out.
  */
@@ -1232,7 +1302,9 @@ export function* scatterProps(
           s,
         ];
         const density =
-          spec.density * (lookDensity[terrain.biomes[index] as Biome] ?? 1) * (place?.share ?? 1);
+          spec.density *
+          (lookDensity[terrain.biomes[index] as Biome] ?? 1) *
+          (place === null ? 1 : place.share * (PLAIN_SHARE[spec.slug] ?? 1));
         const lot = propHash([...cell, 0x1b873593]);
         const countAt = (share: number) => {
           const whole = Math.floor(density * share);

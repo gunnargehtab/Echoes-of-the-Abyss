@@ -23,6 +23,7 @@ import {
   FIELD_PROP_SLUG,
   kelpBeds,
   placeProps,
+  propSpec,
   PROP_INSTANCE_CAP,
   PROP_TRI_RESERVATION,
 } from '../../frontend/src/game/environment.ts';
@@ -197,6 +198,35 @@ describe('environment prop budget over the shipped maps', () => {
       }
       assert.ok(under <= 4, `${under} props stand under the ten seats' twenty buildings`);
     }
+  });
+
+  it('leaves nothing of people’s within 330 m of a seat’s buildings, on any map (#2371)', () => {
+    // A wreck under a Foundry is no story. The client is never told where the
+    // other seats are, so the layout is picked for it (leavings.ts `SALT`).
+    let stood = 0;
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const left = placeProps(
+        terrainFor(map).serialize(),
+        ENVIRONMENT_PROPS,
+        map.id === 'sorrowgate' ? 'sorrowgate' : 'standard',
+        fieldsOf(map),
+        [],
+        { beds: bedsOf(map), high: true }
+      ).filter((p) => propSpec(p.slug)?.lies !== undefined);
+      stood += left.length;
+      for (const spawn of map.spawns) {
+        for (const [x, y] of [
+          [spawn.x, spawn.y],
+          [spawn.x + spawn.foundryOffsetX, spawn.y + spawn.foundryOffsetY],
+        ]) {
+          for (const p of left) {
+            const off = Math.hypot(p.xM - x!, p.yM - y!);
+            assert.ok(off >= 330, `${map.id}: ${p.slug} lies ${off.toFixed(0)} m off a building`);
+          }
+        }
+      }
+    }
+    assert.ok(stood > 100, `${stood} pieces stand over every map`);
   });
 
   it('dresses every skirmish map with something', () => {

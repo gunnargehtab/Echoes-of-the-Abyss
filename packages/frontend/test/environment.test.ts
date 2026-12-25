@@ -220,12 +220,21 @@ describe('prop placement', () => {
   });
 
   it('holds every registry row to the documented contracts', () => {
-    // The two rows Block 4's table lets over 800: the kelp stand, by the
-    // owner's decision on #1712, and the manta, one body near the eye that
-    // High alone stands (#1867).
+    // The rows Block 4's table lets over 800: the kelp stand, by the owner's
+    // decision on #1712, the manta, one body near the eye that High alone
+    // stands (#1867), and the wreck and the rig, one to a quarter of the
+    // chart (#2371).
     const TRI_ALLOWANCE: Record<string, number> = {
       'env-kelp-stand': 9000,
       'env-rim-manta': 4000,
+      'env-wreck-hauler': 2400,
+      'env-mining-rig': 2000,
+    };
+    // And over 60 m: the stand again, the wreck and the pipe.
+    const FOOTPRINT_ALLOWANCE: Record<string, number> = {
+      'env-kelp-stand': 120,
+      'env-wreck-hauler': 80,
+      'env-dead-pipeline': 70,
     };
     // Block 4's table is the source: env- slugs, ≤ 800 triangles, sane
     // density and jitter (the field-stood bed aside), and one row per slug. The GLBs themselves are
@@ -249,7 +258,7 @@ describe('prop placement', () => {
         assert.ok(spec.density > 0 && spec.density <= 3, `${spec.slug} density`);
       }
       assert.ok(
-        spec.footprintM > 0 && spec.footprintM <= (spec.slug === 'env-kelp-stand' ? 120 : 60),
+        spec.footprintM > 0 && spec.footprintM <= (FOOTPRINT_ALLOWANCE[spec.slug] ?? 60),
         `${spec.slug} footprint`
       );
       const [lo, hi] = spec.scaleJitter;
@@ -261,10 +270,11 @@ describe('prop placement', () => {
   });
 
   it('licenses light only where Block 4 does', () => {
-    // The table's Light column, transcribed: five lit rows, the coral growth
-    // in the kelp's family since #1532 and the nodule bed in the ore family
-    // the owner licensed on #1555, and everything else 'none' so intake
-    // fails a glowing rock.
+    // The table's Light column, transcribed: the coral growth in the kelp's
+    // family since #1532, the nodule bed in the ore family the owner licensed
+    // on #1555, and the Knights' shrine in the crystal's, whose stone it holds
+    // (#2371). Everything else is 'none', the dead works among them, so intake
+    // fails a glowing rock and a wreck with a lamp.
     const lit = Object.fromEntries(
       ENVIRONMENT_PROPS.filter((s) => s.worldLight !== 'none').map((s) => [s.slug, s.worldLight])
     );
@@ -275,6 +285,7 @@ describe('prop placement', () => {
       'env-resonance-crystal': 'crystal',
       'env-nodule-bed': 'ore',
       'env-kelp-stand': 'flora',
+      'env-crystal-shrine': 'crystal',
     });
   });
 });

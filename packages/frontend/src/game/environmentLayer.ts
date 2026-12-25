@@ -122,6 +122,9 @@ const TMP_QUAT = new Quaternion();
 const TMP_POS = new Vector3();
 const TMP_FACE = new Vector3();
 const TMP_SCALE = new Vector3();
+const LAY_X = new Vector3();
+const LAY_Y = new Vector3();
+const LAY_Z = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const TMP_COLOR = new Color();
 
@@ -149,6 +152,31 @@ function lampCount(state: LandmarkStateTemplate): number {
 }
 
 /** A model-space plan offset turned by a landmark's yaw, as the instance matrix turns it. */
+/**
+ * Turn `TMP_QUAT` and lower `TMP_POS` so a plan lies along the ground: to the
+ * slope between its ends and its sides, and down by the most that would leave
+ * air under any of them or its middle (#2371).
+ */
+function layDown(
+  { xM, yM, yawRad, scale }: PropPlacement,
+  [longM, acrossM]: readonly [number, number],
+  groundY: (xM: number, yM: number) => number
+): void {
+  const [cos, sin] = [Math.cos(yawRad), Math.sin(yawRad)];
+  const [a, b] = [(longM * scale) / 2, (acrossM * scale) / 2];
+  const east = groundY(xM + a * cos, yM - a * sin);
+  const west = groundY(xM - a * cos, yM + a * sin);
+  const south = groundY(xM + b * sin, yM + b * cos);
+  const north = groundY(xM - b * sin, yM - b * cos);
+  const [rise, lean] = [(east - west) / (2 * a), (south - north) / (2 * b)];
+  LAY_X.set(cos, rise, -sin).normalize();
+  LAY_Z.set(sin, lean, cos);
+  LAY_Y.crossVectors(LAY_Z, LAY_X).normalize();
+  LAY_Z.crossVectors(LAY_X, LAY_Y);
+  TMP_QUAT.setFromRotationMatrix(TMP_MATRIX.makeBasis(LAY_X, LAY_Y, LAY_Z));
+  TMP_POS.y = Math.min(groundY(xM, yM), (east + west) / 2, (south + north) / 2);
+}
+
 function turned(x: number, z: number, yawRad: number): [number, number] {
   const cos = Math.cos(yawRad);
   const sin = Math.sin(yawRad);
@@ -535,7 +563,7 @@ export class EnvironmentLayer {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
         list.forEach((placement, i) =>
-          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY))
+          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY, spec.lies))
         );
         mesh.instanceMatrix.needsUpdate = true;
         this.shaded.push({ mesh, list });
@@ -566,11 +594,15 @@ export class EnvironmentLayer {
     if (this.life && this.worldPass && standsFields) this.standLife(terrain, groundY, generation);
   }
 
-  /** Where a standing prop stands, in `TMP_MATRIX`: a bed's plant at its bed's height now. */
+  /**
+   * Where a standing prop stands, in `TMP_MATRIX`: a bed's plant at its bed's
+   * height now, and what lies along the ground (`PropSpec.lies`) turned to it.
+   */
   private standMatrix(
     placement: PropPlacement,
     sinkM: number,
-    groundY: (xM: number, yM: number) => number
+    groundY: (xM: number, yM: number) => number,
+    lies?: readonly [number, number]
   ): Matrix4 {
     TMP_POS.set(
       placement.xM,
@@ -578,6 +610,7 @@ export class EnvironmentLayer {
       placement.yM
     );
     TMP_QUAT.setFromAxisAngle(Y_AXIS, placement.yawRad);
+    if (lies !== undefined) layDown(placement, lies, groundY);
     TMP_SCALE.setScalar(placement.scale);
     if (placement.bed !== undefined) TMP_SCALE.y *= this.bedHeights[placement.bed] ?? 1;
     return TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE);

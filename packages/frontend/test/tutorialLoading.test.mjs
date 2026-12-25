@@ -447,6 +447,62 @@ describe('seated stones', () => {
   });
 });
 
+describe('what lies along the ground (#2371)', () => {
+  it('is laid to its slope, with no air under either end, where a boulder stands plumb', async () => {
+    controlLoads();
+    // Ground climbing a metre in eight to the east, and a hump under the middle
+    // of the second wreck: the first lies on a plane and the second bridges.
+    const hump = (x, z) => (Math.hypot(x - 1500, z - 500) < 6 ? 3 : 0);
+    const groundY = (x, z) => -400 + x / 8 + hump(x, z);
+    const at = (slug, xM, yawRad) => ({ slug, xM, yM: 500, yawRad, scale: 1, cellIndex: 0 });
+    const laid = [at('env-wreck-hauler', 500, 0.4), at('env-wreck-hauler', 1500, 0)];
+    const plumb = [at('env-open-boulder', 500, 0.4)];
+    const layer = new EnvironmentLayer();
+    try {
+      layer.rebuild({ ...terrain(), biomes: Array(64).fill(Biome.OpenWater) }, groundY, [
+        ...laid,
+        ...plumb,
+      ]);
+      await until(() => pending.length === 2);
+      pending.forEach((p) => p.resolve(source()));
+      await until(() => layer.stats().props === 3);
+      const matrices = layer.group.children
+        .filter((mesh) => mesh.isInstancedMesh)
+        .flatMap((mesh) =>
+          Array.from({ length: mesh.count }, (_, i) =>
+            Array.from(mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16))
+          )
+        );
+      const point = (m, x, z) => [
+        m[0] * x + m[8] * z + m[12],
+        m[1] * x + m[9] * z + m[13],
+        m[2] * x + m[10] * z + m[14],
+      ];
+      const on = (x) => matrices.filter((m) => Math.abs(m[12] - x) < 1e-3);
+      const first = on(500).find((m) => Math.abs(m[5] - 1) > 1e-4);
+      for (const [x, z] of [
+        [40, 0],
+        [-40, 0],
+        [0, 18],
+        [0, -18],
+      ]) {
+        const [px, py, pz] = point(first, x, z);
+        assert.ok(Math.abs(py - groundY(px, pz)) < 0.3, `${py - groundY(px, pz)} m of air`);
+      }
+      // Over the hump it lies by its ends, and sinks rather than floats.
+      const [second] = on(1500);
+      for (const x of [40, -40]) {
+        const [px, py, pz] = point(second, x, 0);
+        assert.ok(py - groundY(px, pz) < 1e-3, 'an end stands off the ground');
+      }
+      const plain = on(500).filter((m) => Math.abs(m[5] - 1) < 1e-6);
+      assert.ok(plain.length > 0, 'a boulder stands plumb, as it did');
+    } finally {
+      layer.destroy();
+    }
+  });
+});
+
 describe('vent steam (#1514)', () => {
   it('stands one column on each chimney that stands, at its mouth, and none on basalt', async () => {
     controlLoads();
@@ -459,7 +515,8 @@ describe('vent steam (#1514)', () => {
       layer.rebuild(vents, () => -200, all);
       assert.equal(layer.stats().ventPlumes, 0, 'a chimney still loading breathes nothing');
       assert.ok(!layer.group.children.includes(layer.plume.points));
-      await until(() => pending.length === 2);
+      // The rig and its pipe stand on a vein too (#2371): one load a slug.
+      await until(() => pending.length === new Set(all.map((p) => p.slug)).size);
       pending.forEach((p) => p.resolve(source()));
       await until(() => layer.stats().props === all.length);
       assert.equal(layer.stats().ventPlumes, chimneys.length);

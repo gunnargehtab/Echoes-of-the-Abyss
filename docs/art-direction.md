@@ -4279,7 +4279,9 @@ every map, picked so that each skirmish seat opens on some lit ground and its bu
 clear of the props
 ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Kelp gathers
 in the beds a map marks before it gathers anywhere else, since a bed is the kelp that
-drags, hides and pays ([systems-flora.md](systems-flora.md) §1). Sorrowgate is the
+drags, hides and pays ([systems-flora.md](systems-flora.md) §1). What people left stands
+beside a place's light, one of each story to a quarter of the chart
+([environments.md](environments.md) "Where they stand"). Sorrowgate is the
 exception and keeps an even scatter: its frames were accepted on it.
 
 A public landmark
