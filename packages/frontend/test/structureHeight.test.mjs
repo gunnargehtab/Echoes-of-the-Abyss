@@ -60,10 +60,11 @@ describe('structure heights', () => {
 });
 
 describe('a structure reaches the ground it stands on (#2356)', () => {
-  // `standingY` puts a model's own y 0 on the floor and never its lowest
-  // vertex, so that an anchor can sink. A model drawn clear of its y 0
-  // therefore hangs over the seabed by that much, and nothing else measures
-  // it: the Directorate's turret stood 3.06 m up, kept from its export. A
+  // `standingY` puts a model's own y 0 at its working depth, or on the seabed
+  // where that is higher, and never its lowest vertex, so that an anchor can
+  // sink. A model drawn clear of its y 0 hangs over such a seabed by that
+  // much, and no other test holds it (`contacts.mjs` prints it, advisory):
+  // the Directorate's turret stood 3.06 m up, a gap its export drew. A
   // millimetre is the float rounding of a part seated on y 0 exactly.
   const CLEAR_M = 0.001;
   for (const structure of kinds(StructureKind)) {

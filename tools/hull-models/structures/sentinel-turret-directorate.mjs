@@ -16,9 +16,10 @@
  *
  * A port of the approved export (docs/concept-art/models/sentinel-turret-
  * directorate.glb at 0522b01~1), part for part in its order, every number the
- * export's own, read off its nodes and its buffers (#639). Every part comes
- * from `factions/directorate.mjs`. Nothing here is a shape decision but one;
- * where the export is odd the script is odd with it: the counter-spike is
+ * export's own but the ground line, read off its nodes and its buffers
+ * (#639). Every part comes from `factions/directorate.mjs`. Nothing here is a
+ * shape decision but two, the flank marks and the ground line, each under
+ * its own heading below; where the export is odd the script is odd with it: the counter-spike is
  * grown after the stinger, the claws' points rise out and up from bases
  * near the mound, two of the three nav marks sit low on the flank rather
  * than on the crown, and the lamp burns at 0.905 of full strength. The
@@ -31,7 +32,7 @@
  * shells are darker than that red was, and the horn on its barbs, its tip and
  * its claws is what keeps them so (`ink.hornPale`).
  *
- * The one (#645, off #540 Phase 6): the two flank marks ride their scutes.
+ * The first (#645, off #540 Phase 6): the two flank marks ride their scutes.
  * The export put `nav_mark_0` at y 0.75 and `nav_mark_1` at 1.15, on the
  * mound's flank under the plates it then laid over that flank — scute 0
  * stands 0.71 to 1.39 over the first mark's column, scute 3 1.28 to 1.75
@@ -42,21 +43,29 @@
  * navy's lie flat on a carapace; both still sit low on the flank, and
  * nothing moves in plan. The marks are placed in the root frame, not the
  * scutes', so a scute that moves re-buries its mark — and the audit names
- * it on the next build, which is the guard. `node tools/hull-models/diff.mjs
- * sentinel-turret-directorate HEAD` lists those two and nothing else.
+ * it on the next build, which is the guard. At #645 `node tools/hull-models/
+ * diff.mjs sentinel-turret-directorate HEAD` listed those two and nothing
+ * else.
+ *
+ * The second (#2356, the owner's choice of that issue's three options): the
+ * ground line. The export's y = 0 lay under every part, and as built here
+ * the claws' bases stood 3.41 to 4.07 m over it and the ammo pod 3.06. The
+ * conn view stands a structure's y 0 at its working depth, or on the seabed
+ * where that is higher (rosterModels.ts `standingY`), so on a floor at 600 m
+ * or shallower the turret hung clear of the seabed by that much. `DATUM`
+ * lifts the ground line 0.271 of a unit, 4.08 m, to where the last claw's
+ * base meets it: the other four bed 0.40 to 0.67 m and the pod 1.02, and no
+ * part moves against another (`diff.mjs` reads a whole-hull shift and an
+ * unchanged shape). The mound's rim still stands 5.47 m clear, cut off short
+ * of the ground as it was drawn.
  *
  * THE FRAME is the one every turret here shares, and the one the Light Scouts
  * state for the shared kinds (hulls/light-scout-pelagia.mjs): the export is
  * drawn along Z, 7.83 units long for a 120 m footprint, ground at y = 0; it
  * is built here metre-true at 120 m along +X, centred on its length — which
- * is where the bake and the runtime put a Z-long file anyway. The ground is
- * the one thing not the export's (#2356): its y = 0 lay under every part, the
- * claws' bases 3.41 to 4.07 m over it and the pod 3.06, and the conn view
- * stands a structure's y 0 on the floor, so the turret hung clear of the
- * seabed by that much. `DATUM` lifts the ground line 0.271 of a unit, 4.08 m,
- * to where the last claw's base meets it: the other four bed 0.40 to 0.67 m
- * and the pod 1.02, and no part moves against another (`diff.mjs` reads a
- * whole-hull shift and an unchanged shape). Every placement goes through kit.mjs `drawn`; the export's two
+ * is where the bake and the runtime put a Z-long file anyway — and the
+ * ground line lifted by `DATUM` (the second decision, above). Every placement
+ * goes through kit.mjs `drawn`; the export's two
  * frames — `turret_head`, trained 0.3 rad off the mound, and `barrel_group`,
  * yawed 0.35 and pitched 0.9 off the head — through kit.mjs `group`; the one
  * scale and shift through `metreTrue`. `DRAWN` is the export's length as
@@ -103,10 +112,11 @@ import * as directorate from '../factions/directorate.mjs';
 
 const L = 120;
 const DRAWN = 7.9707;
-// The export's ground line stood under everything it drew: the lowest claw
-// base 0.2265 over it, the highest 0.2703, the pod 0.203. The conn view puts
-// this y on the floor (rosterModels.ts `standingY`), so the datum is the
-// height at which the last claw meets it and the other four bed (#2356).
+// The export's ground line stood under everything drawn: as built here the
+// lowest claw base 0.2265 over it, the highest 0.2703, the pod 0.203. The
+// conn view puts this y at the working depth, or on the seabed where that is
+// higher (rosterModels.ts `standingY`), so the datum is the height at which
+// the last claw meets it and the other four bed (#2356).
 const DATUM = 0.271;
 // The navy's facet rule at this file's scale (directorate.mjs `cut`, #919).
 const cut = directorate.cut(L / DRAWN);
