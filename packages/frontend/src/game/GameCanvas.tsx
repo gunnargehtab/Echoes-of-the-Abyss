@@ -1060,6 +1060,12 @@ export function GameCanvas({
    * caption at the foot (§7.6 steps 3 and the failure that interrupts them).
    */
   const held = travelled && (status === 'connecting' || joinFailed !== null);
+  /**
+   * Nobody in the water yet: a room not joined, or one whose match has not
+   * begun. The HUD has no figure to give then (docs/ui-ux.md §2), so what
+   * stands behind the wait, the refusal or the ready room is the water alone.
+   */
+  const ashore = status === 'connecting' || joinFailed !== null || phase === MatchPhase.Lobby;
   const live = status === 'connected';
   /** This seat's own readiness — what "Again" and "Rematch" toggle. */
   const selfReady = lobby?.players.find((player) => player.sessionId === sessionId)?.ready ?? false;
@@ -1081,13 +1087,9 @@ export function GameCanvas({
     <div
       // A travelled entry waiting on its room shows the held world and
       // nothing of the HUD, which attaches with the first state (§7.6 step 3).
-      // The ready room shows the water it opens on, and nothing of it either.
+      // Any other shows the water it opens on, and nothing of the HUD either.
       className={
-        held
-          ? 'game-root game-root-held'
-          : live && phase === MatchPhase.Lobby && missionId === undefined
-            ? 'game-root game-root-lobby'
-            : 'game-root'
+        held ? 'game-root game-root-held' : ashore ? 'game-root game-root-ashore' : 'game-root'
       }
       style={cssVariables(uiScale, palette, commandsX)}
     >
@@ -1099,8 +1101,9 @@ export function GameCanvas({
         <div
           ref={underRef}
           className="game-under"
-          // The match's panels wear the seat's navy (§12.5). The lobby, the menu
-          // and a result are the shell's and name no panel App.css dresses.
+          // The match's panels and its results wear the seat's navy (§12.5). The
+          // ready room names the port's over it, and the esc menu stands outside
+          // this wrapper and names its own.
           data-dress={seatFaction === null ? undefined : FACTION_DRESS[seatFaction]}
         >
           {/* The world, then the glass: the conn view renders the water and the

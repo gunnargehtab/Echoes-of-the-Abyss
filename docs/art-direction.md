@@ -4437,10 +4437,10 @@ of every chrome colour in the frontend.
 
 ### Style
 
-- Transparent glass panels. In the port and the lobby a panel is plate VI's card. In a
-  match it is liquid glass tinted for its navy: a lens that magnifies the water behind it
-  and bends it across a clear rim, over a field frosted 0.6 to 1.5 px and veiled at 18 %
-  ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
+- Transparent glass panels. A panel is liquid glass, on the HUD and in every menu: a lens
+  that magnifies the water behind it and bends it across a clear rim, over a field frosted
+  0.6 to 1.5 px and veiled at 18 %. A match's is tinted for its navy, and the port's for
+  none ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
 - Soft blue holographic overlays
 - Pressure gauge motifs
 - Sonar-inspired minimap

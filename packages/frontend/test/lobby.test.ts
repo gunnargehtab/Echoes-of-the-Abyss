@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import { createElement } from 'react';
 import { AiDifficulty, Faction, type LobbyPlayerView } from '@echoes/shared';
 import './support/headless.ts';
-import { render, type Rendered } from './support/screen.ts';
+import { click, render, type Rendered } from './support/screen.ts';
 import { Lobby } from '../src/game/Lobby.tsx';
 
 function seat(over: Partial<LobbyPlayerView> = {}): LobbyPlayerView {
@@ -38,13 +38,14 @@ interface Calls {
   ready: boolean[];
   addedAi: AiDifficulty[];
   difficulty: Array<[string, AiDifficulty]>;
+  menus: number;
 }
 
 async function lobby(
   players: LobbyPlayerView[],
   over: { sessionId?: string | null; canAddAi?: boolean } = {}
 ): Promise<{ view: Rendered; calls: Calls }> {
-  const calls: Calls = { chosen: [], ready: [], addedAi: [], difficulty: [] };
+  const calls: Calls = { chosen: [], ready: [], addedAi: [], difficulty: [], menus: 0 };
   const view = await render(
     createElement(Lobby, {
       mapName: 'Smoke Basin',
@@ -57,6 +58,7 @@ async function lobby(
       onAddAi: (difficulty) => calls.addedAi.push(difficulty),
       onRemoveAi: () => {},
       onAiDifficulty: (sessionId, difficulty) => calls.difficulty.push([sessionId, difficulty]),
+      onMenu: () => calls.menus++,
     })
   );
   return { view, calls };
@@ -259,6 +261,19 @@ describe('the ready room: the opponent a newcomer meets', () => {
         [['ai-2', AiDifficulty.Recruit]],
         'pressing the other changes it; pressing the current one sends nothing'
       );
+    } finally {
+      await view.unmount();
+    }
+  });
+});
+
+describe('the ready room: the way out of it', () => {
+  it('has a Menu key of its own, since the console’s stands behind it (§9.5)', async () => {
+    const { view, calls } = await lobby([seat()]);
+    try {
+      await click(view, 'Menu');
+      assert.equal(calls.menus, 1);
+      assert.deepEqual(calls.ready, [], 'and it readies nobody');
     } finally {
       await view.unmount();
     }

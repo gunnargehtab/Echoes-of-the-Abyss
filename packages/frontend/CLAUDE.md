@@ -121,14 +121,21 @@ feature.
 
 ## The HUD wears its navy
 
-In a match the HUD is one glass tinted for the seat's navy (`docs/ui-ux.md` §12.5, #2182),
-and the port wears the plate VI card. `hudDress.ts` holds the tokens, inks and faces,
+In a match the HUD is one glass tinted for the seat's navy (`docs/ui-ux.md` §12.5, #2182).
+Every menu is the same glass: the seat's over a match, and `PORT_DRESS`, no navy's, in the port
+and the ready room (`DressContext`). `hudDress.ts` holds the tokens, inks and faces,
 `glassLayer.ts` lays each pane under the HUD's canvas (a DOM panel carries its own,
 `GlassBacking.tsx`), `hudDressKit.ts` draws what stands on the glass, and `App.css` dresses
 the DOM panels from `data-dress`.
 A chrome draw names a role (`CHROME.text`, `this.kit.panel`) and never a material or a
 `UI` chrome ink. An information ink stays `UI`'s: a dress owns no SIG band, tier or threat.
 A recipe draws inside the box it is handed, which `hudDress.test.ts` measures.
+
+A menu's panel is `MenuPanel.tsx`, and a dialog over a match puts the HUD away under its outline
+(`standOver.ts`). **Nothing from a pane out to the page may make a stacking context**, a `z-index`,
+a transform or an opacity among them: the field's cap is a blend, and Chromium hands a pane inside
+one an empty backdrop, so the glass goes flat and says nothing. `menuGlass.test.ts` reads
+`App.css` for it.
 
 ## Words on screen
 

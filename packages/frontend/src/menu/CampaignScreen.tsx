@@ -274,7 +274,7 @@ export function CampaignScreen({
                   className="campaign-head"
                   // Ink on chrome, on a screen that is not the instrument — the
                   // licensed dress of §12.5, and the only place a faction colour
-                  // appears here. The slots stay cyan and magenta, or the board
+                  // appears here. The slots stay the port's keys, or the board
                   // becomes four boards.
                   style={
                     { '--faction': hex(FACTION_PALETTE[column.faction].glow) } as CSSProperties

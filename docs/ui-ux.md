@@ -57,10 +57,11 @@ its fields keep that readout on the strip.
 every figure a snapshot carries is a default nobody has sent. So the SIG figure and its band
 word, the stockpiles, `BERTHS`, `DRAW`, the contact count, the clock, the unit count,
 the fleet block's counts and all the production block says but its title (§12.5) are held
-back. The SIG meter itself stays,
-in §3's pre-snapshot form, and the contact count's place shows the connection status, as it does
-before the room connects. A resumed match read `SIG 000`, a zero economy, `0 HULLS` and
-`T+00:00` for about 1.5 s, and three fixes held them (#1693, #1697, #1719).
+back. The SIG meter itself stays, in §3's pre-snapshot form, and the contact count's place shows
+the connection status. A resumed match read `SIG 000`, a zero economy, `0 HULLS` and `T+00:00`
+for about 1.5 s, and three fixes held them (#1693, #1697, #1719). Until a match is under way the
+HUD has nothing to report at all, so it is put away while a join waits or has failed, and in the
+ready room (§14), and the water stands alone.
 
 Three panels float above the console, each anchored to a corner so it scales from that
 corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and the band
@@ -1056,9 +1057,9 @@ neither is the menu's name for itself. On the glass the button wears the other d
 
 **There is no pause.** The simulation is one shared clock on the server
 ([tech-stack.md](tech-stack.md)), and a menu that stopped it for one commander would have
-to stop it for every commander — so the menu does not pretend otherwise. It floats on glass
-over a live match, the world still visible and the mix still audible, and it says so on its
-face: *the water does not wait*. That is §1.5 read in the other direction — a player who
+to stop it for every commander — so the menu does not pretend otherwise. It is a pane of the
+seat's own glass over a live match (§12.5, "The menus' glass"), the world still visible
+through it and the mix still audible, and it says so on its face: *the water does not wait*. That is §1.5 read in the other direction — a player who
 opens a menu believing the game is paused is paying a cost they were never shown.
 
 **While it is open, the water cannot hear the keyboard.** Every game binding is suspended —
@@ -1105,7 +1106,8 @@ The menu is DOM, for §10's reasons — a modal dialog, focus moved into it, eve
 reachable by keyboard, and everything under its glass made inert so focus cannot wander
 back out onto a live control. And it is available in every phase of the match screen, the
 ready room included: until it existed, the ready room had no exit at all except closing
-the tab, which is not an exit so much as an evacuation.
+the tab, which is not an exit so much as an evacuation. The room carries a `MENU` of its own
+at the far end of its foot, since the console's stands behind it, out of the pointer's reach.
 
 Two things outrank it, and both close it. **A lost signal**: the reconnect overlay is
 information the player must see, so the menu steps aside and will not open until the
@@ -1720,10 +1722,12 @@ Seven rules bind the glass:
    meter.
 5. **Own navy only, and only in a match.** The glass is the navy the player commands. A
    contact is never tinted: it wears its tier and, from Tier 3, its navy's ink and glyph
-   (below). The port (§14), the lobby and a match until the room's first snapshot wear the
-   plate VI card, because the port belongs to no navy and a lobby's seat changes with
-   every card a commander tries. The menu (§9.5) and a result are the shell's dialogs over
-   a match, and keep the plate VI card too.
+   (below). The menu (§9.5) and a result stand over a match, so they are cut from the
+   glass of the console round them. The port (§14) and the ready room wear a fifth glass
+   that is nobody's, because the port belongs to no navy and a lobby's seat changes with
+   every card a commander tries. The canvas HUD of a match until the room's first snapshot
+   is the one surface left in the plate VI card, and it is put away until there is a match
+   (§2).
 6. **The glass adds no motion** and no sound. A pane's bend is fixed to the pane: what
    moves in it is the water, which moves behind it anyway, so reduced motion (§11) has
    nothing to hold still.
@@ -1817,8 +1821,8 @@ gives way to, is in "The Directorate's legend" below.
 The glass frames draw more on each pane than the client did when they were taken. The owner
 took that on 21 December 2026: each card is written here from the frames, then built, one
 card at a time, the strip first (#2182). A card not yet written here keeps the client's own
-lines until it is built. Plate VI is worn only before a match's first snapshot and in the port,
-where nothing can be selected, so the selection card is the frames' in every match.
+lines until it is built. Plate VI is worn only before a match's first snapshot, where nothing
+can be selected, so the selection card is the frames' in every match.
 
 **The strip** is one pane 60 units tall, 6 under the screen's top and 8 in from each side, so
 it takes 66 units and a floating panel opens 8 under it. Its readouts are cells read left to
@@ -2130,7 +2134,7 @@ The frames leave these open, or part from the game:
 | A mission with no economy | `SQUAD` alone, in a capsule of one tab |
 | A selection box being dragged | the cap stays, though `Esc` lets go of the box first (§9.5): a box lasts one drag, and the cap would blink on each |
 | A strip readout's line held open | the cap stays, though a press of `Esc` on that readout closes its line first (§9.5): the press is the readout's own while it has the focus, and the next one opens the menu |
-| The menu the key opens | the shell's dialog in the plate VI card (rule 5), which the frames do not draw |
+| The menu the key opens | a pane of the same glass (rule 5, "The menus' glass" below), which the frames do not draw |
 
 **The depth ladder** (§8) is what stands in the ribbon's pane and on the water beside it,
 while a hull is in hand:
@@ -2195,6 +2199,67 @@ The frames leave these open, or part from the game:
 | A panel over the water | they go too while a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. The mission log is the panel that does: it stands at the right, and takes the whole width of a window of 900 px and under. With no log up they stand in a narrow window too |
 | The line | stays on the ladder through all of these. In a window under 922 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
 
+### The menus' glass
+
+Every menu kept the plate VI card until December 2026, when the owner asked for them in the
+HUD's liquid glass. A menu is the console's own material: a pane that bends what is behind it,
+and keys that are wells in its field ([style-neon-noir.md](style-neon-noir.md), "The pane").
+Rule 5 says which glass it is cut from, and each has something of its own to bend:
+
+| Menu | Glass | What is behind it |
+| --- | --- | --- |
+| The esc menu (§9.5) with its Settings and its Controls, a match's result and a mission's | the seat's navy's | the live match |
+| The port's screens (§14) | the port's | the hydrophone's fall, or the board's world |
+| The ready room, a wait, a failure | the port's | the match's water, once there is any |
+
+**A dialog puts the HUD's words away under it.** The esc menu and a result are the only panes
+that stand over the console, and a field frosted by a pixel would print the HUD's words through
+theirs. So the canvas HUD is cut to the dialog's outline, marks and words alike (rule 7), and a
+floating panel (§2) the dialog meets is hidden whole until it goes. The world stays, and so does
+the HUD's glass, so what shows through a menu is the match. Of two dialogs, the one on top puts
+the other away.
+
+**The water round a menu is shaded, and the water under it is not.** The shade is `abyss-void`,
+cut away under the pane for its shadows' reason (rule 1): 42 % round the esc menu, 35 % in the
+port and the ready room, 55 % round a wait or a failure. The title has none, since its
+instrument is there to be seen, and neither has a result, which ends on the water it was
+fought in.
+
+**Its controls are the command card's keys**, in the same four states and on the same floors
+(rule 3):
+
+| State | In a menu |
+| --- | --- |
+| Live | every door and button. The pointer lifts its white and its rim, and a ring in the tells ink says where the keyboard is |
+| On | what the player has picked, or commits with: a map, `DESCEND`, `READY`, `REMATCH` |
+| Waiting | what is asked of them: a held seat (§14, "Resume"), the opponent an empty room needs, a key being rebound, a clash |
+| Greyed | what a press will not do, its words in the `off` ink: a full room, a mission not built, a page not entered |
+
+One choice of a few, a key layout or a palette, is the tab row: a capsule, and a white pill
+under the one on show. A slider is the SIG tube, and a switch a short one. A cost about to be
+paid (§9.5) is a well lit in threat, its words in the text ink: the red holds 3:1, and this is
+the line that has to be read.
+
+**A navy's name is set in the glass's ink, and its glyph and its rule in the navy's.** The board's
+column heads, a briefing's register and the ready room's four cards are the only places a menu
+wears a navy's colour, and the Directorate's crimson holds 3:1 on a field and less on a key. A
+name is read, so it takes the ink that holds 7:1.
+
+**Type.** A title stands in its glass's display face over a rule, a value in its data face, and
+every label, note and line of prose in Saira at 12 px or more. The port's two are the logo's
+face and the system's monospace.
+
+**A menu fits its window** (§2). One that runs out of height is set tight: its title and the line
+under it share a row, its rows close up, and a long list takes another column. So every screen
+of the port fits a window of 1,280 × 720, and the esc menu's fit the largest UI scale a window
+holds (§11). Until the glass, Settings ran 35 to 115 px past a window of 900 px or less, and part
+of that was off its top, where no scroll reached it.
+
+**A menu's bend is kept small**, because the bend is what a frame pays for on a graphics card
+(#2264) and Settings is larger than all of the console's panes together. A pane over
+200,000 px² is bent by a map of half its size each way, which draws the same bend. While the esc
+menu is up, the HUD's own panes, shaded behind it, keep their frost and give up theirs.
+
 ---
 
 ## 13. Scaffold Status
@@ -2234,7 +2299,8 @@ What the current client implements against this spec, so nobody re-implements wh
 | Settings persistence and per-bus volume | Implemented (§14) — `localStorage`, applied at match mount |
 | Match browser, private rooms, join by code | Implemented (#193) — a listing names the water and the seat count and nothing else; solo and missions are private |
 | Menu music | Implemented (#194) — the port's own bed on the `music` bus, a different piece from the score |
-| The esc menu | Implemented (§9.5, #187) — settings and the rebinder open over a live match; leaving is armed |
+| The esc menu | Implemented (§9.5, #187) — settings and the rebinder open over a live match, in the seat's glass; leaving is armed |
+| The menus' glass (§12.5) | Implemented — one panel (`MenuPanel.tsx`) for every screen and every face of the esc menu, a pane each for the results, the ready room, the travel's bar and a notice, and `standOver.ts` for what a dialog puts away under it. The port's glass is `hudDress.ts`'s `PORT_DRESS`. Not yet read on the named GPU |
 | Attention on the scope | Implemented (§5, #206, #209, #2233) — exposure wedge, under-fire pulse, idle marker, loss cross, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
@@ -2246,7 +2312,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
 | The console (§2) | Implemented — the 80 px bar is a 246 px console of four blocks, 208 px until the glass (#2182): scope, selection, a 4 × 3 command card, and production. Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
 | The strip's readouts, explained (§2, §7) | Implemented (#724) — each readout on the permanent strip carries a line in §7's register: the quantity, what it is measured against, and what moves it. DOM rather than Pixi, for §10 and §11's reason — canvas text reaches no screen reader — so the renderer reports where each readout ended up and one transparent control is laid over each, reached by hover, by Tab and by a click. The lines quote no figure of their own: the grants are `BERTHS`, the stops are `SIG_BANDS`, the deficit is the draw report's own satisfaction, and the spoken name is the string the strip drew. Reported only when the strip changes, so the surface costs the frame nothing. A readout in the strip's right half opens its line leftwards, and a line takes half the window at most, so none runs off it. Since the glass gave `TRACKED` a cell after the draw's, its line had been cut in every window up to 1,440 px (#2182). A control took its whole row band rather than the height of its glyphs, since §11's 44 px floor was not reachable inside a 52 px strip holding two rows. Since the glass's cells (§12.5, "What stands on the glass", #2182) a cell's control spans the strip's 66 px, with its word or without it, and the mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least. That row is about 250 px wider at 100% than the meter column it replaced, so every scale below comes earlier. The row was taken from frames drawn at 1,920 px, where it fits. A readout the strip has laid out off the canvas, or on top of another, is given no control at all — so the surface is silent about a number rather than wrong about it. Until #743 that happened well inside §11's range for a reason that was not the layout's: the rule dropping the map name and the clock measured the *second* row's right edge while the row that collided was the stockpile row, so the two readouts the strip permits to yield — an order authored in `EchoRenderer.drawHud` rather than here, §2 having a drop order for the console's blocks and none for this strip — were printed over the stockpile row rather than yielding. Since #743 the rule measures the row it governs: the last cell's own right edge, the last draw segment included. Re-swept in a live match on the Ventfront Divide, on the 1,440 px canvas the browser drive opens, where nine readouts are on the strip: all nine are explained from 75% to **135%**, the map name goes at **150%** and the clock goes at **200%**. One residual the refusal could not see, because it was not a readout, is closed since #757: the draw meter's segments are `Graphics` rather than a recorded number, nothing recorded them, and so `acceptStrip` could refuse nothing for them — at 200% they print through the contact count, which kept a control over glyphs reading `███ontacts`, in the committed frame's 200% pair, before and after alike. The bar is part of the `DRAW` readout's own box now, the way §3's meter is part of the SIG readout's and for the same reason — [economy.md](economy.md) §2 makes the draw a rate that is never banked and the bar is how it says so — so the existing comparison sees it. Two consequences, both the rule this surface already had rather than a new one: a hover anywhere on the bar answers for the rate it belongs to, and where the bar and another readout are laid over each other **both** are refused, so the sweep's earlier clause — every readout still on the strip keeping its control at every scale — no longer holds at the scales where the strip overruns itself. On the 1,920 px canned strip of `rendererStrip.test.ts`, where `DRAW 40/34` carries twelve segments, that was 140%. Since 23 December 2026 the strip gives the bar up before it reaches anything, as below. The same sweep before the change kept both readouts to 150% and then lost the explanations instead — six readouts at 175% and four at 200%, the rest drawn on top of one another. Which readouts are present at all is a fact about the fixture rather than about the product — `BIOMASS`, `CRYSTAL` and `TRACKED` each render only conditionally — so a fuller strip is wider than this one: the eleven-readout fixture's row overran a 1,920 px canvas at 200% until the strip had nine things to give up. What a strip that cannot fit its own row should give up was a design call about a permanent instrument, recorded with frames under `docs/screenshots/issue-724/` and `docs/screenshots/issue-743/`. The owner answered it in three calls, on 21 and 23 December 2026 (§12.5, "What stands on the glass", #2182): nine steps, from the room held for the mix's word to the meter's second line. Each is taken where the strip no longer fits without it, so how wide that is follows the cells. In Chromium, late in a match with 22 hulls, twelve of them loud, two stockpiles, the berths, a twelve-segment draw and the alert up (`docs/screenshots/issue-2182/strip.mjs`), the widest of the four navies takes them under 1,936, 1,925, 1,784, 1,697, 1,671, 1,545, 1,495, 1,360 and 1,240 units of HUD width. Under 925 its cells close on the count, and under 885 the alert's well reaches it. So at 100% a 1,440 px window and a 1,366 px one have given up seven things, a 1,280 px one eight and a 1,024 px one all nine, however loud the fleet is; in the middle game, with no alert, a 1,440 px one has given up four or five and keeps its clock. The second and third are the two a short word can delay: a fleet at SIG 40 keeps the name to 1,853 units and the labels to 1,712. On the canned 1,920 px strip of `rendererStrip.test.ts`, with every readout up, the nine go at 103%, 104%, 105%, 111%, 113%, 122%, 126%, 137% and 150% |
-| The plate VI card, in match | Implemented — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
+| The plate VI card, in match | Implemented, and worn by the canvas HUD alone, until the first snapshot (§12.5, rule 5) — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
 | The fleet block (§2) | Implemented — the glass frames' fleet card (§12.5, "The fleet card", #2182), 258 units wide: the census in the title row, then two hull chips, the keys of groups 1 to 5 and the idle row, each 44 units tall. Each that acts is a control hit-tested with the command card's, so a press and a hover take one route. Until the card the chips were drawn and a press on them did nothing, since the console takes every press on its glass. The census counts own hulls and structures and nothing else. `rendererGlassCards.test.ts` ("the fleet card on the glass") holds it |
 | The command card (§2, §9) | Implemented — the glass frames' command card (§12.5, "The command card", #2182): 484 units wide where every block stands, from a 1,544 px window at 100%, and 380 under it, with the page and what it orders in the title row. A key carries its name, its bound key's cap and one line: why it is greyed, what a press breaks or costs, the state it is in, or what it does. The narrow key has no cap and no line of the last kind, and the hint line says both at either width. The names stood centred in the data face until the card, with a second line only for a price, a reason or a warning, and the deselect was a bare `✕`. `rendererGlassCards.test.ts` ("the command card on the glass") holds it |
 | The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 44 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and past three yards the last row counts the third and the rest. The block read a yard still under construction as idle, a refit as idle or as the hull waiting behind it, and left every yard past the third out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
@@ -2263,8 +2329,9 @@ at the hull; the shell is the port. Everything on it a player can operate is DOM
 same reasons §10 gives for the contact log — focus rings, keyboard traversal, screen
 readers — and it draws every colour from the tokens transcribed out of
 [style-neon-noir.md](style-neon-noir.md): cyan tells you, magenta asks you, red warns you.
-One canvas exists in the whole shell, on the title screen, and nothing on it is operable or
-readable by a machine: see "The listening room" below. The reflection glow that document licenses "on
+One canvas exists in the shell beside the board's world, the hydrophone's, and nothing on it is
+operable or readable by a machine: see "The listening room" below. Every screen is a pane of the
+port's glass (§12.5, "The menus' glass"). The reflection glow that document licenses "on
 key art and menus only" belongs to the title screen; the in-match HUD still may not use it.
 
 ### Screens
@@ -2282,8 +2349,8 @@ title ──▶ setup (solo) ────────────────▶
 ```
 
 One more door exists mid-match and is deliberately absent from the chart: the esc menu
-(§9.5) opens Settings and Controls over a live match — the same screens, on the water's
-glass rather than the port's void, and without leaving the room.
+(§9.5) opens Settings and Controls over a live match — the same screens, in the seat's
+glass rather than the port's, and without leaving the room.
 
 `briefing` sits on two lines for the reason `setup` does: one screen, two doors into it.
 Tutorial opens it on the prologue directly, and the campaign board opens it on whichever
@@ -2408,19 +2475,27 @@ player is told the server is not answering and that nothing they did caused it.
 
 ### The listening room
 
-**The port has a sound, and now it has a picture of one.** The title screen is split: a
-hydrophone display down its left, the lockup and the entries to its right. That display is
-the only moving thing in the shell and the only canvas in it. Adopted 2026-09 out of five
-concepts; the four set aside are named at the end of this section, because a rejected
-direction is worth recording once and never again.
+**The port has a sound, and now it has a picture of one.** A hydrophone display runs the whole
+window behind the port's screens, and the glass of every menu bends it (§12.5, "The menus'
+glass"). It is the only moving thing in the shell and, the board's world aside, the only canvas.
+One stays up from screen to screen, so a door opens onto the same room. It was adopted 2026-09
+out of five concepts, as a column down the title's left, and took the window in December 2026
+with the glass, which needs something behind it to bend. The four concepts set aside are named
+at the end of this section, because a rejected direction is worth recording once and never again.
 
-**What it shows is an empty channel, and it says so.** A head that names it, a bearing axis
-across the top, elapsed time down a gutter, a foot carrying the gain and the band, and a
-noise floor falling through the middle. Three standing ridges drift in that floor and they
-are the port's own machinery: a real hydrophone floor carries stationary lines, and an even
-field of hiss reads as television snow rather than as water.
+**On the title it is dressed as the instrument it is.** A strip of the match's own size and place
+names it, with its gain and its band, and the fall comes out from under that strip, a bearing
+axis along its head and elapsed time down its right-hand edge. Three standing ridges drift in
+the noise floor and they are the port's own machinery: a real hydrophone floor carries
+stationary lines, and an even field of hiss reads as television snow rather than as water.
 
-This is the browse listing's anti-reveal rule doing the same work one screen out. **The port
+**The noise falls silent round the logo.** The mark stands on the blacks and on nothing else
+([naming.md](naming.md), "Rules"), so the lockup has a void of its own in the middle of the
+fall, with the faint violet rise at the void's foot. The lockup keeps the reflection glow this
+section licenses it.
+
+**What it shows is an empty channel, and it says so.** This is the browse listing's anti-reveal
+rule doing the same work one screen out. **The port
 has no water in it**, so its instrument may not imply one. Cyan is the ink that tells and it
 tells you nothing here. The one mark that is not noise is magenta, the ink that asks, and it
 falls only under the entry your pointer or your focus is on — that mark is your hand on the
@@ -2431,12 +2506,12 @@ A row is 2.4 px of ink over a 1 px gap, so how much history is on screen is a fu
 the panel's height, and the gutter is labelled from what the canvas is actually holding
 rather than from a number maintained in two places.
 
-**It is decoration and it is marked as such.** The whole left panel is `aria-hidden`, holds
-no focusable element, and carries nothing the right-hand column does not. §11 makes
+**It is decoration and it is marked as such.** The whole display is `aria-hidden`, holds
+no focusable element, and carries nothing the title's strip does not. §11 makes
 accessibility a correctness requirement, and an instrument that read "000 090 180 270 359"
 aloud would be spending a player's attention on nothing. What the port's state actually is —
-channel, contacts, room — is a readable list under the entries, where assistive technology
-can reach it.
+channel, contacts, room — is a readable list in that strip, where assistive technology can
+reach it, and `CONTACTS` ends it as it ends the match's.
 
 **Reduced motion stops the fall and keeps it.** §11 asks for information parity, and a
 display carrying no information has none to preserve, so the honest reduction is to stop the
@@ -2444,18 +2519,14 @@ motion rather than to replace it: the fall holds one primed frame of history and
 advancing. A still spectrogram is still a reading, and removing it outright would change
 what the screen *is* for one player and not another.
 
-**Narrow, the instrument turns sideways.** Under 880 px the column becomes a strip across
-the top, the time gutter goes with it — five seconds of history has nothing worth labelling
-— and the lockup and the entries take the full width beneath. A narrow window is still one
-the shell has to fit, and the menu is the half that has to survive it; the instrument is
-dress, and dress yields first.
+**A narrow window keeps the menu.** Under 760 px the strip gives up the gain and the band, which
+say nothing, and keeps the port's state. A short window sets the lockup smaller before it
+touches a door: the instrument and the brand are dress, and dress yields first.
 
-**The entries lose the plate VI card here.** They are rules with a name on them and a small
-port square at the near end. The card is the in-match voice, and this screen is not the
-instrument the card belongs to; the magenta bevel, the glass fill and the halo stay where
-they mean something. The lockup keeps the reflection glow this section licenses it, and the
-faint violet rise from the bottom edge ([naming.md](naming.md)) stays on the void the lockup
-sits in rather than washing across the display.
+**The entries are keys in one pane**, each with its name and its note on a line. They were rules
+on the void while a card was the in-match voice and this screen was not the instrument it
+belonged to. The glass is both screens' voice now, so the port's doors are pressed as the
+match's keys are.
 
 #### Considered and set aside
 
@@ -2491,9 +2562,9 @@ has the title screen's Tutorial entry and the campaign's first slot launching th
 content. Drawing it four times would draw a mission that does not exist three times.
 
 A column head names its campaign, carries its commander line from §4–§7, and takes its
-navy's ink and glyph. That is the licensed dress of §12.5 — ink on chrome, on a screen that
-is not the instrument — and it is the only place a faction colour appears here. The slots
-themselves stay cyan and magenta, or the board becomes four boards.
+navy's glyph and ink (§12.5, "The menus' glass"). That is §12.5's licensed dress — ink on
+chrome, on a screen that is not the instrument — and it is the only place a faction colour
+appears here. The slots themselves stay the port's keys, or the board becomes four boards.
 
 **What a slot shows** is its number and its mission title. Each slot also *carries* one
 line, quoted from material that already exists — the teaching target from §4–§7 for a slot
@@ -2517,9 +2588,9 @@ does with a picker; what it gains is fitting on the screen it is picked from.
 
 | State | When a slot is in it | Treatment |
 | --- | --- | --- |
-| **Available** | the mission exists and the runtime can launch it | Full ink, magenta bevel, magenta halo on hover and focus — it is asking |
-| **Played** | available, and the record says this mission has been finished | Available's treatment, plus one cyan registration tick in the corner. Cyan tells you; a played mission stays playable, so it keeps the ask as well |
-| **Unbuilt** | there is no mission behind the door | Desaturated and dimmed to 40% per the disabled rule in [style-neon-noir.md](style-neon-noir.md) — a dead console still has phosphor in it — with the reason attached |
+| **Available** | the mission exists and the runtime can launch it | A live key (§12.5, "The menus' glass"), lifted under the pointer and the focus |
+| **Played** | available, and the record says this mission has been finished | Available's treatment, plus one registration tick in the tells ink. Cyan tells you; a played mission stays playable, so its key stays live |
+| **Unbuilt** | there is no mission behind the door | A greyed key, its words in the `off` ink, which holds 4.5:1 — a dead console still has phosphor in it — with the reason attached |
 
 **Three states, not four.** A slot with a document of record and no mission definition, and
 a slot that is still a title, a teaching target and a beat, are the same object to a player:
@@ -2549,9 +2620,9 @@ the reason attached" has to mean audible too, or the rule only serves the people
 the phosphor.
 
 **No new motion.** The board inherits the port's chrome and adds nothing to it. Twenty-nine
-cards each carrying a halo is precisely the bloom-everything failure mode
-[style-neon-noir.md](style-neon-noir.md) names, so the halo belongs to hover and focus, one
-slot at a time. Nothing on this screen needs a reduced-motion equivalent, because nothing on
+keys each carrying a light is precisely the bloom-everything failure mode
+[style-neon-noir.md](style-neon-noir.md) names, so none is lit, and the lift belongs to hover
+and focus, one slot at a time. Nothing on this screen needs a reduced-motion equivalent, because nothing on
 it moves.
 
 #### What commits, and what comes back
@@ -2653,7 +2724,7 @@ stroke is chrome from the tokens. No new hexes. The chart's language is
 ink and a tick on the depth rail at its depth, so the keyboard and the mouse read the same
 chart and the pointer's last position never pins it. Pressing a mark moves the board's focus
 to its slot; it does not open anything, because the chart is a reading of the board and not a
-second board. The halo belongs to the one lit mark for the reason the slot halo belongs to one
+second board. The halo belongs to the one lit mark for the reason the lift belongs to one
 slot, and nothing else on the chart moves.
 
 **The chart is decorative to a screen reader, and loses nothing by it.** Every fact on it is
@@ -2668,7 +2739,8 @@ and the chart lit on the Kell Shoulder and on the Rim.
 
 **The continuous world puts the atlas behind the board, not in place of it.** In the Sorrowgate
 pilot ([world-map.md](world-map.md) §7) the board stays the control and the accessible reading,
-and every fact above stays in DOM text; the 3D atlas is drawn behind it. Launching the prologue
+and every fact above stays in DOM text; the 3D atlas is drawn behind it, and the board's pane
+bends it. Launching the prologue
 from the board travels the camera to the mission and joins its room only after travel and
 loading finish, with cancel, retry, reconnection, resume, return and reduced motion as §7.6
 of that document gives them. The Tutorial door, a `?mission=` link and Resume run the same mission
@@ -2693,8 +2765,8 @@ screen instead of the bus: the register first, then whose. A writ signed for the
 single reader and is attributed to the concern, exactly as an unnamed `say` line is the
 register's chorus.
 
-The register takes its navy's ink and glyph, which is §12.5's licensed dress on a screen that
-is not the instrument; the court has no navy and takes chrome, because it is the one voice in
+The register takes its navy's glyph and ink (§12.5, "The menus' glass"), a dress licensed on a
+screen that is not the instrument; the court has no navy and takes chrome, because it is the one voice in
 the Rift that is not heard through water. The "already seen" variant is attributed identically
 and stays unmarked, as [campaign.md](campaign.md) §1 requires: the reader does not change with
 what the player has already witnessed, only the reading.
@@ -2770,7 +2842,7 @@ The record derives what it reads from the progression record and stores nothing 
 
 The pages need not be entered in order. A Ledger player who reaches the rim has the Present
 Crisis and not the Long Arrangement, and the gap is shown rather than closed: a page not yet
-entered keeps the disabled rule the board keeps — dimmed to 40%, never removed, its condition
+entered is greyed as the board's unbuilt slots are — never removed, its condition
 attached in the register (*Not yet entered. Entered when a second party has appeared — missions
 finished in two campaigns.*). The count is read at the top: *Six pages. Three entered.*
 
@@ -2836,6 +2908,10 @@ written for the player who has not played yet
   beside it, so a second click meant for another opponent never lands on Ready. Readying alone is still allowed —
   `LIFECYCLE.MIN_PLAYERS` is 1, and a host may want to try the water before anyone joins
   — so an empty match is said rather than refused.
+
+The room stands over the water it opens on. The HUD is put away until the match begins (§2), so
+the room has a `MENU` key of its own (§9.5). A navy's card is a key rimmed in its ink, its glyph
+in the same.
 
 ### Resume
 

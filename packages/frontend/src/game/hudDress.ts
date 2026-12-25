@@ -16,7 +16,7 @@
 import { Faction } from '@echoes/shared';
 import { PALETTES } from './palette.ts';
 
-/** The four glasses, and the plate VI card the port and an unseated match wear. */
+/** The four navies' glasses, and the plate VI card the canvas HUD wears until a match is heard. */
 export type HudDressName = 'plate' | 'bronze' | 'seaglass' | 'slate' | 'cyanotype';
 
 /**
@@ -358,8 +358,9 @@ function glassDress(
 }
 
 /**
- * The port's chrome, and a match's before its seat is assigned: the plate VI
- * card of docs/style-neon-noir.md "UI chrome", cyan and magenta on glass.
+ * The canvas HUD's until the room's first snapshot (§12.5 rule 5): the plate VI
+ * card of docs/style-neon-noir.md "UI chrome", cyan and magenta on a dark card.
+ * The menus' is `PORT_DRESS`, below.
  */
 const PLATE: HudDress = {
   name: 'plate',

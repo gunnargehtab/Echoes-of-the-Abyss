@@ -1,5 +1,5 @@
 /* The canvas is the application; chrome stays out of its way.
-   Panel anatomy transcribes docs/style-neon-noir.md ("UI chrome — the plate VI card"). */
+   Every panel is the glass of docs/style-neon-noir.md ("Navy dress"). */
 
 .app {
   width: 100vw;
@@ -203,13 +203,13 @@
 
 /* A travelled entry's wait for its room (GameCanvas): the frame the travel
    ended on stays in view, the HUD stays off until the first state brings it,
-   and the wait is said at the foot. It is off in the ready room as well, where
-   it has no figure to give and its words would print through the room's pane:
-   what stands behind the room is the water it opens on. */
+   and the wait is said at the foot. It is off behind every other wait as well,
+   a join that failed and the ready room, where it has no figure to give and its
+   words would print through the pane: what stands there is the water. */
 .game-root-held .game-host,
 .game-root-held .glass-host,
-.game-root-lobby .game-host,
-.game-root-lobby .glass-host {
+.game-root-ashore .game-host,
+.game-root-ashore .glass-host {
   visibility: hidden;
 }
 
@@ -906,8 +906,7 @@
 
 /* The card is the first place a commander meets their navy's colour, and it has
    to be the same colour their hulls will burn: it inks the navy's glyph and the
-   card's rim, and lights the one card that is theirs. The name is in the text
-   ink, since a navy's own red holds under 3:1 on a key. */
+   card's rim, and lights the one card that is theirs. */
 .lobby-faction {
   display: flex;
   flex-direction: column;
@@ -941,7 +940,11 @@
   letter-spacing: 0.04em;
 }
 
-.lobby-faction-name svg {
+/* A navy's glyph is in its ink, and its name in the glass's (§12.5): the
+   Directorate's crimson holds 3:1 on a field and less on a key. */
+.lobby-faction-name svg,
+.campaign-head-name svg,
+.briefing-register svg {
   color: var(--faction);
 }
 
@@ -1115,7 +1118,7 @@
   display: flex;
   justify-content: center;
   padding: 1rem;
-  overflow-y: auto;
+  overflow: hidden auto;
   --pane-shade: 0.35;
 }
 
@@ -1262,6 +1265,15 @@
 .title-state > div {
   padding: 0 1rem;
   border-left: 1px solid color-mix(in srgb, var(--dress-rim) 22%, transparent);
+  white-space: nowrap;
+}
+
+/* A strip that runs short gives up what the instrument is set to, which says
+   nothing, and keeps what the port's state is. */
+@media (max-width: 760px) {
+  .title-state-set {
+    display: none;
+  }
 }
 
 /* What the instrument is set to stands by its name; what it hears, at the far
@@ -1376,7 +1388,7 @@
 }
 
 /* The lockup speaks in the Mouth's violet — the one chrome context licensed
-   to (docs/naming.md); everything below the masthead stays cyan/magenta. */
+   to (docs/naming.md); everything below the masthead is the port's glass. */
 .menu-wordmark-name {
   font-size: clamp(2.6rem, 9vw, 4.2rem);
   font-weight: 700;
@@ -1885,12 +1897,12 @@
 /*
  * The mission chrome — docs/ui-ux.md §10, §11, §14.
  *
- * Same plate anatomy as the contact log and the lobby: glass fill, a bevel in
- * the ink that matches the panel's job, and colour drawn from the tokens
- * alone. Magenta asks, cyan tells, red warns — so the orders panel, which
- * tells you what is being asked of you and takes a click, carries the magenta
- * bevel the shell uses for anything interactive, and the mission log, which
- * only ever tells, carries cyan.
+ * Same anatomy as the contact log: a fill, a bevel in the ink that matches the
+ * panel's job, and colour drawn from the tokens alone. Magenta asks, cyan
+ * tells, red warns — so the orders panel, which tells you what is being asked
+ * of you and takes a click, carries the magenta bevel, and the mission log,
+ * which only ever tells, carries cyan. In a seat's glass both bevels are inked
+ * clear ("Navy dress", at the foot of this file).
  */
 
 /*
@@ -2819,6 +2831,12 @@ button.objectives-row .objectives-text {
   white-space: nowrap;
 }
 
+/* The foot starts where the words do, as the match's card has it. */
+.mission-result-actions,
+.mission-result-hint {
+  align-self: flex-start;
+}
+
 .mission-result-actions {
   display: flex;
   align-items: center;
@@ -3230,7 +3248,7 @@ button.objectives-row .objectives-text {
      a box around it, so the head names the column without competing with the
      slots for the eye. */
   border-bottom: 1px solid color-mix(in srgb, var(--faction) 55%, transparent);
-  color: var(--faction);
+  color: var(--glass-title);
 }
 
 .campaign-head-name {
@@ -3580,9 +3598,9 @@ button.objectives-row .objectives-text {
 /* ---------------------------------------------------------------------------
    Who is speaking — docs/ui-ux.md §14, "Who is speaking".
 
-   The briefing's head names the reader and the register, in the navy's ink
-   and glyph where the register has a navy (§12.5's licensed dress) and in
-   chrome for the court, which has none. The paragraphs under it are
+   The briefing's head names the reader and the register, with the navy's glyph
+   and rule in its ink where the register has a navy (§12.5's licensed dress)
+   and in chrome for the court, which has none. The paragraphs under it are
    untouched; the words were always the mission's, and the name is now the
    mission's too.
    ------------------------------------------------------------------------- */
@@ -3609,16 +3627,16 @@ button.objectives-row .objectives-text {
   font-weight: var(--dress-display-weight);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--faction, var(--glass-title));
+  color: var(--glass-title);
 }
 
 /* ---------------------------------------------------------------------------
    The record — docs/ui-ux.md §14, "The record".
 
    The court's register on a screen: pages entered or withheld, and the count
-   read at the top. A withheld page keeps the disabled rule the board keeps
-   — dimmed to 40%, never removed, the reason attached — because a page the
-   player has not earned is still a fact about the shape of the record.
+   read at the top. A withheld page is greyed as the board's unbuilt slots are
+   — never removed, the reason attached — because a page the player has not
+   earned is still a fact about the shape of the record.
    ------------------------------------------------------------------------- */
 .menu-panel-record {
   width: min(760px, 100%);

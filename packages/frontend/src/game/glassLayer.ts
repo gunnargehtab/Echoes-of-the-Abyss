@@ -88,11 +88,14 @@ const mapCache = new Map<string, string>();
  */
 const LARGE_PANE = 200_000;
 
+/** How many px of a pane `w` by `h` one texel of its map stands for. */
+export const mapStep = (w: number, h: number): number => (w * h > LARGE_PANE ? 2 : 1);
+
 function mapUrl(s: PaneShape): string {
   const key = [s.w, s.h, ...s.radius, ...s.chamfer, s.band, s.bend, s.mag].join(',');
   let url = mapCache.get(key);
   if (url === undefined) {
-    const { width, height, data } = lensMap(s, s.w * s.h > LARGE_PANE ? 2 : 1);
+    const { width, height, data } = lensMap(s, mapStep(s.w, s.h));
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -130,6 +133,17 @@ export function lensFilter(id: string, s: PaneShape, map: string): string {
     `<filter id="${id}-f" ${box} filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">` +
     `<feImage href="${map}" ${box} preserveAspectRatio="none" result="map"/>` +
     `<feDisplacementMap in="SourceGraphic" in2="map" scale="${+s.bend.toFixed(1)}" xChannelSelector="R" yChannelSelector="G"/></filter>`
+  );
+}
+
+/**
+ * The shade round a pane, as SVG markup: the window over, less the pane's own
+ * outline, since the glass shows the water and not what dims it (rule 1).
+ */
+export function shadeMarkup(s: PaneShape): string {
+  return (
+    `<path class="glass-shade" fill-rule="evenodd" d="M${-SHADE_REACH},${-SHADE_REACH}` +
+    `H${s.w + SHADE_REACH}V${s.h + SHADE_REACH}H${-SHADE_REACH}Z ${outlinePath(s)}"/>`
   );
 }
 
@@ -279,10 +293,7 @@ export class GlassPane {
       `<rect x="-40" y="-40" width="${w + 80}" height="${h + 80}" fill="#fff"/><path d="${d}" fill="#000"/></mask>` +
       (lens ? lensFilter(id, s, mapUrl(s)) : '') +
       `</defs>` +
-      (opts.shade
-        ? `<path class="glass-shade" fill-rule="evenodd" d="M${-SHADE_REACH},${-SHADE_REACH}` +
-          `H${w + SHADE_REACH}V${h + SHADE_REACH}H${-SHADE_REACH}Z ${d}"/>`
-        : '') +
+      (opts.shade ? shadeMarkup(s) : '') +
       `<g mask="url(#${id}-sm)">` +
       (opts.noDrop
         ? ''

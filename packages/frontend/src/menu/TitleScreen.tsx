@@ -144,11 +144,11 @@ export function TitleScreen({
             <dt>Channel</dt>
             <dd>Open</dd>
           </div>
-          <div aria-hidden="true">
+          <div className="title-state-set" aria-hidden="true">
             <dt>Gain</dt>
             <dd>+6 dB</dd>
           </div>
-          <div aria-hidden="true">
+          <div className="title-state-set" aria-hidden="true">
             <dt>Band</dt>
             <dd>20 to 2k Hz</dd>
           </div>

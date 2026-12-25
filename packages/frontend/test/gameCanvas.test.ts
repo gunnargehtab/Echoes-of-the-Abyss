@@ -239,6 +239,30 @@ function cannedMissionView(): MissionView {
   };
 }
 
+/** The room's own state with one commander in it, as the ready room is drawn from. */
+function readyRoom(phase: MatchPhase) {
+  return {
+    phase,
+    mapId: 'smoke-basin',
+    winnerSlot: -1,
+    players: new Map([
+      [
+        'seat-1',
+        {
+          sessionId: 'seat-1',
+          name: 'Marr',
+          slot: 0,
+          faction: Faction.Bathyarch,
+          ready: false,
+          connected: true,
+          isAi: false,
+          difficulty: 0,
+        },
+      ],
+    ]),
+  };
+}
+
 /** Every string the panel's SIG chip renders, descending through it. */
 function ceilingChip(world: Mounted): string {
   const found = world.tree.root.findAll(
@@ -778,26 +802,7 @@ describe('the shell: what it wires to what', () => {
     const world = await mount();
     try {
       await joinMatch(world);
-      world.room.changeState({
-        phase: MatchPhase.Lobby,
-        mapId: 'smoke-basin',
-        winnerSlot: -1,
-        players: new Map([
-          [
-            'seat-1',
-            {
-              sessionId: 'seat-1',
-              name: 'Marr',
-              slot: 0,
-              faction: Faction.Bathyarch,
-              ready: false,
-              connected: true,
-              isAi: false,
-              difficulty: 0,
-            },
-          ],
-        ]),
-      });
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
       await world.settle();
 
       assert.ok(shows(world.tree, 'Smoke Basin'), 'the map name came off the map message');
@@ -867,6 +872,77 @@ describe('the shell: the glass over the water', () => {
       await world.settle();
       assert.equal(shows(world.tree, 'Holding station'), false, 'the menu stepped back out');
       assert.equal(under?.inert, false, 'and gave the water its controls back');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('puts the HUD away until there is a match for it to report (§2)', async () => {
+    // Behind a wait, a refusal and the ready room it holds only dashes, in the
+    // card no menu wears. A signal lost mid-match is the other case: the HUD
+    // has figures then, and stands frozen under the notice.
+    const away = (world: Mounted): boolean =>
+      world.tree.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          String(node.props.className).split(' ').includes('game-root-ashore')
+      ).length > 0;
+    for (const [what, options] of [
+      ['a join nobody answers', { hang: true }],
+      ['a join that failed', { refuse: true }],
+    ] as const) {
+      const world = await mount(options);
+      try {
+        assert.ok(away(world), `behind ${what}`);
+      } finally {
+        await world.unmount();
+      }
+    }
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
+      await world.settle();
+      assert.ok(away(world), 'behind the ready room');
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
+      assert.equal(away(world), false, 'and it stands once the match is under way');
+      world.room.raiseError(4212, 'room is locked');
+      await world.settle();
+      assert.ok(shows(world.tree, 'No signal'));
+      assert.equal(away(world), false, 'a match lost keeps the figures it had');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('cuts the menu from the seat’s glass in a match, and the port’s in the ready room', async () => {
+    // §12.5 rule 5: a menu over a match is cut from the glass of the console
+    // round it, and a lobby's seat changes with every card a commander tries.
+    const world = await mount();
+    const dress = (className: string): unknown =>
+      world.tree.root.findAll(
+        (node) => typeof node.type === 'string' && node.props.className === className
+      )[0]?.props['data-dress'];
+    try {
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
+      await world.settle();
+      assert.equal(dress('lobby'), 'port', 'the room is nobody’s');
+      // Its own Menu key, the console's being behind it.
+      const menu = world.tree.root.findAll(
+        (node) => node.type === 'button' && node.props.children === 'Menu'
+      );
+      assert.equal(menu.length, 1, 'one Menu key in the ready room');
+      await act(async () => (menu[0]!.props as { onClick(): void }).onClick());
+      await world.settle();
+      assert.ok(shows(world.tree, 'Holding station'), 'it opens the esc menu');
+      assert.equal(dress('esc-menu'), 'port');
+
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
+      assert.equal(dress('esc-menu'), 'bronze', 'the Consortium’s, once the match is under way');
+      assert.equal(dress('game-under'), 'bronze', 'as the console round it is');
     } finally {
       await world.unmount();
     }

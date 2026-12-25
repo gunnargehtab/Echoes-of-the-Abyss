@@ -34,8 +34,8 @@ faction's hue. At High the world's own light is not loudness and wears no factio
 Since 20 December 2026 principles 2 and 4 are read with [Navy dress](#navy-dress) (#2182).
 A match's console is glass tinted for its navy, and glass is not neon: its rim may catch a
 sheen and may not glow, so every glow on the HUD is still information. Principle 4's
-rain-on-glass is then the lens itself, which bends the water behind every pane. The port
-keeps plate VI's card.
+rain-on-glass is then the lens itself, which bends the water behind every pane. Since
+December 2026 every menu is the same glass, and the port's is tinted for no navy.
 
 The reference plates: the four Pressure Cartography survey plates
 (I–IV) establish the dark-paper / neon-linework language, and the two
@@ -271,16 +271,17 @@ no information, which is bloom-everything by another route.
   costs hot red; in the live UI red is reserved for *can't afford*, amber for
   *can*, because red must keep meaning threat).
 - In a match each navy sets these two voices in its own two faces, and labels, a key's
-  words and prose in Saira, one face for all four ([Navy dress](#navy-dress)). The roles
-  and the rule that every readout is tabular do not change, and the port keeps the faces
-  above.
+  words and prose in Saira, one face for all four ([Navy dress](#navy-dress)). The port
+  keeps the two faces above, the display for a title and the data for a value, and takes
+  Saira for the rest. The roles and the rule that every readout is tabular do not change.
 
 ## UI chrome — the plate VI card
 
-The port's chrome: the title, the lobby, the menu, a result, and a match until the room's
-first snapshot. In a match the same panels are the seat's navy's glass
-([Navy dress](#navy-dress)), and this card is what the glass replaces there. Anatomy of
-any such panel or build button, transcribed from the build-menu plate:
+The card the chrome was first drawn on, and what the glass took the place of
+([Navy dress](#navy-dress)): in a match on 20 December 2026, and in every menu after it.
+One surface still wears it, the canvas HUD until the room's first snapshot, and every
+information ink is still measured against it ("The pane", below). Anatomy of any such panel
+or build button, transcribed from the build-menu plate:
 
 1. `abyss-panel` fill at 82–90 % opacity over the scene (glass, not opaque).
 2. 1 px `neon-magenta` bevel, outer halo per the glow recipe. Inactive panels
@@ -301,7 +302,8 @@ magenta halo; committing flashes the core white for one frame (a cavitation
 ## Navy dress
 
 [ui-ux.md](ui-ux.md) §12.5 makes a match's console one glass, tinted for the navy the player
-commands, and keeps the layout, every value and every ink the same for all four. These are
+commands, and keeps the layout, every value and every ink the same for all four. A menu is
+the same glass: the seat's over a match, and in the port a fifth, tinted for no navy. These are
 the glass's tokens, taken from the frames the owner accepted on 20 December 2026
 ([concept-art/hud-liquid-glass/](concept-art/hud-liquid-glass/README.md), #2182). Until then
 this section held four material dresses, brass, nacre, gunmetal and paper (#2178), which
@@ -338,7 +340,7 @@ keeps its own floor on the field as finally seen, its veil and its tint included
 glass's inks and a key's words take the floors rule 3 names, and every information ink the
 lesser of 3:1 and four fifths of its contrast on the plate VI card. Solved
 that way the level is 26 to 36 of 255 by navy, and the contact log's, on its deeper veil,
-41 to 47. It is a darken blend, the lesser of the water and that grey, laid after the frost
+41 to 47. The port's is 33. It is a darken blend, the lesser of the water and that grey, laid after the frost
 and before the veil, so the tint still lies over it. Over the four frames' console it moves
 0.4 to 5.8 % of pixels by more than 2 levels and under 0.1 % by more than 12. Under a lamp
 behind a pane, it is what keeps every word. The rim's sheen lies on the band and never over
@@ -369,14 +371,35 @@ such as the selection card's `PR2`, is black at 20 % under the `chip` ink. The S
 dark glass, `rgba(2, 6, 10, 0.55)`, with a white streak at 22 % along its top; its liquid is
 the band's ink.
 
+**A menu's controls are the same wells** ([ui-ux.md](ui-ux.md) §12.5, "The menus' glass").
+A key is one, with a glint of white at 18 % along its top, and 15 % to 6 % under the pointer
+with its rim at half strength. It is lit in the tells ink where it is on or commits, at 11 %,
+and in the asks ink where it waits on the player, at 7 %. A keyboard's focus is a 2 px ring in
+the tells ink, 2 px off the key.
+
+| Control | Drawn as |
+| --- | --- |
+| A choice of a few | the tab row: a capsule of the tube's glass at 40 %, and the tab's white pill under the one on show |
+| A slider | the SIG tube, 8 px tall, its liquid the tells ink at 58 % and its thumb white. Ten full tubes at full strength are a wall of light |
+| A switch | the same tube, 34 × 18 px, lit in the tells ink when it is on |
+| A text, a list, a roster | a well in black at 24 % |
+| A key's name | a tag in black at 30 %, in the data face |
+| A cost about to be paid | a well lit in `neon-red` at 14 %, its words in `text`. The key that pays it is lit at 30 % |
+| A navy to choose | a key rimmed in that navy's primary, its glyph in the same ink and its name in `text` |
+
+A greyed key takes the `off` ink in place of the card's 40 %, since rule 3's floor for greyed
+words is 4.5:1 and a dimmed word holds under 3:1 on the field.
+
 | Navy | Tint | Tint alpha | Rim colour | Corners | Rim band | Bend | Magnified | Frost |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Consortium | `#967042` | 0.16 | `#FFE4BE` | 12 px | 12 px | 210 | 1.16 | 1.2 px |
 | Commune | `#409E80` | 0.15 | `#D6FFEC` | 24 px, 40 px at the bottom right | 13 px | 300 | 1.22 | 1.5 px |
 | Directorate | `#606284` | 0.17 | `#E2E4FF` | 5 px, 14 px chamfers at top left and bottom right | 11 px | 180 | 1.14 | 1 px |
 | Knights | `#3460AA` | 0.17 | `#E8F0FF` | 8 px | 10 px | 160 | 1.12 | 0.6 px |
+| The port | `#3A78A0` | 0.15 | `#D8F1FF` | 18 px | 12 px | 240 | 1.18 | 1.2 px |
 
-*Bend* is the displacement's scale: an offset of half that many pixels where the map
+The port's tint is a sea blue, greyer and greener than the Knights', and it carries no
+ornament. *Bend* is the displacement's scale: an offset of half that many pixels where the map
 swings fully. Ornament by navy: the Consortium's two bolts and the Knights' two pins, 2.6
 px, at the top corners of a pane over 120 by 60 px; the Directorate's titanium edge along
 each pane's top, `#ECF0FF` at 85 %; and the Knights' staff, five rules 3 px apart at the
@@ -427,7 +450,8 @@ the other two bands or the other palettes, so until one is, a band's liquid is i
 | Directorate | Saira Stencil One | Kode Mono |
 | Knights | Bruno Ace SC | Geist Mono |
 
-Labels, a key's words and prose are Saira 400 to 600 in all four, 12 px at the least.
+The port is set in the `plate` row's two. Labels, a key's words and prose are Saira 400 to
+600 in all of them, 12 px at the least.
 Every face is under the SIL Open Font License 1.1 and is vendored beside the display face
 (`packages/frontend/src/assets/fonts/`), so the client still works offline. Every data
 face is monospaced, which is what keeps a readout's digits from shifting. A large numeral
@@ -439,9 +463,10 @@ and it is never synthesised bold.
 Faction identity (see [factions.md](factions.md) and the palette table in
 [art-direction.md](art-direction.md)) rides *on top of* the chrome. The faction
 colour appears in unit running lights, wireframe silhouettes, and the
-player-colour trim only: a frame never wears it. The port's frame is always
-cyan/magenta, and a match's is its navy's glass ([Navy dress](#navy-dress)), tinted
-bronze, sea green, slate or cyanotype, which is no navy's signal colour.
+player-colour trim only: a frame never wears it. A match's frame is its navy's glass
+([Navy dress](#navy-dress)), tinted bronze, sea green, slate or cyanotype, which is no
+navy's signal colour, and the port's is clear glass. One key wears a navy's colour, the
+one a commander picks that navy with.
 
 | Faction | Neon signal | Noir treatment |
 | --- | --- | --- |
@@ -1290,8 +1315,8 @@ off the ground.
   face ([ui-ux.md](ui-ux.md) §12.5).
 
 - `packages/frontend/src/game/hudDress.ts` — the glass's inks and the four navies' tints,
-  rims, corners, bends and faces, one table for the canvas HUD and the DOM panels. Until
-  the glass is built (#2182) it holds the four material dresses of #2178.
+  rims, corners, bends and faces, one table for the canvas HUD and the DOM panels, and the
+  port's beside them (`PORT_DRESS`). `App.css`'s "The menus' glass" is the menus' wells.
 
 When this doc and the code disagree, one of them is wrong — say which one you
 are changing and why.
