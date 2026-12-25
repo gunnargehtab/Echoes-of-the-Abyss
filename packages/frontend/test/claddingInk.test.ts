@@ -601,7 +601,7 @@ describe('the approved models against Block 2b', () => {
     assert.ok(finishes.filter((f) => f.lamp).every((f) => f.saturation >= GREY_FROM));
   });
 
-  it("draws every Directorate hull's and yard's shell at one level, for each carries the pale edge (#2248, #2258)", () => {
+  it('puts the pale edge on every Directorate hull and yard, so the hulls share one shell level and the yards another (#2248, #2258)', () => {
     // The register is by rank, so the edge is what puts the shell where it is:
     // a model without one would draw its plates twice as bright as the next.
     const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
@@ -628,6 +628,10 @@ describe('the approved models against Block 2b', () => {
     };
     assert.ok(Math.abs(drawn('shell_violet') - 0.072) < 5e-4);
     assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
+    // A yard's stand over them by the quarter, which the test of `YARD_LIFT` above holds to the recolour.
+    const quarter = YARD_LIFT[Faction.Directorate]!;
+    assert.ok(Math.abs(quarter * drawn('shell_violet') - 0.09) < 5e-4);
+    assert.ok(Math.abs(quarter * drawn('shell_black') - 0.085) < 5e-4);
   });
 
   it('leaves nothing glossier than the shell on a Directorate hull or yard, so only a lamp burns (#2297, #2318)', () => {

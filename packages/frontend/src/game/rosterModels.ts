@@ -28,7 +28,8 @@
  *   is `CLADDING_CEILING` — without which a navy inked dark rendered dark. A
  *   finish authored pale stands off it: over it, or a step under where it is a
  *   matte metal (claddingInk.ts `paleLift`). One under a dark trim sheet stands
- *   over it by what the sheet takes (`TRIM_SHEET.LIFT`).
+ *   over it by what the sheet takes (`TRIM_SHEET.LIFT`), and a yard's by what a
+ *   base in its navy's dark paint needs (`YARD_LIFT`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
@@ -473,8 +474,9 @@ function recolor(
     // A dark sheet takes the finish down, so the finish stands over the
     // register by what its navy says the sheet takes (#2280).
     const lift = typeof sheet === 'string' ? (TRIM_SHEET.LIFT[sheet] ?? 1) : 1;
-    // A yard's cladding stands over its ships' by what its navy says a base needs (#2258). Its
-    // lamps do not: a lamp is a loudness, and its glass is the ships'.
+    // A yard's cladding stands over its ships' by what its navy says a base needs (#2258), and
+    // glass the block lights only later is cladding here. Its lit lamps do not: a lamp is a
+    // loudness, and its glass is the ships'.
     const base = yard && !isLamp(material) ? (YARD_LIFT[faction] ?? 1) : 1;
     claddingInk(
       material.color,

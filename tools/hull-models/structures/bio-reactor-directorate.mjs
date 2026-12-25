@@ -18,8 +18,8 @@
  * intake arms are the kit's `reactorBed` and `reactorIntakeArm` — the
  * faction-neutral skeleton every navy bolts the same way (#608, #652) — in
  * the ships' finishes since #2258 (`hullSkins`): black for the holdfast and
- * the slab, horn for the kerb, the rakes and the anchor feet, steel for the
- * booms, crimson for the run
+ * the slab, horn for the kerb, the rakes' tines and the anchor feet, steel for
+ * the booms and the rakes' beams, crimson for the run
  * lights. What is the Directorate's is the vessel: a carapace mound collared
  * in horn, scuted up the flank, seamed across the crown and spined down one
  * side, with a gullet running out to the Dredge's hopper, from

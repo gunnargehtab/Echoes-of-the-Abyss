@@ -67,6 +67,9 @@ The brightest built view shows 2 pixels over the line.
 
 ![Every lamp out: four yards before, each at its brightest view, and the same four built](lamps-out.jpg)
 
+The built Bastion, Slipway and Refinery show no pixel over the line from any side, so they are pictured from
+yaw 0.
+
 [held.mjs](../held.mjs) reads the eight models against the same files on `main`:
 
 | Yard | Parts, moved | Lamps, moved | Parts in another cladding | Draws | kB |
@@ -110,6 +113,9 @@ brighter than they are (`YARD_LIFT`).
   and only their lit strips draw two of the beams. One lit line on that floor lies in a gantry's pool of
   light, and the new floor returns more of it, so the pool is as bright as the line. And the Cantor's plate
   on its shaded side is lost at Low, as it was before.
+- **One bright pool,** for them too. The Vent Tap's flood lights a pool on its apron, and the new finish
+  returns more of it: luma 165 where it was 133, beside the yard's own lit mouth at 114. No lamp moved, and
+  the mock-up reads the same. The count above is with every beam out, so it does not say this.
 - **The round shapes.** The ships went from spheres to lapped plates in
   [#2268](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2268), and the yards keep theirs.
   This issue moves no shape.

@@ -317,9 +317,9 @@ export const ink = {
    * with. It is also what darkens the shell. The recolour sets a model's level
    * by its brightest finish (rosterModels.ts `recolor`), so on a hull carrying
    * this one the two shells draw at 0.072 and 0.068 linear, where `chitin_red`
-   * set its own plates at 0.160 and the violet beside them at 0.098. So every
-   * hull and every yard carries it, or one without it would draw its shell
-   * twice as bright.
+   * set its own plates at 0.160 and the violet beside them at 0.098. A yard's
+   * draw a quarter over a hull's (`YARD_LIFT`). So every hull and every yard
+   * carries it, or one without it would draw its shell twice as bright.
    *
    * Matte, where the mock-up's was polished to 0.36. Some of these parts are flat
    * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
@@ -418,14 +418,16 @@ export const SURFACE = {
  *   the ground the Vent Tap and the Bio-Reactor stand on (`ink.brimBlack`).
  *
  * A yard goes by the same roles: its tiers, tergites and scutes alternate as
- * plates do, its claws and mandibles are horn and so is every seam, ridge and
- * ring between two shells, and its pipes, cranes and tanks are steel.
+ * plates do, its claws and mandibles are horn, and its pipes, cranes and tanks
+ * are steel. The seams, ridges and rings between two shells are horn too, but
+ * for the one across the Bio-Reactor's crown, which is black and raised.
  *
- * The two shells draw alike, 0.072 and 0.068, and it is the pale lip between
- * them that shows where one plate ends. So a shell laid on a shell with no horn
- * between the two is lost, and one of the pair is steel or horn instead: the
- * Cantor's lower tier and its three plates, the Slipway's floor, the deck of
- * the hull on its blocks.
+ * The two shells draw alike, at 0.072 and 0.068 on a hull and at 0.090 and
+ * 0.085 on a yard (`YARD_LIFT`), and it is the pale lip between them that shows
+ * where one plate ends. So a flat shell laid on a shell with no horn between
+ * the two is lost, and one of the pair is steel or horn instead: the Cantor's
+ * lower tier and its three plates, the Slipway's floor, the deck of the hull on
+ * its blocks.
  *
  * A hull builder's roles are named for the finishes they were written in, so a
  * hull hands `tergites` its black as `red`. A yard's are named for these.
@@ -3367,7 +3369,7 @@ export const slipwayPylon = (violet, rule = METRE) =>
 
 /**
  * The hull in progress on the keel blocks: a carapace orb in violet
- * pressed to 112 m long and 12 m tall, with a slim black deck on it. The kit's
+ * pressed to 112 m long and 12 m tall, with a slim horn deck on it. The kit's
  * `slipwayBed` calls this between the last block and the sill.
  */
 export function slipwayHull(root, { hull: skin, deck: decking }, opts = {}) {
@@ -3639,7 +3641,7 @@ export function carapaceTiers(root, { tiers, cut: rule = METRE }) {
  * sphere (5.53, 5.531 and 5.532 — a millimetre apart each, so none fights
  * the one under it) at the same centre, each a window `phi` and `theta`
  * [start, length] wide (16 × 3 in the file). The export drew them two-sided
- * in a violet of their own; they are the black shell since #2258, one-sided,
+ * in a violet of their own; they are dull steel since #2258, one-sided,
  * and the dome behind them is all a second face would show. Every count is
  * the rule's as placed (`cut`, #919), a window's prorated over its arc as the
  * measure reads it.

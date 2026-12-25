@@ -723,13 +723,14 @@ their hulls' finishes now, name for name.
 **The Directorate's.**
 
 - **A yard goes by its hulls' roles.** What is plated turns about `shell_violet` and `shell_black`: the
-  Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body, every scute. The seams,
-  ridges and rings between shells are `horn_pale`, as are claws, mandibles, teeth and the Cantor's
-  hydrophone spines. Pipes, cranes and tanks are `dull_steel`. No part is red.
-- **A flat shell laid on a shell is lost.** The two draw alike, at 0.072 and 0.068, and what shows where
-  a plate ends on a hull is the pale lip between them. So the Cantor's lower tier, its three plates and
-  the Slipway's floor are `dull_steel`, and the deck of the hull on the Slipway's blocks is `horn_pale`.
-  A tergite or a scute stays shell on shell, since its curve shows it.
+  Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body, every scute. Claws,
+  mandibles, teeth and the Cantor's hydrophone spines are `horn_pale`. So are the seams, ridges and rings
+  between shells, but for the raised seam across the Bio-Reactor's crown, which is `shell_black`. Pipes,
+  cranes and tanks are `dull_steel`. No part is red.
+- **A flat shell laid on a shell is lost.** The two draw alike, at 0.090 and 0.085 here and at 0.072 and
+  0.068 on a hull, and what shows where a plate ends there is the pale lip between them. So the Cantor's
+  lower tier, its three plates and the Slipway's floor are `dull_steel`, and the deck of the hull on the
+  Slipway's blocks is `horn_pale`. A tergite or a scute stays shell on shell, since its curve shows it.
 - **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's. In its
   hulls' paint alone the opening base stood 11.4 L\* over the ground at Survey, in the mock-up, where the
   Commune's and the Consortium's accepted ones stand 13.2 and 13.0. A quarter over, it stands 14.2
@@ -1084,7 +1085,8 @@ What the acceptance settled:
 - **Noise moved lamps and no plate.** This navy's paint dims below its hull's rest.
 - **The black plate's share of the ink** is 0.45, where a finish at its saturation wears 0.57
   ([above](#grey-plate-wears-less-of-the-ink--spec-2158)).
-- **The register.** The Directorate's and the Knights' brightest finish stands at 0.16, and the
+- **The register.** The Directorate's brightest finish stands at 0.16 on a hull and 0.2 on a yard
+  ([in development](#the-yards-in-their-ships-finish--in-development-2258)), the Knights' at 0.144, and the
   Commune's at 0.3 for a sheet that takes two thirds back. The Consortium's steel is 0.2 where it is
   new, and averages 0.14 over the sheet with its age, its seams and its rust.
 

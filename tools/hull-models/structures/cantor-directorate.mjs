@@ -8,8 +8,8 @@
  * apex" (docs/asset-prompts-3d.md, STRUCTURE — Cantor, as #893 amended
  * it). The
  * Directorate's own, no other navy's: two carapace tiers turned 0.16 and
- * 0.42 rad under a weld collar; a violet half-orb of a dome with three black
- * shell plates grown over it a millimetre proud; forty-two hydrophone
+ * 0.42 rad under a weld collar; a violet half-orb of a dome with three steel
+ * shell plates laid a metre or so over it; forty-two hydrophone
  * spines in four rings down the dome, each leaning out along its own
  * bearing; the primary quill — three segments and a lit tip — off the apex
  * boss; nineteen photophores in three runs across the dome and three round
