@@ -74,7 +74,12 @@ function periodBand(timbre: ContactTimbre): [number, number] | null {
  * instant the caller asked: a mechanism's train is scheduled ahead on the
  * audio clock, so these are the times the player hears and not the times the
  * driver happened to tick.
+ *
+ * Every voice driven here takes the same `TURN`, so two runs draw the same
+ * waits and what differs between their trains is what the test changed.
  */
+const TURN = 0.5;
+
 function drive(
   identity: Partial<VoiceInputs>,
   tier: ResolutionTier,
@@ -85,7 +90,8 @@ function drive(
   const destination = context.createGain();
   const voice = new ContactVoice(
     context as unknown as AudioContext,
-    destination as unknown as AudioNode
+    destination as unknown as AudioNode,
+    TURN
   );
   const osc = context.nodes.find((n): n is StubOscillatorNode => n instanceof StubOscillatorNode)!;
   // The gain the oscillator feeds is `oscGain`, by the graph the constructor
@@ -341,13 +347,15 @@ describe('contact timbre', () => {
  *
  * `drive` finds its oscillator as the first in the context; a fixture standing
  * several cohorts in one water has to find each through the edge its own
- * constructor built, which is the same route and not the same index.
+ * constructor built, which is the same route and not the same index. Given no
+ * `turn` it draws for itself, as every voice in the game does.
  */
-function voiceIn(context: HeadlessAudioContext, destination: StubGainNode) {
+function voiceIn(context: HeadlessAudioContext, destination: StubGainNode, turn?: number) {
   const from = context.nodes.length;
   const voice = new ContactVoice(
     context as unknown as AudioContext,
-    destination as unknown as AudioNode
+    destination as unknown as AudioNode,
+    turn
   );
   const osc = context.nodes
     .slice(from)
@@ -390,7 +398,9 @@ function instantsOf(gain: StubGainNode): number[] {
  * `SWARM_LAYERS` are clusters — but only if the run starts where one does. A
  * voice promoted into the swarm starts its at the instant the family changed,
  * and `to` is how a fixture that later *demotes* one stops the read before the
- * thump that follows, which is not a cluster and is not a third of one.
+ * thump that follows, which is not a cluster and is not a third of one. The
+ * demotion can fall between two layers of one cluster, so what is left of that
+ * one is dropped.
  */
 function clustersFrom(
   gain: StubGainNode,
@@ -398,6 +408,7 @@ function clustersFrom(
   to = Infinity
 ): { at: number; span: number }[] {
   const at = instantsOf(gain).filter((t) => t >= from && t < to);
+  if (to !== Infinity) at.length -= at.length % SWARM_LAYERS;
   // The stub keeps the writes a `cancelScheduledValues` cancelled, so a strike
   // left in the window would shift every boundary by one and every span below
   // would be between two clusters rather than inside one. Cheap to assert, and
@@ -482,8 +493,8 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
   it('places a family’s events at the same instants however often it is asked', () => {
     // The property the rest of this block rests on, and the one that makes
     // §8.1's separation a fact about the mix rather than about its driver. A
-    // mechanism's train is a function of its own start and of nothing the
-    // caller did, so a caller that runs at 5 Hz and one that runs at 60 hear
+    // mechanism's train is a function of its own start, of its voice's own
+    // draws (`drive` gives both the same) and of nothing the caller did, so a caller that runs at 5 Hz and one that runs at 60 hear
     // the same clicks at the same moments — which is exactly what was not true
     // before #731.
     //
@@ -578,6 +589,86 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
         `${slower.name} (${slower.lo.toFixed(4)} s at its fastest) is under 1.2x clear of ` +
           `${faster.name} (${faster.hi.toFixed(4)} s at its slowest)`
       );
+    }
+  });
+
+  it('lets no family keep a round, by itself or with another', () => {
+    // §8 has a beat to be the Consortium's and §8.1 wants the screw "never quite"
+    // regular. A wander worked out from the clock settles into a round: ordnance
+    // repeated itself every seven events and the Directorate every sixteen, and
+    // since every voice read one clock, voices found on one tick were one train
+    // (#2246). The thump's own half of this is `contactThump.test.ts`'s.
+    //
+    // Both readings are the median change between one event and the event `lag`
+    // later, as a share of the family's wander: of a wait, a voice repeating
+    // itself; of the gap to another voice's next event, two in step. Off the clock
+    // each family came under a tenth on one or the other. Drawn, nothing here comes
+    // under 0.2.
+    const LAGS = 24;
+    const LEAST = 0.1;
+    const closest = (of: number[]): number => {
+      let least = Infinity;
+      for (let lag = 1; lag <= LAGS; lag++) {
+        const off = of.slice(lag).map((x, i) => Math.abs(x - of[i]!));
+        least = Math.min(least, off.sort((a, b) => a - b)[Math.floor(off.length / 2)]!);
+      }
+      return least;
+    };
+
+    for (const [name, identity] of SOUNDING) {
+      const timbre = timbreFor(identityFor(identity))!;
+      if (timbre.jitter === 0) continue; // The Consortium, whose beat it is.
+      const wander = timbre.jitter / timbre.rateHz;
+      const layers = timbre.mechanism === 'swarm' ? SWARM_LAYERS : 1;
+      const spanS = 150 / timbre.rateHz;
+
+      // Everything a ping finds is classified on one tick, and a patrol is not.
+      for (const apart of [0, 1]) {
+        const context = new HeadlessAudioContext();
+        const destination = context.createGain();
+        const voices = Array.from({ length: MAX_CONTACT_VOICES }, () =>
+          voiceIn(context, destination)
+        );
+        for (let tick = 0; tick * ECHO_STEP_S < spanS; tick++) {
+          for (const [i, { voice }] of voices.entries()) {
+            if (tick < i * apart) continue;
+            voice.update(
+              {
+                tier: ResolutionTier.Classification,
+                biome: Biome.OpenWater,
+                freshness: 1,
+                ...identity,
+              },
+              context.currentTime
+            );
+          }
+          context.advance(ECHO_STEP_S);
+        }
+        // A swarm's event is its cluster, so its train is each cluster's first click.
+        const trains = voices.map(({ gain }) =>
+          instantsOf(gain).filter((_, i) => i % layers === 0)
+        );
+
+        const when = apart === 0 ? 'found on one tick' : 'found a tick apart';
+        for (const [i, one] of trains.entries()) {
+          assert.ok(one.length > LAGS * 4, `${name} rendered too few events to measure`);
+          const alone = closest(intervals(one)) / wander;
+          assert.ok(alone > LEAST, `${name} repeats itself, to ${alone.toFixed(3)} of its wander`);
+          for (const other of trains.slice(i + 1)) {
+            const gaps: number[] = [];
+            let next = 0;
+            for (const at of one) {
+              while (next < other.length && other[next]! < at) next++;
+              if (next < other.length) gaps.push(other[next]! - at);
+            }
+            const together = closest(gaps) / wander;
+            assert.ok(
+              together > LEAST,
+              `two of ${name} ${when} fall into step, to ${together.toFixed(3)} of their wander`
+            );
+          }
+        }
+      }
     }
   });
 
@@ -935,13 +1026,18 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
 
     // And it is a *cycle* rather than a one-off, measured on the cluster's own
     // spread rather than on gaps: a closed cluster produces two near-zero gaps
-    // every period, so counting those counts clusters, not cycles. `emit`
+    // every period, so counting those counts clusters, not cycles. Counted as a
+    // share of the cluster's own period, since the period wanders too. `emit`
     // writes one cluster's layers together and in order, so every run of
     // `SWARM_LAYERS` events is one cluster and its first-to-last span is the
     // spread the design breathes.
     const spreads: number[] = [];
-    for (let i = 0; i + SWARM_LAYERS <= swarm.events.length; i += SWARM_LAYERS) {
-      spreads.push(swarm.events[i + SWARM_LAYERS - 1]!.at - swarm.events[i]!.at);
+    const shares: number[] = [];
+    for (let i = 0; i + SWARM_LAYERS < swarm.events.length; i += SWARM_LAYERS) {
+      const at = swarm.events[i]!.at;
+      const spread = swarm.events[i + SWARM_LAYERS - 1]!.at - at;
+      spreads.push(spread);
+      shares.push(spread / (swarm.events[i + SWARM_LAYERS]!.at - at));
     }
     assert.ok(spreads.length > 100, 'too few clusters to measure a cycle');
     const widest = Math.max(...spreads);
@@ -952,8 +1048,9 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     );
 
     let cycles = 0;
-    for (let i = 1; i < spreads.length; i++) {
-      if (spreads[i]! < widest / 2 && spreads[i - 1]! >= widest / 2) cycles++;
+    const half = Math.max(...shares) / 2;
+    for (let i = 1; i < shares.length; i++) {
+      if (shares[i]! < half && shares[i - 1]! >= half) cycles++;
     }
     assert.ok(cycles >= 2, `the swarm closed ${cycles} times in ${SPAN_S} s, which is not a cycle`);
 
@@ -1035,9 +1132,9 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     const context = new HeadlessAudioContext();
     const destination = context.createGain();
 
-    const early = voiceIn(context, destination);
+    const early = voiceIn(context, destination, TURN);
     const late = voiceIn(context, destination);
-    const twin = voiceIn(context, destination);
+    const twin = voiceIn(context, destination, TURN);
 
     const inputs = (tier: ResolutionTier): VoiceInputs => ({
       tier,
@@ -1082,7 +1179,8 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // is a property of the train rather than a seed, so two cohorts whose
     // trains start on the same tick *do* share it — exactly as two Consortium
     // contacts classified together share `strokePhase`. What is gone is every
-    // swarm agreeing whatever its history.
+    // swarm agreeing whatever its history. The twin is given the same draws
+    // too, or its clicks would land by its own waits (#2246).
     assert.deepEqual(
       instantsOf(twin.gain),
       instantsOf(early.gain),
@@ -1105,7 +1203,7 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     const period = 1 / FACTION_TIMBRE[Faction.Directorate].rateHz;
     const context = new HeadlessAudioContext();
     const destination = context.createGain();
-    const cohort = voiceIn(context, destination);
+    const cohort = voiceIn(context, destination, TURN);
 
     // It falls half a cycle in, where the cluster is at its widest. That is
     // the guard row 26 spends its `sawMidCycle` on: a fixture that fell while
@@ -1167,11 +1265,18 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // did. Absolute time gave 0.19 Hz at every freshness and that is the rate
     // this keeps: the decision on #731 changed whose cycle it is, not how fast
     // it runs.
+    //
+    // A cluster is read as a share of its own period, the wait to the next one.
+    // In seconds it also carries that period's wander, and near the half-way mark
+    // the wander alone takes it back and forth over the line, which counts one
+    // closing several times.
     const cycleS = 1 / SWARM_ORGANISE_HZ;
     const closings = (events: { at: number }[]) => {
       const spans: { at: number; span: number }[] = [];
-      for (let i = 0; i + SWARM_LAYERS <= events.length; i += SWARM_LAYERS) {
-        spans.push({ at: events[i]!.at, span: events[i + SWARM_LAYERS - 1]!.at - events[i]!.at });
+      for (let i = 0; i + SWARM_LAYERS < events.length; i += SWARM_LAYERS) {
+        const at = events[i]!.at;
+        const period = events[i + SWARM_LAYERS]!.at - at;
+        spans.push({ at, span: (events[i + SWARM_LAYERS - 1]!.at - at) / period });
       }
       const widest = Math.max(...spans.map((s) => s.span));
       const at: number[] = [];
