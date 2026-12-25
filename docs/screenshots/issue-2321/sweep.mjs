@@ -119,7 +119,11 @@ const rows = await page.evaluate(
             sum.hole += Math.max(0, mask[i] - seen[i]);
             sum.missed += Math.max(0, under[i] - mask[i]);
             sum.tied += Math.abs(seen[i] - under[i]);
-            if (canvas[i] !== last[i] || canvas[i + 1] !== last[i + 1] || canvas[i + 2] !== last[i + 2])
+            if (
+              canvas[i] !== last[i] ||
+              canvas[i + 1] !== last[i + 1] ||
+              canvas[i + 2] !== last[i + 2]
+            )
               sum.moved++;
           }
         }
@@ -135,7 +139,9 @@ await browser.close();
 
 const share = (part, whole) => `${((100 * part) / whole).toFixed(1)} %`;
 rows.sort((a, b) => b.hole / b.lamp - a.hole / a.lamp);
-for (const { slug, lamp, hole, missed, tied, moved } of rows.filter((r) => r.hole + r.missed + r.moved > 0))
+for (const { slug, lamp, hole, missed, tied, moved } of rows.filter(
+  (r) => r.hole + r.missed + r.moved > 0
+))
   console.log(
     slug.padEnd(28),
     `hole ${share(hole, lamp)}`.padEnd(14),

@@ -3,8 +3,9 @@
 [#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321): at Low, a lamp that
 something hid cut a dark hole in the lamp halo. The halo skips every pixel a lamp marked in the
 canvas stencil, and a plate drawn after the lamp left the mark. Now an opaque lamp draws after
-everything else opaque. A closed tunnel roof blends at Low, so it draws later still, and it takes
-back the marks it covers ([art-direction.md](../../art-direction.md#lamp-halo--spec), "Composite").
+everything else opaque. Two things hide a lamp and blend, so they draw later still, and they take
+back the marks they cover: a closed tunnel roof at Low, and the flat sprite a hull wears without its
+model ([art-direction.md](../../art-direction.md#lamp-halo--spec), "Composite").
 
 **A software rasteriser drew every frame** (SwiftShader, the live client). [staging.patch](staging.patch)
 holds every entity at SIG 80 or over, which is what a Knights' Bastion strikes at an instant refit.
@@ -26,25 +27,34 @@ Foundry's tank, inside the Verger's ring lamps and round the Vent Tap's well.
 
 A Reciter half behind the west tunnel's closed roof, enlarged four times.
 
+![A flat grey hull over a glowing one, twice: on the left dark bars cross the flat hull, on the right the glow falls on it whole](sprite.jpg)
+
+A Light Scout over a Reciter's bow lamps, its model refused, so it stays the flat sprite it loads as.
+
 ## What the live client counted
 
-`capture.mjs` reads each view above. A pixel is hidden when a lamp marked it and does not show
-there. A draw is over a lamp when it is solid, follows the first lamp and leaves its marks.
+`capture.mjs` reads each view above. A pixel is hidden when a lamp marked it and something covers
+the lamp there: anything opaque, a closed roof, or a sprite at half strength or more.
 
-| View | Hidden pixels, `main` | The fix | Draws over a lamp, `main` | The fix |
-| --- | --- | --- | --- | --- |
-| Bastion | 1,898 | 0 | 6 | 0 |
-| Foundry | 5,874 | 0 | 13 | 0 |
-| Verger | 495 | 0 | 4 | 0 |
-| Vent Tap | 5,818 | 0 | 8 | 0 |
-| Reciter, at the roof | 258 | 0 | 2 | 0 |
-| Bastion, at High | 0 | 0 | 0 | 0 |
-| Reciter, at the roof, at High | 0 | 0 | 0 | 0 |
+| View | Hidden pixels, `main` | The fix |
+| --- | --- | --- |
+| Bastion | 1,898 | 0 |
+| Foundry | 5,874 | 0 |
+| Verger | 495 | 0 |
+| Vent Tap | 5,818 | 0 |
+| Reciter, at the roof | 258 | 0 |
+| Light Scout's sprite | 309 | 0 |
+| Bastion, at High | 0 | 0 |
+| Reciter, at the roof, at High | 0 | 0 |
+| Light Scout's sprite, at High and pixel ratio 1 | 126 | 0 |
 
-High was clear already, on a yard as on a hull: its world pass draws an own model's plates, the
-ground and the roofs before the canvas draws a lamp. Both trees mark the same 10,048 pixels on the
-Bastion there. A contact's model draws on the canvas at both qualities, so there the new order is
-what keeps its plates from holding a mark.
+Behind an own model's plates High was clear already, on a yard as on a hull: its world pass draws
+those plates, the ground and the roofs before the canvas draws a lamp. Both trees mark the same
+10,048 pixels on the Bastion there. A sprite and a contact's model draw on the canvas at both
+qualities, so the fix reaches High for them.
+
+A sprite has a soft rim, and it takes marks too. So a lamp seen through the rim takes some of the
+halo: 72 pixels of the Light Scout's view at Low, and 46 at High.
 
 ## What a sweep of every model counted
 
