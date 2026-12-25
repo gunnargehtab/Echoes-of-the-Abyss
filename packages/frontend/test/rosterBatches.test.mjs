@@ -418,8 +418,8 @@ describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp hal
   });
 
   it('leaves a lamp that blends where it stood among the blended', async () => {
-    // Three draws the blended after everything opaque and by distance: at the
-    // opaque lamps' order this haze would draw over what floats before it.
+    // three.js draws the blended after everything opaque and by distance: at
+    // the opaque lamps' order this haze would draw over what floats before it.
     for (const key of [
       { structure: StructureKind.SporeVeil, faction: Faction.Pelagia },
       { structure: StructureKind.SoundingSpire, faction: Faction.Hadron },
