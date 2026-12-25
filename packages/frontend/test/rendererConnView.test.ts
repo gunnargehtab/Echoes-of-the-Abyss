@@ -1297,6 +1297,8 @@ describe('renderer smoke test: the conn view', () => {
           groundShadowTiles: 0,
           groundShadowBytes: 0,
           frameGpuBudgetMs: 8,
+          frameCallBudget: 300,
+          frameTriangleBudget: 400_000,
         },
         'Low holds nothing of High’s'
       );

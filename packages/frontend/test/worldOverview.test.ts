@@ -23,6 +23,7 @@ import {
 } from 'three';
 import {
   BANDING_GROUND_REGION,
+  LOW_GRAPHICS,
   SORROWGATE_GROUND,
   SORROWGATE_REGION,
   WORLD,
@@ -96,6 +97,10 @@ function sorrowgate(): TerrainPayload & { region: string } {
 }
 
 const HOLE = detailRect(SORROWGATE_REGION);
+
+/** Whether a frame's ledger is within gate 6's two counts at Low, which every placed mission draws. */
+const insideGate6 = ({ calls, triangles }: { calls: number; triangles: number }): boolean =>
+  calls <= LOW_GRAPHICS.FRAME_CALLS && triangles <= LOW_GRAPHICS.FRAME_TRIANGLES;
 
 describe('the overview grid (§7.3)', () => {
   it('covers the atlas at two vertices a 1,000 m cell, on the authored floor alone', () => {
@@ -412,7 +417,7 @@ describe('the overview in the pilot view (#1459)', () => {
     assert.equal(mesh.visible, false, 'at full strength all of it is backdrop');
     assert.equal(drawn.calls - gl.ledger.calls, 1, 'one draw call');
     assert.equal(drawn.triangles - gl.ledger.triangles, 28_080, 'its triangles, cut');
-    assert.ok(drawn.calls <= 150 && drawn.triangles <= 400_000, 'inside gate 6 with it drawn');
+    assert.ok(insideGate6(drawn), 'inside gate 6 with it drawn');
     view.resetForNewMatch();
     pumpAnimationFrames(2);
     assert.equal(mesh.visible, true, 'and drawn again as the fade goes out');
@@ -671,7 +676,7 @@ describe("another region's detail, where no session holds it (§7.5)", () => {
     // 160 × 144 quads of the whole detail, two triangles each, on the frame,
     // and the frame inside gate 6 with it.
     assert.ok(gl.ledger.triangles >= 28_080 + 160 * 144 * 2);
-    assert.ok(gl.ledger.calls <= 150 && gl.ledger.triangles <= 400_000, 'inside gate 6');
+    assert.ok(insideGate6(gl.ledger), 'inside gate 6');
     // Its edge on the overview's surface (§7.3, "Seam"): no crack, no ledge.
     const grid = overviewGrid();
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;

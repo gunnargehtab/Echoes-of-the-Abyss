@@ -1292,6 +1292,11 @@ Cruiser's `amber_vent` burns at 3.516 on `#B07A1E` where it burned at 2.2 on `#F
 Metalness and roughness survive the recolour where a hue does not, so the finish moves are
 the visible ones, in the conn view; the chart's bake reads base colour and light alone.
 
+**A finish is a draw call.** At the Low quality every finish a model wears costs a call, however
+many of it are in the water, and a navy's models have one share of the frame's calls between them
+([graphics-standards.md](graphics-standards.md) gate 6, "A mixed fleet"; #2319). A finish a model
+wears already is free to use again; a new one is spent out of that share.
+
 ### Two names, one fixture — folded in #891
 
 The rule is by name, so two names for one fixture passed it, and #888 left them as a

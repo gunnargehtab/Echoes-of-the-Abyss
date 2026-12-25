@@ -890,7 +890,7 @@ before/after sequence for each implemented camera or world increment, keeping me
 evidence folders unchanged. A standalone model viewer cannot pass the integrated row.
 
 **Budgets are gates, not forecasts.** Retain [graphics-standards.md](graphics-standards.md)
-gate 6's 150 draw calls and DPR of at most 1.5. At the Low graphics quality this study's
+gate 6's draw calls and DPR of at most 1.5. At the Low graphics quality this study's
 frame cap is 720,000 triangles
 over every pass rather than gate 6's 400,000, by the owner's decision on #1712
 (2 November 2026): the kelp forest is a development slice for map design patterns and may
