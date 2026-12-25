@@ -84,5 +84,37 @@
    { "camera": "low", "calls": 270, "triangles": 266448, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 },
    { "camera": "survey", "calls": 271, "triangles": 266842, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 }
   ]
+ },
+ "opening, kelp-labyrinth": {
+  "consortium": [
+   { "camera": "home", "calls": 73, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 71, "triangles": 158758, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 74, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 75, "triangles": 166482, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "opening, abyssal-rift-corridor": {
+  "consortium": [
+   { "camera": "home", "calls": 68, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 68, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 69, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 68, "triangles": 117444, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "met, the Consortium's hulls": {
+  "commune": [
+   { "camera": "home", "calls": 274, "triangles": 419952, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "close", "calls": 256, "triangles": 405454, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "low", "calls": 276, "triangles": 419974, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "survey", "calls": 276, "triangles": 420370, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 }
+  ]
+ },
+ "met, the Directorate's hulls": {
+  "commune": [
+   { "camera": "home", "calls": 248, "triangles": 420098, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "close", "calls": 230, "triangles": 405608, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "low", "calls": 250, "triangles": 420086, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "survey", "calls": 250, "triangles": 420524, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 }
+  ]
  }
 }

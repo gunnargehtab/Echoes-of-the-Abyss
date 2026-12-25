@@ -8,7 +8,7 @@
  * Builds each template as the client does at Low, from the committed files. "Merged" is what a navy
  * would ask with a model's cladding drawn as one mesh, its lamps left as they are: the option #2319
  * did not take. `packages/frontend/test/lowBudget.test.mjs` holds each navy to its share.
- * The file it writes holds each kind's calls, which matches.mjs reads.
+ * The file it writes holds each kind's calls and triangles, which matches.mjs reads.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { GLTFLoader } from '../../../packages/frontend/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
@@ -51,13 +51,13 @@ const say = (rows) => {
   const merged = add(rows, 'lamps') + rows.length;
   return `${rows.length} kinds, ${add(rows, 'calls')} calls (${merged} merged), at most ${Math.max(...rows.map(({ calls }) => calls))} a model, ${add(rows, 'triangles')} triangles`;
 };
-const calls = {};
+const costs = {};
 for (const faction of kinds(Faction)) {
   const [hulls, theirs, yards] = [[], [], []];
   for (const unit of kinds(UnitKind)) {
     const row = await read({ unit, faction });
     if (row === null) continue;
-    calls[`unit:${unit}:${faction}`] = row.calls;
+    costs[`unit:${unit}:${faction}`] = { calls: row.calls, triangles: row.triangles };
     // The Directorate's four locked hulls keep a file in every navy (#1582), and no yard builds one.
     (unitAvailableTo(unit, faction) ? hulls : theirs).push(row);
   }
@@ -65,10 +65,10 @@ for (const faction of kinds(Faction)) {
     const { faction: lock } = STRUCTURE_STATS[structure];
     if (lock !== undefined && lock !== faction) continue;
     const row = await read({ structure, faction });
-    calls[`structure:${structure}:${faction}`] = row.calls;
+    costs[`structure:${structure}:${faction}`] = { calls: row.calls, triangles: row.triangles };
     yards.push(row);
   }
   console.log(`${Faction[faction]}\n  hulls: ${say(hulls)}\n  structures: ${say(yards)}`);
   if (theirs.length > 0) console.log(`  files no yard of theirs builds: ${say(theirs)}`);
 }
-if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(calls)}\n`);
+if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(costs)}\n`);

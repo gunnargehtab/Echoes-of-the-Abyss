@@ -4,8 +4,8 @@
 Low 150 draw calls, read on forty hulls of one kind. Hulls of a kind draw together, a call for each
 finish they wear, so the count follows the kinds in the water and not the hulls.
 
-**A whole mixed fleet did not fit.** The dearest is the Consortium's: 152 calls beside the two yards
-a match opens with, 191 beside a whole base, and 271 with an enemy navy in sight.
+**A whole mixed fleet did not fit.** The Consortium's draws 152 calls beside the two yards a match
+opens with and 191 beside a whole base. With an enemy navy in sight the dearest frame read is 276.
 
 **The owner raised the limit to 300 on 25 December 2026**, on the counts below. One navy's own models
 may ask 160 of it ([graphics-standards.md](../../graphics-standards.md#low-the-counted-budgets), "A
@@ -48,27 +48,33 @@ forty berths ([staging.patch](staging.patch)). The number is the most calls of t
 | | Commune | 179 | 159 | 178 | 179 | 363,582 |
 | | Directorate | 162 | 146 | 162 | 163 | 299,921 |
 | | Knights | 170 | 156 | 172 | 172 | 188,818 |
-| The same, and 15 of the Knights' 16 kinds tracked | Consortium | 269 | 255 | 270 | 271 | 266,842 |
+| The same, and 15 of the Knights' 16 kinds of hull tracked | Consortium | 269 | 255 | 270 | 271 | 266,842 |
+| The same, and the Consortium's 16 tracked (`FOE=0`) | Commune | 274 | 256 | 276 | 276 | 420,370 |
+| The same, and the Directorate's 14 tracked (`FOE=2`) | Commune | 248 | 230 | 250 | 250 | 420,524 |
 
 A software rasteriser drew these (SwiftShader). Its counts matched the GTX 1070's call for call in
 [issue-1079](../issue-1079/README.md).
 
 - **The rest of the frame is 40 to 45 calls** where the whole force shows: the map, its props, the
-  water, the marks, the lamp halo and the chromatic split. The other two maps read 40 to 47.
+  water, the marks, the lamp halo and the chromatic split. The other two maps read 40 to 47 with the
+  Consortium's opening on them.
 - **A fight adds twelve at most:** ten for ordnance of every kind, one for hits and one for guns.
-- **The triangles fit,** at 363,582 of the 400,000.
+- **The triangles fit beside a navy's own base,** at 363,582 of the 400,000. The Commune's with one of
+  each of the Directorate's hulls in sight draws 420,524.
 
 ## In a match nobody staged
 
 [matches.mjs](matches.mjs) plays eight matches between four computer commanders and adds up what each
-seat would have drawn, looking at the whole map:
+seat would have drawn, looking at the whole map, less a fight's own calls:
 
 - **14 of the 32 seats would have passed 150** at some moment, in seven of the eight matches. The
-  dearest frame is 187, and a seat is over for 8.2 % of its match at most.
+  dearest frame is 192, and a seat is over for 8.3 % of its match at most.
 - **Their own models ask 78 at most.** No commander came near one of every kind.
-- **The enemy in sight took them past it,** at up to 87 calls for 15 kinds at once. The conn view draws a live
-  track as its model ([gate 5](../../graphics-standards.md#5-the-asymmetric-fidelity-law-is-a-rendering-gate)),
-  so each kind of each enemy navy costs its own calls.
+- **The enemy in sight took them past it,** at up to 92 calls for 16 kinds at once. The conn view draws
+  a live track as its model
+  ([gate 5](../../graphics-standards.md#5-the-asymmetric-fidelity-law-is-a-rendering-gate)), so each
+  kind of each enemy navy costs its own calls.
+- **The triangles held,** at 307,770 at most.
 
 ## What a call costs
 

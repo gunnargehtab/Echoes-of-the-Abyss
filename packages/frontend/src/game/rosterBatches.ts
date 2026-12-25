@@ -4,10 +4,11 @@
  *
  * A commander may hold forty berths, and `mergeByMaterial` leaves a model one
  * mesh per material, so a force drawn entity by entity spent a call per
- * material per hull: forty six-material Beacons were 240 calls of the frame's
- * 150. That cost was the CPU's, not the GPU's (gate 6 has the readings), so
- * every own entity of one template — kind, navy, look and palette — draws here
- * as one `InstancedMesh` per material, however many of it there are.
+ * material per hull: forty six-material Beacons were 240 calls of the 150 a
+ * frame had then. That cost was the CPU's, not the GPU's (gate 6 has the
+ * readings), so every own entity of one template — kind, navy, look and
+ * palette — draws here as one `InstancedMesh` per material, however many of it
+ * there are.
  *
  * An entity keeps its own `RosterModelInstance`. Its root is a transform the
  * view moves and this class reads, and its meshes, never drawn, stay where the

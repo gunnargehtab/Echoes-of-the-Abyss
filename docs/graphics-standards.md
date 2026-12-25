@@ -680,28 +680,35 @@ are of it. So a fleet of many kinds asks more than the ceiling's did. Each navy'
 read at Low on Ventfront, one of every hull it can have and Harvesters up to the forty berths
 ([issue-2319](screenshots/issue-2319/README.md)):
 
-| The Consortium's, the dearest of the four | Calls, at most |
-| --- | ---: |
-| Beside the opening's two yards | 152 |
-| Beside a dozen structures, all eight kinds | 191 |
-| The same, with 15 kinds of the Knights' tracked | 271 |
+| The force | Calls, at most | Triangles, at most |
+| --- | ---: | ---: |
+| The Consortium's, the dearest in calls, beside the opening's two yards | 152 | 226 k |
+| The same beside a dozen structures, all eight kinds | 191 | 254 k |
+| The same, with 15 kinds of the Knights' hulls tracked | 271 | 267 k |
+| The Commune's, the dearest in triangles, beside a dozen structures | 179 | 364 k |
+| The same, with the Consortium's 16 kinds of hull tracked | 276 | 420 k |
 
 It does not take a mixed fleet. In eight matches between four computer commanders, 14 of the 32
-seats would have passed 150 at some moment, up to 187. Their own models asked 78 at most, and the
+seats would have passed 150 at some moment, up to 192. Their own models asked 78 at most, and the
 enemies they tracked took them past it. So on 25 December 2026 the owner raised Low's calls from
-150 to **300**. By those readings the parts of the dearest frame add up to 293: 147 for one
-navy's own models, 47 for the map, the water, the marks and the halo, 12 for a fight, and 87 for
+150 to **300**. By those readings the parts of the dearest frame add up to 298: 147 for one
+navy's own models, 47 for the map, the water, the marks and the halo, 12 for a fight, and 92 for
 the most enemy kinds a seat tracked at once. Nothing caps what a seat tracks. Three whole enemy
-navies would ask up to 410, and that edge is recorded, not budgeted, as the triangles' is. The
-triangles held, at 364 k at most of the 400 k. The named GPU drew 336 calls at Low in October, its
-hulls one by one, in 8.0 to 9.0 ms a frame unpaced
+navies would ask up to 410, and that edge is recorded, not budgeted. The named GPU drew 336 calls
+at Low in October, its hulls one by one, in 8.0 to 9.0 ms a frame unpaced
 ([issue-1027](screenshots/issue-1027/README.md)), and today's frames are owed a run
 ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 
+The triangles' limit did not move, and the table's last row passes it, with one of each of the
+Consortium's hulls in sight of the Commune's whole force. No seat of the eight matches came near, at
+308 k at most, so that edge is recorded beside the heavy base's above.
+
 **One navy's own models may ask 160 of the 300:** every hull it can have, the craft its carrier
-flies and its eight kinds of structure, a call a finish. The rest is for the map, the water, the
-fight and the enemy. `lowBudget.test.mjs` adds each navy's up from the committed files, so a look
-that gives a model one more finish meets the number there and not in a match.
+flies and its eight kinds of structure, a call a finish. The dearest navy asked 147 when this was
+set, so there is room for one more look the size of the Knights' cut, which took theirs from 119 to
+128. `lowBudget.test.mjs` adds each navy's up from the committed files, so a look that takes a navy
+past its share fails there and not in a match. The share holds a look and not a frame: at the full
+160 the parts above would add up to 311, and the probe is what holds a frame.
 
 A classified animal drawn as stipple ([map-visuals.md](map-visuals.md) §8) is overlay
 ink, not conn geometry: it spends no draw call and no triangle here, it is priced in

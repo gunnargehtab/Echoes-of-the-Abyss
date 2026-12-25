@@ -319,7 +319,8 @@ export const LOW_GRAPHICS = {
    * SPEC — "A mixed fleet": what one navy's own models may ask of
    * `FRAME_CALLS`, a call a finish: every hull it can have, the craft its
    * carrier flies and its eight kinds of structure (the frontend's
-   * lowBudget.test.mjs).
+   * lowBudget.test.mjs). It holds a look and not a frame: nothing caps what
+   * the enemy's models ask.
    */
   NAVY_CALLS: 160,
 } as const;
