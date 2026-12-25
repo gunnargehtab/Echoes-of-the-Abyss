@@ -246,17 +246,19 @@ A player must identify a faction at Tier 3 by ear alone, with no visual. Each fa
 | Faction | Sound of | Core material | Signature |
 | --- | --- | --- | --- |
 | **Bathyarch Consortium** | Machinery under load | Steel, reciprocating, rhythmic | Repeating mechanical period; the only faction with a *beat*. Audible from absurd range and completely unbothered about it |
-| **Pelagia Commune** | Breathing | Muscle, fluid, arrhythmic | No periodicity. Pulses that never quite repeat. Nearly gone under 20 SIG |
+| **Pelagia Commune** | Breathing | Muscle, fluid, arrhythmic | No periodicity. Pulses that never quite repeat. Under 20 SIG they are found late, and are no softer once found |
 | **Abyssal Directorate** | Many small things agreeing | Chitin ticks, layered voices | Clicks that phase into unison as cohorts converge — you hear them *organise* |
-| **Hadron Knights** | Pure tone | Crystal, sustained, harmonic | Narrow-band pitched drones. Directional in the mix exactly as their SIG is directional: deafening in the cone, nearly silent on the flank |
+| **Hadron Knights** | Pure tone | Crystal, sustained, harmonic | Narrow-band pitched drones. Their SIG is directional, and the cone is heard as the tier it earns: a smudge on the flank is classified in the cone |
 
-The Knights' entry is the one that must not be softened. Their emissions are a cone ([factions.md](factions.md)), so the mix places them off-axis at up to −20 dB. A player who walks into the beam hears the volume change and that *is* the tell.
+The Knights' entry is the one that must not be softened. Their emissions are a cone ([factions.md](factions.md)), and **the cone is heard as the tier it earns**, never as a level (#2238). A Knight that is a bare Tier-1 thump to the hull listening on its flank is at least classified by that hull once it turns its bow on it. The thump gains a side and a wash, half its veil lifts, and a contact resolved further than it ever has been is news and speaks at once (§3). Turned away, it goes back down the same ladder, or falls off it and fades. That climb *is* the tell. A Knight already tracked from its flank has no rung left, so its turn is not heard: a Track sends its heading, and the turn is the screen's to show.
 
 **The families are built and are switched off** ([#731](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/731)). Two of the four mechanisms above — the Consortium's stroke and return, the Directorate's converging cluster — were transcribed from this table and, on the reporting phone, read as "alien sounds out of this world" rather than as steel or chitin. The section's own acceptance test is an ear on a device, so the gate is a player toggle rather than a flag: **Contact timbre**, off by default ([ui-ux.md](ui-ux.md) §14). Off, a classified contact keeps the unidentifying thump of the tiers below and every other thing its tier earned — pan authority, range, freshness, the Tier-4 lock tone. What it stops carrying is *identity*, which is the one part of it §11's parity table never left to the ear alone: the mark is faction-coloured and the log row names the class either way.
 
 Switching it off is **not** a verdict on this table. The mechanisms stay specified here and stay built, because the redesign is a listening exercise and a listening exercise needs something to audition. What it says is that a sound the player cannot name is worse than a sound the player does not get, and that the second is reversible in one checkbox.
 
-**Those decibels are now the model rather than a mix decision**, which is §1's second law working in the direction it was written for. [systems-echo.md](systems-echo.md) §8 spec's the directional term as ×1.00 in the cone, ×0.35 on the flank and ×0.10 in the wake — 0 dB, −9 dB and −20 dB — so the flank has a level of its own and the −20 dB is the wake specifically. The mix is not asked to invent an off-axis curve. The server resolves three sectors, and what the mix is owed is their result, which a contact does not carry yet (§12, #2238).
+**The mix has no decibels of its own for any of this.** [systems-echo.md](systems-echo.md) §8 spec's the directional term as ×1.00 in the cone, ×0.35 on the flank and ×0.10 in the wake. The server multiplies it into what each listener hears and sends the tier that comes of it. A contact carries neither its loudness nor its sector, so its voice is as loud as its range, its water, its age and its news make it. Two Knights alike in all of those and in tier sound alike, one bow-on and one beam-on, and a quiet Commune hull is no softer than a loud one. This section used to place a Knight off its axis at up to −20 dB. The mix never did, and short of a Track, the one tier that sends a heading, it has nothing to do it from: guessed, it would sound surer than the server is (§1).
+
+Sending the *received* level from Tier 3 up would let a voice say how loud its hull is. That is a decision about what a tier earns ([systems-echo.md](systems-echo.md) §4) before it is one about the mix, and it has not been taken.
 
 ### 8.1 Non-Navy Families
 
@@ -977,9 +979,6 @@ gaps:
 
 - **The Sounder's answering call** (§5) has never been built, and it is the one warning this
   document promises never to lose (#2231).
-- **§8's loudness.** The Knights' cone, the flank and wake in decibels and the Commune's going
-  quiet under 20 SIG all need a contact's own loudness, which no snapshot carries: a contact's
-  voice is as loud as its range, its water and its age make it (#2238).
 - **§9's *Space* column.** There is no reverberation in the client. The trench's second arrival,
   the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1 the voice
   lies under every filter in the table, so what tells a player their water there is the water.
