@@ -16,10 +16,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { Color, Group, MeshStandardMaterial, type Material } from 'three';
+import { Color, Group, Mesh, MeshStandardMaterial, type Material } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { paintGround, PUBLIC_LANDMARKS, SIM, SORROWGATE_GROUND } from '@echoes/shared';
 import { PUBLIC_LANDMARK_SPECS, standLandmarks } from '../src/game/environment.ts';
+import { LAMP_ORDER } from '../src/game/lampHaloPass.ts';
 import {
   buildLandmarkTemplate,
   lampCentres,
@@ -410,6 +411,31 @@ describe('the layer’s sequence', () => {
       stand(still, fresh);
       assert.equal(still.collapsing, false, 'reduced motion cuts to the ruin');
       assert.equal(still.stats().cloudMotes, 0);
+    } finally {
+      resetLandmarkModels();
+    }
+  });
+
+  it('stands the arch opaque in both states, and before an own lamp draws (#2321)', async () => {
+    // The registry's props are held to the same in environmentModels.test.ts, which says why.
+    primeLandmarkTemplate(
+      buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate'),
+      'sorrowgate'
+    );
+    try {
+      const layer = new EnvironmentLayer('sorrowgate');
+      layer.setLandmarks([ARCH]);
+      const terrain = sorrowgate();
+      for (const state of ['intact', 'ruined']) {
+        if (state === 'ruined') collapse(terrain);
+        stand(layer, terrain);
+        const parts = layer.group.children.filter((child) => child instanceof Mesh);
+        assert.ok(parts.length > 0 && parts.every(({ name }) => name.includes(`:${state}:`)));
+        for (const part of parts) {
+          assert.equal((part.material as Material).transparent, false, `${part.name} blends`);
+          assert.ok(part.renderOrder < LAMP_ORDER, `${part.name} draws among the lamps`);
+        }
+      }
     } finally {
       resetLandmarkModels();
     }

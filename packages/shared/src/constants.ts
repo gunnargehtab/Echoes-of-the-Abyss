@@ -1509,13 +1509,12 @@ export const MAX_PATH_PROPAGATION_FACTOR =
  * the thermocline pair factor — a fourth term in the arithmetic the game
  * already has, not a second kind of it.
  *
- * **WAKE is derived, not chosen.** docs/audio-direction.md already placed
- * Knight emissions off-axis at *up to −20 dB*, and that document's second law
- * is that the mix may never sound more certain than the server is. 0.10 is
- * −20 dB, so the instruction the audio doc was already carrying becomes a
- * rendering of this model rather than a decoration on top of one. Rounding it
- * to 0.1-something friendlier would make the loudest channel in the game a
- * liar. FLANK is then the level the mix owed a name to and never had: −9.1 dB.
+ * **WAKE is derived, not chosen.** docs/audio-direction.md once placed Knight
+ * emissions off-axis at *up to −20 dB*, and 0.10 is that figure as a factor.
+ * FLANK is the level between, −9.1 dB, which nothing had named. The decibels
+ * are arithmetic on the model and nothing the mix renders: a contact carries
+ * its tier and never its loudness, so the cone is heard as the tier it earns
+ * (docs/audio-direction.md §8, #2238).
  *
  * **The compass average is 0.45** — one quarter at 1.00, two at 0.35, one at
  * 0.10 — which is §8's balance clause. A Knight is an ordinary hull with its

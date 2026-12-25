@@ -308,7 +308,10 @@
             m.color.setHSL(hsl.h, Math.min(hsl.s, 0.5), 0.08 + hsl.l * 0.1);
           }
           // A lamp, as rosterModels.ts finds one: an emissive that emits.
-          if (!m.emissive || m.emissive.getHex() === 0 || inked.has(m)) continue;
+          if (!m.emissive || m.emissive.getHex() === 0) continue;
+          // Drawn after the plates that could hide it, as the game draws it.
+          if (!m.transparent) o.renderOrder = FRAME.LAMP_ORDER;
+          if (inked.has(m)) continue;
           inked.add(m);
           FRAME.inkLamp(m, glowInk);
           FRAME.keepGlowOutsideToneMapping(m);
