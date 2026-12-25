@@ -703,10 +703,13 @@ their hulls' finishes now, name for name.
 - **Which part of a Knights yard is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
   hull's cladding. It was 64 % of the Bastion's, 44 % of the Foundry's and 20 % of the Slipway's, and is
   75, 58 and 68 % now. So a yard's broad bodies are alloy: the plinths, the Foundry's halls, every
-  silo, the Slipway's slab and halls, the Bio-reactor's vessel. What lies on one is shadow indigo, a
-  strip, a frame or a buttress, for alloy on alloy does not show. Two stay alloy: the lip along the
-  Slipway's slip, whose floor beside it is indigo, and two pairs of the ribs on the Bastion's dome,
-  which were alloy on an alloy dome before.
+  silo, the Slipway's slab and halls, the Bio-reactor's vessel.
+- **What lies on an alloy body is shadow indigo,** a strip, a frame or a buttress, for alloy on alloy
+  does not show. A leg, a boom or an anchor blade that reaches out past its body stays alloy, since its
+  outline shows it. Two parts stay alloy for what is beside them: the lip along the Slipway's slip,
+  whose floor is indigo, and the cap of the Bio-reactor's cistern, whose mouth is dark at rest and would
+  not show on indigo. And two pairs of the ribs on the Bastion's dome are alloy on alloy, as they were
+  before, and show faintly.
 - **The opening base lays its surface larger.** At a hull's size the plates read as thin stripes on
   the Bastion and the Foundry, 440 and 320 m across, so they lay the plates and the ground edge larger.
   The other six wear a hull's size.

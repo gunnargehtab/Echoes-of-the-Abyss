@@ -14,13 +14,14 @@ Both sides of each pair are the game as it is: `main` at `53da37d7c`, and this s
 
 ![The Bastion and the Foundry at the target's camera: the target above, the built yards below](target-beside-built.jpg)
 
-Six of the eight models are the mock-up's to the byte. Two differ, for one reason. The mock-up turned
-their bodies to alloy and left alloy parts lying on them, where they vanished. This navy lays a strip in
-the finish the plate under it is not (`tools/hull-models/factions/hadron.mjs`, "Panels"):
+Six of the eight models are the mock-up's to the byte. Two differ:
 
-- **The Slipway's** sixteen hall seams and eight buttresses are shadow indigo.
-- **The Bio-reactor's** three arches are shadow indigo, so the dome has its frame back. Its cistern's cap
-  is alloy, so the dark mouth in it shows.
+- **What lies on an alloy body is indigo.** The mock-up turned bodies to alloy and left alloy parts lying
+  on them, where they vanished: the Slipway's sixteen hall seams and eight buttresses, and the
+  Bio-reactor's three arches. This navy lays a strip in the finish the plate under it is not
+  (`tools/hull-models/factions/hadron.mjs`, "Panels"), so they are shadow indigo.
+- **One cap is alloy.** The mock-up turned the cap of the Bio-reactor's cistern to indigo, and the mouth
+  in it, which is dark at rest, was lost. The cap is alloy, as it was, and the mouth shows.
 
 ## In a match
 
@@ -78,7 +79,7 @@ The brightest built view shows 4 pixels over the line.
 - **No yard costs a draw more.** A finish took another's place on each.
 - **The chart's maps** of height and light are byte for byte what they were, so the outline and the
   glow's budget are too. Only the albedo and the finish maps changed, and the Vent Tap's not at all.
-- **128 KB more to fetch** over the eight files, for the flat faces: a facet's corners carry its own
+- **129 kB more to fetch** over the eight files, for the flat faces: a facet's corners carry its own
   normal.
 
 [contrast.py](../contrast.py) reads the base against the ground at Survey and against its ships:
@@ -112,8 +113,8 @@ The last four stand on ground, a cap or a mount of their own that stays indigo.
 ## What it leaves
 
 - **The run on the GTX 1070** ([run.sh](../run.sh)), with the palettes and gate 6's timing: the surface
-  and the edge are work a fragment, on yards that wore neither. In a palette the Bastion's lower band is
-  the strip to look at first, 3 L\* darker than its plinth where most are 10 to 14.
+  and the edge are work a fragment, on yards that wore neither. In a palette, look first at the
+  Bastion's lower band, indigo on its alloy plinth.
 - **The Sounding Spire is harder to see from above.** Its two dark blades and its horns lose the shine
   they had against open water, most at Low ([yards-low.jpg](yards-low.jpg)). Its crystal is as bright.
 - **The lamps' own glass.** The Knights' is polished to between 0.1 and 0.4 and shows white points from
