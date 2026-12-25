@@ -43,6 +43,7 @@ import {
   mapById,
   terrainFor,
 } from '../src/sim/maps/index.ts';
+import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain, shapeContains } from '../src/sim/terrain.ts';
 import type { MapDefinition, MapRegion } from '../src/sim/maps/index.ts';
@@ -1059,6 +1060,66 @@ describe('Kelp Labyrinth', () => {
     );
   });
 
+  it('raises its walls, so the way through is a question of depth (#2368)', () => {
+    // docs/maps.md, Map Type 2, "Walls with height". Until then 93% of this map
+    // had one floor and a hull at any depth crossed both walls in a straight
+    // line. Asked of the route a hull would take, not of the floors.
+    const terrain = terrainFor(KELP_LABYRINTH);
+    const finder = new Pathfinder(terrain.cols, terrain.rows);
+    /** How much longer the route is than the straight line, at a depth. */
+    const detour = (from: [number, number], to: [number, number], depthM: number) => {
+      const legs: number[] = [];
+      assert.ok(finder.findPath(terrain, ...from, ...to, depthM, legs), `sealed at ${depthM} m`);
+      let [x, y] = from;
+      let length = 0;
+      for (let i = 0; i <= legs.length; i += 2) {
+        const [nx, ny] = i < legs.length ? [legs[i]!, legs[i + 1]!] : to;
+        length += Math.hypot(nx - x, ny - y);
+        [x, y] = [nx, ny];
+      }
+      return length / Math.hypot(to[0] - from[0], to[1] - from[1]);
+    };
+    // Either side of the outer wall's north arm, and of the inner wall's.
+    const outer = [
+      [3125, 1625],
+      [3125, 2625],
+    ] as const;
+    const inner = [
+      [3625, 2625],
+      [3625, 3375],
+    ] as const;
+    const across = (wall: typeof outer | typeof inner, depthM: number) =>
+      detour([...wall[0]], [...wall[1]], depthM);
+    assert.ok(across(outer, 600) > 1.5, `the outer wall at 600 m: ${across(outer, 600)}`);
+    assert.ok(across(outer, 300) < 1.05, 'the Shelf goes over the outer wall');
+    assert.ok(across(inner, 600) < 1.05, 'a hull at working depth clears the inner wall');
+    assert.ok(across(inner, 1200) > 1.5, `the inner wall in the duct: ${across(inner, 1200)}`);
+  });
+
+  it('stands each seat on its own terrace, and leaves the wall tunnels their mouths', () => {
+    const terrain = terrainFor(KELP_LABYRINTH);
+    const finder = new Pathfinder(terrain.cols, terrain.rows);
+    const home = KELP_LABYRINTH.resources.filter(
+      (r) => r.kind === ResourceKind.Nodule && r.amount === undefined
+    );
+    for (const spawn of KELP_LABYRINTH.spawns) {
+      const yard = { x: spawn.x + spawn.foundryOffsetX, y: spawn.y + spawn.foundryOffsetY };
+      const field = home.find((r) => Math.hypot(r.x - spawn.x, r.y - spawn.y) < 1000)!;
+      for (const at of [spawn, yard, field]) {
+        assert.equal(terrain.floorAt(at.x, at.y), 700, `the ground at ${at.x},${at.y}`);
+      }
+      // Under a 700 m roof, so the road is only there for a hull that has dived,
+      // and it has to be able to dive before the mouth: 1,000 m, from the open
+      // water behind the terrace to the middle of the map's side.
+      const mouth = { x: spawn.x < 4000 ? 625 : 7375, y: spawn.y < 4000 ? 1875 : 6125 };
+      assert.equal(terrain.ceilingAt(mouth.x, mouth.y), 0);
+      assert.ok(
+        finder.findPath(terrain, mouth.x, mouth.y, mouth.x, 4000, 1000, []),
+        `the tunnel at ${mouth.x},${mouth.y} is sealed`
+      );
+    }
+  });
+
   it('is mostly kelp and coral rather than open water', () => {
     // "A dense maze of kelp forests" with a coral outer ring. If open water
     // dominates, the maze is not a maze.
@@ -1175,8 +1236,8 @@ describe('every map has water where it seats things', () => {
    *
    * Deliberately not "a floor different from the map's own": the doc
    * sanctions a base on the base seabed inside an authored region, and that
-   * stronger reading flags fourteen legitimate placements across
-   * kelp-labyrinth, sorrowgate, holding-board and the-first.
+   * stronger reading flags legitimate placements on sorrowgate, holding-board
+   * and the-first.
    *
    * This is the invariant that was missing while the Ventfront seated all
    * eight of its placements in an unpainted 250 m gutter (#622). Neither of
@@ -1200,16 +1261,14 @@ describe('every map has water where it seats things', () => {
    *   for is not a weaker version of the rule, it is the rule not enforced.
    * - **It does not see a full-extent background region.** Twenty of the
    *   twenty-three maps paint one that sets a floor, so this is trivially
-   *   true everywhere on them. Of the three left it binds for real on the two
-   *   that paint only what they mean — the Ventfront and the Rift Corridor —
-   *   and the third, the Kelp Labyrinth, is exempt below. What it buys on the
-   *   twenty is that the background has to be a statement about
-   *   the water column rather than a biome wash, which is a much smaller hole
-   *   than containment left. Closing it needs the innermost covering region
-   *   to shape rather than any of them (#636's fourth shape), which measures
-   *   at exactly this predicate's cost on today's tree — the same eight
-   *   placements, the same one map — and is a refinement of this predicate
-   *   rather than a different one.
+   *   true everywhere on them. It binds for real on the three skirmish maps,
+   *   which paint only what they mean. The Kelp Labyrinth was exempt until
+   *   #2368, because it shaped no ground under its seats; its terraces ended
+   *   that. What it buys on the twenty is that the background has to be a
+   *   statement about the water column rather than a biome wash, which is a
+   *   much smaller hole than containment left. Closing it needs the innermost
+   *   covering region to shape rather than any of them (#636's fourth shape),
+   *   and is a refinement of this predicate rather than a different one.
    * - **A map-level `floorM` deliberately does not count.** All twenty-three
    *   maps set one, so admitting it would make the predicate vacuously true
    *   on every placement on every map, `SHAM_VENTFRONT` included. It would
@@ -1246,7 +1305,7 @@ describe('every map has water where it seats things', () => {
   const paints = (map: MapDefinition, x: number, y: number) =>
     map.regions.some((r) => covers(map, r, x, y) && shapesColumn(r));
 
-  /** #622's predicate, kept because an exempt map is still held to it. */
+  /** #622's predicate, kept for the fixture below: the fault it let through. */
   const contained = (map: MapDefinition, x: number, y: number) =>
     map.regions.some((r) => covers(map, r, x, y));
 
@@ -1255,59 +1314,14 @@ describe('every map has water where it seats things', () => {
       .filter((p) => !rule(map, p.x, p.y))
       .map((p) => `${map.id}: ${p.what} at ${p.x},${p.y}`);
 
-  /**
-   * The one map exempt from the rule, and the reason, which docs/maps.md
-   * carries in the same words.
-   *
-   * The Kelp Labyrinth states its water column once, at the map level —
-   * `floorM: 1800`, with the reason kept beside it — and shapes no region
-   * anywhere near a spawn: its outer Coral Ruins ring is a biome and nothing
-   * else, and the only regions that set a floor or a ceiling are the pressure
-   * pockets and the two wall tunnels. So all eight of its placements fail the
-   * predicate and not one of them is a finding: they open on ground the map
-   * shaped, stated another way.
-   *
-   * The exemption is from the strengthening only: an exempt map is still held
-   * to containment below, so it keeps everything #622 bought.
-   *
-   * Whole-map rather than per-placement because that is what is true — the
-   * corners are not special, every point on this map is in the same position.
-   * The fix available instead was to restate `floorM: 1800` on the background
-   * region, which paints no cell differently and is a line written to satisfy
-   * a guard; that is the fault this guard is for.
-   */
-  const COLUMN_EXEMPT = new Map<string, string>([
-    ['kelp-labyrinth', 'states its column once at the map level — floorM: 1800 (#636)'],
-  ]);
-
   it('paints the ground under every base it seats, on every map', () => {
-    // An exempt map is exempt from the *strengthening*, not from the rule. It
-    // is still held to containment, so the #622 fault — a base in water no
-    // rectangle covers at all — cannot walk in behind an exemption.
-    const unpainted = [...MAPS, ...MISSION_MAPS].flatMap((map) =>
-      failing(map, COLUMN_EXEMPT.has(map.id) ? contained : paints)
-    );
+    const unpainted = [...MAPS, ...MISSION_MAPS].flatMap((map) => failing(map, paints));
 
     assert.deepEqual(
       unpainted,
       [],
       `these stand on ground no region shapes:\n  ${unpainted.join('\n  ')}`
     );
-  });
-
-  // An exemption that outlives its reason is a hole nobody is looking at, so
-  // the exempt map has to keep needing the exemption. If the Kelp Labyrinth
-  // ever shapes the column under its corners, this fails and the entry comes
-  // out rather than sitting there granting something it no longer grants.
-  it('keeps no exemption it has stopped needing', () => {
-    for (const [id, why] of COLUMN_EXEMPT) {
-      const map = [...MAPS, ...MISSION_MAPS].find((m) => m.id === id);
-      assert.ok(map, `${id} is exempt from the paint rule but is not a map`);
-      assert.ok(
-        failing(map, paints).length > 0,
-        `${id} now satisfies the paint rule — drop its exemption (${why})`
-      );
-    }
   });
 
   /**

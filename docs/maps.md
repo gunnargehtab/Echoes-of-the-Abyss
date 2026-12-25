@@ -81,6 +81,11 @@ A dense maze of kelp forests with hidden paths and stealth zones.
 ### Layout Logic
 
 - Central kelp maze with multiple winding routes
+- **Walls with height** (#2368): the outer wall tops out at 450 m and the inner one at 700 m,
+  over corridors 1,800 m deep, so each closes different water and the way through is a
+  question of depth as well as of bearing
+- **A terrace under each seat**, 700 m deep, carrying the Bastion, the Foundry and the home
+  field
 - Open outer ring for expansions
 - Hidden tunnels connecting corners
 - **Four-fold symmetric by construction.** The maze is authored as one quadrant and the
@@ -121,9 +126,19 @@ The maze was the half #626 left, and it is settled the same way: **a mirrored ma
 
 What the quadrant says is two concentric kelp walls around the central pocket, each with one gate per side and the gates **staggered** — the outer wall opens on the centre lines, the inner wall on the diagonals. A run at the crystal is therefore never a straight one: through the outer gate the inner wall is broadside, and its door is a quarter turn away along a 250 m corridor. The four corner pressure pockets are the other four doors, painted over the outer wall's corners, so the shortcut through the maze is the fast way in and still the one that costs hull.
 
+**The walls are ground, not only kelp.** Until #2368 they were not: 93% of this map had one floor, 1,800 m, so its walls changed what a hull sounded like and never where it could go, and a hull at any depth crossed both in a straight line. Now each wall closes a different stretch of water:
+
+- **The outer wall, 450 m.** It stands over the 600 m a hull works at. At working depth a hull goes round, by a gate or a corner pocket: water just behind the wall's middle is two and a half times as far as it looks, and the run from a seat to the crystal is 1.3 times the straight line. Over its top is the Shelf: the straight way is there, in the water where a Lampfry shoal scatters ([bestiary.md](bestiary.md) §4) and a Directorate hull takes damage ([systems-depth.md](systems-depth.md) §3).
+- **The inner wall, 700 m.** A hull at 600 m crosses it. One that has dived for the duct or for a pocket meets a cliff, and goes round by the doors on the diagonals. It rises no higher because the two bio-reactor beds lie on it, and it is the only ground on this map a bio-reactor can stand on.
+- **Under the side walls**, the two tunnels run at 700 to 1,800 m, as they did.
+
+So the maze has a way round, a way over and a way under, and none of them is free. Nothing about its sound moved: not one cell changed biome, so every PropagationFactor on the map is what it was, and so is every line between two seats.
+
+**The seats came down to ground with it.** Every other map's bases stand within 100 m of the seabed, and these four hung 1,200 m over it, with a loiter position under each. The terrace ends short of the wall tunnel's mouth, since a road under a 700 m roof needs deep water to dive from.
+
 ### On the setup card
 
-Four seats round a kelp maze, where a hull is hard to hear. Winding routes, hidden tunnels, and the crystal at its centre.
+Four seats round a kelp maze, where a hull is hard to hear. Go round its walls, over them or under them, to the crystal at its centre.
 
 ## Map Type 3 — Abyssal Rift Corridor
 
@@ -313,7 +328,7 @@ Regions may also set a **floor** and a **ceiling**. Both are optional: a region 
 
 Because regions paint in order, terrain is authored the way it reads — the ground, then what was cut into it. The same property that lets a trench cut *through* a vent line in two lines of data lets a tunnel run *under* a ridge in two: paint the plateau, then paint a narrower region across it with a ceiling and a deeper floor. Read in order, that is a shelf with a hole bored through it.
 
-A map may also **re-home an ambient species**. A species carries one working depth ([bestiary.md](bestiary.md) §4) and the Tetherjelly is documented with two homes; a map whose kelp is shallower than the duct names the species' Kelp Forest band, 250 m ±50 m, in its `ambientBands`, and every cluster on that map — seeded, placed by a mission, or released from a beat — rests there instead. Only a band the bestiary documents is admissible, and the map tests refuse any other. Marr Plateau is the one shipped map that does it; every skirmish map's kelp is deeper than the duct and names nothing.
+A map may also **re-home an ambient species**. A species carries one working depth ([bestiary.md](bestiary.md) §4) and the Tetherjelly is documented with two homes; a map whose kelp is shallower than the duct names the species' Kelp Forest band, 250 m ±50 m, in its `ambientBands`, and every cluster on that map — seeded, placed by a mission, or released from a beat — rests there instead. Only a band the bestiary documents is admissible, and the map tests refuse any other. Marr Plateau is the one shipped map that does it. No skirmish map does, though the kelp on two of them is shallower than the duct: their Tetherjelly hangs at the duct over the deeper ground between.
 
 A map may also name a **public landmark** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)): one approved environment model at a fixed anchor, yaw and scale, with the cells it stands on, written in a shared table keyed by the map's id, beside its ground and outside it. It is dressing, not ground. The simulation never reads it, and its state is read off those cells, so only a ground change the author wrote can ruin it. [graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path) gate 1 holds its rules. Sorrowgate's arch is the only one, drawn under the prologue's look alone: by the tutorial, and as a still copy wherever the campaign board's world draws Sorrowgate in detail ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §7).
 
@@ -323,13 +338,13 @@ A map's **spawn list is its player count**, which is why the Abyssal Rift Corrid
 
 A mission map is the one carve-out, and it is not a counter-example. It carries a single spawn because the player commands a single force; every other party in the water is placed by the mission, with its own hulls and its own standing, and the map never hears about them. Reading a mission map's spawn list as a player count is therefore correct and tells you almost nothing about how crowded the water is.
 
-**A spawn and its Foundry stand on ground the map shaped.** Both seat at a fixed depth and cannot rise, so what is under a base is the author's statement about what that base opens on — and a statement about a base is a statement about the water column. Some region claiming the cell under it sets a floor or a ceiling. Deliberately not a floor that *differs* from the map's own: a base on the base seabed inside a region an author shaped is exactly what the paragraph above sanctions, and reading the rule that way condemns fourteen legitimate placements across four maps.
+**A spawn and its Foundry stand on ground the map shaped.** Both seat at a fixed depth and cannot rise, so what is under a base is the author's statement about what that base opens on — and a statement about a base is a statement about the water column. Some region claiming the cell under it sets a floor or a ceiling. Deliberately not a floor that *differs* from the map's own: a base on the base seabed inside a region an author shaped is exactly what the paragraph above sanctions, and reading the rule that way condemns six legitimate placements across three maps.
 
 Containment in *some* rectangle was the test until the rule was measured, and it was too weak to enforce itself: a rectangle that sets neither floor nor ceiling says nothing whatever about the water, so a gutter closed with a biome-only rectangle satisfied the rule while putting a loiter position back under a base. The map tests now carry that map as a fixture and assert the rule red against it, because a rule that cannot reject the fault it was written for is not a weaker rule, it is no rule.
 
-Be honest about the reach this buys. Twenty of the twenty-three maps paint a full-extent background region that sets a floor, so the rule is trivially true everywhere on them; of the three left it binds for real on the two that paint only what they mean, and the third is the exemption below. What it buys on the twenty is that a background has to be a statement about the water column rather than a biome wash. A map-level `floorM` does not satisfy it, and that is not an oversight: every map sets one, so counting it would make the rule vacuously true everywhere — on the fixture above too, which is the rule switched off rather than widened.
+Be honest about the reach this buys. Twenty of the twenty-three maps paint a full-extent background region that sets a floor, so the rule is trivially true everywhere on them. It binds for real on the other three, the skirmish maps, which paint only what they mean. What it buys on the twenty is that a background has to be a statement about the water column rather than a biome wash. A map-level `floorM` does not satisfy it, and that is not an oversight: every map sets one, so counting it would make the rule vacuously true everywhere — on the fixture above too, which is the rule switched off rather than widened.
 
-**One map is exempt, and the exemption is the Kelp Labyrinth's.** It states its water column once, at the map level — `floorM: 1800`, with its reason beside it — and shapes no region near a spawn; its outer Coral Ruins ring is a biome and nothing else. All eight of its placements fail the rule and not one is a finding: they open on ground the map shaped, stated another way. The exemption is the whole map rather than its corners, because the corners are not special — every point on this map is in the same position. It is an exemption from the strengthening and not from the rule: the map is still held to containment, so it keeps everything the older reading bought. The alternative was to restate `floorM: 1800` on the background region, which paints no cell differently and is a line written to satisfy a guard — the fault the guard is for. The map tests refuse an exemption that has stopped being needed, so this one cannot outlive its reason. Every other spawn and Foundry in `sim/maps/` satisfies the rule, mission maps included, and the map tests refuse any that does not.
+**No map is exempt.** The Kelp Labyrinth was, until #2368: it stated its water column once, at the map level, and shaped no region near a spawn, so all eight of its placements failed the rule. Its terraces are ground the map shaped, and the map tests refused the exemption the moment it stopped being needed. Every spawn and Foundry in `sim/maps/` satisfies the rule, mission maps included, and the map tests refuse any that does not.
 
 **Hazard sites are placed; two kinds are simulated.** Geothermal eruptions and resonance storms run a full lifecycle — see [hazards.md](hazards.md) for the status of all eight. A simulated hazard is drawn live, with a phase and a closing countdown ring; an inert site is drawn as a rim with a faint fill, the kelp field's treatment — not hatched, because a straight hatch line cannot follow the ground its rim conforms to ([#1554](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1554)), and not solid, because a solid marker would imply an effect that does not exist yet. Either way the site is visible from the first frame, which is what the telegraphing principle above requires.
 

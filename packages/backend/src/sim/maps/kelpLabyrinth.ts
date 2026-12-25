@@ -10,9 +10,11 @@
  * player's ability to tell how far away one is. A contact at Tier 2 in here is
  * far less useful than the same contact in open water.
  *
- * The maze is built from kelp blocks with open-water corridors between them,
+ * The maze is built from kelp walls with open-water corridors between them,
  * which is what "multiple winding routes" is when written as data: the routes
- * are the gaps.
+ * are the gaps. The walls are ground as well as kelp since #2368. Until then
+ * the map had one floor under 93% of it, 1,800 m, so its walls changed what a
+ * hull sounded like and never where it could go.
  */
 
 import { Biome, KELP_LABYRINTH_HEADER, ResourceKind } from '@echoes/shared';
@@ -59,26 +61,46 @@ const H = KELP_LABYRINTH_HEADER.heightM;
  * Stated on the 250 m cell grid, as everything in this file is: a block that
  * paints wider than it reads narrows a corridor somewhere, and the corridors
  * are the map.
+ *
+ * ## What the walls stand on
+ *
+ * The last number of a block is its floor (#2368, docs/maps.md, Map Type 2,
+ * "Walls with height"). The two walls close different water, so the way
+ * through the maze is a question of depth as well as of bearing:
+ *
+ * - **The outer wall tops out at 450 m**, over the 600 m a hull works at. At
+ *   working depth it is a wall: go round by a gate or a corner pocket. Over
+ *   its top is the Shelf, where a Lampfry shoal scatters and a pressure navy
+ *   takes damage, so the short way is there and is seen.
+ * - **The inner wall tops out at 700 m**, a structure's working depth and a
+ *   hull's to spare. A hull at 600 m crosses it; one that dived for the duct
+ *   or the trench meets a cliff. It is not higher because the bio-reactor beds
+ *   lie on it, and the only ground on this map that can seat one is here.
  */
-const QUADRANT: Array<[number, number, number, number]> = [
+type Block = readonly [x: number, y: number, widthM: number, heightM: number, floorM: number];
+
+const OUTER_WALL_M = 450;
+const INNER_WALL_M = 700;
+
+const QUADRANT: readonly Block[] = [
   // Outer wall, north arm. It runs from the corner to x 3,750 and stops there,
   // so the arm and its own mirror leave a 500 m gate on the centre line.
-  [1750, 1750, 2000, 750],
+  [1750, 1750, 2000, 750, OUTER_WALL_M],
   // Outer wall, west arm — the same gate on the other axis, but starting at
   // y 2,500 rather than at the corner, because the corner belongs to the arm
   // above. That is what gives each quadrant a handedness: the two faces of the
   // same wall are not interchangeable, so the maze reads as a maze rather than
   // as a ring with four notches cut in it.
-  [1750, 2500, 750, 1250],
+  [1750, 2500, 750, 1250, OUTER_WALL_M],
   // Inner wall, north arm. It starts at x 3,250, well clear of the corner, and
   // reaches the centre line — so with its mirror it is one 1,500 m slab
   // squarely across the outer wall's gate. Come through the gate and the wall
   // is in front of you, not a corridor.
-  [3250, 2750, 750, 500],
+  [3250, 2750, 750, 500, INNER_WALL_M],
   // Inner wall, west arm — two cells, hung below the corner rather than from
   // it, which leaves y 3,250-3,500 open at x 2,750-3,250. That gap is the
   // inner wall's door, and it is on the diagonal from the gate you came in by.
-  [2750, 3500, 500, 500],
+  [2750, 3500, 500, 500, INNER_WALL_M],
 ];
 
 /**
@@ -92,14 +114,12 @@ const QUADRANT: Array<[number, number, number, number]> = [
  * and the pair paint as one wall; a block that stops short of one leaves a
  * gate twice the gap. Both are used above.
  */
-const MAZE: Array<[number, number, number, number]> = QUADRANT.flatMap(
-  ([x, y, widthM, heightM]) => [
-    [x, y, widthM, heightM],
-    [W - x - widthM, y, widthM, heightM],
-    [x, H - y - heightM, widthM, heightM],
-    [W - x - widthM, H - y - heightM, widthM, heightM],
-  ]
-);
+const MAZE: readonly Block[] = QUADRANT.flatMap(([x, y, widthM, heightM, floorM]): Block[] => [
+  [x, y, widthM, heightM, floorM],
+  [W - x - widthM, y, widthM, heightM, floorM],
+  [x, H - y - heightM, widthM, heightM, floorM],
+  [W - x - widthM, H - y - heightM, widthM, heightM, floorM],
+]);
 
 type Point = readonly [number, number];
 
@@ -187,11 +207,42 @@ const POCKET: readonly Point[] = [
   [1500, 2000],
 ];
 
-const POCKETS: readonly (readonly Point[])[] = [
-  POCKET,
-  mirrorX(POCKET),
-  mirrorY(POCKET),
-  mirrorX(mirrorY(POCKET)),
+/** An outline in each corner, the north-west one first. */
+const corners = (path: readonly Point[]): readonly (readonly Point[])[] => [
+  path,
+  mirrorX(path),
+  mirrorY(path),
+  mirrorX(mirrorY(path)),
+];
+
+/**
+ * The terrace each seat stands on, 700 m deep (#2368). Every other map's bases
+ * stand within 100 m of the seabed; these four hung 1,200 m over it, so a base
+ * was a thing in open water with a loiter position under it.
+ *
+ * It carries the Bastion, the Foundry and the home field, and stops at y 1,500
+ * on the seat's own side: the wall tunnel's mouth is 500 m further on under a
+ * 700 m roof, and the ground before it has to stay deep enough to dive from.
+ * Two outlines because biome is a region's and not a cell's: the coral ring's
+ * share is painted under the lagoon and the lagoon's own corner over it, and
+ * neither moves a cell between them.
+ */
+const TERRACE_M = 700;
+const TERRACE: readonly Point[] = [
+  [0, 0],
+  [1500, 0],
+  [2000, 500],
+  [2000, 1250],
+  [1750, 1500],
+  [1000, 1500],
+  [0, 500],
+];
+const TERRACE_LAGOON: readonly Point[] = [
+  [1000, 1000],
+  [1750, 1000],
+  [2000, 1250],
+  [1750, 1500],
+  [1000, 1500],
 ];
 
 /**
@@ -206,19 +257,28 @@ const POCKETS: readonly (readonly Point[])[] = [
  * The lagoon and the corner pockets moved cells when they became shapes
  * (#1137): 52 of open water to coral and 16 to trench, all outside the maze.
  * The maze and the central pocket kept every cell. The maze's corridors are
- * the map, and the central pocket's corners stand on both diagonals.
+ * the map, and the central pocket's corners stand on both diagonals. Raising
+ * the walls and the terraces (#2368) moved no cell between biomes at all: it
+ * is new ground under the same sound.
  */
 export const KELP_LABYRINTH: MapDefinition = {
   ...KELP_LABYRINTH_HEADER,
   doc: 'docs/maps.md — Map Type 2',
   cellM: 250,
-  // Mid-Water throughout. This map's argument is broken sightlines, not
-  // pressure, so the ground is mostly level and the maze does the work.
+  // Mid-Water between the walls. This map's argument is broken sightlines, not
+  // pressure, so the corridors are level and what rises from them is the maze.
   floorM: 1800,
   regions: [
     // "Outer ring: Coral Ruins" — painted first, as the ground everything
     // else sits on. Hard shadows, so the ring is where ambushes start.
     { x: 0, y: 0, widthM: W, heightM: H, biome: Biome.CoralRuins, note: 'Outer ring' },
+    ...corners(TERRACE).map((points) => ({
+      shape: 'polygon' as const,
+      points,
+      biome: Biome.CoralRuins,
+      floorM: TERRACE_M,
+      note: 'A seat’s terrace, the coral ring’s share',
+    })),
     // The open expansion ring, cut out of the coral: the lagoon, whose rim
     // `RIM` draws.
     {
@@ -227,13 +287,21 @@ export const KELP_LABYRINTH: MapDefinition = {
       biome: Biome.OpenWater,
       note: '"Open outer ring for expansions" — the coral ring is what is left outside it',
     },
+    ...corners(TERRACE_LAGOON).map((points) => ({
+      shape: 'polygon' as const,
+      points,
+      biome: Biome.OpenWater,
+      floorM: TERRACE_M,
+      note: 'The same terrace where it runs out into the lagoon, under the Foundry and the home field',
+    })),
     // "Center: Kelp Forest Plateaus" — the maze itself.
-    ...MAZE.map(([x, y, widthM, heightM]) => ({
+    ...MAZE.map(([x, y, widthM, heightM, floorM]) => ({
       x,
       y,
       widthM,
       heightM,
       biome: Biome.KelpForest,
+      floorM,
     })),
     // "Deep pockets: Abyssal pressure zones" — the shortcut through the maze
     // is also the one that costs hull.
@@ -277,7 +345,7 @@ export const KELP_LABYRINTH: MapDefinition = {
     //
     // Pits since #1137, each `POCKET` reflected, so the middle of a pocket's
     // box is 1,556 m from its seat and the nearest of its cells 1,215 m.
-    ...POCKETS.map((points) => ({
+    ...corners(POCKET).map((points) => ({
       shape: 'polygon' as const,
       points,
       biome: Biome.AbyssalTrench,
