@@ -316,9 +316,10 @@ describe('the shell: booting', () => {
       // The HUD's panes stand on the world and under the chart, so a pane's
       // backdrop is the water and never a mark (ui-ux.md §12.5, rule 7).
       assert.ok(conn < glass && glass < chart, 'the glass is between the two');
-      // Four: `.game-under` is ref'd as well, so one `inert` can silence
-      // everything the esc menu floats over (ui-ux.md §9.5).
-      assert.equal(world.hosts.size, 4, 'each ref got its own element');
+      // Five: `.game-under` is ref'd as well, so one `inert` can silence
+      // everything the esc menu floats over (ui-ux.md §9.5), and so is the
+      // pane the wait for the room is said in (§14).
+      assert.equal(world.hosts.size, 5, 'each ref got its own element');
       assert.notEqual(
         world.hosts.get('perspective-host'),
         world.hosts.get('game-host'),

@@ -36,6 +36,7 @@ import {
   type PlayedLookup,
 } from './campaignBoard.ts';
 import { chartMarks, groundFor, groundLine } from './riftChart.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export interface CampaignScreenProps {
   /**
@@ -207,7 +208,7 @@ export function CampaignScreen({
 
   return (
     <div className="menu-screen menu-screen-board" role="dialog" aria-label="Campaign">
-      <div className="menu-panel menu-panel-board">
+      <MenuPanel className="menu-panel-board">
         <header className="menu-head">
           <h2>Campaign</h2>
           <p className="menu-subtitle">
@@ -309,7 +310,7 @@ export function CampaignScreen({
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

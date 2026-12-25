@@ -60,8 +60,9 @@ import {
 } from '../net/GameClient.ts';
 import type { JoinFailure } from '../net/failure.ts';
 import { resolveBindings } from '../input/bindings.ts';
-import { dressFor, FACTION_DRESS } from './hudDress.ts';
-import { DressContext } from './GlassBacking.tsx';
+import { dressFor, FACTION_DRESS, PORT_DRESS } from './hudDress.ts';
+import { DressContext, GlassBacking } from './GlassBacking.tsx';
+import { standAgain } from './standOver.ts';
 import type { Application } from 'pixi.js';
 import type { WebGLRenderer } from 'three';
 import type { createWaterEnvironment } from './modelLighting.ts';
@@ -1024,10 +1025,12 @@ export function GameCanvas({
   /**
    * The panels again once a new UI scale is on them: three scale by a CSS
    * transform, which no observer sees, and a marker's name keeps out from
-   * under where they now stand (docs/ui-ux.md §10.5, #1662).
+   * under where they now stand (docs/ui-ux.md §10.5, #1662). So does the esc
+   * menu, whose own slider moves the scale, by a zoom no observer sees either.
    */
   useEffect(() => {
     panelsRef.current?.measure();
+    if (underRef.current !== null) standAgain(underRef.current);
   }, [uiScale]);
 
   const chooseFaction = useCallback((faction: Faction) => {
@@ -1078,7 +1081,14 @@ export function GameCanvas({
     <div
       // A travelled entry waiting on its room shows the held world and
       // nothing of the HUD, which attaches with the first state (§7.6 step 3).
-      className={held ? 'game-root game-root-held' : 'game-root'}
+      // The ready room shows the water it opens on, and nothing of it either.
+      className={
+        held
+          ? 'game-root game-root-held'
+          : live && phase === MatchPhase.Lobby && missionId === undefined
+            ? 'game-root game-root-lobby'
+            : 'game-root'
+      }
       style={cssVariables(uiScale, palette, commandsX)}
     >
       {/* Everything the esc menu floats over, gathered so one `inert` can
@@ -1158,21 +1168,24 @@ export function GameCanvas({
           room pins both — so the ready room is not shown at all rather than
           shown empty. */}
           {live && phase === MatchPhase.Lobby && lobby !== null && missionId === undefined && (
-            <Lobby
-              mapName={mapName}
-              players={lobby.players}
-              sessionId={sessionId}
-              roomId={joinedRoomId}
-              // The server knows the real cap — a map's spawn list is its player
-              // count — and refuses a seat past it. This only greys the button.
-              // The crater's fight is two people's; the room refuses an AI seat.
-              canAddAi={!FREE_WATER_SLICE && lobby.players.length < maxSlots}
-              onChooseFaction={chooseFaction}
-              onReady={setReady}
-              onAddAi={addAi}
-              onRemoveAi={removeAi}
-              onAiDifficulty={setAiDifficulty}
-            />
+            <DressContext.Provider value={PORT_DRESS}>
+              <Lobby
+                mapName={mapName}
+                players={lobby.players}
+                sessionId={sessionId}
+                roomId={joinedRoomId}
+                // The server knows the real cap — a map's spawn list is its player
+                // count — and refuses a seat past it. This only greys the button.
+                // The crater's fight is two people's; the room refuses an AI seat.
+                canAddAi={!FREE_WATER_SLICE && lobby.players.length < maxSlots}
+                onChooseFaction={chooseFaction}
+                onReady={setReady}
+                onAddAi={addAi}
+                onRemoveAi={removeAi}
+                onAiDifficulty={setAiDifficulty}
+                onMenu={() => setMenuOpen(true)}
+              />
+            </DressContext.Provider>
           )}
           {/* A mission concluded and a match resolved are different endings, and
           only one of them is on screen: `MatchResult` reads `winnerSlot`,
@@ -1202,17 +1215,27 @@ export function GameCanvas({
           overlay below: a signal that is not 'connected' closes the menu and
           refuses to open it, so the overlay is always read unobstructed. */}
       {menuOpen && (
-        <EscMenu
-          ended={phase === MatchPhase.Ended}
-          onResume={() => setMenuOpen(false)}
-          onExit={exit}
-          {...(skirmish && phase === MatchPhase.Playing && seated === 2
-            ? { onResign: resign }
-            : {})}
-        />
+        // The seat's own glass, as the console's round it; the port's in the
+        // ready room, where the seat changes with every card a commander
+        // tries (docs/ui-ux.md §12.5, rule 5).
+        <DressContext.Provider
+          value={
+            seatFaction === null || phase === MatchPhase.Lobby ? PORT_DRESS : dressFor(seatFaction)
+          }
+        >
+          <EscMenu
+            ended={phase === MatchPhase.Ended}
+            onResume={() => setMenuOpen(false)}
+            onExit={exit}
+            {...(skirmish && phase === MatchPhase.Playing && seated === 2
+              ? { onResign: resign }
+              : {})}
+          />
+        </DressContext.Provider>
       )}
       {glFailed && (
         <div className="game-overlay">
+          <GlassBacking shade small />
           <h2>No light in the water</h2>
           <p>
             Your browser could not start the 3D view the game draws the water with. Turning on
@@ -1233,6 +1256,7 @@ export function GameCanvas({
         // command, no port, no raw error where the client can say what
         // happened itself (docs/ui-ux.md §14, "When something fails").
         <div className={held ? 'game-overlay game-overlay-held' : 'game-overlay'}>
+          <GlassBacking shade small />
           <h2>
             {status === 'connecting' && 'Listening…'}
             {status === 'reconnecting' && 'Signal lost — re-acquiring'}

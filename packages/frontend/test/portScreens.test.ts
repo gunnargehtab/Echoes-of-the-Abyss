@@ -16,7 +16,7 @@
  * - **A held seat is offered, never taken.** Resuming is the player's act; the
  *   title screen surfaces the seat and waits.
  * - **The port has no water in it, so its instrument may not imply one.** The
- *   title screen's hydrophone (§14, "The listening room") runs on an empty
+ *   hydrophone behind its screens (§14, "The listening room") runs on an empty
  *   channel. It is decoration, it is hidden from anything that reads the screen
  *   aloud, and the one mark on it that is not noise is the player's own
  *   pointer. A fall that could show a contact would be the browse listing's
@@ -329,21 +329,25 @@ describe('the title screen: a held seat', () => {
 
 describe('the title screen: the listening room', () => {
   it('hides the instrument from anything that reads the screen aloud', async () => {
-    // §14: the panel "is `aria-hidden`, holds no focusable element, and carries
-    // nothing the right-hand column does not". §11 makes accessibility a
-    // correctness requirement, and a display that read "000 090 180 270 359"
-    // aloud would spend a player's attention on nothing.
-    const { view } = await title();
-    try {
-      const fall = view.byClass('title-fall');
-      assert.equal(fall.props['aria-hidden'], 'true', 'the fall is decoration and says so');
-      const operable = fall.findAll(
-        (node) =>
-          typeof node.type === 'string' && ['button', 'a', 'input'].includes(String(node.type))
-      );
-      assert.deepEqual(operable, [], 'and nothing inside it is a control');
-    } finally {
-      await view.unmount();
+    // §14: the fall "is `aria-hidden`, holds no focusable element, and carries
+    // nothing the strip does not". §11 makes accessibility a correctness
+    // requirement, and a display that read "000 090 180 270 359" aloud would
+    // spend a player's attention on nothing. Dressed as the title's instrument
+    // and bare behind every other screen alike.
+    for (const instrument of [true, false]) {
+      const { view } = await fall(false, { current: null }, instrument);
+      try {
+        const shown = view.byClass('port-fall');
+        assert.equal(shown.props['aria-hidden'], 'true', 'the fall is decoration and says so');
+        const operable = shown.findAll(
+          (node) =>
+            typeof node.type === 'string' && ['button', 'a', 'input'].includes(String(node.type))
+        );
+        assert.equal(operable.length, 0, 'and nothing inside it is a control');
+        assert.equal(view.shows('090'), instrument, 'its axis is the title’s alone');
+      } finally {
+        await view.unmount();
+      }
     }
   });
 
@@ -378,7 +382,8 @@ interface Painted {
  */
 async function fall(
   reducedMotion: boolean,
-  mark: { current: number | null }
+  mark: { current: number | null },
+  instrument = false
 ): Promise<{ view: Rendered; painted: Painted }> {
   const painted: Painted = { fits: 0, rows: [] };
   const create = (): Waterfall => ({
@@ -390,7 +395,7 @@ async function fall(
       painted.rows.push(bin);
     },
   });
-  const view = await render(createElement(Hydrophone, { mark, reducedMotion, create }));
+  const view = await render(createElement(Hydrophone, { mark, reducedMotion, instrument, create }));
   return { view, painted };
 }
 

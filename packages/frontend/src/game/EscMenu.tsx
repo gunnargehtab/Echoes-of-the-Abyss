@@ -5,7 +5,8 @@
  * than the water. DOM for §10's reasons — a dialog, focus moved into it,
  * every entry reachable by keyboard — and glass rather than blackout, because
  * the match is still running behind it and must read as such: there is no
- * pause, and a menu that hid the water would imply one.
+ * pause, and a menu that hid the water would imply one. Which glass is
+ * `DressContext`'s to say: the seat's navy's, as the console's round it is.
  *
  * Settings and Controls are the port's own screens, not copies. Opened here
  * they apply live — the settings subscription in GameCanvas does not care
@@ -13,9 +14,11 @@
  * mid-match: a binding you cannot try is a binding you cannot judge.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ControlsScreen } from '../menu/ControlsScreen.tsx';
+import { MenuPanel } from '../menu/MenuPanel.tsx';
 import { SettingsScreen } from '../menu/SettingsScreen.tsx';
+import { DressContext } from './GlassBacking.tsx';
 
 export interface EscMenuProps {
   /**
@@ -49,6 +52,8 @@ type Arming = 'leave' | 'resign' | null;
 
 export function EscMenu({ ended, onResume, onExit, onResign }: EscMenuProps) {
   const [view, setView] = useState<View>('root');
+  /** The glass every face is cut from, for the tokens App.css dresses it by. */
+  const dress = useContext(DressContext)?.name;
   /**
    * Return to port and Resign are armed, never instant (§1.5, §9.5): the
    * first press names the cost, the second one pays it. One at a time, so the
@@ -121,23 +126,23 @@ export function EscMenu({ ended, onResume, onExit, onResign }: EscMenuProps) {
 
   if (view === 'settings') {
     return (
-      <div className="esc-menu">
+      <div className="esc-menu" data-dress={dress}>
         <SettingsScreen onBack={() => setView('root')} onControls={() => setView('controls')} />
       </div>
     );
   }
   if (view === 'controls') {
     return (
-      <div className="esc-menu">
+      <div className="esc-menu" data-dress={dress}>
         <ControlsScreen onBack={() => setView('settings')} />
       </div>
     );
   }
 
   return (
-    <div className="esc-menu">
+    <div className="esc-menu" data-dress={dress}>
       <div className="menu-screen" role="dialog" aria-modal="true" aria-label="Menu">
-        <div className="menu-panel">
+        <MenuPanel>
           <header className="menu-head">
             <h2>Holding station</h2>
             <p className="menu-subtitle">
@@ -235,7 +240,7 @@ export function EscMenu({ ended, onResume, onExit, onResign }: EscMenuProps) {
               </div>
             )}
           </nav>
-        </div>
+        </MenuPanel>
       </div>
     </div>
   );

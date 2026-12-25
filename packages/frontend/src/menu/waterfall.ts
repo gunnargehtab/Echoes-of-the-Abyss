@@ -1,5 +1,5 @@
 /**
- * The title screen's hydrophone fall — docs/ui-ux.md §14, "The listening room".
+ * The port's hydrophone fall — docs/ui-ux.md §14, "The listening room".
  *
  * A painter behind a factory rather than drawing inside the component, for the
  * reason the renderer smoke test argues at length: what is worth holding about
@@ -21,8 +21,11 @@ const CYAN = '53, 224, 255';
 /** `--neon-magenta`. The ink that asks. One mark, and the mark is your pointer. */
 const MAGENTA = '255, 61, 166';
 
-/** Columns across the array: 54 bins of about 6.7° each covers 000 to 359. */
-export const BINS = 54;
+/**
+ * Columns across the array: 162 bins of about 2.2° each covers 000 to 359. The
+ * fall is as wide as the window, so a bin is about 9 px of a 1,440 px one.
+ */
+export const BINS = 162;
 
 /** The Echo Layer's own beat (`SIM.ECHO_HZ`), which the port ticks at too. */
 export const ROW_MS = 200;
@@ -41,9 +44,9 @@ const GAP_PX = 1;
  * contact, and a ridge that stayed put would eventually look like one.
  */
 const RIDGES = [
-  { bin: 9.5, width: 1.15, gain: 0.4, drift: 0.6, phase: 0 },
-  { bin: 26, width: 0.7, gain: 0.3, drift: 0.3, phase: 2.1 },
-  { bin: 41.5, width: 1.7, gain: 0.22, drift: 0.9, phase: 4.2 },
+  { bin: 28.5, width: 1.7, gain: 0.4, drift: 1.8, phase: 0 },
+  { bin: 78, width: 1.2, gain: 0.3, drift: 0.9, phase: 2.1 },
+  { bin: 124.5, width: 2.6, gain: 0.22, drift: 2.7, phase: 4.2 },
 ] as const;
 
 export interface Waterfall {

@@ -20,6 +20,7 @@
  */
 
 import { MissionOutcome, type MissionResultPayload } from '@echoes/shared';
+import { GlassBacking } from './GlassBacking.tsx';
 import { progressWords, statusClass, statusWord } from './objectiveWords.ts';
 
 /**
@@ -63,38 +64,41 @@ export function MissionResult({
 }: MissionResultProps) {
   return (
     <div className="mission-result" role="dialog" aria-label="Mission result">
-      <div className="mission-result-panel">
-        <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
-        {/* The authored reading, verbatim. It is the whole report. */}
-        <p className="mission-result-line">{result.epilogue}</p>
+      <div className="mission-result-card">
+        <GlassBacking dialog />
+        <div className="mission-result-panel">
+          <h2 className={OUTCOME_CLASS[result.outcome]}>{OUTCOME_HEADING[result.outcome]}</h2>
+          {/* The authored reading, verbatim. It is the whole report. */}
+          <p className="mission-result-line">{result.epilogue}</p>
 
-        <ul className="mission-result-objectives">
-          {result.objectives.map((objective) => (
-            <li
-              key={objective.id}
-              className={`mission-result-objective ${statusClass(objective, true)}`}
-            >
-              <span className="mission-result-status">{statusWord(objective, true)}</span>
-              <span className="mission-result-text">{objective.text}</span>
-              {objective.progress !== undefined && (
-                <span className="mission-result-progress">{progressWords(objective)}</span>
-              )}
-            </li>
-          ))}
-        </ul>
+          <ul className="mission-result-objectives">
+            {result.objectives.map((objective) => (
+              <li
+                key={objective.id}
+                className={`mission-result-objective ${statusClass(objective, true)}`}
+              >
+                <span className="mission-result-status">{statusWord(objective, true)}</span>
+                <span className="mission-result-text">{objective.text}</span>
+                {objective.progress !== undefined && (
+                  <span className="mission-result-progress">{progressWords(objective)}</span>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        <div className="mission-result-actions">
-          <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
-            {ready ? 'Waiting…' : 'Again'}
-          </button>
-          <button type="button" className="mission-result-exit" onClick={onRecord}>
-            The record
-          </button>
-          <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
-            Return to port
-          </button>
+          <div className="mission-result-actions">
+            <button type="button" className="mission-result-again" onClick={() => onAgain(!ready)}>
+              {ready ? 'Waiting…' : 'Again'}
+            </button>
+            <button type="button" className="mission-result-exit" onClick={onRecord}>
+              The record
+            </button>
+            <button type="button" className="mission-result-exit" onClick={onExitToMenu}>
+              Return to port
+            </button>
+          </div>
+          <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
         </div>
-        <p className="mission-result-hint">Again restarts this mission from the beginning.</p>
       </div>
     </div>
   );

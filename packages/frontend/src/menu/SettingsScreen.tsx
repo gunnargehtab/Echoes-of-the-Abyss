@@ -14,7 +14,7 @@
  * mid-match — same screen, either door, one store.
  */
 
-import { useState, useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { CONTACT_BOOST_MAX_DB } from '../audio/engine.ts';
 import { PALETTE_LABEL, PALETTE_NAMES, type PaletteName } from '../game/palette.ts';
 import {
@@ -36,6 +36,7 @@ import {
 } from '../settings/store.ts';
 import type { TrimBus } from '../audio/engine.ts';
 import { heldUiScale } from '../game/uiScale.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 /** The window's height, as a store `useSyncExternalStore` can read. */
 const subscribeResize = (listener: () => void) => {
@@ -102,16 +103,22 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
   };
 
   const percent = (value: number) => `${Math.round(value * 100)}%`;
+  /**
+   * How full a slider's tube is drawn (App.css, `.menu-slider-row`): a share of
+   * its range, since WebKit has no part of a range input that stops at its value.
+   */
+  const filled = (share: number) => ({ '--fill': percent(share) }) as CSSProperties;
 
   return (
     <div className="menu-screen" role="dialog" aria-label="Settings">
-      <div className="menu-panel menu-panel-settings">
+      <MenuPanel className="menu-panel-settings">
         <header className="menu-head">
           <h2>Settings</h2>
           <p className="menu-subtitle">Saved on this device. Whatever is live takes it live.</p>
         </header>
 
         <div className="menu-settings">
+          <h3 className="menu-settings-head">Sound</h3>
           <label className="menu-slider-row">
             <span className="menu-slider-label">Master</span>
             <input
@@ -119,6 +126,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
               min={0}
               max={100}
               value={Math.round(settings.masterVolume * 100)}
+              style={filled(settings.masterVolume)}
               onChange={(event) => patch({ masterVolume: Number(event.target.value) / 100 })}
             />
             <span className="menu-slider-value">{percent(settings.masterVolume)}</span>
@@ -132,6 +140,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
                 min={0}
                 max={100}
                 value={Math.round(settings.busVolumes[bus] * 100)}
+                style={filled(settings.busVolumes[bus])}
                 onChange={(event) =>
                   patch({
                     busVolumes: {
@@ -152,6 +161,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
               min={0}
               max={CONTACT_BOOST_MAX_DB}
               value={settings.contactBoostDb}
+              style={filled(settings.contactBoostDb / CONTACT_BOOST_MAX_DB)}
               onChange={(event) => patch({ contactBoostDb: Number(event.target.value) })}
             />
             <span className="menu-slider-value">+{settings.contactBoostDb} dB</span>
@@ -212,6 +222,13 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
             </span>
           </label>
 
+          <button type="button" className="menu-subscreen" onClick={onControls}>
+            Controls
+            <span className="menu-subscreen-note">
+              Rebind every key, or switch to the one-handed layout
+            </span>
+          </button>
+          <h3 className="menu-settings-head">Sight</h3>
           <label className="menu-toggle-row">
             <input
               type="checkbox"
@@ -257,6 +274,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
               max={UI_SCALE_MAX * 100}
               step={5}
               value={Math.round(settings.uiScale * 100)}
+              style={filled((settings.uiScale - UI_SCALE_MIN) / (UI_SCALE_MAX - UI_SCALE_MIN))}
               onChange={(event) => patch({ uiScale: Number(event.target.value) / 100 })}
             />
             <span className="menu-slider-value">
@@ -277,6 +295,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
               max={100}
               step={5}
               value={Math.round(settings.acousticVeil * 100)}
+              style={filled(settings.acousticVeil)}
               onChange={(event) => patch({ acousticVeil: Number(event.target.value) / 100 })}
             />
             <span className="menu-slider-value">{percent(settings.acousticVeil)}</span>
@@ -298,6 +317,7 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
               max={100}
               step={5}
               value={Math.round(settings.waterDensity * 100)}
+              style={filled(settings.waterDensity)}
               onChange={(event) => patch({ waterDensity: Number(event.target.value) / 100 })}
             />
             <span className="menu-slider-value">{percent(settings.waterDensity)}</span>
@@ -368,19 +388,12 @@ export function SettingsScreen({ onBack, onControls }: SettingsScreenProps) {
           </label>
         </div>
 
-        <button type="button" className="menu-subscreen" onClick={onControls}>
-          Controls
-          <span className="menu-subscreen-note">
-            Rebind every key, or switch to the one-handed layout
-          </span>
-        </button>
-
         <footer className="menu-foot">
           <button type="button" className="menu-back" onClick={onBack} autoFocus>
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

@@ -24,6 +24,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MatchListing } from '@echoes/shared';
 import { listMatches } from '../net/GameClient.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export interface BrowseScreenProps {
   /** Join a specific room, by id — a listing row or a typed code. */
@@ -77,7 +78,7 @@ export function BrowseScreen({
 
   return (
     <div className="menu-screen" role="dialog" aria-label="Match browser">
-      <div className="menu-panel menu-panel-wide">
+      <MenuPanel className="menu-panel-wide">
         <header className="menu-head">
           <h2>Open water</h2>
           <p className="menu-subtitle">
@@ -166,7 +167,7 @@ export function BrowseScreen({
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

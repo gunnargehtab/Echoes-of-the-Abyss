@@ -1,12 +1,11 @@
 /**
  * The title screen — docs/ui-ux.md §14, "The listening room".
  *
- * Two halves. The left is a hydrophone display on an empty channel, which is
- * decoration and is marked as such; the right is the logo lockup, the doors,
- * and a readable statement of what the port's state actually is. The entries
- * drop the plate VI card on purpose — that card is the in-match voice, and this
- * screen is not the instrument it belongs to — so an entry here is a rule with
- * a name on it and a port square at the near end.
+ * A strip of the port's glass with a readable statement of what the port's
+ * state actually is, the logo lockup, and a pane with the doors in it. What
+ * runs behind them is the shell's hydrophone on an empty channel
+ * (`Hydrophone.tsx`), which is decoration; this screen only tells it which
+ * entry the player's hand is on.
  *
  * Two rules from §14 still shape the list itself: disabled entries would be
  * visible with the reason attached (none are, any more), and a held seat is
@@ -14,11 +13,12 @@
  * a live seat is a reload mid-match.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, type MutableRefObject } from 'react';
 import { hasStoredSession } from '../net/GameClient.ts';
-import { loadSettings, subscribeSettings } from '../settings/store.ts';
-import { Hydrophone } from './Hydrophone.tsx';
+import { GlassBacking } from '../game/GlassBacking.tsx';
+import { MenuPanel } from './MenuPanel.tsx';
 import { MouthMark } from './MouthMark.tsx';
+import { BINS } from './waterfall.ts';
 
 export interface TitleScreenProps {
   onResume(): void;
@@ -30,6 +30,12 @@ export interface TitleScreenProps {
   onTutorial(): void;
   onSettings(): void;
   onCredits(): void;
+  /**
+   * The bin of the shell's fall an entry marks while the pointer or the focus
+   * is on it. A ref rather than a callback into state: hovering an entry must
+   * not re-render the shell. Absent where nothing is falling behind the screen.
+   */
+  mark?: MutableRefObject<number | null>;
 }
 
 interface Entry {
@@ -45,11 +51,12 @@ interface Entry {
  * Where an entry drops its mark on the fall.
  *
  * Spread across the array rather than crowded, and bounded by construction:
- * seven entries land on bins 5 to 47 of 54. The mark is not a bearing and does
- * not claim to be one — §14 is explicit that it is your hand on the console.
+ * seven entries land a tenth to nine tenths of the way across. The mark is not
+ * a bearing and does not claim to be one — §14 is explicit that it is your hand
+ * on the console.
  */
 function markFor(index: number): number {
-  return 5 + index * 7;
+  return Math.round(BINS * (0.1 + index * 0.133));
 }
 
 /**
@@ -74,15 +81,14 @@ export function TitleScreen({
   onTutorial,
   onSettings,
   onCredits,
+  mark,
 }: TitleScreenProps) {
   const held = hasStoredSession();
-  const mark = useRef<number | null>(null);
-  const [reducedMotion, setReducedMotion] = useState(() => loadSettings().reducedMotion);
-
-  // The settings screen replaces this one rather than floating over it, so a
-  // remount would carry the change anyway. Subscribing costs nothing and means
-  // the fall never disagrees with the setting that governs it.
-  useEffect(() => subscribeSettings((next) => setReducedMotion(next.reducedMotion)), []);
+  const point = (bin: number | null) => {
+    if (mark !== undefined) mark.current = bin;
+  };
+  // A door taken leaves its entry with no blur to take the mark off with.
+  useEffect(() => () => point(null), []);
 
   const entries: Entry[] = [
     ...(held
@@ -125,28 +131,58 @@ export function TitleScreen({
 
   return (
     <div className="menu-screen menu-screen-title" role="dialog" aria-label="Main menu">
-      <Hydrophone mark={mark} reducedMotion={reducedMotion} />
+      {/* The instrument's strip, where the match has its own. The fall under it
+          is hidden from assistive technology, so what it is saying has to be
+          said here in words — and what it is saying is that there is nothing
+          out there. Its gain and its band are the instrument's own, and say
+          nothing. */}
+      <div className="title-strip">
+        <GlassBacking small />
+        <p className="title-strip-name">Hydrophone</p>
+        <dl className="title-state">
+          <div>
+            <dt>Channel</dt>
+            <dd>Open</dd>
+          </div>
+          <div aria-hidden="true">
+            <dt>Gain</dt>
+            <dd>+6 dB</dd>
+          </div>
+          <div aria-hidden="true">
+            <dt>Band</dt>
+            <dd>20 to 2k Hz</dd>
+          </div>
+          <div>
+            <dt>Room</dt>
+            <dd>None joined</dd>
+          </div>
+          <div>
+            <dt>Contacts</dt>
+            <dd>None</dd>
+          </div>
+        </dl>
+      </div>
 
-      <div className="title-side">
-        {/* The vertical lockup from docs/naming.md: mark, wordmark split into
-            its two lines, tagline in the data voice. The h1 keeps the full
-            name in one element for the accessibility tree; the split is
-            presentation. */}
-        <header className="menu-masthead title-masthead">
-          <MouthMark width={132} />
-          <h1 className="menu-wordmark">
-            <span className="menu-wordmark-name">Echoes</span>
-            <span className="menu-wordmark-sub">of the Abyss</span>
-          </h1>
-          <p className="menu-tagline">In the abyss, every echo is a warning.</p>
-        </header>
+      {/* The vertical lockup from docs/naming.md: mark, wordmark split into
+          its two lines, tagline in the data voice. The h1 keeps the full
+          name in one element for the accessibility tree; the split is
+          presentation. */}
+      <header className="menu-masthead">
+        <MouthMark width={132} />
+        <h1 className="menu-wordmark">
+          <span className="menu-wordmark-name">Echoes</span>
+          <span className="menu-wordmark-sub">of the Abyss</span>
+        </h1>
+        <p className="menu-tagline">In the abyss, every echo is a warning.</p>
+      </header>
 
+      <MenuPanel className="menu-panel-title">
         <nav className="title-entries" aria-label="Main menu">
           {entries.map((entry, index) => (
             <button
               key={entry.id}
               type="button"
-              className={`title-entry${entry.resume === true ? ' menu-resume' : ''}`}
+              className={`menu-entry title-entry${entry.resume === true ? ' menu-resume' : ''}`}
               // Autofocus goes to the held seat when there is one, because a
               // reload mid-match lands here and getting back should cost one
               // keypress inside the grace window. Otherwise to Tutorial, where
@@ -154,30 +190,17 @@ export function TitleScreen({
               // newcomer in a skirmish nothing had taught (#1587).
               autoFocus={entry.resume === true || (!held && entry.id === 'tutorial')}
               onClick={entry.open}
-              onPointerEnter={() => (mark.current = markFor(index))}
-              onPointerLeave={() => (mark.current = null)}
-              onFocus={() => (mark.current = markFor(index))}
-              onBlur={() => (mark.current = null)}
+              onPointerEnter={() => point(markFor(index))}
+              onPointerLeave={() => point(null)}
+              onFocus={() => point(markFor(index))}
+              onBlur={() => point(null)}
             >
-              <span className="title-entry-port" aria-hidden="true" />
               <span className="menu-entry-label">{entry.label}</span>
               {entry.note !== undefined && <span className="menu-entry-note">{entry.note}</span>}
             </button>
           ))}
         </nav>
-
-        {/* The readable half of the instrument. The fall is hidden from
-            assistive technology, so what it is saying has to be said here in
-            words — and what it is saying is that there is nothing out there. */}
-        <dl className="title-state">
-          <dt>Channel</dt>
-          <dd>Open</dd>
-          <dt>Contacts</dt>
-          <dd>None</dd>
-          <dt>Room</dt>
-          <dd>None joined</dd>
-        </dl>
-      </div>
+      </MenuPanel>
     </div>
   );
 }
