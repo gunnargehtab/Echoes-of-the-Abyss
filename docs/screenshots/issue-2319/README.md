@@ -9,7 +9,8 @@ opens with and 191 beside a whole base. With an enemy navy in sight the dearest 
 
 **The owner raised the limit to 300 on 25 December 2026**, on the counts below. One navy's own models
 may ask 160 of it ([graphics-standards.md](../../graphics-standards.md#low-the-counted-budgets), "A
-mixed fleet").
+mixed fleet"). **The GTX 1070 draws the dearest frame in 11.2 ms at most**, unpaced
+([below](#on-the-gtx-1070)).
 
 ## What a navy can have
 
@@ -93,9 +94,48 @@ display's interval is 16.7 ms.
 | 40 Beacons and four structures | 290–292 | 0.80–1.03 | 1.94–2.49 | 7.2–8.2 |
 | 40 Beacons and a dozen structures | 336, 242 at Close | 0.79–0.94 | 1.81–2.26 | 8.0–9.0 |
 
-[run.sh](run.sh) times today's frames on the same card: the opening, the whole force beside its base,
-and that with the enemy in sight. It is owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+## On the GTX 1070
+
+[run.sh](run.sh) timed today's frames on the same card on 25 December 2026, in Edge at 1,920 × 1,080, on
+this change at `3ac647240`: the opening, the Consortium's whole force beside its base, and that with the
+Knights in sight. Four drives were added for the Commune's force with the Consortium in sight, the
+dearest frame counted since: seat 1 in place of 0, with `STAGE=met FOE=0`.
+
+![The two dearest frames at Home, as a player sees them at Low: the Consortium's force and base with the Knights in sight, and the Commune's with the Consortium](dearest.jpg)
+
+Unpaced, with the HUD's glass off. Each cell is the least and the most of the four cameras' averages, over
+two takes, and three of the opening:
+
+| Force | Calls | GPU, queued, ms | Conn view's CPU, ms | Overlay's CPU, ms | Whole frame, ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The opening | 66–72 | 1.01–1.37 | 1.12–1.79 | 1.55–2.18 | 4.4–6.6 |
+| The Consortium's force and base | 172–191 | 1.06–1.35 | 2.35–2.89 | 2.40–2.79 | 8.1–9.6 |
+| The same, the Knights in sight | 252–272 | 1.08–1.40 | 3.07–3.45 | 2.58–3.43 | 9.6–10.6 |
+| The Commune's, the Consortium in sight | 251–276 | 1.13–1.47 | 3.07–3.79 | 2.60–3.18 | 9.6–11.2 |
+
+- **Every force fits the display's 16.7 ms** by a third or more. The worst single frame of any drive was
+  24 ms, and the opening's own worst was 18.
+- **The calls cost the CPU, not the GPU.** From the opening to the enemy in sight the GPU's own time moves
+  by 0.1 ms, the conn view's CPU by about 2 and the whole frame by about 5, which is 0.025 ms a call. At that
+  rate the 300 would take under 12 ms.
+- **The 420,430 triangles do not show either.** The Commune's frame draws 153,000 more than the
+  Consortium's, and the GPU reads 0.07 ms more at most.
+- **At pixel ratio 1.5** the GPU reads 2.0 to 2.7 ms for the first three, and the whole frame what it read at 1.
+
+**Paced, as a player sees it, with the glass on.** The browser drew a page a frame every 17.5 to 17.6 ms
+that day, an empty page too, where it drew one every 16.7 on 23 December. So a paced figure is read against
+17.6:
+
+| Force | A frame every, ms | With the glass off |
+| --- | ---: | ---: |
+| The opening | 17.6–17.9 | 17.6 |
+| The Consortium's force and base | 17.7–18.0 | Not taken |
+| The same, the Knights in sight | 17.8–18.1 | 17.5–17.6 |
+| The Commune's, the Consortium in sight | 17.9–18.0 | Not taken |
+
+With the glass off a fleet holds the browser's pace. With it on the opening misses up to one frame in 60 and
+the slowest camera on a fleet about one in 30. Holding the camera's sway still changes little.
+[timing.json](timing.json) holds every reading.
 
 ## The option not taken: a model's cladding as one mesh
 

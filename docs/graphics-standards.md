@@ -696,9 +696,9 @@ navy's own models, 49 for the map, the water, the marks, the halo and a Harveste
 fight, and 92 for the most enemy kinds a seat tracked at once. A site under construction is two
 more, and nothing caps what a seat tracks: three whole enemy navies would ask up to 410. Both are
 recorded, not budgeted. No frame read has every part at its highest, and the dearest is the table's
-276. The named GPU drew 336 calls at Low in October, its hulls one by one, in 8.0 to 9.0 ms a frame
-unpaced ([issue-1027](screenshots/issue-1027/README.md)), and today's frames are owed a run
-([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
+276. The named GPU draws that one in 9.6 to 11.2 ms, unpaced, and the opening in 4.4 to 6.6. The calls
+cost the CPU, about 0.025 ms each, and the GPU's own time moves by 0.1 ms
+([the run](screenshots/issue-2319/README.md#on-the-gtx-1070)).
 
 The triangles' limit did not move, and the table's last row passes it, with one of each of the
 Consortium's hulls in sight of the Commune's whole force. No seat of the eight matches came near, at

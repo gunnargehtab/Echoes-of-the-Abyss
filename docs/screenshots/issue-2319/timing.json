@@ -1,0 +1,136 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "emptyPageFrameMs": [17.573, 17.54, 17.582],
+ "open-1": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 69, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.14, "gpuMs": 3.07, "connMs": 1.26, "overlayMs": 1.7, "frameMs": 4.92, "worstFrameMs": 9.1, "fps": 202.4},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 66, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.37, "gpuMs": 2.68, "connMs": 1.12, "overlayMs": 1.56, "frameMs": 4.44, "worstFrameMs": 6.7, "fps": 224.6},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 70, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.17, "gpuMs": 2.61, "connMs": 1.18, "overlayMs": 1.55, "frameMs": 4.52, "worstFrameMs": 12.5, "fps": 220.4},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 72, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.1, "gpuMs": 3.07, "connMs": 1.26, "overlayMs": 1.69, "frameMs": 4.91, "worstFrameMs": 9.2, "fps": 203.6}
+ ],
+ "open-2": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 69, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.16, "gpuMs": 4.06, "connMs": 1.79, "overlayMs": 2.18, "frameMs": 6.59, "worstFrameMs": 12.9, "fps": 151.4},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 66, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.35, "gpuMs": 3.31, "connMs": 1.53, "overlayMs": 1.97, "frameMs": 5.71, "worstFrameMs": 9.3, "fps": 174.8},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 70, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.1, "gpuMs": 2.61, "connMs": 1.14, "overlayMs": 1.55, "frameMs": 4.54, "worstFrameMs": 12, "fps": 219.3},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 72, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.01, "gpuMs": 3.15, "connMs": 1.23, "overlayMs": 1.65, "frameMs": 4.89, "worstFrameMs": 7.1, "fps": 203.9}
+ ],
+ "open-3": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 69, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.13, "gpuMs": 3.28, "connMs": 1.33, "overlayMs": 1.78, "frameMs": 5.14, "worstFrameMs": 12.1, "fps": 194.1},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 67, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.29, "gpuMs": 3.17, "connMs": 1.32, "overlayMs": 1.76, "frameMs": 5.03, "worstFrameMs": 8.4, "fps": 198.4},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 70, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.11, "gpuMs": 3.11, "connMs": 1.36, "overlayMs": 1.78, "frameMs": 5.18, "worstFrameMs": 14.3, "fps": 192.6},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 72, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.02, "gpuMs": 3.76, "connMs": 1.53, "overlayMs": 2.01, "frameMs": 5.83, "worstFrameMs": 9.1, "fps": 170.7}
+ ],
+ "open-r15": [
+  {"camera": "home", "dpr": 1.5, "unpaced": true, "calls": 69, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 2.08, "gpuMs": 3.16, "connMs": 1.21, "overlayMs": 1.67, "frameMs": 4.84, "worstFrameMs": 11.4, "fps": 205.9},
+  {"camera": "close", "dpr": 1.5, "unpaced": true, "calls": 66, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 2.55, "gpuMs": 3.11, "connMs": 1.07, "overlayMs": 1.55, "frameMs": 4.4, "worstFrameMs": 7.7, "fps": 226.8},
+  {"camera": "low", "dpr": 1.5, "unpaced": true, "calls": 70, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 2.11, "gpuMs": 2.98, "connMs": 1.11, "overlayMs": 1.51, "frameMs": 4.41, "worstFrameMs": 17.9, "fps": 224.2},
+  {"camera": "survey", "dpr": 1.5, "unpaced": true, "calls": 72, "triangles": 170738, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.96, "gpuMs": 2.96, "connMs": 1.18, "overlayMs": 1.61, "frameMs": 4.73, "worstFrameMs": 8.5, "fps": 210.6}
+ ],
+ "base-1": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 188, "triangles": 253876, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.28, "gpuMs": 7.74, "connMs": 2.67, "overlayMs": 2.51, "frameMs": 8.93, "worstFrameMs": 15.8, "fps": 111.8},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 173, "triangles": 248536, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.33, "gpuMs": 6.81, "connMs": 2.35, "overlayMs": 2.4, "frameMs": 8.1, "worstFrameMs": 12.6, "fps": 123.3},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 190, "triangles": 253852, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.29, "gpuMs": 7.46, "connMs": 2.62, "overlayMs": 2.44, "frameMs": 8.64, "worstFrameMs": 24.3, "fps": 115.4},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 191, "triangles": 254366, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.06, "gpuMs": 7.69, "connMs": 2.72, "overlayMs": 2.52, "frameMs": 9.23, "worstFrameMs": 13.3, "fps": 108.3}
+ ],
+ "base-2": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 188, "triangles": 253878, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.33, "gpuMs": 8.07, "connMs": 2.73, "overlayMs": 2.79, "frameMs": 9.31, "worstFrameMs": 16.2, "fps": 107.1},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 172, "triangles": 248536, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.35, "gpuMs": 7.34, "connMs": 2.46, "overlayMs": 2.72, "frameMs": 8.68, "worstFrameMs": 14.3, "fps": 114.9},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 190, "triangles": 253852, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.28, "gpuMs": 7.88, "connMs": 2.74, "overlayMs": 2.71, "frameMs": 9.13, "worstFrameMs": 22.4, "fps": 109.1},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 191, "triangles": 254366, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.08, "gpuMs": 8.05, "connMs": 2.89, "overlayMs": 2.78, "frameMs": 9.63, "worstFrameMs": 14.6, "fps": 103.6}
+ ],
+ "base-r15": [
+  {"camera": "home", "dpr": 1.5, "unpaced": true, "calls": 188, "triangles": 253876, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 2.47, "gpuMs": 7.56, "connMs": 2.65, "overlayMs": 2.45, "frameMs": 8.68, "worstFrameMs": 15.3, "fps": 114.9},
+  {"camera": "close", "dpr": 1.5, "unpaced": true, "calls": 173, "triangles": 248536, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 2.63, "gpuMs": 6.87, "connMs": 2.45, "overlayMs": 2.4, "frameMs": 8.1, "worstFrameMs": 13.3, "fps": 123.3},
+  {"camera": "low", "dpr": 1.5, "unpaced": true, "calls": 190, "triangles": 253876, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 2.46, "gpuMs": 7.96, "connMs": 2.96, "overlayMs": 2.61, "frameMs": 9.05, "worstFrameMs": 18.7, "fps": 109.6},
+  {"camera": "survey", "dpr": 1.5, "unpaced": true, "calls": 191, "triangles": 254386, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.99, "gpuMs": 7.8, "connMs": 2.82, "overlayMs": 2.46, "frameMs": 9.09, "worstFrameMs": 16.1, "fps": 109.9}
+ ],
+ "met-1": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 269, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.3, "gpuMs": 8.66, "connMs": 3.45, "overlayMs": 2.76, "frameMs": 10.39, "worstFrameMs": 18.6, "fps": 96.1},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 253, "triangles": 261136, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.4, "gpuMs": 7.93, "connMs": 3.16, "overlayMs": 2.61, "frameMs": 9.56, "worstFrameMs": 14.6, "fps": 104.5},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 271, "triangles": 266452, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.31, "gpuMs": 8.01, "connMs": 3.23, "overlayMs": 2.58, "frameMs": 9.67, "worstFrameMs": 18.2, "fps": 103.3},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 271, "triangles": 266966, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.08, "gpuMs": 8.56, "connMs": 3.34, "overlayMs": 2.69, "frameMs": 10.32, "worstFrameMs": 15.2, "fps": 96.9}
+ ],
+ "met-2": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 271, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.31, "gpuMs": 8.66, "connMs": 3.28, "overlayMs": 2.97, "frameMs": 10.18, "worstFrameMs": 16.3, "fps": 98},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 252, "triangles": 260848, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.38, "gpuMs": 8.86, "connMs": 3.07, "overlayMs": 3.43, "frameMs": 10.31, "worstFrameMs": 15.2, "fps": 96.9},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 272, "triangles": 266452, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.33, "gpuMs": 8.53, "connMs": 3.33, "overlayMs": 2.96, "frameMs": 10.04, "worstFrameMs": 18.1, "fps": 99.4},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 271, "triangles": 266966, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.08, "gpuMs": 8.95, "connMs": 3.41, "overlayMs": 2.96, "frameMs": 10.55, "worstFrameMs": 18, "fps": 94.6}
+ ],
+ "met-r15": [
+  {"camera": "home", "dpr": 1.5, "unpaced": true, "calls": 269, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 2.5, "gpuMs": 8.7, "connMs": 3.32, "overlayMs": 2.83, "frameMs": 10.06, "worstFrameMs": 21.1, "fps": 99.2},
+  {"camera": "close", "dpr": 1.5, "unpaced": true, "calls": 252, "triangles": 260848, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 2.68, "gpuMs": 8.11, "connMs": 3.02, "overlayMs": 2.67, "frameMs": 9.33, "worstFrameMs": 13.5, "fps": 106.9},
+  {"camera": "low", "dpr": 1.5, "unpaced": true, "calls": 273, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 2.53, "gpuMs": 8.63, "connMs": 3.43, "overlayMs": 2.76, "frameMs": 10.04, "worstFrameMs": 17.7, "fps": 99.6},
+  {"camera": "survey", "dpr": 1.5, "unpaced": true, "calls": 272, "triangles": 266986, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 2, "gpuMs": 9.03, "connMs": 3.45, "overlayMs": 2.89, "frameMs": 10.58, "worstFrameMs": 17.8, "fps": 94.2}
+ ],
+ "commune-met-1": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 275, "triangles": 419940, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.41, "gpuMs": 9.39, "connMs": 3.76, "overlayMs": 3.01, "frameMs": 11.17, "worstFrameMs": 21.4, "fps": 89.3},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 251, "triangles": 393234, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.47, "gpuMs": 9.23, "connMs": 3.5, "overlayMs": 3.18, "frameMs": 11.01, "worstFrameMs": 21.6, "fps": 90.8},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 276, "triangles": 419982, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.38, "gpuMs": 9.18, "connMs": 3.79, "overlayMs": 2.91, "frameMs": 10.99, "worstFrameMs": 19.7, "fps": 91},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 276, "triangles": 420430, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.13, "gpuMs": 9.15, "connMs": 3.53, "overlayMs": 2.81, "frameMs": 10.86, "worstFrameMs": 18.9, "fps": 92.1}
+ ],
+ "commune-met-2": [
+  {"camera": "home", "dpr": 1, "unpaced": true, "calls": 274, "triangles": 419944, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.32, "gpuMs": 8.4, "connMs": 3.44, "overlayMs": 2.6, "frameMs": 10.06, "worstFrameMs": 18.5, "fps": 98.9},
+  {"camera": "close", "dpr": 1, "unpaced": true, "calls": 251, "triangles": 395706, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.44, "gpuMs": 7.88, "connMs": 3.07, "overlayMs": 2.75, "frameMs": 9.55, "worstFrameMs": 17, "fps": 104.6},
+  {"camera": "low", "dpr": 1, "unpaced": true, "calls": 276, "triangles": 419974, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.36, "gpuMs": 8.42, "connMs": 3.52, "overlayMs": 2.64, "frameMs": 10.14, "worstFrameMs": 16.5, "fps": 98.6},
+  {"camera": "survey", "dpr": 1, "unpaced": true, "calls": 276, "triangles": 420430, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.13, "gpuMs": 8.68, "connMs": 3.46, "overlayMs": 2.66, "frameMs": 10.36, "worstFrameMs": 16.6, "fps": 96.4}
+ ],
+ "paced-open": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.72, "gpuMs": 5.55, "connMs": 1.5, "overlayMs": 2.17, "frameMs": 17.86, "worstFrameMs": 32.8, "fps": 55.9},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 67, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.87, "gpuMs": 6.38, "connMs": 1.42, "overlayMs": 2.05, "frameMs": 17.68, "worstFrameMs": 19, "fps": 56.7},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.74, "gpuMs": 5.58, "connMs": 1.28, "overlayMs": 1.86, "frameMs": 17.75, "worstFrameMs": 20.5, "fps": 56.5},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.73, "gpuMs": 5.4, "connMs": 1.41, "overlayMs": 2, "frameMs": 17.81, "worstFrameMs": 20.6, "fps": 56.2}
+ ],
+ "paced-base": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 190, "triangles": 253876, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.93, "gpuMs": 8.89, "connMs": 3.08, "overlayMs": 2.76, "frameMs": 17.91, "worstFrameMs": 20.6, "fps": 55.9},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 172, "triangles": 248244, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.71, "gpuMs": 8.8, "connMs": 2.51, "overlayMs": 2.53, "frameMs": 17.99, "worstFrameMs": 32.3, "fps": 55.6},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 189, "triangles": 253852, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.26, "gpuMs": 8.3, "connMs": 3.37, "overlayMs": 2.94, "frameMs": 17.74, "worstFrameMs": 23, "fps": 56.5},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 190, "triangles": 254366, "hulls": 20, "structures": 12, "tracks": 0, "queuedGpuMs": 1.05, "gpuMs": 9.41, "connMs": 2.85, "overlayMs": 2.58, "frameMs": 17.74, "worstFrameMs": 20.3, "fps": 56.5}
+ ],
+ "paced-met": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 271, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.96, "gpuMs": 9.41, "connMs": 3.75, "overlayMs": 3.01, "frameMs": 17.84, "worstFrameMs": 22, "fps": 56.1},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 253, "triangles": 260844, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.88, "gpuMs": 8.76, "connMs": 3.74, "overlayMs": 3.03, "frameMs": 17.94, "worstFrameMs": 22.3, "fps": 55.8},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 270, "triangles": 266452, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.97, "gpuMs": 9.14, "connMs": 4.31, "overlayMs": 3.33, "frameMs": 18.14, "worstFrameMs": 31, "fps": 55.2},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 271, "triangles": 266966, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.67, "gpuMs": 9.79, "connMs": 3.75, "overlayMs": 2.99, "frameMs": 17.86, "worstFrameMs": 20.7, "fps": 56}
+ ],
+ "paced-commune-met": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 277, "triangles": 419940, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 2.01, "gpuMs": 9.62, "connMs": 4.19, "overlayMs": 3.27, "frameMs": 18.04, "worstFrameMs": 27.1, "fps": 55.5},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 251, "triangles": 393246, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.99, "gpuMs": 9.53, "connMs": 3.26, "overlayMs": 3.05, "frameMs": 17.88, "worstFrameMs": 20.4, "fps": 55.9},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 275, "triangles": 419974, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 2.16, "gpuMs": 9.02, "connMs": 4.07, "overlayMs": 3.05, "frameMs": 17.86, "worstFrameMs": 22.7, "fps": 56},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 276, "triangles": 420430, "hulls": 25, "structures": 12, "tracks": 16, "queuedGpuMs": 1.8, "gpuMs": 9.08, "connMs": 4.32, "overlayMs": 3.25, "frameMs": 17.85, "worstFrameMs": 21.6, "fps": 56.1}
+ ],
+ "paced-open-2": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.65, "gpuMs": 5.5, "connMs": 1.23, "overlayMs": 1.84, "frameMs": 17.62, "worstFrameMs": 19.4, "fps": 56.8},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.74, "gpuMs": 5.56, "connMs": 1.16, "overlayMs": 1.69, "frameMs": 17.61, "worstFrameMs": 19, "fps": 56.9},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.67, "gpuMs": 5.74, "connMs": 1.16, "overlayMs": 1.6, "frameMs": 17.62, "worstFrameMs": 21.1, "fps": 56.8},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.7, "gpuMs": 5.42, "connMs": 1.31, "overlayMs": 1.85, "frameMs": 17.65, "worstFrameMs": 20.7, "fps": 56.7}
+ ],
+ "paced-open-still": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 70, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.86, "gpuMs": 5.85, "connMs": 1.26, "overlayMs": 1.82, "frameMs": 17.67, "worstFrameMs": 20.2, "fps": 56.6},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 66, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.85, "gpuMs": 5.76, "connMs": 1.11, "overlayMs": 1.41, "frameMs": 17.64, "worstFrameMs": 19.4, "fps": 56.7},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.25, "gpuMs": 5.99, "connMs": 1.13, "overlayMs": 1.66, "frameMs": 17.71, "worstFrameMs": 19.4, "fps": 56.6},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 0.95, "gpuMs": 6.09, "connMs": 1.45, "overlayMs": 2, "frameMs": 17.57, "worstFrameMs": 19.3, "fps": 57}
+ ],
+ "paced-met-still": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 270, "triangles": 266476, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.37, "gpuMs": 9.41, "connMs": 3.54, "overlayMs": 2.67, "frameMs": 17.83, "worstFrameMs": 21.2, "fps": 56.1},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 252, "triangles": 261132, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.5, "gpuMs": 8.03, "connMs": 3.67, "overlayMs": 2.3, "frameMs": 17.81, "worstFrameMs": 22.5, "fps": 56.1},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 270, "triangles": 266452, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.61, "gpuMs": 9.29, "connMs": 4.09, "overlayMs": 3.15, "frameMs": 17.92, "worstFrameMs": 26.3, "fps": 55.8},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 271, "triangles": 266966, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.09, "gpuMs": 8.92, "connMs": 4.17, "overlayMs": 3.16, "frameMs": 17.87, "worstFrameMs": 20.6, "fps": 56}
+ ],
+ "paced-open-no-glass": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170170, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.03, "gpuMs": 3.67, "connMs": 1.28, "overlayMs": 1.69, "frameMs": 17.59, "worstFrameMs": 18.6, "fps": 56.9},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.21, "gpuMs": 3.72, "connMs": 1.18, "overlayMs": 1.52, "frameMs": 17.56, "worstFrameMs": 19.4, "fps": 57},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 68, "triangles": 169602, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 1.02, "gpuMs": 3.51, "connMs": 1.18, "overlayMs": 1.49, "frameMs": 17.55, "worstFrameMs": 18.7, "fps": 57.1},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 71, "triangles": 170718, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 0.94, "gpuMs": 3.61, "connMs": 1.27, "overlayMs": 1.62, "frameMs": 17.55, "worstFrameMs": 18.5, "fps": 57}
+ ],
+ "paced-met-no-glass": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 273, "triangles": 266478, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.28, "gpuMs": 8.78, "connMs": 3.09, "overlayMs": 2.92, "frameMs": 17.45, "worstFrameMs": 19.2, "fps": 57.4},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 255, "triangles": 260846, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.3, "gpuMs": 8.31, "connMs": 2.84, "overlayMs": 2.97, "frameMs": 17.49, "worstFrameMs": 22, "fps": 57.2},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 271, "triangles": 266452, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.26, "gpuMs": 8.93, "connMs": 3.2, "overlayMs": 3.07, "frameMs": 17.62, "worstFrameMs": 19.6, "fps": 56.8},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 272, "triangles": 266966, "hulls": 20, "structures": 12, "tracks": 15, "queuedGpuMs": 1.07, "gpuMs": 8.92, "connMs": 3.09, "overlayMs": 2.9, "frameMs": 17.57, "worstFrameMs": 18.5, "fps": 57}
+ ],
+ "paced-open-high": [
+  {"camera": "home", "dpr": 1, "unpaced": false, "calls": 136, "triangles": 250770, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 2.92, "gpuMs": 10.55, "connMs": 3.39, "overlayMs": 1.88, "frameMs": 17.72, "worstFrameMs": 20.3, "fps": 56.5},
+  {"camera": "close", "dpr": 1, "unpaced": false, "calls": 112, "triangles": 231782, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 3.06, "gpuMs": 10.04, "connMs": 3.23, "overlayMs": 1.68, "frameMs": 17.68, "worstFrameMs": 21, "fps": 56.6},
+  {"camera": "low", "dpr": 1, "unpaced": false, "calls": 122, "triangles": 239138, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 3.12, "gpuMs": 9.92, "connMs": 3.34, "overlayMs": 1.6, "frameMs": 17.72, "worstFrameMs": 31.6, "fps": 56.5},
+  {"camera": "survey", "dpr": 1, "unpaced": false, "calls": 138, "triangles": 258450, "hulls": 4, "structures": 2, "tracks": 0, "queuedGpuMs": 2.96, "gpuMs": 10.04, "connMs": 3.24, "overlayMs": 1.75, "frameMs": 17.62, "worstFrameMs": 18.6, "fps": 56.8}
+ ]
+}
