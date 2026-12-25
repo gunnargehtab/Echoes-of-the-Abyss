@@ -28,7 +28,6 @@
 
 import {
   Biome,
-  BLOOM_SHARE,
   ECONOMY,
   landmarkState,
   PLACED_GROUND,
@@ -861,8 +860,8 @@ export function* scatterFields(
  * read it: Ventfront's four beds held 2 to 5 plants by luck and its two
  * gardens none, on shelves the scatter's slope rule refuses.
  *
- * Map data, like a field's position, and under its rules: deterministic from
- * what every client holds and render-only. What a bed has *left* is not map
+ * Map data, like a field's position, and under its rules: named by the room and
+ * not before, deterministic from what every client then holds, render-only. What a bed has *left* is not map
  * data, and nothing here reads it: the wire says only whether a bed grips
  * (docs/hazards.md §1), and the layer lays its kelp down while it does not.
  */
@@ -956,7 +955,7 @@ export function* scatterBeds(
     const seed = [Math.round(at.x), Math.round(at.y), Math.round(at.radiusM)];
     const discM2 = Math.PI * at.radiusM * at.radiusM;
     const want = Math.min(stand.most, Math.max(1, Math.round(discM2 / stand.areaM2)));
-    const hearts = groveHearts(terrain, at, seed);
+    const hearts = bedGroves(terrain, at);
     if (hearts.length === 0) continue;
     const stood: { x: number; y: number }[] = [];
     const [long, across] = stand.planM;
@@ -996,11 +995,8 @@ export function* scatterBeds(
 const BED_TRIES = 40;
 
 /** The hearts of a bed's groves: spots of level kelp, `APART_M` from each other. */
-function groveHearts(
-  terrain: TerrainGrid,
-  bed: KelpBed,
-  seed: readonly number[]
-): { x: number; y: number }[] {
+export function bedGroves(terrain: TerrainGrid, bed: KelpBed): { x: number; y: number }[] {
+  const seed = [Math.round(bed.x), Math.round(bed.y), Math.round(bed.radiusM)];
   const discM2 = Math.PI * bed.radiusM * bed.radiusM;
   const stands = Math.min(BED_STANDS.most, Math.max(1, Math.round(discM2 / BED_STANDS.areaM2)));
   const want = Math.ceil(stands / BED_GROVE.STANDS);
@@ -1054,7 +1050,9 @@ function levelKelp(
  * own metres (docs/world-map.md §7.6): the models a travel loads, and what the
  * region's baseline detail stands (#1488). The scatter reads the map's cells
  * alone, so these are the placements the session's layer stands on the room's
- * first ground, and the join and the return's swap trade like for like.
+ * first ground, and the join and the return's swap trade like for like. What
+ * the room alone names stands on the join: a map's ore, and on Marr Plateau
+ * its kelp beds, for which the session thins the open kelp round them.
  */
 export function mapProps(
   mapId: string,
@@ -1084,14 +1082,10 @@ export function mapPlacements(
     floor: Array.from(cells.floor),
     ceiling: Array.from(cells.ceiling),
   };
-  // A placed map's gardens are its ground's, so the board grows the beds the
-  // session's layer grows. No placed map authors a kelp hazard.
-  const beds = (ground.blooms ?? []).map(({ x, y }) => ({
-    x,
-    y,
-    radiusM: BLOOM_SHARE.TEND_RADIUS_M,
-  }));
-  return placeAll(terrain, ENVIRONMENT_PROPS, look, [], landmarks, { beds });
+  // Its kelp beds are not here, as its ore is not: where a garden pays is the
+  // room's to say (packages/shared/test/world.test.ts, "the public boundary"),
+  // so they stand when it names them, on the join.
+  return placeAll(terrain, ENVIRONMENT_PROPS, look, [], landmarks);
 }
 
 // ------------------------------------------------------------------ places
@@ -1117,17 +1111,22 @@ export function mapPlacements(
  */
 export const PLACES = { BLOCK: 5, GATHERED: 0.68, REACH_M: 125, SALT: -1219357642 } as const;
 
+/** The corner a block's place stands round: the column and row it opens, in cells. */
+export function placeHeart(blockCol: number, blockRow: number): [number, number] {
+  const { BLOCK, SALT } = PLACES;
+  const along = (block: number, salt: number) =>
+    block * BLOCK + 1 + Math.floor(propHash([blockCol, blockRow, salt]) * (BLOCK - 1));
+  return [along(blockCol, SALT), along(blockRow, SALT + 1)];
+}
+
 /** A cell's part in its block's place: its share of the density, and the corner it leans to. */
 function placeOf(col: number, row: number): { share: number; corner: [number, number] | null } {
   const { BLOCK, GATHERED } = PLACES;
-  const block = [Math.floor(col / BLOCK), Math.floor(row / BLOCK)] as const;
-  const along = (axis: 0 | 1, salt: number) =>
-    block[axis] * BLOCK + 1 + Math.floor(propHash([...block, salt]) * (BLOCK - 1));
-  const cx = along(0, PLACES.SALT);
-  const cy = along(1, PLACES.SALT + 1);
+  const corner = placeHeart(Math.floor(col / BLOCK), Math.floor(row / BLOCK));
+  const [cx, cy] = corner;
   const cells = BLOCK * BLOCK;
   return col >= cx - 1 && col <= cx && row >= cy - 1 && row <= cy
-    ? { share: (GATHERED * cells) / 4, corner: [cx, cy] }
+    ? { share: (GATHERED * cells) / 4, corner }
     : { share: ((1 - GATHERED) * cells) / (cells - 4), corner: null };
 }
 

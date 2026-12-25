@@ -90,32 +90,6 @@ export type GroundRegion =
   (RectShape & RegionGround) | (EllipseShape & RegionGround) | (PolygonShape & RegionGround);
 
 /**
- * A bloom-share node — docs/systems-flora.md §2, docs/economy.md §6.
- *
- * A position, and what `Match.seedBlooms` grows on it is a **kelp bed**: a
- * full-canopy field at `BLOOM_SHARE.TEND_RADIUS_M`, which is what the node
- * has been since the flora economy folded bloom-share onto the crop. So an
- * author writes one fact and the map gets all three readings of it — the
- * garden masks, it grips, and it pays.
- *
- * Ground, not a stockpile: it carries no `kind` and no `amount`, and tending
- * it takes nothing off it. It pays the Commune the bed's own regrowth while a
- * live Pelagia hull, neither silent nor engine-off, stands inside the same
- * radius (`bloomShare.ts`), and pays nothing otherwise.
- *
- * Authored on *surface plateau* ground only — Shelf band, per the balance
- * guard-rail (docs/systems-echo.md §10): the exposure is the mechanic, and
- * `maps.test.ts` refuses a bloom over deeper water. Public map data like every
- * region and resource here, which is the spec's own point — the quietest
- * faction earns its living where everyone can see them.
- */
-export interface MapBloom {
-  x: number;
-  y: number;
-  note?: string;
-}
-
-/**
  * A map's ground: its extent, its grid, its base seabed and its regions.
  * Nothing else — no spawn, no force, no field — which is the boundary this
  * file exists to hold.
@@ -131,12 +105,6 @@ export interface MapGround<Region extends GroundRegion = GroundRegion> {
   /** The seabed before any region carves into it. */
   floorM: number;
   regions: readonly Region[];
-  /**
-   * Bloom-share nodes standing on this ground (`MapBloom`). Here, beside the
-   * regions, because the continuous world dresses a placed map before any room
-   * exists and a garden is a bed of kelp it has to grow (#2366).
-   */
-  blooms?: readonly MapBloom[];
 }
 
 /**
@@ -1254,13 +1222,6 @@ export const MARR_PLATEAU_GROUND: MapGround = {
   heightM: 2500,
   cellM: 250,
   floorM: 320,
-  // Three garden nodes in the Gardens, on farm-row spacing — the share's
-  // source, and the tithe's idea anchored to exactly this ground.
-  blooms: [
-    { x: 750, y: 500, note: 'The north garden rows' },
-    { x: 1125, y: 625, note: 'The mid rows' },
-    { x: 1500, y: 500, note: 'The east rows, nearest the Holdfast' },
-  ],
   // One row per row of §11's table, in the document's order. Later regions
   // overwrite earlier ones; every number a shape states is a whole 250 m cell,
   // and a cell is its region's when the shape holds its centre (#1148). The
