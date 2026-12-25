@@ -334,8 +334,7 @@ export const LOW_GRAPHICS = {
  * (#1801), and docs/art-direction.md, "Step 1's numbers — SPEC", prints each
  * (test/highSpec.test.ts in the frontend holds the two together). Change the
  * doc first, then the constant. That is every block here but the three at
- * the foot, less one cell: `WATER.EDGE_M` (#2267) stays TUNABLE, since no
- * accepted frame shows it. Those three are SPEC as well, each accepted the same day (#1814,
+ * the foot. Those three are SPEC as well, each accepted the same day (#1814,
  * #1811, #1836) and printed by the section of that doc that owns it, under
  * the same test and the same rule. A later step's block is TUNABLE until a
  * frame of it is accepted: a look's numbers are written into `docs/` from the
@@ -387,9 +386,11 @@ export const HIGH_GRAPHICS = {
    * water whose hue a pixel wears stands: most of the light the water adds
    * comes from within one reach of where the line enters it. `EDGE_M` is
    * how far past the map's edge the edge's hue takes to ease out to open
-   * water's: three of a map's 250 m cells. TUNABLE, no accepted frame shows it.
+   * water's: one of a map's 250 m cells, as between two biomes. The owner
+   * took it of three widths on 25 December 2026 (#2267). At three cells, from
+   * straight above, a stub of the edge's own hue still showed beside it.
    */
-  WATER: { HUE_REACH: 0.8, EDGE_M: 750 },
+  WATER: { HUE_REACH: 0.8, EDGE_M: 250 },
   /**
    * Ambient occlusion: how much of the world's own light, the Lid's glow and
    * the pools on the ground with it, the ground round a point hides from it.

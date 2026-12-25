@@ -285,8 +285,8 @@ Built so far:
   ([Reading the Water](#reading-the-water)), carried through the grade and the curve, and
   wears the hue of the biome under the water its light comes from, in that biome's water
   token. A pixel takes that light by what the swim cost its own. Past the map's edge there
-  is no biome, and the hue eases from the edge's to open water's over 750 m
-  ([#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267)).
+  is no biome, and the hue eases from the edge's to open water's over 250 m, the one cell
+  it takes between two biomes ([#2267](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2267)).
 - **The world's own sources light the world.** The vent embers, the civic lamps and each
   prop that carries a licensed family stand as lights in their family's token. Each pools
   on the ground and scatters in the water as a volume that stops at the ground. They are
@@ -360,7 +360,9 @@ frames taken with neither plate nor hold.* `HIGH_GRAPHICS` in
 `packages/shared/src/constants.ts` holds each, and
 `packages/frontend/test/highSpec.test.ts` holds this table to it. A number moves here
 first, then there. Light is in the renderer's linear units, where the shared rig's key
-gives 1.8 face on.
+gives 1.8 face on. `WATER.EDGE_M` came later: on 25 December 2026 the owner took it of
+three widths, from the named GPU's frames
+([issue-2267](screenshots/issue-2267/README.md#how-wide-the-ease-should-be)).
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -374,7 +376,7 @@ gives 1.8 face on.
 | Gain on the baked slope the light reads | `GROUND.RELIEF_GAIN` | 8 |
 | How fast a hollow of the silt loses the water above it | `GROUND.HOLLOW` | 7 |
 | Reaches along a sight line to the water whose hue a pixel wears | `WATER.HUE_REACH` | 0.8 |
-| How far past the map's edge the water's hue takes to ease to open water's, metres (TUNABLE, no accepted frame shows it) | `WATER.EDGE_M` | 750 |
+| How far past the map's edge the water's hue takes to ease to open water's, metres | `WATER.EDGE_M` | 250 |
 | Ambient occlusion's radius, metres | `AO.RADIUS_M` | 45 |
 | Radii inside which ground counts whole, and past which not at all | `AO.FALLOFF` | 0.6, 1.4 |
 | Gain on what the occlusion's taps found hidden | `AO.GAIN` | 2 |

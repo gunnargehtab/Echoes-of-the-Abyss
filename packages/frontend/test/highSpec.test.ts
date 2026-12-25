@@ -3,8 +3,7 @@
  * 1's numbers — SPEC"; #1801). The owner accepted step 1's look on 19 November
  * 2026, so its numbers are SPEC: the doc's two tables and `HIGH_GRAPHICS` say
  * the same thing, in both directions, and a number moved in one place alone
- * fails here. One of its cells stays TUNABLE, `WATER.EDGE_M` (#2267), which no
- * accepted frame shows.
+ * fails here.
  *
  * The same day the owner accepted an own model in the world's light (#1814),
  * a navy's surface (#1811) and an own hull's searchlight (#1836). Each of
@@ -38,6 +37,9 @@
  *
  * On 23 December 2026 the owner accepted the lit silt's long ridges and the
  * vent floors' cracks (#2247): two blocks that one section prints in one table.
+ *
+ * On 25 December 2026 the owner took the width of the water's ease past the
+ * map's edge (#2267), `WATER.EDGE_M`, a cell of step 1's own table.
  */
 
 import assert from 'node:assert/strict';

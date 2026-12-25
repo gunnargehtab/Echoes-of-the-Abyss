@@ -3,7 +3,8 @@
     python colours.py <dir-before> <dir-after>
 
 Each reading is the median of a small patch, 0 to 255 a channel. A step is the most one channel moves
-between two neighbouring patches.
+between two neighbouring patches. From 7 km over the west edge, it also counts how far off the edge's line
+the vents' red still reads 3 or more.
 """
 import sys
 
@@ -28,6 +29,13 @@ for quality in ('high', 'low'):
         for side, x in (('west', 240), ('east', 1680)):
             row = patches(f'{folder}/{quality}-survey.png', [x], range(40, 1040, 10), 16, 10)
             print(f'{quality} {word}: Survey, down the water to the {side}: {told(row)}')
+        if quality == 'high':
+            # Down the middle of the vents' stretch of the edge. The line is the reddest column there.
+            west = np.asarray(Image.open(f'{folder}/high-west.png').convert('RGB'))
+            red = np.median(west[520:561, :, 0], axis=0)
+            line = 930 + int(np.argmax(red[930:980]))
+            off = line - next(x for x in range(line) if red[x] >= 3)
+            print(f'{quality} {word}: west, the red reads 3 or more for {off} pixels off the edge')
         for view in ('across', 'out', 'in'):
             for where, y in (('over', 120), ('under', 236)):
                 row = patches(f'{folder}/{quality}-{view}.png', range(20, 1900, 20), [y], 20, 8)
