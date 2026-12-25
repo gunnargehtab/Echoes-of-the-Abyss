@@ -558,8 +558,8 @@ open water without anybody writing that rule down.
 **0.10 is that figure as a factor**, and solving for it fixes the wake the way the spec'd 2,400 m
 self-reveal fixes `BASE_THRESHOLD`. The flank, at −9 dB, is the level between, which nothing had
 named. Neither was ever rendered: a contact reaches its listener as a tier and not as a loudness,
-so **the cone is heard as the tier it earns** ([audio-direction.md](audio-direction.md) §8,
-#2238). The factors stand as the model's own, and the decibel column is arithmetic on them rather
+so **the cone is heard as the tier it earns** (#2238, [audio-direction.md](audio-direction.md)
+§8). The factors stand as the model's own, and the decibel column is arithmetic on them rather
 than an instruction to the mix. What a player hears of the cone is §4's ladder. From flank to
 cone is ×2.86, so a hull that held a bare Contact on the flank holds at least a Classification in
 the cone.
