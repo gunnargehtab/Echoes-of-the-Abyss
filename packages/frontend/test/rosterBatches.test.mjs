@@ -388,8 +388,8 @@ function opaqueDraws(...roots) {
 }
 
 describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp halo — SPEC", #2321)', () => {
-  for (const high of [false, true]) {
-    it(`draws every opaque lamp after everything opaque, on every roster model ${high ? "off High's template" : 'at Low'}`, async () => {
+  it('draws every opaque lamp after everything opaque, on every roster model at both qualities', async () => {
+    for (const high of [false, true]) {
       const batches = new RosterBatches();
       const slugOf = new Map();
       for (const key of ROSTER) {
@@ -404,17 +404,32 @@ describe('a lamp something hides marks nothing (docs/art-direction.md, "Lamp hal
       const draws = opaqueDraws(batches.group, rock);
       const first = draws.findIndex((draw) => draw.material.stencilWrite);
       const over = draws.slice(first).filter((draw) => !draw.material.stencilWrite);
+      const named = over.map((d) => `${slugOf.get(d.object) ?? 'the world'} ${d.material.name}`);
+      const where = high ? "High's templates" : 'Low';
       assert.equal(
         over.length,
         0,
-        `${over.length} opaque draws can cover a lamp that has marked, first ${over
-          .slice(0, 4)
-          .map((draw) => `${slugOf.get(draw.object) ?? 'the world'} ${draw.material.name}`)
-          .join(', ')}`
+        `${where}: ${over.length} draws can cover a lamp that has marked, ${named.slice(0, 4).join(', ')}`
       );
       const lit = new Set(draws.slice(first).map((draw) => slugOf.get(draw.object)));
       assert.equal(lit.size, ROSTER.length, 'positive control: every model draws a lamp');
       batches.dispose();
-    });
-  }
+    }
+  });
+
+  it('leaves a lamp that blends where it stood among the blended', async () => {
+    // Three draws the blended after everything opaque and by distance: at the
+    // opaque lamps' order this haze would draw over what floats before it.
+    for (const key of [
+      { structure: StructureKind.SporeVeil, faction: Faction.Pelagia },
+      { structure: StructureKind.SoundingSpire, faction: Faction.Hadron },
+    ]) {
+      const batches = new RosterBatches();
+      batches.attach(instantiate(await template(key)));
+      const blended = batches.group.children.filter((part) => part.material.transparent);
+      assert.ok(blended.length > 0 && blended.every(isLamp), `${slugFor(key)} blends a lamp`);
+      for (const part of blended) assert.equal(part.renderOrder, 0, part.material.name);
+      batches.dispose();
+    }
+  });
 });

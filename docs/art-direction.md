@@ -3083,7 +3083,8 @@ sample by sample under 4× MSAA. A lamp therefore reads byte-identically with th
 off, at any strength, and gate 3's lamp core is untouched. An opaque lamp draws after
 everything else opaque on the canvas, so one that a plate, another hull or a rock hides
 marks nothing, and what hides it takes the halo
-([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). The canvas
+([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). A closed passage
+roof, which Low blends and so draws later still, takes back the marks it covers. The canvas
 always asks for a stencil buffer for this, so the setting can turn the halo on and off
 mid-match, and nothing else draws into it.
 

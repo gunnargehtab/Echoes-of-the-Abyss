@@ -94,13 +94,27 @@ export const LAMP_ORDER = 1;
 /**
  * Mark a lamp material's samples in the canvas stencil while it draws, or stop:
  * the composite skips every marked sample, so a lamp reads the same with the
- * halo on or off (SPEC, Composite). It costs no draw of its own. Nothing takes
- * a mark back, so what draws the lamp draws it at `LAMP_ORDER`.
+ * halo on or off (SPEC, Composite). It costs no draw of its own. What draws the
+ * lamp draws it at `LAMP_ORDER`.
  */
 export function markLamp(material: Material, mark: boolean): void {
-  if (material.stencilWrite === mark) return;
-  material.stencilWrite = mark;
-  material.stencilRef = 1;
+  writeStencil(material, mark, 1);
+}
+
+/**
+ * Have a material take back the marks it draws over, or stop: for what is
+ * solid and still draws after the lamps, because it blends. A closed passage
+ * roof at Low is the one such thing (PerspectiveView `openRoofs`).
+ */
+export function coverLamps(material: Material, cover: boolean): void {
+  writeStencil(material, cover, 0);
+}
+
+/** Write `ref` on every sample a material passes the depth test at: 1 is a lamp's, 0 none's. */
+function writeStencil(material: Material, on: boolean, ref: number): void {
+  if (material.stencilWrite === on) return;
+  material.stencilWrite = on;
+  material.stencilRef = ref;
   material.stencilFunc = AlwaysStencilFunc;
   material.stencilZPass = ReplaceStencilOp;
 }

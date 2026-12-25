@@ -36,13 +36,14 @@ import {
 import { blendOverOpaque } from './support/worldBlend.ts';
 import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
-import { LampHaloPass } from '../src/game/lampHaloPass.ts';
+import { LAMP_ORDER, LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { ROOF_OPEN_OPACITY } from '../src/game/passages.ts';
 import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
 import { lampHaloStatus } from '../src/game/lampHaloStatus.ts';
 import { graphicsQualityStatus } from '../src/game/graphicsQuality.ts';
 import { PALETTES, setActivePalette, UI } from '../src/game/palette.ts';
 import {
+  AlwaysStencilFunc,
   BufferAttribute,
   Color,
   FogExp2,
@@ -50,6 +51,7 @@ import {
   MeshBasicMaterial,
   NormalBlending,
   Points,
+  ReplaceStencilOp,
   ShaderLib,
   ShaderMaterial,
   type DataTexture,
@@ -125,6 +127,17 @@ function shadeAt(mesh: Mesh, shades: BufferAttribute, xM: number, zM: number): n
     }
   }
   return (shades.getX(index) + shades.getY(index) + shades.getZ(index)) / 3;
+}
+
+/** Whether a draw clears the lamps' stencil marks wherever it passes the depth test. */
+function takesMarksBack(material: Material): boolean {
+  return (
+    material.stencilWrite &&
+    material.stencilRef === 0 &&
+    material.stencilFunc === AlwaysStencilFunc &&
+    material.stencilZPass === ReplaceStencilOp &&
+    material.stencilWriteMask === 0xff
+  );
 }
 
 describe('renderer smoke test: the conn view', () => {
@@ -594,6 +607,55 @@ describe('renderer smoke test: the conn view', () => {
       // with it the stone's alpha write (#1829).
       assert.equal(stone().blending, NormalBlending, 'stone takes the usual blend back');
       assert.ok(!(SWIM_COVERAGE_DEFINE in (stone().defines ?? {})), 'and its alpha is the fog’s');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('lets nothing solid on the canvas stand over a lamp that has marked, at either quality (#2321)', async () => {
+    // docs/art-direction.md, "Lamp halo — SPEC", Composite: a hidden lamp marks
+    // nothing. Whatever can hide one draws before the lamps, which stand last of
+    // the opaque (rosterBatches.test.mjs), or takes back the marks it covers.
+    const world = await boot();
+    try {
+      const view = world.conn as unknown as { roofs: { mesh: Mesh }[] };
+      const probes = (
+        globalThis as unknown as { window: { __perspectiveQuality: (q: string) => string } }
+      ).window;
+      const snapshot = cannedSnapshot(400);
+      const [lead, ...rest] = snapshot.units;
+      const lampsAt = (x: number) =>
+        world.conn.applySnapshot({
+          ...snapshot,
+          units: [{ ...lead!, x, y: 1500, depth: 2000 }, ...rest],
+        });
+      for (const quality of ['low', 'high']) {
+        assert.equal(probes.__perspectiveQuality(quality), quality);
+        for (const [x, roof] of [
+          [2250, 'closed'],
+          [3250, 'glass'],
+        ] as const) {
+          lampsAt(x);
+          world.frame(2);
+          // What the view draws on the canvas: Low's one pass, High's tactical.
+          const canvas = world.gl.frameDraws
+            .filter((_, i) => world.gl.frameTargets[i] === null)
+            .flat()
+            .filter((object) => object instanceof Mesh);
+          for (const object of canvas) {
+            const material = object.material as Material;
+            const label = `${quality}, ${roof} roof: ${object.name || material.type}`;
+            if (!material.transparent)
+              assert.ok(object.renderOrder < LAMP_ORDER, `${label} draws among the lamps`);
+            else if (material.depthWrite)
+              assert.ok(takesMarksBack(material), `${label} hides a lamp and leaves its mark`);
+            else assert.ok(!takesMarksBack(material), `${label} takes the mark of a lamp it shows`);
+          }
+          // The positive control: Low's canvas draws the ground and the roof, High's neither.
+          assert.equal(canvas.some(isGround), quality === 'low', quality);
+          assert.equal(canvas.includes(view.roofs[0]!.mesh), quality === 'low', quality);
+        }
+      }
     } finally {
       world.teardown();
     }
