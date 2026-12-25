@@ -96,10 +96,11 @@ detail and seated stones — SPEC". Its rules hold for any cosmetic on that mate
 - **A lamp's halo follows its entity, not its export.** The lamp halo
   (`lampHaloPass.ts`, fed by `haloSource.ts`) gives each own entity one energy from its
   live SIG and shares it among its lamp sites by area times resting luminance, so never
-  retune a lamp's strength or area to change its halo. It never changes a lamp pixel: own
-  lamps mark the canvas stencil while it is on, and its screen composite skips them. Its
-  mechanics are a depth-only blit of the canvas depth, instanced splats into a half-float
-  source, a three-level half-float chain and that masked composite.
+  retune a lamp's strength or area to change its halo. It never changes a lamp pixel, but
+  for one seen through a flat sprite's soft rim (#2321): own lamps mark the canvas stencil
+  while it is on, and its screen composite skips them. Its mechanics are a depth-only blit
+  of the canvas depth, instanced splats into a half-float source, a three-level half-float
+  chain and that masked composite.
 - **The chromatic split copies the finished frame.** It runs last (`chromaticSplit.ts`):
   a resolving blit of the canvas colour into a target of the canvas's own format, RGBA8
   because three r187 asks every context for alpha, then one full-screen draw back. Its texels are already

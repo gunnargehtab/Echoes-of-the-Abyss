@@ -15,13 +15,15 @@
  * third match to one connection.
  *
  * Each view is the conn canvas after the halo and the mask of what the halo skips, both of one
- * frame (`__perspectiveHaloFrame`). A control follows: the same view with every opaque lamp drawn
- * last, and every closed roof, and every undimmed sprite where it is at half strength or more,
- * taking back the marks it covers, whatever the tree under test does. `hidden` counts the pixels
- * the tree marked and the control did not: the hole. `lost` counts the other way about, a lamp that
- * shows and has no mark. `over` counts the draws that hide what they cover, follow the first lamp
- * and leave its marks, off three's own draw lists; before the fix it goes by the order the models
- * loaded in, so it differs from run to run. A software rasteriser drew every frame.
+ * frame (`__perspectiveHaloFrame`). A control is taken before it and after it: the same view with
+ * every opaque lamp drawn last, and every closed roof, and every undimmed sprite where it is at
+ * half strength or more, taking back the marks it covers, whatever the tree under test does.
+ * `hidden` counts the pixels the tree marked and the control did not: the hole. `lost` counts the
+ * other way about, a lamp that shows and has no mark. Neither counts a lamp under way, which sails
+ * on between two takes; `marked` is the one frame's, and does. `over` counts the draws that hide
+ * what they cover, follow the first lamp and leave its marks, off three's own draw lists; before
+ * the fix it goes by the order the models loaded in, so it differs from run to run. A software
+ * rasteriser drew every frame.
  *
  * The Light Scout's view refuses that hull's model and reloads the page, which takes its seat back,
  * so the scout stays the flat sprite a hull wears without its model. The drive then ends on the
@@ -93,18 +95,21 @@ async function install() {
 /** One view's canvas, as a PNG, and its counts. */
 async function read() {
   const take = window.__perspectiveHaloFrame;
+  const { control } = window.__holes;
+  // A hauler sails on between two takes, so a pixel counts only where it holds still: `hidden` in
+  // the tree's takes either side of a control, `lost` in the controls either side of the tree's.
+  const first = await control(take);
   const { width, height, state, after, mask } = await take();
   const { over } = window.__holes;
-  const control = await window.__holes.control(take);
-  // A hauler sails on between two takes, so a pixel counts only where it holds still.
+  const second = await control(take);
   const again = await take();
   let marked = 0;
   let hidden = 0;
   let lost = 0;
   for (let i = 0; i < mask.length; i += 4) {
     if (mask[i] > 0) marked++;
-    if (Math.min(mask[i], again.mask[i]) > control.mask[i]) hidden++;
-    if (Math.max(mask[i], again.mask[i]) < control.mask[i]) lost++;
+    if (Math.min(mask[i], again.mask[i]) > second.mask[i]) hidden++;
+    if (Math.min(first.mask[i], second.mask[i]) > mask[i]) lost++;
   }
   const canvas = Object.assign(document.createElement('canvas'), { width, height });
   const image = new ImageData(width, height);
