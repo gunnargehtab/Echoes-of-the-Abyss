@@ -1108,8 +1108,8 @@ export function GameCanvas({
   return (
     <div
       // A travelled entry waiting on its room shows the held world and
-      // nothing of the HUD, which attaches with the first state (§7.6 step 3).
-      // Any other shows the water it opens on, and nothing of the HUD either.
+      // nothing of the HUD (docs/world-map.md §7.6 step 3). Any other shows the
+      // water it opens on, and nothing of the HUD either.
       className={
         held ? 'game-root game-root-held' : ashore ? 'game-root game-root-ashore' : 'game-root'
       }
@@ -1135,7 +1135,7 @@ export function GameCanvas({
           <div ref={perspectiveHostRef} className="perspective-host" />
           <div ref={glassHostRef} className="glass-host" aria-hidden="true" />
           <div ref={hostRef} className="game-host" />
-          {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
+          {FREE_WATER_CONTROLS && live && !ashore && phase === MatchPhase.Playing && (
             <MovePreviewPanel
               reading={destination}
               onArm={() => rendererRef.current?.armDestination()}
@@ -1147,7 +1147,7 @@ export function GameCanvas({
               onCancel={() => rendererRef.current?.cancelDestination()}
             />
           )}
-          {FREE_WATER_CONTROLS && live && phase === MatchPhase.Playing && (
+          {FREE_WATER_CONTROLS && live && !ashore && phase === MatchPhase.Playing && (
             <FlightPanel
               reading={flight}
               onNav={() => rendererRef.current?.toggleNavigation()}
@@ -1158,7 +1158,7 @@ export function GameCanvas({
           {/* docs/free-water-slice.md §5 and §9: the public decoration's
             disclosure, one line in the bottom-right corner the study leaves
             free, since it runs no mission log. */}
-          {FREE_WATER_SLICE && live && phase === MatchPhase.Playing && (
+          {FREE_WATER_SLICE && live && !ashore && phase === MatchPhase.Playing && (
             <p className="decorative-life">DECORATIVE LIFE — NO TACTICAL SIGNAL</p>
           )}
           {live && !ashore && <ContactLog entries={log} onFocus={focusOn} />}

@@ -202,10 +202,10 @@
 }
 
 /* A travelled entry's wait for its room (GameCanvas): the frame the travel
-   ended on stays in view, the HUD stays off until the first state brings it,
-   and the wait is said at the foot. It is off behind every other wait as well,
-   a join that failed and the ready room, where it has no figure to give and its
-   words would print through the pane: what stands there is the water. */
+   ended on stays in view, the HUD stays off until it has drawn in its navy's
+   glass, and the wait is said at the foot. It is off behind every other wait as
+   well, a join that failed and the ready room, where it has no figure to give
+   and its words would print through the pane: what stands there is the water. */
 .game-root-held .game-host,
 .game-root-held .glass-host,
 .game-root-ashore .game-host,
