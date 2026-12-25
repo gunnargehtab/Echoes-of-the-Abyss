@@ -1111,10 +1111,10 @@ export const WORLD = {
 /**
  * TUNABLE — what a yard's claddings are drawn at, as a multiple of what its navy's ships are
  * drawn at in the same finishes, and 1 for a navy with no entry (#2258;
- * docs/asset-prompts-3d.md, "The yards in their ships' finish"). The Directorate's shell is the
- * darkest any navy wears, and a base in it goes under in a wide view, where a ship has its lamps
- * and its movement to be found by. The owner picked a quarter on 25 December 2026, on software
- * frames, and accepts it on GPU frames. Presentation only.
+ * docs/asset-prompts-3d.md, "The yards in their ships' finish"). In its ships' paint alone the
+ * Directorate's opening base stood less over the ground at Survey than the two navies' the owner
+ * had accepted. They picked a quarter on 25 December 2026, on software frames, and accept it on
+ * GPU frames. Presentation only.
  */
 export const YARD_LIFT: Readonly<Partial<Record<Faction, number>>> = {
   [Faction.Directorate]: 1.25,

@@ -693,14 +693,21 @@ What the acceptance settled:
 
 *In development ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)). On
 25 December 2026 the owner picked both navies' yards from a mock-up
-([issue-2258](screenshots/issue-2258/README.md)). No frame of a built yard is accepted, the number
-below is TUNABLE, and the blocks in this file keep the words they had until the owner accepts one.*
+([issue-2258](screenshots/issue-2258/README.md)). No frame of a built yard is accepted, the numbers
+below are TUNABLE, and the blocks in this file keep the words they had until the owner accepts one.*
 
 The Knights' and the Directorate's hulls went matte and their yards kept the polish. So a base stood
 out from its own fleet, and from low it burned white with every lamp out. All sixteen yards wear
 their hulls' finishes now, name for name.
 
-- **Which part of a Knights yard is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
+- **The opening base lays its surface larger.** At a hull's size the plates and the ribs read as thin
+  stripes on the Bastion and the Foundry, 440 and 320 m across, so they lay them larger, and the Knights
+  their ground edge with them. The other six wear a hull's size.
+- **No shape, lamp, SIG or stat moved,** and no yard costs a draw more.
+
+**The Knights'.**
+
+- **Which part is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
   hull's cladding. It was 64 % of the Bastion's, 44 % of the Foundry's and 20 % of the Slipway's, and is
   75, 58 and 68 % now. So a yard's broad bodies are alloy: the plinths, the Foundry's halls, every
   silo, the Slipway's slab and halls, the Bio-reactor's vessel.
@@ -710,22 +717,22 @@ their hulls' finishes now, name for name.
   whose floor is indigo, and the cap of the Bio-reactor's cistern, whose mouth is dark at rest and would
   not show on indigo. And two pairs of the ribs on the Bastion's dome are alloy on alloy, as they were
   before, and show faintly.
-- **The opening base lays its surface larger.** At a hull's size the plates read as thin stripes on
-  the Bastion and the Foundry, 440 and 320 m across, so they lay the plates and the ground edge larger.
-  The other six wear a hull's size.
 - **The Sentinel Turret is darker for it.** It had a dulled alloy of its own, which topped the register.
   The hulls' alloy stands at 0.9 of it.
-- **A Directorate yard goes by its hulls' roles.** What is plated turns about `shell_violet` and
-  `shell_black`: the Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body,
-  every scute. Seams, claws, mandibles, teeth and the Cantor's hydrophone spines are `horn_pale`, and
-  pipes, cranes and tanks `dull_steel`. No part is red.
-- **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's.
-  That is the darkest finish any navy wears, and a base in it goes under in a wide view, where a ship
-  has its lamps and its movement to be found by.
-- **Two Directorate yards wear every black as `brim_black`,** which has no ribs. The Vent Tap stands on
-  rock and the Bio-Reactor on a kelp holdfast, and ribs would make a shell of either. Wearing both
-  blacks would cost each a draw call.
-- **No shape, lamp, SIG or stat moved.**
+
+**The Directorate's.**
+
+- **A yard goes by its hulls' roles.** What is plated turns about `shell_violet` and `shell_black`: the
+  Bastion's tiers, the Foundry's and the Slipway's tergites, the Refinery's body, every scute. Seams,
+  claws, mandibles, teeth and the Cantor's hydrophone spines are `horn_pale`, and pipes, cranes and tanks
+  `dull_steel`. No part is red.
+- **It stands a quarter over its hulls.** The pale edge darkens a yard's shell as it does a hull's. In its
+  hulls' paint alone the opening base stood 11.4 L\* over the ground at Survey, in the mock-up, where the
+  Commune's and the Consortium's accepted ones stand 13.2 and 13.0. A quarter over, it stands 14.1
+  ([step 2](screenshots/issue-2258/step-2/README.md)).
+- **The Vent Tap and the Bio-Reactor wear every black as `brim_black`,** which has no ribs. The one stands
+  on rock and the other on a kelp holdfast, and ribs would make a shell of either. Wearing both blacks
+  would cost each a draw call.
 
 | What | Where | Value |
 | --- | --- | --- |
