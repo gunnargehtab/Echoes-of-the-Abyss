@@ -4476,7 +4476,7 @@ foot. It is no structure of theirs: no pale lip, no biolight, no limb, nothing
 regimented. It is not an animal of [bestiary.md](bestiary.md) §4 either: it is rooted,
 it has no head, limb, jaw, eye or tail, its plates are broader than they are long, and
 the whorl is wider than it is tall and ends on a flat stock, so nothing is coiled or
-raised to strike. `carapace` on the plates, `stone_dark` on the stock and knuckles; 664
+raised to strike. `carapace` on the plates, `stone_dark` on the stock and knuckles; 663
 triangles; 16 m tall (16.24) by 21.5 by 22 m. Intake takes `--footprint-m 22 --max-tris
 900` for this row, and no `--world-light`. Authored in
 `tools/hull-models/props/chitin-growth.mjs`.
@@ -4496,7 +4496,7 @@ only the heights differ, by a set list. That is what tells it from
 `crystal-seam`, the resonance crystal's `violet_seam` to the digit, as three beads down
 every other arris of the centre crystal from over its belt to near its apex, and
 nowhere else, which the script asserts. `abyss_stone` on the stone and crystal,
-`violet_seam` on the seams; 463 triangles; 18 m tall (18.41) by 24 by 23.5 m. Intake
+`violet_seam` on the seams; 470 triangles; 18 m tall (18.41) by 24 by 23.5 m. Intake
 takes `--footprint-m 24 --max-tris 1100 --world-light crystal` for this row. Authored
 in `tools/hull-models/props/crystal-shrine.mjs`.
 

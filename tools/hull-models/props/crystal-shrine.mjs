@@ -7,7 +7,7 @@
  * | ≤ 1,100 | `crystal-seam`, centre crystal's seams" (docs/asset-
  * prompts-3d.md, Block 4), under ENV STYLE itself, a ruined form: stone and crystal, no
  * navy's markings, and the one light the two resonance props already
- * hold. Two materials, 463 triangles, 18.41 m tall by 24 by 23.5 across
+ * hold. Two materials, 470 triangles, 18.41 m tall by 24 by 23.5 across
  * by intake's measure (`sizeM`), which takes `--footprint-m 24 --max-tris
  * 1100 --world-light crystal` for this row.
  *

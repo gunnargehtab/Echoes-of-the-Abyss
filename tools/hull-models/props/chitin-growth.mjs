@@ -5,7 +5,7 @@
  *
  * "Directorate leavings (any biome) | env-chitin-growth | 22 m | 16 m |
  * ≤ 900 | none" (docs/asset-prompts-3d.md, Block 4), under ENV STYLE
- * itself: a grown form, no navy's markings, no light. Two materials, 664
+ * itself: a grown form, no navy's markings, no light. Two materials, 663
  * triangles, 16.24 m tall by 21.5 by 22 across by intake's measure
  * (`sizeM`), which takes `--footprint-m 22 --max-tris 900` for this row.
  *
