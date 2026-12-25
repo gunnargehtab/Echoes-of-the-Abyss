@@ -133,7 +133,7 @@ The picture is two layers, and each now has its own law.
 | The water is one blue, luminance only | [Reading the Water](#reading-the-water); [map-visuals.md](map-visuals.md) §5, rung 1, and §6 | Hue released, as the hue of the biome under it. Depth still darkens |
 | No light shafts, hue in the water, new full-screen pass or glow on terrain | [free-water-slice.md](free-water-slice.md) §9, "Water medium" | Released: shafts from the world's own lights, the water wearing its biome's hue, a full-screen pass and glow on terrain. Kept: no sun, no caustics, and no effect that rotates with the projection (gate 8) |
 | "No new neon, sunlight, cinematic blur or full-detail enemy fleet" | [visual-reboot.md](visual-reboot.md) §1 | A lit world is licensed. New neon, sunlight, blur over play and the enemy fleet stay refused |
-| 150 draw calls and 400,000 triangles a frame | Gate 6 | Replaced by a frame time |
+| A count of draw calls and triangles a frame | Gate 6 | Replaced by a frame time |
 
 Three options were written. **Refine inside the existing rules** was tried three times
 and refused each time. **Release the rules on both layers** would let glow stop meaning
@@ -693,7 +693,10 @@ by turns, swept a metre aft for each metre out. Each rises 2.2 cm a metre to a l
 after edge, and a brushed grain runs along the keel. The edge runs 18 cm either side of a
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
-The structures wear neither, and the finish under both moves Low as well
+The structures wear both since #2258, in development, and the Bastion and the Foundry lay them at three
+and a third times the size ([The yards in their ships'
+finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)). The finish under
+both moves Low as well
 ([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). A cut
 stone's table, `satin_table`, wears the crystal's edge, which draws a ring round it
 ([The Knights' cut](asset-prompts-3d.md#the-knights-cut--spec-2272)).
@@ -3601,9 +3604,9 @@ side unrolls as its starboard twin turned over, its angle from the inboard line,
 keel unrolls from its crown, half a plate on, so the mirror takes each plate to itself at any
 count. The Consortium's and the Directorate's tables do
 not set it, and their layouts and files are byte for byte what they were. The table's
-`untagged` keeps the sheet off `resonance_crystal` and the lamp family's unlit finish
-`crystal_seam_unlit`, and off their satin twins on a hull since #2255:
-violet stone and a dark seam are not panelling, so both are laid out and left bare, and the
+`untagged` keeps the sheet off `satin_crystal`, a cut stone's `satin_table` and the lamp family's
+unlit finish `satin_seam`:
+violet stone and a dark seam are not panelling, so all three are laid out and left bare, and the
 lamps are never tagged. The Responsory is the first hull, the owner's choice: its 48 parts lay
 **584** faces flat and **572** unrolled — 856 on the one-strake band, 120 on two, 40 on four,
 140 on eight — split **138** vertices (140 since #1375) and tag two materials, `shadow_indigo` and `pale_alloy`

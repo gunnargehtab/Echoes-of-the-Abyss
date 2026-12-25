@@ -25,7 +25,8 @@
  * open water at some bearing and some pitch the conn view turns to.
  *
  * `test/coplanar.test.mjs` holds the Knights' hulls to none, but for one lamp's
- * foot on the Submersible, and the Consortium's models to none in sight (#2296).
+ * foot on the Submersible, and their yards (#2258) and the Consortium's models (#2296)
+ * to none in sight.
  * The Commune's Refinery and its Sower still show some (#2251).
  */
 import { existsSync, readdirSync } from 'node:fs';

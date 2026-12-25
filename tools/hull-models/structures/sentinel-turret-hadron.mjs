@@ -77,8 +77,8 @@
  * over twenty, a skirt blade, against the structures' band of 5.5–16
  * (docs/asset-prompts-3d.md Block 2c; hadron.mjs `facetPlates`, "Panels"),
  * on a frustum of 2,006 m² whose flank is facets and not plates. So the
- * facets are made to show — "mirror facets" (Block 2) — with a plate of
- * the dim alloy on each: 10 m along the facet by 6.5 up its slope, 0.3
+ * facets are made to show — "cut in flat facets" (Block 2) — with a plate of
+ * alloy on each: 10 m along the facet by 6.5 up its slope, 0.3
  * proud, its long side level, seated on the facet it faces from y 8.7 to
  * 14.3 of the 15.4 m flank — its foot 1.1–1.2 m clear of the fore marks
  * and the after one on facet 6, its head a metre under the rim. The frustum is turned the file's eighth
@@ -103,13 +103,13 @@ const DRAWN = 11.7204;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN);
 
-// The navy's `shadow_indigo` — the token at the hulls' 0.35 — since #888.
-// The approved export had a shade darker and duller, #2C2244 at 0.25, one
-// of the splits Block 2b ("One name, one value — held since #888") records,
-// settled on its rule that the hull value is canonical.
-const shadow = hadron.ink.shadowIndigo();
-const steel = hadron.ink.darkSteel();
-const dim = hadron.ink.alloyDim();
+// The claddings are the ships' own since #2258 (hadron.mjs `ink`). "Nearly
+// black" (the block) was a dulled alloy of this turret's own until then,
+// `alloy_dim`. The ships' alloy stands lower than that did: matte, it is drawn
+// at 0.9 of the register the polished one topped, and it mirrors no light.
+const shadow = hadron.ink.satinIndigo();
+const steel = hadron.ink.satinSteel();
+const alloy = hadron.ink.satinAlloy();
 // The two emissive strengths are the approved export's own floats, not the
 // round 0.8 and 0.9 they plainly started as: the file carries them through a
 // float path, and a port types what the file has (#639 review, N1).
@@ -123,7 +123,7 @@ root.name = 'sentinel_turret_hadron';
 // blades at 0.55, 1.5 and 2.45 rad round the anchor circle.
 hadron.emplacement(
   root,
-  { shadow, steel, dim },
+  { shadow, steel, alloy },
   {
     at: [0, 0.75, 0],
     yaw: Math.PI / 8,
@@ -150,7 +150,7 @@ hadron.emplacement(
 // that makes the kind readable from above.
 const head = hadron.gunHead(
   root,
-  { shadow, steel, dim },
+  { shadow, steel, alloy },
   {
     at: [0, 2.6, 0],
     struts: { r: [0.08, 0.1], length: 1.5, at: [0.65, 2.55, 1.65], rot: [0.9, 0, 0.5] },
@@ -164,7 +164,7 @@ const head = hadron.gunHead(
 // the end.
 hadron.railGun(
   head,
-  { steel, dim, vane: crystal, pip: navLight },
+  { steel, alloy, vane: crystal, pip: navLight },
   {
     at: [0, 0.25, 0.6],
     pitch: -0.12,
@@ -199,8 +199,8 @@ hadron.magazine(root, steel, {
 
 // Mirror plates on the frustum's facets (PANELS, the header): one on each
 // of the twelve but the four a pod or an aft mark stands before, 10 by
-// 6.5 m of the dim alloy, seated on the facet it faces.
-hadron.facetPlates(root, dim, {
+// 6.5 m of alloy, seated on the facet it faces.
+hadron.facetPlates(root, alloy, {
   name: 'mirror_plate',
   on: 'base_frustum',
   size: [0.977, 0.635],

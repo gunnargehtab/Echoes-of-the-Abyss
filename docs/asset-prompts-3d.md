@@ -409,7 +409,7 @@ fork, a horn, a ring or a bar) beside its blade.
 Block 2's four values a navy are the brief. Counted the way
 `node tools/hull-models/finishes.mjs --hexes` counts them — every base colour and every
 emissive on a model named for a navy, as sRGB hex, the environment props aside — the
-approved models carry 51 distinct values between them, and 35 of those appear in no table
+approved models carry 50 distinct values between them, and 34 of those appear in no table
 in this repository; the other sixteen are Block 2's tokens, every one of which appears.
 That looks like a breach of gate 4 in [graphics-standards.md](graphics-standards.md) —
 "never introduce an unlisted hex value" — and it is not one. The reason is worth stating once, because it
@@ -479,14 +479,12 @@ neutral.** Both renderers transcribe it from one curve (`claddingInk.ts`).
   one register, and a dark ink lifted there is a colour its palette never held: the
   Directorate's wine `#7A1B2E` came out a signal red. So the share stops at 0.70.
 
-What that does to the finishes the approved models carry, where a Knights hull's satin
-finish stands in its polished twin's row
-([their finish](#the-knights-hull-finish--spec-2255)):
+What that does to the finishes the approved models carry:
 
 | Share of ink | Finishes |
 | --- | --- |
-| 0.20 | The Knights' `pale_alloy` and `alloy_white` (0.815) |
-| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539), the Consortium's `hazard_amber` (0.510), the Knights' `satin_table` (0.469), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Knights' `alloy_dim` (0.277), the Consortium's `iron_grey` (0.232) and the Knights' `resonance_crystal` (0.198) |
+| 0.20 | The Knights' `satin_alloy` (0.815) |
+| 0.70 | Every other cladding, by its value; a grey one wears less by its saturation ([below](#grey-plate-wears-less-of-the-ink--spec-2158)). The palest are the Commune's `growth_ridge` and `spore_pod` (0.539), the Consortium's `hazard_amber` (0.510), the Knights' `satin_table` (0.469), the Directorate's `horn_pale` (0.337), the Commune's `algae_membrane` (0.290), the Consortium's `iron_grey` (0.232) and the Knights' `satin_crystal` (0.198) |
 
 0.55 sits just over `hazard_amber`, the palest finish authored in its navy's primary (the
 four primaries sit at 0.510, 0.290, 0.198 and 0.051), so no navy's primary fades; 0.80 sits
@@ -535,10 +533,10 @@ red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's ca
   register puts it.** At 0.55 or under it stands where it stood. Between the two it eases
   on the fade's own curve, so a finish gives up ink and gains value by one measure.
 - **The lift is by the finish's own value, as the fade is; the register is still by
-  rank.** Every pale cladding the approved models carry is the brightest finish on its
-  model, so each is drawn at 0.24.
-- **No other cladding moves.** Under the Clarion's alloy at 0.24 its `resonance_crystal`
-  stays at 0.090, so the alloy stands 2.7 times over the crystal where it stood 1.8. The
+  rank.** Every pale cladding the approved models carried was the brightest finish on its
+  model, so each was drawn at 0.24.
+- **No other cladding moves.** Under the Clarion's alloy at 0.24 its crystal
+  stayed at 0.090, so the alloy stood 2.7 times over the crystal where it had stood 1.8. The
   one lamp base on the fade, the Veil's `spore_haze`, is drawn 1.09 times as bright.
 - **The conn view alone.** The chart's sprite puts no model on a register: each pixel is
   drawn by its own albedo's value (`bake.ts`), normalised per model nowhere. So a sprite's
@@ -547,8 +545,10 @@ red authored at 0.051: mid-grey steel, where Block 2 has it pale. The owner's ca
 
 The hulls' alloy left this rule in [#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255):
 a pale metal that is matte stands at 0.9 of the register and not at 1.5
-([The Knights' hull finish](#the-knights-hull-finish--spec-2255)). The
-structures' polished `pale_alloy` and `alloy_white` stay on it.
+([The Knights' hull finish](#the-knights-hull-finish--spec-2255)). Their yards' left it with
+[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258), in development
+([The yards in their ships' finish](#the-yards-in-their-ships-finish--in-development-2258)).
+So no cladding is drawn at 1.5 now, and all the rule moves is the Veil's haze.
 
 The Commune's `spore_pod` left it with
 [#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280), accepted on
@@ -585,19 +585,18 @@ with. The owner's call of 15 December 2026: **grey plate wears 0.45 of the ink.*
   and on a dark finish that moves saturation: off the albedo, nearly half the Caisson's
   `hull_black` pixels stood more than 0.02 off its mesh's 0.57.
 
-What that does to the claddings the approved models carry, a satin finish again in its
-twin's row:
+What that does to the claddings the approved models carry:
 
 | Share of ink | Finishes, with authored saturation |
 | --- | --- |
-| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Knights' `alloy_dim` (0.306) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` and `dull_steel` (0.382) |
+| 0.45 | The Directorate's `horn_pale` (0.210) · the Consortium's `baffle_foam` (0.274) and `iron_grey` (0.284) · the Commune's `growth_ridge` and `spore_pod` (0.332) · the Directorate's `weld_steel` and `dull_steel` (0.382) |
 | 0.48 | The Commune's `grown_steel` (0.459) |
 | 0.57 | The Consortium's `hull_black` (0.519) |
 | 0.66 | The Directorate's `shell_black`, `brim_black` and `trench_black` (0.590) |
-| 0.68 | The Knights' `dark_steel` (0.607) |
+| 0.68 | The Knights' `satin_steel` (0.607) |
 | 0.69 | The Knights' `satin_table` (0.619), a cut stone's table ([the cut](#the-knights-cut--spec-2272)) |
 | 0.70 | Every cladding from the Commune's `bio_vein_unlit` (0.699) up |
-| 0.20, by value | The Knights' `pale_alloy` and `alloy_white` (0.109) |
+| 0.20, by value | The Knights' `satin_alloy` (0.109) |
 
 0.40 sits just over the Directorate's two steels, the most saturated finishes authored as a grey;
 0.65 sits under `bio_vein_unlit`, the least saturated finish authored as a colour but one. The first
@@ -631,13 +630,15 @@ lamp switched off all twenty hulls still burned, in 168 of the 240 views
 [glare.mjs](screenshots/issue-2255/glare.mjs) takes. That is a glow no lamp makes, and a glow
 means loudness ([graphics-standards.md](graphics-standards.md), gate 3).
 
-The hulls wear five finishes of their own now (`tools/hull-models/factions/hadron.mjs`).
-Each carries its polished twin's hex, so it wears the same share of the ink. A sixth lies on a cut
-stone's table ([The Knights' cut](#the-knights-cut--spec-2272)):
+The hulls wear five finishes now (`tools/hull-models/factions/hadron.mjs`). Each carries the hex of
+the polished one it replaced, so it wears the same share of the ink. A sixth lies on a cut
+stone's table ([The Knights' cut](#the-knights-cut--spec-2272)). The yards kept the polished ones
+until [#2258](#the-yards-in-their-ships-finish--in-development-2258), with two dulled alloys of
+their own:
 
-| On a hull | Metalness, roughness | Its twin, on a structure |
+| Finish | Metalness, roughness | What it replaced |
 | --- | --- | --- |
-| `satin_alloy` | 0.4, 0.74 | `pale_alloy` 0.85, 0.22 |
+| `satin_alloy` | 0.4, 0.74 | `pale_alloy` 0.85, 0.22, and on a yard `alloy_white` 0.35, 0.28 and `alloy_dim` 0.35, 0.32 |
 | `satin_indigo` | 0.3, 0.8 | `shadow_indigo` 0.35, 0.45 |
 | `satin_crystal` | 0.1, 0.78 | `resonance_crystal` 0.4, 0.18 |
 | `satin_seam` | 0, 0.8 | `crystal_seam_unlit` 0, 0.4 |
@@ -673,9 +674,9 @@ stone's table ([The Knights' cut](#the-knights-cut--spec-2272)):
 | Roughness where matte is complete | `MATTE_TO` | 0.74 |
 | Metalness under which a pale finish is no metal (TUNABLE, no frame shows it) | `METAL_FROM` | 0.2 |
 
-No pale finish the approved models carry stands near either limit. The pale metals are 0.28 rough
-at most or 0.74, and at least 0.35 metal, and the one pale growth, the Spore Veil's haze, is no
-metal. So either limit could move well to each side and no hull would change.
+No pale finish the approved models carry stands near either limit. The one pale metal is 0.74 rough
+and 0.4 metal, and the one pale growth, the Spore Veil's haze, is no
+metal. So either limit could move well to each side and no model would change.
 
 What the acceptance settled:
 
@@ -686,8 +687,40 @@ What the acceptance settled:
 - **The look the owner accepted on 17 December 2026** had the hulls' alloy at 1.5 times the
   register and the Clarion's blue-white bloom at High. Both went, as the call said they would.
 
-The eight structures keep the polished finishes until
-[#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) matches them to their hulls.
+### The yards in their ships' finish — in development (#2258)
+
+*In development ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258)). On
+25 December 2026 the owner picked both navies' yards from a mock-up
+([issue-2258](screenshots/issue-2258/README.md)). No frame of a built yard is accepted, the number
+below is TUNABLE, and the blocks in this file keep the words they had until the owner accepts one.*
+
+The Knights' and the Directorate's hulls went matte and their yards kept the polish. So a base stood
+out from its own fleet, and from low it burned white with every lamp out. The Knights' eight yards
+wear their hulls' finishes now, name for name. The Directorate's follow in a step of their own.
+
+- **Which part is alloy is a hull's rule too.** Seen from above, alloy is 57 to 91 % of a Knights
+  hull's cladding. It was 64 % of the Bastion's, 44 % of the Foundry's and 20 % of the Slipway's, and is
+  75, 58 and 68 % now. So a yard's broad bodies are alloy: the plinths, the Foundry's halls, every
+  silo, the Slipway's slab and halls, the Bio-reactor's vessel.
+- **What lies on an alloy body is shadow indigo,** a strip, a frame or a buttress, for alloy on alloy
+  does not show. A leg, a boom or an anchor blade that reaches out past its body stays alloy, since its
+  outline shows it. Two parts stay alloy for what is beside them: the lip along the Slipway's slip,
+  whose floor is indigo, and the cap of the Bio-reactor's cistern, whose mouth is dark at rest and would
+  not show on indigo. And two pairs of the ribs on the Bastion's dome are alloy on alloy, as they were
+  before, and show faintly.
+- **The opening base lays its surface larger.** At a hull's size the plates read as thin stripes on
+  the Bastion and the Foundry, 440 and 320 m across, so they lay the plates and the ground edge larger.
+  The other six wear a hull's size.
+- **The Sentinel Turret is darker for it.** It had a dulled alloy of its own, which topped the register.
+  The hulls' alloy stands at 0.9 of it.
+- **No shape, lamp, SIG or stat moved.**
+
+| What | Key in the navy's `SURFACE` | Value |
+| --- | --- | --- |
+| The size of the surface and its edge on the Bastion and the Foundry, as a multiple of a hull's | `yards` | 3⅓ |
+
+What it departs from in this file, which the acceptance settles: **Block 2** asks for "polished pale
+alloy with mirror facets" on a structure, and [factions.md](factions.md) says "polished to a mirror".
 
 ### The Knights' cut — SPEC (#2272)
 
@@ -1046,7 +1079,7 @@ Lamp bases are the near-black a `lamp()` puts in `color` for its emissive to sit
 | Directorate | cladding | `#A89A97` `horn_pale` (the hulls' [pale edge](#the-directorates-hull-finish--spec-2248)) · `#0A0710` `brim_black` (the trench black token's hex under a second name, matte at 0.75 and wearing no relief: the brim of the Thurible's shield and the floors of its seven cells, and nothing else, #2268) · `#3A3F4A` `weld_steel`, on a structure, and `dull_steel`, on a hull (the same steel [as dull as the shell](#the-directorates-hull-finish--spec-2248), #2297) · `#4E1220` `chitin_red_dark` · `#1A0810` `biolight_unlit` (the lamp base worn as cladding by a part the block lights only in a later band, and matte at 0.9 since #2297, as the lit lamps' glass is since #2329, so that no lamp mirrors a light — the Verger's bay doors, the Lure's fan ribs and tergite-edge rows, and the Bio-reactor's throats and ports) |
 | Directorate | emissive | `#E0506A` `gullet_glow` · `#E07A8C` `forge_light` / `floodlight_hot` |
 | Directorate | lamp base | `#1A0810` `biolight_crimson` · `#2A0C14` `gullet_glow` · `#40141C` `forge_light` / `floodlight_hot` |
-| Knights | cladding | `#1C2230` `dark_steel`, on a structure, and `satin_steel`, on a hull (the Offertory's cradle floors and the Thurible's cell floors) · `#8A8FA3` `alloy_dim` · `#E6E9F2` `alloy_white` (the token's hex under a second name) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as a hull wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([the cut](#the-knights-cut--spec-2272)) · `#1A1030` `crystal_seam_unlit`, on the Bio-reactor, and `satin_seam`, on a hull (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
+| Knights | cladding | `#1C2230` `satin_steel` (the Offertory's cradle floors, the Thurible's cell floors, and a yard's pipes, masts and struts) · `satin_alloy`, `satin_indigo` and `satin_crystal`, three tokens' hexes [as this navy wears them](#the-knights-hull-finish--spec-2255) · `satin_table`, the crystal-glow token's hex worn as cladding by a cut stone's table ([the cut](#the-knights-cut--spec-2272)) · `#1A1030` `satin_seam` (the seam's lamp base worn as cladding by a part the block lights only in a later band — the Bio-reactor's throats, dome seams and cistern mouth, the Herald's tine seams, the Lance's guard edges and rail, and the Tocsin's rail, crown seams and crystal spine, lit under way or firing, and its drive prism, lit under way and dark in the firing state it is built in; the Offertory's fore inlay and guard edges, and the Versicle's guard edges, lit under way; the Verger's hatch doors and the Lure's fan ribs) |
 | Knights | emissive | `#9B6CF9` `crystal_panel_glow` · `#A77CFF` `resonance_node` |
 | Knights | lamp base | `#1A1030` · `#1E1038` · `#241744` · `#2A1A50` · `#3A2560` |
 
@@ -1090,7 +1123,7 @@ The hulls and the eight structures share their lamps, so one set of glass serves
 
 *The owner took the lit glass at 0.9, for 0.4 and the works' 0.3, on 24 December 2026, from a trial in
 software ([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329);
-[step 5](screenshots/issue-2248/step-5/README.md)). Its run on the named GPU is owed.*
+[step 5](screenshots/issue-2248/step-5/README.md)), and the built models match it on the named GPU.*
 
 - **The shell** alternates `shell_violet` and `shell_black`: the bruise violet and trench
   black tokens, in satin. No plate is red. What is grown broad beside the plates takes
@@ -1259,6 +1292,11 @@ Cruiser's `amber_vent` burns at 3.516 on `#B07A1E` where it burned at 2.2 on `#F
 Metalness and roughness survive the recolour where a hue does not, so the finish moves are
 the visible ones, in the conn view; the chart's bake reads base colour and light alone.
 
+**A finish is a draw call.** At the Low quality every finish a model wears costs a call, however
+many of it are in the water, and a navy's models have one share of the frame's calls between them
+([graphics-standards.md](graphics-standards.md) gate 6, "A mixed fleet"; #2319). A finish a model
+wears already is free to use again; a new one is spent out of that share.
+
 ### Two names, one fixture — folded in #891
 
 The rule is by name, so two names for one fixture passed it, and #888 left them as a
@@ -1308,7 +1346,7 @@ crystal-glow token over `#3A2560` at 0.2, under three names — `forge_light` an
 Refinery's `floodlight_<own>` (the Consortium's works light `amber_lamp`), and `crystal_glow`
 on the Bastion and the Spire — with the
 turret's `nav_light` over `#241744` at 0.3: a family polished past the hulls' 0.4, as
-`alloy_white` is to `pale_alloy`, and one value under three names because the works' names
+`alloy_white` was to `pale_alloy`, and one value under three names because the works' names
 onto `crystal_glow` would part the Order's Foundry from the other two and `crystal_glow`
 onto a works' name would misname the settlement's lamp. `growth_ring_dark` (`#123C2E`) sat a
 shade off `growth_ridge` (`#14382C`) and stayed, the rule being by hex. #2280 took the ridge to
@@ -1444,7 +1482,7 @@ stalk, a five-sided spine, a four-facet blade.
 **What the two views see.** The conn view shades three's primitives smooth, so a facet
 shows there as silhouette and not as a face: the count is what the eye reads at the rim of
 a drum or a pod, at every size, and it is what the edges and ceilings above are argued on.
-The Knights' hulls are the exception since #2255: each facet carries its own
+The Knights are the exception, their hulls since #2255 and their yards since #2258: each facet carries its own
 normal and shows as a face ([the finish](#the-knights-hull-finish--spec-2255)).
 The chart bakes the geometry into a height map and its relief draws a facet as a band of
 its own shade, but only where the band spans cells: at the maps' 4 px/m a hull's facet
@@ -1786,11 +1824,11 @@ fin, a spar — and the seams "the Order builds nothing bare" adds; `facets.mjs 
 the navy's median edge and each hull outside the band. The panel pass (#919, the eighth instalment) brought six of the seven Order models
 outside the bands inside them with the one division the Order has — "fine ceramic panelling
 over the whole hull, seams tight" (the Responsory's block): a straight seam of the finish the
-plate under it is not, pale alloy across a shadow hall and shadow across a pale wing or deck,
+plate under it is not, shadow across a pale wing, deck or hall,
 0.4–0.5 m wide and 0.2 m proud on a hull, 2.6 m and 0.8 on the Slipway's halls, every one
 laid on the plate under its own station and every pair mirrored to the digit
 (`factions/hadron.mjs` `ceramicSeams`); and on the Sentinel Turret, whose flank is facets
-and not plates, the facets made to show, a plate of the dim alloy 10 by 6.5 m on each of the
+and not plates, the facets made to show, a plate of alloy 10 by 6.5 m on each of the
 eight nothing stands before (`facetPlates`), since the turned twelve-gon mirrors on no axis
 and a mirrored few would lie on no facet. Forty-six seams and eight plates on six models:
 the Antiphon four on its deck, three athwart and one along the keel between the after bays,

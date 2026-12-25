@@ -5,7 +5,7 @@
  * outward; no corner moved and no triangle was added, so the maps, outlines and
  * measures read the part they read before; a finish that does not ask is
  * written as three built it; and the scene the script built is handed back as
- * it was. And the Knights' hulls, whose table asks, against their files.
+ * it was. And the Knights' hulls and yards, whose table asks, against their files.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -96,18 +96,17 @@ test('a flat quad is four corners and not six, and a point keeps the normal it h
     assert.ok(Math.hypot(normal.getX(i), normal.getY(i), normal.getZ(i)) > 0.99, `corner ${i}`);
 });
 
-test('every cladding on a Knights hull is flat in its file', () => {
+test('every cladding on a Knights hull or yard is flat in its file', () => {
   const files = readdirSync(MODELS).filter((f) => f.endsWith('-hadron.glb'));
-  let hulls = 0;
+  // Twenty hulls, and since #2258 eight yards.
+  assert.equal(files.length, 28);
   for (const file of files) {
     const { parts } = readGlb(join(MODELS, file));
     const satin = parts.filter((p) => p.material.startsWith('satin_'));
-    if (satin.length === 0) continue;
-    hulls++;
+    assert.ok(satin.length > 0, `${file} wears none`);
     for (const part of satin) {
       const lean = widestLean(part);
       assert.ok(lean < 0.5, `${file} ${part.name} leans ${lean.toFixed(1)} degrees`);
     }
   }
-  assert.equal(hulls, 20);
 });

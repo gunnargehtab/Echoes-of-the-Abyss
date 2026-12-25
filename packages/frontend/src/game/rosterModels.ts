@@ -73,7 +73,7 @@ import {
 import { coatInks, paintFloor, paintLight } from './coats.ts';
 import { coatSheet, trimSheet } from './trimSheets.ts';
 import { installNavySurface, type NavySurface } from './navySurface.ts';
-import { navyEdge, navySurface } from './navySurfaces.ts';
+import { navyEdge, navySurface, navyYardSize } from './navySurfaces.ts';
 import type { NavyEdge } from './navySurfaces.generated.ts';
 import { groundEdges, installGroundEdge } from './groundEdge.ts';
 import { installHullLight } from './hullLight.ts';
@@ -92,7 +92,7 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  *
  * An export's *absolute* darkness is arbitrary: across the approved roster the
  * brightest cladding material spans 0.05 linear (the Directorate's red, on its
- * structures) to 0.82 (the Hadron foundry's `alloy_white`), because each design
+ * structures) to 0.82 (the Knights' `satin_alloy`), because each design
  * brief was honoured on its own terms and nothing ever compared two of them.
  * Lifting all of them by one factor keeps that spread; normalising deletes it.
  *
@@ -125,7 +125,7 @@ export const CLADDING_CEILING = 0.16;
  *
  * There is one lighting model in this game and the conn view does not get a
  * second: without the floor a 50:1 spread inside a single export — the Hadron
- * foundry's `alloy_white` against its `dark_steel` — renders half a structure
+ * foundry's `satin_alloy` against its `satin_steel` — renders half a structure
  * as a hole, which is what a ratio-preserving normalisation alone would do.
  */
 const CLADDING_FLOOR = 0.42;
@@ -638,16 +638,19 @@ export function buildTemplate(
   // The High quality's template alone: which cladding wears which surface, and
   // which wears a ground edge. That one is found before the parts are merged,
   // since a part knows its own creases and a merged buffer does not (#2255).
+  // A yard as broad as the Bastion lays both larger than a ship does (#2258).
   // Low passes nothing, and its geometry is what it always was.
   const surfaces = new Map<Material, NavySurface>();
   const edges = new Map<Material, NavyEdge>();
   if (high) {
+    const navy = FACTION_SLUG[key.faction];
+    const size = navyYardSize(slugFor(key));
     for (const material of materialClones.values()) {
       if (!isCladding(material)) continue;
-      const edge = navyEdge(FACTION_SLUG[key.faction], material.name);
+      const edge = navyEdge(navy, material.name, size);
       if (edge !== null) edges.set(material, edge);
       if (material.normalMap !== null) continue;
-      const surface = navySurface(FACTION_SLUG[key.faction], material.name);
+      const surface = navySurface(navy, material.name, size);
       if (surface !== null) surfaces.set(material, surface);
     }
   }
