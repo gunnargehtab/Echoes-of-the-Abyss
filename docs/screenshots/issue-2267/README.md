@@ -61,7 +61,8 @@ were drawn on the same build, with the number rewritten in the client as the pag
 
 **The map's colours still hang over the horizon where a low camera looks in from outside the map,** in a block
 with a straight foot: (22, 5, 3) over the line and (1, 9, 24) under it. It was so before too. That water is
-read over the map and not past its edge, so this change leaves it as it was.
+read over the map and not past its edge, so this change leaves it as it was
+([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
 
 ## Taking the frames
 
