@@ -15,6 +15,10 @@
 #   satin-{before,after}               the same module's other sets: the picked frames' cameras, all
 #                                      fourteen hulls, and the camera passing the Succentor abeam
 #   lips-{before,after}                its #2318 set: the Dredge's scoop and the Succentor's lip from low
+#   glass-{before,after}               lamps-out again with GLASS=1, over the eight structures too: what
+#                                      the lamps' own glass mirrors with their light out (#2329)
+#   silent-{high,low}-{before,after}   ../../step-3/capture.mjs's #2329 sets: the same glass at rest, on
+#                                      the structures and on the hulls running silent, from low and above
 #   clip                               the swing on the merged tree, 240 stills
 #   time-{before,after}-{1,2}          gate 6's timing at High, unpaced and queued, the HUD's
 #                                      glass off (time.mjs says why)
@@ -43,7 +47,7 @@ here=docs/screenshots/issue-2248
 cp $here/capture.mjs "$STEPS/target.mjs"
 cp $here/step-1/{frames.mjs,roster.patch,gpu/{pair.patch,sheen.mjs,time.mjs}} tools/render-stack/capture.mjs \
   .claude/skills/run-game/scripts/drive.mjs "$STEPS/"
-cp $here/step-3/{lamps-out.mjs,staging.patch} "$STEPS/"
+cp $here/step-3/{lamps-out.mjs,yards.mjs,staging.patch} "$STEPS/"
 cp $here/step-3/capture.mjs "$STEPS/satin.mjs"
 echo "start $(date +%T) before $BEFORE after $AFTER" >> "$LOG"
 stop() { # only the servers this script started: both ports were free before it
@@ -105,6 +109,11 @@ for tree in before after; do
   STAGE=reactor run reactor-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/reactor-$tree" reactor
   run satin-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/satin-$tree" target fleet swing
   run lips-$tree "$ref" staging.patch node "$STEPS/satin.mjs" "$OUT/lips-$tree" lips pass
+  STAGE=yards GLASS=1 PITCH=12,18 run glass-$tree "$ref" staging.patch node "$STEPS/lamps-out.mjs" all
+  for q in high low; do
+    STAGE=yards run silent-$q-$tree "$ref" staging.patch QUALITY=$q \
+      node "$STEPS/satin.mjs" "$OUT/silent-$q-$tree" lips yards silent pass play
+  done
 done
 run clip "$AFTER" roster.patch STILLS=240 node "$STEPS/frames.mjs" clip "$OUT/clip"
 timed() { # name, ref, then env for the drive
