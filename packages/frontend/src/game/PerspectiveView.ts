@@ -5375,7 +5375,8 @@ export class PerspectiveView {
           side: DoubleSide,
           depthWrite: false,
           // The clear margin round the hull draws nothing, so that it takes no
-          // lamp's mark back either (`coverLamps`, below).
+          // lamp's mark back either (`coverLamps`, below). A harder cut would
+          // spare the lamps seen through the soft rim, and would move the rim.
           alphaTest: 1 / 255,
           // Multiplies the baked map down onto the lit scene's register.
           color: new Color().setScalar(SPRITE_REGISTER),

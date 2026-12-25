@@ -3086,9 +3086,10 @@ marks nothing, and what hides it takes the halo
 ([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). Two things hide
 a lamp and blend, so they draw later still, and take back the marks they cover: a closed
 passage roof at Low, and the flat sprite a hull or a yard wears until its model has loaded.
-A roof turned to glass, and a sprite dimmed for silence or a building site, show the lamp and
-leave its mark. The canvas always asks for a stencil buffer for this, so the setting can turn
-the halo on and off mid-match, and nothing else draws into it.
+The sprite's soft rim takes marks too, so until then a lamp seen through it takes some of the
+halo. A roof turned to glass, and a sprite dimmed for silence or a building site, show the
+lamp and leave its mark. The canvas always asks for a stencil buffer for this, so the setting
+can turn the halo on and off mid-match, and nothing else draws into it.
 
 **Colour.** Each splat takes its site material's emissive colour, the faction glow ink after
 the palette recolour, normalised so its brightest channel is 1, so the hue holds in all four
