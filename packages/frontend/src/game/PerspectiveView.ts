@@ -74,6 +74,7 @@ import {
   Faction,
   FLIGHT_CAMERA,
   HIGH_GRAPHICS,
+  LOW_GRAPHICS,
   MODEL_LIGHTING,
   MOVEMENT,
   SelfEventKind,
@@ -7050,6 +7051,9 @@ export class PerspectiveView {
         groundShadowTiles: this.groundShadows?.tiled ?? 0,
         groundShadowBytes: this.groundShadows?.bytes ?? 0,
         frameGpuBudgetMs: HIGH_GRAPHICS.FRAME_GPU_MS,
+        // And the counts Low is bounded by, which capture.mjs holds a frame to.
+        frameCallBudget: LOW_GRAPHICS.FRAME_CALLS,
+        frameTriangleBudget: LOW_GRAPHICS.FRAME_TRIANGLES,
       },
       textures: info?.memory.textures ?? 0,
       // What the GPU shades: the capped pixel ratio, and the drawing buffer

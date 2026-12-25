@@ -6,8 +6,9 @@
  *     ../../docs/screenshots/issue-2319/finishes.mjs [out.json]
  *
  * Builds each template as the client does at Low, from the committed files. "Merged" is what a navy
- * would ask with a model's cladding drawn as one mesh, its lamps left as they are: option 2 of #2319.
- * The file it writes holds each kind's calls, which matches.mts reads.
+ * would ask with a model's cladding drawn as one mesh, its lamps left as they are: the option #2319
+ * did not take. `packages/frontend/test/lowBudget.test.mjs` holds each navy to its share.
+ * The file it writes holds each kind's calls, which matches.mjs reads.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { GLTFLoader } from '../../../packages/frontend/node_modules/three/examples/jsm/loaders/GLTFLoader.js';

@@ -133,7 +133,7 @@ The picture is two layers, and each now has its own law.
 | The water is one blue, luminance only | [Reading the Water](#reading-the-water); [map-visuals.md](map-visuals.md) §5, rung 1, and §6 | Hue released, as the hue of the biome under it. Depth still darkens |
 | No light shafts, hue in the water, new full-screen pass or glow on terrain | [free-water-slice.md](free-water-slice.md) §9, "Water medium" | Released: shafts from the world's own lights, the water wearing its biome's hue, a full-screen pass and glow on terrain. Kept: no sun, no caustics, and no effect that rotates with the projection (gate 8) |
 | "No new neon, sunlight, cinematic blur or full-detail enemy fleet" | [visual-reboot.md](visual-reboot.md) §1 | A lit world is licensed. New neon, sunlight, blur over play and the enemy fleet stay refused |
-| 150 draw calls and 400,000 triangles a frame | Gate 6 | Replaced by a frame time |
+| A count of draw calls and triangles a frame | Gate 6 | Replaced by a frame time |
 
 Three options were written. **Refine inside the existing rules** was tried three times
 and refused each time. **Release the rules on both layers** would let glow stop meaning

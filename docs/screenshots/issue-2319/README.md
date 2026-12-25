@@ -1,12 +1,15 @@
 # Issue 2319: what a mixed fleet draws at Low
 
-[#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319). Gate 6 allows a frame at
-Low 150 draw calls ([graphics-standards.md](../../graphics-standards.md#low-the-counted-budgets)). It
-was read on forty hulls of one kind. Hulls of a kind draw together, a call for each finish they wear,
-so the count follows the kinds in the water and not the hulls.
+[#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319). Gate 6 allowed a frame at
+Low 150 draw calls, read on forty hulls of one kind. Hulls of a kind draw together, a call for each
+finish they wear, so the count follows the kinds in the water and not the hulls.
 
-**A whole mixed fleet does not fit.** The dearest is the Consortium's: 152 calls beside the two yards
+**A whole mixed fleet did not fit.** The dearest is the Consortium's: 152 calls beside the two yards
 a match opens with, 191 beside a whole base, and 271 with an enemy navy in sight.
+
+**The owner raised the limit to 300 on 25 December 2026**, on the counts below. One navy's own models
+may ask 160 of it ([graphics-standards.md](../../graphics-standards.md#low-the-counted-budgets), "A
+mixed fleet").
 
 ## What a navy can have
 
@@ -60,10 +63,10 @@ A software rasteriser drew these (SwiftShader). Its counts matched the GTX 1070'
 [matches.mjs](matches.mjs) plays eight matches between four computer commanders and adds up what each
 seat would have drawn, looking at the whole map:
 
-- **14 of the 32 seats pass 150** at some moment, in seven of the eight matches. The dearest frame is
-  187, and a seat is over for 8.2 % of its match at most.
+- **14 of the 32 seats would have passed 150** at some moment, in seven of the eight matches. The
+  dearest frame is 187, and a seat is over for 8.2 % of its match at most.
 - **Their own models ask 78 at most.** No commander came near one of every kind.
-- **The rest is the enemy in sight,** up to 87 calls for 15 kinds at once. The conn view draws a live
+- **The enemy in sight took them past it,** at up to 87 calls for 15 kinds at once. The conn view draws a live
   track as its model ([gate 5](../../graphics-standards.md#5-the-asymmetric-fidelity-law-is-a-rendering-gate)),
   so each kind of each enemy navy costs its own calls.
 
@@ -84,7 +87,7 @@ display's interval is 16.7 ms.
 and that with the enemy in sight. It is owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
-## A model's cladding as one mesh
+## The option not taken: a model's cladding as one mesh
 
 Drawing all of a model's cladding in one call, and its lamps as today, would take the Consortium's 147
 to 69, the Commune's 135 to 61, the Directorate's 119 to 52 and the Knights' 128 to 64 (the same
