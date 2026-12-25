@@ -97,10 +97,9 @@ const ARMS = { count: 3, phase: -Math.PI / 2 };
 const OUTFLOW = -Math.PI / 6;
 const deg = (d) => (d * Math.PI) / 180;
 
-// The black here is the brim's, the shell's colour under a name that wears no
-// ribs: the holdfast mat is ground and no shell. Every black part shares it,
-// so the reactor draws no finish more than it did.
-const { violet, horn, steel, brim: black } = directorate.hullSkins();
+// Two blacks of one colour: the shell's, which wears the ships' ribs at High,
+// and the brim's, which wears none, on the holdfast mat. That is ground.
+const { violet, black, horn, steel, brim } = directorate.hullSkins();
 const lampM = directorate.ink.biolightCrimson();
 const unlit = directorate.ink.biolightUnlit();
 
@@ -113,7 +112,7 @@ root.name = 'bio_reactor_directorate';
 // #919); the pad keeps the kit's turn of an eighth, a flat to the bow.
 reactorBed(
   root,
-  { holdfast: black, slab: black, kerb: horn, lamp: lampM },
+  { holdfast: brim, slab: black, kerb: horn, lamp: lampM },
   {
     mat: { facets: cut.round },
     pad: { facets: cut.round },

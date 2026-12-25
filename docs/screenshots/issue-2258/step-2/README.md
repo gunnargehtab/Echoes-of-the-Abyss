@@ -15,13 +15,7 @@ Knights' ([step 1](../step-1/README.md)); no Knights model is in any frame.
 
 ![The Bastion and the Foundry at the target's camera: the target above, the built yards below](target-beside-built.jpg)
 
-Every part of the eight models wears what the mock-up gave it, but on two yards:
-
-- **The Vent Tap and the Bio-Reactor wear one black, not two.** The mock-up had `shell_black` for what is
-  shell and `brim_black` for rock and ground, seven finishes where the yards had six. A finish is a draw
-  call, and Low is over its limit with a mixed fleet
-  ([#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319)). So every black on them is
-  `brim_black`: the same colour, with no ribs on it at High.
+Every part of the eight models wears what the mock-up gave it.
 
 ## In a match
 
@@ -75,12 +69,15 @@ The brightest built view shows 2 pixels over the line.
 | Sentinel Turret | 33, 0 | 4, 0 | 29 | 5 to 5 | 85 to 85 |
 | Cantor | 102, 0 | 23, 0 | 79 | 6 to 5 | 155 to 155 |
 | Slipway | 124, 0 | 33, 0 | 91 | 6 to 6 | 55 to 55 |
-| Vent Tap | 102, 0 | 41, 0 | 61 | 6 to 6 | 64 to 64 |
-| Bio-Reactor | 72, 0 | 7, 0 | 57 | 6 to 6 | 71 to 71 |
+| Vent Tap | 102, 0 | 41, 0 | 61 | 6 to 7 | 64 to 64 |
+| Bio-Reactor | 72, 0 | 7, 0 | 57 | 6 to 7 | 71 to 71 |
 
 - **No part and no lamp moved**, by any corner, and no lamp changed its finish or its strength.
-- **No yard costs a draw more**, and the Cantor one less. Its three shell plates had a two-sided violet of
-  their own, and are the one-sided black shell now.
+- **The Vent Tap and the Bio-Reactor cost a draw more each.** They wear the shell's black, and on the rock
+  the one stands on and the holdfast mat under the other a second with no ribs. **The Cantor costs one
+  less:** its three shell plates had a two-sided violet of their own, and are the one-sided black shell now.
+  So the navy's own models ask 120 calls at Low, of the 160 a navy may
+  ([graphics-standards.md](../../../graphics-standards.md#low-the-counted-budgets), "A mixed fleet").
 - **The chart's maps** of height and light are byte for byte what they were, so the outline and the
   glow's budget are too. Only the albedo and the finish maps changed.
 

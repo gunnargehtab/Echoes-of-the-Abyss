@@ -343,10 +343,10 @@ export const ink = {
    * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
    * one more draw call for each Thurible, and no other hull carries it.
    *
-   * Two yards wear it for every black they have (#2258): the Vent Tap, whose
-   * chimney, lobes and apron are rock, and the Bio-Reactor, whose holdfast mat
-   * is ground. Ribs over either would make a shell of it, and wearing both
-   * blacks would cost each a draw call.
+   * Two yards wear it for what they stand on (#2258), a draw call more for
+   * each: the Vent Tap, whose chimney, lobes and apron are rock, and the
+   * Bio-Reactor, whose holdfast mat is ground. Ribs over either would make a
+   * shell of it.
    */
   brimBlack: () => clad('brim_black', hex('#0A0710'), 0.14, 0.75),
 };
@@ -414,8 +414,8 @@ export const SURFACE = {
  *   keel, rostrum and most limbs.
  * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom
  *   (`ink.dullSteel`).
- * - `brim` is the Thurible's shield brim and its cells' floors, and every black
- *   part of the Vent Tap and the Bio-Reactor (`ink.brimBlack`).
+ * - `brim` is the Thurible's shield brim and its cells' floors, and the rock and
+ *   the ground the Vent Tap and the Bio-Reactor stand on (`ink.brimBlack`).
  *
  * A yard goes by the same roles: its tiers, tergites and scutes alternate as
  * plates do, its claws, mandibles and weld seams are horn, and its pipes,

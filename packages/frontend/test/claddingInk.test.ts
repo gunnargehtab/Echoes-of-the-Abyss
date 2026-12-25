@@ -608,20 +608,19 @@ describe('the approved models against Block 2b', () => {
     const files = new Set(clad.map((f) => f.file));
     assert.equal(files.size, 22, [...files].join(' '));
     const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
-    // Two yards stand on rock and on ground, so every black they have is the one with no ribs.
-    const ribless = ['bio-reactor-directorate.glb', 'vent-tap-directorate.glb'];
+    // A finish is a draw call more, and three models earn the black with no ribs: the Thurible for
+    // its smooth brim (#2268), and two yards for the rock and the ground they stand on (#2258).
+    const plain = ['bio-reactor', 'thurible', 'vent-tap'].map((kind) => `${kind}-directorate.glb`);
     for (const file of files) {
       const worn = clad.filter((f) => f.file === file);
       const names = new Set(worn.map((f) => f.name));
-      const black = ribless.includes(file) ? 'brim_black' : 'shell_black';
-      for (const name of ['shell_violet', black, 'horn_pale'])
+      for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
         assert.ok(names.has(name), `${file} carries no ${name}`);
       for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
-      // No plate is red, and none wears an older finish. A sixth finish is a draw call
-      // more, and one hull earns it: the Thurible's smooth brim (#2268).
-      const own = ['shell_violet', black, 'horn_pale', 'dull_steel', 'biolight_unlit'];
+      // No plate is red, and none wears an older finish.
+      const own = ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel', 'biolight_unlit'];
       const others = [...names].filter((name) => !own.includes(name));
-      assert.deepEqual(others, file === 'thurible-directorate.glb' ? ['brim_black'] : [], file);
+      assert.deepEqual(others, plain.includes(file) ? ['brim_black'] : [], file);
     }
     const drawn = (name: string): number => {
       const { authored } = clad.find((f) => f.name === name)!;

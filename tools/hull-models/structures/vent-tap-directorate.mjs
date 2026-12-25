@@ -97,11 +97,10 @@ const cut = directorate.cut(L / DRAWN);
 /** The kit's own lobe, pressed 14 × 6 × 10, so the rule reads it as laid (kit.mjs `ventWellhead`). */
 const LOBE = [14, 6, 10];
 
-// The black here is the brim's, the shell's colour under a name that wears no
-// ribs: the chimney, its lobes and the apron are rock and no shell. The two
-// black carapaces and the spines share it, so the tap draws no finish more
-// than it did.
-const { violet, horn, steel, brim: black } = directorate.hullSkins();
+// Two blacks of one colour: the shell's, which wears the ships' ribs at High,
+// on the even carapaces and every spine, and the brim's, which wears none, on
+// the chimney, its lobes and the apron. Those are rock.
+const { violet, black, horn, steel, brim } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson();
 const gullet = directorate.ink.gulletGlow();
 
@@ -113,7 +112,7 @@ root.name = 'vent_tap_directorate';
 // `asked`, #919).
 ventWellhead(
   root,
-  { rock: black, mouth: gullet, steel, clamp: steel },
+  { rock: brim, mouth: gullet, steel, clamp: steel },
   {
     chimney: { facets: cut.round },
     lobes: { size: LOBE, facets: () => cut.orb(1, { scale: LOBE }) },
