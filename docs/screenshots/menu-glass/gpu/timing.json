@@ -1,0 +1,40 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070, Direct3D11)",
+ "emptyPageFrameMs": [17.573, 17.54, 17.582],
+ "high-paced-1": [
+  {"name": "match", "avgFrameMs": 17.67, "worstFrameMs": 19.8},
+  {"name": "menu", "avgFrameMs": 17.56, "worstFrameMs": 19.1},
+  {"name": "settings", "avgFrameMs": 17.58, "worstFrameMs": 26.8},
+  {"name": "controls", "avgFrameMs": 17.62, "worstFrameMs": 21.4}
+ ],
+ "high-paced-2": [
+  {"name": "match", "avgFrameMs": 17.71, "worstFrameMs": 19.5},
+  {"name": "menu", "avgFrameMs": 17.7, "worstFrameMs": 19.2},
+  {"name": "settings", "avgFrameMs": 17.6, "worstFrameMs": 27.2},
+  {"name": "controls", "avgFrameMs": 17.6, "worstFrameMs": 23.8}
+ ],
+ "low-paced-1": [
+  {"name": "match", "avgFrameMs": 17.62, "worstFrameMs": 23.2},
+  {"name": "menu", "avgFrameMs": 17.68, "worstFrameMs": 19.7},
+  {"name": "settings", "avgFrameMs": 17.57, "worstFrameMs": 20.7},
+  {"name": "controls", "avgFrameMs": 17.55, "worstFrameMs": 19.5}
+ ],
+ "low-paced-2": [
+  {"name": "match", "avgFrameMs": 17.68, "worstFrameMs": 21},
+  {"name": "menu", "avgFrameMs": 17.61, "worstFrameMs": 18.7},
+  {"name": "settings", "avgFrameMs": 17.64, "worstFrameMs": 18.4},
+  {"name": "controls", "avgFrameMs": 17.78, "worstFrameMs": 19.5}
+ ],
+ "high-unpaced": [
+  {"name": "match", "avgFrameMs": 10.84, "worstFrameMs": 30},
+  {"name": "menu", "avgFrameMs": 7.3, "worstFrameMs": 14.4},
+  {"name": "settings", "avgFrameMs": 7.32, "worstFrameMs": 12},
+  {"name": "controls", "avgFrameMs": 8.65, "worstFrameMs": 20.9}
+ ],
+ "low-unpaced": [
+  {"name": "match", "avgFrameMs": 10.02, "worstFrameMs": 13.5},
+  {"name": "menu", "avgFrameMs": 5.28, "worstFrameMs": 9.7},
+  {"name": "settings", "avgFrameMs": 5.84, "worstFrameMs": 11.7},
+  {"name": "controls", "avgFrameMs": 7.05, "worstFrameMs": 16.3}
+ ]
+}

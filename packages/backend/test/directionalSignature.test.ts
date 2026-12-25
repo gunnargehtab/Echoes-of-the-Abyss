@@ -33,9 +33,11 @@ import {
   ResolutionTier,
   StructureKind,
   SIM,
+  TIER_THRESHOLD_MULTIPLIER,
   UnitKind,
   detectionRatio,
   statsFor,
+  tierFromRatio,
   directionalFactor,
   directionalSectorFactor,
 } from '@echoes/shared';
@@ -72,13 +74,25 @@ describe('the quartered circle — §8', () => {
     for (const deg of [30, 60, 120, 170]) assert.equal(atDegrees(-deg), atDegrees(deg));
   });
 
-  it('reads the mix, exactly — 0 dB, −9 dB, −20 dB', () => {
-    // §8 derives WAKE from audio-direction.md's "up to −20 dB" rather than
-    // picking it. If someone rounds this to a friendlier number the mix stops
-    // being a rendering of the model and starts being a decoration on one.
+  it('reads in decibels as §8 prints it — 0 dB, −9 dB, −20 dB', () => {
+    // §8 solves WAKE from the "up to −20 dB" audio-direction.md once asked for
+    // rather than picking it, so a friendlier number is a number with no
+    // source. The mix renders none of the three (#2238): see the next test.
     assert.equal(20 * Math.log10(S.CONE), 0);
     assert.equal(Math.round(20 * Math.log10(S.WAKE)), -20);
     assert.equal(Math.round(20 * Math.log10(S.FLANK)), -9);
+  });
+
+  it('is heard as the tier it earns: a contact on the flank is classified in the cone', () => {
+    // docs/audio-direction.md §8 (#2238). No contact carries its loudness, so
+    // the ladder is the whole of what a player hears of the cone. Over every
+    // ratio on the flank from Contact up to Track, where no rung is left to climb.
+    const T = TIER_THRESHOLD_MULTIPLIER;
+    for (let flank = T.CONTACT; flank < T.TRACK; flank += 0.01) {
+      const cone = tierFromRatio((flank / S.FLANK) * S.CONE);
+      assert.ok(cone >= ResolutionTier.Classification, `${flank.toFixed(2)} on the flank`);
+      assert.ok(cone > tierFromRatio(flank), `${flank.toFixed(2)} climbs`);
+    }
   });
 
   it('averages 0.45 over the compass, which is the balance clause', () => {

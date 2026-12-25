@@ -3,6 +3,8 @@
  * docs/tech-stack.md's; no invented names, no padded roles.
  */
 
+import { MenuPanel } from './MenuPanel.tsx';
+
 export interface CreditsScreenProps {
   onBack(): void;
 }
@@ -20,7 +22,7 @@ const TECHNOLOGY: Array<{ name: string; role: string }> = [
 export function CreditsScreen({ onBack }: CreditsScreenProps) {
   return (
     <div className="menu-screen" role="dialog" aria-label="Credits">
-      <div className="menu-panel">
+      <MenuPanel>
         <header className="menu-head">
           <h2>Credits</h2>
           <p className="menu-subtitle">War reverberates in the deep.</p>
@@ -45,7 +47,7 @@ export function CreditsScreen({ onBack }: CreditsScreenProps) {
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

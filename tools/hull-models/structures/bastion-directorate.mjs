@@ -32,8 +32,7 @@
  *   the rank runs 0, 1, 2, 3, 5, 6), nor were `anchor_claw_2` and `_6`
  *   (eight stations, jittered, the rank 0, 1, 3, 4, 5, 7) — the turret's
  *   claw rank 0, 1, 2, 4, 5 is the precedent, "a regular rule with a hole
- *   in its result". The claws are skinned red, black, red, black, black,
- *   black along the list, by no rule.
+ *   in its result".
  * - Each docking collar's lip ring lies in a plane containing the throat's
  *   axis rather than round it, and its mouth and mandibles sit at the
  *   throat's inboard end, on the tier's flank; the small dock's frame is
@@ -47,11 +46,12 @@
  *   by `atan(1 / 1.35)` — the file's numbers, recovered exactly; the claws
  *   did too, until #1061 ran each between its two ends (`spanning`).
  * - The lamp is `biolight_crimson` burning at 3.3230551162025397, the
- *   file's own strength; the reds, violets and blacks are the hull inks.
- *   The export's lamp base (#3A0D16) and steel (#27313B) were a settlement
- *   pass's own values under the hulls' names, and #888 brought both onto
- *   the navy's ink (#1A0810 and #3A3F4A; docs/asset-prompts-3d.md Block 2b,
- *   rule 3). Nothing else on the file moved.
+ *   file's own strength. The export's lamp base (#3A0D16) was a settlement
+ *   pass's own value under the hulls' name, and #888 brought it onto the
+ *   navy's ink (#1A0810; docs/asset-prompts-3d.md Block 2b, rule 3).
+ * - The claddings are not the file's: since #2258 the Bastion wears its
+ *   ships' (`hullSkins`), the tiers violet and black turn about, and horn on
+ *   the seam rings, the docks' lips and mandibles and the claws.
  * - Not one buffer is shared: the eighteen rib plates, the four mandibles
  *   and the sixteen photophores are a buffer each in the file and are a
  *   geometry each here.
@@ -289,24 +289,21 @@ const cut = directorate.cut(L / DRAWN, { press: PRESS });
 // A torus is born in the XY plane; every seam ring and flange here lies flat.
 const FLAT = [Math.PI / 2, 0, 0];
 
-const red = directorate.ink.chitinRed();
-const violet = directorate.ink.chitinViolet();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson(3.3230551162025397);
 
 const root = new THREE.Group();
 root.name = 'bastion_directorate';
 
-// Four tiers stepping in, red and violet turn about, each narrowing to 0.86
-// of its foot and turned 0.22 rad further than the one below, with a steel
-// seam ring on its top edge at 0.88 of the foot.
+// Four tiers stepping in, violet and black turn about, each narrowing to 0.86
+// of its foot and turned 0.22 rad further than the one below, with a horn
+// seam ring on its top edge at 0.88 of the foot, as a plate trails its lip.
 const RING_TUBE = 0.14;
 const TIERS = [
-  { name: 'carapace_tier_0', skin: red, foot: 6.4, length: 2, y: 1 },
-  { name: 'carapace_tier_1', skin: violet, foot: 5.7, length: 1.8, y: 2.85 },
-  { name: 'carapace_tier_2', skin: red, foot: 4.8, length: 1.6, y: 4.5 },
-  { name: 'carapace_tier_3', skin: violet, foot: 3.7, length: 1.4, y: 5.95 },
+  { name: 'carapace_tier_0', skin: violet, foot: 6.4, length: 2, y: 1 },
+  { name: 'carapace_tier_1', skin: black, foot: 5.7, length: 1.8, y: 2.85 },
+  { name: 'carapace_tier_2', skin: violet, foot: 4.8, length: 1.6, y: 4.5 },
+  { name: 'carapace_tier_3', skin: black, foot: 3.7, length: 1.4, y: 5.95 },
 ];
 const tier = ({ name, skin, foot, length, y }, i) => ({
   name,
@@ -316,7 +313,7 @@ const tier = ({ name, skin, foot, length, y }, i) => ({
   ...laid([0, y, 0], [0, 0.22 * i, 0]),
   ring: {
     name: `seam_ring_${i}`,
-    skin: steel,
+    skin: horn,
     R: 0.88 * foot,
     tube: RING_TUBE,
     // The tube keeps the file's five, a section Block 2c keeps as a pentagon;
@@ -330,7 +327,7 @@ directorate.carapaceTiers(root, { cut, tiers: TIERS.map(tier) });
 // The crown: a half-orb on the top tier, squashed to 0.8 in height.
 directorate.domeShell(
   root,
-  { shell: red },
+  { shell: violet },
   { cut, name: 'carapace_crown', r: 3.25, ...laid([0, 6.65, 0], [0, 0, 0], [1, 0.8, 1]) }
 );
 
@@ -348,7 +345,7 @@ directorate.apexBoss(
 // Six ribs on the back of the dome, each its own bearing and its own spike.
 directorate.reinforceRibs(
   root,
-  { black, red, violet },
+  { black, violet },
   {
     frame: laid,
     ribs: [
@@ -424,7 +421,7 @@ const DOCK_MAIN_Y = 1.85;
 const LIFT = DOCK_MAIN_Y - 1.7;
 directorate.dockingCollar(
   root,
-  { violet, steel, crimson, black },
+  { violet, horn, crimson },
   {
     cut,
     name: 'dock_main',
@@ -435,7 +432,7 @@ directorate.dockingCollar(
 );
 directorate.dockingCollar(
   root,
-  { violet, steel, crimson, black },
+  { violet, horn, crimson },
   { cut, name: 'dock_small', r: 0.9, frame: laid, ...laid([-6.4, 1.3, 4.3], [0, 0.6 - Math.PI, Math.PI / 2]) }
 );
 
@@ -480,7 +477,7 @@ directorate.ballastTanks(root, steel, {
 });
 
 // Eight anchor claws round the foot, 2 and 6 never grown, each its own
-// bearing, reach, height, lean and length, skinned by no rule. The file
+// bearing, reach, height, lean and length. The file
 // hung each in the water, point up (the header, ANCHOR CLAWS; #1061): the
 // numbers here are the file's, read as where a claw's two ends were, and
 // `anchored` runs the claw from the base tier's wall to the seabed —
@@ -510,15 +507,15 @@ const anchored = (r, bearing, rho, y, tilt, length, { swing = 0, foot = 0 } = {}
   const [mid, lean, span] = spanning(seated, [tip.x, -SUNK, tip.z]);
   return { r, length: span, ...laid(mid, lean) };
 };
-directorate.clawGrips(root, [red, black], {
+directorate.clawGrips(root, horn, {
   name: 'anchor_claw',
   grips: [
-    { index: 0, skin: red, ...anchored(0.3, 0.4492733126, 7.624624744, 1.110029462, 1.166515623, 2.074110508) },
-    { index: 1, skin: black, ...anchored(0.3, 1.070480831, 7.935385412, 1.22288933, 1.183038215, 2.943204641) },
-    { index: 3, skin: red, ...anchored(0.3, 2.629008713, 7.719305127, 1.220649467, 1.096468681, 2.423635483, { swing: 0.2 }) },
-    { index: 4, skin: black, ...anchored(0.3, -2.785177571, 7.840070245, 1.207608371, 1.161669461, 2.696407557, { foot: -0.12 }) },
-    { index: 5, skin: black, ...anchored(0.3, -2.041293752, 7.917957057, 1.239473422, 1.163246747, 2.917818785, { foot: -0.22 }) },
-    { index: 7, skin: black, ...anchored(0.3, -0.4219618175, 7.554994465, 1.134213502, 1.098979261, 1.935090065) },
+    { index: 0, ...anchored(0.3, 0.4492733126, 7.624624744, 1.110029462, 1.166515623, 2.074110508) },
+    { index: 1, ...anchored(0.3, 1.070480831, 7.935385412, 1.22288933, 1.183038215, 2.943204641) },
+    { index: 3, ...anchored(0.3, 2.629008713, 7.719305127, 1.220649467, 1.096468681, 2.423635483, { swing: 0.2 }) },
+    { index: 4, ...anchored(0.3, -2.785177571, 7.840070245, 1.207608371, 1.161669461, 2.696407557, { foot: -0.12 }) },
+    { index: 5, ...anchored(0.3, -2.041293752, 7.917957057, 1.239473422, 1.163246747, 2.917818785, { foot: -0.22 }) },
+    { index: 7, ...anchored(0.3, -0.4219618175, 7.554994465, 1.134213502, 1.098979261, 1.935090065) },
   ],
 });
 

@@ -981,6 +981,15 @@ and no row below is open.
 | A skirmish with no end when the last two Bastions fall on one step | [#2276](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2276) |
 | CHARGE staying live on a hull with no charge to drop | [#2283](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2283) |
 | The Directorate’s orb shell builders with no caller once its hulls are lapped | [#2286](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2286) |
+| Renderer tests reading the machine’s clock, and failing on a slow runner | [#2303](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2303) |
+| The Responsory’s two rings standing 3 m off the hull, held by nothing | [#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314) |
+| A fleet of every kind passing the 150 draw calls Low allows | [#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319) |
+| A lamp hidden behind a plate cutting a dark hole in the glow at Low | [#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321) |
+| The world view drawing a hull that is inside a carrier’s hold | [#2337](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2337) |
+| The orders panel running off a narrow window at a raised UI scale | [#2341](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2341) |
+| The Chorister’s portrait predating its cut | [#2342](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2342) |
+| The orders panel and both logs drawing flat grey on the glass HUD | [#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344) |
+| A rematch against an AI never starting | [#2345](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2345) |
 
 **How the project runs**
 
@@ -1009,6 +1018,10 @@ and no row below is open.
 | A click picking a ghosted hull track the world view no longer draws | [#2001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2001) |
 | The automerge guard failing to start from 2 to 6 December | [#2089](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2089) |
 | The loop skill naming the cause of refused GitHub writes | [#2092](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2092) |
+| CI’s median of 7.7 minutes, most of it one test file and one hot loop | [#2290](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2290) |
+| Checks before a commit, on a pull request and every week | [#2293](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2293) |
+| The loop’s four rule files cut back and held under a ceiling | [#2294](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2294) |
+| CI on `main` dropping a waiting commit when a newer one merges | [#2298](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2298) |
 
 **Look work at High**
 
@@ -1034,6 +1047,12 @@ and no row below is open.
 | Cracked vent floors, and a few long ridges in place of even dunes | [#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227) |
 | Long ridges mixed with the old dunes, and fainter vent-floor cracks | [#2247](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2247) |
 | Sorrowgate’s arch drawn in the shipped tutorial | [#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265) |
+| The Consortium’s rust, stencilled numbers and working yellow | [#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296) |
+| The white on the Directorate’s hulls side-on, calmed | [#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297) |
+| The Consortium’s paint dimming while a ship is silent | [#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309) |
+| The Directorate’s pale lips dulled, so none burns white from low | [#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318) |
+| The Consortium’s lamp glass dulled on a silent ship | [#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323) |
+| The Directorate’s lamp glass dulled on a silent ship | [#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329) |
 
 **Store art**
 
@@ -1115,6 +1134,7 @@ recorded and left.
 | A fin's rays and a flank's midrib: the named GPU's frames and the owner's acceptance | [#1849](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1849) |
 | Accepting the eight built High steps, then the High slice whole | [#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175) |
 | Whether a navy’s HUD dress may move an instrument, not only restyle it | [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182) |
+| Switching on the weekly docs check and the pull request review | [#2306](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2306) |
 
 A reading of the world is worth less done by the hands that wrote it, so no unattended run
 takes this one.
@@ -1175,6 +1195,7 @@ Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 | The cut on the Knights’ five support hulls | [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274) |
 | The Directorate’s and the Knights’ structures matched to their hulls | [#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258) |
 | The Commune’s growth zones, leaf fins and pale rings | [#2280](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2280) |
+| Counting the Commune’s and the Knights’ lamp glass from low, on a silent ship | [#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) that serves no dated test. The owner picked each navy’s
 look, and accepts it from GPU frames.
@@ -1188,6 +1209,7 @@ look, and accepts it from GPU frames.
 | The hull sweep cutting a twisted quad on one diagonal, so the two sides differ | [#2117](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2117) |
 | The Harvester’s bow stencil hanging a corner off the hull | [#2119](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2119) |
 | Six hull plates standing a corner off the hull on the Bulwark and the Submersible | [#2141](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2141) |
+| The Clarion’s horn with no inside, and its emitter floating in the mouth | [#2305](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2305) |
 
 Shape work with no test it serves. It waits for a branch that wants the hull.
 

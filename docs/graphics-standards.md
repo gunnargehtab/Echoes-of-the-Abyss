@@ -311,6 +311,16 @@ pass spreading light. Other passes may spread light there: world light in hues n
 owns, and an own lamp's only as far as its SIG says, as the halo does
 ([art-direction.md](art-direction.md#two-layers-two-laws), limits 3 and 5).
 
+**Two navies' lamps mirror nothing.** *The owner's calls of 24 December 2026: the Consortium's
+([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)) and the Directorate's
+([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)). Both navies' built models
+match their trials on the named GPU.* A lamp is glass over its light. At a roughness of 0.4, flat glass
+mirrored the rig's rim light from low over the water, so a hull running silent showed white panels, a glow
+no SIG set. The glass of every lamp the Consortium and the Directorate have, on a hull or a structure, is
+at 0.9
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296),
+[The Directorate's](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
+
 **One navy's paint dims with its lamps.** *The owner's call of 24 December 2026
 ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), accepted that evening on
 the named GPU's frames.* The Consortium paints its working gear and its numbers in the lamps' own hue. A
@@ -319,10 +329,7 @@ than the lamps beside it, and the hull did not look dark. Its lamps light its pa
 is whole at rest and at anything louder, so a ping adds nothing to it. Under rest it falls with the
 lamps, and stops at the light its black plate has. No other plate changes with noise. An enemy's
 model is drawn at rest, lamps and paint, since no enemy's SIG crosses the wire
-([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)). The
-glass of its lamps mirrors nothing either
-([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)): polished, a silent hull's
-flat ones burned white from low.
+([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)).
 
 ### 4. Palette discipline — hue belongs to the faction constant
 
@@ -347,8 +354,8 @@ conveniences rather than palette entries. What they owe each other instead is co
 see "Block 2b — the derived palette" in [asset-prompts-3d.md](asset-prompts-3d.md), which
 carries the registry and the one-name-one-value rule.
 
-The glass in a match ([ui-ux.md](ui-ux.md) §12.5) is chrome and obeys the same rule: its
-inks, tints and rim colours are the tables in
+The glass of the HUD and the menus ([ui-ux.md](ui-ux.md) §12.5) is chrome and obeys the same
+rule: its inks, tints and rim colours are the tables in
 [style-neon-noir.md](style-neon-noir.md#navy-dress), and a hex the glass draws that is not
 in them is unlisted. A tint never takes its navy's primary, which stays the hull's.
 
@@ -390,11 +397,11 @@ The gate has **two rules**:
   it that way. No debug path that renders a sprite for a sub-Track contact ships, ever.
   This is the server-authoritative rule in [tech-stack.md](tech-stack.md) wearing a
   renderer's clothes, and it is the half that is absolute.
-- **The conn view holds live tracks and nothing else of the enemy.** Gate 6 spends its 150
-  draw calls and 400 k triangles on the own force first. A live Tier-4 hull or structure
+- **The conn view holds live tracks and nothing else of the enemy.** Gate 6 spends its draw
+  calls and triangles on the own force first. A live Tier-4 hull or structure
   track joins its template's instanced batch (`rosterBatches.ts`), so tracks of one kind
-  and faction cost one draw per material together, and nothing below Track, no ghost, no
-  ordnance and no animal is handed over (#1531, #1539).
+  and faction cost one draw per material together (gate 6, "A mixed fleet"), and nothing
+  below Track, no ghost, no ordnance and no animal is handed over (#1531, #1539).
   `packages/frontend/test/rendererConnView.test.ts` asserts the canned scene holds exactly
   its live tracks, and that a ghosted or classified one leaves it.
 
@@ -428,7 +435,7 @@ frame costs.
 
 | Quality | What it is | Budget | Status |
 | --- | --- | --- | --- |
-| **Low** | The renderer on counted budgets, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below, unchanged: at most 150 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026 |
+| **Low** | The renderer on counted budgets, as this gate and [art-direction.md](art-direction.md) specify it | "Low: the counted budgets" below: at most 300 draw calls and 400,000 triangles a frame, pixel ratio capped at 1.5, and every reservation | Shipped, and a player's choice. The default until 21 December 2026. The 300 was 150 until 25 December 2026 ([#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319)) |
 | **High** | The lit world layer | **Frame time.** At most **8 ms** of GPU time over every pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU, at the close, home, low and survey cameras, read queued and unpaced as "Abyss Render Stack increment" below reads it. The frame also holds the display's 16.7 ms interval at those cameras. Draw calls, triangles and render-target bytes are reported by the probe and not capped, save the free-water crater fixture's 950,000 triangles a frame (the carve-out under "Low: the counted budgets"; [free-water-slice.md](free-water-slice.md) §7) | Accepted whole on 21 December 2026, and the default since ([art-direction.md](art-direction.md#what-is-built-at-high)). The 8 ms is SPEC since step 1's frame. On 20 December 2026 the five cameras of the promotion run read 2.75 to 3.85 ms queued ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)). Step 1 read at most 2.8 ms on the named GPU, with the plate and hold passes it has since lost ([issue-1801](screenshots/issue-1801/README.md)) |
 
 A count is a proxy for what a frame costs, and the cost itself is read now. On the named
@@ -474,27 +481,30 @@ browser's compositor and a weaker card.
   still does, so it has reached no player.
 - **The ceiling is a constant** in `packages/shared/src/constants.ts` from the first code
   that reads it, tagged as this table tags it: `HIGH_GRAPHICS.FRAME_GPU_MS`, which the
-  probe reports beside each reading.
+  probe reports beside each reading. Low's counts are `LOW_GRAPHICS` there since #2319, and
+  the probe reports the frame's two the same way.
 
 #### Low: the counted budgets
 
 The conn view renders the world at runtime — the terrain heightfield and the player's
 *own* roster models — inside the budgets the Phase-1 measurement pinned
-([three-layer-ocean.md](three-layer-ocean.md)) and the berth ceiling restated (below):
-**≤ 150 draw calls** and **≤ 400 k triangles** on screen (`mergeByMaterial` collapses each
+([three-layer-ocean.md](three-layer-ocean.md)), as the berth ceiling and a mixed fleet restated
+them (below):
+**≤ 300 draw calls** and **≤ 400 k triangles** on screen (`mergeByMaterial` collapses each
 model to one mesh per material, and every own model of one template draws as one
 `InstancedMesh` per material, `rosterBatches.ts`),
 pixel ratio capped at 1.5, and the `__perspectiveProbe` frame-cost telemetry is how the
 number is checked rather than argued about. A frame that renders more than once is counted
 whole: every pass's draw calls, triangles and GPU time sum, a full-screen draw is a call
-toward the 150, a framebuffer blit is a listed pass, and render-target bytes include
+toward the 300, a framebuffer blit is a listed pass, and render-target bytes include
 renderbuffers.
 three resets `renderer.info` on every `render()` by default, which would leave a probe the
 last pass alone, so the conn view turns that off and resets it once at the top of each
 frame: the probe's calls and triangles are the whole frame's, and its `passes` lists the
-renders that made it. Only the own
-force is ever geometry — at most forty berths of hulls (`BERTHS.CEILING`) and a base,
-sampled below as a dozen structures, never an army of contacts — which is what keeps the
+renders that made it. The own
+force is geometry — at most forty berths of hulls (`BERTHS.CEILING`) and a base,
+sampled below as a dozen structures — and so is a live Tier-4 track since #1531 (gate 5).
+No other contact is, which is what keeps the
 budget bounded. The offline bake (`tools/hull-maps/build.mjs`,
 **4 px/m** units, **1.5 px/m** structures) remains a contract with `hullTextures.ts` and
 `structureMaps.ts` (the maps carry no metadata; pixel size ÷ density *is* the metre
@@ -613,7 +623,7 @@ most 24 dots and one disc per struck track while it lives, and nothing once it i
 The fleet's depth cues follow the same rule (#434). Every own hull hangs over a ground
 shadow on a plumb line — the cue that makes the water column readable — and each used to
 be its own line and its own disc: two draw calls per hull, ninety-six at the berth
-ceiling, against the one hundred and fifty the whole frame has. They are one
+ceiling, against the one hundred and fifty the whole frame had then. They are one
 `LineSegments` and one `InstancedMesh` now (`depthCues.ts`), two draw calls for the
 whole fleet, updated in place from wherever the hull is drawn; the probe's `drawCalls`
 is where the difference shows. At High every own shadow is one more call
@@ -640,9 +650,9 @@ frame with the prop layer at its full reservation, 387 k, and margin: instancing
 touch a drawn triangle, so the force's triangles are budgeted rather than engineered away.
 The dozen is a sample because nothing caps what a base builds. A base heavier in Foundries
 or Slipways can exceed the 400 k (a Bastion and eleven Pelagia Foundries count to about 457 k
-with those hulls), and that edge is recorded, not budgeted; the probe is the check. The **150
-calls stand**, and the ceiling now holds them: since every own model of one template, its
-kind, navy, look and palette, draws as one `InstancedMesh` per material
+with those hulls), and that edge is recorded, not budgeted; the probe is the check. The calls
+stood at the 150 of the day, and the ceiling came back inside them: since every own model of
+one template, its kind, navy, look and palette, draws as one `InstancedMesh` per material
 ([#1079](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1079)), the forty
 Beacons and a dozen structures read 80 calls at the home, low and survey cameras and 63 at
 close, against 336 and 242 drawn one by one. Those are SwiftShader's counts, which for the
@@ -662,6 +672,44 @@ hull every frame. A batch now uploads a slot only when it changes, and its parts
 transform share one buffer, which took 0.06–0.19 ms back on Ventfront
 ([issue-1114](screenshots/issue-1114/README.md)). `capture.mjs` logs a breach instead of
 failing on it with `OVER_BUDGET=record`.
+
+**A mixed fleet** ([#2319](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2319)).
+Forty Beacons are one kind, and since #1079 the calls follow the kinds: one for each finish of
+each kind of hull and structure in the frame, the player's or a live track's, however many there
+are of it. So a fleet of many kinds asks more than the ceiling's did. Each navy's whole force was
+read at Low on Ventfront, one of every hull it can have and Harvesters up to the forty berths
+([issue-2319](screenshots/issue-2319/README.md)):
+
+| The force | Calls, at most | Triangles, at most |
+| --- | ---: | ---: |
+| The Consortium's, the dearest in calls, beside the opening's two yards | 152 | 226 k |
+| The same beside a dozen structures, all eight kinds | 191 | 254 k |
+| The same, with 15 kinds of the Knights' hulls tracked | 271 | 267 k |
+| The Commune's, the dearest in triangles, beside a dozen structures | 179 | 364 k |
+| The same, with the Consortium's 16 kinds of hull tracked | 276 | 420 k |
+
+It does not take a mixed fleet. In eight matches between four computer commanders, 14 of the 32
+seats would have passed 150 at some moment, up to 192. Their own models asked 78 at most, and the
+enemies they tracked took them past it. So on 25 December 2026 the owner raised Low's calls from
+150 to **300**. By those readings a frame's parts add up to 300, each at its highest: 147 for one
+navy's own models, 49 for the map, the water, the marks, the halo and a Harvester at work, 12 for a
+fight, and 92 for the most enemy kinds a seat tracked at once. A site under construction is two
+more, and nothing caps what a seat tracks: three whole enemy navies would ask up to 410. Both are
+recorded, not budgeted. No frame read has every part at its highest, and the dearest is the table's
+276. The named GPU draws that one in 9.6 to 11.2 ms, unpaced, and the opening in 4.4 to 6.6. The calls
+cost the CPU, about 0.025 ms each, and the GPU's own time moves by 0.1 ms
+([the run](screenshots/issue-2319/README.md#on-the-gtx-1070)).
+
+The triangles' limit did not move, and the table's last row passes it, with one of each of the
+Consortium's hulls in sight of the Commune's whole force. No seat of the eight matches came near, at
+308 k at most, so that edge is recorded beside the heavy base's above.
+
+**One navy's own models may ask 160 of the 300:** every hull it can have, the craft its carrier
+flies and its eight kinds of structure, a call a finish. The dearest navy asked 147 when this was
+set, so there is room for one more look the size of the Knights' cut, which took theirs from 119 to
+128. `lowBudget.test.mjs` adds each navy's up from the committed files, so a look that takes a navy
+past its share fails there and not in a match. The share holds a look and not a frame: at the full
+160 the parts above would add up to 313, and the probe is what holds a frame.
 
 A classified animal drawn as stipple ([map-visuals.md](map-visuals.md) §8) is overlay
 ink, not conn geometry: it spends no draw call and no triangle here, it is priced in
@@ -853,7 +901,9 @@ The Knights' surface is one image at 512², **1.33 MiB**
 taps. Their ground edge is no image and no tap: four distances a vertex, on a High template
 whose alloy and crystal share no vertex, and a few sums a fragment. Both add no draw and no
 triangle, and on the named GPU they cost nothing that shows over the runs' spread
-([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)).
+([issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)). Their eight yards wear both
+since #2258, in development, at no cost that shows either, and the opening base's dearest camera reads
+2.65 ([issue-2258](screenshots/issue-2258/step-1/README.md#on-the-gtx-1070)).
 
 The Commune's finish, hulls and yards (#2280), costs nothing that shows over the
 runs' spread on that GPU, and its dearest camera reads 2.54
@@ -1008,7 +1058,7 @@ on the terrain material the canvas already draws, and stones the prop layer alre
   by `docs/screenshots/issue-1083/fight.mjs` as `halo-cost.mjs` stages it, on Ventfront at
   ratio 1 and 1.5. Sorrowgate keeps its own surface and never draws the layer.
 
-It must fit within the existing 150-call/400,000-triangle frame limits, not silently borrow historical
+It must fit within Low's counted limits above, not silently borrow historical
 headroom from #286 as a current measurement. That reading measures CPU submit and overlay
 time, not isolated GPU execution time.
 
@@ -1132,7 +1182,9 @@ What it cannot hold is everything the gates are actually about. It has no GPU, s
 renders nothing; it decodes no art, so every hull is on its vector-fallback path; and it
 would pass happily on a frame that drew the whole scene in the wrong colour, at the wrong
 scale, or on top of the HUD. The gate-6 draw-call and triangle budgets are still read off
-`__perspectiveProbe` in a real browser via the **run-game** skill, and the screenshot in
+`__perspectiveProbe` in a real browser via the **run-game** skill, but for the share of the
+calls one navy's models may ask at Low, which `lowBudget.test.mjs` counts off the committed
+files. The screenshot in
 the PR is still how a visual change is reviewed. The smoke test's job is to make sure
 there is a picture to review.
 
@@ -1155,7 +1207,8 @@ there is a picture to review.
   gate-6 frame time and shows Low unchanged at the same cameras; a look change shows its
   frames beside its target frame (the `dev-loop` skill, "Look work")
 - [ ] At Low, draw calls and triangles stay inside the gate-6 budgets, counted over every pass of
-  the frame (`__perspectiveProbe` sums every pass and lists them as `passes`), and the map
+  the frame (`__perspectiveProbe` sums every pass and lists them as `passes`), a navy's own
+  models ask no more than their share of the calls, and the map
   density contracts (`4` / `1.5` px/m) are untouched or changed on both sides at once
 - [ ] A render-stack change reports the frame's GPU time, every pass summed, on the named
   GPU, before and after, owed on the collective GPU issue (gate 6)

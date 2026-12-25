@@ -17,6 +17,7 @@ import { missionHeaderById } from '@echoes/shared';
 import type { WitnessedConclusion } from '../progression/store.ts';
 import type { PlayedLookup } from './campaignBoard.ts';
 import { ADMISSION_LINE, countLine, readRecord } from './record.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export interface RecordScreenProps {
   /** Injected for the board's reason: the record reads a history it does not define. */
@@ -31,7 +32,7 @@ export function RecordScreen({ hasPlayed, conclusions, onBack }: RecordScreenPro
   const reading = readRecord(hasPlayed);
   return (
     <div className="menu-screen" role="dialog" aria-label="The record">
-      <div className="menu-panel menu-panel-record">
+      <MenuPanel className="menu-panel-record">
         <header className="menu-head">
           <h2>The Record</h2>
           <p className="menu-subtitle">
@@ -96,7 +97,7 @@ export function RecordScreen({ hasPlayed, conclusions, onBack }: RecordScreenPro
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

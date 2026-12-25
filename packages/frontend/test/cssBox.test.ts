@@ -388,12 +388,12 @@ describe('cssBox: what a column track refuses to shrink below', () => {
     // 1fr)`, so a short anchor strips somebody else's track and leaves this
     // one's fixed — a control aimed at the wrong row, passing against a sheet
     // it never changed.
-    const TRACK = '3.2rem minmax(0, 1fr) auto;';
+    const TRACK = '4.6rem minmax(0, 1fr) auto;';
     const ITEMS = '.mission-result-objective > * {\n  min-width: 0;\n}\n';
     assert.equal(APP_CSS.split(TRACK).length - 1, 1, 'the row’s track declaration is unique');
     assert.equal(APP_CSS.split(ITEMS).length - 1, 1, 'the row’s item rule is unique');
 
-    const stripped = APP_CSS.replace(TRACK, '3.2rem 1fr auto;').replace(ITEMS, '');
+    const stripped = APP_CSS.replace(TRACK, '4.6rem 1fr auto;').replace(ITEMS, '');
     assert.ok(!stripped.includes(TRACK), 'the strip reached the track');
     assert.ok(
       !stripped.includes('.mission-result-objective > *'),
@@ -796,11 +796,11 @@ describe('cssBox: whether a word too long for its box may be broken', () => {
     // rather than removed, so the paragraph keeps the measure it had before
     // this axis reached it.
     const CELL =
-      '.mission-result-line {\n  margin: 0;\n  font-size: 0.72rem;\n  line-height: 1.75;\n' +
-      '  letter-spacing: 0.02em;\n  color: var(--text-bright);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n';
+      '.mission-result-line {\n  margin: 0;\n  font-size: 0.92rem;\n  line-height: 1.55;\n' +
+      '  color: var(--text-bright);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n';
     const WITHOUT =
-      '.mission-result-line {\n  margin: 0;\n  font-size: 0.72rem;\n  line-height: 1.75;\n' +
-      '  letter-spacing: 0.02em;\n  color: var(--text-bright);\n  white-space: pre-wrap;\n}\n';
+      '.mission-result-line {\n  margin: 0;\n  font-size: 0.92rem;\n  line-height: 1.55;\n' +
+      '  color: var(--text-bright);\n  white-space: pre-wrap;\n}\n';
     assert.equal(APP_CSS.split(CELL).length - 1, 1, 'the epilogue’s rule is unique');
 
     const stripped = APP_CSS.replace(CELL, WITHOUT);

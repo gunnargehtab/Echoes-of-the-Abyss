@@ -81,7 +81,6 @@ import {
   inLid,
   LID,
   maxAudibleRangeM,
-  MissionOutcome,
   MovementHoldReason,
   ObjectiveStatus,
   onTheGround,
@@ -135,7 +134,6 @@ import {
   type EscortEars,
   type MissionAbility,
   type MissionMarker,
-  type MissionResultPayload,
   type MissionView,
   type MovementHold,
   type OwnOrdnance,
@@ -566,6 +564,13 @@ export interface RendererCallbacks {
    * Emitted only when the strip changes, never per frame.
    */
   onReadouts(boxes: ReadoutBox[]): void;
+  /**
+   * This frame is the HUD's first in its seat's glass (docs/ui-ux.md §12.5,
+   * rule 5). The shell keeps its wait up until then: every frame before it was
+   * drawn in the card of a HUD with no seat, and the canvas holds the last one
+   * until this one is done.
+   */
+  onDressed?(): void;
 }
 
 /**
@@ -975,30 +980,6 @@ const REFUSAL_MS = 4000;
  * silence (docs/ui-ux.md §7, #2182): the mode's name, whole, as a warning.
  */
 export const SILENT_WARN = 'silent running';
-
-/**
- * The banner a mission ends under — docs/mission-sorrowgate.md §8.
- *
- * Not a victory and not a defeat: nobody was beaten, so nothing here reads
- * `winnerSlot`, which a mission never sets. Partial is drawn in the ink that
- * tells rather than the ink that warns, because the doc is explicit that it
- * is a result and not a soft failure. It says *partial* in so many words:
- * "the mission ends" told a player only what they could already see (#1883).
- *
- * A function rather than a table because it reads the palette: a table built at
- * import time would hold whichever ink was active when the module loaded, and
- * a colour-vision palette moves two of these three (§11).
- */
-function missionBanner(outcome: MissionOutcome): { text: string; fill: number } {
-  switch (outcome) {
-    case MissionOutcome.Complete:
-      return { text: 'MISSION COMPLETE', fill: UI.friendly };
-    case MissionOutcome.Partial:
-      return { text: 'PARTIAL RESULT', fill: UI.accent };
-    case MissionOutcome.Lost:
-      return { text: 'MISSION LOST', fill: UI.threat };
-  }
-}
 
 /** Digit codes to control-group numbers. docs/ui-ux.md §9. */
 const DIGIT_KEYS: Record<string, number> = {
@@ -2753,14 +2734,16 @@ export class EchoRenderer {
   private slot = 0;
   private faction: Faction = Faction.Bathyarch;
   /**
-   * The navy's dress — docs/ui-ux.md §12.5. `wearDress` decides each frame
-   * whether the HUD draws in it yet.
+   * The navy's dress — docs/ui-ux.md §12.5 — from the seat on, and until then
+   * the plate VI card. `wearDress` puts it on at the next frame.
    */
   private navyKit: DressKit = kitFor('plate');
-  /** The dress this frame draws in: the plate VI card until a match is heard. */
+  /** The dress this frame draws in: the seat's navy's, or the plate VI card with no seat. */
   private kit: DressKit = kitFor('plate');
   /** The dress the HUD's labels were last inked and set in; see `wearDress`. */
   private wornDress: HudDress = HUD_DRESS.plate;
+  /** Whether the shell has been told of the first frame in glass (`onDressed`). */
+  private toldDressed = false;
   private gameOver: GameOverPayload | null = null;
 
   /**
@@ -2863,8 +2846,6 @@ export class EchoRenderer {
    * answers for itself (docs/ui-ux.md §7).
    */
   private refusal: { reason: string; atMs: number } | null = null;
-  /** Non-null once a mission has concluded. A mission has no winner. */
-  private missionOver: MissionResultPayload | null = null;
 
   /**
    * The Precedence Law timing in effect. The visual-first preset (§11) swaps
@@ -6591,6 +6572,9 @@ export class EchoRenderer {
       // SILENT's line says what the fleet's own noise does to its hearing.
       this.peakSig,
       this.fleetSilent,
+      // Its navy's own yard, whose cell a seat re-assigned before the first
+      // snapshot has nothing else here to move.
+      this.faction,
       screenWidth,
       barY,
     ].join('|');
@@ -7737,8 +7721,8 @@ export class EchoRenderer {
     this.worldRev++;
     this.slot = slot;
     this.faction = faction;
-    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, and only
-    // in a match. Until `wearDress` puts it on, the HUD stands in plate VI.
+    // docs/ui-ux.md §12.5, rule 5: a seat wears its own navy's dress, which
+    // `wearDress` puts on at the next frame.
     this.navyKit = kitFor(FACTION_DRESS[faction]);
     // Ask for its faces now: a lobby lasts seconds and a font file arrives in
     // one, so the first frame of the match is usually set in the real face.
@@ -7750,22 +7734,30 @@ export class EchoRenderer {
    *
    * The active dress is a module binding, as the palette's `UI` is, so the
    * first line makes this renderer's dress the one every draw below reads. The
-   * rest runs once per change of dress, which is once a match: a label keeps
-   * the face and the ink it was built with until told otherwise, so each is
-   * walked and moved role for role. Only a chrome ink moves. A label inked for
-   * what it reports (a SIG band, a resource, a threat) matches no chrome ink
-   * and is left as it is.
+   * rest runs once per change of dress, which is once a match and once a card
+   * tried in the ready room: a label keeps the face and the ink it was built
+   * with until told otherwise, so each is walked and moved role for role. Only
+   * a chrome ink moves. A label inked for what it reports (a SIG band, a
+   * resource, a threat) matches no chrome ink and is left as it is.
    *
    * A canvas label demands no font of the page, so the dress's two files are
    * asked for here, and the labels are re-set when they land: one rasterised
    * against the fallback stack keeps the fallback until its style next changes.
    */
   private wearDress(): void {
-    // §12.5 rule 5: a navy's dress is worn in a match. A seat is assigned in
-    // the lobby, and re-assigned on every card a commander tries there, so the
-    // dress waits for the room's first snapshot, which no lobby sends.
-    this.kit = this.heard ? this.navyKit : kitFor('plate');
+    // §12.5 rule 5: from the seat and not from the first snapshot, so a match
+    // opens in its navy's glass with its figures still to come. The ready room
+    // changes the seat on every card a commander tries there, and the shell
+    // puts the HUD away while it does (`GameCanvas`).
+    this.kit = this.navyKit;
     const dress = setHudDress(this.kit.dress.name);
+    // Off this HUD and not off a change of dress: the labels are built in the
+    // dress the page's last match left, so a second match seated before its
+    // first frame may have nothing to change.
+    if (!this.toldDressed && dress.glass !== null) {
+      this.toldDressed = true;
+      this.callbacks.onDressed?.();
+    }
     if (dress === this.wornDress) return;
     const from = this.wornDress;
     this.wornDress = dress;
@@ -8025,10 +8017,6 @@ export class EchoRenderer {
     );
   }
 
-  setMissionOver(payload: MissionResultPayload): void {
-    this.missionOver = payload;
-  }
-
   /**
    * Whether the HUD offers the economy: construction not locked by the
    * mission, and a mission room's view in hand to say so (#1693). Every HUD
@@ -8133,14 +8121,12 @@ export class EchoRenderer {
     this.cancelDestination();
     this.homeCamera();
     this.gameOver = null;
-    // Both of these, and this is not optional: a mission followed by another
-    // run would otherwise keep a greyed-out ping key and a concluded mission's
-    // banner over live water for the rest of the session.
+    // Not optional: a mission followed by another run would otherwise keep a
+    // greyed-out ping key over live water for the rest of the session.
     this.missionLocks = [];
     this.missionHolds = [];
     this.missionStruck = [];
     this.refusal = null;
-    this.missionOver = null;
     this.units = [];
     this.cargo = [];
     this.structures = [];
@@ -9328,7 +9314,7 @@ export class EchoRenderer {
       } else {
         this.overlay.mask = null;
       }
-      // Both ways: no glass stands until a match's first snapshot (`wearDress`).
+      // Both ways: no glass stands until the client has a seat (`wearDress`).
       m.visible = holes.length > 0;
     }
   }
@@ -11027,9 +11013,8 @@ export class EchoRenderer {
   /** Whether the Consortium's legend is this strip's to carry (§12.5, "Two legends"). */
   private hasKlaxon(): boolean {
     // Whether or not its bend is live, so it waits on no figure the snapshot
-    // carries. It waits on the snapshot itself: before it the strip wears
-    // plate VI (§12.5 rule 5), and a lobby's seat changes with every card
-    // tried there.
+    // carries. It waits on the snapshot itself, as the line it stands in does
+    // (§3, "Before the first snapshot").
     return this.heard && this.faction === FACTION_COMBAT.KLAXON.FACTION;
   }
 
@@ -12118,17 +12103,11 @@ export class EchoRenderer {
     // put an explanation on each number (§7, #724).
     this.recordStrip();
 
-    if (this.missionOver !== null) {
-      // Checked first, and never falling through to the match banner below:
-      // an evacuation announced as "THE RIFT FALLS SILENT — VICTORY" would be
-      // the HUD contradicting the only thing the mission was about, and a
-      // mission leaves `winnerSlot` at -1 so that banner would read every
-      // outcome as a defeat.
-      const banner = missionBanner(this.missionOver.outcome);
-      this.bannerLabel.text = banner.text;
-      this.bannerLabel.style.fill = banner.fill;
-      this.bannerLabel.position.set(screenWidth / 2, this.hudHeight() / 2);
-    } else if (this.gameOver !== null) {
+    // A match's verdict, and never a mission's: a mission sends no `gameOver`,
+    // since nobody was beaten, and its outcome is its card's own heading. That
+    // card lists the objectives, so it is tall enough to cut a line set here in
+    // two, where a match's stands clear under it (docs/ui-ux.md §12.5).
+    if (this.gameOver !== null) {
       const won = this.gameOver.winnerSlot === this.slot;
       // The loss names no cause, because the result carries none: a fallen
       // Bastion, a scuttling and a resignation (#1588) all arrive as one

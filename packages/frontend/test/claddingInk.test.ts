@@ -40,7 +40,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Faction, TRIM_SHEET, UnitKind } from '@echoes/shared';
+import { Faction, StructureKind, TRIM_SHEET, UnitKind, YARD_LIFT } from '@echoes/shared';
 import {
   GREY_FROM,
   GREY_TO,
@@ -76,7 +76,7 @@ const lum = (c: Color): number => linearLuminance(c.r, c.g, c.b);
 /** A saturation no curve calls grey: what a finish authored in a colour carries. */
 const COLOURED = 0.8;
 
-/** The Knights' alloy as their structures wear it, a near mirror, and as their hulls do: metalness, roughness. */
+/** The Knights' alloy as it was until #2255 and #2258, a near mirror, and as it is: metalness, roughness. */
 const POLISHED = [0.85, 0.22] as const;
 const SATIN = [0.4, 0.74] as const;
 
@@ -111,11 +111,12 @@ function hull(
 function recoloured(
   finishes: Record<string, number>,
   faction: Faction,
-  polish: readonly [number, number] = POLISHED
+  polish: readonly [number, number] = POLISHED,
+  kind: { unit: UnitKind } | { structure: StructureKind } = { unit: UnitKind.Corvette }
 ): Map<string, Color> {
   const out = new Map<string, Color>();
   const model = hull(finishes, polish);
-  buildTemplate(model, { unit: UnitKind.Corvette, faction }).root.traverse((o) => {
+  buildTemplate(model, { ...kind, faction }).root.traverse((o) => {
     if (o instanceof Mesh && o.material instanceof MeshStandardMaterial)
       out.set(o.material.name, o.material.color);
   });
@@ -302,9 +303,9 @@ describe('the recolour of a navy', () => {
   });
 
   it('draws polished alloy at 1.5 times the register and moves nothing else on its model', () => {
-    // The Clarion's three claddings as the owner accepted them, which the
-    // navy's structures still wear. Block 2b: alloy at 0.24, its
-    // crystal still at 0.090, so 2.7 times over it where it stood 1.8.
+    // The Clarion's three claddings as the owner accepted them on 17 December
+    // 2026. Block 2b: alloy at 0.24, its crystal still at 0.090, so 2.7 times
+    // over it where it stood 1.8. No model wears it polished now (#2258).
     const clarion = { pale_alloy: 0xe6e9f2, resonance_crystal: 0x8b5cf6, shadow_indigo: 0x3b2e5a };
     const got = recoloured(clarion, Faction.Hadron);
     const alloy = lum(got.get('pale_alloy')!);
@@ -330,14 +331,34 @@ describe('the recolour of a navy', () => {
     assert.ok(Math.abs(chroma(got.get('satin_alloy')!) - 0.2 * chroma(ink)) < 1e-6);
   });
 
-  it("leaves a navy with no pale finish on the ceiling: the Directorate's red", () => {
-    const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
-    assert.ok(Math.abs(lum(got.get('chitin_red')!) - CLADDING_CEILING) < 1e-6);
+  it("leaves a navy with no pale finish on the ceiling: the Directorate's horn", () => {
+    const got = recoloured({ horn_pale: 0xa89a97, shell_black: 0x0a0710 }, Faction.Directorate);
+    assert.ok(Math.abs(lum(got.get('horn_pale')!) - CLADDING_CEILING) < 1e-6);
+  });
+
+  it("draws the Directorate's yards a quarter over its ships in the same finishes, and no other navy's (#2258)", () => {
+    // Whatever it is clad in: the shell, the horn that sets its level, and the steel.
+    const finishes = { shell_violet: 0x2d1b3d, shell_black: 0x0a0710, horn_pale: 0xa89a97 };
+    for (const faction of FACTIONS) {
+      const ship = recoloured(finishes, faction);
+      const base = recoloured(finishes, faction, POLISHED, { structure: StructureKind.Bastion });
+      const by = faction === Faction.Directorate ? 1.25 : 1;
+      for (const [name, color] of ship) {
+        const { r, g, b } = base.get(name)!;
+        for (const [got, want] of [
+          [r, color.r],
+          [g, color.g],
+          [b, color.b],
+        ] as const)
+          assert.ok(Math.abs(got - by * want) < 1e-6, `${Faction[faction]} ${name}`);
+      }
+    }
+    assert.deepEqual(YARD_LIFT, { [Faction.Directorate]: 1.25 });
   });
 
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
-    // The Directorate's red is the brightest thing on all but one of its
-    // structures, at 0.051: a fade by rank on the model would grey it.
+    // The Directorate's red was the brightest thing on its hulls until #2248 and
+    // on its yards until #2258, at 0.051: a fade by rank on the model greys it.
     const got = recoloured({ chitin_red: 0x7a1b2e, trench_black: 0x0a0710 }, Faction.Directorate);
     const red = new Color(ACTIVE_PALETTE.faction[Faction.Directorate].primary);
     assert.ok(Math.abs(chroma(got.get('chitin_red')!) - 0.7 * chroma(red)) < 1e-6);
@@ -483,10 +504,10 @@ describe('the approved models against Block 2b', () => {
 
   it('reads every navy model', () => assert.ok(finishes.length > 400, `${finishes.length}`));
 
-  it('carries three pale claddings and none between the two numbers', () => {
+  it("carries one pale cladding, the Knights' alloy, and none between the two numbers", () => {
     const cladding = finishes.filter((f) => !f.lamp);
     const pale = new Set(cladding.filter((f) => f.authored >= PALE_TO).map((f) => f.name));
-    assert.deepEqual([...pale].sort(), ['alloy_white', 'pale_alloy', 'satin_alloy']);
+    assert.deepEqual([...pale], ['satin_alloy']);
     const between = cladding.filter((f) => f.authored > PALE_FROM && f.authored < PALE_TO);
     assert.deepEqual(
       between.map((f) => `${f.file} ${f.name}`),
@@ -509,13 +530,11 @@ describe('the approved models against Block 2b', () => {
         'satin_table 0.469',
         'horn_pale 0.337',
         'algae_membrane 0.290',
-        'alloy_dim 0.277',
         'iron_grey 0.232',
-        'resonance_crystal 0.198',
+        'satin_crystal 0.198',
+        'chitin_hull 0.177',
       ]
     );
-    // The hulls' ground crystal is the same token under a second name.
-    assert.equal(inked.get('satin_crystal'), inked.get('resonance_crystal'));
     assert.ok(palest[0]![1] < PALE_FROM);
     // The four primaries, as Block 2 gives them: none is pale.
     for (const hex of [0xf2b233, 0x1fa67a, 0x8b5cf6, 0x7a1b2e]) {
@@ -548,28 +567,22 @@ describe('the approved models against Block 2b', () => {
         (f) => `${f.name} ${f.saturation.toFixed(3)} ${inkShare(0, f.saturation).toFixed(2)}`
       ),
       [
-        'alloy_white 0.109 0.45',
-        'pale_alloy 0.109 0.45',
         'satin_alloy 0.109 0.45',
         'horn_pale 0.210 0.45',
         'baffle_foam 0.274 0.45',
         'iron_grey 0.284 0.45',
-        'alloy_dim 0.306 0.45',
         'growth_ridge 0.332 0.45',
         'spore_pod 0.332 0.45',
         'dull_steel 0.382 0.45',
-        'weld_steel 0.382 0.45',
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'brim_black 0.590 0.66',
         'shell_black 0.590 0.66',
-        'trench_black 0.590 0.66',
-        'dark_steel 0.607 0.68',
         'satin_steel 0.607 0.68',
         'satin_table 0.619 0.69',
       ]
     );
-    // The three pale ones wear 0.20 by value, the lesser share.
+    // The pale one wears 0.20 by value, the lesser share.
     for (const f of rows.filter((f) => f.authored >= PALE_TO))
       assert.ok(Math.abs(inkShare(f.authored, f.saturation) - 0.2) < 1e-12, f.name);
     // The rows on the ease are dark, 0.026 linear luminance or under, but for a cut stone's
@@ -588,24 +601,26 @@ describe('the approved models against Block 2b', () => {
     assert.ok(finishes.filter((f) => f.lamp).every((f) => f.saturation >= GREY_FROM));
   });
 
-  it("draws every Directorate hull's shell at one level, for each carries the pale edge (#2248)", () => {
+  it('puts the pale edge on every Directorate hull and yard, so the hulls share one shell level and the yards another (#2248, #2258)', () => {
     // The register is by rank, so the edge is what puts the shell where it is:
-    // a hull without one would draw its plates twice as bright as the next hull.
+    // a model without one would draw its plates twice as bright as the next.
     const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
-    const files = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
-    assert.equal(files.size, 14, [...files].join(' '));
+    const files = new Set(clad.map((f) => f.file));
+    assert.equal(files.size, 22, [...files].join(' '));
     const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
+    // A finish is a draw call more, and three models earn the black with no ribs: the Thurible for
+    // its smooth brim (#2268), and two yards for the rock and the ground they stand on (#2258).
+    const plain = ['bio-reactor', 'thurible', 'vent-tap'].map((kind) => `${kind}-directorate.glb`);
     for (const file of files) {
       const worn = clad.filter((f) => f.file === file);
       const names = new Set(worn.map((f) => f.name));
       for (const name of ['shell_violet', 'shell_black', 'horn_pale'])
         assert.ok(names.has(name), `${file} carries no ${name}`);
       for (const f of worn) assert.equal(f.brightest, edge, `${file}: ${f.name}`);
-      // No plate is red, and none wears a structure's finish or an older hull's. A sixth
-      // finish is a draw call more, and one hull earns it: the Thurible's smooth brim (#2268).
+      // No plate is red, and none wears an older finish.
       const own = ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel', 'biolight_unlit'];
       const others = [...names].filter((name) => !own.includes(name));
-      assert.deepEqual(others, file === 'thurible-directorate.glb' ? ['brim_black'] : [], file);
+      assert.deepEqual(others, plain.includes(file) ? ['brim_black'] : [], file);
     }
     const drawn = (name: string): number => {
       const { authored } = clad.find((f) => f.name === name)!;
@@ -613,17 +628,28 @@ describe('the approved models against Block 2b', () => {
     };
     assert.ok(Math.abs(drawn('shell_violet') - 0.072) < 5e-4);
     assert.ok(Math.abs(drawn('shell_black') - 0.068) < 5e-4);
+    // A yard's stand over them by the quarter, which the test of `YARD_LIFT` above holds to the recolour.
+    const quarter = YARD_LIFT[Faction.Directorate]!;
+    assert.ok(Math.abs(quarter * drawn('shell_violet') - 0.09) < 5e-4);
+    assert.ok(Math.abs(quarter * drawn('shell_black') - 0.085) < 5e-4);
   });
 
-  it('leaves nothing glossier than the shell on a Directorate hull, so only a lamp burns (#2297, #2318)', () => {
+  it('leaves nothing glossier than the shell on a Directorate hull or yard, so only a lamp burns (#2297, #2318)', () => {
     // Seen from low, a flat plate mirrors the rig's rim light. The shells at 0.5, the steel at 0.44,
     // the dark lamp glass at 0.4 and the pale edge at 0.62 burned white there with every lamp out.
     const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
-    const hulls = new Set(clad.filter((f) => f.name === 'shell_violet').map((f) => f.file));
-    assert.equal(hulls.size, 14);
     const shell = clad.find((f) => f.name === 'shell_violet')!.roughness;
-    for (const f of clad.filter((f) => hulls.has(f.file)))
-      assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
+    assert.equal(new Set(clad.map((f) => f.file)).size, 22);
+    for (const f of clad) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
+  });
+
+  it("leaves no lamp's glass glossier than the shell on a Directorate hull or yard (#2329)", () => {
+    // At 0.4 a flat lamp mirrored the rim light, and the silent Dredge showed two white panels.
+    const own = finishes.filter((f) => f.file.endsWith('-directorate.glb'));
+    const shell = own.find((f) => f.name === 'shell_violet')!.roughness;
+    const lamps = own.filter((f) => f.lamp);
+    assert.equal(new Set(lamps.map((f) => f.file)).size, 22);
+    for (const f of lamps) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
   });
 
   it("draws every Commune model's skin at one level, for each carries the pale (#2280)", () => {
@@ -658,37 +684,29 @@ describe('the approved models against Block 2b', () => {
     for (const f of clad) assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name}: ${f.roughness}`);
   });
 
-  it('carries every pale cladding as the brightest finish on its model, polished at 0.24 or matte at 0.144', () => {
+  it('carries the pale cladding as the brightest finish on each model that wears it, matte at 0.144', () => {
     const pale = finishes.filter((f) => !f.lamp && f.authored >= PALE_TO);
-    assert.ok(pale.length >= 27, `${pale.length}`);
-    for (const f of pale) assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
-    assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
-    // Metal or not, and at one end of the roughness or the other: none sits on the ease.
-    const metal = pale.filter((f) => f.metalness >= METAL_FROM);
-    assert.equal(metal.length, pale.length, 'pale growth is back on the lift');
-    const matte = metal.filter((f) => f.roughness >= MATTE_TO);
-    assert.ok(metal.every((f) => f.roughness <= MATTE_FROM || f.roughness >= MATTE_TO));
-    assert.deepEqual([...new Set(matte.map((f) => f.name))], ['satin_alloy']);
+    // Every Knights hull and yard (#2258), so a base stands at its ships' level.
+    assert.equal(new Set(pale.map((f) => f.file)).size, 28);
     for (const f of pale) {
+      assert.equal(f.authored, f.brightest, `${f.file} ${f.name}`);
+      assert.ok(f.metalness >= METAL_FROM && f.roughness >= MATTE_TO, `${f.file} sits on the ease`);
       const drawn = CLADDING_CEILING * paleLift(f.authored, f.metalness, f.roughness);
-      assert.ok(Math.abs(drawn - (matte.includes(f) ? 0.144 : 0.24)) < 1e-12, f.name);
+      assert.ok(Math.abs(drawn - 0.144) < 1e-12, f.name);
     }
+    // A polished one would stand at 0.24, and nothing in the roster is polished pale metal.
+    assert.ok(Math.abs(CLADDING_CEILING * PALE_LIFT - 0.24) < 1e-12);
+    assert.ok(Math.abs(paleLift(0.815, 0.85, MATTE_FROM) - PALE_LIFT) < 1e-12);
   });
 
-  it("clads all twenty of the Knights' hulls in satin and none of their structures", () => {
+  it("clads every one of the Knights' hulls and yards in satin, and nothing in anything else (#2258)", () => {
     const knights = finishes.filter((f) => !f.lamp && f.file.endsWith('-hadron.glb'));
-    const satin = new Set(knights.filter((f) => f.name.startsWith('satin_')).map((f) => f.file));
-    const rest = new Set(knights.filter((f) => !f.name.startsWith('satin_')).map((f) => f.file));
-    assert.equal(satin.size, 20);
-    assert.equal(rest.size, 8);
-    assert.deepEqual(
-      [...satin].filter((file) => rest.has(file)),
-      [],
-      'a model wears both sets'
-    );
-    // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
-    for (const f of knights.filter((f) => satin.has(f.file)))
+    assert.equal(new Set(knights.map((f) => f.file)).size, 28);
+    for (const f of knights) {
+      assert.match(f.name, /^satin_/, `${f.file} wears ${f.name}`);
+      // Matte enough that no flat plate of any of them mirrors a light, dark ones and all.
       assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name} at ${f.roughness}`);
+    }
   });
 });
 
@@ -802,16 +820,17 @@ describe("Block 2b's numbers, as SPEC", () => {
     ),
   ];
 
-  it("prints the Knights' five hull finishes and their twins as the models carry them", () => {
-    const rows = table("### The Knights' hull finish — SPEC (#2255)", '| On a hull |');
-    // The sixth is a cut stone's table: no structure has one, and its own section prints it.
+  it("prints the Knights' five finishes as the models carry them, and none they replaced is left", () => {
+    const rows = table("### The Knights' hull finish — SPEC (#2255)", '| Finish |');
+    // The sixth is a cut stone's table: its own section prints it.
     const satin = new Set(finishes.map((f) => f.name).filter((name) => name.startsWith('satin_')));
     assert.ok(satin.delete('satin_table'));
     assert.deepEqual(rows.map(([name]) => name).sort(), [...satin].sort());
-    for (const [name, polish, twin] of rows) {
+    for (const [name, polish, replaced] of rows) {
       assert.deepEqual(worn('hadron', name!), [polish], name);
-      const [, polished, at] = twin!.match(/^(\w+) (.+)$/)!;
-      assert.deepEqual(worn('hadron', polished!), [at], polished);
+      const old = [...replaced!.matchAll(/([a-z]+(?:_[a-z]+)+) [\d.]+, [\d.]+/g)].map((m) => m[1]!);
+      assert.ok(old.length > 0, `${name} says nothing of what it replaced`);
+      for (const gone of old) assert.deepEqual(worn('hadron', gone), [], `${gone} is back`);
     }
   });
 
@@ -843,11 +862,21 @@ describe("Block 2b's numbers, as SPEC", () => {
     }
   };
 
-  it("prints the Directorate's four hull finishes as the models carry them", () => {
-    const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| On a hull |');
+  it("prints the Directorate's four finishes as the models carry them", () => {
+    const rows = table("### The Directorate's hull finish — SPEC (#2248)", '| Finish |');
     assert.deepEqual(
       rows.map(([name]) => name),
       ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel']
+    );
+    holds('directorate', rows);
+  });
+
+  it("prints the glass of the Directorate's lamps, every one its models carry (#2329)", () => {
+    const rows = table("### The Directorate's hull finish — SPEC (#2248)", "| A lamp's glass |");
+    const lamps = finishes.filter((f) => f.lamp && f.file.endsWith('-directorate.glb'));
+    assert.deepEqual(
+      rows.map(([name]) => name).sort(),
+      [...new Set(lamps.map((f) => f.name)), 'biolight_unlit'].sort()
     );
     holds('directorate', rows);
   });

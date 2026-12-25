@@ -21,8 +21,11 @@ has the three.js rules. Two are built, each drawn after the canvas pass with no 
 the lamp halo (`lampHaloPass.ts`), then the chromatic split (`chromaticSplit.ts`, #1003).
 Each copy binds `READ_FRAMEBUFFER` with raw GL and rebinds `FRAMEBUFFER` after, since
 three's cache never tracks READ, and each pass runs with `autoClear` off, restored after;
-the halo's also clear with alpha 0. The split's copy is the encoded canvas, so its draw
-writes texels back without `<colorspace_fragment>`. The view counts the frame whole:
+the halo's also clear with alpha 0. The halo skips what a lamp marked in the canvas stencil,
+so an opaque lamp draws last of the opaque (`LAMP_ORDER`), and what hides a lamp and blends, a
+closed roof at Low or a flat sprite, takes back the marks it covers (`coverLamps`, #2321). The
+split's copy is the encoded canvas, so its draw writes texels back without
+`<colorspace_fragment>`. The view counts the frame whole:
 `renderer.info.autoReset` is off and reset once a frame.
 
 That is the Low graphics quality. High (`highFrame.ts`, behind the Graphics quality
@@ -41,8 +44,9 @@ An own model's cladding is the world pass's at High (#1814), on a template of it
 (`rosterModels.ts` `highVariant`), so none of its light reaches Low's. It takes the Lid's glow and
 the pools beside the rig (`hullLight.ts`), each of the map's own sources from where it stands
 (#2216, a list a plan cell in `worldLights.ts`), and wears its navy's surface (#1811,
-`navySurface.ts`) and a line along its creases (`groundEdge.ts`), ground on the Knights' hulls
-(#2255) and worn on the Consortium's plate (#2296). Its lamps, and a contact's whole model, stay
+`navySurface.ts`) and a line along its creases (`groundEdge.ts`), ground on the Knights' alloy
+(#2255) and worn on the Consortium's plate (#2296), a yard's laid larger where its navy says so
+(#2258, `navyYardSize`). Its lamps, and a contact's whole model, stay
 in the tactical pass. At both qualities the Consortium's four finishes are mixed at load from its
 sheet of coats, a texture a finish and a palette (#2296, `coats.ts`, `trimSheets.ts`), and the paint
 in them dims with the hull's lamps, by the factor they already take (#2309, `modelLighting.ts`).
@@ -121,14 +125,21 @@ feature.
 
 ## The HUD wears its navy
 
-In a match the HUD is one glass tinted for the seat's navy (`docs/ui-ux.md` §12.5, #2182),
-and the port wears the plate VI card. `hudDress.ts` holds the tokens, inks and faces,
+In a match the HUD is one glass tinted for the seat's navy (`docs/ui-ux.md` §12.5, #2182).
+Every menu is the same glass: the seat's over a match, and `PORT_DRESS`, no navy's, in the port
+and the ready room (`DressContext`). `hudDress.ts` holds the tokens, inks and faces,
 `glassLayer.ts` lays each pane under the HUD's canvas (a DOM panel carries its own,
 `GlassBacking.tsx`), `hudDressKit.ts` draws what stands on the glass, and `App.css` dresses
 the DOM panels from `data-dress`.
 A chrome draw names a role (`CHROME.text`, `this.kit.panel`) and never a material or a
 `UI` chrome ink. An information ink stays `UI`'s: a dress owns no SIG band, tier or threat.
 A recipe draws inside the box it is handed, which `hudDress.test.ts` measures.
+
+A menu's panel is `MenuPanel.tsx`, and a dialog over a match puts the HUD away under its outline
+(`standOver.ts`). **Nothing from a pane out to the page may make a stacking context**, a `z-index`,
+a transform or an opacity among them: the field's cap is a blend, and Chromium hands a pane inside
+one an empty backdrop, so the glass goes flat and says nothing. `menuGlass.test.ts` reads
+`App.css` for it.
 
 ## Words on screen
 

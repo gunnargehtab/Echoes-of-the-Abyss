@@ -49,6 +49,7 @@ import {
   HeadlessApplication,
   HeadlessWebGLRenderer,
   pumpAnimationFrames,
+  textSaying,
   type StubElement,
 } from './support/headless.ts';
 import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headlessAudio.ts';
@@ -94,6 +95,8 @@ interface Mounted {
   hosts: Map<string, StubElement>;
   /** Let effects, the socket and a frame or two settle. */
   settle(): Promise<void>;
+  /** Bring a `hidden` tab to the front, whose frames run from here on. */
+  show(): void;
   unmount(): Promise<void>;
 }
 
@@ -110,6 +113,10 @@ async function mount(
     hang?: boolean;
     /** The first join fails unanswered, or with this refusal from the room. */
     refuse?: boolean | { code: number; message: string };
+    /** A tab nobody is looking at: the socket answers, and no animation frame runs. */
+    hidden?: boolean;
+    /** React as `main.tsx` mounts it, where one update can be drawn ahead of another. */
+    concurrent?: boolean;
     props?: Partial<GameCanvasProps>;
   } = {}
 ): Promise<Mounted> {
@@ -152,14 +159,18 @@ async function mount(
           hosts.set(className, host);
           return host;
         },
+        // Not in the types: @types/react-test-renderer has no word for it.
+        ...{ unstable_isConcurrent: options.concurrent === true },
       }
     );
   });
 
+  let shown = options.hidden !== true;
   const settle = async (): Promise<void> => {
     await act(async () => {
       await Promise.resolve();
       await new Promise((resolve) => setTimeout(resolve, 10));
+      if (!shown) return;
       pumpAnimationFrames();
       app.frame();
     });
@@ -174,6 +185,9 @@ async function mount(
     gl,
     hosts,
     settle,
+    show: () => {
+      shown = true;
+    },
     unmount: async () => {
       await act(async () => {
         tree.unmount();
@@ -236,6 +250,89 @@ function cannedMissionView(): MissionView {
     held: [],
     sigBudget: 8,
     debtS: 0,
+  };
+}
+
+/** The room's own state with one commander in it, as the ready room is drawn from. */
+function readyRoom(phase: MatchPhase) {
+  return {
+    phase,
+    mapId: 'smoke-basin',
+    winnerSlot: -1,
+    players: new Map([
+      [
+        'seat-1',
+        {
+          sessionId: 'seat-1',
+          name: 'Marr',
+          slot: 0,
+          faction: Faction.Bathyarch,
+          ready: false,
+          connected: true,
+          isAi: false,
+          difficulty: 0,
+        },
+      ],
+    ]),
+  };
+}
+
+/** The room seats this client, which is where its navy comes from. */
+const seatIn = (world: Mounted) =>
+  world.room.emit(SERVER_MSG.assigned, { slot: 0, faction: Faction.Bathyarch });
+
+/** The room's state comes in, at this phase. */
+const stateIn = (phase: MatchPhase) => (world: Mounted) => world.room.changeState(readyRoom(phase));
+
+/** The two ways a match ends (`MatchRoom`), and the words its result opens on. */
+const ENDINGS = [
+  {
+    what: 'a match',
+    props: {},
+    verdict: 'The water is yours',
+    end: (world: Mounted): void =>
+      world.room.changeState({ ...readyRoom(MatchPhase.Ended), winnerSlot: 0 }),
+  },
+  {
+    what: 'a mission',
+    props: { missionId: 'prologue-sorrowgate' },
+    verdict: 'Mission complete',
+    end: (world: Mounted): void => {
+      world.room.emit(SERVER_MSG.missionOver, {
+        missionId: 'prologue-sorrowgate',
+        outcome: MissionOutcome.Complete,
+        epilogue: 'Fourteen out.',
+        objectives: [],
+        scenes: [],
+      });
+      world.room.changeState(readyRoom(MatchPhase.Ended));
+    },
+  },
+];
+
+/** Every order of a few things, each of them once. */
+function orders<T>(of: readonly T[]): T[][] {
+  if (of.length < 2) return [[...of]];
+  return of.flatMap((first, i) =>
+    orders([...of.slice(0, i), ...of.slice(i + 1)]).map((rest) => [first, ...rest])
+  );
+}
+
+/** What stands over the water at this moment, by the names §2 and §9.5 give it. */
+function standing(world: Mounted) {
+  const up = new Set(
+    world.tree.root
+      .findAll((node) => typeof node.type === 'string')
+      .flatMap((node) => String(node.props.className ?? '').split(' '))
+  );
+  return {
+    notice: up.has('game-overlay'),
+    menu: up.has('esc-menu'),
+    room: up.has('lobby'),
+    hud: !up.has('game-root-ashore'),
+    panels: up.has('contact-log'),
+    result: up.has('result') || up.has('mission-result'),
+    inert: world.hosts.get('game-under')?.inert === true,
   };
 }
 
@@ -316,9 +413,10 @@ describe('the shell: booting', () => {
       // The HUD's panes stand on the world and under the chart, so a pane's
       // backdrop is the water and never a mark (ui-ux.md §12.5, rule 7).
       assert.ok(conn < glass && glass < chart, 'the glass is between the two');
-      // Four: `.game-under` is ref'd as well, so one `inert` can silence
-      // everything the esc menu floats over (ui-ux.md §9.5).
-      assert.equal(world.hosts.size, 4, 'each ref got its own element');
+      // Five: `.game-under` is ref'd as well, so one `inert` can silence
+      // everything the esc menu floats over (ui-ux.md §9.5), and so is the
+      // pane the wait for the room is said in (§14).
+      assert.equal(world.hosts.size, 5, 'each ref got its own element');
       assert.notEqual(
         world.hosts.get('perspective-host'),
         world.hosts.get('game-host'),
@@ -343,6 +441,11 @@ describe('the shell: booting', () => {
         'function',
         'and the conn view exposed its own'
       );
+      // Joined is not yet in: the notice stands until the seat and the match's
+      // own state are (docs/ui-ux.md §2).
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
       assert.equal(shows(world.tree, 'Listening…'), false, 'the overlay stepped aside');
     } finally {
       await world.unmount();
@@ -777,26 +880,7 @@ describe('the shell: what it wires to what', () => {
     const world = await mount();
     try {
       await joinMatch(world);
-      world.room.changeState({
-        phase: MatchPhase.Lobby,
-        mapId: 'smoke-basin',
-        winnerSlot: -1,
-        players: new Map([
-          [
-            'seat-1',
-            {
-              sessionId: 'seat-1',
-              name: 'Marr',
-              slot: 0,
-              faction: Faction.Bathyarch,
-              ready: false,
-              connected: true,
-              isAi: false,
-              difficulty: 0,
-            },
-          ],
-        ]),
-      });
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
       await world.settle();
 
       assert.ok(shows(world.tree, 'Smoke Basin'), 'the map name came off the map message');
@@ -868,6 +952,350 @@ describe('the shell: the glass over the water', () => {
       assert.equal(under?.inert, false, 'and gave the water its controls back');
     } finally {
       await world.unmount();
+    }
+  });
+
+  it('puts the HUD away until there is a match for it to report (§2)', async () => {
+    // Behind a wait, a refusal and the ready room it holds only dashes, in the
+    // card no menu wears. A signal lost mid-match is the other case: the HUD
+    // has figures then, and stands frozen under the notice.
+    const away = (world: Mounted): boolean =>
+      world.tree.root.findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          String(node.props.className).split(' ').includes('game-root-ashore')
+      ).length > 0;
+    for (const [what, options] of [
+      ['a join nobody answers', { hang: true }],
+      ['a join that failed', { refuse: true }],
+    ] as const) {
+      const world = await mount(options);
+      try {
+        assert.ok(away(world), `behind ${what}`);
+        // And its notice stands in the root and in nothing else, which is the
+        // place `menuGlass.test.ts` clears of what would flatten its glass.
+        const notice = world.tree.root.findAll(
+          (node) => typeof node.type === 'string' && node.props.className === 'game-overlay'
+        );
+        assert.equal(notice.length, 1);
+        assert.match(String(notice[0]!.parent!.props.className), /^game-root( |$)/);
+      } finally {
+        await world.unmount();
+      }
+    }
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
+      await world.settle();
+      assert.ok(away(world), 'behind the ready room');
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
+      assert.equal(away(world), false, 'and it stands once the match is under way');
+      world.room.raiseError(4212, 'room is locked');
+      await world.settle();
+      assert.ok(shows(world.tree, 'No signal'));
+      assert.equal(away(world), false, 'a match lost keeps the figures it had');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('keeps the wait up until the seat and the match are both in (§2)', async () => {
+    // They follow the join in messages of their own, in either order. Between
+    // them there is no HUD to stand up and no navy to dress a panel in, so a
+    // notice that went with the join left bare water, then a log on no glass.
+    const listening = (world: Mounted): boolean => shows(world.tree, 'Listening…');
+    const panels = (world: Mounted): string[] =>
+      ['contact-log', 'objectives', 'readouts'].filter(
+        (className) =>
+          world.tree.root.findAll(
+            (node) =>
+              typeof node.type === 'string' &&
+              String(node.props.className).split(' ').includes(className)
+          ).length > 0
+      );
+    const playing = stateIn(MatchPhase.Playing);
+    for (const props of [{}, { missionId: 'prologue-sorrowgate' }]) {
+      for (const [first, second] of [
+        [playing, seatIn],
+        [seatIn, playing],
+      ] as const) {
+        const world = await mount({ props });
+        try {
+          assert.ok(listening(world), 'joined, and nothing in');
+          first(world);
+          await world.settle();
+          assert.ok(listening(world), 'one of the two is no match yet');
+          assert.deepEqual(panels(world), [], 'and no panel stands on it');
+          second(world);
+          await world.settle();
+          assert.equal(listening(world), false, 'both, and the wait is over');
+          assert.ok(panels(world).includes('contact-log'), 'the log comes up with the HUD');
+        } finally {
+          await world.unmount();
+        }
+      }
+    }
+    // A seat resumed into a match that ended while it was away: its result is a
+    // pane of the seat's glass too, so it waits as the panels do.
+    for (const { what, props, verdict, end } of ENDINGS) {
+      const over = await mount({ props });
+      try {
+        end(over);
+        await over.settle();
+        assert.ok(listening(over), `no seat, so no navy to dress ${what}'s result in`);
+        assert.equal(shows(over.tree, verdict), false, 'and none stands under the notice');
+        seatIn(over);
+        await over.settle();
+        assert.equal(listening(over), false);
+        assert.ok(shows(over.tree, verdict), 'the verdict, once there is a navy');
+      } finally {
+        await over.unmount();
+      }
+    }
+    // The way out of a wait that never ends is the menu, and it is not covered.
+    const stuck = await mount();
+    try {
+      dispatchWindow('keydown', { code: 'Escape' });
+      await stuck.settle();
+      assert.ok(shows(stuck.tree, 'Holding station'));
+      assert.equal(listening(stuck), false, 'the notice stands aside for it');
+    } finally {
+      await stuck.unmount();
+    }
+    // A ready room is what a skirmish waits for, whether or not the seat is in.
+    const room = await mount();
+    try {
+      room.room.changeState(readyRoom(MatchPhase.Lobby));
+      await room.settle();
+      assert.equal(listening(room), false);
+      assert.ok(shows(room.tree, 'Standing by'));
+    } finally {
+      await room.unmount();
+    }
+  });
+
+  it('ends the wait of a second match, seated before its first frame (§2)', async () => {
+    // The page keeps the last match's dress, a module binding, and a tab nobody
+    // is looking at runs no frame while the next one joins. So the first frame
+    // of the new HUD is already in glass, and that is still the first one.
+    const listening = (world: Mounted): boolean => shows(world.tree, 'Listening…');
+    for (const faction of [Faction.Bathyarch, Faction.Pelagia]) {
+      const first = await mount();
+      await joinMatch(first);
+      first.room.changeState(readyRoom(MatchPhase.Playing));
+      await first.settle();
+      assert.equal(listening(first), false, 'the premise: a match under way');
+      await first.unmount();
+
+      const second = await mount({ hidden: true });
+      try {
+        second.room.emit(SERVER_MSG.assigned, { slot: 0, faction });
+        second.room.changeState(readyRoom(MatchPhase.Playing));
+        await second.settle();
+        assert.ok(listening(second), 'nothing is drawn, so nothing is shown');
+        second.show();
+        await second.settle();
+        assert.equal(listening(second), false, 'and the wait ends with the first frame');
+      } finally {
+        await second.unmount();
+      }
+    }
+  });
+
+  it('cuts the menu from the seat’s glass in a match, and the port’s in the ready room', async () => {
+    // §12.5 rule 5: a menu over a match is cut from the glass of the console
+    // round it, and a lobby's seat changes with every card a commander tries.
+    const world = await mount();
+    const dress = (className: string): unknown =>
+      world.tree.root.findAll(
+        (node) => typeof node.type === 'string' && node.props.className === className
+      )[0]?.props['data-dress'];
+    try {
+      await joinMatch(world);
+      world.room.changeState(readyRoom(MatchPhase.Lobby));
+      await world.settle();
+      assert.equal(dress('lobby'), 'port', 'the room is nobody’s');
+      // Its own Menu key, the console's being behind it.
+      const menu = world.tree.root.findAll(
+        (node) => node.type === 'button' && node.props.children === 'Menu'
+      );
+      assert.equal(menu.length, 1, 'one Menu key in the ready room');
+      await act(async () => (menu[0]!.props as { onClick(): void }).onClick());
+      await world.settle();
+      assert.ok(shows(world.tree, 'Holding station'), 'it opens the esc menu');
+      assert.equal(dress('esc-menu'), 'port');
+
+      world.room.changeState(readyRoom(MatchPhase.Playing));
+      await world.settle();
+      assert.equal(dress('esc-menu'), 'bronze', 'the Consortium’s, once the match is under way');
+      assert.equal(dress('game-under'), 'bronze', 'as the console round it is');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('draws the menu with the join it waited for, and never under the notice (§9.5)', async () => {
+    // React draws a key press ahead of a message still waiting its turn. Escape
+    // on the heels of the join was let in by a status the page had yet to draw,
+    // and "Listening…" stood over the open menu until it did.
+    const world = await mount({ hang: true, concurrent: true });
+    const drawnFirst = (then: () => void): void =>
+      (world.tree as unknown as { unstable_flushSync(then: () => void): void }).unstable_flushSync(
+        then
+      );
+    try {
+      await act(async () => {
+        world.net.answerHung();
+        for (let turn = 0; turn < 10; turn++) await Promise.resolve();
+        drawnFirst(() => dispatchWindow('keydown', { code: 'Escape' }));
+        const { notice, menu, inert } = standing(world);
+        assert.ok(notice, 'the premise: the join is in, and the page has not drawn it');
+        assert.equal(menu, false, 'the notice has no menu under it');
+        assert.equal(inert, false, 'and nothing is held for one');
+      });
+      await world.settle();
+      const { notice, menu, inert } = standing(world);
+      assert.ok(menu, 'the press was heard, and the menu comes up with the join');
+      assert.equal(notice, false, 'in place of the notice');
+      assert.ok(inert);
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('closes the menu as a result comes up, however late that is (§9.5)', async () => {
+    // An outcome is seen the moment it exists. On a seat resumed into a match
+    // that is over it waits for the HUD (§2), and the menu is the way out of
+    // that wait: one opened there stood over the result and held it inert.
+    const seated = (phase: MatchPhase) => (world: Mounted) => {
+      seatIn(world);
+      stateIn(phase)(world);
+    };
+    for (const { what, props, verdict, end } of ENDINGS) {
+      for (const [when, before, last] of [
+        ['live', seated(MatchPhase.Playing), end],
+        ['resumed when it was over', end, seatIn],
+        // Its card comes with the second of two messages.
+        ...('missionId' in props
+          ? [['whose state says so first', seated(MatchPhase.Ended), end] as const]
+          : []),
+      ] as const) {
+        const world = await mount({ props });
+        try {
+          before(world);
+          await world.settle();
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+          assert.ok(shows(world.tree, 'Holding station'), 'the premise: the menu is up');
+          assert.equal(shows(world.tree, verdict), false, 'and there is no result yet');
+          last(world);
+          await world.settle();
+          assert.ok(shows(world.tree, verdict), `the result of ${what} ${when}`);
+          assert.equal(shows(world.tree, 'Holding station'), false, 'with no menu over it');
+          assert.equal(world.hosts.get('game-under')?.inert, false, 'and buttons that answer');
+          // Opened over the result it is the player's own, and it stays while the
+          // room goes on talking: another commander asks for a rematch there.
+          dispatchWindow('keydown', { code: 'Escape' });
+          await world.settle();
+          world.room.seat('seat-2', { name: 'Korrin', slot: 1, ready: true });
+          await world.settle();
+          assert.ok(shows(world.tree, 'Holding station'), `the menu, over ${what} ${when}`);
+        } finally {
+          await world.unmount();
+        }
+      }
+    }
+  });
+
+  it('puts one thing in front of the player, whatever order a match comes in (§2, §9.5)', async () => {
+    // The seat, the match's state, the HUD's first frame and a press of Escape
+    // come in no fixed order: a tab nobody looks at draws no frame, and a
+    // resumed seat can hear the ending before it has a navy. Every fault here
+    // was one order nobody had tried, and none of them raised an error.
+    const kinds = [
+      ...ENDINGS.map(({ what, props, end }) => ({
+        what: `${what} already over`,
+        props,
+        state: end,
+      })),
+      { what: 'a match under way', props: {}, state: stateIn(MatchPhase.Playing) },
+      { what: 'a ready room', props: {}, state: stateIn(MatchPhase.Lobby) },
+    ];
+    for (const { what, props, state } of kinds) {
+      for (const order of orders(['seat', 'state', 'frame', 'escape'] as const)) {
+        const world = await mount({ hidden: true, props });
+        try {
+          let drawing = false;
+          let was = standing(world);
+          for (const [i, step] of order.entries()) {
+            await act(async () => {
+              if (step === 'seat') seatIn(world);
+              if (step === 'state') state(world);
+              if (step === 'escape') dispatchWindow('keydown', { code: 'Escape' });
+              if (step === 'frame') drawing = true;
+              await Promise.resolve();
+              if (!drawing) return;
+              pumpAnimationFrames();
+              world.app.frame();
+            });
+            const now = standing(world);
+            const { notice, menu, room, hud, panels, result, inert } = now;
+            const after = `${what}: ${order.slice(0, i + 1).join(', ')}`;
+            assert.ok(notice || menu || room || hud, `bare water. ${after}`);
+            assert.ok(
+              !(notice && (menu || room || hud || panels || result)),
+              `something under a notice. ${after}`
+            );
+            assert.ok(hud || !(panels || result), `a panel or a result before its HUD. ${after}`);
+            assert.ok(
+              !(menu && result && !was.result),
+              `a result came up under the menu. ${after}`
+            );
+            assert.equal(inert, menu, `inert while the menu is up, and only then. ${after}`);
+            was = now;
+          }
+          // All of them in, and the wait is over.
+          assert.equal(was.notice, false, `${what}: ${order.join(', ')}`);
+          assert.equal(was.hud, what !== 'a ready room');
+          assert.equal(was.result, what.endsWith('already over'));
+        } finally {
+          await world.unmount();
+        }
+      }
+    }
+  });
+
+  it('writes a match’s verdict on the canvas, and leaves a mission’s to its card (§12.5)', async () => {
+    // A mission's card lists the objectives, so it stands as high as that line
+    // and ran through its letters. A match's stands clear below it. Every word
+    // is looked for: a mission has no winner, so one that did write the match's
+    // line would write that it was lost.
+    for (const [ending, written] of [
+      [ENDINGS[0]!, ['VICTORY']],
+      [ENDINGS[1]!, []],
+    ] as const) {
+      const world = await mount({ props: ending.props });
+      try {
+        await joinMatch(world);
+        world.room.changeState(readyRoom(MatchPhase.Playing));
+        await world.settle();
+        // The other half of a match's ending, which no mission sends.
+        if (ending === ENDINGS[0]) world.room.emit(SERVER_MSG.gameOver, { winnerSlot: 0 });
+        ending.end(world);
+        await world.settle();
+        assert.ok(shows(world.tree, ending.verdict), `the premise: the result of ${ending.what}`);
+        assert.deepEqual(
+          ['VICTORY', 'DEFEAT', 'COMPLETE'].filter(
+            (word) => textSaying(world.app.stage, word) !== null
+          ),
+          written,
+          `the canvas on the end of ${ending.what}`
+        );
+      } finally {
+        await world.unmount();
+      }
     }
   });
 

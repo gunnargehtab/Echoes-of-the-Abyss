@@ -1,0 +1,82 @@
+diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
+index 56fc521ee..08aa8e53b 100644
+--- a/packages/backend/src/sim/match.ts
++++ b/packages/backend/src/sim/match.ts
+@@ -103,6 +103,7 @@ import {
+   ResourceNode,
+   Seeder,
+   SilentRunning,
++  Spared,
+   Structure,
+   UnderConstruction,
+   Unit,
+@@ -1264,9 +1265,68 @@ export class Match {
+       prebuilt: true,
+     });
+ 
++    // STAGED for #2319's counts, never merged. STAGE puts the first seat's whole force in the water:
++    //   fleet  one of every hull its navy can build and the craft its carrier flies, then Harvesters
++    //          up to the forty berths, beside the two yards every match opens with
++    //   base   the same beside a dozen structures of all eight kinds, #1027's sample of a base
++    //   met    the same with the Knights' whole roster among them, or FOE's by its number. They are
++    //          spared: no gun volunteers on either side, so their tracks stay in the frame
++    const staged = slot === 0 ? process.env.STAGE : '';
++    if (staged) {
++      const buildable = (navy: Faction) =>
++        Object.values(UnitKind).filter(
++          (kind): kind is UnitKind => typeof kind === 'number' && unitAvailableTo(kind, navy)
++        );
++      const berth = (i: number, off: number) => ({
++        x: baseX + ((i % 8) - 3) * 170 + off,
++        y: baseY + 800 + Math.floor(i / 8) * 170 + off,
++        depth: 380,
++      });
++      if (staged === 'met') {
++        const foe = Number(process.env.FOE ?? Faction.Hadron) as Faction;
++        buildable(foe).forEach((kind, i) => {
++          const eid = spawnUnit(this.world, { kind, slot: 1, faction: foe, ...berth(i, 85) });
++          addComponent(this.world, Spared, eid);
++        });
++      }
++      const fleet = buildable(faction);
++      let berths = fleet.reduce((sum, kind) => sum + statsFor(kind).berths, 0);
++      // The last berth is the Harvester's that every match opens with, below.
++      for (; berths < BERTHS.CEILING - 1; berths++) fleet.push(UnitKind.Harvester);
++      fleet.forEach((kind, i) => spawnUnit(this.world, { kind, slot, faction, ...berth(i, 0) }));
++      const yard = (kind: StructureKind, dx: number, dy: number) =>
++        spawnStructure(this.world, {
++          kind,
++          slot,
++          faction,
++          x: baseX + dx,
++          y: baseY + dy,
++          prebuilt: true,
++        });
++      const own = Object.values(StructureKind).filter(
++        (kind): kind is StructureKind =>
++          typeof kind === 'number' && structureStatsFor(kind).faction === faction
++      );
++      // South of the fleet, clear of the vents: an eruption takes what stands on one.
++      const base = [
++        StructureKind.Slipway,
++        StructureKind.Refinery,
++        StructureKind.VentTap,
++        StructureKind.SentinelTurret,
++        ...own,
++        StructureKind.Foundry,
++        StructureKind.Refinery,
++        StructureKind.VentTap,
++        StructureKind.Refinery,
++      ];
++      if (staged !== 'fleet') {
++        base.forEach((kind, i) => yard(kind, -260 + (i % 3) * 520, 2100 + Math.floor(i / 3) * 480));
++        yard(StructureKind.BioReactor, -150, 560);
++      }
++    }
+     // The navy's own kit, centred on the perpendicular whatever its length,
+     // so a navy that opens with four hulls one day spreads them the same way.
+-    const escort = OPENING_ESCORT[faction];
++    const escort = staged ? [] : OPENING_ESCORT[faction];
+     escort.forEach((kind, i) => {
+       const along = (i - (escort.length - 1) / 2) * 180;
+       spawnUnit(this.world, {

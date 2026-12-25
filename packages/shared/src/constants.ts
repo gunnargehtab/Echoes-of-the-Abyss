@@ -300,6 +300,32 @@ export const FREE_WATER_OPENING = {
 } as const;
 
 /**
+ * The Low graphics quality's counted budgets (docs/graphics-standards.md gate
+ * 6, "Low: the counted budgets"). Presentation only; never read by the
+ * simulation. The probe reports the frame's two beside each reading, and High
+ * is bounded by a frame time instead, `HIGH_GRAPHICS.FRAME_GPU_MS`.
+ *
+ * SPEC, every one: a gate's number, so the owner's call, and the doc first.
+ */
+export const LOW_GRAPHICS = {
+  /**
+   * SPEC — "A mixed fleet": the most draw calls a frame makes, every pass
+   * summed. It was 150, read on forty hulls of one kind, until #2319.
+   */
+  FRAME_CALLS: 300,
+  /** SPEC — "The berth ceiling": the most triangles a frame draws (#1027). */
+  FRAME_TRIANGLES: 400_000,
+  /**
+   * SPEC — "A mixed fleet": what one navy's own models may ask of
+   * `FRAME_CALLS`, a call a finish: every hull it can have, the craft its
+   * carrier flies and its eight kinds of structure (the frontend's
+   * lowBudget.test.mjs). It holds a look and not a frame: nothing caps what
+   * the enemy's models ask.
+   */
+  NAVY_CALLS: 160,
+} as const;
+
+/**
  * The High graphics quality: the lit world layer (docs/art-direction.md, "Two
  * layers, two laws"; docs/graphics-standards.md gate 6, "Two graphics
  * qualities"). Presentation only; never read by the simulation.
@@ -1109,6 +1135,18 @@ export const WORLD = {
 } as const;
 
 /**
+ * TUNABLE — what a yard's claddings are drawn at, as a multiple of what its navy's ships are
+ * drawn at in the same finishes, and 1 for a navy with no entry (#2258;
+ * docs/asset-prompts-3d.md, "The yards in their ships' finish"). In its ships' paint alone the
+ * Directorate's opening base stood less over the ground at Survey than the two navies' the owner
+ * had accepted. They picked a quarter on 25 December 2026, on software frames, and accept it on
+ * GPU frames. Presentation only.
+ */
+export const YARD_LIFT: Readonly<Partial<Record<Faction, number>>> = {
+  [Faction.Directorate]: 1.25,
+};
+
+/**
  * SPEC — docs/art-direction.md "UV layout and trim sheets — SPEC" (#1107).
  * A navy's sheet is filtered at four taps, Sorrowgate's number, so a deck
  * seen from the low camera keeps its plates. Presentation only.
@@ -1509,13 +1547,12 @@ export const MAX_PATH_PROPAGATION_FACTOR =
  * the thermocline pair factor — a fourth term in the arithmetic the game
  * already has, not a second kind of it.
  *
- * **WAKE is derived, not chosen.** docs/audio-direction.md already placed
- * Knight emissions off-axis at *up to −20 dB*, and that document's second law
- * is that the mix may never sound more certain than the server is. 0.10 is
- * −20 dB, so the instruction the audio doc was already carrying becomes a
- * rendering of this model rather than a decoration on top of one. Rounding it
- * to 0.1-something friendlier would make the loudest channel in the game a
- * liar. FLANK is then the level the mix owed a name to and never had: −9.1 dB.
+ * **WAKE is derived, not chosen.** docs/audio-direction.md once placed Knight
+ * emissions off-axis at *up to −20 dB*, and 0.10 is that figure as a factor.
+ * FLANK is the level between, −9.1 dB, which nothing had named. The decibels
+ * are arithmetic on the model and nothing the mix renders: a contact carries
+ * its tier and never its loudness, so the cone is heard as the tier it earns
+ * (docs/audio-direction.md §8, #2238).
  *
  * **The compass average is 0.45** — one quarter at 1.00, two at 0.35, one at
  * 0.10 — which is §8's balance clause. A Knight is an ordinary hull with its

@@ -363,7 +363,7 @@ test('a Directorate part pressed by its node settles on the odd lattice; a hand 
   assert.ok(naive.some((r) => !keeps(directorate, r)), 'the unsettled tergite is named');
   // Sections: four keeps on a dspike and refuses on a ridge; six is refused anywhere.
   const root = new THREE.Group();
-  const mat = ink.chitinRed();
+  const mat = ink.shellViolet();
   const dart = (name, facets) => ({ name, radii: [0.02, 0.3], length: 2, facets, ...drawn([0, 0, 0]) });
   spikes(root, mat, { spikes: [dart('dspike_p0', 4), dart('antenna_p', 5)] });
   assert.equal(root.children.length, 2);

@@ -35,7 +35,8 @@
  * A navy's `SURFACE` may name `edges` too: the edge a material wears along its
  * own creases, ground bright (#2255) or worn to the metal (#2296;
  * packages/frontend/src/game/groundEdge.ts), which is a few numbers and no image.
- * They are written to the same module.
+ * They are written to the same module. So are its `yards`: a model that lays both
+ * larger than a ship does, by its file's name, and how many times (#2258).
  */
 import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -126,6 +127,9 @@ export async function renderSource(rows) {
     );
     return lines.length ? [[navy, lines]] : [];
   });
+  const yards = [...(await navySurfaces()).values()].flatMap((surface) =>
+    Object.entries(surface.yards ?? {}).map(([slug, times]) => `'${slug}': ${times}`)
+  );
   const byNavy = (entries) =>
     entries.map(([navy, lines]) => `  ${navy}: {\n    ${lines.join(',\n    ')},\n  },`).join('\n');
   const src = `/**
@@ -195,6 +199,15 @@ export interface NavyEdge {
 /** Each navy's edges, by the material's own name. */
 export const NAVY_EDGES: Readonly<Record<string, Readonly<Record<string, NavyEdge>>>> = {
 ${byNavy(edged)}
+};
+
+/**
+ * How many times a ship's size a model lays its navy's surface and edges, by its
+ * file's name without the extension (#2258). A model it leaves out lays them at
+ * a ship's size.
+ */
+export const NAVY_YARD_SIZES: Readonly<Record<string, number>> = {
+  ${yards.join(',\n  ')},
 };
 `;
   const options = (await prettier.resolveConfig(SURFACE_FILE)) ?? {};

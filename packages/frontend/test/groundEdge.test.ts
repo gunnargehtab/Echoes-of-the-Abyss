@@ -4,10 +4,9 @@
  * convex crease of the finish over 25 degrees, whole, and along no other
  * side, a 5 cm step included; a fragment knows how far it stands from its nearest
  * edge in metres; it is no lamp and no colour, so the Knights' multiplies the material's own ink
- * and the Consortium's is the grey under its finish; and it is High's alone, on the Knights' hulls
- * and not on their structures, and on both of the Consortium's, but on none of its fittings. The
- * runner draws nothing, so what is held is the geometry and who wears it. A frame through
- * run-game holds the program.
+ * and the Consortium's is the grey under its finish; and it is High's alone, on both navies' hulls
+ * and yards (#2258), but on none of the Consortium's fittings. The runner draws nothing, so what is
+ * held is the geometry and who wears it. A frame through run-game holds the program.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +39,7 @@ import {
   installGroundEdge,
   patchGroundEdge,
 } from '../src/game/groundEdge.ts';
-import { navyEdge } from '../src/game/navySurfaces.ts';
+import { navyEdge, navySurface } from '../src/game/navySurfaces.ts';
 import { NAVY_EDGES, type NavyEdge } from '../src/game/navySurfaces.generated.ts';
 
 const RULE = { halfM: 0.18, lift: 1.7, deg: 25 };
@@ -228,7 +227,7 @@ describe('where a ground edge runs', () => {
 });
 
 describe('who wears an edge', () => {
-  it("is the Knights' three hull finishes, ground, and the Consortium's three plates, worn", () => {
+  it("is three of the Knights' finishes, ground, and the Consortium's three plates, worn", () => {
     assert.deepEqual(Object.keys(NAVY_EDGES).sort(), ['bathyarch', 'hadron']);
     assert.deepEqual(Object.keys(NAVY_EDGES.hadron!).sort(), [
       'satin_alloy',
@@ -245,7 +244,7 @@ describe('who wears an edge', () => {
     for (const { lift, worn } of Object.values(NAVY_EDGES.bathyarch!))
       assert.ok(worn !== undefined && lift === undefined);
     assert.equal(navyEdge('hadron', 'satin_alloy'), NAVY_EDGES.hadron!.satin_alloy);
-    assert.equal(navyEdge('hadron', 'pale_alloy'), null);
+    assert.equal(navyEdge('hadron', 'satin_indigo'), null);
     assert.equal(navyEdge('pelagia', 'chitin_hull'), null);
   });
 
@@ -273,11 +272,37 @@ describe('who wears an edge', () => {
     assert.ok(high.some((mesh) => (mesh.material as MeshStandardMaterial).emissive.getHex() !== 0));
   });
 
-  it("is none of the Knights' structures, which keep the finish they had", async () => {
+  it("is a Knights yard's too, three and a third times as wide on the opening base (#2258)", async () => {
     // The Bastion's file carries a baked occlusion map, which nothing here can decode.
-    const yard = { structure: StructureKind.Foundry, faction: Faction.Hadron };
-    for (const mesh of await template(yard, true))
-      assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
+    for (const [structure, size] of [
+      [StructureKind.Foundry, 10 / 3],
+      [StructureKind.Refinery, 1],
+    ] as const) {
+      const key = { structure, faction: Faction.Hadron };
+      const [low, high] = [await template(key, false), await template(key, true)];
+      assert.deepEqual(high.map(named), low.map(named), 'an edge split a material into two draws');
+      for (const mesh of low)
+        assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), false, named(mesh));
+      for (const mesh of high) {
+        const name = named(mesh);
+        const edge = NAVY_EDGES.hadron![name];
+        assert.equal(mesh.geometry.hasAttribute(GROUND_EDGE_ATTRIBUTE), edge !== undefined, name);
+        if (edge === undefined) continue;
+        const shader = {
+          uniforms: {} as Record<string, { value: number[] }>,
+          vertexShader: ShaderLib.physical.vertexShader,
+          fragmentShader: ShaderLib.physical.fragmentShader,
+        };
+        (mesh.material as MeshStandardMaterial).onBeforeCompile(shader as never, null as never);
+        const [halfM, lift] = shader.uniforms.uGroundEdge!.value;
+        assert.ok(Math.abs(halfM! - edge.halfM * size) < 1e-9, `${slugFor(key)} ${name}: ${halfM}`);
+        assert.equal(lift, edge.lift, 'a wider line came out brighter');
+        // The plates go with the line: one tile over as many times the metres.
+        const [tiles] = shader.uniforms.uNavyScale?.value ?? [];
+        const { tileM } = navySurface('hadron', name) ? navySurface('hadron', name)!.scale : {};
+        assert.ok(tileM === undefined || Math.abs(tiles! - 1 / (tileM * size)) < 1e-9, name);
+      }
+    }
   });
 
   it("is every plate of the Consortium's, hull or yard, at High and at no other quality", async () => {

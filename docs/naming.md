@@ -87,9 +87,11 @@ Concentric bands on a 240 × 184 construction grid, throat at 120,162:
 
 The shell transcribes this section: the mark is
 `packages/frontend/src/menu/MouthMark.tsx`, the lockup is the title screen's
-masthead, and the favicon is the mark-alone reduction. The title screen's
-void — and only the title screen's — carries a faint violet rise from the
-bottom edge: the Mouth is below. When this section and that code disagree,
+masthead, and the favicon is the mark-alone reduction. The lockup stands in a
+void of its own, cut in the fall behind it
+([ui-ux.md](ui-ux.md) §14, "The listening room"), so the mark keeps to the blacks.
+That void — and only that one — carries a faint violet rise from its
+foot: the Mouth is below. When this section and that code disagree,
 one of them is wrong — say which one you are changing and why.
 
 ### Considered and set aside

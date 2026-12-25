@@ -82,14 +82,40 @@ export interface HaloSplat {
 }
 
 /**
+ * Where an opaque lamp's mesh stands in three's draw order (`renderOrder`):
+ * after everything else opaque on the canvas, which stands at 0 or under.
+ * Left to itself three draws opaque meshes a material at a time, so a lamp
+ * could mark the samples that a plate, another hull or a rock then covered,
+ * and the composite left a dark hole in the glow over it (#2321). Drawn last,
+ * a hidden lamp fails the depth test and marks nothing.
+ */
+export const LAMP_ORDER = 1;
+
+/**
  * Mark a lamp material's samples in the canvas stencil while it draws, or stop:
  * the composite skips every marked sample, so a lamp reads the same with the
- * halo on or off (SPEC, Composite). It costs no draw of its own.
+ * halo on or off (SPEC, Composite). It costs no draw of its own. What draws an
+ * opaque lamp draws it at `LAMP_ORDER`.
  */
 export function markLamp(material: Material, mark: boolean): void {
-  if (material.stencilWrite === mark) return;
-  material.stencilWrite = mark;
-  material.stencilRef = 1;
+  writeStencil(material, mark, 1);
+}
+
+/**
+ * Have a material take back the marks it draws over, or stop: for what hides a
+ * lamp and still draws after it, because it blends. Two things do: a closed
+ * passage roof at Low, and the flat sprite an entity wears without its model
+ * (PerspectiveView `openRoofs` and `syncEntity`).
+ */
+export function coverLamps(material: Material, cover: boolean): void {
+  writeStencil(material, cover, 0);
+}
+
+/** Write `ref` on every sample a material passes the depth test at: 1 is a lamp's, 0 none's. */
+function writeStencil(material: Material, on: boolean, ref: number): void {
+  if (material.stencilWrite === on) return;
+  material.stencilWrite = on;
+  material.stencilRef = ref;
   material.stencilFunc = AlwaysStencilFunc;
   material.stencilZPass = ReplaceStencilOp;
 }

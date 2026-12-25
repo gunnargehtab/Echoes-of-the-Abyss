@@ -27,6 +27,7 @@ import {
 import { FACTION_PALETTE } from '../game/palette.ts';
 import { FactionGlyph } from './FactionGlyph.tsx';
 import { orderWords } from '../game/objectiveWords.ts';
+import { MenuPanel } from './MenuPanel.tsx';
 
 export interface BriefingScreenProps {
   missionId: string;
@@ -81,7 +82,7 @@ export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: Bri
   if (mission === undefined) {
     return (
       <div className="menu-screen" role="dialog" aria-label="Briefing">
-        <div className="menu-panel">
+        <MenuPanel>
           <header className="menu-head">
             <h2>No such mission</h2>
             <p className="menu-subtitle">No mission answers to “{missionId}”.</p>
@@ -91,7 +92,7 @@ export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: Bri
               Back
             </button>
           </footer>
-        </div>
+        </MenuPanel>
       </div>
     );
   }
@@ -111,7 +112,7 @@ export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: Bri
 
   return (
     <div className="menu-screen" role="dialog" aria-label="Briefing">
-      <div className="menu-panel">
+      <MenuPanel>
         <header className="menu-head">
           <h2>{mission.name}</h2>
           <p className="menu-subtitle">{mission.premise}</p>
@@ -191,7 +192,7 @@ export function BriefingScreen({ missionId, seenScenes, onDescend, onBack }: Bri
             Back
           </button>
         </footer>
-      </div>
+      </MenuPanel>
     </div>
   );
 }

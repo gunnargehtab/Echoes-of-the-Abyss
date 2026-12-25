@@ -30,7 +30,13 @@ import {
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import type { NavySurface } from './navySurface.ts';
-import { NAVY_EDGES, NAVY_SURFACE_SCALES, type NavyEdge } from './navySurfaces.generated.ts';
+import {
+  NAVY_EDGES,
+  NAVY_SURFACE_SCALES,
+  NAVY_YARD_SIZES,
+  type NavyEdge,
+  type NavySurfaceScale,
+} from './navySurfaces.generated.ts';
 
 /** Every surface the build carries, by its file name without the extension. */
 const SURFACE_URLS = import.meta.glob<string>('../assets/surface/*.png', {
@@ -71,12 +77,31 @@ function load(url: string, name: string): Texture {
   return texture;
 }
 
-/** The surface a navy's material wears by its name, or null when none is drawn. */
-export function navySurface(navy: string, material: string): NavySurface | null {
+/**
+ * How many times a ship's size a model lays its navy's surface and edges: 1,
+ * but on a yard its navy names. `slug` is the model's file without `.glb`.
+ */
+export function navyYardSize(slug: string): number {
+  return NAVY_YARD_SIZES[slug] ?? 1;
+}
+
+/**
+ * The surface a navy's material wears by its name, or null when none is drawn.
+ * `size` lays it larger than a ship does (`navyYardSize`): the same image over
+ * more metres, so its slopes and its look are a ship's and it is no second
+ * texture (#2258).
+ */
+export function navySurface(navy: string, material: string, size = 1): NavySurface | null {
   const scale = NAVY_SURFACE_SCALES[navy]?.[material];
   if (scale === undefined) return null;
   // Two finishes may share one image, and then they share one texture (#2248).
-  const name = `${navy}-${scale.image ?? material}`;
+  const drawn = drawnSurface(`${navy}-${scale.image ?? material}`, scale);
+  if (drawn === null || size === 1) return drawn;
+  return { ...drawn, scale: { ...drawn.scale, tileM: drawn.scale.tileM * size } };
+}
+
+/** An image and its scale at a ship's size, loaded once. */
+function drawnSurface(name: string, scale: NavySurfaceScale): NavySurface | null {
   const cached = surfaces.get(name);
   if (cached !== undefined) return cached;
   const url = SURFACE_BY_NAME.get(name);
@@ -93,9 +118,14 @@ export function navySurface(navy: string, material: string): NavySurface | null 
   return surface;
 }
 
-/** The ground edge a navy's material wears by its name, or null when it has none (#2255). */
-export function navyEdge(navy: string, material: string): NavyEdge | null {
-  return NAVY_EDGES[navy]?.[material] ?? null;
+/**
+ * The ground edge a navy's material wears by its name, or null when it has none
+ * (#2255). `size` lays its line wider, as it lays the surface larger (#2258).
+ */
+export function navyEdge(navy: string, material: string, size = 1): NavyEdge | null {
+  const edge = NAVY_EDGES[navy]?.[material];
+  if (edge === undefined) return null;
+  return size === 1 ? edge : { ...edge, halfM: edge.halfM * size };
 }
 
 /** Which surfaces the build carries, for a test that asks. */

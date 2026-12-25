@@ -1,9 +1,14 @@
 /**
- * The title screen's hydrophone panel — docs/ui-ux.md §14, "The listening room".
+ * The port's hydrophone — docs/ui-ux.md §14, "The listening room".
  *
- * The one canvas in the shell, and the one moving thing in it. Everything here
- * is decoration: the panel is `aria-hidden`, holds no focusable element, and
- * says nothing the readable list under the entries does not. §11 makes
+ * The port's one canvas but for the board's world, and the one moving thing in
+ * it: the fall runs behind every screen the world does not, so a menu's glass
+ * has something to bend. The shell keeps one mounted across them, so a door
+ * opens onto the same room. On the title it is dressed as the instrument it
+ * is, with a bearing axis and a time gutter, and falls from under the strip.
+ *
+ * Everything here is decoration: it is `aria-hidden`, holds no focusable
+ * element, and says nothing the title's readable list does not. §11 makes
  * accessibility a correctness requirement, and an instrument that read "000 090
  * 180 270 359" aloud would be spending a player's attention on nothing.
  *
@@ -16,7 +21,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { createWaterfall, ROW_MS, type Waterfall } from './waterfall.ts';
 
 /** The bearing axis. Five marks is enough to say "this is a circle of water". */
-const BEARINGS = ['000', '090', '180', '270', '359'];
+const BEARINGS = [0, 90, 180, 270, 359];
 
 export interface HydrophoneProps {
   /**
@@ -33,6 +38,8 @@ export interface HydrophoneProps {
    * reduction is to stop the motion rather than to replace it (§14).
    */
   reducedMotion: boolean;
+  /** Dress it as the title's instrument, with its axis and its gutter. */
+  instrument?: boolean;
   /** The painter. Defaults to the real one; a test hands in a recorder. */
   create?: (canvas: HTMLCanvasElement) => Waterfall | null;
 }
@@ -61,7 +68,12 @@ function ticks(span: number): ReactNode {
   return out;
 }
 
-export function Hydrophone({ mark, reducedMotion, create = createWaterfall }: HydrophoneProps) {
+export function Hydrophone({
+  mark,
+  reducedMotion,
+  instrument = false,
+  create = createWaterfall,
+}: HydrophoneProps) {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const [span, setSpan] = useState(0);
 
@@ -88,26 +100,20 @@ export function Hydrophone({ mark, reducedMotion, create = createWaterfall }: Hy
   }, [create, mark, reducedMotion]);
 
   return (
-    <div className="title-fall" aria-hidden="true">
-      <div className="title-fall-head">
-        <span>
-          Channel 01 <b>hydrophone</b>
-        </span>
-        <span>Noise floor</span>
-      </div>
-      <div className="title-fall-axis">
-        {BEARINGS.map((bearing) => (
-          <span key={bearing}>{bearing}</span>
-        ))}
-      </div>
-      <div className="title-fall-body">
-        <canvas ref={canvas} className="title-fall-canvas" />
-        <div className="title-fall-time">{ticks(span)}</div>
-      </div>
-      <div className="title-fall-foot">
-        <span>Gain +6 dB</span>
-        <span>20 to 2k Hz</span>
-      </div>
+    <div className={instrument ? 'port-fall port-fall-instrument' : 'port-fall'} aria-hidden="true">
+      <canvas ref={canvas} className="port-fall-canvas" />
+      {instrument && (
+        <>
+          <div className="port-fall-time">{ticks(span)}</div>
+          <div className="port-fall-axis">
+            {BEARINGS.map((bearing) => (
+              <span key={bearing} style={{ left: `${((bearing / 360) * 100).toFixed(2)}%` }}>
+                {String(bearing).padStart(3, '0')}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

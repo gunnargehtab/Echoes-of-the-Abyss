@@ -14,6 +14,7 @@
 
 import type { LobbyPlayerView } from '@echoes/shared';
 import { FACTION_FULL_NAME } from './factions.ts';
+import { GlassBacking } from './GlassBacking.tsx';
 
 export interface MatchResultProps {
   winnerSlot: number;
@@ -41,6 +42,7 @@ export function MatchResult({
   return (
     <div className="result" role="dialog" aria-label="Match result">
       <div className="result-panel">
+        <GlassBacking dialog />
         <h2 className={won ? 'result-won' : 'result-lost'}>
           {winner === null ? 'Match ended' : won ? 'The water is yours' : 'Contact lost'}
         </h2>

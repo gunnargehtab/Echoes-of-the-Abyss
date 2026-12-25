@@ -649,7 +649,7 @@ model of record by the owner's decision on #840.
   side, never opposite; nothing else. Redrawn to the silhouette law in #2027, and in lapped
   plates in #2271.
 - **Offertory.** `bladeBody` on the Antiphon's section, 0.55 by 1.6. `spine` twice: the
-  fore ridge stands on the deck between the coamings, its inlay in `crystalSeamUnlit`, and
+  fore ridge stands on the deck between the coamings, its inlay in `satinSeam`, and
   the after ridge runs down the grip. `bowPrism`, with its mark moved onto the deck's nose.
   `wings` under the Lance's names as a crossguard at the deck's heel, `edge.mat` unlit.
   Then `finAndKeel` and a crystal `drive` with the stern mark. New: `cradleDeck`, the

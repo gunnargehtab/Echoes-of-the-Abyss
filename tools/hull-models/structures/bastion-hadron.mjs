@@ -270,18 +270,17 @@ const DRAWN = 20.9;
 // builders are handed the export's units and the rule is a chord in metres.
 const cut = hadron.cut(L / DRAWN, { press: PRESS });
 
-const alloy = hadron.ink.alloyWhite();
+const alloy = hadron.ink.satinAlloy();
 // The two strengths are the approved export's own floats (#639 review, N1).
 // The lit crystal is `resonance_crystal_dim`, the turret's fixture, since
 // #888: the approved export lit it under the cladding's name
 // `resonance_crystal`, over #2A1650 at metalness 0.1, and a name that is a
-// cladding on the hulls and a lamp here is two names. The emissive did not
-// move, so the strength is the file's. `shadow_indigo` is at the hulls'
-// metalness of 0.35 for the same reason; the export had the turret's 0.25.
+// cladding on one model and a lamp here is two names. The emissive did not
+// move, so the strength is the file's.
 const crystal = hadron.ink.resonanceCrystalDim(2.000036651280468);
 const glow = hadron.ink.crystalGlow(2.6000523589720967);
-const shadow = hadron.ink.shadowIndigo();
-const steel = hadron.ink.darkSteel();
+const shadow = hadron.ink.satinIndigo();
+const steel = hadron.ink.satinSteel();
 
 const root = new THREE.Group();
 root.name = 'bastion_hadron';
@@ -323,7 +322,9 @@ hadron.reinforceRibs(
 // plinth and its band, each the rule's twelve round: the equator band with
 // a vertex on each axis, as the dome has, and the plinth and the band on
 // its shoulder turned half a facet, a flat to each axis (`hadron.plinth`).
-hadron.ring(root, 'equator_band', steel, {
+// The plinth is alloy under two indigo bands (#2258; hadron.mjs `ink`); the
+// file had it in steel, with a steel band and an alloy one.
+hadron.ring(root, 'equator_band', shadow, {
   r: 5.94,
   t: 0.22,
   radial: 4,
@@ -331,8 +332,8 @@ hadron.ring(root, 'equator_band', steel, {
   cut,
 });
 const PLINTH = { r: 7.4, facets: cut.round(7.4), yaw: Math.PI / cut.round(7.4) };
-hadron.plinth(root, 'plinth', steel, { rTop: 6.7, h: 1.2, y: 0.6, ...PLINTH });
-hadron.ring(root, 'plinth_band', alloy, {
+hadron.plinth(root, 'plinth', alloy, { rTop: 6.7, h: 1.2, y: 0.6, ...PLINTH });
+hadron.ring(root, 'plinth_band', shadow, {
   r: 6.8,
   t: 0.15,
   at: [0, 1.25, 0],

@@ -43,6 +43,20 @@ import {
 import { MatchResult } from '../src/game/MatchResult.tsx';
 import { MissionResult } from '../src/game/MissionResult.tsx';
 
+/**
+ * The ink App.css sets a card's heading in, by the class its outcome gives it.
+ * Read off the sheet, since the class alone says nothing: the glass went on with
+ * two of the five classes kept and their inks gone (docs/ui-ux.md §12.5).
+ */
+function headingInk(view: Rendered): string | undefined {
+  const heading = ` h2.${String(view.root.findByType('h2').props.className)}`;
+  return parseCss(APP_CSS)
+    .filter((rule) => rule.selector.split(',').some((one) => one.trim().endsWith(heading)))
+    .flatMap((rule) => rule.declarations)
+    .filter(([property]) => property === 'color')
+    .at(-1)?.[1];
+}
+
 function seat(over: Partial<LobbyPlayerView> = {}): LobbyPlayerView {
   return {
     sessionId: 'seat-1',
@@ -110,6 +124,7 @@ describe('the match result: one fact, and no more than one', () => {
     const lost = await matchResult({ winnerSlot: 0, sessionId: 'seat-1' });
     try {
       assert.ok(lost.view.shows('Contact lost'));
+      assert.equal(headingInk(lost.view), '#ff6b5b', 'in red (docs/ui-ux.md §12.5)');
     } finally {
       await lost.view.unmount();
     }
@@ -117,6 +132,7 @@ describe('the match result: one fact, and no more than one', () => {
     const won = await matchResult({ winnerSlot: 1, sessionId: 'seat-1' });
     try {
       assert.ok(won.view.shows('The water is yours'));
+      assert.equal(headingInk(won.view), 'var(--glass-tells)', 'and in the ink that tells');
     } finally {
       await won.view.unmount();
     }
@@ -269,8 +285,8 @@ describe('the mission result: a partial run is a result', () => {
       assert.ok(view.shows('Partial result'));
       assert.equal(view.text().join(' ').includes('lost'), false);
       assert.equal(
-        String(view.root.findByType('h2').props.className),
-        'mission-result-partial',
+        headingInk(view),
+        'var(--glass-tells)',
         'the colour that tells, not the colour that warns'
       );
     } finally {
@@ -279,13 +295,14 @@ describe('the mission result: a partial run is a result', () => {
   });
 
   it('keeps the other two readings distinct from it', async () => {
-    for (const [outcome, heading] of [
-      [MissionOutcome.Complete, 'Mission complete'],
-      [MissionOutcome.Lost, 'Mission lost'],
+    for (const [outcome, heading, ink] of [
+      [MissionOutcome.Complete, 'Mission complete', 'var(--neon-teal)'],
+      [MissionOutcome.Lost, 'Mission lost', 'var(--neon-red)'],
     ] as const) {
       const { view } = await missionResult(payload({ outcome }));
       try {
         assert.ok(view.shows(heading));
+        assert.equal(headingInk(view), ink);
       } finally {
         await view.unmount();
       }

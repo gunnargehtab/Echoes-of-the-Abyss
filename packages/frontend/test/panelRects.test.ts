@@ -306,6 +306,38 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     }
   });
 
+  it("leaves a mission's result a place clear of it, wherever it is a panel", () => {
+    // docs/audio-direction.md §13: captions are the log, and the last of them is
+    // the line that decided the run. A dialog hides a panel it meets
+    // (docs/ui-ux.md §12.5), so the card may not meet this one.
+    const cardWidth = last('.mission-result-card', 'width', false);
+    const [, whole, share] = /^min\((\d+)px, (\d+)%\)$/.exec(cardWidth)!;
+    const pads = ['bronze', 'seaglass', 'slate', 'cyanotype'].map((dress) =>
+      Number.parseFloat(last(`[data-dress='${dress}']`, '--dress-band', false))
+    );
+    for (const pad of pads) {
+      for (const scale of [0.75, 1, 1.12, 1.3, 1.57]) {
+        for (const window of [901, 1024, 1280, 1366, 1440, 1536, 1920]) {
+          const at = `${window} px at ${scale}, padded by ${pad}`;
+          const box = { w: window, h: 1000, scale, pad };
+          const room = window - px(last('.mission-result', 'padding-right', false), box);
+          const card = Math.min(Number(whole), (Number(share) / 100) * room);
+          const right = (room + card) / 2;
+          const log = logBox(box).left;
+          assert.ok(
+            right <= log - 7.9,
+            `${at}: the card ends at ${right}, the log starts at ${log}`
+          );
+          assert.ok(card >= 380, `${at}: and the card keeps a measure to be read at, not ${card}`);
+          if (window >= 1440 && scale === 1)
+            assert.equal(right, (window + 610) / 2, `${at}: centred`);
+        }
+      }
+    }
+    // Where the log reaches across the window there is no side to stand clear on.
+    assert.equal(last('.mission-result', 'padding-right', true), '0');
+  });
+
   it('stays inside its share of the height, however large it is drawn', () => {
     // §2: at most 18% of the screen, padding and all, the border apart.
     for (const w of [900, 1280]) {

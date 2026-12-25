@@ -6,13 +6,13 @@
  * tube are drawn. `EchoRenderer` asks the active kit and never names a
  * material, so a dress is a kit and no edit to the HUD.
  *
- * Two kits: the plate VI card of the port, and the glass the four navies
- * share, drawn from each one's tokens. Three rules hold over both:
+ * Two kits: the plate VI card, for a HUD with no seat, and the glass the four
+ * navies share, drawn from each one's tokens. Three rules hold over both:
  *
  * - **Inside the box.** A recipe draws within the rect it is handed, so no
  *   dress costs more water than the Console's layout already spends.
  * - **No light.** Nothing here takes a halo except a toggled key and the plate
- *   VI bevel, which are information and the port's own recipe.
+ *   VI bevel, which are information and that card's own recipe.
  * - **Flat shapes only.** No gradients and no textures: the HUD's Graphics are
  *   rebuilt every frame, and a `FillGradient` would be a texture per frame per
  *   panel. The glass's gradients are the glass layer's, in the DOM, built once.

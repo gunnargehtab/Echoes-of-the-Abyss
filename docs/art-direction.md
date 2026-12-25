@@ -133,7 +133,7 @@ The picture is two layers, and each now has its own law.
 | The water is one blue, luminance only | [Reading the Water](#reading-the-water); [map-visuals.md](map-visuals.md) §5, rung 1, and §6 | Hue released, as the hue of the biome under it. Depth still darkens |
 | No light shafts, hue in the water, new full-screen pass or glow on terrain | [free-water-slice.md](free-water-slice.md) §9, "Water medium" | Released: shafts from the world's own lights, the water wearing its biome's hue, a full-screen pass and glow on terrain. Kept: no sun, no caustics, and no effect that rotates with the projection (gate 8) |
 | "No new neon, sunlight, cinematic blur or full-detail enemy fleet" | [visual-reboot.md](visual-reboot.md) §1 | A lit world is licensed. New neon, sunlight, blur over play and the enemy fleet stay refused |
-| 150 draw calls and 400,000 triangles a frame | Gate 6 | Replaced by a frame time |
+| A count of draw calls and triangles a frame | Gate 6 | Replaced by a frame time |
 
 Three options were written. **Refine inside the existing rules** was tried three times
 and refused each time. **Release the rules on both layers** would let glow stop meaning
@@ -693,7 +693,10 @@ by turns, swept a metre aft for each metre out. Each rises 2.2 cm a metre to a l
 after edge, and a brushed grain runs along the keel. The edge runs 18 cm either side of a
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
-The structures wear neither, and the finish under both moves Low as well
+The structures wear both since #2258, in development, and the Bastion and the Foundry lay them at three
+and a third times the size ([The yards in their ships'
+finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)). The finish under
+both moves Low as well
 ([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). A cut
 stone's table, `satin_table`, wears the crystal's edge, which draws a ring round it
 ([The Knights' cut](asset-prompts-3d.md#the-knights-cut--spec-2272)).
@@ -728,9 +731,11 @@ block that asks for "insectoid, segmented crustacean forms": four low ribs a til
 keel, the ground between two of them scored once down its middle, and a rank of pits either
 side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
 one of a rank a rib's pitch apart, no taller than the next, so a flank shows ribs at its
-axis as it does above and below it. One image serves both of the hulls' shells, `shell_violet` and
-`shell_black`, which are one skin in two colours. The structures wear none, and the finish it
-is worn with moves both qualities
+axis as it does above and below it. One image serves both of the navy's shells, `shell_violet` and
+`shell_black`, which are one skin in two colours. The structures wear it since #2258, in
+development, and the Bastion and the Foundry lay it at three and a third times the size ([The yards
+in their ships' finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
+The finish it is worn with moves both qualities
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
 *The Consortium's was accepted on 24 December 2026, on the named GPU's frames of the hulls and the
@@ -3080,9 +3085,16 @@ plating, its texture and the hull's outline stay visible under it, and no channe
 white. Lamp pixels take none of it: while the halo is on, every own lamp material marks the
 pixels it draws in the canvas's stencil, at no extra draw, and the composite skips them
 sample by sample under 4× MSAA. A lamp therefore reads byte-identically with the halo on or
-off, at any strength, and gate 3's lamp core is untouched. The canvas always asks for a
-stencil buffer for this, so the setting can turn the halo on and off mid-match, and nothing
-else draws into it.
+off, at any strength, and gate 3's lamp core is untouched. An opaque lamp draws after
+everything else opaque on the canvas, so one that a plate, another hull or a rock hides
+marks nothing, and what hides it takes the halo
+([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). Two things hide
+a lamp and blend, so they draw later still, and take back the marks they cover: a closed
+passage roof at Low, and the flat sprite a hull or a yard wears until its model loads, or
+where its navy has none. The sprite's soft rim takes marks too, so a lamp seen through it
+takes some of the halo. A roof turned to glass, and a sprite dimmed for silence or a building
+site, show the lamp and leave its mark. The canvas always asks for a stencil buffer for this,
+so the setting can turn the halo on and off mid-match, and nothing else draws into it.
 
 **Colour.** Each splat takes its site material's emissive colour, the faction glow ink after
 the palette recolour, normalised so its brightest channel is 1, so the hue holds in all four
@@ -3594,9 +3606,9 @@ side unrolls as its starboard twin turned over, its angle from the inboard line,
 keel unrolls from its crown, half a plate on, so the mirror takes each plate to itself at any
 count. The Consortium's and the Directorate's tables do
 not set it, and their layouts and files are byte for byte what they were. The table's
-`untagged` keeps the sheet off `resonance_crystal` and the lamp family's unlit finish
-`crystal_seam_unlit`, and off their satin twins on a hull since #2255:
-violet stone and a dark seam are not panelling, so both are laid out and left bare, and the
+`untagged` keeps the sheet off `satin_crystal`, a cut stone's `satin_table` and the lamp family's
+unlit finish `satin_seam`:
+violet stone and a dark seam are not panelling, so all three are laid out and left bare, and the
 lamps are never tagged. The Responsory is the first hull, the owner's choice: its 48 parts lay
 **584** faces flat and **572** unrolled — 856 on the one-strake band, 120 on two, 40 on four,
 140 on eight — split **138** vertices (140 since #1375) and tag two materials, `shadow_indigo` and `pale_alloy`
@@ -4437,10 +4449,10 @@ of every chrome colour in the frontend.
 
 ### Style
 
-- Transparent glass panels. In the port and the lobby a panel is plate VI's card. In a
-  match it is liquid glass tinted for its navy: a lens that magnifies the water behind it
-  and bends it across a clear rim, over a field frosted 0.6 to 1.5 px and veiled at 18 %
-  ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
+- Transparent glass panels. A panel is liquid glass, on the HUD and in every menu: a lens
+  that magnifies the water behind it and bends it across a clear rim, over a field frosted
+  0.6 to 1.5 px and veiled at 18 %. A match's is tinted for its navy, and the port's for
+  none ([style-neon-noir.md](style-neon-noir.md), "Navy dress").
 - Soft blue holographic overlays
 - Pressure gauge motifs
 - Sonar-inspired minimap

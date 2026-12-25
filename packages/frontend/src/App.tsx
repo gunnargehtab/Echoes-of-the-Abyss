@@ -18,11 +18,11 @@
  * the match screen fetches the rest as the player descends. The mix is the
  * one match system that stays in the shell, because the port's music rides
  * its bus (`useMenuAudio` says why). The fallback under the lazy screen is
- * the same "Listening…" glass the canvas itself shows until the room
- * answers, so the download and the join read as one wait, not two.
+ * the same "Listening…" glass the canvas itself shows until its HUD stands,
+ * so the download and the join read as one wait, not two.
  */
 
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import './App.css';
 import { useMenuAudio } from './audio/useMenuAudio.ts';
 import {
@@ -40,6 +40,7 @@ import { BrowseScreen } from './menu/BrowseScreen.tsx';
 import { SetupScreen } from './menu/SetupScreen.tsx';
 import { doorFor, type SetupMode } from './net/rooms.ts';
 import { ControlsScreen } from './menu/ControlsScreen.tsx';
+import { Hydrophone } from './menu/Hydrophone.tsx';
 import { SettingsScreen } from './menu/SettingsScreen.tsx';
 import { TitleScreen } from './menu/TitleScreen.tsx';
 import { TravelScreen } from './menu/TravelScreen.tsx';
@@ -59,6 +60,7 @@ import { storedMissionId } from './net/GameClient.ts';
 import { hasPlayed, seenScenes, witnessedConclusions } from './progression/store.ts';
 import { loadSettings, subscribeSettings } from './settings/store.ts';
 import { FREE_WATER_DUEL, FREE_WATER_DUEL_ROOM } from './game/freeWaterControls.ts';
+import { GlassBacking } from './game/GlassBacking.tsx';
 import { setActivePalette } from './game/palette.ts';
 
 /** The match's code: fetched by the lazy screen, and early by a travel (§7.6). */
@@ -236,6 +238,11 @@ function App() {
   // re-rendering so a screen already up takes the new ink.
   const [, setPalette] = useState(() => setActivePalette(loadSettings().palette).name);
   useEffect(() => subscribeSettings((next) => setPalette(setActivePalette(next.palette).name)), []);
+  /** Whether the fall behind the port's screens may move (§14, "The listening room"). */
+  const [reducedMotion, setReducedMotion] = useState(() => loadSettings().reducedMotion);
+  useEffect(() => subscribeSettings((next) => setReducedMotion(next.reducedMotion)), []);
+  /** Where the title's entries drop their mark on that fall. */
+  const mark = useRef<number | null>(null);
 
   /**
    * Fetch the match's code for a travel. A failure is said on the travel's
@@ -297,8 +304,18 @@ function App() {
           </Suspense>
         </WorldBoundary>
       )}
+      {!overWorld && screen.kind !== 'match' && (
+        // One instrument across every screen the world is not behind, so a door
+        // opens onto the same room.
+        <Hydrophone
+          mark={mark}
+          reducedMotion={reducedMotion}
+          instrument={screen.kind === 'title'}
+        />
+      )}
       {screen.kind === 'title' && (
         <TitleScreen
+          mark={mark}
           onResume={() => {
             // Which room the held seat is in, so Resume returns to the match
             // the player was actually playing. A token is only redeemed for
@@ -453,6 +470,7 @@ function App() {
                     screen.travelled === true ? 'game-overlay game-overlay-held' : 'game-overlay'
                   }
                 >
+                  <GlassBacking shade small />
                   <h2>Listening…</h2>
                 </div>
               </div>

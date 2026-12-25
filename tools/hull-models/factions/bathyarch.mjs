@@ -112,8 +112,7 @@ export const ink = {
   ironGrey: () => clad('iron_grey', hex('#8C8378'), 0.12, 0.86),
   oxideRust: () => clad('oxide_rust', hex('#3D2B1F'), 0.05, 0.92),
   hazardAmber: () => clad('hazard_amber', hex('#F2B233'), 0.12, 0.86),
-  // `oxide_rust`'s hex under a name of its own, as the Order's
-  // `alloy_white` is `pale_alloy`'s hex: the ground a structure stands on —
+  // `oxide_rust`'s hex under a name of its own: the ground a structure stands on —
   // the Bio-reactor's kelp holdfast mat, the Vent Tap's basalt chimney,
   // lobes and apron — which is kelp and rock and not plate, so the trim
   // sheet leaves it bare (`TRIM` `untagged`, #1107). The anchor feet, the
@@ -190,7 +189,7 @@ export const ink = {
    * could not see from above, clad rather than moved; #893 relit every one of
    * them where the chart can see it and named them in their blocks. The
    * Directorate's `biolight_unlit`, the Commune's `bio_vein_unlit` and the
-   * Order's `crystal_seam_unlit` are the same rule in the other three navies.
+   * Order's `satin_seam` are the same rule in the other three navies.
    * One name, one value (asset-prompts-3d.md Block 2b, rule 3); it recolours
    * to near-black under any flag.
    */
@@ -233,7 +232,7 @@ export const ink = {
  * `untagged` keeps the coats off `baffle_foam`, the Baffle Barge's acoustic vanes and pads
  * (`baffleFoam`), which are foam and not lapped, riveted plate, off `amber_lamp_unlit`, the lamp
  * family's base worn dark by a part the block lights in a later band (`amberLampUnlit`), as the
- * Order leaves `crystal_seam_unlit` bare and the Commune `bio_vein_unlit`, and off `ground_rust`,
+ * Order leaves `satin_seam` bare and the Commune `bio_vein_unlit`, and off `ground_rust`,
  * the Bio-reactor's kelp holdfast and the Vent Tap's basalt (`groundRust`): ground, kelp and
  * basalt are not plate, and under `oxide_rust`'s name they wore its rivets. All three are laid out
  * and left bare, and the lamps are never tagged. `name` is the file sheets.mjs draws

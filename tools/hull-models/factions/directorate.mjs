@@ -174,12 +174,20 @@ export const TRIM = {
 };
 
 /**
+ * How rough the glass of a lamp is, lit or dark (#2297, #2329). At 0.4 a flat lamp
+ * mirrored the rig's rim light, which stands 17 degrees up, so from low the
+ * silent Dredge showed two white panels, and a glow means loudness
+ * (docs/graphics-standards.md gate 3). What a lamp gives is all in its emissive,
+ * and this moves none of it.
+ */
+const GLASS = 0.9;
+
+/**
  * The Directorate's palette: one table, one factory a material *name*, so
  * that re-finishing the navy is one edit here (#888, Phase 6 of #540).
  *
- * The carapace section's values are the first Dredge's own materials — the
- * four tokens of docs/art-direction.md, and, where an approved model needed a
- * colour the docs do not name, that model's hex, exactly (kit.mjs `hex`).
+ * The values are the tokens of docs/art-direction.md, and, where an approved
+ * model needed a colour the docs do not name, that model's hex, exactly (kit.mjs `hex`).
  * Exactly, because the first transcription rounded each linear channel to two
  * decimals and trench black came out `[0, 0, 0.01]`: red and green zeroed,
  * blue doubled, a 3.4× drop in the luminance the bake ships (#630, F2).
@@ -190,12 +198,18 @@ export const TRIM = {
  * two greys on two models a player sees side by side. Until #888 this module
  * held a table per approved export — `structureInk`, `settlementInk`,
  * `scoutInk`, `submersibleInk`, `worksInk` — each copying its file's values
- * as a port must, which is how `weld_steel` came to be #27313B on the r184
- * structure passes against #3A3F4A here, and `biolight_crimson`'s base
+ * as a port must, which is how `biolight_crimson`'s base came to be
  * #2C0A12 on the turret and #3A0D16 on the settlement pass against #1A0810
  * here. The hull value is canonical (Block 2b, "One name, one value — held
  * since #888"), every name below carries it, and what a name replaced is
  * said at the name.
+ *
+ * The ships and the yards wear one set of claddings (`hullSkins`). The ships
+ * took them in #2248, and until #2258 the eight structures kept the ones they
+ * replaced: `chitin_violet` and `chitin_red`, the turret's darker red, the
+ * Cantor's two-sided violet, `trench_black` and `weld_steel`. Red set the
+ * level on seven of them, so a base drew its brightest plates twice as bright
+ * as its own fleet's shell.
  *
  * A lamp's strength is not part of its value: it is that model's resting
  * loudness, approved at intake against its SIG band and carried straight
@@ -204,63 +218,7 @@ export const TRIM = {
  * model's own; the default is the kit's 1, as the Treble's marks burn.
  */
 export const ink = {
-  // --- The carapace: the first Dredge's, which all eight structures wear.
-  // Nine hulls wore it too, until #2248 gave all fourteen a set of their own
-  // (`shellViolet` below).
-  chitinViolet: () => clad('chitin_violet', hex('#2D1B3D'), 0.1, 0.62),
-  /**
-   * The same violet for an *open patch*: the Cantor's three shell plates,
-   * windows of a sphere that the approved export drew two-sided, kept so
-   * here so that the approved render holds rather than deciding a finish
-   * in a port. Not because a single side would show holes: the plates
-   * span 30–49° from the zenith, so at the conn view's 55° pitch every
-   * plate face points at the camera, and a scratch bake with them
-   * single-sided gave byte-identical maps; the back face shows only at
-   * grazing angles below about 49° of pitch. Two-sided is part of a finish
-   * (`diff.mjs`, #646), so the patch takes a name of its own rather than
-   * making `chitin_violet` two-sided navy-wide — every other violet part in
-   * the navy is a closed orb, cone or frustum with no second face to show,
-   * and paying the culling on all of them for three plates on one
-   * structure is the wrong trade. The Cantor's export had turned the one
-   * material two-sided for its base tier and twenty-seven spines as well;
-   * #888 put those closed parts back on `chitin_violet`.
-   */
-  chitinVioletOpen: () => {
-    const m = clad('chitin_violet_open', hex('#2D1B3D'), 0.1, 0.62);
-    m.side = THREE.DoubleSide;
-    return m;
-  },
-  chitinRed: () => clad('chitin_red', hex('#7A1B2E'), 0.14, 0.52),
-  /**
-   * The Sentinel Turret's red. A turret is "nearly black — an ambush
-   * predator, navigation marks only until it fires" (docs/asset-prompts-3d.md,
-   * the Sentinel Turret block), and `chitin_red` at #7A1B2E is not that. A
-   * name of its own rather than a dimming factor on `chitinRed`, because the
-   * four navies dim differently — the Order dulls a metal, this navy darkens
-   * a body colour, the Consortium banks its one `amber_lamp` to 2.4 — and one
-   * factor would be overridden three times in four (factions/hadron.mjs
-   * makes the same argument). The approved turret's own value (#639).
-   */
-  chitinRedDark: () => clad('chitin_red_dark', hex('#4E1220'), 0.14, 0.55),
-  trenchBlack: () => clad('trench_black', hex('#0A0710'), 0.32, 0.42),
-  /**
-   * A structure's steel: a hull's is `dullSteel` since #2297. #3A3F4A, the
-   * hulls' value, on every model since #888. The r184 structure
-   * passes carried #27313B — the turret first (#639), then the Bastion, the
-   * Cantor, the Foundry and the Refinery copying it (#652) — the same finish
-   * a shade darker, which Block 2b ("One name, one value — held since #888")
-   * records and #888 brought onto the hull's. The turret's own value was the
-   * one material of its five that set its register: with `chitin_red_dark` at
-   * #4E1220 the steel is its brightest colour, so the whole turret sits a
-   * step lower in the conn view now than its export did — and that is the
-   * right step. With the navy's steel as its anchor the turret's shared names
-   * render within 2% of the same names everywhere else in the navy (violet
-   * 0.0987 against 0.0976, the crimson base 0.0753 against 0.0750), where
-   * before they rendered brighter than on every other model. Only its own
-   * `chitin_red_dark` drops (0.1352 → 0.1076), which is nearer its block's
-   * "nearly black".
-   */
-  weldSteel: () => clad('weld_steel', hex('#3A3F4A'), 0.38, 0.44),
+  // --- The lamps.
   /**
    * The photophore: the crimson token in `emissive` over a near-black base,
    * #1A0810, the hulls' value on every model since #888. The turret's base
@@ -292,7 +250,7 @@ export const ink = {
    * and no strength did: 2.6, 2.6, 2.4, 6 and 2.2, each file's own.
    */
   biolightCrimson: (intensity = 1) =>
-    lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), 0.4, intensity),
+    lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), GLASS, intensity),
   /**
    * The photophore family's *unlit* finish: `biolight_crimson`'s base, at the
    * hulls' value, with no emissive. A part the block lights only in a later
@@ -301,40 +259,39 @@ export const ink = {
    * are occupied" and are dark at rest. One name, one value (asset-prompts-3d.md
    * Block 2b, rule 3); it recolours to near-black under any flag.
    *
-   * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
-   * and one that is dark showed the rim light. At 0.4 the Lure's five fan ribs
-   * burned white from 20 degrees off abeam with the rest of the hull in satin
-   * (#2297).
+   * It is the lamps' own glass, and went dull before the lit ones did: at 0.4 the
+   * Lure's five fan ribs burned white from 20 degrees off abeam with the rest of
+   * the hull in satin (#2297).
    */
-  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, 0.9),
+  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, GLASS),
   gulletGlow: (intensity = 1) =>
-    lamp('gullet_glow', hex('#E0506A'), hex('#2A0C14'), 0.4, intensity),
+    lamp('gullet_glow', hex('#E0506A'), hex('#2A0C14'), GLASS, intensity),
   /**
    * The works' lights, one model each: `forge_light` is the Foundry's line
    * and launch glow, "the forge light across the bay and at its mouth",
    * "flooding from the bay when producing"; `floodlight_hot` the
    * Refinery's stack throats and, since #947, its lure lamps over the
    * belt, "floodlit working surfaces, visible machinery light" — one lamp
-   * colour on one base, polished to 0.3, each at its file's own strength
-   * (3.698 and 3.476). The approved files' own values (#652). The
-   * Refinery's maw wore it too until #907 made the maw an aperture on
+   * colour on one base, each at its file's own strength (3.698 and 3.476).
+   * The approved files' own values (#652), whose glass was polished to 0.3.
+   * The Refinery's maw wore it too until #907 made the maw an aperture on
    * `gullet_glow` (`crusherMaw`).
    */
   forgeLight: (intensity = 1) =>
-    lamp('forge_light', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
+    lamp('forge_light', hex('#E07A8C'), hex('#40141C'), GLASS, intensity),
   floodlightHot: (intensity = 1) =>
-    lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
+    lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), GLASS, intensity),
 
-  // --- The hulls' own (#2248), SPEC: Block 2b's "The Directorate's hull
+  // --- The claddings (#2248), SPEC: Block 2b's "The Directorate's hull
   // finish". A dark shell in two of the navy's tokens, and a pale edge outside them. The
   // three names took over from two finishes this navy wore side by side. Nine
-  // hulls were clad in `chitin_violet` and `chitin_red`, and the four shared
+  // hulls and the yards were clad in `chitin_violet` and `chitin_red`, and the four shared
   // kinds and the Submersible in names of an earlier pass (#649):
   // `bruise_violet`, `abyssal_red`, `trench_chitin`, `plate_violet`,
-  // `chitin_trench` and `edge_red`, the last a cladding that glowed. No hull
-  // wears any of those now, and the structures keep the carapace names above.
+  // `chitin_trench` and `edge_red`, the last a cladding that glowed. Nothing
+  // wears any of those now.
   /**
-   * Every second plate of a hull's shell, and what is grown broad beside it:
+   * Every second plate of a shell, and what is grown broad beside it:
    * bruise violet, in satin.
    *
    * At the 0.5 the shells had until #2297 a back seen from low and side-on
@@ -350,10 +307,9 @@ export const ink = {
    */
   shellBlack: () => clad('shell_black', hex('#0A0710'), 0.14, 0.74),
   /**
-   * What was fitted to a hull and not grown: the navy's steel, as dull as its
-   * shell (#2297). `weld_steel` at 0.44 is the structures' alone now, until they
-   * take the hulls' finish (#2258): one name is one value across a navy (Block
-   * 2b, rule 3), and the Dredge's hopper rim wore it as a white frame.
+   * What was fitted and not grown: the navy's steel, as dull as its shell
+   * (#2297). It was `weld_steel` at 0.44, which the Dredge's hopper rim wore as
+   * a white frame.
    */
   dullSteel: () => clad('dull_steel', hex('#3A3F4A'), 0.38, 0.74),
   /**
@@ -361,8 +317,9 @@ export const ink = {
    * with. It is also what darkens the shell. The recolour sets a model's level
    * by its brightest finish (rosterModels.ts `recolor`), so on a hull carrying
    * this one the two shells draw at 0.072 and 0.068 linear, where `chitin_red`
-   * set its own plates at 0.160 and the violet beside them at 0.098. So every
-   * hull carries it, or a hull without it would draw its shell twice as bright.
+   * set its own plates at 0.160 and the violet beside them at 0.098. A yard's
+   * draw a quarter over a hull's (`YARD_LIFT`). So every hull and every yard
+   * carries it, or one without it would draw its shell twice as bright.
    *
    * Matte, where the mock-up's was polished to 0.36. Some of these parts are flat
    * on top, the Acolyte's hydrophones and the Dredge's scoop lip among them, and
@@ -385,12 +342,17 @@ export const ink = {
    * cells wear it too, since a floor under the shell's ribs drew twice as
    * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
    * one more draw call for each Thurible, and no other hull carries it.
+   *
+   * Two yards wear it for what they stand on (#2258), a draw call more for
+   * each: the Vent Tap, whose chimney, lobes and apron are rock, and the
+   * Bio-Reactor, whose holdfast mat is ground. Ribs over either would make a
+   * shell of it.
    */
   brimBlack: () => clad('brim_black', hex('#0A0710'), 0.14, 0.75),
 };
 
 /**
- * The hulls' shell in relief, worn at the High graphics quality (#2248;
+ * The navy's shell in relief, worn at the High graphics quality (#2248;
  * surface.mjs draws it, surfaces.mjs writes it into the client's assets, and
  * docs/art-direction.md, "A navy's surface", says how a hull wears one without a
  * layout). The numbers its table prints are SPEC and the rest TUNABLE. One image for both
@@ -403,10 +365,15 @@ export const ink = {
  * side of it. `slope` is the steepest rise a channel holds, over the field's own
  * steepest, so none is clipped (test/surface.test.mjs).
  *
- * The structures wear none: they keep `chitin_violet` and its kin.
+ * `yards` lays it larger on the opening base (#2258): every metre of the ribs
+ * is three and a third on the Bastion and the Foundry, which are 440 and
+ * 320 m across and are looked at from further off than a ship. At a ship's size
+ * the ribs read there as fine scratches. The other six yards wear a ship's, as
+ * the Knights' do (hadron.mjs `SURFACE`).
  */
 export const SURFACE = {
   name: 'directorate',
+  yards: { 'bastion-directorate': 10 / 3, 'foundry-directorate': 10 / 3 },
   materials: {
     shell_violet: {
       pattern: 'costate',
@@ -433,8 +400,9 @@ export const SURFACE = {
 };
 
 /**
- * What a hull of this navy is clad in (#2248): the same four finishes on all
- * fourteen, so re-finishing them is one edit in the table above.
+ * What this navy is clad in: the same four finishes on all fourteen hulls
+ * (#2248) and all eight yards (#2258), so re-finishing them is one edit in the
+ * table above.
  *
  * - The plates alternate `violet` and `black`, and none is red. `violet` is also
  *   what is grown broad beside them: a dome, a claw's arm, a leaf of a tail fan,
@@ -446,11 +414,23 @@ export const SURFACE = {
  *   keel, rostrum and most limbs.
  * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom
  *   (`ink.dullSteel`).
- * - `brim` is the Thurible's shield brim and its cells' floors, and nothing
- *   else (`ink.brimBlack`).
+ * - `brim` is the Thurible's shield brim and its cells' floors, and the rock and
+ *   the ground the Vent Tap and the Bio-Reactor stand on (`ink.brimBlack`).
  *
- * A builder's roles are named for the finishes they were written in, so a hull
- * hands `tergites` its black as `red`.
+ * A yard goes by the same roles: its tiers, tergites and scutes alternate as
+ * plates do, its claws and mandibles are horn, and its pipes, cranes and tanks
+ * are steel. The seams, ridges and rings between two shells are horn too, but
+ * for the one across the Bio-Reactor's crown, which is black and raised.
+ *
+ * The two shells draw alike, at 0.072 and 0.068 on a hull and at 0.090 and
+ * 0.085 on a yard (`YARD_LIFT`), and it is the pale lip between them that shows
+ * where one plate ends. So a flat shell laid on a shell with no horn between
+ * the two is lost, and one of the pair is steel or horn instead: the Cantor's
+ * lower tier and its three plates, the Slipway's floor, the deck of the hull on
+ * its blocks.
+ *
+ * A hull builder's roles are named for the finishes they were written in, so a
+ * hull hands `tergites` its black as `red`. A yard's are named for these.
  */
 export const hullSkins = () => ({
   violet: ink.shellViolet(),
@@ -3060,11 +3040,12 @@ export function mandible(root, { steel, black, tooth = black }, opts) {
 
 /**
  * The exchanger on the end of a Vent Tap's draw arm, on `bearing` (#608),
- * grown as a carapace: a squashed orb in `skin`, the dark seam orb where it
+ * grown as a carapace: a squashed orb in `skin`, the pale seam orb where it
  * meets the pipe, three spines raked off its back, four photophores in
  * `crimson` lying on its upper face, and the claw that grips the ground
- * beyond. The script passes `skin` violet on the even arms and red on the
- * odd, as the tergites alternate along a hull. Distances are metres out
+ * beyond. The seam and the claw are `horn`, as a plate's lip and what a hull
+ * grips with are. The script passes `skin` black on the even arms and violet
+ * on the odd, as the plates alternate along a hull. Distances are metres out
  * along the bearing, as the kit's `ventDrawArm` takes them.
  *
  * Two things are the approved file's and are carried across rather than
@@ -3098,12 +3079,12 @@ export function mandible(root, { steel, black, tooth = black }, opts) {
  * `photophores` below, each with its own rotation, so the no-mirrored-pair
  * rule holds on the tap as it does on a hull.
  */
-export function carapaceHead(root, { skin, black, steel, crimson }, opts) {
+export function carapaceHead(root, { skin, black, horn, crimson }, opts) {
   const { bearing: a, at, carapace, seam, spines, photophores: rank, claw } = opts;
   const { cut: rule = METRE } = opts;
   const shells = [
     add(root, 'carapace', orb(rule, carapace.r), skin, polar(a, at, carapace.y), [0, -a, 0], carapace.r),
-    add(root, 'carapace_seam', orb(rule, seam.r), black, polar(a, seam.at, seam.y), [0, -a, 0], seam.r),
+    add(root, 'carapace_seam', orb(rule, seam.r), horn, polar(a, seam.at, seam.y), [0, -a, 0], seam.r),
   ];
   spines.lengths.forEach((length, i) => {
     const [x, y, z] = polar(a, at + (spines.from + spines.pitch * i), spines.y);
@@ -3163,7 +3144,7 @@ export function carapaceHead(root, { skin, black, steel, crimson }, opts) {
   photophores(root, crimson, { size, h, spots });
   // Laid along the arm as the draw pipe is, then raised `claw.raise` radians
   // toward vertical: the approved file's lean is π/2 − 0.8 to the bit.
-  add(root, 'anchor_claw', spike(claw.r, claw.length, section('anchor_claw', 5)), steel, polar(a, claw.at, claw.y), [
+  add(root, 'anchor_claw', spike(claw.r, claw.length, section('anchor_claw', 5)), horn, polar(a, claw.at, claw.y), [
     0,
     -a,
     claw.raise - Math.PI / 2,
@@ -3182,12 +3163,12 @@ export function carapaceHead(root, { skin, black, steel, crimson }, opts) {
  * a tube's section a script names (`torusOf`): the file's were [10, 6],
  * [5, 9] and [4, 14], and the collar keeps its five.
  */
-export function carapaceMound(root, { violet, black, steel }, opts) {
+export function carapaceMound(root, { violet, black, horn }, opts) {
   const { mound, collar, skirt, cut: rule = METRE } = opts;
   noCount('base_mound', mound, 'facets');
   part(root, 'base_mound', shellOf(rule, mound.r, mound, by(mound, zLong)), violet, mound);
   const collarRing = torusOf(rule, 'base_collar', collar.R, collar.tube, collar.facets, by(collar, zLong));
-  part(root, 'base_collar', torus(collar.R, collar.tube, ...collarRing), steel, collar);
+  part(root, 'base_collar', torus(collar.R, collar.tube, ...collarRing), horn, collar);
   const skirtRing = torusOf(rule, 'mound_skirt', skirt.R, skirt.tube, skirt.facets, by(skirt, zLong));
   part(root, 'mound_skirt', torus(skirt.R, skirt.tube, ...skirtRing), black, skirt);
 }
@@ -3226,18 +3207,18 @@ export function baseScutes(root, skins, opts) {
  * below, because the file grows it *after* the stinger and the order is part
  * of what the model is (check.mjs compares in order).
  */
-export function browHead(root, { red, black, violet }, opts) {
+export function browHead(root, { violet, black }, opts) {
   const head = group(root, 'turret_head', opts);
   const { pod, brow, antennae, cut: rule = METRE } = opts;
   noCount('head_pod', pod, 'facets');
   noCount('head_brow', brow, 'facets');
-  part(head, 'head_pod', shellOf(rule, pod.r, {}, by(pod, zLong)), red, pod);
+  part(head, 'head_pod', shellOf(rule, pod.r, {}, by(pod, zLong)), violet, pod);
   part(head, 'head_brow', shellOf(rule, brow.r, brow, by(brow, zLong)), black, brow);
   // The antennae go to the rule (Block 2c): their four was the file's and
   // `brow_antenna` is no part the four-section names.
   antennae.forEach((a, i) => {
     const name = `brow_antenna_${i}`;
-    part(head, name, spikeOf(rule, name, a.r, a.length, a.facets, by(a, zLong)), violet, a);
+    part(head, name, spikeOf(rule, name, a.r, a.length, a.facets, by(a, zLong)), black, a);
   });
   return head;
 }
@@ -3249,9 +3230,9 @@ export function browHead(root, { red, black, violet }, opts) {
  * rather than a line of `browHead`, because the file grows it after the
  * stinger.
  */
-export function counterSpike(head, violet, opts) {
+export function counterSpike(head, black, opts) {
   const { r, length, facets = 5 } = opts;
-  part(head, 'counter_spike', spike(r, length, section('counter_spike', facets)), violet, opts);
+  part(head, 'counter_spike', spike(r, length, section('counter_spike', facets)), black, opts);
 }
 
 /**
@@ -3265,26 +3246,27 @@ export function counterSpike(head, violet, opts) {
  * As the approved turret draws it, the stinger is a frame off the head — the
  * file's `barrel_group`, placed by the top of `opts` — and `segments` is the
  * list of them: each a frustum of `radii` [tip end, root end], `length` and
- * `facets` at its own station up the frame's Y, alternating steel and violet
+ * `facets` at its own station up the frame's Y, alternating steel and black
  * from the root, with its `barb` — a torus of `R`, `tube` and `facets` — at
- * its foot; then `tip`, a cone, and `pip`, an orb.
+ * its foot; then `tip`, a cone, and `pip`, an orb. The barbs and the tip are
+ * `horn`, being what the gun bites with.
  */
-export function stingerBarrel(root, { steel, violet, black, pip }, opts) {
+export function stingerBarrel(root, { steel, black, horn, pip }, opts) {
   const g = group(root, 'barrel_group', opts);
   const { cut: rule = METRE } = opts;
   opts.segments.forEach(({ barb, ...s }, i) => {
-    const skin = i % 2 ? violet : steel;
+    const skin = i % 2 ? black : steel;
     noCount(`barrel_seg_${i}`, s, 'facets');
     const [rt, rb] = s.radii;
     const sides = rule.cyl(rt, rb, s.length, by(s, zLong));
     part(g, `barrel_seg_${i}`, cyl(rt, rb, s.length, sides), skin, s);
     const barbRing = torusOf(rule, `barrel_barb_${i}`, barb.R, barb.tube, barb.facets, by(barb, zLong));
-    part(g, `barrel_barb_${i}`, torus(barb.R, barb.tube, ...barbRing), black, barb);
+    part(g, `barrel_barb_${i}`, torus(barb.R, barb.tube, ...barbRing), horn, barb);
   });
   const { tip, pip: pp } = opts;
   noCount('muzzle_pip', pp, 'facets');
   const point = spikeOf(rule, 'stinger_tip', tip.r, tip.length, tip.facets, by(tip, zLong));
-  part(g, 'stinger_tip', point, black, tip);
+  part(g, 'stinger_tip', point, horn, tip);
   part(g, 'muzzle_pip', new THREE.SphereGeometry(pp.r, ...rule.orb(pp.r, by(pp, zLong))), pip, pp);
   return g;
 }
@@ -3297,25 +3279,23 @@ export function stingerBarrel(root, { steel, violet, black, pip }, opts) {
  *
  * As the approved turret draws them: a cone each, `r` at the foot and
  * `length` tall with `facets` sides, laid by its own node so that its point
- * rises out and up from a base near the mound. Skins alternate by the claw's
- * *number*, so the gap leaves 4 red beside 5 black — the file's rule, which a
- * count along the list gets the other way round.
+ * rises out and up from a base near the mound. All of them are `horn`, as what
+ * a hull grips with is (#2258). The files skinned them red and black, the
+ * turret's by the claw's number and the Bastion's and the Cantor's by no rule a
+ * count could recover.
  *
  * `name` is the rank's stem where a file names it otherwise — the Bastion's
  * `anchor_claw_0..7` (2 and 6 never grown) and the Cantor's `skirt_claw_0..9`
- * (3 and 7) — and a grip given its own `skin` wears it in place of the rule:
- * both of those files skin their claws by no rule a count can recover (the
- * Bastion's run red, black, red, black, black, black along 0, 1, 3, 4, 5, 7).
- * The placement is `drawn` on a Z-long export and `laid` on an X-long one
+ * (3 and 7). The placement is `drawn` on a Z-long export and `laid` on an X-long one
  * (`place`, below the structures).
  */
-export function clawGrips(root, skins, { grips, facets = 5, name = 'claw_grip' }) {
+export function clawGrips(root, horn, { grips, facets = 5, name = 'claw_grip' }) {
   grips.forEach((c) =>
     place(
       root,
       `${name}_${c.index}`,
       spike(c.r, c.length, section(`${name}_${c.index}`, facets)),
-      c.skin ?? skins[c.index % skins.length],
+      horn,
       c
     )
   );
@@ -3329,7 +3309,7 @@ export function clawGrips(root, skins, { grips, facets = 5, name = 'claw_grip' }
  * leaned by its node; the pod a capsule (kit.mjs `capsule`, `facets` [cap,
  * radial]); the flange a torus.
  */
-export function magazine(root, { steel, red }, { pipe, pod, flange, cut: rule = METRE }) {
+export function magazine(root, { steel, violet }, { pipe, pod, flange, cut: rule = METRE }) {
   noCount('feed_pipe', pipe, 'facets');
   noCount('ammo_pod', pod, 'facets');
   const [rt, rb] = pipe.radii;
@@ -3337,20 +3317,20 @@ export function magazine(root, { steel, red }, { pipe, pod, flange, cut: rule = 
   part(root, 'feed_pipe', cyl(rt, rb, pipe.length, sides), steel, pipe);
   part(root, 'ammo_pod', capsule(pod.r, pod.length, ...rule.capsule(pod.r, by(pod, zLong))), steel, pod);
   const ring = torusOf(rule, 'feed_flange', flange.R, flange.tube, flange.facets, by(flange, zLong));
-  part(root, 'feed_flange', torus(flange.R, flange.tube, ...ring), red, flange);
+  part(root, 'feed_flange', torus(flange.R, flange.tube, ...ring), violet, flange);
 }
 
 /* --------------------------------------------------------------------------
  * The Slipway (#652): the Directorate's yard on the kit's skeleton (kit.mjs
  * `slipwayBed`, `slipwayGantry`, `slipwayHeadGate`). What is the
  * Directorate's is the hull on the blocks — a squashed carapace orb in
- * red — the posts, which lean: a steel cone of a leg with a black claw
- * hooked over the beam, a red cone of a pylon leaning in at the head; and
- * the hall, a run of seven tergites laid along the slip, violet and red by
- * turns, each with its dark seam, a spine raked off its back and, on every
+ * violet — the posts, which lean: a steel cone of a leg with a horn claw
+ * hooked over the beam, a violet cone of a pylon leaning in at the head; and
+ * the hall, a run of seven tergites laid along the slip, black and violet by
+ * turns, each with its pale seam, a spine raked off its back and, on every
  * other one, a photophore; a black lip along the slip's edge with six
- * photophores, six steel claws into the ground along the outer wall, and
- * a mandible at the mouth. Every number is the approved
+ * photophores, six horn claws into the ground along the outer wall, and
+ * a horn mandible at the mouth. Every number is the approved
  * slipway-directorate.glb's own and is the default.
  * ------------------------------------------------------------------------ */
 
@@ -3365,53 +3345,53 @@ export const slipwayLeg = (steel, rule = METRE) =>
     lean: 0.15,
   });
 
-/** The claw on a leg: a black five-facet spike hooked 1.1 outward over the beam's end. */
-export const slipwayClaw = (black) =>
+/** The claw on a leg: a horn five-facet spike hooked 1.1 outward over the beam's end. */
+export const slipwayClaw = (horn) =>
   sidedPost({
     name: 'gantry_claw',
     geo: () => spike(2.4, 10, section('gantry_claw', 5)),
-    mat: black,
+    mat: horn,
     y: 46,
     spread: 24,
     lean: 1.1,
   });
 
-/** A head pylon: a red cone 54 m to its point, 34 m out, leaning 0.12 in, the rule's count (six in the file). */
-export const slipwayPylon = (red, rule = METRE) =>
+/** A head pylon: a violet cone 54 m to its point, 34 m out, leaning 0.12 in, the rule's count (six in the file). */
+export const slipwayPylon = (violet, rule = METRE) =>
   sidedPost({
     name: 'head_pylon',
     geo: () => cone(rule, 6, 54),
-    mat: red,
+    mat: violet,
     y: 27,
     spread: 34,
     lean: -0.12,
   });
 
 /**
- * The hull in progress on the keel blocks: a carapace orb in red pressed
- * to 112 m long and 12 m tall, with a slim violet deck on it. The kit's
+ * The hull in progress on the keel blocks: a carapace orb in violet
+ * pressed to 112 m long and 12 m tall, with a slim horn deck on it. The kit's
  * `slipwayBed` calls this between the last block and the sill.
  */
-export function slipwayHull(root, { hull: red, deck: violet }, opts = {}) {
+export function slipwayHull(root, { hull: skin, deck: decking }, opts = {}) {
   const {
     body = { at: [-50, 7, 0], r: [56, 6, 10] },
     deck = { size: [60, 1, 8], at: [-60, 12, 0] },
     cut: rule = METRE,
   } = opts;
   noCount('hull_in_progress', body, 'facets');
-  add(root, 'hull_in_progress', orb(rule, body.r), red, body.at, [0, 0, 0], body.r);
-  add(root, 'hull_in_progress_deck', box(...deck.size), violet, deck.at);
+  add(root, 'hull_in_progress', orb(rule, body.r), skin, body.at, [0, 0, 0], body.r);
+  add(root, 'hull_in_progress_deck', box(...deck.size), decking, deck.at);
 }
 
 /**
  * One hall flanking the slip, on `sgn`'s side, built into `hall` (the
  * `hall_s` or `hall_p` frame the script makes): seven tergites 44 m apart,
- * violet on the even and red on the odd, each with its black seam orb
+ * black on the even and violet on the odd, each with its pale seam orb
  * behind it, a spine raked toward +x and leaned `sgn` outward — 16 m and
  * 22 m by turns, stepping 5 m further out every plate and back — and, on
  * the even plates, one photophore on the inner shoulder; then the black
- * lip along the slip's edge with six photophores along it, six steel
- * anchor claws along the outer wall, and the steel mandible at the mouth,
+ * lip along the slip's edge with six photophores along it, six horn
+ * anchor claws along the outer wall, and the horn mandible at the mouth,
  * laid along the slip and yawed `sgn` outward.
  *
  * The plate photophore is dropped onto its tergite from its station —
@@ -3430,7 +3410,7 @@ export function slipwayHull(root, { hull: red, deck: violet }, opts = {}) {
  * file adds to it. Everything else in the hall is the +z hall's mirror to
  * the digit.
  */
-export function slipwayHall(hall, { violet, red, black, steel, crimson }, opts) {
+export function slipwayHall(hall, { violet, black, horn, crimson }, opts) {
   const {
     sgn,
     z = 54,
@@ -3452,7 +3432,7 @@ export function slipwayHall(hall, { violet, red, black, steel, crimson }, opts) 
       hall,
       `tergite_${i}`,
       orb(rule, plates.r),
-      i % 2 ? red : violet,
+      i % 2 ? violet : black,
       [x, plates.y, sgn * z],
       [0, 0, 0],
       plates.r
@@ -3461,7 +3441,7 @@ export function slipwayHall(hall, { violet, red, black, steel, crimson }, opts) 
       hall,
       `tergite_seam_${i}`,
       orb(rule, seams.r),
-      black,
+      horn,
       [x + seams.dx, seams.y, sgn * z],
       [0, 0, 0],
       seams.r
@@ -3493,7 +3473,7 @@ export function slipwayHall(hall, { violet, red, black, steel, crimson }, opts) 
       hall,
       `anchor_claw_${i}`,
       spike(claws.r, claws.length, section(`anchor_claw_${i}`, 5)),
-      steel,
+      horn,
       [claws.from + claws.pitch * i, claws.y, sgn * claws.z],
       [Math.PI / 2 + sgn * claws.raise, 0, 0]
     );
@@ -3502,7 +3482,7 @@ export function slipwayHall(hall, { violet, red, black, steel, crimson }, opts) 
     hall,
     'launch_mandible',
     cone(rule, mandible.r, mandible.length),
-    steel,
+    horn,
     [mx, my, sgn * mz],
     [0, -sgn * mandible.yaw, -Math.PI / 2]
   );
@@ -3658,12 +3638,13 @@ export function carapaceTiers(root, { tiers, cut: rule = METRE }) {
  * `dome_shell`, 5.4 (16 × 9 in the file), and the Bastion's
  * `carapace_crown`, 3.25 (10 × 5) squashed to 0.8 in height by its node —
  * and, on the Cantor, three `shell_plate`s: patches of a slightly larger
- * sphere (5.53, 5.531 and 5.532 — a millimetre apart each, so none fights
+ * sphere (5.53, 5.531 and 5.532 — 9 mm apart each as built, so none fights
  * the one under it) at the same centre, each a window `phi` and `theta`
- * [start, length] wide (16 × 3 in the file), in `chitin_violet_open` — the
- * two-sided violet the approved export drew them in (`ink` says why it
- * stays). Every count is the rule's as placed (`cut`, #919), a window's
- * prorated over its arc as the measure reads it.
+ * [start, length] wide (16 × 3 in the file). The export drew them two-sided
+ * in a violet of their own; they are dull steel since #2258, one-sided,
+ * and the dome behind them is all a second face would show. Every count is
+ * the rule's as placed (`cut`, #919), a window's prorated over its arc as the
+ * measure reads it.
  */
 export function domeShell(root, { shell: shellMat, plate: plateMat }, opts) {
   const { name = 'dome_shell', r, plates = [], cut: rule = METRE, ...placement } = opts;
@@ -3698,18 +3679,18 @@ export function apexBoss(root, { boss: bossMat, light: lightMat }, opts) {
 /** The Bastion's rib, as its file draws every one: three plates up the flank and a spike off the top. */
 const RIB_PLATES = [
   { size: [0.35, 1.4, 0.5], rho: 6.2, y: 1.5, roll: 0.42, skin: 'black' },
-  { size: [0.3, 1.2, 0.5], rho: 5.4, y: 3.5, roll: 0.36, skin: 'red' },
+  { size: [0.3, 1.2, 0.5], rho: 5.4, y: 3.5, roll: 0.36, skin: 'violet' },
   { size: [0.26, 1, 0.5], rho: 4.3, y: 5.5, roll: 0.3, skin: 'black' },
 ];
-const RIB_SPIKE = { r: 0.2, rho: 4.1, y: 6.6, tilt: Math.atan(1 / 1.35), facets: 5, skin: 'violet' };
+const RIB_SPIKE = { r: 0.2, rho: 4.1, y: 6.6, tilt: Math.atan(1 / 1.35), facets: 5, skin: 'black' };
 
 /**
  * "Visible reinforcement ribs": `ribs.length` of them, each a frame of its
  * own (`reinforce_rib_i`, at the origin) holding three `rib_plate_i_j` —
  * boxes stood on the flank at `plates[j].rho` out and `y` up on the rib's
  * `bearing`, turned to face it (a yaw of π/2 − bearing lays the box's depth
- * radial) and rolled `roll` about that radial, black, red, black — and one
- * `rib_spike_i`, a violet cone off the top of the rib at `spike.rho` and
+ * radial) and rolled `roll` about that radial, black, violet, black — and one
+ * `rib_spike_i`, a black cone off the top of the rib at `spike.rho` and
  * `y`, leaning out `spike.tilt` along the bearing (`leaning`), each spike its
  * own length. The defaults are the Bastion's own numbers; the six bearings
  * and six lengths are the script's.
@@ -3752,18 +3733,18 @@ export function reinforceRibs(root, mats, opts) {
  * rings down the dome (seven of 0.115, ten of 0.1, eleven of 0.09, fourteen
  * of 0.08), and the Bastion's `crown_spine`s at seven stations of 2π/7 from
  * a phase of 0.5 rad round the apex, the fifth never grown. Every spine is
- * `{ n, skin, r, length, ...placement }`: its own number, its own skin (the
- * Cantor's twenty-seven violet and fifteen black fall by no rule a count
- * recovers), its own length, and a `leaning` placement.
+ * `{ n, skin, r, length, ...placement }`: its own number, its own length, a
+ * `leaning` placement, and a skin of its own where the rank's `skin` is not
+ * what it wears.
  */
-export function shellSpines(root, { name, facets = 5, spines, on = null }) {
+export function shellSpines(root, { name, skin: rankSkin, facets = 5, spines, on = null }) {
   // `on` names the shell parts the spines root in (#919): the files set
   // every base on the ideal sphere, and on the rule's coarser dome — the
   // Cantor's 15 × 4 where the file's was 16 × 9 — fifteen of its forty-two
   // stood 0.01–1.06 m off the facets, ten touching nothing. So each spine's
   // foot is seated on those parts (`footed`); bearing, lean and length stay
   // the file's. The Bastion's crown spines pass none: its tiers kept them.
-  spines.forEach(({ n, skin, r, length, ...placement }) => {
+  spines.forEach(({ n, skin = rankSkin, r, length, ...placement }) => {
     const p = on ? { ...placement, at: footed(root, on, placement, r, length) } : placement;
     place(root, `${name}_${n}`, spike(r, length, section(`${name}_${n}`, facets)), skin, p);
   });
@@ -3804,9 +3785,9 @@ function footed(root, on, { at, rot }, r, length) {
  * turn so the throat lies along the flank and yawed 0.26 off it, and
  * `dock_small` the same the other way), holding a `throat` — a frustum of
  * `r` at the mouth and 1.25 `r` at the root, 2.4 long, eight-sided, violet
- * — a `lip`, a steel torus of 1.05 `r` and a 0.2 tube, 5 × 10, at 1.25 up
+ * — a `lip`, a horn torus of 1.05 `r` and a 0.2 tube, 5 × 10, at 1.25 up
  * the throat; a `mouth`, the lit disc of 0.72 `r`, 0.18 thick, resting on
- * the throat's end; and two `mandible`s, four-sided black cones 1.3 long
+ * the throat's end; and two `mandible`s, four-sided horn cones 1.3 long
  * at ±1.15 `r` across the mouth, each rolled 0.35 in toward it. The ratios
  * are the file's, exact on both collars (1.4 and 0.9).
  *
@@ -3826,7 +3807,7 @@ function footed(root, on, { at, rot }, r, length) {
  * the small collar's, which rested on a rib plate through the gap, moves
  * with it.
  */
-export function dockingCollar(root, { violet, steel, crimson, black }, opts) {
+export function dockingCollar(root, { violet, horn, crimson }, opts) {
   const { name, r, frame = drawn, cut: rule = METRE, ...placement } = opts;
   const dock = group(root, name, placement);
   const throat = 2.4;
@@ -3837,7 +3818,7 @@ export function dockingCollar(root, { violet, steel, crimson, black }, opts) {
   const throatGeo = cyl(r, 1.25 * r, throat, rule.cyl(r, 1.25 * r, throat, pressed));
   place(dock, `${name}_throat`, throatGeo, violet, frame());
   const lip = torus(1.05 * r, 0.2, ...torusOf(rule, `${name}_lip`, 1.05 * r, 0.2, 5, pressed));
-  place(dock, `${name}_lip`, lip, steel, frame([0, 1.25, 0]));
+  place(dock, `${name}_lip`, lip, horn, frame([0, 1.25, 0]));
   const mouth = cyl(0.72 * r, 0.72 * r, disc, rule.cyl(0.72 * r, 0.72 * r, disc, pressed));
   place(dock, `${name}_mouth`, mouth, crimson, frame([0, throat / 2 + disc / 2, 0]));
   [1, -1].forEach((sgn, i) =>
@@ -3845,7 +3826,7 @@ export function dockingCollar(root, { violet, steel, crimson, black }, opts) {
       dock,
       `${name}_mandible_${i}`,
       spike(0.16, 1.3, section(`${name}_mandible_${i}`, 4)),
-      black,
+      horn,
       frame([sgn * 1.15 * r, 1, 0], [0, 0, -sgn * 0.35])
     )
   );
@@ -3923,7 +3904,7 @@ export function ballastTanks(root, steel, { tanks, cut: rule = METRE }) {
  * (`primary_quill`, placed by the top of `opts` — pitched −0.1 and rolled
  * 0.17 off the apex in the file) holding `segments` up its Y, each a
  * frustum of `radii` [top, bottom], `length` and `facets` at its own
- * station, alternating through `skins` from the root (black, red, black),
+ * station, alternating through `skins` from the root (black, violet, black),
  * and `quill_tip_light`, the lit orb of `r` and `facets` [round, down] at
  * the tip — the Cantor's brightest point, 8 × 6 where its photophores are
  * 6 × 5. As `stingerBarrel` is the turret's gun, this is the dome's
@@ -4584,7 +4565,7 @@ export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: li
  * (kit `pierced`), on the shoulder that faces the belt's high end, where
  * the nodules come off; the floor is those same cells `recess` nearer
  * the centre, lit; and the throat is the hole's rim dropped to the
- * floor's, a quad a rim segment, in the cowl's chitin. Rim, throat and
+ * floor's, a quad a rim segment, in the black shell. Rim, throat and
  * floor share their vertices, so the mouth is sealed on every side and
  * what shows through it is its lit floor and the throat's walls, nothing
  * beside them — and nothing of the floor stands outside the shell, which
@@ -4780,9 +4761,9 @@ export function intakeMaw(root, { hopper: hopperMat, throat: throatMat, mouth: m
 /**
  * The tergite flanks either side of the Foundry's bay: on each flank
  * (`{ name, n, plates }`, `tergite_${name}_${i}`), a rank of plates,
- * alternating red and violet from the stern, each an orb of `facets` open
+ * alternating violet and black from the stern, each an orb of `facets` open
  * `down` of the way to the pole and squashed by its own `scale`; over each,
- * `tergite_seam_${n}_${i}`, a half-torus of `seam.tube` in `seam.facets`
+ * `tergite_seam_${n}_${i}`, a horn half-torus of `seam.tube` in `seam.facets`
  * [radial, tubular] standing `seam.lift` above the plate's centre, scaled
  * `seam.of` [x, y] of the plate's and turned with it; and off each that
  * carries one, `spine_spike_${n}_${i}`, a cone of `spike.r` and its own
@@ -4806,7 +4787,7 @@ export function intakeMaw(root, { hopper: hopperMat, throat: throatMat, mouth: m
  * along that plate's normal; the rake, the length and the file's station
  * as the seed stay. Off by default, the spikes stand where the nodes say.
  */
-export function tergiteFlanks(root, { violet, red, black, steel }, opts) {
+export function tergiteFlanks(root, { violet, black, horn }, opts) {
   const {
     frame = zLong,
     down = 0.58,
@@ -4827,7 +4808,7 @@ export function tergiteFlanks(root, { violet, red, black, steel }, opts) {
         root,
         `tergite_${name}_${i}`,
         shellOf(rule, 1, { down }, framed(rot, p.scale)),
-        i % 2 ? violet : red,
+        i % 2 ? black : violet,
         p.at,
         rot,
         p.scale
@@ -4838,7 +4819,7 @@ export function tergiteFlanks(root, { violet, red, black, steel }, opts) {
         root,
         `tergite_seam_${n}_${i}`,
         new THREE.TorusGeometry(1, seam.tube, radial, tubular, Math.PI),
-        steel,
+        horn,
         [x, y + seam.lift, z],
         [0, yaw, roll],
         seamScale
@@ -4867,12 +4848,12 @@ export function tergiteFlanks(root, { violet, red, black, steel }, opts) {
 
 /**
  * The outrigger pods off the Foundry's flanks: a big violet orb yawed off
- * one corner with a black spike raked off it, and a small red one off the
+ * one corner with a black spike raked off it, and a small black one off the
  * other — `outrigger_pod_big`, `outrigger_spike`, `outrigger_pod_small`,
  * in the file's order. Each orb is its own `r` and `facets`, squashed by
  * its node.
  */
-export function outriggerPods(root, { violet, black, red }, opts) {
+export function outriggerPods(root, { violet, black }, opts) {
   const { frame = zLong, big, spike: spk, small, cut: rule = METRE } = opts;
   noCount('outrigger_pod_big', big, 'facets');
   noCount('outrigger_pod_small', small, 'facets');
@@ -4880,22 +4861,22 @@ export function outriggerPods(root, { violet, black, red }, opts) {
   frame.part(root, 'outrigger_pod_big', orbOf(big), violet, big.at, big.rot, big.scale);
   const barb = spike(spk.r, spk.length, section('outrigger_spike', spk.facets ?? 5));
   frame.part(root, 'outrigger_spike', barb, black, spk.at, spk.rot);
-  frame.part(root, 'outrigger_pod_small', orbOf(small), red, small.at, small.rot, small.scale);
+  frame.part(root, 'outrigger_pod_small', orbOf(small), black, small.at, small.rot, small.scale);
 }
 
 /**
- * The stern carapace closing the bay's blind end: a red orb squashed by its
- * node, the steel seam ring lying flat on it — a full torus of `R` and
+ * The stern carapace closing the bay's blind end: a black orb squashed by its
+ * node, the horn seam ring lying flat on it — a full torus of `R` and
  * `tube` in `facets` [radial, tubular] — and the black spike raked off its
  * crown: `stern_carapace`, `stern_seam`, `stern_spike`.
  */
-export function sternCarapace(root, { red, steel, black }, opts) {
+export function sternCarapace(root, { black, horn }, opts) {
   const { frame = zLong, carapace: c, seam, spike: spk, cut: rule = METRE } = opts;
   noCount('stern_carapace', c, 'facets');
   const shell = new THREE.SphereGeometry(c.r, ...rule.orb(c.r, framed(c.rot, c.scale)));
-  frame.part(root, 'stern_carapace', shell, red, c.at, c.rot, c.scale);
+  frame.part(root, 'stern_carapace', shell, black, c.at, c.rot, c.scale);
   const counts = torusOf(rule, 'stern_seam', seam.R, seam.tube, seam.facets, framed(seam.rot, seam.scale));
-  frame.part(root, 'stern_seam', torus(seam.R, seam.tube, ...counts), steel, seam.at, seam.rot, seam.scale);
+  frame.part(root, 'stern_seam', torus(seam.R, seam.tube, ...counts), horn, seam.at, seam.rot, seam.scale);
   const barb = spike(spk.r, spk.length, section('stern_spike', spk.facets ?? 5));
   frame.part(root, 'stern_spike', barb, black, spk.at, spk.rot);
 }
@@ -4906,26 +4887,25 @@ export function sternCarapace(root, { red, steel, black }, opts) {
  * pitched 0.5 forward and rolled 0.6 outboard, one a hair further out than
  * the other, as the file has them.
  */
-export function launchMandibles(root, violet, opts) {
+export function launchMandibles(root, horn, opts) {
   const { frame = zLong, r, length, facets = 4, mandibles } = opts;
   for (const m of mandibles)
-    frame.part(root, `launch_mandible_${m.n}`, spike(r, length, section(`launch_mandible_${m.n}`, facets)), violet, m.at, m.rot);
+    frame.part(root, `launch_mandible_${m.n}`, spike(r, length, section(`launch_mandible_${m.n}`, facets)), horn, m.at, m.rot);
 }
 
 /**
  * Anchor claws on the seabed, `anchor_claw_${index}`: cones of one `r` and
  * `facets` and their own `length`, each laid by its own node so that its
- * point rises out and up from a foot near the hull, skinned through `skins`
- * by the claw's number — as `clawGrips` skins the turret's, with the same
- * hole in the rank, as the Refinery's ran 0, 1, 2, 3, 5 until #947 gave
+ * point rises out and up from a foot near the hull, all in horn as
+ * `clawGrips`' are, numbered by `index` since a rank may have a hole in it, as
+ * the Refinery's ran 0, 1, 2, 3, 5 until #947 gave
  * it legs (`anchorLegs`). Every rotation is the minimal one carrying +Y
  * onto the claw's own line, the file's node transcribed. The builder
  * takes its `frame`, the Foundry's `zLong` by default.
  */
-export function anchorClaws(root, skins, { frame = zLong, r = 0.28, facets = 5, claws }) {
+export function anchorClaws(root, horn, { frame = zLong, r = 0.28, facets = 5, claws }) {
   for (const c of claws) {
-    const skin = skins[c.index % skins.length];
-    frame.part(root, `anchor_claw_${c.index}`, spike(r, c.length, section(`anchor_claw_${c.index}`, facets)), skin, c.at, c.rot);
+    frame.part(root, `anchor_claw_${c.index}`, spike(r, c.length, section(`anchor_claw_${c.index}`, facets)), horn, c.at, c.rot);
   }
 }
 
@@ -4937,11 +4917,11 @@ export function anchorClaws(root, skins, { frame = zLong, r = 0.28, facets = 5, 
  * gives, rooted on one of the mouth's lips and leaned into the hole
  * (`t.rot`).
  */
-export function mawTeeth(root, black, opts) {
+export function mawTeeth(root, horn, opts) {
   const { frame = xLong, r = 0.14, length = 0.8, facets = 4, teeth } = opts;
   for (const t of teeth) {
     const rot = t.rot ?? [Math.PI, 0, 0];
-    frame.part(root, `maw_tooth_${t.n}`, spike(r, length, section(`maw_tooth_${t.n}`, facets)), black, t.at, rot);
+    frame.part(root, `maw_tooth_${t.n}`, spike(r, length, section(`maw_tooth_${t.n}`, facets)), horn, t.at, rot);
   }
 }
 
@@ -4955,7 +4935,7 @@ export function mawTeeth(root, black, opts) {
  * cos 0.2). `millMouth` above holds the Harvester's version of the same
  * rule with the teeth in the bow plane; these lie in the ground plane.
  */
-export function intakeTeeth(root, black, opts) {
+export function intakeTeeth(root, horn, opts) {
   const { frame = xLong, r = 0.13, length = 0.9, facets = 4, count = 5 } = opts;
   const { at, radius, y, phase = 0, lean } = opts;
   for (let k = 0; k < count; k++) {
@@ -4964,7 +4944,7 @@ export function intakeTeeth(root, black, opts) {
       root,
       `intake_tooth_${k}`,
       spike(r, length, section(`intake_tooth_${k}`, facets)),
-      black,
+      horn,
       [at[0] + radius * Math.cos(a), y, at[2] + radius * Math.sin(a)],
       [lean * Math.sin(a), 0, -lean * Math.cos(a)]
     );
@@ -5041,21 +5021,21 @@ export const onDome = ([x, z], [sx, sy, sz], a, e, out = 1) => [
 
 /**
  * The body: `plates`, `{ x, s: [sx, sy, sz] }` tail first, each a dome on
- * the body's axis at `z`, violet and red by turns from the tail as the
- * hulls' tergites alternate; and behind each a ridge, a narrow black dome
+ * the body's axis at `z`, black and violet by turns from the tail as the
+ * hulls' plates alternate; and behind each a ridge, a narrow horn dome
  * standing proud of its plate at `ridge.at` of its half-length aft. The
  * ridges are what segment the body from above as well as from the side:
  * the chart sees five plates, not one mound.
  */
-export function refineryBody(root, { violet, red, black }, opts) {
+export function refineryBody(root, { violet, black, horn }, opts) {
   const { z, plates, ridge = {}, cut: rule = METRE } = opts;
   noCount('refineryBody', opts, 'round', 'down');
   noCount('refineryBody: ridge', ridge, 'down');
   const { at = -0.78, size = [0.2, 1.1, 0.93] } = ridge;
   plates.forEach((p, i) => {
-    add(root, `tergite_${i}`, dome(rule, p.s), i % 2 ? red : violet, [p.x, 0, z], [0, 0, 0], p.s);
+    add(root, `tergite_${i}`, dome(rule, p.s), i % 2 ? violet : black, [p.x, 0, z], [0, 0, 0], p.s);
     const s = [size[0] * p.s[0], size[1] * p.s[1], size[2] * p.s[2]];
-    add(root, `tergite_ridge_${i}`, dome(rule, s), black, [p.x + at * p.s[0], 0, z], [0, 0, 0], s);
+    add(root, `tergite_ridge_${i}`, dome(rule, s), horn, [p.x + at * p.s[0], 0, z], [0, 0, 0], s);
   });
 }
 
@@ -5076,7 +5056,7 @@ export function refineryBody(root, { violet, red, black }, opts) {
  * spine at `spine.bearing`, raked up, lengths alternating — one rank on
  * every silo, never mirrored.
  */
-export function siloRank(root, { red, violet, black, light }, opts) {
+export function siloRank(root, { violet, black, light }, opts) {
   const { z, plates, silos: list, shrink = 0.9, shorten = 0.86, foot = 0.78 } = opts;
   const { eye = { bearing: 1.4, r: 1.3 }, spine = { bearing: 4.36, lengths: [10, 14] } } = opts;
   const { cut: rule = METRE } = opts;
@@ -5087,7 +5067,7 @@ export function siloRank(root, { red, violet, black, light }, opts) {
     const y0 = p.s[1] * foot;
     const crownH = s.r * Math.pow(shrink, s.segments) * 1.7;
     const h0 = ((s.height - y0 - crownH) * (1 - shorten)) / (1 - Math.pow(shorten, s.segments));
-    const skin = s.plate % 2 ? violet : red;
+    const skin = s.plate % 2 ? black : violet;
     let [y, R] = [y0, s.r];
     for (let k = 0; k < s.segments; k++) {
       const H = h0 * Math.pow(shorten, k);
@@ -5125,8 +5105,8 @@ export function siloRank(root, { red, violet, black, light }, opts) {
  * The head: the crusher, a carapace dome at `at` scaled `scale`, with the
  * maw cut into the shoulder that faces the hopper (`crusherMaw`: `hole`
  * names the cells, `recess` the floor's depth, both in the dome's own
- * frame), black teeth on the lip `teeth.lip` names, and a black ridge at its aft
- * edge where the body's last plate meets it. Two mandibles flank the maw,
+ * frame), horn teeth on the lip `teeth.lip` names, and a horn ridge at its aft
+ * edge where the body's last plate meets it. Two horn mandibles flank the maw,
  * rooted on the shell beside the hole's sides, reaching out along the
  * mouth's axis and hooking in and down toward the belt, each tip stopping
  * on its own side of the mouth, a short way over the floor's edge, so the
@@ -5138,7 +5118,7 @@ export function siloRank(root, { red, violet, black, light }, opts) {
  * Returns `shell(θ, φ, out)`, a point on the dome in the root's frame, and
  * the maw's `lip` and `floor` centres, for the gallery to aim at.
  */
-export function refineryHead(root, { red, black, gullet, light }, opts) {
+export function refineryHead(root, { violet, black, horn, gullet, light }, opts) {
   const { at, scale, hole, recess, teeth, mandibles, rostrum, eyes, cut: rule = METRE } = opts;
   const { ridge = { at: -0.8, size: [0.2, 1.08, 0.93] } } = opts;
   noCount('refineryHead', opts, 'round', 'down');
@@ -5151,12 +5131,12 @@ export function refineryHead(root, { red, black, gullet, light }, opts) {
     recess,
     teeth,
   });
-  add(root, 'crusher_cowl', mouth.cowl.geo, red, at, [0, 0, 0], scale);
+  add(root, 'crusher_cowl', mouth.cowl.geo, violet, at, [0, 0, 0], scale);
   add(root, 'crusher_maw', mouth.maw.geo, gullet, at, [0, 0, 0], scale);
-  add(root, 'crusher_maw_throat', mouth.throat.geo, red, at, [0, 0, 0], scale);
+  add(root, 'crusher_maw_throat', mouth.throat.geo, black, at, [0, 0, 0], scale);
   const ridgeS = [ridge.size[0] * scale[0], ridge.size[1] * scale[1], ridge.size[2] * scale[2]];
-  add(root, 'crusher_ridge', dome(rule, ridgeS), black, [at[0] + ridge.at * scale[0], 0, at[2]], [0, 0, 0], ridgeS);
-  mawTeeth(root, black, {
+  add(root, 'crusher_ridge', dome(rule, ridgeS), horn, [at[0] + ridge.at * scale[0], 0, at[2]], [0, 0, 0], ridgeS);
+  mawTeeth(root, horn, {
     r: teeth.r,
     length: teeth.length,
     facets: 5,
@@ -5192,7 +5172,7 @@ export function refineryHead(root, { red, black, gullet, light }, opts) {
       .addScaledVector(axis, 8)
       .addScaledVector(across, -base.distanceTo(centre) * 0.7)
       .add(new THREE.Vector3(0, -5, 0));
-    limbRun(root, name, [base.toArray(), elbow.toArray(), tip.toArray()], [4.4 * k, 3 * k, 0.3], black);
+    limbRun(root, name, [base.toArray(), elbow.toArray(), tip.toArray()], [4.4 * k, 3 * k, 0.3], horn);
   });
   limbRun(root, 'rostrum', [shell(...rostrum.from).toArray(), rostrum.tip], [rostrum.r, 0.3], black);
   for (const [name, r, theta, phi] of eyes) {
@@ -5230,15 +5210,15 @@ export function refineryStacks(root, { steel, glow }, { stacks }) {
  * teeth lean in over the mouth, as a mouth's do (`intakeTeeth` with a
  * negative lean). `legs` are bearings; `chute` is `[r, bottom]`.
  */
-export function refineryHopper(root, { violet, gullet, black, steel }, opts) {
+export function refineryHopper(root, { gullet, black, horn, steel }, opts) {
   const { at: [x, z], top, bottom, radii, mouth, teeth, legs, chute, cut: rule = METRE } = opts;
   noCount('refineryHopper', opts, 'facets');
-  intakeMaw(root, { hopper: violet, throat: violet, mouth: gullet }, {
+  intakeMaw(root, { hopper: black, throat: black, mouth: gullet }, {
     hopper: { radii, h: top - bottom, at: [x, (top + bottom) / 2, z] },
     mouth,
     cut: rule,
   });
-  intakeTeeth(root, black, { ...teeth, facets: 5, at: [x, 0, z], y: top + teeth.lift });
+  intakeTeeth(root, horn, { ...teeth, facets: 5, at: [x, 0, z], y: top + teeth.lift });
   add(root, 'intake_chute', cyl(chute[0], chute[0] * 0.8, bottom - chute[1], section('intake_chute', 5)), steel, [x, (bottom + chute[1]) / 2, z]);
   legs.forEach((a, k) => {
     const at = (r, y) => [x + r * Math.cos(a), y, z + r * Math.sin(a)];
@@ -5248,8 +5228,8 @@ export function refineryHopper(root, { violet, gullet, black, steel }, opts) {
 
 /**
  * The feed gallery: the belt from `from` (its tail, under the hopper) to
- * `to` (inside the maw), a steel bed, a black belt and red walls, under a
- * rank of black arched ribs every `ribs.pitch` — a spine's vertebrae, open
+ * `to` (inside the maw), a steel bed and walls and a black belt, under a
+ * rank of steel arched ribs every `ribs.pitch` — a spine's vertebrae, open
  * on top so the nodules show — with a crimson point on alternate crowns
  * (none under the hopper, where the chart cannot see one). It walks on
  * jointed legs, a pair at every `legs.every`th rib where the bed stands
@@ -5260,7 +5240,7 @@ export function refineryHopper(root, { violet, gullet, black, steel }, opts) {
  * it (below).
  */
 export function feedGallery(root, mats, opts) {
-  const { steel, black, red, light, skins } = mats;
+  const { steel, black, light, skins } = mats;
   const { from, to, width = 6.5, ribs, legs, nodules, lures = [], clear, cut: rule = METRE } = opts;
   const { lamp: lampMat = light } = mats;
   const S = new THREE.Vector3(...from);
@@ -5277,15 +5257,15 @@ export function feedGallery(root, mats, opts) {
   const W = width;
   add(gallery, 'conveyor_bed', box(L, 2.4, 2 * W), steel, [L / 2, -1.2, 0]);
   add(gallery, 'conveyor_belt', box(L, 0.5, 2 * W - 2.4), black, [L / 2, 0.25, 0]);
-  add(gallery, 'conveyor_rail_s', box(L, 3.2, 1.2), red, [L / 2, 1.6, W - 0.6]);
-  add(gallery, 'conveyor_rail_p', box(L, 3.2, 1.2), red, [L / 2, 1.6, -(W - 0.6)]);
+  add(gallery, 'conveyor_rail_s', box(L, 3.2, 1.2), steel, [L / 2, 1.6, W - 0.6]);
+  add(gallery, 'conveyor_rail_p', box(L, 3.2, 1.2), steel, [L / 2, 1.6, -(W - 0.6)]);
   const world = (p) => new THREE.Vector3(...p).applyMatrix4(frame);
   let k = 0;
   for (let x = ribs.first; x < L - ribs.last; x += ribs.pitch, k++) {
     const [radial, tubular] = torusOf(rule, `conveyor_rib_${k}`, W + 0.4, ribs.tube, 5, {}, Math.PI);
     const arch = new THREE.TorusGeometry(W + 0.4, ribs.tube, radial, tubular, Math.PI);
     arch.rotateY(Math.PI / 2);
-    add(gallery, `conveyor_rib_${k}`, arch, black, [x, 0, 0]);
+    add(gallery, `conveyor_rib_${k}`, arch, steel, [x, 0, 0]);
     const crown = world([x, W + 0.4, 0]);
     if (k % 2 === 0 && Math.hypot(crown.x - clear[0], crown.z - clear[1]) > clear[2])
       add(gallery, `conveyor_light_${k}`, new THREE.SphereGeometry(1.2, ...rule.orb(1.2)), light, [x, W + 0.4 + ribs.tube * 0.5, 0]);
@@ -5362,16 +5342,16 @@ export function ridgeLights(root, light, { z, plates, lights, r = 1.2, ridge = -
 
 /**
  * The telson: blades fanned off the tail from `at`, `[x, z]`, `[bearing,
- * length, skin]` each, flattened to `flat` of their width and lying on the
+ * length]` each, flattened to `flat` of their width and lying on the
  * seabed.
  */
-export function telsonBlades(root, skins, { at: [x, z], blades, r = 7, flat = 0.35 }) {
-  blades.forEach(([a, len, skin], k) => {
+export function telsonBlades(root, black, { at: [x, z], blades, r = 7, flat = 0.35 }) {
+  blades.forEach(([a, len], k) => {
     // Drawn round, its underside tangent to the seabed from root to tip,
     // then flattened onto it: a plate lying on the ground, not over it.
     const base = [x, r, z + 4 * a];
     const tip = [x - len * Math.cos(a), 0.4, z + 4 * a + len * Math.sin(a) * 1.2];
-    const blade = limbRun(root, `telson_${k}`, [base, tip], [r, 0.4], skins[skin]);
+    const blade = limbRun(root, `telson_${k}`, [base, tip], [r, 0.4], black);
     blade.geometry.scale(1, flat, 1);
     blade.geometry.computeVertexNormals();
   });
@@ -5493,8 +5473,8 @@ export { THREE };
 /**
  * The render vessel, Abyssal Directorate: a carapace mound. The navy that
  * grows a turret's base as a shell grows a digester the same way — an orb
- * pressed down onto the slab, a steel collar round its waist, scutes plated
- * up its flank alternating violet and red as the tergites alternate along a
+ * pressed down onto the slab, a horn collar round its waist, scutes plated
+ * up its flank alternating black and violet as the plates alternate along a
  * hull, a dark seam across its crown and a rank of spines raked off its
  * back.
  *
@@ -5506,18 +5486,18 @@ export { THREE };
  * finish, because the block lights them only while crop is coming in
  * (docs/models-plan.md §3.2 rule 2).
  */
-export function reactorVessel(root, { violet, red, black, steel, lampM, unlit }, opts) {
+export function reactorVessel(root, { violet, black, horn, lampM, unlit }, opts) {
   const { mound, collar, scutes, seam, spines, mark, ports, cut: rule = METRE } = opts;
   add(root, 'reactor_vessel', orb(rule, mound.r), violet, [0, mound.y, 0], [0, 0, 0], mound.r);
   add(
     root,
     'mound_collar',
     torus(collar.r, collar.t, ...rule.torus(collar.r, collar.t)),
-    steel,
+    horn,
     [0, collar.y, 0],
     [Math.PI / 2, 0, 0]
   );
-  const skins = [violet, red];
+  const skins = [black, violet];
   scutes.at.forEach(([a, r, y], i) =>
     add(
       root,
@@ -5556,12 +5536,12 @@ export function reactorVessel(root, { violet, red, black, steel, lampM, unlit },
  * `reactorIntakeArm` takes them; the throat is the biolight's unlit finish
  * for the same reason the ports are.
  */
-export function reactorOutflow(root, { red, black, steel, unlit }, opts) {
+export function reactorOutflow(root, { violet, black, steel, unlit }, opts) {
   const { bearing: a, gullet, ribs, hopper: bin, rim, throat, cut: rule = METRE } = opts;
   noCount('outflow_gullet', gullet, 'facets');
   const yaw = [0, -a, 0];
   const gulletGeo = loft(gullet.profile, rule.loft(gullet.profile));
-  add(root, 'outflow_gullet', gulletGeo, red, [0, gullet.y, 0], yaw);
+  add(root, 'outflow_gullet', gulletGeo, violet, [0, gullet.y, 0], yaw);
   // A torus is born round +Z, so the turn that lays its axis on the bearing
   // is π/2 − a about Y: the ribs ride the gullet rather than stand across it.
   ribs.at.forEach((d, i) =>

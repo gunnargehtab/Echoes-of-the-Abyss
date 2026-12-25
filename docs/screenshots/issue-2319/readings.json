@@ -1,0 +1,136 @@
+{
+ "opening": {
+  "consortium": [
+   { "camera": "home", "calls": 69, "triangles": 170170, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 68, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 69, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 72, "triangles": 170718, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ],
+  "commune": [
+   { "camera": "home", "calls": 68, "triangles": 189578, "modelCalls": 27, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 67, "triangles": 188998, "modelCalls": 27, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 68, "triangles": 189010, "modelCalls": 27, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 70, "triangles": 190110, "modelCalls": 27, "hulls": 4, "structures": 2, "tracks": 0 }
+  ],
+  "directorate": [
+   { "camera": "home", "calls": 65, "triangles": 168729, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 64, "triangles": 168161, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 65, "triangles": 168161, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 67, "triangles": 169251, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 }
+  ],
+  "knights": [
+   { "camera": "home", "calls": 65, "triangles": 156170, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 62, "triangles": 155602, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 64, "triangles": 155602, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 69, "triangles": 156688, "modelCalls": 24, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "fleet": {
+  "consortium": [
+   { "camera": "home", "calls": 150, "triangles": 225446, "modelCalls": 109, "hulls": 20, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 149, "triangles": 224868, "modelCalls": 109, "hulls": 20, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 152, "triangles": 225446, "modelCalls": 109, "hulls": 20, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 152, "triangles": 225918, "modelCalls": 109, "hulls": 20, "structures": 2, "tracks": 0 }
+  ],
+  "commune": [
+   { "camera": "home", "calls": 140, "triangles": 284436, "modelCalls": 99, "hulls": 25, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 138, "triangles": 283626, "modelCalls": 99, "hulls": 25, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 143, "triangles": 284466, "modelCalls": 99, "hulls": 25, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 142, "triangles": 284958, "modelCalls": 99, "hulls": 25, "structures": 2, "tracks": 0 }
+  ],
+  "directorate": [
+   { "camera": "home", "calls": 124, "triangles": 250085, "modelCalls": 83, "hulls": 23, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 123, "triangles": 249603, "modelCalls": 83, "hulls": 23, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 126, "triangles": 250085, "modelCalls": 83, "hulls": 23, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 126, "triangles": 250481, "modelCalls": 83, "hulls": 23, "structures": 2, "tracks": 0 }
+  ],
+  "knights": [
+   { "camera": "home", "calls": 138, "triangles": 171228, "modelCalls": 97, "hulls": 26, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 137, "triangles": 170648, "modelCalls": 97, "hulls": 26, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 140, "triangles": 171228, "modelCalls": 97, "hulls": 26, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 140, "triangles": 171732, "modelCalls": 97, "hulls": 26, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "base": {
+  "consortium": [
+   { "camera": "home", "calls": 191, "triangles": 253858, "modelCalls": 147, "hulls": 20, "structures": 12, "tracks": 0 },
+   { "camera": "close", "calls": 175, "triangles": 248914, "modelCalls": 147, "hulls": 20, "structures": 12, "tracks": 0 },
+   { "camera": "low", "calls": 190, "triangles": 253848, "modelCalls": 147, "hulls": 20, "structures": 12, "tracks": 0 },
+   { "camera": "survey", "calls": 191, "triangles": 254242, "modelCalls": 147, "hulls": 20, "structures": 12, "tracks": 0 }
+  ],
+  "commune": [
+   { "camera": "home", "calls": 179, "triangles": 363144, "modelCalls": 135, "hulls": 25, "structures": 12, "tracks": 0 },
+   { "camera": "close", "calls": 159, "triangles": 348706, "modelCalls": 135, "hulls": 25, "structures": 12, "tracks": 0 },
+   { "camera": "low", "calls": 178, "triangles": 363186, "modelCalls": 135, "hulls": 25, "structures": 12, "tracks": 0 },
+   { "camera": "survey", "calls": 179, "triangles": 363582, "modelCalls": 135, "hulls": 25, "structures": 12, "tracks": 0 }
+  ],
+  "directorate": [
+   { "camera": "home", "calls": 162, "triangles": 299651, "modelCalls": 119, "hulls": 23, "structures": 12, "tracks": 0 },
+   { "camera": "close", "calls": 146, "triangles": 292944, "modelCalls": 119, "hulls": 23, "structures": 12, "tracks": 0 },
+   { "camera": "low", "calls": 162, "triangles": 299651, "modelCalls": 119, "hulls": 23, "structures": 12, "tracks": 0 },
+   { "camera": "survey", "calls": 163, "triangles": 299921, "modelCalls": 119, "hulls": 23, "structures": 12, "tracks": 0 }
+  ],
+  "knights": [
+   { "camera": "home", "calls": 170, "triangles": 188460, "modelCalls": 128, "hulls": 26, "structures": 12, "tracks": 0 },
+   { "camera": "close", "calls": 156, "triangles": 184604, "modelCalls": 128, "hulls": 26, "structures": 12, "tracks": 0 },
+   { "camera": "low", "calls": 172, "triangles": 188460, "modelCalls": 128, "hulls": 26, "structures": 12, "tracks": 0 },
+   { "camera": "survey", "calls": 172, "triangles": 188818, "modelCalls": 128, "hulls": 26, "structures": 12, "tracks": 0 }
+  ]
+ },
+ "met": {
+  "consortium": [
+   { "camera": "home", "calls": 269, "triangles": 266456, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 },
+   { "camera": "close", "calls": 255, "triangles": 261516, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 },
+   { "camera": "low", "calls": 270, "triangles": 266448, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 },
+   { "camera": "survey", "calls": 271, "triangles": 266842, "modelCalls": 228, "hulls": 20, "structures": 12, "tracks": 15 }
+  ]
+ },
+ "opening, kelp-labyrinth": {
+  "consortium": [
+   { "camera": "home", "calls": 73, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 71, "triangles": 158758, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 74, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 75, "triangles": 166482, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "opening, abyssal-rift-corridor": {
+  "consortium": [
+   { "camera": "home", "calls": 68, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 68, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 69, "triangles": 117464, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 68, "triangles": 117444, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "opening, kelp-labyrinth, a Harvester at work": {
+  "consortium": [
+   { "camera": "home", "calls": 75, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 73, "triangles": 158758, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 75, "triangles": 162630, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 77, "triangles": 166482, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "opening, ventfront-divide, a Harvester at work": {
+  "consortium": [
+   { "camera": "home", "calls": 71, "triangles": 170170, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "close", "calls": 68, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "low", "calls": 68, "triangles": 169602, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 },
+   { "camera": "survey", "calls": 73, "triangles": 170718, "modelCalls": 28, "hulls": 4, "structures": 2, "tracks": 0 }
+  ]
+ },
+ "met, the Consortium's hulls": {
+  "commune": [
+   { "camera": "home", "calls": 274, "triangles": 419952, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "close", "calls": 256, "triangles": 405454, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "low", "calls": 276, "triangles": 419974, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 },
+   { "camera": "survey", "calls": 276, "triangles": 420370, "modelCalls": 233, "hulls": 25, "structures": 12, "tracks": 16 }
+  ]
+ },
+ "met, the Directorate's hulls": {
+  "commune": [
+   { "camera": "home", "calls": 248, "triangles": 420098, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "close", "calls": 230, "triangles": 405608, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "low", "calls": 250, "triangles": 420086, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 },
+   { "camera": "survey", "calls": 250, "triangles": 420524, "modelCalls": 207, "hulls": 25, "structures": 12, "tracks": 14 }
+  ]
+ }
+}

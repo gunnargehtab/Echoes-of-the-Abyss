@@ -39,6 +39,7 @@ import {
 } from '../src/game/uiScale.ts';
 import { PALETTE_NAMES, PALETTES, sigColor, UI } from '../src/game/palette.ts';
 import { CHROME, DRESS, HUD_DRESS } from '../src/game/hudDress.ts';
+import { kitFor, type DressKit } from '../src/game/hudDressKit.ts';
 import { type Booted, boot } from './support/rendererSmoke.ts';
 
 describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
@@ -1450,9 +1451,9 @@ describe("the chart's marks round a pane of glass (docs/ui-ux.md §12.5 rule 7, 
         sync: () => {},
         dispose: () => {},
       };
-      // Until the match's first snapshot no glass stands, and nothing is cut.
-      // Such a frame hides the mask, which has to come back with the first pane.
-      world.chart.resetForNewMatch();
+      // Until the client has a seat no glass stands, and nothing is cut. Such a
+      // frame hides the mask, which has to come back with the first pane.
+      (world.chart as unknown as { navyKit: DressKit }).navyKit = kitFor('plate');
       world.frame(1);
       assert.equal(DRESS.glass, null, 'the premise: no glass yet');
       assert.ok(!cuts(chart), 'no glass, no cut');
