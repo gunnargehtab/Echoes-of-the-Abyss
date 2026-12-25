@@ -927,9 +927,10 @@ lamps ([step 2](screenshots/issue-2296/step-2/README.md#on-the-gtx-1070)). It is
 picked from three mock-ups that day, working yellow, on all twenty hulls and the eight yards in one
 step ([the target](screenshots/issue-2296/README.md)). The owner took the lamps' dull glass with them,
 from a trial on that GPU
-([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)), and the built models' own
-run is owed. Its numbers are SPEC, and `packages/frontend/test/claddingInk.test.ts` holds the two
-tables here to the models and to the constant.*
+([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)), and the built models match
+it there ([step 3](screenshots/issue-2296/step-3/README.md#on-the-gtx-1070)). Its numbers are SPEC, and
+`packages/frontend/test/claddingInk.test.ts` holds the two tables here to the models and to the
+constant.*
 
 Two finishes are 65 % of a Consortium hull seen from above, black plate and old oxide, and the
 recolour drew both as one dark brown. It sets a finish by its rank on its model, and both sat on
