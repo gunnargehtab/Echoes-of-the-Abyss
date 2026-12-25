@@ -20,8 +20,8 @@
  * the footprint. So it is one animal now, lying on the seabed tail to head
  * along X (factions/directorate.mjs, "The Nodule Refinery as one animal"):
  *
- * - The body: five tergites, violet and red by turns from the tail, each a
- *   dome with a black ridge standing proud at its aft edge, so the chart
+ * - The body: five tergites, black and violet by turns from the tail, each a
+ *   dome with a horn ridge standing proud at its aft edge, so the chart
  *   reads five plates and not one mound; a telson of three blades fanned
  *   flat on the seabed off the tail; and an anchor leg a side off every
  *   plate, knee up and claw on the seabed — the port legs shorter and set
@@ -33,21 +33,21 @@
  *   half a facet a segment, a black five-sided crown and a crimson tip.
  *   One colour a silo, the opposite of its plate's, so the alternation runs
  *   along the rank instead of striping up each tower.
- * - The head: the crusher, a red carapace dome whose maw is cut into its
+ * - The head: the crusher, a violet carapace dome whose maw is cut into its
  *   front shoulder, facing the hopper and the conn view's home camera —
  *   two of the dome's four rings by two of its fifteen quads (three of six
  *   by two of fifteen until #919 re-cut the dome), forward of the neck
  *   ridge so the belt clears it; the lit floor on `gullet_glow` a fifth of
- *   the dome's radius in, the throat in the dome's chitin, three fangs
+ *   the dome's radius in, the throat in the black shell, three fangs
  *   hung from the upper lip over the floor the belt runs in to across the
- *   lower one — between two black mandibles that reach out along the
+ *   lower one — between two horn mandibles that reach out along the
  *   mouth's axis and hook in to its edge, port the larger. The rostrum
  *   runs on from the brow, three stacks with hot throats stand on the
  *   head's back, and two clusters of points, three and two, are its eyes,
  *   on the crown above the mouth.
  * - The feed: the hopper raised on three legs with its mouth sunk inside
  *   the rim (`intakeMaw`, #907's), a chute from its foot onto the belt, and
- *   the gallery climbing from under it straight into the maw — a black
+ *   the gallery climbing from under it straight into the maw — a steel
  *   arched rib every 15 m, crimson points on alternate crowns, five
  *   nodules riding between the ribs, five lures hung over the belt, and
  *   a pair of jointed legs at every other rib where the bed stands high
@@ -62,8 +62,9 @@
  *   ridge lights and the gallery's crowns.
  *
  * The two mouths keep their names (`crusher_maw`, `intake_mouth`), and the
- * seven materials are the navy's `ink` at this file's strengths, so the
- * glow curve and finishes.mjs read the file as before. `exportGlb` prints
+ * three lamps are the navy's `ink` at this file's strengths. The four
+ * claddings are its ships' since #2258 (`hullSkins`), so the glow curve and
+ * finishes.mjs read the file as before. `exportGlb` prints
  * the audit; no lamp is hidden or floating.
  *
  * THE FRAME: X-long, metres, ground at y 0 and nothing under it. The conn
@@ -103,10 +104,7 @@ const DRAWN = 280.0713;
 // up to the rescale DRAWN asserts.
 const cut = directorate.cut(L / DRAWN);
 
-const red = directorate.ink.chitinRed();
-const steel = directorate.ink.weldSteel();
-const violet = directorate.ink.chitinViolet();
-const black = directorate.ink.trenchBlack();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson(2.6);
 const flood = directorate.ink.floodlightHot(3.475863563109638);
 const gullet = directorate.ink.gulletGlow();
@@ -123,20 +121,20 @@ const PLATES = [
   { x: 6, s: [26, 22, 39] },
   { x: 42, s: [24, 20, 35] },
 ];
-directorate.refineryBody(root, { violet, red, black }, { cut, z: Z, plates: PLATES });
-directorate.telsonBlades(root, [violet, black], {
+directorate.refineryBody(root, { violet, black, horn }, { cut, z: Z, plates: PLATES });
+directorate.telsonBlades(root, black, {
   at: [-118, Z],
   blades: [
-    [-0.5, 18, 0],
-    [0.08, 24, 1],
-    [0.55, 16, 0],
+    [-0.5, 18],
+    [0.08, 24],
+    [0.55, 16],
   ],
 });
 
 // The head, and the maw on the shoulder that faces the hopper.
 const head = directorate.refineryHead(
   root,
-  { red, black, gullet, light: crimson },
+  { violet, black, horn, gullet, light: crimson },
   {
     cut,
     at: [92, 0, Z],
@@ -167,7 +165,7 @@ directorate.refineryStacks(root, { steel, glow: flood }, {
 });
 
 // The silo rank, one off each plate.
-directorate.siloRank(root, { red, violet, black, light: crimson }, {
+directorate.siloRank(root, { violet, black, light: crimson }, {
   cut,
   z: Z,
   plates: PLATES,
@@ -182,7 +180,7 @@ directorate.siloRank(root, { red, violet, black, light: crimson }, {
 
 // The hopper, raised over the gallery's tail, and the gallery into the maw.
 const HOPPER = [-22, 84];
-directorate.refineryHopper(root, { violet, gullet, black, steel }, {
+directorate.refineryHopper(root, { gullet, black, horn, steel }, {
   cut,
   at: HOPPER,
   top: 23,
@@ -197,7 +195,7 @@ const into = head.lip.clone().lerp(head.floor, 0.35);
 const toward = into.clone().setY(0).sub(new THREE.Vector3(HOPPER[0], 0, HOPPER[1])).normalize();
 directorate.feedGallery(
   root,
-  { steel, black, red, light: crimson, lamp: flood, skins: [violet, red] },
+  { steel, black, light: crimson, lamp: flood, skins: [black, violet] },
   {
     cut,
     from: new THREE.Vector3(HOPPER[0], 3.2, HOPPER[1]).addScaledVector(toward, -9).toArray(),

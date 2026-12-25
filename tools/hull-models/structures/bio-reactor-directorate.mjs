@@ -17,10 +17,11 @@
  * The holdfast mat, the slab, its kerb, the six run lights and the three
  * intake arms are the kit's `reactorBed` and `reactorIntakeArm` — the
  * faction-neutral skeleton every navy bolts the same way (#608, #652) — in
- * the Directorate's ink: trench black for the holdfast, chitin violet for
- * the slab, weld steel for the kerb and the booms, crimson for the run
+ * the ships' finishes since #2258 (`hullSkins`): black for the holdfast and
+ * the slab, horn for the kerb, the rakes' tines and the anchor feet, steel for
+ * the booms and the rakes' beams, crimson for the run
  * lights. What is the Directorate's is the vessel: a carapace mound collared
- * in steel, scuted up the flank, seamed across the crown and spined down one
+ * in horn, scuted up the flank, seamed across the crown and spined down one
  * side, with a gullet running out to the Dredge's hopper, from
  * `factions/directorate.mjs`.
  *
@@ -96,23 +97,23 @@ const ARMS = { count: 3, phase: -Math.PI / 2 };
 const OUTFLOW = -Math.PI / 6;
 const deg = (d) => (d * Math.PI) / 180;
 
-const violet = directorate.ink.chitinViolet();
-const red = directorate.ink.chitinRed();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
+// Two blacks of one colour: the shell's, which wears the ships' ribs at High,
+// and the brim's, which wears none, on the holdfast mat and the slab. Those are
+// ground, and a shell's ribs run over a flat slab like the lines of a deck.
+const { violet, black, horn, steel, brim } = directorate.hullSkins();
 const lampM = directorate.ink.biolightCrimson();
 const unlit = directorate.ink.biolightUnlit();
 
 const root = new THREE.Group();
 root.name = 'bio_reactor_directorate';
 
-// The bed: the holdfast in trench black, the slab in violet, the kerb and
-// its six run lights in steel and crimson.
+// The bed: the holdfast and the slab in black, the kerb and its six run
+// lights in horn and crimson.
 // Every round part on the rule's count at its own radius (kit.mjs `asked`,
 // #919); the pad keeps the kit's turn of an eighth, a flat to the bow.
 reactorBed(
   root,
-  { holdfast: black, slab: violet, kerb: steel, lamp: lampM },
+  { holdfast: brim, slab: brim, kerb: horn, lamp: lampM },
   {
     mat: { facets: cut.round },
     pad: { facets: cut.round },
@@ -121,11 +122,11 @@ reactorBed(
 );
 
 // Three arms out into the canopy, booms in steel, throats in the unlit
-// finish, anchor feet in red and the rake tines in trench black.
+// finish, anchor feet and rake tines in horn.
 radialSeries(ARMS, (a) =>
   reactorIntakeArm(
     root,
-    { boom: steel, collar: black, throat: unlit, foot: red, rake: black },
+    { boom: steel, collar: black, throat: unlit, foot: horn, rake: horn },
     {
       bearing: a,
       drum: { facets: cut.round },
@@ -140,7 +141,7 @@ radialSeries(ARMS, (a) =>
 // The mound: 34 m of shell on the slab, collared, scuted, seamed and spined.
 directorate.reactorVessel(
   root,
-  { violet, red, black, steel, lampM, unlit },
+  { violet, black, horn, lampM, unlit },
   {
     cut,
     mound: { y: 18, r: [19, 17, 19] },
@@ -204,7 +205,7 @@ directorate.spineRank(root, {
 // The outflow: a gullet over the gap into the hopper.
 directorate.reactorOutflow(
   root,
-  { red, black, steel, unlit },
+  { violet, black, steel, unlit },
   {
     cut,
     bearing: OUTFLOW,

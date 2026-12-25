@@ -1135,6 +1135,18 @@ export const WORLD = {
 } as const;
 
 /**
+ * TUNABLE — what a yard's claddings are drawn at, as a multiple of what its navy's ships are
+ * drawn at in the same finishes, and 1 for a navy with no entry (#2258;
+ * docs/asset-prompts-3d.md, "The yards in their ships' finish"). In its ships' paint alone the
+ * Directorate's opening base stood less over the ground at Survey than the two navies' the owner
+ * had accepted. They picked a quarter on 25 December 2026, on software frames, and accept it on
+ * GPU frames. Presentation only.
+ */
+export const YARD_LIFT: Readonly<Partial<Record<Faction, number>>> = {
+  [Faction.Directorate]: 1.25,
+};
+
+/**
  * SPEC — docs/art-direction.md "UV layout and trim sheets — SPEC" (#1107).
  * A navy's sheet is filtered at four taps, Sorrowgate's number, so a deck
  * seen from the low camera keeps its plates. Presentation only.

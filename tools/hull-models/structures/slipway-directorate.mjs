@@ -18,15 +18,15 @@
  * number the export's own, read off parts.mjs. The bed, the three gantry
  * frames and the head gate are the kit's `slipwayBed`, `slipwayGantry` and
  * `slipwayHeadGate` — the faction-neutral skeleton all four files share
- * (#652, after the Vent Tap's #608) — in the Directorate's hull `ink`,
- * which the file's six materials match to the value with no emissive
- * strength written: chitin violet for the slab, the blocks and the
- * trolleys, trench black for the floor, weld steel for the beams, the
- * gullet glow for the line and the sill, biolight crimson for the
- * worklights. What is the Directorate's comes from
- * `factions/directorate.mjs`: a red carapace orb of a hull on the blocks,
- * posts that lean — steel cone legs with black claws hooked over the
- * beam, red cone pylons leaning in under a violet lintel — and the tergite
+ * (#652, after the Vent Tap's #608) — in the ships' finishes since #2258
+ * (`hullSkins`): the black shell for the slab and the blocks, steel for the
+ * floor, the beams, the trolleys and their cables. The two lamps are the
+ * file's to the value, with no emissive strength written: the gullet glow
+ * for the line and the sill, biolight crimson for the worklights. What is
+ * the Directorate's comes from
+ * `factions/directorate.mjs`: a violet carapace orb of a hull on the blocks,
+ * posts that lean — steel cone legs with horn claws hooked over the
+ * beam, violet cone pylons leaning in under a black lintel — and the tergite
  * hall: seven plates laid along the slip with their seams, spines and
  * photophores, a black lip lit six times, six anchor claws and a mandible
  * at the mouth.
@@ -118,46 +118,44 @@ const cut = directorate.cut(L / DRAWN);
 // which it draws four-sided unless asked (kit.mjs `slipwayGantry`, #919).
 const CABLE = { r: 0.4, h: 24, y: 26, facets: cut.round };
 
-const violet = directorate.ink.chitinViolet();
-const black = directorate.ink.trenchBlack();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const gullet = directorate.ink.gulletGlow();
-const red = directorate.ink.chitinRed();
-const steel = directorate.ink.weldSteel();
 const crimson = directorate.ink.biolightCrimson();
 
 const root = new THREE.Group();
 root.name = 'slipway_directorate';
 
-// The bed: violet slab and keel blocks, a black floor, the line in gullet
-// glow, and the Directorate's red carapace on the blocks under a violet deck.
+// The bed: the slab and the keel blocks in black, the floor between them in
+// steel, the line in gullet glow, and the Directorate's violet carapace on the
+// blocks under a horn deck.
 slipwayBed(
   root,
-  { slab: violet, floor: black, line: gullet, keel: violet },
-  { hull: (r) => directorate.slipwayHull(r, { hull: red, deck: violet }, { cut }) }
+  { slab: black, floor: steel, line: gullet, keel: black },
+  { hull: (r) => directorate.slipwayHull(r, { hull: violet, deck: horn }, { cut }) }
 );
 
-// Three gantries: leaning steel legs with black claws, a steel beam, a
-// violet trolley on a violet cable, and the worklight in crimson.
+// Three gantries: leaning steel legs with horn claws, a steel beam, trolley
+// and cable, and the worklight in crimson.
 for (const index of [0, 1, 2])
   slipwayGantry(
     root,
-    { beam: steel, trolley: violet, cable: violet, worklight: crimson },
+    { beam: steel, trolley: steel, cable: steel, worklight: crimson },
     {
       index,
       leg: directorate.slipwayLeg(steel, cut),
-      ornament: directorate.slipwayClaw(black),
+      ornament: directorate.slipwayClaw(horn),
       cable: CABLE,
     }
   );
 
-// The head gate: two red cones leaning in under a violet lintel.
-slipwayHeadGate(root, violet, { pylon: directorate.slipwayPylon(red, cut) });
+// The head gate: two violet cones leaning in under a black lintel.
+slipwayHeadGate(root, black, { pylon: directorate.slipwayPylon(violet, cut) });
 
 // Two halls, the +z one first as the file writes it (starboard, `hall_s`).
 bothSides((tag, sgn) =>
   directorate.slipwayHall(
     group(root, `hall_${tag}`),
-    { violet, red, black, steel, crimson },
+    { violet, black, horn, crimson },
     { sgn, cut }
   )
 );

@@ -151,7 +151,7 @@ describe("a navy's surface on a roster model", () => {
       assert.equal(navySurface('bathyarch', plain), null, plain);
   });
 
-  it("gives the Directorate's two shells one image and one texture, and its structures none (#2248)", () => {
+  it("gives the Directorate's two shells one image and one texture, and its pale and its steel none (#2248)", () => {
     const { shell_violet: violet, shell_black: black, ...more } = NAVY_SURFACE_SCALES.directorate!;
     assert.deepEqual(more, {}, 'the navy has a third surface');
     assert.deepEqual({ ...black, image: undefined }, { ...violet, image: undefined });
@@ -162,9 +162,8 @@ describe("a navy's surface on a roster model", () => {
       NAVY_SURFACE_NAMES.filter((name) => name.startsWith('directorate-')),
       ['directorate-shell_violet']
     );
-    // The edge and the steel are plain, and so is every finish a structure wears.
-    const PLAIN = ['horn_pale', 'dull_steel', 'weld_steel', 'chitin_violet', 'chitin_red'];
-    for (const plain of [...PLAIN, 'trench_black'])
+    // The edge and the steel are plain, and so is the black that is brim, rock and ground.
+    for (const plain of ['horn_pale', 'dull_steel', 'brim_black'])
       assert.equal(navySurface('directorate', plain), null, plain);
   });
 
@@ -205,9 +204,19 @@ describe("a navy's surface on a roster model", () => {
   });
 
   it("lays the opening base's larger, over the ship's own texture (#2258)", () => {
-    for (const slug of ['bastion-hadron', 'foundry-hadron'])
+    for (const slug of [
+      'bastion-hadron',
+      'foundry-hadron',
+      'bastion-directorate',
+      'foundry-directorate',
+    ])
       assert.equal(navyYardSize(slug), 10 / 3, slug);
-    for (const slug of ['refinery-hadron', 'clarion-hadron', 'bastion-pelagia'])
+    for (const slug of [
+      'refinery-hadron',
+      'clarion-hadron',
+      'cantor-directorate',
+      'bastion-pelagia',
+    ])
       assert.equal(navyYardSize(slug), 1, slug);
     const files = readdirSync(new URL('../../../docs/concept-art/models/', import.meta.url));
     for (const slug of Object.keys(NAVY_YARD_SIZES))

@@ -12,8 +12,7 @@
  * counter-spike, a stinger of three barbed segments for a gun, and five claws
  * on the seabed. The claw rank runs 0, 1, 2, 4, 5 — the gap is the approved
  * turret's and it stays, because "asymmetric, yet regimented" is what a
- * regular rule with a hole in its result looks like — and its skins alternate
- * by the claw's number, so the gap leaves 4 red beside 5 black.
+ * regular rule with a hole in its result looks like.
  *
  * A port of the approved export (docs/concept-art/models/sentinel-turret-
  * directorate.glb at 0522b01~1), part for part in its order, every number the
@@ -23,17 +22,14 @@
  * grown after the stinger, the claws' points rise out and up from bases
  * near the mound, two of the three nav marks sit low on the flank rather
  * than on the crown, and the lamp burns at 0.905 of full strength. The
- * export's steel (#27313B) and lamp base (#2C0A12) carried the hull
- * palette's names at values of their own; #888 brought both onto the
- * navy's ink (#3A3F4A and #1A0810; docs/asset-prompts-3d.md Block 2b, rule
- * 3), and since the steel was this file's brightest colour, the turret's
- * register in the conn view is set a step lower now than the export's was.
- * The right step: anchored on the navy's steel, the turret's shared names
- * render within 2% of the same names on every other model (violet 0.0987
- * against 0.0976, the crimson base 0.0753 against 0.0750), where before
- * they rendered brighter than anywhere else in the navy. Only its own
- * `chitin_red_dark` drops (0.1352 → 0.1076), nearer the block's "nearly
- * black".
+ * export's lamp base (#2C0A12) was a value of its own under the hulls' name;
+ * #888 brought it onto the navy's ink (#1A0810; docs/asset-prompts-3d.md
+ * Block 2b, rule 3).
+ *
+ * The claddings are its ships' since #2258 (`hullSkins`), where the turret had
+ * a red of its own, `chitin_red_dark`, to be "nearly black". The ships' two
+ * shells are darker than that red was, and the horn on its barbs, its tip and
+ * its claws is what keeps them so (`ink.hornPale`).
  *
  * The one (#645, off #540 Phase 6): the two flank marks ride their scutes.
  * The export put `nav_mark_0` at y 0.75 and `nav_mark_1` at 1.15, on the
@@ -110,10 +106,7 @@ const FLAT = [Math.PI / 2, 0, 0];
 // Every scute is the same plate — 1.2 long, 0.5 deep, 0.9 wide of its orb.
 const PLATE = [1.2, 0.5, 0.9];
 
-const violet = directorate.ink.chitinViolet();
-const black = directorate.ink.trenchBlack();
-const steel = directorate.ink.weldSteel();
-const red = directorate.ink.chitinRedDark();
+const { violet, black, horn, steel } = directorate.hullSkins();
 const crimson = directorate.ink.biolightCrimson(0.9050991089119129);
 
 const root = new THREE.Group();
@@ -123,7 +116,7 @@ root.name = 'sentinel_turret_directorate';
 // the collar the head turns in, and the skirt at its foot.
 directorate.carapaceMound(
   root,
-  { violet, black, steel },
+  { violet, black, horn },
   {
     cut,
     mound: { r: 3, down: 0.42, ...drawn([0.15, 0, -0.1], [0, 0, 0], [1.15, 0.85, 1]) },
@@ -135,7 +128,7 @@ directorate.carapaceMound(
 
 // Five scutes plated round the mound, each its own size, each laid on the
 // flank its own way — a regular rule, never a regular result.
-directorate.baseScutes(root, [black, red], {
+directorate.baseScutes(root, [black, violet], {
   cut,
   scutes: [
     {
@@ -186,7 +179,7 @@ directorate.baseScutes(root, [black, red], {
 // rolled 0.14; and three antennae raked off the brow, each its own length.
 const head = directorate.browHead(
   root,
-  { red, black, violet },
+  { violet, black },
   {
     ...drawn([0.1, 2.75, 0], [0, 0.3, 0]),
     cut,
@@ -209,7 +202,7 @@ const head = directorate.browHead(
 // pitched 0.9 — three barbed segments closing on the tip and its one lit pip.
 directorate.stingerBarrel(
   head,
-  { steel, violet, black, pip: crimson },
+  { steel, black, horn, pip: crimson },
   {
     ...drawn([0.55, 0.15, 0.45], eulerXYZ([0.9, 0.35, 0], 'YXZ')),
     cut,
@@ -241,7 +234,7 @@ directorate.stingerBarrel(
 
 // The counter-spike that balances the stinger — grown after it, as the file
 // has it — pitched back 1.9 rad and yawed 0.5 on the head.
-directorate.counterSpike(head, violet, {
+directorate.counterSpike(head, black, {
   r: 0.22,
   length: 1.8,
   facets: 5,
@@ -269,7 +262,7 @@ directorate.photophoreDomes(root, crimson, {
 
 // The claw rank on the seabed, gap and all: cones whose points rise out and
 // up from bases near the mound, each laid its own way.
-directorate.clawGrips(root, [red, black], {
+directorate.clawGrips(root, horn, {
   facets: 5,
   grips: [
     {
@@ -324,7 +317,7 @@ directorate.clawGrips(root, [red, black], {
 // a capsule laid on its side and rolled 0.4 — and the flange.
 directorate.magazine(
   root,
-  { steel, red },
+  { steel, violet },
   {
     cut,
     pipe: { radii: [0.13, 0.16], length: 2.3, ...drawn([-1.5, 1.6, 0.9], [0.25, 0, 0.55]) },

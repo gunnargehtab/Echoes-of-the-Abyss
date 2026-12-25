@@ -731,9 +731,11 @@ block that asks for "insectoid, segmented crustacean forms": four low ribs a til
 keel, the ground between two of them scored once down its middle, and a rank of pits either
 side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
 one of a rank a rib's pitch apart, no taller than the next, so a flank shows ribs at its
-axis as it does above and below it. One image serves both of the hulls' shells, `shell_violet` and
-`shell_black`, which are one skin in two colours. The structures wear none, and the finish it
-is worn with moves both qualities
+axis as it does above and below it. One image serves both of the navy's shells, `shell_violet` and
+`shell_black`, which are one skin in two colours. The structures wear it since #2258, in
+development, and the Bastion and the Foundry lay it at three and a third times the size ([The yards
+in their ships' finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
+The finish it is worn with moves both qualities
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
 *The Consortium's was accepted on 24 December 2026, on the named GPU's frames of the hulls and the
