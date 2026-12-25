@@ -112,8 +112,9 @@ than 0.5, so 0.03 to 0.18 % of their pixels moved.
 
 - **The run on the GTX 1070**, with the palettes and reduced motion.
 - **The Commune's and the Knights' lamps** are polished to between 0.1 and 0.4, but for the Spore Veil's
-  haze, and were not filmed silent. The Directorate's went dull next
-  ([issue-2248, step 5](../../issue-2248/step-5/README.md)).
+  haze, and were not filmed silent
+  ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)). The Directorate's went dull
+  next ([issue-2248, step 5](../../issue-2248/step-5/README.md)).
 
 ## Taking the frames
 

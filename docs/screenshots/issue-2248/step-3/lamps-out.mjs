@@ -183,6 +183,8 @@ const yardBox = async (x, z) => {
 };
 /** The pixels in a box of the frame as it stands that only a lamp should reach. */
 const bright = async ([x0, y0, x1, y1]) => {
+  // A match whose connection drops lays dark glass over the world, and would count as dark.
+  if (await page.locator('.game-overlay').count()) throw new Error('the match lost its connection');
   const { pixels } = decodeRgb(await page.screenshot());
   let over = 0;
   for (let y = y0; y < y1; y++)

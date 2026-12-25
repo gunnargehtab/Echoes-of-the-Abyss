@@ -114,6 +114,10 @@ const hud = (shown) =>
       if (el !== world && !el.contains(world) && el.tagName !== 'CANVAS')
         el.style.visibility = on ? '' : 'hidden';
   }, shown);
+/** A match whose connection drops lays dark glass over the world, and a frame of that is no evidence. */
+const live = async () => {
+  if (await page.locator('.game-overlay').count()) throw new Error('the match lost its connection');
+};
 /** The first frames after a jump can run bright, so a still waits for `frames` of them. */
 const shoot = async (file, { xM, zM, depthM }, [distance, yawDeg, pitchDeg], frames = 16) => {
   await page.evaluate(
@@ -129,6 +133,7 @@ const shoot = async (file, { xM, zM, depthM }, [distance, yawDeg, pitchDeg], fra
       }),
     frames
   );
+  await live();
   await page.screenshot({ path: file });
 };
 const hull = (name) => staged.find((unit) => unit.name === name);
