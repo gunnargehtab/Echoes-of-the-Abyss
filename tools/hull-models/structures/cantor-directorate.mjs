@@ -32,7 +32,7 @@
  *   as the lower tier is, because the black shell is lost on the violet one
  *   (directorate.mjs `hullSkins`).
  * - The three plates are patches of three spheres, 5.53, 5.531 and 5.532,
- *   a millimetre apart, at the dome's own centre; each fills its own window
+ *   9 mm apart as built, at the dome's own centre; each fills its own window
  *   of the sphere.
  * - `skirt_claw_3` and `_7` were never grown (ten stations of 2π/10 from
  *   0.3 rad; the rank runs 0, 1, 2, 4, 5, 6, 8, 9) — the turret's claw rank

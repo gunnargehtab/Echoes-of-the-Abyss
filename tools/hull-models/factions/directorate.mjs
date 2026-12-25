@@ -3638,7 +3638,7 @@ export function carapaceTiers(root, { tiers, cut: rule = METRE }) {
  * `dome_shell`, 5.4 (16 × 9 in the file), and the Bastion's
  * `carapace_crown`, 3.25 (10 × 5) squashed to 0.8 in height by its node —
  * and, on the Cantor, three `shell_plate`s: patches of a slightly larger
- * sphere (5.53, 5.531 and 5.532 — a millimetre apart each, so none fights
+ * sphere (5.53, 5.531 and 5.532 — 9 mm apart each as built, so none fights
  * the one under it) at the same centre, each a window `phi` and `theta`
  * [start, length] wide (16 × 3 in the file). The export drew them two-sided
  * in a violet of their own; they are dull steel since #2258, one-sided,
@@ -4565,7 +4565,7 @@ export function aimedSpikes(root, { spike: spikeMat, tip: tipMat }, { spikes: li
  * (kit `pierced`), on the shoulder that faces the belt's high end, where
  * the nodules come off; the floor is those same cells `recess` nearer
  * the centre, lit; and the throat is the hole's rim dropped to the
- * floor's, a quad a rim segment, in the cowl's chitin. Rim, throat and
+ * floor's, a quad a rim segment, in the black shell. Rim, throat and
  * floor share their vertices, so the mouth is sealed on every side and
  * what shows through it is its lit floor and the throat's walls, nothing
  * beside them — and nothing of the floor stands outside the shell, which
