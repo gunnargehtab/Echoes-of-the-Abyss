@@ -281,6 +281,112 @@ export const FREE_WATER_HIGH_VENTS = {
 } as const;
 
 /**
+ * TUNABLE — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367):
+ * the crater's approved animals on the three skirmish maps, at the High
+ * graphics quality alone. The crater's are slots an author placed; these stand
+ * by one rule from what the room publishes about a map: its cells, its kelp
+ * beds and its resource fields (mapLife.ts). Never from who stands where.
+ *
+ * A row is one habitat's animals. `OVER_FLOOR_M` is how far over the seabed a
+ * school's loop runs, in metres of depth; `DEPTH_M` a depth in the water
+ * instead, for what hangs and does not swim. A `MOTION` and a `STATION` read as
+ * `FREE_WATER_HIGH_LIFE`'s do.
+ */
+export const MAP_LIFE = {
+  SEED: 2367,
+  /**
+   * The lines no body's axis crosses, metres: the Lid's, the Shelf's and the
+   * Mid-Water's floors (docs/systems-depth.md §1), and the one under which
+   * nothing in the bestiary lives (docs/bestiary.md §4).
+   */
+  LINES_M: [150, 400, 1800, 2700],
+  /** The least water under a loop, metres of depth: 24 drawn metres, over a vent field's 21 of relief. */
+  CLEAR_M: 110,
+  /**
+   * Schooling fry round a marked bed's groves, one grove in two, under the
+   * Shelf's 400 m line alone. The Lampfry, whose scatter is a tell, lives over
+   * that line (docs/bestiary.md §4), so a shoal seen there is always theirs.
+   */
+  BED_FRY: {
+    SCHOOLS: 3,
+    COUNT: 40,
+    OVER_FLOOR_M: 120,
+    MOTION: { radiusM: 75, periodS: 320, depthSwingM: 8, axisM: 0.06 },
+    STATION: { alongM: 7, acrossM: 1.6, depthM: 5 },
+  },
+  /**
+   * One ray gliding round a marked bed, in the water the hulls work: the one
+   * body of a bed a player sees from past a few hundred metres.
+   */
+  BED_RAY: {
+    OVER_FLOOR_M: 190,
+    MOTION: { radiusM: 150, periodS: 420, depthSwingM: 14, axisM: 0.76, bankDeg: 18 },
+  },
+  BED_CRABS: { COUNT: 4, MOTION: { radiusM: 20, periodS: 240, depthSwingM: 0, axisM: 0 } },
+  /** Outer fish milling round a vent field's stacks, dark against their light. */
+  VENT: {
+    SCHOOLS: 3,
+    COUNT: 9,
+    OVER_FLOOR_M: 200,
+    MOTION: { radiusM: 48, periodS: 170, depthSwingM: 25, axisM: 0.78 },
+    STATION: { alongM: 20, acrossM: 3, depthM: 12 },
+  },
+  /** A looser school of them round a ruin, and round a grove no map marks as a bed. */
+  SCHOOL: {
+    SCHOOLS: 2,
+    COUNT: 7,
+    OVER_FLOOR_M: 170,
+    MOTION: { radiusM: 85, periodS: 320, depthSwingM: 11, axisM: 0.78 },
+    STATION: { alongM: 14, acrossM: 6, depthM: 14 },
+  },
+  /** Deep fish over a trench floor, each with its six seats of light. */
+  TRENCH: {
+    COUNT: 10,
+    OVER_FLOOR_M: 160,
+    MOTION: { radiusM: 44, periodS: 240, depthSwingM: 30, axisM: 0.28 },
+  },
+  /**
+   * Comb jellies in the dark water over a trench, a loose column of them from
+   * under the Shelf's line to the Mid-Water's floor: the one thing in the frame
+   * that says how far down the drop goes.
+   */
+  COMBS: {
+    COUNT: 16,
+    DEPTH_M: [430, 1750],
+    SPREAD_M: 120,
+    MOTION: { radiusM: 16, periodS: 420, depthSwingM: 8, axisM: 2.51, bankDeg: 8 },
+  },
+  /** Lanterns adrift over a kelp bed and over an ore field, on the Shelf. */
+  LANTERNS: {
+    BED: 5,
+    FIELD: 3,
+    DEPTH_M: [165, 215],
+    SPREAD_M: 190,
+    MOTION: { radiusM: 14, periodS: 280, depthSwingM: 10, axisM: 2.76, bankDeg: 12 },
+  },
+  /** One manta over each ore field, grazing what the field's haze feeds. */
+  MANTA: {
+    DEPTH_M: 185,
+    MOTION: { radiusM: 95, periodS: 330, depthSwingM: 8, axisM: 0.79, bankDeg: 32 },
+  },
+  /**
+   * A river of lanterns over each quarter of 16 by 16 cells, where its water is
+   * deepest: the crater's far bloom (`FREE_WATER_HIGH_LIFE.BLOOM`), shorter and
+   * half as many, on the same kind of eddy.
+   */
+  RIVER: {
+    BLOCK: 16,
+    COUNT: 60,
+    RADII_M: [560, 260],
+    SPAN_DEG: 230,
+    DEPTH_M: 200,
+    STATION: { acrossM: 55, depthM: 35 },
+    MOTION: { periodS: 9000, depthSwingM: 0, axisM: 2.76, bankDeg: 12 },
+    EDDY: { SKEW: 0.3, SPREAD: 0.4, WANDER_M: [8, 20], WANDER_LAPS: [9, 22] },
+  },
+} as const;
+
+/**
  * docs/free-water-slice.md §9, Opening view: how the study's orbit opens on the
  * first sight of the force. SPEC: the heading toward mark A, 34 degrees east
  * of north; 15 degrees of pitch; the focus at the hulls' 300 m exercise depth.

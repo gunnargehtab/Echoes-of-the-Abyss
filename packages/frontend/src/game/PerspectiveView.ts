@@ -1949,11 +1949,14 @@ export class PerspectiveView {
    * and which public landmarks its ground stands (gate 1). The landmarks
    * are the layer's to stand on the next rebuild, so a map named after the
    * ground arrived rebuilds the dressing now. Its kelp beds come with it and
-   * are dressed the same way (environment.ts `scatterBeds`, #2366).
+   * are dressed the same way (environment.ts `scatterBeds`, #2366). `skirmish`
+   * says whether its places hold decorative animals (mapLife.ts, #2367): a
+   * mission's water holds what its author put in it.
    */
-  setMap(mapId: string, beds: readonly KelpBed[] = []): void {
+  setMap(mapId: string, beds: readonly KelpBed[] = [], skirmish = false): void {
     this.mapId = mapId;
     this.environment.setBeds(beds);
+    this.environment.setLife(skirmish);
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);
     }
@@ -6497,7 +6500,8 @@ export class PerspectiveView {
       now,
       this.waterReach,
       this.decorationTickMs +
-        Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs))
+        Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs)),
+      this.camera.position
     );
     for (const detail of this.drawnDetails()) detail.props.tick(now, this.waterReach);
     this.connParts.mark('decor', performance.now());

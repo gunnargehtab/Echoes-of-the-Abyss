@@ -454,6 +454,8 @@ export interface PropPlacement {
    * what lies down while that bed grips nothing (environmentLayer.ts).
    */
   bed?: number;
+  /** A plant whose light its neighbour carries at High: a bed's (`BED_LIT`), or one High alone stands. */
+  unlit?: true;
   /** A fixture retains its slot when public ground no longer admits it. */
   disabled?: boolean;
   /**
@@ -615,7 +617,7 @@ export function placeAll(
     }
     if (openKelp === 'thinned') {
       for (const { placement } of scatterProps(terrain, specs, look, 'returned')) {
-        placements.push(placement);
+        placements.push({ ...placement, unlit: true });
       }
     }
   }
@@ -930,6 +932,16 @@ export const BED_STANDS: BedStand = {
 export const BED_GROVE = { APART_M: 260, STANDS: 5 } as const;
 
 /**
+ * TUNABLE — one cluster in so many of a grove's lights the water at High, and
+ * how many clusters' light it carries; a stand is dark. Fourteen lone
+ * clusters' light in 400 m floods a near frame, and a mark has to read over it,
+ * so a grove has a glowing heart among dark stands. The heart is brighter than
+ * a lone cluster, since the cap on a map's sources (`WORLD_LIGHT.MAX`) keeps the
+ * brightest and a bed's glow is what finds it. Every plant keeps its lit tips.
+ */
+export const BED_LIT = { EACH: 3, PLANTS: 1.3 } as const;
+
+/**
  * TUNABLE — the most the ground may change across one plant's plan, metres of
  * depth: 60 m is 13 drawn metres over a 120 m stand. The drawn ground runs
  * straight between cell centres, so a garden's flat top is the 250 m between
@@ -958,6 +970,7 @@ export function* scatterBeds(
     const hearts = bedGroves(terrain, at);
     if (hearts.length === 0) continue;
     const stood: { x: number; y: number }[] = [];
+    const inGrove = hearts.map(() => 0);
     const [long, across] = stand.planM;
     for (let k = 0; stood.length < want && k < want * BED_TRIES; k++) {
       const heart = hearts[k % hearts.length]!;
@@ -973,6 +986,7 @@ export function* scatterBeds(
       if (Math.hypot(x - at.x, y - at.y) + long / 2 > at.radiusM) continue;
       if (stood.some((o) => Math.hypot(o.x - x, o.y - y) < stand.apartM)) continue;
       if (!levelKelp(terrain, x, y, long, across, yawRad)) continue;
+      const lit = stand === BED_CLUSTERS && inGrove[k % hearts.length]!++ % BED_LIT.EACH === 0;
       stood.push({ x, y });
       const [lo, hi] = spec.scaleJitter;
       yield {
@@ -984,6 +998,7 @@ export function* scatterBeds(
           scale: lo + (hi - lo) * propHash([...salt, 0x9e3779b9]),
           cellIndex: Math.floor(y / terrain.cellM) * terrain.cols + Math.floor(x / terrain.cellM),
           bed,
+          ...(lit ? {} : { unlit: true as const }),
         },
         spec,
       };
@@ -1135,7 +1150,7 @@ function placeOf(col: number, row: number): { share: number; corner: [number, nu
  * beds: what the beds stand, the ground between them gives up, so a bed reads
  * as the kelp there and the map costs what it did (gate 6). High's bound is a
  * frame's time and its stands mark a bed, so there the open kelp has the rest
- * back, after every slot Low stands.
+ * back, after every slot Low stands, and unlit: the map's sources are capped.
  */
 export const OPEN_KELP_SHARE = 0.3;
 

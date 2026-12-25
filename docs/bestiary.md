@@ -47,8 +47,8 @@ Modifiers, additive to perceived loudness:
 
 Every creature emits SIG and resolves through the same tiers you do. At Tier 1 and Tier 2 there is **no marker, colour, or sound that distinguishes fauna from an army** — see [audio-direction.md](audio-direction.md) §7. Classification at Tier 3 is the moment you find out, and it is a genuine relief or a genuine problem.
 
-That rule describes simulated fauna. The future, development-only
-[free-water slice](free-water-slice.md) §5 explicitly licenses eight public decorative
+That rule describes simulated fauna. The [free-water slice](free-water-slice.md) §5, a
+development map, explicitly licenses eight public decorative
 shapes outside this roster, four small, one ray of 18 m (#1777), one drifting medusa
 of 6 m (#1837, the owner's commission of 20 November 2026), one manta of 18 m (#1867,
 the owner's commission of 21 November 2026) and one comb jelly 3.5 m across (#1858, the
@@ -58,6 +58,15 @@ entity, target, yield, collision or response to a participant, never scenic copi
 hidden gameplay animals. Their deterministic motion reveals no occupancy. Existing
 Lampfry and Tetherjelly tells, fauna contacts and species-shaped stipples are unchanged;
 this limited art abstraction does not introduce silent creatures into the simulation.
+
+**The same eight live on the three skirmish maps**, at the High graphics quality alone
+([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). The licence is
+the crater's word for word, and [map-visuals.md](map-visuals.md) §8 is where they stand.
+Beside a real Drift it needs two lines more, both drawn from §4. No school of fry swims in
+the Shelf, because that is the Lampfry's water and a Lampfry's scatter is a tell: a shoal
+over 400 m is always an animal that heard something. And no body hangs under 2,700 m, where
+nothing lives. A mission map holds none, since a mission's water holds what its author put in
+it, and some are written to hold nothing.
 
 Consequences the design wants:
 

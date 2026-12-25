@@ -877,7 +877,8 @@ faction and no interface token wears. The owner accepted them with High's first 
 [#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837) on 17 December 2026, and `jelly-lantern` with the
 lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), and a deep fish's seats with #1857 on 21 December 2026.* Three more world-owned sources at the High graphics quality, each the light a
 body of the free-water crater's decorative life carries of its own
-([art-direction.md](art-direction.md#life-in-the-worlds-light)).
+([art-direction.md](art-direction.md#life-in-the-worlds-light)), and the same body on a
+skirmish map since #2367 ([map-visuals.md](map-visuals.md) §8).
 
 `life-glint`, `#B9BFA2`, is one point on a schooling fry's flank, and one on each of a
 deep fish's six photophore seats (#1857). A pale bone white with
@@ -1105,7 +1106,7 @@ The planned [free-water slice](free-water-slice.md) §5 applies this same public
 point channel to its decorative deep fish, not to a gameplay animal: non-emissive
 bodies with at most six soft photophore dots each, bounded by rung 5. No lit skin,
 halo, new ground-light family or response to a participant is licensed. Its other
-decorative animals carry no emission; this exception remains confined to the study. At
+decorative animals carry no emission; at Low this exception remains confined to the study. At
 High a schooling fry carries one point of world light, `life-glint`, a deep fish's
 seats carry that token in place of their dots, a drifting
 jelly is drawn as a lantern, `jelly-lantern`, the far bloom's 120 over the

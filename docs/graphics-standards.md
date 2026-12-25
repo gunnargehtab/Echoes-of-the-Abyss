@@ -411,8 +411,10 @@ The gate has **two rules**:
   `packages/frontend/test/rendererConnView.test.ts` asserts the canned scene holds exactly
   its live tracks, and that a ghosted or classified one leaves it.
 
-The future [free-water study](free-water-slice.md) §5 licenses public decorative
-microfauna as environment props, never as a handover from the contact list. They
+The [free-water study](free-water-slice.md) §5 licenses public decorative
+microfauna as environment props, never as a handover from the contact list, and
+[map-visuals.md](map-visuals.md) §8 stands the same bodies on the skirmish maps at High
+([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). They
 must be independent of hidden state and pass the normal model and prop budgets.
 This is not permission to mesh a gameplay animal at any tier or to replace its tell.
 
@@ -550,7 +552,9 @@ bed, and the open kelp of a map that marks any keeps under a third of its scatte
 Ventfront Divide, the tightest map, stands 117,624 of the 120,000 with its six beds grown,
 where it stood 115,802 with them bare. High stands the crater's kelp stands in them
 beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
-reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms.
+reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms. So are a
+skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
+alone and are drawn only as far as each reads.
 
 The free-water slice's crater fixture is the one carve-out from this reservation and from
 the frame's 400,000, by the owner's decision on #1712 (2 November 2026): a development

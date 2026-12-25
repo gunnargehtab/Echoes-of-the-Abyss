@@ -654,7 +654,9 @@ bands and not slots.
 the existing stipples would preserve today's presentation but not the requested close
 wildlife. Converting gameplay fauna into public fish would disclose hidden state and is
 not an option. The chosen alternative is public microfauna decoration, only in this
-opt-in fixture, independent of the bestiary's simulated roster. These are descriptive
+opt-in fixture, independent of the bestiary's simulated roster. *Since #2367 the same bodies
+also stand on the skirmish maps at High, by a rule and not by this list
+([map-visuals.md](map-visuals.md) §8); what is written here is the crater's.* These are descriptive
 asset names, not new gameplay species; no statistics or ecological powers are implied.
 The ray is the one large body of Low's list, added on #1777 when the opening frame could
 read none of the four small ones: 18 m across, under a third of the smallest Sounder, a

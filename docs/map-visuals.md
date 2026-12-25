@@ -403,6 +403,44 @@ the Echo Layer knows.
 - **Fauna colours stay the palette's.** `FAUNA_COLOR` in all four palettes. The reference's
   cyan and ember options do not transfer: cyan is the interface's voice and ember is the vents'.
 
+### Decorative life on a skirmish map
+
+*In development ([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)):
+the numbers are TUNABLE until the owner accepts a frame.* At the High graphics quality a
+skirmish map's places hold the eight decorative animals the free-water crater was given
+([free-water-slice.md](free-water-slice.md) §5), under the licence in
+[bestiary.md](bestiary.md) §3. The crater's stand where an author put each one. A shipped
+map's stand by one rule, and the rule reads only what the room publishes about the ground:
+its cells, its kelp beds and its resource fields.
+
+| Place | What lives there | Depth of its axis |
+| --- | --- | --- |
+| A marked kelp bed | Fry round every second grove, one ray, crabs on the floor, lanterns over it | Fry about 120 m over the floor and never above 400 m; the ray 190 m over it; lanterns 165 to 215 m |
+| A vent field | Outer fish milling before its light | 200 m over the floor |
+| A ruin, or a kelp grove no map marks | A loose school of outer fish | 170 m over the floor |
+| A trench | Deep fish at its floor, and a column of comb jellies in the water over it | 160 m over the floor and never under 2,700 m; the column 430 to 1,750 m |
+| An ore field | One manta, and lanterns | 185 m; 165 to 215 m |
+| Each quarter of the map | One river of 60 lanterns, over its deepest water | 200 m |
+| A Resonance Field, and the crystal | Nothing: that silence is the biome's | |
+
+A *place* is where a biome's props gather ([art-direction.md](art-direction.md),
+"Environmental Shapes"), so the animals keep to what a player already looks at. Four rules hold
+every one of them:
+
+- **It says nothing about the match.** The list is the same for every client. Where a body is
+  depends on match time alone: no hull, shot, ping or camera moves one, and it never scatters.
+- **It keeps the crater's lines.** A body's axis stays on one side of 150, 400 and 1,800 m all
+  lap long, so a lantern over a hull still says Shelf and a comb jelly still says Mid-Water.
+- **It clears the ground**, by 110 m of depth under the whole of its loop, and never swims
+  through rock or under a roof.
+- **It is drawn only as far as it reads**: a crab to 500 m, a fry to 700, a deep fish to 1,400,
+  an outer fish to 1,700 and a comb jelly to 3,500. Lanterns, rays and mantas have no limit.
+
+Low draws none, and a mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
+the rules over the three maps.
+
+### What the stipple spends
+
 The budget is gate 6's, and the two kinds spend it differently. Public life is conn geometry:
 one Points draw per kind, a dot cap per field, and the pulse on the GPU. Classified animals are
 overlay ink, because gate 5 keeps the enemy out of the conn scene at every tier: no draw call

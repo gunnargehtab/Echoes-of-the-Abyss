@@ -196,13 +196,15 @@ describe('pending prop delivery', () => {
     live.rebuild(changed, () => -200);
     dead.rebuild(old, () => -100);
     dead.destroy();
-    const expected = placeProps(changed);
+    // By the look the layers wear: the standard one gathers its props (#2373).
+    const scatter = (ground) => placeProps(ground, undefined, 'sorrowgate');
+    const expected = scatter(changed);
     assert.ok(expected.length > 0);
     // Every slug either map stands is requested, and each request reaches
     // loadAsync only once its own URL module resolves, so the loads arrive
     // apart. Resolving whatever had arrived by the first poll left a later
     // one pending for good, which reads as a delivery that never came (#1745).
-    const slugs = new Set([...placeProps(old), ...expected].map((p) => p.slug));
+    const slugs = new Set([...scatter(old), ...expected].map((p) => p.slug));
     await until(() => pending.length === slugs.size);
     pending.forEach((p) => p.resolve(source()));
     await until(() => live.stats().props === expected.length);
@@ -218,7 +220,7 @@ describe('pending prop delivery', () => {
       list.filter(
         (p) => Math.abs((p.cellIndex % 8) - 3) > 1 || Math.abs(Math.floor(p.cellIndex / 8) - 3) > 1
       );
-    assert.deepEqual(unaffected(expected), unaffected(placeProps(old)));
+    assert.deepEqual(unaffected(expected), unaffected(scatter(old)));
     const kelp = env.envTemplate('env-kelp-cluster', 30, 2, () => {}, 'sorrowgate');
     assert.ok(kelp?.sway);
     live.tick(1000);

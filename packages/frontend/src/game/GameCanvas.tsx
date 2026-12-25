@@ -672,7 +672,9 @@ export function GameCanvas({
           },
           onMap: (map) => {
             activeRenderer.setMap(map);
-            if (!cancelled) perspective.setMap(map.id, kelpBeds(map.hazards));
+            if (!cancelled) {
+              perspective.setMap(map.id, kelpBeds(map.hazards), missionId === undefined);
+            }
             setMapName(map.name);
             setMaxSlots(map.seats);
           },
