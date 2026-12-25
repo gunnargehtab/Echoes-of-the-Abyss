@@ -5374,6 +5374,9 @@ export class PerspectiveView {
           transparent: true,
           side: DoubleSide,
           depthWrite: false,
+          // The clear margin round the hull draws nothing, so that it takes no
+          // lamp's mark back either (`coverLamps`, below).
+          alphaTest: 1 / 255,
           // Multiplies the baked map down onto the lit scene's register.
           color: new Color().setScalar(SPRITE_REGISTER),
         })
@@ -5455,7 +5458,11 @@ export class PerspectiveView {
       applyLiveGlow(model, spec.liveSig, spec.restSig);
       handle.restGlow = model.glow;
     } else {
-      (handle.mesh.material as MeshBasicMaterial).opacity = spec.dimmed ? 0.45 : 1;
+      const material = handle.mesh.material as MeshBasicMaterial;
+      material.opacity = spec.dimmed ? 0.45 : 1;
+      // At full strength a sprite hides the lamps behind it, and it blends, so
+      // it draws after them and takes their marks back, as a closed roof does.
+      coverLamps(material, !spec.dimmed);
     }
     handle.shadowRadius =
       draw *

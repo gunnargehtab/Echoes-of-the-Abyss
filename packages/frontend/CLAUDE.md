@@ -22,9 +22,10 @@ the lamp halo (`lampHaloPass.ts`), then the chromatic split (`chromaticSplit.ts`
 Each copy binds `READ_FRAMEBUFFER` with raw GL and rebinds `FRAMEBUFFER` after, since
 three's cache never tracks READ, and each pass runs with `autoClear` off, restored after;
 the halo's also clear with alpha 0. The halo skips what a lamp marked in the canvas stencil,
-so an opaque lamp draws last of the opaque (`LAMP_ORDER`), and a solid mesh that blends takes
-back the marks it covers (`coverLamps`, #2321). The split's copy is the encoded canvas, so its
-draw writes texels back without `<colorspace_fragment>`. The view counts the frame whole:
+so an opaque lamp draws last of the opaque (`LAMP_ORDER`), and what hides a lamp and blends, a
+closed roof at Low or a flat sprite, takes back the marks it covers (`coverLamps`, #2321). The
+split's copy is the encoded canvas, so its draw writes texels back without
+`<colorspace_fragment>`. The view counts the frame whole:
 `renderer.info.autoReset` is off and reset once a frame.
 
 That is the Low graphics quality. High (`highFrame.ts`, behind the Graphics quality

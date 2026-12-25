@@ -19,11 +19,13 @@ import {
   AdditiveBlending,
   Box3,
   InstancedMesh,
+  Mesh,
   MeshStandardMaterial,
   ShaderLib,
   ShaderMaterial,
   Vector3,
   type Group,
+  type Material,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
@@ -37,6 +39,7 @@ import {
   wearWorldLight,
   type EnvTemplate,
 } from '../src/game/environmentModels.ts';
+import { LAMP_ORDER } from '../src/game/lampHaloPass.ts';
 import { PALETTES, setActivePalette } from '../src/game/palette.ts';
 import { keepsGlowOutsideToneMapping, TONED_SURFACE } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
@@ -98,6 +101,47 @@ describe('prop scale', () => {
     // it stood 7.4 m tall.
     close(size.y, 6, 'boulder height');
     close(Math.max(size.x, size.z), 9.7736, 'boulder vertex extent');
+  });
+});
+
+describe('props and the lamps they stand before (#2321)', () => {
+  it('stands every committed prop opaque, and before an own lamp draws', async () => {
+    // docs/art-direction.md, "Lamp halo — SPEC", Composite: a rock drawn after the lamp it
+    // hides would keep the lamp's mark and stand dark in the glow.
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    for (const spec of ENVIRONMENT_PROPS)
+      primeEnvTemplate(
+        spec.slug,
+        buildTemplate(await parse(spec.slug), spec.footprintM, spec.swayM)
+      );
+    const layer = new EnvironmentLayer();
+    try {
+      layer.rebuild(
+        terrain,
+        () => -100,
+        ENVIRONMENT_PROPS.map(({ slug }, i) => ({
+          slug,
+          xM: 500 + i * 250,
+          yM: 500,
+          yawRad: 0,
+          scale: 1,
+          cellIndex: 0,
+        }))
+      );
+      assert.equal(layer.stats().props, ENVIRONMENT_PROPS.length, 'every prop stands');
+      let parts = 0;
+      layer.group.traverse((object) => {
+        if (!(object instanceof Mesh)) return;
+        parts++;
+        const material = object.material as Material;
+        assert.equal(material.transparent, false, `${object.name} ${material.name} blends`);
+        assert.ok(object.renderOrder < LAMP_ORDER, `${object.name} draws among the lamps`);
+      });
+      assert.ok(parts >= ENVIRONMENT_PROPS.length, `positive control: ${parts} parts drawn`);
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
+    }
   });
 });
 

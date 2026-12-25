@@ -82,7 +82,7 @@ export interface HaloSplat {
 }
 
 /**
- * Where a marking lamp's mesh stands in three's draw order (`renderOrder`):
+ * Where an opaque lamp's mesh stands in three's draw order (`renderOrder`):
  * after everything else opaque on the canvas, which stands at 0 or under.
  * Left to itself three draws opaque meshes a material at a time, so a lamp
  * could mark the samples that a plate, another hull or a rock then covered,
@@ -94,17 +94,18 @@ export const LAMP_ORDER = 1;
 /**
  * Mark a lamp material's samples in the canvas stencil while it draws, or stop:
  * the composite skips every marked sample, so a lamp reads the same with the
- * halo on or off (SPEC, Composite). It costs no draw of its own. What draws the
- * lamp draws it at `LAMP_ORDER`.
+ * halo on or off (SPEC, Composite). It costs no draw of its own. What draws an
+ * opaque lamp draws it at `LAMP_ORDER`.
  */
 export function markLamp(material: Material, mark: boolean): void {
   writeStencil(material, mark, 1);
 }
 
 /**
- * Have a material take back the marks it draws over, or stop: for what is
- * solid and still draws after the lamps, because it blends. A closed passage
- * roof at Low is the one such thing (PerspectiveView `openRoofs`).
+ * Have a material take back the marks it draws over, or stop: for what hides a
+ * lamp and still draws after it, because it blends. Two things do: a closed
+ * passage roof at Low, and the flat sprite an entity wears without its model
+ * (PerspectiveView `openRoofs` and `syncEntity`).
  */
 export function coverLamps(material: Material, cover: boolean): void {
   writeStencil(material, cover, 0);

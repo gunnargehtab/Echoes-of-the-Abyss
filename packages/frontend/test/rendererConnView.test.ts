@@ -550,9 +550,11 @@ describe('renderer smoke test: the conn view', () => {
       at(3250, 1500, 2000);
       assert.equal(opacity(), ROOF_OPEN_OPACITY, 'glass with a hull inside');
       assert.equal(material().depthWrite, false, 'and glass writes no depth');
+      assert.ok(!takesMarksBack(material()), 'so a lamp under it keeps its mark (#2321)');
       at(2250, 1500, 2000);
       assert.equal(opacity(), 1, 'stone again once it leaves');
       assert.equal(material().depthWrite, true, 'and stone writes it again');
+      assert.ok(takesMarksBack(material()), 'and takes back the marks of what it hides (#2321)');
       assert.equal(material().transparent, true, 'Low still blends it');
       assert.equal(material().version, lowVersion, 'and never asked for another program');
       assert.equal(material().blending, NormalBlending, 'on the blend Low always drew it with');
@@ -618,7 +620,12 @@ describe('renderer smoke test: the conn view', () => {
     // the opaque (rosterBatches.test.mjs), or takes back the marks it covers.
     const world = await boot();
     try {
-      const view = world.conn as unknown as { roofs: { mesh: Mesh }[] };
+      const view = world.conn as unknown as {
+        roofs: { mesh: Mesh }[];
+        unitHandles: Map<number, { mesh: Mesh }>;
+        structureHandles: Map<number, { mesh: Mesh }>;
+        trackHandles: Map<number, { mesh: Mesh }>;
+      };
       const probes = (
         globalThis as unknown as { window: { __perspectiveQuality: (q: string) => string } }
       ).window;
@@ -627,7 +634,7 @@ describe('renderer smoke test: the conn view', () => {
       const lampsAt = (x: number) =>
         world.conn.applySnapshot({
           ...snapshot,
-          units: [{ ...lead!, x, y: 1500, depth: 2000 }, ...rest],
+          units: [{ ...lead!, x, y: 1500, depth: 2000, silentRunning: true }, ...rest],
         });
       for (const quality of ['low', 'high']) {
         assert.equal(probes.__perspectiveQuality(quality), quality);
@@ -637,6 +644,10 @@ describe('renderer smoke test: the conn view', () => {
         ] as const) {
           lampsAt(x);
           world.frame(2);
+          // No model decodes under node, so every entity wears its flat sprite.
+          const sprites = [view.unitHandles, view.structureHandles, view.trackHandles].flatMap(
+            (handles) => [...handles.values()].map(({ mesh }) => mesh)
+          );
           // What the view draws on the canvas: Low's one pass, High's tactical.
           const canvas = world.gl.frameDraws
             .filter((_, i) => world.gl.frameTargets[i] === null)
@@ -644,16 +655,27 @@ describe('renderer smoke test: the conn view', () => {
             .filter((object) => object instanceof Mesh);
           for (const object of canvas) {
             const material = object.material as Material;
-            const label = `${quality}, ${roof} roof: ${object.name || material.type}`;
+            const sprite = sprites.includes(object);
+            const label = `${quality}, ${roof} roof: ${sprite ? 'a sprite' : object.name || material.type}`;
+            // Blended, and hiding what it covers: stone, or a hull's map at full strength.
+            const hides = material.depthWrite || (sprite && material.opacity === 1);
             if (!material.transparent)
               assert.ok(object.renderOrder < LAMP_ORDER, `${label} draws among the lamps`);
-            else if (material.depthWrite)
+            else if (hides)
               assert.ok(takesMarksBack(material), `${label} hides a lamp and leaves its mark`);
             else assert.ok(!takesMarksBack(material), `${label} takes the mark of a lamp it shows`);
+            // The quad round a hull is clear, and a lamp seen through it keeps its mark.
+            if (sprite && hides)
+              assert.ok(material.alphaTest > 0, `${label} takes marks with its clear margin`);
           }
-          // The positive control: Low's canvas draws the ground and the roof, High's neither.
+          // The positive controls: Low's canvas draws the ground and the roof, High's neither,
+          // and both draw sprites at full strength beside a silent hull's dimmed one.
           assert.equal(canvas.some(isGround), quality === 'low', quality);
           assert.equal(canvas.includes(view.roofs[0]!.mesh), quality === 'low', quality);
+          const strengths = canvas
+            .filter((object) => sprites.includes(object))
+            .map((object) => (object.material as Material).opacity);
+          assert.ok(strengths.includes(1) && strengths.some((o) => o < 1), `${strengths}`);
         }
       }
     } finally {
