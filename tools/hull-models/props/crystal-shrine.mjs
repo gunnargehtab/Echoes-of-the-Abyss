@@ -1,13 +1,13 @@
 /**
  * The crystal shrine — 24 m of footprint, a ring of dressed standing
- * shards about one cut crystal (#2371). "Crystal shrines → Hadron
+ * shards about one cut crystal, two of the seven down (#2371). "Crystal shrines → Hadron
  * rituals" (docs/environments.md, "Environmental Storytelling").
  *
  * "Knights' leavings (Resonance Field) | env-crystal-shrine | 24 m | 18 m
  * | ≤ 1,100 | `crystal-seam`, centre crystal's seams" (docs/asset-
- * prompts-3d.md, Block 4), under ENV STYLE itself: stone and crystal, no
+ * prompts-3d.md, Block 4), under ENV STYLE itself, a ruined form: stone and crystal, no
  * navy's markings, and the one light the two resonance props already
- * hold. Two materials, 436 triangles, 18.41 m tall by 24 by 23.5 across
+ * hold. Two materials, 463 triangles, 18.41 m tall by 24 by 23.5 across
  * by intake's measure (`sizeM`), which takes `--footprint-m 24 --max-tris
  * 1100 --world-light crystal` for this row.
  *
@@ -19,9 +19,13 @@
  * - A plinth of two eight-sided courses with two steps up its +z side.
  * - `crystal`: one six-sided prism stood plumb on the plinth's axis under
  *   a six-faced point, every ring level and regular.
- * - Seven `shard_N`, five-sided dressed stones evenly round the crystal,
- *   each leaning 13° in toward it with its head cut on a slant that faces
- *   it, each on a `_footing` slab squared to the ring.
+ * - Seven places evenly round the crystal, a `_footing` slab squared to
+ *   the ring at each. Five `shard_N` stand, five-sided dressed stones
+ *   each leaning 13° in toward the crystal with its head cut on a slant
+ *   that faces it. `shard_2` is a stump, and `shard_2_fallen` lies along
+ *   the ring from its footing toward the third place. `shard_6` stands to
+ *   half its height, and `shard_6_head` lies in toward the crystal with
+ *   its end up on the plinth. Nobody tends it any more.
  *
  * And three `seam_N` in `violet_seam`, the resonance crystal's material
  * to the digit: beads down every other arris of the crystal from over
@@ -31,7 +35,8 @@
  * What tells it from the two resonance props at a glance: the wild
  * crystal is a cluster of tilted shards on a mound and the pylon one
  * ridged shaft on a mound, each narrower than this ring; this is a level
- * plinth, one plumb crystal, and a ring of stones spaced to the degree. `contacts.mjs` lists no part that meets nothing.
+ * plinth, one plumb crystal, and a ring of stones spaced to the degree.
+ * `contacts.mjs` lists no part that meets nothing.
  */
 import { THREE, add, exportGlb } from '../kit.mjs';
 import * as seabed from '../seabed.mjs';
@@ -135,48 +140,132 @@ for (const k of [0, 2, 4]) {
 }
 
 // ---------------------------------------------------------------------------
-// The ring: seven standing shards 10.1 m from the crystal's axis and 360/7°
-// apart, the first 12° round from +x, each leaning 13° in toward the
-// crystal. A shard is a dressed five-sided stone, broader round the ring
-// than through it, its head cut on a slant that faces the crystal; each
-// stands on a footing slab squared to the ring. Placed and not grown: the
-// spacing and the lean are exact, and only the heights differ, by a set
-// list.
+// The ring: seven places 10.1 m from the crystal's axis and 360/7° apart,
+// the first 12° round from +x, a footing slab squared to the ring at each.
+// A shard is a dressed five-sided stone, broader round the ring than
+// through it, leaning 13° in toward the crystal, its head cut on a slant
+// that faces it. Placed and not grown: the spacing and the lean are exact,
+// and only the heights differ, by a set list. Five stand. Nobody tends it
+// any more: the second (`FELLED`) broke off 1.5 m up and lies along the
+// ring toward the third, its foot end on its own footing; the sixth
+// (`SNAPPED`) broke at half its height, and its head lies in toward the
+// crystal from the floor up onto the plinth's lower course.
 // ---------------------------------------------------------------------------
 const RING = 10.1;
 const LEAN = rad(13);
 const HEIGHTS = [8.4, 7.2, 8.0, 7.4, 8.6, 7.0, 7.8];
-HEIGHTS.forEach((h, k) => {
-  const t = rad(12) + (2 * Math.PI * k) / HEIGHTS.length;
-  const o = new THREE.Vector3(Math.cos(t), 0, Math.sin(t));
-  const round = new THREE.Vector3(-Math.sin(t), 0, Math.cos(t));
-  const axis = new THREE.Vector3(0, Math.cos(LEAN), 0).addScaledVector(o, -Math.sin(LEAN));
-  const foot = o.clone().multiplyScalar(RING);
-  // A section: five corners about a point `s` up the shard's axis, `w`
-  // round the ring and `d` through it, an arris to the outside; `cut`
-  // drops the corners nearer the crystal, for the slanted head.
-  const section = (s, w, d, cut = 0) =>
-    [0, 1, 2, 3, 4].map((i) => {
-      const a = (2 * Math.PI * i) / 5;
-      const through = Math.cos(a);
-      return foot
-        .clone()
-        .addScaledVector(axis, s - cut * (1 - through) * 0.5)
-        .addScaledVector(o, d * through)
-        .addScaledVector(round, w * Math.sin(a))
-        .toArray();
-    });
-  const name = `shard_${k + 1}`;
-  add(
-    shrine,
-    name,
-    seabed.shaft([
-      section(-0.4, 1.35, 0.85),
-      section(0.55 * h, 1.25, 0.8),
-      section(h, 0.95, 0.6, 1.5),
-    ]),
-    stone
+const FELLED = 1;
+const SNAPPED = 5;
+const bearing = (k) => rad(12) + (2 * Math.PI * k) / HEIGHTS.length;
+const place = (k) =>
+  new THREE.Vector3(Math.cos(bearing(k)), 0, Math.sin(bearing(k))).multiplyScalar(RING);
+/**
+ * A length of shard from `from`, a point on its axis: sections `[s, w, d,
+ * cut]`, five corners about the point `s` along `axis`, `w` to each side
+ * along `round` and `d` along `through`, an arris on `through`; `cut`
+ * draws the corners away from that arris back down the axis, for a head
+ * or a break on a slant.
+ */
+const length = (from, axis, through, round, sections) =>
+  seabed.shaft(
+    sections.map(([s, w, d, cut = 0]) =>
+      [0, 1, 2, 3, 4].map((i) => {
+        const a = (2 * Math.PI * i) / 5;
+        return from
+          .clone()
+          .addScaledVector(axis, s - cut * (1 - Math.cos(a)) * 0.5)
+          .addScaledVector(through, d * Math.cos(a))
+          .addScaledVector(round, w * Math.sin(a))
+          .toArray();
+      })
+    )
   );
+HEIGHTS.forEach((h, k) => {
+  const o = place(k).normalize();
+  const round = new THREE.Vector3(-o.z, 0, o.x);
+  const axis = new THREE.Vector3(0, Math.cos(LEAN), 0).addScaledVector(o, -Math.sin(LEAN));
+  const foot = place(k);
+  const name = `shard_${k + 1}`;
+  // The width and depth a standing shard has `s` up its axis.
+  const girth = (s) => {
+    const u = s / h;
+    return u < 0.55
+      ? [1.35 - (0.1 * u) / 0.55, 0.85 - (0.05 * u) / 0.55]
+      : [1.25 - (0.3 * (u - 0.55)) / 0.45, 0.8 - (0.2 * (u - 0.55)) / 0.45];
+  };
+  if (k === FELLED) {
+    // The stump, broken on a slant that falls the way the stone went.
+    add(
+      shrine,
+      name,
+      length(foot, axis, round, o.clone().negate(), [
+        [-0.4, 0.85, 1.35],
+        [1.5, 0.82, 1.3, 1.1],
+      ]),
+      stone
+    );
+    // The fallen length, on its broad face: from over its own footing
+    // down to the floor short of the next stone's.
+    const toward = place(k + 1)
+      .sub(foot)
+      .normalize();
+    const a = foot.clone().addScaledVector(toward, 0.9).setY(1.42);
+    const b = foot.clone().addScaledVector(toward, 6.5).setY(0.5);
+    const lie = b.clone().sub(a);
+    const across = new THREE.Vector3(-toward.z, 0, toward.x);
+    const up = new THREE.Vector3().crossVectors(across, lie).normalize();
+    if (up.y < 0) up.negate();
+    add(
+      shrine,
+      `${name}_fallen`,
+      length(a, lie.clone().normalize(), up, across, [
+        [0, ...girth(1.5), -0.9],
+        [0.55 * h - 1.5, ...girth(0.55 * h)],
+        [lie.length(), ...girth(h), 1.5],
+      ]),
+      stone
+    );
+  } else if (k === SNAPPED) {
+    add(
+      shrine,
+      name,
+      length(foot, axis, o, round, [
+        [-0.4, ...girth(0)],
+        [0.5 * h, ...girth(0.5 * h), -1.2],
+      ]),
+      stone
+    );
+    // Its head, in toward the crystal: one end in the floor short of its
+    // footing, the other up on the plinth's lower course.
+    const a = o
+      .clone()
+      .multiplyScalar(RING - 1.9)
+      .setY(0.5);
+    const b = o.clone().multiplyScalar(3.9).setY(1.1);
+    const lie = b.clone().sub(a);
+    const up = new THREE.Vector3().crossVectors(lie, round).normalize();
+    if (up.y < 0) up.negate();
+    add(
+      shrine,
+      `${name}_head`,
+      length(a, lie.clone().normalize(), up, round, [
+        [0, ...girth(0.5 * h), -0.8],
+        [lie.length(), ...girth(h), 1.5],
+      ]),
+      stone
+    );
+  } else {
+    add(
+      shrine,
+      name,
+      length(foot, axis, o, round, [
+        [-0.4, ...girth(0)],
+        [0.55 * h, ...girth(0.55 * h)],
+        [h, ...girth(h), 1.5],
+      ]),
+      stone
+    );
+  }
   const corner = (sr, st, y) =>
     foot
       .clone()
