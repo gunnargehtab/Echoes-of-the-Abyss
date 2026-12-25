@@ -65,7 +65,9 @@ The picture is two layers, and each now has its own law.
 - **Carry hue in the water**, and only the hue of the biome under it. Hue is biome and
   biome is propagation factor ([map-visuals.md](map-visuals.md) §6), so water that wears
   its biome's hue tells the player the same truth the ground does. Depth still darkens
-  it.
+  it. Open water's hue is the one other: it stands behind the map's ground, and far ground
+  melts into it, by the owner's call
+  ([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
 - **Spend full-screen passes**: bloom, grading, ambient occlusion and whatever else gate
   6's High frame time holds.
 - **Move smoothly**, light included. The 5 Hz grid is the instruments' cadence, not the
