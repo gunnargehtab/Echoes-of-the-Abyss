@@ -19,9 +19,10 @@
 }
 
 /* The free-water camera panel (docs/free-water-slice.md §9, "Opening view"):
-   beside the console's command block, standing on the hint line above it and
-   on the block's left edge, both read off the HUD's own layout (`--commands-x`
-   from consoleLayout.ts, `--hint-row-units` from uiScale.ts). Anchored at its
+   over the console's command block, on the block's left edge and clear of what
+   stands over the console, MENU among it, both read off the HUD's own layout
+   (`--commands-x` from consoleLayout.ts, `--capsule-row-units` from
+   uiScale.ts). Anchored at its
    foot so flight's EYE readout and NAV's motion buttons grow upward over the
    water and never into the console, and never wider than the block it stands
    by, border and padding included.
@@ -33,7 +34,7 @@
   box-sizing: border-box;
   position: absolute;
   left: calc(var(--commands-x) * var(--ui-scale, 1));
-  bottom: calc(var(--hint-row-units) * var(--ui-scale, 1));
+  bottom: calc(var(--capsule-row-units) * var(--ui-scale, 1));
   max-width: calc(380px * var(--ui-scale, 1));
   padding: 8px;
   color: var(--text-bright);
@@ -43,10 +44,9 @@
 }
 
 /* The public decoration's disclosure (free-water-slice.md §5), one line and
-   no box in the bottom-right corner, on the hint line's row: the corner the
-   mission log would take, and the study runs none. The hint line yields to
-   it (EchoRenderer, the hint line), which is why panelRects.ts hands it over
-   on its own path (HINT_ROW_PANELS). */
+   no box in the bottom-right corner, on the hint line's row, under MENU. The
+   hint line yields to it (EchoRenderer, the hint line), which is why
+   panelRects.ts hands it over on its own path (HINT_ROW_PANELS). */
 .decorative-life {
   position: absolute;
   right: calc(12px * var(--ui-scale, 1));
@@ -1032,7 +1032,7 @@
 }
 
 /* The room's other door, at the far end of its foot, as the console's MENU is
-   at the far end of its row. */
+   over the console's far end. */
 .lobby-menu {
   margin-left: auto;
 }
@@ -2043,15 +2043,15 @@
     min(288px, 32vw / var(--ui-scale, 1) / var(--panel-type, 1)) - 2 * var(--dress-pad, 0px) - 2px
   );
   /* One cap: the room that actually exists between the top strip and what
-     stands over the console — 60 panel units of strip above, and below the
-     console's 246, the capsules 52 above it, the depth readout's and a passing
-     hint's (taller than the bare hint's 20), and 4 of breath, all drawn by the
-     HUD and all scaling with it.
+     stands over the console — 74 panel units down to the panel's head, and
+     below its foot the console's 196, the capsules that stand 64 over that at
+     the most (MENU's 64, the depth readout's 62 and a passing hint's 52), and 4
+     of breath, all drawn by the HUD and all scaling with it.
      The border sits outside the max-height and spends 2 of the breath. The
      panel is content-box, so the glass's padding (`--dress-pad`, below) is
      taken out of the cap and the foot stays where the border alone puts it.
      `--panel-cap-units` is that sum, set by GameCanvas from uiScale.ts;
-     362px is today's value. A panel allowed past it would cover the selected
+     338px is today's value. A panel allowed past it would cover the selected
      hull's depth (#1668), the line that says why a press did nothing, or the
      console, rather than the water. There was a second cap, a
      38vh share of the screen like the logs' 30% and 18%, and it is gone because
@@ -2059,7 +2059,7 @@
      (§10.5). At 1440x900 it held the body to 313 px while Sorrowgate's rows and
      withheld list wanted 471 from 13:40, so the list sat under the foot (#1593). */
   max-height: calc(
-    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 362px) - 2 * var(--dress-pad, 0px)
+    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 338px) - 2 * var(--dress-pad, 0px)
   );
   display: flex;
   flex-direction: column;
@@ -2570,15 +2570,15 @@ button.objectives-row .objectives-text {
 .mission-log {
   position: absolute;
   right: calc(10px * var(--ui-scale, 1));
-  /* Above the hint line's row, with its breath: `--hint-row-units` from
-     uiScale.ts, as `.flight-panel`'s foot. §2 gives the hint line its own row,
-     and a hand-set 220 cleared the console but stood 8 units into that row,
-     over the hint's last clause on a map wide enough for the two to meet
-     (#1762). Before that it cleared only the *old* 80 px command bar and sat
-     inside the console. Scaled by `--ui-scale` rather than divided,
+  /* Above MENU, with a breath: `--capsule-row-units` from uiScale.ts, as
+     `.flight-panel`'s foot. That clears the hint line's row as well, which §2
+     gives the hint alone: a hand-set 220 once cleared the console but stood 8
+     units into that row, over the hint's last clause on a map wide enough for
+     the two to meet (#1762). Before that it cleared only the *old* 80 px command
+     bar and sat inside the console. Scaled by `--ui-scale` rather than divided,
      because the console is Pixi-drawn and scales with the HUD — the same
      reasoning the panel offsets above use. */
-  bottom: calc(var(--hint-row-units) * var(--ui-scale, 1));
+  bottom: calc(var(--capsule-row-units) * var(--ui-scale, 1));
   transform: scale(var(--ui-scale, 1));
   transform-origin: bottom right;
   /* The other two panels' width, and the smallest of the three heights:
@@ -2645,14 +2645,13 @@ button.objectives-row .objectives-text {
 
 @media (max-width: 900px) {
   /* The window's width, from the orders panel's left edge to 10 panel units in
-     from the right, so clear of the depth ladder and its names, with its foot
-     over the depth readout rather than on the hint row: the readout is on
+     from the right, so clear of the depth ladder and its names. The base rule's
+     foot is over the depth readout as well as over MENU: the readout is on
      screen whenever a hull is in hand (docs/ui-ux.md §2, §8, #2222). The panel
      is content-box, so its 1 px border and the glass's padding come out of the
      width, or its left rim goes over the ladder; and it grows from its
      right-hand corner, so the scale does too (#2182). */
   .mission-log {
-    bottom: calc(var(--readout-row-units) * var(--ui-scale, 1));
     width: calc(
       100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px)
     );
@@ -2969,8 +2968,8 @@ button.objectives-row .objectives-text {
   letter-spacing: normal;
 }
 
-/* The two layouts are one choice, drawn as the console's tab row is: a capsule,
-   and a white pill under the one on show. */
+/* The two layouts are one choice, drawn as a row of tabs: a capsule, and the
+   console's white pill under the one on show. */
 .menu-layouts,
 .menu-choice-row {
   display: flex;
@@ -3903,18 +3902,19 @@ button.objectives-row .objectives-text {
    scrolls under its height cap, so its rows need not all be on screen and the
    orders panel's square root is not its case. A transform rather than a font
    size, because a button and an input take the user agent's 13.33 px, not the
-   panel's, and the transform carries them with the box. The cap is divided by
-   the scale so the panel's top stays 215 units down, where 100% puts it: an
-   undivided cap would let its top climb past the strip above 100% (#1969). */
+   panel's, and the transform carries them with the box. Its foot is on the
+   console's top edge. The cap is divided by the scale so the panel's top stays
+   215 units down, where 100% puts it: an undivided cap would let its top climb
+   past the strip above 100% (#1969). */
 .move-preview {
   box-sizing: border-box;
   position: absolute;
   left: calc(var(--ribbon-units) * var(--ui-scale) + 10px);
-  bottom: calc(245px * var(--ui-scale));
+  bottom: calc(var(--console-units) * var(--ui-scale));
   transform: scale(var(--ui-scale, 1));
   transform-origin: bottom left;
   width: 290px;
-  max-height: calc(100vh / var(--ui-scale, 1) - 460px);
+  max-height: calc(100vh / var(--ui-scale, 1) - var(--console-units) - 215px);
   overflow: auto;
   padding: 10px;
   color: #b6edda;

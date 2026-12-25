@@ -2,7 +2,7 @@
  * The contact log's rows across docs/ui-ux.md §11's scales, in a real engine,
  * as a `--steps` module (#1893).
  *
- *   SHOW_SCROLLBARS=1 VIEW_W=1440 VIEW_H=1200 \
+ *   SHOW_SCROLLBARS=1 VIEW_W=1440 VIEW_H=1360 \
  *     node .claude/skills/run-game/scripts/drive.mjs \
  *     --out /tmp/log-fit --steps .claude/skills/run-game/scripts/logFit.mjs
  *
@@ -13,8 +13,8 @@
  * tier word and a long hull name — at each scale, and reads every text line's
  * client rect.
  *
- * `VIEW_H` 1200 because §11 holds the HUD's scale to what the window carries:
- * 200% needs 1,168 px of height, so the default 900 px window measures 154%
+ * `VIEW_H` 1360 because §11 holds the HUD's scale to what the window carries:
+ * 200% needs 1,352 px of height, so the default 900 px window measures 133%
  * when asked for 200%. Run it at `VIEW_W=901` too: the log is hidden at
  * 900 px and below, and the rows crowd most just above that.
  *

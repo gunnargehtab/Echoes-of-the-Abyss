@@ -88,9 +88,10 @@ like:
 - A textured seabed with relief, receding into fog, seen from a 55° tilt — not
   a flat map. The base opens centred: a hub structure with outbuildings and a
   handful of hulls, each hanging over a ground shadow on a thin plumb line.
-- The minimap bottom-left, and `BUILD` / `FOUNDRY` / `SLIPWAY` tabs over a
-  build bar along the bottom — production is a page per yard (docs/ui-ux.md
-  §9). (A `SQUAD` tab appears only once something is selected, so its absence
+- The minimap bottom-left, and `BUILD` / `FOUNDRY` / `SLIPWAY` tabs along the
+  top of the command card, over its keys — production is a page per yard
+  (docs/ui-ux.md §9). `MENU` stands on the water over the console's right end.
+  (A `SQUAD` tab appears only once something is selected, so its absence
   on the first frame is correct, and a `BASTION` tab only while the Bastion's
   own page is open.)
 
@@ -372,14 +373,14 @@ headlessly against the `Text` objects themselves.
 ### The contact log's rows across the scale range
 
 ```bash
-SHOW_SCROLLBARS=1 VIEW_W=1440 VIEW_H=1200 node .claude/skills/run-game/scripts/drive.mjs \
+SHOW_SCROLLBARS=1 VIEW_W=1440 VIEW_H=1360 node .claude/skills/run-game/scripts/drive.mjs \
   --out /tmp/log-fit --steps .claude/skills/run-game/scripts/logFit.mjs
 ```
 
 Writes five probe rows into the contact log at 75% to 200% and fails if any cell's
 glyphs land on another's or leave the row ([ui-ux.md](../../../docs/ui-ux.md) §2, #1893).
 `npm test` holds the declarations that keep them apart (`contactLogRow.test.ts`); the ink
-they produce is measured only here. The window is 1,200 px tall because 200% needs 1,168
+they produce is measured only here. The window is 1,360 px tall because 200% needs 1,352
 px (§11); also run it at `VIEW_W=901`, just above the width that hides the log.
 `SHOW_SCROLLBARS=1` keeps the scrollbar Playwright hides by default, and the drive
 refuses to measure without it. `LOG_FIT_OUT=<dir>` saves the panel alone at each scale.

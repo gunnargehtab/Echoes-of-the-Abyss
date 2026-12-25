@@ -1262,6 +1262,17 @@ describe('the console drops its blocks in §2’s order', () => {
         world.app.resize(width, 720);
         world.frame(1);
         const shown = new Set(textContents(world.app.stage).filter((line) => TITLES.has(line)));
+        // The command card's title is its tabs (§12.5): it is on the console
+        // while its first stands inside it.
+        const chart = world.chart as unknown as {
+          barButtons: Array<{ label: string; x: number; w: number }>;
+          consoleBlocks(): { commands: { x: number; w: number } };
+        };
+        const build = chart.barButtons.find(({ label }) => label === 'BUILD');
+        const card = chart.consoleBlocks().commands;
+        if (build !== undefined && build.x >= card.x && build.x + build.w <= card.x + card.w) {
+          shown.add('COMMANDS');
+        }
         // Under the glass the scope is a round glass with no title (§5,
         // #2182): it is on the console while its map's square is on screen.
         const scope = (

@@ -1097,16 +1097,16 @@ describe('the command card when it is offered more than it holds', () => {
   });
 
   /**
-   * The strip grew from three tabs to as many as five, and `MENU` is anchored
-   * to the right edge with nothing between them. The row yields where it runs
-   * short ("the tab row and MENU on the glass" holds how), and §11's 200% is
-   * where a HUD unit is most expensive.
+   * The strip grew from three tabs to as many as five, and it stands in the
+   * command card's head, which is no wider for it ("the tabs and MENU on the
+   * glass" holds how they share it). §11's 200% is where a HUD unit is most
+   * expensive.
    *
    * Five is the real worst case and it takes a mixed selection to reach: the
    * structure branch of the auto-open wins, so a Bastion *and* a hull gives
    * BUILD, both yards, the Bastion's own tab, and SQUAD.
    */
-  it('keeps the widest tab strip clear of MENU at 200%', async () => {
+  it('keeps the widest tab strip inside its card at 200%', async () => {
     const world = await boot();
     try {
       // Select at 100%, where the projection the click relies on is the one
@@ -1136,19 +1136,18 @@ describe('the command card when it is offered more than it holds', () => {
       };
       walk(world.app.stage as unknown as Container);
 
-      const menu = spans.get('MENU');
-      assert.ok(menu !== undefined, 'the MENU door is not on the bar');
-      const tabs = ['BUILD', 'FOUNDRY', 'SLIPWAY', 'BASTION', 'SQUAD'].map((name) => {
+      assert.ok(spans.has('MENU'), 'the MENU door is not on screen');
+      const card = (
+        world.chart as unknown as { consoleBlocks(): { commands: { x: number; w: number } } }
+      ).consoleBlocks().commands;
+      let end = card.x;
+      for (const name of ['BUILD', 'FOUNDRY', 'SLIPWAY', 'BASTION', 'SQUAD']) {
         const span = spans.get(name);
         assert.ok(span !== undefined, `${name} is not on the tab strip`);
-        return { name, span };
-      });
-      for (const { name, span } of tabs) {
-        assert.ok(
-          span.right < menu.left,
-          `${name} runs into MENU at 200% — the strip has outgrown the bar`
-        );
+        assert.ok(span.left > end, `${name} runs into what stands before it at 200%`);
+        end = span.right;
       }
+      assert.ok(end < card.x + card.w, 'the strip has outgrown its card at 200%');
     } finally {
       world.teardown();
     }

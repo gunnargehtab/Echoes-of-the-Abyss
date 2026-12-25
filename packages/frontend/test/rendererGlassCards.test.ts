@@ -30,7 +30,7 @@ import {
 } from '@echoes/shared';
 import { priceTag } from '../src/game/price.ts';
 import { SCOPE_RIM } from '../src/game/glassPane.ts';
-import { consoleBlocks } from '../src/game/consoleLayout.ts';
+import { consoleBlocks, menuBox } from '../src/game/consoleLayout.ts';
 import { dispatchWindow, textSaying } from './support/headless.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
@@ -38,14 +38,12 @@ import { SILENT_WARN, UNIT_SHORT } from '../src/game/EchoRenderer.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import {
   CAPSULE_HEIGHT,
+  CAPSULE_ROW_UNITS,
   CAPSULE_PAD,
   CAPSULE_RISE,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
-  HINT_ROW_UNITS,
-  MISSION_LOG_RIGHT,
-  MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
   READOUT_MIN_WIDTH,
   RIBBON_TOP,
@@ -398,10 +396,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
    * tall, 18 clear of the console, its depth at 20 px in the text ink, and the
    * hint takes a capsule of its own, 8 clear of the console, only while it
-   * carries a refusal or an armed key's prompt, centred and clear of the
-   * mission log's foot and of the readout's capsule, its words in the asks
-   * ink. The rest of the time it stands bare on its row, past the readout's
-   * capsule, in the label's ink.
+   * carries a refusal or an armed key's prompt, centred and clear of MENU and
+   * of the readout's capsule, its words in the asks ink. The rest of the time
+   * it stands bare on its row, past the readout's capsule, in the label's ink.
    */
   it('stands the readout in its capsule, and the hint in one only while it refuses or prompts', async () => {
     type Box = { x: number; y: number; w: number; h: number };
@@ -425,6 +422,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       const chart = world.chart as unknown as Capsules;
       const consoleTop = chart.hudHeight() - CONSOLE_HEIGHT;
       const mid = chart.hudWidth() / 2;
+      const menu = menuBox(chart.hudWidth(), chart.hudHeight());
       const readout = chart.readoutCapsule;
       assert.ok(readout !== null, 'a selection draws the readout in its capsule');
       assert.equal(readout.h, CAPSULE_HEIGHT);
@@ -454,31 +452,30 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.asks, 'a refusal: asks');
       assert.ok(Math.abs(refused.x + refused.w / 2 - mid) < 1e-6, 'centred');
       assert.ok(refused.x >= HINT_CAPSULE_EDGE, 'clear of the left edge');
-      assert.ok(
-        refused.x + refused.w <= chart.hudWidth() - HINT_CAPSULE_EDGE,
-        "clear of the log's foot"
-      );
+      assert.ok(refused.x + refused.w + 8 <= menu.x, 'clear of MENU');
       assert.ok(inside(chart.selectionLabel, refused), 'the refusal inside it');
 
       // A refusal has no clause to drop. One too long for the capsule's room
-      // (1,280 wide: 2 × (640 − 358) − 2 × 22 = 520) stands bare, never on the
+      // (860 wide: 2 × (430 − 156) − 2 × 22 = 504) stands bare, never on the
       // band or past the capsule (§12.5 rule 3).
       const long =
         'closed water under a standing claim \u2014 the writ moves one plant and builds nothing';
+      world.app.resize(860, 720);
       chart.refuse(long);
       world.frame(1);
       assert.equal(chart.selectionLabel.text, long, 'the whole refusal');
       assert.ok(
-        chart.selectionLabel.width > 2 * (mid - HINT_CAPSULE_EDGE - CAPSULE_PAD),
+        chart.selectionLabel.width > 2 * (430 - HINT_CAPSULE_EDGE - CAPSULE_PAD),
         'the premise'
       );
       assert.equal(hintOf(), null, 'too long for the capsule: bare');
       assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT, 'on its row');
       assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare again');
+      world.app.resize(1280, 720);
 
-      // A preview at 20 px runs the readout's capsule past the log's width,
-      // and the hint's keeps 8 clear of it: a refusal that would fit inside
-      // 358 of each edge, centred over the readout's capsule, stands bare.
+      // A preview at 20 px runs the readout's capsule further in than MENU
+      // stands, and the hint's keeps 8 clear of it: a refusal that would fit
+      // by the edges, centred over the readout's capsule, stands bare.
       const previewing = chart as unknown as { previewPing: boolean; pointerOverWater: boolean };
       const preview = mock.method(
         chart as unknown as { clickPreview(): unknown },
@@ -521,10 +518,13 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.ok(armed !== null, 'an armed attack-move stands in the capsule');
       assert.match(chart.selectionLabel.text, /ATTACK-MOVE armed/);
       assert.ok(inside(chart.selectionLabel, armed));
-      // The capsule's room is narrower than the bare row's, so the prompt is
-      // trimmed there, and what it keeps is what the next click does: at
-      // 1,024 wide the room is 2 × (512 − 358) − 2 × 22 = 264.
-      for (const width of [1280, 1024]) {
+      // The capsule holds the whole prompt at 1,280. In a narrow window it is
+      // trimmed, and what it keeps is what the next click does: at 800 wide
+      // the room is 2 × (400 − 160) − 2 × 22 = 436, by the readout's capsule.
+      for (const [width, whole] of [
+        [1280, true],
+        [800, false],
+      ] as const) {
         world.app.resize(width, 720);
         world.frame(1);
         const capsule = hintOf();
@@ -534,21 +534,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
           /^ATTACK-MOVE armed: click the water/,
           `${width}: the instruction kept`
         );
-        assert.notEqual(chart.selectionLabel.text, chart.attackMovePrompt(), `${width}: trimmed`);
+        const prompt = chart.attackMovePrompt();
+        assert.equal(chart.selectionLabel.text === prompt, whole, `${width}: ${prompt}`);
         assert.ok(inside(chart.selectionLabel, capsule), `${width}: inside it`);
       }
       world.app.resize(1280, 720);
       chart.pendingAttackMove = false;
       world.frame(1);
       assert.equal(hintOf(), null, 'and leaves it once disarmed');
-
-      // The edge the capsule keeps is the mission log's, read off App.css.
-      const log = parseCss(APP_CSS)
-        .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
-        .flatMap((rule) => rule.declarations);
-      const said = (name: string) => log.filter(([n]) => n === name).at(-1)?.[1] ?? '';
-      assert.match(said('width'), new RegExp(`^min\\(${MISSION_LOG_WIDTH}px,`));
-      assert.match(said('right'), new RegExp(`^calc\\(${MISSION_LOG_RIGHT}px \\*`));
     } finally {
       world.teardown();
     }
@@ -574,9 +567,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §2 (#2219): a refusal is never shortened, and it ends on the
    * screen. Over every reason a mission greys a key with, in each navy's dress,
    * at 1,280 px and each UI scale, with the mission log up and without it, beside
-   * the readout at the widest it stands at rest, `· UNDER`, and with no log beside
-   * the longest preview Alt shows. That preview and a log together leave some
-   * refusals no room at 150% and over, which §2 says. The runner sets every face at one width;
+   * the readout at the widest it stands at rest, `· UNDER`, and beside the longest
+   * preview Alt shows. That preview leaves some refusals no room at 200%, between
+   * it and MENU, which §2 says. The runner sets every face at one width;
    * `HINT_ROWS_MAX` was read off the real ones in Chromium.
    */
   it('ends every mission refusal on the screen, at every scale on 1,280 px', async () => {
@@ -584,6 +577,13 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       ...new Set(MISSIONS.flatMap((mission) => mission.locks.map((lock) => lock.reason))),
     ];
     assert.ok(reasons.length >= 30, `the premise: ${reasons.length} reasons`);
+    // The mission log's box below is App.css's: 340 wide, 10 in from the right.
+    const sheet = parseCss(APP_CSS)
+      .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
+      .flatMap((rule) => rule.declarations);
+    const said = (name: string) => sheet.filter(([n]) => n === name).at(-1)?.[1] ?? '';
+    assert.match(said('width'), /^min\(340px, calc\(32vw \//);
+    assert.match(said('right'), /^calc\(10px \*/);
     type Chart = {
       selectionLabel: Text;
       hintCapsule: object | null;
@@ -626,12 +626,12 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
           world.chart.setUiScale(scale);
           const consoleTop = height / scale - CONSOLE_HEIGHT;
           // App.css: the log is `32vw` wide here at the most, its navy's band
-          // outside that, 18% of the height, and its foot is on the hint row.
+          // outside that, 18% of the height, and its foot is over MENU.
           const logH = (0.18 * height) / scale;
-          const logW = Math.min(MISSION_LOG_WIDTH, (0.32 * 1280) / scale) + 24;
+          const logW = Math.min(340, (0.32 * 1280) / scale) + 24;
           const log = {
-            x: 1280 / scale - MISSION_LOG_RIGHT - logW,
-            y: height / scale - HINT_ROW_UNITS - logH,
+            x: 1280 / scale - 10 - logW,
+            y: height / scale - CAPSULE_ROW_UNITS - logH,
             w: logW,
             h: logH,
           };
@@ -648,7 +648,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
             [false, false],
             [true, false],
             [false, true],
+            [true, true],
           ] as const) {
+            if (preview && scale === 2) continue;
             world.chart.setPanelRects([orders, ...(up ? [log] : [])].map(px));
             chart.previewPing = preview;
             world.frame(1);
@@ -2112,7 +2114,6 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     barTexts: Text[];
     barPriceTexts: Text[];
     barCapTexts: Text[];
-    commandPage: Text;
     blockTitles: Text[];
     barGraphics: Graphics;
     pointerOverWater: boolean;
@@ -2667,38 +2668,41 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     assert.deepEqual([...new Set(over)], []);
   });
 
-  it('names its page at the title’s right, and on the squad page what the orders go to', async () => {
-    const twin: OwnUnit = { ...cannedSnapshot().units.find((u) => u.id === 11)!, id: 61 };
-    for (const [ids, words] of [
-      [[11], 'SQUAD · CORVETTE'],
-      [[11, 61], 'SQUAD · 2 CORVETTE'],
-      [[11, 12, 13], 'SQUAD · 3 HULLS'],
-    ] as const) {
-      const world = await squad([...ids], NARROW, undefined, Faction.Pelagia, [twin]);
+  it('names its page by the tab that is lit, and by nothing else', async () => {
+    // docs/ui-ux.md §2: its title and the line that named the page went when the
+    // tabs took their place, and what the orders go to is the selection card's.
+    for (const width of [NARROW, WIDE]) {
+      const world = await squad([11], width);
       try {
         const chart = chartOf(world);
-        const { commandPage: page } = chart;
-        assert.equal(page.text, words);
-        const slot = chart.consoleBlocks().commands;
-        const title = chart.blockTitles.find((text) => text.visible && text.text === 'COMMANDS')!;
-        assert.ok(page.x + page.width <= slot.x + slot.w - chart.kit.titleAt.x + 0.5);
-        assert.ok(page.x >= title.x + title.width + 8, 'clear of the title');
+        const lit = (): string[] =>
+          chart.barButtons.filter((cell) => cell.tab && cell.active).map((cell) => cell.label);
+        const head = (): string[] => {
+          const { y, commands: card } = chart.consoleBlocks();
+          const found: string[] = [];
+          const walk = (node: Container): void => {
+            if (!node.visible) return;
+            if (node instanceof Text && node.text !== '') {
+              const inside = node.x >= card.x && node.x + node.width <= card.x + card.w;
+              if (inside && node.y >= y && node.y + node.height <= y + 38) found.push(node.text);
+            }
+            for (const child of node.children) walk(child as Container);
+          };
+          walk(world.app.stage as unknown as Container);
+          return found;
+        };
+        assert.deepEqual(lit(), ['SQUAD']);
+        assert.deepEqual(head(), ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD'], 'the tabs alone');
+        chart.activeTab = 'build';
+        world.frame(1);
+        assert.deepEqual(lit(), ['BUILD']);
+        chart.activeTab = 'units';
+        chart.activePage = StructureKind.Foundry;
+        world.frame(1);
+        assert.deepEqual(lit(), ['FOUNDRY']);
       } finally {
         world.teardown();
       }
-    }
-    const world = await squad([], NARROW);
-    try {
-      const chart = chartOf(world);
-      chart.activeTab = 'build';
-      world.frame(1);
-      assert.equal(chart.commandPage.text, 'BUILD');
-      chart.activeTab = 'units';
-      chart.activePage = StructureKind.Foundry;
-      world.frame(1);
-      assert.equal(chart.commandPage.text, 'FOUNDRY');
-    } finally {
-      world.teardown();
     }
   });
 

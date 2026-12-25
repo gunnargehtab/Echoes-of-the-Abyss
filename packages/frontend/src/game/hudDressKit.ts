@@ -55,7 +55,7 @@ export interface KeyState {
   active: boolean;
   /** False for a greyed control. */
   enabled: boolean;
-  /** A tab on the console's top row, rather than a command cell. */
+  /** A tab in the command card's head, or MENU, rather than a command cell. */
   tab?: boolean;
   /**
    * Lit because it waits on the player's next click: an order to aim, a
@@ -81,10 +81,12 @@ export interface DressKit {
   titleSpacing: number;
   /**
    * A tab's word in the title face, px: the frames set 13 at each navy's own
-   * scale, so the two wide faces are 12 (docs/ui-ux.md §12.5, "The tab row and
+   * scale, so the two wide faces are 12 (docs/ui-ux.md §12.5, "The tabs and
    * MENU").
    */
   tabWord: { px: number; spacing: number };
+  /** Where a tab's pill stands in the command card's head, from the block's top: over the rule. */
+  tabAt: { y: number; h: number };
   /**
    * A full-width band: the top strip or the console. `edge` faces the water.
    * `plainTo` is the x the strip's meter column ends at: a dress whose free
@@ -211,6 +213,7 @@ function plateKit(): DressKit {
     headH: 22,
     titleSpacing: 2,
     tabWord: { px: 13, spacing: 0.78 },
+    tabAt: { y: 2, h: 18 },
     band: (g, b) => panel(g, b),
     panel,
     key(g, b, state) {
@@ -296,7 +299,7 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
   /** The brightest field the cap lets the glass show: rule 3 is measured on it. */
   const brightest = fieldOver(spec, dress.cap, 0xffffff, TINT_STOPS[0]);
   const face = (state: KeyState): { color: number; alpha: number } => {
-    // A tab off show is its words alone on the capsule's field.
+    // A tab off show is its word alone on the card's field, and MENU on its capsule's.
     if (state.tab === true) return { color: 0xffffff, alpha: state.active ? KEY_FACE.tab : 0 };
     if (!state.enabled) return { color: 0xffffff, alpha: KEY_FACE.off };
     if (state.active && state.armed) return { color: ink.asks, alpha: KEY_FACE.armed };
@@ -316,6 +319,8 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
     headH: spec.band + 21,
     titleSpacing: 1.5,
     tabWord: TAB_WORD[name],
+    // The field between the rim and the rule, less a unit each side.
+    tabAt: { y: spec.band + 1, h: 19 },
     band() {},
     panel(g, b, opts = {}) {
       if (opts.headerH === undefined) return;
@@ -325,7 +330,7 @@ function glassKit(name: Exclude<HudDressName, 'plate'>): DressKit {
     key(g, b, state) {
       const f = face(state);
       if (state.tab === true) {
-        // The page on show is a white pill as tall as its capsule, and lit in
+        // The page on show is a white pill on the title line, and lit in
         // nothing: it is a place, not an order that is on.
         if (!state.active) return;
         const r = b.h / 2;

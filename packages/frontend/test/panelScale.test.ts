@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { CONSOLE_HEIGHT } from '../src/game/uiScale.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
 
 /** Each top-level selector's declarations, every rule for it merged in order. */
@@ -49,6 +50,7 @@ describe('DOM panels under the UI scale', () => {
 function lengthPx(value: string, uiScale: number, vh: number): number {
   const resolved = value
     .replace(/var\(--ui-scale(?:,\s*[^)]*)?\)/g, String(uiScale))
+    .replace(/var\(--console-units\)/g, String(CONSOLE_HEIGHT))
     .replace(/(\d+(?:\.\d+)?)vh/g, (_, n: string) => String((Number(n) / 100) * vh))
     .replace(/(\d+(?:\.\d+)?)px/g, '$1');
   const body = /^calc\((.*)\)$/.exec(resolved)?.[1] ?? resolved;
@@ -69,6 +71,10 @@ describe('MOVE 3D preview under the UI scale', () => {
     // Its controls ride the transform; a font size of its own would scale twice.
     assert.equal(decls.get('font'), 'inherit');
     assert.equal(decls.get('overflow'), 'auto', 'it scrolls, which is why it is the logs’ case');
+  });
+
+  it("stands its foot on the console's edge", () => {
+    assert.equal(lengthPx(decls.get('bottom')!, 1.5, 900), CONSOLE_HEIGHT * 1.5);
   });
 
   for (const uiScale of [0.75, 1, 1.5, 2]) {

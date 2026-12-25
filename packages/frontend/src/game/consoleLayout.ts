@@ -5,13 +5,9 @@
  * so a panel placed "beside the command block" is beside the block the HUD
  * actually drew at this width, not beside a copy of the arithmetic.
  */
-import { CONSOLE_HEIGHT } from './uiScale.ts';
+import { CAPSULE_HEIGHT, CONSOLE_HEIGHT, MENU_EDGE, MENU_RISE, MENU_WIDTH } from './uiScale.ts';
 
-/** The tab row's height along the console's top: capsules at §11's 44 px floor. */
-export const TAB_HEIGHT = 44;
-/** Between the tab row and the blocks under it. */
-export const TAB_GAP = 6;
-/** Breathing room between the console's own edge and its blocks. */
+/** Between the blocks and the screen's foot, and at the console's two ends. */
 export const CONSOLE_PAD = 8;
 /** Between two blocks. Tight: the blocks are the instrument, the gaps are not. */
 export const BLOCK_GAP = 8;
@@ -47,6 +43,49 @@ export const BLOCK_W = {
   productionMin: 240,
 } as const;
 
+/**
+ * MENU's capsule on a HUD `width` by `height` px (docs/ui-ux.md §12.5, "The tabs
+ * and MENU"): on the water over the console's far end. The console's one control
+ * that is off its glass, so what draws or presses near it asks here, and not
+ * where the console's top is.
+ */
+export function menuBox(
+  width: number,
+  height: number
+): { x: number; y: number; w: number; h: number } {
+  return {
+    x: width - MENU_EDGE - MENU_WIDTH,
+    y: height - CONSOLE_HEIGHT - MENU_RISE,
+    w: MENU_WIDTH,
+    h: CAPSULE_HEIGHT,
+  };
+}
+
+/** A tab's control: §11's 44 px floor each way, and `TAB_GAP` more across. */
+export const TAB_HEIGHT = 44;
+/** What a tab's pill is drawn short of its tab, so that two never touch. */
+export const TAB_GAP = 2;
+
+/**
+ * What each tab takes of `room` px in the command card's head, by its word's
+ * width: the word and a pad, one pad for all and the widest that fits, and
+ * never under §11's floor. An even split would set the widest navy's words at
+ * 9 px where five tabs share the narrow card (docs/ui-ux.md §12.5).
+ *
+ * `pad` says how much each word has beside it. It is 0 where `room` does not
+ * hold the words at all, and the tabs then run past it.
+ */
+export function shareTabs(
+  words: readonly number[],
+  room: number
+): { pad: number; widths: number[] } {
+  const least = TAB_HEIGHT + TAB_GAP;
+  for (let pad = Math.max(0, Math.floor(room / words.length)); ; pad--) {
+    const widths = words.map((word) => Math.max(least, Math.ceil(word) + pad));
+    if (pad === 0 || widths.reduce((sum, w) => sum + w, 0) <= room) return { pad, widths };
+  }
+}
+
 export interface ConsoleBlocks {
   y: number;
   h: number;
@@ -60,14 +99,15 @@ export interface ConsoleBlocks {
 }
 
 /**
- * The blocks a HUD `width` by `height` px holds, and where each stands.
+ * The blocks a HUD `width` by `height` px holds, and where each stands: the
+ * whole of the console, from its top to `CONSOLE_PAD` over the screen's foot.
  * `section` adds the free-water study's section scope beside the plan scope
  * (docs/free-water-slice.md §9, "Vertical command"): a second instrument that
  * never goes, so at a given width it costs the blocks that do.
  */
 export function consoleBlocks(width: number, height: number, section = false): ConsoleBlocks {
-  const y = height - CONSOLE_HEIGHT + TAB_HEIGHT + TAB_GAP;
-  const h = CONSOLE_HEIGHT - TAB_HEIGHT - TAB_GAP - CONSOLE_PAD;
+  const y = height - CONSOLE_HEIGHT;
+  const h = CONSOLE_HEIGHT - CONSOLE_PAD;
   const left = CONSOLE_PAD + 2;
   const right = width - CONSOLE_PAD - 2;
 

@@ -11,12 +11,13 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import { FLOATING_PANELS, HINT_ROW_PANELS, watchPanels } from '../src/game/panelRects.ts';
 import type { PanelRect } from '../src/game/EchoRenderer.ts';
 import {
+  CAPSULE_ROW_UNITS,
   CONSOLE_HEIGHT,
   heldUiScale,
-  HINT_ROW_UNITS,
+  HINT_LINE_HEIGHT,
+  MENU_RISE,
   PANEL_CAP_UNITS,
   READOUT_RISE,
-  READOUT_ROW_UNITS,
   RIBBON_LABEL_ROOM,
   RIBBON_LABEL_X,
   RIBBON_UNITS,
@@ -174,8 +175,7 @@ describe('the floating panels, measured for the chart (#1662)', () => {
 function footUnits(bottom: string): number {
   const units = bottom
     .replace(/var\(--ui-scale, 1\)/g, '1')
-    .replace(/var\(--hint-row-units\)/g, String(HINT_ROW_UNITS))
-    .replace(/var\(--readout-row-units\)/g, String(READOUT_ROW_UNITS))
+    .replace(/var\(--capsule-row-units\)/g, String(CAPSULE_ROW_UNITS))
     .replace(/var\(--console-units\)/g, String(CONSOLE_HEIGHT))
     .replace(/(\d)px/g, '$1')
     .replace(/calc/g, '');
@@ -186,8 +186,9 @@ function footUnits(bottom: string): number {
 describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
   // §2 gives the hint line a row of its own between the panels over the water
   // and the console. A panel whose foot stood inside that row covered the
-  // hint's last clause: the mission log's sat at 220, 8 units into a row whose
-  // top is 228, and HINT_ROW_UNITS adds the 4-unit breath above it.
+  // hint's last clause: the mission log's sat 8 units into it once. MENU stands
+  // on that row now, and a panel over it would take the way out of the match
+  // with it, so a foot clears both and the depth readout, with a breath.
   const floating = new Set(FLOATING_PANELS.split(',').map((s) => s.trim()));
   const feet = parseCss(APP_CSS).flatMap((rule) => {
     if (!floating.has(rule.selector)) return [];
@@ -203,12 +204,13 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
     );
   });
 
-  it('stands every floating panel above the hint line, with its breath', () => {
+  it('stands every floating panel above what stands over the console, with a breath', () => {
+    const under = CONSOLE_HEIGHT + Math.max(HINT_LINE_HEIGHT, READOUT_RISE, MENU_RISE) + 4;
     for (const foot of feet) {
       assert.ok(
-        footUnits(foot.value) >= HINT_ROW_UNITS,
+        footUnits(foot.value) >= under,
         `${foot.selector}${foot.condition === null ? '' : ` under ${foot.condition}`}: ` +
-          `foot at ${footUnits(foot.value)}, below the hint row and its breath at ${HINT_ROW_UNITS}`
+          `foot at ${footUnits(foot.value)}, below the capsules and their breath at ${under}`
       );
     }
   });
@@ -240,8 +242,7 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     const sum = value
       .replace(/var\(--ui-scale, 1\)/g, String(scale))
       .replace(/var\(--dress-pad, 0px\)/g, String(pad))
-      .replace(/var\(--hint-row-units\)/g, String(HINT_ROW_UNITS))
-      .replace(/var\(--readout-row-units\)/g, String(READOUT_ROW_UNITS))
+      .replace(/var\(--capsule-row-units\)/g, String(CAPSULE_ROW_UNITS))
       .replace(/var\(--panel-cap-units(?:, \d+px)?\)/g, String(PANEL_CAP_UNITS))
       .replace(/var\(--ribbon-units(?:, \d+px)?\)/g, String(RIBBON_UNITS))
       .replace(/([\d.]+)vw/g, (_, n: string) => String((Number(n) / 100) * w))
@@ -284,7 +285,7 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
   /** Every narrow window the game is drawn in, at the scale each setting is held to there. */
   const narrowWindows = function* (): Generator<At & { said: string }> {
     for (const setting of [0.75, 1, 1.25, 1.5, 1.75, 2]) {
-      for (const h of [390, 480, 600, 688, 768, 900, 1032, 1204, 1376, 1600, 2000]) {
+      for (const h of [390, 420, 480, 600, 676, 768, 900, 1032, 1204, 1352, 1600, 2000]) {
         for (const w of [480, 560, 680, 800, 900]) {
           const scale = heldUiScale(setting, h);
           yield { w, h, scale, pad: 0, said: `${w} x ${h} at ${scale.toFixed(3)}` };
@@ -351,6 +352,23 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     }
   });
 
+  it('never stand one log on the other, at the largest scale a window draws', () => {
+    // §11 holds the scale so the chrome takes half the window, and the two logs
+    // take 48% of it between them (§2). Held by the console and the hint line
+    // alone, the scale grew until the mission log's head was over the contact
+    // log's foot, so what its foot stands over is in the chrome.
+    for (const h of [500, 600, 676, 720, 768, 900, 1080, 1200, 1352, 1440, 2000]) {
+      const scale = heldUiScale(2, h);
+      for (const pad of bands('--dress-band')) {
+        const at = { w: 1440, h, scale, pad };
+        const { top } = logBox(at);
+        const contacts = px(last('.contact-log', 'max-height', false), at) + 2 * pad + 2;
+        const foot = px(last('.contact-log', 'top', false), at) + contacts * scale;
+        assert.ok(top > foot, `${h} px at ${scale.toFixed(2)}, padded by ${pad}: ${top}, ${foot}`);
+      }
+    }
+  });
+
   it('never meet the depth ladder, its names or its readout (#2222)', () => {
     // §8 wants the readout on screen whenever a hull is in hand, and it runs
     // right as far as its line does, so a panel over its columns has to end
@@ -378,7 +396,7 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     // A row past the orders panel's cap can be scrolled to, and one under the
     // log cannot, so neither panel's share may reach the other's box.
     for (const at of narrowWindows()) {
-      if (at.h < 480) continue;
+      if (at.h < 420) continue;
       const pad = Math.max(...bands('--dress-band'));
       const orders = ordersBox({ ...at, pad: Math.max(...bands('--dress-band-small')) });
       const log = logBox({ ...at, pad });
