@@ -375,7 +375,7 @@ export interface Template {
  * true, and on a floor shallower than about 900 m its lower half was
  * underground (#955).
  *
- * The y 0 and not the lowest vertex: 23 of the 32 committed structures sink
+ * The y 0 and not the lowest vertex: 24 of the 32 committed structures sink
  * an anchor, a root or a footing under their y 0 on purpose, the Baffle
  * Barge's anchor blocks 76 m of it, and a model stood on its lowest point
  * would hang all of them clear of the floor they grip.

@@ -31,7 +31,7 @@
  * on y 0, and the conn view stands a structure's y 0 at its working depth
  * (rosterModels.ts `standingY`, #955), so a part under y 0 is in the seabed
  * wherever the floor meets that depth. An anchor, a root or a slab means to
- * be; 23 of the 32 committed structures sink one. Anything else is buried.
+ * be; 24 of the 32 committed structures sink one. Anything else is buried.
  * So the lowest point is printed too, with every part that reaches below
  * y 0 by more than `--sink` metres (0.05 by default, a claw's point).
  *

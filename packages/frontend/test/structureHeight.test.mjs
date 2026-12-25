@@ -59,6 +59,28 @@ describe('structure heights', () => {
   }
 });
 
+describe('a structure reaches the ground it stands on (#2356)', () => {
+  // `standingY` puts a model's own y 0 on the floor and never its lowest
+  // vertex, so that an anchor can sink. A model drawn clear of its y 0
+  // therefore hangs over the seabed by that much, and nothing else measures
+  // it: the Directorate's turret stood 3.06 m up, kept from its export. A
+  // millimetre is the float rounding of a part seated on y 0 exactly.
+  const CLEAR_M = 0.001;
+  for (const structure of kinds(StructureKind)) {
+    const name = StructureKind[structure];
+    it(`${name} touches its y 0 in every navy's model`, async () => {
+      for (const faction of kinds(Faction)) {
+        const key = { structure, faction };
+        const slug = slugFor(key);
+        if (!existsSync(new URL(`${slug}.glb`, MODELS))) continue;
+        const template = buildTemplate(await parse(`${slug}.glb`), key);
+        const lowest = template.groundM + new Box3().setFromObject(template.root, true).min.y;
+        assert.ok(lowest <= CLEAR_M, `${slug}: lowest point ${lowest.toFixed(2)} m over its y 0`);
+      }
+    });
+  }
+});
+
 describe('a structure lights its approach (#1929)', () => {
   it('seats each navy’s five yard lights on drawn emissive metal; Low has none', async () => {
     for (const structure of [
