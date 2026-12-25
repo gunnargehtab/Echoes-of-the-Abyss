@@ -174,6 +174,15 @@ export const TRIM = {
 };
 
 /**
+ * How rough the glass of a lamp is, lit or dark (#2297, #2329). At 0.4 a flat lamp
+ * mirrored the rig's rim light, which stands 17 degrees up, so from low the
+ * silent Dredge showed two white panels, and a glow means loudness
+ * (docs/graphics-standards.md gate 3). What a lamp gives is all in its emissive,
+ * and this moves none of it.
+ */
+const GLASS = 0.9;
+
+/**
  * The Directorate's palette: one table, one factory a material *name*, so
  * that re-finishing the navy is one edit here (#888, Phase 6 of #540).
  *
@@ -292,7 +301,7 @@ export const ink = {
    * and no strength did: 2.6, 2.6, 2.4, 6 and 2.2, each file's own.
    */
   biolightCrimson: (intensity = 1) =>
-    lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), 0.4, intensity),
+    lamp('biolight_crimson', hex('#C2465E'), hex('#1A0810'), GLASS, intensity),
   /**
    * The photophore family's *unlit* finish: `biolight_crimson`'s base, at the
    * hulls' value, with no emissive. A part the block lights only in a later
@@ -301,29 +310,28 @@ export const ink = {
    * are occupied" and are dark at rest. One name, one value (asset-prompts-3d.md
    * Block 2b, rule 3); it recolours to near-black under any flag.
    *
-   * Matte, where the lamp's own glass is 0.4: a lamp that is lit shows its light,
-   * and one that is dark showed the rim light. At 0.4 the Lure's five fan ribs
-   * burned white from 20 degrees off abeam with the rest of the hull in satin
-   * (#2297).
+   * It is the lamps' own glass, and went dull before the lit ones did: at 0.4 the
+   * Lure's five fan ribs burned white from 20 degrees off abeam with the rest of
+   * the hull in satin (#2297).
    */
-  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, 0.9),
+  biolightUnlit: () => clad('biolight_unlit', hex('#1A0810'), 0, GLASS),
   gulletGlow: (intensity = 1) =>
-    lamp('gullet_glow', hex('#E0506A'), hex('#2A0C14'), 0.4, intensity),
+    lamp('gullet_glow', hex('#E0506A'), hex('#2A0C14'), GLASS, intensity),
   /**
    * The works' lights, one model each: `forge_light` is the Foundry's line
    * and launch glow, "the forge light across the bay and at its mouth",
    * "flooding from the bay when producing"; `floodlight_hot` the
    * Refinery's stack throats and, since #947, its lure lamps over the
    * belt, "floodlit working surfaces, visible machinery light" — one lamp
-   * colour on one base, polished to 0.3, each at its file's own strength
-   * (3.698 and 3.476). The approved files' own values (#652). The
-   * Refinery's maw wore it too until #907 made the maw an aperture on
+   * colour on one base, each at its file's own strength (3.698 and 3.476).
+   * The approved files' own values (#652), whose glass was polished to 0.3.
+   * The Refinery's maw wore it too until #907 made the maw an aperture on
    * `gullet_glow` (`crusherMaw`).
    */
   forgeLight: (intensity = 1) =>
-    lamp('forge_light', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
+    lamp('forge_light', hex('#E07A8C'), hex('#40141C'), GLASS, intensity),
   floodlightHot: (intensity = 1) =>
-    lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), 0.3, intensity),
+    lamp('floodlight_hot', hex('#E07A8C'), hex('#40141C'), GLASS, intensity),
 
   // --- The hulls' own (#2248), SPEC: Block 2b's "The Directorate's hull
   // finish". A dark shell in two of the navy's tokens, and a pale edge outside them. The
