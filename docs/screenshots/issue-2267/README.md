@@ -65,9 +65,18 @@ the 750 m build with the number rewritten in the client as the page fetched it.
 ![The west edge from 7 km: before, at 750 m, the trial at 250 m and the build at 250 m, as drawn above and four times brighter below](gpu/taken.jpg)
 
 **The build draws what the trial drew.** At all seven cameras the water off the map differs from the
-trial's by 1 of 255 at most. The first section's readings of the open sea hold for it too: neighbouring
-patches at Survey differ by 1 at most, and Low is still unmoved. Gate 6 was not read again, since only the
-number in the shader changed.
+trial's by 1 of 255 at most. At Survey, neighbouring patches of open sea still differ by 1 at most. Gate 6 was
+not read again, since only the number in the shader changed.
+
+**Low is still unmoved.** At Survey 0.06 % of its pixels move by more than 2, as between two takes of the base:
+the creatures over the map. None moves in the sea, there or in the four other views read. The three takes are in
+`gpu/low/`:
+
+```bash
+cd docs/screenshots/issue-2267/gpu/low
+node ../../../../../tools/render-stack/framediff.mjs base.png built.png --floor=base-again.png --area=frame \
+  --box=sea-west:0,60,600,1020 --box=sea-east:1320,60,1920,1020
+```
 
 ### Found beside it
 
