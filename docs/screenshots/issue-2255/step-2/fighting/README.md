@@ -167,8 +167,9 @@ too. Nothing on it burns in 12 views, and the arms' edges hold still in its clip
 
 ## What it leaves
 
-- **The five support hulls,** in
-  [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274).
+- **The five support hulls,** cut since in
+  [#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274)
+  ([frames](../support/README.md)).
 - **The Responsory's rings,** which stood 3 m beside the hull and were held by nothing.
   [#2314](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2314) has since given each
   cradle an arm.

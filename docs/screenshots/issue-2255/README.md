@@ -6,9 +6,9 @@ last, and picked the third: "3, cut hulls: 2 first, then the 11 flat-backed hull
 one". It is built in two steps, the finish on every hull and then the shapes, so there are
 two targets.
 
-Step 1, the finish, is built and accepted: [step-1](step-1/README.md). Step 2, the shapes, is built on
-all eleven ([step-2](step-2/README.md)): the Clarion, the pilot, and the five that fight, which are
-accepted, and the five that support them.
+Both steps are built and accepted: step 1, the finish on all 20 hulls ([step-1](step-1/README.md)), and
+step 2, the shapes of the eleven flat-backed ones ([step-2](step-2/README.md)). The last five were
+accepted on 24 December 2026.
 
 ## The targets
 

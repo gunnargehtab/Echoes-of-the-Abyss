@@ -211,9 +211,12 @@ Directorate's lapped shapes** (#2248) were accepted on 24 December 2026, on the 
 [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070) and
 [issue-2248](screenshots/issue-2248/step-2/README.md#on-the-gtx-1070). So was **the Knights' cut**
 ([#2272](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2272)), on those of
-[issue-2255](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070), for the eleven hulls it goes to,
-and the five of them that fight ([#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273))
-on [frames of their own](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070).
+[issue-2255](screenshots/issue-2255/step-2/README.md#on-the-gtx-1070), for the eleven hulls it goes to.
+The ten after the pilot were each accepted on frames of their own: the
+[five that fight](screenshots/issue-2255/step-2/fighting/README.md#on-the-gtx-1070)
+([#2273](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2273)) and the
+[five that support them](screenshots/issue-2255/step-2/support/README.md#on-the-gtx-1070)
+([#2274](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2274)).
 So was **the Consortium's working yellow**, on its hulls and its yards
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)), with the paint that dims while a
 hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), on the frames of
