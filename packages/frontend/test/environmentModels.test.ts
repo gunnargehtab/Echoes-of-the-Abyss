@@ -105,9 +105,10 @@ describe('prop scale', () => {
 });
 
 describe('props and the lamps they stand before (#2321)', () => {
-  it('stands every committed prop opaque, and before an own lamp draws', async () => {
+  it('stands every prop of the registry opaque, and before an own lamp draws', async () => {
     // docs/art-direction.md, "Lamp halo — SPEC", Composite: a rock drawn after the lamp it
-    // hides would keep the lamp's mark and stand dark in the glow.
+    // hides would keep the lamp's mark and stand dark in the glow. The one prop outside the
+    // registry, Sorrowgate's arch, is held in landmarkLight.test.ts.
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
     for (const spec of ENVIRONMENT_PROPS)
       primeEnvTemplate(
