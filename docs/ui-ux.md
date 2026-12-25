@@ -1111,6 +1111,7 @@ back out onto a live control. And it is available in every phase of the match sc
 ready room included: until it existed, the ready room had no exit at all except closing
 the tab, which is not an exit so much as an evacuation. The room carries a `MENU` of its own
 at the far end of its foot, since the console's stands behind it, out of the pointer's reach.
+Once a room is joined it is the way out of a wait too (§2), whose notice steps aside for it.
 
 Two things outrank it, and both close it. **A lost signal**: the reconnect overlay is
 information the player must see, so the menu steps aside and will not open until the
