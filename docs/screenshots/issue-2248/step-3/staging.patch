@@ -1,8 +1,8 @@
 diff --git a/packages/backend/src/sim/match.ts b/packages/backend/src/sim/match.ts
-index 56fc521..e5dbdde 100644
+index 56fc521..81be671 100644
 --- a/packages/backend/src/sim/match.ts
 +++ b/packages/backend/src/sim/match.ts
-@@ -1264,19 +1264,37 @@ export class Match {
+@@ -1264,19 +1264,40 @@ export class Match {
        prebuilt: true,
      });
  
@@ -13,6 +13,12 @@ index 56fc521..e5dbdde 100644
 -      const along = (i - (escort.length - 1) / 2) * 180;
 -      spawnUnit(this.world, {
 -        kind,
+-        slot,
+-        faction,
+-        x: baseX + alongX * along + awayX * 350,
+-        y: baseY + alongY * along + awayY * 350,
+-      });
+-    });
 +    // STAGED for #2297's count, never merged: all fourteen of a Directorate's hulls, well apart.
 +    void OPENING_ESCORT;
 +    void alongX;
@@ -34,24 +40,24 @@ index 56fc521..e5dbdde 100644
 +      [UnitKind.Treble, 1150, 3030],
 +    ] as const)
 +      spawnUnit(this.world, { kind, slot, faction, x, y, depth: 380 });
-+    // The Bio-reactor wears the dark lamp glass too (capture.mjs, `reactor`).
-+    if (process.env.STAGE === 'reactor')
-+      spawnStructure(this.world, {
-+        kind: StructureKind.BioReactor,
-         slot,
-         faction,
--        x: baseX + alongX * along + awayX * 350,
--        y: baseY + alongY * along + awayY * 350,
-+        x: 1050,
-+        y: 1760,
-+        prebuilt: true,
-       });
--    });
++    // The yards no match opens with, for capture.mjs's `reactor` and `yards`. The reactor stands by
++    // the Bastion: on vent ground an eruption takes it.
++    const yards: [StructureKind, number, number][] = [
++      [StructureKind.BioReactor, 1050, 1760],
++      [StructureKind.Refinery, 940, 3300],
++      [StructureKind.SentinelTurret, 1460, 3300],
++      [StructureKind.Cantor, 1980, 3300],
++      [StructureKind.Slipway, 940, 3780],
++      [StructureKind.VentTap, 1460, 3780],
++    ];
++    const staged = { reactor: 1, yards: yards.length }[process.env.STAGE ?? ''] ?? 0;
++    for (const [kind, x, y] of yards.slice(0, staged))
++      spawnStructure(this.world, { kind, slot, faction, x, y, prebuilt: true });
  
      const harvester = spawnUnit(this.world, {
        kind: UnitKind.Harvester,
 diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
-index aee8ae2..5817436 100644
+index 6207d7f..7dbe5a8 100644
 --- a/packages/frontend/src/game/PerspectiveView.ts
 +++ b/packages/frontend/src/game/PerspectiveView.ts
 @@ -141,6 +141,7 @@ import {
@@ -135,29 +141,31 @@ index cb7e7f0..709fb1e 100644
      this.colors.needsUpdate = true;
    }
 diff --git a/packages/frontend/src/game/lampInk.ts b/packages/frontend/src/game/lampInk.ts
-index 6006479..5103f03 100644
+index 6006479..0808c5a 100644
 --- a/packages/frontend/src/game/lampInk.ts
 +++ b/packages/frontend/src/game/lampInk.ts
-@@ -10,6 +10,14 @@
+@@ -10,6 +10,15 @@
  import type { Color, MeshStandardMaterial } from 'three';
  import { lampCoreRest } from './glow.ts';
  
 +/**
 + * STAGED for #2297's glare count, never merged: `?dark` puts out every lamp and beam and dulls its
 + * glass, clears the drifting life, whose jellies are lamps of their own, and the wakes, whose dots
-+ * add up in a small frame, and lets the camera in.
++ * add up in a small frame, and lets the camera in. `?dark=glass` leaves a lamp the glass its file
++ * gives it (#2329), so what is counted is what a silent ship's lamps mirror.
 + */
-+export const DARK =
-+  typeof location !== 'undefined' && new URLSearchParams(location.search).has('dark');
++const dark = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('dark');
++export const DARK = dark !== null;
 +
  const luminance = (color: Color) => 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b;
  
  /**
-@@ -26,4 +34,5 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
+@@ -26,4 +35,6 @@ export function inkLamp(material: MeshStandardMaterial, glow: Color): void {
    material.userData.exportIntensity = material.emissiveIntensity;
    const { r, g, b } = material.emissive;
    material.emissiveIntensity = lampCoreRest(Math.max(r, g, b), material.emissiveIntensity);
-+  if (DARK) [material.emissiveIntensity, material.roughness] = [0, 1];
++  if (DARK) material.emissiveIntensity = 0;
++  if (DARK && dark !== 'glass') material.roughness = 1;
  }
 diff --git a/packages/frontend/src/game/structureLamp.ts b/packages/frontend/src/game/structureLamp.ts
 index 559bc59..b93ae05 100644
