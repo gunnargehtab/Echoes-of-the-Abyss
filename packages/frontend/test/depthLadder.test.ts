@@ -93,7 +93,8 @@ describe("the Directorate's line past the ladder's words (docs/ui-ux.md §12.5, 
 
   it('strikes through no name and no depth ordered, in any window at any order', () => {
     let broken = 0;
-    for (const h of [75, 100, 190, 282, 350, 482, 662, 1022]) {
+    // The last five are the tubes of windows 700, 768, 900, 1,080 and 1,440 px tall.
+    for (const h of [75, 100, 190, 332, 400, 532, 712, 1072]) {
       const t = tube(h);
       const y = ladderY(400, t);
       const names = Object.values(nameMiddles(t));
@@ -123,9 +124,9 @@ describe("the Directorate's line past the ladder's words (docs/ui-ux.md §12.5, 
     assert.ok(broken > 300, `the premise: ${broken} breaks`);
   });
 
-  it('is whole at any order from 922 units of HUD up, with the depth over it', () => {
-    /** The tube is the HUD's height less 418 (§12.5). */
-    const least = 922 - 418;
+  it('is whole at any order from 872 units of HUD up, with the depth over it', () => {
+    /** The tube is the HUD's height less 368 (§12.5). */
+    const least = 872 - 368;
     for (let h = least - 60; h <= 1400; h += 1) {
       const t = tube(h);
       const y = ladderY(400, t);

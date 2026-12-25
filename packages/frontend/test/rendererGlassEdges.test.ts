@@ -68,6 +68,11 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     pointerOverWater: boolean;
     pointerClient: { x: number; y: number };
     pressBarButton(x: number, y: number): boolean;
+    cancelGesture(): void;
+    clickPreview(): object | null;
+    previewPing: boolean;
+    ribbonReadout: Text;
+    readoutCapsule: Rect | null;
     consoleBlocks(): { y: number; h: number; commands: { x: number; w: number } };
     hudHeight(): number;
     kit: { inset: number; headH: number };
@@ -186,8 +191,8 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   });
 
   it('gives the water over the console back, and takes a press on each control whole', async () => {
-    // docs/ui-ux.md §2: the row the tabs and MENU had took every press on it,
-    // water and all. What is not a control over the console is the world's.
+    // docs/ui-ux.md §2: the row the tabs and MENU had took every left press on
+    // it, water and all. What is not a control over the console is the world's.
     for (const [width, scale] of [
       [WIDE, 1],
       [NARROW, 1],
@@ -227,6 +232,12 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
           [width - 200, top - 5],
         ] as const) {
           assert.equal(press(px, py), false, `${px}, ${py} is water`);
+          // So a left press there begins what it begins on any water.
+          const at = { clientX: px * scale, clientY: py * scale };
+          const left = { button: 0, buttons: 1, pointerId: 1, pointerType: 'mouse', ...at };
+          world.app.canvas.dispatch('pointerdown', left);
+          assert.notEqual(chart.marquee, null, `${px}, ${py}: a selection box`);
+          chart.cancelGesture();
         }
         assert.equal(opened(), before);
 
@@ -247,6 +258,49 @@ describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         world.teardown();
       }
     }
+  });
+
+  it('stands clear of the depth readout, whose words step down in a narrow window', async () => {
+    // The two share a row (docs/ui-ux.md §2), and the longest preview of a held
+    // Alt runs the readout furthest: 29 glyphs, in the widest of the data faces,
+    // 0.612 em for the shim's 0.55.
+    const cost = { seconds: 0, dives: false, breaksSilence: false, level: false };
+    const ground = { crushes: false, follows: false, stopsShort: false };
+    const previews = [
+      null,
+      { depthM: 2600, ...cost, ...ground, breaksSilence: true, crushes: true },
+      { depthM: 2600, ...cost, ...ground, dives: true, follows: true, stopsShort: true },
+    ];
+    await inFace(0.612 / 0.55, async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1920, faction);
+        const chart = chartOf(world);
+        let preview: object | null = null;
+        mock.method(chart, 'clickPreview', () => preview);
+        chart.pointerOverWater = true;
+        try {
+          for (const width of [1920, 1280, 577, 576, 520, 450, 400]) {
+            world.app.resize(width, 900);
+            for (preview of previews) {
+              chart.previewPing = preview !== null;
+              world.frame(1);
+              const { x, y, w } = chart.readoutCapsule!;
+              const menu = row(world).menu.button;
+              const words = chart.ribbonReadout;
+              const at = `${faction} at ${width}: ${words.text}`;
+              assert.ok(y < menu.y + menu.h && menu.y < y + 44, `${at}: the premise, one row`);
+              assert.ok(x + w <= menu.x - 8, `${at}: to ${x + w}, MENU from ${menu.x}`);
+              assert.ok(words.x + words.width <= x + w - 22 + 1e-6, `${at}: on the rim`);
+              const px = Number(words.style.fontSize);
+              if (width >= 577 || preview === null) assert.equal(px, 20, `${at}: the frames' size`);
+              else assert.ok(px >= 9 && px < 20, `${at}: ${px} px`);
+            }
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    });
   });
 
   it('sets each word as the frames do, and lights the page on show in no ink', async () => {

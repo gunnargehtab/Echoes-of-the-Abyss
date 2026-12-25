@@ -91,7 +91,7 @@ export function nameMiddles(tube: Tube): Record<LadderName, number> {
  *
  * `lineY` is the Directorate's 400 m line, for that navy alone. An order above
  * the line that would be written on it or past it is written over it, `clear`
- * off it, where the names leave the room: from 922 units of HUD height up (the
+ * off it, where the names leave the room: from 872 units of HUD height up (the
  * owner's call, 23 December 2026, #2182). So the line stays whole there, and
  * the order reads on its own side of it.
  */
@@ -118,8 +118,8 @@ export function figureMiddle(
  * The Directorate's 400 m line across the water from `from` to `to`, broken
  * round every word that stands on it, which none does where `figureMiddle` has
  * the room over it. In a shorter window it breaks and the word stays: at 768 px
- * an order at 115 m reads 32 units from its ring, and moved off the line it
- * would read 41, under the line it is above (docs/ui-ux.md §12.5).
+ * an order at 250 m reads 16 units from its ring, and moved off the line it
+ * would read 28, under the line it is above (docs/ui-ux.md §12.5).
  */
 export function lineParts(
   y: number,

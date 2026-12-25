@@ -48,7 +48,7 @@ export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiSc
  * (§11's 44 px target floor is what sets it), and `uiScale` is the knob for
  * wanting it bigger rather than the window height. It was 246 while the tabs
  * had a row of their own over the blocks, which held them and MENU and was
- * otherwise water nobody could click (docs/ui-ux.md §2).
+ * otherwise water that lost every left click (docs/ui-ux.md §2).
  */
 export const CONSOLE_HEIGHT = 196;
 

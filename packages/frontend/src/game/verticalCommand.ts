@@ -44,12 +44,17 @@ export interface ScreenRect {
  * rectangle, which needs no mark, and for a point on the centre itself. The
  * caller has already dropped anything behind the eye: a projection of a point
  * behind the camera lands mirrored, and mirroring is the lie this refuses.
+ *
+ * `corner` is the top left of a control in the rectangle's bottom-right corner,
+ * as MENU stands there (docs/ui-ux.md §12.5): the line is cut `inset` short of
+ * that too, so that no mark stands on the control.
  */
 export function edgeMark(
   rect: ScreenRect,
   inset: number,
   px: number,
-  py: number
+  py: number,
+  corner: { x: number; y: number } | null = null
 ): { x: number; y: number; angle: number } | null {
   const left = rect.x + inset;
   const top = rect.y + inset;
@@ -67,6 +72,10 @@ export function edgeMark(
   else if (dx < 0) t = Math.min(t, (left - cx) / dx);
   if (dy > 0) t = Math.min(t, (bottom - cy) / dy);
   else if (dy < 0) t = Math.min(t, (top - cy) / dy);
+  // In the corner only once past both its near edges, so the later of the two.
+  if (corner !== null && dx > 0 && dy > 0) {
+    t = Math.min(t, Math.max((corner.x - inset - cx) / dx, (corner.y - inset - cy) / dy));
+  }
   return { x: cx + dx * t, y: cy + dy * t, angle: Math.atan2(dy, dx) };
 }
 

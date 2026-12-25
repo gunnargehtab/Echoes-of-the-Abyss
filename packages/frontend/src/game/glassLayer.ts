@@ -124,7 +124,7 @@ export function bends(): boolean {
  * behind the pane once, by the navy's bend (style-neon-noir.md "The pane").
  *
  * Once and no more. A displacement reads the whole pane's backdrop, and a
- * console has twelve panes. Three each, one a colour for a fringe at the rim,
+ * console has eleven panes. Three each, one a colour for a fringe at the rim,
  * held a match to 20 frames a second on the GTX 1070 (#2264).
  */
 export function lensFilter(id: string, s: PaneShape, map: string): string {

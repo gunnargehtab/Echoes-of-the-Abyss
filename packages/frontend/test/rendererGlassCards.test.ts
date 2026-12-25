@@ -625,6 +625,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
           world.chart.setUiScale(scale);
           const consoleTop = height / scale - CONSOLE_HEIGHT;
+          const menu = menuBox(1280 / scale, height / scale);
           // App.css: the log is `32vw` wide here at the most, its navy's band
           // outside that, 18% of the height, and its foot is over MENU.
           const logH = (0.18 * height) / scale;
@@ -683,6 +684,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
                   top >= log.y + log.h ||
                   top + lineHeight <= log.y;
                 assert.ok(clear, `${at}: "${row}" is under the log`);
+                const off =
+                  label.x + width <= menu.x || top >= menu.y + menu.h || top + lineHeight <= menu.y;
+                assert.ok(off, `${at}: "${row}" is under MENU`);
               });
             }
           }

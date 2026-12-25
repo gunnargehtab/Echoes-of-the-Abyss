@@ -1614,13 +1614,16 @@
   margin: -0.25rem 0 0.55rem;
 }
 
-/* Tight, it runs on through three columns with no break between its halves. */
+/* Tight, it runs on through three columns with no break between its halves. A
+   column may be as narrow as 19.5rem: at the largest scale a 16:10 window holds,
+   the pane has 1,005 units inside it at the least, where three of 20 want 1,011
+   and would run on as two, past the window (docs/ui-ux.md §12.5). */
 .menu-panel.tight.menu-panel-settings {
   width: min(1240px, 100%);
 }
 
 .menu-panel.tight .menu-settings {
-  columns: 3 20rem;
+  columns: 3 19.5rem;
   column-gap: 1.6rem;
 }
 
@@ -1668,7 +1671,7 @@
   color: var(--glass-text);
 }
 
-/* UI scale held to a short window (§11) reads `200% → 112%`, which the value's
+/* UI scale held to a short window (§11) reads `200% → 114%`, which the value's
    own column would wrap; only that row widens, and only while it is held. */
 .menu-slider-row.held {
   grid-template-columns: 7.6rem minmax(0, 1fr) 6.4rem;
@@ -1872,7 +1875,8 @@
 /* Under the shade the HUD's own panes keep their frost and give up their bend,
    so a frame with a menu open bends what the menu does and no more (#2264). At
    1,440 by 900 that is 208,000 px² under the menu and 885,000 under its
-   Settings, where the console alone bends 479,000. */
+   Settings, where the HUD alone bends 443,000 to 523,000 as the contact log
+   fills. */
 .game-root:has(> .esc-menu) .game-under .glass-lens {
   backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.08) !important;
 }
@@ -2552,7 +2556,7 @@ button.objectives-row .objectives-text {
      enough for that scale (#2222). So it leaves the log its least: the 112 is
      that rule's 100 and 12. A row past the cap scrolls into sight here, and one
      under the log could not. The 100 keeps the panel in a window too short for
-     both, under about 450 px. */
+     both, under about 420 px. */
   .objectives {
     width: 46vw;
     max-height: calc(

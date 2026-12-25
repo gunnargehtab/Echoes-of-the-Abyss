@@ -2115,7 +2115,7 @@ const SHALLOWS_LEGEND = {
  * Below this, the duct is drawn as its centre line alone.
  *
  * The duct is a fixed fraction of the strip, so its height falls out of the
- * window: about 44 units on a 1080p screen and 5 in the least tube the ribbon
+ * window: about 47 units on a 1080p screen and 5 in the least tube the ribbon
  * draws at all (`LADDER.least`). Five units of hatch under a one-unit line is
  * not a band a player can see — it is a thicker line that lies about having
  * width.
@@ -3100,7 +3100,7 @@ export class EchoRenderer {
     this.hud.addChild(
       this.hudGraphics,
       // Screen space, since they stand on the frame's edge, and under every
-      // panel: a mark keeps off the top strip, the console and the depth
+      // panel: a mark keeps off the top strip, the console, MENU and the depth
       // ribbon, and a DOM panel standing on the frame's edge may cover one.
       this.edgeMarkG,
       this.ribbonGraphics,
@@ -12826,7 +12826,7 @@ export class EchoRenderer {
     // and not terrain, it modifies a listening pair rather than a place. Its
     // bounds come from shared rather than from 1,200 ± 100 restated here.
     //
-    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 units at 1080p, and 5
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 47 units at 1080p, and 5
     // in the least tube `ladderTube` returns. Under a few units a band and a
     // line are the same picture, so the hatch is dropped rather than drawn as
     // a smear that means something it does not.
@@ -12942,7 +12942,7 @@ export class EchoRenderer {
           (preview.crushes ? ' · CRUSH' : '') +
           (preview.follows ? ' · FLOOR' : '') +
           (preview.stopsShort ? ' · PR EDGE' : '');
-    this.ribbonReadout.style.fill =
+    const fill =
       preview === null
         ? this.isCrushing(lead)
           ? UI.threat
@@ -12965,6 +12965,14 @@ export class EchoRenderer {
       .stroke({ width: READOUT_BEAD.stroke, color: bead });
     g.circle(beadX, midY, READOUT_BEAD.dot).fill({ color: bead });
     const textX = READOUT_X + READOUT_BEAD.textX;
+    // At `textPx`, and smaller only for a long preview in a window under 577
+    // units, where the capsule would reach MENU's on the same row.
+    this.setFitted(
+      this.ribbonReadout,
+      { face: 'data', size: READOUT_BEAD.textPx, fill },
+      this.menuBox().x - CAPSULE_GAP - CAPSULE_PAD - textX,
+      KEY.line.floor
+    );
     this.ribbonReadout.position.set(textX, midY - this.ribbonReadout.height / 2);
     this.readoutCapsule = {
       x: READOUT_X,
@@ -13404,8 +13412,8 @@ export class EchoRenderer {
    * Edge marks (§9): an earned contact outside the view marks the frame's
    * edge, except a hull or structure track gone to ghost, which shows nothing
    * in the world view (#1993). The mark stands inset inside the world view
-   * between the top strip and the console,
-   * and right of the depth ribbon while a selection draws it (§8). A Tier 3+
+   * between the top strip and the console, short of MENU in its corner, and
+   * right of the depth ribbon while a selection draws it (§8). A Tier 3+
    * contact says ABOVE or BELOW with its metres to the plane, or its own
    * depth with no plane; a Tier 2 contact marks its bearing only, and is
    * placed by its blurred plan position on the ground, since it earned no
@@ -13425,6 +13433,7 @@ export class EchoRenderer {
         w: this.hudWidth() - left,
         h: this.hudHeight() - TOP_BAR_HEIGHT - CONSOLE_HEIGHT,
       };
+      const menu = this.menuBox();
       const plane = this.commandPlaneM();
       const now = performance.now();
       const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
@@ -13439,7 +13448,7 @@ export class EchoRenderer {
           contact.tier >= ResolutionTier.Classification ? (contact.depth ?? null) : null;
         const p = this.project(contact.x, contact.y, earnedDepth);
         if (p === null || !p.visible) continue;
-        const mark = edgeMark(rect, EDGE_MARK_INSET_PX, p.x, p.y);
+        const mark = edgeMark(rect, EDGE_MARK_INSET_PX, p.x, p.y, menu);
         if (mark === null) continue;
         const style = TIER_STYLE[contact.tier as Exclude<ResolutionTier, ResolutionTier.Silent>];
         if (style === undefined) continue;
@@ -13463,6 +13472,10 @@ export class EchoRenderer {
         const sin = Math.sin(out);
         text.anchor.set(0.5 + 0.5 * cos, 0.5 + 0.5 * sin);
         text.position.set(mark.x - cos * (EDGE_MARK_PX + 4), mark.y - sin * (EDGE_MARK_PX + 4));
+        // Beside MENU, the words of a mark that points steeply down would reach over it.
+        if (text.y + text.height * (1 - text.anchor.y) > menu.y) {
+          text.x = Math.min(text.x, menu.x - 4 - text.width * (1 - text.anchor.x));
+        }
       }
     }
     for (let i = shown; i < this.edgeTexts.length; i++) this.edgeTexts[i]!.visible = false;

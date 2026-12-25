@@ -136,6 +136,8 @@ them broke, are in [concept-art/hud-mockups/](concept-art/hud-mockups/README.md)
 Two rules the break does **not** touch, and may not. The centre of the world view stays
 clear: the console is resident chrome at the foot of the screen, never over the water, and
 the two capsules that stand on the water over it, the depth readout and MENU, keep to its ends.
+They share a row, and in a window under 577 units a long preview would run the one into the
+other, so its words step down until 8 units are clear between them.
 And every block shows own force only — the production block reads the player's own yards,
 and a hostile count anywhere in this console would be §10.5's maphack in a numeral.
 
@@ -197,8 +199,9 @@ its glass's rim band, its title and three rows of cells, none of their words on 
 
 **The tabs have no row of their own.** Until December 2026 they had: a row of 44 px capsules
 over the blocks, the tabs at one end and MENU at the other, which made the console 246 px.
-On a 1,920 px screen that row was 500 px of capsules and 1,400 of water the player could see
-and not click. The owner asked for a lower console, so that more of the screen is the game's.
+On a 1,920 px screen that row was 500 px of capsules and 1,400 of water that took every left
+click: no hull could be picked there, no selection box begun and no armed order placed. The
+owner asked for a lower console, so that more of the screen is the game's.
 The tabs now stand in the command card, where the other blocks have their title, over the
 page they turn. MENU stands on the water over the console's far end, as the depth readout
 does over the near one, and the water between them is the player's again. Every control keeps
@@ -883,9 +886,9 @@ vertical one without flight:
   preview's rules above apply unchanged.
 - **Edge marks.** An earned contact outside the view marks the frame's edge, except a hull
   or structure track gone to ghost, which marks nothing (#1993). The mark stands inset inside
-  the world view between the top strip and the console, and right of the depth ribbon
-  while a selection draws it, with a chevron in its ink; a panel standing on the frame's
-  edge may cover one. A
+  the world view between the top strip and the console, as far short of MENU (§12.5), and
+  right of the depth ribbon while a selection draws it, with a chevron in its ink; a panel
+  standing on the frame's edge may cover one. A
   Tier 3+ contact says `ABOVE` or `BELOW` with its metres to the plane, `LEVEL` within the
   arrival epsilon, or, with no plane, the depth it already carries; a Tier 2 contact marks
   its bearing only; a Tier 1 contact marks nothing, since its report carries the listener's
@@ -1331,7 +1334,7 @@ something new, and a log role would re-announce the whole panel every time a cou
 - **A marker's name stands over the far side of its ring, on clear water** (#1662). The far
   side is the arc the camera sees run left to right over the top of the ring. The name stands
   4 px outside that line, at its highest point where the whole name fits on the water: the
-  screen the top strip, the console and its hint line, the depth ribbon's column and the
+  screen the top strip, the console and its hint line, MENU, the depth ribbon's column and the
   floating panels leave clear. So a ring wider than the view is named beside where it comes
   in, as the scope names a ring its frame cuts (§5), and a ring the map's rim cuts is named
   over the line where it meets the rim rather than astride its own line at one side. The name
@@ -2304,7 +2307,7 @@ reached it.
 200,000 px² is bent by a map of half its size each way, which draws the same bend. While the esc
 menu is up, the HUD's own panes, shaded behind it, keep their frost and give up theirs. So at
 1,440 × 900 a frame bends 208,000 px² under the menu and 885,000 under its Settings, where the
-console alone bends about 475,000.
+HUD alone bends 443,000 to 523,000 as the contact log fills.
 
 ---
 

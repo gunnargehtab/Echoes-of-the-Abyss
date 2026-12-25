@@ -7,7 +7,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import { Container, Text } from 'pixi.js';
 import {
   priceOf,
@@ -27,6 +27,7 @@ import {
   textSaying,
 } from './support/headless.ts';
 import { cannedNodes, cannedSnapshot } from './support/cannedMatch.ts';
+import { menuBox } from '../src/game/consoleLayout.ts';
 import { UNIT_SHORT, YIELD, yieldToCells } from '../src/game/EchoRenderer.ts';
 import { NO_DECOY_TEXT } from '../src/game/dredge.ts';
 import { DRESS } from '../src/game/hudDress.ts';
@@ -480,6 +481,33 @@ describe('the command card when it is offered more than it holds', () => {
         ),
         'and the refusal names the rating and the depth'
       );
+
+      // MENU stands on the water (docs/ui-ux.md §12.5), and no aim goes through
+      // it: the pointer on it is on the console, so the station holds. The hull
+      // is drawn on MENU's own left edge, in reach from either side of it.
+      corvette.pressureRating = 3;
+      aimAt(300, hull);
+      const menu = menuBox(1280, 720);
+      const chart = world.chart as unknown as { project(x: number, y: number): object | null };
+      const drawn = mock.method(chart, 'project', (x: number, y: number) =>
+        x === hull.x && y === hull.y
+          ? { x: menu.x, y: menu.y + 22, visible: true, pxPerM: 1 }
+          : null
+      );
+      try {
+        const setFrom = (x: number): unknown => {
+          const at = { clientX: x, clientY: menu.y + 22, buttons: 0 };
+          world.app.canvas.dispatch('pointermove', at);
+          world.log.calls.length = 0;
+          dispatchWindow('keydown', { code: 'KeyC' });
+          dispatchWindow('keyup', { code: 'KeyC' });
+          return world.log.first('onDepthCharge')?.[1];
+        };
+        assert.equal(setFrom(menu.x - 3), 2200, 'beside MENU, the hull');
+        assert.equal(setFrom(menu.x + 3), 1000, 'on MENU, the station');
+      } finally {
+        drawn.mock.restore();
+      }
     } finally {
       world.teardown();
     }

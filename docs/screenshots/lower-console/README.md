@@ -11,8 +11,14 @@ served beside the change from one backend.
 
 ```bash
 bash .claude/skills/run-game/scripts/dev.sh start
+# foot-1080, whole-1440 and the crops of tabs.png
 CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.mjs \
   --faction 0 --out <dir> --steps docs/screenshots/lower-console/frames.mjs
+# mission-1280; scale-1080 adds "uiScale":2 to the settings, and is 1920x1080
+SETTINGS_JSON='{"graphicsQuality":"low"}' SIZES=1280x720 VIEW_W=1280 VIEW_H=720 \
+  node .claude/skills/run-game/scripts/drive.mjs \
+  --url 'http://localhost:5173/?mission=prologue-sorrowgate' --out <dir> \
+  --steps docs/screenshots/lower-console/mission.mjs
 ```
 
 | Frame | What it shows |
@@ -34,12 +40,25 @@ CROPS=<dir> VIEW_W=1920 VIEW_H=1080 node .claude/skills/run-game/scripts/drive.m
 | 1,366 × 768 | 100% | 246 px, 32.0% | 196 px, 25.5% |
 | 1,920 × 1,080 | 200%, drawn at 157% and 160% | 386 px, 35.8% | 313 px, 29.0% |
 
-- **The row is the player's again.** In a live match a right click where the row was orders
-  the hull there, and a drag from it draws a selection box, at 100% and at 150%.
+- **The row is the player's again.** It took every left click. In a live match a click there now
+  picks a hull, a drag draws a selection box and an armed attack-move lands, at 100% and at
+  150%, and none of them did before. A right click there orders the hull, as it always did.
 - **The orders panel gains the room too** (§11). With every row a mission has shown at once
   and its withheld list open, 89 of 116 panels keep their full type at 1,440 × 900 where 69
   did, and 35 where 16 did at 1,366 × 768: `docs/screenshots/issue-2182/orders-fit.mjs`, run
   at the old cap and at the new one.
-- **Fewer refusals run off a narrow screen** (§2, #2219). At 1,280 px only the longest `Alt`
-  preview, at 200%, still leaves some no room. Before, a mission log beside that preview did
-  from 150%.
+- **Fewer refusals run off a narrow screen** (§2, #2219). At 1,280 px, over every navy, scale
+  and preview in the test runner's face, 112 of 10,400 do, where 292 did.
+
+## What it costs
+
+- **MENU stands 14 px higher**, its top 260 px over the screen's foot where the row's was 246,
+  and the mission log over it gains 6 px of water, not 50.
+- **One refusal case is worse.** At 200% on 1,280 px, beside the longest preview of a held `Alt`
+  and with no log up, 56 of 208 refusals run off the screen until `Alt` is let go. All fitted
+  before MENU stood where their upper rows wrapped.
+- **The largest UI scale a short window holds grew by 1.8%** (§11), and the esc menu with it. By
+  `docs/screenshots/menu-glass/fit.mjs`, in all four navies, every face of it still fits every
+  window of 16:10 or wider. Settings does so with columns of 19.5rem at the least, where 20
+  would leave it two of its three. In the four squarer windows Settings scrolls 107 to 223 px,
+  where it was 77 to 203, and Controls up to 358, where it was 337.
