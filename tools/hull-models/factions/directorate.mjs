@@ -343,12 +343,19 @@ export const ink = {
    * bright as a dark well should (`chargeRack` `well`). A sixth finish, so
    * one more draw call for each Thurible, and no other hull carries it.
    *
-   * Two yards wear it for what they stand on (#2258), a draw call more for
-   * each: the Vent Tap, whose chimney, lobes and apron are rock, and the
-   * Bio-Reactor, whose holdfast mat is ground. Ribs over either would make a
-   * shell of it.
+   * The Bio-Reactor wears it on the holdfast mat and the slab it stands on
+   * (#2258), a draw call more: ribs over either would make a shell of it.
    */
   brimBlack: () => clad('brim_black', hex('#0A0710'), 0.14, 0.75),
+  /**
+   * The rock the Vent Tap stands on, its chimney, lobes and apron (#2258): the
+   * brim's black under a name of its own, for the level that name is drawn at.
+   * The client draws it at 0.65 of the yard's own black (`GROUND_LIFT`). That
+   * yard throws a flood on its own apron, and in `brim_black` the pool came out
+   * brighter than the lit mouth beside it. The Bio-Reactor throws none, so its
+   * ground keeps the brim's.
+   */
+  groundBlack: () => clad('ground_black', hex('#0A0710'), 0.14, 0.75),
 };
 
 /**
@@ -414,8 +421,9 @@ export const SURFACE = {
  *   keel, rostrum and most limbs.
  * - `steel` is what was fitted and not grown: guns, collars, tanks, a boom
  *   (`ink.dullSteel`).
- * - `brim` is the Thurible's shield brim and its cells' floors, and the rock and
- *   the ground the Vent Tap and the Bio-Reactor stand on (`ink.brimBlack`).
+ * - `brim` is the Thurible's shield brim and its cells' floors, and the ground
+ *   the Bio-Reactor stands on (`ink.brimBlack`). The Vent Tap's rock is
+ *   `ink.groundBlack`, which no other model wears.
  *
  * A yard goes by the same roles: its tiers, tergites and scutes alternate as
  * plates do, its claws and mandibles are horn, and its pipes, cranes and tanks

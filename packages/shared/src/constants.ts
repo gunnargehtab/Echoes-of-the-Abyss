@@ -499,8 +499,9 @@ export const HIGH_GRAPHICS = {
    * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
    * true metres. The rim's floor stands over the key's, so the silhouette
    * holds. A model takes one share, at its own depth. The floors stand where
-   * the darkest cladding still out-reads the palest prop, which keeps the
-   * whole rig, to the foot of Mid-Water.
+   * an own hull's darkest cladding still out-reads the palest prop, which
+   * keeps the whole rig, to the foot of Mid-Water. The rock one yard stands
+   * on is under that prop at any depth (`GROUND_LIFT`).
    */
   HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
   /**
@@ -1135,16 +1136,25 @@ export const WORLD = {
 } as const;
 
 /**
- * TUNABLE — what a yard's claddings are drawn at, as a multiple of what its navy's ships are
+ * SPEC — what a yard's claddings are drawn at, as a multiple of what its navy's ships are
  * drawn at in the same finishes, and 1 for a navy with no entry (#2258;
  * docs/asset-prompts-3d.md, "The yards in their ships' finish"). In its ships' paint alone the
  * Directorate's opening base stood less over the ground at Survey than the two navies' the owner
- * had accepted. They picked a quarter on 25 December 2026, on software frames, and accept it on
- * GPU frames. Presentation only.
+ * had accepted. They picked a quarter on 25 December 2026, on software frames, and accepted it the
+ * same day on the named GPU's. Presentation only.
  */
 export const YARD_LIFT: Readonly<Partial<Record<Faction, number>>> = {
   [Faction.Directorate]: 1.25,
 };
+
+/**
+ * SPEC — what the rock a yard stands on is drawn at, by its finish's name, as a multiple of where
+ * the yard's own claddings stand, and 1 for a finish with no entry (#2258; the same section). The
+ * Directorate's Vent Tap throws its flood on its own apron, and in the yard's black the pool of
+ * light came out brighter than the lit mouth beside it. The owner took this level on 25 December
+ * 2026, from a trial on the named GPU. Presentation only.
+ */
+export const GROUND_LIFT: Readonly<Record<string, number>> = { ground_black: 0.65 };
 
 /**
  * SPEC — docs/art-direction.md "UV layout and trim sheets — SPEC" (#1107).

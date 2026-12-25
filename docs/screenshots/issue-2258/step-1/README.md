@@ -2,11 +2,11 @@
 
 All eight yards of the navy, built to [knights-target.png](../knights-target.png)
 ([#2258](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2258); the rule is in
-[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
+[asset-prompts-3d.md](../../../asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)).
 
 **A software rasteriser drew every frame outside [the GTX 1070's](#on-the-gtx-1070)** (SwiftShader, the
-live client). They guided the build and are not offered for acceptance. The GPU's are, and the owner has
-not accepted them yet.
+live client). They guided the build. The owner accepted the yards as built, the Sounding Spire at Low with
+them, on the GPU's, on 25 December 2026.
 
 Both sides of each pair are the game as it is: `main` at `53da37d7c`, and this step on it.
 
@@ -164,10 +164,8 @@ frame and the HUD's glass off. Gate 6 allows 8:
 
 ## What it leaves
 
-- **The owner's word on the look**, on the frames above.
 - **The lamps' own glass.** The Knights' is polished to between 0.1 and 0.4 and shows white points from
   low, on ships and yards ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)).
-- **The prompt blocks** still ask a structure for polished alloy. They change when the look is accepted.
 
 ## Taking the frames
 

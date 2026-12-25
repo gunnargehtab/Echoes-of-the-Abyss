@@ -29,7 +29,8 @@
  *   finish authored pale stands off it: over it, or a step under where it is a
  *   matte metal (claddingInk.ts `paleLift`). One under a dark trim sheet stands
  *   over it by what the sheet takes (`TRIM_SHEET.LIFT`), and a yard's by what a
- *   base in its navy's dark paint needs (`YARD_LIFT`).
+ *   base in its navy's dark paint needs (`YARD_LIFT`). The rock a yard stands on
+ *   is drawn under the yard (`GROUND_LIFT`).
  * - **Gate 3 — glow encodes loudness.** A model's resting light budget was
  *   approved at intake against its SIG band; at runtime that resting strength
  *   is modulated by the hull's *live* SIG along the spec curve's exponent
@@ -60,6 +61,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   Faction,
+  GROUND_LIFT,
   StructureKind,
   structureStatsFor,
   TRIM_SHEET,
@@ -99,9 +101,10 @@ import { hullLampSeats, type HullLampSeats } from './hullLampSeats.ts';
  * makes for props, and it repairs two faults the old ×1.5 lift could not.
  *
  * An export's *absolute* darkness is arbitrary: across the approved roster the
- * brightest cladding material spans 0.05 linear (the Directorate's red, on its
- * structures) to 0.82 (the Knights' `satin_alloy`), because each design
- * brief was honoured on its own terms and nothing ever compared two of them.
+ * brightest cladding material spanned 0.05 linear (the Directorate's red, the
+ * last of it on its structures until #2258) to 0.82 (the Knights' `satin_alloy`),
+ * because each design brief was honoured on its own terms and nothing ever
+ * compared two of them.
  * Lifting all of them by one factor keeps that spread; normalising deletes it.
  *
  * Worse, the faction ink's own luminance used to multiply straight into the
@@ -137,6 +140,10 @@ export const CLADDING_CEILING = 0.16;
  * second: without the floor a 50:1 spread inside a single export — the Hadron
  * foundry's `satin_alloy` against its `satin_steel` — renders half a structure
  * as a hole, which is what a ratio-preserving normalisation alone would do.
+ *
+ * One finish is drawn under it, and under the props, the rock the Directorate's
+ * Vent Tap stands on (`GROUND_LIFT`, #2258). It reads as ground, on a contact's
+ * yard as on an own one, and the shells, pipes and lamps on it are over both.
  */
 const CLADDING_FLOOR = 0.42;
 
@@ -476,8 +483,10 @@ function recolor(
     const lift = typeof sheet === 'string' ? (TRIM_SHEET.LIFT[sheet] ?? 1) : 1;
     // A yard's cladding stands over its ships' by what its navy says a base needs (#2258), and
     // glass the block lights only later is cladding here. Its lit lamps do not: a lamp is a
-    // loudness, and its glass is the ships'.
-    const base = yard && !isLamp(material) ? (YARD_LIFT[faction] ?? 1) : 1;
+    // loudness, and its glass is the ships'. The rock it stands on is drawn darker than the yard,
+    // so that the pool its own flood throws there stands about level with its lit mouth.
+    const level = (YARD_LIFT[faction] ?? 1) * (GROUND_LIFT[material.name] ?? 1);
+    const base = yard && !isLamp(material) ? level : 1;
     claddingInk(
       material.color,
       primary,

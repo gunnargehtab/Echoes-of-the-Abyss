@@ -286,7 +286,7 @@ export const ink = {
 /**
  * The Order's panelling, as the trim sheet kit.mjs `exportGlb` lays a hull
  * over (trim.mjs `facet`, #1109): "polished pale alloy with violet resonance
- * crystal, mirror facets" (Block 2), and the Responsory's own "fine ceramic
+ * crystal, mirror facets" (Block 2 then), and the Responsory's own "fine ceramic
  * panelling over the whole hull, seams tight, everything faired — the Order
  * builds nothing bare. No lattice, no stack, no louvre, no rivet", said in
  * luminance alone. Not the Klaxon's plate: an aligned grid with no stagger,

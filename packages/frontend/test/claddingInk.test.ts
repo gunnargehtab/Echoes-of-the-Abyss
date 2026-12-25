@@ -40,7 +40,14 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
-import { Faction, StructureKind, TRIM_SHEET, UnitKind, YARD_LIFT } from '@echoes/shared';
+import {
+  Faction,
+  GROUND_LIFT,
+  StructureKind,
+  TRIM_SHEET,
+  UnitKind,
+  YARD_LIFT,
+} from '@echoes/shared';
 import {
   GREY_FROM,
   GREY_TO,
@@ -64,6 +71,7 @@ import {
 } from '../src/game/claddingInk.ts';
 import { inkModelAlbedo, lightAndCompose } from '../src/game/bake.ts';
 import { paintFloor } from '../src/game/coats.ts';
+import { NAVY_YARD_SIZES } from '../src/game/navySurfaces.generated.ts';
 import { CLADDING_CEILING, buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE, PALETTES } from '../src/game/palette.ts';
 
@@ -356,6 +364,18 @@ describe('the recolour of a navy', () => {
     assert.deepEqual(YARD_LIFT, { [Faction.Directorate]: 1.25 });
   });
 
+  it("draws the rock the Directorate's Vent Tap stands on at 0.65 of the yard's own black (#2258)", () => {
+    // One hex under two names, so one ink, and the level alone parts them.
+    const finishes = { shell_black: 0x0a0710, ground_black: 0x0a0710, horn_pale: 0xa89a97 };
+    const kind = { structure: StructureKind.VentTap };
+    const tap = recoloured(finishes, Faction.Directorate, POLISHED, kind);
+    const [rock, shell] = [tap.get('ground_black')!, tap.get('shell_black')!];
+    for (const channel of ['r', 'g', 'b'] as const)
+      assert.ok(Math.abs(rock[channel] - 0.65 * shell[channel]) < 1e-6, channel);
+    assert.ok(Math.abs(lum(rock) - 0.055) < 5e-4, `the rock at ${lum(rock)}`);
+    assert.deepEqual(GROUND_LIFT, { ground_black: 0.65 });
+  });
+
   it("keeps a hull's brightest finish in its ink when that finish is not pale", () => {
     // The Directorate's red was the brightest thing on its hulls until #2248 and
     // on its yards until #2258, at 0.051: a fade by rank on the model greys it.
@@ -577,6 +597,7 @@ describe('the approved models against Block 2b', () => {
         'grown_steel 0.459 0.48',
         'hull_black 0.519 0.57',
         'brim_black 0.590 0.66',
+        'ground_black 0.590 0.66',
         'shell_black 0.590 0.66',
         'satin_steel 0.607 0.68',
         'satin_table 0.619 0.69',
@@ -608,9 +629,13 @@ describe('the approved models against Block 2b', () => {
     const files = new Set(clad.map((f) => f.file));
     assert.equal(files.size, 22, [...files].join(' '));
     const edge = clad.find((f) => f.name === 'horn_pale')!.authored;
-    // A finish is a draw call more, and three models earn the black with no ribs: the Thurible for
-    // its smooth brim (#2268), and two yards for the rock and the ground they stand on (#2258).
-    const plain = ['bio-reactor', 'thurible', 'vent-tap'].map((kind) => `${kind}-directorate.glb`);
+    // A finish is a draw call more, and three models earn a black with no ribs: the Thurible for
+    // its smooth brim (#2268), and two yards for the ground and the rock they stand on (#2258).
+    const plain: Record<string, string[]> = {
+      'thurible-directorate.glb': ['brim_black'],
+      'bio-reactor-directorate.glb': ['brim_black'],
+      'vent-tap-directorate.glb': ['ground_black'],
+    };
     for (const file of files) {
       const worn = clad.filter((f) => f.file === file);
       const names = new Set(worn.map((f) => f.name));
@@ -620,7 +645,7 @@ describe('the approved models against Block 2b', () => {
       // No plate is red, and none wears an older finish.
       const own = ['shell_violet', 'shell_black', 'horn_pale', 'dull_steel', 'biolight_unlit'];
       const others = [...names].filter((name) => !own.includes(name));
-      assert.deepEqual(others, plain.includes(file) ? ['brim_black'] : [], file);
+      assert.deepEqual(others, plain[file] ?? [], file);
     }
     const drawn = (name: string): number => {
       const { authored } = clad.find((f) => f.name === name)!;
@@ -801,6 +826,19 @@ describe("Block 2b's numbers, as SPEC", () => {
       all.splice(at, 1);
     }
     assert.deepEqual(all, [paintFloor(COATS)]);
+  });
+
+  it("prints what a yard's surface and its claddings are drawn at as the constants hold them (#2258)", () => {
+    const rows = table("### The yards in their ships' finish — SPEC (#2258)", '| What |');
+    assert.deepEqual(
+      rows.map(([, name, value]) => [name, value]),
+      [
+        ["yards in the navy's SURFACE", '3⅓'],
+        ['YARD_LIFT', String(YARD_LIFT[Faction.Directorate])],
+        ['GROUND_LIFT', String(GROUND_LIFT.ground_black)],
+      ]
+    );
+    assert.deepEqual([...new Set(Object.values(NAVY_YARD_SIZES))], [10 / 3]);
   });
 
   it("prints the lift under the Commune's sheet as the constant holds it", () => {

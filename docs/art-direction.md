@@ -489,7 +489,9 @@ now fall on an own model's cladding with the water over it, and that 7 is 6.
 - **The ambient and the water's reflections stay**, and so does every light the world adds.
 - **Props, life and a contact keep the whole rig.** The floors are set so that, by
   arithmetic on a matte face, an own hull's darkest cladding still draws over the palest
-  prop to the foot of Mid-Water.
+  prop to the foot of Mid-Water. The rock under the Directorate's Vent Tap draws under that
+  prop at any depth ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)):
+  it is ground, and all that stands on it draws over.
 
 It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
 
@@ -693,9 +695,9 @@ by turns, swept a metre aft for each metre out. Each rises 2.2 cm a metre to a l
 after edge, and a brushed grain runs along the keel. The edge runs 18 cm either side of a
 crease over 25° on the alloy, at 1.7 times its ink, and 14 cm on the crystal, at 2.2 times.
 So the alloy's edge stands at 1.53 times the register, where the polished alloy stood whole.
-The structures wear both since #2258, in development, and the Bastion and the Foundry lay them at three
+The structures wear both since #2258, and the Bastion and the Foundry lay them at three
 and a third times the size ([The yards in their ships'
-finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)). The finish under
+finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)). The finish under
 both moves Low as well
 ([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). A cut
 stone's table, `satin_table`, wears the crystal's edge, which draws a ring round it
@@ -732,9 +734,9 @@ keel, the ground between two of them scored once down its middle, and a rank of 
 side of the score. One of its ribs stands along `v` 0, and it needs no second image: it is
 one of a rank a rib's pitch apart, no taller than the next, so a flank shows ribs at its
 axis as it does above and below it. One image serves both of the navy's shells, `shell_violet` and
-`shell_black`, which are one skin in two colours. The structures wear it since #2258, in
-development, and the Bastion and the Foundry lay it at three and a third times the size ([The yards
-in their ships' finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--in-development-2258)).
+`shell_black`, which are one skin in two colours. The structures wear it since #2258, and the
+Bastion and the Foundry lay it at three and a third times the size ([The yards
+in their ships' finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)).
 The finish it is worn with moves both qualities
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
