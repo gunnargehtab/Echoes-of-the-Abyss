@@ -249,7 +249,7 @@ import { FrameCost, FrameParts, ms, type FrameAdds } from './frameCost.ts';
 import { GpuTimer } from './gpuTimer.ts';
 import { GpuQueueLoad } from './gpuQueueLoad.ts';
 import { lampScreen } from './lampScreen.ts';
-import { LampHaloPass, type HaloSplat } from './lampHaloPass.ts';
+import { coverLamps, LampHaloPass, type HaloSplat } from './lampHaloPass.ts';
 import { LAMP_HALO } from './lampHalo.ts';
 import { publishLampHaloStatus } from './lampHaloStatus.ts';
 import { gatherHaloSplats } from './haloSource.ts';
@@ -4123,6 +4123,9 @@ export class PerspectiveView {
         side: DoubleSide,
         transparent: !this.high.on,
       });
+      // Blended, it draws after the lamps it can hide, so it takes back their
+      // marks, and the halo falls on the stone and not round them (#2321).
+      coverLamps(material, !this.high.on);
       installDisplayVeil(material);
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
@@ -4431,8 +4434,10 @@ export class PerspectiveView {
       const opacity = open.has(id) ? ROOF_OPEN_OPACITY : 1;
       if (material.opacity === opacity) continue;
       material.opacity = opacity;
-      // Glass writes no depth, so what is under it draws as well as shows.
+      // Glass writes no depth, so what is under it draws as well as shows, and
+      // a lamp under it keeps its mark.
       material.depthWrite = opacity === 1;
+      coverLamps(material, opacity === 1 && !this.high.on);
       // Under High only glass blends, and stone stays opaque for the world
       // pass's fog (#1829). The switch is a program change, so the next
       // `precompile` links it off the frame, as a new hull's kind is.
@@ -5369,6 +5374,10 @@ export class PerspectiveView {
           transparent: true,
           side: DoubleSide,
           depthWrite: false,
+          // The clear margin round the hull draws nothing, so that it takes no
+          // lamp's mark back either (`coverLamps`, below). A harder cut would
+          // spare the lamps seen through the soft rim, and would move the rim.
+          alphaTest: 1 / 255,
           // Multiplies the baked map down onto the lit scene's register.
           color: new Color().setScalar(SPRITE_REGISTER),
         })
@@ -5450,7 +5459,11 @@ export class PerspectiveView {
       applyLiveGlow(model, spec.liveSig, spec.restSig);
       handle.restGlow = model.glow;
     } else {
-      (handle.mesh.material as MeshBasicMaterial).opacity = spec.dimmed ? 0.45 : 1;
+      const material = handle.mesh.material as MeshBasicMaterial;
+      material.opacity = spec.dimmed ? 0.45 : 1;
+      // At full strength a sprite hides the lamps behind it, and it blends, so
+      // it draws after them and takes their marks back, as a closed roof does.
+      coverLamps(material, !spec.dimmed);
     }
     handle.shadowRadius =
       draw *
