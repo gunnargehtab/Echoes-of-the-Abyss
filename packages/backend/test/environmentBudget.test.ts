@@ -182,19 +182,20 @@ describe('environment prop budget over the shipped maps', () => {
           const shown = placed.filter(
             (p) =>
               lit.has(p.slug) &&
+              p.glow !== 0 &&
               fromBase(p) >= 170 &&
               Math.abs(p.xM - mid.x) < 1250 &&
               p.yM > mid.y - 800 &&
               p.yM < mid.y + 330
           );
           assert.ok(
-            shown.length >= 3,
+            shown.length >= 2,
             `${map.id} seat ${seat + 1} opens on ${shown.length} lit props at ${high ? 'High' : 'Low'}`
           );
           under += placed.filter((p) => fromBase(p) < 170).length;
         }
       }
-      assert.ok(under <= 8, `${under} props stand under the ten seats' twenty buildings`);
+      assert.ok(under <= 4, `${under} props stand under the ten seats' twenty buildings`);
     }
   });
 

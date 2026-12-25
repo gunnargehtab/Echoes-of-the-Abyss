@@ -427,7 +427,7 @@ describe('kelp beds', () => {
     assert.equal(inBed(BED_STANDS.slug, high), 13);
     assert.deepEqual(high.slice(0, low.length), low, 'High moved a slot Low stands');
     // Few of them light the water, or a near frame is all glow: a heart a grove.
-    const lit = high.filter((p) => p.bed === 0 && p.unlit !== true);
+    const lit = high.filter((p) => p.bed === 0 && p.glow !== 0);
     assert.ok(lit.length >= 3 && lit.length <= 6, `${lit.length} plants light the bed`);
     assert.ok(lit.every((p) => p.slug === BED_CLUSTERS.slug));
   });

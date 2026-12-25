@@ -4255,8 +4255,8 @@ thirds of what the block would stand gather round it: a vent field is three or f
 stacks and their basalt within about 125 m, with bare plates to the next one. The rest stand
 alone between. The count on the map is about the one the densities gave, and a heart is the
 block's own, so ground that falls in still moves only what stood on it. One layout serves
-every map, picked so that each skirmish seat opens on a place and its buildings stand on
-clear ground
+every map, picked so that each skirmish seat opens on some lit ground and its buildings stand
+clear of the props
 ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Kelp gathers
 in the beds a map marks before it gathers anywhere else, since a bed is the kelp that
 drags, hides and pays ([systems-flora.md](systems-flora.md) §1). Sorrowgate is the

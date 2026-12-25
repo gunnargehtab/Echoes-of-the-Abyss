@@ -454,8 +454,8 @@ export interface PropPlacement {
    * what lies down while that bed grips nothing (environmentLayer.ts).
    */
   bed?: number;
-  /** A plant whose light its neighbour carries at High: a bed's (`BED_LIT`), or one High alone stands. */
-  unlit?: true;
+  /** How many plants' light it throws at High, 0 where a neighbour carries it (`GROVE_LIT`). */
+  glow?: number;
   /** A fixture retains its slot when public ground no longer admits it. */
   disabled?: boolean;
   /**
@@ -617,7 +617,7 @@ export function placeAll(
     }
     if (openKelp === 'thinned') {
       for (const { placement } of scatterProps(terrain, specs, look, 'returned')) {
-        placements.push({ ...placement, unlit: true });
+        placements.push(placement);
       }
     }
   }
@@ -932,14 +932,16 @@ export const BED_STANDS: BedStand = {
 export const BED_GROVE = { APART_M: 260, STANDS: 5 } as const;
 
 /**
- * TUNABLE — one cluster in so many of a grove's lights the water at High, and
- * how many clusters' light it carries; a stand is dark. Fourteen lone
+ * TUNABLE — how kelp that stands together lights the water at High: one cluster
+ * in `EACH` of a bed's grove and one a cell of any other, each carrying
+ * `PLANTS` clusters' light, and the rest none. A stand is dark. Fourteen lone
  * clusters' light in 400 m floods a near frame, and a mark has to read over it,
- * so a grove has a glowing heart among dark stands. The heart is brighter than
- * a lone cluster, since the cap on a map's sources (`WORLD_LIGHT.MAX`) keeps the
- * brightest and a bed's glow is what finds it. Every plant keeps its lit tips.
+ * so a grove has a few glowing hearts among dark plants. A heart is brighter
+ * than a lone cluster because the cap on a map's sources (`WORLD_LIGHT.MAX`)
+ * keeps the brightest, and a grove's glow is what finds it from across the map.
+ * Every plant keeps its own lit tips.
  */
-export const BED_LIT = { EACH: 3, PLANTS: 1.3 } as const;
+export const GROVE_LIT = { EACH: 3, PLANTS: 1.3 } as const;
 
 /**
  * TUNABLE — the most the ground may change across one plant's plan, metres of
@@ -986,7 +988,7 @@ export function* scatterBeds(
       if (Math.hypot(x - at.x, y - at.y) + long / 2 > at.radiusM) continue;
       if (stood.some((o) => Math.hypot(o.x - x, o.y - y) < stand.apartM)) continue;
       if (!levelKelp(terrain, x, y, long, across, yawRad)) continue;
-      const lit = stand === BED_CLUSTERS && inGrove[k % hearts.length]!++ % BED_LIT.EACH === 0;
+      const lit = stand === BED_CLUSTERS && inGrove[k % hearts.length]!++ % GROVE_LIT.EACH === 0;
       stood.push({ x, y });
       const [lo, hi] = spec.scaleJitter;
       yield {
@@ -998,7 +1000,7 @@ export function* scatterBeds(
           scale: lo + (hi - lo) * propHash([...salt, 0x9e3779b9]),
           cellIndex: Math.floor(y / terrain.cellM) * terrain.cols + Math.floor(x / terrain.cellM),
           bed,
-          ...(lit ? {} : { unlit: true as const }),
+          glow: lit ? GROVE_LIT.PLANTS : 0,
         },
         spec,
       };
@@ -1120,11 +1122,12 @@ export function mapPlacements(
  * A heart is a hash of its block's own column and row and nothing else. It
  * never reads a floor, so a collapse moves only what stood on the ground that
  * fell, as it did before (the locality guard above). `SALT` is which of the
- * many such layouts every map wears: the best of 2,100 tried at standing lit
- * props in each skirmish seat's opening frame and few under its buildings. The
- * backend's environmentBudget test holds both.
+ * many such layouts every map wears: the best of 1,260 tried at putting light
+ * in each skirmish seat's opening frame, counted after the cap on a map's
+ * sources, and few props under its buildings. The backend's environmentBudget
+ * test holds both.
  */
-export const PLACES = { BLOCK: 5, GATHERED: 0.68, REACH_M: 125, SALT: -1219357642 } as const;
+export const PLACES = { BLOCK: 5, GATHERED: 0.68, REACH_M: 125, SALT: -1555323985 } as const;
 
 /** The corner a block's place stands round: the column and row it opens, in cells. */
 export function placeHeart(blockCol: number, blockRow: number): [number, number] {
@@ -1150,7 +1153,7 @@ function placeOf(col: number, row: number): { share: number; corner: [number, nu
  * beds: what the beds stand, the ground between them gives up, so a bed reads
  * as the kelp there and the map costs what it did (gate 6). High's bound is a
  * frame's time and its stands mark a bed, so there the open kelp has the rest
- * back, after every slot Low stands, and unlit: the map's sources are capped.
+ * back, after every slot Low stands.
  */
 export const OPEN_KELP_SHARE = 0.3;
 
@@ -1259,6 +1262,7 @@ export function* scatterProps(
               yawRad: propHash([...cell, k, 0x27d4eb2d]) * Math.PI * 2,
               scale: lo + (hi - lo) * propHash([...cell, k, 0x9e3779b9]),
               cellIndex: index,
+              ...(isKelp && place?.corner != null ? { glow: k === 0 ? GROVE_LIT.PLANTS : 0 } : {}),
             },
             spec,
           };

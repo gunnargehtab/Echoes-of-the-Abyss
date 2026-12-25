@@ -51,7 +51,6 @@ import { HazardPhase } from '@echoes/shared';
 import type { HazardState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import {
-  BED_LIT,
   ENVIRONMENT_PROPS,
   placeAll,
   propSpec,
@@ -379,14 +378,14 @@ export class EnvironmentLayer {
     const sites: WorldLightSite[] = [];
     for (const placement of placements) {
       if (placement.disabled === true || placement.motion !== undefined) continue;
-      if (placement.unlit === true) continue;
+      if (placement.glow === 0) continue;
       const family = propSpec(placement.slug)?.worldLight ?? 'none';
       if (family === 'none') continue;
       sites.push({
         family,
         xM: placement.xM,
         yM: placement.yM,
-        scale: placement.scale * (placement.bed === undefined ? 1 : BED_LIT.PLANTS),
+        scale: placement.scale * (placement.glow ?? 1),
         ...(placement.bed === undefined ? {} : { bed: placement.bed }),
       });
     }
