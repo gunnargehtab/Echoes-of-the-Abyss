@@ -2760,14 +2760,16 @@ export class EchoRenderer {
   private slot = 0;
   private faction: Faction = Faction.Bathyarch;
   /**
-   * The navy's dress — docs/ui-ux.md §12.5. `wearDress` decides each frame
-   * whether the HUD draws in it yet.
+   * The navy's dress — docs/ui-ux.md §12.5 — from the seat on, and until then
+   * the plate VI card. `wearDress` puts it on at the next frame.
    */
   private navyKit: DressKit = kitFor('plate');
   /** The dress this frame draws in: the seat's navy's, or the plate VI card with no seat. */
   private kit: DressKit = kitFor('plate');
   /** The dress the HUD's labels were last inked and set in; see `wearDress`. */
   private wornDress: HudDress = HUD_DRESS.plate;
+  /** Whether the shell has been told of the first frame in glass (`onDressed`). */
+  private toldDressed = false;
   private gameOver: GameOverPayload | null = null;
 
   /**
@@ -7777,10 +7779,16 @@ export class EchoRenderer {
     // puts the HUD away while it does (`GameCanvas`).
     this.kit = this.navyKit;
     const dress = setHudDress(this.kit.dress.name);
+    // Off this HUD and not off a change of dress: the labels are built in the
+    // dress the page's last match left, so a second match seated before its
+    // first frame may have nothing to change.
+    if (!this.toldDressed && dress.glass !== null) {
+      this.toldDressed = true;
+      this.callbacks.onDressed?.();
+    }
     if (dress === this.wornDress) return;
     const from = this.wornDress;
     this.wornDress = dress;
-    if (from.glass === null) this.callbacks.onDressed?.();
     // The scope's cached ground carries its frame, in the dress's ink, and
     // the section's carries the ribbon's two rules.
     this.minimapCachedSize = 0;
@@ -9340,7 +9348,7 @@ export class EchoRenderer {
       } else {
         this.overlay.mask = null;
       }
-      // Both ways: no glass stands until a match's first snapshot (`wearDress`).
+      // Both ways: no glass stands until the client has a seat (`wearDress`).
       m.visible = holes.length > 0;
     }
   }

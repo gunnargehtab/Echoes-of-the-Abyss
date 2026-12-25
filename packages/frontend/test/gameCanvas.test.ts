@@ -94,6 +94,8 @@ interface Mounted {
   hosts: Map<string, StubElement>;
   /** Let effects, the socket and a frame or two settle. */
   settle(): Promise<void>;
+  /** Bring a `hidden` tab to the front, whose frames run from here on. */
+  show(): void;
   unmount(): Promise<void>;
 }
 
@@ -110,6 +112,8 @@ async function mount(
     hang?: boolean;
     /** The first join fails unanswered, or with this refusal from the room. */
     refuse?: boolean | { code: number; message: string };
+    /** A tab nobody is looking at: the socket answers, and no animation frame runs. */
+    hidden?: boolean;
     props?: Partial<GameCanvasProps>;
   } = {}
 ): Promise<Mounted> {
@@ -156,10 +160,12 @@ async function mount(
     );
   });
 
+  let shown = options.hidden !== true;
   const settle = async (): Promise<void> => {
     await act(async () => {
       await Promise.resolve();
       await new Promise((resolve) => setTimeout(resolve, 10));
+      if (!shown) return;
       pumpAnimationFrames();
       app.frame();
     });
@@ -174,6 +180,9 @@ async function mount(
     gl,
     hosts,
     settle,
+    show: () => {
+      shown = true;
+    },
     unmount: async () => {
       await act(async () => {
         tree.unmount();
@@ -966,6 +975,21 @@ describe('the shell: the glass over the water', () => {
         }
       }
     }
+    // A seat resumed into a match that ended while it was away: its result is a
+    // pane of the seat's glass too, so it waits as the panels do.
+    const over = await mount();
+    try {
+      over.room.changeState({ ...readyRoom(MatchPhase.Ended), winnerSlot: 0 });
+      await over.settle();
+      assert.ok(listening(over), 'no seat, so no navy to dress a result in');
+      assert.equal(shows(over.tree, 'The water is yours'), false, 'and none stands under it');
+      seat(over);
+      await over.settle();
+      assert.equal(listening(over), false);
+      assert.ok(shows(over.tree, 'The water is yours'), 'the verdict, once there is a navy');
+    } finally {
+      await over.unmount();
+    }
     // The way out of a wait that never ends is the menu, and it is not covered.
     const stuck = await mount();
     try {
@@ -985,6 +1009,34 @@ describe('the shell: the glass over the water', () => {
       assert.ok(shows(room.tree, 'Standing by'));
     } finally {
       await room.unmount();
+    }
+  });
+
+  it('ends the wait of a second match, seated before its first frame (§2)', async () => {
+    // The page keeps the last match's dress, a module binding, and a tab nobody
+    // is looking at runs no frame while the next one joins. So the first frame
+    // of the new HUD is already in glass, and that is still the first one.
+    const listening = (world: Mounted): boolean => shows(world.tree, 'Listening…');
+    for (const faction of [Faction.Bathyarch, Faction.Pelagia]) {
+      const first = await mount();
+      await joinMatch(first);
+      first.room.changeState(readyRoom(MatchPhase.Playing));
+      await first.settle();
+      assert.equal(listening(first), false, 'the premise: a match under way');
+      await first.unmount();
+
+      const second = await mount({ hidden: true });
+      try {
+        second.room.emit(SERVER_MSG.assigned, { slot: 0, faction });
+        second.room.changeState(readyRoom(MatchPhase.Playing));
+        await second.settle();
+        assert.ok(listening(second), 'nothing is drawn, so nothing is shown');
+        second.show();
+        await second.settle();
+        assert.equal(listening(second), false, 'and the wait ends with the first frame');
+      } finally {
+        await second.unmount();
+      }
     }
   });
 

@@ -943,8 +943,9 @@
   letter-spacing: 0.04em;
 }
 
-/* A navy's glyph is in its ink, and its name in the glass's (§12.5): the
-   Directorate's crimson holds 3:1 on a field and less on a key. */
+/* A navy's glyph is in its ink, and its name in the glass's (§12.5): over the
+   brightest water the Directorate's crimson falls short of 3:1 on a field, and
+   further short on a key. */
 .lobby-faction-name svg,
 .campaign-head-name svg,
 .briefing-register svg {
@@ -1068,7 +1069,7 @@
 }
 
 /* The verdict is said by its words. A lost one is in the track's red, which
-   reads 5:1 on the field where the banner's threat ink reads 4.5. */
+   holds 5:1 over the brightest water, where the banner's threat ink holds 3.9. */
 .result-panel h2.result-lost {
   color: #ff6b5b;
 }

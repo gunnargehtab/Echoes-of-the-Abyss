@@ -64,7 +64,7 @@ HUD has nothing to report at all, so it is put away, its floating panels with it
 waits or has failed and in the ready room (§14). A wait lasts until the seat and the match's own
 state are both in, since they follow the join in messages of their own, and until the HUD has
 drawn in its navy's glass. The notice stands until then, and the HUD and its panels come up
-together.
+together, with the result beside them where the match ended while its player was away.
 
 Three panels float above the console, each anchored to a corner so it scales from that
 corner (§11): the orders panel (§10.5) top-left, clear of the depth ribbon and the band
@@ -1851,8 +1851,8 @@ stands before every cell, the clock's and the count's included, and the alert st
 well instead. A readout the strip drops (§2) leaves no gap.
 
 The line a readout opens (§7) is a gloss under its cell, in the body face at 12 px in the label
-ink, rimmed as a key is. It opens over another panel's words, so it stands on the veil's own ink,
-opaque, and not on glass.
+ink, rimmed in its navy's rim colour at 30 %. It opens over another panel's words, so it stands
+on the veil's own ink, opaque, and not on glass.
 
 Two things on the strip are lit, as rule 2 lets a live value be, by the glow recipe of
 [style-neon-noir.md](style-neon-noir.md#the-glow-recipe). The peak glows in its band's ink,
@@ -2261,9 +2261,11 @@ face and the system's monospace.
 
 **A menu fits its window** (§2). One that runs out of height is set tight: its title and the line
 under it share a row, its rows close up, and a long list takes another column. So from
-1,280 × 720 up every screen of the port fits its window, and every face of the esc menu fits at
-the largest UI scale that window holds (§11). A smaller one scrolls. Until the glass, Settings ran 35 to 115 px past a window of 900 px or less, and part
-of that was off its top, where no scroll reached it.
+1,280 × 720 up every screen of the port fits its window, and so does every face of the esc menu
+at 100 %. At the largest UI scale a window holds (§11) the esc menu still fits a window of 16:10
+or wider, and in a squarer one its Settings and Controls scroll. Until the glass, Settings ran
+35 to 115 px past a window of 900 px or less, and part of that was off its top, where no scroll
+reached it.
 
 **A menu's bend is kept small**, because the bend is what a frame pays for on a graphics card
 (#2264) and Settings is larger than all of the console's panes together. A pane over

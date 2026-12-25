@@ -18,8 +18,8 @@
  * the match screen fetches the rest as the player descends. The mix is the
  * one match system that stays in the shell, because the port's music rides
  * its bus (`useMenuAudio` says why). The fallback under the lazy screen is
- * the same "Listening…" glass the canvas itself shows until the room
- * answers, so the download and the join read as one wait, not two.
+ * the same "Listening…" glass the canvas itself shows until its HUD stands,
+ * so the download and the join read as one wait, not two.
  */
 
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';

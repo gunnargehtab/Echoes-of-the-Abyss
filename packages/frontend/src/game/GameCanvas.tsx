@@ -1212,7 +1212,7 @@ export function GameCanvas({
           only one of them is on screen: `MatchResult` reads `winnerSlot`,
           which a mission never sets, so it would report an evacuation as a
           defeat. */}
-          {live && phase === MatchPhase.Ended && missionOver !== null && (
+          {live && !ashore && phase === MatchPhase.Ended && missionOver !== null && (
             <MissionResult
               result={missionOver}
               ready={selfReady}
@@ -1221,15 +1221,19 @@ export function GameCanvas({
               onRecord={onRecord}
             />
           )}
-          {live && phase === MatchPhase.Ended && missionOver === null && lobby !== null && (
-            <MatchResult
-              winnerSlot={lobby.winnerSlot}
-              players={lobby.players}
-              sessionId={sessionId}
-              onRematch={setReady}
-              onExitToMenu={exit}
-            />
-          )}
+          {live &&
+            !ashore &&
+            phase === MatchPhase.Ended &&
+            missionOver === null &&
+            lobby !== null && (
+              <MatchResult
+                winnerSlot={lobby.winnerSlot}
+                players={lobby.players}
+                sessionId={sessionId}
+                onRematch={setReady}
+                onExitToMenu={exit}
+              />
+            )}
         </div>
       </DressContext.Provider>
       {/* Above everything it made inert. It never coexists with the notice

@@ -5,8 +5,8 @@ owner asked for in December 2026. The rule is [ui-ux.md](../../ui-ux.md) §12.5,
 glass", and the port's fifth glass is in [style-neon-noir.md](../../style-neon-noir.md), "The
 pane".
 
-Every frame is the software rasteriser's, at Low graphics and 1,440 × 900. None is the named
-GPU's and none times one: that run is owed on
+Every frame is the software rasteriser's, at Low graphics, in a window of 1,440 × 900 unless its
+row says otherwise. None is the named GPU's and none times one: that run is owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 ```bash
@@ -18,9 +18,12 @@ node docs/screenshots/menu-glass/frames.mjs <dir> match 2 first
 node docs/screenshots/menu-glass/frames.mjs <dir> mission
 node docs/screenshots/menu-glass/bend.mjs <dir>
 node docs/screenshots/menu-glass/join.mjs
+node docs/screenshots/menu-glass/fit.mjs port
+node docs/screenshots/menu-glass/fit.mjs <navy 0-3>
 ```
 
-`gpu.mjs` is the owed run's, and its header has the command.
+The server seats two matches at a time for one address and holds a left seat for a minute, so
+restart it between runs. `gpu.mjs` is the owed run's, and its header has the command.
 
 ## Frames
 
@@ -37,7 +40,7 @@ In a pair, the left is `main` at `7ee2046a9` and the right is this change.
 | `title.jpg` | The title. The hydrophone takes the window, and its strip is the match's own in size and place |
 | `settings.jpg` | Settings. Before, its title is off the top of the window, where no scroll reached it |
 | `board.jpg` | The campaign board, over the world it stands on |
-| `bend.jpg` | Why no `z-index` may stand between a pane and the page. Left, the credits' pane over a lattice as built; right, the same with `z-index: 1` on its panel. The lens bends nothing there and the field is flat grey |
+| `bend.jpg` | Why no `z-index` may stand between a pane and the page. In a window of 900 × 560: left, the credits' pane over a lattice as built; right, the same with `z-index: 1` on its panel. The lens bends nothing there and the field is flat grey |
 | `hud-panels.jpg` | The same fault on `main`'s HUD, which this change leaves alone: over the lattice the strip bends its lines, and the orders and the contact log do not ([#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344)) |
 
 ## Measured
@@ -49,6 +52,11 @@ How far each screen ran past its window, in px, at 1,280 × 720, 1,366 × 768, 1
 | --- | --- | --- |
 | Settings | 115, 91, 35, 53, 0 | 0 at all five |
 | Controls | 69, 45, 0, 6, 0 | 0 at all five |
+
+`fit.mjs` reads that in fifteen windows from 1,280 × 720 to 2,560 × 1,600, eleven of them 16:10
+or wider. Every screen of the port fits all fifteen, and so do the esc menu's four faces at
+100 %, in each navy's glass. At the largest UI scale each window holds they fit the eleven. In
+the other four Settings runs 77 to 203 px over and Controls up to 337, and they scroll.
 
 Lowest contrast of any text against the pixels behind it, read off frames like these. The
 floors over the brightest water are `menuGlass.test.ts`'s, for every well on all five glasses.
@@ -64,6 +72,8 @@ trench country* reads about 2.9:1.
 | A match's result | 5.3:1 | `Contact lost`, in the track's red |
 | A mission's result | 4.5:1 | `Failed`, in the threat ink, whose floor is 3:1 |
 
-**From the click to the HUD.** `join.mjs` logs what stands on screen at every change, through a
-join of the tutorial and a resume of its seat, and exits 1 on a gap. It finds none: the notice
-stands until the HUD has drawn in its navy's glass, and the panels come up with it.
+**From the click to the HUD.** `join.mjs` logs what stands on screen at every change, and exits
+1 on a gap. It takes four ways in: the tutorial joined, its seat resumed, a second match in the
+same page joined from a hidden tab, and a match that ended while its player was away. It finds no
+gap in any: the notice stands until the HUD has drawn in its navy's glass, and the panels, or the
+result, come up with it.

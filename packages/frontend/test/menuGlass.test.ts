@@ -335,9 +335,14 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
   const sheet = stacking(
     APP_CSS + readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
   );
-  /** A rule about a pane itself, and not about anything it stands in. */
-  const ofPane = (rule: CssRule): boolean => /\.glass-backing$/.test(rule.selector);
-  const around = sheet.filter((rule) => !ofPane(rule));
+  /** The HUD's three floating panels, whose own panes break the rule and are no menu's (#2344). */
+  const HUD_PANES = '[data-dress] :is(.contact-log, .objectives, .mission-log) > .glass-backing';
+  const around = sheet.filter((rule) => rule.selector !== HUD_PANES);
+  /** The pane itself: the box a panel gives it, and the one `GlassPane` builds its layers in. */
+  const pane: Node[] = [
+    { tag: 'span', classes: ['glass-backing'] },
+    { tag: 'div', classes: ['glass-pane'] },
+  ];
   /** What stands over every screen of the port, and over every dialog of a match. */
   const page: Node[] = [
     { tag: 'html', classes: [] },
@@ -351,11 +356,28 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     classes: ['game-root', ...state],
   }));
 
-  /** Fail on the first rule that would cut a pane standing in `over` off from the page. */
-  const clear = (over: readonly Node[], what: string): void => {
+  /** Fail on the first rule that would cut a pane standing in `outside` off from the page. */
+  const clear = (outside: readonly Node[], what: string): void => {
+    const over = [...outside, ...pane];
+    // The reader settles a rule's subject before what stands round it, and
+    // refuses a pseudo it cannot read. So a rule standing under a class that is
+    // nowhere here is left out first: it styles nothing in this pane's line. One
+    // that names a neighbour is kept, since a neighbour is not in the line.
+    const here = new Set(over.flatMap((node) => node.classes));
+    const near = around.filter((rule) =>
+      rule.selector
+        .split(',')
+        .some(
+          (one) =>
+            /[+~]|:(is|where|has)\(/.test(one) ||
+            [...one.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].every((m) =>
+              here.has(m[1]!)
+            )
+        )
+    );
     over.forEach((node, i) => {
       const found = rulesTargeting(
-        around,
+        near,
         { ...node, ancestors: over.slice(0, i) },
         new Set(Object.keys(STACKS))
       );
@@ -381,7 +403,8 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
   };
 
   it('finds one where there is one, or it would hold over anything', () => {
-    // The HUD's floating logs still take a `z-index` and a scale of their own.
+    // The HUD's floating logs still take a `z-index` and a scale of their own,
+    // and their panes with them (#2344).
     const found = rulesTargeting(
       around,
       { tag: 'section', classes: ['contact-log'], ancestors: [] },
@@ -432,13 +455,9 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     }
   });
 
-  it("sends no menu's pane behind its words by a `z-index`", () => {
-    // It would paint right and bend nothing. The HUD's three floating panels
-    // do it, under their own names, and are no menu (#2344).
-    assert.deepEqual(
-      sheet.filter(ofPane).map((rule) => rule.selector),
-      ['[data-dress] :is(.contact-log, .objectives, .mission-log) > .glass-backing']
-    );
+  it('excuses the HUD’s three floating panels, and only while they need it (#2344)', () => {
+    // A pane sent under its words by a `z-index` paints right and bends nothing.
+    assert.ok(sheet.some((rule) => rule.selector === HUD_PANES));
   });
 });
 
