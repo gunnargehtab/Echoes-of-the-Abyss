@@ -215,11 +215,12 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
 });
 
 describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #2182, #2222)", () => {
-  // At 900 px and under the log takes the window's width. The glass pads it by
+  // At 900 px and under the log took the window's width. The glass pads it by
   // the navy's band outside that width, which took its left rim off the window:
   // 14 px of it at 100% in the Directorate's glass. Its magnification grows it
   // from its right-hand corner, which took the first letters of every line too.
-  // And that width reached over the depth ladder's foot and its readout.
+  // And that width reached over the depth ladder's foot and its readout, so it
+  // runs from the orders panel's left edge now.
   const rules = parseCss(APP_CSS);
   const last = (selector: string, property: string, narrow: boolean): string => {
     const found = rules
@@ -283,7 +284,7 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
   /** Every narrow window the game is drawn in, at the scale each setting is held to there. */
   const narrowWindows = function* (): Generator<At & { said: string }> {
     for (const setting of [0.75, 1, 1.25, 1.5, 1.75, 2]) {
-      for (const h of [480, 600, 688, 768, 900, 1032, 1204, 1376, 1600, 2000]) {
+      for (const h of [390, 480, 600, 688, 768, 900, 1032, 1204, 1376, 1600, 2000]) {
         for (const w of [480, 560, 680, 800, 900]) {
           const scale = heldUiScale(setting, h);
           yield { w, h, scale, pad: 0, said: `${w} x ${h} at ${scale.toFixed(3)}` };
@@ -341,21 +342,26 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     }
   });
 
-  it("keep the log's head off the orders panel's foot where both fit (#2222)", () => {
-    let clear = 0;
+  it("keep the log's head off the orders panel's foot, at every scale (#2222)", () => {
+    // A row past the orders panel's cap can be scrolled to, and one under the
+    // log cannot, so neither panel's share may reach the other's box.
     for (const at of narrowWindows()) {
+      if (at.h < 480) continue;
       const pad = Math.max(...bands('--dress-band'));
       const orders = ordersBox({ ...at, pad: Math.max(...bands('--dress-band-small')) });
       const log = logBox({ ...at, pad });
+      assert.ok(log.top > orders.foot, `${at.said}: ${log.top} over ${orders.foot}`);
       // The title is 29 units, and a speaker over one line of speech 45 at most.
       const inside = (log.foot - log.top) / at.scale - 2 * pad - 2;
-      const least = Math.min(72, (0.18 * at.h) / at.scale - 2 * pad);
-      assert.ok(inside >= least - 0.01, `${at.said}: ${inside} units inside the log`);
-      // What it gives up is what the orders panel needs and no more.
-      if (log.top > orders.foot) clear += 1;
-      else assert.ok(inside <= least + 0.01, `${at.said}: ${log.top} over ${orders.foot}`);
-      if (at.scale === 1) assert.ok(log.top > orders.foot, `${at.said}: both fit at 100%`);
+      assert.ok(inside >= 74 - 0.01, `${at.said}: ${inside} units inside the log`);
+      // At 100% and under, the orders panel keeps the whole of its share.
+      const cap = orders.foot / at.scale - 74 - 2;
+      if (at.scale <= 1) assert.ok(Math.abs(cap - 0.26 * at.h) < 0.01, `${at.said}: ${cap}`);
     }
-    assert.ok(clear > 100, `the premise: ${clear} windows hold both`);
+  });
+
+  it('keep an orders panel in a window too short for both (#2222)', () => {
+    const at = { w: 844, h: 390, scale: heldUiScale(1, 390), pad: 0 };
+    assert.ok(ordersBox(at).foot / at.scale - 74 - 2 >= 100, 'a title and a row');
   });
 });
