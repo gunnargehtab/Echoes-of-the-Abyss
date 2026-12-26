@@ -417,7 +417,7 @@ GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 | The grade's offset, a channel | `GRADE.OFFSET` | 0, 0, 0 |
 | The grade's power, a channel | `GRADE.POWER` | 1.06, 1.03, 1 |
 | The grade's saturation | `GRADE.SATURATION` | 1.12 |
-| Sources a ground draws at most | `WORLD_LIGHT.MAX` | 192 |
+| Sources a ground draws at most, a wall's reef apart ([below](#environmental-shapes)) | `WORLD_LIGHT.MAX` | 192 |
 | Past it, the side in metres of the square of map that keeps its brightest source of each family, before the brightest of the rest fill the cap ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
@@ -4342,6 +4342,27 @@ frames, its glow held as a grove's is. The owner had the crater's wild forest br
 its rows
 ([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows
 say that somebody planted them; here somebody did.
+
+**A reef grows at a kelp wall's foot**
+([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). The Kelp
+Labyrinth's walls stand 1,100 and 1,350 m over its corridors, with kelp along their tops and
+nothing on their faces, so 77 % of the view down a corridor was under 2 % light. The owner
+took the walls on 26 December 2026 with some light on those faces, from something at their
+foot. So at High living coral grows there. Where an open cell no deeper than 1,800 m lies
+against Kelp Forest that stands 1,000 m or more over it, one cell in two along the wall
+carries a colony: four to nine growths, the largest at its heart, just up the slope from its
+foot, each leaning with the ground it stands on. The tips of each glow in the water by it, and
+the colony as a whole throws one wide light up the face, so a lit stretch of wall follows a
+dark one and the light has a source that a player can find. It is the growth the Coral Ruins
+and the kelp stand already, in their `flora-biolight`
+([style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs)). Coral is what
+that ground can wear without saying something false. **Kelp** says that the water round it
+slows and hides a hull, and down there it does neither. **A vent, a crystal or a lamp** says
+heat, a field or people. **An animal's** light reaches no ground. A wall whose foot lies
+deeper than 1,800 m keeps its dark, which is the Abyssal's. The rule names no map, and the
+Labyrinth is the one shipped map with such walls. Its numbers are TUNABLE until the owner
+accepts a frame: `REEF` in `packages/frontend/src/game/wallReef.ts`, and
+`HIGH_GRAPHICS.WALL_REEF`.
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart

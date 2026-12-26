@@ -15,6 +15,8 @@ import {
   POOL_PX_PER_CELL,
   poolIrradiance,
   poolTexture,
+  reefGlows,
+  reefLights,
   SOURCE_TEXELS_WIDE,
   sourceCells,
   sourceIrradiance,
@@ -308,6 +310,70 @@ describe('the world’s own lights at High (#1801)', () => {
       assert.deepEqual(lights, before);
       const token = new Color(WORLD_LIGHT.flora);
       close(lights[0]!.g / (token.g * flora.POWER), Math.sqrt(3), 'a heart’s light on the ground');
+    });
+  });
+
+  describe('lights a kelp wall’s face from the reef at its foot (#2368)', () => {
+    // docs/art-direction.md, "Environmental Shapes": the tips of each growth
+    // glow in the water by it, and a colony throws one wide light up the face.
+    const { WALL_REEF, WORLD_LIGHT: family } = HIGH_GRAPHICS;
+    const growth = (xM: number, reef: number, scale = 1): WorldLightSite => ({
+      family: 'flora',
+      xM,
+      yM: 500,
+      scale,
+      reef,
+    });
+    const colony = [growth(500, 1.25, 2.4), growth(530, 0, 1.2), growth(560, 0)];
+    const plants = Array.from({ length: family.MAX + 20 }, (_, i): WorldLightSite => ({
+      family: 'flora',
+      xM: 130 * i,
+      yM: 4000,
+    }));
+
+    it('takes no light from the rest of the map, past the cap or under it', () => {
+      assert.deepEqual(worldLightsOf([...colony, ...plants], flat), worldLightsOf(plants, flat));
+      assert.deepEqual(worldLightsOf(colony, flat), []);
+      assert.deepEqual([reefLights(plants, flat), reefGlows(plants, flat)], [[], []]);
+    });
+
+    it('throws one light a colony at its heart, by its size, past the wall’s top', () => {
+      const lights = reefLights([...plants, ...colony], flat);
+      assert.equal(lights.length, 1);
+      const [light] = lights;
+      const token = new Color(WORLD_LIGHT.flora);
+      assert.ok(Math.abs(light!.g - token.g * WALL_REEF.POWER * 1.25) < 1e-6);
+      assert.deepEqual(
+        [light!.x, light!.y, light!.z],
+        [500, -100 + WALL_REEF.STANDS_M, 500],
+        'over the heart'
+      );
+      // The face is a cell across in plan, and the heart 45 m up it at least.
+      assert.ok(poolIrradiance(light!, 250 - 45) > 0.03, 'the pool reaches the top of the face');
+    });
+
+    it('glows at every growth’s tips, off the slope it leans with', () => {
+      const slope = (_: number, yM: number) => 0.75 * yM;
+      const [heart, second] = reefGlows(colony, slope);
+      const up = WALL_REEF.TIP_UP_M * 2.4;
+      // A 3-4-5 slope that rises south: its normal leans a 0.6 north and 0.8 up.
+      const off = [heart!.x - 500, heart!.y - slope(0, 500), heart!.z - 500];
+      [0, 0.8 * up, -0.6 * up].forEach((want, i) => assert.ok(Math.abs(off[i]! - want) < 1e-6));
+      assert.equal(heart!.radiusM, WALL_REEF.TIP_RADIUS_M * 2.4);
+      assert.equal(second!.radiusM, WALL_REEF.TIP_RADIUS_M * 1.2);
+      assert.equal(reefGlows(colony, slope).length, 3);
+    });
+
+    it('holds a colony’s glows among themselves, and leaves a plant’s beside them alone', () => {
+      const thicket = Array.from({ length: 6 }, (_, i) => growth(500 + 4 * i, i === 0 ? 1 : 0));
+      const plant: WorldLightSite = { family: 'flora', xM: 510, yM: 500 };
+      const lights = worldLightsOf([plant], flat);
+      const data = volumeInstances(lights, reefGlows(thicket, flat));
+      const level = (i: number) =>
+        data[i * VOLUME_STRIDE + 5]! / (new Color(WORLD_LIGHT.flora).g * family.flora.POWER);
+      assert.equal(data.length, 7 * VOLUME_STRIDE);
+      assert.ok(Math.abs(level(0) - 1) < 1e-6, 'the plant keeps its whole glow');
+      for (let i = 1; i <= 6; i++) assert.ok(level(i) < family.VOLUME_HOLD / 3, `growth ${i}`);
     });
   });
 

@@ -582,6 +582,26 @@ export const HIGH_GRAPHICS = {
     EMBER_SHARE: 0.2,
   },
   /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md,
+   * "Environmental Shapes"; #2368): the light of the living coral at a kelp
+   * wall's foot (wallReef.ts), in `flora-biolight`. A colony is one light
+   * outside `WORLD_LIGHT.MAX`, for the ground and for a hull, and its numbers
+   * mean what a family's do: `POWER` at size 1, against a plant's 4;
+   * `RADIUS_M` past the wall's top, 175 to 205 m from the heart in plan;
+   * `HEIGHT_M` how wide its pool is. A hull takes it from `STANDS_M` over the
+   * heart. In the water each growth glows by itself with a plant's `POWER`,
+   * `TIP_RADIUS_M` wide round its tips `TIP_UP_M` up, both at a scale of 1, and
+   * a colony's glows are held as a family's are (`VOLUME_HOLD`).
+   */
+  WALL_REEF: {
+    POWER: 12,
+    RADIUS_M: 320,
+    HEIGHT_M: 110,
+    STANDS_M: 45,
+    TIP_RADIUS_M: 26,
+    TIP_UP_M: 9.5,
+  },
+  /**
    * SPEC — docs/art-direction.md, "A navy's surface" (#1811, accepted on
    * 19 November 2026). A navy material's surface on a hull's cladding
    * (tools/hull-models/surface.mjs draws it, navySurface.ts reads it). `RELIEF`

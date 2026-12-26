@@ -4568,7 +4568,8 @@ than any vessel and never as a structure or a contact. `stone_dark` on the lumps
 "Light"), and `env-coral-growth` carries it as the kelp cluster does, by the owner's call
 on #1532: dim points on its branches only — three tetrahedral tips at the heads of its three tallest branches, the
 kelp's `biolight` material to the digit — and nothing on its masonry, lobes or plates
-(#1532). It is one of two props with three materials: the export's two stones under the
+(#1532). At High it carries the same light at the foot of a kelp wall, whatever biome that
+foot is ([art-direction.md](art-direction.md#environmental-shapes), #2368). It is one of two props with three materials: the export's two stones under the
 light. The other is the nodule bed, whose `ore-trace` glint (#1555) is a seam over one
 ridge on six of its largest drift lumps: two triangles across the lump's two most
 upward-facing adjacent facets, each inset within its own facet's outline, 2 cm proud —

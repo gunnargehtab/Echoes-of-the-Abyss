@@ -66,6 +66,8 @@ export interface WorldLightSite {
   scale?: number;
   /** The kelp bed it grows in, whose glow leaves the water while the bed lies open. */
   bed?: number;
+  /** A growth of a wall's reef, `PropPlacement.reef`: lit by `reefLights` and `reefGlows`. */
+  reef?: number;
 }
 
 /** How bright a light is, over its three channels. */
@@ -78,7 +80,8 @@ const energy = ({ r, g, b }: { r: number; g: number; b: number }): number => r +
  * that pitch, each cell's light at its sites' centroid with their summed
  * power, capped at `MAX` with a first share for each square of the map
  * (`FAIR_M`): deterministic, and the order of the sites does not matter. Listed
- * brightest first.
+ * brightest first. A wall's reef is not among them: its colonies are lights of
+ * their own (`reefLights`), and light no map by darkening another part of it.
  */
 export function worldLightsOf(
   sites: readonly WorldLightSite[],
@@ -86,6 +89,7 @@ export function worldLightsOf(
 ): WorldLight[] {
   const merged = new Map<string, { family: WorldLightFamily; x: number; z: number; n: number }>();
   for (const site of sites) {
+    if (site.reef !== undefined) continue;
     const spec = HIGH_GRAPHICS.WORLD_LIGHT[site.family];
     const pitch = spec.RADIUS_M / 2;
     const key = `${site.family}:${Math.floor(site.xM / pitch)}:${Math.floor(site.yM / pitch)}`;
@@ -142,6 +146,60 @@ export function worldLightsOf(
   }
   const kept = new Set([...first, ...rest].slice(0, MAX));
   return bright.filter((light) => kept.has(light));
+}
+
+/**
+ * The light each colony at a kelp wall's foot throws on the ground and on a
+ * hull (wallReef.ts, `WALL_REEF`): one, at its heart, wide enough to climb the
+ * face. One a colony and not one a growth, since a hull's fragment prices every
+ * light of its cell.
+ */
+export function reefLights(
+  sites: readonly WorldLightSite[],
+  groundY: (xM: number, yM: number) => number
+): WorldLight[] {
+  const { POWER, RADIUS_M, HEIGHT_M, STANDS_M } = HIGH_GRAPHICS.WALL_REEF;
+  return sites
+    .filter(({ reef }) => reef !== undefined && reef > 0)
+    .map(({ family, xM, yM, reef }) => {
+      const { r, g, b } = new Color(WORLD_LIGHT[family]).multiplyScalar(POWER * reef!);
+      const y = groundY(xM, yM) + STANDS_M;
+      return { family, x: xM, y, z: yM, r, g, b, radiusM: RADIUS_M, heightM: HEIGHT_M };
+    });
+}
+
+/**
+ * What a reef glows with in the water: a small light round the tips of every
+ * growth, off the slope it leans with. The colony's own wide light is not in
+ * the water, where it would stand over the coral with nothing in it.
+ */
+export function reefGlows(
+  sites: readonly WorldLightSite[],
+  groundY: (xM: number, yM: number) => number
+): WorldLight[] {
+  const { TIP_RADIUS_M, TIP_UP_M } = HIGH_GRAPHICS.WALL_REEF;
+  return sites
+    .filter(({ reef }) => reef !== undefined)
+    .map(({ family, xM, yM, scale = 1 }) => {
+      const { POWER } = HIGH_GRAPHICS.WORLD_LIGHT[family];
+      const { r, g, b } = new Color(WORLD_LIGHT[family]).multiplyScalar(POWER);
+      const e = 10;
+      const east = groundY(xM - e, yM) - groundY(xM + e, yM);
+      const south = groundY(xM, yM - e) - groundY(xM, yM + e);
+      const heightM = TIP_UP_M * scale;
+      const up = heightM / Math.hypot(east, 2 * e, south);
+      return {
+        family,
+        x: xM + east * up,
+        y: groundY(xM, yM) + 2 * e * up,
+        z: yM + south * up,
+        r,
+        g,
+        b,
+        radiusM: TIP_RADIUS_M * scale,
+        heightM,
+      };
+    });
 }
 
 /** The compact window a light's reach is cut by: 1 at the source, 0 at its radius. */
@@ -329,8 +387,10 @@ function heldShare(light: WorldLight, lights: readonly WorldLight[]): number {
   let gathered = 0;
   for (const other of lights) {
     if (other.family !== light.family) continue;
-    const away = Math.hypot(other.x - light.x, other.y - light.y, other.z - light.z);
-    gathered += energy(other) * lightWindow(away, light.radiusM);
+    // Out of reach first: a maze's reefs are 464 glows, and a bed that opens lays them all again.
+    const awaySq = (other.x - light.x) ** 2 + (other.y - light.y) ** 2 + (other.z - light.z) ** 2;
+    if (awaySq >= light.radiusM ** 2) continue;
+    gathered += energy(other) * lightWindow(Math.sqrt(awaySq), light.radiusM);
   }
   const one = energy(new Color(WORLD_LIGHT[light.family])) * spec.POWER;
   return Math.min(1, (VOLUME_HOLD * one) / gathered);
@@ -339,16 +399,17 @@ function heldShare(light: WorldLight, lights: readonly WorldLight[]): number {
 /**
  * The lights as instance data: centre and radius, then colour and a spare. The
  * colour is the light's held one, which the water alone takes: the pools and
- * the hulls read the lights themselves.
+ * the hulls read the lights themselves. Each group is held within itself, so a
+ * plant's wide glow is not counted against a reef's small ones under it.
  */
-export function volumeInstances(lights: readonly WorldLight[]): Float32Array {
-  const data = new Float32Array(lights.length * VOLUME_STRIDE);
-  lights.forEach((light, i) => {
-    const held = heldShare(light, lights);
-    data.set(
-      [light.x, light.y, light.z, light.radiusM, light.r * held, light.g * held, light.b * held, 0],
-      i * VOLUME_STRIDE
-    );
-  });
-  return data;
+export function volumeInstances(...groups: readonly (readonly WorldLight[])[]): Float32Array {
+  return Float32Array.from(
+    groups.flatMap((lights) =>
+      lights.flatMap((light) => {
+        const { x, y, z, radiusM, r, g, b } = light;
+        const held = heldShare(light, lights);
+        return [x, y, z, radiusM, r * held, g * held, b * held, 0];
+      })
+    )
+  );
 }

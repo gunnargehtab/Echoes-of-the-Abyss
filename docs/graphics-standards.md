@@ -208,6 +208,12 @@ water ([art-direction.md](art-direction.md), "Environmental Shapes"), and what p
 keeps off its kelp. A cell answers for itself, so ground a mission sows stands its own and
 moves no other. A map whose kelp is wild is not named.
 
+**Wall reefs** ([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). At
+High the coral growth also stands at the foot of a kelp wall, by one rule for every map
+([art-direction.md](art-direction.md), "Environmental Shapes"). It reads a cell and the four
+beside it, so a ground delta moves only the reef next to it, and a growth gives way to
+whatever else stands there.
+
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
 the cells it stands on, in a shared table keyed by its id, beside its ground and outside it
@@ -579,7 +585,8 @@ quarter of the vein's boulders and a sixth of the trench's spires. High stands t
 beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
 reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms. So are a
 skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
-alone and are drawn only as far as each reads.
+alone and are drawn only as far as each reads, and the reefs at the Kelp Labyrinth's walls
+(gate 1), 464 growths and 90,944 triangles.
 
 The free-water slice's crater fixture is the one carve-out from this reservation and from
 the frame's 400,000, by the owner's decision on #1712 (2 November 2026): a development
