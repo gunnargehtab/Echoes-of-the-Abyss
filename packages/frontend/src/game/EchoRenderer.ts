@@ -185,7 +185,7 @@ import {
   type LadderName,
   type Tube,
 } from './depthLadder.ts';
-import { kitFor, type DressKit, type KeyState } from './hudDressKit.ts';
+import { kitFor, type Box, type DressKit, type KeyState } from './hudDressKit.ts';
 import { CAPSULE_RIM, floatingPanels, GlassLayer, type PaneRect } from './glassLayer.ts';
 import { outlinePath, shapeFor } from './glassPane.ts';
 import {
@@ -219,7 +219,14 @@ import {
   waterIntervalAt,
   type SectionFrame,
 } from './verticalCommand.ts';
-import { consoleBlocks, TAB_HEIGHT, type ConsoleBlocks } from './consoleLayout.ts';
+import {
+  consoleBlocks,
+  menuBox,
+  shareTabs,
+  TAB_GAP,
+  TAB_HEIGHT,
+  type ConsoleBlocks,
+} from './consoleLayout.ts';
 import type { FlightReading } from './flightCamera.ts';
 import { DragSpeed } from './cameraFeel.ts';
 import { readMovePreview, type MovePreview, type MovePreviewReading } from './movePreview.ts';
@@ -333,6 +340,7 @@ import {
   CAPSULE_PAD,
   CAPSULE_GAP,
   CAPSULE_RISE,
+  CONSOLE_GRID,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
@@ -1178,9 +1186,9 @@ function screenOrder(
 
 /**
  * A command key, from the glass frames (docs/ui-ux.md §12.5, "The command
- * card"), in units from its own corner; a line's middle is the frames', whose
- * text is set at a line height of 1. The margins are one figure for every navy,
- * so a cell stands in one place in all four.
+ * card"), in units from its own corner; a `mid` is where a line's middle
+ * stands, closer than the frames', whose key is 44 tall (§11). The margins are
+ * one figure for every navy, so a cell stands in one place in all four.
  *
  * A word too long for its room steps down a pixel at a time to its floor (§9):
  * the navies' data faces run 0.54 to 0.61 em, so a figure that fits one navy's
@@ -1188,44 +1196,39 @@ function screenOrder(
  */
 const KEY = {
   /** `top` is from the block's own top, the Consortium's figure in the frames. */
-  grid: { margin: 12, gap: 5, rowGap: 2, top: 38, h: 44, cols: 4, rows: 3 },
+  grid: {
+    margin: 12,
+    gap: 5,
+    rowGap: CONSOLE_GRID.gap,
+    top: CONSOLE_GRID.head,
+    h: CONSOLE_GRID.row,
+    cols: 4,
+    rows: CONSOLE_GRID.rows,
+  },
   /** A key this wide or wider wears its cap and says what its press does. */
   wide: 100,
-  name: { x: 10, mid: 14.5, px: 13, floor: 10, spacing: 0.52 },
-  line: { mid: 32, px: 12, floor: 9 },
+  name: { x: 10, mid: 11, px: 13, floor: 10, spacing: 0.52 },
+  line: { mid: 25.5, px: 12, floor: 9 },
   /** The room a word keeps clear of the key's right edge. */
   right: 6,
   /** Under `wide`: closer to the edge, and the name alone on the middle. */
   narrow: { x: 8, right: 4 },
-  cap: { right: 6, top: 5, h: 17, padX: 6, px: 12, gap: 4 },
+  cap: { right: 6, top: 3, h: 16, padX: 6, px: 12, gap: 4 },
   cross: { x: 14, size: 16, wordX: 36, px: 14 },
   narrowCross: { x: 10, size: 12, wordX: 28, px: 12 },
 } as const;
 
 /**
- * The tab row and MENU, from the glass frames (docs/ui-ux.md §12.5, "The tab
- * row and MENU"): two capsules `edge` in from the screen's sides, `gap` apart at
- * the least. A tab takes `pitch` units and draws two fewer, so two pills never
- * touch; under the room for that they close up, never under §11's 44.
+ * The tabs and MENU (docs/ui-ux.md §12.5, "The tabs and MENU"). The tabs are the
+ * command card's head, on the line where every other block has its title.
+ * `shareTabs` (consoleLayout.ts) says what each takes of it, and `menuBox` where
+ * MENU stands. The words step down a pixel at a time, all five together, until
+ * each has `pad` beside it.
  */
-const TABS = {
-  edge: 8,
-  /** Between a capsule's end and its first tab. */
-  inset: 4,
-  pitch: 88,
-  between: 2,
-  min: 46,
-  gap: 8,
-  floor: 9,
-  /** What a word keeps clear of its tab's sides, and at the capsule's ends, whose rim bends. */
-  clear: 2,
-  clearEnd: 6,
-} as const;
+const TABS = { pad: 10, floor: 9 } as const;
 
-/** MENU's capsule: `short` is the word without the cap, where the row runs out of room. */
+/** What stands in MENU's capsule, from its left end; the cap, from its right. */
 const MENU = {
-  w: 140,
-  short: 98,
   icon: { x: 16, size: 16 },
   word: { x: 38, px: 14, spacing: 0.84 },
   capRight: 14,
@@ -1299,7 +1302,7 @@ interface BarButton {
   priceInk?: 'shot' | 'asks';
   /** Drawn as a cross and its word: the key that clears the selection. */
   cross?: boolean;
-  /** The door to §9.5's menu, at the tab row's far end: `paintMenu` draws it. */
+  /** The door to §9.5's menu, over the console's far end: `paintMenu` draws it. */
   menu?: boolean;
   /** The state the order is in, `ON — open`, where it has no price. */
   state?: string;
@@ -1322,7 +1325,7 @@ interface BarButton {
    * its `hover` says what the press costs.
    */
   warn?: string;
-  /** A tab on the console's top row, which a dress draws apart from a command cell. */
+  /** A tab in the command card's head, or MENU: no cell, and drawn apart from one. */
   tab?: boolean;
 }
 
@@ -1369,9 +1372,9 @@ export function yieldToCells<T extends { yieldRank?: number }>(
     .map((held) => held.entry);
 }
 
-// The console's block geometry — the tab row, the pad, the gap and each
-// block's width — lives in consoleLayout.ts, which the shell reads too to
-// stand the free-water camera panel beside the command block.
+// The console's block geometry — the pad, the gap, each block's width, the
+// tabs' shares and where MENU stands — lives in consoleLayout.ts, which the
+// shell reads too to stand the free-water camera panel beside the command block.
 
 /**
  * How far a readout's control reaches past its glyphs, each side (#724).
@@ -1539,19 +1542,20 @@ function sigTubeWidth(stage: number): number {
  * (#2182). In HUD units, down from the block's title, which the kit sets
  * where the frames set theirs, and across from the title's left edge: the
  * frames' columns at 16, 124 and 204 less the 16 the title stands in by.
- * A `mid` is where a line's middle stands, the frames' top plus half its
- * size: their boxes are one line tall, and a canvas text's is taller.
+ * A `mid` is where a line's middle stands: the frames' boxes are one line tall,
+ * and a canvas text's is taller. Its lines stand closer than theirs, in a block
+ * 24 lower (§2), and a value nearer its own label than the next row's.
  */
 const CARD = {
   group: 8,
-  icon: { top: 31, size: 20 },
-  name: { x: 28, mid: 38, size: 20, least: 14 },
-  chip: { top: 29, h: 19, padX: 8, gap: 6 },
-  bar: { top: 56, h: 8 },
+  icon: { top: 22, size: 20 },
+  name: { x: 28, mid: 32, size: 20, least: 14 },
+  chip: { top: 23, h: 19, padX: 8, gap: 6 },
+  bar: { top: 47, h: 8 },
   /** Each row's label and value middles. */
   rows: [
-    { label: 77, value: 93 },
-    { label: 109, value: 125 },
+    { label: 64, value: 77 },
+    { label: 94, value: 107 },
   ],
   cols: [0, 108, 188],
   /** A value's size, and the least it is set at to fit its cell (§12.5). */
@@ -1564,14 +1568,14 @@ const CARD = {
    * the widest data face at 0.612 em, at the 12 px floor.
    */
   queueChars: 15,
-  state: 146,
+  state: 124,
 } as const;
 
 /**
  * The fleet card's geometry, from the glass frames (docs/ui-ux.md §12.5,
  * "The fleet card"), in units from the block's edge and from where its title
- * stands. Three rows of controls 44 units tall and 4 apart; each line's
- * middle is the frames' (their text is set at a line height of 1).
+ * stands. Three rows of controls 4 apart, a console row tall where the frames'
+ * are 44 (§11), so what stands in one is closer than theirs.
  */
 const FLEET = {
   /**
@@ -1580,17 +1584,17 @@ const FLEET = {
    */
   margin: 11,
   census: 8,
-  rows: { hulls: 20, groups: 68, idle: 116 },
-  h: 44,
+  rows: { hulls: 20, groups: 24 + CONSOLE_GRID.row, idle: 28 + 2 * CONSOLE_GRID.row },
+  h: CONSOLE_GRID.row,
   chip: {
     gap: 6,
-    icon: { x: 10, top: 9, size: 16 },
-    word: { x: 32, mid: 14.5, size: 13 },
-    badge: { right: 11, mid: 15.5, padX: 6, h: 17 },
-    bar: { x: 32, top: 28, h: 6, right: 12 },
+    icon: { x: 10, top: 5, size: 16 },
+    word: { x: 32, mid: 13, size: 13 },
+    badge: { right: 11, mid: 13, padX: 6, h: 17 },
+    bar: { x: 32, top: 25, h: 6, right: 12 },
   },
-  key: { count: 5, gap: 4, digit: 14, tally: 31 },
-  idle: { x: 12, mid: 21 },
+  key: { count: 5, gap: 4, digit: { mid: 12, px: 16 }, tally: 27 },
+  idle: { x: 12, mid: 17.5 },
 } as const;
 
 /**
@@ -1621,23 +1625,23 @@ const PROD = {
   h: KEY.grid.h,
   pitch: KEY.grid.h + KEY.grid.rowGap,
   rows: 3,
-  icon: { x: 12, top: 6, size: 16 },
+  icon: { x: 12, top: 3, size: 16 },
   /** The name and the bar's left; the frames' column for what the line does. */
   text: 36,
   does: 112,
   /** The upper line's middle, and the one that sets 12 px on its 13 px baseline. */
-  upper: 13,
-  small: 14,
-  lower: 31,
+  upper: 11,
+  small: 12,
+  lower: 26,
   right: 8,
   /**
    * What a row keeps for its time, so every navy fits the same words beside it.
    * It stands clear of a capsule that runs under it on a narrow row.
    */
-  time: { px: 18, floor: 14, room: 50, mid: 12 },
-  bar: { top: 28, h: 6, words: 96, codes: 60 },
-  queue: { word: 142, from: 180, codesFrom: 104, h: 19, padX: 8, gap: 4 },
-  side: { hair: 18, x: 26, top: 46, pitch: 31, icon: 14, text: 22, value: 14, right: 12 },
+  time: { px: 16, floor: 14, room: 50, mid: 10 },
+  bar: { top: 23, h: 6, words: 96, codes: 60 },
+  queue: { word: 142, from: 180, codesFrom: 104, h: 16, padX: 8, gap: 4 },
+  side: { hair: 18, x: 26, top: 38, pitch: 28, icon: 14, text: 22, value: 13, right: 12 },
 } as const;
 
 /** What one yard's line is doing, as the production card reads it (§12.5). */
@@ -2121,7 +2125,7 @@ const SHALLOWS_LEGEND = {
  * Below this, the duct is drawn as its centre line alone.
  *
  * The duct is a fixed fraction of the strip, so its height falls out of the
- * window: about 44 units on a 1080p screen and 5 in the least tube the ribbon
+ * window: about 49 units on a 1080p screen and 5 in the least tube the ribbon
  * draws at all (`LADDER.least`). Five units of hatch under a one-unit line is
  * not a band a player can see — it is a thicker line that lies about having
  * width.
@@ -2175,7 +2179,7 @@ const LADDER_NAME: Record<LadderName, string> = {
 type CommandTab = 'build' | 'units' | 'squad';
 
 /**
- * The strip's two fixed labels. A production page's label is its own yard's
+ * The tabs' two fixed labels. A production page's label is its own yard's
  * name, read from the structure rather than repeated here, so a navy that
  * gained a third line would gain its tab without an edit in this file.
  */
@@ -2232,18 +2236,14 @@ export class EchoRenderer {
   private glass: GlassLayer | null = null;
   private readonly glassMask = new Graphics();
   private glassMaskKey = '';
-  /** The tab row's extent at its last layout, for its capsule of glass. */
-  private tabRow = { tabsX: 0, tabsW: 0, menuX: 0, menuW: 0, y: 0 };
-  /** The size the row's words were last fitted at, and what that fit was made from. */
-  private tabFit = { key: '', px: 0 };
+  /** The size of the tabs' words and what each tab takes of the card's head (`fitTabs`). */
+  private readonly tabFit = { key: '', px: 0, widths: new Map<string, number>() };
   /** Pooled Text objects for bar labels — button count varies per context. */
   private readonly barTexts: Text[] = [];
   /** The cells' second lines, pooled like `barTexts`. */
   private readonly barPriceTexts: Text[] = [];
   /** The keys' caps, pooled like `barTexts`. */
   private readonly barCapTexts: Text[] = [];
-  /** The open page and what its orders go to, at the command card's title. */
-  private commandPage: Text | null = null;
   /** One pooled header label per console block — see `blockTitle`. */
   private readonly blockTitles: Text[] = [];
   /** Two pooled labels per production row: what it is making, and how long. */
@@ -3110,7 +3110,7 @@ export class EchoRenderer {
     this.hud.addChild(
       this.hudGraphics,
       // Screen space, since they stand on the frame's edge, and under every
-      // panel: a mark keeps off the top strip, the console and the depth
+      // panel: a mark keeps off the top strip, the console, MENU and the depth
       // ribbon, and a DOM panel standing on the frame's edge may cover one.
       this.edgeMarkG,
       this.ribbonGraphics,
@@ -4841,11 +4841,7 @@ export class EchoRenderer {
    * was consumed, so world input never fires through the bar.
    */
   private pressBarButton(clientX: number, clientY: number): boolean {
-    const rect = this.app.canvas.getBoundingClientRect();
-    // Back through the HUD's scale: the bar was laid out in virtual pixels, so
-    // a click has to be expressed in them before it can be compared.
-    const y = (clientY - rect.top) / this.uiScale;
-    if (y < this.hudHeight() - CONSOLE_HEIGHT) return false;
+    if (!this.overConsole(clientX, clientY)) return false;
     const button = this.barButtonAt(clientX, clientY);
     if (button !== null) {
       if (button.enabled) button.action();
@@ -4853,6 +4849,20 @@ export class EchoRenderer {
     }
     // A press on the bar's dead space is still the bar's, not the world's.
     return true;
+  }
+
+  /**
+   * Whether a client point is the console's and not the water's: on its band,
+   * dead space and all, or on a control that stands over it. Those are MENU, on
+   * the water at its far end, and the head of each tab's control; the water
+   * beside them is the player's (docs/ui-ux.md §2).
+   */
+  private overConsole(clientX: number, clientY: number): boolean {
+    const rect = this.app.canvas.getBoundingClientRect();
+    // Back through the HUD's scale: the bar was laid out in virtual pixels, so
+    // a click has to be expressed in them before it can be compared.
+    const y = (clientY - rect.top) / this.uiScale;
+    return y >= this.hudHeight() - CONSOLE_HEIGHT || this.barButtonAt(clientX, clientY) !== null;
   }
 
   /**
@@ -4889,6 +4899,11 @@ export class EchoRenderer {
     return consoleBlocks(this.hudWidth(), this.hudHeight(), this.studySlice);
   }
 
+  /** MENU's capsule for the current window, on the water over the console's far end. */
+  private menuBox(): Box {
+    return menuBox(this.hudWidth(), this.hudHeight());
+  }
+
   /**
    * The scope's screen rect. One size at every width: a narrow screen drops
    * other blocks rather than shrinking this one (`consoleBlocks`).
@@ -4917,7 +4932,7 @@ export class EchoRenderer {
   }
 
   /**
-   * The scope's round glass, in HUD px: a disc as wide as its block, centred
+   * The scope's round glass, in HUD px: a disc as tall as its block, centred
    * in it, with no title (docs/ui-ux.md §5, #2182). Null on the plate VI card,
    * which keeps the square block and its title.
    */
@@ -5643,12 +5658,15 @@ export class EchoRenderer {
       }
       // The title first, since a dress may shape its header round the word:
       // the Consortium's cartouche and the Directorate's title plate are cut
-      // to its drawn width.
-      const label = this.blockTitle(shown++);
-      label.visible = true;
-      label.text = title;
-      label.style.fill = CHROME.title;
-      label.position.set(slot.x + this.kit.titleAt.x, blocks.y + this.kit.titleAt.y);
+      // to its drawn width. The command card has none: its head is its tabs
+      // (`layoutCommandBar`), and the one that is lit says what stands under it.
+      const label = title === 'COMMANDS' ? null : this.blockTitle(shown++);
+      if (label !== null) {
+        label.visible = true;
+        label.text = title;
+        label.style.fill = CHROME.title;
+        label.position.set(slot.x + this.kit.titleAt.x, blocks.y + this.kit.titleAt.y);
+      }
       this.kit.panel(
         g,
         { x: slot.x, y: blocks.y, w: slot.w, h: blocks.h },
@@ -5657,7 +5675,7 @@ export class EchoRenderer {
           // row of keys stands 20 under the title, where the rule would be.
           headerH: title === 'FLEET' && DRESS.glass !== null ? undefined : this.kit.headH,
           quiet: true,
-          titleW: label.width,
+          titleW: label?.width,
           // docs/ui-ux.md §12.5: the selection and command cards' rules take the
           // navy's console accent, the legend for the doctrine marks drawn in
           // the same ink. Every other block keeps its dress's own rule.
@@ -5681,7 +5699,6 @@ export class EchoRenderer {
       }
       if (title === 'PRODUCTION') this.paintProduction(g, slot, blocks.y);
       if (title === 'FLEET') this.paintFleet(g, slot, blocks.y);
-      if (title === 'COMMANDS') this.paintCommandPage(slot, blocks.y);
     }
     if (blocks.production === undefined) {
       for (const text of this.productionTexts) text.visible = false;
@@ -6168,7 +6185,7 @@ export class EchoRenderer {
   /**
    * The fleet card as the glass frames draw it — docs/ui-ux.md §12.5, "The
    * fleet card" (#2182): the census in the title row, then three rows of
-   * controls 44 units tall. The hulls in hand, the lead and then the next or
+   * controls a console row tall. The hulls in hand, the lead and then the next or
    * the rest; the control groups 1 to 5; and the hulls that wait on their
    * commander. Each part that acts is a control, so the keys are the pointer's route
    * beside the digits §9 keeps fixed, and the idle row is the press that goes
@@ -6312,8 +6329,12 @@ export class EchoRenderer {
       word(
         String(key),
         kx + kw / 2,
-        rowGroups + FLEET.key.digit,
-        { face: 'data', size: 18, fill: members > 0 ? CHROME.text : CHROME.textDim },
+        rowGroups + FLEET.key.digit.mid,
+        {
+          face: 'data',
+          size: FLEET.key.digit.px,
+          fill: members > 0 ? CHROME.text : CHROME.textDim,
+        },
         'centre'
       );
       word(
@@ -6575,20 +6596,23 @@ export class EchoRenderer {
       // Its navy's own yard, whose cell a seat re-assigned before the first
       // snapshot has nothing else here to move.
       this.faction,
+      // The tabs are as wide as their words, in the face that is drawn.
+      DRESS.name,
+      this.faceEpoch,
       screenWidth,
       barY,
     ].join('|');
     if (signature !== this.barSignature) {
       this.barSignature = signature;
-      this.barLayout = this.layoutCommandBar(screenWidth, barY);
+      this.barLayout = this.layoutCommandBar();
     }
     this.barButtons = this.barLayout;
     this.paintCommandBar(g);
   }
 
-  /** The bar's buttons, placed: the tab strip, the menu door, and the row. */
-  private layoutCommandBar(screenWidth: number, barY: number): BarButton[] {
-    // Tab strip. 'squad' only exists while units are selected, and 'build' and
+  /** The bar's buttons, placed: the card's cells, its tabs, and the menu door. */
+  private layoutCommandBar(): BarButton[] {
+    // The tabs. 'squad' only exists while units are selected, and 'build' and
     // 'units' only exist where there is an economy to use them: a mission that
     // has locked construction has no yard, no stockpile and nothing to place,
     // so offering five structures nobody can afford is a menu of refusals. The
@@ -6597,9 +6621,8 @@ export class EchoRenderer {
     const canBuild = this.economyShown();
     // One production tab per yard rather than a single UNITS tab, because a
     // whole navy's roster does not fit twelve cells and §9 makes the yard the
-    // page. BUILD, FOUNDRY and SLIPWAY lead, and at full pitch they never move:
-    // only the tail of the strip changes, which is where SQUAD has always come
-    // and gone. A row closed up in a narrow window shares its room afresh.
+    // page. BUILD, FOUNDRY and SLIPWAY lead and never move: only the tail of
+    // the strip changes, which is where SQUAD has always come and gone.
     const strip: Array<{ label: string; active: boolean; open: () => void }> = [];
     const page = (yard: StructureKind): void => {
       strip.push({
@@ -6637,45 +6660,38 @@ export class EchoRenderer {
         },
       });
     }
-    // The row gives up MENU's cap first, whose key the hint line names second,
-    // right after `MENU`, so it outlasts the cap; then the tabs' width, evenly.
-    const { edge, inset, gap } = TABS;
-    const room = screenWidth - 2 * edge - gap - 2 * inset;
-    const menuW = room >= strip.length * TABS.pitch + MENU.w ? MENU.w : MENU.short;
-    const pitch = Math.min(
-      TABS.pitch,
-      Math.max(TABS.min, Math.floor((room - menuW) / strip.length))
-    );
-    const tabsX = edge + inset;
-    const tabButtons: BarButton[] = [];
-    strip.forEach((tab, i) => {
-      tabButtons.push({
-        x: tabsX + i * pitch,
-        y: barY,
-        w: pitch - TABS.between,
+    // They stand in the card's head, from its first cell's edge. A control's
+    // foot is on the cells and its top the little over the block that §11's
+    // floor still wants, as a strip readout's takes the gap over its pane.
+    const blocks = this.consoleBlocks();
+    const card = blocks.commands;
+    const { margin, top } = KEY.grid;
+    // Of the card, or of what a window too narrow for it shows.
+    const { widths } = this.fitTabs(Math.min(card.w, this.hudWidth() - card.x) - margin * 2);
+    let x = card.x + margin;
+    const tabButtons = strip.map((tab): BarButton => {
+      const at = x;
+      const w = widths.get(tab.label)!;
+      x += w;
+      return {
+        x: at,
+        y: blocks.y + top - TAB_HEIGHT,
+        w: w - TAB_GAP,
         h: TAB_HEIGHT,
         label: tab.label,
         enabled: true,
         active: tab.active,
         action: tab.open,
         tab: true,
-      });
+      };
     });
-    this.tabRow.tabsX = edge;
-    this.tabRow.tabsW = strip.length * pitch + 2 * inset;
-    this.tabRow.y = barY;
 
     // §9.5's menu, reachable by the pointer. Esc is the keyboard's door, and a
     // hand on the mouse should not have to go looking for a key to leave the
-    // water, so the way out sits on the bar like every other order does.
-    const menuX = screenWidth - edge - menuW;
-    this.tabRow.menuX = menuX;
-    this.tabRow.menuW = menuW;
+    // water, so the way out stands over the console's far end, off the glass:
+    // no block has room for it, and a row for it alone was a row of water.
     tabButtons.push({
-      x: menuX,
-      y: barY,
-      w: menuW,
-      h: TAB_HEIGHT,
+      ...this.menuBox(),
       label: 'MENU',
       enabled: true,
       active: false,
@@ -6688,15 +6704,13 @@ export class EchoRenderer {
     });
 
     const model = this.buildBarModel();
-    const blocks = this.consoleBlocks();
 
-    // The command card: a grid rather than a row, which is what buys the
-    // target floor (§11). The old row gave every button 40 px of height and as much
-    // width as its label wanted, so a long roster ran off a narrow screen and
-    // the fix was to truncate the labels. A grid spends the console's height
-    // instead — four columns of equal cells, three rows deep — so a cell is
-    // 44 px tall on any width the console itself fits on, and a label never
-    // has to lose its price to make room.
+    // The command card: a grid rather than a row. The old row gave every
+    // button as much width as its label wanted, so a long roster ran off a
+    // narrow screen and the fix was to truncate the labels. A grid spends the
+    // console's height instead — four columns of equal cells, three rows deep —
+    // so a cell is a console row tall (§11) on any width the console itself
+    // fits on, and a label never has to lose its price to make room.
     const at = this.commandCell(blocks.commands, blocks.y);
     // More than twelve offers is a roster the card cannot hold. Rather than
     // shrink the cells under the floor, entries yield — and *which* is written
@@ -6727,45 +6741,12 @@ export class EchoRenderer {
     });
   }
 
-  /**
-   * The page the card shows, at its title's right (docs/ui-ux.md §12.5, "The
-   * command card"), and on the squad page what its orders go to: one class
-   * counted, as the selection card counts it, or several as hulls.
-   */
-  private paintCommandPage(slot: { x: number; w: number }, y: number): void {
-    let text = this.commandPage;
-    if (text === null) {
-      text = new Text({ text: '', style: { fontFamily: DRESS.fontBody, fontSize: 12 } });
-      this.commandPage = text;
-      this.hud.addChild(text);
-    }
-    const tab = this.shownTab;
-    let words =
-      tab === 'units'
-        ? structureStatsFor(this.activePage).name.toUpperCase()
-        : TAB_LABEL[tab].toUpperCase();
-    const units = tab === 'squad' ? this.selectedUnits() : [];
-    if (units.length > 0) {
-      const name = statsFor(units[0]!.kind).name.toUpperCase();
-      const one = units.every((unit) => unit.kind === units[0]!.kind);
-      const counted = units.length === 1 ? name : `${units.length} ${one ? name : 'HULLS'}`;
-      words += ` \u00b7 ${counted}`;
-    }
-    this.setLook(text, { face: 'body', size: 12, fill: CHROME.textDim, spacing: 0.72 });
-    text.text = words;
-    text.position.set(
-      Math.floor(slot.x + slot.w - this.kit.titleAt.x - text.width),
-      Math.round(y + this.kit.titleAt.y + CARD.group - text.height / 2)
-    );
-  }
-
   private paintCommandBar(g: Graphics): void {
     // The cells no order fills are faint wells, so the grid keeps its shape.
     const blocks = this.consoleBlocks();
     const at = this.commandCell(blocks.commands, blocks.y);
     const cells = this.barButtons.filter((button) => button.tab !== true).length;
     for (let i = cells; i < KEY.grid.cols * KEY.grid.rows; i++) this.kit.slot(g, at(i));
-    const tabPx = this.fitTabWords();
     this.barButtons.forEach((button, i) => {
       // A key is its dress's (docs/ui-ux.md §12.5): what does not change is
       // that one stands where the Console's grid put it, and says the same.
@@ -6775,22 +6756,34 @@ export class EchoRenderer {
         tab: button.tab === true,
         armed: button.armed === true,
       };
-      this.kit.key(g, button, state);
       const name = this.barText(i);
       name.visible = true;
       name.text = button.label;
-      if (button.menu === true) this.paintMenu(g, button, i);
-      else if (button.tab === true) {
-        const { spacing } = this.kit.tabWord;
-        this.setLook(name, { face: 'title', size: tabPx, spacing, fill: this.kit.keyInk(state) });
+      if (button.menu === true) {
+        this.kit.key(g, button, state);
+        this.paintMenu(g, button, i);
+      } else if (button.tab === true) {
+        // The pill is on the title line, off the rim; the control is taller.
+        const { y, h } = this.kit.tabAt;
+        const pill = { x: button.x, y: blocks.y + y, w: button.w, h };
+        this.kit.key(g, pill, state);
+        this.setLook(name, {
+          face: 'title',
+          size: this.tabFit.px,
+          spacing: this.kit.tabWord.spacing,
+          fill: this.kit.keyInk(state),
+        });
         // Pixi's width ends with the last letter, with no spacing after it.
         name.position.set(
-          Math.round(button.x + (button.w - name.width) / 2),
-          Math.round(button.y + (button.h - name.height) / 2)
+          Math.round(pill.x + (pill.w - name.width) / 2),
+          Math.round(pill.y + (pill.h - name.height) / 2)
         );
         this.barPriceText(i).visible = false;
         this.barCapText(i).visible = false;
-      } else this.paintKey(g, button, state, i);
+      } else {
+        this.kit.key(g, button, state);
+        this.paintKey(g, button, state, i);
+      }
     });
     for (const pool of [this.barTexts, this.barPriceTexts, this.barCapTexts]) {
       for (let i = this.barButtons.length; i < pool.length; i++) pool[i]!.visible = false;
@@ -6798,42 +6791,41 @@ export class EchoRenderer {
   }
 
   /**
-   * The one size the tab row's words are set at: the kit's, stepped down until
-   * the longest stands in its tab. Fitted once per row, width and face, as
-   * `setFitted` is per word, since a size change costs a measure.
+   * The one size the tabs' words are set at, the kit's or the largest that
+   * leaves each of them `TABS.pad`, and what each tab takes of `room`
+   * (`shareTabs`). Fitted for every tab there can be, whichever stand, so one
+   * that comes or goes moves none before it. Once per room and face, since a
+   * size is a measure.
    */
-  private fitTabWords(): number {
+  private fitTabs(room: number): { px: number; widths: ReadonlyMap<string, number> } {
+    const fit = this.tabFit;
+    const key = [room, DRESS.name, this.faceEpoch].join('|');
+    if (fit.key === key) return fit;
+    fit.key = key;
+    // The Bastion's page has a tab only while it is open; the yards' always do.
+    const pages = [...YARDS, ...PRODUCTION_LINES.filter((kind) => !YARDS.includes(kind))];
+    const words = [TAB_LABEL.build, ...pages.map((kind) => this.yardName(kind)), TAB_LABEL.squad];
     const { px: size, spacing } = this.kit.tabWord;
-    const tabs = this.barButtons
-      .map((button, i) => ({ button, i }))
-      .filter(({ button }) => button.tab === true && button.menu !== true);
-    const key = [
-      ...tabs.map(({ button }) => button.label),
-      tabs[0]?.button.w,
-      size,
-      DRESS.fontDisplay,
-      this.faceEpoch,
-    ].join('|');
-    if (this.tabFit.key === key) return this.tabFit.px;
-    let px = size;
-    tabs.forEach(({ button, i }, at) => {
-      const end = at === 0 || at === tabs.length - 1;
-      const room = button.w - 2 * (end ? TABS.clearEnd : TABS.clear);
-      const word = this.barText(i);
-      word.text = button.label;
-      this.setLook(word, { face: 'title', size: px, spacing, fill: CHROME.textDim });
-      while (px > TABS.floor && word.width > room) {
-        px -= 1;
-        word.style.fontSize = px;
-      }
-    });
-    this.tabFit = { key, px };
-    return px;
+    for (fit.px = size; ; fit.px--) {
+      const style = new TextStyle({
+        fontFamily: DRESS.fontDisplay,
+        fontWeight: DRESS.displayWeight,
+        fontSize: fit.px,
+        letterSpacing: spacing,
+      });
+      const shares = shareTabs(
+        words.map((word) => CanvasTextMetrics.measureText(word, style).width),
+        room
+      );
+      if (shares.pad < TABS.pad && fit.px > TABS.floor) continue;
+      words.forEach((word, i) => fit.widths.set(word, shares.widths[i]!));
+      return fit;
+    }
   }
 
   /**
    * MENU, the door to §9.5's menu, as the glass frames draw it (docs/ui-ux.md
-   * §12.5, "The tab row and MENU"): three lines, the word, and `Esc` in a cap,
+   * §12.5, "The tabs and MENU"): three lines, the word, and `Esc` in a cap,
    * the other door's key, while that key would open the same menu.
    */
   private paintMenu(g: Graphics, button: BarButton, i: number): void {
@@ -6851,7 +6843,7 @@ export class EchoRenderer {
     name.position.set(button.x + word.x, Math.round(mid - name.height / 2));
     this.barPriceText(i).visible = false;
     const cap = this.barCapText(i);
-    cap.visible = button.w >= MENU.w && this.escapeOpensMenu();
+    cap.visible = this.escapeOpensMenu();
     if (!cap.visible) return;
     cap.text = 'ESC';
     this.setLook(cap, { face: 'data', size: KEY.cap.px, weight: '600', fill: CHROME.textDim });
@@ -7252,8 +7244,7 @@ export class EchoRenderer {
 
   private chargeContactAt(clientX: number, clientY: number): Contact | null {
     if (!this.pointerOverWater || this.menuOpen) return null;
-    const rect = this.app.canvas.getBoundingClientRect();
-    if ((clientY - rect.top) / this.uiScale >= this.hudHeight() - CONSOLE_HEIGHT) return null;
+    if (this.overConsole(clientX, clientY)) return null;
     const at = this.pointerPx(clientX, clientY);
     let best: Contact | null = null;
     let bestDistance = Infinity;
@@ -9194,9 +9185,9 @@ export class EchoRenderer {
 
   /**
    * Lay the glass under the HUD's panes (§12.5, rule 1): each a rectangle the
-   * Console already draws, the strip, the tab row and MENU, the ribbon and
-   * the console's blocks. The console's band is no pane: the water stands
-   * between its blocks, as it does in the frames the glass was taken from.
+   * Console already draws, the strip, MENU, the ribbon and the console's
+   * blocks. The console's band is no pane: the water stands between its
+   * blocks, as it does in the frames the glass was taken from.
    */
   private syncGlass(): void {
     if (this.glass === null) return;
@@ -9233,20 +9224,12 @@ export class EchoRenderer {
         const h = tube.h + RIBBON_END * 2;
         panes.push({ key: 'ribbon', ...r, h, round: true, small: true, plain: true });
       }
-      // The tab row's capsules are as tall as a tab. At 44 px the small band
-      // leaves a tab's words a field; `type` (glassPane.ts) narrows the band
-      // only for a capsule shorter than that.
-      const tabs = this.tabRow;
-      if (tabs.menuW > 0) {
-        const row = { y: tabs.y, h: TAB_HEIGHT, round: true, small: true, plain: true, type: 14 };
-        panes.push({ key: 'tabs', x: tabs.tabsX, w: tabs.tabsW, ...row });
-        panes.push({ key: 'menu', x: tabs.menuX, w: tabs.menuW, ...row });
-      }
-      // The two capsules over the console (docs/ui-ux.md §2, #2182): the depth
+      // The capsules over the console (docs/ui-ux.md §2, #2182): MENU, the depth
       // readout's while it is drawn, and the hint's while it carries a
-      // refusal or an armed key's prompt. Each in its frame's rim, the hint's
-      // lit faintly in asks.
+      // refusal or an armed key's prompt. The last two in their frame's rim,
+      // the hint's lit faintly in asks.
       const capsule = { round: true, small: true, plain: true } as const;
+      panes.push({ key: 'menu', ...this.menuBox(), ...capsule });
       if (this.readoutCapsule !== null) {
         panes.push({
           key: 'readout',
@@ -11456,12 +11439,11 @@ export class EchoRenderer {
    * Pass two: turn the drawn readouts into controls, and refuse the ones that
    * would answer for the wrong number.
    *
-   * Each control is grown to §11's target floor. §2 sets the console's height
-   * by that floor — "a console row is a pointer target" — and the drawn glyphs
-   * are 12-30 px tall, which is not one. Since the glass every readout is a
-   * cell standing across the strip, its word over its value (§12.5, "What
-   * stands on the glass", #2182), so its control takes the whole strip: 66 px,
-   * over §11's 44. The SIG instrument's is the whole strip too, and so is a
+   * Each control is grown to §11's 44 px target floor, since the drawn glyphs
+   * are 12-30 px tall, which is no pointer target. Since the glass every
+   * readout is a cell standing across the strip, its word over its value
+   * (§12.5, "What stands on the glass", #2182), so its control takes the whole
+   * strip: 66 px, over §11's 44. The SIG instrument's is the whole strip too, and so is a
    * cell whose word the strip has given up (`stripStage`), which still stands
    * alone across it. A readout that shares its column with another line takes
    * the line it stands on: the mix's word on the census's line, and the map's
@@ -12479,7 +12461,7 @@ export class EchoRenderer {
 
   /**
    * How badly a name's box at (x0, y0) sits (#1662): -1 where it may not stand
-   * at all — off the water, under a floating panel, on an earlier name, across
+   * at all — off the water, under a floating panel or MENU, on an earlier name, across
    * its own ring — then 2 on a hull, 1 across another marker's ring, 0 clear.
    * A new place has to clear the hulls by `MARK_NAME_CLEAR_PX`; the place the
    * name `held` last pass only has to clear them.
@@ -12504,16 +12486,8 @@ export class EchoRenderer {
     ) {
       return -1;
     }
-    for (const panel of this.panelRects) {
-      if (
-        x1 > panel.x &&
-        x0 < panel.x + panel.width &&
-        y1 > panel.y &&
-        y0 < panel.y + panel.height
-      ) {
-        return -1;
-      }
-    }
+    const scale = this.uiScale;
+    if (this.underPanel(x0 / scale, y0 / scale, x1 / scale, y1 / scale)) return -1;
     const gap = MARK_NAME_GAP_PX;
     if (boxesMeet(this.placedNames, x0 - gap, y0 - gap, x1 + gap, y1 + gap)) return -1;
     if (this.markRingCrosses(m, x0, y0, x1, y1)) return -1;
@@ -12864,7 +12838,7 @@ export class EchoRenderer {
     // and not terrain, it modifies a listening pair rather than a place. Its
     // bounds come from shared rather than from 1,200 ± 100 restated here.
     //
-    // It is a fixed 6.67% of a 0–3,000 m strip: about 44 units at 1080p, and 5
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 49 units at 1080p, and 5
     // in the least tube `ladderTube` returns. Under a few units a band and a
     // line are the same picture, so the hatch is dropped rather than drawn as
     // a smear that means something it does not.
@@ -12980,7 +12954,7 @@ export class EchoRenderer {
           (preview.crushes ? ' · CRUSH' : '') +
           (preview.follows ? ' · FLOOR' : '') +
           (preview.stopsShort ? ' · PR EDGE' : '');
-    this.ribbonReadout.style.fill =
+    const fill =
       preview === null
         ? this.isCrushing(lead)
           ? UI.threat
@@ -13003,6 +12977,14 @@ export class EchoRenderer {
       .stroke({ width: READOUT_BEAD.stroke, color: bead });
     g.circle(beadX, midY, READOUT_BEAD.dot).fill({ color: bead });
     const textX = READOUT_X + READOUT_BEAD.textX;
+    // At `textPx`, and smaller only for a long preview in a window under 577
+    // units, where the capsule would reach MENU's on the same row.
+    this.setFitted(
+      this.ribbonReadout,
+      { face: 'data', size: READOUT_BEAD.textPx, fill },
+      this.menuBox().x - CAPSULE_GAP - CAPSULE_PAD - textX,
+      KEY.line.floor
+    );
     this.ribbonReadout.position.set(textX, midY - this.ribbonReadout.height / 2);
     this.readoutCapsule = {
       x: READOUT_X,
@@ -13118,8 +13100,8 @@ export class EchoRenderer {
    * DEPTH is what says the bend is live.
    *
    * The words stand for as long as a hull is in hand, so they are what gives
-   * way: to the hint's capsule, which answers a press, and to a floating panel,
-   * which is opaque glass over them.
+   * way: to the hint's capsule, which answers a press, and to a floating panel
+   * or MENU, which is glass over them.
    */
   private drawShallowsLegend(): void {
     const at = this.shallowsLegendAt();
@@ -13135,8 +13117,13 @@ export class EchoRenderer {
     });
   }
 
-  /** Whether a floating DOM panel stands over any of a box in HUD units (`panelRects` are canvas px). */
+  /**
+   * Whether a floating DOM panel, or MENU's capsule, stands over any of a box in
+   * HUD units (`panelRects` are canvas px).
+   */
   private underPanel(x0: number, y0: number, x1: number, y1: number): boolean {
+    const menu = this.menuBox();
+    if (x1 > menu.x && x0 < menu.x + menu.w && y1 > menu.y && y0 < menu.y + menu.h) return true;
     const scale = this.uiScale;
     return this.panelRects.some(
       (panel) =>
@@ -13437,8 +13424,8 @@ export class EchoRenderer {
    * Edge marks (§9): an earned contact outside the view marks the frame's
    * edge, except a hull or structure track gone to ghost, which shows nothing
    * in the world view (#1993). The mark stands inset inside the world view
-   * between the top strip and the console,
-   * and right of the depth ribbon while a selection draws it (§8). A Tier 3+
+   * between the top strip and the console, short of MENU in its corner, and
+   * right of the depth ribbon while a selection draws it (§8). A Tier 3+
    * contact says ABOVE or BELOW with its metres to the plane, or its own
    * depth with no plane; a Tier 2 contact marks its bearing only, and is
    * placed by its blurred plan position on the ground, since it earned no
@@ -13458,6 +13445,7 @@ export class EchoRenderer {
         w: this.hudWidth() - left,
         h: this.hudHeight() - TOP_BAR_HEIGHT - CONSOLE_HEIGHT,
       };
+      const menu = this.menuBox();
       const plane = this.commandPlaneM();
       const now = performance.now();
       const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
@@ -13472,7 +13460,7 @@ export class EchoRenderer {
           contact.tier >= ResolutionTier.Classification ? (contact.depth ?? null) : null;
         const p = this.project(contact.x, contact.y, earnedDepth);
         if (p === null || !p.visible) continue;
-        const mark = edgeMark(rect, EDGE_MARK_INSET_PX, p.x, p.y);
+        const mark = edgeMark(rect, EDGE_MARK_INSET_PX, p.x, p.y, menu);
         if (mark === null) continue;
         const style = TIER_STYLE[contact.tier as Exclude<ResolutionTier, ResolutionTier.Silent>];
         if (style === undefined) continue;
@@ -13496,6 +13484,10 @@ export class EchoRenderer {
         const sin = Math.sin(out);
         text.anchor.set(0.5 + 0.5 * cos, 0.5 + 0.5 * sin);
         text.position.set(mark.x - cos * (EDGE_MARK_PX + 4), mark.y - sin * (EDGE_MARK_PX + 4));
+        // Beside MENU, the words of a mark that points steeply down would reach over it.
+        if (text.y + text.height * (1 - text.anchor.y) > menu.y) {
+          text.x = Math.min(text.x, menu.x - 4 - text.width * (1 - text.anchor.x));
+        }
       }
     }
     for (let i = shown; i < this.edgeTexts.length; i++) this.edgeTexts[i]!.visible = false;
@@ -14444,11 +14436,10 @@ export class EchoRenderer {
     // raised UI scale a hint run under it reads as covered rather than as
     // long. Only the panels handed over for this row (`setHintRowPanels`): the
     // floating panels over the water stand clear of the row (docs/ui-ux.md §2;
-    // the mission log's foot is never under `HINT_ROW_UNITS`, #1762), so they are not
-    // read here. The rects arrive in canvas px, so the HUD's are those over
-    // the scale.
-    const rowEnd = (rowTop: number, from: number): number => {
-      let end = width - 12;
+    // the mission log's foot is never under `CAPSULE_ROW_UNITS`, #1762), so they
+    // are not read here. The rects arrive in canvas px, so the HUD's are those
+    // over the scale. `end` is where a line ends with no panel in its way.
+    const rowEnd = (rowTop: number, from: number, end: number): number => {
       for (const panel of this.hintRowPanels) {
         const left = panel.x / this.uiScale;
         const top = panel.y / this.uiScale;
@@ -14459,12 +14450,11 @@ export class EchoRenderer {
     };
 
     if (passing && DRESS.glass !== null) {
-      // Centred, and never wider than keeps it clear of the mission log's
-      // foot on the right and the readout's capsule on the left, which a
-      // preview at 20 px runs past the log's width. Where the line will not
-      // fit there, a refusal having no clause to drop, the hint stands bare,
-      // as below: a word on the bent band, or past the capsule, is what rule 3
-      // forbids (§12.5).
+      // Centred, and never wider than keeps it clear of MENU on the right and
+      // the readout's capsule on the left, which a preview at 20 px makes the
+      // wider of the two. Where the line will not fit there, a refusal having
+      // no clause to drop, the hint stands bare, as below: a word on the bent
+      // band, or past the capsule, is what rule 3 forbids (§12.5).
       const mid = width / 2;
       const y = consoleTop - CAPSULE_RISE;
       const readout = this.readoutCapsule;
@@ -14472,7 +14462,7 @@ export class EchoRenderer {
         HINT_CAPSULE_EDGE,
         readout === null ? 0 : readout.x + readout.w + CAPSULE_GAP
       );
-      const half = Math.min(mid - left, rowEnd(y, mid) - mid);
+      const half = Math.min(mid - left, rowEnd(y, mid, width - HINT_CAPSULE_EDGE) - mid);
       const room = 2 * half - 2 * CAPSULE_PAD;
       if (room > 0) {
         trim(room);
@@ -14502,7 +14492,7 @@ export class EchoRenderer {
       }
     }
     const rowTop = consoleTop - HINT_LINE_HEIGHT;
-    const room = rowEnd(rowTop, hintX) - hintX;
+    const room = rowEnd(rowTop, hintX, width - 12) - hintX;
     trim(room);
     let y = rowTop;
     // Only what a press or an armed key put there: it is brief, where a line
@@ -14523,9 +14513,9 @@ export class EchoRenderer {
    * it, or null where they cannot hold it (docs/ui-ux.md §2, #2219).
    *
    * The last row is the hint's own, so the block grows upward, and stops under
-   * the orders panel's cap (`HINT_ROWS_MAX`). In a window over 900 px the mission
-   * log's foot stands on the hint's own row, so an upper row ends short of it by
-   * its measured box, as the legend's words do.
+   * the orders panel's cap (`HINT_ROWS_MAX`). MENU stands on the hint's own row,
+   * so an upper one ends short of it, and of a floating panel by its measured
+   * box, as the legend's words do.
    */
   private wrapHint(
     text: string,
@@ -14535,8 +14525,10 @@ export class EchoRenderer {
   ): { text: string; y: number } | null {
     const { style } = this.selectionLabel;
     const pitch = CanvasTextMetrics.measureText(text, style).lineHeight;
+    const menu = this.menuBox();
     const roomAt = (top: number): number => {
-      let end = this.hudWidth() - 12;
+      const beside = top + pitch > menu.y && top < menu.y + menu.h;
+      let end = beside ? menu.x - 12 : this.hudWidth() - 12;
       for (const panel of [...this.panelRects, ...this.hintRowPanels]) {
         const y0 = panel.y / this.uiScale;
         const y1 = y0 + panel.height / this.uiScale;
@@ -14618,8 +14610,8 @@ export class EchoRenderer {
 
   /**
    * What a press on MENU does, for the hint line. Its key stands second, where
-   * a command's stands last: the window that costs MENU its cap also trims this
-   * line, and it is trimmed from its end (docs/ui-ux.md §12.5).
+   * a command's stands last: it is the other way in, and a narrow window trims
+   * the line from its end (docs/ui-ux.md §12.5).
    */
   private menuHint(): string {
     return [

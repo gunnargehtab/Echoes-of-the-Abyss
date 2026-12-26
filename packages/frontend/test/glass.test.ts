@@ -48,11 +48,6 @@ describe('a pane takes its rim band (style-neon-noir.md "The pane")', () => {
     assert.equal(at.bend, SLATE.bend * 1.5);
   });
 
-  it('narrows the band until a line of type has a field (§12.5 rule 3)', () => {
-    const s = shapeFor(SEAGLASS, 120, 24, 1, { small: true, round: true, type: 12 });
-    assert.ok(s.h - 2 * s.band >= 12, `a 24 px capsule leaves ${s.h - 2 * s.band} px`);
-  });
-
   it("gives the scope's disc 4 px more band and 1.2 times the bend, as drawn (#2182)", () => {
     // docs/ui-ux.md §5: the owner took the frames' heavier disc on 21 December
     // 2026, at every UI scale.

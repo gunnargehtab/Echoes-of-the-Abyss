@@ -24,7 +24,7 @@ export const FLOATING_PANELS = '.objectives, .contact-log, .mission-log';
  * The free-water study's decorative-life legend, which stands on the hint
  * line's row and which the hint yields to (`EchoRenderer`, the hint line). Its
  * own path, not a floating panel: the floating panels stand clear of that row
- * (the mission log's foot is never under `HINT_ROW_UNITS`, #1762), so only a panel
+ * (the mission log's foot is never under `CAPSULE_ROW_UNITS`, #1762), so only a panel
  * placed on the row itself has anything for the hint to yield to.
  */
 export const HINT_ROW_PANELS = '.decorative-life';

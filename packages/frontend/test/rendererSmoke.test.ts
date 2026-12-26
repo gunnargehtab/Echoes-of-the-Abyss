@@ -73,12 +73,12 @@ import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import {
-  CHROME_UNITS,
   CONSOLE_HEIGHT,
   HINT_LINE_HEIGHT,
   PANEL_CAP_UNITS,
   RIBBON_LABEL_ROOM,
   RIBBON_LABEL_X,
+  RIBBON_TOP,
   RIBBON_UNITS,
 } from '../src/game/uiScale.ts';
 import { AGENT_STIPPLE_LABEL } from '../src/game/faunaAgentStipple.ts';
@@ -1431,7 +1431,7 @@ describe('renderer smoke test: input and teardown', () => {
   });
 
   /**
-   * The same promise at the panel's foot. `.objectives` stands 60 units down
+   * The same promise at the panel's foot. `.objectives` stands 74 units down
    * and is capped at the screen less `PANEL_CAP_UNITS`, so at its cap its foot
    * has to stay above the ribbon's depth readout, whose previews run under the
    * panel's left edge. Capped off the hint line alone, the foot covered the
@@ -1482,7 +1482,7 @@ describe('renderer smoke test: input and teardown', () => {
         `the readout at ${readout.y} stands outside its capsule at ${capsule.y}`
       );
 
-      // App.css's `top: 60px`, the strip and its gap, then the content-box
+      // App.css's `top`, the strip and its gap, then the content-box
       // max-height as App.css writes it, with the glass's padding and the 1 px
       // border top and bottom outside it; the scale is 100%. Read rather than
       // assumed: each navy's glass pads the panel by its small band (#2182),
@@ -1497,6 +1497,7 @@ describe('renderer smoke test: input and teardown', () => {
         return found[found.length - 1]![1];
       };
       const cap = declared('.objectives', 'max-height');
+      assert.equal(declared('.objectives', 'top'), `calc(${RIBBON_TOP}px * var(--ui-scale, 1))`);
       assert.equal(declared('[data-dress] .objectives', 'padding'), 'var(--dress-pad)');
       assert.equal(declared('[data-dress] .objectives', '--dress-pad'), 'var(--dress-band-small)');
       const pads = [
@@ -1516,15 +1517,16 @@ describe('renderer smoke test: input and teardown', () => {
           .replace(/(\d+(?:\.\d+)?)px/g, '$1')
           .replace(/^calc\(([\s\S]*)\)$/, '$1');
         assert.match(sum, /^[\d.\s+\-*/()]+$/, `\`${cap}\` reads as arithmetic`);
-        return 60 + (Function(`return (${sum});`)() as number) + 2 * pad + 2;
+        return RIBBON_TOP + (Function(`return (${sum});`)() as number) + 2 * pad + 2;
       };
+      const hintLineAlone = RIBBON_TOP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + 4;
       for (const pad of pads) {
         assert.ok(
           footAt(PANEL_CAP_UNITS, pad) < capsule.y,
           `padded by ${pad}, the panel's foot at ${footAt(PANEL_CAP_UNITS, pad)} covers the readout's capsule at ${capsule.y}`
         );
         assert.ok(
-          footAt(CHROME_UNITS, pad) > capsule.y,
+          footAt(hintLineAlone, pad) > capsule.y,
           "the control: a cap off the hint line alone reaches past the capsule's top"
         );
       }

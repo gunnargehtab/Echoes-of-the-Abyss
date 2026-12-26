@@ -322,7 +322,7 @@ than moved from it, by the owner's calls of that day:
   65 to 140 m from the eye, which only the shallower fry band reaches; two schools of
   outer fish cross the clearing 185 to 385 m out, which is why they are licensed over
   the garden; and four crab patches stand on its floor 220 to 395 m out, as near as the
-  floor shows above the console, where a crab is a speck.
+  floor showed above the console when they were placed, where a crab is a speck.
 - **Low** looks into the pocket over the southern wall, and only its northern part
   clears the console, so its three new deep-fish patches stand along the north edge, as
   rings of photophore pinpricks. That is Low's frame. At High the seats are world light
@@ -330,7 +330,7 @@ than moved from it, by the owner's calls of that day:
   pocket itself, and from here the pocket is dark.
 - **Opening** gets the ray, the one body large enough to project there (#1777, the
   owner's call of 6 November 2026). Its eye stands above the Lid, so no water in the
-  frame is nearer than about 550 m, at the console's edge, where a 4 m fish would draw
+  frame is nearer than about 530 m, at the console's edge, where a 4 m fish would draw
   9 px; ahead of the hulls, 900 m and more out, it draws about 5 px, and a school placed
   there drew nothing visible, so #1771 placed nothing for it. The ray, 18 m across,
   glides on one loop south-east of the fleet's start, 810 to 930 m from the eye, where
@@ -1017,8 +1017,9 @@ band, and heads about 34 degrees east of north, toward A, which is `yawDeg` −3
 code. The focus offset and the dolly are TUNABLEs chosen against the opening row
 (`FREE_WATER_OPENING` in `packages/shared/src/constants.ts`): the focus 300 m ahead of the
 centroid, and a dolly of 1,200 m. The eye is then 1,110 m above the Lid, as the Home frame's
-is about 9,100 m above it: the field of view is 40 degrees and the console takes the bottom
-quarter of the window, so a nearer eye at this pitch loses the hulls under the console,
+is about 9,100 m above it: the field of view is 40 degrees and the console took the bottom
+quarter of the window when this was chosen (it takes about a fifth now, [ui-ux.md](ui-ux.md)
+§2), so a nearer eye at this pitch loses the hulls under the console,
 and a focus nearer the centroid lifts them to the centre. At this dolly the water reaches
 about 1,800 m (§9, Water medium), so the hulls, about 900 m off, read through it, and the
 garden's canopy stands beyond them at the top right of the frame. Home is unchanged and still restores north, 55
@@ -1028,8 +1029,8 @@ The legend is one line with no box, in the bottom-right corner, which the study 
 free because it runs no mission log: on the hint line's row, right-aligned, in the hint's
 own dim type, and the hint yields to it alone, trimming a clause at a time as it does for
 a narrow window; the panels over the water move no hint. NAV and HOME, with FLIGHT until
-issue #1775 retired it, stand beside the console's command block, on the hint
-line above it and on the block's left edge, which the shell reads off the console's own
+issue #1775 retired it, stand over the console's command block, clear of the hint line
+and of MENU, and on the block's left edge, which the shell reads off the console's own
 layout, keeping their labels, focus order and shortcuts. The rest of the panel stands with
 them and keeps its conditions: the EYE and world-up readout and NO CAMERA CLEARANCE in
 flight, and the NAV status line and motion buttons in NAV, growing upward over the water

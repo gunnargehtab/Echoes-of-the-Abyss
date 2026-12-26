@@ -30,7 +30,7 @@ import {
 } from '@echoes/shared';
 import { priceTag } from '../src/game/price.ts';
 import { SCOPE_RIM } from '../src/game/glassPane.ts';
-import { consoleBlocks } from '../src/game/consoleLayout.ts';
+import { consoleBlocks, menuBox } from '../src/game/consoleLayout.ts';
 import { dispatchWindow, textSaying } from './support/headless.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
@@ -38,14 +38,12 @@ import { SILENT_WARN, UNIT_SHORT } from '../src/game/EchoRenderer.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import {
   CAPSULE_HEIGHT,
+  CAPSULE_ROW_UNITS,
   CAPSULE_PAD,
   CAPSULE_RISE,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
-  HINT_ROW_UNITS,
-  MISSION_LOG_RIGHT,
-  MISSION_LOG_WIDTH,
   PANEL_CAP_UNITS,
   READOUT_MIN_WIDTH,
   RIBBON_TOP,
@@ -95,6 +93,14 @@ function cellOf(world: Booted, label: string): Text {
   assert.ok(i >= 0, `the card has no ${label} cell`);
   return card.cardValues[i]!;
 }
+/** The top and foot of `text`'s em box, about the middle it is set by: what a row has to hold. */
+const emBox = (text: Text): { top: number; foot: number } => {
+  const mid = text.y + text.height / 2;
+  const half = Number(text.style.fontSize) / 2;
+  return { top: mid - half, foot: mid + half };
+};
+/** A line's place is rounded to a pixel. */
+const ROUNDING = 0.5;
 /** Whether a box spans some of `text`'s line. */
 const onLineOf = (box: { minY: number; maxY: number }, text: Text): boolean =>
   box.maxY >= text.y && box.minY <= text.y + text.height;
@@ -398,10 +404,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §2 (#2182): the depth readout stands in a capsule 44 units
    * tall, 18 clear of the console, its depth at 20 px in the text ink, and the
    * hint takes a capsule of its own, 8 clear of the console, only while it
-   * carries a refusal or an armed key's prompt, centred and clear of the
-   * mission log's foot and of the readout's capsule, its words in the asks
-   * ink. The rest of the time it stands bare on its row, past the readout's
-   * capsule, in the label's ink.
+   * carries a refusal or an armed key's prompt, centred and clear of MENU and
+   * of the readout's capsule, its words in the asks ink. The rest of the time
+   * it stands bare on its row, past the readout's capsule, in the label's ink.
    */
   it('stands the readout in its capsule, and the hint in one only while it refuses or prompts', async () => {
     type Box = { x: number; y: number; w: number; h: number };
@@ -425,6 +430,7 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       const chart = world.chart as unknown as Capsules;
       const consoleTop = chart.hudHeight() - CONSOLE_HEIGHT;
       const mid = chart.hudWidth() / 2;
+      const menu = menuBox(chart.hudWidth(), chart.hudHeight());
       const readout = chart.readoutCapsule;
       assert.ok(readout !== null, 'a selection draws the readout in its capsule');
       assert.equal(readout.h, CAPSULE_HEIGHT);
@@ -454,31 +460,30 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.asks, 'a refusal: asks');
       assert.ok(Math.abs(refused.x + refused.w / 2 - mid) < 1e-6, 'centred');
       assert.ok(refused.x >= HINT_CAPSULE_EDGE, 'clear of the left edge');
-      assert.ok(
-        refused.x + refused.w <= chart.hudWidth() - HINT_CAPSULE_EDGE,
-        "clear of the log's foot"
-      );
+      assert.ok(refused.x + refused.w + 8 <= menu.x, 'clear of MENU');
       assert.ok(inside(chart.selectionLabel, refused), 'the refusal inside it');
 
       // A refusal has no clause to drop. One too long for the capsule's room
-      // (1,280 wide: 2 × (640 − 358) − 2 × 22 = 520) stands bare, never on the
+      // (860 wide: 2 × (430 − 156) − 2 × 22 = 504) stands bare, never on the
       // band or past the capsule (§12.5 rule 3).
       const long =
         'closed water under a standing claim \u2014 the writ moves one plant and builds nothing';
+      world.app.resize(860, 720);
       chart.refuse(long);
       world.frame(1);
       assert.equal(chart.selectionLabel.text, long, 'the whole refusal');
       assert.ok(
-        chart.selectionLabel.width > 2 * (mid - HINT_CAPSULE_EDGE - CAPSULE_PAD),
+        chart.selectionLabel.width > 2 * (430 - HINT_CAPSULE_EDGE - CAPSULE_PAD),
         'the premise'
       );
       assert.equal(hintOf(), null, 'too long for the capsule: bare');
       assert.equal(chart.selectionLabel.y, consoleTop - HINT_LINE_HEIGHT, 'on its row');
       assert.equal(chart.selectionLabel.style.fill, HUD_DRESS.bronze.ink.textDim, 'bare again');
+      world.app.resize(1280, 720);
 
-      // A preview at 20 px runs the readout's capsule past the log's width,
-      // and the hint's keeps 8 clear of it: a refusal that would fit inside
-      // 358 of each edge, centred over the readout's capsule, stands bare.
+      // A preview at 20 px runs the readout's capsule further in than MENU
+      // stands, and the hint's keeps 8 clear of it: a refusal that would fit
+      // by the edges, centred over the readout's capsule, stands bare.
       const previewing = chart as unknown as { previewPing: boolean; pointerOverWater: boolean };
       const preview = mock.method(
         chart as unknown as { clickPreview(): unknown },
@@ -521,10 +526,13 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       assert.ok(armed !== null, 'an armed attack-move stands in the capsule');
       assert.match(chart.selectionLabel.text, /ATTACK-MOVE armed/);
       assert.ok(inside(chart.selectionLabel, armed));
-      // The capsule's room is narrower than the bare row's, so the prompt is
-      // trimmed there, and what it keeps is what the next click does: at
-      // 1,024 wide the room is 2 × (512 − 358) − 2 × 22 = 264.
-      for (const width of [1280, 1024]) {
+      // The capsule holds the whole prompt at 1,280. In a narrow window it is
+      // trimmed, and what it keeps is what the next click does: at 800 wide
+      // the room is 2 × (400 − 160) − 2 × 22 = 436, by the readout's capsule.
+      for (const [width, whole] of [
+        [1280, true],
+        [800, false],
+      ] as const) {
         world.app.resize(width, 720);
         world.frame(1);
         const capsule = hintOf();
@@ -534,21 +542,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
           /^ATTACK-MOVE armed: click the water/,
           `${width}: the instruction kept`
         );
-        assert.notEqual(chart.selectionLabel.text, chart.attackMovePrompt(), `${width}: trimmed`);
+        const prompt = chart.attackMovePrompt();
+        assert.equal(chart.selectionLabel.text === prompt, whole, `${width}: ${prompt}`);
         assert.ok(inside(chart.selectionLabel, capsule), `${width}: inside it`);
       }
       world.app.resize(1280, 720);
       chart.pendingAttackMove = false;
       world.frame(1);
       assert.equal(hintOf(), null, 'and leaves it once disarmed');
-
-      // The edge the capsule keeps is the mission log's, read off App.css.
-      const log = parseCss(APP_CSS)
-        .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
-        .flatMap((rule) => rule.declarations);
-      const said = (name: string) => log.filter(([n]) => n === name).at(-1)?.[1] ?? '';
-      assert.match(said('width'), new RegExp(`^min\\(${MISSION_LOG_WIDTH}px,`));
-      assert.match(said('right'), new RegExp(`^calc\\(${MISSION_LOG_RIGHT}px \\*`));
     } finally {
       world.teardown();
     }
@@ -574,9 +575,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
    * docs/ui-ux.md §2 (#2219): a refusal is never shortened, and it ends on the
    * screen. Over every reason a mission greys a key with, in each navy's dress,
    * at 1,280 px and each UI scale, with the mission log up and without it, beside
-   * the readout at the widest it stands at rest, `· UNDER`, and with no log beside
-   * the longest preview Alt shows. That preview and a log together leave some
-   * refusals no room at 150% and over, which §2 says. The runner sets every face at one width;
+   * the readout at the widest it stands at rest, `· UNDER`, and beside the longest
+   * preview Alt shows. That preview leaves some refusals no room at 200%, between
+   * it and MENU, which §2 says. The runner sets every face at one width;
    * `HINT_ROWS_MAX` was read off the real ones in Chromium.
    */
   it('ends every mission refusal on the screen, at every scale on 1,280 px', async () => {
@@ -584,6 +585,13 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       ...new Set(MISSIONS.flatMap((mission) => mission.locks.map((lock) => lock.reason))),
     ];
     assert.ok(reasons.length >= 30, `the premise: ${reasons.length} reasons`);
+    // The mission log's box below is App.css's: 340 wide, 10 in from the right.
+    const sheet = parseCss(APP_CSS)
+      .filter((rule) => rule.condition === null && rule.selector === '.mission-log')
+      .flatMap((rule) => rule.declarations);
+    const said = (name: string) => sheet.filter(([n]) => n === name).at(-1)?.[1] ?? '';
+    assert.match(said('width'), /^min\(340px, calc\(32vw \//);
+    assert.match(said('right'), /^calc\(10px \*/);
     type Chart = {
       selectionLabel: Text;
       hintCapsule: object | null;
@@ -625,13 +633,14 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
         for (const scale of [1, 1.25, 1.5, 1.75, 2]) {
           world.chart.setUiScale(scale);
           const consoleTop = height / scale - CONSOLE_HEIGHT;
+          const menu = menuBox(1280 / scale, height / scale);
           // App.css: the log is `32vw` wide here at the most, its navy's band
-          // outside that, 18% of the height, and its foot is on the hint row.
+          // outside that, 18% of the height, and its foot is over MENU.
           const logH = (0.18 * height) / scale;
-          const logW = Math.min(MISSION_LOG_WIDTH, (0.32 * 1280) / scale) + 24;
+          const logW = Math.min(340, (0.32 * 1280) / scale) + 24;
           const log = {
-            x: 1280 / scale - MISSION_LOG_RIGHT - logW,
-            y: height / scale - HINT_ROW_UNITS - logH,
+            x: 1280 / scale - 10 - logW,
+            y: height / scale - CAPSULE_ROW_UNITS - logH,
             w: logW,
             h: logH,
           };
@@ -648,7 +657,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
             [false, false],
             [true, false],
             [false, true],
+            [true, true],
           ] as const) {
+            if (preview && scale === 2) continue;
             world.chart.setPanelRects([orders, ...(up ? [log] : [])].map(px));
             chart.previewPing = preview;
             world.frame(1);
@@ -681,6 +692,9 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
                   top >= log.y + log.h ||
                   top + lineHeight <= log.y;
                 assert.ok(clear, `${at}: "${row}" is under the log`);
+                const off =
+                  label.x + width <= menu.x || top >= menu.y + menu.h || top + lineHeight <= menu.y;
+                assert.ok(off, `${at}: "${row}" is under MENU`);
               });
             }
           }
@@ -1372,6 +1386,82 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     }
   });
 
+  it('stands each value nearer its own label than the next row’s, every line on the field', async () => {
+    // docs/ui-ux.md §2, §12.5: a block 24 px lower than the frames' holds the same lines.
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await card([11], undefined, [], faction);
+      try {
+        const chart = world.chart as unknown as {
+          consoleBlocks(): { y: number; h: number };
+          kit: { inset: number; headH: number };
+        };
+        const { y, h } = chart.consoleBlocks();
+        const { cardName, cardLabels, cardValues, cardStateWords } = glassOf(world);
+        const lines = [
+          cardName,
+          cardLabels[0]!,
+          cardValues[0]!,
+          cardLabels[3]!,
+          cardValues[3]!,
+          cardStateWords,
+        ].map(emBox);
+        const [name, hull, sum, speed, cost, state] = lines as [(typeof lines)[0], ...typeof lines];
+        assert.ok(name!.top >= y + chart.kit.headH - ROUNDING, `${faction}: the name on the rule`);
+        lines.slice(1).forEach((line, i) => {
+          assert.ok(line.top >= lines[i]!.foot - ROUNDING, `${faction}: line ${i + 1} on the last`);
+        });
+        assert.ok(speed!.top - sum!.foot > sum!.top - hull!.foot, `${faction}: HULL's own value`);
+        assert.ok(state!.top - cost!.foot > cost!.top - speed!.foot, `${faction}: SPEED's`);
+        assert.ok(state!.foot <= y + h - chart.kit.inset, `${faction}: the state on the rim`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('stands the chips between the rule and the hull bar', async () => {
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await card([11], undefined, [], faction);
+      try {
+        const chart = world.chart as unknown as {
+          infoGraphics: Graphics;
+          consoleBlocks(): { y: number };
+          kit: { headH: number };
+        };
+        // The boxes filled on the card, by their height: a chip's well, and the bar's.
+        const filled = (high: number): number[][] =>
+          chart.infoGraphics.context.instructions
+            .filter((instruction) => instruction.action === 'fill')
+            .flatMap(
+              (instruction) =>
+                (instruction.data as { path?: GraphicsPath }).path?.instructions ?? []
+            )
+            .filter((step) => (step.action as string) === 'roundRect')
+            .map((step) => step.data as number[])
+            .filter(([, , , h]) => h === high);
+        const chips = filled(19);
+        const [bar] = filled(8);
+        assert.equal(chips.length, 2, 'the premise: a rating and its torpedoes');
+        for (const [, y, , h] of chips) {
+          assert.ok(y! > chart.consoleBlocks().y + chart.kit.headH, `${faction}: on the rule`);
+          assert.ok(y! + h! < bar![1]!, `${faction}: on the hull bar`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('fits a sum of four or five digits in HULL, clear of SIG', async () => {
     // Decision 1's sums make a big number the common case: three Corvettes
     // are four digits a side, a fleet five, which reads in thousands.
@@ -1702,7 +1792,7 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   const harvester = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 13)!;
   const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
 
-  it('stands at 258 units on a 1,440 px window, every control 44 units on its short side', async () => {
+  it('stands at 258 units on a 1,440 px window, every control 36 units tall and 44 wide', async () => {
     const waiting = (unit: OwnUnit): OwnUnit =>
       unit.id === 13 ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
     for (const faction of NAVIES) {
@@ -1733,7 +1823,8 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         assert.ok(under(blocks.selection!) > 0, 'the premise: SELECTION has its rule');
         assert.equal(under(slot), 0, 'FLEET has none');
         for (const control of controls) {
-          assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
+          assert.equal(control.h, 36, `${control.label} is a console row (§11)`);
+          assert.ok(control.w >= 44, `${control.label} keeps §11's 44 across`);
           assert.ok(control.hover, `${control.label} says what a press does`);
           assert.ok(control.x >= slot.x + 11 - 1e-6, `${control.label} inside the left margin`);
           assert.ok(
@@ -1745,6 +1836,40 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
             `${control.label} inside the block`
           );
         }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('holds each control’s lines inside it, one clear of the next', async () => {
+    for (const faction of NAVIES) {
+      const world = await fleet(
+        [11, 12],
+        (unit) => ({ ...unit, silentRunning: true }),
+        [],
+        faction
+      );
+      try {
+        chartOf(world).controlGroups.set(1, [11, 12]);
+        world.frame(1);
+        const lines = chartOf(world).fleetTexts.filter((text) => text.visible);
+        for (const control of chartOf(world).fleetButtons) {
+          const inside = lines
+            .filter((text) => text.x >= control.x && text.x < control.x + control.w)
+            .map((text) => ({ text, ...emBox(text) }))
+            .filter(({ top, foot }) => foot > control.y && top < control.y + control.h);
+          assert.ok(inside.length > 0, `${control.label}: the premise, it says something`);
+          for (const { text, top, foot } of inside) {
+            const at = `${faction}, ${control.label}: ${text.text}`;
+            assert.ok(top >= control.y + 2 && foot <= control.y + control.h - 2, `${at} inside`);
+          }
+        }
+        // A group's digit over its count.
+        const [digit, count] = ['1', '×2'].map((says) =>
+          emBox(lines.find((text) => text.text === says)!)
+        );
+        assert.ok(count!.top >= digit!.foot - ROUNDING, `${faction}: the count on its digit`);
       } finally {
         world.teardown();
       }
@@ -1915,7 +2040,7 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.equal(bars.length, 4, 'two wells and two shares');
       assert.ok(Math.abs(bars[3]!.w / bars[2]!.w - share) < 1e-6, 'the rest summed');
       const face = (x: number, y: number) =>
-        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 44)!.alpha;
+        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 36)!.alpha;
       const lead = button(three, UNIT_SHORT[UnitKind.Corvette]);
       const empty = button(three, '3');
       assert.equal(face(lead.x + lead.w + 6, lead.y), face(empty.x, empty.y));
@@ -2112,7 +2237,6 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     barTexts: Text[];
     barPriceTexts: Text[];
     barCapTexts: Text[];
-    commandPage: Text;
     blockTitles: Text[];
     barGraphics: Graphics;
     pointerOverWater: boolean;
@@ -2182,7 +2306,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     assert.equal(consoleBlocks(1544, 900).commands.w, 484);
   });
 
-  it('stands each cell in one place in every navy, 44 units on its short side', async () => {
+  it('stands each cell in one place in every navy, 36 units tall and 44 wide at the least', async () => {
     for (const width of [NARROW, WIDE]) {
       const places = new Set<string>();
       for (const faction of NAVIES) {
@@ -2190,13 +2314,43 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         try {
           const cells = chartOf(world).barButtons.filter((cell) => cell.tab !== true);
           assert.equal(cells.length, 12);
-          for (const cell of cells) assert.ok(Math.min(cell.w, cell.h) >= 44, cell.label);
+          for (const cell of cells) assert.ok(cell.h === 36 && cell.w >= 44, cell.label);
           places.add(cells.map((cell) => [cell.x, cell.y, cell.w, cell.h].join()).join(' '));
         } finally {
           world.teardown();
         }
       }
       assert.equal(places.size, 1, `one grid at ${width} px`);
+    }
+  });
+
+  it('holds a key’s name, cap and line inside it, the line clear of the other two', async () => {
+    for (const faction of NAVIES) {
+      const world = await squad([11], WIDE, undefined, faction);
+      try {
+        const chart = world.chart as unknown as {
+          barButtons: Array<{ y: number; h: number; tab?: boolean; label: string }>;
+          barTexts: Text[];
+          barPriceTexts: Text[];
+          barCapTexts: Text[];
+        };
+        let lines = 0;
+        chart.barButtons.forEach((key, i) => {
+          if (key.tab === true || !chart.barPriceTexts[i]!.visible) return;
+          lines += 1;
+          const [name, line] = [emBox(chart.barTexts[i]!), emBox(chart.barPriceTexts[i]!)];
+          const at = `${faction}, ${key.label}`;
+          assert.ok(name.top >= key.y + 2 && line.foot <= key.y + key.h - 2, `${at}: inside`);
+          assert.ok(line.top >= name.foot - ROUNDING, `${at}: the line on the name`);
+          // The cap's well is 16 units, about its letter's middle.
+          const cap = chart.barCapTexts[i]!;
+          const foot = cap.y + cap.height / 2 + 8;
+          if (cap.visible) assert.ok(line.top >= foot - ROUNDING, `${at}: the line on the cap`);
+        });
+        assert.ok(lines > 6, `the premise: ${lines} keys say a line`);
+      } finally {
+        world.teardown();
+      }
     }
   });
 
@@ -2667,38 +2821,41 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     assert.deepEqual([...new Set(over)], []);
   });
 
-  it('names its page at the title’s right, and on the squad page what the orders go to', async () => {
-    const twin: OwnUnit = { ...cannedSnapshot().units.find((u) => u.id === 11)!, id: 61 };
-    for (const [ids, words] of [
-      [[11], 'SQUAD · CORVETTE'],
-      [[11, 61], 'SQUAD · 2 CORVETTE'],
-      [[11, 12, 13], 'SQUAD · 3 HULLS'],
-    ] as const) {
-      const world = await squad([...ids], NARROW, undefined, Faction.Pelagia, [twin]);
+  it('names its page by the tab that is lit, and by nothing else', async () => {
+    // docs/ui-ux.md §2: its title and the line that named the page went when the
+    // tabs took their place, and what the orders go to is the selection card's.
+    for (const width of [NARROW, WIDE]) {
+      const world = await squad([11], width);
       try {
         const chart = chartOf(world);
-        const { commandPage: page } = chart;
-        assert.equal(page.text, words);
-        const slot = chart.consoleBlocks().commands;
-        const title = chart.blockTitles.find((text) => text.visible && text.text === 'COMMANDS')!;
-        assert.ok(page.x + page.width <= slot.x + slot.w - chart.kit.titleAt.x + 0.5);
-        assert.ok(page.x >= title.x + title.width + 8, 'clear of the title');
+        const lit = (): string[] =>
+          chart.barButtons.filter((cell) => cell.tab && cell.active).map((cell) => cell.label);
+        const head = (): string[] => {
+          const { y, commands: card } = chart.consoleBlocks();
+          const found: string[] = [];
+          const walk = (node: Container): void => {
+            if (!node.visible) return;
+            if (node instanceof Text && node.text !== '') {
+              const inside = node.x >= card.x && node.x + node.width <= card.x + card.w;
+              if (inside && node.y >= y && node.y + node.height <= y + 38) found.push(node.text);
+            }
+            for (const child of node.children) walk(child as Container);
+          };
+          walk(world.app.stage as unknown as Container);
+          return found;
+        };
+        assert.deepEqual(lit(), ['SQUAD']);
+        assert.deepEqual(head(), ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD'], 'the tabs alone');
+        chart.activeTab = 'build';
+        world.frame(1);
+        assert.deepEqual(lit(), ['BUILD']);
+        chart.activeTab = 'units';
+        chart.activePage = StructureKind.Foundry;
+        world.frame(1);
+        assert.deepEqual(lit(), ['FOUNDRY']);
       } finally {
         world.teardown();
       }
-    }
-    const world = await squad([], NARROW);
-    try {
-      const chart = chartOf(world);
-      chart.activeTab = 'build';
-      world.frame(1);
-      assert.equal(chart.commandPage.text, 'BUILD');
-      chart.activeTab = 'units';
-      chart.activePage = StructureKind.Foundry;
-      world.frame(1);
-      assert.equal(chart.commandPage.text, 'FOUNDRY');
-    } finally {
-      world.teardown();
     }
   });
 
@@ -2765,18 +2922,18 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
   /** The words standing in row `row`, left to right along its upper line, then its lower. */
   const rowWords = (world: Booted, row: number): string[] => {
     const { y, production: slot } = chartOf(world).consoleBlocks();
-    const top = y + 38 + row * 46;
+    const top = y + 38 + row * 38;
     const edge = slot!.w >= 580 ? slot!.x + 382 : slot!.x + slot!.w;
     const mid = (text: Text) => text.y + text.height / 2;
     return visible(world)
-      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 44)
-      .sort((a, b) => Number(mid(a) > top + 22) - Number(mid(b) > top + 22) || a.x - b.x)
+      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 36)
+      .sort((a, b) => Number(mid(a) > top + 18) - Number(mid(b) > top + 18) || a.x - b.x)
       .map((text) => text.text.trim());
   };
   const column = (world: Booted): Record<string, string> => {
     const slot = chartOf(world).consoleBlocks().production!;
     const all = visible(world)
-      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 40)
+      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 32)
       .sort((a, b) => a.y - b.y)
       .map((text) => text.text);
     return Object.fromEntries(
@@ -2955,7 +3112,7 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
     try {
       const chart = chartOf(world);
       const row = chart.yardButtons.find((each) => each.label === 'FOUNDRY')!;
-      assert.ok(Math.min(row.w, row.h) >= 44);
+      assert.ok(row.h === 36 && row.w >= 44);
       assert.match(row.hover!, /^FOUNDRY: press to select it and open its page/);
       assert.ok(chart.pressBarButton(row.x + row.w / 2, row.y + row.h / 2));
       assert.deepEqual([...chart.selected], [2]);
@@ -3041,6 +3198,71 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       assert.ok(rowWords(middle, 0).includes('building'), 'and still reads in words');
     } finally {
       middle.teardown();
+    }
+  });
+
+  it('stands a line’s time clear of the queue under it, and both inside the row', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, H], queueProgress: 0.5 }),
+      yard(2, StructureKind.Foundry, { queue: [C, C, S, UnitKind.Cruiser], queueProgress: 0.3 }),
+    ];
+    for (const width of [CODES, WORDS, COLUMN]) {
+      for (const faction of NAVIES) {
+        const world = await production(yards, width, {}, faction);
+        try {
+          const chart = chartOf(world);
+          // The capsules, by the box each is filled in.
+          const wells = chart.hudGraphics.context.instructions
+            .filter((instruction) => instruction.action === 'fill')
+            .flatMap(
+              (instruction) =>
+                (instruction.data as { path?: GraphicsPath }).path?.instructions ?? []
+            )
+            .filter((step) => (step.action as string) === 'roundRect')
+            .map((step) => step.data as number[])
+            .filter(([, , , h]) => h === 16);
+          chart.yardButtons.forEach((row) => {
+            const inRow = ([, y]: number[]): boolean => y! > row.y && y! < row.y + row.h;
+            const time = visible(world).find(
+              (text) => /^[\d:]+s?$/.test(text.text) && inRow([0, text.y + text.height / 2])
+            )!;
+            const at = `${faction} at ${width}, ${row.label}`;
+            const { top, foot } = emBox(time);
+            assert.ok(top >= row.y + 1, `${at}: the time over the row`);
+            const queue = wells.filter((box) => inRow(box) && box[0]! >= row.x);
+            assert.ok(queue.length > 0, `${at}: the premise, something waits`);
+            for (const [, y, , h] of queue) {
+              assert.ok(foot <= y! + ROUNDING, `${at}: the time on a capsule`);
+              assert.ok(y! + h! <= row.y + row.h - 1, `${at}: a capsule under the row`);
+            }
+          });
+        } finally {
+          world.teardown();
+        }
+      }
+    }
+  });
+
+  it('stands the column’s eight lines apart, between the rule and the rim', async () => {
+    const yards = [yard(1, StructureKind.Bastion, { queue: [H, H] })];
+    for (const faction of NAVIES) {
+      const world = await production(yards, COLUMN, {}, faction);
+      try {
+        const { y, h, production: slot } = chartOf(world).consoleBlocks();
+        const { kit } = world.chart as unknown as { kit: { inset: number; headH: number } };
+        const lines = visible(world)
+          .filter((text) => text.x >= slot!.x + 398 && text.y > y + 32)
+          .map(emBox)
+          .sort((a, b) => a.top - b.top);
+        assert.equal(lines.length, 8, 'the premise: four labels, each over its value');
+        assert.ok(lines[0]!.top > y + kit.headH, `${faction}: BERTHS on the rule`);
+        lines.slice(1).forEach((line, i) => {
+          assert.ok(line.top >= lines[i]!.foot - ROUNDING, `${faction}: line ${i + 1} on the last`);
+        });
+        assert.ok(lines[7]!.foot <= y + h - kit.inset, `${faction}: RALLY's value on the rim`);
+      } finally {
+        world.teardown();
+      }
     }
   });
 

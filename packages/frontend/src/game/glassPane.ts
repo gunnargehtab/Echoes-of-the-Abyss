@@ -33,13 +33,6 @@ export interface ShapeOpts {
   /** A capsule: every corner half the pane's short side, and no chamfer. */
   round?: boolean;
   /**
-   * The tallest line of type the pane must hold, px at 100 %. The band narrows
-   * until the field has room for it, so no text stands on the bent band
-   * (§12.5 rule 3). The tab row passes it, but at 44 px it binds no navy's
-   * band: it guards a capsule shorter than its type and two bands.
-   */
-  type?: number;
-  /**
    * The scope's disc: its band `SCOPE_RIM.band` px wider than the navy's and
    * its bend `SCOPE_RIM.bend` times as hard (docs/ui-ux.md §5).
    */
@@ -74,7 +67,6 @@ export function shapeFor(
     : (spec.chamfer.map((c) => Math.min(c * scale, short / 2)) as unknown as Corners);
   let band = (opts.small ? Math.round(spec.band * SMALL_BAND) : spec.band) * scale;
   if (opts.scope) band += SCOPE_RIM.band * scale;
-  if (opts.type !== undefined) band = Math.min(band, Math.max(2, (h - opts.type * scale) / 2));
   const bend = spec.bend * (opts.scope ? SCOPE_RIM.bend : 1) * scale;
   return { w, h, radius, chamfer, band, bend, mag: spec.mag };
 }
