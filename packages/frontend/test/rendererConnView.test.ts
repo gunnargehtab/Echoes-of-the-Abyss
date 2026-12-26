@@ -1466,8 +1466,7 @@ describe('renderer smoke test: the conn view', () => {
         );
       }
       // The world pass is the world layer and nothing else: the lit ground,
-      // the stone over a passage, and the skirt the world ends at, which is
-      // the open water behind it there and no draw of Low's (#2374).
+      // the stone over a passage, and the skirt the world ends at.
       const roofs = worldPass.filter((o) => kind(o).includes(':lit-roof-1'));
       assert.equal(roofs.length, 1, 'the canned ground has one roofed passage');
       // Low's roof, lit: the same draw, but blended, where High's is opaque
@@ -1478,6 +1477,7 @@ describe('renderer smoke test: the conn view', () => {
       assert.ok(lowKinds.has(lowRoof), 'Low’s roof, lit, the same but blended');
       const skirt = worldPass.filter((o) => o !== ground && !roofs.includes(o));
       assert.equal(skirt.length, 1, 'and the skirt');
+      // It is the open water behind it there, and no draw of Low's (#2374).
       assert.equal(((skirt[0] as Mesh).material as Material).name, 'open-water');
 
       // Low again is the frame it was: the same pass, the same draws.

@@ -12,7 +12,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { NAVY, open } from '../issue-2258/match.mjs';
-import { hullsOf, standIns, yardsOf } from './staged.mjs';
+import { hullsOf, hush, standIns, yardsOf } from './staged.mjs';
 
 const [navy, OUT, ...views] = process.argv.slice(2);
 if (!views.length || !NAVY[navy])
@@ -49,35 +49,7 @@ const take = async (state) => {
 await take('rest');
 
 if (views.some((view) => !yards[view.split(':')[0]])) {
-  // Every hull is ordered silent by the player's own key. The chart the HUD reads knows each by its id, and
-  // a match that is not live yet drops the key, so it is pressed until the server has them so.
-  await match.showHud(true);
-  await page.evaluate(async () => {
-    const { EchoRenderer } = await import('/src/game/EchoRenderer.ts');
-    const { applySnapshot } = EchoRenderer.prototype;
-    EchoRenderer.prototype.applySnapshot = function (snapshot) {
-      window.hudChart = this;
-      return applySnapshot.call(this, snapshot);
-    };
-  });
-  await page.waitForFunction(() => window.hudChart !== undefined);
-  let hushed = false;
-  for (let i = 0; i < 8 && !hushed; i++) {
-    await page.evaluate(() => {
-      const { selected, units } = window.hudChart;
-      selected.clear();
-      for (const { id } of units) selected.add(id);
-      window.hudChart.onSelectionChanged();
-    });
-    await page.keyboard.press('Space');
-    hushed = await page
-      .waitForFunction(() => window.hudChart.units.every((unit) => unit.silentRunning), null, {
-        timeout: 12000,
-      })
-      .then(Boolean, () => false);
-  }
-  if (!hushed) throw new Error('the order to go silent never took');
-  await page.waitForTimeout(6000);
+  await hush(match);
   await take('silent');
 }
 await match.close();

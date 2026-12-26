@@ -1,6 +1,6 @@
 /**
- * What #2333's two drivers share: where staging.patch stands a navy, and models handed to the page in
- * place of the committed ones.
+ * What #2333's drivers share: where staging.patch stands a navy, models handed to the page in place of the
+ * committed ones, and the order to go silent.
  *
  * `MODELS=<revision>` serves the navy's models as they were at that revision. `GLASS=0.9` serves them with
  * the glass of every lamp at that roughness, a trial: nothing is baked. Give both and the old ones are
@@ -90,4 +90,38 @@ export async function hullsOf(page) {
       own.set(unit.name, unit);
   if (own.size !== 20) throw new Error(`${own.size} hulls, not 20: is STAGE=roster set?`);
   return own;
+}
+
+/**
+ * Every hull is ordered silent by the player's own key. The chart the HUD reads knows each by its id, and a
+ * match that is not live yet drops the key, so it is pressed until the server has them so.
+ */
+export async function hush({ page, showHud }) {
+  await showHud(true);
+  await page.evaluate(async () => {
+    const { EchoRenderer } = await import('/src/game/EchoRenderer.ts');
+    const { applySnapshot } = EchoRenderer.prototype;
+    EchoRenderer.prototype.applySnapshot = function (snapshot) {
+      window.hudChart = this;
+      return applySnapshot.call(this, snapshot);
+    };
+  });
+  await page.waitForFunction(() => window.hudChart !== undefined);
+  let hushed = false;
+  for (let i = 0; i < 8 && !hushed; i++) {
+    await page.evaluate(() => {
+      const { selected, units } = window.hudChart;
+      selected.clear();
+      for (const { id } of units) selected.add(id);
+      window.hudChart.onSelectionChanged();
+    });
+    await page.keyboard.press('Space');
+    hushed = await page
+      .waitForFunction(() => window.hudChart.units.every((unit) => unit.silentRunning), null, {
+        timeout: 12000,
+      })
+      .then(Boolean, () => false);
+  }
+  if (!hushed) throw new Error('the order to go silent never took');
+  await page.waitForTimeout(6000);
 }
