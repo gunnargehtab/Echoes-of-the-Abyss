@@ -634,6 +634,7 @@ export type DerivedWorldState =
   // Caches and broadphases, rebuilt every tick from hashed state.
   | 'unitGrid'
   | 'structureGrid'
+  | 'workLevels'
   | 'fuseGrid'
   | 'separationBuffer'
   | 'fuseBuffer'

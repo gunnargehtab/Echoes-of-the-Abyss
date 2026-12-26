@@ -20,6 +20,7 @@ import {
   structureStatsFor,
   unitRadiusM,
 } from '@echoes/shared';
+import { KELP_LABYRINTH } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -790,6 +791,47 @@ describe('separation', () => {
         `${work.separationCells} cell probes, ${work.acquisitionPairs} acquisition candidates, ` +
         `worst tick ${match.worstStepMsCost.toFixed(3)} ms (${perTick.toFixed(3)} ms/tick mean)`
     );
+  });
+
+  it('stays inside it where a work holds hulls in depth, with the whole crowd diving', () => {
+    // On the Kelp Labyrinth the depth system asks what is over and under a hull
+    // that changes depth (docs/systems-depth.md §2, #2370). Asked every tick, the
+    // crowd probed 6,798 cells; asked on the tick a hull meets a work's own foot
+    // or roof, 4,408.
+    const HULLS = 200;
+    const match = new Match(KELP_LABYRINTH, { fauna: false, seed: 8 });
+    for (let slot = 0; slot < 4; slot++) match.addPlayer(slot, slot as Faction);
+    for (let i = 0; i < 24; i++) {
+      spawnStructure(match.world, {
+        kind: StructureKind.SentinelTurret,
+        slot: i % 4,
+        faction: (i % 4) as Faction,
+        x: 3500 + (i % 6) * 200,
+        y: 3500 + Math.floor(i / 6) * 250,
+        prebuilt: true,
+      });
+    }
+    const crowd = Array.from({ length: HULLS }, (_, i) => {
+      const eid = spawnUnit(match.world, {
+        kind: (i % 5) as UnitKind,
+        slot: i % 4,
+        faction: (i % 4) as Faction,
+        x: 3600 + ((i * 37) % 800),
+        y: 3600 + ((i * 53) % 800),
+      });
+      // Turrets among them, and this counts a crowd rather than a fight.
+      Health.max[eid] = Health.hp[eid] = 1e7;
+      return eid;
+    });
+    for (let i = 0; i < 420; i++) {
+      if (i % 200 === 0) {
+        for (const [k, eid] of crowd.entries()) match.orderDepth(k % 4, eid, i % 400 ? 500 : 2300);
+      }
+      match.update(STEP_MS);
+    }
+    const { separationPairs, separationCells } = match.worstStepWork;
+    assert.ok(separationPairs <= 8_000, `${separationPairs} pair tests in the worst tick`);
+    assert.ok(separationCells <= 6_000, `${separationCells} cells probed in the worst tick`);
   });
 
   it('does not raise the acquisition worst case by giving ordered guns point defence', () => {

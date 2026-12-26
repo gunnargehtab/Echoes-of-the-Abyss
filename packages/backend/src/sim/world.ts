@@ -430,6 +430,13 @@ export interface SimWorld extends IWorld {
    */
   structureGrid: SpatialHash;
   /**
+   * The levels those structures block between, each once, as pairs of the depth a
+   * work stands at and the height it is drawn: filled beside `structureGrid`, on
+   * volumetric ground alone. The depth system asks it first, so a climb or a dive
+   * that meets no work's foot or roof costs no query (`holdOffWorks`).
+   */
+  workLevels: number[];
+  /**
    * Broadphase for torpedo fuses, rebuilt each tick a torpedo is in the water.
    *
    * A third grid rather than a reuse of either of the others, for the reason
@@ -640,6 +647,7 @@ export function createSimWorld(
   world.separationBuffer = [];
   world.stepWork = newStepWork();
   world.structureGrid = new SpatialHash(SEPARATION.CELL_M);
+  world.workLevels = [];
   world.fuseGrid = new SpatialHash(SEPARATION.CELL_M);
   world.fuseBuffer = [];
   world.orderQueues = new Map();

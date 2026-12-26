@@ -609,7 +609,7 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.equal(SilentRunning.active[eid], 1, 'a climb is silent');
   });
 
-  // The pair below was found by the review of #2370: an order point kept over a
+  // The three below were found by the review of #2370: an order point kept over a
   // work the hull could never get under, so its move, and every leg queued
   // behind it, waited for good. #1214's fault, by another way in.
   it('ends a move at a work’s edge when the ground stops its dive beside the foot', () => {
@@ -628,6 +628,32 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     advance(match, 40);
     const gap = Math.hypot(Position.x[diver]! - x, Position.y[diver]! - y);
     assert.ok(gap > 700, `the queued leg never began: ${gap.toFixed(0)} m from the Bastion`);
+  });
+
+  it('and where the work overhangs deep water from the shelf the hull is on', () => {
+    // The order's point lies over deep water and ends clear of the foot. The hull
+    // never gets there: its own shelf stops the dive beside the work.
+    const match = labyrinth(2376);
+    const { terrain } = match.world;
+    const [x, y] = [2060, 800];
+    spawnStructure(match.world, {
+      kind: StructureKind.Refinery,
+      slot: 0,
+      faction: Faction.Pelagia,
+      x,
+      y,
+      prebuilt: true,
+    });
+    const diver = corvette(match, 1500, 700, STANDS_AT_M);
+    assert.equal(terrain.floorAt(1500, 700), 700, 'the premise: the hull is over a shelf');
+    assert.ok(terrain.floorAt(x, y) > 1500, 'the premise: the work’s centre is not');
+    match.orderMove(0, diver, x, y, false, terrain.floorAt(x, y));
+    advance(match, 0.25);
+    match.offsetDepth(0, diver, 150);
+    match.orderMove(0, diver, 2700, 500, true, STANDS_AT_M);
+    advance(match, 90);
+    const gap = Math.hypot(Position.x[diver]! - 2700, Position.y[diver]! - 500);
+    assert.ok(gap < 60, `the queued leg never began: ${gap.toFixed(0)} m from its end`);
   });
 
   it('and on the crater, where a Bastion stands on the bowl’s own floor', () => {

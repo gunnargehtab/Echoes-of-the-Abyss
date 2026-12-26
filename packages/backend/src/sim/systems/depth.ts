@@ -349,8 +349,8 @@ function followTheFloor(world: SimWorld, eid: number): void {
  * It lifts and never dives. Ascent is the slow, silent direction, so terrain
  * lifting a hull spends its time and nothing else; a descent is loud and, past
  * a hull's Pressure Rating, fatal — so the ground must never be able to spend
- * that on the player's behalf. A roofed passage is therefore enterable only by
- * someone who chose to dive into it.
+ * that on the player's behalf. A passage roofed below the depth a hull holds is
+ * therefore enterable only by someone who chose to dive into it.
  */
 function holdAgainstGround(world: SimWorld, eid: number, dt: number, wasAtM: number): void {
   if (world.volumetric) holdOffWorks(world, eid, wasAtM);
@@ -415,13 +415,14 @@ const OFF_WORK_M = 0.01;
  * is what separation eases a hull by in a tick.
  *
  * Read off the grid separation built last tick, so a work raised since is met a
- * tick late, as every other correction meets it.
+ * tick late, as every other correction meets it. Asked only on the tick a hull
+ * meets the foot or the roof of some work on the map: a crowd changing depth
+ * would otherwise walk the grid whole every tick, on the 60 Hz step's budget.
  */
 function holdOffWorks(world: SimWorld, eid: number, wasAtM: number): void {
-  const depthM = Position.depth[eid]!;
-  if (depthM === wasAtM) return;
-  const grid = world.structureGrid;
   const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  if (!meetsWorkLevel(world.workLevels, ra, wasAtM, Position.depth[eid]!)) return;
+  const grid = world.structureGrid;
   const probed = grid.cellsVisited;
   const near = grid.queryRadius(
     Position.x[eid]!,
@@ -439,12 +440,24 @@ function holdOffWorks(world: SimWorld, eid: number, wasAtM: number): void {
     const withinM = ra + stats.radiusM - SEPARATION.EASE_OUT_MPS * world.dt;
     world.stepWork.separationPairs++;
     if (dx * dx + dy * dy >= withinM * withinM) continue;
-    const foot = footLineM(ra, s);
-    const roof = roofLineM(ra, s, stats.heightM);
+    const foot = footLineM(ra, Position.depth[s]!);
+    const roof = roofLineM(ra, Position.depth[s]!, stats.heightM);
     if (wasAtM >= foot && Position.depth[eid]! < foot) Position.depth[eid] = foot + OFF_WORK_M;
     else if (wasAtM <= roof && Position.depth[eid]! > roof) Position.depth[eid] = roof - OFF_WORK_M;
     else continue;
     // Pressed against it is not diving, as against the seabed (below).
     if (Position.depth[eid]! <= wasAtM + OFF_WORK_M) DepthOrder.descending[eid] = 0;
   }
+}
+
+/** Whether going from `wasAtM` to `depthM` meets the foot or the roof of a work at any of `levels`. */
+function meetsWorkLevel(levels: number[], ra: number, wasAtM: number, depthM: number): boolean {
+  if (depthM === wasAtM) return false;
+  for (let i = 0; i < levels.length; i += 2) {
+    const foot = footLineM(ra, levels[i]!);
+    if (wasAtM >= foot && depthM < foot) return true;
+    const roof = roofLineM(ra, levels[i]!, levels[i + 1]!);
+    if (wasAtM <= roof && depthM > roof) return true;
+  }
+  return false;
 }

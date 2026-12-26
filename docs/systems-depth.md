@@ -68,7 +68,7 @@ It does not stop for long. **Terrain may raise a hull. It may never lower one.**
 
 The asymmetry is the one stated just above, applied to terrain. Ascent is slow and silent, so terrain lifting a hull spends the player's time and nothing else. Descent is fast and deafening, and below a hull's Pressure Rating it is fatal — so terrain that could push a hull *down* would be spending a commitment the player never made, and could feed a hull into crush attrition it never ordered. Nothing in this game should be able to do that on your behalf.
 
-The consequence is that a roofed passage is enterable only by a deliberate dive. A tunnel is not a shortcut you fall into; it is a route you have to read the map to find, and pay the loud descent to use. That is the right price for a path nobody can watch you take. Every shipped map keeps this. The development-only crater lifts it, by the owner's choice on #1754: there a route may dive a hull under a roof on its own, as loud as an ordered dive and never below the hull's rating ([free-water-slice.md](free-water-slice.md) §9). Terrain itself still never lowers a hull, there or anywhere.
+The consequence is that a passage roofed below the depth a hull holds is enterable only by a deliberate dive. Such a tunnel is not a shortcut you fall into; it is a route you have to read the map to find, and pay the loud descent to use. That is the right price for a path nobody can watch you take. Every shipped map keeps this. A roof over the depth a hull holds asks nothing of it: the Ventfront's tunnels and the Kelp Labyrinth's arches are roofed at 520 m, and a hull at the 600 m it works at passes under either on a plain order. The development-only crater lifts it, by the owner's choice on #1754: there a route may dive a hull under a roof on its own, as loud as an ordered dive and never below the hull's rating ([free-water-slice.md](free-water-slice.md) §9). Terrain itself still never lowers a hull, there or anywhere.
 
 A roof holds a climb the way the seabed holds a dive. A hull rising under one stops at the ceiling, its depth order kept, and rises the rest of the way once it is out from under the roof: a tunnel is left by one of its ends, never through its roof. A hull already inside rock, because a span closed over it, is not pushed down into the water below, since terrain never lowers a hull; it is let out sideways, as any hull inside ground is (#1334). Rock that closes over a hull keeps its floor below the Lid, at 200 m, so the lift it starts ends in clean water rather than in the sour boundary (#1271).
 
@@ -114,11 +114,12 @@ shelf ends on the shelf, beside a work's foot and never under it.
 
 **Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without
 an order, and a silent hull keeps its silence. Lifting that limit as well was tried and
-declined. Sailed from nine starts on the ring to the corridor behind the outer wall, a route
-free to climb takes a Corvette and a Cruiser over it and dives them behind, at a descent's
-SIG 72 ([systems-echo.md](systems-echo.md)). The Corvette gains nothing by it and the Cruiser
-10 s of 49, and all 18 of them, sent running silent, arrived with the silence broken. The way
-over a wall is the player's own depth order.
+declined. A route free to climb takes a hull over the outer wall where that is quicker, and
+dives it behind, at a descent's SIG 72 ([systems-echo.md](systems-echo.md)). Sailed from nine
+starts on the ring to the corridor behind the wall, the median hull sent loud takes 25 s
+either way in a Corvette, and 39 s for 49 in a Cruiser. Sent running silent they gain more,
+28 s for 47 and 44 s for 94, and all 18 arrived with the silence broken: the route had spent
+what the player was saving. The way over a wall is the player's own depth order.
 
 The development-only crater of the [free-water slice](free-water-slice.md) lifts all
 three limits, by the owner's choice on #1754 (its §9), and with them the rule above that
@@ -275,7 +276,7 @@ what exists or assumes what does not. Constants live in `DEPTH` in
 | Pelagia Deepbloom terraforming (§3) | Not modelled | Requires terrain that can change band. The per-region floor is the substrate for it; what is missing is the ability to write to it mid-match |
 | Commander abilities, e.g. Seeding (§4) | Not modelled | The commander-ability layer exists — `MissionCommanderAbility`, built for Marr's Convocation — but carries a speed term and a Silent Running immunity, not a PR grant or a band change, so Seeding's +1 PR zone has nothing to stand on |
 | Map floor (§1) | **Implemented** | Per-region, authored in the map. `DEPTH.MAX_M` is the ruleset's ceiling on what may be *ordered* — `Match.applyDepth` refuses a deeper order — and the default fill for ground a map does not paint; a map may author a floor below it, and that is water no hull holds, which the Ninth's channel at 4,100 m is (#421; [world-map.md](world-map.md) §3; [mission-attendance.md](mission-attendance.md) §11) |
-| Map ceiling (§1) | **Implemented** | Per-region, 0 on open water. Two maps author roofed passages: the Ventfront flanking tunnels and the Kelp Labyrinth's wall runs |
+| Map ceiling (§1) | **Implemented** | Per-region, 0 on open water. Two skirmish maps author roofed passages: the Ventfront's flanking tunnels, and the Kelp Labyrinth's wall runs and pocket arches |
 | Ground you do not fit through (§2) | **Implemented** | `movementSystem` routes around it: a hull whose straight course crosses ground that will not admit it at its depth searches the terrain grid (`pathfinding.ts`, A* over cells with `Terrain.admitsCell` as the one question) and follows the waypoints; each step is still resolved against the water column and slides along ground it grazes. A route is re-read on the Echo beat, when the ground changes, and when the hull's depth moves enough to change what admits it. An order the ground seals off is walked to the reachable cell nearest it |
 | Thermocline (§1) | **Implemented** | Depth-dependent multiplier on detection, applied to contacts, Echo Marks and fauna hearing alike. `THERMOCLINE` in shared constants; the layer sits at 1,200 m and is not terrain, because it depends on both ends of a listening pair rather than on any cell |
 | Terrain raises, never lowers (§2) | **Implemented** | `depthSystem` holds a hull no deeper than the ground allows, at the ascent rate, without touching its depth order. Fauna get the horizontal refusal only — they carry no depth order, so nothing would lift them again |

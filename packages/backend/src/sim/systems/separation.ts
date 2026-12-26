@@ -223,6 +223,7 @@ function ownCraftOf(world: SimWorld, a: number, b: number): number {
 function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void {
   const terrain = world.terrain;
   const structures = blockers(world);
+  world.workLevels.length = 0;
   if (structures.length === 0) return;
 
   // Every hull against every structure was fine at one Bastion and a Foundry,
@@ -239,6 +240,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
   for (let j = 0; j < structures.length; j++) {
     const s = structures[j]!;
     grid.insert(s, Position.x[s]!, Position.y[s]!);
+    if (volumetric) noteLevel(world.workLevels, s);
   }
   const buffer = world.separationBuffer;
 
@@ -380,6 +382,16 @@ function endIfWedged(world: SimWorld, eid: number): void {
   }
 }
 
+/** Add the level a work stands at and the height it is drawn to `levels`, once each. */
+function noteLevel(levels: number[], s: number): void {
+  const standsM = Position.depth[s]!;
+  const { heightM } = structureStatsFor(Structure.kind[s] as StructureKind);
+  for (let i = 0; i < levels.length; i += 2) {
+    if (levels[i] === standsM && levels[i + 1] === heightM) return;
+  }
+  levels.push(standsM, heightM);
+}
+
 /**
  * On volumetric ground, a hull whose depth order ends clear of the structure is
  * on its way over or under it: the climb or dive that will clear it is under
@@ -387,17 +399,21 @@ function endIfWedged(world: SimWorld, eid: number): void {
  * to the edge for good (docs/free-water-slice.md §9). Until it clears, it is
  * put out like any hull.
  *
- * Read where the ground lets the order end, at the order's own point, and not at
- * the depth that was asked for: over a 700 m shelf a dive to 820 m ends on the
- * shelf, beside the work's foot and never under it, and a point kept there held
- * the hull and every leg queued behind it for good (#2370).
+ * Read where the ground lets the order end, and not at the depth that was asked
+ * for: over a 700 m shelf a dive to 820 m ends on the shelf, beside the work's
+ * foot and never under it. At the hull as well as at the order's own point,
+ * since a work can overhang deep water from the shelf beside it. A point kept on
+ * either's word alone held the hull and every leg queued behind it for good
+ * (#2370).
  */
 function boundClear(world: SimWorld, a: number, ra: number, s: number, heightM: number): boolean {
   if (!world.volumetric || DepthOrder.active[a] !== 1) return false;
-  const [x, y] = MoveOrder.active[a]
-    ? [MoveOrder.x[a]!, MoveOrder.y[a]!]
-    : [Position.x[a]!, Position.y[a]!];
-  return sideOfWork(orderEndsM(world.terrain, a, x, y), ra, s, heightM) !== 0;
+  const { terrain } = world;
+  const hereM = orderEndsM(terrain, a, Position.x[a]!, Position.y[a]!);
+  if (sideOfWork(hereM, ra, s, heightM) === 0) return false;
+  if (!MoveOrder.active[a]) return true;
+  const thereM = orderEndsM(terrain, a, MoveOrder.x[a]!, MoveOrder.y[a]!);
+  return sideOfWork(thereM, ra, s, heightM) !== 0;
 }
 
 /** The side of the work the hull's depth order ends on, or `side`, the one it is on, for none. */
@@ -432,18 +448,19 @@ function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
  * below one only where its footprint overhangs a pit. Depth is positive downward.
  */
 export function sideOfWork(depthM: number, ra: number, s: number, heightM: number): -1 | 0 | 1 {
-  if (depthM <= roofLineM(ra, s, heightM)) return -1;
-  return depthM >= footLineM(ra, s) ? 1 : 0;
+  const standsM = Position.depth[s]!;
+  if (depthM <= roofLineM(ra, standsM, heightM)) return -1;
+  return depthM >= footLineM(ra, standsM) ? 1 : 0;
 }
 
-/** The deepest a hull of radius `ra` is drawn clear over structure `s`'s roof. */
-export function roofLineM(ra: number, s: number, heightM: number): number {
-  return Position.depth[s]! - (ra + heightM) / DEPTH_VISUAL_M_PER_M;
+/** The deepest a hull of radius `ra` is drawn clear over the roof of a work standing at `standsM`. */
+export function roofLineM(ra: number, standsM: number, heightM: number): number {
+  return standsM - (ra + heightM) / DEPTH_VISUAL_M_PER_M;
 }
 
-/** The shallowest a hull of radius `ra` is drawn clear under structure `s`'s foot. */
-export function footLineM(ra: number, s: number): number {
-  return Position.depth[s]! + ra / DEPTH_VISUAL_M_PER_M;
+/** The shallowest a hull of radius `ra` is drawn clear under the foot of a work standing at `standsM`. */
+export function footLineM(ra: number, standsM: number): number {
+  return standsM + ra / DEPTH_VISUAL_M_PER_M;
 }
 
 /** Reused across hulls and ticks: `nearestEdge` writes here rather than allocating. */
@@ -462,13 +479,14 @@ const edge = { x: 0, y: 0 };
  * depth: it is a column, whatever height the art draws it at
  * (docs/asset-prompts-3d.md, "A Bastion is low as well as wide", is the view's
  * scale, not a sim number). So there a point in the water over a structure is
- * not reachable. Only volumetric ground reads the structure's `heightM`: a hull
- * clear of it never reaches this, and one ordered to a depth clear of it keeps
- * its point (`boundClear`). `movementSystem` ends a move only within `ARRIVAL_EPSILON_M` of
- * the point in plan: left alone, the hull steered in and was pushed out every
- * tick, the move never cleared, and `busy()` in `orderQueue.ts` held every leg
- * queued behind it. The depth order is not touched; the hull goes on to it
- * from the edge.
+ * not reachable. Only volumetric ground reads the structure's `heightM`: there a
+ * hull whose order ends clear of the work, as deep as the ground lets it end,
+ * keeps its point (`boundClear`), and any other comes here, one drawn clear and
+ * being eased out beside the work among them. `movementSystem` ends a move only
+ * within `ARRIVAL_EPSILON_M` of the point in plan: left alone, the hull steered in
+ * and was pushed out every tick, the move never cleared, and `busy()` in
+ * `orderQueue.ts` held every leg queued behind it. The depth order is not touched;
+ * the hull goes on to it from the edge.
  *
  * The edge *nearest the point*, not the one the hull met first. Stopping at
  * first contact strands a hull on the wrong side of the building: the Fifth's

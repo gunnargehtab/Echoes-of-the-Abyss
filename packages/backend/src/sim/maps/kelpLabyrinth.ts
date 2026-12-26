@@ -138,9 +138,9 @@ function quarters(x: number, y: number, widthM: number, heightM: number): readon
  * Raised with no arch, the wall shut the pocket. Its last cell met the
  * corridor at one point, and both cells beside that point were wall. So the
  * wall is carried over the water here, on a 520 m roof like the Ventfront's
- * tunnels: under it a hull passes at the 600 m it works at, and so does the
- * AI, which orders no depth. The stone stands over the wall's own top, so the
- * Shelf goes round it as it goes over the wall. Each cell keeps its biome.
+ * tunnels: under it a hull passes at the 600 m it works at. The stone stands
+ * over the wall's own top, so the Shelf goes round it as it goes over the wall.
+ * Each cell keeps its biome.
  */
 const ARCH_ROOF_M = 520;
 const ARCH: readonly (readonly [x: number, y: number, biome: Biome, floorM: number])[] = [
