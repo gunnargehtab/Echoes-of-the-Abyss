@@ -1,0 +1,55 @@
+diff --git a/packages/frontend/src/game/PerspectiveView.ts b/packages/frontend/src/game/PerspectiveView.ts
+index 00802db38..84b110e00 100644
+--- a/packages/frontend/src/game/PerspectiveView.ts
++++ b/packages/frontend/src/game/PerspectiveView.ts
+@@ -67,6 +67,7 @@ import {
+   type Object3D,
+   type Texture,
+   type WebGLRenderTarget,
++  ShaderMaterial,
+ } from 'three';
+ import {
+   CAMERA_FEEL,
+@@ -4234,9 +4235,27 @@ export class PerspectiveView {
+     // the world ends at, and a wall that stays crisp while the seabed in
+     // front of it dissolves is the hard edge this whole change exists to
+     // remove. It falls away into the same water everything else does.
++    // MOCK-UP for #2374, never merged: `?wall=low` writes the light the grade and the curve bring back
++    // to Low's own (4, 10, 18), and `?wall=water` writes no light and an alpha the composite reads as
++    // open water (highFrame.ts), so the wall hides what is behind it and is not seen itself.
++    const wall = new URLSearchParams(location.search).get('wall');
+     const skirt = new Mesh(
+       skirtGeometry,
+-      new MeshBasicMaterial({ color: 0x040a12, side: DoubleSide, toneMapped: false })
++      this.high.on && wall === 'water'
++        ? new ShaderMaterial({
++            vertexShader:
++              'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
++            fragmentShader: 'void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, -0.001 ); }',
++            side: DoubleSide,
++          })
++        : new MeshBasicMaterial({
++            color:
++              this.high.on && wall === 'low'
++                ? new Color().setRGB(0.00917, 0.01314, 0.01789)
++                : 0x040a12,
++            side: DoubleSide,
++            toneMapped: false,
++          })
+     );
+     // The wall the lit world ends at belongs to its pass.
+     if (this.high.on) skirt.layers.set(WORLD_LAYER);
+diff --git a/packages/frontend/src/game/highFrame.ts b/packages/frontend/src/game/highFrame.ts
+index ec113045d..95413004c 100644
+--- a/packages/frontend/src/game/highFrame.ts
++++ b/packages/frontend/src/game/highFrame.ts
+@@ -130,7 +130,8 @@ const COMPOSITE_FRAGMENT = [
+   '  vec3 ground = at.xyz / at.w;',
+   '  vec3 ray = normalize( vFarPoint.xyz / vFarPoint.w - uEye );',
+   `  float openDepthM = uFocusDepthM - ray.y * ${glsl(BACKDROP_SPAN_M)};`,
+-  '  bool solid = depth < 1.0;',
++  // MOCK-UP for #2374, never merged: the wall under a map's edge says "open water" by an alpha under 0.
++  '  bool solid = depth < 1.0 && world.a >= 0.0;',
+   '  float depthM = solid ? echoesWaterDepthM( ground.y ) : openDepthM;',
+   // Its hue over ground is the biome's under the water the light comes from,
+   // which is the water along the ray: most of a reach in from where the ray
