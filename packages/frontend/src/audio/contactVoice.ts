@@ -386,10 +386,10 @@ const SWARM_SCATTER_FLOOR = 0.45;
  * `RETURN_LIFT` is **the one number here with no doc-side argument** — a half,
  * because a return is the unloaded half of the cycle, and §8 does not say by
  * how much. On the oscillator's own gain it stays clear of the unclassified
- * thump's peak, because a Tier-3 family that dipped under it on alternate
- * strikes would be handing the tier back every other event. The family's
- * `level` comes after that, and turns both strikes and the tone between them
- * down together, so it moves neither against the other.
+ * thump's peak, which keeps it a strike and not a wobble in the tone. It does
+ * not make it louder than a thump: the family's `level` comes after, and at the
+ * output both strikes peak under one (#2254). What says Tier 3 there is the
+ * mechanism and its pitch.
  */
 export const RECIPROCATING = { STROKES: 2, RETURN_LIFT: 0.5 } as const;
 
@@ -785,7 +785,11 @@ export class ContactVoice {
    * by two, and an arrival would come in 3 dB down. So a thump is charged as though it
    * still stood back. It is silent for three quarters of its period, and there is room.
    * A family's voice never stops, so there is not, and it is charged for half
-   * (`FORWARD_COST`, #2254). Either way a full bus stands 3 dB over the rule.
+   * (`FORWARD_COST`, #2254). Either way a full bus stands 3 dB over the rule, before
+   * a family's own `level`.
+   *
+   * That level is not charged for at all. Charged less for being turned down, a full
+   * bus would be turned back up by as much, and be as loud as it was.
    */
   get load(): number {
     const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
@@ -1075,8 +1079,7 @@ export class ContactVoice {
       const stroke = this.strokePhase;
       this.strokePhase = (stroke + 1) % RECIPROCATING.STROKES;
       // The stroke rings at the full drive-signature bump; the return lifts a
-      // share of it and is over in a knock. Both stay above the unclassified
-      // thump's own peak on this gain (`RECIPROCATING`).
+      // share of it and is over in a knock (`RECIPROCATING`).
       const lift = stroke === 0 ? 1 : RECIPROCATING.RETURN_LIFT;
       const shape = stroke === 0 ? ENVELOPE.BREATH : ENVELOPE.TICK;
       this.strike(at, this.oscBase * (1 + (DRIVE_LEVEL.BUMP - 1) * lift), shape);
