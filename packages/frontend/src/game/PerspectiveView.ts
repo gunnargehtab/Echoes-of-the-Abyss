@@ -2880,7 +2880,7 @@ export class PerspectiveView {
     const asked = this.pitch + dyPx * ORBIT_PITCH_PER_PX;
     // setPitch re-applies, so the yaw above rides along and the camera moves
     // once per event rather than twice.
-    this.setPitch(asked);
+    this.setPitch(asked, this.pitch);
     if (this.feel !== null) {
       this.takeParts(['yaw', 'pitch']);
       this.feel.goal.yaw = this.yaw;
@@ -3243,10 +3243,15 @@ export class PerspectiveView {
    *
    * By where the focus is drawn, since the hand moves what is drawn. By where
    * it was going, `Home` pressed mid-turn put the next pixel of the turn at
-   * level in one event (rule 5); `dragOrbit` sends the tilt there instead.
+   * level in one event (rule 5); `dragOrbit` sends the tilt there instead. For
+   * the same reason a tilt still on its way up to level as the focus lands is
+   * not put there by the hand: `drawnPitch` is as low as it may pull.
    */
-  private setPitch(radians: number): void {
-    const min = this.focusDepthM === null ? LEVEL_PITCH : (PITCH_MIN_DEG * Math.PI) / 180;
+  private setPitch(radians: number, drawnPitch = LEVEL_PITCH): void {
+    const min =
+      this.focusDepthM === null
+        ? Math.min(LEVEL_PITCH, drawnPitch)
+        : (PITCH_MIN_DEG * Math.PI) / 180;
     const max = (PITCH_MAX_DEG * Math.PI) / 180;
     this.pitch = Math.min(max, this.clearTilt(Math.max(min, radians)));
     this.applyCamera();
@@ -3387,6 +3392,8 @@ export class PerspectiveView {
     feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
     feel.goal.x = xM;
     feel.goal.z = yM;
+    // From the seabed it arrives level, though it was still on its way there.
+    if (feel.goal.depthM === null) feel.goal.pitch = Math.max(LEVEL_PITCH, feel.goal.pitch);
     this.clampGoal();
   }
 

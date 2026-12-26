@@ -890,6 +890,57 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     }
   });
 
+  it('leaves a tilt to its ease as the focus lands, under a pulling hand and a scope press', async () => {
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    /** Over the ground at (atM, atM), its focus `upM` off it. */
+    const raise = (atM: number, pitchDeg: number, upM: number) => {
+      const floorM = world.conn.seabedDepthAt(atM, atM);
+      const at = { xM: atM, yM: atM, distanceM: 260, yawDeg: 90, pitchDeg };
+      world.conn.aimFrame(at, floorM - upM);
+      run(100);
+    };
+    try {
+      world.conn.setReducedMotion(false);
+      // The right button still pulling the view up as `Home` lands the focus.
+      raise(2875, -45, 1600);
+      world.conn.home();
+      let most = 0;
+      for (let t = 0; t < 1200; t += 16) {
+        run(16);
+        const was = world.conn.frame.pitchDeg;
+        world.conn.orbitBy(3, -8);
+        most = Math.max(most, world.conn.frame.pitchDeg - was);
+      }
+      assert.ok(most < 1, `one pull upward turned the view ${most.toFixed(1)} degrees down`);
+      run(1600);
+      assert.ok(world.conn.frame.pitchDeg > 9.9, 'let go, it comes to level');
+      // A look up just before `Home` lands, then a press on the scope just after.
+      raise(2000, 30, 400);
+      world.conn.home();
+      run(480);
+      world.conn.orbitBy(0, -500);
+      assert.ok(world.conn.frame.pitchDeg < 0, 'the premise: it looks up');
+      run(128);
+      const caught = world.conn.frame.pitchDeg;
+      assert.ok(caught > 0 && caught < 9, `the premise: caught on its way, at ${caught}`);
+      world.conn.glideTo(2600, 2300);
+      run(1600);
+      const { pitchDeg } = world.conn.frame;
+      assert.ok(pitchDeg > 9.9, `it rests at ${pitchDeg.toFixed(1)} degrees on the seabed`);
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('stops looking up where the eye meets the ground, with its whole dolly', async () => {
     const world = await boot();
     try {

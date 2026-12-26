@@ -967,8 +967,8 @@ describe('the shell: the glass over the water', () => {
       const water = world.hosts.get('game-host');
       assert.notEqual(water, undefined, 'the premise: the water’s own element');
       const panel = {};
-      const press = (target: unknown, button = 2) =>
-        root.props.onMouseDownCapture({ target, button });
+      const press = (target: unknown, button = 2, buttons = button === 2 ? 2 : 1) =>
+        root.props.onMouseDownCapture({ target, button, buttons });
       const held = (): boolean => {
         let prevented = false;
         root.props.onContextMenu({ preventDefault: () => (prevented = true) });
@@ -982,6 +982,13 @@ describe('the shell: the glass over the water', () => {
       press(water);
       press(panel, 0);
       assert.equal(held(), false, 'a left press on a panel since');
+      // The left + right drag, whichever button lands first (§9).
+      press(water);
+      press(water, 0, 3);
+      assert.equal(held(), true, 'the right button first, then the left');
+      press(water, 0);
+      press(water, 2, 3);
+      assert.equal(held(), true, 'the left button first, then the right');
     } finally {
       await world.unmount();
     }

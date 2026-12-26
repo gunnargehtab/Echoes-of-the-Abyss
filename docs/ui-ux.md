@@ -762,11 +762,11 @@ attack-move, and `W` drops a pending build (#1335). The order goes to where the 
 the press's modifiers. What the click asked for is drawn where it asked (§12): the ring that
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
 
-The browser's own menu is held back for a right press that began on the water, wherever it
-ends, and for no other (#2370). A right drag turns the camera and can end over a panel, where
-Windows asks for that menu as the button comes up. Held back over the whole screen, it took
-with it copying a room code, an order or a log entry (§10) by the mouse; not held at all, it
-would open over the match.
+The browser's own menu is held back over the water and the strip, and for a right press that
+began on the water, wherever it ends (#2370). A right drag turns the camera and can end over a
+panel, where Windows asks for that menu as the button comes up. Held back over the whole
+screen, it took with it copying a room code, an order or a log entry (§10) by the mouse; not
+held at all, it would open over the match.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first

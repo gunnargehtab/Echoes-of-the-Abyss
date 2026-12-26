@@ -202,7 +202,7 @@ slid the eye along the floor toward the focus, which from the opening frame ende
 rock. A pan, a dolly or a followed hull crossing a ridge can bring a low eye down to the
 ground as well. Then the tilt gives way upward by as much as it must, and comes back as
 the water under the eye does. A turn can too, but there the tilt is in the hand, so it
-stays where the ground left it.
+stays where the ground left it. A glide elsewhere that sets off from there keeps it too.
 
 Within 10° of level the range rings turn edge-on and unreadable. The study's section scope
 ([ui-ux.md](ui-ux.md) §9) carries range in that band, as a scale along its top edge: a tick
