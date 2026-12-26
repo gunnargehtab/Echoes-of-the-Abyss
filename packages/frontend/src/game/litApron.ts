@@ -60,7 +60,7 @@ export interface LitApron {
  * crater's outer ground reads its edge: the crater has no cell out there, and a
  * ring does. Read on, a Thermal Vein's cracks ran out over the open silt beside
  * it, where they end within half a cell of the biome's edge
- * (docs/art-direction.md, "Reading the Sea Floor").
+ * (docs/art-direction.md, "Long ridges and cracked basalt").
  */
 export interface ApronSilt {
   strength: Uint8Array<ArrayBuffer>;

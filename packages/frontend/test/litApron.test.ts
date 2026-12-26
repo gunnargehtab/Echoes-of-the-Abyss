@@ -66,31 +66,34 @@ function mounted(quality: Quality, home: WorldRegion = region): PerspectiveView 
 
 const apronOf = (view: PerspectiveView) =>
   (view as unknown as { apron: { mesh: Mesh | null; lit: unknown } | null }).apron;
+/** The Workings at High: a mission whose ring holds cells of another biome than its edge. */
+function workingsRing() {
+  const home = WORLD_REGIONS.find((r) => r.id === 'ninefold-workings')!;
+  const ground = terrainFor(MISSION_MAPS.find((m) => m.id === home.id)!).serialize();
+  const view = mounted('high', home);
+  view.setTerrain({ ...ground, region: home.id });
+  pumpAnimationFrames();
+  const { apron } = view as unknown as {
+    apron: {
+      terrain: TerrainPayload;
+      pads: { west: number; north: number };
+      lit: { silt: ReturnType<typeof apronSilt> };
+      mesh: Mesh;
+    };
+  };
+  return { view, ground, ...apron };
+}
 const overviewOf = (view: PerspectiveView) =>
   (view as unknown as { overview: { mesh: Mesh; ready: boolean } }).overview;
 
 describe('High on a placed mission (#2369)', () => {
   it('gives each cell of the ring its own silt and its own cracks', () => {
     // Read on from the mission's edge, the Workings' vein cracked 68 cells of
-    // open silt round it (docs/art-direction.md, "Reading the Sea Floor": the
-    // cracks end within half a cell of the biome's edge).
-    const workings = WORLD_REGIONS.find((r) => r.id === 'ninefold-workings')!;
-    const map = MISSION_MAPS.find((m) => m.id === workings.id)!;
-    const view = mounted('high', workings);
-    view.setTerrain({ ...terrainFor(map).serialize(), region: workings.id });
-    pumpAnimationFrames();
-    const { terrain, pads, lit, mesh } = (
-      view as unknown as {
-        apron: {
-          terrain: TerrainPayload;
-          pads: { west: number; north: number };
-          lit: { silt: ReturnType<typeof apronSilt> };
-          mesh: Mesh;
-        };
-      }
-    ).apron;
+    // open silt round it (docs/art-direction.md, "Long ridges and cracked
+    // basalt": the cracks end within half a cell of the biome's edge).
+    const { ground, terrain, pads, lit, mesh } = workingsRing();
     const { basalt, strength, cells } = lit.silt;
-    const { cols, rows, cellM } = view['terrain'] as unknown as TerrainPayload;
+    const { cols, rows, cellM } = ground;
     let own = 0;
     for (let i = 0; i < terrain.biomes.length; i++) {
       const open = terrain.ceiling[i]! <= terrain.floor[i]!;
@@ -124,6 +127,28 @@ describe('High on a placed mission (#2369)', () => {
     assert.deepEqual(silt.strength, apronSilt(ground, { west: 0, north: 0 }).strength);
     assert.ok(silt.basaltTexture.version > versions[0]!);
     assert.ok(silt.strengthTexture.version > versions[1]!);
+  });
+
+  it('patches the ring’s cracks where a ground delta reaches the mission’s edge', () => {
+    const { view, ground, terrain, pads, lit } = workingsRing();
+    const row = Array.from({ length: ground.rows }, (_, r) => r).find(
+      (r) => ground.biomes[r * ground.cols] === Biome.ThermalVein
+    )!;
+    const at = (row + pads.north) * terrain.cols + pads.west;
+    const { basalt, basaltTexture } = lit.silt;
+    assert.equal(basalt[at], 255, 'the premise: the west edge cell cracks');
+    const { version } = basaltTexture;
+    const index = row * ground.cols;
+    view.applyGround([
+      {
+        index,
+        floorM: ground.floor[index]!,
+        ceilingM: ground.ceiling[index]!,
+        biome: Biome.CoralRuins,
+      },
+    ]);
+    assert.equal(basalt[at], 0, 'the ring still draws the fallen cell cracked');
+    assert.ok(basaltTexture.version > version, 'and the texture goes up again');
   });
 
   it('comes on with the session’s ground, border and all, and is refused on the board', () => {
