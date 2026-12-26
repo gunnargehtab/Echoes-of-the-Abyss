@@ -5,8 +5,8 @@ grove you can see at both qualities, and lies down with the bed's public phase. 
 [graphics-standards.md](../../graphics-standards.md) gates 1 and 6 and [hazards.md](../../hazards.md) §4.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](gpu/README.md).
 
 ## The target
 

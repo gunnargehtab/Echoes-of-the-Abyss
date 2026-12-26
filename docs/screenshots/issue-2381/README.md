@@ -7,8 +7,8 @@ Commune farm rows ([habitats.md](../../habitats.md) §2). Now a garden's kelp st
 [art-direction.md](../../art-direction.md), "Environmental Shapes", built in `environment.ts` as `GARDEN`.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), and the light on the right is
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md), and the light on the right is
 [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369)'s as well, since `main` draws both maps at Low.
 
 ## The target

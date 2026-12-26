@@ -5,8 +5,8 @@ seabed ([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)
 ([maps.md](../../maps.md), Map Type 2). No cell changed biome.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ![Inside the outer wall, looking to the north-west base: before, a plain; after, a canyon with kelp along both rims](corridor.jpg)
 
