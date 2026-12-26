@@ -133,7 +133,6 @@ import {
   polar,
   part,
   drawn,
-  segmentSeries as series,
   capsule,
   group,
   sidedPost,
@@ -766,15 +765,6 @@ function refuseAnswer(what, spots, apart) {
     }
 }
 
-/**
- * Stations for a run of tergites: the kit's `segmentSeries` with the
- * Directorate's section — plates wider than they are long and far wider
- * than tall, the Dredge's 17 × 10 × 26 as it was ported — so a hull passes
- * only its length and its count. Stern first, which is the order the Dredge
- * and the Precentor number them in.
- */
-export const segmentSeries = (opts) => series({ section: [0.6, 1.5], ...opts });
-
 /** The rostrum: a faceted cone ahead of the first plate, apex at `tip`. */
 export function rostrum(root, red, opts) {
   const { tip, r, length, cut: rule = METRE } = opts;
@@ -902,15 +892,15 @@ const POINT_STRENGTH = 1.7;
  * (0.4 m on 1.4), because a tilted box is lit on its sides too: drawn twice as
  * thick, the same faces gave out a tenth to a fifth more from above.
  *
- * `size` and `depth` are the pad's, `strength` its lamp's. `shell` is the run of
- * plates the light lies on, `[x, sx, sy, sz]` each, and the rank follows the
- * contour of the plate under its middle, so its three points stand level and at
- * one tilt. On a hull in lapped plates `shell` is its `lappedShell` (#2268): the
- * rank runs along the plate under it at one share of that plate's beam, and the
- * builders that lay it hold it to one plate's skin, clear of every lip. Run straight, or along the rim, the outer two climb off the band the
- * middle lies on: at 0.7 of the beam they stood at 47 to 62° where a pad's tilt
- * is about 25. A pad longer athwart lays its rank athwart, and so does a light
- * `across` names, where the shell is short fore and aft: a tail segment, a lip.
+ * `size` and `depth` are the pad's, `strength` its lamp's. `shell` is the hull's
+ * `lappedShell` (#2268), and anything else is refused (#2386): the rank runs
+ * along the plate under it at one share of that plate's beam, so its three points
+ * stand at one tilt, and the builders that lay it hold it to one plate's skin,
+ * clear of every lip. Run straight, or along the rim, the outer two climb off the
+ * band the middle lies on: at 0.7 of the beam they stood at 47 to 62° where a
+ * pad's tilt is about 25. With no `shell` the rank runs along the keel. A pad
+ * longer athwart lays its rank athwart, and so does a light `across` names, where
+ * the shell is short fore and aft: a tail segment, a lip.
  * `pitch` closes a rank up where the shell between two lips is short, as on the
  * Dredge, and `count: 1` draws one point with the whole light where the lamp
  * stands on something smaller than a rank, as on the Acolyte's knees. Returns
@@ -918,8 +908,9 @@ const POINT_STRENGTH = 1.7;
  * light them at.
  */
 export function pointRank(opts) {
-  const { size, depth = size, strength = 1, shell = [], pitch, count = 3, across = [] } = opts;
+  const { size, depth = size, strength = 1, shell, pitch, count = 3, across = [] } = opts;
   if (count !== 1 && count !== 3) throw new Error(`pointRank: a light is 1 point or 3, not ${count}`);
+  if (shell && !shell.lapped) throw new Error('pointRank: `shell` is not a `lappedShell`');
   const pad = size * depth;
   const lit = Math.max(strength, POINT_STRENGTH);
   const side = Math.sqrt((pad * strength) / (count * lit));
@@ -936,46 +927,18 @@ export function pointRank(opts) {
 }
 
 /**
- * How far out on its plate the flat crown of a tergite reaches, as a share of
- * the plate's plan: an orb seven facets down turns its first corner at
- * sin(180° / 7). A light inside it lies nearly level whichever way its rank runs.
- */
-const CROWN = 0.44;
-
-/**
  * The three spots of one light, foremost first: its middle, and a point `pitch`
- * either way along the contour of the plate it lies on. On the crown, and off any
- * plate, the rank runs along the keel. The foremost keeps the light's own name,
- * because a searchlight starts at a named lamp and the bow's is the foremost its
- * hull draws (packages/frontend/src/game/hullLampSeats.ts).
+ * either way along the plate it lies on (`lappedShell` `rank`), or along the keel
+ * where it was handed no shell. The foremost keeps the light's own name, because
+ * a searchlight starts at a named lamp and the bow's is the foremost its hull
+ * draws (packages/frontend/src/game/hullLampSeats.ts).
  */
 function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
   if (count === 1) return [[name, x, y, z, ...rot]];
   const named = (stations) =>
     stations.map(([at, beam], i) => [`${name}${['', '_mid', '_aft'][i]}`, at, y, beam, ...rot]);
   if (athwart(name)) return named([1, 0, -1].map((k) => [x, z + k * pitch]));
-  // A lapped shell knows its own plates, and lays the rank along the one under it.
-  if (shell.lapped) return named(shell.rank(x, z, pitch));
-  const outOn = ([cx, sx, , sz]) => Math.hypot((x - cx) / sx, z / sz);
-  const topOn = (plate) => plate[2] * Math.sqrt(Math.max(0, 1 - outOn(plate) ** 2));
-  const under = shell.reduce((a, b) => (a && topOn(a) >= topOn(b) ? a : b), null);
-  const out = under ? outOn(under) : 0;
-  if (out < CROWN || out >= 1) return named([1, 0, -1].map((k) => [x + k * pitch, z]));
-  const [cx, sx, , sz] = under;
-  const from = Math.atan2(z / sz, (x - cx) / sx);
-  const contour = (a) => [cx + sx * out * Math.cos(a), sz * out * Math.sin(a)];
-  const along = (way) => {
-    let [lo, hi] = [0, Math.PI / 2];
-    for (let i = 0; i < 40; i++) {
-      const mid = (lo + hi) / 2;
-      const [px, pz] = contour(from + way * mid);
-      if (Math.hypot(px - x, pz - z) < pitch) lo = mid;
-      else hi = mid;
-    }
-    return contour(from + way * lo);
-  };
-  const [fore, aft] = [along(1), along(-1)].sort((a, b) => b[0] - a[0]);
-  return named([fore, [x, z], aft]);
+  return named(shell ? shell.rank(x, z, pitch) : [1, 0, -1].map((k) => [x + k * pitch, z]));
 }
 
 /**
@@ -1025,7 +988,7 @@ export function photophores(root, crimson, opts) {
   const laid = points ? spots.flatMap((spot) => pointsOf(points, spot)) : spots;
   refuseMirror('photophore', laid);
   if (apart) refuseAnswer('photophore', spots, apart);
-  if (points?.shell?.lapped)
+  if (points?.shell)
     for (const spot of spots) {
       const why = points.shell.clear(pointsOf(points, spot).map(([, x, , z]) => [x, z]), points.side);
       if (why)
@@ -1081,7 +1044,7 @@ export function plateEdgePhotophores(root, crimson, opts) {
     apart,
   } = opts;
   const shell = points?.shell;
-  if (!shell?.lapped)
+  if (!shell)
     throw new Error('plateEdgePhotophores: `points` is missing its shell — pass `pointRank({ shell })`, a `lappedShell`');
   const { side: wide, h, sink } = points;
   const spots = [];
@@ -1982,7 +1945,7 @@ export function rimPhotophores(root, crimson, opts) {
   const { ranks, name = 'photophore', at = 0.84, size = 1.2, h = 0.4, sink = 0.15 } = opts;
   const { rest, points, apart } = opts;
   // A lapped shell answers for its own rim and crown unless a hull gives others.
-  const lapped = points?.shell?.lapped ? points.shell : null;
+  const lapped = points?.shell;
   const { rim = lapped && ((x) => lapped.rim(x)), crown = lapped?.crown } = opts;
   const up = new THREE.Vector3(0, 1, 0);
   const step = 0.3;
@@ -1995,8 +1958,8 @@ export function rimPhotophores(root, crimson, opts) {
       const ruled = rank.from - rank.pitch * j;
       // On a lapped shell a mark the rule lands on a lip, or under one, stands at
       // the nearest station that is clear of it (`lappedShell` `berth`, #2268).
-      const x = points?.shell?.lapped
-        ? points.shell.berth(ruled, (station) => sgn * at * rim(station, 0), points, 6, `${name}_${side}${j}`)
+      const x = lapped
+        ? lapped.berth(ruled, (station) => sgn * at * rim(station, 0), points, 6, `${name}_${side}${j}`)
         : ruled;
       const half = rim(x, 0);
       if (half <= 0) throw new Error(`${name}_${side}${j}: no shell at x = ${x}`);
@@ -5330,28 +5293,15 @@ export function bodyShell(body, rule = cut()) {
 }
 
 /**
- * A body's half-beam at station `x` in plan: the widest of its plates, its
- * ridges, its tongue and telson cones and its gun there, or 0 where
- * nothing is. The plates are taken at their full scale — a low-facet orb
- * reaches a little less, so the figure errs outboard, which is the side a
- * berth cut to it should err on. Port and starboard are one figure: the
+ * A body's half-beam at station `x` in plan: the widest of its shell as cut,
+ * drawn corners included (`bodyShell`), its tongue and telson cones and its
+ * gun there, or 0 where nothing is. Port and starboard are one figure: the
  * gun is to port and counts on both sides, because a cradle is cut to the
  * craft whichever way round it is laid in.
  */
 export function bodyHalfBeam(body, x) {
-  const { segments, ridge, tongue: ro, telson: te, gun } = body;
-  const cap = (u, s) => (Math.abs(u) < 1 ? s * Math.sqrt(1 - u * u) : 0);
-  let h = 0;
-  // A lapped body is as wide as its shell is cut, drawn corners included.
-  if (body.lapped) h = bodyShell(body).half(x);
-  else
-    for (const [cx, sx, , sz] of segments) {
-      h = Math.max(h, cap((x - cx) / sx, sz));
-      if (ridge) {
-        const u = (x - cx - ridge.at * sx) / (ridge.size[0] * sx);
-        h = Math.max(h, cap(u, ridge.size[2] * sz));
-      }
-    }
+  const { tongue: ro, telson: te, gun } = body;
+  let h = bodyShell(body).half(x);
   if (ro && x >= ro.tip - ro.length && x <= ro.tip)
     h = Math.max(h, (ro.r * (ro.tip - x)) / ro.length);
   if (te && x >= te.tip && x <= te.tip + te.length)
@@ -5366,9 +5316,9 @@ export function bodyHalfBeam(body, x) {
  * swept by a disc of `grow + smooth` — a true offset, which rounds the
  * transom's corners and carries the bow point forward — and then drawn in
  * by `smooth`, which closes every notch narrower than about twice
- * `smooth`: the step where the telson leaves the last plate, the flare of
- * each ridge past its plate. A berth is cut to the craft's envelope, not
- * to its notches; at `smooth` 0 it is the plain offset.
+ * `smooth`, as the step where the telson leaves the last plate is. A berth is
+ * cut to the craft's envelope, not to its notches; at `smooth` 0 it is the
+ * plain offset.
  */
 export function bodyEnvelope(body, grow = 0, smooth = 0) {
   const bow = body.tongue.tip;
@@ -5516,14 +5466,10 @@ export function cradles(root, { black, steel, lamp: lampMat }, opts) {
     clasps = { r: 0.5, length: 4, lean: 0.75, sink: 0.4 },
     cut: rule = METRE,
   } = opts;
-  // The craft's belly: the lowest of its plates and ridges under its axis.
-  // A lapped plate's belly is a share of its crown's height (`LAPPED.belly`).
-  const { ridge } = craft;
-  const deep = craft.lapped ? { ...LAPPED, ...craft.lapped }.belly : 1;
-  const belly = Math.max(
-    ...craft.segments.map(([, , sy]) => deep * sy),
-    ...(ridge ? craft.segments.map(([, , sy]) => ridge.size[1] * sy - ridge.lift) : [])
-  );
+  // The craft's belly: the lowest of its plates under its axis, which on a
+  // lapped plate is a share of its crown's height (`LAPPED.belly`).
+  const deep = { ...LAPPED, ...craft.lapped }.belly;
+  const belly = Math.max(...craft.segments.map(([, , sy]) => deep * sy));
   const seat = belly + seatGap;
   const floorPlan = bodyPlan(craft, clearance, { step, smooth });
   const outer = bodyPlan(craft, clearance + coaming.w, { step, smooth, to: mouth, side: 's' });
@@ -6266,7 +6212,7 @@ export function lappedShell(opts) {
    * A light's three stations on the plate under `(x, z)`, foremost first:
    * its middle and a point `pitch` either way along the plate at the same
    * share of its beam, so the three stand at one tilt. Off the skin it runs
-   * along the keel, as `pointRank` lays one off any plate.
+   * along the keel, as `pointRank` lays one on no shell.
    */
   const rank = (x, z, pitch) => {
     const on = over(x, z);
