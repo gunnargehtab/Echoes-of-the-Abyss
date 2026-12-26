@@ -190,7 +190,7 @@ describe('the hold — boarding and landing', () => {
     }
   });
 
-  it('lands no hull in the rock beside it, and as far out as the water goes (#2390)', () => {
+  it('lands no hull in the rock beside it, nor on top of it (#2390)', () => {
     // At the foot of the Rift's wall, 50 m from it and 30 m over the floor. Most of
     // the ring is in the cliff ahead or in the shelf beside it.
     const depth = 2870;
@@ -218,11 +218,8 @@ describe('the hold — boarding and landing', () => {
         return;
       }
       short++;
-      assert.ok(Math.hypot(x - cx, y - cy) > 100, `${place}, is on top of it`);
-      const byRock = [-16, 16].some(
-        (m) => !terrain.admits(x + m, y, depth) || !terrain.admits(x, y + m, depth)
-      );
-      assert.ok(byRock, `${place}, stopped in open water`);
+      assert.ok(Math.hypot(x - cx, y - cy) > ring / 2 - 1, `${place}, is on top of it`);
+      assert.ok(terrain.segmentAdmits(cx, cy, x, y, depth), `${place}, is past the rock`);
     });
     assert.ok(short >= 2, `the premise: ${short} places on the ring are rock`);
   });

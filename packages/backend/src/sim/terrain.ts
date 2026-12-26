@@ -557,49 +557,44 @@ export class Terrain {
   }
 
   /**
-   * Where a hull put into the water toward (toX, toY) by one at (fromX, fromY)
-   * comes to rest: a landing off a transport, a craft off a deck and on station.
-   * It goes out as a move would, and where ground stops it, it goes on along the
-   * face for what is left of the way. So it is never set down inside the rock or
-   * past it (#2390), nor against its carrier when the wall is straight ahead.
+   * A place in the water round (x, y) for a hull put out from there at this depth: a
+   * landing off a transport, a craft off a deck and on station. It is the one `ringM`
+   * off at `bearing`, or, where rock or the map's edge is on the way to that, the
+   * nearest round the ring with water all the way (#2390). Where the ring has none it
+   * is drawn in by half, which clears the side of any cell of water.
    *
-   * With water all the way it is simply there. Beside rock it goes in steps of a
-   * sixteenth of a cell, since one the whole way would jump a wall, and with the
-   * wall dead ahead it turns toward the higher coordinate, a fixed choice.
+   * It looks a sixteenth of the way round at a time, the higher bearing first: a
+   * fixed choice, since a hull has no side of its own here. Out of a carrier that is
+   * in the rock itself any water on the ring will do, and else the place asked for.
    */
-  putOut(
-    fromX: number,
-    fromY: number,
-    toX: number,
-    toY: number,
+  openPlace(
+    x: number,
+    y: number,
+    ringM: number,
+    bearing: number,
     depthM: number,
     out: { x: number; y: number }
   ): void {
-    // As `Position` stores it, before it is tested (#2389).
-    const endX = Math.fround(this.clampXM(toX));
-    const endY = Math.fround(this.clampYM(toY));
-    if (this.segmentAdmits(fromX, fromY, endX, endY, depthM)) {
-      out.x = endX;
-      out.y = endY;
-      return;
+    const inWater = this.admits(x, y, depthM);
+    for (const wayM of [ringM, ringM / 2]) {
+      for (let turn = 0; turn < 16; turn++) {
+        // 0, 1, -1, 2, -2 and so on, to 8.
+        const sixteenths = turn % 2 === 1 ? (turn + 1) / 2 : -turn / 2;
+        const angle = bearing + (sixteenths * Math.PI) / 8;
+        // As `Position` stores it, before it is tested (#2389).
+        const px = Math.fround(x + Math.cos(angle) * wayM);
+        const py = Math.fround(y + Math.sin(angle) * wayM);
+        if (px < 0 || py < 0 || px > this.widthM || py > this.heightM) continue;
+        if (inWater ? !this.segmentAdmits(x, y, px, py, depthM) : !this.admits(px, py, depthM)) {
+          continue;
+        }
+        out.x = px;
+        out.y = py;
+        return;
+      }
     }
-    const wayM = Math.hypot(toX - fromX, toY - fromY);
-    const steps = Math.ceil(wayM / (this.cellM / 16));
-    const dx = (toX - fromX) / steps;
-    const dy = (toY - fromY) / steps;
-    out.x = fromX;
-    out.y = fromY;
-    for (let i = 0; i < steps; i++) {
-      const x = out.x;
-      const y = out.y;
-      this.resolveStep(x, y, x + dx, y + dy, depthM, out);
-      const heldX = Math.abs(out.x - x) < Math.abs(dx) / 2;
-      const heldY = Math.abs(out.y - y) < Math.abs(dy) / 2;
-      if (heldX === heldY) continue;
-      const alongX = heldY ? (dx < 0 ? -1 : 1) * (wayM / steps - Math.abs(dx)) : 0;
-      const alongY = heldX ? (dy < 0 ? -1 : 1) * (wayM / steps - Math.abs(dy)) : 0;
-      this.resolveStep(out.x, out.y, out.x + alongX, out.y + alongY, depthM, out);
-    }
+    out.x = this.clampXM(x + Math.cos(bearing) * ringM);
+    out.y = this.clampYM(y + Math.sin(bearing) * ringM);
   }
 
   /**

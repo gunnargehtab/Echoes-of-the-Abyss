@@ -542,47 +542,48 @@ describe('every carrier in the roster', () => {
 });
 
 describe('a deck beside a wall (#2390)', () => {
-  it('launches no craft into the rock, and each holds its band and comes to its station', () => {
-    // 50 m from the Rift's wall at the depth a hull works at. The first place on
-    // both rings is in the cliff. A craft has no depth drive, but the ground lifts
-    // what stands in it, and a craft still under way opens fire on nothing.
-    const [x, y, depth] = [6200, 3625, 600];
-    for (const carrier of CARRIERS) {
-      const faction = carrier.faction!;
-      const enemy = faction === Faction.Bathyarch ? Faction.Pelagia : Faction.Bathyarch;
-      const match = new Match(mapById('abyssal-rift-corridor'), { fauna: false, seed: 838 });
-      match.addPlayer(0, faction);
-      match.addPlayer(1, enemy);
-      const eid = hull(match, 0, faction, carrier.kind, x, y, depth);
-      // Facing its enemy, for the one deck that opens only ahead of its hull.
-      Heading.rad[eid] = Math.PI;
-      hull(match, 1, enemy, UnitKind.Corvette, x - 1000, y, depth);
-      const { terrain } = match.world;
-      let launched = 0;
-      const seconds = FLIGHT.LAUNCH_INTERVAL_S * carrier.flight!.capacity + 10;
-      for (let step = 0; step < seconds * SIM.TICK_HZ; step++) {
-        match.update(STEP_MS);
-        for (const craft of flightOf(match, eid).slice(launched)) {
-          launched++;
-          const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
-          const place = `${carrier.name}'s craft ${launched} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
-          assert.ok(terrain.admits(cx, cy, depth), `${place} was launched into the rock`);
+  // A craft has no depth drive, but the ground lifts what stands in it, and a craft
+  // still under way opens fire on nothing of its own.
+  for (const [where, mapId, x, y, depth, facing] of [
+    ['50 m off a cliff', 'abyssal-rift-corridor', 6200, 3625, 600, Math.PI],
+    ['hard in a corner of two walls', 'kelp-labyrinth', 5255, 5745, 600, -Math.PI / 4],
+    ['at a wall by the map’s edge', 'kelp-labyrinth', 1756, 125, 1770, 0],
+  ] as const) {
+    it(`launches no craft into the rock, and each comes to its station: ${where}`, () => {
+      for (const carrier of CARRIERS) {
+        const faction = carrier.faction!;
+        const enemy = faction === Faction.Bathyarch ? Faction.Pelagia : Faction.Bathyarch;
+        const match = new Match(mapById(mapId), { fauna: false, seed: 838 });
+        match.addPlayer(0, faction);
+        match.addPlayer(1, enemy);
+        const eid = hull(match, 0, faction, carrier.kind, x, y, depth);
+        // Facing its enemy, for the one deck that opens only ahead of its hull.
+        Heading.rad[eid] = facing;
+        const foe = [x + Math.cos(facing) * 1000, y + Math.sin(facing) * 1000] as const;
+        hull(match, 1, enemy, UnitKind.Corvette, ...foe, depth);
+        const { terrain } = match.world;
+        let launched = 0;
+        const seconds = FLIGHT.LAUNCH_INTERVAL_S * carrier.flight!.capacity + 10;
+        for (let step = 0; step < seconds * SIM.TICK_HZ; step++) {
+          match.update(STEP_MS);
+          for (const craft of flightOf(match, eid).slice(launched)) {
+            launched++;
+            const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
+            const which = `${carrier.name}'s craft ${launched} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
+            assert.ok(terrain.admits(cx, cy, depth), `${which} was launched into the rock`);
+          }
         }
+        assert.equal(launched, carrier.flight!.capacity, `the premise: ${carrier.name}'s deck`);
+        flightOf(match, eid).forEach((craft, i) => {
+          const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
+          const which = `${carrier.name}'s craft ${i + 1} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
+          assert.equal(Position.depth[craft], depth, `${which} left its band`);
+          assert.ok(terrain.admits(cx, cy, depth), `${which} is in the rock`);
+          assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
+        });
       }
-      assert.equal(
-        launched,
-        carrier.flight!.capacity,
-        `the premise: ${carrier.name}'s deck emptied`
-      );
-      flightOf(match, eid).forEach((craft, i) => {
-        const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
-        const which = `${carrier.name}'s craft ${i + 1} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
-        assert.equal(Position.depth[craft], depth, `${which} left its band`);
-        assert.ok(terrain.admits(cx, cy, depth), `${which} is in the rock`);
-        assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
-      });
-    }
-  });
+    });
+  }
 });
 
 describe('what a flight costs the 60 Hz step', () => {

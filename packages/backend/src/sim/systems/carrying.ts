@@ -168,7 +168,7 @@ function board(world: SimWorld, carrier: number, eid: number): void {
   Acoustic.sig[eid] = 0;
 }
 
-/** Reused across landings: `Terrain.putOut` writes here rather than allocating. */
+/** Reused across landings: `Terrain.openPlace` writes here rather than allocating. */
 const berth = { x: 0, y: 0 };
 
 /**
@@ -176,7 +176,7 @@ const berth = { x: 0, y: 0 };
  *
  * A ring, not a pile: `HOLD.LANDING_RING_RADII` of the carrier's own radius,
  * spread evenly, so separation has nothing to untangle on the tick the hold
- * opens. Beside a wall a hull goes out only as far as the water does (#2390).
+ * opens. Where a place on it is rock the hull takes the nearest that is not (#2390).
  * Each landed hull arrives with no orders and no posture — where it is and how
  * deep it is are the carrier's, and the rest is the player's next order. The
  * Antiphon's landing carries the Spire's grant on a clock, on the hulls it
@@ -197,8 +197,7 @@ export function landHold(world: SimWorld, carrier: number): number[] {
     const angle = (i / landed.length) * Math.PI * 2;
     removeComponent(world, Carried, eid);
     addComponent(world, Position, eid);
-    const [tx, ty] = [cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring];
-    world.terrain.putOut(cx, cy, tx, ty, depth, berth);
+    world.terrain.openPlace(cx, cy, ring, angle, depth, berth);
     Position.x[eid] = berth.x;
     Position.y[eid] = berth.y;
     Position.depth[eid] = depth;

@@ -634,58 +634,69 @@ describe('a step is tested where it will be stored (#2389)', () => {
   });
 });
 
-describe('a hull put out by another goes as far as the water does (#2390)', () => {
+describe('a hull put out by another is put in open water (#2390)', () => {
   const RING_M = 200;
   const out = { x: 0, y: 0 };
 
-  it('ends in water from every place on every shipped map, all round the ring', () => {
+  it('from every place on every shipped map: clear of its carrier, with water all the way', () => {
     let rock = 0;
-    const inRock: string[] = [];
+    const wrong: string[] = [];
     for (const map of [...MAPS, ...MISSION_MAPS]) {
       const terrain = terrainFor(map);
-      for (let y = 40; y < terrain.heightM; y += terrain.cellM / 2) {
-        for (let x = 40; x < terrain.widthM; x += terrain.cellM / 2) {
-          // The floor's own depth and the roof's: a neighbour that refuses any depth
-          // that fits here refuses one of them.
-          for (const depthM of [terrain.floorAt(x, y), terrain.ceilingAt(x, y)]) {
-            if (!terrain.admits(x, y, depthM)) continue;
+      // Three places a cell: hard in one corner, off its middle, and hard in the other.
+      const lattice = [2, 110, 248].map((m) => (m * terrain.cellM) / 250);
+      for (let cell = 0; cell < terrain.cols * terrain.rows; cell++) {
+        const cx = (cell % terrain.cols) * terrain.cellM;
+        const cy = Math.floor(cell / terrain.cols) * terrain.cellM;
+        // The floor's own depth and the roof's: a neighbour that refuses any depth
+        // that fits here refuses one of them.
+        for (const depthM of [terrain.floorOfCell(cell), terrain.ceilingOfCell(cell)]) {
+          if (!terrain.admits(cx, cy, depthM)) continue;
+          for (const at of lattice) {
+            const [x, y] = [Math.fround(cx + at), Math.fround(cy + at)];
             for (let i = 0; i < 6; i++) {
-              const angle = (i / 6) * Math.PI * 2;
-              const [tx, ty] = [x + Math.cos(angle) * RING_M, y + Math.sin(angle) * RING_M];
+              const bearing = (i / 6) * Math.PI * 2;
+              const [tx, ty] = [x + Math.cos(bearing) * RING_M, y + Math.sin(bearing) * RING_M];
               if (!terrain.admits(tx, ty, depthM)) rock++;
-              terrain.putOut(x, y, tx, ty, depthM, out);
-              if (terrain.admits(out.x, out.y, depthM)) continue;
-              inRock.push(`${map.id}: from ${x}, ${y} at ${depthM} m to ${out.x}, ${out.y}`);
+              terrain.openPlace(x, y, RING_M, bearing, depthM, out);
+              const awayM = Math.hypot(out.x - x, out.y - y);
+              if (awayM > RING_M / 2 - 1 && terrain.segmentAdmits(x, y, out.x, out.y, depthM)) {
+                continue;
+              }
+              wrong.push(`${map.id}: from ${x}, ${y} at ${depthM} m to ${out.x}, ${out.y}`);
             }
           }
         }
       }
     }
     assert.ok(rock > 5000, `the premise: ${rock} places on a ring are rock`);
-    assert.equal(inRock.length, 0, `${inRock.length} put out in rock, the first ${inRock[0]}`);
+    assert.equal(wrong.length, 0, `${wrong.length} put out wrong, the first ${wrong[0]}`);
   });
 
-  it('stops at a wall it could jump, and goes on along its face', () => {
-    // A wall one cell of 100 m thick, and a carrier 10 m from it.
+  it('takes the place it is asked for, or the nearest round the ring', () => {
+    // A wall 100 m thick from x 1000, which the ring reaches past.
     const terrain = new Terrain(2000, 2000, 100, { floorM: 1600 });
     terrain.fillGround(1000, 0, 100, 2000, SOLID);
-    assert.ok(terrain.admits(990 + RING_M, 500, 900), 'the premise: there is water past it');
-    // Straight at the wall, and then the rest of the 200 m along it.
-    terrain.putOut(990, 500, 990 + RING_M, 500, 900, out);
-    assert.ok(out.x > 980 && out.x < 1000, `it ended at x ${out.x}`);
-    assert.ok(out.y > 680 && out.y < 701, `it ended at y ${out.y}`);
-    // Aslant, and away from the higher coordinate, along the wall's other half.
-    terrain.putOut(990, 500, 990 + 120, 340, 900, out);
-    assert.ok(out.x > 980 && out.x < 1000, `aslant it ended at x ${out.x}`);
-    assert.ok(out.y > 299 && out.y < 341, `aslant it ended at y ${out.y}`);
+    terrain.openPlace(500, 500, RING_M, 0, 900, out);
+    assert.deepEqual([out.x, out.y], [500 + RING_M, 500], 'in open water it is that place');
+    // 100 m from the wall and straight at it: the ring clears it past 60 degrees, and
+    // three sixteenths of the way round is 67.5.
+    terrain.openPlace(900, 500, RING_M, 0, 900, out);
+    const degrees = (Math.atan2(out.y - 500, out.x - 900) * 180) / Math.PI;
+    assert.ok(Math.abs(degrees - 67.5) < 0.01, `it is ${degrees.toFixed(1)} degrees round`);
+    // Hard in a corner, with the map's edge for its other wall. The bearing is a hair
+    // off the axis, as a cosine leaves it.
+    terrain.openPlace(995, 5, RING_M, -Math.PI / 2, 900, out);
+    assert.ok(out.x < 995 && out.y >= 0, `it ended at ${out.x}, ${out.y}`);
+    assert.equal(Math.round(Math.hypot(out.x - 995, out.y - 5)), RING_M);
     // A place a hair short of the wall is stored on its edge, which is the wall's.
-    terrain.putOut(900, 500, 1000 - 1e-6, 500, 900, out);
+    terrain.openPlace(800, 500, RING_M - 1e-6, 0, 900, out);
     assert.ok(out.x < 1000, `a hair short of the wall it ended at x ${out.x}`);
-    // A wall that does not refuse the depth stops nothing.
-    terrain.fillGround(1000, 0, 100, 2000, { floorM: 1000 });
-    terrain.putOut(990, 500, 990 + RING_M, 500, 900, out);
-    assert.equal(out.x, 990 + RING_M);
-    assert.equal(out.y, 500);
+    // Too tight for the ring any way: half of it.
+    terrain.fillGround(0, 0, 2000, 2000, SOLID);
+    terrain.fillGround(500, 500, 200, 200, { floorM: 1600, ceilingM: 0 });
+    terrain.openPlace(600, 600, RING_M, 0, 900, out);
+    assert.equal(Math.round(Math.hypot(out.x - 600, out.y - 600)), RING_M / 2);
   });
 });
 

@@ -168,10 +168,11 @@ function triggerFor(world: SimWorld, carrier: number, coneGated: boolean): numbe
 const place = { x: 0, y: 0 };
 
 /**
- * This station's place on a ring round its carrier, as far out as the water goes
- * at the craft's depth (#2390). A place in the rock is one a craft never reaches:
- * it would be under a move order for good, and a hull that is does not open fire
- * on its own.
+ * This station's place on a ring round its carrier, or the nearest that is water at
+ * the craft's depth (`Terrain.openPlace`, #2390). One in the rock is one a craft never
+ * reaches: it would be under a move order for good, and a hull that is does not open
+ * fire on its own. So it is still where the carrier has left the craft's band for
+ * ground that refuses it all round.
  */
 function ringPlace(
   world: SimWorld,
@@ -184,8 +185,7 @@ function ringPlace(
   const angle = (station / Math.max(1, places)) * Math.PI * 2;
   const x = Position.x[carrier]!;
   const y = Position.y[carrier]!;
-  const [toX, toY] = [x + Math.cos(angle) * ringM, y + Math.sin(angle) * ringM];
-  world.terrain.putOut(x, y, toX, toY, depthM, place);
+  world.terrain.openPlace(x, y, ringM, angle, depthM, place);
   return place;
 }
 

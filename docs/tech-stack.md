@@ -472,8 +472,8 @@ itself, and each is a place this could have gone quietly wrong:
   next cell's rock. A hull pressed along a cliff by its own fleet slipped in so, and sailed
   through until the ground had lifted it out. Nor is one set down in it
   ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): a hull off a
-  transport and a craft off a deck go out from their carrier by the same steps, so a wall
-  stops them too.
+  transport and a craft off a deck take the nearest place on their ring with water all the
+  way from the carrier.
 
 ---
 
