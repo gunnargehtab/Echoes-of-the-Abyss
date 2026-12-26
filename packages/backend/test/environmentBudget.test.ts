@@ -146,6 +146,17 @@ describe('environment prop budget over the shipped maps', () => {
         assert.ok(grown(BED_CLUSTERS.slug) >= 12, `${where} grows ${grown(BED_CLUSTERS.slug)}`);
         assert.ok(grown(BED_STANDS.slug) >= 3, `${where} stands ${grown(BED_STANDS.slug)}`);
       }
+      // Marr Plateau's three gardens lie over one another, and two of its 120 m
+      // stands grew 24 m apart, through each other.
+      for (const { slug, apartM } of [BED_CLUSTERS, BED_STANDS]) {
+        const plants = placed.filter((p) => p.bed !== undefined && p.slug === slug);
+        for (const [i, a] of plants.entries()) {
+          for (const b of plants.slice(i + 1)) {
+            const m = Math.hypot(a.xM - b.xM, a.yM - b.yM);
+            assert.ok(m >= apartM, `${map.id}: two ${slug} stand ${m.toFixed(0)} m apart`);
+          }
+        }
+      }
     }
     assert.equal(beds, 11, 'six on Ventfront Divide, two in the maze, three on Marr Plateau');
   });

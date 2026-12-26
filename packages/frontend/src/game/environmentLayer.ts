@@ -151,7 +151,6 @@ function lampCount(state: LandmarkStateTemplate): number {
   return lampCentres(state).length;
 }
 
-/** A model-space plan offset turned by a landmark's yaw, as the instance matrix turns it. */
 /**
  * Turn `TMP_QUAT` and lower `TMP_POS` so a plan lies along the ground: to the
  * slope between its ends and its sides, and down by the most that would leave
@@ -177,6 +176,7 @@ function layDown(
   TMP_POS.y = Math.min(groundY(xM, yM), (east + west) / 2, (south + north) / 2);
 }
 
+/** A model-space plan offset turned by a landmark's yaw, as the instance matrix turns it. */
 function turned(x: number, z: number, yawRad: number): [number, number] {
   const cos = Math.cos(yawRad);
   const sin = Math.sin(yawRad);

@@ -4006,7 +4006,8 @@ Three further layers of the same texture-not-information rule:
   [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
   colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
   on all three channels, under the texture rules above, and marks no route and no mouth
-  (`packages/frontend/src/game/roofStone.ts`).
+  (`packages/frontend/src/game/roofStone.ts`). Sorrowgate's own look keeps the plain stone its
+  frames were accepted on.
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**
   points in `#E06A2B` (SPEC — deliberately redder than Bathyarch's hazard amber),

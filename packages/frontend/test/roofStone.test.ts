@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import { MeshBasicMaterial, ShaderLib } from 'three';
 import { Biome, SEABED_DETAIL, TERRAIN_LIFT } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
+import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { installLitRoof } from '../src/game/litGround.ts';
 import { KEY_LIGHT, RELIEF_DEPTH, RELIEF_REFERENCE_M } from '../src/game/palette.ts';
 import { buildRoofGeometry, roofedPassages } from '../src/game/passages.ts';
@@ -31,6 +32,7 @@ import {
 } from '../src/game/seabed.ts';
 import { groundNoisePixels } from '../src/game/seabedDetail.ts';
 import { installDisplayVeil, VEIL_SHADE_ATTRIBUTE } from '../src/game/veilShading.ts';
+import { createHost, HeadlessWebGLRenderer } from './support/headless.ts';
 
 /** A six-cell passage under 520 m, its west half ruins and its east half Resonance Field. */
 function twoBiomes(): TerrainPayload {
@@ -165,6 +167,27 @@ describe('the grain of a roof (#2373)', () => {
       assert.ok(sum / n >= 0.95, `${name} averages ${(sum / n).toFixed(4)}: a texture, not a dye`);
       assert.ok(most <= 1 + TERRAIN_LIFT.BAKE, `${name} lifts ${most}`);
       assert.ok(least < 0.93, `${name} never darkens past ${least.toFixed(3)}: a blank slab still`);
+    }
+  });
+
+  it('is every map’s but Sorrowgate’s, whose frames were accepted on a plain roof', () => {
+    for (const look of ['standard', 'sorrowgate'] as const) {
+      const view = new PerspectiveView(look);
+      const gl = new HeadlessWebGLRenderer();
+      const host = createHost(1280, 720) as unknown as HTMLElement;
+      view.mount(host, () => gl.asRenderer(), gl.environment);
+      try {
+        view.setGraphicsQuality('low');
+        view.setTerrain(twoBiomes());
+        const { roofs } = view as unknown as { roofs: { material: MeshBasicMaterial }[] };
+        assert.ok(roofs.length > 0, 'the premise: a roof stands');
+        for (const { material } of roofs) {
+          const grained = material.customProgramCacheKey().includes(':roof-stone-');
+          assert.equal(grained, look === 'standard', `${look}: ${grained ? 'grained' : 'plain'}`);
+        }
+      } finally {
+        view.destroy();
+      }
     }
   });
 

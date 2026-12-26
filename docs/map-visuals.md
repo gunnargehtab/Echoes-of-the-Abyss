@@ -422,7 +422,7 @@ its cells, its kelp beds and its resource fields.
 | --- | --- | --- |
 | A marked kelp bed | Fry round every second grove, one ray, crabs on the floor, lanterns over it | Fry about 120 m over the floor and never above 400 m; the ray 190 m over it; lanterns 165 to 215 m |
 | A vent field | Outer fish milling before its light | 200 m over the floor |
-| A ruin, or a kelp grove no map marks | A loose school of outer fish | 170 m over the floor |
+| A ruin, or a kelp grove no map marks | A loose school of outer fish | 170 m over the floor and never above 400 m |
 | A trench | Deep fish at its floor, and a column of comb jellies in the water over it | 160 m over the floor and never under 2,700 m; the column 430 to 1,750 m |
 | An ore field | One manta, and lanterns | 185 m; 165 to 215 m |
 | Each quarter of the map | One river of 60 lanterns, over its deepest water | 200 m |
@@ -603,7 +603,9 @@ Four choices a reviewer should see:
   reviewed on the Ventfront Divide, where duct clusters hang over deep water. On a shallow
   map, Marr Plateau's canopy band, they drew 65 to 75% of their length under the seabed until
   [#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372): now a bell keeps 9
-  drawn metres of water under it, and its tentacles are as long as the water they have.
+  drawn metres of water under it, and its tentacles are as long as the water they have. Ground
+  that rises through a field moves a bell aside in it and never up, so every bell hangs within
+  40 m of its field's depth.
 - **Every motion is a scale about a fixed axis.** A bell contracts and relaxes, its tentacles
   follow with a lag, and a shoal breathes and twinkles. Each group of dots that scales
   together averages to its axis, and no pulse term exceeds 1 on the plan, so nothing travels at

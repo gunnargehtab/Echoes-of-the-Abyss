@@ -4315,7 +4315,10 @@ export class PerspectiveView {
       // marks, and the halo falls on the stone and not round them (#2321).
       coverLamps(material, !this.high.on);
       installDisplayVeil(material);
-      installRoofStone(material, this.high.on ? 'relief' : 'paint');
+      // Sorrowgate's frames were accepted on a plain roof, so its look keeps one (#2373).
+      if (this.look !== 'sorrowgate') {
+        installRoofStone(material, this.high.on ? 'relief' : 'paint');
+      }
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
       if (this.high.on) {

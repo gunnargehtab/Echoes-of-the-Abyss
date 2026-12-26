@@ -67,7 +67,9 @@ export function mapLife(
     slug: string,
     at: Spot,
     spec: { SCHOOLS: number; COUNT: number; OVER_FLOOR_M: number; MOTION: Loop; STATION: Station },
-    shallowestM = 0
+    // A school over the Shelf's line is a Lampfry's, and its scatter is a tell
+    // (docs/bestiary.md §3), so no decorative one swims there. A lone ray may.
+    shallowestM = SHELF_FLOOR_M
   ) => {
     const { MOTION, STATION } = spec;
     const spread = MOTION.depthSwingM + STATION.depthM;
@@ -111,16 +113,11 @@ export function mapLife(
 
   const { BED_FRY, BED_CRABS, BED_RAY, VENT, SCHOOL, TRENCH, COMBS, LANTERNS, MANTA } = MAP_LIFE;
   for (const bed of beds) {
-    // A shoal over the Shelf's line is a Lampfry's, so a bed that shallow has none of these.
     bedGroves(terrain, bed).forEach((grove, i) => {
-      if (i % 2 === 0) schools('env-shoal-fry', grove, BED_FRY, SHELF_FLOOR_M);
+      if (i % 2 === 0) schools('env-shoal-fry', grove, BED_FRY);
     });
-    schools('env-rim-ray', bed, {
-      ...BED_RAY,
-      SCHOOLS: 1,
-      COUNT: 1,
-      STATION: { alongM: 0, acrossM: 0, depthM: 0 },
-    });
+    const alone = { alongM: 0, acrossM: 0, depthM: 0 };
+    schools('env-rim-ray', bed, { ...BED_RAY, SCHOOLS: 1, COUNT: 1, STATION: alone }, 0);
     if (level(terrain, bed, BED_CRABS.MOTION.radiusM)) {
       const start = lot(bed, 0, 9) * TURN;
       for (let i = 0; i < BED_CRABS.COUNT; i++) {
@@ -356,10 +353,11 @@ function river(at: Spot, add: (slug: string, at: Spot, motion: Motion, far?: boo
 }
 
 /**
- * How far off an animal is drawn, metres from the eye: past it a body of that
- * size is under a pixel, and a match keeps a thousand of them moving. A lantern
- * and a manta read across a quarter, so neither has a limit. Where a body *is*
- * never depends on it: only whether this frame spends anything on it.
+ * How far off an animal is drawn, metres from the eye. There its body is one to
+ * six pixels long at 1080 rows, a speck and no longer an animal, and a match
+ * keeps a thousand of them moving. A lantern and a manta read across a quarter,
+ * so neither has a limit. Where a body *is* never depends on it: only whether
+ * this frame spends anything on it.
  */
 export const LIFE_SEEN_M: Record<string, number> = {
   'env-rim-crab': 500,

@@ -107,7 +107,10 @@ describe('the animals of a skirmish map', () => {
     }
   });
 
-  it('never stands a school of fry in the Lampfry’s water, nor a light on the wrong side of the Shelf', () => {
+  it('never stands a school in the Lampfry’s water, nor a light on the wrong side of the Shelf', () => {
+    // docs/bestiary.md §3: a shoal over 400 m is always a Lampfry's. The
+    // Labyrinth's walls top out at 450 m, and outer fish milled over them at 280.
+    const schools = new Set(['env-shoal-fry', 'env-outer-fish', 'env-deep-fish']);
     const lampfry = FAUNA_STATS[FaunaSpecies.Lampfry];
     assert.ok(lampfry.workingDepthM + lampfry.seedSpreadM <= 400, 'the Lampfry left the Shelf');
     for (const { map, life } of lists) {
@@ -115,7 +118,7 @@ describe('the animals of a skirmish map', () => {
         if (p.motion!.depthM === null) continue;
         const [top, bottom] = axis(p);
         const where = `${map.id}: ${p.slug} at ${top.toFixed(0)}`;
-        if (p.slug === 'env-shoal-fry') assert.ok(top > 400, `${where} among the Lampfry`);
+        if (schools.has(p.slug)) assert.ok(top > 400, `${where} among the Lampfry`);
         // The crater's rule (docs/free-water-slice.md §5): a hue says which side.
         if (p.slug === 'env-drift-jelly') assert.ok(bottom < 400, `${where} under the Shelf`);
         if (p.slug === 'env-comb-jelly') assert.ok(top > 400, `${where} on the Shelf`);

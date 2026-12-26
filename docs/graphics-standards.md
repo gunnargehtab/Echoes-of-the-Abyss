@@ -193,7 +193,7 @@ out. A marked kelp bed grows by it too
 ([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366)): the room
 publishes each bed's position and radius with the map, a garden's among them, and its
 plants stand in groves inside that ring, each whole on level Kelp Forest. No other kelp
-stands in it, so nothing upright is left there when it opens. What is left of a
+stands in it, so no kelp is left upright there when it opens. What is left of a
 bed's crop is not map data either. The wire says only whether a bed grips, so that is all
 its plants may say: they lie down while it does not ([hazards.md](hazards.md) §4), and a
 bed half cut looks like a whole one.

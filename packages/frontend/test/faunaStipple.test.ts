@@ -16,6 +16,8 @@ import { afterEach, describe, it } from 'node:test';
 import { AdditiveBlending, BufferAttribute, Color, ShaderMaterial, Vector3 } from 'three';
 import { DRIFT } from '@echoes/shared';
 import type { JellyCluster, ShoalTell } from '@echoes/shared';
+import { MAPS, MISSION_MAPS, terrainFor } from '../../backend/src/sim/maps/index.ts';
+import { Match } from '../../backend/src/sim/match.ts';
 import {
   BELL_AXIS_REACH_M,
   burstSettle,
@@ -42,7 +44,13 @@ import {
 import { CONN_FOV_DEG } from '../src/game/readability.ts';
 import { FURNITURE_DOT_GAIN } from '../src/game/ladder.ts';
 import { PALETTE_NAMES, PALETTES, setActivePalette } from '../src/game/palette.ts';
-import { DEPTH_VISUAL_M_PER_M, depthToWorldY } from '../src/game/perspectiveTerrain.ts';
+import {
+  DEPTH_VISUAL_M_PER_M,
+  depthToWorldY,
+  rockTopDepthM,
+  seabedDepthAtM,
+} from '../src/game/perspectiveTerrain.ts';
+import { seabedSeed } from '../src/game/seabed.ts';
 
 const JELLIES: JellyCluster[] = [
   { id: 71, x: 1800, y: 2400, depth: 1200 },
@@ -414,6 +422,45 @@ describe('fauna stipple: what a field says (§8)', () => {
     } finally {
       stipple.dispose();
     }
+  });
+
+  it('keeps every bell at its field’s depth over every shipped map’s own ground (#2372)', () => {
+    // A bell's position says the depth (docs/map-visuals.md §8). Lifted onto
+    // whatever stood under its spot, one of a field at 1,280 m hung at 323 m over
+    // a garden's top; and read under the crown alone, a cliff took its tentacles.
+    let moved = 0;
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const terrain = terrainFor(map).serialize();
+      const [seed, rockTop] = [seabedSeed(terrain), rockTopDepthM(terrain)];
+      const groundY = (x: number, y: number) =>
+        depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, x, y));
+      for (const matchSeed of MAPS.includes(map) ? [1, 2, 3, 4, 5, 6] : [1]) {
+        const match = new Match(map, { seed: matchSeed }) as unknown as {
+          collectJellies(): JellyCluster[];
+        };
+        const jellies = match.collectJellies();
+        const stipple = new FaunaStipple();
+        try {
+          stipple.setLife(jellies, []);
+          const free = dots(stipple.jellies).map((dot) => dot.anchor[0]);
+          stipple.setGround(groundY);
+          dots(stipple.jellies).forEach(({ anchor, offset, seed: [, gain] }, i) => {
+            const field = jellies[Math.floor(i / JELLY_DOTS_PER_FIELD)]!;
+            const where = `${map.id}, match ${matchSeed}, field ${field.id}`;
+            if (Math.abs(anchor[0] - free[i]!) > 0.01) moved++;
+            assert.ok(gain > 0, `${where} lost a bell`);
+            const off = Math.abs(-anchor[1] / DEPTH_VISUAL_M_PER_M - field.depth);
+            assert.ok(off <= 40.01, `${where}: a bell hangs ${off.toFixed(0)} m off its depth`);
+            const low = anchor[1] + offset[1] * 1.12;
+            const under = groundY(anchor[0] + offset[0], anchor[2] + offset[2]) - low;
+            assert.ok(under < 0.01, `${where}: a dot ${under.toFixed(1)} m under the ground`);
+          });
+        } finally {
+          stipple.dispose();
+        }
+      }
+    }
+    assert.ok(moved > 1000, `the premise: only ${moved} dots had to move aside`);
   });
 
   it('sits at the public working depth', () => {

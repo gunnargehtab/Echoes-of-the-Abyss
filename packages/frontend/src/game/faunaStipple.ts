@@ -61,7 +61,7 @@ import { DRIFT } from '@echoes/shared';
 import type { JellyCluster, ShoalTell } from '@echoes/shared';
 import { FURNITURE_DOT_GAIN } from './ladder.ts';
 import { FAUNA_COLOR } from './palette.ts';
-import { depthToWorldY } from './perspectiveTerrain.ts';
+import { DEPTH_VISUAL_M_PER_M, depthToWorldY } from './perspectiveTerrain.ts';
 
 // ------------------------------------------------------------ the field
 
@@ -95,6 +95,11 @@ const TENTACLE_M = 44;
  * water under them, where 65 to 75% of each was under the seabed.
  */
 const BELL_CLEAR_M = 9;
+/**
+ * TUNABLE — the seats a field has for a bell whose own spot is rock, on a finer
+ * spiral over the same disc: one about every 20 m.
+ */
+const BELL_SEATS = 100;
 /**
  * TUNABLE, render-only — how far a bell's centre may sit above or below the
  * depth the server published, in metres of depth, so the bloom has a body in
@@ -608,6 +613,28 @@ export class FaunaStipple {
 
 // ---------------------------------------------------------- the shapes
 
+type GroundY = (xM: number, yM: number) => number;
+
+/** One bell as its field's id draws it, before the ground has a say in where it hangs. */
+interface Bell {
+  x: number;
+  z: number;
+  /** The height it wants: its field's depth, give or take the jitter. */
+  y: number;
+  phase: number;
+  offsets: Float32Array;
+  gains: Float32Array;
+  /** The highest drawn ground under it, once it has a seat. */
+  floorY: number | null;
+}
+
+/** A place on a field's sunflower spiral: radius by the square root of the index, so area is even. */
+function onSpiral(jelly: JellyCluster, turn: number, k: number, of: number) {
+  const r = BELL_AXIS_REACH_M * Math.sqrt((k + 0.5) / of);
+  const a = turn + k * GOLDEN_ANGLE;
+  return { x: jelly.x + Math.cos(a) * r, z: jelly.y + Math.sin(a) * r };
+}
+
 /**
  * One field's bells, written at `base`. Bell axes are spread over the field on
  * a sunflower spiral, turned by the field's id, so a colony fills its circle
@@ -619,40 +646,108 @@ function writeField(
   anchor: Float32Array,
   dot: Float32Array,
   seed: Float32Array,
-  groundY: ((xM: number, yM: number) => number) | null
+  groundY: GroundY | null
 ): void {
   const rng = rngFor(jelly.id, 0x6a656c6c);
   const turn = rng() * Math.PI * 2;
-  for (let b = 0; b < JELLY_BELLS_PER_FIELD; b++) {
-    // Sunflower: radius by the square root of the index, so area is even.
-    const r = BELL_AXIS_REACH_M * Math.sqrt((b + 0.5) / JELLY_BELLS_PER_FIELD);
-    const a = turn + b * GOLDEN_ANGLE;
-    const ax = jelly.x + Math.cos(a) * r;
-    const az = jelly.y + Math.sin(a) * r;
-    const hung = depthToWorldY(jelly.depth + (rng() * 2 - 1) * BELL_DEPTH_JITTER_M);
-    const floorY = groundY?.(ax, az) ?? Number.NEGATIVE_INFINITY;
-    const ay = Math.max(hung, floorY + BELL_CLEAR_M);
+  const bells = Array.from({ length: JELLY_BELLS_PER_FIELD }, (_, b): Bell => {
+    const y = depthToWorldY(jelly.depth + (rng() * 2 - 1) * BELL_DEPTH_JITTER_M);
+    const phase = rng() * Math.PI * 2;
+    const offsets = bellOffsets(rng);
+    const gains = Float32Array.from({ length: DOTS_PER_BELL }, () => 0.7 + rng() * 0.3);
+    return {
+      ...onSpiral(jelly, turn, b, JELLY_BELLS_PER_FIELD),
+      y,
+      phase,
+      offsets,
+      gains,
+      floorY: null,
+    };
+  });
+  seatBells(jelly, bells, turn, groundY);
+  bells.forEach((bell, b) => {
+    const { x, z, phase, offsets, gains } = bell;
+    const floorY = bell.floorY ?? Number.NEGATIVE_INFINITY;
+    const y = Math.max(bell.y, floorY + BELL_CLEAR_M);
     // A tentacle reaches a contraction's stretch past its rest, and no further
     // than a metre short of the ground.
-    const reach = Math.min(1, (ay - floorY - 1) / (TENTACLE_M * (1 + BELL_STRETCH)));
-    const phase = rng() * Math.PI * 2;
-    const start = base + b * DOTS_PER_BELL;
-    const offsets = bellOffsets(rng);
+    const reach = Math.min(1, (y - floorY - 1) / (TENTACLE_M * (1 + BELL_STRETCH)));
     for (let d = 0; d < DOTS_PER_BELL; d++) {
-      const i = start + d;
-      anchor[i * 3] = ax;
-      anchor[i * 3 + 1] = ay;
-      anchor[i * 3 + 2] = az;
-      dot[i * 4] = offsets[d * 4]!;
-      dot[i * 4 + 1] = offsets[d * 4 + 1]! * (offsets[d * 4 + 3]! > 0 ? reach : 1);
-      dot[i * 4 + 2] = offsets[d * 4 + 2]!;
-      dot[i * 4 + 3] = offsets[d * 4 + 3]!;
-      seed[i * 2] = phase;
-      // Tentacles fade toward their tips, so the trail reads as trailing.
+      const i = base + b * DOTS_PER_BELL + d;
       const trail = offsets[d * 4 + 3]!;
-      seed[i * 2 + 1] = JELLY_GAIN * (0.7 + rng() * 0.3) * (1 - 0.5 * trail);
+      anchor[i * 3] = x;
+      anchor[i * 3 + 1] = y;
+      anchor[i * 3 + 2] = z;
+      dot[i * 4] = offsets[d * 4]!;
+      dot[i * 4 + 1] = offsets[d * 4 + 1]! * (trail > 0 ? reach : 1);
+      dot[i * 4 + 2] = offsets[d * 4 + 2]!;
+      dot[i * 4 + 3] = trail;
+      seed[i * 2] = phase;
+      // Tentacles fade toward their tips, so the trail reads as trailing. A bell
+      // with no water to hang in is not drawn.
+      seed[i * 2 + 1] = bell.floorY === null ? 0 : JELLY_GAIN * gains[d]! * (1 - 0.5 * trail);
     }
+  });
+}
+
+/**
+ * Give each bell a seat with water under it at its field's own depth (#2372). A
+ * bell's position says the depth (docs/map-visuals.md §8), so ground that rises
+ * through a field moves a bell aside and never up: lifted onto what stood there,
+ * one of a field at 1,280 m hung at 323 m, over a garden's top. It keeps within
+ * the jitter of the field's depth. Where the server hangs a field on the seabed
+ * itself, it keeps within that of the least water a bell needs over the deepest
+ * ground the field has.
+ */
+function seatBells(
+  jelly: JellyCluster,
+  bells: readonly Bell[],
+  turn: number,
+  groundY: GroundY | null
+): void {
+  if (groundY === null) {
+    for (const bell of bells) bell.floorY = Number.NEGATIVE_INFINITY;
+    return;
   }
+  const spare = Array.from({ length: BELL_SEATS }, (_, k) => onSpiral(jelly, turn, k, BELL_SEATS));
+  const deepestY = Math.min(...spare.map((at) => groundY(at.x, at.z)));
+  const hangY = Math.max(depthToWorldY(jelly.depth), deepestY + BELL_CLEAR_M);
+  const limitY = hangY + BELL_DEPTH_JITTER_M * DEPTH_VISUAL_M_PER_M - BELL_CLEAR_M;
+  const seated: Bell[] = [];
+  const seat = (bell: Bell, x: number, z: number): boolean => {
+    const floorY = highestUnder(groundY, x, z, bell.offsets, limitY);
+    if (floorY === null) return false;
+    Object.assign(bell, { x, z, floorY });
+    seated.push(bell);
+    return true;
+  };
+  // Their own seats first, so a field over open water is the colony it always was.
+  for (const bell of bells.filter((each) => !seat(each, each.x, each.z))) {
+    const away = (at: { x: number; z: number }) => Math.hypot(at.x - bell.x, at.z - bell.z);
+    spare
+      .filter((at) => seated.every((o) => Math.hypot(o.x - at.x, o.z - at.z) >= 2 * BELL_RADIUS_M))
+      .sort((a, b) => away(a) - away(b))
+      .some((at) => seat(bell, at.x, at.z));
+  }
+}
+
+/**
+ * The highest drawn ground under a bell: under its axis and under every dot of
+ * it, since a wall can stand under a tentacle and not under the crown. Null as
+ * soon as any of it is over `limitY`.
+ */
+function highestUnder(
+  groundY: GroundY,
+  x: number,
+  z: number,
+  offsets: Float32Array,
+  limitY: number
+): number | null {
+  let highest = groundY(x, z);
+  for (let d = 0; d < DOTS_PER_BELL && highest <= limitY; d++) {
+    highest = Math.max(highest, groundY(x + offsets[d * 4]!, z + offsets[d * 4 + 2]!));
+  }
+  return highest <= limitY ? highest : null;
 }
 
 /**

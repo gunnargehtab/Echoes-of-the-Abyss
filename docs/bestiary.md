@@ -62,10 +62,10 @@ this limited art abstraction does not introduce silent creatures into the simula
 **The same eight live on the three skirmish maps**, at the High graphics quality alone
 ([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). The licence is
 the crater's word for word, and [map-visuals.md](map-visuals.md) §8 is where they stand.
-Beside a real Drift it needs two lines more, both drawn from §4. No school of fry swims in
-the Shelf, because that is the Lampfry's water and a Lampfry's scatter is a tell: a shoal
-over 400 m is always an animal that heard something. And no body hangs under 2,700 m, where
-nothing lives. A mission map holds none, since a mission's water holds what its author put in
+Beside a real Drift it needs two lines more, both drawn from §4. No school swims in the
+Shelf, fry or fish, because that is the Lampfry's water and a Lampfry's scatter is a tell: a
+shoal over 400 m is always a Lampfry's. And no body hangs under 2,700 m, where nothing
+lives. A mission map holds none, since a mission's water holds what its author put in
 it, and some are written to hold nothing.
 
 Consequences the design wants:

@@ -1031,16 +1031,18 @@ export function* scatterBeds(
 ): Generator<{ placement: PropPlacement; spec: PropSpec }> {
   const spec = specs.find((candidate) => candidate.slug === stand.slug);
   if (spec === undefined) return;
+  // Across every bed, since a garden's ring may lie over its neighbour's.
+  const all: { x: number; y: number }[] = [];
   for (const [bed, at] of beds.entries()) {
     const seed = [Math.round(at.x), Math.round(at.y), Math.round(at.radiusM)];
     const discM2 = Math.PI * at.radiusM * at.radiusM;
     const want = Math.min(stand.most, Math.max(1, Math.round(discM2 / stand.areaM2)));
     const hearts = bedGroves(terrain, at);
     if (hearts.length === 0) continue;
-    const stood: { x: number; y: number }[] = [];
+    let stood = 0;
     const inGrove = hearts.map(() => 0);
     const [long, across] = stand.planM;
-    for (let k = 0; stood.length < want && k < want * BED_TRIES; k++) {
+    for (let k = 0; stood < want && k < want * BED_TRIES; k++) {
       const heart = hearts[k % hearts.length]!;
       const salt = [...seed, long, k];
       const angle = propHash([...salt, 0x1b873593]) * Math.PI * 2;
@@ -1052,10 +1054,11 @@ export function* scatterBeds(
       const turn = propHash([...salt, 0x27d4eb2d]);
       const yawRad = long === across ? turn * Math.PI * 2 : ((turn * 2 - 1) * Math.PI) / 4;
       if (Math.hypot(x - at.x, y - at.y) + long / 2 > at.radiusM) continue;
-      if (stood.some((o) => Math.hypot(o.x - x, o.y - y) < stand.apartM)) continue;
+      if (all.some((o) => Math.hypot(o.x - x, o.y - y) < stand.apartM)) continue;
       if (!levelKelp(terrain, x, y, long, across, yawRad)) continue;
       const lit = stand === BED_CLUSTERS && inGrove[k % hearts.length]!++ % GROVE_LIT.EACH === 0;
-      stood.push({ x, y });
+      stood++;
+      all.push({ x, y });
       const [lo, hi] = spec.scaleJitter;
       yield {
         placement: {
