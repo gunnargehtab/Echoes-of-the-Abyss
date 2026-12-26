@@ -1,0 +1,179 @@
+/**
+ * The Kelp Labyrinth's walls with the reef at their foot switched in the page:
+ * without it, as built, and at the two other strengths the owner was offered.
+ *
+ *   OUT_DIR=<dir> VIEW_W=1920 VIEW_H=1080 \
+ *     node .claude/skills/run-game/scripts/drive.mjs --channel msedge \
+ *     --url 'http://localhost:5173/?map=kelp-labyrinth' --out <dir> \
+ *     --steps docs/screenshots/issue-2368/reef/walls.mjs
+ *
+ * WAYS="none built more every" takes some of the ways; WAYS=drawn switches
+ * nothing, for a tree with no reef and for Low. HUD=1 leaves the HUD in, and
+ * CAMS="corridor above" takes some of the cameras. CLIP=1 films the way through
+ * the walls instead, as `<dir>/walls.mp4`, and wants UNPACED=1.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const OUT = process.env.OUT_DIR;
+const CLIP = process.env.CLIP === '1';
+const HUD = process.env.HUD === '1';
+
+/** `[x, z, distance, yaw, pitch, focus]`, the cameras #2368's walls were judged at and two more. */
+const CAMS = {
+  home: null,
+  corridor: [2750, 2900, 700, 45, 12, 1500],
+  arch: [2500, 2500, 900, 45, 8, 1000],
+  above: [2500, 2500, 2000, 30, 35, 900],
+  overview: [4000, 3400, 2600, 0, 28, 1500],
+  oblique: [4000, 4300, 8200, 0, 34, 1800],
+  outside: [3000, 6250, 1000, 20, 14, 1500],
+  along: [3300, 5375, 900, 90, 12, 1500],
+  near: [2560, 2900, 260, 60, 16, 1500],
+};
+const cameras = (process.env.CAMS ?? Object.keys(CAMS).join(' ')).split(/[\s,]+/);
+
+/** What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws. */
+const WAYS = {
+  drawn: null,
+  none: { reef: { STEP_M: 1e9 } },
+  built: {},
+  more: { light: { POWER: 16, HEIGHT_M: 120, RADIUS_M: 330 } },
+  every: { light: { POWER: 9 }, reef: { EVERY: 1, SIZE: [0.4, 1.1] } },
+};
+const ways = (process.env.WAYS ?? (CLIP ? 'built' : 'none built')).split(/[\s,]+/);
+
+/** The clip's way: from over the south wall, down into the corridor, to a colony, and on to the arch. */
+const PATH = [
+  [4000, 3400, 2600, 0, 28, 1500],
+  [3000, 3000, 1500, 30, 22, 1400],
+  [2750, 2900, 700, 45, 12, 1500],
+  [2560, 2900, 330, 62, 15, 1500],
+  [2500, 2550, 700, 45, 9, 1150],
+];
+
+export default async ({ page, shot }) => {
+  await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked > 0, null, { timeout: 120000 });
+  await page.waitForTimeout(5000);
+  mkdirSync(OUT, { recursive: true });
+  // The world view, by way of the component that holds it, and the numbers the page itself runs: Vite
+  // serves a module it has reloaded under a stamped address, and the bare one is then another copy.
+  await page.evaluate(async () => {
+    const key = (node, prefix) => Object.keys(node).find((k) => k.startsWith(prefix));
+    let node = document.querySelector('canvas');
+    while (node && !key(node, '__reactFiber$')) node = node.parentElement;
+    for (let fiber = node?.[key(node, '__reactFiber$')], up = 0; fiber && up < 60; up++, fiber = fiber.return)
+      for (let hook = fiber.memoizedState, i = 0; hook && typeof hook === 'object' && i < 300; i++, hook = hook.next)
+        for (const held of [hook.memoizedState, hook.memoizedState?.current, hook.memoizedState?.current?.renderer])
+          if (held?.conn?.environment) window.__conn = held.conn;
+    const loaded = (part) =>
+      performance.getEntriesByType('resource').map((r) => r.name).find((name) => name.includes(part));
+    const reef = loaded('/src/game/wallReef.ts');
+    if (reef === undefined) return;
+    const { REEF } = await import(reef);
+    const lights = await (await fetch(loaded('/src/game/worldLights.ts'))).text();
+    const { HIGH_GRAPHICS } = await import(/from "([^"]*shared[^"]*)"/.exec(lights)[1]);
+    window.__reef = { REEF, LIGHT: HIGH_GRAPHICS.WALL_REEF, reef: { ...REEF }, light: { ...HIGH_GRAPHICS.WALL_REEF } };
+  });
+  if (!HUD || CLIP) {
+    await page.evaluate(() => {
+      document.querySelector('canvas').setAttribute('data-world', '');
+      const style = document.createElement('style');
+      style.textContent = 'body *{visibility:hidden!important}[data-world]{visibility:visible!important}';
+      document.head.append(style);
+    });
+  }
+  const own = await page.evaluate(() => window.__perspectiveProbe().ownCentre);
+  const aim = (cam) =>
+    page.evaluate(
+      ([x, z, d, yawDeg, pitchDeg, focusDepthM]) => window.__perspectiveCamera(x, z, d, { yawDeg, pitchDeg, focusDepthM }),
+      cam ?? [own.x, own.y ?? own.z, 2600, 0, 55, null]
+    );
+  const readings = {};
+  for (const way of ways) {
+    if (!(way in WAYS)) throw new Error(`no such way: ${way}`);
+    readings[way] = await page.evaluate((change) => {
+      const [conn, held] = [window.__conn, window.__reef];
+      if (change !== null) {
+        Object.assign(held.REEF, held.reef, change.reef);
+        Object.assign(held.LIGHT, held.light, change.light);
+        conn.rebuildDressing();
+      }
+      const growths = conn.lightSites.filter((site) => site.reef !== undefined);
+      return {
+        growths: growths.length,
+        colonies: growths.filter((site) => site.reef > 0).length,
+        lights: conn.worldLightCount,
+      };
+    }, WAYS[way]);
+    await page.waitForTimeout(600);
+    if (CLIP) {
+      await aim(PATH[0]);
+      await page.waitForTimeout(1500);
+      await film(page, join(OUT, 'walls.mp4'));
+    } else {
+      for (const name of cameras) {
+        await aim(CAMS[name]);
+        await page.waitForTimeout(900);
+        await shot(`${way}-${name}`);
+      }
+    }
+    const probe = await page.evaluate(() => window.__perspectiveProbe());
+    Object.assign(readings[way], {
+      drawn: probe.graphicsQuality?.drawn,
+      props: probe.props,
+      propTriangles: probe.propTris,
+      calls: probe.drawCalls,
+      triangles: probe.triangles,
+    });
+    console.log(way, JSON.stringify(readings[way]));
+  }
+  writeFileSync(join(OUT, 'readings.json'), `${JSON.stringify(readings, null, 1)}\n`);
+};
+
+/** The camera along `PATH` in 15 s, taken from the world's own canvas by the page's recorder. */
+async function film(page, file) {
+  const data = await page.evaluate(
+    async ({ path, seconds }) => {
+      const type = ['video/mp4;codecs=avc1.640033', 'video/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
+      if (type === undefined) throw new Error('this browser records no mp4');
+      const stream = document.querySelector('canvas[data-world]').captureStream(60);
+      const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 60e6 });
+      const parts = [];
+      recorder.ondataavailable = (event) => parts.push(event.data);
+      const at = (t) => {
+        const u = Math.min(path.length - 1.0001, Math.max(0, t) * (path.length - 1));
+        const [i, f] = [Math.floor(u), u % 1];
+        const point = (k) => path[Math.min(path.length - 1, Math.max(0, k))];
+        return path[0].map((_, j) => {
+          const [a, b, c, e] = [point(i - 1)[j], point(i)[j], point(i + 1)[j], point(i + 2)[j]];
+          return 0.5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - e) * f ** 2 + (3 * b - a - 3 * c + e) * f ** 3);
+        });
+      };
+      recorder.start(500);
+      const start = performance.now();
+      await new Promise((done) => {
+        const step = () => {
+          const t = Math.min(1, (performance.now() - start) / 1000 / seconds);
+          const eased = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2;
+          const [x, z, d, yawDeg, pitchDeg, focusDepthM] = at(0.35 * t + 0.65 * eased);
+          window.__perspectiveCamera(x, z, d, { yawDeg, pitchDeg, focusDepthM });
+          if (t < 1) requestAnimationFrame(step);
+          else setTimeout(done, 700);
+        };
+        requestAnimationFrame(step);
+      });
+      await new Promise((done) => {
+        recorder.onstop = done;
+        recorder.stop();
+      });
+      const bytes = new Uint8Array(await new Blob(parts, { type }).arrayBuffer());
+      let text = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+      return btoa(text);
+    },
+    { path: PATH, seconds: 15 }
+  );
+  writeFileSync(file, Buffer.from(data, 'base64'));
+  console.log(`clip: ${file}`);
+}

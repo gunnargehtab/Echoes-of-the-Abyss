@@ -345,7 +345,7 @@ biomes, so they need no new row: their silhouettes come from their floors and th
 
 | Biome | PF | Fill (`BIOME_COLOR`) | Relief character | World light | Props | Admits public life |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None | Boulders | Yes |
+| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at the foot of a kelp wall, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
 | Thermal Vein | 0.45 | `#2C130A` | Broken, 95 m | Vent ember | Chimneys, basalt | No — the Ashgrazer's ground alone |
 | Kelp Forest | 0.55 | `#0A1E18` | Rolling, 65 m | Flora biolight | Kelp, coral towers, growth | Yes |
 | Abyssal Trench | 1.6 | `#040609` | Pressure-smoothed, 40 m | None | Spires, slabs | Yes |

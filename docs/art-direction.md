@@ -4361,8 +4361,8 @@ slows and hides a hull, and down there it does neither. **A vent, a crystal or a
 heat, a field or people. **An animal's** light reaches no ground. A wall whose foot lies
 deeper than 1,800 m keeps its dark, which is the Abyssal's. The rule names no map, and the
 Labyrinth is the one shipped map with such walls. Its numbers are TUNABLE until the owner
-accepts a frame: `REEF` in `packages/frontend/src/game/wallReef.ts`, and
-`HIGH_GRAPHICS.WALL_REEF`.
+accepts a frame ([issue-2368](screenshots/issue-2368/reef/README.md)): `REEF` in
+`packages/frontend/src/game/wallReef.ts`, and `HIGH_GRAPHICS.WALL_REEF`.
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart
