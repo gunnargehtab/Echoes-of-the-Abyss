@@ -3,16 +3,19 @@
 # built one (AFTER). Each drive on fresh servers, one at a time, headed in Edge, with nothing else on the
 # machine (Windows, Git Bash):
 #
-#   glass-<navy>-{before,after}          lamps-out.mjs: all 28 models of the navy turned right round at 18
-#                                        degrees and at 10, the lowest a player gets, every light out (#2333)
 #   lamps-<navy>-{high,low}-{before,after}  silent.mjs: two ships silent and at rest, and four yards (#2333)
-#   play-<navy>-{high,low}-{before,after}   play.mjs: Home, Close and Survey, HUD on, every hull silent (#2333)
-#   pass-{before,after}                  play.mjs: the camera passes the silent Responsory, 240 stills (#2333)
-#   wall-{high,low}-{before,after}       wall.mjs: the wall at six cameras (#2374)
-#   clip-{before,after}                  wall.mjs: the camera backs out over the edge and comes down, 240 stills
-#   time-{before,after}-{1,2}            gate 6's timing at High, unpaced and queued, the HUD's glass off
-#                                        (issue-2280's time.mjs says why): the composite compares one number
-#                                        more a pixel (#2374)
+#   play-<navy>-{before,after}              play.mjs: Home, Close and Survey, HUD on, every hull silent (#2333)
+#   pass-{before,after}                     play.mjs: the camera passes the silent Responsory, 240 stills (#2333)
+#   glass-<navy>-after                      lamps-out.mjs: all 28 models of the navy turned right round at 18
+#                                           degrees and at 10, the lowest a player gets, every light out (#2333)
+#   wall-{high,low}-{before,after}          wall.mjs: the wall at six cameras (#2374)
+#   clip-{before,after}                     wall.mjs: the camera backs out over the edge and comes down, 240
+#                                           stills (#2374)
+#   time-{before,after}-{1,2}               gate 6's timing at High, unpaced and queued, the HUD's glass off
+#                                           (issue-2280's time.mjs says why): the composite compares one number
+#                                           more a pixel (#2374)
+#
+# The count before is ../README.md's, in software, which read #2329's within a pixel of the GPU.
 #
 #   BEFORE=<sha> AFTER=<sha> bash docs/screenshots/issue-2333/built/run.sh [drive ...]
 #
@@ -104,15 +107,13 @@ for tree in before after; do
   ref=$BEFORE; [ $tree = after ] && ref=$AFTER
   for navy in knights commune; do
     views=$KNIGHTS; [ $navy = commune ] && views=$COMMUNE
-    run glass-$navy-$tree "$ref" roster PITCH=18,10 \
-      node "$STEPS/issue-2333/lamps-out.mjs" $navy "$OUT/glass-$navy-$tree"
     for q in high low; do
       # shellcheck disable=SC2086 # each view is an argument
       run lamps-$navy-$q-$tree "$ref" roster QUALITY=$q \
         node "$STEPS/issue-2333/silent.mjs" $navy "$OUT/lamps-$navy-$q-$tree" $views
-      run play-$navy-$q-$tree "$ref" roster QUALITY=$q \
-        node "$STEPS/issue-2333/built/play.mjs" $navy "$OUT/play-$navy-$q-$tree"
     done
+    run play-$navy-$tree "$ref" roster \
+      node "$STEPS/issue-2333/built/play.mjs" $navy "$OUT/play-$navy-$tree"
   done
   run pass-$tree "$ref" roster STILLS=240 \
     node "$STEPS/issue-2333/built/play.mjs" knights "$OUT/pass-$tree" pass
@@ -121,6 +122,10 @@ for tree in before after; do
       node "$STEPS/issue-2374/wall.mjs" built "$OUT/wall-$q-$tree"
   done
   run clip-$tree "$ref" - STILLS=240 node "$STEPS/issue-2374/wall.mjs" built "$OUT/clip-$tree" clip
+done
+for navy in knights commune; do
+  run glass-$navy-after "$AFTER" roster PITCH=18,10 \
+    node "$STEPS/issue-2333/lamps-out.mjs" $navy "$OUT/glass-$navy-after"
 done
 for r in 1 2; do
   for tree in before after; do

@@ -54,13 +54,25 @@ node docs/screenshots/issue-2374/wall.mjs built <built-dir>        # the servers
 node docs/screenshots/issue-2374/wall.mjs built <clip-dir> clip
 QUALITY=low node docs/screenshots/issue-2374/wall.mjs built <low-dir>
 python3 docs/screenshots/issue-2374/built/sheet.py <main-dir> <built-dir> <option-dir> <out-dir>
-node tools/render-stack/framediff.mjs <a.png> <b.png> --floor=<a-again.png> --area=frame --box=wall:0,700,1920,1080
-# the boxes, High from the top, then Low: 0,60,1920,410 · 420,300,1500,690 · 420,300,1500,740 · 420,300,1500,760 ·
-# 420,300,1500,650 · 620,215,1300,865 · 200,260,600,860 · 0,700,1920,1080 · 420,800,1500,850 · 420,800,1500,850 ·
-# 420,710,1500,850
+node tools/render-stack/framediff.mjs <main>.png <built>.png --floor=<main-again>.png --area=frame --box=wall:<box>
 ```
+
+The three takes at Low are here for the low camera and for Close, `main`, `main` again and built:
+
+```bash
+cd docs/screenshots/issue-2374/built/low
+node ../../../../../tools/render-stack/framediff.mjs in-base.png in-built.png \
+  --floor=in-base-again.png --area=frame --box=wall:0,700,1920,1080
+node ../../../../../tools/render-stack/framediff.mjs close-base.png close-built.png \
+  --floor=close-base-again.png --area=frame --box=wall:420,800,1500,850
+```
+
+The table's other boxes, from its top: `0,60,1920,410`, `420,300,1500,690`, `420,300,1500,740`, `420,300,1500,760`,
+`420,300,1500,650`, `620,215,1300,865` and `200,260,600,860` at High, and `420,800,1500,850` and `420,710,1500,850`
+for the south edge at Low.
 
 [The GPU run](../../issue-2333/built/run.sh) takes all of it on the named GPU, with gate 6's timing.
 
 Related: [art-direction.md](../../../art-direction.md) · [map-visuals.md](../../../map-visuals.md) ·
-[invariants.md](../../../invariants.md), row 72 · [issue-2361](../../issue-2361/README.md)
+[invariants.md](../../../invariants.md), whose row on the open water round a map holds this ·
+[issue-2361](../../issue-2361/README.md)

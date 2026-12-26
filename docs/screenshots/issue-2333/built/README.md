@@ -62,7 +62,7 @@ HUD's words and the rings round the selected hulls, most where two cross: 390, 2
 671 built, and on the Commune 356, 248 and 527 before and 357, 248 and 528 built ([play.py](play.py)).
 
 [The clip](pass.mp4), before above built, passes the silent Responsory from 18°, 48 stills at 12 a second. Its bow
-lamps flash white in 17 of them before, and in none built.
+lamps flash white in 10 of them before, and in none built.
 
 ## What moved in the models
 
@@ -97,4 +97,4 @@ trees, with [#2374's wall](../../issue-2374/built/README.md) and gate 6's timing
 
 Related: [graphics-standards.md](../../../graphics-standards.md), gate 3 ·
 [asset-prompts-3d.md](../../../asset-prompts-3d.md), "A lamp's glass" ·
-[invariants.md](../../../invariants.md), row 71
+[invariants.md](../../../invariants.md), whose row on the glass and the plate of every model holds this
