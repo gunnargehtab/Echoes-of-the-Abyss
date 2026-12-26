@@ -70,12 +70,19 @@ describe('a yard delivers its hulls in open water (#2396)', () => {
     assert.ok(terrain.admits(x, y, depth), `at ${x.toFixed(0)}, ${y.toFixed(0)} it is in the rock`);
   });
 
-  it('in open water it comes out toward the middle of the map, as ever', () => {
-    const terrain = new Terrain(12000, 12000, 250, { floorM: 2600 });
-    const match = new Match(undefined, { fauna: false, seed: 2396, terrain });
-    const hull = launched(match, 3000, 9000);
-    const off = APART_M / Math.SQRT2;
-    assert.ok(Math.abs(Position.x[hull]! - (3000 + off)) < 1, `x ${Position.x[hull]}`);
-    assert.ok(Math.abs(Position.y[hull]! - (9000 - off)) < 1, `y ${Position.y[hull]}`);
-  });
+  for (const [where, floorM, depthM] of [
+    ['in open water', 2600, 600],
+    ['on a plateau shallower than it works at, with deep water behind the yard', 300, 300],
+  ] as const) {
+    it(`${where} it comes out toward the middle of the map, as ever`, () => {
+      const terrain = new Terrain(12000, 12000, 250, { floorM });
+      terrain.fillGround(2000, 9250, 1000, 1000, { floorM: 2600 });
+      const match = new Match(undefined, { fauna: false, seed: 2396, terrain });
+      const hull = launched(match, 3000, 9000);
+      const off = APART_M / Math.SQRT2;
+      assert.ok(Math.abs(Position.x[hull]! - (3000 + off)) < 1, `x ${Position.x[hull]}`);
+      assert.ok(Math.abs(Position.y[hull]! - (9000 - off)) < 1, `y ${Position.y[hull]}`);
+      assert.equal(Position.depth[hull], depthM);
+    });
+  }
 });

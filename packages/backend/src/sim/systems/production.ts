@@ -63,13 +63,16 @@ export function productionSystem(world: SimWorld): void {
       // pressure rating tolerates, whatever depth the factory sits at.
     });
     // Deliver just off the structure's apron, biased toward the map centre so
-    // fresh hulls do not stack on the footprint. At the hull's own depth, and
-    // beside a wall at the nearest open spot round the yard (#2396).
+    // fresh hulls do not stack on the footprint. Beside a wall, at the nearest
+    // open spot round the yard (#2396), and no deeper than the yard's own ground.
+    const { terrain } = world;
+    const depthM = Math.min(Position.depth[hull]!, terrain.floorAt(x, y));
     const offM = structureStatsFor(Structure.kind[eid] as StructureKind).radiusM + 60;
-    const bearing = Math.atan2(world.terrain.heightM / 2 - y, world.terrain.widthM / 2 - x);
-    world.terrain.openPlace(x, y, offM, bearing, Position.depth[hull]!, berth);
+    const bearing = Math.atan2(terrain.heightM / 2 - y, terrain.widthM / 2 - x);
+    terrain.openPlace(x, y, offM, bearing, depthM, berth);
     Position.x[hull] = berth.x;
     Position.y[hull] = berth.y;
+    Position.depth[hull] = depthM;
     // The yard's rally point (#435): a launched hull goes where the yard was
     // told to send it, on the tick it launches, as a plain move — it routes
     // like any other and is loud like any other.
