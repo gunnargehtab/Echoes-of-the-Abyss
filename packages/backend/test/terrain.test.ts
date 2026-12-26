@@ -540,6 +540,20 @@ describe('Terrain water column', () => {
     assert.equal(t.shallowestAlong(100, 100, 1600, 900), 700);
   });
 
+  it('names the first ground in a hull’s way that it can climb over (#2394)', () => {
+    const t = new Terrain(2000, 500, 250, { floorM: 2600 });
+    t.fillGround(1000, 0, 250, 500, { floorM: 1800 });
+    t.fillGround(1250, 0, 250, 500, { floorM: 700 });
+    const ahead = (depthM: number): number => t.groundAhead(100, 100, 1900, 100, depthM);
+    assert.equal(ahead(2570), 1800, 'the first of the two');
+    assert.equal(ahead(1770), 700);
+    assert.equal(ahead(600), Infinity, 'nothing stops it');
+    t.fillGround(500, 0, 250, 500, { floorM: 2600, ceilingM: 1000 });
+    assert.equal(ahead(2570), 1800, 'a 1,000 m roof before it is no matter');
+    assert.equal(ahead(1770), Infinity, 'that roof stops a climb to 700 m');
+    assert.equal(ahead(600), Infinity, 'and is rock to a hull above it');
+  });
+
   it('makes a roofed passage reachable only from below its roof', () => {
     const t = new Terrain(4000, 4000, 250, { floorM: 2800 });
     t.fillGround(1000, 1000, 1000, 1000, { floorM: 380 });

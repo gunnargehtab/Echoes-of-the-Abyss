@@ -179,10 +179,11 @@ and dive for themselves.
 ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). The water
 nearest a wall's top can be in the tunnel through the wall, and there the roof would stop
 the climb, for good. So the route ends at the nearest place the hull can climb from,
-wherever there is one, and so does the route of a hull rising by a depth order. A hull that
-comes to a roof all the same, shoved under it by its fleet or led there by the foot of the
-wall, is sent out to such a place again. One that a building keeps off the end of its route
-climbs beside the building, unless it is wedged between that and a cliff
+wherever there is one, and the hull climbs there for the first ground in its way. The route
+of a hull rising by a depth order ends so too. A hull that comes to a roof all the same,
+shoved under it by its fleet or led there by the foot of the wall, is sent out to such a
+place again. One that a building keeps off the end of its route climbs beside the building,
+unless it is wedged between that and a cliff
 ([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399)).
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new

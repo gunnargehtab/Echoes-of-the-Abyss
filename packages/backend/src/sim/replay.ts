@@ -58,8 +58,8 @@ import { eidOfLocalId } from './world.ts';
  * layout is unchanged. A v34 recording on the Labyrinth diverges at its first
  * checkpoint, and one on any other map at the first of these it meets: a step the
  * rounding decides, whether or not a hull slipped, a hold, a deck or a yard opened
- * beside a wall, a craft's station in a building (#2398), a climb, a jam. That would
- * be reported as a fault in determinism.
+ * beside a wall, a craft's station in a building (#2398) or its way round its carrier
+ * (#2390), a climb, a jam. That would be reported as a fault in determinism.
  *
  * 34: handles have a key of their own (#1959). A file carries the 128-bit
  * secret its contact and mark handles were minted under, beside the seed that

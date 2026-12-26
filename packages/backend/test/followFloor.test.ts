@@ -725,6 +725,19 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
   });
 
+  it('climbs there for the first ground in its way, though a roof is over the water behind it', () => {
+    // A basin, a 700 m ledge out of it, and the place on a 450 m shelf beside the ledge. The
+    // way straight there crosses the shelf's corner, and a cell's length on it is under the
+    // roof of a tunnel's mouth.
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 100 });
+    terrain.fillGround(0, 0, 1250, 750, { floorM: 1800 });
+    terrain.fillGround(500, 750, 250, 750, { floorM: 700 });
+    terrain.fillGround(0, 1250, 500, 750, { floorM: 450 });
+    terrain.fillGround(250, 1500, 500, 500, { floorM: 1800, ceilingM: 800 });
+    const trip = followed(plainMatch(terrain), UnitKind.Corvette, [625, 250], [202, 1760]);
+    assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+  });
+
   it('is searched for once a second while a roof holds it, and at no other time for that', () => {
     // A room 2 km long and a cell wide with a 520 m roof, or a part of one. The place is on
     // the wall beside it, at 450 m, so no route from under the roof reaches it.
