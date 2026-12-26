@@ -33,8 +33,10 @@ import {
   STRUCTURE_AURAS,
   UnitKind,
   statsFor,
+  unitRadiusM,
   type EchoSnapshot,
 } from '@echoes/shared';
+import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { spawnFauna, spawnUnit } from '../src/sim/world.ts';
 import { Terrain } from '../src/sim/terrain.ts';
@@ -186,6 +188,43 @@ describe('the hold — boarding and landing', () => {
       const unit = own.units.find((u) => u.id === eid)!;
       assert.equal(unit.aboard, undefined, 'and no longer reported as cargo');
     }
+  });
+
+  it('lands no hull in the rock beside it, and as far out as the water goes (#2390)', () => {
+    // At the foot of the Rift's wall, 50 m from it and 30 m over the floor. Most of
+    // the ring is in the cliff ahead or in the shelf beside it.
+    const depth = 2870;
+    const match = new Match(mapById('abyssal-rift-corridor'), { fauna: false, seed: 501 });
+    match.addPlayer(0, Faction.Bathyarch);
+    const { terrain } = match.world;
+    const freighter = hull(match, Faction.Bathyarch, UnitKind.Freighter, 6200, 3625, depth);
+    const scouts = [...Array(6).keys()].map((i) =>
+      hull(match, Faction.Bathyarch, UnitKind.LightScout, 6070, 3560 + 25 * i, depth)
+    );
+    load(match, freighter, scouts);
+    const [cx, cy] = [Position.x[freighter]!, Position.y[freighter]!];
+    match.orderDisembark(0, freighter);
+    const ring = unitRadiusM(UnitKind.Freighter) * HOLD.LANDING_RING_RADII;
+    let short = 0;
+    scouts.forEach((eid, i) => {
+      const [x, y] = [Position.x[eid]!, Position.y[eid]!];
+      const place = `scout ${i}, ${(x - cx).toFixed(0)}, ${(y - cy).toFixed(0)} m from its carrier`;
+      assert.ok(terrain.admits(x, y, depth), `${place}, is in the rock`);
+      assert.equal(Position.depth[eid], depth, `${place}, is not at its depth`);
+      const angle = (i / scouts.length) * Math.PI * 2;
+      const [rx, ry] = [cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring];
+      if (terrain.admits(rx, ry, depth)) {
+        assert.ok(Math.hypot(x - rx, y - ry) < 1, `${place}, is off its place on the ring`);
+        return;
+      }
+      short++;
+      assert.ok(Math.hypot(x - cx, y - cy) > 100, `${place}, is on top of it`);
+      const byRock = [-16, 16].some(
+        (m) => !terrain.admits(x + m, y, depth) || !terrain.admits(x, y + m, depth)
+      );
+      assert.ok(byRock, `${place}, stopped in open water`);
+    });
+    assert.ok(short >= 2, `the premise: ${short} places on the ring are rock`);
   });
 
   it('takes any other order as the end of a boarding', () => {

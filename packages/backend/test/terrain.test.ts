@@ -19,7 +19,7 @@ import {
   maxAudibleRangeM,
 } from '@echoes/shared';
 import { MAPS, MISSION_MAPS, terrainFor } from '../src/sim/maps/index.ts';
-import { Terrain, shapeContains, type Shape } from '../src/sim/terrain.ts';
+import { SOLID, Terrain, shapeContains, type Shape } from '../src/sim/terrain.ts';
 import { EchoLayer } from '../src/sim/systems/echoLayer.ts';
 import { Acoustic, Position } from '../src/sim/components.ts';
 import { createSimWorld, spawnUnit } from '../src/sim/world.ts';
@@ -618,6 +618,61 @@ describe('a step is tested where it will be stored (#2389)', () => {
     }
     assert.ok(refusals > 2000, `the premise: ${refusals} refusals at the edges of the maps`);
     assert.equal(slipped.length, 0, `${slipped.length} steps into rock, the first ${slipped[0]}`);
+  });
+});
+
+describe('a hull put out by another goes as far as the water does (#2390)', () => {
+  const RING_M = 200;
+  const out = { x: 0, y: 0 };
+
+  it('ends in water from every place on every shipped map, all round the ring', () => {
+    let rock = 0;
+    const inRock: string[] = [];
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const terrain = terrainFor(map);
+      for (let y = 40; y < terrain.heightM; y += terrain.cellM / 2) {
+        for (let x = 40; x < terrain.widthM; x += terrain.cellM / 2) {
+          // The floor's own depth and the roof's: a neighbour that refuses any depth
+          // that fits here refuses one of them.
+          for (const depthM of [terrain.floorAt(x, y), terrain.ceilingAt(x, y)]) {
+            if (!terrain.admits(x, y, depthM)) continue;
+            for (let i = 0; i < 6; i++) {
+              const angle = (i / 6) * Math.PI * 2;
+              const [tx, ty] = [x + Math.cos(angle) * RING_M, y + Math.sin(angle) * RING_M];
+              if (!terrain.admits(tx, ty, depthM)) rock++;
+              terrain.putOut(x, y, tx, ty, depthM, out);
+              if (terrain.admits(out.x, out.y, depthM)) continue;
+              inRock.push(`${map.id}: from ${x}, ${y} at ${depthM} m to ${out.x}, ${out.y}`);
+            }
+          }
+        }
+      }
+    }
+    assert.ok(rock > 5000, `the premise: ${rock} places on a ring are rock`);
+    assert.equal(inRock.length, 0, `${inRock.length} put out in rock, the first ${inRock[0]}`);
+  });
+
+  it('stops at a wall it could jump, and goes on along its face', () => {
+    // A wall one cell of 100 m thick, and a carrier 10 m from it.
+    const terrain = new Terrain(2000, 2000, 100, { floorM: 1600 });
+    terrain.fillGround(1000, 0, 100, 2000, SOLID);
+    assert.ok(terrain.admits(990 + RING_M, 500, 900), 'the premise: there is water past it');
+    // Straight at the wall, and then the rest of the 200 m along it.
+    terrain.putOut(990, 500, 990 + RING_M, 500, 900, out);
+    assert.ok(out.x > 980 && out.x < 1000, `it ended at x ${out.x}`);
+    assert.ok(out.y > 680 && out.y < 701, `it ended at y ${out.y}`);
+    // Aslant, and away from the higher coordinate, along the wall's other half.
+    terrain.putOut(990, 500, 990 + 120, 340, 900, out);
+    assert.ok(out.x > 980 && out.x < 1000, `aslant it ended at x ${out.x}`);
+    assert.ok(out.y > 299 && out.y < 341, `aslant it ended at y ${out.y}`);
+    // A place a hair short of the wall is stored on its edge, which is the wall's.
+    terrain.putOut(900, 500, 1000 - 1e-6, 500, 900, out);
+    assert.ok(out.x < 1000, `a hair short of the wall it ended at x ${out.x}`);
+    // A wall that does not refuse the depth stops nothing.
+    terrain.fillGround(1000, 0, 100, 2000, { floorM: 1000 });
+    terrain.putOut(990, 500, 990 + RING_M, 500, 900, out);
+    assert.equal(out.x, 990 + RING_M);
+    assert.equal(out.y, 500);
   });
 });
 

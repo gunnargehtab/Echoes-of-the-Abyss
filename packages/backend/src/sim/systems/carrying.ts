@@ -168,15 +168,19 @@ function board(world: SimWorld, carrier: number, eid: number): void {
   Acoustic.sig[eid] = 0;
 }
 
+/** Reused across landings: `Terrain.putOut` writes here rather than allocating. */
+const berth = { x: 0, y: 0 };
+
 /**
  * Land a carrier's whole hold around it, at its depth. Returns what landed.
  *
  * A ring, not a pile: `HOLD.LANDING_RING_RADII` of the carrier's own radius,
  * spread evenly, so separation has nothing to untangle on the tick the hold
- * opens. Each landed hull arrives with no orders and no posture — where it
- * is and how deep it is are the carrier's, and the rest is the player's next
- * order. The Antiphon's landing carries the Spire's grant on a clock, on the
- * hulls it landed and nothing else (docs/units.md).
+ * opens. Beside a wall a hull goes out only as far as the water does (#2390).
+ * Each landed hull arrives with no orders and no posture — where it is and how
+ * deep it is are the carrier's, and the rest is the player's next order. The
+ * Antiphon's landing carries the Spire's grant on a clock, on the hulls it
+ * landed and nothing else (docs/units.md).
  */
 export function landHold(world: SimWorld, carrier: number): number[] {
   const aboard = world.holds.get(carrier);
@@ -193,8 +197,10 @@ export function landHold(world: SimWorld, carrier: number): number[] {
     const angle = (i / landed.length) * Math.PI * 2;
     removeComponent(world, Carried, eid);
     addComponent(world, Position, eid);
-    Position.x[eid] = world.terrain.clampXM(cx + Math.cos(angle) * ring);
-    Position.y[eid] = world.terrain.clampYM(cy + Math.sin(angle) * ring);
+    const [tx, ty] = [cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring];
+    world.terrain.putOut(cx, cy, tx, ty, depth, berth);
+    Position.x[eid] = berth.x;
+    Position.y[eid] = berth.y;
     Position.depth[eid] = depth;
     Velocity.x[eid] = 0;
     Velocity.y[eid] = 0;

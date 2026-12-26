@@ -470,7 +470,10 @@ itself, and each is a place this could have gone quietly wrong:
   ([#2389](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2389)): a position is
   an f32, and one admitted a hair short of a cell's edge was rounded onto it, which is the
   next cell's rock. A hull pressed along a cliff by its own fleet slipped in so, and sailed
-  through until the ground had lifted it out.
+  through until the ground had lifted it out. Nor is one set down in it
+  ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): a hull off a
+  transport and a craft off a deck go out from their carrier by the same steps, so a wall
+  stops them too.
 
 ---
 

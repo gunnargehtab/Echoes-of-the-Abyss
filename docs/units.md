@@ -539,11 +539,13 @@ taking the carrier's depth and Pressure Rating and dying with it — and the loa
 **+3 SIG per berth carried**, at every posture, Silent Running included, and as nothing else.
 Every SIG figure below is the *empty* figure; a full hold adds three times its capacity, and
 the full figures are written beside them. Embarking is an order given to the hull, which
-closes on its carrier and boards within 150 m of it and 100 m of its depth; disembarking is an
-order given to the carrier, which lands its whole hold in a ring around itself, at its own
-depth. None of the four carries a weapon, and none can be carried: a hold is not a berth for
-another hold. Each is the fourth line of its navy's argument, and each is that navy's way of
-*arriving*.
+closes on its carrier and boards within 150 m of it and 100 m of its depth; disembarking is
+an order given to the carrier, which lands its whole hold in a ring around itself, at its
+own depth. Beside a wall a hull goes out only as far as the water does: it lies against the
+rock, on its transport's side of it
+([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)). None of the four
+carries a weapon, and none can be carried: a hold is not a berth for another hold. Each is
+the fourth line of its navy's argument, and each is that navy's way of *arriving*.
 
 Freighter (Foundry)
 

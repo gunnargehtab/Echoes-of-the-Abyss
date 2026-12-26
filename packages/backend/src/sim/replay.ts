@@ -51,7 +51,8 @@ import { eidOfLocalId } from './world.ts';
  * hulls there hold clear of each other and of a work in depth, and keep a climb they
  * have begun at the end of their route; on the crater a work holds a hull in depth
  * too. On every map a step is tested where its end is stored (#2389), so a hull
- * pressed along a cliff is no longer rounded into it. The file layout is unchanged.
+ * pressed along a cliff is no longer rounded into it, and a hold or a deck beside a
+ * wall puts its hulls out as far as the water goes (#2390). The file layout is unchanged.
  * A v34 recording on the Labyrinth diverges at its first checkpoint, and one on any
  * other map at the first step the rounding decides, whether or not a hull slipped,
  * which would be reported as a fault in determinism.

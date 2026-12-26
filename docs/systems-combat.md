@@ -782,7 +782,9 @@ replacing losses in the middle of a fight is audible doing it. That is the tell 
 bought with: you cannot hear the flight, and you can hear the deck.
 
 The craft enters the water on a ring 2.5 hull-radii from the carrier, at **the carrier's own
-depth**.
+depth**. Beside a wall it goes out only as far as the water does
+([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): the ground lifts
+whatever stands in it, and a craft holds its band.
 
 ### What a craft does
 

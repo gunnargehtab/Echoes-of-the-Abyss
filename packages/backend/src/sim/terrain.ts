@@ -533,6 +533,52 @@ export class Terrain {
   }
 
   /**
+   * Where a hull put into the water toward (toX, toY) by one at (fromX, fromY)
+   * comes to rest: a landing off a transport, a craft off a deck and on station.
+   * It goes out as a move would, and where ground stops it, it goes on along the
+   * face for what is left of the way. So it is never set down inside the rock or
+   * past it (#2390), nor against its carrier when the wall is straight ahead.
+   *
+   * With water all the way it is simply there. Beside rock it goes in steps of a
+   * sixteenth of a cell, since one the whole way would jump a wall, and with the
+   * wall dead ahead it turns toward the higher coordinate, a fixed choice.
+   */
+  putOut(
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    depthM: number,
+    out: { x: number; y: number }
+  ): void {
+    // As `Position` stores it, before it is tested (#2389).
+    const endX = Math.fround(this.clampXM(toX));
+    const endY = Math.fround(this.clampYM(toY));
+    if (this.segmentAdmits(fromX, fromY, endX, endY, depthM)) {
+      out.x = endX;
+      out.y = endY;
+      return;
+    }
+    const wayM = Math.hypot(toX - fromX, toY - fromY);
+    const steps = Math.ceil(wayM / (this.cellM / 16));
+    const dx = (toX - fromX) / steps;
+    const dy = (toY - fromY) / steps;
+    out.x = fromX;
+    out.y = fromY;
+    for (let i = 0; i < steps; i++) {
+      const x = out.x;
+      const y = out.y;
+      this.resolveStep(x, y, x + dx, y + dy, depthM, out);
+      const heldX = Math.abs(out.x - x) < Math.abs(dx) / 2;
+      const heldY = Math.abs(out.y - y) < Math.abs(dy) / 2;
+      if (heldX === heldY) continue;
+      const alongX = heldY ? (dx < 0 ? -1 : 1) * (wayM / steps - Math.abs(dx)) : 0;
+      const alongY = heldX ? (dy < 0 ? -1 : 1) * (wayM / steps - Math.abs(dy)) : 0;
+      this.resolveStep(out.x, out.y, out.x + alongX, out.y + alongY, depthM, out);
+    }
+  }
+
+  /**
    * Mean PropagationFactor along the segment from (x0,y0) to (x1,y1) —
    * the path integral the Echo Layer prices sound with (issue #37).
    *

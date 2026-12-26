@@ -164,18 +164,29 @@ function triggerFor(world: SimWorld, carrier: number, coneGated: boolean): numbe
   return best;
 }
 
-/** Where on its carrier's ring this craft stands, in world coordinates. */
-function stationFor(
+/** Reused across craft and ticks: `ringPlace` writes here rather than allocating. */
+const place = { x: 0, y: 0 };
+
+/**
+ * This station's place on a ring round its carrier, as far out as the water goes
+ * at the craft's depth (#2390). A place in the rock is one a craft never reaches:
+ * it would be under a move order for good, and a hull that is does not open fire
+ * on its own.
+ */
+function ringPlace(
   world: SimWorld,
   carrier: number,
   station: number,
-  places: number
+  places: number,
+  ringM: number,
+  depthM: number
 ): { x: number; y: number } {
   const angle = (station / Math.max(1, places)) * Math.PI * 2;
-  return {
-    x: world.terrain.clampXM(Position.x[carrier]! + Math.cos(angle) * FLIGHT.STATION_RING_M),
-    y: world.terrain.clampYM(Position.y[carrier]! + Math.sin(angle) * FLIGHT.STATION_RING_M),
-  };
+  const x = Position.x[carrier]!;
+  const y = Position.y[carrier]!;
+  const [toX, toY] = [x + Math.cos(angle) * ringM, y + Math.sin(angle) * ringM];
+  world.terrain.putOut(x, y, toX, toY, depthM, place);
+  return place;
 }
 
 /**
@@ -189,19 +200,20 @@ function launch(world: SimWorld, carrier: number): void {
   const deck = statsFor(Unit.kind[carrier] as UnitKind).flight!;
   const places = deck.capacity;
   const station = Flightdeck.launched[carrier]! % places;
-  const angle = (station / places) * Math.PI * 2;
   const ring = unitRadiusM(Unit.kind[carrier] as UnitKind) * FLIGHT.LAUNCH_RING_RADII;
+  const depthM = Position.depth[carrier]!;
+  const clear = ringPlace(world, carrier, station, places, ring, depthM);
 
   const eid = spawnUnit(world, {
     kind: deck.craft,
     slot: Owner.slot[carrier]!,
     faction: Owner.faction[carrier] as Faction,
-    x: world.terrain.clampXM(Position.x[carrier]! + Math.cos(angle) * ring),
-    y: world.terrain.clampYM(Position.y[carrier]! + Math.sin(angle) * ring),
+    x: clear.x,
+    y: clear.y,
     // The band the carrier is holding, and the only one this craft will ever
     // have: §15's depth rule is the hull having no drive for the column, so
     // the depth it is launched into is the depth it dies at.
-    depth: Position.depth[carrier]!,
+    depth: depthM,
     heading: hasComponent(world, Heading, carrier) ? Heading.rad[carrier]! : 0,
   });
 
@@ -300,7 +312,9 @@ export function flightSystem(world: SimWorld, destroyed: number[]): void {
     // stand on its ring otherwise.
     if (hasComponent(world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
     const places = statsFor(Unit.kind[carrier] as UnitKind).flight?.capacity ?? 1;
-    const station = stationFor(world, carrier, Craft.station[eid]!, places);
+    const depthM = Position.depth[eid]!;
+    const ringM = FLIGHT.STATION_RING_M;
+    const station = ringPlace(world, carrier, Craft.station[eid]!, places, ringM, depthM);
     if (
       Math.hypot(station.x - Position.x[eid]!, station.y - Position.y[eid]!) > STATION_TOLERANCE_M
     ) {
