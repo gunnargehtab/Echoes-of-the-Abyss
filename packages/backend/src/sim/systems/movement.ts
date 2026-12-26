@@ -366,13 +366,20 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
   return Math.max(rated, owedDepthM(eid, holdDepthM), depthM);
 }
 
+/** What a gap beside a carrier is wider than the craft's own path through it, metres. */
+const GAP_M = 1;
+
 /**
- * Whether a craft's way round its carrier on this side, from where it is to where it
- * is bound, is water at its own depth: the arc `clear` off the carrier's centre, a
- * sixteenth of a turn at a time. Side 1 leaves the carrier to starboard, so the
- * bearing it is seen on falls; -1 leaves it to port.
+ * Whether a craft can go round its carrier on this side, `clear` off its centre, from
+ * where it is to where it is bound: whether no rock at its depth, nor the map's edge,
+ * is in the way. Side 1 leaves the carrier to port, so the bearing the craft is seen on
+ * falls; -1 leaves it to starboard.
+ *
+ * Rock is asked for once, where it comes nearest the carrier, and shuts the side that
+ * passes that bearing. Looking along the way itself gave another answer as the craft
+ * moved, so near a corner of rock one turned about every tick and went nowhere (#2390).
  */
-function roundsInWater(
+function roundsClear(
   world: SimWorld,
   eid: number,
   carrier: number,
@@ -380,19 +387,32 @@ function roundsInWater(
   side: number
 ): boolean {
   const { terrain } = world;
+  const { cellM } = terrain;
   const x = Position.x[carrier]!;
   const y = Position.y[carrier]!;
-  const from = Math.atan2(Position.y[eid]! - y, Position.x[eid]! - x);
-  const to = Math.atan2(aim.y - y, aim.x - x);
+  const depthM = Position.depth[eid]!;
   const turn = Math.PI * 2;
-  const sweep = ((((from - to) * side) % turn) + turn) % turn;
-  const steps = Math.ceil(sweep / (turn / 16));
-  for (let i = 1; i < steps; i++) {
-    const angle = from - (side * sweep * i) / steps;
-    const px = x + Math.cos(angle) * clear;
-    const py = y + Math.sin(angle) * clear;
-    if (px < 0 || py < 0 || px > terrain.widthM || py > terrain.heightM) return false;
-    if (!terrain.admits(px, py, Position.depth[eid]!)) return false;
+  const from = Math.atan2(Position.y[eid]! - y, Position.x[eid]! - x);
+  /** How far round from the craft, on this side, a bearing from the carrier lies. */
+  const past = (dx: number, dy: number): number =>
+    ((((from - Math.atan2(dy, dx)) * side) % turn) + turn) % turn;
+  const sweep = past(aim.x - x, aim.y - y);
+
+  const cx = Math.floor(x / cellM);
+  const cy = Math.floor(y / cellM);
+  const shut = (i: number, j: number): boolean =>
+    i < 0 || j < 0 || i >= terrain.cols || j >= terrain.rows || !terrain.admitsCell(i, j, depthM);
+  // `clear` is under a cell, so only the eight cells about the carrier's come that near.
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      if ((i === 0 && j === 0) || !shut(cx + i, cy + j)) continue;
+      // Beside another shut cell a corner one is no nearer: the wall goes on.
+      if (i !== 0 && j !== 0 && (shut(cx + i, cy) || shut(cx, cy + j))) continue;
+      // To the nearest point of that cell. On the edge itself it still has a bearing.
+      const dx = i === 0 ? 0 : (i < 0 ? cx : cx + 1) * cellM - x + i * 1e-6;
+      const dy = j === 0 ? 0 : (j < 0 ? cy : cy + 1) * cellM - y + j * 1e-6;
+      if (Math.hypot(dx, dy) < clear + GAP_M && past(dx, dy) < sweep) return false;
+    }
   }
   return true;
 }
@@ -446,28 +466,27 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   if (along <= 0) return;
 
   const d2 = cx * cx + cy * cy;
+  if (d2 === 0) return;
+  const touching = d2 <= clear2;
+  // Clear of it: does the leg pass inside the disk before the aim?
+  if (!touching && (along >= leg || d2 - along * along >= clear2)) return;
+
   // Left or right of the leg, and which side of the carrier to pass.
   const cross = cx * ay - cy * ax;
   let side = cross < 0 ? -1 : 1;
-  if (!roundsInWater(world, eid, carrier, clear, side)) {
-    if (roundsInWater(world, eid, carrier, clear, -side)) side = -side;
+  if (!roundsClear(world, eid, carrier, clear, side)) {
+    if (roundsClear(world, eid, carrier, clear, -side)) side = -side;
   }
 
+  const d = Math.sqrt(d2);
   let dirX: number;
   let dirY: number;
-  if (d2 <= clear2) {
+  if (touching) {
     // Touching: slide along the hull, perpendicular to the line of centres
     // and on the same side the tangent below would take.
-    const d = Math.sqrt(d2);
-    if (d === 0) return;
     dirX = (-cy / d) * side;
     dirY = (cx / d) * side;
   } else {
-    // Clear of it: does the leg pass inside the disk before the aim?
-    if (along >= leg) return;
-    const miss2 = d2 - along * along;
-    if (miss2 >= clear2) return;
-    const d = Math.sqrt(d2);
     const bearing = Math.atan2(cy, cx) + side * Math.asin(clear / d);
     dirX = Math.cos(bearing);
     dirY = Math.sin(bearing);

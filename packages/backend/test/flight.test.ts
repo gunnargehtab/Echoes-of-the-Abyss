@@ -630,6 +630,45 @@ describe('a deck beside a wall (#2390)', () => {
     }
   });
 
+  // One way round the carrier is shut, and it is the way the leg to the target leans.
+  for (const [where, map, from, at] of [
+    ['a corner of rock', 'abyssal-rift-corridor', [6820.2, 2182.1], [6787.7, 3039.1]],
+    ['the map’s edge', undefined, [40, 6000], [40, 6900]],
+  ] as const) {
+    it(`sends every craft at its target, round the carrier by the open way: ${where}`, () => {
+      const kind = UnitKind.Offertory;
+      const { capacity, craft: craftKind } = statsFor(kind).flight!;
+      const open = { terrain: new Terrain(12000, 12000, 250, { floorM: 3200 }) };
+      const match = new Match(map && mapById(map), {
+        fauna: false,
+        seed: 838,
+        ...(map === undefined ? open : {}),
+      });
+      match.addPlayer(0, Faction.Hadron);
+      match.addPlayer(1, Faction.Bathyarch);
+      const eid = hull(match, 0, Faction.Hadron, kind, from[0], from[1], 600);
+      Heading.rad[eid] = Math.atan2(at[1] - from[1], at[0] - from[0]);
+      match.orderHold(0, eid, true);
+      const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch, depth: 600 };
+      const target = spawnUnit(match.world, { ...foe, x: at[0], y: at[1], weaponsCold: true });
+      Health.hp[target] = Health.max[target] = 1e6;
+      match.orderAttackContact(0, eid, handleFor(match, target));
+      const nearest = new Map<number, number>();
+      for (let t = 0; t < FLIGHT.LAUNCH_INTERVAL_S * capacity + 20; t += 1 / SIM.TICK_HZ) {
+        match.update(STEP_MS);
+        for (const craft of flightOf(match, eid)) {
+          const [dx, dy] = [Position.x[craft]! - at[0], Position.y[craft]! - at[1]];
+          nearest.set(craft, Math.min(nearest.get(craft) ?? Infinity, Math.hypot(dx, dy)));
+        }
+      }
+      assert.equal(nearest.size, capacity, 'the premise: the whole deck went');
+      const reachM = statsFor(craftKind).attackRangeM;
+      for (const awayM of nearest.values()) {
+        assert.ok(awayM <= reachM, `a craft came no nearer than ${awayM.toFixed(0)} m`);
+      }
+    });
+  }
+
   it('gives no craft a station inside a building (#2398)', () => {
     // Beside the player's own Bastion and Foundry, whose footprints take a place or two
     // of the ring. At the depth this navy's craft are rated for.
