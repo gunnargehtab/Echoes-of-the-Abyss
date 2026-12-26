@@ -511,8 +511,8 @@ export class Terrain {
         const beside = this.easier(last - lastCx + cx, index - cx + lastCx, depthM);
         if (this.stops(beside, depthM) === WATER) crossed[count++] = beside;
         else if (this.stops(index, depthM) === WATER) {
-          // A corner shut on both sides. Where the cell past it stops the hull as well, the
-          // climb or the dive that one asks for gets it round the corner too.
+          // A corner shut on both sides. Where the cell past it stops the hull as well, that
+          // one is read first, and the corner again at the depth it asks for.
           crossed[count++] = beside;
           return count;
         }
@@ -549,53 +549,40 @@ export class Terrain {
   }
 
   /**
-   * Whether a hull at `depthM`, steering straight from (x0, y0) at (x1, y1) and rising to
-   * `risesToM` at the shallowest, gets on from there (#2394). A follower of the floor rises
-   * as far as the ground asks, 0 here. What decides is the first cell that stops it:
+   * What a hull at `depthM` climbs for from (x0, y0), steering straight from there at
+   * (x1, y1): the floor of the first ground that stops it (#2394). `risesToM` is the depth
+   * it is rising to, 0 for a follower of the floor, which rises as far as the ground asks.
    *
-   * - ground, unless a roof before it is deeper than that ground;
-   * - a roof to dive under, where the water before it is as deep as that roof, unless the
-   *   hull is held at a roof already, where it neither climbs nor dives;
-   * - not rock.
+   * NaN where the climb gets it no further, and another place may: under a roof no higher
+   * than the hull, or before ground behind a deeper roof. For a follower also before rock,
+   * or before a roof to dive under with the water there too shallow to dive.
    *
-   * True as well for a hull that gains nothing by another place: one that keeps its depth,
-   * and one that rises to an ordered depth, where rock, a roof to dive under or ground
-   * shallower than that depth is in the way.
+   * Infinity where it has nothing to climb for and no place would serve it better: a hull
+   * that keeps its depth, one before a roof it can dive under, and one rising to an ordered
+   * depth before rock, such a roof or ground shallower than that depth.
    */
-  canRiseOver(
+  climbFor(
     x0: number,
     y0: number,
     x1: number,
     y1: number,
     depthM: number,
     risesToM: number
-  ): boolean {
-    if (risesToM >= depthM) return true;
+  ): number {
+    if (risesToM >= depthM) return Infinity;
     const count = this.cross(x0, y0, x1, y1, depthM);
     const last = this.crossed[count - 1]!;
     const roofM = this.roofBefore(count);
-    const floorM = this.floor[last]!;
+    if (roofM >= depthM) return NaN;
     const stop = this.stops(last, depthM);
-    if (stop === GROUND) return roofM <= floorM || risesToM > floorM;
-    if (stop === ROOF) {
-      const deepEnough = this.floor[this.crossed[count - 2]!]! >= this.ceiling[last]!;
-      return roofM < depthM && (deepEnough || risesToM > 0);
+    if (stop === GROUND) {
+      const floorM = this.floor[last]!;
+      if (risesToM > floorM) return Infinity;
+      return roofM <= floorM ? floorM : NaN;
     }
-    return stop === WATER || risesToM > 0;
-  }
-
-  /**
-   * The first ground that stops a hull at `depthM` steering straight from (x0, y0) at
-   * (x1, y1), as `canRiseOver` finds it: its floor, for the hull to climb over. Infinity
-   * where nothing stops it, or where rock or a roof is in the way of the climb.
-   */
-  groundAhead(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
-    const count = this.cross(x0, y0, x1, y1, depthM);
-    const last = this.crossed[count - 1]!;
-    const floorM = this.floor[last]!;
-    return this.stops(last, depthM) === GROUND && this.roofBefore(count) <= floorM
-      ? floorM
-      : Infinity;
+    if (stop === WATER || risesToM > 0) return Infinity;
+    if (stop === ROCK) return NaN;
+    return this.floor[this.crossed[count - 2]!]! >= this.ceiling[last]! ? Infinity : NaN;
   }
 
   /** The deepest roof over the first `count` cells `cross` found, but for the last. */

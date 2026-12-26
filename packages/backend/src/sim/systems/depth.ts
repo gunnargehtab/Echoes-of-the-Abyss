@@ -285,14 +285,10 @@ function followTheFloor(world: SimWorld, eid: number): void {
     let tx = MoveOrder.x[eid]!;
     let ty = MoveOrder.y[eid]!;
     const plan = world.paths.get(eid);
-    const underWay = plan !== undefined && plan.index < plan.waypoints.length >> 1;
-    if (underWay) {
+    if (plan !== undefined && plan.index < plan.waypoints.length >> 1) {
       tx = plan.waypoints[2 * plan.index]!;
       ty = plan.waypoints[2 * plan.index + 1]!;
     }
-    // At the end of a route that does not reach the order. A volumetric route climbs for
-    // itself, and ends in no such place.
-    const atEnd = plan !== undefined && plan.exhausted && !underWay && !world.volumetricRoutes;
     const dx = tx - x;
     const dy = ty - y;
     const distance = Math.hypot(dx, dy);
@@ -305,17 +301,15 @@ function followTheFloor(world: SimWorld, eid: number): void {
       if (aheadCeiling < aheadFloor) {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
       }
-      // There it climbs for the first ground in its way, which that end was chosen for
-      // (`Terrain.canRiseOver`). The one point above can lie past a corner of that ground,
-      // under a roof, and the hull slid off and never climbed (#2394).
-      if (atEnd) {
-        const stopM = terrain.groundAhead(x, y, ax, ay, Position.depth[eid]!);
-        hold = Math.min(hold, stopM - FOLLOW_FLOOR.CLEARANCE_M);
-      }
     }
     if (plan !== undefined && !world.volumetricRoutes) {
-      // The climb for the ground ahead there stands once begun; on a way a climb has
-      // opened, the depth that way needs does (`keepTheWay` in `movement.ts`).
+      // At the end of a route that does not reach the order it climbs for the ground that
+      // end was chosen for (`Terrain.climbFor`): its own way on from there can miss that by
+      // a few metres, and it sailed off along a cliff (#2394). The climb stands once begun;
+      // on a way a climb has opened, the depth that way needs does (`keepTheWay` in
+      // `movement.ts`).
+      const atEnd = plan.exhausted && plan.index >= plan.waypoints.length >> 1;
+      if (atEnd) hold = Math.min(hold, plan.climbForM - FOLLOW_FLOOR.CLEARANCE_M);
       const climbs = hold < terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
       if (atEnd && climbs && !(plan.riseM <= hold)) plan.riseM = hold;
       if (plan.riseM < hold) hold = plan.riseM;

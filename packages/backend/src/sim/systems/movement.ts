@@ -167,6 +167,7 @@ function steerPoint(
         index: 0,
         exhausted: false,
         shortBy: 0,
+        climbForM: Infinity,
         risesToM,
         nearestM: Infinity,
         heldTicks: 0,
@@ -187,6 +188,7 @@ function steerPoint(
       plan.depths.length = 0;
       plan.exhausted = false;
       plan.shortBy = 0;
+      plan.climbForM = Infinity;
     } else if (volumetric) {
       // A depth the player gave is what is owed at the end, and stays owed
       // once reached: only a move with none returns the hull to its start.
@@ -210,6 +212,9 @@ function steerPoint(
         if (plan.depths[i] !== plan.holdDepthM) plan.owesHold = true;
       }
     } else {
+      // The climb to its ordered depth, or the one it keeps for ground, has met a roof.
+      const unfinished = follows ? plan.riseM < depthM : risesToM < depthM;
+      const climbMetRoof = unfinished && depthM <= terrain.ceilingAt(px, py);
       plan.exhausted = !world.pathfinder.findPath(
         terrain,
         px,
@@ -218,9 +223,11 @@ function steerPoint(
         ty,
         depthM,
         plan.waypoints,
-        risesToM
+        risesToM,
+        climbMetRoof
       );
       plan.shortBy = world.pathfinder.shortBy;
+      plan.climbForM = world.pathfinder.climbForM;
     }
     if (stalled && plan.exhausted && plan.waypoints.length === 2) {
       // Held off the end of its route, and the same place named again. Where a building

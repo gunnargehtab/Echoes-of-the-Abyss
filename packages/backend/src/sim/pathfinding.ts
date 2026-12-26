@@ -29,7 +29,7 @@
  *   final leg is steered straight, exactly as every leg used to be. The hull
  *   ends up pressed against the ground nearest its order, which is what it did
  *   before, only now it gets there. One that rises there ends at the nearest
- *   cell no roof stops it in (#2394).
+ *   cell that suits its climb (#2394).
  *
  * Every array is sized once per world and reused across calls: a route is
  * planned inside the 60 Hz step and must not be the thing that allocates there.
@@ -123,6 +123,8 @@ export interface PathPlan {
   exhausted: boolean;
   /** How far short of the order that search ended (`Pathfinder.shortBy`). */
   shortBy: number;
+  /** The ground the end of that search was chosen to climb for (`Pathfinder.climbForM`). */
+  climbForM: number;
   /** The depth the hull was rising to at that search, as `Pathfinder.findPath` takes it. */
   risesToM: number;
   /**
@@ -169,6 +171,11 @@ export class Pathfinder {
    * measure, the one it picks the nearest reachable cell with. 0 where it got there.
    */
   shortBy = 0;
+  /**
+   * The ground a hull climbs for where the last `findPath` ended short, as `Terrain.climbFor`
+   * reads it from there. Infinity where it climbs for none.
+   */
+  climbForM = Infinity;
 
   constructor(cols: number, rows: number) {
     this.cols = cols;
@@ -195,6 +202,10 @@ export class Pathfinder {
    * the ground asks; without it the hull is taken to keep its depth. Beside a wall
    * with a tunnel through it the nearest water to an order on top is in the tunnel,
    * and a climb begun there ended at the roof for good.
+   *
+   * `held` is a hull whose climb a roof has stopped. Where no place in reach suits its way
+   * to the order, any water with less of a roof does: it gets on with its climb there, and
+   * is searched for again on the way up.
    */
   findPath(
     terrain: Terrain,
@@ -204,13 +215,15 @@ export class Pathfinder {
     toY: number,
     depthM: number,
     out: number[],
-    risesToM = Infinity
+    risesToM = Infinity,
+    held = false
   ): boolean {
     out.length = 0;
     const cols = this.cols;
     const start = terrain.cellIndexAt(fromX, fromY);
     const goal = terrain.cellIndexAt(toX, toY);
     this.shortBy = 0;
+    this.climbForM = Infinity;
     if (start === goal) return true;
 
     const goalCx = goal % cols;
@@ -283,13 +296,19 @@ export class Pathfinder {
     }
 
     if (!found) {
-      const rises = (n: number): boolean => {
+      const climbAt = (n: number): number => {
         const cx = n % cols;
         const x = n === start ? fromX : terrain.cellCentreX(cx);
         const y = n === start ? fromY : terrain.cellCentreY((n - cx) / cols);
-        return terrain.canRiseOver(x, y, toX, toY, depthM, risesToM);
+        return terrain.climbFor(x, y, toX, toY, depthM, risesToM);
       };
-      if (!rises(best)) best = this.nearestClosed(rises) ?? best;
+      const suits = (n: number): boolean => !Number.isNaN(climbAt(n));
+      if (!suits(best)) {
+        const lessRoofed = (n: number): boolean => terrain.ceilingOfCell(n) < depthM;
+        const anyUp = held ? this.nearestClosed(lessRoofed) : undefined;
+        best = this.nearestClosed(suits) ?? anyUp ?? best;
+      }
+      if (suits(best)) this.climbForM = climbAt(best);
     }
     this.shortBy = found ? 0 : h[best]!;
     const end = found ? goal : best;

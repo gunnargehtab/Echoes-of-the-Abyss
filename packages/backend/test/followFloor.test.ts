@@ -678,6 +678,22 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.equal(MoveOrder.active[eid], 0, `it is ${at()} a minute after`);
   });
 
+  it('one told to rise to a depth between the roof and the wall’s top gets to that depth', () => {
+    // Fourteen presses of the rise key from the Ventfront's deep floor, on the way to a wall
+    // whose top is at 380 m. The nearest water to it is in the tunnel, roofed at 520 m.
+    const m = new Match(mapById('ventfront-divide'), { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...corvette, x: 5868, y: 2378, depth: 2570 });
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMove(0, eid, 2625, 3625, false, 380);
+    m.update(STEP_MS);
+    for (let press = 0; press < 14; press++) m.offsetDepth(0, eid, -DEPTH.CONTROL_STEP_M);
+    advance(m, 240);
+    const at = `at ${Position.x[eid]}, ${Position.y[eid]}, ${Position.depth[eid]} m`;
+    assert.equal(Position.depth[eid], 470, `it is ${at} after four minutes`);
+  });
+
   it('one its fleet shoves under the roof, after its last search, comes out again', () => {
     // Two Corvettes for a place on the Ventfront's wall, 15 m from its tunnel.
     const m = new Match(mapById('ventfront-divide'), { fauna: false, seed: 9 });
@@ -725,6 +741,21 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
   });
 
+  for (const [which, from, to] of [
+    ['as its way on passes the corner beside the roof', [1065, 1684], [1559, 2069]],
+    ['as no place suits its way on', [1011, 1631], [2364, 1492]],
+  ] as const) {
+    it(`nor in a pit, with open water beside the roof: ${which}`, () => {
+      // Two cells of water in 450 m ground, one of them under a 520 m overhang. The hull
+      // climbs there first, as the nearer to its order. It can leave by the other alone.
+      const terrain = new Terrain(3500, 3500, 250, { floorM: 450 });
+      terrain.fillGround(1000, 1500, 500, 250, { floorM: 1800 });
+      terrain.fillGround(1250, 1500, 250, 250, { floorM: 1800, ceilingM: 520 });
+      const trip = followed(plainMatch(terrain), UnitKind.Corvette, from, to);
+      assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+    });
+  }
+
   it('nor from one place under it to the next, for good, where a deeper roof is ahead', () => {
     // A 450 m top, with a 520 m roof along its north face and an 800 m one along its west.
     const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
@@ -756,6 +787,17 @@ describe('no climb ends under a roof (#2394)', () => {
     terrain.fillGround(0, 1250, 500, 750, { floorM: 450 });
     terrain.fillGround(250, 1500, 500, 500, { floorM: 1800, ceilingM: 800 });
     const trip = followed(plainMatch(terrain), UnitKind.Corvette, [625, 250], [202, 1760]);
+    assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+  });
+
+  it('climbs there though its own way on passes beside that ground', () => {
+    // Rock across the map with one gate in it, its sill at 1,500 m and a cell out on either
+    // side. The line from the place beside the gate clips the sill by 39 m. The hull's own
+    // line on from there missed it, and it sailed off along the rock and stood there.
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 1600 });
+    terrain.fillGround(0, 2000, 3500, 250, SOLID);
+    terrain.fillGround(1750, 1750, 250, 750, { floorM: 1500, ceilingM: 1300 });
+    const trip = followed(plainMatch(terrain), UnitKind.Corvette, [950, 635], [1186, 2481]);
     assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
   });
 
