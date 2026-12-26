@@ -897,8 +897,7 @@ const POINT_STRENGTH = 1.7;
  * along the plate under it at one share of that plate's beam, so its three points
  * stand at one tilt, and the builders that lay it hold it to one plate's skin,
  * clear of every lip. Run straight, or along the rim, the outer two climb off the
- * band the middle lies on: at 0.7 of the beam they stood at 47 to 62° where a
- * pad's tilt is about 25. With no `shell` the rank runs along the keel. A pad
+ * band the middle lies on. With no `shell` the rank runs along the keel. A pad
  * longer athwart lays its rank athwart, and so does a light `across` names, where
  * the shell is short fore and aft: a tail segment, a lip.
  * `pitch` closes a rank up where the shell between two lips is short, as on the
