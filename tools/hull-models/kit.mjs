@@ -147,10 +147,9 @@ export function clad(name, rgb, metalness, roughness) {
 
 /**
  * A lamp: near-black base, the light in `emissive`. See the header. The
- * roughness is the approved models' 0.4 unless a navy's fixture says
- * otherwise — some lights of the Order and the Commune are polished, to between
- * 0.1 and 0.3, and the Consortium's and the Directorate's glass is dull, at 0.9
- * (#2323, #2329).
+ * roughness is the approved models' 0.4 unless a script says otherwise, and
+ * every navy's does: the glass of its lamps is dull, at 0.9, so that no flat one
+ * mirrors a light from low (#2323, #2329, #2333).
  * `intensity` is the `KHR_materials_emissive_strength` an export carries
  * (the four Light Scouts' lamps burn at 1.6 to 3.5); the bake caps it at 1,
  * so it moves nothing on a map, and the conn view shows it.

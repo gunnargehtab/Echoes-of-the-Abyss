@@ -94,6 +94,15 @@ const satin = (name, token, metalness, roughness) => {
 };
 
 /**
+ * How rough the glass of a lamp is, on a hull or a yard (#2333). At the kit's 0.4 and
+ * under, a flat lamp mirrored the rig's rim light, which stands 17 degrees up. So from low
+ * the silent Responsory showed white strips at its bow and the silent Cruiser along its
+ * deck, and a glow means loudness (docs/graphics-standards.md gate 3). What a lamp gives is
+ * all in its emissive, and this moves none of it.
+ */
+const GLASS = 0.9;
+
+/**
  * The Order's palette — one table, one factory a material name (#888).
  *
  * The recolour keeps only the ratio between a model's materials, so a name
@@ -129,8 +138,8 @@ const satin = (name, token, metalness, roughness) => {
  */
 export const ink = {
   /**
-   * The lit seam: the crystal-glow token over the navy's near-black base at
-   * the kit's roughness. Until #888 the four Z-long shared kinds — the Light
+   * The lit seam: the crystal-glow token over the navy's near-black base, in
+   * the navy's dull glass. Until #888 the four Z-long shared kinds — the Light
    * Scout, the Corvette, the Harvester and the Abyssal Submersible — carried
    * it as their approved exports had it, the token through and through
    * (#C9A6FF under #C9A6FF at roughness 0.3): a lamp base at 0.469 linear
@@ -154,11 +163,11 @@ export const ink = {
    * here; the emissive did not move, and the 4.5 is the file's still.
    */
   crystalSeam: (intensity = 1) =>
-    lamp('crystal_seam', hex('#C9A6FF'), hex('#1A1030'), 0.4, intensity),
+    lamp('crystal_seam', hex('#C9A6FF'), hex('#1A1030'), GLASS, intensity),
   // The node's glow is not the crystal-glow token: it is the Clarion's own,
   // a shade bluer, and every Order hull since has carried it.
   resonanceNode: (intensity = 1) =>
-    lamp('resonance_node', hex('#A77CFF'), hex('#2A1A50'), 0.4, intensity),
+    lamp('resonance_node', hex('#A77CFF'), hex('#2A1A50'), GLASS, intensity),
   // --- The claddings (#2255), SPEC: Block 2b's "The Knights' hull finish".
   /**
    * The navy's alloy, matte. `pale_alloy` was a near mirror, and the water gives
@@ -187,8 +196,9 @@ export const ink = {
    * *unlit* finish, never a lamp (docs/models-plan.md §3.2, rule 2; the
    * Directorate's `biolightUnlit` is the same rule for its bay doors). It is
    * `crystal_seam`'s own base, `#1A1030`, and it recolours to near-black under
-   * any flag. At the lamp's own 0.4 rough it is near black from above and white
-   * from low and side-on, on the Lance's guard edges and the Offertory's.
+   * any flag. It went dull before the lit lamps did (#2255): at the 0.4 their glass had
+   * until #2333 it was near black from above and white from low and side-on, on the Lance's
+   * guard edges and the Offertory's.
    */
   satinSeam: () => satin('satin_seam', '#1A1030', 0, 0.8),
   /**
@@ -206,9 +216,9 @@ export const ink = {
   satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
 
   /*
-   * The structures' lamps, each polished past the hulls' kit 0.4: 0.15 on
-   * the turret's crystal, 0.3 on its marks, 0.2 on the settlement's three
-   * glows and 0.1 on the Spire's sheath. Each script passes its file's own
+   * The structures' lamps. Until #2333 each was polished past the hulls' 0.4:
+   * 0.15 on the turret's crystal, 0.3 on its marks, 0.2 on the settlement's
+   * three glows and 0.1 on the Spire's sheath. Each script passes its file's own
    * strength — the floats the files carry, not the round numbers they
    * plainly started as (#639 review, N1).
    */
@@ -226,8 +236,8 @@ export const ink = {
    * files' floats, unchanged.
    */
   resonanceCrystalDim: (intensity = 1) =>
-    lamp('resonance_crystal_dim', hex('#8B5CF6'), hex('#1E1038'), 0.15, intensity),
-  navLight: (intensity = 1) => lamp('nav_light', hex('#C9A6FF'), hex('#241744'), 0.3, intensity),
+    lamp('resonance_crystal_dim', hex('#8B5CF6'), hex('#1E1038'), GLASS, intensity),
+  navLight: (intensity = 1) => lamp('nav_light', hex('#C9A6FF'), hex('#241744'), GLASS, intensity),
   // The Bastion's and the Spire's second lamp (#652): the crystal-glow token
   // over #3A2560. `forge_light` and `floodlight_glow` are the same finish
   // under the Foundry's and the Refinery's own names — `forge_light` is the
@@ -235,14 +245,13 @@ export const ink = {
   // each — and this is the settlement's. One value under three names, and
   // #891 left it so: the works' names onto this one would part the Order's
   // Foundry from every other navy's, and this one onto a works' name would
-  // misname the Bastion's and the Spire's lamp. With `nav_light` these are
-  // a family polished past the hulls' kit 0.4.
+  // misname the Bastion's and the Spire's lamp.
   crystalGlow: (intensity = 1) =>
-    lamp('crystal_glow', hex('#C9A6FF'), hex('#3A2560'), 0.2, intensity),
+    lamp('crystal_glow', hex('#C9A6FF'), hex('#3A2560'), GLASS, intensity),
   forgeLight: (intensity = 1) =>
-    lamp('forge_light', hex('#C9A6FF'), hex('#3A2560'), 0.2, intensity),
+    lamp('forge_light', hex('#C9A6FF'), hex('#3A2560'), GLASS, intensity),
   floodlightGlow: (intensity = 1) =>
-    lamp('floodlight_glow', hex('#C9A6FF'), hex('#3A2560'), 0.2, intensity),
+    lamp('floodlight_glow', hex('#C9A6FF'), hex('#3A2560'), GLASS, intensity),
   /**
    * The Spire's "heat-shimmer distortion" (docs/asset-prompts-3d.md,
    * STRUCTURE — Sounding Spire) as a material: a sheath over the core, six
@@ -261,7 +270,7 @@ export const ink = {
    * cheaper held everywhere than argued at one sheath.
    */
   heatShimmer: (intensity = 1) => {
-    const m = lamp('heat_shimmer', hex('#8B5CF6'), hex('#1A1030'), 0.1, intensity);
+    const m = lamp('heat_shimmer', hex('#8B5CF6'), hex('#1A1030'), GLASS, intensity);
     m.transparent = true;
     m.opacity = 0.06000000004553697;
     return m;
@@ -277,10 +286,10 @@ export const ink = {
    * export's own, which #888 left as one model's; #891 put it on the
    * seam's near-black with the core glow's and the Spire's sheath's, the
    * three bases in the navy that were not near-black. A light of its own,
-   * so a name of its own; polished to the file's 0.3.
+   * so a name of its own.
    */
   crystalPanelGlow: (intensity = 1) =>
-    lamp('crystal_panel_glow', hex('#9B6CF9'), hex('#1A1030'), 0.3, intensity),
+    lamp('crystal_panel_glow', hex('#9B6CF9'), hex('#1A1030'), GLASS, intensity),
 };
 
 /**
