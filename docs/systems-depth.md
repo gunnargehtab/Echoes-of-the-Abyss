@@ -113,8 +113,9 @@ hull is thrown clear. An order ends where the ground lets it: a dive to 820 m ov
 shelf ends on the shelf, beside a work's foot and never under it.
 
 **Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without an
-order, and a silent hull holding a depth keeps its silence. One following the floor can lose
-it beside a wall, here as on the other skirmish maps
+order, but for one climb out of a corner pocket ("Steering along the ground", below), and a
+silent hull holding a depth keeps its silence. One following the floor can lose it beside a
+wall, here as on the other skirmish maps
 ([#2385](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2385)). Routes free to
 climb were tried too, and declined. Such a route takes a hull over the outer wall where that
 is quicker, and dives it behind, at a descent's SIG 72 ([systems-echo.md](systems-echo.md)).
@@ -166,9 +167,12 @@ rises, is moved out beside it, and from there its route ends in the deep water a
 Reading that alone it dived back, and went on climbing and diving at SIG 72 without ever
 getting home. So the climb stands until the hull is over ground that shallow, its order's point
 moves, or its move ends. It begins on that last leg alone, and never for ground shallower than
-the order's own. Once up, the hull looks for its route again, because the one it had was found
-from below: out of a pocket, that one ends at the pocket's rim. Beside a wall its route goes
-round, a hull rises and sinks as on any other map.
+the order's own. A hull on a corner pocket's floor, bound for the outer wall's top, can so
+climb at the wall beside that pocket, and cross it: while it is down there no route leaves the
+pocket, and that wall is as shallow as the ground it was sent to. A route found from below the
+ground the hull is now over is searched again before any climb begins: out of a pocket, the old
+one ends at the pocket's rim. Beside a wall its route goes round, a hull rises and sinks as on
+any other map.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

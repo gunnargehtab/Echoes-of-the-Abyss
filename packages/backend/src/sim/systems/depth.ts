@@ -304,14 +304,18 @@ function followTheFloor(world: SimWorld, eid: number): void {
       }
     }
     if (plan !== undefined && world.volumetric && !world.volumetricRoutes) {
-      const hereM = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+      const floorM = terrain.floorAt(x, y);
+      // A route searched deeper than this ground was found from below it, and out of
+      // a pocket it ends at the rim, however far on the order is. Up here it is
+      // searched again, and no climb begins before it is.
+      if (plan.depthM > floorM && Position.depth[eid]! <= floorM) plan.exhausted = false;
       // On the last leg of a route that does not reach the order, and for ground
       // no shallower than the order's own.
       const mayBegin =
         plan.exhausted &&
         plan.index >= plan.waypoints.length >> 1 &&
         hold >= terrain.floorAt(tx, ty) - FOLLOW_FLOOR.CLEARANCE_M;
-      hold = keepRise(eid, plan, hold, hereM, mayBegin);
+      hold = keepRise(eid, plan, hold, floorM - FOLLOW_FLOOR.CLEARANCE_M, mayBegin);
     }
   }
 
@@ -367,12 +371,7 @@ function keepRise(
   hereM: number,
   mayBegin: boolean
 ): number {
-  if (hereM <= plan.riseM) {
-    // Up. The route in force was searched from below, where this ground refused
-    // the hull, so it may end here with the order still far off: search again.
-    plan.riseM = NaN;
-    plan.exhausted = false;
-  }
+  if (hereM <= plan.riseM) plan.riseM = NaN;
   if (mayBegin && hold < hereM && !(plan.riseM <= hold)) plan.riseM = hold;
   if (Number.isNaN(plan.riseM)) return hold;
   // At the top, look for a way once more. A route sealed at the old depth waits
