@@ -11,10 +11,10 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEPTH, Faction, FOLLOW_FLOOR, SIM, UnitKind } from '@echoes/shared';
+import { DEPTH, Faction, FOLLOW_FLOOR, SIM, StructureKind, UnitKind } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
-import { spawnResourceNode, spawnUnit } from '../src/sim/world.ts';
+import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
   DepthOrder,
   Health,
@@ -397,10 +397,18 @@ function sent(
   mapId: string,
   kind: UnitKind,
   from: readonly [number, number],
-  to: readonly [number, number]
+  to: readonly [number, number],
+  past: { building?: [StructureKind, number, number]; current?: MapDefinition['hazards'][0] } = {}
 ) {
-  const m = new Match(mapById(mapId), { fauna: false, seed: 9 });
+  const map = mapById(mapId)!;
+  const hazards = past.current === undefined ? map.hazards : [...map.hazards, past.current];
+  const m = new Match({ ...map, hazards }, { fauna: false, seed: 9 });
   m.addPlayer(0, Faction.Directorate);
+  if (past.building !== undefined) {
+    const [work, x, y] = past.building;
+    const own = { slot: 0, faction: Faction.Directorate, prebuilt: true };
+    spawnStructure(m.world, { kind: work, x, y, ...own });
+  }
   const { terrain } = m.world;
   const eid = spawnUnit(m.world, {
     kind,
@@ -452,10 +460,45 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
   });
 
   it('keeps the climb while a current pushes the hull along the wall', () => {
+    // The first trip again, with a cold current laid along the wall it climbs at.
+    const current = { kind: 'cold-shock', x: 3112, y: 2838, radiusM: 700, flowDeg: 90 } as const;
+    const [from, to] = [[2955, 2415] as const, [7299, 2837] as const];
+    const trip = sent('abyssal-rift-corridor', UnitKind.Cruiser, from, to, { current });
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+  });
+
+  it('keeps the climb while its own Foundry pushes the hull along the wall', () => {
     const trip = sent('ventfront-divide', UnitKind.Cruiser, [3094, 414], [1659, 7215]);
     assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
     assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
   });
+
+  // A route ends at a cell's centre, and a hull held off that never began its climb.
+  for (const [where, mapId, kind, from, to, building] of [
+    [
+      // Level with the 1,400 m ground its route ends one cell nearer, at the turret.
+      'beside the last of its way',
+      'abyssal-rift-corridor',
+      UnitKind.Harvester,
+      [2982, 2894],
+      [1836, 3618],
+      [StructureKind.SentinelTurret, 2144, 3648],
+    ],
+    [
+      'over all of it, so the hull stays a cell away',
+      'ventfront-divide',
+      UnitKind.Corvette,
+      [4373, 4203],
+      [891, 2691],
+      [StructureKind.VentTap, 1375, 2875],
+    ],
+  ] as const) {
+    it(`climbs where a building holds it off: ${where}`, () => {
+      const trip = sent(mapId, kind, from, to, { building: [...building] });
+      assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+    });
+  }
 
   for (const mapId of ['abyssal-rift-corridor', 'ventfront-divide']) {
     it(`brings every lone hull where it is sent along the floor: ${mapId}`, () => {

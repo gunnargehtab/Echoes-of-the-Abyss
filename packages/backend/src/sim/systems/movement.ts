@@ -51,6 +51,7 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
+import { inWork } from './separation.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -135,6 +136,8 @@ function steerPoint(
   const risesToM = follows ? 0 : rising ? DepthOrder.targetM[eid]! : Infinity;
   const toldToRise = plan !== undefined && plan.exhausted && plan.risesToM > risesToM;
   const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, tick);
+  const heldOffX = stalled ? plan!.waypoints[2 * plan!.index] : undefined;
+  const heldOffY = stalled ? plan!.waypoints[2 * plan!.index + 1] : undefined;
   // What the last search left, read before this one overwrites it.
   const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
   const shortBy = plan === undefined ? 0 : plan.shortBy;
@@ -210,6 +213,13 @@ function steerPoint(
         risesToM
       );
       plan.shortBy = world.pathfinder.shortBy;
+    }
+    if (stalled && plan.exhausted && plan.waypoints.length === 2) {
+      // Held off the end of its route, and the same place named again. Where a building
+      // stands on it this is as near as the hull gets, so its route ends here (#2391).
+      const [x, y] = plan.waypoints as [number, number];
+      const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+      if (x === heldOffX && y === heldOffY && inWork(world, x, y, ra, depthM)) plan.index = 1;
     }
     plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
     if (follows) {

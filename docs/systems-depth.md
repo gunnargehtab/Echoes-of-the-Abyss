@@ -168,15 +168,16 @@ route of a hull rising by a depth order
 ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). This is how a
 follower leaves a basin, and how one comes home up its own terrace. Each time it comes level
 with other ground on the way up, its route is searched again. A route that now reaches the
-order, or ends nearer it, is taken at once, and the hull holds its clearance over the
-shallowest ground still ahead on it. Until there is one the climb stands, though a current
-or a work moves the hull off the spot. Read from the ground alone, both were lost. The way
-out of a basin on the Rift Corridor lies over a 1,400 m shelf and sets out over the basin's
-own floor. A hull that had climbed to it dived, lost it, went back to the wall and climbed
-again, for good, at a descent's SIG 72. Past the shallowest ground a hull follows the floor
-down again. Where its way still ends short of the order it keeps its depth, since it has
-another climb at the end. Every map plays so but the crater, whose routes climb and dive for
-themselves.
+order, or ends nearer it, is taken at once, however far round it leads, and the hull holds
+its clearance over the shallowest ground still ahead on it. Until there is one the climb
+stands, though a current or a work moves the hull off the spot. A new order drops it, the
+same click given again too. A hull that a building keeps off the end of its route climbs
+beside the building. Read from the ground alone, both were lost. The way out of a basin on
+the Rift Corridor lies over a 1,400 m shelf and sets out over the basin's own floor. A hull
+that had climbed to it dived, lost it, went back to the wall and climbed again, for good, at
+a descent's SIG 72. Past the shallowest ground a hull follows the floor down again. Where
+its way still ends short of the order it keeps its depth, since it has another climb at the
+end. Every map plays so but the crater, whose routes climb and dive for themselves.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

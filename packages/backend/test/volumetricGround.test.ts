@@ -831,8 +831,9 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
   });
 
   it('nor while it is still in the rock, for a wall one cell ahead', () => {
-    // 73 m down in the rock beside the same pocket, and the inner wall one cell on.
-    // A climb begun in there would be kept once the ground had lifted the hull out.
+    // 73 m down in the rock beside the same pocket, and the inner wall one cell on. A
+    // climb begun in there would take the hull over that wall, but for the search as it
+    // comes level with the ground.
     const from: [number, number, number] = [4513, 4485, 1873];
     const { highestM, gapM } = sent(UnitKind.AbyssalSubmersible, from, [6234, 7091], 1000);
     assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short of home`);
