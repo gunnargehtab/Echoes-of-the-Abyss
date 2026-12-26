@@ -83,9 +83,9 @@ const TAU = 2 * Math.PI;
  * 0.4 and the works' 0.3 a flat lamp mirrored the rig's rim light, which stands
  * 17 degrees up. So from low the Vent Tap's panels, a strip on the Slipway's
  * gantry and one on the Refinery washed white, and a glow means loudness
- * (docs/graphics-standards.md gate 3). No hull did. What a lamp gives is all in
- * its emissive, and this moves none of it. The Veil's haze is no glass, and
- * stays at 1.
+ * (docs/graphics-standards.md gate 3). The hulls' stayed under the count's bar,
+ * the Sower's by two pixels. What a lamp gives is all in its emissive, and this
+ * moves none of it. The Veil's haze is no glass, and stays at 1.
  */
 const GLASS = 0.9;
 

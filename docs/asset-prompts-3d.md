@@ -654,8 +654,8 @@ The lamps' glass is as dull, on a hull and on a yard:
 | `crystal_panel_glow` | `#1A1030` | 0, 0.9 | The Cruiser's lit ports |
 | `resonance_crystal_dim` | `#1E1038` | 0, 0.9 | The lit crystal of the Bastion, the Foundry, the Refinery, the Sentinel Turret and the Sounding Spire |
 | `crystal_glow` | `#3A2560` | 0, 0.9 | The second lamp of the Bastion and the Sounding Spire |
-| `forge_light` | `#3A2560` | 0, 0.9 | The Foundry's line and its launch mouth |
-| `floodlight_glow` | `#3A2560` | 0, 0.9 | The Refinery's works lights |
+| `forge_light` | `#3A2560` | 0, 0.9 | The Foundry's line and its launch mouth, its halls' port lights and its gantries' warning lights |
+| `floodlight_glow` | `#3A2560` | 0, 0.9 | The Refinery's mouths, stack tips and works lights |
 | `nav_light` | `#241744` | 0, 0.9 | The Sentinel Turret's marks |
 | `heat_shimmer` | `#1A1030` | 0, 0.9 | The Sounding Spire's sheath, six percent opaque |
 
@@ -963,21 +963,22 @@ The lamps' glass is as dull, on a hull and on a yard:
 | A lamp's glass | Base colour | Metalness, roughness | What wears it |
 | --- | --- | --- | --- |
 | `bio_light` | `#0A1A08` | 0, 0.9 | The navy's own light, on every model |
-| `bio_vein` | `#061206` | 0, 0.9 | Veins and seams, on six hulls, the Slipway and the Vent Tap |
-| `sensor_frill_lit` | `#3F6B2E` | 0, 0.9 | The Cruiser's frill |
+| `bio_vein` | `#061206` | 0, 0.9 | The veins, seams and hatch rims of six hulls, the Slipway's line, launch sill and veins, and the Vent Tap's mouth and veins |
+| `sensor_frill_lit` | `#3F6B2E` | 0, 0.9 | The Cruiser's frills, and the joints of its hydrophone masts |
 | `forge_light` | `#2E3A16` | 0, 0.9 | The Foundry's line and its launch mouth |
-| `floodlight_pale` | `#3A3F1E` | 0, 0.9 | The Refinery's works lights |
+| `floodlight_pale` | `#3A3F1E` | 0, 0.9 | The Refinery's mouths, stack tips and works lights |
 | `spore_haze` | `#8FE36B` | 0, 1 | The Spore Veil's haze, which is no glass and stays as it was |
 
 *The owner took the glass at 0.9, for 0.4 and the works' 0.3, on 26 December 2026, from a trial in software
 ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333); [the count and the trial](screenshots/issue-2333/README.md)).
-[The built models](screenshots/issue-2333/built/README.md) are the trial's. Their run on the named GPU is owed.*
+[The built models](screenshots/issue-2333/built/README.md) are the trial's, but for the haze, which the trial
+dulled too. Their run on the named GPU is owed.*
 
 - **Nothing mirrors a light, from any side.** That is what sets the roughness. The Foundry's steel
   beam and the Lure's dark dome were the last two claddings that did.
-- **The lamps' glass is dull.** Flat and polished, it mirrored the rim light from low. No hull burned
-  with its lights out, and three yards did: the Vent Tap's panels, a strip on the Slipway's gantry and a
-  panel on the Refinery.
+- **The lamps' glass is dull.** Flat and polished, it mirrored the rim light from low. With their lights
+  out no hull reached the count's bar, the Sower by two pixels, and three yards did: the Vent Tap's
+  panels, a strip on the Slipway's gantry and a panel on the Refinery.
 - **One pale, on every model.** The register is by rank, so a model's brightest finish sets where
   the rest of it draws. All twenty-eight carry `growth_ridge` or `spore_pod`, at one value, so a
   skin draws alike on every one of them (`claddingInk.test.ts`). The Sentinel Turret carried
@@ -1423,15 +1424,18 @@ and a name is the family's where the value is:
   `bio_light`; so was the Cruiser's `bio_vein_lit`, on a green (`#2A4A20`), and it is
   `bio_light` at its 1.5; `spore_pale` was `spore_pod` to the value, and is `spore_pod`.
 
-What stayed, and why. The Knights' structures light a polished fixture of their own, the
-crystal-glow token over `#3A2560` at 0.2, under three names — `forge_light` and
+What stayed, and why. The Knights' structures light a fixture of their own, the
+crystal-glow token over `#3A2560`, under three names — `forge_light` and
 `floodlight_glow` because three navies name their Foundry's light `forge_light` and their
 Refinery's `floodlight_<own>` (the Consortium's works light `amber_lamp`), and `crystal_glow`
 on the Bastion and the Spire — with the
-turret's `nav_light` over `#241744` at 0.3: a family polished past the hulls' 0.4, as
-`alloy_white` was to `pale_alloy`, and one value under three names because the works' names
+turret's `nav_light` over `#241744`: a family on bases paler than the hulls' `#1A1030`, and
+one value under three names because the works' names
 onto `crystal_glow` would part the Order's Foundry from the other two and `crystal_glow`
-onto a works' name would misname the settlement's lamp. `growth_ring_dark` (`#123C2E`) sat a
+onto a works' name would misname the settlement's lamp. Until
+[#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333) dulled every lamp to
+one number, it was polished past the hulls' 0.4 as well, at 0.2 and 0.3, as `alloy_white`
+was to `pale_alloy`. `growth_ring_dark` (`#123C2E`) sat a
 shade off `growth_ridge` (`#14382C`) and stayed, the rule being by hex. #2280 took the ridge to
 bone and left it the Submersible's. `deep_chlorophyll`
 and `algae_hull` are the Commune's

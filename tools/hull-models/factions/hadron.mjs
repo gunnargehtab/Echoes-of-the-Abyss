@@ -216,11 +216,11 @@ export const ink = {
   satinSteel: () => satin('satin_steel', '#1C2230', 0.4, 0.75),
 
   /*
-   * The structures' lamps. Until #2333 each was polished past the hulls' 0.4:
-   * 0.15 on the turret's crystal, 0.3 on its marks, 0.2 on the settlement's
-   * three glows and 0.1 on the Spire's sheath. Each script passes its file's own
-   * strength — the floats the files carry, not the round numbers they
-   * plainly started as (#639 review, N1).
+   * The structures' lamps. Until #2333 each was polished past the 0.4 of the
+   * hulls' own light: 0.15 on the turret's crystal, 0.3 on its marks, 0.2 on
+   * the settlement's three glows and 0.1 on the Spire's sheath. Each script
+   * passes its file's own strength — the floats the files carry, not the round
+   * numbers they plainly started as (#639 review, N1).
    */
   /**
    * The crystal-violet token burning as a structure's lamp: the Sentinel
