@@ -134,7 +134,7 @@ export interface PathPlan {
   heldTicks: number;
   /**
    * The side a craft is going round its own carrier on, 1 or -1 as `roundOwnCarrier`
-   * has it, or 0 while the carrier is not in its way.
+   * has it, or 0 while the carrier is not in its way. Kept to on the way to a turn.
    */
   roundSide: number;
 }
