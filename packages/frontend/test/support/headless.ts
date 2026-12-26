@@ -34,6 +34,7 @@ import {
   Color,
   NoToneMapping,
   WebGLRenderTarget,
+  type BufferGeometry,
   type Camera,
   type Material,
   type Object3D,
@@ -1239,7 +1240,7 @@ export class HeadlessWebGLRenderer {
       if (geometry === undefined) return;
       // An instanced draw with no instances is no draw, as in three.
       const instances = geometry.isInstancedBufferGeometry
-        ? (geometry.instanceCount ?? 0)
+        ? Math.min(geometry.instanceCount ?? 0, this.mostInstances(geometry as BufferGeometry))
         : ((object as { count?: number }).count ?? 1);
       if (instances === 0) return;
       drawn.push(object);
@@ -1267,6 +1268,34 @@ export class HeadlessWebGLRenderer {
     this.info.render.calls += calls;
     this.info.render.triangles += triangles;
   }
+
+  /**
+   * As three's `_maxInstanceCount`: a geometry never draws more instances than
+   * its first draw's buffer held, however long a later one is, until it is
+   * disposed (WebGLBindingStates, WebGLGeometries).
+   */
+  private mostInstances(geometry: BufferGeometry): number {
+    let most = this.firstInstances.get(geometry);
+    if (most === undefined) {
+      const attributes = Object.values(geometry.attributes) as {
+        count: number;
+        isInstancedBufferAttribute?: boolean;
+        data?: { isInstancedInterleavedBuffer?: boolean };
+      }[];
+      most =
+        attributes.find(
+          (a) => a.isInstancedBufferAttribute === true || a.data?.isInstancedInterleavedBuffer
+        )?.count ?? Infinity;
+      this.firstInstances.set(geometry, most);
+      const forget = () => {
+        this.firstInstances.delete(geometry);
+        geometry.removeEventListener('dispose', forget);
+      };
+      geometry.addEventListener('dispose', forget);
+    }
+    return most;
+  }
+  private readonly firstInstances = new WeakMap<BufferGeometry, number>();
 
   dispose(): void {
     this.disposed = true;
