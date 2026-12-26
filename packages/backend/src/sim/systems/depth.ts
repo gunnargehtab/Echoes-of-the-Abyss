@@ -306,12 +306,15 @@ function followTheFloor(world: SimWorld, eid: number): void {
     if (plan !== undefined && world.volumetric && !world.volumetricRoutes) {
       const floorM = terrain.floorAt(x, y);
       // A route searched deeper than this ground was found from below it, and out of
-      // a pocket it ends at the rim, however far on the order is. Up here it is
-      // searched again, and no climb begins before it is.
-      if (plan.depthM > floorM && Position.depth[eid]! <= floorM) plan.exhausted = false;
+      // a pocket it ends at the rim, however far on the order is. It is searched
+      // again as soon as the hull is up, and no climb begins before that: not in the
+      // rock either, whose climb the hull would still be keeping once lifted out.
+      const fromBelow = plan.depthM > floorM;
+      if (fromBelow && Position.depth[eid]! <= floorM) plan.exhausted = false;
       // On the last leg of a route that does not reach the order, and for ground
       // no shallower than the order's own.
       const mayBegin =
+        !fromBelow &&
         plan.exhausted &&
         plan.index >= plan.waypoints.length >> 1 &&
         hold >= terrain.floorAt(tx, ty) - FOLLOW_FLOOR.CLEARANCE_M;
