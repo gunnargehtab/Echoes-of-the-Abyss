@@ -436,6 +436,27 @@ function orderEndsM(terrain: Terrain, a: number, x: number, y: number): number {
 }
 
 /**
+ * Whether a hull of radius `ra` standing at (x, y) at `depthM` would be in a work's
+ * footprint, and be put out of it. Read off the grid this system last built, so a work
+ * raised since is met a tick late, as `holdOffWorks` meets it.
+ */
+export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM: number): boolean {
+  const grid = world.structureGrid;
+  const probed = grid.cellsVisited;
+  const near = grid.queryRadius(x, y, ra + MAX_STRUCTURE_RADIUS_M, world.separationBuffer);
+  world.stepWork.separationCells += grid.cellsVisited - probed;
+  for (let i = 0; i < near.length; i++) {
+    const s = near[i]!;
+    if (!hasComponent(world, Structure, s)) continue;
+    const stats = structureStatsFor(Structure.kind[s] as StructureKind);
+    world.stepWork.separationPairs++;
+    if (Math.hypot(x - Position.x[s]!, y - Position.y[s]!) >= ra + stats.radiusM) continue;
+    if (!world.volumetric || sideOfWork(depthM, ra, s, stats.heightM) === 0) return true;
+  }
+  return false;
+}
+
+/**
  * Which side of structure `s` a hull of radius `ra` at `depthM` is drawn clear
  * on: -1 above its roof, 1 below its foot, 0 for neither. The view draws depth
  * at `DEPTH_VISUAL_M_PER_M` and both models at full scale, so the roof stands

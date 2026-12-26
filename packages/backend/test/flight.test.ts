@@ -629,6 +629,28 @@ describe('a deck beside a wall (#2390)', () => {
       }
     }
   });
+
+  it('gives no craft a station inside a building (#2398)', () => {
+    // Beside the player's own Bastion and Foundry, whose footprints take a place or two
+    // of the ring. At the depth this navy's craft are rated for.
+    const match = new Match(mapById('ventfront-divide'), { fauna: false, seed: 838 });
+    match.addPlayer(0, Faction.Pelagia);
+    match.addPlayer(1, Faction.Bathyarch);
+    const [x, y, depth] = [1458, 1098, 300];
+    const eid = hull(match, 0, Faction.Pelagia, UnitKind.Rootstock, x, y, depth);
+    // Something to launch at, that shoots none of them down.
+    const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch };
+    spawnUnit(match.world, { ...foe, x: x + 900, y, depth, weaponsCold: true });
+    const { capacity } = statsFor(UnitKind.Rootstock).flight!;
+    advance(match, FLIGHT.LAUNCH_INTERVAL_S * capacity + 15);
+    const flight = flightOf(match, eid);
+    assert.equal(flight.length, capacity, 'the premise: the deck is empty');
+    for (const craft of flight) {
+      const [dx, dy] = [Position.x[craft]! - x, Position.y[craft]! - y];
+      const which = `a craft ${dx.toFixed(0)}, ${dy.toFixed(0)} m off its carrier`;
+      assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
+    }
+  });
 });
 
 describe('what a flight costs the 60 Hz step', () => {

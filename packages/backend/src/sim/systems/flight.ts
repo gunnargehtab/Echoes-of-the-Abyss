@@ -70,6 +70,7 @@ import {
 import { applyFiringSpike } from './acoustics.ts';
 import { clearQueue } from './orderQueue.ts';
 import { orderTarget } from './chase.ts';
+import { inWork } from './separation.ts';
 import { raiseSelfEvent, spawnUnit } from '../world.ts';
 import type { SimWorld } from '../world.ts';
 
@@ -169,10 +170,11 @@ const place = { x: 0, y: 0 };
 
 /**
  * Put `place` where this craft stands on its carrier's ring, or on the nearest of it
- * that is water at the craft's depth (`Terrain.openPlace`, #2390), and return its
- * bearing. One in the rock is one a craft never reaches: it would be under a move
- * order for good, and a hull that is does not open fire on its own. So it is still
- * where the carrier has left the craft's band for ground that refuses it all round.
+ * that is water at the craft's depth (`Terrain.openPlace`, #2390) and no building's
+ * (#2398), and return its bearing. One in the rock or in a footprint is one a craft
+ * never reaches: it would be under a move order for good, and a hull that is does not
+ * open fire on its own. So it is still where the carrier has left the craft's band for
+ * ground that refuses it all round.
  */
 function toStation(
   world: SimWorld,
@@ -184,7 +186,9 @@ function toStation(
   const angle = (station / Math.max(1, places)) * Math.PI * 2;
   const x = Position.x[carrier]!;
   const y = Position.y[carrier]!;
-  return world.terrain.openPlace(x, y, FLIGHT.STATION_RING_M, angle, depthM, place);
+  const radiusM = unitRadiusM(statsFor(Unit.kind[carrier] as UnitKind).flight!.craft);
+  const free = (px: number, py: number) => !inWork(world, px, py, radiusM, depthM);
+  return world.terrain.openPlace(x, y, FLIGHT.STATION_RING_M, angle, depthM, place, free);
 }
 
 /**

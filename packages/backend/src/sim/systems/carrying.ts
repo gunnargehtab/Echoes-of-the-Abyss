@@ -209,9 +209,7 @@ export function landHold(world: SimWorld, carrier: number): number[] {
         .every(
           (other) => Math.hypot(Position.x[other]! - x, Position.y[other]! - y) >= apart(other, eid)
         );
-    if (Number.isNaN(world.terrain.openPlace(cx, cy, ring, angle, depth, berth, free))) {
-      world.terrain.openPlace(cx, cy, ring, angle, depth, berth);
-    }
+    world.terrain.openPlace(cx, cy, ring, angle, depth, berth, free);
     Position.x[eid] = berth.x;
     Position.y[eid] = berth.y;
     Position.depth[eid] = depth;

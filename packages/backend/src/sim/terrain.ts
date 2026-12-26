@@ -143,6 +143,12 @@ function covers(mod: PropagationModifier, wx: number, wy: number): boolean {
 export type { EllipseShape, PolygonShape, RectShape, Shape } from '@echoes/shared';
 export { shapeContains } from '@echoes/shared';
 
+/** The default for a place nobody else can have a claim on (`Terrain.openPlace`). */
+const anywhere = (): boolean => true;
+/** The rings `openPlace` looks round, in shares of the one asked for: from water, and from rock. */
+const RINGS_IN_WATER = [1, 0.5];
+const RINGS_IN_ROCK = [1, 1.5, 2];
+
 export class Terrain {
   readonly widthM: number;
   readonly heightM: number;
@@ -558,18 +564,19 @@ export class Terrain {
 
   /**
    * A place in the water round (x, y) for a hull put out from there at this depth: a
-   * landing off a transport, a craft off a deck and on station. It is the one `ringM`
-   * off at `bearing`, or, where rock or the map's edge is on the way to that, the
-   * nearest round the ring with water all the way (#2390). Where the ring has none it
-   * is drawn in by half, which clears the side of any cell of water.
+   * landing off a transport, a craft off a deck and on station, a hull out of a yard.
+   * It is the one `ringM` off at `bearing`, or, where rock or the map's edge is on the
+   * way to that, the nearest round the ring with water all the way (#2390). Where the
+   * ring has none it is drawn in by half, which clears the side of any cell of water.
    *
    * It looks a sixteenth of the way round at a time, the higher bearing first: a
-   * fixed choice, and either would do. `free` may refuse a place for a reason of the
-   * caller's. Out of a carrier that is in the rock itself any
-   * water on the ring will do.
+   * fixed choice, and either would do. A place `free` refuses, one a hull or a
+   * building has, is passed over while there is another. From a place that is in the
+   * rock itself, a yard under a roof its hull's depth is above, any water up to twice
+   * as far off will do.
    *
-   * Returns the bearing it took, or NaN where there was none: `out` is then the place
-   * asked for, whatever is there.
+   * Returns the bearing it took, or NaN where there was no water: `out` is then the
+   * place asked for, whatever is there.
    */
   openPlace(
     x: number,
@@ -578,10 +585,12 @@ export class Terrain {
     bearing: number,
     depthM: number,
     out: { x: number; y: number },
-    free: (x: number, y: number) => boolean = () => true
+    free: (x: number, y: number) => boolean = anywhere
   ): number {
     const inWater = this.admits(x, y, depthM);
-    for (const wayM of [ringM, ringM / 2]) {
+    let taken = NaN;
+    for (const share of inWater ? RINGS_IN_WATER : RINGS_IN_ROCK) {
+      const wayM = ringM * share;
       for (let turn = 0; turn < 16; turn++) {
         // 0, 1, -1, 2, -2 and so on, to 8.
         const sixteenths = turn % 2 === 1 ? (turn + 1) / 2 : -turn / 2;
@@ -593,12 +602,15 @@ export class Terrain {
         if (inWater ? !this.segmentAdmits(x, y, px, py, depthM) : !this.admits(px, py, depthM)) {
           continue;
         }
-        if (!free(px, py)) continue;
+        const unclaimed = free(px, py);
+        if (!unclaimed && !Number.isNaN(taken)) continue;
         out.x = px;
         out.y = py;
-        return angle;
+        if (unclaimed) return angle;
+        taken = angle;
       }
     }
+    if (!Number.isNaN(taken)) return taken;
     out.x = Math.fround(this.clampXM(x + Math.cos(bearing) * ringM));
     out.y = Math.fround(this.clampYM(y + Math.sin(bearing) * ringM));
     return NaN;

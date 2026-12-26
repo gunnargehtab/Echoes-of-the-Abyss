@@ -798,7 +798,8 @@ In order, every tick:
 2. **Whatever it can reach, if the carrier has no target.** A craft is an armed hull and
    auto-acquires like one (§4), inside its own 300–500 m.
 3. **Station, otherwise.** It holds a ring around its carrier and follows it there, by the
-   same rule beside a wall.
+   same rule beside a wall, and passes over a place inside a building's footprint
+   ([#2398](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2398)).
 
 **A craft goes round its carrier, never through it.** The launch ring is fixed to the map,
 not to the target, so a craft can enter the water astern with its target on the far side of
