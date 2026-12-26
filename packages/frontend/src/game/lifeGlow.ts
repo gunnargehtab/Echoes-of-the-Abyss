@@ -170,6 +170,36 @@ export function copyStaged(
   }
 }
 
+/**
+ * What a cloud of lights is drawn with: `level` is the light a point of level 1
+ * gives at its centre, in the renderer's linear units.
+ */
+export function lifeGlowMaterial(token: number, level: number): PointsMaterial {
+  const material = new PointsMaterial({
+    color: new Color(token).multiplyScalar(level),
+    // The patch sizes a point in metres (`patchLifeGlow`): 1 leaves the
+    // `size` uniform the pixel ratio alone, and three attenuates nothing.
+    size: 1,
+    sizeAttenuation: false,
+    toneMapped: false,
+    // Light adds to light, and leaves alpha alone: in the world pass alpha
+    // is what the water left of the surface behind (water.ts).
+    transparent: true,
+    blending: CustomBlending,
+    blendSrc: OneFactor,
+    blendDst: OneFactor,
+    blendSrcAlpha: ZeroFactor,
+    blendDstAlpha: OneFactor,
+    depthWrite: false,
+    // In the fog chunk, for its High half: the water takes a light with
+    // distance and gives none back (water.ts `installWaterFog`).
+    fog: true,
+  });
+  material.onBeforeCompile = (shader) => patchLifeGlow(shader);
+  material.customProgramCacheKey = () => 'life-glow-3';
+  return material;
+}
+
 export class LifeGlow {
   readonly points: Points;
   private readonly material: PointsMaterial;
@@ -181,28 +211,7 @@ export class LifeGlow {
    * its centre, in the renderer's linear units. The fry's by default.
    */
   constructor(token: number = LIFE_GLINT, level: number = LEVEL, name = 'life_glow') {
-    this.material = new PointsMaterial({
-      color: new Color(token).multiplyScalar(level),
-      // The patch sizes a point in metres (`patchLifeGlow`): 1 leaves the
-      // `size` uniform the pixel ratio alone, and three attenuates nothing.
-      size: 1,
-      sizeAttenuation: false,
-      toneMapped: false,
-      // Light adds to light, and leaves alpha alone: in the world pass alpha
-      // is what the water left of the surface behind (water.ts).
-      transparent: true,
-      blending: CustomBlending,
-      blendSrc: OneFactor,
-      blendDst: OneFactor,
-      blendSrcAlpha: ZeroFactor,
-      blendDstAlpha: OneFactor,
-      depthWrite: false,
-      // In the fog chunk, for its High half: the water takes a light with
-      // distance and gives none back (water.ts `installWaterFog`).
-      fog: true,
-    });
-    this.material.onBeforeCompile = (shader) => patchLifeGlow(shader);
-    this.material.customProgramCacheKey = () => 'life-glow-3';
+    this.material = lifeGlowMaterial(token, level);
     this.points = new Points(new BufferGeometry(), this.material);
     this.points.name = name;
     // The world pass's, and never the canvas's (PerspectiveView `enterWorldLayer`).

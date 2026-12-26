@@ -14,17 +14,20 @@
  * (docs/style-neon-noir.md "World light").
  *
  * Its strands are not geometry. They are beads of the same light, hung from
- * the lip and written each frame as points of the world pass (lifeGlow.ts),
- * with the seats its file marks and one soft disc for the glow in the water
- * round the bell.
+ * the lip as points of the world pass (lifeGlow.ts), with the seats its file
+ * marks and one soft disc for the glow in the water round the bell. The
+ * points stand still in memory, 331 a jelly and one set for all of them, and
+ * the vertex program hangs them from the matrix the bell is drawn with
+ * (`JellyLights`; #2367). Written each frame on the page's thread they took
+ * 5 ms of it on a shipped map, which stands 288.
  *
  * Three things move, all on the shared match time and none for anything a
  * match does (limit 4): the bell's stroke, the strands' sway, and a wave of
  * light that runs from the crown down the bell and out along the strands.
- * `jellyStroke` and `jellyPulse` are each written twice, here for the beads
- * and in the membrane's program for the bell, from the same constants, so a
- * strand's root stays on the lip and the wave leaves the bell where it
- * enters the strands. Reduced motion holds all three.
+ * The stroke and the wave are in both programs, the membrane's and the
+ * points', from the same constants, so a strand's root stays on the lip and
+ * the wave leaves the bell where it enters the strands. Reduced motion holds
+ * all three.
  *
  * A membrane also takes a *neighbouring* lantern's light (lanternSpill.ts;
  * #1861), by where its skin stands and not which way it faces — a thin lit
@@ -38,14 +41,21 @@
  */
 
 import {
+  BufferAttribute,
   BufferGeometry,
   Color,
   CustomBlending,
+  DataTexture,
   DoubleSide,
+  FloatType,
+  type InstancedBufferAttribute,
+  InstancedBufferGeometry,
   type Material,
-  type Matrix4,
   MeshBasicMaterial,
   OneFactor,
+  Points,
+  type PointsMaterial,
+  RGBAFormat,
   Vector3,
   Vector4,
   ZeroFactor,
@@ -53,6 +63,7 @@ import {
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { LANTERN_SPILL_GLSL, LANTERN_SPILL_UNIFORMS } from './lanternSpill.ts';
+import { lifeGlowMaterial, patchLifeGlow } from './lifeGlow.ts';
 import { JELLY_LANTERN } from './palette.ts';
 
 const { BELL, STRANDS, HALO, SWIM, PULSE, STAGGER_S, FAR, SPILL } = HIGH_GRAPHICS.LIFE.JELLY;
@@ -100,19 +111,9 @@ export function jellyShape(template: {
 const clock = (timeS: number, index: number): number => timeS + index * STAGGER_S;
 
 /**
- * How far the bell's stroke has drawn the lip in, 0 to 1: a brief squeeze
- * and a longer rest, the same in as out.
- */
-export function jellyStroke(timeS: number, index: number, moves: boolean): number {
-  if (!moves) return 0;
-  const beat = 0.5 - 0.5 * Math.cos((2 * Math.PI * clock(timeS, index)) / SWIM.PERIOD_S);
-  return beat * beat;
-}
-
-/**
  * What the wave of light adds at `alongM` metres from the crown along the
  * body, 0 to 1, before its gain: the bell first, then each strand from the
- * lip down.
+ * lip down. For the light a bell throws on what passes it (lanternSpill.ts).
  */
 export function jellyPulse(alongM: number, timeS: number, index: number, moves: boolean): number {
   if (!moves) return 0;
@@ -162,7 +163,7 @@ export function patchJellyMembrane(shader: { vertexShader: string; fragmentShade
         // the softer one on a lantern of the far bloom, which follow them in
         // the list (`jellyWaveGain`).
         `vJellyGain = float( gl_InstanceID ) < uJellyNear ? ${glsl(PULSE.GAIN)} : ${glsl(FAR.PULSE_GAIN)};`,
-        // The stroke (`jellyStroke`): the lip drawn in, the crown still, and
+        // The stroke (`JELLY_LIGHT_GLSL`): the lip drawn in, the crown still, and
         // the lobes under the lip carried with it.
         `float jellyBeat = 0.5 - 0.5 * cos( 6.2831853 * vJellyClock / ${glsl(SWIM.PERIOD_S)} );`,
         'float jellyBelow = clamp( ( uJellyShape.y - transformed.y ) / max( 1e-3, uJellyShape.y - uJellyShape.x ), 0.0, 1.0 );',
@@ -317,139 +318,257 @@ export function jellyWaveGain(far: boolean): number {
   return far ? FAR.PULSE_GAIN : PULSE.GAIN;
 }
 
-/**
- * What of a bead depends only on how far down its strand it hangs, the same
- * for every strand of every jelly: drawn once. `t` runs from the lip to the
- * tip. Curve shape, not tuning: a strand bends more toward its tip, holds a
- * wave and a half along its length, and trails as a hanging line does.
- */
-const BEAD = Array.from({ length: STRANDS.BEADS }, (_, j) => {
-  const t = (j + 1) / STRANDS.BEADS;
-  return {
-    t,
-    // Hung just inside the lip, gathering toward the tip.
-    radial: STRANDS.ROOT - STRANDS.GATHER * t,
-    bend: STRANDS.SWAY_M * t ** 1.5,
-    waveCos: Math.cos(3 * Math.PI * t),
-    waveSin: Math.sin(3 * Math.PI * t),
-    trailM: STRANDS.TRAIL_M * t * t,
-    sizeM: STRANDS.SIZE_M * (1 - STRANDS.TAPER * t),
-    level: STRANDS.LEVEL * (1 - t) ** STRANDS.FADE,
-  };
-});
+/** Texels a jelly's row of the table takes: one a strand, then its beads' own shares, four a texel. */
+const ROW_TEXELS = STRANDS.COUNT + Math.ceil((STRANDS.COUNT * STRANDS.BEADS) / 4);
 
 /**
- * What of a jelly's strands depends only on its place in its list: each
- * strand's bearing, length and phase, and each bead's own share of its
- * level. Drawn once a jelly and kept: the far bloom hangs 120 lanterns, and
- * drawing these again every frame cost ten milliseconds of it (#1859).
+ * What of the strands depends only on a jelly's place in its list, a row a
+ * jelly: each strand's bearing as a cosine and a sine, its length in metres and
+ * its phase, then each bead's own share of its level, since no two are alike.
+ * Drawn once and kept, and only added to when a build stands more.
  */
-interface StrandTable {
-  /** Four a strand: the cosine and sine of its bearing, its length in metres, its phase. */
-  strands: Float64Array;
-  /** One a bead: no two alike, so three tenths of a bead's level is its own. */
-  beads: Float64Array;
-}
-const STRAND_TABLES = new Map<number, StrandTable>();
-
-function strandTable(index: number): StrandTable {
-  let table = STRAND_TABLES.get(index);
-  if (table !== undefined) return table;
-  table = {
-    strands: new Float64Array(STRANDS.COUNT * 4),
-    beads: new Float64Array(STRANDS.COUNT * STRANDS.BEADS),
-  };
-  for (let k = 0; k < STRANDS.COUNT; k++) {
-    const seed = index * 131 + k;
-    const bearing = (2 * Math.PI * (k + 0.6 * hash(seed + 0.5))) / STRANDS.COUNT;
-    table.strands[k * 4] = Math.cos(bearing);
-    table.strands[k * 4 + 1] = Math.sin(bearing);
-    table.strands[k * 4 + 2] =
-      STRANDS.LENGTH_M * (STRANDS.SHORTEST + (1 - STRANDS.SHORTEST) * hash(seed + 1.5));
-    table.strands[k * 4 + 3] = 2 * Math.PI * hash(seed + 2.5);
-    for (let j = 0; j < STRANDS.BEADS; j++) {
-      table.beads[k * STRANDS.BEADS + j] = 0.7 + 0.3 * hash(seed * 31 + j);
+export function strandTable(
+  jellies: number,
+  kept: Float32Array<ArrayBuffer> = new Float32Array(0)
+): Float32Array<ArrayBuffer> {
+  const row = ROW_TEXELS * 4;
+  if (kept.length >= jellies * row) return kept;
+  const table = new Float32Array(jellies * row);
+  table.set(kept);
+  for (let index = kept.length / row; index < jellies; index++) {
+    for (let k = 0; k < STRANDS.COUNT; k++) {
+      const seed = index * 131 + k;
+      const bearing = (2 * Math.PI * (k + 0.6 * hash(seed + 0.5))) / STRANDS.COUNT;
+      const lengthM =
+        STRANDS.LENGTH_M * (STRANDS.SHORTEST + (1 - STRANDS.SHORTEST) * hash(seed + 1.5));
+      table.set(
+        [Math.cos(bearing), Math.sin(bearing), lengthM, 2 * Math.PI * hash(seed + 2.5)],
+        index * row + k * 4
+      );
+      for (let j = 0; j < STRANDS.BEADS; j++) {
+        table[index * row + (STRANDS.COUNT * 4 + k * STRANDS.BEADS + j)] =
+          0.7 + 0.3 * hash(seed * 31 + j);
+      }
     }
   }
-  STRAND_TABLES.set(index, table);
   return table;
 }
 
-const AT = new Vector3();
+/**
+ * One jelly's points at rest, for every jelly: the glow in the water round the
+ * bell, a point on each seat, and the beads of its strands from the lip down.
+ *
+ * `aGlow` is a light's width in metres and its level (lifeGlow.ts). `aHung.y`
+ * says what it is: a bead's number, -1 for a seat and -2 for the glow. A seat's
+ * and the glow's `position` is their place. A bead's is how far down its strand
+ * it hangs, 0 at the lip to 1 at the tip, its share of the lip's radius, and how
+ * far it sways, with `aHung.x` how far it trails. Curve shape, not tuning: a
+ * strand hangs just inside the lip and gathers, bends more toward its tip, and
+ * trails as a hanging line does.
+ */
+export function jellyLightPoints(
+  shape: JellyShape,
+  seats: readonly Vector3[]
+): { position: Float32Array; aGlow: Float32Array; aHung: Float32Array } {
+  const { lipY, crownY } = shape;
+  const position = [0, (lipY + crownY) / 2, 0];
+  const glow: number[] = [HALO.SIZE_M, HALO.LEVEL];
+  const hung = [0, -2];
+  for (const seat of seats) {
+    position.push(seat.x, seat.y, seat.z);
+    glow.push(LANTERN.SIZE_M, LANTERN.LEVEL);
+    hung.push(0, -1);
+  }
+  for (let bead = 0; bead < STRANDS.COUNT * STRANDS.BEADS; bead++) {
+    const t = ((bead % STRANDS.BEADS) + 1) / STRANDS.BEADS;
+    position.push(t, STRANDS.ROOT - STRANDS.GATHER * t, STRANDS.SWAY_M * t ** 1.5);
+    glow.push(STRANDS.SIZE_M * (1 - STRANDS.TAPER * t), STRANDS.LEVEL * (1 - t) ** STRANDS.FADE);
+    hung.push(STRANDS.TRAIL_M * t * t, bead);
+  }
+  return {
+    position: Float32Array.from(position),
+    aGlow: Float32Array.from(glow),
+    aHung: Float32Array.from(hung),
+  };
+}
 
 /**
- * One jelly's points of light, each handed to `light` with its width in
- * metres and its level: the glow in the water round the bell, a point on
- * each seat, and the beads of its strands from the lip down. `matrix` is the
- * jelly's own, model to scene; a model swims along +X, so a strand trails
- * toward -X. `gain` is what the wave of light adds as it passes
- * (`jellyWaveGain`).
- *
- * The beads are the inner loop of the frame's own work, 324 a jelly, so
- * nothing in it is drawn twice: a strand's wave is one sine and one cosine
- * for the strand, turned along it by each bead's own, and a bead the wave is
- * nowhere near takes no exponential. Past five of its widths the wave adds
- * under a hundred-billionth, which is counted as nothing.
+ * Where a light of a jelly stands in the jelly's own frame, and what its level
+ * is multiplied by: the points' program, and what its test runs. A model swims
+ * along +X, so a strand trails toward -X. `strand` is its row's texel, `own` its
+ * bead's share, `clock` the jelly's own (`STAGGER_S`), and `gain` what the wave
+ * of light adds as it passes (`jellyWaveGain`).
  */
-export function writeJellyLights(
-  shape: JellyShape,
-  seats: readonly Vector3[],
-  matrix: Matrix4,
-  index: number,
-  timeS: number,
-  moves: boolean,
-  light: (at: Vector3, sizeM: number, level: number) => void,
-  gain: number = PULSE.GAIN
-): void {
-  const { lipY, lipR, crownY } = shape;
-  const bellM = crownY - lipY;
-  light(AT.set(0, lipY + bellM / 2, 0).applyMatrix4(matrix), HALO.SIZE_M, HALO.LEVEL);
-  const draw = 1 - SWIM.SQUEEZE * jellyStroke(timeS, index, moves);
-  const atLip = 1 + gain * jellyPulse(bellM, timeS, index, moves);
-  for (const seat of seats) {
-    light(
-      AT.set(seat.x * draw, seat.y, seat.z * draw).applyMatrix4(matrix),
-      LANTERN.SIZE_M,
-      LANTERN.LEVEL * atLip
-    );
+export const JELLY_LIGHT_GLSL = [
+  // How far the bell's stroke has drawn the lip in, 0 to 1: a brief squeeze and
+  // a longer rest, the same in as out.
+  'float jellyStroke( float clock ) {',
+  `  float beat = 0.5 - 0.5 * cos( 6.2831853 * clock / ${glsl(SWIM.PERIOD_S)} );`,
+  '  return uJellyMoves * beat * beat;',
+  '}',
+  // The wave of light at so many metres from the crown (`jellyPulse`).
+  'float jellyPasses( float along, float clock ) {',
+  `  float head = ${glsl(PULSE.SPEED_MPS)} * mod( clock, ${glsl(PULSE.PERIOD_S)} ) - ${glsl(PULSE.LEAD * PULSE.WIDTH_M)};`,
+  `  float off = ( along - head ) / ${glsl(PULSE.WIDTH_M)};`,
+  '  return uJellyMoves * exp( - off * off );',
+  '}',
+  'vec4 jellyLight( vec3 at, vec2 hung, vec4 strand, float own, float clock, float gain ) {',
+  '  float bell = uJellyShape.y - uJellyShape.x;',
+  `  float drawn = 1.0 - ${glsl(SWIM.SQUEEZE)} * jellyStroke( clock );`,
+  '  if ( hung.y < - 1.5 ) return vec4( at, 1.0 );',
+  '  if ( hung.y < - 0.5 ) return vec4( at.x * drawn, at.y, at.z * drawn, 1.0 + gain * jellyPasses( bell, clock ) );',
+  '  float down = strand.z * at.x;',
+  '  float radius = uJellyShape.z * drawn * at.y;',
+  // Waving across its own bearing, a wave and a half along its length.
+  `  float phase = strand.w + uJellyMoves * 6.2831853 * clock / ${glsl(STRANDS.SWAY_PERIOD_S)};`,
+  `  float sway = at.z * sin( phase - ${glsl(3 * Math.PI)} * at.x );`,
+  '  float x = strand.x * radius - strand.y * sway - hung.x;',
+  '  float z = strand.y * radius + strand.x * sway;',
+  '  return vec4( x, uJellyShape.x - down, z, own * ( 1.0 + gain * jellyPasses( bell + down, clock ) ) );',
+  '}',
+].join('\n');
+
+/** The anchors the points' program needs of three's, beside `LIFE_GLOW_ANCHORS`. */
+export const JELLY_LIGHT_ANCHORS = [
+  '#include <common>',
+  '#include <begin_vertex>',
+  '#include <logdepthbuf_vertex>',
+] as const;
+
+/** A light's program (`patchLifeGlow`) as a jelly's: the bell's instance places it. */
+export function patchJellyLights(shader: { vertexShader: string }): void {
+  const [vCommon, vBegin, vAfter] = JELLY_LIGHT_ANCHORS;
+  shader.vertexShader = shader.vertexShader
+    .replace(
+      vCommon,
+      [
+        vCommon,
+        // The matrix of the bell this instance hangs from, its own buffer.
+        'attribute mat4 aBell;',
+        'attribute vec2 aHung;',
+        'uniform float uJellyTime;',
+        'uniform float uJellyMoves;',
+        'uniform float uJellyNear;',
+        'uniform vec3 uJellyShape;',
+        'uniform highp sampler2D uJellyStrands;',
+        JELLY_LIGHT_GLSL,
+      ].join('\n')
+    )
+    .replace(
+      vBegin,
+      [
+        vBegin,
+        'vec4 jellyStrand = vec4( 0.0 );',
+        'float jellyOwn = 1.0;',
+        'if ( aHung.y >= 0.0 ) {',
+        '  int jellyBead = int( aHung.y + 0.5 );',
+        `  jellyStrand = texelFetch( uJellyStrands, ivec2( jellyBead / ${STRANDS.BEADS}, gl_InstanceID ), 0 );`,
+        `  vec4 jellyFour = texelFetch( uJellyStrands, ivec2( ${STRANDS.COUNT} + jellyBead / 4, gl_InstanceID ), 0 );`,
+        '  jellyOwn = jellyFour[ jellyBead % 4 ];',
+        '}',
+        // The bell's clock and its gain, by the same instance (`patchJellyMembrane`).
+        `float jellyClock = uJellyTime + float( gl_InstanceID ) * ${glsl(STAGGER_S)};`,
+        `float jellyGain = float( gl_InstanceID ) < uJellyNear ? ${glsl(PULSE.GAIN)} : ${glsl(FAR.PULSE_GAIN)};`,
+        'vec4 jellyLit = jellyLight( position, aHung, jellyStrand, jellyOwn, jellyClock, jellyGain );',
+        'transformed = ( aBell * vec4( jellyLit.xyz, 1.0 ) ).xyz;',
+        // A slot the ground refuses keeps its place at no scale, where every light
+        // of it would stand on one point: none of them adds any.
+        'if ( dot( aBell[ 0 ], aBell[ 0 ] ) < 1e-9 ) jellyLit.w = 0.0;',
+      ].join('\n')
+    )
+    .replace(vAfter, `vGlowLevel *= jellyLit.w;\n${vAfter}`);
+}
+
+/**
+ * The points of light a build's jellies carry, one draw in the world pass: an
+ * instance a jelly, placed by its bell's own matrix (docs/art-direction.md, "A
+ * jelly is a lantern"). A frame writes four uniforms and no buffer.
+ */
+export class JellyLights {
+  readonly points: Points;
+  private readonly material: PointsMaterial;
+  private strands = new Float32Array(0);
+  private readonly uniforms = {
+    uJellyTime: { value: 0 },
+    uJellyMoves: { value: 1 },
+    uJellyNear: { value: 0 },
+    uJellyShape: { value: new Vector3() },
+    uJellyStrands: { value: null as DataTexture | null },
+  };
+  /** Lights a jelly of this build carries, and jellies standing. */
+  private each = 0;
+  private standing = 0;
+
+  constructor() {
+    // A point's level is its own, so the cloud's is 1.
+    this.material = lifeGlowMaterial(JELLY_LANTERN, 1);
+    this.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.uniforms);
+      patchLifeGlow(shader);
+      patchJellyLights(shader);
+    };
+    this.material.customProgramCacheKey = () => 'jelly-lights-1';
+    this.points = new Points(new InstancedBufferGeometry(), this.material);
+    this.points.name = 'jelly_lantern';
+    this.points.userData.worldLayer = true;
+    // The program places every light, so the object's own bounds say nothing.
+    this.points.frustumCulled = false;
+    this.points.visible = false;
   }
-  const { strands, beads } = strandTable(index);
-  const swayAt = moves ? (2 * Math.PI * clock(timeS, index)) / STRANDS.SWAY_PERIOD_S : 0;
-  // Where the wave's head stands along the body now (`jellyPulse`).
-  const sinceS = ((clock(timeS, index) % PULSE.PERIOD_S) + PULSE.PERIOD_S) % PULSE.PERIOD_S;
-  const headM = PULSE.SPEED_MPS * sinceS - PULSE.LEAD * PULSE.WIDTH_M;
-  const e = matrix.elements;
-  const hungR = lipR * draw;
-  for (let k = 0; k < STRANDS.COUNT; k++) {
-    const cos = strands[k * 4]!;
-    const sin = strands[k * 4 + 1]!;
-    const lengthM = strands[k * 4 + 2]!;
-    const waveAt = swayAt + strands[k * 4 + 3]!;
-    const waveSin = Math.sin(waveAt);
-    const waveCos = Math.cos(waveAt);
-    for (let j = 0; j < STRANDS.BEADS; j++) {
-      const bead = BEAD[j]!;
-      const downM = lengthM * bead.t;
-      const radiusM = hungR * bead.radial;
-      // Waving across its own bearing more the further down, and trailing aft.
-      const waveM = bead.bend * (waveSin * bead.waveCos - waveCos * bead.waveSin);
-      const x = cos * radiusM - sin * waveM - bead.trailM;
-      const y = lipY - downM;
-      const z = sin * radiusM + cos * waveM;
-      let passes = 0;
-      if (moves) {
-        const off = (bellM + downM - headM) / PULSE.WIDTH_M;
-        if (off > -5 && off < 5) passes = Math.exp(-off * off);
-      }
-      light(
-        AT.set(
-          e[0]! * x + e[4]! * y + e[8]! * z + e[12]!,
-          e[1]! * x + e[5]! * y + e[9]! * z + e[13]!,
-          e[2]! * x + e[6]! * y + e[10]! * z + e[14]!
-        ),
-        bead.sizeM,
-        bead.level * beads[k * STRANDS.BEADS + j]! * (1 + gain * passes)
-      );
-    }
+
+  /** Hang a build's lights from its bells: `bells` is their instances' own matrices. */
+  hang(shape: JellyShape, seats: readonly Vector3[], bells: InstancedBufferAttribute): void {
+    this.clear();
+    const geometry = new InstancedBufferGeometry();
+    const { position, aGlow, aHung } = jellyLightPoints(shape, seats);
+    geometry.setAttribute('position', new BufferAttribute(position, 3));
+    geometry.setAttribute('aGlow', new BufferAttribute(aGlow, 2));
+    geometry.setAttribute('aHung', new BufferAttribute(aHung, 2));
+    // A light with no seat to face by faces everywhere (lifeGlow.ts).
+    geometry.setAttribute('aGlowFace', new BufferAttribute(new Float32Array(position.length), 3));
+    geometry.setAttribute('aBell', bells);
+    this.points.geometry = geometry;
+    this.each = position.length / 3;
+    this.uniforms.uJellyShape.value.set(shape.lipY, shape.crownY, shape.lipR);
+    const table = strandTable(bells.count, this.strands);
+    if (table === this.strands) return;
+    this.strands = table;
+    this.uniforms.uJellyStrands.value?.dispose();
+    const texture = new DataTexture(table, ROW_TEXELS, bells.count, RGBAFormat, FloatType);
+    texture.needsUpdate = true;
+    this.uniforms.uJellyStrands.value = texture;
+  }
+
+  /**
+   * Per frame, on the clock and the gain its bells are drawn by: the first
+   * `instances` of the bells, of which `standing` are jellies.
+   */
+  update(bells: JellyUniforms, instances: number, standing: number): void {
+    this.uniforms.uJellyTime.value = bells.uJellyTime.value;
+    this.uniforms.uJellyMoves.value = bells.uJellyMoves.value;
+    this.uniforms.uJellyNear.value = bells.uJellyNear.value;
+    this.material.color.setHex(JELLY_LANTERN);
+    (this.points.geometry as InstancedBufferGeometry).instanceCount = instances;
+    this.standing = standing;
+    this.points.visible = standing > 0;
+  }
+
+  /** Lights standing, for the probe and the tests. */
+  get count(): number {
+    return this.standing * this.each;
+  }
+
+  /** Let a build's bells go: their buffers go with them. */
+  clear(): void {
+    this.points.geometry.dispose();
+    this.points.geometry = new InstancedBufferGeometry();
+    this.points.visible = false;
+    this.standing = 0;
+  }
+
+  dispose(): void {
+    this.points.geometry.dispose();
+    this.material.dispose();
+    this.uniforms.uJellyStrands.value?.dispose();
   }
 }

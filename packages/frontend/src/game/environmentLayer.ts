@@ -102,7 +102,7 @@ import type { MaskLandmarkPart } from './archMask.ts';
 import { setDistanceGradeOn } from './distanceGrade.ts';
 import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
 import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
-import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+import { JellyLights, jellyPulse, jellyWaveGain, tintJellyMembrane } from './jellyLight.ts';
 import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
 import { writeCombLights } from './combLight.ts';
 import {
@@ -262,11 +262,11 @@ export class EnvironmentLayer {
    * The points of light the crater's jellies carry at High, in their own
    * token: the glow round each bell, its seats and its strands' beads
    * (jellyLight.ts, #1837). One more draw in the world pass, in the group
-   * while the view draws one. A point's level is its own, so the cloud's is 1.
-   * The far bloom's lanterns are jellies of the same file, so their points
-   * are this cloud's too and the river over the bowl adds no draw (#1859).
+   * while the view draws one, and placed there by its bells' own matrices. The
+   * far bloom's lanterns are jellies of the same file, so their points are
+   * this cloud's too and the river over the bowl adds no draw (#1859).
    */
-  readonly lantern = new LifeGlow(JELLY_LANTERN, 1, 'jelly_lantern');
+  readonly lantern = new JellyLights();
   /**
    * The points of light the crater's comb jellies carry at High, in their
    * own token: the glow round each body and the beads of its eight comb rows
@@ -285,9 +285,7 @@ export class EnvironmentLayer {
    * and level beside it, five floats a light, for `glow` to copy.
    */
   private glintAt = new Float32Array(0);
-  /** The same of each jelly's points, for `lantern`. */
-  private lanternAt = new Float32Array(0);
-  /** And of each comb jelly's, for `comb`. */
+  /** The same of each comb jelly's points, for `comb`. */
   private combAt = new Float32Array(0);
 
   /** Guards late template loads: a load that finishes after another rebuild
@@ -734,12 +732,7 @@ export class EnvironmentLayer {
     const topM = new Map<string, number>();
     // A slug the list no longer stands, as High's own at Low, goes with its batch.
     for (const [slug, batch] of this.fixtureBatches) {
-      if (bySlug.has(slug)) continue;
-      for (const mesh of batch.meshes) {
-        this.group.remove(mesh);
-        mesh.dispose();
-      }
-      this.fixtureBatches.delete(slug);
+      if (!bySlug.has(slug)) this.dropBatch(slug, batch);
     }
     for (const [slug, list] of bySlug) {
       const spec = propSpec(slug)!;
@@ -760,11 +753,7 @@ export class EnvironmentLayer {
         batch !== undefined &&
         (batch.template !== template || batch.list.length !== list.length)
       ) {
-        for (const mesh of batch.meshes) {
-          this.group.remove(mesh);
-          mesh.dispose();
-        }
-        this.fixtureBatches.delete(slug);
+        this.dropBatch(slug, batch);
         batch = undefined;
       }
       if (template === null) continue;
@@ -802,6 +791,16 @@ export class EnvironmentLayer {
     this.tickFixture();
   }
 
+  /** Let one slug's bodies go, and with a jelly's the lights hung from them. */
+  private dropBatch(slug: string, batch: { template: EnvTemplate; meshes: InstancedMesh[] }): void {
+    for (const mesh of batch.meshes) {
+      this.group.remove(mesh);
+      mesh.dispose();
+    }
+    if (batch.template.jelly !== undefined) this.lantern.clear();
+    this.fixtureBatches.delete(slug);
+  }
+
   /** One slug's bodies, an instanced mesh a part, in the group and the fixture's batches. */
   private bodyBatch(slug: string, template: EnvTemplate, list: PropPlacement[]) {
     const meshes = template.parts.map((part) => {
@@ -816,6 +815,10 @@ export class EnvironmentLayer {
     });
     const batch = { template, meshes, list, keys: [] as string[] };
     this.fixtureBatches.set(slug, batch);
+    if (template.jelly !== undefined) {
+      const seats = template.photophores ?? [];
+      this.lantern.hang(template.jelly.shape, seats, meshes[0]!.instanceMatrix);
+    }
     return batch;
   }
 
@@ -876,21 +879,10 @@ export class EnvironmentLayer {
     // Where each light a body carries stands now, in a buffer kept across
     // frames: the bodies move every frame and their count only with a
     // rebuild. A fry's is one point on its axis, in the fry's cloud, and a
-    // deep fish's six stand on its seats in the same cloud; a jelly's are
-    // its own, in the lantern's.
+    // deep fish's six stand on its seats in the same cloud; a jelly's hang from
+    // its bell in the lantern's, and none is written here (jellyLight.ts).
     let lanterns = 0;
-    const lantern = (at: Vector3, sizeM: number, level: number) => {
-      if (this.lanternAt.length < (lanterns + 1) * 5) {
-        const grown = new Float32Array(Math.max(2048, (lanterns + 1) * 2) * 5);
-        grown.set(this.lanternAt);
-        this.lanternAt = grown;
-      }
-      at.toArray(this.lanternAt, lanterns * 5);
-      this.lanternAt[lanterns * 5 + 3] = sizeM;
-      this.lanternAt[lanterns * 5 + 4] = level;
-      lanterns++;
-    };
-    // A comb jelly's are its own again, in the comb's cloud (#1858).
+    // A comb jelly's are its own, in the comb's cloud (#1858).
     let combs = 0;
     const combLight = (at: Vector3, sizeM: number, level: number) => {
       if (this.combAt.length < (combs + 1) * 5) {
@@ -961,16 +953,7 @@ export class EnvironmentLayer {
           // A jelly's seats are world light at High and nothing at Low: never
           // the stipple channel's dots, which are the deep fish's alone, at Low.
           if (!this.worldPass || template.jelly === undefined) return;
-          writeJellyLights(
-            template.jelly.shape,
-            template.photophores ?? [],
-            TMP_MATRIX,
-            i,
-            timeS,
-            !this.reducedMotion,
-            lantern,
-            jellyWaveGain(p.far === true)
-          );
+          lanterns++;
           // The bell's own light on what passes it (lanternSpill.ts; #1861):
           // one candidate a lantern, at its bell's centre, breathing with
           // its wave as the lip's seats do. `i` is its instance in the
@@ -1025,6 +1008,10 @@ export class EnvironmentLayer {
           glint(TMP_POS.set(0, p.motion.axisM, 0).applyMatrix4(TMP_MATRIX), LIFE_GLOW_KIND.axis);
         }
       });
+      if (template.jelly !== undefined) {
+        const instances = seenM === undefined ? list.length : drawn;
+        this.lantern.update(template.jelly.uniforms, instances, lanterns);
+      }
       if (seenM === undefined) continue;
       for (const mesh of meshes) {
         mesh.count = drawn;
@@ -1036,11 +1023,6 @@ export class EnvironmentLayer {
     const lit = this.glintAt;
     this.glow.write(glints, (positions, glow, face) =>
       copyStaged(lit, 8, glints, positions, glow, face)
-    );
-    this.lantern.setToken(JELLY_LANTERN, 1);
-    const hung = this.lanternAt;
-    this.lantern.write(lanterns, (positions, glow) =>
-      copyStaged(hung, 5, lanterns, positions, glow)
     );
     this.comb.setToken(COMB_LIGHT, 1);
     const seams = this.combAt;
@@ -1500,7 +1482,7 @@ export class EnvironmentLayer {
     this.decorativeDots?.write(0, () => {});
     this.glow.write(0, () => {});
     this.seatLights = 0;
-    this.lantern.write(0, () => {});
+    this.lantern.clear();
     this.comb.write(0, () => {});
   }
 }

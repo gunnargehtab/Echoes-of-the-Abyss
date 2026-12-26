@@ -13,9 +13,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
+  type BufferAttribute,
   CustomBlending,
   DoubleSide,
-  Matrix4,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
   MeshBasicMaterial,
   MeshStandardMaterial,
   OneFactor,
@@ -29,18 +31,22 @@ import { FREE_WATER_HIGH_LIFE, HIGH_GRAPHICS } from '@echoes/shared';
 import { propSpec } from '../src/game/environment.ts';
 import { buildTemplate } from '../src/game/environmentModels.ts';
 import {
+  JELLY_LIGHT_ANCHORS,
   JELLY_MEMBRANE_ANCHORS,
+  JellyLights,
   jellyLightCount,
   jellyMembrane,
   jellyPulse,
   jellyShape,
-  jellyStroke,
   jellyUniforms,
+  patchJellyLights,
   patchJellyMembrane,
+  strandTable,
   tintJellyMembrane,
-  writeJellyLights,
 } from '../src/game/jellyLight.ts';
+import { patchLifeGlow } from '../src/game/lifeGlow.ts';
 import { JELLY_LANTERN, LIFE_GLINT, PALETTES, setActivePalette } from '../src/game/palette.ts';
+import { jellyLights, jellyProgram, type JellyLight as Light } from './support/jellyRun.ts';
 
 const { BELL, STRANDS, HALO, SWIM, PULSE, STAGGER_S } = HIGH_GRAPHICS.LIFE.JELLY;
 const { LANTERN } = HIGH_GRAPHICS.LIFE.GLOW;
@@ -60,14 +66,11 @@ const SHAPE = { lipY: 1, lipR: 3, crownY: 4 };
 const SEATS = [0, 1, 2, 3, 4, 5].map(
   (i) => new Vector3(3 * Math.cos((i * Math.PI) / 3), 1, 3 * Math.sin((i * Math.PI) / 3))
 );
-type Light = { at: Vector3; sizeM: number; level: number };
-const lights = (index: number, timeS: number, moves: boolean): Light[] => {
-  const out: Light[] = [];
-  writeJellyLights(SHAPE, SEATS, new Matrix4(), index, timeS, moves, (at, sizeM, level) =>
-    out.push({ at: at.clone(), sizeM, level })
-  );
-  return out;
-};
+const lights = (index: number, timeS: number, moves: boolean): Light[] =>
+  jellyLights(SHAPE, SEATS, index, timeS, moves);
+/** How far the stroke of the jelly at `index` has drawn its lip in, as the points' program has it. */
+const stroke = (timeS: number, index: number, moves: boolean): number =>
+  jellyProgram(SHAPE, moves).jellyStroke!(timeS + index * STAGGER_S) as number;
 
 describe('a jelly is a lantern (#1837)', () => {
   it('wears its palette’s own token, and follows the palette the player changes to', () => {
@@ -214,11 +217,11 @@ describe('a jelly’s points of light (#1837)', () => {
     assert.equal(all.length, 1 + 6 + STRANDS.COUNT * STRANDS.BEADS);
     // The glow in the water round the bell, inside it.
     const [halo, ...rest] = all as [Light, ...Light[]];
-    assert.deepEqual([halo.sizeM, halo.level], [HALO.SIZE_M, HALO.LEVEL]);
+    assert.deepEqual([halo.sizeM, halo.level], [HALO.SIZE_M, Math.fround(HALO.LEVEL)]);
     assert.ok(halo.at.y > SHAPE.lipY && halo.at.y < SHAPE.crownY);
     // The seats, on the lip.
     for (const seat of rest.slice(0, 6)) {
-      assert.equal(seat.sizeM, LANTERN.SIZE_M);
+      assert.equal(seat.sizeM, Math.fround(LANTERN.SIZE_M));
       assert.ok(Math.abs(seat.at.y - SHAPE.lipY) < 1e-9);
     }
     // The beads: under the lip, no longer than the longest strand, inside
@@ -238,44 +241,89 @@ describe('a jelly’s points of light (#1837)', () => {
     }
   });
 
-  it('places every light by its jelly’s own matrix', () => {
-    const moved: Vector3[] = [];
-    const matrix = new Matrix4().makeTranslation(100, -30, 7);
-    writeJellyLights(SHAPE, SEATS, matrix, 0, 12, true, (at) => moved.push(at.clone()));
-    const still = lights(0, 12, true);
-    for (const [i, at] of moved.entries()) {
-      assert.ok(at.distanceTo(still[i]!.at.clone().add(new Vector3(100, -30, 7))) < 1e-9);
+  it('is hung by the vertex program from the matrix of its own bell', () => {
+    const shader = {
+      vertexShader: ShaderLib.points.vertexShader,
+      fragmentShader: ShaderLib.points.fragmentShader,
+    };
+    patchLifeGlow(shader);
+    for (const anchor of JELLY_LIGHT_ANCHORS) {
+      assert.equal(shader.vertexShader.split(anchor).length, 2, `vertex: ${anchor}`);
     }
+    patchJellyLights(shader);
+    const { vertexShader } = shader;
+    assert.match(vertexShader, /attribute mat4 aBell;/);
+    assert.match(vertexShader, /transformed = \( aBell \* vec4\( jellyLit\.xyz, 1\.0 \) \)\.xyz;/);
+    // Placed before three projects it, and its level taken after the floor's cut.
+    const order = [
+      'jellyLit = jellyLight(',
+      '#include <project_vertex>',
+      'vGlowLevel = ',
+      'vGlowLevel *= jellyLit.w;',
+    ].map((text) => vertexShader.indexOf(text));
+    assert.ok(
+      order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]!)),
+      `${order}`
+    );
+    // A slot the ground refuses keeps its place at no scale, and adds no light there.
+    assert.match(
+      vertexShader,
+      /if \( dot\( aBell\[ 0 \], aBell\[ 0 \] \) < 1e-9 \) jellyLit\.w = 0\.0;/
+    );
+    // Each reads its bell's own row, clock and gain, as the membrane does its instance's.
+    assert.equal(vertexShader.match(/gl_InstanceID \), 0 \)/g)?.length, 2, 'two texels, one row');
+    assert.ok(vertexShader.includes(`gl_InstanceID ) * ${STAGGER_S.toFixed(6)}`));
+    assert.match(
+      vertexShader,
+      /jellyGain = float\( gl_InstanceID \) < uJellyNear \? 0\.600000 : 0\.200000;/
+    );
   });
 
-  it('draws nothing twice: a sine and a cosine a strand, and at most one exponential a bead', () => {
-    // Counted work, not a stopwatch (#1859). The far bloom hangs 120
-    // lanterns, 324 beads each, every frame. A bead's place on its strand and
-    // a strand's own bearing, length and phase never change, so after a
-    // jelly's first frame the writer draws a strand's wave once and hands
-    // each bead its turn of it. Written a bead at a time it was 720 sines a
-    // jelly a frame, and nine milliseconds of a frame for the river
-    // (docs/screenshots/issue-1859/beads.mjs).
-    lights(3, 12, true);
-    const counted = ['sin', 'cos', 'exp', 'pow'] as const;
-    const real = Object.fromEntries(counted.map((name) => [name, Math[name]]));
-    const calls: Record<string, number> = { sin: 0, cos: 0, exp: 0, pow: 0 };
-    try {
-      for (const name of counted) {
-        (Math as unknown as Record<string, unknown>)[name] = (...args: number[]) => {
-          calls[name]!++;
-          return (real[name] as (...a: number[]) => number)(...args);
-        };
-      }
-      lights(3, 12.5, true);
-    } finally {
-      for (const name of counted) (Math as unknown as Record<string, unknown>)[name] = real[name];
+  it('costs a frame no point: what stands in memory is one jelly’s, and stands still', () => {
+    // Counted work, not a stopwatch (#2367). A shipped map stands 288 lanterns, and
+    // placed on the page's thread their 95,328 points took 5 ms of every frame.
+    const cloud = new JellyLights();
+    const bells = new InstancedBufferAttribute(new Float32Array(288 * 16), 16);
+    cloud.hang(SHAPE, SEATS, bells);
+    const geometry = cloud.points.geometry as InstancedBufferGeometry;
+    const { aBell, ...still } = geometry.attributes;
+    assert.equal(aBell, bells, 'its bells’ own buffer, sent once for both');
+    const each = 1 + SEATS.length + STRANDS.COUNT * STRANDS.BEADS;
+    assert.equal(each, 331);
+    for (const [name, attribute] of Object.entries(still)) {
+      assert.equal(attribute!.count, each, `${name} holds one jelly's points`);
     }
-    // The bell's stroke takes one cosine and the wave at the lip one exponential.
-    assert.equal(calls.sin, STRANDS.COUNT);
-    assert.equal(calls.cos, STRANDS.COUNT + 1);
-    assert.ok(calls.exp <= STRANDS.COUNT * STRANDS.BEADS + 1, `${calls.exp} exponentials`);
-    assert.equal(calls.pow, 0);
+    const sent = () => Object.values(still).map((of) => (of as BufferAttribute).version);
+    const before = sent();
+    for (const timeS of [1, 2, 3]) {
+      const uniforms = jellyUniforms(SHAPE);
+      uniforms.uJellyTime.value = timeS;
+      cloud.update(uniforms, 288, 288);
+    }
+    assert.deepEqual(sent(), before, 'no buffer is written again');
+    assert.deepEqual([geometry.instanceCount, cloud.count], [288, 288 * each]);
+    assert.equal(cloud.points.visible, true);
+    // None standing draws nothing, and a build let go leaves nothing behind.
+    cloud.update(jellyUniforms(SHAPE), 288, 0);
+    assert.deepEqual([cloud.points.visible, cloud.count], [false, 0]);
+    cloud.update(jellyUniforms(SHAPE), 288, 288);
+    cloud.clear();
+    assert.deepEqual([cloud.points.visible, cloud.count], [false, 0]);
+    assert.equal(cloud.points.geometry.getAttribute('aBell'), undefined);
+    cloud.dispose();
+  });
+
+  it('draws a jelly’s strands once, and keeps them as more jellies stand', () => {
+    const few = strandTable(5);
+    const kept = strandTable(9, few);
+    assert.deepEqual(kept.subarray(0, few.length), few);
+    assert.deepEqual(kept, strandTable(9), 'the same whoever stood first');
+    assert.equal(strandTable(5, kept), kept, 'nothing drawn again for fewer');
+    // No row is empty, and no two are alike.
+    const row = few.length / 5;
+    const rows = Array.from({ length: 5 }, (_, i) => few.subarray(i * row, (i + 1) * row).join());
+    assert.equal(new Set(rows).size, 5);
+    for (let i = 0; i < 5; i++) assert.ok(few[i * row + 2]! >= STRANDS.LENGTH_M * STRANDS.SHORTEST);
   });
 
   it('moves on the match’s clock, and holds whole under reduced motion', () => {
@@ -289,7 +337,7 @@ describe('a jelly’s points of light (#1837)', () => {
       assert.ok(light.at.distanceTo(d[i]!.at) < 1e-12);
       assert.equal(light.level, d[i]!.level);
     }
-    for (const seat of c.slice(1, 7)) assert.equal(seat.level, LANTERN.LEVEL);
+    for (const seat of c.slice(1, 7)) assert.equal(seat.level, Math.fround(LANTERN.LEVEL));
     // The same clock for every client: the same moment is the same frame.
     assert.deepEqual(lights(2, 7.5, true), lights(2, 7.5, true));
   });
@@ -321,7 +369,7 @@ describe('a jelly’s points of light (#1837)', () => {
     for (let i = 0; i < jellies; i++) {
       for (let j = i + 1; j < jellies; j++) {
         const differs = [0.4, 1.9, 3.3].some(
-          (t) => Math.abs(jellyStroke(t, i, true) - jellyStroke(t, j, true)) > 0.02
+          (t) => Math.abs(stroke(t, i, true) - stroke(t, j, true)) > 0.02
         );
         assert.ok(differs, `jellies ${i} and ${j} stroke together`);
       }
@@ -329,18 +377,19 @@ describe('a jelly’s points of light (#1837)', () => {
   });
 
   it('strokes and flashes each jelly on its own beat, and neither without motion', () => {
+    const { jellyPasses } = jellyProgram(SHAPE, true);
     for (let t = 0; t < 30; t += 0.37) {
-      const stroke = jellyStroke(t, 1, true);
-      assert.ok(stroke >= 0 && stroke <= 1);
+      const drawn = stroke(t, 1, true);
+      assert.ok(drawn >= 0 && drawn <= 1);
       const pulse = jellyPulse(2, t, 1, true);
       assert.ok(pulse >= 0 && pulse <= 1);
-      assert.equal(jellyStroke(t, 1, false), 0);
+      // The light a bell throws on others breathes with the wave its points show.
+      assert.ok(Math.abs(pulse - (jellyPasses!(2, t + STAGGER_S) as number)) < 1e-6);
+      assert.equal(stroke(t, 1, false), 0);
       assert.equal(jellyPulse(2, t, 1, false), 0);
     }
     // A stroke returns after its period.
-    assert.ok(
-      Math.abs(jellyStroke(1.2, 0, true) - jellyStroke(1.2 + SWIM.PERIOD_S, 0, true)) < 1e-9
-    );
+    assert.ok(Math.abs(stroke(1.2, 0, true) - stroke(1.2 + SWIM.PERIOD_S, 0, true)) < 1e-6);
     // The wave runs down the body: where it is whole moves away from the crown.
     const head = (t: number) => {
       let best = 0;

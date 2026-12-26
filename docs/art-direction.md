@@ -1872,15 +1872,19 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   file, after the five in its list, so its bells are the two draws the five already
   take and its points are in the lantern's cloud. High's draw calls and passes are
   what they were.
-- **A lantern's beads are written once, not drawn again each frame.** A lantern hangs
-  331 points, and their places are written on the CPU every frame. As #1837 wrote
-  them, each bead drew its own hashes, powers and sine: 720 sines a jelly, and 9 ms of
-  a frame for 125 jellies in Node on the machine that built this. What never changes
-  is now kept: a strand's bearing, length and phase, and a bead's place on its strand.
-  A frame draws one sine and one cosine a strand, and an exponential only for a bead
-  the wave of light is near. That is under 2 ms for the same 125, with every light the
-  same to eleven places ([beads.mjs](screenshots/issue-1859/beads.mjs)). The five by
-  the fleet are written the same way, and their frames do not move.
+- **A lantern's lights are hung by the card, and no frame writes one.** A lantern
+  carries 331 points. #1837 wrote each one's place on the CPU every frame, and drew its
+  hashes, powers and sine again to do it: 9 ms of a frame for 125 jellies, in Node on
+  the machine that built this. Keeping what never changes made that 2 ms
+  ([beads.mjs](screenshots/issue-1859/beads.mjs)). But Ventfront stands 288 of them
+  (#2367), and on the named GPU's machine they still took 5 of a frame's 10.45 ms: a
+  match dropped frames that `main` kept
+  ([#2404](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2404)). So one
+  jelly's points stand still in memory, an instance a jelly, and the vertex program
+  places them: by the matrix the bell is drawn with, and a table of each strand's
+  bearing, length and phase and each bead's own share of its level. Every light stands
+  where the CPU put it, to a millimetre
+  ([lanterns.mjs](screenshots/issue-2367/lanterns.mjs)), so no frame moves.
 - **The water fades it.** From Home's eye 92 of the 120 stand in the frame, 1,316 to
   2,453 m off, where the water leaves 0.59 to 0.16 of a lantern's light, so the river's
   far end goes out into the dark and no edge is drawn. A bell draws 3.6 to 6.8 px

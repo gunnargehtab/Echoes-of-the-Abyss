@@ -50,3 +50,24 @@ The frame stays as dark as it was, before and after. [trench.py](trench.py) read
 Low stands none of them, and neither does a mission. Each is drawn only as far as it reads.
 `packages/frontend/test/mapLife.test.ts` holds that a map gives the same life in every match, so it says nothing of a
 player, and that no school swims in the Lampfry's own water.
+
+## What the lanterns cost
+
+A lantern carries 331 points of light, and their places were written on the page's thread every frame. The GTX 1070's run
+([#2404](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2404)) read 5 ms of a frame for the 288 on Ventfront, and
+frames dropped that `main` keeps. The card hangs them now, from the matrix each bell is drawn with.
+
+| What a frame does for the animals, in the container | Before | After |
+| --- | --- | --- |
+| Ventfront Divide, 240 lanterns | 4.2 ms | 0.7 ms |
+| Abyssal Rift Corridor, 360 | 4.9 ms | 0.2 ms |
+| Kelp Labyrinth, 240 | 3.0 ms | 0.2 ms |
+| Sent to the card for the lanterns, Ventfront | 2.5 MB | 15 kB, their bells' own |
+
+The times are the median of 600 ticks of the layer in Node, with the real models and no ore in sight. They say nothing of
+the owner's machine, whose run is owed again on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+
+**No light moves.** [lanterns.mjs](lanterns.mjs) compiles the points' own program in a headless Chromium and reads each
+light back: 45,678 of them stand within 1.2 mm of where the old writer put them, which is a 32-bit number's rounding at
+8 km, with levels 3e-5 apart. A picture of the bed above after differs from two before by 5,504 and 6,807 pixels of 921,600, and
+those two from each other by 5,274.

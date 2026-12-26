@@ -779,12 +779,19 @@ describe('a body’s own light at High (#1837)', () => {
         if (seat) faced++;
       }
       assert.equal(faced, high.photophoreLights);
-      const hung = layer.lantern.points.geometry.getAttribute('aGlowFace');
-      assert.ok(hung.array.subarray(0, layer.lantern.count * 3).every((v) => v === 0));
+      const hung = layer.lantern.points.geometry;
+      assert.ok(hung.getAttribute('aGlowFace').array.every((v) => v === 0));
       // "A jelly is a lantern": the glow round its bell, its six seats and
       // its strands' beads, in a cloud of its own token.
       const { COUNT, BEADS } = HIGH_GRAPHICS.LIFE.JELLY.STRANDS;
-      assert.equal(high.jellyLights, jellies * (1 + 6 + COUNT * BEADS));
+      const each = 1 + 6 + COUNT * BEADS;
+      assert.equal(high.jellyLights, jellies * each);
+      // One jelly's points stand in memory, an instance a jelly, and each is hung
+      // from the very buffer its bell is drawn by (#2367).
+      assert.equal(hung.getAttribute('position').count, each);
+      assert.equal(hung.instanceCount, jellies);
+      const [bell] = layer.group.children.filter((c) => c.name === 'env-drift-jelly');
+      assert.equal(hung.getAttribute('aBell'), bell.instanceMatrix);
       assert.ok(layer.group.children.includes(layer.lantern.points));
       // "A far bloom of lanterns" (#1859): the river over the bowl is whole
       // lanterns of the same file, so its points are that cloud's and its
@@ -842,12 +849,11 @@ describe('a body’s own light at High (#1837)', () => {
       assert.deepEqual([...new Set(programs)], [fleet]);
       // It drifts on the match's clock, and reduced motion holds it where the
       // match's start stands it: the river's points follow the five's.
-      const river = () => {
-        const at = layer.lantern.points.geometry.getAttribute('position');
-        return Array.from(
-          at.array.subarray((high.jellyLights / jellies) * fleet * 3, high.jellyLights * 3)
-        );
-      };
+      const river = () =>
+        Array.from(hung.getAttribute('aBell').array.subarray(fleet * 16, jellies * 16));
+      const sent = () =>
+        ['position', 'aGlow', 'aHung', 'aGlowFace'].map((of) => hung.getAttribute(of).version);
+      const sentAt2s = sent();
       const at2s = river();
       layer.tick(0, undefined, 902000);
       const at902s = river();
@@ -861,6 +867,7 @@ describe('a body’s own light at High (#1837)', () => {
       layer.setReducedMotion(false);
       layer.tick(0, undefined, 2000);
       assert.deepEqual(river(), at2s);
+      assert.deepEqual(sent(), sentAt2s, 'no frame wrote a point of a lantern');
       // Its file is drawn as a membrane there, and names itself the world pass's.
       const bells = layer.group.children.filter((c) => c.name === 'env-drift-jelly');
       assert.ok(bells.length > 0);

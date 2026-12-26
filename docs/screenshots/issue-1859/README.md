@@ -127,8 +127,9 @@ Two costs the counts above do not show.
 as #1837 wrote them that was 9.3 ms a frame for 125 jellies; it is 1.3 to 1.8 ms now, and
 0.8 ms held under reduced motion, with every light the same to eleven places
 ([beads.mjs](beads.mjs), in Node on this container, and a stopwatch, not a budget).
-`packages/frontend/test/jellyLight.test.ts` holds the work by counting it: 18 sines a
-jelly a frame where there were 720.
+That was 18 sines a jelly a frame where there were 720. The card places them since
+[#2367](../issue-2367/README.md), and `packages/frontend/test/jellyLight.test.ts` holds
+that a frame writes none.
 
 **Fragments.** [river.mjs](river.mjs) sums the area of every point's disc, a point never
 drawn narrower than its 1.6 px floor. The bells' own pixels are not in it: a bell is two
