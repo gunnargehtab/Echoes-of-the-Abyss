@@ -1,4 +1,4 @@
-// The cameras of issues 2366 to 2373, as a run-game steps module. The page's URL
+// The cameras of issues 2366 to 2373 and 2381, as a run-game steps module. The page's URL
 // picks its set, so a before and after is one command against two servers:
 //
 //   VIEW_W=1280 VIEW_H=720 node .claude/skills/run-game/scripts/drive.mjs \
@@ -42,6 +42,12 @@ const SETS = {
   'map=abyssal-rift-corridor': [
     HOME,
     { name: 'shrine', x: 9619, z: 342, d: 150, pitch: 18, yaw: 20, focus: 1400 },
+    { name: 'trench-mid-east', x: 5200, z: 3000, d: 900, pitch: 12, yaw: -90 },
+    { name: 'trench-mid-west', x: 4800, z: 3000, d: 900, pitch: 12, yaw: 90 },
+    { name: 'trench-mid-north', x: 5000, z: 3000, d: 700, pitch: 12 },
+    { name: 'trench-mid-south', x: 5000, z: 3000, d: 700, pitch: 12, yaw: 180 },
+    { name: 'trench-west-north', x: 2600, z: 3000, d: 500, pitch: 14 },
+    { name: 'trench-west-south', x: 2600, z: 3000, d: 500, pitch: 14, yaw: 180 },
   ],
   'mission=ledger-shift-change': [
     HOME,
@@ -61,6 +67,15 @@ const SETS = {
   'mission=ledger-prospect': [
     HOME,
     { name: 'edge', x: 5900, z: 2000, d: 1300, pitch: 24, yaw: 60 },
+  ],
+  'mission=seeding-deep-furrow': [
+    { name: 'garden', x: 1875, z: 2125, d: 1100, pitch: 28 },
+    { name: 'garden-low', x: 1875, z: 2150, d: 620, pitch: 14, yaw: 25, focus: 2120 },
+  ],
+  'mission=seeding-in-writing': [{ name: 'furrows', x: 2000, z: 2125, d: 1500, pitch: 50 }],
+  'mission=seeding-thin-water': [
+    HOME,
+    { name: 'approach', x: 1000, z: 625, d: 1500, pitch: 30, yaw: -20 },
   ],
 };
 

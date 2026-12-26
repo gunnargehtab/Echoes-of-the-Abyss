@@ -38,9 +38,11 @@ degrees, by [tilt.mjs](tilt.mjs):
 ![A Cruiser on the Rim at High, a placed mission](tilt-mission.jpg)
 
 **What an order means did not change.** A follow moves the picture and not the plane a click lands on, a click on
-nothing is refused, and a rally or a building has to be on ground. `packages/frontend/test/rendererCamera.test.ts` holds
-each, and `worldBorder.test.ts` that ground past a mission's edge takes no order at any tilt. One gesture did change: a
-right press that slips more than 6 px was an order, and turns the camera now.
+nothing is refused, and a rally or a building has to be on ground. In the client at `38e0339bb`, after a double click at
+55 and at 30 degrees, a move lands within 25 m of a rally from every one of 437 points on the screen, those past the
+map's edge among them. `packages/frontend/test/rendererCamera.test.ts` holds each, and `worldBorder.test.ts` that ground
+past a mission's edge takes no order at any tilt. One gesture did change: a right press that slips more than 6 px was an
+order, and turns the camera now.
 
 NAV and MOVE 3D stay the study's own. With reduced motion the camera is instant, as before.
 

@@ -3,7 +3,7 @@
 Three small faults in how the public animals draw and seed ([#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372)). The rules are in
 [map-visuals.md](../../map-visuals.md) §8 and [bestiary.md](../../bestiary.md) §4.
 
-Every pair is `main` at `5eba71fef` on the left and this branch at `79515e467` on the right, from one camera, on a
+Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
 software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -31,6 +31,9 @@ Past about 2 km a fish closes into the one dot it was, so a far shoal weighs wha
 ## Tentacles above the ground
 
 ![Marr Plateau's Tetherjelly field: before, two thirds of each tentacle under the seabed; after, each as long as the water it has](jelly.jpg)
+
+The left half is Low, since `main` draws every campaign map at Low: the blue water and the glow on the right are
+[#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369)'s.
 
 A field reads the ground under it, wherever it hangs, and a bell whose spot is rock moves aside in its field.
 `packages/frontend/test/faunaStipple.test.ts` holds, over the real ground of every shipped map, that no tentacle ends

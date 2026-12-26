@@ -4,7 +4,7 @@ Props rolled each cell alone, so no spot on a map was a place, and a passage's r
 ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Now a biome's props gather into groves, stands and rubble with open ground between, and a roof wears
 its biome's rock. The rules are in [art-direction.md](../../art-direction.md), "Environmental Shapes" and "Passages".
 
-Every pair is `main` at `5eba71fef` on the left and this branch at `79515e467` on the right, from one camera, on a
+Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
 software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -47,8 +47,9 @@ node --import tsx --import ../frontend/test/support/viteAssets.mjs \
 ## What does not move
 
 Low's props move on purpose, since the scatter is both qualities'. Sorrowgate is the control: its frames were accepted
-as they are, so it keeps its even scatter and its plain roof. Two takes of `main` and one of this branch at Low, over the
-lock's roof, are in [low-control](low-control):
+as they are, so it keeps its even scatter and its plain roof. Two takes of `main` and one of this branch at Low are in
+[low-control](low-control), over the lock's roof: x 2000, z 2125, 700 m out, pitch 40, yaw 30, focus 400. Motion was
+reduced and the particles off, so nothing but the change could move:
 
 ```bash
 cd docs/screenshots/issue-2373/low-control

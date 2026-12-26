@@ -6,7 +6,7 @@ ring. The prologue's masonry and its arch are drawn for Low alone, and
 [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378) tracks that. Radicals, on the same map, draws High. The rules are in [graphics-standards.md](../../graphics-standards.md) gate 6 and
 [world-map.md](../../world-map.md) §7.
 
-Every pair is `main` at `5eba71fef` on the left and this branch at `79515e467` on the right, from one camera, on a
+Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
 software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -42,5 +42,8 @@ software rasteriser at High unless it says Low. None is offered for acceptance: 
   241 frames here against 249 on `main`, then goes in one cut.
 - **What it costs.** The ring is baked once, at 16 px a cell against the mission's 32: 413 ms for a mission of 24 by 16
   cells, whose own ground took 548 ms, on this loaded four-core container.
+- **Its glows follow its ground.** A map that came to stand more lights than the one first drawn kept that one's count: the
+  Furrow drew 36 glows of 54 once its second furrow was sown ([#2381](../issue-2381/README.md)), and a mission after a
+  darker one would have lost its own. `packages/frontend/test/lightVolumes.test.ts` holds it.
 - `packages/frontend/test/litApron.test.ts` holds the ring's reach, its join with the mission's ground and its fade
   into the water, and `graphicsQuality.test.ts` holds what Settings says.

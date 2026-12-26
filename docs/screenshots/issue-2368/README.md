@@ -4,7 +4,7 @@
 seabed ([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). Its two kelp walls and a terrace under each seat are ground now
 ([maps.md](../../maps.md), Map Type 2). No cell changed biome.
 
-Every pair is `main` at `5eba71fef` on the left and this branch at `79515e467` on the right, from one camera, on a
+Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
 software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -34,7 +34,11 @@ software rasteriser at High unless it says Low. None is offered for acceptance: 
 | From beside a seat to the crystal | 0.99, 45 s | 0.99, 45 s |
 | From a seat to its neighbour | 0.99 | 0.99 |
 
-A hull stops 25 m short, so a clear line reads just under 1.
+A hull stops 25 m short, so a clear line reads just under 1. Every one of these holds its 600 m, 300 m or 1,200 m all the
+way. A hull sent along the floor by an ordinary click may not get home at all: over a pocket's 2,600 m most stop
+following it, hold their depth and end at the foot of their own terrace. Of 200 random round trips near the first seat 54, and 60
+on a second seed, were not home in 300 s, against 67 and 68 on the Rift Corridor, which did it before. That rule is
+[#2382](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2382)'s.
 
 The outer wall shut the four corner pockets when it rose: a pocket met the corridor at one point, and the cells on both
 sides of that point were wall. It is carried over that corner now, 500 m of stone on a 520 m roof, so a hull at the 600 m

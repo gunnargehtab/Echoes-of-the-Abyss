@@ -4,7 +4,7 @@ A marked kelp bed drags a hull, hides it and pays, and almost nothing grew in on
 grove you can see at both qualities, and lies down with the bed's public phase. The rules are in
 [graphics-standards.md](../../graphics-standards.md) gates 1 and 6 and [hazards.md](../../hazards.md) §4.
 
-Every pair is `main` at `5eba71fef` on the left and this branch at `79515e467` on the right, from one camera, on a
+Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
 software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
@@ -48,8 +48,8 @@ Low moves on purpose: the scatter is both qualities'. It stands the clusters and
 | Kelp clusters in the Labyrinth's two beds | 14, 14 | 28, 28 |
 | Kelp clusters in Marr Plateau's three gardens | 2, 4, 9 | 14, 14, 14 |
 | Prop triangles at Low, Ventfront, the tightest map, of 120,000 | 115,802 | 117,235 |
-| Triangles a frame at Survey, Ventfront, Low | 170,160 | 171,595 |
-| The same at High | 250,644 | 1,022,096 |
+| Triangles a frame at Survey, Ventfront, Low | 170,160 | 171,593 |
+| The same at High | 250,644 | 1,019,924 |
 
 `packages/backend/test/environmentBudget.test.ts` holds the beds and the budgets on every shipped map, and
 `packages/frontend/test/environmentModels.test.ts` holds a bed lying down with its public phase.
