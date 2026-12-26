@@ -3700,7 +3700,8 @@ export const MOVEMENT = {
   /**
    * How long a hull under way may get no nearer the turn it steers at, in ticks, before
    * a route nothing else would search again is searched from where it is (#2395). Longer
-   * than a hull in open water takes to close a metre.
+   * than a hull in open water takes to close a metre. Also how often the route of a hull
+   * that rises is searched again while it is held at a roof (#2394).
    */
   ROUTE_STALL_TICKS: 60,
 } as const;

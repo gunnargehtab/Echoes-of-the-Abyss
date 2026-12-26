@@ -535,9 +535,35 @@ describe('Terrain water column', () => {
     // Level with ground a hull fits over it already: the next is the one above.
     assert.equal(t.nextGroundUp(1800), 700);
     assert.ok(Number.isNaN(t.nextGroundUp(700)), 'there is none above the highest');
-    assert.equal(t.shallowestAlong(100, 100, 400, 900), 2600);
-    assert.equal(t.shallowestAlong(100, 100, 1200, 900), 1800);
-    assert.equal(t.shallowestAlong(100, 100, 1600, 900), 700);
+    assert.equal(t.shallowestAlong(100, 100, 400, 900, 670), 2600);
+    assert.equal(t.shallowestAlong(100, 100, 1200, 900, 670), 1800);
+    assert.equal(t.shallowestAlong(100, 100, 1600, 900, 670), 700);
+  });
+
+  it('takes a line past a corner by the cell beside it that lets the hull by (#2391)', () => {
+    // From one cell's middle to that of the next but diagonal, through the corner at
+    // (500, 500). A wall is on one side of the corner, and on the other what `beside` is.
+    const past = (beside: { floorM: number }) => {
+      const t = new Terrain(1000, 1000, 250, { floorM: 2600 });
+      t.fillGround(250, 500, 250, 250, { floorM: 450 });
+      t.fillGround(500, 250, 250, 250, beside);
+      return {
+        t,
+        admits: (depthM: number) => t.segmentAdmits(375, 375, 625, 625, depthM),
+        shallowestM: (depthM: number) => t.shallowestAlong(375, 375, 625, 625, depthM),
+        aheadM: (depthM: number) => t.groundAhead(375, 375, 625, 625, depthM),
+      };
+    };
+    const water = past({ floorM: 2600 });
+    assert.ok(water.admits(1770), 'the wall is slid off');
+    assert.equal(water.shallowestM(1770), 2600, 'and is no part of the way');
+    const sill = past({ floorM: 1400 });
+    assert.ok(sill.admits(1370));
+    assert.equal(sill.shallowestM(1370), 1400, 'the way is over the sill');
+    assert.ok(!sill.admits(1770), 'and to a deeper hull there is none');
+    assert.equal(sill.aheadM(1770), 1400, 'the lower of the two is what it climbs for');
+    sill.t.fillGround(500, 500, 250, 250, { floorM: 2600, ceilingM: 1900 });
+    assert.equal(sill.aheadM(1770), Infinity, 'but not where the cell past them asks for a dive');
   });
 
   it('names the first ground in a hull’s way that it can climb over (#2394)', () => {
@@ -552,6 +578,34 @@ describe('Terrain water column', () => {
     assert.equal(ahead(2570), 1800, 'a 1,000 m roof before it is no matter');
     assert.equal(ahead(1770), Infinity, 'that roof stops a climb to 700 m');
     assert.equal(ahead(600), Infinity, 'and is rock to a hull above it');
+  });
+
+  it('says where a climb gets a hull on toward its order, and where none does (#2394)', () => {
+    // Along the middle of a channel, from 100 m to 1,900 m, past what is in it.
+    const climbs = (
+      inIt: readonly (readonly [number, { floorM: number; ceilingM?: number }])[],
+      depthM: number,
+      risesToM: number
+    ): boolean => {
+      const t = new Terrain(2000, 250, 250, { floorM: 1800 });
+      for (const [x, ground] of inIt) t.fillGround(x, 0, 250, 250, ground);
+      return t.canRiseOver(100, 125, 1900, 125, depthM, risesToM);
+    };
+    const wall = [1000, { floorM: 450 }] as const;
+    const roof = (x: number, ceilingM: number) => [x, { floorM: 1800, ceilingM }] as const;
+    assert.ok(climbs([wall], 1770, 0), 'a wall');
+    assert.ok(climbs([roof(500, 400), wall], 1770, 0), 'a wall behind a higher roof');
+    assert.ok(!climbs([roof(500, 520), wall], 1770, 0), 'a wall behind a deeper one');
+    assert.ok(climbs([roof(500, 520), wall], 1770, 600), 'that wall, by an order to 600 m');
+    assert.ok(!climbs([[1000, SOLID]], 1770, 0), 'rock');
+    assert.ok(climbs([[1000, SOLID]], 1770, 300), 'rock, by a depth order: no place is better');
+    assert.ok(climbs([[1000, SOLID]], 1770, Infinity), 'rock, for a hull that keeps its depth');
+    assert.ok(climbs([roof(1000, 800)], 600, 0), 'a roof to dive under');
+    const ledge = [750, { floorM: 700 }] as const;
+    assert.ok(!climbs([ledge, roof(1000, 800)], 600, 0), 'one deeper than the ground before it');
+    const under = [roof(0, 520), roof(1000, 800)];
+    assert.ok(!climbs(under, 520, 0), 'the same, for one held at a roof');
+    assert.ok(climbs(under, 520, Infinity), 'and for one there that keeps its depth');
   });
 
   it('makes a roofed passage reachable only from below its roof', () => {

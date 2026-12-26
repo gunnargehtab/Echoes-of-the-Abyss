@@ -72,6 +72,15 @@ export interface TerrainCellChange {
  */
 export const SOLID = { floorM: SOLID_FLOOR_M, ceilingM: SOLID_FLOOR_M + 1 } as const;
 
+/** What a cell is to a hull at one depth, in order of how much it stops it (`Terrain.stops`). */
+const WATER = 0;
+/** Shallower than the hull, which can climb over it. */
+const GROUND = 1;
+/** Water only below a roof that is deeper than the hull, which can dive under it. */
+const ROOF = 2;
+/** No water at any depth. */
+const ROCK = 3;
+
 /**
  * One area effect on the PF grid. Three kinds, composed in a fixed order
  * however the list is arranged: every `scale` multiplies the biome baseline
@@ -208,6 +217,8 @@ export class Terrain {
    */
   private readonly floor: Uint16Array;
   private readonly ceiling: Uint16Array;
+  /** The cells `cross` found last. Sized once, since a walk runs in the 60 Hz step. */
+  private readonly crossed: Int32Array;
   /**
    * Every cell write since the baseline, in order — the ground's own history.
    *
@@ -277,6 +288,7 @@ export class Terrain {
     // nothing therefore behaves as it always did.
     this.floor = new Uint16Array(this.cols_ * this.rows_).fill(options.floorM ?? DEPTH.MAX_M);
     this.ceiling = new Uint16Array(this.cols_ * this.rows_);
+    this.crossed = new Int32Array(this.cols_ + this.rows_ + 1);
   }
 
   /**
@@ -466,37 +478,89 @@ export class Terrain {
    * across every cell this says yes to. Sampled at a quarter of a cell, which
    * is close enough that a segment can only enter a refusing cell for a
    * fraction of a cell's width between samples — a graze `resolveStep` slides
-   * off in a tick, not a leg through rock.
+   * off in a tick, not a leg through rock. A corner shut on both sides is no
+   * graze, and refuses the hull (`cross`).
    */
   segmentAdmits(x0: number, y0: number, x1: number, y1: number, depthM: number): boolean {
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    const length = Math.hypot(dx, dy);
-    const samples = Math.max(1, Math.ceil(length / (this.cellM * 0.25)));
-    for (let i = 0; i <= samples; i++) {
-      const t = i / samples;
-      if (!this.admits(x0 + dx * t, y0 + dy * t, depthM)) return false;
-    }
-    return true;
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    return this.stops(this.crossed[count - 1]!, depthM) === WATER;
   }
 
-  /** The shallowest floor along the segment, sampled as `segmentAdmits` samples it. */
-  shallowestAlong(x0: number, y0: number, x1: number, y1: number): number {
+  /**
+   * The cells a hull at `depthM` goes through steering straight from (x0, y0) at (x1, y1),
+   * in order and as far as the first that stops it, into `crossed`: how many there are.
+   *
+   * Two samples can lie in cells that touch only at a corner, with none in the two cells
+   * beside it. The hull slides off the one that stops it and gets by through the other, so
+   * that other counts. Without it a leg led through a corner that rock shuts on both sides,
+   * and a sill that meets a wall at a corner was no part of the way over it: a hull dived
+   * for the one, and before the other, climbed again, and dived again, for good (#2391).
+   */
+  private cross(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
+    const { cols_: cols, crossed } = this;
     const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
-    let floorM = Infinity;
+    let count = 0;
+    let last = -1;
     for (let i = 0; i <= samples; i++) {
       const t = i / samples;
-      floorM = Math.min(floorM, this.floorAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t));
+      const index = this.index(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      if (index === last) continue;
+      const cx = index % cols;
+      const lastCx = last % cols;
+      if (last >= 0 && cx !== lastCx && index - cx !== last - lastCx) {
+        const beside = this.easier(last - lastCx + cx, index - cx + lastCx, depthM);
+        if (this.stops(beside, depthM) === WATER) crossed[count++] = beside;
+        else if (this.stops(index, depthM) === WATER) {
+          // A corner shut on both sides. Where the cell past it stops the hull as well, the
+          // climb or the dive that one asks for gets it round the corner too.
+          crossed[count++] = beside;
+          return count;
+        }
+      }
+      crossed[count++] = index;
+      if (this.stops(index, depthM) !== WATER) return count;
+      last = index;
     }
+    return count;
+  }
+
+  /** What a cell is to a hull at `depthM`: `WATER`, `GROUND`, `ROOF` or `ROCK`. */
+  private stops(index: number, depthM: number): number {
+    const floorM = this.floor[index]!;
+    const ceilingM = this.ceiling[index]!;
+    if (ceilingM >= floorM) return ROCK;
+    if (depthM < ceilingM) return ROOF;
+    return depthM > floorM ? GROUND : WATER;
+  }
+
+  /** The one of two cells that stops a hull at `depthM` less; of two alike the less roofed, then the deeper. */
+  private easier(a: number, b: number, depthM: number): number {
+    const { floor, ceiling } = this;
+    const by = this.stops(a, depthM) - this.stops(b, depthM) || ceiling[a]! - ceiling[b]!;
+    return by < 0 || (by === 0 && floor[a]! >= floor[b]!) ? a : b;
+  }
+
+  /** The shallowest floor a hull at `depthM` crosses on the way straight from (x0, y0) to (x1, y1). */
+  shallowestAlong(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    let floorM = Infinity;
+    for (let i = 0; i < count; i++) floorM = Math.min(floorM, this.floor[this.crossed[i]!]!);
     return floorM;
   }
 
   /**
-   * Whether a hull at `depthM` steering straight from (x0, y0) at (x1, y1) can rise
-   * over the first ground that stops it, to `risesToM` at the shallowest: whether no
-   * roof on the way there is deeper than that ground (#2394). True too where it would
-   * not get over whatever the roof, and where what stops it is no ground it could
-   * climb: rock to the surface, or a roof it has to dive under.
+   * Whether a hull at `depthM`, steering straight from (x0, y0) at (x1, y1) and rising to
+   * `risesToM` at the shallowest, gets on from there (#2394). A follower of the floor rises
+   * as far as the ground asks, 0 here. What decides is the first cell that stops it:
+   *
+   * - ground, unless a roof before it is deeper than that ground;
+   * - a roof to dive under, where the water before it is as deep as that roof, unless the
+   *   hull is held at a roof already, where it neither climbs nor dives;
+   * - not rock.
+   *
+   * True as well for a hull that gains nothing by another place: one that keeps its depth,
+   * and one that rises to an ordered depth, where rock, a roof to dive under or ground
+   * shallower than that depth is in the way.
    */
   canRiseOver(
     x0: number,
@@ -506,38 +570,39 @@ export class Terrain {
     depthM: number,
     risesToM: number
   ): boolean {
-    const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
-    let roofM = 0;
-    for (let i = 0; i <= samples; i++) {
-      const t = i / samples;
-      const index = this.index(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
-      const floorM = this.floor[index]!;
-      const ceilingM = this.ceiling[index]!;
-      if (depthM < ceilingM || ceilingM >= floorM) return true;
-      if (depthM > floorM) return roofM <= floorM || risesToM > floorM;
-      roofM = Math.max(roofM, ceilingM);
+    if (risesToM >= depthM) return true;
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    const last = this.crossed[count - 1]!;
+    const roofM = this.roofBefore(count);
+    const floorM = this.floor[last]!;
+    const stop = this.stops(last, depthM);
+    if (stop === GROUND) return roofM <= floorM || risesToM > floorM;
+    if (stop === ROOF) {
+      const deepEnough = this.floor[this.crossed[count - 2]!]! >= this.ceiling[last]!;
+      return roofM < depthM && (deepEnough || risesToM > 0);
     }
-    return true;
+    return stop === WATER || risesToM > 0;
   }
 
   /**
    * The first ground that stops a hull at `depthM` steering straight from (x0, y0) at
-   * (x1, y1), walked as `canRiseOver` walks it: its floor, for the hull to climb over.
-   * Infinity where nothing stops it, or where rock or a roof is in the way of the climb.
+   * (x1, y1), as `canRiseOver` finds it: its floor, for the hull to climb over. Infinity
+   * where nothing stops it, or where rock or a roof is in the way of the climb.
    */
   groundAhead(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
-    const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    const last = this.crossed[count - 1]!;
+    const floorM = this.floor[last]!;
+    return this.stops(last, depthM) === GROUND && this.roofBefore(count) <= floorM
+      ? floorM
+      : Infinity;
+  }
+
+  /** The deepest roof over the first `count` cells `cross` found, but for the last. */
+  private roofBefore(count: number): number {
     let roofM = 0;
-    for (let i = 0; i <= samples; i++) {
-      const t = i / samples;
-      const index = this.index(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
-      const floorM = this.floor[index]!;
-      const ceilingM = this.ceiling[index]!;
-      if (depthM < ceilingM || ceilingM >= floorM) return Infinity;
-      if (depthM > floorM) return roofM <= floorM ? floorM : Infinity;
-      roofM = Math.max(roofM, ceilingM);
-    }
-    return Infinity;
+    for (let i = 0; i < count - 1; i++) roofM = Math.max(roofM, this.ceiling[this.crossed[i]!]!);
+    return roofM;
   }
 
   /**

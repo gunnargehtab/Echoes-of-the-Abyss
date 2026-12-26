@@ -341,18 +341,18 @@ function keepTheWay(
 ): void {
   const nearer = plan.depthM < sealedAtM && plan.shortBy < shortBy;
   if (!nearer && (plan.exhausted || Number.isNaN(plan.riseM))) return;
-  const points = plan.waypoints;
+  const { waypoints: points, depthM } = plan;
   let floorM = Infinity;
   let x = px;
   let y = py;
   for (let i = 0; i < points.length; i += 2) {
-    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, points[i]!, points[i + 1]!));
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, points[i]!, points[i + 1]!, depthM));
     x = points[i]!;
     y = points[i + 1]!;
   }
   // From the end of a sealed route on there is ground the hull does not fit.
   if (!plan.exhausted) {
-    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, plan.targetX, plan.targetY));
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, plan.targetX, plan.targetY, depthM));
   }
   if (nearer && floorM >= sealedAtM) return;
   plan.riseM = floorM - FOLLOW_FLOOR.CLEARANCE_M;

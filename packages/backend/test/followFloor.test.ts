@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEPTH, Faction, FOLLOW_FLOOR, SIM, StructureKind, UnitKind } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
-import { Terrain } from '../src/sim/terrain.ts';
+import { SOLID, Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
   DepthOrder,
@@ -725,6 +725,27 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
   });
 
+  it('nor from one place under it to the next, for good, where a deeper roof is ahead', () => {
+    // A 450 m top, with a 520 m roof along its north face and an 800 m one along its west.
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
+    terrain.fillGround(1500, 1000, 1000, 750, { floorM: 450 });
+    terrain.fillGround(1000, 750, 1000, 250, { floorM: 1800, ceilingM: 520 });
+    terrain.fillGround(1250, 1000, 250, 750, { floorM: 1800, ceilingM: 800 });
+    const trip = followed(plainMatch(terrain), UnitKind.Corvette, [1125, 2900], [1625, 1200]);
+    assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+  });
+
+  it('nor beside rock, where a place it can climb from is in reach', () => {
+    // The place is on a 450 m shelf in a corner of rock. The nearest water to it is behind
+    // the rock, and the shelf is open to the west.
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
+    terrain.fillGround(1000, 1000, 1000, 500, { floorM: 450 });
+    terrain.fillGround(1000, 1500, 1250, 250, SOLID);
+    terrain.fillGround(2000, 750, 250, 750, SOLID);
+    const trip = followed(plainMatch(terrain), UnitKind.Corvette, [2900, 2900], [1900, 1400]);
+    assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+  });
+
   it('climbs there for the first ground in its way, though a roof is over the water behind it', () => {
     // A basin, a 700 m ledge out of it, and the place on a 450 m shelf beside the ledge. The
     // way straight there crosses the shelf's corner, and a cell's length on it is under the
@@ -784,5 +805,17 @@ describe('no climb ends under a roof (#2394)', () => {
     const trip = onto(farFace, [1625, 3100], [1625, 1625]);
     assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
     assert.equal(trip.dives, 0);
+  });
+
+  it('nor dives before a sill that its way crosses by the corner (#2391)', () => {
+    // A 450 m wall with a step in it, and in the step the one way through, a cell wide and
+    // 1,400 m down. A leg over that passes its corner, and lies on the deep floor both sides.
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
+    terrain.fillGround(0, 1750, 1750, 250, { floorM: 450 });
+    terrain.fillGround(2000, 1500, 1500, 250, { floorM: 450 });
+    terrain.fillGround(1750, 1500, 250, 250, { floorM: 1400 });
+    const trip = followed(plainMatch(terrain), UnitKind.Corvette, [3000, 3000], [375, 625]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.ok(trip.dives <= 1, `it began ${trip.dives} dives`);
   });
 });

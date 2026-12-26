@@ -262,8 +262,8 @@ Three properties are load-bearing:
   clicked a plateau, or the ground closed behind the hull — the route ends at the reachable
   cell nearest the goal and the final leg is steered straight, slide included, which is what
   every leg used to be. The hull ends up pressed against the ground nearest its order, as it
-  did before; now it gets there. A hull that rises there ends at the nearest cell no roof
-  stops it in ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)).
+  did before; now it gets there. A hull that rises there ends at the nearest cell it can
+  climb from ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)).
 
 What keeps it off the 60 Hz budget is that most hulls never search. A hull with a clear
 segment to its order (`Terrain.segmentAdmits`, sampled at a quarter-cell) holds a "straight"
