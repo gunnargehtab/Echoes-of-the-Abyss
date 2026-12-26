@@ -418,7 +418,7 @@ GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 | The grade's power, a channel | `GRADE.POWER` | 1.06, 1.03, 1 |
 | The grade's saturation | `GRADE.SATURATION` | 1.12 |
 | Sources a ground draws at most | `WORLD_LIGHT.MAX` | 192 |
-| Past it, the side in metres of the square of map that keeps its brightest source of each family, before the brightest of the rest fill the cap (TUNABLE, [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
+| Past it, the side in metres of the square of map that keeps its brightest source of each family, before the brightest of the rest fill the cap ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
 | What the volumes gathered at one source are held to, in sources of its family | `WORLD_LIGHT.VOLUME_HOLD` | 1.5 |
@@ -4027,8 +4027,8 @@ Three further layers of the same texture-not-information rule:
   [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
   colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
   on all three channels, under the texture rules above, and marks no route and no mouth
-  (`packages/frontend/src/game/roofStone.ts`). Sorrowgate's own look keeps the plain stone its
-  frames were accepted on.
+  (`packages/frontend/src/game/roofStone.ts`). Accepted on 26 December 2026. Sorrowgate's own
+  look keeps the plain stone its frames were accepted on.
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**
   points in `#E06A2B` (SPEC — deliberately redder than Bathyarch's hazard amber),
@@ -4314,7 +4314,9 @@ in the beds a map marks before it gathers anywhere else, since a bed is the kelp
 drags, hides and pays ([systems-flora.md](systems-flora.md) §1). At High the forest between
 them stands its own single plants, each with its own light, and a grove's few lit plants
 carry the light of the ones they stand for. A wall or a shelf's rim grows its kelp on its
-level part and never on its cliff.
+level part and never on its cliff. The owner took the places, and a marked bed's groves with
+them, on 26 December 2026 on the named GPU's frames, with the glow their plants gather in the
+water held to one and a half of them.
 
 **A garden stands in lines**
 ([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). Its kelp was
@@ -4335,8 +4337,9 @@ the ground** between the plants needs a token of its own first. **Lines lit one 
 three**, as a grove is, set the lights as far apart down a line as between two, and read
 as a lattice of lamps. **Lines lit all along** is taken: the owner named it on 26 December
 2026, beside one row, one light in three and the garden as it was
-([issue-2381](screenshots/issue-2381/README.md)). Its acceptance waits for the named GPU's
-frames. The owner had the crater's wild forest broken out of its rows
+([issue-2381](screenshots/issue-2381/README.md)), and took it that day on the named GPU's
+frames, its glow held as a grove's is. The owner had the crater's wild forest broken out of
+its rows
 ([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows
 say that somebody planted them; here somebody did.
 

@@ -280,8 +280,11 @@ export const FREE_WATER_HIGH_VENTS = {
 } as const;
 
 /**
- * TUNABLE — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367):
- * the crater's approved animals on the three skirmish maps, at the High
+ * SPEC — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367,
+ * accepted on 26 December 2026), for what its table gives. The rest, how many
+ * swim together and how they move, is TUNABLE, as `FREE_WATER_HIGH_LIFE` is.
+ *
+ * The crater's approved animals on the three skirmish maps, at the High
  * graphics quality alone. The crater's are slots an author placed; these stand
  * by one rule from what the room publishes about a map: its cells, its kelp
  * beds and its resource fields (mapLife.ts). Never from who stands where.
@@ -552,7 +555,7 @@ export const HIGH_GRAPHICS = {
    * stand's tips and a chimney's column are tens of metres up. `MAX` caps the
    * sources a ground draws: past it, each `FAIR_M` square of the map keeps its
    * brightest source of each family, and the brightest of the rest fill it
-   * (TUNABLE, #2373). Brightest first alone spent the cap on the vent field and
+   * (#2373). Brightest first alone spent the cap on the vent field and
    * the groves, and left the ore and a seat's own shelf dark. `VOLUME`
    * scales the light a
    * source scatters in the water against the light it puts on the ground.

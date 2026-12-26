@@ -269,7 +269,8 @@ piece lies on level ground of its story's own biome, laid to the slope, and give
 the scatter stands there, so nothing else moves for it. Low stands the first of each story on
 a map, and High every quarter's. None stands within 330 m of a seat's buildings, and Sorrowgate
 stands none: its frames were accepted as they are. All of it is dressing, and says nothing a
-chart does not. `packages/frontend/src/game/leavings.ts` transcribes the table.
+chart does not. The owner took the five as built on 26 December 2026.
+`packages/frontend/src/game/leavings.ts` transcribes the table.
 
 ### The Campaign, on this ground
 

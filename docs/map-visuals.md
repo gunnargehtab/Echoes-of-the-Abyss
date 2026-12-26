@@ -410,10 +410,11 @@ the Echo Layer knows.
 
 ### Decorative life on a skirmish map
 
-*In development ([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)):
-the numbers are TUNABLE until the owner accepts a frame.* At the High graphics quality a
-skirmish map's places hold the eight decorative animals the free-water crater was given
-([free-water-slice.md](free-water-slice.md) §5), under the licence in
+*Built as [#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367), and taken by
+the owner as built on 26 December 2026 on the named GPU's frames. What the table does not give,
+how many swim together and how they move (`MAP_LIFE`), stays TUNABLE, as the crater's slots do.*
+At the High graphics quality a skirmish map's places hold the eight decorative animals the
+free-water crater was given ([free-water-slice.md](free-water-slice.md) §5), under the licence in
 [bestiary.md](bestiary.md) §3. The crater's stand where an author put each one. A shipped
 map's stand by one rule, and the rule reads only what the room publishes about the ground:
 its cells, its kelp beds and its resource fields.
