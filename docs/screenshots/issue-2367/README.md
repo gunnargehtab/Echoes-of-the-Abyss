@@ -25,7 +25,7 @@ A trench is pitch black by design ([environments.md](../../environments.md) §3)
 is a body's light. The map review called this trench black from one low camera. That camera stood 420 m from the rock choke
 across it and could show nothing else. These six stand in its two basins, on the floor:
 
-![Across the middle basin, and up the west one: before, the crystal's glow and stones; after, a loose curtain of comb jellies, the lime points, down to the floor](rift-trench.jpg)
+![Across the middle basin, and up the west one: before, the crystal's glow and stones; after, a loose curtain of comb jellies, the lime points, falling almost to the floor](rift-trench.jpg)
 
 | Camera | Under 2% | Lime pixels, before | After |
 | --- | --- | --- | --- |

@@ -126,7 +126,7 @@ describe('the animals of a skirmish map', () => {
     }
   });
 
-  it('hangs comb jellies down a trench to its floor, where a hull at the bottom sees them', () => {
+  it('hangs comb jellies down a trench as deep as anything lives, where a hull at the bottom sees them', () => {
     for (const { map, terrain, life } of lists) {
       const trenches = places(terrain).filter((at) => at.biome === Biome.AbyssalTrench);
       assert.ok(trenches.length > 0, `${map.id} has no trench`);
@@ -139,6 +139,15 @@ describe('the animals of a skirmish map', () => {
         const where = `${map.id}: the trench at ${at.x},${at.y}`;
         const deep = column.filter((p) => p.motion!.depthM! > 1800);
         assert.ok(deep.length >= 6, `${where} has ${deep.length} under the Mid-Water's floor`);
+        // To the foot of the column: 2,690 m, or the least water a loop keeps under it.
+        const cell =
+          Math.floor(at.y / terrain.cellM) * terrain.cols + Math.floor(at.x / terrain.cellM);
+        const foot = Math.min(
+          MAP_LIFE.COMBS.DEEP.DEPTH_M[1],
+          terrain.floor[cell]! - MAP_LIFE.CLEAR_M
+        );
+        const deepest = Math.max(...deep.map((p) => p.motion!.depthM!));
+        assert.ok(foot - deepest < 300, `${where} ends at ${deepest.toFixed(0)} m of ${foot}`);
         assert.ok(column.length - deep.length >= 10, `${where} has a bare Mid-Water`);
       }
     }

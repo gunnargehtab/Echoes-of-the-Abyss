@@ -4297,18 +4297,26 @@ level part and never on its cliff.
 
 **A garden stands in lines**
 ([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). Its kelp was
-planted: the Commune's plateaus are farm rows lit by their own trail
+planted. The Commune's plateaus have farm rows between their columns
 ([habitats.md](habitats.md) §2), and the Furrow is "a green terrace on bare rock, lit from
-its own pigment" ([mission-deep-furrow.md](mission-deep-furrow.md) §1). So a map may be named
-a garden, and each of its kelp cells then stands three plants down its middle, north to south,
-every one with its own light, and the line runs on into the next cell. The Furrow and the Kell
-Shoulder are the two. Marr Plateau's gardens are beds its map marks, and stand as beds. A cell answers for itself, so a furrow a mission sows stands its kelp as it turns.
-Three forms were written. **A grove**, as a bed has, says a hull is gripped there, and none
-is. **A line lit one plant in three**, as a grove is, set the lights as far apart down a line
-as between two, and read as a lattice of lamps. **A line lit all along it** is taken. The
-owner had the crater's wild forest broken out of its rows
-([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows say
-that somebody planted them; here somebody did.
+its own pigment, one furrow wide" ([mission-deep-furrow.md](mission-deep-furrow.md) §1):
+one strip of sown floor, its kelp in lines along it. So a map may be named a garden
+([graphics-standards.md](graphics-standards.md) gate 1), and each of its kelp cells then
+stands three plants down its middle, north to south, every one with its own light, and the
+line runs on into the next cell. The light is `flora-biolight`, as any kelp's is.
+`#8FE36B`, which the plateaus mark their rows in, is the Commune's own ink, and the
+world's light wears nobody's ("Two layers, two laws", limit 3). The Furrow and the Kell
+Shoulder are the two. Marr Plateau's gardens are beds its map marks, and stand as beds. A
+cell answers for itself, so a furrow a mission sows stands its kelp as it turns. Five
+forms were written. **A grove**, as a bed has, says a hull is gripped there, and none is.
+**One row** down the whole strip leaves most of a tended terrace bare. **A lit trail on
+the ground** between the plants needs a token of its own first. **Lines lit one plant in
+three**, as a grove is, set the lights as far apart down a line as between two, and read
+as a lattice of lamps. **Lines lit all along** is taken, in development until the owner
+names it ([issue-2381](screenshots/issue-2381/README.md)). The owner had the crater's wild
+forest broken out of its rows
+([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows
+say that somebody planted them; here somebody did.
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart

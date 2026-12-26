@@ -423,7 +423,7 @@ its cells, its kelp beds and its resource fields.
 | A marked kelp bed | Fry round every second grove, one ray, crabs on the floor, lanterns over it | Fry about 120 m over the floor and never above 400 m; the ray 190 m over it; lanterns 165 to 215 m |
 | A vent field | Outer fish milling before its light | 200 m over the floor |
 | A ruin, or a kelp grove no map marks | A loose school of outer fish | 170 m over the floor and never above 400 m |
-| A trench | Deep fish at its floor, and a column of comb jellies in the water over it | 160 m over the floor and never under 2,700 m; the column from 430 m down to 110 m over the floor |
+| A trench | Deep fish at its floor, and a column of comb jellies in the water over it | 160 m over the floor and never under 2,700 m; the column from 430 to 2,690 m, and never nearer the floor than 110 m |
 | An ore field | One manta, and lanterns | 185 m; 165 to 215 m |
 | Each quarter of the map | One river of 60 lanterns, over its deepest water | 200 m |
 | A Resonance Field, and the crystal | Nothing: that silence is the biome's | |
@@ -445,8 +445,8 @@ every one of them:
 ([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark at
 High ([art-direction.md](art-direction.md#life-in-the-worlds-light)). What light a hull finds
 down there is a body's. Three readings were written. **The fish alone**: their lights are
-pinpricks at 250 m and gone at 2 km. **The comb jellies' column carried on down to the floor**
-is taken: one reads across a kilometre, and five of six low frames in the Abyssal Rift
+pinpricks at 250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**,
+just over the line nothing lives under, is taken: one reads across a kilometre, and five of six low frames in the Abyssal Rift
 Corridor's trench hold some, where two did while the column ended at 1,750 m. **The "occasional
 red biolights"** environments.md also names would be a new light, and red is a threat's ink and
 the Directorate's, so that one is the owner's to call.

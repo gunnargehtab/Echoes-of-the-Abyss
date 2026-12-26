@@ -198,6 +198,16 @@ bed's crop is not map data either. The wire says only whether a bed grips, so th
 its plants may say: they lie down while it does not ([hazards.md](hazards.md) §4), and a
 bed half cut looks like a whole one.
 
+**Gardens** ([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). A
+map may be named a garden, in a shared list beside the landmarks' and outside its ground
+([maps.md](maps.md#how-a-map-is-written)). That is public map data like the grid,
+identical on every client, and the simulation never reads it. It is no per-map dressing
+code: the name turns on one rule, the same for every garden, by which each cell of the
+map's open Kelp Forest stands its plants in a line, each whole on level kelp under open
+water ([art-direction.md](art-direction.md), "Environmental Shapes"), and what people left
+keeps off its kelp. A cell answers for itself, so ground a mission sows stands its own and
+moves no other. A map whose kelp is wild is not named.
+
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
 the cells it stands on, in a shared table keyed by its id, beside its ground and outside it

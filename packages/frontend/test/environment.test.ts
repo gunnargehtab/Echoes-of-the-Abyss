@@ -11,11 +11,12 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import {
   ANHOLT_FURROW_GROUND,
   Biome,
   GARDEN_MAPS,
+  MAP_HEADERS,
   paintGround,
   PLACED_GROUND,
   ResourceKind,
@@ -45,6 +46,9 @@ import {
   swayWeight,
   type PropSpec,
 } from '../src/game/environment.ts';
+import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import { PerspectiveView } from '../src/game/PerspectiveView.ts';
+import './support/headless.ts';
 
 /** An 8×8 map: kelp centre, open ring, one rock block, one roofed cell, one
  * cliff-adjacent step. */
@@ -600,7 +604,7 @@ describe('a garden’s kelp (#2381)', () => {
     assert.equal(garden.length, 12, 'the premise: the furrow is twelve cells');
     for (const high of [false, true]) {
       const plants = kelp(dressed(terrain, high));
-      // The scatter stood two: most of its cells lie beside a wall or a step.
+      // The scatter stood two: a garden is smaller than the block its place is drawn in.
       assert.equal(plants.length, garden.length * GARDEN.PLANTS, high ? 'High' : 'Low');
       for (const p of plants) {
         const off = Math.abs(p.xM / terrain.cellM - Math.floor(p.xM / terrain.cellM) - 0.5);
@@ -609,6 +613,41 @@ describe('a garden’s kelp (#2381)', () => {
         const floors = [-9, 0, 9].map((d) => authoredFloorAtM(terrain, p.xM + d, p.yM));
         assert.ok(Math.max(...floors) - Math.min(...floors) <= BED_STEP_M, 'a plant on the wall');
       }
+    }
+  });
+
+  it('stands no plant over a step or under a roof', () => {
+    const terrain = furrow();
+    const at = (col: number, row: number) => row * terrain.cols + col;
+    // A shelf 1,400 m over the garden in its middle, and a roof over one cell.
+    terrain.floor[at(6, 8)] = 800;
+    terrain.ceiling[at(8, 8)] = 1000;
+    assert.equal(terrain.biomes[at(6, 8)], Biome.KelpForest, 'the premise: garden cells');
+    assert.equal(terrain.biomes[at(8, 8)], Biome.KelpForest, 'the premise: garden cells');
+    const plants = kelp(dressed(terrain));
+    assert.ok(plants.length > 12 && plants.length < 34, `${plants.length} of 36 stand`);
+    for (const p of plants) {
+      assert.notEqual(p.cellIndex, at(8, 8), 'a plant under the roof');
+      const floors = [-11, 0, 11].flatMap((dx) =>
+        [-11, 0, 11].map((dy) => authoredFloorAtM(terrain, p.xM + dx, p.yM + dy))
+      );
+      const step = Math.max(...floors) - Math.min(...floors);
+      assert.ok(step <= BED_STEP_M, `a plant stands over a ${step.toFixed(0)} m step`);
+    }
+  });
+
+  it('reaches the layer by the map’s own name, for those two and no other', () => {
+    const handed = mock.method(EnvironmentLayer.prototype, 'setGarden');
+    const view = new PerspectiveView('standard');
+    try {
+      const maps = [...Object.keys(PLACED_GROUND), ...MAP_HEADERS.map((header) => header.id)];
+      for (const mapId of maps) {
+        view.setMap(mapId);
+        assert.equal(handed.mock.calls.at(-1)!.arguments[0], GARDEN_MAPS.has(mapId), mapId);
+      }
+    } finally {
+      view.destroy();
+      handed.mock.restore();
     }
   });
 

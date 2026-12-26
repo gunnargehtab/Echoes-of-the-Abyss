@@ -43,7 +43,7 @@ software rasteriser at High unless it says Low. None is offered for acceptance: 
 - **What it costs.** The ring is baked once, at 16 px a cell against the mission's 32: 413 ms for a mission of 24 by 16
   cells, whose own ground took 548 ms, on this loaded four-core container.
 - **Its glows follow its ground.** A map that came to stand more lights than the one first drawn kept that one's count: the
-  Furrow drew 36 glows of 54 once its second furrow was sown ([#2381](../issue-2381/README.md)), and a mission after a
+  Furrow drew 36 glows of 55 once its second furrow was sown ([#2381](../issue-2381/README.md)), and a mission after a
   darker one would have lost its own. `packages/frontend/test/lightVolumes.test.ts` holds it.
 - `packages/frontend/test/litApron.test.ts` holds the ring's reach, its join with the mission's ground and its fade
   into the water, and `graphicsQuality.test.ts` holds what Settings says.
