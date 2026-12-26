@@ -39,6 +39,7 @@ import {
   type ContactTimbre,
 } from '../src/audio/timbre.ts';
 import { ContactMixer } from '../src/audio/contactMixer.ts';
+import { crowdGain } from '../src/audio/engine.ts';
 import { MAX_CONTACT_VOICES, VoiceAllocator } from '../src/audio/voiceAllocator.ts';
 import { HeadlessAudioContext, StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
 
@@ -753,9 +754,9 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
         `strike ${i} lifts ${(peak - base).toFixed(4)} where the ` +
           `${stroke ? 'stroke' : 'return'} lifts ${expected.toFixed(4)}: the cycle is gone`
       );
-      // A return is the unloaded half and not a tier handed back. Under the
-      // thump's own peak it would be an unclassified event on alternate
-      // strikes, which is §3's line crossed from the other side.
+      // A return is the unloaded half. This is the oscillator's own gain,
+      // before the family's `level`: it says how far a strike stands off the
+      // tone, not that it is louder than a thump.
       assert.ok(
         peak > THUMP_PEAK + 1e-9,
         `strike ${i} peaks at ${peak.toFixed(4)}, under the unidentifying thump's ${THUMP_PEAK}`
@@ -1725,5 +1726,70 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
       sawCommitted > 0,
       'no demotion phase left a committed click standing, so this test proved nothing'
     );
+  });
+});
+
+describe('a family is as loud as the bus has room for (§12, #2254)', () => {
+  const FAMILIES: readonly [string, Partial<VoiceInputs>][] = [
+    ...NAVIES.map((f): [string, Partial<VoiceInputs>] => [Faction[f]!, { faction: f }]),
+    ['a creature', { fauna: FaunaSpecies.Sounder }],
+    ['a piece of ordnance', { ordnance: OrdnanceKind.Torpedo }],
+  ];
+  /** A voice, and the level it is aimed at and what it costs once told `over`. */
+  const rig = () => {
+    const context = new HeadlessAudioContext();
+    const bus = context.createGain();
+    const voice = new ContactVoice(
+      context as unknown as AudioContext,
+      bus as unknown as AudioNode,
+      TURN
+    );
+    const out = context.nodes.find(
+      (n): n is StubGainNode => n instanceof StubGainNode && n.outputs.includes(bus)
+    )!;
+    return (over: Partial<VoiceInputs>) => {
+      voice.update(
+        {
+          tier: ResolutionTier.Track,
+          biome: Biome.OpenWater,
+          freshness: 1,
+          bearing: 0.4,
+          rangeM: 900,
+          ...over,
+        },
+        context.currentTime
+      );
+      context.advance(ECHO_STEP_S);
+      return { level: out.gain.target, load: voice.load };
+    };
+  };
+  const db = (ratio: number) => 20 * Math.log10(ratio);
+
+  it('brings a full bus of any family forward by three decibels, and two by all five', () => {
+    // On the thump's charge a full bus came forward by five and stood five over the
+    // constant-power rule. In full it would not have moved.
+    for (const [name, identity] of FAMILIES) {
+      const tell = rig();
+      const back = tell({ ...identity, known: true });
+      const forward = tell({ ...identity, known: true, forward: true });
+      const rise = (voices: number) =>
+        db(
+          (forward.level * crowdGain(voices * forward.load)) /
+            (back.level * crowdGain(voices * back.load))
+        );
+      assert.ok(Math.abs(rise(8) - 3) < 0.1, `eight of ${name} rise ${rise(8).toFixed(1)} dB`);
+      assert.ok(Math.abs(rise(2) - 5) < 0.1, `two of ${name} rise ${rise(2).toFixed(1)} dB`);
+    }
+  });
+
+  it('turns each family down by its own level, and gives it back with the family', () => {
+    for (const [name, identity] of FAMILIES) {
+      const tell = rig();
+      const thump = tell({}).level;
+      const family = timbreFor(identityFor(identity))!;
+      assert.ok(family.level > 0 && family.level < 1, `${name} is held at ${family.level}`);
+      assert.ok(Math.abs(tell(identity).level / thump - family.level) < 1e-9, name);
+      assert.equal(tell({}).level, thump, `${name}, once it is a thump again`);
+    }
   });
 });
