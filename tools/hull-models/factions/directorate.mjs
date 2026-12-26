@@ -995,10 +995,8 @@ function pointsOf({ pitch, athwart, shell, count }, [name, x, y, z, ...rot]) {
  * file put it a metre and a half over its plate comes down onto the plate
  * (#894). A spot's own Euler is then the facet's. `sink` runs the mark's
  * underside that far into the facet — the rim rule's 0.15, which
- * `rimPhotophores` passes with `rest` (#907) — and is nothing by default, the
- * Dredge's lamps lying on their plates. Without
- * `rest` the marks lie where the spots say, as every rank before the
- * Dredge's still does.
+ * `rimPhotophores` passes with `rest` (#907) — and is nothing by default;
+ * `points` brings its own. Without `rest` the marks lie where the spots say.
  *
  * `apart` is a distance along the hull, in the frame the spots are given
  * in: with it, a mark closer than that to one on the other side of the
@@ -1062,9 +1060,9 @@ export function photophores(root, crimson, opts) {
  * no plate with an edge, and carries no rank.
  *
  * The station is where a lamp is *sought*, not where it is put. Each lamp is
- * dropped from `y` of its plate's height onto the facet straight under it and
- * tilted with it (kit.mjs `seat`, `drop`; #894), so it rests on the shell as
- * cut. And a lamp the rule lands on a lip, under the lip ahead or across a join
+ * laid on the facet on top at its station and tilted with it (kit.mjs `seat`,
+ * `drop`; #894), so it rests on the shell as cut; `y`, a share of the plate's
+ * height, is only its seed and does not move it. And a lamp the rule lands on a lip, under the lip ahead or across a join
  * stands instead at the nearest station on its beam that is clear, aft to
  * starboard and forward to port (`berth`), so every lamp in the row faces up
  * (docs/models-plan.md §3.2 rule 5).
@@ -5285,7 +5283,7 @@ export function reactorOutflow(root, { violet, black, steel, unlit }, opts) {
  * at +8 and stern at −8, the 16 m of `hullLengthM`. The craft is PR-4 like
  * the hull that built it and wears the plate its carrier's head and tail
  * wear (#2271), drawn fuller than the navy's, since at 16 m the navy's
- * proportions left it a quarter less body than the craft had: it comes out
+ * proportions left a quarter less body than it had before #2271: it comes out
  * at up to 0.85 of its lip's height and 0.64 to 0.8 of its beam, widens nearly evenly
  * and is 0.85 of its crown deep in the belly. `bodyShell` is that shell,
  * built once: the Treble's script draws it and a berth is cut to it.
