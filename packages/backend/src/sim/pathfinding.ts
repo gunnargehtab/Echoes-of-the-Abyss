@@ -55,9 +55,9 @@ const PULL_LOOKAHEAD = 16;
  * because a waypoint list is not a fixed-width field. Sim state in the
  * determinism sense — it is derived from position, order and ground, all of
  * which the state hash covers — so it is not hashed itself. `holdDepthM`,
- * `owesHold`, `riseM`, `nearestM` and `heldTicks` are the exception: they
- * remember the trip so far. Two runs that differ in one part in the hull's
- * depth or its course, and both of those are hashed.
+ * `owesHold`, `riseM`, `nearestM`, `heldTicks` and `roundSide` are the
+ * exception: they remember the trip so far. Two runs that differ in one part
+ * in the hull's depth or its course, and both of those are hashed.
  */
 export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
@@ -132,6 +132,11 @@ export interface PathPlan {
    */
   nearestM: number;
   heldTicks: number;
+  /**
+   * The side a craft is going round its own carrier on, 1 or -1 as `roundOwnCarrier`
+   * has it, or 0 while the carrier is not in its way.
+   */
+  roundSide: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */

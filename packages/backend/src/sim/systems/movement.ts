@@ -106,7 +106,8 @@ function steerPoint(
       // a route already owes: a retarget here is the hull's own order moving
       // its point (a chase, a queued leg, a harvest loop), and the hull it
       // dived is still owed back. A player's immediate order drops the plan
-      // in `Match` instead, which drops the debt with it.
+      // in `Match` instead, which drops the debt with it. A craft half way
+      // round its carrier goes on round it (`roundSide`).
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
       plan.riseM = NaN;
@@ -169,6 +170,7 @@ function steerPoint(
         risesToM,
         nearestM: Infinity,
         heldTicks: 0,
+        roundSide: 0,
       };
       world.paths.set(eid, plan);
     }
@@ -431,6 +433,11 @@ const GAP_M = 1;
  * Rock is asked for once, where it comes nearest the carrier, and shuts the side that
  * passes that bearing. Looking along the way itself gave another answer as the craft
  * moved, so near a corner of rock one turned about every tick and went nowhere (#2390).
+ *
+ * But not where the craft's leg passes behind that rock, round the end of a wall: the
+ * craft is off its carrier's side long before that bearing. Rock is a cell thick, and a
+ * leg cuts at most a quarter of one off a corner (`Terrain.segmentAdmits`), so half of
+ * one tells behind it from through it.
  */
 function roundsClear(
   world: SimWorld,
@@ -449,7 +456,19 @@ function roundsClear(
   /** How far round from the craft, on this side, a bearing from the carrier lies. */
   const past = (dx: number, dy: number): number =>
     ((((from - Math.atan2(dy, dx)) * side) % turn) + turn) % turn;
-  const sweep = past(aim.x - x, aim.y - y);
+  const px = Position.x[eid]! - x;
+  const py = Position.y[eid]! - y;
+  const ax = aim.x - x;
+  const ay = aim.y - y;
+  const sweep = past(ax, ay);
+  /** How far out the craft's leg to its aim crosses a bearing, 0 where it does not. */
+  const legCrossesM = (dx: number, dy: number): number => {
+    const p = px * dy - py * dx;
+    const a = ax * dy - ay * dx;
+    if (p * a >= 0) return 0;
+    const t = p / (p - a);
+    return ((px + (ax - px) * t) * dx + (py + (ay - py) * t) * dy) / Math.hypot(dx, dy);
+  };
 
   const cx = Math.floor(x / cellM);
   const cy = Math.floor(y / cellM);
@@ -464,7 +483,9 @@ function roundsClear(
       // To the nearest point of that cell. On the edge itself it still has a bearing.
       const dx = i === 0 ? 0 : (i < 0 ? cx : cx + 1) * cellM - x + i * 1e-6;
       const dy = j === 0 ? 0 : (j < 0 ? cy : cy + 1) * cellM - y + j * 1e-6;
-      if (Math.hypot(dx, dy) < clear + GAP_M && past(dx, dy) < sweep) return false;
+      const nearM = Math.hypot(dx, dy);
+      if (nearM >= clear + GAP_M || past(dx, dy) >= sweep) continue;
+      if (legCrossesM(dx, dy) < nearM + cellM / 2) return false;
     }
   }
   return true;
@@ -488,6 +509,9 @@ function roundsClear(
  * case that found this and the one a ring angle of pi lands on to the metre.
  * Where rock is on the way round that side and not on the other it takes the
  * other: a carrier against a wall pinned a craft between the two (#2390).
+ * It keeps to the side it has taken until the carrier is out of its way. Its
+ * route is searched again as it goes, and near a wall the first turn of that
+ * can jump to the carrier's other side, and back when the craft follows it.
  * A craft already touching its carrier (the carrier drove into it) slides
  * round it instead, and `separationSystem` puts it clear without moving the
  * carrier. An aim inside the disk is left alone: nothing sends a craft there
@@ -499,6 +523,9 @@ function roundsClear(
  */
 function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): void {
   const carrier = Craft.carrier[eid]!;
+  const plan = world.paths.get(eid)!;
+  const kept = plan.roundSide;
+  plan.roundSide = 0;
   if (!hasComponent(world, Position, carrier)) return;
   const cx = Position.x[carrier]! - px;
   const cy = Position.y[carrier]! - py;
@@ -524,12 +551,13 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   // Clear of it: does the leg pass inside the disk before the aim?
   if (!touching && (along >= leg || d2 - along * along >= clear2)) return;
 
-  // Left or right of the leg, and which side of the carrier to pass.
+  // Which side of the carrier to pass: the one it is on already, else the leg's own.
   const cross = cx * ay - cy * ax;
-  let side = cross < 0 ? -1 : 1;
+  let side = kept !== 0 ? kept : cross < 0 ? -1 : 1;
   if (!roundsClear(world, eid, carrier, clear, side)) {
     if (roundsClear(world, eid, carrier, clear, -side)) side = -side;
   }
+  plan.roundSide = side;
 
   const d = Math.sqrt(d2);
   let dirX: number;

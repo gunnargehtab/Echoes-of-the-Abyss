@@ -630,12 +630,16 @@ describe('a deck beside a wall (#2390)', () => {
     }
   });
 
-  // One way round the carrier is shut, and it is the way the leg to the target leans.
+  // Rock or the map's edge beside a carrier, on the way its craft go round it. In the last
+  // both ways are open, and the first turn of the route is now on one side, now on the other.
   for (const [where, map, from, at] of [
-    ['a corner of rock', 'abyssal-rift-corridor', [6820.2, 2182.1], [6787.7, 3039.1]],
-    ['the map’s edge', undefined, [40, 6000], [40, 6900]],
+    ['along a wall', 'abyssal-rift-corridor', [6820.2, 2182.1], [6787.7, 3039.1]],
+    ['along the map’s edge', undefined, [40, 6000], [40, 6900]],
+    ['past a corner of rock', 'ventfront-divide', [4317.8, 6253.5], [4246, 5360]],
+    ['to the back of a wall, past its end', 'ventfront-divide', [2775, 5228.5], [1834.6, 5197.7]],
+    ['either way', 'ventfront-divide', [2328.5, 2897.2], [2183.5, 3776.6]],
   ] as const) {
-    it(`sends every craft at its target, round the carrier by the open way: ${where}`, () => {
+    it(`sends every craft at its target, round its own carrier: ${where}`, () => {
       const kind = UnitKind.Offertory;
       const { capacity, craft: craftKind } = statsFor(kind).flight!;
       const open = { terrain: new Terrain(12000, 12000, 250, { floorM: 3200 }) };
