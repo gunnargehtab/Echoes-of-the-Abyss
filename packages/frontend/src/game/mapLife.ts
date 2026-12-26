@@ -15,7 +15,7 @@
  * it is the same for every client and says nothing of who is in the water; and
  * where a body stands is a function of match time alone. No body is an entity,
  * a contact or a sound (docs/bestiary.md §3). Two of its lines keep it from
- * being read as an animal that is one: no fry over the Shelf's 400 m, where a
+ * being read as an animal that is one: no school over the Shelf's 400 m, where a
  * Lampfry shoal's scatter is a tell, and nothing under 2,700 m, where the
  * bestiary says nothing lives.
  *

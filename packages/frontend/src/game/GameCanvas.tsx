@@ -1143,6 +1143,12 @@ export function GameCanvas({
         held ? 'game-root game-root-held' : ashore ? 'game-root game-root-ashore' : 'game-root'
       }
       style={cssVariables(uiScale, palette, commandsX)}
+      // A right drag turns the camera in every match (#2370), and it may end over a
+      // panel, where Windows asks for the browser's menu as the button comes up. A
+      // text field keeps its own.
+      onContextMenu={(event) => {
+        if ((event.target as Element).closest('input, textarea') === null) event.preventDefault();
+      }}
     >
       {/* Everything the esc menu floats over, gathered so one `inert` can
           silence the lot of it while the menu is up (§9.5). The wrapper is

@@ -708,6 +708,106 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     }
   });
 
+  it('levels off with a focus sunk to the seabed, and leaves Home its 55°', async () => {
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    const low = () => {
+      world.conn.aimFrame(
+        { xM: 2000, yM: 2000, distanceM: 260, yawDeg: 90, pitchDeg: -45 },
+        world.conn.seabedDepthAt(2000, 2000) - 1600
+      );
+      run(100);
+      assert.ok(world.conn.frame.pitchDeg < -30, `the premise: ${world.conn.frame.pitchDeg}`);
+    };
+    try {
+      world.conn.setReducedMotion(false);
+      low();
+      world.conn.stepFocusBy(-5000);
+      run(1600);
+      assert.ok(Math.abs(world.conn.frame.pitchDeg - 10) < 0.01, 'a notch to the seabed levels');
+      // `Home` is still on its way when the notch lands: it used to end at 10.
+      for (const waitMs of [0, 48, 160]) {
+        low();
+        world.conn.home();
+        run(waitMs);
+        world.conn.stepFocusBy(-150);
+        run(1600);
+        const { pitchDeg } = world.conn.frame;
+        assert.ok(Math.abs(pitchDeg - 55) < 0.01, `Home ended at ${pitchDeg.toFixed(1)}`);
+      }
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('gives a low tilt way over the ground as the camera draws back, and never under level from the seabed', async () => {
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    const clears = (what: string) => {
+      const eye = world.conn.eyePosition;
+      const { xM, yM, distanceM } = world.conn.frame;
+      const over = world.conn.seabedDepthAt(eye.x, eye.y) - eye.depthM;
+      assert.ok(over > 24, `${what}: ${over.toFixed(0)} m of water under the eye`);
+      const planM = Math.hypot(eye.x - xM, eye.y - yM);
+      const pitch = (world.conn.frame.pitchDeg * Math.PI) / 180;
+      const outM = planM / Math.cos(pitch);
+      assert.ok(Math.abs(outM - distanceM) < distanceM * 0.02, `${what}: ${outM.toFixed(0)} m out`);
+    };
+    try {
+      world.conn.setReducedMotion(false);
+      const floor = world.conn.seabedDepthAt(2000, 2000);
+      world.conn.aimFrame(
+        { xM: 2000, yM: 2000, distanceM: 300, yawDeg: 0, pitchDeg: -5 },
+        floor - 700
+      );
+      world.conn.orbitBy(0, -5000);
+      run(100);
+      const near = world.conn.frame.pitchDeg;
+      clears('close in');
+      for (let i = 0; i < 16; i++) world.conn.zoomAt(640, 360, 1 / 1.1);
+      run(1600);
+      assert.ok(world.conn.frame.pitchDeg > near + 10, 'the premise: drawing back pushed it up');
+      clears('drawn back');
+      // Out of a trench, drawn back over its ledge, the ground pushes it to level.
+      // Sunk to the seabed there and panned out from under it, the tilt asked for
+      // before that used to come back, from a focus on the seabed.
+      world.conn.aimFrame(
+        { xM: 2875, yM: 2875, distanceM: 260, yawDeg: 180, pitchDeg: 5 },
+        world.conn.seabedDepthAt(2875, 2875) - 100
+      );
+      world.conn.orbitBy(0, -5000);
+      run(100);
+      assert.ok(world.conn.frame.pitchDeg < 0, 'the premise: it looks up from the trench');
+      for (let i = 0; i < 8; i++) world.conn.zoomAt(640, 360, 1 / 1.1);
+      run(1600);
+      assert.ok(Math.abs(world.conn.frame.pitchDeg - 10) < 0.01, 'the premise: pushed to level');
+      world.conn.stepFocusBy(-5000);
+      run(1600);
+      world.conn.panBy(0, 200);
+      run(1600);
+      const { pitchDeg } = world.conn.frame;
+      assert.ok(pitchDeg > 10 - 0.01, `${pitchDeg.toFixed(1)} from a focus on the seabed`);
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('stops looking up where the eye meets the ground, with its whole dolly', async () => {
     const world = await boot();
     try {
@@ -763,6 +863,29 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
         const goal = world.conn.feelReading!.goal;
         assert.equal(goal.depthM, hull!.depth, 'the picture is at the hull');
         assert.equal(world.conn.raisedFocusDepthM(), null, 'and the plane is not');
+        // Past the rim too, where a click meets nothing: it was read at the hull's
+        // depth, and a move landed up to a kilometre from a rally there.
+        world.conn.orbitBy(0, -80);
+        world.frame();
+        assert.ok(!world.conn.looksPastGround, 'the premise: from 10 degrees up');
+        for (let x = 40; x < 1280; x += 60) {
+          for (let y = 60; y < 700; y += 40) {
+            const [move, place] = [world.conn.resolveWater(x, y), world.conn.resolveGround(x, y)];
+            const apart = Math.hypot(move.x - place.x, move.y - place.y);
+            assert.ok(apart < 1, `at ${x},${y} a move lands ${apart.toFixed(0)} m from a rally`);
+          }
+        }
+        // By the hand's own click, over the rim at the top of the frame.
+        dispatchWindow('keydown', { code: 'Digit0' });
+        press(world, 'pointerdown', 2, 60, 90);
+        press(world, 'pointerup', 2, 60, 90);
+        const ordered = world.log.calls.filter((call) => call.name === 'onMoveOrder').at(-1)!;
+        const rally = world.conn.resolveGround(60, 90);
+        const off = Math.hypot(
+          Number(ordered.args[1]) - rally.x,
+          Number(ordered.args[2]) - rally.y
+        );
+        assert.ok(off < 1, `the order went ${off.toFixed(0)} m from there`);
         world.conn.panBy(40, 0);
         glide();
         assert.equal(world.conn.raisedFocusDepthM(), null, 'nor once a pan has let go');

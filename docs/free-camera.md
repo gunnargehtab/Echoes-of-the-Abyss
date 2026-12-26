@@ -194,10 +194,13 @@ restores 55°, and a focus sunk back to the seabed levels the tilt off to 10° w
 **It stops where the eye meets the ground**: 25 m over the floor under it, at the whole
 dolly. The eye goes down as the view tilts up, so how far depends on the water under the
 focus and on how close the camera is. Over an 1,800 m floor a hull at 600 m can be looked up
-at by 25° from 600 m away, and by the band's whole 60° from the closest dolly, 250 m. A drag
-or a coast stops there, and the first pixel back turns the view. Let run on past it, the
+at by 25° from 600 m away, and by the band's whole 60° from the closest dolly, 250 m. One at
+its 30 m floor station has almost no water under it, and is seen from about level at best. A
+drag or a coast stops there, and the first pixel back turns the view. Let run on past it, the
 tilt slid the eye along the floor toward the focus, which from the opening frame ended in
-black rock.
+black rock. A pan, a dolly, a turn or a followed hull crossing a ridge can bring a low eye
+down to the ground as well. Then the tilt gives way upward by as much as it must, and comes
+back as the water under the eye does.
 
 Within 10° of level the range rings turn edge-on and unreadable. The study's section scope
 ([ui-ux.md](ui-ux.md) §9) carries range in that band, as a scale along its top edge: a tick
@@ -296,8 +299,9 @@ the camera now (decision 3).
    carrying, the glide still runs to the end it had and the step's own change eases on top
    of it, so neither arrives in one frame.
 6. **Nothing turns by itself.** Every motion above finishes a gesture the player made, and
-   following moves the focus without turning the camera. §5's rule holds: no effect rotates
-   the projection, and the sway stays a translation.
+   following moves the focus without turning the camera, but for a low tilt the ground
+   pushes up ("Looking up", above). §5's rule holds: no effect rotates the projection, and
+   the sway stays a translation.
 
 All five numbers are TUNABLEs in `CAMERA_FEEL` (`packages/shared/src/constants.ts`). The
 eye's 25 m clamp and the focus's clamps hold on every frame of an ease, a coast and a glide.
@@ -313,11 +317,13 @@ clicked and follows it. Recalling a control group twice glides to the group and 
 the centre of its hulls, where it used to cut. While following, the focus sits on the hull
 at its depth, drawn between Echo ticks as the hull itself is (`ownMotion.ts`).
 
-- **The plane follows too.** The focus depth is where a click into open water lands
-  ([ui-ux.md](ui-ux.md) §9), so while a hull is followed an order lands at its depth, from
-  the double-click on and through the glide to it (decision 5), and the depth ribbon's
-  focus tick says so. Following the lead selected hull puts the click plane on the command
-  plane the section scope draws ([free-water-slice.md](free-water-slice.md) §9).
+- **The plane follows in the study alone.** A click into open water lands on the click plane
+  ([ui-ux.md](ui-ux.md) §9). On every map but the study's it stays where the hand left it,
+  and so does the depth ribbon's tick, so a double-click never changes what the next click
+  orders ("No order changes with it", above). In the study it goes with the hull: an order
+  lands at the hull's depth from the double-click on and through the glide to it (decision
+  5), and following the lead selected hull puts the click plane on the command plane the
+  section scope draws ([free-water-slice.md](free-water-slice.md) §9).
 - **Turning and zooming keep the follow.** The wheel then dollies toward the hull, not the
   cursor, since a zoom about the cursor would pull the focus off it.
 - **Anything else that moves the focus ends it.** A pan of any kind ends following: a

@@ -97,7 +97,7 @@ const TENTACLE_M = 44;
 const BELL_CLEAR_M = 9;
 /**
  * TUNABLE — the seats a field has for a bell whose own spot is rock, on a finer
- * spiral over the same disc: one about every 20 m.
+ * spiral over the same disc: each about 36 m from the next.
  */
 const BELL_SEATS = 100;
 /**

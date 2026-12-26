@@ -955,6 +955,29 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
+  it('holds back the browser’s menu wherever a right drag ends, but over a text field', async () => {
+    // A right drag turns the camera in every match (#2370). Windows asks for the
+    // menu as the button comes up, and that can be over the orders or a log.
+    const world = await mount();
+    try {
+      const root = world.tree.root.find((node) =>
+        /^game-root( |$)/.test(String(node.props.className))
+      );
+      const ask = (field: boolean): boolean => {
+        let held = false;
+        root.props.onContextMenu({
+          target: { closest: (what: string) => (field && what.includes('input') ? {} : null) },
+          preventDefault: () => (held = true),
+        });
+        return held;
+      };
+      assert.equal(ask(false), true, 'over a panel');
+      assert.equal(ask(true), false, 'a name being typed keeps its own menu');
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('puts the HUD away until there is a match for it to report (§2)', async () => {
     // Behind a wait, a refusal and the ready room it holds only dashes, in the
     // card no menu wears. A signal lost mid-match is the other case: the HUD

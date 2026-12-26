@@ -604,8 +604,8 @@ Four choices a reviewer should see:
   map, Marr Plateau's canopy band, they drew 65 to 75% of their length under the seabed until
   [#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372): now a bell keeps 9
   drawn metres of water under it, and its tentacles are as long as the water they have. Ground
-  that rises through a field moves a bell aside in it and never up, so every bell hangs within
-  40 m of its field's depth.
+  that rises through a field moves a bell aside in it and never up, and one with no water to
+  hang in is not drawn, so every bell hangs within 40 m of its field's depth.
 - **Every motion is a scale about a fixed axis.** A bell contracts and relaxes, its tentacles
   follow with a lag, and a shoal breathes and twinkles. Each group of dots that scales
   together averages to its axis, and no pulse term exceeds 1 on the plan, so nothing travels at

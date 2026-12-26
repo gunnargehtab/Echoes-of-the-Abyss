@@ -41,7 +41,7 @@ function settle(feel: OrbitFeel, drawn: OrbitPose, limit = 600): number {
   return Number.POSITIVE_INFINITY;
 }
 
-describe('the study camera feel, as arithmetic (#1775)', () => {
+describe('the camera’s feel, as arithmetic (#1775)', () => {
   it('eases a step by e every EASE_S, and arrives exactly rather than chasing for ever', () => {
     assert.equal(easeShare(0), 0);
     assert.ok(Math.abs(easeShare(CAMERA_FEEL.EASE_S) - (1 - 1 / Math.E)) < 1e-12);

@@ -3970,8 +3970,7 @@ export class EchoRenderer {
     /** A left press aimed by an armed attack-move or a pending build, likewise. */
     let pendingAim: { x: number; y: number; queued: boolean } | null = null;
     /**
-     * A right press in the free-water study that has not yet moved past the
-     * click slop (docs/free-camera.md §4, decision 3): past it the press is an
+     * A right press that has not yet moved past the click slop (docs/free-camera.md §4, decision 3): past it the press is an
      * orbit and its click is dropped; released inside it, it was the click.
      */
     let rightPress: { x: number; y: number; atMs: number } | null = null;
@@ -4026,7 +4025,7 @@ export class EchoRenderer {
     let minimapDrag = false;
     /**
      * Where a press on the scope landed, until the pointer leaves the click
-     * slop. In the free-water study the press glides (docs/free-camera.md §4,
+     * slop. The press glides (docs/free-camera.md §4,
      * rule 4), and the scrub after it would cut over the glide on its first
      * pixel, so the scrub waits for `DRAG_SLOP_PX` as the marquee does.
      */
@@ -4663,7 +4662,7 @@ export class EchoRenderer {
     selectAllOfType: boolean,
     // When the click happened, not when it was handled: a slow frame hands a
     // double-click's two releases over late and apart, and timed on arrival it
-    // read as two clicks, which since #1775 also loses the study's follow.
+    // read as two clicks, which since #1775 also loses the follow.
     clickedAtMs: number = performance.now()
   ): void {
     const rect = EchoRenderer.normalise(box);
@@ -4812,7 +4811,7 @@ export class EchoRenderer {
     );
   }
 
-  /** Centre on the selection: by a glide when `glide` (the study's jump, rule 4), else a cut. */
+  /** Centre on the selection: by a glide when `glide` (a jump, rule 4), else a cut. */
   private centreOnSelection(glide = false): void {
     const members = [...this.selected];
     if (members.length === 0) return;
@@ -4967,8 +4966,8 @@ export class EchoRenderer {
 
   /**
    * A press on the scope jumps the camera there; a drag scrubs it. Returns
-   * true when the point was inside the scope. In the free-water study the
-   * press glides (docs/free-camera.md §4, rule 4) and the scrub stays under
+   * true when the point was inside the scope. The press glides
+   * (docs/free-camera.md §4, rule 4) and the scrub stays under
    * the hand (rule 1).
    */
   private pressMinimap(clientX: number, clientY: number, press = true): boolean {
@@ -8665,14 +8664,10 @@ export class EchoRenderer {
   private earPosition(): { x: number; y: number } {
     if (this.conn === null) return { x: 0, y: 0 };
     if (this.conn.flying) return this.conn.eyePosition;
-    const { xM, yM } = this.conn.frame;
-    const terrain = this.terrain;
-    if (terrain === null) return { x: xM, y: yM };
-    // Onto the map, since a placed mission's focus may stand past its edge (#1461).
-    return {
-      x: Math.min(terrain.cols * terrain.cellM, Math.max(0, xM)),
-      y: Math.min(terrain.rows * terrain.cellM, Math.max(0, yM)),
-    };
+    // The conn view holds its focus on the map, a placed mission's rectangle
+    // included (docs/world-map.md §7.4 rule 1).
+    const { xM: x, yM: y } = this.conn.frame;
+    return { x, y };
   }
 
   /**

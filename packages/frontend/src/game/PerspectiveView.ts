@@ -388,11 +388,11 @@ export function openingFrame(widthM: number, heightM: number): CameraFrame {
 
 /**
  * SPEC — docs/free-camera.md §4: how far the orbit's pitch goes, degrees. Below
- * level it looks up at the water over the fleet, which the eye clamp allows only
- * where the floor lies well below the focus: the eye is raised, never the dolly
- * shortened. At exactly 90° the up vector degenerates and takes the yaw with it,
- * so the ceiling stops short: two degrees of plan view is a cheaper thing to
- * lose than the heading.
+ * level it looks up at the water over the fleet, from a focus off the seabed and
+ * only as far as the eye clears the ground under it: there the tilt stops
+ * (`clearTilt`), and the dolly is never shortened. At exactly 90° the up vector
+ * degenerates and takes the yaw with it, so the ceiling stops short: two degrees
+ * of plan view is a cheaper thing to lose than the heading.
  */
 const PITCH_MIN_DEG = -60;
 const PITCH_MAX_DEG = 88;
@@ -2420,9 +2420,9 @@ export class PerspectiveView {
   private groundHit(): GroundHit | undefined {
     const mesh = this.terrainMesh;
     if (mesh === null) return undefined;
-    // The terrain by its grid, not by three's test of every triangle: the ear
-    // asks once a snapshot, and the whole-mesh test was most of a 44–49 ms
-    // task in #2156's container drive. Three's own hit (groundRay.ts).
+    // The terrain by its grid, not by three's test of every triangle, which was
+    // most of a 44–49 ms task in #2156's container drive. Three's own hit
+    // (groundRay.ts).
     const walked =
       this.terrainGrid === null ? null : intersectGroundGrid(RAY_TMP.ray, mesh, this.terrainGrid);
     const targets: Mesh[] = walked === null ? [mesh] : [];
@@ -2515,10 +2515,14 @@ export class PerspectiveView {
       z = hit.point.z;
     } else if (planeless) {
       // No ground under the ray and no plane to catch it: `resolveGround`'s own
-      // fallback, the focus's ground plane or a point far out along the ray,
-      // and still a click on the ground once the clamp below has placed it.
+      // fallback, the ground plane under the focus or a point far out along the
+      // ray, and still a click on the ground once the clamp below has placed it.
+      // Under the focus, and not at its depth: a follow lifts the focus to the
+      // hull with no plane there, and a click past the rim has to land where a
+      // rally would.
       ground = 'floor';
-      const along = groundPlaneT(origin.y, direction.y, this.focusY());
+      const focusGroundY = this.groundYAt(this.target.x, this.target.z);
+      const along = groundPlaneT(origin.y, direction.y, focusGroundY);
       x = origin.x + direction.x * along;
       z = origin.z + direction.z * along;
     } else {
@@ -2949,14 +2953,15 @@ export class PerspectiveView {
   }
 
   /**
-   * A focus set back on the seabed takes the tilt back to level with it: there
+   * A focus set back on the seabed takes the tilt back up to level with it: there
    * is nothing under level to look up from there (`setPitch`). Eased with the
-   * feel, as the notch that landed it is.
+   * feel, as the notch that landed it is. The drawn tilt and the one it is going
+   * to are each raised on their own: `Home` pressed a moment before is on its way
+   * to 55°, and a tilt the ground has pushed up may still be asked for under level.
    */
   private levelOff(): void {
-    if (this.pitch >= LEVEL_PITCH) return;
-    if (this.easing() === null) this.pitch = LEVEL_PITCH;
-    if (this.feel !== null) this.feel.goal.pitch = LEVEL_PITCH;
+    if (this.feel !== null) this.feel.goal.pitch = Math.max(LEVEL_PITCH, this.feel.goal.pitch);
+    if (this.easing() === null) this.pitch = Math.max(LEVEL_PITCH, this.pitch);
   }
 
   /**

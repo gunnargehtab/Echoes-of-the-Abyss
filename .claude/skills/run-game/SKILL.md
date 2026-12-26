@@ -193,8 +193,10 @@ position directly — pair it with `window.__perspectiveProbe().ownCentre` to
 frame the fleet before a screenshot.
 
 `aim` is `{ yawDeg?, pitchDeg?, focusDepthM? }`, and it is how a review reaches
-the rest of the camera (docs/free-camera.md). Pitch is clamped to −60°–88°, yaw
-wraps, and `focusDepthM: null` puts the focus back on the seabed. Since gates 6
+the rest of the camera (docs/free-camera.md). Pitch is clamped to 10°–88° with the
+focus on the seabed, and goes on to −60° with it raised, as far as the eye clears
+the ground: a −20° asked for without `focusDepthM` is drawn at 10°. Yaw wraps, and
+`focusDepthM: null` puts the focus back on the seabed. Since gates 6
 and 7 are judged across the pitch band rather than at one frame, a visual PR
 wants more than one angle: the 55° home frame, and a low one (10°–20°) with the
 focus lifted into the column, where far more of the map is in shot. The probe
