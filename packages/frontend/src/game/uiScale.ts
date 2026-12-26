@@ -32,25 +32,40 @@ import { UI_SCALE_MIN } from '../settings/store.ts';
 export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiScale) / uiScale);
 
 /**
+ * What stands down a console block, from its top (docs/ui-ux.md §2): the head,
+ * rim band and title; three rows of controls `gap` apart; and the foot, whose
+ * rim no control stands on. `under` is the water between the block and the
+ * screen's foot. The command card's cells, the yards' rows and the fleet's
+ * chips are all a `row` tall.
+ *
+ * `row` is SPEC, §11: 36, under that section's own 44 px floor, by the owner's
+ * call of 25 December 2026 for a lower console. The UI scale gives the 44 back.
+ */
+export const CONSOLE_GRID = { head: 38, row: 36, gap: 2, rows: 3, foot: 14, under: 8 } as const;
+
+/**
  * The console, from docs/concept-art/hud-mockups/ — the direction chosen for
- * the in-match interface.
+ * the in-match interface: 172 units, by `CONSOLE_GRID`.
  *
  * It replaces an 80 px bar of one button row under a tab strip with a console
  * of fixed blocks, which is a real cost in ocean and is paid for by what the
  * blocks hold: nothing sits behind a tab, so production stops being something
  * a commander has to go and look for.
  *
- * 196 is the blocks' 188 and the 8 under them: a block holds its rim band, its
- * title and three rows of 44 px cells, none of them on the band. It is a
- * *pixel* height rather than a fraction, like the bar it replaces, so a short
- * window gives up proportionally more of itself — 18% of a 1080p frame and 22%
- * of a 900px one. That is inherent to a console whose rows have a minimum size
- * (§11's 44 px target floor is what sets it), and `uiScale` is the knob for
- * wanting it bigger rather than the window height. It was 246 while the tabs
- * had a row of their own over the blocks, which held them and MENU and was
- * otherwise water that lost every left click (docs/ui-ux.md §2).
+ * It is a *pixel* height rather than a fraction, like the bar it replaces, so
+ * a short window gives up proportionally more of itself — 16% of a 1080p frame
+ * and 19% of a 900px one. That is inherent to a console whose rows have a
+ * minimum size, and `uiScale` is the knob for wanting it bigger rather than the
+ * window height. It was 246 while its rows were 44 and the tabs had a row of
+ * their own over the blocks, which held them and MENU and was otherwise water
+ * that lost every left click (docs/ui-ux.md §2).
  */
-export const CONSOLE_HEIGHT = 196;
+export const CONSOLE_HEIGHT =
+  CONSOLE_GRID.head +
+  CONSOLE_GRID.rows * CONSOLE_GRID.row +
+  (CONSOLE_GRID.rows - 1) * CONSOLE_GRID.gap +
+  CONSOLE_GRID.foot +
+  CONSOLE_GRID.under;
 
 /**
  * The strip's pane: 60 units tall, 6 under the screen's top and 8 in from
@@ -156,7 +171,7 @@ export const MENU_EDGE = 8;
 export const MENU_RISE = HINT_LINE_HEIGHT + CAPSULE_HEIGHT;
 
 /**
- * Where a panel over the water puts its foot, from the window's: 264 today, the
+ * Where a panel over the water puts its foot, from the window's: 240 today, the
  * console, the taller of the two capsules that stand over it all match, MENU's
  * and the depth readout's, and a breath. That clears the hint line's row and the
  * hint's own capsule as well, which stand no higher.
@@ -187,14 +202,12 @@ export const CAPSULE_PAD = 22;
 export const HINT_CAPSULE_EDGE = MENU_EDGE + MENU_WIDTH + CAPSULE_GAP;
 
 /**
- * The chrome above and below the water, in HUD units: 338 today, what stands
+ * The chrome above and below the water, in HUD units: 314 today, what stands
  * over a floating panel's head and what stands under its foot. The held scale
- * reads it, so that it takes at most §11's share of the window.
+ * reads it, so that it never takes more than §11's share of the window.
  *
  * MENU and the depth readout are in it, though they are drawn over the water:
- * they are there all match, and no panel may reach past them. Counted without
- * them, a window at its largest scale stood the mission log's head over the
- * contact log's foot.
+ * they are there all match, and no panel may reach past them.
  */
 export const CHROME_UNITS = TOP_BAR_HEIGHT + PANEL_GAP + CAPSULE_ROW_UNITS;
 
@@ -214,13 +227,22 @@ export const PANEL_CAP_UNITS = CHROME_UNITS;
 const CHROME_SHARE_MAX = 0.5;
 
 /**
+ * SPEC — docs/ui-ux.md §11: the height a window keeps, in HUD units, at the
+ * largest scale it draws. The esc menu's Settings is what asks for it: at less it
+ * runs past a 16:10 window (§12.5, "A menu fits its window").
+ */
+const HELD_HEIGHT_UNITS = 688;
+
+/**
  * The UI scale the HUD draws at: the player's setting, held where the window
  * is too short to carry it (#1634).
  *
  * The strip and the console grow with the scale while the window does not, so
  * at 200% on a 1366x768 screen they left 92 units of water between them, and
- * no legible type fits the orders panel in that. Held so the chrome takes at
- * most half the height, the scale reaches 200% only in a window 1,352 px tall.
+ * no legible type fits the orders panel in that. Held so that the window keeps
+ * `HELD_HEIGHT_UNITS`, the scale reaches 200% only in one 1,376 px tall. The
+ * chrome's share is the looser bound while the console is this low, and it is
+ * no reason to draw the HUD larger: what the console gives up is the water's.
  * The setting itself is kept, so a taller window draws what was asked for.
  * Never below the setting's own minimum, which the renderer clamps to anyway.
  *
@@ -229,4 +251,10 @@ const CHROME_SHARE_MAX = 0.5;
  * held at one scale over a console drawn at another would not line up.
  */
 export const heldUiScale = (setting: number, windowHeight: number) =>
-  Math.min(setting, Math.max(UI_SCALE_MIN, (windowHeight * CHROME_SHARE_MAX) / CHROME_UNITS));
+  Math.min(
+    setting,
+    Math.max(
+      UI_SCALE_MIN,
+      windowHeight / Math.max(HELD_HEIGHT_UNITS, CHROME_UNITS / CHROME_SHARE_MAX)
+    )
+  );

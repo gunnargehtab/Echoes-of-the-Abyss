@@ -96,8 +96,8 @@ describe('MOVE 3D preview under the UI scale', () => {
  * docs/ui-ux.md §12.5, "A menu fits its window": at the largest UI scale a
  * window holds, every face of the esc menu fits a window of 16:10 or wider.
  * `docs/screenshots/menu-glass/fit.mjs` measures that in a browser. What it
- * rests on is held here, because the chrome's height moves the scale and not the
- * window: Settings fits as three columns there, and as two it ran up to 86 px over.
+ * rests on is held here, since the scale's limit (§11) is what makes it so:
+ * Settings fits as three columns there, and as two it ran up to 86 px over.
  */
 describe('the esc menu at the largest UI scale', () => {
   it('keeps Settings on three columns in every window it promises to fit', () => {

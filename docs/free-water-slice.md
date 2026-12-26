@@ -330,7 +330,7 @@ than moved from it, by the owner's calls of that day:
   pocket itself, and from here the pocket is dark.
 - **Opening** gets the ray, the one body large enough to project there (#1777, the
   owner's call of 6 November 2026). Its eye stands above the Lid, so no water in the
-  frame is nearer than about 550 m, at the console's edge, where a 4 m fish would draw
+  frame is nearer than about 530 m, at the console's edge, where a 4 m fish would draw
   9 px; ahead of the hulls, 900 m and more out, it draws about 5 px, and a school placed
   there drew nothing visible, so #1771 placed nothing for it. The ray, 18 m across,
   glides on one loop south-east of the fleet's start, 810 to 930 m from the eye, where

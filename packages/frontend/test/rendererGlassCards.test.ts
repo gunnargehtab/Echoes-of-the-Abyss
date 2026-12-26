@@ -93,6 +93,14 @@ function cellOf(world: Booted, label: string): Text {
   assert.ok(i >= 0, `the card has no ${label} cell`);
   return card.cardValues[i]!;
 }
+/** The top and foot of `text`'s em box, about the middle it is set by: what a row has to hold. */
+const emBox = (text: Text): { top: number; foot: number } => {
+  const mid = text.y + text.height / 2;
+  const half = Number(text.style.fontSize) / 2;
+  return { top: mid - half, foot: mid + half };
+};
+/** A line's place is rounded to a pixel. */
+const ROUNDING = 0.5;
 /** Whether a box spans some of `text`'s line. */
 const onLineOf = (box: { minY: number; maxY: number }, text: Text): boolean =>
   box.maxY >= text.y && box.minY <= text.y + text.height;
@@ -1378,6 +1386,44 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     }
   });
 
+  it('stands each value nearer its own label than the next row’s, every line on the field', async () => {
+    // docs/ui-ux.md §2, §12.5: a block 24 px lower than the frames' holds the same lines.
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await card([11], undefined, [], faction);
+      try {
+        const chart = world.chart as unknown as {
+          consoleBlocks(): { y: number; h: number };
+          kit: { inset: number; headH: number };
+        };
+        const { y, h } = chart.consoleBlocks();
+        const { cardName, cardLabels, cardValues, cardStateWords } = glassOf(world);
+        const lines = [
+          cardName,
+          cardLabels[0]!,
+          cardValues[0]!,
+          cardLabels[3]!,
+          cardValues[3]!,
+          cardStateWords,
+        ].map(emBox);
+        const [name, hull, sum, speed, cost, state] = lines as [(typeof lines)[0], ...typeof lines];
+        assert.ok(name!.top >= y + chart.kit.headH - ROUNDING, `${faction}: the name on the rule`);
+        lines.slice(1).forEach((line, i) => {
+          assert.ok(line.top >= lines[i]!.foot - ROUNDING, `${faction}: line ${i + 1} on the last`);
+        });
+        assert.ok(speed!.top - sum!.foot > sum!.top - hull!.foot, `${faction}: HULL's own value`);
+        assert.ok(state!.top - cost!.foot > cost!.top - speed!.foot, `${faction}: SPEED's`);
+        assert.ok(state!.foot <= y + h - chart.kit.inset, `${faction}: the state on the rim`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('fits a sum of four or five digits in HULL, clear of SIG', async () => {
     // Decision 1's sums make a big number the common case: three Corvettes
     // are four digits a side, a fleet five, which reads in thousands.
@@ -1708,7 +1754,7 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   const harvester = (): OwnUnit => cannedSnapshot().units.find((unit) => unit.id === 13)!;
   const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
 
-  it('stands at 258 units on a 1,440 px window, every control 44 units on its short side', async () => {
+  it('stands at 258 units on a 1,440 px window, every control 36 units tall and 44 wide', async () => {
     const waiting = (unit: OwnUnit): OwnUnit =>
       unit.id === 13 ? { ...unit, idle: HarvestIdleReason.MinedOut } : unit;
     for (const faction of NAVIES) {
@@ -1739,7 +1785,8 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         assert.ok(under(blocks.selection!) > 0, 'the premise: SELECTION has its rule');
         assert.equal(under(slot), 0, 'FLEET has none');
         for (const control of controls) {
-          assert.ok(Math.min(control.w, control.h) >= 44, `${control.label} keeps §11's 44`);
+          assert.equal(control.h, 36, `${control.label} is a console row (§11)`);
+          assert.ok(control.w >= 44, `${control.label} keeps §11's 44 across`);
           assert.ok(control.hover, `${control.label} says what a press does`);
           assert.ok(control.x >= slot.x + 11 - 1e-6, `${control.label} inside the left margin`);
           assert.ok(
@@ -1751,6 +1798,40 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
             `${control.label} inside the block`
           );
         }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('holds each control’s lines inside it, one clear of the next', async () => {
+    for (const faction of NAVIES) {
+      const world = await fleet(
+        [11, 12],
+        (unit) => ({ ...unit, silentRunning: true }),
+        [],
+        faction
+      );
+      try {
+        chartOf(world).controlGroups.set(1, [11, 12]);
+        world.frame(1);
+        const lines = chartOf(world).fleetTexts.filter((text) => text.visible);
+        for (const control of chartOf(world).fleetButtons) {
+          const inside = lines
+            .filter((text) => text.x >= control.x && text.x < control.x + control.w)
+            .map((text) => ({ text, ...emBox(text) }))
+            .filter(({ top, foot }) => foot > control.y && top < control.y + control.h);
+          assert.ok(inside.length > 0, `${control.label}: the premise, it says something`);
+          for (const { text, top, foot } of inside) {
+            const at = `${faction}, ${control.label}: ${text.text}`;
+            assert.ok(top >= control.y + 2 && foot <= control.y + control.h - 2, `${at} inside`);
+          }
+        }
+        // A group's digit over its count.
+        const [digit, count] = ['1', '×2'].map((says) =>
+          emBox(lines.find((text) => text.text === says)!)
+        );
+        assert.ok(count!.top >= digit!.foot - ROUNDING, `${faction}: the count on its digit`);
       } finally {
         world.teardown();
       }
@@ -1921,7 +2002,7 @@ describe('the fleet card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       assert.equal(bars.length, 4, 'two wells and two shares');
       assert.ok(Math.abs(bars[3]!.w / bars[2]!.w - share) < 1e-6, 'the rest summed');
       const face = (x: number, y: number) =>
-        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 44)!.alpha;
+        fills(three).find((box) => Math.abs(box.x - x) < 0.5 && box.y === y && box.h === 36)!.alpha;
       const lead = button(three, UNIT_SHORT[UnitKind.Corvette]);
       const empty = button(three, '3');
       assert.equal(face(lead.x + lead.w + 6, lead.y), face(empty.x, empty.y));
@@ -2187,7 +2268,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     assert.equal(consoleBlocks(1544, 900).commands.w, 484);
   });
 
-  it('stands each cell in one place in every navy, 44 units on its short side', async () => {
+  it('stands each cell in one place in every navy, 36 units tall and 44 wide at the least', async () => {
     for (const width of [NARROW, WIDE]) {
       const places = new Set<string>();
       for (const faction of NAVIES) {
@@ -2195,13 +2276,43 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         try {
           const cells = chartOf(world).barButtons.filter((cell) => cell.tab !== true);
           assert.equal(cells.length, 12);
-          for (const cell of cells) assert.ok(Math.min(cell.w, cell.h) >= 44, cell.label);
+          for (const cell of cells) assert.ok(cell.h === 36 && cell.w >= 44, cell.label);
           places.add(cells.map((cell) => [cell.x, cell.y, cell.w, cell.h].join()).join(' '));
         } finally {
           world.teardown();
         }
       }
       assert.equal(places.size, 1, `one grid at ${width} px`);
+    }
+  });
+
+  it('holds a key’s name, cap and line inside it, the line clear of the other two', async () => {
+    for (const faction of NAVIES) {
+      const world = await squad([11], WIDE, undefined, faction);
+      try {
+        const chart = world.chart as unknown as {
+          barButtons: Array<{ y: number; h: number; tab?: boolean; label: string }>;
+          barTexts: Text[];
+          barPriceTexts: Text[];
+          barCapTexts: Text[];
+        };
+        let lines = 0;
+        chart.barButtons.forEach((key, i) => {
+          if (key.tab === true || !chart.barPriceTexts[i]!.visible) return;
+          lines += 1;
+          const [name, line] = [emBox(chart.barTexts[i]!), emBox(chart.barPriceTexts[i]!)];
+          const at = `${faction}, ${key.label}`;
+          assert.ok(name.top >= key.y + 2 && line.foot <= key.y + key.h - 2, `${at}: inside`);
+          assert.ok(line.top >= name.foot - ROUNDING, `${at}: the line on the name`);
+          // The cap's well is 16 units, about its letter's middle.
+          const cap = chart.barCapTexts[i]!;
+          const foot = cap.y + cap.height / 2 + 8;
+          if (cap.visible) assert.ok(line.top >= foot - ROUNDING, `${at}: the line on the cap`);
+        });
+        assert.ok(lines > 6, `the premise: ${lines} keys say a line`);
+      } finally {
+        world.teardown();
+      }
     }
   });
 
@@ -2773,18 +2884,18 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
   /** The words standing in row `row`, left to right along its upper line, then its lower. */
   const rowWords = (world: Booted, row: number): string[] => {
     const { y, production: slot } = chartOf(world).consoleBlocks();
-    const top = y + 38 + row * 46;
+    const top = y + 38 + row * 38;
     const edge = slot!.w >= 580 ? slot!.x + 382 : slot!.x + slot!.w;
     const mid = (text: Text) => text.y + text.height / 2;
     return visible(world)
-      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 44)
-      .sort((a, b) => Number(mid(a) > top + 22) - Number(mid(b) > top + 22) || a.x - b.x)
+      .filter((text) => text.x < edge && mid(text) > top && mid(text) < top + 36)
+      .sort((a, b) => Number(mid(a) > top + 18) - Number(mid(b) > top + 18) || a.x - b.x)
       .map((text) => text.text.trim());
   };
   const column = (world: Booted): Record<string, string> => {
     const slot = chartOf(world).consoleBlocks().production!;
     const all = visible(world)
-      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 40)
+      .filter((text) => text.x >= slot.x + 398 && text.y > chartOf(world).consoleBlocks().y + 32)
       .sort((a, b) => a.y - b.y)
       .map((text) => text.text);
     return Object.fromEntries(
@@ -2963,7 +3074,7 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
     try {
       const chart = chartOf(world);
       const row = chart.yardButtons.find((each) => each.label === 'FOUNDRY')!;
-      assert.ok(Math.min(row.w, row.h) >= 44);
+      assert.ok(row.h === 36 && row.w >= 44);
       assert.match(row.hover!, /^FOUNDRY: press to select it and open its page/);
       assert.ok(chart.pressBarButton(row.x + row.w / 2, row.y + row.h / 2));
       assert.deepEqual([...chart.selected], [2]);
@@ -3049,6 +3160,48 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
       assert.ok(rowWords(middle, 0).includes('building'), 'and still reads in words');
     } finally {
       middle.teardown();
+    }
+  });
+
+  it('stands a line’s time clear of the queue under it, and both inside the row', async () => {
+    const yards = [
+      yard(1, StructureKind.Bastion, { queue: [H, H], queueProgress: 0.5 }),
+      yard(2, StructureKind.Foundry, { queue: [C, C, S, UnitKind.Cruiser], queueProgress: 0.3 }),
+    ];
+    for (const width of [CODES, WORDS, COLUMN]) {
+      for (const faction of NAVIES) {
+        const world = await production(yards, width, {}, faction);
+        try {
+          const chart = chartOf(world);
+          // The capsules, by the box each is filled in.
+          const wells = chart.hudGraphics.context.instructions
+            .filter((instruction) => instruction.action === 'fill')
+            .flatMap(
+              (instruction) =>
+                (instruction.data as { path?: GraphicsPath }).path?.instructions ?? []
+            )
+            .filter((step) => (step.action as string) === 'roundRect')
+            .map((step) => step.data as number[])
+            .filter(([, , , h]) => h === 16);
+          chart.yardButtons.forEach((row) => {
+            const inRow = ([, y]: number[]): boolean => y! > row.y && y! < row.y + row.h;
+            const time = visible(world).find(
+              (text) => /^[\d:]+s?$/.test(text.text) && inRow([0, text.y + text.height / 2])
+            )!;
+            const at = `${faction} at ${width}, ${row.label}`;
+            const { top, foot } = emBox(time);
+            assert.ok(top >= row.y + 1, `${at}: the time over the row`);
+            const queue = wells.filter((box) => inRow(box) && box[0]! >= row.x);
+            assert.ok(queue.length > 0, `${at}: the premise, something waits`);
+            for (const [, y, , h] of queue) {
+              assert.ok(foot <= y! + ROUNDING, `${at}: the time on a capsule`);
+              assert.ok(y! + h! <= row.y + row.h - 1, `${at}: a capsule under the row`);
+            }
+          });
+        } finally {
+          world.teardown();
+        }
+      }
     }
   });
 

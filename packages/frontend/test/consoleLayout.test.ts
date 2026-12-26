@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { consoleBlocks, menuBox, shareTabs } from '../src/game/consoleLayout.ts';
-import { CONSOLE_HEIGHT } from '../src/game/uiScale.ts';
+import { CONSOLE_GRID, CONSOLE_HEIGHT, heldUiScale } from '../src/game/uiScale.ts';
 
 describe('the console’s height (docs/ui-ux.md §2)', () => {
   it('is a block and the 8 px under it, with no row of its own over the blocks', () => {
@@ -16,17 +16,29 @@ describe('the console’s height (docs/ui-ux.md §2)', () => {
       [1920, 1080],
     ] as const) {
       const blocks = consoleBlocks(width, height);
-      assert.equal(blocks.h, 188);
+      // The head, three rows of 36 px 2 apart, and the foot.
+      assert.equal(blocks.h, 38 + 3 * 36 + 2 * 2 + 14);
       assert.equal(blocks.y + blocks.h + 8, height);
-      assert.equal(CONSOLE_HEIGHT, blocks.h + 8);
-      // Three rows at §11's 44 px floor are what a block cannot be under.
-      assert.ok(blocks.h >= 3 * 44);
+      assert.equal(CONSOLE_HEIGHT, 172);
     }
+  });
+
+  it('gives a row §11’s 44 px back by the UI scale, from a window 841 px tall', () => {
+    // docs/ui-ux.md §11: the owner took a row under the floor for a lower console.
+    const drawn = (setting: number, window: number): number =>
+      CONSOLE_GRID.row * heldUiScale(setting, window);
+    assert.equal(drawn(1, 1080), 36);
+    assert.equal(drawn(1.25, 860), 45, '125% is whole in a window 860 px tall');
+    for (let window = 841; window <= 1600; window += 1) {
+      assert.ok(drawn(2, window) >= 44, `${window} px draws a row at ${drawn(2, window)}`);
+    }
+    assert.ok(drawn(2, 840) < 44);
+    assert.equal(drawn(2, 768).toFixed(1), '40.2', 'what §11 says a 768 px window is held to');
   });
 
   it('stands MENU over it, on the hint line’s row, at the screen’s right', () => {
     const menu = menuBox(1920, 1080);
-    assert.deepEqual(menu, { x: 1772, y: 820, w: 140, h: 44 });
+    assert.deepEqual(menu, { x: 1772, y: 844, w: 140, h: 44 });
     assert.equal(menu.y + menu.h + 20, consoleBlocks(1920, 1080).y);
   });
 });

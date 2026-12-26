@@ -695,11 +695,11 @@ describe("the kit's drawing (docs/ui-ux.md §12.5, rules 1, 3 and 4)", () => {
       assert.ok(kit.headH >= kit.titleAt.y + 16, 'and its rule under it');
     });
 
-    it(`fits ${name}'s three rows of command cells inside the field, at 44 px`, () => {
+    it(`fits ${name}'s three rows of command cells inside the field, at 36 px`, () => {
       // §2: a block holds its rim band, its title and three rows of cells.
       const gridY = kit.headH + 4;
       const gridH = blocks.h - kit.inset - gridY;
-      assert.ok((gridH - 2 * 2) / 3 >= 44, `${name}: ${gridH} px for three rows`);
+      assert.ok((gridH - 2 * 2) / 3 >= 36, `${name}: ${gridH} px for three rows`);
     });
   }
 

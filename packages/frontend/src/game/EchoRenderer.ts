@@ -340,6 +340,7 @@ import {
   CAPSULE_PAD,
   CAPSULE_GAP,
   CAPSULE_RISE,
+  CONSOLE_GRID,
   CONSOLE_HEIGHT,
   HINT_CAPSULE_EDGE,
   HINT_LINE_HEIGHT,
@@ -1185,9 +1186,9 @@ function screenOrder(
 
 /**
  * A command key, from the glass frames (docs/ui-ux.md §12.5, "The command
- * card"), in units from its own corner; a line's middle is the frames', whose
- * text is set at a line height of 1. The margins are one figure for every navy,
- * so a cell stands in one place in all four.
+ * card"), in units from its own corner; a `mid` is where a line's middle
+ * stands, closer than the frames', whose key is 44 tall (§11). The margins are
+ * one figure for every navy, so a cell stands in one place in all four.
  *
  * A word too long for its room steps down a pixel at a time to its floor (§9):
  * the navies' data faces run 0.54 to 0.61 em, so a figure that fits one navy's
@@ -1195,16 +1196,24 @@ function screenOrder(
  */
 const KEY = {
   /** `top` is from the block's own top, the Consortium's figure in the frames. */
-  grid: { margin: 12, gap: 5, rowGap: 2, top: 38, h: 44, cols: 4, rows: 3 },
+  grid: {
+    margin: 12,
+    gap: 5,
+    rowGap: CONSOLE_GRID.gap,
+    top: CONSOLE_GRID.head,
+    h: CONSOLE_GRID.row,
+    cols: 4,
+    rows: CONSOLE_GRID.rows,
+  },
   /** A key this wide or wider wears its cap and says what its press does. */
   wide: 100,
-  name: { x: 10, mid: 14.5, px: 13, floor: 10, spacing: 0.52 },
-  line: { mid: 32, px: 12, floor: 9 },
+  name: { x: 10, mid: 11, px: 13, floor: 10, spacing: 0.52 },
+  line: { mid: 25.5, px: 12, floor: 9 },
   /** The room a word keeps clear of the key's right edge. */
   right: 6,
   /** Under `wide`: closer to the edge, and the name alone on the middle. */
   narrow: { x: 8, right: 4 },
-  cap: { right: 6, top: 5, h: 17, padX: 6, px: 12, gap: 4 },
+  cap: { right: 6, top: 3, h: 16, padX: 6, px: 12, gap: 4 },
   cross: { x: 14, size: 16, wordX: 36, px: 14 },
   narrowCross: { x: 10, size: 12, wordX: 28, px: 12 },
 } as const;
@@ -1533,19 +1542,20 @@ function sigTubeWidth(stage: number): number {
  * (#2182). In HUD units, down from the block's title, which the kit sets
  * where the frames set theirs, and across from the title's left edge: the
  * frames' columns at 16, 124 and 204 less the 16 the title stands in by.
- * A `mid` is where a line's middle stands, the frames' top plus half its
- * size: their boxes are one line tall, and a canvas text's is taller.
+ * A `mid` is where a line's middle stands: the frames' boxes are one line tall,
+ * and a canvas text's is taller. Its lines stand closer than theirs, in a block
+ * 24 lower (§2), and a value nearer its own label than the next row's.
  */
 const CARD = {
   group: 8,
-  icon: { top: 31, size: 20 },
-  name: { x: 28, mid: 38, size: 20, least: 14 },
-  chip: { top: 29, h: 19, padX: 8, gap: 6 },
-  bar: { top: 56, h: 8 },
+  icon: { top: 22, size: 20 },
+  name: { x: 28, mid: 32, size: 20, least: 14 },
+  chip: { top: 23, h: 19, padX: 8, gap: 6 },
+  bar: { top: 47, h: 8 },
   /** Each row's label and value middles. */
   rows: [
-    { label: 77, value: 93 },
-    { label: 109, value: 125 },
+    { label: 64, value: 77 },
+    { label: 94, value: 107 },
   ],
   cols: [0, 108, 188],
   /** A value's size, and the least it is set at to fit its cell (§12.5). */
@@ -1558,14 +1568,14 @@ const CARD = {
    * the widest data face at 0.612 em, at the 12 px floor.
    */
   queueChars: 15,
-  state: 146,
+  state: 124,
 } as const;
 
 /**
  * The fleet card's geometry, from the glass frames (docs/ui-ux.md §12.5,
  * "The fleet card"), in units from the block's edge and from where its title
- * stands. Three rows of controls 44 units tall and 4 apart; each line's
- * middle is the frames' (their text is set at a line height of 1).
+ * stands. Three rows of controls 4 apart, a console row tall where the frames'
+ * are 44 (§11), so what stands in one is closer than theirs.
  */
 const FLEET = {
   /**
@@ -1574,17 +1584,17 @@ const FLEET = {
    */
   margin: 11,
   census: 8,
-  rows: { hulls: 20, groups: 68, idle: 116 },
-  h: 44,
+  rows: { hulls: 20, groups: 24 + CONSOLE_GRID.row, idle: 28 + 2 * CONSOLE_GRID.row },
+  h: CONSOLE_GRID.row,
   chip: {
     gap: 6,
-    icon: { x: 10, top: 9, size: 16 },
-    word: { x: 32, mid: 14.5, size: 13 },
-    badge: { right: 11, mid: 15.5, padX: 6, h: 17 },
-    bar: { x: 32, top: 28, h: 6, right: 12 },
+    icon: { x: 10, top: 5, size: 16 },
+    word: { x: 32, mid: 13, size: 13 },
+    badge: { right: 11, mid: 13, padX: 6, h: 17 },
+    bar: { x: 32, top: 25, h: 6, right: 12 },
   },
-  key: { count: 5, gap: 4, digit: 14, tally: 31 },
-  idle: { x: 12, mid: 21 },
+  key: { count: 5, gap: 4, digit: { mid: 12, px: 16 }, tally: 27 },
+  idle: { x: 12, mid: 17.5 },
 } as const;
 
 /**
@@ -1615,23 +1625,23 @@ const PROD = {
   h: KEY.grid.h,
   pitch: KEY.grid.h + KEY.grid.rowGap,
   rows: 3,
-  icon: { x: 12, top: 6, size: 16 },
+  icon: { x: 12, top: 3, size: 16 },
   /** The name and the bar's left; the frames' column for what the line does. */
   text: 36,
   does: 112,
   /** The upper line's middle, and the one that sets 12 px on its 13 px baseline. */
-  upper: 13,
-  small: 14,
-  lower: 31,
+  upper: 11,
+  small: 12,
+  lower: 26,
   right: 8,
   /**
    * What a row keeps for its time, so every navy fits the same words beside it.
    * It stands clear of a capsule that runs under it on a narrow row.
    */
-  time: { px: 18, floor: 14, room: 50, mid: 12 },
-  bar: { top: 28, h: 6, words: 96, codes: 60 },
-  queue: { word: 142, from: 180, codesFrom: 104, h: 19, padX: 8, gap: 4 },
-  side: { hair: 18, x: 26, top: 46, pitch: 31, icon: 14, text: 22, value: 14, right: 12 },
+  time: { px: 16, floor: 14, room: 50, mid: 10 },
+  bar: { top: 23, h: 6, words: 96, codes: 60 },
+  queue: { word: 142, from: 180, codesFrom: 104, h: 16, padX: 8, gap: 4 },
+  side: { hair: 18, x: 26, top: 38, pitch: 28, icon: 14, text: 22, value: 13, right: 12 },
 } as const;
 
 /** What one yard's line is doing, as the production card reads it (§12.5). */
@@ -2115,7 +2125,7 @@ const SHALLOWS_LEGEND = {
  * Below this, the duct is drawn as its centre line alone.
  *
  * The duct is a fixed fraction of the strip, so its height falls out of the
- * window: about 47 units on a 1080p screen and 5 in the least tube the ribbon
+ * window: about 49 units on a 1080p screen and 5 in the least tube the ribbon
  * draws at all (`LADDER.least`). Five units of hatch under a one-unit line is
  * not a band a player can see — it is a thicker line that lies about having
  * width.
@@ -4922,7 +4932,7 @@ export class EchoRenderer {
   }
 
   /**
-   * The scope's round glass, in HUD px: a disc as wide as its block, centred
+   * The scope's round glass, in HUD px: a disc as tall as its block, centred
    * in it, with no title (docs/ui-ux.md §5, #2182). Null on the plate VI card,
    * which keeps the square block and its title.
    */
@@ -6175,7 +6185,7 @@ export class EchoRenderer {
   /**
    * The fleet card as the glass frames draw it — docs/ui-ux.md §12.5, "The
    * fleet card" (#2182): the census in the title row, then three rows of
-   * controls 44 units tall. The hulls in hand, the lead and then the next or
+   * controls a console row tall. The hulls in hand, the lead and then the next or
    * the rest; the control groups 1 to 5; and the hulls that wait on their
    * commander. Each part that acts is a control, so the keys are the pointer's route
    * beside the digits §9 keeps fixed, and the idle row is the press that goes
@@ -6319,8 +6329,12 @@ export class EchoRenderer {
       word(
         String(key),
         kx + kw / 2,
-        rowGroups + FLEET.key.digit,
-        { face: 'data', size: 18, fill: members > 0 ? CHROME.text : CHROME.textDim },
+        rowGroups + FLEET.key.digit.mid,
+        {
+          face: 'data',
+          size: FLEET.key.digit.px,
+          fill: members > 0 ? CHROME.text : CHROME.textDim,
+        },
         'centre'
       );
       word(
@@ -6691,13 +6705,12 @@ export class EchoRenderer {
 
     const model = this.buildBarModel();
 
-    // The command card: a grid rather than a row, which is what buys the
-    // target floor (§11). The old row gave every button 40 px of height and as much
-    // width as its label wanted, so a long roster ran off a narrow screen and
-    // the fix was to truncate the labels. A grid spends the console's height
-    // instead — four columns of equal cells, three rows deep — so a cell is
-    // 44 px tall on any width the console itself fits on, and a label never
-    // has to lose its price to make room.
+    // The command card: a grid rather than a row. The old row gave every
+    // button as much width as its label wanted, so a long roster ran off a
+    // narrow screen and the fix was to truncate the labels. A grid spends the
+    // console's height instead — four columns of equal cells, three rows deep —
+    // so a cell is a console row tall (§11) on any width the console itself
+    // fits on, and a label never has to lose its price to make room.
     const at = this.commandCell(blocks.commands, blocks.y);
     // More than twelve offers is a roster the card cannot hold. Rather than
     // shrink the cells under the floor, entries yield — and *which* is written
@@ -12826,7 +12839,7 @@ export class EchoRenderer {
     // and not terrain, it modifies a listening pair rather than a place. Its
     // bounds come from shared rather than from 1,200 ± 100 restated here.
     //
-    // It is a fixed 6.67% of a 0–3,000 m strip: about 47 units at 1080p, and 5
+    // It is a fixed 6.67% of a 0–3,000 m strip: about 49 units at 1080p, and 5
     // in the least tube `ladderTube` returns. Under a few units a band and a
     // line are the same picture, so the hatch is dropped rather than drawn as
     // a smear that means something it does not.

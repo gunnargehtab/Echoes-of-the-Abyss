@@ -1490,7 +1490,7 @@
   gap: 0.4rem;
 }
 
-/* §11's 44 px floor holds here as on the console: a name over its note is
+/* §11's 44 px floor holds here: a name over its note is
    taller, and a name alone is held to it. */
 .menu-entry {
   display: flex;
@@ -1614,16 +1614,13 @@
   margin: -0.25rem 0 0.55rem;
 }
 
-/* Tight, it runs on through three columns with no break between its halves. A
-   column may be as narrow as 19.5rem: at the largest scale a 16:10 window holds,
-   the pane has 1,005 units inside it at the least, where three of 20 want 1,011
-   and would run on as two, past the window (docs/ui-ux.md §12.5). */
+/* Tight, it runs on through three columns with no break between its halves. */
 .menu-panel.tight.menu-panel-settings {
   width: min(1240px, 100%);
 }
 
 .menu-panel.tight .menu-settings {
-  columns: 3 19.5rem;
+  columns: 3 20rem;
   column-gap: 1.6rem;
 }
 
@@ -1671,7 +1668,7 @@
   color: var(--glass-text);
 }
 
-/* UI scale held to a short window (§11) reads `200% → 114%`, which the value's
+/* UI scale held to a short window (§11) reads `200% → 112%`, which the value's
    own column would wrap; only that row widens, and only while it is held. */
 .menu-slider-row.held {
   grid-template-columns: 7.6rem minmax(0, 1fr) 6.4rem;
@@ -1875,7 +1872,7 @@
 /* Under the shade the HUD's own panes keep their frost and give up their bend,
    so a frame with a menu open bends what the menu does and no more (#2264). At
    1,440 by 900 that is 208,000 px² under the menu and 885,000 under its
-   Settings, where the HUD alone bends 443,000 to 523,000 as the contact log
+   Settings, where the HUD alone bends 407,000 to 492,000 as the contact log
    fills. */
 .game-root:has(> .esc-menu) .game-under .glass-lens {
   backdrop-filter: blur(0.6px) saturate(1.7) brightness(1.08) !important;
@@ -2048,14 +2045,14 @@
   );
   /* One cap: the room that actually exists between the top strip and what
      stands over the console — 74 panel units down to the panel's head, and
-     below its foot the console's 196, the capsules that stand 64 over that at
+     below its foot the console's 172, the capsules that stand 64 over that at
      the most (MENU's 64, the depth readout's 62 and a passing hint's 52), and 4
      of breath, all drawn by the HUD and all scaling with it.
      The border sits outside the max-height and spends 2 of the breath. The
      panel is content-box, so the glass's padding (`--dress-pad`, below) is
      taken out of the cap and the foot stays where the border alone puts it.
      `--panel-cap-units` is that sum, set by GameCanvas from uiScale.ts;
-     338px is today's value. A panel allowed past it would cover the selected
+     314px is today's value. A panel allowed past it would cover the selected
      hull's depth (#1668), the line that says why a press did nothing, or the
      console, rather than the water. There was a second cap, a
      38vh share of the screen like the logs' 30% and 18%, and it is gone because
@@ -2063,7 +2060,7 @@
      (§10.5). At 1440x900 it held the body to 313 px while Sorrowgate's rows and
      withheld list wanted 471 from 13:40, so the list sat under the foot (#1593). */
   max-height: calc(
-    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 338px) - 2 * var(--dress-pad, 0px)
+    100vh / var(--ui-scale, 1) - var(--panel-cap-units, 314px) - 2 * var(--dress-pad, 0px)
   );
   display: flex;
   flex-direction: column;
@@ -2556,7 +2553,7 @@ button.objectives-row .objectives-text {
      enough for that scale (#2222). So it leaves the log its least: the 112 is
      that rule's 100 and 12. A row past the cap scrolls into sight here, and one
      under the log could not. The 100 keeps the panel in a window too short for
-     both, under about 420 px. */
+     both, under about 390 px. */
   .objectives {
     width: 46vw;
     max-height: calc(

@@ -938,7 +938,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
   });
 
   it("breaks the Directorate's 400 m line round a word that stands on it", async () => {
-    for (const height of [650, 700, 768, 871]) {
+    for (const height of [626, 700, 768, 847]) {
       const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
       try {
         const chart = chartOf(world);
@@ -981,8 +981,8 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
     }
   });
 
-  it('writes a depth over that line, which stays whole, from 872 units of height up', async () => {
-    for (const height of [872, 950, 968, 1080, 1440]) {
+  it('writes a depth over that line, which stays whole, from 848 units of height up', async () => {
+    for (const height of [848, 926, 944, 1080, 1440]) {
       const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
       try {
         const chart = chartOf(world);

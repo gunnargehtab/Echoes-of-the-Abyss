@@ -77,7 +77,7 @@ readout as well as over MENU, so it covers neither the depth ladder nor its read
 (#2222). Its head stands under the orders panel's foot, so no objective is covered:
 the log is a text box and scrolls, so it gives up height first, down to a title, a speaker
 and one line, and at a raised scale the orders panel then ends above that. A window under
-about 420 px tall does not hold both, and there the log's head stands over the orders
+about 390 px tall does not hold both, and there the log's head stands over the orders
 panel's foot. The orders panel is the narrow one because it is
 the tall one: in the frames the glass was taken from, about 5,000 px of a 340 px orders
 panel lay in the centre of the water, and at 288 px its edge stops at x 384 of 1,920, a
@@ -112,8 +112,8 @@ no clause to drop, stands bare rather than on the capsule's band. Bare, a refusa
 prompt down to its last clause, still longer than its row wraps at a word onto rows above it,
 no word of it dropped: up to four rows in all, which stop under the orders panel's cap, each
 ending short of MENU and of any floating panel beside it (#2219). Where four rows cannot hold it, it
-stays one line and runs off the screen. On 1,280 px that takes the longest
-preview of a held Alt at 200%, `DIVE · BREAKS SILENCE · CRUSH`, and letting go of Alt wraps it. The owner took both
+stays one line and runs off the screen. On 1,280 px that takes one of the longest previews of a
+held Alt at 200%, such as `DIVE 72 SIG · FLOOR · PR EDGE`, and letting go of Alt wraps it. The owner took both
 capsules from the glass frames on 20 December 2026: "a refusal or a prompt", which is read
 here as every prompt a key armed in the asks ink, since the capsule is lit in that ink and
 the frames' own capsule held a prompt to fire (#2182). On 21 December 2026 the owner took the
@@ -125,9 +125,9 @@ capsule, a refusal's too, over the asks ink for a prompt and the label ink for a
 **The console is a deliberate break with this section's old 22% chrome budget, and the
 argument is written down rather than assumed.** The budget was set against a HUD of
 floating panels and an 80 px command bar, where everything not on screen was one tab away.
-The console spends more — 18% of a 1080p frame for itself, and about 37% once the
+The console spends more — 16% of a 1080p frame for itself, and about 37% once the
 strip, the logs, the orders panel and the ribbon were counted in the frames the glass was
-taken from (#2182), whose console was 50 px taller — and buys permanence with
+taken from (#2182), whose console was 74 px taller — and buys permanence with
 it: nothing sits behind a tab, so production is a fact the screen carries rather than
 something a commander goes looking for, and a command cell never moves, which is the one
 thing muscle memory can hold. The three directions this was chosen from, and what each of
@@ -188,14 +188,15 @@ objectives themselves never do. Four rules bind every fold:
 A log's fold is remembered on the device, as a convenience to whoever sits at it, because
 nothing in a log is a rule. The orders fold is not remembered, for the reason §10.5 gives.
 
-**A console row is a pointer target.** §11's 44 px floor is what sets the console's height
-rather than taste: a command cell is four columns wide and three rows deep so that a cell
-clears the floor at any width the console itself fits on, and a production row is 44 px for
-the same reason. That is why the command card is a grid rather than the row it replaced —
-a row gave each button as much width as its label wanted and 40 px of height, so a long
-roster ran off a narrow screen and the fix was to truncate the labels. So a block is 188 px tall,
-its glass's rim band, its title and three rows of cells, none of their words on the band
-(§12.5, rule 3), and the console is 196 px, a block and the 8 px under it.
+**A console row is a pointer target.** Its rows are what set the console's height rather than
+taste. The command card is a grid, four columns wide and three rows deep, so that a cell is one
+size at any width the console itself fits on, and the production rows and the fleet's chips
+stand three deep beside it. The row the grid replaced gave each button as much width as its
+label wanted, so a long roster ran off a narrow screen and the fix was to truncate the labels.
+A row is 36 px tall. It was 44, §11's floor for a target, until 25 December 2026, when the owner
+took smaller targets for a console 24 px lower (#2365); §11 says what that costs and what gives
+it back. So a block is 164 px tall, its glass's rim band, its title and three rows, none of
+their words on the band (§12.5, rule 3), and the console is 172 px, a block and the 8 px under it.
 
 **The tabs have no row of their own.** Until December 2026 they had: a row of 44 px capsules
 over the blocks, the tabs at one end and MENU at the other, which made the console 246 px.
@@ -204,13 +205,13 @@ click: no hull could be picked there, no selection box begun and no armed order 
 owner asked for a lower console, so that more of the screen is the game's.
 The tabs now stand in the command card, where the other blocks have their title, over the
 page they turn. MENU stands on the water over the console's far end, as the depth readout
-does over the near one, and the water between them is the player's again. Every control keeps
-§11's floor (§12.5, "The tabs and MENU"). What went is the card's own title and the line
+does over the near one, and the water between them is the player's again. A tab and MENU both
+keep §11's 44 px (§12.5, "The tabs and MENU"). What went is the card's own title and the line
 beside it: the lit tab names the page, and the selection card names what the orders go to.
 
-Two ways to take more were weighed and refused. Rows under 44 px break that floor. Two rows
-of cells in place of three make a command card 559 px wide, which costs a 1,440 px window its
-fleet block, and leave the fleet and production cards a row short.
+One more way to a lower console was weighed and refused: two rows of cells in place of three.
+They make a command card 559 px wide, which costs a 1,440 px window its fleet block, and leave
+the fleet and production cards a row short.
 
 ---
 
@@ -486,7 +487,7 @@ Not a map with markers on it. A scope.
 
 - **Sweep** — a slow rotating sweep line, one revolution per 4 s, purely cosmetic and clearly out of phase with the 5 Hz detection tick so no player ever believes the sweep is what finds things. The line is inked at 42% and trails a wedge of phosphor 12° wide at 9%, as the committed scope mockup draws it (`docs/concept-art/hud-mockups/chrome.mjs`), and it sits with the rings under everything the player earned, so it never tints a hull or a return it passes. Line, wedge and rings all stop at the scope's edge: they are centred on the Bastion, which is rarely mid-map, and an instrument that draws past its own glass reads as a broken one (#1086).
 - **Range rings** — concentric, labelled at 900 m and 2,400 m, the ping's two radii. The two numbers that matter are permanently drawn. The 900 m ring is the interface cyan at 30%; the 2,400 m ring is threat-red at 32%, because every enemy listener inside it resolves the pinger ([style-neon-noir.md](style-neon-noir.md) gives neon-red the ping's reveal radius). Each number is text-dim at 7.5 px beside its ring's top, as the committed mockup sets them. A ring the frame cuts keeps its number inside the frame, beside where the ring comes in (#1096).
-- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 170 units across, the block's width, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The disc's rim band is 4 units wider than its navy's and bends 1.2 times as hard, as the frames draw it, which the owner took on 21 December 2026 over each navy's own (#2182). The plate VI card keeps the square block and its title.
+- **The glass is round; the map is not.** Under the glass (§12.5) the scope's block is a disc of its own, 164 units across, as tall as the blocks beside it, with no title, and the map's square is inscribed in the disc's field, about 29 % smaller than a square that fills it. The square is the whole map still: a disc cut to it would drop the map's corners, and §2 makes this the only view of the whole map. Sweep, rings, returns and the camera box stop at the square as they stopped at the block, the exposure wedge keeps to its edge, and a press anywhere on it is a press on the map; the field between the square and the rim is glass and nothing else. The owner took this on 20 December 2026 over the glass frames' bearing scope, which shows 2,800 m round its centre and not the map (#2182). The disc's rim band is 4 units wider than its navy's and bends 1.2 times as hard, as the frames draw it, which the owner took on 21 December 2026 over each navy's own (#2182). The plate VI card keeps the square block and its title.
 - **Terrain** — biome wash only, at the desaturated fills in `palette.ts`. No structures, no roads, no detail that competes with returns.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.
@@ -829,11 +830,10 @@ The upright EYE readout includes world up, INVERTED and VERTICAL feedback. Contr
 sets flight speed over 50–800 rendered m/s, initially 200; rotation is 60 degrees/s.
 Motion buttons step for a quarter-second, so navigation also has a mouse-only route.
 Home and Escape remain reserved. No camera movement emits a fleet order. The panel
-stands beside the console's command block, on the hint line above it and on the block's
+stands over the console's command block, clear of the hint line and of MENU, on the block's
 left edge, read off the console's own layout, and grows upward in flight and in NAV
 ([free-water-slice.md](free-water-slice.md) §9). The crater fixture's decorative-life
-disclosure is one line in the bottom-right corner on the same row, where the study, which
-runs no mission log, has the corner free.
+disclosure is one line in the bottom-right corner, on the hint line's row and under MENU.
 
 The opt-in MOVE 3D preview lives beside the depth ribbon, not in another crowded
 SQUAD cell. It pins plan position, edits a numeric depth, then confirms one fixed-depth
@@ -1571,24 +1571,25 @@ Audio carries primary information, so accessibility here is a correctness requir
   **The MOVE 3D preview does not.** It is a form under a height cap that scrolls, so its rows
   need not all be on screen, which is the logs' case: it magnifies whole from its bottom-left
   corner, type, controls and box, and its height cap keeps its top 215 units down at every
-  scale. That has a cost: at 200% on a 1,360 px window the box shows about 270 of its 477 units
+  scale. That has a cost: at 200% on a 1,376 px window the box shows about 300 of its 477 units
   of rows, so CONFIRM is a scroll away, and Enter confirms a pinned destination without it
   (#1969).
-  **And the scale the HUD draws at is held to what the window can carry.** The strip above
-  the water, the console below it and the capsules that stand over the console all match, MENU
-  and the depth readout, take 338 units of height with their breath. It was 292 before the
-  glass, and at 200% on a 1366 × 768 screen that left 92 for the water, where no legible type
-  fits the orders panel. So the chrome takes at most half the window's height: the HUD draws
-  the setting where that holds and the largest scale that keeps it where it does not. 200%
-  needs a window 1,352 px tall, so a 1080 px one draws at most 160%, a 900 px one 133% and a
-  768 px one 114%. The capsules are counted though they are drawn over the water, because the
-  floating panels stand clear of them: left out, the console that lost the tabs' row (§2) let
-  the scale grow until the two logs met. The setting is kept rather than rewritten, a taller
-  window draws what was asked for, and the settings screen shows both — `200% → 114%`. One held factor moves the
+  **And the scale the HUD draws at is held to what the window can carry.** The strip and the
+  console grow with the scale while the window does not: at 200% on a 1366 × 768 screen they
+  once left 92 units for the water, where no legible type fits the orders panel. So a window
+  keeps at least 688 units of height at the largest scale it draws. The HUD draws the setting
+  where that holds and the largest scale that keeps it where it does not: 200% needs a window
+  1,376 px tall, so a 1080 px one draws at most 157%, a 900 px one 131% and a 768 px one 112%.
+  The 688 is what the esc menu's Settings needs to fit a 16:10 window (§12.5, "A menu fits its
+  window"). It also keeps the chrome, 314 units from the strip's top to the foot of what stands
+  over the console, under half of any window. A lower console is no reason to raise it: the
+  height §2 gave back is the water's at every scale. The setting is kept rather than rewritten,
+  a taller window draws what was asked for, and the settings screen shows both — `200% → 112%`.
+  One held factor moves the
   Pixi HUD, the pointer hits and every DOM panel together; holding the console alone was
   refused, because the panels are anchored to it and would no longer line up (#1634).
 - **Full rebinding**, including a one-handed layout, and no timing-critical chords. The left + right camera drag (§9) is a chord of buttons rather than of keys, and not a timing-critical one: either button may land first, at any interval. `Shift` + wheel moves the same focus with one button, for a player who cannot hold two.
-- **A 44 px target floor.** The console's controls — a command cell, a tab, a production row, a fleet chip — are at least 44 px on the short side at 100% UI scale, because a target sized to its label is one a player with an unsteady hand misses, and §2's console is laid out from it. A strip cell's control spans the strip's 66 px and clears it, and a tab's takes the 6 px over its card with the card's head (§12.5). The mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least (§13).
+- **A 44 px target floor, and 36 px for a console row.** A control is at least 44 px on the short side at 100% UI scale, because a target sized to its label is one a player with an unsteady hand misses. A strip cell's spans the strip's 66 px, a tab's takes the 6 px over its card with the card's head (§12.5), and MENU's is its capsule. A console row is the exception, by the owner's call of 25 December 2026 (#2365): a command cell, a production row and a fleet chip are 36 px tall, for a console 24 px lower (§2). Each is 44 px or more across, and clears the 24 px that WCAG 2.2 asks of any target (success criterion 2.5.8). What it costs is a hand that needs the 44, and the UI scale gives it back: at 125% a row is 45 px, in a window 860 px tall or more. A 768 px window is held to 112%, which draws a row at 40. The mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least (§13).
 - **Motion and flash limits** — a reduced-motion mode replaces the sonar sweep, screen-edge exposure flash and meter pulse with static equivalents that carry the same information.
 - **The acoustic veil is a slider, 0–100%.** §4.5 drains contrast over the ground, and a contrast-reduced overlay owes a control the same way the colour-vision palettes do. It is the one setting here that can reach *off* without argument: the veil hides no information, so a player at 0% and a player at 100% are looking at the same facts.
 - **Water density is a slider, 0–100%.** The water is a medium now ([art-direction.md](art-direction.md), "Reading the Water"), and distance fading into it is a contrast reduction, so it owes a control on the same terms the veil does. It reaches *off* without argument for a stronger reason than the veil's: the only things distance hides are the player's own hulls and the ground they stand on, so turning it down can only ever show more. What does not move with it is the depth ramp — water at 2,000 m is the same colour at every setting, because depth-is-luminance is a reading rather than an effect.
@@ -1683,7 +1684,7 @@ would be a different interface rather than a different tint:
 
 - **Layout** (§2). Every panel, block, cell and readout stands where the Console puts it,
   at the size the Console gives it. A command cell never moves, which is the one thing
-  muscle memory can hold, and §11's 44 px floor is measured on that shared geometry.
+  muscle memory can hold, and §11's floors are measured on that shared geometry.
 - **Every value, stop and word.** `SIG 042 / 100` and its stops at 30 and 65 (§3), the
   band depths on the ladder (§8), the tier scale and its shapes (§4, §11), the binding
   defaults (§9), every label and every refusal.
@@ -1996,13 +1997,13 @@ draw 260 and the client's block was 230. The frames' five group keys need 260 at
 12-unit margins. At 258 they are still 44 units wide, §11's floor, inside 11-unit margins,
 and the block still stands on a 1,440 px window, which 260 would cost it by 2 units (§2's
 order). The census stands in the title row, with no rule under it, as the frames draw none.
-Then come three rows 44 units tall and 4 apart, each the card's width inside its margins:
+Then come three rows 36 units tall and 4 apart, each the card's width inside its margins:
 
 | Part | What stands |
 | --- | --- |
 | Census | `3 HULLS · 2 STRUCTURES` at the title's right, in the body face at 12 px in the label ink, spaced. It counts the player's own hulls and structures and nothing else. Two digits of each fit beside the title in every navy's face, and the 40 berths hold a fleet to two ([economy.md](economy.md) §10) |
 | Hulls in hand | two chips side by side, 6 apart. Each holds a hull's icon 16 units square in the label ink, then its short class as the production rows print it, `CRV`, in the body face at 13 px, weight 600, spaced, in the text ink. Under the class is a bar 6 units tall with round ends: friendly up to the hull's share, in threat ink while the hull is under half, where the frames use the red of a high SIG: a SIG band's ink reads a SIG. While the hull runs silent, an `S` stands at the chip's right, in the data face at 12 px in the tells ink, in a capsule of its own. A press selects that hull alone |
-| Groups | five keys, `1` to `5`, 44 units square and 4 apart: the digit in the data face at 18 px, and under it the count, `×2`, in the data face at 12 px in the label ink. A key holding a group is live, with its digit in the text ink. The count is the group's living members, a hull in a hold among them. A press recalls the group as its digit does, and a second in quick succession centres on it (§9). A key with nobody left in its group is an empty one, a dim well, its digit in the label ink and `–` under it, and a press says in the hint line how to fill it |
+| Groups | five keys, `1` to `5`, 44 units by 36 and 4 apart: the digit in the data face at 16 px, and under it the count, `×2`, in the data face at 12 px in the label ink. A key holding a group is live, with its digit in the text ink. The count is the group's living members, a hull in a hold among them. A press recalls the group as its digit does, and a second in quick succession centres on it (§9). A key with nobody left in its group is an empty one, a dim well, its digit in the label ink and `–` under it, and a press says in the hint line how to fill it |
 | Idle | one row across the card. While an own hull waits on the player, it is a control lit in the asks ink, `IDLE — 1 WAITING`, its words 10 px soft in that ink as the strip's alert is, and a press selects the next waiting hull and centres on it, round them all in turn. With none waiting it is a dim well reading `IDLE — NONE` in the label ink |
 
 The frames draw two Corvettes in hand and one waiting hull. The rest is read here:
@@ -2013,6 +2014,7 @@ The frames draw two Corvettes in hand and one waiting hull. The rest is read her
 | More than two hulls in hand | the first chip is the lead, the first selected, which the selection card reads. The second stands for the rest: `+4`, its bar their summed hull, its `S` while every one of them runs silent. That chip is a well, not a control |
 | No hull in hand | one dim well across the row, `NO HULL SELECTED` in the label ink |
 | What waits | a Harvester the server reports idle, mined out or without a yard: §5's idle notice. Its mark breathes on the scope and its row stands in the log, and this row is the press that goes to it |
+| The frames' rows, 44 units tall, and their 18 px digits | 36 and 16, as every console row is lower than the frames draw it (§11) |
 | The frames' `I` key | not bound: the row is pressed. The owner took this on 21 December 2026. Its hover line says what the press does |
 | Before the first snapshot | the census and the idle row's words are held back, as §2 holds every figure a snapshot carries |
 
@@ -2024,7 +2026,7 @@ as the frames draw it, wherever every block of the console stands beside it, whi
 is a window of 1,544 px, and 380 under that, where 484 would cost the fleet block. It never
 stands between the two, so a key has two forms and not a range of them. Its head is the tabs
 ("The tabs and MENU", below), where every other block has its title. Under the rule are twelve
-cells, four across and three down, 44 units tall, 5 apart across and 2 down, 12 in from the
+cells, four across and three down, 36 units tall, 5 apart across and 2 down, 12 in from the
 block's sides and 38 from its top in every navy, so a cell stands in one place in all four. A
 cell with no order in it is a faint well.
 
@@ -2073,6 +2075,7 @@ The frames leave these open, or part from the game:
 | Case | Reading |
 | --- | --- |
 | The frames' `COMMANDS`, and `SQUAD · 2 CORVETTE` at its right | gone since the tabs stand there (§2). The lit tab names the page, and the selection card beside it what the orders go to. In a window under 926 units, which drops that card, the hint line counts the hulls in hand |
+| The frames' keys, 44 units tall | 36 (§11): the name and its line stand closer, in the frames' sizes |
 | The frames' `25` under `DECOY` | not a price: a decoy costs no nodules, only the wait for the next one. The line says how loud the decoy is and for how long |
 | `MINE` and `CHARGE` greyed in silence | live, with the warning, as the owner took it on 20 December 2026 (§7) |
 | `RISE`, `DIVE`, `SCREEN`, `LAND` and `THR` | orders the frames' two Corvettes do not show, each with a line in the frames' words |
@@ -2081,7 +2084,7 @@ The frames leave these open, or part from the game:
 
 **The production card** stands in the console's production block, which takes the width the
 other blocks leave, 240 units at the least (§2). A yard is one build line, so each yard has
-one row and there are three, on the command card's own grid: 44 units tall, 2 apart, the
+one row and there are three, on the command card's own grid: 36 units tall, 2 apart, the
 first 38 from the block's top. The card has three forms by its width, and says the same of a
 yard in each:
 
@@ -2095,7 +2098,7 @@ yard in each:
 | --- | --- |
 | Count | `2 YARDS RUNNING` at the title's right, in the body face at 12 px in the label ink, spaced, and `2 RUNNING` under 392 units. A yard runs while its line makes a hull or a refit. The count shows while the player holds any yard at all, `0 YARDS RUNNING` among them |
 | Yard | a well holding the yard's icon 16 units square in the label ink, its name in the body face at 13 px, weight 600, spaced, in the text ink, and what its line is doing after it at 12 px, the words in the label ink and the hull or the refit in the text ink |
-| Time | the seconds left at the row's right, in the data face at 18 px, `14s`, and past 99 of them `1:40`, stepped down to fit from ten minutes. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
+| Time | the seconds left at the row's right, in the data face at 16 px, `14s`, and past 99 of them `1:40`, stepped down to fit from ten minutes. It is divided by the Thermal Draw's satisfaction ([economy.md](economy.md) §2), and in threat ink while the draw is short, since the line is slower than it was bought |
 | Bar | 96 units by 6 under the name, with round ends, friendly up to what is done. 60 units under 392 |
 | Queue | what waits behind it, each class once as a capsule in the order it is made, `CORVETTE` or `CORVETTE ×2`. The classes stand whole while all of them fit, and otherwise as codes; the hulls past the row's room are counted, `+2` |
 
@@ -2128,6 +2131,7 @@ The frames leave these open, or part from the game:
 | Case | Reading |
 | --- | --- |
 | More yards than rows | the third row stands for the rest, `+2 YARDS`, and says how many run, how many are idle and how many are still under construction, with the soonest time. A press selects them in turn. The client's block left the fourth yard out and said nothing |
+| The frames' rows, 44 units tall, and their 18 px time | 36 and 16 (§11): in a lower row a time at 18 px would stand on the queue's capsules |
 | The frames' `no refinery` under `CRYSTAL` | not so here: crystal comes home to any depot, a Bastion among them. The line says what is banked |
 | The frames' `the vent shelf` under `RALLY` | a point in the water has no name to give, so the line says how far and which way |
 | The frames' `MINE ×2` in a queue | no yard makes a mine. The capsule's form is kept for hulls of one class |
@@ -2197,17 +2201,17 @@ The frames leave these open, or part from the game:
 | A hull far from its order | a hairline runs from ring to ring in the friendly ink at 45 %, as one ran from bar to bar before the glass |
 | The figure over a name | it moves up or down, the shorter way, until it is 13 clear of every name |
 | The figure under a panel | it loses its arrow where the orders panel or another would cover its end: `1,200 m` ends clear of the panel at x 96 in all four data faces. It is 12 px for that, where the frames' is 12.5 |
-| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. In a duct under 20 units tall the hatch stops an eighth of its height short of the thermocline, not 2.5, and one under 6 draws the thermocline alone, with no hatch and no name (§8). A tube under 75 units tall, where two names could not keep 13, is not drawn, nor its readout: that takes a window under 333 px tall |
-| A depth ordered just above the Directorate's line | is written over that line, 8 clear of it, in a window 872 px tall or more: so its 400 m line (the legend, below) stays whole, and the order reads on its own side of it. At 1,080 px that is any order from 316 m to the line, and none of them reads more than 12 from its ring. In a shorter window `SHELF` stands too near the line for it (the owner's call, 23 December 2026, #2182) |
-| A word on that line, in a shorter window | the line breaks round a name or a depth ordered whose middle is within 8 units of it, 4 clear each side. A depth ordered with its arrow takes the line to its end, so while one stands there only the line's start is left, at the tube: the bound still marks 400 m, and the legend's words still say what it costs. In a window of 768 px that is any order from 185 to 365 m. The line breaks and the figure stays: an order at 250 m there reads 16 units from its ring, and moved off the line it would read 28, under the line it is above |
+| A short window | the names keep 13 from each other: `LID` moves up from `SHELF`, and `DUCT` down from `MID` towards its line. In a duct under 20 units tall the hatch stops an eighth of its height short of the thermocline, not 2.5, and one under 6 draws the thermocline alone, with no hatch and no name (§8). A tube under 75 units tall, where two names could not keep 13, is not drawn, nor its readout: that takes a window under 315 px tall |
+| A depth ordered just above the Directorate's line | is written over that line, 8 clear of it, in a window 848 px tall or more: so its 400 m line (the legend, below) stays whole, and the order reads on its own side of it. At 1,080 px that is any order from 319 m to the line, and none of them reads more than 12 from its ring. In a shorter window `SHELF` stands too near the line for it (the owner's call, 23 December 2026, #2182) |
+| A word on that line, in a shorter window | the line breaks round a name or a depth ordered whose middle is within 8 units of it, 4 clear each side. A depth ordered with its arrow takes the line to its end, so while one stands there only the line's start is left, at the tube: the bound still marks 400 m, and the legend's words still say what it costs. In a window of 768 px that is any order from 195 to 370 m. The line breaks and the figure stays: an order at 260 m there reads 15 units from its ring, and moved off the line it would read 28, under the line it is above |
 | The focus tick and the `Alt` preview (§8) | as they were: the tick a chevron in the text ink, its point just clear of a hull's ring, and the preview a bar across the tube in its own ink. The frames draw neither |
 
 **The orders panel stands from x 96**, where the frames have it, since the names at 12 px take
 the room it stood in at 67. It is 288 units wide from rim to rim, so its edge stays at x 384,
 clear of the centre of the water (§2). Its rows are 266 to 270 units wide by navy, where
 they were 288 while the band stood outside that width, so some wrap to a line more. With
-every row a mission has shown at once and its withheld list open, 104 of 116 panels keep their
-full type at 1,920 × 1,080, where 106 would at the old width; at 1,366 × 768, 35 do and 44
+every row a mission has shown at once and its withheld list open, 108 of 116 panels keep their
+full type at 1,920 × 1,080, as many as would at the old width; at 1,366 × 768, 46 do and 56
 would (§11, `docs/screenshots/issue-2182/orders-fit.mjs`). They were 103 and 16 until the
 console came down (§2). The owner kept it there on 23 December 2026,
 over rows as wide as before, which end the panel at x 402 to 406 (#2182).
@@ -2229,7 +2233,7 @@ The frames leave these open, or part from the game:
 | A wider readout | the short dash and the words keep 10 clear of the capsule, so they move out as `· DUCT`, `· UNDER` or an `Alt` preview (§8) widens it |
 | A refusal or an armed key's prompt | the short dash and the words go where the hint's capsule (§2) would come within 8 units of them, or where a bare hint wraps onto the rows they stand on, and come back when it goes: the capsule answers a press and is brief, and the words never change |
 | What else stands over the water | they go too while MENU or a floating panel (§2) stands within 8 units of them, and where the window ends within 8 of them. MENU is the one that does, in a window under about 490 units. The mission log's foot stands over the readout and so over them, and they stand with the log up or without it |
-| The line | stays on the ladder through all of these. In a window under 872 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
+| The line | stays on the ladder through all of these. In a window under 848 px tall it gives way to a word that stands on it, and a depth ordered there leaves its start alone ("The depth ladder", above) |
 
 ### The menus' glass
 
@@ -2307,7 +2311,7 @@ reached it.
 200,000 px² is bent by a map of half its size each way, which draws the same bend. While the esc
 menu is up, the HUD's own panes, shaded behind it, keep their frost and give up theirs. So at
 1,440 × 900 a frame bends 208,000 px² under the menu and 885,000 under its Settings, where the
-HUD alone bends 443,000 to 523,000 as the contact log fills.
+HUD alone bends 407,000 to 492,000 as the contact log fills.
 
 ---
 
@@ -2328,7 +2332,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Silent-running dimming | Implemented |
 | Depth ribbon, PR badge, unrecoverable-hull hatching | Implemented (the focus tick, and a click's depth since #1132; hold `Alt` to preview the click's cost) |
 | Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, dashed, the duct hatched in the same ink, `DUCT` / `UNDER` in the readout |
-| Sonar-scope minimap | Implemented — terrain, tier-fidelity returns, Echo Marks under them, sweep, range rings. Under the glass the block is a round glass 170 units across with no title, and the map's square is inscribed in its field (§5, #2182); the plate VI card keeps the square block |
+| Sonar-scope minimap | Implemented — terrain, tier-fidelity returns, Echo Marks under them, sweep, range rings. Under the glass the block is a round glass 164 units across with no title, and the map's square is inscribed in its field (§5, #2182); the plate VI card keeps the square block |
 | Contact log | Implemented — DOM, live region, click-to-focus, every row including `MARK` (#214) |
 | Contact voices, per-tier | Implemented — pan authority by tier, biome voicing, faction timbre at Tier 3+. The **timbre is off by default** pending #731: the §8 families are built and do not yet sound like the materials §8 names, so a classified contact keeps the tier's thump and stops saying what it is. Everything the tiers carry besides identity — pan, range, freshness, the Tier-4 lock tone — is unchanged, and the class was never audio-only (§11's table) |
 | Self-noise bed, SIG band label, masking readout | Implemented — server-sent, never inferred |
@@ -2353,18 +2357,18 @@ What the current client implements against this spec, so nobody re-implements wh
 | Attention on the scope | Implemented (§5, #206, #209, #2233) — exposure wedge, under-fire pulse, idle marker, loss cross, each with its audio half and its reduced-motion equivalent |
 | Rank chevrons (§4) | Implemented (#1785) — `rankChevrons.ts`, on every own hull with a rank and on a Track contact that carries one, in the ink of the bar they sit beside |
 | Faction glyphs | Implemented (§12.5, #207) — one glyph per navy beside the mark's ink at Tier 3 and Tier 4, in the world view; the scope names no faction, so it owes none |
-| Navy dress (§12.5) | Implemented (#2182), and accepted by the owner on 23 December 2026 on the GTX 1070's frames — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's console, 246 px as the frames draw it and 196 since its tabs lost their row. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Each pane reads the water once, with no fringe of colour, so a match holds the display's 60 frames a second on the GTX 1070, where three reads held it to 20 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tabs and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererGlassEdges.test.ts` holds the last three ("the tabs and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
+| Navy dress (§12.5) | Implemented (#2182), and accepted by the owner on 23 December 2026 on the GTX 1070's frames — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's console, 246 px as the frames draw it and 172 since its tabs lost their row and its rows came down to 36 px. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Each pane reads the water once, with no fringe of colour, so a match holds the display's 60 frames a second on the GTX 1070, where three reads held it to 20 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tabs and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererGlassEdges.test.ts` holds the last three ("the tabs and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererGlassCards.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
 | Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, and #2234's `over a waking vent` and `caught in an eruption` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
-| The console (§2) | Implemented — the 80 px bar is a 196 px console of five blocks: scope, selection, fleet, a 4 × 3 command card, and production. It was 208 px until the glass (#2182) and 246 with it, until the tabs moved from a row of their own into the command card's head and MENU onto the water. Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
+| The console (§2) | Implemented — the 80 px bar is a 172 px console of five blocks: scope, selection, fleet, a 4 × 3 command card, and production. It was 208 px until the glass (#2182) and 246 with it, until the tabs moved from a row of their own into the command card's head and MENU onto the water, and the rows came down from 44 px to 36 (#2365). Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |
 | The strip's readouts, explained (§2, §7) | Implemented (#724) — each readout on the permanent strip carries a line in §7's register: the quantity, what it is measured against, and what moves it. DOM rather than Pixi, for §10 and §11's reason — canvas text reaches no screen reader — so the renderer reports where each readout ended up and one transparent control is laid over each, reached by hover, by Tab and by a click. The lines quote no figure of their own: the grants are `BERTHS`, the stops are `SIG_BANDS`, the deficit is the draw report's own satisfaction, and the spoken name is the string the strip drew. Reported only when the strip changes, so the surface costs the frame nothing. A readout in the strip's right half opens its line leftwards, and a line takes half the window at most, so none runs off it. Since the glass gave `TRACKED` a cell after the draw's, its line had been cut in every window up to 1,440 px (#2182). A control took its whole row band rather than the height of its glyphs, since §11's 44 px floor was not reachable inside a 52 px strip holding two rows. Since the glass's cells (§12.5, "What stands on the glass", #2182) a cell's control spans the strip's 66 px, with its word or without it, and the mix's word takes the line it stands on, as the map's name and the clock do while both stand, 32 px at the least. That row is about 250 px wider at 100% than the meter column it replaced, so every scale below comes earlier. The row was taken from frames drawn at 1,920 px, where it fits. A readout the strip has laid out off the canvas, or on top of another, is given no control at all — so the surface is silent about a number rather than wrong about it. Until #743 that happened well inside §11's range for a reason that was not the layout's: the rule dropping the map name and the clock measured the *second* row's right edge while the row that collided was the stockpile row, so the two readouts the strip permits to yield — an order authored in `EchoRenderer.drawHud` rather than here, §2 having a drop order for the console's blocks and none for this strip — were printed over the stockpile row rather than yielding. Since #743 the rule measures the row it governs: the last cell's own right edge, the last draw segment included. Re-swept in a live match on the Ventfront Divide, on the 1,440 px canvas the browser drive opens, where nine readouts are on the strip: all nine are explained from 75% to **135%**, the map name goes at **150%** and the clock goes at **200%**. One residual the refusal could not see, because it was not a readout, is closed since #757: the draw meter's segments are `Graphics` rather than a recorded number, nothing recorded them, and so `acceptStrip` could refuse nothing for them — at 200% they print through the contact count, which kept a control over glyphs reading `███ontacts`, in the committed frame's 200% pair, before and after alike. The bar is part of the `DRAW` readout's own box now, the way §3's meter is part of the SIG readout's and for the same reason — [economy.md](economy.md) §2 makes the draw a rate that is never banked and the bar is how it says so — so the existing comparison sees it. Two consequences, both the rule this surface already had rather than a new one: a hover anywhere on the bar answers for the rate it belongs to, and where the bar and another readout are laid over each other **both** are refused, so the sweep's earlier clause — every readout still on the strip keeping its control at every scale — no longer holds at the scales where the strip overruns itself. On the 1,920 px canned strip of `rendererStrip.test.ts`, where `DRAW 40/34` carries twelve segments, that was 140%. Since 23 December 2026 the strip gives the bar up before it reaches anything, as below. The same sweep before the change kept both readouts to 150% and then lost the explanations instead — six readouts at 175% and four at 200%, the rest drawn on top of one another. Which readouts are present at all is a fact about the fixture rather than about the product — `BIOMASS`, `CRYSTAL` and `TRACKED` each render only conditionally — so a fuller strip is wider than this one: the eleven-readout fixture's row overran a 1,920 px canvas at 200% until the strip had nine things to give up. What a strip that cannot fit its own row should give up was a design call about a permanent instrument, recorded with frames under `docs/screenshots/issue-724/` and `docs/screenshots/issue-743/`. The owner answered it in three calls, on 21 and 23 December 2026 (§12.5, "What stands on the glass", #2182): nine steps, from the room held for the mix's word to the meter's second line. Each is taken where the strip no longer fits without it, so how wide that is follows the cells. In Chromium, late in a match with 22 hulls, twelve of them loud, two stockpiles, the berths, a twelve-segment draw and the alert up (`docs/screenshots/issue-2182/strip.mjs`), the widest of the four navies takes them under 1,936, 1,925, 1,784, 1,697, 1,671, 1,545, 1,495, 1,360 and 1,240 units of HUD width. Under 925 its cells close on the count, and under 885 the alert's well reaches it. So at 100% a 1,440 px window and a 1,366 px one have given up seven things, a 1,280 px one eight and a 1,024 px one all nine, however loud the fleet is; in the middle game, with no alert, a 1,440 px one has given up four or five and keeps its clock. The second and third are the two a short word can delay: a fleet at SIG 40 keeps the name to 1,853 units and the labels to 1,712. On the canned 1,920 px strip of `rendererStrip.test.ts`, with every readout up, the nine go at 103%, 104%, 105%, 111%, 113%, 122%, 126%, 137% and 150% |
 | The plate VI card, in match | Superseded by the glass (§12.5, rule 5), and kept by a HUD with no seat, which no screen shows — one `plate()` draws glass, one bevel, one halo, the header rule and corner registration ticks, and the top strip, console, blocks, selection card and ribbon all go through it. Rule 5's diagonal texture is one layer over the strip and the console, off the playfield (#1559), rebuilt only when the viewport or the palette changes |
-| The fleet block (§2) | Implemented — the glass frames' fleet card (§12.5, "The fleet card", #2182), 258 units wide: the census in the title row, then two hull chips, the keys of groups 1 to 5 and the idle row, each 44 units tall. Each that acts is a control hit-tested with the command card's, so a press and a hover take one route. Until the card the chips were drawn and a press on them did nothing, since the console takes every press on its glass. The census counts own hulls and structures and nothing else. `rendererGlassCards.test.ts` ("the fleet card on the glass") holds it |
+| The fleet block (§2) | Implemented — the glass frames' fleet card (§12.5, "The fleet card", #2182), 258 units wide: the census in the title row, then two hull chips, the keys of groups 1 to 5 and the idle row, each 36 units tall. Each that acts is a control hit-tested with the command card's, so a press and a hover take one route. Until the card the chips were drawn and a press on them did nothing, since the console takes every press on its glass. The census counts own hulls and structures and nothing else. `rendererGlassCards.test.ts` ("the fleet card on the glass") holds it |
 | The command card (§2, §9) | Implemented — the glass frames' command card (§12.5, "The command card", #2182): 484 units wide where every block stands, from a 1,544 px window at 100%, and 380 under it, with its tabs in the title row. A key carries its name, its bound key's cap and one line: why it is greyed, what a press breaks or costs, the state it is in, or what it does. The narrow key has no cap and no line of the last kind, and the hint line says both at either width. The names stood centred in the data face until the card, with a second line only for a price, a reason or a warning, and the deselect was a bare `✕`. `rendererGlassCards.test.ts` ("the command card on the glass") holds it |
-| The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 44 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and past three yards the last row counts the third and the rest. The block read a yard still under construction as idle, a refit as idle or as the hull waiting behind it, and left every yard past the third out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
+| The production card (§2) | Implemented — the glass frames' production card (§12.5, "The production card", #2182): three rows of 36 units, one a yard and each a control that selects it, in codes under 392 units, in words from there, and from 580 with what production runs on in a column beside them. A yard fitting a refit or still under construction says so, and past three yards the last row counts the third and the rest. The block read a yard still under construction as idle, a refit as idle or as the hull waiting behind it, and left every yard past the third out. A line's time is divided by the Thermal Draw's satisfaction, so a starved line's slip is visible rather than silent |
 | The acoustic veil | Implemented (§4.5, #472) — a min-audible-SIG field over the player's own hulls and structures, shading the seabed, its props and its embers per vertex or instance on the mesh that was already there, so the effect spends no draw call and no triangle. World view only; the scope keeps §5's promise. A slider in Settings (§14) |
 | The scatter envelope on a contact reported from crystal (§4) | Not implemented — the rule it draws shipped server-side with #438 (two ears at 30° tell the truth); the wedge and its collapse are the client's half and are owed |
 | Priced buttons, and the reason a greyed one gives | Implemented (#351) — a button carries its whole price from the sum the server charges, under its code (`SUB` over `260+80c`), greys when any account falls short, and a press on it says which — *Abyssal Submersible: 80 crystal short* — on the hint bar, the way a locked key does (§7). A key a mission's rule greys also says `withheld` on its own line, in its label's ink, in place of a price or a charge's depth (#2182). No key greys for silent running: under it the server pings, fires, dives, lays a mine or drops a charge and ends the silence, so `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live with `silent running` on their line in the asks ink, for the hulls the press sends, and the hint over each says the press breaks the silence (§7, #2182). Biomass is the third column ([economy.md](economy.md) §8), and it is spent like the other two now — seven hulls carry a `biomassCost` and `Match.produce` refuses a hull short in Biomass alone exactly as it refuses one short in Nodules |
