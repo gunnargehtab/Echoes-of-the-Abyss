@@ -2,8 +2,9 @@
 
 At High the wall under a map's edge draws nearly black
 ([#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374)). Its colour is written as the display
-should show it. High draws it as light, and the grade and the tone curve then darken it. There are two fixes, and
-the pick is on Look Calls. Nothing is built.
+should show it. High draws it as light, and the grade and the tone curve then darken it. There were two fixes to
+pick from, on Look Calls. The owner took the second, open water, on 26 December 2026, and
+[it is built](built/README.md).
 
 ![The wall as it is, as Low draws it and as open water: from a low camera outside the Ventfront Divide, at its foot twice as bright, and close over the west and the south edge](options.jpg)
 
@@ -26,10 +27,11 @@ Read down the low camera's frame at its left, in patches of twelve rows ([sheet.
 
 Low does not change in either.
 
-[mockup.patch](mockup.patch) draws both, behind `?wall=low` and `?wall=water`, and [wall.mjs](wall.mjs) films them:
+[mockup.patch](mockup.patch) draws both, behind `?wall=low` and `?wall=water`, on `c26359113`, and
+[wall.mjs](wall.mjs) films them:
 
 ```bash
-git apply docs/screenshots/issue-2374/mockup.patch     # on a branch that is never pushed
+git apply docs/screenshots/issue-2374/mockup.patch     # on c26359113, on a branch that is never pushed
 npm run dev
 node docs/screenshots/issue-2374/wall.mjs <today|low|water> <frames>
 QUALITY=low node docs/screenshots/issue-2374/wall.mjs today <frames>
