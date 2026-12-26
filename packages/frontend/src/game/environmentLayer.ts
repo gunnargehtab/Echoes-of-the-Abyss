@@ -29,6 +29,15 @@
  */
 const SWAY_HOLD_S = 1.7;
 
+/**
+ * TUNABLE — a kelp bed lying open (#2366). A cutter, a blast or a bare crop
+ * stops a bed gripping (docs/hazards.md §4), and its kelp lies down for as
+ * long as it does: to `LAID` of its height, over `FALL_S`, and back up over
+ * `RISE_S`. The phase is all the wire says of a bed, so a bed half cut and a
+ * whole one stand alike, and no player learns the crop from the plants.
+ */
+const BED_OPEN = { LAID: 0.14, FALL_S: 1.6, RISE_S: 4 } as const;
+
 import {
   Color,
   Group,
@@ -38,12 +47,14 @@ import {
   Quaternion,
   Vector3,
 } from 'three';
-import type { PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
+import { HazardPhase } from '@echoes/shared';
+import type { HazardState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import {
   ENVIRONMENT_PROPS,
   placeAll,
   propSpec,
+  type KelpBed,
   type LandmarkStand,
   type PropPlacement,
   type PropSpec,
@@ -61,6 +72,7 @@ import {
   freeWaterPlacements,
   type DecorationPose,
 } from './freeWaterDecoration.ts';
+import { LIFE_SEEN_M, mapLife } from './mapLife.ts';
 import type { WorldLightSite } from './worldLights.ts';
 import { StippleCloud, type StippleFrame } from './faunaStipple.ts';
 import { FURNITURE_DOT_GAIN } from './ladder.ts';
@@ -90,7 +102,7 @@ import type { MaskLandmarkPart } from './archMask.ts';
 import { setDistanceGradeOn } from './distanceGrade.ts';
 import { VentPlume, plumeSites, type PlumeSite } from './ventPlume.ts';
 import { copyStaged, LIFE_GLOW_KIND, LifeGlow } from './lifeGlow.ts';
-import { jellyPulse, jellyWaveGain, tintJellyMembrane, writeJellyLights } from './jellyLight.ts';
+import { JellyLights, jellyPulse, jellyWaveGain, tintJellyMembrane } from './jellyLight.ts';
 import { resetLanternSpill, spillLantern } from './lanternSpill.ts';
 import { writeCombLights } from './combLight.ts';
 import {
@@ -110,6 +122,9 @@ const TMP_QUAT = new Quaternion();
 const TMP_POS = new Vector3();
 const TMP_FACE = new Vector3();
 const TMP_SCALE = new Vector3();
+const LAY_X = new Vector3();
+const LAY_Y = new Vector3();
+const LAY_Z = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const TMP_COLOR = new Color();
 
@@ -134,6 +149,31 @@ export interface StudySwitches {
 /** How many lamps a state carries: the intact state's four, the ruined state's none. */
 function lampCount(state: LandmarkStateTemplate): number {
   return lampCentres(state).length;
+}
+
+/**
+ * Turn `TMP_QUAT` and lower `TMP_POS` so a plan lies along the ground: to the
+ * slope between its ends and its sides, and down by the most that would leave
+ * air under any of them or its middle (#2371).
+ */
+function layDown(
+  { xM, yM, yawRad, scale }: PropPlacement,
+  [longM, acrossM]: readonly [number, number],
+  groundY: (xM: number, yM: number) => number
+): void {
+  const [cos, sin] = [Math.cos(yawRad), Math.sin(yawRad)];
+  const [a, b] = [(longM * scale) / 2, (acrossM * scale) / 2];
+  const east = groundY(xM + a * cos, yM - a * sin);
+  const west = groundY(xM - a * cos, yM + a * sin);
+  const south = groundY(xM + b * sin, yM + b * cos);
+  const north = groundY(xM - b * sin, yM - b * cos);
+  const [rise, lean] = [(east - west) / (2 * a), (south - north) / (2 * b)];
+  LAY_X.set(cos, rise, -sin).normalize();
+  LAY_Z.set(sin, lean, cos);
+  LAY_Y.crossVectors(LAY_Z, LAY_X).normalize();
+  LAY_Z.crossVectors(LAY_X, LAY_Y);
+  TMP_QUAT.setFromRotationMatrix(TMP_MATRIX.makeBasis(LAY_X, LAY_Y, LAY_Z));
+  TMP_POS.y = Math.min(groundY(xM, yM), (east + west) / 2, (south + north) / 2);
 }
 
 /** A model-space plan offset turned by a landmark's yaw, as the instance matrix turns it. */
@@ -192,6 +232,14 @@ export class EnvironmentLayer {
    * every other change to what stands on the ground.
    */
   private worldPass = false;
+  /**
+   * Whether this map's places hold the decorative animals (mapLife.ts, #2367):
+   * a skirmish map's, where the view draws a world pass. A mission's water
+   * holds what its author put in it and nothing more.
+   */
+  private life = false;
+  /** Where the view's eye stood on the last tick, for what is too far to draw. */
+  private readonly eye = new Vector3();
 
   /** Added to the scene once by the view; rebuilt in place. */
   readonly group = new Group();
@@ -214,11 +262,11 @@ export class EnvironmentLayer {
    * The points of light the crater's jellies carry at High, in their own
    * token: the glow round each bell, its seats and its strands' beads
    * (jellyLight.ts, #1837). One more draw in the world pass, in the group
-   * while the view draws one. A point's level is its own, so the cloud's is 1.
-   * The far bloom's lanterns are jellies of the same file, so their points
-   * are this cloud's too and the river over the bowl adds no draw (#1859).
+   * while the view draws one, and placed there by its bells' own matrices. The
+   * far bloom's lanterns are jellies of the same file, so their points are
+   * this cloud's too and the river over the bowl adds no draw (#1859).
    */
-  readonly lantern = new LifeGlow(JELLY_LANTERN, 1, 'jelly_lantern');
+  readonly lantern = new JellyLights();
   /**
    * The points of light the crater's comb jellies carry at High, in their
    * own token: the glow round each body and the beads of its eight comb rows
@@ -237,9 +285,7 @@ export class EnvironmentLayer {
    * and level beside it, five floats a light, for `glow` to copy.
    */
   private glintAt = new Float32Array(0);
-  /** The same of each jelly's points, for `lantern`. */
-  private lanternAt = new Float32Array(0);
-  /** And of each comb jelly's, for `comb`. */
+  /** The same of each comb jelly's points, for `comb`. */
   private combAt = new Float32Array(0);
 
   /** Guards late template loads: a load that finishes after another rebuild
@@ -318,6 +364,17 @@ export class EnvironmentLayer {
    * on their own message after the ground and outlive its rebuilds.
    */
   private fields: readonly ResourceNodeInfo[] = [];
+  /** The room's kelp beds (environment.ts `scatterBeds`), held as the fields are. */
+  private beds: readonly KelpBed[] = [];
+  /** Whether its open kelp is a garden's, and stands in lines (environment.ts `GARDEN`). */
+  private garden = false;
+  /** Which of them lie open, and how much of its height each one's kelp stands at now. */
+  private bedOpens: boolean[] = [];
+  private bedHeights: number[] = [];
+  /** The meshes standing in this build that hold a bed's plants, to pose again as one falls. */
+  private bedded: { meshes: InstancedMesh[]; list: PropPlacement[]; sinkM: number }[] = [];
+  private bedGround: ((xM: number, yM: number) => number) | null = null;
+  private bedTickMs: number | null = null;
   /**
    * The acoustic veil's ground shade (acousticVeil.ts, docs/ui-ux.md §4.5),
    * the view's display-space multiplier at a point, carried on each instance's
@@ -345,15 +402,31 @@ export class EnvironmentLayer {
     const placements =
       this.look === 'free-water'
         ? freeWaterPlacements(terrain, true, this.worldPass)
-        : placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks).placements;
+        : this.dressing(terrain).placements;
     const sites: WorldLightSite[] = [];
     for (const placement of placements) {
       if (placement.disabled === true || placement.motion !== undefined) continue;
+      if (placement.glow === 0) continue;
       const family = propSpec(placement.slug)?.worldLight ?? 'none';
       if (family === 'none') continue;
-      sites.push({ family, xM: placement.xM, yM: placement.yM, scale: placement.scale });
+      sites.push({
+        family,
+        xM: placement.xM,
+        yM: placement.yM,
+        scale: placement.scale * (placement.glow ?? 1),
+        ...(placement.bed === undefined ? {} : { bed: placement.bed }),
+      });
     }
     return sites;
+  }
+
+  /** Everything the default rebuild stands on a map: the pure rule, given what this layer holds. */
+  private dressing(terrain: TerrainPayload): ReturnType<typeof placeAll> {
+    return placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
+      beds: this.beds,
+      garden: this.garden,
+      high: this.worldPass,
+    });
   }
 
   /**
@@ -379,7 +452,7 @@ export class EnvironmentLayer {
     // them (environment.ts `placeAll`), or none.
     const standsFields = placements === undefined;
     if (placements === undefined) {
-      const all = placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks);
+      const all = this.dressing(terrain);
       placements = all.placements;
       stands = all.landmarks;
     }
@@ -452,6 +525,7 @@ export class EnvironmentLayer {
     if (sifts.length > 0) this.group.add(this.sift.points);
 
     if (placements.length === 0) return;
+    this.bedGround = groundY;
     // Where each standing slug tops out, per unit scale: the chimneys' mouths.
     const topM = new Map<string, number>();
 
@@ -489,22 +563,18 @@ export class EnvironmentLayer {
       const meshes = template.parts.map((part) => {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
-        list.forEach((placement, i) => {
-          TMP_POS.set(
-            placement.xM,
-            groundY(placement.xM, placement.yM) - sinkM * placement.scale,
-            placement.yM
-          );
-          TMP_QUAT.setFromAxisAngle(Y_AXIS, placement.yawRad);
-          TMP_SCALE.setScalar(placement.scale);
-          mesh.setMatrixAt(i, TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE));
-        });
+        list.forEach((placement, i) =>
+          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY, spec.lies))
+        );
         mesh.instanceMatrix.needsUpdate = true;
         this.shaded.push({ mesh, list });
         this.applyShade(mesh, list);
         this.group.add(mesh);
         return mesh;
       });
+      if (list.some((placement) => placement.bed !== undefined)) {
+        this.bedded.push({ meshes, list, sinkM });
+      }
       if (this.worldPass && !spec.life) this.casters.add(meshes, template);
       this.props += list.length;
       this.propTris += list.length * template.trianglesPerInstance;
@@ -522,6 +592,97 @@ export class EnvironmentLayer {
     const hazes = standsFields ? hazeSites(this.fields, terrain, groundY) : [];
     this.haze.build(hazes, this.shade);
     if (hazes.length > 0) this.group.add(this.haze.points);
+    if (this.life && this.worldPass && standsFields) this.standLife(terrain, groundY, generation);
+  }
+
+  /**
+   * Where a standing prop stands, in `TMP_MATRIX`: a bed's plant at its bed's
+   * height now, and what lies along the ground (`PropSpec.lies`) turned to it.
+   */
+  private standMatrix(
+    placement: PropPlacement,
+    sinkM: number,
+    groundY: (xM: number, yM: number) => number,
+    lies?: readonly [number, number]
+  ): Matrix4 {
+    TMP_POS.set(
+      placement.xM,
+      groundY(placement.xM, placement.yM) - sinkM * placement.scale,
+      placement.yM
+    );
+    TMP_QUAT.setFromAxisAngle(Y_AXIS, placement.yawRad);
+    if (lies !== undefined) layDown(placement, lies, groundY);
+    TMP_SCALE.setScalar(placement.scale);
+    if (placement.bed !== undefined) TMP_SCALE.y *= this.bedHeights[placement.bed] ?? 1;
+    return TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+  }
+
+  /**
+   * Take the room's kelp beds. The caller rebuilds, as for the fields: the
+   * view owns *when*. Every bed starts a match gripping, and stands until a
+   * snapshot says otherwise.
+   */
+  setBeds(beds: readonly KelpBed[]): void {
+    this.beds = beds;
+    this.bedOpens = beds.map(() => false);
+    this.bedHeights = beds.map(() => 1);
+  }
+
+  /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
+  setGarden(garden: boolean): void {
+    this.garden = garden;
+  }
+
+  /**
+   * Which beds the snapshot's public hazards say lie open; true when one
+   * changed. The plants fall and rise in `tick`.
+   */
+  setBedPhases(hazards: readonly HazardState[]): boolean {
+    let changed = false;
+    for (const [i, bed] of this.beds.entries()) {
+      const live = hazards.find(
+        (h) => h.kind === 'kelp-entanglement' && h.x === bed.x && h.y === bed.y
+      );
+      const open = live !== undefined && live.phase !== HazardPhase.Active;
+      if (open === this.bedOpens[i]) continue;
+      this.bedOpens[i] = open;
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** Whether a bed's kelp lies down. */
+  bedOpen(index: number): boolean {
+    return this.bedOpens[index] ?? false;
+  }
+
+  /** Lay down or raise the plants of every bed whose phase has turned. */
+  private tickBeds(nowMs: number): void {
+    const dtS = Math.min(0.25, Math.max(0, nowMs - (this.bedTickMs ?? nowMs)) / 1000);
+    this.bedTickMs = nowMs;
+    let moved = false;
+    this.bedOpens.forEach((open, i) => {
+      const at = this.bedHeights[i]!;
+      const to = open ? BED_OPEN.LAID : 1;
+      if (at === to) return;
+      const step = ((1 - BED_OPEN.LAID) * dtS) / (open ? BED_OPEN.FALL_S : BED_OPEN.RISE_S);
+      this.bedHeights[i] = this.reducedMotion
+        ? to
+        : open
+          ? Math.max(to, at - step)
+          : Math.min(to, at + step);
+      moved = true;
+    });
+    const groundY = this.bedGround;
+    if (!moved || groundY === null) return;
+    for (const { meshes, list, sinkM } of this.bedded) {
+      list.forEach((placement, i) => {
+        if (placement.bed === undefined) return;
+        const matrix = this.standMatrix(placement, sinkM, groundY);
+        for (const mesh of meshes) mesh.setMatrixAt(i, matrix);
+      });
+      for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;
+    }
   }
 
   /**
@@ -571,12 +732,7 @@ export class EnvironmentLayer {
     const topM = new Map<string, number>();
     // A slug the list no longer stands, as High's own at Low, goes with its batch.
     for (const [slug, batch] of this.fixtureBatches) {
-      if (bySlug.has(slug)) continue;
-      for (const mesh of batch.meshes) {
-        this.group.remove(mesh);
-        mesh.dispose();
-      }
-      this.fixtureBatches.delete(slug);
+      if (!bySlug.has(slug)) this.dropBatch(slug, batch);
     }
     for (const [slug, list] of bySlug) {
       const spec = propSpec(slug)!;
@@ -597,29 +753,12 @@ export class EnvironmentLayer {
         batch !== undefined &&
         (batch.template !== template || batch.list.length !== list.length)
       ) {
-        for (const mesh of batch.meshes) {
-          this.group.remove(mesh);
-          mesh.dispose();
-        }
-        this.fixtureBatches.delete(slug);
+        this.dropBatch(slug, batch);
         batch = undefined;
       }
       if (template === null) continue;
       this.license(spec.worldLight, template);
-      if (batch === undefined) {
-        const meshes = template.parts.map((part) => {
-          const mesh = new InstancedMesh(part.geometry, part.material, list.length);
-          mesh.name = slug;
-          mesh.frustumCulled = false;
-          // A blended part that is still the world pass's names itself, as
-          // a jelly's membrane does (PerspectiveView `enterWorldLayer`).
-          if (part.material.userData.worldLayer === true) mesh.userData.worldLayer = true;
-          this.group.add(mesh);
-          return mesh;
-        });
-        batch = { template, meshes, list, keys: [] };
-        this.fixtureBatches.set(slug, batch);
-      }
+      batch ??= this.bodyBatch(slug, template, list);
       batch.list = list;
       list.forEach((p, i) => {
         const key = `${p.disabled === true}:${groundY(p.xM, p.yM)}`;
@@ -652,6 +791,76 @@ export class EnvironmentLayer {
     this.tickFixture();
   }
 
+  /** Let one slug's bodies go, and with a jelly's the lights hung from them. */
+  private dropBatch(slug: string, batch: { template: EnvTemplate; meshes: InstancedMesh[] }): void {
+    for (const mesh of batch.meshes) {
+      this.group.remove(mesh);
+      mesh.dispose();
+    }
+    if (batch.template.jelly !== undefined) this.lantern.clear();
+    this.fixtureBatches.delete(slug);
+  }
+
+  /** One slug's bodies, an instanced mesh a part, in the group and the fixture's batches. */
+  private bodyBatch(slug: string, template: EnvTemplate, list: PropPlacement[]) {
+    const meshes = template.parts.map((part) => {
+      const mesh = new InstancedMesh(part.geometry, part.material, list.length);
+      mesh.name = slug;
+      mesh.frustumCulled = false;
+      // A blended part that is still the world pass's names itself, as
+      // a jelly's membrane does (PerspectiveView `enterWorldLayer`).
+      if (part.material.userData.worldLayer === true) mesh.userData.worldLayer = true;
+      this.group.add(mesh);
+      return mesh;
+    });
+    const batch = { template, meshes, list, keys: [] as string[] };
+    this.fixtureBatches.set(slug, batch);
+    if (template.jelly !== undefined) {
+      const seats = template.photophores ?? [];
+      this.lantern.hang(template.jelly.shape, seats, meshes[0]!.instanceMatrix);
+    }
+    return batch;
+  }
+
+  /**
+   * The decorative animals of a skirmish map's places (mapLife.ts), beside the
+   * props a default rebuild has just stood: the crater's bodies, drawn from the
+   * same High templates and moved by the same tick.
+   */
+  private standLife(
+    terrain: TerrainPayload,
+    groundY: (x: number, y: number) => number,
+    generation: number
+  ): void {
+    this.fixtureGround = groundY;
+    const bySlug = new Map<string, PropPlacement[]>();
+    for (const p of mapLife(terrain, this.beds, this.fields)) {
+      const list = bySlug.get(p.slug);
+      if (list === undefined) bySlug.set(p.slug, [p]);
+      else list.push(p);
+    }
+    for (const [slug, list] of bySlug) {
+      const spec = propSpec(slug)!;
+      const template = envTemplate(
+        slug,
+        spec.footprintM,
+        spec.swayM,
+        () => {
+          if (generation === this.generation) this.rebuild(terrain, groundY);
+        },
+        this.look,
+        templateLighting(spec, true)
+      );
+      if (template === null) continue;
+      for (const mesh of this.bodyBatch(slug, template, list).meshes) this.applyShade(mesh, list);
+      this.props += list.length;
+      this.propTris += list.length * template.trianglesPerInstance;
+    }
+    if (this.fixtureBatches.size === 0) return;
+    this.group.add(this.glow.points, this.lantern.points, this.comb.points);
+    this.tickFixture();
+  }
+
   private writeFixturePose(meshes: readonly InstancedMesh[], p: PropPlacement, i: number): void {
     const pose = decorationPose(p, this.reducedMotion ? 0 : this.matchMs, this.fixtureGround!);
     decorationMatrix(pose, p.motion?.axisM ?? 0, p.disabled === true ? 0 : p.scale, TMP_MATRIX);
@@ -670,21 +879,10 @@ export class EnvironmentLayer {
     // Where each light a body carries stands now, in a buffer kept across
     // frames: the bodies move every frame and their count only with a
     // rebuild. A fry's is one point on its axis, in the fry's cloud, and a
-    // deep fish's six stand on its seats in the same cloud; a jelly's are
-    // its own, in the lantern's.
+    // deep fish's six stand on its seats in the same cloud; a jelly's hang from
+    // its bell in the lantern's, and none is written here (jellyLight.ts).
     let lanterns = 0;
-    const lantern = (at: Vector3, sizeM: number, level: number) => {
-      if (this.lanternAt.length < (lanterns + 1) * 5) {
-        const grown = new Float32Array(Math.max(2048, (lanterns + 1) * 2) * 5);
-        grown.set(this.lanternAt);
-        this.lanternAt = grown;
-      }
-      at.toArray(this.lanternAt, lanterns * 5);
-      this.lanternAt[lanterns * 5 + 3] = sizeM;
-      this.lanternAt[lanterns * 5 + 4] = level;
-      lanterns++;
-    };
-    // A comb jelly's are its own again, in the comb's cloud (#1858).
+    // A comb jelly's are its own, in the comb's cloud (#1858).
     let combs = 0;
     const combLight = (at: Vector3, sizeM: number, level: number) => {
       if (this.combAt.length < (combs + 1) * 5) {
@@ -740,23 +938,22 @@ export class EnvironmentLayer {
         template.manta.uniforms.uMantaMoves.value = this.reducedMotion ? 0 : 1;
       }
       const carries = propSpec(slug)?.glint;
-      list.forEach((p, i) => {
+      // On a skirmish map a body too far to draw is not moved, lit or sent: the
+      // ones this frame draws stand first in the batch, in the list's order.
+      // The crater keeps every slot in its place.
+      const seenM = this.look === 'free-water' ? undefined : LIFE_SEEN_M[slug];
+      let drawn = 0;
+      list.forEach((p, slot) => {
         if (p.motion === undefined || p.disabled === true) return;
+        if (seenM !== undefined && !this.within(p, seenM)) return;
+        const i = seenM === undefined ? slot : drawn;
+        drawn++;
         this.writeFixturePose(meshes, p, i);
         if (carries === 'lantern') {
           // A jelly's seats are world light at High and nothing at Low: never
           // the stipple channel's dots, which are the deep fish's alone, at Low.
           if (!this.worldPass || template.jelly === undefined) return;
-          writeJellyLights(
-            template.jelly.shape,
-            template.photophores ?? [],
-            TMP_MATRIX,
-            i,
-            timeS,
-            !this.reducedMotion,
-            lantern,
-            jellyWaveGain(p.far === true)
-          );
+          lanterns++;
           // The bell's own light on what passes it (lanternSpill.ts; #1861):
           // one candidate a lantern, at its bell's centre, breathing with
           // its wave as the lip's seats do. `i` is its instance in the
@@ -811,16 +1008,21 @@ export class EnvironmentLayer {
           glint(TMP_POS.set(0, p.motion.axisM, 0).applyMatrix4(TMP_MATRIX), LIFE_GLOW_KIND.axis);
         }
       });
+      if (template.jelly !== undefined) {
+        const instances = seenM === undefined ? list.length : drawn;
+        this.lantern.update(template.jelly.uniforms, instances, lanterns);
+      }
+      if (seenM === undefined) continue;
+      for (const mesh of meshes) {
+        mesh.count = drawn;
+        mesh.instanceMatrix.clearUpdateRanges();
+        mesh.instanceMatrix.addUpdateRange(0, drawn * 16);
+      }
     }
     this.seatLights = seats;
     const lit = this.glintAt;
     this.glow.write(glints, (positions, glow, face) =>
       copyStaged(lit, 8, glints, positions, glow, face)
-    );
-    this.lantern.setToken(JELLY_LANTERN, 1);
-    const hung = this.lanternAt;
-    this.lantern.write(lanterns, (positions, glow) =>
-      copyStaged(hung, 5, lanterns, positions, glow)
     );
     this.comb.setToken(COMB_LIGHT, 1);
     const seams = this.combAt;
@@ -833,6 +1035,15 @@ export class EnvironmentLayer {
         seed[i * 2 + 1] = FURNITURE_DOT_GAIN.shoalFormed;
       });
     });
+  }
+
+  /** Whether a body's loop is within so many drawn metres of the view's eye. */
+  private within(p: PropPlacement, limitM: number): boolean {
+    const dy =
+      (p.motion?.depthM == null
+        ? this.fixtureGround!(p.xM, p.yM)
+        : depthToWorldY(p.motion.depthM)) - this.eye.y;
+    return Math.hypot(p.xM - this.eye.x, dy, p.yM - this.eye.z) < limitM + (p.motion?.radiusM ?? 0);
   }
 
   setDecorationFrame(frame: StippleFrame): void {
@@ -915,6 +1126,11 @@ export class EnvironmentLayer {
     this.worldPass = on;
   }
 
+  /** Whether the map's places hold decorative animals. The caller rebuilds, as for the fields. */
+  setLife(on: boolean): void {
+    this.life = on;
+  }
+
   /**
    * Take the map's public landmarks. The caller rebuilds, as for the fields:
    * the view owns *when*.
@@ -928,14 +1144,16 @@ export class EnvironmentLayer {
    * and the write still happens so a toggle mid-match takes effect on the
    * next frame rather than on the next terrain rebuild.
    */
-  tick(nowMs: number, waterReachM?: number, matchMs = 0): void {
+  tick(nowMs: number, waterReachM?: number, matchMs = 0, eye?: Vector3): void {
     this.matchMs = matchMs;
+    if (eye !== undefined) this.eye.copy(eye);
     if (this.wornPalette !== ACTIVE_PALETTE.name) this.wearWorldLight();
-    if (this.look === 'free-water') this.tickFixture();
+    if (this.look === 'free-water' || this.fixtureBatches.size > 0) this.tickFixture();
     this.plume.tick(nowMs, waterReachM);
     this.smoke.tick(nowMs);
     this.haze.tick(nowMs, waterReachM);
     this.tickLandmarks(nowMs);
+    this.tickBeds(nowMs);
     if (this.swaying.length === 0) return;
     const time = this.reducedMotion ? SWAY_HOLD_S : nowMs / 1000;
     for (const sway of this.swaying) sway.uSwayTime.value = time;
@@ -1255,13 +1473,16 @@ export class EnvironmentLayer {
     this.landmarkTris = 0;
     this.swaying = [];
     this.shaded = [];
+    this.bedded = [];
+    // No lantern of a ground let go lights a hull on the next.
+    if (this.fixtureBatches.size > 0) resetLanternSpill();
     this.fixtureBatches.clear();
     this.fixtureGround = null;
     this.matchMs = 0;
     this.decorativeDots?.write(0, () => {});
     this.glow.write(0, () => {});
     this.seatLights = 0;
-    this.lantern.write(0, () => {});
+    this.lantern.clear();
     this.comb.write(0, () => {});
   }
 }

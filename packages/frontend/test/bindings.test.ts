@@ -20,7 +20,6 @@ import {
   actionFor,
   conflictsIn,
   DEFAULT_BINDINGS,
-  FREE_WATER_FIXED_CONTROLS,
   isBindable,
   keyLabel,
   LAYOUTS,
@@ -28,6 +27,7 @@ import {
   RESERVED_CODES,
   resolveBindings,
   type Bindings,
+  FIXED_CONTROLS,
 } from '../src/input/bindings.ts';
 
 describe('the shipped layouts', () => {
@@ -234,13 +234,19 @@ describe('resolving a stored table', () => {
     }
   });
 
-  it("states the study's right-drag orbit among its fixed controls", () => {
-    // docs/free-camera.md §4: the right drag changes what a mouse gesture
-    // means in the study, so Controls must say so (docs/ui-ux.md §9).
-    const orbit = FREE_WATER_FIXED_CONTROLS.find((fixed) => fixed.keys === 'Right drag');
+  it('states the right-drag orbit among the fixed controls, and the two ways to follow', () => {
+    // docs/free-camera.md §4: a right drag gave an order at its press point
+    // until #2370, so Controls must say what it means now (docs/ui-ux.md §9).
+    const orbit = FIXED_CONTROLS.find((fixed) => fixed.keys === 'Right drag');
     assert.ok(orbit);
     assert.match(orbit.label, /orbit/i);
     assert.match(orbit.why, /right click still orders/);
+    assert.match(orbit.why, /Shift \+ middle drag/, 'and the way that needs no right button');
+    const follows = FIXED_CONTROLS.filter((fixed) => /^Follow/.test(fixed.label));
+    assert.deepEqual(
+      follows.map((fixed) => fixed.keys),
+      ['Double-click', 'Recall twice']
+    );
   });
 
   it('layers a custom table over the standard, not over nothing', () => {

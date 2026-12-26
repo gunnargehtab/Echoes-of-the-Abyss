@@ -38,6 +38,7 @@ import { FlightPanel } from './FlightPanel.tsx';
 import { MovePreviewPanel } from './MovePreviewPanel.tsx';
 import type { MovePreviewReading } from './movePreview.ts';
 import type { FlightReading } from './flightCamera.ts';
+import { kelpBeds } from './environment.ts';
 import { FREE_WATER_CONTROLS, FREE_WATER_SLICE } from './freeWaterControls.ts';
 import { consoleBlocks } from './consoleLayout.ts';
 import { lookForMission } from './tutorialLook.ts';
@@ -207,6 +208,8 @@ export function GameCanvas({
   harness,
 }: GameCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  /** Whether the right button last went down on the water: it turns the camera. */
+  const turning = useRef(false);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   /**
    * The room refused or did not answer before this session was ever in it
@@ -657,7 +660,7 @@ export function GameCanvas({
             // the player's camera is not the ground's to move.
             if (worldClaim === null) perspective.setTerrain(terrain);
             else {
-              if (!framed) perspective.home();
+              if (!framed) perspective.squareUp();
               perspective.setTerrain(terrain, { fit: !framed });
               framed = true;
             }
@@ -669,7 +672,9 @@ export function GameCanvas({
           },
           onMap: (map) => {
             activeRenderer.setMap(map);
-            if (!cancelled) perspective.setMap(map.id);
+            if (!cancelled) {
+              perspective.setMap(map.id, kelpBeds(map.hazards), missionId === undefined);
+            }
             setMapName(map.name);
             setMaxSlots(map.seats);
           },
@@ -1138,6 +1143,21 @@ export function GameCanvas({
         held ? 'game-root game-root-held' : ashore ? 'game-root game-root-ashore' : 'game-root'
       }
       style={cssVariables(uiScale, palette, commandsX)}
+      // A right drag turns the camera in every match (#2370), and it may end over a
+      // panel, where Windows asks for the browser's menu as the button comes up. So
+      // the menu is held here for a right press that began on the water: a room code
+      // or a log entry is still copied by a right click (§9). The mouse event and
+      // not the pointer's, which a chord's second button does not send. That second
+      // button may be the left one, and it says nothing of where the right began.
+      onMouseDownCapture={(event) => {
+        if (event.button !== 2 && (event.buttons & 2) !== 0) return;
+        turning.current =
+          event.button === 2 && (hostRef.current?.contains(event.target as Node) ?? false);
+      }}
+      onContextMenu={(event) => {
+        if (turning.current) event.preventDefault();
+        turning.current = false;
+      }}
     >
       {/* Everything the esc menu floats over, gathered so one `inert` can
           silence the lot of it while the menu is up (§9.5). The wrapper is

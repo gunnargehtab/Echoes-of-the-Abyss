@@ -262,20 +262,22 @@ Three properties are load-bearing:
   clicked a plateau, or the ground closed behind the hull — the route ends at the reachable
   cell nearest the goal and the final leg is steered straight, slide included, which is what
   every leg used to be. The hull ends up pressed against the ground nearest its order, as it
-  did before; now it gets there.
+  did before; now it gets there. A hull that rises there ends at the nearest cell it can
+  climb from ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)).
 
 What keeps it off the 60 Hz budget is that most hulls never search. A hull with a clear
-segment to its order (`Terrain.segmentAdmits`, sampled at a quarter-cell) holds a
-"straight" plan with no waypoints and re-checks it on the Echo beat. Only a hull whose
-segment crosses refusing ground searches, and a search is bounded by the grid: a thousand
-cells on an 8 km map. A route is re-read when the order moves by more than
-`MOVEMENT.ROUTE_RETARGET_M` (a pursued hull creeping two metres a tick keeps its route and
-bends only the final leg), when the terrain revision changes, when the hull's depth has
-moved more than `MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and on the revalidation cadence — except
-that a plan whose goal was unreachable waits for the ground or the depth, because
-re-searching a sealed goal five times a second is the one way routing could become a
-per-tick cost. Routes are string-pulled at planning time, so a hull follows a course rather
-than a staircase. Every array the search uses is sized once per world and reused.
+segment to its order (`Terrain.segmentAdmits`, sampled at a quarter-cell) holds a "straight"
+plan with no waypoints and re-checks it on the Echo beat. Only a hull whose segment crosses
+refusing ground searches, and a search is bounded by the grid: a thousand cells on an 8 km
+map. A route is re-read when the order moves by more than `MOVEMENT.ROUTE_RETARGET_M` (a
+pursued hull creeping two metres a tick keeps its route and bends only the final leg), when
+the terrain revision changes, when the hull's depth has moved more than
+`MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and on the revalidation cadence — except that a plan
+whose goal was unreachable is off that cadence, because re-searching a sealed goal five
+times a second is the one way routing could become a per-tick cost. It waits for the ground,
+the depth or an order to rise, or for a second in which the hull was held off its next turn
+or stood at a roof. Routes are string-pulled at planning time, so a hull follows a course
+rather than a staircase. Every array the search uses is sized once per world and reused.
 
 Routes are derived state — from position, order and ground, all of which the state hash
 covers — and are not hashed themselves. They are dropped with the entity, exactly as the
@@ -465,7 +467,18 @@ itself, and each is a place this could have gone quietly wrong:
   still cannot be walked into from outside — nor, since #431, shoved into: hull separation
   lands its corrections through the same step check as movement, because a route parks a
   refused hull at the corner nearest its order, and a crowd pushing it across that corner
-  used to put it inside ground the inside-ground clause then let it drive on through.
+  used to put it inside ground the inside-ground clause then let it drive on through. And a
+  step is tested where it will be stored
+  ([#2389](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2389)): a position is
+  an f32, and one admitted a hair short of a cell's edge was rounded onto it, which is the
+  next cell's rock. A hull pressed along a cliff by its own fleet slipped in so, and sailed
+  through until the ground had lifted it out. Nor is one set down in it
+  ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): a hull off a
+  transport and a craft off a deck take the nearest place round it with water all the way. A
+  hull out of a yard
+  ([#2396](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2396)) whose own spot
+  is shut comes out on the yard's far side: beside the wall it stood in a pocket it could
+  not always sail out of.
 
 ---
 

@@ -142,9 +142,9 @@ Approved model committed          docs/concept-art/models/env-*.glb
         │
         ▼
 Runtime instancing                packages/frontend/src/game/environment registry
-                                  (deterministic scatter from the terrain grid and
-                                  the room's resource fields; no offline map render —
-                                  props have no chart presence)
+                                  (deterministic scatter from the terrain grid, the
+                                  room's resource fields and its kelp beds; no offline
+                                  map render — props have no chart presence)
 ```
 
 Props never appear on the sonar scope or in the sprite bake: they are world dressing,
@@ -189,7 +189,24 @@ grid and the resource fields the room publishes once per match and never updates
 render-only — the simulation never reads where a prop stands. A field's ore stands by the
 same rule (#1555): its position, kind and starting stock are map data like the grid, and
 its depletion is not, so a bed reads none of it and a field looks the same full and mined
-out.
+out. A marked kelp bed grows by it too
+([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366)): the room
+publishes each bed's position and radius with the map, a garden's among them, and its
+plants stand in groves inside that ring, each whole on level Kelp Forest. No other kelp
+stands in it, so no kelp is left upright there when it opens. What is left of a
+bed's crop is not map data either. The wire says only whether a bed grips, so that is all
+its plants may say: they lie down while it does not ([hazards.md](hazards.md) §4), and a
+bed half cut looks like a whole one.
+
+**Gardens** ([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). A
+map may be named a garden, in a shared list beside the landmarks' and outside its ground
+([maps.md](maps.md#how-a-map-is-written)). That is public map data like the grid,
+identical on every client, and the simulation never reads it. It is no per-map dressing
+code: the name turns on one rule, the same for every garden, by which each cell of the
+map's open Kelp Forest stands its plants in a line, each whole on level kelp under open
+water ([art-direction.md](art-direction.md), "Environmental Shapes"), and what people left
+keeps off its kelp. A cell answers for itself, so ground a mission sows stands its own and
+moves no other. A map whose kelp is wild is not named.
 
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
@@ -410,8 +427,10 @@ The gate has **two rules**:
   `packages/frontend/test/rendererConnView.test.ts` asserts the canned scene holds exactly
   its live tracks, and that a ghosted or classified one leaves it.
 
-The future [free-water study](free-water-slice.md) §5 licenses public decorative
-microfauna as environment props, never as a handover from the contact list. They
+The [free-water study](free-water-slice.md) §5 licenses public decorative
+microfauna as environment props, never as a handover from the contact list, and
+[map-visuals.md](map-visuals.md) §8 stands the same bodies on the skirmish maps at High
+([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). They
 must be independent of hidden state and pass the normal model and prop budgets.
 This is not permission to mesh a gameplay animal at any tier or to replace its tell.
 
@@ -464,13 +483,17 @@ browser's compositor and a weaker card.
   2026 cannot be told from the old default, so it turns to High; a High stored then, and
   a pick of either made since, is kept. Low stays the choice for a card
   that cannot hold High, and a display that fails High's check draws Low by itself.
-- **High reaches a match drawn alone, on the standard surface.** That is every skirmish
-  and solo map, and the free-water crater the slice is judged in. A mission placed in the
-  continuous world and Sorrowgate's own surface draw Low, and Settings says so, until a
-  frame is accepted and they fold in
-  ([#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683)). The other
-  reading, the crater alone, would have left High behind a development URL flag, which
-  the line below refuses.
+- **High reaches every match on the standard surface.** That is every skirmish and solo
+  map, the free-water crater the slice is judged in, and since
+  [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) every campaign
+  mission but the prologue's. High is a session's: it comes on with the mission's ground
+  and goes with it. The campaign board and the flights to and from a mission are a chart
+  of the whole Rift, drawn as Low draws them at either quality
+  ([world-map.md](world-map.md) §7.6). Sorrowgate's own surface and its arch draw Low, and
+  Settings says so
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)). Until #2369
+  all eighteen of the campaign's placed maps did, under a refusal that cited
+  [#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683) and outlived it.
 - **Low keeps its counts.** A frame-time ceiling at today's cost was the other reading of
   the decision. Counts are what Low's tests already hold, and the next line holds its
   cost.
@@ -543,6 +566,18 @@ time at the study's close station with the pools on and off. The refinement's co
 and distance grade ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §11) are fragment
 work of the same kind, the grade on every terrain and prop fragment of the prologue's look,
 read as GPU time with each on and off, the grade at the low and survey stations.
+
+A map's marked kelp beds spend inside the reservation at Low, 14 kelp clusters in a 400 m
+bed, and the open kelp of a map that marks any keeps a fifth of its scatter, none of it
+inside one. So
+Ventfront Divide, the tightest map, stands 117,235 of the 120,000 with its six beds grown,
+where it stood 115,802 with them bare. The dead works, wreck and growths people left there
+([environments.md](environments.md) "Where they stand") are 5,607 of it, paid for by a
+quarter of the vein's boulders and a sixth of the trench's spires. High stands the crater's kelp stands in them
+beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
+reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms. So are a
+skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
+alone and are drawn only as far as each reads.
 
 The free-water slice's crater fixture is the one carve-out from this reservation and from
 the frame's 400,000, by the owner's decision on #1712 (2 November 2026): a development

@@ -1467,12 +1467,14 @@ describe('renderer smoke test: the conn view', () => {
       }
       // The world pass is the world layer and nothing else: the lit ground,
       // the stone over a passage, and the skirt the world ends at.
-      const roofs = worldPass.filter((o) => kind(o).includes(':lit-roof-1'));
+      const roofs = worldPass.filter((o) => kind(o).includes(':lit-roof-2'));
       assert.equal(roofs.length, 1, 'the canned ground has one roofed passage');
       // Low's roof, lit: the same draw, but blended, where High's is opaque
-      // (#1829). The transparent flag is the kind's last field.
+      // (#1829), and its grain painted, where High's is a slope for the light
+      // (#2373). The transparent flag is the kind's last field.
       const lowRoof = kind(roofs[0]!)
-        .replace(':lit-roof-1', '')
+        .replace(':lit-roof-2', '')
+        .replace(':roof-stone-1-relief', ':roof-stone-1-paint')
         .replace(/\|false$/, '|true');
       assert.ok(lowKinds.has(lowRoof), 'Low’s roof, lit, the same but blended');
       const skirt = worldPass.filter((o) => o !== ground && !roofs.includes(o));

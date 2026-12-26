@@ -5424,8 +5424,8 @@ export function stalkedLeaf(opts) {
  * one piece.
  *
  * The underside is the plate's, one blank pale face. The conn view shows it on
- * a hull that rides over its eye, and the free-water study is the one camera
- * that looks up on purpose (PerspectiveView.ts `STUDY_PITCH_MIN_DEG`). A
+ * a hull that rides over its eye, which a camera that looks up on purpose does
+ * (PerspectiveView.ts `PITCH_MIN_DEG`). A
  * midrib was a tube of ridge along the blade until the leaf drew its own.
  * ------------------------------------------------------------------------ */
 

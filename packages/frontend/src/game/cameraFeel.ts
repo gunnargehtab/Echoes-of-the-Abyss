@@ -1,8 +1,8 @@
 import { CAMERA_FEEL } from '@echoes/shared';
 
 /**
- * The free-water study's camera feel as arithmetic: docs/free-camera.md §4,
- * "The study's camera feel" (#1775). `PerspectiveView` owns the pose and every
+ * The camera's feel as arithmetic: docs/free-camera.md §4, "The camera's feel"
+ * (#1775, every match's since #2370). `PerspectiveView` owns the pose and every
  * clamp on it; this file owns only how the drawn pose moves toward the pose the
  * player asked for, so the six rules can be held by tests that need no GPU.
  */
@@ -140,7 +140,7 @@ export class DragSpeed {
 }
 
 /**
- * Where the study's orbit is going, and how it gets there.
+ * Where the orbit is going, and how it gets there.
  *
  * The drawn pose lives on `PerspectiveView`, which every reader of the camera
  * already reads; this holds the goal beside it, a glide in progress and the
@@ -171,6 +171,8 @@ export class OrbitFeel {
   private readonly glideEnds = new Map<OrbitPart, number | null>();
   private readonly stepOffsets = new Map<OrbitPart, number>();
   private glideT = 0;
+  /** Where a gliding tilt's path had got to last frame, before the ground's say (`tilting`). */
+  private tiltPath = 0;
   /**
    * Whether a followed hull's focus has reached it. From then on the focus is
    * written onto the hull each frame however fast it moves: re-measured every
@@ -272,6 +274,7 @@ export class OrbitFeel {
     Object.assign(this.goal, drawn);
     this.stopCoasts();
     this.glideFrom = { ...drawn, depthM: drawn.depthM ?? seabedM };
+    this.tiltPath = drawn.pitch;
     this.glideParts.clear();
     for (const part of ORBIT_PARTS) this.glideParts.add(part);
     this.glideT = 0;
@@ -360,7 +363,7 @@ export class OrbitFeel {
       drawn.yaw = Math.abs(turn) < ARRIVED_RAD ? goal.yaw : drawn.yaw + turn * k;
     }
     drawn.pitch = glides('pitch')
-      ? from!.pitch + (goal.pitch - from!.pitch) * s
+      ? this.tilting(drawn.pitch, this.along('pitch', from!, s, k), k)
       : approach(drawn.pitch, goal.pitch, k, ARRIVED_RAD);
     drawn.distance = glides('distance')
       ? this.along('distance', from!, s, k)
@@ -369,9 +372,11 @@ export class OrbitFeel {
     if (from !== null && this.glideT >= 1) {
       // What the glide carried arrives exactly, not by floating-point nearly.
       // A number a step moved mid-glide stays where it is drawn, its glide done
-      // and its step's change still easing, from here as an ordinary ease.
+      // and its step's change still easing, from here as an ordinary ease. So
+      // does a tilt the ground had pushed up.
       for (const part of this.glideParts) {
         if (this.glideEnds.has(part)) continue;
+        if (part === 'pitch' && drawn.pitch > this.tiltPath) continue;
         if (part === 'depthM') drawn.depthM = goal.depthM;
         else drawn[part] = goal[part];
       }
@@ -384,17 +389,34 @@ export class OrbitFeel {
    * A gliding number's place this frame: its path to the end it had, and a
    * step's change easing on top when a step came mid-glide (`beforeStep`).
    */
-  private along(part: 'x' | 'z' | 'distance', from: OrbitPose, s: number, k: number): number {
+  private along(
+    part: 'x' | 'z' | 'distance' | 'pitch',
+    from: OrbitPose,
+    s: number,
+    k: number
+  ): number {
     const goal = this.goal[part];
     const end = this.glideEnds.has(part) ? (this.glideEnds.get(part) as number) : goal;
     return from[part] + (end - from[part]) * s + this.offsetToward(part, goal - end, k);
+  }
+
+  /**
+   * A gliding tilt's place this frame. Crossing a ridge, the ground pushes a low
+   * one up (`PerspectiveView.clearTilt`), and past the ridge the path alone put
+   * it back in one frame, by as much as 70 degrees. What the ground put on eases
+   * off instead, as it does with no glide (rule 3).
+   */
+  private tilting(drawn: number, path: number, k: number): number {
+    const pushedUp = drawn > this.tiltPath + ARRIVED_RAD;
+    this.tiltPath = path;
+    return pushedUp && drawn > path ? approach(drawn, path, k, ARRIVED_RAD) : path;
   }
 
   /** A step's change on a gliding number, eased one frame toward `change` (rule 3). */
   private offsetToward(part: OrbitPart, change: number, k: number): number {
     const now = this.stepOffsets.get(part);
     if (now === undefined) return 0;
-    const next = approach(now, change, k, ARRIVED_M);
+    const next = approach(now, change, k, part === 'pitch' ? ARRIVED_RAD : ARRIVED_M);
     this.stepOffsets.set(part, next);
     return next;
   }

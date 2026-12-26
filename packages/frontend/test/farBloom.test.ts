@@ -13,7 +13,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Matrix4, ShaderLib, Vector3 } from 'three';
+import { ShaderLib, Vector3 } from 'three';
 import { FREE_WATER_HIGH_LIFE, FREE_WATER_LIFE, HIGH_GRAPHICS } from '@echoes/shared';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
@@ -24,9 +24,9 @@ import {
   jellyPulse,
   jellyWaveGain,
   patchJellyMembrane,
-  writeJellyLights,
 } from '../src/game/jellyLight.ts';
 import { DEPTH_VISUAL_M_PER_M } from '../src/game/perspectiveTerrain.ts';
+import { jellyLights } from './support/jellyRun.ts';
 
 const { BLOOM, JELLIES } = FREE_WATER_HIGH_LIFE;
 const { at, RADII_M, startDeg, SPAN_DEG, COUNT, depthM, STATION, MOTION, EDDY } = BLOOM;
@@ -313,25 +313,13 @@ describe('the far bloom (#1859)', () => {
     const seats = [new Vector3(3, 1.5, 0)];
     const atLipS = (shape.crownY - shape.lipY + PULSE.LEAD * PULSE.WIDTH_M) / PULSE.SPEED_MPS;
     assert.ok(Math.abs(jellyPulse(shape.crownY - shape.lipY, atLipS, 0, true) - 1) < 1e-9);
-    const levels = (gain?: number) => {
-      const out: number[] = [];
-      writeJellyLights(
-        shape,
-        seats,
-        new Matrix4(),
-        0,
-        atLipS,
-        true,
-        (_p, _s, l) => out.push(l),
-        gain
-      );
-      return out;
-    };
+    const levels = (gain?: number) =>
+      jellyLights(shape, seats, 0, atLipS, true, gain).map((light) => light.level);
     const [whole, soft] = [levels(), levels(jellyWaveGain(true))];
     assert.equal(whole.length, jellyLightCount(1));
     // The seat is the second light, after the glow round the bell.
-    assert.ok(Math.abs(whole[1]! - LANTERN.LEVEL * (1 + PULSE.GAIN)) < 1e-9);
-    assert.ok(Math.abs(soft[1]! - LANTERN.LEVEL * (1 + FAR.PULSE_GAIN)) < 1e-9);
+    assert.ok(Math.abs(whole[1]! - LANTERN.LEVEL * (1 + PULSE.GAIN)) < 1e-6);
+    assert.ok(Math.abs(soft[1]! - LANTERN.LEVEL * (1 + FAR.PULSE_GAIN)) < 1e-6);
     // No bead of the softer wave stands over the same bead of the whole one.
     assert.ok(soft.every((level, i) => level <= whole[i]! + 1e-12));
     assert.ok(soft.some((level, i) => level < whole[i]! - 1e-6));

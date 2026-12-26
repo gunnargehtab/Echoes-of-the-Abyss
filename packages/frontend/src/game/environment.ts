@@ -29,12 +29,15 @@
 import {
   Biome,
   ECONOMY,
+  GARDEN_MAPS,
   landmarkState,
   PLACED_GROUND,
   paintGround,
   ResourceKind,
 } from '@echoes/shared';
 import type { LandmarkState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
+import { authoredFloorAtM } from './authoredFloor.ts';
+import { leavings } from './leavings.ts';
 import type { WorldLook } from './tutorialLook.ts';
 
 /**
@@ -103,6 +106,13 @@ export interface PropSpec {
    * silt detail is (seabedDetail.ts), with the scour the bake gives it.
    */
   buryFraction?: number;
+  /**
+   * Lies along the ground rather than standing on it: its plan, X by Z metres,
+   * which the layer tilts to the slope the drawn seabed has under it. For what
+   * is long or flat enough to show air under one end (#2371). Absent for
+   * everything that stands plumb.
+   */
+  lies?: readonly [number, number];
   /**
    * Breathes steam from its mouth: docs/environments.md §1's Thermal Vein
    * plumes, drawn by ventPlume.ts in the vent world-light family. Absent on
@@ -405,6 +415,31 @@ export const ENVIRONMENT_PROPS: readonly PropSpec[] = [
     ...(slug === 'env-comb-jelly' ? { glint: 'comb' as const } : {}),
     ...(slug === 'env-rim-manta' ? { wing: true as const } : {}),
   })),
+  // What people left (#2371): stood by leavings.ts, a story to a quarter of the
+  // chart, and never by the scatter. Last, since a spec's place in this list is
+  // in the scatter's hash.
+  ...(
+    [
+      ['env-wreck-hauler', 80, 1398, [80, 37]],
+      ['env-dead-pipeline', 70, 660, [70, 17]],
+      ['env-mining-rig', 36, 900, [35, 36]],
+      ['env-chitin-growth', 22, 663, [22, 22]],
+      ['env-crystal-shrine', 24, 470, [24, 24]],
+    ] as const
+  ).map(([slug, footprintM, triBudget, lies]): PropSpec => ({
+    slug,
+    footprintM,
+    triBudget,
+    density: 0,
+    stands: [],
+    nearRock: 'any',
+    maxSlopeM: 0,
+    excludeRoofed: true,
+    scaleJitter: [1, 1],
+    worldLight: slug === 'env-crystal-shrine' ? 'crystal' : 'none',
+    swayM: 0,
+    lies,
+  })),
 ];
 
 /** Gate-6 reservation, both halves (docs/graphics-standards.md): instancing
@@ -448,6 +483,13 @@ export interface PropPlacement {
   scale: number;
   /** The cell the placement belongs to — the delta-locality unit. */
   cellIndex: number;
+  /**
+   * The kelp bed it grows in, by its index in the beds the room publishes:
+   * what lies down while that bed grips nothing (environmentLayer.ts).
+   */
+  bed?: number;
+  /** How many plants' light it throws at High, 0 where a neighbour carries it (`GROVE_LIT`). */
+  glow?: number;
   /** A fixture retains its slot when public ground no longer admits it. */
   disabled?: boolean;
   /**
@@ -528,9 +570,20 @@ export function placeProps(
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS,
   look: WorldLook = 'standard',
   fields: readonly ResourceNodeInfo[] = [],
-  landmarks: readonly PublicLandmark[] = []
+  landmarks: readonly PublicLandmark[] = [],
+  own: MapDressing = {}
 ): PropPlacement[] {
-  return placeAll(terrain, specs, look, fields, landmarks).placements;
+  return placeAll(terrain, specs, look, fields, landmarks, own).placements;
+}
+
+/** What a map's dressing reads beside its cells, its fields and its landmarks. */
+export interface MapDressing {
+  /** The kelp beds the room publishes with the map (`scatterBeds`). */
+  beds?: readonly KelpBed[];
+  /** Whether the view draws a world pass: the High graphics quality's own stands. */
+  high?: boolean;
+  /** Whether its open kelp is a garden's (`GARDEN_MAPS`), and stands in lines. */
+  garden?: boolean;
 }
 
 /**
@@ -549,7 +602,8 @@ export function placeAll(
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS,
   look: WorldLook = 'standard',
   fields: readonly ResourceNodeInfo[] = [],
-  landmarks: readonly PublicLandmark[] = []
+  landmarks: readonly PublicLandmark[] = [],
+  { beds = [], high = false, garden = false }: MapDressing = {}
 ): { placements: PropPlacement[]; landmarks: LandmarkStand[] } {
   const placements: PropPlacement[] = [];
   const admitted: LandmarkStand[] = [];
@@ -573,7 +627,48 @@ export function placeAll(
   for (const stand of standLandmarks(terrain, landmarks)) {
     if (admit(stand.spec.triBudget[stand.state])) admitted.push(stand);
   }
-  for (const { placement, spec } of scatterProps(terrain, specs, look)) {
+  for (const { placement, spec } of scatterBeds(terrain, beds, BED_CLUSTERS, specs)) {
+    if (!spend(placement, spec)) return { placements, landmarks: admitted };
+  }
+  // A marked bed stands its own plants and no others. They lie down when it
+  // opens, so one of the forest's left upright and lit inside it would say the
+  // bed still grips.
+  const open = (kelp: OpenKelp) =>
+    [...scatterProps(terrain, specs, look, kelp)].filter(
+      ({ placement }) =>
+        placement.slug !== BED_CLUSTERS.slug ||
+        !beds.some(
+          (bed) =>
+            Math.hypot(placement.xM - bed.x, placement.yM - bed.y) <
+            bed.radiusM + BED_CLUSTERS.planM[0] / 2
+        )
+    );
+  const scattered = open(garden ? 'lines' : beds.length > 0 ? 'thinned' : 'whole');
+  const returned = beds.length > 0 && !garden ? open('returned') : [];
+  // What people left: the first of each story here, and the other quarters'
+  // at High, below. Sorrowgate's look keeps the dressing it was accepted in.
+  const stories =
+    look !== 'standard'
+      ? []
+      : leavings(
+          {
+            terrain,
+            fields,
+            beds,
+            garden,
+            always: scattered,
+            standing: [...scattered, ...returned],
+          },
+          specs
+        );
+  const leave = (placement: PropPlacement) => {
+    const spec = specs.find((candidate) => candidate.slug === placement.slug);
+    return spec !== undefined && spend(placement, spec);
+  };
+  if (!stories.flatMap((quarters) => quarters[0] ?? []).every(leave)) {
+    return { placements, landmarks: admitted };
+  }
+  for (const { placement, spec } of scattered) {
     // The scatter makes room (gate 1, rule 4): nothing on open ground whose
     // footprint meets the plan of the state drawn. A prop that stands on rock
     // is not on open ground, so a crag on the wall's top keeps its place
@@ -585,6 +680,16 @@ export function placeAll(
       continue;
     }
     if (!spend(placement, spec)) break;
+  }
+  // High's own, after every slot Low stands and outside its reservation, which
+  // is Low's: the frame Low draws does not move, and High's bound is a frame's
+  // time (gate 6).
+  if (high) {
+    for (const { placement } of scatterBeds(terrain, beds, BED_STANDS, specs)) {
+      placements.push(placement);
+    }
+    for (const { placement } of returned) placements.push(placement);
+    for (const quarters of stories) placements.push(...quarters.slice(1).flat());
   }
   return { placements, landmarks: admitted };
 }
@@ -817,12 +922,227 @@ export function* scatterFields(
   }
 }
 
+// ---------------------------------------------------------------- kelp beds
+
+/**
+ * A marked kelp bed, as the room publishes it with the map (#2366): an authored
+ * kelp field (docs/hazards.md §4) or a garden grown into one
+ * (docs/systems-flora.md §2). A bed drags a hull, hides it and pays, so it is
+ * the one piece of kelp a player must be able to find, and until #2366 nothing
+ * read it: Ventfront's four beds held 2 to 5 plants by luck and its two
+ * gardens none, on shelves the scatter's slope rule refuses.
+ *
+ * Map data, like a field's position, and under its rules: named by the room and
+ * not before, deterministic from what every client then holds, render-only. What a bed has *left* is not map
+ * data, and nothing here reads it: the wire says only whether a bed grips
+ * (docs/hazards.md §1), and the layer lays its kelp down while it does not.
+ */
+export interface KelpBed {
+  x: number;
+  y: number;
+  radiusM: number;
+}
+
+/** The hazard kind a kelp bed is, on the wire and in the simulation. */
+const BED_KIND = 'kelp-entanglement';
+
+/** The beds of a map as the room publishes it, gardens among them. */
+export function kelpBeds(sites: readonly (KelpBed & { kind: string })[]): KelpBed[] {
+  return sites
+    .filter((site) => site.kind === BED_KIND)
+    .map(({ x, y, radiusM }) => ({ x, y, radiusM }));
+}
+
+/** How one kind of plant fills a bed. */
+export interface BedStand {
+  slug: string;
+  /** One plant for so much of the bed's disc, square metres. */
+  areaM2: number;
+  /** The most one bed stands, however wide: a maze core is nine times a garden. */
+  most: number;
+  /** How near two of them may stand, centre to centre, metres. */
+  apartM: number;
+  /** How far from its grove's heart one stands, metres. */
+  reachM: number;
+  /** The plant's plan, long and across, metres: what must lie on level kelp. */
+  planM: readonly [number, number];
+}
+
+/**
+ * TUNABLE — the kelp of a bed. Clusters at both qualities: 14 in a 400 m bed,
+ * where four held 2 to 5. Stands at High alone, the free-water crater's own
+ * plant (docs/free-water-slice.md §5): 13 in the same bed, as the target frame
+ * has it (docs/screenshots/issue-2366/), and the three a garden's flat top has
+ * room for. A stand is 120 by 69 m and two may stand 90 m apart, so a grove's
+ * canopies meet.
+ */
+export const BED_CLUSTERS: BedStand = {
+  slug: 'env-kelp-cluster',
+  areaM2: 36_000,
+  most: 28,
+  apartM: 45,
+  reachM: 110,
+  planM: [20, 20],
+};
+export const BED_STANDS: BedStand = {
+  slug: 'env-kelp-stand',
+  areaM2: 38_000,
+  most: 28,
+  apartM: 90,
+  reachM: 135,
+  planM: [120, 69],
+};
+
+/**
+ * TUNABLE — a bed grows in groves with water between them, never as a carpet:
+ * how far apart two groves' hearts are, and how many stands one grove holds.
+ * The same hearts serve both plants, so the lit columns stand among High's
+ * stands.
+ */
+export const BED_GROVE = { APART_M: 260, STANDS: 5 } as const;
+
+/**
+ * TUNABLE — how kelp that stands together lights the water at High: one cluster
+ * in `EACH` of a bed's grove and one a cell of any other, each carrying
+ * `PLANTS` clusters' light, the ones it stands for, and the rest none. A stand
+ * is dark. Fourteen separate lights in 400 m flood a near frame, and a mark has
+ * to read over it, so a grove has a few glowing hearts among dark plants. A
+ * heart is brighter than a lone cluster because the cap on a map's sources
+ * (`WORLD_LIGHT.MAX`) keeps the brightest, and a grove's glow is what finds it
+ * from across the map. Every plant keeps its own lit tips.
+ */
+export const GROVE_LIT = { EACH: 3, PLANTS: 3 } as const;
+
+/**
+ * TUNABLE — the most the ground may change across one plant's plan, metres of
+ * depth: 60 m is 13 drawn metres over a 120 m stand. The drawn ground runs
+ * straight between cell centres, so a garden's flat top is the 250 m between
+ * its four.
+ */
+export const BED_STEP_M = 60;
+
+/**
+ * Every bed's plants of one kind, a grove at a time, deterministic from the
+ * bed's own published values and the cells it lies on. A plant stands whole on
+ * level Kelp Forest inside the bed's ring, or it does not stand: never over a
+ * shelf's edge, in rock, or under a roof.
+ */
+export function* scatterBeds(
+  terrain: TerrainGrid,
+  beds: readonly KelpBed[],
+  stand: BedStand,
+  specs: readonly PropSpec[] = ENVIRONMENT_PROPS
+): Generator<{ placement: PropPlacement; spec: PropSpec }> {
+  const spec = specs.find((candidate) => candidate.slug === stand.slug);
+  if (spec === undefined) return;
+  // Across every bed, since a garden's ring may lie over its neighbour's.
+  const all: { x: number; y: number }[] = [];
+  for (const [bed, at] of beds.entries()) {
+    const seed = [Math.round(at.x), Math.round(at.y), Math.round(at.radiusM)];
+    const discM2 = Math.PI * at.radiusM * at.radiusM;
+    const want = Math.min(stand.most, Math.max(1, Math.round(discM2 / stand.areaM2)));
+    const hearts = bedGroves(terrain, at);
+    if (hearts.length === 0) continue;
+    let stood = 0;
+    const inGrove = hearts.map(() => 0);
+    const [long, across] = stand.planM;
+    for (let k = 0; stood < want && k < want * BED_TRIES; k++) {
+      const heart = hearts[k % hearts.length]!;
+      const salt = [...seed, long, k];
+      const angle = propHash([...salt, 0x1b873593]) * Math.PI * 2;
+      const r = stand.reachM * Math.sqrt(propHash([...salt, 0x85ebca6b]));
+      const x = heart.x + Math.cos(angle) * r;
+      const y = heart.y + Math.sin(angle) * r;
+      // Down-current is east (docs/free-water-slice.md §5), so a stand leans
+      // with it, up to an eighth of a turn either way; a cluster has no side.
+      const turn = propHash([...salt, 0x27d4eb2d]);
+      const yawRad = long === across ? turn * Math.PI * 2 : ((turn * 2 - 1) * Math.PI) / 4;
+      if (Math.hypot(x - at.x, y - at.y) + long / 2 > at.radiusM) continue;
+      if (all.some((o) => Math.hypot(o.x - x, o.y - y) < stand.apartM)) continue;
+      if (!levelKelp(terrain, x, y, long, across, yawRad)) continue;
+      const lit = stand === BED_CLUSTERS && inGrove[k % hearts.length]!++ % GROVE_LIT.EACH === 0;
+      stood++;
+      all.push({ x, y });
+      const [lo, hi] = spec.scaleJitter;
+      yield {
+        placement: {
+          slug: stand.slug,
+          xM: x,
+          yM: y,
+          yawRad,
+          scale: lo + (hi - lo) * propHash([...salt, 0x9e3779b9]),
+          cellIndex: Math.floor(y / terrain.cellM) * terrain.cols + Math.floor(x / terrain.cellM),
+          bed,
+          glow: lit ? GROVE_LIT.PLANTS : 0,
+        },
+        spec,
+      };
+    }
+  }
+}
+
+/** Places tried a plant wanted, before a bed is called full. */
+const BED_TRIES = 40;
+
+/** The hearts of a bed's groves: spots of level kelp, `APART_M` from each other. */
+export function bedGroves(terrain: TerrainGrid, bed: KelpBed): { x: number; y: number }[] {
+  const seed = [Math.round(bed.x), Math.round(bed.y), Math.round(bed.radiusM)];
+  const discM2 = Math.PI * bed.radiusM * bed.radiusM;
+  const stands = Math.min(BED_STANDS.most, Math.max(1, Math.round(discM2 / BED_STANDS.areaM2)));
+  const want = Math.ceil(stands / BED_GROVE.STANDS);
+  const hearts: { x: number; y: number }[] = [];
+  const [long, across] = BED_STANDS.planM;
+  for (let k = 0; hearts.length < want && k < want * BED_TRIES; k++) {
+    const angle = propHash([...seed, k, 0x2545f491]) * Math.PI * 2;
+    const r = (bed.radiusM - long / 2) * Math.sqrt(propHash([...seed, k, 0x9e3779b1]));
+    const x = bed.x + Math.cos(angle) * r;
+    const y = bed.y + Math.sin(angle) * r;
+    if (hearts.some((o) => Math.hypot(o.x - x, o.y - y) < BED_GROVE.APART_M)) continue;
+    if (levelKelp(terrain, x, y, long, across, 0)) hearts.push({ x, y });
+  }
+  return hearts;
+}
+
+/** Whether a turned plan lies whole on open, unroofed Kelp Forest with no step across it. */
+function levelKelp(
+  terrain: TerrainGrid,
+  x: number,
+  y: number,
+  long: number,
+  across: number,
+  yawRad: number
+): boolean {
+  const { cols, rows, cellM } = terrain;
+  const cos = Math.cos(yawRad);
+  const sin = Math.sin(yawRad);
+  let shallowest = Number.POSITIVE_INFINITY;
+  let deepest = 0;
+  for (const u of [-0.5, 0, 0.5]) {
+    for (const v of [-0.5, 0, 0.5]) {
+      // three's yaw turns +x toward -z, which is north on the map.
+      const px = x + u * long * cos + v * across * sin;
+      const py = y - u * long * sin + v * across * cos;
+      const col = Math.floor(px / cellM);
+      const row = Math.floor(py / cellM);
+      if (col < 0 || row < 0 || col >= cols || row >= rows) return false;
+      const i = row * cols + col;
+      if (terrain.biomes[i] !== Biome.KelpForest || terrain.ceiling[i] !== 0) return false;
+      const floor = authoredFloorAtM(terrain, px, py);
+      shallowest = Math.min(shallowest, floor);
+      deepest = Math.max(deepest, floor);
+    }
+  }
+  return deepest - shallowest <= BED_STEP_M;
+}
+
 /**
  * The props a placed region's map ground stands at its baseline, in the map's
  * own metres (docs/world-map.md §7.6): the models a travel loads, and what the
  * region's baseline detail stands (#1488). The scatter reads the map's cells
  * alone, so these are the placements the session's layer stands on the room's
- * first ground, and the join and the return's swap trade like for like.
+ * first ground, and the join and the return's swap trade like for like. What
+ * the room alone names stands on the join: a map's ore, and on Marr Plateau
+ * its kelp beds, for which the session thins the open kelp round them.
  */
 export function mapProps(
   mapId: string,
@@ -852,15 +1172,120 @@ export function mapPlacements(
     floor: Array.from(cells.floor),
     ceiling: Array.from(cells.ceiling),
   };
-  return placeAll(terrain, ENVIRONMENT_PROPS, look, [], landmarks);
+  // Its kelp beds are not here, as its ore is not: where a garden pays is the
+  // room's to say (packages/shared/test/world.test.ts, "the public boundary"),
+  // so they stand when it names them, on the join.
+  return placeAll(terrain, ENVIRONMENT_PROPS, look, [], landmarks, {
+    garden: GARDEN_MAPS.has(mapId),
+  });
 }
+
+// ------------------------------------------------------------------ places
+
+/**
+ * TUNABLE — where a biome's props gather (#2373). Each cell rolled its own
+ * props alone and stood them anywhere in its 250 m, so the nearest prop to
+ * any point was the same 200-odd metres away and no spot looked like a place:
+ * a vent field was one chimney here and another over there.
+ *
+ * Every block of `BLOCK` by `BLOCK` cells has one heart, a corner where four
+ * of its cells meet. Those four stand `GATHERED` of the block's props between
+ * them, inside `REACH_M` of the corner, and the rest of its cells share what
+ * is left, one here and there, so a place has bare ground round it. The same
+ * number stands on average: the two shares sum to the block.
+ *
+ * A heart is a hash of its block's own column and row and nothing else. It
+ * never reads a floor, so a collapse moves only what stood on the ground that
+ * fell, as it did before (the locality guard above). `SALT` is which of the
+ * many such layouts every map wears: the best of 1,260 tried at putting light
+ * in each skirmish seat's opening frame, counted after the cap on a map's
+ * sources, and few props under its buildings. The backend's environmentBudget
+ * test holds both.
+ */
+export const PLACES = { BLOCK: 5, GATHERED: 0.68, REACH_M: 125, SALT: -1555323985 } as const;
+
+/** The corner a block's place stands round: the column and row it opens, in cells. */
+export function placeHeart(blockCol: number, blockRow: number): [number, number] {
+  const { BLOCK, SALT } = PLACES;
+  const along = (block: number, salt: number) =>
+    block * BLOCK + 1 + Math.floor(propHash([blockCol, blockRow, salt]) * (BLOCK - 1));
+  return [along(blockCol, SALT), along(blockRow, SALT + 1)];
+}
+
+/** A cell's part in its block's place: its share of the density, and the corner it leans to. */
+function placeOf(col: number, row: number): { share: number; corner: [number, number] | null } {
+  const { BLOCK, GATHERED } = PLACES;
+  const corner = placeHeart(Math.floor(col / BLOCK), Math.floor(row / BLOCK));
+  const [cx, cy] = corner;
+  const cells = BLOCK * BLOCK;
+  return col >= cx - 1 && col <= cx && row >= cy - 1 && row <= cy
+    ? { share: (GATHERED * cells) / 4, corner }
+    : { share: ((1 - GATHERED) * cells) / (cells - 4), corner: null };
+}
+
+/**
+ * TUNABLE — the share of its density the open kelp keeps on a map with marked
+ * beds: what the beds stand, the ground between them gives up, so a bed reads
+ * as the kelp there and the map costs what it did (gate 6). High's bound is a
+ * frame's time and its stands mark a bed, so there the open kelp has the rest
+ * back, after every slot Low stands and singly: a forest between its groves,
+ * which left the ground between them dark.
+ */
+export const OPEN_KELP_SHARE = 0.2;
+
+/**
+ * TUNABLE — the share of its density the plainest stone of two grounds keeps in
+ * the standard look (#2371). What people left (leavings.ts) stands inside gate
+ * 6's reservation, which the tightest map was already at, so the vein's boulders
+ * pay for the rig and its pipe, and the trench's spires for the growths. Not on
+ * Sorrowgate, which stands neither.
+ */
+export const PLAIN_SHARE: Readonly<Record<string, number>> = {
+  'env-vent-basalt': 0.73,
+  'env-trench-spire': 0.83,
+};
+
+/**
+ * Spots tried for a kelp plant in a cell whose neighbour drops away or rises
+ * past the row's `maxSlopeM`, before the cell stands without it. A cell at a
+ * cliff is level up to its own edge of it, and the slope rule refused it whole:
+ * 136 of the Kelp Labyrinth's 160 kelp cells once its walls stood (#2368), so
+ * its kelp walls stood bare.
+ */
+const LEVEL_TRIES = 12;
+
+/** The draw a lone plant of High's takes, past any a cell's own plants reach. */
+const LONE_KELP = 97;
+
+/**
+ * TUNABLE — how a garden stands its kelp (#2381). The Commune's sown ground is
+ * farm rows (docs/habitats.md §2), and the Furrow "a green terrace on bare
+ * rock, lit from its own pigment" (docs/mission-deep-furrow.md §1). By the
+ * scatter it stood two plants, since a garden is smaller than the block its
+ * place is drawn in. So each of its cells stands `PLANTS` down its own middle,
+ * north to south, and one cell's line runs on into the next. A plant strays
+ * `STRAY_M` from its place, so a line reads as planted and not as ruled. Each
+ * carries its own light, where one in three of a grove carries them all: lit
+ * by thirds, the lights stood as far apart down a line as from one line to
+ * the next, and a garden read as a lattice of lamps. It reads its own cell and
+ * no heart, so ground a mission sows stands its kelp as it turns and moves no
+ * other plant.
+ */
+export const GARDEN = { PLANTS: 3, STRAY_M: 9 } as const;
+
+/**
+ * What a scatter stands of the open kelp: all of it, `OPEN_KELP_SHARE` of it,
+ * with nothing else the plants that share left out, or a garden's lines.
+ */
+export type OpenKelp = 'whole' | 'thinned' | 'returned' | 'lines';
 
 /** Unbudgeted candidates, shared with the opt-in view-bounded material study.
  * Consumers must apply both reservations before creating instances. */
 export function* scatterProps(
   terrain: TerrainGrid,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS,
-  look: WorldLook = 'standard'
+  look: WorldLook = 'standard',
+  openKelp: OpenKelp = 'whole'
 ): Generator<{ placement: PropPlacement; spec: PropSpec }> {
   const { cols, rows, cellM } = terrain;
   if (specs.length === 0) return;
@@ -873,6 +1298,9 @@ export function* scatterProps(
     for (let col = 0; col < cols; col++) {
       const index = row * cols + col;
       const rock = isRock(index);
+      // Sorrowgate's look was accepted frame by frame on its own scatter
+      // (docs/sorrowgate-arch-study.md), so its props stay where they stood.
+      const place = look === 'standard' && !rock ? placeOf(col, row) : null;
 
       // Neighbour facts, computed once per cell: adjacency for nearRock, and
       // the worst open-to-open floor step for maxSlopeM.
@@ -895,14 +1323,17 @@ export function* scatterProps(
 
       for (let s = 0; s < specs.length; s++) {
         const spec = specs[s]!;
+        const isKelp = spec.slug === BED_CLUSTERS.slug;
+        const planted = isKelp && openKelp === 'lines';
         if (spec.stands === 'rock') {
           if (!rock) continue;
         } else {
           if (rock) continue;
           if (!spec.stands.includes(terrain.biomes[index] as Biome)) continue;
           if (spec.nearRock === 'require' && !hasRockNeighbour) continue;
-          if (spec.nearRock === 'exclude' && hasRockNeighbour) continue;
-          if (worstSlopeM > spec.maxSlopeM) continue;
+          if (spec.nearRock === 'exclude' && hasRockNeighbour && !planted) continue;
+          // Kelp stands on the level part of a cell at a cliff, below.
+          if (worstSlopeM > spec.maxSlopeM && !isKelp) continue;
         }
         if (spec.excludeRoofed && isRoofed(index)) continue;
 
@@ -919,17 +1350,52 @@ export function* scatterProps(
           terrain.ceiling[index]!,
           s,
         ];
-        const density = spec.density * (lookDensity[terrain.biomes[index] as Biome] ?? 1);
-        const whole = Math.floor(density);
-        const count = whole + (propHash([...cell, 0x1b873593]) < density - whole ? 1 : 0);
+        if (planted) {
+          for (const placement of gardenLine(terrain, spec, col, row, cell)) {
+            yield { placement, spec };
+          }
+          continue;
+        }
+        const density =
+          spec.density *
+          (lookDensity[terrain.biomes[index] as Biome] ?? 1) *
+          (place === null ? 1 : place.share * (PLAIN_SHARE[spec.slug] ?? 1));
+        const lot = propHash([...cell, 0x1b873593]);
+        const countAt = (share: number) => {
+          const whole = Math.floor(density * share);
+          return whole + (lot < density * share - whole ? 1 : 0);
+        };
+        // What High has back stands singly, one here and there over the whole
+        // biome, and in no place: a forest between its groves.
+        const lone = openKelp === 'returned';
+        if (lone && !isKelp) continue;
+        const count = lone
+          ? Number(propHash([...cell, 0x5bd1e995]) < spec.density * (1 - OPEN_KELP_SHARE))
+          : countAt(isKelp && openKelp === 'thinned' ? OPEN_KELP_SHARE : 1);
+        const corner = lone ? null : (place?.corner ?? null);
 
-        for (let k = 0; k < count; k++) {
+        for (let n = 0; n < count; n++) {
+          const k = lone ? LONE_KELP : n;
           // Inside its own cell, like an ember: a prop that leaned over a
           // boundary would dress ground of a different identity.
           const margin = Math.min(0.45, spec.footprintM / 2 / cellM);
-          const fx = margin + (1 - 2 * margin) * propHash([...cell, k, 0x85ebca6b]);
-          const fy = margin + (1 - 2 * margin) * propHash([...cell, k, 0xc2b2ae35]);
+          // Over the whole cell, or in the corner its place stands round.
+          const span = corner === null ? 1 - 2 * margin : PLACES.REACH_M / cellM - margin;
+          const inset = (at: number, corner: number | undefined, lot: number) =>
+            corner !== undefined && corner > at ? 1 - margin - span * lot : margin + span * lot;
+          let fx = inset(col, corner?.[0], propHash([...cell, k, 0x85ebca6b]));
+          let fy = inset(row, corner?.[1], propHash([...cell, k, 0xc2b2ae35]));
           const [lo, hi] = spec.scaleJitter;
+          if (isKelp && worstSlopeM > spec.maxSlopeM) {
+            const tall = spec.footprintM * hi;
+            const level = () =>
+              levelKelp(terrain, (col + fx) * cellM, (row + fy) * cellM, tall, tall, 0);
+            for (let t = 0; t < LEVEL_TRIES && !level(); t++) {
+              fx = margin + (1 - 2 * margin) * propHash([...cell, k, t, 0x2f0b4c47]);
+              fy = margin + (1 - 2 * margin) * propHash([...cell, k, t, 0x6c8e9cf5]);
+            }
+            if (!level()) continue;
+          }
           yield {
             placement: {
               slug: spec.slug,
@@ -938,12 +1404,42 @@ export function* scatterProps(
               yawRad: propHash([...cell, k, 0x27d4eb2d]) * Math.PI * 2,
               scale: lo + (hi - lo) * propHash([...cell, k, 0x9e3779b9]),
               cellIndex: index,
+              ...(isKelp && corner !== null ? { glow: k === 0 ? GROVE_LIT.PLANTS : 0 } : {}),
             },
             spec,
           };
         }
       }
     }
+  }
+}
+
+/** One garden cell's plants, each where it is level: on no wall, over no step and under no roof. */
+function* gardenLine(
+  terrain: TerrainGrid,
+  spec: PropSpec,
+  col: number,
+  row: number,
+  cell: readonly number[]
+): Generator<PropPlacement> {
+  const { cols, cellM } = terrain;
+  const [lo, hi] = spec.scaleJitter;
+  const tall = spec.footprintM * hi;
+  for (let k = 0; k < GARDEN.PLANTS; k++) {
+    const lot = (salt: number) => propHash([...cell, k, salt]);
+    const stray = (salt: number) => (lot(salt) * 2 - 1) * GARDEN.STRAY_M;
+    const xM = (col + 0.5) * cellM + stray(0x85ebca6b);
+    const yM = (row + (k + 0.5) / GARDEN.PLANTS) * cellM + stray(0xc2b2ae35);
+    if (!levelKelp(terrain, xM, yM, tall, tall, 0)) continue;
+    yield {
+      slug: spec.slug,
+      xM,
+      yM,
+      yawRad: lot(0x27d4eb2d) * Math.PI * 2,
+      scale: lo + (hi - lo) * lot(0x9e3779b9),
+      cellIndex: row * cols + col,
+      glow: 1,
+    };
   }
 }
 

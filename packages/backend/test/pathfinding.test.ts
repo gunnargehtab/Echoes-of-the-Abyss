@@ -113,8 +113,8 @@ describe('routing around ground', () => {
 
     // Pressed against the box from outside, at the reachable cell nearest
     // the order — which is under the south wall, not the west one the hull
-    // started facing — and without the search running every tick: an
-    // exhausted plan waits for the ground or the depth.
+    // started facing — and without the search running every tick, or on the
+    // beat: an exhausted plan waits for something to change (`steerPoint`).
     const x = Position.x[hull]!;
     const y = Position.y[hull]!;
     const inside = x > 3250 && x < 4750 && y > 3250 && y < 4750;
@@ -208,6 +208,34 @@ describe('Pathfinder', () => {
     assert.ok(route.length >= 2, 'a partial route is still a route');
     const lastX = route[route.length - 2]!;
     assert.equal(lastX, terrain.cellCentreX(3), 'ending at the last open column');
+  });
+
+  it('ends where a hull that rises there meets no roof (#2394)', () => {
+    // A wall across the map with a tunnel through it, and an order on the wall's top
+    // beside the tunnel: the nearest water to it is under the roof.
+    const terrain = new Terrain(2000, 2000, CELL_M, { floorM: 2600 });
+    terrain.fillGround(750, 0, 750, 2000, SHELF);
+    terrain.fillGround(750, 1000, 750, 250, { floorM: 1400, ceilingM: 520 });
+    const finder = new Pathfinder(terrain.cols, terrain.rows);
+    const endOf = (fromX: number, fromY: number, risesToM?: number): number[] => {
+      const route: number[] = [];
+      assert.equal(finder.findPath(terrain, fromX, fromY, 1125, 875, 900, route, risesToM), false);
+      return route.slice(-2);
+    };
+    const [inTunnel, atWall] = [
+      [1125, 1125],
+      [625, 875],
+    ];
+    assert.deepEqual(endOf(125, 1875), inTunnel, 'one that keeps its depth ends nearest');
+    assert.deepEqual(endOf(125, 1875, 0), atWall, 'one that climbs ends at the open wall');
+    assert.equal(finder.shortBy, 20, 'and that far short of it');
+    assert.deepEqual(endOf(1375, 1125, 0), [1625, 875], 'out of the tunnel too, by its near end');
+    // One rising to 400 m would not get over the 380 m wall from anywhere.
+    assert.deepEqual(endOf(125, 1875, 400), inTunnel);
+    // With both ends of the tunnel shut there is no better place, so it ends as before.
+    terrain.fillGround(500, 1000, 250, 250, SHELF);
+    terrain.fillGround(1500, 1000, 250, 250, SHELF);
+    assert.deepEqual(endOf(1375, 1125, 0), inTunnel);
   });
 
   it('is empty for two points in one cell', () => {

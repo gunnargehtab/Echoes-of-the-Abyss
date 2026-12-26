@@ -26,10 +26,9 @@ export const FLIGHT_CAMERA = {
 } as const;
 
 /**
- * TUNABLE — docs/free-camera.md §4, "The study's camera feel" (#1775). How the
- * free-water study's orbit moves between the poses the player asks for. Camera
- * only, never hull movement; a drag's release is measured on every map, but only
- * the study's camera eases, coasts or glides by these.
+ * TUNABLE — docs/free-camera.md §4, "The camera's feel" (#1775, #2370). How the
+ * orbit moves between the poses the player asks for, in every match. Camera
+ * only, never hull movement.
  */
 export const CAMERA_FEEL = {
   /** A step (wheel, arrows, edge) closes its gap by a factor of e in this time. */
@@ -281,6 +280,117 @@ export const FREE_WATER_HIGH_VENTS = {
 } as const;
 
 /**
+ * TUNABLE — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367):
+ * the crater's approved animals on the three skirmish maps, at the High
+ * graphics quality alone. The crater's are slots an author placed; these stand
+ * by one rule from what the room publishes about a map: its cells, its kelp
+ * beds and its resource fields (mapLife.ts). Never from who stands where.
+ *
+ * A row is one habitat's animals. `OVER_FLOOR_M` is how far over the seabed a
+ * school's loop runs, in metres of depth; `DEPTH_M` a depth in the water
+ * instead, for what hangs and does not swim. A `MOTION` and a `STATION` read as
+ * `FREE_WATER_HIGH_LIFE`'s do.
+ */
+export const MAP_LIFE = {
+  SEED: 2367,
+  /**
+   * The lines no body's axis crosses, metres: the Lid's, the Shelf's and the
+   * Mid-Water's floors (docs/systems-depth.md §1), and the one under which
+   * nothing in the bestiary lives (docs/bestiary.md §4).
+   */
+  LINES_M: [150, 400, 1800, 2700],
+  /** The least water under a loop, metres of depth: 24 drawn metres, over a vent field's 21 of relief. */
+  CLEAR_M: 110,
+  /**
+   * Schooling fry round a marked bed's groves, one grove in two, under the
+   * Shelf's 400 m line alone. The Lampfry, whose scatter is a tell, lives over
+   * that line (docs/bestiary.md §4), so a shoal seen there is always theirs.
+   */
+  BED_FRY: {
+    SCHOOLS: 3,
+    COUNT: 40,
+    OVER_FLOOR_M: 120,
+    MOTION: { radiusM: 75, periodS: 320, depthSwingM: 8, axisM: 0.06 },
+    STATION: { alongM: 7, acrossM: 1.6, depthM: 5 },
+  },
+  /**
+   * One ray gliding round a marked bed, in the water the hulls work: the one
+   * body of a bed a player sees from past a few hundred metres.
+   */
+  BED_RAY: {
+    OVER_FLOOR_M: 190,
+    MOTION: { radiusM: 150, periodS: 420, depthSwingM: 14, axisM: 0.76, bankDeg: 18 },
+  },
+  BED_CRABS: { COUNT: 4, MOTION: { radiusM: 20, periodS: 240, depthSwingM: 0, axisM: 0 } },
+  /** Outer fish milling round a vent field's stacks, dark against their light. */
+  VENT: {
+    SCHOOLS: 3,
+    COUNT: 9,
+    OVER_FLOOR_M: 200,
+    MOTION: { radiusM: 48, periodS: 170, depthSwingM: 25, axisM: 0.78 },
+    STATION: { alongM: 20, acrossM: 3, depthM: 12 },
+  },
+  /** A looser school of them round a ruin, and round a grove no map marks as a bed. */
+  SCHOOL: {
+    SCHOOLS: 2,
+    COUNT: 7,
+    OVER_FLOOR_M: 170,
+    MOTION: { radiusM: 85, periodS: 320, depthSwingM: 11, axisM: 0.78 },
+    STATION: { alongM: 14, acrossM: 6, depthM: 14 },
+  },
+  /** Deep fish over a trench floor, each with its six seats of light. */
+  TRENCH: {
+    COUNT: 10,
+    OVER_FLOOR_M: 160,
+    MOTION: { radiusM: 44, periodS: 240, depthSwingM: 30, axisM: 0.28 },
+  },
+  /**
+   * Comb jellies in the dark water over a trench, a loose column of them from
+   * under the Shelf's line down to the one nothing lives under: the one thing in
+   * the frame that says how far the drop goes, and the lights a hull at the
+   * bottom has over it. A trench is pitch black (docs/environments.md §3), and
+   * where the column ended at the Mid-Water's floor a low camera in one looked
+   * at nothing.
+   */
+  COMBS: {
+    COUNT: 16,
+    DEPTH_M: [430, 1750],
+    /** The rest of it, in the band under that line. */
+    DEEP: { COUNT: 12, DEPTH_M: [1830, 2690] },
+    SPREAD_M: 120,
+    MOTION: { radiusM: 16, periodS: 420, depthSwingM: 8, axisM: 2.51, bankDeg: 8 },
+  },
+  /** Lanterns adrift over a kelp bed and over an ore field, on the Shelf. */
+  LANTERNS: {
+    BED: 5,
+    FIELD: 3,
+    DEPTH_M: [165, 215],
+    SPREAD_M: 190,
+    MOTION: { radiusM: 14, periodS: 280, depthSwingM: 10, axisM: 2.76, bankDeg: 12 },
+  },
+  /** One manta over each ore field, grazing what the field's haze feeds. */
+  MANTA: {
+    DEPTH_M: 185,
+    MOTION: { radiusM: 95, periodS: 330, depthSwingM: 8, axisM: 0.79, bankDeg: 32 },
+  },
+  /**
+   * A river of lanterns over each quarter of 16 by 16 cells, where its water is
+   * deepest: the crater's far bloom (`FREE_WATER_HIGH_LIFE.BLOOM`), shorter and
+   * half as many, on the same kind of eddy.
+   */
+  RIVER: {
+    BLOCK: 16,
+    COUNT: 60,
+    RADII_M: [560, 260],
+    SPAN_DEG: 230,
+    DEPTH_M: 200,
+    STATION: { acrossM: 55, depthM: 35 },
+    MOTION: { periodS: 9000, depthSwingM: 0, axisM: 2.76, bankDeg: 12 },
+    EDDY: { SKEW: 0.3, SPREAD: 0.4, WANDER_M: [8, 20], WANDER_LAPS: [9, 22] },
+  },
+} as const;
+
+/**
  * docs/free-water-slice.md §9, Opening view: how the study's orbit opens on the
  * first sight of the force. SPEC: the heading toward mark A, 34 degrees east
  * of north; 15 degrees of pitch; the focus at the hulls' 300 m exercise depth.
@@ -440,7 +550,11 @@ export const HIGH_GRAPHICS = {
    * `RADIUS_M` how far its pool and its volume reach; `HEIGHT_M` how high over
    * the ground its light stands, which is also how wide its pool is: a kelp
    * stand's tips and a chimney's column are tens of metres up. `MAX` caps the
-   * sources a ground draws, brightest first, and `VOLUME` scales the light a
+   * sources a ground draws: past it, each `FAIR_M` square of the map keeps its
+   * brightest source of each family, and the brightest of the rest fill it
+   * (TUNABLE, #2373). Brightest first alone spent the cap on the vent field and
+   * the groves, and left the ore and a seat's own shelf dark. `VOLUME`
+   * scales the light a
    * source scatters in the water against the light it puts on the ground.
    * `VOLUME_FALLOFF` is how fast that light dies from the source out: at a
    * fifth of the radius it has halved. `EMBER_SHARE` is how much of a source
@@ -454,6 +568,7 @@ export const HIGH_GRAPHICS = {
     ore: { POWER: 1.5, RADIUS_M: 70, HEIGHT_M: 12 },
     civic: { POWER: 6, RADIUS_M: 140, HEIGHT_M: 15 },
     MAX: 192,
+    FAIR_M: 750,
     VOLUME: 0.2,
     VOLUME_FALLOFF: 24,
     EMBER_SHARE: 0.2,
@@ -1673,10 +1788,10 @@ export const ACTIVE_SONAR = {
  * (~2,600 m of span) inside ~570 world metres of relief: deep trenches read as
  * deep, and the far wall of one still fits under a 55° camera.
  *
- * A look, and on every shipped map nothing measures through it. In shared for
- * one reader besides the view: on the volumetric crater, separation measures
- * hulls and structures' roofs as the view draws them, so what the player sees
- * clear is clear (docs/free-water-slice.md §9).
+ * A look, and on most maps nothing measures through it. In shared for one
+ * reader besides the view: on volumetric ground, which is the crater and the
+ * Kelp Labyrinth (#2370), separation measures hulls and structures as the view
+ * draws them, so what the player sees clear is clear (docs/systems-depth.md §2).
  */
 export const DEPTH_VISUAL_M_PER_M = 0.22;
 
@@ -3582,6 +3697,13 @@ export const MOVEMENT = {
   ROUTE_REVALIDATE_TICKS: 12,
   /** Depth change that invalidates a route: passability is a function of depth. */
   ROUTE_DEPTH_TOLERANCE_M: 50,
+  /**
+   * How long a hull under way may get no nearer the turn it steers at, in ticks, before
+   * a route nothing else would search again is searched from where it is (#2395). Longer
+   * than a hull in open water takes to close a metre. Also how often the route of a hull
+   * that rises is searched again while it is held at a roof (#2394).
+   */
+  ROUTE_STALL_TICKS: 60,
 } as const;
 
 /**
@@ -3603,6 +3725,15 @@ export const SEPARATION = {
   COINCIDENT_EPSILON_M: 0.01,
   /** Spatial-hash cell for the separation query. A few hull lengths. */
   CELL_M: 200,
+  /**
+   * How fast a hull drawn clear over or under a work is moved out beside it,
+   * metres a second, when its depth order ends inside the work
+   * (docs/systems-depth.md §2, #2370). A hull inside a work is put out in one
+   * step, since the player can see that state is wrong. This one is not in it
+   * yet, and one step threw a hauler rising to its depot up to 173 m sideways.
+   * Faster than any hull that takes a depth order, so none presses back in.
+   */
+  EASE_OUT_MPS: 150,
   /**
    * How far off dead opposite a hull the edge point it is sent to is kept,
    * radians (#1214). A move to a point inside a footprint is sent to the edge

@@ -86,7 +86,8 @@ The domain of the Abyssal Directorate.
 
 - Pitch-black voids
 - Jagged rock walls
-- Occasional red biolights from abyssal creatures
+- No light but an animal's: comb jellies' lime points down the drop, and pinpricks on the fish
+  at its floor. None is red, which is the Directorate's and a threat's (the owner's call, #2367)
 - Thick volumetric fog
 
 **Materials:** Abyssal chitin, hardened stone, blackened steel
@@ -244,6 +245,31 @@ gazetteer, and an argument about sound. It is not a mood board entry.
   wall, and a grave at Halvard, which is entered by nobody and passed with engines cut
 - Chitin growths → Directorate bio-engineering
 - Crystal shrines → Hadron rituals
+
+### Where they stand
+
+Coral Ruins are a story already, and stand by the scatter. The other four are five models
+([asset-prompts-3d.md](asset-prompts-3d.md) Block 4) placed by one rule, from the published
+chart and never by hand
+([#2371](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2371)). A chart is read in
+quarters of 16 by 16 cells, 4 km a side, and a quarter holds at most one of each story, on the
+best ground it has for it:
+
+| Story | What stands | Its ground, the best first |
+| --- | --- | --- |
+| Dead works | A rig, and two lengths of its pipe on one line away from it | Thermal Vein, 38 to 62 m from a chimney; a vein's bare floor; Open Water |
+| A wreck | The ore hauler, her back broken | Kelp Forest, by a lit cluster outside any marked bed or garden; Open Water |
+| Directorate leavings | Three growths, no two of a size | Thermal Vein, at a chimney's foot; Abyssal Trench |
+| Knights' leavings | One shrine | Resonance Field, by its own seams |
+
+A dead thing carries no light, so each stands beside something that does wherever its ground
+has one. On an unlit vein floor at 2,600 m the rig could not be seen from 330 m. A rig keeps
+clear of live ore by 120 m from the field's rim, since what it stood over is finished. Every
+piece lies on level ground of its story's own biome, laid to the slope, and gives way to what
+the scatter stands there, so nothing else moves for it. Low stands the first of each story on
+a map, and High every quarter's. None stands within 330 m of a seat's buildings, and Sorrowgate
+stands none: its frames were accepted as they are. All of it is dressing, and says nothing a
+chart does not. `packages/frontend/src/game/leavings.ts` transcribes the table.
 
 ### The Campaign, on this ground
 

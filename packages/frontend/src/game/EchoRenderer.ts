@@ -3442,10 +3442,10 @@ export class EchoRenderer {
    */
   setConn(conn: PerspectiveView): void {
     this.conn = conn;
-    // The free-water study's camera eases, coasts, glides and follows
-    // (docs/free-camera.md §4, "The study's camera feel"); every other match
-    // keeps the instant camera, so the switch is the study's own predicate.
-    conn.setCameraFeel(this.controlsStudy);
+    // A match's camera eases, coasts, glides and follows (docs/free-camera.md
+    // §4, "The camera's feel"): the study's alone until #2370. The board's view
+    // has no hand on it and keeps the instant one.
+    conn.setCameraFeel(true);
   }
 
   /**
@@ -3617,12 +3617,14 @@ export class EchoRenderer {
   }
 
   /**
-   * The water under a pointer, or null before the conn view exists — or when
+   * The ground under a pointer, or null before the conn view exists — or when
    * the pointer is past a placed mission's edge, where the exterior takes no
-   * orders (docs/world-map.md §7.4 rule 3, #1461).
+   * orders (docs/world-map.md §7.4 rule 3, #1461), or on no ground at all in a
+   * view that looks past it: a place is ground, so the focus plane is no answer
+   * for a rally or a site (docs/free-camera.md §4).
    */
   private screenToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
-    if (this.conn?.refusesPick(clientX, clientY) === true) return null;
+    if (this.conn?.refusesPick(clientX, clientY, true) === true) return null;
     return this.conn?.resolveGround(clientX, clientY) ?? null;
   }
 
@@ -3968,8 +3970,7 @@ export class EchoRenderer {
     /** A left press aimed by an armed attack-move or a pending build, likewise. */
     let pendingAim: { x: number; y: number; queued: boolean } | null = null;
     /**
-     * A right press in the free-water study that has not yet moved past the
-     * click slop (docs/free-camera.md §4, decision 3): past it the press is an
+     * A right press that has not yet moved past the click slop (docs/free-camera.md §4, decision 3): past it the press is an
      * orbit and its click is dropped; released inside it, it was the click.
      */
     let rightPress: { x: number; y: number; atMs: number } | null = null;
@@ -4024,7 +4025,7 @@ export class EchoRenderer {
     let minimapDrag = false;
     /**
      * Where a press on the scope landed, until the pointer leaves the click
-     * slop. In the free-water study the press glides (docs/free-camera.md §4,
+     * slop. The press glides (docs/free-camera.md §4,
      * rule 4), and the scrub after it would cut over the glide on its first
      * pixel, so the scrub waits for `DRAG_SLOP_PX` as the marquee does.
      */
@@ -4095,7 +4096,7 @@ export class EchoRenderer {
       // interpretation happens.
       if (e.button === 0 && this.pressMinimap(e.clientX, e.clientY)) {
         minimapDrag = true;
-        minimapPress = this.controlsStudy ? { x: e.clientX, y: e.clientY } : null;
+        minimapPress = { x: e.clientX, y: e.clientY };
         capture(e.pointerId);
         return;
       }
@@ -4119,10 +4120,10 @@ export class EchoRenderer {
         capture(e.pointerId);
         return;
       }
-      // In the study a right press may yet become an orbit (docs/free-camera.md
-      // §4, decision 3), whatever else it is waiting to be: an order below, or
-      // nothing while a MOVE 3D preview is armed.
-      if (e.button === 2 && this.controlsStudy) {
+      // A right press may yet become an orbit (docs/free-camera.md §4, decision
+      // 3), whatever else it is waiting to be: an order below, or nothing while
+      // a MOVE 3D preview is armed.
+      if (e.button === 2) {
         rightPress = { x: e.clientX, y: e.clientY, atMs: eventMs(e) };
         capture(e.pointerId);
       }
@@ -4295,7 +4296,7 @@ export class EchoRenderer {
         return;
       }
 
-      // A pan or an orbit let go while moving carries on in the study (rule
+      // A pan or an orbit let go while moving carries on (rule
       // 2); held still first, it stops where it is.
       if (orbiting || panning) {
         const speed = dragSpeed.release(eventMs(e));
@@ -4328,7 +4329,7 @@ export class EchoRenderer {
       // macOS turns Shift + wheel into a sideways scroll, so there the notch
       // arrives on `deltaX` with `deltaY` at 0 — which read as down, and sank
       // the focus whichever way the wheel turned (#1338).
-      // A notch is a step, which the study's camera eases toward (rule 3).
+      // A notch is a step, which the camera eases toward (rule 3).
       if (e.shiftKey) {
         const notch = e.deltaY !== 0 ? e.deltaY : e.deltaX;
         if (notch !== 0) this.conn?.stepFocusBy(notch < 0 ? FOCUS_STEP_M : -FOCUS_STEP_M);
@@ -4661,7 +4662,7 @@ export class EchoRenderer {
     selectAllOfType: boolean,
     // When the click happened, not when it was handled: a slow frame hands a
     // double-click's two releases over late and apart, and timed on arrival it
-    // read as two clicks, which since #1775 also loses the study's follow.
+    // read as two clicks, which since #1775 also loses the follow.
     clickedAtMs: number = performance.now()
   ): void {
     const rect = EchoRenderer.normalise(box);
@@ -4692,9 +4693,9 @@ export class EchoRenderer {
             if (unit.kind === kind) this.selected.add(unit.id);
           }
           this.onSelectionChanged();
-          // In the study a double-click also follows the hull it landed on
+          // A double-click also follows the hull it landed on
           // (docs/free-camera.md §4, decision 2); Alt-click only selects.
-          if (doubled && this.controlsStudy) this.conn?.follow([hit]);
+          if (doubled) this.conn?.follow([hit]);
           return;
         }
       }
@@ -4784,13 +4785,13 @@ export class EchoRenderer {
 
     const now = performance.now();
     if (this.lastGroupRecall.group === group && now - this.lastGroupRecall.at < DOUBLE_TAP_MS) {
-      // In the study the second recall glides to the group and follows it
+      // The second recall glides to the group and follows it
       // (docs/free-camera.md §4, "Focus and follow"). Only its hulls in the
       // water can be followed; a group of structures, or of hulls all aboard
-      // a transport, is glided to there and cut to elsewhere, as it always was.
+      // a transport, is glided to.
       const hulls = alive.filter((id) => this.units.some((u) => u.id === id));
-      if (this.controlsStudy && hulls.length > 0) this.conn?.follow(hulls);
-      else this.centreOnSelection(this.controlsStudy);
+      if (hulls.length > 0) this.conn?.follow(hulls);
+      else this.centreOnSelection(true);
     }
     this.lastGroupRecall = { group, at: now };
   }
@@ -4810,7 +4811,7 @@ export class EchoRenderer {
     );
   }
 
-  /** Centre on the selection: by a glide when `glide` (the study's jump, rule 4), else a cut. */
+  /** Centre on the selection: by a glide when `glide` (a jump, rule 4), else a cut. */
   private centreOnSelection(glide = false): void {
     const members = [...this.selected];
     if (members.length === 0) return;
@@ -4980,8 +4981,8 @@ export class EchoRenderer {
 
   /**
    * A press on the scope jumps the camera there; a drag scrubs it. Returns
-   * true when the point was inside the scope. In the free-water study the
-   * press glides (docs/free-camera.md §4, rule 4) and the scrub stays under
+   * true when the point was inside the scope. The press glides
+   * (docs/free-camera.md §4, rule 4) and the scrub stays under
    * the hand (rule 1).
    */
   private pressMinimap(clientX: number, clientY: number, press = true): boolean {
@@ -6465,7 +6466,7 @@ export class EchoRenderer {
     this.selected.clear();
     this.selected.add(next.id);
     this.onSelectionChanged();
-    this.centreOnSelection(this.controlsStudy);
+    this.centreOnSelection(true);
   }
 
   /**
@@ -7053,7 +7054,7 @@ export class EchoRenderer {
     if (this.pendingBuild === null) return;
     const water = this.screenToWorld(clientX, clientY);
     if (water === null) {
-      if (this.conn?.flying) this.refuse('NO WATER TARGET');
+      if (this.conn?.looksPastGround) this.refuse('NO WATER TARGET');
       return;
     }
     const stats = structureStatsFor(this.pendingBuild);
@@ -7310,7 +7311,7 @@ export class EchoRenderer {
     const water = this.screenToWater(clientX, clientY);
     if (units.length === 0) return;
     if (water === null) {
-      if (this.conn?.flying) this.refuse('NO WATER TARGET');
+      if (this.conn?.looksPastGround) this.refuse('NO WATER TARGET');
       return;
     }
     const ids = this.movable(units.map((u) => u.id));
@@ -7523,7 +7524,7 @@ export class EchoRenderer {
         this.orderMarkers.push({ kind: 'move', x: place.x, y: place.y, atMs: performance.now() });
         this.ordersSeq++;
         this.callbacks.onInterfaceCue('order');
-      } else if (yards.length > 0 && this.conn?.flying) {
+      } else if (yards.length > 0 && this.conn?.looksPastGround) {
         this.refuse('NO WATER TARGET');
       }
       return;
@@ -7596,7 +7597,7 @@ export class EchoRenderer {
       if (moving.length === 0) return;
       this.callbacks.onMoveOrder(moving, water.x, water.y, queued, water.depthM);
       this.noteOrder(moving, 'move', water.x, water.y, queued, water.depthM);
-    } else if (water === null && this.conn?.flying) {
+    } else if (water === null && this.conn?.looksPastGround) {
       this.refuse('NO WATER TARGET');
     }
   }
@@ -8641,26 +8642,23 @@ export class EchoRenderer {
   }
 
   /**
-   * Where the player is listening from: the water under the screen centre,
-   * asked of the conn camera. Before the conn exists there is no rendered
-   * position to match, and the map origin is as honest as any.
+   * Where the player is listening from: over the camera's focus
+   * (docs/audio-direction.md), which is what the screen's centre is on at every
+   * tilt. Asked of the ground under the centre, the ear went to the map's edge
+   * once a view looked up past it (#2370). Before the conn exists there is no
+   * rendered position to match, and the map origin is as honest as any.
    *
    * Shared by the contact picture and the tuned bed so the two cannot disagree
    * about where the ear is — a bed centred somewhere the contacts are not
    * would put the water and the things in it in different rooms.
    */
   private earPosition(): { x: number; y: number } {
-    if (this.conn?.flying) return this.conn.eyePosition;
-    const rect = this.app.canvas.getBoundingClientRect();
-    // The ground itself rather than `screenToWorld`: the ear is not an order,
-    // so a centre ray that meets a placed mission's exterior first still puts
-    // it on the ground the player is looking at, clamped onto the map (#1461).
-    return (
-      this.conn?.resolveGround(rect.left + rect.width / 2, rect.top + rect.height / 2) ?? {
-        x: 0,
-        y: 0,
-      }
-    );
+    if (this.conn === null) return { x: 0, y: 0 };
+    if (this.conn.flying) return this.conn.eyePosition;
+    // The conn view holds its focus on the map, a placed mission's rectangle
+    // included (docs/world-map.md §7.4 rule 1).
+    const { xM: x, yM: y } = this.conn.frame;
+    return { x, y };
   }
 
   /**
@@ -9081,7 +9079,7 @@ export class EchoRenderer {
     return 'contact';
   }
 
-  /** Move the camera to a logged position: a glide in the study (docs/free-camera.md §4). */
+  /** Move the camera to a logged position: a glide (docs/free-camera.md §4). */
   focusOn(x: number, y: number): void {
     this.conn?.glideTo(x, y);
   }
@@ -9119,7 +9117,7 @@ export class EchoRenderer {
     }
     if (vx === 0 && vy === 0) return;
     // `panBy` moves the ground with the pointer; looking right means the
-    // ground goes left. A step, so the study's camera gathers speed and
+    // ground goes left. A step, so the camera gathers speed and
     // settles rather than starting and stopping dead (docs/free-camera.md §4,
     // rule 3).
     this.conn.panStep(-vx * EDGE_SCROLL_PX_PER_S * dt, -vy * EDGE_SCROLL_PX_PER_S * dt);
@@ -13387,14 +13385,20 @@ export class EchoRenderer {
         .lineTo(x1 * k, y1 * k)
         .stroke({ width: 2, color: UI.text, alpha: 0.85 });
     }
-    if (this.conn?.flying) {
+    // Where the eye is and which way it faces, while no footprint can say it: in
+    // flight, and from an orbit that looks up past the ground.
+    const noFootprint = box !== null && box.outline.length === 0;
+    if (this.conn !== null && (this.conn.flying || noFootprint)) {
       const eye = this.conn.eyePosition;
-      const attitude = this.conn.flightReading();
-      const x = eye.x * k;
-      const y = eye.y * k;
+      const bearingDeg = this.conn.flying
+        ? this.conn.flightReading().bearingDeg
+        : -this.conn.frame.yawDeg;
+      // An orbit's eye may stand past the map's edge, and its mark stays on the scope.
+      const x = this.conn.flying ? eye.x * k : Math.min(size, Math.max(0, eye.x * k));
+      const y = this.conn.flying ? eye.y * k : Math.min(size, Math.max(0, eye.y * k));
       og.circle(x, y, 3).stroke({ width: 1, color: UI.text });
-      if (attitude.bearingDeg !== null) {
-        const bearing = (attitude.bearingDeg * Math.PI) / 180;
+      if (bearingDeg !== null) {
+        const bearing = (bearingDeg * Math.PI) / 180;
         og.moveTo(x, y)
           .lineTo(x + Math.sin(bearing) * 12, y - Math.cos(bearing) * 12)
           .stroke({ width: 2, color: UI.text });
@@ -14653,8 +14657,8 @@ export class EchoRenderer {
     const canBuild = this.economyShown();
     if (this.selected.size === 0) {
       return canBuild
-        ? `LMB drag select  ·  MMB pan  ·  L+R drag depth  ·  ${this.buildKeyHint()} build  ·  1-9 groups  ·  wheel zoom`
-        : 'LMB drag select  ·  MMB pan  ·  L+R drag depth  ·  1-9 groups  ·  wheel zoom';
+        ? `LMB drag select  ·  MMB pan  ·  RMB drag orbit  ·  L+R drag depth  ·  ${this.buildKeyHint()} build  ·  1-9 groups  ·  wheel zoom`
+        : 'LMB drag select  ·  MMB pan  ·  RMB drag orbit  ·  L+R drag depth  ·  1-9 groups  ·  wheel zoom';
     }
     const structure = this.structures.find((s) => this.selected.has(s.id));
     if (structure !== undefined) {

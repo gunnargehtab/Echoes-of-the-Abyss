@@ -30,6 +30,7 @@ import {
   type EchoSnapshot,
   type UnitStats,
 } from '@echoes/shared';
+import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { spawnUnit } from '../src/sim/world.ts';
 import { Terrain } from '../src/sim/terrain.ts';
@@ -536,6 +537,192 @@ describe('every carrier in the roster', () => {
         berthsBefore,
         `${carrier.name}'s flight was charged when the hull was, and not again`
       );
+    }
+  });
+});
+
+describe('a deck beside a wall (#2390)', () => {
+  // A craft has no depth drive, but the ground lifts what stands in it, and a craft
+  // still under way opens fire on nothing of its own.
+  for (const [where, mapId, x, y, depth, facing] of [
+    ['50 m off a cliff', 'abyssal-rift-corridor', 6200, 3625, 600, Math.PI],
+    ['hard in a corner of two walls', 'kelp-labyrinth', 5255, 5745, 600, -Math.PI / 4],
+    ['at a wall by the map’s edge', 'kelp-labyrinth', 1756, 125, 1770, 0],
+    [
+      'with open water on one side at the launch and the other at station',
+      'ventfront-divide',
+      5500.4,
+      5195.6,
+      600,
+      0,
+    ],
+  ] as const) {
+    it(`launches no craft into the rock, and each comes to its station: ${where}`, () => {
+      for (const carrier of CARRIERS) {
+        const faction = carrier.faction!;
+        const enemy = faction === Faction.Bathyarch ? Faction.Pelagia : Faction.Bathyarch;
+        const match = new Match(mapById(mapId), { fauna: false, seed: 838 });
+        match.addPlayer(0, faction);
+        match.addPlayer(1, enemy);
+        const eid = hull(match, 0, faction, carrier.kind, x, y, depth);
+        // Facing its enemy, for the one deck that opens only ahead of its hull.
+        Heading.rad[eid] = facing;
+        const foe = [x + Math.cos(facing) * 1000, y + Math.sin(facing) * 1000] as const;
+        hull(match, 1, enemy, UnitKind.Corvette, ...foe, depth);
+        const { terrain } = match.world;
+        let launched = 0;
+        const seconds = FLIGHT.LAUNCH_INTERVAL_S * carrier.flight!.capacity + 10;
+        for (let step = 0; step < seconds * SIM.TICK_HZ; step++) {
+          match.update(STEP_MS);
+          for (const craft of flightOf(match, eid).slice(launched)) {
+            launched++;
+            const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
+            const which = `${carrier.name}'s craft ${launched} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
+            assert.ok(terrain.admits(cx, cy, depth), `${which} was launched into the rock`);
+          }
+        }
+        assert.equal(launched, carrier.flight!.capacity, `the premise: ${carrier.name}'s deck`);
+        flightOf(match, eid).forEach((craft, i) => {
+          const [cx, cy] = [Position.x[craft]!, Position.y[craft]!];
+          const which = `${carrier.name}'s craft ${i + 1} at ${cx.toFixed(0)}, ${cy.toFixed(0)}`;
+          assert.equal(Position.depth[craft], depth, `${which} left its band`);
+          assert.ok(terrain.admits(cx, cy, depth), `${which} is in the rock`);
+          assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
+        });
+      }
+    });
+  }
+
+  it('comes round to its stations when the carrier drives up to a wall with its craft out', () => {
+    // The deck is emptied in open water, and then the carrier is sent up to the wall. A
+    // station turns across it from its craft there, and one way round is rock.
+    for (const [mapId, kind, from, to] of [
+      ['ventfront-divide', UnitKind.Offertory, [3025, 3859], [2674, 3367]],
+    ] as const) {
+      const faction = statsFor(kind).faction!;
+      const enemy = faction === Faction.Bathyarch ? Faction.Pelagia : Faction.Bathyarch;
+      const match = new Match(mapById(mapId), { fauna: false, seed: 838 });
+      match.addPlayer(0, faction);
+      match.addPlayer(1, enemy);
+      const eid = hull(match, 0, faction, kind, ...from, 600);
+      const foe = hull(match, 1, enemy, UnitKind.Corvette, from[0], from[1] + 700, 600);
+      Heading.rad[eid] = Math.PI / 2;
+      advance(match, FLIGHT.LAUNCH_INTERVAL_S * statsFor(kind).flight!.capacity + 1);
+      const flight = flightOf(match, eid);
+      assert.equal(
+        flight.length,
+        statsFor(kind).flight!.capacity,
+        'the premise: the deck is empty'
+      );
+      // Nothing left to chase: stations are the subject.
+      Position.x[foe] = 200;
+      Position.y[foe] = 7800;
+      match.orderMove(0, eid, ...to);
+      advance(match, 75);
+      for (const craft of flight) {
+        const [dx, dy] = [
+          Position.x[craft]! - Position.x[eid]!,
+          Position.y[craft]! - Position.y[eid]!,
+        ];
+        const which = `a craft ${dx.toFixed(0)}, ${dy.toFixed(0)} m off its carrier`;
+        assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
+      }
+    }
+  });
+
+  // Rock or the map's edge beside a carrier, on the way its craft go round it. In the last
+  // both ways are open, and the first turn of the route is now on one side, now on the other.
+  for (const [where, map, from, at] of [
+    ['along a wall', 'abyssal-rift-corridor', [6820.2, 2182.1], [6787.7, 3039.1]],
+    ['along the map’s edge', undefined, [40, 6000], [40, 6900]],
+    ['past a corner of rock', 'ventfront-divide', [4317.8, 6253.5], [4246, 5360]],
+    ['to the back of a wall, past its end', 'ventfront-divide', [2775, 5228.5], [1834.6, 5197.7]],
+    ['either way', 'ventfront-divide', [2328.5, 2897.2], [2183.5, 3776.6]],
+  ] as const) {
+    it(`sends every craft at its target, round its own carrier: ${where}`, () => {
+      const kind = UnitKind.Offertory;
+      const { capacity, craft: craftKind } = statsFor(kind).flight!;
+      const open = { terrain: new Terrain(12000, 12000, 250, { floorM: 3200 }) };
+      const match = new Match(map && mapById(map), {
+        fauna: false,
+        seed: 838,
+        ...(map === undefined ? open : {}),
+      });
+      match.addPlayer(0, Faction.Hadron);
+      match.addPlayer(1, Faction.Bathyarch);
+      const eid = hull(match, 0, Faction.Hadron, kind, from[0], from[1], 600);
+      Heading.rad[eid] = Math.atan2(at[1] - from[1], at[0] - from[0]);
+      match.orderHold(0, eid, true);
+      const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch, depth: 600 };
+      const target = spawnUnit(match.world, { ...foe, x: at[0], y: at[1], weaponsCold: true });
+      Health.hp[target] = Health.max[target] = 1e6;
+      match.orderAttackContact(0, eid, handleFor(match, target));
+      const nearest = new Map<number, number>();
+      for (let t = 0; t < FLIGHT.LAUNCH_INTERVAL_S * capacity + 20; t += 1 / SIM.TICK_HZ) {
+        match.update(STEP_MS);
+        for (const craft of flightOf(match, eid)) {
+          const [dx, dy] = [Position.x[craft]! - at[0], Position.y[craft]! - at[1]];
+          nearest.set(craft, Math.min(nearest.get(craft) ?? Infinity, Math.hypot(dx, dy)));
+        }
+      }
+      assert.equal(nearest.size, capacity, 'the premise: the whole deck went');
+      const reachM = statsFor(craftKind).attackRangeM;
+      for (const awayM of nearest.values()) {
+        assert.ok(awayM <= reachM, `a craft came no nearer than ${awayM.toFixed(0)} m`);
+      }
+    });
+  }
+
+  it('sends every craft at its target, round a carrier that sails on, by the side it lies on now', () => {
+    // Open water. The carrier sails across the way to the target, and as it does the target
+    // comes to lie on its other side. A craft that kept to its first side flew beside the
+    // hull and round its bow, 19.5 s to its gun's reach where 11 do.
+    const kind = UnitKind.Succentor;
+    const { capacity, craft: craftKind } = statsFor(kind).flight!;
+    const match = water(Faction.Directorate, Faction.Bathyarch);
+    const eid = hull(match, 0, Faction.Directorate, kind, 6000, 6000, 600);
+    const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch, depth: 600 };
+    const target = spawnUnit(match.world, { ...foe, x: 6300, y: 6950, weaponsCold: true });
+    Health.hp[target] = Health.max[target] = 1e6;
+    match.orderMove(0, eid, 6900, 6700);
+    match.orderAttackContact(0, eid, handleFor(match, target));
+    const launchedS = new Map<number, number>();
+    const cameS = new Map<number, number>();
+    const reachM = statsFor(craftKind).attackRangeM;
+    for (let t = 0; t < FLIGHT.LAUNCH_INTERVAL_S * capacity + 20; t += 1 / SIM.TICK_HZ) {
+      match.update(STEP_MS);
+      for (const craft of flightOf(match, eid)) {
+        if (!launchedS.has(craft)) launchedS.set(craft, t);
+        const awayM = Math.hypot(Position.x[craft]! - 6300, Position.y[craft]! - 6950);
+        if (awayM <= reachM && !cameS.has(craft)) cameS.set(craft, t);
+      }
+    }
+    assert.equal(cameS.size, capacity, 'the premise: the whole deck went, and came');
+    for (const [craft, t] of cameS) {
+      const tookS = t - launchedS.get(craft)!;
+      assert.ok(tookS < 15, `a craft took ${tookS.toFixed(1)} s`);
+    }
+  });
+
+  it('gives no craft a station inside a building (#2398)', () => {
+    // Beside the player's own Bastion and Foundry, whose footprints take a place or two
+    // of the ring. At the depth this navy's craft are rated for.
+    const match = new Match(mapById('ventfront-divide'), { fauna: false, seed: 838 });
+    match.addPlayer(0, Faction.Pelagia);
+    match.addPlayer(1, Faction.Bathyarch);
+    const [x, y, depth] = [1458, 1098, 300];
+    const eid = hull(match, 0, Faction.Pelagia, UnitKind.Rootstock, x, y, depth);
+    // Something to launch at, that shoots none of them down.
+    const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch };
+    spawnUnit(match.world, { ...foe, x: x + 900, y, depth, weaponsCold: true });
+    const { capacity } = statsFor(UnitKind.Rootstock).flight!;
+    advance(match, FLIGHT.LAUNCH_INTERVAL_S * capacity + 15);
+    const flight = flightOf(match, eid);
+    assert.equal(flight.length, capacity, 'the premise: the deck is empty');
+    for (const craft of flight) {
+      const [dx, dy] = [Position.x[craft]! - x, Position.y[craft]! - y];
+      const which = `a craft ${dx.toFixed(0)}, ${dy.toFixed(0)} m off its carrier`;
+      assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
     }
   });
 });

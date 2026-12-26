@@ -64,6 +64,8 @@ export interface WorldLightSite {
   yM: number;
   /** The prop's scale, or 1: a larger stand is a brighter one. */
   scale?: number;
+  /** The kelp bed it grows in, whose glow leaves the water while the bed lies open. */
+  bed?: number;
 }
 
 /**
@@ -71,8 +73,9 @@ export interface WorldLightSite {
  * drawn ground. Sites closer than half a family's radius would draw as one
  * light at twice the cost, so a family's sites are merged on a lattice of
  * that pitch, each cell's light at its sites' centroid with their summed
- * power, capped at `MAX`: deterministic, and the order of the sites does not
- * matter.
+ * power, capped at `MAX` with a first share for each square of the map
+ * (`FAIR_M`): deterministic, and the order of the sites does not matter. Listed
+ * brightest first.
  */
 export function worldLightsOf(
   sites: readonly WorldLightSite[],
@@ -116,13 +119,27 @@ export function worldLightsOf(
       heightM: spec.HEIGHT_M,
     });
   }
-  // Brightest first, so the cap keeps what reads; ties hold the sorted order.
+  // Brightest first; ties hold the sorted order.
   const energy = (light: WorldLight) => light.r + light.g + light.b;
-  return lights
+  const bright = lights
     .map((light, index) => ({ light, index }))
     .sort((a, b) => energy(b.light) - energy(a.light) || a.index - b.index)
-    .slice(0, HIGH_GRAPHICS.WORLD_LIGHT.MAX)
     .map(({ light }) => light);
+  const { MAX, FAIR_M } = HIGH_GRAPHICS.WORLD_LIGHT;
+  if (bright.length <= MAX) return bright;
+  // Past the cap, each square's best of each family first, so no ground goes
+  // dark to light another a fifth time; the brightest of the rest fill it, so a
+  // vent field keeps the fires that find it from across the map.
+  const seen = new Set<string>();
+  const first: WorldLight[] = [];
+  const rest: WorldLight[] = [];
+  for (const light of bright) {
+    const square = `${light.family}:${Math.floor(light.x / FAIR_M)}:${Math.floor(light.z / FAIR_M)}`;
+    (seen.has(square) ? rest : first).push(light);
+    seen.add(square);
+  }
+  const kept = new Set([...first, ...rest].slice(0, MAX));
+  return bright.filter((light) => kept.has(light));
 }
 
 /** The compact window a light's reach is cut by: 1 at the source, 0 at its radius. */

@@ -19,16 +19,16 @@
  * - **Vertical scale is presentation.** Depth spans (hundreds to thousands of
  *   metres) sit under a map only a few kilometres across; drawn 1:1 the relief
  *   would wall off the view. The compression factor below is a look, not a
- *   fact, and nothing on a shipped map measures through it. The one reader
- *   besides the view is the volumetric crater's separation, which measures
- *   hulls and structures' roofs as they are drawn (#1754).
+ *   fact. The one reader besides the view is separation on volumetric ground,
+ *   the crater (#1754) and the Kelp Labyrinth (#2370), which measures hulls and
+ *   structures as they are drawn.
  */
 
 import { DEPTH_VISUAL_M_PER_M } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
+import { authoredFloorAtM, homeCellIndex, isRock } from './authoredFloor.ts';
 import {
   benchedDetailM,
-  cellBlend,
   detailM,
   erodedGroundAtM,
   reliefAtCell,
@@ -42,6 +42,7 @@ import {
  * number and its reasons live). Re-exported so the view's importers keep it.
  */
 export { DEPTH_VISUAL_M_PER_M };
+export { authoredFloorAtM };
 
 /**
  * TUNABLE — mesh density. 4 vertex steps across a 250 m cell is one vertex
@@ -73,9 +74,6 @@ export const ROCK_RISE_ABOVE_SHALLOWEST_M = 150;
 export function depthToWorldY(depthM: number): number {
   return -depthM * DEPTH_VISUAL_M_PER_M;
 }
-
-const isRock = (terrain: TerrainPayload, index: number) =>
-  terrain.ceiling[index]! > terrain.floor[index]!;
 
 /** The map's open-water depth range, rock excluded — the same scan the bake runs. */
 export function openFloorRange(terrain: TerrainPayload): { shallowest: number; deepest: number } {
@@ -149,68 +147,6 @@ export function seabedDepthAtM(
  */
 export function rockSurfaceDepthM(seed: number, rockTopM: number, xM: number, yM: number): number {
   return Math.max(0, rockTopM + rockDetailM(xM, yM, seed));
-}
-
-/** The cell whose centre is nearest a world position, clamped onto the map. */
-function homeCellIndex(terrain: TerrainPayload, xM: number, yM: number): number {
-  const { cols, rows, cellM } = terrain;
-  const col = Math.min(cols - 1, Math.max(0, Math.round(xM / cellM - 0.5)));
-  const row = Math.min(rows - 1, Math.max(0, Math.round(yM / cellM - 0.5)));
-  return row * cols + col;
-}
-
-/**
- * The authored floor at a world position, smoothed between cell centres and
- * nothing else: `seabedDepthAtM` without the detail field — the ground the
- * author wrote, never the render-only noise laid over it. The overview's
- * raycast reads it (worldOverview.ts).
- *
- * Rock has no floor, so a rock neighbour stands in with an open floor rather
- * than its own: the home cell's where the home cell is open (exactly as the
- * heightfield does it), and otherwise the mean of the open cells among the
- * four. That second case is a vertex on a mesa's edge, and it feeds the
- * triangles of the open cell beside it — so it must carry that cell's floor,
- * or the plain would read as sloping up into a false scarp at the foot of
- * the wall. Wholly inside rock,
- * where no open fragment ever reads it, it is 0.
- */
-export function authoredFloorAtM(terrain: TerrainPayload, xM: number, yM: number): number {
-  const { cols, rows, cellM } = terrain;
-  const clampCol = (c: number) => Math.min(cols - 1, Math.max(0, c));
-  const clampRow = (r: number) => Math.min(rows - 1, Math.max(0, r));
-
-  const cx = xM / cellM - 0.5;
-  const cy = yM / cellM - 0.5;
-  const c0 = Math.floor(cx);
-  const r0 = Math.floor(cy);
-  const fx = cellBlend(cx - c0);
-  const fy = cellBlend(cy - r0);
-
-  const corners = [
-    clampRow(r0) * cols + clampCol(c0),
-    clampRow(r0) * cols + clampCol(c0 + 1),
-    clampRow(r0 + 1) * cols + clampCol(c0),
-    clampRow(r0 + 1) * cols + clampCol(c0 + 1),
-  ];
-  const homeIndex = homeCellIndex(terrain, xM, yM);
-  let stand: number;
-  if (!isRock(terrain, homeIndex)) {
-    stand = terrain.floor[homeIndex]!;
-  } else {
-    let sum = 0;
-    let open = 0;
-    for (const i of corners) {
-      if (isRock(terrain, i)) continue;
-      sum += terrain.floor[i]!;
-      open++;
-    }
-    if (open === 0) return 0;
-    stand = sum / open;
-  }
-  const [f00, f10, f01, f11] = corners.map((i) =>
-    isRock(terrain, i) ? stand : terrain.floor[i]!
-  ) as [number, number, number, number];
-  return f00 + (f10 - f00) * fx + (f01 + (f11 - f01) * fx - f00 - (f10 - f00) * fx) * fy;
 }
 
 export interface HeightGrid {

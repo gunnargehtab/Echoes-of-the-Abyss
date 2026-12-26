@@ -10,24 +10,45 @@
  */
 
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { Biome, ResourceKind, type ResourceNodeInfo } from '@echoes/shared';
+import { createHash } from 'node:crypto';
+import { describe, it, mock } from 'node:test';
 import {
+  ANHOLT_FURROW_GROUND,
+  Biome,
+  GARDEN_MAPS,
+  MAP_HEADERS,
+  paintGround,
+  PLACED_GROUND,
+  ResourceKind,
+  type ResourceNodeInfo,
+} from '@echoes/shared';
+import { authoredFloorAtM } from '../src/game/authoredFloor.ts';
+import {
+  BED_CLUSTERS,
+  BED_STANDS,
+  BED_STEP_M,
   ENVIRONMENT_PROPS,
   FIELD_PROP_SLUG,
   FIELD_STAND,
   fieldRadiusM,
+  GARDEN,
   LOOK_DENSITY,
   mapProps,
+  OPEN_KELP_SHARE,
   placeProps,
   PROP_INSTANCE_CAP,
   PROP_TRI_RESERVATION,
+  propSpec,
+  scatterBeds,
   scatterFields,
   scatterProps,
   stoneSeats,
   swayWeight,
   type PropSpec,
 } from '../src/game/environment.ts';
+import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import { PerspectiveView } from '../src/game/PerspectiveView.ts';
+import './support/headless.ts';
 
 /** An 8×8 map: kelp centre, open ring, one rock block, one roofed cell, one
  * cliff-adjacent step. */
@@ -117,15 +138,17 @@ describe('prop placement', () => {
     // within one cell of the change and no further.
     const before = placeProps(demoTerrain(), SPECS);
     const changed = demoTerrain();
-    const target = 4 * changed.cols + 4; // a kelp cell mid-map
+    // A kelp cell that stands something: most of a block's cells stand
+    // nothing, since its props gather in four of them (`PLACES`).
+    const target = before.find((p) => p.slug === KELP.slug)!.cellIndex;
     changed.floor[target] = 2600;
     changed.biomes[target] = Biome.AbyssalTrench;
     const after = placeProps(changed, SPECS);
 
     const nearTarget = (index: number) => {
-      const row = Math.floor(index / changed.cols);
-      const col = index % changed.cols;
-      return Math.abs(row - 4) <= 1 && Math.abs(col - 4) <= 1;
+      const row = Math.floor(index / changed.cols) - Math.floor(target / changed.cols);
+      const col = (index % changed.cols) - (target % changed.cols);
+      return Math.abs(row) <= 1 && Math.abs(col) <= 1;
     };
     const settle = (list: typeof before) =>
       JSON.stringify(list.filter((p) => !nearTarget(p.cellIndex)));
@@ -211,12 +234,21 @@ describe('prop placement', () => {
   });
 
   it('holds every registry row to the documented contracts', () => {
-    // The two rows Block 4's table lets over 800: the kelp stand, by the
-    // owner's decision on #1712, and the manta, one body near the eye that
-    // High alone stands (#1867).
+    // The rows Block 4's table lets over 800: the kelp stand, by the owner's
+    // decision on #1712, the manta, one body near the eye that High alone
+    // stands (#1867), and the wreck and the rig, one to a quarter of the
+    // chart (#2371).
     const TRI_ALLOWANCE: Record<string, number> = {
       'env-kelp-stand': 9000,
       'env-rim-manta': 4000,
+      'env-wreck-hauler': 2400,
+      'env-mining-rig': 2000,
+    };
+    // And over 60 m: the stand again, the wreck and the pipe.
+    const FOOTPRINT_ALLOWANCE: Record<string, number> = {
+      'env-kelp-stand': 120,
+      'env-wreck-hauler': 80,
+      'env-dead-pipeline': 70,
     };
     // Block 4's table is the source: env- slugs, ≤ 800 triangles, sane
     // density and jitter (the field-stood bed aside), and one row per slug. The GLBs themselves are
@@ -240,7 +272,7 @@ describe('prop placement', () => {
         assert.ok(spec.density > 0 && spec.density <= 3, `${spec.slug} density`);
       }
       assert.ok(
-        spec.footprintM > 0 && spec.footprintM <= (spec.slug === 'env-kelp-stand' ? 120 : 60),
+        spec.footprintM > 0 && spec.footprintM <= (FOOTPRINT_ALLOWANCE[spec.slug] ?? 60),
         `${spec.slug} footprint`
       );
       const [lo, hi] = spec.scaleJitter;
@@ -252,10 +284,11 @@ describe('prop placement', () => {
   });
 
   it('licenses light only where Block 4 does', () => {
-    // The table's Light column, transcribed: five lit rows, the coral growth
-    // in the kelp's family since #1532 and the nodule bed in the ore family
-    // the owner licensed on #1555, and everything else 'none' so intake
-    // fails a glowing rock.
+    // The table's Light column, transcribed: the coral growth in the kelp's
+    // family since #1532, the nodule bed in the ore family the owner licensed
+    // on #1555, and the Knights' shrine in the crystal's, whose stone it holds
+    // (#2371). Everything else is 'none', the dead works among them, so intake
+    // fails a glowing rock and a wreck with a lamp.
     const lit = Object.fromEntries(
       ENVIRONMENT_PROPS.filter((s) => s.worldLight !== 'none').map((s) => [s.slug, s.worldLight])
     );
@@ -266,6 +299,7 @@ describe('prop placement', () => {
       'env-resonance-crystal': 'crystal',
       'env-nodule-bed': 'ore',
       'env-kelp-stand': 'flora',
+      'env-crystal-shrine': 'crystal',
     });
   });
 });
@@ -343,6 +377,314 @@ describe('sway weight', () => {
   });
 });
 
+/** One biome on level ground, wide enough to hold several places. */
+function plain(biome: Biome, cells = 30, floorM = 1600) {
+  return {
+    cols: cells,
+    rows: cells,
+    cellM: 250,
+    biomes: new Array(cells * cells).fill(biome),
+    floor: new Array(cells * cells).fill(floorM),
+    ceiling: new Array(cells * cells).fill(0),
+  };
+}
+
+/**
+ * Props gather into places (#2373). Sorrowgate's look keeps the scatter that
+ * rolls each cell alone, and names no density for a Thermal Vein, so on one it
+ * is the control: the same registry, ungathered.
+ */
+describe('places', () => {
+  const vein = plain(Biome.ThermalVein);
+  const gathered = placeProps(vein);
+  const even = placeProps(vein, ENVIRONMENT_PROPS, 'sorrowgate');
+  const thirdNearest = (props: typeof gathered) => {
+    const each = props.map(
+      (a) =>
+        props
+          .filter((b) => b !== a)
+          .map((b) => Math.hypot(a.xM - b.xM, a.yM - b.yM))
+          .sort((x, y) => x - y)[2]!
+    );
+    return each.sort((x, y) => x - y)[Math.floor(each.length / 2)]!;
+  };
+
+  it('stands a prop among its neighbours, not a cell away from them', () => {
+    assert.ok(
+      thirdNearest(gathered) < thirdNearest(even) / 2,
+      `${thirdNearest(gathered).toFixed(0)} m to a third neighbour, ${thirdNearest(even).toFixed(0)} m rolled evenly`
+    );
+  });
+
+  it('stands as many as the even scatter did, so gathering costs nothing', () => {
+    const share = gathered.length / even.length;
+    assert.ok(share > 0.85 && share < 1.15, `${gathered.length} props against ${even.length}`);
+  });
+
+  it('keeps every prop inside its own cell', () => {
+    for (const p of gathered) {
+      const cell = Math.floor(p.yM / vein.cellM) * vein.cols + Math.floor(p.xM / vein.cellM);
+      assert.equal(cell, p.cellIndex, `${p.slug} leaned over its cell's edge`);
+    }
+  });
+});
+
+/**
+ * A marked kelp bed (#2366): stood where the room says a bed is, from the bed's
+ * own values and the cells under it, whole on level kelp and inside its ring.
+ */
+describe('kelp beds', () => {
+  const bed = { x: 2000, y: 2000, radiusM: 400 };
+  const own = (terrain: ReturnType<typeof plain>, stand = BED_CLUSTERS, at = bed) =>
+    [...scatterBeds(terrain, [at], stand)].map((s) => s.placement);
+
+  it('fills a 400 m bed with clusters at both qualities and stands at High', () => {
+    const terrain = plain(Biome.KelpForest, 16, 700);
+    const low = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed] });
+    const high = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], {
+      beds: [bed],
+      high: true,
+    });
+    const inBed = (slug: string, list: typeof low) =>
+      list.filter((p) => p.bed === 0 && p.slug === slug).length;
+    assert.equal(inBed(BED_CLUSTERS.slug, low), 14);
+    assert.equal(inBed(BED_STANDS.slug, low), 0, 'Low stands none of the crater’s stands');
+    assert.equal(inBed(BED_STANDS.slug, high), 13);
+    assert.deepEqual(high.slice(0, low.length), low, 'High moved a slot Low stands');
+    // Few of them light the water, or a near frame is all glow: a heart a grove.
+    const lit = high.filter((p) => p.bed === 0 && p.glow !== 0);
+    assert.ok(lit.length >= 3 && lit.length <= 6, `${lit.length} plants light the bed`);
+    assert.ok(lit.every((p) => p.slug === BED_CLUSTERS.slug));
+  });
+
+  it('stands none of the forest’s own plants in a marked bed, at either quality', () => {
+    // A bed lies down and goes dark when it opens (docs/hazards.md §4). One of
+    // the forest's plants left upright and lit in its ring would say it grips.
+    const terrain = plain(Biome.KelpForest, 24, 700);
+    const [reach] = BED_CLUSTERS.planM;
+    for (const high of [false, true]) {
+      const all = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed], high });
+      const forest = all.filter((p) => p.slug === BED_CLUSTERS.slug && p.bed === undefined);
+      assert.ok(forest.length > 20, `the premise: a forest round it, ${forest.length} plants`);
+      const strays = forest.filter(
+        (p) => Math.hypot(p.xM - bed.x, p.yM - bed.y) < bed.radiusM + reach / 2
+      );
+      assert.equal(strays.length, 0, `${strays.length} of the forest's stand in the bed`);
+    }
+  });
+
+  it('thins the open kelp at Low for its beds, and gives High the rest back as single plants', () => {
+    // The scatter itself, unbudgeted: a map this wide would spend past the
+    // reservation, and the cut would be what the test read.
+    const terrain = plain(Biome.KelpForest, 40, 700);
+    const open = (openKelp: 'whole' | 'thinned' | 'returned') =>
+      [...scatterProps(terrain, ENVIRONMENT_PROPS, 'standard', openKelp)].map((s) => s.placement);
+    const kelp = (list: ReturnType<typeof open>) =>
+      list.filter((p) => p.slug === BED_CLUSTERS.slug);
+    const [whole, thinned, returned] = [open('whole'), open('thinned'), open('returned')];
+    const share = kelp(thinned).length / kelp(whole).length;
+    assert.ok(Math.abs(share - OPEN_KELP_SHARE) < 0.06, `Low keeps ${share.toFixed(2)} of it`);
+    const high = (kelp(thinned).length + returned.length) / kelp(whole).length;
+    assert.ok(Math.abs(high - 1) < 0.1, `High stands ${high.toFixed(2)} of it`);
+    assert.equal(kelp(returned).length, returned.length, 'something other than kelp came back');
+    // One to a cell over the whole forest, and not in its places again.
+    assert.equal(new Set(returned.map((p) => p.cellIndex)).size, returned.length);
+    const hearts = new Set(kelp(thinned).map((p) => p.cellIndex));
+    const inPlaces = returned.filter((p) => hearts.has(p.cellIndex)).length / returned.length;
+    assert.ok(inPlaces < 0.25, `${inPlaces.toFixed(2)} of it stands where Low's does`);
+    assert.ok(
+      returned.every((p) => p.glow === undefined),
+      'and each carries its own light'
+    );
+    const stone = (list: typeof whole) => list.filter((p) => p.slug !== BED_CLUSTERS.slug);
+    assert.deepEqual(stone(thinned), stone(whole), 'the beds moved a prop that is not kelp');
+  });
+
+  it('grows kelp on the level part of a cell at a cliff, and never on the cliff (#2368)', () => {
+    // A wall three cells wide, 1,300 m over the floor on both sides: the slope
+    // rule refused every cell of it, and the Kelp Labyrinth's walls stood bare.
+    const cols = 40;
+    const wall = plain(Biome.OpenWater, cols, 1800);
+    const top = (index: number) => {
+      const col = index % cols;
+      return col >= 18 && col <= 20;
+    };
+    for (let i = 0; i < cols * cols; i++) {
+      if (!top(i)) continue;
+      wall.biomes[i] = Biome.KelpForest;
+      wall.floor[i] = 500;
+    }
+    const plants = [...scatterProps(wall)]
+      .map((s) => s.placement)
+      .filter((p) => p.slug === BED_CLUSTERS.slug);
+    assert.ok(plants.length > 20, `${plants.length} plants on 10 km of wall`);
+    assert.ok(new Set(plants.map((p) => p.cellIndex % cols)).size === 3, 'its rims as its middle');
+    for (const p of plants) {
+      for (const [dx, dy] of [
+        [0, 0],
+        [9, 0],
+        [-9, 0],
+        [0, 9],
+        [0, -9],
+      ]) {
+        const floor = authoredFloorAtM(wall, p.xM + dx!, p.yM + dy!);
+        assert.ok(Math.abs(floor - 500) <= BED_STEP_M, `a plant stands at ${floor.toFixed(0)} m`);
+      }
+    }
+  });
+
+  it('stands every plant whole on level kelp, inside the ring and clear of the next', () => {
+    // A garden: a 500 m shelf with 1,300 m of water round it, so level ground
+    // is the 250 m between its four cells' centres.
+    const garden = plain(Biome.OpenWater, 16, 1700);
+    for (const i of [7 * 16 + 7, 7 * 16 + 8, 8 * 16 + 7, 8 * 16 + 8]) {
+      garden.biomes[i] = Biome.KelpForest;
+      garden.floor[i] = 380;
+    }
+    for (const stand of [BED_CLUSTERS, BED_STANDS]) {
+      const plants = own(garden, stand);
+      assert.ok(plants.length >= 3, `${plants.length} ${stand.slug} on a garden`);
+      for (const [i, p] of plants.entries()) {
+        const [long, across] = stand.planM;
+        assert.ok(Math.hypot(p.xM - bed.x, p.yM - bed.y) + long / 2 <= bed.radiusM);
+        for (const other of plants.slice(i + 1)) {
+          assert.ok(Math.hypot(p.xM - other.xM, p.yM - other.yM) >= stand.apartM);
+        }
+        const floors = [-1, 1].flatMap((u) =>
+          [-1, 1].map((v) => {
+            const cos = Math.cos(p.yawRad);
+            const sin = Math.sin(p.yawRad);
+            return authoredFloorAtM(
+              garden,
+              p.xM + (u * long * cos + v * across * sin) / 2,
+              p.yM + (v * across * cos - u * long * sin) / 2
+            );
+          })
+        );
+        assert.ok(Math.max(...floors) - Math.min(...floors) <= BED_STEP_M, 'over the edge');
+      }
+    }
+  });
+
+  it('grows nothing where the bed has no kelp ground, and answers its own place alone', () => {
+    assert.equal(own(plain(Biome.ThermalVein, 16)).length, 0, 'kelp grew on a vent field');
+    const roofed = plain(Biome.KelpForest, 16, 700);
+    roofed.ceiling.fill(300);
+    assert.equal(own(roofed).length, 0, 'kelp grew under a roof');
+    const terrain = plain(Biome.KelpForest, 16, 700);
+    assert.deepEqual(own(terrain), own(terrain));
+    const away = plain(Biome.KelpForest, 16, 700);
+    away.floor[0] = 900;
+    away.biomes[0] = Biome.AbyssalTrench;
+    assert.deepEqual(own(away), own(terrain), 'a change outside the bed moved it');
+  });
+});
+
+describe('a garden’s kelp (#2381)', () => {
+  /** The Furrow's ground, as the room sends it: the garden of two missions. */
+  const furrow = () => {
+    const cells = paintGround(ANHOLT_FURROW_GROUND);
+    return {
+      cols: cells.cols,
+      rows: cells.rows,
+      cellM: cells.cellM,
+      biomes: Array.from(cells.biomes),
+      floor: Array.from(cells.floor),
+      ceiling: Array.from(cells.ceiling),
+    };
+  };
+  const dressed = (terrain: ReturnType<typeof furrow>, high = false) =>
+    placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { garden: true, high });
+  const kelp = (list: ReturnType<typeof dressed>) =>
+    list.filter((p) => p.slug === BED_CLUSTERS.slug);
+
+  it('stands in lines down its cells, each plant level and with its own light', () => {
+    const terrain = furrow();
+    const garden = [...terrain.biomes.keys()].filter((i) => terrain.biomes[i] === Biome.KelpForest);
+    assert.equal(garden.length, 12, 'the premise: the furrow is twelve cells');
+    for (const high of [false, true]) {
+      const plants = kelp(dressed(terrain, high));
+      // The scatter stood two: a garden is smaller than the block its place is drawn in.
+      assert.equal(plants.length, garden.length * GARDEN.PLANTS, high ? 'High' : 'Low');
+      for (const p of plants) {
+        const off = Math.abs(p.xM / terrain.cellM - Math.floor(p.xM / terrain.cellM) - 0.5);
+        assert.ok(off * terrain.cellM <= GARDEN.STRAY_M, `${p.xM.toFixed(0)} is off its line`);
+        assert.equal(p.glow, 1, 'a line is lit all along it');
+        const floors = [-9, 0, 9].map((d) => authoredFloorAtM(terrain, p.xM + d, p.yM));
+        assert.ok(Math.max(...floors) - Math.min(...floors) <= BED_STEP_M, 'a plant on the wall');
+      }
+    }
+  });
+
+  it('stands no plant over a step or under a roof', () => {
+    const terrain = furrow();
+    const at = (col: number, row: number) => row * terrain.cols + col;
+    // A shelf 1,400 m over the garden in its middle, and a roof over one cell.
+    terrain.floor[at(6, 8)] = 800;
+    terrain.ceiling[at(8, 8)] = 1000;
+    assert.equal(terrain.biomes[at(6, 8)], Biome.KelpForest, 'the premise: garden cells');
+    assert.equal(terrain.biomes[at(8, 8)], Biome.KelpForest, 'the premise: garden cells');
+    const plants = kelp(dressed(terrain));
+    assert.ok(plants.length > 12 && plants.length < 34, `${plants.length} of 36 stand`);
+    for (const p of plants) {
+      assert.notEqual(p.cellIndex, at(8, 8), 'a plant under the roof');
+      const floors = [-11, 0, 11].flatMap((dx) =>
+        [-11, 0, 11].map((dy) => authoredFloorAtM(terrain, p.xM + dx, p.yM + dy))
+      );
+      const step = Math.max(...floors) - Math.min(...floors);
+      assert.ok(step <= BED_STEP_M, `a plant stands over a ${step.toFixed(0)} m step`);
+    }
+  });
+
+  it('reaches the layer by the map’s own name, for those two and no other', () => {
+    const handed = mock.method(EnvironmentLayer.prototype, 'setGarden');
+    const view = new PerspectiveView('standard');
+    try {
+      const maps = [...Object.keys(PLACED_GROUND), ...MAP_HEADERS.map((header) => header.id)];
+      for (const mapId of maps) {
+        view.setMap(mapId);
+        assert.equal(handed.mock.calls.at(-1)!.arguments[0], GARDEN_MAPS.has(mapId), mapId);
+      }
+    } finally {
+      view.destroy();
+      handed.mock.restore();
+    }
+  });
+
+  it('stands a furrow a mission sows as it turns, and moves no other plant', () => {
+    const before = furrow();
+    const after = furrow();
+    // docs/mission-deep-furrow.md §11, the Second Furrow: x 2,250 to 2,750.
+    const sown = (p: { xM: number }) => p.xM >= 2250;
+    for (let row = 7; row < 10; row++) {
+      for (let col = 9; col < 11; col++) {
+        assert.equal(before.biomes[row * before.cols + col], Biome.AbyssalTrench, 'the premise');
+        after.biomes[row * after.cols + col] = Biome.KelpForest;
+      }
+    }
+    assert.equal(kelp(dressed(before)).filter(sown).length, 0);
+    assert.equal(kelp(dressed(after)).filter(sown).length, 6 * GARDEN.PLANTS);
+    assert.deepEqual(
+      kelp(dressed(after)).filter((p) => !sown(p)),
+      kelp(dressed(before)),
+      'the sowing moved the first furrow'
+    );
+  });
+
+  it('is two shipped maps’ by name, and nobody’s wreck lies in one', () => {
+    assert.deepEqual([...GARDEN_MAPS].sort(), ['anholt-furrow', 'kell-shoulder']);
+    for (const id of GARDEN_MAPS) {
+      const cells = paintGround(PLACED_GROUND[id]!);
+      const stood = mapProps(id);
+      const lines = stood.filter((p) => p.slug === BED_CLUSTERS.slug);
+      assert.ok(lines.length >= 36, `${id} stands ${lines.length} plants`);
+      for (const p of stood.filter((left) => propSpec(left.slug)?.lies !== undefined)) {
+        assert.notEqual(cells.biomes[p.cellIndex], Biome.KelpForest, `${id}: ${p.slug} in a line`);
+      }
+    }
+  });
+});
+
 describe("a look's density (docs/visual-reboot.md §4)", () => {
   // Sorrowgate's regions, as docs/mission-sorrowgate.md §11 draws them.
   const inConcourse = (p: { xM: number; yM: number }) => p.xM >= 1500 && p.xM < 3500 && p.yM < 750;
@@ -371,16 +713,25 @@ describe("a look's density (docs/visual-reboot.md §4)", () => {
     assert.deepEqual(placeProps(terrain, ENVIRONMENT_PROPS, 'standard'), placeProps(terrain));
   });
 
-  it('moves only the biomes the look names', () => {
-    const vein = {
-      cols: 8,
-      rows: 8,
-      cellM: 250,
-      biomes: new Array(64).fill(Biome.ThermalVein),
-      floor: new Array(64).fill(1600),
-      ceiling: new Array(64).fill(0),
-    };
-    assert.deepEqual(placeProps(vein, ENVIRONMENT_PROPS, 'sorrowgate'), placeProps(vein));
+  it('leaves the ground the look was accepted on where it stood', () => {
+    // Sorrowgate's frames were accepted camera by camera on this scatter
+    // (docs/sorrowgate-arch-study.md), so the places every other map gathers
+    // into (`PLACES`) are not for it. The digest is of the scatter as #1532
+    // left it: a change to it moves a frame the owner has accepted.
+    assert.deepEqual(Object.keys(LOOK_DENSITY.sorrowgate).map(Number).sort(), [
+      Biome.AbyssalTrench,
+      Biome.CoralRuins,
+    ]);
+    const scatter = mapProps('sorrowgate', 'sorrowgate')
+      .map(
+        (p) =>
+          `${p.slug} ${p.xM.toFixed(2)} ${p.yM.toFixed(2)} ${p.yawRad.toFixed(4)} ${p.scale.toFixed(4)}`
+      )
+      .join('\n');
+    assert.equal(
+      createHash('sha256').update(scatter).digest('hex'),
+      '06a57ee4e59adeb16c8effb0f3080e4899bea9f7e5c174945d597c050a1491d6'
+    );
   });
 });
 

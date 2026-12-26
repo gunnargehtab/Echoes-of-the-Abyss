@@ -697,6 +697,7 @@ export interface MapPayload {
   heightM: number;
   /** Seats this map has. A map's spawn list is its player count. */
   seats: number;
+  /** The authored hazard sites, and each garden as the kelp bed it is grown into. */
   hazards: {
     x: number;
     y: number;

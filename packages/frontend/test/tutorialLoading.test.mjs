@@ -196,13 +196,15 @@ describe('pending prop delivery', () => {
     live.rebuild(changed, () => -200);
     dead.rebuild(old, () => -100);
     dead.destroy();
-    const expected = placeProps(changed);
+    // By the look the layers wear: the standard one gathers its props (#2373).
+    const scatter = (ground) => placeProps(ground, undefined, 'sorrowgate');
+    const expected = scatter(changed);
     assert.ok(expected.length > 0);
     // Every slug either map stands is requested, and each request reaches
     // loadAsync only once its own URL module resolves, so the loads arrive
     // apart. Resolving whatever had arrived by the first poll left a later
     // one pending for good, which reads as a delivery that never came (#1745).
-    const slugs = new Set([...placeProps(old), ...expected].map((p) => p.slug));
+    const slugs = new Set([...scatter(old), ...expected].map((p) => p.slug));
     await until(() => pending.length === slugs.size);
     pending.forEach((p) => p.resolve(source()));
     await until(() => live.stats().props === expected.length);
@@ -218,7 +220,7 @@ describe('pending prop delivery', () => {
       list.filter(
         (p) => Math.abs((p.cellIndex % 8) - 3) > 1 || Math.abs(Math.floor(p.cellIndex / 8) - 3) > 1
       );
-    assert.deepEqual(unaffected(expected), unaffected(placeProps(old)));
+    assert.deepEqual(unaffected(expected), unaffected(scatter(old)));
     const kelp = env.envTemplate('env-kelp-cluster', 30, 2, () => {}, 'sorrowgate');
     assert.ok(kelp?.sway);
     live.tick(1000);
@@ -445,6 +447,62 @@ describe('seated stones', () => {
   });
 });
 
+describe('what lies along the ground (#2371)', () => {
+  it('is laid to its slope, with no air under either end, where a boulder stands plumb', async () => {
+    controlLoads();
+    // Ground climbing a metre in eight to the east, and a hump under the middle
+    // of the second wreck: the first lies on a plane and the second bridges.
+    const hump = (x, z) => (Math.hypot(x - 1500, z - 500) < 6 ? 3 : 0);
+    const groundY = (x, z) => -400 + x / 8 + hump(x, z);
+    const at = (slug, xM, yawRad) => ({ slug, xM, yM: 500, yawRad, scale: 1, cellIndex: 0 });
+    const laid = [at('env-wreck-hauler', 500, 0.4), at('env-wreck-hauler', 1500, 0)];
+    const plumb = [at('env-open-boulder', 500, 0.4)];
+    const layer = new EnvironmentLayer();
+    try {
+      layer.rebuild({ ...terrain(), biomes: Array(64).fill(Biome.OpenWater) }, groundY, [
+        ...laid,
+        ...plumb,
+      ]);
+      await until(() => pending.length === 2);
+      pending.forEach((p) => p.resolve(source()));
+      await until(() => layer.stats().props === 3);
+      const matrices = layer.group.children
+        .filter((mesh) => mesh.isInstancedMesh)
+        .flatMap((mesh) =>
+          Array.from({ length: mesh.count }, (_, i) =>
+            Array.from(mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16))
+          )
+        );
+      const point = (m, x, z) => [
+        m[0] * x + m[8] * z + m[12],
+        m[1] * x + m[9] * z + m[13],
+        m[2] * x + m[10] * z + m[14],
+      ];
+      const on = (x) => matrices.filter((m) => Math.abs(m[12] - x) < 1e-3);
+      const first = on(500).find((m) => Math.abs(m[5] - 1) > 1e-4);
+      for (const [x, z] of [
+        [40, 0],
+        [-40, 0],
+        [0, 18],
+        [0, -18],
+      ]) {
+        const [px, py, pz] = point(first, x, z);
+        assert.ok(Math.abs(py - groundY(px, pz)) < 0.3, `${py - groundY(px, pz)} m of air`);
+      }
+      // Over the hump it lies by its ends, and sinks rather than floats.
+      const [second] = on(1500);
+      for (const x of [40, -40]) {
+        const [px, py, pz] = point(second, x, 0);
+        assert.ok(py - groundY(px, pz) < 1e-3, 'an end stands off the ground');
+      }
+      const plain = on(500).filter((m) => Math.abs(m[5] - 1) < 1e-6);
+      assert.ok(plain.length > 0, 'a boulder stands plumb, as it did');
+    } finally {
+      layer.destroy();
+    }
+  });
+});
+
 describe('vent steam (#1514)', () => {
   it('stands one column on each chimney that stands, at its mouth, and none on basalt', async () => {
     controlLoads();
@@ -457,7 +515,8 @@ describe('vent steam (#1514)', () => {
       layer.rebuild(vents, () => -200, all);
       assert.equal(layer.stats().ventPlumes, 0, 'a chimney still loading breathes nothing');
       assert.ok(!layer.group.children.includes(layer.plume.points));
-      await until(() => pending.length === 2);
+      // The rig and its pipe stand on a vein too (#2371): one load a slug.
+      await until(() => pending.length === new Set(all.map((p) => p.slug)).size);
       pending.forEach((p) => p.resolve(source()));
       await until(() => layer.stats().props === all.length);
       assert.equal(layer.stats().ventPlumes, chimneys.length);
@@ -720,12 +779,19 @@ describe('a body’s own light at High (#1837)', () => {
         if (seat) faced++;
       }
       assert.equal(faced, high.photophoreLights);
-      const hung = layer.lantern.points.geometry.getAttribute('aGlowFace');
-      assert.ok(hung.array.subarray(0, layer.lantern.count * 3).every((v) => v === 0));
+      const hung = layer.lantern.points.geometry;
+      assert.ok(hung.getAttribute('aGlowFace').array.every((v) => v === 0));
       // "A jelly is a lantern": the glow round its bell, its six seats and
       // its strands' beads, in a cloud of its own token.
       const { COUNT, BEADS } = HIGH_GRAPHICS.LIFE.JELLY.STRANDS;
-      assert.equal(high.jellyLights, jellies * (1 + 6 + COUNT * BEADS));
+      const each = 1 + 6 + COUNT * BEADS;
+      assert.equal(high.jellyLights, jellies * each);
+      // One jelly's points stand in memory, an instance a jelly, and each is hung
+      // from the very buffer its bell is drawn by (#2367).
+      assert.equal(hung.getAttribute('position').count, each);
+      assert.equal(hung.instanceCount, jellies);
+      const [bell] = layer.group.children.filter((c) => c.name === 'env-drift-jelly');
+      assert.equal(hung.getAttribute('aBell'), bell.instanceMatrix);
       assert.ok(layer.group.children.includes(layer.lantern.points));
       // "A far bloom of lanterns" (#1859): the river over the bowl is whole
       // lanterns of the same file, so its points are that cloud's and its
@@ -782,13 +848,20 @@ describe('a body’s own light at High (#1837)', () => {
       }
       assert.deepEqual([...new Set(programs)], [fleet]);
       // It drifts on the match's clock, and reduced motion holds it where the
-      // match's start stands it: the river's points follow the five's.
-      const river = () => {
-        const at = layer.lantern.points.geometry.getAttribute('position');
-        return Array.from(
-          at.array.subarray((high.jellyLights / jellies) * fleet * 3, high.jellyLights * 3)
-        );
+      // match's start stands it: the river's bells follow the five's.
+      const river = () =>
+        Array.from(hung.getAttribute('aBell').array.subarray(fleet * 16, jellies * 16));
+      const sent = () =>
+        ['position', 'aGlow', 'aHung', 'aGlowFace'].map((of) => hung.getAttribute(of).version);
+      const sentAt2s = sent();
+      // What the points' program is handed: the clock, whether it moves, and where the river starts.
+      const handed = () => {
+        const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+        layer.lantern.points.material.onBeforeCompile(shader);
+        const { uJellyTime, uJellyMoves, uJellyNear } = shader.uniforms;
+        return [uJellyTime.value, uJellyMoves.value, uJellyNear.value];
       };
+      assert.deepEqual(handed(), [2, 1, fleet]);
       const at2s = river();
       layer.tick(0, undefined, 902000);
       const at902s = river();
@@ -796,12 +869,26 @@ describe('a body’s own light at High (#1837)', () => {
       layer.setReducedMotion(true);
       layer.tick(0, undefined, 2000);
       const held = river();
+      assert.deepEqual(handed(), [2, 0, fleet], 'reduced motion holds the strands and the wave');
       layer.tick(0, undefined, 902000);
       assert.deepEqual(river(), held);
       assert.notDeepEqual(held, at2s);
       layer.setReducedMotion(false);
       layer.tick(0, undefined, 2000);
       assert.deepEqual(river(), at2s);
+      assert.deepEqual(sent(), sentAt2s, 'no frame wrote a point of a lantern');
+      // Ground that refuses a slot by the fleet keeps its place among the instances, so the
+      // river's last lanterns are still drawn and the refused one counts for none.
+      const [slotX, slotY] = FREE_WATER_HIGH_LIFE.JELLIES.SLOTS[1];
+      const shut = { ...cells, ceiling: cells.ceiling.slice() };
+      shut.ceiling[Math.floor(slotY / cells.cellM) * cells.cols + Math.floor(slotX / cells.cellM)] =
+        100;
+      layer.rebuild(shut, () => -132);
+      layer.tick(0, undefined, 2000);
+      assert.ok(layer.stats().jellyLights < jellies * each, 'positive control: a slot is refused');
+      assert.equal(layer.lantern.points.geometry.instanceCount, jellies);
+      layer.rebuild(cells, () => -132);
+      layer.tick(0, undefined, 2000);
       // Its file is drawn as a membrane there, and names itself the world pass's.
       const bells = layer.group.children.filter((c) => c.name === 'env-drift-jelly');
       assert.ok(bells.length > 0);

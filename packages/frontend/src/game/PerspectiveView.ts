@@ -73,6 +73,7 @@ import {
   DEPTH,
   Faction,
   FLIGHT_CAMERA,
+  GARDEN_MAPS,
   HIGH_GRAPHICS,
   LOW_GRAPHICS,
   MODEL_LIGHTING,
@@ -161,6 +162,7 @@ import {
   ROOF_OPEN_OPACITY,
   type Passages,
 } from './passages.ts';
+import { installRoofStone, ROOF_GRAIN_ATTRIBUTE } from './roofStone.ts';
 import { OwnMotion, type Attitude } from './ownMotion.ts';
 import { OrdnanceLayer } from './ordnanceLayer.ts';
 import { HullWake, wakeStrength, type WakeSource } from './hullWake.ts';
@@ -184,6 +186,18 @@ import {
   litSurface,
   type LitGroundSurface,
 } from './litGround.ts';
+import {
+  apronSilt,
+  type ApronSilt,
+  bakeLitApron,
+  installLitBorder,
+  type LitApron,
+  litApronSurface,
+  lightsPastEdge,
+  patchApronSilt,
+  rimShadeTexture,
+  writeRimShade,
+} from './litApron.ts';
 import { lidShadeWeight, lidVisibility, writeLidShade } from './lidShade.ts';
 import {
   bakeOuterLit,
@@ -277,6 +291,7 @@ import {
 import {
   mapPlacements,
   stoneSeats,
+  type KelpBed,
   type LandmarkStand,
   type PropPlacement,
   type StoneSeat,
@@ -373,27 +388,25 @@ export function openingFrame(widthM: number, heightM: number): CameraFrame {
 }
 
 /**
- * SPEC — docs/free-camera.md §4: the band the player may pitch within.
- *
- * Neither end is taste. Below the floor the ground plane stops being a ground
- * plane and the camera is simply in the water looking along it — the shot the
- * revision exists to buy, and also where a range ring is most nearly edge-on,
- * so the band stops where rings stop being *readable* rather than where they
- * stop being correct. At exactly 90° the up vector degenerates and takes the
- * yaw with it, so the ceiling stops short: two degrees of plan view is a
- * cheaper thing to lose than the heading.
+ * SPEC — docs/free-camera.md §4: how far the orbit's pitch goes, degrees. Below
+ * level it looks up at the water over the fleet, from a focus off the seabed and
+ * only as far as the eye clears the ground under it: there the tilt stops
+ * (`clearTilt`), and the dolly is never shortened. At exactly 90° the up vector
+ * degenerates and takes the yaw with it, so the ceiling stops short: two degrees
+ * of plan view is a cheaper thing to lose than the heading.
  */
-const PITCH_MIN_DEG = 10;
+const PITCH_MIN_DEG = -60;
 const PITCH_MAX_DEG = 88;
 /**
- * SPEC — docs/free-camera.md §4, "Looking up in the study": the free-water
- * study's floor, so the commander can look up at the water over the fleet
- * from inside the orbit (docs/free-water-slice.md §9, "Vertical command").
- * Shipped maps keep `PITCH_MIN_DEG`: the study is the one look that widens
- * it, and the eye clamp still raises the eye over the floor, so the band is
- * only reachable whole where the floor lies well below the focus.
+ * SPEC — docs/free-camera.md §4: the pitch under which the ground stops being
+ * what the view looks at. A range ring is unreadable edge-on from there down,
+ * so it is the band's floor while the focus is on the seabed. A focus off it,
+ * raised by hand or on a followed hull, may look up past it (#2370), and a click
+ * there that meets neither ground nor the focus plane is refused rather than
+ * sent to the map's edge (`refusesPick`).
  */
-const STUDY_PITCH_MIN_DEG = -60;
+const LEVEL_PITCH_DEG = 10;
+const LEVEL_PITCH = (LEVEL_PITCH_DEG * Math.PI) / 180;
 
 /**
  * SPEC — docs/free-camera.md §4, the one hard clamp on the rig: metres of
@@ -420,9 +433,9 @@ export const FOCUS_STEP_M = 150;
 export const FOCUS_DRAG_M_PER_PX = 5;
 
 /** Radians per pixel of orbit drag. TUNABLE — a full turn in about 640 px of
- * yaw, and the pitch band crossed in about 280 px. */
+ * yaw, and level to straight down in about 280 px. */
 const ORBIT_YAW_PER_PX = (Math.PI * 2) / 640;
-const ORBIT_PITCH_PER_PX = ((PITCH_MAX_DEG - PITCH_MIN_DEG) * Math.PI) / 180 / 280;
+const ORBIT_PITCH_PER_PX = ((PITCH_MAX_DEG - LEVEL_PITCH_DEG) * Math.PI) / 180 / 280;
 
 /**
  * TUNABLE — the gain the flat baked sprite is drawn through, so the fallback
@@ -610,10 +623,12 @@ const QUAD_CORNERS: ReadonlyArray<readonly [number, number]> = [
  * the map's edge (scopeBox.ts) and the culling bounds clamp to it. Answering
  * with the eye's own position instead — what `Math.max(1, t)` used to do —
  * drew a scope box collapsed to a dot at exactly the moment the player most
- * needed to know where they were looking.
+ * needed to know where they were looking. A level met from under it, by an eye
+ * down in a trench that looks up, is no ground either: taken for one it drew the
+ * box beside the eye with its far edge nearest.
  */
 function groundPlaneT(originY: number, directionY: number, groundY: number): number {
-  if (Math.abs(directionY) < 1e-6) return HORIZON_T;
+  if (directionY > -1e-6) return HORIZON_T;
   const t = (groundY - originY) / directionY;
   return t > 1 ? t : HORIZON_T;
 }
@@ -789,12 +804,20 @@ export class PerspectiveView {
   private readonly flightOrientation = new Quaternion();
   private flightBlocked = false;
   /**
-   * The free-water study's camera feel (docs/free-camera.md §4, "The study's
-   * camera feel", #1775): where the orbit is going, beside the drawn rig
-   * above, which is where it is. Null outside the study, whose camera stays
-   * instant; `setCameraFeel` is the one switch.
+   * The camera's feel (docs/free-camera.md §4, "The camera's feel", #1775):
+   * where the orbit is going, beside the drawn rig above, which is where it is.
+   * Null for a view with no hand on it, whose camera stays instant;
+   * `setCameraFeel` is the one switch.
    */
   private feel: OrbitFeel | null = null;
+  /**
+   * The plane a click orders at, while a follow has the camera's depth: where
+   * the hand last left it, null for the seabed. Undefined while the two are one
+   * (`orderDepthM`). A follow raises the camera to the hull and never the plane:
+   * a double-click used to turn every later order on the ground into a depth
+   * hold at that hull's depth (docs/free-camera.md §4, #2370).
+   */
+  private handPlaneM: number | null | undefined = undefined;
   /** Own hulls the focus is following, by id; null when it follows nothing. */
   private followIds: readonly number[] | null = null;
   /** When the feel last stepped, `performance.now()` ms; negative before the first. */
@@ -857,7 +880,11 @@ export class PerspectiveView {
     canvas: HTMLCanvasElement | null;
     texture: CanvasTexture | null;
     classes: Uint8Array<ArrayBuffer> | null;
+    /** At High, the ring's lit pixels and what they read (litApron.ts, #2369). */
+    lit: LitApron | null;
   } | null = null;
+  /** The world's light on the lit ring, past the edge of the mission's own pools. */
+  private readonly apronPools: { value: Texture } = { value: NO_POOLS };
   /**
    * The Rift at overview detail round a placed mission (worldOverview.ts,
    * #1459): one mesh in atlas metres, placed by its transform, built once for
@@ -1280,6 +1307,8 @@ export class PerspectiveView {
   private sources: SourceCells | null = null;
   private readonly litPools: { value: Texture } = { value: NO_POOLS };
   private worldLightCount = 0;
+  /** Where every source stands, as last stood: what the volumes are built from. */
+  private lightSites: WorldLightSite[] = [];
   /**
    * The palette the standing pools and volumes were built in. They bake each
    * family's token, so the frame stands them again when the active one moves.
@@ -1807,14 +1836,17 @@ export class PerspectiveView {
   }
 
   /** Bring the frame to the asked quality, and rebuild the ground it lights. */
-  private applyGraphicsQuality(): void {
+  private applyGraphicsQuality({ rebuild = true }: { rebuild?: boolean } = {}): void {
     const renderer = this.renderer;
     if (renderer === null) return;
     const was = this.high.on;
     if (this.qualityAsked === 'high') {
       const refusal = highRefusal({
         dreamStudy: this.dreamStudy,
-        placed: this.worldRegion !== null,
+        // High is a session's: it comes on with a mission's ground and goes
+        // with it, and the board and its flights draw the chart as Low does
+        // (docs/world-map.md §7.6, #2369).
+        board: this.worldRegion !== null && this.terrain === null,
         look: this.look,
       });
       if (refusal !== null) this.high.disable(refusal);
@@ -1848,8 +1880,10 @@ export class PerspectiveView {
       // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
-    // The ground is another material under High, over another bake.
-    if (this.terrain !== null) this.rebuildTerrain();
+    // The ground is another material under High, over another bake, and so is
+    // the ring round a placed mission.
+    this.dropApronMesh();
+    if (rebuild && this.terrain !== null) this.rebuildTerrain();
   }
 
   private dropGroundShadows(): void {
@@ -1945,15 +1979,24 @@ export class PerspectiveView {
    * Which map the room says this is: where its dunes' current comes from,
    * and which public landmarks its ground stands (gate 1). The landmarks
    * are the layer's to stand on the next rebuild, so a map named after the
-   * ground arrived rebuilds the dressing now.
+   * ground arrived rebuilds the dressing now. Its kelp beds come with it and
+   * are dressed the same way (environment.ts `scatterBeds`, #2366), and a map
+   * that is a garden stands its open kelp in lines (`GARDEN`, #2381). `skirmish`
+   * says whether its places hold decorative animals (mapLife.ts, #2367): a
+   * mission's water holds what its author put in it.
    */
-  setMap(mapId: string): void {
+  setMap(mapId: string, beds: readonly KelpBed[] = [], skirmish = false): void {
     this.mapId = mapId;
+    this.environment.setBeds(beds);
+    this.environment.setGarden(GARDEN_MAPS.has(mapId));
+    this.environment.setLife(skirmish);
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);
     }
-    if (this.outer?.detail != null && this.terrain !== null) {
-      this.outer.detail.uDuneSource.value = duneSource(mapId, this.terrain);
+    for (const detail of [this.outer?.detail, this.apron?.lit?.detail]) {
+      if (detail != null && this.terrain !== null) {
+        detail.uDuneSource.value = duneSource(mapId, this.terrain);
+      }
     }
     this.environment.setLandmarks(this.studyLandmarks(mapId));
     if (this.terrain !== null) this.rebuildDressing();
@@ -2002,6 +2045,9 @@ export class PerspectiveView {
       ceiling: [...terrain.ceiling],
     };
     this.placed = this.worldRegion !== null && region === this.worldRegion.id;
+    // A placed view turns High on with its session's ground, before that
+    // ground is built, so it is built once and lit (#2369).
+    this.applyGraphicsQuality({ rebuild: false });
     this.refreshGroundCache();
     if (fit) this.fitToMap();
     this.rebuildTerrain();
@@ -2057,6 +2103,8 @@ export class PerspectiveView {
     // Rewritten only when a public layer changed: a field or shoal was born or
     // died, or a shoal scattered or reformed. A still sea costs nothing here.
     this.life.setLife(snapshot.jellies, snapshot.shoals);
+    // A bed that has stopped gripping lies down, and its glow leaves the water.
+    if (this.environment.setBedPhases(snapshot.hazards)) this.standVolumes();
     const arrivedAt = performance.now();
     this.decorationTickMs = (snapshot.tick * 1000) / SIM.TICK_HZ;
     this.decorationArrivedMs = arrivedAt;
@@ -2116,6 +2164,7 @@ export class PerspectiveView {
   clearTerrain(): void {
     this.groundLeaving = false;
     if (this.terrain === null) return;
+    if (this.high.on && this.worldRegion !== null) this.openBorder();
     this.terrain = null;
     this.placed = false;
     this.disposeApron();
@@ -2129,6 +2178,21 @@ export class PerspectiveView {
     this.stones = [];
     this.environment.reset();
     this.cutOverview();
+    // The session is gone, and its light with it: the board is a chart.
+    this.applyGraphicsQuality();
+  }
+
+  /**
+   * Let the border go whole in this frame, as Low has ramped it out by now:
+   * High holds it until the session's ground does, and the overview has to be
+   * there in the frame that ground is not (#2369).
+   */
+  private openBorder(): void {
+    this.borderStrength = 0;
+    if (this.border !== null) this.border.uBorderStrength.value = 0;
+    const rect = this.missionRect();
+    if (rect !== null) this.snow.setBorder(rect, 0);
+    if (this.overview !== null) this.overview.mesh.visible = this.overview.ready;
   }
 
   /**
@@ -2359,9 +2423,9 @@ export class PerspectiveView {
   private groundHit(): GroundHit | undefined {
     const mesh = this.terrainMesh;
     if (mesh === null) return undefined;
-    // The terrain by its grid, not by three's test of every triangle: the ear
-    // asks once a snapshot, and the whole-mesh test was most of a 44–49 ms
-    // task in #2156's container drive. Three's own hit (groundRay.ts).
+    // The terrain by its grid, not by three's test of every triangle, which was
+    // most of a 44–49 ms task in #2156's container drive. Three's own hit
+    // (groundRay.ts).
     const walked =
       this.terrainGrid === null ? null : intersectGroundGrid(RAY_TMP.ray, mesh, this.terrainGrid);
     const targets: Mesh[] = walked === null ? [mesh] : [];
@@ -2454,10 +2518,14 @@ export class PerspectiveView {
       z = hit.point.z;
     } else if (planeless) {
       // No ground under the ray and no plane to catch it: `resolveGround`'s own
-      // fallback, the focus's ground plane or a point far out along the ray,
-      // and still a click on the ground once the clamp below has placed it.
+      // fallback, the ground plane under the focus or a point far out along the
+      // ray, and still a click on the ground once the clamp below has placed it.
+      // Under the focus, and not at its depth: a follow lifts the focus to the
+      // hull with no plane there, and a click past the rim has to land where a
+      // rally would.
       ground = 'floor';
-      const along = groundPlaneT(origin.y, direction.y, this.focusY());
+      const focusGroundY = this.groundYAt(this.target.x, this.target.z);
+      const along = groundPlaneT(origin.y, direction.y, focusGroundY);
       x = origin.x + direction.x * along;
       z = origin.z + direction.z * along;
     } else {
@@ -2713,7 +2781,7 @@ export class PerspectiveView {
       this.flyLocal(-dxPx, dyPx, 0);
       return;
     }
-    // A drag in the study (rule 1): the drawn rig and the goal move together,
+    // A drag (rule 1): the drawn rig and the goal move together,
     // so the ground stays under the hand. It stops a coast, takes the place out
     // of a glide (rule 5) and lets go of a followed hull.
     this.takeHold();
@@ -2765,8 +2833,8 @@ export class PerspectiveView {
 
   /**
    * A pan that says where the camera is going rather than moving it: the
-   * arrows and the screen edge, per frame. In the study the drawn camera eases
-   * after it (rule 3), so the pan gathers speed and settles; elsewhere, and
+   * arrows and the screen edge, per frame. The drawn camera eases
+   * after it (rule 3), so the pan gathers speed and settles; with no feel, and
    * under reduced motion, it is `panBy`.
    */
   panStep(dxPx: number, dyPx: number): void {
@@ -2812,11 +2880,14 @@ export class PerspectiveView {
     const asked = this.pitch + dyPx * ORBIT_PITCH_PER_PX;
     // setPitch re-applies, so the yaw above rides along and the camera moves
     // once per event rather than twice.
-    this.setPitch(asked);
+    this.setPitch(asked, this.pitch);
     if (this.feel !== null) {
-      this.feel.goal.yaw = this.yaw;
-      this.feel.goal.pitch = this.pitch;
       this.takeParts(['yaw', 'pitch']);
+      this.feel.goal.yaw = this.yaw;
+      // Where the hand left it; and to level, by its ease, under a focus that is
+      // on its way down to the seabed (`levelOff`).
+      this.feel.goal.pitch =
+        this.feel.goal.depthM === null ? Math.max(LEVEL_PITCH, this.pitch) : this.pitch;
     }
     return this.pitch !== asked;
   }
@@ -2847,26 +2918,28 @@ export class PerspectiveView {
       this.moveFlight(new Vector3(0, metres * DEPTH_VISUAL_M_PER_M, 0));
       return;
     }
-    // A drag in the study: the depth moves with the hand and never after it
+    // A drag: the depth moves with the hand and never after it
     // (rule 2), and moving it lets go of a followed hull.
     this.takeHold();
     this.followIds = null;
     const seabed = this.seabedDepthAt(this.target.x, this.target.z);
     const next = (this.focusDepthM ?? seabed) - metres;
     this.focusDepthM = next >= seabed ? null : next;
+    this.handPlaneM = undefined;
     this.nearSnowDepthM = this.focusDepthM;
     this.clampTarget();
     if (this.feel !== null) {
       this.feel.goal.depthM = this.focusDepthM;
       this.takeParts(['depthM']);
     }
+    if (this.focusDepthM === null) this.levelOff();
     this.applyCamera();
   }
 
   /**
-   * Raise or sink the focus one notch: `Shift` + wheel. In the study the
+   * Raise or sink the focus one notch: `Shift` + wheel. With the feel the
    * notch moves where the focus is going and the drawn focus eases after it
-   * (rule 3); elsewhere, and under reduced motion, it is `raiseFocusBy`.
+   * (rule 3); with none, and under reduced motion, it is `raiseFocusBy`.
    */
   stepFocusBy(metres: number): void {
     const feel = this.easing();
@@ -2881,12 +2954,30 @@ export class PerspectiveView {
     const seabed = this.seabedDepthAt(goal.x, goal.z);
     const next = (goal.depthM ?? seabed) - metres;
     goal.depthM = next >= seabed ? null : Math.max(0, next);
+    this.handPlaneM = undefined;
+    if (goal.depthM === null) this.levelOff();
+  }
+
+  /**
+   * A focus set back on the seabed takes the tilt back up to level with it: there
+   * is nothing under level to look up from there (`setPitch`). Eased with the
+   * feel, as the notch that landed it is, and on top of a glide that carries the
+   * tilt (rule 3 inside rule 4). The drawn tilt and the one it is going to are
+   * each raised on their own: `Home` pressed a moment before is on its way to
+   * 55°, and a tilt the ground has pushed up may still be asked for under level.
+   */
+  private levelOff(): void {
+    if (this.feel !== null) {
+      this.feel.beforeStep(['pitch']);
+      this.feel.goal.pitch = Math.max(LEVEL_PITCH, this.feel.goal.pitch);
+    }
+    if (this.easing() === null) this.pitch = Math.max(LEVEL_PITCH, this.pitch);
   }
 
   /**
    * The depth the focus sits at, metres: where a click into open water lands
    * (docs/ui-ux.md §9), and what the depth ribbon's focus tick reads (§8). On
-   * the seabed, the drawn seabed under it. In the study, where the depth is
+   * the seabed, the drawn seabed under it. With the feel, where the depth is
    * going (`orderDepthM`).
    */
   focusDepth(): number {
@@ -2899,7 +2990,7 @@ export class PerspectiveView {
   /**
    * The focus's depth only while it is raised into the column, metres: the
    * command plane with nothing selected (verticalCommand.ts). Null on the
-   * seabed, where there is no plane (docs/free-camera.md §4). In the study,
+   * seabed, where there is no plane (docs/free-camera.md §4). With the feel,
    * where the depth is going (`orderDepthM`).
    */
   raisedFocusDepthM(): number | null {
@@ -2907,14 +2998,21 @@ export class PerspectiveView {
   }
 
   /**
-   * The focus depth every order reads (docs/free-camera.md §4, "The study's
-   * camera feel", decision 5): where it is going. In the study the drawn depth
-   * eases after a notch and glides after a follow, and a click in that window
-   * must land at the depth the hand set, or at the followed hull's, not at
-   * one on the way. Elsewhere the two are one number. Null on the seabed.
+   * The focus depth every order reads (docs/free-camera.md §4, "The camera's
+   * feel", decision 5): where the hand has sent it. The drawn depth eases after
+   * a notch, and a click in that window must land at the depth it is going to
+   * and not at one on the way. A follow moves the picture alone, so the plane
+   * stays where the hand left it (`handPlaneM`); in the free-water study, whose
+   * owner chose that a click lands at the followed hull's depth, it goes with
+   * the hull. Null on the seabed.
    */
   private orderDepthM(): number | null {
-    return this.feel !== null ? this.feel.goal.depthM : this.focusDepthM;
+    const goal = this.feel?.goal;
+    if (this.handPlaneM === undefined) return goal === undefined ? this.focusDepthM : goal.depthM;
+    if (this.handPlaneM === null) return null;
+    // Held to the ground under the focus, as a focus the hand left there is.
+    const at = goal ?? this.target;
+    return Math.min(this.handPlaneM, this.seabedDepthAt(at.x, at.z));
   }
 
   /**
@@ -2927,6 +3025,7 @@ export class PerspectiveView {
   home(): void {
     this.leaveFlight();
     this.followIds = null;
+    this.handPlaneM = undefined;
     const feel = this.easing();
     if (feel !== null) {
       // A jump (rule 4): from where the camera is drawn to the home angles,
@@ -2937,6 +3036,19 @@ export class PerspectiveView {
       feel.goal.depthM = null;
       return;
     }
+    this.squareUp();
+  }
+
+  /**
+   * Home at once, with nothing to glide from: how a session opens on a view it
+   * did not build. A rematch swinging round from where the last one was left
+   * would be a jump the player never made (docs/free-camera.md §4, rule 6).
+   */
+  squareUp(): void {
+    this.leaveFlight();
+    this.modeBlend = null;
+    this.followIds = null;
+    this.handPlaneM = undefined;
     this.yaw = 0;
     this.pitch = (HOME_PITCH_DEG * Math.PI) / 180;
     this.focusDepthM = null;
@@ -3008,7 +3120,7 @@ export class PerspectiveView {
   }
 
   /**
-   * Leave flight for the orbit it left, untouched while flying. In the study
+   * Leave flight for the orbit it left, untouched while flying. With the feel
    * the camera blends from the flight's eye and turn into the orbit's over a
    * glide (rule 4); under reduced motion it cuts.
    */
@@ -3022,7 +3134,7 @@ export class PerspectiveView {
 
   /**
    * Start a change of mode's blend from the camera as drawn this moment,
-   * mid-blend included, so a quick NAV in and out never jumps. In the study
+   * mid-blend included, so a quick NAV in and out never jumps. With the feel
    * outside reduced motion only; elsewhere the change cuts, as it always has.
    */
   private blendFromDrawn(): void {
@@ -3123,16 +3235,78 @@ export class PerspectiveView {
     return x >= 0 && y >= 0 && x < cols * cellM && y < rows * cellM ? { x, y } : null;
   }
 
-  /** The band's floor, degrees: the study's below level, the SPEC's elsewhere. */
-  private pitchMinDeg(): number {
-    return this.look === 'free-water' ? STUDY_PITCH_MIN_DEG : PITCH_MIN_DEG;
+  /**
+   * The hand's tilt, held to its band. Under level only from a focus off the
+   * seabed (docs/free-camera.md §4, "Looking up"): from one on it the eye would
+   * be under the ground, and the clearance clamp slid it along the floor toward
+   * the focus while the tilt ran on, into black rock on the opening frame.
+   *
+   * By where the focus is drawn, since the hand moves what is drawn. By where
+   * it was going, `Home` pressed mid-turn put the next pixel of the turn at
+   * level in one event (rule 5); `dragOrbit` sends the tilt there instead. For
+   * the same reason a tilt still on its way up to level as the focus lands is
+   * not put there by the hand: `drawnPitch` is as low as it may pull.
+   */
+  private setPitch(radians: number, drawnPitch = LEVEL_PITCH): void {
+    const min =
+      this.focusDepthM === null
+        ? Math.min(LEVEL_PITCH, drawnPitch)
+        : (PITCH_MIN_DEG * Math.PI) / 180;
+    const max = (PITCH_MAX_DEG * Math.PI) / 180;
+    this.pitch = Math.min(max, this.clearTilt(Math.max(min, radians)));
+    this.applyCamera();
   }
 
-  private setPitch(radians: number): void {
-    const min = (this.pitchMinDeg() * Math.PI) / 180;
-    const max = (PITCH_MAX_DEG * Math.PI) / 180;
-    this.pitch = Math.min(max, Math.max(min, radians));
-    this.applyCamera();
+  /**
+   * The tilt the eye can take: the one asked for, or under level the lowest one
+   * that leaves the eye its clearance over the ground at its full dolly. So
+   * looking up stops where the eye comes down to the ground, and turning back
+   * moves the picture at once. From level up the asked one stands and the eye is
+   * raised over a ridge, as it always was (`applyCamera`).
+   */
+  private clearTilt(pitch: number): number {
+    if (pitch >= LEVEL_PITCH || this.eyeClears(pitch)) return pitch;
+    let [low, high] = [pitch, LEVEL_PITCH];
+    for (let i = 0; i < 14; i++) {
+      const middle = (low + high) / 2;
+      if (this.eyeClears(middle)) high = middle;
+      else low = middle;
+    }
+    return high;
+  }
+
+  /** Whether an eye at this tilt, on this turn and dolly, clears the ground under it. */
+  private eyeClears(pitch: number): boolean {
+    const reach = Math.cos(pitch) * this.distance;
+    const x = this.target.x + Math.sin(this.yaw) * reach;
+    const z = this.target.z + Math.cos(this.yaw) * reach;
+    const y = this.focusY() + Math.sin(pitch) * this.distance;
+    return y >= this.groundYAt(x, z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+  }
+
+  /**
+   * Whether this view may hold no ground at all: flight, whose eye turns any
+   * way, and the orbit pitched under `LEVEL_PITCH_DEG`. A click there has to
+   * meet something (`refusesPick`).
+   */
+  get looksPastGround(): boolean {
+    return this.flight || this.pitch < LEVEL_PITCH - 1e-9;
+  }
+
+  /**
+   * What a zoom holds under the cursor: the ground there. A view past the ground
+   * holds the water a click there would order, the focus plane from below among
+   * it, or the focus where the cursor is over nothing.
+   */
+  private zoomAnchor(
+    clientX: number,
+    clientY: number,
+    focus: { x: number; z: number }
+  ): { x: number; y: number } {
+    if (!this.looksPastGround) return this.resolveGround(clientX, clientY);
+    return this.refusesPick(clientX, clientY)
+      ? { x: focus.x, y: focus.z }
+      : this.resolveWater(clientX, clientY);
   }
 
   /** Dolly about the cursor: the water under the pointer stays under it. */
@@ -3152,7 +3326,7 @@ export class PerspectiveView {
       feel.beforeStep(this.followIds === null ? ['distance', 'x', 'z'] : ['distance']);
       const next = Math.min(diagonal * 2.2, Math.max(250, goal.distance / factor));
       if (this.followIds === null) {
-        const cursor = this.resolveGround(clientX, clientY);
+        const cursor = this.zoomAnchor(clientX, clientY, goal);
         const k = 1 - next / goal.distance;
         goal.x += (cursor.x - goal.x) * k;
         goal.z += (cursor.y - goal.z) * k;
@@ -3162,20 +3336,24 @@ export class PerspectiveView {
       return;
     }
     const next = Math.min(diagonal * 2.2, Math.max(250, this.distance / factor));
-    const cursor = this.resolveGround(clientX, clientY);
+    const cursor = this.zoomAnchor(clientX, clientY, this.target);
     const k = 1 - next / this.distance;
     this.target.x += (cursor.x - this.target.x) * k;
     this.target.z += (cursor.y - this.target.z) * k;
     this.clampTarget();
     this.distance = next;
-    this.feel?.settle(this.drawnPose());
+    // The tilt asked for, and not the one the ground has pushed it to, so it
+    // comes back as the eye rises clear, as an eased notch's does.
+    if (this.feel !== null) {
+      this.feel.settle({ ...this.drawnPose(), pitch: this.feel.goal.pitch });
+    }
     this.applyCamera();
   }
 
   /**
    * Centre the camera on a world point; optionally set the dolly too. Instant
-   * everywhere: in the study it is the scope's scrub, a drag (rule 1), which
-   * stops a coast, takes the place out of a glide and lets go of a followed hull.
+   * always: it is the scope's scrub, a drag (rule 1), which stops a coast, takes
+   * the place out of a glide and lets go of a followed hull.
    */
   focusWorld(xM: number, yM: number, distanceM?: number): void {
     if (this.flight) {
@@ -3195,15 +3373,16 @@ export class PerspectiveView {
       goal.x = this.target.x;
       goal.z = this.target.z;
       goal.distance = this.distance;
+      // Shallower ground raises where a raised focus is going too, as under a pan.
+      this.clampGoal();
       this.takeParts(distanceM === undefined ? ['x', 'z'] : ['x', 'z', 'distance']);
     }
     this.applyCamera();
   }
 
   /**
-   * Travel to a world point (rule 4): a press on the scope or a log entry.
-   * In the study the focus glides there; elsewhere, and under reduced motion,
-   * it is `focusWorld`'s cut.
+   * Travel to a world point (rule 4): a press on the scope or a log entry. The
+   * focus glides there, and under reduced motion it is `focusWorld`'s cut.
    */
   glideTo(xM: number, yM: number): void {
     const feel = this.easing();
@@ -3212,9 +3391,16 @@ export class PerspectiveView {
       return;
     }
     this.followIds = null;
+    // A press says where and not how deep, so the depth goes on to where it was
+    // going, the seabed as well (rule 5). Taken from where a glide under way had
+    // drawn it, a second press left a click plane hanging in the water.
+    const { depthM } = feel.goal;
     feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
     feel.goal.x = xM;
     feel.goal.z = yM;
+    feel.goal.depthM = depthM;
+    // From the seabed it arrives level, though it was still on its way there.
+    if (feel.goal.depthM === null) feel.goal.pitch = Math.max(LEVEL_PITCH, feel.goal.pitch);
     this.clampGoal();
   }
 
@@ -3222,9 +3408,8 @@ export class PerspectiveView {
    * Follow own hulls (docs/free-camera.md §4, "Focus and follow"): the focus
    * glides to their drawn centre and stays on it, at its depth, until a pan,
    * a focus step, Home or NAV lets go, or the last of them leaves the
-   * snapshot. The study only; elsewhere this centres on them, as a recalled
-   * group always has. Ids the snapshot does not hold are ignored, and with
-   * none left nothing moves.
+   * snapshot. Ids the snapshot does not hold are ignored, and with none left
+   * nothing moves.
    */
   follow(ids: readonly number[]): void {
     if (this.flight) return;
@@ -3236,6 +3421,9 @@ export class PerspectiveView {
       this.focusWorld(at.x, at.y);
       return;
     }
+    // The picture follows and the plane does not, outside the study, whose
+    // owner chose that a click there lands at the hull's depth (#1775).
+    if (this.look !== 'free-water') this.handPlaneM = this.orderDepthM();
     this.followIds = held;
     const feel = this.feel;
     const glides = this.easing() !== null;
@@ -3259,7 +3447,7 @@ export class PerspectiveView {
 
   /**
    * Let a released pan carry on (rule 2), at the speed the drag was let go
-   * at, screen pixels a second. Only in the study, outside reduced motion.
+   * at, screen pixels a second. Not under reduced motion.
    */
   coastPan(vxPx: number, vyPx: number): void {
     const feel = this.easing();
@@ -3277,9 +3465,9 @@ export class PerspectiveView {
   }
 
   /**
-   * The study's camera, for the pose recording #1775's evidence takes: the
-   * pose drawn this frame, where it is going, and what is carrying it there.
-   * Null outside the study.
+   * The camera, for the pose recording #1775's evidence takes: the pose drawn
+   * this frame, where it is going, and what is carrying it there. Null while
+   * the feel is off.
    */
   get feelReading(): {
     goal: OrbitPose;
@@ -3309,6 +3497,8 @@ export class PerspectiveView {
     // left alone — `home()` is the verb that takes those back.
     this.focusDepthM = null;
     this.nearSnowDepthM = null;
+    this.handPlaneM = undefined;
+    this.pitch = Math.max(LEVEL_PITCH, this.pitch);
     this.distance = opening.distanceM;
     this.frameInstantly();
   }
@@ -3331,16 +3521,22 @@ export class PerspectiveView {
    * board stands farther back than a player may zoom.
    */
   setFrame(frame: CameraFrame): void {
+    this.standFrame(frame, null);
+  }
+
+  private standFrame(frame: CameraFrame, focusDepthM: number | null): void {
     this.flight = false;
     this.modeBlend = null;
     this.target.x = frame.xM;
     this.target.z = frame.yM;
-    this.focusDepthM = null;
-    this.nearSnowDepthM = null;
+    this.focusDepthM = focusDepthM;
+    this.nearSnowDepthM = focusDepthM;
+    this.handPlaneM = undefined;
     this.clampTarget();
     this.distance = Math.max(250, frame.distanceM);
     this.yaw = (frame.yawDeg * Math.PI) / 180;
-    const pitch = Math.min(PITCH_MAX_DEG, Math.max(this.pitchMinDeg(), frame.pitchDeg));
+    const lowest = focusDepthM === null ? LEVEL_PITCH_DEG : PITCH_MIN_DEG;
+    const pitch = Math.min(PITCH_MAX_DEG, Math.max(lowest, frame.pitchDeg));
     this.pitch = (pitch * Math.PI) / 180;
     this.frameInstantly();
   }
@@ -3352,17 +3548,13 @@ export class PerspectiveView {
    * the focus to its rectangle and the column under it, the pitch to the band.
    */
   aimFrame(frame: CameraFrame, focusDepthM: number | null): void {
-    this.setFrame(frame);
-    this.focusDepthM = focusDepthM;
-    this.nearSnowDepthM = focusDepthM;
-    this.clampTarget();
-    this.frameInstantly();
+    this.standFrame(frame, focusDepthM);
   }
 
   /**
-   * Switch the study's camera feel on or off (docs/free-camera.md §4, "The
-   * study's camera feel"). The renderer turns it on for the free-water study
-   * alone; every other match keeps the instant camera.
+   * Switch the camera's feel on or off (docs/free-camera.md §4, "The camera's
+   * feel"). The renderer turns it on for every match. A view with no hand on it,
+   * the campaign board's and a travel's, keeps the instant camera.
    */
   setCameraFeel(on: boolean): void {
     if (on === (this.feel !== null)) return;
@@ -3372,9 +3564,9 @@ export class PerspectiveView {
   }
 
   /**
-   * The feel while it is easing: the study's, outside flight and reduced
-   * motion (docs/ui-ux.md §11), which keep every input and take the motion
-   * out. Null means a verb acts at once, as it always has.
+   * The feel while it is easing: outside flight and reduced motion
+   * (docs/ui-ux.md §11), which keep every input and take the motion out. Null
+   * means a verb acts at once.
    */
   private easing(): OrbitFeel | null {
     return this.feel !== null && !this.flight && !this.swayHeld ? this.feel : null;
@@ -3460,9 +3652,9 @@ export class PerspectiveView {
   }
 
   /**
-   * One frame of the study's camera (docs/free-camera.md §4, "The study's
-   * camera feel"): coasts carried, a followed hull read where it is drawn,
-   * and the drawn rig moved toward its goal. Run at the top of this view's
+   * One frame of the eased camera (docs/free-camera.md §4, "The camera's
+   * feel"): coasts carried, a followed hull read where it is drawn, and the
+   * drawn rig moved toward its goal. Run at the top of this view's
    * frame, which `requestAnimationFrame` runs before the overlay's ticker
    * (both painters boot in that order, `GameCanvas`), so both draw one pose.
    */
@@ -3709,7 +3901,8 @@ export class PerspectiveView {
     // baked, so its skin is cut from that one rather than baked again on the
     // join's held frame (#1495). The baseline seats no stones, so a ground
     // seating any still bakes its own; so does every entry with no baseline.
-    const baseline = this.baselineSkin();
+    // High bakes its own light, which no baseline holds.
+    const baseline = this.high.on ? null : this.baselineSkin();
     const apron = this.apron;
     // Under High the bake below also writes the lit ground's pixels
     // (`bakeOptions`), so they are allocated before it.
@@ -3739,6 +3932,8 @@ export class PerspectiveView {
     // so the ground's silhouette costs no draw call.
     const classes = surveyCellClasses(terrain);
     const cells = surveyCellTexture(terrain, classes);
+    this.surveyClasses = classes;
+    this.surveyCells = cells;
     const drawnSurvey = grid.coast !== undefined;
     installSurveyInk(material, terrain, cells, drawnSurvey);
     // Between the two: the veil drains the finished ground, surface and
@@ -3822,8 +4017,6 @@ export class PerspectiveView {
     this.groundShadows?.setGround(grid);
     this.seabedCanvas = canvas;
     this.seabedTexture = texture;
-    this.surveyClasses = classes;
-    this.surveyCells = cells;
 
     // The fog is the water (water.ts). Exponential rather than linear, and
     // its density follows the dolly rather than the map: the colour is what
@@ -3929,6 +4122,7 @@ export class PerspectiveView {
       this.environment.rebuild(terrain, groundY);
     }
     this.standWorldLights(terrain);
+    this.life.setGround(groundY);
   }
 
   /**
@@ -3948,13 +4142,16 @@ export class PerspectiveView {
     this.worldLightCount = 0;
     this.searchGround?.dispose();
     this.searchGround = null;
+    this.lightSites = [];
+    if (this.apronPools.value !== NO_POOLS) this.apronPools.value.dispose();
+    this.apronPools.value = NO_POOLS;
     if (!this.high.on) {
       this.high.setLights(new Float32Array(0));
       return;
     }
     // Whether or not the map stands a source: a searchlight is a hull's.
     this.searchGround = groundHeightTexture(terrain, (xM, yM) => this.groundYAt(xM, yM));
-    const sites: WorldLightSite[] = [
+    this.lightSites = [
       ...ventEmbers(terrain, this.groundSeed).map((ember) => ({
         family: 'vent' as const,
         xM: ember.xM,
@@ -3968,13 +4165,37 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
-    const lights = worldLightsOf(sites, (xM, yM) => this.groundYAt(xM, yM));
+    const lights = worldLightsOf(this.lightSites, (xM, yM) => this.groundYAt(xM, yM));
     this.worldLightCount = lights.length;
-    this.high.setLights(volumeInstances(lights));
+    this.standVolumes();
     if (lights.length === 0) return;
     this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
     this.litPools.value = this.pools;
+    if (this.apron !== null) {
+      const { terrain: padded, pads } = this.apron;
+      const { cols, rows, cellM } = terrain;
+      const past = lightsPastEdge(
+        lights,
+        { widthM: cols * cellM, heightM: rows * cellM },
+        { xM: pads.west * cellM, zM: pads.north * cellM }
+      );
+      if (past.length > 0) this.apronPools.value = poolTexture(padded, past);
+    }
     this.sources = sourceCells(terrain, lights);
+  }
+
+  /**
+   * The light every source scatters in the water, less the glow of each kelp
+   * bed that lies open: its tips are on the ground, where its pool stays.
+   */
+  private standVolumes(): void {
+    if (!this.high.on) return;
+    const standing = this.lightSites.filter(
+      ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
+    );
+    this.high.setLights(
+      volumeInstances(worldLightsOf(standing, (xM, yM) => this.groundYAt(xM, yM)))
+    );
   }
 
   /**
@@ -4112,6 +4333,7 @@ export class PerspectiveView {
         VEIL_SHADE_ATTRIBUTE,
         new BufferAttribute(new Float32Array(base.length).fill(1), 3)
       );
+      geometry.setAttribute(ROOF_GRAIN_ATTRIBUTE, new BufferAttribute(shape.grain, 3));
       geometry.setIndex(new BufferAttribute(shape.indices, 1));
       // Double-sided: the underside is seen from inside a mouth, and the
       // sides from either hand. Under High, opaque until it turns to glass:
@@ -4129,6 +4351,10 @@ export class PerspectiveView {
       // marks, and the halo falls on the stone and not round them (#2321).
       coverLamps(material, !this.high.on);
       installDisplayVeil(material);
+      // Sorrowgate's frames were accepted on a plain roof, so its look keeps one (#2373).
+      if (this.look !== 'sorrowgate') {
+        installRoofStone(material, this.high.on ? 'relief' : 'paint');
+      }
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
       if (this.high.on) {
@@ -4404,6 +4630,7 @@ export class PerspectiveView {
   private shadeRoofs(): void {
     this.shadeExterior();
     this.shadeOuterGround();
+    this.shadeLitApron();
     const shade = this.veilColor;
     for (const roof of this.roofs) {
       const positions = roof.mesh.geometry.getAttribute('position') as BufferAttribute;
@@ -4501,6 +4728,7 @@ export class PerspectiveView {
           canvas: null,
           texture: null,
           classes: null,
+          lit: null,
         };
       }
     }
@@ -4519,15 +4747,34 @@ export class PerspectiveView {
   }
 
   private disposeApron(): void {
-    this.apron?.cells?.dispose();
-    const mesh = this.apron?.mesh ?? null;
-    if (mesh !== null) {
-      this.scene.remove(mesh);
-      mesh.geometry.dispose();
-      (mesh.material as MeshBasicMaterial).map?.dispose();
-      (mesh.material as MeshBasicMaterial).dispose();
-    }
+    this.dropApronMesh();
     this.apron = null;
+  }
+
+  /** Let the ring's mesh go and keep its cells, for the next ground to stand it again. */
+  private dropApronMesh(): void {
+    const apron = this.apron;
+    if (apron === null || apron.mesh === null) return;
+    this.scene.remove(apron.mesh);
+    apron.mesh.geometry.dispose();
+    (apron.mesh.material as MeshBasicMaterial).map?.dispose();
+    (apron.mesh.material as MeshBasicMaterial).dispose();
+    apron.cells?.dispose();
+    apron.lit?.surface.relief.dispose();
+    apron.lit?.rim.dispose();
+    apron.lit?.silt?.strengthTexture.dispose();
+    apron.lit?.silt?.basaltTexture.dispose();
+    this.apron = {
+      terrain: apron.terrain,
+      pads: apron.pads,
+      mesh: null,
+      cells: null,
+      grid: null,
+      canvas: null,
+      texture: null,
+      classes: null,
+      lit: null,
+    };
   }
 
   /**
@@ -4556,6 +4803,10 @@ export class PerspectiveView {
     geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
     geometry.setIndex(new BufferAttribute(data.indices, 1));
+    if (this.high.on) {
+      this.standLitApron(geometry, grid);
+      return;
+    }
     const canvas =
       baseline !== null
         ? cutSeabed(baseline, {
@@ -4610,6 +4861,65 @@ export class PerspectiveView {
     apron.texture = texture;
     apron.classes = classes;
     this.shadeExterior();
+  }
+
+  /**
+   * The apron at High (litApron.ts; docs/world-map.md §7.4, #2369): the same
+   * mesh under the mission's own light, in the lit ground's own chain and
+   * order, and its silt by its own cells on the mission's own pattern.
+   * One more draw of the world pass, in place of the one Low makes. The seam
+   * into the overview and the cells another region's detail owns are Low's
+   * alone: the overview and every other detail are not drawn at full strength,
+   * which is all High draws (`syncWater`).
+   */
+  private standLitApron(geometry: BufferGeometry, grid: HeightGrid): void {
+    const apron = this.apron;
+    const terrain = this.terrain;
+    if (apron === null || terrain === null || this.renderer === null) return;
+    const surface = litApronSurface(
+      apron.terrain,
+      this.groundSeed,
+      this.seabedRange,
+      Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
+    );
+    const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
+    // The ink's carrier hands on the plan position and draws no stroke, so it
+    // reads no cell: the mission's own texture, which a ground delta patches.
+    installSurveyInk(material, terrain, this.surveyCells!, false, 'carrier');
+    let detail: GroundDetailUniforms | null = null;
+    let silt: ApronSilt | null = null;
+    if (this.detailTexture !== null && this.basaltTexture !== null) {
+      silt = apronSilt(apron.terrain, apron.pads);
+      detail = installGroundDetail(
+        material,
+        terrain,
+        silt.strengthTexture,
+        duneSource(this.mapId, terrain),
+        silt.basaltTexture,
+        silt.cells
+      );
+    }
+    installLitGround(material, surface.relief, this.apronPools);
+    const rim = rimShadeTexture(terrain.cols, terrain.rows);
+    installLitBorder(material, this.borderUniforms(), rim);
+    const mesh = new Mesh(geometry, material);
+    mesh.layers.set(WORLD_LAYER);
+    this.scene.add(mesh);
+    apron.mesh = mesh;
+    apron.grid = grid;
+    apron.lit = { surface, detail, silt, rim };
+    this.shadeExterior();
+    this.shadeLitApron();
+  }
+
+  /** The veil along the mission's edge, which the lit ring runs out from. */
+  private shadeLitApron(): void {
+    const lit = this.apron?.lit ?? null;
+    if (lit === null || this.terrain === null) return;
+    writeRimShade(lit.rim, this.terrain.cellM, (xM, yM) => {
+      this.displayShadeAt(xM, yM, this.veilColor);
+      return this.veilColor;
+    });
   }
 
   /**
@@ -4799,7 +5109,10 @@ export class PerspectiveView {
     const leaving = this.groundLeaving && this.terrainMesh !== null;
     if (
       leaving &&
-      this.borderStrength === 0 &&
+      // High's ring is lit and the board is not, so a return at High holds the
+      // session's frame whole until the board's ground can take its place: one
+      // cut, and no lit ground under an unlit world (§7.6 step 4, #2369).
+      (this.high.on || this.borderStrength === 0) &&
       (residency.get(home.id) !== undefined || residency.hasFailed(home.id))
     ) {
       this.clearTerrain();
@@ -5173,6 +5486,16 @@ export class PerspectiveView {
       rebakeSeabedCells(canvas, apron.terrain, this.groundSeed, this.seabedRange, shifted);
       texture.needsUpdate = true;
     }
+    if (apron.lit !== null) {
+      // The cells and the ring round them, as the mission's own rebake takes.
+      bakeLitApron(apron.lit.surface, apron.terrain, this.groundSeed, this.seabedRange, {
+        col0: Math.max(0, shifted.col0 - 1),
+        row0: Math.max(0, shifted.row0 - 1),
+        col1: Math.min(apron.terrain.cols - 1, shifted.col1 + 1),
+        row1: Math.min(apron.terrain.rows - 1, shifted.row1 + 1),
+      });
+      if (apron.lit.silt !== null) patchApronSilt(apron.lit.silt, apron.terrain, shifted);
+    }
   }
 
   /**
@@ -5209,23 +5532,20 @@ export class PerspectiveView {
    * Whether a click here falls outside a placed mission — §7.4 rule 3: the
    * exterior takes no orders. The ray's first ground decides it: the mission's
    * mesh or a roof is the mission's; the apron, the overview, or the ground
-   * plane past an edge, is not. Always false for a mission drawn alone, which
-   * keeps clamping a click onto the map as it did. The server's movement
-   * bounds stay the authority either way.
+   * plane past an edge, is not. False for a mission drawn alone, which keeps
+   * clamping a click onto the map as it did, but for a view that looks past the
+   * ground altogether: there a click on open water overhead would be a point at
+   * the map's edge, and a fleet sent to it (docs/free-camera.md §4, #2370). It
+   * has to meet the ground or, for an order that is water and not a `place`, the
+   * focus plane. The server's movement bounds stay the authority either way.
    */
-  refusesPick(clientX: number, clientY: number): boolean {
-    if (this.flight) {
-      if (!this.castPointer(clientX, clientY)) return true;
-      if (this.groundHit() !== undefined) return false;
-      return (
-        this.orderDepthM() === null || this.pickPlane(clientX, clientY, this.focusDepth()) === null
-      );
-    }
-    const rect = this.missionRect();
-    if (this.worldRegion === null || rect === null || !this.castPointer(clientX, clientY)) {
-      return false;
-    }
+  refusesPick(clientX: number, clientY: number, place = false): boolean {
+    const past = this.looksPastGround;
+    const placed = this.worldRegion === null ? null : this.missionRect();
+    if (!past && placed === null) return false;
+    if (!this.castPointer(clientX, clientY)) return past;
     const mission = this.groundHit();
+    if (placed === null) return mission === undefined && this.meetsNoPlane(clientX, clientY, place);
     const exterior: Mesh[] = this.drawnDetails().map((detail) => detail.mesh);
     if (this.apron?.mesh != null) exterior.push(this.apron.mesh);
     // Only while it is drawn: the raycaster tests hidden meshes too, and a
@@ -5234,14 +5554,21 @@ export class PerspectiveView {
     const outside = RAY_TMP.intersectObjects(exterior, false)[0];
     if (mission !== undefined) return outside !== undefined && outside.distance < mission.distance;
     if (outside !== undefined) return true;
+    if (past) return this.meetsNoPlane(clientX, clientY, place);
     const { origin, direction } = RAY_TMP.ray;
     const along = groundPlaneT(origin.y, direction.y, this.groundYAt(this.target.x, this.target.z));
     return (
-      exteriorDistanceM(rect, {
+      exteriorDistanceM(placed, {
         x: origin.x + direction.x * along,
         y: origin.z + direction.z * along,
       }) > 0
     );
+  }
+
+  /** Whether a click that meets no ground meets no focus plane either, inside the map. */
+  private meetsNoPlane(clientX: number, clientY: number, place: boolean): boolean {
+    if (place || this.orderDepthM() === null) return true;
+    return this.pickPlane(clientX, clientY, this.focusDepth()) === null;
   }
 
   /**
@@ -6131,6 +6458,8 @@ export class PerspectiveView {
       this.blendModes();
       this.restEye.copy(this.camera.position);
     } else {
+      // A dolly out, a pan or a turn can bring a low eye down to the ground too.
+      this.pitch = this.clearTilt(this.pitch);
       const look = LOOK_TMP.set(this.target.x, this.focusY(), this.target.z);
       const reach = Math.cos(this.pitch) * this.distance;
       // yaw 0 puts the eye south of the focus looking north. That was the whole
@@ -6218,15 +6547,22 @@ export class PerspectiveView {
     this.focusDepthNowM = focusDepthM;
     const rect = this.worldRegion === null ? null : this.missionRect();
     if (rect !== null) {
-      this.borderStrength = stepBorderStrength(
-        this.borderStrength,
-        this.borderTarget,
-        this.borderAt === null ? 0 : now - this.borderAt,
-        this.swayHeld
-      );
+      // Whole at once at High, and until the session's ground goes: the world
+      // past the ring is a chart, and is never drawn beside lit water (#2369).
+      this.borderStrength = this.high.on
+        ? 1
+        : stepBorderStrength(
+            this.borderStrength,
+            this.borderTarget,
+            this.borderAt === null ? 0 : now - this.borderAt,
+            this.swayHeld
+          );
       this.borderAt = now;
       if (this.border !== null) this.border.uBorderStrength.value = this.borderStrength;
       this.snow.setBorder(rect, this.borderStrength);
+      if (this.high.on) {
+        this.high.setBorder([rect.x, rect.y, rect.widthM, rect.heightM], this.borderStrength);
+      }
     }
     // At full strength every overview fragment is the backdrop behind it, so
     // it is not drawn: a mission's frame pays for the world only while the
@@ -6350,7 +6686,7 @@ export class PerspectiveView {
       const focusDepthM = this.nearSnowDepthM ?? STUDY_SNOW_NEAR_SEABED_FOCUS_M;
       eyeY = -focusDepthM * DEPTH_VISUAL_M_PER_M + Math.sin(this.pitch) * this.distance;
       // Level or looking up, the sight line never enters the water from the
-      // air: the study's band reaches below level (#1753).
+      // air: the band reaches below level (#1753).
       if (eyeY <= 0 || this.pitch <= 0) return 0;
       cot = 1 / Math.tan(this.pitch);
     }
@@ -6398,7 +6734,7 @@ export class PerspectiveView {
     // How far the water reaches, before anything asks. It follows the dolly
     // (water.ts), so a wheel notch moves it and it is cheapest to settle once
     // a frame rather than to recompute it in each of the four places that
-    // read it. The study's eased camera moves first, so the dolly read here
+    // read it. The eased camera moves first, so the dolly read here
     // is this frame's.
     this.stepCamera(now);
     this.waterReach = waterReachM(this.distance, this.waterStudy);
@@ -6480,7 +6816,8 @@ export class PerspectiveView {
       now,
       this.waterReach,
       this.decorationTickMs +
-        Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs))
+        Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs)),
+      this.camera.position
     );
     for (const detail of this.drawnDetails()) detail.props.tick(now, this.waterReach);
     this.connParts.mark('decor', performance.now());
@@ -6764,12 +7101,14 @@ export class PerspectiveView {
       if (aim.focusDepthM !== undefined) {
         this.focusDepthM = aim.focusDepthM;
         this.nearSnowDepthM = aim.focusDepthM;
+        this.handPlaneM = undefined;
+        if (this.feel !== null) this.feel.goal.depthM = aim.focusDepthM;
       }
       // Last, because it clamps and re-applies — and because the clamp has to
       // see the focus the other two just set.
       this.setPitch(aim.pitchDeg === undefined ? this.pitch : (aim.pitchDeg * Math.PI) / 180);
       this.clampTarget();
-      // A tripod frames outright: the study's eased camera must not ease back
+      // A tripod frames outright: the eased camera must not ease back
       // to where it was going before the harness pointed it.
       this.frameInstantly();
     };
@@ -6971,8 +7310,8 @@ export class PerspectiveView {
         depthM: Math.round(-this.camera.position.y / DEPTH_VISUAL_M_PER_M),
       },
       distance: Math.round(this.distance),
-      // The study's eased camera (#1775): where the rig above is going, and
-      // what carries it there. Null outside the study.
+      // The eased camera (#1775): where the rig above is going, and
+      // what carries it there. Null with no feel.
       feel: this.feelReading,
       // The water this frame (#836). A gate-6 or gate-7 shot judged across
       // the pitch band has to be able to say how far the medium was reaching

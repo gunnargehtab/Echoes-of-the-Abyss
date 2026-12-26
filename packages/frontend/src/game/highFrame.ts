@@ -74,6 +74,7 @@ import { SearchlightVolumes } from './searchlightVolumes.ts';
 import { WATER_HUE } from './palette.ts';
 import { BACKDROP_SPAN_M, HIGH_WORLD_FOG_SIGN, WATER_RAMP_GLSL } from './water.ts';
 import { WATER_MEDIUM_GLSL } from './waterMedium.ts';
+import { EXTERIOR_FADE_GLSL } from './worldBorder.ts';
 
 /** The layer the world pass draws: every renderable the High quality lights. */
 export const WORLD_LAYER = 1;
@@ -142,8 +143,10 @@ const COMPOSITE_FRAGMENT = [
   'uniform vec3 uEye;',
   'uniform float uFocusDepthM;',
   'uniform float uReachM;',
+  'uniform float uBorderStrength;',
   'varying vec2 vUv;',
   'varying vec4 vFarPoint;',
+  EXTERIOR_FADE_GLSL,
   WATER_RAMP_GLSL,
   WATER_MEDIUM_GLSL,
   BLOOM_THRESHOLD_GLSL,
@@ -164,6 +167,15 @@ const COMPOSITE_FRAGMENT = [
   `  float openDepthM = uFocusDepthM - ray.y * ${glsl(BACKDROP_SPAN_M)};`,
   '  bool solid = depth < 1.0 && world.a >= 0.0;',
   '  float depthM = solid ? echoesWaterDepthM( ground.y ) : openDepthM;',
+  // Ground past a placed mission's border lands on the water behind it and not
+  // the water it stands in (litApron.ts, #2369): the ring round the mission
+  // ends, and shallow ground out there ended as a pale box on the far water.
+  // By the border's own curve, so nothing inside the mission moves.
+  '  float gone = 0.0;',
+  '  if ( solid && uBorderStrength > 0.0 ) {',
+  '    gone = uBorderStrength * ( 1.0 - echoesExteriorFade( ground.xz ) );',
+  '    depthM = mix( depthM, openDepthM, gone );',
+  '  }',
   // Its hue over ground is the biome's under the water the light comes from,
   // which is the water along the ray: most of a reach in from where the ray
   // enters, or the ground itself where the ray ends sooner. Behind the ground
@@ -178,7 +190,7 @@ const COMPOSITE_FRAGMENT = [
   `    float along = min( entry + ${glsl(HIGH_GRAPHICS.WATER.HUE_REACH)} * uReachM, distance( ground, uEye ) );`,
   '    hue = echoesWaterHue( uEye.xz + ray.xz * along );',
   '    float swum = uReachM > 0.0 ? 1.0 / ( at.w * uReachM ) : 0.0;',
-  `    behind = smoothstep( ${glsl(HIGH_GRAPHICS.WATER.FAR_LOST)}, 1.0, 1.0 - exp( - swum * swum ) );`,
+  `    behind = max( gone, smoothstep( ${glsl(HIGH_GRAPHICS.WATER.FAR_LOST)}, 1.0, 1.0 - exp( - swum * swum ) ) );`,
   '  }',
   '  if ( behind > 0.0 ) {',
   '    hue = mix( hue, echoesHueBehind( uEye.xz, echoesWaterDepthM( uEye.y ), ray, uReachM ), behind );',
@@ -258,6 +270,8 @@ export class HighFrame {
     uOcclusionTexel: { value: new Vector2(1, 1) },
     tWaterHue: { value: this.openWater as Texture },
     uWaterMapM: { value: new Vector2(1, 1) },
+    uBorderRect: { value: [0, 0, 1, 1] },
+    uBorderStrength: { value: 0 },
     uInvViewProj: { value: new Matrix4() },
     uEye: { value: new Vector3() },
     uFocusDepthM: { value: 0 },
@@ -333,6 +347,16 @@ export class HighFrame {
   setWater(hue: Texture | null, widthM = 1, heightM = 1): void {
     this.uniforms.tWaterHue.value = hue ?? this.openWater;
     this.uniforms.uWaterMapM.value.set(widthM, heightM);
+  }
+
+  /**
+   * The mission's rectangle and how far its border is in (docs/world-map.md
+   * §7.4): past it the ground gives way to the water behind it. Strength 0 is
+   * a view with no border, which is every match drawn alone.
+   */
+  setBorder(rect: readonly number[], strength: number): void {
+    this.uniforms.uBorderRect.value = [...rect];
+    this.uniforms.uBorderStrength.value = strength;
   }
 
   /** The world's own sources, as `volumeInstances` lays them out (worldLights.ts). */

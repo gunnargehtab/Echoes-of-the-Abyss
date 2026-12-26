@@ -28,7 +28,8 @@
  *   hull — the route ends at the reachable cell closest to the goal, and the
  *   final leg is steered straight, exactly as every leg used to be. The hull
  *   ends up pressed against the ground nearest its order, which is what it did
- *   before, only now it gets there.
+ *   before, only now it gets there. One that rises there ends at the nearest
+ *   cell no roof stops it in (#2394).
  *
  * Every array is sized once per world and reused across calls: a route is
  * planned inside the 60 Hz step and must not be the thing that allocates there.
@@ -53,7 +54,10 @@ const PULL_LOOKAHEAD = 16;
  * Held on the world by entity (`SimWorld.paths`) rather than in a component,
  * because a waypoint list is not a fixed-width field. Sim state in the
  * determinism sense — it is derived from position, order and ground, all of
- * which the state hash covers — so it is not hashed itself.
+ * which the state hash covers — so it is not hashed itself. `holdDepthM`,
+ * `owesHold`, `riseM`, `nearestM`, `heldTicks` and `roundSide` are the
+ * exception: they remember the trip so far. Two runs that differ in one part
+ * in the hull's depth or its course, and both of those are hashed.
  */
 export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
@@ -94,15 +98,45 @@ export interface PathPlan {
    * straight at its new depth and the plan's own depths are then empty.
    */
   owesHold: boolean;
+  /**
+   * The depth a floor-follower keeps to while the ground asks for a deeper one
+   * (docs/systems-depth.md §2, #2391). At the end of a route that does not reach
+   * its order, the one it is climbing to; on a way such a climb has opened, its
+   * clearance over the shallowest ground still ahead. NaN until it climbs so, and
+   * always where routes climb for themselves.
+   */
+  riseM: number;
+  /**
+   * The next ground up from a follower's sealed route (`Terrain.nextGroundUp`):
+   * level with it the route is searched again, whatever the cadence. NaN for any
+   * other hull.
+   */
+  levelM: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
    * True when the last search could not reach the goal cell. Such a plan is
-   * only revisited when the ground or the hull's depth changes: re-searching
-   * a sealed goal on the tick cadence would be the one way this could grow
-   * into a per-tick cost.
+   * not revisited on the cadence: re-searching a sealed goal so would be the
+   * one way this could grow into a per-tick cost. `steerPoint` says what it
+   * waits for.
    */
   exhausted: boolean;
+  /** How far short of the order that search ended (`Pathfinder.shortBy`). */
+  shortBy: number;
+  /** The depth the hull was rising to at that search, as `Pathfinder.findPath` takes it. */
+  risesToM: number;
+  /**
+   * The nearest an exhausted plan's hull has been to the waypoint it steers at, and
+   * how many ticks it has steered at it since and got no metre nearer: how one held
+   * off it by others is told (`MOVEMENT.ROUTE_STALL_TICKS`).
+   */
+  nearestM: number;
+  heldTicks: number;
+  /**
+   * The side a craft is going round its own carrier on, 1 or -1 as `roundOwnCarrier`
+   * has it, or 0 while the carrier is not in its way. Kept to on the way to a turn.
+   */
+  roundSide: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */
@@ -130,6 +164,11 @@ export class Pathfinder {
   private run = 0;
   /** Reconstruction scratch, so a route never allocates on the way out. */
   private readonly trail: number[] = [];
+  /**
+   * How far short of its goal the last `findPath` ended, by the search's own
+   * measure, the one it picks the nearest reachable cell with. 0 where it got there.
+   */
+  shortBy = 0;
 
   constructor(cols: number, rows: number) {
     this.cols = cols;
@@ -151,6 +190,11 @@ export class Pathfinder {
    * whether the goal cell itself was reached. `out` is left empty when the
    * two points share a cell, or when nothing beyond the start cell is
    * reachable — both mean "steer straight", and the caller does.
+   *
+   * `risesToM` is the depth the hull is rising to, or 0 for one that rises as far as
+   * the ground asks; without it the hull is taken to keep its depth. Beside a wall
+   * with a tunnel through it the nearest water to an order on top is in the tunnel,
+   * and a climb begun there ended at the roof for good.
    */
   findPath(
     terrain: Terrain,
@@ -159,12 +203,14 @@ export class Pathfinder {
     toX: number,
     toY: number,
     depthM: number,
-    out: number[]
+    out: number[],
+    risesToM = Infinity
   ): boolean {
     out.length = 0;
     const cols = this.cols;
     const start = terrain.cellIndexAt(fromX, fromY);
     const goal = terrain.cellIndexAt(toX, toY);
+    this.shortBy = 0;
     if (start === goal) return true;
 
     const goalCx = goal % cols;
@@ -236,6 +282,16 @@ export class Pathfinder {
       }
     }
 
+    if (!found) {
+      const rises = (n: number): boolean => {
+        const cx = n % cols;
+        const x = n === start ? fromX : terrain.cellCentreX(cx);
+        const y = n === start ? fromY : terrain.cellCentreY((n - cx) / cols);
+        return terrain.canRiseOver(x, y, toX, toY, depthM, risesToM);
+      };
+      if (!rises(best)) best = this.nearestClosed(rises) ?? best;
+    }
+    this.shortBy = found ? 0 : h[best]!;
     const end = found ? goal : best;
     if (end === start) return false;
 
@@ -283,6 +339,24 @@ export class Pathfinder {
       i = pick + 1;
     }
     return found;
+  }
+
+  /**
+   * The cell nearest the goal that the search just run reached and `fits` takes, the
+   * shorter way there breaking a tie, then the lower index; undefined where none does.
+   */
+  private nearestClosed(fits: (cell: number) => boolean): number | undefined {
+    const { g, h, closedStamp, run } = this;
+    let nearest: number | undefined;
+    for (let n = 0; n < closedStamp.length; n++) {
+      if (closedStamp[n] !== run) continue;
+      if (nearest !== undefined) {
+        if (h[n]! > h[nearest]!) continue;
+        if (h[n] === h[nearest] && g[n]! >= g[nearest]!) continue;
+      }
+      if (fits(n)) nearest = n;
+    }
+    return nearest;
   }
 
   /**

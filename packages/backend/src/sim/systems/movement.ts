@@ -23,7 +23,9 @@ import {
   DEPTH,
   DEPTH_BANDS,
   DIRECTORATE_SHALLOW,
+  FOLLOW_FLOOR,
   Faction,
+  MAX_STRUCTURE_RADIUS_M,
   MOVEMENT,
   type DepthBand,
   silentSpeedMultiplierFor,
@@ -50,7 +52,9 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
+import { inWork } from './separation.ts';
 import type { PathPlan } from '../pathfinding.ts';
+import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
 
 const movable = defineQuery([Position, Velocity, MoveOrder, Unit, SilentRunning, EngineOff, Owner]);
@@ -72,9 +76,11 @@ const aim = { x: 0, y: 0 };
  * A plan is revisited when the order moves by more than a creep, when the
  * ground changes (terrain revision), when the hull's depth has moved enough
  * to change what admits it, or on the revalidation cadence — except that a
- * plan whose goal was unreachable waits for the ground or the depth, because
- * re-searching a sealed goal twelve times a second is the one way routing
- * could become a per-tick cost.
+ * plan whose goal was unreachable is off that cadence, because re-searching a
+ * sealed goal five times a second is the one way routing could become a
+ * per-tick cost. It waits for the ground, the depth or an order to rise, or
+ * for a second in which the hull was held off its next turn (`stalledAtTurn`)
+ * or stood at a roof (`heldAtRoof`).
  */
 function steerPoint(
   world: SimWorld,
@@ -87,7 +93,7 @@ function steerPoint(
   speedMps: number
 ): void {
   const terrain = world.terrain;
-  const volumetric = world.volumetric;
+  const volumetric = world.volumetricRoutes;
   const tick = world.tick;
   let plan = world.paths.get(eid);
 
@@ -100,9 +106,11 @@ function steerPoint(
       // a route already owes: a retarget here is the hull's own order moving
       // its point (a chase, a queued leg, a harvest loop), and the hull it
       // dived is still owed back. A player's immediate order drops the plan
-      // in `Match` instead, which drops the debt with it.
+      // in `Match` instead, which drops the debt with it. A craft half way
+      // round its carrier, to a turn, goes on round it (`roundSide`).
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
+      plan.riseM = NaN;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
       plan.exhausted = false;
@@ -124,7 +132,24 @@ function steerPoint(
   const due =
     plan !== undefined && !plan.exhausted && tick - plan.tick >= MOVEMENT.ROUTE_REVALIDATE_TICKS;
 
-  if (plan === undefined || groundMoved || depthMoved || due) {
+  const level = plan !== undefined && plan.exhausted && depthM <= plan.levelM;
+  // A route that climbs for itself, on volumetric ground, needs none of what follows.
+  const orders = !volumetric && hasComponent(world, DepthOrder, eid);
+  const follows = orders && DepthOrder.follow[eid] === 1;
+  const rising = orders && DepthOrder.active[eid] === 1 && DepthOrder.targetM[eid]! < depthM;
+  const risesToM = follows ? 0 : rising ? DepthOrder.targetM[eid]! : Infinity;
+  const toldToRise = plan !== undefined && plan.exhausted && plan.risesToM > risesToM;
+  const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, speedMps);
+  const atRoof =
+    plan !== undefined && risesToM < depthM && heldAtRoof(terrain, plan, px, py, depthM, tick);
+  const heldOffX = stalled ? plan!.waypoints[2 * plan!.index] : undefined;
+  const heldOffY = stalled ? plan!.waypoints[2 * plan!.index + 1] : undefined;
+  // What the last search left, read before this one overwrites it.
+  const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
+  const shortBy = plan === undefined ? 0 : plan.shortBy;
+
+  const held = stalled || atRoof;
+  if (plan === undefined || groundMoved || depthMoved || due || level || held || toldToRise) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -137,8 +162,15 @@ function steerPoint(
         routeDepthM: NaN,
         holdDepthM: depthM,
         owesHold: false,
+        riseM: NaN,
+        levelM: NaN,
         index: 0,
         exhausted: false,
+        shortBy: 0,
+        risesToM,
+        nearestM: Infinity,
+        heldTicks: 0,
+        roundSide: 0,
       };
       world.paths.set(eid, plan);
     }
@@ -148,10 +180,13 @@ function steerPoint(
     plan.depthM = depthM;
     plan.tick = tick;
     plan.index = 0;
+    plan.risesToM = risesToM;
+    plan.nearestM = Infinity;
     if (terrain.segmentAdmits(px, py, tx, ty, depthM)) {
       plan.waypoints.length = 0;
       plan.depths.length = 0;
       plan.exhausted = false;
+      plan.shortBy = 0;
     } else if (volumetric) {
       // A depth the player gave is what is owed at the end, and stays owed
       // once reached: only a move with none returns the hull to its start.
@@ -175,8 +210,30 @@ function steerPoint(
         if (plan.depths[i] !== plan.holdDepthM) plan.owesHold = true;
       }
     } else {
-      plan.exhausted = !world.pathfinder.findPath(terrain, px, py, tx, ty, depthM, plan.waypoints);
+      plan.exhausted = !world.pathfinder.findPath(
+        terrain,
+        px,
+        py,
+        tx,
+        ty,
+        depthM,
+        plan.waypoints,
+        risesToM
+      );
+      plan.shortBy = world.pathfinder.shortBy;
     }
+    if (stalled && plan.exhausted && plan.waypoints.length === 2) {
+      // Held off the end of its route, and the same place named again. Where a building
+      // stands on it, and the hull is beside that and not held by something on the way,
+      // this is as near as it gets, so its route ends here (#2391).
+      const [x, y] = plan.waypoints as [number, number];
+      const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+      const same = x === heldOffX && y === heldOffY;
+      const beside = Math.hypot(px - x, py - y) < 2 * (ra + MAX_STRUCTURE_RADIUS_M);
+      if (same && beside && inWork(world, x, y, ra, depthM)) plan.index = 1;
+    }
+    plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
+    if (follows) keepTheWay(terrain, plan, px, py, sealedAtM, shortBy);
   }
 
   // Follow: consume every waypoint already inside reach, then steer at the
@@ -190,6 +247,7 @@ function steerPoint(
     const wy = waypoints[2 * plan.index + 1]!;
     if ((px - wx) * (px - wx) + (py - wy) * (py - wy) > reach2) break;
     plan.index++;
+    plan.nearestM = Infinity;
   }
   if (plan.index < count) {
     aim.x = waypoints[2 * plan.index]!;
@@ -203,6 +261,101 @@ function steerPoint(
     plan.routeDepthM = NaN;
     handBack(world, eid, plan, depthM);
   }
+}
+
+/**
+ * Whether a hull under way has stopped getting nearer the turn it steers at (#2395).
+ *
+ * A fleet steers at one turn, and separation holds its hulls apart: three Cruisers
+ * round it stand 75 m off, outside `WAYPOINT_REACH_M`, and none ever reached it. A
+ * route that finds its order is searched again on the beat, from where the hull is,
+ * and sees past such a turn. One that does not find it is searched here, so that a
+ * hull in the last cell of its route is at the end of it and not on its way there.
+ *
+ * Counted, and not read off the clock: a hull that stops to fight or cuts its engine is
+ * held by nothing, and sails on to the same turn.
+ */
+function stalledAtTurn(plan: PathPlan, px: number, py: number, speedMps: number): boolean {
+  if (speedMps === 0 || plan.index >= plan.waypoints.length >> 1) return false;
+  const wx = plan.waypoints[2 * plan.index]!;
+  const wy = plan.waypoints[2 * plan.index + 1]!;
+  const awayM = Math.hypot(px - wx, py - wy);
+  if (awayM < plan.nearestM - 1) {
+    plan.nearestM = awayM;
+    plan.heldTicks = 0;
+  } else {
+    plan.heldTicks++;
+  }
+  return plan.heldTicks >= MOVEMENT.ROUTE_STALL_TICKS;
+}
+
+/**
+ * Whether a hull that rises stands at a roof, a second after the last search (#2394).
+ *
+ * Its route ended where it could climb. But its fleet can shove it under a roof beside
+ * that place, and the foot of a wall lead it under one, since it steers on at its order
+ * as it climbs. A hull held at a roof changes its depth no more, so nothing else would
+ * have its route searched again.
+ */
+function heldAtRoof(
+  terrain: Terrain,
+  plan: PathPlan,
+  px: number,
+  py: number,
+  depthM: number,
+  tick: number
+): boolean {
+  return (
+    plan.exhausted &&
+    plan.index >= plan.waypoints.length >> 1 &&
+    tick - plan.tick >= MOVEMENT.ROUTE_STALL_TICKS &&
+    depthM <= terrain.ceilingAt(px, py)
+  );
+}
+
+/**
+ * Keep the way a floor-follower's climb has opened (docs/systems-depth.md §2,
+ * #2391). Asked after every search, with the depth the last one was made at if it did
+ * not reach the order, and how far short that one ended.
+ *
+ * The way out of a basin lies over its sill, and sets out over the basin's own
+ * floor. A hull that read that floor dived, sealed the way under itself, went back
+ * to the wall and climbed again, for good. So on such a way it holds its clearance
+ * over the shallowest ground still ahead.
+ *
+ * A climb has opened a way where the route reaches the order now, or ends nearer it, and
+ * crosses ground shallower than the depth of that last search. Each such way needs
+ * shallower ground than the one before it, and a map has only so many, so no hull goes
+ * round. An end can come nearer with no such ground: from above a roof's own depth the
+ * roof is rock, and no climb is stopped by it (#2394). A search that did no better leaves
+ * the climb begun at the end of the route alone (`followTheFloor`), wherever a current or
+ * a work has moved the hull meanwhile.
+ */
+function keepTheWay(
+  terrain: Terrain,
+  plan: PathPlan,
+  px: number,
+  py: number,
+  sealedAtM: number,
+  shortBy: number
+): void {
+  const nearer = plan.depthM < sealedAtM && plan.shortBy < shortBy;
+  if (!nearer && (plan.exhausted || Number.isNaN(plan.riseM))) return;
+  const { waypoints: points, depthM } = plan;
+  let floorM = Infinity;
+  let x = px;
+  let y = py;
+  for (let i = 0; i < points.length; i += 2) {
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, points[i]!, points[i + 1]!, depthM));
+    x = points[i]!;
+    y = points[i + 1]!;
+  }
+  // From the end of a sealed route on there is ground the hull does not fit.
+  if (!plan.exhausted) {
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, plan.targetX, plan.targetY, depthM));
+  }
+  if (nearer && floorM >= sealedAtM) return;
+  plan.riseM = floorM - FOLLOW_FLOOR.CLEARANCE_M;
 }
 
 /**
@@ -268,6 +421,76 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
   return Math.max(rated, owedDepthM(eid, holdDepthM), depthM);
 }
 
+/** What a gap beside a carrier is wider than the craft's own path through it, metres. */
+const GAP_M = 1;
+
+/**
+ * Whether a craft can go round its carrier on this side, `clear` off its centre, from
+ * where it is to where it is bound: whether no rock at its depth, nor the map's edge,
+ * is in the way. Side 1 leaves the carrier to port, so the bearing the craft is seen on
+ * falls; -1 leaves it to starboard.
+ *
+ * Rock is asked for once, where it comes nearest the carrier, and shuts the side that
+ * passes that bearing. Looking along the way itself gave another answer as the craft
+ * moved, so near a corner of rock one turned about every tick and went nowhere (#2390).
+ *
+ * But not where the craft's leg passes behind that rock, round the end of a wall: the
+ * craft is off its carrier's side long before that bearing. Rock is a cell thick, and a
+ * leg cuts at most a quarter of one off a corner (`Terrain.segmentAdmits`), so half of
+ * one tells behind it from through it.
+ */
+function roundsClear(
+  world: SimWorld,
+  eid: number,
+  carrier: number,
+  clear: number,
+  side: number
+): boolean {
+  const { terrain } = world;
+  const { cellM } = terrain;
+  const x = Position.x[carrier]!;
+  const y = Position.y[carrier]!;
+  const depthM = Position.depth[eid]!;
+  const turn = Math.PI * 2;
+  const from = Math.atan2(Position.y[eid]! - y, Position.x[eid]! - x);
+  /** How far round from the craft, on this side, a bearing from the carrier lies. */
+  const past = (dx: number, dy: number): number =>
+    ((((from - Math.atan2(dy, dx)) * side) % turn) + turn) % turn;
+  const px = Position.x[eid]! - x;
+  const py = Position.y[eid]! - y;
+  const ax = aim.x - x;
+  const ay = aim.y - y;
+  const sweep = past(ax, ay);
+  /** How far out the craft's leg to its aim crosses a bearing, 0 where it does not. */
+  const legCrossesM = (dx: number, dy: number): number => {
+    const p = px * dy - py * dx;
+    const a = ax * dy - ay * dx;
+    if (p * a >= 0) return 0;
+    const t = p / (p - a);
+    return ((px + (ax - px) * t) * dx + (py + (ay - py) * t) * dy) / Math.hypot(dx, dy);
+  };
+
+  const cx = Math.floor(x / cellM);
+  const cy = Math.floor(y / cellM);
+  const shut = (i: number, j: number): boolean =>
+    i < 0 || j < 0 || i >= terrain.cols || j >= terrain.rows || !terrain.admitsCell(i, j, depthM);
+  // `clear` is under a cell, so only the eight cells about the carrier's come that near.
+  for (let j = -1; j <= 1; j++) {
+    for (let i = -1; i <= 1; i++) {
+      if ((i === 0 && j === 0) || !shut(cx + i, cy + j)) continue;
+      // Beside another shut cell a corner one is no nearer: the wall goes on.
+      if (i !== 0 && j !== 0 && (shut(cx + i, cy) || shut(cx, cy + j))) continue;
+      // To the nearest point of that cell. On the edge itself it still has a bearing.
+      const dx = i === 0 ? 0 : (i < 0 ? cx : cx + 1) * cellM - x + i * 1e-6;
+      const dy = j === 0 ? 0 : (j < 0 ? cy : cy + 1) * cellM - y + j * 1e-6;
+      const nearM = Math.hypot(dx, dy);
+      if (nearM >= clear + GAP_M || past(dx, dy) >= sweep) continue;
+      if (legCrossesM(dx, dy) < nearM + cellM / 2) return false;
+    }
+  }
+  return true;
+}
+
 /**
  * A craft goes round its own carrier, never through it (#863;
  * docs/systems-combat.md §15).
@@ -284,6 +507,14 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
  * apart at, the craft steers along the tangent on the side the aim lies —
  * counter-clockwise when the three points are exactly in line, which is the
  * case that found this and the one a ring angle of pi lands on to the metre.
+ * Where rock is on the way round that side and not on the other it takes the
+ * other: a carrier against a wall pinned a craft between the two (#2390).
+ * On the way to a turn of its route it keeps to the side it has taken until
+ * the carrier is out of its way. The route is searched again as it goes, and
+ * near a wall its first turn can jump to the carrier's other side, and back when
+ * the craft follows it. Straight for its order it takes the side the leg leans
+ * to now: a carrier under way brings the aim over to its other side, and a craft
+ * that kept to the old one flew beside the hull and round its bow.
  * A craft already touching its carrier (the carrier drove into it) slides
  * round it instead, and `separationSystem` puts it clear without moving the
  * carrier. An aim inside the disk is left alone: nothing sends a craft there
@@ -295,6 +526,9 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
  */
 function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): void {
   const carrier = Craft.carrier[eid]!;
+  const plan = world.paths.get(eid)!;
+  const kept = plan.index < plan.waypoints.length >> 1 ? plan.roundSide : 0;
+  plan.roundSide = 0;
   if (!hasComponent(world, Position, carrier)) return;
   const cx = Position.x[carrier]! - px;
   const cy = Position.y[carrier]! - py;
@@ -315,25 +549,28 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   if (along <= 0) return;
 
   const d2 = cx * cx + cy * cy;
-  // Left or right of the leg, and which side of the carrier to pass.
-  const cross = cx * ay - cy * ax;
-  const side = cross < 0 ? -1 : 1;
+  if (d2 === 0) return;
+  const touching = d2 <= clear2;
+  // Clear of it: does the leg pass inside the disk before the aim?
+  if (!touching && (along >= leg || d2 - along * along >= clear2)) return;
 
+  // Which side of the carrier to pass: the one kept to a turn, else the leg's own.
+  const cross = cx * ay - cy * ax;
+  let side = kept !== 0 ? kept : cross < 0 ? -1 : 1;
+  if (!roundsClear(world, eid, carrier, clear, side)) {
+    if (roundsClear(world, eid, carrier, clear, -side)) side = -side;
+  }
+  plan.roundSide = side;
+
+  const d = Math.sqrt(d2);
   let dirX: number;
   let dirY: number;
-  if (d2 <= clear2) {
+  if (touching) {
     // Touching: slide along the hull, perpendicular to the line of centres
     // and on the same side the tangent below would take.
-    const d = Math.sqrt(d2);
-    if (d === 0) return;
     dirX = (-cy / d) * side;
     dirY = (cx / d) * side;
   } else {
-    // Clear of it: does the leg pass inside the disk before the aim?
-    if (along >= leg) return;
-    const miss2 = d2 - along * along;
-    if (miss2 >= clear2) return;
-    const d = Math.sqrt(d2);
     const bearing = Math.atan2(cy, cx) + side * Math.asin(clear / d);
     dirX = Math.cos(bearing);
     dirY = Math.sin(bearing);
@@ -456,7 +693,7 @@ export function movementSystem(world: SimWorld): void {
       // going unheard: the order is over, so the depth it owed is flown back.
       // A chase stopped in range before its last leg pays nothing here until
       // it ends (docs/free-water-slice.md §9).
-      if (world.volumetric) {
+      if (world.volumetricRoutes) {
         const plan = world.paths.get(eid);
         if (plan !== undefined && plan.owesHold && !stillOrdered(world, eid)) dropPlan(world, eid);
       }

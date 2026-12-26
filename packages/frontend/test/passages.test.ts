@@ -281,7 +281,7 @@ describe('the roof over a passage', () => {
     assert.ok(highest <= topMax + 1e-3, 'nothing of the roof stands above its own top');
   });
 
-  it('stands above its ceiling when every open floor is deeper still (the Kelp Labyrinth)', () => {
+  it('stands above its ceiling when every open floor is deeper still (the Kelp Labyrinth before #2368)', () => {
     // The regression the first capture found: every floor at 1,800 m or more
     // put the rock top at 1,650 m, below the 700 m ceiling, and the roof lay
     // upside down on the passage floor with its route line under it.

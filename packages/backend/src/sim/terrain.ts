@@ -72,6 +72,15 @@ export interface TerrainCellChange {
  */
 export const SOLID = { floorM: SOLID_FLOOR_M, ceilingM: SOLID_FLOOR_M + 1 } as const;
 
+/** What a cell is to a hull at one depth, in order of how much it stops it (`Terrain.stops`). */
+const WATER = 0;
+/** Shallower than the hull, which can climb over it. */
+const GROUND = 1;
+/** Water only below a roof that is deeper than the hull, which can dive under it. */
+const ROOF = 2;
+/** No water at any depth. */
+const ROCK = 3;
+
 /**
  * One area effect on the PF grid. Three kinds, composed in a fixed order
  * however the list is arranged: every `scale` multiplies the biome baseline
@@ -143,6 +152,12 @@ function covers(mod: PropagationModifier, wx: number, wy: number): boolean {
 export type { EllipseShape, PolygonShape, RectShape, Shape } from '@echoes/shared';
 export { shapeContains } from '@echoes/shared';
 
+/** The default for a place nobody else can have a claim on (`Terrain.openPlace`). */
+const anywhere = (): boolean => true;
+/** The rings `openPlace` looks round, in shares of the one asked for: from water, and from rock. */
+const RINGS_IN_WATER = [1, 0.5];
+const RINGS_IN_ROCK = [1, 1.5, 2];
+
 export class Terrain {
   readonly widthM: number;
   readonly heightM: number;
@@ -202,6 +217,8 @@ export class Terrain {
    */
   private readonly floor: Uint16Array;
   private readonly ceiling: Uint16Array;
+  /** The cells `cross` found last. Sized once, since a walk runs in the 60 Hz step. */
+  private readonly crossed: Int32Array;
   /**
    * Every cell write since the baseline, in order — the ground's own history.
    *
@@ -271,6 +288,7 @@ export class Terrain {
     // nothing therefore behaves as it always did.
     this.floor = new Uint16Array(this.cols_ * this.rows_).fill(options.floorM ?? DEPTH.MAX_M);
     this.ceiling = new Uint16Array(this.cols_ * this.rows_);
+    this.crossed = new Int32Array(this.cols_ + this.rows_ + 1);
   }
 
   /**
@@ -460,18 +478,144 @@ export class Terrain {
    * across every cell this says yes to. Sampled at a quarter of a cell, which
    * is close enough that a segment can only enter a refusing cell for a
    * fraction of a cell's width between samples — a graze `resolveStep` slides
-   * off in a tick, not a leg through rock.
+   * off in a tick, not a leg through rock. A corner shut on both sides is no
+   * graze, and refuses the hull (`cross`).
    */
   segmentAdmits(x0: number, y0: number, x1: number, y1: number, depthM: number): boolean {
-    const dx = x1 - x0;
-    const dy = y1 - y0;
-    const length = Math.hypot(dx, dy);
-    const samples = Math.max(1, Math.ceil(length / (this.cellM * 0.25)));
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    return this.stops(this.crossed[count - 1]!, depthM) === WATER;
+  }
+
+  /**
+   * The cells a hull at `depthM` goes through steering straight from (x0, y0) at (x1, y1),
+   * in order and as far as the first that stops it, into `crossed`: how many there are.
+   *
+   * Two samples can lie in cells that touch only at a corner, with none in the two cells
+   * beside it. The hull slides off the one that stops it and gets by through the other, so
+   * that other counts. Without it a leg led through a corner that rock shuts on both sides,
+   * and a sill that meets a wall at a corner was no part of the way over it: a hull dived
+   * for the one, and before the other, climbed again, and dived again, for good (#2391).
+   */
+  private cross(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
+    const { cols_: cols, crossed } = this;
+    const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
+    let count = 0;
+    let last = -1;
     for (let i = 0; i <= samples; i++) {
       const t = i / samples;
-      if (!this.admits(x0 + dx * t, y0 + dy * t, depthM)) return false;
+      const index = this.index(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      if (index === last) continue;
+      const cx = index % cols;
+      const lastCx = last % cols;
+      if (last >= 0 && cx !== lastCx && index - cx !== last - lastCx) {
+        const beside = this.easier(last - lastCx + cx, index - cx + lastCx, depthM);
+        if (this.stops(beside, depthM) === WATER) crossed[count++] = beside;
+        else if (this.stops(index, depthM) === WATER) {
+          // A corner shut on both sides. Where the cell past it stops the hull as well, the
+          // climb or the dive that one asks for gets it round the corner too.
+          crossed[count++] = beside;
+          return count;
+        }
+      }
+      crossed[count++] = index;
+      if (this.stops(index, depthM) !== WATER) return count;
+      last = index;
     }
-    return true;
+    return count;
+  }
+
+  /** What a cell is to a hull at `depthM`: `WATER`, `GROUND`, `ROOF` or `ROCK`. */
+  private stops(index: number, depthM: number): number {
+    const floorM = this.floor[index]!;
+    const ceilingM = this.ceiling[index]!;
+    if (ceilingM >= floorM) return ROCK;
+    if (depthM < ceilingM) return ROOF;
+    return depthM > floorM ? GROUND : WATER;
+  }
+
+  /** The one of two cells that stops a hull at `depthM` less; of two alike the less roofed, then the deeper. */
+  private easier(a: number, b: number, depthM: number): number {
+    const { floor, ceiling } = this;
+    const by = this.stops(a, depthM) - this.stops(b, depthM) || ceiling[a]! - ceiling[b]!;
+    return by < 0 || (by === 0 && floor[a]! >= floor[b]!) ? a : b;
+  }
+
+  /** The shallowest floor a hull at `depthM` crosses on the way straight from (x0, y0) to (x1, y1). */
+  shallowestAlong(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    let floorM = Infinity;
+    for (let i = 0; i < count; i++) floorM = Math.min(floorM, this.floor[this.crossed[i]!]!);
+    return floorM;
+  }
+
+  /**
+   * Whether a hull at `depthM`, steering straight from (x0, y0) at (x1, y1) and rising to
+   * `risesToM` at the shallowest, gets on from there (#2394). A follower of the floor rises
+   * as far as the ground asks, 0 here. What decides is the first cell that stops it:
+   *
+   * - ground, unless a roof before it is deeper than that ground;
+   * - a roof to dive under, where the water before it is as deep as that roof, unless the
+   *   hull is held at a roof already, where it neither climbs nor dives;
+   * - not rock.
+   *
+   * True as well for a hull that gains nothing by another place: one that keeps its depth,
+   * and one that rises to an ordered depth, where rock, a roof to dive under or ground
+   * shallower than that depth is in the way.
+   */
+  canRiseOver(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    depthM: number,
+    risesToM: number
+  ): boolean {
+    if (risesToM >= depthM) return true;
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    const last = this.crossed[count - 1]!;
+    const roofM = this.roofBefore(count);
+    const floorM = this.floor[last]!;
+    const stop = this.stops(last, depthM);
+    if (stop === GROUND) return roofM <= floorM || risesToM > floorM;
+    if (stop === ROOF) {
+      const deepEnough = this.floor[this.crossed[count - 2]!]! >= this.ceiling[last]!;
+      return roofM < depthM && (deepEnough || risesToM > 0);
+    }
+    return stop === WATER || risesToM > 0;
+  }
+
+  /**
+   * The first ground that stops a hull at `depthM` steering straight from (x0, y0) at
+   * (x1, y1), as `canRiseOver` finds it: its floor, for the hull to climb over. Infinity
+   * where nothing stops it, or where rock or a roof is in the way of the climb.
+   */
+  groundAhead(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
+    const count = this.cross(x0, y0, x1, y1, depthM);
+    const last = this.crossed[count - 1]!;
+    const floorM = this.floor[last]!;
+    return this.stops(last, depthM) === GROUND && this.roofBefore(count) <= floorM
+      ? floorM
+      : Infinity;
+  }
+
+  /** The deepest roof over the first `count` cells `cross` found, but for the last. */
+  private roofBefore(count: number): number {
+    let roofM = 0;
+    for (let i = 0; i < count - 1; i++) roofM = Math.max(roofM, this.ceiling[this.crossed[i]!]!);
+    return roofM;
+  }
+
+  /**
+   * The next ground up from `depthM`: the deepest floor on the map shallower than
+   * it, NaN where there is none. A hull rising past it can cross ground it could
+   * not, so this is where a route sealed below may open.
+   */
+  nextGroundUp(depthM: number): number {
+    let levelM = NaN;
+    for (const floorM of this.floor) {
+      if (floorM < depthM && !(floorM <= levelM)) levelM = floorM;
+    }
+    return levelM;
   }
 
   /**
@@ -497,8 +641,12 @@ export class Terrain {
     depthM: number,
     out: { x: number; y: number }
   ): void {
-    const x = this.clampXM(toX);
-    const y = this.clampYM(toY);
+    // Rounded as `Position` stores them, an f32, before anything is tested. A step
+    // ending a hair short of a cell's edge was admitted and then stored on the
+    // edge, which is the next cell's: in rock, where a hull may step anywhere, so
+    // it sailed through until the ground had lifted it out (#2389).
+    const x = Math.fround(this.clampXM(toX));
+    const y = Math.fround(this.clampYM(toY));
     // Written into a caller-owned scratch rather than returned: this runs once
     // per moving hull per 60 Hz tick, and a fresh object each time is garbage
     // the tick budget should not be generating.
@@ -526,6 +674,60 @@ export class Terrain {
       out.x = fromX;
       out.y = fromY;
     }
+  }
+
+  /**
+   * A place in the water round (x, y) for a hull put out from there at this depth: a
+   * landing off a transport, a craft off a deck and on station, a hull out of a yard.
+   * It is the one `ringM` off at `bearing`, or, where rock or the map's edge is on the
+   * way to that, the nearest round the ring with water all the way (#2390). Where the
+   * ring has none it is drawn in by half, which clears the side of any cell of water.
+   *
+   * It looks a sixteenth of the way round at a time, the higher bearing first: a
+   * fixed choice, and either would do. A place `free` refuses, one a hull or a
+   * building has, is passed over while there is another. From a place that is in the
+   * rock itself, a yard under a roof its hull's depth is above, any water up to twice
+   * as far off will do.
+   *
+   * Returns the bearing it took, or NaN where there was no water: `out` is then the
+   * place asked for, whatever is there.
+   */
+  openPlace(
+    x: number,
+    y: number,
+    ringM: number,
+    bearing: number,
+    depthM: number,
+    out: { x: number; y: number },
+    free: (x: number, y: number) => boolean = anywhere
+  ): number {
+    const inWater = this.admits(x, y, depthM);
+    let taken = NaN;
+    for (const share of inWater ? RINGS_IN_WATER : RINGS_IN_ROCK) {
+      const wayM = ringM * share;
+      for (let turn = 0; turn < 16; turn++) {
+        // 0, 1, -1, 2, -2 and so on, to 8.
+        const sixteenths = turn % 2 === 1 ? (turn + 1) / 2 : -turn / 2;
+        const angle = bearing + (sixteenths * Math.PI) / 8;
+        // As `Position` stores it, before it is tested (#2389).
+        const px = Math.fround(x + Math.cos(angle) * wayM);
+        const py = Math.fround(y + Math.sin(angle) * wayM);
+        if (px < 0 || py < 0 || px > this.widthM || py > this.heightM) continue;
+        if (inWater ? !this.segmentAdmits(x, y, px, py, depthM) : !this.admits(px, py, depthM)) {
+          continue;
+        }
+        const unclaimed = free(px, py);
+        if (!unclaimed && !Number.isNaN(taken)) continue;
+        out.x = px;
+        out.y = py;
+        if (unclaimed) return angle;
+        taken = angle;
+      }
+    }
+    if (!Number.isNaN(taken)) return taken;
+    out.x = Math.fround(this.clampXM(x + Math.cos(bearing) * ringM));
+    out.y = Math.fround(this.clampYM(y + Math.sin(bearing) * ringM));
+    return NaN;
   }
 
   /**

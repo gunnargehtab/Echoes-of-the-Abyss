@@ -64,7 +64,8 @@ and not thrown. A beam starts at a lit part its model draws (#2177,
 `hullLampSeats.ts`), or is not thrown, and its thrower takes and shadows it past the lamp's housing. The fine snow inside a beam
 is lit by the same uniforms (#1855, `beamMotes.ts`): one instanced cloud of the world
 pass over a lattice fixed in the world, and never the canvas's snow. The crater's decorative
-bodies draw from a High template too (#1837, `lifeLight.ts`), in the light a hull takes,
+bodies, which a skirmish map's places hold at High too (#2367, `mapLife.ts`, from published map
+data alone), draw from a High template (#1837, `lifeLight.ts`), in the light a hull takes,
 and its fry carry a point of their own in the world pass (`lifeGlow.ts`), as each
 photophore seat of a deep fish does there in place of its stipple dot (#1857). A drifting
 jelly is a lantern there and no lit body (`jellyLight.ts`): its file drawn as a membrane

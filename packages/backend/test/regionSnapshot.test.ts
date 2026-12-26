@@ -69,10 +69,13 @@ import {
   UPPER_TERRACES_REGION,
   UPPER_WORKINGS_REGION,
   WESTERN_MARGIN_REGION,
+  type MapPayload,
   type TerrainMessage,
 } from '@echoes/shared';
 
 import type { MatchRoom } from '../src/rooms/MatchRoom.ts';
+import { VENTFRONT_DIVIDE } from '../src/sim/maps/index.ts';
+import { Match } from '../src/sim/match.ts';
 import type { Terrain } from '../src/sim/terrain.ts';
 import { bootRoom, fakeClient, internals, shutdown, type FakeClient } from './support/room.ts';
 
@@ -226,6 +229,29 @@ describe('the region a room names (#1460)', () => {
       'revision',
       'rows',
     ]);
+  });
+});
+
+describe('the kelp beds a room names with its map (#2366)', () => {
+  // The client dresses a bed with the ground, so it needs every bed before a
+  // snapshot lists one: an authored field, and a garden as the bed
+  // `Match.seedBlooms` grows of it.
+  it('lists each garden as the bed the match grows there', async () => {
+    const skirmish = await room({});
+    const client = fakeClient('pilot');
+    skirmish.onJoin(client as unknown as Client);
+    const map = client.sent.find((message) => message.type === SERVER_MSG.map)!
+      .payload as MapPayload;
+    const named = map.hazards.filter((site) => site.kind === 'kelp-entanglement');
+    const place = (site: { x: number; y: number; radiusM: number }) =>
+      `${site.x},${site.y},${site.radiusM}`;
+    const grown = new Match(VENTFRONT_DIVIDE, { seed: 1 }).world.hazards.filter(
+      (hazard) => hazard.kind === 'kelp-entanglement'
+    );
+    assert.equal(map.id, VENTFRONT_DIVIDE.id);
+    assert.equal(named.length, 6, 'four apron beds and two gardens');
+    assert.deepEqual(named.map(place).sort(), grown.map(place).sort());
+    assert.ok(named.every((site) => site.simulated));
   });
 });
 

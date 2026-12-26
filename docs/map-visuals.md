@@ -389,7 +389,12 @@ the Echo Layer knows.
 
 - **Public life is stipple furniture (rung 5).** A Tetherjelly field is drawn as a slow
   pulsing bloom of stipple bells at its public position, inside its true 250 m radius and at
-  its public working depth. A Lampfry shoal is a stipple mote cloud. Both were public as discs
+  its public working depth. A Lampfry shoal is a cloud of fish, each a dash of three dots, and
+  every dash of a shoal lies one way: marine snow is single dots, and at 320 m a shoal of them
+  could not be told from it
+  ([#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372)). The heading is
+  the shoal's own and never turns, so it states no current and no course, and past about 2 km
+  a fish closes into one dot. Both were public as discs
   and motes before Phase 3. Stipple changed how they look, never what they say.
 - **Pulse in place; never drift sideways.** A bell may contract and relax, and tentacles may
   trail with it. A field may not travel across the chart. Lateral motion states a current, and
@@ -402,6 +407,54 @@ the Echo Layer knows.
   recognisable early. This is rule 2 of §4 applied to animals.
 - **Fauna colours stay the palette's.** `FAUNA_COLOR` in all four palettes. The reference's
   cyan and ember options do not transfer: cyan is the interface's voice and ember is the vents'.
+
+### Decorative life on a skirmish map
+
+*In development ([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)):
+the numbers are TUNABLE until the owner accepts a frame.* At the High graphics quality a
+skirmish map's places hold the eight decorative animals the free-water crater was given
+([free-water-slice.md](free-water-slice.md) §5), under the licence in
+[bestiary.md](bestiary.md) §3. The crater's stand where an author put each one. A shipped
+map's stand by one rule, and the rule reads only what the room publishes about the ground:
+its cells, its kelp beds and its resource fields.
+
+| Place | What lives there | Depth of its axis |
+| --- | --- | --- |
+| A marked kelp bed | Fry round every second grove, one ray, crabs on the floor, lanterns over it | Fry about 120 m over the floor and never above 400 m; the ray 190 m over it; lanterns 165 to 215 m |
+| A vent field | Outer fish milling before its light | 200 m over the floor |
+| A ruin, or a kelp grove no map marks | A loose school of outer fish | 170 m over the floor and never above 400 m |
+| A trench | Deep fish at its floor, and a column of comb jellies in the water over it | 160 m over the floor and never under 2,700 m; the column from 430 to 2,690 m, and never nearer the floor than 110 m |
+| An ore field | One manta, and lanterns | 185 m; 165 to 215 m |
+| Each quarter of the map | One river of 60 lanterns, over its deepest water | 200 m |
+| A Resonance Field, and the crystal | Nothing: that silence is the biome's | |
+
+A *place* is where a biome's props gather ([art-direction.md](art-direction.md),
+"Environmental Shapes"), so the animals keep to what a player already looks at. Four rules hold
+every one of them:
+
+- **It says nothing about the match.** The list is the same for every client. Where a body is
+  depends on match time alone: no hull, shot, ping or camera moves one, and it never scatters.
+- **It keeps the crater's lines.** A body's axis stays on one side of 150, 400 and 1,800 m all
+  lap long, so a lantern over a hull still says Shelf and a comb jelly says deeper than it.
+- **It clears the ground**, by 110 m of depth under the whole of its loop, and never swims
+  through rock or under a roof.
+- **It is drawn only as far as it reads**: a crab to 500 m, a fry to 700, a deep fish to 1,400,
+  an outer fish to 1,700 and a comb jelly to 3,500. Lanterns, rays and mantas have no limit.
+
+**A trench stays black.** "Pitch-black voids" is the biome's own first line
+([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark at High
+([art-direction.md](art-direction.md#life-in-the-worlds-light)). What light a hull finds down
+there is a body's. Three readings were written. **The fish alone**: their lights are pinpricks at
+250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**, just over the
+line nothing lives under, is taken: one reads across a kilometre, and five of six low frames in
+the Abyssal Rift Corridor's trench hold some, where two did while the column ended at 1,750 m.
+**Red lights**, which environments.md named too, would be a new light, and red is a threat's ink
+and the Directorate's: the owner declined them on 26 December 2026.
+
+Low draws none, and a mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
+the rules over the three maps.
+
+### What the stipple spends
 
 The budget is gate 6's, and the two kinds spend it differently. Public life is conn geometry:
 one Points draw per kind, a dot cap per field, and the pulse on the GPU. Classified animals are
@@ -560,8 +613,11 @@ Four choices a reviewer should see:
 - **A bell is a figure, not a measurement.** It is drawn at its own shape in world units, like
   a hull model, not squashed by the column's 0.22. Its *position* says the depth. It was
   reviewed on the Ventfront Divide, where duct clusters hang over deep water. On a shallow
-  map, such as Marr Plateau's canopy band, the tentacles may reach the seabed; that frame is
-  unchecked.
+  map, Marr Plateau's canopy band, they drew 65 to 75% of their length under the seabed until
+  [#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372): now a bell keeps 9
+  drawn metres of water under it, and its tentacles are as long as the water they have. Ground
+  that rises through a field moves a bell aside in it and never up, and one with no water to
+  hang in is not drawn, so every bell hangs within 40 m of its field's depth.
 - **Every motion is a scale about a fixed axis.** A bell contracts and relaxes, its tentacles
   follow with a lag, and a shoal breathes and twinkles. Each group of dots that scales
   together averages to its axis, and no pulse term exceeds 1 on the plan, so nothing travels at

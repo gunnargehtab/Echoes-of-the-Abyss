@@ -393,7 +393,7 @@ describe('the lit ground’s material (#1801)', () => {
     const shader = compile(material);
     assert.ok(shader.fragmentShader.includes('cross( dFdx( vLitWorld ), dFdy( vLitWorld ) )'));
     assert.ok(shader.fragmentShader.includes(LIT_ALBEDO_GAIN.toFixed(6)));
-    assert.ok(material.customProgramCacheKey().endsWith(':lit-roof-1'));
+    assert.ok(material.customProgramCacheKey().endsWith(':lit-roof-2'));
   });
 
   it('fails loudly if three moves the unlit sum it replaces', () => {
