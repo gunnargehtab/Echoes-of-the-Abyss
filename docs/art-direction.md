@@ -306,6 +306,14 @@ Built so far:
   on the ground and scatters in the water as a volume that stops at the ground. They are
   placed by the map alone and answer nothing a match does (limits 2 to 4). A pool lifts
   the ground as far as its light reaches, and a mark over one stands bare (limit 6).
+  Where glows of one family gather in the water they are held to about one and a half of
+  that family's sources: each is dimmed by as much as it and the ones round it are over that
+  at its place. So a grove or a row of kelp stands in lit water and not in one pale cloud.
+  What they put on the ground and on a hull is not held, and neither is a resource field's
+  ore: its beds together are the glow a player finds the field by. The owner took the hold
+  on 26 December 2026, beside the glow as it was and one source's worth
+  ([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366);
+  [issue-2366](screenshots/issue-2366/held/README.md)).
 - **Ambient occlusion, bloom and a grade.** The ground round a point hides part of the
   world's own light from it, the Lid's glow and the pools on the ground with it. For the
   glow that is the one shadow a light with no direction casts. Bloom
@@ -379,6 +387,8 @@ three widths, from the named GPU's frames
 ([issue-2267](screenshots/issue-2267/README.md#how-wide-the-ease-should-be)). The three
 rows under it came the same day, when the owner had far ground melt into the water behind
 a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays TUNABLE.
+`WORLD_LIGHT.VOLUME_HOLD` came on 26 December 2026, the owner's pick of three levels on that
+GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -411,6 +421,7 @@ a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays T
 | Past it, the side in metres of the square of map that keeps its brightest source of each family, before the brightest of the rest fill the cap (TUNABLE, [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
+| What the volumes gathered at one source are held to, in sources of its family | `WORLD_LIGHT.VOLUME_HOLD` | 1.5 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
 
 The world's own sources, a family a row: the light level ground takes directly under

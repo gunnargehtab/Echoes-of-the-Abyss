@@ -68,6 +68,9 @@ export interface WorldLightSite {
   bed?: number;
 }
 
+/** How bright a light is, over its three channels. */
+const energy = ({ r, g, b }: { r: number; g: number; b: number }): number => r + g + b;
+
 /**
  * The lights of a ground: one a site, standing its family's height over the
  * drawn ground. Sites closer than half a family's radius would draw as one
@@ -120,7 +123,6 @@ export function worldLightsOf(
     });
   }
   // Brightest first; ties hold the sorted order.
-  const energy = (light: WorldLight) => light.r + light.g + light.b;
   const bright = lights
     .map((light, index) => ({ light, index }))
     .sort((a, b) => energy(b.light) - energy(a.light) || a.index - b.index)
@@ -313,12 +315,38 @@ export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight
 /** Floats a light is, as the volume pass's instances take it. */
 export const VOLUME_STRIDE = 8;
 
-/** The lights as instance data: centre and radius, then colour and a spare. */
+/**
+ * The share of its glow a light keeps in the water (`VOLUME_HOLD`, #2366): all
+ * of it, until what it and the others of its family would give at its place is
+ * more than that many of the family's sources. Glows add up where they overlap,
+ * so a grove's hearts, or a garden's row, stood in one pale cloud. A resource
+ * field keeps its whole glow: its beds are one source, each too dim to find the
+ * field by.
+ */
+function heldShare(light: WorldLight, lights: readonly WorldLight[]): number {
+  if (light.family === 'ore') return 1;
+  const { VOLUME_HOLD, [light.family]: spec } = HIGH_GRAPHICS.WORLD_LIGHT;
+  let gathered = 0;
+  for (const other of lights) {
+    if (other.family !== light.family) continue;
+    const away = Math.hypot(other.x - light.x, other.y - light.y, other.z - light.z);
+    gathered += energy(other) * lightWindow(away, light.radiusM);
+  }
+  const one = energy(new Color(WORLD_LIGHT[light.family])) * spec.POWER;
+  return Math.min(1, (VOLUME_HOLD * one) / gathered);
+}
+
+/**
+ * The lights as instance data: centre and radius, then colour and a spare. The
+ * colour is the light's held one, which the water alone takes: the pools and
+ * the hulls read the lights themselves.
+ */
 export function volumeInstances(lights: readonly WorldLight[]): Float32Array {
   const data = new Float32Array(lights.length * VOLUME_STRIDE);
   lights.forEach((light, i) => {
+    const held = heldShare(light, lights);
     data.set(
-      [light.x, light.y, light.z, light.radiusM, light.r, light.g, light.b, 0],
+      [light.x, light.y, light.z, light.radiusM, light.r * held, light.g * held, light.b * held, 0],
       i * VOLUME_STRIDE
     );
   });

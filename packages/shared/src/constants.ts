@@ -557,8 +557,12 @@ export const HIGH_GRAPHICS = {
    * scales the light a
    * source scatters in the water against the light it puts on the ground.
    * `VOLUME_FALLOFF` is how fast that light dies from the source out: at a
-   * fifth of the radius it has halved. `EMBER_SHARE` is how much of a source
-   * one vent ember is: a field stands scores of sparks, and five are one
+   * fifth of the radius it has halved. `VOLUME_HOLD` is what the volumes
+   * gathered at one source are held to, in sources of its family: a garden's
+   * grove added up to a pale cloud, 178 of 255 at its brightest, and the owner
+   * took it held, at 86 (#2366). It holds the water alone, never a pool or what
+   * a hull takes, and never a field's ore. `EMBER_SHARE` is how much of a
+   * source one vent ember is: a field stands scores of sparks, and five are one
    * chimney's weight.
    */
   WORLD_LIGHT: {
@@ -571,6 +575,7 @@ export const HIGH_GRAPHICS = {
     FAIR_M: 750,
     VOLUME: 0.2,
     VOLUME_FALLOFF: 24,
+    VOLUME_HOLD: 1.5,
     EMBER_SHARE: 0.2,
   },
   /**

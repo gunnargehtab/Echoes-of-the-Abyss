@@ -223,6 +223,94 @@ describe('the world’s own lights at High (#1801)', () => {
     );
   });
 
+  describe('holds what gathers in the water (#2366)', () => {
+    // docs/art-direction.md, "The world's own sources light the world": what
+    // the glows of one family would give at a source comes down to
+    // `VOLUME_HOLD` of its sources, and nothing but the water is held.
+    const { VOLUME_HOLD, flora } = HIGH_GRAPHICS.WORLD_LIGHT;
+    const plant = (xM: number, scale = 1): WorldLightSite => ({
+      family: 'flora',
+      xM,
+      yM: 30,
+      scale,
+    });
+    /** Each light of a family, in the water, in that family's sources. */
+    const levels = (
+      sites: readonly WorldLightSite[],
+      family: WorldLight['family'] = 'flora'
+    ): number[] => {
+      const lights = worldLightsOf(sites, flat);
+      const data = volumeInstances(lights);
+      const token = new Color(WORLD_LIGHT[family]);
+      const one = (token.r + token.g + token.b) * HIGH_GRAPHICS.WORLD_LIGHT[family].POWER;
+      return lights.flatMap((light, i) => {
+        const at = i * VOLUME_STRIDE;
+        return light.family === family
+          ? [(data[at + 4]! + data[at + 5]! + data[at + 6]!) / one]
+          : [];
+      });
+    };
+    const close = (got: number, want: number, what: string) =>
+      assert.ok(Math.abs(got - want) < 1e-4, `${what}: ${got} for ${want}`);
+
+    it('leaves a lone plant its own light, and holds a grove’s heart to the limit', () => {
+      close(levels([plant(30)])[0]!, 1, 'a lone plant');
+      // A heart carries the light of the plants it stands for (`GROVE_LIT`).
+      close(levels([plant(30, 2)])[0]!, Math.SQRT2, 'two plants’ worth, under the limit');
+      close(levels([plant(30, 3)])[0]!, VOLUME_HOLD, 'three plants’ worth, over it');
+    });
+
+    it('shares the limit among glows that overlap, by how near they stand', () => {
+      // Two apart by more than the reach do not meet.
+      const apart = levels([plant(30), plant(30 + flora.RADIUS_M + 1)]);
+      apart.forEach((level) => close(level, 1, 'a plant past the reach'));
+      // A row of them half a reach apart: each has its two neighbours' light,
+      // and the two at its ends have one's.
+      const row = Array.from({ length: 9 }, (_, i) => plant(30 + (i * flora.RADIUS_M) / 2));
+      const w = lightWindow(flora.RADIUS_M / 2, flora.RADIUS_M);
+      assert.ok(1 + w > VOLUME_HOLD, 'the premise: even an end is over the limit');
+      const held = levels(row);
+      const lights = worldLightsOf(row, flat);
+      lights.forEach((light, i) => {
+        const end = light.x === row[0]!.xM || light.x === row.at(-1)!.xM;
+        close(held[i]!, VOLUME_HOLD / (1 + (end ? 1 : 2) * w), `the plant at ${light.x} m`);
+      });
+      // So in the row's middle they give the limit together, and no more.
+      const mid = lights.find((light) => light.x === row[4]!.xM)!;
+      const together = lights.reduce(
+        (sum, { x }, i) => sum + held[i]! * lightWindow(Math.abs(x - mid.x), flora.RADIUS_M),
+        0
+      );
+      close(together, VOLUME_HOLD, 'the middle of the row');
+    });
+
+    it('holds each family against its own alone', () => {
+      const vent: WorldLightSite = { family: 'vent', xM: 30, yM: 30 };
+      close(levels([plant(30), vent])[0]!, 1, 'a plant beside a vent');
+      close(levels([plant(30), vent], 'vent')[0]!, 1, 'the vent beside it');
+    });
+
+    it('leaves a field’s ore its whole glow, which a player finds the field by', () => {
+      const beds = Array.from({ length: 6 }, (_, i): WorldLightSite => ({
+        family: 'ore',
+        xM: 30 + i * 40,
+        yM: 30,
+      }));
+      const reach = HIGH_GRAPHICS.WORLD_LIGHT.ore.RADIUS_M;
+      assert.ok(1 + 2 * lightWindow(40, reach) > VOLUME_HOLD, 'the premise: they gather');
+      levels(beds, 'ore').forEach((level) => close(level, 1, 'a bed of ore'));
+    });
+
+    it('holds nothing but the water: the pools and the hulls take the lights as they stood', () => {
+      const lights = worldLightsOf([plant(30, 3), plant(90, 3)], flat);
+      const before = structuredClone(lights);
+      volumeInstances(lights);
+      assert.deepEqual(lights, before);
+      const token = new Color(WORLD_LIGHT.flora);
+      close(lights[0]!.g / (token.g * flora.POWER), Math.sqrt(3), 'a heart’s light on the ground');
+    });
+  });
+
   it('lights a hull beside a source past the pool’s edge, and never over its share (#2216)', () => {
     const [vent] = worldLightsOf([{ family: 'vent', xM: 0, yM: 0 }], flat);
     const light: WorldLight = vent!;
