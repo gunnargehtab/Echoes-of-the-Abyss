@@ -547,9 +547,9 @@ export const HIGH_GRAPHICS = {
    * the ground its light stands, which is also how wide its pool is: a kelp
    * stand's tips and a chimney's column are tens of metres up. `MAX` caps the
    * sources a ground draws: past it, each `FAIR_M` square of the map keeps its
-   * brightest source of each family before any keeps a second (TUNABLE, #2373).
-   * Brightest first alone spent a map's whole cap on its vent field and its
-   * groves, and left a seat's own shelf, the ore and the crystal dark. `VOLUME`
+   * brightest source of each family, and the brightest of the rest fill it
+   * (TUNABLE, #2373). Brightest first alone spent the cap on the vent field and
+   * the groves, and left the ore and a seat's own shelf dark. `VOLUME`
    * scales the light a
    * source scatters in the water against the light it puts on the ground.
    * `VOLUME_FALLOFF` is how fast that light dies from the source out: at a

@@ -130,7 +130,7 @@ describe('the world’s own lights at High (#1801)', () => {
     assert.equal(worldLightsOf(spread, flat).length, HIGH_GRAPHICS.WORLD_LIGHT.MAX);
   });
 
-  it('spends the cap fairly: a square’s best of each family before any square’s second (#2373)', () => {
+  it('spends the cap on each square’s best of each family, then on the brightest left (#2373)', () => {
     // A vent field with more than the cap's worth of bright stacks, and far
     // from it one lone plant, one ore bed and one crystal, each dimmer than any
     // of them. Brightest first alone kept the field and left all three dark.
@@ -152,6 +152,16 @@ describe('the world’s own lights at High (#1801)', () => {
     for (const { family } of lone) {
       assert.equal(lights.filter((l) => l.family === family).length, 1, `${family} went dark`);
     }
+    // The rest of the cap goes by brightness, wherever it stands. With half the
+    // field dim, a dim source is kept only as its own square's one share.
+    const half = field.map((site, i) => ({ ...site, scale: i % 24 < 12 ? 1.2 : 0.6 }));
+    const dimmest = worldLightsOf([{ ...field[0]!, scale: 0.6 }], flat)[0]!.g * 1.01;
+    const dim = worldLightsOf([...half, ...lone], flat).filter(
+      (l) => l.family === 'vent' && l.g <= dimmest
+    );
+    const squares = dim.map((l) => `${Math.floor(l.x / FAIR_M)}:${Math.floor(l.z / FAIR_M)}`);
+    assert.ok(dim.length > 0, 'the premise: some squares hold only dim ones');
+    assert.equal(new Set(squares).size, dim.length, 'a second dim one outlasted a bright one');
     // Still listed brightest first, and under the cap nothing is dropped.
     const energy = lights.map((l) => l.r + l.g + l.b);
     assert.deepEqual(

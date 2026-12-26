@@ -20,7 +20,7 @@ import {
 import { Match } from '../src/sim/match.ts';
 import { FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
-import { KELP_LABYRINTH, MAPS, terrainFor } from '../src/sim/maps/index.ts';
+import { KELP_LABYRINTH, MAPS, MISSION_MAPS, terrainFor } from '../src/sim/maps/index.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import { DepthOrder, Health, MoveOrder, Position, SilentRunning } from '../src/sim/components.ts';
@@ -469,7 +469,11 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
   }
 
   it('is the one shipped map that lifts a planar limit, and it lifts two of the three', () => {
-    for (const map of MAPS) {
+    // The skirmish catalogue and the campaign's: every ground a player can stand on.
+    const shipped = [...MAPS, ...MISSION_MAPS];
+    assert.equal(new Set(shipped.map((map) => map.id)).size, shipped.length);
+    assert.ok(MISSION_MAPS.length > 0);
+    for (const map of shipped) {
       const { volumetric, volumetricRoutes } = new Match(map, { fauna: false, seed: 1 }).world;
       assert.deepEqual(
         { volumetric, volumetricRoutes },

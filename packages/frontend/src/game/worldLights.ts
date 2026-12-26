@@ -73,8 +73,9 @@ export interface WorldLightSite {
  * drawn ground. Sites closer than half a family's radius would draw as one
  * light at twice the cost, so a family's sites are merged on a lattice of
  * that pitch, each cell's light at its sites' centroid with their summed
- * power, capped at `MAX` by turns over the map's squares (`FAIR_M`): deterministic,
- * and the order of the sites does not matter. Listed brightest first.
+ * power, capped at `MAX` with a first share for each square of the map
+ * (`FAIR_M`): deterministic, and the order of the sites does not matter. Listed
+ * brightest first.
  */
 export function worldLightsOf(
   sites: readonly WorldLightSite[],
@@ -126,18 +127,18 @@ export function worldLightsOf(
     .map(({ light }) => light);
   const { MAX, FAIR_M } = HIGH_GRAPHICS.WORLD_LIGHT;
   if (bright.length <= MAX) return bright;
-  // Past the cap, by turns: every square's best of each family, then every
-  // square's second, so no ground goes dark to light another a fifth time.
-  const turns = new Map<string, number>();
-  const turnOf = new Map(
-    bright.map((light): [WorldLight, number] => {
-      const square = `${light.family}:${Math.floor(light.x / FAIR_M)}:${Math.floor(light.z / FAIR_M)}`;
-      const turn = turns.get(square) ?? 0;
-      turns.set(square, turn + 1);
-      return [light, turn];
-    })
-  );
-  const kept = new Set([...bright].sort((a, b) => turnOf.get(a)! - turnOf.get(b)!).slice(0, MAX));
+  // Past the cap, each square's best of each family first, so no ground goes
+  // dark to light another a fifth time; the brightest of the rest fill it, so a
+  // vent field keeps the fires that find it from across the map.
+  const seen = new Set<string>();
+  const first: WorldLight[] = [];
+  const rest: WorldLight[] = [];
+  for (const light of bright) {
+    const square = `${light.family}:${Math.floor(light.x / FAIR_M)}:${Math.floor(light.z / FAIR_M)}`;
+    (seen.has(square) ? rest : first).push(light);
+    seen.add(square);
+  }
+  const kept = new Set([...first, ...rest].slice(0, MAX));
   return bright.filter((light) => kept.has(light));
 }
 
