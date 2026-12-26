@@ -171,6 +171,10 @@ function board(world: SimWorld, carrier: number, eid: number): void {
 /** Reused across landings: `Terrain.openPlace` writes here rather than allocating. */
 const berth = { x: 0, y: 0 };
 
+/** How far off each other two hulls touch. */
+const apart = (a: number, b: number): number =>
+  unitRadiusM(Unit.kind[a] as UnitKind) + unitRadiusM(Unit.kind[b] as UnitKind);
+
 /**
  * Land a carrier's whole hold around it, at its depth. Returns what landed.
  *
@@ -197,7 +201,16 @@ export function landHold(world: SimWorld, carrier: number): number[] {
     const angle = (i / landed.length) * Math.PI * 2;
     removeComponent(world, Carried, eid);
     addComponent(world, Position, eid);
-    world.terrain.openPlace(cx, cy, ring, angle, depth, berth);
+    // Clear of those landed before it: beside a wall two can want one place.
+    const free = (x: number, y: number) =>
+      landed
+        .slice(0, i)
+        .every(
+          (other) => Math.hypot(Position.x[other]! - x, Position.y[other]! - y) >= apart(other, eid)
+        );
+    if (Number.isNaN(world.terrain.openPlace(cx, cy, ring, angle, depth, berth, free))) {
+      world.terrain.openPlace(cx, cy, ring, angle, depth, berth);
+    }
     Position.x[eid] = berth.x;
     Position.y[eid] = berth.y;
     Position.depth[eid] = depth;

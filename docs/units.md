@@ -542,7 +542,8 @@ the full figures are written beside them. Embarking is an order given to the hul
 closes on its carrier and boards within 150 m of it and 100 m of its depth; disembarking is
 an order given to the carrier, which lands its whole hold in a ring around itself, at its
 own depth. Where rock or the map's edge is in the way of its place on the ring, a hull takes
-the nearest place that has water all the way, so none is landed inside a wall or past one
+the nearest free one that has water all the way, so none is landed inside a wall, past one
+or on another hull
 ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)). None of the four
 carries a weapon, and none can be carried: a hold is not a berth for another hold. Each is
 the fourth line of its navy's argument, and each is that navy's way of *arriving*.

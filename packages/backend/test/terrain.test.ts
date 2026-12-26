@@ -692,6 +692,12 @@ describe('a hull put out by another is put in open water (#2390)', () => {
     // A place a hair short of the wall is stored on its edge, which is the wall's.
     terrain.openPlace(800, 500, RING_M - 1e-6, 0, 900, out);
     assert.ok(out.x < 1000, `a hair short of the wall it ended at x ${out.x}`);
+    // A place its caller will not have is passed over too, and where it will have none
+    // the bearing says so.
+    const south = (_x: number, y: number) => y < 500;
+    const bearing = terrain.openPlace(500, 500, RING_M, Math.PI / 2, 900, out, south);
+    assert.ok(out.y < 500 && !Number.isNaN(bearing), `it ended at ${out.x}, ${out.y}`);
+    assert.ok(Number.isNaN(terrain.openPlace(500, 500, RING_M, 0, 900, out, () => false)));
     // Too tight for the ring any way: half of it.
     terrain.fillGround(0, 0, 2000, 2000, SOLID);
     terrain.fillGround(500, 500, 200, 200, { floorM: 1600, ceilingM: 0 });

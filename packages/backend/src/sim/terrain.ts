@@ -564,8 +564,12 @@ export class Terrain {
    * is drawn in by half, which clears the side of any cell of water.
    *
    * It looks a sixteenth of the way round at a time, the higher bearing first: a
-   * fixed choice, since a hull has no side of its own here. Out of a carrier that is
-   * in the rock itself any water on the ring will do, and else the place asked for.
+   * fixed choice, since a hull has no side of its own here. `free` may refuse a place
+   * for a reason of the caller's. Out of a carrier that is in the rock itself any
+   * water on the ring will do.
+   *
+   * Returns the bearing it took, or NaN where there was none: `out` is then the place
+   * asked for, whatever is there.
    */
   openPlace(
     x: number,
@@ -573,8 +577,9 @@ export class Terrain {
     ringM: number,
     bearing: number,
     depthM: number,
-    out: { x: number; y: number }
-  ): void {
+    out: { x: number; y: number },
+    free: (x: number, y: number) => boolean = () => true
+  ): number {
     const inWater = this.admits(x, y, depthM);
     for (const wayM of [ringM, ringM / 2]) {
       for (let turn = 0; turn < 16; turn++) {
@@ -588,13 +593,15 @@ export class Terrain {
         if (inWater ? !this.segmentAdmits(x, y, px, py, depthM) : !this.admits(px, py, depthM)) {
           continue;
         }
+        if (!free(px, py)) continue;
         out.x = px;
         out.y = py;
-        return;
+        return angle;
       }
     }
-    out.x = this.clampXM(x + Math.cos(bearing) * ringM);
-    out.y = this.clampYM(y + Math.sin(bearing) * ringM);
+    out.x = Math.fround(this.clampXM(x + Math.cos(bearing) * ringM));
+    out.y = Math.fround(this.clampYM(y + Math.sin(bearing) * ringM));
+    return NaN;
   }
 
   /**

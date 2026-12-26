@@ -180,6 +180,11 @@ describe('the hold — boarding and landing', () => {
       assert.ok(!hasComponent(match.world, Carried, eid));
       const ring = Math.hypot(Position.x[eid]! - cx, Position.y[eid]! - cy);
       assert.ok(ring > 50 && ring < 400, `around the carrier, at ${ring.toFixed(0)} m`);
+      // In open water each is on its own bearing, evenly round the ring.
+      const turns =
+        (Math.atan2(Position.y[eid]! - cy, Position.x[eid]! - cx) / Math.PI / 2 + 1) % 1;
+      const off = Math.abs(turns - corvettes.indexOf(eid) / corvettes.length);
+      assert.ok(Math.min(off, 1 - off) < 0.02, `${turns.toFixed(2)} of the way round`);
       assert.ok(Math.abs(Position.depth[eid]! - cd) < 20, `at its depth: ${Position.depth[eid]}`);
     }
     // Landed where the carrier went, without a descent of their own.
@@ -190,7 +195,7 @@ describe('the hold — boarding and landing', () => {
     }
   });
 
-  it('lands no hull in the rock beside it, nor on top of it (#2390)', () => {
+  it('lands no hull in the rock beside it, on top of it, or on another (#2390)', () => {
     // At the foot of the Rift's wall, 50 m from it and 30 m over the floor. Most of
     // the ring is in the cliff ahead or in the shelf beside it.
     const depth = 2870;
@@ -205,23 +210,21 @@ describe('the hold — boarding and landing', () => {
     const [cx, cy] = [Position.x[freighter]!, Position.y[freighter]!];
     match.orderDisembark(0, freighter);
     const ring = unitRadiusM(UnitKind.Freighter) * HOLD.LANDING_RING_RADII;
-    let short = 0;
+    let rock = 0;
     scouts.forEach((eid, i) => {
+      const angle = (i / scouts.length) * Math.PI * 2;
+      if (!terrain.admits(cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring, depth)) rock++;
       const [x, y] = [Position.x[eid]!, Position.y[eid]!];
       const place = `scout ${i}, ${(x - cx).toFixed(0)}, ${(y - cy).toFixed(0)} m from its carrier`;
-      assert.ok(terrain.admits(x, y, depth), `${place}, is in the rock`);
+      assert.ok(terrain.segmentAdmits(cx, cy, x, y, depth), `${place}, is in the rock or past it`);
       assert.equal(Position.depth[eid], depth, `${place}, is not at its depth`);
-      const angle = (i / scouts.length) * Math.PI * 2;
-      const [rx, ry] = [cx + Math.cos(angle) * ring, cy + Math.sin(angle) * ring];
-      if (terrain.admits(rx, ry, depth)) {
-        assert.ok(Math.hypot(x - rx, y - ry) < 1, `${place}, is off its place on the ring`);
-        return;
-      }
-      short++;
       assert.ok(Math.hypot(x - cx, y - cy) > ring / 2 - 1, `${place}, is on top of it`);
-      assert.ok(terrain.segmentAdmits(cx, cy, x, y, depth), `${place}, is past the rock`);
+      for (const other of scouts.slice(0, i)) {
+        const offM = Math.hypot(x - Position.x[other]!, y - Position.y[other]!);
+        assert.ok(offM >= 2 * unitRadiusM(UnitKind.LightScout), `${place}, is on another`);
+      }
     });
-    assert.ok(short >= 2, `the premise: ${short} places on the ring are rock`);
+    assert.ok(rock >= 2, `the premise: ${rock} places on the ring are rock`);
   });
 
   it('takes any other order as the end of a boarding', () => {

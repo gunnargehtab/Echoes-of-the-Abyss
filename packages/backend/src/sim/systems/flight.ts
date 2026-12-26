@@ -164,29 +164,27 @@ function triggerFor(world: SimWorld, carrier: number, coneGated: boolean): numbe
   return best;
 }
 
-/** Reused across craft and ticks: `ringPlace` writes here rather than allocating. */
+/** Reused across craft and ticks: `Terrain.openPlace` writes here. */
 const place = { x: 0, y: 0 };
 
 /**
- * This station's place on a ring round its carrier, or the nearest that is water at
- * the craft's depth (`Terrain.openPlace`, #2390). One in the rock is one a craft never
- * reaches: it would be under a move order for good, and a hull that is does not open
- * fire on its own. So it is still where the carrier has left the craft's band for
- * ground that refuses it all round.
+ * Put `place` where this craft stands on its carrier's ring, or on the nearest of it
+ * that is water at the craft's depth (`Terrain.openPlace`, #2390), and return its
+ * bearing. One in the rock is one a craft never reaches: it would be under a move
+ * order for good, and a hull that is does not open fire on its own. So it is still
+ * where the carrier has left the craft's band for ground that refuses it all round.
  */
-function ringPlace(
+function toStation(
   world: SimWorld,
   carrier: number,
   station: number,
   places: number,
-  ringM: number,
   depthM: number
-): { x: number; y: number } {
+): number {
   const angle = (station / Math.max(1, places)) * Math.PI * 2;
   const x = Position.x[carrier]!;
   const y = Position.y[carrier]!;
-  world.terrain.openPlace(x, y, ringM, angle, depthM, place);
-  return place;
+  return world.terrain.openPlace(x, y, FLIGHT.STATION_RING_M, angle, depthM, place);
 }
 
 /**
@@ -202,14 +200,17 @@ function launch(world: SimWorld, carrier: number): void {
   const station = Flightdeck.launched[carrier]! % places;
   const ring = unitRadiusM(Unit.kind[carrier] as UnitKind) * FLIGHT.LAUNCH_RING_RADII;
   const depthM = Position.depth[carrier]!;
-  const clear = ringPlace(world, carrier, station, places, ring, depthM);
+  // On its station's own bearing, so that it need not go round its carrier to it.
+  const bearing = toStation(world, carrier, station, places, depthM);
+  const angle = Number.isNaN(bearing) ? (station / places) * Math.PI * 2 : bearing;
+  world.terrain.openPlace(Position.x[carrier]!, Position.y[carrier]!, ring, angle, depthM, place);
 
   const eid = spawnUnit(world, {
     kind: deck.craft,
     slot: Owner.slot[carrier]!,
     faction: Owner.faction[carrier] as Faction,
-    x: clear.x,
-    y: clear.y,
+    x: place.x,
+    y: place.y,
     // The band the carrier is holding, and the only one this craft will ever
     // have: §15's depth rule is the hull having no drive for the column, so
     // the depth it is launched into is the depth it dies at.
@@ -312,14 +313,10 @@ export function flightSystem(world: SimWorld, destroyed: number[]): void {
     // stand on its ring otherwise.
     if (hasComponent(world, Weapon, eid)) Weapon.orderedTargetEid[eid] = 0;
     const places = statsFor(Unit.kind[carrier] as UnitKind).flight?.capacity ?? 1;
-    const depthM = Position.depth[eid]!;
-    const ringM = FLIGHT.STATION_RING_M;
-    const station = ringPlace(world, carrier, Craft.station[eid]!, places, ringM, depthM);
-    if (
-      Math.hypot(station.x - Position.x[eid]!, station.y - Position.y[eid]!) > STATION_TOLERANCE_M
-    ) {
-      MoveOrder.x[eid] = station.x;
-      MoveOrder.y[eid] = station.y;
+    toStation(world, carrier, Craft.station[eid]!, places, Position.depth[eid]!);
+    if (Math.hypot(place.x - Position.x[eid]!, place.y - Position.y[eid]!) > STATION_TOLERANCE_M) {
+      MoveOrder.x[eid] = place.x;
+      MoveOrder.y[eid] = place.y;
       MoveOrder.active[eid] = 1;
     } else if (MoveOrder.active[eid] === 1) {
       // On station. The order is dropped rather than left running, because a
