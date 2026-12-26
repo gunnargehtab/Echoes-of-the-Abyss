@@ -9,7 +9,6 @@ import assert from 'node:assert/strict';
 import {
   Biome,
   DEPTH,
-  FOLLOW_FLOOR,
   Faction,
   MAX_MODIFIED_PROPAGATION_FACTOR,
   MAX_PROPAGATION_FACTOR,
@@ -581,15 +580,16 @@ describe('a step is tested where it will be stored (#2389)', () => {
     // `Position` is an f32. A step that ends a hair short of an edge is stored on
     // it, and the edge is the next cell's: rock the step was never tested against.
     const out = { x: 0, y: 0 };
-    let edges = 0;
+    let refusals = 0;
     const slipped: string[] = [];
     for (const map of [...MAPS, ...MISSION_MAPS]) {
       const terrain = terrainFor(map);
       const { cols, rows, cellM } = terrain;
-      for (let cy = 0; cy < rows; cy++) {
-        for (let cx = 0; cx < cols; cx++) {
-          // A floor-follower's station, the depth the ground refuses the most at.
-          const depthM = terrain.floorOfCell(cy * cols + cx) - FOLLOW_FLOOR.CLEARANCE_M;
+      for (let cell = 0; cell < cols * rows; cell++) {
+        const [cx, cy] = [cell % cols, Math.floor(cell / cols)];
+        // A cell's water is one interval, so a neighbour that refuses any depth that
+        // fits here refuses the floor's own or the ceiling's.
+        for (const depthM of [terrain.floorOfCell(cell), terrain.ceilingOfCell(cell)]) {
           if (!terrain.admitsCell(cx, cy, depthM)) continue;
           for (const [dx, dy] of [
             [1, 0],
@@ -600,7 +600,7 @@ describe('a step is tested where it will be stored (#2389)', () => {
             const [nx, ny] = [cx + dx, cy + dy];
             if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
             if (terrain.admitsCell(nx, ny, depthM)) continue;
-            edges++;
+            refusals++;
             // Half a metre inside, stepping to within every hair of the edge.
             const edgeX = dx === 0 ? (cx + 0.37) * cellM : Math.max(cx, nx) * cellM;
             const edgeY = dy === 0 ? (cy + 0.37) * cellM : Math.max(cy, ny) * cellM;
@@ -616,7 +616,7 @@ describe('a step is tested where it will be stored (#2389)', () => {
         }
       }
     }
-    assert.ok(edges > 1000, `the premise: ${edges} edges of rock on the shipped maps`);
+    assert.ok(refusals > 2000, `the premise: ${refusals} refusals at the edges of the maps`);
     assert.equal(slipped.length, 0, `${slipped.length} steps into rock, the first ${slipped[0]}`);
   });
 });

@@ -53,8 +53,8 @@ import { eidOfLocalId } from './world.ts';
  * too. On every map a step is tested where its end is stored (#2389), so a hull
  * pressed along a cliff is no longer rounded into it. The file layout is unchanged.
  * A v34 recording on the Labyrinth diverges at its first checkpoint, and one on any
- * other map at the first hull that slipped, which would be reported as a fault in
- * determinism.
+ * other map at the first step the rounding decides, whether or not a hull slipped,
+ * which would be reported as a fault in determinism.
  *
  * 34: handles have a key of their own (#1959). A file carries the 128-bit
  * secret its contact and mark handles were minted under, beside the seed that
