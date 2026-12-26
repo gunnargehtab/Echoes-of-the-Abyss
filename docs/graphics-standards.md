@@ -476,9 +476,9 @@ browser's compositor and a weaker card.
   of the whole Rift, drawn as Low draws them at either quality
   ([world-map.md](world-map.md) §7.6). Sorrowgate's own surface and its arch draw Low, and
   Settings says so
-  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)). Until #2369 all eighteen placed missions did, under a refusal that
-  cited [#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683) and
-  outlived it.
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)). Until #2369
+  all eighteen of the campaign's placed maps did, under a refusal that cited
+  [#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683) and outlived it.
 - **Low keeps its counts.** A frame-time ceiling at today's cost was the other reading of
   the decision. Counts are what Low's tests already hold, and the next line holds its
   cost.

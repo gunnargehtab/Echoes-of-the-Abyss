@@ -10,9 +10,11 @@ import { Biome, WORLD } from '@echoes/shared';
 import { MISSION_MAPS, terrainFor } from '../../backend/src/sim/maps/index.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import {
+  apronSilt,
   LIT_BORDER_FADE,
   LIT_BORDER_VEIL,
   lightsPastEdge,
+  patchApronSilt,
   rimShadeTexture,
   writeRimShade,
 } from '../src/game/litApron.ts';
@@ -47,8 +49,8 @@ function ground(): TerrainPayload & { region?: string } {
   return { ...terrainFor(map).serialize(), region: region.id };
 }
 
-function mounted(quality: Quality): PerspectiveView {
-  const view = new PerspectiveView('standard', region);
+function mounted(quality: Quality, home: WorldRegion = region): PerspectiveView {
+  const view = new PerspectiveView('standard', home);
   views.push(view);
   const gl = new HeadlessWebGLRenderer();
   const host = createHost(1280, 720) as unknown as HTMLElement;
@@ -68,6 +70,62 @@ const overviewOf = (view: PerspectiveView) =>
   (view as unknown as { overview: { mesh: Mesh; ready: boolean } }).overview;
 
 describe('High on a placed mission (#2369)', () => {
+  it('gives each cell of the ring its own silt and its own cracks', () => {
+    // Read on from the mission's edge, the Workings' vein cracked 68 cells of
+    // open silt round it (docs/art-direction.md, "Reading the Sea Floor": the
+    // cracks end within half a cell of the biome's edge).
+    const workings = WORLD_REGIONS.find((r) => r.id === 'ninefold-workings')!;
+    const map = MISSION_MAPS.find((m) => m.id === workings.id)!;
+    const view = mounted('high', workings);
+    view.setTerrain({ ...terrainFor(map).serialize(), region: workings.id });
+    pumpAnimationFrames();
+    const { terrain, pads, lit, mesh } = (
+      view as unknown as {
+        apron: {
+          terrain: TerrainPayload;
+          pads: { west: number; north: number };
+          lit: { silt: ReturnType<typeof apronSilt> };
+          mesh: Mesh;
+        };
+      }
+    ).apron;
+    const { basalt, strength, cells } = lit.silt;
+    const { cols, rows, cellM } = view['terrain'] as unknown as TerrainPayload;
+    let own = 0;
+    for (let i = 0; i < terrain.biomes.length; i++) {
+      const open = terrain.ceiling[i]! <= terrain.floor[i]!;
+      const vein = open && terrain.biomes[i] === Biome.ThermalVein;
+      assert.equal(basalt[i], vein ? 255 : 0, `cell ${i} cracks by another's biome`);
+      const col = Math.min(cols - 1, Math.max(0, (i % terrain.cols) - pads.west));
+      const row = Math.min(rows - 1, Math.max(0, Math.floor(i / terrain.cols) - pads.north));
+      const edge = (row + pads.north) * terrain.cols + col + pads.west;
+      if (terrain.biomes[edge] !== terrain.biomes[i]) own++;
+    }
+    assert.ok(own > 60, `the premise: ${own} cells of the ring are not their edge cell's biome`);
+    assert.ok(strength.some((byte) => byte > 0));
+    // The padded cells lie their pads to the north-west of the mission's first.
+    assert.deepEqual(cells.fromM, [-pads.west * cellM, -pads.north * cellM]);
+    assert.deepEqual(cells.sizeM, [terrain.cols * cellM, terrain.rows * cellM]);
+    const key = (mesh.material as MeshBasicMaterial).customProgramCacheKey();
+    assert.match(key, /-relief-\d+-window:/, 'and the shader reads them there');
+  });
+
+  it('rewrites the silt of the cells a ground delta reaches', () => {
+    const map = MISSION_MAPS.find((m) => m.id === 'ninefold-workings')!;
+    const ground = terrainFor(map).serialize();
+    const silt = apronSilt(ground, { west: 0, north: 0 });
+    const at = ground.biomes.findIndex((biome) => biome === Biome.ThermalVein);
+    assert.equal(silt.basalt[at], 255);
+    ground.biomes[at] = Biome.CoralRuins;
+    const [col, row] = [at % ground.cols, Math.floor(at / ground.cols)];
+    const versions = [silt.basaltTexture.version, silt.strengthTexture.version];
+    patchApronSilt(silt, ground, { col0: col, row0: row, col1: col, row1: row });
+    assert.equal(silt.basalt[at], 0, 'the cell still cracks');
+    assert.deepEqual(silt.strength, apronSilt(ground, { west: 0, north: 0 }).strength);
+    assert.ok(silt.basaltTexture.version > versions[0]!);
+    assert.ok(silt.strengthTexture.version > versions[1]!);
+  });
+
   it('comes on with the session’s ground, border and all, and is refused on the board', () => {
     const view = mounted('high');
     assert.match(probe().graphicsQuality.drawn, /^unavailable: the campaign map is a chart/);

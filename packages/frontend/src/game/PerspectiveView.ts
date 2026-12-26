@@ -186,11 +186,14 @@ import {
   type LitGroundSurface,
 } from './litGround.ts';
 import {
+  apronSilt,
+  type ApronSilt,
   bakeLitApron,
   installLitBorder,
   type LitApron,
   litApronSurface,
   lightsPastEdge,
+  patchApronSilt,
   rimShadeTexture,
   writeRimShade,
 } from './litApron.ts';
@@ -3816,6 +3819,8 @@ export class PerspectiveView {
     // so the ground's silhouette costs no draw call.
     const classes = surveyCellClasses(terrain);
     const cells = surveyCellTexture(terrain, classes);
+    this.surveyClasses = classes;
+    this.surveyCells = cells;
     const drawnSurvey = grid.coast !== undefined;
     installSurveyInk(material, terrain, cells, drawnSurvey);
     // Between the two: the veil drains the finished ground, surface and
@@ -3899,8 +3904,6 @@ export class PerspectiveView {
     this.groundShadows?.setGround(grid);
     this.seabedCanvas = canvas;
     this.seabedTexture = texture;
-    this.surveyClasses = classes;
-    this.surveyCells = cells;
 
     // The fog is the water (water.ts). Exponential rather than linear, and
     // its density follows the dolly rather than the map: the colour is what
@@ -4638,6 +4641,8 @@ export class PerspectiveView {
     apron.cells?.dispose();
     apron.lit?.surface.relief.dispose();
     apron.lit?.rim.dispose();
+    apron.lit?.silt?.strengthTexture.dispose();
+    apron.lit?.silt?.basaltTexture.dispose();
     this.apron = {
       terrain: apron.terrain,
       pads: apron.pads,
@@ -4740,7 +4745,7 @@ export class PerspectiveView {
   /**
    * The apron at High (litApron.ts; docs/world-map.md §7.4, #2369): the same
    * mesh under the mission's own light, in the lit ground's own chain and
-   * order, its silt the edge cell's read on as the crater's outer ground's is.
+   * order, and its silt by its own cells on the mission's own pattern.
    * One more draw of the world pass, in place of the one Low makes. The seam
    * into the overview and the cells another region's detail owns are Low's
    * alone: the overview and every other detail are not drawn at full strength,
@@ -4757,16 +4762,20 @@ export class PerspectiveView {
       Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
     );
     const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
-    const cells = surveyCellTexture(terrain, surveyCellClasses(terrain));
-    installSurveyInk(material, terrain, cells, false, 'carrier');
+    // The ink's carrier hands on the plan position and draws no stroke, so it
+    // reads no cell: the mission's own texture, which a ground delta patches.
+    installSurveyInk(material, terrain, this.surveyCells!, false, 'carrier');
     let detail: GroundDetailUniforms | null = null;
+    let silt: ApronSilt | null = null;
     if (this.detailTexture !== null && this.basaltTexture !== null) {
+      silt = apronSilt(apron.terrain, apron.pads);
       detail = installGroundDetail(
         material,
         terrain,
-        this.detailTexture,
+        silt.strengthTexture,
         duneSource(this.mapId, terrain),
-        this.basaltTexture
+        silt.basaltTexture,
+        silt.cells
       );
     }
     installLitGround(material, surface.relief, this.apronPools);
@@ -4776,9 +4785,8 @@ export class PerspectiveView {
     mesh.layers.set(WORLD_LAYER);
     this.scene.add(mesh);
     apron.mesh = mesh;
-    apron.cells = cells;
     apron.grid = grid;
-    apron.lit = { surface, detail, rim };
+    apron.lit = { surface, detail, silt, rim };
     this.shadeExterior();
     this.shadeLitApron();
   }
@@ -5365,6 +5373,7 @@ export class PerspectiveView {
         col1: Math.min(apron.terrain.cols - 1, shifted.col1 + 1),
         row1: Math.min(apron.terrain.rows - 1, shifted.row1 + 1),
       });
+      if (apron.lit.silt !== null) patchApronSilt(apron.lit.silt, apron.terrain, shifted);
     }
   }
 

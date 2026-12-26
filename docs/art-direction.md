@@ -2683,8 +2683,9 @@ Built, in the free-water study alone:
 - **A placed mission stands in lit ground.** A campaign mission is a rectangle of the
   Rift with the region's own ground round it, and until
   [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) all but two of
-  the twenty drew Low for want of it. The ring is lit as the mission is, from a bake of
-  its own at 16 pixels a cell, and gives way to the water behind it by the border's curve
+  the campaign's twenty maps drew Low for want of it. The ring is lit as the mission is, from
+  a bake of its own at 16 pixels a cell. Its silt and its cracks are its own cells', on the
+  mission's one pattern, so a vein's cracks end at the vein out there too. It gives way to the water behind it by the border's curve
   ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
   reads the same rectangle, so past the border a pixel's water eases from the ground's
   depth to the ray's, and no edge of the ring is left on the far water.

@@ -6,9 +6,9 @@
  * A placed mission is a rectangle of the Rift, and what lies past its edge is
  * the region's own authored ground, fading out over 2 km. At Low that ring is
  * an unlit skin faded to the backdrop's colour (worldBorder.ts). At High it is
- * the mission's own lit ground read on: one bake over the padded cells, the
- * same light, and the same silt. What fades it is the border's own curve, and
- * what it fades into is the water it stands in.
+ * the mission's own lit ground carried on: one bake over the padded cells, the
+ * same light, and the same silt, each cell's by its own biome. What fades it is
+ * the border's own curve, and what it fades into is the water it stands in.
  *
  * Nothing past the edge is heard, so the ring takes the veil at the edge it
  * runs out from and drains to the floor across the fade, as the crater's outer
@@ -25,7 +25,15 @@ import {
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { litSurface, type LitGroundSurface } from './litGround.ts';
 import { type CellRect, type SeabedRange, shadeSeabed } from './seabed.ts';
-import type { GroundDetailUniforms } from './seabedDetail.ts';
+import {
+  groundBasaltCells,
+  groundBasaltTexture,
+  groundDetailCells,
+  groundDetailTexture,
+  type GroundDetailUniforms,
+  patchGroundBasaltCells,
+  patchGroundDetailCells,
+} from './seabedDetail.ts';
 import { DISPLAY_VEIL_GLSL } from './veilShading.ts';
 import { type BorderUniforms, EXTERIOR_FADE_GLSL } from './worldBorder.ts';
 import type { WorldLight } from './worldLights.ts';
@@ -41,8 +49,53 @@ export const LIT_APRON_PX_PER_CELL = 16;
 export interface LitApron {
   surface: LitGroundSurface;
   detail: GroundDetailUniforms | null;
+  silt: ApronSilt | null;
   /** The veil along the mission's edge, a texel a cell (`rimShadeTexture`). */
   rim: DataTexture;
+}
+
+/**
+ * The ring's own cells for the silt detail: how strongly each takes it, and
+ * which are basalt. The ring's, and not the mission's edge cells read on, as the
+ * crater's outer ground reads its edge: the crater has no cell out there, and a
+ * ring does. Read on, a Thermal Vein's cracks ran out over the open silt beside
+ * it, where they end within half a cell of the biome's edge
+ * (docs/art-direction.md, "Reading the Sea Floor").
+ */
+export interface ApronSilt {
+  strength: Uint8Array<ArrayBuffer>;
+  strengthTexture: DataTexture;
+  basalt: Uint8Array<ArrayBuffer>;
+  basaltTexture: DataTexture;
+  /** Where the padded cells lie, in the mission's metres. */
+  cells: { fromM: [number, number]; sizeM: [number, number] };
+}
+
+export function apronSilt(
+  padded: TerrainPayload,
+  pads: { west: number; north: number }
+): ApronSilt {
+  const { cols, rows, cellM } = padded;
+  const strength = groundDetailCells(padded);
+  const basalt = groundBasaltCells(padded);
+  return {
+    strength,
+    strengthTexture: groundDetailTexture(padded, strength),
+    basalt,
+    basaltTexture: groundBasaltTexture(padded, basalt),
+    cells: {
+      fromM: [-pads.west * cellM, -pads.north * cellM],
+      sizeM: [cols * cellM, rows * cellM],
+    },
+  };
+}
+
+/** Rewrite the cells a ground delta at the edge touched, in the padded ground's own indices. */
+export function patchApronSilt(silt: ApronSilt, padded: TerrainPayload, touched: CellRect): void {
+  patchGroundDetailCells(silt.strength, padded, touched);
+  patchGroundBasaltCells(silt.basalt, padded, touched);
+  silt.strengthTexture.needsUpdate = true;
+  silt.basaltTexture.needsUpdate = true;
 }
 
 /** Allocate the ring's lit pixels, and bake every cell of them. */
