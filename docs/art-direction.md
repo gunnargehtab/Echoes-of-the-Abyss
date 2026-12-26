@@ -402,7 +402,7 @@ a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays T
 | The grade's power, a channel | `GRADE.POWER` | 1.06, 1.03, 1 |
 | The grade's saturation | `GRADE.SATURATION` | 1.12 |
 | Sources a ground draws at most | `WORLD_LIGHT.MAX` | 192 |
-| Past it, the square of map that keeps its brightest source of each family before any keeps a second (TUNABLE, [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 m |
+| Past it, the side in metres of the square of map that keeps its brightest source of each family before any keeps a second (TUNABLE, [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
