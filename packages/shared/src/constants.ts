@@ -280,8 +280,11 @@ export const FREE_WATER_HIGH_VENTS = {
 } as const;
 
 /**
- * TUNABLE — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367):
- * the crater's approved animals on the three skirmish maps, at the High
+ * SPEC — docs/map-visuals.md §8, "Decorative life on a skirmish map" (#2367,
+ * accepted on 26 December 2026), for what its table gives. The rest, how many
+ * swim together and how they move, is TUNABLE, as `FREE_WATER_HIGH_LIFE` is.
+ *
+ * The crater's approved animals on the three skirmish maps, at the High
  * graphics quality alone. The crater's are slots an author placed; these stand
  * by one rule from what the room publishes about a map: its cells, its kelp
  * beds and its resource fields (mapLife.ts). Never from who stands where.
@@ -552,13 +555,17 @@ export const HIGH_GRAPHICS = {
    * stand's tips and a chimney's column are tens of metres up. `MAX` caps the
    * sources a ground draws: past it, each `FAIR_M` square of the map keeps its
    * brightest source of each family, and the brightest of the rest fill it
-   * (TUNABLE, #2373). Brightest first alone spent the cap on the vent field and
+   * (#2373). Brightest first alone spent the cap on the vent field and
    * the groves, and left the ore and a seat's own shelf dark. `VOLUME`
    * scales the light a
    * source scatters in the water against the light it puts on the ground.
    * `VOLUME_FALLOFF` is how fast that light dies from the source out: at a
-   * fifth of the radius it has halved. `EMBER_SHARE` is how much of a source
-   * one vent ember is: a field stands scores of sparks, and five are one
+   * fifth of the radius it has halved. `VOLUME_HOLD` is what the volumes
+   * gathered at one source are held to, in sources of its family: a garden's
+   * grove added up to a pale cloud, 178 of 255 at its brightest, and the owner
+   * took it held, at 86 (#2366). It holds the water alone, never a pool or what
+   * a hull takes, and never a field's ore. `EMBER_SHARE` is how much of a
+   * source one vent ember is: a field stands scores of sparks, and five are one
    * chimney's weight.
    */
   WORLD_LIGHT: {
@@ -571,7 +578,28 @@ export const HIGH_GRAPHICS = {
     FAIR_M: 750,
     VOLUME: 0.2,
     VOLUME_FALLOFF: 24,
+    VOLUME_HOLD: 1.5,
     EMBER_SHARE: 0.2,
+  },
+  /**
+   * TUNABLE until the owner accepts a frame (docs/art-direction.md,
+   * "Environmental Shapes"; #2368): the light of the living coral at a kelp
+   * wall's foot (wallReef.ts), in `flora-biolight`. A colony is one light
+   * outside `WORLD_LIGHT.MAX`, for the ground and for a hull, and its numbers
+   * mean what a family's do: `POWER` at size 1, against a plant's 4;
+   * `RADIUS_M` past the wall's top, 175 to 205 m from the heart in plan;
+   * `HEIGHT_M` how wide its pool is. A hull takes it from `STANDS_M` over the
+   * heart. In the water each growth glows by itself with a plant's `POWER`,
+   * `TIP_RADIUS_M` wide round its tips `TIP_UP_M` up, both at a scale of 1, and
+   * a colony's glows are held as a family's are (`VOLUME_HOLD`).
+   */
+  WALL_REEF: {
+    POWER: 12,
+    RADIUS_M: 320,
+    HEIGHT_M: 110,
+    STANDS_M: 45,
+    TIP_RADIUS_M: 26,
+    TIP_UP_M: 9.5,
   },
   /**
    * SPEC — docs/art-direction.md, "A navy's surface" (#1811, accepted on

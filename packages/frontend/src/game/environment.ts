@@ -39,6 +39,7 @@ import type { LandmarkState, PublicLandmark, ResourceNodeInfo } from '@echoes/sh
 import { authoredFloorAtM } from './authoredFloor.ts';
 import { leavings } from './leavings.ts';
 import type { WorldLook } from './tutorialLook.ts';
+import { wallReefs } from './wallReef.ts';
 
 /**
  * The published grid, as placement reads it — the shape of the client's
@@ -490,6 +491,12 @@ export interface PropPlacement {
   bed?: number;
   /** How many plants' light it throws at High, 0 where a neighbour carries it (`GROVE_LIT`). */
   glow?: number;
+  /**
+   * A growth of the reef at a kelp wall's foot (wallReef.ts), which leans with
+   * the slope it stands on: its colony's size at the heart, which carries the
+   * colony's light, and 0 at the rest.
+   */
+  reef?: number;
   /** A fixture retains its slot when public ground no longer admits it. */
   disabled?: boolean;
   /**
@@ -690,6 +697,9 @@ export function placeAll(
     }
     for (const { placement } of returned) placements.push(placement);
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
+    // Last, since a growth gives way to whatever stands where it would.
+    const plans = admitted.map(({ plan }) => plan);
+    placements.push(...wallReefs({ terrain, fields, standing: placements, plans }, specs));
   }
   return { placements, landmarks: admitted };
 }
@@ -806,7 +816,11 @@ export function standLandmarks(
 }
 
 /** Whether a placement's footprint circle meets a plan rectangle. */
-function meetsPlan(placement: PropPlacement, spec: PropSpec, plan: LandmarkStand['plan']): boolean {
+export function meetsPlan(
+  placement: PropPlacement,
+  spec: PropSpec,
+  plan: LandmarkStand['plan']
+): boolean {
   const radius = (spec.footprintM * placement.scale) / 2;
   const dx = Math.max(plan.x0 - placement.xM, 0, placement.xM - plan.x1);
   const dy = Math.max(plan.y0 - placement.yM, 0, placement.yM - plan.y1);

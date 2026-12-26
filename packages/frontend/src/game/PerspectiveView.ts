@@ -215,6 +215,8 @@ import {
 import { repaintWaterHue, waterHueTexture } from './waterMedium.ts';
 import {
   poolTexture,
+  reefGlows,
+  reefLights,
   sourceCells,
   volumeInstances,
   worldLightsOf,
@@ -4165,11 +4167,15 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
-    const lights = worldLightsOf(this.lightSites, (xM, yM) => this.groundYAt(xM, yM));
+    const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    const lights = [
+      ...worldLightsOf(this.lightSites, groundY),
+      ...reefLights(this.lightSites, groundY),
+    ];
     this.worldLightCount = lights.length;
     this.standVolumes();
     if (lights.length === 0) return;
-    this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
+    this.pools = poolTexture(terrain, lights, groundY);
     this.litPools.value = this.pools;
     if (this.apron !== null) {
       const { terrain: padded, pads } = this.apron;
@@ -4193,8 +4199,9 @@ export class PerspectiveView {
     const standing = this.lightSites.filter(
       ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
     );
+    const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
     this.high.setLights(
-      volumeInstances(worldLightsOf(standing, (xM, yM) => this.groundYAt(xM, yM)))
+      volumeInstances(worldLightsOf(standing, groundY), reefGlows(standing, groundY))
     );
   }
 

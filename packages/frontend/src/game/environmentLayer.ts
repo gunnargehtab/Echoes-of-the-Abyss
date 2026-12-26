@@ -415,6 +415,7 @@ export class EnvironmentLayer {
         yM: placement.yM,
         scale: placement.scale * (placement.glow ?? 1),
         ...(placement.bed === undefined ? {} : { bed: placement.bed }),
+        ...(placement.reef === undefined ? {} : { reef: placement.reef }),
       });
     }
     return sites;
@@ -560,11 +561,14 @@ export class EnvironmentLayer {
       this.license(spec.worldLight, template);
 
       const sinkM = this.seatStones ? (spec.buryFraction ?? 0) * template.heightM : 0;
+      // A reef's growths lean with their wall; the same model elsewhere stands plumb.
+      const lies = ({ reef }: PropPlacement) =>
+        reef === undefined ? spec.lies : ([spec.footprintM, spec.footprintM] as const);
       const meshes = template.parts.map((part) => {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
         list.forEach((placement, i) =>
-          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY, spec.lies))
+          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY, lies(placement)))
         );
         mesh.instanceMatrix.needsUpdate = true;
         this.shaded.push({ mesh, list });
@@ -597,7 +601,8 @@ export class EnvironmentLayer {
 
   /**
    * Where a standing prop stands, in `TMP_MATRIX`: a bed's plant at its bed's
-   * height now, and what lies along the ground (`PropSpec.lies`) turned to it.
+   * height now, and what lies along the ground (`PropSpec.lies`, or a reef's
+   * growth) turned to it.
    */
   private standMatrix(
     placement: PropPlacement,
