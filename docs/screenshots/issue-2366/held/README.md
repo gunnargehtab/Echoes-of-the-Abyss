@@ -12,14 +12,21 @@ page. The trial is the picture the owner chose from
 
 | The brightest patch, of 255 | Before | The trial | Built |
 | --- | ---: | ---: | ---: |
-| The north garden | 177 | 86 | 86 |
-| A marked bed | 78 | 62 | 63 |
-| Among the Furrow's lines | 175 | 168 | 170 |
+| The north garden | 178 | 86 | 85 |
+| A marked bed | 81 | 62 | 64 |
+| Among the Furrow's lines | 177 | 168 | 171 |
 | The Furrow from 1,100 m | 98 | 91 | 91 |
-| A vent field from 300 m | 208 | 209 | 211 |
+| A vent field from 300 m | 214 | 209 | 211 |
 
 - **It dims the glow in the water alone.** The light on the ground and on a hull is as it was.
 - **A resource field keeps its whole glow,** which the trial held too. Its beds are what a player finds it by, and held
-  the Rift Corridor's ore kept 59 % of its light.
+  the Rift Corridor's ore kept 60 % of its light.
 - **The free-water crater hardly moves.** 12 of its 72 lights are held, and its brightest patches read within 4 of 255
   of what they were at five cameras.
+
+[held.mjs](held.mjs) switches the hold in the page and takes each place both ways, with the command at its head, and
+[held.py](held.py) reads the brightest patches out of the stills. The plants sway and the vents smoke, so a patch reads a
+few of 255 apart from one drive to the next. The trial's column is that run's own.
+
+Related: [issue-2366](../README.md) · [the reef at the Labyrinth's walls](../../issue-2368/reef/README.md) ·
+[art-direction.md](../../../art-direction.md)

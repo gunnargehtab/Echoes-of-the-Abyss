@@ -4353,7 +4353,10 @@ against Kelp Forest that stands 1,000 m or more over it, one cell in two along t
 carries a colony: four to nine growths, the largest at its heart, just up the slope from its
 foot, each leaning with the ground it stands on. The tips of each glow in the water by it, and
 the colony as a whole throws one wide light up the face, so a lit stretch of wall follows a
-dark one and the light has a source that a player can find. It is the growth the Coral Ruins
+dark one and the light has a source that a player can find. An own hull takes that light as it
+takes any source's, on the faces turned to it
+([A hull beside a source](#a-hull-beside-a-source)). The tips' glows are held among
+themselves, apart from the plants' on the wall's top. It is the growth the Coral Ruins
 and the kelp stand already, in their `flora-biolight`
 ([style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs)). Coral is what
 that ground can wear without saying something false. **Kelp** says that the water round it

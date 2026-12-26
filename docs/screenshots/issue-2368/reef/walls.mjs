@@ -11,6 +11,13 @@
  * nothing, for a tree with no reef and for Low. HUD=1 leaves the HUD in, and
  * CAMS="corridor above" takes some of the cameras. CLIP=1 films the way through
  * the walls instead, as `<dir>/walls.mp4`, and wants UNPACED=1.
+ *
+ * FLEET=1 sends the opening hulls into the corridor first, by the order a right
+ * click gives, and adds their cameras; `--faction 0` to 3 picks the navy.
+ *
+ * TIMES=1 with UNPACED=1 sends one hull over the inner wall's top, among the most
+ * of the map's sources, and reads the queued GPU time there, as gate 6 does: from
+ * as near as the camera goes, and through a lens five times as long.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +25,8 @@ import { join } from 'node:path';
 const OUT = process.env.OUT_DIR;
 const CLIP = process.env.CLIP === '1';
 const HUD = process.env.HUD === '1';
+const TIMES = process.env.TIMES === '1';
+const FLEET = TIMES || process.env.FLEET === '1';
 
 /** `[x, z, distance, yaw, pitch, focus]`, the cameras #2368's walls were judged at and two more. */
 const CAMS = {
@@ -30,8 +39,21 @@ const CAMS = {
   outside: [3000, 6250, 1000, 20, 14, 1500],
   along: [3300, 5375, 900, 90, 12, 1500],
   near: [2560, 2900, 260, 60, 16, 1500],
+  fleet: [2730, 2900, 700, 30, 25, 600],
 };
-const cameras = (process.env.CAMS ?? Object.keys(CAMS).join(' ')).split(/[\s,]+/);
+
+/** Where the hulls go, the warships first, `[x, z, depth]`, and the camera each gives. */
+const PLACES = TIMES
+  ? // Over the inner wall's top.
+    { crowded: [2969, 4219, 600] }
+  : {
+      beside: [2640, 3078, 1400],
+      deep: [2700, 3180, 1500],
+      high: [2760, 2960, 600],
+      far: [2900, 2760, 600],
+    };
+const EVERY = FLEET ? Object.keys(PLACES) : Object.keys(CAMS).filter((name) => name !== 'fleet');
+const cameras = (process.env.CAMS ?? EVERY.join(' ')).split(/[\s,]+/);
 
 /** What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws. */
 const WAYS = {
@@ -66,6 +88,7 @@ export default async ({ page, shot }) => {
       for (let hook = fiber.memoizedState, i = 0; hook && typeof hook === 'object' && i < 300; i++, hook = hook.next)
         for (const held of [hook.memoizedState, hook.memoizedState?.current, hook.memoizedState?.current?.renderer])
           if (held?.conn?.environment) window.__conn = held.conn;
+          else if (typeof held?.moveTo === 'function') window.__client = held;
     const loaded = (part) =>
       performance.getEntriesByType('resource').map((r) => r.name).find((name) => name.includes(part));
     const reef = loaded('/src/game/wallReef.ts');
@@ -83,53 +106,129 @@ export default async ({ page, shot }) => {
       document.head.append(style);
     });
   }
+  if (FLEET) Object.assign(CAMS, await sail(page));
   const own = await page.evaluate(() => window.__perspectiveProbe().ownCentre);
-  const aim = (cam) =>
-    page.evaluate(
+  const aim = async (cam, settle) => {
+    await page.evaluate(
       ([x, z, d, yawDeg, pitchDeg, focusDepthM]) => window.__perspectiveCamera(x, z, d, { yawDeg, pitchDeg, focusDepthM }),
       cam ?? [own.x, own.y ?? own.z, 2600, 0, 55, null]
     );
-  const readings = {};
-  for (const way of ways) {
-    if (!(way in WAYS)) throw new Error(`no such way: ${way}`);
-    readings[way] = await page.evaluate((change) => {
-      const [conn, held] = [window.__conn, window.__reef];
-      if (change !== null) {
-        Object.assign(held.REEF, held.reef, change.reef);
-        Object.assign(held.LIGHT, held.light, change.light);
-        conn.rebuildDressing();
-      }
-      const growths = conn.lightSites.filter((site) => site.reef !== undefined);
-      return {
-        growths: growths.length,
-        colonies: growths.filter((site) => site.reef > 0).length,
-        lights: conn.worldLightCount,
-      };
-    }, WAYS[way]);
-    await page.waitForTimeout(600);
-    if (CLIP) {
-      await aim(PATH[0]);
-      await page.waitForTimeout(1500);
-      await film(page, join(OUT, 'walls.mp4'));
-    } else {
-      for (const name of cameras) {
-        await aim(CAMS[name]);
-        await page.waitForTimeout(900);
-        await shot(`${way}-${name}`);
+    await page.waitForTimeout(settle);
+  };
+  if (CLIP) {
+    await wear(page, WAYS[ways[0]]);
+    await aim(PATH[0], 1500);
+    await film(page, join(OUT, 'walls.mp4'));
+    return;
+  }
+  // A camera at a time and each way in turn there, so a pair is a second or two apart.
+  const readings = Object.fromEntries(ways.map((way) => [way, {}]));
+  for (const name of cameras) {
+    await aim(CAMS[name], 700);
+    for (const way of ways) {
+      Object.assign(readings[way], await wear(page, WAYS[way]));
+      await shot(`${way}-${name}`);
+    }
+  }
+  if (TIMES) {
+    await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), Number(process.env.QUEUE_STEPS ?? 60000));
+    for (const name of cameras) {
+      await aim(CAMS[name], 700);
+      for (const lens of [40, 8]) {
+        await page.evaluate((deg) => {
+          const { camera } = window.__conn;
+          camera.fov = deg;
+          camera.updateProjectionMatrix();
+        }, lens);
+        for (const way of [...ways, ...ways]) {
+          await wear(page, WAYS[way]);
+          // The sources over the hull's own cell, which each of its fragments reads.
+          readings[way].there = await page.evaluate(([x, z]) => {
+            const { texture, cols, cellM } = window.__conn.sources;
+            return texture.image.data[(Math.floor(z / cellM) * cols + Math.floor(x / cellM)) * 4 + 1];
+          }, CAMS[name]);
+          ((readings[way].queuedMs ??= {})[`${name}, ${lens} degrees`] ??= []).push(await time(page, name));
+        }
+        await shot(`${name}-${lens}`);
       }
     }
-    const probe = await page.evaluate(() => window.__perspectiveProbe());
-    Object.assign(readings[way], {
+    await page.evaluate(() => window.__perspectiveGpuQueue(0));
+  }
+  for (const way of ways) console.log(way, JSON.stringify(readings[way]));
+  writeFileSync(join(OUT, 'readings.json'), `${JSON.stringify(readings, null, 1)}\n`);
+};
+
+/** The reef one way or another, stood again in the page, and what the view then draws. */
+async function wear(page, change) {
+  await page.evaluate((change) => {
+    const [conn, held] = [window.__conn, window.__reef];
+    if (change === null) return;
+    Object.assign(held.REEF, held.reef, change.reef);
+    Object.assign(held.LIGHT, held.light, change.light);
+    conn.rebuildDressing();
+  }, change);
+  await page.waitForTimeout(600);
+  return page.evaluate(() => {
+    const [conn, probe] = [window.__conn, window.__perspectiveProbe()];
+    const growths = conn.lightSites.filter((site) => site.reef !== undefined);
+    return {
+      growths: growths.length,
+      colonies: growths.filter((site) => site.reef > 0).length,
+      lights: conn.worldLightCount,
+      mostACell: conn.sources?.most,
       drawn: probe.graphicsQuality?.drawn,
       props: probe.props,
       propTriangles: probe.propTris,
       calls: probe.drawCalls,
       triangles: probe.triangles,
+    };
+  });
+}
+
+/** One queued reading of the frame's GPU time, `tools/render-stack/capture.mjs`'s way: a load ahead of it. */
+async function time(page, name) {
+  await page.evaluate((station) => window.__perspectiveStation(station), name);
+  await page.waitForFunction(
+    () => {
+      const p = window.__perspectiveProbe();
+      return p.stationFrames >= 240 && p.gpuFrames >= 240;
+    },
+    null,
+    { timeout: 120000 }
+  );
+  return page.evaluate(() => +window.__perspectiveProbe().avgGpuMs.toFixed(2));
+}
+
+/** The opening hulls to their places, by the page's own client, and a camera on each once they lie still. */
+async function sail(page) {
+  const sent = await page.evaluate((places) => {
+    const last = ({ name }) => ['Harvester', 'Light Scout'].indexOf(name);
+    const order = [...window.__perspectiveLamps().units].sort(
+      (a, b) => last(a) - last(b) || b.maxHp - a.maxHp || a.id - b.id
+    );
+    return places.flatMap(([name, [x, z, depth]], i) => {
+      if (order[i] === undefined) return [];
+      window.__client.moveTo([order[i].id], x, z, false, depth, true);
+      return [{ name, id: order[i].id, hull: order[i].name }];
     });
-    console.log(way, JSON.stringify(readings[way]));
+  }, Object.entries(PLACES));
+  const at = () =>
+    page.evaluate((ids) => {
+      const { units } = window.__perspectiveLamps();
+      return ids.map((id) => units.find((unit) => unit.id === id)).map((u) => u && [u.xM, u.zM, u.depthM]);
+    }, sent.map(({ id }) => id));
+  let [last, now] = [null, null];
+  for (let i = 0; i < 60; i++) {
+    await page.waitForTimeout(3000);
+    [last, now] = [now, await at()];
+    if (i > 5 && now.every((p, k) => p == null || p.every((v, j) => Math.abs(v - last[k][j]) < 1))) break;
   }
-  writeFileSync(join(OUT, 'readings.json'), `${JSON.stringify(readings, null, 1)}\n`);
-};
+  const found = sent.map((hull, k) => ({ ...hull, at: now[k]?.map(Math.round) }));
+  console.log('fleet', JSON.stringify(found));
+  return Object.fromEntries(
+    found.filter(({ at }) => at).map(({ name, at: [x, z, depth] }) => [name, [x, z, 170, 60, 22, depth]])
+  );
+}
 
 /** The camera along `PATH` in 15 s, taken from the world's own canvas by the page's recorder. */
 async function film(page, file) {

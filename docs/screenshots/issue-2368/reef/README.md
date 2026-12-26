@@ -3,11 +3,11 @@
 The Kelp Labyrinth's walls read by their lit rims, and their faces were near black. The owner took the walls on
 26 December 2026 "with some light on the faces, from something at their foot"
 ([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). So at High living coral grows there, one cell
-in two along both faces: 71 colonies, 464 growths. [art-direction.md](../../../art-direction.md) has the rule, under
-"Environmental Shapes", and `wallReef.ts` transcribes it.
+in two wherever a face comes down to a corridor: 71 colonies, 464 growths, and none over the deep pockets.
+[art-direction.md](../../../art-direction.md) has the rule, under "Environmental Shapes", and `wallReef.ts` transcribes it.
 
 Every picture is High on a GTX 1070, 1,920 × 1,080, 26 December 2026. Before and built are one match, the reef switched
-off and on in the page.
+off and on in the page. The fleet is at home except where a picture says otherwise.
 
 ![Four views, before and built. Down a corridor, along the south wall, over the maze from the south, and down on the arch: before, black faces under lit rims; built, clusters of coral a little way up each face, and teal light that climbs from them and leaves dark between](walls.jpg)
 
@@ -20,6 +20,16 @@ off and on in the page.
 **From close by a growth is dark rock with lit tips.** It is the model the Coral Ruins and the kelp stand already. The
 light on the face is the whole colony's, thrown from over its largest growth.
 
+## With ships there
+
+![The corridor with ships in it, then one ship of each navy beside a colony, before and built: the Consortium's Caisson, the Commune's Reed, the Directorate's Chorister and the Knights' Clarion. The walls round the ships stand in teal light, and each hull keeps its own colours with teal on the side that faces the coral](ships.jpg)
+
+- **The walls are brighter where your ships hear.** Ground that none of them hears is drawn drained
+  ([ui-ux.md](../../../ui-ux.md) §4.5), so with the fleet at home a far wall is at its darkest.
+- **A hull takes the reef's light** on the side that faces it, as it takes any source's
+  ([art-direction.md](../../../art-direction.md), "A hull beside a source"). Each navy keeps its own colours, and its
+  lamps still read. The Commune's hulls are teal themselves, so they stand out least.
+
 ## How dark the views are
 
 The share of the frame under 2 % of white, before and built, and at two other strengths tried
@@ -27,15 +37,18 @@ The share of the frame under 2 % of white, before and built, and at two other st
 
 | | Before | Built | More light | A colony on every cell |
 | --- | ---: | ---: | ---: | ---: |
-| Down a corridor | 76.8 % | 26.9 % | 23.4 % | 28.2 % |
-| At the arch | 66.0 % | 27.7 % | 26.4 % | 30.0 % |
-| Along the south wall | 83.1 % | 62.5 % | 52.5 % | 54.6 % |
-| Over the maze | 69.7 % | 48.8 % | 44.4 % | 39.3 % |
-| From outside the wall | 56.8 % | 49.7 % | 46.7 % | 42.0 % |
-| Down on the arch | 42.8 % | 21.1 % | 18.4 % | 17.0 % |
-| The whole map | 52.1 % | 48.2 % | 47.2 % | 46.2 % |
+| Down a corridor | 76.9 % | 27.0 % | 23.5 % | 28.1 % |
+| At the arch | 65.9 % | 27.7 % | 26.4 % | 29.9 % |
+| Along the south wall | 83.0 % | 62.0 % | 51.9 % | 54.2 % |
+| Over the maze | 69.7 % | 48.8 % | 44.5 % | 39.3 % |
+| From outside the wall | 56.8 % | 49.7 % | 46.7 % | 41.9 % |
+| Down on the arch | 43.1 % | 21.3 % | 18.4 % | 16.9 % |
+| The whole map | 52.2 % | 48.0 % | 46.7 % | 45.6 % |
+| Ships in a corridor, from above it | 52.8 % | 13.6 % | 12.8 % | 15.0 % |
+| Down that corridor, ships there | 67.4 % | 22.6 % | 20.2 % | 22.8 % |
+| Over the maze, ships there | 57.6 % | 31.3 % | 28.7 % | 22.6 % |
 
-![Three columns: as built; more light, the same colonies a third brighter; and a colony on every cell, smaller and dimmer, which from above stands as a row of lamps](ways.jpg)
+![Three columns, from four places, the first with ships there: as built; more light, the same colonies a third brighter; and a colony on every cell, smaller and dimmer, which from above stands as a row of lamps](ways.jpg)
 
 - **More light** throws a third more from the same colonies, and reaches a little farther.
 - **A colony on every cell** leaves no dark stretch. From above its light stands in an even row, as lamps do.
@@ -48,10 +61,17 @@ queued GPU time a frame:
 | | Home | Close | Low camera, 12° | Survey | Down a corridor | Over the maze | The whole map |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Before | 2.83 | 3.27 | 2.78 | 2.90 | 3.12 | 3.30 | 3.25 |
-| Built | 2.92 | 3.36 | 2.98 | 2.80 | 3.19 | 3.41 | 3.40 |
+| Built | 2.93 | 3.34 | 2.97 | 2.81 | 3.22 | 3.43 | 3.40 |
 
-- **The processor's part** at gate 6's four cameras is 4.3 to 5.0 ms, for 4.1 to 4.5.
-- **In a paced window** a match loses 2 frames of 969, and 1 of 965 in a second drive, for 2 of 962 before.
+- **A hull there costs a little more,** since its fragments read every source over their own cell. Over the inner wall's
+  top that is 12 now, for 3 before, and nowhere more than 13, for 10. A Caisson there takes 3.72 and 3.75 ms, for
+  3.56 and 3.58 ms, from as near as the camera goes. Through a lens five times as long, where the hull covers half
+  the frame, it takes 6.62 ms, for 5.75 and 5.78 ms.
+- **The other two strengths** would make the most sources a cell 14, and 21 with a colony on every cell.
+- **The processor's part** at gate 6's four cameras is 4.1 to 5.0 ms over two drives, for 4.1 to 4.5.
+- **In a paced window** gate 6's four cameras lose 2 frames of 969, and 1 of 965 in a second drive, for 2 of 962 before.
+  A low camera beside a base, which [#2401](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2401) covers,
+  loses 17 of 283 in each, for 95 of 202.
 - **Triangles** are 968,623 at most, for 876,751.
 
 ## What it does not touch
@@ -74,7 +94,9 @@ node tools/render-stack/framediff.mjs low/overview-base.png low/overview-built.p
 ## Taking them again
 
 `npm run dev`, then the command at the head of [walls.mjs](walls.mjs): `WAYS="none built more every"`; `HUD=1` with
-`CAMS="home corridor above oblique"`; `CLIP=1` with `UNPACED=1`; and, on each tree, `WAYS=drawn CAMS="corridor overview"`
+`CAMS="home corridor above oblique"`; `CLIP=1` with `UNPACED=1`; `FLEET=1` with
+`CAMS="fleet corridor overview beside deep high"`, once a navy; `TIMES=1` with `UNPACED=1` for the hull's; and, on each
+tree, `WAYS=drawn CAMS="corridor overview"`
 with `SETTINGS_JSON='{"graphicsQuality":"low","waterDensity":0,"reducedMotion":true,"reducedMotionChosen":true}'`. Then
 [sheet.py](sheet.py). The times are `tools/render-stack/capture.mjs` and
 [capture.mjs](../../issue-2366/capture.mjs), `UNPACED=1`, `QUEUE_STEPS=60000`, with the HUD's glass panes hidden.
