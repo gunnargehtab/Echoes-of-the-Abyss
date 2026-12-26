@@ -172,7 +172,7 @@ import { EnvironmentLayer, type StudySwitches } from './environmentLayer.ts';
 import { createWaterEnvironment, keepsGlowOutsideToneMapping } from './modelLighting.ts';
 import { BeamMotes } from './beamMotes.ts';
 import { GroundShadows, type GroundShadow } from './groundShadows.ts';
-import { HighFrame, WORLD_LAYER } from './highFrame.ts';
+import { HighFrame, openWaterSurface, WORLD_LAYER } from './highFrame.ts';
 import { setHullPools, setHullSources } from './hullLight.ts';
 import { writeLanternSpill } from './lanternSpill.ts';
 import {
@@ -4233,13 +4233,17 @@ export class PerspectiveView {
     // Fogged, unlike before the water landed (#836): the skirt is the wall
     // the world ends at, and a wall that stays crisp while the seabed in
     // front of it dissolves is the hard edge this whole change exists to
-    // remove. It falls away into the same water everything else does.
+    // remove. It falls away into the same water everything else does. The
+    // wall the lit world ends at belongs to its pass, and is that water
+    // itself (#2374).
+    const lit = this.high.on;
     const skirt = new Mesh(
       skirtGeometry,
-      new MeshBasicMaterial({ color: 0x040a12, side: DoubleSide, toneMapped: false })
+      lit
+        ? openWaterSurface()
+        : new MeshBasicMaterial({ color: 0x040a12, side: DoubleSide, toneMapped: false })
     );
-    // The wall the lit world ends at belongs to its pass.
-    if (this.high.on) skirt.layers.set(WORLD_LAYER);
+    if (lit) skirt.layers.set(WORLD_LAYER);
     this.terrainDressing.add(skirt);
   }
 

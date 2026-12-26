@@ -295,6 +295,12 @@ Built so far:
   map's water before that. Level with it the water behind wears the mean hue of the biomes
   along the line, and by 14.5 degrees above or below it is open water's
   ([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
+  The wall under a map's edge is that water too: it gives no light of its own and is drawn
+  as the water behind it, so no band hangs under the edge line and no line stands at its
+  foot. It still hides what lies under the ground. The owner picked it over Low's wall on
+  26 December 2026, from software frames, and its run on the named GPU is owed
+  ([#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374);
+  [issue-2374](screenshots/issue-2374/README.md)).
 - **The world's own sources light the world.** The vent embers, the civic lamps and each
   prop that carries a licensed family stand as lights in their family's token. Each pools
   on the ground and scatters in the water as a volume that stops at the ground. They are
