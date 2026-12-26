@@ -122,6 +122,13 @@ export interface PathPlan {
   exhausted: boolean;
   /** How far short of the order that search ended (`Pathfinder.shortBy`). */
   shortBy: number;
+  /**
+   * The nearest an exhausted plan's hull has been to the waypoint it steers at, and
+   * the tick it last got a metre nearer: how one held off it by others is told
+   * (`MOVEMENT.ROUTE_STALL_TICKS`).
+   */
+  nearestM: number;
+  nearestTick: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */

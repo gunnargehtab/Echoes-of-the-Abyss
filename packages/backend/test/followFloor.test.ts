@@ -486,3 +486,29 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
     });
   }
 });
+
+describe('big hulls of a fleet get past a turn they stand round (#2395)', () => {
+  it('and climb home, where three Cruisers used to hold each other 75 m off it for good', () => {
+    // On the floor of the Rift's eastern basin, sent up onto the terrace beyond it. The
+    // route ends in the basin's water nearest that, and the climb begins there.
+    const m = new Match(mapById('abyssal-rift-corridor'), { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const { terrain } = m.world;
+    const cruiser = { kind: UnitKind.Cruiser, slot: 0, faction: Faction.Directorate };
+    // From three sides of it at once, each as far off as the others.
+    const fleet = [
+      [7525, 2625],
+      [7875, 2975],
+      [7875, 2275],
+    ].map(([x, y]) => spawnUnit(m.world, { ...cruiser, x: x!, y: y!, depth: 2870 }));
+    for (const eid of fleet) Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMoves(0, fleet, 9013, 1861, false, terrain.floorAt(9013, 1861));
+    advance(m, 300);
+    for (const eid of fleet) {
+      const [x, y, depth] = [Position.x[eid]!, Position.y[eid]!, Position.depth[eid]!];
+      const at = `at ${x.toFixed(0)}, ${y.toFixed(0)}, ${depth.toFixed(0)} m`;
+      assert.ok(depth < 700, `one Cruiser is ${at} after 300 s, and never climbed`);
+      assert.ok(Math.hypot(x - 9013, y - 1861) < 400, `one is ${at}, short of its terrace`);
+    }
+  });
+});

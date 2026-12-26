@@ -128,11 +128,12 @@ function steerPoint(
     plan !== undefined && !plan.exhausted && tick - plan.tick >= MOVEMENT.ROUTE_REVALIDATE_TICKS;
 
   const level = plan !== undefined && plan.exhausted && depthM <= plan.levelM;
+  const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, tick);
   // What the last search left, read before this one overwrites it.
   const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
   const shortBy = plan === undefined ? 0 : plan.shortBy;
 
-  if (plan === undefined || groundMoved || depthMoved || due || level) {
+  if (plan === undefined || groundMoved || depthMoved || due || level || stalled) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -150,6 +151,8 @@ function steerPoint(
         index: 0,
         exhausted: false,
         shortBy: 0,
+        nearestM: Infinity,
+        nearestTick: tick,
       };
       world.paths.set(eid, plan);
     }
@@ -159,6 +162,7 @@ function steerPoint(
     plan.depthM = depthM;
     plan.tick = tick;
     plan.index = 0;
+    plan.nearestM = Infinity;
     if (terrain.segmentAdmits(px, py, tx, ty, depthM)) {
       plan.waypoints.length = 0;
       plan.depths.length = 0;
@@ -210,6 +214,7 @@ function steerPoint(
     const wy = waypoints[2 * plan.index + 1]!;
     if ((px - wx) * (px - wx) + (py - wy) * (py - wy) > reach2) break;
     plan.index++;
+    plan.nearestM = Infinity;
   }
   if (plan.index < count) {
     aim.x = waypoints[2 * plan.index]!;
@@ -223,6 +228,27 @@ function steerPoint(
     plan.routeDepthM = NaN;
     handBack(world, eid, plan, depthM);
   }
+}
+
+/**
+ * Whether a hull has stopped getting nearer the turn it steers at (#2395).
+ *
+ * A fleet steers at one turn, and separation holds its hulls apart: three Cruisers
+ * round it stand 75 m off, outside `WAYPOINT_REACH_M`, and none ever reached it. A
+ * route that finds its order is searched again on the beat, from where the hull is,
+ * and sees past such a turn. One that does not find it is searched here, so that a
+ * hull in the last cell of its route is at the end of it and not on its way there.
+ */
+function stalledAtTurn(plan: PathPlan, px: number, py: number, tick: number): boolean {
+  if (plan.index >= plan.waypoints.length >> 1) return false;
+  const wx = plan.waypoints[2 * plan.index]!;
+  const wy = plan.waypoints[2 * plan.index + 1]!;
+  const awayM = Math.hypot(px - wx, py - wy);
+  if (awayM < plan.nearestM - 1) {
+    plan.nearestM = awayM;
+    plan.nearestTick = tick;
+  }
+  return tick - plan.nearestTick >= MOVEMENT.ROUTE_STALL_TICKS;
 }
 
 /**
