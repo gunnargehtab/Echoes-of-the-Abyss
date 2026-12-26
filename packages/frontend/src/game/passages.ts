@@ -219,9 +219,10 @@ function mouthsAcross(
  * ceiling, whichever is shallower.
  *
  * The rock top alone is not enough. It is measured from the shallowest
- * *open floor*, and a map whose every floor lies deeper than a roof — the
- * Kelp Labyrinth's are all 1,800 m or more over a 700 m ceiling — puts it
- * below the ceiling, which drew the roof upside down on the passage floor.
+ * *open floor*, and a map whose every floor lies deeper than a roof puts it
+ * below the ceiling, which drew the roof upside down on the passage floor: the
+ * Kelp Labyrinth did, all 1,800 m or more over a 700 m ceiling, until #2368
+ * raised its walls.
  * A roof is the water's lid, so it stands above the water it lids by the
  * same rise a mesa stands above the floors.
  */

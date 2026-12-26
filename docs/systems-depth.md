@@ -94,24 +94,31 @@ Labyrinth keeps all of these limits, and a change that reaches another is amende
 first.
 
 **On the Kelp Labyrinth hulls pass over and under each other**
-([#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370)). Its walls,
-terraces and tunnels stack water over water ([maps.md](maps.md), Map Type 2), so there the
-last two limits are lifted: two hulls hold clear of each other, and a hull of a structure,
-as the view draws them. The rule and its numbers are the crater's
-([free-water-slice.md](free-water-slice.md) §9): depth counts at 0.22, so two Corvettes
-about 360 m apart in depth can hold one point. A structure there stands at the 600 m every
-skirmish map builds at, and what that leaves is mostly under it. Over a corridor it hangs
-with 1,200 m of water beneath, and a Corvette at about 780 m passes under any of them.
-Drawn from 600 m most reach the surface, so only a Vent Tap and a Slipway leave water over
-their roofs below the Lid.
+([#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370)). Its corridors
+are 1,800 m deep between the walls, so they have room for one fleet over another
+([maps.md](maps.md), Map Type 2), and there the last two limits are lifted: two hulls hold
+clear of each other, and a hull of a structure, as the view draws them. The rule and its
+numbers are the crater's ([free-water-slice.md](free-water-slice.md) §9). Depth counts at
+0.22, so two Corvettes about 360 m apart in depth can hold one point. A structure stands
+there at the 600 m every skirmish map builds at, and what that leaves is mostly under it:
+over a corridor a Corvette passes beneath any work from about 780 m down, and it passes
+over only a Vent Tap without entering the Lid.
+
+**A work holds a hull in depth as rock does.** A hull under one climbs no higher than its
+foot, and one over it sinks no lower than its roof, until it is out of the footprint. A hull
+whose depth order ends inside the work, or on the far side of it, is not let in. It waits at
+the edge and climbs or dives there, and one already under or over is moved out beside it at
+150 m/s (`SEPARATION.EASE_OUT_MPS`, TUNABLE). So a hauler rises beside its depot, and no
+hull is thrown clear. An order ends where the ground lets it: a dive to 820 m over a 700 m
+shelf ends on the shelf, beside a work's foot and never under it.
 
 **Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without
-an order, and a silent hull keeps its silence. Lifting that limit as well was measured and
-declined. A plain order from a seat to the crystal, at 600 m, would take a Corvette or a
-Cruiser over the outer wall and dive it behind: a descent at SIG 72
-([systems-echo.md](systems-echo.md)) inside the maze, which breaks Silent Running and
-gives the fleet away, to save the Corvette nothing and the Cruiser 9 s of 115. The way over
-a wall, and the way under one, is the player's own depth order.
+an order, and a silent hull keeps its silence. Lifting that limit as well was tried and
+declined. Sailed from nine starts on the ring to the corridor behind the outer wall, a route
+free to climb takes a Corvette and a Cruiser over it and dives them behind, at a descent's
+SIG 72 ([systems-echo.md](systems-echo.md)). The Corvette gains nothing by it and the Cruiser
+10 s of 49, and all 18 of them, sent running silent, arrived with the silence broken. The way
+over a wall is the player's own depth order.
 
 The development-only crater of the [free-water slice](free-water-slice.md) lifts all
 three limits, by the owner's choice on #1754 (its §9), and with them the rule above that

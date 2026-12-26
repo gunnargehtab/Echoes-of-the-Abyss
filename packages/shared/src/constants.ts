@@ -3715,6 +3715,15 @@ export const SEPARATION = {
   /** Spatial-hash cell for the separation query. A few hull lengths. */
   CELL_M: 200,
   /**
+   * How fast a hull drawn clear over or under a work is moved out beside it,
+   * metres a second, when its depth order ends inside the work
+   * (docs/systems-depth.md §2, #2370). A hull inside a work is put out in one
+   * step, since the player can see that state is wrong. This one is not in it
+   * yet, and one step threw a hauler rising to its depot up to 173 m sideways.
+   * Faster than any hull that takes a depth order, so none presses back in.
+   */
+  EASE_OUT_MPS: 150,
+  /**
    * How far off dead opposite a hull the edge point it is sent to is kept,
    * radians (#1214). A move to a point inside a footprint is sent to the edge
    * nearest it; with the hull on the far side, straight through the centre,

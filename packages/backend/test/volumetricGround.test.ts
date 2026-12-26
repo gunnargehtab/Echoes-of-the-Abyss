@@ -11,6 +11,8 @@ import {
   DEPTH_VISUAL_M_PER_M,
   Faction,
   MOVEMENT,
+  ResourceKind,
+  SEPARATION,
   SIM,
   StructureKind,
   structureStatsFor,
@@ -18,12 +20,22 @@ import {
   unitRadiusM,
 } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
-import { FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
+import { FREE_WATER_DUEL, FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
 import { KELP_LABYRINTH, MAPS, MISSION_MAPS, terrainFor } from '../src/sim/maps/index.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure, spawnUnit } from '../src/sim/world.ts';
-import { DepthOrder, Health, MoveOrder, Position, SilentRunning } from '../src/sim/components.ts';
+import {
+  DepthOrder,
+  Health,
+  MoveOrder,
+  Owner,
+  Position,
+  ResourceNode,
+  SilentRunning,
+  Structure,
+} from '../src/sim/components.ts';
+import { defineQuery } from '../src/sim/query.ts';
 import { orderTarget } from '../src/sim/systems/chase.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -585,7 +597,7 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.ok(arrived, 'the hull never got there');
     assert.deepEqual([shallowest, deepest], [600, 600], 'the route moved the hull in depth');
     assert.equal(SilentRunning.active[eid], 1, 'the route broke a silence the player chose');
-    assert.ok(sailedM > LINE_M * 1.5, `${sailedM.toFixed(0)} m: the wall was no wall`);
+    assert.ok(sailedM > LINE_M * 1.35, `${sailedM.toFixed(0)} m: the wall was no wall`);
   });
 
   it('takes it over the wall when its player orders it up, and silent all the way', () => {
@@ -595,5 +607,116 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.ok(shallowest >= 400, `${shallowest} m: the way over the wall is the Shelf`);
     assert.ok(sailedM < LINE_M * 1.25, `${sailedM.toFixed(0)} m for a ${LINE_M} m line`);
     assert.equal(SilentRunning.active[eid], 1, 'a climb is silent');
+  });
+
+  // The pair below was found by the review of #2370: an order point kept over a
+  // work the hull could never get under, so its move, and every leg queued
+  // behind it, waited for good. #1214's fault, by another way in.
+  it('ends a move at a work’s edge when the ground stops its dive beside the foot', () => {
+    const match = labyrinth(2374);
+    const { x, y } = KELP_LABYRINTH.spawns[0]!;
+    assert.equal(match.world.terrain.floorAt(x, y), 700, 'the premise: a shelf under the Bastion');
+    // Out along the terrace, away from the Foundry.
+    const diver = corvette(match, x + 380, y - 420, STANDS_AT_M);
+    // A click on the ground at the seat's own Bastion, then the dive key once:
+    // 820 m over a 700 m floor.
+    match.orderMove(0, diver, x, y, false, 700);
+    advance(match, 0.25);
+    match.offsetDepth(0, diver, 150);
+    assert.equal(DepthOrder.targetM[diver], 820, 'the premise: ordered under the shelf');
+    match.orderMove(0, diver, x + 700, y - 700, true, STANDS_AT_M);
+    advance(match, 40);
+    const gap = Math.hypot(Position.x[diver]! - x, Position.y[diver]! - y);
+    assert.ok(gap > 700, `the queued leg never began: ${gap.toFixed(0)} m from the Bastion`);
+  });
+
+  it('and on the crater, where a Bastion stands on the bowl’s own floor', () => {
+    const match = new Match(FREE_WATER_DUEL, { fauna: false, seed: 2 });
+    match.addPlayer(0, Faction.Bathyarch);
+    match.addPlayer(1, Faction.Hadron);
+    const enemy = [...defineQuery([Position, Structure])(match.world)].find(
+      (e) => Owner.slot[e] === 1
+    )!;
+    const [x, y] = [Position.x[enemy]!, Position.y[enemy]!];
+    const sub = spawnUnit(match.world, {
+      kind: UnitKind.AbyssalSubmersible,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      x: 2625,
+      y: 2250,
+      depth: 1450,
+    });
+    match.orderMove(0, sub, x, y, false, 1500);
+    match.offsetDepth(0, sub, 150);
+    match.offsetDepth(0, sub, 150);
+    match.orderMove(0, sub, x, y - 500, true, 1450);
+    advance(match, 45);
+    assert.ok(Position.y[sub]! < y - 300, 'the queued leg never began');
+  });
+
+  /** The furthest any one step of `match` moves `eid` in plan, over `seconds`. */
+  function longestStep(match: Match, eid: number, seconds: number): number {
+    let longest = 0;
+    let [x, y] = [Position.x[eid]!, Position.y[eid]!];
+    for (let i = 0; i < seconds * SIM.TICK_HZ; i++) {
+      match.update(STEP_MS);
+      longest = Math.max(longest, Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y));
+      [x, y] = [Position.x[eid]!, Position.y[eid]!];
+    }
+    return longest;
+  }
+  /** A tick of the easing, the hull's own way on top, and a hair for rounding. */
+  const EASED_M = (SEPARATION.EASE_OUT_MPS + 60) / SIM.TICK_HZ + 0.1;
+
+  it('eases a hull out beside a work it is ordered to rise into, and never throws it', () => {
+    for (const [kind, fromM, toM] of [
+      [StructureKind.SentinelTurret, 1000, STANDS_AT_M],
+      [StructureKind.Refinery, 1000, STANDS_AT_M],
+      // And over the one low enough to be over, ordered down into it.
+      [StructureKind.VentTap, 205, STANDS_AT_M],
+      // Clear at both ends, and through the work on the way.
+      [StructureKind.VentTap, 1000, 205],
+    ] as const) {
+      const match = labyrinth(2375);
+      spawnStructure(match.world, {
+        kind,
+        slot: 0,
+        faction: Faction.Pelagia,
+        ...CORRIDOR,
+        prebuilt: true,
+      });
+      const eid = corvette(match, CORRIDOR.x + 10, CORRIDOR.y, fromM);
+      match.orderDepth(0, eid, toM);
+      const longest = longestStep(match, eid, 70);
+      const what = `${StructureKind[kind]}, ${fromM} m to ${toM} m`;
+      assert.ok(longest <= EASED_M, `${what}: thrown ${longest.toFixed(1)} m in one tick`);
+      assertDepth(eid, toM);
+      const gap = Math.hypot(Position.x[eid]! - CORRIDOR.x, Position.y[eid]! - CORRIDOR.y);
+      const beside = structureStatsFor(kind).radiusM + radius;
+      assert.ok(gap >= beside - 0.1, `${what}: ends ${gap.toFixed(0)} m from its centre`);
+    }
+  });
+
+  it('brings a hauler up beside a depot that hangs over a corridor, and it delivers', () => {
+    const match = labyrinth(2376);
+    spawnStructure(match.world, {
+      kind: StructureKind.Refinery,
+      slot: 0,
+      faction: Faction.Pelagia,
+      ...CORRIDOR,
+      prebuilt: true,
+    });
+    const crystal = [...defineQuery([Position, ResourceNode])(match.world)].find(
+      (n) => ResourceNode.kind[n] === ResourceKind.ResonanceCrystal
+    )!;
+    const hauler = hull(match, UnitKind.Harvester, CORRIDOR.x + 300, CORRIDOR.y, STANDS_AT_M);
+    // The crystal is under this navy's rating: the haul is the subject, not the crush.
+    Health.max[hauler] = 1e6;
+    Health.hp[hauler] = 1e6;
+    match.orderHarvest(0, hauler, crystal);
+    const before = match.world.economies.get(0)!.crystal;
+    const longest = longestStep(match, hauler, 420);
+    assert.ok(longest <= EASED_M, `thrown ${longest.toFixed(1)} m in one tick`);
+    assert.ok(match.world.economies.get(0)!.crystal > before, 'nothing was ever delivered');
   });
 });

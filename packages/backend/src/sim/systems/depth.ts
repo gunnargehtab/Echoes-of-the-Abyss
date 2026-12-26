@@ -30,11 +30,27 @@ import {
   crushAttritionPerSecond,
   DEPTH,
   FOLLOW_FLOOR,
+  MAX_STRUCTURE_RADIUS_M,
   onTheGround,
   refitSpeedFactor,
+  SEPARATION,
+  structureStatsFor,
+  unitRadiusM,
+  type StructureKind,
+  type UnitKind,
 } from '@echoes/shared';
-import { DepthOrder, MoveOrder, Owner, Position, Pressure, SilentRunning } from '../components.ts';
+import {
+  DepthOrder,
+  MoveOrder,
+  Owner,
+  Position,
+  Pressure,
+  SilentRunning,
+  Structure,
+  Unit,
+} from '../components.ts';
 import type { SimWorld } from '../world.ts';
+import { footLineM, roofLineM } from './separation.ts';
 
 // Hulls only: `spawnUnit` is the one place a DepthOrder is added, and every
 // hull it spawns has an Owner, which is what the Drive Refit is looked up by.
@@ -337,6 +353,7 @@ function followTheFloor(world: SimWorld, eid: number): void {
  * someone who chose to dive into it.
  */
 function holdAgainstGround(world: SimWorld, eid: number, dt: number, wasAtM: number): void {
+  if (world.volumetric) holdOffWorks(world, eid, wasAtM);
   holdUnderRoof(world, eid, wasAtM);
   const depth = Position.depth[eid]!;
   const floor = world.terrain.floorAt(Position.x[eid]!, Position.y[eid]!);
@@ -379,4 +396,55 @@ function holdAgainstGround(world: SimWorld, eid: number, dt: number, wasAtM: num
 function holdUnderRoof(world: SimWorld, eid: number, wasAtM: number): void {
   const ceiling = world.terrain.ceilingAt(Position.x[eid]!, Position.y[eid]!);
   if (Position.depth[eid]! < ceiling && wasAtM >= ceiling) Position.depth[eid] = ceiling;
+}
+
+/** Clear of a line by more than a depth's own rounding, metres: `Position.depth` is an f32. */
+const OFF_WORK_M = 0.01;
+
+/**
+ * A work's half of it, on volumetric ground alone (docs/systems-depth.md §2,
+ * #2370): **a work holds a hull in depth as rock does.** One under its foot
+ * climbs no higher than the foot leaves it, and one over its roof sinks no
+ * lower, for as long as it is in the footprint; its order is left alone and
+ * carries it on once it is out. It used to rise into the work, and separation
+ * then put it out sideways in one tick.
+ *
+ * In the footprint, and not at its edge: a hauler waiting beside its depot
+ * steers at the depot's centre, so it is a step inside when this runs and is
+ * put back a moment later. Held there it would never rise to the depot. A step
+ * is what separation eases a hull by in a tick.
+ *
+ * Read off the grid separation built last tick, so a work raised since is met a
+ * tick late, as every other correction meets it.
+ */
+function holdOffWorks(world: SimWorld, eid: number, wasAtM: number): void {
+  const depthM = Position.depth[eid]!;
+  if (depthM === wasAtM) return;
+  const grid = world.structureGrid;
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  const probed = grid.cellsVisited;
+  const near = grid.queryRadius(
+    Position.x[eid]!,
+    Position.y[eid]!,
+    ra + MAX_STRUCTURE_RADIUS_M,
+    world.separationBuffer
+  );
+  world.stepWork.separationCells += grid.cellsVisited - probed;
+  for (let i = 0; i < near.length; i++) {
+    const s = near[i]!;
+    if (!hasComponent(world, Structure, s)) continue;
+    const stats = structureStatsFor(Structure.kind[s] as StructureKind);
+    const dx = Position.x[eid]! - Position.x[s]!;
+    const dy = Position.y[eid]! - Position.y[s]!;
+    const withinM = ra + stats.radiusM - SEPARATION.EASE_OUT_MPS * world.dt;
+    world.stepWork.separationPairs++;
+    if (dx * dx + dy * dy >= withinM * withinM) continue;
+    const foot = footLineM(ra, s);
+    const roof = roofLineM(ra, s, stats.heightM);
+    if (wasAtM >= foot && Position.depth[eid]! < foot) Position.depth[eid] = foot + OFF_WORK_M;
+    else if (wasAtM <= roof && Position.depth[eid]! > roof) Position.depth[eid] = roof - OFF_WORK_M;
+    else continue;
+    // Pressed against it is not diving, as against the seabed (below).
+    if (Position.depth[eid]! <= wasAtM + OFF_WORK_M) DepthOrder.descending[eid] = 0;
+  }
 }

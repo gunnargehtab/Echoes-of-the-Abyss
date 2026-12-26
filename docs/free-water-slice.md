@@ -79,7 +79,9 @@ them on the crater's ground, for the study and the two-player fight alike (§9, 
 a vertical multiplayer match"): separation in three dimensions, routes that climb and
 dive, and structures with a height. A route there may dive a hull under a roof without
 a depth order. Terrain still never lowers a hull, and the one-interval-per-cell terrain
-stays. Shipped maps keep every limit above.
+stays. Shipped maps keep every limit above, but for the Kelp Labyrinth, which lifts the
+planar separation and the structures' columns (#2370, [systems-depth.md](systems-depth.md)
+§2).
 
 ## 3. Authored ground: two readings of one map
 
@@ -1265,11 +1267,11 @@ flight.
 Three retained limits from §2 shaped that fight: planar separation, routes planned at
 the current depth, and structure footprints that block every depth. The owner lifted all
 three for the crater on 28 November 2026, in session on #1754. Each is a mechanic about
-depth, and each holds on the crater's ground only, in both its one-seat study and the
+depth, and each held on the crater's ground only, in both its one-seat study and the
 two-seat fight. A shipped map keeps §2's limits until its own issue amends
 [systems-depth.md](systems-depth.md) §2 first. #2370 did so for the Kelp Labyrinth, which
 takes the first and the last of the three and keeps its routes in the plane, for the
-measured reason given there. No new weapon, and no balance tuning.
+reason given there. No new weapon, and no balance tuning.
 
 - **Separation in three dimensions.** Two hulls overlap only when the distance between
   them as the view draws them is under the sum of their radii. The column is drawn at
@@ -1318,12 +1320,16 @@ measured reason given there. No new weapon, and no balance tuning.
   stands on, past the 180 m blast. `C` with the pointer on the classified Bastion sets the
   charge to its depth instead, from a hull outside Mid-Water rated for it
   ([ui-ux.md](ui-ux.md) §9, #1994). A hull ordered
-  to a depth over the roof is not sent to the footprint's edge. The owner chose the
+  to a depth over the roof is not sent to the footprint's edge. Since #2370 a hull whose
+  order ends inside the structure is kept beside it, where it used to be let in over the roof
+  and put out sideways in one tick, up to 240 m; and since a structure blocks nothing below
+  its foot, a hull in the pit beside a Bastion may stand under the footprint's overhang
+  ([systems-depth.md](systems-depth.md) §2). The owner chose the
   drawn roof on 28 November 2026 over two others: a roof at the model's true 128 m,
   which drew a hull passing over it inside the model, and models squashed to 0.22 on
   the crater, which would change how a base looks. This makes the display scale,
-  `DEPTH_VISUAL_M_PER_M`, a number the crater's simulation reads; nothing on a shipped
-  map measures through it. A charge's blast still reaches a structure by its distance
+  `DEPTH_VISUAL_M_PER_M`, a number the crater's simulation reads, and since #2370 the Kelp
+  Labyrinth's; nothing on another shipped map measures through it. A charge's blast still reaches a structure by its distance
   in three dimensions to the depth it stands on, as everywhere
   ([systems-combat.md](systems-combat.md) §8). The section scope draws no roof:
   an own structure is a mark at the depth it stands on, and an enemy one a contact's

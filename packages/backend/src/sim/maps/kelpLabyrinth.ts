@@ -53,9 +53,9 @@ const H = KELP_LABYRINTH_HEADER.heightM;
  * blob of kelp with two slits in it never actually did.
  *
  * The four corner pressure pockets are the other four doors. Each one is
- * painted over the outer wall's corner further down this file, so the diagonal
- * approach is open — and it drops a raider one step from the inner wall's own
- * gate. The shortcut through the maze really is the fast way in, and it is
+ * painted over the outer wall's corner further down this file, and its inner
+ * corner is an arch (`ARCH`), so the diagonal approach is open under the wall —
+ * and it drops a raider one step from the inner wall's own gate. The shortcut through the maze really is the fast way in, and it is
  * still the one that costs hull.
  *
  * Stated on the 250 m cell grid, as everything in this file is: a block that
@@ -69,9 +69,10 @@ const H = KELP_LABYRINTH_HEADER.heightM;
  * through the maze is a question of depth as well as of bearing:
  *
  * - **The outer wall tops out at 450 m**, over the 600 m a hull works at. At
- *   working depth it is a wall: go round by a gate or a corner pocket. Over
- *   its top is the Shelf, where a Lampfry shoal scatters and a pressure navy
- *   takes damage, so the short way is there and is seen.
+ *   working depth it is a wall: go round by a gate, or under it by a corner
+ *   pocket's arch. Over its top are 50 m of Mid-Water and then the Shelf, where
+ *   a Lampfry shoal scatters and a pressure navy takes damage, so the short way
+ *   is there and is seen.
  * - **The inner wall tops out at 700 m**, a structure's working depth and a
  *   hull's to spare. A hull at 600 m crosses it; one that dived for the duct
  *   or the trench meets a cliff. It is not higher because the bio-reactor beds
@@ -114,12 +115,40 @@ const QUADRANT: readonly Block[] = [
  * and the pair paint as one wall; a block that stops short of one leaves a
  * gate twice the gap. Both are used above.
  */
-const MAZE: readonly Block[] = QUADRANT.flatMap(([x, y, widthM, heightM, floorM]): Block[] => [
-  [x, y, widthM, heightM, floorM],
-  [W - x - widthM, y, widthM, heightM, floorM],
-  [x, H - y - heightM, widthM, heightM, floorM],
-  [W - x - widthM, H - y - heightM, widthM, heightM, floorM],
-]);
+const MAZE: readonly Block[] = QUADRANT.flatMap(([x, y, widthM, heightM, floorM]): Block[] =>
+  quarters(x, y, widthM, heightM).map(([qx, qy]) => [qx, qy, widthM, heightM, floorM])
+);
+
+/** A block's corner in each quarter of the map, the north-west one first. */
+function quarters(x: number, y: number, widthM: number, heightM: number): readonly Point[] {
+  const [east, south] = [W - x - widthM, H - y - heightM];
+  return [
+    [x, y],
+    [east, y],
+    [x, south],
+    [east, south],
+  ];
+}
+
+/**
+ * The arch over each pocket's inner corner, which is the pocket's door (#2368):
+ * 500 m square on the maze's diagonal, over the pocket's last cell, the end
+ * cell of each of the wall's two arms, and the corridor's corner.
+ *
+ * Raised with no arch, the wall shut the pocket. Its last cell met the
+ * corridor at one point, and both cells beside that point were wall. So the
+ * wall is carried over the water here, on a 520 m roof like the Ventfront's
+ * tunnels: under it a hull passes at the 600 m it works at, and so does the
+ * AI, which orders no depth. The stone stands over the wall's own top, so the
+ * Shelf goes round it as it goes over the wall. Each cell keeps its biome.
+ */
+const ARCH_ROOF_M = 520;
+const ARCH: readonly (readonly [x: number, y: number, biome: Biome, floorM: number])[] = [
+  [2250, 2250, Biome.AbyssalTrench, 2600],
+  [2500, 2250, Biome.KelpForest, 1800],
+  [2250, 2500, Biome.KelpForest, 1800],
+  [2500, 2500, Biome.OpenWater, 1800],
+];
 
 type Point = readonly [number, number];
 
@@ -355,6 +384,18 @@ export const KELP_LABYRINTH: MapDefinition = {
       biome: Biome.AbyssalTrench,
       floorM: 2600,
     })),
+    ...ARCH.flatMap(([x, y, biome, floorM]) =>
+      quarters(x, y, 250, 250).map(([qx, qy]) => ({
+        x: qx,
+        y: qy,
+        widthM: 250,
+        heightM: 250,
+        biome,
+        ceilingM: ARCH_ROOF_M,
+        floorM,
+        note: 'A pocket’s door, under the arch that carries the wall over it',
+      }))
+    ),
     // "Hidden tunnels connecting corners" — the Layout Logic bullet this map
     // has carried since it was written, with no way to express it until ground
     // could have a roof.

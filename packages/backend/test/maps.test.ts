@@ -990,7 +990,8 @@ describe('Kelp Labyrinth', () => {
     // moved no cell on these lines. Neighbours look down the coral ring, past
     // a vent field or along a roofed tunnel; opposite corners look across the
     // lagoon, a corner pocket, the maze and the central pocket. Each run is a
-    // count of cells, read every 50 m along the line.
+    // count of cells, read every 50 m along the line. The arch over a pocket's
+    // inner corner (#2368) roofs two cells of a diagonal and changes neither.
     const terrain = terrainFor(KELP_LABYRINTH);
     const name: Partial<Record<Biome, string>> = {
       [Biome.CoralRuins]: 'coral',
@@ -1017,7 +1018,9 @@ describe('Kelp Labyrinth', () => {
       return runs.map(([ground, n]) => `${ground} ${n}`).join(', ');
     };
     const [nw, se, ne, sw] = KELP_LABYRINTH.spawns;
-    const across = 'coral 1, open 3, trench 3, open 4, trench 4, open 4, trench 3, open 3, coral 1';
+    const across =
+      'coral 1, open 3, trench 2, trench roofed 1, open roofed 1, open 3, trench 4, ' +
+      'open 3, open roofed 1, trench roofed 1, trench 2, open 3, coral 1';
     assert.deepEqual(
       {
         'NW to NE': crossed(nw!, ne!),
@@ -1094,6 +1097,53 @@ describe('Kelp Labyrinth', () => {
     assert.ok(across(outer, 300) < 1.05, 'the Shelf goes over the outer wall');
     assert.ok(across(inner, 600) < 1.05, 'a hull at working depth clears the inner wall');
     assert.ok(across(inner, 1200) > 1.5, `the inner wall in the duct: ${across(inner, 1200)}`);
+  });
+
+  it('keeps each corner pocket a door, under the arch that carries the wall over it', () => {
+    // docs/maps.md: the pockets "are the other four doors". Raised with no arch
+    // the wall shut them: a pocket met the corridor at one point, with wall on
+    // both sides of it, and a hull in the pocket sailed 3.1 times the line.
+    const terrain = terrainFor(KELP_LABYRINTH);
+    const finder = new Pathfinder(terrain.cols, terrain.rows);
+    const { widthM: w, heightM: h } = KELP_LABYRINTH;
+    for (const [east, south] of [
+      [false, false],
+      [true, false],
+      [false, true],
+      [true, true],
+    ]) {
+      const at = (x: number, y: number) => [east ? w - x : x, south ? h - y : y] as const;
+      // Off the diagonal on both sides, where the point alone let nothing by.
+      for (const [fx, fy] of [
+        [1950, 1700],
+        [1700, 1950],
+        [2150, 2050],
+      ]) {
+        const from = at(fx!, fy!);
+        const to = at(2750, 2750);
+        for (const depthM of [600, 1500]) {
+          const legs: number[] = [];
+          assert.ok(finder.findPath(terrain, ...from, ...to, depthM, legs));
+          let [x, y] = from as readonly [number, number];
+          let length = 0;
+          for (let i = 0; i <= legs.length; i += 2) {
+            const [nx, ny] = i < legs.length ? [legs[i]!, legs[i + 1]!] : to;
+            length += Math.hypot(nx - x, ny - y);
+            [x, y] = [nx, ny];
+          }
+          const line = Math.hypot(to[0] - from[0], to[1] - from[1]);
+          assert.ok(
+            // The planner counts whole cells, so a clear run reads well over its line.
+            length < line * 1.5,
+            `${from} at ${depthM} m sails ${(length / line).toFixed(2)} times the line`
+          );
+        }
+      }
+      // The wall is carried over it: stone where a hull on the Shelf would be.
+      const [cx, cy] = at(2400, 2600);
+      assert.equal(terrain.ceilingAt(cx, cy), 520);
+      assert.equal(terrain.biomeAt(cx, cy), Biome.KelpForest, 'the arch moved a cell of the wall');
+    }
   });
 
   it('stands each seat on its own terrace, and leaves the wall tunnels their mouths', () => {
