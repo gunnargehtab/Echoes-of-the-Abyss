@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { THREE, lightAudit } from '../kit.mjs';
 import { boundsOf, readGlb, topAt } from '../glb.mjs';
 import {
+  bodyHalfBeam,
   lappedPlates,
   lappedShell,
   limbs,
@@ -20,6 +21,7 @@ import {
   plateEdgePhotophores,
   pointRank,
   pressureHatches,
+  trebleBody,
 } from '../factions/directorate.mjs';
 
 /** The pads the hulls had, as `[size, depth, strength]`: the Thurible's to the Corvette's. */
@@ -79,25 +81,25 @@ test('a light keeps its name on its foremost point, and lies along the pad it re
   assert.equal(new Set(long.map((at) => at.z.toFixed(3))).size, 3);
 });
 
-test('a rank follows the contour of the plate under it, so its points stand level', () => {
-  const [sx, sz] = [10, 20];
+test('a rank runs along the plate under it, so its points stand at one tilt', () => {
   const lay = onDeck();
-  const pad = { size: 1.4, shell: [[0, sx, 8, sz]] };
-  const outOn = ({ x, z }) => Math.hypot(x / sx, z / sz);
+  const shell = lappedShell({ segments: [[0, 10, 6, 20]] });
+  const pad = { size: 1.4, shell };
+  const pitch = pointRank(pad).pitch;
+  // How far out on the plate a point lies, of the plate's own beam at its station.
+  const outOn = ({ x, z }) => Math.abs(shell.over(x, z).t);
   for (const [k, side] of [1, -1].entries()) {
-    const rank = lay(`flank_${k}`, pad, [4, 6, side * 12]);
-    const pitch = pointRank(pad).pitch;
-    for (const at of rank)
-      assert.ok(Math.abs(outOn(at) - outOn(rank[1])) < 1e-6, 'off its contour');
-    for (const end of [rank[0], rank[2]])
+    const rank = lay(`flank_${k}`, pad, [4, 6, side * 8]);
+    for (const end of [rank[0], rank[2]]) {
+      // Run straight, the outer two lie 0.055 or more off the middle's share.
+      assert.ok(Math.abs(outOn(end) - outOn(rank[1])) < 0.02, 'off its share of the beam');
       assert.ok(Math.abs(end.distanceTo(rank[1]) - pitch) < 1e-6, 'not its pitch from the middle');
+    }
     assert.ok(rank[0].x > rank[1].x && rank[1].x > rank[2].x, 'the name is not foremost');
   }
-  // The crown is flat, so there the rank runs along the keel, as it does off any plate.
-  assert.ok(lay('crown', pad, [1, 8, 3]).every((at) => Math.abs(at.z - 3) < 1e-9));
-  const tail = lay('tail', { ...pad, across: ['tail'] }, [4, 6, 12]);
+  const tail = lay('tail', { ...pad, across: ['tail'] }, [0, 6, 8]);
   assert.ok(
-    tail.every((at) => Math.abs(at.x - 4) < 1e-9),
+    tail.every((at) => Math.abs(at.x) < 1e-9),
     'a light named athwart ran along'
   );
 });
@@ -134,9 +136,17 @@ test('a builder that seats parts on the shell says so when it is handed none', (
     () => pressureHatches(root, { collar: skin, door: skin, rim: skin, black: skin }, { hatches: [{ side: 's', x: 0 }] }),
     /pressureHatches: `flank` is missing/
   );
-  const orbs = pointRank({ size: 1.3, shell: [[0, 10, 6, 20]] });
-  assert.throws(() => plateEdgePhotophores(root, skin, { points: orbs }), /missing its shell/);
+  const bare = pointRank({ size: 1.3 });
+  assert.throws(() => plateEdgePhotophores(root, skin, { points: bare }), /missing its shell/);
   assert.equal(root.children.length, 0, 'a refused builder left a part behind');
+});
+
+test('a shell that is not lapped is refused by what would lay lights on it or cut a berth to it', () => {
+  const orbs = [[0, 10, 6, 20]];
+  assert.throws(() => pointRank({ size: 1.3, shell: orbs }), /not a `lappedShell`/);
+  const { lapped, ...body } = trebleBody;
+  assert.ok(lapped);
+  assert.throws(() => bodyHalfBeam(body, 0), /not in lapped plates/);
 });
 
 // Read at the points' middles. A corner may reach over the next part: the Corvette's
