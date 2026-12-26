@@ -31,21 +31,22 @@ Nobody had drawn a garden, so these are the four forms tried, from one camera: x
 ![*Thin Water*'s opening view, with the HUD: the column musters over five lit lines](kell-home.jpg)
 
 [sown-moving.webp](sown-moving.webp) is the camera coming down to the sown garden. [capture.mjs](../issue-2366/capture.mjs)
-holds the cameras.
+holds the stills' cameras. The clip's runs from x 2,000, z 1,900, 2,000 m out at pitch 48 and yaw -12, to x 1,850, z 2,200,
+560 m out at pitch 13 and yaw 26.
 
 ## Low
 
 ![The Furrow at Low](furrow-lowq.jpg)
 
 Low moves here on purpose: the scatter is both qualities'. The other 21 shipped maps stand exactly the props they stood
-before, at both qualities.
+at `ce3a9c49c`, the commit before this change, at both qualities. What moved them since `main` is the other issues'.
 
 ## The counts
 
-| | Before | After | Triangles of props at Low, of 120,000 |
+| | `main` | This branch | Triangles of props at Low, of 120,000 |
 | --- | --- | --- | --- |
 | The Furrow, twelve cells | 2 | 36 | 26,587 |
-| The same, once the second is sown, eighteen cells | 4 | 54 | 33,767 |
+| The same, once the second is sown, eighteen cells | 3 | 54 | 33,767 |
 | The Kell Shoulder, 43 cells | 19 | 129 | 58,948 |
 
 `packages/frontend/test/environment.test.ts` holds the lines, that none stands over a step or under a roof, that a furrow

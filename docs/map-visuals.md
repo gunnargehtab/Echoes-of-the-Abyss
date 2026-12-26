@@ -442,14 +442,14 @@ every one of them:
   an outer fish to 1,700 and a comb jelly to 3,500. Lanterns, rays and mantas have no limit.
 
 **A trench stays black.** "Pitch-black voids" is the biome's own first line
-([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark at
-High ([art-direction.md](art-direction.md#life-in-the-worlds-light)). What light a hull finds
-down there is a body's. Three readings were written. **The fish alone**: their lights are
-pinpricks at 250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**,
-just over the line nothing lives under, is taken: one reads across a kilometre, and five of six low frames in the Abyssal Rift
-Corridor's trench hold some, where two did while the column ended at 1,750 m. **The "occasional
-red biolights"** environments.md also names would be a new light, and red is a threat's ink and
-the Directorate's, so that one is the owner's to call.
+([environments.md](environments.md) §3), and the owner took the crater's deep pocket dark at High
+([art-direction.md](art-direction.md#life-in-the-worlds-light)). What light a hull finds down
+there is a body's. Three readings were written. **The fish alone**: their lights are pinpricks at
+250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**, just over the
+line nothing lives under, is taken: one reads across a kilometre, and five of six low frames in
+the Abyssal Rift Corridor's trench hold some, where two did while the column ended at 1,750 m.
+**The "occasional red biolights"** environments.md also names would be a new light, and red is a
+threat's ink and the Directorate's, so that one is the owner's to call.
 
 Low draws none, and a mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
 the rules over the three maps.

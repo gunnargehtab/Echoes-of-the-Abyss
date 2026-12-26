@@ -346,10 +346,11 @@ export const MAP_LIFE = {
   },
   /**
    * Comb jellies in the dark water over a trench, a loose column of them from
-   * under the Shelf's line down to the one nothing lives under: the one thing
-   * in the frame that says how far the drop goes, and the lights a hull at the
-   * bottom has over it. A trench is pitch black (docs/environments.md §3), and where the column
-   * ended at the Mid-Water's floor a low camera in one looked at nothing.
+   * under the Shelf's line down to the one nothing lives under: the one thing in
+   * the frame that says how far the drop goes, and the lights a hull at the
+   * bottom has over it. A trench is pitch black (docs/environments.md §3), and
+   * where the column ended at the Mid-Water's floor a low camera in one looked
+   * at nothing.
    */
   COMBS: {
     COUNT: 16,

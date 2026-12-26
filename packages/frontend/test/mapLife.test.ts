@@ -139,13 +139,10 @@ describe('the animals of a skirmish map', () => {
         const where = `${map.id}: the trench at ${at.x},${at.y}`;
         const deep = column.filter((p) => p.motion!.depthM! > 1800);
         assert.ok(deep.length >= 6, `${where} has ${deep.length} under the Mid-Water's floor`);
-        // To the foot of the column: 2,690 m, or the least water a loop keeps under it.
+        // To the line nothing lives under, or as near the floor as a loop comes.
         const cell =
           Math.floor(at.y / terrain.cellM) * terrain.cols + Math.floor(at.x / terrain.cellM);
-        const foot = Math.min(
-          MAP_LIFE.COMBS.DEEP.DEPTH_M[1],
-          terrain.floor[cell]! - MAP_LIFE.CLEAR_M
-        );
+        const foot = Math.min(MAP_LIFE.LINES_M.at(-1)!, terrain.floor[cell]! - MAP_LIFE.CLEAR_M);
         const deepest = Math.max(...deep.map((p) => p.motion!.depthM!));
         assert.ok(foot - deepest < 300, `${where} ends at ${deepest.toFixed(0)} m of ${foot}`);
         assert.ok(column.length - deep.length >= 10, `${where} has a bare Mid-Water`);
