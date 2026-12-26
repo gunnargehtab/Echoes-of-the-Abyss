@@ -2882,9 +2882,12 @@ export class PerspectiveView {
     // once per event rather than twice.
     this.setPitch(asked);
     if (this.feel !== null) {
-      this.feel.goal.yaw = this.yaw;
-      this.feel.goal.pitch = this.pitch;
       this.takeParts(['yaw', 'pitch']);
+      this.feel.goal.yaw = this.yaw;
+      // Where the hand left it; and to level, by its ease, under a focus that is
+      // on its way down to the seabed (`levelOff`).
+      this.feel.goal.pitch =
+        this.feel.goal.depthM === null ? Math.max(LEVEL_PITCH, this.pitch) : this.pitch;
     }
     return this.pitch !== asked;
   }
@@ -2958,12 +2961,16 @@ export class PerspectiveView {
   /**
    * A focus set back on the seabed takes the tilt back up to level with it: there
    * is nothing under level to look up from there (`setPitch`). Eased with the
-   * feel, as the notch that landed it is. The drawn tilt and the one it is going
-   * to are each raised on their own: `Home` pressed a moment before is on its way
-   * to 55°, and a tilt the ground has pushed up may still be asked for under level.
+   * feel, as the notch that landed it is, and on top of a glide that carries the
+   * tilt (rule 3 inside rule 4). The drawn tilt and the one it is going to are
+   * each raised on their own: `Home` pressed a moment before is on its way to
+   * 55°, and a tilt the ground has pushed up may still be asked for under level.
    */
   private levelOff(): void {
-    if (this.feel !== null) this.feel.goal.pitch = Math.max(LEVEL_PITCH, this.feel.goal.pitch);
+    if (this.feel !== null) {
+      this.feel.beforeStep(['pitch']);
+      this.feel.goal.pitch = Math.max(LEVEL_PITCH, this.feel.goal.pitch);
+    }
     if (this.easing() === null) this.pitch = Math.max(LEVEL_PITCH, this.pitch);
   }
 
@@ -3233,11 +3240,13 @@ export class PerspectiveView {
    * seabed (docs/free-camera.md §4, "Looking up"): from one on it the eye would
    * be under the ground, and the clearance clamp slid it along the floor toward
    * the focus while the tilt ran on, into black rock on the opening frame.
+   *
+   * By where the focus is drawn, since the hand moves what is drawn. By where
+   * it was going, `Home` pressed mid-turn put the next pixel of the turn at
+   * level in one event (rule 5); `dragOrbit` sends the tilt there instead.
    */
   private setPitch(radians: number): void {
-    const goal = this.feel?.goal;
-    const raised = (goal === undefined ? this.focusDepthM : goal.depthM) !== null;
-    const min = raised ? (PITCH_MIN_DEG * Math.PI) / 180 : LEVEL_PITCH;
+    const min = this.focusDepthM === null ? LEVEL_PITCH : (PITCH_MIN_DEG * Math.PI) / 180;
     const max = (PITCH_MAX_DEG * Math.PI) / 180;
     this.pitch = Math.min(max, this.clearTilt(Math.max(min, radians)));
     this.applyCamera();
@@ -3328,7 +3337,11 @@ export class PerspectiveView {
     this.target.z += (cursor.y - this.target.z) * k;
     this.clampTarget();
     this.distance = next;
-    this.feel?.settle(this.drawnPose());
+    // The tilt asked for, and not the one the ground has pushed it to, so it
+    // comes back as the eye rises clear, as an eased notch's does.
+    if (this.feel !== null) {
+      this.feel.settle({ ...this.drawnPose(), pitch: this.feel.goal.pitch });
+    }
     this.applyCamera();
   }
 

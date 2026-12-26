@@ -808,6 +808,88 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     }
   });
 
+  it('gives a low tilt back after a wheel out and in, with the motion reduced too', async () => {
+    const world = await boot({ cameraFeel: true });
+    try {
+      world.conn.setReducedMotion(true);
+      world.conn.aimFrame(
+        { xM: 2875, yM: 2875, distanceM: 260, yawDeg: 180, pitchDeg: 5 },
+        world.conn.seabedDepthAt(2875, 2875) - 100
+      );
+      world.conn.orbitBy(0, -5000);
+      world.frame();
+      const asked = world.conn.frame.pitchDeg;
+      assert.ok(asked < 0, 'the premise: it looks up from the trench');
+      // Over open water, so each notch dollies about the focus and stays in place.
+      const notches = (factor: number) => {
+        for (let i = 0; i < 8; i++) {
+          world.conn.zoomAt(640, 20, factor);
+          world.frame();
+        }
+      };
+      notches(1 / 1.1);
+      const pushed = world.conn.frame.pitchDeg;
+      assert.ok(pushed > asked + 5 && pushed < 10, `the premise: the ledge pushed it to ${pushed}`);
+      notches(1.1);
+      const back = world.conn.frame.pitchDeg;
+      assert.ok(Math.abs(back - asked) < 0.5, `${asked.toFixed(1)} asked, ${back.toFixed(1)} back`);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('comes to level by degrees when a turn or a notch meets a focus on its way down', async () => {
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    /** The most the tilt moves in one frame, degrees, over `ms`. */
+    const run = (ms: number): number => {
+      let most = 0;
+      for (let t = 0; t < ms; t += 16) {
+        const was = world.conn.frame.pitchDeg;
+        now += 16;
+        world.frame();
+        most = Math.max(most, Math.abs(world.conn.frame.pitchDeg - was));
+      }
+      return most;
+    };
+    const lookUp = () => {
+      world.conn.aimFrame(
+        { xM: 2000, yM: 2000, distanceM: 260, yawDeg: 90, pitchDeg: -45 },
+        world.conn.seabedDepthAt(2000, 2000) - 1600
+      );
+      run(100);
+    };
+    try {
+      world.conn.setReducedMotion(false);
+      // The right button is turning the view as `Home` brings the focus down.
+      lookUp();
+      world.conn.home();
+      run(48);
+      const was = world.conn.frame.pitchDeg;
+      world.conn.orbitBy(3, 0);
+      const turned = Math.abs(world.conn.frame.pitchDeg - was);
+      assert.ok(turned < 0.5, `3 px across tilted it ${turned.toFixed(1)} degrees`);
+      // An ease's own first frame takes 15% of what is left (rule 3): 8 of 55.
+      const levelling = run(1600);
+      assert.ok(levelling < 9, `${levelling.toFixed(1)} degrees in one frame`);
+      assert.ok(world.conn.frame.pitchDeg > 9.9, 'and it is level on the seabed');
+      // A press on the scope, and notches to the seabed inside its glide.
+      for (const waitMs of [48, 160, 320]) {
+        lookUp();
+        world.conn.glideTo(2600, 2300);
+        run(waitMs);
+        world.conn.stepFocusBy(-5000);
+        const most = run(1600);
+        assert.ok(most < 9, `${most.toFixed(1)} degrees in one frame, ${waitMs} ms into a glide`);
+        assert.ok(world.conn.frame.pitchDeg > 9.9, 'and it is level on the seabed');
+      }
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('stops looking up where the eye meets the ground, with its whole dolly', async () => {
     const world = await boot();
     try {

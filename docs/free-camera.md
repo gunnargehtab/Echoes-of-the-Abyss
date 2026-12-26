@@ -193,14 +193,16 @@ restores 55°, and a focus sunk back to the seabed levels the tilt off to 10° w
 
 **It stops where the eye meets the ground**: 25 m over the floor under it, at the whole
 dolly. The eye goes down as the view tilts up, so how far depends on the water under the
-focus and on how close the camera is. Over an 1,800 m floor a hull at 600 m can be looked up
-at by 25° from 600 m away, and by the band's whole 60° from the closest dolly, 250 m. One at
-its 30 m floor station has almost no water under it, and is seen from about level at best. A
-drag or a coast stops there, and the first pixel back turns the view. Let run on past it, the
-tilt slid the eye along the floor toward the focus, which from the opening frame ended in
-black rock. A pan, a dolly, a turn or a followed hull crossing a ridge can bring a low eye
-down to the ground as well. Then the tilt gives way upward by as much as it must, and comes
-back as the water under the eye does.
+focus and on how close the camera is. Over an 1,800 m floor a hull at 600 m can be looked
+up at by 25° from 600 m away, and by the band's whole 60° from the closest dolly, 250 m.
+Over level ground one at its 30 m floor station has almost no water under it, and is seen
+from about level at best; beside a ledge there is more to look up through. A drag or a
+coast stops there, and the first pixel back turns the view. Let run on past it, the tilt
+slid the eye along the floor toward the focus, which from the opening frame ended in black
+rock. A pan, a dolly or a followed hull crossing a ridge can bring a low eye down to the
+ground as well. Then the tilt gives way upward by as much as it must, and comes back as
+the water under the eye does. A turn can too, but there the tilt is in the hand, so it
+stays where the ground left it.
 
 Within 10° of level the range rings turn edge-on and unreadable. The study's section scope
 ([ui-ux.md](ui-ux.md) §9) carries range in that band, as a scale along its top edge: a tick
@@ -317,10 +319,11 @@ clicked and follows it. Recalling a control group twice glides to the group and 
 the centre of its hulls, where it used to cut. While following, the focus sits on the hull
 at its depth, drawn between Echo ticks as the hull itself is (`ownMotion.ts`).
 
-- **The plane follows in the study alone.** A click into open water lands on the click plane
-  ([ui-ux.md](ui-ux.md) §9). On every map but the study's it stays where the hand left it,
-  and so does the depth ribbon's tick, so a double-click never changes what the next click
-  orders ("No order changes with it", above). In the study it goes with the hull: an order
+- **The plane follows in the study alone.** A click into open water lands on the click
+  plane ([ui-ux.md](ui-ux.md) §9). On every map but the study's it stays where the hand
+  left it, at the depth the focus was raised to or on the ground, so a double-click never
+  changes what the next click orders ("No order changes with it", above), and the depth
+  ribbon's tick is never lifted to the hull. In the study it goes with the hull: an order
   lands at the hull's depth from the double-click on and through the glide to it (decision
   5), and following the lead selected hull puts the click plane on the command plane the
   section scope draws ([free-water-slice.md](free-water-slice.md) §9).

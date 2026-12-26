@@ -601,7 +601,7 @@ The vertical axis needs permanent, glanceable representation ([systems-depth.md]
 - **Descent and ascent** — descending shows the SIG cost as a live spike on the meter; ascending shows a time-to-surface estimate, because the ascent is the part players underestimate.
 - **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card's state line (§12.5) — `SOUR — 12 s of grace` counting down, its word in amber, then `SOUR — bleeding · dive below 150 m` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
 - **Floor-following reads as a mode, not a depth** — a hull following the floor (§9: any move onto the ground) shows `FOLLOWING FLOOR` on its card and keeps its ribbon marker, because the marker reports where the hull *is* while the mode explains why that keeps changing. Disengaging at the PR edge (§2's rule) flips the card to the PR badge's warning register, so a hull that stopped following says why it stopped.
-- **The next order's depth is on the ribbon before it is given** — a tick at the depth a click into open water would order: the camera's focus depth, once the hand has raised it (§9). Following a hull does not move it. With the focus left on the seabed it marks the seabed under the screen's centre, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
+- **The next order's depth is on the ribbon before it is given** — a tick at the depth a click into open water would order: the camera's focus depth, once the hand has raised it (§9). Following a hull never lifts it to the hull. With the focus left on the seabed it marks the seabed under the screen's centre, wherever that goes, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
 
 Implemented in the client scaffold: the ribbon runs down the left edge with a marker per
 selected hull, a ghost marker at its ordered depth and that depth beside it, `→ 1,200 m`
@@ -761,6 +761,12 @@ right drag. One click is armed at a time, the last one armed: a build key or but
 attack-move, and `W` drops a pending build (#1335). The order goes to where the press was, with
 the press's modifiers. What the click asked for is drawn where it asked (§12): the ring that
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
+
+The browser's own menu is held back for a right press that began on the water, wherever it
+ends, and for no other (#2370). A right drag turns the camera and can end over a panel, where
+Windows asks for that menu as the button comes up. Held back over the whole screen, it took
+with it copying a room code, an order or a log entry (§10) by the mouse; not held at all, it
+would open over the match.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first

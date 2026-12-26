@@ -151,6 +151,12 @@ export class StubElement {
     if (bucket.length === 0) this.listeners.delete(type);
   }
 
+  /** As the DOM's: this element, or one under it. */
+  contains(node: unknown): boolean {
+    for (let at = node; at instanceof StubElement; at = at.parentNode) if (at === this) return true;
+    return false;
+  }
+
   /** How many handlers are attached in total — the teardown assertion. */
   listenerCount(): number {
     let total = 0;

@@ -955,24 +955,33 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
-  it('holds back the browser’s menu wherever a right drag ends, but over a text field', async () => {
-    // A right drag turns the camera in every match (#2370). Windows asks for the
-    // menu as the button comes up, and that can be over the orders or a log.
+  it('holds back the browser’s menu for a press on the water, wherever it ends, and for no other', async () => {
+    // A right drag turns the camera in every match (#2370), and Windows asks for
+    // the menu as the button comes up, which can be over the orders or a log. A
+    // right click that began there is a player copying a line of it (§9).
     const world = await mount();
     try {
       const root = world.tree.root.find((node) =>
         /^game-root( |$)/.test(String(node.props.className))
       );
-      const ask = (field: boolean): boolean => {
-        let held = false;
-        root.props.onContextMenu({
-          target: { closest: (what: string) => (field && what.includes('input') ? {} : null) },
-          preventDefault: () => (held = true),
-        });
-        return held;
+      const water = world.hosts.get('game-host');
+      assert.notEqual(water, undefined, 'the premise: the water’s own element');
+      const panel = {};
+      const press = (target: unknown, button = 2) =>
+        root.props.onMouseDownCapture({ target, button });
+      const held = (): boolean => {
+        let prevented = false;
+        root.props.onContextMenu({ preventDefault: () => (prevented = true) });
+        return prevented;
       };
-      assert.equal(ask(false), true, 'over a panel');
-      assert.equal(ask(true), false, 'a name being typed keeps its own menu');
+      press(water);
+      assert.equal(held(), true, 'a drag off the water, over a panel');
+      assert.equal(held(), false, 'and the menu key after it, which no press began');
+      press(panel);
+      assert.equal(held(), false, 'a right click on a log entry');
+      press(water);
+      press(panel, 0);
+      assert.equal(held(), false, 'a left press on a panel since');
     } finally {
       await world.unmount();
     }

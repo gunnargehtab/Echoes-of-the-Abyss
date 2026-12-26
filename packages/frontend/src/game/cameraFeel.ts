@@ -360,7 +360,7 @@ export class OrbitFeel {
       drawn.yaw = Math.abs(turn) < ARRIVED_RAD ? goal.yaw : drawn.yaw + turn * k;
     }
     drawn.pitch = glides('pitch')
-      ? from!.pitch + (goal.pitch - from!.pitch) * s
+      ? this.along('pitch', from!, s, k)
       : approach(drawn.pitch, goal.pitch, k, ARRIVED_RAD);
     drawn.distance = glides('distance')
       ? this.along('distance', from!, s, k)
@@ -384,7 +384,12 @@ export class OrbitFeel {
    * A gliding number's place this frame: its path to the end it had, and a
    * step's change easing on top when a step came mid-glide (`beforeStep`).
    */
-  private along(part: 'x' | 'z' | 'distance', from: OrbitPose, s: number, k: number): number {
+  private along(
+    part: 'x' | 'z' | 'distance' | 'pitch',
+    from: OrbitPose,
+    s: number,
+    k: number
+  ): number {
     const goal = this.goal[part];
     const end = this.glideEnds.has(part) ? (this.glideEnds.get(part) as number) : goal;
     return from[part] + (end - from[part]) * s + this.offsetToward(part, goal - end, k);
@@ -394,7 +399,7 @@ export class OrbitFeel {
   private offsetToward(part: OrbitPart, change: number, k: number): number {
     const now = this.stepOffsets.get(part);
     if (now === undefined) return 0;
-    const next = approach(now, change, k, ARRIVED_M);
+    const next = approach(now, change, k, part === 'pitch' ? ARRIVED_RAD : ARRIVED_M);
     this.stepOffsets.set(part, next);
     return next;
   }

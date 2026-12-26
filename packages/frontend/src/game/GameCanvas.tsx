@@ -210,6 +210,8 @@ export function GameCanvas({
   harness,
 }: GameCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  /** Whether the last press was the right button on the water: it turns the camera. */
+  const turning = useRef(false);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
   /**
    * The room refused or did not answer before this session was ever in it
@@ -1144,10 +1146,17 @@ export function GameCanvas({
       }
       style={cssVariables(uiScale, palette, commandsX)}
       // A right drag turns the camera in every match (#2370), and it may end over a
-      // panel, where Windows asks for the browser's menu as the button comes up. A
-      // text field keeps its own.
+      // panel, where Windows asks for the browser's menu as the button comes up. So
+      // the menu is held for a press that began on the water and for no other: a
+      // room code or a log entry is still copied by a right click (§9). The mouse
+      // event and not the pointer's, which a chord's second button does not send.
+      onMouseDownCapture={(event) => {
+        turning.current =
+          event.button === 2 && (hostRef.current?.contains(event.target as Node) ?? false);
+      }}
       onContextMenu={(event) => {
-        if ((event.target as Element).closest('input, textarea') === null) event.preventDefault();
+        if (turning.current) event.preventDefault();
+        turning.current = false;
       }}
     >
       {/* Everything the esc menu floats over, gathered so one `inert` can
