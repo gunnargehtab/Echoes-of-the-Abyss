@@ -1016,8 +1016,8 @@ Before #1752 the study opened at Home pitch, 55 degrees down from 2,600 m (`HOME
 over the fleet's centroid on the west rim: the opening row's before frame below. Entry
 now opens the ordinary orbit, not flight. Its focus sits at the hulls' 300 m depth on the
 line from their centroid toward mark A, far enough ahead that the hulls fall in the lower
-third, since the orbit aims at its focus. It is pitched 15 degrees, inside the 10–88 degree
-band, and heads about 34 degrees east of north, toward A, which is `yawDeg` −34 in the
+third, since the orbit aims at its focus. It is pitched 15 degrees, above the 10 degrees where
+the ground stops reading, and heads about 34 degrees east of north, toward A, which is `yawDeg` −34 in the
 code. The focus offset and the dolly are TUNABLEs chosen against the opening row
 (`FREE_WATER_OPENING` in `packages/shared/src/constants.ts`): the focus 300 m ahead of the
 centroid, and a dolly of 1,200 m. The eye is then 1,110 m above the Lid, as the Home frame's
@@ -1226,13 +1226,13 @@ plane and no line under or over a hull.
   −60–88, and since [#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370)
   in every match. The commander can look up at the water over the fleet while staying in the
   orbit around its focus, with Home and the focus plane's orders unchanged, without entering
-  flight. The eye's 25 m clamp raises the eye rather than shortening the dolly, so the full
-  band is reachable only at close dollies where the floor lies about 1,000 m or more below
-  the focus: for a 300 m focus, over the bowl, the pocket and the exit pool. Over the
-  garden's 400 m floor a 300 m focus allows only a few degrees of look-up. Within 10 degrees
-  of level range rings turn edge-on and unreadable, so here the section scope carries range
-  in that band, as a scale along its top edge. Home still restores 55 degrees, and #1753
-  proves the band at a bowl pose.
+  flight. The tilt stops where the eye comes down to its 25 m over the ground, at the whole
+  dolly, so the full band is reachable only at close dollies where the floor lies about
+  1,000 m or more below the focus: for a 300 m focus, over the bowl, the pocket and the exit
+  pool. Over the garden's 400 m floor a 300 m focus allows only a few degrees of look-up.
+  Within 10 degrees of level range rings turn edge-on and unreadable, so here the section
+  scope carries range in that band, as a scale along its top edge. Home still restores 55
+  degrees, and #1753 proves the band at a bowl pose.
 
 No new order, wire field or simulation change. Everything drawn comes from own state,
 public terrain or a contact the client received.

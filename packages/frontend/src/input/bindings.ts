@@ -344,7 +344,7 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
   {
     label: 'Orbit the camera',
     keys: 'Right drag',
-    why: 'Past a 6 px slop, and no order is given; a right click still orders. Or Shift + middle drag',
+    why: 'Across turns, up and down tilts, and no order is given. A right click still orders. Or Shift + middle drag',
   },
   {
     label: 'Follow a hull',

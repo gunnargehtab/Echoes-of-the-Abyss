@@ -510,6 +510,21 @@ describe('the pilot view at its border', () => {
     assert.equal(placed.refusesPick(out.x, out.y), true, 'the exterior takes no orders');
     assert.equal(placed.refusesPick(inn.x, inn.y), false, 'the mission does');
 
+    // At every tilt: under level the test for empty water used to answer first,
+    // and a click on ground past the edge ordered onto mission ground behind it.
+    for (const pitchDeg of [8, 4, 0]) {
+      placed.aimFrame(
+        { xM: 2_500, yM: 3_800, distanceM: 400, yawDeg: 180, pitchDeg },
+        placed.seabedDepthAt(2_500, 3_800) - 300
+      );
+      pumpAnimationFrames();
+      assert.equal(placed.looksPastGround, true);
+      // On the surround's own trench floor, past the focus plane from the eye.
+      const past = placed.projectPoint(2_500, 4_450, 2_400);
+      assert.ok(past.visible, `the premise: ground past the edge is in view at ${pitchDeg}`);
+      assert.equal(placed.refusesPick(past.x, past.y), true, `it takes an order at ${pitchDeg}`);
+    }
+
     const alone = mountView(false).view;
     alone.home();
     alone.focusWorld(2_500, 3_000, 4_000);

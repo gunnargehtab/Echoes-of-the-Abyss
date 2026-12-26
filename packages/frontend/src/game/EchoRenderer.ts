@@ -3617,12 +3617,14 @@ export class EchoRenderer {
   }
 
   /**
-   * The water under a pointer, or null before the conn view exists — or when
+   * The ground under a pointer, or null before the conn view exists — or when
    * the pointer is past a placed mission's edge, where the exterior takes no
-   * orders (docs/world-map.md §7.4 rule 3, #1461).
+   * orders (docs/world-map.md §7.4 rule 3, #1461), or on no ground at all in a
+   * view that looks past it: a place is ground, so the focus plane is no answer
+   * for a rally or a site (docs/free-camera.md §4).
    */
   private screenToWorld(clientX: number, clientY: number): { x: number; y: number } | null {
-    if (this.conn?.refusesPick(clientX, clientY) === true) return null;
+    if (this.conn?.refusesPick(clientX, clientY, true) === true) return null;
     return this.conn?.resolveGround(clientX, clientY) ?? null;
   }
 
@@ -4295,7 +4297,7 @@ export class EchoRenderer {
         return;
       }
 
-      // A pan or an orbit let go while moving carries on in the study (rule
+      // A pan or an orbit let go while moving carries on (rule
       // 2); held still first, it stops where it is.
       if (orbiting || panning) {
         const speed = dragSpeed.release(eventMs(e));
@@ -4328,7 +4330,7 @@ export class EchoRenderer {
       // macOS turns Shift + wheel into a sideways scroll, so there the notch
       // arrives on `deltaX` with `deltaY` at 0 — which read as down, and sank
       // the focus whichever way the wheel turned (#1338).
-      // A notch is a step, which the study's camera eases toward (rule 3).
+      // A notch is a step, which the camera eases toward (rule 3).
       if (e.shiftKey) {
         const notch = e.deltaY !== 0 ? e.deltaY : e.deltaX;
         if (notch !== 0) this.conn?.stepFocusBy(notch < 0 ? FOCUS_STEP_M : -FOCUS_STEP_M);
@@ -8650,26 +8652,27 @@ export class EchoRenderer {
   }
 
   /**
-   * Where the player is listening from: the water under the screen centre,
-   * asked of the conn camera. Before the conn exists there is no rendered
-   * position to match, and the map origin is as honest as any.
+   * Where the player is listening from: over the camera's focus
+   * (docs/audio-direction.md), which is what the screen's centre is on at every
+   * tilt. Asked of the ground under the centre, the ear went to the map's edge
+   * once a view looked up past it (#2370). Before the conn exists there is no
+   * rendered position to match, and the map origin is as honest as any.
    *
    * Shared by the contact picture and the tuned bed so the two cannot disagree
    * about where the ear is — a bed centred somewhere the contacts are not
    * would put the water and the things in it in different rooms.
    */
   private earPosition(): { x: number; y: number } {
-    if (this.conn?.flying) return this.conn.eyePosition;
-    const rect = this.app.canvas.getBoundingClientRect();
-    // The ground itself rather than `screenToWorld`: the ear is not an order,
-    // so a centre ray that meets a placed mission's exterior first still puts
-    // it on the ground the player is looking at, clamped onto the map (#1461).
-    return (
-      this.conn?.resolveGround(rect.left + rect.width / 2, rect.top + rect.height / 2) ?? {
-        x: 0,
-        y: 0,
-      }
-    );
+    if (this.conn === null) return { x: 0, y: 0 };
+    if (this.conn.flying) return this.conn.eyePosition;
+    const { xM, yM } = this.conn.frame;
+    const terrain = this.terrain;
+    if (terrain === null) return { x: xM, y: yM };
+    // Onto the map, since a placed mission's focus may stand past its edge (#1461).
+    return {
+      x: Math.min(terrain.cols * terrain.cellM, Math.max(0, xM)),
+      y: Math.min(terrain.rows * terrain.cellM, Math.max(0, yM)),
+    };
   }
 
   /**
@@ -9090,7 +9093,7 @@ export class EchoRenderer {
     return 'contact';
   }
 
-  /** Move the camera to a logged position: a glide in the study (docs/free-camera.md §4). */
+  /** Move the camera to a logged position: a glide (docs/free-camera.md §4). */
   focusOn(x: number, y: number): void {
     this.conn?.glideTo(x, y);
   }
@@ -9128,7 +9131,7 @@ export class EchoRenderer {
     }
     if (vx === 0 && vy === 0) return;
     // `panBy` moves the ground with the pointer; looking right means the
-    // ground goes left. A step, so the study's camera gathers speed and
+    // ground goes left. A step, so the camera gathers speed and
     // settles rather than starting and stopping dead (docs/free-camera.md §4,
     // rule 3).
     this.conn.panStep(-vx * EDGE_SCROLL_PX_PER_S * dt, -vy * EDGE_SCROLL_PX_PER_S * dt);
@@ -13400,14 +13403,20 @@ export class EchoRenderer {
         .lineTo(x1 * k, y1 * k)
         .stroke({ width: 2, color: UI.text, alpha: 0.85 });
     }
-    if (this.conn?.flying) {
+    // Where the eye is and which way it faces, while no footprint can say it: in
+    // flight, and from an orbit that looks up past the ground.
+    const noFootprint = box !== null && box.outline.length === 0;
+    if (this.conn !== null && (this.conn.flying || noFootprint)) {
       const eye = this.conn.eyePosition;
-      const attitude = this.conn.flightReading();
-      const x = eye.x * k;
-      const y = eye.y * k;
+      const bearingDeg = this.conn.flying
+        ? this.conn.flightReading().bearingDeg
+        : -this.conn.frame.yawDeg;
+      // An orbit's eye may stand past the map's edge, and its mark stays on the scope.
+      const x = this.conn.flying ? eye.x * k : Math.min(size, Math.max(0, eye.x * k));
+      const y = this.conn.flying ? eye.y * k : Math.min(size, Math.max(0, eye.y * k));
       og.circle(x, y, 3).stroke({ width: 1, color: UI.text });
-      if (attitude.bearingDeg !== null) {
-        const bearing = (attitude.bearingDeg * Math.PI) / 180;
+      if (bearingDeg !== null) {
+        const bearing = (bearingDeg * Math.PI) / 180;
         og.moveTo(x, y)
           .lineTo(x + Math.sin(bearing) * 12, y - Math.cos(bearing) * 12)
           .stroke({ width: 2, color: UI.text });

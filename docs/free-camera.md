@@ -7,14 +7,14 @@ This document turns September 2026 owner feedback into a plan. The feedback, in 
 > Think about a free, vast 3D game underwater world. Ships can freely move everywhere — the
 > player's camera as well.
 
-The bounded orbit described in §4 remains the default: free yaw, −60°–88° pitch and a focus that
-leaves the seabed. It is not six-degree flight and has no roll. The opt-in target is
-[free-water-slice.md](free-water-slice.md), the #1694 contract: opt-in flight, independent
-destination depth and a crater/kelp-jungle study. Flight is implemented in #1706;
-the destination preview and integrated world remain separate increments. The orbit eases,
-coasts, glides and follows a hull (§4, "The camera's feel").
-This document keeps the argument that retired the old yaw lock and the default rig it
-produced; neither that history nor continuous hull depth proves volumetric pathfinding.
+The bounded orbit described in §4 remains the default: free yaw, 10°–88° pitch (down to −60°
+with the focus off the seabed) and a focus that leaves the seabed. It is not six-degree flight
+and has no roll. The opt-in target is [free-water-slice.md](free-water-slice.md), the #1694
+contract: opt-in flight, independent destination depth and a crater/kelp-jungle study. Flight
+is implemented in #1706; the destination preview and integrated world remain separate
+increments. The orbit eases, coasts, glides and follows a hull (§4, "The camera's feel"). This
+document keeps the argument that retired the old yaw lock and the default rig it produced;
+neither that history nor continuous hull depth proves volumetric pathfinding.
 
 The lineage is [three-layer-ocean.md](three-layer-ocean.md), which did the same job for the
 same reason: playtest feedback said the screen was lying about the ocean, canon agreed, and
@@ -73,14 +73,15 @@ opinion about where anything is" is not what this revision touches.
 | --- | --- | --- |
 | **Focus** | A point on the seabed | A point **anywhere in the water column**: plan position plus a focus depth |
 | **Yaw** | Locked to north | **Free**, 360°, continuous |
-| **Pitch** | Pinned at 55° | **Free within −60°–88°** since [#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370), 10°–88° before; 55° stays the default and the home |
+| **Pitch** | Pinned at 55° | **Free within 10°–88°**, and down to **−60°** from a focus off the seabed since [#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370); 55° stays the default and the home |
 | **Dolly** | 250 m … 2.2 × map diagonal | Unchanged |
 
-The band stopped at **10°** until #2370, where the ground plane stops being a ground plane
-and a range ring is most nearly edge-on: where the rings stop being readable rather than
-where they stop being correct. It now runs on below level ("Looking up", below), because the
-water over a fleet is as much of this ocean as the ground under it, and range has a second
-reading at every pitch: the sonar scope draws both of the ping's radii in plan.
+The band stops at **10°** while the focus is on the seabed, where the ground plane stops
+being a ground plane and a range ring is most nearly edge-on: where the rings stop being
+readable rather than where they stop being correct. A focus raised by hand, or on a followed
+hull, may tilt on below level ("Looking up", below), because the water over a fleet is as
+much of this ocean as the ground under it. No ring reads range there; the sonar scope still
+says where everything is in plan.
 Above **88°** the view is plan view for every practical purpose, and the camera's up vector
 degenerates at exactly 90°, taking the yaw with it: the two metres short of the top are worth
 more than the gimbal lock.
@@ -182,18 +183,23 @@ for earned bearings, never for a directionless contact.
 
 ### Looking up
 
-The orbit's pitch band runs to **−60°**, so the commander can look up at the water over the
-fleet while staying in the orbit around its focus, without entering flight. It was the
-free-water study's alone ([free-water-slice.md](free-water-slice.md) §9, "Vertical command")
-until #2370 gave it to every match. `Home` still restores 55°, the focus plane and
-its orders are unchanged, and the one hard clamp holds: the eye stays its 25 m above the
-local floor by being raised, never by shortening the dolly, so the band below level is only
-reachable whole where the floor lies well below the focus. For a 300 m focus that is over
-the crater's bowl, pocket and exit pool; over the garden's 400 m floor a 300 m focus allows
-a few degrees of look-up. On a shipped map the focus opens on the seabed, where the clamp
-holds the eye near level, so looking up is what a raised focus or a followed hull buys.
-Within 10° of level the range rings turn edge-on and unreadable. The sonar scope carries
-range there on every map, and the study's section scope
+From a focus off the seabed the orbit's pitch band runs to **−60°**, so the commander can
+look up at the water over the fleet while staying in the orbit around its focus, without
+entering flight. It was the free-water study's alone
+([free-water-slice.md](free-water-slice.md) §9, "Vertical command") until #2370 gave it to
+every match. A match opens with its focus on the seabed, where the band stops at 10° as it
+always has, so looking up is what a raised focus or a followed hull buys. `Home` still
+restores 55°, and a focus sunk back to the seabed levels the tilt off to 10° with it.
+
+**It stops where the eye meets the ground**: 25 m over the floor under it, at the whole
+dolly. The eye goes down as the view tilts up, so how far depends on the water under the
+focus and on how close the camera is. Over an 1,800 m floor a hull at 600 m can be looked up
+at by 25° from 600 m away, and by the band's whole 60° from the closest dolly, 250 m. A drag
+or a coast stops there, and the first pixel back turns the view. Let run on past it, the
+tilt slid the eye along the floor toward the focus, which from the opening frame ended in
+black rock.
+
+Within 10° of level the range rings turn edge-on and unreadable. The study's section scope
 ([ui-ux.md](ui-ux.md) §9) carries range in that band, as a scale along its top edge: a tick
 every 500 m from the focus along the heading, and each of the ping's two radii its span
 reaches, in that ring's ink. The span is the plan scope's, the map's longer side centred on
@@ -204,8 +210,12 @@ the 2,400 m one. The band is `PITCH_MIN_DEG` and `PITCH_MAX_DEG` in `Perspective
 ground is clamped onto the map, so near level it answers with a point at the map's edge. Under
 10° that is most of the frame, and a right click there would send a fleet across the map. So
 under 10° a click has to meet the ground or the focus plane, which reads the same from below
-as from above; anything else is refused as NAV's sky pick is, *NO WATER TARGET*, and a wheel
-notch there holds the focus. From 10° up every click answers as it always has.
+as from above; a rally or a building is a place, so for those it has to meet the ground.
+Anything else is refused as NAV's sky pick is, *NO WATER TARGET*, and a wheel notch there
+holds the focus. Ground past a placed mission's edge is refused at every tilt
+([world-map.md](world-map.md) §7.4). From 10° up every click answers as it always has. Where
+no ground is in view the scope draws the eye and its heading in place of the camera box, as
+it does in flight.
 
 ### The camera's feel (#1775, #2370)
 
@@ -238,15 +248,22 @@ hull's band and holds the hull there while the player turns about it.
 | 2. Follow | Double-click a hull: it selects the class as before, then glides to that hull and follows it | Middle-click a hull, which needs a middle button |
 | 3. Orbit | A right drag past the click slop orbits; a right click still orders | `Shift` + middle drag alone; middle drag orbiting with `Shift` + middle drag panning |
 | 4. Flight | F8 and FLIGHT retire. NAV is the way into flight, and takes the keys but not the mouse: the keys fly, and clicks on the world still select and order through the rolled view | NAV refusing world clicks, which would end ordering through a rolled view (#1706); keeping FLIGHT |
-| 5. Order depth | Orders read where the focus depth is going: the click plane, the depth ribbon's focus tick and the command plane take the depth the hand set, or the followed hull's, while the picture eases or glides after it | Orders at the drawn depth, which land up to 127 m short in an ease's first frame; no easing on depth, which brings back the 150 m jump |
+| 5. Order depth | Orders read where the focus depth is going: the click plane, the depth ribbon's focus tick and the command plane take the depth the hand set, or in the study the followed hull's, while the picture eases or glides after it | Orders at the drawn depth, which land up to 127 m short in an ease's first frame; no easing on depth, which brings back the 150 m jump |
 
 **Every match has it since [#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370).**
 It was the free-water study's alone, and promoting it was left a separate decision, which the
 owner took on 25 December 2026 by asking for every finding of the map review to be worked,
 this one among them. Decisions 1, 2, 3 and 5 go with it. Decision 4 does not: flight and NAV
 stay behind the study's two flags (`?study=free-water` and `?freeWaterControls=1`). The camera
-no hand is on, the campaign board's and its flights', keeps the instant one. No rule moves with
-it: an order, a wire message and the simulation are what they were.
+no hand is on, the campaign board's and its flights', keeps the instant one.
+
+**No order changes with it.** On every map but the study's a follow moves the picture and not
+the plane a click lands on, which stays where the hand last left it: on the seabed, until the
+hand raises it. Carried over whole, decision 5 raised the plane to a followed hull and left it
+there, so after a double-click a right click on the ground, which had meant *follow the
+floor*, ordered a hold at that hull's depth until `Home`. The study keeps its own answer. What
+does change is a right press that slips more than 6 px: it was an order before, and it turns
+the camera now (decision 3).
 
 **Motion.** Six rules, in the order a gesture meets them:
 

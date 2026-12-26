@@ -532,13 +532,12 @@ describe('the instruments on the study', () => {
     for (const study of [true, false]) {
       const world = await boot({ study });
       try {
-        world.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: 55 });
+        const frame = { xM: 2000, yM: 2000, distanceM: 260, yawDeg: 0 };
+        world.conn.aimFrame({ ...frame, pitchDeg: 55 }, 300);
         world.conn.orbitBy(0, -100000);
         world.frame();
         assert.ok(Math.abs(world.conn.frame.pitchDeg + 60) < 1e-9, `${world.conn.frame.pitchDeg}`);
-        // The eye stays its clearance above the floor rather than the dolly
-        // shortening, so below level the eye is above the focus's own depth
-        // only by what the floor under it allows.
+        // The eye stays its clearance above the floor.
         const eye = world.conn.eyePosition;
         const floor = world.conn.seabedDepthAt(eye.x, eye.y);
         assert.ok(eye.depthM <= floor, `the eye is in the water: ${eye.depthM} over ${floor}`);
@@ -557,8 +556,10 @@ describe('the instruments on the study', () => {
           clock.mock.restore();
         }
         assert.equal(world.conn.frame.pitchDeg, 55);
-        world.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: -30 });
+        world.conn.aimFrame({ ...frame, pitchDeg: -30 }, 300);
         assert.ok(Math.abs(world.conn.frame.pitchDeg + 30) < 1e-9);
+        world.conn.setFrame({ ...frame, pitchDeg: -30 });
+        assert.equal(world.conn.frame.pitchDeg, 10, 'on the seabed there is no looking up');
       } finally {
         world.teardown();
       }

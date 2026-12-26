@@ -653,7 +653,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Left + right drag | Move the camera: across pans sideways, up and down raises and sinks the focus through the water column, the water moving with the hand. Either button may land first, and once both are down neither click fires ([free-camera.md](free-camera.md) §4) |
 | Arrows, screen edge | Pan. Edge scrolling is a setting (§14), because a trackpad makes the edge a place the pointer lands by accident |
 | Wheel | Zoom about the cursor |
-| `Shift` + middle drag | Orbit the camera — horizontal yaws, vertical pitches, within −60°–88° ([free-camera.md](free-camera.md) §4) |
+| `Shift` + middle drag | Orbit the camera — horizontal yaws, vertical pitches, within 10°–88°, and on up to −60° from a focus off the seabed ([free-camera.md](free-camera.md) §4) |
 | `Shift` + wheel | Raise / sink the camera's focus through the water column, 150 m a notch: the one-button route beside the left + right drag. **This gesture zoomed before the camera was freed**, and the reassignment is written down here because a mouse interaction that silently changes meaning is the one thing §9 will not do |
 | `Home` | Home the camera — north, 55°, focus back on the seabed. The frame every match opens on, one press away from anywhere |
 | `Space` | Toggle Silent Running for the selection |
@@ -735,10 +735,12 @@ it — there is no plane: a click is on the ground under the cursor, wherever th
 so every move from the home frame onto the seabed follows the floor, and one on a closed roof
 holds under it. A raised focus that a pan pushes onto shallower ground stays raised at that
 depth and keeps its plane, as terrain raises a hull without making it follow the floor.
-Cruising at a depth starts with raising the focus — the
-left + right drag, or `Shift` + wheel — until §8's focus tick sits where the hull should go.
-Attack-move lands the same way, and a queued leg keeps the depth it was given. A rally point
-stays a place on the map: the ground under the cursor, whatever the focus.
+Following a hull moves the picture and not the plane, so a click means what it meant before
+the double-click ([free-camera.md](free-camera.md) §4). Cruising at a depth starts with
+raising the focus — the left + right drag, or `Shift` + wheel — until §8's focus tick sits
+where the hull should go. Attack-move lands the same way, and a queued leg keeps the depth it
+was given. A rally point stays a place on the map: the ground under the cursor, whatever the
+focus.
 
 A structure's footprint holds every hull out at every depth: the simulation gives it no height
 to pass over or under, whatever height the art draws it at (#1214). So the water above a

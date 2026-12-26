@@ -224,6 +224,39 @@ describe('the camera box on the scope', () => {
     }
   });
 
+  it('marks the eye and its heading where no ground is in view', async () => {
+    // Looking up from a followed hull there is no footprint, and the box is the
+    // compass (docs/ui-ux.md §5), so the scope draws flight's mark instead. This
+    // eye stands in the trench, under the level of the ground at the focus.
+    const { chart, conn, frame, teardown } = await boot();
+    try {
+      conn.aimFrame({ xM: 2000, yM: 2000, distanceM: 400, yawDeg: 40, pitchDeg: -50 }, 900);
+      frame();
+      const { outline, far, size } = boxStrokes(chart);
+      assert.deepEqual([outline, far], [[], []], 'the premise: no box');
+      const marks: Array<{ action: string; data: unknown[] }> = [];
+      const g = (chart as unknown as { minimapOverlayG: Graphics }).minimapOverlayG;
+      for (const instruction of g.context.instructions) {
+        const data = instruction.data as { style?: { color?: number }; path?: GraphicsPath };
+        if (instruction.action !== 'stroke' || data.style?.color !== UI.text) continue;
+        marks.push(...(data.path!.instructions as typeof marks));
+      }
+      const k = size / 4000;
+      const eye = conn.eyePosition;
+      const ring = marks.find((step) => step.action === 'circle' && step.data[2] === 3);
+      assert.ok(ring !== undefined, 'no mark');
+      assert.deepEqual(ring.data.slice(0, 2), [eye.x * k, eye.y * k]);
+      const line = marks.filter((step) => step.action === 'lineTo').at(-1)!.data as number[];
+      // The eye is behind the focus, so its heading points at the focus, to
+      // within the camera's sway.
+      const toFocus = Math.atan2(2000 - eye.x, eye.y - 2000);
+      const drawn = Math.atan2(line[0]! - eye.x * k, eye.y * k - line[1]!);
+      assert.ok(Math.abs(toFocus - drawn) < 0.01, `${drawn} against ${toFocus}`);
+    } finally {
+      teardown();
+    }
+  });
+
   it('draws the true far edge where it is on the map', async () => {
     const { chart, conn, frame, teardown } = await boot();
     try {

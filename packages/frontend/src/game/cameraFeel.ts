@@ -140,7 +140,7 @@ export class DragSpeed {
 }
 
 /**
- * Where the study's orbit is going, and how it gets there.
+ * Where the orbit is going, and how it gets there.
  *
  * The drawn pose lives on `PerspectiveView`, which every reader of the camera
  * already reads; this holds the goal beside it, a glide in progress and the

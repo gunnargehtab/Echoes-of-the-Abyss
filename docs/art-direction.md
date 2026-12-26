@@ -4618,8 +4618,9 @@ serves both canvases — the GL world and the Pixi mark layer project through it
 **55° below horizontal, yaw to north, focus on the seabed is the *home* frame**, not the
 only one: it is what every match opens on, what the Phase-1 screenshot comparison settled
 against 45° and 62°, and what the `Home` key restores in a single press. Yaw is free and
-continuous; pitch is free within **−60°–88°** ([free-camera.md](free-camera.md) §4, "Looking up"); the focus clamps to the water column and the
-eye clamps to **25 m of water** (TUNABLE) above the local floor, because a camera under
+continuous; pitch is free within **10°–88°**, and down to **−60°** from a focus off the seabed
+([free-camera.md](free-camera.md) §4, "Looking up"); the focus clamps to the water column and
+the eye clamps to **25 m of water** (TUNABLE) above the local floor, because a camera under
 the seabed renders the inside of the terrain shell. Nothing else is clamped — the player
 looking at a thing is not the player committing a hull to it, so none of the column's
 costs are the camera's to pay.
