@@ -369,13 +369,13 @@ chitin-and-algae composite hull with growth rings and living bioluminescent
 veins; nothing is painted. Bodies grow in dark bands, each climbing to a pale
 lip; a growth ring is a thin line of bone, and a broad one a dark segment; a
 fin that lies flat is a veined leaf with a pale rim, and a blade on edge is
-all rim; matte all over, so nothing on it mirrors a light. Palette: algae teal
-#1FA67A, bioluminescent green #8FE36B, spore pale #E8F0A3, deep chlorophyll
-#0B241E. In plan, one smooth body, or buds with open stem between them, never
-a row of segments; a few large fins or leaves trailing aft with open water
-between them and the body; no bristled edge; symmetric as a fish is, paired
-fins at one station with one of the pair the larger, and a stem's leaves
-alternating a side at a time.
+all rim; matte all over, lamp glass too, so nothing on it mirrors a light.
+Palette: algae teal #1FA67A, bioluminescent green #8FE36B, spore pale
+#E8F0A3, deep chlorophyll #0B241E. In plan, one smooth body, or buds with
+open stem between them, never a row of segments; a few large fins or leaves
+trailing aft with open water between them and the body; no bristled edge;
+symmetric as a fish is, paired fins at one station with one of the pair the
+larger, and a stem's leaves alternating a side at a time.
 ```
 
 ```text
@@ -395,9 +395,9 @@ across the keel and standing at least 4 m clear; photophores unpaired.
 FACTION — Hadron Knights: exact bilateral symmetry (the only faction whose
 symmetry nothing breaks); blade-like, crystalline silhouettes — instruments
 and blades. Pale alloy with violet resonance crystal, cut in flat facets:
-matte all over, with a thin pale line ground along each edge. Heat-shimmer
-around active crystal. Palette: resonance violet
-#8B5CF6, alloy white #E6E9F2, shadow indigo #3B2E5A, crystal glow #C9A6FF.
+matte all over, lamp glass too, with a thin pale line ground along each edge.
+Heat-shimmer around active crystal. Palette: resonance violet #8B5CF6, alloy
+white #E6E9F2, shadow indigo #3B2E5A, crystal glow #C9A6FF.
 In plan, mirrored about the keel and drawn in straight edges; pale alloy is
 the body and the crystal its accent; every hull carries an instrument (a
 fork, a horn, a ring or a bar) beside its blade.
@@ -622,7 +622,7 @@ Its three numbers are SPEC, held to `claddingInk.ts` as the fade's are.
 [issue-2255](screenshots/issue-2255/step-1/README.md#on-the-gtx-1070)). It is the first of two
 steps to [the target](screenshots/issue-2255/README.md) the owner picked that day: this finish
 on all twenty hulls, and then eleven of them re-cut. Its numbers are SPEC, and
-`packages/frontend/test/claddingInk.test.ts` holds both tables here to the models and to
+`packages/frontend/test/claddingInk.test.ts` holds the three tables here to the models and to
 `claddingInk.ts`. Two limits stay TUNABLE, since no accepted frame shows them.*
 
 The navy's alloy was a near mirror, and the water gives a mirror nothing to show. A plate
@@ -645,6 +645,24 @@ their own:
 | `satin_seam` | 0, 0.8 | `crystal_seam_unlit` 0, 0.4 |
 | `satin_steel` | 0.4, 0.75 | `dark_steel` 0.4, 0.4 |
 
+The lamps' glass is as dull, on a hull and on a yard:
+
+| A lamp's glass | Base colour | Metalness, roughness | What wears it |
+| --- | --- | --- | --- |
+| `crystal_seam` | `#1A1030` | 0, 0.9 | The navy's own light, on nineteen hulls, the Bio-reactor, the Slipway and the Vent Tap |
+| `resonance_node` | `#2A1A50` | 0, 0.9 | The bluer light, on eight hulls, the Slipway and the Vent Tap |
+| `crystal_panel_glow` | `#1A1030` | 0, 0.9 | The Cruiser's lit ports |
+| `resonance_crystal_dim` | `#1E1038` | 0, 0.9 | The lit crystal of the Bastion, the Foundry, the Refinery, the Sentinel Turret and the Sounding Spire |
+| `crystal_glow` | `#3A2560` | 0, 0.9 | The second lamp of the Bastion and the Sounding Spire |
+| `forge_light` | `#3A2560` | 0, 0.9 | The Foundry's line and its launch mouth, its halls' port lights and its gantries' warning lights |
+| `floodlight_glow` | `#3A2560` | 0, 0.9 | The Refinery's mouths, stack tips and works lights |
+| `nav_light` | `#241744` | 0, 0.9 | The Sentinel Turret's marks |
+| `heat_shimmer` | `#1A1030` | 0, 0.9 | The Sounding Spire's sheath, six percent opaque |
+
+*The owner took the glass at 0.9, for the 0.1 to 0.4 it had, on 26 December 2026, from a trial in software
+([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333); [the count and the trial](screenshots/issue-2333/README.md)).
+[The built models](screenshots/issue-2333/built/README.md) are the trial's. Their run on the named GPU is owed.*
+
 - **No flat plate mirrors a light, from any side.** That is what sets the roughness. At 0.58
   the alloy was clean from every camera the owner saw and still flashed from low and side-on,
   where the Lance's flat guard mirrored the rim light. At 0.74 it does not.
@@ -664,6 +682,10 @@ their own:
   transoms stand 5 cm inside their drive. `tools/hull-models/coplanar.mjs` reads what is left,
   and its test holds the navy's hulls to none but one lamp's foot on the Submersible, 0.006 m².
 - **No lamp moved,** in place, area or strength.
+- **The lamps' glass is dull.** Flat and polished, it mirrored the rim light. Seen from low with every
+  light out, three hulls burned white, the Responsory at its bow, the Cruiser along its deck and the
+  Offertory round its bow, and five yards did, the Vent Tap's panels the widest. A lamp's light is all
+  in its `emissive`, so none moved in place, colour or strength.
 - **At High the alloy is laid in swept plates, and a pale line runs along each convex rim** of
   the alloy and the crystal ([A navy's surface](art-direction.md#a-navys-surface)). The finish
   itself moves both qualities.
@@ -911,7 +933,7 @@ Cantus, the Antiphon, the Offertory and the Chorister since
 [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)). It is the target the
 owner picked from three mock-ups the day before, growth zones, on all twenty hulls and the eight
 structures in one step ([the target](screenshots/issue-2280/README.md)). Its numbers are SPEC,
-and `packages/frontend/test/claddingInk.test.ts` holds the two tables here to the models and to
+and `packages/frontend/test/claddingInk.test.ts` holds the three tables here to the models and to
 the constant.*
 
 The navy's rings, ribs and fins were modelled, in greens a shade off the skin's own. A growth
@@ -936,8 +958,27 @@ No finish has metal in it now but the fitted steel (`tools/hull-models/factions/
 | `bio_vein_unlit` | `#061206` | 0, 0.85 | A lamp the block lights in a later band |
 | `grown_steel` | `#22302C` | 0.35, 0.78 | What was fitted and not grown |
 
+The lamps' glass is as dull, on a hull and on a yard:
+
+| A lamp's glass | Base colour | Metalness, roughness | What wears it |
+| --- | --- | --- | --- |
+| `bio_light` | `#0A1A08` | 0, 0.9 | The navy's own light, on every model |
+| `bio_vein` | `#061206` | 0, 0.9 | The veins, seams and hatch rims of six hulls, the Slipway's line, launch sill and veins, and the Vent Tap's mouth and veins |
+| `sensor_frill_lit` | `#3F6B2E` | 0, 0.9 | The Cruiser's frills, and the joints of its hydrophone masts |
+| `forge_light` | `#2E3A16` | 0, 0.9 | The Foundry's line and its launch mouth |
+| `floodlight_pale` | `#3A3F1E` | 0, 0.9 | The Refinery's mouths, stack tips and works lights |
+| `spore_haze` | `#8FE36B` | 0, 1 | The Spore Veil's haze, which is no glass and stays as it was |
+
+*The owner took the glass at 0.9, for 0.4 and the works' 0.3, on 26 December 2026, from a trial in software
+([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333); [the count and the trial](screenshots/issue-2333/README.md)).
+[The built models](screenshots/issue-2333/built/README.md) are the trial's, but for the haze, which the trial
+dulled too. Their run on the named GPU is owed.*
+
 - **Nothing mirrors a light, from any side.** That is what sets the roughness. The Foundry's steel
-  beam and the Lure's dark dome were the last two that did.
+  beam and the Lure's dark dome were the last two claddings that did.
+- **The lamps' glass is dull.** Flat and polished, it mirrored the rim light from low. With their lights
+  out no hull reached the count's bar, the Sower by two pixels, and three yards did: the Vent Tap's
+  panels, a strip on the Slipway's gantry and a panel on the Refinery.
 - **One pale, on every model.** The register is by rank, so a model's brightest finish sets where
   the rest of it draws. All twenty-eight carry `growth_ridge` or `spore_pod`, at one value, so a
   skin draws alike on every one of them (`claddingInk.test.ts`). The Sentinel Turret carried
@@ -1383,15 +1424,18 @@ and a name is the family's where the value is:
   `bio_light`; so was the Cruiser's `bio_vein_lit`, on a green (`#2A4A20`), and it is
   `bio_light` at its 1.5; `spore_pale` was `spore_pod` to the value, and is `spore_pod`.
 
-What stayed, and why. The Knights' structures light a polished fixture of their own, the
-crystal-glow token over `#3A2560` at 0.2, under three names — `forge_light` and
+What stayed, and why. The Knights' structures light a fixture of their own, the
+crystal-glow token over `#3A2560`, under three names — `forge_light` and
 `floodlight_glow` because three navies name their Foundry's light `forge_light` and their
 Refinery's `floodlight_<own>` (the Consortium's works light `amber_lamp`), and `crystal_glow`
 on the Bastion and the Spire — with the
-turret's `nav_light` over `#241744` at 0.3: a family polished past the hulls' 0.4, as
-`alloy_white` was to `pale_alloy`, and one value under three names because the works' names
+turret's `nav_light` over `#241744`: a family on bases paler than the hulls' `#1A1030`, and
+one value under three names because the works' names
 onto `crystal_glow` would part the Order's Foundry from the other two and `crystal_glow`
-onto a works' name would misname the settlement's lamp. `growth_ring_dark` (`#123C2E`) sat a
+onto a works' name would misname the settlement's lamp. Until
+[#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333) dulled every lamp to
+one number, it was polished past the hulls' 0.4 as well, at 0.2 and 0.3, as `alloy_white`
+was to `pale_alloy`. `growth_ring_dark` (`#123C2E`) sat a
 shade off `growth_ridge` (`#14382C`) and stayed, the rule being by hex. #2280 took the ridge to
 bone and left it the Submersible's. `deep_chlorophyll`
 and `algae_hull` are the Commune's

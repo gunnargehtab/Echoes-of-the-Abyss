@@ -527,7 +527,9 @@ What stays recorded, for the owner. The tests pin each break and fail if it move
   site says why it was placed where it is. On rung 6: order routes and their markers, the
   lock flash, the crush and break-silence rings, the ink about own ordnance, a yard's rally
   course, and the health and build bars. On rung 7: a contact's glyph, health bar and hit
-  spray, a construction scaffold, and own depth cues. On rung 1: the skirt at the map's edge.
+  spray, a construction scaffold, and own depth cues. On rung 1: the skirt at the map's edge,
+  which High draws as the open water behind it
+  ([art-direction.md](art-direction.md#two-layers-two-laws), "The water is a medium").
 
 ### Phase 3 — landed
 

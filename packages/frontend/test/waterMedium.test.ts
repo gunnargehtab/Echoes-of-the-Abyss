@@ -8,10 +8,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { PerspectiveCamera, ShaderChunk, Vector3, Vector4, type ShaderMaterial } from 'three';
+import {
+  DoubleSide,
+  PerspectiveCamera,
+  ShaderChunk,
+  Vector3,
+  Vector4,
+  type ShaderMaterial,
+} from 'three';
 import { Biome, DEPTH, DEPTH_VISUAL_M_PER_M, HIGH_GRAPHICS, MODEL_LIGHTING } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
-import { HighFrame } from '../src/game/highFrame.ts';
+import { HighFrame, OPEN_WATER_ALPHA, openWaterSurface } from '../src/game/highFrame.ts';
 import { BIOME_COLOR, FACTION_PALETTE, UI, WATER_HUE } from '../src/game/palette.ts';
 import { WATER_RAMP_DEPTHS_M, waterLuminanceAt, waterReachM } from '../src/game/water.ts';
 import {
@@ -221,27 +228,25 @@ describe('the water’s hue past the map’s edge at High (#2267)', () => {
 });
 
 /**
- * The hue the High composite gives the water a pixel looks into, by its own
- * text and off its own frame. The pixel is the middle of a view down the
- * line `ray`, which ends on ground `groundM` along it, or on none. `column`
- * is what the water over a floor leaves of its light (water.ts).
+ * The light the High composite finds in a pixel, by its own text and off its
+ * own frame: the world's, and what the water adds to it. The pixel is the
+ * middle of a view down the line `ray`. The world pass left `left` in its
+ * alpha, and the depth of a surface `atM` along the line, or of none.
  */
-function seenHue(terrain: TerrainPayload, reachM: number) {
+function pixelLight(terrain: TerrainPayload, reachM: number) {
   const { fragmentShader } = (new HighFrame() as unknown as { material: ShaderMaterial }).material;
   const program = glslProgram(fragmentShader.slice(0, fragmentShader.indexOf('void main() {')));
   const tWaterHue = hueMap(terrain);
   const camera = new PerspectiveCamera(45, 16 / 9, 1, 60_000);
-  return (eye: Vector3, ray: Vector3, groundM?: number, column = 1): number[] => {
+  return (eye: Vector3, ray: Vector3, left: number, atM?: number) => {
     camera.position.copy(eye);
     camera.lookAt(eye.clone().add(ray));
     camera.updateMatrixWorld();
     const unproject = camera.matrixWorld.clone().multiply(camera.projectionMatrixInverse);
-    const ground = eye.clone().addScaledVector(ray, groundM ?? 0);
-    // The world pass leaves in alpha what of a pixel's own light is left.
-    const left = groundM === undefined ? 0 : column * Math.exp(-((groundM / reachM) ** 2));
+    const at = eye.clone().addScaledVector(ray, atM ?? 0);
     const { call, out } = program({
       tWorld: () => [0, 0, 0, left],
-      tDepth: () => [groundM === undefined ? 1 : ground.project(camera).z * 0.5 + 0.5, 0, 0, 1],
+      tDepth: () => [atM === undefined ? 1 : at.project(camera).z * 0.5 + 0.5, 0, 0, 1],
       tScatter: () => [0, 0, 0, 1],
       tOcclusion: () => [1, 1, 1, 1],
       uOcclusionTexel: [0, 0],
@@ -254,9 +259,22 @@ function seenHue(terrain: TerrainPayload, reachM: number) {
       tWaterHue,
       uWaterMapM: mapM(terrain),
     });
-    call.echoesHighLight!();
-    const medium = out().medium as number[];
-    return medium.map((c) => c / luminance(medium));
+    const world = call.echoesHighLight!() as number[];
+    return { world, water: out().medium as number[] };
+  };
+}
+
+/**
+ * The hue of that water, for a line that ends on ground `groundM` along it, or
+ * on none. `column` is what the water over a floor leaves of its light
+ * (water.ts), and the world pass leaves in alpha what of a pixel's own is left.
+ */
+function seenHue(terrain: TerrainPayload, reachM: number) {
+  const pixel = pixelLight(terrain, reachM);
+  return (eye: Vector3, ray: Vector3, groundM?: number, column = 1): number[] => {
+    const left = groundM === undefined ? 0 : column * Math.exp(-((groundM / reachM) ** 2));
+    const { water } = pixel(eye, ray, left, groundM);
+    return water.map((c) => c / luminance(water));
   };
 }
 
@@ -315,6 +333,60 @@ describe('the water behind the map at High (#2361)', () => {
           }
         }
       }
+    }
+  });
+
+  it('is what the wall under a map’s edge draws, light for light, from any eye (#2374)', () => {
+    // "The wall under a map's edge is that water too." The wall says so in
+    // alpha, whatever its depth, so its pixel is one with no ground in it: not
+    // the hue alone, which a black wall had, but the light.
+    const wall = openWaterSurface();
+    const [, alpha] = wall.fragmentShader.match(/vec4\( 0\.0, 0\.0, 0\.0, (-[\d.]+) \)/)!;
+    assert.equal(Number(alpha), OPEN_WATER_ALPHA);
+    assert.equal(wall.side, DoubleSide);
+    assert.ok(wall.depthWrite && !wall.transparent, 'it hides what is under the ground');
+    let widest = 0;
+    for (const heightM of [up(700), up(100), 40, 900]) {
+      const pixel = pixelLight(patched, waterReachM(1000));
+      for (const [x, z] of [
+        [-1500, sizeM / 2],
+        [sizeM / 2, sizeM + 700],
+        [sizeM / 2, sizeM / 2],
+      ] as const) {
+        const eye = new Vector3(x, heightM, z);
+        for (const turn of turns) {
+          for (const rise of [-0.9, -0.5, -0.2, -0.05, 0]) {
+            const ray = line(turn, rise);
+            const open = pixel(eye, ray, 0);
+            assert.ok(Math.min(...open.water) > 0, 'open water gives light');
+            for (const atM of [200, 1500, 9000]) {
+              const from = `from ${x}, ${heightM}, ${z} at ${turn}°, rising ${rise}, ${atM} m off`;
+              const seen = pixel(eye, ray, OPEN_WATER_ALPHA, atM);
+              assert.deepEqual(seen, open, from);
+              // Ground that has lost all its light there is lit by the water it
+              // stands in, which is not this one.
+              widest = Math.max(widest, apart(pixel(eye, ray, 0, atM).water, open.water));
+            }
+          }
+        }
+      }
+    }
+    assert.ok(widest > 1e-3, `as ground the same wall would stand ${widest} off the water`);
+  });
+
+  it('gives way to ground in a pixel the wall shares with it (#2374)', () => {
+    // Four samples a pixel, averaged: at -1 a pixel with one sample of ground
+    // and three of wall would read as open water, and lose the ground's own.
+    const eye = new Vector3(sizeM / 2, 300, sizeM / 2);
+    const ray = line(20, -0.4);
+    const pixel = pixelLight(kelpBed, reachM);
+    for (const ground of [1, 2, 3]) {
+      const left = (ground * 0.9 + (4 - ground) * OPEN_WATER_ALPHA) / HIGH_GRAPHICS.SAMPLES;
+      const { water: seen } = pixel(eye, ray, left, 700);
+      const whole = pixel(eye, ray, 0, 700).water;
+      seen.forEach((c, k) =>
+        assert.ok(Math.abs(c - (1 - left) * whole[k]!) < 1e-9, `${ground} of 4`)
+      );
     }
   });
 

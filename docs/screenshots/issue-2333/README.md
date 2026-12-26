@@ -6,9 +6,10 @@ from low a lamp that is out can still shine white, and a glow is loudness here
 [the Consortium](../issue-2296/step-3/README.md) and [the Directorate](../issue-2248/step-5/README.md). Nobody had
 counted the other two navies ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)).
 
-**Both have it, the Knights on ships too.** A trial with the glass at 0.9, the other two navies' number, clears
-it. Nothing is built: the pick is on Look Calls. A software rasteriser drew every frame here (SwiftShader, the
-live client, 26 December 2026, on `c26359113`).
+**Both had it, the Knights on ships too.** A trial with the glass at 0.9, the other two navies' number, clears
+it. The owner took it on Look Calls on 26 December 2026, on all 56 models, and [it is built](built/README.md). In
+the pictures and the tables here, "as built" is the glass as it was before that. A software rasteriser drew every
+frame here (SwiftShader, the live client, 26 December 2026, on `c26359113`).
 
 ## What a script counted
 
