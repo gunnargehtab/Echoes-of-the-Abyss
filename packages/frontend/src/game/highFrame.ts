@@ -91,7 +91,9 @@ const glsl = (value: number): string => {
  * it and not as ground (#2374). Everything else leaves there what the swim
  * spared of its light, which is never under 0. A hair under it and no more,
  * because a pixel's samples are averaged: one that is part ground and part
- * such a surface still reads as ground that has lost part of its light.
+ * such a surface still reads as ground that has lost part of its light. What
+ * adds its own light over one, a plume or a jelly, must leave alpha alone as
+ * each does now (ventSmoke.ts), or its pixels would turn back into ground.
  */
 export const OPEN_WATER_ALPHA = -0.001;
 

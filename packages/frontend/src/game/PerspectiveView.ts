@@ -6,7 +6,7 @@
  * authored ground renders as a real heightfield (perspectiveTerrain.ts)
  * wearing the seabed bake as its skin, roofed passages as stone over a hole
  * with their route drawn on top (passages.ts), the map edge as a rim and a
- * dark skirt; the player's own force sails as the approved
+ * skirt of deep water; the player's own force sails as the approved
  * roster models (rosterModels.ts) at true depth, with the flat baked sprites
  * as the loading fallback. A live Tier-4 enemy hull or structure track is
  * drawn the same way (#1531, #1539): EchoRenderer hands it over with
@@ -4071,9 +4071,10 @@ export class PerspectiveView {
   /**
    * The chart register the ground itself carries: roofed passages as stone
    * with their routes drawn on it (public map data — everyone sees the
-   * passage, nobody sees who is in it), the map border as a rim line, and a dark skirt falling away from
-   * the edge so the world ends in deep water rather than in a void the fog
-   * never explains.
+   * passage, nobody sees who is in it), the map border as a rim line, and a
+   * skirt falling away from the edge, so the world ends in deep water rather
+   * than in a void the fog never explains: a dark wall at Low, and at High
+   * the open water behind it.
    */
   private buildTerrainDressing(terrain: TerrainPayload, grid: HeightGrid): void {
     // The roofs (#1105): stone over each passage, risen clear of its ceiling,
