@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { HUD_DRESS } from '../src/game/hudDress.ts';
+import { CONSOLE_HEIGHT, heldUiScale } from '../src/game/uiScale.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
 
 /** Each top-level selector's declarations, every rule for it merged in order. */
@@ -49,6 +51,7 @@ describe('DOM panels under the UI scale', () => {
 function lengthPx(value: string, uiScale: number, vh: number): number {
   const resolved = value
     .replace(/var\(--ui-scale(?:,\s*[^)]*)?\)/g, String(uiScale))
+    .replace(/var\(--console-units\)/g, String(CONSOLE_HEIGHT))
     .replace(/(\d+(?:\.\d+)?)vh/g, (_, n: string) => String((Number(n) / 100) * vh))
     .replace(/(\d+(?:\.\d+)?)px/g, '$1');
   const body = /^calc\((.*)\)$/.exec(resolved)?.[1] ?? resolved;
@@ -71,6 +74,10 @@ describe('MOVE 3D preview under the UI scale', () => {
     assert.equal(decls.get('overflow'), 'auto', 'it scrolls, which is why it is the logs’ case');
   });
 
+  it("stands its foot on the console's edge", () => {
+    assert.equal(lengthPx(decls.get('bottom')!, 1.5, 900), CONSOLE_HEIGHT * 1.5);
+  });
+
   for (const uiScale of [0.75, 1, 1.5, 2]) {
     it(`keeps its top 215 units down at ${uiScale * 100}%`, () => {
       for (const vh of [768, 900, 1200]) {
@@ -83,4 +90,49 @@ describe('MOVE 3D preview under the UI scale', () => {
       }
     });
   }
+});
+
+/**
+ * docs/ui-ux.md §12.5, "A menu fits its window": at the largest UI scale a
+ * window holds, every face of the esc menu fits a window of 16:10 or wider.
+ * `docs/screenshots/menu-glass/fit.mjs` measures that in a browser. What it
+ * rests on is held here, since the scale's limit (§11) is what makes it so:
+ * Settings fits as three columns there, and as two it ran up to 86 px over.
+ */
+describe('the esc menu at the largest UI scale', () => {
+  it('keeps Settings on three columns in every window it promises to fit', () => {
+    const rules = declarationsBySelector();
+    const read = (selector: string, property: string): string => {
+      const value = new Map(rules.get(selector)).get(property);
+      assert.ok(value !== undefined, `${selector} sets ${property}`);
+      return value;
+    };
+    const rem = (value: string): number => {
+      const [, n] = /^([\d.]+)rem$/.exec(value) ?? [];
+      assert.ok(n !== undefined, `\`${value}\` reads as rem`);
+      return Number(n) * 16;
+    };
+    const tight = '.menu-panel.tight .menu-settings';
+    const [count, least] = read(tight, 'columns').split(' ') as [string, string];
+    const gap = rem(read(tight, 'column-gap'));
+    const [, widest] = /^min\((\d+)px, 100%\)$/.exec(
+      read('.menu-panel.tight.menu-panel-settings', 'width')
+    )!;
+    // Its sides' padding, past the navy's rim band.
+    const [, side] = /calc\(var\(--dress-band\) \+ (\d+)px\)$/.exec(
+      read('.menu-panel.tight', 'padding')
+    )!;
+    assert.equal(read('.esc-menu .menu-panel', 'zoom'), 'var(--ui-scale, 1)', 'the premise');
+    assert.equal(count, '3');
+    for (const { name, glass } of Object.values(HUD_DRESS)) {
+      if (glass === null) continue;
+      for (let height = 720; height <= 1600; height += 1) {
+        const width = Math.max(1280, Math.ceil(1.6 * height));
+        const pane = (width - 2 * rem(read('.menu-screen', 'padding'))) / heldUiScale(2, height);
+        const inside = Math.min(Number(widest), pane) - 2 * (glass.band + Number(side));
+        const fit = Math.floor((inside + gap) / (rem(least) + gap));
+        assert.ok(fit >= 3, `${name}, ${width} by ${height}: ${fit} columns in ${inside}`);
+      }
+    }
+  });
 });

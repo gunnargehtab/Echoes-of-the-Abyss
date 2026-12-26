@@ -21,8 +21,10 @@ import {
   Biome,
   EchoMarkKind,
   Faction,
+  FaunaSpecies,
   HAZARDS,
   HazardPhase,
+  OrdnanceKind,
   ResolutionTier as Tier,
   SIM,
   SelfEventKind,
@@ -192,17 +194,43 @@ add('contacts:among-echoes', { bus: 'contact' }, (now) => ({
   ],
 }));
 
-/** §8's families, for #731's audition: a navy apiece, and the setting on. */
-for (const [name, faction] of [
-  ['consortium', Faction.Bathyarch],
-  ['commune', Faction.Pelagia],
-  ['directorate', Faction.Directorate],
-  ['knights', Faction.Hadron],
-]) {
+/** §8's families, for #731's audition: one apiece, and the setting on. */
+const FAMILIES = [
+  ['consortium', { faction: Faction.Bathyarch }],
+  ['commune', { faction: Faction.Pelagia }],
+  ['directorate', { faction: Faction.Directorate }],
+  ['knights', { faction: Faction.Hadron }],
+  ['creature', { fauna: FaunaSpecies.Sounder }],
+  ['ordnance', { ordnance: OrdnanceKind.Torpedo }],
+];
+/** A full bus of tracks round the player, 250 to 950 m off, of whatever `who` says each is. */
+const tracked = (who) =>
+  Array.from({ length: 8 }, (_, i) =>
+    contact(i, Tier.Track, { bearing: 0.8 * i, rangeM: 250 + 100 * i, ...who(i) })
+  );
+for (const [name, is] of FAMILIES) {
   add(`timbre:${name}`, { bus: 'contact', timbre: true }, () => ({
-    contacts: [contact(1, Tier.Classification, { faction })],
+    contacts: [contact(1, Tier.Classification, is)],
   }));
+  /** Eight of it, known, and forward: what must stay under the exposure strike (§12). */
+  add(
+    `timbre:${name}-known-silent`,
+    { bus: 'contact', seconds: LONG_S, from: 5, timbre: true },
+    () => ({
+      self: SILENT,
+      contacts: tracked(() => is),
+    })
+  );
 }
+/** And two of each navy, which is a crowd no one family sets the level of. */
+add(
+  'timbre:navies-known-silent',
+  { bus: 'contact', seconds: LONG_S, from: 5, timbre: true },
+  () => ({
+    self: SILENT,
+    contacts: tracked((i) => FAMILIES[i % 4][1]),
+  })
+);
 
 // --- §9: the water, and what is tuned in it ---------------------------------
 for (const [name, biome] of Object.entries(Biome)) {

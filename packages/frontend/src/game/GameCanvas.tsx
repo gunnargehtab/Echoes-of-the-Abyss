@@ -77,12 +77,11 @@ import type { createWaterEnvironment } from './modelLighting.ts';
 import type { Client } from '@colyseus/sdk';
 import { loadSettings, subscribeSettings, type Settings } from '../settings/store.ts';
 import {
+  CAPSULE_ROW_UNITS,
   CONSOLE_HEIGHT,
   heldUiScale,
-  HINT_ROW_UNITS,
   PANEL_CAP_UNITS,
   panelType,
-  READOUT_ROW_UNITS,
   RIBBON_UNITS,
 } from './uiScale.ts';
 
@@ -105,8 +104,7 @@ function cssVariables(uiScale: number, palette: PaletteName, commandsX: number):
     // free-water camera panel is placed beside it (docs/free-water-slice.md §9).
     '--commands-x': `${commandsX}px`,
     '--console-units': `${CONSOLE_HEIGHT}px`,
-    '--hint-row-units': `${HINT_ROW_UNITS}px`,
-    '--readout-row-units': `${READOUT_ROW_UNITS}px`,
+    '--capsule-row-units': `${CAPSULE_ROW_UNITS}px`,
     '--panel-type': panelType(uiScale),
     '--panel-cap-units': `${PANEL_CAP_UNITS}px`,
     '--ribbon-units': `${RIBBON_UNITS}px`,

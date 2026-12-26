@@ -297,11 +297,11 @@
  * (#1371). It reads the unlit panels at a median edge of 2.5 m over 69,
  * inside the navy's 1 to 3 m, where the model before read 3.6 m.
  *
- * Three options were written for this redraw (directorate.mjs), and none
- * changes a hull that passes none: `pressureHatches` `flank`, the shell's
- * half-beam at a station and a height, for a hull whose shell is not
- * `tergites`' orbs; `lappedShell` `trough`, a belly that holds its depth
- * forward; and `keel` `rake`.
+ * Three options were written for this redraw (directorate.mjs):
+ * `pressureHatches` `flank`, the shell's half-beam at a station and a
+ * height, required since #2286; and two that change no hull that passes
+ * neither, `lappedShell` `trough`, a belly that holds its depth forward,
+ * and `keel` `rake`.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';

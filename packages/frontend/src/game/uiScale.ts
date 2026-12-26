@@ -32,23 +32,41 @@ import { UI_SCALE_MIN } from '../settings/store.ts';
 export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiScale) / uiScale);
 
 /**
- * The console, from docs/concept-art/hud-mockups/ — the direction chosen for
- * the in-match interface.
+ * What stands down a console block, from its top (docs/ui-ux.md §2): the head,
+ * rim band and title; three rows of controls `gap` apart; and the foot, whose
+ * rim no control stands on. `under` is the water between the block and the
+ * screen's foot. The command card's cells, the yards' rows and the fleet's
+ * chips are all a `row` tall.
  *
- * It replaces an 80 px bar of one button row under a tab strip with a 208 px
- * console of fixed blocks, which is a real cost in ocean and is paid for by
- * what the blocks hold: nothing sits behind a tab, so production stops being
- * something a commander has to go and look for.
- *
- * 246 is a *pixel* height rather than a fraction, like the bar it replaces, so
- * a short window gives up proportionally more of itself — 23% of a 1080p frame
- * and 27% of a 900px one. That is inherent to a console whose rows have a
- * minimum size (§11's 44 px target floor is what sets it), and `uiScale` is the
- * knob for wanting it bigger rather than the window height. It was 208 until
- * the glass (§2, #2182): a block holds its rim band, its title and three rows
- * of 44 px cells, none of them on the band, and the tabs over it are 44 px.
+ * `row` is SPEC, §11: 36, under that section's own 44 px floor, by the owner's
+ * call of 25 December 2026 for a lower console. The UI scale gives the 44 back,
+ * in a window 841 px tall or more.
  */
-export const CONSOLE_HEIGHT = 246;
+export const CONSOLE_GRID = { head: 38, row: 36, gap: 2, rows: 3, foot: 14, under: 8 } as const;
+
+/**
+ * The console, from docs/concept-art/hud-mockups/ — the direction chosen for
+ * the in-match interface: 172 units, by `CONSOLE_GRID`.
+ *
+ * It replaces an 80 px bar of one button row under a tab strip with a console
+ * of fixed blocks, which is a real cost in ocean and is paid for by what the
+ * blocks hold: nothing sits behind a tab, so production stops being something
+ * a commander has to go and look for.
+ *
+ * It is a *pixel* height rather than a fraction, like the bar it replaces, so
+ * a short window gives up proportionally more of itself — 16% of a 1080p frame
+ * and 19% of a 900px one. That is inherent to a console whose rows have a
+ * minimum size, and `uiScale` is the knob for wanting it bigger rather than the
+ * window height. It was 246 while its rows were 44 and the tabs had a row of
+ * their own over the blocks, which held them and MENU and was otherwise water
+ * that lost every left click (docs/ui-ux.md §2).
+ */
+export const CONSOLE_HEIGHT =
+  CONSOLE_GRID.head +
+  CONSOLE_GRID.rows * CONSOLE_GRID.row +
+  (CONSOLE_GRID.rows - 1) * CONSOLE_GRID.gap +
+  CONSOLE_GRID.foot +
+  CONSOLE_GRID.under;
 
 /**
  * The strip's pane: 60 units tall, 6 under the screen's top and 8 in from
@@ -76,22 +94,12 @@ const PANEL_GAP = 8;
  * (docs/ui-ux.md §2, #2219). Four hold every reason a mission authors at 200%
  * on 1,280 px, beside a readout saying `· UNDER` and a mission log. At the
  * widest pitch of the four data faces, 15, they stand 65 over the console,
- * under the 66 the orders panel's cap leaves (`PANEL_CAP_UNITS`).
+ * under the 68 a floating panel's foot leaves (`CAPSULE_ROW_UNITS`).
  */
 export const HINT_ROWS_MAX = 4;
 
-/** Between a floating panel's foot and the hint line. */
+/** Between a floating panel's foot and what stands under it: the hint line, MENU or a capsule. */
 const HINT_BREATH = 4;
-
-/**
- * The hint line's row and the console under it, from the window's foot: where
- * a panel standing on the console's edge puts its foot. GameCanvas hands it and
- * `CONSOLE_HEIGHT` to CSS as `--hint-row-units` and `--console-units`:
- * `.flight-panel`'s and `.mission-log`'s `bottom` take the first, the log's in
- * a window over 900 px (`READOUT_ROW_UNITS`), and `.decorative-life`'s, on the
- * row itself, the second.
- */
-export const HINT_ROW_UNITS = CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
 
 /** The depth ribbon's pane (§12.5, "The depth ladder"): in from the window's edge, and its width. */
 export const RIBBON_PANE_X = 8;
@@ -151,14 +159,29 @@ export const READOUT_GAP = 18;
 export const READOUT_RISE = READOUT_GAP + CAPSULE_HEIGHT;
 
 /**
- * The readout capsule's row and the console under it, from the window's foot,
- * with a floating panel's breath: 312 today. In a window of 900 px and under the
- * mission log reaches across to the depth ladder, over the readout's own
- * columns, so its foot stands here and not on the hint row. GameCanvas hands it
- * to CSS as `--readout-row-units`. The orders panel's cap ends on the same line
- * (`PANEL_CAP_UNITS`).
+ * MENU's capsule (docs/ui-ux.md §12.5, "The tabs and MENU"): on the water over
+ * the console's far end, this wide and this far in from the screen's right. It
+ * stands on the hint line's row and not in it, so that the hint keeps the whole
+ * of its row, 2 off the readout's at the near end. `menuBox` (consoleLayout.ts)
+ * is where.
  */
-export const READOUT_ROW_UNITS = CONSOLE_HEIGHT + READOUT_RISE + HINT_BREATH;
+export const MENU_WIDTH = 140;
+export const MENU_EDGE = 8;
+
+/** MENU's top above the console's: 64. */
+export const MENU_RISE = HINT_LINE_HEIGHT + CAPSULE_HEIGHT;
+
+/**
+ * Where a panel over the water puts its foot, from the window's: 240 today, the
+ * console, the taller of the two capsules that stand over it all match, MENU's
+ * and the depth readout's, and a breath. That clears the hint line's row and the
+ * hint's own capsule as well, which stand no higher.
+ *
+ * GameCanvas hands it to CSS as `--capsule-row-units`, which `.mission-log`'s and
+ * `.flight-panel`'s `bottom` take. The orders panel hangs from the top, so its
+ * cap ends on the same line (`PANEL_CAP_UNITS`).
+ */
+export const CAPSULE_ROW_UNITS = CONSOLE_HEIGHT + Math.max(READOUT_RISE, MENU_RISE) + HINT_BREATH;
 
 /** Between the ribbon's pane's foot and the console's top: its readout's capsule, its gap and one more. */
 export const RIBBON_BOTTOM_PAD = READOUT_RISE + CAPSULE_GAP;
@@ -173,53 +196,44 @@ export const READOUT_MIN_WIDTH = 144;
 export const CAPSULE_PAD = 22;
 
 /**
- * The mission log's widest and its offset from the window's right edge, in
- * HUD units: App.css's `.mission-log` `width` and `right`, which
- * `rendererGlassCards.test.ts` reads back so the two cannot drift apart.
+ * How far the hint's capsule keeps from each edge of the screen: MENU's, which
+ * stands beside it at the right, and a gap. Centred, it keeps the same from the
+ * left, where the readout's is.
  */
-export const MISSION_LOG_WIDTH = 340;
-export const MISSION_LOG_RIGHT = 10;
+export const HINT_CAPSULE_EDGE = MENU_EDGE + MENU_WIDTH + CAPSULE_GAP;
 
 /**
- * How far the hint's capsule keeps from each edge of the screen: the mission
- * log's width and its offset, and a capsule's gap. In a window over 900 px the
- * log's foot stands on the hint row (`HINT_ROW_UNITS`), 24 over the console, and
- * the capsule rises to 52, so a capsule wider than this would run under the log.
- * Centred, it keeps the same from the left, where the readout's capsule is.
- */
-export const HINT_CAPSULE_EDGE = MISSION_LOG_WIDTH + MISSION_LOG_RIGHT + CAPSULE_GAP;
-
-/**
- * The chrome above and below the water, in HUD units: 344 today. The held
- * scale reads it, so the strip, console, hint line and breath take at most
- * §11's share of the window.
- */
-export const CHROME_UNITS =
-  TOP_BAR_HEIGHT + PANEL_GAP + CONSOLE_HEIGHT + HINT_LINE_HEIGHT + HINT_BREATH;
-
-/**
- * The height the orders panel's cap takes off the screen, in HUD units: 386
- * today. GameCanvas hands it to CSS as `--panel-cap-units`, which
- * `.objectives`' max-height takes.
+ * The chrome above and below the water, in HUD units: 314 today, what stands
+ * over a floating panel's head and what stands under its foot. The held scale
+ * reads it, for §11's share of the window.
  *
- * It is the chrome less the hint line, plus whichever stands taller over the
- * console: the hint line, or the capsules, the depth readout's at the ribbon's
- * foot and the hint's while it carries a refusal or a prompt. The readout's top
- * is 62 units above the console, the hint capsule's 52 and the hint line's 20, and a preview such as
- * `DIVE · BREAKS SILENCE` runs right under the panel, so a cap read off the
- * hint line alone let the panel's foot, border and all, cover the readout's top
- * (#1668). Not folded into `CHROME_UNITS`: the capsules are drawn over the
- * water rather than taken from it, so the held scale does not spend them.
+ * MENU and the depth readout are in it, though they are drawn over the water:
+ * they are there all match, and no panel may reach past them.
  */
-export const PANEL_CAP_UNITS =
-  TOP_BAR_HEIGHT +
-  PANEL_GAP +
-  CONSOLE_HEIGHT +
-  Math.max(HINT_LINE_HEIGHT, CAPSULE_RISE, READOUT_RISE) +
-  HINT_BREATH;
+export const CHROME_UNITS = TOP_BAR_HEIGHT + PANEL_GAP + CAPSULE_ROW_UNITS;
+
+/**
+ * The height the orders panel's cap takes off the screen, in HUD units: the
+ * chrome, since the panel hangs from the strip and ends on the capsules' row.
+ * GameCanvas hands it to CSS as `--panel-cap-units`, which `.objectives`'
+ * max-height takes.
+ *
+ * A preview such as `DIVE · BREAKS SILENCE` runs the depth readout's capsule
+ * right under the panel, so a cap read off the hint line alone let the panel's
+ * foot, border and all, cover the readout's top (#1668).
+ */
+export const PANEL_CAP_UNITS = CHROME_UNITS;
 
 /** SPEC — docs/ui-ux.md §11: the most of the window's height chrome may take. */
 const CHROME_SHARE_MAX = 0.5;
+
+/**
+ * SPEC — docs/ui-ux.md §11: the height a window keeps, in HUD units, at the
+ * largest scale it draws. It is what one kept before the console came down, and
+ * the esc menu's Settings needs 681 of it to stand on three columns in a 16:10
+ * window (§12.5, "A menu fits its window").
+ */
+const HELD_HEIGHT_UNITS = 688;
 
 /**
  * The UI scale the HUD draws at: the player's setting, held where the window
@@ -227,8 +241,10 @@ const CHROME_SHARE_MAX = 0.5;
  *
  * The strip and the console grow with the scale while the window does not, so
  * at 200% on a 1366x768 screen they left 92 units of water between them, and
- * no legible type fits the orders panel in that. Held so the chrome takes at
- * most half the height, the scale reaches 200% only in a window 1,376 px tall.
+ * no legible type fits the orders panel in that. Held so that the window keeps
+ * `HELD_HEIGHT_UNITS`, the scale reaches 200% only in one 1,376 px tall. The
+ * chrome's share is the looser bound while the console is this low, and it is
+ * no reason to draw the HUD larger: what the console gives up is the water's.
  * The setting itself is kept, so a taller window draws what was asked for.
  * Never below the setting's own minimum, which the renderer clamps to anyway.
  *
@@ -237,4 +253,10 @@ const CHROME_SHARE_MAX = 0.5;
  * held at one scale over a console drawn at another would not line up.
  */
 export const heldUiScale = (setting: number, windowHeight: number) =>
-  Math.min(setting, Math.max(UI_SCALE_MIN, (windowHeight * CHROME_SHARE_MAX) / CHROME_UNITS));
+  Math.min(
+    setting,
+    Math.max(
+      UI_SCALE_MIN,
+      windowHeight / Math.max(HELD_HEIGHT_UNITS, CHROME_UNITS / CHROME_SHARE_MAX)
+    )
+  );

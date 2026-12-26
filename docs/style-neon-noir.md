@@ -358,8 +358,8 @@ its corner's 13 % no level held. The owner ended it at the rim on 20 December 20
 (#2182).
 
 Every pane is cut from its panel's box. The strip, the orders, the ribbon and its readout,
-the tab capsule, MENU and the hint line take three quarters of their navy's rim band: a
-short pane with a full rim has no field left for its type. The console's blocks and the two
+MENU and the hint line take three quarters of their navy's rim band: a short pane with a full
+rim has no field left for its type. The console's blocks and the two
 logs take the full band, and the scope's disc 4 px more, bending 1.2 times as hard, as the
 frames draw it (the owner, 21 December 2026, #2182). The contact log's field is veiled at 0.26 and tinted at six
 tenths: Tier 1's ink, the dimmest of the four, is read on it, and a tint lifts the ground it
@@ -370,9 +370,10 @@ field: live, white from 8 % at its top to 2.5 % at its foot; greyed, 2 %; the te
 11 % when on and the asks ink at 7 % when armed; rimmed 1 px in its navy's rim colour, or in
 that ink, and its navy's corners up to 14 px. The HUD's canvas draws a live key flat at 6 %,
 since it rebuilds its shapes every frame and a gradient there is a texture a frame. The tab
-on show is a white pill as tall as its capsule, from 20 % at its top to 6 % at its foot, with a
-white line at 55 % along the top, a dark one along the foot and a 10 px shadow under it. The canvas
-draws it flat at 13 %, with the white line alone. A fleet
+on show is a white pill 19 px tall in its card's head, where the frames have it as tall as a
+capsule of its own ([ui-ux.md](ui-ux.md) §12.5, "The tabs and MENU"): from 20 % at its top to
+6 % at its foot, with a white line at 55 % along the top, a dark one along the foot and a 10 px
+shadow under it. The canvas draws it flat at 13 %, with the white line alone. A fleet
 chip is a key, live while it holds a hull or a group and greyed while it is empty. A tag,
 such as the selection card's `PR2`, is black at 20 % under the `chip` ink. The SIG tube is
 dark glass, `rgba(2, 6, 10, 0.55)`, with a white streak at 22 % along its top; its liquid is
@@ -386,7 +387,7 @@ the tells ink, 2 px off the key.
 
 | Control | Drawn as |
 | --- | --- |
-| A choice of a few | the tab row: a capsule of the tube's glass at 40 %, and the tab's white pill under the one on show |
+| A choice of a few | a row of tabs: a capsule of the tube's glass at 40 %, and the tab's white pill, as tall as the capsule, under the one on show |
 | A slider | the SIG tube, 8 px tall, its liquid the tells ink at 58 % and its thumb white. Ten full tubes at full strength are a wall of light |
 | A switch | the same tube, 34 × 18 px, lit in the tells ink when it is on |
 | A text, a list, a roster | a well in black at 24 % |

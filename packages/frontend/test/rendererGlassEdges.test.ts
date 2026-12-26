@@ -1,5 +1,5 @@
 /**
- * The rest of the glass HUD (docs/ui-ux.md §12.5): the tab row and MENU, the depth
+ * The rest of the glass HUD (docs/ui-ux.md §12.5): the tabs and MENU, the depth
  * ladder's marks, the Directorate's legend, and what the chart does round a pane.
  *
  * One of the renderer smoke files: `rendererSmoke.test.ts` says what the stand-ins
@@ -23,11 +23,10 @@ import { dispatchWindow } from './support/headless.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
 import type { PanelRect } from '../src/game/EchoRenderer.ts';
+import { menuBox } from '../src/game/consoleLayout.ts';
 import {
+  CAPSULE_ROW_UNITS,
   CONSOLE_HEIGHT,
-  HINT_ROW_UNITS,
-  MISSION_LOG_RIGHT,
-  READOUT_ROW_UNITS,
   RIBBON_END,
   RIBBON_PANE_WIDTH,
   RIBBON_PANE_X,
@@ -42,7 +41,7 @@ import { CHROME, DRESS, HUD_DRESS } from '../src/game/hudDress.ts';
 import { kitFor, type DressKit } from '../src/game/hudDressKit.ts';
 import { type Booted, boot } from './support/rendererSmoke.ts';
 
-describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
+describe('the tabs and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   type Rect = { x: number; y: number; w: number; h: number };
   type Button = Rect & {
     label: string;
@@ -69,12 +68,22 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     pointerOverWater: boolean;
     pointerClient: { x: number; y: number };
     pressBarButton(x: number, y: number): boolean;
-    kit: { inset: number };
+    cancelGesture(): void;
+    clickPreview(): object | null;
+    previewPing: boolean;
+    ribbonReadout: Text;
+    readoutCapsule: Rect | null;
+    consoleBlocks(): { y: number; h: number; commands: { x: number; w: number } };
+    hudHeight(): number;
+    kit: { inset: number; headH: number };
   };
   const chartOf = (world: Booted) => world.chart as unknown as Chart;
   const NAVIES = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
   /** Every tab at once: a Bastion and a hull in hand (§9). */
   const ALL = ['BUILD', 'FOUNDRY', 'SLIPWAY', 'BASTION', 'SQUAD'];
+  /** Windows at which the command card stands at its two widths. */
+  const NARROW = 1440;
+  const WIDE = 1920;
 
   async function match(width: number, faction = Faction.Bathyarch, five = false, study = false) {
     const world = await boot({ width, controlsStudy: study });
@@ -91,7 +100,7 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     world.frame(2);
     return world;
   }
-  /** The row as drawn: each tab with its word, and MENU with its word and its cap. */
+  /** The controls as drawn: each tab with its word, and MENU with its word and its cap. */
   const row = (world: Booted) => {
     const chart = chartOf(world);
     const drawn = chart.barButtons.map((button, i) => ({
@@ -132,39 +141,166 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
       .barGraphics.context.instructions.filter((each) => each.action === 'fill')
       .map((each) => each.data.style as { color?: number; alpha?: number });
 
-  it('stands the frames’ two capsules, and the control is the whole of each', async () => {
-    const world = await match(1920);
-    try {
-      const panes: Array<Rect & { key: string; round?: boolean }> = [];
-      const chart = chartOf(world);
-      chart.glass = {
-        host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
-        sync: (_dress: unknown, rects: typeof panes) => panes.splice(0, panes.length, ...rects),
-        dispose: () => {},
-      };
-      world.frame(1);
-      const y = 720 - CONSOLE_HEIGHT;
-      const { tabs, menu } = row(world);
-      assert.deepEqual(
-        tabs.map(({ button }) => [button.label, button.x, button.y, button.w, button.h]),
-        ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD'].map((label, i) => [label, 12 + i * 88, y, 86, 44])
-      );
-      const rect = ({ x, y, w, h }: Rect) => [x, y, w, h];
-      assert.deepEqual(rect(menu.button), [1920 - 148, y, 140, 44]);
-      const pane = (key: string) => panes.find((each) => each.key === key)!;
-      assert.deepEqual(rect(pane('tabs')), [8, y, 360, 44]);
-      assert.deepEqual(rect(pane('menu')), rect(menu.button));
-      assert.ok(pane('tabs').round === true && pane('menu').round === true);
-      // Its far corners open the menu too.
-      const before = world.log.names().filter((name) => name === 'onOpenMenu').length;
-      chart.pressBarButton(menu.button.x + 2, y + 2);
-      chart.pressBarButton(menu.button.x + 138, y + 42);
-      const after = world.log.names().filter((name) => name === 'onOpenMenu').length;
-      assert.equal(after - before, 2);
-      chart.glass = null;
-    } finally {
-      world.teardown();
+  it('stands the tabs in the command card’s head and MENU alone on the water', async () => {
+    for (const width of [NARROW, WIDE]) {
+      const world = await match(width);
+      try {
+        const panes: Array<Rect & { key: string; round?: boolean }> = [];
+        const chart = chartOf(world);
+        chart.glass = {
+          host: { getBoundingClientRect: () => ({ left: 0, top: 0 }), parentElement: null },
+          sync: (_dress: unknown, rects: typeof panes) => panes.splice(0, panes.length, ...rects),
+          dispose: () => {},
+        };
+        world.frame(1);
+        const top = chart.hudHeight() - CONSOLE_HEIGHT;
+        const { y, commands: card } = chart.consoleBlocks();
+        assert.equal(y, top, 'the blocks are the console, with no row over them');
+        const { tabs, menu } = row(world);
+        assert.deepEqual(
+          tabs.map(({ button }) => button.label),
+          ['BUILD', 'FOUNDRY', 'SLIPWAY', 'SQUAD']
+        );
+        let from = card.x + 12;
+        for (const { button, word } of tabs) {
+          // §11's floor each way, its foot on the first row of cells.
+          assert.equal(button.x, from, `${button.label}: from the card's margin, side by side`);
+          assert.ok(button.w >= 44, `${button.label}: ${button.w} wide`);
+          assert.deepEqual([button.y, button.h], [y + 38 - 44, 44], button.label);
+          from += button.w + 2;
+          // The word on the titles' line: in the head's field, over its rule.
+          assert.ok(word.y >= y + chart.kit.inset, `${button.label}: on the rim`);
+          assert.ok(word.y + word.height <= y + chart.kit.headH, `${button.label}: on the rule`);
+        }
+        assert.ok(from - 2 <= card.x + card.w - 12, 'the tabs end inside the card');
+        const rect = ({ x, y, w, h }: Rect) => [x, y, w, h];
+        assert.deepEqual(rect(menu.button), [width - 148, top - 64, 140, 44]);
+        assert.deepEqual(
+          panes.filter(({ key }) => key === 'tabs' || key === 'menu').map(({ key }) => key),
+          ['menu'],
+          'MENU has a capsule of its own, and the tabs are on their card'
+        );
+        const pane = panes.find((each) => each.key === 'menu')!;
+        assert.deepEqual(rect(pane), rect(menu.button));
+        assert.ok(pane.round === true);
+        chart.glass = null;
+      } finally {
+        world.teardown();
+      }
     }
+  });
+
+  it('gives the water over the console back, and takes a press on each control whole', async () => {
+    // docs/ui-ux.md §2: the row the tabs and MENU had took every left press on
+    // it, water and all. What is not a control over the console is the world's.
+    for (const [width, scale] of [
+      [WIDE, 1],
+      [NARROW, 1],
+      [WIDE, 1.5],
+    ] as const) {
+      const world = await match(width * scale);
+      try {
+        world.app.resize(width * scale, 900 * scale);
+        world.chart.setUiScale(scale);
+        world.frame(1);
+        const chart = chartOf(world);
+        const press = (x: number, y: number): boolean => chart.pressBarButton(x * scale, y * scale);
+        const opened = (): number =>
+          world.log.names().filter((name) => name === 'onOpenMenu').length;
+        const { y: top, commands: card } = chart.consoleBlocks();
+        const { menu } = row(world);
+        const { x, y } = menu.button;
+
+        // MENU's far corners open the menu, and a px past each is the water's.
+        for (const [dx, dy] of [
+          [1, 1],
+          [139, 43],
+        ] as const) {
+          const before = opened();
+          assert.ok(press(x + dx, y + dy));
+          assert.equal(opened() - before, 1, `MENU at ${dx}, ${dy}`);
+        }
+        const before = opened();
+        for (const [px, py] of [
+          [x - 1, y + 20],
+          [x + 70, y - 1],
+          [x + 70, y + 45],
+          // Where the tabs' row was: over the scope, over the card and between.
+          [90, top - 20],
+          [card.x + card.w / 2, top - 20],
+          [width / 2, top - 40],
+          [width - 200, top - 5],
+        ] as const) {
+          assert.equal(press(px, py), false, `${px}, ${py} is water`);
+          // So a left press there begins what it begins on any water.
+          const at = { clientX: px * scale, clientY: py * scale };
+          const left = { button: 0, buttons: 1, pointerId: 1, pointerType: 'mouse', ...at };
+          world.app.canvas.dispatch('pointerdown', left);
+          assert.notEqual(chart.marquee, null, `${px}, ${py}: a selection box`);
+          chart.cancelGesture();
+        }
+        assert.equal(opened(), before);
+
+        // A tab answers over the whole of its 44, the 6 over its card among them.
+        const page = () => `${chart.activeTab} ${chart.activePage}`;
+        const at = new Map(row(world).tabs.map(({ button }) => [button.label, button]));
+        const build = at.get('BUILD')!;
+        const foundry = at.get('FOUNDRY')!;
+        assert.ok(press(build.x + 1, top - 5));
+        assert.match(page(), /^build /);
+        assert.ok(press(foundry.x + foundry.w - 1, top + 37));
+        assert.equal(page(), `units ${StructureKind.Foundry}`);
+        assert.equal(press(build.x + 1, top - 7), false, 'over a tab’s reach: water');
+        // The console's own dead space is still the console's.
+        assert.ok(press(width / 2, 899), 'the foot under the blocks');
+        assert.equal(page(), `units ${StructureKind.Foundry}`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('stands clear of the depth readout, whose words step down in a narrow window', async () => {
+    // The two share a row (docs/ui-ux.md §2), and the longest preview of a held
+    // Alt runs the readout furthest: 29 glyphs, in the widest of the data faces,
+    // 0.612 em for the shim's 0.55.
+    const cost = { seconds: 0, dives: false, breaksSilence: false, level: false };
+    const ground = { crushes: false, follows: false, stopsShort: false };
+    const previews = [
+      null,
+      { depthM: 2600, ...cost, ...ground, breaksSilence: true, crushes: true },
+      { depthM: 2600, ...cost, ...ground, dives: true, follows: true, stopsShort: true },
+    ];
+    await inFace(0.612 / 0.55, async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1920, faction);
+        const chart = chartOf(world);
+        let preview: object | null = null;
+        mock.method(chart, 'clickPreview', () => preview);
+        chart.pointerOverWater = true;
+        try {
+          for (const width of [1920, 1280, 577, 576, 520, 450, 400]) {
+            world.app.resize(width, 900);
+            for (preview of previews) {
+              chart.previewPing = preview !== null;
+              world.frame(1);
+              const { x, y, w } = chart.readoutCapsule!;
+              const menu = row(world).menu.button;
+              const words = chart.ribbonReadout;
+              const at = `${faction} at ${width}: ${words.text}`;
+              assert.ok(y < menu.y + menu.h && menu.y < y + 44, `${at}: the premise, one row`);
+              assert.ok(x + w <= menu.x - 8, `${at}: to ${x + w}, MENU from ${menu.x}`);
+              assert.ok(words.x + words.width <= x + w - 22 + 1e-6, `${at}: on the rim`);
+              const px = Number(words.style.fontSize);
+              if (width >= 577 || preview === null) assert.equal(px, 20, `${at}: the frames' size`);
+              else assert.ok(px >= 9 && px < 20, `${at}: ${px} px`);
+            }
+          }
+        } finally {
+          world.teardown();
+        }
+      }
+    });
   });
 
   it('sets each word as the frames do, and lights the page on show in no ink', async () => {
@@ -213,115 +349,140 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
     }
   });
 
-  it('gives up MENU’s cap, then the tabs’ width, and keeps every word off the rim', async () => {
-    /** Off its tab's sides, and off the band at the capsule's ends. */
-    const keepsClear = (world: Booted, where: string): void => {
-      const { tabs } = row(world);
-      tabs.forEach(({ button, word }, i) => {
-        const clear = i === 0 || i === tabs.length - 1 ? 6 : 2;
-        assert.ok(word.width <= button.w - 2 * clear, `${where}: ${button.label}`);
-        assert.ok(word.x >= button.x + clear, `${where}: ${button.label}`);
-      });
-    };
-    // 0.935 em a glyph, over the widest word of any navy, the Knights' FOUNDRY at 0.923.
-    await inFace(1.7, async () => {
-      for (const faction of NAVIES) {
-        const world = await match(1280, faction, true);
-        try {
-          let last = 0;
-          for (const width of [360, 420, 480, 540, 569, 570, 578, 611, 612, 900]) {
-            world.app.resize(width, 720);
-            world.frame(1);
+  /**
+   * The tabs' words in the four title faces, em a word, as Chromium measured
+   * them: the runner sets every face at one width, and which word crowds which
+   * is the faces' own.
+   */
+  const WORD_EM: Record<string, Record<string, number>> = {
+    Oxanium: { BUILD: 2.891, FOUNDRY: 4.678, SLIPWAY: 4.24, BASTION: 4.271, SQUAD: 3.345 },
+    Audiowide: { BUILD: 3.475, FOUNDRY: 5.709, SLIPWAY: 5.209, BASTION: 5.125, SQUAD: 4.129 },
+    'Saira Stencil One': {
+      BUILD: 2.912,
+      FOUNDRY: 4.649,
+      SLIPWAY: 4.334,
+      BASTION: 4.295,
+      SQUAD: 3.366,
+    },
+    'Bruno Ace SC': { BUILD: 3.814, FOUNDRY: 6.44, SLIPWAY: 5.802, BASTION: 5.794, SQUAD: 4.668 },
+  };
+  /** Runs `body` with those words as wide as their navy's face sets them. */
+  const inTitleFaces = async (body: () => Promise<void>): Promise<void> => {
+    const measure = CanvasTextMetrics.measureText.bind(CanvasTextMetrics);
+    const faces = mock.method(CanvasTextMetrics, 'measureText', (...args: unknown[]) => {
+      const metrics = (measure as (...a: unknown[]) => CanvasTextMetrics)(...args);
+      const [word, style] = args as [string, Text['style']];
+      const face = Object.keys(WORD_EM).find((name) => String(style.fontFamily).includes(name));
+      const em = face === undefined ? undefined : WORD_EM[face]![word];
+      if (em === undefined) return metrics;
+      const width = em * Number(style.fontSize) + style.letterSpacing * (word.length - 1);
+      return Object.assign(Object.create(metrics), { width });
+    });
+    try {
+      await body();
+    } finally {
+      faces.mock.restore();
+    }
+  };
+
+  it('gives each word its own room, at the sizes §12.5 says, in every navy', async () => {
+    await inTitleFaces(async () => {
+      for (const [faction, narrow, wide] of [
+        [Faction.Bathyarch, 13, 13],
+        [Faction.Pelagia, 12, 12],
+        [Faction.Directorate, 13, 13],
+        [Faction.Hadron, 11, 12],
+      ] as const) {
+        for (const [width, size] of [
+          [578, narrow],
+          [NARROW, narrow],
+          [WIDE, wide],
+        ] as const) {
+          const world = await match(width, faction, true);
+          try {
             const { tabs, menu } = row(world);
+            const at = `${DRESS.name} at ${width}`;
             assert.deepEqual(
               tabs.map(({ button }) => button.label),
               ALL
             );
-            const where = `at ${width}`;
-            const full = width >= 612;
-            assert.equal(menu.button.w, full ? 140 : 98, where);
-            assert.equal(menu.cap.visible, full, where);
-            assert.equal(menu.button.x + menu.button.w, width - 8, where);
-            // 88 units a tab down to 570, and evenly under it.
-            const pitch = Math.min(88, Math.floor((width - 130) / 5));
-            tabs.forEach(({ button }, i) =>
-              assert.deepEqual([button.x, button.w], [12 + i * pitch, pitch - 2], where)
-            );
-            assert.ok(pitch - 2 >= 44, `${where}: a tab under §11's floor`);
-            const end = 8 + 5 * pitch + 8;
-            assert.ok(end + 8 <= menu.button.x, `${where}: the capsules touch`);
-            const sizes = new Set(tabs.map(({ word }) => word.style.fontSize));
-            assert.equal(sizes.size, 1, `${where}: one row, one size`);
-            const [size] = sizes;
-            assert.ok(Number(size) >= last, `${where}: a wider row set its words smaller`);
-            last = Number(size);
-            // The console's own blocks need 578 units (`BLOCK_W`).
-            if (width >= 578) {
-              assert.ok(last > 9, `${where}: a word at the floor`);
-              keepsClear(world, where);
+            for (const { button, word } of tabs) {
+              assert.equal(word.style.fontSize, size, `${at}: ${button.label}`);
+              assert.ok(button.w >= 52, `${at}: ${button.label} is ${button.w} wide`);
+              assert.ok(word.x - button.x >= 3.5, `${at}: ${button.label} at its pill's end`);
+              assert.ok(button.x + button.w - word.x - word.width >= 3.5, `${at}: ${button.label}`);
             }
+            const { commands: card } = chartOf(world).consoleBlocks();
+            const last = tabs.at(-1)!.button;
+            assert.ok(last.x + last.w <= card.x + card.w - 12, `${at}: off the card`);
+            assert.ok(last.x + last.w <= width - 12, `${at}: off the screen`);
+            assert.deepEqual([menu.button.x, menu.button.w], [width - 148, 140], `${at}: MENU`);
+          } finally {
+            world.teardown();
           }
+        }
+      }
+    });
+  });
+
+  it('moves no tab for one that comes or goes after it', async () => {
+    for (const width of [NARROW, WIDE]) {
+      const world = await match(width, Faction.Hadron, true);
+      try {
+        const chart = chartOf(world);
+        const places = () =>
+          row(world).tabs.map(({ button }) => [button.label, button.x, button.w].join(' '));
+        const five = places();
+        assert.equal(five.length, 5, 'the premise');
+        // The Bastion's page goes, and SQUAD stands where its tab was.
+        chart.activePage = StructureKind.Foundry;
+        world.frame(1);
+        assert.deepEqual(places().slice(0, 3), five.slice(0, 3), `four at ${width}`);
+        const [, x] = five[3]!.split(' ');
+        assert.equal(places()[3]!.split(' ')[1], x);
+        // And with nothing in hand SQUAD goes too.
+        chart.selected.clear();
+        chart.onSelectionChanged();
+        world.frame(1);
+        assert.deepEqual(places(), five.slice(0, 3), `three at ${width}`);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  it('closes the tabs up to what a window too narrow for the card shows of it', async () => {
+    await inTitleFaces(async () => {
+      for (const faction of NAVIES) {
+        const world = await match(1280, faction, true);
+        try {
+          let last = Infinity;
+          for (const width of [578, 560, 540, 520, 500, 480, 463]) {
+            world.app.resize(width, 720);
+            world.frame(1);
+            const { tabs, menu } = row(world);
+            const at = `${DRESS.name} at ${width}`;
+            assert.equal(tabs.length, 5, at);
+            const sizes = [...new Set(tabs.map(({ word }) => Number(word.style.fontSize)))];
+            assert.equal(sizes.length, 1, `${at}: one row, one size`);
+            assert.ok(sizes[0]! >= 9 && sizes[0]! <= last, `${at}: ${sizes[0]} px after ${last}`);
+            last = sizes[0]!;
+            for (const { button } of tabs) {
+              assert.ok(button.w >= 44, `${at}: ${button.label} under §11's floor`);
+              assert.ok(button.x + button.w <= width, `${at}: ${button.label} off the screen`);
+            }
+            // Which costs MENU nothing: they no longer share a line.
+            assert.deepEqual([menu.button.w, menu.cap.visible], [140, true], at);
+          }
+          assert.equal(last, 9, 'down to the floor');
         } finally {
           world.teardown();
         }
       }
     });
-    // In the shim's own face the words fit further down, and the row's ends count.
-    for (const faction of NAVIES) {
-      const world = await match(1280, faction, true);
-      try {
-        for (const width of [570, 540, 480]) {
-          world.app.resize(width, 720);
-          world.frame(1);
-          keepsClear(world, `five tabs at ${width}`);
-        }
-        // Nothing in hand, so a long word ends the row, where the rim bends.
-        const chart = chartOf(world);
-        chart.selected.clear();
-        chart.onSelectionChanged();
-        chart.activePage = StructureKind.Foundry;
-        // Narrowing, so a size kept from the wider row would show.
-        for (const width of [360, 330, 324, 318]) {
-          world.app.resize(width, 720);
-          world.frame(1);
-          assert.equal(row(world).tabs.at(-1)!.button.label, 'SLIPWAY');
-          keepsClear(world, `three tabs at ${width}`);
-        }
-      } finally {
-        world.teardown();
-      }
-    }
   });
 
-  it('holds MENU whole while the tabs that stand leave it room', async () => {
-    for (const [tabs, whole] of [
-      [5, 612],
-      [4, 524],
-      [3, 436],
-    ] as const) {
-      const world = await match(1280, Faction.Bathyarch, tabs === 5);
-      try {
-        const chart = chartOf(world);
-        if (tabs === 3) {
-          chart.selected.clear();
-          chart.onSelectionChanged();
-        }
-        for (const [width, w] of [
-          [whole, 140],
-          [whole - 1, 98],
-        ] as const) {
-          world.app.resize(width, 720);
-          world.frame(1);
-          assert.equal(row(world).tabs.length, tabs);
-          assert.equal(row(world).menu.button.w, w, `${tabs} tabs at ${width}`);
-        }
-      } finally {
-        world.teardown();
-      }
-    }
-  });
-
-  it('names Esc in the drawn hint wherever a narrow window took MENU’s cap', async () => {
+  it('names Esc in the drawn hint, second, so a narrow window keeps it', async () => {
     // 0.616 em a glyph, over the widest data face, Space Mono at 0.612.
     await inFace(1.12, async () => {
       for (const faction of NAVIES) {
@@ -387,8 +548,8 @@ describe('the tab row and MENU on the glass (docs/ui-ux.md §12.5, #2182)', () =
       world.frame(1);
       const { tabs } = row(world);
       assert.deepEqual(
-        tabs.map(({ button }) => [button.label, button.x, button.w]),
-        [['SQUAD', 12, 86]]
+        tabs.map(({ button }) => [button.label, button.x]),
+        [['SQUAD', chart.consoleBlocks().commands.x + 12]]
       );
     } finally {
       world.teardown();
@@ -470,7 +631,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
   /** The tube at 1,920 by `height`, from the doc's own numbers. */
   const depthAt = (m: number, height = 1080): number => {
     const top = 74 + 14;
-    const foot = height - 246 - 62 - 8 - 14;
+    const foot = height - CONSOLE_HEIGHT - 62 - 8 - 14;
     return top + ((foot - top) * m) / 3000;
   };
   const near = (a: number, b: number, by = 1e-6): boolean => Math.abs(a - b) <= by;
@@ -738,7 +899,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
   });
 
   it('gives up the hatch and the name of a duct too short to draw', async () => {
-    const short = 246 + 62 + 8 + 28 + 74;
+    const short = CONSOLE_HEIGHT + 62 + 8 + 28 + 74;
     for (const [tube, stands] of [
       [89, false],
       [91, true],
@@ -759,7 +920,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
   });
 
   it('is not drawn where its names could not stand apart', async () => {
-    const short = 246 + 62 + 8 + 28 + 74;
+    const short = CONSOLE_HEIGHT + 62 + 8 + 28 + 74;
     for (const [tube, stands] of [
       [74, false],
       [75, true],
@@ -777,7 +938,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
   });
 
   it("breaks the Directorate's 400 m line round a word that stands on it", async () => {
-    for (const height of [700, 768, 900, 921]) {
+    for (const height of [626, 700, 768, 847]) {
       const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
       try {
         const chart = chartOf(world);
@@ -820,8 +981,8 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
     }
   });
 
-  it('writes a depth over that line, which stays whole, from 922 units of height up', async () => {
-    for (const height of [922, 1000, 1018, 1080, 1440]) {
+  it('writes a depth over that line, which stays whole, from 848 units of height up', async () => {
+    for (const height of [848, 926, 944, 1080, 1440]) {
       const world = await match([{ id: 11, depth: 1140 }], Faction.Directorate, height);
       try {
         const chart = chartOf(world);
@@ -1221,16 +1382,16 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
    * The mission log's box in canvas px, as App.css lays it and scales it from
    * its corner: content-box, so the slate's band of 11 and the border stand
    * outside a wide window's 340. In a narrow one the sheet takes both back
-   * out, and the log runs from the ladder's names with its foot over the
-   * readout (#2222).
+   * out, and the log runs from the ladder's names. Its foot is over MENU and
+   * the readout in both (#2222).
    */
   const logBox = (width: number, height: number, scale: number): PanelRect => {
     const narrow = width <= 900;
     const laid = narrow
-      ? width / scale - RIBBON_UNITS - MISSION_LOG_RIGHT
+      ? width / scale - RIBBON_UNITS - 10
       : Math.min(340, (0.32 * width) / scale) + 24;
-    const right = width - MISSION_LOG_RIGHT * scale;
-    const foot = height - (narrow ? READOUT_ROW_UNITS : HINT_ROW_UNITS) * scale;
+    const right = width - 10 * scale;
+    const foot = height - CAPSULE_ROW_UNITS * scale;
     return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
   };
 
@@ -1248,7 +1409,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
         );
     const narrow = '@media (max-width: 900px)';
     assert.deepEqual(
-      [said('width'), said('bottom')],
+      [said('width'), said('right'), said('bottom')],
       [
         [
           [null, 'min(340px, calc(32vw / var(--ui-scale, 1)))'],
@@ -1257,10 +1418,8 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
             'calc( 100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px) )',
           ],
         ],
-        [
-          [null, 'calc(var(--hint-row-units) * var(--ui-scale, 1))'],
-          [narrow, 'calc(var(--readout-row-units) * var(--ui-scale, 1))'],
-        ],
+        [[null, 'calc(10px * var(--ui-scale, 1))']],
+        [[null, 'calc(var(--capsule-row-units) * var(--ui-scale, 1))']],
       ],
       'the premise: the box above is the sheet\u2019s own'
     );
@@ -1289,19 +1448,17 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
               // A prompt a narrow window wraps stands on the words' rows (§2, #2219).
               const wraps = chart.selectionLabel.text.includes('\n');
               const clearOfHint = capsule === null ? !wraps : end + 8 <= capsule.x;
-              // A narrow window's log stands its foot over the words (#2222).
-              const clearOfLog = !log || width <= 900 || end + 8 <= panel.x / scale;
-              const onScreen = end + 8 <= width / scale;
-              // Given up for one of those and for nothing else.
-              assert.equal(stands, clearOfHint && clearOfLog && onScreen, at);
-              if (stands && width <= 900) seen[log ? 'stoodUnder' : 'stoodBare'] += 1;
+              const clearOfMenu = end + 8 <= menuBox(width / scale, 1000 / scale).x;
+              // Given up for one of those and for nothing else: the log's foot
+              // stands over the words in every window (#2222).
+              assert.equal(stands, clearOfHint && clearOfMenu, at);
+              if (stands) seen[log ? 'stoodUnder' : 'stoodBare'] += 1;
             }
           }
         }
       }
       assert.ok(seen.stood > 40 && seen.went > 10, `the premise: ${JSON.stringify(seen)}`);
-      assert.ok(seen.stoodBare > 5, 'they stand in a narrow window too');
-      assert.equal(seen.stoodUnder, seen.stoodBare, 'and as often with the log up');
+      assert.equal(seen.stoodUnder, seen.stoodBare, 'as often with the log up as without it');
     } finally {
       world.teardown();
     }
@@ -1401,7 +1558,7 @@ describe("the chart's marks round a pane of glass (docs/ui-ux.md §12.5 rule 7, 
         floatingPanels.add(panel);
         world.frame(2);
         const keys = panes.map(({ key }) => key);
-        for (const key of ['strip', 'ribbon', 'tabs', 'menu', 'readout', 'hint', 'scope', 'fleet'])
+        for (const key of ['strip', 'ribbon', 'menu', 'readout', 'hint', 'scope', 'commands'])
           assert.ok(keys.includes(key), `the premise: ${key} among ${keys.join(' ')}`);
 
         // How far a point is inside or outside the nearest outline, HUD px, as

@@ -4461,8 +4461,8 @@ export function sensoryDome(root, { skin, ridge, light }, opts) {
 /* --------------------------------------------------------------------------
  * The Acolyte (#1439, on the Chorister's rule): the planted scout grown.
  * It added a limb walked out and planted with a knuckle at every joint,
- * rooted in the lobes' flank, as the Directorate's `tergiteFlank` and
- * `plantedLimbs` are in that navy's language (directorate.mjs). #2028
+ * rooted in the lobes' flank, as the Directorate's `plantedLimbs` is in
+ * that navy's language (directorate.mjs). #2028
  * rebuilt the hull to the silhouette law, which grows a shared kind's
  * limbs as one pair of fins: its array is a pair of pads now (`padPair`,
  * at the foot of this file), and the limbs and the flank they read went

@@ -863,6 +863,19 @@ and no row below is open.
 | The loudness collar crossing its own structure’s roof | [#1583](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1583) |
 | Scours and stone trails still running north–south | [#1573](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1573) |
 
+**What the map review found**
+
+| Work | Issue |
+| --- | --- |
+| Marked kelp beds standing almost no kelp | [#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366) |
+| The crater’s animals placed on the shipped maps | [#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367) |
+| The Kelp Labyrinth’s walls and base shelves raised off its flat floor | [#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368) |
+| The crater’s camera feel on every map, and one shipped map played in three dimensions | [#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370) |
+| Five storytelling props the biome doc promises, modelled | [#2371](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2371) |
+| Buried tentacles, shoals lost in the snow, and harmless animals barred from every start | [#2372](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2372) |
+| Props gathered into groves and rubble, and roofs wearing their biome’s rock | [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) |
+| The Commune’s sown gardens standing farm rows | [#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381) |
+
 **The roster, wave by wave**
 
 | Work | Issue |
@@ -990,6 +1003,14 @@ and no row below is open.
 | The Chorister’s portrait predating its cut | [#2342](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2342) |
 | The orders panel and both logs drawing flat grey on the glass HUD | [#2344](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2344) |
 | A rematch against an AI never starting | [#2345](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2345) |
+| A development build ceasing to draw a match when a dropped renderer empties shared pools | [#2348](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2348) |
+| The Directorate’s Sentinel Turret standing 3 m clear of the seabed | [#2356](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2356) |
+| The light rig’s 1,800 m rule holding for a hull’s side and not its back | [#2360](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2360) |
+| The map’s colours hanging over the horizon from a low camera at High | [#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361) |
+| A right click on the console ordering the hull to the water behind it | [#2375](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2375) |
+| The free-water frame test counting between a strip and a console that have moved | [#2377](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2377) |
+| A click home leaving a hull at the foot of its own terrace | [#2382](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2382) |
+| `Ctrl` + `C` over a selected hull dropping a depth charge | [#2383](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2383) |
 
 **How the project runs**
 
@@ -1053,6 +1074,9 @@ and no row below is open.
 | The Directorate’s pale lips dulled, so none burns white from low | [#2318](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2318) |
 | The Consortium’s lamp glass dulled on a silent ship | [#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323) |
 | The Directorate’s lamp glass dulled on a silent ship | [#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329) |
+| High drawing on two of the campaign’s twenty maps | [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) |
+| The wall under a map’s edge drawing nearly black at High | [#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374) |
+| Sorrowgate’s masonry and arch still drawing Low at High | [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378) |
 
 **Store art**
 

@@ -27,6 +27,7 @@ import { dispatchWindow } from './support/headless.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { collarRadius, SELECTION_GAP_M } from '../src/game/EchoRenderer.ts';
 import { searchlightCount } from '../src/game/searchlights.ts';
+import { menuBox } from '../src/game/consoleLayout.ts';
 import {
   CONSOLE_HEIGHT,
   HINT_LINE_HEIGHT,
@@ -876,6 +877,44 @@ describe("where a marker's name stands (#1662)", () => {
       assert.ok(box !== undefined, 'the name went with the panels');
       assert.ok(!under(box), 'the name is under a panel');
       holdsTheRule(world, WIDE, box);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('keeps out from under MENU, which stands on the water (docs/ui-ux.md §12.5)', async () => {
+    // Held still: the sway would move the ring under MENU's edge as it pleased.
+    const world = await placed(
+      [QUIET],
+      (w) => w.conn.focusWorld(2000, 2000, 2600),
+      (w) => w.conn.setReducedMotion(true)
+    );
+    try {
+      const menu = menuBox(1280, 720);
+      const under: Box = { x0: menu.x, y0: menu.y, x1: menu.x + menu.w, y1: menu.y + menu.h };
+      // A ring whose top the frame puts under MENU's capsule, wide enough to run
+      // out from under it to the left while it is still on the water.
+      const within = { x: menu.x + menu.w / 2, y: menu.y + 14 };
+      const off = (mark: Mark): number => {
+        const ring = ringOf(world, mark);
+        if (ring.length === 0) return Infinity;
+        const top = highest(ring);
+        return Math.hypot(top.x - within.x, top.y - within.y);
+      };
+      let mark: Mark = { ...QUIET, radiusM: 700 };
+      for (let x = 1000; x <= 4000; x += 40) {
+        for (let y = 1000; y <= 4000; y += 40) {
+          const each = { ...mark, x, y };
+          if (off(each) < off(mark)) mark = each;
+        }
+      }
+      world.chart.setMissionMarkers(missionOf([mark]));
+      world.frame(2);
+      const [box] = nameBoxes(world);
+      assert.ok(box !== undefined, 'the name is drawn');
+      assert.ok(meets(over(highest(ringOf(world, mark)), box), under), 'the premise: over the top');
+      assert.ok(!meets(box, under), `the name is under MENU, ${JSON.stringify(box)}`);
+      holdsTheRule(world, mark, box);
     } finally {
       world.teardown();
     }

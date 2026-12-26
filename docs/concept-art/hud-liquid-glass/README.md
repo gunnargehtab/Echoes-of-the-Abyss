@@ -267,7 +267,9 @@ documents were amended from them (#2182):
 
 - **§2's console** is 246 px: 44 px tab capsules over 188 px blocks, where the client's was
   208 px with 24 px tabs. A block holds its rim band, its title and three rows of 44 px
-  cells, none of them on the band, which 172 px cannot.
+  cells, none of them on the band, which a 172 px block cannot. The built console is lower
+  than these frames since later in December 2026: 172 px in all, its tabs in the command
+  card's head, MENU on the water and its rows 36 px ([ui-ux.md](../../ui-ux.md) §2).
 
 - **§2's orders panel** is 288 px wide, where the contact log and the mission log stay 340.
   At 340 its foot reached about 5,000 px into the centre box, since §2 makes it as tall as

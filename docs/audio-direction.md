@@ -691,8 +691,20 @@ together, so nothing about which contact is louder than which changes. What arri
 the player's own, as all that a ping finds does, is charged whole until it has landed: the ping and
 its finds are one thing they did.
 And what stands forward for a player gone quiet (§4) is charged as though it still stood back, which
-puts a full bus 3 dB over the rule, and five with §8's families on: charged for its five, it would
-come forward by two.
+puts a full bus 3 dB over the rule: charged for its five, it would come forward by two.
+
+**With §8's families on it is charged for half** (#2254). A thump leaves the bus three quarters of
+its period and a family's voice never stops, so charged like a thump a full bus of them stood five
+over, and charged in full it would not come forward at all. At half it stands three over, as the
+thumps do, before the levels below. Eight come forward by three, and one or two by the whole five.
+
+**And each family has a level of its own**, set by what it measures. They were held at one gain, and
+at one gain a square wave carries nearly 5 dB more than a sawtooth. Take eight known contacts of one
+family, 250 to 950 m off and brought forward. Even at the half charge every family peaked over the
+exposure strike in one water or another, the Consortium at -8 LUFS and torpedoes at -6. At its own
+level each peaks at -13.5 or under, in any water. The bus does not charge less for a level, or it
+would give it back. What it costs is that a contact alone and already classified arrives 2 to 5 dB
+under a thump. The mechanism and its pitch say what it is (§8), and being louder does not.
 
 For the law to be true the voices have to *be* out of phase: each starts at its own point in its
 cycle and stands a few cents off the rest, where five tracks found on consecutive ticks had

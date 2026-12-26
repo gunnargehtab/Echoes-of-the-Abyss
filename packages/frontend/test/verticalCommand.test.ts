@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, describe, it, mock } from 'node:test';
-import type { Graphics, GraphicsPath } from 'pixi.js';
+import type { Graphics, GraphicsPath, Text } from 'pixi.js';
 import { InstancedMesh, LineSegments, Matrix4, type Object3D } from 'three';
 import { CAMERA_FEEL, DEPTH, Faction, ResolutionTier } from '@echoes/shared';
 import {
@@ -20,7 +20,7 @@ import {
 } from './support/headless.ts';
 import { cannedMap, cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { EchoRenderer, type RendererCallbacks } from '../src/game/EchoRenderer.ts';
-import { BLOCK_GAP, BLOCK_W, consoleBlocks } from '../src/game/consoleLayout.ts';
+import { BLOCK_GAP, BLOCK_W, consoleBlocks, menuBox } from '../src/game/consoleLayout.ts';
 import type { DepthCues } from '../src/game/depthCues.ts';
 import type { MovePreviewReading } from '../src/game/movePreview.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
@@ -68,6 +68,29 @@ describe('edge marks', () => {
     const corner = edgeMark(rect, 16, 1500, 1300)!;
     assert.ok(Math.abs(corner.y - 534) < 1e-9);
     assert.ok(corner.x < 984);
+  });
+
+  it('stops short of a control in the corner, on the same line', () => {
+    const at = { x: 850, y: 490 };
+    let stopped = 0;
+    for (let degrees = 0; degrees < 360; degrees += 1) {
+      const angle = (degrees * Math.PI) / 180;
+      const [px, py] = [500 + Math.cos(angle) * 4000, 300 + Math.sin(angle) * 4000];
+      const free = edgeMark(rect, 16, px, py)!;
+      const mark = edgeMark(rect, 16, px, py, at)!;
+      assert.ok(mark.x <= at.x - 16 + 1e-9 || mark.y <= at.y - 16 + 1e-9, `${degrees}°: on it`);
+      assert.equal(mark.angle, free.angle, `${degrees}°: it still points out`);
+      if (free.x <= at.x - 16 || free.y <= at.y - 16) {
+        assert.deepEqual(mark, free, `${degrees}°: nothing in its way`);
+        continue;
+      }
+      stopped += 1;
+      const cross = (mark.x - 500) * (free.y - 300) - (mark.y - 300) * (free.x - 500);
+      assert.ok(Math.abs(cross) < 1e-6, `${degrees}°: on the line to the contact`);
+      const edge = Math.min(Math.abs(mark.x - (at.x - 16)), Math.abs(mark.y - (at.y - 16)));
+      assert.ok(edge < 1e-9, `${degrees}°: ${edge} short of the control's own inset`);
+    }
+    assert.ok(stopped > 5, `the premise: ${stopped} lines run into the control`);
   });
 
   it('says what each tier earned, and infers no depth for a Tier 2 contact', () => {
@@ -440,6 +463,59 @@ describe('the instruments on the study', () => {
         ribboned.every((p) => p.x >= RIBBON_UNITS),
         `no mark under the ribbon: ${ribboned.map((p) => Math.round(p.x))}`
       );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('keeps every edge mark and its words off MENU (docs/ui-ux.md §12.5)', async () => {
+    const world = await boot({ study: true });
+    const chart = world.chart as unknown as {
+      project(...args: unknown[]): object | null;
+      drawEdgeMarks(): void;
+      edgeTexts: Text[];
+    };
+    let place = { x: 0, y: 0 };
+    mock.method(chart, 'project', () => ({ ...place, visible: true, pxPerM: 1 }));
+    try {
+      let short = 0;
+      let words = 0;
+      // Down to 578 units wide, the least the console stands whole in (§12.5).
+      for (const [width, height] of [
+        [1920, 1080],
+        [1440, 900],
+        [1280, 720],
+        [900, 1080],
+        [578, 900],
+      ] as const) {
+        world.app.resize(width, height);
+        const menu = menuBox(width, height);
+        const meets = (x0: number, y0: number, x1: number, y1: number): boolean =>
+          x1 > menu.x && x0 < menu.x + menu.w && y1 > menu.y && y0 < menu.y + menu.h;
+        for (let degrees = 0; degrees < 360; degrees += 1) {
+          const angle = (degrees * Math.PI) / 180;
+          place = {
+            x: width / 2 + Math.cos(angle) * 9000,
+            y: height / 2 + Math.sin(angle) * 9000,
+          };
+          chart.drawEdgeMarks();
+          const at = `${width} by ${height}, ${degrees}°`;
+          for (const tip of strokeStarts(world.privates.edgeMarkG)) {
+            // The tip is the mark's outermost point; its arms run back inward.
+            assert.ok(!meets(tip.x - 1, tip.y - 1, tip.x + 1, tip.y + 1), `${at}: on MENU`);
+            if (tip.x > menu.x - 16 && Math.abs(tip.y - (menu.y - 16)) < 1e-6) short += 1;
+          }
+          for (const text of chart.edgeTexts.filter((each) => each.visible)) {
+            const x = text.x - text.width * text.anchor.x;
+            const y = text.y - text.height * text.anchor.y;
+            const over = meets(x, y, x + text.width, y + text.height);
+            assert.ok(!over, `${at}: ${text.text} on MENU`);
+            words += 1;
+          }
+        }
+      }
+      assert.ok(short > 10, `the premise: ${short} marks stop over MENU`);
+      assert.ok(words > 1000, `the premise: ${words} marks say something`);
     } finally {
       world.teardown();
     }
