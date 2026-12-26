@@ -2,8 +2,8 @@
 
     python3 docs/screenshots/issue-2333/built/play.py <before-dir> <built-dir> <out.jpg> [navy]
 
-It prints the near-white pixels of each frame's world, between the console and the top strip: luma over 200 of
-255, and no more than 60 between the channels.
+It prints the near-white pixels of each frame between the console and the top strip, the panels there included:
+luma over 200 of 255, and no more than 60 between the channels.
 """
 
 import sys
