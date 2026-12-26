@@ -28,7 +28,8 @@
  *   hull — the route ends at the reachable cell closest to the goal, and the
  *   final leg is steered straight, exactly as every leg used to be. The hull
  *   ends up pressed against the ground nearest its order, which is what it did
- *   before, only now it gets there.
+ *   before, only now it gets there. One that rises there ends at the nearest
+ *   cell no roof stops it in (#2394).
  *
  * Every array is sized once per world and reused across calls: a route is
  * planned inside the 60 Hz step and must not be the thing that allocates there.
@@ -122,6 +123,8 @@ export interface PathPlan {
   exhausted: boolean;
   /** How far short of the order that search ended (`Pathfinder.shortBy`). */
   shortBy: number;
+  /** The depth the hull was rising to at that search, as `Pathfinder.findPath` takes it. */
+  risesToM: number;
   /**
    * The nearest an exhausted plan's hull has been to the waypoint it steers at, and
    * the tick it last got a metre nearer: how one held off it by others is told
@@ -182,6 +185,11 @@ export class Pathfinder {
    * whether the goal cell itself was reached. `out` is left empty when the
    * two points share a cell, or when nothing beyond the start cell is
    * reachable — both mean "steer straight", and the caller does.
+   *
+   * `risesToM` is the depth the hull is rising to, or 0 for one that rises as far as
+   * the ground asks; without it the hull is taken to keep its depth. Beside a wall
+   * with a tunnel through it the nearest water to an order on top is in the tunnel,
+   * and a climb begun there ended at the roof for good.
    */
   findPath(
     terrain: Terrain,
@@ -190,7 +198,8 @@ export class Pathfinder {
     toX: number,
     toY: number,
     depthM: number,
-    out: number[]
+    out: number[],
+    risesToM = Infinity
   ): boolean {
     out.length = 0;
     const cols = this.cols;
@@ -268,7 +277,16 @@ export class Pathfinder {
       }
     }
 
-    this.shortBy = found ? 0 : bestH;
+    if (!found) {
+      const rises = (n: number): boolean => {
+        const cx = n % cols;
+        const x = n === start ? fromX : terrain.cellCentreX(cx);
+        const y = n === start ? fromY : terrain.cellCentreY((n - cx) / cols);
+        return terrain.canRiseOver(x, y, toX, toY, depthM, risesToM);
+      };
+      if (!rises(best)) best = this.nearestClosed(rises) ?? best;
+    }
+    this.shortBy = found ? 0 : h[best]!;
     const end = found ? goal : best;
     if (end === start) return false;
 
@@ -316,6 +334,24 @@ export class Pathfinder {
       i = pick + 1;
     }
     return found;
+  }
+
+  /**
+   * The cell nearest the goal that the search just run reached and `fits` takes, the
+   * shorter way there breaking a tie, then the lower index; undefined where none does.
+   */
+  private nearestClosed(fits: (cell: number) => boolean): number | undefined {
+    const { g, h, closedStamp, run } = this;
+    let nearest: number | undefined;
+    for (let n = 0; n < closedStamp.length; n++) {
+      if (closedStamp[n] !== run) continue;
+      if (nearest !== undefined) {
+        if (h[n]! > h[nearest]!) continue;
+        if (h[n] === h[nearest] && g[n]! >= g[nearest]!) continue;
+      }
+      if (fits(n)) nearest = n;
+    }
+    return nearest;
   }
 
   /**

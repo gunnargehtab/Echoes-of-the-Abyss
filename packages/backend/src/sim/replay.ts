@@ -53,10 +53,13 @@ import { eidOfLocalId } from './world.ts';
  * (#2389), so a hull pressed along a cliff is no longer rounded into it, and a hold, a
  * deck or a yard beside a wall puts its hulls out in open water (#2390, #2396). A hull
  * following the floor keeps a climb at the end of its route, and the way it opens
- * (#2391). The file layout is unchanged. A v34 recording on the Labyrinth diverges at
- * its first checkpoint, and one on any other map at the first of these it meets: a
- * step the rounding decides, whether or not a hull slipped, a hold, a deck or a yard
- * opened beside a wall, a climb. That would be reported as a fault in determinism.
+ * (#2391). A route that ends short of its order ends where the hull can climb (#2394),
+ * and is searched again where others hold the hull off its next turn (#2395). The file
+ * layout is unchanged. A v34 recording on the Labyrinth diverges at its first
+ * checkpoint, and one on any other map at the first of these it meets: a step the
+ * rounding decides, whether or not a hull slipped, a hold, a deck or a yard opened
+ * beside a wall, a craft's station in a building (#2398), a climb, a jam. That would
+ * be reported as a fault in determinism.
  *
  * 34: handles have a key of their own (#1959). A file carries the 128-bit
  * secret its contact and mark handles were minted under, beside the seed that

@@ -128,12 +128,18 @@ function steerPoint(
     plan !== undefined && !plan.exhausted && tick - plan.tick >= MOVEMENT.ROUTE_REVALIDATE_TICKS;
 
   const level = plan !== undefined && plan.exhausted && depthM <= plan.levelM;
+  // A route that climbs for itself, on volumetric ground, needs none of what follows.
+  const orders = !volumetric && hasComponent(world, DepthOrder, eid);
+  const follows = orders && DepthOrder.follow[eid] === 1;
+  const rising = orders && DepthOrder.active[eid] === 1 && DepthOrder.targetM[eid]! < depthM;
+  const risesToM = follows ? 0 : rising ? DepthOrder.targetM[eid]! : Infinity;
+  const toldToRise = plan !== undefined && plan.exhausted && plan.risesToM > risesToM;
   const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, tick);
   // What the last search left, read before this one overwrites it.
   const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
   const shortBy = plan === undefined ? 0 : plan.shortBy;
 
-  if (plan === undefined || groundMoved || depthMoved || due || level || stalled) {
+  if (plan === undefined || groundMoved || depthMoved || due || level || stalled || toldToRise) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -151,6 +157,7 @@ function steerPoint(
         index: 0,
         exhausted: false,
         shortBy: 0,
+        risesToM,
         nearestM: Infinity,
         nearestTick: tick,
       };
@@ -162,6 +169,7 @@ function steerPoint(
     plan.depthM = depthM;
     plan.tick = tick;
     plan.index = 0;
+    plan.risesToM = risesToM;
     plan.nearestM = Infinity;
     if (terrain.segmentAdmits(px, py, tx, ty, depthM)) {
       plan.waypoints.length = 0;
@@ -191,12 +199,18 @@ function steerPoint(
         if (plan.depths[i] !== plan.holdDepthM) plan.owesHold = true;
       }
     } else {
-      plan.exhausted = !world.pathfinder.findPath(terrain, px, py, tx, ty, depthM, plan.waypoints);
+      plan.exhausted = !world.pathfinder.findPath(
+        terrain,
+        px,
+        py,
+        tx,
+        ty,
+        depthM,
+        plan.waypoints,
+        risesToM
+      );
       plan.shortBy = world.pathfinder.shortBy;
     }
-    // A route that climbs for itself, on volumetric ground, needs none of this.
-    const follows =
-      !volumetric && hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
     plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
     if (follows) {
       keepTheWay(terrain, plan, px, py, depthM < sealedAtM && plan.shortBy < shortBy);

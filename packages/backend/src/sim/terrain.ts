@@ -492,6 +492,35 @@ export class Terrain {
   }
 
   /**
+   * Whether a hull at `depthM` steering straight from (x0, y0) at (x1, y1) can rise
+   * over the first ground that stops it, to `risesToM` at the shallowest: whether no
+   * roof on the way there is deeper than that ground (#2394). True too where it would
+   * not get over whatever the roof, and where what stops it is no ground it could
+   * climb: rock to the surface, or a roof it has to dive under.
+   */
+  canRiseOver(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    depthM: number,
+    risesToM: number
+  ): boolean {
+    const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
+    let roofM = 0;
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples;
+      const index = this.index(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
+      const floorM = this.floor[index]!;
+      const ceilingM = this.ceiling[index]!;
+      if (depthM < ceilingM || ceilingM >= floorM) return true;
+      if (depthM > floorM) return roofM <= floorM || risesToM > floorM;
+      roofM = Math.max(roofM, ceilingM);
+    }
+    return true;
+  }
+
+  /**
    * The next ground up from `depthM`: the deepest floor on the map shallower than
    * it, NaN where there is none. A hull rising past it can cross ground it could
    * not, so this is where a route sealed below may open.

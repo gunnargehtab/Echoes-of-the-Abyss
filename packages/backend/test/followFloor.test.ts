@@ -392,48 +392,48 @@ describe('floor-following', () => {
   });
 });
 
-describe('a climb is kept, and so is the way it opens (#2391)', () => {
-  /** One hull on the floor of a shipped map, alone, sent by an ordinary click. */
-  function sent(
-    mapId: string,
-    kind: UnitKind,
-    from: readonly [number, number],
-    to: readonly [number, number]
-  ) {
-    const m = new Match(mapById(mapId), { fauna: false, seed: 9 });
-    m.addPlayer(0, Faction.Directorate);
-    const { terrain } = m.world;
-    const eid = spawnUnit(m.world, {
-      kind,
-      slot: 0,
-      faction: Faction.Directorate,
-      x: from[0],
-      y: from[1],
-      depth: terrain.floorAt(...from) - FOLLOW_FLOOR.CLEARANCE_M,
-    });
-    // The trip is the subject, not what the deep does to a hull rated short of it.
-    Health.hp[eid] = Health.max[eid] = 1e9;
-    m.orderMove(0, eid, ...to, false, terrain.floorAt(...to));
-    // A dive is over 20 m: beside a wall a follower rises and settles a few (#2385).
-    let dives = 0;
-    let fromM = Position.depth[eid]!;
-    let counted = false;
-    let highestM = fromM;
-    for (let t = 0; MoveOrder.active[eid] === 1 && t < 600; t += 1 / SIM.TICK_HZ) {
-      m.update(STEP_MS);
-      const depthM = Position.depth[eid]!;
-      highestM = Math.min(highestM, depthM);
-      if (DepthOrder.descending[eid] !== 1) {
-        fromM = depthM;
-        counted = false;
-      } else if (depthM - fromM > 20 && !counted) {
-        dives++;
-        counted = true;
-      }
+/** One hull on the floor of a shipped map, alone, sent by an ordinary click. */
+function sent(
+  mapId: string,
+  kind: UnitKind,
+  from: readonly [number, number],
+  to: readonly [number, number]
+) {
+  const m = new Match(mapById(mapId), { fauna: false, seed: 9 });
+  m.addPlayer(0, Faction.Directorate);
+  const { terrain } = m.world;
+  const eid = spawnUnit(m.world, {
+    kind,
+    slot: 0,
+    faction: Faction.Directorate,
+    x: from[0],
+    y: from[1],
+    depth: terrain.floorAt(...from) - FOLLOW_FLOOR.CLEARANCE_M,
+  });
+  // The trip is the subject, not what the deep does to a hull rated short of it.
+  Health.hp[eid] = Health.max[eid] = 1e9;
+  m.orderMove(0, eid, ...to, false, terrain.floorAt(...to));
+  // A dive is over 20 m: beside a wall a follower rises and settles a few (#2385).
+  let dives = 0;
+  let fromM = Position.depth[eid]!;
+  let counted = false;
+  let highestM = fromM;
+  for (let t = 0; MoveOrder.active[eid] === 1 && t < 600; t += 1 / SIM.TICK_HZ) {
+    m.update(STEP_MS);
+    const depthM = Position.depth[eid]!;
+    highestM = Math.min(highestM, depthM);
+    if (DepthOrder.descending[eid] !== 1) {
+      fromM = depthM;
+      counted = false;
+    } else if (depthM - fromM > 20 && !counted) {
+      dives++;
+      counted = true;
     }
-    return { arrived: MoveOrder.active[eid] === 0, dives, highestM };
   }
+  return { arrived: MoveOrder.active[eid] === 0, dives, highestM };
+}
 
+describe('a climb is kept, and so is the way it opens (#2391)', () => {
   it('takes a hull out of one basin of the Rift and into the next, over the shelf between', () => {
     // It used to dive back at the wall between them 69 times in 750 s.
     const trip = sent('abyssal-rift-corridor', UnitKind.Cruiser, [2955, 2415], [7299, 2837]);
@@ -510,5 +510,74 @@ describe('big hulls of a fleet get past a turn they stand round (#2395)', () => 
       assert.ok(depth < 700, `one Cruiser is ${at} after 300 s, and never climbed`);
       assert.ok(Math.hypot(x - 9013, y - 1861) < 400, `one is ${at}, short of its terrace`);
     }
+  });
+});
+
+describe('no climb ends under a roof (#2394)', () => {
+  /**
+   * The tops of the walls round one of a map's roofed ways through them, and a deep
+   * place on either side. The nearest water to each is under the roof.
+   */
+  for (const [mapId, columns, rows, starts] of [
+    [
+      'ventfront-divide',
+      [2375, 2625, 2875],
+      [3625, 4375],
+      [
+        [5868, 2378],
+        [1945, 7106],
+      ],
+    ],
+    [
+      'kelp-labyrinth',
+      [2125, 2375, 2625, 2875],
+      [2125, 2375, 2625, 2875],
+      [
+        [3000, 1300],
+        [4100, 4100],
+      ],
+    ],
+  ] as const) {
+    it(`a click takes a hull onto each wall top beside one: ${mapId}`, () => {
+      const terrain = terrainFor(mapById(mapId)!);
+      const tops: [number, number][] = [];
+      for (const x of columns) {
+        for (const y of rows) if (terrain.floorAt(x, y) < 520) tops.push([x, y]);
+      }
+      assert.ok(tops.length >= 6, 'the premise: the walls stand round it');
+      const lost: string[] = [];
+      for (const [i, top] of tops.entries()) {
+        const trip = sent(mapId, UnitKind.Corvette, starts[i % 2]!, top);
+        if (!trip.arrived) lost.push(`${top} from ${starts[i % 2]}: up at ${trip.highestM} m`);
+      }
+      assert.deepEqual(lost, [], `${lost.length} of ${tops.length} never arrive`);
+    });
+  }
+
+  /** A hull in the Ventfront's west tunnel, sent over the wall it runs through. */
+  function inTheTunnel(depth: number, ...over: [] | [number]) {
+    const m = new Match(mapById('ventfront-divide'), { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...corvette, x: 2625, y: 4000, depth });
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMove(0, eid, 2625, 3600, false, ...over);
+    advance(m, 60);
+    const at = () => `at ${Position.x[eid]}, ${Position.y[eid]}, ${Position.depth[eid]} m`;
+    return { m, eid, at };
+  }
+
+  it('one told to rise over the wall leaves the tunnel to do it', () => {
+    const { eid, at } = inTheTunnel(1000, 250);
+    assert.equal(MoveOrder.active[eid], 0, `it is ${at()} after a minute`);
+  });
+
+  it('and so does one told to rise once it stands at the wall', () => {
+    const { m, eid, at } = inTheTunnel(540);
+    assert.equal(MoveOrder.active[eid], 1, 'the premise: at its own depth it cannot get there');
+    assert.ok(m.world.terrain.ceilingAt(Position.x[eid]!, Position.y[eid]!) === 520, at());
+    m.orderDepth(0, eid, 250);
+    advance(m, 60);
+    assert.equal(MoveOrder.active[eid], 0, `it is ${at()} a minute after`);
   });
 });
