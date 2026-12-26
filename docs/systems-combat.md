@@ -803,10 +803,11 @@ In order, every tick:
 
 **A craft goes round its carrier, never through it.** The launch ring is fixed to the map,
 not to the target, so a craft can enter the water astern with its target on the far side of
-the hull that launched it. It steers round that hull, on the side that is water where the
-other is a wall, and keeps to the side it took until the hull is out of its way. Where the
-two touch it is the craft that gives way: a flight that shoved its carrier toward the fight
-would undo the kilometre it exists to buy.
+the hull that launched it. It steers round that hull on the side its target lies, or on the
+side that is water where that one is a wall. On the way to a turn of its route it keeps to
+the side it took until the hull is out of its way. Where the two touch it is the craft that
+gives way: a flight that shoved its carrier toward the fight would undo the kilometre it
+exists to buy.
 
 **The flight takes no orders.** A craft is its owner's — it is on their side, it is in their
 own-force reports, it dies to their carelessness — and it is refused every order in the book,

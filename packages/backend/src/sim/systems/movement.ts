@@ -107,7 +107,7 @@ function steerPoint(
       // its point (a chase, a queued leg, a harvest loop), and the hull it
       // dived is still owed back. A player's immediate order drops the plan
       // in `Match` instead, which drops the debt with it. A craft half way
-      // round its carrier goes on round it (`roundSide`).
+      // round its carrier, to a turn, goes on round it (`roundSide`).
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
       plan.riseM = NaN;
@@ -509,9 +509,12 @@ function roundsClear(
  * case that found this and the one a ring angle of pi lands on to the metre.
  * Where rock is on the way round that side and not on the other it takes the
  * other: a carrier against a wall pinned a craft between the two (#2390).
- * It keeps to the side it has taken until the carrier is out of its way. Its
- * route is searched again as it goes, and near a wall the first turn of that
- * can jump to the carrier's other side, and back when the craft follows it.
+ * On the way to a turn of its route it keeps to the side it has taken until
+ * the carrier is out of its way. The route is searched again as it goes, and
+ * near a wall its first turn can jump to the carrier's other side, and back when
+ * the craft follows it. Straight for its order it takes the side the leg leans
+ * to now: a carrier under way brings the aim over to its other side, and a craft
+ * that kept to the old one flew beside the hull and round its bow.
  * A craft already touching its carrier (the carrier drove into it) slides
  * round it instead, and `separationSystem` puts it clear without moving the
  * carrier. An aim inside the disk is left alone: nothing sends a craft there
@@ -524,7 +527,7 @@ function roundsClear(
 function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): void {
   const carrier = Craft.carrier[eid]!;
   const plan = world.paths.get(eid)!;
-  const kept = plan.roundSide;
+  const kept = plan.index < plan.waypoints.length >> 1 ? plan.roundSide : 0;
   plan.roundSide = 0;
   if (!hasComponent(world, Position, carrier)) return;
   const cx = Position.x[carrier]! - px;
@@ -551,7 +554,7 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   // Clear of it: does the leg pass inside the disk before the aim?
   if (!touching && (along >= leg || d2 - along * along >= clear2)) return;
 
-  // Which side of the carrier to pass: the one it is on already, else the leg's own.
+  // Which side of the carrier to pass: the one kept to a turn, else the leg's own.
   const cross = cx * ay - cy * ax;
   let side = kept !== 0 ? kept : cross < 0 ? -1 : 1;
   if (!roundsClear(world, eid, carrier, clear, side)) {

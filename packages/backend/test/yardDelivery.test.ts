@@ -1,9 +1,9 @@
 /**
  * Where a yard puts the hull it has built (#2396).
  *
- * Just off its apron, toward the middle of the map, in water: beside a wall that spot
- * was in the rock, where a hull may step anywhere, and it sailed through until the
- * ground had lifted it out.
+ * Just off its apron, toward the middle of the map. Beside a wall that spot was in the
+ * rock, where a hull may step anywhere, and it sailed through until the ground had lifted
+ * it out. So there it comes out on the yard's far side, in water.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +13,7 @@ import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure } from '../src/sim/world.ts';
-import { MoveOrder, Position, Unit } from '../src/sim/components.ts';
+import { Position, Unit } from '../src/sim/components.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const APART_M = structureStatsFor(StructureKind.Foundry).radiusM + 60;
@@ -64,8 +64,8 @@ describe('a yard delivers its hulls in open water (#2396)', () => {
       // wall, and one in four never left it.
       assert.ok((hx - x) * cx + (hy - y) * cy < 0, `${spot} it is on the wall's side`);
       for (let i = 0; i < 60 * SIM.TICK_HZ; i++) match.update(STEP_MS);
-      const at = `${Position.x[hull]!.toFixed(0)}, ${Position.y[hull]!.toFixed(0)}`;
-      assert.equal(MoveOrder.active[hull], 0, `a minute on it is still under way, at ${at}`);
+      const leftM = Math.hypot(Position.x[hull]! - rallyX, Position.y[hull]! - y);
+      assert.ok(leftM < 50, `a minute on it is ${leftM.toFixed(0)} m from its rally point`);
     });
   }
 

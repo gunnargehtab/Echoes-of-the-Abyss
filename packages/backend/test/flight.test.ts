@@ -673,6 +673,37 @@ describe('a deck beside a wall (#2390)', () => {
     });
   }
 
+  it('sends every craft at its target, round a carrier that sails on, by the side it lies on now', () => {
+    // Open water. The carrier sails across the way to the target, and as it does the target
+    // comes to lie on its other side. A craft that kept to its first side flew beside the
+    // hull and round its bow, 19.5 s to its gun's reach where 11 do.
+    const kind = UnitKind.Succentor;
+    const { capacity, craft: craftKind } = statsFor(kind).flight!;
+    const match = water(Faction.Directorate, Faction.Bathyarch);
+    const eid = hull(match, 0, Faction.Directorate, kind, 6000, 6000, 600);
+    const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch, depth: 600 };
+    const target = spawnUnit(match.world, { ...foe, x: 6300, y: 6950, weaponsCold: true });
+    Health.hp[target] = Health.max[target] = 1e6;
+    match.orderMove(0, eid, 6900, 6700);
+    match.orderAttackContact(0, eid, handleFor(match, target));
+    const launchedS = new Map<number, number>();
+    const cameS = new Map<number, number>();
+    const reachM = statsFor(craftKind).attackRangeM;
+    for (let t = 0; t < FLIGHT.LAUNCH_INTERVAL_S * capacity + 20; t += 1 / SIM.TICK_HZ) {
+      match.update(STEP_MS);
+      for (const craft of flightOf(match, eid)) {
+        if (!launchedS.has(craft)) launchedS.set(craft, t);
+        const awayM = Math.hypot(Position.x[craft]! - 6300, Position.y[craft]! - 6950);
+        if (awayM <= reachM && !cameS.has(craft)) cameS.set(craft, t);
+      }
+    }
+    assert.equal(cameS.size, capacity, 'the premise: the whole deck went, and came');
+    for (const [craft, t] of cameS) {
+      const tookS = t - launchedS.get(craft)!;
+      assert.ok(tookS < 15, `a craft took ${tookS.toFixed(1)} s`);
+    }
+  });
+
   it('gives no craft a station inside a building (#2398)', () => {
     // Beside the player's own Bastion and Foundry, whose footprints take a place or two
     // of the ring. At the depth this navy's craft are rated for.
