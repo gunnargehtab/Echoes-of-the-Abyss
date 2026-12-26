@@ -527,6 +527,19 @@ describe('Terrain water column', () => {
     }
   });
 
+  it('names the next ground up from a depth, and the shallowest on a line (#2391)', () => {
+    const t = new Terrain(2000, 1000, 250, { floorM: 2600 });
+    t.fillGround(500, 0, 250, 1000, { floorM: 1800 });
+    t.fillGround(1500, 0, 250, 1000, { floorM: 700 });
+    assert.equal(t.nextGroundUp(2570), 1800);
+    // Level with ground a hull fits over it already: the next is the one above.
+    assert.equal(t.nextGroundUp(1800), 700);
+    assert.ok(Number.isNaN(t.nextGroundUp(700)), 'there is none above the highest');
+    assert.equal(t.shallowestAlong(100, 100, 400, 900), 2600);
+    assert.equal(t.shallowestAlong(100, 100, 1200, 900), 1800);
+    assert.equal(t.shallowestAlong(100, 100, 1600, 900), 700);
+  });
+
   it('makes a roofed passage reachable only from below its roof', () => {
     const t = new Terrain(4000, 4000, 250, { floorM: 2800 });
     t.fillGround(1000, 1000, 1000, 1000, { floorM: 380 });

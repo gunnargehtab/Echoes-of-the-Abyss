@@ -190,9 +190,11 @@ function steerPoint(
       plan.exhausted = !world.pathfinder.findPath(terrain, px, py, tx, ty, depthM, plan.waypoints);
       plan.shortBy = world.pathfinder.shortBy;
     }
-    const follows = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
+    // A route that climbs for itself, on volumetric ground, needs none of this.
+    const follows =
+      !volumetric && hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
     plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
-    if (follows && !volumetric) {
+    if (follows) {
       keepTheWay(terrain, plan, px, py, depthM < sealedAtM && plan.shortBy < shortBy);
     }
   }
