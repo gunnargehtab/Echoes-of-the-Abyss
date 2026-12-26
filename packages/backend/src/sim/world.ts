@@ -158,8 +158,8 @@ export interface SimWorld extends IWorld {
    * Hulls and structures hold clear in depth as well as in plan
    * (`MapDefinition.volumetric`): the development crater, by the owner's choice
    * on #1754 (docs/free-water-slice.md §9), and the Kelp Labyrinth (#2370,
-   * docs/systems-depth.md §2). False everywhere else, which keeps every other
-   * map's movement bit-for-bit as it was.
+   * docs/systems-depth.md §2). False everywhere else, so what it lifts moves no
+   * hull on another map.
    */
   volumetric: boolean;
   /**
