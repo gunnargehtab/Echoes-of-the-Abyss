@@ -144,10 +144,12 @@ export function patchLifeGlow(shader: { vertexShader: string; fragmentShader: st
  * light is `stride` floats of `staged`, its place then its width and level,
  * then, at a stride of 8, the way its seat faces.
  *
- * Float by float, every frame. The crater stands 41,375 jelly lights at High,
+ * Float by float, every frame. The crater stood 41,375 jelly lights so at High,
  * and a `subarray` view a field made two or three objects a light: in a
  * container profile (SwiftShader) that copy was 3 to 4 ms of High's 7.7 to
- * 10.4 ms of CPU a frame. The 3 December GPU run read 7.5 to 8.8 (#2087).
+ * 10.4 ms of CPU a frame. The 3 December GPU run read 7.5 to 8.8 (#2087). The
+ * card places a jelly's own since #2367 (jellyLight.ts), and the fry's, the deep
+ * fish's and the comb jellies' are what is left to copy.
  */
 export function copyStaged(
   staged: Float32Array,

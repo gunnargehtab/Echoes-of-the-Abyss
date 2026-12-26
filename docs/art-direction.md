@@ -2002,7 +2002,7 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
 `packages/frontend/test/farBloom.test.ts` holds the river over the bowl a whole lap
 long, its list, its seed, the eddy's direction, pace, width and wander, and its softer
 wave,
-`packages/frontend/test/jellyLight.test.ts` counts what writing a jelly's beads draws,
+`packages/frontend/test/jellyLight.test.ts` holds that no frame writes a lantern's lights,
 and `packages/frontend/test/tutorialLoading.test.mjs` counts the river's lanterns in the
 crater at High, none at Low, and holds it under reduced motion.
 

@@ -62,12 +62,14 @@ frames dropped that `main` keeps. The card hangs them now, from the matrix each 
 | Ventfront Divide, 240 lanterns | 4.2 ms | 0.7 ms |
 | Abyssal Rift Corridor, 360 | 4.9 ms | 0.2 ms |
 | Kelp Labyrinth, 240 | 3.0 ms | 0.2 ms |
-| Sent to the card for the lanterns, Ventfront | 2.5 MB | 15 kB, their bells' own |
+| Sent to the card for the lanterns, Ventfront | 2.5 MB, and their bells' 31 kB | their bells' 31 kB |
 
-The times are the median of 600 ticks of the layer in Node, with the real models and no ore in sight. They say nothing of
+The times are the median of 600 ticks of the layer in Node, with the real models. The layer was given neither the maps'
+kelp beds nor their ore, so fewer lanterns stood than in a match, and 802 of Ventfront's 1,846 animals. With both, the
+review timed 4.74 and 0.85 ms on Ventfront, 4.87 and 0.20 on the Rift, and 3.85 and 0.18 in the Labyrinth. None of it is
 the owner's machine, whose run is owed again on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 **No light moves.** [lanterns.mjs](lanterns.mjs) compiles the points' own program in a headless Chromium and reads each
 light back: 45,678 of them stand within 1.2 mm of where the old writer put them, which is a 32-bit number's rounding at
-8 km, with levels 3e-5 apart. A picture of the bed above after differs from two before by 5,504 and 6,807 pixels of 921,600, and
-those two from each other by 5,274.
+8 km, with levels 3e-5 apart. Of 921,600 pixels, a picture of the bed above taken after differs from two taken before in
+5,504 and 6,807 by over 2 of 255, and those two from each other in 5,274: the drifting snow.

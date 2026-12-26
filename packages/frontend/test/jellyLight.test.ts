@@ -15,12 +15,14 @@ import { describe, it } from 'node:test';
 import {
   type BufferAttribute,
   CustomBlending,
+  type DataTexture,
   DoubleSide,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   MeshBasicMaterial,
   MeshStandardMaterial,
   OneFactor,
+  type PointsMaterial,
   ShaderLib,
   Vector3,
   ZeroFactor,
@@ -310,6 +312,57 @@ describe('a jelly’s points of light (#1837)', () => {
     cloud.clear();
     assert.deepEqual([cloud.points.visible, cloud.count], [false, 0]);
     assert.equal(cloud.points.geometry.getAttribute('aBell'), undefined);
+    cloud.dispose();
+  });
+
+  it('hands the program its bells’ clock, stillness, river, shape and strands, and the palette’s token', () => {
+    const cloud = new JellyLights();
+    cloud.hang(SHAPE, SEATS, new InstancedBufferAttribute(new Float32Array(9 * 16), 16));
+    const material = cloud.points.material as PointsMaterial;
+    const shader = {
+      uniforms: {} as Record<string, { value: unknown }>,
+      vertexShader: ShaderLib.points.vertexShader,
+      fragmentShader: ShaderLib.points.fragmentShader,
+    };
+    material.onBeforeCompile(shader as never, undefined as never);
+    // The program the card compiles is the patched one, and its two texels are the ones
+    // `support/jellyRun.ts` reads: a bead's strand, then its own share, four a texel.
+    const { COUNT, BEADS } = STRANDS;
+    for (const text of [
+      'transformed = ( aBell * vec4( jellyLit.xyz, 1.0 ) ).xyz;',
+      `texelFetch( uJellyStrands, ivec2( jellyBead / ${BEADS}, gl_InstanceID ), 0 )`,
+      `texelFetch( uJellyStrands, ivec2( ${COUNT} + jellyBead / 4, gl_InstanceID ), 0 )`,
+      'jellyOwn = jellyFour[ jellyBead % 4 ];',
+    ]) {
+      assert.ok(shader.vertexShader.includes(text), text);
+    }
+    const handed = (...names: string[]) => names.map((name) => shader.uniforms[name]!.value);
+    const [shape, strands] = handed('uJellyShape', 'uJellyStrands') as [Vector3, DataTexture];
+    assert.deepEqual(shape.toArray(), [SHAPE.lipY, SHAPE.crownY, SHAPE.lipR]);
+    assert.deepEqual(strands.image.data, strandTable(9));
+    assert.deepEqual(
+      [strands.image.height, strands.image.width * 4 * 9],
+      [9, strandTable(9).length]
+    );
+    const bells = jellyUniforms(SHAPE);
+    try {
+      for (const [timeS, moves, near, palette] of [
+        [3, 1, 5, 'standard'],
+        [8, 0, 9, 'tritanopia'],
+      ] as const) {
+        setActivePalette(palette);
+        bells.uJellyTime.value = timeS;
+        bells.uJellyMoves.value = moves;
+        bells.uJellyNear.value = near;
+        cloud.update(bells, 9, 7);
+        assert.deepEqual(handed('uJellyTime', 'uJellyMoves', 'uJellyNear'), [timeS, moves, near]);
+        assert.equal(material.color.getHex(), PALETTES[palette].lantern);
+      }
+    } finally {
+      setActivePalette('standard');
+    }
+    // Seven stand among nine: a refused slot keeps its place, so none after it is cut off.
+    assert.equal((cloud.points.geometry as InstancedBufferGeometry).instanceCount, 9);
     cloud.dispose();
   });
 

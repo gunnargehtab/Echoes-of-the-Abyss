@@ -848,12 +848,20 @@ describe('a body’s own light at High (#1837)', () => {
       }
       assert.deepEqual([...new Set(programs)], [fleet]);
       // It drifts on the match's clock, and reduced motion holds it where the
-      // match's start stands it: the river's points follow the five's.
+      // match's start stands it: the river's bells follow the five's.
       const river = () =>
         Array.from(hung.getAttribute('aBell').array.subarray(fleet * 16, jellies * 16));
       const sent = () =>
         ['position', 'aGlow', 'aHung', 'aGlowFace'].map((of) => hung.getAttribute(of).version);
       const sentAt2s = sent();
+      // What the points' program is handed: the clock, whether it moves, and where the river starts.
+      const handed = () => {
+        const shader = { uniforms: {}, vertexShader: '', fragmentShader: '' };
+        layer.lantern.points.material.onBeforeCompile(shader);
+        const { uJellyTime, uJellyMoves, uJellyNear } = shader.uniforms;
+        return [uJellyTime.value, uJellyMoves.value, uJellyNear.value];
+      };
+      assert.deepEqual(handed(), [2, 1, fleet]);
       const at2s = river();
       layer.tick(0, undefined, 902000);
       const at902s = river();
@@ -861,6 +869,7 @@ describe('a body’s own light at High (#1837)', () => {
       layer.setReducedMotion(true);
       layer.tick(0, undefined, 2000);
       const held = river();
+      assert.deepEqual(handed(), [2, 0, fleet], 'reduced motion holds the strands and the wave');
       layer.tick(0, undefined, 902000);
       assert.deepEqual(river(), held);
       assert.notDeepEqual(held, at2s);
@@ -868,6 +877,18 @@ describe('a body’s own light at High (#1837)', () => {
       layer.tick(0, undefined, 2000);
       assert.deepEqual(river(), at2s);
       assert.deepEqual(sent(), sentAt2s, 'no frame wrote a point of a lantern');
+      // Ground that refuses a slot by the fleet keeps its place among the instances, so the
+      // river's last lanterns are still drawn and the refused one counts for none.
+      const [slotX, slotY] = FREE_WATER_HIGH_LIFE.JELLIES.SLOTS[1];
+      const shut = { ...cells, ceiling: cells.ceiling.slice() };
+      shut.ceiling[Math.floor(slotY / cells.cellM) * cells.cols + Math.floor(slotX / cells.cellM)] =
+        100;
+      layer.rebuild(shut, () => -132);
+      layer.tick(0, undefined, 2000);
+      assert.ok(layer.stats().jellyLights < jellies * each, 'positive control: a slot is refused');
+      assert.equal(layer.lantern.points.geometry.instanceCount, jellies);
+      layer.rebuild(cells, () => -132);
+      layer.tick(0, undefined, 2000);
       // Its file is drawn as a membrane there, and names itself the world pass's.
       const bells = layer.group.children.filter((c) => c.name === 'env-drift-jelly');
       assert.ok(bells.length > 0);
