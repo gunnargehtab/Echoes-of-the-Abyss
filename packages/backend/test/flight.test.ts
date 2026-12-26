@@ -548,6 +548,14 @@ describe('a deck beside a wall (#2390)', () => {
     ['50 m off a cliff', 'abyssal-rift-corridor', 6200, 3625, 600, Math.PI],
     ['hard in a corner of two walls', 'kelp-labyrinth', 5255, 5745, 600, -Math.PI / 4],
     ['at a wall by the map’s edge', 'kelp-labyrinth', 1756, 125, 1770, 0],
+    [
+      'with open water on one side at the launch and the other at station',
+      'ventfront-divide',
+      5500.4,
+      5195.6,
+      600,
+      0,
+    ],
   ] as const) {
     it(`launches no craft into the rock, and each comes to its station: ${where}`, () => {
       for (const carrier of CARRIERS) {
