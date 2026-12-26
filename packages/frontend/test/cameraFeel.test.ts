@@ -249,6 +249,35 @@ describe('the camera’s feel, as arithmetic (#1775)', () => {
     assert.equal(stepped.drawn.depthM, 950, "the notch's depth arrives");
   });
 
+  it('eases a tilt the ground pushed up back onto its glide, at a ridge and past the glide’s end', () => {
+    // A press on the scope while looking up. `PerspectiveView` raises the tilt
+    // after each step where the eye would be in the ground, as here.
+    const glideFrames = Math.ceil(CAMERA_FEEL.GLIDE_S / FRAME_S);
+    for (const [from, to] of [
+      [8, 14],
+      [glideFrames - 4, glideFrames + 4],
+    ] as const) {
+      const drawn = pose({ pitch: -0.9 });
+      const feel = new OrbitFeel(drawn);
+      feel.jump(drawn, 600);
+      feel.goal.x = 6000;
+      let fell = 0;
+      for (let frame = 1; frame <= 4 * glideFrames; frame++) {
+        const was = drawn.pitch;
+        feel.step(drawn, FRAME_S, flatSeabed, false);
+        fell = Math.max(fell, was - drawn.pitch);
+        if (frame >= from && frame <= to) drawn.pitch = Math.max(drawn.pitch, 0.1);
+      }
+      // The ease's own first frame, of the whole radian it had been pushed up.
+      assert.ok(
+        fell <= easeShare(FRAME_S) + 1e-9,
+        `a ridge at ${from} to ${to}: ${fell.toFixed(2)} rad`
+      );
+      assert.equal(drawn.pitch, -0.9, 'and it is back where the player had it');
+      assert.equal(drawn.x, 6000, 'with the glide where it was sent');
+    }
+  });
+
   it('starts a jump clean after a step made mid-glide (rule 5)', () => {
     // #1775 round 3: a jump kept the glide ends and step offsets of the glide
     // it interrupted, so Home after a notch mid-glide moved x 418 m in its

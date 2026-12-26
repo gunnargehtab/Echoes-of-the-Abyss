@@ -200,9 +200,10 @@ from about level at best; beside a ledge there is more to look up through. A dra
 coast stops there, and the first pixel back turns the view. Let run on past it, the tilt
 slid the eye along the floor toward the focus, which from the opening frame ended in black
 rock. A pan, a dolly or a followed hull crossing a ridge can bring a low eye down to the
-ground as well. Then the tilt gives way upward by as much as it must, and comes back as
-the water under the eye does. A turn can too, but there the tilt is in the hand, so it
-stays where the ground left it. A glide elsewhere that sets off from there keeps it too.
+ground as well. Then the tilt gives way upward by as much as it must, and past the ridge
+it eases back (rule 3, below), in the middle of a glide too. A turn can push it up as
+well, but there the tilt is in the hand, so it stays where the ground left it. A glide
+elsewhere that sets off from there keeps it.
 
 Within 10° of level the range rings turn edge-on and unreadable. The study's section scope
 ([ui-ux.md](ui-ux.md) §9) carries range in that band, as a scale along its top edge: a tick
