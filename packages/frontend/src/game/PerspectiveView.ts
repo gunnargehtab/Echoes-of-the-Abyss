@@ -384,27 +384,23 @@ export function openingFrame(widthM: number, heightM: number): CameraFrame {
 }
 
 /**
- * SPEC — docs/free-camera.md §4: the band the player may pitch within.
- *
- * Neither end is taste. Below the floor the ground plane stops being a ground
- * plane and the camera is simply in the water looking along it — the shot the
- * revision exists to buy, and also where a range ring is most nearly edge-on,
- * so the band stops where rings stop being *readable* rather than where they
- * stop being correct. At exactly 90° the up vector degenerates and takes the
- * yaw with it, so the ceiling stops short: two degrees of plan view is a
- * cheaper thing to lose than the heading.
+ * SPEC — docs/free-camera.md §4: how far the orbit's pitch goes, degrees. Below
+ * level it looks up at the water over the fleet, which the eye clamp allows only
+ * where the floor lies well below the focus: the eye is raised, never the dolly
+ * shortened. At exactly 90° the up vector degenerates and takes the yaw with it,
+ * so the ceiling stops short: two degrees of plan view is a cheaper thing to
+ * lose than the heading.
  */
-const PITCH_MIN_DEG = 10;
+const PITCH_MIN_DEG = -60;
 const PITCH_MAX_DEG = 88;
 /**
- * SPEC — docs/free-camera.md §4, "Looking up in the study": the free-water
- * study's floor, so the commander can look up at the water over the fleet
- * from inside the orbit (docs/free-water-slice.md §9, "Vertical command").
- * Shipped maps keep `PITCH_MIN_DEG`: the study is the one look that widens
- * it, and the eye clamp still raises the eye over the floor, so the band is
- * only reachable whole where the floor lies well below the focus.
+ * SPEC — docs/free-camera.md §4: the pitch under which the ground stops being
+ * what the view looks at. It was the band's floor until #2370, since a range
+ * ring is unreadable edge-on: under it the sonar scope carries range, and a
+ * click that meets neither ground nor the focus plane is refused rather than
+ * sent to the map's edge (`refusesPick`).
  */
-const STUDY_PITCH_MIN_DEG = -60;
+const LEVEL_PITCH_DEG = 10;
 
 /**
  * SPEC — docs/free-camera.md §4, the one hard clamp on the rig: metres of
@@ -431,9 +427,9 @@ export const FOCUS_STEP_M = 150;
 export const FOCUS_DRAG_M_PER_PX = 5;
 
 /** Radians per pixel of orbit drag. TUNABLE — a full turn in about 640 px of
- * yaw, and the pitch band crossed in about 280 px. */
+ * yaw, and level to straight down in about 280 px. */
 const ORBIT_YAW_PER_PX = (Math.PI * 2) / 640;
-const ORBIT_PITCH_PER_PX = ((PITCH_MAX_DEG - PITCH_MIN_DEG) * Math.PI) / 180 / 280;
+const ORBIT_PITCH_PER_PX = ((PITCH_MAX_DEG - LEVEL_PITCH_DEG) * Math.PI) / 180 / 280;
 
 /**
  * TUNABLE — the gain the flat baked sprite is drawn through, so the fallback
@@ -800,10 +796,10 @@ export class PerspectiveView {
   private readonly flightOrientation = new Quaternion();
   private flightBlocked = false;
   /**
-   * The free-water study's camera feel (docs/free-camera.md §4, "The study's
-   * camera feel", #1775): where the orbit is going, beside the drawn rig
-   * above, which is where it is. Null outside the study, whose camera stays
-   * instant; `setCameraFeel` is the one switch.
+   * The camera's feel (docs/free-camera.md §4, "The camera's feel", #1775):
+   * where the orbit is going, beside the drawn rig above, which is where it is.
+   * Null for a view with no hand on it, whose camera stays instant;
+   * `setCameraFeel` is the one switch.
    */
   private feel: OrbitFeel | null = null;
   /** Own hulls the focus is following, by id; null when it follows nothing. */
@@ -2987,6 +2983,18 @@ export class PerspectiveView {
       feel.goal.depthM = null;
       return;
     }
+    this.squareUp();
+  }
+
+  /**
+   * Home at once, with nothing to glide from: how a session opens on a view it
+   * did not build. A rematch swinging round from where the last one was left
+   * would be a jump the player never made (docs/free-camera.md §4, rule 6).
+   */
+  squareUp(): void {
+    this.leaveFlight();
+    this.modeBlend = null;
+    this.followIds = null;
     this.yaw = 0;
     this.pitch = (HOME_PITCH_DEG * Math.PI) / 180;
     this.focusDepthM = null;
@@ -3173,16 +3181,36 @@ export class PerspectiveView {
     return x >= 0 && y >= 0 && x < cols * cellM && y < rows * cellM ? { x, y } : null;
   }
 
-  /** The band's floor, degrees: the study's below level, the SPEC's elsewhere. */
-  private pitchMinDeg(): number {
-    return this.look === 'free-water' ? STUDY_PITCH_MIN_DEG : PITCH_MIN_DEG;
-  }
-
   private setPitch(radians: number): void {
-    const min = (this.pitchMinDeg() * Math.PI) / 180;
+    const min = (PITCH_MIN_DEG * Math.PI) / 180;
     const max = (PITCH_MAX_DEG * Math.PI) / 180;
     this.pitch = Math.min(max, Math.max(min, radians));
     this.applyCamera();
+  }
+
+  /**
+   * Whether this view may hold no ground at all: flight, whose eye turns any
+   * way, and the orbit pitched under `LEVEL_PITCH_DEG`. A click there has to
+   * meet something (`refusesPick`).
+   */
+  get looksPastGround(): boolean {
+    return this.flight || this.pitch < (LEVEL_PITCH_DEG * Math.PI) / 180 - 1e-9;
+  }
+
+  /**
+   * What a zoom holds under the cursor: the ground there. A view past the ground
+   * holds the water a click there would order, the focus plane from below among
+   * it, or the focus where the cursor is over nothing.
+   */
+  private zoomAnchor(
+    clientX: number,
+    clientY: number,
+    focus: { x: number; z: number }
+  ): { x: number; y: number } {
+    if (!this.looksPastGround) return this.resolveGround(clientX, clientY);
+    return this.refusesPick(clientX, clientY)
+      ? { x: focus.x, y: focus.z }
+      : this.resolveWater(clientX, clientY);
   }
 
   /** Dolly about the cursor: the water under the pointer stays under it. */
@@ -3202,7 +3230,7 @@ export class PerspectiveView {
       feel.beforeStep(this.followIds === null ? ['distance', 'x', 'z'] : ['distance']);
       const next = Math.min(diagonal * 2.2, Math.max(250, goal.distance / factor));
       if (this.followIds === null) {
-        const cursor = this.resolveGround(clientX, clientY);
+        const cursor = this.zoomAnchor(clientX, clientY, goal);
         const k = 1 - next / goal.distance;
         goal.x += (cursor.x - goal.x) * k;
         goal.z += (cursor.y - goal.z) * k;
@@ -3212,7 +3240,7 @@ export class PerspectiveView {
       return;
     }
     const next = Math.min(diagonal * 2.2, Math.max(250, this.distance / factor));
-    const cursor = this.resolveGround(clientX, clientY);
+    const cursor = this.zoomAnchor(clientX, clientY, this.target);
     const k = 1 - next / this.distance;
     this.target.x += (cursor.x - this.target.x) * k;
     this.target.z += (cursor.y - this.target.z) * k;
@@ -3224,8 +3252,8 @@ export class PerspectiveView {
 
   /**
    * Centre the camera on a world point; optionally set the dolly too. Instant
-   * everywhere: in the study it is the scope's scrub, a drag (rule 1), which
-   * stops a coast, takes the place out of a glide and lets go of a followed hull.
+   * always: it is the scope's scrub, a drag (rule 1), which stops a coast, takes
+   * the place out of a glide and lets go of a followed hull.
    */
   focusWorld(xM: number, yM: number, distanceM?: number): void {
     if (this.flight) {
@@ -3251,9 +3279,8 @@ export class PerspectiveView {
   }
 
   /**
-   * Travel to a world point (rule 4): a press on the scope or a log entry.
-   * In the study the focus glides there; elsewhere, and under reduced motion,
-   * it is `focusWorld`'s cut.
+   * Travel to a world point (rule 4): a press on the scope or a log entry. The
+   * focus glides there, and under reduced motion it is `focusWorld`'s cut.
    */
   glideTo(xM: number, yM: number): void {
     const feel = this.easing();
@@ -3272,9 +3299,8 @@ export class PerspectiveView {
    * Follow own hulls (docs/free-camera.md §4, "Focus and follow"): the focus
    * glides to their drawn centre and stays on it, at its depth, until a pan,
    * a focus step, Home or NAV lets go, or the last of them leaves the
-   * snapshot. The study only; elsewhere this centres on them, as a recalled
-   * group always has. Ids the snapshot does not hold are ignored, and with
-   * none left nothing moves.
+   * snapshot. Ids the snapshot does not hold are ignored, and with none left
+   * nothing moves.
    */
   follow(ids: readonly number[]): void {
     if (this.flight) return;
@@ -3309,7 +3335,7 @@ export class PerspectiveView {
 
   /**
    * Let a released pan carry on (rule 2), at the speed the drag was let go
-   * at, screen pixels a second. Only in the study, outside reduced motion.
+   * at, screen pixels a second. Not under reduced motion.
    */
   coastPan(vxPx: number, vyPx: number): void {
     const feel = this.easing();
@@ -3327,9 +3353,9 @@ export class PerspectiveView {
   }
 
   /**
-   * The study's camera, for the pose recording #1775's evidence takes: the
-   * pose drawn this frame, where it is going, and what is carrying it there.
-   * Null outside the study.
+   * The camera, for the pose recording #1775's evidence takes: the pose drawn
+   * this frame, where it is going, and what is carrying it there. Null while
+   * the feel is off.
    */
   get feelReading(): {
     goal: OrbitPose;
@@ -3390,7 +3416,7 @@ export class PerspectiveView {
     this.clampTarget();
     this.distance = Math.max(250, frame.distanceM);
     this.yaw = (frame.yawDeg * Math.PI) / 180;
-    const pitch = Math.min(PITCH_MAX_DEG, Math.max(this.pitchMinDeg(), frame.pitchDeg));
+    const pitch = Math.min(PITCH_MAX_DEG, Math.max(PITCH_MIN_DEG, frame.pitchDeg));
     this.pitch = (pitch * Math.PI) / 180;
     this.frameInstantly();
   }
@@ -3410,9 +3436,9 @@ export class PerspectiveView {
   }
 
   /**
-   * Switch the study's camera feel on or off (docs/free-camera.md §4, "The
-   * study's camera feel"). The renderer turns it on for the free-water study
-   * alone; every other match keeps the instant camera.
+   * Switch the camera's feel on or off (docs/free-camera.md §4, "The camera's
+   * feel"). The renderer turns it on for every match. A view with no hand on it,
+   * the campaign board's and a travel's, keeps the instant camera.
    */
   setCameraFeel(on: boolean): void {
     if (on === (this.feel !== null)) return;
@@ -3422,9 +3448,9 @@ export class PerspectiveView {
   }
 
   /**
-   * The feel while it is easing: the study's, outside flight and reduced
-   * motion (docs/ui-ux.md §11), which keep every input and take the motion
-   * out. Null means a verb acts at once, as it always has.
+   * The feel while it is easing: outside flight and reduced motion
+   * (docs/ui-ux.md §11), which keep every input and take the motion out. Null
+   * means a verb acts at once.
    */
   private easing(): OrbitFeel | null {
     return this.feel !== null && !this.flight && !this.swayHeld ? this.feel : null;
@@ -5376,12 +5402,14 @@ export class PerspectiveView {
    * Whether a click here falls outside a placed mission — §7.4 rule 3: the
    * exterior takes no orders. The ray's first ground decides it: the mission's
    * mesh or a roof is the mission's; the apron, the overview, or the ground
-   * plane past an edge, is not. Always false for a mission drawn alone, which
-   * keeps clamping a click onto the map as it did. The server's movement
+   * plane past an edge, is not. False for a mission drawn alone, which keeps
+   * clamping a click onto the map as it did, but for a view that looks past the
+   * ground altogether: there a click on open water overhead would be a point at
+   * the map's edge, and a fleet sent to it (docs/free-camera.md §4, #2370). The server's movement
    * bounds stay the authority either way.
    */
   refusesPick(clientX: number, clientY: number): boolean {
-    if (this.flight) {
+    if (this.looksPastGround) {
       if (!this.castPointer(clientX, clientY)) return true;
       if (this.groundHit() !== undefined) return false;
       return (

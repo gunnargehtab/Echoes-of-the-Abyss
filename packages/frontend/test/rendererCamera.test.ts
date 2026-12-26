@@ -28,7 +28,7 @@ import { panFor } from '../src/audio/contactVoice.ts';
 import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
-import { ShaderMaterial } from 'three';
+import { ShaderMaterial, Vector3 } from 'three';
 import { barLabel, type Booted, boot } from './support/rendererSmoke.ts';
 
 describe('free-water camera integration', () => {
@@ -447,12 +447,12 @@ describe('free-water camera integration', () => {
 });
 
 /**
- * docs/free-camera.md §4, "The study's camera feel" (#1775), through the real
+ * docs/free-camera.md §4, "The camera's feel" (#1775), through the real
  * classes: steps ease and arrive, drags keep up with the hand and coast when
  * let go moving, a right drag orbits, a double-click follows, reduced motion
  * takes the motion out, and leaving NAV glides home to the orbit it left.
  */
-describe("the free-water study's camera feel (#1775)", () => {
+describe("the camera's feel, every match's since #2370 (#1775)", () => {
   /** Count of orders of any kind the shell was asked to send. */
   const orders = (world: Booted) => world.log.names().filter((name) => /Order$/.test(name)).length;
   /** The selected hulls' ids, off the renderer's own selection. */
@@ -465,9 +465,15 @@ describe("the free-water study's camera feel (#1775)", () => {
     world.app.canvas.dispatch(type, { button, buttons, clientX: x, clientY: y, pointerId: 1 });
   };
 
-  it('eases a wheel notch in the study and arrives exactly, and keeps it instant elsewhere', async () => {
-    for (const study of [true, false]) {
-      const world = await boot({ controlsStudy: study });
+  it('eases a wheel notch in every match and arrives exactly, and cuts with no hand on it', async () => {
+    // The crater's alone until #2370. The board's view, and a travel's, have no
+    // hand on them and keep the instant camera.
+    for (const match of ['the crater', 'a shipped map', 'the board']) {
+      const world = await boot({
+        controlsStudy: match === 'the crater',
+        cameraFeel: match !== 'the board',
+      });
+      assert.equal(world.feelByDefault, true, `${match}: a match's camera has the feel`);
       let now = 10_000;
       const clock = mock.method(performance, 'now', () => now);
       try {
@@ -475,8 +481,8 @@ describe("the free-water study's camera feel (#1775)", () => {
         const before = world.conn.frame.distanceM;
         world.app.canvas.dispatch('wheel', { deltaY: -1, clientX: 640, clientY: 360 });
         const goal = before / 1.1;
-        if (!study) {
-          assert.ok(Math.abs(world.conn.frame.distanceM - goal) < 1e-6, 'a cut outside the study');
+        if (match === 'the board') {
+          assert.ok(Math.abs(world.conn.frame.distanceM - goal) < 1e-6, 'a cut');
           continue;
         }
         assert.equal(world.conn.frame.distanceM, before, 'the notch moves where the dolly goes');
@@ -542,7 +548,7 @@ describe("the free-water study's camera feel (#1775)", () => {
     }
   });
 
-  it('orbits on a right drag past the slop in the study, and still orders on a right click', async () => {
+  it('orbits on a right drag past the slop in every match, and still orders on a right click', async () => {
     for (const study of [true, false]) {
       const world = await boot({ controlsStudy: study });
       try {
@@ -552,13 +558,8 @@ describe("the free-water study's camera feel (#1775)", () => {
         press(world, 'pointerdown', 2, 640, 360);
         press(world, 'pointermove', 2, 700, 360);
         press(world, 'pointerup', 2, 700, 360);
-        if (study) {
-          assert.notEqual(world.conn.frame.yawDeg, yaw, 'the drag turned the camera');
-          assert.equal(orders(world), 0, 'and gave no order');
-        } else {
-          assert.equal(world.conn.frame.yawDeg, yaw, 'outside the study a right drag never turns');
-          assert.equal(orders(world), 1, 'it orders at the press point, as it always has');
-        }
+        assert.notEqual(world.conn.frame.yawDeg, yaw, 'the drag turned the camera');
+        assert.equal(orders(world), 0, 'and gave no order');
         const before = orders(world);
         const turned = world.conn.frame.yawDeg;
         press(world, 'pointerdown', 2, 640, 360);
@@ -569,6 +570,69 @@ describe("the free-water study's camera feel (#1775)", () => {
       } finally {
         world.teardown();
       }
+    }
+  });
+
+  it('looks up, and orders on the focus plane from below, but never into water with nothing in it', async () => {
+    // docs/free-camera.md §4. The focus plane is where a click into open water
+    // lands, and it is the same plane seen from under it.
+    const world = await boot();
+    try {
+      dispatchWindow('keydown', { code: 'Digit0' });
+      world.conn.focusWorld(2000, 2000, 900);
+      world.conn.raiseFocusBy(900);
+      settle(world);
+      const plane = world.conn.focusDepth();
+      world.conn.orbitBy(0, -5000);
+      settle(world);
+      assert.equal(world.conn.looksPastGround, true);
+      const lookY = world.gl.lastCamera!.getWorldDirection(new Vector3()).y;
+      assert.ok(lookY > 0.3, `the premise: the view looks up, ${lookY.toFixed(2)}`);
+      assert.equal(world.conn.resolveWater(640, 240).depthM, plane, 'the plane, from below');
+      press(world, 'pointerdown', 2, 640, 240);
+      press(world, 'pointerup', 2, 640, 240);
+      assert.equal(orders(world), 1, 'and an order lands on it');
+
+      // Sunk back to the seabed the focus makes no plane, and the eye stands
+      // 25 m over the floor: the upper half of the frame has nothing in it. A
+      // click there was a point at the map's edge, and the fleet sent to it.
+      world.conn.raiseFocusBy(-3000);
+      settle(world);
+      // Off the centre line, where a contact's own column stands and takes a click.
+      assert.equal(world.conn.refusesPick(400, 200), true, 'nothing is up there');
+      press(world, 'pointerdown', 2, 400, 200);
+      press(world, 'pointerup', 2, 400, 200);
+      assert.equal(orders(world), 1, 'so no order is given');
+
+      // From the old band's floor up every click answers, as it always has.
+      world.conn.home();
+      settle(world);
+      assert.equal(world.conn.looksPastGround, false);
+      assert.equal(world.conn.refusesPick(640, 200), false);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('zooms on the water a click would order while it looks up, and on the focus over nothing', async () => {
+    const world = await boot();
+    try {
+      world.conn.focusWorld(2000, 2000, 900);
+      settle(world);
+      world.conn.orbitBy(0, -5000);
+      settle(world);
+      assert.equal(world.conn.refusesPick(640, 200), true, 'the premise: nothing under the cursor');
+      const before = { ...world.conn.frame };
+      world.app.canvas.dispatch('wheel', { deltaY: -1, clientX: 640, clientY: 200 });
+      settle(world);
+      const after = world.conn.frame;
+      assert.ok(after.distanceM < before.distanceM, 'it zoomed');
+      assert.ok(
+        Math.hypot(after.xM - before.xM, after.yM - before.yM) < 1e-6,
+        'on the focus, and not toward the edge of the map'
+      );
+    } finally {
+      world.teardown();
     }
   });
 
@@ -1043,6 +1107,20 @@ describe('the ear turns with the camera (#1324)', () => {
  * the part it most needs to — the retired no-rotation rule was protecting real
  * things, and what replaced each one is a property rather than a look.
  */
+/** Frames at 60 a second until an ease or a glide has run out (`CAMERA_FEEL`). */
+function settle(world: Awaited<ReturnType<typeof boot>>): void {
+  let now = performance.now();
+  const clock = mock.method(performance, 'now', () => now);
+  try {
+    for (let i = 0; i < 90; i++) {
+      now += 16;
+      world.frame();
+    }
+  } finally {
+    clock.mock.restore();
+  }
+}
+
 describe('renderer smoke test: the free camera', () => {
   /** The rig's own state, off the harness probe. */
   const rig = (): {
@@ -1060,7 +1138,7 @@ describe('renderer smoke test: the free camera', () => {
     ).window.__perspectiveProbe() as never;
 
   it('opens on the frame the yaw lock used to make permanent, and homes back to it', async () => {
-    const world = await boot();
+    const world = await boot({ cameraFeel: true });
     try {
       world.frame(3);
       const opening = rig();
@@ -1076,6 +1154,8 @@ describe('renderer smoke test: the free camera', () => {
       assert.notEqual(turned.focus.depthM, null, 'and the focus left the seabed');
 
       world.conn.home();
+      assert.notEqual(rig().yawDeg, 0, 'Home glides there, and does not cut (§4, rule 4)');
+      settle(world);
       const homed = rig();
       assert.equal(homed.yawDeg, 0, 'Home is north');
       assert.equal(homed.pitchDeg, HOME_PITCH_DEG, 'Home is 55°');
@@ -1181,7 +1261,7 @@ describe('renderer smoke test: the free camera', () => {
     try {
       world.frame(3);
       world.conn.orbitBy(0, -5000);
-      assert.equal(rig().pitchDeg, 10, 'the floor of the band, and not past it');
+      assert.equal(rig().pitchDeg, -60, 'the floor of the band, and not past it');
       world.conn.orbitBy(0, 5000);
       assert.equal(rig().pitchDeg, 88, 'the ceiling, two degrees short of the gimbal');
 
@@ -1566,7 +1646,9 @@ describe('renderer smoke test: the free camera', () => {
     try {
       world.conn.home();
       world.conn.focusWorld(2000, 2000, 3000);
-      world.frame(1);
+      // Home glides the focus down to the ground there: at rest before the sway
+      // is read, since a glide moves the picture too.
+      for (nowMs = 16; nowMs < 1_600; nowMs += 16) world.frame(1);
       const camera = world.gl.lastCamera;
       assert.ok(camera !== null, 'the frame was drawn through a camera');
       const aim = camera.quaternion.clone();
@@ -1710,8 +1792,10 @@ describe('the wheel reads the axis it turned on (#1338)', () => {
 
       const distance = conn.distance;
       wheel({ deltaX: 100 });
+      settle(world);
       assert.equal(conn.distance, distance, 'a sideways scroll zoomed');
       wheel({ deltaY: -100 });
+      settle(world);
       assert.ok(conn.distance < distance, 'the premise: the wheel itself still zooms');
     } finally {
       world.teardown();

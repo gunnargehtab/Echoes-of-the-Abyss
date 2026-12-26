@@ -324,7 +324,7 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
   {
     label: 'Control groups',
     keys: '1 – 9',
-    why: 'Ctrl assigns, Shift adds the selection; recall twice to centre',
+    why: 'Ctrl assigns, Shift adds the selection; recall twice to follow',
   },
   { label: 'Select the army', keys: '0', why: 'Every hull that fights, wherever it is' },
   {
@@ -343,8 +343,18 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
   },
   {
     label: 'Orbit the camera',
-    keys: 'Shift + middle drag',
-    why: 'Across yaws, up and down pitches — 10° to 88°',
+    keys: 'Right drag',
+    why: 'Past a 6 px slop, and no order is given; a right click still orders. Or Shift + middle drag',
+  },
+  {
+    label: 'Follow a hull',
+    keys: 'Double-click',
+    why: 'Selects its class and follows the hull; any pan or focus step lets go',
+  },
+  {
+    label: 'Follow a group',
+    keys: 'Recall twice',
+    why: 'Glides to the control group and follows it',
   },
   {
     label: 'Camera depth',
@@ -362,30 +372,6 @@ export const FIXED_CONTROLS: readonly { label: string; keys: string; why: string
     why: 'Edge scrolling can be turned off in Settings',
   },
   { label: 'Rally point', keys: 'Right click', why: 'With a yard selected: where its hulls go' },
-];
-
-/**
- * The free-water study's own fixed mouse controls (docs/free-camera.md §4,
- * "The study's camera feel"). Listed in Controls because the right drag
- * changed what a mouse gesture means there, and docs/ui-ux.md §9 will not
- * let a mouse interaction change meaning where the player cannot read it.
- */
-export const FREE_WATER_FIXED_CONTROLS: readonly { label: string; keys: string; why: string }[] = [
-  {
-    label: 'Orbit the camera',
-    keys: 'Right drag',
-    why: 'Past a 6 px slop, and no order is given; a right click still orders',
-  },
-  {
-    label: 'Follow a hull',
-    keys: 'Double-click',
-    why: 'Selects its class and follows the hull; any pan or focus step lets go',
-  },
-  {
-    label: 'Follow a group',
-    keys: 'Recall twice',
-    why: 'Glides to the control group and follows it',
-  },
 ];
 
 /** Structures the build actions arm, so the renderer needs no second table. */

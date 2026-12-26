@@ -1,7 +1,7 @@
 /**
  * The free-water study's vertical command instruments (#1753):
  * docs/free-water-slice.md §9, "Vertical command", and docs/free-camera.md
- * §4, "Looking up in the study". The pure half holds the arithmetic to the
+ * §4, "Looking up". The pure half holds the arithmetic to the
  * section's promises; the booted half boots the real chart and conn on the
  * study and reads what they draw, the study's want of altitude lines (#1772)
  * among it.
@@ -528,46 +528,40 @@ describe('the instruments on the study', () => {
     }
   });
 
-  it('lets the study look up to −60° and holds a shipped map at 10°', async () => {
-    const study = await boot({ study: true });
-    const shipped = await boot({ study: false });
-    try {
-      for (const world of [study, shipped]) {
+  it('looks up to −60° in the study and on a shipped map alike, and Home restores 55° (#2370)', async () => {
+    for (const study of [true, false]) {
+      const world = await boot({ study });
+      try {
         world.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: 55 });
         world.conn.orbitBy(0, -100000);
         world.frame();
-      }
-      assert.ok(Math.abs(study.conn.frame.pitchDeg + 60) < 1e-9, `${study.conn.frame.pitchDeg}`);
-      assert.ok(Math.abs(shipped.conn.frame.pitchDeg - 10) < 1e-9);
-      // The eye stays its clearance above the floor rather than the dolly
-      // shortening, so below level the eye is above the focus's own depth
-      // only by what the floor under it allows.
-      const eye = study.conn.eyePosition;
-      const floor = study.conn.seabedDepthAt(eye.x, eye.y);
-      assert.ok(eye.depthM <= floor, `the eye is in the water: ${eye.depthM} over ${floor}`);
-      // Home still restores 55°, by its glide in the study (docs/free-camera.md
-      // §4, "The study's camera feel"), and a frame set below the shipped floor
-      // is held to it there and taken in the study.
-      let now = 10_000;
-      const clock = mock.method(performance, 'now', () => now);
-      try {
-        study.frame();
-        study.conn.home();
-        for (let t = 0; t <= CAMERA_FEEL.GLIDE_S * 1000; t += 50) {
-          now += 50;
-          study.frame();
+        assert.ok(Math.abs(world.conn.frame.pitchDeg + 60) < 1e-9, `${world.conn.frame.pitchDeg}`);
+        // The eye stays its clearance above the floor rather than the dolly
+        // shortening, so below level the eye is above the focus's own depth
+        // only by what the floor under it allows.
+        const eye = world.conn.eyePosition;
+        const floor = world.conn.seabedDepthAt(eye.x, eye.y);
+        assert.ok(eye.depthM <= floor, `the eye is in the water: ${eye.depthM} over ${floor}`);
+        // Home still restores 55°, by its glide (docs/free-camera.md §4, "The
+        // camera's feel"), and a frame set below level is taken.
+        let now = 10_000;
+        const clock = mock.method(performance, 'now', () => now);
+        try {
+          world.frame();
+          world.conn.home();
+          for (let t = 0; t <= CAMERA_FEEL.GLIDE_S * 1000; t += 50) {
+            now += 50;
+            world.frame();
+          }
+        } finally {
+          clock.mock.restore();
         }
+        assert.equal(world.conn.frame.pitchDeg, 55);
+        world.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: -30 });
+        assert.ok(Math.abs(world.conn.frame.pitchDeg + 30) < 1e-9);
       } finally {
-        clock.mock.restore();
+        world.teardown();
       }
-      assert.equal(study.conn.frame.pitchDeg, 55);
-      shipped.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: -30 });
-      assert.ok(Math.abs(shipped.conn.frame.pitchDeg - 10) < 1e-9);
-      study.conn.setFrame({ xM: 2000, yM: 2000, distanceM: 600, yawDeg: 0, pitchDeg: -30 });
-      assert.ok(Math.abs(study.conn.frame.pitchDeg + 30) < 1e-9);
-    } finally {
-      study.teardown();
-      shipped.teardown();
     }
   });
 });

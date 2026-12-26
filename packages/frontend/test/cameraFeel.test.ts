@@ -13,7 +13,7 @@ import {
 } from '../src/game/cameraFeel.ts';
 
 /**
- * docs/free-camera.md §4, "The study's camera feel" (#1775): the six rules as
+ * docs/free-camera.md §4, "The camera's feel" (#1775): the six rules as
  * arithmetic, before any renderer is booted. The renderer's own tests hold
  * the same rules through the real class (rendererCamera.test.ts).
  */

@@ -26,7 +26,7 @@ export const FLIGHT_CAMERA = {
 } as const;
 
 /**
- * TUNABLE — docs/free-camera.md §4, "The study's camera feel" (#1775). How the
+ * TUNABLE — docs/free-camera.md §4, "The camera's feel" (#1775). How the
  * free-water study's orbit moves between the poses the player asks for. Camera
  * only, never hull movement; a drag's release is measured on every map, but only
  * the study's camera eases, coasts or glides by these.

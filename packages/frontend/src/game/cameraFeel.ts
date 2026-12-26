@@ -1,8 +1,8 @@
 import { CAMERA_FEEL } from '@echoes/shared';
 
 /**
- * The free-water study's camera feel as arithmetic: docs/free-camera.md §4,
- * "The study's camera feel" (#1775). `PerspectiveView` owns the pose and every
+ * The camera's feel as arithmetic: docs/free-camera.md §4, "The camera's feel"
+ * (#1775, every match's since #2370). `PerspectiveView` owns the pose and every
  * clamp on it; this file owns only how the drawn pose moves toward the pose the
  * player asked for, so the six rules can be held by tests that need no GPU.
  */

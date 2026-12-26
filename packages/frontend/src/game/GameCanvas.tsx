@@ -660,7 +660,7 @@ export function GameCanvas({
             // the player's camera is not the ground's to move.
             if (worldClaim === null) perspective.setTerrain(terrain);
             else {
-              if (!framed) perspective.home();
+              if (!framed) perspective.squareUp();
               perspective.setTerrain(terrain, { fit: !framed });
               framed = true;
             }

@@ -112,6 +112,8 @@ export interface Booted {
   chartHost: StubElement;
   connHost: StubElement;
   log: CallbackLog;
+  /** Whether adopting the conn turned the camera's feel on, before this harness had a say. */
+  feelByDefault: boolean;
   /** One browser frame: the conn's rAF loop, then the chart's ticker. */
   frame(count?: number): void;
   teardown(): void;
@@ -133,6 +135,13 @@ export async function boot(
     gpu?: Partial<Pick<HeadlessGL, 'timer' | 'rendererName'>>;
     /** The hosts' width; the strip's own suite boots at `STRIP_WIDTH_PX`. */
     width?: number;
+    /**
+     * Whether the camera eases, glides and follows, as every match's does. Held
+     * still by default, for the suites that point it and read the next frame;
+     * rendererCamera.test.ts is the feel's own suite, and holds that production
+     * turns it on (`Booted.feelByDefault`).
+     */
+    cameraFeel?: boolean;
   } = {}
 ): Promise<Booted> {
   const gl = new HeadlessWebGLRenderer();
@@ -162,6 +171,8 @@ export async function boot(
   );
   await chart.init(chartHost as unknown as HTMLElement);
   chart.setConn(conn);
+  const feelByDefault = conn.feelReading !== null;
+  conn.setCameraFeel(options.cameraFeel ?? options.controlsStudy ?? false);
 
   const terrain = cannedTerrain();
   chart.setTerrain(terrain);
@@ -183,6 +194,7 @@ export async function boot(
     chartHost,
     connHost,
     log,
+    feelByDefault,
     frame: (count = 1) => {
       for (let i = 0; i < count; i++) {
         framesPumped += 1;
