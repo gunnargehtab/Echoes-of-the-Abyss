@@ -621,8 +621,8 @@ describe('renderer smoke test: the strip explains itself', () => {
     const boxes = booted.log.calls.filter((call) => call.name === 'onReadouts').at(-1)!
       .args[0] as ReadoutBox[];
 
-    // §2 sets the console's height by §11's 44 px target floor — "a console row
-    // is a pointer target" — and the strip's drawn glyphs are 12-30 px tall.
+    // §11 asks 44 px of a strip cell's control, and the strip's drawn glyphs are
+    // 12-30 px tall.
     // Since the glass a cell stands across the strip, so its control takes all
     // 66 px; the mix's word, the map's name and the clock share their column
     // with another line and take their own, 32 px at the least. The bar is in

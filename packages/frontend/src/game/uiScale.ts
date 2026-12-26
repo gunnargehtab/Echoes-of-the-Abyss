@@ -39,7 +39,8 @@ export const panelType = (uiScale: number) => (uiScale <= 1 ? 1 : Math.sqrt(uiSc
  * chips are all a `row` tall.
  *
  * `row` is SPEC, §11: 36, under that section's own 44 px floor, by the owner's
- * call of 25 December 2026 for a lower console. The UI scale gives the 44 back.
+ * call of 25 December 2026 for a lower console. The UI scale gives the 44 back,
+ * in a window 841 px tall or more.
  */
 export const CONSOLE_GRID = { head: 38, row: 36, gap: 2, rows: 3, foot: 14, under: 8 } as const;
 
@@ -204,7 +205,7 @@ export const HINT_CAPSULE_EDGE = MENU_EDGE + MENU_WIDTH + CAPSULE_GAP;
 /**
  * The chrome above and below the water, in HUD units: 314 today, what stands
  * over a floating panel's head and what stands under its foot. The held scale
- * reads it, so that it never takes more than §11's share of the window.
+ * reads it, for §11's share of the window.
  *
  * MENU and the depth readout are in it, though they are drawn over the water:
  * they are there all match, and no panel may reach past them.
@@ -228,8 +229,9 @@ const CHROME_SHARE_MAX = 0.5;
 
 /**
  * SPEC — docs/ui-ux.md §11: the height a window keeps, in HUD units, at the
- * largest scale it draws. The esc menu's Settings is what asks for it: at less it
- * runs past a 16:10 window (§12.5, "A menu fits its window").
+ * largest scale it draws. It is what one kept before the console came down, and
+ * the esc menu's Settings needs 681 of it to stand on three columns in a 16:10
+ * window (§12.5, "A menu fits its window").
  */
 const HELD_HEIGHT_UNITS = 688;
 

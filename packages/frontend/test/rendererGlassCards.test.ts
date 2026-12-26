@@ -1424,6 +1424,44 @@ describe('the selection card on the glass (docs/ui-ux.md §12.5, #2182)', () => 
     }
   });
 
+  it('stands the chips between the rule and the hull bar', async () => {
+    for (const faction of [
+      Faction.Bathyarch,
+      Faction.Pelagia,
+      Faction.Directorate,
+      Faction.Hadron,
+    ]) {
+      const world = await card([11], undefined, [], faction);
+      try {
+        const chart = world.chart as unknown as {
+          infoGraphics: Graphics;
+          consoleBlocks(): { y: number };
+          kit: { headH: number };
+        };
+        // The boxes filled on the card, by their height: a chip's well, and the bar's.
+        const filled = (high: number): number[][] =>
+          chart.infoGraphics.context.instructions
+            .filter((instruction) => instruction.action === 'fill')
+            .flatMap(
+              (instruction) =>
+                (instruction.data as { path?: GraphicsPath }).path?.instructions ?? []
+            )
+            .filter((step) => (step.action as string) === 'roundRect')
+            .map((step) => step.data as number[])
+            .filter(([, , , h]) => h === high);
+        const chips = filled(19);
+        const [bar] = filled(8);
+        assert.equal(chips.length, 2, 'the premise: a rating and its torpedoes');
+        for (const [, y, , h] of chips) {
+          assert.ok(y! > chart.consoleBlocks().y + chart.kit.headH, `${faction}: on the rule`);
+          assert.ok(y! + h! < bar![1]!, `${faction}: on the hull bar`);
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
   it('fits a sum of four or five digits in HULL, clear of SIG', async () => {
     // Decision 1's sums make a big number the common case: three Corvettes
     // are four digits a side, a fleet five, which reads in thousands.
@@ -3201,6 +3239,29 @@ describe('the production card on the glass (docs/ui-ux.md §12.5, #2182)', () =>
         } finally {
           world.teardown();
         }
+      }
+    }
+  });
+
+  it('stands the column’s eight lines apart, between the rule and the rim', async () => {
+    const yards = [yard(1, StructureKind.Bastion, { queue: [H, H] })];
+    for (const faction of NAVIES) {
+      const world = await production(yards, COLUMN, {}, faction);
+      try {
+        const { y, h, production: slot } = chartOf(world).consoleBlocks();
+        const { kit } = world.chart as unknown as { kit: { inset: number; headH: number } };
+        const lines = visible(world)
+          .filter((text) => text.x >= slot!.x + 398 && text.y > y + 32)
+          .map(emBox)
+          .sort((a, b) => a.top - b.top);
+        assert.equal(lines.length, 8, 'the premise: four labels, each over its value');
+        assert.ok(lines[0]!.top > y + kit.headH, `${faction}: BERTHS on the rule`);
+        lines.slice(1).forEach((line, i) => {
+          assert.ok(line.top >= lines[i]!.foot - ROUNDING, `${faction}: line ${i + 1} on the last`);
+        });
+        assert.ok(lines[7]!.foot <= y + h - kit.inset, `${faction}: RALLY's value on the rim`);
+      } finally {
+        world.teardown();
       }
     }
   });

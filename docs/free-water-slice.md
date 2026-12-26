@@ -322,7 +322,7 @@ than moved from it, by the owner's calls of that day:
   65 to 140 m from the eye, which only the shallower fry band reaches; two schools of
   outer fish cross the clearing 185 to 385 m out, which is why they are licensed over
   the garden; and four crab patches stand on its floor 220 to 395 m out, as near as the
-  floor shows above the console, where a crab is a speck.
+  floor showed above the console when they were placed, where a crab is a speck.
 - **Low** looks into the pocket over the southern wall, and only its northern part
   clears the console, so its three new deep-fish patches stand along the north edge, as
   rings of photophore pinpricks. That is Low's frame. At High the seats are world light

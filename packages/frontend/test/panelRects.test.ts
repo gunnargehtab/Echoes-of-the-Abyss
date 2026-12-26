@@ -353,11 +353,11 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
   });
 
   it('never stand one log on the other, at the largest scale a window draws', () => {
-    // §11 holds the scale so the chrome takes half the window, and the two logs
-    // take 48% of it between them (§2). Held by the console and the hint line
-    // alone, the scale grew until the mission log's head was over the contact
-    // log's foot, so what its foot stands over is in the chrome.
-    for (const h of [500, 600, 676, 720, 768, 900, 1080, 1200, 1352, 1440, 2000]) {
+    // §11 holds the scale so that a window keeps 688 units of height. The chrome
+    // is 314 of them, and the two logs take 48% of the window between them (§2).
+    // Held to half the window by the console and the hint line alone, the scale
+    // once grew until the mission log's head was over the contact log's foot.
+    for (const h of [500, 516, 600, 688, 720, 768, 900, 1080, 1200, 1376, 1440, 2000]) {
       const scale = heldUiScale(2, h);
       for (const pad of bands('--dress-band')) {
         const at = { w: 1440, h, scale, pad };

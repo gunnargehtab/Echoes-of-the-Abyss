@@ -11439,12 +11439,11 @@ export class EchoRenderer {
    * Pass two: turn the drawn readouts into controls, and refuse the ones that
    * would answer for the wrong number.
    *
-   * Each control is grown to §11's target floor. §2 sets the console's height
-   * by that floor — "a console row is a pointer target" — and the drawn glyphs
-   * are 12-30 px tall, which is not one. Since the glass every readout is a
-   * cell standing across the strip, its word over its value (§12.5, "What
-   * stands on the glass", #2182), so its control takes the whole strip: 66 px,
-   * over §11's 44. The SIG instrument's is the whole strip too, and so is a
+   * Each control is grown to §11's 44 px target floor, since the drawn glyphs
+   * are 12-30 px tall, which is no pointer target. Since the glass every
+   * readout is a cell standing across the strip, its word over its value
+   * (§12.5, "What stands on the glass", #2182), so its control takes the whole
+   * strip: 66 px, over §11's 44. The SIG instrument's is the whole strip too, and so is a
    * cell whose word the strip has given up (`stripStage`), which still stands
    * alone across it. A readout that shares its column with another line takes
    * the line it stands on: the mix's word on the census's line, and the map's

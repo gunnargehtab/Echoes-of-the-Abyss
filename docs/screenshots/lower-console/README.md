@@ -61,9 +61,11 @@ SETTINGS_JSON='{"graphicsQuality":"low"}' SIZES=1280x720 VIEW_W=1280 VIEW_H=720 
 - **Smaller targets.** A command cell, a yard's row and a fleet chip are 36 px tall, not 44. The
   UI scale brings the 44 back in a window 841 px tall or more. A 768 px window draws a row at
   40 px at the most, where it drew 49.
-- **Closer lines.** The words keep their sizes but two: a group's digit and a yard's seconds are
-  16 px, not 18. The scope is 164 px across for 170, and its map 93 px for 97.
-- **One refusal case is worse.** At 200% on 1,280 px with no log up, beside one of the two longest
-  previews, `DIVE 72 SIG · FLOOR · PR EDGE` or `DIVE · BREAKS SILENCE · CRUSH`, 144 of 260
-  refusals run off the screen until `Alt` is let go. All fitted before MENU stood where their
-  upper rows wrapped.
+- **Closer lines.** The words keep their sizes but three: a group's digit and a yard's seconds
+  are 16 px, not 18, and the Knights' tabs are 11 px on the 380-unit card, not 12. The scope is
+  164 px across for 170, and the Consortium's map in it 93 px for 97. The free-water study's
+  section, development only, is 107 px for 131.
+- **Three refusal cases are worse**, all at 200% on 1,280 px with no log up. Beside one of the two
+  longest previews, `DIVE 72 SIG · FLOOR · PR EDGE` or `DIVE · BREAKS SILENCE · CRUSH`, 144 of
+  260 refusals run off the screen until `Alt` is let go, and beside `RISE 250s · FLOOR · PR EDGE`
+  71 do. All fitted before MENU stood where their upper rows wrapped.
