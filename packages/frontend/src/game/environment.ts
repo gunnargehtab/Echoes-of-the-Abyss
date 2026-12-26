@@ -698,7 +698,8 @@ export function placeAll(
     for (const { placement } of returned) placements.push(placement);
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
     // Last, since a growth gives way to whatever stands where it would.
-    placements.push(...wallReefs({ terrain, fields, standing: placements }, specs));
+    const plans = admitted.map(({ plan }) => plan);
+    placements.push(...wallReefs({ terrain, fields, standing: placements, plans }, specs));
   }
   return { placements, landmarks: admitted };
 }
@@ -815,7 +816,11 @@ export function standLandmarks(
 }
 
 /** Whether a placement's footprint circle meets a plan rectangle. */
-function meetsPlan(placement: PropPlacement, spec: PropSpec, plan: LandmarkStand['plan']): boolean {
+export function meetsPlan(
+  placement: PropPlacement,
+  spec: PropSpec,
+  plan: LandmarkStand['plan']
+): boolean {
   const radius = (spec.footprintM * placement.scale) / 2;
   const dx = Math.max(plan.x0 - placement.xM, 0, placement.xM - plan.x1);
   const dy = Math.max(plan.y0 - placement.yM, 0, placement.yM - plan.y1);

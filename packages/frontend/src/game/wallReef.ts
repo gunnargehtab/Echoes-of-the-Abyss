@@ -15,8 +15,8 @@
  */
 import { Biome, DEPTH_BANDS, DepthBand } from '@echoes/shared';
 import type { ResourceNodeInfo } from '@echoes/shared';
-import { ENVIRONMENT_PROPS, fieldRadiusM, propHash } from './environment.ts';
-import type { PropPlacement, PropSpec, TerrainGrid } from './environment.ts';
+import { ENVIRONMENT_PROPS, fieldRadiusM, meetsPlan, propHash } from './environment.ts';
+import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './environment.ts';
 
 /** TUNABLE, all of them, until the owner accepts a frame: where a colony stands, and its shape. */
 export const REEF = {
@@ -37,7 +37,10 @@ export const REEF = {
   HEART_UP_M: [45, 75],
   /** How far along the wall from its cell's middle at most, metres. */
   JITTER_M: 60,
-  /** How far from the heart the others stand, metres: the nearest, and at size 1 the farthest. */
+  /**
+   * How far from the heart the others stand, metres: the least, and about the
+   * most at size 1, which a growth's own lot takes to 58.
+   */
   SPREAD_M: [14, 52],
   /** That spread up the slope against the spread along the wall. */
   SQUASH: 0.7,
@@ -50,6 +53,8 @@ export interface ReefOn {
   terrain: TerrainGrid;
   fields: readonly ResourceNodeInfo[];
   standing: readonly PropPlacement[];
+  /** The ground each landmark on the map takes. */
+  plans: readonly LandmarkStand['plan'][];
 }
 
 /** From a cell to the one beside it, by column and row: a wall stands on that side. */
@@ -62,10 +67,12 @@ const SIDES = [
 
 /** Every reef a map stands, cell by cell, a colony at a time with its heart first. */
 export function wallReefs(
-  { terrain, fields, standing }: ReefOn,
+  { terrain, fields, standing, plans }: ReefOn,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS
 ): PropPlacement[] {
   const { cols, rows, floor, ceiling, biomes } = terrain;
+  const coral = specs.find(({ slug }) => slug === REEF.SLUG);
+  if (coral === undefined) return [];
   const footprints = new Map(specs.map((spec) => [spec.slug, spec.footprintM]));
   const radius = ({ slug, scale }: PropPlacement) => ((footprints.get(slug) ?? 0) * scale) / 2;
   const near = new Map<number, PropPlacement[]>();
@@ -74,27 +81,29 @@ export function wallReefs(
     if (at === undefined) near.set(prop.cellIndex, [prop]);
     else at.push(prop);
   }
-  /** Whether nothing else stands where a growth would. */
-  const bare = (growth: PropPlacement): boolean => {
+  /** Whether nothing else stands where a growth would, a corner's other colony among it. */
+  const bare = (growth: PropPlacement, corner: readonly PropPlacement[]): boolean => {
     const own = radius(growth);
     const off = (x: number, y: number) => Math.hypot(x - growth.xM, y - growth.yM);
+    const clear = (prop: PropPlacement) => off(prop.xM, prop.yM) >= radius(prop) + own;
     if (fields.some((field) => off(field.x, field.y) < fieldRadiusM(field) + own)) return false;
-    return [-1, 0, 1].every((dr) =>
-      [-1, 0, 1].every((dc) =>
-        (near.get(growth.cellIndex + dr * cols + dc) ?? []).every(
-          (prop) => off(prop.xM, prop.yM) >= radius(prop) + own
-        )
+    if (plans.some((plan) => meetsPlan(growth, coral, plan))) return false;
+    return (
+      corner.every(clear) &&
+      [-1, 0, 1].every((dr) =>
+        [-1, 0, 1].every((dc) => (near.get(growth.cellIndex + dr * cols + dc) ?? []).every(clear))
       )
     );
   };
 
   const reefs: PropPlacement[] = [];
-  if (!footprints.has(REEF.SLUG)) return reefs;
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const foot = row * cols + col;
       if (ceiling[foot] !== 0 || floor[foot]! > REEF.FOOT_M) continue;
       if (biomes[foot] === Biome.KelpForest) continue;
+      // A corner has two walls, and may have a colony at the foot of each.
+      const corner: PropPlacement[] = [];
       for (const [side, [dc, dr]] of SIDES.entries()) {
         const [c, r] = [col + dc, row + dr];
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
@@ -106,9 +115,11 @@ export function wallReefs(
         const lot = propHash([Math.floor(along / REEF.EVERY), across, side, REEF.SALT]);
         if (along % REEF.EVERY !== Math.floor(lot * REEF.EVERY)) continue;
         const [heart, ...rest] = colony(terrain, col, row, side);
-        if (heart === undefined || !bare(heart)) continue;
-        reefs.push(heart, ...rest.filter((growth) => growth.cellIndex === foot && bare(growth)));
+        if (heart === undefined || !bare(heart, corner)) continue;
+        const round = rest.filter((growth) => growth.cellIndex === foot && bare(growth, corner));
+        corner.push(heart, ...round);
       }
+      reefs.push(...corner);
     }
   }
   return reefs;
@@ -130,7 +141,7 @@ function colony(
   const count = Math.round(REEF.GROWTHS * size);
   const [nearest, farthest] = REEF.SPREAD_M;
   return Array.from({ length: count }, (_, k) => {
-    // The heart, then the rest round it, thinning and shrinking outward.
+    // The heart, then the rest spread evenly round it.
     const angle = lot(20 + k) * Math.PI * 2;
     const off =
       k === 0

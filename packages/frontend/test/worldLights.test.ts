@@ -375,6 +375,19 @@ describe('the world’s own lights at High (#1801)', () => {
       assert.ok(Math.abs(level(0) - 1) < 1e-6, 'the plant keeps its whole glow');
       for (let i = 1; i <= 6; i++) assert.ok(level(i) < family.VOLUME_HOLD / 3, `growth ${i}`);
     });
+
+    it('counts a neighbour’s glow as far as the neighbour’s reaches, and not the growth’s own', () => {
+      const glows = reefGlows([growth(500, 1, 2.4), growth(525, 0)], flat);
+      const [heart, small] = glows;
+      const offM = Math.hypot(heart!.x - small!.x, heart!.y - small!.y);
+      assert.ok(offM > small!.radiusM && offM < heart!.radiusM, 'the premise: one is in the other');
+      const data = volumeInstances(glows);
+      const kept = glows.map(({ g }, i) => data[i * VOLUME_STRIDE + 5]! / g);
+      assert.ok(Math.abs(kept[0]! - 1) < 1e-6, `the heart keeps ${kept[0]} of its glow`);
+      const gathered = 1 + lightWindow(offM, heart!.radiusM);
+      assert.ok(gathered > family.VOLUME_HOLD, 'the premise: at the small one they gather');
+      assert.ok(Math.abs(kept[1]! - family.VOLUME_HOLD / gathered) < 1e-6, `and it ${kept[1]}`);
+    });
   });
 
   it('lights a hull beside a source past the pool’s edge, and never over its share (#2216)', () => {

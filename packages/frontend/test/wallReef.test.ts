@@ -17,7 +17,7 @@ import {
   type PropPlacement,
   type TerrainGrid,
 } from '../src/game/environment.ts';
-import { REEF, wallReefs } from '../src/game/wallReef.ts';
+import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
 
 const CELL_M = 250;
 const COLS = 24;
@@ -44,8 +44,8 @@ function walled({ foot = 1800, top = 700 } = {}): Ground {
   };
 }
 
-const grown = (terrain: TerrainGrid, fields: ResourceNodeInfo[] = [], standing = [] as const) =>
-  wallReefs({ terrain, fields, standing });
+const grown = (terrain: TerrainGrid, on: Partial<Omit<ReefOn, 'terrain'>> = {}) =>
+  wallReefs({ terrain, fields: [], standing: [], plans: [], ...on });
 /** Every cell of these rows, by index. */
 const cellsOf = (rows: readonly number[]) =>
   rows.flatMap((row) => Array.from({ length: COLS }, (_, col) => row * COLS + col));
@@ -152,8 +152,7 @@ describe('a reef at a kelp wall’s foot (#2368)', () => {
       scale: 1,
       cellIndex: at.cellIndex,
     });
-    const stood = (at: PropPlacement) =>
-      wallReefs({ terrain, fields: [], standing: [boulder(at)] });
+    const stood = (at: PropPlacement) => grown(terrain, { standing: [boulder(at)] });
     assert.ok(!stood(other!).some(({ xM, yM }) => xM === other!.xM && yM === other!.yM));
     assert.ok(stood(other!).some(({ xM, yM }) => xM === heart!.xM && yM === heart!.yM));
     assert.equal(colonies(stood(heart!)).length, colonies(grown(terrain)).length - 1);
@@ -166,9 +165,51 @@ describe('a reef at a kelp wall’s foot (#2368)', () => {
       initialAmount: ECONOMY.NODE_STARTING_AMOUNT,
     };
     const clear = fieldRadiusM(field);
-    for (const growth of grown(terrain, [field])) {
+    for (const growth of grown(terrain, { fields: [field] })) {
       assert.ok(Math.hypot(growth.xM - field.x, growth.yM - field.y) > clear);
     }
+  });
+
+  it('keeps the colonies of one corner out of each other', () => {
+    // Wells a cell wide, each with a wall on all four sides of its foot.
+    const wells = walled();
+    for (let i = 0; i < COLS * COLS; i++) {
+      const open = (i % COLS) % 2 === 1 && Math.floor(i / COLS) % 2 === 1;
+      wells.biomes[i] = open ? Biome.OpenWater : Biome.KelpForest;
+      wells.floor[i] = open ? 1800 : 700;
+    }
+    const { footprintM } = propSpec(REEF.SLUG)!;
+    const found = colonies(grown(wells));
+    let pairs = 0;
+    found.forEach((colony, i) => {
+      for (const other of found.slice(i + 1)) {
+        if (other[0]!.cellIndex !== colony[0]!.cellIndex) continue;
+        pairs++;
+        for (const a of colony) {
+          for (const b of other) {
+            const apart = Math.hypot(a.xM - b.xM, a.yM - b.yM);
+            assert.ok(apart >= (footprintM * (a.scale + b.scale)) / 2, `${apart} m apart`);
+          }
+        }
+      }
+    });
+    assert.ok(pairs > 40, `the premise: ${pairs} pairs of colonies share a foot`);
+  });
+
+  it('gives way to a landmark over the whole of the ground it takes', () => {
+    const terrain = walled();
+    // An arch across the wall's north foot, over a third of its length.
+    const plan = { x0: 8 * CELL_M, x1: 16 * CELL_M, y0: 9 * CELL_M, y1: 10.4 * CELL_M };
+    const { footprintM } = propSpec(REEF.SLUG)!;
+    const meets = ({ xM, yM, scale }: PropPlacement) =>
+      Math.hypot(Math.max(plan.x0 - xM, 0, xM - plan.x1), Math.max(plan.y0 - yM, 0, yM - plan.y1)) <
+      (footprintM * scale) / 2;
+    const open = grown(terrain);
+    assert.ok(open.filter(meets).length > 20, 'the premise: coral grew there');
+    const under = grown(terrain, { plans: [plan] });
+    assert.equal(under.filter(meets).length, 0);
+    const beyond = ({ xM }: PropPlacement) => xM < plan.x0 - CELL_M || xM > plan.x1 + CELL_M;
+    assert.deepEqual(under.filter(beyond), open.filter(beyond));
   });
 });
 

@@ -387,10 +387,11 @@ function heldShare(light: WorldLight, lights: readonly WorldLight[]): number {
   let gathered = 0;
   for (const other of lights) {
     if (other.family !== light.family) continue;
-    // Out of reach first: a maze's reefs are 464 glows, and a bed that opens lays them all again.
+    // What the other gives here ends at its own reach, which a reef's growths do not share. Out of
+    // reach first: a maze's reefs are 464 glows, and a bed that opens lays them all again.
     const awaySq = (other.x - light.x) ** 2 + (other.y - light.y) ** 2 + (other.z - light.z) ** 2;
-    if (awaySq >= light.radiusM ** 2) continue;
-    gathered += energy(other) * lightWindow(Math.sqrt(awaySq), light.radiusM);
+    if (awaySq >= other.radiusM ** 2) continue;
+    gathered += energy(other) * lightWindow(Math.sqrt(awaySq), other.radiusM);
   }
   const one = energy(new Color(WORLD_LIGHT[light.family])) * spec.POWER;
   return Math.min(1, (VOLUME_HOLD * one) / gathered);
