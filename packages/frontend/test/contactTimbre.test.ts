@@ -754,9 +754,9 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
         `strike ${i} lifts ${(peak - base).toFixed(4)} where the ` +
           `${stroke ? 'stroke' : 'return'} lifts ${expected.toFixed(4)}: the cycle is gone`
       );
-      // A return is the unloaded half, and still a strike. This is the
-      // oscillator's own gain, before the family's `level`: it says how far a
-      // strike stands off the tone, not that it is louder than a thump.
+      // A return is the unloaded half. This is the oscillator's own gain,
+      // before the family's `level`: it says how far a strike stands off the
+      // tone, not that it is louder than a thump.
       assert.ok(
         peak > THUMP_PEAK + 1e-9,
         `strike ${i} peaks at ${peak.toFixed(4)}, under the unidentifying thump's ${THUMP_PEAK}`

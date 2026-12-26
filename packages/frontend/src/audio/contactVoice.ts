@@ -386,10 +386,9 @@ const SWARM_SCATTER_FLOOR = 0.45;
  * `RETURN_LIFT` is **the one number here with no doc-side argument** — a half,
  * because a return is the unloaded half of the cycle, and §8 does not say by
  * how much. On the oscillator's own gain it stays clear of the unclassified
- * thump's peak, which keeps it a strike and not a wobble in the tone. It does
- * not make it louder than a thump: the family's `level` comes after, and at the
- * output both strikes peak under one (#2254). What says Tier 3 there is the
- * mechanism and its pitch.
+ * thump's peak. That does not make it louder than a thump: the family's `level`
+ * comes after, and at the output both strikes peak under one (#2254). What says
+ * Tier 3 there is the mechanism and its pitch.
  */
 export const RECIPROCATING = { STROKES: 2, RETURN_LIFT: 0.5 } as const;
 
