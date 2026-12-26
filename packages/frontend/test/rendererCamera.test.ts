@@ -1037,6 +1037,69 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     }
   });
 
+  it('leaves what a click orders alone under a scope press inside a glide, and a scrub over a shelf', async () => {
+    // docs/free-camera.md §4, rule 2: an order reads the depth the hand last set.
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    const { conn } = world;
+    const plane = () => conn.raisedFocusDepthM();
+    try {
+      conn.setReducedMotion(false);
+      // A double click on the scope, and a press while `Home` is landing the focus.
+      conn.focusWorld(2000, 2000, 900);
+      run(100);
+      conn.glideTo(3000, 2600);
+      run(160);
+      conn.glideTo(3000, 2600);
+      run(1000);
+      assert.equal(plane(), null, `a second press raised a click plane to ${plane()} m`);
+      conn.raiseFocusBy(400);
+      conn.home();
+      run(160);
+      conn.glideTo(2000, 2000);
+      run(1000);
+      assert.equal(plane(), null, `a press on the way Home left one at ${plane()} m`);
+      // A plane the hand did raise is kept through a second press.
+      conn.stepFocusBy(450);
+      run(600);
+      const raisedM = plane()!;
+      conn.glideTo(2000, 2100);
+      run(160);
+      conn.glideTo(2000, 2000);
+      run(1000);
+      assert.equal(plane(), raisedM, 'and one the hand raised stays where it was');
+      // Scrubbed from the deepest ground to the shallowest, it is raised with the ground.
+      const grid = [500, 1000, 1500, 2000, 2500, 3000, 3500];
+      const spots = grid.flatMap((x) =>
+        grid.map((y) => ({ x, y, floorM: conn.seabedDepthAt(x, y) }))
+      );
+      spots.sort((a, b) => a.floorM - b.floorM);
+      const [shelf, deep] = [spots[0]!, spots.at(-1)!];
+      assert.ok(deep.floorM > shelf.floorM + 300, 'the premise: a shelf and a deep');
+      conn.home();
+      run(1000);
+      conn.focusWorld(deep.x, deep.y, 900);
+      conn.stepFocusBy(150);
+      run(800);
+      conn.focusWorld(shelf.x, shelf.y);
+      assert.ok(plane()! <= shelf.floorM, `the plane is at ${plane()} m, under ${shelf.floorM} m`);
+      conn.stepFocusBy(150);
+      run(800);
+      assert.ok(plane() !== null, 'a notch up over the shelf set the focus down on it');
+      assert.ok(Math.abs(shelf.floorM - 150 - plane()!) < 1, `it stands at ${plane()} m`);
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('keeps the ear over the focus while it looks up', async () => {
     // docs/audio-direction.md: "The ear is over the camera's focus". Read off
     // the ground under the screen's centre, it went to the map's edge, and a

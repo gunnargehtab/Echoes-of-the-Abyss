@@ -3373,6 +3373,8 @@ export class PerspectiveView {
       goal.x = this.target.x;
       goal.z = this.target.z;
       goal.distance = this.distance;
+      // Shallower ground raises where a raised focus is going too, as under a pan.
+      this.clampGoal();
       this.takeParts(distanceM === undefined ? ['x', 'z'] : ['x', 'z', 'distance']);
     }
     this.applyCamera();
@@ -3389,9 +3391,14 @@ export class PerspectiveView {
       return;
     }
     this.followIds = null;
+    // A press says where and not how deep, so the depth goes on to where it was
+    // going, the seabed as well (rule 5). Taken from where a glide under way had
+    // drawn it, a second press left a click plane hanging in the water.
+    const { depthM } = feel.goal;
     feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
     feel.goal.x = xM;
     feel.goal.z = yM;
+    feel.goal.depthM = depthM;
     // From the seabed it arrives level, though it was still on its way there.
     if (feel.goal.depthM === null) feel.goal.pitch = Math.max(LEVEL_PITCH, feel.goal.pitch);
     this.clampGoal();
