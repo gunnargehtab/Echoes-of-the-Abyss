@@ -257,6 +257,40 @@ describe('a kelp bed that lies open', () => {
   });
 });
 
+/**
+ * A reef's growths grow on a wall's slope (docs/art-direction.md, "Environmental
+ * Shapes"; #2368). The same model stands plumb wherever the scatter puts it.
+ */
+describe('a growth on a slope', () => {
+  it('leans with the wall it grows on in a reef, and stands plumb anywhere else', async () => {
+    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-coral-growth')!;
+    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, 0));
+    const layer = new EnvironmentLayer();
+    const at = { slug: spec.slug, xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
+    try {
+      // A 3-4-5 slope that rises south, so the way up from it is 0.8 up and 0.6 north.
+      const groundY = (_: number, yM: number) => 0.75 * yM;
+      layer.rebuild(terrainFor(FREE_WATER_SLICE).serialize(), groundY, [
+        { ...at, reef: 0 },
+        { ...at, reef: 1.2 },
+        at,
+      ]);
+      const mesh = layer.group.children.find((m): m is InstancedMesh => m instanceof InstancedMesh);
+      const up = [0, 1, 2].map((i) => {
+        const matrix = new Matrix4();
+        mesh!.getMatrixAt(i, matrix);
+        return new Vector3().setFromMatrixColumn(matrix, 1).normalize();
+      });
+      const wall = new Vector3(0, 0.8, -0.6);
+      assert.ok(up[0]!.distanceTo(wall) < 1e-4 && up[1]!.distanceTo(wall) < 1e-4, 'leans');
+      assert.ok(up[2]!.distanceTo(new Vector3(0, 1, 0)) < 1e-6, 'stands plumb');
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
+    }
+  });
+});
+
 describe('standing props in an own hull’s beam (#1926)', () => {
   it('only submits the stands in the lamp view, with the same id and bend as the lit surface', async () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
