@@ -627,8 +627,21 @@ export function placeAll(
   for (const { placement, spec } of scatterBeds(terrain, beds, BED_CLUSTERS, specs)) {
     if (!spend(placement, spec)) return { placements, landmarks: admitted };
   }
-  const openKelp = beds.length > 0 ? 'thinned' : 'whole';
-  const scattered = [...scatterProps(terrain, specs, look, openKelp)];
+  // A marked bed stands its own plants and no others. They lie down when it
+  // opens, so one of the forest's left upright and lit inside it would say the
+  // bed still grips.
+  const open = (kelp: OpenKelp) =>
+    [...scatterProps(terrain, specs, look, kelp)].filter(
+      ({ placement }) =>
+        placement.slug !== BED_CLUSTERS.slug ||
+        !beds.some(
+          (bed) =>
+            Math.hypot(placement.xM - bed.x, placement.yM - bed.y) <
+            bed.radiusM + BED_CLUSTERS.planM[0] / 2
+        )
+    );
+  const scattered = open(beds.length > 0 ? 'thinned' : 'whole');
+  const returned = beds.length > 0 ? open('returned') : [];
   // What people left: the first of each story here, and the other quarters'
   // at High, below. Sorrowgate's look keeps the dressing it was accepted in.
   const stories =
@@ -640,8 +653,7 @@ export function placeAll(
             fields,
             beds,
             always: scattered,
-            standing:
-              openKelp === 'whole' ? scattered : [...scatterProps(terrain, specs, look, 'whole')],
+            standing: [...scattered, ...returned],
           },
           specs
         );
@@ -672,11 +684,7 @@ export function placeAll(
     for (const { placement } of scatterBeds(terrain, beds, BED_STANDS, specs)) {
       placements.push(placement);
     }
-    if (openKelp === 'thinned') {
-      for (const { placement } of scatterProps(terrain, specs, look, 'returned')) {
-        placements.push(placement);
-      }
-    }
+    for (const { placement } of returned) placements.push(placement);
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
   }
   return { placements, landmarks: admitted };

@@ -192,7 +192,8 @@ its depletion is not, so a bed reads none of it and a field looks the same full 
 out. A marked kelp bed grows by it too
 ([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366)): the room
 publishes each bed's position and radius with the map, a garden's among them, and its
-plants stand in groves inside that ring, each whole on level Kelp Forest. What is left of a
+plants stand in groves inside that ring, each whole on level Kelp Forest. No other kelp
+stands in it, so nothing upright is left there when it opens. What is left of a
 bed's crop is not map data either. The wire says only whether a bed grips, so that is all
 its plants may say: they lie down while it does not ([hazards.md](hazards.md) §4), and a
 bed half cut looks like a whole one.
@@ -552,8 +553,9 @@ work of the same kind, the grade on every terrain and prop fragment of the prolo
 read as GPU time with each on and off, the grade at the low and survey stations.
 
 A map's marked kelp beds spend inside the reservation at Low, 14 kelp clusters in a 400 m
-bed, and the open kelp of a map that marks any keeps a fifth of its scatter. So
-Ventfront Divide, the tightest map, stands 119,175 of the 120,000 with its six beds grown,
+bed, and the open kelp of a map that marks any keeps a fifth of its scatter, none of it
+inside one. So
+Ventfront Divide, the tightest map, stands 117,235 of the 120,000 with its six beds grown,
 where it stood 115,802 with them bare. The dead works, wreck and growths people left there
 ([environments.md](environments.md) "Where they stand") are 5,607 of it, paid for by a
 quarter of the vein's boulders and a sixth of the trench's spires. High stands the crater's kelp stands in them

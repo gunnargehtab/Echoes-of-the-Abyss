@@ -443,6 +443,22 @@ describe('kelp beds', () => {
     assert.ok(lit.every((p) => p.slug === BED_CLUSTERS.slug));
   });
 
+  it('stands none of the forest’s own plants in a marked bed, at either quality', () => {
+    // A bed lies down and goes dark when it opens (docs/hazards.md §4). One of
+    // the forest's plants left upright and lit in its ring would say it grips.
+    const terrain = plain(Biome.KelpForest, 24, 700);
+    const [reach] = BED_CLUSTERS.planM;
+    for (const high of [false, true]) {
+      const all = placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { beds: [bed], high });
+      const forest = all.filter((p) => p.slug === BED_CLUSTERS.slug && p.bed === undefined);
+      assert.ok(forest.length > 20, `the premise: a forest round it, ${forest.length} plants`);
+      const strays = forest.filter(
+        (p) => Math.hypot(p.xM - bed.x, p.yM - bed.y) < bed.radiusM + reach / 2
+      );
+      assert.equal(strays.length, 0, `${strays.length} of the forest's stand in the bed`);
+    }
+  });
+
   it('thins the open kelp at Low for its beds, and gives High the rest back as single plants', () => {
     // The scatter itself, unbudgeted: a map this wide would spend past the
     // reservation, and the cut would be what the test read.

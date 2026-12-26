@@ -31,12 +31,12 @@ export const LEAVINGS = {
   /** Ways tried round one light, or in one cell, before the next. */
   TRIES: 10,
   /**
-   * Which of many such layouts every map wears, as `PLACES.SALT` is: of 2,100
+   * Which of many such layouts every map wears, as `PLACES.SALT` is: of 990
    * tried, one that puts nothing within 330 m of a seat's buildings, which the
    * backend's environmentBudget test holds, and a story in the opening frame of
-   * nine seats.
+   * two skirmish seats and six missions.
    */
-  SALT: 978983017,
+  SALT: 493053230,
 } as const;
 
 /** One prop of a story: metres along and across its heading from the first, and its own turn. */
