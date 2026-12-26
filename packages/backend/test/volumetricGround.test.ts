@@ -755,8 +755,11 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.equal(SilentRunning.active[eid], 1, 'and broke its silence');
   });
 
-  /** Send a Consortium hull over the bare map by the ordinary click, and watch how high it goes. */
-  function sent(kind: UnitKind, from: [number, number, number], to: [number, number]) {
+  /**
+   * Send a Consortium hull over the bare map by the ordinary click, and watch how
+   * high it goes while it is more than `farM` from its point.
+   */
+  function sent(kind: UnitKind, from: [number, number, number], to: [number, number], farM = 0) {
     const match = new Match(KELP_LABYRINTH, { fauna: false, seed: 9 });
     match.addPlayer(0, Faction.Bathyarch);
     const [x, y, depth] = from;
@@ -769,21 +772,40 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
       depth,
     });
     match.orderMove(0, eid, ...to, false, match.world.terrain.floorAt(...to));
+    const gapM = () => Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
     let highestM = depth;
-    for (let t = 0; MoveOrder.active[eid] === 1 && t < 200; t += 1 / SIM.TICK_HZ) {
+    for (let t = 0; MoveOrder.active[eid] === 1 && t < 300; t += 1 / SIM.TICK_HZ) {
       match.update(STEP_MS);
-      highestM = Math.min(highestM, Position.depth[eid]!);
+      if (gapM() > farM) highestM = Math.min(highestM, Position.depth[eid]!);
     }
-    const gapM = Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
-    return { highestM, gapM, depthM: Position.depth[eid]! };
+    return { highestM, gapM: gapM(), depthM: Position.depth[eid]! };
   }
 
   it('keeps a follower on the floor past a wall its route goes round', () => {
-    // From behind the outer wall to the far side of the map. The route passes
-    // the wall's corner a cell off, and the way over it is a depth order.
+    // From the ring north of the outer wall to the far side of the map. The route
+    // brushes the wall, so one cell ahead is wall for a few ticks, and the way
+    // over it is a depth order.
     const { highestM, gapM } = sent(UnitKind.Cruiser, [3533, 854, 1770], [991, 6224]);
     assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short`);
     assert.ok(highestM > 1700, `it climbed to ${highestM.toFixed(0)} m for a wall it went round`);
+  });
+
+  it('looks for its route again out of a pocket, and takes no wall on the way for its end', () => {
+    // Rated for the central pocket's floor and sent home from it. Until it is up
+    // its route ends at the rim, and from there the inner wall is on the line home.
+    const from: [number, number, number] = [3518, 3768, 2570];
+    const { highestM, gapM } = sent(UnitKind.AbyssalSubmersible, from, [713, 365], 2000);
+    assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short of home`);
+    assert.ok(highestM > 1700, `it was up at ${highestM.toFixed(0)} m, over 2 km from home`);
+  });
+
+  it('keeps no climb for ground shallower than its order’s own', () => {
+    // Out of a corner pocket and across the map to the ring's own floor. From the
+    // pocket no route gets out, and the way over the outer wall is on the line.
+    const from: [number, number, number] = [2428, 1909, 2570];
+    const { highestM, gapM } = sent(UnitKind.AbyssalSubmersible, from, [7486, 1813]);
+    assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short`);
+    assert.ok(highestM > 1700, `it climbed to ${highestM.toFixed(0)} m on its way to 1,800 m`);
   });
 
   it('dives no hull on over a pocket for the ground beyond it', () => {

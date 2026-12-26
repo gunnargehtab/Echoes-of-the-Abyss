@@ -166,8 +166,9 @@ rises, is moved out beside it, and from there its route ends in the deep water a
 Reading that alone it dived back, and went on climbing and diving at SIG 72 without ever
 getting home. So the climb stands until the hull is over ground that shallow, its order's point
 moves, or its move ends. It begins on that last leg alone, and never for ground shallower than
-the order's own. Beside a wall its route goes round, a hull rises and sinks as on any other
-map.
+the order's own. Once up, the hull looks for its route again, because the one it had was found
+from below: out of a pocket, that one ends at the pocket's rim. Beside a wall its route goes
+round, a hull rises and sinks as on any other map.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

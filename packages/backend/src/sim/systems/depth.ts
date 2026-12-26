@@ -353,8 +353,8 @@ function followTheFloor(world: SimWorld, eid: number): void {
  * So the climb stands until the hull is over ground that shallow. The plan holds
  * it, so an order elsewhere or the move's end drops it.
  *
- * It begins only where `mayBegin` says. Kept for any ground ahead, the metre or
- * two a hull rises beside a wall its route goes round became a climb over it,
+ * It begins only where `mayBegin` says. Kept for any ground ahead, the few
+ * metres a hull rises beside a wall its route goes round became a climb over it,
  * and the hull was off the floor and above the layer for the rest of its trip.
  *
  * `hereM` is the depth the ground under the hull asks for, `hold` the one the
@@ -367,7 +367,12 @@ function keepRise(
   hereM: number,
   mayBegin: boolean
 ): number {
-  if (hereM <= plan.riseM) plan.riseM = NaN;
+  if (hereM <= plan.riseM) {
+    // Up. The route in force was searched from below, where this ground refused
+    // the hull, so it may end here with the order still far off: search again.
+    plan.riseM = NaN;
+    plan.exhausted = false;
+  }
   if (mayBegin && hold < hereM && !(plan.riseM <= hold)) plan.riseM = hold;
   if (Number.isNaN(plan.riseM)) return hold;
   // At the top, look for a way once more. A route sealed at the old depth waits

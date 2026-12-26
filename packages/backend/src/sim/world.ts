@@ -455,8 +455,9 @@ export interface SimWorld extends IWorld {
   orderQueues: Map<number, QueuedOrder[]>;
   /**
    * The route each moving hull is following (#431), by entity. Derived
-   * state — from position, order and ground — so not hashed; dropped with
-   * the entity like the order queue is, and for the same reason.
+   * state — from position, order and ground, but for what `PathPlan` excepts —
+   * so not hashed; dropped with the entity like the order queue is, and for the
+   * same reason.
    */
   paths: Map<number, PathPlan>;
   /** One search's worth of scratch, sized to the terrain grid once. */
