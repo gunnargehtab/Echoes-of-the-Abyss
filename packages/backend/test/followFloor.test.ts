@@ -418,9 +418,11 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
     let dives = 0;
     let fromM = Position.depth[eid]!;
     let counted = false;
+    let highestM = fromM;
     for (let t = 0; MoveOrder.active[eid] === 1 && t < 600; t += 1 / SIM.TICK_HZ) {
       m.update(STEP_MS);
       const depthM = Position.depth[eid]!;
+      highestM = Math.min(highestM, depthM);
       if (DepthOrder.descending[eid] !== 1) {
         fromM = depthM;
         counted = false;
@@ -429,7 +431,7 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
         counted = true;
       }
     }
-    return { arrived: MoveOrder.active[eid] === 0, dives };
+    return { arrived: MoveOrder.active[eid] === 0, dives, highestM };
   }
 
   it('takes a hull out of one basin of the Rift and into the next, over the shelf between', () => {
@@ -437,6 +439,8 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
     const trip = sent('abyssal-rift-corridor', UnitKind.Cruiser, [2955, 2415], [7299, 2837]);
     assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
     assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+    // The shelf is at 1,400 m, and the wall it climbed at, over the layer, at 380.
+    assert.ok(trip.highestM > 1300, `it was up at ${trip.highestM.toFixed(0)} m`);
   });
 
   it('brings one home up its terrace by a way that at first only leads nearer it', () => {
