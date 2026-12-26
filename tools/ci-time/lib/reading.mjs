@@ -19,34 +19,28 @@ export function percentile(values, p) {
 const seconds = (from, to) => (Date.parse(to) - Date.parse(from)) / 1000;
 
 /**
- * The runs worth timing, newest first, from the API's list of finished ones. A
+ * The runs worth timing, from the API's list of finished ones, in its order. A
  * failed or cancelled run stopped early, and a second attempt times the retry
  * rather than the pipeline.
- *
- * `main`'s runs share a concurrency group, so a merge that lands during a run
- * waits for it. That wait says how close together two merges landed and nothing
- * about the pipeline, so a run is timed from the end of the one before it when
- * that is later than its own start. Counted in, it put the 90th percentile at
- * 766 s where the runs themselves took 561. A wait behind the first attempt of a
- * run that was run again is still counted: GitHub keeps only the last attempt.
  */
-export function timedRuns(runs) {
-  const ran = runs
-    .filter((run) => run.conclusion && run.conclusion !== 'cancelled')
-    .sort((a, b) => Date.parse(a.run_started_at) - Date.parse(b.run_started_at));
-  return ran
-    .flatMap((run, i) => {
-      if (run.conclusion !== 'success' || run.run_attempt !== 1) return [];
-      const before = ran[i - 1]?.updated_at;
-      // GitHub can move a run's `updated_at` about 100 days on, so an end past this
-      // run's own is not one it waited for.
-      const waited =
-        before &&
-        Date.parse(before) > Date.parse(run.run_started_at) &&
-        Date.parse(before) < Date.parse(run.updated_at);
-      return [{ id: run.id, seconds: seconds(waited ? before : run.run_started_at, run.updated_at) }];
-    })
-    .reverse();
+export function timeable(runs) {
+  return runs.filter((run) => run.conclusion === 'success' && run.run_attempt === 1);
+}
+
+/**
+ * How long a run took, from its first job's start to its last job's end.
+ *
+ * Not from the run's own `run_started_at`, which is when the merge landed. Until
+ * #2298 `main`'s runs shared a concurrency group, so one could wait minutes behind
+ * another before any job began, and that wait says how close together two merges
+ * landed and nothing about the pipeline. Nor from the end of the run before it:
+ * runs overlap now, and that would cut off work this one had already done.
+ */
+export function runSeconds(jobs) {
+  const ran = jobs.filter((job) => job.conclusion !== 'skipped');
+  const starts = ran.map((job) => Date.parse(job.started_at));
+  const ends = ran.map((job) => Date.parse(job.completed_at));
+  return (Math.max(...ends) - Math.min(...starts)) / 1000;
 }
 
 /** Seconds per job name, across the jobs of several runs. */
@@ -63,15 +57,17 @@ export function jobTimes(jobs) {
 const round = (value) => `${Math.round(value)} s`;
 
 /**
- * The report, and whether the runs meet the target. No runs is not a pass. `jobs`
- * are those of the newest `jobRuns` of them.
+ * The report on some runs, each given as the list of its jobs, newest first, and
+ * whether they meet the target. No runs is not a pass. The jobs table reads the
+ * newest ten.
  */
-export function report(runs, jobs, jobRuns = runs.length) {
-  const wall = runs.map((run) => run.seconds);
+export function report(runs) {
+  const wall = runs.map(runSeconds);
+  const newest = runs.slice(0, 10);
   if (wall.length === 0) return { ok: false, text: 'No green runs to read.' };
   const tail = percentile(wall, TARGET.percentile);
   const ok = tail <= TARGET.seconds;
-  const rows = [...jobTimes(jobs)]
+  const rows = [...jobTimes(newest.flat())]
     .map(([name, times]) => ({
       name,
       mid: percentile(times, 50),
@@ -88,7 +84,7 @@ export function report(runs, jobs, jobRuns = runs.length) {
       ...(rows.length > 0
         ? [
             '',
-            `By job, over the newest ${jobRuns}:`,
+            `By job, over the newest ${newest.length}:`,
             `  ${'job'.padEnd(18)} ${'median'.padStart(7)} ${`${TARGET.percentile}th`.padStart(7)}`,
             ...rows,
           ]

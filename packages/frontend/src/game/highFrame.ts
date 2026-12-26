@@ -46,6 +46,7 @@ import {
   Color,
   DataTexture,
   DepthTexture,
+  DoubleSide,
   HalfFloatType,
   LinearFilter,
   Matrix4,
@@ -85,6 +86,36 @@ const glsl = (value: number): string => {
   const text = value.toFixed(6);
   return text.includes('.') ? text : `${text}.0`;
 };
+
+/**
+ * The alpha a surface of the world pass writes to be read as the water behind
+ * it and not as ground (#2374). Everything else leaves there what the swim
+ * spared of its light, which is never under 0. A hair under it and no more,
+ * because a pixel's samples are averaged: one that is part ground and part
+ * such a surface still reads as ground that has lost part of its light. What
+ * adds its own light over one, a plume or a jelly, must leave alpha alone as
+ * each does now (ventSmoke.ts), or its pixels would turn back into ground.
+ */
+export const OPEN_WATER_ALPHA = -0.001;
+
+/**
+ * A surface drawn as the water behind it: the wall under a map's edge
+ * (docs/art-direction.md, "The water is a medium"; #2374). It gives no light
+ * and says so in alpha, and it writes its depth, so it still hides what lies
+ * under the ground from both passes. With a colour of its own it drew as a
+ * black band under the edge line: the grade and the curve take the darks, and
+ * no colour written as the display should show it comes through them as itself.
+ */
+export function openWaterSurface(): ShaderMaterial {
+  return new ShaderMaterial({
+    name: 'open-water',
+    vertexShader:
+      'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, ${glsl(OPEN_WATER_ALPHA)} ); }`,
+    side: DoubleSide,
+    toneMapped: false,
+  });
+}
 
 const COMPOSITE_VERTEX = [
   'uniform mat4 uInvViewProj;',
@@ -128,12 +159,13 @@ const COMPOSITE_FRAGMENT = [
   '  depth = texture2D( tDepth, vUv ).r;',
   // The water a pixel looks into: where there is ground, the water the ground
   // stands in, and where there is none, the Low backdrop's reading of the ray
-  // from the focus (water.ts `WaterBackdrop`).
+  // from the focus (water.ts `WaterBackdrop`). The wall under a map's edge is
+  // none, whatever its depth (`openWaterSurface`).
   '  vec4 at = uInvViewProj * vec4( vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0 );',
   '  vec3 ground = at.xyz / at.w;',
   '  vec3 ray = normalize( vFarPoint.xyz / vFarPoint.w - uEye );',
   `  float openDepthM = uFocusDepthM - ray.y * ${glsl(BACKDROP_SPAN_M)};`,
-  '  bool solid = depth < 1.0;',
+  '  bool solid = depth < 1.0 && world.a >= 0.0;',
   '  float depthM = solid ? echoesWaterDepthM( ground.y ) : openDepthM;',
   // Ground past a placed mission's border lands on the water behind it and not
   // the water it stands in (litApron.ts, #2369): the ring round the mission

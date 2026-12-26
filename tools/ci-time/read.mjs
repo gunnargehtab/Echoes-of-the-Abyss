@@ -11,12 +11,12 @@
  *
  *   NODE_USE_ENV_PROXY=1 node tools/ci-time/read.mjs [--runs=40] [--check]
  *
- * Needs GITHUB_TOKEN or GH_TOKEN. The jobs table is read off the newest ten runs,
- * at one request each. Exit 0 with a reading; `--check` exits 1 when the target is
- * missed; 2 when nothing could be read, since no reading is not a pass.
+ * Needs GITHUB_TOKEN or GH_TOKEN. Each run costs one request, for its jobs. Exit 0
+ * with a reading; `--check` exits 1 when the target is missed; 2 when nothing could
+ * be read, since no reading is not a pass.
  */
 
-import { report, timedRuns } from './lib/reading.mjs';
+import { report, timeable } from './lib/reading.mjs';
 
 const API = 'https://api.github.com/repos/gunnargehtab/Echoes-of-the-Abyss/actions';
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -48,12 +48,13 @@ async function get(path) {
 const { workflow_runs: listed } = await get(
   'workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100'
 );
-const runs = timedRuns(listed).slice(0, wanted);
-const jobs = await Promise.all(
-  runs.slice(0, 10).map(async ({ id }) => (await get(`runs/${id}/jobs?per_page=50`)).jobs)
+const runs = await Promise.all(
+  timeable(listed)
+    .slice(0, wanted)
+    .map(async ({ id }) => (await get(`runs/${id}/jobs?per_page=50`)).jobs)
 );
 
-const { ok, text } = report(runs, jobs.flat(), jobs.length);
+const { ok, text } = report(runs);
 console.log(text);
 if (runs.length === 0) process.exit(2);
 if (args.includes('--check') && !ok) process.exit(1);

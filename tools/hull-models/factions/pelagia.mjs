@@ -79,6 +79,17 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 const TAU = 2 * Math.PI;
 
 /**
+ * How rough the glass of a lamp is, on a hull or a yard (#2333). At the kit's
+ * 0.4 and the works' 0.3 a flat lamp mirrored the rig's rim light, which stands
+ * 17 degrees up. So from low the Vent Tap's panels, a strip on the Slipway's
+ * gantry and one on the Refinery washed white, and a glow means loudness
+ * (docs/graphics-standards.md gate 3). The hulls' stayed under the count's bar,
+ * the Sower's by two pixels. What a lamp gives is all in its emissive, and this
+ * moves none of it. The Veil's haze is no glass, and stays at 1.
+ */
+const GLASS = 0.9;
+
+/**
  * The Commune's palette: one factory a material name, for every model of
  * the navy (#888, Phase 6 of #540). The recolour throws a model's hue away
  * and keeps the ratio between its materials and the metalness and
@@ -133,13 +144,14 @@ const TAU = 2 * Math.PI;
  *   A lamp dark at rest is a lamp this pipeline never shows
  *   (docs/models-plan.md §3.2), so the part carries the family's base and no
  *   emissive, as the Directorate's `biolight_unlit` does on the Verger's bay
- *   doors (#783). It is matte where the lamp is not: at the lamp's 0.4 the Lure's
- *   dark dome mirrored a light and shone.
+ *   doors (#783). It went matte before the lit lamps did: at the 0.4 their glass
+ *   had until #2333 the Lure's dark dome mirrored a light and shone.
  *
- * THE LAMPS did not move with the finishes. `bio_light` sits on the navy's
- * near-black base, #0A1A08 at 0.4 rough (kit.mjs `lamp`), and is the token's lamp
- * on every model but for the Cruiser's frill (#891): a base on its token would be
- * the brightest colour on its model and so the anchor. Every lamp takes
+ * THE LAMPS did not move with the finishes. Their glass did in #2333 (`GLASS`,
+ * above). `bio_light` sits on the navy's near-black base, #0A1A08, and is the
+ * token's lamp on every model but for the Cruiser's frill (#891): a base on its
+ * token would be the brightest colour on its model and so the anchor. Every
+ * lamp takes
  * `intensity`, the `KHR_materials_emissive_strength` the file carries, and
  * each script passes its model's own: it is the one knob that reaches the
  * conn view — the bake calibrates a map's energy onto E(SIG) whatever the
@@ -160,9 +172,10 @@ const TAU = 2 * Math.PI;
  * of the bud's) — which is the difference between a thread along a rib and
  * a bud. The works' two lamps of the spore token, `forge_light` ("the forge light
  * across the bay and at its mouth") and `floodlight_pale` ("floodlit
- * working surfaces"), are polished to 0.3. The Cruiser's `sensor_frill_lit` is its
- * own: a lit membrane on a green of its own, two-sided like the sheet it
- * is, so a lit sheet rather than a lamp on a base. The Veil's `spore_haze`
+ * working surfaces"), are each on a base of their own. The Cruiser's
+ * `sensor_frill_lit` is its own: a lit membrane on a green of its own, two-sided
+ * like the sheet it is, so a lit sheet rather than a lamp on a base. The Veil's
+ * `spore_haze`
  * is the one translucent material on any Commune model — the token as its
  * own base at 0.16 opacity, blended, rough 1, "exhaling a faint haze" —
  * and keeps that base, being a glow with nothing under it rather than a
@@ -176,13 +189,13 @@ export const ink = {
   growthRidge: () => clad('growth_ridge', hex('#B9C7A6'), 0, 0.88),
   algaeMembrane: () => clad('algae_membrane', hex('#1FA67A'), 0, 0.9),
   sporePod: () => clad('spore_pod', hex('#B9C7A6'), 0, 0.85),
-  bioVein: (intensity = 1) => lamp('bio_vein', hex('#5FAE42'), hex('#061206'), 0.4, intensity),
+  bioVein: (intensity = 1) => lamp('bio_vein', hex('#5FAE42'), hex('#061206'), GLASS, intensity),
   bioVeinUnlit: () => clad('bio_vein_unlit', hex('#061206'), 0, 0.85),
   // The token's lamp, on every model since #891 (the header).
-  bioLight: (intensity = 1) => lamp('bio_light', hex('#8FE36B'), hex('#0A1A08'), 0.4, intensity),
+  bioLight: (intensity = 1) => lamp('bio_light', hex('#8FE36B'), hex('#0A1A08'), GLASS, intensity),
   // The Cruiser's own (the header).
   sensorFrillLit: (intensity = 1) => {
-    const m = lamp('sensor_frill_lit', hex('#8FE36B'), hex('#3F6B2E'), 0.4, intensity);
+    const m = lamp('sensor_frill_lit', hex('#8FE36B'), hex('#3F6B2E'), GLASS, intensity);
     m.side = THREE.DoubleSide;
     return m;
   },
@@ -191,9 +204,9 @@ export const ink = {
   grownSteel: () => clad('grown_steel', hex('#22302C'), 0.35, 0.78),
   algaeHull: () => clad('algae_hull', hex('#14664C'), 0, 0.9),
   forgeLight: (intensity = 1) =>
-    lamp('forge_light', hex('#E8F0A3'), hex('#2E3A16'), 0.3, intensity),
+    lamp('forge_light', hex('#E8F0A3'), hex('#2E3A16'), GLASS, intensity),
   floodlightPale: (intensity = 1) =>
-    lamp('floodlight_pale', hex('#E8F0A3'), hex('#3A3F1E'), 0.3, intensity),
+    lamp('floodlight_pale', hex('#E8F0A3'), hex('#3A3F1E'), GLASS, intensity),
   // The Abyssal Submersible's broad rings, and the Spore Veil's lobes and haze.
   growthRingDark: () => clad('growth_ring_dark', hex('#123C2E'), 0, 0.88),
   algaeTealDark: () => clad('algae_teal_dark', hex('#11563F'), 0, 0.9),

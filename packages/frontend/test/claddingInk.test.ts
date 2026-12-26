@@ -659,22 +659,26 @@ describe('the approved models against Block 2b', () => {
     assert.ok(Math.abs(quarter * drawn('shell_black') - 0.085) < 5e-4);
   });
 
-  it('leaves nothing glossier than the shell on a Directorate hull or yard, so only a lamp burns (#2297, #2318)', () => {
-    // Seen from low, a flat plate mirrors the rig's rim light. The shells at 0.5, the steel at 0.44,
-    // the dark lamp glass at 0.4 and the pale edge at 0.62 burned white there with every lamp out.
-    const clad = finishes.filter((f) => f.file.endsWith('-directorate.glb') && !f.lamp);
-    const shell = clad.find((f) => f.name === 'shell_violet')!.roughness;
-    assert.equal(new Set(clad.map((f) => f.file)).size, 22);
-    for (const f of clad) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
-  });
-
-  it("leaves no lamp's glass glossier than the shell on a Directorate hull or yard (#2329)", () => {
-    // At 0.4 a flat lamp mirrored the rim light, and the silent Dredge showed two white panels.
-    const own = finishes.filter((f) => f.file.endsWith('-directorate.glb'));
-    const shell = own.find((f) => f.name === 'shell_violet')!.roughness;
-    const lamps = own.filter((f) => f.lamp);
-    assert.equal(new Set(lamps.map((f) => f.file)).size, 22);
-    for (const f of lamps) assert.ok(f.roughness >= shell, `${f.file} ${f.name}: ${f.roughness}`);
+  it('leaves nothing glossy on any model of any navy, plate or lamp glass, so with its lights out none burns (#2297, #2323, #2329, #2333)', () => {
+    // Seen from low, a flat face mirrors the rig's rim light, which stands 17 degrees up. Shells at
+    // 0.5, a pale edge at 0.62 and the lamp glass of all four navies, at 0.4 and under, burned white
+    // there with every light out. At `MATTE_TO`, 0.74, a flat plate burns from no side. A lamp's
+    // glass is no glossier than its navy's glossiest plate either, so a dark lamp is as dark as what
+    // it stands on.
+    const models = new Set<string>();
+    for (const navy of ['bathyarch', 'pelagia', 'directorate', 'hadron']) {
+      const own = finishes.filter((f) => f.file.endsWith(`-${navy}.glb`));
+      const files = new Set(own.map((f) => f.file));
+      const plate = Math.min(...own.filter((f) => !f.lamp).map((f) => f.roughness));
+      const lamps = own.filter((f) => f.lamp);
+      assert.deepEqual(new Set(lamps.map((f) => f.file)), files, `${navy}: a model with no lamp`);
+      for (const f of own)
+        assert.ok(f.roughness >= MATTE_TO, `${f.file} ${f.name}: ${f.roughness}`);
+      for (const f of lamps)
+        assert.ok(f.roughness >= plate, `${f.file} ${f.name}: ${f.roughness} over ${plate}`);
+      for (const file of files) models.add(file);
+    }
+    assert.equal(models.size, 106);
   });
 
   it("draws every Commune model's skin at one level, for each carries the pale (#2280)", () => {
@@ -909,14 +913,21 @@ describe("Block 2b's numbers, as SPEC", () => {
     holds('directorate', rows);
   });
 
-  it("prints the glass of the Directorate's lamps, every one its models carry (#2329)", () => {
-    const rows = table("### The Directorate's hull finish — SPEC (#2248)", "| A lamp's glass |");
-    const lamps = finishes.filter((f) => f.lamp && f.file.endsWith('-directorate.glb'));
-    assert.deepEqual(
-      rows.map(([name]) => name).sort(),
-      [...new Set(lamps.map((f) => f.name)), 'biolight_unlit'].sort()
-    );
-    holds('directorate', rows);
+  it("prints the glass of three navies' lamps, every one their models carry (#2329, #2333)", () => {
+    // The Consortium's stands in its finish table, below. The Directorate's prints a dark lamp too.
+    for (const [navy, heading, dark] of [
+      ['directorate', "### The Directorate's hull finish — SPEC (#2248)", ['biolight_unlit']],
+      ['pelagia', "### The Commune's hull finish — SPEC (#2280)", []],
+      ['hadron', "### The Knights' hull finish — SPEC (#2255)", []],
+    ] as [string, string, string[]][]) {
+      const rows = table(heading, "| A lamp's glass |");
+      const lamps = finishes.filter((f) => f.lamp && f.file.endsWith(`-${navy}.glb`));
+      assert.deepEqual(
+        rows.map(([name]) => name).sort(),
+        [...new Set(lamps.map((f) => f.name)), ...dark].sort()
+      );
+      holds(navy, rows);
+    }
   });
 
   it("prints the Commune's ten finishes, every cladding its models carry", () => {
@@ -937,11 +948,5 @@ describe("Block 2b's numbers, as SPEC", () => {
       [...new Set(own.map((f) => f.name))].sort()
     );
     holds('bathyarch', rows);
-    // Seen from low, a flat lamp at 0.4 mirrored the rig's rim light, and a silent hull's burned
-    // white. So no glass is glossier than the navy's glossiest plate.
-    const plate = Math.min(...own.filter((f) => !f.lamp).map((f) => f.roughness));
-    const lamps = own.filter((f) => f.lamp);
-    assert.equal(new Set(lamps.map((f) => f.file)).size, 28);
-    for (const f of lamps) assert.ok(f.roughness >= plate, `${f.file} ${f.name}: ${f.roughness}`);
   });
 });
