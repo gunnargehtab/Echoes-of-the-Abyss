@@ -183,13 +183,14 @@ one is in reach, and the hull climbs there for the ground the place was chosen f
 the first ground to stop it on the straight line from there to its order, with no deeper
 roof before it. A roof to dive under suits it as well, where the water before it is as deep,
 though a hull that keeps a climb does not dive there, and stands. Rock does not. The route
-of a hull rising by a depth order ends so too, except that rock or a wall's top above that
-depth will do: it may get no further elsewhere.
+of a hull rising by a depth order ends so too, except that rock, any roof ahead or a wall's
+top above that depth will do: it may get no further elsewhere.
 
-**A roof holds no climb for good.** Led there by the foot of the wall, or shoved under by
-its fleet, a hull can come to a roof all the same. A second later its route is searched
-again, and ends at a place that suits its climb, or else in the nearest water with less of a
-roof, where it climbs on.
+**A roof holds no climb for good.** Led there by the foot of the wall, shoved under by its
+fleet, or sent there where no place suits its climb, a hull can come to a roof all the same.
+A second later its route is searched again, and ends at a place that suits its climb, or
+else in the nearest water with less of a roof, where it climbs on. Its own fleet can still
+shut it in there ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)).
 
 The straight line is only a guess at the way. Where that climbs or dives somewhere off the
 line, or no place in reach suits, a hull can stand at the end of its route for good, its

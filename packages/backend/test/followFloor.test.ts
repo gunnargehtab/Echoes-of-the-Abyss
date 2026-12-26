@@ -741,20 +741,37 @@ describe('no climb ends under a roof (#2394)', () => {
     assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
   });
 
+  /**
+   * Two cells of water in 450 m ground, one of them under a 520 m overhang. A hull climbs
+   * there first, as the nearer to its order, and can leave by the other alone.
+   */
+  function pit(): Terrain {
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 450 });
+    terrain.fillGround(1000, 1500, 500, 250, { floorM: 1800 });
+    terrain.fillGround(1250, 1500, 250, 250, { floorM: 1800, ceilingM: 520 });
+    return terrain;
+  }
+
   for (const [which, from, to] of [
     ['as its way on passes the corner beside the roof', [1065, 1684], [1559, 2069]],
     ['as no place suits its way on', [1011, 1631], [2364, 1492]],
   ] as const) {
     it(`nor in a pit, with open water beside the roof: ${which}`, () => {
-      // Two cells of water in 450 m ground, one of them under a 520 m overhang. The hull
-      // climbs there first, as the nearer to its order. It can leave by the other alone.
-      const terrain = new Terrain(3500, 3500, 250, { floorM: 450 });
-      terrain.fillGround(1000, 1500, 500, 250, { floorM: 1800 });
-      terrain.fillGround(1250, 1500, 250, 250, { floorM: 1800, ceilingM: 520 });
-      const trip = followed(plainMatch(terrain), UnitKind.Corvette, from, to);
+      const trip = followed(plainMatch(pit()), UnitKind.Corvette, from, to);
       assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
     });
   }
+
+  it('nor in that pit where it is told to rise, short of the depth it was given', () => {
+    const m = plainMatch(pit());
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...corvette, x: 1011, y: 1631, depth: 1770 });
+    m.orderMove(0, eid, 2364, 1492, false, 450);
+    m.update(STEP_MS);
+    m.orderDepth(0, eid, 300);
+    advance(m, 180);
+    assert.equal(Position.depth[eid], 300, 'three minutes on');
+  });
 
   it('nor from one place under it to the next, for good, where a deeper roof is ahead', () => {
     // A 450 m top, with a 520 m roof along its north face and an 800 m one along its west.

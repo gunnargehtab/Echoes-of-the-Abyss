@@ -299,10 +299,10 @@ function stalledAtTurn(plan: PathPlan, px: number, py: number, speedMps: number)
 /**
  * Whether a hull that rises stands at a roof, a second after the last search (#2394).
  *
- * Its route ended where it could climb. But its fleet can shove it under a roof beside
- * that place, and the foot of a wall lead it under one, since it steers on at its order
- * as it climbs. A hull held at a roof changes its depth no more, so nothing else would
- * have its route searched again.
+ * Its route can end under one where no place in reach suits its climb. Its fleet can also
+ * shove it under one, and the foot of a wall lead it there, since it steers on at its
+ * order as it climbs. A hull held at a roof changes its depth no more, so nothing else
+ * would have its route searched again.
  */
 function heldAtRoof(
   terrain: Terrain,

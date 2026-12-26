@@ -559,7 +559,7 @@ export class Terrain {
    *
    * Infinity where it has nothing to climb for and no place would serve it better: a hull
    * that keeps its depth, one before a roof it can dive under, and one rising to an ordered
-   * depth before rock, such a roof or ground shallower than that depth.
+   * depth before rock, any roof or ground shallower than that depth.
    */
   climbFor(
     x0: number,
