@@ -36,7 +36,7 @@ software rasteriser at High unless it says Low. None is offered for acceptance: 
 
 A hull stops 25 m short, so a clear line reads just under 1. Every one of these holds its 600 m, 300 m or 1,200 m all the
 way. A hull sent along the floor by an ordinary click may not get home at all: over a pocket's 2,600 m most stop
-following it, hold their depth and end at the foot of their own terrace. Of 200 random round trips near the first seat 54, and 60
+following it, hold their depth and end at the foot of their own terrace. Of 200 random round trips near the first seat 67, and 65
 on a second seed, were not home in 300 s, against 67 and 68 on the Rift Corridor, which did it before. That rule is
 [#2382](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2382)'s.
 

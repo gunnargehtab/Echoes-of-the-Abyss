@@ -53,7 +53,10 @@ const PULL_LOOKAHEAD = 16;
  * Held on the world by entity (`SimWorld.paths`) rather than in a component,
  * because a waypoint list is not a fixed-width field. Sim state in the
  * determinism sense — it is derived from position, order and ground, all of
- * which the state hash covers — so it is not hashed itself.
+ * which the state hash covers — so it is not hashed itself. `holdDepthM`,
+ * `owesHold` and `riseM` are the exception: they remember the trip so far. Two
+ * runs that differ in one part in the hull's depth or its course, and both of
+ * those are hashed.
  */
 export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
@@ -95,10 +98,11 @@ export interface PathPlan {
    */
   owesHold: boolean;
   /**
-   * The depth a floor-follower is climbing to for ground ahead of it, where
-   * hulls pass under works and routes stay in the plane: kept until it is over
-   * ground that shallow (`followTheFloor`). NaN while it is climbing for none,
-   * and on every other map.
+   * The depth a floor-follower is climbing to at the end of a route that does
+   * not reach its order, where hulls pass under works and routes stay in the
+   * plane: kept until it is over ground that shallow (`keepRise` in
+   * `systems/depth.ts`). NaN while it is making no such climb, and on every
+   * other map.
    */
   riseM: number;
   /** Pair index of the waypoint being steered at. */

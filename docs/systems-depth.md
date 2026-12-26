@@ -112,14 +112,17 @@ the edge and climbs or dives there, and one already under or over is moved out b
 hull is thrown clear. An order ends where the ground lets it: a dive to 820 m over a 700 m
 shelf ends on the shelf, beside a work's foot and never under it.
 
-**Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without
-an order, and a silent hull keeps its silence. Lifting that limit as well was tried and
-declined. A route free to climb takes a hull over the outer wall where that is quicker, and
-dives it behind, at a descent's SIG 72 ([systems-echo.md](systems-echo.md)). Sailed from nine
-starts on the ring to the corridor behind the wall, the median hull sent loud takes 25 s
-either way in a Corvette, and 39 s for 49 in a Cruiser. Sent running silent they gain more,
-28 s for 47 and 44 s for 94, and all 18 arrived with the silence broken: the route had spent
-what the player was saving. The way over a wall is the player's own depth order.
+**Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without an
+order, and a silent hull holding a depth keeps its silence. One following the floor can lose
+it beside a wall, here as on the other skirmish maps
+([#2385](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2385)). Routes free to
+climb were tried too, and declined. Such a route takes a hull over the outer wall where that
+is quicker, and dives it behind, at a descent's SIG 72 ([systems-echo.md](systems-echo.md)).
+Sailed from nine starts on the ring to the corridor behind the wall, the median hull sent
+loud takes 25 s either way in a Corvette, and 39 s for 49 in a Cruiser. Sent running silent
+they gain more, 28 s for 47 and 44 s for 94, and all 18 arrived with the silence broken: the
+route had spent what the player was saving. The way over a wall is the player's own depth
+order.
 
 The development-only crater of the [free-water slice](free-water-slice.md) lifts all
 three limits, by the owner's choice on #1754 (its §9), and with them the rule above that
@@ -155,11 +158,16 @@ and crosses where it would otherwise be refused. Toward its route and not the st
 its order, because a route goes round ground the line crosses, and a hull that rose beside a
 ridge it never crossed would dive back over nothing, loud (#1193).
 
-**On the Kelp Labyrinth a rise begun for the ground ahead is kept** until the hull is over
-ground that shallow, its order's point moves, or its move ends (#2370). A work there can hang
-over the foot of the terrace a hull is going home to. The hull under it rises, is moved out
-beside it, and from there its route ends in the deep water at the wall. Reading that alone it
-dived back, and went on climbing and diving at SIG 72 without ever getting home.
+**On the Kelp Labyrinth a climb at the end of a route is kept**
+([#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370)). Where no route at a
+follower's depth reaches its order, its last leg ends at the foot of higher ground, as a hull's
+does at its own terrace, and it climbs there. A work can hang over that foot. The hull under it
+rises, is moved out beside it, and from there its route ends in the deep water at the wall.
+Reading that alone it dived back, and went on climbing and diving at SIG 72 without ever
+getting home. So the climb stands until the hull is over ground that shallow, its order's point
+moves, or its move ends. It begins on that last leg alone, and never for ground shallower than
+the order's own. Beside a wall its route goes round, a hull rises and sinks as on any other
+map.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current
@@ -286,7 +294,7 @@ what exists or assumes what does not. Constants live in `DEPTH` in
 | Ground you do not fit through (§2) | **Implemented** | `movementSystem` routes around it: a hull whose straight course crosses ground that will not admit it at its depth searches the terrain grid (`pathfinding.ts`, A* over cells with `Terrain.admitsCell` as the one question) and follows the waypoints; each step is still resolved against the water column and slides along ground it grazes. A route is re-read on the Echo beat, when the ground changes, and when the hull's depth moves enough to change what admits it. An order the ground seals off is walked to the reachable cell nearest it |
 | Thermocline (§1) | **Implemented** | Depth-dependent multiplier on detection, applied to contacts, Echo Marks and fauna hearing alike. `THERMOCLINE` in shared constants; the layer sits at 1,200 m and is not terrain, because it depends on both ends of a listening pair rather than on any cell |
 | Terrain raises, never lowers (§2) | **Implemented** | `depthSystem` holds a hull no deeper than the ground allows, at the ascent rate, without touching its depth order. Fauna get the horizontal refusal only — they carry no depth order, so nothing would lift them again |
-| Floor-following (§2) | **Implemented** | Engaged by a move whose depth is within `FOLLOW_FLOOR.ENGAGE_WITHIN_M` of the floor at its point, that floor read no deeper than `DEPTH.MAX_M` — `orderDepthAt` in the depth system, for an order as it is given and for a queued leg as it begins. Ended by a move into open water and by `Match.orderDepth()`, each of which sets a depth of its own; by an attack (`Match.orderAttackContact()`), which keeps the leg in flight; and by a harvest — `Match.orderHarvest()`, and every depth leg the harvest loop gives itself (`systems/harvest.ts`). The depth system retargets the hull each tick to the shallower of the local floor and the floor one cell ahead toward where it is steering (its next waypoint, else its order), minus `FOLLOW_FLOOR.CLEARANCE_M`, never deeper than `DEPTH.MAX_M`, through the ordinary descent/ascent rates and the descent's SIG. Disengages at the hull's effective PR edge, where the leg is dropped |
+| Floor-following (§2) | **Implemented** | Engaged by a move whose depth is within `FOLLOW_FLOOR.ENGAGE_WITHIN_M` of the floor at its point, that floor read no deeper than `DEPTH.MAX_M` — `orderDepthAt` in the depth system, for an order as it is given and for a queued leg as it begins. Ended by a move into open water and by `Match.orderDepth()`, each of which sets a depth of its own; by an attack (`Match.orderAttackContact()`), which keeps the leg in flight; and by a harvest — `Match.orderHarvest()`, and every depth leg the harvest loop gives itself (`systems/harvest.ts`). The depth system retargets the hull each tick to the shallower of the local floor and the floor one cell ahead toward where it is steering (its next waypoint, else its order), minus `FOLLOW_FLOOR.CLEARANCE_M`, never deeper than `DEPTH.MAX_M`, through the ordinary descent/ascent rates and the descent's SIG. On the Kelp Labyrinth a climb at the end of a route that does not reach the order is kept until the hull is up (`keepRise`). Disengages at the hull's effective PR edge, where the leg is dropped |
 | Sour exposure under the Lid (§2) | **Implemented** | `LID` in shared constants; a third pass in `pressureSystem` on the crush ledger. Universal, faction-blind, and lethal; grace and recovery per this document. Hulls only — fauna are of the Drift, ordnance is in the water for seconds, and no map floor reaches the Lid for a structure to stand in |
 
 The descent and ascent *rates* are TUNABLE — this document pins the asymmetry, not the

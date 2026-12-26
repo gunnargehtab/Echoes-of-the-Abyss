@@ -304,7 +304,14 @@ function followTheFloor(world: SimWorld, eid: number): void {
       }
     }
     if (plan !== undefined && world.volumetric && !world.volumetricRoutes) {
-      hold = keepRise(eid, plan, hold, terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M);
+      const hereM = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+      // On the last leg of a route that does not reach the order, and for ground
+      // no shallower than the order's own.
+      const mayBegin =
+        plan.exhausted &&
+        plan.index >= plan.waypoints.length >> 1 &&
+        hold >= terrain.floorAt(tx, ty) - FOLLOW_FLOOR.CLEARANCE_M;
+      hold = keepRise(eid, plan, hold, hereM, mayBegin);
     }
   }
 
@@ -336,22 +343,32 @@ function followTheFloor(world: SimWorld, eid: number): void {
 }
 
 /**
- * A follower's rise, kept once begun, on ground where hulls pass under works
- * (docs/systems-depth.md §2, #2370). A work can hang over the foot of the
- * ground ahead. The hull under it climbed, separation put it out beside the
- * work, and the climb had its route searched again: the look ahead then ended
- * on that route's last deep cell, under the work, and the climb became a dive.
- * It went round so for good, at a dive's SIG, and never got home.
+ * A follower's climb at the end of its route, kept once begun, where hulls pass
+ * under works (docs/systems-depth.md §2, #2370). A work can hang over the foot
+ * of the ground it climbs. The hull under it rose, separation put it out beside
+ * the work, and the climb had its route searched again: the look ahead then
+ * ended on that route's last deep cell, under the work, and the climb became a
+ * dive. It went round so for good, at a dive's SIG, and never got home.
  *
- * So the rise stands until the hull is over ground that shallow. The plan holds
+ * So the climb stands until the hull is over ground that shallow. The plan holds
  * it, so an order elsewhere or the move's end drops it.
+ *
+ * It begins only where `mayBegin` says. Kept for any ground ahead, the metre or
+ * two a hull rises beside a wall its route goes round became a climb over it,
+ * and the hull was off the floor and above the layer for the rest of its trip.
  *
  * `hereM` is the depth the ground under the hull asks for, `hold` the one the
  * ground ahead made of it.
  */
-function keepRise(eid: number, plan: PathPlan, hold: number, hereM: number): number {
+function keepRise(
+  eid: number,
+  plan: PathPlan,
+  hold: number,
+  hereM: number,
+  mayBegin: boolean
+): number {
   if (hereM <= plan.riseM) plan.riseM = NaN;
-  if (hold < hereM && !(plan.riseM <= hold)) plan.riseM = hold;
+  if (mayBegin && hold < hereM && !(plan.riseM <= hold)) plan.riseM = hold;
   if (Number.isNaN(plan.riseM)) return hold;
   // At the top, look for a way once more. A route sealed at the old depth waits
   // for the hull to have moved `MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and a climb

@@ -755,6 +755,46 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.equal(SilentRunning.active[eid], 1, 'and broke its silence');
   });
 
+  /** Send a Consortium hull over the bare map by the ordinary click, and watch how high it goes. */
+  function sent(kind: UnitKind, from: [number, number, number], to: [number, number]) {
+    const match = new Match(KELP_LABYRINTH, { fauna: false, seed: 9 });
+    match.addPlayer(0, Faction.Bathyarch);
+    const [x, y, depth] = from;
+    const eid = spawnUnit(match.world, {
+      kind,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      x,
+      y,
+      depth,
+    });
+    match.orderMove(0, eid, ...to, false, match.world.terrain.floorAt(...to));
+    let highestM = depth;
+    for (let t = 0; MoveOrder.active[eid] === 1 && t < 200; t += 1 / SIM.TICK_HZ) {
+      match.update(STEP_MS);
+      highestM = Math.min(highestM, Position.depth[eid]!);
+    }
+    const gapM = Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
+    return { highestM, gapM, depthM: Position.depth[eid]! };
+  }
+
+  it('keeps a follower on the floor past a wall its route goes round', () => {
+    // From behind the outer wall to the far side of the map. The route passes
+    // the wall's corner a cell off, and the way over it is a depth order.
+    const { highestM, gapM } = sent(UnitKind.Cruiser, [3533, 854, 1770], [991, 6224]);
+    assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short`);
+    assert.ok(highestM > 1700, `it climbed to ${highestM.toFixed(0)} m for a wall it went round`);
+  });
+
+  it('dives no hull on over a pocket for the ground beyond it', () => {
+    // At its working depth, over a corner pocket, on its way home to a terrace.
+    const { gapM, depthM } = sent(UnitKind.Corvette, [2460, 1824, 600], [657, 204]);
+    assert.ok(
+      gapM < 60,
+      `held ${gapM.toFixed(0)} m short of home, at ${depthM.toFixed(0)} m, under its own terrace`
+    );
+  });
+
   it('brings a hauler up beside a depot that hangs over a corridor, and it delivers', () => {
     const match = labyrinth(2376);
     spawnStructure(match.world, {
