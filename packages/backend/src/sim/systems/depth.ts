@@ -49,6 +49,7 @@ import {
   Structure,
   Unit,
 } from '../components.ts';
+import type { PathPlan } from '../pathfinding.ts';
 import type { SimWorld } from '../world.ts';
 import { footLineM, roofLineM } from './separation.ts';
 
@@ -302,6 +303,9 @@ function followTheFloor(world: SimWorld, eid: number): void {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
       }
     }
+    if (plan !== undefined && world.volumetric && !world.volumetricRoutes) {
+      hold = keepRise(eid, plan, hold, terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M);
+    }
   }
 
   // Never deeper than a depth order may go (#1179): the mode follows ground
@@ -329,6 +333,34 @@ function followTheFloor(world: SimWorld, eid: number): void {
   if (target > Position.depth[eid]! && hasComponent(world, SilentRunning, eid)) {
     SilentRunning.active[eid] = 0;
   }
+}
+
+/**
+ * A follower's rise, kept once begun, on ground where hulls pass under works
+ * (docs/systems-depth.md §2, #2370). A work can hang over the foot of the
+ * ground ahead. The hull under it climbed, separation put it out beside the
+ * work, and the climb had its route searched again: the look ahead then ended
+ * on that route's last deep cell, under the work, and the climb became a dive.
+ * It went round so for good, at a dive's SIG, and never got home.
+ *
+ * So the rise stands until the hull is over ground that shallow. The plan holds
+ * it, so an order elsewhere or the move's end drops it.
+ *
+ * `hereM` is the depth the ground under the hull asks for, `hold` the one the
+ * ground ahead made of it.
+ */
+function keepRise(eid: number, plan: PathPlan, hold: number, hereM: number): number {
+  if (hereM <= plan.riseM) plan.riseM = NaN;
+  if (hold < hereM && !(plan.riseM <= hold)) plan.riseM = hold;
+  if (Number.isNaN(plan.riseM)) return hold;
+  // At the top, look for a way once more. A route sealed at the old depth waits
+  // for the hull to have moved `MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and a climb
+  // may end inside that of the last search.
+  const depthM = Position.depth[eid]!;
+  if (Math.abs(depthM - plan.riseM) <= DEPTH.ARRIVAL_EPSILON_M && plan.depthM !== depthM) {
+    plan.exhausted = false;
+  }
+  return Math.min(hold, plan.riseM);
 }
 
 /**

@@ -76,7 +76,8 @@ const H = KELP_LABYRINTH_HEADER.heightM;
  * - **The inner wall tops out at 700 m**, a structure's working depth and a
  *   hull's to spare. A hull at 600 m crosses it; one that dived for the duct
  *   or the trench meets a cliff. It is not higher because the bio-reactor beds
- *   lie on it, and the only ground on this map that can seat one is here.
+ *   lie on it, and but for the eight kelp cells under the arches the only
+ *   ground on this map that can seat one is here.
  */
 type Block = readonly [x: number, y: number, widthM: number, heightM: number, floorM: number];
 

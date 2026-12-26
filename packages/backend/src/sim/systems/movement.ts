@@ -103,6 +103,7 @@ function steerPoint(
       // in `Match` instead, which drops the debt with it.
       plan.waypoints.length = 0;
       if (!plan.owesHold) plan.holdDepthM = depthM;
+      plan.riseM = NaN;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
       plan.exhausted = false;
@@ -137,6 +138,7 @@ function steerPoint(
         routeDepthM: NaN,
         holdDepthM: depthM,
         owesHold: false,
+        riseM: NaN,
         index: 0,
         exhausted: false,
       };

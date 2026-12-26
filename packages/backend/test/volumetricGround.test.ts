@@ -698,7 +698,7 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     for (const [kind, fromM, toM] of [
       [StructureKind.SentinelTurret, 1000, STANDS_AT_M],
       [StructureKind.Refinery, 1000, STANDS_AT_M],
-      // And over the one low enough to be over, ordered down into it.
+      // And over one low enough to be over, ordered down into it.
       [StructureKind.VentTap, 205, STANDS_AT_M],
       // Clear at both ends, and through the work on the way.
       [StructureKind.VentTap, 1000, 205],
@@ -721,6 +721,38 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
       const beside = structureStatsFor(kind).radiusM + radius;
       assert.ok(gap >= beside - 0.1, `${what}: ends ${gap.toFixed(0)} m from its centre`);
     }
+  });
+
+  it('brings a follower home up a terrace past a work on its rim, silent and with no dive', () => {
+    // The Refinery hangs over the foot of the terrace, where the Consortium's
+    // commander puts its first. The hull is on the ring's floor, sent home by
+    // the ordinary click: a point on the ground, which follows the floor.
+    const match = labyrinth(2377);
+    spawnStructure(match.world, {
+      kind: StructureKind.Refinery,
+      slot: 0,
+      faction: Faction.Pelagia,
+      x: 1124,
+      y: 1563,
+      prebuilt: true,
+    });
+    const { terrain } = match.world;
+    assert.equal(terrain.floorAt(1125, 1250), 700, 'the premise: home is on the terrace');
+    const eid = corvette(match, 1125, 2125, terrain.floorAt(1125, 2125) - 30);
+    match.setSilentRunning(0, eid, true);
+    match.orderMove(0, eid, 1125, 1250, false, 700);
+    let dives = 0;
+    let seconds = 0;
+    for (let was = 0; MoveOrder.active[eid] === 1 && seconds < 150; seconds += 1 / SIM.TICK_HZ) {
+      match.update(STEP_MS);
+      if (DepthOrder.descending[eid]! > was) dives++;
+      was = DepthOrder.descending[eid]!;
+    }
+    assert.ok(seconds < 150, `not home in 150 s, at ${Position.depth[eid]!.toFixed(0)} m`);
+    const gap = Math.hypot(Position.x[eid]! - 1125, Position.y[eid]! - 1250);
+    assert.ok(gap < 60, `the move ended ${gap.toFixed(0)} m short of home`);
+    assert.equal(dives, 0, 'it dived on the way up');
+    assert.equal(SilentRunning.active[eid], 1, 'and broke its silence');
   });
 
   it('brings a hauler up beside a depot that hangs over a corridor, and it delivers', () => {

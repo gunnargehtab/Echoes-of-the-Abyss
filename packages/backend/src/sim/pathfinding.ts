@@ -94,6 +94,13 @@ export interface PathPlan {
    * straight at its new depth and the plan's own depths are then empty.
    */
   owesHold: boolean;
+  /**
+   * The depth a floor-follower is climbing to for ground ahead of it, where
+   * hulls pass under works and routes stay in the plane: kept until it is over
+   * ground that shallow (`followTheFloor`). NaN while it is climbing for none,
+   * and on every other map.
+   */
+  riseM: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**

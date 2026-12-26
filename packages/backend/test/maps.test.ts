@@ -386,8 +386,10 @@ describe('the map catalogue', () => {
   it('re-homes an ambient species only to a band the bestiary documents for it', () => {
     // docs/bestiary.md §4: a map may re-home the Tetherjelly to its Kelp
     // Forest band, and to nothing else. The public catalogue names no band
-    // today — every skirmish map's kelp is deeper than the duct — and the
-    // mission maps are held to the same rule in missions.test.ts.
+    // today: on two skirmish maps the kelp is shallower than the duct, and
+    // their Tetherjelly hangs at the duct over the deeper ground between
+    // (docs/maps.md, "How a map is written"). The mission maps are held to the
+    // same rule in missions.test.ts.
     for (const map of [...MAPS, ...MISSION_MAPS]) {
       for (const [key, band] of Object.entries(map.ambientBands ?? {})) {
         const species = Number(key) as FaunaSpecies;

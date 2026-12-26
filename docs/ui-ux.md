@@ -743,15 +743,17 @@ was given. A rally point stays a place on the map: the ground under the cursor, 
 focus.
 
 A structure's footprint holds every hull out at every depth: the simulation gives it no height
-to pass over or under, whatever height the art draws it at (#1214). So the water above a
-structure is a point the hull cannot reach, and a move or an attack-move there is taken to the
-footprint's edge nearest the point, where it ends. A hull coming straight through the centre
-is taken 0.1 rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a
-side to go round. The depth order still runs from the edge, and a leg queued behind the move
-begins. An edge against the map's edge can still hold the hull off its point. Two footprints
-closer than a hull is wide close the water between them (#1361): a hull pressed into the notch
-where both hold it out has no side to go round, so its move ends there, short of the point,
-and the next leg begins.
+to pass over or under, whatever height the art draws it at (#1214). The Kelp Labyrinth is the
+one shipped map where it does, and there a hull may hold its point over or under one
+([systems-depth.md](systems-depth.md) §2). On every other the water above a structure is a
+point the hull cannot reach, and a move or an attack-move there is taken to the footprint's
+edge nearest the point, where it ends. A hull coming straight through the centre is taken 0.1
+rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a side to go
+round. The depth order still runs from the edge, and a leg queued behind the move begins. An
+edge against the map's edge can still hold the hull off its point. Two footprints closer than a
+hull is wide close the water between them (#1361): a hull pressed into the notch where both
+hold it out has no side to go round, so its move ends there, short of the point, and the next
+leg begins.
 
 The right button acts on **release**, not on press, and so does a left click that an armed
 attack-move or a pending build is waiting for, so that a press can still become the left +

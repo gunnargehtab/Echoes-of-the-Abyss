@@ -102,7 +102,7 @@ numbers are the crater's ([free-water-slice.md](free-water-slice.md) §9). Depth
 0.22, so two Corvettes about 360 m apart in depth can hold one point. A structure stands
 there at the 600 m every skirmish map builds at, and what that leaves is mostly under it:
 over a corridor a Corvette passes beneath any work from about 780 m down, and it passes
-over only a Vent Tap without entering the Lid.
+over only a Vent Tap or a Slipway without entering the Lid.
 
 **A work holds a hull in depth as rock does.** A hull under one climbs no higher than its
 foot, and one over it sinks no lower than its roof, until it is out of the footprint. A hull
@@ -154,6 +154,12 @@ clearance over the shallower of the two: it rises before the edge, at the silent
 and crosses where it would otherwise be refused. Toward its route and not the straight line to
 its order, because a route goes round ground the line crosses, and a hull that rose beside a
 ridge it never crossed would dive back over nothing, loud (#1193).
+
+**On the Kelp Labyrinth a rise begun for the ground ahead is kept** until the hull is over
+ground that shallow, its order's point moves, or its move ends (#2370). A work there can hang
+over the foot of the terrace a hull is going home to. The hull under it rises, is moved out
+beside it, and from there its route ends in the deep water at the wall. Reading that alone it
+dived back, and went on climbing and diving at SIG 72 without ever getting home.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

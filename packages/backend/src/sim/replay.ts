@@ -48,8 +48,9 @@ import { eidOfLocalId } from './world.ts';
  *
  * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
  * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
- * hulls there hold clear of each other and of a work in depth; on the crater a work
- * holds a hull in depth too. The file layout is unchanged. A v34 recording on the
+ * hulls there hold clear of each other and of a work in depth, and keep a rise they
+ * have begun for the ground ahead; on the crater a work holds a hull in depth too.
+ * The file layout is unchanged. A v34 recording on the
  * Labyrinth diverges at its first checkpoint, which would be reported as a fault in
  * determinism; on the other shipped maps nothing moved, and the format still does,
  * for 7's reason.
