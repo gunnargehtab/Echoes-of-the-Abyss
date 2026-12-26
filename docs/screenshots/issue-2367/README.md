@@ -6,8 +6,8 @@ ground alone: schools and rays in kelp, crabs on its floor, deep fish and comb j
 jellies behind each seat. The rule is [map-visuals.md](../../map-visuals.md) §8, built in `mapLife.ts`.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ![Over the north-west bed: before, a few lone stalks; after, lantern jellies over its groves and a ray passing](bed.jpg)
 

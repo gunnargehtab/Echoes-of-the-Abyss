@@ -1,0 +1,1188 @@
+{
+ "renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 (0x00001B81) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "runs": {
+  "before-t1": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 135, "triangles": 252510, "queuedGpuMs": 2.54, "worstQueuedGpuMs": 3.39, "gpuMs": 6.58, "frameMs": 7.21, "connMs": 3.2, "overlayMs": 1.83},
+    {"camera": "close", "drawn": "high", "calls": 109, "triangles": 231594, "queuedGpuMs": 3.05, "worstQueuedGpuMs": 3.68, "gpuMs": 6, "frameMs": 6.57, "connMs": 2.96, "overlayMs": 1.71},
+    {"camera": "low", "drawn": "high", "calls": 118, "triangles": 238478, "queuedGpuMs": 2.74, "worstQueuedGpuMs": 11.72, "gpuMs": 5.92, "frameMs": 6.47, "connMs": 2.94, "overlayMs": 1.6},
+    {"camera": "survey", "drawn": "high", "calls": 138, "triangles": 258450, "queuedGpuMs": 2.38, "worstQueuedGpuMs": 3.5, "gpuMs": 6.38, "frameMs": 6.95, "connMs": 3.1, "overlayMs": 1.74},
+    {"camera": "#home", "drawn": "high", "calls": 116, "triangles": 234082, "queuedGpuMs": 2.72, "worstQueuedGpuMs": 3.53, "gpuMs": 6.44, "frameMs": 11.11, "connMs": 5.13},
+    {"camera": "#bed", "drawn": "high", "calls": 80, "triangles": 214197, "queuedGpuMs": 1.95, "worstQueuedGpuMs": 3.51, "gpuMs": 4.73, "frameMs": 5.29, "connMs": 2.05},
+    {"camera": "#survey", "drawn": "high", "calls": 125, "triangles": 242238, "queuedGpuMs": 3.07, "worstQueuedGpuMs": 3.79, "gpuMs": 6.26, "frameMs": 6.77, "connMs": 3.1},
+    {"camera": "#life-field", "drawn": "high", "calls": 96, "triangles": 217232, "queuedGpuMs": 3.05, "worstQueuedGpuMs": 4.55, "gpuMs": 25.4, "frameMs": 26.05, "connMs": 2.68},
+    {"camera": "#wreck", "drawn": "high", "calls": 112, "triangles": 231752, "queuedGpuMs": 4.44, "worstQueuedGpuMs": 7.71, "gpuMs": 29.14, "frameMs": 29.78, "connMs": 3.33}
+   ],
+   "labyrinth": [
+    {"camera": "home", "drawn": "high", "calls": 124, "triangles": 233260, "queuedGpuMs": 2.5, "worstQueuedGpuMs": 3.41, "gpuMs": 6.01, "frameMs": 6.61, "connMs": 3.26, "overlayMs": 1.43},
+    {"camera": "close", "drawn": "high", "calls": 113, "triangles": 223314, "queuedGpuMs": 3.07, "worstQueuedGpuMs": 3.87, "gpuMs": 5.68, "frameMs": 6.23, "connMs": 3.11, "overlayMs": 1.32},
+    {"camera": "low", "drawn": "high", "calls": 116, "triangles": 225250, "queuedGpuMs": 2.51, "worstQueuedGpuMs": 3.24, "gpuMs": 5.82, "frameMs": 6.39, "connMs": 3.22, "overlayMs": 1.34},
+    {"camera": "survey", "drawn": "high", "calls": 129, "triangles": 243368, "queuedGpuMs": 2.26, "worstQueuedGpuMs": 3.11, "gpuMs": 5.94, "frameMs": 6.57, "connMs": 3.18, "overlayMs": 1.41},
+    {"camera": "#home", "drawn": "high", "calls": 109, "triangles": 222762, "queuedGpuMs": 2.61, "worstQueuedGpuMs": 3.79, "gpuMs": 5.58, "frameMs": 9.74, "connMs": 4.38}
+   ],
+   "rift": [
+    {"camera": "home", "drawn": "high", "calls": 117, "triangles": 191898, "queuedGpuMs": 2.66, "worstQueuedGpuMs": 3.33, "gpuMs": 5.99, "frameMs": 6.57, "connMs": 3.01, "overlayMs": 1.42},
+    {"camera": "close", "drawn": "high", "calls": 104, "triangles": 175702, "queuedGpuMs": 3.12, "worstQueuedGpuMs": 4.07, "gpuMs": 6.1, "frameMs": 6.66, "connMs": 3.05, "overlayMs": 1.43},
+    {"camera": "low", "drawn": "high", "calls": 105, "triangles": 175830, "queuedGpuMs": 2.54, "worstQueuedGpuMs": 3.46, "gpuMs": 6.35, "frameMs": 6.94, "connMs": 3.22, "overlayMs": 1.5},
+    {"camera": "survey", "drawn": "high", "calls": 139, "triangles": 216786, "queuedGpuMs": 2.25, "worstQueuedGpuMs": 3, "gpuMs": 5.89, "frameMs": 6.49, "connMs": 3.03, "overlayMs": 1.31},
+    {"camera": "#home", "drawn": "high", "calls": 104, "triangles": 175702, "queuedGpuMs": 2.74, "worstQueuedGpuMs": 4.14, "gpuMs": 5.76, "frameMs": 10.82, "connMs": 4.61},
+    {"camera": "#trench-mid-south", "drawn": "high", "calls": 69, "triangles": 155817, "queuedGpuMs": 2.23, "worstQueuedGpuMs": 3, "gpuMs": 8.14, "frameMs": 9.05, "connMs": 2.1},
+    {"camera": "#trench-west-south", "drawn": "high", "calls": 69, "triangles": 155817, "queuedGpuMs": 2.23, "worstQueuedGpuMs": 3.41, "gpuMs": 10.36, "frameMs": 11.16, "connMs": 2.06}
+   ],
+   "shift-change": [
+    {"camera": "home", "drawn": "unavailable: the world map is not lit yet", "calls": 35, "triangles": 102234, "queuedGpuMs": 1.06, "worstQueuedGpuMs": 2.38, "gpuMs": 1.21, "frameMs": 3.24, "connMs": 0.78, "overlayMs": 0.82},
+    {"camera": "close", "drawn": "unavailable: the world map is not lit yet", "calls": 35, "triangles": 102374, "queuedGpuMs": 1.13, "worstQueuedGpuMs": 1.97, "gpuMs": 1.27, "frameMs": 2.99, "connMs": 0.76, "overlayMs": 0.74},
+    {"camera": "low", "drawn": "unavailable: the world map is not lit yet", "calls": 36, "triangles": 102234, "queuedGpuMs": 0.92, "worstQueuedGpuMs": 2.14, "gpuMs": 1.09, "frameMs": 3.1, "connMs": 0.78, "overlayMs": 0.8},
+    {"camera": "survey", "drawn": "unavailable: the world map is not lit yet", "calls": 35, "triangles": 102234, "queuedGpuMs": 0.93, "worstQueuedGpuMs": 1.83, "gpuMs": 1.09, "frameMs": 3.07, "connMs": 0.75, "overlayMs": 0.76},
+    {"camera": "#home", "drawn": "unavailable: the world map is not lit yet", "calls": 35, "triangles": 102234, "queuedGpuMs": 2.11, "worstQueuedGpuMs": 4.05, "gpuMs": 2.86, "frameMs": 9.87, "connMs": 0.92}
+   ]
+  },
+  "before-t2": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 134, "triangles": 250770, "queuedGpuMs": 2.58, "worstQueuedGpuMs": 3.46, "gpuMs": 6.3, "frameMs": 6.87, "connMs": 3.15, "overlayMs": 1.66},
+    {"camera": "close", "drawn": "high", "calls": 112, "triangles": 231782, "queuedGpuMs": 3.07, "worstQueuedGpuMs": 4.05, "gpuMs": 5.94, "frameMs": 6.52, "connMs": 3.08, "overlayMs": 1.56},
+    {"camera": "low", "drawn": "high", "calls": 120, "triangles": 236470, "queuedGpuMs": 2.57, "worstQueuedGpuMs": 3.54, "gpuMs": 6.11, "frameMs": 6.72, "connMs": 3.23, "overlayMs": 1.53},
+    {"camera": "survey", "drawn": "high", "calls": 150, "triangles": 263638, "queuedGpuMs": 2.4, "worstQueuedGpuMs": 3.19, "gpuMs": 6.26, "frameMs": 6.84, "connMs": 3.12, "overlayMs": 1.63}
+   ],
+   "labyrinth": [
+    {"camera": "home", "drawn": "high", "calls": 124, "triangles": 235864, "queuedGpuMs": 2.49, "worstQueuedGpuMs": 3.38, "gpuMs": 6.05, "frameMs": 6.68, "connMs": 3.29, "overlayMs": 1.4},
+    {"camera": "close", "drawn": "high", "calls": 108, "triangles": 220826, "queuedGpuMs": 3.07, "worstQueuedGpuMs": 4.26, "gpuMs": 5.64, "frameMs": 6.25, "connMs": 3.14, "overlayMs": 1.28},
+    {"camera": "low", "drawn": "high", "calls": 111, "triangles": 223130, "queuedGpuMs": 2.49, "worstQueuedGpuMs": 3.67, "gpuMs": 5.56, "frameMs": 6.21, "connMs": 3.12, "overlayMs": 1.26},
+    {"camera": "survey", "drawn": "high", "calls": 131, "triangles": 245624, "queuedGpuMs": 2.29, "worstQueuedGpuMs": 3.1, "gpuMs": 5.95, "frameMs": 6.59, "connMs": 3.24, "overlayMs": 1.36}
+   ],
+   "rift": [
+    {"camera": "home", "drawn": "high", "calls": 117, "triangles": 190434, "queuedGpuMs": 2.61, "worstQueuedGpuMs": 3.64, "gpuMs": 5.6, "frameMs": 6.2, "connMs": 3.03, "overlayMs": 1.21},
+    {"camera": "close", "drawn": "high", "calls": 104, "triangles": 175830, "queuedGpuMs": 3.11, "worstQueuedGpuMs": 3.97, "gpuMs": 5.52, "frameMs": 6.09, "connMs": 2.99, "overlayMs": 1.19},
+    {"camera": "low", "drawn": "high", "calls": 105, "triangles": 175830, "queuedGpuMs": 2.49, "worstQueuedGpuMs": 3.79, "gpuMs": 6.64, "frameMs": 7.29, "connMs": 3.59, "overlayMs": 1.48},
+    {"camera": "survey", "drawn": "high", "calls": 140, "triangles": 210472, "queuedGpuMs": 2.21, "worstQueuedGpuMs": 3.11, "gpuMs": 5.8, "frameMs": 6.43, "connMs": 3.2, "overlayMs": 1.21}
+   ]
+  },
+  "built-1": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 159, "triangles": 1018880, "queuedGpuMs": 3.38, "worstQueuedGpuMs": 4.36, "gpuMs": 10.13, "frameMs": 13.56, "connMs": 9.43, "overlayMs": 1.88},
+    {"camera": "close", "drawn": "high", "calls": 141, "triangles": 1064836, "queuedGpuMs": 3.88, "worstQueuedGpuMs": 4.76, "gpuMs": 10.23, "frameMs": 13.83, "connMs": 10, "overlayMs": 1.72},
+    {"camera": "low", "drawn": "high", "calls": 149, "triangles": 1051480, "queuedGpuMs": 3.43, "worstQueuedGpuMs": 4.79, "gpuMs": 10.29, "frameMs": 14.23, "connMs": 10.24, "overlayMs": 1.71},
+    {"camera": "survey", "drawn": "high", "calls": 170, "triangles": 1026240, "queuedGpuMs": 3.29, "worstQueuedGpuMs": 4.38, "gpuMs": 9.85, "frameMs": 13.32, "connMs": 9.31, "overlayMs": 1.78},
+    {"camera": "#home", "drawn": "high", "calls": 146, "triangles": 1024820, "queuedGpuMs": 3.71, "worstQueuedGpuMs": 7.13, "gpuMs": 5.66, "frameMs": 16.06, "connMs": 11.54},
+    {"camera": "#bed", "drawn": "high", "calls": 115, "triangles": 1083439, "queuedGpuMs": 3.19, "worstQueuedGpuMs": 4.09, "gpuMs": 8.25, "frameMs": 12.9, "connMs": 9.45},
+    {"camera": "#garden", "drawn": "high", "calls": 111, "triangles": 1072847, "queuedGpuMs": 2.81, "worstQueuedGpuMs": 3.53, "gpuMs": 7.55, "frameMs": 12.59, "connMs": 9.17},
+    {"camera": "#survey", "drawn": "high", "calls": 150, "triangles": 1008036, "queuedGpuMs": 3.9, "worstQueuedGpuMs": 4.71, "gpuMs": 9.8, "frameMs": 13.07, "connMs": 9.29},
+    {"camera": "#life-bed", "drawn": "high", "calls": 114, "triangles": 1082403, "queuedGpuMs": 3.36, "worstQueuedGpuMs": 4.16, "gpuMs": 8.67, "frameMs": 13.56, "connMs": 9.63},
+    {"camera": "#life-field", "drawn": "high", "calls": 130, "triangles": 1072034, "queuedGpuMs": 4.01, "worstQueuedGpuMs": 7.17, "gpuMs": 28.33, "frameMs": 32.86, "connMs": 11.08},
+    {"camera": "#life-vent", "drawn": "high", "calls": 124, "triangles": 1036253, "queuedGpuMs": 3.39, "worstQueuedGpuMs": 4.18, "gpuMs": 8.84, "frameMs": 12.92, "connMs": 9.24},
+    {"camera": "#life-trench", "drawn": "high", "calls": 112, "triangles": 1069141, "queuedGpuMs": 2.42, "worstQueuedGpuMs": 3.08, "gpuMs": 7.38, "frameMs": 12.94, "connMs": 9.42},
+    {"camera": "#roof", "drawn": "high", "calls": 109, "triangles": 1046305, "queuedGpuMs": 3.27, "worstQueuedGpuMs": 4, "gpuMs": 8.26, "frameMs": 12.89, "connMs": 9.21},
+    {"camera": "#rig", "drawn": "high", "calls": 107, "triangles": 1062919, "queuedGpuMs": 3.27, "worstQueuedGpuMs": 4.25, "gpuMs": 9.99, "frameMs": 14.62, "connMs": 9.08},
+    {"camera": "#wreck", "drawn": "high", "calls": 138, "triangles": 1081006, "queuedGpuMs": 5.53, "worstQueuedGpuMs": 16.03, "gpuMs": 32.04, "frameMs": 35.75, "connMs": 10.81},
+    {"camera": "#growths", "drawn": "high", "calls": 109, "triangles": 1032353, "queuedGpuMs": 3.56, "worstQueuedGpuMs": 4.65, "gpuMs": 8.62, "frameMs": 12.49, "connMs": 8.68},
+    {"camera": "#shoal", "drawn": "high", "calls": 142, "triangles": 1075105, "queuedGpuMs": 3.51, "worstQueuedGpuMs": 4.94, "gpuMs": 9.56, "frameMs": 13.87, "connMs": 9.97}
+   ],
+   "labyrinth": [
+    {"camera": "home", "drawn": "high", "calls": 144, "triangles": 829741, "queuedGpuMs": 3.16, "worstQueuedGpuMs": 4.09, "gpuMs": 8.2, "frameMs": 12.36, "connMs": 8.6, "overlayMs": 1.65},
+    {"camera": "close", "drawn": "high", "calls": 134, "triangles": 818487, "queuedGpuMs": 3.61, "worstQueuedGpuMs": 4.46, "gpuMs": 8.99, "frameMs": 13.13, "connMs": 9.28, "overlayMs": 1.67},
+    {"camera": "low", "drawn": "high", "calls": 141, "triangles": 852735, "queuedGpuMs": 3.1, "worstQueuedGpuMs": 4.07, "gpuMs": 8.27, "frameMs": 13.11, "connMs": 9.49, "overlayMs": 1.55},
+    {"camera": "survey", "drawn": "high", "calls": 155, "triangles": 838467, "queuedGpuMs": 3.02, "worstQueuedGpuMs": 5.09, "gpuMs": 8.53, "frameMs": 12.43, "connMs": 8.73, "overlayMs": 1.55},
+    {"camera": "#home", "drawn": "high", "calls": 139, "triangles": 822595, "queuedGpuMs": 3.24, "worstQueuedGpuMs": 4.33, "gpuMs": 4.96, "frameMs": 15.24, "connMs": 10.94},
+    {"camera": "#corridor", "drawn": "high", "calls": 147, "triangles": 876751, "queuedGpuMs": 3.44, "worstQueuedGpuMs": 4.36, "gpuMs": 7.93, "frameMs": 12.54, "connMs": 9.49},
+    {"camera": "#overview", "drawn": "high", "calls": 134, "triangles": 848457, "queuedGpuMs": 3.63, "worstQueuedGpuMs": 4.69, "gpuMs": 8.08, "frameMs": 12.33, "connMs": 8.95},
+    {"camera": "#oblique", "drawn": "high", "calls": 155, "triangles": 840703, "queuedGpuMs": 3.64, "worstQueuedGpuMs": 4.73, "gpuMs": 8.57, "frameMs": 12.33, "connMs": 8.88},
+    {"camera": "#arch", "drawn": "high", "calls": 148, "triangles": 876093, "queuedGpuMs": 3.21, "worstQueuedGpuMs": 4.41, "gpuMs": 7.97, "frameMs": 13.13, "connMs": 9.97},
+    {"camera": "#above", "drawn": "high", "calls": 148, "triangles": 858003, "queuedGpuMs": 3.59, "worstQueuedGpuMs": 4.79, "gpuMs": 9.08, "frameMs": 14.44, "connMs": 10.69}
+   ],
+   "rift": [
+    {"camera": "home", "drawn": "high", "calls": 136, "triangles": 456259, "queuedGpuMs": 3.08, "worstQueuedGpuMs": 3.94, "gpuMs": 9.21, "frameMs": 13.93, "connMs": 10.34, "overlayMs": 1.36},
+    {"camera": "close", "drawn": "high", "calls": 124, "triangles": 483155, "queuedGpuMs": 3.56, "worstQueuedGpuMs": 4.37, "gpuMs": 8.97, "frameMs": 14.18, "connMs": 10.64, "overlayMs": 1.35},
+    {"camera": "low", "drawn": "high", "calls": 123, "triangles": 440191, "queuedGpuMs": 2.93, "worstQueuedGpuMs": 3.63, "gpuMs": 8.83, "frameMs": 15.57, "connMs": 11.46, "overlayMs": 1.61},
+    {"camera": "survey", "drawn": "high", "calls": 154, "triangles": 472513, "queuedGpuMs": 2.82, "worstQueuedGpuMs": 3.85, "gpuMs": 8.64, "frameMs": 14.25, "connMs": 10.56, "overlayMs": 1.41},
+    {"camera": "#home", "drawn": "high", "calls": 122, "triangles": 475007, "queuedGpuMs": 3.33, "worstQueuedGpuMs": 4.53, "gpuMs": 5.86, "frameMs": 16.28, "connMs": 12.34},
+    {"camera": "#shrine", "drawn": "high", "calls": 88, "triangles": 439750, "queuedGpuMs": 2.42, "worstQueuedGpuMs": 3.18, "gpuMs": 5.73, "frameMs": 13.63, "connMs": 10.09},
+    {"camera": "#trench-mid-east", "drawn": "high", "calls": 90, "triangles": 517778, "queuedGpuMs": 2.74, "worstQueuedGpuMs": 3.57, "gpuMs": 5.18, "frameMs": 13.39, "connMs": 10.67},
+    {"camera": "#trench-mid-west", "drawn": "high", "calls": 120, "triangles": 537842, "queuedGpuMs": 2.74, "worstQueuedGpuMs": 3.91, "gpuMs": 7.29, "frameMs": 15.6, "connMs": 12.06},
+    {"camera": "#trench-mid-north", "drawn": "high", "calls": 90, "triangles": 517650, "queuedGpuMs": 2.6, "worstQueuedGpuMs": 3.31, "gpuMs": 5.95, "frameMs": 14.69, "connMs": 11.01},
+    {"camera": "#trench-mid-south", "drawn": "high", "calls": 92, "triangles": 522566, "queuedGpuMs": 2.63, "worstQueuedGpuMs": 3.63, "gpuMs": 10.71, "frameMs": 19.67, "connMs": 10.61},
+    {"camera": "#trench-west-north", "drawn": "high", "calls": 92, "triangles": 508538, "queuedGpuMs": 2.9, "worstQueuedGpuMs": 3.44, "gpuMs": 5.8, "frameMs": 14.3, "connMs": 10.74},
+    {"camera": "#trench-west-south", "drawn": "high", "calls": 94, "triangles": 503622, "queuedGpuMs": 2.74, "worstQueuedGpuMs": 4.49, "gpuMs": 13.77, "frameMs": 22.89, "connMs": 10.45}
+   ],
+   "shift-change": [
+    {"camera": "home", "drawn": "high", "calls": 81, "triangles": 207951, "queuedGpuMs": 2.83, "worstQueuedGpuMs": 5.64, "gpuMs": 3.68, "frameMs": 4.24, "connMs": 2.02, "overlayMs": 0.72},
+    {"camera": "close", "drawn": "high", "calls": 81, "triangles": 207579, "queuedGpuMs": 2.98, "worstQueuedGpuMs": 4.71, "gpuMs": 4.04, "frameMs": 4.58, "connMs": 2.29, "overlayMs": 0.74},
+    {"camera": "low", "drawn": "high", "calls": 82, "triangles": 207439, "queuedGpuMs": 2.55, "worstQueuedGpuMs": 3.33, "gpuMs": 3.68, "frameMs": 4.22, "connMs": 2.04, "overlayMs": 0.73},
+    {"camera": "survey", "drawn": "high", "calls": 107, "triangles": 222943, "queuedGpuMs": 2.61, "worstQueuedGpuMs": 3.89, "gpuMs": 3.65, "frameMs": 4.2, "connMs": 2.03, "overlayMs": 0.7},
+    {"camera": "#home", "drawn": "high", "calls": 81, "triangles": 207439, "queuedGpuMs": 2.97, "worstQueuedGpuMs": 4.08, "gpuMs": 4.66, "frameMs": 10.07, "connMs": 2.62},
+    {"camera": "#oblique", "drawn": "high", "calls": 81, "triangles": 207439, "queuedGpuMs": 2.96, "worstQueuedGpuMs": 4.21, "gpuMs": 4.17, "frameMs": 4.63, "connMs": 2.23},
+    {"camera": "#edge", "drawn": "high", "calls": 82, "triangles": 207439, "queuedGpuMs": 3.02, "worstQueuedGpuMs": 3.96, "gpuMs": 4.29, "frameMs": 4.74, "connMs": 2.36},
+    {"camera": "#south", "drawn": "high", "calls": 63, "triangles": 187826, "queuedGpuMs": 2.07, "worstQueuedGpuMs": 2.79, "gpuMs": 3.25, "frameMs": 3.72, "connMs": 1.57}
+   ],
+   "exposure": [
+    {"camera": "#home", "drawn": "high", "calls": 59, "triangles": 99820, "queuedGpuMs": 2.18, "worstQueuedGpuMs": 3.04, "gpuMs": 5.15, "frameMs": 10.29, "connMs": 1.72},
+    {"camera": "#edge", "drawn": "high", "calls": 53, "triangles": 99723, "queuedGpuMs": 1.79, "worstQueuedGpuMs": 2.39, "gpuMs": 3.26, "frameMs": 3.72, "connMs": 1.78}
+   ],
+   "tend": [
+    {"camera": "home", "drawn": "high", "calls": 56, "triangles": 498172, "queuedGpuMs": 2.13, "worstQueuedGpuMs": 8.75, "gpuMs": 3.68, "frameMs": 4.38, "connMs": 1.66, "overlayMs": 1.09},
+    {"camera": "close", "drawn": "high", "calls": 61, "triangles": 493759, "queuedGpuMs": 2.51, "worstQueuedGpuMs": 3.22, "gpuMs": 3.83, "frameMs": 4.5, "connMs": 1.85, "overlayMs": 1.06},
+    {"camera": "low", "drawn": "high", "calls": 54, "triangles": 493972, "queuedGpuMs": 1.98, "worstQueuedGpuMs": 2.89, "gpuMs": 3.53, "frameMs": 4.35, "connMs": 1.67, "overlayMs": 1.09},
+    {"camera": "survey", "drawn": "high", "calls": 57, "triangles": 501228, "queuedGpuMs": 1.95, "worstQueuedGpuMs": 2.78, "gpuMs": 3.93, "frameMs": 4.75, "connMs": 1.86, "overlayMs": 1.18},
+    {"camera": "#home", "drawn": "high", "calls": 53, "triangles": 493716, "queuedGpuMs": 2.1, "worstQueuedGpuMs": 2.84, "gpuMs": 3.68, "frameMs": 11.04, "connMs": 1.97},
+    {"camera": "#oblique", "drawn": "high", "calls": 53, "triangles": 493972, "queuedGpuMs": 2.13, "worstQueuedGpuMs": 3.35, "gpuMs": 4.45, "frameMs": 5.06, "connMs": 2.08},
+    {"camera": "#jelly", "drawn": "high", "calls": 46, "triangles": 476826, "queuedGpuMs": 1.94, "worstQueuedGpuMs": 2.77, "gpuMs": 28.98, "frameMs": 32.79, "connMs": 1.68}
+   ],
+   "prospect": [
+    {"camera": "home", "drawn": "high", "calls": 82, "triangles": 128992, "queuedGpuMs": 2.34, "worstQueuedGpuMs": 2.6, "gpuMs": 3.44, "frameMs": 3.99, "connMs": 2.11, "overlayMs": 0.62},
+    {"camera": "close", "drawn": "high", "calls": 83, "triangles": 130000, "queuedGpuMs": 2.35, "worstQueuedGpuMs": 6.24, "gpuMs": 3.42, "frameMs": 3.94, "connMs": 2.1, "overlayMs": 0.61},
+    {"camera": "low", "drawn": "high", "calls": 84, "triangles": 129980, "queuedGpuMs": 2.14, "worstQueuedGpuMs": 3.12, "gpuMs": 3.77, "frameMs": 4.28, "connMs": 2.35, "overlayMs": 0.65},
+    {"camera": "survey", "drawn": "high", "calls": 86, "triangles": 132180, "queuedGpuMs": 2.03, "worstQueuedGpuMs": 2.56, "gpuMs": 3.64, "frameMs": 4.2, "connMs": 2.23, "overlayMs": 0.65},
+    {"camera": "#home", "drawn": "high", "calls": 83, "triangles": 129980, "queuedGpuMs": 2.33, "worstQueuedGpuMs": 2.89, "gpuMs": 4.35, "frameMs": 9.85, "connMs": 2.3},
+    {"camera": "#edge", "drawn": "high", "calls": 70, "triangles": 127413, "queuedGpuMs": 2.06, "worstQueuedGpuMs": 3.15, "gpuMs": 3.4, "frameMs": 3.83, "connMs": 1.91}
+   ],
+   "deep-furrow": [
+    {"camera": "home", "drawn": "high", "calls": 50, "triangles": 132376, "queuedGpuMs": 1.69, "worstQueuedGpuMs": 2.3, "gpuMs": 2.66, "frameMs": 3.49, "connMs": 1.43, "overlayMs": 0.71},
+    {"camera": "close", "drawn": "high", "calls": 58, "triangles": 132419, "queuedGpuMs": 2.23, "worstQueuedGpuMs": 6.02, "gpuMs": 3.05, "frameMs": 3.67, "connMs": 1.61, "overlayMs": 0.72},
+    {"camera": "low", "drawn": "high", "calls": 51, "triangles": 132376, "queuedGpuMs": 1.6, "worstQueuedGpuMs": 2.14, "gpuMs": 2.85, "frameMs": 3.84, "connMs": 1.63, "overlayMs": 0.77},
+    {"camera": "survey", "drawn": "high", "calls": 56, "triangles": 141288, "queuedGpuMs": 1.47, "worstQueuedGpuMs": 2.12, "gpuMs": 2.71, "frameMs": 3.55, "connMs": 1.46, "overlayMs": 0.73},
+    {"camera": "#garden", "drawn": "high", "calls": 51, "triangles": 132376, "queuedGpuMs": 1.86, "worstQueuedGpuMs": 3.32, "gpuMs": 3.74, "frameMs": 4.48, "connMs": 1.98},
+    {"camera": "#garden-low", "drawn": "high", "calls": 51, "triangles": 132376, "queuedGpuMs": 1.97, "worstQueuedGpuMs": 2.57, "gpuMs": 3.24, "frameMs": 3.83, "connMs": 1.69}
+   ],
+   "in-writing": [
+    {"camera": "home", "drawn": "high", "calls": 50, "triangles": 127172, "queuedGpuMs": 1.59, "worstQueuedGpuMs": 1.82, "gpuMs": 2.87, "frameMs": 4.38, "connMs": 1.86, "overlayMs": 0.84},
+    {"camera": "close", "drawn": "high", "calls": 51, "triangles": 126276, "queuedGpuMs": 1.84, "worstQueuedGpuMs": 5.73, "gpuMs": 3.36, "frameMs": 4.15, "connMs": 1.8, "overlayMs": 0.78},
+    {"camera": "low", "drawn": "high", "calls": 51, "triangles": 126276, "queuedGpuMs": 1.52, "worstQueuedGpuMs": 2.33, "gpuMs": 2.82, "frameMs": 4.29, "connMs": 1.86, "overlayMs": 0.81},
+    {"camera": "survey", "drawn": "high", "calls": 50, "triangles": 128836, "queuedGpuMs": 1.41, "worstQueuedGpuMs": 1.48, "gpuMs": 2.75, "frameMs": 4.62, "connMs": 2.01, "overlayMs": 0.84},
+    {"camera": "#furrows", "drawn": "high", "calls": 51, "triangles": 126276, "queuedGpuMs": 1.94, "worstQueuedGpuMs": 2.57, "gpuMs": 4.68, "frameMs": 5.59, "connMs": 2.18}
+   ],
+   "thin-water": [
+    {"camera": "home", "drawn": "high", "calls": 83, "triangles": 420796, "queuedGpuMs": 2.68, "worstQueuedGpuMs": 3.49, "gpuMs": 5.18, "frameMs": 5.73, "connMs": 2.25, "overlayMs": 1.33},
+    {"camera": "close", "drawn": "high", "calls": 76, "triangles": 417056, "queuedGpuMs": 2.7, "worstQueuedGpuMs": 3.18, "gpuMs": 4.98, "frameMs": 5.55, "connMs": 2.18, "overlayMs": 1.28},
+    {"camera": "low", "drawn": "high", "calls": 80, "triangles": 417324, "queuedGpuMs": 2.52, "worstQueuedGpuMs": 6.43, "gpuMs": 5.18, "frameMs": 5.79, "connMs": 2.27, "overlayMs": 1.35},
+    {"camera": "survey", "drawn": "high", "calls": 87, "triangles": 422980, "queuedGpuMs": 2.44, "worstQueuedGpuMs": 3.07, "gpuMs": 5.27, "frameMs": 5.85, "connMs": 2.27, "overlayMs": 1.35},
+    {"camera": "#home", "drawn": "high", "calls": 77, "triangles": 416936, "queuedGpuMs": 2.64, "worstQueuedGpuMs": 3.35, "gpuMs": 4.09, "frameMs": 12.19, "connMs": 2.66},
+    {"camera": "#approach", "drawn": "high", "calls": 70, "triangles": 382881, "queuedGpuMs": 2.18, "worstQueuedGpuMs": 2.91, "gpuMs": 6.47, "frameMs": 6.96, "connMs": 1.92}
+   ]
+  },
+  "built-1b": {
+   "exposure": [
+    {"camera": "home", "drawn": "high", "calls": 60, "triangles": 100076, "queuedGpuMs": 2.21, "worstQueuedGpuMs": 2.91, "gpuMs": 2.89, "frameMs": 3.5, "connMs": 1.68, "overlayMs": 0.6},
+    {"camera": "close", "drawn": "high", "calls": 59, "triangles": 99820, "queuedGpuMs": 2.29, "worstQueuedGpuMs": 3.35, "gpuMs": 2.69, "frameMs": 3.31, "connMs": 1.58, "overlayMs": 0.57},
+    {"camera": "low", "drawn": "high", "calls": 60, "triangles": 99820, "queuedGpuMs": 2.06, "worstQueuedGpuMs": 2.81, "gpuMs": 2.71, "frameMs": 3.33, "connMs": 1.61, "overlayMs": 0.58},
+    {"camera": "survey", "drawn": "high", "calls": 58, "triangles": 99756, "queuedGpuMs": 1.93, "worstQueuedGpuMs": 2.53, "gpuMs": 2.67, "frameMs": 3.36, "connMs": 1.6, "overlayMs": 0.58}
+   ]
+  },
+  "built-t2": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 159, "triangles": 1017016, "queuedGpuMs": 3.39, "worstQueuedGpuMs": 4.45, "gpuMs": 9.55, "frameMs": 12.73, "connMs": 9.03, "overlayMs": 1.63},
+    {"camera": "close", "drawn": "high", "calls": 144, "triangles": 1065024, "queuedGpuMs": 3.83, "worstQueuedGpuMs": 5.3, "gpuMs": 10.38, "frameMs": 13.98, "connMs": 10.31, "overlayMs": 1.63},
+    {"camera": "low", "drawn": "high", "calls": 157, "triangles": 1053996, "queuedGpuMs": 3.4, "worstQueuedGpuMs": 4.15, "gpuMs": 9.84, "frameMs": 13.61, "connMs": 10.02, "overlayMs": 1.54},
+    {"camera": "survey", "drawn": "high", "calls": 167, "triangles": 1025206, "queuedGpuMs": 3.3, "worstQueuedGpuMs": 4.16, "gpuMs": 9.65, "frameMs": 13.15, "connMs": 9.36, "overlayMs": 1.65}
+   ],
+   "labyrinth": [
+    {"camera": "home", "drawn": "high", "calls": 152, "triangles": 835113, "queuedGpuMs": 3.15, "worstQueuedGpuMs": 4.36, "gpuMs": 8.16, "frameMs": 12.56, "connMs": 8.95, "overlayMs": 1.42},
+    {"camera": "close", "drawn": "high", "calls": 142, "triangles": 822959, "queuedGpuMs": 3.61, "worstQueuedGpuMs": 4.64, "gpuMs": 8, "frameMs": 11.76, "connMs": 8.51, "overlayMs": 1.3},
+    {"camera": "low", "drawn": "high", "calls": 149, "triangles": 857079, "queuedGpuMs": 3.11, "worstQueuedGpuMs": 4.41, "gpuMs": 7.76, "frameMs": 12.46, "connMs": 9.12, "overlayMs": 1.33},
+    {"camera": "survey", "drawn": "high", "calls": 155, "triangles": 841835, "queuedGpuMs": 3.08, "worstQueuedGpuMs": 3.98, "gpuMs": 7.87, "frameMs": 12.2, "connMs": 8.67, "overlayMs": 1.4}
+   ],
+   "rift": [
+    {"camera": "home", "drawn": "high", "calls": 132, "triangles": 452107, "queuedGpuMs": 3.09, "worstQueuedGpuMs": 4.12, "gpuMs": 7.67, "frameMs": 13.53, "connMs": 10.2, "overlayMs": 1.25},
+    {"camera": "close", "drawn": "high", "calls": 124, "triangles": 483827, "queuedGpuMs": 3.6, "worstQueuedGpuMs": 4.2, "gpuMs": 7.95, "frameMs": 13.85, "connMs": 10.59, "overlayMs": 1.19},
+    {"camera": "low", "drawn": "high", "calls": 123, "triangles": 441535, "queuedGpuMs": 2.96, "worstQueuedGpuMs": 3.93, "gpuMs": 7.4, "frameMs": 13.97, "connMs": 10.58, "overlayMs": 1.31},
+    {"camera": "survey", "drawn": "high", "calls": 150, "triangles": 467883, "queuedGpuMs": 2.79, "worstQueuedGpuMs": 3.62, "gpuMs": 7.75, "frameMs": 13.67, "connMs": 10.31, "overlayMs": 1.22}
+   ],
+   "crater": [
+    {"camera": "home", "drawn": "high", "calls": 74, "triangles": 864536, "queuedGpuMs": 3.41, "worstQueuedGpuMs": 4.24, "gpuMs": 4.41, "frameMs": 7.12, "connMs": 5.09, "overlayMs": 0.55},
+    {"camera": "close", "drawn": "high", "calls": 73, "triangles": 863888, "queuedGpuMs": 3.38, "worstQueuedGpuMs": 4.6, "gpuMs": 4.42, "frameMs": 7.08, "connMs": 5.08, "overlayMs": 0.55},
+    {"camera": "low", "drawn": "high", "calls": 76, "triangles": 864536, "queuedGpuMs": 3.39, "worstQueuedGpuMs": 4.17, "gpuMs": 4.44, "frameMs": 7.04, "connMs": 5.05, "overlayMs": 0.54},
+    {"camera": "survey", "drawn": "high", "calls": 74, "triangles": 867608, "queuedGpuMs": 2.98, "worstQueuedGpuMs": 4.08, "gpuMs": 4.09, "frameMs": 7.01, "connMs": 5.03, "overlayMs": 0.54}
+   ]
+  },
+  "head-time": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 159, "triangles": 1017016, "queuedGpuMs": 3.42, "worstQueuedGpuMs": 5.07, "gpuMs": 10.1, "frameMs": 13.13, "connMs": 9.37, "overlayMs": 1.64},
+    {"camera": "close", "drawn": "high", "calls": 144, "triangles": 1065024, "queuedGpuMs": 3.82, "worstQueuedGpuMs": 4.85, "gpuMs": 10.14, "frameMs": 13.32, "connMs": 9.84, "overlayMs": 1.54},
+    {"camera": "low", "drawn": "high", "calls": 157, "triangles": 1053996, "queuedGpuMs": 3.4, "worstQueuedGpuMs": 4.12, "gpuMs": 9.95, "frameMs": 13.57, "connMs": 10.05, "overlayMs": 1.51},
+    {"camera": "survey", "drawn": "high", "calls": 167, "triangles": 1025206, "queuedGpuMs": 3.26, "worstQueuedGpuMs": 4.05, "gpuMs": 9.76, "frameMs": 13.34, "connMs": 9.54, "overlayMs": 1.64}
+   ]
+  }
+ },
+ "paced": {
+  "before": {
+   "ventfront": [
+    {"camera": "home", "frames": 242, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "low", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17.1, "over25": 0},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "life-field", "frames": 193, "meanMs": 25.91, "medianMs": 33.3, "p95Ms": 33.4, "worstMs": 50.1, "over25": 102},
+    {"camera": "wreck", "frames": 156, "meanMs": 31.94, "medianMs": 33.3, "p95Ms": 49.9, "worstMs": 66.7, "over25": 133}
+   ],
+   "labyrinth": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "low", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "life-field", "frames": 203, "meanMs": 24.63, "medianMs": 16.8, "p95Ms": 33.4, "worstMs": 50, "over25": 93},
+    {"camera": "wreck", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17.1, "over25": 0}
+   ],
+   "rift": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "low", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "survey", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "life-field", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 17, "worstMs": 17.1, "over25": 0},
+    {"camera": "wreck", "frames": 299, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17.1, "over25": 0}
+   ]
+  },
+  "built": {
+   "ventfront": [
+    {"camera": "home", "frames": 242, "meanMs": 16.74, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 1},
+    {"camera": "close", "frames": 243, "meanMs": 16.8, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 2},
+    {"camera": "low", "frames": 242, "meanMs": 16.8, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 2},
+    {"camera": "survey", "frames": 243, "meanMs": 16.8, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 2},
+    {"camera": "bed", "frames": 301, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "life-field", "frames": 165, "meanMs": 30.3, "medianMs": 33.3, "p95Ms": 33.5, "worstMs": 66.6, "over25": 129},
+    {"camera": "wreck", "frames": 121, "meanMs": 41.46, "medianMs": 33.4, "p95Ms": 50.1, "worstMs": 66.7, "over25": 121}
+   ],
+   "labyrinth": [
+    {"camera": "home", "frames": 242, "meanMs": 16.74, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.2, "over25": 1},
+    {"camera": "close", "frames": 242, "meanMs": 17.36, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 33.3, "over25": 10},
+    {"camera": "low", "frames": 241, "meanMs": 16.87, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 3},
+    {"camera": "survey", "frames": 243, "meanMs": 17.08, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 6},
+    {"camera": "bed", "frames": 296, "meanMs": 16.89, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 4},
+    {"camera": "life-field", "frames": 190, "meanMs": 26.32, "medianMs": 33.3, "p95Ms": 33.4, "worstMs": 50.1, "over25": 105},
+    {"camera": "wreck", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0}
+   ],
+   "rift": [
+    {"camera": "home", "frames": 243, "meanMs": 16.94, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 4},
+    {"camera": "close", "frames": 243, "meanMs": 16.94, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.5, "over25": 4},
+    {"camera": "low", "frames": 243, "meanMs": 17.08, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 6},
+    {"camera": "survey", "frames": 243, "meanMs": 16.87, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.5, "over25": 3},
+    {"camera": "bed", "frames": 243, "meanMs": 20.51, "medianMs": 16.7, "p95Ms": 33.4, "worstMs": 33.5, "over25": 56},
+    {"camera": "life-field", "frames": 301, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17.1, "over25": 0},
+    {"camera": "wreck", "frames": 297, "meanMs": 16.84, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 3}
+   ]
+  },
+  "head": {
+   "labyrinth": [
+    {"camera": "home", "frames": 242, "meanMs": 16.87, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 3},
+    {"camera": "close", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "low", "frames": 243, "meanMs": 16.74, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 1},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "bed", "frames": 299, "meanMs": 16.78, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 2},
+    {"camera": "life-field", "frames": 255, "meanMs": 19.67, "medianMs": 16.7, "p95Ms": 33.4, "worstMs": 50.1, "over25": 45},
+    {"camera": "wreck", "frames": 299, "meanMs": 16.72, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 1}
+   ]
+  }
+ },
+ "join": {
+  "before-prologue": [
+   {
+    "entry": 1,
+    "drawn": "unavailable: the world map is not lit yet",
+    "worstFrameMs": 2236,
+    "fromDescendMs": 8719,
+    "programsLinked": 46,
+    "longFrames": [
+     [374, 58],
+     [2624, 54],
+     [2765, 193],
+     [2957, 182],
+     [3234, 1514],
+     [4748, 2236],
+     [6984, 188],
+     [7172, 318],
+     [7490, 59],
+     [7622, 52],
+     [7740, 53],
+     [7793, 110],
+     [8210, 65]
+    ]
+   },
+   {
+    "entry": 2,
+    "drawn": "unavailable: the world map is not lit yet",
+    "worstFrameMs": 123,
+    "fromDescendMs": 4900,
+    "programsLinked": 20,
+    "longFrames": [[293, 377], [2711, 81], [2840, 95], [2934, 123], [3084, 60]]
+   }
+  ],
+  "before-shift-change": [
+   {
+    "entry": 1,
+    "drawn": "unavailable: the world map is not lit yet",
+    "worstFrameMs": 1732,
+    "fromDescendMs": 8049,
+    "programsLinked": 36,
+    "longFrames": [[2659, 72], [2834, 133], [2967, 198], [3284, 1240], [4524, 1732], [6256, 133], [6388, 590], [7167, 54], [7453, 61]]
+   },
+   {
+    "entry": 2,
+    "drawn": "unavailable: the world map is not lit yet",
+    "worstFrameMs": 1120,
+    "fromDescendMs": 5951,
+    "programsLinked": 11,
+    "longFrames": [[2690, 86], [2825, 200], [3025, 1120], [4145, 100], [4246, 125]]
+   }
+  ],
+  "built-prologue": [
+   {
+    "entry": 1,
+    "drawn": "unavailable: Sorrowgate is not lit yet",
+    "worstFrameMs": 2270,
+    "fromDescendMs": 7607,
+    "programsLinked": 51,
+    "longFrames": [[2530, 338], [2907, 54], [2980, 198], [3207, 157], [3430, 129], [3558, 2270], [5828, 171], [5999, 284], [6282, 77], [6435, 115]]
+   },
+   {
+    "entry": 2,
+    "drawn": "unavailable: Sorrowgate is not lit yet",
+    "worstFrameMs": 128,
+    "fromDescendMs": 4915,
+    "programsLinked": 18,
+    "longFrames": [[2702, 96], [2819, 112], [2931, 128], [3091, 79]]
+   },
+   {
+    "entry": 3,
+    "drawn": "unavailable: Sorrowgate is not lit yet",
+    "worstFrameMs": 123,
+    "fromDescendMs": 4800,
+    "programsLinked": 17,
+    "longFrames": [[2666, 90], [2777, 58], [2835, 123]]
+   }
+  ],
+  "built-shift-change": [
+   {
+    "entry": 1,
+    "drawn": "high",
+    "worstFrameMs": 947,
+    "fromDescendMs": 7931,
+    "programsLinked": 89,
+    "longFrames": [
+     [2680, 108],
+     [2906, 119],
+     [3025, 260],
+     [3410, 743],
+     [4153, 722],
+     [4875, 947],
+     [5822, 536],
+     [6358, 425],
+     [6782, 51],
+     [6852, 442],
+     [7310, 107],
+     [7429, 95]
+    ]
+   },
+   {
+    "entry": 2,
+    "drawn": "high",
+    "worstFrameMs": 737,
+    "fromDescendMs": 5767,
+    "programsLinked": 43,
+    "longFrames": [[2698, 91], [2830, 632], [3462, 737], [4199, 147]]
+   },
+   {
+    "entry": 3,
+    "drawn": "high",
+    "worstFrameMs": 683,
+    "fromDescendMs": 5405,
+    "programsLinked": 35,
+    "longFrames": [[2732, 91], [2899, 665], [3564, 683], [4247, 147], [4394, 107]]
+   }
+  ]
+ },
+ "joinAfterBriefing": {
+  "before-prologue": [
+   {
+    "entry": 1,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 2086,
+    "longFrames": [
+     [3204, 1647, {"setTerrain": 1605, "rebuildTerrain": 1600, "bakeSeabed": 1505, "buildApron": 1244, "(garbage collector)": 12, "rebuildDressing": 12}],
+     [
+      4851,
+      2086,
+      {
+       "setTerrain": 1856,
+       "rebuildTerrain": 1854,
+       "bakeSeabed": 1814,
+       "buildApron": 1382,
+       "syncGlass": 74,
+       "(garbage collector)": 71,
+       "toDataURL": 18,
+       "rebuildDressing": 10
+      }
+     ],
+     [6937, 155, {}],
+     [7092, 278, {"renderFrame": 162, "getProgramInfoLog": 133, "bakeModelSprite": 32, "toDataURL": 7}],
+     [7370, 83, {"bakeModelSprite": 46}],
+     [7482, 50, {}],
+     [7532, 52, {}],
+     [7593, 73, {}]
+    ]
+   },
+   {
+    "entry": 2,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 1548,
+    "longFrames": [
+     [2837, 1461, {"setTerrain": 1429, "rebuildTerrain": 1428, "bakeSeabed": 1383, "buildApron": 1130, "(garbage collector)": 5}],
+     [4297, 1548, {"setTerrain": 1514, "rebuildTerrain": 1514, "bakeSeabed": 1485, "buildApron": 1252, "(garbage collector)": 8, "rebuildDressing": 7}],
+     [5846, 173, {"bakeModelSprite": 79}],
+     [6126, 99, {"renderFrame": 95, "getProgramInfoLog": 75}]
+    ]
+   }
+  ],
+  "before-shift-change": [
+   {
+    "entry": 1,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 1615,
+    "longFrames": [
+     [3247, 1214, {"setTerrain": 1182, "rebuildTerrain": 1181, "bakeSeabed": 1121, "buildApron": 989, "(garbage collector)": 7}],
+     [
+      4461,
+      1615,
+      {"setTerrain": 1352, "rebuildTerrain": 1351, "bakeSeabed": 1310, "buildApron": 1122, "syncGlass": 92, "(garbage collector)": 42, "toDataURL": 23}
+     ],
+     [6076, 202, {"toDataURL": 21}],
+     [6277, 574, {"renderFrame": 457, "getProgramInfoLog": 437, "bakeModelSprite": 68}],
+     [7021, 56, {}],
+     [7306, 77, {"renderFrame": 74, "getProgramInfoLog": 56}]
+    ]
+   },
+   {
+    "entry": 2,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 1243,
+    "longFrames": [
+     [2885, 1160, {"setTerrain": 1126, "rebuildTerrain": 1126, "bakeSeabed": 1096, "buildApron": 957, "(garbage collector)": 7}],
+     [
+      4045,
+      1243,
+      {"setTerrain": 1199, "rebuildTerrain": 1196, "bakeSeabed": 1168, "buildApron": 1032, "syncGlass": 9, "rebuildDressing": 6, "(garbage collector)": 5}
+     ],
+     [5288, 174, {"bakeModelSprite": 64, "toDataURL": 30}],
+     [5461, 188, {"renderFrame": 134, "getProgramInfoLog": 127}]
+    ]
+   }
+  ],
+  "built-prologue": [
+   {
+    "entry": 1,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 1602,
+    "longFrames": [
+     [
+      3490,
+      762,
+      {
+       "syncGlass": 599,
+       "toDataURL": 176,
+       "setTerrain": 94,
+       "rebuildTerrain": 88,
+       "buildApron": 24,
+       "renderFrame": 12,
+       "rebuildDressing": 10,
+       "(garbage collector)": 5
+      }
+     ],
+     [4252, 1602, {"setTerrain": 1523, "rebuildTerrain": 1521, "bakeSeabed": 1494, "buildApron": 1243, "(garbage collector)": 13, "rebuildDressing": 9}],
+     [5854, 242, {"bakeModelSprite": 39, "rebuildDressing": 5}],
+     [6096, 227, {"renderFrame": 102, "getProgramInfoLog": 70, "toDataURL": 17}],
+     [6353, 74, {"bakeModelSprite": 50}],
+     [6441, 65, {"(garbage collector)": 7}],
+     [6507, 128, {}]
+    ]
+   },
+   {
+    "entry": 2,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 1528,
+    "longFrames": [
+     [2787, 1495, {"setTerrain": 1465, "rebuildTerrain": 1461, "bakeSeabed": 1413, "buildApron": 1163, "(garbage collector)": 11, "rebuildDressing": 7}],
+     [
+      4282,
+      1528,
+      {"setTerrain": 1481, "rebuildTerrain": 1480, "bakeSeabed": 1453, "buildApron": 1224, "rebuildDressing": 10, "syncGlass": 8, "(garbage collector)": 6}
+     ],
+     [5810, 162, {"bakeModelSprite": 64}],
+     [6054, 167, {"renderFrame": 167, "getProgramInfoLog": 141}]
+    ]
+   }
+  ],
+  "built-shift-change": [
+   {
+    "entry": 1,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 845,
+    "longFrames": [
+     [
+      3305,
+      774,
+      {
+       "setTerrain": 726,
+       "rebuildTerrain": 721,
+       "buildApron": 365,
+       "bakeLitApron": 340,
+       "bakeSeabed": 224,
+       "rebuildDressing": 80,
+       "standWorldLights": 74,
+       "(garbage collector)": 7
+      }
+     ],
+     [4079, 695, {"syncGlass": 383, "rebuildDressing": 221, "toDataURL": 176, "standWorldLights": 175}],
+     [
+      4774,
+      845,
+      {
+       "setTerrain": 762,
+       "rebuildTerrain": 761,
+       "buildApron": 424,
+       "bakeLitApron": 409,
+       "bakeSeabed": 243,
+       "rebuildDressing": 85,
+       "standWorldLights": 83,
+       "(garbage collector)": 8
+      }
+     ],
+     [5619, 478, {"renderFrame": 334, "getProgramInfoLog": 284, "rebuildDressing": 88, "standWorldLights": 82, "getProgramParameter": 7}],
+     [6097, 174, {"bakeModelSprite": 63}],
+     [6271, 258, {"toDataURL": 205}],
+     [6529, 58, {"renderFrame": 34, "getProgramInfoLog": 25}],
+     [6610, 398, {"renderFrame": 357, "getProgramInfoLog": 346}],
+     [7018, 125, {"renderFrame": 5}]
+    ]
+   },
+   {
+    "entry": 2,
+    "onTheBoard": ["shallow-band", "fourth-foot"],
+    "worstFrameMs": 700,
+    "longFrames": [
+     [
+      2879,
+      690,
+      {
+       "setTerrain": 663,
+       "rebuildTerrain": 661,
+       "buildApron": 358,
+       "bakeLitApron": 334,
+       "bakeSeabed": 214,
+       "rebuildDressing": 72,
+       "standWorldLights": 67,
+       "(garbage collector)": 6
+      }
+     ],
+     [
+      3569,
+      700,
+      {
+       "setTerrain": 610,
+       "rebuildTerrain": 609,
+       "buildApron": 346,
+       "bakeLitApron": 335,
+       "bakeSeabed": 193,
+       "rebuildDressing": 128,
+       "standWorldLights": 119,
+       "syncGlass": 7
+      }
+     ],
+     [4269, 150, {"rebuildDressing": 64, "standWorldLights": 60, "bakeModelSprite": 43}],
+     [4418, 107, {"renderFrame": 81, "getProgramInfoLog": 35}]
+    ]
+   }
+  ]
+ },
+ "profile": {
+  "before": {
+   "home": {
+    "frames": 381,
+    "frameMs": 11.21,
+    "connMs": 5.14,
+    "overlayMs": 2.31,
+    "whole": {
+     "loop PerspectiveView.ts:1072": 4.813,
+     "renderFrame PerspectiveView.ts:5175": 4.783,
+     "_tick chunk-2DHY53VL.js:2513": 4.53,
+     "update chunk-2DHY53VL.js:2811": 4.502,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 4.126,
+     "render highFrame.ts:322": 3.488,
+     "renderScene chunk-S3X4HIOH.js:42795": 3.267,
+     "renderObject chunk-S3X4HIOH.js:42889": 3.244,
+     "renderObjects chunk-S3X4HIOH.js:42875": 3.244,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.14,
+     "setProgram chunk-S3X4HIOH.js:43024": 2.638,
+     "render chunk-MKGKKEVZ.js:242": 2.356,
+     "render pixi__js.js:6875": 2.356,
+     "emit chunk-MKGKKEVZ.js:109": 2.344,
+     "render chunk-MKGKKEVZ.js:814": 2.298,
+     "draw EchoRenderer.ts:6685": 2.139,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.657,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.642,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.596,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.591,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.5,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.442,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.366,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.162,
+     "drawContacts EchoRenderer.ts:7624": 0.924,
+     "traceCircle EchoRenderer.ts:2392": 0.806,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.797,
+     "upload chunk-S3X4HIOH.js:35949": 0.761,
+     "render searchlightCast.ts:119": 0.721,
+     "penTo EchoRenderer.ts:2465": 0.643,
+     "execute chunk-PZWGTZ45.js:814": 0.553,
+     "execute chunk-EAG26QOL.js:77": 0.546,
+     "drawHazards EchoRenderer.ts:7215": 0.515,
+     "seabedDepthAtM perspectiveTerrain.ts:34": 0.446,
+     "buildLine chunk-EYWEPDXL.js:129": 0.42,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.397,
+     "break chunk-7NRDIX2R.js:1461": 0.377,
+     "getContextRenderData chunk-EYWEPDXL.js:1638": 0.368,
+     "_initContextRenderData chunk-EYWEPDXL.js:1678": 0.358,
+     "drawNodes EchoRenderer.ts:6901": 0.317
+    }
+   },
+   "bed": {
+    "frames": 410,
+    "frameMs": 9.69,
+    "connMs": 2.84,
+    "overlayMs": 2.02,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 4.031,
+     "update chunk-2DHY53VL.js:2811": 4.006,
+     "loop PerspectiveView.ts:1072": 2.89,
+     "renderFrame PerspectiveView.ts:5175": 2.831,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 2.221,
+     "draw EchoRenderer.ts:6685": 2.081,
+     "render pixi__js.js:6875": 1.899,
+     "render chunk-MKGKKEVZ.js:242": 1.896,
+     "emit chunk-MKGKKEVZ.js:109": 1.893,
+     "render chunk-MKGKKEVZ.js:814": 1.85,
+     "render highFrame.ts:322": 1.727,
+     "renderScene chunk-S3X4HIOH.js:42795": 1.554,
+     "renderObject chunk-S3X4HIOH.js:42889": 1.536,
+     "renderObjects chunk-S3X4HIOH.js:42875": 1.536,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 1.467,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.287,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.274,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.222,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.222,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.16,
+     "setProgram chunk-S3X4HIOH.js:43024": 1.131,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.116,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.027,
+     "traceCircle EchoRenderer.ts:2392": 0.842,
+     "emit EchoRenderer.ts:2400": 0.822,
+     "drawContacts EchoRenderer.ts:7624": 0.776,
+     "render searchlightCast.ts:119": 0.682,
+     "penTo EchoRenderer.ts:2465": 0.643,
+     "projectPoint PerspectiveView.ts:1908": 0.548,
+     "project EchoRenderer.ts:2346": 0.536,
+     "execute chunk-PZWGTZ45.js:814": 0.445,
+     "execute chunk-EAG26QOL.js:77": 0.44,
+     "seabedDepthAt PerspectiveView.ts:4225": 0.42,
+     "groundYAt PerspectiveView.ts:4272": 0.417,
+     "getProgram chunk-S3X4HIOH.js:42913": 0.388,
+     "seabedDepthAtM perspectiveTerrain.ts:34": 0.383,
+     "buildLine chunk-EYWEPDXL.js:129": 0.348,
+     "drawHazards EchoRenderer.ts:7215": 0.346,
+     "drawNodes EchoRenderer.ts:6901": 0.319,
+     "drawCommandBar EchoRenderer.ts:4635": 0.307
+    }
+   },
+   "field": {
+    "frames": 152,
+    "frameMs": 28.31,
+    "connMs": 3.46,
+    "overlayMs": 13.25,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 20.42,
+     "update chunk-2DHY53VL.js:2811": 20.386,
+     "draw EchoRenderer.ts:6685": 11.785,
+     "traceCircle EchoRenderer.ts:2392": 10.586,
+     "emit EchoRenderer.ts:2400": 10.542,
+     "penTo EchoRenderer.ts:2465": 10.179,
+     "render pixi__js.js:6875": 8.592,
+     "render chunk-MKGKKEVZ.js:242": 8.588,
+     "emit chunk-MKGKKEVZ.js:109": 8.573,
+     "render chunk-MKGKKEVZ.js:814": 8.517,
+     "drawContacts EchoRenderer.ts:7624": 7.615,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 6.602,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 6.602,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 6.563,
+     "collectRenderables chunk-2DHY53VL.js:419": 6.559,
+     "addRenderable chunk-PZWGTZ45.js:793": 6.485,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 6.444,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 6.062,
+     "inkHidden PerspectiveView.ts:2007": 4.594,
+     "hides inkOcclusion.ts:251": 4.281,
+     "drawHazards EchoRenderer.ts:7215": 3.528,
+     "loop PerspectiveView.ts:1072": 3.436,
+     "renderFrame PerspectiveView.ts:5175": 3.418,
+     "projectHeight PerspectiveView.ts:1927": 3.367,
+     "projectWorld PerspectiveView.ts:1939": 2.861,
+     "drawNodes EchoRenderer.ts:6901": 2.792,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 2.675,
+     "buildLine chunk-EYWEPDXL.js:129": 2.507,
+     "drawJellies EchoRenderer.ts:7409": 2.152,
+     "render highFrame.ts:322": 2.076,
+     "renderScene chunk-S3X4HIOH.js:42795": 1.999,
+     "renderObjects chunk-S3X4HIOH.js:42875": 1.977,
+     "renderObject chunk-S3X4HIOH.js:42889": 1.967,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 1.89,
+     "drawStaticHazardSites EchoRenderer.ts:7186": 1.872,
+     "execute chunk-EAG26QOL.js:77": 1.761,
+     "execute chunk-PZWGTZ45.js:814": 1.761,
+     "_callContextMethod chunk-PZWGTZ45.js:1051": 1.602,
+     "penPoint EchoRenderer.ts:2507": 1.596,
+     "lineTo chunk-PZWGTZ45.js:1300": 1.572
+    }
+   },
+   "wreck": {
+    "frames": 123,
+    "frameMs": 34.96,
+    "connMs": 3.96,
+    "overlayMs": 15.85,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 25.051,
+     "update chunk-2DHY53VL.js:2811": 25.041,
+     "draw EchoRenderer.ts:6685": 14.017,
+     "penTo EchoRenderer.ts:2465": 12.34,
+     "traceCircle EchoRenderer.ts:2392": 11.417,
+     "emit EchoRenderer.ts:2400": 11.379,
+     "render chunk-MKGKKEVZ.js:242": 11.015,
+     "render pixi__js.js:6875": 11.015,
+     "emit chunk-MKGKKEVZ.js:109": 11.01,
+     "render chunk-MKGKKEVZ.js:814": 10.961,
+     "drawContacts EchoRenderer.ts:7624": 8.635,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 8.612,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 8.598,
+     "collectRenderables chunk-2DHY53VL.js:419": 8.559,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 8.559,
+     "addRenderable chunk-PZWGTZ45.js:793": 8.487,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 8.432,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 7.886,
+     "drawHazards EchoRenderer.ts:7215": 5.391,
+     "inkHidden PerspectiveView.ts:2007": 4.841,
+     "projectHeight PerspectiveView.ts:1927": 4.457,
+     "hides inkOcclusion.ts:251": 4.433,
+     "drawNodes EchoRenderer.ts:6901": 4.096,
+     "projectWorld PerspectiveView.ts:1939": 3.953,
+     "loop PerspectiveView.ts:1072": 3.915,
+     "renderFrame PerspectiveView.ts:5175": 3.892,
+     "buildLine chunk-EYWEPDXL.js:129": 3.689,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 3.275,
+     "render highFrame.ts:322": 2.706,
+     "renderScene chunk-S3X4HIOH.js:42795": 2.575,
+     "renderObjects chunk-S3X4HIOH.js:42875": 2.543,
+     "renderObject chunk-S3X4HIOH.js:42889": 2.533,
+     "_callContextMethod chunk-PZWGTZ45.js:1051": 2.48,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 2.463,
+     "penPoint EchoRenderer.ts:2507": 2.4,
+     "executeInstructions chunk-MKGKKEVZ.js:583": 2.335,
+     "lineTo chunk-PZWGTZ45.js:1300": 2.332,
+     "execute chunk-PZWGTZ45.js:814": 2.298,
+     "execute chunk-EAG26QOL.js:77": 2.293,
+     "setProgram chunk-S3X4HIOH.js:43024": 1.99
+    }
+   },
+   "survey": {
+    "frames": 404,
+    "frameMs": 10.07,
+    "connMs": 4.49,
+    "overlayMs": 2.32,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 4.518,
+     "update chunk-2DHY53VL.js:2811": 4.497,
+     "loop PerspectiveView.ts:1072": 4.416,
+     "renderFrame PerspectiveView.ts:5175": 4.392,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 3.798,
+     "render highFrame.ts:322": 3.2,
+     "renderScene chunk-S3X4HIOH.js:42795": 3.004,
+     "renderObjects chunk-S3X4HIOH.js:42875": 2.983,
+     "renderObject chunk-S3X4HIOH.js:42889": 2.968,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 2.873,
+     "setProgram chunk-S3X4HIOH.js:43024": 2.362,
+     "draw EchoRenderer.ts:6685": 2.307,
+     "render pixi__js.js:6875": 2.171,
+     "render chunk-MKGKKEVZ.js:242": 2.169,
+     "emit chunk-MKGKKEVZ.js:109": 2.163,
+     "render chunk-MKGKKEVZ.js:814": 2.129,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.544,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.522,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.474,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.473,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.399,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.365,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.29,
+     "drawContacts EchoRenderer.ts:7624": 1.108,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.028,
+     "traceCircle EchoRenderer.ts:2392": 0.861,
+     "emit EchoRenderer.ts:2400": 0.826,
+     "penTo EchoRenderer.ts:2465": 0.765,
+     "projectPoint PerspectiveView.ts:1908": 0.729,
+     "project EchoRenderer.ts:2346": 0.721,
+     "upload chunk-S3X4HIOH.js:35949": 0.68,
+     "render searchlightCast.ts:119": 0.674,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.64,
+     "executeInstructions chunk-MKGKKEVZ.js:583": 0.577,
+     "seabedDepthAt PerspectiveView.ts:4225": 0.518,
+     "groundYAt PerspectiveView.ts:4272": 0.517,
+     "seabedDepthAtM perspectiveTerrain.ts:34": 0.496,
+     "execute chunk-PZWGTZ45.js:814": 0.494,
+     "execute chunk-EAG26QOL.js:77": 0.486,
+     "drawHazards EchoRenderer.ts:7215": 0.477
+    }
+   },
+   "home, as built": {"frameMs": 9.79, "connMs": 4.17, "gpuMs": 5.73, "jellyLights": 0, "lanterns": null},
+   "river, as built": {"frameMs": 9.86, "connMs": 2.51, "gpuMs": 3.61, "jellyLights": 0, "lanterns": null},
+   "home, beads on the screen alone": {"frameMs": 10.16, "connMs": 4.38, "gpuMs": 5.68, "jellyLights": 0, "lanterns": null},
+   "river, beads on the screen alone": {"frameMs": 9.62, "connMs": 2.24, "gpuMs": 3.67, "jellyLights": 0, "lanterns": null},
+   "home, no lanterns": {"frameMs": 10.85, "connMs": 4.74, "gpuMs": 6.1, "jellyLights": 0, "lanterns": null},
+   "home, no animals": {"frameMs": 10.24, "connMs": 4.44, "gpuMs": 6.03, "jellyLights": 0, "lanterns": null}
+  },
+  "built": {
+   "home": {
+    "frames": 254,
+    "frameMs": 15.94,
+    "connMs": 11.48,
+    "overlayMs": 1.96,
+    "whole": {
+     "loop PerspectiveView.ts:1097": 11.418,
+     "renderFrame PerspectiveView.ts:5457": 11.391,
+     "tick environmentLayer.ts:929": 5.767,
+     "tickFixture environmentLayer.ts:683": 5.752,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 4.919,
+     "writeJellyLights jellyLight.ts:240": 4.345,
+     "render highFrame.ts:345": 4.234,
+     "_tick chunk-2DHY53VL.js:2513": 3.713,
+     "update chunk-2DHY53VL.js:2811": 3.703,
+     "renderScene chunk-S3X4HIOH.js:42795": 3.531,
+     "renderObject chunk-S3X4HIOH.js:42889": 3.498,
+     "renderObjects chunk-S3X4HIOH.js:42875": 3.498,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.399,
+     "setProgram chunk-S3X4HIOH.js:43024": 2.839,
+     "draw EchoRenderer.ts:6687": 1.909,
+     "render chunk-MKGKKEVZ.js:242": 1.792,
+     "render pixi__js.js:6875": 1.792,
+     "emit chunk-MKGKKEVZ.js:109": 1.787,
+     "render chunk-MKGKKEVZ.js:814": 1.741,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.269,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.266,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.254,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.218,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.216,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.159,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.112,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.005,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.921,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.896,
+     "render searchlightCast.ts:119": 0.796,
+     "drawContacts EchoRenderer.ts:7626": 0.786,
+     "upload chunk-S3X4HIOH.js:35949": 0.783,
+     "update chunk-S3X4HIOH.js:35030": 0.771,
+     "traceCircle EchoRenderer.ts:2394": 0.75,
+     "update chunk-S3X4HIOH.js:32407": 0.722,
+     "write lifeGlow.ts:147": 0.689,
+     "bufferSubData :0": 0.672,
+     "copyStaged lifeGlow.ts:88": 0.645,
+     "updateBuffer chunk-S3X4HIOH.js:32358": 0.64,
+     "update chunk-S3X4HIOH.js:34774": 0.614
+    }
+   },
+   "bed": {
+    "frames": 276,
+    "frameMs": 14.86,
+    "connMs": 10.78,
+    "overlayMs": 1.79,
+    "whole": {
+     "loop PerspectiveView.ts:1097": 10.605,
+     "renderFrame PerspectiveView.ts:5457": 10.58,
+     "tick environmentLayer.ts:929": 6.372,
+     "tickFixture environmentLayer.ts:683": 6.358,
+     "writeJellyLights jellyLight.ts:240": 4.416,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 3.52,
+     "_tick chunk-2DHY53VL.js:2513": 3.284,
+     "update chunk-2DHY53VL.js:2811": 3.255,
+     "render highFrame.ts:345": 3.011,
+     "renderScene chunk-S3X4HIOH.js:42795": 2.194,
+     "renderObject chunk-S3X4HIOH.js:42889": 2.171,
+     "renderObjects chunk-S3X4HIOH.js:42875": 2.171,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 2.077,
+     "draw EchoRenderer.ts:6687": 1.755,
+     "setProgram chunk-S3X4HIOH.js:43024": 1.673,
+     "render chunk-MKGKKEVZ.js:242": 1.487,
+     "render pixi__js.js:6875": 1.487,
+     "emit chunk-MKGKKEVZ.js:109": 1.481,
+     "render chunk-MKGKKEVZ.js:814": 1.454,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.042,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.03,
+     "collectRenderables chunk-2DHY53VL.js:419": 0.993,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 0.993,
+     "addRenderable chunk-PZWGTZ45.js:793": 0.951,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.949,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 0.916,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 0.857,
+     "write lifeGlow.ts:147": 0.817,
+     "update chunk-S3X4HIOH.js:35030": 0.774,
+     "copyStaged lifeGlow.ts:88": 0.773,
+     "getProgram chunk-S3X4HIOH.js:42913": 0.765,
+     "render searchlightCast.ts:119": 0.728,
+     "update chunk-S3X4HIOH.js:32407": 0.724,
+     "traceCircle EchoRenderer.ts:2394": 0.696,
+     "updateBuffer chunk-S3X4HIOH.js:32358": 0.682,
+     "emit EchoRenderer.ts:2402": 0.673,
+     "bufferSubData :0": 0.671,
+     "drawContacts EchoRenderer.ts:7626": 0.641,
+     "update chunk-S3X4HIOH.js:34774": 0.59,
+     "penTo EchoRenderer.ts:2467": 0.524
+    }
+   },
+   "field": {
+    "frames": 132,
+    "frameMs": 32.87,
+    "connMs": 11.16,
+    "overlayMs": 10.99,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 17.598,
+     "update chunk-2DHY53VL.js:2811": 17.568,
+     "loop PerspectiveView.ts:1097": 10.733,
+     "renderFrame PerspectiveView.ts:5457": 10.694,
+     "draw EchoRenderer.ts:6687": 10.155,
+     "traceCircle EchoRenderer.ts:2394": 9.113,
+     "emit EchoRenderer.ts:2402": 9.095,
+     "penTo EchoRenderer.ts:2467": 8.719,
+     "render pixi__js.js:6875": 7.409,
+     "render chunk-MKGKKEVZ.js:242": 7.405,
+     "emit chunk-MKGKKEVZ.js:109": 7.4,
+     "render chunk-MKGKKEVZ.js:814": 7.361,
+     "drawContacts EchoRenderer.ts:7626": 6.405,
+     "tick environmentLayer.ts:929": 6.296,
+     "tickFixture environmentLayer.ts:683": 6.275,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 5.738,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 5.733,
+     "collectRenderables chunk-2DHY53VL.js:419": 5.665,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 5.665,
+     "addRenderable chunk-PZWGTZ45.js:793": 5.582,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 5.554,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 5.259,
+     "writeJellyLights jellyLight.ts:240": 4.172,
+     "inkHidden PerspectiveView.ts:2062": 3.975,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 3.745,
+     "hides inkOcclusion.ts:251": 3.736,
+     "drawHazards EchoRenderer.ts:7217": 3.317,
+     "render highFrame.ts:345": 3.107,
+     "projectHeight PerspectiveView.ts:1982": 2.941,
+     "drawNodes EchoRenderer.ts:6903": 2.597,
+     "projectWorld PerspectiveView.ts:1994": 2.534,
+     "renderScene chunk-S3X4HIOH.js:42795": 2.392,
+     "buildLine chunk-EYWEPDXL.js:129": 2.389,
+     "renderObjects chunk-S3X4HIOH.js:42875": 2.378,
+     "renderObject chunk-S3X4HIOH.js:42889": 2.365,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 2.273,
+     "setProgram chunk-S3X4HIOH.js:43024": 1.768,
+     "drawStaticHazardSites EchoRenderer.ts:7188": 1.656,
+     "execute chunk-PZWGTZ45.js:814": 1.558,
+     "execute chunk-EAG26QOL.js:77": 1.553
+    }
+   },
+   "wreck": {
+    "frames": 103,
+    "frameMs": 41.79,
+    "connMs": 12.72,
+    "overlayMs": 14.74,
+    "whole": {
+     "_tick chunk-2DHY53VL.js:2513": 23.491,
+     "update chunk-2DHY53VL.js:2811": 23.46,
+     "draw EchoRenderer.ts:6687": 13.133,
+     "loop PerspectiveView.ts:1097": 12.167,
+     "renderFrame PerspectiveView.ts:5457": 12.162,
+     "penTo EchoRenderer.ts:2467": 11.297,
+     "traceCircle EchoRenderer.ts:2394": 10.477,
+     "emit EchoRenderer.ts:2402": 10.454,
+     "emit chunk-MKGKKEVZ.js:109": 10.303,
+     "render chunk-MKGKKEVZ.js:242": 10.303,
+     "render pixi__js.js:6875": 10.303,
+     "render chunk-MKGKKEVZ.js:814": 10.253,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 7.938,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 7.932,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 7.921,
+     "collectRenderables chunk-2DHY53VL.js:419": 7.916,
+     "addRenderable chunk-PZWGTZ45.js:793": 7.821,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 7.742,
+     "drawContacts EchoRenderer.ts:7626": 7.672,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 7.203,
+     "tick environmentLayer.ts:929": 6.742,
+     "tickFixture environmentLayer.ts:683": 6.724,
+     "drawHazards EchoRenderer.ts:7217": 5.432,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 4.709,
+     "writeJellyLights jellyLight.ts:240": 4.469,
+     "inkHidden PerspectiveView.ts:2062": 4.381,
+     "projectHeight PerspectiveView.ts:1982": 4.135,
+     "drawNodes EchoRenderer.ts:6903": 4.118,
+     "render highFrame.ts:345": 4.104,
+     "hides inkOcclusion.ts:251": 4.07,
+     "projectWorld PerspectiveView.ts:1994": 3.703,
+     "buildLine chunk-EYWEPDXL.js:129": 3.322,
+     "renderScene chunk-S3X4HIOH.js:42795": 3.313,
+     "renderObjects chunk-S3X4HIOH.js:42875": 3.292,
+     "renderObject chunk-S3X4HIOH.js:42889": 3.27,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.153,
+     "setProgram chunk-S3X4HIOH.js:43024": 2.63,
+     "execute chunk-PZWGTZ45.js:814": 2.217,
+     "execute chunk-EAG26QOL.js:77": 2.211,
+     "penPoint EchoRenderer.ts:2509": 1.991
+    }
+   },
+   "survey": {
+    "frames": 258,
+    "frameMs": 15.79,
+    "connMs": 10.92,
+    "overlayMs": 2.25,
+    "whole": {
+     "loop PerspectiveView.ts:1097": 10.783,
+     "renderFrame PerspectiveView.ts:5457": 10.772,
+     "tick environmentLayer.ts:929": 5.509,
+     "tickFixture environmentLayer.ts:683": 5.495,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 4.607,
+     "writeJellyLights jellyLight.ts:240": 4.343,
+     "_tick chunk-2DHY53VL.js:2513": 4.106,
+     "update chunk-2DHY53VL.js:2811": 4.085,
+     "render highFrame.ts:345": 3.956,
+     "renderScene chunk-S3X4HIOH.js:42795": 3.322,
+     "renderObjects chunk-S3X4HIOH.js:42875": 3.288,
+     "renderObject chunk-S3X4HIOH.js:42889": 3.271,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.193,
+     "setProgram chunk-S3X4HIOH.js:43024": 2.649,
+     "draw EchoRenderer.ts:6687": 2.164,
+     "render chunk-MKGKKEVZ.js:242": 1.91,
+     "render pixi__js.js:6875": 1.91,
+     "emit chunk-MKGKKEVZ.js:109": 1.905,
+     "render chunk-MKGKKEVZ.js:814": 1.872,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.359,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.349,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.312,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.303,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.273,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.241,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.206,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.126,
+     "drawContacts EchoRenderer.ts:7626": 1.01,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.892,
+     "traceCircle EchoRenderer.ts:2394": 0.829,
+     "emit EchoRenderer.ts:2402": 0.802,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.786,
+     "upload chunk-S3X4HIOH.js:35949": 0.778,
+     "render searchlightCast.ts:119": 0.759,
+     "write lifeGlow.ts:147": 0.728,
+     "penTo EchoRenderer.ts:2467": 0.696,
+     "update chunk-S3X4HIOH.js:35030": 0.69,
+     "copyStaged lifeGlow.ts:88": 0.682,
+     "projectPoint PerspectiveView.ts:1963": 0.673,
+     "project EchoRenderer.ts:2348": 0.648
+    }
+   },
+   "home, as built": {"frameMs": 14.98, "connMs": 10.45, "gpuMs": 5.47, "jellyLights": 95328, "lanterns": null},
+   "river, as built": {"frameMs": 15.13, "connMs": 10.7, "gpuMs": 4.41, "jellyLights": 95328, "lanterns": null},
+   "home, beads on the screen alone": {"frameMs": 13, "connMs": 8.48, "gpuMs": 7.5, "jellyLights": 45016, "lanterns": {"hung": 136, "passed": 152}},
+   "river, beads on the screen alone": {"frameMs": 11.2, "connMs": 6.81, "gpuMs": 7.16, "jellyLights": 16550, "lanterns": {"hung": 50, "passed": 238}},
+   "home, no lanterns": {"frameMs": 10.46, "connMs": 5.46, "gpuMs": 7.05, "jellyLights": 0, "lanterns": {"hung": 0, "passed": 0}},
+   "home, no animals": {"frameMs": 11.47, "connMs": 6.05, "gpuMs": 8.21, "jellyLights": 0, "lanterns": {"hung": 0, "passed": 0}}
+  }
+ },
+ "afterTheMove": {
+  "commit": "4a9b41b07",
+  "runs": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 159, "triangles": 1017016, "queuedGpuMs": 3.22, "worstQueuedGpuMs": 6.84, "gpuMs": 7.74, "frameMs": 8.28, "connMs": 4.44, "overlayMs": 1.66},
+    {"camera": "close", "drawn": "high", "calls": 145, "triangles": 1065024, "queuedGpuMs": 3.68, "worstQueuedGpuMs": 4.63, "gpuMs": 7.95, "frameMs": 8.51, "connMs": 5.01, "overlayMs": 1.55},
+    {"camera": "low", "drawn": "high", "calls": 152, "triangles": 1050896, "queuedGpuMs": 3.3, "worstQueuedGpuMs": 4.37, "gpuMs": 7.81, "frameMs": 8.37, "connMs": 4.87, "overlayMs": 1.5},
+    {"camera": "survey", "drawn": "high", "calls": 169, "triangles": 1025682, "queuedGpuMs": 3.14, "worstQueuedGpuMs": 4.07, "gpuMs": 7.88, "frameMs": 8.41, "connMs": 4.55, "overlayMs": 1.66}
+   ]
+  },
+  "paced": {
+   "ventfront": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 242, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.8, "over25": 0},
+    {"camera": "low", "frames": 242, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17.1, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "life-field", "frames": 148, "meanMs": 33.9, "medianMs": 33.3, "p95Ms": 50, "worstMs": 66.7, "over25": 138},
+    {"camera": "wreck", "frames": 133, "meanMs": 37.47, "medianMs": 33.3, "p95Ms": 50.1, "worstMs": 66.7, "over25": 133}
+   ],
+   "labyrinth": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "low", "frames": 240, "meanMs": 16.81, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 2},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17.1, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "life-field", "frames": 202, "meanMs": 24.75, "medianMs": 16.8, "p95Ms": 33.4, "worstMs": 50, "over25": 95},
+    {"camera": "wreck", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0}
+   ],
+   "rift": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "low", "frames": 241, "meanMs": 16.74, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 1},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "bed", "frames": 298, "meanMs": 16.84, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 3},
+    {"camera": "life-field", "frames": 299, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "wreck", "frames": 298, "meanMs": 16.72, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 33.4, "over25": 1}
+   ]
+  },
+  "profile": {
+   "home": {
+    "frames": 335,
+    "frameMs": 12.24,
+    "connMs": 7.13,
+    "overlayMs": 2.17,
+    "whole": {
+     "loop PerspectiveView.ts:1097": 7.001,
+     "renderFrame PerspectiveView.ts:5459": 6.986,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 5.386,
+     "render highFrame.ts:357": 4.448,
+     "_tick chunk-2DHY53VL.js:2513": 4.198,
+     "renderScene chunk-S3X4HIOH.js:42795": 4.186,
+     "update chunk-2DHY53VL.js:2811": 4.168,
+     "renderObject chunk-S3X4HIOH.js:42889": 4.157,
+     "renderObjects chunk-S3X4HIOH.js:42875": 4.157,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.967,
+     "setProgram chunk-S3X4HIOH.js:43024": 3.233,
+     "render chunk-MKGKKEVZ.js:242": 2.091,
+     "render pixi__js.js:6875": 2.091,
+     "emit chunk-MKGKKEVZ.js:109": 2.088,
+     "draw EchoRenderer.ts:6687": 2.067,
+     "render chunk-MKGKKEVZ.js:814": 2.051,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.51,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.505,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.478,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.435,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.433,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.354,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.296,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.19,
+     "render searchlightCast.ts:119": 1.101,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.973,
+     "upload chunk-S3X4HIOH.js:35949": 0.95,
+     "drawContacts EchoRenderer.ts:7626": 0.884,
+     "traceCircle EchoRenderer.ts:2394": 0.802,
+     "tick environmentLayer.ts:909": 0.777,
+     "tickFixture environmentLayer.ts:685": 0.766,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.653,
+     "penTo EchoRenderer.ts:2467": 0.643,
+     "drawHazards EchoRenderer.ts:7217": 0.485,
+     "seabedDepthAtM perspectiveTerrain.ts:34": 0.483,
+     "execute chunk-PZWGTZ45.js:814": 0.444,
+     "execute chunk-EAG26QOL.js:77": 0.435,
+     "updateMatrixWorld chunk-S3X4HIOH.js:7333": 0.417,
+     "update chunk-S3X4HIOH.js:35030": 0.4,
+     "buildLine chunk-EYWEPDXL.js:129": 0.392
+    }
+   },
+   "home, as built": {"frameMs": 11.07, "connMs": 6.19, "gpuMs": 8.33, "jellyLights": 95328, "lanterns": null},
+   "river, as built": {"frameMs": 10.86, "connMs": 6.23, "gpuMs": 6.55, "jellyLights": 95328, "lanterns": null},
+   "home, beads on the screen alone": {"frameMs": 11.12, "connMs": 6.26, "gpuMs": 7.98, "jellyLights": 95328, "lanterns": {"hung": 136, "passed": 152}},
+   "river, beads on the screen alone": {"frameMs": 10.97, "connMs": 5.96, "gpuMs": 6.79, "jellyLights": 95328, "lanterns": {"hung": 50, "passed": 238}},
+   "home, no lanterns": {"frameMs": 11.15, "connMs": 6.03, "gpuMs": 7.85, "jellyLights": 95328, "lanterns": {"hung": 0, "passed": 0}},
+   "home, no animals": {"frameMs": 10.87, "connMs": 5.8, "gpuMs": 7.69, "jellyLights": 95328, "lanterns": {"hung": 0, "passed": 0}}
+  }
+ }
+}
