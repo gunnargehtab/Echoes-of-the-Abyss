@@ -820,9 +820,10 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.ok(highestM > 1700, `it was up at ${highestM.toFixed(0)} m, over 1 km from its point`);
   });
 
-  it('nor on one searched from inside the rock a fleet shoved it into (#2389)', () => {
-    // Beside the central pocket, 59 m under the ground it is over. The ground lifts
-    // it out, past the depth it last searched at, with no climb of its own to end.
+  it('nor on one searched under the ground it is over, however it came to be there', () => {
+    // Beside the central pocket and 59 m down in the rock, where a fleet used to
+    // shove a hull (#2389). The ground lifts it out, past the depth it last
+    // searched at, with no climb of its own to end.
     const from: [number, number, number] = [4504, 4147, 1859];
     const { highestM, gapM } = sent(UnitKind.AbyssalSubmersible, from, [7105, 6950], 1000);
     assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short of home`);

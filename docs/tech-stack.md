@@ -465,7 +465,12 @@ itself, and each is a place this could have gone quietly wrong:
   still cannot be walked into from outside — nor, since #431, shoved into: hull separation
   lands its corrections through the same step check as movement, because a route parks a
   refused hull at the corner nearest its order, and a crowd pushing it across that corner
-  used to put it inside ground the inside-ground clause then let it drive on through.
+  used to put it inside ground the inside-ground clause then let it drive on through. And a
+  step is tested where it will be stored
+  ([#2389](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2389)): a position is
+  an f32, and one admitted a hair short of a cell's edge was rounded onto it, which is the
+  next cell's rock. A hull pressed along a cliff by its own fleet slipped in so, and sailed
+  through until the ground had lifted it out.
 
 ---
 

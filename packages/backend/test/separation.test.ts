@@ -20,7 +20,7 @@ import {
   structureStatsFor,
   unitRadiusM,
 } from '@echoes/shared';
-import { KELP_LABYRINTH } from '../src/sim/maps/index.ts';
+import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -678,6 +678,44 @@ describe('separation', () => {
       assert.ok(left < 10, `the hull went through and arrived, ${left.toFixed(1)}m short`);
     });
   });
+
+  for (const [mapId, from, to] of [
+    ['abyssal-rift-corridor', [6025, 3625], [6875, 3475]],
+    ['ventfront-divide', [5725, 2625], [6225, 2275]],
+  ] as const) {
+    it(`never shoves a hull into the rock beside its fleet: ${mapId} (#2389)`, () => {
+      // Eight hulls over deep ground, sent by one ordinary click along a cliff.
+      // The ones behind press the ones in front along its edge.
+      const match = new Match(mapById(mapId), { fauna: false, seed: 9 });
+      match.addPlayer(0, Faction.Directorate);
+      const { terrain } = match.world;
+      const fleet = [...Array(8).keys()].map((i) => {
+        const x = from[0] + (i % 4) * 60 - 90;
+        const y = from[1] + (i >> 2) * 60 - 30;
+        const depth = terrain.floorAt(x, y) - 30;
+        const hull = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+        return spawnUnit(match.world, { ...hull, x, y, depth });
+      });
+      match.orderMoves(0, fleet, to[0], to[1], false, terrain.floorAt(to[0], to[1]));
+      const inRock = new Set<number>();
+      let worstM = 0;
+      for (let t = 0; t < 20; t += 1 / SIM.TICK_HZ) {
+        match.update(STEP_MS);
+        for (const eid of fleet) {
+          const floorM = terrain.floorAt(Position.x[eid]!, Position.y[eid]!);
+          const underM = Position.depth[eid]! - floorM;
+          if (underM <= 0) continue;
+          inRock.add(eid);
+          worstM = Math.max(worstM, underM);
+        }
+      }
+      assert.equal(
+        inRock.size,
+        0,
+        `${inRock.size} of 8 in the rock, up to ${worstM.toFixed(0)} m under its top`
+      );
+    });
+  }
 
   it('does not change what movement was already for', () => {
     // Separation is a correction, not a replacement: a lone unit must still

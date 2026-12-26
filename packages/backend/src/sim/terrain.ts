@@ -497,8 +497,12 @@ export class Terrain {
     depthM: number,
     out: { x: number; y: number }
   ): void {
-    const x = this.clampXM(toX);
-    const y = this.clampYM(toY);
+    // Rounded as `Position` stores them, an f32, before anything is tested. A step
+    // ending a hair short of a cell's edge was admitted and then stored on the
+    // edge, which is the next cell's: in rock, where a hull may step anywhere, so
+    // it sailed through until the ground had lifted it out (#2389).
+    const x = Math.fround(this.clampXM(toX));
+    const y = Math.fround(this.clampYM(toY));
     // Written into a caller-owned scratch rather than returned: this runs once
     // per moving hull per 60 Hz tick, and a fresh object each time is garbage
     // the tick budget should not be generating.
