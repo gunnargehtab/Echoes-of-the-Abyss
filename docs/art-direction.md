@@ -4312,9 +4312,10 @@ forms were written. **A grove**, as a bed has, says a hull is gripped there, and
 **One row** down the whole strip leaves most of a tended terrace bare. **A lit trail on
 the ground** between the plants needs a token of its own first. **Lines lit one plant in
 three**, as a grove is, set the lights as far apart down a line as between two, and read
-as a lattice of lamps. **Lines lit all along** is taken, in development until the owner
-names it ([issue-2381](screenshots/issue-2381/README.md)). The owner had the crater's wild
-forest broken out of its rows
+as a lattice of lamps. **Lines lit all along** is taken: the owner named it on 26 December
+2026, beside one row, one light in three and the garden as it was
+([issue-2381](screenshots/issue-2381/README.md)). Its acceptance waits for the named GPU's
+frames. The owner had the crater's wild forest broken out of its rows
 ([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows
 say that somebody planted them; here somebody did.
 

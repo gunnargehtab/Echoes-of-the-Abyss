@@ -86,7 +86,8 @@ The domain of the Abyssal Directorate.
 
 - Pitch-black voids
 - Jagged rock walls
-- Occasional red biolights from abyssal creatures
+- No light but an animal's: comb jellies' lime points down the drop, and pinpricks on the fish
+  at its floor. None is red, which is the Directorate's and a threat's (the owner's call, #2367)
 - Thick volumetric fog
 
 **Materials:** Abyssal chitin, hardened stone, blackened steel

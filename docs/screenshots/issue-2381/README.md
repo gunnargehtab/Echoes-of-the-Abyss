@@ -14,7 +14,7 @@ software rasteriser at High unless it says Low. None is offered for acceptance: 
 ## The target
 
 Nobody had drawn a garden, so these are the four forms tried, from one camera: x 1,875, z 2,125, 1,100 m out, pitch 28, yaw
-0. They are on *Look Calls* for the owner to name one. The build is held to the fourth until then.
+0. The owner named the fourth on 26 December 2026, and the build is held to it.
 
 ![Four forms of the Furrow at High: two plants as the scatter had it; one row; rows with one plant in three lit, a lattice of lamps; rows with every plant lit, as built](options.jpg)
 

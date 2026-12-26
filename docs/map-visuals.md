@@ -448,8 +448,8 @@ there is a body's. Three readings were written. **The fish alone**: their lights
 250 m and gone at 2 km. **The comb jellies' column carried on down to 2,690 m**, just over the
 line nothing lives under, is taken: one reads across a kilometre, and five of six low frames in
 the Abyssal Rift Corridor's trench hold some, where two did while the column ended at 1,750 m.
-**The "occasional red biolights"** environments.md also names would be a new light, and red is a
-threat's ink and the Directorate's, so that one is the owner's to call.
+**Red lights**, which environments.md named too, would be a new light, and red is a threat's ink
+and the Directorate's: the owner declined them on 26 December 2026.
 
 Low draws none, and a mission's map holds none. `packages/frontend/test/mapLife.test.ts` holds
 the rules over the three maps.
