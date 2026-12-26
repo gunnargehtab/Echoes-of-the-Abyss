@@ -7,8 +7,8 @@ ring. The prologue's masonry and its arch are drawn for Low alone, and
 [world-map.md](../../world-map.md) §7.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ![The Ninefold Workings from its opening camera: before, flat ground at Low; after, vents and lamps light it](workings.jpg)
 

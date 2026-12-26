@@ -4,8 +4,8 @@ Three small faults in how the public animals draw and seed ([#2372](https://gith
 [map-visuals.md](../../map-visuals.md) §8 and [bestiary.md](../../bestiary.md) §4.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ## A shoal against the snow
 

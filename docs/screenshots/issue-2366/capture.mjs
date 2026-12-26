@@ -10,9 +10,19 @@
 // takes Low, and '{"palette":"deuteranopia"}' a palette. A frame shows the world
 // alone unless its camera has `hud`. readings.json holds each camera's counts and,
 // on a GPU with UNPACED=1, its time as gate 6 reads it: `gpuMs`, then `queuedMs`
-// behind the load tools/render-stack/capture.mjs uses.
+// behind a load sized to the view, beside the page's own `frameMs` and `connMs`.
+// TIMED=0 takes the frames alone.
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+
+/**
+ * The queued reading's load has to outlast the frame's unqueued bracket, and the named GPU draws
+ * 12000 steps in about 3.6 ms where some of these frames take 10. So each camera's is twice its own
+ * reading, and never under the 12000 tools/render-stack/capture.mjs draws.
+ */
+const LEAST_STEPS = 12000;
+const loadFor = (gpuMs) => Math.max(LEAST_STEPS, Math.ceil((2 * gpuMs * LEAST_STEPS) / 3.6));
+const TIMED = process.env.TIMED !== '0';
 
 const HOME = { name: 'home', hud: true };
 const SETS = {
@@ -115,31 +125,41 @@ export default async ({ page, shot }) => {
   });
   await page.waitForTimeout(4000);
   const life = await page.evaluate(publicLife);
-  const timed = await page.evaluate(() => window.__perspectiveProbe().gpuTimer === 'timing');
+  const onGpu = await page.evaluate(() => window.__perspectiveProbe().gpuTimer === 'timing');
+  const timed = onGpu && TIMED;
 
-  const aim = async (cam) => {
-    const at = cam.at === undefined ? cam : { ...cam, ...life?.[cam.at]?.[0] };
-    if (at.x === undefined && cam.name !== 'home') return false;
-    if (cam.name !== 'home') {
-      await page.evaluate(
-        (c) =>
-          window.__perspectiveCamera(c.x, c.z, c.d, {
-            yawDeg: c.yaw ?? 0,
-            pitchDeg: c.pitch,
-            focusDepthM: c.focus ?? null,
-          }),
-        at
-      );
-    }
+  // The match opens at home, and the queued readings come back to it.
+  const opening = await page.evaluate(() => {
+    const { focus, distance, yawDeg, pitchDeg } = window.__perspectiveProbe();
+    return { x: focus.xM, z: focus.zM, focus: focus.depthM, d: distance, yaw: yawDeg, pitch: pitchDeg };
+  });
+
+  const aim = async (cam, frames = 240) => {
+    const place = cam.name === 'home' ? opening : life?.[cam.at]?.[0];
+    const at = { ...cam, ...place };
+    if (at.x === undefined) return false;
+    await page.evaluate(
+      (c) =>
+        window.__perspectiveCamera(c.x, c.z, c.d, {
+          yawDeg: c.yaw ?? 0,
+          pitchDeg: c.pitch,
+          focusDepthM: c.focus ?? null,
+        }),
+      at
+    );
+    // The view's first frames land before the window opens, as in the render-stack's capture.
+    if (timed) await page.waitForTimeout(400);
     await page.evaluate((name) => window.__perspectiveStation(name), cam.name);
     await page.waitForFunction(
       (n) => {
         const p = window.__perspectiveProbe();
-        return p.stationFrames >= n && (n < 240 || p.gpuFrames >= n);
+        return p.stationFrames >= n && (n < 60 || p.gpuFrames >= n);
       },
-      timed ? 240 : 4,
+      timed ? frames : 4,
       { timeout: 180000 }
     );
+    // A GPU draws those frames before a new view's light has settled.
+    if (onGpu && !timed) await page.waitForTimeout(700);
     return true;
   };
   const hud = (on) =>
@@ -158,7 +178,7 @@ export default async ({ page, shot }) => {
   let dir;
   for (const cam of cams) {
     await hud(cam.hud === true);
-    if (!(await aim(cam))) {
+    if (!(await aim(cam, 90))) {
       console.log(`skipped ${cam.name}: this match seeded none`);
       continue;
     }
@@ -172,16 +192,28 @@ export default async ({ page, shot }) => {
       props: p.props,
       propTris: p.propTris,
       worldLights: p.graphicsQuality?.worldLights,
-      ...(timed ? { gpuMs: p.avgGpuMs, worstGpuMs: p.worstGpuMs } : {}),
+      ...(timed
+        ? { gpuMs: p.avgGpuMs, worstGpuMs: p.worstGpuMs, frameMs: p.avgFrameMs, connMs: p.avgConnMs }
+        : {}),
     });
   }
   // The queued readings after every unqueued one: the load leaves a backlog.
   const queueable = await page.evaluate(() => typeof window.__perspectiveGpuQueue === 'function');
   if (timed && queueable) {
-    await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), 12000);
     for (const reading of readings) {
+      await page.evaluate((steps) => window.__perspectiveGpuQueue(steps), loadFor(reading.gpuMs));
       await aim(cams.find(({ name }) => name === reading.name));
-      reading.queuedMs = await page.evaluate(() => window.__perspectiveProbe().avgGpuMs);
+      const q = await page.evaluate(() => window.__perspectiveProbe());
+      Object.assign(reading, {
+        queuedMs: q.avgGpuMs,
+        worstQueuedMs: q.worstGpuMs,
+        loadMs: q.gpuQueue.avgMs,
+      });
+      if (!(reading.loadMs > reading.gpuMs)) {
+        throw new Error(
+          `${reading.name}: the load (${reading.loadMs} ms) ran out before the frame (${reading.gpuMs} ms)`
+        );
+      }
     }
     await page.evaluate(() => window.__perspectiveGpuQueue(0));
   }

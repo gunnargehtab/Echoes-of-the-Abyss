@@ -579,6 +579,11 @@ reservation, which is Low's: what High alone stands is bounded by the frame's 8 
 skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
 alone and are drawn only as far as each reads.
 
+On 26 December 2026 no view of nine shipped maps passed 5.53 ms of that 8 on the named GPU, at up
+to 1,083,439 triangles a frame ([issue-2366](screenshots/issue-2366/gpu/README.md)). The animals'
+price was the processor's: it placed every lantern's points again each frame, 5 ms of it on the
+three skirmish maps, and the four cameras lost the display's interval in 44 of 2,910 frames.
+
 The free-water slice's crater fixture is the one carve-out from this reservation and from
 the frame's 400,000, by the owner's decision on #1712 (2 November 2026): a development
 slice for map design patterns, it spends up to 720,000 triangles a frame and 600,000 on

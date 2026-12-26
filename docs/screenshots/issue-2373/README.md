@@ -5,8 +5,8 @@ Props rolled each cell alone, so no spot on a map was a place, and a passage's r
 its biome's rock. The rules are in [art-direction.md](../../art-direction.md), "Environmental Shapes" and "Passages".
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ![Over a covered passage: before, flat slabs; after, slabs jointed as the coral stone under them](roof.jpg)
 

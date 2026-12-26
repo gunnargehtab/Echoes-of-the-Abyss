@@ -5,8 +5,8 @@ names had no model ([#2371](https://github.com/gunnargehtab/Echoes-of-the-Abyss/
 Knights' crystal shrine. Each has a script, a GLB and a rule for where it stands, "Where they stand" in the same doc.
 
 Every pair is `main` at `5eba71fef` on the left and this branch at `b8ca787b7` on the right, from one camera, on a
-software rasteriser at High unless it says Low. None is offered for acceptance: the named GPU's frames are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser at High unless it says Low. None is offered for acceptance: that is judged on
+[the named GPU's frames](../issue-2366/gpu/README.md).
 
 ![A dead mining rig and two lengths of its pipe beside a vent chimney](rig.jpg)
 
