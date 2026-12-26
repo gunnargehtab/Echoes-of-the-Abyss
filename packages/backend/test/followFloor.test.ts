@@ -15,8 +15,21 @@ import { DEPTH, Faction, FOLLOW_FLOOR, SIM, UnitKind } from '@echoes/shared';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnResourceNode, spawnUnit } from '../src/sim/world.ts';
-import { DepthOrder, MoveOrder, Position, Pressure, SilentRunning } from '../src/sim/components.ts';
-import { VENTFRONT_DIVIDE, type MapDefinition } from '../src/sim/maps/index.ts';
+import {
+  DepthOrder,
+  Health,
+  MoveOrder,
+  Position,
+  Pressure,
+  SilentRunning,
+} from '../src/sim/components.ts';
+import {
+  VENTFRONT_DIVIDE,
+  mapById,
+  terrainFor,
+  type MapDefinition,
+} from '../src/sim/maps/index.ts';
+import { Rng } from '../src/sim/rng.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const MAP_M = 8000;
@@ -377,4 +390,95 @@ describe('floor-following', () => {
     m.orderHold(0, eid, true);
     assert.equal(DepthOrder.follow[eid], 1, 'and so does hold position');
   });
+});
+
+describe('a climb is kept, and so is the way it opens (#2391)', () => {
+  /** One hull on the floor of a shipped map, alone, sent by an ordinary click. */
+  function sent(
+    mapId: string,
+    kind: UnitKind,
+    from: readonly [number, number],
+    to: readonly [number, number]
+  ) {
+    const m = new Match(mapById(mapId), { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const { terrain } = m.world;
+    const eid = spawnUnit(m.world, {
+      kind,
+      slot: 0,
+      faction: Faction.Directorate,
+      x: from[0],
+      y: from[1],
+      depth: terrain.floorAt(...from) - FOLLOW_FLOOR.CLEARANCE_M,
+    });
+    // The trip is the subject, not what the deep does to a hull rated short of it.
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMove(0, eid, ...to, false, terrain.floorAt(...to));
+    // A dive is over 20 m: beside a wall a follower rises and settles a few (#2385).
+    let dives = 0;
+    let fromM = Position.depth[eid]!;
+    let counted = false;
+    for (let t = 0; MoveOrder.active[eid] === 1 && t < 600; t += 1 / SIM.TICK_HZ) {
+      m.update(STEP_MS);
+      const depthM = Position.depth[eid]!;
+      if (DepthOrder.descending[eid] !== 1) {
+        fromM = depthM;
+        counted = false;
+      } else if (depthM - fromM > 20 && !counted) {
+        dives++;
+        counted = true;
+      }
+    }
+    return { arrived: MoveOrder.active[eid] === 0, dives };
+  }
+
+  it('takes a hull out of one basin of the Rift and into the next, over the shelf between', () => {
+    // It used to dive back at the wall between them 69 times in 750 s.
+    const trip = sent('abyssal-rift-corridor', UnitKind.Cruiser, [2955, 2415], [7299, 2837]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+  });
+
+  it('brings one home up its terrace by a way that at first only leads nearer it', () => {
+    // From the Ventfront's northern deep. No route reaches the terrace until the hull
+    // is up it: level with the 2,600 m ground, one ends at a better place to climb.
+    const trip = sent('ventfront-divide', UnitKind.LightScout, [1771, 134], [711, 2459]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.equal(trip.dives, 0, `it began ${trip.dives} dives on the way up`);
+  });
+
+  it('keeps the climb while a current pushes the hull along the wall', () => {
+    const trip = sent('ventfront-divide', UnitKind.Cruiser, [3094, 414], [1659, 7215]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+  });
+
+  for (const mapId of ['abyssal-rift-corridor', 'ventfront-divide']) {
+    it(`brings every lone hull where it is sent along the floor: ${mapId}`, () => {
+      const map = mapById(mapId)!;
+      const terrain = terrainFor(map);
+      const rng = new Rng(2391);
+      const place = (fits: (floorM: number) => boolean): [number, number] => {
+        for (;;) {
+          const x = 300 + rng.next() * (map.widthM - 600);
+          const y = 300 + rng.next() * (map.heightM - 600);
+          const byBase = map.spawns.some((s) => Math.hypot(x - s.x, y - s.y) < 900);
+          if (terrain.ceilingAt(x, y) === 0 && !byBase && fits(terrain.floorAt(x, y)))
+            return [x, y];
+        }
+      };
+      const deep = (floorM: number) => floorM >= 2500;
+      const kinds = [UnitKind.LightScout, UnitKind.Corvette, UnitKind.Cruiser];
+      const lost: string[] = [];
+      for (let i = 0; i < 24; i++) {
+        const from = place(deep);
+        // Every other one home, up onto the ground the bases stand on.
+        const to = place(i % 2 === 0 ? deep : (floorM) => floorM === 700);
+        const trip = sent(mapId, kinds[i % 3]!, from, to);
+        if (trip.arrived) continue;
+        lost.push(`${from.map(Math.round)} to ${to.map(Math.round)}: ${trip.dives} dives`);
+      }
+      assert.deepEqual(lost, [], `${lost.length} of 24 never arrive`);
+    });
+  }
 });

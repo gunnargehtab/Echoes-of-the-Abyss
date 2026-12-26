@@ -474,6 +474,30 @@ export class Terrain {
     return true;
   }
 
+  /** The shallowest floor along the segment, sampled as `segmentAdmits` samples it. */
+  shallowestAlong(x0: number, y0: number, x1: number, y1: number): number {
+    const samples = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (this.cellM * 0.25)));
+    let floorM = Infinity;
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples;
+      floorM = Math.min(floorM, this.floorAt(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t));
+    }
+    return floorM;
+  }
+
+  /**
+   * The next ground up from `depthM`: the deepest floor on the map shallower than
+   * it, NaN where there is none. A hull rising past it can cross ground it could
+   * not, so this is where a route sealed below may open.
+   */
+  nextGroundUp(depthM: number): number {
+    let levelM = NaN;
+    for (const floorM of this.floor) {
+      if (floorM < depthM && !(floorM <= levelM)) levelM = floorM;
+    }
+    return levelM;
+  }
+
   /**
    * Where a hull at `depthM` actually ends up when it tries to move from
    * (fromX, fromY) to (toX, toY).

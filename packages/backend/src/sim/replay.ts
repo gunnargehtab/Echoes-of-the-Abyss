@@ -48,14 +48,15 @@ import { eidOfLocalId } from './world.ts';
  *
  * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
  * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
- * hulls there hold clear of each other and of a work in depth, and keep a climb they
- * have begun at the end of their route; on the crater a work holds a hull in depth
- * too. On every map a step is tested where its end is stored (#2389), so a hull
- * pressed along a cliff is no longer rounded into it, and a hold or a deck beside a
- * wall puts its hulls out as far as the water goes (#2390). The file layout is unchanged.
- * A v34 recording on the Labyrinth diverges at its first checkpoint, and one on any
- * other map at the first step the rounding decides, whether or not a hull slipped,
- * which would be reported as a fault in determinism.
+ * hulls there hold clear of each other and of a work in depth; on the crater a work
+ * holds a hull in depth too. On every map a step is tested where its end is stored
+ * (#2389), so a hull pressed along a cliff is no longer rounded into it, and a hold or
+ * a deck beside a wall puts its hulls out as far as the water goes (#2390). A hull
+ * following the floor keeps a climb at the end of its route, and the way it opens
+ * (#2391). The file layout is unchanged. A v34 recording on the Labyrinth diverges at
+ * its first checkpoint, and one on any other map at the first step the rounding
+ * decides, whether or not a hull slipped, which would be reported as a fault in
+ * determinism.
  *
  * 34: handles have a key of their own (#1959). A file carries the 128-bit
  * secret its contact and mark handles were minted under, beside the seed that

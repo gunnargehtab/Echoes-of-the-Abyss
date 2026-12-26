@@ -98,13 +98,19 @@ export interface PathPlan {
    */
   owesHold: boolean;
   /**
-   * The depth a floor-follower is climbing to at the end of a route that does
-   * not reach its order, where hulls pass under works and routes stay in the
-   * plane: kept until it is over ground that shallow (`keepRise` in
-   * `systems/depth.ts`). NaN while it is making no such climb, and on every
-   * other map.
+   * The depth a floor-follower keeps to while the ground asks for a deeper one
+   * (docs/systems-depth.md §2, #2391). At the end of a route that does not reach
+   * its order, the one it is climbing to; on a way such a climb has opened, its
+   * clearance over the shallowest ground still ahead. NaN until it climbs so, and
+   * always where routes climb for themselves.
    */
   riseM: number;
+  /**
+   * The next ground up from a follower's sealed route (`Terrain.nextGroundUp`):
+   * level with it the route is searched again, whatever the cadence. NaN for any
+   * other hull.
+   */
+  levelM: number;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
@@ -114,6 +120,8 @@ export interface PathPlan {
    * into a per-tick cost.
    */
   exhausted: boolean;
+  /** How far short of the order that search ended (`Pathfinder.shortBy`). */
+  shortBy: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */
@@ -141,6 +149,11 @@ export class Pathfinder {
   private run = 0;
   /** Reconstruction scratch, so a route never allocates on the way out. */
   private readonly trail: number[] = [];
+  /**
+   * How far short of its goal the last `findPath` ended, by the search's own
+   * measure, the one it picks the nearest reachable cell with. 0 where it got there.
+   */
+  shortBy = 0;
 
   constructor(cols: number, rows: number) {
     this.cols = cols;
@@ -176,6 +189,7 @@ export class Pathfinder {
     const cols = this.cols;
     const start = terrain.cellIndexAt(fromX, fromY);
     const goal = terrain.cellIndexAt(toX, toY);
+    this.shortBy = 0;
     if (start === goal) return true;
 
     const goalCx = goal % cols;
@@ -247,6 +261,7 @@ export class Pathfinder {
       }
     }
 
+    this.shortBy = found ? 0 : bestH;
     const end = found ? goal : best;
     if (end === start) return false;
 

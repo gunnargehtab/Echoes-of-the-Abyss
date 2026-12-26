@@ -23,6 +23,7 @@ import {
   DEPTH,
   DEPTH_BANDS,
   DIRECTORATE_SHALLOW,
+  FOLLOW_FLOOR,
   Faction,
   MOVEMENT,
   type DepthBand,
@@ -51,6 +52,7 @@ import {
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
 import type { PathPlan } from '../pathfinding.ts';
+import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
 
 const movable = defineQuery([Position, Velocity, MoveOrder, Unit, SilentRunning, EngineOff, Owner]);
@@ -125,7 +127,12 @@ function steerPoint(
   const due =
     plan !== undefined && !plan.exhausted && tick - plan.tick >= MOVEMENT.ROUTE_REVALIDATE_TICKS;
 
-  if (plan === undefined || groundMoved || depthMoved || due) {
+  const level = plan !== undefined && plan.exhausted && depthM <= plan.levelM;
+  // What the last search left, read before this one overwrites it.
+  const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
+  const shortBy = plan === undefined ? 0 : plan.shortBy;
+
+  if (plan === undefined || groundMoved || depthMoved || due || level) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -139,8 +146,10 @@ function steerPoint(
         holdDepthM: depthM,
         owesHold: false,
         riseM: NaN,
+        levelM: NaN,
         index: 0,
         exhausted: false,
+        shortBy: 0,
       };
       world.paths.set(eid, plan);
     }
@@ -154,6 +163,7 @@ function steerPoint(
       plan.waypoints.length = 0;
       plan.depths.length = 0;
       plan.exhausted = false;
+      plan.shortBy = 0;
     } else if (volumetric) {
       // A depth the player gave is what is owed at the end, and stays owed
       // once reached: only a move with none returns the hull to its start.
@@ -178,6 +188,12 @@ function steerPoint(
       }
     } else {
       plan.exhausted = !world.pathfinder.findPath(terrain, px, py, tx, ty, depthM, plan.waypoints);
+      plan.shortBy = world.pathfinder.shortBy;
+    }
+    const follows = hasComponent(world, DepthOrder, eid) && DepthOrder.follow[eid] === 1;
+    plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
+    if (follows && !volumetric) {
+      keepTheWay(terrain, plan, px, py, depthM < sealedAtM && plan.shortBy < shortBy);
     }
   }
 
@@ -205,6 +221,44 @@ function steerPoint(
     plan.routeDepthM = NaN;
     handBack(world, eid, plan, depthM);
   }
+}
+
+/**
+ * Keep the way a floor-follower's climb has opened (docs/systems-depth.md §2,
+ * #2391). Asked after every search.
+ *
+ * The way out of a basin lies over its sill, and sets out over the basin's own
+ * floor. A hull that read that floor dived, sealed the way under itself, went back
+ * to the wall and climbed again, for good. So on such a way it holds its clearance
+ * over the shallowest ground still ahead.
+ *
+ * `nearer` is a climb that found a route to the order, or one that ends nearer it
+ * than the last did. That can happen only so many times, so no hull goes round. A
+ * search that did no better leaves the climb begun at the end of the route alone
+ * (`followTheFloor`), wherever a current or a work has moved the hull meanwhile.
+ */
+function keepTheWay(
+  terrain: Terrain,
+  plan: PathPlan,
+  px: number,
+  py: number,
+  nearer: boolean
+): void {
+  if (!nearer && (plan.exhausted || Number.isNaN(plan.riseM))) return;
+  const points = plan.waypoints;
+  let floorM = Infinity;
+  let x = px;
+  let y = py;
+  for (let i = 0; i < points.length; i += 2) {
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, points[i]!, points[i + 1]!));
+    x = points[i]!;
+    y = points[i + 1]!;
+  }
+  // From the end of a sealed route on there is ground the hull does not fit.
+  if (!plan.exhausted) {
+    floorM = Math.min(floorM, terrain.shallowestAlong(x, y, plan.targetX, plan.targetY));
+  }
+  plan.riseM = floorM - FOLLOW_FLOOR.CLEARANCE_M;
 }
 
 /**

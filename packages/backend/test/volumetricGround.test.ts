@@ -848,6 +848,24 @@ describe('the Kelp Labyrinth: hulls over and under each other, routes in the pla
     assert.ok(silent, 'a dive on the way broke its silence');
   });
 
+  it('sees the way out of a pocket when it is level with it, and dives back to none', () => {
+    // Home out of a corner pocket. Looked for every 50 m of the climb, the way over
+    // the rim was found a few metres past it, and settling onto it is a dive.
+    const from: [number, number, number] = [1771, 1700, 2570];
+    const { gapM, silent } = sent(UnitKind.AbyssalSubmersible, from, [1537, 947], 0, true);
+    assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short`);
+    assert.ok(silent, 'a dive on the way broke its silence');
+  });
+
+  it('climbs no wall beside a corner pocket on its way to another as high (#2391)', () => {
+    // Onto the outer wall's top, 3 km off along its inside. The wall beside the
+    // pocket is as high, and from down there no route leads anywhere.
+    const from: [number, number, number] = [5688, 6067, 2570];
+    const { highestM, gapM } = sent(UnitKind.AbyssalSubmersible, from, [2586, 6215], 1000);
+    assert.ok(gapM < 60, `the move ended ${gapM.toFixed(0)} m short`);
+    assert.ok(highestM > 1700, `it was up at ${highestM.toFixed(0)} m, over 1 km from its point`);
+  });
+
   it('keeps no climb for ground shallower than its order’s own', () => {
     // Out of a corner pocket and across the map to the ring's own floor. From the
     // pocket no route gets out, and the way over the outer wall is on the line.
