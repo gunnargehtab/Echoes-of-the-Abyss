@@ -13,23 +13,25 @@ import { mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure } from '../src/sim/world.ts';
-import { Position, Unit } from '../src/sim/components.ts';
+import { MoveOrder, Position, Unit } from '../src/sim/components.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const APART_M = structureStatsFor(StructureKind.Foundry).radiusM + 60;
 const hulls = defineQuery([Position, Unit]);
 
-/** The hull a Foundry standing here launches, on the tick it does. */
+/** The hull a Foundry standing here launches, on the tick it does, and where it is rallied. */
 function launched(
   match: Match,
   x: number,
   y: number,
   faction = Faction.Bathyarch,
-  kind = UnitKind.Corvette
+  kind = UnitKind.Corvette,
+  rally?: readonly [number, number]
 ): number {
   match.addPlayer(0, faction);
   const foundry = { kind: StructureKind.Foundry, slot: 0, faction, prebuilt: true };
   const yard = spawnStructure(match.world, { ...foundry, x, y });
+  if (rally !== undefined) match.setRally(0, yard, ...rally);
   const before = new Set(hulls(match.world));
   assert.ok(match.produce(0, yard, kind), 'the opening bank buys a hull');
   for (let t = 0; t < 120; t += 1 / SIM.TICK_HZ) {
@@ -41,22 +43,29 @@ function launched(
 }
 
 describe('a yard delivers its hulls in open water (#2396)', () => {
-  for (const [mapId, x, y] of [
-    ['ventfront-divide', 3750, 1625],
-    ['abyssal-rift-corridor', 3375, 1875],
-    ['kelp-labyrinth', 2500, 1625],
+  for (const [mapId, x, y, rallyX] of [
+    ['ventfront-divide', 3750, 1625, 5250],
+    ['abyssal-rift-corridor', 3375, 1875, 1875],
+    ['kelp-labyrinth', 2500, 1625, 4000],
   ] as const) {
-    it(`beside a wall it is put out at the nearest open spot: ${mapId}`, () => {
+    it(`beside a wall it comes out on the yard’s far side, and sails for its rally: ${mapId}`, () => {
       const match = new Match(mapById(mapId), { fauna: false, seed: 2396 });
       const { terrain } = match.world;
       const [cx, cy] = [terrain.widthM / 2 - x, terrain.heightM / 2 - y];
       const off = APART_M / Math.hypot(cx, cy);
-      const hull = launched(match, x, y);
+      const rally = [rallyX, y] as const;
+      const hull = launched(match, x, y, Faction.Bathyarch, UnitKind.Corvette, rally);
       const [hx, hy, depth] = [Position.x[hull]!, Position.y[hull]!, Position.depth[hull]!];
       assert.ok(!terrain.admits(x + cx * off, y + cy * off, depth), 'the premise: rock ahead');
       const spot = `at ${hx.toFixed(0)}, ${hy.toFixed(0)}, ${depth} m`;
       assert.ok(terrain.segmentAdmits(x, y, hx, hy, depth), `${spot} it is in the rock or past it`);
       assert.ok(Math.hypot(hx - x, hy - y) > APART_M / 2, `${spot} it is inside its yard`);
+      // At the open spot nearest the one it had, it stood in the pocket between yard and
+      // wall, and one in four never left it.
+      assert.ok((hx - x) * cx + (hy - y) * cy < 0, `${spot} it is on the wall's side`);
+      for (let i = 0; i < 60 * SIM.TICK_HZ; i++) match.update(STEP_MS);
+      const at = `${Position.x[hull]!.toFixed(0)}, ${Position.y[hull]!.toFixed(0)}`;
+      assert.equal(MoveOrder.active[hull], 0, `a minute on it is still under way, at ${at}`);
     });
   }
 

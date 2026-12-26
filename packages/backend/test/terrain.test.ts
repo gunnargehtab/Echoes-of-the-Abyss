@@ -708,6 +708,21 @@ describe('a hull put out by another is put in open water (#2390)', () => {
     terrain.openPlace(600, 600, RING_M, 0, 900, out);
     assert.equal(Math.round(Math.hypot(out.x - 600, out.y - 600)), RING_M / 2);
   });
+
+  it('from under a roof its depth is above goes out past the roof, up to twice as far', () => {
+    const terrain = new Terrain(2000, 2000, 50, { floorM: 1600 });
+    // The roof's half width: past the first ring, then past the second.
+    for (const [halfM, wayM] of [
+      [250, 300],
+      [350, 400],
+    ] as const) {
+      const from = 1000 - halfM;
+      terrain.fillGround(from, from, 2 * halfM, 2 * halfM, { floorM: 1600, ceilingM: 520 });
+      terrain.openPlace(1000, 1000, RING_M, 0, 300, out);
+      assert.ok(terrain.admits(out.x, out.y, 300), `it ended at ${out.x}, ${out.y}`);
+      assert.equal(Math.round(Math.hypot(out.x - 1000, out.y - 1000)), wayM);
+    }
+  });
 });
 
 describe('Echo Layer path integration', () => {

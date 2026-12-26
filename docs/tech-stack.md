@@ -472,9 +472,11 @@ itself, and each is a place this could have gone quietly wrong:
   next cell's rock. A hull pressed along a cliff by its own fleet slipped in so, and sailed
   through until the ground had lifted it out. Nor is one set down in it
   ([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): a hull off a
-  transport, a craft off a deck and a hull out of a yard
-  ([#2396](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2396)) take the
-  nearest place round it with water all the way.
+  transport and a craft off a deck take the nearest place round it with water all the way. A
+  hull out of a yard
+  ([#2396](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2396)) whose own spot
+  is shut comes out on the yard's far side: beside the wall it stood in a pocket it could
+  not always sail out of.
 
 ---
 
