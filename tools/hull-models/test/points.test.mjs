@@ -12,10 +12,14 @@ import { fileURLToPath } from 'node:url';
 import { THREE, lightAudit } from '../kit.mjs';
 import { boundsOf, readGlb, topAt } from '../glb.mjs';
 import {
+  lappedPlates,
+  lappedShell,
+  limbs,
   photophores,
+  plantedLimbs,
   plateEdgePhotophores,
   pointRank,
-  tergites,
+  pressureHatches,
 } from '../factions/directorate.mjs';
 
 /** The pads the hulls had, as `[size, depth, strength]`: the Thurible's to the Corvette's. */
@@ -102,12 +106,12 @@ test('a row of lights is refused where one answers another across the keel', () 
   const row = (port, apart) => {
     const root = new THREE.Group();
     const skin = new THREE.MeshStandardMaterial();
-    const segments = [[0, 10, 6, 20]];
-    tergites(root, { violet: skin, red: skin, black: skin }, { segments });
+    const shell = lappedShell({ segments: [[0, 10, 6, 20]] });
+    lappedPlates(root, { violet: skin, black: skin, lip: skin }, shell);
     root.updateMatrixWorld(true);
-    const points = pointRank({ size: 1.3, pitch: 0.85, shell: segments });
+    const points = pointRank({ size: 1.3, pitch: 0.85, shell });
     const starboard = { count: 1, start: 0, pitch: 0.4 };
-    plateEdgePhotophores(root, skin, { segments, starboard, port, points, apart });
+    plateEdgePhotophores(root, skin, { starboard, port, points, apart });
   };
   assert.throws(
     () => row({ count: 1, start: 0.09, pitch: 0.4 }),
@@ -116,6 +120,23 @@ test('a row of lights is refused where one answers another across the keel', () 
   );
   assert.throws(() => row({ count: 1, start: 0.1, pitch: 0.4, z: 0.4 }, 1.5), /a pair from above/);
   assert.doesNotThrow(() => row({ count: 1, start: 0.2, pitch: 0.4, z: 0.5 }, 1.5));
+});
+
+test('a builder that seats parts on the shell says so when it is handed none', () => {
+  const root = new THREE.Group();
+  const skin = new THREE.MeshStandardMaterial();
+  assert.throws(() => limbs(root, skin, { xs: [0], y: 0 }), /limbs: `rim` is missing/);
+  assert.throws(
+    () => plantedLimbs(root, { steel: skin, black: skin, red: skin }, { limbs: [{ side: 's', x: 0 }] }),
+    /plantedLimbs: `flank` is missing/
+  );
+  assert.throws(
+    () => pressureHatches(root, { collar: skin, door: skin, rim: skin, black: skin }, { hatches: [{ side: 's', x: 0 }] }),
+    /pressureHatches: `flank` is missing/
+  );
+  const orbs = pointRank({ size: 1.3, shell: [[0, 10, 6, 20]] });
+  assert.throws(() => plateEdgePhotophores(root, skin, { points: orbs }), /missing its shell/);
+  assert.equal(root.children.length, 0, 'a refused builder left a part behind');
 });
 
 // Read at the points' middles. A corner may reach over the next part: the Corvette's

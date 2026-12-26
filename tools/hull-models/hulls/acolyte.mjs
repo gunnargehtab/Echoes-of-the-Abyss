@@ -222,8 +222,7 @@
  * read a median edge of 1.8 m over 53, inside the navy's 1 to 3 m.
  *
  * `plantedLimbs` learnt `flank` for this redraw (directorate.mjs): the
- * shell's half-beam at a station and a height, for a hull whose shell is
- * not `tergites`' orbs.
+ * shell's half-beam at a station and a height, where the hips are rooted.
  */
 import { THREE, metreTrue, exportGlb } from '../kit.mjs';
 import * as directorate from '../factions/directorate.mjs';
