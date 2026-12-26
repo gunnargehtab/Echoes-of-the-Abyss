@@ -272,8 +272,9 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       if (d2 >= minD * minD) continue;
       // On volumetric ground a structure is as tall as its model is drawn, not
       // a column to the surface (docs/free-water-slice.md §9): a hull drawn
-      // clear of the roof passes over the footprint.
-      if (volumetric && clearsRoof(Position.depth[a]!, ra, s, stats.heightM)) continue;
+      // clear of the roof passes over the footprint, and one drawn clear of its
+      // foot passes under it, where it hangs over deep water.
+      if (volumetric && clearOf(Position.depth[a]!, ra, s, stats.heightM)) continue;
 
       if (d2 < SEPARATION.COINCIDENT_EPSILON_M * SEPARATION.COINCIDENT_EPSILON_M) {
         // Dead centre of a footprint: leave along +X, deterministically.
@@ -283,7 +284,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
           firstY = 0;
         } else wedged ||= wedgedBetween(a, firstX, firstY, 1, 0);
         settle(terrain, a, sx + minD, Position.y[a]!);
-        if (!overRoof(volumetric, a, ra, s, stats.heightM))
+        if (!boundClear(volumetric, a, ra, s, stats.heightM))
           reachFootprintEdge(world, a, sx, sy, minD);
         continue;
       }
@@ -310,7 +311,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       // with is one the hull has to get round to.
       const beyond = orderBeyond(a, sx, sy, minD);
       settle(terrain, a, sx + (dx / d) * minD, sy + (dy / d) * minD);
-      if (!overRoof(volumetric, a, ra, s, stats.heightM))
+      if (!boundClear(volumetric, a, ra, s, stats.heightM))
         reachFootprintEdge(world, a, sx, sy, minD);
       if (beyond) slideOffAxis(world, a, sx, sy);
     }
@@ -377,29 +378,42 @@ function endIfWedged(world: SimWorld, eid: number): void {
 }
 
 /**
- * On volumetric ground, a hull ordered to a depth over the structure's roof is
- * on its way over it: the climb that will clear it is under way, so its order
- * point stays where the player put it rather than being moved to the edge for
- * good (docs/free-water-slice.md §9). Until the climb clears, it is put out
- * like any hull.
+ * On volumetric ground, a hull ordered to a depth clear of the structure is on
+ * its way over or under it: the climb or dive that will clear it is under way,
+ * so its order point stays where the player put it rather than being moved to
+ * the edge for good (docs/free-water-slice.md §9). Until it clears, it is put
+ * out like any hull.
  */
-function overRoof(volumetric: boolean, a: number, ra: number, s: number, heightM: number): boolean {
+function boundClear(
+  volumetric: boolean,
+  a: number,
+  ra: number,
+  s: number,
+  heightM: number
+): boolean {
   return (
-    volumetric && DepthOrder.active[a] === 1 && clearsRoof(DepthOrder.targetM[a]!, ra, s, heightM)
+    volumetric && DepthOrder.active[a] === 1 && clearOf(DepthOrder.targetM[a]!, ra, s, heightM)
   );
 }
 
 /**
- * Whether a hull of radius `ra` at `depthM` is drawn clear above structure
- * `s`'s roof. The view draws depth at `DEPTH_VISUAL_M_PER_M` and both models at
- * full scale, so the roof stands `heightM / 0.22` metres of water above the
- * depth the structure stands on, and the keel `ra / 0.22` under the hull's
- * centre: a Bastion's 128 m blocks about 580 m. The owner chose this on #1754
- * over a roof at the model's true metres, which drew a hull passing over it
- * inside the model. Depth is positive downward.
+ * Whether a hull of radius `ra` at `depthM` is drawn clear of structure `s`:
+ * above its roof or below its foot. The view draws depth at
+ * `DEPTH_VISUAL_M_PER_M` and both models at full scale, so the roof stands
+ * `heightM / 0.22` metres of water above the depth the structure stands on, and
+ * the hull reaches `ra / 0.22` above and below its centre: a Bastion's 128 m
+ * blocks about 580 m. The owner chose this on #1754 over a roof at the model's
+ * true metres, which drew a hull passing over it inside the model. The foot is
+ * #2370's: a work built over a deep corridor hangs at its working depth with
+ * open water under it, where on the crater every structure stands on the floor
+ * and no hull is ever below one. Depth is positive downward.
  */
-function clearsRoof(depthM: number, ra: number, s: number, heightM: number): boolean {
-  return depthM + (ra + heightM) / DEPTH_VISUAL_M_PER_M <= Position.depth[s]!;
+function clearOf(depthM: number, ra: number, s: number, heightM: number): boolean {
+  const standsAtM = Position.depth[s]!;
+  return (
+    depthM + (ra + heightM) / DEPTH_VISUAL_M_PER_M <= standsAtM ||
+    depthM - ra / DEPTH_VISUAL_M_PER_M >= standsAtM
+  );
 }
 
 /** Reused across hulls and ticks: `nearestEdge` writes here rather than allocating. */
@@ -414,13 +428,13 @@ const edge = { x: 0, y: 0 };
  * hull off its point, and one within a hull's width of a neighbouring
  * footprint ends the move in the notch between them (`endIfWedged`).
  *
- * On every shipped map the footprint holds a hull out at every depth: it is a
- * column, whatever height the art draws it at (docs/asset-prompts-3d.md, "A
- * Bastion is low as well as wide", is the view's scale, not a sim number).
- * So on those maps a point in the water over a structure is not reachable.
- * Only volumetric ground reads the structure's `heightM`: a hull clear of it
- * never reaches this, and one ordered to a depth over the roof keeps its point
- * (`overRoof`). `movementSystem` ends a move only within `ARRIVAL_EPSILON_M` of
+ * On ground that is not volumetric the footprint holds a hull out at every
+ * depth: it is a column, whatever height the art draws it at
+ * (docs/asset-prompts-3d.md, "A Bastion is low as well as wide", is the view's
+ * scale, not a sim number). So there a point in the water over a structure is
+ * not reachable. Only volumetric ground reads the structure's `heightM`: a hull
+ * clear of it never reaches this, and one ordered to a depth clear of it keeps
+ * its point (`boundClear`). `movementSystem` ends a move only within `ARRIVAL_EPSILON_M` of
  * the point in plan: left alone, the hull steered in and was pushed out every
  * tick, the move never cleared, and `busy()` in `orderQueue.ts` held every leg
  * queued behind it. The depth order is not touched; the hull goes on to it

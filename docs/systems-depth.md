@@ -89,11 +89,33 @@ in the map plane at the hull's current depth and reconsidered as depth changes.
 They do not search for a climb or dive around an obstacle. Each terrain cell holds
 one water interval; it cannot model two separate traversable layers at the same plan
 position. Hull separation is planar too, and structures' footprints exclude hulls at
-every depth, regardless of their rendered height. Every shipped map keeps these limits.
+every depth, regardless of their rendered height. Every shipped map but the Kelp
+Labyrinth keeps all of these limits, and a change that reaches another is amended here
+first.
+
+**On the Kelp Labyrinth hulls pass over and under each other**
+([#2370](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2370)). Its walls,
+terraces and tunnels stack water over water ([maps.md](maps.md), Map Type 2), so there the
+last two limits are lifted: two hulls hold clear of each other, and a hull of a structure,
+as the view draws them. The rule and its numbers are the crater's
+([free-water-slice.md](free-water-slice.md) §9): depth counts at 0.22, so two Corvettes
+about 360 m apart in depth can hold one point. A structure there stands at the 600 m every
+skirmish map builds at, and what that leaves is mostly under it. Over a corridor it hangs
+with 1,200 m of water beneath, and a Corvette at about 780 m passes under any of them.
+Drawn from 600 m most reach the surface, so only a Vent Tap and a Slipway leave water over
+their roofs below the Lid.
+
+**Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without
+an order, and a silent hull keeps its silence. Lifting that limit as well was measured and
+declined. A plain order from a seat to the crystal, at 600 m, would take a Corvette or a
+Cruiser over the outer wall and dive it behind: a descent at SIG 72
+([systems-echo.md](systems-echo.md)) inside the maze, which breaks Silent Running and
+gives the fleet away, to save the Corvette nothing and the Cruiser 9 s of 115. The way over
+a wall, and the way under one, is the player's own depth order.
+
 The development-only crater of the [free-water slice](free-water-slice.md) lifts all
-three, by the owner's choice on #1754 (its §9), and with them the rule above that only
-a deliberate dive enters a roofed passage. A change that reaches a shipped map is
-amended here first.
+three limits, by the owner's choice on #1754 (its §9), and with them the rule above that
+only a deliberate dive enters a roofed passage.
 
 Three things end it. A new depth order replaces it, whether a move into open water or a
 direct rise or dive, because the newer instruction is the player's current mind. So does a task that keeps

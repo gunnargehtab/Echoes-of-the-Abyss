@@ -268,6 +268,10 @@ export const KELP_LABYRINTH: MapDefinition = {
   // Mid-Water between the walls. This map's argument is broken sightlines, not
   // pressure, so the corridors are level and what rises from them is the maze.
   floorM: 1800,
+  // Water over water: hulls pass over and under each other and over a work, and
+  // a route keeps its hull's depth (#2370, docs/systems-depth.md §2). `'routes'`
+  // would climb the walls unasked, and every dive behind one is SIG 72.
+  volumetric: 'hulls',
   regions: [
     // "Outer ring: Coral Ruins" — painted first, as the ground everything
     // else sits on. Hard shadows, so the ring is where ambushes start.

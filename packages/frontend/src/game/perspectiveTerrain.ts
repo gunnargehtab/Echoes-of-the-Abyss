@@ -19,9 +19,9 @@
  * - **Vertical scale is presentation.** Depth spans (hundreds to thousands of
  *   metres) sit under a map only a few kilometres across; drawn 1:1 the relief
  *   would wall off the view. The compression factor below is a look, not a
- *   fact, and nothing on a shipped map measures through it. The one reader
- *   besides the view is the volumetric crater's separation, which measures
- *   hulls and structures' roofs as they are drawn (#1754).
+ *   fact. The one reader besides the view is separation on volumetric ground,
+ *   the crater (#1754) and the Kelp Labyrinth (#2370), which measures hulls and
+ *   structures as they are drawn.
  */
 
 import { DEPTH_VISUAL_M_PER_M } from '@echoes/shared';

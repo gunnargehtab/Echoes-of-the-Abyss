@@ -1784,10 +1784,10 @@ export const ACTIVE_SONAR = {
  * (~2,600 m of span) inside ~570 world metres of relief: deep trenches read as
  * deep, and the far wall of one still fits under a 55° camera.
  *
- * A look, and on every shipped map nothing measures through it. In shared for
- * one reader besides the view: on the volumetric crater, separation measures
- * hulls and structures' roofs as the view draws them, so what the player sees
- * clear is clear (docs/free-water-slice.md §9).
+ * A look, and on most maps nothing measures through it. In shared for one
+ * reader besides the view: on volumetric ground, which is the crater and the
+ * Kelp Labyrinth (#2370), separation measures hulls and structures as the view
+ * draws them, so what the player sees clear is clear (docs/systems-depth.md §2).
  */
 export const DEPTH_VISUAL_M_PER_M = 0.22;
 

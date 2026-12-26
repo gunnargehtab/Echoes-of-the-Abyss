@@ -51,8 +51,8 @@ export interface StructureStats {
    * to them by packages/frontend/test/structureHeight.test.mjs. Read only on
    * volumetric ground, where it blocks as far up the column as the model is
    * drawn, `heightM / DEPTH_VISUAL_M_PER_M`, and a hull clear above that passes
-   * over the footprint (docs/free-water-slice.md §9); every shipped map blocks
-   * at all depths.
+   * over the footprint (docs/free-water-slice.md §9); every shipped map but the
+   * Kelp Labyrinth (#2370) blocks at all depths.
    */
   heightM: number;
   /** Harvesters may dock and deposit here. */

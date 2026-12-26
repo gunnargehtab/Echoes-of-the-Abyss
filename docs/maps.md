@@ -88,6 +88,9 @@ A dense maze of kelp forests with hidden paths and stealth zones.
   field
 - Open outer ring for expansions
 - Hidden tunnels connecting corners
+- **Hulls pass over and under each other** (#2370): the one shipped map where a hull holds
+  clear of another in depth as well as in plan, and passes under a building that hangs over
+  a corridor
 - **Four-fold symmetric by construction.** The maze is authored as one quadrant and the
   other three are its mirror images, so every seat faces the same labyrinth
 - **Drawn as places, not boxes** (#1137): the open ring is a lagoon whose coral rim bows in
@@ -128,17 +131,17 @@ What the quadrant says is two concentric kelp walls around the central pocket, e
 
 **The walls are ground, not only kelp.** Until #2368 they were not: 93% of this map had one floor, 1,800 m, so its walls changed what a hull sounded like and never where it could go, and a hull at any depth crossed both in a straight line. Now each wall closes a different stretch of water:
 
-- **The outer wall, 450 m.** It stands over the 600 m a hull works at. At working depth a hull goes round, by a gate or a corner pocket: water just behind the wall's middle is two and a half times as far as it looks, and the run from a seat to the crystal is 1.3 times the straight line. Over its top is the Shelf: the straight way is there, in the water where a Lampfry shoal scatters ([bestiary.md](bestiary.md) §4) and a Directorate hull takes damage ([systems-depth.md](systems-depth.md) §3).
+- **The outer wall, 450 m.** It stands over the 600 m a hull works at. At working depth a hull goes round, by a gate or a corner pocket: water just behind the wall's middle is two and a half times as far as it looks, and the run from a seat to the crystal is 1.3 times the straight line. Over its top is the straight way, for a hull ordered up to it: 50 m of Mid-Water, then the Shelf, where a Lampfry shoal scatters ([bestiary.md](bestiary.md) §4) and a Directorate hull takes damage ([systems-depth.md](systems-depth.md) §3).
 - **The inner wall, 700 m.** A hull at 600 m crosses it. One that has dived for the duct or for a pocket meets a cliff, and goes round by the doors on the diagonals. It rises no higher because the two bio-reactor beds lie on it, and it is the only ground on this map a bio-reactor can stand on.
 - **Under the side walls**, the two tunnels run at 700 to 1,800 m, as they did.
 
-So the maze has a way round, a way over and a way under, and none of them is free. Nothing about its sound moved: not one cell changed biome, so every PropagationFactor on the map is what it was, and so is every line between two seats.
+So the maze has a way round, a way over and a way under, and none of them is free. A plain order takes the way round; over and under are depth orders. Two fleets can be in the same place at once, one in the corridor and one over the wall, and each passes the other without touching ([systems-depth.md](systems-depth.md) §2, #2370). Nothing about its sound moved: not one cell changed biome, so every PropagationFactor on the map is what it was, and so is every line between two seats.
 
 **The seats came down to ground with it.** Every other map's bases stand within 100 m of the seabed, and these four hung 1,200 m over it, with a loiter position under each. The terrace ends short of the wall tunnel's mouth, since a road under a 700 m roof needs deep water to dive from.
 
 ### On the setup card
 
-Four seats round a kelp maze, where a hull is hard to hear. Go round its walls, over them or under them, to the crystal at its centre.
+Four seats round a kelp maze, where a hull is hard to hear. Go round its walls, over them or under them, to the crystal at its centre. Hulls can pass over and under each other here.
 
 ## Map Type 3 — Abyssal Rift Corridor
 

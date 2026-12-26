@@ -868,7 +868,7 @@ requires the following, in a real authoritative match with the HUD present.
 
 | Evidence | Required observation |
 | --- | --- |
-| Painted map and routing tests | Exact sample intervals above; shallow and cut routes; 300 m cannot enter F; on shipped maps, structure footprints and planar separation remain unchanged (§9 lifts them on the crater) |
+| Painted map and routing tests | Exact sample intervals above; shallow and cut routes; 300 m cannot enter F; on shipped maps, structure footprints and planar separation remain unchanged (§9 lifts them on the crater, and #2370 on the Kelp Labyrinth) |
 | Input and projection tests | Continuous yaw/pitch/roll through 90/180/360 degrees; no order from navigation, blur or release; Home recovery; parallel/behind picks refused; no mirrored offscreen contacts |
 | Moving fleet | Scout stays shallow while Corvette dives/rises on an existing course; a mixed selection and queued leg retain their documented intent; camera moves independently |
 | Refused and costly actions | Invalid column cannot confirm; roof holds ascent; PR warning is visible before a deliberate deep order; incurred crush remains unhealable |
@@ -1267,7 +1267,9 @@ the current depth, and structure footprints that block every depth. The owner li
 three for the crater on 28 November 2026, in session on #1754. Each is a mechanic about
 depth, and each holds on the crater's ground only, in both its one-seat study and the
 two-seat fight. A shipped map keeps §2's limits until its own issue amends
-[systems-depth.md](systems-depth.md) §2 first. No new weapon, and no balance tuning.
+[systems-depth.md](systems-depth.md) §2 first. #2370 did so for the Kelp Labyrinth, which
+takes the first and the last of the three and keeps its routes in the plane, for the
+measured reason given there. No new weapon, and no balance tuning.
 
 - **Separation in three dimensions.** Two hulls overlap only when the distance between
   them as the view draws them is under the sum of their radii. The column is drawn at

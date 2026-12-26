@@ -87,7 +87,7 @@ function steerPoint(
   speedMps: number
 ): void {
   const terrain = world.terrain;
-  const volumetric = world.volumetric;
+  const volumetric = world.volumetricRoutes;
   const tick = world.tick;
   let plan = world.paths.get(eid);
 
@@ -456,7 +456,7 @@ export function movementSystem(world: SimWorld): void {
       // going unheard: the order is over, so the depth it owed is flown back.
       // A chase stopped in range before its last leg pays nothing here until
       // it ends (docs/free-water-slice.md §9).
-      if (world.volumetric) {
+      if (world.volumetricRoutes) {
         const plan = world.paths.get(eid);
         if (plan !== undefined && plan.owesHold && !stillOrdered(world, eid)) dropPlan(world, eid);
       }

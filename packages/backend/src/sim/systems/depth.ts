@@ -67,7 +67,7 @@ export function depthSystem(world: SimWorld): void {
     // rates and with the same `descending` flag, so a route's dive is exactly
     // as loud as an ordered one; the order's own target is left alone, and the
     // route's final leg hands the hull back to it.
-    if (world.volumetric) {
+    if (world.volumetricRoutes) {
       const routeM = routeDepthOf(world, eid);
       if (!Number.isNaN(routeM)) {
         travelTo(world, eid, dt, wasAtM, routeM);

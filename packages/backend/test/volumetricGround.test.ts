@@ -1,12 +1,13 @@
 /**
- * The crater's volumetric ground (docs/free-water-slice.md §9, "Toward a
- * vertical multiplayer match"; #1754). The owner lifted docs/systems-depth.md
- * §2's planar limits there and nowhere else, so every claim here is made twice:
- * once on the crater, once on ground without the flag, where the old rule holds.
+ * Volumetric ground: the crater's three lifted limits (docs/free-water-slice.md
+ * §9, "Toward a vertical multiplayer match"; #1754), and the two the Kelp
+ * Labyrinth takes (docs/systems-depth.md §2, #2370). Every claim is made twice:
+ * once where the limit is lifted, once on ground where the old rule holds.
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  CONSTRUCTION,
   DEPTH_VISUAL_M_PER_M,
   Faction,
   MOVEMENT,
@@ -19,10 +20,10 @@ import {
 import { Match } from '../src/sim/match.ts';
 import { FREE_WATER_SLICE } from '../src/sim/maps/freeWaterSlice.ts';
 import { Pathfinder } from '../src/sim/pathfinding.ts';
-import { terrainFor } from '../src/sim/maps/index.ts';
+import { KELP_LABYRINTH, MAPS, terrainFor } from '../src/sim/maps/index.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnStructure, spawnUnit } from '../src/sim/world.ts';
-import { DepthOrder, Health, MoveOrder, Position } from '../src/sim/components.ts';
+import { DepthOrder, Health, MoveOrder, Position, SilentRunning } from '../src/sim/components.ts';
 import { orderTarget } from '../src/sim/systems/chase.ts';
 
 const STEP_MS = 1000 / SIM.TICK_HZ;
@@ -95,6 +96,7 @@ describe('volumetric ground: separation in three dimensions', () => {
 
   it('is set on the crater and on no ground without the flag', () => {
     assert.equal(crater(1).world.volumetric, true);
+    assert.equal(crater(1).world.volumetricRoutes, true);
     // A test terrain does not make a map volumetric; the map literal does.
     assert.equal(new Match(undefined, { fauna: false, seed: 1 }).world.volumetric, false);
   });
@@ -447,5 +449,147 @@ describe('volumetric ground: routes that climb and dive', () => {
     const plan = match.world.paths.get(eid);
     assert.ok(plan === undefined || plan.depths.length === 0);
     assert.ok(plan === undefined || Number.isNaN(plan.routeDepthM));
+  });
+});
+
+describe('the Kelp Labyrinth: hulls over and under each other, routes in the plane (#2370)', () => {
+  const radius = unitRadiusM(UnitKind.Corvette);
+  /** Between the outer wall's middle and the inner wall: 1,800 m of open water. */
+  const CORRIDOR = { x: 3125, y: 2625 };
+  /** North of the outer wall, over the ring, in line with the corridor above. */
+  const RING = { x: 3125, y: 1125 };
+  const WALL_TOP_M = 450;
+  /** What a structure built on a skirmish map stands at (CONSTRUCTION.WORKING_DEPTH_M). */
+  const STANDS_AT_M = CONSTRUCTION.WORKING_DEPTH_M;
+
+  function labyrinth(seed: number): Match {
+    const match = new Match(KELP_LABYRINTH, { fauna: false, seed });
+    match.addPlayer(0, Faction.Pelagia);
+    return match;
+  }
+
+  it('is the one shipped map that lifts a planar limit, and it lifts two of the three', () => {
+    for (const map of MAPS) {
+      const { volumetric, volumetricRoutes } = new Match(map, { fauna: false, seed: 1 }).world;
+      assert.deepEqual(
+        { volumetric, volumetricRoutes },
+        { volumetric: map.id === KELP_LABYRINTH.id, volumetricRoutes: false },
+        `${map.id} plays by another rule than systems-depth.md §2 gives it`
+      );
+    }
+  });
+
+  it('lets one fleet hold station over another in a corridor', () => {
+    const match = labyrinth(2370);
+    const clearM = (2 * radius) / DEPTH_VISUAL_M_PER_M;
+    const deep = corvette(match, CORRIDOR.x, CORRIDOR.y, 1100);
+    const shallow = corvette(match, CORRIDOR.x, CORRIDOR.y, 1100 - clearM - 5);
+    advance(match, 3);
+    assert.equal(planGap(deep, shallow), 0, 'a pair drawn clear is pushed apart in plan');
+  });
+
+  it('passes a hull under a work that hangs, over one with water above it, and holds it between', () => {
+    // How far a Corvette set 10 m off a work's centre ends up from it.
+    const standoff = (kind: StructureKind, depthM: number): number => {
+      const match = labyrinth(2371);
+      assert.equal(match.world.terrain.floorAt(CORRIDOR.x, CORRIDOR.y), 1800);
+      const work = spawnStructure(match.world, {
+        kind,
+        slot: 0,
+        faction: Faction.Pelagia,
+        ...CORRIDOR,
+        prebuilt: true,
+      });
+      assert.equal(Position.depth[work], STANDS_AT_M, 'the premise: it hangs at its working depth');
+      const eid = corvette(match, CORRIDOR.x + 10, CORRIDOR.y, depthM);
+      advance(match, 1);
+      return Math.hypot(Position.x[eid]! - CORRIDOR.x, Position.y[eid]! - CORRIDOR.y);
+    };
+    const footM = STANDS_AT_M + radius / DEPTH_VISUAL_M_PER_M;
+    const roofM = (kind: StructureKind): number =>
+      STANDS_AT_M - (structureStatsFor(kind).heightM + radius) / DEPTH_VISUAL_M_PER_M;
+    const heldOff = (kind: StructureKind): number => structureStatsFor(kind).radiusM + radius;
+
+    for (const kind of [StructureKind.SentinelTurret, StructureKind.VentTap]) {
+      assert.equal(standoff(kind, footM + 1), 10, 'a hull drawn clear under it was put out');
+      assert.ok(standoff(kind, footM - 5) >= heldOff(kind) - 0.01, 'its foot holds nothing out');
+      assert.ok(standoff(kind, STANDS_AT_M) >= heldOff(kind) - 0.01);
+    }
+    // The Vent Tap is low enough to leave water over it. The turret is drawn to
+    // the surface, so it holds a hull out all the way up.
+    assert.ok(roofM(StructureKind.VentTap) > 200, 'the premise: water over it, below the Lid');
+    assert.equal(standoff(StructureKind.VentTap, roofM(StructureKind.VentTap) - 1), 10);
+    assert.ok(
+      standoff(StructureKind.VentTap, roofM(StructureKind.VentTap) + 5) >=
+        heldOff(StructureKind.VentTap) - 0.01
+    );
+    assert.ok(roofM(StructureKind.SentinelTurret) < 0);
+    assert.ok(
+      standoff(StructureKind.SentinelTurret, 250) >= heldOff(StructureKind.SentinelTurret) - 0.01
+    );
+  });
+
+  it('keeps the point of a hull ordered to dive under a hanging work', () => {
+    const match = labyrinth(2372);
+    spawnStructure(match.world, {
+      kind: StructureKind.SentinelTurret,
+      slot: 0,
+      faction: Faction.Pelagia,
+      ...CORRIDOR,
+      prebuilt: true,
+    });
+    const clear = structureStatsFor(StructureKind.SentinelTurret).radiusM + radius + 20;
+    const diver = corvette(match, CORRIDOR.x + clear, CORRIDOR.y, STANDS_AT_M);
+    match.orderMove(0, diver, CORRIDOR.x, CORRIDOR.y, false, 1150);
+    advance(match, 60);
+    const gap = Math.hypot(Position.x[diver]! - CORRIDOR.x, Position.y[diver]! - CORRIDOR.y);
+    assert.ok(gap < 5, `stands ${gap.toFixed(1)} m off the point under it`);
+    assertDepth(diver, 1150);
+  });
+
+  /** One move from the ring to the corridor behind the wall, step by step. */
+  function cross(depthM: number | undefined): {
+    match: Match;
+    eid: number;
+    shallowest: number;
+    deepest: number;
+    sailedM: number;
+    arrived: boolean;
+  } {
+    const match = labyrinth(2373);
+    const eid = corvette(match, RING.x, RING.y, 600);
+    match.setSilentRunning(0, eid, true);
+    match.orderMove(0, eid, CORRIDOR.x, CORRIDOR.y, false, depthM);
+    const track = { shallowest: 600, deepest: 600, sailedM: 0 };
+    let [x, y] = [RING.x, RING.y];
+    for (let i = 0; i < 240 * SIM.TICK_HZ; i++) {
+      match.update(STEP_MS);
+      track.sailedM += Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y);
+      [x, y] = [Position.x[eid]!, Position.y[eid]!];
+      track.shallowest = Math.min(track.shallowest, Position.depth[eid]!);
+      track.deepest = Math.max(track.deepest, Position.depth[eid]!);
+    }
+    const arrived = Math.hypot(x - CORRIDOR.x, y - CORRIDOR.y) < 30;
+    return { match, eid, ...track, arrived };
+  }
+  const LINE_M = CORRIDOR.y - RING.y;
+
+  it('takes a plain order round the wall at the depth it was given, and keeps its silence', () => {
+    // The crater's router would climb the wall here and dive behind it: SIG 72,
+    // and Silent Running broken by a dive nobody ordered.
+    const { eid, shallowest, deepest, sailedM, arrived } = cross(undefined);
+    assert.ok(arrived, 'the hull never got there');
+    assert.deepEqual([shallowest, deepest], [600, 600], 'the route moved the hull in depth');
+    assert.equal(SilentRunning.active[eid], 1, 'the route broke a silence the player chose');
+    assert.ok(sailedM > LINE_M * 1.5, `${sailedM.toFixed(0)} m: the wall was no wall`);
+  });
+
+  it('takes it over the wall when its player orders it up, and silent all the way', () => {
+    const { eid, shallowest, sailedM, arrived } = cross(WALL_TOP_M - 30);
+    assert.ok(arrived, 'the hull never got there');
+    assertDepth(eid, WALL_TOP_M - 30);
+    assert.ok(shallowest >= 400, `${shallowest} m: the way over the wall is the Shelf`);
+    assert.ok(sailedM < LINE_M * 1.25, `${sailedM.toFixed(0)} m for a ${LINE_M} m line`);
+    assert.equal(SilentRunning.active[eid], 1, 'a climb is silent');
   });
 });
