@@ -19,10 +19,12 @@ try {
   playwright = require(`${root}/playwright-core`);
 }
 
-/** The two navies by the word a driver is given: the lobby's name, and the models' own suffix. */
+/** The navies by the word a driver is given: the lobby's name, and the models' own suffix. */
 export const NAVY = {
   knights: { lobby: 'Hadron Knights', slug: 'hadron' },
   directorate: { lobby: 'Abyssal Directorate', slug: 'directorate' },
+  commune: { lobby: 'Pelagia Commune', slug: 'pelagia' },
+  consortium: { lobby: 'Bathyarch Consortium', slug: 'bathyarch' },
 };
 
 /**
@@ -58,10 +60,12 @@ export const yardsOf = (navy) => {
 /**
  * Opens a match as `navy` at `quality`, in the `PALETTE` named, and hands back what a driver asks of it.
  * `game` opens another map or a study by its address. A study has no lobby, so its `navy` is null.
+ * `prepare` is handed the page before it loads anything, to stand in for a file it will ask for.
+ * `ECHOES_URL` names a client served somewhere other than port 5173.
  */
 export async function open(
   navy,
-  { quality = 'high', search = '', game = 'map=ventfront-divide', viewport }
+  { quality = 'high', search = '', game = 'map=ventfront-divide', viewport, prepare }
 ) {
   if (navy !== null && !NAVY[navy])
     throw new Error(`no navy ${navy}: ${Object.keys(NAVY).join(' or ')}`);
@@ -87,7 +91,9 @@ export async function open(
   const errors = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
-  await page.goto(`http://localhost:5173/?${game}${search}`, { waitUntil: 'domcontentloaded' });
+  await prepare?.(page);
+  const client = process.env.ECHOES_URL ?? 'http://localhost:5173';
+  await page.goto(`${client}/?${game}${search}`, { waitUntil: 'domcontentloaded' });
   if (navy !== null) {
     await page.waitForSelector('.lobby');
     await page.locator('.lobby-faction', { hasText: NAVY[navy].lobby }).click();

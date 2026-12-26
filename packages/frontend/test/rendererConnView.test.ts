@@ -1261,6 +1261,40 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
+  it('ends the map in open water at High, and in the wall it always had at Low (#2374)', async () => {
+    // docs/art-direction.md, "The water is a medium": "The wall under a map's
+    // edge is that water too". Low does not move (graphics-standards.md gate 6).
+    type Probes = { __perspectiveQuality?: (quality: 'low' | 'high') => string };
+    const world = await boot();
+    try {
+      const quality = (globalThis as unknown as { window: Probes }).window.__perspectiveQuality!;
+      /** Every pass that draws a wall, by the pass's place in the frame and the wall's material. */
+      const walls = (): string[] =>
+        world.gl.frameDraws.flatMap((pass, i) =>
+          [...pass].flatMap((object) => {
+            const { material } = object as Mesh;
+            if (Array.isArray(material) || material === undefined) return [];
+            const dark =
+              material instanceof MeshBasicMaterial && material.color.getHex() === 0x040a12;
+            return dark || material.name === 'open-water'
+              ? [`${i} ${dark ? 'dark' : 'water'}`]
+              : [];
+          })
+        );
+      quality('low');
+      world.frame(3);
+      assert.deepEqual(walls(), ['0 dark'], 'Low’s one pass draws its own');
+      quality('high');
+      world.frame(3);
+      assert.deepEqual(walls(), ['0 water'], 'the world pass draws it, and no other');
+      quality('low');
+      world.frame(3);
+      assert.deepEqual(walls(), ['0 dark'], 'and Low has its own back');
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws High as a lit world pass under the tactical pass Low draws, and Low as it always did (#1801)', async () => {
     // docs/art-direction.md, "Two layers, two laws": the world layer is lit
     // at High, and the tactical layer is "unchanged at both graphics
@@ -1445,7 +1479,8 @@ describe('renderer smoke test: the conn view', () => {
       assert.ok(lowKinds.has(lowRoof), 'Low’s roof, lit, the same but blended');
       const skirt = worldPass.filter((o) => o !== ground && !roofs.includes(o));
       assert.equal(skirt.length, 1, 'and the skirt');
-      assert.ok(lowKinds.has(kind(skirt[0]!)), 'which Low draws in the same material');
+      // It is the open water behind it there, and no draw of Low's (#2374).
+      assert.equal(((skirt[0] as Mesh).material as Material).name, 'open-water');
 
       // Low again is the frame it was: the same pass, the same draws.
       assert.equal(probes.__perspectiveQuality!('low'), 'low');

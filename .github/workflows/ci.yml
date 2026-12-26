@@ -33,9 +33,12 @@ permissions:
 #
 # Except on main, where every commit is the record and deserves its own verdict:
 # cancelling a merge's run because the next merge landed would leave a commit on
-# the default branch that CI never actually checked.
+# the default branch that CI never actually checked. Not cancelling is not enough
+# for that. GitHub holds one waiting run per group, and a newer one replaces it, so
+# while main shared a group, merges close together dropped the one between them:
+# 19 of 300 runs (#2298). Each commit on main has a group of its own instead.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Models and static checks overlap; both still feed the existing required build

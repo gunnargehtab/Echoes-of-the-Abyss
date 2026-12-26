@@ -35,9 +35,11 @@ half-float target, one composite to the canvas that adds the water's light, runs
 curve and lays the world's depth, then everything else on the canvas exactly as Low
 draws it. An object is the world pass's by its three layer (`WORLD_LAYER`); a material
 drawn there outputs scene-referred light, and the fog chunk's High half only attenuates
-(`water.ts`). The tactical layer is unchanged by construction: a mark, a lamp or the
-survey ink never moves into the world pass. A mark stands bare on the lit world (#1801,
-D2): nothing holds the world's light under one, and no pass knows where a mark is.
+(`water.ts`). Alpha holds what the swim spared, and a hair under zero is open water, which
+the wall under a map's edge draws as (#2374, `openWaterSurface`), so a draw that only adds
+light there leaves alpha alone. The tactical layer is unchanged by construction: a mark, a
+lamp or the survey ink never moves into the world pass. A mark stands bare on the lit world
+(#1801, D2): nothing holds the world's light under one, and no pass knows where a mark is.
 An own hull's ground shadow is a mark too: at High it is the hull's own plan, multiplied on
 the canvas (`groundShadows.ts`, #2216), and at Low `depthCues.ts`'s disc.
 An own model's cladding is the world pass's at High (#1814), on a template of its own
