@@ -262,20 +262,22 @@ Three properties are load-bearing:
   clicked a plateau, or the ground closed behind the hull — the route ends at the reachable
   cell nearest the goal and the final leg is steered straight, slide included, which is what
   every leg used to be. The hull ends up pressed against the ground nearest its order, as it
-  did before; now it gets there.
+  did before; now it gets there. A hull that rises there ends at the nearest cell no roof
+  stops it in ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)).
 
 What keeps it off the 60 Hz budget is that most hulls never search. A hull with a clear
-segment to its order (`Terrain.segmentAdmits`, sampled at a quarter-cell) holds a
-"straight" plan with no waypoints and re-checks it on the Echo beat. Only a hull whose
-segment crosses refusing ground searches, and a search is bounded by the grid: a thousand
-cells on an 8 km map. A route is re-read when the order moves by more than
-`MOVEMENT.ROUTE_RETARGET_M` (a pursued hull creeping two metres a tick keeps its route and
-bends only the final leg), when the terrain revision changes, when the hull's depth has
-moved more than `MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and on the revalidation cadence — except
-that a plan whose goal was unreachable waits for the ground or the depth, because
-re-searching a sealed goal five times a second is the one way routing could become a
-per-tick cost. Routes are string-pulled at planning time, so a hull follows a course rather
-than a staircase. Every array the search uses is sized once per world and reused.
+segment to its order (`Terrain.segmentAdmits`, sampled at a quarter-cell) holds a "straight"
+plan with no waypoints and re-checks it on the Echo beat. Only a hull whose segment crosses
+refusing ground searches, and a search is bounded by the grid: a thousand cells on an 8 km
+map. A route is re-read when the order moves by more than `MOVEMENT.ROUTE_RETARGET_M` (a
+pursued hull creeping two metres a tick keeps its route and bends only the final leg), when
+the terrain revision changes, when the hull's depth has moved more than
+`MOVEMENT.ROUTE_DEPTH_TOLERANCE_M`, and on the revalidation cadence — except that a plan
+whose goal was unreachable is off that cadence, because re-searching a sealed goal five
+times a second is the one way routing could become a per-tick cost. It waits for the ground,
+the depth or an order to rise, or for a second in which the hull was held off its next turn
+or stood at a roof. Routes are string-pulled at planning time, so a hull follows a course
+rather than a staircase. Every array the search uses is sized once per world and reused.
 
 Routes are derived state — from position, order and ground, all of which the state hash
 covers — and are not hashed themselves. They are dropped with the entity, exactly as the

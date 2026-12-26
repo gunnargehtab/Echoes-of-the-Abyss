@@ -409,6 +409,16 @@ function sent(
     const own = { slot: 0, faction: Faction.Directorate, prebuilt: true };
     spawnStructure(m.world, { kind: work, x, y, ...own });
   }
+  return followed(m, kind, from, to);
+}
+
+/** The trip of one hull on the floor, sent by an ordinary click: whether it ends in 600 s. */
+function followed(
+  m: Match,
+  kind: UnitKind,
+  from: readonly [number, number],
+  to: readonly [number, number]
+) {
   const { terrain } = m.world;
   const eid = spawnUnit(m.world, {
     kind,
@@ -500,6 +510,50 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
     });
   }
 
+  /**
+   * How far from the turret its route ends at a Corvette stands, a minute on. It holds its
+   * depth, and so it stops where its route ends: beside the turret.
+   */
+  function offTurretM(
+    mapId: string,
+    turret: readonly [number, number],
+    from: readonly [number, number, number],
+    to: readonly [number, number],
+    held: { cutAtS: number } | { refineryAt: readonly [number, number] }
+  ): number {
+    const m = new Match(mapById(mapId), { fauna: false, seed: 9 });
+    const own = { slot: 0, faction: Faction.Bathyarch };
+    m.addPlayer(0, own.faction);
+    const build = (kind: StructureKind, x: number, y: number) =>
+      spawnStructure(m.world, { kind, x, y, ...own, prebuilt: true });
+    build(StructureKind.SentinelTurret, ...turret);
+    if ('refineryAt' in held) build(StructureKind.Refinery, ...held.refineryAt);
+    const [x, y, depth] = from;
+    const eid = spawnUnit(m.world, { kind: UnitKind.Corvette, x, y, depth, ...own });
+    m.orderMove(0, eid, ...to);
+    if ('cutAtS' in held) {
+      advance(m, held.cutAtS);
+      m.setEngineOff(0, eid, true);
+      advance(m, 3);
+      m.setEngineOff(0, eid, false);
+    }
+    advance(m, 60);
+    return Math.hypot(Position.x[eid]! - turret[0], Position.y[eid]! - turret[1]);
+  }
+
+  it('and only there: one held up on the way sails on to that building', () => {
+    const home = ['ventfront-divide', [1375, 875], [3100, 950, 1682], [1272, 1642]] as const;
+    const basin = ['abyssal-rift-corridor', [2625, 3625], [2172, 3099, 2870], [544, 5664]] as const;
+    const held = [
+      ['its engine cut for 3 s, 1.6 km off', offTurretM(...home, { cutAtS: 1 })],
+      ['its engine cut for 3 s, 440 m off', offTurretM(...basin, { cutAtS: 3 })],
+      ['another building on the way', offTurretM(...home, { refineryAt: [2700, 933] })],
+    ] as const;
+    for (const [by, offM] of held) {
+      assert.ok(offM < 200, `${by}: it stands ${offM.toFixed(0)} m from the turret`);
+    }
+  });
+
   for (const mapId of ['abyssal-rift-corridor', 'ventfront-divide']) {
     it(`brings every lone hull where it is sent along the floor: ${mapId}`, () => {
       const map = mapById(mapId)!;
@@ -559,7 +613,7 @@ describe('big hulls of a fleet get past a turn they stand round (#2395)', () => 
 describe('no climb ends under a roof (#2394)', () => {
   /**
    * The tops of the walls round one of a map's roofed ways through them, and a deep
-   * place on either side. The nearest water to each is under the roof.
+   * place on either side. Some of the nearest water to each is under the roof.
    */
   for (const [mapId, columns, rows, starts] of [
     [
@@ -622,5 +676,100 @@ describe('no climb ends under a roof (#2394)', () => {
     m.orderDepth(0, eid, 250);
     advance(m, 60);
     assert.equal(MoveOrder.active[eid], 0, `it is ${at()} a minute after`);
+  });
+
+  it('one its fleet shoves under the roof, after its last search, comes out again', () => {
+    // Two Corvettes for a place on the Ventfront's wall, 15 m from its tunnel.
+    const m = new Match(mapById('ventfront-divide'), { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+    const pair = [3200, 3300].map((y) =>
+      spawnUnit(m.world, { ...corvette, x: 4400, y, depth: 2570 })
+    );
+    for (const eid of pair) Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMoves(0, pair, 5650, 3735, false, 380);
+    advance(m, 300);
+    for (const eid of pair) {
+      const at = `at ${Position.x[eid]}, ${Position.y[eid]}, ${Position.depth[eid]} m`;
+      assert.equal(MoveOrder.active[eid], 0, `one is ${at} after 300 s`);
+    }
+  });
+
+  /** A match on ground of the test's own, the base out of its way in the far corner. */
+  function plainMatch(terrain: Terrain): Match {
+    const spawns = [{ x: 3400, y: 3400, foundryOffsetX: 0, foundryOffsetY: 0 }];
+    const m = new Match({ ...PLAIN, spawns }, { fauna: false, seed: 9, terrain });
+    m.addPlayer(0, Faction.Directorate);
+    return m;
+  }
+
+  /** A Corvette on an 1,800 m floor, sent by a click onto a 450 m wall beside an overhang. */
+  function onto(
+    [wall, overhang]: readonly (readonly [number, number, number, number])[],
+    from: readonly [number, number],
+    to: readonly [number, number]
+  ) {
+    const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
+    terrain.fillGround(...wall!, { floorM: 450 });
+    terrain.fillGround(...overhang!, { floorM: 1800, ceilingM: 520 });
+    return followed(plainMatch(terrain), UnitKind.Corvette, from, to);
+  }
+
+  it('one that slides under an overhang as it climbs beside it comes out again', () => {
+    // The overhang is along the edge of a terrace, and the place on it is behind that.
+    const edge = [
+      [0, 0, 3500, 1000],
+      [1000, 1000, 500, 250],
+    ] as const;
+    const trip = onto(edge, [1625, 3100], [1250, 850]);
+    assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+  });
+
+  it('is searched for once a second while a roof holds it, and at no other time for that', () => {
+    // A room 2 km long and a cell wide with a 520 m roof, or a part of one. The place is on
+    // the wall beside it, at 450 m, so no route from under the roof reaches it.
+    const searchesIn3s = (
+      { roofM, x = 1625, orderM }: { roofM: number; x?: number; orderM?: number },
+      depth: number,
+      afterS: number
+    ): number => {
+      const terrain = new Terrain(3500, 3500, 250, { floorM: 1800 });
+      terrain.fillGround(500, 750, 2500, 750, { floorM: 450 });
+      terrain.fillGround(750, 1000, 2000, 250, { floorM: 1800 });
+      if (roofM > 0) terrain.fillGround(750, 1000, roofM, 250, { floorM: 1800, ceilingM: 520 });
+      const m = plainMatch(terrain);
+      const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+      const eid = spawnUnit(m.world, { ...corvette, x: 900, y: 1125, depth });
+      m.orderMove(0, eid, x, 1350, false, orderM);
+      advance(m, afterS);
+      let searches = 0;
+      for (let i = 0, last = m.world.paths.get(eid)!.tick; i < 180; i++) {
+        m.update(1000 / 60);
+        const { tick } = m.world.paths.get(eid)!;
+        if (tick !== last) searches++;
+        last = tick;
+      }
+      return searches;
+    };
+    const held = searchesIn3s({ roofM: 2000, orderM: 450 }, 700, 60);
+    assert.equal(held, 3, 'held at the roof, with no way out from under it');
+    assert.equal(searchesIn3s({ roofM: 2000 }, 520, 60), 0, 'at the roof, at the depth it holds');
+    const under = searchesIn3s({ roofM: 1750, x: 2625, orderM: 300 }, 520, 4);
+    assert.equal(under, 0, 'on its way along the roof to where it can climb');
+    const climbing = searchesIn3s({ roofM: 0, orderM: 450 }, 1500, 60);
+    assert.ok(climbing <= 1, `climbing in the open: ${climbing} searches in 3 s, not one for 50 m`);
+  });
+
+  it('nor takes an end for nearer because it has risen past a roof', () => {
+    // The overhang is along the far face. From above its depth it is no roof but rock,
+    // so an end of the route over there counts again, and nearer. The climb opened no
+    // way to it: the hull dived for it, lost it, and climbed again, for good (#2391).
+    const farFace = [
+      [1000, 1500, 1250, 750],
+      [1000, 1250, 1250, 250],
+    ] as const;
+    const trip = onto(farFace, [1625, 3100], [1625, 1625]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.equal(trip.dives, 0);
   });
 });

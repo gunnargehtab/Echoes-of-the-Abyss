@@ -113,8 +113,8 @@ describe('routing around ground', () => {
 
     // Pressed against the box from outside, at the reachable cell nearest
     // the order — which is under the south wall, not the west one the hull
-    // started facing — and without the search running every tick: an
-    // exhausted plan waits for the ground or the depth.
+    // started facing — and without the search running every tick, or on the
+    // beat: an exhausted plan waits for something to change (`steerPoint`).
     const x = Position.x[hull]!;
     const y = Position.y[hull]!;
     const inside = x > 3250 && x < 4750 && y > 3250 && y < 4750;

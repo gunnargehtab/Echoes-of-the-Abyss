@@ -55,9 +55,9 @@ const PULL_LOOKAHEAD = 16;
  * because a waypoint list is not a fixed-width field. Sim state in the
  * determinism sense — it is derived from position, order and ground, all of
  * which the state hash covers — so it is not hashed itself. `holdDepthM`,
- * `owesHold` and `riseM` are the exception: they remember the trip so far. Two
- * runs that differ in one part in the hull's depth or its course, and both of
- * those are hashed.
+ * `owesHold`, `riseM`, `nearestM` and `heldTicks` are the exception: they
+ * remember the trip so far. Two runs that differ in one part in the hull's
+ * depth or its course, and both of those are hashed.
  */
 export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
@@ -116,9 +116,9 @@ export interface PathPlan {
   index: number;
   /**
    * True when the last search could not reach the goal cell. Such a plan is
-   * only revisited when the ground or the hull's depth changes: re-searching
-   * a sealed goal on the tick cadence would be the one way this could grow
-   * into a per-tick cost.
+   * not revisited on the cadence: re-searching a sealed goal so would be the
+   * one way this could grow into a per-tick cost. `steerPoint` says what it
+   * waits for.
    */
   exhausted: boolean;
   /** How far short of the order that search ended (`Pathfinder.shortBy`). */
@@ -127,11 +127,11 @@ export interface PathPlan {
   risesToM: number;
   /**
    * The nearest an exhausted plan's hull has been to the waypoint it steers at, and
-   * the tick it last got a metre nearer: how one held off it by others is told
-   * (`MOVEMENT.ROUTE_STALL_TICKS`).
+   * how many ticks it has steered at it since and got no metre nearer: how one held
+   * off it by others is told (`MOVEMENT.ROUTE_STALL_TICKS`).
    */
   nearestM: number;
-  nearestTick: number;
+  heldTicks: number;
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */

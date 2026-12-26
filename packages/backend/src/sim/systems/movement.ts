@@ -25,6 +25,7 @@ import {
   DIRECTORATE_SHALLOW,
   FOLLOW_FLOOR,
   Faction,
+  MAX_STRUCTURE_RADIUS_M,
   MOVEMENT,
   type DepthBand,
   silentSpeedMultiplierFor,
@@ -75,9 +76,11 @@ const aim = { x: 0, y: 0 };
  * A plan is revisited when the order moves by more than a creep, when the
  * ground changes (terrain revision), when the hull's depth has moved enough
  * to change what admits it, or on the revalidation cadence — except that a
- * plan whose goal was unreachable waits for the ground or the depth, because
- * re-searching a sealed goal twelve times a second is the one way routing
- * could become a per-tick cost.
+ * plan whose goal was unreachable is off that cadence, because re-searching a
+ * sealed goal five times a second is the one way routing could become a
+ * per-tick cost. It waits for the ground, the depth or an order to rise, or
+ * for a second in which the hull was held off its next turn (`stalledAtTurn`)
+ * or stood at a roof (`heldAtRoof`).
  */
 function steerPoint(
   world: SimWorld,
@@ -135,14 +138,17 @@ function steerPoint(
   const rising = orders && DepthOrder.active[eid] === 1 && DepthOrder.targetM[eid]! < depthM;
   const risesToM = follows ? 0 : rising ? DepthOrder.targetM[eid]! : Infinity;
   const toldToRise = plan !== undefined && plan.exhausted && plan.risesToM > risesToM;
-  const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, tick);
+  const stalled = plan !== undefined && plan.exhausted && stalledAtTurn(plan, px, py, speedMps);
+  const atRoof =
+    plan !== undefined && risesToM < depthM && heldAtRoof(terrain, plan, px, py, depthM, tick);
   const heldOffX = stalled ? plan!.waypoints[2 * plan!.index] : undefined;
   const heldOffY = stalled ? plan!.waypoints[2 * plan!.index + 1] : undefined;
   // What the last search left, read before this one overwrites it.
   const sealedAtM = plan !== undefined && plan.exhausted ? plan.depthM : NaN;
   const shortBy = plan === undefined ? 0 : plan.shortBy;
 
-  if (plan === undefined || groundMoved || depthMoved || due || level || stalled || toldToRise) {
+  const held = stalled || atRoof;
+  if (plan === undefined || groundMoved || depthMoved || due || level || held || toldToRise) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -162,7 +168,7 @@ function steerPoint(
         shortBy: 0,
         risesToM,
         nearestM: Infinity,
-        nearestTick: tick,
+        heldTicks: 0,
       };
       world.paths.set(eid, plan);
     }
@@ -216,15 +222,16 @@ function steerPoint(
     }
     if (stalled && plan.exhausted && plan.waypoints.length === 2) {
       // Held off the end of its route, and the same place named again. Where a building
-      // stands on it this is as near as the hull gets, so its route ends here (#2391).
+      // stands on it, and the hull is beside that and not held by something on the way,
+      // this is as near as it gets, so its route ends here (#2391).
       const [x, y] = plan.waypoints as [number, number];
       const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
-      if (x === heldOffX && y === heldOffY && inWork(world, x, y, ra, depthM)) plan.index = 1;
+      const same = x === heldOffX && y === heldOffY;
+      const beside = Math.hypot(px - x, py - y) < 2 * (ra + MAX_STRUCTURE_RADIUS_M);
+      if (same && beside && inWork(world, x, y, ra, depthM)) plan.index = 1;
     }
     plan.levelM = follows && plan.exhausted ? terrain.nextGroundUp(depthM) : NaN;
-    if (follows) {
-      keepTheWay(terrain, plan, px, py, depthM < sealedAtM && plan.shortBy < shortBy);
-    }
+    if (follows) keepTheWay(terrain, plan, px, py, sealedAtM, shortBy);
   }
 
   // Follow: consume every waypoint already inside reach, then steer at the
@@ -255,47 +262,82 @@ function steerPoint(
 }
 
 /**
- * Whether a hull has stopped getting nearer the turn it steers at (#2395).
+ * Whether a hull under way has stopped getting nearer the turn it steers at (#2395).
  *
  * A fleet steers at one turn, and separation holds its hulls apart: three Cruisers
  * round it stand 75 m off, outside `WAYPOINT_REACH_M`, and none ever reached it. A
  * route that finds its order is searched again on the beat, from where the hull is,
  * and sees past such a turn. One that does not find it is searched here, so that a
  * hull in the last cell of its route is at the end of it and not on its way there.
+ *
+ * Counted, and not read off the clock: a hull that stops to fight or cuts its engine is
+ * held by nothing, and sails on to the same turn.
  */
-function stalledAtTurn(plan: PathPlan, px: number, py: number, tick: number): boolean {
-  if (plan.index >= plan.waypoints.length >> 1) return false;
+function stalledAtTurn(plan: PathPlan, px: number, py: number, speedMps: number): boolean {
+  if (speedMps === 0 || plan.index >= plan.waypoints.length >> 1) return false;
   const wx = plan.waypoints[2 * plan.index]!;
   const wy = plan.waypoints[2 * plan.index + 1]!;
   const awayM = Math.hypot(px - wx, py - wy);
   if (awayM < plan.nearestM - 1) {
     plan.nearestM = awayM;
-    plan.nearestTick = tick;
+    plan.heldTicks = 0;
+  } else {
+    plan.heldTicks++;
   }
-  return tick - plan.nearestTick >= MOVEMENT.ROUTE_STALL_TICKS;
+  return plan.heldTicks >= MOVEMENT.ROUTE_STALL_TICKS;
+}
+
+/**
+ * Whether a hull that rises stands at a roof, a second after the last search (#2394).
+ *
+ * Its route ended where it could climb. But its fleet can shove it under a roof beside
+ * that place, and the foot of a wall lead it under one, since it steers on at its order
+ * as it climbs. A hull held at a roof changes its depth no more, so nothing else would
+ * have its route searched again.
+ */
+function heldAtRoof(
+  terrain: Terrain,
+  plan: PathPlan,
+  px: number,
+  py: number,
+  depthM: number,
+  tick: number
+): boolean {
+  return (
+    plan.exhausted &&
+    plan.index >= plan.waypoints.length >> 1 &&
+    tick - plan.tick >= MOVEMENT.ROUTE_STALL_TICKS &&
+    depthM <= terrain.ceilingAt(px, py)
+  );
 }
 
 /**
  * Keep the way a floor-follower's climb has opened (docs/systems-depth.md §2,
- * #2391). Asked after every search.
+ * #2391). Asked after every search, with the depth the last one was made at if it did
+ * not reach the order, and how far short that one ended.
  *
  * The way out of a basin lies over its sill, and sets out over the basin's own
  * floor. A hull that read that floor dived, sealed the way under itself, went back
  * to the wall and climbed again, for good. So on such a way it holds its clearance
  * over the shallowest ground still ahead.
  *
- * `nearer` is a climb that found a route to the order, or one that ends nearer it
- * than the last did. That can happen only so many times, so no hull goes round. A
- * search that did no better leaves the climb begun at the end of the route alone
- * (`followTheFloor`), wherever a current or a work has moved the hull meanwhile.
+ * A climb has opened a way where the route reaches the order now, or ends nearer it, and
+ * crosses ground shallower than the depth of that last search. Each such way needs
+ * shallower ground than the one before it, and a map has only so many, so no hull goes
+ * round. An end can come nearer with no such ground: from above a roof's own depth the
+ * roof is rock, and no climb is stopped by it (#2394). A search that did no better leaves
+ * the climb begun at the end of the route alone (`followTheFloor`), wherever a current or
+ * a work has moved the hull meanwhile.
  */
 function keepTheWay(
   terrain: Terrain,
   plan: PathPlan,
   px: number,
   py: number,
-  nearer: boolean
+  sealedAtM: number,
+  shortBy: number
 ): void {
+  const nearer = plan.depthM < sealedAtM && plan.shortBy < shortBy;
   if (!nearer && (plan.exhausted || Number.isNaN(plan.riseM))) return;
   const points = plan.waypoints;
   let floorM = Infinity;
@@ -310,6 +352,7 @@ function keepTheWay(
   if (!plan.exhausted) {
     floorM = Math.min(floorM, terrain.shallowestAlong(x, y, plan.targetX, plan.targetY));
   }
+  if (nearer && floorM >= sealedAtM) return;
   plan.riseM = floorM - FOLLOW_FLOOR.CLEARANCE_M;
 }
 

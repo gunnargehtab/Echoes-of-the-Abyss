@@ -3698,9 +3698,9 @@ export const MOVEMENT = {
   /** Depth change that invalidates a route: passability is a function of depth. */
   ROUTE_DEPTH_TOLERANCE_M: 50,
   /**
-   * How long a hull may get no nearer the turn it steers at, in ticks, before a route
-   * nothing else would search again is searched from where it is (#2395). Longer than
-   * any hull that is getting there takes to close a metre.
+   * How long a hull under way may get no nearer the turn it steers at, in ticks, before
+   * a route nothing else would search again is searched from where it is (#2395). Longer
+   * than a hull in open water takes to close a metre.
    */
   ROUTE_STALL_TICKS: 60,
 } as const;

@@ -161,23 +161,29 @@ ridge it never crossed would dive back over nothing, loud (#1193).
 **A climb is kept, and so is the way it opens**
 ([#2391](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2391)). Where no route
 at a follower's depth reaches its order, the route ends in the reachable water nearest it,
-at the foot of higher ground, and the hull climbs there. The water nearest a wall's top can
-be in the tunnel through the wall, and there the roof would stop it, for good. So the route
-ends at the nearest place the hull can climb from, wherever there is one, and so does the
-route of a hull rising by a depth order
-([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). This is how a
-follower leaves a basin, and how one comes home up its own terrace. Each time it comes level
-with other ground on the way up, its route is searched again. A route that now reaches the
-order, or ends nearer it, is taken at once, however far round it leads, and the hull holds
-its clearance over the shallowest ground still ahead on it. Until there is one the climb
-stands, though a current or a work moves the hull off the spot. A new order drops it, the
-same click given again too. A hull that a building keeps off the end of its route climbs
-beside the building. Read from the ground alone, both were lost. The way out of a basin on
-the Rift Corridor lies over a 1,400 m shelf and sets out over the basin's own floor. A hull
-that had climbed to it dived, lost it, went back to the wall and climbed again, for good, at
-a descent's SIG 72. Past the shallowest ground a hull follows the floor down again. Where
-its way still ends short of the order it keeps its depth, since it has another climb at the
-end. Every map plays so but the crater, whose routes climb and dive for themselves.
+at the foot of higher ground, and the hull climbs there. This is how a follower leaves a
+basin, and how one comes home up its own terrace. Each time it comes level with other ground
+on the way up, its route is searched again. A route that now reaches the order, or ends
+nearer it, over ground the climb has opened, is taken at once, however far round it leads,
+and the hull holds its clearance over the shallowest ground still ahead on it. Until there
+is one the climb stands, though a current or a work moves the hull off the spot. Read from
+the ground alone, both were lost. The way out of a basin on the Rift Corridor lies over a
+1,400 m shelf and sets out over the basin's own floor. A hull that had climbed to it dived,
+lost it, went back to the wall and climbed again, for good, at a descent's SIG 72. Past the
+shallowest ground a hull follows the floor down again. Where its way still ends short of the
+order it keeps its depth, since it has another climb at the end. A new order drops the
+climb, the same click given again too. Every map plays so but the crater, whose routes climb
+and dive for themselves.
+
+**Where such a route ends**
+([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). The water
+nearest a wall's top can be in the tunnel through the wall, and there the roof would stop
+the climb, for good. So the route ends at the nearest place the hull can climb from,
+wherever there is one, and so does the route of a hull rising by a depth order. A hull that
+comes to a roof all the same, shoved under it by its fleet or led there by the foot of the
+wall, is sent out to such a place again. One that a building keeps off the end of its route
+climbs beside the building, unless it is wedged between that and a cliff
+([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399)).
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current
@@ -301,7 +307,7 @@ what exists or assumes what does not. Constants live in `DEPTH` in
 | Commander abilities, e.g. Seeding (§4) | Not modelled | The commander-ability layer exists — `MissionCommanderAbility`, built for Marr's Convocation — but carries a speed term and a Silent Running immunity, not a PR grant or a band change, so Seeding's +1 PR zone has nothing to stand on |
 | Map floor (§1) | **Implemented** | Per-region, authored in the map. `DEPTH.MAX_M` is the ruleset's ceiling on what may be *ordered* — `Match.applyDepth` refuses a deeper order — and the default fill for ground a map does not paint; a map may author a floor below it, and that is water no hull holds, which the Ninth's channel at 4,100 m is (#421; [world-map.md](world-map.md) §3; [mission-attendance.md](mission-attendance.md) §11) |
 | Map ceiling (§1) | **Implemented** | Per-region, 0 on open water. Two skirmish maps author roofed passages: the Ventfront's flanking tunnels, and the Kelp Labyrinth's wall runs and pocket arches |
-| Ground you do not fit through (§2) | **Implemented** | `movementSystem` routes around it: a hull whose straight course crosses ground that will not admit it at its depth searches the terrain grid (`pathfinding.ts`, A* over cells with `Terrain.admitsCell` as the one question) and follows the waypoints; each step is still resolved against the water column, at the precision its end is stored in (#2389), and slides along ground it grazes. A route is re-read on the Echo beat, when the ground changes, and when the hull's depth moves enough to change what admits it; a floor-follower's that ends short of its order, also the moment the hull is level with other ground, and any such route when others of its fleet, or a building, have held the hull off its next turn for a second ([#2395](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2395)). An order the ground seals off is walked to the reachable cell nearest it, or by a hull that climbs there to the nearest it can climb from ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)) |
+| Ground you do not fit through (§2) | **Implemented** | `movementSystem` routes around it: a hull whose straight course crosses ground that will not admit it at its depth searches the terrain grid (`pathfinding.ts`, A* over cells with `Terrain.admitsCell` as the one question) and follows the waypoints; each step is still resolved against the water column, at the precision its end is stored in (#2389), and slides along ground it grazes. A route is re-read on the Echo beat, when the ground changes, and when the hull's depth moves enough to change what admits it; a floor-follower's that ends short of its order, also the moment the hull is level with other ground, and any such route when others of its fleet, or a building, have held the hull off its next turn for a second ([#2395](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2395)), and when a hull is ordered to rise or has risen to a roof (#2394). An order the ground seals off is walked to the reachable cell nearest it, or by a hull that climbs there to the nearest it can climb from ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)) |
 | Thermocline (§1) | **Implemented** | Depth-dependent multiplier on detection, applied to contacts, Echo Marks and fauna hearing alike. `THERMOCLINE` in shared constants; the layer sits at 1,200 m and is not terrain, because it depends on both ends of a listening pair rather than on any cell |
 | Terrain raises, never lowers (§2) | **Implemented** | `depthSystem` holds a hull no deeper than the ground allows, at the ascent rate, without touching its depth order. Fauna get the horizontal refusal only — they carry no depth order, so nothing would lift them again |
 | Floor-following (§2) | **Implemented** | Engaged by a move whose depth is within `FOLLOW_FLOOR.ENGAGE_WITHIN_M` of the floor at its point, that floor read no deeper than `DEPTH.MAX_M` — `orderDepthAt` in the depth system, for an order as it is given and for a queued leg as it begins. Ended by a move into open water and by `Match.orderDepth()`, each of which sets a depth of its own; by an attack (`Match.orderAttackContact()`), which keeps the leg in flight; and by a harvest — `Match.orderHarvest()`, and every depth leg the harvest loop gives itself (`systems/harvest.ts`). The depth system retargets the hull each tick to the shallower of the local floor and the floor one cell ahead toward where it is steering (its next waypoint, else its order), minus `FOLLOW_FLOOR.CLEARANCE_M`, never deeper than `DEPTH.MAX_M`, through the ordinary descent/ascent rates and the descent's SIG. A climb at the end of a route that does not reach the order is kept, and so is the depth a way it opens needs (`keepTheWay` in `movement.ts`), on every map but the crater (#2391). Disengages at the hull's effective PR edge, where the leg is dropped |
