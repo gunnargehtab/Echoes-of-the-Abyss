@@ -100,8 +100,8 @@ export const VEIL: Readonly<Record<ResolutionTier, number>> = {
  * fixed harmonic series says no more about what a contact is than a sine did.
  *
  * Amplitudes rather than proportions, and they carry the thump's weight: the
- * voice's gain peaks at `DRIVE_LEVEL.THUMP_PEAK`, under every family's own
- * strike, so how hard a thump lands is set here.
+ * oscillator's gain peaks at `DRIVE_LEVEL.THUMP_PEAK`, under every family's own
+ * strike before that family's `level`, so how hard a thump lands is set here.
  */
 export const THUMP_PARTIALS = [0.6, 0.85, 0.42] as const;
 
@@ -183,6 +183,16 @@ const DRIVE_LEVEL = {
  * being drowned out is the point (§4).
  */
 const KNOWN_LEVEL = 0.56;
+
+/**
+ * What the bus is charged for a family's voice brought forward, of its full power.
+ * TUNABLE, between two faults (`ContactVoice.load`).
+ *
+ * Charged as though it stood back, as a thump is, eight of them came forward by all
+ * of the 5 dB, on top of a bus they already filled. Charged in full they would not
+ * come forward at all. At half it is by three, and one or two alone still get all five.
+ */
+const FORWARD_COST = 0.5;
 
 /**
  * A thump's shape, seconds — §3's "low pressure-thump". TUNABLE.
@@ -375,9 +385,11 @@ const SWARM_SCATTER_FLOOR = 0.45;
  *
  * `RETURN_LIFT` is **the one number here with no doc-side argument** — a half,
  * because a return is the unloaded half of the cycle, and §8 does not say by
- * how much. It stays clear of the unclassified thump's own peak, because a
- * Tier-3 family that dipped under it on alternate strikes would be handing the
- * tier back every other event.
+ * how much. On the oscillator's own gain it stays clear of the unclassified
+ * thump's peak, because a Tier-3 family that dipped under it on alternate
+ * strikes would be handing the tier back every other event. The family's
+ * `level` comes after that, and turns both strikes and the tone between them
+ * down together, so it moves neither against the other.
  */
 export const RECIPROCATING = { STROKES: 2, RETURN_LIFT: 0.5 } as const;
 
@@ -689,7 +701,7 @@ export class ContactVoice {
   /** What the voice was last aimed at, so an unchanged tick writes nothing over an event. */
   private aimed = '';
   private heard = 0;
-  /** What the bus is charged for it, of its own level: `KNOWN_LEVEL` once it is no longer news. */
+  /** What the bus is charged for it, of the power it has as news. */
   private costs = 1;
   /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
   private placed = false;
@@ -767,14 +779,17 @@ export class ContactVoice {
    * tenth of its level costs a hundredth of a fresh contact, and charging it as
    * one turned down the live contact to make room for something inaudible.
    *
-   * With one exception. A contact brought forward (`forward`) is charged as though it
-   * still stood back. Charged for the 5 dB, a full bus of them, which is the usual one,
-   * would take 3 back from every voice on it: going quiet would bring what is known
-   * forward by two, and an arrival would come in 3 dB down.
+   * With one exception. A contact brought forward (`forward`) is not charged for all
+   * of it. Charged for the 5 dB, a full bus of thumps, which is the usual one, would
+   * take 3 back from every voice on it: going quiet would bring what is known forward
+   * by two, and an arrival would come in 3 dB down. So a thump is charged as though it
+   * still stood back. It is silent for three quarters of its period, and there is room.
+   * A family's voice never stops, so there is not, and it is charged for half
+   * (`FORWARD_COST`, #2254). Either way a full bus stands 3 dB over the rule.
    */
   get load(): number {
     const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
-    return duty * (this.heard * this.costs) ** 2;
+    return duty * this.heard ** 2 * this.costs;
   }
 
   /**
@@ -845,9 +860,10 @@ export class ContactVoice {
     const heard = inputs.struck === false ? 0 : inputs.freshness;
     const back = heard > this.heard || inputs.breaksInS !== undefined;
     const ramp = back ? REFRESH_SNAP_S : 0.25;
-    this.aim(this.out.gain, levelFor(inputs), now, ramp);
+    this.aim(this.out.gain, levelFor(inputs) * (timbre?.level ?? 1), now, ramp);
     this.heard = heard;
-    this.costs = inputs.known === true ? KNOWN_LEVEL : 1;
+    const forward = inputs.forward === true && timbre !== null;
+    this.costs = inputs.known !== true ? 1 : forward ? FORWARD_COST : KNOWN_LEVEL ** 2;
 
     // --- Timbre ------------------------------------------------------------
     // Far water is dull water, at the tiers that were sent a range. Tier 1 was
@@ -1060,7 +1076,7 @@ export class ContactVoice {
       this.strokePhase = (stroke + 1) % RECIPROCATING.STROKES;
       // The stroke rings at the full drive-signature bump; the return lifts a
       // share of it and is over in a knock. Both stay above the unclassified
-      // thump's own peak, which is what keeps every strike a Tier-3 event.
+      // thump's own peak on this gain (`RECIPROCATING`).
       const lift = stroke === 0 ? 1 : RECIPROCATING.RETURN_LIFT;
       const shape = stroke === 0 ? ENVELOPE.BREATH : ENVELOPE.TICK;
       this.strike(at, this.oscBase * (1 + (DRIVE_LEVEL.BUMP - 1) * lift), shape);

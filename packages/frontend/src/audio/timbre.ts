@@ -55,6 +55,18 @@ export interface ContactTimbre {
   jitter: number;
   /** Waveform of the fundamental. */
   wave: OscillatorType;
+  /**
+   * How far the whole voice is turned down, linear. TUNABLE, and set by what it
+   * measures (tools/audio-meter, `timbre:*-known-silent`).
+   *
+   * Every family is held at one gain and charged to the bus alike
+   * (`ContactVoice.load`), and they are not alike: a square wave carries nearly
+   * five decibels more than a sawtooth of the same height. Without this, eight
+   * Consortium hulls brought forward peak 4 dB over the exposure strike, which §12
+   * keeps as the loudest cue, and eight torpedoes 6 (#2254). With it, eight of any
+   * one family from 250 m out stay under the strike in any water.
+   */
+  level: number;
 }
 
 export const FACTION_TIMBRE: Record<Faction, ContactTimbre> = {
@@ -69,6 +81,7 @@ export const FACTION_TIMBRE: Record<Faction, ContactTimbre> = {
     rateHz: 2.4,
     jitter: 0,
     wave: 'square',
+    level: 0.5,
   },
   // Breathing: muscle and fluid, arrhythmic. No softer for being quiet: a
   // contact carries no loudness, so a low SIG is heard as a lower tier (§8).
@@ -78,6 +91,7 @@ export const FACTION_TIMBRE: Record<Faction, ContactTimbre> = {
     rateHz: 0.5,
     jitter: 0.85,
     wave: 'sine',
+    level: 0.85,
   },
   // Many small things agreeing — clicks that phase into unison.
   [Faction.Directorate]: {
@@ -86,9 +100,17 @@ export const FACTION_TIMBRE: Record<Faction, ContactTimbre> = {
     rateHz: 9,
     jitter: 0.35,
     wave: 'triangle',
+    level: 0.6,
   },
   // Pure tone: crystal, sustained, harmonic.
-  [Faction.Hadron]: { mechanism: 'drone', baseHz: 196, rateHz: 0, jitter: 0, wave: 'sawtooth' },
+  [Faction.Hadron]: {
+    mechanism: 'drone',
+    baseHz: 196,
+    rateHz: 0,
+    jitter: 0,
+    wave: 'sawtooth',
+    level: 0.8,
+  },
 };
 
 /**
@@ -116,6 +138,7 @@ export const CREATURE_TIMBRE: ContactTimbre = {
   rateHz: 0.16,
   jitter: 0.6,
   wave: 'sine',
+  level: 0.5,
 };
 
 /**
@@ -148,6 +171,7 @@ export const ORDNANCE_TIMBRE: ContactTimbre = {
   rateHz: 4,
   jitter: 0.45,
   wave: 'square',
+  level: 0.4,
 };
 
 /**
