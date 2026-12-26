@@ -168,6 +168,8 @@ export function mapLife(
         STATION: { alongM: Math.PI * TRENCH.MOTION.radiusM, acrossM: 14, depthM: 0 },
       });
       hang('env-comb-jelly', at, COMBS.COUNT, COMBS.DEPTH_M, COMBS.SPREAD_M, COMBS.MOTION, 60);
+      const { COUNT, DEPTH_M } = COMBS.DEEP;
+      hang('env-comb-jelly', at, COUNT, DEPTH_M, COMBS.SPREAD_M, COMBS.MOTION, 100);
     }
   }
   for (const at of riverSpots(terrain)) river(at, add);

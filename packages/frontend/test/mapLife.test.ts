@@ -126,6 +126,24 @@ describe('the animals of a skirmish map', () => {
     }
   });
 
+  it('hangs comb jellies down a trench to its floor, where a hull at the bottom sees them', () => {
+    for (const { map, terrain, life } of lists) {
+      const trenches = places(terrain).filter((at) => at.biome === Biome.AbyssalTrench);
+      assert.ok(trenches.length > 0, `${map.id} has no trench`);
+      for (const at of trenches) {
+        const column = life.filter(
+          (p) =>
+            p.slug === 'env-comb-jelly' &&
+            Math.hypot(p.xM - at.x, p.yM - at.y) <= MAP_LIFE.COMBS.SPREAD_M
+        );
+        const where = `${map.id}: the trench at ${at.x},${at.y}`;
+        const deep = column.filter((p) => p.motion!.depthM! > 1800);
+        assert.ok(deep.length >= 6, `${where} has ${deep.length} under the Mid-Water's floor`);
+        assert.ok(column.length - deep.length >= 10, `${where} has a bare Mid-Water`);
+      }
+    }
+  });
+
   it('leaves a Resonance Field bare', () => {
     for (const { map, terrain, life, fields } of lists) {
       const silent = places(terrain).filter((at) => at.biome === Biome.ResonanceField);
