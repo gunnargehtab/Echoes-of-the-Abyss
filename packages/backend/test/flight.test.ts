@@ -592,6 +592,43 @@ describe('a deck beside a wall (#2390)', () => {
       }
     });
   }
+
+  it('comes round to its stations when the carrier drives up to a wall with its craft out', () => {
+    // The deck is emptied in open water, and then the carrier is sent up to the wall. A
+    // station turns across it from its craft there, and one way round is rock.
+    for (const [mapId, kind, from, to] of [
+      ['ventfront-divide', UnitKind.Offertory, [3025, 3859], [2674, 3367]],
+    ] as const) {
+      const faction = statsFor(kind).faction!;
+      const enemy = faction === Faction.Bathyarch ? Faction.Pelagia : Faction.Bathyarch;
+      const match = new Match(mapById(mapId), { fauna: false, seed: 838 });
+      match.addPlayer(0, faction);
+      match.addPlayer(1, enemy);
+      const eid = hull(match, 0, faction, kind, ...from, 600);
+      const foe = hull(match, 1, enemy, UnitKind.Corvette, from[0], from[1] + 700, 600);
+      Heading.rad[eid] = Math.PI / 2;
+      advance(match, FLIGHT.LAUNCH_INTERVAL_S * statsFor(kind).flight!.capacity + 1);
+      const flight = flightOf(match, eid);
+      assert.equal(
+        flight.length,
+        statsFor(kind).flight!.capacity,
+        'the premise: the deck is empty'
+      );
+      // Nothing left to chase: stations are the subject.
+      Position.x[foe] = 200;
+      Position.y[foe] = 7800;
+      match.orderMove(0, eid, ...to);
+      advance(match, 75);
+      for (const craft of flight) {
+        const [dx, dy] = [
+          Position.x[craft]! - Position.x[eid]!,
+          Position.y[craft]! - Position.y[eid]!,
+        ];
+        const which = `a craft ${dx.toFixed(0)}, ${dy.toFixed(0)} m off its carrier`;
+        assert.equal(MoveOrder.active[craft], 0, `${which} never came to its station`);
+      }
+    }
+  });
 });
 
 describe('what a flight costs the 60 Hz step', () => {

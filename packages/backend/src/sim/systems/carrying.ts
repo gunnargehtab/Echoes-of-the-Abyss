@@ -179,8 +179,9 @@ const apart = (a: number, b: number): number =>
  * Land a carrier's whole hold around it, at its depth. Returns what landed.
  *
  * A ring, not a pile: `HOLD.LANDING_RING_RADII` of the carrier's own radius,
- * spread evenly, so separation has nothing to untangle on the tick the hold
- * opens. Where a place on it is rock the hull takes the nearest that is not (#2390).
+ * spread evenly, so in open water separation has nothing to untangle on the tick
+ * the hold opens. Where a place on it is rock the hull takes the nearest free one
+ * that is not (#2390), and in a corner with none left, one that is taken.
  * Each landed hull arrives with no orders and no posture — where it is and how
  * deep it is are the carrier's, and the rest is the player's next order. The
  * Antiphon's landing carries the Spire's grant on a clock, on the hulls it

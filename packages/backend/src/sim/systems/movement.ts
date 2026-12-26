@@ -327,6 +327,37 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
 }
 
 /**
+ * Whether a craft's way round its carrier on this side, from where it is to where it
+ * is bound, is water at its own depth: the arc `clear` off the carrier's centre, a
+ * sixteenth of a turn at a time. Side 1 leaves the carrier to starboard, so the
+ * bearing it is seen on falls; -1 leaves it to port.
+ */
+function roundsInWater(
+  world: SimWorld,
+  eid: number,
+  carrier: number,
+  clear: number,
+  side: number
+): boolean {
+  const { terrain } = world;
+  const x = Position.x[carrier]!;
+  const y = Position.y[carrier]!;
+  const from = Math.atan2(Position.y[eid]! - y, Position.x[eid]! - x);
+  const to = Math.atan2(aim.y - y, aim.x - x);
+  const turn = Math.PI * 2;
+  const sweep = ((((from - to) * side) % turn) + turn) % turn;
+  const steps = Math.ceil(sweep / (turn / 16));
+  for (let i = 1; i < steps; i++) {
+    const angle = from - (side * sweep * i) / steps;
+    const px = x + Math.cos(angle) * clear;
+    const py = y + Math.sin(angle) * clear;
+    if (px < 0 || py < 0 || px > terrain.widthM || py > terrain.heightM) return false;
+    if (!terrain.admits(px, py, Position.depth[eid]!)) return false;
+  }
+  return true;
+}
+
+/**
  * A craft goes round its own carrier, never through it (#863;
  * docs/systems-combat.md §15).
  *
@@ -342,6 +373,8 @@ function deepestRouteM(eid: number, depthM: number, holdDepthM: number): number 
  * apart at, the craft steers along the tangent on the side the aim lies —
  * counter-clockwise when the three points are exactly in line, which is the
  * case that found this and the one a ring angle of pi lands on to the metre.
+ * Where rock is on the way round that side and not on the other it takes the
+ * other: a carrier against a wall pinned a craft between the two (#2390).
  * A craft already touching its carrier (the carrier drove into it) slides
  * round it instead, and `separationSystem` puts it clear without moving the
  * carrier. An aim inside the disk is left alone: nothing sends a craft there
@@ -375,7 +408,10 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   const d2 = cx * cx + cy * cy;
   // Left or right of the leg, and which side of the carrier to pass.
   const cross = cx * ay - cy * ax;
-  const side = cross < 0 ? -1 : 1;
+  let side = cross < 0 ? -1 : 1;
+  if (!roundsInWater(world, eid, carrier, clear, side)) {
+    if (roundsInWater(world, eid, carrier, clear, -side)) side = -side;
+  }
 
   let dirX: number;
   let dirY: number;

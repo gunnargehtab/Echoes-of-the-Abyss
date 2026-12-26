@@ -564,8 +564,8 @@ export class Terrain {
    * is drawn in by half, which clears the side of any cell of water.
    *
    * It looks a sixteenth of the way round at a time, the higher bearing first: a
-   * fixed choice, since a hull has no side of its own here. `free` may refuse a place
-   * for a reason of the caller's. Out of a carrier that is in the rock itself any
+   * fixed choice, and either would do. `free` may refuse a place for a reason of the
+   * caller's. Out of a carrier that is in the rock itself any
    * water on the ring will do.
    *
    * Returns the bearing it took, or NaN where there was none: `out` is then the place
