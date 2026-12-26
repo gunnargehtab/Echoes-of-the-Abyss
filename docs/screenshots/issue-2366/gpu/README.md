@@ -11,12 +11,15 @@ pictures came from a software rasteriser. This is the run it owed on
 tilts, Low and the palettes. Up to `958cae736` the branch has changed nothing it draws since.
 
 - **The graphics card has room.** The dearest view of nine maps takes 5.53 ms of gate 6's 8.
-- **The processor has not.** The three skirmish maps cost it 5 to 8 ms a frame more than before, most of it to place the
-  lantern jellies' points again each frame. A match then drops frames at the cameras gate 6 names, and `main` drops
-  none. That wants a fix before the merge ([below](#the-processors-time)).
+- **The processor had not,** until the lantern jellies' lights moved to the card. As the run read it, a match dropped 44
+  frames of 2,910 at the cameras gate 6 names, and `main` drops none. At `4a9b41b07` it drops 3 of 2,891
+  ([below](#after-the-lights-moved)).
 - **A lit mission's join holds a frame for 0.7 to 0.9 s,** where [#1495](../../issue-1495/README.md) had left 138 ms.
   `main` holds one for 1.1 to 2.2 s today, so the branch did not bring the stall ([below](#the-join)).
-- **Nothing here is accepted yet.** The looks are the owner's to judge, on Look Calls.
+- **The owner took all five looks on 26 December 2026,** on Look Calls. The campaign, the animals, and what people left with
+  the roofs stand as built. Two were taken with a change: the beds, gardens and rows with overlapping glows held to 1.5
+  plants' light, and the Labyrinth's walls with some light on their faces, from something at their foot. Both are built in
+  [#2407](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2407).
 
 ## Kelp beds and gardens
 
@@ -168,8 +171,27 @@ life taken out of the page ([profile.mjs](profile.mjs)):
 | Home | 4.17 | 10.45 | 8.48 | 5.46 |
 | Beside a river of them | 2.51 | 10.70 | 6.81 | |
 
-**A fix to try:** place the points in the vertex program, from the matrices the bells already send, as a beam's snow
-is placed (`beamMotes.ts`). Skipping the lanterns out of view is not enough, since Home has 136 of them in it.
+### After the lights moved
+
+`205551ead` hangs each point from its bell in the vertex program, from the matrices the bells already send, and the page's
+thread writes none of them. The same scripts at `4a9b41b07`:
+
+| | Before | Built | After |
+| --- | ---: | ---: | ---: |
+| Frames lost at gate 6's four cameras, on the three skirmish maps | 0 of 2,889 | 44 of 2,910 | 3 of 2,891 |
+| The world view's work at Home on Ventfront, `profile.mjs` | 4.17 ms | 10.45 ms | 6.19 ms |
+| The same beside a river of lanterns | 2.51 ms | 10.70 ms | 6.23 ms |
+| Gate 6's queued GPU time there, Home, Close, Low camera, Survey | 2.54, 3.05, 2.74, 2.38 | 3.38, 3.88, 3.43, 3.29 | 3.22, 3.68, 3.30, 3.14 |
+
+- **The three lost frames** are one interval each, 33.4 ms at most: two in the Labyrinth and one in the Rift Corridor, all
+  from the low camera.
+- **The profile was taken with no window,** where the run's had one. Gate 6's processor time reads the same either way, 4.35
+  and 4.44 ms at Home.
+- **No light moved.** With the match's clock and the camera's sway held, `3df3c3e96` and `4a9b41b07` draw 46 lights of 12
+  pixels or more in the same places, 0.00 pixels apart in the median ([lanterns.mjs](lanterns.mjs),
+  [lanterns.py](lanterns.py)). One reads 2.67 pixels off, where a speck of snow crosses it.
+
+![Three crops, before the move and after it: a river of violet lanterns past the trench, one lantern before a cluster of them, and one from 60 m by a lit grove. The two columns are the same](lanterns.jpg)
 
 ## The join
 

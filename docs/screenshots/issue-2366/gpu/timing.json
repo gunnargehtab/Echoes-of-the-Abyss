@@ -1088,5 +1088,101 @@
    "home, no lanterns": {"frameMs": 10.46, "connMs": 5.46, "gpuMs": 7.05, "jellyLights": 0, "lanterns": {"hung": 0, "passed": 0}},
    "home, no animals": {"frameMs": 11.47, "connMs": 6.05, "gpuMs": 8.21, "jellyLights": 0, "lanterns": {"hung": 0, "passed": 0}}
   }
+ },
+ "afterTheMove": {
+  "commit": "4a9b41b07",
+  "runs": {
+   "ventfront": [
+    {"camera": "home", "drawn": "high", "calls": 159, "triangles": 1017016, "queuedGpuMs": 3.22, "worstQueuedGpuMs": 6.84, "gpuMs": 7.74, "frameMs": 8.28, "connMs": 4.44, "overlayMs": 1.66},
+    {"camera": "close", "drawn": "high", "calls": 145, "triangles": 1065024, "queuedGpuMs": 3.68, "worstQueuedGpuMs": 4.63, "gpuMs": 7.95, "frameMs": 8.51, "connMs": 5.01, "overlayMs": 1.55},
+    {"camera": "low", "drawn": "high", "calls": 152, "triangles": 1050896, "queuedGpuMs": 3.3, "worstQueuedGpuMs": 4.37, "gpuMs": 7.81, "frameMs": 8.37, "connMs": 4.87, "overlayMs": 1.5},
+    {"camera": "survey", "drawn": "high", "calls": 169, "triangles": 1025682, "queuedGpuMs": 3.14, "worstQueuedGpuMs": 4.07, "gpuMs": 7.88, "frameMs": 8.41, "connMs": 4.55, "overlayMs": 1.66}
+   ]
+  },
+  "paced": {
+   "ventfront": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 242, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.8, "over25": 0},
+    {"camera": "low", "frames": 242, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17.1, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "life-field", "frames": 148, "meanMs": 33.9, "medianMs": 33.3, "p95Ms": 50, "worstMs": 66.7, "over25": 138},
+    {"camera": "wreck", "frames": 133, "meanMs": 37.47, "medianMs": 33.3, "p95Ms": 50.1, "worstMs": 66.7, "over25": 133}
+   ],
+   "labyrinth": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "low", "frames": 240, "meanMs": 16.81, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.4, "over25": 2},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17.1, "over25": 0},
+    {"camera": "bed", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "life-field", "frames": 202, "meanMs": 24.75, "medianMs": 16.8, "p95Ms": 33.4, "worstMs": 50, "over25": 95},
+    {"camera": "wreck", "frames": 300, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0}
+   ],
+   "rift": [
+    {"camera": "home", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "close", "frames": 240, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 17, "over25": 0},
+    {"camera": "low", "frames": 241, "meanMs": 16.74, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 1},
+    {"camera": "survey", "frames": 241, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 16.9, "over25": 0},
+    {"camera": "bed", "frames": 298, "meanMs": 16.84, "medianMs": 16.7, "p95Ms": 16.8, "worstMs": 33.3, "over25": 3},
+    {"camera": "life-field", "frames": 299, "meanMs": 16.67, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 17, "over25": 0},
+    {"camera": "wreck", "frames": 298, "meanMs": 16.72, "medianMs": 16.7, "p95Ms": 16.9, "worstMs": 33.4, "over25": 1}
+   ]
+  },
+  "profile": {
+   "home": {
+    "frames": 335,
+    "frameMs": 12.24,
+    "connMs": 7.13,
+    "overlayMs": 2.17,
+    "whole": {
+     "loop PerspectiveView.ts:1097": 7.001,
+     "renderFrame PerspectiveView.ts:5459": 6.986,
+     "WebGLRenderer.render chunk-S3X4HIOH.js:42627": 5.386,
+     "render highFrame.ts:357": 4.448,
+     "_tick chunk-2DHY53VL.js:2513": 4.198,
+     "renderScene chunk-S3X4HIOH.js:42795": 4.186,
+     "update chunk-2DHY53VL.js:2811": 4.168,
+     "renderObject chunk-S3X4HIOH.js:42889": 4.157,
+     "renderObjects chunk-S3X4HIOH.js:42875": 4.157,
+     "WebGLRenderer.renderBufferDirect chunk-S3X4HIOH.js:42431": 3.967,
+     "setProgram chunk-S3X4HIOH.js:43024": 3.233,
+     "render chunk-MKGKKEVZ.js:242": 2.091,
+     "render pixi__js.js:6875": 2.091,
+     "emit chunk-MKGKKEVZ.js:109": 2.088,
+     "draw EchoRenderer.ts:6687": 2.067,
+     "render chunk-MKGKKEVZ.js:814": 2.051,
+     "_updateRenderGroups chunk-MKGKKEVZ.js:888": 1.51,
+     "_buildInstructions chunk-MKGKKEVZ.js:922": 1.505,
+     "getProgram chunk-S3X4HIOH.js:42913": 1.478,
+     "collectRenderablesWithEffects chunk-2DHY53VL.js:439": 1.435,
+     "collectRenderables chunk-2DHY53VL.js:419": 1.433,
+     "addRenderable chunk-PZWGTZ45.js:793": 1.354,
+     "updateGpuContext chunk-EYWEPDXL.js:1648": 1.296,
+     "buildContextBatches chunk-EYWEPDXL.js:1172": 1.19,
+     "render searchlightCast.ts:119": 1.101,
+     "getParameters chunk-S3X4HIOH.js:36642": 0.973,
+     "upload chunk-S3X4HIOH.js:35949": 0.95,
+     "drawContacts EchoRenderer.ts:7626": 0.884,
+     "traceCircle EchoRenderer.ts:2394": 0.802,
+     "tick environmentLayer.ts:909": 0.777,
+     "tickFixture environmentLayer.ts:685": 0.766,
+     "projectObject chunk-S3X4HIOH.js:42735": 0.653,
+     "penTo EchoRenderer.ts:2467": 0.643,
+     "drawHazards EchoRenderer.ts:7217": 0.485,
+     "seabedDepthAtM perspectiveTerrain.ts:34": 0.483,
+     "execute chunk-PZWGTZ45.js:814": 0.444,
+     "execute chunk-EAG26QOL.js:77": 0.435,
+     "updateMatrixWorld chunk-S3X4HIOH.js:7333": 0.417,
+     "update chunk-S3X4HIOH.js:35030": 0.4,
+     "buildLine chunk-EYWEPDXL.js:129": 0.392
+    }
+   },
+   "home, as built": {"frameMs": 11.07, "connMs": 6.19, "gpuMs": 8.33, "jellyLights": 95328, "lanterns": null},
+   "river, as built": {"frameMs": 10.86, "connMs": 6.23, "gpuMs": 6.55, "jellyLights": 95328, "lanterns": null},
+   "home, beads on the screen alone": {"frameMs": 11.12, "connMs": 6.26, "gpuMs": 7.98, "jellyLights": 95328, "lanterns": {"hung": 136, "passed": 152}},
+   "river, beads on the screen alone": {"frameMs": 10.97, "connMs": 5.96, "gpuMs": 6.79, "jellyLights": 95328, "lanterns": {"hung": 50, "passed": 238}},
+   "home, no lanterns": {"frameMs": 11.15, "connMs": 6.03, "gpuMs": 7.85, "jellyLights": 95328, "lanterns": {"hung": 0, "passed": 0}},
+   "home, no animals": {"frameMs": 10.87, "connMs": 5.8, "gpuMs": 7.69, "jellyLights": 95328, "lanterns": {"hung": 0, "passed": 0}}
+  }
  }
 }
