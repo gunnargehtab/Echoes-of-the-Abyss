@@ -257,7 +257,7 @@ best ground it has for it:
 | Story | What stands | Its ground, the best first |
 | --- | --- | --- |
 | Dead works | A rig, and two lengths of its pipe on one line away from it | Thermal Vein, 38 to 62 m from a chimney; a vein's bare floor; Open Water |
-| A wreck | The ore hauler, her back broken | Kelp Forest, by a lit cluster outside any marked bed; Open Water |
+| A wreck | The ore hauler, her back broken | Kelp Forest, by a lit cluster outside any marked bed or garden; Open Water |
 | Directorate leavings | Three growths, no two of a size | Thermal Vein, at a chimney's foot; Abyssal Trench |
 | Knights' leavings | One shrine | Resonance Field, by its own seams |
 

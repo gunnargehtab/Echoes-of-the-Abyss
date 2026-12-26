@@ -150,6 +150,8 @@ export interface LeftOn {
   terrain: TerrainGrid;
   fields: readonly ResourceNodeInfo[];
   beds: readonly KelpBed[];
+  /** Whether its kelp is a garden's, where nobody leaves a wreck lying. */
+  garden?: boolean;
   /** Everything the scatter stands at either quality, which a story gives way to. */
   standing: Stood;
   /** What of it stands at both, and so may light a story. */
@@ -208,7 +210,7 @@ export function leavings(map: LeftOn, specs: readonly PropSpec[]): PropPlacement
 
 /** The first place in a quarter's own order a story fits, stood; null where none does. */
 function inQuarter(
-  { terrain, always }: LeftOn,
+  { terrain, always, garden = false }: LeftOn,
   story: Story,
   s: number,
   col0: number,
@@ -223,6 +225,7 @@ function inQuarter(
     );
   };
   for (const [g, { biome, beside }] of story.grounds.entries()) {
+    if (garden && biome === Biome.KelpForest) continue;
     // Where to look: round each light of the quarter, or in each of its cells.
     const spots = (
       beside === undefined

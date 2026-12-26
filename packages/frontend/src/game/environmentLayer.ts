@@ -368,6 +368,8 @@ export class EnvironmentLayer {
   private fields: readonly ResourceNodeInfo[] = [];
   /** The room's kelp beds (environment.ts `scatterBeds`), held as the fields are. */
   private beds: readonly KelpBed[] = [];
+  /** Whether its open kelp is a garden's, and stands in lines (environment.ts `GARDEN`). */
+  private garden = false;
   /** Which of them lie open, and how much of its height each one's kelp stands at now. */
   private bedOpens: boolean[] = [];
   private bedHeights: number[] = [];
@@ -424,6 +426,7 @@ export class EnvironmentLayer {
   private dressing(terrain: TerrainPayload): ReturnType<typeof placeAll> {
     return placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
       beds: this.beds,
+      garden: this.garden,
       high: this.worldPass,
     });
   }
@@ -625,6 +628,11 @@ export class EnvironmentLayer {
     this.beds = beds;
     this.bedOpens = beds.map(() => false);
     this.bedHeights = beds.map(() => 1);
+  }
+
+  /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
+  setGarden(garden: boolean): void {
+    this.garden = garden;
   }
 
   /**

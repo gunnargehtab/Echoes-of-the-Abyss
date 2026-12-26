@@ -4293,7 +4293,24 @@ in the beds a map marks before it gathers anywhere else, since a bed is the kelp
 drags, hides and pays ([systems-flora.md](systems-flora.md) §1). At High the forest between
 them stands its own single plants, each with its own light, and a grove's few lit plants
 carry the light of the ones they stand for. A wall or a shelf's rim grows its kelp on its
-level part and never on its cliff. What people left stands
+level part and never on its cliff.
+
+**A garden stands in lines**
+([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). Its kelp was
+planted: the Commune's plateaus are farm rows lit by their own trail
+([habitats.md](habitats.md) §2), and the Furrow is "a green terrace on bare rock, lit from
+its own pigment" ([mission-deep-furrow.md](mission-deep-furrow.md) §1). So a map may be named
+a garden, and each of its kelp cells then stands three plants down its middle, north to south,
+every one with its own light, and the line runs on into the next cell. The Furrow and the Kell
+Shoulder are the two. Marr Plateau's gardens are beds its map marks, and stand as beds. A cell answers for itself, so a furrow a mission sows stands its kelp as it turns.
+Three forms were written. **A grove**, as a bed has, says a hull is gripped there, and none
+is. **A line lit one plant in three**, as a grove is, set the lights as far apart down a line
+as between two, and read as a lattice of lamps. **A line lit all along it** is taken. The
+owner had the crater's wild forest broken out of its rows
+([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows say
+that somebody planted them; here somebody did.
+
+What people left stands
 beside a place's light, one of each story to a quarter of the chart
 ([environments.md](environments.md) "Where they stand"). Sorrowgate is the
 exception and keeps an even scatter: its frames were accepted on it.

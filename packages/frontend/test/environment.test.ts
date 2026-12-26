@@ -12,7 +12,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
-import { Biome, ResourceKind, type ResourceNodeInfo } from '@echoes/shared';
+import {
+  ANHOLT_FURROW_GROUND,
+  Biome,
+  GARDEN_MAPS,
+  paintGround,
+  PLACED_GROUND,
+  ResourceKind,
+  type ResourceNodeInfo,
+} from '@echoes/shared';
 import { authoredFloorAtM } from '../src/game/authoredFloor.ts';
 import {
   BED_CLUSTERS,
@@ -22,12 +30,14 @@ import {
   FIELD_PROP_SLUG,
   FIELD_STAND,
   fieldRadiusM,
+  GARDEN,
   LOOK_DENSITY,
   mapProps,
   OPEN_KELP_SHARE,
   placeProps,
   PROP_INSTANCE_CAP,
   PROP_TRI_RESERVATION,
+  propSpec,
   scatterBeds,
   scatterFields,
   scatterProps,
@@ -563,6 +573,76 @@ describe('kelp beds', () => {
     away.floor[0] = 900;
     away.biomes[0] = Biome.AbyssalTrench;
     assert.deepEqual(own(away), own(terrain), 'a change outside the bed moved it');
+  });
+});
+
+describe('a garden’s kelp (#2381)', () => {
+  /** The Furrow's ground, as the room sends it: the garden of two missions. */
+  const furrow = () => {
+    const cells = paintGround(ANHOLT_FURROW_GROUND);
+    return {
+      cols: cells.cols,
+      rows: cells.rows,
+      cellM: cells.cellM,
+      biomes: Array.from(cells.biomes),
+      floor: Array.from(cells.floor),
+      ceiling: Array.from(cells.ceiling),
+    };
+  };
+  const dressed = (terrain: ReturnType<typeof furrow>, high = false) =>
+    placeProps(terrain, ENVIRONMENT_PROPS, 'standard', [], [], { garden: true, high });
+  const kelp = (list: ReturnType<typeof dressed>) =>
+    list.filter((p) => p.slug === BED_CLUSTERS.slug);
+
+  it('stands in lines down its cells, each plant level and with its own light', () => {
+    const terrain = furrow();
+    const garden = [...terrain.biomes.keys()].filter((i) => terrain.biomes[i] === Biome.KelpForest);
+    assert.equal(garden.length, 12, 'the premise: the furrow is twelve cells');
+    for (const high of [false, true]) {
+      const plants = kelp(dressed(terrain, high));
+      // The scatter stood two: most of its cells lie beside a wall or a step.
+      assert.equal(plants.length, garden.length * GARDEN.PLANTS, high ? 'High' : 'Low');
+      for (const p of plants) {
+        const off = Math.abs(p.xM / terrain.cellM - Math.floor(p.xM / terrain.cellM) - 0.5);
+        assert.ok(off * terrain.cellM <= GARDEN.STRAY_M, `${p.xM.toFixed(0)} is off its line`);
+        assert.equal(p.glow, 1, 'a line is lit all along it');
+        const floors = [-9, 0, 9].map((d) => authoredFloorAtM(terrain, p.xM + d, p.yM));
+        assert.ok(Math.max(...floors) - Math.min(...floors) <= BED_STEP_M, 'a plant on the wall');
+      }
+    }
+  });
+
+  it('stands a furrow a mission sows as it turns, and moves no other plant', () => {
+    const before = furrow();
+    const after = furrow();
+    // docs/mission-deep-furrow.md §11, the Second Furrow: x 2,250 to 2,750.
+    const sown = (p: { xM: number }) => p.xM >= 2250;
+    for (let row = 7; row < 10; row++) {
+      for (let col = 9; col < 11; col++) {
+        assert.equal(before.biomes[row * before.cols + col], Biome.AbyssalTrench, 'the premise');
+        after.biomes[row * after.cols + col] = Biome.KelpForest;
+      }
+    }
+    assert.equal(kelp(dressed(before)).filter(sown).length, 0);
+    assert.equal(kelp(dressed(after)).filter(sown).length, 6 * GARDEN.PLANTS);
+    assert.deepEqual(
+      kelp(dressed(after)).filter((p) => !sown(p)),
+      kelp(dressed(before)),
+      'the sowing moved the first furrow'
+    );
+  });
+
+  it('is two shipped maps’ by name, and nobody’s wreck lies in one', () => {
+    assert.deepEqual([...GARDEN_MAPS].sort(), ['anholt-furrow', 'kell-shoulder']);
+    for (const id of GARDEN_MAPS) {
+      const cells = paintGround(PLACED_GROUND[id]!);
+      const stood = mapProps(id);
+      const lines = stood.filter((p) => p.slug === BED_CLUSTERS.slug);
+      assert.ok(lines.length >= 36, `${id} stands ${lines.length} plants`);
+      for (const p of stood.filter((left) => propSpec(left.slug)?.lies !== undefined)) {
+        assert.notEqual(cells.biomes[p.cellIndex], Biome.KelpForest, `${id}: ${p.slug} in a line`);
+      }
+    }
   });
 });
 

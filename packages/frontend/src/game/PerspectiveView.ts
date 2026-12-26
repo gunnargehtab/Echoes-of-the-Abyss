@@ -73,6 +73,7 @@ import {
   DEPTH,
   Faction,
   FLIGHT_CAMERA,
+  GARDEN_MAPS,
   HIGH_GRAPHICS,
   LOW_GRAPHICS,
   MODEL_LIGHTING,
@@ -1979,13 +1980,15 @@ export class PerspectiveView {
    * and which public landmarks its ground stands (gate 1). The landmarks
    * are the layer's to stand on the next rebuild, so a map named after the
    * ground arrived rebuilds the dressing now. Its kelp beds come with it and
-   * are dressed the same way (environment.ts `scatterBeds`, #2366). `skirmish`
+   * are dressed the same way (environment.ts `scatterBeds`, #2366), and a map
+   * that is a garden stands its open kelp in lines (`GARDEN`, #2381). `skirmish`
    * says whether its places hold decorative animals (mapLife.ts, #2367): a
    * mission's water holds what its author put in it.
    */
   setMap(mapId: string, beds: readonly KelpBed[] = [], skirmish = false): void {
     this.mapId = mapId;
     this.environment.setBeds(beds);
+    this.environment.setGarden(GARDEN_MAPS.has(mapId));
     this.environment.setLife(skirmish);
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);

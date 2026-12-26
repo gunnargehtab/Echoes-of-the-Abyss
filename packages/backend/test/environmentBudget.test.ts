@@ -13,7 +13,14 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { BLOOM_SHARE, CRYSTAL, ECONOMY, ResourceKind, type ResourceNodeInfo } from '@echoes/shared';
+import {
+  BLOOM_SHARE,
+  CRYSTAL,
+  ECONOMY,
+  GARDEN_MAPS,
+  ResourceKind,
+  type ResourceNodeInfo,
+} from '@echoes/shared';
 import { MAPS, MISSION_MAPS, terrainFor } from '../src/sim/maps/index.ts';
 import type { MapDefinition } from '../src/sim/maps/types.ts';
 import {
@@ -68,6 +75,11 @@ function bedsOf(map: MapDefinition) {
   ]);
 }
 
+/** What a map's dressing reads beside its cells and its fields, as the view hands it over. */
+function dressingOf(map: MapDefinition) {
+  return { beds: bedsOf(map), garden: GARDEN_MAPS.has(map.id) };
+}
+
 describe('environment prop budget over the shipped maps', () => {
   const heaviest = Math.max(
     ...ENVIRONMENT_PROPS.filter((spec) => spec.density > 0).map((spec) => spec.triBudget)
@@ -81,7 +93,7 @@ describe('environment prop budget over the shipped maps', () => {
         'standard',
         fieldsOf(map),
         [],
-        { beds: bedsOf(map) }
+        dressingOf(map)
       );
       const tris = placements.reduce(
         (sum, p) => sum + (ENVIRONMENT_PROPS.find((s) => s.slug === p.slug)?.triBudget ?? 0),
@@ -137,7 +149,7 @@ describe('environment prop budget over the shipped maps', () => {
         'standard',
         fieldsOf(map),
         [],
-        { beds: marked, high: true }
+        { ...dressingOf(map), high: true }
       );
       for (const [i, bed] of marked.entries()) {
         beds++;
@@ -185,7 +197,7 @@ describe('environment prop budget over the shipped maps', () => {
           'standard',
           fieldsOf(map),
           [],
-          { beds: bedsOf(map), high }
+          { ...dressingOf(map), high }
         ).filter((p) => !Object.values(FIELD_PROP_SLUG).includes(p.slug));
         for (const [seat, spawn] of map.spawns.entries()) {
           const yard = { x: spawn.x + spawn.foundryOffsetX, y: spawn.y + spawn.foundryOffsetY };
@@ -226,7 +238,7 @@ describe('environment prop budget over the shipped maps', () => {
         map.id === 'sorrowgate' ? 'sorrowgate' : 'standard',
         fieldsOf(map),
         [],
-        { beds: bedsOf(map), high: true }
+        { ...dressingOf(map), high: true }
       ).filter((p) => propSpec(p.slug)?.lies !== undefined);
       stood += left.length;
       for (const spawn of map.spawns) {
