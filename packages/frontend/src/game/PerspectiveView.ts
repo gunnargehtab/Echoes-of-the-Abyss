@@ -185,6 +185,15 @@ import {
   litSurface,
   type LitGroundSurface,
 } from './litGround.ts';
+import {
+  bakeLitApron,
+  installLitBorder,
+  type LitApron,
+  litApronSurface,
+  lightsPastEdge,
+  rimShadeTexture,
+  writeRimShade,
+} from './litApron.ts';
 import { lidShadeWeight, lidVisibility, writeLidShade } from './lidShade.ts';
 import {
   bakeOuterLit,
@@ -859,7 +868,11 @@ export class PerspectiveView {
     canvas: HTMLCanvasElement | null;
     texture: CanvasTexture | null;
     classes: Uint8Array<ArrayBuffer> | null;
+    /** At High, the ring's lit pixels and what they read (litApron.ts, #2369). */
+    lit: LitApron | null;
   } | null = null;
+  /** The world's light on the lit ring, past the edge of the mission's own pools. */
+  private readonly apronPools: { value: Texture } = { value: NO_POOLS };
   /**
    * The Rift at overview detail round a placed mission (worldOverview.ts,
    * #1459): one mesh in atlas metres, placed by its transform, built once for
@@ -1811,14 +1824,17 @@ export class PerspectiveView {
   }
 
   /** Bring the frame to the asked quality, and rebuild the ground it lights. */
-  private applyGraphicsQuality(): void {
+  private applyGraphicsQuality({ rebuild = true }: { rebuild?: boolean } = {}): void {
     const renderer = this.renderer;
     if (renderer === null) return;
     const was = this.high.on;
     if (this.qualityAsked === 'high') {
       const refusal = highRefusal({
         dreamStudy: this.dreamStudy,
-        placed: this.worldRegion !== null,
+        // High is a session's: it comes on with a mission's ground and goes
+        // with it, and the board and its flights draw the chart as Low does
+        // (docs/world-map.md §7.6, #2369).
+        board: this.worldRegion !== null && this.terrain === null,
         look: this.look,
       });
       if (refusal !== null) this.high.disable(refusal);
@@ -1852,8 +1868,10 @@ export class PerspectiveView {
       // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
-    // The ground is another material under High, over another bake.
-    if (this.terrain !== null) this.rebuildTerrain();
+    // The ground is another material under High, over another bake, and so is
+    // the ring round a placed mission.
+    this.dropApronMesh();
+    if (rebuild && this.terrain !== null) this.rebuildTerrain();
   }
 
   private dropGroundShadows(): void {
@@ -1961,8 +1979,10 @@ export class PerspectiveView {
     if (this.detailUniforms !== null && this.terrain !== null) {
       this.detailUniforms.uDuneSource.value = duneSource(mapId, this.terrain);
     }
-    if (this.outer?.detail != null && this.terrain !== null) {
-      this.outer.detail.uDuneSource.value = duneSource(mapId, this.terrain);
+    for (const detail of [this.outer?.detail, this.apron?.lit?.detail]) {
+      if (detail != null && this.terrain !== null) {
+        detail.uDuneSource.value = duneSource(mapId, this.terrain);
+      }
     }
     this.environment.setLandmarks(this.studyLandmarks(mapId));
     if (this.terrain !== null) this.rebuildDressing();
@@ -2011,6 +2031,9 @@ export class PerspectiveView {
       ceiling: [...terrain.ceiling],
     };
     this.placed = this.worldRegion !== null && region === this.worldRegion.id;
+    // A placed view turns High on with its session's ground, before that
+    // ground is built, so it is built once and lit (#2369).
+    this.applyGraphicsQuality({ rebuild: false });
     this.refreshGroundCache();
     if (fit) this.fitToMap();
     this.rebuildTerrain();
@@ -2127,6 +2150,7 @@ export class PerspectiveView {
   clearTerrain(): void {
     this.groundLeaving = false;
     if (this.terrain === null) return;
+    if (this.high.on && this.worldRegion !== null) this.openBorder();
     this.terrain = null;
     this.placed = false;
     this.disposeApron();
@@ -2140,6 +2164,21 @@ export class PerspectiveView {
     this.stones = [];
     this.environment.reset();
     this.cutOverview();
+    // The session is gone, and its light with it: the board is a chart.
+    this.applyGraphicsQuality();
+  }
+
+  /**
+   * Let the border go whole in this frame, as Low has ramped it out by now:
+   * High holds it until the session's ground does, and the overview has to be
+   * there in the frame that ground is not (#2369).
+   */
+  private openBorder(): void {
+    this.borderStrength = 0;
+    if (this.border !== null) this.border.uBorderStrength.value = 0;
+    const rect = this.missionRect();
+    if (rect !== null) this.snow.setBorder(rect, 0);
+    if (this.overview !== null) this.overview.mesh.visible = this.overview.ready;
   }
 
   /**
@@ -3720,7 +3759,8 @@ export class PerspectiveView {
     // baked, so its skin is cut from that one rather than baked again on the
     // join's held frame (#1495). The baseline seats no stones, so a ground
     // seating any still bakes its own; so does every entry with no baseline.
-    const baseline = this.baselineSkin();
+    // High bakes its own light, which no baseline holds.
+    const baseline = this.high.on ? null : this.baselineSkin();
     const apron = this.apron;
     // Under High the bake below also writes the lit ground's pixels
     // (`bakeOptions`), so they are allocated before it.
@@ -3961,6 +4001,8 @@ export class PerspectiveView {
     this.searchGround?.dispose();
     this.searchGround = null;
     this.lightSites = [];
+    if (this.apronPools.value !== NO_POOLS) this.apronPools.value.dispose();
+    this.apronPools.value = NO_POOLS;
     if (!this.high.on) {
       this.high.setLights(new Float32Array(0));
       return;
@@ -3987,6 +4029,16 @@ export class PerspectiveView {
     if (lights.length === 0) return;
     this.pools = poolTexture(terrain, lights, (xM, yM) => this.groundYAt(xM, yM));
     this.litPools.value = this.pools;
+    if (this.apron !== null) {
+      const { terrain: padded, pads } = this.apron;
+      const { cols, rows, cellM } = terrain;
+      const past = lightsPastEdge(
+        lights,
+        { widthM: cols * cellM, heightM: rows * cellM },
+        { xM: pads.west * cellM, zM: pads.north * cellM }
+      );
+      if (past.length > 0) this.apronPools.value = poolTexture(padded, past);
+    }
     this.sources = sourceCells(terrain, lights);
   }
 
@@ -4428,6 +4480,7 @@ export class PerspectiveView {
   private shadeRoofs(): void {
     this.shadeExterior();
     this.shadeOuterGround();
+    this.shadeLitApron();
     const shade = this.veilColor;
     for (const roof of this.roofs) {
       const positions = roof.mesh.geometry.getAttribute('position') as BufferAttribute;
@@ -4525,6 +4578,7 @@ export class PerspectiveView {
           canvas: null,
           texture: null,
           classes: null,
+          lit: null,
         };
       }
     }
@@ -4543,15 +4597,32 @@ export class PerspectiveView {
   }
 
   private disposeApron(): void {
-    this.apron?.cells?.dispose();
-    const mesh = this.apron?.mesh ?? null;
-    if (mesh !== null) {
-      this.scene.remove(mesh);
-      mesh.geometry.dispose();
-      (mesh.material as MeshBasicMaterial).map?.dispose();
-      (mesh.material as MeshBasicMaterial).dispose();
-    }
+    this.dropApronMesh();
     this.apron = null;
+  }
+
+  /** Let the ring's mesh go and keep its cells, for the next ground to stand it again. */
+  private dropApronMesh(): void {
+    const apron = this.apron;
+    if (apron === null || apron.mesh === null) return;
+    this.scene.remove(apron.mesh);
+    apron.mesh.geometry.dispose();
+    (apron.mesh.material as MeshBasicMaterial).map?.dispose();
+    (apron.mesh.material as MeshBasicMaterial).dispose();
+    apron.cells?.dispose();
+    apron.lit?.surface.relief.dispose();
+    apron.lit?.rim.dispose();
+    this.apron = {
+      terrain: apron.terrain,
+      pads: apron.pads,
+      mesh: null,
+      cells: null,
+      grid: null,
+      canvas: null,
+      texture: null,
+      classes: null,
+      lit: null,
+    };
   }
 
   /**
@@ -4580,6 +4651,10 @@ export class PerspectiveView {
     geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
     geometry.setIndex(new BufferAttribute(data.indices, 1));
+    if (this.high.on) {
+      this.standLitApron(geometry, grid);
+      return;
+    }
     const canvas =
       baseline !== null
         ? cutSeabed(baseline, {
@@ -4634,6 +4709,62 @@ export class PerspectiveView {
     apron.texture = texture;
     apron.classes = classes;
     this.shadeExterior();
+  }
+
+  /**
+   * The apron at High (litApron.ts; docs/world-map.md §7.4, #2369): the same
+   * mesh under the mission's own light, in the lit ground's own chain and
+   * order, its silt the edge cell's read on as the crater's outer ground's is.
+   * One more draw of the world pass, in place of the one Low makes. The seam
+   * into the overview and the cells another region's detail owns are Low's
+   * alone: the overview and every other detail are not drawn at full strength,
+   * which is all High draws (`syncWater`).
+   */
+  private standLitApron(geometry: BufferGeometry, grid: HeightGrid): void {
+    const apron = this.apron;
+    const terrain = this.terrain;
+    if (apron === null || terrain === null || this.renderer === null) return;
+    const surface = litApronSurface(
+      apron.terrain,
+      this.groundSeed,
+      this.seabedRange,
+      Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
+    );
+    const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
+    const cells = surveyCellTexture(terrain, surveyCellClasses(terrain));
+    installSurveyInk(material, terrain, cells, false, 'carrier');
+    let detail: GroundDetailUniforms | null = null;
+    if (this.detailTexture !== null && this.basaltTexture !== null) {
+      detail = installGroundDetail(
+        material,
+        terrain,
+        this.detailTexture,
+        duneSource(this.mapId, terrain),
+        this.basaltTexture
+      );
+    }
+    installLitGround(material, surface.relief, this.apronPools);
+    const rim = rimShadeTexture(terrain.cols, terrain.rows);
+    installLitBorder(material, this.borderUniforms(), rim);
+    const mesh = new Mesh(geometry, material);
+    mesh.layers.set(WORLD_LAYER);
+    this.scene.add(mesh);
+    apron.mesh = mesh;
+    apron.cells = cells;
+    apron.grid = grid;
+    apron.lit = { surface, detail, rim };
+    this.shadeExterior();
+    this.shadeLitApron();
+  }
+
+  /** The veil along the mission's edge, which the lit ring runs out from. */
+  private shadeLitApron(): void {
+    const lit = this.apron?.lit ?? null;
+    if (lit === null || this.terrain === null) return;
+    writeRimShade(lit.rim, this.terrain.cellM, (xM, yM) => {
+      this.displayShadeAt(xM, yM, this.veilColor);
+      return this.veilColor;
+    });
   }
 
   /**
@@ -4823,7 +4954,10 @@ export class PerspectiveView {
     const leaving = this.groundLeaving && this.terrainMesh !== null;
     if (
       leaving &&
-      this.borderStrength === 0 &&
+      // High's ring is lit and the board is not, so a return at High holds the
+      // session's frame whole until the board's ground can take its place: one
+      // cut, and no lit ground under an unlit world (§7.6 step 4, #2369).
+      (this.high.on || this.borderStrength === 0) &&
       (residency.get(home.id) !== undefined || residency.hasFailed(home.id))
     ) {
       this.clearTerrain();
@@ -5196,6 +5330,15 @@ export class PerspectiveView {
     if (canvas !== null && texture !== null) {
       rebakeSeabedCells(canvas, apron.terrain, this.groundSeed, this.seabedRange, shifted);
       texture.needsUpdate = true;
+    }
+    if (apron.lit !== null) {
+      // The cells and the ring round them, as the mission's own rebake takes.
+      bakeLitApron(apron.lit.surface, apron.terrain, this.groundSeed, this.seabedRange, {
+        col0: Math.max(0, shifted.col0 - 1),
+        row0: Math.max(0, shifted.row0 - 1),
+        col1: Math.min(apron.terrain.cols - 1, shifted.col1 + 1),
+        row1: Math.min(apron.terrain.rows - 1, shifted.row1 + 1),
+      });
     }
   }
 
@@ -6242,15 +6385,22 @@ export class PerspectiveView {
     this.focusDepthNowM = focusDepthM;
     const rect = this.worldRegion === null ? null : this.missionRect();
     if (rect !== null) {
-      this.borderStrength = stepBorderStrength(
-        this.borderStrength,
-        this.borderTarget,
-        this.borderAt === null ? 0 : now - this.borderAt,
-        this.swayHeld
-      );
+      // Whole at once at High, and until the session's ground goes: the world
+      // past the ring is a chart, and is never drawn beside lit water (#2369).
+      this.borderStrength = this.high.on
+        ? 1
+        : stepBorderStrength(
+            this.borderStrength,
+            this.borderTarget,
+            this.borderAt === null ? 0 : now - this.borderAt,
+            this.swayHeld
+          );
       this.borderAt = now;
       if (this.border !== null) this.border.uBorderStrength.value = this.borderStrength;
       this.snow.setBorder(rect, this.borderStrength);
+      if (this.high.on) {
+        this.high.setBorder([rect.x, rect.y, rect.widthM, rect.heightM], this.borderStrength);
+      }
     }
     // At full strength every overview fragment is the backdrop behind it, so
     // it is not drawn: a mission's frame pays for the world only while the

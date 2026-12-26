@@ -467,13 +467,17 @@ browser's compositor and a weaker card.
   2026 cannot be told from the old default, so it turns to High; a High stored then, and
   a pick of either made since, is kept. Low stays the choice for a card
   that cannot hold High, and a display that fails High's check draws Low by itself.
-- **High reaches a match drawn alone, on the standard surface.** That is every skirmish
-  and solo map, and the free-water crater the slice is judged in. A mission placed in the
-  continuous world and Sorrowgate's own surface draw Low, and Settings says so, until a
-  frame is accepted and they fold in
-  ([#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683)). The other
-  reading, the crater alone, would have left High behind a development URL flag, which
-  the line below refuses.
+- **High reaches every match on the standard surface.** That is every skirmish and solo
+  map, the free-water crater the slice is judged in, and since
+  [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) every campaign
+  mission but the prologue's. High is a session's: it comes on with the mission's ground
+  and goes with it. The campaign board and the flights to and from a mission are a chart
+  of the whole Rift, drawn as Low draws them at either quality
+  ([world-map.md](world-map.md) §7.6). Sorrowgate's own surface and its arch draw Low, and
+  Settings says so
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)). Until #2369 all eighteen placed missions did, under a refusal that
+  cited [#1683](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1683) and
+  outlived it.
 - **Low keeps its counts.** A frame-time ceiling at today's cost was the other reading of
   the decision. Counts are what Low's tests already hold, and the next line holds its
   cost.

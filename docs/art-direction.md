@@ -2678,7 +2678,15 @@ Built, in the free-water study alone:
   where the heard water ends, and a ring laid past it would draw heard water the
   simulation does not have. **Marks land on it, as on a placed mission's exterior**
   (#1556) would run the chart on with the ground, over ground with no cells. Low, and
-  every shipped map, keep the skirt at the edge.
+  every shipped map drawn alone, keep the skirt at the edge.
+- **A placed mission stands in lit ground.** A campaign mission is a rectangle of the
+  Rift with the region's own ground round it, and until
+  [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) all but two of
+  the twenty drew Low for want of it. The ring is lit as the mission is, from a bake of
+  its own at 16 pixels a cell, and gives way to the water behind it by the border's curve
+  ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
+  reads the same rectangle, so past the border a pixel's water eases from the ground's
+  depth to the ray's, and no edge of the ring is left on the far water.
 
 Not built: the scarp bands and the roofed cut's ruled sides
 ([free-water-slice.md](free-water-slice.md) §9). **The
