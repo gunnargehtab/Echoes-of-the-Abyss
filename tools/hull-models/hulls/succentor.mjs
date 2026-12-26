@@ -227,7 +227,7 @@
  *   further forward and its aft dome 1 m, 6.9 m apart for 7.5, both
  *   ahead of the head's lip.
  * - **The tail's spines** are seated on the facet under them (`spineRank`
- *   `on`) where `tergites` typed them over an orb's crown, and the tail
+ *   `on`) where they were typed over an orb's crown, and the tail
  *   spines beside the telson are 1.5 m further aft, with the tail's lip.
  *   The four marginal spines on the tail are new: with a pale lip on
  *   every deck plate the hull's unlit panels read a median edge of

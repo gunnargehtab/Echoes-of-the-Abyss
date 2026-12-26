@@ -236,7 +236,7 @@
  *   further off the keel: its heel, from the new shoulder to the old
  *   pivot, touched the scoop's back corner.
  * - **The spines** are seated on the facet under them (`spineRank` `on`)
- *   where `tergites` typed them 2 m over an orb's crown, and stand a
+ *   where they were typed 2 m over an orb's crown, and stand a
  *   metre ahead of the plate's middle. The barbs of plates 0 and 4 stand
  *   ahead of the middle where they stood abaft it ("WHAT IT IS").
  * - **The hopper** stands 0.75 m further forward, between its plate's
