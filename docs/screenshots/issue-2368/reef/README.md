@@ -29,6 +29,8 @@ light on the face is the whole colony's, thrown from over its largest growth.
 - **A hull takes the reef's light** on the side that faces it, as it takes any source's
   ([art-direction.md](../../../art-direction.md), "A hull beside a source"). Each navy keeps its own colours, and its
   lamps still read. The Commune's hulls are teal themselves, so they stand out least.
+- **A searchlight's beam pales in front of a lit face.** The Consortium's amber turns to sand there. The Knights' violet is
+  brighter, and keeps more of its colour.
 
 ## How dark the views are
 
@@ -63,15 +65,17 @@ queued GPU time a frame:
 | Before | 2.83 | 3.27 | 2.78 | 2.90 | 3.12 | 3.30 | 3.25 |
 | Built | 2.93 | 3.34 | 2.97 | 2.81 | 3.22 | 3.43 | 3.40 |
 
-- **A hull there costs a little more,** since its fragments read every source over their own cell. Over the inner wall's
-  top that is 12 now, for 3 before, and nowhere more than 13, for 10. A Caisson there takes 3.72 and 3.75 ms, for
-  3.56 and 3.58 ms, from as near as the camera goes. Through a lens five times as long, where the hull covers half
-  the frame, it takes 6.62 ms, for 5.75 and 5.78 ms.
-- **The other two strengths** would make the most sources a cell 14, and 21 with a colony on every cell.
+- **A hull there costs a little more,** since its fragments read every source over their own cell. Where a Caisson lay
+  for these, over the inner wall's top, that is 12 now, for 3 before, and nowhere on the map more than 13, for 10. It
+  takes 3.72 and 3.75 ms, for 3.56 and 3.58 ms, from as near as the camera goes. Through a lens five times as long,
+  where the hull covers half the frame, it takes 6.62 ms, for 5.75 and 5.78 ms.
+- **The other two strengths** would make the most sources a cell 14, and 21 with a colony on every cell. No hull was
+  timed there.
 - **The processor's part** at gate 6's four cameras is 4.1 to 5.0 ms over two drives, for 4.1 to 4.5.
 - **In a paced window** gate 6's four cameras lose 2 frames of 969, and 1 of 965 in a second drive, for 2 of 962 before.
   A low camera beside a base, which [#2401](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2401) covers,
-  loses 17 of 283 in each, for 95 of 202.
+  loses 17 of 283 in each, for 95 of 202. These drives and Low's frames below are of `96a6113cc`. Since then only the
+  strength of the growths' glows has changed, at High alone.
 - **Triangles** are 968,623 at most, for 876,751.
 
 ## What it does not touch
