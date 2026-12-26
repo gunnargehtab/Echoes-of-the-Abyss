@@ -161,7 +161,11 @@ describe('environment prop budget over the shipped maps', () => {
         (spec) => spec.slug
       )
     );
+    const lone = (p: { slug: string; glow?: number }) =>
+      p.slug === BED_CLUSTERS.slug && p.glow === undefined;
     for (const high of [false, true]) {
+      // What gathers: a lone plant of High's under a Bastion is hidden by it,
+      // and a grove would stand through it.
       let under = 0;
       for (const map of MAPS) {
         const placed = placeProps(
@@ -193,7 +197,7 @@ describe('environment prop budget over the shipped maps', () => {
             shown.length >= 2,
             `${map.id} seat ${seat + 1} opens on ${shown.length} lit props at ${high ? 'High' : 'Low'}`
           );
-          under += placed.filter((p) => fromBase(p) < 170).length;
+          under += placed.filter((p) => !lone(p) && fromBase(p) < 170).length;
         }
       }
       assert.ok(under <= 4, `${under} props stand under the ten seats' twenty buildings`);

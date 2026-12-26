@@ -552,8 +552,8 @@ work of the same kind, the grade on every terrain and prop fragment of the prolo
 read as GPU time with each on and off, the grade at the low and survey stations.
 
 A map's marked kelp beds spend inside the reservation at Low, 14 kelp clusters in a 400 m
-bed, and the open kelp of a map that marks any keeps under a third of its scatter. So
-Ventfront Divide, the tightest map, stands 118,787 of the 120,000 with its six beds grown,
+bed, and the open kelp of a map that marks any keeps a fifth of its scatter. So
+Ventfront Divide, the tightest map, stands 119,175 of the 120,000 with its six beds grown,
 where it stood 115,802 with them bare. The dead works, wreck and growths people left there
 ([environments.md](environments.md) "Where they stand") are 5,607 of it, paid for by a
 quarter of the vein's boulders and a sixth of the trench's spires. High stands the crater's kelp stands in them

@@ -401,7 +401,8 @@ a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays T
 | The grade's offset, a channel | `GRADE.OFFSET` | 0, 0, 0 |
 | The grade's power, a channel | `GRADE.POWER` | 1.06, 1.03, 1 |
 | The grade's saturation | `GRADE.SATURATION` | 1.12 |
-| Sources a ground draws at most, brightest first | `WORLD_LIGHT.MAX` | 192 |
+| Sources a ground draws at most | `WORLD_LIGHT.MAX` | 192 |
+| Past it, the square of map that keeps its brightest source of each family before any keeps a second (TUNABLE, [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 m |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
@@ -4287,7 +4288,10 @@ every map, picked so that each skirmish seat opens on some lit ground and its bu
 clear of the props
 ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Kelp gathers
 in the beds a map marks before it gathers anywhere else, since a bed is the kelp that
-drags, hides and pays ([systems-flora.md](systems-flora.md) §1). What people left stands
+drags, hides and pays ([systems-flora.md](systems-flora.md) §1). At High the forest between
+them stands its own single plants, each with its own light, and a grove's few lit plants
+carry the light of the ones they stand for. A wall or a shelf's rim grows its kelp on its
+level part and never on its cliff. What people left stands
 beside a place's light, one of each story to a quarter of the chart
 ([environments.md](environments.md) "Where they stand"). Sorrowgate is the
 exception and keeps an even scatter: its frames were accepted on it.

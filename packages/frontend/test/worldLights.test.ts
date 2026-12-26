@@ -130,6 +130,37 @@ describe('the world’s own lights at High (#1801)', () => {
     assert.equal(worldLightsOf(spread, flat).length, HIGH_GRAPHICS.WORLD_LIGHT.MAX);
   });
 
+  it('spends the cap fairly: a square’s best of each family before any square’s second (#2373)', () => {
+    // A vent field with more than the cap's worth of bright stacks, and far
+    // from it one lone plant, one ore bed and one crystal, each dimmer than any
+    // of them. Brightest first alone kept the field and left all three dark.
+    const { MAX, FAIR_M, vent } = HIGH_GRAPHICS.WORLD_LIGHT;
+    const field = Array.from({ length: MAX * 2 }, (_, i) => ({
+      family: 'vent' as const,
+      xM: (i % 24) * vent.RADIUS_M,
+      yM: Math.floor(i / 24) * vent.RADIUS_M,
+      scale: 1.2,
+    }));
+    const lone = (['flora', 'ore', 'crystal'] as const).map((family, i) => ({
+      family,
+      xM: 12 * FAIR_M + i * 40,
+      yM: 12 * FAIR_M,
+      scale: 0.8,
+    }));
+    const lights = worldLightsOf([...field, ...lone], flat);
+    assert.equal(lights.length, MAX, 'the premise: the cap still holds');
+    for (const { family } of lone) {
+      assert.equal(lights.filter((l) => l.family === family).length, 1, `${family} went dark`);
+    }
+    // Still listed brightest first, and under the cap nothing is dropped.
+    const energy = lights.map((l) => l.r + l.g + l.b);
+    assert.deepEqual(
+      energy,
+      [...energy].sort((a, b) => b - a)
+    );
+    assert.equal(worldLightsOf(lone, flat).length, 3);
+  });
+
   it('pools on the ground: its power directly under it, nothing at its radius', () => {
     const [light] = worldLightsOf([{ family: 'vent', xM: 0, yM: 0 }], flat);
     assert.equal(poolIrradiance(light!, 0), 1, 'the family’s POWER is the level under the source');

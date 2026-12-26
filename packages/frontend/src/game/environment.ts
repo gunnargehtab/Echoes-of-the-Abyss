@@ -992,14 +992,14 @@ export const BED_GROVE = { APART_M: 260, STANDS: 5 } as const;
 /**
  * TUNABLE — how kelp that stands together lights the water at High: one cluster
  * in `EACH` of a bed's grove and one a cell of any other, each carrying
- * `PLANTS` clusters' light, and the rest none. A stand is dark. Fourteen lone
- * clusters' light in 400 m floods a near frame, and a mark has to read over it,
- * so a grove has a few glowing hearts among dark plants. A heart is brighter
- * than a lone cluster because the cap on a map's sources (`WORLD_LIGHT.MAX`)
- * keeps the brightest, and a grove's glow is what finds it from across the map.
- * Every plant keeps its own lit tips.
+ * `PLANTS` clusters' light, the ones it stands for, and the rest none. A stand
+ * is dark. Fourteen separate lights in 400 m flood a near frame, and a mark has
+ * to read over it, so a grove has a few glowing hearts among dark plants. A
+ * heart is brighter than a lone cluster because the cap on a map's sources
+ * (`WORLD_LIGHT.MAX`) keeps the brightest, and a grove's glow is what finds it
+ * from across the map. Every plant keeps its own lit tips.
  */
-export const GROVE_LIT = { EACH: 3, PLANTS: 1.3 } as const;
+export const GROVE_LIT = { EACH: 3, PLANTS: 3 } as const;
 
 /**
  * TUNABLE — the most the ground may change across one plant's plan, metres of
@@ -1211,9 +1211,10 @@ function placeOf(col: number, row: number): { share: number; corner: [number, nu
  * beds: what the beds stand, the ground between them gives up, so a bed reads
  * as the kelp there and the map costs what it did (gate 6). High's bound is a
  * frame's time and its stands mark a bed, so there the open kelp has the rest
- * back, after every slot Low stands.
+ * back, after every slot Low stands and singly: a forest between its groves,
+ * which left the ground between them dark.
  */
-export const OPEN_KELP_SHARE = 0.3;
+export const OPEN_KELP_SHARE = 0.2;
 
 /**
  * TUNABLE — the share of its density the plainest stone of two grounds keeps in
@@ -1226,6 +1227,18 @@ export const PLAIN_SHARE: Readonly<Record<string, number>> = {
   'env-vent-basalt': 0.73,
   'env-trench-spire': 0.83,
 };
+
+/**
+ * Spots tried for a kelp plant in a cell whose neighbour drops away or rises
+ * past the row's `maxSlopeM`, before the cell stands without it. A cell at a
+ * cliff is level up to its own edge of it, and the slope rule refused it whole:
+ * 136 of the Kelp Labyrinth's 160 kelp cells once its walls stood (#2368), so
+ * its kelp walls stood bare.
+ */
+const LEVEL_TRIES = 12;
+
+/** The draw a lone plant of High's takes, past any a cell's own plants reach. */
+const LONE_KELP = 97;
 
 /**
  * What a scatter stands of the open kelp: all of it, `OPEN_KELP_SHARE` of it,
@@ -1284,7 +1297,8 @@ export function* scatterProps(
           if (!spec.stands.includes(terrain.biomes[index] as Biome)) continue;
           if (spec.nearRock === 'require' && !hasRockNeighbour) continue;
           if (spec.nearRock === 'exclude' && hasRockNeighbour) continue;
-          if (worstSlopeM > spec.maxSlopeM) continue;
+          // Kelp stands on the level part of a cell at a cliff, below.
+          if (worstSlopeM > spec.maxSlopeM && spec.slug !== BED_CLUSTERS.slug) continue;
         }
         if (spec.excludeRoofed && isRoofed(index)) continue;
 
@@ -1311,21 +1325,37 @@ export function* scatterProps(
           return whole + (lot < density * share - whole ? 1 : 0);
         };
         const isKelp = spec.slug === BED_CLUSTERS.slug;
-        const thinned = countAt(isKelp ? OPEN_KELP_SHARE : 1);
-        const first = openKelp === 'returned' ? thinned : 0;
-        const count = openKelp === 'thinned' ? thinned : countAt(1);
+        // What High has back stands singly, one here and there over the whole
+        // biome, and in no place: a forest between its groves.
+        const lone = openKelp === 'returned';
+        if (lone && !isKelp) continue;
+        const count = lone
+          ? Number(propHash([...cell, 0x5bd1e995]) < spec.density * (1 - OPEN_KELP_SHARE))
+          : countAt(isKelp && openKelp === 'thinned' ? OPEN_KELP_SHARE : 1);
+        const corner = lone ? null : (place?.corner ?? null);
 
-        for (let k = first; k < count; k++) {
+        for (let n = 0; n < count; n++) {
+          const k = lone ? LONE_KELP : n;
           // Inside its own cell, like an ember: a prop that leaned over a
           // boundary would dress ground of a different identity.
           const margin = Math.min(0.45, spec.footprintM / 2 / cellM);
           // Over the whole cell, or in the corner its place stands round.
-          const span = place?.corner == null ? 1 - 2 * margin : PLACES.REACH_M / cellM - margin;
+          const span = corner === null ? 1 - 2 * margin : PLACES.REACH_M / cellM - margin;
           const inset = (at: number, corner: number | undefined, lot: number) =>
             corner !== undefined && corner > at ? 1 - margin - span * lot : margin + span * lot;
-          const fx = inset(col, place?.corner?.[0], propHash([...cell, k, 0x85ebca6b]));
-          const fy = inset(row, place?.corner?.[1], propHash([...cell, k, 0xc2b2ae35]));
+          let fx = inset(col, corner?.[0], propHash([...cell, k, 0x85ebca6b]));
+          let fy = inset(row, corner?.[1], propHash([...cell, k, 0xc2b2ae35]));
           const [lo, hi] = spec.scaleJitter;
+          if (isKelp && worstSlopeM > spec.maxSlopeM) {
+            const tall = spec.footprintM * hi;
+            const level = () =>
+              levelKelp(terrain, (col + fx) * cellM, (row + fy) * cellM, tall, tall, 0);
+            for (let t = 0; t < LEVEL_TRIES && !level(); t++) {
+              fx = margin + (1 - 2 * margin) * propHash([...cell, k, t, 0x2f0b4c47]);
+              fy = margin + (1 - 2 * margin) * propHash([...cell, k, t, 0x6c8e9cf5]);
+            }
+            if (!level()) continue;
+          }
           yield {
             placement: {
               slug: spec.slug,
@@ -1334,7 +1364,7 @@ export function* scatterProps(
               yawRad: propHash([...cell, k, 0x27d4eb2d]) * Math.PI * 2,
               scale: lo + (hi - lo) * propHash([...cell, k, 0x9e3779b9]),
               cellIndex: index,
-              ...(isKelp && place?.corner != null ? { glow: k === 0 ? GROVE_LIT.PLANTS : 0 } : {}),
+              ...(isKelp && corner !== null ? { glow: k === 0 ? GROVE_LIT.PLANTS : 0 } : {}),
             },
             spec,
           };

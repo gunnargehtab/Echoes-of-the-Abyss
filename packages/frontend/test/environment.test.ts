@@ -443,21 +443,64 @@ describe('kelp beds', () => {
     assert.ok(lit.every((p) => p.slug === BED_CLUSTERS.slug));
   });
 
-  it('thins the open kelp at Low for its beds, and gives High the rest back', () => {
+  it('thins the open kelp at Low for its beds, and gives High the rest back as single plants', () => {
     // The scatter itself, unbudgeted: a map this wide would spend past the
     // reservation, and the cut would be what the test read.
-    const terrain = plain(Biome.KelpForest, 30, 700);
+    const terrain = plain(Biome.KelpForest, 40, 700);
     const open = (openKelp: 'whole' | 'thinned' | 'returned') =>
       [...scatterProps(terrain, ENVIRONMENT_PROPS, 'standard', openKelp)].map((s) => s.placement);
     const kelp = (list: ReturnType<typeof open>) =>
-      list.filter((p) => p.slug === BED_CLUSTERS.slug).map((p) => `${p.xM},${p.yM}`);
+      list.filter((p) => p.slug === BED_CLUSTERS.slug);
     const [whole, thinned, returned] = [open('whole'), open('thinned'), open('returned')];
     const share = kelp(thinned).length / kelp(whole).length;
     assert.ok(Math.abs(share - OPEN_KELP_SHARE) < 0.06, `Low keeps ${share.toFixed(2)} of it`);
-    assert.deepEqual([...kelp(thinned), ...kelp(returned)].sort(), kelp(whole).sort());
+    const high = (kelp(thinned).length + returned.length) / kelp(whole).length;
+    assert.ok(Math.abs(high - 1) < 0.1, `High stands ${high.toFixed(2)} of it`);
     assert.equal(kelp(returned).length, returned.length, 'something other than kelp came back');
+    // One to a cell over the whole forest, and not in its places again.
+    assert.equal(new Set(returned.map((p) => p.cellIndex)).size, returned.length);
+    const hearts = new Set(kelp(thinned).map((p) => p.cellIndex));
+    const inPlaces = returned.filter((p) => hearts.has(p.cellIndex)).length / returned.length;
+    assert.ok(inPlaces < 0.25, `${inPlaces.toFixed(2)} of it stands where Low's does`);
+    assert.ok(
+      returned.every((p) => p.glow === undefined),
+      'and each carries its own light'
+    );
     const stone = (list: typeof whole) => list.filter((p) => p.slug !== BED_CLUSTERS.slug);
     assert.deepEqual(stone(thinned), stone(whole), 'the beds moved a prop that is not kelp');
+  });
+
+  it('grows kelp on the level part of a cell at a cliff, and never on the cliff (#2368)', () => {
+    // A wall three cells wide, 1,300 m over the floor on both sides: the slope
+    // rule refused every cell of it, and the Kelp Labyrinth's walls stood bare.
+    const cols = 40;
+    const wall = plain(Biome.OpenWater, cols, 1800);
+    const top = (index: number) => {
+      const col = index % cols;
+      return col >= 18 && col <= 20;
+    };
+    for (let i = 0; i < cols * cols; i++) {
+      if (!top(i)) continue;
+      wall.biomes[i] = Biome.KelpForest;
+      wall.floor[i] = 500;
+    }
+    const plants = [...scatterProps(wall)]
+      .map((s) => s.placement)
+      .filter((p) => p.slug === BED_CLUSTERS.slug);
+    assert.ok(plants.length > 20, `${plants.length} plants on 10 km of wall`);
+    assert.ok(new Set(plants.map((p) => p.cellIndex % cols)).size === 3, 'its rims as its middle');
+    for (const p of plants) {
+      for (const [dx, dy] of [
+        [0, 0],
+        [9, 0],
+        [-9, 0],
+        [0, 9],
+        [0, -9],
+      ]) {
+        const floor = authoredFloorAtM(wall, p.xM + dx!, p.yM + dy!);
+        assert.ok(Math.abs(floor - 500) <= BED_STEP_M, `a plant stands at ${floor.toFixed(0)} m`);
+      }
+    }
   });
 
   it('stands every plant whole on level kelp, inside the ring and clear of the next', () => {

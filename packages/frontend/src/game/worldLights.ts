@@ -73,8 +73,8 @@ export interface WorldLightSite {
  * drawn ground. Sites closer than half a family's radius would draw as one
  * light at twice the cost, so a family's sites are merged on a lattice of
  * that pitch, each cell's light at its sites' centroid with their summed
- * power, capped at `MAX`: deterministic, and the order of the sites does not
- * matter.
+ * power, capped at `MAX` by turns over the map's squares (`FAIR_M`): deterministic,
+ * and the order of the sites does not matter. Listed brightest first.
  */
 export function worldLightsOf(
   sites: readonly WorldLightSite[],
@@ -118,13 +118,27 @@ export function worldLightsOf(
       heightM: spec.HEIGHT_M,
     });
   }
-  // Brightest first, so the cap keeps what reads; ties hold the sorted order.
+  // Brightest first; ties hold the sorted order.
   const energy = (light: WorldLight) => light.r + light.g + light.b;
-  return lights
+  const bright = lights
     .map((light, index) => ({ light, index }))
     .sort((a, b) => energy(b.light) - energy(a.light) || a.index - b.index)
-    .slice(0, HIGH_GRAPHICS.WORLD_LIGHT.MAX)
     .map(({ light }) => light);
+  const { MAX, FAIR_M } = HIGH_GRAPHICS.WORLD_LIGHT;
+  if (bright.length <= MAX) return bright;
+  // Past the cap, by turns: every square's best of each family, then every
+  // square's second, so no ground goes dark to light another a fifth time.
+  const turns = new Map<string, number>();
+  const turnOf = new Map(
+    bright.map((light): [WorldLight, number] => {
+      const square = `${light.family}:${Math.floor(light.x / FAIR_M)}:${Math.floor(light.z / FAIR_M)}`;
+      const turn = turns.get(square) ?? 0;
+      turns.set(square, turn + 1);
+      return [light, turn];
+    })
+  );
+  const kept = new Set([...bright].sort((a, b) => turnOf.get(a)! - turnOf.get(b)!).slice(0, MAX));
+  return bright.filter((light) => kept.has(light));
 }
 
 /** The compact window a light's reach is cut by: 1 at the source, 0 at its radius. */

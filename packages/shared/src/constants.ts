@@ -546,7 +546,11 @@ export const HIGH_GRAPHICS = {
    * `RADIUS_M` how far its pool and its volume reach; `HEIGHT_M` how high over
    * the ground its light stands, which is also how wide its pool is: a kelp
    * stand's tips and a chimney's column are tens of metres up. `MAX` caps the
-   * sources a ground draws, brightest first, and `VOLUME` scales the light a
+   * sources a ground draws: past it, each `FAIR_M` square of the map keeps its
+   * brightest source of each family before any keeps a second (TUNABLE, #2373).
+   * Brightest first alone spent a map's whole cap on its vent field and its
+   * groves, and left a seat's own shelf, the ore and the crystal dark. `VOLUME`
+   * scales the light a
    * source scatters in the water against the light it puts on the ground.
    * `VOLUME_FALLOFF` is how fast that light dies from the source out: at a
    * fifth of the radius it has halved. `EMBER_SHARE` is how much of a source
@@ -560,6 +564,7 @@ export const HIGH_GRAPHICS = {
     ore: { POWER: 1.5, RADIUS_M: 70, HEIGHT_M: 12 },
     civic: { POWER: 6, RADIUS_M: 140, HEIGHT_M: 15 },
     MAX: 192,
+    FAIR_M: 750,
     VOLUME: 0.2,
     VOLUME_FALLOFF: 24,
     EMBER_SHARE: 0.2,
