@@ -2060,6 +2060,40 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
+  it('builds the same ground again at another quality, after a lost context hid the change (#2427)', async () => {
+    const world = await boot();
+    try {
+      type Probes = {
+        __perspectiveQuality: (quality: 'low' | 'high') => string;
+        __perspectiveProbe: () => { ground: { eroded: boolean } };
+        __perspectiveSeabedM: (x: number, z: number) => number;
+      };
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const meshes = (perCell: number) => {
+        world.frame(1);
+        let found = 0;
+        world.gl.lastScene?.traverse((object) => {
+          const { geometry } = object as Mesh;
+          const vertices = (COLS * perCell + 1) * (ROWS * perCell + 1);
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) found++;
+        });
+        return found;
+      };
+      world.conn.setMap('kelp-labyrinth');
+      assert.equal(probes.__perspectiveQuality('high'), 'high');
+      assert.ok(meshes(ERODED_VERTS_PER_CELL) > 0, "the premise: High's ground stands");
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      world.conn.setGraphicsQuality('low');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      // The room sends the ground it sent before: a reconnection does.
+      world.conn.setTerrain(cannedTerrain());
+      assert.equal(meshes(ERODED_VERTS_PER_CELL), 0, "High's ground was kept at Low");
+      assert.ok(meshes(VERTS_PER_CELL) > 0);
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws the Kelp Labyrinth on eroded edges at High, and no other shipped map (#2417)', async () => {
     // docs/map-visuals.md §4, the Kelp Labyrinth's clause. The switch is the
     // map's id and the quality, so whichever of them comes last, the mesh and

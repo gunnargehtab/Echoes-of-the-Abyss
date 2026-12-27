@@ -991,6 +991,8 @@ export class PerspectiveView {
   private mapId: string | null = null;
   /** The map the ground standing was built for: its stones' scours trail from that map's current. */
   private groundMapId: string | null = null;
+  /** Whether it was built for High, whose ground is another mesh over another bake. */
+  private groundHigh = false;
   private stones: StoneSeat[] = [];
   private readonly terrainDressing = new Group();
   private readonly dreamStudy: boolean;
@@ -2090,7 +2092,7 @@ export class PerspectiveView {
 
   /**
    * Whether this ground is the one standing, cell for cell, on the seed it was
-   * built on, for the map it was built for. A ground a mission has written
+   * built on, for the map and the quality it was built for. A ground a mission has written
    * since the join is built again, on the seed the room's opening ground gives
    * (`refreshGroundCache`). A placed view's is always built: its surround and
    * the board's copy go with each ground it is handed (#2402).
@@ -2102,6 +2104,7 @@ export class PerspectiveView {
       a.length === b.length && a.every((v, i) => v === b[i]);
     return (
       this.groundMapId === this.mapId &&
+      this.groundHigh === this.high.on &&
       now.cols === terrain.cols &&
       now.cellM === terrain.cellM &&
       same(now.floor, terrain.floor) &&
@@ -3891,6 +3894,7 @@ export class PerspectiveView {
     const terrain = this.terrain;
     this.disposeGround();
     this.groundMapId = this.mapId;
+    this.groundHigh = this.high.on;
 
     // The grid gives the ground its shape; the seabed bake gives it its skin.
     // One texture, one geometry, one draw call — the lighting is already in

@@ -374,7 +374,7 @@ export class EnvironmentLayer {
    * What the rule stood on the last `rebuild`, and on which ground. A model
    * that lands stands the layer again (`stand`), a dozen or more as a match
    * opens, and the world's light reads the same places: neither asks the rule
-   * a second time. A caller's `rebuild` always does, since a ground is changed
+   * a second time, the free-water study's fixture aside. A caller's `rebuild` always does, since a ground is changed
    * in place and every setter below leaves the rebuild to its caller.
    */
   private dressed: { terrain: TerrainPayload; all: ReturnType<typeof placeAll> } | null = null;

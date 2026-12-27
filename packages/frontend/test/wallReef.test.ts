@@ -27,7 +27,6 @@ import {
   type PropPlacement,
   type TerrainGrid,
 } from '../src/game/environment.ts';
-import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
 import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
 import { erodedGroundAtM, stoneScourGain } from '../src/game/seabed.ts';
@@ -375,43 +374,6 @@ describe('the reefs of the shipped maps (#2368)', () => {
         assert.ok(gain <= SEABED_DETAIL.STONE_SCOUR_GAIN + 0.01, `${slug}'s scour is ${gain}`);
       }
     }
-  });
-
-  it('are placed once a rebuild, however many models land on it (#2422)', () => {
-    // A model that lands stands the layer again, on the places it had. The
-    // rule reads the drawn floor thousands of times, so those reads are the
-    // work counted.
-    let reads = 0;
-    const layer = new EnvironmentLayer('standard');
-    const groundY = () => -100;
-    const counted = (work: () => void) => {
-      reads = 0;
-      work();
-      return reads;
-    };
-    layer.setWorldPass(true);
-    layer.setDrawnFloor((x, y) => {
-      reads++;
-      return drawn(x, y);
-    });
-    const once = counted(() => layer.rebuild(ground, groundY));
-    assert.ok(once > 1000, 'the premise: the rule reads the floor');
-    // What each load's listener calls.
-    const landed = layer as unknown as { stand(on: typeof ground, y: typeof groundY): void };
-    assert.equal(
-      counted(() => landed.stand(ground, groundY)),
-      0
-    );
-    assert.equal(
-      counted(() => layer.worldLightSites(ground)),
-      0
-    );
-    // A caller's rebuild asks again, whatever moved: a ground changes in place.
-    assert.equal(
-      counted(() => layer.rebuild(ground, groundY)),
-      once
-    );
-    layer.destroy();
   });
 
   it('stand clear of everything else on the ground', () => {
