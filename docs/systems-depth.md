@@ -130,15 +130,22 @@ three limits, by the owner's choice on #1754 (its §9), and with them the rule a
 only a deliberate dive enters a roofed passage.
 
 Three things end it. A new depth order replaces it, whether a move into open water or a
-direct rise or dive, because the newer instruction is the player's current mind. So does a task that keeps
-a depth of its own: an attack on a contact, which chases at the depth the hull is on rather
-than down the seabed after it, and a harvest, whose loop orders its own descents and climbs
-([economy.md](economy.md) §7). Left for a task, the mode lets the hull finish the climb or
-descent it is already making, and hold there. And ground that falls away below the hull's Pressure
-Rating **disengages it**: the mode will ride a hull down to the edge of what it is rated for
-and not one metre past, because a standing order that could feed a hull into crush attrition
-would be the seabed spending the player's hull on their behalf — the exact thing this
-document forbids terrain to do. A disengaged hull holds its depth and says so.
+direct rise or dive, because the newer instruction is the player's current mind. So does a
+task that keeps a depth of its own: an attack on a contact, which chases at the depth the
+hull is on rather than down the seabed after it, and a harvest, whose loop orders its own
+descents and climbs ([economy.md](economy.md) §7). Left for a task, the mode lets the hull
+finish the climb or descent it is already making, and hold there. And ground that falls away
+below the hull's Pressure Rating **disengages it**: the mode will ride a hull down to the
+edge of what it is rated for and not one metre past, because a standing order that could
+feed a hull into crush attrition would be the seabed spending the player's hull on their
+behalf — the exact thing this document forbids terrain to do. A disengaged hull holds its
+depth and says so. A hull that only crosses such ground, on its way to a place whose ground
+is within its rating, stays engaged
+([#2419](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2419)): it holds its
+depth over it, and follows the floor again behind it. Stood down for good over a pocket, a
+hull came to its own terrace a metre under the edge, and stood there with its order open.
+Under way counts an attack-move that has stopped to fight and a move a mission holds; one
+stopped there by the player disengages.
 
 Stop and hold position leave it standing. They halt the hull's course, not its station over
 the ground.
@@ -345,7 +352,7 @@ what exists or assumes what does not. Constants live in `DEPTH` in
 | Ground you do not fit through (§2) | **Implemented** | `movementSystem` routes around it: a hull whose straight course crosses ground that will not admit it at its depth searches the terrain grid (`pathfinding.ts`, A* over cells with `Terrain.admitsCell` as the one question) and follows the waypoints; each step is still resolved against the water column, at the precision its end is stored in (#2389), and slides along ground it grazes. A route is re-read on the Echo beat, when the ground changes, and when the hull's depth moves enough to change what admits it; a floor-follower's that ends short of its order, also the moment the hull is level with other ground, and any such route when others of its fleet, or a building, have held the hull off its next turn for a second ([#2395](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2395)), and when a hull is ordered to rise or has risen to a roof (#2394). An order the ground seals off is walked to the reachable cell nearest it, or by a hull that climbs there to the nearest it can climb from ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)) |
 | Thermocline (§1) | **Implemented** | Depth-dependent multiplier on detection, applied to contacts, Echo Marks and fauna hearing alike. `THERMOCLINE` in shared constants; the layer sits at 1,200 m and is not terrain, because it depends on both ends of a listening pair rather than on any cell |
 | Terrain raises, never lowers (§2) | **Implemented** | `depthSystem` holds a hull no deeper than the ground allows, at the ascent rate, without touching its depth order. Fauna get the horizontal refusal only — they carry no depth order, so nothing would lift them again |
-| Floor-following (§2) | **Implemented** | Engaged by a move whose depth is within `FOLLOW_FLOOR.ENGAGE_WITHIN_M` of the floor at its point, that floor read no deeper than `DEPTH.MAX_M` — `orderDepthAt` in the depth system, for an order as it is given and for a queued leg as it begins. Ended by a move into open water and by `Match.orderDepth()`, each of which sets a depth of its own; by an attack (`Match.orderAttackContact()`), which keeps the leg in flight; and by a harvest — `Match.orderHarvest()`, and every depth leg the harvest loop gives itself (`systems/harvest.ts`). The depth system retargets the hull each tick to the shallower of the local floor and the floor one cell ahead toward where it is steering (its next waypoint, else its order), minus `FOLLOW_FLOOR.CLEARANCE_M`, never deeper than `DEPTH.MAX_M`, through the ordinary descent/ascent rates and the descent's SIG. At the end of a route that does not reach the order it climbs for the ground that end was chosen for (`Terrain.climbFor`, #2394). A climb at the end of a route that does not reach the order is kept, and so is the depth a way it opens needs (`keepTheWay` in `movement.ts`), on every map but the crater (#2391). Disengages at the hull's effective PR edge, where the leg is dropped |
+| Floor-following (§2) | **Implemented** | Engaged by a move whose depth is within `FOLLOW_FLOOR.ENGAGE_WITHIN_M` of the floor at its point, that floor read no deeper than `DEPTH.MAX_M` — `orderDepthAt` in the depth system, for an order as it is given and for a queued leg as it begins. Ended by a move into open water and by `Match.orderDepth()`, each of which sets a depth of its own; by an attack (`Match.orderAttackContact()`), which keeps the leg in flight; and by a harvest — `Match.orderHarvest()`, and every depth leg the harvest loop gives itself (`systems/harvest.ts`). The depth system retargets the hull each tick to the shallower of the local floor and the floor one cell ahead toward where it is steering (its next waypoint, else its order), minus `FOLLOW_FLOOR.CLEARANCE_M`, never deeper than `DEPTH.MAX_M`, through the ordinary descent/ascent rates and the descent's SIG. Where no level route reaches the order, the route has a depth for each leg and the hull holds that (`wayThroughDepths` in `movement.ts`, #2409), on every map but the crater, whose routes climb and dive for every hull. Over ground past the hull's effective PR the leg is dropped and the hull holds its depth; it disengages there unless it is under way to a place within its rating (`crossesTo`, #2419) |
 | Sour exposure under the Lid (§2) | **Implemented** | `LID` in shared constants; a third pass in `pressureSystem` on the crush ledger. Universal, faction-blind, and lethal; grace and recovery per this document. Hulls only — fauna are of the Drift, ordnance is in the water for seconds, and no map floor reaches the Lid for a structure to stand in |
 
 The descent and ascent *rates* are TUNABLE — this document pins the asymmetry, not the
