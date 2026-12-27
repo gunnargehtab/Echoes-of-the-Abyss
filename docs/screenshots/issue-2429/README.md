@@ -11,13 +11,15 @@ The frames are a software rasteriser's. None is offered for acceptance: that is 
 ## The target
 
 The mock-up the owner picked, in the middle column of the first two sheets: dust that hangs for a moment where the arch
-stood, then rolls out over the flight. The build is the same 384 puffs on the same paths, but for three things:
+stood, then rolls out over the flight. The build is the same 384 puffs on the same paths, but for four things:
 
 - **It has no cards.** The mock-up drew flat cards of light. The build draws soft balls that end where the ground, the wall or
   a hull does.
 - **Each puff sends 10 to 17 % more light through its heart**, since a ball that a wall or the floor cuts gives less than a
   whole card did: 0.045 of the silt's colour, for 0.03 of a paler one. In eleven windows of the sheets below the two read
   within 5 of 255 of each other ([pick.py](pick.py)): the wall at the pier 49 for 53, its foot 66 for 61.
+- **Every puff comes up in 0.8 s.** In the mock-up each took a twentieth of its own life, 0.5 to 0.9 s. So the wall's foot
+  fills some 0.2 s sooner than in the first film, as it does in [the third way](#how-it-starts) the owner watched and took.
 - **No searchlight lights it.** The mock-up's dust took the player's beams. In the mission none stands there while the dust
   does, but for the second an escort dives.
 

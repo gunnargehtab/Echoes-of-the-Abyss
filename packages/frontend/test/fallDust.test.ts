@@ -160,6 +160,18 @@ describe('where the dust stands, and for how long', () => {
     }
     spans(rolls, (p) => p.climbs, ROLL.RISE_M);
     spans(rolls, (p) => p.starts, ROLL.LAG_S);
+    // Of a hanging puff's wait, what its height does not account for is luck.
+    const byHeight = HANG.LAG_S * (1 - HANG.CHANCE);
+    spans(hangs, (p) => p.starts - (byHeight * (p.y - FOOT_Y)) / HANG.TOP_M, [
+      0,
+      HANG.LAG_S * HANG.CHANCE,
+    ]);
+    // And halfway to a pier the outline still stands as high as its curve says.
+    const across = (p: Puff) => Math.abs((p.x - 2550) / 285);
+    const share = (p: Puff) =>
+      (p.y - FOOT_Y) / (HANG.TOP_M * (1 - (1 - HANG.PIER) * across(p) ** HANG.CURVE));
+    const haunches = hangs.filter((p) => across(p) > 0.35 && across(p) < 0.65);
+    spans(haunches, share, [0, 1]);
   });
 
   it('goes the way the wall faces, wherever that is', () => {
