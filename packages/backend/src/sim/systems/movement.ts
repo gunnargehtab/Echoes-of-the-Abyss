@@ -58,7 +58,7 @@ import {
 } from '../components.ts';
 import { setDepthTarget } from './depth.ts';
 import { currentModifiers, kelpModifiers, stormModifiers } from './hazards.ts';
-import { endIfWedged, inWork, sharePlace, worksAbout } from './separation.ts';
+import { endIfWedged, inWork, liesOnPlace, sharePlace, worksAbout } from './separation.ts';
 import type { PathPlan } from '../pathfinding.ts';
 import type { Terrain } from '../terrain.ts';
 import type { SimWorld } from '../world.ts';
@@ -874,7 +874,8 @@ function speedMultiplier(world: SimWorld, eid: number): number {
  * One click sends a whole group to one point, and only one hull lies on it. The rest pressed
  * in on it for good, at cruise SIG, with every leg queued behind the first held. So a move
  * ends short where a hull bound for the same place is in the way: one nearer it that has
- * ended its own move, or any, once a second of pressing has brought this one no nearer. But
+ * ended its own move, or any, once a second of pressing has brought this one no nearer. A
+ * hull that lies on the place, with whatever orders, counts as one that presses. But
  * no farther off than the group lies packed about the point: outside that a hull goes on
  * round the others, and they do not trail out in a line behind the first to stop.
  *
@@ -923,12 +924,13 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (b === eid || !hasComponent(world, MoveOrder, b) || !hasComponent(world, Position, b))
       continue;
     const rb = unitRadiusM(Unit.kind[b] as UnitKind);
-    if (!sharePlace(eid, b, ra + rb)) continue;
+    const share = sharePlace(eid, b, ra + rb);
+    if (!share && !liesOnPlace(eid, b, ra + rb)) continue;
     area += rb * rb;
     const gapM = Math.hypot(x - Position.x[b]!, y - Position.y[b]!);
     // One that lies farther off its place than this hull is not in its way.
     const nearer = Math.hypot(toX - Position.x[b]!, toY - Position.y[b]!) < distanceM;
-    if (!nearer || MoveOrder.active[b]) continue;
+    if (!share || !nearer || MoveOrder.active[b]) continue;
     if (gapM < ra + rb + MOVEMENT.ARRIVAL_EPSILON_M) there = true;
   }
   return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);

@@ -201,10 +201,9 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
         continue;
       }
 
-      if (sharePlace(a, b, minD)) {
-        noteCrowd(world, a);
-        noteCrowd(world, b);
-      }
+      const share = sharePlace(a, b, minD);
+      if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
+      if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
       const push = overlap * SEPARATION.STIFFNESS * 0.5;
       settle(terrain, a, ax - nx * push, ay - ny * push);
       settle(terrain, b, bx + nx * push, by + ny * push);
@@ -224,7 +223,17 @@ export function sharePlace(a: number, b: number, minD: number): boolean {
   return dx * dx + dy * dy < minD * minD;
 }
 
-/** Tell a hull's route that one bound for the same place pressed on it this tick (`crowdedOut`). */
+/**
+ * Whether hull `b` lies where `a` was sent, whatever its own orders are. One that a building
+ * pins there cannot be pushed off, and held `a` a few metres short for good.
+ */
+export function liesOnPlace(a: number, b: number, minD: number): boolean {
+  const dx = MoveOrder.x[a]! - Position.x[b]!;
+  const dy = MoveOrder.y[a]! - Position.y[b]!;
+  return dx * dx + dy * dy < minD * minD;
+}
+
+/** Tell a hull's route that one in the way of its place pressed on it this tick (`crowdedOut`). */
 function noteCrowd(world: SimWorld, eid: number): void {
   const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
   if (plan !== undefined) plan.crowdTick = world.tick;

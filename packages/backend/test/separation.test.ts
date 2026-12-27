@@ -859,6 +859,31 @@ describe('separation', () => {
       }
     });
 
+    it('and so does that of a hull whose place another lies on, and cannot leave', () => {
+      // A Harvester at the foot of a cliff, held there by a turret on each side, and
+      // no orders. A Light Scout sent there pressed on it for good, a few metres short.
+      const terrain = new Terrain(9000, 9000, 250, { floorM: 1800 });
+      terrain.fillGround(4500, 0, 500, 9000, { floorM: 300 });
+      const match = new Match(undefined, { fauna: false, seed: 3, terrain });
+      match.addPlayer(0, Faction.Bathyarch);
+      const own = { slot: 0, faction: Faction.Bathyarch, depth: 600 };
+      const harvester = unitRadiusM(UnitKind.Harvester);
+      const lies = { kind: UnitKind.Harvester, x: 4495, y: 5000 };
+      spawnUnit(match.world, { ...own, ...lies });
+      // Two turrets keep it from sliding up or down the wall.
+      const offM = harvester + structureStatsFor(StructureKind.SentinelTurret).radiusM;
+      for (const y of [5000 - offM, 5000 + offM]) {
+        const turret = { kind: StructureKind.SentinelTurret, x: 4495, y, prebuilt: true };
+        spawnStructure(match.world, { slot: 0, faction: Faction.Bathyarch, ...turret });
+      }
+      const eid = spawnUnit(match.world, { ...own, kind: UnitKind.LightScout, x: 3500, y: 5000 });
+      match.orderMove(0, eid, 4470, 5000);
+      match.orderMove(0, eid, 3000, 6000, true);
+      advance(match, 90);
+      const left = Math.hypot(Position.x[eid]! - 3000, Position.y[eid]! - 6000);
+      assert.ok(left < 10, `the leg queued behind it ends ${left.toFixed(0)} m off`);
+    });
+
     it('but a hull sent off a companion it lies against sets out', () => {
       // Its new place is nearer the companion's than they can lie, and clear of the companion.
       const { match, hulls } = fleet(UnitKind.Cruiser, 2);
