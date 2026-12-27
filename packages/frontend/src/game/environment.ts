@@ -705,7 +705,10 @@ export function placeAll(
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
     if (floorM !== undefined) {
       placements.forEach((placement, i) => {
-        if (placement.bed === undefined) placements[i] = offScarp(terrain, placement, floorM);
+        const spec = specs.find(({ slug }) => slug === placement.slug);
+        if (placement.bed !== undefined || spec === undefined) return;
+        const radiusM = (spec.footprintM * placement.scale) / 2;
+        placements[i] = offScarp(terrain, placement, radiusM, floorM);
       });
     }
     // Last, since a growth gives way to whatever stands where it would.
@@ -721,13 +724,15 @@ const LEVEL_DEG = 10;
 
 /**
  * A prop off an eroded wall's face (#2417): stood on the nearest level of its
- * own cell, whose centre is always level (roundedCells.ts `CENTRE_MARGIN_M`).
- * One on gentler ground than a face does not move, and neither does its cell,
- * so what is kept by cell (a scour, a delta's reach) holds.
+ * own cell, clear of the cell's edge by its own radius, as the scatter keeps
+ * it, so it dresses no other ground and a stone's scour, which fades toward
+ * that edge, is whole (seabed.ts `stoneScourGain`). A cell with no level left
+ * gives the gentlest place looked at. One on less than a face does not move.
  */
 function offScarp(
   { cellM }: TerrainGrid,
   placement: PropPlacement,
+  radiusM: number,
   floorM: (xM: number, yM: number) => number
 ): PropPlacement {
   // The drawn slope across a prop 24 m wide, as a tangent.
@@ -737,17 +742,23 @@ function offScarp(
     24;
   const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
   const { xM, yM } = placement;
-  if (slope(xM, yM) < tan(FACE_DEG)) return placement;
-  const [col, row] = [Math.floor(xM / cellM), Math.floor(yM / cellM)];
+  let least = slope(xM, yM);
+  if (least < tan(FACE_DEG)) return placement;
+  const [x0, y0] = [Math.floor(xM / cellM) * cellM, Math.floor(yM / cellM) * cellM];
+  const clear = (at: number, from: number) => at - from >= radiusM && from + cellM - at >= radiusM;
+  let best = placement;
   for (let off = 5; off < cellM; off += 5) {
     for (let turn = 0; turn < 24; turn++) {
       const x = xM + off * Math.cos((turn * Math.PI) / 12);
       const y = yM + off * Math.sin((turn * Math.PI) / 12);
-      if (Math.floor(x / cellM) !== col || Math.floor(y / cellM) !== row) continue;
-      if (slope(x, y) < tan(LEVEL_DEG)) return { ...placement, xM: x, yM: y };
+      if (!clear(x, x0) || !clear(y, y0)) continue;
+      const there = slope(x, y);
+      if (there >= least) continue;
+      [best, least] = [{ ...placement, xM: x, yM: y }, there];
+      if (there < tan(LEVEL_DEG)) return best;
     }
   }
-  return { ...placement, xM: (col + 0.5) * cellM, yM: (row + 0.5) * cellM };
+  return best;
 }
 
 // ----------------------------------------------------------- public landmarks
@@ -1539,7 +1550,9 @@ export function stoneSeats(
   const seats: StoneSeat[] = [];
   for (const { placement: scattered, spec } of scatterProps(terrain)) {
     if ((spec.buryFraction ?? 0) <= 0) continue;
-    const placement = floorM === undefined ? scattered : offScarp(terrain, scattered, floorM);
+    const radiusM = (spec.footprintM * scattered.scale) / 2;
+    const placement =
+      floorM === undefined ? scattered : offScarp(terrain, scattered, radiusM, floorM);
     // The source stands off the map, so no stone sits on it.
     const fx = placement.xM - source[0];
     const fy = placement.yM - source[1];
@@ -1547,7 +1560,7 @@ export function stoneSeats(
     seats.push({
       xM: placement.xM,
       yM: placement.yM,
-      radiusM: (spec.footprintM * placement.scale) / 2,
+      radiusM,
       cellIndex: placement.cellIndex,
       flow: [fx / length, fy / length],
     });

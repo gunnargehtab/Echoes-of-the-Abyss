@@ -13,6 +13,7 @@ import {
   ECONOMY,
   GARDEN_MAPS,
   ResourceKind,
+  SEABED_DETAIL,
 } from '@echoes/shared';
 import type { ResourceNodeInfo } from '@echoes/shared';
 import { MAPS, MISSION_MAPS, terrainFor } from '../../backend/src/sim/maps/index.ts';
@@ -28,7 +29,7 @@ import {
 } from '../src/game/environment.ts';
 import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
 import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
-import { erodedGroundAtM } from '../src/game/seabed.ts';
+import { erodedGroundAtM, stoneScourGain } from '../src/game/seabed.ts';
 
 const CELL_M = 250;
 const COLS = 24;
@@ -335,28 +336,37 @@ describe('the reefs of the shipped maps (#2368)', () => {
     );
     const moved = after.filter(({ xM, yM }, i) => xM !== before[i]!.xM || yM !== before[i]!.yM);
     assert.equal(moved.length, before.filter(steep).length, 'and what stood level stays');
-    // Where they land is free, and stays in the cell each was scattered in.
+    // Where they land is level and free, and clear of the edge of the cell
+    // each was scattered in, by its own radius.
     const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
+    const { cellM, cols } = ground;
     for (const prop of moved) {
-      const cell =
-        Math.floor(prop.yM / ground.cellM) * ground.cols + Math.floor(prop.xM / ground.cellM);
+      const cell = Math.floor(prop.yM / cellM) * cols + Math.floor(prop.xM / cellM);
       assert.equal(cell, prop.cellIndex);
+      for (const at of [prop.xM % cellM, prop.yM % cellM]) {
+        assert.ok(at >= radius(prop) && cellM - at >= radius(prop), `${prop.slug} over its edge`);
+      }
       for (const other of after) {
         if (other === prop) continue;
         const off = Math.hypot(other.xM - prop.xM, other.yM - prop.yM);
         assert.ok(off >= radius(prop) + radius(other), `${prop.slug} stands in a ${other.slug}`);
       }
     }
-    // A seated stone's scour is baked where the stone stands, on either ground.
+    // A seated stone's scour is baked where the stone stands, and whole there,
+    // on either ground.
     for (const floorM of [undefined, drawn]) {
-      const seats = new Set(
-        stoneSeats(ground, [-9000, -9000], floorM).map(({ xM, yM }) => `${xM},${yM}`)
-      );
+      const seats = stoneSeats(ground, [-9000, -9000], floorM);
       const stones = loose(floorM).filter(({ slug }) => (propSpec(slug)!.buryFraction ?? 0) > 0);
       assert.ok(stones.length > 30, 'the premise: the map seats stones');
-      for (const { slug, xM, yM } of stones)
-        assert.ok(seats.has(`${xM},${yM}`), `${slug} off its seat`);
-      assert.equal(seats.size, stones.length, 'and no hollow without its stone');
+      assert.equal(seats.length, stones.length, 'and no hollow without its stone');
+      for (const { slug, xM, yM } of stones) {
+        const seat = seats.find((at) => at.xM === xM && at.yM === yM);
+        assert.ok(seat !== undefined, `${slug} off its seat`);
+        const [x0, y0] = [Math.floor(xM / cellM) * cellM, Math.floor(yM / cellM) * cellM];
+        const cell = { x0, y0, x1: x0 + cellM, y1: y0 + cellM };
+        const gain = stoneScourGain(xM, yM, seat, cell);
+        assert.ok(gain <= SEABED_DETAIL.STONE_SCOUR_GAIN + 0.01, `${slug}'s scour is ${gain}`);
+      }
     }
   });
 
