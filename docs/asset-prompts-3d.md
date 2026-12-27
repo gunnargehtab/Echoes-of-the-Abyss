@@ -661,7 +661,8 @@ The lamps' glass is as dull, on a hull and on a yard:
 
 *The owner took the glass at 0.9, for the 0.1 to 0.4 it had, on 26 December 2026, from a trial in software
 ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333); [the count and the trial](screenshots/issue-2333/README.md)).
-[The built models](screenshots/issue-2333/built/README.md) are the trial's. Their run on the named GPU is owed.*
+[The built models](screenshots/issue-2333/built/README.md) are the trial's, and
+[the named GPU](screenshots/issue-2333/gpu/README.md) draws them the same.*
 
 - **No flat plate mirrors a light, from any side.** That is what sets the roughness. At 0.58
   the alloy was clean from every camera the owner saw and still flashed from low and side-on,
@@ -972,7 +973,7 @@ The lamps' glass is as dull, on a hull and on a yard:
 *The owner took the glass at 0.9, for 0.4 and the works' 0.3, on 26 December 2026, from a trial in software
 ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333); [the count and the trial](screenshots/issue-2333/README.md)).
 [The built models](screenshots/issue-2333/built/README.md) are the trial's, but for the haze, which the trial
-dulled too. Their run on the named GPU is owed.*
+dulled too, and [the named GPU](screenshots/issue-2333/gpu/README.md) draws them the same.*
 
 - **Nothing mirrors a light, from any side.** That is what sets the roughness. The Foundry's steel
   beam and the Lure's dark dome were the last two claddings that did.
