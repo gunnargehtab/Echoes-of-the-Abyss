@@ -1989,6 +1989,11 @@ export const FOLLOW_FLOOR = {
    * above it mean the same thing.
    */
   ENGAGE_WITHIN_M: 100,
+  /**
+   * TUNABLE — how much shallower water has to be to cost a follower's route twice as much, metres
+   * (docs/systems-depth.md §2, "It climbs as late and as little as it can"; #2409).
+   */
+  SHALLOW_DOUBLES_M: 250,
 } as const;
 
 /**
@@ -3732,6 +3737,23 @@ export const MOVEMENT = {
    * that rises is searched again while it is held at a roof (#2394).
    */
   ROUTE_STALL_TICKS: 60,
+  /**
+   * How many searches in a row, a second apart, find no way round a building that holds a
+   * hull before its move ends there (docs/systems-depth.md §2, "Round buildings, and into a
+   * crowd"; #2399).
+   */
+  NO_WAY_TRIES: 5,
+  /**
+   * The share of a disk that a fleet of hulls fills once it has settled in it: a move ends
+   * short of its place inside the disk its group fills at this, and not outside it (the
+   * same section; #2400). Hulls press each other a little closer than they come to lie.
+   */
+  CROWD_PACKED: 0.6,
+  /**
+   * How far a carrier may have moved, jostled by its fleet, and still stand where it did for
+   * a craft on its way round it, metres (docs/systems-combat.md §15, #2408).
+   */
+  CARRIER_STANDS_M: 10,
 } as const;
 
 /**

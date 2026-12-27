@@ -374,7 +374,7 @@ function goRoundWorks(
     plan.noWayY = py;
   }
   if (others && settled) plan.noWay++;
-  if (wedged || plan.noWay >= NO_WAY_TRIES) endIfWedged(world, eid);
+  if (wedged || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
     const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
     const [x, y] = [waypoints[2 * plan.index]!, waypoints[2 * plan.index + 1]!];
@@ -594,15 +594,10 @@ function ratedToM(eid: number): number {
 
 /** How far about a hull works are asked for to go round: the water `Detour` searches, and a work past it. */
 const DETOUR_REACH_M = 2200;
-/** How many searches in a row find no way round what holds a hull before its move ends there. */
-const NO_WAY_TRIES = 5;
 /** How far a held hull is jostled about one spot, metres. */
 const SAME_SPOT_M = 25;
 /** A turn of a way round a building is passed inside this, metres: a third of what the way is searched at. */
 const DETOUR_TURN_M = 10;
-
-/** How far a carrier may have moved, jostled by its fleet, and still stand where it did, metres. */
-const CARRIER_STANDS_M = 10;
 
 /** What a gap beside a carrier is wider than the craft's own path through it, metres. */
 const GAP_M = 1;
@@ -716,7 +711,8 @@ function roundOwnCarrier(world: SimWorld, eid: number, px: number, py: number): 
   if (!hasComponent(world, Position, carrier)) return;
   const carrierX = Position.x[carrier]!;
   const carrierY = Position.y[carrier]!;
-  const sailed = Math.hypot(carrierX - plan.roundX, carrierY - plan.roundY) > CARRIER_STANDS_M;
+  const sailed =
+    Math.hypot(carrierX - plan.roundX, carrierY - plan.roundY) > MOVEMENT.CARRIER_STANDS_M;
   const kept = plan.index < plan.waypoints.length >> 1 && !sailed ? was : 0;
   const cx = carrierX - px;
   const cy = carrierY - py;
@@ -931,14 +927,11 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     const gapM = Math.hypot(x - Position.x[b]!, y - Position.y[b]!);
     if (!MoveOrder.active[b] && gapM < ra + rb + MOVEMENT.ARRIVAL_EPSILON_M) there = true;
   }
-  return ((there && level) || pressing) && distanceM <= Math.sqrt(area / CROWD_PACKED);
+  return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }
 
 /** For how many ticks a hull jostled clear of its crowd is still in it. */
 const CROWD_JOSTLE_TICKS = 10;
-/** The share of the disk it lies in that a crowd of hulls fills once it has settled. */
-const CROWD_PACKED = 0.6;
-
 /** An attack-move that ended short of its point is over: combat sends a hull back to one left open. */
 function endAttackMove(world: SimWorld, eid: number): void {
   if (!hasComponent(world, Posture, eid) || !Posture.engage[eid]) return;

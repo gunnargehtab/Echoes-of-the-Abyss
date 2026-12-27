@@ -168,14 +168,14 @@ export interface RouteCost {
 
 /**
  * What a step at `depthM` costs a hull that follows the floor, against one at the deepest
- * an order goes: twice as much for every 250 m it is shallower. TUNABLE.
+ * an order goes: twice as much for every `FOLLOW_FLOOR.SHALLOW_DOUBLES_M` it is shallower.
  *
  * Such a hull was sent along the ground, so it climbs as late and as little as its way
  * lets it, and goes round a wall it can go round. The shortest way ran along a wall's top
  * from the first place it could climb, in the hearing of everything above the layer.
  */
 function shallowCost(depthM: number): number {
-  return 2 ** (Math.max(0, DEPTH.MAX_M - depthM) / 250);
+  return 2 ** (Math.max(0, DEPTH.MAX_M - depthM) / FOLLOW_FLOOR.SHALLOW_DOUBLES_M);
 }
 
 export class Pathfinder {
