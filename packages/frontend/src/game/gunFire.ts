@@ -31,6 +31,7 @@ import {
 } from 'three';
 import { UnitKind } from '@echoes/shared';
 import { hash } from './hullHit.ts';
+import { swimAsLight } from './water.ts';
 
 /** TUNABLE — particles in one shot's flash, and in its pressure ring. */
 export const FLASH_PARTICLES = 10;
@@ -136,6 +137,7 @@ export class GunFire {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.material);
     this.positions = new Float32BufferAttribute(new Float32Array(FIRE_POOL * 3), 3);
     this.colors = new Float32BufferAttribute(new Float32Array(FIRE_POOL * 3), 3);
     this.positions.setUsage(DynamicDrawUsage);

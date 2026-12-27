@@ -113,6 +113,21 @@ describe('HullWake', () => {
     assert.equal(wake.points.visible, false, 'nothing alive draws nothing');
   });
 
+  it('blackens a spent bubble while others live, and leaves an unshed one black (#2403)', () => {
+    // The ring draws whole while any bubble lives, so black is all that hides
+    // the rest: the fog then adds nothing to it (additiveFog.test.ts).
+    const wake = new HullWake();
+    const s = source(1, 0, 1);
+    run(wake, s, WAKE_SPACING_M);
+    assert.ok(wake.levelAt(0) > 0, 'the first is lit');
+    s.x = 2 * WAKE_SPACING_M;
+    wake.sync([s], 1, 1, WAKE_LIFE_MS + 100);
+    assert.equal(wake.count, 1, 'the first is spent, and the second lives');
+    assert.ok(wake.points.visible && wake.levelAt(1) > 0);
+    assert.equal(wake.levelAt(0), 0, 'the spent one is black');
+    assert.equal(wake.levelAt(WAKE_POOL - 1), 0, 'and one never shed');
+  });
+
   it('makes a louder wake brighter and longer-lived', () => {
     const loud = new HullWake();
     const quiet = new HullWake();

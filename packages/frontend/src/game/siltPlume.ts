@@ -37,6 +37,7 @@ import {
 } from 'three';
 import { BERTHS, HARVEST_THROTTLE, HarvestThrottle, type OwnUnit } from '@echoes/shared';
 import { dredgeStruck } from './dredge.ts';
+import { swimAsLight } from './water.ts';
 
 /**
  * Derived — the loudest gear any harvester runs, Overburden's SIG: a plume at
@@ -127,6 +128,7 @@ export class SiltPlume {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.material);
     this.positions = new Float32BufferAttribute(new Float32Array(PLUME_POOL * 3), 3);
     this.colors = new Float32BufferAttribute(new Float32Array(PLUME_POOL * 3), 3);
     this.positions.setUsage(DynamicDrawUsage);
