@@ -11,6 +11,7 @@ import { Biome, HIGH_GRAPHICS } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { PALETTES, setActivePalette, WORLD_LIGHT } from '../src/game/palette.ts';
 import {
+  lampLights,
   lightWindow,
   POOL_PX_PER_CELL,
   poolIrradiance,
@@ -112,6 +113,37 @@ describe('the world’s own lights at High (#1801)', () => {
     const forward = worldLightsOf(sites, flat);
     assert.deepEqual(worldLightsOf([...sites].reverse(), flat), forward);
     assert.deepEqual(worldLightsOf(sites, flat), forward);
+  });
+
+  it('lights a landmark’s lamps where they hang, two on a pier as two in one place (#2378)', () => {
+    const { POWER, RADIUS_M, HEIGHT_M } = HIGH_GRAPHICS.WORLD_LIGHT.civic;
+    const share = HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP;
+    // The arch's four: two on each pier, 45 m apart, the piers 400 m apart.
+    const places = [-245, -200, 200, 245].map((x) => ({ x, y: -322, z: 80 }));
+    const lights = lampLights(places);
+    assert.deepEqual(
+      lights.map(({ x, y, z }) => ({ x, y, z })),
+      places,
+      'at the glass, not over the ground'
+    );
+    const energy = ({ r, g, b }: WorldLight) => r + g + b;
+    const token = new Color(WORLD_LIGHT.civic);
+    const lamp = share * POWER * (token.r + token.g + token.b);
+    const pier = energy(lights[0]!) + energy(lights[1]!);
+    const [merged] = worldLightsOf(
+      [0, 1].map((i) => ({ family: 'civic' as const, xM: 10 + i, yM: 10 })),
+      flat
+    );
+    assert.ok(
+      Math.abs(pier - share * energy(merged!)) < 1e-9,
+      'a pier gives its share of what a pair on the ground does'
+    );
+    assert.ok(pier < 2 * lamp && pier > lamp);
+    for (const light of lights) {
+      assert.deepEqual([light.radiusM, light.heightM], [RADIUS_M, HEIGHT_M]);
+    }
+    assert.ok(Math.abs(energy(lampLights([places[0]!])[0]!) - lamp) < 1e-9, 'one alone is a lamp');
+    assert.deepEqual(lampLights([]), [], 'and a ruin has none');
   });
 
   it('merges a thicket into one brighter light, short of the sum, and caps the count', () => {

@@ -57,14 +57,13 @@ import {
   type KelpBed,
   type LandmarkStand,
   type PropPlacement,
-  type PropSpec,
 } from './environment.ts';
 import {
   envTemplate,
   wearWorldLight,
   type EnvTemplate,
   type SwayUniforms,
-  type WorldLit,
+  templateLighting,
 } from './environmentModels.ts';
 import {
   decorationMatrix,
@@ -127,13 +126,6 @@ const LAY_Y = new Vector3();
 const LAY_Z = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const TMP_COLOR = new Color();
-
-function templateLighting(spec: PropSpec, high: boolean): WorldLit {
-  if (!high) return false;
-  if (spec.life !== true) return 'stand';
-  if (spec.glint === 'lantern' || spec.glint === 'comb') return spec.glint;
-  return spec.wing === true ? 'wing' : true;
-}
 
 /** The arch study's development switches (`EnvironmentLayer.setStudySwitches`). */
 export interface StudySwitches {
@@ -1114,7 +1106,7 @@ export class EnvironmentLayer {
     still: boolean,
     onReady: () => void
   ): LandmarkTemplate | null {
-    const template = landmarkTemplate(stand.spec, onReady, this.look, still);
+    const template = landmarkTemplate(stand.spec, onReady, this.look, still, this.worldPass);
     if (template === null) return null;
     wearCivicLamp(template, WORLD_LIGHT.civic);
     if (!this.lamplit.includes(template)) this.lamplit.push(template);
@@ -1132,7 +1124,7 @@ export class EnvironmentLayer {
       scale: 1,
       cellIndex: landmark.cells.row * terrain.cols + landmark.cells.col0,
     };
-    for (const part of state.parts) {
+    const meshes = state.parts.map((part) => {
       const mesh = new InstancedMesh(part.geometry, part.material, 1);
       mesh.frustumCulled = false;
       mesh.name = `${landmark.slug}:${stand.state}:${part.material.name}`;
@@ -1147,7 +1139,9 @@ export class EnvironmentLayer {
         uniforms: template.uniforms,
         stand,
       });
-    }
+      return mesh;
+    });
+    if (this.worldPass) this.casters.add(meshes, { sway: null });
     this.landmarksStanding++;
     this.landmarkTris += state.triangles;
     return template;
@@ -1407,7 +1401,14 @@ export class EnvironmentLayer {
     return { ...this.switches };
   }
 
-  /** Where the lit landmarks' lamps stand, world units, for the probe to project. */
+  /** How many lamps the landmarks standing carry: none before a model lands, nor on a ruin. */
+  get landmarkLamps(): number {
+    let n = 0;
+    for (const { template, stand } of this.litStands) n += lampCount(template.states[stand.state]);
+    return n;
+  }
+
+  /** Where the lit landmarks' lamps stand, world units: High's lights there, and the probe's. */
   lampPositions(): Vector3[] {
     const out: Vector3[] = [];
     for (const { template, stand } of this.litStands) {

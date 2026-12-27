@@ -221,7 +221,7 @@ const realNow = performance.now.bind(performance);
 async function mountBackdrop(
   props: Partial<WorldBackdropProps> = {},
   webgl = true,
-  prepare?: () => Promise<void>
+  prepare?: typeof prepareRegion
 ): Promise<Mounted> {
   const gl = new HeadlessWebGLRenderer();
   const host = createHost(1280, 720);
@@ -366,6 +366,22 @@ describe('the world behind the board (§7.6)', () => {
     } finally {
       await board.unmount();
     }
+  });
+
+  it('prepares the copies the chosen quality draws (#2378)', async () => {
+    const asked: boolean[] = [];
+    for (const graphicsQuality of ['low', 'high'] as const) {
+      saveSettings({ ...loadSettings(), graphicsQuality });
+      const board = await mountBackdrop({}, true, async (_region, _look, high) => {
+        asked.push(high);
+      });
+      try {
+        await board.update({ target: PILOT });
+      } finally {
+        await board.unmount();
+      }
+    }
+    assert.deepEqual(asked, [false, true]);
   });
 
   it('cuts under reduced motion, and on a skip', async () => {
@@ -1134,7 +1150,7 @@ describe("the region's preparation (§7.6 step 2)", () => {
     async () => {
       // Under node no model loads, so every prop the baseline ground stands
       // fails: a failure has to count as done, or a launch is held for good.
-      await prepareRegion(SORROWGATE_REGION, 'sorrowgate');
+      await prepareRegion(SORROWGATE_REGION, 'sorrowgate', true);
       await whenEnvTemplatesReady(
         [{ slug: 'env-no-such-prop', footprintM: 10, swayM: 0 }],
         'sorrowgate'

@@ -35,7 +35,7 @@ export class StandCasters {
   }> = [];
   private count = 0;
 
-  add(meshes: readonly InstancedMesh[], template: EnvTemplate): void {
+  add(meshes: readonly InstancedMesh[], template: Pick<EnvTemplate, 'sway'>): void {
     const solids = meshes.filter(
       ({ material }) =>
         !Array.isArray(material) && !material.transparent && material.blending === NormalBlending

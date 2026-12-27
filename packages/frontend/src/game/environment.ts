@@ -718,8 +718,9 @@ export function placeAll(
   return { placements, landmarks: admitted };
 }
 
-/** TUNABLE — the drawn slope a loose prop stands on at most, degrees, and the slope it is moved to. */
-const FACE_DEG = 35;
+/** SPEC (docs/map-visuals.md §4) — the drawn slope a loose prop stands on at most, degrees. */
+export const FACE_DEG = 35;
+/** TUNABLE — the slope that counts as level when one is moved off a steeper, degrees. */
 const LEVEL_DEG = 10;
 
 /**

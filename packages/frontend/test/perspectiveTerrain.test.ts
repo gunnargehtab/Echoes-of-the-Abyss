@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Biome } from '@echoes/shared';
 import {
@@ -50,6 +51,8 @@ import {
   seabedDepthAtM,
   VERTS_PER_CELL,
 } from '../src/game/perspectiveTerrain.ts';
+import { FACE_DEG } from '../src/game/environment.ts';
+import { REEF } from '../src/game/wallReef.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import {
   KELP_LABYRINTH,
@@ -959,6 +962,27 @@ describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)',
   const { cols, rows, cellM } = terrain;
   const rockTop = rockTopDepthM(terrain);
   const floorM = (x: number, y: number) => erodedGroundAtM(terrain, rockTop, x, y).floorM;
+
+  it('is drawn by the numbers its clause gives, and its reef stands where the doc says', () => {
+    const read = (doc: string) =>
+      readFileSync(new URL(`../../../docs/${doc}`, import.meta.url), 'utf8');
+    const clause = read('map-visuals.md').split("**The Kelp Labyrinth's clause.**")[1]!;
+    const rows = [...clause.split('\n## ')[0]!.matchAll(/\| `([\w.]+)` \| ([\d.]+) \|/g)];
+    const code: Record<string, unknown> = {
+      ...Object.fromEntries(
+        Object.entries(ROUNDED_CELLS).map(([name, value]) => [`ROUNDED_CELLS.${name}`, value])
+      ),
+      ...Object.fromEntries(
+        Object.entries(ERODED_EDGES).map(([name, value]) => [`ERODED_EDGES.${name}`, value])
+      ),
+      ERODED_VERTS_PER_CELL,
+      FACE_DEG,
+    };
+    assert.equal(rows.length, 9, 'the premise: the clause has its table');
+    for (const [, name, value] of rows) assert.equal(code[name!], Number(value), name);
+    const [least, most] = REEF.FOOT_OUT_M;
+    assert.ok(read('art-direction.md').includes(`heart ${least} to ${most} m out from it`));
+  });
 
   it('names shipped maps alone, and none a mission writes ground on', () => {
     // A ground delta re-reads the whole eroded map (`patchHeightGrid`), and a

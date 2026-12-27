@@ -32,6 +32,7 @@ import {
 } from '../src/sim/maps/index.ts';
 import { Rng } from '../src/sim/rng.ts';
 
+type Four = [number, number, number, number];
 const STEP_MS = 1000 / SIM.TICK_HZ;
 const MAP_M = 8000;
 const EPS = DEPTH.ARRIVAL_EPSILON_M + 1;
@@ -745,13 +746,13 @@ describe('a follower climbs and dives where its way does (#2409)', () => {
   });
 
   it('and is routed level again once it is given a depth of its own', () => {
-    const m = new Match(missionMapById('fourth-trench')!, { fauna: false, seed: 9 });
+    // Off the Rift's shelf, sent up onto its terrace.
+    const m = new Match(mapById('abyssal-rift-corridor')!, { fauna: false, seed: 9 });
     m.addPlayer(0, Faction.Directorate);
     const { terrain } = m.world;
     const scout = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
-    const depth = terrain.floorAt(879, 177) - FOLLOW_FLOOR.CLEARANCE_M;
-    const eid = spawnUnit(m.world, { ...scout, x: 879, y: 177, depth });
-    m.orderMove(0, eid, 458, 3857, false, terrain.floorAt(458, 3857));
+    const eid = spawnUnit(m.world, { ...scout, x: 2448, y: 1160, depth: 1370 });
+    m.orderMove(0, eid, 1027, 3037, false, terrain.floorAt(1027, 3037));
     for (let t = 0; t < 60 && !m.world.paths.get(eid)?.throughDepths; t++) advance(m, 1);
     const plan = m.world.paths.get(eid)!;
     assert.ok(plan.throughDepths && plan.depths.length > 0, 'the premise: it climbs or dives');
@@ -767,6 +768,159 @@ describe('a follower climbs and dives where its way does (#2409)', () => {
     const trip = sent('holding-underworks', UnitKind.Cruiser, [3713, 392], [3917, 2454.5]);
     assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
     assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+  });
+});
+
+describe('a click home brings a hull up its own terrace (#2382)', () => {
+  // Out by one click on the ground and back by another. Each stood at the terrace's foot.
+  for (const [mapId, faction, kind, home, out] of [
+    ['abyssal-rift-corridor', Faction.Bathyarch, UnitKind.Harvester, [558, 3378], [1064, 1169]],
+    ['abyssal-rift-corridor', Faction.Bathyarch, UnitKind.Cruiser, [647, 2918], [119, 5296]],
+    ['kelp-labyrinth', Faction.Hadron, UnitKind.LightScout, [1259, 557], [2185, 3780]],
+    ['kelp-labyrinth', Faction.Hadron, UnitKind.Cruiser, [920, 527], [2993, 2933]],
+  ] as const) {
+    it(`${mapId}: ${UnitKind[kind]}, from ${out.join(', ')}`, () => {
+      const m = new Match(mapById(mapId)!, { fauna: false, seed: 9 });
+      m.addPlayer(0, faction);
+      const { terrain } = m.world;
+      const [x, y] = home;
+      const eid = spawnUnit(m.world, { kind, slot: 0, faction, x, y, depth: 600 });
+      for (const [tx, ty] of [out, home]) {
+        m.orderMove(0, eid, tx, ty, false, terrain.floorAt(tx, ty));
+        for (let t = 0; t < 300 && MoveOrder.active[eid]; t++) advance(m, 1);
+      }
+      const offM = Math.hypot(Position.x[eid]! - x, Position.y[eid]! - y);
+      assert.ok(offM < 60, `${offM.toFixed(0)} m off, at ${Position.depth[eid]!.toFixed(0)} m`);
+      assert.equal(terrain.floorAt(Position.x[eid]!, Position.y[eid]!), 700, 'on its terrace');
+    });
+  }
+});
+
+describe('a silent hull keeps its silence on a way that asks no dive of it (#2385)', () => {
+  /** A hull lying at the clearance, running silent, sent along the floor. */
+  function sentSilent(
+    mapId: string,
+    [faction, kind]: readonly [Faction, UnitKind],
+    [x, y]: readonly [number, number],
+    [tx, ty]: readonly [number, number]
+  ) {
+    const m = new Match(mapById(mapId)!, { fauna: false, seed: 9 });
+    m.addPlayer(0, faction);
+    const { terrain } = m.world;
+    const depth = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+    const eid = spawnUnit(m.world, { kind, slot: 0, faction, x, y, depth });
+    m.setSilentRunning(0, eid, true);
+    m.orderMove(0, eid, tx, ty, false, terrain.floorAt(tx, ty));
+    for (let t = 0; t < 200 && MoveOrder.active[eid]; t++) advance(m, 1);
+    assert.equal(MoveOrder.active[eid], 0, 'the premise: it arrives');
+    return SilentRunning.active[eid] === 1;
+  }
+  const scout = [Faction.Directorate, UnitKind.LightScout] as const;
+  const corvette = [Faction.Pelagia, UnitKind.Corvette] as const;
+
+  for (const [what, mapId, hull, from, to] of [
+    ['past a wall’s corner', 'kelp-labyrinth', corvette, [2423, 1199], [4166, 3858]],
+    ['past a wall’s corner', 'abyssal-rift-corridor', corvette, [7183, 2023], [5997, 3086]],
+    ['past a wall’s corner', 'ventfront-divide', scout, [5673, 6556], [7389, 4544]],
+    ['over a deep to its own level', 'abyssal-rift-corridor', scout, [1616, 4199], [3233, 1623]],
+    ['over a corridor, wall to wall', 'kelp-labyrinth', scout, [1962, 4288], [3536, 6054]],
+  ] as const) {
+    it(`${what}: ${mapId}`, () => {
+      assert.ok(sentSilent(mapId, hull, from, to), 'it lost its silence on the way');
+    });
+  }
+
+  it('nor climbs and dives between floors closer together than its clearance', () => {
+    // Floors 20 m apart, with walls among them. A hull rose for the clearance over one, a way
+    // opened that was shut to it lower down, it turned and sank back, and that way shut again:
+    // one in ten began five dives or more here, and one in a hundred never arrived.
+    const rng = new Rng(2385);
+    const bobbed: string[] = [];
+    for (let ground = 0; ground < 4; ground++) {
+      const terrain = new Terrain(3000, 3000, 250, { floorM: 1400 });
+      for (let i = 0; i < 144; i++) {
+        const floorM = [1400, 1380, 1360, 1340, 700][Math.floor(rng.next() * 5)]!;
+        const [x, y] = [250 * (i % 12), 250 * Math.floor(i / 12)];
+        if (rng.next() < 0.7) terrain.fillGround(x, y, 250, 250, { floorM });
+      }
+      for (let order = 0; order < 25; order++) {
+        const [x, y, tx, ty] = Array.from({ length: 4 }, () => 50 + rng.next() * 2900) as Four;
+        const m = plainMatch(terrain);
+        const own = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+        const depth = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+        const eid = spawnUnit(m.world, { ...own, x, y, depth });
+        m.orderMove(0, eid, tx, ty, false, terrain.floorAt(tx, ty));
+        let dives = 0;
+        let diving = 0;
+        for (let t = 0; t < 300 && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
+          m.update(STEP_MS);
+          if (DepthOrder.descending[eid] === 1 && diving === 0) dives++;
+          diving = DepthOrder.descending[eid]!;
+        }
+        if (dives > 4 || MoveOrder.active[eid]) bobbed.push(`${ground}.${order}: ${dives} dives`);
+      }
+    }
+    assert.deepEqual(bobbed, [], `${bobbed.length} of 100`);
+  });
+
+  it('nor rises past the depth of its place and dives back to it', () => {
+    // It rises for the second floor, and that opens a straighter way over the third, which it
+    // is to rise for too. Level with its place at 1,350 m it is let by, and rises no further:
+    // on to 1,330 m, it had 20 m to dive again.
+    const terrain = new Terrain(3000, 3000, 250, { floorM: 1400 });
+    for (const [col, floorM] of [
+      [1, 1380],
+      [2, 1360],
+      [6, 1380],
+    ] as const) {
+      terrain.fillGround(250 * col, 0, 250, 250, { floorM });
+    }
+    const m = plainMatch(terrain);
+    const own = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...own, x: 200, y: 125, depth: 1370 });
+    m.setSilentRunning(0, eid, true);
+    m.orderMove(0, eid, 1625, 125, false, 1380);
+    let shallowest = 1370;
+    for (let t = 0; t < 120 && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
+      m.update(STEP_MS);
+      shallowest = Math.min(shallowest, Position.depth[eid]!);
+    }
+    assert.equal(MoveOrder.active[eid], 0, 'the premise: it arrives');
+    assert.equal(shallowest, 1350);
+    assert.equal(SilentRunning.active[eid], 1, 'it dived on the way');
+  });
+
+  it('and stopped over a deep it only crossed, it goes down to it, and is heard', () => {
+    const m = new Match(mapById('abyssal-rift-corridor')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const own = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...own, x: 1616, y: 4199, depth: 1370 });
+    m.setSilentRunning(0, eid, true);
+    m.orderMove(0, eid, 3233, 1623, false, m.world.terrain.floorAt(3233, 1623));
+    advance(m, 14);
+    assert.equal(m.world.terrain.floorAt(Position.x[eid]!, Position.y[eid]!), 2900, 'the premise');
+    assert.equal(SilentRunning.active[eid], 1);
+    assert.ok(Math.abs(Position.depth[eid]! - 1370) <= EPS, 'over it at its own depth');
+    m.orderStop(0, eid);
+    advance(m, 60);
+    assert.ok(Math.abs(Position.depth[eid]! - 2870) <= EPS, `at ${Position.depth[eid]} m`);
+    assert.equal(SilentRunning.active[eid], 0);
+  });
+
+  it('but a place that lies deeper is dived to, and heard', () => {
+    assert.ok(!sentSilent('abyssal-rift-corridor', scout, [1616, 4199], [2900, 3500]));
+  });
+
+  it('and ground it has sunk under since is still risen to', () => {
+    // Sinking off a 1,750 m shelf towards 2,400 m, with a 2,150 m bank across a straight way.
+    const m = new Match(missionMapById('banding-ground')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const own = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...own, x: 1633, y: 189, depth: 1720 });
+    m.orderMove(0, eid, 653, 2873, false, 2400);
+    let t = 0;
+    for (; t < 100 && MoveOrder.active[eid]; t++) advance(m, 1);
+    assert.ok(t < 45, `it went round the bank, in ${t} s`);
   });
 });
 

@@ -395,16 +395,17 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     ({ prepareRegion } = await vite.ssrLoadModule('/src/game/worldTravel.ts'));
   });
 
-  /** Until every prop the map stands in this look, and `arches` copies of the arch, are asked for. */
-  const asked = (look, arches) => {
+  /** Until `copies` of every prop the map stands in this look, and `arches` of the arch, are asked for. */
+  const asked = (look, arches, copies = 1) => {
     const slugs = new Set(mapProps('sorrowgate', look).map((p) => p.slug));
-    return until(() => archLoads().length >= arches && pending.length >= slugs.size + arches);
+    const all = slugs.size * copies + arches;
+    return until(() => archLoads().length >= arches && pending.length >= all);
   };
 
   it("waits for Sorrowgate's arch as for its props, so the session's first rebuild stands it", async () => {
     controlLoads();
     let ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', false).then(() => (ready = true));
     // Twice: the still copy the travel ends on, and the session's own.
     await asked('sorrowgate', 2);
     const arch = archLoads();
@@ -426,11 +427,42 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     }
   });
 
+  it('waits for the copies High stands too, so nothing leaves the frame the travel held (#2378)', async () => {
+    controlLoads();
+    let ready = false;
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', true).then(() => (ready = true));
+    // High's props and arch are copies of their own, beside the baseline's.
+    await asked('sorrowgate', 3, 2);
+    const arch = archLoads();
+    const props = pending.filter((p) => !arch.includes(p));
+    for (const load of arch) load.resolve(await archSource());
+    for (const load of props) {
+      assert.equal(ready, false, 'a copy of a prop is still loading');
+      load.resolve(source());
+    }
+    await until(() => ready);
+    // The room's first ground at High: the arch and every prop, with nothing left to load.
+    const layer = new EnvironmentLayer('sorrowgate');
+    try {
+      layer.setWorldPass(true);
+      layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
+      layer.rebuild(sorrowgate(), () => -200);
+      const { landmarks, props: standing } = layer.stats();
+      assert.equal(landmarks, 1);
+      assert.equal(
+        standing,
+        mapProps('sorrowgate', 'sorrowgate', PUBLIC_LANDMARKS.sorrowgate).length
+      );
+    } finally {
+      layer.destroy();
+    }
+  });
+
   it('counts an arch that fails to load as done, and asks for none under another look', async () => {
     controlLoads();
     mock.method(console, 'warn', () => {});
     let ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', false).then(() => (ready = true));
     await asked('sorrowgate', 2);
     const arch = archLoads();
     for (const p of pending) {
@@ -441,7 +473,7 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     // Radicals' own launch onto the same ground (study §7, "Isolation").
     controlLoads();
     ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'standard').then(() => (ready = true));
+    void prepareRegion(SORROWGATE_REGION, 'standard', false).then(() => (ready = true));
     await asked('standard', 0);
     for (const p of pending) p.resolve(source());
     await until(() => ready);

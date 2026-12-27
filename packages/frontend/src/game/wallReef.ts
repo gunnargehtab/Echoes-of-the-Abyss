@@ -23,8 +23,8 @@ import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './envi
 
 /**
  * Where a colony stands, and its shape. SPEC since the owner accepted it on 27 December 2026,
- * for what the doc gives: the deepest foot, the least wall, one cell in two, and how many
- * growths. How those stand to one another is TUNABLE, as a bed's groves are.
+ * for what the doc gives: the deepest foot, the least wall, one cell in two, how many
+ * growths, and how far out from a worn wall's foot the heart stands. How those stand to one another is TUNABLE, as a bed's groves are.
  */
 export const REEF = {
   SLUG: 'env-coral-growth',

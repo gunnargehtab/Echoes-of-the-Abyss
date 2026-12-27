@@ -241,7 +241,8 @@ export function leaveFloor(world: SimWorld, eid: number): void {
  * The standing half of docs/systems-depth.md §2, "Steering along the ground":
  * hold the hull a fixed clearance above whatever ground is under it — and,
  * under way, the ground one cell ahead toward where it is steering, so it
- * rises before an edge (#1193) — by rewriting its depth order each tick and
+ * rises before an edge (#1193), and on a level route only towards the depth its
+ * order's own ground asks for (#2385) — by rewriting its depth order each tick and
  * letting the ordinary travel below do the moving — same rates, same
  * `descending` flag, and therefore exactly a dive's loudness when the ground
  * falls away.
@@ -300,8 +301,26 @@ function followTheFloor(world: SimWorld, eid: number): void {
       const ay = y + (dy / distance) * step;
       const aheadFloor = terrain.floorAt(ax, ay);
       const aheadCeiling = terrain.ceilingAt(ax, ay);
-      if (aheadCeiling < aheadFloor) {
+      const depthM = Position.depth[eid]!;
+      const level =
+        !world.volumetricRoutes && plan !== undefined && !plan.exhausted && !plan.throughDepths;
+      // Ground that refused the hull at the depth its level route was made for is not on the
+      // route, but the corner of a wall it goes round (#2385). What it has sunk under since is,
+      // and it rises.
+      const corner = level && aheadFloor < plan!.depthM;
+      if (aheadCeiling < aheadFloor && !corner) {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
+      }
+      // On such a route a hull goes one way alone, to the depth its order's ground asks for:
+      // it neither dives where it would have to climb out again, nor climbs, while the ground
+      // lets it by, where it would have to dive again. Each dive is loud, and between floors
+      // closer together than the clearance the two never ended.
+      if (level) {
+        const endM =
+          terrain.floorAt(MoveOrder.x[eid]!, MoveOrder.y[eid]!) - FOLLOW_FLOOR.CLEARANCE_M;
+        const fitsM = Math.min(terrain.floorAt(x, y), corner ? Infinity : aheadFloor);
+        if (endM < depthM) hold = Math.min(hold, depthM);
+        else if (fitsM >= depthM) hold = Math.min(Math.max(hold, depthM), endM);
       }
     }
     // A route that climbs and dives says the depth each leg of it needs (#2409).
@@ -327,8 +346,13 @@ function followTheFloor(world: SimWorld, eid: number): void {
 
   // Retarget only past the arrival epsilon: the travel below snaps and clears
   // `active` on arrival, and re-arming it every tick for a station the hull
-  // already keeps would flicker the order in the player's own payload.
-  if (Math.abs(target - Position.depth[eid]!) <= DEPTH.ARRIVAL_EPSILON_M) return;
+  // already keeps would flicker the order in the player's own payload. A climb or a dive
+  // begun for ground that no longer asks for it ends here, though, and not at its old end: a
+  // hull let by at its place's depth climbed on past it and had to dive back (#2385).
+  if (Math.abs(target - Position.depth[eid]!) <= DEPTH.ARRIVAL_EPSILON_M) {
+    if (DepthOrder.active[eid] === 1) DepthOrder.targetM[eid] = target;
+    return;
+  }
 
   DepthOrder.targetM[eid] = target;
   DepthOrder.active[eid] = 1;

@@ -294,15 +294,21 @@ the camera now (decision 3).
    rest. They swing about the focus rather than cutting across to the new eye. Entering NAV
    glides from the orbit's eye to flight's, which differ where flight brings an eye out of
    the air into the water, and leaving NAV glides back to the orbit it left.
-5. **Input takes over.** A drag stops a coast and takes the numbers it moves from where
-   the camera is drawn, and a glide under way carries the rest to their end: `Home` still
+5. **Input takes over.** A drag stops a coast and takes the numbers it moves from where the
+   camera is drawn, and a glide under way carries the rest to their end: `Home` still
    arrives at north while the player pans, and a glide to a hull still lands on it while
-   they turn. A jump starts from where the camera is drawn, not from where it was going.
-   Its depth is the exception: a press on the scope or a log entry names a place, so the
-   focus keeps the depth it was going to, the seabed as well, and an order still reads the
-   depth the hand last set (decision 5). A step adds to where the camera is going, as rule
-   3 says. On a number a glide is carrying, the glide still runs to the end it had and the
-   step's own change eases on top of it, so neither arrives in one frame.
+   they turn. A jump starts from where the camera is drawn and **moves only what it names**,
+   and the rest goes on to where it was going
+   ([#2388](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2388)): `Home` names
+   the turn, the tilt and the depth, a press on the scope or a log entry the place, and a
+   follow the place and the depth. So two jumps pressed together both arrive, whichever came
+   first, and `Home` stops a turn that is coasting and lets a pan coast on. A press on the
+   scope says where and not how deep, so the focus keeps the depth it was going to, the
+   seabed as well, and an order still reads the depth the hand last set (decision 5). A
+   depth the hand sets inside a glide is held over the ground the glide arrives at. A step
+   adds to where the camera is going, as rule 3 says. On a number a glide is carrying, the
+   glide still runs to the end it had and the step's own change eases on top of it, so
+   neither arrives in one frame.
 6. **Nothing turns by itself.** Every motion above finishes a gesture the player made, and
    following moves the focus without turning the camera, but for a low tilt the ground
    pushes up ("Looking up", above). §5's rule holds: no effect rotates the projection, and

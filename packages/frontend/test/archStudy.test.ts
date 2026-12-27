@@ -15,18 +15,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it, mock } from 'node:test';
-import { Group, InstancedMesh, Matrix4, Vector3 } from 'three';
+import { DataUtils, Group, InstancedMesh, Matrix4, Vector3, type DataTexture } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import {
   Biome,
   MAP_HEADERS,
   MISSION_HEADERS,
   paintGround,
+  HIGH_GRAPHICS,
   PROLOGUE_SORROWGATE_HEADER,
   PUBLIC_LANDMARKS,
   SORROWGATE_GROUND,
 } from '@echoes/shared';
-import './support/headless.ts';
+import { boot } from './support/rendererSmoke.ts';
 import { archStudyEnabled } from '../src/game/archStudy.ts';
 import {
   ENVIRONMENT_PROPS,
@@ -53,6 +54,8 @@ import { lookForMission } from '../src/game/tutorialLook.ts';
 import { depthToWorldY } from '../src/game/perspectiveTerrain.ts';
 import { keepsGlowOutsideToneMapping } from '../src/game/modelLighting.ts';
 import { readsPropVeil } from '../src/game/veilShading.ts';
+import { LAMP_COUNT } from '../src/game/landmarkLight.ts';
+import { POOL_PX_PER_CELL } from '../src/game/worldLights.ts';
 
 const ARCH = PUBLIC_LANDMARKS['sorrowgate']![0]!;
 /** The map a header names: a map's own id, or the one a mission is played on. */
@@ -408,6 +411,108 @@ describe('the layer stands the landmark', () => {
       layer.rebuild(sorrowgate(), () => 0, []);
       assert.equal(layer.stats().landmarks, 0);
     } finally {
+      resetLandmarkModels();
+    }
+  });
+});
+
+describe('the court at High (#2378)', () => {
+  it('is paved where the city stands, with silt and cracked basalt round it', async () => {
+    const terrain = sorrowgate();
+    const cut = 9 * terrain.cols + 10;
+    /** The silt's strength in each cell, summed over its four terms, under one look. */
+    const silt = async (look: 'standard' | 'sorrowgate') => {
+      const world = await boot({ look });
+      try {
+        world.conn.setMap('sorrowgate');
+        world.conn.setTerrain(sorrowgate());
+        const { __perspectiveQuality: quality } = window as unknown as {
+          __perspectiveQuality: (to: string) => string;
+        };
+        assert.equal(quality('high'), 'high');
+        // A ground delta over the court rewrites its cells by the same rule.
+        const cell = { index: cut, floorM: 1490, ceilingM: 0, biome: Biome.CoralRuins };
+        world.conn.applyGround([cell]);
+        const { detailCells } = world.conn as unknown as { detailCells: Uint8Array };
+        return Array.from({ length: terrain.biomes.length }, (_, i) =>
+          detailCells.subarray(i * 4, i * 4 + 4).reduce((sum, value) => sum + value, 0)
+        );
+      } finally {
+        world.teardown();
+      }
+    };
+    const [court, radicals] = [await silt('sorrowgate'), await silt('standard')];
+    const open = terrain.biomes.map((_, i) => terrain.ceiling[i]! <= terrain.floor[i]!);
+    const city = (i: number) => open[i]! && terrain.biomes[i] === Biome.CoralRuins;
+    assert.ok(city(cut) && court.filter((_, i) => city(i)).length > 100, 'the premise: a city');
+    court.forEach((value, i) => {
+      if (city(i)) assert.equal(value, 0, `silt on the paving of cell ${i}`);
+      else assert.equal(value, radicals[i], `cell ${i}, round the court`);
+    });
+    assert.ok(
+      radicals.every((value) => value > 0),
+      'and Radicals keeps its silt everywhere'
+    );
+  });
+
+  it('is lit by the arch’s lamps, from when its model lands until it falls', async () => {
+    const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate', { high: true });
+    const world = await boot({ look: 'sorrowgate' });
+    type Inner = {
+      environment: EnvironmentLayer;
+      pools: DataTexture | null;
+      worldLightCount: number;
+      groundYAt(xM: number, yM: number): number;
+    };
+    const view = world.conn as unknown as Inner;
+    /** The warm light on the floor under a lamp: the pool texture's red. */
+    const under = ({ x, z }: { x: number; z: number }) => {
+      const { width, data } = view.pools!.image as { width: number; data: Uint16Array };
+      const px = POOL_PX_PER_CELL / terrain.cellM;
+      return DataUtils.fromHalfFloat(data[(Math.floor(z * px) * width + Math.floor(x * px)) * 4]!);
+    };
+    const terrain = sorrowgate();
+    try {
+      world.conn.setMap('sorrowgate');
+      world.conn.setTerrain(terrain);
+      const { __perspectiveQuality: quality } = window as unknown as {
+        __perspectiveQuality: (to: string) => string;
+      };
+      assert.equal(quality('high'), 'high');
+      world.frame(1);
+      const without = view.worldLightCount;
+
+      // The model lands: the layer stands it itself, as a template's `onReady` does.
+      primeLandmarkTemplate(template, 'sorrowgate', false, true);
+      view.environment.rebuild(terrain, (x, y) => view.groundYAt(x, y));
+      const lamps = view.environment.lampPositions();
+      assert.equal(lamps.length, LAMP_COUNT);
+      const dark = lamps.map(under);
+      world.frame(1);
+      assert.equal(view.worldLightCount, without + LAMP_COUNT, 'its lamps are lights of the world');
+      const lit = lamps.map(under);
+      const share = HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP;
+      lit.forEach((red, i) => assert.ok(red > dark[i]! + share, `lamp ${i}: ${dark[i]} to ${red}`));
+      const stood = view.pools;
+      world.frame(3);
+      assert.equal(view.pools, stood, 'stood once, and not each frame');
+
+      const fallen = sorrowgate();
+      collapse(fallen);
+      const row = ARCH.cells.row * terrain.cols;
+      world.conn.applyGround(
+        Array.from({ length: terrain.cols }, (_, col) => ({
+          index: row + col,
+          floorM: fallen.floor[row + col]!,
+          ceilingM: fallen.ceiling[row + col]!,
+          biome: fallen.biomes[row + col]!,
+        }))
+      );
+      lamps.forEach((lamp, i) =>
+        assert.ok(under(lamp) <= dark[i]! + 1e-3, `lamp ${i} still burns`)
+      );
+    } finally {
+      world.teardown();
       resetLandmarkModels();
     }
   });

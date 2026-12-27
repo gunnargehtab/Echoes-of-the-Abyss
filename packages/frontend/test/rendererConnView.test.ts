@@ -1545,11 +1545,11 @@ describe('renderer smoke test: the conn view', () => {
       blind.teardown();
     }
 
-    // High does not reach Sorrowgate's own surface yet (#1683).
+    // The prologue, whose masonry and arch were drawn for Low alone until #2378.
     const sorrowgate = await boot({ look: 'sorrowgate' });
     try {
       const probes = (globalThis as unknown as { window: Probes }).window;
-      assert.equal(probes.__perspectiveQuality!('high'), 'unavailable: Sorrowgate is not lit yet');
+      assert.equal(probes.__perspectiveQuality!('high'), 'high');
     } finally {
       sorrowgate.teardown();
     }
