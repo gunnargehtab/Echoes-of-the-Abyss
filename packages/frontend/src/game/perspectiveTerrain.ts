@@ -53,7 +53,7 @@ export { authoredFloorAtM };
 export const VERTS_PER_CELL = 4;
 
 /**
- * TUNABLE — the eroded ground's mesh density, the free-water study's and at
+ * SPEC (docs/map-visuals.md §4) — the eroded ground's mesh density, the free-water study's and at
  * High the shipped maps' in seabed.ts `ERODED_MAPS`: 8 vertex
  * steps a cell, one every 31.25 m (docs/free-water-slice.md §9, "Crater
  * walls"). The study's rounded edges curve across the grid, and a scarp 80 m

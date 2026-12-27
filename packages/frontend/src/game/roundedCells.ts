@@ -49,7 +49,7 @@ export const ROUNDED_CELLS = {
   /** TUNABLE — field samples along a cell's side: one every 31.25 m at 250 m cells. */
   SAMPLES_PER_CELL: 8,
   /**
-   * TUNABLE — the blur's standard deviation, metres. Seven tenths of a cell
+   * SPEC (docs/map-visuals.md §4) — the blur's standard deviation, metres. Seven tenths of a cell
    * spreads a one-cell jog over about three cells, which is what an
    * ellipse's staircase needs to read as its curve rather than as a stair
    * with its corners cut (#1774, after a first pass at half a cell left each
@@ -58,7 +58,7 @@ export const ROUNDED_CELLS = {
    */
   SIGMA_M: 175,
   /**
-   * TUNABLE — the most the rounding moves an edge, metres: a soft bound, so
+   * SPEC (docs/map-visuals.md §4) — the most the rounding moves an edge, metres: a soft bound, so
    * a corner cut deeper than the licence eases into it rather than printing
    * the licence's own outline. Under half a cell, the study's clause in
    * docs/map-visuals.md §4. A move under `KNEE_M` passes untouched.
@@ -66,7 +66,7 @@ export const ROUNDED_CELLS = {
   LICENCE_M: 115,
   KNEE_M: 80,
   /**
-   * TUNABLE — how far inside its own rounded edge every cell centre stands,
+   * SPEC (docs/map-visuals.md §4) — how far inside its own rounded edge every cell centre stands,
    * metres, and so how far either side of an edge the drawn ground can ramp
    * (seabed.ts `erodedReachM`) with each centre still reading its own floor.
    */
@@ -100,7 +100,7 @@ export const ROUNDED_CELLS = {
   ROOF_HOLD_CELLS: 0.5,
   ROOF_EASE_CELLS: 0.5,
   /**
-   * TUNABLE — the most the wander moves an edge, metres, where the rounding
+   * SPEC (docs/map-visuals.md §4) — the most the wander moves an edge, metres, where the rounding
    * has moved it nowhere: a straight run of cells. A centre stands half a
    * cell from that run, so 75 m leaves it 50 m inside its kind, past the
    * margin. Where the rounding has moved an edge the wander has what the
@@ -109,7 +109,7 @@ export const ROUNDED_CELLS = {
   WANDER_M: 75,
   WANDER_SPARE_M: 5,
   /**
-   * TUNABLE — the wander's two wavelengths, metres, and the finer one's share
+   * SPEC (docs/map-visuals.md §4) — the wander's two wavelengths, metres, and the finer one's share
    * of it. The slow one bows a run of several cells; the finer breaks the
    * bow, and is still four times a scarp's width (seabed.ts `erodedReachM`,
    * twice over) and ten of the study mesh's 31.25 m steps, so the mesh draws

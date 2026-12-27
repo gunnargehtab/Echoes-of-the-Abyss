@@ -148,11 +148,13 @@ are ruled boxes with flat sides. On 27 December 2026 the owner asked in session 
 study's edges there
 ([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So at the High
 graphics quality this map draws its ground, its ink, its fills and the brows over its roofs'
-mouths by the study's clause, with the study's numbers. Its coral keeps its square blocks and takes none of the study's
-benches, by the owner's call of 23 December on every reef
-([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). **The look is in
-development**: its numbers stay TUNABLE, and the owner's acceptance on the named GPU's frames
-is what makes them SPEC.
+mouths by the study's clause, with the study's numbers. Its coral keeps its square blocks and
+takes none of the study's benches, by the owner's call of 23 December on every reef
+([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). The owner accepted
+it as built on 27 December 2026, on the named GPU's frames, so this clause is SPEC and so are
+the numbers under it. What lays one map's wander out, its seed and how its two waves mix, stays
+TUNABLE. It brings no colour and no motion of its own, so it owes no palette and no
+reduced-motion frame.
 
 - **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
   hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.
@@ -165,8 +167,20 @@ is what makes them SPEC.
   the corridor ([issue-2417](screenshots/issue-2417/README.md) has the counts). The owner took
   that as built on 27 December 2026, over holding the walls' tops straighter.
 
-A map joins by name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own
-frames.
+| What | Constant | Value |
+| --- | --- | --- |
+| How far the rounding spreads a corner, as a standard deviation, metres | `ROUNDED_CELLS.SIGMA_M` | 175 |
+| The most that rounding and wander together move an edge, metres | `ROUNDED_CELLS.LICENCE_M` | 115 |
+| How far inside its own ground every cell's centre stands at least, metres | `ROUNDED_CELLS.CENTRE_MARGIN_M` | 40 |
+| The most the wander moves a straight edge, metres | `ROUNDED_CELLS.WANDER_M` | 75 |
+| How long the wander's slow bow is, metres | `ROUNDED_CELLS.WANDER_WAVELENGTH_M` | 800 |
+| And the finer one that breaks it, metres | `ROUNDED_CELLS.WANDER_FINE_WAVELENGTH_M` | 340 |
+| The share of a climb that gathers into a scarp | `ERODED_EDGES.SCARP` | 0.8 |
+| Vertices along a cell's side | `ERODED_VERTS_PER_CELL` | 8 |
+| The steepest drawn ground a loose prop stands on, degrees | `FACE_DEG` | 35 |
+
+`packages/frontend/test/perspectiveTerrain.test.ts` holds the table to the code. A map joins by
+name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own frames.
 
 ## 5. The loudness ladder — SPEC
 

@@ -4400,7 +4400,7 @@ heart 10 to 30 m out from it, and its growths along the wall's own line. How man
 growths there are, which walls carry one and the light each throws are unchanged. Nothing
 loose stands on such a face either: a prop scattered onto drawn ground over 35 degrees stands on
 the nearest level of its own cell, clear of the cell's edge, and a seated stone takes its
-scour with it. Like the ground they stand on, both are in development.
+scour with it. Both are SPEC since the owner accepted that ground on 27 December 2026.
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart

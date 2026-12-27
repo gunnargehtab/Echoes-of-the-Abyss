@@ -441,10 +441,10 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
 }
 
 /**
- * The shipped maps drawn on the study's eroded ground, at High alone
- * (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"; #2417). A look in
- * development until the owner accepts it. Named one by one, because each
- * map's walls, reefs and roofs are looked at before it joins.
+ * SPEC (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"): the shipped
+ * maps drawn on the study's eroded ground, at High alone. The owner accepted
+ * the first on 27 December 2026 (#2417). Named one by one, because each map's
+ * walls, reefs and roofs are looked at before it joins.
  */
 export const ERODED_MAPS: ReadonlySet<string> = new Set([KELP_LABYRINTH_HEADER.id]);
 
@@ -463,7 +463,7 @@ export const ERODED_MAPS: ReadonlySet<string> = new Set([KELP_LABYRINTH_HEADER.i
  */
 export const ERODED_EDGES = {
   /**
-   * How much of a ramp's rise gathers into a scarp at its middle; 0 is the
+   * SPEC (docs/map-visuals.md §4) — how much of a ramp's rise gathers into a scarp at its middle; 0 is the
    * linear ramp. A ramp spans twice the reach (`erodedReachM`), so between
    * two edges a cell's centre stands on a flat tread: on a crater's rim a
    * scarp with a tread either side is the aim. A gentle slope authored

@@ -8,8 +8,8 @@ the rule, under "The Kelp Labyrinth's clause". The target is the crater's own gr
 [issue-1774](../issue-1774/README.md).
 
 Every pair is `main` on the left and this change on the right, at High, 1,600 × 900, from one seat and one camera. **All
-of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges the named GPU's
-frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+of it is a software rasteriser's**, so it guides. The owner accepted the look on 27 December 2026, on the GTX 1070's
+frames ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 
 ![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep worn faces that bow, with coral at their feet and light climbing from it](walls.jpg)
 
