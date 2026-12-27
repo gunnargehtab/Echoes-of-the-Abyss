@@ -298,8 +298,8 @@ Built so far:
   The wall under a map's edge is that water too: it gives no light of its own and is drawn
   as the water behind it, so no band hangs under the edge line and no line stands at its
   foot. It still hides what lies under the ground. The owner picked it over Low's wall on
-  26 December 2026, from software frames. The named GPU draws the same, and those frames wait for
-  the owner's word ([#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374);
+  26 December 2026, from software frames, and accepted it on 27 December on the named GPU's
+  ([#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374);
   [issue-2374](screenshots/issue-2374/gpu/README.md)).
 - **The world's own sources light the world.** The vent embers, the civic lamps and each
   prop that carries a licensed family stand as lights in their family's token. Each pools
