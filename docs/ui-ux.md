@@ -1221,6 +1221,9 @@ range exact, in whole metres and with no tilde (`1,050 m`), while a contact's ra
 to 100 m and tilded (`~1,400 m`): the tilde marks a resolution, and the player's own hull was
 never resolved (#1937). Tier-3 rows currently name the hull and
 faction rather than estimating a count, because the Echo Layer does not model counts.
+A creature or a piece of ordnance is named alone from Tier 3, `Draymaw` or `Torpedo`,
+because the server sends no navy for either (#2240). A mission's fixture, which the server
+classifies as nothing, stays `contact`.
 
 **The rows that point the other way** — what the rest of the map holds on *you* — are
 implemented too (#623), and they are the half that makes "when did they hear me" answerable
