@@ -139,6 +139,8 @@ export interface PathPlan {
    */
   putOutTick: number;
   wedged: boolean;
+  /** Whether it is held so, and waits for its search (`Detour.askedAt`). */
+  held: boolean;
   noWay: number;
   noWayX: number;
   noWayY: number;

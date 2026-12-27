@@ -40,6 +40,8 @@ const DIAGONAL = 14;
 export type Footprints = readonly number[];
 
 export class Detour {
+  /** The tick it was last asked on: `steerPoint` asks it once a tick at most. */
+  askedAt = -1;
   private readonly open = new Uint8Array(SIDE * SIDE);
   private readonly cost = new Int32Array(SIDE * SIDE);
   private readonly parent = new Int32Array(SIDE * SIDE);

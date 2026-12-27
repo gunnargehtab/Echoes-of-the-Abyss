@@ -601,6 +601,38 @@ describe('a follower climbs and dives where its way does (#2409)', () => {
     });
   }
 
+  it('and comes up to its rating first, where it was sent from below it', () => {
+    // A Corvette 1,370 m under its rating, in the Ventfront's middle deep. On a first leg
+    // down there it stopped following the floor, and stood at the wall for good.
+    const m = new Match(mapById('ventfront-divide')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Hadron);
+    const { terrain } = m.world;
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Hadron };
+    const eid = spawnUnit(m.world, { ...corvette, x: 5560, y: 1883, depth: 2570 });
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMove(0, eid, 1416, 1942, false, terrain.floorAt(1416, 1942));
+    advance(m, 300);
+    assert.equal(MoveOrder.active[eid], 0, `it is at ${Position.depth[eid]!.toFixed(0)} m`);
+    assert.equal(DepthOrder.follow[eid], 1, 'it no longer follows the floor');
+  });
+
+  it('and is routed level again once it is given a depth of its own', () => {
+    const m = new Match(missionMapById('fourth-trench')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const { terrain } = m.world;
+    const scout = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
+    const depth = terrain.floorAt(879, 177) - FOLLOW_FLOOR.CLEARANCE_M;
+    const eid = spawnUnit(m.world, { ...scout, x: 879, y: 177, depth });
+    m.orderMove(0, eid, 458, 3857, false, terrain.floorAt(458, 3857));
+    for (let t = 0; t < 60 && !m.world.paths.get(eid)?.throughDepths; t++) advance(m, 1);
+    const plan = m.world.paths.get(eid)!;
+    assert.ok(plan.throughDepths && plan.depths.length > 0, 'the premise: it climbs or dives');
+    m.orderDepth(0, eid, Position.depth[eid]! - 100);
+    advance(m, 0.1);
+    const now = m.world.paths.get(eid)!;
+    assert.ok(!now.throughDepths && now.depths.length === 0, 'it still flies the old route');
+  });
+
   it('and stays in water its next leg fits, however it gets there', () => {
     // On its dive to a roofed passage a Cruiser passed the corner of a cell too shallow for
     // the passage, was sent back out of it, and in again, 1,386 times in 600 s.

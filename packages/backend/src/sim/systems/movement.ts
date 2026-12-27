@@ -118,6 +118,7 @@ function steerPoint(
       plan.throughDepths = false;
       plan.detour.length = 0;
       plan.noWay = 0;
+      plan.held = false;
       plan.nearestOrderM = Infinity;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
@@ -154,7 +155,9 @@ function steerPoint(
     plan !== undefined && risesToM < depthM && heldAtRoof(terrain, plan, px, py, depthM, tick);
 
   const held = stalled || atRoof;
-  if (plan === undefined || groundMoved || depthMoved || due || held || toldToRise) {
+  // Given a depth of its own on the way, it follows the floor no more, and nor does its route.
+  const left = plan !== undefined && plan.throughDepths && !follows;
+  if (plan === undefined || groundMoved || depthMoved || due || held || toldToRise || left) {
     if (plan === undefined) {
       plan = {
         targetX: tx,
@@ -178,6 +181,7 @@ function steerPoint(
         roundY: 0,
         putOutTick: -Infinity,
         wedged: false,
+        held: false,
         noWay: 0,
         noWayX: px,
         noWayY: py,
@@ -274,7 +278,9 @@ function steerPoint(
     plan.routeDepthM = NaN;
     handBack(world, eid, plan, depthM);
   }
-  if (heldByWork(plan, px, py, tick, speedMps)) goRoundWorks(world, eid, plan, px, py, depthM);
+  plan.held ||= heldByWork(plan, px, py, tick, speedMps);
+  // One search a tick: it takes about a millisecond, and a whole fleet can be held at once.
+  if (plan.held && world.detour.askedAt !== tick) goRoundWorks(world, eid, plan, px, py, depthM);
   steerRound(plan, px, py);
 }
 
@@ -332,6 +338,7 @@ function goRoundWorks(
 ): void {
   const { terrain } = world;
   const { wedged, waypoints, depths } = plan;
+  plan.held = false;
   plan.wedged = false;
   plan.detour.length = 0;
   const legM = plan.routeDepthM;
@@ -354,6 +361,7 @@ function goRoundWorks(
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
   if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
+  world.detour.askedAt = world.tick;
   if (others && world.detour.find(terrain, works, px, py, depthM, ahead, plan.detour)) {
     plan.noWay = 0;
     return;
@@ -456,7 +464,8 @@ function heldAtRoof(
  * floor down between (#2391). The order keeps such a route to its end, since the next one
  * is searched from the hull's place and depth on it, and so is what is left of it.
  *
- * Never below the hull's rating: a follower does not go there (`followTheFloor`).
+ * Never below the hull's rating: a follower does not go there (`followTheFloor`). One that is
+ * already comes up to it first, and stays deeper only where nothing else leads on.
  */
 function wayThroughDepths(
   world: SimWorld,
@@ -470,21 +479,25 @@ function wayThroughDepths(
   const { terrain } = world;
   const { targetX, targetY } = plan;
   const endsM = terrain.floorAt(targetX, targetY) - FOLLOW_FLOOR.CLEARANCE_M;
+  const reaches = (deepestM: number): boolean => {
+    return world.pathfinder.findPath3d(
+      terrain,
+      px,
+      py,
+      depthM,
+      targetX,
+      targetY,
+      endsM,
+      deepestM,
+      { speedMps, descentMps: DEPTH.DESCENT_RATE_MPS, ascentMps: DEPTH.ASCENT_RATE_MPS },
+      plan.waypoints,
+      plan.depths,
+      true
+    );
+  };
   plan.throughDepths = true;
-  plan.exhausted = !world.pathfinder.findPath3d(
-    terrain,
-    px,
-    py,
-    depthM,
-    targetX,
-    targetY,
-    endsM,
-    Math.max(ratedToM(eid), depthM),
-    { speedMps, descentMps: DEPTH.DESCENT_RATE_MPS, ascentMps: DEPTH.ASCENT_RATE_MPS },
-    plan.waypoints,
-    plan.depths,
-    true
-  );
+  const ratedM = ratedToM(eid);
+  plan.exhausted = !reaches(ratedM) && (depthM <= ratedM || !reaches(depthM));
 }
 
 /**
