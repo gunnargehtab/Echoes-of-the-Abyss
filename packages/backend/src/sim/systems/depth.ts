@@ -241,7 +241,8 @@ export function leaveFloor(world: SimWorld, eid: number): void {
  * The standing half of docs/systems-depth.md §2, "Steering along the ground":
  * hold the hull a fixed clearance above whatever ground is under it — and,
  * under way, the ground one cell ahead toward where it is steering, so it
- * rises before an edge (#1193) — by rewriting its depth order each tick and
+ * rises before an edge (#1193), and on a level route only towards the depth its
+ * order's own ground asks for (#2385) — by rewriting its depth order each tick and
  * letting the ordinary travel below do the moving — same rates, same
  * `descending` flag, and therefore exactly a dive's loudness when the ground
  * falls away.
@@ -301,20 +302,25 @@ function followTheFloor(world: SimWorld, eid: number): void {
       const aheadFloor = terrain.floorAt(ax, ay);
       const aheadCeiling = terrain.ceilingAt(ax, ay);
       const depthM = Position.depth[eid]!;
-      // On a level route that reaches the order a hull neither climbs nor dives for nothing,
-      // which would cost a silent one its silence (#2385).
       const level =
         !world.volumetricRoutes && plan !== undefined && !plan.exhausted && !plan.throughDepths;
-      // Ground that refused it at the depth the route was made for is not on the route, but
-      // the corner of a wall it goes round. What it has sunk under since is, and it rises.
+      // Ground that refused the hull at the depth its level route was made for is not on the
+      // route, but the corner of a wall it goes round (#2385). What it has sunk under since is,
+      // and it rises.
       const corner = level && aheadFloor < plan!.depthM;
       if (aheadCeiling < aheadFloor && !corner) {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
       }
-      // And of a dive into ground deeper than its order's it would have to climb out again.
+      // On such a route a hull goes one way alone, to the depth its order's ground asks for:
+      // it neither dives where it would have to climb out again, nor climbs, while the ground
+      // lets it by, where it would have to dive again. Each dive is loud, and between floors
+      // closer together than the clearance the two never ended.
       if (level) {
-        const endM = terrain.floorAt(MoveOrder.x[eid]!, MoveOrder.y[eid]!);
-        hold = Math.min(hold, Math.max(depthM, endM - FOLLOW_FLOOR.CLEARANCE_M));
+        const endM =
+          terrain.floorAt(MoveOrder.x[eid]!, MoveOrder.y[eid]!) - FOLLOW_FLOOR.CLEARANCE_M;
+        const fitsM = Math.min(terrain.floorAt(x, y), corner ? Infinity : aheadFloor);
+        if (endM < depthM) hold = Math.min(hold, depthM);
+        else if (fitsM >= depthM) hold = Math.min(Math.max(hold, depthM), endM);
       }
     }
     // A route that climbs and dives says the depth each leg of it needs (#2409).

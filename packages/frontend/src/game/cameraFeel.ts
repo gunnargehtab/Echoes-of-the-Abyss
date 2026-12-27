@@ -268,7 +268,9 @@ export class OrbitFeel {
    * the ground has a depth to start from.
    */
   jump(drawn: OrbitPose, seabedM: number, parts: readonly OrbitPart[] = ORBIT_PARTS): void {
-    this.stopCoasts();
+    // Of a drag let go, what it names stops as well, and the rest carries on.
+    if (parts.includes('x')) this.panCoast.x = this.panCoast.y = 0;
+    if (parts.includes('yaw')) this.orbitCoast.x = this.orbitCoast.y = 0;
     this.held = false;
     for (const part of parts) {
       // Nothing of a glide on this number carries over. What it and a step's offset on it
