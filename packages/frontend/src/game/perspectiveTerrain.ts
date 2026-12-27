@@ -31,6 +31,7 @@ import {
   benchedDetailM,
   detailM,
   erodedGroundAtM,
+  type ErodedGround,
   reliefAtCell,
   rockDetailM,
   seabedSeed,
@@ -52,13 +53,15 @@ export { authoredFloorAtM };
 export const VERTS_PER_CELL = 4;
 
 /**
- * TUNABLE — the free-water study's mesh density, development-only: 8 vertex
+ * SPEC (docs/map-visuals.md §4) — the eroded ground's mesh density, the free-water study's and at
+ * High the shipped maps' in seabed.ts `ERODED_MAPS`: 8 vertex
  * steps a cell, one every 31.25 m (docs/free-water-slice.md §9, "Crater
  * walls"). The study's rounded edges curve across the grid, and a scarp 80 m
  * wide drawn through vertices 62.5 m apart saw-tooths wherever it crosses them
- * at an angle: in its lip most (#1774). A shipped map's edges run along the grid
+ * at an angle: in its lip most (#1774). A plain map's edges run along the grid
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
- * 24,576 triangles, inside its 720,000.
+ * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32 it is
+ * 98,304 more than the plain grid's 32,768, all of them High's.
  */
 export const ERODED_VERTS_PER_CELL = 8;
 
@@ -109,8 +112,11 @@ export function rockTopDepthM(terrain: TerrainPayload): number {
  * `eroded` is the free-water study's ground (seabed.ts `erodedGroundAtM`,
  * docs/free-water-slice.md §9, "Crater walls"): the same centres, the cells'
  * staircase rounded between them, each ramp a scarp and each rock face a foot
- * and a lip, and coral's relief cut in benches rather than blocks. Off, which
- * every shipped map is, this is the bilinear above to the bit.
+ * and a lip, and coral's relief cut in benches rather than blocks. `benched`
+ * off keeps coral its blocks on that ground, as a shipped map does: the
+ * owner's call on 23 December 2026 (#2227). `eroded` off, which
+ * every shipped map is at Low and all but `ERODED_MAPS` at High, this is the
+ * bilinear above to the bit.
  */
 export function seabedDepthAtM(
   terrain: TerrainPayload,
@@ -118,18 +124,18 @@ export function seabedDepthAtM(
   rockTopM: number,
   xM: number,
   yM: number,
-  eroded = false
+  eroded = false,
+  benched = true
 ): number {
   if (eroded) {
-    const { stepM, rockWeight, relief } = erodedGroundAtM(terrain, rockTopM, xM, yM);
-    // The relief over the open share, the crag over the rock share, and the
-    // rock share clamped at the surface as a mesa is: at a centre, one or the
-    // other whole. The relief blends across the drawn edges as the floor
-    // does, and coral's is benched (`benchedDetailM`), so a centre reads its
-    // own biome's relief, as the plain sample's does, only benched.
-    const open = benchedDetailM(xM, yM, seed, relief);
-    const crag = rockSurfaceDepthM(seed, rockTopM, xM, yM) - rockTopM;
-    return stepM + (1 - rockWeight) * open + rockWeight * crag;
+    return erodedDepthM(
+      erodedGroundAtM(terrain, rockTopM, xM, yM, true),
+      seed,
+      rockTopM,
+      xM,
+      yM,
+      benched
+    );
   }
   const relief = reliefAtCell(terrain, xM / terrain.cellM - 0.5, yM / terrain.cellM - 0.5);
   const homeIndex = homeCellIndex(terrain, xM, yM);
@@ -137,6 +143,27 @@ export function seabedDepthAtM(
 
   const floor = authoredFloorAtM(terrain, xM, yM);
   return floor + detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
+}
+
+/** Seabed depth at a point of the eroded ground: what stands there, and the relief laid on it. */
+function erodedDepthM(
+  { stepM, rockWeight, relief }: ErodedGround,
+  seed: number,
+  rockTopM: number,
+  xM: number,
+  yM: number,
+  benched: boolean
+): number {
+  // The relief over the open share, the crag over the rock share, and the
+  // rock share clamped at the surface as a mesa is: at a centre, one or the
+  // other whole. The relief blends across the drawn edges as the floor
+  // does, and coral's is benched (`benchedDetailM`), so a centre reads its
+  // own biome's relief, as the plain sample's does, only benched.
+  const open = benched
+    ? benchedDetailM(xM, yM, seed, relief)
+    : detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
+  const crag = rockSurfaceDepthM(seed, rockTopM, xM, yM) - rockTopM;
+  return stepM + (1 - rockWeight) * open + rockWeight * crag;
 }
 
 /**
@@ -193,7 +220,8 @@ export function buildHeightGrid(
   terrain: TerrainPayload,
   seed = seabedSeed(terrain),
   rockTop = rockTopDepthM(terrain),
-  eroded = false
+  eroded = false,
+  benched = true
 ): HeightGrid {
   const perCell = eroded ? ERODED_VERTS_PER_CELL : VERTS_PER_CELL;
   const vertsX = terrain.cols * perCell + 1;
@@ -215,7 +243,9 @@ export function buildHeightGrid(
     heightM: terrain.rows * terrain.cellM,
   };
   for (let iz = 0; iz < vertsZ; iz++) {
-    for (let ix = 0; ix < vertsX; ix++) readVertex(grid, terrain, seed, rockTop, ix, iz, eroded);
+    for (let ix = 0; ix < vertsX; ix++) {
+      readVertex(grid, terrain, seed, rockTop, ix, iz, eroded, benched);
+    }
   }
   return grid;
 }
@@ -231,19 +261,21 @@ function readVertex(
   rockTop: number,
   ix: number,
   iz: number,
-  eroded: boolean
+  eroded: boolean,
+  benched: boolean
 ): void {
   const i = iz * grid.vertsX + ix;
   const xM = ix * grid.stepM;
   const yM = iz * grid.stepM;
-  grid.y[i] = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, xM, yM, eroded));
   if (!eroded) {
+    grid.y[i] = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, xM, yM));
     grid.floor[i] = authoredFloorAtM(terrain, xM, yM);
     return;
   }
   // The study's survey reads the drawn ground's own edges, so its ink lies
   // where the ground changes (docs/map-visuals.md §4, the study's clause).
   const drawn = erodedGroundAtM(terrain, rockTop, xM, yM);
+  grid.y[i] = depthToWorldY(erodedDepthM(drawn, seed, rockTop, xM, yM, benched));
   grid.floor[i] = drawn.floorM;
   grid.coast![i] = drawn.coastM;
   for (let b = 0; b < BIOME_FIELDS; b++) grid.biomes![i * BIOME_FIELDS + b] = drawn.biomeM[b]!;
@@ -272,7 +304,8 @@ export function patchHeightGrid(
   seed: number,
   rockTop: number,
   touched: { col0: number; row0: number; col1: number; row1: number },
-  eroded = false
+  eroded = false,
+  benched = true
 ): { first: number; last: number } {
   const whole = eroded;
   const perCell = Math.round(terrain.cellM / grid.stepM);
@@ -281,7 +314,9 @@ export function patchHeightGrid(
   const ix1 = whole ? grid.vertsX - 1 : Math.min(grid.vertsX - 1, (touched.col1 + 2) * perCell);
   const iz1 = whole ? grid.vertsZ - 1 : Math.min(grid.vertsZ - 1, (touched.row1 + 2) * perCell);
   for (let iz = iz0; iz <= iz1; iz++) {
-    for (let ix = ix0; ix <= ix1; ix++) readVertex(grid, terrain, seed, rockTop, ix, iz, eroded);
+    for (let ix = ix0; ix <= ix1; ix++) {
+      readVertex(grid, terrain, seed, rockTop, ix, iz, eroded, benched);
+    }
   }
   return { first: iz0 * grid.vertsX + ix0, last: iz1 * grid.vertsX + ix1 };
 }

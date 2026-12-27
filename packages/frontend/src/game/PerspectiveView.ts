@@ -114,6 +114,8 @@ import {
   cutSeabed,
   EMBER_GAIN,
   emberFlicker,
+  ERODED_MAPS,
+  erodedGroundAtM,
   LIT_ALBEDO_GAIN,
   rebakeSeabedCells,
   SEABED_PX_PER_CELL,
@@ -294,6 +296,7 @@ import {
 import {
   mapPlacements,
   stoneSeats,
+  type MapDressing,
   type KelpBed,
   type LandmarkStand,
   type PropPlacement,
@@ -991,6 +994,10 @@ export class PerspectiveView {
    * frame; the shader's source is a uniform all the same.
    */
   private mapId: string | null = null;
+  /** The map the ground standing was built for: its stones' scours trail from that map's current. */
+  private groundMapId: string | null = null;
+  /** Whether it was built for High, whose ground is another mesh over another bake. */
+  private groundHigh = false;
   private stones: StoneSeat[] = [];
   private readonly terrainDressing = new Group();
   private readonly dreamStudy: boolean;
@@ -1674,11 +1681,25 @@ export class PerspectiveView {
    * Whether the ground's cell transitions are drawn eroded
    * (docs/free-water-slice.md §9, "Crater walls"; seabed.ts
    * `erodedGroundAtM`): the free-water study's, on the same switch as its
-   * water, and off on every shipped map. The heightfield, the bake and
-   * every ground read of the view's own take it, so what the eye clears
-   * and what the props stand on is what is drawn.
+   * water, and at High the maps `ERODED_MAPS` names (#2417). The heightfield,
+   * the bake and every ground read of the view's own take it, so what the eye
+   * clears and what the props stand on is what is drawn. It follows the map's
+   * id and the quality, so whatever changes either builds the ground again
+   * (`setMap`, `applyGraphicsQuality`).
    */
   private get erodedGround(): boolean {
+    if (this.look === 'free-water') return true;
+    return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
+  }
+
+  /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
+  private drawnFloor(terrain: TerrainPayload): MapDressing['floorM'] {
+    if (!this.erodedGround) return undefined;
+    return (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM, true).floorM;
+  }
+
+  /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
+  private get benchedCoral(): boolean {
     return this.look === 'free-water';
   }
 
@@ -1688,7 +1709,7 @@ export class PerspectiveView {
    * the free-water study's, which takes the altitude lines off the hulls and
    * leaves depth to the shadows and the section scope
    * (docs/free-water-slice.md §9, "Vertical command", #1772).
-   * The same switch as its water and ground, so a shipped map keeps its
+   * The same switch as its water, so a shipped map keeps its
    * plumbs.
    */
   private get plumbsDrawn(): boolean {
@@ -1698,7 +1719,9 @@ export class PerspectiveView {
   /** The bake's options under this view's look: the eroded edges, or none. */
   private bakeOptions(): BakeOptions {
     return {
-      ...(this.erodedGround ? { eroded: { rockTopM: this.groundRockTopM } } : {}),
+      ...(this.erodedGround
+        ? { eroded: { rockTopM: this.groundRockTopM, benched: this.benchedCoral } }
+        : {}),
       // Under High the bake writes the lit ground's pixels beside the skin.
       ...(this.litSurface !== null ? { lit: this.litSurface.bake } : {}),
     };
@@ -1994,6 +2017,7 @@ export class PerspectiveView {
    * mission's water holds what its author put in it.
    */
   setMap(mapId: string, beds: readonly KelpBed[] = [], skirmish = false): void {
+    const eroded = this.erodedGround;
     this.mapId = mapId;
     this.environment.setBeds(beds);
     this.environment.setGarden(GARDEN_MAPS.has(mapId));
@@ -2007,7 +2031,11 @@ export class PerspectiveView {
       }
     }
     this.environment.setLandmarks(this.studyLandmarks(mapId));
-    if (this.terrain !== null) this.rebuildDressing();
+    if (this.terrain === null) return;
+    // The room names the map before it sends the ground, so this is a room
+    // that did not: the ground standing is another map's drawing of it.
+    if (this.erodedGround !== eroded) this.rebuildTerrain();
+    else this.rebuildDressing();
   }
 
   /** The public landmarks a layer draws on a map, in this view's look (archStudy.ts). */
@@ -2043,6 +2071,12 @@ export class PerspectiveView {
   ): void {
     // A room's ground is a session's own, never one a return is letting go.
     this.groundLeaving = false;
+    // A room sends its ground on the join and again as the match starts, and
+    // building it holds the page for seconds: the one standing is kept.
+    if (this.stands(terrain)) {
+      if (fit) this.fitToMap();
+      return;
+    }
     // A defensive copy: the chart-side handlers mutate their payload in place
     // on ground deltas, and two consumers double-applying deltas to one
     // shared object is the bug this copy exists to make impossible.
@@ -2060,6 +2094,30 @@ export class PerspectiveView {
     if (fit) this.fitToMap();
     this.rebuildTerrain();
     this.refreshVeil();
+  }
+
+  /**
+   * Whether this ground is the one standing, cell for cell, on the seed it was
+   * built on, for the map and the quality it was built for. A ground a mission has written
+   * since the join is built again, on the seed the room's opening ground gives
+   * (`refreshGroundCache`). A placed view's is always built: its surround and
+   * the board's copy go with each ground it is handed (#2402).
+   */
+  private stands(terrain: TerrainPayload): boolean {
+    const now = this.terrain;
+    if (now === null || this.terrainMesh === null || this.worldRegion !== null) return false;
+    const same = (a: readonly number[], b: readonly number[]) =>
+      a.length === b.length && a.every((v, i) => v === b[i]);
+    return (
+      this.groundMapId === this.mapId &&
+      this.groundHigh === this.high.on &&
+      now.cols === terrain.cols &&
+      now.cellM === terrain.cellM &&
+      same(now.floor, terrain.floor) &&
+      same(now.ceiling, terrain.ceiling) &&
+      same(now.biomes, terrain.biomes) &&
+      seabedSeed(terrain) === this.groundSeed
+    );
   }
 
   applyGround(
@@ -3857,6 +3915,8 @@ export class PerspectiveView {
     if (this.renderer === null || this.terrain === null) return;
     const terrain = this.terrain;
     this.disposeGround();
+    this.groundMapId = this.mapId;
+    this.groundHigh = this.high.on;
 
     // The grid gives the ground its shape; the seabed bake gives it its skin.
     // One texture, one geometry, one draw call — the lighting is already in
@@ -3866,7 +3926,13 @@ export class PerspectiveView {
     // and cliff shadows are rung 2, its biome fills, relief and mottle rung
     // 3, and the survey ink its shader draws rung 4. The veil below is a
     // drain on this ground, not a mark on it.
-    const grid = buildHeightGrid(terrain, this.groundSeed, this.groundRockTopM, this.erodedGround);
+    const grid = buildHeightGrid(
+      terrain,
+      this.groundSeed,
+      this.groundRockTopM,
+      this.erodedGround,
+      this.benchedCoral
+    );
     const positions = new Float32Array(grid.vertsX * grid.vertsZ * 3);
     const uvs = new Float32Array(grid.vertsX * grid.vertsZ * 2);
     for (let iz = 0; iz < grid.vertsZ; iz++) {
@@ -3920,7 +3986,9 @@ export class PerspectiveView {
 
     // Seated stones scour the bake (seabed.ts `stoneScourGain`) only where
     // the layer seats them: a hollow with no stone in it would be a lie.
-    this.stones = this.seabedDetail ? stoneSeats(terrain, duneSource(this.mapId, terrain)) : [];
+    this.stones = this.seabedDetail
+      ? stoneSeats(terrain, duneSource(this.mapId, terrain), this.drawnFloor(terrain))
+      : [];
     // A board launch opens on the ground the board's baseline detail already
     // baked, so its skin is cut from that one rather than baked again on the
     // join's held frame (#1495). The baseline seats no stones, so a ground
@@ -4146,6 +4214,7 @@ export class PerspectiveView {
     // included. Normal play rebuilds only here; the opt-in study also selects
     // its budgeted instances when the camera changes. Rung 3, ground.
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    this.environment.setDrawnFloor(this.drawnFloor(terrain));
     if (this.dreamCover !== null) {
       this.dreamCover.setTerrain(terrain, groundY);
       this.environment.rebuild(terrain, groundY, this.dreamCover.update(this.camera) ?? []);
@@ -4250,7 +4319,9 @@ export class PerspectiveView {
    * whole grid. At High its delta now also reads the wall shade over the
    * whole grid again (`shadeLid`) and stands the ground past the edge again
    * (`buildOuterGround`), inside the frame the delta arrives in. Its fixture
-   * authors no delta, which is why neither is made local to the change.
+   * authors no delta, which is why neither is made local to the change. The
+   * shipped maps drawn eroded (seabed.ts `ERODED_MAPS`) would pay the whole
+   * grid's re-read alone, and see no delta: a mission alone writes ground.
    */
   private patchTerrain(touched: CellRect): void {
     const terrain = this.terrain;
@@ -4268,7 +4339,8 @@ export class PerspectiveView {
       this.groundSeed,
       this.groundRockTopM,
       touched,
-      this.erodedGround
+      this.erodedGround,
+      this.benchedCoral
     );
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     for (let i = span.first; i <= span.last; i++) positions.setY(i, grid.y[i]!);
@@ -4296,7 +4368,13 @@ export class PerspectiveView {
       this.detailTexture.needsUpdate = true;
       // Seats read their cell and its ring, which the rebake below covers.
       // The lit ground's detail alone seats none (`litDetail`).
-      if (this.seabedDetail) this.stones = stoneSeats(terrain, duneSource(this.mapId, terrain));
+      if (this.seabedDetail) {
+        this.stones = stoneSeats(
+          terrain,
+          duneSource(this.mapId, terrain),
+          this.drawnFloor(terrain)
+        );
+      }
     }
     if (this.basaltCells !== null && this.basaltTexture !== null) {
       patchGroundBasaltCells(this.basaltCells, terrain, touched);
@@ -5654,7 +5732,15 @@ export class PerspectiveView {
       }
       return this.atlasGroundAt(xM, yM);
     }
-    return seabedDepthAtM(terrain, this.groundSeed, this.groundRockTopM, xM, yM, this.erodedGround);
+    return seabedDepthAtM(
+      terrain,
+      this.groundSeed,
+      this.groundRockTopM,
+      xM,
+      yM,
+      this.erodedGround,
+      this.benchedCoral
+    );
   }
 
   /**

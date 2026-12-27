@@ -34,7 +34,12 @@ import {
   ROWS,
 } from './support/cannedMatch.ts';
 import { blendOverOpaque } from './support/worldBlend.ts';
-import { rockTopDepthM, seabedDepthAtM } from '../src/game/perspectiveTerrain.ts';
+import {
+  ERODED_VERTS_PER_CELL,
+  rockTopDepthM,
+  seabedDepthAtM,
+  VERTS_PER_CELL,
+} from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
 import { LAMP_ORDER, LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { ROOF_OPEN_OPACITY } from '../src/game/passages.ts';
@@ -2010,6 +2015,133 @@ describe('renderer smoke test: the water', () => {
       assert.equal(probes().__perspectiveSeabedM(x, z), eroded);
     } finally {
       study.teardown();
+    }
+  });
+
+  it('keeps the ground standing when the room sends the same one again (#2422)', async () => {
+    // A room sends its ground on the join and as the match starts. Building it
+    // holds the page, so a second build of the same ground is a freeze.
+    const world = await boot();
+    try {
+      const mesh = () => {
+        world.frame(1);
+        let found: Mesh | undefined;
+        world.gl.lastScene?.traverse((object) => {
+          const { geometry } = object as Mesh;
+          const vertices = (COLS * VERTS_PER_CELL + 1) * (ROWS * VERTS_PER_CELL + 1);
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) {
+            found = object as Mesh;
+          }
+        });
+        assert.ok(found !== undefined, 'the premise: a ground is drawn');
+        return found;
+      };
+      world.conn.setTerrain(cannedTerrain());
+      const first = mesh();
+      world.conn.setTerrain(cannedTerrain());
+      assert.equal(mesh(), first, 'the same ground is kept');
+      // Everything else is built: another ground, another map, and the opening
+      // ground after a mission has written on it.
+      const other = cannedTerrain();
+      other.floor[0] = other.floor[0]! + 100;
+      world.conn.setTerrain(other);
+      const second = mesh();
+      assert.notEqual(second, first, 'another ground is built');
+      world.conn.setMap('ventfront-divide');
+      world.conn.setTerrain(other);
+      const third = mesh();
+      assert.notEqual(third, second, 'the same cells for another map are built');
+      const [floorM, ceilingM, biome] = [other.floor[1]! + 50, other.ceiling[1]!, other.biomes[1]!];
+      world.conn.applyGround([{ index: 1, floorM, ceilingM, biome }]);
+      world.conn.setTerrain(other);
+      assert.notEqual(mesh(), third, 'a ground written on since is built');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('builds the same ground again at another quality, after a lost context hid the change (#2427)', async () => {
+    const world = await boot();
+    try {
+      type Probes = {
+        __perspectiveQuality: (quality: 'low' | 'high') => string;
+        __perspectiveProbe: () => { ground: { eroded: boolean } };
+        __perspectiveSeabedM: (x: number, z: number) => number;
+      };
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const meshes = (perCell: number) => {
+        world.frame(1);
+        let found = 0;
+        world.gl.lastScene?.traverse((object) => {
+          const { geometry } = object as Mesh;
+          const vertices = (COLS * perCell + 1) * (ROWS * perCell + 1);
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) found++;
+        });
+        return found;
+      };
+      world.conn.setMap('kelp-labyrinth');
+      assert.equal(probes.__perspectiveQuality('high'), 'high');
+      assert.ok(meshes(ERODED_VERTS_PER_CELL) > 0, "the premise: High's ground stands");
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      world.conn.setGraphicsQuality('low');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      // The room sends the ground it sent before: a reconnection does.
+      world.conn.setTerrain(cannedTerrain());
+      assert.equal(meshes(ERODED_VERTS_PER_CELL), 0, "High's ground was kept at Low");
+      assert.ok(meshes(VERTS_PER_CELL) > 0);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws the Kelp Labyrinth on eroded edges at High, and no other shipped map (#2417)', async () => {
+    // docs/map-visuals.md §4, the Kelp Labyrinth's clause. The switch is the
+    // map's id and the quality, so whichever of them comes last, the mesh and
+    // the view's own ground read are the same ground.
+    type Probes = {
+      __perspectiveQuality: (quality: 'low' | 'high') => string;
+      __perspectiveProbe: () => { ground: { eroded: boolean } };
+      __perspectiveSeabedM: (x: number, z: number) => number;
+    };
+    const probes = () => (globalThis as unknown as { window: Probes }).window;
+    const terrain = cannedTerrain();
+    const [seed, rockTop] = [seabedSeed(terrain), rockTopDepthM(terrain)];
+    const points = Array.from({ length: 400 }, (_, i) => [
+      (((i * 37) % 97) / 97) * COLS * CELL_M,
+      (((i * 53) % 89) / 89) * ROWS * CELL_M,
+    ]);
+    const world = await boot();
+    try {
+      const stands = (eroded: boolean, when: string) => {
+        world.frame(1);
+        assert.equal(probes().__perspectiveProbe().ground.eroded, eroded, when);
+        for (const [x, z] of points) {
+          // Coral keeps its blocks (#2227): the study's benches are not the map's.
+          const want = seabedDepthAtM(terrain, seed, rockTop, x!, z!, eroded, false);
+          assert.equal(probes().__perspectiveSeabedM(x!, z!), want, when);
+        }
+        // The mesh is the same ground: its vertices a cell are the eroded grid's or the plain one's.
+        const per = eroded ? ERODED_VERTS_PER_CELL : VERTS_PER_CELL;
+        const vertices = (COLS * per + 1) * (ROWS * per + 1);
+        let found = 0;
+        world.gl.lastScene?.traverse((object) => {
+          const { geometry } = object as Mesh;
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) found++;
+        });
+        assert.ok(found > 0, `${when}: no mesh of ${vertices} vertices`);
+      };
+      world.conn.setMap('kelp-labyrinth');
+      stands(false, 'the Labyrinth at Low');
+      assert.equal(probes().__perspectiveQuality('high'), 'high');
+      stands(true, 'the Labyrinth at High');
+      world.conn.setMap('ventfront-divide');
+      stands(false, 'another map at High');
+      world.conn.setMap('kelp-labyrinth');
+      stands(true, 'the Labyrinth named after its ground');
+      assert.equal(probes().__perspectiveQuality('low'), 'low');
+      stands(false, 'the Labyrinth back at Low');
+    } finally {
+      world.teardown();
     }
   });
 

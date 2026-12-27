@@ -1115,7 +1115,8 @@ its ink with them:
   of the roofed cut nothing rounds or wanders, easing in over the next half, because the
   roof's curtains stand on the cell edges; each jamb keeps its step on them.
 - **Mesh.** The study draws its ground at 8 vertices a cell, one every 31.25 m, where a
-  shipped map keeps 4 ([three-layer-ocean.md](three-layer-ocean.md) §5). An 80 m scarp
+  shipped map keeps 4 ([three-layer-ocean.md](three-layer-ocean.md) §5), the Kelp Labyrinth
+  at High apart ([map-visuals.md](map-visuals.md) §4, its clause). An 80 m scarp
   that curves across vertices 62.5 m apart saw-tooths in its lip. The
   finer mesh adds 25,984 triangles to a study frame, inside §7's 720,000.
 - **Terraces.** Coral's blocks become benches cut in the relief's own depth, so their edges
