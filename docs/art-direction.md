@@ -4390,6 +4390,17 @@ to one another, the rest of `REEF` in `packages/frontend/src/game/wallReef.ts`, 
 | How far a growth's own glow reaches in the water, at a scale of 1, metres | `WALL_REEF.TIP_RADIUS_M` | 26 |
 | How far off the slope that glow stands, at a scale of 1, metres | `WALL_REEF.TIP_UP_M` | 9.5 |
 
+Those frames had the plain slope, which climbs from the middle of the foot's cell, and "just up
+the slope from its foot" above is SPEC for that ground. Since
+[#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417) the Labyrinth's faces
+at High are steep scarps that wander ([map-visuals.md](map-visuals.md) §4, its clause), too
+steep to seat a growth on. There a colony stands on the level at the drawn foot instead: its
+heart 10 to 30 m out from it, and its growths along the wall's own line. How many colonies and
+growths there are, which walls carry one and the light each throws are unchanged. Nothing
+loose stands on such a face either: a prop scattered onto drawn ground over 35 degrees stands on
+the nearest level of its own cell, clear of the cell's edge, and a seated stone takes its
+scour with it. Both are SPEC since the owner accepted that ground on 27 December 2026.
+
 What people left stands
 beside a place's light, one of each story to a quarter of the chart
 ([environments.md](environments.md) "Where they stand"). Sorrowgate is the

@@ -28,6 +28,7 @@
 
 import {
   Biome,
+  DEPTH_VISUAL_M_PER_M,
   ECONOMY,
   GARDEN_MAPS,
   landmarkState,
@@ -591,6 +592,11 @@ export interface MapDressing {
   high?: boolean;
   /** Whether its open kelp is a garden's (`GARDEN_MAPS`), and stands in lines. */
   garden?: boolean;
+  /**
+   * The floor as drawn, where the view erodes the cells: a wall's reef stands
+   * at its foot (wallReef.ts), and nothing loose on its face (`offScarp`).
+   */
+  floorM?: ((xM: number, yM: number) => number) | undefined;
 }
 
 /**
@@ -610,7 +616,7 @@ export function placeAll(
   look: WorldLook = 'standard',
   fields: readonly ResourceNodeInfo[] = [],
   landmarks: readonly PublicLandmark[] = [],
-  { beds = [], high = false, garden = false }: MapDressing = {}
+  { beds = [], high = false, garden = false, floorM }: MapDressing = {}
 ): { placements: PropPlacement[]; landmarks: LandmarkStand[] } {
   const placements: PropPlacement[] = [];
   const admitted: LandmarkStand[] = [];
@@ -697,11 +703,64 @@ export function placeAll(
     }
     for (const { placement } of returned) placements.push(placement);
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
+    if (floorM !== undefined) {
+      placements.forEach((placement, i) => {
+        const spec = specs.find(({ slug }) => slug === placement.slug);
+        if (placement.bed !== undefined || spec === undefined) return;
+        const radiusM = (spec.footprintM * placement.scale) / 2;
+        placements[i] = offScarp(terrain, placement, radiusM, floorM);
+      });
+    }
     // Last, since a growth gives way to whatever stands where it would.
     const plans = admitted.map(({ plan }) => plan);
-    placements.push(...wallReefs({ terrain, fields, standing: placements, plans }, specs));
+    placements.push(...wallReefs({ terrain, fields, standing: placements, plans, floorM }, specs));
   }
   return { placements, landmarks: admitted };
+}
+
+/** SPEC (docs/map-visuals.md §4) — the drawn slope a loose prop stands on at most, degrees. */
+export const FACE_DEG = 35;
+/** TUNABLE — the slope that counts as level when one is moved off a steeper, degrees. */
+const LEVEL_DEG = 10;
+
+/**
+ * A prop off an eroded wall's face (#2417): stood on the nearest level of its
+ * own cell, clear of the cell's edge by its own radius, so that a stone's
+ * scour, which fades toward that edge, is whole (seabed.ts `stoneScourGain`).
+ * The level may be the ground at the face's foot, whose biome is another
+ * cell's. A cell with no level left gives the gentlest place looked at. One on
+ * less than a face does not move.
+ */
+function offScarp(
+  { cellM }: TerrainGrid,
+  placement: PropPlacement,
+  radiusM: number,
+  floorM: (xM: number, yM: number) => number
+): PropPlacement {
+  // The drawn slope across a prop 24 m wide, as a tangent.
+  const slope = (x: number, y: number) =>
+    (Math.hypot(floorM(x + 12, y) - floorM(x - 12, y), floorM(x, y + 12) - floorM(x, y - 12)) *
+      DEPTH_VISUAL_M_PER_M) /
+    24;
+  const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
+  const { xM, yM } = placement;
+  let least = slope(xM, yM);
+  if (least < tan(FACE_DEG)) return placement;
+  const [x0, y0] = [Math.floor(xM / cellM) * cellM, Math.floor(yM / cellM) * cellM];
+  const clear = (at: number, from: number) => at - from >= radiusM && from + cellM - at >= radiusM;
+  let best = placement;
+  for (let off = 5; off < cellM; off += 5) {
+    for (let turn = 0; turn < 24; turn++) {
+      const x = xM + off * Math.cos((turn * Math.PI) / 12);
+      const y = yM + off * Math.sin((turn * Math.PI) / 12);
+      if (!clear(x, x0) || !clear(y, y0)) continue;
+      const there = slope(x, y);
+      if (there >= least) continue;
+      [best, least] = [{ ...placement, xM: x, yM: y }, there];
+      if (there < tan(LEVEL_DEG)) return best;
+    }
+  }
+  return best;
 }
 
 // ----------------------------------------------------------- public landmarks
@@ -1482,12 +1541,20 @@ export interface StoneSeat {
  *
  * Local like the scatter: a stone reads its own cell and the eight around it,
  * so a ground delta moves only the seats a rebake of the touched cells and
- * their ring redraws.
+ * their ring redraws. On eroded ground, where `floorM` is the floor as drawn,
+ * a stone moved off a wall's face takes its seat with it (`offScarp`).
  */
-export function stoneSeats(terrain: TerrainGrid, source: readonly [number, number]): StoneSeat[] {
+export function stoneSeats(
+  terrain: TerrainGrid,
+  source: readonly [number, number],
+  floorM?: MapDressing['floorM']
+): StoneSeat[] {
   const seats: StoneSeat[] = [];
-  for (const { placement, spec } of scatterProps(terrain)) {
+  for (const { placement: scattered, spec } of scatterProps(terrain)) {
     if ((spec.buryFraction ?? 0) <= 0) continue;
+    const radiusM = (spec.footprintM * scattered.scale) / 2;
+    const placement =
+      floorM === undefined ? scattered : offScarp(terrain, scattered, radiusM, floorM);
     // The source stands off the map, so no stone sits on it.
     const fx = placement.xM - source[0];
     const fy = placement.yM - source[1];
@@ -1495,7 +1562,7 @@ export function stoneSeats(terrain: TerrainGrid, source: readonly [number, numbe
     seats.push({
       xM: placement.xM,
       yM: placement.yM,
-      radiusM: (spec.footprintM * placement.scale) / 2,
+      radiusM,
       cellIndex: placement.cellIndex,
       flow: [fx / length, fy / length],
     });

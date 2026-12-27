@@ -360,6 +360,16 @@ export class EnvironmentLayer {
   private beds: readonly KelpBed[] = [];
   /** Whether its open kelp is a garden's, and stands in lines (environment.ts `GARDEN`). */
   private garden = false;
+  /** The floor as drawn, where the view erodes the cells (environment.ts `MapDressing.floorM`). */
+  private drawnFloorM: ((xM: number, yM: number) => number) | undefined;
+  /**
+   * What the rule stood on the last `rebuild`, and on which ground. A model
+   * that lands stands the layer again (`stand`), a dozen or more as a match
+   * opens, and the world's light reads the same places: neither asks the rule
+   * a second time, the free-water study's fixture aside. A caller's `rebuild` always does, since a ground is changed
+   * in place and every setter below leaves the rebuild to its caller.
+   */
+  private dressed: { terrain: TerrainPayload; all: ReturnType<typeof placeAll> } | null = null;
   /** Which of them lie open, and how much of its height each one's kelp stands at now. */
   private bedOpens: boolean[] = [];
   private bedHeights: number[] = [];
@@ -415,11 +425,15 @@ export class EnvironmentLayer {
 
   /** Everything the default rebuild stands on a map: the pure rule, given what this layer holds. */
   private dressing(terrain: TerrainPayload): ReturnType<typeof placeAll> {
-    return placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
+    if (this.dressed?.terrain === terrain) return this.dressed.all;
+    const all = placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
       beds: this.beds,
       garden: this.garden,
       high: this.worldPass,
+      floorM: this.drawnFloorM,
     });
+    this.dressed = { terrain, all };
+    return all;
   }
 
   /**
@@ -428,6 +442,17 @@ export class EnvironmentLayer {
    * the drawn ground, crag and all, rather than on the authored floor.
    */
   rebuild(
+    terrain: TerrainPayload,
+    groundY: (xM: number, yM: number) => number,
+    placements?: readonly PropPlacement[],
+    stands?: readonly LandmarkStand[]
+  ): void {
+    this.dressed = null;
+    this.stand(terrain, groundY, placements, stands);
+  }
+
+  /** Stand the layer: a `rebuild`'s work, and again as each model lands, on the places it had. */
+  private stand(
     terrain: TerrainPayload,
     groundY: (xM: number, yM: number) => number,
     placements?: readonly PropPlacement[],
@@ -460,7 +485,7 @@ export class EnvironmentLayer {
     for (const stand of stands ?? []) {
       const template = this.standLandmark(stand, terrain, !standsFields, () => {
         if (generation === this.generation) {
-          this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
+          this.stand(terrain, groundY, standsFields ? undefined : placements, stands);
         }
       });
       if (template === null || !standsFields) continue;
@@ -543,7 +568,7 @@ export class EnvironmentLayer {
           // beside it, or the board's arch goes with the first prop to land
           // (#2265).
           if (generation === this.generation) {
-            this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
+            this.stand(terrain, groundY, standsFields ? undefined : placements, stands);
           }
         },
         this.look,
@@ -628,6 +653,11 @@ export class EnvironmentLayer {
   /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
   setGarden(garden: boolean): void {
     this.garden = garden;
+  }
+
+  /** Take the floor as the view draws it, or undefined where it draws the plain blend. The caller rebuilds. */
+  setDrawnFloor(floorM: ((xM: number, yM: number) => number) | undefined): void {
+    this.drawnFloorM = floorM;
   }
 
   /**
@@ -738,7 +768,7 @@ export class EnvironmentLayer {
         spec.footprintM,
         spec.swayM,
         () => {
-          if (generation === this.generation) this.rebuild(terrain, groundY);
+          if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
         templateLighting(spec, this.worldPass)
@@ -843,7 +873,7 @@ export class EnvironmentLayer {
         spec.footprintM,
         spec.swayM,
         () => {
-          if (generation === this.generation) this.rebuild(terrain, groundY);
+          if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
         templateLighting(spec, true)

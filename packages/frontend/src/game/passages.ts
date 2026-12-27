@@ -43,8 +43,8 @@ export const ROOF_OPEN_OPACITY = 0.3;
 
 /**
  * TUNABLE — the free-water study's eroded brow over a mouth
- * (docs/free-water-slice.md §9, "Crater walls"), development-only and off
- * on every shipped map. Drawn plain, a mouth is a lintel: a vertical face
+ * (docs/free-water-slice.md §9, "Crater walls"), which at High the shipped
+ * maps in seabed.ts `ERODED_MAPS` wear too. Drawn plain, a mouth is a lintel: a vertical face
  * from the roof's top down to the ceiling, the whole cell wide, which with
  * the roof's flat top and square sides is the box the owner rejected. Eroded,
  * the top slopes down toward the mouth from part way across the cell and

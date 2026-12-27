@@ -9,9 +9,12 @@
  * as every growth's do, and which throws one wide light up the face
  * (worldLights.ts `reefLights`, `reefGlows`).
  *
- * One rule for every map, and no map by name. It reads a cell and the four
- * beside it, so a ground delta moves only the reef next to it, and it says
- * nothing a chart does not: that kelp stands on a wall here.
+ * One rule for every map, and no map by name. It says nothing a chart does
+ * not: that kelp stands on a wall here. On plain ground it reads a cell and the
+ * four beside it, so a ground delta moves only the reef next to it. On eroded
+ * ground (`ReefOn.floorM`) the drawn foot answers to cells further off, and a
+ * colony gives way to the ones before it, so a delta could move others; no map
+ * drawn so has one (seabed.ts `ERODED_MAPS`).
  */
 import { Biome, DEPTH_BANDS, DepthBand } from '@echoes/shared';
 import type { ResourceNodeInfo } from '@echoes/shared';
@@ -20,8 +23,8 @@ import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './envi
 
 /**
  * Where a colony stands, and its shape. SPEC since the owner accepted it on 27 December 2026,
- * for what the doc gives: the deepest foot, the least wall, one cell in two, and how many
- * growths. How those stand to one another is TUNABLE, as a bed's groves are.
+ * for what the doc gives: the deepest foot, the least wall, one cell in two, how many
+ * growths, and how far out from a worn wall's foot the heart stands. How those stand to one another is TUNABLE, as a bed's groves are.
  */
 export const REEF = {
   SLUG: 'env-coral-growth',
@@ -48,6 +51,19 @@ export const REEF = {
   SPREAD_M: [14, 52],
   /** That spread up the slope against the spread along the wall. */
   SQUASH: 0.7,
+  /**
+   * On eroded ground (`ReefOn.floorM`), how far out from the drawn foot the
+   * heart stands instead, metres. A face there is a scarp 80 m wide, too steep
+   * to seat a colony on, and wanders either side of the cell edge: measured
+   * from the cell's middle, 9 of the Kelp Labyrinth's 71 hearts hung on a
+   * cliff over 60 degrees and others stood 100 m out from the wall (#2417).
+   */
+  FOOT_OUT_M: [10, 30],
+  /** The rise that says the wall has begun, as a share of its step, and how finely it is looked for, metres. */
+  FOOT_RISE: 0.02,
+  FOOT_STEP_M: 4,
+  /** How far along its wall a crowded colony is tried, nearest first, metres. */
+  SLIDE_M: [15, -15, 30, -30, 45, -45, 60, -60, 75, -75],
   /** Which of many such layouts every map wears. */
   SALT: 7,
 } as const;
@@ -59,6 +75,13 @@ export interface ReefOn {
   standing: readonly PropPlacement[];
   /** The ground each landmark on the map takes. */
   plans: readonly LandmarkStand['plan'][];
+  /**
+   * The floor as the view draws it between the cells, metres of depth and no
+   * relief, where it draws them eroded (seabed.ts `erodedGroundAtM`, #2417). A
+   * colony then stands at the drawn foot. Absent, the ground is the plain
+   * blend, whose slope starts at the foot cell's middle.
+   */
+  floorM?: ((xM: number, yM: number) => number) | undefined;
 }
 
 /** From a cell to the one beside it, by column and row: a wall stands on that side. */
@@ -71,7 +94,7 @@ const SIDES = [
 
 /** Every reef a map stands, cell by cell, a colony at a time with its heart first. */
 export function wallReefs(
-  { terrain, fields, standing, plans }: ReefOn,
+  { terrain, fields, standing, plans, floorM }: ReefOn,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS
 ): PropPlacement[] {
   const { cols, rows, floor, ceiling, biomes } = terrain;
@@ -118,10 +141,29 @@ export function wallReefs(
         const [along, across] = dc === 0 ? [col, row] : [row, col];
         const lot = propHash([Math.floor(along / REEF.EVERY), across, side, REEF.SALT]);
         if (along % REEF.EVERY !== Math.floor(lot * REEF.EVERY)) continue;
-        const [heart, ...rest] = colony(terrain, col, row, side);
-        if (heart === undefined || !bare(heart, corner)) continue;
-        const round = rest.filter((growth) => growth.cellIndex === foot && bare(growth, corner));
-        corner.push(heart, ...round);
+        // What stands of a colony here: nothing, where its heart cannot.
+        const stands = (slideM: number): PropPlacement[] => {
+          const [heart, ...rest] = colony(terrain, col, row, side, floorM, slideM);
+          // A drawn foot may lie past the cell edge, in the wall's own cell, and
+          // so near another cell's colony round a corner of the wall.
+          const beside = floorM === undefined ? corner : [...reefs, ...corner];
+          if (heart === undefined || !bare(heart, beside)) return [];
+          const own = ({ cellIndex }: PropPlacement) =>
+            cellIndex === foot || (floorM !== undefined && cellIndex === wall);
+          return [heart, ...rest.filter((growth) => own(growth) && bare(growth, beside))];
+        };
+        // On eroded ground a crowded one slides along its wall to the first
+        // place that holds it whole, or the one that holds the most of it.
+        let best = stands(0);
+        if (floorM !== undefined) {
+          const whole = colony(terrain, col, row, side, floorM).length;
+          for (const slideM of REEF.SLIDE_M) {
+            if (best.length === whole) break;
+            const there = stands(slideM);
+            if (there.length > best.length) best = there;
+          }
+        }
+        corner.push(...best);
       }
       reefs.push(...corner);
     }
@@ -131,17 +173,36 @@ export function wallReefs(
 
 /** A colony's growths, the heart first, on the slope one cell raises toward its neighbour. */
 function colony(
-  { cols, cellM }: TerrainGrid,
+  { cols, cellM, floor }: TerrainGrid,
   col: number,
   row: number,
-  side: number
+  side: number,
+  floorM: ReefOn['floorM'],
+  slideM = 0
 ): PropPlacement[] {
   const [dc, dr] = SIDES[side]!;
+  const at = (up: number, along: number) => ({
+    xM: (col + 0.5) * cellM + dc * up + (dc === 0 ? along : 0),
+    yM: (row + 0.5) * cellM + dr * up + (dc === 0 ? 0 : along),
+  });
   const lot = (n: number) => propHash([col, row, side, REEF.SALT, n]);
   const between = ([from, to]: readonly [number, number], at: number) => from + (to - from) * at;
   const size = between(REEF.SIZE, lot(2));
   const heartUp = between(REEF.HEART_UP_M, lot(3));
-  const heartAlong = REEF.JITTER_M * (lot(1) * 2 - 1);
+  const heartOut = between(REEF.FOOT_OUT_M, lot(3));
+  const foot = floor[row * cols + col]!;
+  const begun = foot - (foot - floor[(row + dr) * cols + col + dc]!) * REEF.FOOT_RISE;
+  /** How far from the cell's middle the ground stays level before the drawn wall, short of the wall cell's own. */
+  const footUp = (along: number): number => {
+    let level = 0;
+    for (let up = 0; up < cellM; up += REEF.FOOT_STEP_M) {
+      const { xM, yM } = at(up, along);
+      if (floorM!(xM, yM) < begun) break;
+      level = up;
+    }
+    return level;
+  };
+  const heartAlong = REEF.JITTER_M * (lot(1) * 2 - 1) + slideM;
   const count = Math.round(REEF.GROWTHS * size);
   const [nearest, farthest] = REEF.SPREAD_M;
   return Array.from({ length: count }, (_, k) => {
@@ -151,11 +212,15 @@ function colony(
       k === 0
         ? 0
         : nearest + (farthest * size - nearest) * Math.sqrt(k / count) * (0.75 + 0.5 * lot(40 + k));
-    // The drawn wall rises from the foot cell's middle to its neighbour's.
-    const up = Math.max(4, heartUp + off * Math.sin(angle) * REEF.SQUASH);
+    const climb = off * Math.sin(angle) * REEF.SQUASH;
     const along = heartAlong + off * Math.cos(angle);
-    const xM = (col + 0.5) * cellM + dc * up + (dc === 0 ? along : 0);
-    const yM = (row + 0.5) * cellM + dr * up + (dc === 0 ? 0 : along);
+    // The plain wall rises from the foot cell's middle to its neighbour's. An
+    // eroded one rises from its own foot, which each growth keeps in front of.
+    const up =
+      floorM === undefined
+        ? Math.max(4, heartUp + climb)
+        : footUp(along) - Math.abs(heartOut - climb);
+    const { xM, yM } = at(up, along);
     return {
       slug: REEF.SLUG,
       xM,

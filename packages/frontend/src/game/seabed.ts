@@ -32,12 +32,26 @@
  *   same rebuild cadence `drawTerrain` already had.
  */
 
-import { Biome, HIGH_GRAPHICS, SEABED_DETAIL, TERRAIN_LIFT, WORLD } from '@echoes/shared';
+import {
+  Biome,
+  HIGH_GRAPHICS,
+  KELP_LABYRINTH_HEADER,
+  SEABED_DETAIL,
+  TERRAIN_LIFT,
+  WORLD,
+} from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import type { StoneSeat } from './environment.ts';
 import { BIOME_COLOR, depthShade, reliefTextureGain, ROCK_FACE, scaleRgb } from './palette.ts';
 import { cellBlend } from './authoredFloor.ts';
-import { ROUNDED_CELLS, roundedCellsOf, roundedDistances } from './roundedCells.ts';
+import {
+  kindsNear,
+  nearDistances,
+  ROUNDED_CELLS,
+  roundedCellsOf,
+  roundedDistances,
+  type RoundedCells,
+} from './roundedCells.ts';
 
 /**
  * Bake density. 32 px across a 250 m cell is 7.8 m/px — enough for a ridge to
@@ -60,10 +74,11 @@ export interface BakeOptions {
   detail?: boolean;
   /**
    * The free-water study's eroded cell edges (`erodedGroundAtM`), given the
-   * rock top the heightfield stands its mesas on; undefined on every shipped
-   * map, which bakes the authored step as it always has.
+   * rock top the heightfield stands its mesas on, and whether coral is cut in
+   * benches; undefined on every shipped map but `ERODED_MAPS` at High, which
+   * bakes the authored step as it always has.
    */
-  eroded?: { rockTopM: number };
+  eroded?: { rockTopM: number; benched?: boolean };
   /**
    * The High graphics quality's lit ground (litGround.ts): what a light needs
    * of each pixel, written beside the skin the bake shades, the whole map's
@@ -426,9 +441,17 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
 }
 
 /**
- * TUNABLE — the free-water study's drawn ground between cell centres,
- * development-only (docs/free-water-slice.md §9, "Crater walls"). Off on every
- * shipped map.
+ * SPEC (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"): the shipped
+ * maps drawn on the study's eroded ground, at High alone. The owner accepted
+ * the first on 27 December 2026 (#2417). Named one by one, because each map's
+ * walls, reefs and roofs are looked at before it joins.
+ */
+export const ERODED_MAPS: ReadonlySet<string> = new Set([KELP_LABYRINTH_HEADER.id]);
+
+/**
+ * TUNABLE — the free-water study's drawn ground between cell centres
+ * (docs/free-water-slice.md §9, "Crater walls"), which `ERODED_MAPS` wear at
+ * High. Off on every other shipped map, and on every one at Low.
  *
  * The study rounds its cells and wanders their edges (roundedCells.ts), and
  * draws its ground across those edges: a floor that climbs across each, a rock face with a foot
@@ -440,18 +463,18 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
  */
 export const ERODED_EDGES = {
   /**
-   * How much of a ramp's rise gathers into a scarp at its middle; 0 is the
+   * SPEC (docs/map-visuals.md §4) — how much of a ramp's rise gathers into a scarp at its middle; 0 is the
    * linear ramp. A ramp spans twice the reach (`erodedReachM`), so between
    * two edges a cell's centre stands on a flat tread: on a crater's rim a
    * scarp with a tread either side is the aim. A gentle slope authored
-   * across many cells would climb as #1532's staircase of treads, and the
-   * study authors none.
+   * across many cells would climb as #1532's staircase of treads, and
+   * neither the study nor a map in `ERODED_MAPS` authors one.
    */
   SCARP: 0.8,
   /** The face's profile exponent: a gentle foot rising to a steep lip. */
   LIP: 2,
   /**
-   * Coral's benches in the study, in place of its 90 m blocks (`BLOCK_M`):
+   * Coral's benches in the study alone, in place of its 90 m blocks (`BLOCK_M`):
    * the relief cut into steps of this many metres of depth, each riser
    * taking `BENCH_RISER` of its step. The steps follow the relief's own
    * contours, wandered by up to `BENCH_WANDER` of a step over
@@ -511,25 +534,25 @@ export interface ErodedGround {
    * edges, risen to the rock top across each face. The darken-only slope the
    * bake lights, and the surface the heightfield stands on, less its relief.
    */
-  stepM: number;
+  readonly stepM: number;
   /** How much of the point is rock, 0–1: whole from a face's lip inward. */
-  rockWeight: number;
+  readonly rockWeight: number;
   /**
    * The open floor under the step, metres, with the rock's rise left out:
    * the study's `HeightGrid.floor`. Inside the stone it reads the nearest
    * open floor, so a face stands no false scarp at its foot.
    */
-  floorM: number;
+  readonly floorM: number;
   /** Signed distance to the drawn rock coast, metres, positive in the stone: the solid coastline is its zero. */
-  coastM: number;
+  readonly coastM: number;
   /**
    * Per biome, by its enum index, the signed distance to that biome's drawn
    * edge, metres, positive inside it: each dashed coastline is a zero of
    * one. A biome nowhere near reads far outside.
    */
-  biomeM: number[];
+  readonly biomeM: readonly number[];
   /** The relief the open ground carries here, blended across the drawn edges as its floor is. */
-  relief: BiomeRelief;
+  readonly relief: Readonly<BiomeRelief>;
 }
 
 let distances = new Float64Array(16);
@@ -557,6 +580,12 @@ let shares = new Float64Array(16);
  * the roof stands a curtain there (passages.ts), and the hold keeps that
  * edge where the cells put it (roundedCells.ts `ROOF_HOLD_CELLS`).
  *
+ * `near` asks only the kinds within `ROUNDED_CELLS.NEAR_M` of the point. The
+ * ground and its relief are the same to the bit, and so are the stone's side
+ * and the fill in the water, all the bake draws; an edge further off than that
+ * reads as further still. The bake and the props' floor ask so, a million times a map
+ * (#2422). The heightfield does not: its ink draws those distances.
+ *
  * Deterministic from the cells and the point alone: the one noise in it is
  * the wander of the rounded edges (roundedCells.ts `wanderAt`), a fixed field
  * of position, and the relief and the benches laid on it are the texture.
@@ -567,32 +596,59 @@ export function erodedGroundAtM(
   terrain: TerrainPayload,
   rockTopM: number,
   xM: number,
-  yM: number
+  yM: number,
+  near = false
 ): ErodedGround {
   const field = roundedCellsOf(terrain);
+  const asked = near ? kindsNear(field, xM, yM) : field.every;
+  // Alone, open ground is its cells' own wherever the point is, so each kind's
+  // is read once: half a map's points and more.
+  if (near && asked.length === 1 && !field.kinds[asked[0]!]!.rock) {
+    let held = alone.get(field);
+    if (held === undefined) alone.set(field, (held = []));
+    return (held[asked[0]!] ??= sharedGround(terrain, field, asked, rockTopM, xM, yM, true));
+  }
+  return sharedGround(terrain, field, asked, rockTopM, xM, yM, near);
+}
+
+/** Per field, the ground of each open kind with no other near (`erodedGroundAtM`). */
+const alone = new WeakMap<RoundedCells, ErodedGround[]>();
+
+/** `erodedGroundAtM` at a point the kinds in `asked` may share. */
+function sharedGround(
+  terrain: TerrainPayload,
+  field: RoundedCells,
+  asked: Uint8Array,
+  rockTopM: number,
+  xM: number,
+  yM: number,
+  near: boolean
+): ErodedGround {
   const { cellM } = terrain;
   const { kinds } = field;
-  const n = kinds.length;
-  if (distances.length < n) {
-    distances = new Float64Array(n);
-    shares = new Float64Array(n);
+  if (distances.length < kinds.length) {
+    distances = new Float64Array(kinds.length);
+    shares = new Float64Array(kinds.length);
   }
-  const s = distances.subarray(0, n);
-  const w = shares.subarray(0, n);
+  // Longer than the kinds are, on a map with fewer than the last: only the
+  // kinds asked are ever read.
+  const s = distances;
+  const w = shares;
 
-  roundedDistances(field, xM, yM, s);
+  if (near) nearDistances(field, asked, xM, yM, s);
+  else roundedDistances(field, xM, yM, s);
   const reach = erodedReachM();
 
   // Each kind against the nearest: so where three kinds meet and the rounding
   // has drawn all three back from the junction, the nearest still holds the
   // point whole rather than every kind holding a sliver of it.
-  let nearest = 0;
-  for (let k = 1; k < n; k++) if (s[k]! > s[nearest]!) nearest = k;
+  let nearest = asked[0]!;
+  for (const k of asked) if (s[k]! > s[nearest]!) nearest = k;
   let rockShare = 0;
   let roofShare = 0;
   let rockNear = Number.NEGATIVE_INFINITY;
   let roofNear = Number.NEGATIVE_INFINITY;
-  for (let k = 0; k < n; k++) {
+  for (const k of asked) {
     w[k] = k === nearest ? 1 : kindWeight(s[nearest]! - s[k]!, s[k]!, reach);
     if (kinds[k]!.rock) {
       rockShare += w[k]!;
@@ -613,14 +669,14 @@ export function erodedGroundAtM(
       rockNear > roofNear ||
       (rockNear === roofNear && kinds[field.kindOf[row * terrain.cols + col]!]!.rock);
     const both = rockShare + roofShare;
-    for (let k = 0; k < n; k++) {
+    for (const k of asked) {
       if (kinds[k]!.rock) w[k] = toRock ? (w[k]! * both) / rockShare : 0;
       else if (kinds[k]!.roofed) w[k] = toRock ? 0 : (w[k]! * both) / roofShare;
     }
   }
 
   let total = 0;
-  for (let k = 0; k < n; k++) total += w[k]!;
+  for (const k of asked) total += w[k]!;
   let rock = 0;
   let open = 0;
   let floor = 0;
@@ -630,8 +686,9 @@ export function erodedGroundAtM(
   const cap = -(ROUNDED_CELLS.SEARCH_CELLS + 1) * cellM;
   let rockSide = cap;
   let openSide = cap;
-  const biomeSide = new Array<number>(BIOME_COUNT).fill(cap);
-  for (let k = 0; k < n; k++) {
+  const biomeSide: number[] = [];
+  for (let b = 0; b < BIOME_COUNT; b++) biomeSide.push(cap);
+  for (const k of asked) {
     const kind = kinds[k]!;
     const share = w[k]! / total;
     if (kind.rock) {
@@ -658,6 +715,9 @@ export function erodedGroundAtM(
     relief.roughness /= open;
     relief.blockiness /= open;
     relief.mottle /= open;
+  } else if (near && (nearestOpen === -1 || s[nearestOpen]! <= -ROUNDED_CELLS.NEAR_M)) {
+    // Deep in stone, its nearest open ground may be one not asked: ask them all.
+    return erodedGroundAtM(terrain, rockTopM, xM, yM);
   } else if (nearestOpen !== -1) {
     // Inside the stone: the nearest open floor, which the ink never draws
     // here but a triangle reaching the coast from here interpolates.
@@ -678,14 +738,17 @@ export function erodedGroundAtM(
       first = v;
     } else if (v > second) second = v;
   }
-  const biomeM = biomeSide.map((v) => (v - (v === first ? second : first)) / 2);
+  for (let b = 0; b < BIOME_COUNT; b++) {
+    const v = biomeSide[b]!;
+    biomeSide[b] = (v - (v === first ? second : first)) / 2;
+  }
 
   return {
     stepM: rock >= 1 ? rockTopM : floorM + (rockTopM - floorM) * rock ** ERODED_EDGES.LIP,
     rockWeight: rock,
     floorM,
     coastM: (rockSide - openSide) / 2,
-    biomeM,
+    biomeM: biomeSide,
     relief,
   };
 }
@@ -697,7 +760,8 @@ export function erodedGroundAtM(
  * with the ground. Bounded by one step of the field it cuts, and centred on
  * it, since texture averages to its fill (docs/art-direction.md, "Reading
  * the Sea Floor"): a tread sits half the tread's share of a step above the
- * floor of its step. Every shipped map keeps `detailM`'s blocks.
+ * floor of its step. Every shipped map keeps `detailM`'s blocks, the ones in
+ * `ERODED_MAPS` too: the owner's call on 23 December 2026 (#2227).
  */
 export function benchedDetailM(xM: number, yM: number, seed: number, relief: BiomeRelief): number {
   const raw = detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, 0);
@@ -1132,7 +1196,7 @@ export function shadeSeabed(
       let rockShare = 0;
       let drawn: ErodedGround | null = null;
       if (eroded !== undefined) {
-        drawn = erodedGroundAtM(terrain, eroded.rockTopM, xM, yM);
+        drawn = erodedGroundAtM(terrain, eroded.rockTopM, xM, yM, true);
         floor = drawn.stepM;
         rockShare = drawn.rockWeight;
         const i = (py - ey0) * ew + (px - ex0);
@@ -1152,9 +1216,10 @@ export function shadeSeabed(
       ground[(py - ey0) * ew + (px - ex0)] = floor;
       if (detail) {
         let open: number;
-        if (drawn !== null) open = benchedDetailM(xM, yM, seed, drawn.relief);
-        else {
-          const relief = reliefAtCell(terrain, cx, cy);
+        if (drawn !== null && eroded?.benched !== false) {
+          open = benchedDetailM(xM, yM, seed, drawn.relief);
+        } else {
+          const relief = drawn?.relief ?? reliefAtCell(terrain, cx, cy);
           open = detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
         }
         height[(py - ey0) * ew + (px - ex0)] =
@@ -1527,7 +1592,8 @@ export function rebakeSeabedCells(
   options: BakeOptions = {}
 ): void {
   // The study's rounding reads the cells several away (roundedCells.ts), so
-  // under it a delta re-bakes the whole map; its fixture authors none.
+  // under it a delta re-bakes the whole map. Only a mission writes ground, and
+  // neither the study's fixture nor a map in `ERODED_MAPS` is one's.
   const rect =
     options.eroded !== undefined
       ? { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 }

@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { Biome } from '@echoes/shared';
 import {
@@ -18,7 +19,9 @@ import {
   BIOME_RELIEF,
   detailM,
   ERODED_EDGES,
+  ERODED_MAPS,
   erodedGroundAtM,
+  drawnFill,
   erodedReachM,
   reliefAtCell,
   ROCK_RELIEF,
@@ -27,6 +30,7 @@ import {
 import {
   buildRoundedCells,
   forgetRoundedCells,
+  kindsNear,
   ROUNDED_CELLS,
   type RoundedCells,
   roundedCellsOf,
@@ -47,8 +51,15 @@ import {
   seabedDepthAtM,
   VERTS_PER_CELL,
 } from '../src/game/perspectiveTerrain.ts';
+import { FACE_DEG } from '../src/game/environment.ts';
+import { REEF } from '../src/game/wallReef.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
-import { terrainFor } from '../../backend/src/sim/maps/index.ts';
+import {
+  KELP_LABYRINTH,
+  MAPS,
+  MISSION_MAPS,
+  terrainFor,
+} from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 
 /** A 4×4 map: a shallow plateau, deep water, and one rock cell. */
@@ -909,5 +920,139 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
         );
       }
     }
+  });
+});
+
+describe('ground asked of the kinds near a point alone (#2422)', () => {
+  for (const map of [KELP_LABYRINTH, FREE_WATER_SLICE]) {
+    it(`is the ground asked of them all, to the bit: ${map.id}`, () => {
+      const terrain = terrainFor(map).serialize();
+      const rockTop = rockTopDepthM(terrain);
+      const field = roundedCellsOf(terrain);
+      const read = new Float64Array(field.kinds.length);
+      let fewer = 0;
+      let furthest = 0;
+      // Steps no sample or cell divides, over the whole map.
+      for (let y = 3; y < terrain.rows * terrain.cellM; y += 41) {
+        for (let x = 5; x < terrain.cols * terrain.cellM; x += 43) {
+          const whole = erodedGroundAtM(terrain, rockTop, x, y);
+          const near = erodedGroundAtM(terrain, rockTop, x, y, true);
+          assert.equal(near.stepM, whole.stepM);
+          assert.equal(near.floorM, whole.floorM);
+          assert.equal(near.rockWeight, whole.rockWeight);
+          assert.deepEqual(near.relief, whole.relief);
+          // The bake's two readings of the edges: the stone's side, and in the
+          // water the fill, which stone draws none of.
+          assert.equal(near.coastM >= 0, whole.coastM >= 0);
+          if (whole.coastM < 0) assert.equal(drawnFill(near.biomeM), drawnFill(whole.biomeM));
+          if (kindsNear(field, x, y).length < field.kinds.length) fewer++;
+          roundedDistances(field, x, y, read);
+          furthest = Math.max(furthest, -Math.max(...read));
+        }
+      }
+      assert.ok(fewer > 1000, 'the premise: most points leave most kinds out');
+      // What `NEAR_M` rests on: 120 m behind the nearest kind, wherever it is.
+      assert.ok(furthest + 120 < ROUNDED_CELLS.NEAR_M, `the nearest is ${furthest} m outside`);
+    });
+  }
+});
+
+describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)', () => {
+  const terrain = terrainFor(KELP_LABYRINTH).serialize();
+  const { cols, rows, cellM } = terrain;
+  const rockTop = rockTopDepthM(terrain);
+  const floorM = (x: number, y: number) => erodedGroundAtM(terrain, rockTop, x, y).floorM;
+
+  it('is drawn by the numbers its clause gives, and its reef stands where the doc says', () => {
+    const read = (doc: string) =>
+      readFileSync(new URL(`../../../docs/${doc}`, import.meta.url), 'utf8');
+    const clause = read('map-visuals.md').split("**The Kelp Labyrinth's clause.**")[1]!;
+    const rows = [...clause.split('\n## ')[0]!.matchAll(/\| `([\w.]+)` \| ([\d.]+) \|/g)];
+    const code: Record<string, unknown> = {
+      ...Object.fromEntries(
+        Object.entries(ROUNDED_CELLS).map(([name, value]) => [`ROUNDED_CELLS.${name}`, value])
+      ),
+      ...Object.fromEntries(
+        Object.entries(ERODED_EDGES).map(([name, value]) => [`ERODED_EDGES.${name}`, value])
+      ),
+      ERODED_VERTS_PER_CELL,
+      FACE_DEG,
+    };
+    assert.equal(rows.length, 9, 'the premise: the clause has its table');
+    for (const [, name, value] of rows) assert.equal(code[name!], Number(value), name);
+    const [least, most] = REEF.FOOT_OUT_M;
+    assert.ok(read('art-direction.md').includes(`heart ${least} to ${most} m out from it`));
+  });
+
+  it('names shipped maps alone, and none a mission writes ground on', () => {
+    // A ground delta re-reads the whole eroded map (`patchHeightGrid`), and a
+    // mission is all that writes one.
+    const skirmish = new Set(MAPS.map(({ id }) => id));
+    const missions = new Set(MISSION_MAPS.map(({ id }) => id));
+    for (const id of ERODED_MAPS) assert.ok(skirmish.has(id) && !missions.has(id), id);
+    assert.ok(ERODED_MAPS.has(KELP_LABYRINTH.id));
+  });
+
+  it('moves no cell centre, and keeps coral its square blocks (#2227)', () => {
+    const seed = seabedSeed(terrain);
+    let benches = 0;
+    for (let i = 0; i < cols * rows; i++) {
+      const [x, y] = [((i % cols) + 0.5) * cellM, (Math.floor(i / cols) + 0.5) * cellM];
+      assert.ok(Math.abs(floorM(x, y) - terrain.floor[i]!) < 1e-6, `cell ${i}'s floor`);
+      const plain = seabedDepthAtM(terrain, seed, rockTop, x, y);
+      const worn = seabedDepthAtM(terrain, seed, rockTop, x, y, true, false);
+      assert.ok(Math.abs(worn - plain) < 1e-6, `cell ${i} stands at ${worn}, not ${plain}`);
+      const benched = seabedDepthAtM(terrain, seed, rockTop, x, y, true);
+      if (Math.abs(benched - plain) > 1) benches++;
+    }
+    assert.ok(benches > 100, `the premise: the study's benches move ${benches} coral centres`);
+  });
+
+  it('leaves no long wall ruled: both faces of each arm of the outer wall bow', () => {
+    // Where the drawn floor crosses the middle of the wall's step, read along
+    // each straight run of the outer wall's cells from half a cell inside its
+    // ends: the wander between them, and the rounding by them. On the plain
+    // blend each is a straight line, which is the box #2417 sent back.
+    const middle = (450 + 1800) / 2;
+    const size = cols * cellM;
+    const edge = (at: (off: number) => [number, number], drawn: typeof floorM): number => {
+      for (let off = -cellM / 2; off < cellM / 2; off += 1) {
+        const [a, b] = [drawn(...at(off)), drawn(...at(off + 1))];
+        if ((a - middle) * (b - middle) <= 0) return off;
+      }
+      return Number.NaN;
+    };
+    const span = (offs: readonly number[]) => Math.max(...offs) - Math.min(...offs);
+    let faces = 0;
+    // The north arm's outer and inner face (kelpLabyrinth.ts `QUADRANT`): its
+    // line, and its run. The rest are its reflections and the west arm's.
+    for (const [line, from, to] of [
+      [1750, 2625, 3625],
+      [2500, 2875, 3625],
+    ] as const) {
+      for (const far of [false, true]) {
+        for (const turned of [false, true]) {
+          for (const across of [false, true]) {
+            const worn: number[] = [];
+            const plain: number[] = [];
+            for (let t = from; t <= to; t += 25) {
+              const run = far ? size - t : t;
+              const at = (off: number): [number, number] => {
+                const side = (across ? size - line : line) + off;
+                return turned ? [side, run] : [run, side];
+              };
+              worn.push(edge(at, floorM));
+              plain.push(edge(at, (x, y) => authoredFloorAtM(terrain, x, y)));
+            }
+            const name = `line ${line}, far ${far}, turned ${turned}, across ${across}`;
+            assert.ok(span(plain) <= 1, `the premise: ${name} is ruled, drawn plain`);
+            assert.ok(worn.every(Number.isFinite), `${name}: the wall is there all along`);
+            assert.ok(span(worn) >= 40, `${name} bows ${span(worn)} m: still ruled`);
+            faces++;
+          }
+        }
+      }
+    }
+    assert.equal(faces, 16);
   });
 });
