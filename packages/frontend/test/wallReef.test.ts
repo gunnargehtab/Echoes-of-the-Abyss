@@ -22,6 +22,7 @@ import {
   kelpBeds,
   placeProps,
   propSpec,
+  stoneSeats,
   type PropPlacement,
   type TerrainGrid,
 } from '../src/game/environment.ts';
@@ -334,6 +335,29 @@ describe('the reefs of the shipped maps (#2368)', () => {
     );
     const moved = after.filter(({ xM, yM }, i) => xM !== before[i]!.xM || yM !== before[i]!.yM);
     assert.equal(moved.length, before.filter(steep).length, 'and what stood level stays');
+    // Where they land is free, and stays in the cell each was scattered in.
+    const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
+    for (const prop of moved) {
+      const cell =
+        Math.floor(prop.yM / ground.cellM) * ground.cols + Math.floor(prop.xM / ground.cellM);
+      assert.equal(cell, prop.cellIndex);
+      for (const other of after) {
+        if (other === prop) continue;
+        const off = Math.hypot(other.xM - prop.xM, other.yM - prop.yM);
+        assert.ok(off >= radius(prop) + radius(other), `${prop.slug} stands in a ${other.slug}`);
+      }
+    }
+    // A seated stone's scour is baked where the stone stands, on either ground.
+    for (const floorM of [undefined, drawn]) {
+      const seats = new Set(
+        stoneSeats(ground, [-9000, -9000], floorM).map(({ xM, yM }) => `${xM},${yM}`)
+      );
+      const stones = loose(floorM).filter(({ slug }) => (propSpec(slug)!.buryFraction ?? 0) > 0);
+      assert.ok(stones.length > 30, 'the premise: the map seats stones');
+      for (const { slug, xM, yM } of stones)
+        assert.ok(seats.has(`${xM},${yM}`), `${slug} off its seat`);
+      assert.equal(seats.size, stones.length, 'and no hollow without its stone');
+    }
   });
 
   it('stand clear of everything else on the ground', () => {

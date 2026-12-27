@@ -9,9 +9,12 @@
  * as every growth's do, and which throws one wide light up the face
  * (worldLights.ts `reefLights`, `reefGlows`).
  *
- * One rule for every map, and no map by name. It reads a cell and the four
- * beside it, so a ground delta moves only the reef next to it, and it says
- * nothing a chart does not: that kelp stands on a wall here.
+ * One rule for every map, and no map by name. It says nothing a chart does
+ * not: that kelp stands on a wall here. On plain ground it reads a cell and the
+ * four beside it, so a ground delta moves only the reef next to it. On eroded
+ * ground (`ReefOn.floorM`) the drawn foot answers to cells further off, and a
+ * colony gives way to the ones before it, so a delta could move others; no map
+ * drawn so has one (seabed.ts `ERODED_MAPS`).
  */
 import { Biome, DEPTH_BANDS, DepthBand } from '@echoes/shared';
 import type { ResourceNodeInfo } from '@echoes/shared';

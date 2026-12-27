@@ -24,8 +24,9 @@ frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
   9 of its 71 colonies hung on a cliff steeper than 60 degrees. Now the heart of each stands on the level, 10 to 30 m out
   from its wall. It has the same 71 colonies and 464 growths, at the foot of the same walls, with the same light. A colony
   that another would crowd, round a worn corner, slides up to 75 m along its wall.
-- **Nothing loose stands on a face.** Eight clumps of coral and two slabs would have hung on faces of 43 to 78 degrees.
-  Each stands on the level beside it now, in its own cell. Kelp, vents and ore did not have to move.
+- **Nothing loose stands on a face.** Eight clumps of coral and two slabs would have stood on faces of 43 to 78 degrees.
+  On the plain ground the same ten stand on slopes of 37 to 62. Each stands on the nearest level of its own cell now, and
+  a slab's scour goes with it. Kelp, vents and ore did not have to move.
 - **Coral kept its square blocks.** The crater cuts them into benches. The owner chose on 23 December to leave a reef's as
   they are ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
 - **The arches and the two wall tunnels keep straight sides**, since a roof holds the cell edges under it. The stone over

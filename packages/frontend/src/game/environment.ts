@@ -715,31 +715,39 @@ export function placeAll(
   return { placements, landmarks: admitted };
 }
 
-/** Metres of depth a drawn floor may cross under a prop 24 m wide: 35 degrees, as the view draws depth. */
-const LEVEL_M = (Math.tan((35 * Math.PI) / 180) * 24) / DEPTH_VISUAL_M_PER_M;
+/** The drawn slope a loose prop stands on at most, degrees, and the slope it is moved to. */
+const FACE_DEG = 35;
+const LEVEL_DEG = 10;
 
 /**
- * A prop off an eroded wall's face (#2417): walked toward its own cell's
- * centre, which every drawn edge clears (roundedCells.ts `CENTRE_MARGIN_M`),
- * until the floor under it is level. One on level ground does not move.
+ * A prop off an eroded wall's face (#2417): stood on the nearest level of its
+ * own cell, whose centre is always level (roundedCells.ts `CENTRE_MARGIN_M`).
+ * One on gentler ground than a face does not move, and neither does its cell,
+ * so what is kept by cell (a scour, a delta's reach) holds.
  */
 function offScarp(
   { cellM }: TerrainGrid,
   placement: PropPlacement,
   floorM: (xM: number, yM: number) => number
 ): PropPlacement {
-  const level = (x: number, y: number) =>
-    Math.hypot(floorM(x + 12, y) - floorM(x - 12, y), floorM(x, y + 12) - floorM(x, y - 12)) <
-    LEVEL_M;
+  // The drawn slope across a prop 24 m wide, as a tangent.
+  const slope = (x: number, y: number) =>
+    (Math.hypot(floorM(x + 12, y) - floorM(x - 12, y), floorM(x, y + 12) - floorM(x, y - 12)) *
+      DEPTH_VISUAL_M_PER_M) /
+    24;
+  const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
   const { xM, yM } = placement;
-  if (level(xM, yM)) return placement;
-  const cx = (Math.floor(xM / cellM) + 0.5) * cellM;
-  const cy = (Math.floor(yM / cellM) + 0.5) * cellM;
-  for (let t = 0.1; t < 1; t += 0.1) {
-    const [x, y] = [xM + (cx - xM) * t, yM + (cy - yM) * t];
-    if (level(x, y)) return { ...placement, xM: x, yM: y };
+  if (slope(xM, yM) < tan(FACE_DEG)) return placement;
+  const [col, row] = [Math.floor(xM / cellM), Math.floor(yM / cellM)];
+  for (let off = 5; off < cellM; off += 5) {
+    for (let turn = 0; turn < 24; turn++) {
+      const x = xM + off * Math.cos((turn * Math.PI) / 12);
+      const y = yM + off * Math.sin((turn * Math.PI) / 12);
+      if (Math.floor(x / cellM) !== col || Math.floor(y / cellM) !== row) continue;
+      if (slope(x, y) < tan(LEVEL_DEG)) return { ...placement, xM: x, yM: y };
+    }
   }
-  return { ...placement, xM: cx, yM: cy };
+  return { ...placement, xM: (col + 0.5) * cellM, yM: (row + 0.5) * cellM };
 }
 
 // ----------------------------------------------------------- public landmarks
@@ -1520,12 +1528,18 @@ export interface StoneSeat {
  *
  * Local like the scatter: a stone reads its own cell and the eight around it,
  * so a ground delta moves only the seats a rebake of the touched cells and
- * their ring redraws.
+ * their ring redraws. On eroded ground, where `floorM` is the floor as drawn,
+ * a stone moved off a wall's face takes its seat with it (`offScarp`).
  */
-export function stoneSeats(terrain: TerrainGrid, source: readonly [number, number]): StoneSeat[] {
+export function stoneSeats(
+  terrain: TerrainGrid,
+  source: readonly [number, number],
+  floorM?: MapDressing['floorM']
+): StoneSeat[] {
   const seats: StoneSeat[] = [];
-  for (const { placement, spec } of scatterProps(terrain)) {
+  for (const { placement: scattered, spec } of scatterProps(terrain)) {
     if ((spec.buryFraction ?? 0) <= 0) continue;
+    const placement = floorM === undefined ? scattered : offScarp(terrain, scattered, floorM);
     // The source stands off the map, so no stone sits on it.
     const fx = placement.xM - source[0];
     const fy = placement.yM - source[1];

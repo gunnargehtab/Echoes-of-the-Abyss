@@ -295,6 +295,7 @@ import {
 import {
   mapPlacements,
   stoneSeats,
+  type MapDressing,
   type KelpBed,
   type LandmarkStand,
   type PropPlacement,
@@ -1678,6 +1679,12 @@ export class PerspectiveView {
   private get erodedGround(): boolean {
     if (this.look === 'free-water') return true;
     return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
+  }
+
+  /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
+  private drawnFloor(terrain: TerrainPayload): MapDressing['floorM'] {
+    if (!this.erodedGround) return undefined;
+    return (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM).floorM;
   }
 
   /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
@@ -3921,7 +3928,9 @@ export class PerspectiveView {
 
     // Seated stones scour the bake (seabed.ts `stoneScourGain`) only where
     // the layer seats them: a hollow with no stone in it would be a lie.
-    this.stones = this.seabedDetail ? stoneSeats(terrain, duneSource(this.mapId, terrain)) : [];
+    this.stones = this.seabedDetail
+      ? stoneSeats(terrain, duneSource(this.mapId, terrain), this.drawnFloor(terrain))
+      : [];
     // A board launch opens on the ground the board's baseline detail already
     // baked, so its skin is cut from that one rather than baked again on the
     // join's held frame (#1495). The baseline seats no stones, so a ground
@@ -4140,11 +4149,7 @@ export class PerspectiveView {
     // included. Normal play rebuilds only here; the opt-in study also selects
     // its budgeted instances when the camera changes. Rung 3, ground.
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
-    this.environment.setDrawnFloor(
-      this.erodedGround
-        ? (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM).floorM
-        : undefined
-    );
+    this.environment.setDrawnFloor(this.drawnFloor(terrain));
     if (this.dreamCover !== null) {
       this.dreamCover.setTerrain(terrain, groundY);
       this.environment.rebuild(terrain, groundY, this.dreamCover.update(this.camera) ?? []);
@@ -4292,7 +4297,13 @@ export class PerspectiveView {
       this.detailTexture.needsUpdate = true;
       // Seats read their cell and its ring, which the rebake below covers.
       // The lit ground's detail alone seats none (`litDetail`).
-      if (this.seabedDetail) this.stones = stoneSeats(terrain, duneSource(this.mapId, terrain));
+      if (this.seabedDetail) {
+        this.stones = stoneSeats(
+          terrain,
+          duneSource(this.mapId, terrain),
+          this.drawnFloor(terrain)
+        );
+      }
     }
     if (this.basaltCells !== null && this.basaltTexture !== null) {
       patchGroundBasaltCells(this.basaltCells, terrain, touched);
