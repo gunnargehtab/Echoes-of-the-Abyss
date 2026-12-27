@@ -300,8 +300,21 @@ function followTheFloor(world: SimWorld, eid: number): void {
       const ay = y + (dy / distance) * step;
       const aheadFloor = terrain.floorAt(ax, ay);
       const aheadCeiling = terrain.ceilingAt(ax, ay);
-      if (aheadCeiling < aheadFloor) {
+      const depthM = Position.depth[eid]!;
+      // On a level route that reaches the order a hull neither climbs nor dives for nothing,
+      // which would cost a silent one its silence (#2385).
+      const level =
+        !world.volumetricRoutes && plan !== undefined && !plan.exhausted && !plan.throughDepths;
+      // Ground that refused it at the depth the route was made for is not on the route, but
+      // the corner of a wall it goes round. What it has sunk under since is, and it rises.
+      const corner = level && aheadFloor < plan!.depthM;
+      if (aheadCeiling < aheadFloor && !corner) {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
+      }
+      // And of a dive into ground deeper than its order's it would have to climb out again.
+      if (level) {
+        const endM = terrain.floorAt(MoveOrder.x[eid]!, MoveOrder.y[eid]!);
+        hold = Math.min(hold, Math.max(depthM, endM - FOLLOW_FLOOR.CLEARANCE_M));
       }
     }
     // A route that climbs and dives says the depth each leg of it needs (#2409).
