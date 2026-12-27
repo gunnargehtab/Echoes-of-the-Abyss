@@ -570,7 +570,10 @@ prologue's look already stands 50,356 prop triangles after the collapse, so the 
 reaches 62,356 of 120,000. Its silt sift is one more `Points` of at most 256 motes, moved
 in its vertex shader as the vent steam is. The collapse cloud is one more of at most 384
 motes, alive only for the 14 s after the ground change, and the only cost the collapse
-adds: its debris is the ruined state's own parts, inside its four calls. The lamp pools cost no call, no
+adds: its debris is the ruined state's own parts, inside its four calls. At High dust stands
+in for that cloud ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)):
+one instanced draw of at most 384 puffs into the scatter pass, for 20.5 s, whose cost is the
+pixels it covers. High's frame time bounds it, read with the dust held at its densest. The lamp pools cost no call, no
 triangle and no target: a few instructions on the landmark's own fragments, read as GPU
 time at the study's close station with the pools on and off. The refinement's court bounce
 and distance grade ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §11) are fragment

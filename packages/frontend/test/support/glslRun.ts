@@ -9,6 +9,10 @@
  * the programs run through it use: a built-in that is missing here throws by
  * its name, and a write to a component, a struct or a division of two whole
  * numbers would have to be added first.
+ *
+ * A whole program runs too, by its `main`: bind its inputs, and `out` gives
+ * back its varyings and what it wrote for the GPU. A fragment that discards
+ * itself leaves no colour.
  */
 import ts from 'typescript';
 
@@ -20,7 +24,7 @@ export type GlslSampler = (uv: number[]) => number[];
 export interface GlslFunctions {
   /** Each function by its name. An `out` parameter is left off the call. */
   readonly call: Record<string, (...args: GlslValue[]) => GlslValue>;
-  /** What the `out` parameters were last left at, by their names. */
+  /** What the `out` parameters, the varyings and `gl_` were last left at, by their names. */
   readonly out: () => Record<string, GlslValue>;
 }
 
@@ -60,6 +64,8 @@ const BUILT_IN = {
   vec4: vec(4),
   abs: each(Math.abs),
   exp: each(Math.exp),
+  pow: each(Math.pow),
+  sqrt: each(Math.sqrt),
   sin: each(Math.sin),
   cos: each(Math.cos),
   mod: each((v, by) => v - by * Math.floor(v / by)),
@@ -73,6 +79,12 @@ const BUILT_IN = {
   }),
   dot,
   distance: (a: number[], b: number[]): number => Math.hypot(...a.map((c, k) => c - b[k]!)),
+  length: (v: number[]): number => Math.sqrt(dot(v, v)),
+  cross: ([ax, ay, az]: number[], [bx, by, bz]: number[]): number[] => [
+    ay! * bz! - az! * by!,
+    az! * bx! - ax! * bz!,
+    ax! * by! - ay! * bx!,
+  ],
   normalize: (v: number[]): number[] => v.map((c) => c / Math.sqrt(dot(v, v))),
   texture2D: read,
   textureLod: read,
@@ -130,12 +142,15 @@ export function glslProgram(
 ): (bound: Record<string, GlslValue | GlslSampler>) => GlslFunctions {
   const inputs: string[] = [];
   const functions: string[] = [];
-  const outs: string[] = [];
+  const outs = ['gl_Position', 'gl_FragColor'];
+  const varyings: string[] = [];
   const untyped = text
-    .replace(/^\s*(?:uniform|varying) \w+ (\w+);$/gm, (_, name: string) => {
+    .replace(/^\s*(uniform|varying|attribute) \w+ (\w+);$/gm, (_, kind: string, name: string) => {
       inputs.push(name);
+      if (kind === 'varying') varyings.push(name);
       return '';
     })
+    .replace(/\bdiscard;/g, '{ gl_FragColor = undefined; return; }')
     .replace(/^\w+ (\w+)\(([^)]*)\) \{$/gm, (_, name: string, params: string) => {
       functions.push(name);
       const taken: string[] = [];
@@ -152,7 +167,7 @@ export function glslProgram(
     [
       ...outs.map((name) => `let ${name};`),
       withCalls(untyped),
-      `return { call: { ${functions.join(', ')} }, out: () => ({ ${outs.join(', ')} }) };`,
+      `return { call: { ${functions.join(', ')} }, out: () => ({ ${[...outs, ...varyings].join(', ')} }) };`,
     ].join('\n')
   ) as (...args: unknown[]) => GlslFunctions;
   return (bound) => run(...Object.values(BUILT_IN), ...inputs.map((name) => bound[name]));

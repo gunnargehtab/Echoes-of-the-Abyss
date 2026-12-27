@@ -1079,6 +1079,47 @@ export const HIGH_GRAPHICS = {
     GLOW_REACH_M: 14,
   },
   /**
+   * TUNABLE until the owner accepts its look on the named GPU's frames
+   * (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429): the
+   * dust Sorrowgate's arch raises when it falls, at High (fallDust.ts).
+   * `PUFFS` balls of silt, half of them each kind, and `ALBEDO` the share of
+   * the light on one that it sends to the eye through its heart, in the silt's
+   * colour. Heights are drawn metres over the arch's foot. `HANG` stands where
+   * the arch stood, up to `TOP_M` in the middle and `PIER` of that at the
+   * ends, and comes down by `SUNK` of its height. `ROLL` starts within
+   * `FROM_M` of the foot and climbs up to `RISE_M`. Both go up to `OUT_M` out
+   * from the wall, over `ALONG` of the arch's length, and open from the first
+   * of `RADIUS_M` to the second. A puff sets off `LAG_S` after the fall,
+   * `HANG`'s up to that and `ROLL`'s between the two, and is gone at most
+   * `LIFE_S` later. A puff of `HANG` is there from `SHOWN` of its own wait,
+   * since the arch is gone in the frame of the change. The doc prints every
+   * number, and fallDust.test.ts holds the two together.
+   */
+  FALL_DUST: {
+    PUFFS: 384,
+    ALBEDO: 0.045,
+    HANG: {
+      ALONG: 1.05,
+      TOP_M: 290,
+      PIER: 0.35,
+      SUNK: 0.8,
+      OUT_M: 80,
+      RADIUS_M: [55, 100],
+      LAG_S: 2.5,
+      SHOWN: 0.2,
+      LIFE_S: 18,
+    },
+    ROLL: {
+      ALONG: 1.1,
+      FROM_M: 10,
+      RISE_M: 75,
+      OUT_M: 300,
+      RADIUS_M: [30, 90],
+      LAG_S: [1.2, 3.7],
+      LIFE_S: 14,
+    },
+  },
+  /**
    * SPEC: marine snow in a searchlight (docs/art-direction.md, "Snow in a
    * beam"; #1855), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). The fine snow an own
    * hull's beam shows, drawn as matter that sends on the beam's light

@@ -247,6 +247,7 @@ describe('pending prop delivery', () => {
       landmarkTris: 0,
       siftMotes: 0,
       cloudMotes: 0,
+      dustPuffs: 0,
       decorativePhotophores: 0,
       lifeGlints: 0,
       photophoreLights: 0,

@@ -113,6 +113,7 @@ import {
   type WorldLightFamily,
 } from './palette.ts';
 import { VentSmoke } from './ventSmoke.ts';
+import { FallDust } from './fallDust.ts';
 import { FieldHaze, hazeSites } from './fieldHaze.ts';
 import { StandCasters } from './standCast.ts';
 
@@ -136,6 +137,12 @@ export interface StudySwitches {
   grade: boolean;
   /** The landmark's diffuse ceiling (landmarkLight.ts `LANDMARK_LUMINANCE_CEILING`). */
   ceiling: number;
+  /**
+   * The collapse held at this many seconds after its ground change, its debris
+   * and High's dust, for a frame or a GPU reading of it; null lets it run. Set
+   * before the change arrives: a fall that has settled has nothing to hold.
+   */
+  fallS: number | null;
 }
 
 /** How many lamps a state carries: the intact state's four, the ruined state's none. */
@@ -242,8 +249,14 @@ export class EnvironmentLayer {
   readonly haze = new FieldHaze();
   /** The arch study's silt sift, one draw; in the group while a landmark stands (#1637). */
   readonly sift = new LandmarkSift();
-  /** The collapse's cloud, one draw, alive for the 14 s after the ground change. */
+  /** The collapse's cloud at Low, one draw, alive for the 14 s after the ground change. */
   readonly cloud = new CollapseCloud();
+  /**
+   * The collapse's dust at High, in place of that cloud (#2429). It hangs on
+   * no group: the view hands it to the High frame, whose scatter pass draws it
+   * while any is aloft (highFrame.ts), so a rebuild mid-fall never drops it.
+   */
+  readonly dust = new FallDust();
   /**
    * The light the crater's fry carry of their own at High, and the deep
    * fish's seats (#1857): one draw in the world pass, in the group while the
@@ -323,6 +336,7 @@ export class EnvironmentLayer {
     bounce: BOUNCE_GAIN,
     grade: true,
     ceiling: LANDMARK_LUMINANCE_CEILING,
+    fallS: null,
   };
   /**
    * Every landmark part this layer stands, with its stand and its pools'
@@ -504,14 +518,16 @@ export class EnvironmentLayer {
         const [wx, wz] = turned(plan.x[0], foot, landmark.yawRad);
         const [ex, ez] = turned(plan.x[1], foot, landmark.yawRad);
         const [sx, sz] = turned(0, 1, landmark.yawRad);
-        this.cloud.build(
-          [
-            new Vector3(landmark.anchorXM + wx, originY, landmark.anchorYM + wz),
-            new Vector3(landmark.anchorXM + ex, originY, landmark.anchorYM + ez),
-          ],
-          new Vector3(sx, 0, sz)
-        );
-        this.group.add(this.cloud.points);
+        const line = [
+          new Vector3(landmark.anchorXM + wx, originY, landmark.anchorYM + wz),
+          new Vector3(landmark.anchorXM + ex, originY, landmark.anchorYM + ez),
+        ] as const;
+        const south = new Vector3(sx, 0, sz);
+        this.cloud.build(line, south);
+        if (!this.worldPass) this.group.add(this.cloud.points);
+        // Raised at either quality, so one chosen in the middle of the fall
+        // finds it where it would be. Only High draws it.
+        this.dust.raise(line, south, this.shade);
       }
     }
     this.sift.build(sifts, this.shade);
@@ -1195,10 +1211,13 @@ export class EnvironmentLayer {
     const bucketChanged = bucket !== this.lampBucket;
     this.lampBucket = bucket;
     if (this.falling && this.fallStartedMs === null) this.fallStartedMs = stepped;
+    const held = this.dust.puffs > 0 ? this.switches.fallS : null;
     const fallT =
-      this.falling && this.fallStartedMs !== null
-        ? Math.min(1, (stepped - this.fallStartedMs) / 1000 / FALL_SECONDS)
-        : 1;
+      held !== null
+        ? Math.min(1, held / FALL_SECONDS)
+        : this.falling && this.fallStartedMs !== null
+          ? Math.min(1, (stepped - this.fallStartedMs) / 1000 / FALL_SECONDS)
+          : 1;
     if (fallT >= 1) this.falling = false;
     for (const { uniforms } of this.lit) {
       if (uniforms === null) continue;
@@ -1215,6 +1234,7 @@ export class EnvironmentLayer {
       uniforms.uFallT.value = fallT;
     }
     if (this.cloud.motes > 0 && this.cloud.tick(nowMs)) this.group.remove(this.cloud.points);
+    this.dust.tick(nowMs, held);
   }
 
   setReducedMotion(reduced: boolean): void {
@@ -1232,6 +1252,7 @@ export class EnvironmentLayer {
         this.cloud.clear();
         this.group.remove(this.cloud.points);
       }
+      this.dust.clear();
       this.lampBucket = -1;
     }
   }
@@ -1261,6 +1282,7 @@ export class EnvironmentLayer {
     this.smoke.setShade(shade);
     this.haze.setShade(shade);
     this.sift.setShade(shade);
+    this.dust.setShade(shade);
   }
 
   private applyShade(mesh: InstancedMesh, list: readonly PropPlacement[]): void {
@@ -1288,6 +1310,7 @@ export class EnvironmentLayer {
     landmarkTris: number;
     siftMotes: number;
     cloudMotes: number;
+    dustPuffs: number;
     decorativePhotophores: number;
     lifeGlints: number;
     photophoreLights: number;
@@ -1306,6 +1329,8 @@ export class EnvironmentLayer {
       landmarkTris: this.landmarkTris,
       siftMotes: this.sift.motes,
       cloudMotes: this.cloud.motes,
+      // Raised at either quality, and drawn at High alone.
+      dustPuffs: this.dust.puffs,
       decorativePhotophores: this.decorativeDots?.dotCount ?? 0,
       // One cloud holds both: a fry's one, and a deep fish's six.
       lifeGlints: this.glow.count - this.seatLights,
@@ -1438,6 +1463,7 @@ export class EnvironmentLayer {
     this.falling = false;
     this.fallStartedMs = null;
     this.cloud.clear();
+    this.dust.clear();
   }
 
   destroy(): void {
@@ -1447,6 +1473,7 @@ export class EnvironmentLayer {
     this.haze.dispose();
     this.sift.dispose();
     this.cloud.dispose();
+    this.dust.dispose();
     this.glow.dispose();
     this.lantern.dispose();
     this.comb.dispose();
