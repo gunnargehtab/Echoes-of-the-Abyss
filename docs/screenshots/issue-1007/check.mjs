@@ -192,10 +192,12 @@ const RENDERERS = {
   'WebGPURenderer, direct': ['webgpu', { direct: true }, ''],
   'WebGPURenderer on WebGL 2': ['webgpu', { direct: false }, '?fallback=1'],
 };
+/** 166 of the 591 draws of one of each own model at Low are lamps, which mark the stencil. */
+const LAMPS = 0.28;
 const SHAPES = [
-  { shape: 'instanced', moving: 0.5, draws: 70 },
-  { shape: 'instanced', moving: 0.5, draws: 270 },
-  { shape: 'instanced', moving: 0.5, draws: 270, bundled: true },
+  { shape: 'instanced', moving: 0.5, lamps: LAMPS, draws: 70 },
+  { shape: 'instanced', moving: 0.5, lamps: LAMPS, draws: 270 },
+  { shape: 'instanced', moving: 0.5, lamps: LAMPS, draws: 270, bundled: true },
   { shape: 'plain', moving: 0, draws: 270 },
   { shape: 'plain', moving: 0, draws: 270, bundled: true },
 ];

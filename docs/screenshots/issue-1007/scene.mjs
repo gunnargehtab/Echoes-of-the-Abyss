@@ -105,22 +105,30 @@ export function metalBall(THREE, environment) {
  * `draws` draws, each with its own geometry and its own lit material, as an own
  * model's parts have (rosterBatches.ts). `shape` is `instanced`, four instances
  * a draw as the game batches its models, or `plain`, a mesh a draw. `moving` is
- * the share that moves every frame. `bundled` records the draws once
- * (`BundleGroup`, three's WebGPU build alone).
+ * the share that moves every frame, and `lamps` the share that marks the canvas
+ * stencil and draws last, as an own model's lamps do (lampHaloPass.ts
+ * `markLamp`). `bundled` records the draws once (`BundleGroup`, three's WebGPU
+ * build alone), all but the lamps, which a bundle cannot hold: those come back
+ * in `after`, a scene of their own to draw second.
  */
-export function manyDraws(THREE, { draws, shape, moving, bundled = false }) {
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x02101a, 0.0004);
+export function manyDraws(THREE, { draws, shape, moving, lamps = 0, bundled = false }) {
+  const lit = () => {
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x02101a, 0.0004);
+    scene.add(new THREE.HemisphereLight(0x88aacc, 0x102030, 1));
+    for (const [x, y, z] of [
+      [1, 2, 1],
+      [-1, 1, -2],
+    ]) {
+      const light = new THREE.DirectionalLight(0xffffff, 1.2);
+      light.position.set(x, y, z);
+      scene.add(light);
+    }
+    return scene;
+  };
+  const scene = lit();
   scene.background = new THREE.Color(0x02101a);
-  scene.add(new THREE.HemisphereLight(0x88aacc, 0x102030, 1));
-  for (const [x, y, z] of [
-    [1, 2, 1],
-    [-1, 1, -2],
-  ]) {
-    const light = new THREE.DirectionalLight(0xffffff, 1.2);
-    light.position.set(x, y, z);
-    scene.add(light);
-  }
+  const after = bundled && lamps > 0 ? lit() : null;
   const camera = new THREE.PerspectiveCamera(50, 1, 1, 10000);
   camera.position.set(0, 900, 900);
   camera.lookAt(0, 0, 0);
@@ -146,17 +154,24 @@ export function manyDraws(THREE, { draws, shape, moving, bundled = false }) {
         ? new THREE.InstancedMesh(geometry, material, 4)
         : new THREE.Mesh(geometry, material);
     if (node.isInstancedMesh) node.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // Spread evenly, so as many lamps move as anything else.
+    const lamp = Math.floor((i + 1) * lamps) > Math.floor(i * lamps);
+    if (lamp) {
+      Object.assign(material, { stencilWrite: true, stencilRef: 1 });
+      material.stencilZPass = THREE.ReplaceStencilOp;
+      node.renderOrder = 1;
+    }
     const x = ((i % side) / side - 0.5) * 700;
     const z = (Math.floor(i / side) / side - 0.5) * 700;
     place(node, x, z);
-    holder.add(node);
+    (lamp && after !== null ? after : holder).add(node);
     return { node, x, z };
   });
   const movers = nodes.slice(0, Math.round(draws * moving));
   const step = (t) => {
     for (const { node, x, z } of movers) place(node, x + Math.sin(t), z);
   };
-  return { scene, camera, step };
+  return { scene, after, camera, step };
 }
 
 /**

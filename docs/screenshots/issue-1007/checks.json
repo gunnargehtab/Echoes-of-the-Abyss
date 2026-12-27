@@ -140,6 +140,13 @@
         "errors": []
       }
     },
+    "compositeOverAPlateThatHidesALamp": {
+      "nothingBundled": "lands",
+      "bothBundled": "l.setStencilReference is not a function",
+      "plateBundledLampBesideIt": "a hole",
+      "plateBundledLampAfter": "lands",
+      "plateLooseLampAfter": "lands"
+    },
     "valuesHandedOver": {
       "sixteen": {
         "drew": true

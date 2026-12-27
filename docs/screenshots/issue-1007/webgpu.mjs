@@ -453,6 +453,46 @@ async function bundleAmong({ bundled, apart }) {
 }
 
 /**
+ * A lamp that marks the stencil, a nearer plate that hides it, and the halo's
+ * composite, kept off what is marked: does the composite land on the plate, as
+ * it must? `lamp` and `plate` say where each draws: in the bundle, loose in the
+ * `render()` that replays it, or in a second one.
+ */
+async function hiddenLamp({ lamp: lampAt, plate: plateAt }) {
+  const renderer = await made(32);
+  const paint = (color) => new THREE.MeshBasicMaterial({ color, toneMapped: false, fog: false });
+  const lamp = leftHalf(paint(0x40d0ff)).children[0];
+  Object.assign(lamp.material, { stencilWrite: true, stencilRef: 1 });
+  lamp.material.stencilZPass = THREE.ReplaceStencilOp;
+  lamp.renderOrder = 1;
+  const plate = leftHalf(paint(0x204020)).children[0];
+  plate.position.z = 1;
+  const bundle = new THREE.BundleGroup();
+  const first = new THREE.Scene().add(bundle);
+  const second = new THREE.Scene();
+  const home = { bundle, first, second };
+  home[plateAt].add(plate);
+  home[lampAt].add(lamp);
+  const pipeline = lowPipeline(renderer);
+  const camera = flat();
+  try {
+    pipeline.render(first, camera);
+    renderer.autoClear = false;
+    pipeline.render(second, camera);
+  } catch (error) {
+    errors.length = 0;
+    return error.message;
+  }
+  const add = new THREE.NodeMaterial();
+  add.fragmentNode = vec4(1, 0, 0, 1);
+  add.depthTest = false;
+  Object.assign(add, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
+  pipeline.render(quad(add), camera);
+  const px = await readCanvas(renderer);
+  return px[(16 * 32 + 8) * 4] > 200 ? 'lands' : 'a hole';
+}
+
+/**
  * How many values a vertex program may hand a fragment one: WebGPU promises 16,
  * and three asks the device for no more unless told to.
  */
@@ -570,6 +610,13 @@ window.checks = async () => {
       inThePass: await bundleAmong({ bundled: true, apart: false }),
       inARenderOfItsOwn: await bundleAmong({ bundled: true, apart: true }),
     },
+    compositeOverAPlateThatHidesALamp: {
+      nothingBundled: await hiddenLamp({ lamp: 'first', plate: 'first' }),
+      bothBundled: await hiddenLamp({ lamp: 'bundle', plate: 'bundle' }),
+      plateBundledLampBesideIt: await hiddenLamp({ lamp: 'first', plate: 'bundle' }),
+      plateBundledLampAfter: await hiddenLamp({ lamp: 'second', plate: 'bundle' }),
+      plateLooseLampAfter: await hiddenLamp({ lamp: 'second', plate: 'first' }),
+    },
     valuesHandedOver: {
       sixteen: await handedOver(16),
       seventeen: await handedOver(17),
@@ -587,13 +634,21 @@ window.timing = async ({ direct, ...shape }) => {
   const renderer = await made(64);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   document.body.append(renderer.domElement);
-  const { scene, camera, step } = manyDraws(THREE, shape);
+  const { scene, after, camera, step } = manyDraws(THREE, shape);
   const pipeline = direct ? new THREE.DirectRenderPipeline(renderer) : null;
   const { backend } = renderer;
   const px = new Uint8Array(4);
+  const draw = () => {
+    if (pipeline === null) return renderer.render(scene, camera);
+    renderer.autoClear = true;
+    pipeline.render(scene, camera);
+    if (after === null) return;
+    renderer.autoClear = false;
+    pipeline.render(after, camera);
+  };
   return timeFrames({
     step,
-    draw: () => (pipeline ? pipeline.render(scene, camera) : renderer.render(scene, camera)),
+    draw,
     settle: backend.isWebGPUBackend
       ? () => backend.device.queue.onSubmittedWorkDone()
       : async () =>

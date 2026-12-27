@@ -41,8 +41,8 @@ What has grown is the work, and it grows with every step of the look:
 Two things were not read in October:
 
 - **The CPU.** At 270 draws, near Low's dearest frame, a straight port takes about twice the main
-  thread's time. Recorded in render bundles it takes about the same, from a frame drawn in two
-  parts ("What it costs the CPU", below).
+  thread's time. Render bundles take back about half of that, from a frame drawn in two parts
+  ("What it costs the CPU", below).
 - **A limit High already stands at.** WebGPU promises a fragment 16 values from its vertices.
   Most of the Consortium's cladding hands over 16 today, and the Bulwark's 17 ("Traps in the
   patches").
@@ -248,12 +248,13 @@ High's occlusion pass takes `dFdx` after an early return (`highChain.ts`, `AO_FR
 ## Traps in the patches
 
 - **Sixteen values.** WebGPU promises a fragment 16 values from its vertices, with a two-sided
-  material's facing counted as one, and three asks the device for no more. One past that and the
-  pipeline is refused, so the material draws nothing *(run)*. Ported line for line, 81 of the
-  Consortium's 120 cladding materials at High would stand at the limit and the Bulwark's three
-  over it; no other navy passes 14 *(run)*. They fit once they share: a hull's place, the fog's
-  depth and its height all come of `positionView` and `positionWorld`. A device also gives more
-  when asked, by `requiredLimits` *(run)*.
+  material's facing counted as one, and three asks the device for no more. A device of the lesser
+  compatibility level, which r187 also accepts (`renderers/webgpu/WebGPUBackend.js:217`), promises
+  15. One past the limit and the pipeline is refused, so the material draws nothing *(run)*.
+  Ported line for line, 81 of the Consortium's 120 cladding materials at High would stand at the
+  limit and the Bulwark's three over it; no other navy passes 14 *(run)*. They fit once they
+  share: a hull's place, the fog's depth and its height all come of `positionView` and
+  `positionWorld`. A device also gives more when asked, by `requiredLimits` *(run)*.
 - **An offset before the instance matrix.** r187 applies `positionNode` after it
   (`NodeMaterial.js:800`). The sway, the manta's stroke and the jelly's squeeze are
   object-space before it, so that each instance's own yaw turns them. Their node starts from
@@ -292,28 +293,30 @@ Low's dearest frames are limited by the CPU: from 70 calls to 270 the whole fram
 about 5 ms and the GPU's part by 0.1
 ([issue-2319](screenshots/issue-2319/README.md#on-the-gtx-1070)). So the draws were timed in both
 renderers, each with a geometry and a lit material of its own, as an own model's parts have.
-These are milliseconds of the main thread inside one `render()`, the middle of three runs
-*(run)*:
+These are milliseconds of the main thread a frame, the middle of three runs *(run)*:
 
 | Draws | `WebGLRenderer` | `WebGPURenderer`, direct route | The same, bundled | Its default route | Its WebGL 2 fallback |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 70 instanced, half of them moving | 0.45 | 0.67 | — | 0.80 | 0.76 |
-| 270 instanced, half of them moving | 1.39 | 2.71 | 1.49 | 2.82 | 2.31 |
-| 270 plain meshes, all still | 1.22 | 1.70 | 0.34 | 2.00 | 1.77 |
+| 70 models' parts, half of them moving | 0.45 | 0.61 | — | 0.74 | 0.79 |
+| 270 models' parts, half of them moving | 1.26 | 2.57 | 1.93 | 2.69 | 2.77 |
+| 270 plain meshes, all still | 1.13 | 1.46 | 0.30 | 1.75 | 1.74 |
 
 - **Ported straight across, a draw costs the CPU more**: about twice as much for models drawn
-  as ours are.
-- **Render bundles take that back, from a frame drawn in two parts.** `BundleGroup` records its
-  draws once and replays them. Models still move inside one, since three refreshes their buffers
-  and records nothing again *(run)*. But a pass replays its bundles after everything else in it
-  (`renderers/webgpu/WebGPUBackend.js:1422`): a bundled hull covers a mark blended in front of it,
-  and a copy taken in that pass misses it *(run)*. So the bundles need a `render()` of their own,
-  before the rest *(run)*, with every other opaque draw in it, or a rock drawn later over a
-  marked lamp brings back #2321. That split was not timed.
-- **They have limits of their own.** What comes, goes or hides has to ask for a new recording, and
-  nothing in a bundle is culled. The WebGL 2 fallback records none
-  (`renderers/common/BundleGroup.js:14`), so its players keep the last column. `WebGLRenderer` has
-  no equivalent.
+  as ours are, 28 % of whose draws are lamps that mark the canvas's stencil.
+- **Render bundles take back about half of that**, which still leaves such models at 1.5 times
+  WebGL's cost. What stands still comes out far below it. `BundleGroup` records its draws once
+  and replays them, and models may move inside one: three refreshes their buffers and records
+  nothing again *(run)*.
+- **They split the frame in two.** A pass replays its bundles after everything else in it
+  (`renderers/webgpu/WebGPUBackend.js:1422`), so a bundled hull covers a mark blended in front of
+  it, and a copy taken in that pass misses it *(run)*. And a bundle cannot record a draw that
+  marks the stencil: r187 throws (`WebGPUBackend.js:2119`) *(run)*. So the bundles go in a
+  `render()` of their own, first, and the lamps and every mark in a second. A lamp left loose in
+  the first is marked before the bundled plate that hides it, which is #2321 again *(run)*.
+- **They have limits of their own.** A bundle draws in the order its group holds, not by
+  `renderOrder`. What comes, goes or hides has to ask for a new recording, and nothing in one is
+  culled. The WebGL 2 fallback records none (`renderers/common/BundleGroup.js:14`), so its players
+  keep the last column. `WebGLRenderer` has no equivalent.
 - **This is not the frame.** It leaves out the browser's GPU process and the driver, and a
   container has no GPU to say what either renderer costs them. The script runs on the named GPU
   too, but only a ported view can be read against gate 6.
@@ -322,7 +325,7 @@ These are milliseconds of the main thread inside one `render()`, the middle of t
 
 - **Gate 3** holds, by the ending above.
 - **Gate 6, Low.** The quads add 14,000 triangles for the snow, 6,912 for a skirmish's five
-  Tetherjelly fields and six Lampfry shoals, and at most 5,856 for the embers, silt, gunfire,
+  Tetherjelly fields and six Lampfry shoals, and at most 5,880 for the embers, silt, gunfire,
   wakes, hits, sparks and bubbles together; steam is 28 a chimney and haze 96 a field. The dearest
   frame counted is already 420 k against 400 k ([graphics-standards.md](graphics-standards.md)).
   The halo's targets grow by 12 bytes a pixel: 21.4 MiB becomes about 36 at 1440 × 900, past the
@@ -331,7 +334,7 @@ These are milliseconds of the main thread inside one `render()`, the middle of t
   at six. High caps triangles in the crater alone, at 950,000. That read 897,551 with three beams
   ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
   counted no point: those beams' motes and its 41,375 jelly lights would add 298,750. Elsewhere
-  the 8 ms alone binds.
+  the 8 ms binds, and the display's interval, where a port's CPU time would land.
 - **Gate 8** is untouched. The player's view keeps its one camera, a searchlight's lamp keeps the
   one the gate licenses, and every full-screen draw writes clip space.
 - **Every accepted look** is matched and read again, since each was accepted on frames
@@ -348,9 +351,9 @@ and pays the last column above.
 
 **Against it.** 33 shipped patches, 19 shader materials and 17 clouds, ten of them already among
 those, are rewritten with the tests that hold them, and the patches went from 8 to 37 in twelve
-weeks. Ported straight across, the draws cost the CPU more where Low is tightest. And no frame
-time is out of reach on WebGL: High's dearest view of nine shipped maps reads 5.53 ms of its 8,
-and Low's dearest frame fits the display's 16.7 ms with a third to spare
+weeks. Draws shaped like ours cost the CPU more, bundled or not, where Low is tightest. And no
+frame time is out of reach on WebGL: High's dearest view of nine shipped maps reads 5.53 ms of its
+8, and Low's dearest frame fits the display's 16.7 ms with a third to spare
 ([graphics-standards.md](graphics-standards.md), gate 6).
 
 **What would tip it.** An accepted look that needs compute; a draw-call cost that instancing

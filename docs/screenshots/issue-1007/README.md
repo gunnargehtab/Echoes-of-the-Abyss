@@ -64,6 +64,8 @@ read back, not copied to the canvas.
 | A bundled model with a mark blended in front of it and a depth copy after it, in one pass | It covers the mark, and the copy misses it |
 | The same with the bundle in a `render()` of its own, first | The mark shows, and the copy holds the model |
 | `renderer.info` on a frame that replays that bundle | Only the draw outside it |
+| A lamp that marks the stencil, recorded in a bundle | r187 throws, "setStencilReference is not a function" |
+| The halo's composite over a bundled plate that hides a lamp: the lamp loose beside the bundle, and in a second `render()` | A hole in the first, and right in the second |
 | `timestamp-query`, by `resolveTimestampsAsync` | A time came back |
 | Pipelines the first frame still builds after `compileAsync` | One by default, the output pass; every material's by the direct route; none once the compile runs under that route's context |
 
@@ -81,21 +83,24 @@ is three values.
 
 ## What a draw costs the main thread
 
-Milliseconds inside one `render()`: the median of 120 frames after 60 to warm up, and the
+Milliseconds inside a frame's `render()`: the median of 120 frames after 60 to warm up, and the
 middle of three runs, each in a browser of its own, one at a time. Each draw has a geometry and
 a lit material of its own, under two directional lights, a hemisphere and fog, on a 64-pixel
 canvas so that drawing costs next to nothing. The page waits for the GPU between frames, outside
 the clock.
 
+A model's part is an `InstancedMesh` of four. 28 % of them mark the canvas's stencil and draw
+last, as own lamps do: 166 of the 591 draws of one of each own model at Low are lamps.
+
 | Draws | `WebGLRenderer` | `WebGPURenderer`, direct route | The same, bundled | Its default route | Its WebGL 2 fallback |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 70 instanced, half of them moving | 0.45 | 0.67 | — | 0.80 | 0.76 |
-| 270 instanced, half of them moving | 1.39 | 2.71 | 1.49 | 2.82 | 2.31 |
-| 270 plain meshes, all still | 1.22 | 1.70 | 0.34 | 2.00 | 1.77 |
+| 70 models' parts, half of them moving | 0.45 | 0.61 | — | 0.74 | 0.79 |
+| 270 models' parts, half of them moving | 1.26 | 2.57 | 1.93 | 2.69 | 2.77 |
+| 270 plain meshes, all still | 1.13 | 1.46 | 0.30 | 1.75 | 1.74 |
 
-**Bundled** is the direct route's draws in one `BundleGroup`, with nothing else in the frame.
-`WebGLRenderer`'s runs spread the most, 1.26 to 1.64 at 270 instanced draws. Run against run, the
-direct route costs 1.6 to 2.2 times as much there.
+**Bundled** is the direct route with its draws in one `BundleGroup`, and the lamps in a second
+`render()`, since a bundle cannot hold them. Run against run at 270 parts, the direct route costs
+2.0 to 2.3 times what `WebGLRenderer` does, and bundled 1.4 to 1.6.
 
 **What this cannot say.** SwiftShader drew both, so nothing here is GPU time, and what the
 browser's GPU process and a real driver spend is left out, for either renderer. A frame on the
