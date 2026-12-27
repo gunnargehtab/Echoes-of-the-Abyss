@@ -291,8 +291,8 @@ arrives, the collapse is seen: debris down the new wall's south face for at most
 silt cloud at its foot, settled by 14 s. At High the cloud is dust that hangs where the arch
 stood and rolls out over the court, settled by 21 s
 ([§12 there](sorrowgate-arch-study.md#the-dust-of-the-fall)). The collapse starts on the
-received change and never before it. Nothing else moves: no stone sways, no fauna and no traffic are added, and reduced
-motion holds all four.
+received change and never before it. Nothing else moves: no stone sways, no fauna and no
+traffic are added, and reduced motion holds all four.
 
 **Sound.** Hard occlusion behind geometry, strong early reflections; one step sideways
 restores a contact ([audio-direction.md](audio-direction.md) §9). The chamber is under the

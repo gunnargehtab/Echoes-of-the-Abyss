@@ -879,26 +879,27 @@ and stone, and H's bands, are not told apart there.
 built on a software rasteriser's frames ([issue-2429](screenshots/issue-2429/README.md)),
 and for the owner to accept on the named GPU's.*
 
-The arch falling is the prologue's biggest moment, and nobody can see §8's cloud. Its motes
-are a tenth as bright as silt, and rise at most 30 m from the arch's foot, where the court's
-floor is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see, at High, and picked from three
-mock-ups on Look Calls. **Dust that rolls out** from the wall's foot shows the force, and
-leaves the arch's place empty. **Dust that hangs** in the arch's outline shows what fell, and
-stays where it was. **Both** is taken: it hangs for a moment where the arch stood, then rolls
-out over the flight.
+The arch falling is the prologue's biggest moment, and nobody can see §8's cloud. Its motes are
+a tenth as bright as silt, and rise at most 30 m from the arch's foot, where the court's floor
+is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see, at
+High, and picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
+foot shows the force, and leaves the arch's place empty. **Dust that hangs** in the arch's
+outline shows what fell, and stays where it was. **Both** is taken: it hangs for a moment where
+the arch stood, then rolls out over the flight.
 
 - **It is matter, and shows by the light on it**, as a chimney's breath does at High
   ([art-direction.md](art-direction.md#the-vents-at-work)). The Lid's glow falls on it at its
-  depth, and each puff sends a small share on in the silt's colour. §8's cap of a tenth is
-  for motes that no light reaches; here the light on it is the cap.
+  depth, and each puff sends a small share on in the silt's colour. §8's cap of a tenth is for
+  motes drawn at a level of their own, which no light reaches. The dust has no such level: it
+  is as bright as the light on it makes it.
 - **Nothing else lights it.** The arch's lamps went out with the arch, and a growth's glow is
   already drawn in the water it hangs in. No searchlight stands in it either: the flight
   under way is too quiet to throw one, and no tender is let go before 11:20, when the dust is
   down. An escort told to dive throws one for about a second, which crosses the dust and
   does not light it.
 - **Half of it hangs, then comes down.** It fills the arch's outline within a second, since
-  the arch is gone in the frame of the change. The lowest starts down first, the highest
-  2.5 s after the change, and each puff loses four fifths of its height.
+  the arch is gone in the frame of the change. The lowest starts down first and the highest
+  last, 2.5 s after the change at most, and each puff loses four fifths of its height.
 - **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
   slowing, up to 300 m out, low over the floor and over the four escorts.
 - **It hides nothing.** It only adds light, and every mark, ring and lamp is drawn after it.

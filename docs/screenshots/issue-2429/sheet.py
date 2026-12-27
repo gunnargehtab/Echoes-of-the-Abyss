@@ -2,7 +2,7 @@
 
   python3 docs/screenshots/issue-2429/sheet.py <frames dir> <picked mock-up's dir>
 
-The frames dir holds what fall.mjs wrote with TAG=before, built, hud and m; the mock-up's
+The frames dir holds what fall.mjs wrote with TAG=before, built, hud, m and ring; the mock-up's
 holds e-H-v3-4.png, e-H-v3-8.png and e-F-v3-4.png, the frames the owner picked from.
 """
 
@@ -73,11 +73,16 @@ sheet(
 sheet(
     "moments.jpg",
     [
-        (FRAMES / f"m-L-{s}.png", (240, 0, 1680, 810), f"{s} s")
+        (FRAMES / f"m-H-{s}.png", (495, 60, 1425, 583), f"{s} s after the fall")
         for s in ("0.2", "0.6", "1.5", "2.5", "4", "6", "8", "10", "12", "14", "17", "20")
     ],
     4,
     (480, 270),
 )
+# rings.py's cuts, whole pixels: the flight at the opening, with the HUD.
+(OUT / "rings").mkdir(exist_ok=True)
+for second, name in (("4", "4s"), ("8", "8s"), ("10", "10s"), ("20.4", "down")):
+    cut = Image.open(FRAMES / f"ring-H-{second}.png").convert("RGB").crop((800, 370, 1120, 530))
+    cut.save(OUT / "rings" / f"{name}.png", optimize=True)
 for name, frame in (("hud-opening.jpg", "hud-H-8.png"), ("hud-pier.jpg", "hud-F-8.png")):
     Image.open(FRAMES / frame).convert("RGB").save(OUT / name, quality=88)

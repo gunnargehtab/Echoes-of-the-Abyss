@@ -1096,7 +1096,7 @@ at most 30 m from the new wall's south foot, spreads at most 40 m and settles wi
 Both take the silt colour at the haze's cap, 0.10 of it, and keep rules 3 and 4 as the haze
 does. Reduced motion holds the sift still and draws no cloud. At High the cloud is dust that
 the Lid's glow lights ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429),
-in development): silt as before, and no brighter than the light on it, so the cap is not its
+in development): silt still, but as bright as the light on it makes it, so the cap is not its
 rule. It answers the same ground change, and nothing else
 ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#the-dust-of-the-fall)).
 

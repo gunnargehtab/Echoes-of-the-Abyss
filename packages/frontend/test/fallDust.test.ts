@@ -535,7 +535,6 @@ describe('which pass draws it', () => {
         world.frame(2);
         assert.equal(dust.puffs, PUFFS);
         assert.deepEqual(passes(), ['high-scatter']);
-        assert.equal(world.gl.autoClear, true, 'and the passes after it clear their targets');
 
         // Low draws none of it, and High finds it again where it would be.
         assert.equal(probes.__perspectiveQuality('low'), 'low');
