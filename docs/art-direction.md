@@ -2713,7 +2713,7 @@ Built, in the campaign's missions:
   ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
   reads the same rectangle, so past the border a pixel's water eases from the ground's
   depth to the ray's, and no edge of the ring is left on the far water.
-- **Sorrowgate's court is lit by its arch's lamps.** *In development
+- **Sorrowgate's court is lit by its arch's lamps.** *Accepted 27 December 2026
   ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue drew
   Low until then, for its masonry and its arch were drawn for Low alone. The masonry lies on
   the lit ground now, with silt relief round the paving and none on it, and the arch stands in
