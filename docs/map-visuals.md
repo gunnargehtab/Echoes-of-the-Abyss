@@ -148,8 +148,11 @@ are ruled boxes with flat sides. On 27 December 2026 the owner asked in session 
 study's edges there
 ([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So at the High
 graphics quality this map draws its ground, its ink and its fills by the study's clause,
-with the study's numbers and its coral benches. **The look is in development**: its numbers
-stay TUNABLE, and the owner's acceptance on the named GPU's frames is what makes them SPEC.
+with the study's numbers. Its coral keeps its square blocks and takes none of the study's
+benches, by the owner's call of 23 December on every reef
+([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). **The look is in
+development**: its numbers stay TUNABLE, and the owner's acceptance on the named GPU's frames
+is what makes them SPEC.
 
 - **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
   hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.

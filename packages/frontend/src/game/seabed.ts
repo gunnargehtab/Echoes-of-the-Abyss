@@ -70,7 +70,7 @@ export interface BakeOptions {
    * rock top the heightfield stands its mesas on; undefined on every shipped
    * map, which bakes the authored step as it always has.
    */
-  eroded?: { rockTopM: number };
+  eroded?: { rockTopM: number; benched?: boolean };
   /**
    * The High graphics quality's lit ground (litGround.ts): what a light needs
    * of each pixel, written beside the skin the bake shades, the whole map's
@@ -466,7 +466,7 @@ export const ERODED_EDGES = {
   /** The face's profile exponent: a gentle foot rising to a steep lip. */
   LIP: 2,
   /**
-   * Coral's benches in the study, in place of its 90 m blocks (`BLOCK_M`):
+   * Coral's benches in the study alone, in place of its 90 m blocks (`BLOCK_M`):
    * the relief cut into steps of this many metres of depth, each riser
    * taking `BENCH_RISER` of its step. The steps follow the relief's own
    * contours, wandered by up to `BENCH_WANDER` of a step over
@@ -712,7 +712,8 @@ export function erodedGroundAtM(
  * with the ground. Bounded by one step of the field it cuts, and centred on
  * it, since texture averages to its fill (docs/art-direction.md, "Reading
  * the Sea Floor"): a tread sits half the tread's share of a step above the
- * floor of its step. Every ground drawn plain keeps `detailM`'s blocks.
+ * floor of its step. Every shipped map keeps `detailM`'s blocks, the ones in
+ * `ERODED_MAPS` too: the owner's call on 23 December 2026 (#2227).
  */
 export function benchedDetailM(xM: number, yM: number, seed: number, relief: BiomeRelief): number {
   const raw = detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, 0);
@@ -1167,9 +1168,10 @@ export function shadeSeabed(
       ground[(py - ey0) * ew + (px - ex0)] = floor;
       if (detail) {
         let open: number;
-        if (drawn !== null) open = benchedDetailM(xM, yM, seed, drawn.relief);
-        else {
-          const relief = reliefAtCell(terrain, cx, cy);
+        if (drawn !== null && eroded?.benched !== false) {
+          open = benchedDetailM(xM, yM, seed, drawn.relief);
+        } else {
+          const relief = drawn?.relief ?? reliefAtCell(terrain, cx, cy);
           open = detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
         }
         height[(py - ey0) * ew + (px - ex0)] =

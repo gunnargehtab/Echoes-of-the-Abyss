@@ -1680,6 +1680,11 @@ export class PerspectiveView {
     return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
   }
 
+  /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
+  private get benchedCoral(): boolean {
+    return this.look === 'free-water';
+  }
+
   /**
    * Whether hulls, structures, shots and live tracks hang on plumb lines
    * (docs/art-direction.md, "Depth is drawn, not implied"): on every look but
@@ -1696,7 +1701,9 @@ export class PerspectiveView {
   /** The bake's options under this view's look: the eroded edges, or none. */
   private bakeOptions(): BakeOptions {
     return {
-      ...(this.erodedGround ? { eroded: { rockTopM: this.groundRockTopM } } : {}),
+      ...(this.erodedGround
+        ? { eroded: { rockTopM: this.groundRockTopM, benched: this.benchedCoral } }
+        : {}),
       // Under High the bake writes the lit ground's pixels beside the skin.
       ...(this.litSurface !== null ? { lit: this.litSurface.bake } : {}),
     };
@@ -3854,7 +3861,13 @@ export class PerspectiveView {
     // and cliff shadows are rung 2, its biome fills, relief and mottle rung
     // 3, and the survey ink its shader draws rung 4. The veil below is a
     // drain on this ground, not a mark on it.
-    const grid = buildHeightGrid(terrain, this.groundSeed, this.groundRockTopM, this.erodedGround);
+    const grid = buildHeightGrid(
+      terrain,
+      this.groundSeed,
+      this.groundRockTopM,
+      this.erodedGround,
+      this.benchedCoral
+    );
     const positions = new Float32Array(grid.vertsX * grid.vertsZ * 3);
     const uvs = new Float32Array(grid.vertsX * grid.vertsZ * 2);
     for (let iz = 0; iz < grid.vertsZ; iz++) {
@@ -4250,7 +4263,8 @@ export class PerspectiveView {
       this.groundSeed,
       this.groundRockTopM,
       touched,
-      this.erodedGround
+      this.erodedGround,
+      this.benchedCoral
     );
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     for (let i = span.first; i <= span.last; i++) positions.setY(i, grid.y[i]!);
@@ -5635,7 +5649,15 @@ export class PerspectiveView {
       }
       return this.atlasGroundAt(xM, yM);
     }
-    return seabedDepthAtM(terrain, this.groundSeed, this.groundRockTopM, xM, yM, this.erodedGround);
+    return seabedDepthAtM(
+      terrain,
+      this.groundSeed,
+      this.groundRockTopM,
+      xM,
+      yM,
+      this.erodedGround,
+      this.benchedCoral
+    );
   }
 
   /**

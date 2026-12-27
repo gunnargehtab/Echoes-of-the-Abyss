@@ -2040,7 +2040,8 @@ describe('renderer smoke test: the water', () => {
         world.frame(1);
         assert.equal(probes().__perspectiveProbe().ground.eroded, eroded, when);
         for (const [x, z] of points) {
-          const want = seabedDepthAtM(terrain, seed, rockTop, x!, z!, eroded);
+          // Coral keeps its blocks (#2227): the study's benches are not the map's.
+          const want = seabedDepthAtM(terrain, seed, rockTop, x!, z!, eroded, false);
           assert.equal(probes().__perspectiveSeabedM(x!, z!), want, when);
         }
         // The mesh is the same ground: its vertices a cell are the eroded grid's or the plain one's.

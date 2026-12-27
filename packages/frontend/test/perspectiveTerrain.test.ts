@@ -933,11 +933,19 @@ describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)',
     assert.ok(ERODED_MAPS.has(KELP_LABYRINTH.id));
   });
 
-  it('keeps every cell centre at the floor its author wrote', () => {
+  it('moves no cell centre, and keeps coral its square blocks (#2227)', () => {
+    const seed = seabedSeed(terrain);
+    let benches = 0;
     for (let i = 0; i < cols * rows; i++) {
-      const at = floorM(((i % cols) + 0.5) * cellM, (Math.floor(i / cols) + 0.5) * cellM);
-      assert.ok(Math.abs(at - terrain.floor[i]!) < 1e-6, `cell ${i} reads ${at}`);
+      const [x, y] = [((i % cols) + 0.5) * cellM, (Math.floor(i / cols) + 0.5) * cellM];
+      assert.ok(Math.abs(floorM(x, y) - terrain.floor[i]!) < 1e-6, `cell ${i}'s floor`);
+      const plain = seabedDepthAtM(terrain, seed, rockTop, x, y);
+      const worn = seabedDepthAtM(terrain, seed, rockTop, x, y, true, false);
+      assert.ok(Math.abs(worn - plain) < 1e-6, `cell ${i} stands at ${worn}, not ${plain}`);
+      const benched = seabedDepthAtM(terrain, seed, rockTop, x, y, true);
+      if (Math.abs(benched - plain) > 1) benches++;
     }
+    assert.ok(benches > 100, `the premise: the study's benches move ${benches} coral centres`);
   });
 
   it('leaves no long wall ruled: both faces of each arm of the outer wall bow', () => {

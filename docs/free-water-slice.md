@@ -1121,7 +1121,7 @@ its ink with them:
   finer mesh adds 25,984 triangles to a study frame, inside §7's 720,000.
 - **Terraces.** Coral's blocks become benches cut in the relief's own depth, so their edges
   wander with the ground rather than marching on the 90 m grid. Every shipped map keeps
-  the blocks, but for the Kelp Labyrinth at High.
+  the blocks.
 - **Ink and fills.** The coastlines run where the rounded ground changes kind, and the fills
   ease across its edges
   ([map-visuals.md](map-visuals.md) §4, the study's clause). The cells stay the truth the
