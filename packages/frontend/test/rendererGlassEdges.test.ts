@@ -1395,7 +1395,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
     return { x: right - laid * scale, y: foot - 120, width: laid * scale, height: 120 };
   };
 
-  it('never stands under a panel, the hint or the screen edge, at any width', async () => {
+  it('never stands under a panel, the hint or the screen edge, at any width, nor the hint under the log', async () => {
     const said = (property: string): Array<[string | null, string]> =>
       parseCss(APP_CSS)
         .filter((rule) => rule.selector === '.mission-log')
@@ -1427,6 +1427,8 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
     const world = await match(1920, Faction.Directorate, 300);
     const chart = chartOf(world);
     const seen = { stood: 0, went: 0, stoodBare: 0, stoodUnder: 0 };
+    // How often the hint's capsule reaches the log's columns, by the sheet's two widths.
+    const below = { wide: 0, narrow: 0 };
     try {
       for (const scale of [1, 1.3]) {
         world.chart.setUiScale(scale);
@@ -1448,6 +1450,12 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
               // A prompt a narrow window wraps stands on the words' rows (§2, #2219).
               const wraps = chart.selectionLabel.text.includes('\n');
               const clearOfHint = capsule === null ? !wraps : end + 8 <= capsule.x;
+              if (log && capsule !== null && (capsule.x + capsule.w) * scale > panel.x) {
+                below[width <= 900 ? 'narrow' : 'wide'] += 1;
+                // Only its row keeps it clear there: over the console, under the log's foot (#2223).
+                const foot = panel.y + panel.height;
+                assert.ok(capsule.y * scale >= foot, `${at}: the hint's capsule is under the log`);
+              }
               const clearOfMenu = end + 8 <= menuBox(width / scale, 1000 / scale).x;
               // Given up for one of those and for nothing else: the log's foot
               // stands over the words in every window (#2222).
@@ -1459,6 +1467,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
       }
       assert.ok(seen.stood > 40 && seen.went > 10, `the premise: ${JSON.stringify(seen)}`);
       assert.equal(seen.stoodUnder, seen.stoodBare, 'as often with the log up as without it');
+      assert.ok(below.wide > 0 && below.narrow > 0, `the premise: ${JSON.stringify(below)}`);
     } finally {
       world.teardown();
     }

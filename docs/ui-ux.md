@@ -104,8 +104,9 @@ asked for the next click. The rest of the time the hint stands bare on its row b
 scope, since it stands all match and a capsule there would stand over the water all match.
 The capsule is as wide as its line, centred, and keeps 156 units from each edge of the
 screen, clear of MENU, or 8 from the readout's capsule where that reaches further, since a
-preview at 20 px runs it to about 380 to 420 by navy. The line drops its last clause until it
-fits, as the bare
+preview at 20 px runs it to about 380 to 420 by navy. The mission log's foot stands over the
+capsule's row, so the two never meet, however wide the line (#2223). The line drops its last
+clause until it fits, as the bare
 line does, so a prompt leads with what the next click does, and the attack-move's ends
 with the count of hulls it moves; a line that still does not fit, a long refusal having
 no clause to drop, stands bare rather than on the capsule's band. Bare, a refusal, or a
