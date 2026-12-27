@@ -30,10 +30,18 @@ Low on the left and High on the right, from one camera each, at 1,920 × 1,080 w
 With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg). The [clip](clip.mp4) is the camera coming down from the first
 to the second, 70 frames posed one by one, so the clock runs fast in it.
 
+## Sand on the paving, or none
+
+![The opening twice at High: with the sand's long ridges over the court, and with the paving alone](court-ridges-or-paved.jpg)
+
+Every ground at High takes the silt's relief. Over the paving its troughs read as the shadows of nothing, on the left. So
+the court takes none, on the right, and the ground round it keeps its silt and the vents' floor its cracks.
+
 ## How they were taken
 
-[capture.mjs](capture.mjs) holds the cameras and says how to run it. Every frame is `e90f2a3c6`, but for the control's
-`before-*`, which are `05e0ff306`, the version before this change.
+[capture.mjs](capture.mjs) holds the cameras and says how to run it. High is `3a6b1b90d`, but for the left half of
+the pair above, which is `e90f2a3c6`. Low is `e90f2a3c6`, and the control's `before-*` are `05e0ff306`, the version before
+this change.
 
 ## Low does not move
 
