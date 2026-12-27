@@ -862,7 +862,8 @@ function planSide(ax, az, bx, bz, px, pz) {
  * one copy at x 0 and the other 1.5e-14 m off it at r 60; one pole of a
  * sphere and both of a capsule, each a ring 1e-16 m across. The two
  * triangles there do not work the same floats, a ray between the copies
- * counts neither, and a vertex on it can read wrong. The library's 15,166
+ * can count neither, or several at a capsule's lower pole, and a vertex on
+ * it can read wrong. The library's 15,166
  * pairs are the same with the ray moved 2e-6 m to one side, so no pair
  * turns on such a vertex today.
  */
