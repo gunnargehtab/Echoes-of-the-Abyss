@@ -11,10 +11,15 @@ The frames are a software rasteriser's. None is offered for acceptance: that is 
 ## The target
 
 The mock-up the owner picked, in the middle column of the first two sheets: dust that hangs for a moment where the arch
-stood, then rolls out over the flight. The build is the same 384 puffs on the same paths. The mock-up drew them as flat
-cards; the build draws soft balls that end where the ground, the wall or a hull does. In the build the hanging half also
-stands at once, where the mock-up's filled in over 2.5 s: the arch is gone in the frame of the change, and its place stood
-empty.
+stood, then rolls out over the flight. The build is the same 384 puffs on the same paths, but for three things:
+
+- **It starts at once.** In the mock-up the hanging half filled the arch's outline from the foot over 2.5 s. In the build the
+  outline stands within a second, since the arch is gone in the frame of the change. That is a change to what was picked, so
+  it is [a call of its own](#how-it-starts).
+- **It has no cards.** The mock-up drew flat cards of light. The build draws soft balls that end where the ground, the wall or
+  a hull does.
+- **No searchlight lights it.** The mock-up's dust took the player's beams. In the mission none stands there while the dust
+  does, but for the second an escort dives.
 
 ## The frames
 
@@ -30,6 +35,21 @@ With the HUD, 8 s after the fall: [the opening](hud-opening.jpg) and [the pier](
 
 The [clip](clip.mp4) is the first 16 s of it, until nothing of the dust is left to see, with the camera coming down from the
 opening to the flight. The dust's clock is held for each of its frames, so the clip runs at the fall's own speed.
+
+## How it starts
+
+![The opening at 0.6, 1.5 and 2.5 s after the fall, three ways: at once, the arch's outline stands in dust from 0.6 s; in 1.5 s, it has half filled from the foot; in 2.5 s, as in the mock-up, its place is empty at 0.6 s](start.jpg)
+
+The arch is gone in the frame of the change. How its dust starts is with the owner, on Look Calls, with the first five
+seconds [side by side](start.mp4):
+
+- **At once (recommended, built).** The outline stands within a second: the pick was dust that hangs where the arch stood,
+  and this one does from the first moment.
+- **In 1.5 s.** It fills from the foot, so the place is bare at its crown for a moment.
+- **In 2.5 s, as in the mock-up.** This is what the owner watched. The place stands bare for the first second, but for
+  falling blocks.
+
+From 3.5 s on the three are the same. [start.py](start.py) names the two numbers that part them.
 
 ## The flight reads through it
 
