@@ -35,6 +35,7 @@
  * planned inside the 60 Hz step and must not be the thing that allocates there.
  */
 
+import { DEPTH, FOLLOW_FLOOR } from '@echoes/shared';
 import type { Terrain } from './terrain.ts';
 
 /** Ten a side, fourteen a diagonal: √2 to two figures, and an integer. */
@@ -55,9 +56,10 @@ const PULL_LOOKAHEAD = 16;
  * because a waypoint list is not a fixed-width field. Sim state in the
  * determinism sense — it is derived from position, order and ground, all of
  * which the state hash covers — so it is not hashed itself. `holdDepthM`,
- * `owesHold`, `riseM`, `nearestM`, `heldTicks` and `roundSide` are the
- * exception: they remember the trip so far. Two runs that differ in one part
- * in the hull's depth or its course, and both of those are hashed.
+ * `owesHold`, `throughDepths`, `nearestM`, `heldTicks`, `roundSide`, `detour` and
+ * what tells a hull held by a building or a crowd are the exception: they remember the trip so
+ * far. Two runs that differ in one part in the hull's depth or its course, and both
+ * of those are hashed.
  */
 export interface PathPlan {
   /** The order the route was planned for; an order elsewhere invalidates it. */
@@ -99,19 +101,10 @@ export interface PathPlan {
    */
   owesHold: boolean;
   /**
-   * The depth a floor-follower keeps to while the ground asks for a deeper one
-   * (docs/systems-depth.md §2, #2391). At the end of a route that does not reach
-   * its order, the one it is climbing to; on a way such a climb has opened, its
-   * clearance over the shallowest ground still ahead. NaN until it climbs so, and
-   * always where routes climb for themselves.
+   * Whether a floor-follower's route for this order climbs and dives, on a map whose
+   * other routes do not (`wayThroughDepths` in systems/movement.ts, #2409).
    */
-  riseM: number;
-  /**
-   * The next ground up from a follower's sealed route (`Terrain.nextGroundUp`):
-   * level with it the route is searched again, whatever the cadence. NaN for any
-   * other hull.
-   */
-  levelM: number;
+  throughDepths: boolean;
   /** Pair index of the waypoint being steered at. */
   index: number;
   /**
@@ -121,10 +114,6 @@ export interface PathPlan {
    * waits for.
    */
   exhausted: boolean;
-  /** How far short of the order that search ended (`Pathfinder.shortBy`). */
-  shortBy: number;
-  /** The ground the end of that search was chosen to climb for (`Pathfinder.climbForM`). */
-  climbForM: number;
   /** The depth the hull was rising to at that search, as `Pathfinder.findPath` takes it. */
   risesToM: number;
   /**
@@ -136,9 +125,40 @@ export interface PathPlan {
   heldTicks: number;
   /**
    * The side a craft is going round its own carrier on, 1 or -1 as `roundOwnCarrier`
-   * has it, or 0 while the carrier is not in its way. Kept to on the way to a turn.
+   * has it, or 0 while the carrier is not in its way. Kept to on the way to a turn, for as
+   * long as the carrier stands where it was when the craft took it.
    */
   roundSide: number;
+  roundX: number;
+  roundY: number;
+  /**
+   * What a building, or a craft's carrier, does to the hull (`steerPoint`'s `heldByWork`):
+   * the tick one last put it out, whether two did into the notch between them
+   * (`separation.ts`), how many searches in a row found no way round from the one
+   * spot it is held at, that spot and since when, and where it was when a second of that was
+   * last begun.
+   */
+  putOutTick: number;
+  wedged: boolean;
+  /** Whether it is held so, and waits for its search (`Detour.grants`). */
+  held: boolean;
+  noWay: number;
+  spotX: number;
+  spotY: number;
+  spotTick: number;
+  standsX: number;
+  standsY: number;
+  standsTick: number;
+  /**
+   * The tick a hull bound for the same place, or lying on it, last pressed on this one
+   * (`separation.ts`), the nearest it has been to its order, and since which tick no
+   * nearer (`crowdedOut`).
+   */
+  crowdTick: number;
+  nearestOrderM: number;
+  nearestOrderTick: number;
+  /** Turns of the way round such a building, x/y interleaved, steered at before the route's. */
+  detour: number[];
 }
 
 /** What a metre of depth costs a volumetric route, against a cell of travel. */
@@ -147,6 +167,18 @@ export interface RouteCost {
   speedMps: number;
   descentMps: number;
   ascentMps: number;
+}
+
+/**
+ * What a step at `depthM` costs a hull that follows the floor, against one at the deepest
+ * an order goes: twice as much for every `FOLLOW_FLOOR.SHALLOW_DOUBLES_M` it is shallower.
+ *
+ * Such a hull was sent along the ground, so it climbs as late and as little as its way
+ * lets it, and goes round a wall it can go round. The shortest way ran along a wall's top
+ * from the first place it could climb, in the hearing of everything above the layer.
+ */
+function shallowCost(depthM: number): number {
+  return 2 ** (Math.max(0, DEPTH.MAX_M - depthM) / FOLLOW_FLOOR.SHALLOW_DOUBLES_M);
 }
 
 export class Pathfinder {
@@ -166,17 +198,6 @@ export class Pathfinder {
   private run = 0;
   /** Reconstruction scratch, so a route never allocates on the way out. */
   private readonly trail: number[] = [];
-  /**
-   * How far short of its goal the last `findPath` ended, by the search's own
-   * measure, the one it picks the nearest reachable cell with. 0 where it got there.
-   */
-  shortBy = 0;
-  /**
-   * The ground a hull climbs for where the last `findPath` ended short, as `Terrain.climbFor`
-   * reads it from there. Infinity where it climbs for none.
-   */
-  climbForM = Infinity;
-
   constructor(cols: number, rows: number) {
     this.cols = cols;
     this.rows = rows;
@@ -198,8 +219,8 @@ export class Pathfinder {
    * two points share a cell, or when nothing beyond the start cell is
    * reachable — both mean "steer straight", and the caller does.
    *
-   * `risesToM` is the depth the hull is rising to, or 0 for one that rises as far as
-   * the ground asks; without it the hull is taken to keep its depth. Beside a wall
+   * `risesToM` is the depth the hull is rising to; without it the hull is taken to keep
+   * its depth. Beside a wall
    * with a tunnel through it the nearest water to an order on top is in the tunnel,
    * and a climb begun there ended at the roof for good.
    *
@@ -222,8 +243,6 @@ export class Pathfinder {
     const cols = this.cols;
     const start = terrain.cellIndexAt(fromX, fromY);
     const goal = terrain.cellIndexAt(toX, toY);
-    this.shortBy = 0;
-    this.climbForM = Infinity;
     if (start === goal) return true;
 
     const goalCx = goal % cols;
@@ -296,21 +315,18 @@ export class Pathfinder {
     }
 
     if (!found) {
-      const climbAt = (n: number): number => {
+      const suits = (n: number): boolean => {
         const cx = n % cols;
         const x = n === start ? fromX : terrain.cellCentreX(cx);
         const y = n === start ? fromY : terrain.cellCentreY((n - cx) / cols);
-        return terrain.climbFor(x, y, toX, toY, depthM, risesToM);
+        return terrain.climbGetsOn(x, y, toX, toY, depthM, risesToM);
       };
-      const suits = (n: number): boolean => !Number.isNaN(climbAt(n));
       if (!suits(best)) {
         const lessRoofed = (n: number): boolean => terrain.ceilingOfCell(n) < depthM;
         const anyUp = held ? this.nearestClosed(lessRoofed) : undefined;
         best = this.nearestClosed(suits) ?? anyUp ?? best;
       }
-      if (suits(best)) this.climbForM = climbAt(best);
     }
-    this.shortBy = found ? 0 : h[best]!;
     const end = found ? goal : best;
     if (end === start) return false;
 
@@ -393,7 +409,9 @@ export class Pathfinder {
    * lose to a long way round, and a fast dive through a cut can win.
    *
    * `deepestM` is the bottom of every overlap: the caller's Pressure Rating
-   * bound, so a route never spends crush on the player's behalf.
+   * bound, so a route never spends crush on the player's behalf. `follows` is a hull
+   * that follows the floor: it takes each step at its clearance over the ground, where the
+   * roof leaves room for that, and shallow water costs it more (`shallowCost`).
    *
    * A cell keeps the depth it was first closed at, so the search is over
    * cells, not cells and depths: one water interval per cell makes the depth
@@ -414,7 +432,8 @@ export class Pathfinder {
     deepestM: number,
     cost: RouteCost,
     out: number[],
-    outDepths: number[]
+    outDepths: number[],
+    follows = false
   ): boolean {
     out.length = 0;
     outDepths.length = 0;
@@ -501,10 +520,12 @@ export class Pathfinder {
             hi = Math.min(hi, terrain.floorOfCell(sideA), terrain.floorOfCell(sideB));
           }
           if (lo > hi) continue;
+          if (follows) hi = Math.max(lo, hi - FOLLOW_FLOOR.CLEARANCE_M);
           const dm = dn < lo ? lo : dn > hi ? hi : dn;
           const vertical =
             dm === dn ? 0 : Math.ceil(dm > dn ? (dm - dn) * perDiveM : (dn - dm) * perClimbM);
-          const ng = gn + (diagonal ? DIAGONAL : STRAIGHT) + vertical;
+          const time = (diagonal ? DIAGONAL : STRAIGHT) + vertical;
+          const ng = gn + (follows ? Math.ceil(time * shallowCost(dm)) : time);
           const hm = this.octile(nx, ny, goalCx, goalCy);
           const nf = ng + hm + toGoal(dm);
           // One depth per cell, so two ways in are ranked by everything they

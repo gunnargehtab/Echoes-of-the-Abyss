@@ -79,6 +79,7 @@ import { Rng } from './rng.ts';
 import { newStepWork, type StepWork } from './stepWork.ts';
 import { SpatialHash } from './spatialHash.ts';
 import type { QueuedOrder } from './systems/orderQueue.ts';
+import { Detour } from './detour.ts';
 import { Pathfinder, type PathPlan } from './pathfinding.ts';
 import { Terrain } from './terrain.ts';
 
@@ -462,6 +463,8 @@ export interface SimWorld extends IWorld {
   paths: Map<number, PathPlan>;
   /** One search's worth of scratch, sized to the terrain grid once. */
   pathfinder: Pathfinder;
+  /** The way round buildings for a hull one holds (sim/detour.ts). Scratch, like the pathfinder. */
+  detour: Detour;
   /**
    * Things that happened to a player's own force this tick, drained into the
    * Echo snapshot and cleared.
@@ -654,6 +657,7 @@ export function createSimWorld(
   world.orderQueues = new Map();
   world.paths = new Map();
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
+  world.detour = new Detour();
   world.selfEvents = [];
   world.marks = new EchoMarkLayer();
   world.hazards = [];

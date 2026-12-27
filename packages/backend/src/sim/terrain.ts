@@ -540,49 +540,29 @@ export class Terrain {
     return by < 0 || (by === 0 && floor[a]! >= floor[b]!) ? a : b;
   }
 
-  /** The shallowest floor a hull at `depthM` crosses on the way straight from (x0, y0) to (x1, y1). */
-  shallowestAlong(x0: number, y0: number, x1: number, y1: number, depthM: number): number {
-    const count = this.cross(x0, y0, x1, y1, depthM);
-    let floorM = Infinity;
-    for (let i = 0; i < count; i++) floorM = Math.min(floorM, this.floor[this.crossed[i]!]!);
-    return floorM;
-  }
-
   /**
-   * What a hull at `depthM` climbs for from (x0, y0), steering straight from there at
-   * (x1, y1): the floor of the first ground that stops it (#2394). `risesToM` is the depth
-   * it is rising to, 0 for a follower of the floor, which rises as far as the ground asks.
+   * Whether a hull at `depthM`, rising to the shallower `risesToM`, can get on with its climb
+   * at (x0, y0) for its way straight from there to (x1, y1) (#2394).
    *
-   * NaN where the climb gets it no further, and another place may: under a roof no higher
-   * than the hull, or before ground behind a deeper roof. For a follower also before rock,
-   * or before a roof to dive under with the water there too shallow to dive.
-   *
-   * Infinity where it has nothing to climb for and no place would serve it better: a hull
-   * that keeps its depth, one before a roof it can dive under, and one rising to an ordered
-   * depth before rock, any roof or ground shallower than that depth.
+   * Not under a roof no higher than the hull, nor before ground it would clear at that depth
+   * behind a deeper roof. Anywhere else no other place serves it better, before rock, any
+   * roof ahead or ground shallower than that depth too. Nor for a hull that keeps its depth.
    */
-  climbFor(
+  climbGetsOn(
     x0: number,
     y0: number,
     x1: number,
     y1: number,
     depthM: number,
     risesToM: number
-  ): number {
-    if (risesToM >= depthM) return Infinity;
+  ): boolean {
+    if (risesToM >= depthM) return true;
     const count = this.cross(x0, y0, x1, y1, depthM);
     const last = this.crossed[count - 1]!;
     const roofM = this.roofBefore(count);
-    if (roofM >= depthM) return NaN;
-    const stop = this.stops(last, depthM);
-    if (stop === GROUND) {
-      const floorM = this.floor[last]!;
-      if (risesToM > floorM) return Infinity;
-      return roofM <= floorM ? floorM : NaN;
-    }
-    if (stop === WATER || risesToM > 0) return Infinity;
-    if (stop === ROCK) return NaN;
-    return this.floor[this.crossed[count - 2]!]! >= this.ceiling[last]! ? Infinity : NaN;
+    if (roofM >= depthM) return false;
+    const floorM = this.floor[last]!;
+    return this.stops(last, depthM) !== GROUND || risesToM > floorM || roofM <= floorM;
   }
 
   /** The deepest roof over the first `count` cells `cross` found, but for the last. */
@@ -590,19 +570,6 @@ export class Terrain {
     let roofM = 0;
     for (let i = 0; i < count - 1; i++) roofM = Math.max(roofM, this.ceiling[this.crossed[i]!]!);
     return roofM;
-  }
-
-  /**
-   * The next ground up from `depthM`: the deepest floor on the map shallower than
-   * it, NaN where there is none. A hull rising past it can cross ground it could
-   * not, so this is where a route sealed below may open.
-   */
-  nextGroundUp(depthM: number): number {
-    let levelM = NaN;
-    for (const floorM of this.floor) {
-      if (floorM < depthM && !(floorM <= levelM)) levelM = floorM;
-    }
-    return levelM;
   }
 
   /**

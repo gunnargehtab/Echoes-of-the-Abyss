@@ -302,18 +302,8 @@ function followTheFloor(world: SimWorld, eid: number): void {
         hold = Math.min(hold, Math.max(aheadCeiling, aheadFloor - FOLLOW_FLOOR.CLEARANCE_M));
       }
     }
-    if (plan !== undefined && !world.volumetricRoutes) {
-      // At the end of a route that does not reach the order it climbs for the ground that
-      // end was chosen for (`Terrain.climbFor`): its own way on from there can miss that by
-      // a few metres, and it sailed off along a cliff (#2394). The climb stands once begun;
-      // on a way a climb has opened, the depth that way needs does (`keepTheWay` in
-      // `movement.ts`).
-      const atEnd = plan.exhausted && plan.index >= plan.waypoints.length >> 1;
-      if (atEnd) hold = Math.min(hold, plan.climbForM - FOLLOW_FLOOR.CLEARANCE_M);
-      const climbs = hold < terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
-      if (atEnd && climbs && !(plan.riseM <= hold)) plan.riseM = hold;
-      if (plan.riseM < hold) hold = plan.riseM;
-    }
+    // A route that climbs and dives says the depth each leg of it needs (#2409).
+    if (plan !== undefined && !Number.isNaN(plan.routeDepthM)) hold = plan.routeDepthM;
   }
 
   // Never deeper than a depth order may go (#1179): the mode follows ground
