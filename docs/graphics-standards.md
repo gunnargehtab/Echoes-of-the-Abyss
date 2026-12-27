@@ -496,8 +496,8 @@ browser's compositor and a weaker card.
   mission but the prologue's. The owner took those as built on 26 December 2026, the Rim and
   the Western Margin among them, which have few lights of their own and stand darkest. The
   prologue draws it too since
-  [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), in development
-  until the owner accepts its frames
+  [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), and the owner
+  accepted it as built on 27 December 2026
   ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)). High
   is a session's: it comes on with the mission's ground and goes with it. The campaign board
   and the flights to and from a mission are a chart of the whole Rift, drawn as Low draws

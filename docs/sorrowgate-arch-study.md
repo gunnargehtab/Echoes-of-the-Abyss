@@ -830,10 +830,12 @@ look and took no further round, so the grant ends at round 9 with two rounds uns
 
 ## 12. At the High graphics quality
 
-*In development ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)):
-built on a software rasteriser's frames ([issue-2378](screenshots/issue-2378/README.md)),
-and for the owner to accept on the named GPU's.* Everything above is Low's, and Low does not
-move.
+*Accepted as built by the owner on 27 December 2026
+([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)), on
+[the GTX 1070's frames](screenshots/issue-2378/gpu/README.md), all but the fall, whose dust
+is [#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)'s. It was built on
+[a software rasteriser's](screenshots/issue-2378/README.md).* Everything above is Low's, and
+Low does not move.
 
 The prologue is the first match a new player sees, and High is the default. So it is lit by
 the rules that light every other mission
@@ -872,6 +874,11 @@ brighter than the escorts' laminate, 32.7 against 34.2. At L the crown face stan
 the Descent wall with no grade drawn. Its darkness budget is Low's: at High the flora and
 the lamps glow in the water. The per-material mask reads the canvas pass alone, so C's rib
 and stone, and H's bands, are not told apart there.
+
+The numbers above are the software rasteriser's. On the GTX 1070 two of them cross their
+line by about a point: "H, capitals" holds in the east, 26.7 over 25.9, and the arch's
+brightest window passes the laminate, 33.6 over 33.2
+([the run](screenshots/issue-2378/gpu/README.md#the-arch-studys-readings)).
 
 ## Related
 
