@@ -45,7 +45,8 @@
  * shows.
  *
  * On 27 December 2026 the owner accepted the light of the reef at a kelp wall's
- * foot (#2368), a block that the reef's own paragraph prints.
+ * foot (#2368), a block that the reef's own paragraph prints. `WORLD_LIGHT.LANDMARK_LAMP`,
+ * a cell of step 1's table, stays TUNABLE until the prologue's look is accepted (#2378).
  */
 
 import assert from 'node:assert/strict';

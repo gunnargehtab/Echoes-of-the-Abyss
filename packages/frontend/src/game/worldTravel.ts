@@ -100,23 +100,21 @@ export function inView(frame: CameraFrame, from: PlanPoint, view: PlanPoint): Ca
  * What the world fetches for a region before its room is joined (§7.6 step
  * 2, "the region's public ground and assets"): the overview's skin, and the
  * models of every prop the region's baseline ground stands, its public
- * landmark's among them, in the mission's look. Public, all of it — the map's
+ * landmark's among them, in the mission's look and, with `high`, in the copies
+ * a session at the High quality stands. Public, all of it — the map's
  * ground is the atlas's — and settled either way: a piece that fails is done,
  * so a launch is never held on it.
  */
-export function prepareRegion(region: WorldRegion, look: WorldLook): Promise<void> {
+export function prepareRegion(region: WorldRegion, look: WorldLook, high: boolean): Promise<void> {
   const landmarks = landmarksFor(region.mapId, look);
   const placed = mapProps(region.mapId, look, landmarks);
-  const props: { slug: string; footprintM: number; swayM: number }[] = [];
-  for (const slug of new Set(placed.map((placement) => placement.slug))) {
-    const spec = propSpec(slug);
-    if (spec !== undefined) props.push({ slug, footprintM: spec.footprintM, swayM: spec.swayM });
-  }
+  const slugs = [...new Set(placed.map((placement) => placement.slug))];
+  const props = slugs.flatMap((slug) => propSpec(slug) ?? []);
   const specs = landmarks.flatMap((landmark) => landmarkSpec(landmark.slug) ?? []);
   return Promise.allSettled([
     overviewSkin(),
-    whenEnvTemplatesReady(props, look),
-    whenLandmarkTemplatesReady(specs, look),
+    whenEnvTemplatesReady(props, look, high),
+    whenLandmarkTemplatesReady(specs, look, high),
   ]).then(() => undefined);
 }
 

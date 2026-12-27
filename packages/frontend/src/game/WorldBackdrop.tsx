@@ -73,7 +73,11 @@ function plan(target: WorldTarget, prepare: typeof prepareRegion, view: WorldReg
   if (region === undefined || to === undefined) return null;
   return {
     to: inView(to, region, view ?? region),
-    prepared: prepare(region, lookForMission(target.missionId)),
+    prepared: prepare(
+      region,
+      lookForMission(target.missionId),
+      loadSettings().graphicsQuality === 'high'
+    ),
   };
 }
 
