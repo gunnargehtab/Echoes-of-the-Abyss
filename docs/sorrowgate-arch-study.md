@@ -884,7 +884,7 @@ brightest window passes the laminate, 33.6 over 33.2
 
 *In development ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)):
 built on a software rasteriser's frames ([issue-2429](screenshots/issue-2429/README.md)),
-and for the owner to accept on the named GPU's.*
+and for the owner to accept on [the named GPU's](screenshots/issue-2429/gpu/README.md).*
 
 The arch falling is the prologue's biggest moment, and nobody can see §8's cloud. Its motes are
 a tenth as bright as silt, and rise at most 30 m from the arch's foot, where the court's floor
@@ -920,7 +920,8 @@ the arch stood, then rolls out over the flight.
   acoustic veil drains it as it drains the steam.
 
 It is one draw into the scatter pass, at a quarter of the frame's pixels, for 20.5 s in a
-mission. What it costs is the pixels it covers, most with the camera in it.
+mission. What it costs is the pixels it covers, most with the camera in it: 1.0 ms there on
+the named GPU.
 
 Its numbers are TUNABLE until the look is accepted. Heights are drawn metres, 0.22 of depth's,
 over the arch's foot, and a place is a puff's heart. Of a pair, a puff's own is by chance

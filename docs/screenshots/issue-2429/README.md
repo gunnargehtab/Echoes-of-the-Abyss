@@ -5,8 +5,8 @@ High, and picked it from three mock-ups on 27 December 2026
 ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)). The rules are in
 [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md#the-dust-of-the-fall) §12.
 
-The frames are a software rasteriser's. None is offered for acceptance: that is judged on the named GPU's, which are owed on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+The frames are a software rasteriser's. None is offered for acceptance: that is judged on
+[the named GPU's](gpu/README.md).
 
 ## The target
 
@@ -81,8 +81,8 @@ the dust covers that pass, 0.52 million pixels, at its densest second:
 | The west pier, 330 m off, in the dust | 44.5 | 23.1 million |
 | 120 m off, in the middle of it | 74.9 | 38.8 million |
 
-What that is in milliseconds only a GPU says. The prologue's dearest camera takes 2.52 ms of gate 6's 8 without it
-([the run](../issue-2378/gpu/README.md#gate-6)).
+On the GTX 1070 that is 1.0 ms at its dearest, from the middle of it, where the whole view takes 3.40 ms of gate 6's 8. At
+the opening it cannot be read ([the run](gpu/README.md#gate-6)).
 
 That pass is half the frame's size each way. So where a rock stands in front of the dust, the dust's edge along it steps by
 two pixels, as the light of a growth and of a searchlight does there.
@@ -129,5 +129,5 @@ are at true seconds. [sheet.py](sheet.py) lays the frames side by side and cuts 
 | Low, before and after | `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 HUD=0` at 1,280 × 720 | `73e67bfb3` and `fd31e52d8` |
 | The mock-up | its source is `f/2429-study.txt` in the owner's Look Calls page | a trial on `899bbbc4a` |
 
-Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2378](../issue-2378/README.md) ·
-[graphics-standards.md](../../graphics-standards.md), gate 6
+Related: [the run on the GTX 1070](gpu/README.md) · [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 ·
+[issue-2378](../issue-2378/README.md) · [graphics-standards.md](../../graphics-standards.md), gate 6
