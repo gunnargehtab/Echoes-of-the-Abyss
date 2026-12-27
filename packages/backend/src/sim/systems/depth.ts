@@ -317,7 +317,8 @@ function followTheFloor(world: SimWorld, eid: number): void {
   if (hasComponent(world, Pressure, eid)) {
     const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
     // A climb is let through: rising never costs crush.
-    if (target >= Position.depth[eid]! && crushAttritionPerSecond(rating, target) > 0) {
+    const climbs = target < Position.depth[eid]! - DEPTH.ARRIVAL_EPSILON_M;
+    if (!climbs && crushAttritionPerSecond(rating, target) > 0) {
       DepthOrder.active[eid] = 0;
       if (!underWay(world, eid)) DepthOrder.follow[eid] = 0;
       return;

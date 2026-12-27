@@ -305,6 +305,30 @@ describe('floor-following', () => {
       advance(m, 1);
       assert.equal(DepthOrder.follow[eid], 0);
     });
+
+    it('and so does one stopped at the very depth it would follow at, already past its rating', () => {
+      for (const depth of [2569, 2570.5, 2571, 2572, 2573]) {
+        const { m, eid } = overThePocket(2500, depth);
+        m.orderMove(0, eid, 5000, 500, false, 700);
+        m.orderStop(0, eid);
+        advance(m, 1);
+        assert.equal(DepthOrder.follow[eid], 0, `from ${depth} m`);
+      }
+    });
+
+    it('and one past its rating climbs onto ground that is past it too', () => {
+      // Rated to 400 m, under a roof at 700 with a 900 m terrace, which it holds at 870.
+      const terrain = new Terrain(4000, 1000, 250, { floorM: 1800 });
+      terrain.fillGround(0, 0, 2000, 1000, { floorM: 1800, ceilingM: 700 });
+      terrain.fillGround(2000, 0, 2000, 1000, { floorM: 900, ceilingM: 700 });
+      const m = plainMatch(terrain);
+      const scout = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Pelagia };
+      const eid = spawnUnit(m.world, { ...scout, x: 1000, y: 500, depth: 1026 });
+      Health.hp[eid] = Health.max[eid] = 1e9;
+      m.orderMove(0, eid, 3000, 500, false, 900);
+      for (let t = 0; t < 120 && MoveOrder.active[eid]; t++) advance(m, 1);
+      assert.equal(MoveOrder.active[eid], 0, `it stands at x ${Position.x[eid]!.toFixed(0)}`);
+    });
   });
 
   it('stops where a depth order stops: DEPTH.MAX_M, still engaged (#1179)', () => {
