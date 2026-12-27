@@ -22,6 +22,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 WAYS = [("once", "1 · At once"), ("between", "2 · In 1.5 s"), ("filmed", "3 · In 2.5 s, as in the mock-up")]
 # The court round the arch's place.
 BOX, GAP, GROUND = (330, 40, 950, 389), 8, (40, 60, 70)
+STILLS = [("0.625", "0.6 s after the fall"), ("1.5", "1.5 s"), ("2.5", "2.5 s")]
 
 
 def row(second, size, labels, points):
@@ -38,14 +39,14 @@ def row(second, size, labels, points):
     return out
 
 
-rows = [
-    row("0.625", (620, 349), [f"{name}: 0.6 s after the fall" for _, name in WAYS], 17),
-    row("1.5", (620, 349), ["1.5 s"] * 3, 17),
-    row("2.5", (620, 349), ["2.5 s"] * 3, 17),
-]
-sheet = Image.new("RGB", (rows[0].width, 3 * rows[0].height + 2 * GAP), GROUND)
+rows = [row(at, (620, 349), [words] * 3, 24) for at, words in STILLS]
+HEAD = 46
+sheet = Image.new("RGB", (rows[0].width, HEAD + 3 * rows[0].height + 2 * GAP), GROUND)
+pen, font = ImageDraw.Draw(sheet), ImageFont.truetype(FONT, 27)
+for i, (_, name) in enumerate(WAYS):
+    pen.text((i * (620 + GAP) + 7, 7), name, fill="white", font=font)
 for i, strip in enumerate(rows):
-    sheet.paste(strip, (0, i * (strip.height + GAP)))
+    sheet.paste(strip, (0, HEAD + i * (strip.height + GAP)))
 sheet.save(OUT / "start.jpg", quality=88)
 print("start.jpg", sheet.size)
 
