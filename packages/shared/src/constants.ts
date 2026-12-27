@@ -566,10 +566,7 @@ export const HIGH_GRAPHICS = {
    * took it held, at 86 (#2366). It holds the water alone, never a pool or what
    * a hull takes, and never a field's ore. `EMBER_SHARE` is how much of a
    * source one vent ember is: a field stands scores of sparks, and five are one
-   * chimney's weight. `LANDMARK_LAMP`, TUNABLE until its look is accepted, is how
-   * much of a civic light one lamp of a public landmark is (#2378;
-   * docs/sorrowgate-arch-study.md §12): at a whole one Sorrowgate's piers drowned
-   * their own stone, and a capital read under its floor.
+   * chimney's weight.
    */
   WORLD_LIGHT: {
     vent: { POWER: 8, RADIUS_M: 160, HEIGHT_M: 25 },
@@ -583,7 +580,6 @@ export const HIGH_GRAPHICS = {
     VOLUME_FALLOFF: 24,
     VOLUME_HOLD: 1.5,
     EMBER_SHARE: 0.2,
-    LANDMARK_LAMP: 0.5,
   },
   /**
    * SPEC — docs/art-direction.md, "Environmental Shapes" (#2368, accepted on

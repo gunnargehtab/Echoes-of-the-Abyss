@@ -838,37 +838,37 @@ move.
 The prologue is the first match a new player sees, and High is the default. So it is lit by
 the rules that light every other mission
 ([art-direction.md](art-direction.md#what-is-built-at-high)), and what is its own, the
-paving, the arch and its lamps, is drawn in that light. One number is new: a lamp of the
-arch has half a civic light's power (below). Radicals, on the same map, keeps the silt alone
-and stands no arch.
+paving, the arch and its lamps, is drawn in that light. No number of the light is new.
+Radicals, on the same map, keeps the silt alone and stands no arch.
 
 | What | At Low | At High |
 | --- | --- | --- |
 | The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, and no silt relief under the paving: a dune's trough there read as the shadow of nothing. The ground round it takes the relief every High ground has, and the vents' floor its cracks |
-| A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world at half its power: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
+| A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
 | The hulls | The Commune's laminate | The surface High draws on every own hull |
 | The far ground | The distance grade | None: High's own water takes the far ground |
 | The collapse | Lamps dark, debris, a cloud | The same, and the lamps' light leaves the floor and the water in the same frame |
 | A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
 
-**The lamps have half a civic light's power** (`HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP`).
-The options, at H on the software frames of 27 December:
+**The lamps have a whole civic light's power, as every lamp of the city has.** The owner took
+it over half on Look Calls, 27 December 2026, on software frames
+([both](screenshots/issue-2378/lamps-half-or-whole.jpg)), and took their light steady, as a
+vent's is, over one that gutters with the glass. At H:
 
 | | §11's readings | The windows round the four lamps | What it looks like |
 | --- | --- | --- | --- |
-| **Half (recommended, taken)** | Every window reading at H holds. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
-| A whole civic light | "H, capitals" fails in the east, 24.8 under 26.2, for the lamps light that floor | 64 to 93 | At C the glow covers the pier's foot and its two lamps |
+| **A whole civic light (taken)** | "H, capitals" fails in the east, 24.8 under 26.2, for the lamps light that floor. Every other window reading holds | 64 to 93 | The lamps are the court's brightest place. At C their glow covers the pier's foot |
+| Half (recommended) | Every window reading holds. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
 
-**The lamps are read before the flight at either.** §9 asks for the flight, then the arch. The
-same windows read 20 to 23 in the frames accepted at Low, and the escorts' laminate 34 to 35 in
-all three. So a player's eye goes to the arch first, which is where their first order sends
-them. It is the owner's to judge, with the power.
+So two of Low's rules do not bind at High. "H, capitals" does not hold in the east. And the
+lamps are read before the flight, where §9 asks for the flight, then the arch: the same windows
+read 20 to 23 in the frames accepted at Low, and the escorts' laminate 34 to 35 in all three.
 
 The rest of §11 at High ([readings](screenshots/issue-2378/readings), printed by
-`criteria.mjs`): at H each pier's window stands 9.3 (west) and 8.1 (east) luma over the
-court floor's beside it and the opening's 14 under both, and no window of the arch is
-brighter than the escorts' laminate, 27.8 against 34.2. At L the crown face stands 10.2 over
+`criteria.mjs`): at H each pier's window stands 8.9 (west) and 6.5 (east) luma over the
+court floor's beside it and the opening's 20 under both, and no window of the arch is
+brighter than the escorts' laminate, 32.7 against 34.2. At L the crown face stands 10.2 over
 the Descent wall with no grade drawn. Its darkness budget is Low's: at High the flora and
 the lamps glow in the water. The per-material mask reads the canvas pass alone, so C's rib
 and stone, and H's bands, are not told apart there.
