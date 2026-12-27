@@ -857,7 +857,7 @@ The options, at H on the software frames of 27 December:
 
 | | §11's readings | The windows round the four lamps | What it looks like |
 | --- | --- | --- | --- |
-| **Half (recommended, taken)** | All hold. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
+| **Half (recommended, taken)** | Every window reading at H holds. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
 | A whole civic light | "H, capitals" fails in the east, 24.8 under 26.2, for the lamps light that floor | 64 to 93 | At C the glow covers the pier's foot and its two lamps |
 
 **The lamps are read before the flight at either.** §9 asks for the flight, then the arch. The

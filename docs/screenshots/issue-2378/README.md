@@ -77,7 +77,16 @@ the court takes none, on the right, and the ground round it keeps its silt and t
 ## How they were taken
 
 [capture.mjs](capture.mjs) holds the cameras and says how to run it. The readings are
-[issue-1674/capture.mjs](../issue-1674/capture.mjs)'s, at H, C, L and S. The versions:
+[issue-1674/capture.mjs](../issue-1674/capture.mjs)'s, one file split a station:
+
+```bash
+VIEW_W=1920 VIEW_H=1080 REDUCED_MOTION=1 SPAN_Y=290.95 SPAN_Z=45 \
+  SETTINGS_JSON='{"graphicsQuality":"high"}' SHOTS=H@50,C@85,L@120,S@155 TAG=high \
+  node .claude/skills/run-game/scripts/drive.mjs --entry tutorial --url 'http://localhost:5173/' \
+  --out <dir> --steps docs/screenshots/issue-1674/capture.mjs
+```
+
+The versions:
 
 | Frames | Version |
 | --- | --- |
