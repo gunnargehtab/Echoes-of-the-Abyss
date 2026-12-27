@@ -2874,6 +2874,47 @@ dune ran, and every ridge to standing no deeper than a dune did. It holds Low's 
 nothing of the relief's, the nine reads to finding every crack a wider search would, and a
 crack to no jump in its width.
 
+#### Ribs on a worn wall
+
+*In development, on the Kelp Labyrinth alone
+([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)). Its walls took worn
+outlines in [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a
+corridor each smooth face still read as a curtain. On 27 December 2026 the owner picked ribs from
+three mock-ups, over ledges and over both. The numbers are TUNABLE until the owner accepts the
+named GPU's frames.*
+
+- **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
+  apart on average, and they lean, fork and close as they climb. Finer seams cross the
+  buttresses, and fade with distance before they could shimmer.
+- **The ribs move a wall's light about, and take none of it.** A crack loses most of the light it
+  had from the Lid and from a reef's pool, and the buttress beside it takes about 1.24 times the
+  bare wall's. So a face is as bright on the whole as it was, the light still climbs it, and one
+  too far off to show its cracks is lit as the bare wall. The silt's relief lifts nothing. This
+  does, on a wall's face alone.
+- **The marks keep their ground.** A face turns from the water above, so even lifted it is lit no
+  paler by the Lid's glow than the palest ground the ladder weighs (limit 6).
+  `packages/frontend/test/litGround.test.ts` holds that over the map. In a reef's pool a buttress
+  stands paler than the bare wall did, and a mark there is read on the frame, by gate 7's glance,
+  as over any pool.
+- **A searchlight finds the cracks' sides**, as it finds a dune's lit face and its lee. It is not
+  lifted: own light reads no louder than its lamps say (limit 5).
+- **It is a wall's, and not a reef's blocks'.** Only ground that is itself a scarp is ribbed, the
+  coral's own scarps among it. A reef's square blocks are steep in their relief and not in the
+  ground, and off a scarp they stay as they were
+  ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
+- **It is texture, not information.** It is drawn in the light on a face and not in the ground, so
+  it adds no triangle, moves no edge, and lifts no hull. It says nothing that the wall's own edge
+  does not.
+- **Low draws none**, and nor does any other map (`ERODED_MAPS`, [map-visuals.md](map-visuals.md)
+  §4). The stone over a roofed passage stays smooth.
+
+Three levels of light were weighed. **A buttress at the bare wall's own light** was built first: it
+is the silt's rule, taken for stone as well, and it left a face 0.81 of its light and each view 5
+to 10 % darker. **The mock-up's level** is taken, by the owner's call of 27 December 2026 from
+frames of both: it is the picture the owner picked the ribs from, and it keeps the brightness the
+owner accepted in #2417. **Shallower cracks** would have kept some of the light with less contrast
+than was picked.
+
 #### A mark on the lit world
 
 *Decided by the owner twice

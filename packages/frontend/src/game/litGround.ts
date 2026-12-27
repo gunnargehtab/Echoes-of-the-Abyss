@@ -43,6 +43,7 @@ import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { ROOF_TILT } from './roofStone.ts';
 import { SEABED_PX_PER_CELL, type LitBake } from './seabed.ts';
 import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
+import { WALL_RIBS_LIFT, wallRibsGlsl } from './wallRibs.ts';
 
 /** The lit ground's two textures, and the arrays a bake writes them through. */
 export interface LitGroundSurface {
@@ -124,48 +125,68 @@ export const LIT_IRRADIANCE_GLSL = [
   '}',
 ].join('\n');
 
-/** The ground's half: the bake's slope and occlusion under that light. */
-export const LIT_GROUND_GLSL = [
-  'uniform sampler2D uLitRelief;',
-  'uniform sampler2D uLitPools;',
-  'uniform float uLidShade;',
-  'varying vec3 vLitWorld;',
-  // How much of the water above the ground's fine relief leaves a pixel: 1 on
-  // a crest and on ground with no silt detail, less at a ridge's foot, in a
-  // ripple's lee, a scour and a crack (seabedDetail.ts, its `relief` mode,
-  // which writes it before the sum below reads it).
-  'float echoesLitSky = 1.0;',
-  LIT_IRRADIANCE_GLSL,
-  SEARCHLIGHT_GLSL,
-  // The slope is the bake's, steepened there; the occlusion is the rim, the
-  // lee and the scour the Low bake darkens, which no light here casts.
-  'vec3 echoesLitGround( vec3 albedo, vec2 uv, vec3 world ) {',
-  '  vec4 relief = texture2D( uLitRelief, uv );',
-  '  vec2 slope = relief.rb * 2.0 - 1.0;',
-  '  vec3 normal = vec3( slope.x, sqrt( max( 0.0, 1.0 - dot( slope, slope ) ) ), slope.y );',
-  // The world's own sources pool on it (worldLights.ts): light from beside
-  // the ground, which the water above it does not take. Nothing holds the sum
-  // down, here or after: a mark stands bare on the lit world (#1801, D2).
-  // The relief's alpha is how much of that water the ground round the pixel
-  // leaves it at the crater's scale (lidShade.ts): 1 from every bake, less
-  // under a wall where a view has written the shade. It is the Lid's alone:
-  // a pool and a beam are light from beside the ground, which no wall
-  // overhead hides. `uLidShade` brings it in with the dolly (lidShade.ts
-  // `lidShadeWeight`): at 0 the glow is multiplied by exactly 1, so the
-  // cameras under the knee draw the bytes they drew before the shade (#1950).
-  '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;',
-  // And an own hull's searchlight, which the same slope shades by where the
-  // beam comes from: a dune's lit face and its lee (searchlights.ts). Ground
-  // is on no model, and its first read of the heights is its pixel's (#1888).
-  '  irradiance += echoesSearchlight( world, normal, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
-  // A hollow hides both from the ground in it, as the bake's occlusion does,
-  // and under an own entity's ground shadow as anywhere else: the relief
-  // runs under each shadow (#1801, D3).
-  '  return albedo * irradiance * relief.g * echoesLitSky * 0.3183098861837907;',
-  '}',
-].join('\n');
+/**
+ * The ground's half: the bake's slope and occlusion under that light. With
+ * `ribbed`, the walls' faces are carved too (wallRibs.ts), by the share of a
+ * wall the bake left in the albedo's alpha. That is a program of its own, so
+ * every ground that carves none compiles what it always did.
+ */
+const litGroundGlsl = (ribbed: boolean): string =>
+  [
+    'uniform sampler2D uLitRelief;',
+    'uniform sampler2D uLitPools;',
+    'uniform float uLidShade;',
+    'varying vec3 vLitWorld;',
+    // How much of the water above the ground's fine relief leaves a pixel: 1 on
+    // a crest and on ground with no silt detail, less at a ridge's foot, in a
+    // ripple's lee, a scour and a crack (seabedDetail.ts, its `relief` mode,
+    // which writes it before the sum below reads it).
+    'float echoesLitSky = 1.0;',
+    LIT_IRRADIANCE_GLSL,
+    SEARCHLIGHT_GLSL,
+    ...(ribbed ? ['float echoesWall = 0.0;', wallRibsGlsl()] : []),
+    // The slope is the bake's, steepened there; the occlusion is the rim, the
+    // lee and the scour the Low bake darkens, which no light here casts.
+    'vec3 echoesLitGround( vec3 albedo, vec2 uv, vec3 world ) {',
+    '  vec4 relief = texture2D( uLitRelief, uv );',
+    '  vec2 slope = relief.rb * 2.0 - 1.0;',
+    '  vec3 normal = vec3( slope.x, sqrt( max( 0.0, 1.0 - dot( slope, slope ) ) ), slope.y );',
+    // A crack's sides turn a beam, which comes from somewhere. The Lid's glow
+    // comes from nowhere and keeps the wall's own slope, so no lip of a crack
+    // takes more of it than the buttress beside it.
+    ...(ribbed
+      ? ['  vec3 carved = normal;', '  float ribs = echoesWallRibs( carved, world, echoesWall );']
+      : []),
+    // The world's own sources pool on it (worldLights.ts): light from beside
+    // the ground, which the water above it does not take. Nothing holds the sum
+    // down, here or after: a mark stands bare on the lit world (#1801, D2).
+    // The relief's alpha is how much of that water the ground round the pixel
+    // leaves it at the crater's scale (lidShade.ts): 1 from every bake, less
+    // under a wall where a view has written the shade. It is the Lid's alone:
+    // a pool and a beam are light from beside the ground, which no wall
+    // overhead hides. `uLidShade` brings it in with the dolly (lidShade.ts
+    // `lidShadeWeight`): at 0 the glow is multiplied by exactly 1, so the
+    // cameras under the knee draw the bytes they drew before the shade (#1950).
+    '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;',
+    // A wall's face takes more of both than it did bare, which is what its
+    // cracks lose (wallRibs.ts). A beam is added after it: own light reads no
+    // louder than its lamps say (docs/art-direction.md, limit 5).
+    ...(ribbed ? [`  irradiance *= mix( 1.0, ${glsl(WALL_RIBS_LIFT)}, echoesWall );`] : []),
+    // And an own hull's searchlight, which the same slope shades by where the
+    // beam comes from: a dune's lit face and its lee (searchlights.ts). Ground
+    // is on no model, and its first read of the heights is its pixel's (#1888).
+    `  irradiance += echoesSearchlight( world, ${ribbed ? 'carved' : 'normal'}, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );`,
+    // A hollow hides both from the ground in it, as the bake's occlusion does,
+    // and under an own entity's ground shadow as anywhere else: the relief
+    // runs under each shadow (#1801, D3).
+    `  return albedo * irradiance * relief.g${ribbed ? ' * ribs' : ''} * echoesLitSky * 0.3183098861837907;`,
+    '}',
+  ].join('\n');
+export const LIT_GROUND_GLSL = litGroundGlsl(false);
+export const LIT_GROUND_RIBBED_GLSL = litGroundGlsl(true);
 
 const LIT_GROUND_KEY = ':lit-ground-10';
+const LIT_GROUND_RIBBED_KEY = ':lit-ground-ribbed-1';
 
 /**
  * How much of the baked wall shade the lit ground takes this frame
@@ -189,11 +210,14 @@ const UNLIT_SUM = 'vec3 outgoingLight = reflectedLight.indirectDiffuse;';
  * as a uniform the caller keeps, so the dressing can hand over a new texture
  * without a new program. The searchlights are the page's one set
  * (searchlights.ts), which a view writes before its world pass draws.
+ * `ribbed` carves the walls, on a bake that says where they are
+ * (`BakeOptions.eroded.ribbed`).
  */
 export function installLitGround(
   material: MeshBasicMaterial,
   relief: DataTexture,
-  pools: { value: Texture }
+  pools: { value: Texture },
+  ribbed = false
 ): void {
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey();
@@ -211,13 +235,16 @@ export function installLitGround(
         '#include <begin_vertex>\nvLitWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;'
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${LIT_GROUND_GLSL}`)
+      .replace(
+        '#include <common>',
+        `#include <common>\n${ribbed ? LIT_GROUND_RIBBED_GLSL : LIT_GROUND_GLSL}`
+      )
       .replace(
         UNLIT_SUM,
-        'vec3 outgoingLight = echoesLitGround( diffuseColor.rgb, vMapUv, vLitWorld );'
+        `${ribbed ? 'echoesWall = 1.0 - diffuseColor.a;\n' : ''}vec3 outgoingLight = echoesLitGround( diffuseColor.rgb, vMapUv, vLitWorld );`
       );
   };
-  material.customProgramCacheKey = () => `${key}${LIT_GROUND_KEY}`;
+  material.customProgramCacheKey = () => `${key}${ribbed ? LIT_GROUND_RIBBED_KEY : LIT_GROUND_KEY}`;
   material.needsUpdate = true;
 }
 

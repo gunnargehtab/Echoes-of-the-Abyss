@@ -2124,11 +2124,26 @@ describe('renderer smoke test: the water', () => {
         const per = eroded ? ERODED_VERTS_PER_CELL : VERTS_PER_CELL;
         const vertices = (COLS * per + 1) * (ROWS * per + 1);
         let found = 0;
+        let ribbed = 0;
         world.gl.lastScene?.traverse((object) => {
-          const { geometry } = object as Mesh;
-          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) found++;
+          const { geometry, material } = object as Mesh;
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count !== vertices) return;
+          found++;
+          const key = (material as Material).customProgramCacheKey();
+          if (key.includes(':lit-ground-ribbed-')) ribbed++;
+          if (!key.includes(':lit-ground-')) return;
+          // The bake tells that program where a wall is, and tells no other.
+          const { data } = (material as MeshBasicMaterial).map!.image as { data: Uint8Array };
+          const marked = data.some((byte, i) => i % 4 === 3 && byte < 255);
+          assert.equal(
+            marked,
+            eroded,
+            `${when}: the lit albedo ${marked ? 'marks' : 'hides'} its walls`
+          );
         });
         assert.ok(found > 0, `${when}: no mesh of ${vertices} vertices`);
+        // And its walls are carved wherever its edges are worn (wallRibs.ts, #2424).
+        assert.equal(ribbed, eroded ? 1 : 0, `${when}: ${ribbed} ribbed grounds`);
       };
       world.conn.setMap('kelp-labyrinth');
       stands(false, 'the Labyrinth at Low');

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { MeshBasicMaterial, ShaderLib } from 'three';
 import { Biome, HIGH_GRAPHICS, MODEL_LIGHTING } from '@echoes/shared';
+import { MAPS, terrainFor } from '../../backend/src/sim/maps/index.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { BIOME_COLOR, LID_GLOW, ROCK_FACE } from '../src/game/palette.ts';
 import { encodedLuminance, LADDER_GROUND_LEVEL } from '../src/game/ladder.ts';
@@ -23,6 +24,7 @@ import {
 } from '../src/game/litGround.ts';
 import {
   BIOME_RELIEF,
+  ERODED_MAPS,
   LIT_ALBEDO_GAIN,
   ROCK_RELIEF,
   SEABED_PX_PER_CELL,
@@ -30,9 +32,14 @@ import {
   seabedSeed,
   shadeSeabed,
 } from '../src/game/seabed.ts';
-import { DEPTH_VISUAL_M_PER_M } from '../src/game/perspectiveTerrain.ts';
+import {
+  DEPTH_VISUAL_M_PER_M,
+  rockTopDepthM,
+  seabedDepthAtM,
+} from '../src/game/perspectiveTerrain.ts';
 import { installSurveyInk, surveyCellClasses, surveyCellTexture } from '../src/game/surveyInk.ts';
 import { installDisplayVeil } from '../src/game/veilShading.ts';
+import { WALL_RIBS_LIFT } from '../src/game/wallRibs.ts';
 
 const decode = (byte: number): number => {
   const c = byte / 255;
@@ -366,6 +373,53 @@ describe('the lit ground’s material (#1801)', () => {
       `${(brightest * 100).toFixed(1)}% past ${(LADDER_GROUND_LEVEL * 100).toFixed(1)}%`
     );
     assert.ok(brightest > 0.9 * LADDER_GROUND_LEVEL, `only ${(brightest * 100).toFixed(1)}%`);
+  });
+
+  it('lights no ribbed wall paler than that either, lifted as its stone is', () => {
+    // docs/art-direction.md, "Ribs on a worn wall" and limit 6: the stone
+    // between a wall's cracks takes more of the glow than the bare wall did
+    // (wallRibs.ts `WALL_RIBS_LIFT`). A face turns from the water above, and
+    // stands under more of it than level ground at the Lid. So it is weighed
+    // a bake pixel at a time, uncut, at its own depth, on every map that is
+    // ribbed (`ERODED_MAPS`).
+    const lid = [(LID_GLOW >> 16) & 0xff, (LID_GLOW >> 8) & 0xff, LID_GLOW & 0xff].map(decode);
+    const { HORIZON, IRRADIANCE, FALLOFF_M } = HIGH_GRAPHICS.LID;
+    for (const id of ERODED_MAPS) {
+      const map = terrainFor(MAPS.find((m) => m.id === id)!).serialize() as TerrainPayload;
+      const [seed, rockTopM] = [seabedSeed(map), rockTopDepthM(map)];
+      const { bake } = litGroundSurface(map, 1);
+      const all = { col0: 0, row0: 0, col1: map.cols - 1, row1: map.rows - 1 };
+      const eroded = { rockTopM, benched: false, ribbed: true };
+      shadeSeabed(map, seed, seabedRange(map), all, [], { lit: bake, eroded });
+      const side = map.cols * SEABED_PX_PER_CELL;
+      const mPerPx = map.cellM / SEABED_PX_PER_CELL;
+      let [palest, walls] = [0, 0];
+      for (let i = 0; i < side * map.rows * SEABED_PX_PER_CELL; i++) {
+        const wall = 1 - bake.albedo[4 * i + 3]! / 255;
+        if (wall === 0) continue;
+        walls++;
+        const [x, z] = [0, 2].map((k) => bake.relief[4 * i + k]! / 127.5 - 1);
+        const up = Math.sqrt(Math.max(0, 1 - x! * x! - z! * z!));
+        const takes =
+          ((HORIZON + (1 - HORIZON) * up) * bake.relief[4 * i + 1]! * IRRADIANCE) / 255 / Math.PI;
+        const lit = [0, 1, 2].map(
+          (k) =>
+            decode(bake.albedo[4 * i + k]!) * lid[k]! * takes * (1 + wall * (WALL_RIBS_LIFT - 1))
+        );
+        // The water over it only takes from this, so most are done here.
+        if (encodedLuminance(shown(lit)) <= palest) continue;
+        const [xM, zM] = [(i % side) * mPerPx, Math.floor(i / side) * mPerPx];
+        const water = Math.exp(
+          -seabedDepthAtM(map, seed, rockTopM, xM, zM, true, false) / FALLOFF_M
+        );
+        palest = Math.max(palest, encodedLuminance(shown(lit.map((light) => light * water))));
+      }
+      assert.ok(walls > 10000, `the premise: ${id} has walls`);
+      assert.ok(
+        palest <= LADDER_GROUND_LEVEL,
+        `${id}: a wall at ${(palest * 100).toFixed(1)}%, past ${(LADDER_GROUND_LEVEL * 100).toFixed(1)}%`
+      );
+    }
   });
 
   it('takes a hollow’s share off the Lid’s glow and the pools alike, and never adds', () => {
