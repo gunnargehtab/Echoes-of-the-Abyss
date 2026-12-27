@@ -18,6 +18,8 @@ import {
   type TerrainGrid,
 } from '../src/game/environment.ts';
 import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
+import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
+import { erodedGroundAtM } from '../src/game/seabed.ts';
 
 const CELL_M = 250;
 const COLS = 24;
@@ -237,15 +239,20 @@ describe('the reefs of the shipped maps (#2368)', () => {
         kind: 'kelp-entanglement',
       })),
     ]);
-  const dressed = (map: MapDefinition, high: boolean) =>
+  const dressed = (map: MapDefinition, high: boolean, floorM?: ReefOn['floorM']) =>
     placeProps(
       terrainFor(map).serialize(),
       undefined,
       map.id === 'sorrowgate' ? 'sorrowgate' : 'standard',
       fieldsOf(map),
       [],
-      { beds: bedsOf(map), garden: GARDEN_MAPS.has(map.id), high }
+      { beds: bedsOf(map), garden: GARDEN_MAPS.has(map.id), high, floorM }
     );
+  const labyrinth = MAPS.find(({ id }) => id === 'kelp-labyrinth')!;
+  const ground = terrainFor(labyrinth).serialize();
+  const rockTopM = rockTopDepthM(ground);
+  /** The Labyrinth's floor as High draws it (#2417). */
+  const drawn = (xM: number, yM: number) => erodedGroundAtM(ground, rockTopM, xM, yM).floorM;
 
   it('grow in the Kelp Labyrinth, at High alone', () => {
     for (const map of [...MAPS, ...MISSION_MAPS]) {
@@ -258,15 +265,37 @@ describe('the reefs of the shipped maps (#2368)', () => {
     }
   });
 
+  it('stand at the drawn foot of an eroded wall, as many and as large as on a plain one (#2417)', () => {
+    const plain = colonies(dressed(labyrinth, true).filter(({ reef }) => reef !== undefined));
+    const found = colonies(
+      dressed(labyrinth, true, drawn).filter(({ reef }) => reef !== undefined)
+    );
+    assert.deepEqual(
+      found.map(([heart]) => [heart!.cellIndex, heart!.reef]),
+      plain.map(([heart]) => [heart!.cellIndex, heart!.reef])
+    );
+    assert.equal(found.flat().length, plain.flat().length);
+    for (const [heart, ...rest] of found) {
+      // Level ground under it, and the wall begun within a colony's reach.
+      const foot = ground.floor[heart!.cellIndex]!;
+      const rise = foot - drawn(heart!.xM, heart!.yM);
+      assert.ok(rise <= foot * REEF.FOOT_RISE, `a heart ${rise.toFixed(0)} m up the face`);
+      for (const { xM, yM } of rest) {
+        assert.ok(foot - drawn(xM, yM) <= foot * REEF.FOOT_RISE, 'and no growth on the cliff');
+      }
+    }
+  });
+
   it('stand clear of everything else on the ground', () => {
-    const map = MAPS.find(({ id }) => id === 'kelp-labyrinth')!;
-    const all = dressed(map, true);
-    const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
-    const rest = all.filter(({ reef }) => reef === undefined);
-    for (const growth of all.filter(({ reef }) => reef !== undefined)) {
-      for (const prop of rest) {
-        const off = Math.hypot(prop.xM - growth.xM, prop.yM - growth.yM);
-        assert.ok(off >= radius(prop) + radius(growth), `coral stands in a ${prop.slug}`);
+    for (const floorM of [undefined, drawn]) {
+      const all = dressed(labyrinth, true, floorM);
+      const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
+      const rest = all.filter(({ reef }) => reef === undefined);
+      for (const growth of all.filter(({ reef }) => reef !== undefined)) {
+        for (const prop of rest) {
+          const off = Math.hypot(prop.xM - growth.xM, prop.yM - growth.yM);
+          assert.ok(off >= radius(prop) + radius(growth), `coral stands in a ${prop.slug}`);
+        }
       }
     }
   });

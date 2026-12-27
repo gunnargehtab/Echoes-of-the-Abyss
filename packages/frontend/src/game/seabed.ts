@@ -32,7 +32,14 @@
  *   same rebuild cadence `drawTerrain` already had.
  */
 
-import { Biome, HIGH_GRAPHICS, SEABED_DETAIL, TERRAIN_LIFT, WORLD } from '@echoes/shared';
+import {
+  Biome,
+  HIGH_GRAPHICS,
+  KELP_LABYRINTH_HEADER,
+  SEABED_DETAIL,
+  TERRAIN_LIFT,
+  WORLD,
+} from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import type { StoneSeat } from './environment.ts';
 import { BIOME_COLOR, depthShade, reliefTextureGain, ROCK_FACE, scaleRgb } from './palette.ts';
@@ -426,9 +433,17 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
 }
 
 /**
- * TUNABLE — the free-water study's drawn ground between cell centres,
- * development-only (docs/free-water-slice.md §9, "Crater walls"). Off on every
- * shipped map.
+ * The shipped maps drawn on the study's eroded ground, at High alone
+ * (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"; #2417). A look in
+ * development until the owner accepts it. Named one by one, because each
+ * map's walls, reefs and roofs are looked at before it joins.
+ */
+export const ERODED_MAPS: ReadonlySet<string> = new Set([KELP_LABYRINTH_HEADER.id]);
+
+/**
+ * TUNABLE — the free-water study's drawn ground between cell centres
+ * (docs/free-water-slice.md §9, "Crater walls"), which `ERODED_MAPS` wear at
+ * High. Off on every other shipped map, and on every one at Low.
  *
  * The study rounds its cells and wanders their edges (roundedCells.ts), and
  * draws its ground across those edges: a floor that climbs across each, a rock face with a foot
@@ -444,8 +459,8 @@ export const ERODED_EDGES = {
    * linear ramp. A ramp spans twice the reach (`erodedReachM`), so between
    * two edges a cell's centre stands on a flat tread: on a crater's rim a
    * scarp with a tread either side is the aim. A gentle slope authored
-   * across many cells would climb as #1532's staircase of treads, and the
-   * study authors none.
+   * across many cells would climb as #1532's staircase of treads, and
+   * neither the study nor a map in `ERODED_MAPS` authors one.
    */
   SCARP: 0.8,
   /** The face's profile exponent: a gentle foot rising to a steep lip. */
@@ -697,7 +712,7 @@ export function erodedGroundAtM(
  * with the ground. Bounded by one step of the field it cuts, and centred on
  * it, since texture averages to its fill (docs/art-direction.md, "Reading
  * the Sea Floor"): a tread sits half the tread's share of a step above the
- * floor of its step. Every shipped map keeps `detailM`'s blocks.
+ * floor of its step. Every ground drawn plain keeps `detailM`'s blocks.
  */
 export function benchedDetailM(xM: number, yM: number, seed: number, relief: BiomeRelief): number {
   const raw = detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, 0);
@@ -1527,7 +1542,8 @@ export function rebakeSeabedCells(
   options: BakeOptions = {}
 ): void {
   // The study's rounding reads the cells several away (roundedCells.ts), so
-  // under it a delta re-bakes the whole map; its fixture authors none.
+  // under it a delta re-bakes the whole map. Only a mission writes ground, and
+  // neither the study's fixture nor a map in `ERODED_MAPS` is one's.
   const rect =
     options.eroded !== undefined
       ? { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 }

@@ -52,13 +52,15 @@ export { authoredFloorAtM };
 export const VERTS_PER_CELL = 4;
 
 /**
- * TUNABLE — the free-water study's mesh density, development-only: 8 vertex
+ * TUNABLE — the eroded ground's mesh density, the free-water study's and at
+ * High the shipped maps' in seabed.ts `ERODED_MAPS`: 8 vertex
  * steps a cell, one every 31.25 m (docs/free-water-slice.md §9, "Crater
  * walls"). The study's rounded edges curve across the grid, and a scarp 80 m
  * wide drawn through vertices 62.5 m apart saw-tooths wherever it crosses them
- * at an angle: in its lip most (#1774). A shipped map's edges run along the grid
+ * at an angle: in its lip most (#1774). A plain map's edges run along the grid
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
- * 24,576 triangles, inside its 720,000.
+ * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32 it is
+ * 98,304 more than the plain grid's 32,768, all of them High's.
  */
 export const ERODED_VERTS_PER_CELL = 8;
 
@@ -110,7 +112,8 @@ export function rockTopDepthM(terrain: TerrainPayload): number {
  * docs/free-water-slice.md §9, "Crater walls"): the same centres, the cells'
  * staircase rounded between them, each ramp a scarp and each rock face a foot
  * and a lip, and coral's relief cut in benches rather than blocks. Off, which
- * every shipped map is, this is the bilinear above to the bit.
+ * every shipped map is at Low and all but `ERODED_MAPS` at High, this is the
+ * bilinear above to the bit.
  */
 export function seabedDepthAtM(
   terrain: TerrainPayload,

@@ -101,7 +101,8 @@ A dense maze of kelp forests with hidden paths and stealth zones.
   as a pit. The shapes moved no cell on a line between two seats, so each neighbour still
   looks down the coral ring and each opposite corner across the same water. The maze and
   its central pocket stay boxes: the corridors are the map, and the pocket's corners stand
-  on both diagonals
+  on both diagonals. At High their edges are drawn worn, and no cell moves (#2417,
+  [map-visuals.md](map-visuals.md) §4)
 
 ### Biome Distribution
 

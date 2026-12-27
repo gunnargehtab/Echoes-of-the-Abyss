@@ -39,8 +39,8 @@
  *
  * Pure data, no three.js, and render-only like everything the bake and the
  * heightfield draw: the cells stay the truth the simulation plays on.
- * Development-only — the study's look is its one caller (seabed.ts,
- * `erodedGroundAtM`).
+ * The study's look reads it, and at High the shipped maps named in seabed.ts
+ * `ERODED_MAPS` (`erodedGroundAtM`).
  */
 
 import type { TerrainPayload } from '../net/GameClient.ts';
@@ -119,7 +119,7 @@ export const ROUNDED_CELLS = {
    */
   WANDER_GAIN: 2.5,
   /**
-   * TUNABLE — the warp's seed, picked for the study's one map. Value noise
+   * TUNABLE — the warp's seed, picked for the study's own map. Value noise
    * has calm stretches, and a seed can lay one along a whole side: the first
    * field tried, under other salts, left the garden's south side within 12 m
    * of its line. Of 160 seeds this one bowed the study's eight long runs
@@ -278,9 +278,14 @@ function exactDistances(
   out.fill(capM);
   for (let n = 0; n < near.length; n++) {
     const e = near[n]! * 6;
-    const d = segmentDistance(x, z, edges[e]!, edges[e + 1]!, edges[e + 2]!, edges[e + 3]!);
     const a = edges[e + 4]!;
     const b = edges[e + 5]!;
+    // An edge no nearer along either axis is no nearer: most of a map's are
+    // turned away here, before the root (#2417, a map of twelve kinds).
+    const past = Math.max(out[a]!, out[b]!);
+    if (edges[e]! - x >= past || x - edges[e + 2]! >= past) continue;
+    if (edges[e + 1]! - z >= past || z - edges[e + 3]! >= past) continue;
+    const d = segmentDistance(x, z, edges[e]!, edges[e + 1]!, edges[e + 2]!, edges[e + 3]!);
     if (d < out[a]!) out[a] = d;
     if (d < out[b]!) out[b] = d;
   }
@@ -297,15 +302,22 @@ function blurPass(
 ): Float32Array {
   const out = new Float32Array(src.length);
   const radius = (kernel.length - 1) / 2;
-  for (let iz = 0; iz < nz; iz++) {
-    for (let ix = 0; ix < nx; ix++) {
+  // A kind with no share anywhere along the pass blurs to none there.
+  const lines = alongX ? nz : nx;
+  const length = alongX ? nx : nz;
+  const step = alongX ? 1 : nx;
+  for (let line = 0; line < lines; line++) {
+    const from = alongX ? line * nx : line;
+    let any = false;
+    for (let i = 0; i < length && !any; i++) any = src[from + i * step] !== 0;
+    if (!any) continue;
+    for (let i = 0; i < length; i++) {
       let sum = 0;
       for (let t = -radius; t <= radius; t++) {
-        const jx = alongX ? clamp(ix + t, 0, nx - 1) : ix;
-        const jz = alongX ? iz : clamp(iz + t, 0, nz - 1);
-        sum += kernel[t + radius]! * src[jz * nx + jx]!;
+        const j = i + t < 0 ? 0 : i + t >= length ? length - 1 : i + t;
+        sum += kernel[t + radius]! * src[from + j * step]!;
       }
-      out[iz * nx + ix] = sum;
+      out[from + i * step] = sum;
     }
   }
   return out;

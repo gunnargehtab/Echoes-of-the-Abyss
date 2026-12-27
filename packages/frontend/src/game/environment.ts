@@ -591,6 +591,8 @@ export interface MapDressing {
   high?: boolean;
   /** Whether its open kelp is a garden's (`GARDEN_MAPS`), and stands in lines. */
   garden?: boolean;
+  /** The floor as drawn, where the view erodes the cells: a wall's reef stands at its foot (wallReef.ts). */
+  floorM?: ((xM: number, yM: number) => number) | undefined;
 }
 
 /**
@@ -610,7 +612,7 @@ export function placeAll(
   look: WorldLook = 'standard',
   fields: readonly ResourceNodeInfo[] = [],
   landmarks: readonly PublicLandmark[] = [],
-  { beds = [], high = false, garden = false }: MapDressing = {}
+  { beds = [], high = false, garden = false, floorM }: MapDressing = {}
 ): { placements: PropPlacement[]; landmarks: LandmarkStand[] } {
   const placements: PropPlacement[] = [];
   const admitted: LandmarkStand[] = [];
@@ -699,7 +701,7 @@ export function placeAll(
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
     // Last, since a growth gives way to whatever stands where it would.
     const plans = admitted.map(({ plan }) => plan);
-    placements.push(...wallReefs({ terrain, fields, standing: placements, plans }, specs));
+    placements.push(...wallReefs({ terrain, fields, standing: placements, plans, floorM }, specs));
   }
   return { placements, landmarks: admitted };
 }

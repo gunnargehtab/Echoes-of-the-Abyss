@@ -114,6 +114,8 @@ import {
   cutSeabed,
   EMBER_GAIN,
   emberFlicker,
+  ERODED_MAPS,
+  erodedGroundAtM,
   LIT_ALBEDO_GAIN,
   rebakeSeabedCells,
   SEABED_PX_PER_CELL,
@@ -1667,12 +1669,15 @@ export class PerspectiveView {
    * Whether the ground's cell transitions are drawn eroded
    * (docs/free-water-slice.md §9, "Crater walls"; seabed.ts
    * `erodedGroundAtM`): the free-water study's, on the same switch as its
-   * water, and off on every shipped map. The heightfield, the bake and
-   * every ground read of the view's own take it, so what the eye clears
-   * and what the props stand on is what is drawn.
+   * water, and at High the maps `ERODED_MAPS` names (#2417). The heightfield,
+   * the bake and every ground read of the view's own take it, so what the eye
+   * clears and what the props stand on is what is drawn. It follows the map's
+   * id and the quality, so whatever changes either builds the ground again
+   * (`setMap`, `applyGraphicsQuality`).
    */
   private get erodedGround(): boolean {
-    return this.look === 'free-water';
+    if (this.look === 'free-water') return true;
+    return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
   }
 
   /**
@@ -1681,7 +1686,7 @@ export class PerspectiveView {
    * the free-water study's, which takes the altitude lines off the hulls and
    * leaves depth to the shadows and the section scope
    * (docs/free-water-slice.md §9, "Vertical command", #1772).
-   * The same switch as its water and ground, so a shipped map keeps its
+   * The same switch as its water, so a shipped map keeps its
    * plumbs.
    */
   private get plumbsDrawn(): boolean {
@@ -1988,6 +1993,7 @@ export class PerspectiveView {
    * mission's water holds what its author put in it.
    */
   setMap(mapId: string, beds: readonly KelpBed[] = [], skirmish = false): void {
+    const eroded = this.erodedGround;
     this.mapId = mapId;
     this.environment.setBeds(beds);
     this.environment.setGarden(GARDEN_MAPS.has(mapId));
@@ -2001,7 +2007,11 @@ export class PerspectiveView {
       }
     }
     this.environment.setLandmarks(this.studyLandmarks(mapId));
-    if (this.terrain !== null) this.rebuildDressing();
+    if (this.terrain === null) return;
+    // The room names the map before it sends the ground, so this is a room
+    // that did not: the ground standing is another map's drawing of it.
+    if (this.erodedGround !== eroded) this.rebuildTerrain();
+    else this.rebuildDressing();
   }
 
   /** The public landmarks a layer draws on a map, in this view's look (archStudy.ts). */
@@ -4117,6 +4127,11 @@ export class PerspectiveView {
     // included. Normal play rebuilds only here; the opt-in study also selects
     // its budgeted instances when the camera changes. Rung 3, ground.
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    this.environment.setDrawnFloor(
+      this.erodedGround
+        ? (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM).floorM
+        : undefined
+    );
     if (this.dreamCover !== null) {
       this.dreamCover.setTerrain(terrain, groundY);
       this.environment.rebuild(terrain, groundY, this.dreamCover.update(this.camera) ?? []);
@@ -4215,7 +4230,9 @@ export class PerspectiveView {
    * whole grid. At High its delta now also reads the wall shade over the
    * whole grid again (`shadeLid`) and stands the ground past the edge again
    * (`buildOuterGround`), inside the frame the delta arrives in. Its fixture
-   * authors no delta, which is why neither is made local to the change.
+   * authors no delta, which is why neither is made local to the change. The
+   * shipped maps drawn eroded (seabed.ts `ERODED_MAPS`) pay the first of those
+   * too, and see no delta either: a mission alone writes ground.
    */
   private patchTerrain(touched: CellRect): void {
     const terrain = this.terrain;

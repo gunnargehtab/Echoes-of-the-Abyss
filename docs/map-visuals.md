@@ -81,8 +81,8 @@ reference, the way `WATER_RAMP` is: the values are TUNABLE, the shape is not.
   Edges on the map's own perimeter are the rim's, not the coast's. The fills either side
   ease into each other across 60 m of the edge ([art-direction.md](art-direction.md),
   "Reading the Sea Floor"); the dashed coast is what states the boundary, so the ink stays
-  on the edge whatever the fill does beside it. The free-water study is the one exception
-  (the study's clause below).
+  on the edge whatever the fill does beside it. The free-water study is one exception, and the
+  Kelp Labyrinth at High the other (their clauses below).
 - **No isobaths.** No line contours the floor's depth. Until 28 November 2026 a minor line
   ran every 100 m of the authored floor, a major one at each depth-band boundary and a double
   rule at the thermocline. The owner asked for no grey lines on the terrain, a sore to the
@@ -97,9 +97,9 @@ Six rules ride with the ink, and each is a review question:
 
 1. **Ink traces the authored cells, never the texture.** The detail relief is render-only
    texture; a line drawn off it would dress noise up as measurement. The coastlines lie on the
-   cell edges the author wrote. The free-water study rounds its cells (the study's clause
-   below), and its ink traces that ground: a second reading of the same cells, not texture
-   laid on them.
+   cell edges the author wrote. The free-water study, and the Kelp Labyrinth at High, round
+   their cells (their clauses below), and the ink traces that ground: a second reading of the
+   same cells, not texture laid on them.
 2. **Ink reveals nothing a client does not already hold.** The floor, the ceiling and the biome
    of every cell are public map data. Ink reads nothing else — no contact, no field, no veil.
 3. **Ink is hue-neutral.** One colour, near-grey with the canvas's blue memory, no more
@@ -141,7 +141,28 @@ run where that ground changes kind, and the fills ease across its edges, so the 
 with the ground it lies on. Rules 2 to 6
 hold unchanged. The PF boundary the simulation prices is still the cell edge, and the
 console's scope still draws the cells square. Every shipped map keeps its coastlines on the
-cell edges. Free water on a shipped map is its own epic, and decides this again.
+cell edges, but for the one below.
+
+**The Kelp Labyrinth's clause.** Its walls stood up in #2368, and drawn on the cell edges they
+are ruled boxes with flat sides. On 27 December 2026 the owner asked in session for the
+study's edges there
+([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So at the High
+graphics quality this map draws its ground, its ink and its fills by the study's clause,
+with the study's numbers and its coral benches. **The look is in development**: its numbers
+stay TUNABLE, and the owner's acceptance on the named GPU's frames is what makes them SPEC.
+
+- **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
+  hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.
+- **Low draws the cell edges**, as it did, and so does every other shipped map.
+- **The map's symmetry is the cells'.** The wander is one field over the plan, so the four
+  quarters are the same ground to play on and not the same picture.
+- **A hull keeps its depth where the drawing lets it.** The view lifts a hull that the drawn
+  ground would cover. The faces are steeper than the plain slope, so a hull near a foot is
+  lifted less often, and one beside the top of a wall that bows toward it is lifted
+  slightly more ([issue-2417](screenshots/issue-2417/README.md) has the count).
+
+A map joins by name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own
+frames.
 
 ## 5. The loudness ladder — SPEC
 

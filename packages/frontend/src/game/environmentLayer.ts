@@ -368,6 +368,8 @@ export class EnvironmentLayer {
   private beds: readonly KelpBed[] = [];
   /** Whether its open kelp is a garden's, and stands in lines (environment.ts `GARDEN`). */
   private garden = false;
+  /** The floor as drawn, where the view erodes the cells (environment.ts `MapDressing.floorM`). */
+  private drawnFloorM: ((xM: number, yM: number) => number) | undefined;
   /** Which of them lie open, and how much of its height each one's kelp stands at now. */
   private bedOpens: boolean[] = [];
   private bedHeights: number[] = [];
@@ -427,6 +429,7 @@ export class EnvironmentLayer {
       beds: this.beds,
       garden: this.garden,
       high: this.worldPass,
+      floorM: this.drawnFloorM,
     });
   }
 
@@ -636,6 +639,11 @@ export class EnvironmentLayer {
   /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
   setGarden(garden: boolean): void {
     this.garden = garden;
+  }
+
+  /** Take the floor as the view draws it, or undefined where it draws the plain blend. The caller rebuilds. */
+  setDrawnFloor(floorM: ((xM: number, yM: number) => number) | undefined): void {
+    this.drawnFloorM = floorM;
   }
 
   /**
