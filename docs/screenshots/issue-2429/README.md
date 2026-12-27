@@ -59,7 +59,7 @@ the dust covers that pass, 0.52 million pixels, at its densest second:
 | 120 m off, in the middle of it | 74.9 | 38.8 million |
 
 What that is in milliseconds only a GPU says. The prologue's dearest camera takes 2.52 ms of gate 6's 8 without it
-([the run](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2433)).
+([the run](../issue-2378/gpu/README.md#gate-6)).
 
 That pass is half the frame's size each way. So where a rock stands in front of the dust, the dust's edge along it steps by
 two pixels, as the light of a growth and of a searchlight does there.
