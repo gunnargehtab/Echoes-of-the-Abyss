@@ -78,7 +78,9 @@ left on, every edge moves about a pixel in either pair, so those takes were not 
 
 - **Triangles.** 98,304 more in the ground, High's alone: over the whole map with the HUD the frame goes from 930,371 to
   1,145,035, the ink's second draw of the ground among them.
-- **The start of a match.** The ground takes about 1.1 s longer to build, once, in this container: 21 to 760 ms for its
-  shape and 754 to 1,103 ms for its picture, the median of five in Node.
-- **A frame's time** is not read here. It is owed on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+- **The start of a match.** A room sends its ground on the join and as the match starts. `main` builds it both times, and
+  this keeps the one standing. In this container a page is held 1.38 s twice on `main`, and 2.17 s once at `ad75e63c8`, all of it
+  in the lobby. The first build of this change was held twice for over 3 s, which the GTX 1070 found
+  ([#2422](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2422)): it read all twelve kinds of ground at each
+  point, and placed every prop again as each model landed. What is drawn has not changed by a byte since.
+- **A frame's time** is the GTX 1070's to say, on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
