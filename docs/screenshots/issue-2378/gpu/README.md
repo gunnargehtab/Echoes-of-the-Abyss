@@ -5,7 +5,8 @@ The run [#2425](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2425) o
 GTX 1070, in Edge with no window, at 1,920 × 1,080 and `61d29200c`, with the arch's lamps at the full strength the owner
 picked ([#2430](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2430)).
 
-- **The look matches [the software frames](../README.md).** It is for the owner to accept.
+- **The look matches [the software frames](../README.md).** **The owner accepted it as built** on
+  27 December 2026, on these frames.
 - **Gate 6 passes:** 2.52 ms of 8 at the dearest camera.
 - **The prologue is ready about 2.7 s later at High than at Low** ([below](#the-start)).
 - **The arch's fall is not here.** Its dust is being built in
