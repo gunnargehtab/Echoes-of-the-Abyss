@@ -25,8 +25,8 @@ frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
   from its wall. It has the same 71 colonies and 464 growths, at the foot of the same walls, with the same light. A colony
   that another would crowd, round a worn corner, slides up to 75 m along its wall.
 - **Nothing loose stands on a face.** Eight clumps of coral and two slabs would have stood on faces of 43 to 78 degrees.
-  On the plain ground the same ten stand on slopes of 37 to 62. Each stands on the nearest level of its own cell now, and
-  a slab's scour goes with it. Kelp, vents and ore did not have to move.
+  On the plain ground the same ten stand on slopes of 37 to 62. Each stands on the nearest level of its own cell now,
+  clear of the cell's edge, and a slab's scour goes with it. Kelp, vents and ore did not have to move.
 - **Coral kept its square blocks.** The crater cuts them into benches. The owner chose on 23 December to leave a reef's as
   they are ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
 - **The arches and the two wall tunnels keep straight sides**, since a roof holds the cell edges under it. The stone over
@@ -54,9 +54,9 @@ The share of the frame under 2 % of white ([sheet.py](sheet.py)):
 
 | | Before | After |
 | --- | ---: | ---: |
-| Over the maze | 48.5 % | 44.5 % |
-| Down a corridor | 27.4 % | 29.0 % |
-| Down on an arch | 20.5 % | 14.5 % |
+| Over the maze | 48.5 % | 44.2 % |
+| Down a corridor | 27.4 % | 28.9 % |
+| Down on an arch | 20.5 % | 14.4 % |
 | At the arch | 27.5 % | 20.0 % |
 | Along the south wall | 62.1 % | 59.2 % |
 
