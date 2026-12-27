@@ -4363,9 +4363,23 @@ that ground can wear without saying something false. **Kelp** says that the wate
 slows and hides a hull, and down there it does neither. **A vent, a crystal or a lamp** says
 heat, a field or people. **An animal's** light reaches no ground. A wall whose foot lies
 deeper than 1,800 m keeps its dark, which is the Abyssal's. The rule names no map, and the
-Labyrinth is the one shipped map with such walls. Its numbers are TUNABLE until the owner
-accepts a frame ([issue-2368](screenshots/issue-2368/reef/README.md)): `REEF` in
-`packages/frontend/src/game/wallReef.ts`, and `HIGH_GRAPHICS.WALL_REEF`.
+Labyrinth is the one shipped map with such walls. The owner took it as built on 27 December
+2026, on the named GPU's frames, over the same colonies a third brighter and over a smaller
+one on every cell ([issue-2368](screenshots/issue-2368/reef/README.md)). So what this
+paragraph says of where a colony stands and how many growths it has is SPEC. The light's
+numbers are SPEC too: the table below and `HIGH_GRAPHICS.WALL_REEF`
+(`packages/shared/src/constants.ts`) say the same thing, and
+`packages/frontend/test/highSpec.test.ts` holds them together. How a colony's growths stand
+to one another, the rest of `REEF` in `packages/frontend/src/game/wallReef.ts`, stays TUNABLE.
+
+| What | Constant | Value |
+| --- | --- | --- |
+| The light level ground takes directly under a colony of size 1, which has seven growths; under a plant it is 4 | `WALL_REEF.POWER` | 12 |
+| How far that light reaches, metres | `WALL_REEF.RADIUS_M` | 320 |
+| How high over the ground it stands, which is how wide its pool is, metres | `WALL_REEF.HEIGHT_M` | 110 |
+| How high over the colony's heart a hull takes it from, metres | `WALL_REEF.STANDS_M` | 45 |
+| How far a growth's own glow reaches in the water, at a scale of 1, metres | `WALL_REEF.TIP_RADIUS_M` | 26 |
+| How far off the slope that glow stands, at a scale of 1, metres | `WALL_REEF.TIP_UP_M` | 9.5 |
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart

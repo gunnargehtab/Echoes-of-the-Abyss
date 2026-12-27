@@ -582,8 +582,8 @@ export const HIGH_GRAPHICS = {
     EMBER_SHARE: 0.2,
   },
   /**
-   * TUNABLE until the owner accepts a frame (docs/art-direction.md,
-   * "Environmental Shapes"; #2368): the light of the living coral at a kelp
+   * SPEC — docs/art-direction.md, "Environmental Shapes" (#2368, accepted on
+   * 27 December 2026): the light of the living coral at a kelp
    * wall's foot (wallReef.ts), in `flora-biolight`. A colony is one light
    * outside `WORLD_LIGHT.MAX`, for the ground and for a hull, and its numbers
    * mean what a family's do: `POWER` at size 1, against a plant's 4;
