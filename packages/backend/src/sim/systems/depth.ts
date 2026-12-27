@@ -346,8 +346,13 @@ function followTheFloor(world: SimWorld, eid: number): void {
 
   // Retarget only past the arrival epsilon: the travel below snaps and clears
   // `active` on arrival, and re-arming it every tick for a station the hull
-  // already keeps would flicker the order in the player's own payload.
-  if (Math.abs(target - Position.depth[eid]!) <= DEPTH.ARRIVAL_EPSILON_M) return;
+  // already keeps would flicker the order in the player's own payload. A climb or a dive
+  // begun for ground that no longer asks for it ends here, though, and not at its old end: a
+  // hull let by at its place's depth climbed on past it and had to dive back (#2385).
+  if (Math.abs(target - Position.depth[eid]!) <= DEPTH.ARRIVAL_EPSILON_M) {
+    if (DepthOrder.active[eid] === 1) DepthOrder.targetM[eid] = target;
+    return;
+  }
 
   DepthOrder.targetM[eid] = target;
   DepthOrder.active[eid] = 1;

@@ -863,6 +863,33 @@ describe('a silent hull keeps its silence on a way that asks no dive of it (#238
     assert.deepEqual(bobbed, [], `${bobbed.length} of 100`);
   });
 
+  it('nor rises past the depth of its place and dives back to it', () => {
+    // It rises for the second floor, and that opens a straighter way over the third, which it
+    // is to rise for too. Level with its place at 1,350 m it is let by, and rises no further:
+    // on to 1,330 m, it had 20 m to dive again.
+    const terrain = new Terrain(3000, 3000, 250, { floorM: 1400 });
+    for (const [col, floorM] of [
+      [1, 1380],
+      [2, 1360],
+      [6, 1380],
+    ] as const) {
+      terrain.fillGround(250 * col, 0, 250, 250, { floorM });
+    }
+    const m = plainMatch(terrain);
+    const own = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
+    const eid = spawnUnit(m.world, { ...own, x: 200, y: 125, depth: 1370 });
+    m.setSilentRunning(0, eid, true);
+    m.orderMove(0, eid, 1625, 125, false, 1380);
+    let shallowest = 1370;
+    for (let t = 0; t < 120 && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
+      m.update(STEP_MS);
+      shallowest = Math.min(shallowest, Position.depth[eid]!);
+    }
+    assert.equal(MoveOrder.active[eid], 0, 'the premise: it arrives');
+    assert.equal(shallowest, 1350);
+    assert.equal(SilentRunning.active[eid], 1, 'it dived on the way');
+  });
+
   it('and stopped over a deep it only crossed, it goes down to it, and is heard', () => {
     const m = new Match(mapById('abyssal-rift-corridor')!, { fauna: false, seed: 9 });
     m.addPlayer(0, Faction.Directorate);
