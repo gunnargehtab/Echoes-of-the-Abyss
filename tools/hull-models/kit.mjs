@@ -322,8 +322,25 @@ export function loft(profile, facets = 10, phase = 0) {
  * closed profile: a count must not hear of the underside.
  */
 export function closedRidge(face, facets, phase = 0) {
+  return closedLathe(face, facets, phase).rotateZ(-Math.PI / 2);
+}
+
+/**
+ * `closedRidge` before it is laid along X: the same solid about Y, stations
+ * `[h, r]` running up, for a ring a builder lathes upright in a frame of its
+ * own. The ends need not share a radius. The Verger's hatch rings swell from
+ * a foot inside the skin and draw in to a lip (pelagia.mjs `bayHatches`), and
+ * were lathed open like the rest: a view into a mouth from low on the beam
+ * saw up to 0.97 m² of the far wall's inside under the lip, culled (#2193).
+ * The profile runs back from the last station to the first, a cone where
+ * the two radii differ, and it faces the axis all the same.
+ */
+export function closedLathe(face, facets, phase = 0) {
   const repeat = face.length - 1;
-  const geo = loft([...face, face[repeat], face[0]], facets, phase);
+  const pts = [...face, face[repeat], face[0]].map(
+    ([h, r]) => new THREE.Vector2(Math.max(r, 0.001), h)
+  );
+  const geo = new THREE.LatheGeometry(pts, facets, phase);
   const len = face.length + 2;
   // Two triangles to a quad, `len - 1` quads to a facet, in station order.
   const index = geo.getIndex().array;
@@ -635,11 +652,14 @@ export function mitredTube(points, r, { facets = 6, down = [0, -1, 0], caps = tr
 export function louvres(root, name, mat, opts) {
   const { x, y, z = 0, length, count, pitch, slat = pitch * 0.8, tilt = 0.5, t = 0.15 } = opts;
   for (let i = 0; i < count; i++)
-    add(root, `${name}_${i}`, box(length, t, slat), mat, [x, y, z + (i - (count - 1) / 2) * pitch], [
-      tilt,
-      0,
-      0,
-    ]);
+    add(
+      root,
+      `${name}_${i}`,
+      box(length, t, slat),
+      mat,
+      [x, y, z + (i - (count - 1) / 2) * pitch],
+      [tilt, 0, 0]
+    );
 }
 
 /** A strut between two points, oriented by quaternion — no Euler-order guesswork. */
@@ -788,8 +808,7 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
   }));
   // A point is two or three cells at the maps' density, too few to compare
   // with the next, so a rank's are read again at four times it.
-  const finely = () =>
-    new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
+  const finely = () => new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
   return {
     lit,
     totalM2: +lit.reduce((s, l) => s + l.m2, 0).toFixed(1),
@@ -1140,13 +1159,11 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
       lobes.size
     )
   );
-  add(
-    root,
-    'vent_mouth',
-    cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)),
-    mouth,
-    [0, ember.y, 0]
-  );
+  add(root, 'vent_mouth', cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)), mouth, [
+    0,
+    ember.y,
+    0,
+  ]);
   add(
     root,
     'apron',
@@ -1203,7 +1220,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, (pipe.from + pipe.to) / 2, pipe.y),
     [0, -a, -Math.PI / 2]
   );
-  add(root, 'valve_block', box(valve.block, valve.block, valve.block), rock, polar(a, valve.at, pipe.y), yaw);
+  add(
+    root,
+    'valve_block',
+    box(valve.block, valve.block, valve.block),
+    rock,
+    polar(a, valve.at, pipe.y),
+    yaw
+  );
   // The stem's and the legs' counts are the file's six unless a navy asks its rule (#919).
   add(
     root,
@@ -1224,7 +1248,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
   // a fixture on a pipe is, and reads the same on all four.
   const lampY = pipe.y + pipe.r + lamps.size[1] / 2 - lamps.sink;
   for (let i = 0; i < lamps.count; i++)
-    add(root, `pipe_lamp_${i}`, box(...lamps.size), lamp, polar(a, lamps.from + lamps.pitch * i, lampY), yaw);
+    add(
+      root,
+      `pipe_lamp_${i}`,
+      box(...lamps.size),
+      lamp,
+      polar(a, lamps.from + lamps.pitch * i, lampY),
+      yaw
+    );
   add(
     root,
     'riser',
@@ -1233,7 +1264,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, riser.at, riser.y)
   );
   add(root, 'platform', box(...platform.size), deck, polar(a, platform.at, platform.y), yaw);
-  add(root, 'platform_flood', box(...platform.flood.size), flood, polar(a, platform.at, platform.flood.y), yaw);
+  add(
+    root,
+    'platform_flood',
+    box(...platform.flood.size),
+    flood,
+    polar(a, platform.at, platform.flood.y),
+    yaw
+  );
   for (const [tag, sgn] of [
     ['a', -1],
     ['b', 1],
@@ -1438,13 +1476,11 @@ export function slipwayGantry(root, { beam, trolley, cable, worklight }, opts) {
   add(g, 'gantry_beam', box(...beamBar.size), beam, [x, beamBar.y, 0]);
   add(g, 'gantry_trolley', box(...crab.size), trolley, [x, crab.y, crab.z]);
   // The cable is the file's four-sided fall unless a navy asks its rule (#919).
-  add(
-    g,
-    'gantry_cable',
-    cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)),
-    cable,
-    [x, fall.y, crab.z]
-  );
+  add(g, 'gantry_cable', cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)), cable, [
+    x,
+    fall.y,
+    crab.z,
+  ]);
   add(g, 'gantry_worklight', box(...light.size), worklight, [
     x + beamBar.size[0] / 2 + light.clear,
     light.y,
@@ -1742,7 +1778,8 @@ export function tapExport(fn) {
 export async function exportGlb(root, filename, { occlusion = null, trim = null } = {}) {
   if (exportTap) return exportTap(root, filename);
   const out = outputPath(filename);
-  const laid = trim && (trim.coats ? layoutCoats(root, trim) : layoutTrim(root, sheetLayout(trim), trim));
+  const laid =
+    trim && (trim.coats ? layoutCoats(root, trim) : layoutTrim(root, sheetLayout(trim), trim));
   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
   const unflatten = flatFacets(root);
   const unshare = shareAlike(root);
@@ -2570,7 +2607,15 @@ export function crusher(root, mats, opts = {}) {
   } = opts;
   frame.part(root, 'crusher_house', box(...house.size), mats.house, house.at, house.rot);
   frame.part(root, cowl.name ?? 'crusher_cowl', cowl.geo, mats.cowl, cowl.at, cowl.rot, cowl.scale);
-  frame.part(root, 'crusher_maw', maw.geo ?? box(...maw.size), mats.maw, maw.at, maw.rot, maw.scale);
+  frame.part(
+    root,
+    'crusher_maw',
+    maw.geo ?? box(...maw.size),
+    mats.maw,
+    maw.at,
+    maw.rot,
+    maw.scale
+  );
 }
 
 /**
@@ -2600,7 +2645,12 @@ export function exhaustStacks(root, { steel, glow }, opts = {}) {
         root,
         `exhaust_stack_${s.n}`,
         geo('stack', () =>
-          cyl(stack.radii[0], stack.radii[1], stack.h, asked(stack.facets, Math.max(...stack.radii)))
+          cyl(
+            stack.radii[0],
+            stack.radii[1],
+            stack.h,
+            asked(stack.facets, Math.max(...stack.radii))
+          )
         ),
         steel,
         s.at,
@@ -2689,7 +2739,11 @@ export function conveyorGantry(root, mats, opts = {}) {
         // files' own numbers and pass nothing; the Order's row hung over
         // the belt and takes its second rail (#907, refinery-hadron.mjs).
         const placement = side.lights.on
-          ? seat(gantry, side.lights.on, station, { stand: lights.r, sink: lights.r / 2, drop: true })
+          ? seat(gantry, side.lights.on, station, {
+              stand: lights.r,
+              sink: lights.r / 2,
+              drop: true,
+            })
           : { at: station };
         frame.place(
           gantry,

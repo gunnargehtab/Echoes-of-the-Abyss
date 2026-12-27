@@ -14,7 +14,7 @@ import { readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
-import { loft, ventWellhead } from '../kit.mjs';
+import { closedLathe, loft, ventWellhead } from '../kit.mjs';
 import { growthRings } from '../factions/pelagia.mjs';
 import { isClosed, readGlb, sceneParts, windingFault } from '../glb.mjs';
 
@@ -216,4 +216,74 @@ test('no committed Vent Tap carries an open clamp or manifold ring', () => {
   // Four navies, two rings each: a rename must not pass this by finding none.
   assert.equal(seen.length, 8);
   assert.deepEqual(open, []);
+});
+
+/*
+ * pelagia.mjs `bayHatches` lathes the Verger's muscle rings upright in each
+ * hatch's own frame, from a foot inside the skin out to a lip that draws in,
+ * and lathed them open too: a view into a mouth from low on the beam saw up
+ * to 0.97 m² of the far wall's inside under the lip, culled (#2193). kit.mjs
+ * `closedLathe` is `closedRidge` about Y, and closes a face whose ends stand
+ * at two radii with a cone.
+ */
+// The rank's own ring on the Verger: foot, swell, crown, lip.
+const MUSCLE = [
+  [-1.6, 3.01],
+  [0, 3.01],
+  [0.72, 3.31],
+  [1.28, 3.47],
+  [1.6, 3.5],
+  [1.82, 3.29],
+  [2, 2.75],
+];
+
+function muscle(facets) {
+  const solid = new THREE.Mesh(closedLathe(MUSCLE, facets));
+  const open = new THREE.Mesh(
+    new THREE.LatheGeometry(
+      MUSCLE.map(([h, r]) => new THREE.Vector2(r, h)),
+      facets
+    )
+  );
+  const [part, band] = [solid, open].map((mesh) => {
+    const root = new THREE.Group().add(mesh);
+    root.updateMatrixWorld(true);
+    return sceneParts(root).parts[0];
+  });
+  return { part, band };
+}
+
+test('a ring that draws in from its foot to its lip closes as a solid that faces out', () => {
+  for (const facets of WELLHEAD_COUNTS) {
+    const { part, band } = muscle(facets);
+    assert.equal(isClosed(band), false, `the band at ${facets} is closed: the test reads nothing`);
+    assert.ok(isClosed(part), `the ring at ${facets} is open`);
+    assert.equal(windingFault(part), null, `the ring at ${facets} faces in`);
+    assert.deepEqual([...corners(part)].sort(), [...corners(band)].sort(), 'corners moved');
+    const is = corners(part, true);
+    const lost = [...corners(band, true)].filter((c) => !is.has(c));
+    assert.deepEqual(lost, [], `the ring at ${facets}: corners lost the band's normal`);
+  }
+});
+
+test('no committed model carries an open ring, but the two half rings on the Refinery', () => {
+  // `roof_ring_0` and `_1` on the Commune's Refinery are half toruses over a
+  // half drum. Their cut ends lie on the crusher house's top face, and no
+  // view from over the seabed sees into them: 0 m² through, measured (#2193).
+  const HALF = ['refinery-pelagia.glb roof_ring_0', 'refinery-pelagia.glb roof_ring_1'];
+  const open = [];
+  let seen = 0;
+  let hatches = 0;
+  for (const file of readdirSync(MODELS).filter((f) => f.endsWith('.glb')))
+    for (const part of readGlb(join(MODELS, file)).parts)
+      if (/(^|_)rings?(_|$)/.test(part.name)) {
+        seen++;
+        if (/^hatch_[sp]\d_ring$/.test(part.name)) hatches++;
+        if (!isClosed(part)) open.push(`${file} ${part.name}`);
+      }
+  // A rename must not pass this by finding none: the Verger's four hatches,
+  // and the library's count is far past them.
+  assert.equal(hatches, 4);
+  assert.ok(seen > 200, `${seen} ring parts read`);
+  assert.deepEqual(open, HALF);
 });

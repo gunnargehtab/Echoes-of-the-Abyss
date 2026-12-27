@@ -57,6 +57,7 @@ import {
   plan,
   loft,
   closedRidge,
+  closedLathe,
   sweep,
   uvAlike,
   bothSides,
@@ -3908,7 +3909,8 @@ export function drumRings(root, mat, opts) {
   const { name, first = 0, on, stations, lift = 0.5, cut: rule = METRE } = opts;
   noCount(name, opts, 'facets');
   const drum = root.getObjectByName(on);
-  if (!drum || drum.parent !== root) throw new Error(`${name}: no drum named ${on} on ${root.name}`);
+  if (!drum || drum.parent !== root)
+    throw new Error(`${name}: no drum named ${on} on ${root.name}`);
   const p = drum.geometry.parameters;
   if (p.height === undefined) throw new Error(`${name}: ${on} is not a cylinder`);
   const { radiusTop, radiusBottom, height, thetaStart = 0, thetaLength = TAU } = p;
@@ -4291,12 +4293,13 @@ const puckerProfile = ({ r, depth, knot = 0.55 }) =>
  * below the centre it sits — holding in that frame a `_ring`, the muscle
  * ring: a ridge lathed round the axis from `sink` inside the skin to
  * `proud` outside it, swelling to `crown` at `throat` inside the mouth and
- * drawing in to `lip` at it; a `_rim`, the lit lip, a torus of `rim.r` and
+ * drawing in to `lip` at it, a solid whose bore runs from the lip back to
+ * the foot (kit.mjs `closedLathe`, #2193); a `_rim`, the lit lip, a torus of `rim.r` and
  * `rim.tube` lying `rim.at` up the axis — on the crown's own station unless
  * said, where it is the widest thing at the mouth and nothing of the ring
  * stands over it from above; and a `_door`, the membrane valve, a lens
  * `door.r` across and `door.squash` of that tall, its edge sunk `door.sink`
- * below the lip and out through the ring's wall so the bore never shows,
+ * below the lip and out through the bore's wall so nothing shows behind it,
  * bulging out through the mouth, in the lamp family's unlit finish —
  * "the doors behind the rims stay dark until the bays are occupied" is a
  * later band, and a later band is cladding (docs/models-plan.md §3.2).
@@ -4368,12 +4371,10 @@ export function bayHatches(root, { ring: ringMat, rim: rimMat, door: doorMat }, 
           [proud - throat, crown],
           [proud, lip],
         ];
+    // A solid, closed from the lip back to the foot (kit.mjs `closedLathe`,
+    // #2193), and counted on the face alone, as every ring is.
     const n = rule.lathe(profile, { parent: frame });
-    const band = new THREE.LatheGeometry(
-      profile.map(([h, rr]) => new THREE.Vector2(rr, h)),
-      n
-    );
-    add(frame, `${name}_ring`, band, ringMat);
+    add(frame, `${name}_ring`, closedLathe(profile, n), ringMat);
     const [radial, tubular] = rule.torus(rim.r, rim.tube, { parent: frame });
     add(
       frame,
@@ -4955,7 +4956,15 @@ export function chargeCups(
       lens
     );
     if (node)
-      add(root, `${name}_node`, orb(...nodeFacets), nodeMat, [x - r, top - 0.2, z], [0, 0, 0], nodeS);
+      add(
+        root,
+        `${name}_node`,
+        orb(...nodeFacets),
+        nodeMat,
+        [x - r, top - 0.2, z],
+        [0, 0, 0],
+        nodeS
+      );
     // The leaf turns about its hinge on the cup's aft lip, where a node
     // sits when one is built: a roll of `open` about Z lifts its
     // forward edge, and its root stays on the hinge.
@@ -5463,8 +5472,7 @@ function drawnIn(outline, by) {
 }
 
 /** Whether three places in plan, `[x, z]`, are wound to face up. */
-const facesUp = ([ax, az], [bx, bz], [cx, cz]) =>
-  (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0;
+const facesUp = ([ax, az], [bx, bz], [cx, cz]) => (bz - az) * (cx - ax) - (bx - ax) * (cz - az) > 0;
 
 /** The ground an outline covers in plan. */
 const groundOf = (loop) =>
@@ -5482,7 +5490,8 @@ function outlineOf(tris) {
   for (const tri of tris)
     tri.forEach((from, i) => {
       const to = tri[(i + 1) % 3];
-      if (!edges.delete(`${key(to)}|${key(from)}`)) edges.set(`${key(from)}|${key(to)}`, [from, to]);
+      if (!edges.delete(`${key(to)}|${key(from)}`))
+        edges.set(`${key(from)}|${key(to)}`, [from, to]);
     });
   const next = new Map([...edges.values()].map(([from, to]) => [key(from), to]));
   const [[start]] = edges.values();
@@ -5539,9 +5548,18 @@ function letIn(plate, leaves) {
   return leaves.map(({ points, tris, which }) => {
     const geo = new THREE.BufferGeometry();
     const flat = (each, size) => new THREE.Float32BufferAttribute(points.flatMap(each), size);
-    geo.setAttribute('position', flat(([x, z]) => [x, top, z], 3));
-    geo.setAttribute('normal', flat(() => [0, 1, 0], 3));
-    geo.setAttribute('uv', flat(([, , s, t]) => leafUv(which, s, t), 2));
+    geo.setAttribute(
+      'position',
+      flat(([x, z]) => [x, top, z], 3)
+    );
+    geo.setAttribute(
+      'normal',
+      flat(() => [0, 1, 0], 3)
+    );
+    geo.setAttribute(
+      'uv',
+      flat(([, , s, t]) => leafUv(which, s, t), 2)
+    );
     geo.setIndex(
       tris.flatMap((tri) => (facesUp(...tri.map((i) => points[i])) ? tri : [...tri].reverse()))
     );
@@ -6293,8 +6311,12 @@ export function stalkedPod(root, skin, opts) {
       ? a * Math.sqrt(1 - (1 - f / full) ** 2)
       : a * (1 - ((f - full) / (1 - full)) ** fall);
   const spans = Math.ceil(length / 3.5);
-  const shares = [...new Set([0, 0.03, full, ...Array.from({ length: spans }, (_, i) => (i + 1) / spans)])];
-  const knots = shares.sort((p, q) => q - p).map((f) => [-f * length, f === 0 || f === 1 ? 0 : halfAt(f)]);
+  const shares = [
+    ...new Set([0, 0.03, full, ...Array.from({ length: spans }, (_, i) => (i + 1) / spans)]),
+  ];
+  const knots = shares
+    .sort((p, q) => q - p)
+    .map((f) => [-f * length, f === 0 || f === 1 ? 0 : halfAt(f)]);
   const profile = fairedProfile(knots, 2).map(([x, r]) => [hx + x, r]);
   const scale = [1, squash, 1];
   const n = rule.lathe(profile, { scale });
