@@ -28,7 +28,7 @@ Low on the left and High on the right, from one camera each, at 1,920 × 1,080 w
 ![A lamp on the paving from 260 m](pair-G.jpg)
 
 With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg). The [clip](clip.mp4) is the camera coming down from the first
-to the second, 70 frames posed one by one, so the clock runs fast in it.
+to the second, 60 frames posed one by one, so the clock runs fast in it.
 
 ## Sand on the paving, or none
 
@@ -40,8 +40,8 @@ the court takes none, on the right, and the ground round it keeps its silt and t
 ## How they were taken
 
 [capture.mjs](capture.mjs) holds the cameras and says how to run it. High is `3a6b1b90d`, but for the left half of
-the pair above, which is `e90f2a3c6`. Low on the left is
-`e90f2a3c6`. The control's `before` is `05e0ff306`, the version before this change, and its `after` is `3a6b1b90d`.
+the pair above, which is `e90f2a3c6`, as Low's side of every pair is. The control's `before` is `05e0ff306`, the version
+before this change, and its `after` is `3a6b1b90d`.
 
 ## Low does not move
 
