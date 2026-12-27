@@ -168,7 +168,7 @@ import { installRoofStone, ROOF_GRAIN_ATTRIBUTE } from './roofStone.ts';
 import { OwnMotion, type Attitude } from './ownMotion.ts';
 import { OrdnanceLayer } from './ordnanceLayer.ts';
 import { HullWake, wakeStrength, type WakeSource } from './hullWake.ts';
-import { HullHits, flashedGlow, hitStrength } from './hullHit.ts';
+import { HullHits, flashedGlow, hash, hitStrength } from './hullHit.ts';
 import { GunFire, isSiegeHull } from './gunFire.ts';
 import { SiltPlume, plumeStrength, type PlumeSource } from './siltPlume.ts';
 import { WorkLights } from './workLight.ts';
@@ -654,6 +654,63 @@ const HORIZON_T = 1e6;
  */
 const ROOF_INSET_M = 2 * MOVEMENT.ARRIVAL_EPSILON_M;
 
+/**
+ * #2259's mock-up. `v`: 0 nothing, as today; 1 the hit's spray at full strength; 2 the hull
+ * settles and goes dark. `at`: seconds since the loss to hold the whole view at, or null to
+ * run. Held, the view takes no further snapshot, keeps the wreck, and `v` may change.
+ */
+interface LossHook {
+  v: number;
+  at: number | null;
+  epoch: number | null;
+  held: boolean;
+  last: { x: number; z: number; depthM: number; radiusM: number } | null;
+}
+const LOSS_OFF: LossHook = { v: 0, at: null, epoch: null, held: false, last: null };
+const lossHook = (): LossHook =>
+  typeof window === 'undefined'
+    ? LOSS_OFF
+    : ((window as unknown as { __loss?: LossHook }).__loss ??= { ...LOSS_OFF });
+/** The clock the view draws at: the real one, or the held one. */
+const lossClock = (nowMs: number): number => {
+  const hook = lossHook();
+  return hook.at !== null && hook.epoch !== null ? hook.epoch + hook.at * 1000 : nowMs;
+};
+/**
+ * The wreck's shape in time. LIFE_S: how long it is drawn. LAMPS_S: by when its lamps are
+ * out. SINK and DRIFT: how far it sinks, in its own half-lengths, and the share of its way
+ * it keeps. ROLL and PITCH: how far it lists and noses down, radians. FADE_FROM: the share
+ * of its life after which it thins away. BUBBLE_MS: one bubble off it that often.
+ */
+const WRECK = {
+  LIFE_S: 2.2,
+  LAMPS_S: 1.5,
+  FLASH_S: 0.14,
+  SINK: 1.1,
+  DRIFT: 0.6,
+  ROLL: 0.6,
+  PITCH: 0.22,
+  FADE_FROM: 0.3,
+  BUBBLE_MS: 60,
+} as const;
+interface Wreck {
+  model: RosterModelInstance;
+  bornAt: number;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  roll: number;
+  pitch: number;
+  vx: number;
+  vz: number;
+  radiusM: number;
+  stands: boolean;
+  rest: number;
+  side: number;
+  nextBubbleAt: number;
+}
+
 interface EntityHandle {
   mesh: Mesh;
   /** Its slot in the batched depth cues — the plumb line and ground shadow
@@ -1117,6 +1174,10 @@ export class PerspectiveView {
   private readonly wakeSources: WakeSource[] = [];
   /** The flash and spray on an own hull or structure hit (hullHit.ts, #1510). */
   private readonly hits = new HullHits();
+  /** #2259's mock-up: the bubbles off a sinking wreck, the way each lost hull had on, the wrecks. */
+  private readonly wreckBubbles = new HullHits();
+  private readonly lostNow = new Map<number, { speed: number; heading: number }>();
+  private readonly wrecks: Wreck[] = [];
   /** The silt plume under every own harvester while it dredges (siltPlume.ts, #1512). */
   private readonly plume = new SiltPlume();
   /** The plume's per-hull inputs, reused frame to frame: nothing allocated. */
@@ -1448,6 +1509,7 @@ export class PerspectiveView {
       this.ordnanceLayer.group,
       this.wake.points,
       this.hits.points,
+      this.wreckBubbles.points,
       this.gunFire.points,
       this.plume.points,
       this.workLights.group,
@@ -2155,11 +2217,21 @@ export class PerspectiveView {
   }
 
   applySnapshot(snapshot: EchoSnapshot): void {
+    if (lossHook().held) return;
     // The session's first state: a placed mission's border fades in (§7.4).
     if (this.worldRegion !== null) this.borderTarget = 1;
     // What each struck entity held before this tick, read before the arrays
     // are replaced: the blow's size is the difference (hullHit.ts).
     const struck = this.hpBeforeHits(snapshot);
+    // The way each lost hull had on, read before the motion forgets it (#2259's mock-up).
+    this.lostNow.clear();
+    for (const event of snapshot.selfEvents) {
+      if (event.kind !== SelfEventKind.Lost) continue;
+      this.lostNow.set(event.unitId, {
+        speed: this.unitHandles.has(event.unitId) ? this.motion.speedOf(event.unitId) : 0,
+        heading: this.headings.get(event.unitId) ?? 0,
+      });
+    }
     // Which harvesters' cargo rose since the last tick, read before the
     // arrays are replaced: that rise is the dredge biting (siltPlume.ts).
     this.markDredging(snapshot.units);
@@ -5797,6 +5869,129 @@ export class PerspectiveView {
     return this.emberSprite;
   }
 
+  /**
+   * #2259's mock-up: an own entity the server says is lost throws the hit's spray at full
+   * strength from where it was drawn, and its model stays as a wreck. One that merely left
+   * the lists is dropped as before.
+   */
+  private loseHandle(group: Group, handle: EntityHandle, id: number): void {
+    const way = this.lostNow.get(id);
+    const hook = lossHook();
+    const held = hook.at !== null;
+    if (way === undefined || (hook.v === 0 && !held)) {
+      this.dropHandle(group, handle);
+      return;
+    }
+    const now = performance.now();
+    const model = handle.mesh.visible ? null : handle.model;
+    const at = model === null ? handle.mesh.position : model.root.position;
+    const radiusM = 0.5 * this.drawScale * (handle.model?.lengthM ?? handle.widthM);
+    const vx = Math.cos(way.heading) * way.speed;
+    const vz = Math.sin(way.heading) * way.speed;
+    this.hits.setPalette(FACTION_PALETTE[this.faction].glow);
+    this.wreckBubbles.setPalette(FACTION_PALETTE[this.faction].glow);
+    this.hits.hit(id, at.x, at.y, at.z, 1, radiusM, now, vx, vz);
+    hook.last = { x: at.x, z: at.z, depthM: -at.y / DEPTH_VISUAL_M_PER_M, radiusM };
+    if (held) {
+      hook.epoch ??= now;
+      hook.held = true;
+    }
+    if (model === null || (hook.v !== 2 && !held)) {
+      this.dropHandle(group, handle);
+      return;
+    }
+    group.remove(handle.mesh);
+    this.cues.release(handle.cue);
+    this.models.wreck(model);
+    this.wrecks.push({
+      model,
+      bornAt: now,
+      x: at.x,
+      y: at.y,
+      z: at.z,
+      yaw: way.heading,
+      roll: model.root.rotation.x,
+      pitch: -model.root.rotation.z,
+      vx,
+      vz,
+      radiusM,
+      stands: handle.stands,
+      rest: handle.restGlow,
+      side: id % 2 === 0 ? 1 : -1,
+      nextBubbleAt: now,
+    });
+  }
+
+  /** #2259's mock-up: each wreck's lamps go out, it lists and sinks, and it thins away. */
+  private tickWrecks(nowMs: number): void {
+    const hook = lossHook();
+    const held = hook.at !== null;
+    for (let i = this.wrecks.length - 1; i >= 0; i--) {
+      const wreck = this.wrecks[i]!;
+      const s = Math.max(0, (nowMs - wreck.bornAt) / 1000);
+      const t = Math.min(1, s / WRECK.LIFE_S);
+      if (t >= 1 && !held) {
+        this.models.detach(wreck.model);
+        this.wrecks.splice(i, 1);
+        continue;
+      }
+      const shown = hook.v === 2;
+      const { model } = wreck;
+      // A jolt past the ceiling, as a hit's, and then out for good.
+      // And then they gutter: each fourteenth of a second holds a share of what is left,
+      // a smaller one as they die, so the light is what the eye follows down.
+      const dying = Math.max(0, 1 - s / WRECK.LAMPS_S);
+      const flash = Math.max(0, 1 - s / WRECK.FLASH_S);
+      const gutter = 1 - (1 - dying) * 0.85 * hash(Math.floor(s * 14) * 7 + wreck.side + 3);
+      model.glow = flashedGlow(wreck.rest * Math.sqrt(dying) * gutter, flash * flash);
+      const carry = (WRECK.DRIFT * s) / (1 + 0.8 * s);
+      const x = wreck.x + wreck.vx * carry;
+      const z = wreck.z + wreck.vz * carry;
+      const ease = t * t * (3 - 2 * t);
+      let y = wreck.y;
+      if (!wreck.stands) {
+        // It loses its buoyancy, so it falls faster as it goes, and no deeper than the ground.
+        y = Math.max(
+          wreck.y - wreck.radiusM * WRECK.SINK * t * t,
+          Math.min(wreck.y, this.groundYAt(x, z) + 4 * this.drawScale)
+        );
+        model.root.rotation.set(
+          wreck.roll + wreck.side * WRECK.ROLL * ease,
+          -wreck.yaw,
+          -(wreck.pitch + WRECK.PITCH * ease),
+          'YZX'
+        );
+      }
+      model.root.position.set(x, y, z);
+      model.root.scale.setScalar(shown ? model.baseScale * this.drawScale : 1e-6);
+      const from = WRECK.FADE_FROM;
+      const gone = Math.min(1, Math.max(0, (t - from) / (1 - from)));
+      this.models.setLeft(model, 1 - gone * gone * (3 - 2 * gone));
+      this.models.place(model);
+      while (
+        wreck.nextBubbleAt <= nowMs &&
+        wreck.nextBubbleAt < wreck.bornAt + 0.8 * WRECK.LIFE_S * 1000
+      ) {
+        const bs = (wreck.nextBubbleAt - wreck.bornAt) / 1000;
+        const bt = bs / WRECK.LIFE_S;
+        const bc = (WRECK.DRIFT * bs) / (1 + 0.8 * bs);
+        this.wreckBubbles.bubble(
+          wreck.x + wreck.vx * bc,
+          wreck.stands ? wreck.y : Math.max(wreck.y - wreck.radiusM * WRECK.SINK * bt * bt, y),
+          wreck.z + wreck.vz * bc,
+          wreck.radiusM,
+          wreck.nextBubbleAt
+        );
+        wreck.nextBubbleAt += WRECK.BUBBLE_MS;
+      }
+    }
+    this.wreckBubbles.tick(nowMs);
+    if (held) {
+      this.hits.points.visible = this.hits.points.visible && hook.v !== 0;
+      this.wreckBubbles.points.visible = this.wreckBubbles.points.visible && hook.v === 2;
+    }
+  }
+
   /** Remove everything one entity put in the scene. */
   private dropHandle(group: Group, handle: EntityHandle): void {
     group.remove(handle.mesh);
@@ -6423,7 +6618,7 @@ export class PerspectiveView {
     const liveUnits = new Set(this.units.map((u) => u.id));
     for (const [id, handle] of this.unitHandles) {
       if (!liveUnits.has(id)) {
-        this.dropHandle(this.unitGroup, handle);
+        this.loseHandle(this.unitGroup, handle, id);
         this.unitHandles.delete(id);
       }
     }
@@ -6455,7 +6650,7 @@ export class PerspectiveView {
     const liveStructures = new Set(this.structures.map((s) => s.id));
     for (const [id, handle] of this.structureHandles) {
       if (!liveStructures.has(id)) {
-        this.dropHandle(this.structureGroup, handle);
+        this.loseHandle(this.structureGroup, handle, id);
         this.structureHandles.delete(id);
       }
     }
@@ -6839,7 +7034,7 @@ export class PerspectiveView {
     if (renderer === null) return;
     renderer.info.reset();
     const passes: string[] = [];
-    const now = performance.now();
+    const now = lossClock(performance.now());
     this.connParts.begin(now);
     const frameMs = now - this.lastFrameAt;
     this.lastFrameAt = now;
@@ -6983,6 +7178,7 @@ export class PerspectiveView {
     // was just written with rather than one a placement then overwrites.
     this.flashLamps(now);
     this.hits.tick(now);
+    this.tickWrecks(now);
     this.kickRecoils(now);
     this.gunFire.tick(now);
     this.syncPlumes(now);
@@ -7624,6 +7820,8 @@ export class PerspectiveView {
       // Hits alive on own hulls and structures, and their spray (#1510).
       hits: this.hits.count,
       hitParticles: this.hits.particles,
+      wrecks: this.wrecks.length,
+      wreckBubbles: this.wreckBubbles.particles,
       // Silt motes alive under dredging harvesters, one draw (#1512).
       plumeMotes: this.plume.count,
       // The work-lights lit and the sparks alive under the same hulls (#1555).

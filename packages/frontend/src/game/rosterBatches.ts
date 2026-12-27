@@ -97,12 +97,15 @@ class Batch {
   private casters: InstancedBufferAttribute | null = null;
   private capacity = FIRST_CAPACITY;
   private readonly materials: Map<Material, Material>;
+  /** #2259's mock-up: a wreck's cladding, copies of its own that can thin away. */
+  private readonly clad = new Map<Material, Material>();
 
   constructor(
     readonly template: Template,
     private readonly group: Group,
     readonly solo: boolean,
-    private worldPass: boolean
+    private worldPass: boolean,
+    readonly wreck = false
   ) {
     // A solo copy takes the template lamp's shader hooks by reference, since
     // clone() drops them and they are pure string patches of the program.
@@ -116,7 +119,40 @@ class Batch {
       })
     );
     this.lamps = [...this.materials.values()] as MeshStandardMaterial[];
+    if (wreck) {
+      template.root.traverse((child) => {
+        if (!(child instanceof Mesh)) return;
+        const source = child.material as Material | Material[];
+        for (const material of Array.isArray(source) ? source : [source]) {
+          if (this.materials.has(material) || this.clad.has(material)) continue;
+          const own = material.clone();
+          own.onBeforeCompile = material.onBeforeCompile;
+          own.customProgramCacheKey = material.customProgramCacheKey;
+          this.clad.set(material, own);
+        }
+      });
+      for (const material of [...this.clad.values(), ...this.lamps]) {
+        material.alphaHash = true;
+        // A finish that mixes its own colour writes a whole alpha over the material's
+        // (coats.ts), so what is left is put back just before the hash reads it.
+        const patch = material.onBeforeCompile;
+        const key = material.customProgramCacheKey;
+        material.onBeforeCompile = (shader, renderer) => {
+          patch.call(material, shader, renderer);
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <alphahash_fragment>',
+            'diffuseColor.a = opacity;\n#include <alphahash_fragment>'
+          );
+        };
+        material.customProgramCacheKey = () => `${key.call(material)}-wreck`;
+      }
+    }
     this.build();
+  }
+
+  /** How much of a wreck is still drawn, 1 whole and 0 gone. */
+  setLeft(left: number): void {
+    for (const material of [...this.clad.values(), ...this.lamps]) material.opacity = left;
   }
 
   add(instance: RosterModelInstance): number {
@@ -213,6 +249,7 @@ class Batch {
     // unmarked, so a kind built again with the halo off writes no stencil.
     for (const lamp of this.lamps) markLamp(lamp, false);
     if (this.solo) for (const lamp of this.lamps) lamp.dispose();
+    for (const material of this.clad.values()) material.dispose();
   }
 
   /** (Re)build every part at the current capacity, and write what it holds. */
@@ -224,7 +261,7 @@ class Batch {
       if (!(child instanceof Mesh)) return;
       const source = child.material as Material | Material[];
       const materials = Array.isArray(source) ? source : [source];
-      const drawn = materials.map((m) => this.materials.get(m) ?? m);
+      const drawn = materials.map((m) => this.materials.get(m) ?? this.clad.get(m) ?? m);
       const lit = materials.some((m) => this.materials.has(m));
       // The paint its lamps light reads their factor too, off the one buffer (#2309).
       const glows = lit || materials.some(readsInstanceGlow);
@@ -380,6 +417,8 @@ export class RosterBatches {
   private readonly shared = new Map<Template, Batch>();
   private readonly slots = new Map<RosterModelInstance, { batch: Batch; index: number }>();
   private solo: Batch | null = null;
+  /** #2259's mock-up: one batch a wreck, with materials of its own. */
+  private readonly wrecks = new Set<Batch>();
   private worldPass = true;
   /** The ids in use among the casters, and where the next is looked for. */
   private readonly named = new Set<number>();
@@ -419,8 +458,26 @@ export class RosterBatches {
     if (slot.batch.instances.length > 0) return;
     // An empty batch is let go: a kind with nothing left keeps no meshes.
     slot.batch.dispose();
+    if (this.wrecks.delete(slot.batch)) return;
     if (slot.batch === this.solo) this.solo = null;
     else this.shared.delete(slot.batch.template);
+  }
+
+  /** #2259's mock-up: draw an instance from a batch of its own, so it can thin away. */
+  wreck(instance: RosterModelInstance): void {
+    if (!this.slots.has(instance)) return;
+    this.detach(instance);
+    this.name(instance);
+    const batch = new Batch(instance.template, this.group, true, this.worldPass, true);
+    this.wrecks.add(batch);
+    this.slots.set(instance, { batch, index: batch.add(instance) });
+    this.place(instance);
+  }
+
+  /** How much of a wreck is still drawn. */
+  setLeft(instance: RosterModelInstance, left: number): void {
+    const slot = this.slots.get(instance);
+    if (slot !== undefined && slot.batch.wreck) slot.batch.setLeft(left);
   }
 
   /** Write an instance's slot from its root and its glow, after either changed. */
@@ -460,7 +517,7 @@ export class RosterBatches {
     const alone = typeof mark === 'object' && this.slots.has(mark) ? mark : null;
     this.isolate(alone);
     for (const batch of this.batches()) {
-      const on = mark === 'all' || (alone !== null && batch.solo);
+      const on = !batch.wreck && (mark === 'all' || (alone !== null && batch.solo));
       for (const lamp of batch.lamps) markLamp(lamp, on);
     }
   }
@@ -475,6 +532,7 @@ export class RosterBatches {
   dispose(): void {
     for (const batch of this.batches()) batch.dispose();
     this.shared.clear();
+    this.wrecks.clear();
     for (const instance of this.slots.keys()) instance.caster = NO_CASTER;
     this.slots.clear();
     this.named.clear();
@@ -502,6 +560,7 @@ export class RosterBatches {
 
   private *batches(): Generator<Batch> {
     yield* this.shared.values();
+    yield* this.wrecks;
     if (this.solo !== null) yield this.solo;
   }
 

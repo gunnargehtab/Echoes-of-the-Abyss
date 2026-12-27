@@ -259,6 +259,28 @@ export class HullHits {
     }
   }
 
+  /** #2259's mock-up: one bubble off a sinking wreck, no flash. */
+  bubble(x: number, y: number, z: number, radiusM: number, nowMs: number): void {
+    if (this.reducedMotion) return;
+    const seed = this.thrown * 4;
+    const yaw = hash(seed) * Math.PI * 2;
+    const r = Math.max(radiusM, 1e-3);
+    const start = r * 0.5 * hash(seed + 3);
+    this.spawn(
+      x + Math.cos(yaw) * start,
+      y,
+      z + Math.sin(yaw) * start,
+      Math.cos(yaw) * r * 0.25,
+      r * HIT_BUBBLE_RISE_PER_S * (0.6 + 0.6 * hash(seed + 2)),
+      Math.sin(yaw) * r * 0.25,
+      0,
+      0,
+      0.6,
+      false,
+      nowMs
+    );
+  }
+
   /**
    * Visit every live flash at its level, 0–1, so the view lifts the hull's
    * lamps. A flash that has run out is visited once more at zero, so the

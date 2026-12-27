@@ -714,8 +714,60 @@ export function GameCanvas({
               studyField.length === 0
                 ? snapshot
                 : { ...snapshot, jellies: [...snapshot.jellies, ...studyField] };
-            activeRenderer.applySnapshot(drawn);
-            perspective.applySnapshot(drawn);
+            // #2259's mock-up: a held loss holds both painters on its snapshot. `stage` names
+            // an own hull or building to take out of one snapshot, with the `Lost` the server
+            // would send for it; `own` lists what there is to stage.
+            const lossHook = (
+              window as unknown as {
+                __loss?: { held: boolean; stage?: number | null; own?: unknown };
+              }
+            ).__loss;
+            let shown = drawn;
+            if (lossHook !== undefined) {
+              lossHook.own = {
+                units: drawn.units.map((u) => ({
+                  id: u.id,
+                  kind: u.kind,
+                  x: u.x,
+                  y: u.y,
+                  depth: u.depth,
+                  sig: u.sig,
+                })),
+                structures: drawn.structures.map((t) => ({
+                  id: t.id,
+                  kind: t.kind,
+                  x: t.x,
+                  y: t.y,
+                  depth: t.depth,
+                })),
+              };
+              const unit = drawn.units.find((u) => u.id === lossHook.stage);
+              const structure = drawn.structures.find((t) => t.id === lossHook.stage);
+              const gone = unit ?? structure;
+              if (gone !== undefined) {
+                lossHook.stage = null;
+                shown = {
+                  ...drawn,
+                  units: drawn.units.filter((u) => u !== unit),
+                  structures: drawn.structures.filter((t) => t !== structure),
+                  selfEvents: [
+                    ...drawn.selfEvents,
+                    {
+                      kind: 8,
+                      unitId: gone.id,
+                      loss:
+                        unit !== undefined
+                          ? { kind: unit.kind, x: unit.x, y: unit.y }
+                          : { structure: structure!.kind, x: gone.x, y: gone.y },
+                    },
+                  ],
+                };
+              }
+            }
+            if (lossHook?.held !== true) {
+              activeRenderer.applySnapshot(shown);
+              perspective.applySnapshot(shown);
+            }
             // A snapshot after a result is the deciding tick's: the chart draws
             // it under the result card, and the mix lets it go before the tick
             // can voice it (#1326).
