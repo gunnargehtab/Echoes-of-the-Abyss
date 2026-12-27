@@ -26,6 +26,7 @@ import { HIGH_GRAPHICS, paintGround, PUBLIC_LANDMARKS, SORROWGATE_GROUND } from 
 import { PUBLIC_LANDMARK_SPECS } from '../src/game/environment.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import { FALL_DUST_SECONDS, FallDust, fallDustPuffs, PUFF_STRIDE } from '../src/game/fallDust.ts';
+import { CLOUD_MOTE_CAP } from '../src/game/landmarkSift.ts';
 import {
   buildLandmarkTemplate,
   primeLandmarkTemplate,
@@ -432,7 +433,8 @@ describe('when the layer raises it', () => {
         fall();
         layer.tick(10_000);
         assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 0]);
-        // At High it stands for the motes Low raises, which leave the scene.
+        // At High it stands in for the motes, which Low alone raises.
+        assert.equal(layer.stats().cloudMotes, high ? 0 : CLOUD_MOTE_CAP);
         assert.equal(layer.group.children.includes(layer.cloud.points), !high);
         rebuild();
         layer.tick(16_000);
@@ -527,7 +529,9 @@ describe('which pass draws it', () => {
         world.gl.finishLinking();
         world.frame(2);
         assert.deepEqual(passes(), []);
+        world.gl.compiles.length = 0;
         assert.equal(probes.__perspectiveQuality('high'), 'high');
+        assert.ok(world.gl.compiles.includes(dust.scene), 'and links it with the rest of High');
         world.gl.finishLinking();
         world.frame(2);
         assert.deepEqual([passes(), dust.seconds], [['high-scatter'], 4]);

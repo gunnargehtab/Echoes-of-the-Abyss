@@ -548,10 +548,12 @@ export class EnvironmentLayer {
           new Vector3(landmark.anchorXM + ex, originY, landmark.anchorYM + ez),
         ] as const;
         const south = new Vector3(sx, 0, sz);
-        this.cloud.build(line, south);
-        if (!this.worldPass) this.group.add(this.cloud.points);
-        // Raised at either quality, so one chosen in the middle of the fall
-        // finds it where it would be. Only High draws it.
+        if (!this.worldPass) {
+          this.cloud.build(line, south);
+          this.group.add(this.cloud.points);
+        }
+        // High's, in place of those motes. Raised at either quality, so one
+        // chosen in the middle of the fall finds it where it would be.
         this.dust.raise(line, south, this.shade);
       }
     }

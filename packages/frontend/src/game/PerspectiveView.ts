@@ -4166,8 +4166,10 @@ export class PerspectiveView {
     if (this.high.on) {
       const worlds = [this.scene];
       // Lamps burn on a landmark that still stands, and may fall. Its dust is a
-      // scene of its own, and links here rather than in the frame of the fall.
-      if (this.landmarkLamps.length > 0) worlds.push(this.environment.dust.scene);
+      // scene of its own, and links here rather than in the frame of the fall,
+      // or of a switch to High while it is aloft.
+      const { dust } = this.environment;
+      if (this.landmarkLamps.length > 0 || dust.puffs > 0) worlds.push(dust.scene);
       for (const world of worlds) {
         for (const material of this.high.compile(renderer, world, this.camera)) {
           materials.add(material);
