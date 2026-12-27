@@ -21,25 +21,31 @@ frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 ## What stands on the ground
 
 - **The reef moved to the drawn foot.** It was placed from the middle of a cell, where the plain slope starts. Left there,
-  9 of its 71 colonies hung on a cliff steeper than 60 degrees. It has the same 71 colonies and 464 growths, on the same
-  cells, with the same light.
-- **Kelp, vents and ore kept their places.** None stands on ground steeper than 35 degrees.
+  9 of its 71 colonies hung on a cliff steeper than 60 degrees. Now the heart of each stands on the level, 10 to 30 m out
+  from its wall. It has the same 71 colonies and 464 growths, at the foot of the same walls, with the same light. A colony
+  that another would crowd, round a worn corner, slides up to 75 m along its wall.
+- **Nothing loose stands on a face.** Eight clumps of coral and two slabs would have hung on faces of 43 to 78 degrees.
+  Each stands on the level beside it now, in its own cell. Kelp, vents and ore did not have to move.
 - **Coral kept its square blocks.** The crater cuts them into benches. The owner chose on 23 December to leave a reef's as
   they are ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
-- **The arches and the two wall tunnels keep straight sides.** A roof holds the cell edges under it.
+- **The arches and the two wall tunnels keep straight sides**, since a roof holds the cell edges under it. The stone over
+  their mouths slopes to a worn brow, as the crater's does.
 
 ## Hulls beside a wall
 
 The view lifts a hull that the drawn ground would cover, so a wall drawn over open water shows as a hull that hops. 24
-Corvettes sailed the maze for 240 s, and each track was read against both grounds ([lift.mjs](lift.mjs)):
+Corvettes sailed the maze for 240 s, and each track was read against both grounds, from twelve seeds
+([lift.mjs](lift.mjs), at `9380a41c1`):
 
 | Orders | Lifted, before | Lifted, after | By over 25 m, before | By over 25 m, after |
 | --- | ---: | ---: | ---: | ---: |
-| Along the floor | 32.05 % | 20.52 % | 20.85 % | 7.88 % |
-| At 900 to 1,600 m | 8.61 % | 4.86 % | 3.49 % | 1.75 % |
-| At 600 m | 1.79 % | 1.93 % | 1.13 % | 0.95 % |
+| Along the floor | 24.45 % | 14.01 % | 14.29 % | 4.02 % |
+| At 900 to 1,600 m | 8.38 % | 4.44 % | 2.91 % | 1.28 % |
+| At 600 m | 0.54 % | 0.80 % | 0.03 % | 0.02 % |
 
-At 600 m it is slightly more often, where the outer wall's top bows out over the corridor.
+**At 600 m, the depth a hull works at, it happens more often**, half as much again, where the outer wall's top bows out
+over the corridor. The issue asked for no more than today at any depth, so whether that is taken is the owner's call. The
+other way is to stop a wall's top from bowing over open water, which draws those faces straighter.
 
 ## How dark the views are
 
