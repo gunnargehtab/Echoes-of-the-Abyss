@@ -30,6 +30,16 @@ Low on the left and High on the right, from one camera each, at 1,920 × 1,080 w
 With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg). The [clip](clip.mp4) is the camera coming down from the first
 to the second, 60 frames posed one by one, so the clock runs fast in it.
 
+## The arch falls
+
+![The west pier at T+10:36, T+10:42 and T+10:53: lit, then the light gone and a block still falling, then the wall and its rubble](fall-pier.jpg)
+
+![The opening at T+10:28 and at T+11:01: the arch with its four lamps, then dark rock across the court](fall-opening.jpg)
+
+The transit is at T+10:40. The lamps go with the arch, and their light leaves the pier, the floor and the water in the same
+frame. The wall, its rubble and the 4 s of debris are Low's. So is the dust, 384 motes at both qualities, and at both it is
+too faint to see here.
+
 ## Sand on the paving, or none
 
 ![The opening twice at High: with the sand's long ridges over the court, and with the paving alone](court-ridges-or-paved.jpg)
