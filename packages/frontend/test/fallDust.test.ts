@@ -13,13 +13,17 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import {
   CustomBlending,
+  DepthTexture,
   OneFactor,
   PerspectiveCamera,
   Vector3,
   Vector4,
+  WebGLRenderTarget,
+  type Matrix4,
   type Mesh,
   type Object3D,
   type ShaderMaterial,
+  type Vector2,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS, paintGround, PUBLIC_LANDMARKS, SORROWGATE_GROUND } from '@echoes/shared';
@@ -34,6 +38,7 @@ import {
 } from '../src/game/landmarkModels.ts';
 import { waterTransmittance } from '../src/game/water.ts';
 import { glslProgram, type GlslFunctions } from './support/glslRun.ts';
+import { HeadlessWebGLRenderer } from './support/headless.ts';
 import { boot } from './support/rendererSmoke.ts';
 
 const { PUFFS, HANG, ROLL } = HIGH_GRAPHICS.FALL_DUST;
@@ -133,17 +138,30 @@ describe('where the dust stands, and for how long', () => {
 
 /**
  * One camera over some dust, and the light a pixel would take of one puff: the
- * program's own text, run (support/glslRun.ts).
+ * program's own text, run (support/glslRun.ts) on the uniforms the draw set.
  */
 function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, reachM = 0) {
   camera.updateMatrixWorld(true);
+  const gl = new HeadlessWebGLRenderer();
+  const [target, depth] = [new WebGLRenderTarget(960, 540), new DepthTexture(1920, 1080)];
+  dust.tick(0, second);
+  dust.render(gl.asRenderer(), camera, depth, target, reachM);
+  assert.equal(gl.getRenderTarget(), target);
+  assert.equal(gl.autoClear, false, 'the light already in the target stays');
   const mesh = dust.scene.children[0] as Mesh;
-  const { vertexShader, fragmentShader } = mesh.material as ShaderMaterial;
+  const { vertexShader, fragmentShader, uniforms } = mesh.material as ShaderMaterial;
   const position = mesh.geometry.getAttribute('position');
   const puffs = (
     mesh.geometry.getAttribute('aHome') as unknown as { data: { array: Float32Array } }
   ).data.array;
-  const eye = camera.position.toArray();
+  const set = {
+    uDustS: uniforms.uDustS!.value as number,
+    uReachM: uniforms.uReachM!.value as number,
+    uEye: (uniforms.uEye!.value as Vector3).toArray(),
+    uTexel: (uniforms.uTexel!.value as Vector2).toArray(),
+    uInvViewProj: (uniforms.uInvViewProj!.value as Matrix4).elements,
+  };
+  assert.equal(uniforms.tDepth!.value, depth);
   const vertex = glslProgram(
     `attribute vec3 position;\nuniform mat4 viewMatrix;\nuniform mat4 projectionMatrix;\n${vertexShader}`
   );
@@ -151,7 +169,7 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
   const inverse = camera.projectionMatrix.clone().multiply(camera.matrixWorldInverse).invert();
   /** A run of one of the two programs, by what it leaves. */
   const run = (program: (bound: Record<string, never>) => GlslFunctions, bound: object) => {
-    const { call, out } = program(bound as Record<string, never>);
+    const { call, out } = program({ ...set, ...bound } as unknown as Record<string, never>);
     call.main!();
     return out();
   };
@@ -164,8 +182,6 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
       aWay: [...f.subarray(4, 8)],
       aPuff: [...f.subarray(8, 12)],
       aShown: f[12],
-      uDustS: second,
-      uEye: eye,
       viewMatrix: camera.matrixWorldInverse.elements,
       projectionMatrix: camera.projectionMatrix.elements,
     });
@@ -212,12 +228,8 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
         vCentre: ball.centre,
         vRadius: ball.radius,
         vLight: ball.light,
-        uEye: eye,
-        uTexel: [1, 1],
-        uReachM: reachM,
-        uInvViewProj: inverse.elements,
         tDepth: () => [world.z * 0.5 + 0.5, 0, 0, 1],
-        gl_FragCoord: [ndc[0]! * 0.5 + 0.5, ndc[1]! * 0.5 + 0.5, 0, 1],
+        gl_FragCoord: [480 * (ndc[0]! + 1), 270 * (ndc[1]! + 1), 0, 1],
       }).gl_FragColor as number[] | undefined;
       return { light: color ?? [0, 0, 0, 0], ray };
     },
@@ -523,6 +535,7 @@ describe('which pass draws it', () => {
         world.frame(2);
         assert.equal(dust.puffs, PUFFS);
         assert.deepEqual(passes(), ['high-scatter']);
+        assert.equal(world.gl.autoClear, true, 'and the passes after it clear their targets');
 
         // Low draws none of it, and High finds it again where it would be.
         assert.equal(probes.__perspectiveQuality('low'), 'low');
