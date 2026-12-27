@@ -249,7 +249,7 @@ export function leaveFloor(world: SimWorld, eid: number): void {
  * Two rules from the doc, enforced here because this is the only writer:
  *
  * - **Ground below the hull's rating is not followed, and disengages the mode**
- *   but for a hull that only crosses it (`crossesTo`). A standing order
+ *   once the hull is no longer on its way (`underWay`). A standing order
  *   that rode into crush attrition would be the seabed spending the player's
  *   hull on their behalf — the exact thing this file's other half exists to
  *   prevent. The hull holds its depth and the mode switches off; the payload
@@ -316,9 +316,10 @@ function followTheFloor(world: SimWorld, eid: number): void {
 
   if (hasComponent(world, Pressure, eid)) {
     const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
-    if (crushAttritionPerSecond(rating, target) > 0) {
+    // A climb is let through: rising never costs crush.
+    if (target >= Position.depth[eid]! && crushAttritionPerSecond(rating, target) > 0) {
       DepthOrder.active[eid] = 0;
-      if (!crossesTo(world, eid, rating)) DepthOrder.follow[eid] = 0;
+      if (!underWay(world, eid)) DepthOrder.follow[eid] = 0;
       return;
     }
   }
@@ -336,25 +337,14 @@ function followTheFloor(world: SimWorld, eid: number): void {
 }
 
 /**
- * Whether a hull over ground too deep for it is only crossing that, on its way to a place
- * whose ground is not (#2419). It holds its depth there and follows again behind it. Stood
- * down for good, one that had crossed a pocket came to the foot of the terrace it was sent
- * onto a metre under the edge, climbed no more, and kept its order for ever.
- *
- * Under way is an attack-move that has stopped to fight too, and a move that a mission holds.
+ * Whether a hull is on its way somewhere: moving, stopped to fight on an attack-move, or held
+ * by a mission. Over ground too deep for it such a hull holds its depth and still follows
+ * (#2419). Stood down for good there, it came to the foot of the next terrace a metre under
+ * the edge, climbed no more, and kept its order for ever.
  */
-function crossesTo(world: SimWorld, eid: number, rating: number): boolean {
-  const moves = MoveOrder.active[eid] === 1 || world.movementHeld.has(eid);
-  const fights = !moves && hasComponent(world, Posture, eid) && Posture.engage[eid] === 1;
-  if (!moves && !fights) return false;
-  const x = fights ? Posture.engageX[eid]! : MoveOrder.x[eid]!;
-  const y = fights ? Posture.engageY[eid]! : MoveOrder.y[eid]!;
-  const { terrain } = world;
-  const holdM = Math.max(
-    terrain.ceilingAt(x, y),
-    Math.min(terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M, DEPTH.MAX_M)
-  );
-  return crushAttritionPerSecond(rating, holdM) === 0;
+function underWay(world: SimWorld, eid: number): boolean {
+  if (MoveOrder.active[eid] === 1 || world.movementHeld.has(eid)) return true;
+  return hasComponent(world, Posture, eid) && Posture.engage[eid] === 1;
 }
 
 /**

@@ -188,7 +188,7 @@ Steering itself already works and is not touched.
   depth order stops at. The standing rule that nothing may spend a descent the player never
   ordered survives because floor-following *is* the order: entering the mode is the
   commitment, its dives are exactly as loud as dives are, and the mode disengages where
-  following would cross the hull's PR, but for a pocket the hull only crosses on its way.
+  following would cross the hull's PR, once the hull is no longer on its way.
 
   Both verbs were superseded by #1132: a click orders a depth as well as a place, a move onto
   the ground follows it, and no Dive, Rise or floor-following toggle remains

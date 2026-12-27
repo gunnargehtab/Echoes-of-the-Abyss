@@ -511,18 +511,16 @@ export class Pathfinder {
           const idx = ny * cols + nx;
           if (closedStamp[idx] === run) continue;
           let lo = Math.max(ceilN, terrain.ceilingOfCell(idx));
-          let groundM = Math.min(floorN, terrain.floorOfCell(idx));
+          let hi = Math.min(floorN, terrain.floorOfCell(idx), deepestM);
           const diagonal = dx !== 0 && dy !== 0;
           if (diagonal) {
             const sideA = cy * cols + nx;
             const sideB = ny * cols + cx;
             lo = Math.max(lo, terrain.ceilingOfCell(sideA), terrain.ceilingOfCell(sideB));
-            groundM = Math.min(groundM, terrain.floorOfCell(sideA), terrain.floorOfCell(sideB));
+            hi = Math.min(hi, terrain.floorOfCell(sideA), terrain.floorOfCell(sideB));
           }
-          if (lo > groundM || lo > deepestM) continue;
-          // The clearance is over ground: a rating is no floor to keep off.
-          if (follows) groundM = Math.max(lo, groundM - FOLLOW_FLOOR.CLEARANCE_M);
-          const hi = Math.min(groundM, deepestM);
+          if (lo > hi) continue;
+          if (follows) hi = Math.max(lo, hi - FOLLOW_FLOOR.CLEARANCE_M);
           const dm = dn < lo ? lo : dn > hi ? hi : dn;
           const vertical =
             dm === dn ? 0 : Math.ceil(dm > dn ? (dm - dn) * perDiveM : (dn - dm) * perClimbM);

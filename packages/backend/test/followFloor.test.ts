@@ -211,11 +211,12 @@ describe('floor-following', () => {
     assert.equal(Pressure.unhealable[eid], 0, 'not one metre of crush was spent for it');
   });
 
-  describe('crosses ground too deep for it on the way to ground that is not (#2419)', () => {
-    /** A Corvette on an 1,100 m floor, sent over a 2,600 m pocket onto a 700 m terrace. */
+  describe('crosses ground too deep for it on its way (#2419)', () => {
+    /** A Corvette on an 1,100 m floor; east of it a 2,600 m pocket, a 700 m terrace, a deep. */
     function overThePocket(x = 1000, depth = 600) {
-      const terrain = new Terrain(6000, 1000, 250, { floorM: 1100 });
+      const terrain = new Terrain(8000, 1000, 250, { floorM: 1100 });
       terrain.fillGround(2000, 0, 1000, 1000, { floorM: 2600 });
+      terrain.fillGround(6000, 0, 2000, 1000, { floorM: 2600 });
       terrain.fillGround(4000, 0, 2000, 1000, { floorM: 700 });
       const m = plainMatch(terrain);
       // The Consortium's: the Directorate's is rated for the pocket.
@@ -256,6 +257,22 @@ describe('floor-following', () => {
         }
       }
       assert.deepEqual(short, [], 'each lies on its terrace');
+    });
+
+    it('and over its terrace into a deep it may not follow down, where it stands down', () => {
+      const short: string[] = [];
+      for (let depth = 690; depth <= 710; depth += 2) {
+        const { m, eid } = overThePocket(1990, depth);
+        m.orderMove(0, eid, 7000, 500, false, 2600);
+        for (let t = 0; t < 240 && MoveOrder.active[eid]; t++) advance(m, 1);
+        advance(m, 1);
+        if (MoveOrder.active[eid] || DepthOrder.follow[eid] || Pressure.unhealable[eid]! > 0) {
+          short.push(
+            `${depth}: x ${Position.x[eid]!.toFixed(0)}, follows ${DepthOrder.follow[eid]}`
+          );
+        }
+      }
+      assert.deepEqual(short, [], 'each arrives uncrushed, and follows no more');
     });
 
     it('and through a stop on the way that is not its end: a fight, or a mission’s hold', () => {
