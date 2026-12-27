@@ -8,8 +8,8 @@ owner's GTX 1070, in Edge at 1,920 × 1,080: `c27021d10`, before the change, aga
 - **One water stands under the edge line,** with no band and no line at its foot.
 - **Low does not move.**
 - **Gate 6 does not move:** 2.75 ms of 8 at the dearest of its four cameras, before and built.
-- **It matches [the software frames](../built/README.md)** the fix was picked on. The look waits for the owner's word on
-  Look Calls.
+- **It matches [the software frames](../built/README.md)** the fix was picked on. The owner accepted it as built
+  on Look Calls, on 27 December 2026.
 
 ![Before, from a low camera outside the Ventfront Divide: a black wall under the edge line, and a straight line at its foot where the blue water starts](in-before.jpg)
 
