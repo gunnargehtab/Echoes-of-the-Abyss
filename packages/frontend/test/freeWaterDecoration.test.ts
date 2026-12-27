@@ -26,6 +26,7 @@ import {
 } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
 import { CONN_FOV_DEG } from '../src/game/readability.ts';
+import { CONSOLE_HEIGHT, TOP_BAR_HEIGHT } from '../src/game/uiScale.ts';
 import {
   Biome,
   DEPTH_BANDS,
@@ -440,8 +441,12 @@ describe('authored public decoration', () => {
   it('stands the life §5 adds for the opening, garden close and the low pose in those frames all loop long', () => {
     // §5, Life in the frames: §9's poses through the conn camera's field at
     // 1,440 × 900, the eye where the orbit puts it, a body counted only between
-    // the top bar's foot (52 px) and the console's top edge (692 px) and only
-    // where no drawn ground or rock stands between it and the eye.
+    // the strip's foot and the console's top edge, at 100% UI scale, and only
+    // where no drawn ground or rock stands between it and the eye. Both edges are
+    // read off the HUD's own geometry: written here as numbers they outlived two
+    // moves of it (#2182, #2365).
+    const waterTop = TOP_BAR_HEIGHT;
+    const waterFoot = 900 - CONSOLE_HEIGHT;
     const terrain = ground();
     const groundY = drawnGround(terrain);
     const focal = 450 / Math.tan((CONN_FOV_DEG / 2) * (Math.PI / 180));
@@ -476,7 +481,7 @@ describe('authored public decoration', () => {
         if (ahead <= 1) return null;
         const sx = 720 + (d.dot(right) / ahead) * focal;
         const sy = 450 - (d.dot(up) / ahead) * focal;
-        if (sx < 0 || sx >= 1440 || sy < 52 || sy >= 692) return null;
+        if (sx < 0 || sx >= 1440 || sy < waterTop || sy >= waterFoot) return null;
         for (let i = 1; i < 100; i++) {
           const q = eye.clone().addScaledVector(d, i / 100);
           if (q.y < groundY(q.x, q.z) && d.length() * (1 - i / 100) > 3) return null;
