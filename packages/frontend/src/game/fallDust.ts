@@ -67,19 +67,15 @@ const glsl = (value: number): string => {
 export const PUFF_STRIDE = 13;
 /** Where in them the veil's shade is, which alone is written again (`setShade`). */
 const VEIL_AT = 11;
-/** Seconds a puff takes to come up to its whole light. */
-const SHOWS_S = 0.35;
 /**
  * Light too faint to see, in the frame's linear units: a quarter of one step
  * of the display over water as dark as the court's. A puff is drawn out to
  * where it gives less, which a fading one reaches well inside its rim. It is
  * the pass's one cost, and it was dearest when the dust was all but gone.
  */
-const UNSEEN = 0.0002;
+export const UNSEEN = 0.0002;
 /** Sides of the shape a puff is drawn as: eight cover a disc with a sixth less than four. */
 const SIDES = 8;
-/** A puff's facing to the Lid's glow: matter all round, which looks up on the whole. */
-const FACING = 0.7;
 /** The seconds after the ground change at which the last puff has settled. */
 export const FALL_DUST_SECONDS = Math.max(
   SPEC.HANG.LAG_S + SPEC.HANG.LIFE_S,
@@ -119,9 +115,9 @@ const VERTEX = [
   '  float climbed = aWay.z * slowing - aWay.w * smoothstep( 0.0, 1.0, t );',
   '  vCentre += vec3( aWay.x * gone, climbed, aWay.y * gone );',
   '  vRadius = mix( aPuff.y, aPuff.z, slowing );',
-  `  vec3 lit = echoesLitIrradiance( vec3( 0.0, ${glsl(FACING)}, 0.0 ), vCentre.y );`,
+  `  vec3 lit = echoesLitIrradiance( vec3( 0.0, ${glsl(SPEC.FACING)}, 0.0 ), vCentre.y );`,
   `  vLight = lit * vec3( ${[SILT_COLOR.r, SILT_COLOR.g, SILT_COLOR.b].map(glsl).join(', ')} )`,
-  `    * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, ${glsl(SHOWS_S)}, shown ) * left * sqrt( left ) * aPuff.w );`,
+  `    * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, ${glsl(SPEC.SHOWS_S)}, shown ) * left * sqrt( left ) * aPuff.w );`,
   // The ball out to where its light can be seen: along a line that passes its
   // heart at a share of its radius it gives ( 1 - share squared ) to the 5 / 2
   // of what it gives through the heart.
@@ -349,7 +345,7 @@ export function fallDustPuffs(
   [west, east]: readonly [Vector3, Vector3],
   south: Vector3
 ): Float32Array {
-  const { HANG, ROLL } = SPEC;
+  const { HANG, ROLL, SPREAD } = SPEC;
   const puffs = new Float32Array(SPEC.PUFFS * PUFF_STRIDE);
   for (let i = 0; i < SPEC.PUFFS; i++) {
     const rolls = i < SPEC.PUFFS / 2;
@@ -367,7 +363,7 @@ export function fallDustPuffs(
     // Within some 30 degrees of straight out from the face.
     const turn = (dustHash(i, 6) - 0.5) * 1.1;
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const size = 0.6 + 0.8 * dustHash(i, 8);
+    const size = SPREAD[0] + (SPREAD[1] - SPREAD[0]) * dustHash(i, 8);
     puffs.set(
       [
         west.x + (east.x - west.x) * u,

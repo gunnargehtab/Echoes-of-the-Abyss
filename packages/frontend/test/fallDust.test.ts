@@ -19,6 +19,8 @@ import {
   Vector3,
   Vector4,
   WebGLRenderTarget,
+  Color,
+  type InstancedInterleavedBuffer,
   type Matrix4,
   type Mesh,
   type Object3D,
@@ -26,9 +28,16 @@ import {
   type Vector2,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { HIGH_GRAPHICS, paintGround, PUBLIC_LANDMARKS, SORROWGATE_GROUND } from '@echoes/shared';
+import {
+  DEPTH_VISUAL_M_PER_M,
+  HIGH_GRAPHICS,
+  paintGround,
+  PUBLIC_LANDMARKS,
+  SORROWGATE_GROUND,
+} from '@echoes/shared';
 import { PUBLIC_LANDMARK_SPECS } from '../src/game/environment.ts';
 import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import { LID_GLOW } from '../src/game/palette.ts';
 import { FALL_DUST_SECONDS, FallDust, fallDustPuffs, PUFF_STRIDE } from '../src/game/fallDust.ts';
 import { CLOUD_MOTE_CAP } from '../src/game/landmarkSift.ts';
 import {
@@ -41,7 +50,7 @@ import { glslProgram, type GlslFunctions } from './support/glslRun.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 import { boot } from './support/rendererSmoke.ts';
 
-const { PUFFS, HANG, ROLL } = HIGH_GRAPHICS.FALL_DUST;
+const { PUFFS, ALBEDO, FACING, SPREAD, SHOWS_S, HANG, ROLL } = HIGH_GRAPHICS.FALL_DUST;
 const ARCH = PUBLIC_LANDMARKS['sorrowgate']![0]!;
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 /** The arch's own foot, 570 m of it, on a floor drawn 352 m down. */
@@ -49,16 +58,53 @@ const FOOT_Y = -352;
 const FOOT = [new Vector3(2265, FOOT_Y, 2250), new Vector3(2835, FOOT_Y, 2250)] as const;
 const SOUTH = new Vector3(0, 0, 1);
 
-/** One puff's floats by name, as the vertex program reads them. */
-function puffsOf(floats: Float32Array) {
+/** One puff's floats by name, as `fallDustPuffs` lays them. */
+interface Puff {
+  x: number;
+  y: number;
+  z: number;
+  /** When it sets off, seconds after the change; and when it is there. */
+  starts: number;
+  shown: number;
+  outX: number;
+  outZ: number;
+  climbs: number;
+  sinks: number;
+  lasts: number;
+  /** Its radius at first and at last. */
+  from: number;
+  to: number;
+  veil: number;
+}
+function puffsOf(floats: ArrayLike<number>): Puff[] {
   return Array.from({ length: floats.length / PUFF_STRIDE }, (_, i) => {
-    const [x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown] =
-      floats.subarray(i * PUFF_STRIDE, (i + 1) * PUFF_STRIDE) as unknown as number[];
-    return { x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown } as Record<
-      string,
-      number
-    >;
+    const [x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown] = Array.from(
+      { length: PUFF_STRIDE },
+      (_, k) => floats[i * PUFF_STRIDE + k]!
+    ) as [
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+      number,
+    ];
+    return { x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown };
   });
+}
+
+/** The draw's instances, in the one buffer its attributes share. */
+function instancesOf(dust: FallDust): { array: Float32Array; version: number } {
+  const { geometry } = dust.scene.children[0] as Mesh;
+  return (geometry.getAttribute('aHome') as unknown as { data: InstancedInterleavedBuffer })
+    .data as unknown as { array: Float32Array; version: number };
 }
 
 describe('where the dust stands, and for how long', () => {
@@ -73,17 +119,20 @@ describe('where the dust stands, and for how long', () => {
     const middle: number[] = [];
     const piers: number[] = [];
     for (const puff of hangs) {
-      const across = Math.abs((puff.x! - 2550) / 285);
+      const across = Math.abs((puff.x - 2550) / 285);
       within(across, 0, HANG.ALONG);
-      const high = puff.y! - FOOT_Y;
+      const high = puff.y - FOOT_Y;
       (across < 0.35 ? middle : across > 0.8 ? piers : []).push(high);
       // The outline falls away from the crown to what the piers keep.
       within(high, 0, HANG.TOP_M * (1 - (1 - HANG.PIER) * Math.min(1, across) ** 1.6));
-      within(puff.sinks!, 0.8 * high, 0.8 * high);
+      within(puff.sinks, 0.8 * high, 0.8 * high);
       assert.equal(puff.climbs, 0);
-      within(puff.starts!, 0, HANG.LAG_S);
-      within(puff.shown!, 0, 0.5);
-      within(Math.hypot(puff.outX!, puff.outZ!), 0, HANG.OUT_M);
+      within(puff.starts, 0, HANG.LAG_S);
+      within(puff.shown, 0, 0.5);
+      within(Math.hypot(puff.outX, puff.outZ), 0, HANG.OUT_M);
+      within(puff.from, HANG.RADIUS_M[0] * SPREAD[0], HANG.RADIUS_M[0] * SPREAD[1]);
+      within(puff.to, HANG.RADIUS_M[1] * SPREAD[0], HANG.RADIUS_M[1] * SPREAD[1]);
+      within(puff.lasts, 0, HANG.LIFE_S);
     }
     assert.ok(Math.max(...middle) > 0.85 * HANG.TOP_M, 'it stands as tall as the arch did');
     assert.ok(Math.max(...piers) < 0.5 * HANG.TOP_M, 'and as low at its ends');
@@ -91,20 +140,24 @@ describe('where the dust stands, and for how long', () => {
 
   it('rolls the rest out from the wall’s foot over the floor', () => {
     for (const puff of rolls) {
-      within(puff.y! - FOOT_Y, 0, ROLL.FROM_M);
-      within(puff.climbs!, 0, ROLL.RISE_M);
+      within(puff.y - FOOT_Y, 0, ROLL.FROM_M);
+      within(puff.climbs, 0, ROLL.RISE_M);
       assert.equal(puff.sinks, 0);
-      within(puff.starts!, ROLL.LAG_S[0], ROLL.LAG_S[1]);
+      within(puff.starts, ROLL.LAG_S[0], ROLL.LAG_S[1]);
       assert.equal(puff.shown, puff.starts);
-      assert.ok(puff.outZ! > 0, 'out from the face, never into the rock behind it');
+      assert.ok(puff.outZ > 0, 'out from the face, never into the rock behind it');
+      within(Math.hypot(puff.outX, puff.outZ), 0, ROLL.OUT_M);
+      within(puff.from, ROLL.RADIUS_M[0] * SPREAD[0], ROLL.RADIUS_M[0] * SPREAD[1]);
+      within(puff.to, ROLL.RADIUS_M[1] * SPREAD[0], ROLL.RADIUS_M[1] * SPREAD[1]);
+      within(puff.lasts, 0, ROLL.LIFE_S);
     }
-    assert.ok(Math.max(...rolls.map((p) => p.outZ!)) > 0.85 * ROLL.OUT_M);
+    assert.ok(Math.max(...rolls.map((p) => p.outZ)) > 0.85 * ROLL.OUT_M);
   });
 
   it('goes the way the wall faces, wherever that is', () => {
     const along = [new Vector3(100, 0, 40), new Vector3(100, 0, 610)] as const;
     for (const puff of puffsOf(fallDustPuffs(along, new Vector3(-1, 0, 0)))) {
-      assert.ok(puff.outX! < 0);
+      assert.ok(puff.outX < 0);
       assert.equal(puff.x, 100);
     }
   });
@@ -122,16 +175,16 @@ describe('where the dust stands, and for how long', () => {
       ([, path, value]) => [path, value!.split(',').map(Number)]
     );
     const held = Object.entries(HIGH_GRAPHICS.FALL_DUST).flatMap(([key, value]) =>
-      typeof value === 'object'
+      typeof value === 'object' && !Array.isArray(value)
         ? Object.entries(value).map(([name, number]) => [`${key}.${name}`, [number].flat()])
-        : [[key, [value]]]
+        : [[key, [value].flat()]]
     );
     assert.deepEqual(printed, held);
   });
 
   it('has settled 20.5 s after the change, and is the same on every client', () => {
     assert.equal(FALL_DUST_SECONDS, 20.5);
-    for (const { starts, lasts } of puffs) assert.ok(starts! + lasts! <= FALL_DUST_SECONDS);
+    for (const { starts, lasts } of puffs) assert.ok(starts + lasts <= FALL_DUST_SECONDS);
     assert.deepEqual(fallDustPuffs(FOOT, SOUTH), fallDustPuffs(FOOT, SOUTH));
   });
 });
@@ -150,10 +203,14 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
   assert.equal(gl.autoClear, false, 'the light already in the target stays');
   const mesh = dust.scene.children[0] as Mesh;
   const { vertexShader, fragmentShader, uniforms } = mesh.material as ShaderMaterial;
+  assert.equal(mesh.frustumCulled, false, 'its bounds are the program’s to say');
+  assert.equal(gl.info.render.triangles, 8 * dust.puffs, 'one eight-sided shape a puff');
   const position = mesh.geometry.getAttribute('position');
-  const puffs = (
-    mesh.geometry.getAttribute('aHome') as unknown as { data: { array: Float32Array } }
-  ).data.array;
+  /** What a puff's instance hands the program, through the binding the draw has. */
+  const instance = (name: string, puff: number): number[] => {
+    const attribute = mesh.geometry.getAttribute(name);
+    return Array.from({ length: attribute.itemSize }, (_, k) => attribute.getComponent(puff, k));
+  };
   const set = {
     uDustS: uniforms.uDustS!.value as number,
     uReachM: uniforms.uReachM!.value as number,
@@ -174,18 +231,16 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
     return out();
   };
   /** One puff's vertex program at one corner of the shape it is drawn as. */
-  const corner = (puff: number, at: number) => {
-    const f = puffs.subarray(puff * PUFF_STRIDE, (puff + 1) * PUFF_STRIDE);
-    return run(vertex, {
+  const corner = (puff: number, at: number) =>
+    run(vertex, {
       position: [position.getX(at), position.getY(at), 0],
-      aHome: [...f.subarray(0, 4)],
-      aWay: [...f.subarray(4, 8)],
-      aPuff: [...f.subarray(8, 12)],
-      aShown: f[12],
+      aHome: instance('aHome', puff),
+      aWay: instance('aWay', puff),
+      aPuff: instance('aPuff', puff),
+      aShown: instance('aShown', puff)[0],
       viewMatrix: camera.matrixWorldInverse.elements,
       projectionMatrix: camera.projectionMatrix.elements,
     });
-  };
   return {
     /** The puff's own heart, radius and light, which every corner carries. */
     ball(puff: number) {
@@ -243,6 +298,10 @@ function lens(at: Vector3, on: Vector3): PerspectiveCamera {
   camera.lookAt(on);
   return camera;
 }
+
+/** Water half heard, east of the arch's middle: a mean of 0.8. */
+const veiled = (xM: number, _yM: number, out: Color): void =>
+  void out.setRGB(xM > 2550 ? 0.4 : 1, 1, 1);
 
 describe('the light of the dust', () => {
   const raised = () => {
@@ -363,20 +422,61 @@ describe('the light of the dust', () => {
     );
   });
 
-  it('takes the veil’s shade where each puff started', () => {
-    const dust = new FallDust();
-    dust.raise(FOOT, SOUTH, (xM, _yM, out) => void out.setRGB(xM > 2550 ? 0.4 : 1, 1, 1));
-    const read = () =>
-      puffsOf(
-        (
-          (dust.scene.children[0] as Mesh).geometry.getAttribute('aHome') as unknown as {
-            data: { array: Float32Array };
-          }
-        ).data.array
-      );
-    for (const { x, veil } of read()) assert.ok(Math.abs(veil! - (x! > 2550 ? 0.8 : 1)) < 1e-6);
+  it('is where its numbers put it, in the Lid’s glow at its depth and the silt’s colour, and fades', () => {
+    // docs/style-neon-noir.md: silt is linear (0.78, 0.72, 0.60).
+    const silt = [0.78, 0.72, 0.6];
+    const { HORIZON, IRRADIANCE, FALLOFF_M } = HIGH_GRAPHICS.LID;
+    const lid = new Color(LID_GLOW).toArray();
+    const facing = HORIZON + (1 - HORIZON) * FACING;
+    const camera = lens(new Vector3(2550, 0, 4000), new Vector3(2550, -300, 2250));
+    for (const shade of [null, veiled]) {
+      const dust = new FallDust();
+      dust.raise(FOOT, SOUTH, shade);
+      const puffs = puffsOf(instancesOf(dust).array);
+      for (const second of [0.5, 4, 12, 17]) {
+        const view = rendered(dust, camera, second);
+        for (let i = 0; i < PUFFS; i += 7) {
+          const p = puffs[i]!;
+          const t = Math.max(0, (second - p.starts) / p.lasts);
+          if (second <= p.shown || t >= 1) continue;
+          const left = 1 - t;
+          const up = Math.min(1, (second - p.shown) / SHOWS_S);
+          const { centre, radius, light } = view.ball(i);
+          const y = p.y + p.climbs * (1 - left ** 2) - p.sinks * t * t * (3 - 2 * t);
+          const out = 1 - left ** 3;
+          [
+            p.x + p.outX * out,
+            y,
+            p.z + p.outZ * out,
+            p.from + (p.to - p.from) * (1 - left ** 2),
+          ].forEach((want, k) =>
+            assert.ok(Math.abs([...centre, radius][k]! - want) < 0.01, `puff ${i} at ${second} s`)
+          );
+          const glow = IRRADIANCE * facing * Math.exp(y / DEPTH_VISUAL_M_PER_M / FALLOFF_M);
+          const veil = shade === null || p.x <= 2550 ? 1 : 0.8;
+          const share = ALBEDO * up * up * (3 - 2 * up) * left ** 1.5 * veil;
+          light.forEach((c, k) => {
+            const want = lid[k]! * glow * silt[k]! * share;
+            assert.ok(
+              Math.abs(c - want) < 1e-6 + 1e-3 * want,
+              `puff ${i} at ${second} s: ${c} for ${want}`
+            );
+          });
+        }
+      }
+    }
+  });
+
+  it('takes the veil again as it moves, and hands it to the card', () => {
+    const dust = raised();
+    const before = instancesOf(dust).version;
+    dust.setShade(veiled);
+    assert.ok(instancesOf(dust).version > before);
+    for (const { x, veil } of puffsOf(instancesOf(dust).array)) {
+      assert.ok(Math.abs(veil - (x > 2550 ? 0.8 : 1)) < 1e-6);
+    }
     dust.setShade(null);
-    for (const { veil } of read()) assert.equal(veil, 1);
+    for (const { veil } of puffsOf(instancesOf(dust).array)) assert.equal(veil, 1);
   });
 });
 
@@ -422,8 +522,7 @@ async function withArch(run: () => void | Promise<void>): Promise<void> {
 }
 
 describe('when the layer raises it', () => {
-  const stand = (high: boolean) => {
-    const layer = new EnvironmentLayer('sorrowgate');
+  const stand = (high: boolean, layer = new EnvironmentLayer('sorrowgate')) => {
     layer.setLandmarks([ARCH]);
     layer.setWorldPass(high);
     const terrain = sorrowgate();
@@ -476,6 +575,54 @@ describe('when the layer raises it', () => {
       stilled.layer.tick(0);
       stilled.layer.setReducedMotion(true);
       assert.equal(stilled.layer.stats().dustPuffs, 0, 'and clears what is aloft');
+    }));
+
+  it('wears the veil the layer has, and each one after', () =>
+    withArch(() => {
+      const { layer, rebuild, fall } = stand(true);
+      layer.setShade(veiled);
+      rebuild();
+      fall();
+      const veils = () => puffsOf(instancesOf(layer.dust).array).filter(({ x }) => x > 2550);
+      assert.ok(veils().every(({ veil }) => Math.abs(veil - 0.8) < 1e-6));
+      layer.setShade(null);
+      assert.ok(veils().every(({ veil }) => veil === 1));
+    }));
+
+  it('goes with its session, and the next fall starts its own clock', () =>
+    withArch(() => {
+      const first = stand(true);
+      first.rebuild();
+      first.fall();
+      first.layer.tick(1000);
+      first.layer.tick(6000);
+      assert.equal(first.layer.dust.seconds, 5);
+      first.layer.reset();
+      assert.equal(first.layer.stats().dustPuffs, 0);
+      const again = stand(true, first.layer);
+      again.rebuild();
+      again.fall();
+      again.layer.tick(60_000);
+      assert.deepEqual([again.layer.stats().dustPuffs, again.layer.dust.seconds], [PUFFS, 0]);
+      again.layer.tick(63_000);
+      assert.equal(again.layer.dust.seconds, 3);
+    }));
+
+  it('keeps its time while High’s copy of the arch is still landing', () =>
+    withArch(() => {
+      // A switch to High in the middle of the fall: the copy Low stood goes,
+      // and nothing of the arch stands until High's own has loaded.
+      const { layer, rebuild, fall } = stand(false);
+      rebuild();
+      fall();
+      layer.tick(0);
+      resetLandmarkModels();
+      layer.setWorldPass(true);
+      rebuild();
+      layer.tick(3000);
+      assert.deepEqual([layer.stats().landmarkTris, layer.dust.seconds], [0, 3]);
+      layer.tick(20_500);
+      assert.equal(layer.stats().dustPuffs, 0);
     }));
 
   it('is held at a second for a harness, and runs on when let go', () =>

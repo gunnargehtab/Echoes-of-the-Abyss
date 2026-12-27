@@ -315,7 +315,7 @@ gate 6 for cost. Its numbers:
 | Flicker | A lamp dips to 60 % for one or two 200 ms buckets, at most once in any 2 s; no two lamps dip in one bucket; never above the steady level | No dips |
 | Sift | At most 8 sites on the intact state and 4 on the ruined; at most 256 motes; sinks only, at no more than twice the marine snow's rate, stepping on the 5 Hz grid as the field haze does; the silt colour, capped at 0.10 of it | Held still |
 | Sway | At most six hung fittings, at most 1.5 m at the free end, periods 9–14 s; each fitting's axis is its own, spread over at least 120° across the set | Held at rest |
-| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High that cloud is lit dust in at most 384 puffs, as tall as the arch and at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no cloud and no dust |
+| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High that cloud is lit dust in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no cloud and no dust |
 
 Before 10:40 the lamps mark the station the flight holds. After it the Upper Concourse's
 lamps are again the one warm thing in the frame, which is the way up (#1533). The
@@ -905,8 +905,10 @@ the arch stood, then rolls out over the flight.
   down. An escort told to dive throws one for about a second, which crosses the dust and
   does not light it.
 - **Half of it hangs, then comes down.** It fills the arch's outline within a second, since
-  the arch is gone in the frame of the change. The lowest starts down first and the highest
-  last, 2.5 s after the change at most, and each puff loses four fifths of its height.
+  the arch is gone in the frame of the change. In the mock-up it filled from the foot over
+  2.5 s, so which way it starts is a call of the owner's, on Look Calls. The lower puffs start down sooner and the
+  higher ones later, 2.5 s after the change at most, and each loses four fifths of its
+  height.
 - **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
   slowing, up to 300 m out, low over the floor and over the four escorts.
 - **It hides nothing.** It only adds light, and every mark, ring and lamp is drawn after it.
@@ -920,19 +922,22 @@ It is one draw into the scatter pass, at a quarter of the frame's pixels, for 20
 mission. What it costs is the pixels it covers, most with the camera in it.
 
 Its numbers are TUNABLE until the look is accepted. Heights are drawn metres, 0.22 of depth's,
-over the arch's foot. Each puff is 0.6 to 1.4 of the radius given.
+over the arch's foot, and a place is a puff's heart.
 
 | What | In `HIGH_GRAPHICS.FALL_DUST` | Value |
 | --- | --- | --- |
 | Puffs, half of each kind | `PUFFS` | 384 |
 | Share of the light on a puff that it sends to the eye through its heart | `ALBEDO` | 0.045 |
+| How far up a puff looks for that light, 1 being level ground | `FACING` | 0.7 |
+| A puff's own size, of the radius given below: least and most | `SPREAD` | 0.6, 1.4 |
+| How long a puff takes to come up to its whole light, seconds | `SHOWS_S` | 0.35 |
 | Hanging: how much of the arch's length it stands along | `HANG.ALONG` | 1.05 |
 | How high it stands at the crown, metres | `HANG.TOP_M` | 290 |
 | What the outline keeps of that at the piers | `HANG.PIER` | 0.35 |
 | Share of its height a puff loses | `HANG.SUNK` | 0.8 |
 | How far out it drifts at most, metres | `HANG.OUT_M` | 80 |
 | A puff's radius at first and at last, metres | `HANG.RADIUS_M` | 55, 100 |
-| How long after the change the highest starts down, seconds | `HANG.LAG_S` | 2.5 |
+| How long after the change the last starts down, seconds | `HANG.LAG_S` | 2.5 |
 | Share of its own wait after which a puff is there | `HANG.SHOWN` | 0.2 |
 | How long a puff is on its way at most, seconds | `HANG.LIFE_S` | 18 |
 | Rolling: how much of the arch's length it leaves from | `ROLL.ALONG` | 1.1 |

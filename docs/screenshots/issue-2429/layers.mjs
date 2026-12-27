@@ -1,8 +1,9 @@
 /**
  * How many layers of dust a pixel of the scatter pass draws, by camera and second of the fall
  * (#2429). A layer is that whole pass, a quarter of the frame's pixels, and it is all the dust
- * costs a GPU. Counted, so it needs none: the puffs are the client's own (fallDust.ts), moved
- * and cut as its vertex program does, which fallDust.test.ts holds by running that program.
+ * costs a GPU. Counted, so it needs none. The puffs and every number are the client's own
+ * (fallDust.ts); how a puff moves and how far out it is drawn is a copy of its vertex program's
+ * arithmetic, so what changes there changes here.
  *
  *   cd packages/frontend && node --import tsx --import ./test/support/viteAssets.mjs \
  *     ../../docs/screenshots/issue-2429/layers.mjs
@@ -18,7 +19,10 @@ const { Color, PerspectiveCamera, Vector3 } = await import(
 const { DEPTH_VISUAL_M_PER_M: DRAWN, HIGH_GRAPHICS } = await import(
   pathToFileURL(from.resolve('@echoes/shared')).href
 );
-const { fallDustPuffs, PUFF_STRIDE } = await import(new URL('src/game/fallDust.ts', root).href);
+const { fallDustPuffs, PUFF_STRIDE, UNSEEN } = await import(
+  new URL('src/game/fallDust.ts', root).href
+);
+const { SILT_COLOR } = await import(new URL('src/game/siltPlume.ts', root).href);
 const { LID_GLOW } = await import(new URL('src/game/palette.ts', root).href);
 
 /** The arch's foot, and fall.mjs's cameras: x, z, distance, pitch, yaw, the depth looked at. */
@@ -41,9 +45,8 @@ const PASS_PX = 960 * 540;
 /** The light a puff sends through its heart at a depth, before it fades: the program's own terms. */
 const { LID, FALL_DUST } = HIGH_GRAPHICS;
 const lid = new Color(LID_GLOW).multiplyScalar(LID.IRRADIANCE);
-const facing = LID.HORIZON + (1 - LID.HORIZON) * 0.7;
-const brightest = Math.max(lid.r * 0.78, lid.g * 0.72, lid.b * 0.6) * facing * FALL_DUST.ALBEDO;
-const UNSEEN = 0.0002;
+const facing = LID.HORIZON + (1 - LID.HORIZON) * FALL_DUST.FACING;
+const brightest = Math.max(...lid.multiply(SILT_COLOR).toArray()) * facing * FALL_DUST.ALBEDO;
 
 console.log(`layers of the pass, a second   ${SECONDS.map((s) => `${s} s`.padStart(6)).join('')}   most, in fragments`);
 for (const [name, [x, z, distance, pitch, yaw, depthM]] of Object.entries(POSE)) {
@@ -85,7 +88,7 @@ for (const [name, [x, z, distance, pitch, yaw, depthM]] of Object.entries(POSE))
         hy + climbs * slowing - sinks * t * t * (3 - 2 * t),
         hz + outZ * gone
       );
-      const up = Math.min(1, (second - shows) / 0.35);
+      const up = Math.min(1, (second - shows) / FALL_DUST.SHOWS_S);
       const light =
         brightest *
         Math.exp(heart.y / DRAWN / LID.FALLOFF_M) *

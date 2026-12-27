@@ -1237,13 +1237,16 @@ export class EnvironmentLayer {
    */
   private tickLandmarks(nowMs: number): void {
     this.sift.tick(nowMs);
+    // The dust stands on no copy of the landmark, so its clock runs on while
+    // one is still landing: High's, on a switch to it in the middle of the fall.
+    const held = this.dust.puffs > 0 ? this.switches.fallS : null;
+    this.dust.tick(nowMs, held);
     if (this.lit.length === 0) return;
     const stepped = Math.floor(nowMs / LIGHT_BUCKET_MS) * LIGHT_BUCKET_MS;
     const bucket = stepped / LIGHT_BUCKET_MS;
     const bucketChanged = bucket !== this.lampBucket;
     this.lampBucket = bucket;
     if (this.falling && this.fallStartedMs === null) this.fallStartedMs = stepped;
-    const held = this.dust.puffs > 0 ? this.switches.fallS : null;
     const fallT =
       held !== null
         ? Math.min(1, held / FALL_SECONDS)
@@ -1266,7 +1269,6 @@ export class EnvironmentLayer {
       uniforms.uFallT.value = fallT;
     }
     if (this.cloud.motes > 0 && this.cloud.tick(nowMs)) this.group.remove(this.cloud.points);
-    this.dust.tick(nowMs, held);
   }
 
   setReducedMotion(reduced: boolean): void {

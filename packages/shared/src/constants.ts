@@ -1084,20 +1084,26 @@ export const HIGH_GRAPHICS = {
    * dust Sorrowgate's arch raises when it falls, at High (fallDust.ts).
    * `PUFFS` balls of silt, half of them each kind, and `ALBEDO` the share of
    * the light on one that it sends to the eye through its heart, in the silt's
-   * colour. Heights are drawn metres over the arch's foot. `HANG` stands where
-   * the arch stood, up to `TOP_M` in the middle and `PIER` of that at the
-   * ends, and comes down by `SUNK` of its height. `ROLL` starts within
-   * `FROM_M` of the foot and climbs up to `RISE_M`. Both go up to `OUT_M` out
-   * from the wall, over `ALONG` of the arch's length, and open from the first
-   * of `RADIUS_M` to the second. A puff sets off `LAG_S` after the fall,
-   * `HANG`'s up to that and `ROLL`'s between the two, and is gone at most
-   * `LIFE_S` later. A puff of `HANG` is there from `SHOWN` of its own wait,
-   * since the arch is gone in the frame of the change. The doc prints every
-   * number, and fallDust.test.ts holds the two together.
+   * colour. `FACING` is how far up a puff looks for the Lid's glow, 1 being
+   * level ground: it is matter all round. `SPREAD` is the least and the most
+   * of its kind's radius a puff has, and `SHOWS_S` the seconds one takes to
+   * come up to its whole light. Heights are drawn metres over the arch's foot.
+   * `HANG` stands where the arch stood, up to `TOP_M` in the middle and `PIER`
+   * of that at the ends, and comes down by `SUNK` of its height. `ROLL` starts
+   * within `FROM_M` of the foot and climbs up to `RISE_M`. Both go up to
+   * `OUT_M` out from the wall, over `ALONG` of the arch's length, and open
+   * from the first of `RADIUS_M` to the second. A puff sets off `LAG_S` after
+   * the fall, `HANG`'s up to that and `ROLL`'s between the two, and is gone at
+   * most `LIFE_S` later. A puff of `HANG` is there from `SHOWN` of its own
+   * wait, since the arch is gone in the frame of the change. The doc prints
+   * every number, and fallDust.test.ts holds the two together.
    */
   FALL_DUST: {
     PUFFS: 384,
     ALBEDO: 0.045,
+    FACING: 0.7,
+    SPREAD: [0.6, 1.4],
+    SHOWS_S: 0.35,
     HANG: {
       ALONG: 1.05,
       TOP_M: 290,
