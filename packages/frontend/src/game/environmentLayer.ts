@@ -1084,7 +1084,7 @@ export class EnvironmentLayer {
     still: boolean,
     onReady: () => void
   ): LandmarkTemplate | null {
-    const template = landmarkTemplate(stand.spec, onReady, this.look, still);
+    const template = landmarkTemplate(stand.spec, onReady, this.look, still, this.worldPass);
     if (template === null) return null;
     wearCivicLamp(template, WORLD_LIGHT.civic);
     if (!this.lamplit.includes(template)) this.lamplit.push(template);
@@ -1102,7 +1102,7 @@ export class EnvironmentLayer {
       scale: 1,
       cellIndex: landmark.cells.row * terrain.cols + landmark.cells.col0,
     };
-    for (const part of state.parts) {
+    const meshes = state.parts.map((part) => {
       const mesh = new InstancedMesh(part.geometry, part.material, 1);
       mesh.frustumCulled = false;
       mesh.name = `${landmark.slug}:${stand.state}:${part.material.name}`;
@@ -1117,7 +1117,9 @@ export class EnvironmentLayer {
         uniforms: template.uniforms,
         stand,
       });
-    }
+      return mesh;
+    });
+    if (this.worldPass) this.casters.add(meshes, { sway: null });
     this.landmarksStanding++;
     this.landmarkTris += state.triangles;
     return template;

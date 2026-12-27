@@ -501,8 +501,9 @@ export function buildTemplate(
     // Last: it wraps the glow's surface term (veilShading.ts).
     installPropVeil(material);
     // The arch study's distance grade (§11) on the prologue's props, after
-    // the fog it extends; the landmark's templates never come through here.
-    if (look === 'sorrowgate' && ARCH_STUDY_ON) installDistanceGrade(material);
+    // the fog it extends; the landmark's templates never come through here. Low's
+    // alone: at High the water takes the far ground, and its props with it (§12).
+    if (look === 'sorrowgate' && ARCH_STUDY_ON && !worldLit) installDistanceGrade(material);
     parts.push({ geometry, material });
   });
   // Belly and back are two parts and one skin: smoothed together.

@@ -694,7 +694,7 @@ export function buildTemplate(
           return edge === undefined ? geometry : groundEdges(geometry, edge);
         }
   );
-  if (look === 'sorrowgate') {
+  if (look === 'sorrowgate' && !high) {
     for (const material of materialClones.values()) {
       installHullSurface(material, key.faction, template.baseScale);
     }
@@ -786,14 +786,14 @@ function loadTemplate(
  * the canvas, since in the world pass its body would hide the Lid's glow from
  * the ground beside it and feed the bloom, and a contact casts neither shadow
  * nor light (docs/art-direction.md, "Two layers, two laws", limit 2).
- * Sorrowgate keeps its own laminate and High does not reach it
- * (graphicsQuality.ts `highRefusal`). At Low the template is the one every
+ * Whatever the look: Sorrowgate's laminate is Low's stand-in for a surface
+ * High draws. At Low the template is the one every
  * build before High drew, so nothing a Low frame draws is built, patched or
  * keyed differently for High existing. `own` has no default: a caller that
  * forgot it would put a contact in the world pass.
  */
-export function highVariant(look: WorldLook, high: boolean, own: boolean): boolean {
-  return high && own && look !== 'sorrowgate';
+export function highVariant(high: boolean, own: boolean): boolean {
+  return high && own;
 }
 
 /**
@@ -811,8 +811,7 @@ export function rosterModelInstance(
   const slug = slugFor(key);
   const load = MODEL_BY_FILE.get(`${slug}.glb`);
   if (load === undefined) return null;
-  // The caller's `high` has weighed whose model this is; only the look is left.
-  const lit = highVariant(look, high, true);
+  const lit = highVariant(high, true);
   const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}`;
   const template = templates.get(templateKey);
   if (template === undefined) {

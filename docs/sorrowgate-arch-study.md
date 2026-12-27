@@ -698,9 +698,10 @@ and motion licences and the distance grade each say so. The campaign board's wor
 that look, so a travel to the tutorial stands the still copy §7's "Baseline" row gives it.
 Nothing else moves: the model, the light, the motion, the mission and every number here are
 as accepted.
-Sorrowgate draws the Low quality whatever a player asks for, since the placed world is not
-lit yet (`graphicsQuality.ts`), so what ships is the quality the owner judged, under the
-glass HUD (#2182) and the hull finishes that merged since.
+Sorrowgate drew the Low quality whatever a player asked for, so what shipped was the quality
+the owner judged, under the glass HUD (#2182) and the hull finishes that merged since. High
+reaches it since [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)
+(§12); Low is as accepted.
 
 What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
 software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
@@ -826,6 +827,36 @@ December the owner let round 9 be graded a second time outside the count, its fi
 having found no committed target, and held rounds 10 and 11 until round 9's frames are taken
 on the named GPU: neither is spent. On 17 December, on those frames, the owner accepted the
 look and took no further round, so the grant ends at round 9 with two rounds unspent.
+
+## 12. At the High graphics quality
+
+*In development ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)):
+built on a software rasteriser's frames ([issue-2378](screenshots/issue-2378/README.md)),
+and for the owner to accept on the named GPU's.* Everything above is Low's, and Low does not
+move.
+
+The prologue is the first match a new player sees, and High is the default. So it is lit by
+the rules that light every other mission
+([art-direction.md](art-direction.md#what-is-built-at-high)), and what is its own, the
+paving, the arch and its lamps, is drawn in that light. No number of the light is new.
+Radicals, on the same map, keeps the silt alone and stands no arch.
+
+| What | At Low | At High |
+| --- | --- | --- |
+| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, over the silt relief every High ground has |
+| A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
+| The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
+| The hulls | The Commune's laminate | The surface High draws on every own hull |
+| The far ground | The distance grade | None: High's own water takes the far ground |
+| The collapse | Lamps dark, debris, a cloud | The same, and the lamps' light leaves the floor and the water in the same frame |
+| A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
+
+§11's readings hold at High where they can be read, on the software frames of 27 December:
+at H each pier's window stands 8 to 10 luma over the court floor's beside it and the
+opening's 20 under both; no window of the arch is brighter than the escorts' laminate; and
+at L the crown face stands 10 over the Descent wall with no grade drawn. Its darkness budget
+is Low's: at High the flora and the lamps glow in the water. The per-material mask reads the
+canvas pass alone, so C's rib and stone are not told apart there.
 
 ## Related
 

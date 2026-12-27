@@ -2710,6 +2710,12 @@ Built, in the free-water study alone:
   ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
   reads the same rectangle, so past the border a pixel's water eases from the ground's
   depth to the ray's, and no edge of the ring is left on the far water.
+- **Sorrowgate's court is lit by its arch's lamps.** *In development
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue drew
+  Low until then, for its masonry and its arch were drawn for Low alone. The masonry lies on
+  the lit ground now, over the silt relief, and the arch stands in the world pass with its
+  four lamps among the world's own sources
+  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
 
 Not built: the scarp bands and the roofed cut's ruled sides
 ([free-water-slice.md](free-water-slice.md) §9). **The

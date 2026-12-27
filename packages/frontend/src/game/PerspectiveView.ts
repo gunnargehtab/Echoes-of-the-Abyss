@@ -219,6 +219,7 @@ import {
   reefLights,
   sourceCells,
   volumeInstances,
+  lampLights,
   worldLightsOf,
   type SourceCells,
   type WorldLightSite,
@@ -964,14 +965,14 @@ export class PerspectiveView {
   private seabedDetail: boolean;
   /**
    * Whether the High graphics quality's lit ground carries the silt detail,
-   * as relief (seabedDetail.ts, `reliefTail`): wherever Low's skin does, and on
-   * the free-water study's ground as well. That ground is a smooth bake at
-   * Low, and stays one, since Low is High's control and does not move
-   * (docs/art-direction.md, "What is built at High"). No stone is seated for
-   * it: the study's dressing is its own.
+   * as relief (seabedDetail.ts, `reliefTail`): wherever Low's skin does, on the
+   * free-water study's ground and under Sorrowgate's masonry (#2378). Those are
+   * without it at Low, and stay so, since Low is High's control and does not
+   * move (docs/art-direction.md, "What is built at High"). No stone is seated for
+   * it: the dressing of both is their own.
    */
   private get litDetail(): boolean {
-    return SEABED_DETAIL_ON && this.look !== 'sorrowgate';
+    return SEABED_DETAIL_ON;
   }
   private detailCells: Uint8Array<ArrayBuffer> | null = null;
   private detailTexture: DataTexture | null = null;
@@ -1311,6 +1312,8 @@ export class PerspectiveView {
   private worldLightCount = 0;
   /** Where every source stands, as last stood: what the volumes are built from. */
   private lightSites: WorldLightSite[] = [];
+  /** A public landmark's lamps, as last stood: none before its model lands, nor on a ruin. */
+  private landmarkLamps: readonly Vector3[] = [];
   /**
    * The palette the standing pools and volumes were built in. They bake each
    * family's token, so the frame stands them again when the active one moves.
@@ -1849,7 +1852,6 @@ export class PerspectiveView {
         // with it, and the board and its flights draw the chart as Low does
         // (docs/world-map.md §7.6, #2369).
         board: this.worldRegion !== null && this.terrain === null,
-        look: this.look,
       });
       if (refusal !== null) this.high.disable(refusal);
       else this.high.enable(renderer);
@@ -3980,6 +3982,7 @@ export class PerspectiveView {
       const lit = new MeshBasicMaterial({ map: this.litSurface.albedo, toneMapped: false });
       installSurveyInk(lit, terrain, cells, drawnSurvey, 'carrier');
       installDisplayVeil(lit);
+      if (this.look === 'sorrowgate') installGroundSurface(lit);
       // The lit ground carries the silt detail on the free-water study's
       // ground too, where Low's skin draws none (`litDetail`).
       if (this.detailTexture === null && this.litDetail) {
@@ -4183,10 +4186,12 @@ export class PerspectiveView {
       })),
       ...this.environment.worldLightSites(terrain),
     ];
+    this.landmarkLamps = this.environment.lampPositions();
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
     const lights = [
       ...worldLightsOf(this.lightSites, groundY),
       ...reefLights(this.lightSites, groundY),
+      ...lampLights(this.landmarkLamps),
     ];
     this.worldLightCount = lights.length;
     this.standVolumes();
@@ -4217,7 +4222,11 @@ export class PerspectiveView {
     );
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
     this.high.setLights(
-      volumeInstances(worldLightsOf(standing, groundY), reefGlows(standing, groundY))
+      volumeInstances(
+        worldLightsOf(standing, groundY),
+        reefGlows(standing, groundY),
+        lampLights(this.landmarkLamps)
+      )
     );
   }
 
@@ -4374,8 +4383,8 @@ export class PerspectiveView {
       // marks, and the halo falls on the stone and not round them (#2321).
       coverLamps(material, !this.high.on);
       installDisplayVeil(material);
-      // Sorrowgate's frames were accepted on a plain roof, so its look keeps one (#2373).
-      if (this.look !== 'sorrowgate') {
+      // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
+      if (this.look !== 'sorrowgate' || this.high.on) {
         installRoofStone(material, this.high.on ? 'relief' : 'paint');
       }
       const mesh = new Mesh(geometry, material);
@@ -4909,6 +4918,7 @@ export class PerspectiveView {
     // The ink's carrier hands on the plan position and draws no stroke, so it
     // reads no cell: the mission's own texture, which a ground delta patches.
     installSurveyInk(material, terrain, this.surveyCells!, false, 'carrier');
+    if (this.look === 'sorrowgate') installGroundSurface(material);
     let detail: GroundDetailUniforms | null = null;
     let silt: ApronSilt | null = null;
     if (this.detailTexture !== null && this.basaltTexture !== null) {
@@ -5769,8 +5779,7 @@ export class PerspectiveView {
     // of the key: a quality switch swaps a model the next time it is placed,
     // and the one it had keeps drawing until the other is built. A contact's
     // keeps Low's template (`EntitySpec.contact`).
-    const lit =
-      spec.modelDesc !== null && highVariant(this.look, this.high.on, spec.contact !== true);
+    const lit = spec.modelDesc !== null && highVariant(this.high.on, spec.contact !== true);
     const modelKey = lit ? `${spec.modelCacheKey}:high` : spec.modelCacheKey;
     if (spec.modelDesc !== null && handle.modelKey !== modelKey) {
       const instance = rosterModelInstance(spec.modelDesc, this.look, lit);
@@ -6782,7 +6791,10 @@ export class PerspectiveView {
     // (docs/style-neon-noir.md "Rule 5 in the colour-vision palettes"). Low
     // holds none: its embers read the token on their bucket below, and the
     // layer lays its props' own (environmentLayer.ts `wearWorldLight`).
-    if (this.worldLightPalette !== ACTIVE_PALETTE.name && this.terrain !== null) {
+    // So does a landmark whose model lands, whose lamps are read off it.
+    const lampsLanded =
+      this.high.on && this.environment.lampPositions().length !== this.landmarkLamps.length;
+    if ((lampsLanded || this.worldLightPalette !== ACTIVE_PALETTE.name) && this.terrain !== null) {
       this.standWorldLights(this.terrain);
       this.emberBucket = -1;
     }

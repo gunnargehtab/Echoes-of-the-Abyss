@@ -1281,6 +1281,17 @@ warm thing in the frame, and that is the way up (#1533). Reduced motion holds th
 their steady level. The court's key-art cyan stays key art: rule 5 still keeps every UI hue
 off the ground.
 
+**At High the four lamps are lights of the world**
+([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), in development
+until the owner accepts its frames). The licence is Low's. High releases rules 1 to 3
+(above, "These rules are the Low graphics quality's"), so there each lamp pools on the
+court's floor, glows in the water and lights a hull beside it, as every civic lamp does,
+from where its glass hangs. The two on a pier share the power two lamps of one place have.
+The stone keeps its own pools and the bounce, and the glass still gutters; the glow and the
+floor hold steady, as a vent's do. The ruin lights nothing at either quality.
+[sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality) has the
+rest.
+
 ## Don'ts
 
 - No neon on terrain or biomes — the seafloor stays desaturated
