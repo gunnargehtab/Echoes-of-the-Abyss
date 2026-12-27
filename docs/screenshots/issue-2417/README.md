@@ -8,8 +8,8 @@ the rule, under "The Kelp Labyrinth's clause". The target is the crater's own gr
 [issue-1774](../issue-1774/README.md).
 
 Every pair is `main` on the left and this change on the right, at High, 1,600 × 900, from one seat and one camera. **All
-of it is a software rasteriser's**, so it guides. The owner accepted the look on 27 December 2026, on the GTX 1070's
-frames ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
+of it is a software rasteriser's**, so it guides. The owner accepted the look on 27 December 2026, on [the GTX 1070's
+frames](gpu/README.md).
 
 ![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep worn faces that bow, with coral at their feet and light climbing from it](walls.jpg)
 
@@ -86,5 +86,7 @@ left on, every edge moves about a pixel in either pair, so those takes were not 
 
   The first build of this change held the page twice for over 3 s, which the GTX 1070 found
   ([#2422](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2422)): it read all twelve kinds of ground at each
-  point, and placed every prop again as each model landed. What is drawn has not changed by a byte since.
-- **A frame's time** is the GTX 1070's to say, on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+  point, and placed every prop again as each model landed. What is drawn has not changed by a byte since. On that card
+  [the join now holds the page 1.87 s, for 1.36 s on `main`, and the start 0.79 s, for 1.89 s](gpu/README.md#the-start-of-a-match).
+- **A frame's time** passes gate 6 on [the GTX 1070](gpu/README.md#gate-6): 3.91 ms of 8 at the dearest camera, for
+  3.70.
