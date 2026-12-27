@@ -4584,9 +4584,9 @@ export class AiCommander implements AiPlayer {
    *
    * - **A walk onto the field's floor.** A move onto the ground follows it
    *   (docs/systems-depth.md §2, #1132), and the mode rides a hull down to the
-   *   edge of its rating and disengages there, which is why no other pass
-   *   walks this way: every other hull would be left at whatever depth the
-   *   ground happened to fall past its rating. The Dredge has no edge — PR-4,
+   *   edge of its rating and holds there, which is why no other pass walks
+   *   this way: every other hull would end at whatever depth the ground last
+   *   fell past its rating. The Dredge has no edge — PR-4,
    *   and nothing below the Abyssal floor crushes it — so for this hull alone
    *   the floor is unconditional. It walks out under the layer as soon as the
    *   ground allows, and the dive off the plateau is loud, as a dive is

@@ -1198,10 +1198,10 @@ commander's one walk along the floor is (#703, #1132). [units.md](units.md) give
 role — "the hull for the floor of the map", on a field "the Directorate is meant to *hold*" —
 so `commandField` takes the navy's first Dredge out of the army, walks it to the field on a
 move to the floor there, which follows the ground down as any move onto the ground does, and
-holds it once it stands there. The floor is the Dredge's alone because following it
-disengages at a hull's Pressure Rating ([systems-depth.md](systems-depth.md) §2), and PR-4 is
-the one rating no floor exceeds: any other hull would be left wherever the ground fell past
-its rating.
+holds it once it stands there. The floor is the Dredge's alone because a hull that
+follows it goes no deeper than its Pressure Rating ([systems-depth.md](systems-depth.md) §2),
+and PR-4 is the one rating no floor exceeds: any other hull would end at whatever depth the
+ground last fell past its rating.
 
 The hold earns its place beside an `attack`. A stopped hull fires at whatever enters its reach
 either way; what differs is an ordered target, which an unheld hull chases for as long as it

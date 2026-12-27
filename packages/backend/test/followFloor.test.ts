@@ -46,6 +46,14 @@ function match(floorM: number): Match {
   });
 }
 
+/** A match on ground of the test's own, the base out of its way in the far corner. */
+function plainMatch(terrain: Terrain): Match {
+  const spawns = [{ x: 3400, y: 3400, foundryOffsetX: 0, foundryOffsetY: 0 }];
+  const m = new Match({ ...PLAIN, spawns }, { fauna: false, seed: 9, terrain });
+  m.addPlayer(0, Faction.Directorate);
+  return m;
+}
+
 function advance(m: Match, seconds: number): void {
   for (let i = 0; i < Math.round(seconds * SIM.TICK_HZ); i++) m.update(STEP_MS);
 }
@@ -201,6 +209,126 @@ describe('floor-following', () => {
     assert.equal(DepthOrder.follow[eid], 0, 'the mode stood down');
     assert.ok(Math.abs(Position.depth[eid]! - 300) <= EPS, 'and the hull held its depth');
     assert.equal(Pressure.unhealable[eid], 0, 'not one metre of crush was spent for it');
+  });
+
+  describe('crosses ground too deep for it on its way (#2419)', () => {
+    /** A Corvette on an 1,100 m floor; east of it a 2,600 m pocket, a 700 m terrace, a deep. */
+    function overThePocket(x = 1000, depth = 600) {
+      const terrain = new Terrain(8000, 1000, 250, { floorM: 1100 });
+      terrain.fillGround(2000, 0, 1000, 1000, { floorM: 2600 });
+      terrain.fillGround(6000, 0, 2000, 1000, { floorM: 2600 });
+      terrain.fillGround(4000, 0, 2000, 1000, { floorM: 700 });
+      const m = plainMatch(terrain);
+      // The Consortium's: the Directorate's is rated for the pocket.
+      const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Bathyarch };
+      const eid = spawnUnit(m.world, { ...corvette, x, y: 500, depth });
+      return { m, eid, terrain };
+    }
+
+    it('holding its depth there, and following again behind it', () => {
+      const { m, eid, terrain } = overThePocket();
+      m.orderMove(0, eid, 5000, 500, false, 700);
+      let overM = 0;
+      for (let t = 0; t < 200 && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
+        m.update(STEP_MS);
+        if (terrain.floorAt(Position.x[eid]!, Position.y[eid]!) === 2600) {
+          overM = Math.max(overM, Position.depth[eid]!);
+        }
+      }
+      assert.equal(MoveOrder.active[eid], 0, `it stands at ${Position.depth[eid]!.toFixed(0)} m`);
+      assert.ok(overM > 0 && overM <= 1100 - FOLLOW_FLOOR.CLEARANCE_M + EPS, `down to ${overM} m`);
+      assert.equal(Pressure.unhealable[eid], 0, 'and no crush was spent on the way');
+      assert.equal(DepthOrder.follow[eid], 1);
+      advance(m, 30);
+      assert.ok(Math.abs(Position.depth[eid]! - 670) <= EPS, 'it lies on its terrace');
+    });
+
+    it('and comes up its terrace, however deep it is as it comes to the pocket', () => {
+      // On its dive to the floor it meets the pocket within metres of the terrace's height.
+      // It stood down there, a metre under the edge, and stood at the terrace for good.
+      const short: string[] = [];
+      for (let depth = 690; depth <= 710; depth += 1) {
+        const { m, eid } = overThePocket(1990, depth);
+        m.orderMove(0, eid, 5000, 500, false, 700);
+        advance(m, 120);
+        const endsM = Position.depth[eid]!;
+        if (MoveOrder.active[eid] || Math.abs(endsM - 670) > EPS) {
+          short.push(`${depth}: x ${Position.x[eid]!.toFixed(0)}, ${endsM.toFixed(0)} m`);
+        }
+      }
+      assert.deepEqual(short, [], 'each lies on its terrace');
+    });
+
+    it('and over its terrace into a deep it may not follow down, where it stands down', () => {
+      const short: string[] = [];
+      for (let depth = 690; depth <= 710; depth += 2) {
+        const { m, eid } = overThePocket(1990, depth);
+        m.orderMove(0, eid, 7000, 500, false, 2600);
+        for (let t = 0; t < 240 && MoveOrder.active[eid]; t++) advance(m, 1);
+        advance(m, 1);
+        if (MoveOrder.active[eid] || DepthOrder.follow[eid] || Pressure.unhealable[eid]! > 0) {
+          short.push(
+            `${depth}: x ${Position.x[eid]!.toFixed(0)}, follows ${DepthOrder.follow[eid]}`
+          );
+        }
+      }
+      assert.deepEqual(short, [], 'each arrives uncrushed, and follows no more');
+    });
+
+    it('and through a stop on the way that is not its end: a fight, or a mission’s hold', () => {
+      for (const how of ['fight', 'hold'] as const) {
+        const { m, eid } = overThePocket();
+        if (how === 'fight') {
+          const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Pelagia };
+          const at = { x: 2900, y: 500, depth: 1000 };
+          const target = spawnUnit(m.world, { ...foe, ...at, weaponsCold: true });
+          Health.hp[target] = Health.max[target] = 1e9;
+          m.orderAttackMove(0, eid, 5000, 500, false, 700);
+        } else m.orderMove(0, eid, 5000, 500, false, 700);
+        for (let t = 0; t < 60 && Position.x[eid]! < 2100; t += 0.1) advance(m, 0.1);
+        if (how === 'hold') {
+          m.world.movementHeld.add(eid);
+          MoveOrder.active[eid] = 0;
+        }
+        advance(m, 10);
+        assert.equal(MoveOrder.active[eid], 0, `the premise: stopped by the ${how}`);
+        assert.equal(m.world.terrain.floorAt(Position.x[eid]!, 500), 2600, 'over the pocket');
+        assert.equal(DepthOrder.follow[eid], 1, `it stood down in the ${how}`);
+      }
+    });
+
+    it('but where it is stopped there, it stands down', () => {
+      const { m, eid } = overThePocket();
+      m.orderMove(0, eid, 5000, 500, false, 700);
+      for (let t = 0; t < 60 && Position.x[eid]! < 2400; t++) advance(m, 1);
+      m.orderStop(0, eid);
+      advance(m, 1);
+      assert.equal(DepthOrder.follow[eid], 0);
+    });
+
+    it('and so does one stopped at the very depth it would follow at, already past its rating', () => {
+      for (const depth of [2569, 2570.5, 2571, 2572, 2573]) {
+        const { m, eid } = overThePocket(2500, depth);
+        m.orderMove(0, eid, 5000, 500, false, 700);
+        m.orderStop(0, eid);
+        advance(m, 1);
+        assert.equal(DepthOrder.follow[eid], 0, `from ${depth} m`);
+      }
+    });
+
+    it('and one past its rating climbs onto ground that is past it too', () => {
+      // Rated to 400 m, under a roof at 700 with a 900 m terrace, which it holds at 870.
+      const terrain = new Terrain(4000, 1000, 250, { floorM: 1800 });
+      terrain.fillGround(0, 0, 2000, 1000, { floorM: 1800, ceilingM: 700 });
+      terrain.fillGround(2000, 0, 2000, 1000, { floorM: 900, ceilingM: 700 });
+      const m = plainMatch(terrain);
+      const scout = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Pelagia };
+      const eid = spawnUnit(m.world, { ...scout, x: 1000, y: 500, depth: 1026 });
+      Health.hp[eid] = Health.max[eid] = 1e9;
+      m.orderMove(0, eid, 3000, 500, false, 900);
+      for (let t = 0; t < 120 && MoveOrder.active[eid]; t++) advance(m, 1);
+      assert.equal(MoveOrder.active[eid], 0, `it stands at x ${Position.x[eid]!.toFixed(0)}`);
+    });
   });
 
   it('stops where a depth order stops: DEPTH.MAX_M, still engaged (#1179)', () => {
@@ -768,14 +896,6 @@ describe('no climb ends under a roof (#2394)', () => {
       assert.equal(MoveOrder.active[eid], 0, `one is ${at} after 300 s`);
     }
   });
-
-  /** A match on ground of the test's own, the base out of its way in the far corner. */
-  function plainMatch(terrain: Terrain): Match {
-    const spawns = [{ x: 3400, y: 3400, foundryOffsetX: 0, foundryOffsetY: 0 }];
-    const m = new Match({ ...PLAIN, spawns }, { fauna: false, seed: 9, terrain });
-    m.addPlayer(0, Faction.Directorate);
-    return m;
-  }
 
   /** A Corvette on an 1,800 m floor, sent by a click onto a 450 m wall beside an overhang. */
   function onto(
