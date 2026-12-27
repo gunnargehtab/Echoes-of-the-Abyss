@@ -74,13 +74,19 @@ describe('the name a classified contact is logged under (docs/ui-ux.md §10)', (
 
   it('keeps `contact` for what the server classified as nothing', async () => {
     // A mission's fixture, a pump housing or a sounding, resolves to no kind
-    // at Tier 3, and the row may not guess one (docs/audio-direction.md §2).
+    // at Tier 3 (docs/audio-direction.md §3, "Decay"), so the row has no name
+    // to give (docs/ui-ux.md §10).
     assert.equal(await labelOf({}), 'contact');
   });
 
-  it('calls everything `contact` below Tier 3', async () => {
+  it('calls everything `contact` below Tier 3, though a name came with it', async () => {
+    // The server sends no name down there. The row does not lean on that.
     for (const tier of [ResolutionTier.Contact, ResolutionTier.Bearing]) {
-      assert.equal(await labelOf({ tier }), 'contact');
+      assert.equal(await labelOf({ tier, ordnance: OrdnanceKind.Torpedo }), 'contact');
+      assert.equal(
+        await labelOf({ tier, kind: UnitKind.Corvette, faction: Faction.Bathyarch }),
+        'contact'
+      );
     }
   });
 });
