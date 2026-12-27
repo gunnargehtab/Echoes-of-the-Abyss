@@ -221,8 +221,10 @@ test('no committed Vent Tap carries an open clamp or manifold ring', () => {
  * hatch's own frame, from a foot inside the skin out to a lip that draws in,
  * and lathed them open too: a view into a mouth from low on the beam saw up
  * to 0.97 m² of the far wall's inside under the lip, culled (#2193). kit.mjs
- * `closedLathe` is `closedRidge` about Y, and closes a face whose ends stand
- * at two radii with a cone.
+ * `closedLathe` is `closedRidge` about Y. Closed with a cone from lip to
+ * foot the ring was a plug: the cone stood 0.6 m inside the crown, over the
+ * inner half of the lit rim and the outer band of the door. So the bore
+ * follows the face a wall inside it, and a ring is no thicker than that.
  */
 // The rank's own ring on the Verger: foot, swell, crown, lip.
 const MUSCLE = [
@@ -234,9 +236,12 @@ const MUSCLE = [
   [1.82, 3.29],
   [2, 2.75],
 ];
+// `bayHatches`' wall, and its bore: the lip's shoulder, the crown, the skin, the foot.
+const WALL = 0.06;
+const BORE = [5, 4, 1, 0].map((k) => [MUSCLE[k][0], MUSCLE[k][1] - WALL]);
 
-function muscle(facets) {
-  const solid = new THREE.Mesh(closedLathe(MUSCLE, facets));
+function muscle(facets, bore = BORE) {
+  const solid = new THREE.Mesh(closedLathe(MUSCLE, facets, 0, bore));
   const open = new THREE.Mesh(
     new THREE.LatheGeometry(
       MUSCLE.map(([h, r]) => new THREE.Vector2(r, h)),
@@ -251,16 +256,64 @@ function muscle(facets) {
   return { part, band };
 }
 
+/** A part's surface area, and the volume it encloses if it is closed and faces out. */
+function measure({ positions: p }) {
+  let area = 0;
+  let volume = 0;
+  for (let u = 0; u < p.length; u += 9) {
+    const [a, b, c] = [0, 3, 6].map((k) => [p[u + k], p[u + k + 1], p[u + k + 2]]);
+    const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    const ac = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    const n = [
+      ab[1] * ac[2] - ab[2] * ac[1],
+      ab[2] * ac[0] - ab[0] * ac[2],
+      ab[0] * ac[1] - ab[1] * ac[0],
+    ];
+    area += Math.hypot(...n) / 2;
+    volume += (a[0] * n[0] + a[1] * n[1] + a[2] * n[2]) / 6;
+  }
+  return { area, volume };
+}
+
+/** A closed ring's mean thickness: its volume over half its surface, a face and a bore. */
+const thickness = (part) => {
+  const { area, volume } = measure(part);
+  return volume / (area / 2);
+};
+
 test('a ring that draws in from its foot to its lip closes as a solid that faces out', () => {
+  for (const facets of WELLHEAD_COUNTS)
+    for (const bore of [BORE, []]) {
+      const { part, band } = muscle(facets, bore);
+      assert.equal(
+        isClosed(band),
+        false,
+        `the band at ${facets} is closed: the test reads nothing`
+      );
+      assert.ok(isClosed(part), `the ring at ${facets} is open`);
+      assert.equal(windingFault(part), null, `the ring at ${facets} faces in`);
+      const is = corners(part, true);
+      const lost = [...corners(band, true)].filter((c) => !is.has(c));
+      assert.deepEqual(lost, [], `the ring at ${facets}: corners lost the band's normal`);
+    }
+});
+
+test('a hatch ring whose bore follows its face is a wall thick, where a cone is a plug', () => {
   for (const facets of WELLHEAD_COUNTS) {
-    const { part, band } = muscle(facets);
-    assert.equal(isClosed(band), false, `the band at ${facets} is closed: the test reads nothing`);
-    assert.ok(isClosed(part), `the ring at ${facets} is open`);
-    assert.equal(windingFault(part), null, `the ring at ${facets} faces in`);
-    assert.deepEqual([...corners(part)].sort(), [...corners(band)].sort(), 'corners moved');
-    const is = corners(part, true);
-    const lost = [...corners(band, true)].filter((c) => !is.has(c));
-    assert.deepEqual(lost, [], `the ring at ${facets}: corners lost the band's normal`);
+    const walled = thickness(muscle(facets).part);
+    const plugged = thickness(muscle(facets, []).part);
+    assert.ok(walled > 0.5 * WALL && walled < 1.5 * WALL, `at ${facets}: ${walled} m thick`);
+    assert.ok(plugged > 4 * WALL, `at ${facets}: the cone is ${plugged} m thick, no plug`);
+  }
+});
+
+test('no committed hatch ring is a plug', () => {
+  const { parts } = readGlb(join(MODELS, 'verger-pelagia.glb'));
+  const rings = parts.filter((p) => /^hatch_[sp]\d_ring$/.test(p.name));
+  assert.equal(rings.length, 4);
+  for (const ring of rings) {
+    const t = thickness(ring);
+    assert.ok(t > 0.5 * WALL && t < 1.5 * WALL, `${ring.name} is ${t.toFixed(3)} m thick`);
   }
 });
 

@@ -94,9 +94,8 @@
  * RINGS (#2193). The export ringed the bladder twice, and both rings stood
  * wholly inside it: 0.00 m² of either from 37 views. They are not built
  * (pelagia.mjs `bladder`). Two pixels of the albedo and finish maps move,
- * one on each beam, where a ring lay so close under the skin that the bake
- * drew a quarter of a pixel of it. 50 parts and 2,038 triangles become 48
- * and 1,846.
+ * one on each beam, where the bake drew a sliver of a ring that no ray
+ * from above reaches. 50 parts and 2,038 triangles become 48 and 1,846.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';

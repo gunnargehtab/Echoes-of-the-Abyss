@@ -336,9 +336,11 @@ export function closedRidge(face, facets, phase = 0, under = []) {
  * the two radii differ, and it faces the axis all the same.
  *
  * `under` is stations the profile passes on its way back, for a ring whose
- * underside is a shape of its own: the throat that carries a Vent Tap's
- * clamp in to the chimney's lip, the sleeve that seats its manifold in the
- * clamp (`ventWellhead`, #2195). Each is listed twice, as the far shoulder
+ * underside is a shape of its own: the bore that follows a hatch ring's
+ * face a wall inside it, so the ring does not stand over its own door
+ * (`bayHatches`); the throat that carries a Vent Tap's clamp in to the
+ * chimney's lip, the sleeve that seats its manifold in the clamp
+ * (`ventWellhead`, #2195). Each is listed twice, as the far shoulder
  * is and for the same reason, so every corner under the ring is a hard one;
  * `v` runs back through them in even steps.
  */

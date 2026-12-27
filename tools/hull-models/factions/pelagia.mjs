@@ -2461,8 +2461,9 @@ export function outriggerLobes(root, { skin, ring: ringMat, bud: budMat }, opts)
 /**
  * The stern pod closing the Foundry's blind end: a squashed orb with a
  * pale bud on its shoulder — `stern_pod`, `stern_bud`. The approved file
- * laid a growth ring flat round the pod, 0.2–0.5 m inside its skin all the
- * way round: 0 m² of it from 37 views, so it is not built (#2193).
+ * laid a growth ring flat round the pod, inside its skin all the way
+ * round, 3.8 m at the nearest in the fitted file: 0 m² of it from 37
+ * views, so it is not built (#2193).
  */
 export function sternPod(root, { skin, bud: budMat }, opts) {
   const { frame = zLong, pod, bud, cut: rule = METRE } = opts;
@@ -4247,14 +4248,14 @@ const puckerProfile = ({ r, depth, knot = 0.55 }) =>
  * below the centre it sits — holding in that frame a `_ring`, the muscle
  * ring: a ridge lathed round the axis from `sink` inside the skin to
  * `proud` outside it, swelling to `crown` at `throat` inside the mouth and
- * drawing in to `lip` at it, a solid whose bore runs from the lip back to
- * the foot (kit.mjs `closedLathe`, #2193); a `_rim`, the lit lip, a torus of `rim.r` and
+ * drawing in to `lip` at it, a solid `wall` thick whose bore follows the
+ * face back from the lip to the foot (kit.mjs `closedLathe`, #2193); a `_rim`, the lit lip, a torus of `rim.r` and
  * `rim.tube` lying `rim.at` up the axis — on the crown's own station unless
  * said, where it is the widest thing at the mouth and nothing of the ring
  * stands over it from above; and a `_door`, the membrane valve, a lens
  * `door.r` across and `door.squash` of that tall, its edge sunk `door.sink`
- * below the lip and out through the bore's wall so nothing shows behind it,
- * bulging out through the mouth, in the lamp family's unlit finish —
+ * below the lip and buried in the rim, so the bore shows only from the lip
+ * down to it, bulging out through the mouth, in the lamp family's unlit finish —
  * "the doors behind the rims stay dark until the bays are occupied" is a
  * later band, and a later band is cladding (docs/models-plan.md §3.2).
  *
@@ -4271,7 +4272,8 @@ const puckerProfile = ({ r, depth, knot = 0.55 }) =>
  * refused too: the Commune grows however many it grew, no two alike.
  */
 export function bayHatches(root, { ring: ringMat, rim: rimMat, door: doorMat }, opts) {
-  const { bays, hatches, proud = 1.8, sink = 1.4, throat = 1, cut: rule = METRE } = opts;
+  const { bays, hatches, proud = 1.8, sink = 1.4, throat = 1, wall = 0.06 } = opts;
+  const { cut: rule = METRE } = opts;
   const rank = { crown: opts.crown, lip: opts.lip, rim: opts.rim, door: opts.door };
   noCount('hatch', opts, 'facets');
   refuseMirror('hatch', hatches, (h) => JSON.stringify({ ...rank, ...h, bay: 0, dx: 0, dy: 0 }));
@@ -4325,10 +4327,23 @@ export function bayHatches(root, { ring: ringMat, rim: rimMat, door: doorMat }, 
           [proud - throat, crown],
           [proud, lip],
         ];
-    // A solid, closed from the lip back to the foot (kit.mjs `closedLathe`,
-    // #2193), and counted on the face alone, as every ring is.
+    // A solid `wall` thick (kit.mjs `closedLathe`, #2193): the bore runs
+    // back under the lip's shoulder, the crown, the skin and the foot, each
+    // `wall` inside the face, and is counted on the face alone, as every
+    // ring is. The two stations on the swell are left out: the face bulges
+    // there, so the bore's straight run is inside it. A bore drawn straight
+    // from the lip to the foot is a cone 0.6 m inside the crown, and it
+    // stood over the inner half of the rim and the outer band of the door,
+    // which are wider than the lip on purpose: at the conn view's 55° the
+    // rim showed a quarter less and the door half to three quarters less.
+    // At `wall` 0.06 the door shows what it did, and the rim 6–10% less at
+    // 55° and the same from 38° down; a wall of 0.12 costs the rim 11–14%.
     const n = rule.lathe(profile, { parent: frame });
-    add(frame, `${name}_ring`, closedLathe(profile, n), ringMat);
+    const bore = (opts.swell ? [5, 4, 1, 0] : [1, 0]).map((k) => [
+      profile[k][0],
+      profile[k][1] - wall,
+    ]);
+    add(frame, `${name}_ring`, closedLathe(profile, n, 0, bore), ringMat);
     const [radial, tubular] = rule.torus(rim.r, rim.tube, { parent: frame });
     add(
       frame,

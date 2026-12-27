@@ -71,7 +71,9 @@
  * WELLHEAD (#2195). The clamp's throat down to the chimney's lip, the
  * manifold's sleeve seated in it and the draw pipes run 6 m on into the
  * rock are the kit's (kit.mjs `ventWellhead`, `ventDrawArm`). No part
- * moves; 4,096 triangles become 4,180.
+ * moves, and a pipe 6 m longer takes its strakes afresh, so the rust and
+ * grey bands shift along all four pipes; the "019" stays where it was.
+ * 4,096 triangles become 4,180.
  */
 import {
   THREE,
