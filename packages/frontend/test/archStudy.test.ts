@@ -22,6 +22,7 @@ import {
   MAP_HEADERS,
   MISSION_HEADERS,
   paintGround,
+  HIGH_GRAPHICS,
   PROLOGUE_SORROWGATE_HEADER,
   PUBLIC_LANDMARKS,
   SORROWGATE_GROUND,
@@ -490,7 +491,8 @@ describe('the court at High (#2378)', () => {
       world.frame(1);
       assert.equal(view.worldLightCount, without + LAMP_COUNT, 'its lamps are lights of the world');
       const lit = lamps.map(under);
-      lit.forEach((red, i) => assert.ok(red > dark[i]! + 1, `lamp ${i}: ${dark[i]} to ${red}`));
+      const share = HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP;
+      lit.forEach((red, i) => assert.ok(red > dark[i]! + share, `lamp ${i}: ${dark[i]} to ${red}`));
       const stood = view.pools;
       world.frame(3);
       assert.equal(view.pools, stood, 'stood once, and not each frame');

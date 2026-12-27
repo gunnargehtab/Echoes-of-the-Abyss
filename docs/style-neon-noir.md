@@ -1286,7 +1286,8 @@ off the ground.
 until the owner accepts its frames). The licence is Low's. High releases rules 1 to 3
 (above, "These rules are the Low graphics quality's"), so there each lamp pools on the
 court's floor, glows in the water and lights a hull beside it, as every civic lamp does,
-from where its glass hangs. The two on a pier share the power two lamps of one place have.
+from where its glass hangs and at half a civic light's power. The two on a pier share the
+power two lamps of one place have.
 The stone keeps its own pools and the bounce, and the glass still gutters; the glow and the
 floor hold steady, as a vent's do. The ruin lights nothing at either quality.
 [sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality) has the
