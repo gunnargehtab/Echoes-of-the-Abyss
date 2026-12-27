@@ -63,8 +63,8 @@ const glsl = (value: number): string => {
   return text.includes('.') ? text : `${text}.0`;
 };
 
-/** Floats a puff: where it starts and when, how far it goes, how it ends, and when it shows. */
-export const PUFF_STRIDE = 13;
+/** Floats a puff: where it starts and when, how far it goes, and how it ends. */
+export const PUFF_STRIDE = 12;
 /** Where in them the veil's shade is, which alone is written again (`setShade`). */
 const VEIL_AT = 11;
 /**
@@ -89,8 +89,6 @@ const VERTEX = [
   'attribute vec4 aWay;',
   // How long it is on its way; its radius at both ends; the acoustic veil's shade.
   'attribute vec4 aPuff;',
-  // When it shows: a puff that hangs is there before it starts down.
-  'attribute float aShown;',
   'uniform float uDustS;',
   'uniform vec3 uEye;',
   'varying vec3 vCentre;',
@@ -101,10 +99,10 @@ const VERTEX = [
   '  vCentre = aHome.xyz;',
   '  vRadius = aPuff.y;',
   '  vLight = vec3( 0.0 );',
-  '  float shown = uDustS - aShown;',
-  '  float t = max( 0.0, ( uDustS - aHome.w ) / aPuff.x );',
+  '  float age = uDustS - aHome.w;',
+  '  float t = age / aPuff.x;',
   // Not there yet, or settled: no corner of the shape is on the screen.
-  '  if ( shown <= 0.0 || t >= 1.0 ) {',
+  '  if ( age <= 0.0 || t >= 1.0 ) {',
   '    gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );',
   '    return;',
   '  }',
@@ -117,7 +115,7 @@ const VERTEX = [
   '  vRadius = mix( aPuff.y, aPuff.z, slowing );',
   `  vec3 lit = echoesLitIrradiance( vec3( 0.0, ${glsl(SPEC.FACING)}, 0.0 ), vCentre.y );`,
   `  vLight = lit * vec3( ${[SILT_COLOR.r, SILT_COLOR.g, SILT_COLOR.b].map(glsl).join(', ')} )`,
-  `    * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, ${glsl(SPEC.SHOWS_S)}, shown ) * left * sqrt( left ) * aPuff.w );`,
+  `    * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, ${glsl(SPEC.SHOWS_S)}, age ) * left * sqrt( left ) * aPuff.w );`,
   // The ball out to where its light can be seen: along a line that passes its
   // heart at a share of its radius it gives ( 1 - share squared ) to the 5 / 2
   // of what it gives through the heart.
@@ -236,7 +234,6 @@ export class FallDust {
     ['aHome', 'aWay', 'aPuff'].forEach((name, k) =>
       geometry.setAttribute(name, new InterleavedBufferAttribute(this.instances, 4, 4 * k))
     );
-    geometry.setAttribute('aShown', new InterleavedBufferAttribute(this.instances, 1, 12));
     geometry.instanceCount = puffs.length / PUFF_STRIDE;
     return geometry;
   }
@@ -338,8 +335,8 @@ export class FallDust {
 /**
  * Every puff of a fall, `PUFF_STRIDE` floats each, as the vertex program reads
  * them. The first half rolls out from the foot; the rest hangs where the arch
- * stood, under its own outline. That is there almost at once, since the arch is
- * gone in the frame of the change, and what hung higher starts down later.
+ * stood, under its own outline, which fills from the foot: the higher a puff
+ * hangs, the later it forms.
  */
 export function fallDustPuffs(
   [west, east]: readonly [Vector3, Vector3],
@@ -378,7 +375,6 @@ export function fallDustPuffs(
         half.RADIUS_M[0] * size,
         half.RADIUS_M[1] * size,
         1,
-        rolls ? lag : lag * HANG.SHOWN,
       ],
       i * PUFF_STRIDE
     );

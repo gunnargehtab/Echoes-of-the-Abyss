@@ -1093,17 +1093,18 @@ export const HIGH_GRAPHICS = {
    * within `FROM_M` of the foot and climbs up to `RISE_M`. Both go up to
    * `OUT_M` out from the wall, over `ALONG` of the arch's length, and open
    * from the first of `RADIUS_M` to the second. A puff sets off `LAG_S` after
-   * the fall, `HANG`'s up to that and `ROLL`'s between the two, and is gone at
-   * most `LIFE_S` later. A puff of `HANG` is there from `SHOWN` of its own
-   * wait, since the arch is gone in the frame of the change. The doc prints
-   * every number, and fallDust.test.ts holds the two together.
+   * the fall, `HANG`'s up to that and the higher the later, `ROLL`'s between
+   * the two, and is gone at most `LIFE_S` later. So the arch's outline fills
+   * from its foot, the owner's pick of 27 December 2026 over filling it at
+   * once. The doc prints every number, and fallDust.test.ts holds the two
+   * together.
    */
   FALL_DUST: {
     PUFFS: 384,
     ALBEDO: 0.045,
     FACING: 0.7,
     SPREAD: [0.6, 1.4],
-    SHOWS_S: 0.35,
+    SHOWS_S: 0.8,
     HANG: {
       ALONG: 1.05,
       TOP_M: 290,
@@ -1112,7 +1113,6 @@ export const HIGH_GRAPHICS = {
       OUT_M: 80,
       RADIUS_M: [55, 100],
       LAG_S: 2.5,
-      SHOWN: 0.2,
       LIFE_S: 18,
     },
     ROLL: {

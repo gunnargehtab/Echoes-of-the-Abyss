@@ -904,11 +904,11 @@ the arch stood, then rolls out over the flight.
   under way is too quiet to throw one, and no tender is let go before 11:20, when the dust is
   down. An escort told to dive throws one for about a second, which crosses the dust and
   does not light it.
-- **Half of it hangs, then comes down.** It fills the arch's outline within a second, since
-  the arch is gone in the frame of the change. In the mock-up it filled from the foot over
-  2.5 s, so which way it starts is a call of the owner's, on Look Calls. The lower puffs start down sooner and the
-  higher ones later, 2.5 s after the change at most, and each loses four fifths of its
-  height.
+- **Half of it hangs, then comes down.** It fills the arch's outline from the foot in 2.5 s,
+  the higher a puff hangs the later it forms, and each comes down from then by four fifths of
+  its height. The owner took that on Look Calls, 27 December 2026, as the mock-up had it, over
+  filling the outline at once (recommended, since the arch is gone in the frame of the change)
+  or in 1.5 s ([the three](screenshots/issue-2429/README.md#how-it-starts)).
 - **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
   slowing, up to 300 m out, low over the floor and over the four escorts.
 - **It hides nothing.** It only adds light, and every mark, ring and lamp is drawn after it.
@@ -930,15 +930,14 @@ over the arch's foot, and a place is a puff's heart.
 | Share of the light on a puff that it sends to the eye through its heart | `ALBEDO` | 0.045 |
 | How far up a puff looks for that light, 1 being level ground | `FACING` | 0.7 |
 | A puff's own size, of the radius given below: least and most | `SPREAD` | 0.6, 1.4 |
-| How long a puff takes to come up to its whole light, seconds | `SHOWS_S` | 0.35 |
+| How long a puff takes to come up to its whole light, seconds | `SHOWS_S` | 0.8 |
 | Hanging: how much of the arch's length it stands along | `HANG.ALONG` | 1.05 |
 | How high it stands at the crown, metres | `HANG.TOP_M` | 290 |
 | What the outline keeps of that at the piers | `HANG.PIER` | 0.35 |
 | Share of its height a puff loses | `HANG.SUNK` | 0.8 |
 | How far out it drifts at most, metres | `HANG.OUT_M` | 80 |
 | A puff's radius at first and at last, metres | `HANG.RADIUS_M` | 55, 100 |
-| How long after the change the last starts down, seconds | `HANG.LAG_S` | 2.5 |
-| Share of its own wait after which a puff is there | `HANG.SHOWN` | 0.2 |
+| How long after the change the last one forms, seconds | `HANG.LAG_S` | 2.5 |
 | How long a puff is on its way at most, seconds | `HANG.LIFE_S` | 18 |
 | Rolling: how much of the arch's length it leaves from | `ROLL.ALONG` | 1.1 |
 | How high it starts at most, metres | `ROLL.FROM_M` | 10 |

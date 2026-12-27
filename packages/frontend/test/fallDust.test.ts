@@ -63,9 +63,8 @@ interface Puff {
   x: number;
   y: number;
   z: number;
-  /** When it sets off, seconds after the change; and when it is there. */
+  /** When it sets off, seconds after the change: it shows from then. */
   starts: number;
-  shown: number;
   outX: number;
   outZ: number;
   climbs: number;
@@ -78,25 +77,11 @@ interface Puff {
 }
 function puffsOf(floats: ArrayLike<number>): Puff[] {
   return Array.from({ length: floats.length / PUFF_STRIDE }, (_, i) => {
-    const [x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown] = Array.from(
-      { length: PUFF_STRIDE },
-      (_, k) => floats[i * PUFF_STRIDE + k]!
-    ) as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ];
-    return { x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil, shown };
+    const at = (k: number): number => floats[i * PUFF_STRIDE + k]!;
+    const [x, y, z, starts] = [at(0), at(1), at(2), at(3)];
+    const [outX, outZ, climbs, sinks] = [at(4), at(5), at(6), at(7)];
+    const [lasts, from, to, veil] = [at(8), at(9), at(10), at(11)];
+    return { x, y, z, starts, outX, outZ, climbs, sinks, lasts, from, to, veil };
   });
 }
 
@@ -127,8 +112,8 @@ describe('where the dust stands, and for how long', () => {
       within(high, 0, HANG.TOP_M * (1 - (1 - HANG.PIER) * Math.min(1, across) ** 1.6));
       within(puff.sinks, 0.8 * high, 0.8 * high);
       assert.equal(puff.climbs, 0);
-      within(puff.starts, 0, HANG.LAG_S);
-      within(puff.shown, 0, 0.5);
+      // From the foot up: the higher it hangs, the later it forms.
+      within(puff.starts, 0.65 * HANG.LAG_S * (high / HANG.TOP_M), HANG.LAG_S);
       within(Math.hypot(puff.outX, puff.outZ), 0, HANG.OUT_M);
       within(puff.from, HANG.RADIUS_M[0] * SPREAD[0], HANG.RADIUS_M[0] * SPREAD[1]);
       within(puff.to, HANG.RADIUS_M[1] * SPREAD[0], HANG.RADIUS_M[1] * SPREAD[1]);
@@ -144,7 +129,6 @@ describe('where the dust stands, and for how long', () => {
       within(puff.climbs, 0, ROLL.RISE_M);
       assert.equal(puff.sinks, 0);
       within(puff.starts, ROLL.LAG_S[0], ROLL.LAG_S[1]);
-      assert.equal(puff.shown, puff.starts);
       assert.ok(puff.outZ > 0, 'out from the face, never into the rock behind it');
       within(Math.hypot(puff.outX, puff.outZ), 0, ROLL.OUT_M);
       within(puff.from, ROLL.RADIUS_M[0] * SPREAD[0], ROLL.RADIUS_M[0] * SPREAD[1]);
@@ -237,7 +221,6 @@ function rendered(dust: FallDust, camera: PerspectiveCamera, second: number, rea
       aHome: instance('aHome', puff),
       aWay: instance('aWay', puff),
       aPuff: instance('aPuff', puff),
-      aShown: instance('aShown', puff)[0],
       viewMatrix: camera.matrixWorldInverse.elements,
       projectionMatrix: camera.projectionMatrix.elements,
     });
@@ -396,22 +379,29 @@ describe('the light of the dust', () => {
     assert.ok(shown > 1000 && cut > 100, `${shown} drawn, ${cut} left out: the sample holds both`);
   });
 
-  it('comes up in a third of a second, comes down, and leaves nothing behind it', () => {
+  it('fills the arch’s place from the foot, comes down and rolls out, and leaves nothing', () => {
     const at = (second: number) =>
       rendered(raised(), lens(new Vector3(2550, 0, 4000), new Vector3(2550, -300, 2250)), second);
-    const hung = PUFFS - 1;
-    const [early, late] = [at(4), at(12)];
-    assert.ok(late.ball(hung).centre[1]! < early.ball(hung).centre[1]!, 'what hung comes down');
-    assert.ok(late.ball(0).centre[2]! > early.ball(0).centre[2]! + 20, 'what rolls goes out');
+    const puffs = puffsOf(fallDustPuffs(FOOT, SOUTH));
     const drawn = (second: number) => {
       const view = at(second);
-      return Array.from({ length: PUFFS }, (_, i) => view.shape(i)).filter((s) => s !== null)
-        .length;
+      return puffs.map((puff, i) => ({ ...puff, i })).filter(({ i }) => view.shape(i) !== null);
     };
-    assert.equal(drawn(0), 0, 'nothing in the frame of the change');
-    assert.ok(drawn(0.6) >= PUFFS / 2, 'the arch’s outline is there at once');
-    assert.equal(drawn(4), PUFFS);
-    assert.equal(drawn(FALL_DUST_SECONDS), 0);
+    assert.equal(drawn(0).length, 0, 'nothing in the frame of the change');
+    // The owner's pick of 27 December 2026: in 2.5 s from the foot, and not at once.
+    const early = drawn(0.6);
+    assert.ok(
+      early.length > 20 && early.every(({ i }) => i >= PUFFS / 2),
+      'the hanging half first'
+    );
+    assert.ok(Math.max(...early.map(({ y }) => y - FOOT_Y)) < 0.4 * HANG.TOP_M, 'and its foot');
+    assert.equal(drawn(HANG.LAG_S + 0.1).filter(({ i }) => i >= PUFFS / 2).length, PUFFS / 2);
+    assert.equal(drawn(4).length, PUFFS);
+    const hung = PUFFS - 1;
+    const [mid, late] = [at(4), at(12)];
+    assert.ok(late.ball(hung).centre[1]! < mid.ball(hung).centre[1]!, 'what hung comes down');
+    assert.ok(late.ball(0).centre[2]! > mid.ball(0).centre[2]! + 20, 'what rolls goes out');
+    assert.equal(drawn(FALL_DUST_SECONDS).length, 0);
   });
 
   it('adds light and hides nothing', () => {
@@ -437,10 +427,10 @@ describe('the light of the dust', () => {
         const view = rendered(dust, camera, second);
         for (let i = 0; i < PUFFS; i += 7) {
           const p = puffs[i]!;
-          const t = Math.max(0, (second - p.starts) / p.lasts);
-          if (second <= p.shown || t >= 1) continue;
+          const t = (second - p.starts) / p.lasts;
+          if (second <= p.starts || t >= 1) continue;
           const left = 1 - t;
-          const up = Math.min(1, (second - p.shown) / SHOWS_S);
+          const up = Math.min(1, (second - p.starts) / SHOWS_S);
           const { centre, radius, light } = view.ball(i);
           const y = p.y + p.climbs * (1 - left ** 2) - p.sinks * t * t * (3 - 2 * t);
           const out = 1 - left ** 3;

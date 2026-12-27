@@ -76,10 +76,10 @@ for (const [name, [x, z, distance, pitch, yaw, depthM]] of Object.entries(POSE))
   const layers = SECONDS.map((second) => {
     let covered = 0;
     for (let at = 0; at < puffs.length; at += PUFF_STRIDE) {
-      const [hx, hy, hz, starts, outX, outZ, climbs, sinks, lasts, first, last, , shows] =
+      const [hx, hy, hz, starts, outX, outZ, climbs, sinks, lasts, first, last] =
         puffs.subarray(at, at + PUFF_STRIDE);
-      const t = Math.max(0, (second - starts) / lasts);
-      if (second <= shows || t >= 1) continue;
+      const t = (second - starts) / lasts;
+      if (t <= 0 || t >= 1) continue;
       const left = 1 - t;
       const slowing = 1 - left * left;
       const gone = 1 - left ** 3;
@@ -88,7 +88,7 @@ for (const [name, [x, z, distance, pitch, yaw, depthM]] of Object.entries(POSE))
         hy + climbs * slowing - sinks * t * t * (3 - 2 * t),
         hz + outZ * gone
       );
-      const up = Math.min(1, (second - shows) / FALL_DUST.SHOWS_S);
+      const up = Math.min(1, (second - starts) / FALL_DUST.SHOWS_S);
       const light =
         brightest *
         Math.exp(heart.y / DRAWN / LID.FALLOFF_M) *

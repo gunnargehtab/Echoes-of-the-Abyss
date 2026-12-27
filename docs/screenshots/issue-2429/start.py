@@ -2,12 +2,13 @@
 
   python3 docs/screenshots/issue-2429/start.py <frames dir>
 
-The frames are H at every eighth of a second to 5 s, 1280 x 720, HUD=0, from three runs of one build with
-two of `HIGH_GRAPHICS.FALL_DUST`'s numbers changed in a private copy:
+The frames are H at every eighth of a second to 5 s, 1280 x 720, HUD=0, from three runs of e61fd15d0. That
+build had `HANG.SHOWN`, the share of its own wait after which a hanging puff was there, and each run was a
+private copy with two of `HIGH_GRAPHICS.FALL_DUST`'s numbers its own:
 
-  TAG=once     HANG.SHOWN 0.2, SHOWS_S 0.35, as built
-  TAG=between  HANG.SHOWN 0.5, SHOWS_S 0.35
-  TAG=filmed   HANG.SHOWN 1, SHOWS_S 0.8, which is how the picked mock-up started
+  TAG=once     SHOWN 0.2, SHOWS_S 0.35
+  TAG=between  SHOWN 0.5, SHOWS_S 0.35
+  TAG=filmed   SHOWN 1, SHOWS_S 0.8: how the picked mock-up started, and what is built, without SHOWN
 """
 
 import subprocess
