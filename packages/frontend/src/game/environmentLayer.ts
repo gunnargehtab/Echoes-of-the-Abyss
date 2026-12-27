@@ -370,6 +370,13 @@ export class EnvironmentLayer {
   private garden = false;
   /** The floor as drawn, where the view erodes the cells (environment.ts `MapDressing.floorM`). */
   private drawnFloorM: ((xM: number, yM: number) => number) | undefined;
+  /**
+   * What the rule stood last, and on which ground. Each model that lands
+   * stands the layer again, a dozen or more as a match opens, on the same
+   * placements. Whatever the rule reads drops them: every setter below, and
+   * `setDrawnFloor`, which the view calls on each ground it stands or patches.
+   */
+  private dressed: { terrain: TerrainPayload; all: ReturnType<typeof placeAll> } | null = null;
   /** Which of them lie open, and how much of its height each one's kelp stands at now. */
   private bedOpens: boolean[] = [];
   private bedHeights: number[] = [];
@@ -425,12 +432,15 @@ export class EnvironmentLayer {
 
   /** Everything the default rebuild stands on a map: the pure rule, given what this layer holds. */
   private dressing(terrain: TerrainPayload): ReturnType<typeof placeAll> {
-    return placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
+    if (this.dressed?.terrain === terrain) return this.dressed.all;
+    const all = placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
       beds: this.beds,
       garden: this.garden,
       high: this.worldPass,
       floorM: this.drawnFloorM,
     });
+    this.dressed = { terrain, all };
+    return all;
   }
 
   /**
@@ -632,6 +642,7 @@ export class EnvironmentLayer {
    */
   setBeds(beds: readonly KelpBed[]): void {
     this.beds = beds;
+    this.dressed = null;
     this.bedOpens = beds.map(() => false);
     this.bedHeights = beds.map(() => 1);
   }
@@ -639,11 +650,13 @@ export class EnvironmentLayer {
   /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
   setGarden(garden: boolean): void {
     this.garden = garden;
+    this.dressed = null;
   }
 
   /** Take the floor as the view draws it, or undefined where it draws the plain blend. The caller rebuilds. */
   setDrawnFloor(floorM: ((xM: number, yM: number) => number) | undefined): void {
     this.drawnFloorM = floorM;
+    this.dressed = null;
   }
 
   /**
@@ -1137,6 +1150,7 @@ export class EnvironmentLayer {
    */
   setWorldPass(on: boolean): void {
     this.worldPass = on;
+    this.dressed = null;
   }
 
   /** Whether the map's places hold decorative animals. The caller rebuilds, as for the fields. */
@@ -1150,6 +1164,7 @@ export class EnvironmentLayer {
    */
   setLandmarks(landmarks: readonly PublicLandmark[]): void {
     this.landmarks = landmarks;
+    this.dressed = null;
   }
 
   /**
@@ -1256,6 +1271,7 @@ export class EnvironmentLayer {
    */
   setFields(fields: readonly ResourceNodeInfo[]): void {
     this.fields = fields;
+    this.dressed = null;
   }
 
   /**

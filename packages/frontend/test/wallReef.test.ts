@@ -27,6 +27,7 @@ import {
   type PropPlacement,
   type TerrainGrid,
 } from '../src/game/environment.ts';
+import { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
 import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
 import { erodedGroundAtM, stoneScourGain } from '../src/game/seabed.ts';
@@ -374,6 +375,40 @@ describe('the reefs of the shipped maps (#2368)', () => {
         assert.ok(gain <= SEABED_DETAIL.STONE_SCOUR_GAIN + 0.01, `${slug}'s scour is ${gain}`);
       }
     }
+  });
+
+  it('are placed once a dressing, however many models land on it (#2422)', () => {
+    // Each model that loads stands the layer again. The rule reads the drawn
+    // floor thousands of times, so those reads are the work counted.
+    let reads = 0;
+    const layer = new EnvironmentLayer('standard');
+    const stand = () => {
+      reads = 0;
+      layer.rebuild(ground, () => -100);
+      layer.worldLightSites(ground);
+      return reads;
+    };
+    const floorM = (x: number, y: number) => {
+      reads++;
+      return drawn(x, y);
+    };
+    layer.setWorldPass(true);
+    layer.setDrawnFloor(floorM);
+    assert.ok(stand() > 1000, 'the premise: the rule reads the floor');
+    assert.equal(stand(), 0, 'a model landing asks nothing again');
+    // Whatever the rule reads places it again.
+    for (const [what, change] of [
+      ['fields', () => layer.setFields(fieldsOf(labyrinth))],
+      ['beds', () => layer.setBeds(bedsOf(labyrinth))],
+      ['a garden', () => layer.setGarden(true)],
+      ['landmarks', () => layer.setLandmarks([])],
+      ['another quality', () => layer.setWorldPass(true)],
+      ['ground', () => layer.setDrawnFloor(floorM)],
+    ] as const) {
+      change();
+      assert.ok(stand() > 1000, `${what} left the old places standing`);
+    }
+    layer.destroy();
   });
 
   it('stand clear of everything else on the ground', () => {

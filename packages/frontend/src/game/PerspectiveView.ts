@@ -989,6 +989,8 @@ export class PerspectiveView {
    * frame; the shader's source is a uniform all the same.
    */
   private mapId: string | null = null;
+  /** The map the ground standing was built for: its stones' scours trail from that map's current. */
+  private groundMapId: string | null = null;
   private stones: StoneSeat[] = [];
   private readonly terrainDressing = new Group();
   private readonly dreamStudy: boolean;
@@ -1684,7 +1686,7 @@ export class PerspectiveView {
   /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
   private drawnFloor(terrain: TerrainPayload): MapDressing['floorM'] {
     if (!this.erodedGround) return undefined;
-    return (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM).floorM;
+    return (xM, yM) => erodedGroundAtM(terrain, this.groundRockTopM, xM, yM, true).floorM;
   }
 
   /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
@@ -2061,6 +2063,12 @@ export class PerspectiveView {
   ): void {
     // A room's ground is a session's own, never one a return is letting go.
     this.groundLeaving = false;
+    // A room sends its ground on the join and again as the match starts, and
+    // building it holds the page for seconds: the one standing is kept.
+    if (this.stands(terrain)) {
+      if (fit) this.fitToMap();
+      return;
+    }
     // A defensive copy: the chart-side handlers mutate their payload in place
     // on ground deltas, and two consumers double-applying deltas to one
     // shared object is the bug this copy exists to make impossible.
@@ -2078,6 +2086,29 @@ export class PerspectiveView {
     if (fit) this.fitToMap();
     this.rebuildTerrain();
     this.refreshVeil();
+  }
+
+  /**
+   * Whether this ground is the one standing, cell for cell, on the seed it was
+   * built on, for the map it was built for. A ground a mission has written
+   * since the join is built again, on the seed the room's opening ground gives
+   * (`refreshGroundCache`). A placed view's is always built: its surround and
+   * the board's copy go with each ground it is handed (#2402).
+   */
+  private stands(terrain: TerrainPayload): boolean {
+    const now = this.terrain;
+    if (now === null || this.terrainMesh === null || this.worldRegion !== null) return false;
+    const same = (a: readonly number[], b: readonly number[]) =>
+      a.length === b.length && a.every((v, i) => v === b[i]);
+    return (
+      this.groundMapId === this.mapId &&
+      now.cols === terrain.cols &&
+      now.cellM === terrain.cellM &&
+      same(now.floor, terrain.floor) &&
+      same(now.ceiling, terrain.ceiling) &&
+      same(now.biomes, terrain.biomes) &&
+      seabedSeed(terrain) === this.groundSeed
+    );
   }
 
   applyGround(
@@ -3859,6 +3890,7 @@ export class PerspectiveView {
     if (this.renderer === null || this.terrain === null) return;
     const terrain = this.terrain;
     this.disposeGround();
+    this.groundMapId = this.mapId;
 
     // The grid gives the ground its shape; the seabed bake gives it its skin.
     // One texture, one geometry, one draw call — the lighting is already in

@@ -83,6 +83,14 @@ export const ROUNDED_CELLS = {
    */
   SEARCH_CELLS: 3,
   /**
+   * How far off a kind may be and still be asked about at a point
+   * (`RoundedCells.near`), metres. A kind weighs from 80 m outside its edge,
+   * and its fill is gone 60 m from a drawn edge, which lies halfway between
+   * two kinds: 120 m behind the nearest. The nearest is never more than a few
+   * metres outside its own (roundedCells.test.ts), which the rest covers.
+   */
+  NEAR_M: 140,
+  /**
    * TUNABLE — within half a cell of a roofed cell nothing rounds or wanders,
    * and the hold eases off over the next half. The roof over a passage stands
    * its curtains on the cell edges (passages.ts), so the ground under them
@@ -161,6 +169,14 @@ export interface RoundedCells {
   readonly most: Float32Array;
   /** Per sample: 0 where a roof holds the cell edges, 1 where nothing does. */
   readonly hold: Float32Array;
+  /**
+   * Per square between four samples, row-major over `nx - 1` columns: the kinds
+   * whose rounded ground comes within `NEAR_M` of it. The rest are too far off
+   * to weigh there, or to colour it (seabed.ts `erodedGroundAtM`).
+   */
+  readonly near: readonly Uint8Array[];
+  /** Every kind, for a reader that asks them all. */
+  readonly every: Uint8Array;
 }
 
 const isRockCell = (terrain: TerrainPayload, i: number) => terrain.ceiling[i]! > terrain.floor[i]!;
@@ -204,7 +220,8 @@ function segmentDistance(
 ): number {
   const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0;
   const dz = z < z0 ? z0 - z : z > z1 ? z - z1 : 0;
-  return Math.hypot(dx, dz);
+  // Square to the segment the root is the leg itself, and most reads are.
+  return dx === 0 ? dz : dz === 0 ? dx : Math.hypot(dx, dz);
 }
 
 /**
@@ -242,7 +259,11 @@ function kindEdges(
   return { edges: Float64Array.from(list), byCell };
 }
 
-/** The edges owned by the cells within `reach` of a cell, Chebyshev. */
+/**
+ * The edges owned by the cells within `reach` of a cell, Chebyshev, the nearer
+ * cells' first: a reader that turns away an edge no nearer than one it has
+ * (`exactDistances`) turns most of them away.
+ */
 function edgesNear(
   cols: number,
   rows: number,
@@ -252,9 +273,13 @@ function edgesNear(
   reach: number
 ): Int32Array {
   const out: number[] = [];
-  for (let r = Math.max(0, row - reach); r <= Math.min(rows - 1, row + reach); r++) {
-    for (let c = Math.max(0, col - reach); c <= Math.min(cols - 1, col + reach); c++) {
-      for (const e of byCell[r * cols + c]!) out.push(e);
+  for (let ring = 0; ring <= reach; ring++) {
+    for (let r = Math.max(0, row - ring); r <= Math.min(rows - 1, row + ring); r++) {
+      const inner = Math.abs(r - row) < ring;
+      for (let c = col - ring; c <= col + ring; c += inner ? 2 * ring : 1) {
+        if (c < 0 || c >= cols) continue;
+        for (const e of byCell[r * cols + c]!) out.push(e);
+      }
     }
   }
   return Int32Array.from(out);
@@ -302,16 +327,19 @@ function blurPass(
 ): Float32Array {
   const out = new Float32Array(src.length);
   const radius = (kernel.length - 1) / 2;
-  // A kind with no share anywhere along the pass blurs to none there.
+  // A kind blurs to none past the kernel's reach of its first and last share.
   const lines = alongX ? nz : nx;
   const length = alongX ? nx : nz;
   const step = alongX ? 1 : nx;
   for (let line = 0; line < lines; line++) {
     const from = alongX ? line * nx : line;
-    let any = false;
-    for (let i = 0; i < length && !any; i++) any = src[from + i * step] !== 0;
-    if (!any) continue;
-    for (let i = 0; i < length; i++) {
+    let first = 0;
+    while (first < length && src[from + first * step] === 0) first++;
+    if (first === length) continue;
+    let last = length - 1;
+    while (src[from + last * step] === 0) last--;
+    const end = Math.min(length - 1, last + radius);
+    for (let i = Math.max(0, first - radius); i <= end; i++) {
       let sum = 0;
       for (let t = -radius; t <= radius; t++) {
         const j = i + t < 0 ? 0 : i + t >= length ? length - 1 : i + t;
@@ -376,21 +404,38 @@ function withinLicence(move: number): number {
   );
 }
 
-/** The roofed cells' hold at a point: 0 within half a cell of one, easing to 1 a cell further. */
-function roofHold(terrain: TerrainPayload, roofs: readonly number[], x: number, z: number): number {
-  if (roofs.length === 0) return 1;
-  const { cols, cellM } = terrain;
-  let best = Number.POSITIVE_INFINITY;
-  for (const i of roofs) {
-    const c = i % cols;
-    const r = Math.floor(i / cols);
-    best = Math.min(
-      best,
-      segmentDistance(x, z, c * cellM, r * cellM, (c + 1) * cellM, (r + 1) * cellM)
-    );
-  }
+/**
+ * The roofed cells' hold at every sample: 0 within half a cell of one, easing
+ * to 1 a cell further. Each roof writes the samples it reaches, since few of a
+ * map's are near one.
+ */
+function roofHolds(
+  cols: number,
+  cellM: number,
+  roofs: readonly number[],
+  nx: number,
+  nz: number,
+  stepM: number
+): Float32Array {
   const { ROOF_HOLD_CELLS, ROOF_EASE_CELLS } = ROUNDED_CELLS;
-  return smooth(clamp((best / cellM - ROOF_HOLD_CELLS) / ROOF_EASE_CELLS, 0, 1));
+  const reachM = (ROOF_HOLD_CELLS + ROOF_EASE_CELLS) * cellM;
+  const best = new Float64Array(nx * nz).fill(Number.POSITIVE_INFINITY);
+  for (const roof of roofs) {
+    const [x0, z0] = [(roof % cols) * cellM, Math.floor(roof / cols) * cellM];
+    const from = (at: number) => Math.max(0, Math.ceil((at - reachM) / stepM));
+    const to = (at: number, n: number) =>
+      Math.min(n - 1, Math.floor((at + cellM + reachM) / stepM));
+    for (let iz = from(z0); iz <= to(z0, nz); iz++) {
+      for (let ix = from(x0); ix <= to(x0, nx); ix++) {
+        const d = segmentDistance(ix * stepM, iz * stepM, x0, z0, x0 + cellM, z0 + cellM);
+        const i = iz * nx + ix;
+        if (d < best[i]!) best[i] = d;
+      }
+    }
+  }
+  return Float32Array.from(best, (d) =>
+    smooth(clamp((d / cellM - ROOF_HOLD_CELLS) / ROOF_EASE_CELLS, 0, 1))
+  );
 }
 
 /** The share of a sample's own square, one sample across, that each cell kind covers. */
@@ -538,10 +583,11 @@ function windowPass(
   const out = new Float32Array(src.length);
   for (let iz = 0; iz < nz; iz++) {
     for (let ix = 0; ix < nx; ix++) {
-      const at = (t: number) =>
-        src[alongX ? iz * nx + clamp(ix + t, 0, nx - 1) : clamp(iz + t, 0, nz - 1) * nx + ix]!;
-      const [a, b, c] = [at(-1), at(0), at(1)];
-      out[iz * nx + ix] =
+      const i = iz * nx + ix;
+      const b = src[i]!;
+      const a = alongX ? (ix > 0 ? src[i - 1]! : b) : iz > 0 ? src[i - nx]! : b;
+      const c = alongX ? (ix < nx - 1 ? src[i + 1]! : b) : iz < nz - 1 ? src[i + nx]! : b;
+      out[i] =
         take === 'most'
           ? Math.max(a, b, c)
           : take === 'least'
@@ -687,7 +733,7 @@ export function buildRoundedCells(
   const searchNear = new Map<number, Int32Array>();
   const exact = kinds.map(() => new Float32Array(nx * nz));
   const shares = kinds.map(() => new Float32Array(nx * nz));
-  const hold = new Float32Array(nx * nz);
+  const hold = roofHolds(cols, cellM, roofs, nx, nz, stepM);
   const at = new Float64Array(kinds.length);
   const searchM = ROUNDED_CELLS.SEARCH_CELLS * cellM;
   for (let iz = 0; iz < nz; iz++) {
@@ -707,7 +753,6 @@ export function buildRoundedCells(
       for (let k = 0; k < kinds.length; k++) exact[k]![i] = at[k]!;
       coverage(kindOf, cols, rows, cellM, x, z, stepM / 2, at);
       for (let k = 0; k < kinds.length; k++) shares[k]![i] = at[k]!;
-      hold[i] = roofHold(terrain, roofs, x, z);
     }
   }
 
@@ -747,11 +792,13 @@ export function buildRoundedCells(
       } else if (v > second) second = v;
     }
     for (let k = 0; k < kinds.length; k++) {
+      const s = exact[k]![i]!;
+      // Let go whole: most kinds, at most samples of a map with many.
+      if (Math.abs(s) >= to) continue;
       const share = blurred[k]![i]!;
       const margin = share - (share === first ? second : first);
       const rounded =
         ROUNDED_CELLS.SIGMA_M * normalQuantile(clamp((1 + margin) / 2, 1e-6, 1 - 1e-6));
-      const s = exact[k]![i]!;
       const letGo = 1 - smooth(clamp((Math.abs(s) - from) / (to - from), 0, 1));
       moves[k]![i] = withinLicence(rounded - s) * hold[i]! * letGo;
     }
@@ -767,7 +814,54 @@ export function buildRoundedCells(
   }
 
   const rounded = exact.map((s, k) => s.map((v, i) => v + moves[k]![i]!));
-  return { cols, rows, cellM, kinds, kindOf, nx, nz, stepM, moves, rounded, most, hold };
+  return {
+    cols,
+    rows,
+    cellM,
+    kinds,
+    kindOf,
+    nx,
+    nz,
+    stepM,
+    moves,
+    rounded,
+    most,
+    hold,
+    near: nearKinds(rounded, nx, nz),
+    every: Uint8Array.from(kinds.keys()),
+  };
+}
+
+/** `RoundedCells.near`. A blend of four samples is no more than the most of them. */
+function nearKinds(rounded: readonly Float32Array[], nx: number, nz: number): Uint8Array[] {
+  const lists = new Map<string, Uint8Array>();
+  const out: Uint8Array[] = [];
+  const found: number[] = [];
+  for (let iz = 0; iz < nz - 1; iz++) {
+    for (let ix = 0; ix < nx - 1; ix++) {
+      const i = iz * nx + ix;
+      found.length = 0;
+      for (let k = 0; k < rounded.length; k++) {
+        const s = rounded[k]!;
+        if (Math.max(s[i]!, s[i + 1]!, s[i + nx]!, s[i + nx + 1]!) > -ROUNDED_CELLS.NEAR_M) {
+          found.push(k);
+        }
+      }
+      // Few lists differ, so the squares share them.
+      const key = found.join();
+      let list = lists.get(key);
+      if (list === undefined) lists.set(key, (list = Uint8Array.from(found)));
+      out.push(list);
+    }
+  }
+  return out;
+}
+
+/** The kinds near a point (`RoundedCells.near`). */
+export function kindsNear({ near, nx, nz, stepM }: RoundedCells, x: number, z: number): Uint8Array {
+  const ix = clamp(Math.floor(x / stepM), 0, nx - 2);
+  const iz = clamp(Math.floor(z / stepM), 0, nz - 2);
+  return near[iz * (nx - 1) + ix]!;
 }
 
 const fields = new WeakMap<TerrainPayload, RoundedCells>();
@@ -812,4 +906,30 @@ export function roundedDistances(
     out[k] = sampleGrid(field, field.rounded[k]!, x, z);
   }
   return sampleGrid(field, field.most, x, z);
+}
+
+/** The same distance for the kinds in `near` alone, each at its own index; the rest are left as they were. */
+export function nearDistances(
+  { rounded, nx, nz, stepM }: RoundedCells,
+  near: Uint8Array,
+  x: number,
+  z: number,
+  out: Float64Array
+): void {
+  const gx = clamp(x / stepM, 0, nx - 1);
+  const gz = clamp(z / stepM, 0, nz - 1);
+  const ix = Math.min(nx - 2, Math.floor(gx));
+  const iz = Math.min(nz - 2, Math.floor(gz));
+  const fx = gx - ix;
+  const fz = gz - iz;
+  const i = iz * nx + ix;
+  // As `sampleSamples` blends, the square found once for them all.
+  for (let n = 0; n < near.length; n++) {
+    const grid = rounded[near[n]!]!;
+    const a = grid[i]!;
+    const b = grid[i + 1]!;
+    const c = grid[i + nx]!;
+    const d = grid[i + nx + 1]!;
+    out[near[n]!] = a + (b - a) * fx + (c + (d - c) * fx - a - (b - a) * fx) * fz;
+  }
 }
