@@ -38,7 +38,8 @@ to the second, 60 frames posed one by one, so the clock runs fast in it.
 
 The transit is at T+10:40. The lamps go with the arch, and their light leaves the pier, the floor and the water in the same
 frame. The wall, its rubble and the 4 s of debris are Low's. So is the dust, 384 motes at both qualities, and at both it is
-too faint to see here.
+too faint to see here. The pale column in the last frame of the pier is a contact whose depth the flight does not know, as the
+game draws one in every mission.
 
 ## Sand on the paving, or none
 
