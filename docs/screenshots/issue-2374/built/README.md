@@ -6,8 +6,7 @@ At High the wall under a map's edge now draws as the water behind it
 26 December 2026, over Low's wall. [The two options](../README.md) stand on the page before this one.
 
 A software rasteriser drew every frame here (SwiftShader, the live client, 1,920 × 1,080, 26 December 2026): `main`
-at `c27021d10` against the change. The run on the GTX 1070 is owed, on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+at `c27021d10` against the change. [The run on the GTX 1070](../gpu/README.md) followed on 27 December.
 
 ![Before, from a low camera outside the Ventfront Divide: a black wall under the edge line, and a straight line at its foot where the blue water starts](in-before.jpg)
 

@@ -527,19 +527,6 @@ describe('Terrain water column', () => {
     }
   });
 
-  it('names the next ground up from a depth, and the shallowest on a line (#2391)', () => {
-    const t = new Terrain(2000, 1000, 250, { floorM: 2600 });
-    t.fillGround(500, 0, 250, 1000, { floorM: 1800 });
-    t.fillGround(1500, 0, 250, 1000, { floorM: 700 });
-    assert.equal(t.nextGroundUp(2570), 1800);
-    // Level with ground a hull fits over it already: the next is the one above.
-    assert.equal(t.nextGroundUp(1800), 700);
-    assert.ok(Number.isNaN(t.nextGroundUp(700)), 'there is none above the highest');
-    assert.equal(t.shallowestAlong(100, 100, 400, 900, 670), 2600);
-    assert.equal(t.shallowestAlong(100, 100, 1200, 900, 670), 1800);
-    assert.equal(t.shallowestAlong(100, 100, 1600, 900, 670), 700);
-  });
-
   it('takes a line past a corner by the cell beside it that lets the hull by (#2391)', () => {
     // From one cell's middle to that of the next but diagonal, through the corner at
     // (500, 500). A wall is on one side of the corner, and on the other what `beside` is.
@@ -547,57 +534,34 @@ describe('Terrain water column', () => {
       const t = new Terrain(1000, 1000, 250, { floorM: 2600 });
       t.fillGround(250, 500, 250, 250, { floorM: 450 });
       t.fillGround(500, 250, 250, 250, beside);
-      return {
-        t,
-        admits: (depthM: number) => t.segmentAdmits(375, 375, 625, 625, depthM),
-        shallowestM: (depthM: number) => t.shallowestAlong(375, 375, 625, 625, depthM),
-        climbForM: (depthM: number) => t.climbFor(375, 375, 625, 625, depthM, 0),
-      };
+      return (depthM: number) => t.segmentAdmits(375, 375, 625, 625, depthM);
     };
-    const water = past({ floorM: 2600 });
-    assert.ok(water.admits(1770), 'the wall is slid off');
-    assert.equal(water.shallowestM(1770), 2600, 'and is no part of the way');
-    const sill = past({ floorM: 1400 });
-    assert.ok(sill.admits(1370));
-    assert.equal(sill.shallowestM(1370), 1400, 'the way is over the sill');
-    assert.ok(!sill.admits(1770), 'and to a deeper hull there is none');
-    assert.equal(sill.climbForM(1770), 1400, 'the lower of the two is what it climbs for');
-    sill.t.fillGround(500, 500, 250, 250, { floorM: 2600, ceilingM: 1900 });
-    assert.equal(
-      sill.climbForM(1770),
-      Infinity,
-      'but not where the cell past them asks for a dive'
-    );
+    assert.ok(past({ floorM: 2600 })(1770), 'the wall is slid off');
+    assert.ok(past({ floorM: 1400 })(1370), 'and so it is over a sill');
+    assert.ok(!past({ floorM: 1400 })(1770), 'but to a deeper hull there is no way');
   });
 
-  it('says what a hull climbs for on its way to its order, and where that gets it no further (#2394)', () => {
+  it('says where a hull rising to a depth gets on with its climb (#2394)', () => {
     // Along the middle of an 1,800 m channel, from 100 m to 1,900 m, past what is in it.
     const wall = [1000, { floorM: 450 }] as const;
-    const sill = [750, { floorM: 1400 }] as const;
-    const ledge = [750, { floorM: 700 }] as const;
-    const rock = [1000, SOLID] as const;
     const roof = (x: number, ceilingM: number) => [x, { floorM: 1800, ceilingM }] as const;
     const under = [roof(0, 520), roof(1000, 800)];
-    // What is in it, the hull's depth, the depth it rises to, and what it climbs for: NaN
-    // where another place may serve it better, Infinity where it climbs for nothing.
-    for (const [what, inIt, depthM, risesToM, floorM] of [
-      ['a wall', [wall], 1770, 0, 450],
-      ['a sill before a wall', [sill, wall], 1770, 0, 1400],
-      ['a wall behind a higher roof', [roof(500, 400), wall], 1770, 0, 450],
-      ['a wall behind a deeper roof', [roof(500, 520), wall], 1770, 0, NaN],
-      ['that wall, ordered to 600 m', [roof(500, 520), wall], 1770, 600, Infinity],
-      ['that wall, at the roof, ordered to 470 m', [roof(500, 520), wall], 520, 470, NaN],
-      ['rock', [rock], 1770, 0, NaN],
-      ['rock, ordered to 300 m', [rock], 1770, 300, Infinity],
-      ['rock, for a hull that keeps its depth', [rock], 1770, Infinity, Infinity],
-      ['a roof to dive under', [roof(1000, 800)], 600, 0, Infinity],
-      ['one deeper than the ground before it', [ledge, roof(1000, 800)], 600, 0, NaN],
-      ['one to dive under, from under a roof', under, 520, 0, NaN],
-      ['that one, for a hull that keeps its depth', under, 520, Infinity, Infinity],
+    // What is in it, the hull's depth, the depth it rises to, and whether it gets on.
+    for (const [what, inIt, depthM, risesToM, getsOn] of [
+      ['open water', [], 1770, 300, true],
+      ['a wall it clears there', [wall], 1770, 300, true],
+      ['that wall behind a higher roof', [roof(500, 400), wall], 1770, 300, true],
+      ['that wall behind a deeper roof', [roof(500, 520), wall], 1770, 300, false],
+      ['a wall it does not clear', [roof(500, 520), wall], 1770, 600, true],
+      ['that one, at the roof', [roof(500, 520), wall], 520, 470, false],
+      ['rock', [[1000, SOLID]], 1770, 300, true],
+      ['a roof ahead', [roof(1000, 800)], 600, 300, true],
+      ['a roof ahead, from under one', under, 520, 300, false],
+      ['the same, for a hull that keeps its depth', under, 520, Infinity, true],
     ] as const) {
       const t = new Terrain(2000, 250, 250, { floorM: 1800 });
       for (const [x, ground] of inIt) t.fillGround(x, 0, 250, 250, ground);
-      assert.equal(t.climbFor(100, 125, 1900, 125, depthM, risesToM), floorM, what);
+      assert.equal(t.climbGetsOn(100, 125, 1900, 125, depthM, risesToM), getsOn, what);
     }
   });
 

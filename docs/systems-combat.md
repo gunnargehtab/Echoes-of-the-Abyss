@@ -805,7 +805,10 @@ In order, every tick:
 not to the target, so a craft can enter the water astern with its target on the far side of
 the hull that launched it. It steers round that hull on the side its target lies, or on the
 side that is water where that one is a wall. On the way to a turn of its route it keeps to
-the side it took until the hull is out of its way. Where the two touch it is the craft that
+the side it took until the hull is out of its way, or has sailed on: round a carrier under way
+it takes the side its next turn lies on now. Where a building shuts the way beside the carrier it
+goes round both ([systems-depth.md](systems-depth.md) §2, "Round buildings, and into a crowd").
+Where the two touch it is the craft that
 gives way: a flight that shoved its carrier toward the fight would undo the kilometre it
 exists to buy.
 

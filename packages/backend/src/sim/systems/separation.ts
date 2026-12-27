@@ -36,6 +36,7 @@ import {
   Craft,
   DepthOrder,
   MoveOrder,
+  Owner,
   Position,
   Posture,
   Structure,
@@ -191,18 +192,51 @@ function separateHulls(world: SimWorld, units: ArrayLike<number>): void {
       const craft = ownCraftOf(world, a, b);
       if (craft === b) {
         settle(terrain, b, bx + nx * overlap, by + ny * overlap);
+        notePutOut(world, b, false);
         continue;
       }
       if (craft === a) {
         settle(terrain, a, ax - nx * overlap, ay - ny * overlap);
+        notePutOut(world, a, false);
         continue;
       }
 
+      const share = sharePlace(a, b, minD);
+      if (share || liesOnPlace(a, b, minD)) noteCrowd(world, a);
+      if (share || liesOnPlace(b, a, minD)) noteCrowd(world, b);
       const push = overlap * SEPARATION.STIFFNESS * 0.5;
       settle(terrain, a, ax - nx * push, ay - ny * push);
       settle(terrain, b, bx + nx * push, by + ny * push);
     }
   }
+}
+
+/**
+ * Whether two hulls of a navy were sent to places nearer each other than they can lie, so
+ * that no more than one of them gets to its own (#2400). A hull that has got there keeps
+ * the place it was sent to.
+ */
+export function sharePlace(a: number, b: number, minD: number): boolean {
+  if (Owner.slot[a] !== Owner.slot[b]) return false;
+  const dx = MoveOrder.x[a]! - MoveOrder.x[b]!;
+  const dy = MoveOrder.y[a]! - MoveOrder.y[b]!;
+  return dx * dx + dy * dy < minD * minD;
+}
+
+/**
+ * Whether hull `b` lies where `a` was sent, whatever its own orders are. One that a building
+ * pins there cannot be pushed off, and held `a` a few metres short for good.
+ */
+export function liesOnPlace(a: number, b: number, minD: number): boolean {
+  const dx = MoveOrder.x[a]! - Position.x[b]!;
+  const dy = MoveOrder.y[a]! - Position.y[b]!;
+  return dx * dx + dy * dy < minD * minD;
+}
+
+/** Tell a hull's route that one in the way of its place pressed on it this tick (`crowdedOut`). */
+function noteCrowd(world: SimWorld, eid: number): void {
+  const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
+  if (plan !== undefined) plan.crowdTick = world.tick;
 }
 
 /**
@@ -320,7 +354,7 @@ function separateFromStructures(world: SimWorld, units: ArrayLike<number>): void
       if (!boundClear(world, a, ra, s, stats.heightM)) reachFootprintEdge(world, a, sx, sy, minD);
       if (beyond) slideOffAxis(world, a, sx, sy);
     }
-    if (wedged) endIfWedged(world, a);
+    if (held) notePutOut(world, a, wedged);
   }
 }
 
@@ -349,29 +383,35 @@ function wedgedBetween(eid: number, ax: number, ay: number, bx: number, by: numb
 }
 
 /**
- * A hull put out of two footprints in one tick, steering into the notch where
- * their clearances overlap (`wedgedBetween`), ends its move there (#1361).
+ * Tell a hull's route that a work put it out this tick, or its own carrier a craft, and
+ * whether two works did into the notch where their clearances overlap (`wedgedBetween`).
+ * `movementSystem` looks for a way round once the hull stands (`heldByWork`).
+ */
+function notePutOut(world: SimWorld, eid: number, wedged: boolean): void {
+  const plan = MoveOrder.active[eid] ? world.paths.get(eid) : undefined;
+  if (plan === undefined) return;
+  plan.putOutTick = world.tick;
+  plan.wedged ||= wedged;
+}
+
+/**
+ * End the move of a hull in the notch between two footprints with no way round them (#1361).
  *
  * `Match.build` allows footprints closer than a hull's width, so two of them
  * can close the water between them into a notch. Out of one footprint a hull
  * slides round, since the push leaves the part of its course along the edge;
  * in the notch each push sends it into the other, and nothing is left to
- * slide on. Measured: a Light Scout ordered between two Refineries 40 m apart
- * was still under way at 120 s from the north, while from the south the same
- * move ended at 10 s. `reachFootprintEdge` cannot help: the edge nearest the
- * point is the notch on the far side, and going round to it is routing. The
- * route `movementSystem` steers by (#431) is round ground the hull does not
- * fit, and a footprint is not ground.
+ * slide on. Most have a way round the pair, and take it (`Detour`, #2405). One ordered
+ * into the gap itself has none: a Light Scout sent between two Refineries 40 m apart
+ * was still under way at 120 s.
  *
  * So the move point, and an attack-move's destination, are put where the hull
  * is, and `movementSystem` ends the move the ordinary way next tick. Like
  * `reachFootprintEdge` it only writes the point: an order a system re-asserts
  * every tick (a hauler's run to its depot) is set again ahead of the next
- * movement step and steers as it did. A course out of the notch is left
- * alone, and footprints a hull's width apart or more have no notch, so their
- * gap is never a wedge.
+ * movement step and steers as it did.
  */
-function endIfWedged(world: SimWorld, eid: number): void {
+export function endIfWedged(world: SimWorld, eid: number): void {
   if (MoveOrder.active[eid]) {
     MoveOrder.x[eid] = Position.x[eid]!;
     MoveOrder.y[eid] = Position.y[eid]!;
@@ -454,6 +494,38 @@ export function inWork(world: SimWorld, x: number, y: number, ra: number, depthM
     if (!world.volumetric || sideOfWork(depthM, ra, s, stats.heightM) === 0) return true;
   }
   return false;
+}
+
+/**
+ * The works within `reachM` of a hull that would put it out, into `out`: where each stands
+ * and how far off it keeps the hull's centre. A work the hull's order lies in is left out,
+ * since that is where the hull is going.
+ *
+ * False where the hull is at such a work already: it is as near its order as it gets.
+ */
+export function worksAbout(world: SimWorld, eid: number, reachM: number, out: number[]): boolean {
+  out.length = 0;
+  const ra = unitRadiusM(Unit.kind[eid] as UnitKind);
+  const x = Position.x[eid]!;
+  const y = Position.y[eid]!;
+  const near = world.structureGrid.queryRadius(x, y, reachM, world.separationBuffer);
+  for (let i = 0; i < near.length; i++) {
+    const s = near[i]!;
+    if (!hasComponent(world, Structure, s)) continue;
+    const stats = structureStatsFor(Structure.kind[s] as StructureKind);
+    const sx = Position.x[s]!;
+    const sy = Position.y[s]!;
+    const keepM = ra + stats.radiusM;
+    if (world.volumetric) {
+      const side = sideOfWork(Position.depth[eid]!, ra, s, stats.heightM);
+      if (side !== 0 && orderSide(world.terrain, eid, ra, s, stats.heightM, side) === side)
+        continue;
+    }
+    if (Math.hypot(MoveOrder.x[eid]! - sx, MoveOrder.y[eid]! - sy) >= keepM)
+      out.push(sx, sy, keepM);
+    else if (Math.hypot(x - sx, y - sy) < keepM + MOVEMENT.ARRIVAL_EPSILON_M) return false;
+  }
+  return true;
 }
 
 /**

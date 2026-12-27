@@ -26,6 +26,7 @@ import {
 import {
   VENTFRONT_DIVIDE,
   mapById,
+  missionMapById,
   terrainFor,
   type MapDefinition,
 } from '../src/sim/maps/index.ts';
@@ -400,7 +401,7 @@ function sent(
   to: readonly [number, number],
   past: { building?: [StructureKind, number, number]; current?: MapDefinition['hazards'][0] } = {}
 ) {
-  const map = mapById(mapId)!;
+  const map = (mapById(mapId) ?? missionMapById(mapId))!;
   const hazards = past.current === undefined ? map.hazards : [...map.hazards, past.current];
   const m = new Match({ ...map, hazards }, { fauna: false, seed: 9 });
   m.addPlayer(0, Faction.Directorate);
@@ -582,6 +583,63 @@ describe('a climb is kept, and so is the way it opens (#2391)', () => {
       assert.deepEqual(lost, [], `${lost.length} of 24 never arrive`);
     });
   }
+});
+
+describe('a follower climbs and dives where its way does (#2409)', () => {
+  // On each of these the straight line to the order misses where the way climbs or dives, and
+  // the hull stood beside the rock for good.
+  for (const [what, mapId, kind, from, to] of [
+    ['over a sill to one side', 'fourth-trench', UnitKind.LightScout, [879, 177], [458, 3857]],
+    ['down under a roof', 'holding-underworks', UnitKind.Corvette, [1785, 1365], [794, 2165]],
+    ['up between two terraces', 'fourth-foot', UnitKind.LightScout, [1298, 1881], [2988, 3558]],
+    ['round the end of a shelf', 'anholt-furrow', UnitKind.LightScout, [2699, 451], [345, 615]],
+  ] as const) {
+    it(`${what}: ${mapId}`, () => {
+      const trip = sent(mapId, kind, from, to);
+      assert.ok(trip.arrived, `still under way after 600 s, up at ${trip.highestM.toFixed(0)} m`);
+      assert.ok(trip.dives <= 4, `it began ${trip.dives} dives`);
+    });
+  }
+
+  it('and comes up to its rating first, where it was sent from below it', () => {
+    // A Corvette 1,370 m under its rating, in the Ventfront's middle deep. On a first leg
+    // down there it stopped following the floor, and stood at the wall for good.
+    const m = new Match(mapById('ventfront-divide')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Hadron);
+    const { terrain } = m.world;
+    const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Hadron };
+    const eid = spawnUnit(m.world, { ...corvette, x: 5560, y: 1883, depth: 2570 });
+    Health.hp[eid] = Health.max[eid] = 1e9;
+    m.orderMove(0, eid, 1416, 1942, false, terrain.floorAt(1416, 1942));
+    advance(m, 300);
+    assert.equal(MoveOrder.active[eid], 0, `it is at ${Position.depth[eid]!.toFixed(0)} m`);
+    assert.equal(DepthOrder.follow[eid], 1, 'it no longer follows the floor');
+  });
+
+  it('and is routed level again once it is given a depth of its own', () => {
+    const m = new Match(missionMapById('fourth-trench')!, { fauna: false, seed: 9 });
+    m.addPlayer(0, Faction.Directorate);
+    const { terrain } = m.world;
+    const scout = { kind: UnitKind.LightScout, slot: 0, faction: Faction.Directorate };
+    const depth = terrain.floorAt(879, 177) - FOLLOW_FLOOR.CLEARANCE_M;
+    const eid = spawnUnit(m.world, { ...scout, x: 879, y: 177, depth });
+    m.orderMove(0, eid, 458, 3857, false, terrain.floorAt(458, 3857));
+    for (let t = 0; t < 60 && !m.world.paths.get(eid)?.throughDepths; t++) advance(m, 1);
+    const plan = m.world.paths.get(eid)!;
+    assert.ok(plan.throughDepths && plan.depths.length > 0, 'the premise: it climbs or dives');
+    m.orderDepth(0, eid, Position.depth[eid]! - 100);
+    advance(m, 0.1);
+    const now = m.world.paths.get(eid)!;
+    assert.ok(!now.throughDepths && now.depths.length === 0, 'it still flies the old route');
+  });
+
+  it('and stays in water its next leg fits, however it gets there', () => {
+    // On its dive to a roofed passage a Cruiser passed the corner of a cell too shallow for
+    // the passage, was sent back out of it, and in again, 1,386 times in 600 s.
+    const trip = sent('holding-underworks', UnitKind.Cruiser, [3713, 392], [3917, 2454.5]);
+    assert.ok(trip.arrived, `still under way after 600 s, with ${trip.dives} dives begun`);
+    assert.ok(trip.dives <= 3, `it began ${trip.dives} dives`);
+  });
 });
 
 describe('big hulls of a fleet get past a turn they stand round (#2395)', () => {
@@ -822,7 +880,7 @@ describe('no climb ends under a roof (#2394)', () => {
     // A room 2 km long and a cell wide with a 520 m roof, or a part of one. The place is on
     // the wall beside it, at 450 m, so no route from under the roof reaches it.
     const searchesIn3s = (
-      { roofM, x = 1625, orderM }: { roofM: number; x?: number; orderM?: number },
+      { roofM, x = 1625, riseM }: { roofM: number; x?: number; riseM?: number },
       depth: number,
       afterS: number
     ): number => {
@@ -833,7 +891,8 @@ describe('no climb ends under a roof (#2394)', () => {
       const m = plainMatch(terrain);
       const corvette = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
       const eid = spawnUnit(m.world, { ...corvette, x: 900, y: 1125, depth });
-      m.orderMove(0, eid, x, 1350, false, orderM);
+      m.orderMove(0, eid, x, 1350);
+      if (riseM !== undefined) m.orderDepth(0, eid, riseM);
       advance(m, afterS);
       let searches = 0;
       for (let i = 0, last = m.world.paths.get(eid)!.tick; i < 180; i++) {
@@ -844,12 +903,12 @@ describe('no climb ends under a roof (#2394)', () => {
       }
       return searches;
     };
-    const held = searchesIn3s({ roofM: 2000, orderM: 450 }, 700, 60);
+    const held = searchesIn3s({ roofM: 2000, riseM: 300 }, 700, 60);
     assert.equal(held, 3, 'held at the roof, with no way out from under it');
     assert.equal(searchesIn3s({ roofM: 2000 }, 520, 60), 0, 'at the roof, at the depth it holds');
-    const under = searchesIn3s({ roofM: 1750, x: 2625, orderM: 300 }, 520, 4);
+    const under = searchesIn3s({ roofM: 1750, x: 2625, riseM: 300 }, 520, 4);
     assert.equal(under, 0, 'on its way along the roof to where it can climb');
-    const climbing = searchesIn3s({ roofM: 0, orderM: 450 }, 1500, 60);
+    const climbing = searchesIn3s({ roofM: 0, riseM: 500 }, 1500, 60);
     assert.ok(climbing <= 1, `climbing in the open: ${climbing} searches in 3 s, not one for 50 m`);
   });
 

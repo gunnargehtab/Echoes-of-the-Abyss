@@ -638,6 +638,8 @@ describe('a deck beside a wall (#2390)', () => {
     ['past a corner of rock', 'ventfront-divide', [4317.8, 6253.5], [4246, 5360]],
     ['to the back of a wall, past its end', 'ventfront-divide', [2775, 5228.5], [1834.6, 5197.7]],
     ['either way', 'ventfront-divide', [2328.5, 2897.2], [2183.5, 3776.6]],
+    // Its own Bastion is beside it, and a craft was held between the two (#2399).
+    ['past a building', 'ventfront-divide', [947, 1321], [947, 821]],
   ] as const) {
     it(`sends every craft at its target, round its own carrier: ${where}`, () => {
       const kind = UnitKind.Offertory;
@@ -702,6 +704,34 @@ describe('a deck beside a wall (#2390)', () => {
       const tookS = t - launchedS.get(craft)!;
       assert.ok(tookS < 15, `a craft took ${tookS.toFixed(1)} s`);
     }
+  });
+
+  it('and beside rock too, where its route has a turn (#2408)', () => {
+    // A craft kept its first side while it steered for a turn of its route, though the
+    // carrier had sailed on, and flew round its bow: 26.8 s to its gun's reach.
+    const kind = UnitKind.Succentor;
+    const match = new Match(mapById('abyssal-rift-corridor'), { fauna: false, seed: 838 });
+    match.addPlayer(0, Faction.Directorate);
+    match.addPlayer(1, Faction.Bathyarch);
+    const eid = hull(match, 0, Faction.Directorate, kind, 6678.6, 4032.4, 600);
+    const [x, y] = [6230.2, 3805.3];
+    const foe = { kind: UnitKind.Corvette, slot: 1, faction: Faction.Bathyarch, depth: 600 };
+    const target = spawnUnit(match.world, { ...foe, x, y, weaponsCold: true });
+    Health.hp[target] = Health.max[target] = 1e6;
+    match.orderMove(0, eid, 6283.3, 4673.3);
+    match.orderAttackContact(0, eid, handleFor(match, target));
+    const reachM = statsFor(statsFor(kind).flight!.craft).attackRangeM;
+    let launchedS = NaN;
+    let cameS = NaN;
+    for (let t = 0; t < 60 && Number.isNaN(cameS); t += 1 / SIM.TICK_HZ) {
+      match.update(STEP_MS);
+      const [first] = flightOf(match, eid);
+      if (first === undefined) continue;
+      if (Number.isNaN(launchedS)) launchedS = t;
+      if (Math.hypot(Position.x[first]! - x, Position.y[first]! - y) <= reachM) cameS = t;
+    }
+    const tookS = cameS - launchedS;
+    assert.ok(tookS < 15, `the first craft took ${tookS.toFixed(1)} s`);
   });
 
   it('gives no craft a station inside a building (#2398)', () => {

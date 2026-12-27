@@ -338,8 +338,9 @@ owns, and an own lamp's only as far as its SIG says, as the halo does
 ([#2323](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2323)) and the Directorate's
 ([#2329](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2329)) on 24 December 2026, and the
 Commune's and the Knights' ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2333)) on
-26 December. The first two navies' built models match their trials on the named GPU, and the other two's
-run there is owed.* A lamp is glass over its light. At a roughness of 0.4 and under, flat glass mirrored
+26 December. All four navies' built models match their trials on the named GPU, and the
+owner accepted the last two on 27 December, on [its frames](screenshots/issue-2333/gpu/README.md).* A lamp is
+glass over its light. At a roughness of 0.4 and under, flat glass mirrored
 the rig's rim light from low over the water. So a hull running silent showed white panels, a glow no SIG
 set, and a yard's lit lamps washed pale. The glass of every lamp, on a hull or a structure of any navy, is
 at 0.9

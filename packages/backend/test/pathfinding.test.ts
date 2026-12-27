@@ -227,15 +227,14 @@ describe('Pathfinder', () => {
       [625, 875],
     ];
     assert.deepEqual(endOf(125, 1875), inTunnel, 'one that keeps its depth ends nearest');
-    assert.deepEqual(endOf(125, 1875, 0), atWall, 'one that climbs ends at the open wall');
-    assert.equal(finder.shortBy, 20, 'and that far short of it');
-    assert.deepEqual(endOf(1375, 1125, 0), [1625, 875], 'out of the tunnel too, by its near end');
+    assert.deepEqual(endOf(125, 1875, 300), atWall, 'one that rises ends at the open wall');
+    assert.deepEqual(endOf(1375, 1125, 300), [1625, 875], 'out of the tunnel too, by its near end');
     // One rising to 400 m would not get over the 380 m wall from anywhere.
     assert.deepEqual(endOf(125, 1875, 400), inTunnel);
     // With both ends of the tunnel shut there is no better place, so it ends as before.
     terrain.fillGround(500, 1000, 250, 250, SHELF);
     terrain.fillGround(1500, 1000, 250, 250, SHELF);
-    assert.deepEqual(endOf(1375, 1125, 0), inTunnel);
+    assert.deepEqual(endOf(1375, 1125, 300), inTunnel);
   });
 
   it('is empty for two points in one cell', () => {
