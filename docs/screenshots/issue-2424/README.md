@@ -50,9 +50,13 @@ under 2 % of white, by [sheet.py](../issue-2417/sheet.py):
 - **A view is as bright as it was.** What the cracks lose, the stone beside them takes.
 - **By the Lid's glow alone no wall comes near the marks' limit.** The palest is 8.8 % of white, by the ladder's measure, and
   the palest ground the ladder weighs is 11.6 % (`packages/frontend/test/litGround.test.ts`).
-- **In a reef's pool a buttress stands paler.** The ladder's comparisons hold over ground up to 18.8 % in the standard palette,
-  and up to 11.8 % in tritanopia. Beside the coral more of a view is past them than was: 7.5 % of the arch's, for 4.2 %. A mark
-  there is read on the frame, by gate 7's glance.
+- **In a reef's pool a buttress stands paler.** The ladder's comparisons hold over ground up to 18.8 % in the standard palette
+  and up to 11.8 % in tritanopia. At the arch and down the corridor more of the frame is past 18.8 % than was: 7.5 % for 4.2,
+  and 7.4 % for 6.2. No more of either is past 11.8 %: 26.9 % for 28.6, and 20.9 % for both. A mark there is read on the frame,
+  by gate 7's glance.
+- **A searchlight on a wall gives back less.** It is not lifted, so that own light reads no louder than its lamps say, and a
+  beam finds about three quarters of the bare wall's light there (`packages/frontend/test/wallRibs.test.ts`). No frame here
+  has one on a wall.
 
 ![Two Caissons in the corridor with the HUD, before and after: the amber rings and the hulls stand clear of the lit wall on both sides](ships.jpg)
 
@@ -61,7 +65,7 @@ There the marks stand over lit walls: a Caisson's at a wall's foot, and two in t
 
 ## What does not move
 
-By [same.mjs](same.mjs), which prints the same hashes on this change and on the commit before it:
+By [same.mjs](same.mjs), which prints the same hashes on this change and on `b9be66270`, the walls as #2417 left them:
 
 - **The ground.** The heights and edges the view builds are the same, so no hull is lifted off its depth more often than
   #2417 left it. No triangle is added.

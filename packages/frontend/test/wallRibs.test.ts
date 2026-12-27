@@ -53,7 +53,12 @@ const cellOf = (pixel: number): number =>
   Math.floor((pixel % width) / SEABED_PX_PER_CELL) +
   Math.floor(Math.floor(pixel / width) / SEABED_PX_PER_CELL) * terrain.cols;
 
-/** The shader's noise, as wallRibs.ts writes it. */
+/**
+ * The ribs' shader in JS: `echoesWallHash`, `echoesWallNoise` and
+ * `echoesWallCut`. No shader runs in a test, so what this file measures is
+ * this copy, and "are the shader this file measures a copy of" holds the two
+ * together a line at a time.
+ */
 const fract = (v: number) => v - Math.floor(v);
 function hash(x: number, y: number, z: number): number {
   let [a, b, c] = [fract(x * 0.1031), fract(y * 0.103), fract(z * 0.0973)];
@@ -71,6 +76,36 @@ function noise(x: number, y: number, z: number): number {
     sum += (p ? u : 1 - u) * (q ? v : 1 - v) * (r ? w : 1 - w) * hash(i + p, j + q, k + r);
   }
   return sum * 2 - 1;
+}
+/** What the crack and the seam take at a point of a face, 0 to 1 each, and how deep it is cut. */
+function cutAt(x: number, y: number, z: number, cracks = 1, seams = 1) {
+  const r = WALL_RIBS;
+  const lean = (salt: number) =>
+    r.LEAN * noise(x / r.LEAN_M + salt, y / r.LEAN_M + salt, z / r.LEAN_M + salt);
+  const [a, b, c] = [x / r.WIDTH_M + lean(31), y / r.CLIMB / r.WIDTH_M, z / r.WIDTH_M + lean(57)];
+  const [along, down] = r.SEAM_FINER;
+  const taken = (sharp: number, v: number) => 1 - Math.sqrt(Math.min(1, sharp * Math.abs(v)));
+  const crack = taken(r.CRACK_SHARP, noise(a + 7, b + 7, c + 7));
+  const seam = taken(r.SEAM_SHARP, noise(a * along + 19, b * down + 19, c * along + 19));
+  const mix = (mean: number, value: number, near: number) => mean + (value - mean) * near;
+  const cut =
+    r.CRACK * mix(WALL_RIBS_MEAN.CRACK, crack, cracks) +
+    r.SEAM * mix(WALL_RIBS_MEAN.SEAM, seam, seams);
+  return { crack, seam, cut };
+}
+/** The share of its light a wall keeps there: the last line of `echoesWallRibs`. */
+const share = (cut: number): number => Math.max(WALL_RIBS.LEAST, 1 - WALL_RIBS.SHADE * cut);
+
+/** The lines of one of the shader's functions, its comments aside. */
+function body(name: string): string[] {
+  const glsl = wallRibsGlsl();
+  const from = glsl.indexOf(`float ${name}(`);
+  assert.ok(from >= 0, `wallRibs.ts lost ${name}`);
+  return glsl
+    .slice(glsl.indexOf('{', from) + 1, glsl.indexOf('\n}', from))
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !line.startsWith('//'));
 }
 
 describe('ribs on a worn wall (#2424)', () => {
@@ -117,79 +152,126 @@ describe('ribs on a worn wall (#2424)', () => {
     assert.ok(walls > 1000, 'the premise: a wall crosses the patch');
   });
 
-  it('are dark where they are cut, and leave the whole face its light', () => {
-    // docs/art-direction.md, "Ribs on a worn wall": a crack only loses light,
-    // and the buttresses take what the cracks lose.
+  it('are the shader this file measures a copy of', () => {
+    // A change to the shader is a change to the copy above, or what follows
+    // is measured on ribs nothing draws.
     const r = WALL_RIBS;
-    for (const cut of [r.CRACK, r.SEAM, r.SHADE]) assert.ok(cut >= 0);
-    assert.ok(r.LEAST > 0 && r.LEAST < 1);
-    const glsl = wallRibsGlsl();
     const num = (value: number) => value.toFixed(6);
-    // The share kept is 1 where nothing is cut, and no cut is less than nothing.
-    assert.ok(
-      glsl.includes(`return mix( 1.0, max( ${num(r.LEAST)}, 1.0 - ${num(r.SHADE)} * cut ), wall );`)
-    );
-    for (const [name, sharp] of [
-      ['crack', r.CRACK_SHARP],
-      ['seam', r.SEAM_SHARP],
-    ] as const)
-      assert.ok(
-        glsl.includes(`float ${name} = 1.0 - sqrt( min( 1.0, ${num(sharp)} * abs( `),
-        `the ${name}'s cut runs from 0 to 1`
-      );
-    // `hash` and `noise` above are these lines.
-    for (const of of [
+    const [along, down] = r.SEAM_FINER;
+    assert.deepEqual(body('echoesWallHash'), [
       'p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) );',
       'p += dot( p, p.yxz + 33.33 );',
       'return fract( ( p.x + p.y ) * p.z );',
+    ]);
+    assert.deepEqual(body('echoesWallNoise'), [
+      'vec3 i = floor( p );',
+      'vec3 t = fract( p );',
       't = t * t * ( 3.0 - 2.0 * t );',
+      'vec4 near = vec4( echoesWallHash( i ), echoesWallHash( i + vec3( 1, 0, 0 ) ),',
+      'echoesWallHash( i + vec3( 0, 1, 0 ) ), echoesWallHash( i + vec3( 1, 1, 0 ) ) );',
+      'vec4 far = vec4( echoesWallHash( i + vec3( 0, 0, 1 ) ), echoesWallHash( i + vec3( 1, 0, 1 ) ),',
+      'echoesWallHash( i + vec3( 0, 1, 1 ) ), echoesWallHash( i + vec3( 1, 1, 1 ) ) );',
       'vec4 a = mix( near, far, t.z );',
       'vec2 b = mix( a.xy, a.zw, t.y );',
       'return mix( b.x, b.y, t.x ) * 2.0 - 1.0;',
-    ])
-      assert.ok(glsl.includes(of), of);
-    // What each takes on average, and what a face keeps with its buttresses
-    // lifted, over a face's worth of points on many faces.
+    ]);
+    assert.deepEqual(body('echoesWallCut'), [
+      `vec3 q = vec3( at.x, at.y / ${num(r.CLIMB)}, at.z ) / ${num(r.WIDTH_M)};`,
+      `q.xz += ${num(r.LEAN)} * vec2( echoesWallNoise( at / ${num(r.LEAN_M)} + 31.0 ), echoesWallNoise( at / ${num(r.LEAN_M)} + 57.0 ) );`,
+      `float crack = 1.0 - sqrt( min( 1.0, ${num(r.CRACK_SHARP)} * abs( echoesWallNoise( q + 7.0 ) ) ) );`,
+      `float seam = 1.0 - sqrt( min( 1.0, ${num(r.SEAM_SHARP)} * abs( echoesWallNoise( q * vec3( ${num(along)}, ${num(down)}, ${num(along)} ) + 19.0 ) ) ) );`,
+      `return ${num(r.CRACK)} * mix( ${num(WALL_RIBS_MEAN.CRACK)}, crack, cracks ) + ${num(r.SEAM)} * mix( ${num(WALL_RIBS_MEAN.SEAM)}, seam, seams );`,
+    ]);
+    // How near the eye is, 0 to 1 of each; the cut; the normal a beam reads;
+    // and the share, which is 1 on ground that is no wall.
+    assert.deepEqual(body('echoesWallRibs'), [
+      'float mpp = length( fwidth( at ) );',
+      'if ( wall <= 0.0 ) return 1.0;',
+      `float cracks = 1.0 - smoothstep( ${r.CRACK_FADE_M.map(num).join(', ')}, mpp );`,
+      `float seams = 1.0 - smoothstep( ${r.SEAM_FADE_M.map(num).join(', ')}, mpp );`,
+      'float reach = max( 1.5, mpp );',
+      'vec3 along = normalize( vec3( normal.z, 0.0, - normal.x ) + vec3( 1e-5, 0.0, 0.0 ) );',
+      'vec3 down = cross( normal, along );',
+      'float cut = echoesWallCut( at, cracks, seams );',
+      'float cutAlong = echoesWallCut( at + along * reach, cracks, seams ) - cut;',
+      'float cutDown = echoesWallCut( at + down * reach, cracks, seams ) - cut;',
+      `normal = normalize( normal + wall * ${num(r.STANDS_M)} / reach * ( along * cutAlong + down * cutDown ) );`,
+      `return mix( 1.0, max( ${num(r.LEAST)}, 1.0 - ${num(r.SHADE)} * cut ), wall );`,
+    ]);
+  });
+
+  it('are dark where they are cut, and leave the whole face its light', () => {
+    // docs/art-direction.md, "Ribs on a worn wall": a crack loses most of its
+    // light, the stone beside it takes about 1.24 times the bare wall's, and
+    // the face as a whole keeps what it had, near or too far off to show it.
     const mean = { crack: 0, seam: 0, kept: 0 };
-    let n = 0;
+    let [least, most, n] = [Infinity, 0, 0];
     for (let x = 0; x < 8000; x += 97.3) {
       for (let z = 0; z < 8000; z += 103.7) {
         const y = -100 - ((x * 7 + z * 3) % 300);
-        const lean = (salt: number) =>
-          r.LEAN * noise(x / r.LEAN_M + salt, y / r.LEAN_M + salt, z / r.LEAN_M + salt);
-        const [a, b, c] = [
-          x / r.WIDTH_M + lean(31),
-          y / r.CLIMB / r.WIDTH_M,
-          z / r.WIDTH_M + lean(57),
-        ];
-        const [along, down] = r.SEAM_FINER;
-        const cut = (sharp: number, v: number) => 1 - Math.sqrt(Math.min(1, sharp * Math.abs(v)));
-        const crack = cut(r.CRACK_SHARP, noise(a + 7, b + 7, c + 7));
-        const seam = cut(r.SEAM_SHARP, noise(a * along + 19, b * down + 19, c * along + 19));
-        mean.crack += crack;
-        mean.seam += seam;
-        mean.kept += Math.max(r.LEAST, 1 - r.SHADE * (r.CRACK * crack + r.SEAM * seam));
+        const near = cutAt(x, y, z);
+        assert.ok(near.cut >= 0, `the stone at ${x}, ${z} is lifted by ${-near.cut}`);
+        const kept = WALL_RIBS_LIFT * share(near.cut);
+        [least, most] = [Math.min(least, kept), Math.max(most, kept)];
+        mean.crack += near.crack;
+        mean.seam += near.seam;
+        mean.kept += kept;
         n++;
+        const far = WALL_RIBS_LIFT * share(cutAt(x, y, z, 0, 0).cut);
+        assert.ok(Math.abs(far - 1) < 1e-9, `a face too far off keeps ${far} of its light`);
       }
     }
+    assert.ok(least < 0.25, `the darkest crack keeps ${least} of the bare wall's light`);
+    assert.ok(Math.abs(most - 1.24) < 0.005, `a buttress takes ${most} times it`);
     assert.ok(Math.abs(mean.crack / n - WALL_RIBS_MEAN.CRACK) < 0.01, `crack ${mean.crack / n}`);
     assert.ok(Math.abs(mean.seam / n - WALL_RIBS_MEAN.SEAM) < 0.01, `seam ${mean.seam / n}`);
-    const kept = (WALL_RIBS_LIFT * mean.kept) / n;
-    assert.ok(Math.abs(kept - 1) < 0.01, `a face keeps ${kept} of its light`);
-    assert.ok(Math.abs(WALL_RIBS_LIFT - 1.24) < 0.005, `the doc's 1.24 is ${WALL_RIBS_LIFT}`);
+    assert.ok(Math.abs(mean.kept / n - 1) < 0.01, `a face keeps ${mean.kept / n} of its light`);
   });
 
-  it('lift the world’s light on a wall, and never a beam', () => {
-    const lines = (text: string, of: string) => text.split('\n').filter((l) => l.includes(of));
+  it('give a beam back about three quarters of what the bare wall did', () => {
+    // docs/art-direction.md, limit 5: a searchlight is not lifted, so a beam
+    // on a wall loses what the cracks take and what their turned sides do.
+    // Head on to a plumb wall facing east, whose face runs along z.
+    const REACH_M = 1.5;
+    const stands = WALL_RIBS.STANDS_M / REACH_M;
+    let [back, n] = [0, 0];
+    for (let x = 500; x < 8000; x += 750) {
+      for (let z = 0; z < 2000; z += 23.7) {
+        for (let y = -500; y < -100; y += 61.3) {
+          const { cut } = cutAt(x, y, z);
+          const along = cutAt(x, y, z - REACH_M).cut - cut;
+          const down = cutAt(x, y + REACH_M, z).cut - cut;
+          back += share(cut) / Math.hypot(1, stands * along, stands * down);
+          n++;
+        }
+      }
+    }
+    assert.ok(Math.abs(back / n - 0.75) < 0.03, `a beam gets ${back / n} of it back`);
+  });
+
+  it('change the lit sum in five lines, which lift the world’s light on a wall and never a beam', () => {
     // The glow and the pools are read as on any lit ground, by the wall's own
-    // slope: a tilt could lift the glow past the buttress beside it.
-    const [sum] = lines(LIT_GROUND_GLSL, 'vec3 irradiance = ');
-    assert.deepEqual(lines(LIT_GROUND_RIBBED_GLSL, 'irradiance'), [
-      sum,
-      `  irradiance *= mix( 1.0, ${WALL_RIBS_LIFT.toFixed(6)}, echoesWall );`,
-      '  irradiance += echoesSearchlight( world, carved, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
-      '  return albedo * irradiance * relief.g * ribs * echoesLitSky * 0.3183098861837907;',
-    ]);
+    // slope: a tilt could lift the glow past the buttress beside it. Only a
+    // beam reads the turned normal, and it is added after the lift (limit 5).
+    const sum = (text: string) => text.slice(text.indexOf('vec3 echoesLitGround(')).split('\n');
+    const [plain, carved] = [sum(LIT_GROUND_GLSL), sum(LIT_GROUND_RIBBED_GLSL)];
+    assert.deepEqual(
+      carved.filter((line) => !plain.includes(line)),
+      [
+        '  vec3 carved = normal;',
+        '  float ribs = echoesWallRibs( carved, world, echoesWall );',
+        `  irradiance *= mix( 1.0, ${WALL_RIBS_LIFT.toFixed(6)}, echoesWall );`,
+        '  irradiance += echoesSearchlight( world, carved, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
+        '  return albedo * irradiance * relief.g * ribs * echoesLitSky * 0.3183098861837907;',
+      ]
+    );
+    assert.deepEqual(
+      plain.filter((line) => !carved.includes(line)),
+      [
+        '  irradiance += echoesSearchlight( world, normal, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
+        '  return albedo * irradiance * relief.g * echoesLitSky * 0.3183098861837907;',
+      ]
+    );
   });
 
   it('are a program of their own, so no other ground compiles or pays for them', () => {

@@ -6,8 +6,8 @@
  *     docs/screenshots/issue-2424/same.mjs [tree]
  *
  * Prints a hash of each, for the tree whose root is given, this one unless
- * given. Run it on this change and on `b9be66270`, the commit before it, and
- * the two print the same.
+ * given. Run it on this change and on `b9be66270`, the walls as #2417 left
+ * them, and the two print the same.
  */
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';

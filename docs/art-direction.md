@@ -2897,7 +2897,8 @@ named GPU's frames.*
   stands paler than the bare wall did, and a mark there is read on the frame, by gate 7's glance,
   as over any pool.
 - **A searchlight finds the cracks' sides**, as it finds a dune's lit face and its lee. It is not
-  lifted: own light reads no louder than its lamps say (limit 5).
+  lifted: own light reads no louder than its lamps say (limit 5). So a beam on a wall gives back
+  about three quarters of what the bare wall did.
 - **It is a wall's, and not a reef's blocks'.** Only ground that is itself a scarp is ribbed, the
   coral's own scarps among it. A reef's square blocks are steep in their relief and not in the
   ground, and off a scarp they stay as they were
@@ -2909,7 +2910,7 @@ named GPU's frames.*
   §4). The stone over a roofed passage stays smooth.
 
 Three levels of light were weighed. **A buttress at the bare wall's own light** was built first: it
-is the silt's rule, taken for stone as well, and it left a face 0.81 of its light and each view 5
+is the silt's rule, taken for stone as well, and it left a face 0.80 of its light and each view 5
 to 10 % darker. **The mock-up's level** is taken, by the owner's call of 27 December 2026 from
 frames of both: it is the picture the owner picked the ribs from, and it keeps the brightness the
 owner accepted in #2417. **Shallower cracks** would have kept some of the light with less contrast
