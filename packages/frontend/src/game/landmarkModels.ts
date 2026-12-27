@@ -407,21 +407,28 @@ export function landmarkTemplate(
 /**
  * Settles once every named landmark's templates have loaded or failed, in
  * `look`: a launch's preparation (docs/world-map.md §7.6, `prepareRegion`), as
- * `whenEnvTemplatesReady` is the props'. Both copies, since the join trades
- * one for the other: the still one the travel ends on, and the session's,
- * which its first rebuild stands. A landmark that enters later appears on the
+ * `whenEnvTemplatesReady` is the props'. Every copy, since the join trades
+ * one for another: the still one the travel ends on, and the session's,
+ * which its first rebuild stands and which is a third at High (`high`). A landmark that enters later appears on the
  * held home frame, the defect #1488 removed for every other prop. One the
  * page already holds, or has no model for, is ready at once.
  */
 export async function whenLandmarkTemplatesReady(
   specs: readonly LandmarkSpec[],
-  look: WorldLook
+  look: WorldLook,
+  high = false
 ): Promise<void> {
-  const ready = (spec: LandmarkSpec, still: boolean): Promise<void> | undefined => {
-    landmarkTemplate(spec, () => {}, look, still);
-    return loads.get(templateKey(spec.slug, look, still));
+  const ready = (spec: LandmarkSpec, still: boolean, lit = false): Promise<void> | undefined => {
+    landmarkTemplate(spec, () => {}, look, still, lit);
+    return loads.get(templateKey(spec.slug, look, still, lit));
   };
-  await Promise.all(specs.flatMap((spec) => [ready(spec, true), ready(spec, false)]));
+  await Promise.all(
+    specs.flatMap((spec) => [
+      ready(spec, true),
+      ready(spec, false),
+      ...(high ? [ready(spec, false, true)] : []),
+    ])
+  );
 }
 
 /** One cache entry a slug, look and stillness: the still copy is its own geometry and materials. */

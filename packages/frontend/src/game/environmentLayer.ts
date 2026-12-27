@@ -57,14 +57,13 @@ import {
   type KelpBed,
   type LandmarkStand,
   type PropPlacement,
-  type PropSpec,
 } from './environment.ts';
 import {
   envTemplate,
   wearWorldLight,
   type EnvTemplate,
   type SwayUniforms,
-  type WorldLit,
+  templateLighting,
 } from './environmentModels.ts';
 import {
   decorationMatrix,
@@ -127,13 +126,6 @@ const LAY_Y = new Vector3();
 const LAY_Z = new Vector3();
 const Y_AXIS = new Vector3(0, 1, 0);
 const TMP_COLOR = new Color();
-
-function templateLighting(spec: PropSpec, high: boolean): WorldLit {
-  if (!high) return false;
-  if (spec.life !== true) return 'stand';
-  if (spec.glint === 'lantern' || spec.glint === 'comb') return spec.glint;
-  return spec.wing === true ? 'wing' : true;
-}
 
 /** The arch study's development switches (`EnvironmentLayer.setStudySwitches`). */
 export interface StudySwitches {

@@ -43,7 +43,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import { mergeByMaterial } from './rosterModels.ts';
-import { swayWeight } from './environment.ts';
+import { swayWeight, type PropSpec } from './environment.ts';
 import { installPropSurface, type WorldLook } from './tutorialLook.ts';
 import { keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { installPropVeil } from './veilShading.ts';
@@ -266,6 +266,16 @@ export function propFootprint(root: Object3D): number {
 
 /** False keeps the original template; a stand receives only the beam, not a body's other lights. */
 export type WorldLit = boolean | 'stand' | 'lantern' | 'wing' | 'comb';
+
+/** What of a prop's row says how High lights it. */
+type LitSpec = Pick<PropSpec, 'life' | 'glint' | 'wing'>;
+
+export function templateLighting(spec: LitSpec, high: boolean): WorldLit {
+  if (!high) return false;
+  if (spec.life !== true) return 'stand';
+  if (spec.glint === 'lantern' || spec.glint === 'comb') return spec.glint;
+  return spec.wing === true ? 'wing' : true;
+}
 
 function templateKey(slug: string, look: WorldLook, lighting: WorldLit): string {
   return `${slug}:${look}${lighting !== false ? `:high:${lighting}` : ''}`;
@@ -597,18 +607,24 @@ function settle(key: string): void {
 /**
  * Settles once every named prop's template has loaded or failed, in `look`:
  * a launch's preparation (docs/world-map.md §7.6, `prepareRegion`). One the
- * page already holds, or has no model for, is ready at once.
+ * page already holds, or has no model for, is ready at once. `high` waits for
+ * the copies a session at High stands as well: the baseline's are not those, and
+ * a copy nobody waited for left the held home frame on the join (#2378).
  */
 export function whenEnvTemplatesReady(
-  props: readonly { slug: string; footprintM: number; swayM: number }[],
-  look: WorldLook
+  props: readonly (Pick<PropSpec, 'slug' | 'footprintM' | 'swayM'> & LitSpec)[],
+  look: WorldLook,
+  high = false
 ): Promise<void> {
+  const copies = props.flatMap((prop) =>
+    (high ? [false, templateLighting(prop, true)] : [false]).map((lit) => ({ prop, lit }))
+  );
   return Promise.all(
-    props.map(
-      (prop) =>
+    copies.map(
+      ({ prop, lit }) =>
         new Promise<void>((resolve) => {
-          const key = templateKey(prop.slug, look, false);
-          envTemplate(prop.slug, prop.footprintM, prop.swayM, () => {}, look);
+          const key = templateKey(prop.slug, look, lit);
+          envTemplate(prop.slug, prop.footprintM, prop.swayM, () => {}, look, lit);
           if (!waiting.has(key)) {
             resolve();
             return;
