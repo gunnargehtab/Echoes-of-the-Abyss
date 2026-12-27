@@ -851,6 +851,47 @@ describe('a held key acts once (#1348)', () => {
   });
 });
 
+describe('a letter with Ctrl or Cmd held is the browser’s (#2383)', () => {
+  it('runs no command and is left to the browser, while Ctrl still assigns a group', async () => {
+    // docs/ui-ux.md §9. Ctrl + C over a selected hull dropped a depth charge, and made its noise.
+    const world = await boot();
+    const orders = () => world.log.names().filter((name) => name !== 'onOpenMenu');
+    try {
+      // A gun with a band under it, so that C has a charge to drop.
+      const snapshot = cannedSnapshot();
+      const corvette = snapshot.units.find((unit) => unit.torpedoes !== undefined)!;
+      Object.assign(corvette, { pressureRating: 3, depth: 900 });
+      world.chart.applySnapshot(snapshot);
+      world.conn.applySnapshot(snapshot);
+      world.frame(1);
+      selectHull(world, corvette);
+      const letters = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map((letter) => `Key${letter}`);
+      for (const held of [{ ctrlKey: true }, { metaKey: true }]) {
+        for (const code of [...letters, 'Space']) {
+          world.log.calls.length = 0;
+          let kept = true;
+          dispatchWindow('keydown', { code, ...held, preventDefault: () => (kept = false) });
+          assert.deepEqual(orders(), [], `${JSON.stringify(held)} + ${code}`);
+          assert.ok(kept, `${JSON.stringify(held)} + ${code} was taken from the browser`);
+        }
+      }
+      const armed = world.chart as unknown as { pendingAttackMove: boolean; pendingBuild: unknown };
+      assert.ok(!armed.pendingAttackMove && armed.pendingBuild === null, 'nor does it arm a click');
+
+      dispatchWindow('keydown', { code: 'KeyC' });
+      assert.ok(orders().includes('onDepthCharge'), 'the premise: C alone drops one');
+      const chart = world.chart as unknown as { selected: Set<number> };
+      const hull = [...chart.selected];
+      dispatchWindow('keydown', { code: 'Digit3', ctrlKey: true });
+      chart.selected.clear();
+      dispatchWindow('keydown', { code: 'Digit3' });
+      assert.deepEqual([...chart.selected], hull, 'Ctrl + 3 still assigns the group');
+    } finally {
+      world.teardown();
+    }
+  });
+});
+
 describe('renderer smoke test: input and teardown', () => {
   /**
    * The mission hold, through the input path rather than through the predicate.

@@ -690,6 +690,11 @@ flip Silent Running back and forth, holding `M` does not lay mines until the mag
 and holding `Esc` does not open and close the menu. The two holds are holds by design: `Alt`
 keeps the ping preview up and the arrows pan for as long as they are down (#1348).
 
+A command's key with `Ctrl` or `Cmd` held runs nothing and keeps the browser's own meaning, so
+`Ctrl` + `C` copies a log entry and drops no charge
+([#2383](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2383)). `Ctrl` keeps its own
+rows above: with a digit, and with a click.
+
 **Every key in that table is a default, not a fact.** §11 owes full rebinding, and the
 bindings are data (`packages/frontend/src/input/bindings.ts`) that the Controls screen
 edits — so the table above is what a player starts with rather than what they are stuck

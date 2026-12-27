@@ -4390,9 +4390,14 @@ export class EchoRenderer {
       const focusedControl = target?.closest?.(
         'input, textarea, select, button, [contenteditable="true"]'
       );
+      // A bound key with Ctrl or Cmd held is the browser's shortcut and no command (docs/ui-ux.md
+      // §9): Ctrl + C over a selected hull copied a log line and dropped a depth charge (#2383).
+      // Neither can be bound itself (`RESERVED_CODES`), and Alt, the ping preview's, is no
+      // shortcut on its own.
+      const shortcut = (e.ctrlKey || e.metaKey) && !e.code.startsWith('Alt');
       // Stored camera bindings must never turn into fleet confirmation.
       if (this.controlsStudy && !focusedControl) {
-        const cameraAction = actionFor(this.bindings, e.code, this.navigating);
+        const cameraAction = shortcut ? null : actionFor(this.bindings, e.code, this.navigating);
         if (cameraAction === 'move3d') {
           e.preventDefault();
           if (!e.repeat) this.armDestination();
@@ -4463,6 +4468,7 @@ export class EchoRenderer {
         return;
       }
 
+      if (shortcut) return;
       const action = actionFor(this.bindings, e.code);
       if (action === null || action === 'toggleNav' || isFlightAction(action)) return;
       // A held key's auto-repeat is not another press (docs/ui-ux.md §9). The

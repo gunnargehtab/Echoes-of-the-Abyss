@@ -2933,6 +2933,9 @@ export class PerspectiveView {
     if (this.feel !== null) {
       this.feel.goal.depthM = this.focusDepthM;
       this.takeParts(['depthM']);
+      // The place may still be gliding, to shallower ground than this depth: where a click
+      // lands stays over the ground it arrives over (#2388).
+      this.clampGoal();
     }
     if (this.focusDepthM === null) this.levelOff();
     this.applyCamera();
@@ -3031,8 +3034,10 @@ export class PerspectiveView {
     const feel = this.easing();
     if (feel !== null) {
       // A jump (rule 4): from where the camera is drawn to the home angles,
-      // by the glide, with the place and the dolly kept as they are.
-      feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
+      // by the glide. The place and the dolly are not its to move, and go on
+      // to where they were going (rule 5).
+      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      feel.jump(this.drawnPose(), seabed, ['yaw', 'pitch', 'depthM']);
       feel.goal.yaw = 0;
       feel.goal.pitch = (HOME_PITCH_DEG * Math.PI) / 180;
       feel.goal.depthM = null;
@@ -3396,13 +3401,21 @@ export class PerspectiveView {
     // A press says where and not how deep, so the depth goes on to where it was
     // going, the seabed as well (rule 5). Taken from where a glide under way had
     // drawn it, a second press left a click plane hanging in the water.
-    const { depthM } = feel.goal;
-    feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
+    const { depthM, pitch } = feel.goal;
+    // From the seabed it arrives level, though it was still on its way there. The turn, and
+    // a tilt that needs no such help, go on to where they were going.
+    const levels = depthM === null && pitch < LEVEL_PITCH;
+    const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+    feel.jump(this.drawnPose(), seabed, [
+      'x',
+      'z',
+      'depthM',
+      ...(levels ? ['pitch' as const] : []),
+    ]);
     feel.goal.x = xM;
     feel.goal.z = yM;
     feel.goal.depthM = depthM;
-    // From the seabed it arrives level, though it was still on its way there.
-    if (feel.goal.depthM === null) feel.goal.pitch = Math.max(LEVEL_PITCH, feel.goal.pitch);
+    if (levels) feel.goal.pitch = LEVEL_PITCH;
     this.clampGoal();
   }
 
@@ -3429,7 +3442,10 @@ export class PerspectiveView {
     this.followIds = held;
     const feel = this.feel;
     const glides = this.easing() !== null;
-    if (glides) feel.jump(this.drawnPose(), this.seabedDepthAt(this.target.x, this.target.z));
+    if (glides) {
+      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      feel.jump(this.drawnPose(), seabed, ['x', 'z', 'depthM']);
+    }
     feel.goal.x = at.x;
     feel.goal.z = at.y;
     feel.goal.depthM = at.depth;
