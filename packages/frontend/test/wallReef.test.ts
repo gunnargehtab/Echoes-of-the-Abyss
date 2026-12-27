@@ -321,10 +321,15 @@ describe('the reefs of the shipped maps (#2368)', () => {
 
   it('leave nothing loose on an eroded wall’s face (#2417)', () => {
     // As steep as the view draws it, across a prop 24 m wide.
-    const steep = ({ xM: x, yM: y }: PropPlacement) =>
-      (Math.hypot(drawn(x + 12, y) - drawn(x - 12, y), drawn(x, y + 12) - drawn(x, y - 12)) / 24) *
-        DEPTH_VISUAL_M_PER_M >
-      Math.tan((35 * Math.PI) / 180);
+    const slope = ({ xM: x, yM: y }: PropPlacement) =>
+      (Math.atan(
+        (Math.hypot(drawn(x + 12, y) - drawn(x - 12, y), drawn(x, y + 12) - drawn(x, y - 12)) /
+          24) *
+          DEPTH_VISUAL_M_PER_M
+      ) *
+        180) /
+      Math.PI;
+    const steep = (prop: PropPlacement) => slope(prop) >= 35;
     const loose = (floorM?: ReefOn['floorM']) =>
       dressed(labyrinth, true, floorM).filter(({ reef }) => reef === undefined);
     const [before, after] = [loose(), loose(drawn)];
@@ -341,6 +346,7 @@ describe('the reefs of the shipped maps (#2368)', () => {
     const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
     const { cellM, cols } = ground;
     for (const prop of moved) {
+      assert.ok(slope(prop) < 10, `${prop.slug} stands on ${slope(prop).toFixed(0)} degrees`);
       const cell = Math.floor(prop.yM / cellM) * cols + Math.floor(prop.xM / cellM);
       assert.equal(cell, prop.cellIndex);
       for (const at of [prop.xM % cellM, prop.yM % cellM]) {

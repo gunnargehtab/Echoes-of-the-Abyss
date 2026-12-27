@@ -718,16 +718,17 @@ export function placeAll(
   return { placements, landmarks: admitted };
 }
 
-/** The drawn slope a loose prop stands on at most, degrees, and the slope it is moved to. */
+/** TUNABLE — the drawn slope a loose prop stands on at most, degrees, and the slope it is moved to. */
 const FACE_DEG = 35;
 const LEVEL_DEG = 10;
 
 /**
  * A prop off an eroded wall's face (#2417): stood on the nearest level of its
- * own cell, clear of the cell's edge by its own radius, as the scatter keeps
- * it, so it dresses no other ground and a stone's scour, which fades toward
- * that edge, is whole (seabed.ts `stoneScourGain`). A cell with no level left
- * gives the gentlest place looked at. One on less than a face does not move.
+ * own cell, clear of the cell's edge by its own radius, so that a stone's
+ * scour, which fades toward that edge, is whole (seabed.ts `stoneScourGain`).
+ * The level may be the ground at the face's foot, whose biome is another
+ * cell's. A cell with no level left gives the gentlest place looked at. One on
+ * less than a face does not move.
  */
 function offScarp(
   { cellM }: TerrainGrid,
