@@ -982,9 +982,9 @@ export const mineSacs = (root, mats, opts) =>
  * that stood there: `{ crown, shoulder, halfWidth }` in **absolute metres**,
  * because a stem's rings are all one size and it has no per-station radius
  * to hang a fraction on. That is the other option shape in this module and
- * the reason it is not called `ring`: `growthRings` and `bladder` take a
- * `ring` that is a rise over the station radius they already know, and the
- * two were one name until #646.
+ * the reason it is not called `ring`: `growthRings` takes a `ring` that is
+ * a rise over the station radius it already knows, and the two were one
+ * name until #646.
  */
 export function stem(root, { chitin, ridge }, opts) {
   const { profile, y = 0, squash = 0.8, rings = [], band, cut: rule = METRE } = opts;

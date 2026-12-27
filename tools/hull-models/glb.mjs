@@ -858,11 +858,13 @@ function planSide(ax, az, bx, bz, px, pz) {
  * way that stand 0.23 to 9.7 m apart, three of them on the Reed and the
  * Sower (#2193).
  *
- * Not held: the axis of a sphere or a capsule. three puts one pole of each
- * on the axis and leaves the other a ring 1e-16 m across, so a ray up the
- * axis counts the first and passes through the second, and a point on the
- * axis can read wrong. `gapBetween` asks only of a vertex inside the other
- * part's box, which is why no pair in the library turns on it.
+ * Not held where three writes one place as two floats: a full turn's seam,
+ * one copy at x 0 and the other 1.5e-14 m off it at r 60; one pole of a
+ * sphere and both of a capsule, each a ring 1e-16 m across. The two
+ * triangles there do not work the same floats, a ray between the copies
+ * counts neither, and a vertex on it can read wrong. The library's 15,166
+ * pairs are the same with the ray moved 2e-6 m to one side, so no pair
+ * turns on such a vertex today.
  */
 function inside(b, x, y, z) {
   let crossings = 0;
