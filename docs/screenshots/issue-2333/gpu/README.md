@@ -8,8 +8,8 @@ lamp glass ([#2333](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2
 
 - **No silent ship holds a white strip,** and a lit lamp keeps its navy's colour.
 - **No view burns:** 0 of 4,032, with every light out, all 56 models turned right round at 18° and at 10°.
-- **It matches [the software frames](../built/README.md)** the fix was picked on. The looks wait for the owner's word on
-  Look Calls.
+- **It matches [the software frames](../built/README.md)** the fix was picked on. The owner accepted it as built
+  on Look Calls, on 27 December 2026.
 
 ![The silent Responsory and Cruiser and the same two at rest, before and built: silent, the white strips on their lamps are gone, and at rest the lamps are violet](ships.jpg)
 
