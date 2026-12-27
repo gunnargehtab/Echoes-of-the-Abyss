@@ -53,11 +53,11 @@ The share of the frame under 2 % of white ([sheet.py](sheet.py)):
 
 | | Before | After |
 | --- | ---: | ---: |
-| Over the maze | 48.5 % | 45.2 % |
-| Down a corridor | 27.4 % | 25.6 % |
-| Down on an arch | 20.5 % | 14.8 % |
+| Over the maze | 48.5 % | 44.2 % |
+| Down a corridor | 27.4 % | 28.8 % |
+| Down on an arch | 20.5 % | 14.6 % |
 | At the arch | 27.5 % | 20.0 % |
-| Along the south wall | 62.1 % | 59.4 % |
+| Along the south wall | 62.1 % | 59.2 % |
 
 ## Low
 
