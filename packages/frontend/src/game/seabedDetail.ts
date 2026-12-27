@@ -106,12 +106,20 @@ export const SCOUR_MEAN = 0.199;
  */
 export const GRAIN_MEAN: readonly [number, number] = [0.496, 0.499];
 
-/** The strengths a cell's ground carries: dunes, ripples, scours, grain. */
+/** A paved cell's: Sorrowgate's masonry stands there in place of the silt (tutorialLook.ts). */
+const PAVED: readonly [number, number, number, number] = [0, 0, 0, 0];
+
+/**
+ * The strengths a cell's ground carries: dunes, ripples, scours, grain. `paved` is the
+ * prologue's look, whose Coral Ruins are a city's floor and carry none (#2378).
+ */
 export function detailStrengths(
   terrain: Pick<TerrainPayload, 'biomes' | 'floor' | 'ceiling'>,
-  index: number
+  index: number,
+  paved = false
 ): readonly [number, number, number, number] {
   if (terrain.ceiling[index]! > terrain.floor[index]!) return SEABED_DETAIL.ROCK_STRENGTH;
+  if (paved && terrain.biomes[index] === Biome.CoralRuins) return PAVED;
   return (
     SEABED_DETAIL.STRENGTH[terrain.biomes[index] as Biome] ??
     SEABED_DETAIL.STRENGTH[Biome.OpenWater]
@@ -121,18 +129,19 @@ export function detailStrengths(
 function writeCell(
   out: Uint8Array,
   terrain: Pick<TerrainPayload, 'biomes' | 'floor' | 'ceiling'>,
-  index: number
+  index: number,
+  paved: boolean
 ): void {
-  const strengths = detailStrengths(terrain, index);
+  const strengths = detailStrengths(terrain, index, paved);
   for (let k = 0; k < 4; k++) {
     out[index * 4 + k] = Math.min(255, Math.floor((strengths[k]! / STRENGTH_SCALE) * 255));
   }
 }
 
 /** One RGBA texel a cell, row 0 the map's north edge, as the bake and the survey lay it. */
-export function groundDetailCells(terrain: TerrainPayload): Uint8Array<ArrayBuffer> {
+export function groundDetailCells(terrain: TerrainPayload, paved = false): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(terrain.cols * terrain.rows * 4);
-  for (let i = 0; i < terrain.cols * terrain.rows; i++) writeCell(out, terrain, i);
+  for (let i = 0; i < terrain.cols * terrain.rows; i++) writeCell(out, terrain, i, paved);
   return out;
 }
 
@@ -159,9 +168,10 @@ function forTouched(
 export function patchGroundDetailCells(
   cells: Uint8Array,
   terrain: TerrainPayload,
-  touched: { col0: number; row0: number; col1: number; row1: number }
+  touched: { col0: number; row0: number; col1: number; row1: number },
+  paved = false
 ): void {
-  forTouched(terrain, touched, (index) => writeCell(cells, terrain, index));
+  forTouched(terrain, touched, (index) => writeCell(cells, terrain, index, paved));
 }
 
 /**

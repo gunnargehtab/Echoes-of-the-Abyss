@@ -966,13 +966,17 @@ export class PerspectiveView {
   /**
    * Whether the High graphics quality's lit ground carries the silt detail,
    * as relief (seabedDetail.ts, `reliefTail`): wherever Low's skin does, on the
-   * free-water study's ground and under Sorrowgate's masonry (#2378). Those are
+   * free-water study's ground and round Sorrowgate's court (#2378). Those are
    * without it at Low, and stay so, since Low is High's control and does not
    * move (docs/art-direction.md, "What is built at High"). No stone is seated for
    * it: the dressing of both is their own.
    */
   private get litDetail(): boolean {
     return SEABED_DETAIL_ON;
+  }
+  /** Whether the ground's Coral Ruins are paved, and carry no silt: the prologue's look. */
+  private get paved(): boolean {
+    return this.look === 'sorrowgate';
   }
   private detailCells: Uint8Array<ArrayBuffer> | null = null;
   private detailTexture: DataTexture | null = null;
@@ -3986,7 +3990,7 @@ export class PerspectiveView {
       // The lit ground carries the silt detail on the free-water study's
       // ground too, where Low's skin draws none (`litDetail`).
       if (this.detailTexture === null && this.litDetail) {
-        this.detailCells = groundDetailCells(terrain);
+        this.detailCells = groundDetailCells(terrain, this.paved);
         this.detailTexture = groundDetailTexture(terrain, this.detailCells);
       }
       if (this.detailTexture !== null) {
@@ -4282,7 +4286,7 @@ export class PerspectiveView {
     mesh.geometry.computeBoundingBox();
 
     if (this.detailCells !== null && this.detailTexture !== null) {
-      patchGroundDetailCells(this.detailCells, terrain, touched);
+      patchGroundDetailCells(this.detailCells, terrain, touched, this.paved);
       this.detailTexture.needsUpdate = true;
       // Seats read their cell and its ring, which the rebake below covers.
       // The lit ground's detail alone seats none (`litDetail`).
@@ -4922,7 +4926,7 @@ export class PerspectiveView {
     let detail: GroundDetailUniforms | null = null;
     let silt: ApronSilt | null = null;
     if (this.detailTexture !== null && this.basaltTexture !== null) {
-      silt = apronSilt(apron.terrain, apron.pads);
+      silt = apronSilt(apron.terrain, apron.pads, this.paved);
       detail = installGroundDetail(
         material,
         terrain,

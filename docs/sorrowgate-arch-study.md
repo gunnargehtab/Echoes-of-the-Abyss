@@ -843,7 +843,7 @@ Radicals, on the same map, keeps the silt alone and stands no arch.
 
 | What | At Low | At High |
 | --- | --- | --- |
-| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, over the silt relief every High ground has |
+| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, and no silt relief under the paving: a dune's trough there read as the shadow of nothing. The ground round it takes the relief every High ground has, and the vents' floor its cracks |
 | A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
 | The hulls | The Commune's laminate | The surface High draws on every own hull |

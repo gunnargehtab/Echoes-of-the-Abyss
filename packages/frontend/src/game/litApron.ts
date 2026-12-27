@@ -69,14 +69,17 @@ export interface ApronSilt {
   basaltTexture: DataTexture;
   /** Where the padded cells lie, in the mission's metres. */
   cells: { fromM: [number, number]; sizeM: [number, number] };
+  /** Whether its Coral Ruins are paved, as the prologue's are (seabedDetail.ts). */
+  paved: boolean;
 }
 
 export function apronSilt(
   padded: TerrainPayload,
-  pads: { west: number; north: number }
+  pads: { west: number; north: number },
+  paved = false
 ): ApronSilt {
   const { cols, rows, cellM } = padded;
-  const strength = groundDetailCells(padded);
+  const strength = groundDetailCells(padded, paved);
   const basalt = groundBasaltCells(padded);
   return {
     strength,
@@ -87,12 +90,13 @@ export function apronSilt(
       fromM: [-pads.west * cellM, -pads.north * cellM],
       sizeM: [cols * cellM, rows * cellM],
     },
+    paved,
   };
 }
 
 /** Rewrite the cells a ground delta at the edge touched, in the padded ground's own indices. */
 export function patchApronSilt(silt: ApronSilt, padded: TerrainPayload, touched: CellRect): void {
-  patchGroundDetailCells(silt.strength, padded, touched);
+  patchGroundDetailCells(silt.strength, padded, touched, silt.paved);
   patchGroundBasaltCells(silt.basalt, padded, touched);
   silt.strengthTexture.needsUpdate = true;
   silt.basaltTexture.needsUpdate = true;

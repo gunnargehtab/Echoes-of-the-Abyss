@@ -9,8 +9,8 @@
  * on the paving (`G`), one session, from T+00:30.
  * MODE=low, with REDUCED_MOTION=1 and Low asked for: C, L, S and one over open ground (`E`)
  * with no particle and no HUD, for tools/render-stack/framediff.mjs against `main`.
- * MODE=fall: the arch from the north court at 10:36, through its fall at 10:40, and H again.
- * MODE=clip: 72 frames of the camera going from H's pose to C's, for one moving picture.
+ * MODE=fall: H at 10:30, the west pier's foot (`F`) through the fall at 10:40, and H again.
+ * MODE=clip: 60 frames of the camera going from H's pose to C's, for one moving picture.
  */
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -24,7 +24,7 @@ const POSES = {
   S: [2500, 2000, 6500, { pitchDeg: 55, yawDeg: 0, focusDepthM: null }],
   G: [2330, 2230, 260, { pitchDeg: 30, yawDeg: -20, focusDepthM: null }],
   E: [2550, 900, 1500, { pitchDeg: 35, yawDeg: 40, focusDepthM: null }],
-  F: [2550, 2300, 620, { pitchDeg: 18, yawDeg: 12, focusDepthM: 1350 }],
+  F: [2330, 2265, 330, { pitchDeg: 16, yawDeg: 14, focusDepthM: 1430 }],
 };
 
 export default async ({ page }) => {
@@ -79,9 +79,10 @@ export default async ({ page }) => {
       await take(name);
     }
   } else if (MODE === 'fall') {
-    await until(630);
+    await until(628);
+    await take('H-before');
     await pose(POSES.F);
-    for (const at of [636, 641, 643.5, 646, 649, 653]) {
+    for (const at of [636, 641, 643, 646, 653]) {
       await until(at);
       await take(`F-${at}`);
     }
@@ -91,7 +92,7 @@ export default async ({ page }) => {
   } else if (MODE === 'clip') {
     const [from, to] = [opened.pose, POSES.C];
     const depth = (at) => at[3].focusDepthM ?? 1500;
-    const frames = 72;
+    const frames = 60;
     for (let i = 0; i < frames; i++) {
       const t = i / (frames - 1);
       const s = t * t * (3 - 2 * t);

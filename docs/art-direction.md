@@ -2713,8 +2713,8 @@ Built, in the free-water study alone:
 - **Sorrowgate's court is lit by its arch's lamps.** *In development
   ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue drew
   Low until then, for its masonry and its arch were drawn for Low alone. The masonry lies on
-  the lit ground now, over the silt relief, and the arch stands in the world pass with its
-  four lamps among the world's own sources
+  the lit ground now, with silt relief round the paving and none on it, and the arch stands in
+  the world pass with its four lamps among the world's own sources
   ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
 
 Not built: the scarp bands and the roofed cut's ruled sides

@@ -416,6 +416,44 @@ describe('the layer stands the landmark', () => {
 });
 
 describe('the court at High (#2378)', () => {
+  it('is paved where the city stands, with silt and cracked basalt round it', async () => {
+    const terrain = sorrowgate();
+    const cut = 9 * terrain.cols + 10;
+    /** The silt's strength in each cell, summed over its four terms, under one look. */
+    const silt = async (look: 'standard' | 'sorrowgate') => {
+      const world = await boot({ look });
+      try {
+        world.conn.setMap('sorrowgate');
+        world.conn.setTerrain(sorrowgate());
+        const { __perspectiveQuality: quality } = window as unknown as {
+          __perspectiveQuality: (to: string) => string;
+        };
+        assert.equal(quality('high'), 'high');
+        // A ground delta over the court rewrites its cells by the same rule.
+        const cell = { index: cut, floorM: 1490, ceilingM: 0, biome: Biome.CoralRuins };
+        world.conn.applyGround([cell]);
+        const { detailCells } = world.conn as unknown as { detailCells: Uint8Array };
+        return Array.from({ length: terrain.biomes.length }, (_, i) =>
+          detailCells.subarray(i * 4, i * 4 + 4).reduce((sum, value) => sum + value, 0)
+        );
+      } finally {
+        world.teardown();
+      }
+    };
+    const [court, radicals] = [await silt('sorrowgate'), await silt('standard')];
+    const open = terrain.biomes.map((_, i) => terrain.ceiling[i]! <= terrain.floor[i]!);
+    const city = (i: number) => open[i]! && terrain.biomes[i] === Biome.CoralRuins;
+    assert.ok(city(cut) && court.filter((_, i) => city(i)).length > 100, 'the premise: a city');
+    court.forEach((value, i) => {
+      if (city(i)) assert.equal(value, 0, `silt on the paving of cell ${i}`);
+      else assert.equal(value, radicals[i], `cell ${i}, round the court`);
+    });
+    assert.ok(
+      radicals.every((value) => value > 0),
+      'and Radicals keeps its silt everywhere'
+    );
+  });
+
   it('is lit by the arch’s lamps, from when its model lands until it falls', async () => {
     const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate', { high: true });
     const world = await boot({ look: 'sorrowgate' });
