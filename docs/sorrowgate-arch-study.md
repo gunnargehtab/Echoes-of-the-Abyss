@@ -284,7 +284,7 @@ contract reads:
 | Where it is written | A shared table of public landmarks keyed by map id, beside `SORROWGATE_GROUND` in `packages/shared/src/ground.ts` but outside it, since `MapGround` holds ground alone by its own comment. It names the slug, the anchor (2550, 2125), yaw 0, the anchor cells and the origin's floor, 1,600 m. Public map data, identical for every client and every mission on the ground. The client imports it; the backend never does, so the simulation cannot read it |
 | State | Intact while all three anchor cells are water; ruined once any is rock in the published grid. Nothing else switches it |
 | Join | A session whose first ground already holds the collapse, such as a reload after 10:40, draws the ruined state from its first frame and plays no sequence |
-| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488), so a travel waits for the arch's model as for every prop's (#2265). On the board the 570 m arch draws about 29 px, at canonical scale, where the frame holds Sorrowgate's detail: a tall window's does, and a wide one's two details are nearer regions ([world-map.md](world-map.md) §7.5) |
+| Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488), so a travel waits for the arch's model as for every prop's (#2265), in the copy its session's quality draws (#2378). On the board the 570 m arch draws about 29 px, at canonical scale, where the frame holds Sorrowgate's detail: a tall window's does, and a wide one's two details are nearer regions ([world-map.md](world-map.md) §7.5) |
 | Locality | Both states stay inside the anchor cells and the one-cell ring a ground delta re-shades. A delta elsewhere never touches the arch |
 | Budget | One instance from the prop reservation, spent after the fields and before the scatter: four calls standing, 12,000 triangles at most. With the look's 50,356, that is 62,356 of 120,000 |
 | Scatter | Nothing on open ground whose footprint meets the plan of the state drawn. Today that removes nothing: on the literal no placement meets the intact plan, and after 10:40 none on open ground meets the ruined one; a crag on the wall's top stands on rock, outside the rule (held by `archStudy.test.ts`, both grids) |
@@ -698,9 +698,10 @@ and motion licences and the distance grade each say so. The campaign board's wor
 that look, so a travel to the tutorial stands the still copy §7's "Baseline" row gives it.
 Nothing else moves: the model, the light, the motion, the mission and every number here are
 as accepted.
-Sorrowgate draws the Low quality whatever a player asks for, since the placed world is not
-lit yet (`graphicsQuality.ts`), so what ships is the quality the owner judged, under the
-glass HUD (#2182) and the hull finishes that merged since.
+Sorrowgate drew the Low quality whatever a player asked for, so what shipped was the quality
+the owner judged, under the glass HUD (#2182) and the hull finishes that merged since. High
+reaches it since [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)
+(§12); Low is as accepted.
 
 What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
 software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
@@ -826,6 +827,51 @@ December the owner let round 9 be graded a second time outside the count, its fi
 having found no committed target, and held rounds 10 and 11 until round 9's frames are taken
 on the named GPU: neither is spent. On 17 December, on those frames, the owner accepted the
 look and took no further round, so the grant ends at round 9 with two rounds unspent.
+
+## 12. At the High graphics quality
+
+*In development ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)):
+built on a software rasteriser's frames ([issue-2378](screenshots/issue-2378/README.md)),
+and for the owner to accept on the named GPU's.* Everything above is Low's, and Low does not
+move.
+
+The prologue is the first match a new player sees, and High is the default. So it is lit by
+the rules that light every other mission
+([art-direction.md](art-direction.md#what-is-built-at-high)), and what is its own, the
+paving, the arch and its lamps, is drawn in that light. One number is new: a lamp of the
+arch has half a civic light's power (below). Radicals, on the same map, keeps the silt alone
+and stands no arch.
+
+| What | At Low | At High |
+| --- | --- | --- |
+| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, and no silt relief under the paving: a dune's trough there read as the shadow of nothing. The ground round it takes the relief every High ground has, and the vents' floor its cracks |
+| A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world at half its power: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
+| The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
+| The hulls | The Commune's laminate | The surface High draws on every own hull |
+| The far ground | The distance grade | None: High's own water takes the far ground |
+| The collapse | Lamps dark, debris, a cloud | The same, and the lamps' light leaves the floor and the water in the same frame |
+| A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
+
+**The lamps have half a civic light's power** (`HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP`).
+The options, at H on the software frames of 27 December:
+
+| | §11's readings | The windows round the four lamps | What it looks like |
+| --- | --- | --- | --- |
+| **Half (recommended, taken)** | Every window reading at H holds. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
+| A whole civic light | "H, capitals" fails in the east, 24.8 under 26.2, for the lamps light that floor | 64 to 93 | At C the glow covers the pier's foot and its two lamps |
+
+**The lamps are read before the flight at either.** §9 asks for the flight, then the arch. The
+same windows read 20 to 23 in the frames accepted at Low, and the escorts' laminate 34 to 35 in
+all three. So a player's eye goes to the arch first, which is where their first order sends
+them. It is the owner's to judge, with the power.
+
+The rest of §11 at High ([readings](screenshots/issue-2378/readings), printed by
+`criteria.mjs`): at H each pier's window stands 9.3 (west) and 8.1 (east) luma over the
+court floor's beside it and the opening's 14 under both, and no window of the arch is
+brighter than the escorts' laminate, 27.8 against 34.2. At L the crown face stands 10.2 over
+the Descent wall with no grade drawn. Its darkness budget is Low's: at High the flora and
+the lamps glow in the water. The per-material mask reads the canvas pass alone, so C's rib
+and stone, and H's bands, are not told apart there.
 
 ## Related
 

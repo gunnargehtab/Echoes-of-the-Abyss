@@ -44,6 +44,7 @@ import {
 import { installPropSurface, type WorldLook } from './tutorialLook.ts';
 import { keepGlowOutsideToneMapping } from './modelLighting.ts';
 import { installPropVeil } from './veilShading.ts';
+import { installPropBeam } from './propBeam.ts';
 import { WORLD_LIGHT } from './palette.ts';
 import { bakeTransform } from './bakeTransform.ts';
 import {
@@ -128,7 +129,7 @@ export function buildLandmarkTemplate(
   scene: Group,
   spec: LandmarkSpec,
   look: WorldLook = 'standard',
-  { still = false }: { still?: boolean } = {}
+  { still = false, high = false }: { still?: boolean; high?: boolean } = {}
 ): LandmarkTemplate {
   // Clone materials through an identity map, so a material two states share
   // stays one material and one draw call's program.
@@ -186,6 +187,8 @@ export function buildLandmarkTemplate(
         if (material.name === 'structure_rib') installHangSway(material, uniforms);
       }
     }
+    // At High an own hull's searchlight lights the arch as it does every standing prop.
+    if (high && material instanceof MeshStandardMaterial) installPropBeam(material);
     if (material instanceof MeshStandardMaterial && material.emissive.getHex() !== 0) {
       keepGlowOutsideToneMapping(material);
     }
@@ -368,9 +371,11 @@ export function landmarkTemplate(
   spec: LandmarkSpec,
   onReady: () => void,
   look: WorldLook = 'standard',
-  still = false
+  still = false,
+  high = false
 ): LandmarkTemplate | null {
-  const key = templateKey(spec.slug, look, still);
+  // High's is another object under another key, as a prop's is, so Low's is never patched.
+  const key = templateKey(spec.slug, look, still, high);
   const cached = templates.get(key);
   if (cached !== undefined) {
     waiting.get(key)?.add(onReady);
@@ -385,7 +390,7 @@ export function landmarkTemplate(
   const ended = load.then(
     (scene) => {
       if (started !== generation) return;
-      templates.set(key, buildLandmarkTemplate(scene, spec, look, { still }));
+      templates.set(key, buildLandmarkTemplate(scene, spec, look, { still, high }));
       waiting.delete(key);
       for (const notify of listeners) notify();
     },
@@ -402,35 +407,43 @@ export function landmarkTemplate(
 /**
  * Settles once every named landmark's templates have loaded or failed, in
  * `look`: a launch's preparation (docs/world-map.md §7.6, `prepareRegion`), as
- * `whenEnvTemplatesReady` is the props'. Both copies, since the join trades
- * one for the other: the still one the travel ends on, and the session's,
- * which its first rebuild stands. A landmark that enters later appears on the
+ * `whenEnvTemplatesReady` is the props'. Every copy, since the join trades
+ * one for another: the still one the travel ends on, and the session's,
+ * which its first rebuild stands and which is a third at High (`high`). A landmark that enters later appears on the
  * held home frame, the defect #1488 removed for every other prop. One the
  * page already holds, or has no model for, is ready at once.
  */
 export async function whenLandmarkTemplatesReady(
   specs: readonly LandmarkSpec[],
-  look: WorldLook
+  look: WorldLook,
+  high = false
 ): Promise<void> {
-  const ready = (spec: LandmarkSpec, still: boolean): Promise<void> | undefined => {
-    landmarkTemplate(spec, () => {}, look, still);
-    return loads.get(templateKey(spec.slug, look, still));
+  const ready = (spec: LandmarkSpec, still: boolean, lit = false): Promise<void> | undefined => {
+    landmarkTemplate(spec, () => {}, look, still, lit);
+    return loads.get(templateKey(spec.slug, look, still, lit));
   };
-  await Promise.all(specs.flatMap((spec) => [ready(spec, true), ready(spec, false)]));
+  await Promise.all(
+    specs.flatMap((spec) => [
+      ready(spec, true),
+      ready(spec, false),
+      ...(high ? [ready(spec, false, true)] : []),
+    ])
+  );
 }
 
 /** One cache entry a slug, look and stillness: the still copy is its own geometry and materials. */
-function templateKey(slug: string, look: WorldLook, still: boolean): string {
-  return `${slug}:${look}${still ? ':still' : ''}`;
+function templateKey(slug: string, look: WorldLook, still: boolean, high = false): string {
+  return `${slug}:${look}${still ? ':still' : ''}${high ? ':high' : ''}`;
 }
 
 /** For tests: hand the cache a template built from a parsed file. */
 export function primeLandmarkTemplate(
   template: LandmarkTemplate,
   look: WorldLook,
-  still = false
+  still = false,
+  high = false
 ): void {
-  templates.set(templateKey(template.slug, look, still), template);
+  templates.set(templateKey(template.slug, look, still, high), template);
 }
 
 /** For tests and teardown: forget every cached template. */

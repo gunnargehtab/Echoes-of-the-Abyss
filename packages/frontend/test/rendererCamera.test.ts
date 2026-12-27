@@ -1240,6 +1240,92 @@ describe("the camera's feel, every match's since #2370 (#1775)", () => {
     }
   });
 
+  it('lets two jumps in quick succession both arrive, whichever comes first (#2388)', async () => {
+    // docs/free-camera.md §4, rule 5: a jump moves what it names, and the rest goes on.
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    const { conn } = world;
+    const north = { yaw: 0, pitch: (55 * Math.PI) / 180 };
+    const placed = { x: 3000, z: 2600 };
+    const hull = cannedSnapshot().units[0]!;
+    const press = () => conn.glideTo(placed.x, placed.z);
+    try {
+      conn.setReducedMotion(false);
+      for (const [what, first, second, where] of [
+        ['a press, then Home', press, () => conn.home(), placed],
+        ['Home, then a press', () => conn.home(), press, placed],
+        ['Home, then a hull', () => conn.home(), () => conn.follow([hull.id]), hull],
+      ] as const) {
+        for (const apartMs of [48, 150, 300]) {
+          conn.home();
+          run(1000);
+          conn.focusWorld(1400, 1200, 900);
+          conn.orbitBy(270, -120);
+          run(1000);
+          const turned = conn.feelReading!.goal;
+          assert.ok(Math.abs(turned.yaw) > 1, 'the premise: turned well off north');
+          first();
+          run(apartMs);
+          second();
+          run(1000);
+          const { goal, gliding } = conn.feelReading!;
+          const at = `${what}, ${apartMs} ms apart`;
+          assert.ok(!gliding, at);
+          assert.equal(goal.yaw, north.yaw, `${at}: north`);
+          assert.ok(Math.abs(goal.pitch - north.pitch) < 1e-6, `${at}: 55°`);
+          const z = 'z' in where ? where.z : where.y;
+          assert.ok(Math.hypot(conn.frame.xM - where.x, conn.frame.yM - z) < 1, `${at}: the place`);
+          assert.equal(goal.distance, 900, `${at}: the dolly nobody named`);
+        }
+      }
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
+  it('leaves no click plane under the ground a glide arrives over (#2388)', async () => {
+    const world = await boot({ cameraFeel: true });
+    let now = 10_000;
+    const clock = mock.method(performance, 'now', () => now);
+    const run = (ms: number) => {
+      for (let t = 0; t < ms; t += 16) {
+        now += 16;
+        world.frame();
+      }
+    };
+    const { conn } = world;
+    try {
+      conn.setReducedMotion(false);
+      const grid = [500, 1000, 1500, 2000, 2500, 3000, 3500];
+      const spots = grid.flatMap((x) =>
+        grid.map((y) => ({ x, y, floorM: conn.seabedDepthAt(x, y) }))
+      );
+      spots.sort((a, b) => a.floorM - b.floorM);
+      const [shelf, deep] = [spots[0]!, spots.at(-1)!];
+      conn.home();
+      run(1000);
+      conn.focusWorld(deep.x, deep.y, 900);
+      conn.glideTo(shelf.x, shelf.y);
+      run(64);
+      // The left + right drag, up and down again inside the glide.
+      conn.raiseFocusBy(60);
+      run(1000);
+      const plane = conn.raisedFocusDepthM()!;
+      assert.ok(plane <= shelf.floorM, `it hangs at ${plane} m, under ground at ${shelf.floorM}`);
+    } finally {
+      clock.mock.restore();
+      world.teardown();
+    }
+  });
+
   it('follows a control group recalled twice', async () => {
     const world = await boot({ controlsStudy: true });
     try {

@@ -333,6 +333,20 @@ describe('the camera’s feel, as arithmetic (#1775)', () => {
     }
   });
 
+  it('stops the coast of what a jump names, and lets the other carry on (rule 5)', () => {
+    for (const [parts, pans, turns] of [
+      [['yaw', 'pitch', 'depthM'], true, false],
+      [['x', 'z', 'depthM'], false, true],
+    ] as const) {
+      const drawn = pose();
+      const feel = new OrbitFeel(drawn);
+      feel.panCoast.x = feel.orbitCoast.y = 600;
+      feel.jump(drawn, flatSeabed(), parts);
+      const { pan, orbit } = feel.takeCoast(1 / 60);
+      assert.deepEqual([pan.x > 0, orbit.y > 0], [pans, turns], parts.join());
+    }
+  });
+
   it('coasts the same distance at every frame rate, and stops', () => {
     const coastAt = (frameS: number): number => {
       const feel = new OrbitFeel(pose());

@@ -423,6 +423,7 @@ GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
 | What the volumes gathered at one source are held to, in sources of its family | `WORLD_LIGHT.VOLUME_HOLD` | 1.5 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
+| Share of a civic light one lamp of Sorrowgate's arch is (TUNABLE, in development: [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)) | `WORLD_LIGHT.LANDMARK_LAMP` | 0.5 |
 
 The world's own sources, a family a row: the light level ground takes directly under
 one, how far its pool and its volume reach, and how high over the ground it stands.
@@ -2701,6 +2702,9 @@ Built, in the free-water study alone:
   simulation does not have. **Marks land on it, as on a placed mission's exterior**
   (#1556) would run the chart on with the ground, over ground with no cells. Low, and
   every shipped map drawn alone, keep the skirt at the edge.
+
+Built, in the campaign's missions:
+
 - **A placed mission stands in lit ground.** A campaign mission is a rectangle of the
   Rift with the region's own ground round it, and until
   [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) all but two of
@@ -2710,6 +2714,12 @@ Built, in the free-water study alone:
   ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
   reads the same rectangle, so past the border a pixel's water eases from the ground's
   depth to the ray's, and no edge of the ring is left on the far water.
+- **Sorrowgate's court is lit by its arch's lamps.** *In development
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue drew
+  Low until then, for its masonry and its arch were drawn for Low alone. The masonry lies on
+  the lit ground now, with silt relief round the paving and none on it, and the arch stands in
+  the world pass with its four lamps among the world's own sources
+  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
 
 Not built: the scarp bands and the roofed cut's ruled sides
 ([free-water-slice.md](free-water-slice.md) §9). **The

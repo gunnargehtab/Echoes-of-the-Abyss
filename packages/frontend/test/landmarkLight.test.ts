@@ -441,6 +441,49 @@ describe('the layer’s sequence', () => {
     }
   });
 
+  it('stands a template of High’s own, in the beam, and hands on its lamps till it falls (#2378)', async () => {
+    const scene = await parseArch();
+    const low = buildLandmarkTemplate(scene, SPEC, 'sorrowgate');
+    const high = buildLandmarkTemplate(scene, SPEC, 'sorrowgate', { high: true });
+    primeLandmarkTemplate(low, 'sorrowgate');
+    primeLandmarkTemplate(high, 'sorrowgate', false, true);
+    try {
+      const layer = new EnvironmentLayer('sorrowgate');
+      layer.setLandmarks([ARCH]);
+      const terrain = sorrowgate();
+      stand(layer, terrain);
+      const drawn = () =>
+        (layer.group.children as Mesh[])
+          .filter(({ name }) => name.startsWith(ARCH.slug))
+          .map(({ material }) => material as Material);
+      const beam = (material: Material) => material.customProgramCacheKey().includes('prop-beam');
+      assert.ok(drawn().length === 4 && drawn().every((m) => !beam(m)), 'Low takes no beam');
+      assert.equal(layer.casters.group.children.length, 0, 'and casts in none');
+
+      layer.setWorldPass(true);
+      stand(layer, terrain);
+      const glass = (m: Material) => m.name === 'civic_lamp';
+      assert.ok(
+        drawn().every((m) => beam(m) !== glass(m)),
+        'the stone takes it, the lamp does not'
+      );
+      assert.equal(layer.casters.group.children.length, 4, 'and hides it from what is behind');
+      assert.deepEqual(
+        [layer.lampPositions().length, layer.landmarkLamps],
+        [LAMP_COUNT, LAMP_COUNT]
+      );
+      collapse(terrain);
+      stand(layer, terrain);
+      assert.deepEqual(
+        [layer.lampPositions().length, layer.landmarkLamps],
+        [0, 0],
+        'a ruin has none'
+      );
+    } finally {
+      resetLandmarkModels();
+    }
+  });
+
   it('flips the pools and the glass for the harness, and tells it where the lamps stand', async () => {
     const template = buildLandmarkTemplate(await parseArch(), SPEC, 'sorrowgate');
     primeLandmarkTemplate(template, 'sorrowgate');

@@ -155,13 +155,13 @@ export class OrbitFeel {
   readonly panCoast = { x: 0, y: 0 };
   /** A released orbit still carrying, screen pixels a second. */
   readonly orbitCoast = { x: 0, y: 0 };
-  /** The pose a jump left from, its depth resolved to metres. */
-  private glideFrom: OrbitPose | null = null;
   /**
-   * The numbers a glide still carries along its path. A jump hands it all six,
-   * and a drag takes back what it moves (`take`), which the hand then owns.
+   * The numbers a glide still carries along its path: where the jump that named each
+   * left from, the depth resolved to metres, and how far along it is. Each has a clock
+   * of its own, so two jumps in quick succession both arrive (rule 5). A drag takes
+   * back what it moves (`take`), which the hand then owns.
    */
-  private readonly glideParts = new Set<OrbitPart>();
+  private readonly glides = new Map<OrbitPart, { from: number; t: number }>();
   /**
    * For a gliding number a step has moved since this glide's jump (`beforeStep`): the
    * end its glide still runs to, and the step's own change easing on top of
@@ -170,7 +170,6 @@ export class OrbitFeel {
    */
   private readonly glideEnds = new Map<OrbitPart, number | null>();
   private readonly stepOffsets = new Map<OrbitPart, number>();
-  private glideT = 0;
   /** Where a gliding tilt's path had got to last frame, before the ground's say (`tilting`). */
   private tiltPath = 0;
   /**
@@ -186,7 +185,7 @@ export class OrbitFeel {
   }
 
   get gliding(): boolean {
-    return this.glideFrom !== null;
+    return this.glides.size > 0;
   }
 
   get coasting(): boolean {
@@ -211,8 +210,7 @@ export class OrbitFeel {
   }
 
   private endGlide(): void {
-    this.glideFrom = null;
-    this.glideParts.clear();
+    this.glides.clear();
     this.glideEnds.clear();
     this.stepOffsets.clear();
   }
@@ -231,15 +229,18 @@ export class OrbitFeel {
    * still arrives on it while they turn. No glide, nothing to take.
    */
   take(drawn: OrbitPose, parts: readonly OrbitPart[]): void {
-    if (this.glideFrom === null) return;
     for (const part of parts) {
-      this.glideParts.delete(part);
-      this.glideEnds.delete(part);
-      this.stepOffsets.delete(part);
+      if (!this.glides.has(part)) continue;
+      this.endPart(part);
       if (part === 'depthM') this.goal.depthM = drawn.depthM;
       else this.goal[part] = drawn[part];
     }
-    if (this.glideParts.size === 0) this.endGlide();
+  }
+
+  private endPart(part: OrbitPart): void {
+    this.glides.delete(part);
+    this.glideEnds.delete(part);
+    this.stepOffsets.delete(part);
   }
 
   /**
@@ -251,34 +252,37 @@ export class OrbitFeel {
    * before the step writes the goal.
    */
   beforeStep(parts: readonly OrbitPart[]): void {
-    if (this.glideFrom === null) return;
     for (const part of parts) {
-      if (!this.glideParts.has(part) || this.glideEnds.has(part)) continue;
+      if (!this.glides.has(part) || this.glideEnds.has(part)) continue;
       this.glideEnds.set(part, this.goal[part]);
       this.stepOffsets.set(part, 0);
     }
   }
 
   /**
-   * Rule 4: a jump leaves from where the camera is drawn. The caller writes
-   * the goal it travels to afterwards. `seabedM` is the seabed under the drawn
-   * focus, so a glide that leaves the ground has a depth to start from.
+   * Rule 4: a jump leaves from where the camera is drawn, and moves only the numbers it
+   * names (rule 5): a press on the scope 150 ms after Home still ends at north, and Home
+   * after a press still at the pressed place (#2388). The rest goes on to where it was
+   * going, by the glide or the ease that had it. The caller writes the goal of the named
+   * ones afterwards. `seabedM` is the seabed under the drawn focus, so a glide that leaves
+   * the ground has a depth to start from.
    */
-  jump(drawn: OrbitPose, seabedM: number): void {
-    // Nothing of a glide this one interrupts carries over. What it and a
-    // step's offsets on it had moved already sits in the drawn pose this one
-    // starts from, and where it was still going is dropped (rule 5). Kept, its
-    // ends ran this glide to the old end and its offsets were added twice
-    // (#1775 round 3: Home moved x 418 m in its first frame).
-    this.endGlide();
-    Object.assign(this.goal, drawn);
-    this.stopCoasts();
-    this.glideFrom = { ...drawn, depthM: drawn.depthM ?? seabedM };
-    this.tiltPath = drawn.pitch;
-    this.glideParts.clear();
-    for (const part of ORBIT_PARTS) this.glideParts.add(part);
-    this.glideT = 0;
+  jump(drawn: OrbitPose, seabedM: number, parts: readonly OrbitPart[] = ORBIT_PARTS): void {
+    // Of a drag let go, what it names stops as well, and the rest carries on.
+    if (parts.includes('x')) this.panCoast.x = this.panCoast.y = 0;
+    if (parts.includes('yaw')) this.orbitCoast.x = this.orbitCoast.y = 0;
     this.held = false;
+    for (const part of parts) {
+      // Nothing of a glide on this number carries over. What it and a step's offset on it
+      // had moved already sits in the drawn pose this one starts from. Kept, its end ran
+      // this glide to the old end and its offset was added twice (#1775 round 3: Home
+      // moved x 418 m in its first frame).
+      this.endPart(part);
+      if (part === 'depthM') this.goal.depthM = drawn.depthM;
+      else this.goal[part] = drawn[part];
+      if (part === 'pitch') this.tiltPath = drawn.pitch;
+      this.glides.set(part, { from: drawn[part] ?? seabedM, t: 0 });
+    }
   }
 
   /**
@@ -317,14 +321,11 @@ export class OrbitFeel {
     holding: boolean
   ): void {
     const goal = this.goal;
-    const from = this.glideFrom;
     const k = easeShare(dtS);
-    let s = 0;
-    if (from !== null) {
-      this.glideT = Math.min(1, this.glideT + dtS / CAMERA_FEEL.GLIDE_S);
-      s = glideShare(this.glideT);
+    for (const glide of this.glides.values()) {
+      glide.t = Math.min(1, glide.t + dtS / CAMERA_FEEL.GLIDE_S);
     }
-    const glides = (part: OrbitPart) => from !== null && this.glideParts.has(part);
+    const glides = (part: OrbitPart) => this.glides.has(part);
 
     if (!holding) this.held = false;
     else if (!this.held && !glides('x')) {
@@ -339,49 +340,47 @@ export class OrbitFeel {
       drawn.z = goal.z;
       drawn.depthM = goal.depthM;
     } else {
-      drawn.x = glides('x')
-        ? this.along('x', from!, s, k)
-        : approach(drawn.x, goal.x, k, ARRIVED_M);
-      drawn.z = glides('z')
-        ? this.along('z', from!, s, k)
-        : approach(drawn.z, goal.z, k, ARRIVED_M);
-      if (glides('depthM')) {
+      drawn.x = glides('x') ? this.along('x', k) : approach(drawn.x, goal.x, k, ARRIVED_M);
+      drawn.z = glides('z') ? this.along('z', k) : approach(drawn.z, goal.z, k, ARRIVED_M);
+      const deep = this.glides.get('depthM');
+      if (deep !== undefined) {
         const end = this.glideEnds.has('depthM') ? this.glideEnds.get('depthM')! : goal.depthM;
         const seabed = seabedAt(drawn.x, drawn.z);
         const toDepth = end ?? seabed;
         drawn.depthM =
-          from!.depthM! +
-          (toDepth - from!.depthM!) * s +
+          deep.from +
+          (toDepth - deep.from) * glideShare(deep.t) +
           this.offsetToward('depthM', (goal.depthM ?? seabed) - toDepth, k);
       } else {
         drawn.depthM = easeDepth(drawn, goal, k, seabedAt);
       }
     }
-    if (glides('yaw')) drawn.yaw = from!.yaw + shortArc(from!.yaw, goal.yaw) * s;
-    else {
+    const turns = this.glides.get('yaw');
+    if (turns !== undefined) {
+      drawn.yaw = turns.from + shortArc(turns.from, goal.yaw) * glideShare(turns.t);
+    } else {
       const turn = shortArc(drawn.yaw, goal.yaw);
       drawn.yaw = Math.abs(turn) < ARRIVED_RAD ? goal.yaw : drawn.yaw + turn * k;
     }
     drawn.pitch = glides('pitch')
-      ? this.tilting(drawn.pitch, this.along('pitch', from!, s, k), k)
+      ? this.tilting(drawn.pitch, this.along('pitch', k), k)
       : approach(drawn.pitch, goal.pitch, k, ARRIVED_RAD);
     drawn.distance = glides('distance')
-      ? this.along('distance', from!, s, k)
+      ? this.along('distance', k)
       : approach(drawn.distance, goal.distance, k, ARRIVED_M);
 
-    if (from !== null && this.glideT >= 1) {
-      // What the glide carried arrives exactly, not by floating-point nearly.
-      // A number a step moved mid-glide stays where it is drawn, its glide done
-      // and its step's change still easing, from here as an ordinary ease. So
-      // does a tilt the ground had pushed up.
-      for (const part of this.glideParts) {
-        if (this.glideEnds.has(part)) continue;
-        if (part === 'pitch' && drawn.pitch > this.tiltPath) continue;
+    for (const [part, glide] of this.glides) {
+      if (glide.t < 1) continue;
+      // What a glide carried arrives exactly, not by floating-point nearly. A number a step
+      // moved mid-glide stays where it is drawn, its glide done and its step's change still
+      // easing, from here as an ordinary ease. So does a tilt the ground had pushed up.
+      const stepped = this.glideEnds.has(part);
+      if (!stepped && !(part === 'pitch' && drawn.pitch > this.tiltPath)) {
         if (part === 'depthM') drawn.depthM = goal.depthM;
         else drawn[part] = goal[part];
       }
-      if (holding && this.glideParts.has('x') && !this.glideEnds.has('x')) this.held = true;
-      this.endGlide();
+      if (holding && part === 'x' && !stepped) this.held = true;
+      this.endPart(part);
     }
   }
 
@@ -389,15 +388,11 @@ export class OrbitFeel {
    * A gliding number's place this frame: its path to the end it had, and a
    * step's change easing on top when a step came mid-glide (`beforeStep`).
    */
-  private along(
-    part: 'x' | 'z' | 'distance' | 'pitch',
-    from: OrbitPose,
-    s: number,
-    k: number
-  ): number {
+  private along(part: 'x' | 'z' | 'distance' | 'pitch', k: number): number {
+    const { from, t } = this.glides.get(part)!;
     const goal = this.goal[part];
     const end = this.glideEnds.has(part) ? (this.glideEnds.get(part) as number) : goal;
-    return from[part] + (end - from[part]) * s + this.offsetToward(part, goal - end, k);
+    return from + (end - from) * glideShare(t) + this.offsetToward(part, goal - end, k);
   }
 
   /**
