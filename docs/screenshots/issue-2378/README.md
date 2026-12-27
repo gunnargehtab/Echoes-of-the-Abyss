@@ -40,15 +40,18 @@ the court takes none, on the right, and the ground round it keeps its silt and t
 ## How they were taken
 
 [capture.mjs](capture.mjs) holds the cameras and says how to run it. High is `3a6b1b90d`, but for the left half of
-the pair above, which is `e90f2a3c6`. Low is `e90f2a3c6`, and the control's `before-*` are `05e0ff306`, the version before
-this change.
+the pair above, which is `e90f2a3c6`. Low on the left is
+`e90f2a3c6`. The control's `before` is `05e0ff306`, the version before this change, and its `after` is `3a6b1b90d`.
 
 ## Low does not move
 
-Four cameras at Low, before and after, with reduced motion and no particle or HUD, in [low-control](low-control): 0.00 % of
-the pixels moved in each. The same reading of two different cameras moves 81 %.
+Four cameras at Low, twice before and once after, with reduced motion and no particle or HUD, in
+[low-control](low-control). Between before and after 0.00 % of the pixels moved in each. Between the two takes of before
+nothing moved but the mission's message panel at C, which was already up in one of them. Two different cameras read alike
+move 81 %.
 
 ```bash
 cd docs/screenshots/issue-2378/low-control
-for n in C L S E; do node ../../../../tools/render-stack/framediff.mjs before-$n.png after-$n.png --area=frame; done
+for n in C L S E; do node ../../../../tools/render-stack/framediff.mjs before-$n.png after-$n.png \
+  --floor=before-again-$n.png --area=frame; done
 ```
