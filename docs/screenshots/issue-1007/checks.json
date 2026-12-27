@@ -48,6 +48,10 @@
       "centre": [255, 255, 255],
       "lit": 400
     },
+    "lineLoop": {
+      "lit": 381
+    },
+    "constantPane": [127, 0, 128],
     "said": []
   },
   "webgpu": {
@@ -66,6 +70,14 @@
       "lit": 4
     },
     "errors": [],
+    "lineLoop": {
+      "lit": 0
+    },
+    "constantPane": [0, 0, 255],
+    "constantPaneWithColour": [127, 0, 128],
+    "backgroundColour": {
+      "triangles": 1986
+    },
     "canvasCopies": {
       "depthSamples": 4,
       "depthFormat": "depth24plus-stencil8",
@@ -79,7 +91,7 @@
       "copyAfterThePass": [0, 0],
       "errors": [
         "Source [Texture (unlabeled 32x32 px, TextureFormat::Depth24PlusStencil8)] sample count (4) and destination [Texture (unlabeled 32x32 px, TextureFormat::Depth24PlusStencil8)] sample count (1) does not ",
-        "[Invalid CommandBuffer from CommandEncoder \"copyFramebufferToTexture_38\"] is invalid due to a previous error. - While calling [Queue].Submit([[Invalid CommandBuffer from CommandEncoder \"copyFramebuffe"
+        "[Invalid CommandBuffer from CommandEncoder \"copyFramebufferToTexture_48\"] is invalid due to a previous error. - While calling [Queue].Submit([[Invalid CommandBuffer from CommandEncoder \"copyFramebuffe"
       ]
     },
     "worldTarget": {
@@ -108,8 +120,46 @@
       "recordedOn": [0],
       "errors": []
     },
+    "bundleAmongOthers": {
+      "unbundled": {
+        "markShowsOverIt": true,
+        "depthCopied": 0.5,
+        "counted": 2,
+        "errors": []
+      },
+      "inThePass": {
+        "markShowsOverIt": false,
+        "depthCopied": 1,
+        "counted": 1,
+        "errors": []
+      },
+      "inARenderOfItsOwn": {
+        "markShowsOverIt": true,
+        "depthCopied": 0.5,
+        "counted": 1,
+        "errors": []
+      }
+    },
+    "valuesHandedOver": {
+      "sixteen": {
+        "drew": true
+      },
+      "seventeen": {
+        "drew": false
+      },
+      "sixteenAndTheFacing": {
+        "drew": false
+      },
+      "seventeenAskedFor": {
+        "drew": true
+      }
+    },
+    "endingSkipsFragmentNode": {
+      "colorNode": 137,
+      "fragmentNode": 64
+    },
     "timestamps": true,
-    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible."]
+    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible.", "THREE.Renderer: Objects of type THREE.LineLoop are not supported. Please use THREE.Line or THREE.LineSegments."]
   },
   "fallback": {
     "backend": "webgl2",
@@ -127,6 +177,14 @@
       "lit": 4
     },
     "errors": [],
-    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible."]
+    "lineLoop": {
+      "lit": 0
+    },
+    "constantPane": [127, 0, 128],
+    "constantPaneWithColour": [127, 0, 128],
+    "backgroundColour": {
+      "triangles": 1986
+    },
+    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible.", "THREE.Renderer: Objects of type THREE.LineLoop are not supported. Please use THREE.Line or THREE.LineSegments."]
   }
 }

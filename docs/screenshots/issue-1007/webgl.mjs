@@ -7,6 +7,7 @@ import {
 import { installWaterFog } from '../../../packages/frontend/src/game/water.ts';
 import {
   ADDED,
+  CONSTANT_BLEND,
   FOG_DENSITY,
   SIZE,
   litBall,
@@ -46,6 +47,16 @@ const flat = () => {
 };
 const quad = (material) =>
   new THREE.Scene().add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+/** A pane over blue, half of it by a constant, as `blendSwimByCoverage` blends a glass roof. */
+function constantPane() {
+  const scene = quad(new THREE.MeshBasicMaterial({ color: 0x0000ff, toneMapped: false }));
+  const pane = new THREE.MeshBasicMaterial({ color: 0xff0000, toneMapped: false });
+  Object.assign(pane, CONSTANT_BLEND(THREE));
+  const over = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pane);
+  over.position.z = 1;
+  return scene.add(over);
+}
 
 /** The centre pixel, and how many pixels a scene lit at all. */
 function shot(scene) {
@@ -110,6 +121,14 @@ window.checks = async () => {
     ),
     new THREE.PointsMaterial({ size: 20, sizeAttenuation: false, toneMapped: false })
   );
+  const loop = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.5, -0.5, 0),
+      new THREE.Vector3(0.5, -0.5, 0),
+      new THREE.Vector3(0, 0.5, 0),
+    ]),
+    new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false })
+  );
   const out = {
     environment: environment(),
     addedLight: addedLight(),
@@ -118,6 +137,8 @@ window.checks = async () => {
       quad(new THREE.ShaderMaterial({ fragmentShader: `void main() { ${RED} }` }))
     ),
     point: shot(new THREE.Scene().add(point)),
+    lineLoop: { lit: shot(new THREE.Scene().add(loop)).lit },
+    constantPane: shot(constantPane()).centre,
   };
   installWaterFog();
   const { scene, camera, lamp } = smallFrame(THREE);

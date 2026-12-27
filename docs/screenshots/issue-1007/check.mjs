@@ -112,7 +112,10 @@ async function inPage(page, name, options = {}, query = '') {
     };
     // A readback's performance note is the harness's own, and a refused copy is in `errors`.
     const heard = [...new Set(said)].filter(
-      (line) => !/ReadPixels|CopyFramebuffer|sample count|CommandBuffer/i.test(line)
+      (line) =>
+        !/ReadPixels|CopyFramebuffer|sample count|CommandBuffer|RenderPipeline|inter-stage/i.test(
+          line
+        )
     );
     return { ...got, said: heard };
   } finally {

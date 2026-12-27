@@ -61,6 +61,17 @@ export function smallFrame(THREE) {
   return { scene, camera, lamp };
 }
 
+/** How water.ts `blendSwimByCoverage` blends a glass roof: by a constant share, here a half. */
+export const CONSTANT_BLEND = (THREE) => ({
+  transparent: true,
+  blending: THREE.CustomBlending,
+  blendSrc: THREE.ConstantAlphaFactor,
+  blendDst: THREE.OneMinusConstantAlphaFactor,
+  blendSrcAlpha: THREE.OneFactor,
+  blendDstAlpha: THREE.OneMinusConstantAlphaFactor,
+  blendAlpha: 0.5,
+});
+
 /** What the light patch adds, as hullLight.ts does: ambient, what a face mirrors, and one beam. */
 export const ADDED = {
   irradiance: [0.4, 0.3, 0.1],

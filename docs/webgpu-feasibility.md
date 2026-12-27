@@ -10,10 +10,11 @@ Nothing here changes the shipped renderer.
 
 **Read against** three **r187**, the client's own copy, at `1b50bed7a`. Every renderer fact
 below names a file under `packages/frontend/node_modules/three/src`; the root's
-`node_modules/three` is still r169, for the hull scripts. A fact marked *(run)* was run as
-well as read, in both renderers side by side: [issue-1007](screenshots/issue-1007/README.md)
-holds the script and what it said. The first reading was against r169. A migration on a later
-release runs the script again and re-reads the rest.
+`node_modules/three` is still r169, for the hull scripts. A fact marked *(run)* was run as well
+as read, beside `WebGLRenderer` where it has a counterpart:
+[issue-1007](screenshots/issue-1007/README.md) holds the scripts and what they said. The first
+reading was against r169. A migration on a later release runs the scripts again and re-reads the
+rest.
 
 ## The answer
 
@@ -21,9 +22,9 @@ Every patch has a TSL equivalent. Under r169 three things stood in the way benea
 Under r187 only the second does:
 
 1. **Tone mapping belongs to the material again.** `DirectRenderPipeline` ends every material
-   in one node of ours, so the curve, gate 3's glow, the encode and the water's fog are
-   written once. A small frame of Low's kinds of surface drew the same in both renderers, to
-   1 of 255, away from antialiased edges *(run)*.
+   that brings no `fragmentNode` in one node of ours, so the curve, gate 3's glow, the encode
+   and the water's fog are written once. A small frame of Low's kinds of surface drew the same
+   in both renderers, to 1 of 255, away from antialiased edges *(run)*.
 2. **A point is still one pixel.** Each sized point becomes a quad of two triangles.
 3. **The halo's depth copy works.** r187 gives the copy the canvas's own four samples *(run)*.
 
@@ -35,11 +36,16 @@ What has grown is the work, and it grows with every step of the look:
 | `ShaderMaterial`s | 8 | 22 | 3 |
 | Clouds of sized points | 4 | 18 | 1 |
 | Places that make a render target | 1 | 8 | 2 |
-| Test files that handle shader source | 5 of 73 | 36 of 177 | — |
+| Test files that handle GLSL text | 5 of 73 | 39 of 177 | — |
 
-And one cost was not read in October. At 270 draws, near Low's dearest frame, a straight port
-takes about twice the main thread's time; recorded in render bundles, about the same ("What it
-costs the CPU", below).
+Two things were not read in October:
+
+- **The CPU.** At 270 draws, near Low's dearest frame, a straight port takes about twice the main
+  thread's time. Recorded in render bundles it takes about the same, from a frame drawn in two
+  parts ("What it costs the CPU", below).
+- **A limit High already stands at.** WebGPU promises a fragment 16 values from its vertices.
+  Most of the Consortium's cladding hands over 16 today, and the Bulwark's 17 ("Traps in the
+  patches").
 
 So the migration is still no renderer-constructor swap, as row 8 says, but nothing blocks it. It
 is a rewrite of the client's shaders, and of its clouds as geometry.
@@ -50,8 +56,9 @@ is a rewrite of the client's shaders, and of its clouds as geometry.
 
 Each string-replaces lines of three's built-in GLSL and keys its program apart with
 `customProgramCacheKey`. Twenty chain onto an earlier hook and seventeen replace it; the ground
-past the map's edge wears five. **The ending** is the one node "Tone mapping" describes, below.
-All paths are under `packages/frontend/src/game/`.
+past the map's edge wears five. `rosterBatches.ts` also copies a hook onto a solo lamp's clone,
+which is no patch of its own. **The ending** is the one node "Tone mapping" describes, below. All
+paths are under `packages/frontend/src/game/`.
 
 | Site | What it draws | In TSL |
 | --- | --- | --- |
@@ -75,7 +82,7 @@ All paths are under `packages/frontend/src/game/`.
 | `tutorialLook.ts`, `installSurface` | Sorrowgate's laminate and stone | `colorNode`, `roughnessNode` and `normalNode` |
 | **Props and the arch** | | |
 | `environmentModels.ts`, `patchSway` | Kelp in the current | `positionNode` |
-| `veilShading.ts`, `installPropVeil` | The veil on a prop's surface light, and not on its glow | The ending |
+| `veilShading.ts`, `installPropVeil` | The veil on a prop's surface light, and not on its glow | The ending at Low; at High the material's `setupOutput`, before the fog |
 | `propBeam.ts`, `installPropBeam` | High: beams on what stands in them | A lighting node |
 | `landmarkLight.ts`, `chain`, which five patches share | The arch's lamp levels, pools and court bounce, its hung fittings and its falling debris | `emissiveNode`, a lighting node and `positionNode` |
 | **Life, at High** | | |
@@ -108,9 +115,9 @@ All paths are under `packages/frontend/src/game/`.
 The HUD is not in this list. PixiJS draws it from stock shapes, sprites and text, on a canvas
 of its own, so its renderer is an option on `Application.init` and moves without the world's.
 
-Thirty test files boot a headless stand-in for `WebGLRenderer`
-(`packages/frontend/test/support/`), eight of them among the table's 36. A port rewrites what
-those tests hold, not only the code they test.
+Thirty-seven test files boot a headless stand-in for `WebGLRenderer`
+(`packages/frontend/test/support/`), ten of them among the 39 above. A port rewrites what those
+tests hold, not only the code they test.
 
 ## What r187's WebGPU renderer does differently
 
@@ -137,8 +144,9 @@ would fade toward white, and every transparent layer would blend in linear light
 `DirectRenderPipeline` (`renderers/common/DirectRenderPipeline.js`) is the way round. It draws
 straight to the 4× canvas, so blending stays encoded, where the loudness ladder was measured
 ([map-visuals.md](map-visuals.md) §5). It takes one output node of ours and puts it at the end
-of every material. Nothing on this side reads `toneMapped`, but that node can, off the material
-it is built for. So Low's whole ending is one node *(run)*:
+of every material, save one that brings a `fragmentNode`, which is written out as it stands
+(`materials/nodes/NodeMaterial.js:525`) *(run)*. Nothing on this side reads `toneMapped`, but
+that node can, off the material it is built for. So Low's whole ending is one node *(run)*:
 
 1. where `toneMapped` is on, ACES on `output.rgb − emissive`, then `emissive` added, then the
    sum held at white along its hue, as `keepGlowOutsideToneMapping` does;
@@ -147,19 +155,21 @@ it is built for. So Low's whole ending is one node *(run)*:
    `installWaterFog` mixes it (#1016).
 
 `scene.fog` stays unset, since r187 mixes its own fog in linear light before the ending
-(`materials/nodes/NodeMaterial.js:1150`). Four patches add a branch each: the prop veil, the
-distance grade, the exterior's fade and the ink overlay.
+(`NodeMaterial.js:1150`). Four patches add a branch each: the prop veil, the distance grade, the
+exterior's fade and the ink overlay. A ported shader material that draws on the canvas, the
+backdrop or the snow say, fills `colorNode` to take the ending, or brings one of its own.
 
 High asks less. Its world pass already draws linear light into a target of its own, and its
 composite runs the curve (`highFrame.ts`), which is the shape r187 expects. The direct route
 leaves a draw into a target alone, so that pass's half of the fog is a `scene.fogNode`, which
-may write alpha as the chunk does. The tactical pass over it ends as Low does.
+may write alpha as the chunk does, and the props' veil drains in `setupOutput`
+(`NodeMaterial.js:1206`), before it. The tactical pass over it ends as Low does.
 
 Three things follow the direct route:
 
 - **The fallback loses the canvas's antialiasing**, as the pipeline's own notes say *(run)*. A
-  4-sample target and one full-screen copy put it back: the fallback then draws today's frame
-  to 1 of 255, edges and all *(run)*.
+  4-sample target puts it back, for one full-screen copy more: read back from that target, the
+  fallback draws today's frame to 1 of 255, edges and all *(run)*.
 - **`compileAsync` builds the wrong programs.** The pipeline has no compile of its own, and
   every material is built again on the first frame *(run)*. Setting the pipeline's context
   round the call fixes it *(run)*, through a private field, or `precompile` loses what #1495
@@ -176,10 +186,13 @@ a `Sprite` with a `count` (`materials/nodes/PointsNodeMaterial.js`), with `uv()`
 `gl_PointCoord`: a thousand points are one draw and 2,000 triangles *(run)*. r169's
 `InstancedPointsNodeMaterial` is gone.
 
-Each cloud keeps its one draw call and gains two triangles a point. A quad also runs the vertex
-program four times where a point ran it once, and High's clouds work out their light there: a
-mote reads the ground's heights and its beam's tile in it. A compute pass could work each out
-once, which would be the client's first use for one.
+Each cloud keeps its one draw call and gains two triangles a point. `beamMotes.ts` and
+`JellyLights` already draw an instance a beam and an instance a jelly: as sprites the instance is
+the point, so each works its beam or its bell out of `instanceIndex`.
+
+A quad also runs the vertex program four times where a point ran it once, and High's clouds work
+out their light there: a mote reads the ground's heights and its beam's tile in it. A compute
+pass could work each out once, which would be the client's first use for one.
 
 ### The halo's and the split's copies
 
@@ -199,7 +212,7 @@ halo's composite must *(run)*. What changes:
 
 The world target's depth texture stays at four samples, and a later pass reads its first
 *(run)*. Half-float targets, `frag_depth` for the composite and the beams' shadow tiles are core
-WebGPU. One trap is new: r187 clamps what a lit or basic node material writes at zero
+WebGPU. One trap: r187 clamps what a lit or basic node material writes at zero
 (`NodeMaterial.js:537`), alpha with it. The wall under a map's edge writes a hair under zero to
 say it is open water (`openWaterSurface`), so it has to write through `fragmentNode`, which
 keeps it *(run)*.
@@ -219,8 +232,9 @@ keeps it *(run)*.
   same, 0.7 % apart at most *(run)*.
 - **Reading back** is asynchronous only (`readRenderTargetPixelsAsync`). The halo's check and
   the captures read synchronously.
-- **Counting.** `Info` keeps `autoReset`, so gate 6's whole-frame count carries over. Its names
-  move: `render.drawCalls`, and `memory.programs` as a number.
+- **Counting.** `Info` keeps `autoReset`, so gate 6's whole-frame count carries over, but for a
+  replayed bundle, which it leaves out *(run)*. Its names move: `render.drawCalls`, and
+  `memory.programs` as a number.
 
 ### A derivative in a branch
 
@@ -233,6 +247,13 @@ High's occlusion pass takes `dFdx` after an early return (`highChain.ts`, `AO_FR
 
 ## Traps in the patches
 
+- **Sixteen values.** WebGPU promises a fragment 16 values from its vertices, with a two-sided
+  material's facing counted as one, and three asks the device for no more. One past that and the
+  pipeline is refused, so the material draws nothing *(run)*. Ported line for line, 81 of the
+  Consortium's 120 cladding materials at High would stand at the limit and the Bulwark's three
+  over it; no other navy passes 14 *(run)*. They fit once they share: a hull's place, the fog's
+  depth and its height all come of `positionView` and `positionWorld`. A device also gives more
+  when asked, by `requiredLimits` *(run)*.
 - **An offset before the instance matrix.** r187 applies `positionNode` after it
   (`NodeMaterial.js:800`). The sway, the manta's stroke and the jelly's squeeze are
   object-space before it, so that each instance's own yaw turns them. Their node starts from
@@ -250,9 +271,18 @@ High's occlusion pass takes `dFdx` after an early return (`highChain.ts`, `AO_FR
   (`nodes/display/BumpMapNode.js`), so it cannot take the height Sorrowgate's surface works
   out. The patch's own derivative step ports line for line into a `normalNode`.
 - **The backdrop.** `scene.backgroundNode` draws a 32 × 32 sphere, 1,984 triangles
-  (`renderers/common/Background.js:131`). The backdrop stays two, as a node material whose
-  `vertexNode` writes clip space, and so do the halo's, the split's and High's full-screen
+  (`renderers/common/Background.js:131`), and by the direct route so does the plain colour
+  `scene.background` holds today *(run)*, which goes. The backdrop stays two, as a node material
+  whose `vertexNode` writes clip space, and so do the halo's, the split's and High's full-screen
   draws.
+- **The map's rim** is a `LineLoop`, which the renderer refuses on both backends *(run)*. It
+  becomes a closed `Line`.
+- **A glass roof at High** blends by a constant alpha (`water.ts`, `blendSwimByCoverage`). WebGPU
+  has no such factor. three reads the constant's colour in its place, black unless set, and the
+  roof's own colour is lost; `blendColor` at the same share brings it back *(run)*.
+- **A place out of depth.** Four of High's shaders rebuild one from `depth * 2.0 - 1.0`. WebGPU's
+  depth starts at 0 and its rows at the top, and the fallback's do not. three's `getViewPosition`
+  (`nodes/utils/PostProcessingUtils.js:33`) minds both.
 - **A chain becomes calls.** `ink(veil(detail(base)))` says what a chain of hooks and their
   keys says today.
 
@@ -273,28 +303,37 @@ These are milliseconds of the main thread inside one `render()`, the middle of t
 
 - **Ported straight across, a draw costs the CPU more**: about twice as much for models drawn
   as ours are.
-- **A render bundle takes that back.** `BundleGroup` records its draws once and replays them.
-  Models still move inside one, since three refreshes their buffers and records nothing again
-  *(run)*. What comes, goes or hides has to ask for a new recording, and nothing in a bundle is
-  culled. WebGL has no equivalent.
-- **This is not the frame.** It leaves out the browser's GPU process and the driver, where
-  WebGPU should spend less, and a container has no GPU to say how much. The script runs on the
-  named GPU too, but only a ported view can be read against gate 6.
+- **Render bundles take that back, from a frame drawn in two parts.** `BundleGroup` records its
+  draws once and replays them. Models still move inside one, since three refreshes their buffers
+  and records nothing again *(run)*. But a pass replays its bundles after everything else in it
+  (`renderers/webgpu/WebGPUBackend.js:1422`): a bundled hull covers a mark blended in front of it,
+  and a copy taken in that pass misses it *(run)*. So the bundles need a `render()` of their own,
+  before the rest *(run)*, with every other opaque draw in it, or a rock drawn later over a
+  marked lamp brings back #2321. That split was not timed.
+- **They have limits of their own.** What comes, goes or hides has to ask for a new recording, and
+  nothing in a bundle is culled. The WebGL 2 fallback records none
+  (`renderers/common/BundleGroup.js:14`), so its players keep the last column. `WebGLRenderer` has
+  no equivalent.
+- **This is not the frame.** It leaves out the browser's GPU process and the driver, and a
+  container has no GPU to say what either renderer costs them. The script runs on the named GPU
+  too, but only a ported view can be read against gate 6.
 
 ## What the gates say
 
 - **Gate 3** holds, by the ending above.
-- **Gate 6, Low.** The quads add 14,000 triangles for the snow and at most 800 for the embers,
-  1,920 for the silt, 1,088 for gunfire, 960 for wakes and 768 for hits. The dearest frame
-  counted is already 420 k against 400 k ([graphics-standards.md](graphics-standards.md)). The
-  halo's targets grow by 12 bytes a pixel: 21.4 MiB becomes about 36 at 1440 × 900, past the
+- **Gate 6, Low.** The quads add 14,000 triangles for the snow, 6,912 for a skirmish's five
+  Tetherjelly fields and six Lampfry shoals, and at most 5,856 for the embers, silt, gunfire,
+  wakes, hits, sparks and bubbles together; steam is 28 a chimney and haze 96 a field. The dearest
+  frame counted is already 420 k against 400 k ([graphics-standards.md](graphics-standards.md)).
+  The halo's targets grow by 12 bytes a pixel: 21.4 MiB becomes about 36 at 1440 × 900, past the
   line that caps it.
-- **Gate 6, High.** The snow in one beam is 36,000 motes, so 72,000 triangles a beam and
-  432,000 at six. The crater read 897,551 triangles of its 950,000 with three beams
+- **Gate 6, High.** The snow in one beam is 36,000 motes, so 72,000 triangles a beam and 432,000
+  at six. High caps triangles in the crater alone, at 950,000. That read 897,551 with three beams
   ([issue-2175](screenshots/issue-2175/README.md#the-searchlight-looks-promotion-run)), and
-  counted no point. Those beams' motes and the crater's 41,375 jelly lights would add 298,750.
-- **Gate 8** is untouched. There is still one camera, and every full-screen draw writes clip
-  space.
+  counted no point: those beams' motes and its 41,375 jelly lights would add 298,750. Elsewhere
+  the 8 ms alone binds.
+- **Gate 8** is untouched. The player's view keeps its one camera, a searchlight's lamp keeps the
+  one the gate licenses, and every full-screen draw writes clip space.
 - **Every accepted look** is matched and read again, since each was accepted on frames
   WebGL drew.
 
@@ -302,15 +341,17 @@ These are milliseconds of the main thread inside one `render()`, the middle of t
 
 This note is the input, not the call.
 
-**For it.** Render bundles could take the CPU's cost out of what stands still, and compute has a
-first use in the clouds. three offers neither on `WebGLRenderer`. And one port serves every
-player, through the fallback, at a target and a copy more.
+**For it.** Render bundles could take most of the CPU's cost out of what stands still, and compute
+has a first use in the clouds. `WebGLRenderer` offers neither. And one port serves every player,
+through the fallback, at a target and a copy more, though a player without WebGPU gets no bundle
+and pays the last column above.
 
-**Against it.** 33 shipped patches, 19 shader materials and 17 clouds are rewritten, with the
-tests that hold them, and the patches went from 8 to 37 in twelve weeks. Until its draws are in
-bundles, the port costs the CPU more where Low is tightest. And no gate is out of reach on
-WebGL: High reads 2.75 to 3.85 ms of its 8, and Low's dearest frame fits the display's 16.7 ms
-with a third to spare.
+**Against it.** 33 shipped patches, 19 shader materials and 17 clouds, ten of them already among
+those, are rewritten with the tests that hold them, and the patches went from 8 to 37 in twelve
+weeks. Ported straight across, the draws cost the CPU more where Low is tightest. And no frame
+time is out of reach on WebGL: High's dearest view of nine shipped maps reads 5.53 ms of its 8,
+and Low's dearest frame fits the display's 16.7 ms with a third to spare
+([graphics-standards.md](graphics-standards.md), gate 6).
 
 **What would tip it.** An accepted look that needs compute; a draw-call cost that instancing
 cannot bring down and a bundle could; or three naming an end for `WebGLRenderer`.

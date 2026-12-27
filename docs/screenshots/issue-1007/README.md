@@ -18,6 +18,7 @@ WebGL 2 fallback.
 | `scene.mjs` | What both pages draw, and how a draw is timed |
 | `webgl.mjs`, `webgpu.mjs` | The two pages |
 | `checks.json`, `timing.json` | What they said, with the browser and the GPU that drew them |
+| `varyings.mjs` | Counts what each own model's cladding hands its fragments at High; its header has the command |
 
 ```bash
 node docs/screenshots/issue-1007/check.mjs            # what the renderer does, a few seconds
@@ -35,12 +36,15 @@ first WebGPU canvas under the usual flags: the script passes the set that holds.
 | A blue material patched to red by `onBeforeCompile` | Red | Blue, and the hook never ran | Blue |
 | A `ShaderMaterial` that writes red | Red | Black, "is not compatible" | Black, the same |
 | One 20-pixel point | 400 pixels lit | One pixel's worth, over four | The same |
-| The small frame below, against `WebGLRenderer`'s | — | 100 of 16,384 pixels off by more than 1 of 255 | 338, and none through a 4-sample target |
+| A `LineLoop` | 381 pixels lit | None, "not supported" | The same |
+| A red pane over blue, half of it by a constant alpha | Purple | Blue alone, and purple once `blendColor` is the same half | Purple |
+| The small frame below, against `WebGLRenderer`'s | — | 100 of 16,384 pixels off by more than 1 of 255 | 338, and none read back from a 4-sample target |
 
 **The small frame** holds Low's five kinds of ending: fogged ground, a lit hull, a lamp, an
 unlit mark, and a glow blended on the canvas. Every pixel off by more than 1 lies on an edge
 (`ofThoseOffEdges` is 0), where the two APIs lay their samples differently. On the fallback the
-canvas is not antialiased by this route, so more of each edge is off.
+canvas is not antialiased by this route, so more of each edge is off. The 4-sample target was
+read back, not copied to the canvas.
 
 | On `WebGPURenderer` | What it read |
 | --- | --- |
@@ -53,8 +57,27 @@ canvas is not antialiased by this route, so more of each edge is off.
 | 1,000 sized points as one instanced sprite | One draw, 2,000 triangles |
 | The client's environment on a metal ball, against `WebGLRenderer`'s | 0.68 % apart at most, and the same 524,288 bytes |
 | Light added inside three's sums, as `hullLight.ts` adds it | 0.01 % apart on average, 4.39 % at most |
+| One grey, through `colorNode` and through `fragmentNode`, by the direct route | 137 and 64: the ending skips the second |
+| A plain `scene.background` colour, by the direct route | 1,984 triangles |
+| 16 values handed to a fragment; 17; 16 and the facing; 17 with the limit asked for | Drew; refused; refused; drew |
 | A model moved on each of ten frames inside a `BundleGroup` | Drawn in place on all ten, and recorded on the first alone |
+| A bundled model with a mark blended in front of it and a depth copy after it, in one pass | It covers the mark, and the copy misses it |
+| The same with the bundle in a `render()` of its own, first | The mark shows, and the copy holds the model |
+| `renderer.info` on a frame that replays that bundle | Only the draw outside it |
+| `timestamp-query`, by `resolveTimestampsAsync` | A time came back |
 | Pipelines the first frame still builds after `compileAsync` | One by default, the output pass; every material's by the direct route; none once the compile runs under that route's context |
+
+## What High's cladding hands its fragments
+
+`varyings.mjs`, over every committed hull and yard, built as the game builds it at High. A `mat3`
+is three values.
+
+| Navy | Materials, by the values they hand over | Most |
+| --- | --- | ---: |
+| Consortium | 8 at 7, 27 at 14, 1 at 15, **81 at 16**, 3 at 17 | 17, the Bulwark's |
+| Directorate | 45 at 7, 1 at 8, 42 at 12, 2 at 13 | 13 |
+| Knights | 40 at 7, 36 at 8, 26 at 13, 2 at 14 | 14 |
+| Commune | 13 at 7, 12 at 8, 15 at 12, 49 at 13, 22 at 14 | 14 |
 
 ## What a draw costs the main thread
 
@@ -70,13 +93,13 @@ the clock.
 | 270 instanced, half of them moving | 1.39 | 2.71 | 1.49 | 2.82 | 2.31 |
 | 270 plain meshes, all still | 1.22 | 1.70 | 0.34 | 2.00 | 1.77 |
 
-**Bundled** is the direct route's draws in one `BundleGroup`. `WebGLRenderer`'s runs spread the
-most, 1.26 to 1.64 at 270 instanced draws, and a set stopped part-way that day read 1.07 to 1.16
-there. So "about twice" is two to two and a half.
+**Bundled** is the direct route's draws in one `BundleGroup`, with nothing else in the frame.
+`WebGLRenderer`'s runs spread the most, 1.26 to 1.64 at 270 instanced draws. Run against run, the
+direct route costs 1.6 to 2.2 times as much there.
 
 **What this cannot say.** SwiftShader drew both, so nothing here is GPU time, and what the
-browser's GPU process and a real driver spend is left out. A frame on the named GPU is gate 6's
-to read, and only a ported view would give one.
+browser's GPU process and a real driver spend is left out, for either renderer. A frame on the
+named GPU is gate 6's to read, and only a ported view would give one.
 
 Related: [webgpu-feasibility.md](../../webgpu-feasibility.md) ·
 [graphics-standards.md](../../graphics-standards.md) gates 3 and 6 ·

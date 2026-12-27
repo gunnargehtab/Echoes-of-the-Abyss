@@ -5,16 +5,20 @@ import {
   cameraViewMatrix,
   emissive,
   float,
+  frontFacing,
   instancedBufferAttribute,
   max,
   mix,
   output,
+  positionGeometry,
   positionView,
   positionWorld,
+  select,
   smoothstep,
   texture,
   toneMapping,
   uv,
+  varying,
   vec3,
   vec4,
   workingToColorSpace,
@@ -25,6 +29,7 @@ import { DEPTH_VISUAL_M_PER_M } from '../../../packages/frontend/src/game/perspe
 import { WATER_RAMP_DEPTHS_M, waterColorAt } from '../../../packages/frontend/src/game/water.ts';
 import {
   ADDED,
+  CONSTANT_BLEND,
   FOG_DENSITY,
   SIZE,
   litBall,
@@ -399,6 +404,101 @@ async function bundleMoves() {
   return { frames: frame, drawnInPlace, recordedOn, errors: errors.splice(0) };
 }
 
+/**
+ * A recorded model in a frame with something else in it: a mark blended in
+ * front of it, and the depth copy the halo takes from the last draw. Drawn in
+ * the pass with the rest, and then in a `render()` of its own before them.
+ * `counted` is what `renderer.info` reads on the second frame, when the bundle
+ * is replayed.
+ */
+async function bundleAmong({ bundled, apart }) {
+  const renderer = await made(32);
+  const paint = (color, more) =>
+    new THREE.MeshBasicMaterial({ color, toneMapped: false, fog: false, ...more });
+  const model = leftHalf(paint(0x2040ff)).children[0];
+  const holder = bundled ? new THREE.BundleGroup() : new THREE.Group();
+  holder.add(model);
+  const mark = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    paint(0xff0000, { transparent: true, opacity: 0.5, depthWrite: false })
+  );
+  mark.position.z = 1;
+  const depth = new THREE.DepthTexture(32, 32, THREE.UnsignedInt248Type);
+  depth.format = THREE.DepthStencilFormat;
+  mark.onAfterRender = () => renderer.copyFramebufferToTexture(depth);
+  const first = new THREE.Scene().add(holder);
+  const rest = apart ? new THREE.Scene().add(mark) : first.add(mark);
+  const pipeline = lowPipeline(renderer);
+  const camera = flat();
+  renderer.info.autoReset = false;
+  let counted = 0;
+  for (let frame = 0; frame < 2; frame++) {
+    renderer.info.reset();
+    renderer.autoClear = true;
+    pipeline.render(first, camera);
+    if (apart) {
+      renderer.autoClear = false;
+      pipeline.render(rest, camera);
+    }
+    counted = renderer.info.render.drawCalls;
+  }
+  const px = await readCanvas(renderer);
+  const read = await writeOut(renderer, vec4(texture(depth, uv()).r, 0, 0, 1));
+  return {
+    markShowsOverIt: px[(16 * 32 + 8) * 4] > 100,
+    depthCopied: read.left[0],
+    counted,
+    errors: errors.splice(0),
+  };
+}
+
+/**
+ * How many values a vertex program may hand a fragment one: WebGPU promises 16,
+ * and three asks the device for no more unless told to.
+ */
+async function handedOver(count, { requiredLimits, facing = false } = {}) {
+  const renderer = await made(32, { requiredLimits });
+  let sum = vec4(0);
+  for (let i = 0; i < count; i++) sum = sum.add(varying(vec4(positionGeometry, i).mul(0.01)));
+  await writeOut(renderer, facing ? select(frontFacing, sum, sum.mul(0.5)) : sum);
+  await new Promise((done) => setTimeout(done, 50));
+  return { drew: errors.splice(0).length === 0 };
+}
+
+/** A pane over blue, half of it by a constant, as `blendSwimByCoverage` blends a glass roof. */
+function constantPane(more = {}) {
+  const scene = quad(new THREE.MeshBasicMaterial({ color: 0x0000ff, toneMapped: false }));
+  const pane = new THREE.MeshBasicMaterial({ color: 0xff0000, toneMapped: false });
+  Object.assign(pane, CONSTANT_BLEND(THREE), more);
+  const over = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pane);
+  over.position.z = 1;
+  return scene.add(over);
+}
+
+/** What a scene draws by the direct route: calls, triangles, and its centre. */
+async function drawn(scene) {
+  const renderer = await made(32);
+  renderer.info.autoReset = false;
+  lowPipeline(renderer).render(scene, flat());
+  const px = await readCanvas(renderer);
+  const { drawCalls, triangles } = renderer.info.render;
+  return {
+    drawCalls,
+    triangles,
+    centre: [...px.slice((16 * 32 + 16) * 4, (16 * 32 + 16) * 4 + 3)],
+  };
+}
+
+/** One grey through `colorNode`, which takes the pipeline's ending, and through `fragmentNode`. */
+async function endingOn() {
+  const grey = (material) => drawn(quad(material)).then(({ centre }) => centre[0]);
+  const byColour = new THREE.MeshBasicNodeMaterial({ toneMapped: false, fog: false });
+  byColour.colorNode = vec3(0.25);
+  const byFragment = new THREE.NodeMaterial();
+  byFragment.fragmentNode = vec4(0.25, 0.25, 0.25, 1);
+  return { colorNode: await grey(byColour), fragmentNode: await grey(byFragment) };
+}
+
 async function timestamps() {
   const renderer = await made(32, { trackTimestamp: true });
   renderer.render(quad(new THREE.MeshBasicMaterial()), flat());
@@ -434,6 +534,21 @@ window.checks = async () => {
   lowPipeline(renderer).render(scene, camera);
   out.frame = [...(await readCanvas(renderer))];
   out.errors = errors.splice(0);
+  const loop = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-0.5, -0.5, 0),
+      new THREE.Vector3(0.5, -0.5, 0),
+      new THREE.Vector3(0, 0.5, 0),
+    ]),
+    new THREE.LineBasicMaterial({ color: 0xffffff })
+  );
+  out.lineLoop = { lit: (await shot(new THREE.Scene().add(loop))).lit };
+  out.constantPane = (await drawn(constantPane())).centre;
+  const share = new THREE.Color().setRGB(0.5, 0.5, 0.5);
+  out.constantPaneWithColour = (await drawn(constantPane({ blendColor: share }))).centre;
+  const backed = quad(new THREE.MeshBasicMaterial({ toneMapped: false, fog: false }));
+  backed.background = new THREE.Color(0x02101a);
+  out.backgroundColour = { triangles: (await drawn(backed)).triangles };
   out.frameThroughTarget = await frameThroughTarget();
   if (out.backend === 'webgl2') return out;
   return {
@@ -450,6 +565,20 @@ window.checks = async () => {
       directCompiledUnderItsContext: await builtByTheFirstFrame('own'),
     },
     bundleMoves: await bundleMoves(),
+    bundleAmongOthers: {
+      unbundled: await bundleAmong({ bundled: false, apart: false }),
+      inThePass: await bundleAmong({ bundled: true, apart: false }),
+      inARenderOfItsOwn: await bundleAmong({ bundled: true, apart: true }),
+    },
+    valuesHandedOver: {
+      sixteen: await handedOver(16),
+      seventeen: await handedOver(17),
+      sixteenAndTheFacing: await handedOver(16, { facing: true }),
+      seventeenAskedFor: await handedOver(17, {
+        requiredLimits: { maxInterStageShaderVariables: 17 },
+      }),
+    },
+    endingSkipsFragmentNode: await endingOn(),
     timestamps: await timestamps(),
   };
 };
