@@ -1286,8 +1286,8 @@ their steady level. The court's key-art cyan stays key art: rule 5 still keeps e
 off the ground.
 
 **At High the four lamps are lights of the world**
-([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), in development
-until the owner accepts its frames). The licence is Low's. High releases rules 1 to 3
+([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), accepted by the
+owner on 27 December 2026). The licence is Low's. High releases rules 1 to 3
 (above, "These rules are the Low graphics quality's"), so there each lamp pools on the
 court's floor, glows in the water and lights a hull beside it, as every civic lamp does,
 from where its glass hangs. The two on a pier share the power two lamps of one place have.
