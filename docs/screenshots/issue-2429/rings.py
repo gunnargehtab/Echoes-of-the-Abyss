@@ -1,5 +1,6 @@
 """How the flight's rings read in the dust: each ring's light against the ground on both sides of
-it, at the opening with the HUD, with the dust at three seconds and with it down.
+it, at the opening with the HUD, with the dust at three seconds and with it down, and the same at
+8 s in each colour-vision palette.
 
   python3 docs/screenshots/issue-2429/rings.py docs/screenshots/issue-2429/rings/*.png
 

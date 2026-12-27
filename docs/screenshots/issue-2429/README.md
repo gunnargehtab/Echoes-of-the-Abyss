@@ -64,6 +64,8 @@ beside it by a contrast of 1.25 to 1.36 in the dust, and of 1.19 to 1.39 once it
 | 10 s | 1.28 | 1.31 | 1.34 | 1.32 |
 | The dust down | 1.19 | 1.22 | 1.22 | 1.39 |
 
+In the three colour-vision palettes the rings read 1.30 to 1.43 at 8 s, and 1.17 to 1.37 with the dust down.
+
 ## What it costs
 
 One draw, into the pass at a quarter of the frame's pixels, for 20.5 s. [layers.mjs](layers.mjs) counts how many times over
