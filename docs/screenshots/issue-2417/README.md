@@ -45,8 +45,8 @@ Corvettes sailed the maze for 240 s, and each track was read against both ground
 | At 600 m | 0.54 % | 0.80 % | 0.03 % | 0.02 % |
 
 **At 600 m, the depth a hull works at, it happens more often**, half as much again, where the outer wall's top bows out
-over the corridor. The issue asked for no more than today at any depth, so whether that is taken is the owner's call. The
-other way is to stop a wall's top from bowing over open water, which draws those faces straighter.
+over the corridor. The issue asked for no more than today at any depth. The owner took it as built on 27 December 2026,
+over the other way: to stop a wall's top from bowing over open water, which draws those faces straighter.
 
 ## How dark the views are
 

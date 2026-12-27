@@ -162,8 +162,8 @@ is what makes them SPEC.
 - **A hull keeps its depth where the drawing lets it.** The view lifts a hull that the drawn
   ground would cover. The faces are steeper than the plain slope, so that happens less near the
   floor and in deep water. At 600 m it happens more, where the outer wall's top bows out over
-  the corridor ([issue-2417](screenshots/issue-2417/README.md) has the counts). Whether that is
-  accepted is the owner's call, and open.
+  the corridor ([issue-2417](screenshots/issue-2417/README.md) has the counts). The owner took
+  that as built on 27 December 2026, over holding the walls' tops straighter.
 
 A map joins by name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own
 frames.
