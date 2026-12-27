@@ -3750,6 +3750,24 @@ export const MOVEMENT = {
    */
   CROWD_PACKED: 0.6,
   /**
+   * How many times `ROUTE_STALL_TICKS` a hull that follows the floor presses on before its
+   * move ends in a crowd, while part of it is off the ground its place is on.
+   */
+  CROWD_EDGE_STALLS: 5,
+  /** For how many ticks a hull jostled clear of its crowd is still in it. */
+  CROWD_JOSTLE_TICKS: 10,
+  /**
+   * How many cells of the map past its own a hull that a building holds looks for a way
+   * round, each way: 1,500 m on a 250 m grid (sim/detour.ts; the same section, #2399).
+   */
+  DETOUR_CELLS: 6,
+  /** How far from the hull a place on its route has to be for a way round to lead there, metres. */
+  DETOUR_FARTHER_M: 60,
+  /** A turn of such a way is passed inside this, metres: a third of what it is searched at. */
+  DETOUR_TURN_M: 10,
+  /** How far a held hull is jostled about one spot, metres. */
+  HELD_SPOT_M: 25,
+  /**
    * How far a carrier may have moved, jostled by its fleet, and still stand where it did for
    * a craft on its way round it, metres (docs/systems-combat.md §15, #2408).
    */

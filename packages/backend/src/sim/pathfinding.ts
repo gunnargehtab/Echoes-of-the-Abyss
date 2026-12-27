@@ -135,15 +135,17 @@ export interface PathPlan {
    * What a building, or a craft's carrier, does to the hull (`steerPoint`'s `heldByWork`):
    * the tick one last put it out, whether two did into the notch between them
    * (`separation.ts`), how many searches in a row found no way round from the one
-   * spot, and where the hull was when a second of that was last begun.
+   * spot it is held at, that spot and since when, and where it was when a second of that was
+   * last begun.
    */
   putOutTick: number;
   wedged: boolean;
-  /** Whether it is held so, and waits for its search (`Detour.askedAt`). */
+  /** Whether it is held so, and waits for its search (`Detour.grants`). */
   held: boolean;
   noWay: number;
-  noWayX: number;
-  noWayY: number;
+  spotX: number;
+  spotY: number;
+  spotTick: number;
   standsX: number;
   standsY: number;
   standsTick: number;

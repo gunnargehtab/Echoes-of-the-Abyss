@@ -25,6 +25,7 @@ import {
   DIRECTORATE_SHALLOW,
   FOLLOW_FLOOR,
   Faction,
+  MAX_STRUCTURE_RADIUS_M,
   MAX_UNIT_RADIUS_M,
   MOVEMENT,
   SEPARATION,
@@ -183,8 +184,9 @@ function steerPoint(
         wedged: false,
         held: false,
         noWay: 0,
-        noWayX: px,
-        noWayY: py,
+        spotX: px,
+        spotY: py,
+        spotTick: tick,
         standsX: px,
         standsY: py,
         standsTick: tick,
@@ -279,8 +281,7 @@ function steerPoint(
     handBack(world, eid, plan, depthM);
   }
   plan.held ||= heldByWork(plan, px, py, tick, speedMps);
-  // One search a tick: it takes about a millisecond, and a whole fleet can be held at once.
-  if (plan.held && world.detour.askedAt !== tick) goRoundWorks(world, eid, plan, px, py, depthM);
+  if (plan.held && world.detour.grants(eid, tick)) goRoundWorks(world, eid, plan, px, py, depthM);
   steerRound(plan, px, py);
 }
 
@@ -291,6 +292,7 @@ function steerPoint(
  * buildings, where there is nothing to slide on (#1361).
  *
  * One on a way round that others hold off it stands as well, and drops that way.
+ * `noWay` counts the searches that found none from the one spot.
  */
 function heldByWork(
   plan: PathPlan,
@@ -299,19 +301,29 @@ function heldByWork(
   tick: number,
   speedMps: number
 ): boolean {
-  if (plan.wedged) return true;
   const second = MOVEMENT.ROUTE_STALL_TICKS;
   const putOut = tick - plan.putOutTick <= second;
+  const { HELD_SPOT_M: spotM } = MOVEMENT;
+  if (!putOut || speedMps === 0 || Math.hypot(px - plan.spotX, py - plan.spotY) > spotM) {
+    plan.spotX = px;
+    plan.spotY = py;
+    plan.spotTick = tick;
+    plan.noWay = 0;
+  }
+  if (plan.wedged) return true;
   if (speedMps > 0 && (putOut || plan.detour.length > 0) && tick - plan.standsTick < second) {
     return false;
   }
   const slideM = (speedMps * second * Math.sin(SEPARATION.OPPOSITE_TIE_RAD)) / SIM.TICK_HZ;
   const stands = Math.hypot(px - plan.standsX, py - plan.standsY) < slideM / 2;
+  // Between three of them it can be thrown to and fro by metres, and stand nowhere: then it
+  // is known by the spot, which the slowest slide leaves in half this time.
+  const jostled = (tick - plan.spotTick) * slideM > 2 * spotM * second;
   const counted = tick - plan.standsTick === second;
   plan.standsX = px;
   plan.standsY = py;
   plan.standsTick = tick;
-  if (!stands || !counted) return false;
+  if (!counted || !(stands || jostled)) return false;
   if (!putOut) plan.detour.length = 0;
   return putOut;
 }
@@ -345,7 +357,10 @@ function goRoundWorks(
   // Still on its way to the depth of its leg: it stands for that, and not for the building.
   if (Math.abs(depthM - legM) > DEPTH.ARRIVAL_EPSILON_M) return;
 
-  const others = worksAbout(world, eid, DETOUR_REACH_M, works);
+  // Every work that reaches into the square the search looks at.
+  const squareM = (MOVEMENT.DETOUR_CELLS + 1) * terrain.cellM * Math.SQRT2;
+  const aboutM = squareM + MAX_STRUCTURE_RADIUS_M + MAX_UNIT_RADIUS_M;
+  const others = worksAbout(world, eid, aboutM, works);
   if (hasComponent(world, Craft, eid)) {
     const carrier = Craft.carrier[eid]!;
     if (hasComponent(world, Position, carrier)) {
@@ -361,18 +376,11 @@ function goRoundWorks(
     ahead.push(waypoints[2 * i]!, waypoints[2 * i + 1]!);
   }
   if (i === waypoints.length >> 1) ahead.push(plan.targetX, plan.targetY);
-  world.detour.askedAt = world.tick;
   if (others && world.detour.find(terrain, works, px, py, depthM, ahead, plan.detour)) {
     plan.noWay = 0;
     return;
   }
   const settled = !hasComponent(world, DepthOrder, eid) || DepthOrder.active[eid] === 0;
-  // Jostled about the spot it is still held there, so the count is of the spot.
-  if (Math.hypot(px - plan.noWayX, py - plan.noWayY) > SAME_SPOT_M) {
-    plan.noWay = 0;
-    plan.noWayX = px;
-    plan.noWayY = py;
-  }
   if (others && settled) plan.noWay++;
   if (wedged || plan.noWay >= MOVEMENT.NO_WAY_TRIES) endIfWedged(world, eid);
   else if (plan.index < waypoints.length >> 1 && (plan.exhausted || depths.length > 0)) {
@@ -386,7 +394,7 @@ function goRoundWorks(
 function steerRound(plan: PathPlan, px: number, py: number): void {
   const { detour } = plan;
   while (detour.length > 0) {
-    if (Math.hypot(px - detour[0]!, py - detour[1]!) > DETOUR_TURN_M) {
+    if (Math.hypot(px - detour[0]!, py - detour[1]!) > MOVEMENT.DETOUR_TURN_M) {
       aim.x = detour[0]!;
       aim.y = detour[1]!;
       return;
@@ -591,13 +599,6 @@ function ratedToM(eid: number): number {
   const rating = Pressure.rating[eid]! + Pressure.bonus[eid]!;
   return rating >= 3 ? DEPTH.MAX_M : DEPTH_BANDS[(Math.max(1, rating) - 1) as DepthBand].max - 1;
 }
-
-/** How far about a hull works are asked for to go round: the water `Detour` searches, and a work past it. */
-const DETOUR_REACH_M = 2200;
-/** How far a held hull is jostled about one spot, metres. */
-const SAME_SPOT_M = 25;
-/** A turn of a way round a building is passed inside this, metres: a third of what the way is searched at. */
-const DETOUR_TURN_M = 10;
 
 /** What a gap beside a carrier is wider than the craft's own path through it, metres. */
 const GAP_M = 1;
@@ -872,10 +873,10 @@ function speedMultiplier(world: SimWorld, eid: number): number {
  *
  * One click sends a whole group to one point, and only one hull lies on it. The rest pressed
  * in on it for good, at cruise SIG, with every leg queued behind the first held. So a move
- * ends short where a hull bound for the same place is in the way: one that has ended its own
- * there, or any, once a second of pressing has brought this one no nearer. But no farther
- * off than the group lies packed about the point: outside that a hull goes on round the
- * others, and they do not trail out in a line behind the first to stop.
+ * ends short where a hull bound for the same place is in the way: one nearer it that has
+ * ended its own move, or any, once a second of pressing has brought this one no nearer. But
+ * no farther off than the group lies packed about the point: outside that a hull goes on
+ * round the others, and they do not trail out in a line behind the first to stop.
  *
  * Asked of a plain order alone. A craft, a hauler at work, a hull boarding and one on an
  * ordered target are sent afresh each tick by what they are doing.
@@ -887,7 +888,7 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
   const [x, y] = [Position.x[eid]!, Position.y[eid]!];
   const [toX, toY] = [MoveOrder.x[eid]!, MoveOrder.y[eid]!];
   // Out of the crowd for a moment, or with a climb to finish first, it is not pressing yet.
-  const pressed = tick - plan.crowdTick <= CROWD_JOSTLE_TICKS;
+  const pressed = tick - plan.crowdTick <= MOVEMENT.CROWD_JOSTLE_TICKS;
   const free = pressed && terrain.segmentAdmits(x, y, toX, toY, Position.depth[eid]!);
   if (!free || distanceM < plan.nearestOrderM - 1) {
     plan.nearestOrderM = distanceM;
@@ -907,8 +908,8 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     [-ra, ra].every((d) => {
       return terrain.floorAt(x + d, y) === floorM && terrain.floorAt(x, y + d) === floorM;
     });
-  const pressedS = (tick - plan.nearestOrderTick) / MOVEMENT.ROUTE_STALL_TICKS;
-  const pressing = pressedS >= (level ? 1 : 5);
+  const stalls = level ? 1 : MOVEMENT.CROWD_EDGE_STALLS;
+  const pressing = tick - plan.nearestOrderTick >= stalls * MOVEMENT.ROUTE_STALL_TICKS;
   const near = world.unitGrid.queryRadius(
     toX,
     toY,
@@ -925,13 +926,14 @@ function crowdedOut(world: SimWorld, eid: number, distanceM: number): boolean {
     if (!sharePlace(eid, b, ra + rb)) continue;
     area += rb * rb;
     const gapM = Math.hypot(x - Position.x[b]!, y - Position.y[b]!);
-    if (!MoveOrder.active[b] && gapM < ra + rb + MOVEMENT.ARRIVAL_EPSILON_M) there = true;
+    // One that lies farther off its place than this hull is not in its way.
+    const nearer = Math.hypot(toX - Position.x[b]!, toY - Position.y[b]!) < distanceM;
+    if (!nearer || MoveOrder.active[b]) continue;
+    if (gapM < ra + rb + MOVEMENT.ARRIVAL_EPSILON_M) there = true;
   }
   return ((there && level) || pressing) && distanceM <= Math.sqrt(area / MOVEMENT.CROWD_PACKED);
 }
 
-/** For how many ticks a hull jostled clear of its crowd is still in it. */
-const CROWD_JOSTLE_TICKS = 10;
 /** An attack-move that ended short of its point is over: combat sends a hull back to one left open. */
 function endAttackMove(world: SimWorld, eid: number): void {
   if (!hasComponent(world, Posture, eid) || !Posture.engage[eid]) return;

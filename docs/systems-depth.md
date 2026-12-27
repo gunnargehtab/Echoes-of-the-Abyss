@@ -68,7 +68,7 @@ It does not stop for long. **Terrain may raise a hull. It may never lower one.**
 
 The asymmetry is the one stated just above, applied to terrain. Ascent is slow and silent, so terrain lifting a hull spends the player's time and nothing else. Descent is fast and deafening, and below a hull's Pressure Rating it is fatal — so terrain that could push a hull *down* would be spending a commitment the player never made, and could feed a hull into crush attrition it never ordered. Nothing in this game should be able to do that on your behalf.
 
-The consequence is that a passage roofed below the depth a hull holds is enterable only by a deliberate dive. Such a tunnel is not a shortcut you fall into; it is a route you have to read the map to find, and pay the loud descent to use. That is the right price for a path nobody can watch you take. Every shipped map keeps this. A roof over the depth a hull holds asks nothing of it: the Ventfront's tunnels and the Kelp Labyrinth's arches are roofed at 520 m, and a hull at the 600 m it works at passes under either on a plain order. The development-only crater lifts it, by the owner's choice on #1754: there a route may dive a hull under a roof on its own, as loud as an ordered dive and never below the hull's rating ([free-water-slice.md](free-water-slice.md) §9). Terrain itself still never lowers a hull, there or anywhere.
+The consequence is that a passage roofed below the depth a hull holds is enterable only by a deliberate dive. Such a tunnel is not a shortcut you fall into; it is a route you have to read the map to find, and pay the loud descent to use. That is the right price for a path nobody can watch you take. Every shipped map keeps this for a hull that holds a depth. One following the floor was sent along the ground, and where the only way to its order lies under a roof it dives there on its own, as loud as an ordered dive and never below its rating (below, "A follower climbs and dives where its way does"). A roof over the depth a hull holds asks nothing of it: the Ventfront's tunnels and the Kelp Labyrinth's arches are roofed at 520 m, and a hull at the 600 m it works at passes under either on a plain order. The development-only crater lifts it, by the owner's choice on #1754: there a route may dive a hull under a roof on its own, as loud as an ordered dive and never below the hull's rating ([free-water-slice.md](free-water-slice.md) §9). Terrain itself still never lowers a hull, there or anywhere.
 
 A roof holds a climb the way the seabed holds a dive. A hull rising under one stops at the ceiling, its depth order kept, and rises the rest of the way once it is out from under the roof: a tunnel is left by one of its ends, never through its roof. A hull already inside rock, because a span closed over it, is not pushed down into the water below, since terrain never lowers a hull; it is let out sideways, as any hull inside ground is (#1334). Rock that closes over a hull keeps its floor below the Lid, at 200 m, so the lift it starts ends in clean water rather than in the sour boundary (#1271).
 
@@ -166,7 +166,8 @@ floor is routed through the depths as well: over the sill of the basin it is in,
 roof, up its own terrace. Each leg of such a route has a depth, which the hull holds until
 that leg is behind it, 30 m over the ground where the roof leaves room for that. The order
 keeps the route to its end. It is searched again only where the ground changes, or once the
-hull has got no nearer the next turn for a second, in the plan or in depth.
+hull has got no nearer the next turn for a second, in the plan or in depth, or has been
+round a building that held it.
 
 **It climbs as late and as little as it can.** Shallow water costs such a route twice as
 much for every 250 m (TUNABLE), so it goes round a wall it can go round, and takes the climb
@@ -200,9 +201,10 @@ leans to. **Where that side is shut, it takes the other**
 edge, the next building and a craft's own carrier can each shut one. A hull that has stood
 for a second beside a building, or at once in the notch between two, is sent round by
 whatever way is open within about 1,500 m, to the farthest place on its route it can get to.
-A hull that slides round by itself keeps its course. Where no way is found in some five
-seconds, with no climb or dive left to finish, the move ends there. An order into a gap no
-hull fits ends at the gap at once
+A hull asks for its way once a second at most, and one hull is given one each sixtieth of a
+second, the one that has waited longest. A hull that slides round by itself keeps its
+course. Where no way is found in some five seconds, with no climb or dive left to finish,
+the move ends there. An order into a gap no hull fits ends at the gap at once
 ([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
 lies in a footprint ends at its edge
 ([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
@@ -210,8 +212,10 @@ lies in a footprint ends at its edge
 **A fleet arrives together**
 ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends
 a group to one point, and one hull has room there. So a move ends as well where a hull bound
-for the same place is in the way: one that has arrived, or any once a second of pressing
-brings this one no nearer. That counts only within the disk the group fills when it lies
+for the same place is in the way: one nearer it that has arrived, or any once a second of
+pressing brings this one no nearer. A hull that follows the floor and is not yet wholly on
+the ground its place is on presses on for five seconds before it stops, since at the edge of
+a terrace it would sink back. Both count only within the disk the group fills when it lies
 packed about the point; farther out a hull goes on round the others. A fleet that has
 arrived reads its idle SIG, and each hull goes on to its next leg.
 

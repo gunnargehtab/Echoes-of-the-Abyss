@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { defineQuery } from 'bitecs';
 import {
   Faction,
+  MOVEMENT,
   OrdnanceKind,
   SEPARATION,
   SIM,
@@ -21,6 +22,7 @@ import {
   unitRadiusM,
 } from '@echoes/shared';
 import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
+import { Detour } from '../src/sim/detour.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -675,6 +677,13 @@ describe('separation', () => {
   });
 
   describe('a hull that a building holds goes round by the open side', () => {
+    /** A Foundry with three neighbours as near it as a player may build them. */
+    const PACKED_YARD = [
+      [StructureKind.Foundry, 4651, 1523],
+      [StructureKind.SentinelTurret, 4755, 1206],
+      [StructureKind.SentinelTurret, 4943, 1499],
+      [StructureKind.Refinery, 4945, 1768],
+    ] as const;
     /** One hull at 600 m, sent past buildings of its own: how far short of its place its move ends. */
     function past(
       kind: UnitKind,
@@ -694,28 +703,77 @@ describe('separation', () => {
       let turns = 0;
       for (let t = 0; t < seconds && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
         match.update(STEP_MS);
-        turns += match.world.paths.get(eid)?.detour.length ?? 0;
+        // Asked with care, so that on a build without such ways a test fails by what the hull does.
+        turns += match.world.paths.get(eid)?.detour?.length ?? 0;
       }
       const shortM = Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
       return { ended: MoveOrder.active[eid] === 0, shortM, turns };
     }
 
-    it('from between a turret and a cliff (#2399)', () => {
-      const turret = [[StructureKind.SentinelTurret, 970, 689]] as const;
-      const trip = past(UnitKind.Corvette, [4655, 1173], [101, 1363], turret, 240);
-      assert.ok(trip.ended, `still under way after 240 s, ${trip.shortM.toFixed(0)} m short`);
+    it('from the edge of a base, and home (#2399)', () => {
+      // Eight buildings round the player's own Bastion and Refinery. The Cruiser slid round
+      // one until the next was in its way, and stood there with the other side open.
+      const base = [
+        [StructureKind.Slipway, 745, 828],
+        [StructureKind.SentinelTurret, 874, 1294],
+        [StructureKind.Slipway, 1441, 644],
+        [StructureKind.Foundry, 1297, 1634],
+        [StructureKind.Refinery, 553, 1170],
+        [StructureKind.BioReactor, 1134, 852],
+        [StructureKind.SentinelTurret, 1145, 630],
+        [StructureKind.Bastion, 754, 1621],
+      ] as const;
+      const trip = past(UnitKind.Cruiser, [4358.7, 3535.6], [381.2, 841.5], base, 300);
+      assert.ok(trip.ended, `still under way after 300 s, ${trip.shortM.toFixed(0)} m short`);
       assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+      assert.ok(trip.turns > 0, 'the premise: it was given a way round');
     });
 
     it('out of a yard with three neighbours, for its rally point (#2405)', () => {
-      const base = [
-        [StructureKind.Foundry, 4651, 1523],
-        [StructureKind.SentinelTurret, 4755, 1206],
-        [StructureKind.SentinelTurret, 4943, 1499],
-        [StructureKind.Refinery, 4945, 1768],
-      ] as const;
-      const trip = past(UnitKind.Cruiser, [4595, 1736], [7045, 1535], base, 240);
+      const trip = past(UnitKind.Cruiser, [4595, 1736], [7045, 1535], PACKED_YARD, 240);
       assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+    });
+
+    it('and a harvester wedged at its work keeps no other hull from its turn', () => {
+      // The player's own harvester is wedged between two of these buildings on its rounds, and
+      // is sent afresh every tick. It had every search there is, and the Corvette stood at
+      // 1,341, 1,759 for good.
+      const base = [
+        [StructureKind.Refinery, 1314, 766],
+        [StructureKind.BioReactor, 1376, 1634],
+        [StructureKind.Foundry, 789, 992],
+        [StructureKind.Slipway, 1141, 1823],
+        [StructureKind.BioReactor, 745, 1357],
+        [StructureKind.BioReactor, 1691, 891],
+        [StructureKind.Bastion, 971, 526],
+        [StructureKind.Refinery, 1753, 1541],
+      ] as const;
+      const trip = past(UnitKind.Corvette, [901.2, 7158.9], [1327.1, 409.3], base, 300);
+      assert.ok(trip.ended, `still under way after 300 s, ${trip.shortM.toFixed(0)} m short`);
+      assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+    });
+
+    it('and gives each hull its turn: the longest wait first, and one a second each', () => {
+      const detour = new Detour();
+      // Three hulls ask on every tick, whichever of them is asked for first.
+      const had = new Map<number, number[]>();
+      for (let tick = 1; tick <= 240; tick++) {
+        const asked = tick % 2 === 0 ? [7, 8, 9] : [9, 8, 7];
+        const granted = asked.filter((eid) => detour.grants(eid, tick));
+        assert.ok(granted.length <= 1, `${granted.length} searches on one tick`);
+        for (const eid of granted) had.set(eid, [...(had.get(eid) ?? []), tick]);
+      }
+      for (const eid of [7, 8, 9]) {
+        const at = had.get(eid) ?? [];
+        assert.ok(at.length >= 3, `hull ${eid} had ${at.length} turns in 240 ticks`);
+        for (let i = 1; i < at.length; i++) {
+          assert.ok(at[i]! - at[i - 1]! >= MOVEMENT.ROUTE_STALL_TICKS, `hull ${eid} at ${at}`);
+        }
+      }
+      // One that was in the line and is gone holds nobody up.
+      assert.equal(detour.grants(10, 301), true);
+      assert.equal(detour.grants(11, 301), false);
+      assert.equal(detour.grants(12, 303), true, 'the one before it no longer asks');
     });
 
     it('and where a building fills the only way, its move ends there', () => {
@@ -735,6 +793,18 @@ describe('separation', () => {
       advance(match, 60);
       const offM = Math.hypot(Position.x[eid]! - 2000, Position.y[eid]! - 4500);
       assert.ok(offM < 10, `the leg queued behind it ends ${offM.toFixed(0)} m off`);
+    });
+
+    it('and so does that of one boxed in, though it never lies still', () => {
+      // Between four buildings a Light Scout is thrown to and fro, 12 m in a second.
+      const box = [
+        [StructureKind.Foundry, 5854, 5343],
+        [StructureKind.Bastion, 5411, 5347],
+        [StructureKind.Bastion, 6051, 5736],
+        [StructureKind.Refinery, 5933, 5002],
+      ] as const;
+      const trip = past(UnitKind.LightScout, [5675.8, 5213.9], [3983.3, 5260.5], box, 60);
+      assert.ok(trip.ended, 'still under way after 60 s, with no way out');
     });
 
     it('and one that slides round by itself is left to it', () => {
@@ -787,6 +857,28 @@ describe('separation', () => {
         const offM = Math.hypot(Position.x[eid]! - 3000, Position.y[eid]! - 7000);
         assert.ok(offM < 600, `one is ${offM.toFixed(0)} m from where the second leg ends`);
       }
+    });
+
+    it('but a hull sent off a companion it lies against sets out', () => {
+      // Its new place is nearer the companion's than they can lie, and clear of the companion.
+      const { match, hulls } = fleet(UnitKind.Cruiser, 2);
+      advance(match, 90);
+      const off = (eid: number) => Math.hypot(Position.x[eid]! - 6500, Position.y[eid]! - 5400);
+      const [a, b] = hulls.sort((p, q) => off(p) - off(q)) as [number, number];
+      const [dx, dy] = [Position.x[a]! - Position.x[b]!, Position.y[a]! - Position.y[b]!];
+      const apartM = Math.hypot(dx, dy);
+      const touchM = 2 * unitRadiusM(UnitKind.Cruiser);
+      assert.ok(apartM < touchM + 5, 'the premise: they touch');
+      const x = Position.x[a]! + (dx / apartM) * 60;
+      const y = Position.y[a]! + (dy / apartM) * 60;
+      assert.ok(Math.hypot(x - 6500, y - 5400) < touchM, 'the premise: near the other’s place');
+      // Not quite parted yet, as two that have just arrived are not.
+      Position.x[b] = Position.x[b]! + (dx / apartM) * 2;
+      Position.y[b] = Position.y[b]! + (dy / apartM) * 2;
+      match.orderMove(0, a, x, y);
+      advance(match, 20);
+      const offM = Math.hypot(Position.x[a]! - x, Position.y[a]! - y);
+      assert.ok(offM < 10, `it was sent 60 m, and is ${offM.toFixed(0)} m off its place`);
     });
 
     it('but a hull goes on past companions that lie short of the place', () => {

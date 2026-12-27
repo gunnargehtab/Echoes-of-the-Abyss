@@ -13,14 +13,13 @@
  * Costs and ties are integers, as `Pathfinder`'s are, so a replay takes the same way.
  */
 
+import { MOVEMENT } from '@echoes/shared';
 import type { Terrain } from './terrain.ts';
 
 /** Fine cells to a side of one of the terrain's. */
 const FINE = 8;
-/** How many of the terrain's cells the search looks past the hull's own, each way. */
-const REACH = 6;
 /** Fine cells to a side of the water searched. */
-const SIDE = (2 * REACH + 1) * FINE;
+const SIDE = (2 * MOVEMENT.DETOUR_CELLS + 1) * FINE;
 
 /** Places a hull can set out by, 8 m apart and up to 128 m off, nearest first. */
 const SET_OUT: readonly (readonly [number, number])[] = Array.from({ length: 33 * 33 }, (_, i) => {
@@ -28,8 +27,6 @@ const SET_OUT: readonly (readonly [number, number])[] = Array.from({ length: 33 
 }).sort((a, b) => a[0] ** 2 + a[1] ** 2 - (b[0] ** 2 + b[1] ** 2) || a[1] - b[1] || a[0] - b[0]);
 /** How far inside the edge of a work that has it the way out of a notch may lead, metres. */
 const SET_OUT_SLACK_M = 1;
-/** How far from the hull a place on its route has to be for the way there to be worth it, metres. */
-const FARTHER_M = 60;
 /** The cell a place is in, and those beside it. */
 const BESIDE = [0, -1, 1].flatMap((y) => [0, -1, 1].map((x) => [x, y] as const));
 
@@ -40,8 +37,11 @@ const DIAGONAL = 14;
 export type Footprints = readonly number[];
 
 export class Detour {
-  /** The tick it was last asked on: `steerPoint` asks it once a tick at most. */
-  askedAt = -1;
+  /** The tick the last search was granted on. */
+  private grantedAt = -1;
+  /** When each hull last searched, and those that wait for their turn, longest first. */
+  private readonly searchedAt = new Map<number, number>();
+  private readonly waiting = new Map<number, number>();
   private readonly open = new Uint8Array(SIDE * SIDE);
   private readonly cost = new Int32Array(SIDE * SIDE);
   private readonly parent = new Int32Array(SIDE * SIDE);
@@ -52,6 +52,38 @@ export class Detour {
   private originX = 0;
   private originY = 0;
   private fineM = 0;
+
+  /**
+   * Whether hull `eid` may search on this tick. A search takes about a millisecond of a 60 Hz
+   * step, and a whole fleet can be held at once, so there is one a tick, and one a hull in
+   * `MOVEMENT.ROUTE_STALL_TICKS`. The hull that has waited longest goes first: with neither
+   * rule a hauler in a notch, sent afresh every tick, had every search on the map (#2399).
+   */
+  grants(eid: number, tick: number): boolean {
+    const { searchedAt, waiting } = this;
+    if (tick - (searchedAt.get(eid) ?? -Infinity) < MOVEMENT.ROUTE_STALL_TICKS) return false;
+    // Its place in the line is kept by the order it was first put in.
+    waiting.set(eid, tick);
+    if (this.grantedAt === tick) return false;
+    for (const [first, askedAt] of waiting) {
+      // One that did not ask on the last tick is held no more, or is gone.
+      if (askedAt < tick - 1) {
+        waiting.delete(first);
+        continue;
+      }
+      if (first !== eid) return false;
+      break;
+    }
+    waiting.delete(eid);
+    this.grantedAt = tick;
+    if (searchedAt.size > 256) {
+      for (const [e, at] of searchedAt) {
+        if (tick - at >= MOVEMENT.ROUTE_STALL_TICKS) searchedAt.delete(e);
+      }
+    }
+    searchedAt.set(eid, tick);
+    return true;
+  }
 
   /**
    * Turns of a way round `works` for a hull at (px, py), written to `out` x and y in turn:
@@ -70,8 +102,8 @@ export class Detour {
     out.length = 0;
     const { cellM } = terrain;
     this.fineM = cellM / FINE;
-    this.originX = (Math.floor(px / cellM) - REACH) * cellM;
-    this.originY = (Math.floor(py / cellM) - REACH) * cellM;
+    this.originX = (Math.floor(px / cellM) - MOVEMENT.DETOUR_CELLS) * cellM;
+    this.originY = (Math.floor(py / cellM) - MOVEMENT.DETOUR_CELLS) * cellM;
     this.chart(terrain, works, depthM);
     this.flood(this.startsAt(terrain, works, px, py, depthM));
 
@@ -91,7 +123,7 @@ export class Detour {
         const cell = this.at(x, y);
         if (cell === -1) break;
         if (this.cost[cell]! < 0 || hits(works, x, y, x, y)) continue;
-        if (Math.hypot(x - px, y - py) < FARTHER_M) continue;
+        if (Math.hypot(x - px, y - py) < MOVEMENT.DETOUR_FARTHER_M) continue;
         goal = cell;
         goalX = x;
         goalY = y;
