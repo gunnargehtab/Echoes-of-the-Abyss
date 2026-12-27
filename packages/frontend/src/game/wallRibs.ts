@@ -9,7 +9,9 @@
  * triangle, and only a face's own pixels pay for it.
  *
  * The bake says where a wall is (`wallShare`, in the albedo's alpha), since
- * the drawn slope alone cannot: a reef's square blocks are as steep.
+ * the drawn slope alone cannot: a reef's square blocks are as steep. The lit
+ * ground lays none of the silt's relief there either (litGround.ts): silt lies
+ * on no wall, and its ripples, laid on the plan, ran up one as ruled stripes.
  */
 
 /**
@@ -57,19 +59,6 @@ export const WALL_RIBS = {
  * (test/wallRibs.test.ts measures both).
  */
 export const WALL_RIBS_MEAN = { CRACK: 0.18, SEAM: 0.17 } as const;
-
-/**
- * How much more of the world's light a wall's face takes than the bare wall
- * did, about 1.24: what the cracks take of a face on average, its buttresses
- * give back, so a whole face keeps the light it had. Derived, so a crack cut
- * deeper lifts the stone beside it, and no wall goes paler or darker by it.
- * It is the Lid's glow and the pools', and never a beam's (litGround.ts).
- */
-export const WALL_RIBS_LIFT =
-  1 /
-  (1 -
-    WALL_RIBS.SHADE *
-      (WALL_RIBS.CRACK * WALL_RIBS_MEAN.CRACK + WALL_RIBS.SEAM * WALL_RIBS_MEAN.SEAM));
 
 /**
  * How much of a wall the ground is where its unit normal, as the light reads

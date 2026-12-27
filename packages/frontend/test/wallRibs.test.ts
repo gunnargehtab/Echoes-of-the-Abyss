@@ -25,13 +25,7 @@ import {
   seabedSeed,
   shadeSeabed,
 } from '../src/game/seabed.ts';
-import {
-  WALL_RIBS,
-  WALL_RIBS_LIFT,
-  WALL_RIBS_MEAN,
-  wallRibsGlsl,
-  wallShare,
-} from '../src/game/wallRibs.ts';
+import { WALL_RIBS, WALL_RIBS_MEAN, wallRibsGlsl, wallShare } from '../src/game/wallRibs.ts';
 
 const terrain: TerrainPayload = terrainFor(
   MAPS.find((map) => map.id === 'kelp-labyrinth')!
@@ -205,32 +199,34 @@ describe('ribs on a worn wall (#2424)', () => {
     ]);
   });
 
-  it('are dark where they are cut, and leave the whole face its light', () => {
+  it('take light where they are cut, and none from the stone between', () => {
     // docs/art-direction.md, "Ribs on a worn wall": a crack loses most of its
-    // light, the stone beside it takes about 1.24 times the bare wall's, and
-    // the face as a whole keeps what it had, near or too far off to show it.
+    // light and nothing lifts, and a whole face keeps about 0.80 of bare
+    // rock's, near or too far off to show its cracks.
+    const far = share(cutAt(0, 0, 0, 0, 0).cut);
     const mean = { crack: 0, seam: 0, kept: 0 };
-    let [least, most, n] = [Infinity, 0, 0];
+    let [least, whole, n] = [Infinity, 0, 0];
     for (let x = 0; x < 8000; x += 97.3) {
       for (let z = 0; z < 8000; z += 103.7) {
         const y = -100 - ((x * 7 + z * 3) % 300);
-        const near = cutAt(x, y, z);
-        assert.ok(near.cut >= 0, `the stone at ${x}, ${z} is lifted by ${-near.cut}`);
-        const kept = WALL_RIBS_LIFT * share(near.cut);
-        [least, most] = [Math.min(least, kept), Math.max(most, kept)];
-        mean.crack += near.crack;
-        mean.seam += near.seam;
+        const { crack, seam, cut } = cutAt(x, y, z);
+        assert.ok(cut >= 0, `the stone at ${x}, ${z} is lifted by ${-cut}`);
+        assert.equal(share(cutAt(x, y, z, 0, 0).cut), far, 'a face too far off is one tone');
+        const kept = share(cut);
+        least = Math.min(least, kept);
+        if (kept === 1) whole++;
+        mean.crack += crack;
+        mean.seam += seam;
         mean.kept += kept;
         n++;
-        const far = WALL_RIBS_LIFT * share(cutAt(x, y, z, 0, 0).cut);
-        assert.ok(Math.abs(far - 1) < 1e-9, `a face too far off keeps ${far} of its light`);
       }
     }
-    assert.ok(least < 0.25, `the darkest crack keeps ${least} of the bare wall's light`);
-    assert.ok(Math.abs(most - 1.24) < 0.005, `a buttress takes ${most} times it`);
+    assert.ok(least < 0.2, `the darkest crack keeps ${least} of its light`);
+    assert.ok(whole / n > 0.2, `${whole / n} of a face is stone no crack touches`);
     assert.ok(Math.abs(mean.crack / n - WALL_RIBS_MEAN.CRACK) < 0.01, `crack ${mean.crack / n}`);
     assert.ok(Math.abs(mean.seam / n - WALL_RIBS_MEAN.SEAM) < 0.01, `seam ${mean.seam / n}`);
-    assert.ok(Math.abs(mean.kept / n - 1) < 0.01, `a face keeps ${mean.kept / n} of its light`);
+    assert.ok(Math.abs(mean.kept / n - 0.8) < 0.01, `a face keeps ${mean.kept / n} of its light`);
+    assert.ok(Math.abs(far - mean.kept / n) < 0.01, `and ${far} from too far off`);
   });
 
   it('show whole in the picture the owner picked them from, and fade past it', () => {
@@ -245,9 +241,9 @@ describe('ribs on a worn wall (#2424)', () => {
     }
   });
 
-  it('give a beam back about three quarters of what the bare wall did', () => {
-    // docs/art-direction.md, limit 5: a searchlight is not lifted, so a beam
-    // on a wall loses what the cracks take and what their turned sides do.
+  it('give a beam back about three quarters of what bare rock would', () => {
+    // docs/art-direction.md, "Ribs on a worn wall": a beam on a wall loses
+    // what the cracks take and what their turned sides do.
     // Head on to a plumb wall facing east, whose face runs along z.
     const REACH_M = 1.5;
     const stands = WALL_RIBS.STANDS_M / REACH_M;
@@ -266,10 +262,12 @@ describe('ribs on a worn wall (#2424)', () => {
     assert.ok(Math.abs(back / n - 0.75) < 0.03, `a beam gets ${back / n} of it back`);
   });
 
-  it('change the lit sum in five lines, which lift the world’s light on a wall and never a beam', () => {
+  it('change the lit sum in four lines, which lay no silt on a wall and lift nothing', () => {
     // The glow and the pools are read as on any lit ground, by the wall's own
-    // slope: a tilt could lift the glow past the buttress beside it. Only a
-    // beam reads the turned normal, and it is added after the lift (limit 5).
+    // slope: a tilt could lift the glow past the stone beside it. Only a beam
+    // reads the turned normal. The share the cracks leave is at most 1, as the
+    // silt's is (seabedDetail.test.ts), so no wall is lit past what bare
+    // ground is, which litGround.test.ts holds to the marks (limit 6).
     const sum = (text: string) => text.slice(text.indexOf('vec3 echoesLitGround(')).split('\n');
     const [plain, carved] = [sum(LIT_GROUND_GLSL), sum(LIT_GROUND_RIBBED_GLSL)];
     assert.deepEqual(
@@ -277,9 +275,8 @@ describe('ribs on a worn wall (#2424)', () => {
       [
         '  vec3 carved = normal;',
         '  float ribs = echoesWallRibs( carved, world, echoesWall );',
-        `  irradiance *= mix( 1.0, ${WALL_RIBS_LIFT.toFixed(6)}, echoesWall );`,
         '  irradiance += echoesSearchlight( world, carved, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );',
-        '  return albedo * irradiance * relief.g * ribs * echoesLitSky * 0.3183098861837907;',
+        '  return albedo * irradiance * relief.g * ribs * mix( echoesLitSky, 1.0, echoesWall ) * 0.3183098861837907;',
       ]
     );
     assert.deepEqual(

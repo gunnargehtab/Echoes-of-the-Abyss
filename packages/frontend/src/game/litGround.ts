@@ -43,7 +43,7 @@ import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { ROOF_TILT } from './roofStone.ts';
 import { SEABED_PX_PER_CELL, type LitBake } from './seabed.ts';
 import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
-import { WALL_RIBS_LIFT, wallRibsGlsl } from './wallRibs.ts';
+import { wallRibsGlsl } from './wallRibs.ts';
 
 /** The lit ground's two textures, and the arrays a bake writes them through. */
 export interface LitGroundSurface {
@@ -153,7 +153,7 @@ const litGroundGlsl = (ribbed: boolean): string =>
     '  vec3 normal = vec3( slope.x, sqrt( max( 0.0, 1.0 - dot( slope, slope ) ) ), slope.y );',
     // A crack's sides turn a beam, which comes from somewhere. The Lid's glow
     // comes from nowhere and keeps the wall's own slope, so no lip of a crack
-    // takes more of it than the buttress beside it.
+    // takes more of it than the stone beside it: a crack only takes light away.
     ...(ribbed
       ? ['  vec3 carved = normal;', '  float ribs = echoesWallRibs( carved, world, echoesWall );']
       : []),
@@ -168,18 +168,15 @@ const litGroundGlsl = (ribbed: boolean): string =>
     // `lidShadeWeight`): at 0 the glow is multiplied by exactly 1, so the
     // cameras under the knee draw the bytes they drew before the shade (#1950).
     '  vec3 irradiance = echoesLitIrradiance( normal, world.y ) * mix( 1.0, relief.a, uLidShade ) + texture2D( uLitPools, uv ).rgb;',
-    // A wall's face takes more of both than it did bare, which is what its
-    // cracks lose (wallRibs.ts). A beam is added after it: own light reads no
-    // louder than its lamps say (docs/art-direction.md, limit 5).
-    ...(ribbed ? [`  irradiance *= mix( 1.0, ${glsl(WALL_RIBS_LIFT)}, echoesWall );`] : []),
     // And an own hull's searchlight, which the same slope shades by where the
     // beam comes from: a dune's lit face and its lee (searchlights.ts). Ground
     // is on no model, and its first read of the heights is its pixel's (#1888).
     `  irradiance += echoesSearchlight( world, ${ribbed ? 'carved' : 'normal'}, 0.0, echoesSearchFirst( gl_FragCoord.xy ) );`,
     // A hollow hides both from the ground in it, as the bake's occlusion does,
     // and under an own entity's ground shadow as anywhere else: the relief
-    // runs under each shadow (#1801, D3).
-    `  return albedo * irradiance * relief.g${ribbed ? ' * ribs' : ''} * echoesLitSky * 0.3183098861837907;`,
+    // runs under each shadow (#1801, D3). A ribbed wall has its cracks for
+    // hollows and none of the silt's, which lies on no wall.
+    `  return albedo * irradiance * relief.g * ${ribbed ? 'ribs * mix( echoesLitSky, 1.0, echoesWall )' : 'echoesLitSky'} * 0.3183098861837907;`,
     '}',
   ].join('\n');
 export const LIT_GROUND_GLSL = litGroundGlsl(false);
