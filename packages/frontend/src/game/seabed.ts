@@ -67,8 +67,9 @@ export interface BakeOptions {
   detail?: boolean;
   /**
    * The free-water study's eroded cell edges (`erodedGroundAtM`), given the
-   * rock top the heightfield stands its mesas on; undefined on every shipped
-   * map, which bakes the authored step as it always has.
+   * rock top the heightfield stands its mesas on, and whether coral is cut in
+   * benches; undefined on every shipped map but `ERODED_MAPS` at High, which
+   * bakes the authored step as it always has.
    */
   eroded?: { rockTopM: number; benched?: boolean };
   /**

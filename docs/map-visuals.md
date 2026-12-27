@@ -147,8 +147,8 @@ cell edges, but for the one below.
 are ruled boxes with flat sides. On 27 December 2026 the owner asked in session for the
 study's edges there
 ([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). So at the High
-graphics quality this map draws its ground, its ink and its fills by the study's clause,
-with the study's numbers. Its coral keeps its square blocks and takes none of the study's
+graphics quality this map draws its ground, its ink, its fills and the brows over its roofs'
+mouths by the study's clause, with the study's numbers. Its coral keeps its square blocks and takes none of the study's
 benches, by the owner's call of 23 December on every reef
 ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)). **The look is in
 development**: its numbers stay TUNABLE, and the owner's acceptance on the named GPU's frames
@@ -160,9 +160,10 @@ is what makes them SPEC.
 - **The map's symmetry is the cells'.** The wander is one field over the plan, so the four
   quarters are the same ground to play on and not the same picture.
 - **A hull keeps its depth where the drawing lets it.** The view lifts a hull that the drawn
-  ground would cover. The faces are steeper than the plain slope, so a hull near a foot is
-  lifted less often, and one beside the top of a wall that bows toward it is lifted
-  slightly more ([issue-2417](screenshots/issue-2417/README.md) has the count).
+  ground would cover. The faces are steeper than the plain slope, so that happens less near the
+  floor and in deep water. At 600 m it happens more, where the outer wall's top bows out over
+  the corridor ([issue-2417](screenshots/issue-2417/README.md) has the counts). Whether that is
+  accepted is the owner's call, and open.
 
 A map joins by name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own
 frames.

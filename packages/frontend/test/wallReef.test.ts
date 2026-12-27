@@ -5,7 +5,15 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Biome, BLOOM_SHARE, CRYSTAL, ECONOMY, GARDEN_MAPS, ResourceKind } from '@echoes/shared';
+import {
+  Biome,
+  BLOOM_SHARE,
+  CRYSTAL,
+  DEPTH_VISUAL_M_PER_M,
+  ECONOMY,
+  GARDEN_MAPS,
+  ResourceKind,
+} from '@echoes/shared';
 import type { ResourceNodeInfo } from '@echoes/shared';
 import { MAPS, MISSION_MAPS, terrainFor } from '../../backend/src/sim/maps/index.ts';
 import type { MapDefinition } from '../../backend/src/sim/maps/types.ts';
@@ -266,24 +274,66 @@ describe('the reefs of the shipped maps (#2368)', () => {
   });
 
   it('stand at the drawn foot of an eroded wall, as many and as large as on a plain one (#2417)', () => {
-    const plain = colonies(dressed(labyrinth, true).filter(({ reef }) => reef !== undefined));
-    const found = colonies(
-      dressed(labyrinth, true, drawn).filter(({ reef }) => reef !== undefined)
-    );
-    assert.deepEqual(
-      found.map(([heart]) => [heart!.cellIndex, heart!.reef]),
-      plain.map(([heart]) => [heart!.cellIndex, heart!.reef])
-    );
-    assert.equal(found.flat().length, plain.flat().length);
-    for (const [heart, ...rest] of found) {
-      // Level ground under it, and the wall begun within a colony's reach.
-      const foot = ground.floor[heart!.cellIndex]!;
-      const rise = foot - drawn(heart!.xM, heart!.yM);
-      assert.ok(rise <= foot * REEF.FOOT_RISE, `a heart ${rise.toFixed(0)} m up the face`);
-      for (const { xM, yM } of rest) {
-        assert.ok(foot - drawn(xM, yM) <= foot * REEF.FOOT_RISE, 'and no growth on the cliff');
+    const reefs = (floorM?: ReefOn['floorM']) =>
+      colonies(dressed(labyrinth, true, floorM).filter(({ reef }) => reef !== undefined));
+    const [plain, found] = [reefs(), reefs(drawn)];
+    const shape = (all: PropPlacement[][]) => all.map((colony) => [colony.length, colony[0]!.reef]);
+    assert.deepEqual(shape(found), shape(plain));
+    const { cellM } = ground;
+    const step = 2;
+    found.forEach((colony, i) => {
+      // Which wall: the plain colony stands toward it from its cell's middle.
+      const [was, heart] = [plain[i]![0]!, colony[0]!];
+      const [dx, dy] = [was.xM, was.yM].map((v) => (v % cellM) - cellM / 2) as [number, number];
+      const cell = was.cellIndex;
+      const beside = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].filter(([c, r]) => {
+        const wall = cell + r! * ground.cols + c!;
+        return ground.floor[cell]! - ground.floor[wall]! >= REEF.STEP_M && dx * c! + dy * r! > 40;
+      });
+      const foot = ground.floor[cell]!;
+      const risen = (x: number, y: number, by: number) => foot - drawn(x, y) > by;
+      for (const { xM, yM } of colony) {
+        assert.ok(!risen(xM, yM, foot * REEF.FOOT_RISE), 'a growth up the face');
       }
-    }
+      // And the wall begins where the doc says, in front of the heart.
+      const out = beside.map(([c, r]) => {
+        const rise = (foot - ground.floor[cell + r! * ground.cols + c!]!) * REEF.FOOT_RISE;
+        for (let off = 0; off < cellM; off += step) {
+          if (risen(heart.xM + c! * off, heart.yM + r! * off, rise)) return off;
+        }
+        return Number.POSITIVE_INFINITY;
+      });
+      const nearest = Math.min(...out);
+      const [least, most] = REEF.FOOT_OUT_M;
+      assert.ok(
+        nearest >= least - step && nearest <= most + REEF.FOOT_STEP_M + step,
+        `colony ${i}'s heart stands ${nearest} m out from its wall`
+      );
+    });
+  });
+
+  it('leave nothing loose on an eroded wall’s face (#2417)', () => {
+    // As steep as the view draws it, across a prop 24 m wide.
+    const steep = ({ xM: x, yM: y }: PropPlacement) =>
+      (Math.hypot(drawn(x + 12, y) - drawn(x - 12, y), drawn(x, y + 12) - drawn(x, y - 12)) / 24) *
+        DEPTH_VISUAL_M_PER_M >
+      Math.tan((35 * Math.PI) / 180);
+    const loose = (floorM?: ReefOn['floorM']) =>
+      dressed(labyrinth, true, floorM).filter(({ reef }) => reef === undefined);
+    const [before, after] = [loose(), loose(drawn)];
+    assert.ok(before.filter(steep).length > 5, 'the premise: the plain places hang on it');
+    assert.equal(after.filter(steep).length, 0);
+    assert.deepEqual(
+      after.map(({ slug, cellIndex }) => [slug, cellIndex]),
+      before.map(({ slug, cellIndex }) => [slug, cellIndex])
+    );
+    const moved = after.filter(({ xM, yM }, i) => xM !== before[i]!.xM || yM !== before[i]!.yM);
+    assert.equal(moved.length, before.filter(steep).length, 'and what stood level stays');
   });
 
   it('stand clear of everything else on the ground', () => {

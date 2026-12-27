@@ -51,14 +51,16 @@ export const REEF = {
   /**
    * On eroded ground (`ReefOn.floorM`), how far out from the drawn foot the
    * heart stands instead, metres. A face there is a scarp 80 m wide, too steep
-   * to seat a colony on, and wanders off the cell edge: measured from the
-   * cell's middle, 9 of the Kelp Labyrinth's 71 hearts hung on a cliff over
-   * 60 degrees and others stood 100 m out from the wall (#2417).
+   * to seat a colony on, and wanders either side of the cell edge: measured
+   * from the cell's middle, 9 of the Kelp Labyrinth's 71 hearts hung on a
+   * cliff over 60 degrees and others stood 100 m out from the wall (#2417).
    */
   FOOT_OUT_M: [10, 30],
   /** The rise that says the wall has begun, as a share of its step, and how finely it is looked for, metres. */
   FOOT_RISE: 0.02,
   FOOT_STEP_M: 4,
+  /** How far along its wall a crowded colony is tried, nearest first, metres. */
+  SLIDE_M: [15, -15, 30, -30, 45, -45, 60, -60, 75, -75],
   /** Which of many such layouts every map wears. */
   SALT: 7,
 } as const;
@@ -136,10 +138,29 @@ export function wallReefs(
         const [along, across] = dc === 0 ? [col, row] : [row, col];
         const lot = propHash([Math.floor(along / REEF.EVERY), across, side, REEF.SALT]);
         if (along % REEF.EVERY !== Math.floor(lot * REEF.EVERY)) continue;
-        const [heart, ...rest] = colony(terrain, col, row, side, floorM);
-        if (heart === undefined || !bare(heart, corner)) continue;
-        const round = rest.filter((growth) => growth.cellIndex === foot && bare(growth, corner));
-        corner.push(heart, ...round);
+        // What stands of a colony here: nothing, where its heart cannot.
+        const stands = (slideM: number): PropPlacement[] => {
+          const [heart, ...rest] = colony(terrain, col, row, side, floorM, slideM);
+          // A drawn foot may lie past the cell edge, in the wall's own cell, and
+          // so near another cell's colony round a corner of the wall.
+          const beside = floorM === undefined ? corner : [...reefs, ...corner];
+          if (heart === undefined || !bare(heart, beside)) return [];
+          const own = ({ cellIndex }: PropPlacement) =>
+            cellIndex === foot || (floorM !== undefined && cellIndex === wall);
+          return [heart, ...rest.filter((growth) => own(growth) && bare(growth, beside))];
+        };
+        // On eroded ground a crowded one slides along its wall to the first
+        // place that holds it whole, or the one that holds the most of it.
+        let best = stands(0);
+        if (floorM !== undefined) {
+          const whole = colony(terrain, col, row, side, floorM).length;
+          for (const slideM of REEF.SLIDE_M) {
+            if (best.length === whole) break;
+            const there = stands(slideM);
+            if (there.length > best.length) best = there;
+          }
+        }
+        corner.push(...best);
       }
       reefs.push(...corner);
     }
@@ -153,7 +174,8 @@ function colony(
   col: number,
   row: number,
   side: number,
-  floorM: ReefOn['floorM']
+  floorM: ReefOn['floorM'],
+  slideM = 0
 ): PropPlacement[] {
   const [dc, dr] = SIDES[side]!;
   const at = (up: number, along: number) => ({
@@ -167,17 +189,17 @@ function colony(
   const heartOut = between(REEF.FOOT_OUT_M, lot(3));
   const foot = floor[row * cols + col]!;
   const begun = foot - (foot - floor[(row + dr) * cols + col + dc]!) * REEF.FOOT_RISE;
-  /** How far from the cell's middle the ground stays level before the drawn wall, inside the cell. */
+  /** How far from the cell's middle the ground stays level before the drawn wall, short of the wall cell's own. */
   const footUp = (along: number): number => {
     let level = 0;
-    for (let up = 0; up < cellM / 2; up += REEF.FOOT_STEP_M) {
+    for (let up = 0; up < cellM; up += REEF.FOOT_STEP_M) {
       const { xM, yM } = at(up, along);
       if (floorM!(xM, yM) < begun) break;
       level = up;
     }
     return level;
   };
-  const heartAlong = REEF.JITTER_M * (lot(1) * 2 - 1);
+  const heartAlong = REEF.JITTER_M * (lot(1) * 2 - 1) + slideM;
   const count = Math.round(REEF.GROWTHS * size);
   const [nearest, farthest] = REEF.SPREAD_M;
   return Array.from({ length: count }, (_, k) => {

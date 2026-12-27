@@ -4244,8 +4244,8 @@ export class PerspectiveView {
    * whole grid again (`shadeLid`) and stands the ground past the edge again
    * (`buildOuterGround`), inside the frame the delta arrives in. Its fixture
    * authors no delta, which is why neither is made local to the change. The
-   * shipped maps drawn eroded (seabed.ts `ERODED_MAPS`) pay the first of those
-   * too, and see no delta either: a mission alone writes ground.
+   * shipped maps drawn eroded (seabed.ts `ERODED_MAPS`) would pay the whole
+   * grid's re-read alone, and see no delta: a mission alone writes ground.
    */
   private patchTerrain(touched: CellRect): void {
     const terrain = this.terrain;

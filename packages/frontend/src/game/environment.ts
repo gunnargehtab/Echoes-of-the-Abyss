@@ -28,6 +28,7 @@
 
 import {
   Biome,
+  DEPTH_VISUAL_M_PER_M,
   ECONOMY,
   GARDEN_MAPS,
   landmarkState,
@@ -591,7 +592,10 @@ export interface MapDressing {
   high?: boolean;
   /** Whether its open kelp is a garden's (`GARDEN_MAPS`), and stands in lines. */
   garden?: boolean;
-  /** The floor as drawn, where the view erodes the cells: a wall's reef stands at its foot (wallReef.ts). */
+  /**
+   * The floor as drawn, where the view erodes the cells: a wall's reef stands
+   * at its foot (wallReef.ts), and nothing loose on its face (`offScarp`).
+   */
   floorM?: ((xM: number, yM: number) => number) | undefined;
 }
 
@@ -699,11 +703,43 @@ export function placeAll(
     }
     for (const { placement } of returned) placements.push(placement);
     for (const quarters of stories) placements.push(...quarters.slice(1).flat());
+    if (floorM !== undefined) {
+      placements.forEach((placement, i) => {
+        if (placement.bed === undefined) placements[i] = offScarp(terrain, placement, floorM);
+      });
+    }
     // Last, since a growth gives way to whatever stands where it would.
     const plans = admitted.map(({ plan }) => plan);
     placements.push(...wallReefs({ terrain, fields, standing: placements, plans, floorM }, specs));
   }
   return { placements, landmarks: admitted };
+}
+
+/** Metres of depth a drawn floor may cross under a prop 24 m wide: 35 degrees, as the view draws depth. */
+const LEVEL_M = (Math.tan((35 * Math.PI) / 180) * 24) / DEPTH_VISUAL_M_PER_M;
+
+/**
+ * A prop off an eroded wall's face (#2417): walked toward its own cell's
+ * centre, which every drawn edge clears (roundedCells.ts `CENTRE_MARGIN_M`),
+ * until the floor under it is level. One on level ground does not move.
+ */
+function offScarp(
+  { cellM }: TerrainGrid,
+  placement: PropPlacement,
+  floorM: (xM: number, yM: number) => number
+): PropPlacement {
+  const level = (x: number, y: number) =>
+    Math.hypot(floorM(x + 12, y) - floorM(x - 12, y), floorM(x, y + 12) - floorM(x, y - 12)) <
+    LEVEL_M;
+  const { xM, yM } = placement;
+  if (level(xM, yM)) return placement;
+  const cx = (Math.floor(xM / cellM) + 0.5) * cellM;
+  const cy = (Math.floor(yM / cellM) + 0.5) * cellM;
+  for (let t = 0.1; t < 1; t += 0.1) {
+    const [x, y] = [xM + (cx - xM) * t, yM + (cy - yM) * t];
+    if (level(x, y)) return { ...placement, xM: x, yM: y };
+  }
+  return { ...placement, xM: cx, yM: cy };
 }
 
 // ----------------------------------------------------------- public landmarks
