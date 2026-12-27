@@ -54,7 +54,7 @@ export default async ({ page }) => {
     writeFileSync(join(OUT, `${TAG}-${name}.png`), Buffer.from(data, 'base64'));
     const [tick, drawn] = await page.evaluate(() => [
       window.__echoClock(),
-      window.__perspectiveProbe().quality.drawn,
+      window.__perspectiveProbe().graphicsQuality.drawn,
     ]);
     console.log(`${TAG}-${name}: ${drawn}, T+${(tick / 60).toFixed(1)} s`);
   };
