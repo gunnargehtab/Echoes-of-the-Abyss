@@ -213,7 +213,8 @@ counter a real contact's comes from, Tier 4, a hull one of the enemy navies on t
 field — drawn from that navy's roster, its own locked hulls included, so the class is never the
 tell — with full health, a heading and a depth, and no entity behind it. The depth is the one
 that hull is delivered at, 300 m at rating 1 and 600 m above it, wherever the water there admits
-it, because unordered hulls hold there and new ones arrive there. Elsewhere it is a whole metre
+it, because unordered hulls hold there and new ones arrive there, or at their yard's own ground
+where that is shallower. Elsewhere it is a whole metre
 the hull could hold there: below the Lid and any roof, the follow-floor clearance (30 m,
 TUNABLE) off the seabed, and shallower than the band its rating ends at. Where it could hold
 none, it is drawn again, and one with nowhere to go is not placed. The rating is its kind's own

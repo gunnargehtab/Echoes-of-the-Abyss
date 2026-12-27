@@ -46,6 +46,21 @@ import { eidOfLocalId } from './world.ts';
  * each pair below 4, where it had been appended, which read as the numbers
  * having gone backwards. They did not; they were shared.
  *
+ * 35: the Kelp Labyrinth is another ground, and spacing on volumetric ground has
+ * changed (#2368, #2370). Its walls, terraces and arches are floors and roofs, and
+ * hulls there hold clear of each other and of a work in depth; on the crater a work
+ * holds a hull in depth too. On every map a step is tested where its end is stored
+ * (#2389), so a hull pressed along a cliff is no longer rounded into it, and a hold, a
+ * deck or a yard beside a wall puts its hulls out in open water (#2390, #2396). A hull
+ * following the floor keeps a climb at the end of its route, and the way it opens
+ * (#2391). A route that ends short of its order ends where the hull can climb (#2394),
+ * and is searched again where others hold the hull off its next turn (#2395). The file
+ * layout is unchanged. A v34 recording on the Labyrinth diverges at its first
+ * checkpoint, and one on any other map at the first of these it meets: a step the
+ * rounding decides, whether or not a hull slipped, a hold, a deck or a yard opened
+ * beside a wall, a craft's station in a building (#2398) or its way round its carrier
+ * (#2390), a climb, a jam. That would be reported as a fault in determinism.
+ *
  * 34: handles have a key of their own (#1959). A file carries the 128-bit
  * secret its contact and mark handles were minted under, beside the seed that
  * used to be their key, so a v33 file has no key to replay its orders' handles
@@ -326,7 +341,7 @@ import { eidOfLocalId } from './world.ts';
  * map would produce a divergence report about determinism when the real fault
  * was the replay's own age.
  */
-export const REPLAY_FORMAT_VERSION = 34;
+export const REPLAY_FORMAT_VERSION = 35;
 
 /** `unit`, `node` and `structure` are match-local ids — see the note above. */
 export type ReplayCommand =

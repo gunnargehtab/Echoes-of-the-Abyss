@@ -47,8 +47,8 @@ Modifiers, additive to perceived loudness:
 
 Every creature emits SIG and resolves through the same tiers you do. At Tier 1 and Tier 2 there is **no marker, colour, or sound that distinguishes fauna from an army** — see [audio-direction.md](audio-direction.md) §7. Classification at Tier 3 is the moment you find out, and it is a genuine relief or a genuine problem.
 
-That rule describes simulated fauna. The future, development-only
-[free-water slice](free-water-slice.md) §5 explicitly licenses eight public decorative
+That rule describes simulated fauna. The [free-water slice](free-water-slice.md) §5, a
+development map, explicitly licenses eight public decorative
 shapes outside this roster, four small, one ray of 18 m (#1777), one drifting medusa
 of 6 m (#1837, the owner's commission of 20 November 2026), one manta of 18 m (#1867,
 the owner's commission of 21 November 2026) and one comb jelly 3.5 m across (#1858, the
@@ -58,6 +58,15 @@ entity, target, yield, collision or response to a participant, never scenic copi
 hidden gameplay animals. Their deterministic motion reveals no occupancy. Existing
 Lampfry and Tetherjelly tells, fauna contacts and species-shaped stipples are unchanged;
 this limited art abstraction does not introduce silent creatures into the simulation.
+
+**The same eight live on the three skirmish maps**, at the High graphics quality alone
+([#2367](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2367)). The licence is
+the crater's word for word, and [map-visuals.md](map-visuals.md) §8 is where they stand.
+Beside a real Drift it needs two lines more, both drawn from §4. No school swims in the
+Shelf, fry or fish, because that is the Lampfry's water and a Lampfry's scatter is a tell: a
+shoal over 400 m is always a Lampfry's. And no body hangs under 2,700 m, where nothing
+lives. A mission map holds none, since a mission's water holds what its author put in
+it, and some are written to hold nothing.
 
 Consequences the design wants:
 
@@ -203,7 +212,7 @@ Three consequences worth stating plainly, because each is a design decision and 
 
 **One species, two waters.** §4 gives the Tetherjelly two homes, "Kelp Forest, thermocline boundaries", and a species carries one working depth. This table used to choose the thermocline and flag the rest; the flag is settled (#480), and settled as **one animal re-homed per map** rather than a second species. The argument is acoustic. A canopy cluster is the same SIG 1 and the same −0.10 PF as a duct cluster: nothing about it *sounds* different, so a second name would buy the player nothing at the Echo Layer and would be a species invented to dodge a table. What differs is depth, and depth on a plateau is a property of the ground — Marr Plateau's own literal says of itself that biome is acoustics, not band. So the duct stays the species' working depth, the Kelp Forest band is **250 m ±50 m**, and a map opts into it by naming the band in its `ambientBands` ([maps.md](maps.md), "How a map is written"): every cluster on that map — seeded, placed by a beat, or released from one — rests there instead of the duct. Nothing chooses it on a map's behalf, and the seeder never places an ambient animal outside a band this table names, which is what keeps the table literally true of every animal the Drift owns on every shipped map.
 
-Two consequences, stated because each is a choice. The shallow-masking lever is per map, not per biome: Kelp Forest ground deeper than the duct — the Kelp Labyrinth's maze floor is 1,800 m — already holds the duct population over kelp and gains nothing by re-homing, so the band exists for kelp *shallower* than 1,100 m, which on the shipped maps is Marr Plateau alone ([mission-tend.md](mission-tend.md) §11). And a canopy cluster shares the Shelf with the Lampfry, which is the water where the Commune farms the one and reads the other — the two ambient species are co-located exactly where the doctrine they serve lives.
+Two consequences, stated because each is a choice. The shallow-masking lever is per map, not per biome: Kelp Forest ground deeper than the duct holds the duct population over kelp and gains nothing by re-homing, so the band exists for kelp *shallower* than 1,100 m, and a map takes it only by naming it, which on the shipped maps is Marr Plateau alone ([mission-tend.md](mission-tend.md) §11). The Kelp Labyrinth's maze was that deeper ground until #2368 raised its walls to 450 and 700 m. Its clusters stay in the duct, over the corridors and the lagoon, so they mask the water between the walls and no longer the kelp on them. And a canopy cluster shares the Shelf with the Lampfry, which is the water where the Commune farms the one and reads the other — the two ambient species are co-located exactly where the doctrine they serve lives.
 
 *The four newest bands above were authored ahead of their species*; see Implementation Status for which are now simulated.
 
@@ -335,6 +344,8 @@ That is what makes a Tier-1 smudge genuinely ambiguous rather than ambiguous-loo
 Two other readings were tried and measured first. Scaling the ratio by a constant had Draymaws hearing a Bastion from two kilometres and eating the opening base of every match. Using raw perceived loudness went the other way — the propagation model's reference distance is 100 m and its exponent 1.6, so a SIG-70 harvester reads 12 at 300 m and fauna went deaf to anything not touching them.
 
 No creature is seeded within 2,600 m of a starting position. A creature that begins the match on top of a base was not *drawn* to anything; §5's proposition is that fauna answer your noise, which needs them to start somewhere else and come to you.
+
+It binds the two harmless species as well, for another reason (#2372). A Tetherjelly field quiets the water under it and a Lampfry's scatter is told to every player, so either one drawn over a base by the seed would hide one seat's opening or report it, by luck. The water round a start belongs to whoever starts there. What lives in it is decoration, at High ([map-visuals.md](map-visuals.md) §8), and tells nobody anything.
 
 ### How the ledger reads noise
 

@@ -196,12 +196,15 @@ export interface MapDefinition<Region extends MapRegion = MapRegion> extends Map
   regions: readonly Region[];
   spawns: MapSpawn[];
   /**
-   * Lift docs/systems-depth.md §2's three planar limits on this ground:
-   * separation, routes and structure footprints all read depth. Only the
-   * development crater sets it (docs/free-water-slice.md §9, #1754); a shipped
-   * map that wants it amends systems-depth.md first.
+   * Which of docs/systems-depth.md §2's planar limits this ground lifts.
+   * `'hulls'`: separation and structure footprints read depth, so hulls pass
+   * over and under each other and over a roof, and a route stays in the plane
+   * at the depth its hull holds. `'routes'`: those, and a route may climb and
+   * dive round ground on its own. The Kelp Labyrinth takes the first (#2370) and
+   * the development crater the second (docs/free-water-slice.md §9, #1754);
+   * another shipped map that wants either amends systems-depth.md first.
    */
-  volumetric?: true;
+  volumetric?: 'hulls' | 'routes';
   /** A development fixture's exact fleet instead of the normal starting base. */
   openingFleet?: readonly {
     kind: UnitKind;

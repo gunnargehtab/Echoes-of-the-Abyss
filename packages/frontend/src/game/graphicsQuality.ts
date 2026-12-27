@@ -25,20 +25,22 @@ export function graphicsQualityOf(raw: unknown): GraphicsQuality {
 }
 
 /**
- * Why High does not reach a view yet, or null where it does
- * (docs/graphics-standards.md gate 6, "High reaches a match drawn alone, on
- * the standard surface"). The slice is built in views drawn alone (#1801):
- * the continuous world's exterior and Sorrowgate's own surface follow once a
- * frame is accepted (#1683), and the Dream Loop study replaces the rig.
+ * Why High does not reach a view, or null where it does
+ * (docs/graphics-standards.md gate 6, "High reaches every match on the standard
+ * surface"). `board` is a view of the continuous world with no session's ground
+ * in it: the campaign board and the flight to and from a mission, which draw the
+ * Rift's overview unlit. A mission's own ground is lit wherever it is placed
+ * (#2369). Sorrowgate's own surface and its arch are not yet (#2378), and the
+ * Dream Loop study replaces the rig.
  */
 export function highRefusal(view: {
   dreamStudy: boolean;
-  placed: boolean;
+  board: boolean;
   look: string;
 }): string | null {
   if (view.dreamStudy) return 'the Dream Loop study draws its own light';
-  if (view.placed) return 'the world map is not lit yet';
   if (view.look === 'sorrowgate') return 'Sorrowgate is not lit yet';
+  if (view.board) return 'the campaign map is a chart, and a mission is drawn lit when it opens';
   return null;
 }
 

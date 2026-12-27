@@ -306,6 +306,14 @@ Built so far:
   on the ground and scatters in the water as a volume that stops at the ground. They are
   placed by the map alone and answer nothing a match does (limits 2 to 4). A pool lifts
   the ground as far as its light reaches, and a mark over one stands bare (limit 6).
+  Where glows of one family gather in the water they are held to about one and a half of
+  that family's sources: each is dimmed by as much as it and the ones round it are over that
+  at its place. So a grove or a row of kelp stands in lit water and not in one pale cloud.
+  What they put on the ground and on a hull is not held, and neither is a resource field's
+  ore: its beds together are the glow a player finds the field by. The owner took the hold
+  on 26 December 2026, beside the glow as it was and one source's worth
+  ([#2366](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2366);
+  [issue-2366](screenshots/issue-2366/held/README.md)).
 - **Ambient occlusion, bloom and a grade.** The ground round a point hides part of the
   world's own light from it, the Lid's glow and the pools on the ground with it. For the
   glow that is the one shadow a light with no direction casts. Bloom
@@ -379,6 +387,8 @@ three widths, from the named GPU's frames
 ([issue-2267](screenshots/issue-2267/README.md#how-wide-the-ease-should-be)). The three
 rows under it came the same day, when the owner had far ground melt into the water behind
 a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays TUNABLE.
+`WORLD_LIGHT.VOLUME_HOLD` came on 26 December 2026, the owner's pick of three levels on that
+GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -407,9 +417,11 @@ a map ([issue-2361](screenshots/issue-2361/README.md)). One of the three stays T
 | The grade's offset, a channel | `GRADE.OFFSET` | 0, 0, 0 |
 | The grade's power, a channel | `GRADE.POWER` | 1.06, 1.03, 1 |
 | The grade's saturation | `GRADE.SATURATION` | 1.12 |
-| Sources a ground draws at most, brightest first | `WORLD_LIGHT.MAX` | 192 |
+| Sources a ground draws at most, a wall's reef apart ([below](#environmental-shapes)) | `WORLD_LIGHT.MAX` | 192 |
+| Past it, the side in metres of the square of map that keeps its brightest source of each family, before the brightest of the rest fill the cap ([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373); brightest first over the whole map before) | `WORLD_LIGHT.FAIR_M` | 750 |
 | Light a source scatters in the water against its light on the ground | `WORLD_LIGHT.VOLUME` | 0.2 |
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
+| What the volumes gathered at one source are held to, in sources of its family | `WORLD_LIGHT.VOLUME_HOLD` | 1.5 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
 
 The world's own sources, a family a row: the light level ground takes directly under
@@ -1871,15 +1883,19 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   file, after the five in its list, so its bells are the two draws the five already
   take and its points are in the lantern's cloud. High's draw calls and passes are
   what they were.
-- **A lantern's beads are written once, not drawn again each frame.** A lantern hangs
-  331 points, and their places are written on the CPU every frame. As #1837 wrote
-  them, each bead drew its own hashes, powers and sine: 720 sines a jelly, and 9 ms of
-  a frame for 125 jellies in Node on the machine that built this. What never changes
-  is now kept: a strand's bearing, length and phase, and a bead's place on its strand.
-  A frame draws one sine and one cosine a strand, and an exponential only for a bead
-  the wave of light is near. That is under 2 ms for the same 125, with every light the
-  same to eleven places ([beads.mjs](screenshots/issue-1859/beads.mjs)). The five by
-  the fleet are written the same way, and their frames do not move.
+- **A lantern's lights are hung by the card, and no frame writes one.** A lantern
+  carries 331 points. #1837 wrote each one's place on the CPU every frame, and drew its
+  hashes, powers and sine again to do it: 9 ms of a frame for 125 jellies, in Node on
+  the machine that built this. Keeping what never changes made that 2 ms
+  ([beads.mjs](screenshots/issue-1859/beads.mjs)). But Ventfront stands 288 of them
+  (#2367), and on the named GPU's machine they still took 5 of a frame's 10.45 ms: a
+  match dropped frames that `main` kept
+  ([#2404](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2404)). So one
+  jelly's points stand still in memory, an instance a jelly, and the vertex program
+  places them: by the matrix the bell is drawn with, and a table of each strand's
+  bearing, length and phase and each bead's own share of its level. Every light stands
+  where the CPU put it, to a millimetre
+  ([lanterns.mjs](screenshots/issue-2367/lanterns.mjs)), so no frame moves.
 - **The water fades it.** From Home's eye 92 of the 120 stand in the frame, 1,316 to
   2,453 m off, where the water leaves 0.59 to 0.16 of a lantern's light, so the river's
   far end goes out into the dark and no edge is drawn. A bell draws 3.6 to 6.8 px
@@ -1997,7 +2013,7 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
 `packages/frontend/test/farBloom.test.ts` holds the river over the bowl a whole lap
 long, its list, its seed, the eddy's direction, pace, width and wander, and its softer
 wave,
-`packages/frontend/test/jellyLight.test.ts` counts what writing a jelly's beads draws,
+`packages/frontend/test/jellyLight.test.ts` holds that no frame writes a lantern's lights,
 and `packages/frontend/test/tutorialLoading.test.mjs` counts the river's lanterns in the
 crater at High, none at Low, and holds it under reduced motion.
 
@@ -2684,7 +2700,16 @@ Built, in the free-water study alone:
   where the heard water ends, and a ring laid past it would draw heard water the
   simulation does not have. **Marks land on it, as on a placed mission's exterior**
   (#1556) would run the chart on with the ground, over ground with no cells. Low, and
-  every shipped map, keep the skirt at the edge.
+  every shipped map drawn alone, keep the skirt at the edge.
+- **A placed mission stands in lit ground.** A campaign mission is a rectangle of the
+  Rift with the region's own ground round it, and until
+  [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) all but two of
+  the campaign's twenty maps drew Low for want of it. The ring is lit as the mission is, from
+  a bake of its own at 16 pixels a cell. Its silt and its cracks are its own cells', on the
+  mission's one pattern, so a vein's cracks end at the vein out there too. It gives way to the water behind it by the border's curve
+  ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
+  reads the same rectangle, so past the border a pixel's water eases from the ground's
+  depth to the ray's, and no edge of the ring is left on the far water.
 
 Not built: the scarp bands and the roofed cut's ruled sides
 ([free-water-slice.md](free-water-slice.md) §9). **The
@@ -3996,6 +4021,14 @@ Three further layers of the same texture-not-information rule:
   purpose, and stays there lifted: 1.15 × `rock-face` is still under the palest fill. Ground
   you can enter always speaks louder than ground you cannot, and the cyan blocked-ground
   overlay stays the only voice that says "not for *this* hull".
+- **A roof takes its biome's shape, never its hue.** The stone over a passage wears the relief
+  row of the ground it stands in: the Coral Ruins' laid blocks, in courses down its sides, or
+  the Resonance Field's broken bumps. Until
+  [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
+  colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
+  on all three channels, under the texture rules above, and marks no route and no mouth
+  (`packages/frontend/src/game/roofStone.ts`). Accepted on 26 December 2026. Sorrowgate's own
+  look keeps the plain stone its frames were accepted on.
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**
   points in `#E06A2B` (SPEC — deliberately redder than Bathyarch's hazard amber),
@@ -4265,7 +4298,81 @@ blocks, crags) from the environment branch of the pipeline of record
 the terrain grid the server already published. Props are dressing for what a cell
 already declares — a kelp cluster stands only in kelp, a crag only against rock —
 so they never *add* information, and they obey the same silence: desaturated,
-darker than any contact, lit only within the world-light families. A public landmark
+darker than any contact, lit only within the world-light families.
+
+**Props gather into places.** A cell that rolls its props alone stands them wherever its
+250 m allow, and a map of them is an even sprinkle in which no spot is worth remembering.
+So each block of five cells by five has one heart, where four of its cells meet, and two
+thirds of what the block would stand gather round it: a vent field is three or four
+stacks and their basalt within about 125 m, with bare plates to the next one. The rest stand
+alone between. The count on the map is about the one the densities gave, and a heart is the
+block's own, so ground that falls in still moves only what stood on it. One layout serves
+every map, picked so that each skirmish seat opens on some lit ground and its buildings stand
+clear of the props
+([#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373)). Kelp gathers
+in the beds a map marks before it gathers anywhere else, since a bed is the kelp that
+drags, hides and pays ([systems-flora.md](systems-flora.md) §1). At High the forest between
+them stands its own single plants, each with its own light, and a grove's few lit plants
+carry the light of the ones they stand for. A wall or a shelf's rim grows its kelp on its
+level part and never on its cliff. The owner took the places, and a marked bed's groves with
+them, on 26 December 2026 on the named GPU's frames, with the glow their plants gather in the
+water held to one and a half of them.
+
+**A garden stands in lines**
+([#2381](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2381)). Its kelp was
+planted. The Commune's plateaus have farm rows between their columns
+([habitats.md](habitats.md) §2), and the Furrow is "a green terrace on bare rock, lit from
+its own pigment, one furrow wide" ([mission-deep-furrow.md](mission-deep-furrow.md) §1):
+one strip of sown floor, its kelp in lines along it. So a map may be named a garden
+([graphics-standards.md](graphics-standards.md) gate 1), and each of its kelp cells then
+stands three plants down its middle, north to south, every one with its own light, and the
+line runs on into the next cell. The light is `flora-biolight`, as any kelp's is.
+`#8FE36B`, which the plateaus mark their rows in, is the Commune's own ink, and the
+world's light wears nobody's ("Two layers, two laws", limit 3). The Furrow and the Kell
+Shoulder are the two. Marr Plateau's gardens are beds its map marks, and stand as beds. A
+cell answers for itself, so a furrow a mission sows stands its kelp as it turns. Five
+forms were written. **A grove**, as a bed has, says a hull is gripped there, and none is.
+**One row** down the whole strip leaves most of a tended terrace bare. **A lit trail on
+the ground** between the plants needs a token of its own first. **Lines lit one plant in
+three**, as a grove is, set the lights as far apart down a line as between two, and read
+as a lattice of lamps. **Lines lit all along** is taken: the owner named it on 26 December
+2026, beside one row, one light in three and the garden as it was
+([issue-2381](screenshots/issue-2381/README.md)), and took it that day on the named GPU's
+frames, its glow held as a grove's is. The owner had the crater's wild forest broken out of
+its rows
+([#1773](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1773)), because rows
+say that somebody planted them; here somebody did.
+
+**A reef grows at a kelp wall's foot**
+([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). The Kelp
+Labyrinth's walls stand 1,100 and 1,350 m over its corridors, with kelp along their tops and
+nothing on their faces, so 77 % of the view down a corridor was under 2 % light. The owner
+took the walls on 26 December 2026 with some light on those faces, from something at their
+foot. So at High living coral grows there. Where an open cell no deeper than 1,800 m lies
+against Kelp Forest that stands 1,000 m or more over it, one cell in two along the wall
+carries a colony: four to nine growths, the largest at its heart, just up the slope from its
+foot, each leaning with the ground it stands on. The tips of each glow in the water by it, and
+the colony as a whole throws one wide light up the face, so a lit stretch of wall follows a
+dark one and the light has a source that a player can find. An own hull takes that light as it
+takes any source's, on the faces turned to it
+([A hull beside a source](#a-hull-beside-a-source)). The tips' glows are held among
+themselves, apart from the plants' on the wall's top. It is the growth the Coral Ruins
+and the kelp stand already, in their `flora-biolight`
+([style-neon-noir.md](style-neon-noir.md#world-light--the-terrain-carve-outs)). Coral is what
+that ground can wear without saying something false. **Kelp** says that the water round it
+slows and hides a hull, and down there it does neither. **A vent, a crystal or a lamp** says
+heat, a field or people. **An animal's** light reaches no ground. A wall whose foot lies
+deeper than 1,800 m keeps its dark, which is the Abyssal's. The rule names no map, and the
+Labyrinth is the one shipped map with such walls. Its numbers are TUNABLE until the owner
+accepts a frame ([issue-2368](screenshots/issue-2368/reef/README.md)): `REEF` in
+`packages/frontend/src/game/wallReef.ts`, and `HIGH_GRAPHICS.WALL_REEF`.
+
+What people left stands
+beside a place's light, one of each story to a quarter of the chart
+([environments.md](environments.md) "Where they stand"). Sorrowgate is the
+exception and keeps an even scatter: its frames were accepted on it.
+
+A public landmark
 is the one prop a map places by name rather than by cell
 ([graphics-standards.md](graphics-standards.md#1-model-backed-or-deliberately-procedural--no-third-path)
 gate 1), and it keeps the same silence. Its licensed lamp pools are the one exception,
@@ -4586,8 +4693,9 @@ serves both canvases — the GL world and the Pixi mark layer project through it
 **55° below horizontal, yaw to north, focus on the seabed is the *home* frame**, not the
 only one: it is what every match opens on, what the Phase-1 screenshot comparison settled
 against 45° and 62°, and what the `Home` key restores in a single press. Yaw is free and
-continuous; pitch is free within **10°–88°**; the focus clamps to the water column and the
-eye clamps to **25 m of water** (TUNABLE) above the local floor, because a camera under
+continuous; pitch is free within **10°–88°**, and down to **−60°** from a focus off the seabed
+([free-camera.md](free-camera.md) §4, "Looking up"); the focus clamps to the water column and
+the eye clamps to **25 m of water** (TUNABLE) above the local floor, because a camera under
 the seabed renders the inside of the terrain shell. Nothing else is clamped — the player
 looking at a thing is not the player committing a hull to it, so none of the column's
 costs are the camera's to pay.

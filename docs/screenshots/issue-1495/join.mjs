@@ -7,11 +7,13 @@
 //     node .dev-loop/drive-board-tmp.mjs --headed --channel chrome \
 //     --url http://localhost:5173/ --out <dir> \
 //     --steps docs/screenshots/issue-1495/join.mjs
+// SLOT="Shift Change" enters that mission instead of the board's first, the prologue.
 // drive-board-tmp.mjs is the run-game skill's drive.mjs with its title, Solo
 // and lobby steps removed, as docs/screenshots/issue-1463/world.mjs says.
 import { writeFileSync } from 'node:fs';
 
 const ENTRIES = Number(process.env.ENTRIES ?? 3);
+const SLOT = process.env.SLOT;
 
 export default async ({ page }) => {
   const rows = [];
@@ -81,7 +83,8 @@ export default async ({ page }) => {
   };
 
   const enter = async (tag) => {
-    await page.locator('.campaign-slot').first().click();
+    const slots = page.locator('.campaign-slot');
+    await (SLOT === undefined ? slots : slots.filter({ hasText: SLOT })).first().click();
     await page.getByRole('region', { name: 'Briefing' }).waitFor();
     await page.evaluate(() => {
       const gl = window.__gl1495;
@@ -119,7 +122,9 @@ export default async ({ page }) => {
       return { gl, long: window.__long1495.long, frames: window.__long1495.frames };
     });
     const held = await page.evaluate(() => window.__perspectiveProbe?.()?.programHold ?? null);
-    log({ entry: tag, ms: Date.now() - t0, ...r.gl, frames: r.frames, longFrames: r.long, held });
+    // The worst frame once the room's ground had arrived, as the README's table has it.
+    const worstMs = Math.max(0, ...r.long.filter((f) => f.sessionGround === true).map((f) => f.ms));
+    log({ slot: SLOT ?? 'the first', entry: tag, worstMs, ms: Date.now() - t0, ...r.gl, frames: r.frames, longFrames: r.long, held });
   };
 
   const leave = async () => {

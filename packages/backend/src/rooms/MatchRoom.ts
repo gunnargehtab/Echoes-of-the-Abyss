@@ -25,6 +25,7 @@ import {
 } from '@colyseus/core';
 import {
   AiDifficulty,
+  BLOOM_SHARE,
   Faction,
   FREE_WATER_DUEL_MAP_ID,
   FREE_WATER_MAP_ID,
@@ -853,10 +854,19 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
       seats: this.map.spawns.length,
       // Marked so the client can draw an inert site as ground and leave the
       // simulated ones to the live hazard layer, rather than drawing both.
-      hazards: this.map.hazards.map((site) => ({
-        ...site,
-        simulated: isSimulated(site.kind),
-      })),
+      // A garden is a bed of kelp like any other (`Match.seedBlooms`), so it
+      // is listed as one: the client dresses a bed with its ground (#2366), and
+      // learned of a garden only from the first snapshot's hazards before.
+      hazards: [
+        ...this.map.hazards.map((site) => ({ ...site, simulated: isSimulated(site.kind) })),
+        ...(this.map.blooms ?? []).map(({ x, y }) => ({
+          x,
+          y,
+          radiusM: BLOOM_SHARE.TEND_RADIUS_M,
+          kind: 'kelp-entanglement' as const,
+          simulated: true,
+        })),
+      ],
     });
     this.sendTo(client, SERVER_MSG.terrain, {
       ...terrain.serializeOpening(),

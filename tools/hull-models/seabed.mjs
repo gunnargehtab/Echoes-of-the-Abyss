@@ -1609,3 +1609,286 @@ export function tally(root) {
   });
   return { tris, lowest, reach, materials, onFloor };
 }
+
+/* --------------------------------------------------------------------------
+ * The dead works and the two leavings (#2371): env-wreck-hauler,
+ * env-dead-pipeline and env-mining-rig, the three props Block 4's
+ * dead-works variant of ENV STYLE covers, and env-chitin-growth and
+ * env-crystal-shrine beside them. Five files that add no token: the works
+ * wear `structure_rib` under `silt_drift`, the arch study's two, the
+ * growth `carapace` over `stone_dark` and the shrine `abyss_stone` under
+ * `violet_seam`.
+ *
+ * What the three works share is that every part is straight stock placed
+ * and then taken by the ground. A member is a `girder` from one point to
+ * another, a round is a `pipe` or a `shaft` over `ringOf` rings, a plate
+ * is a `hexa` on eight corners, a web frame a `hoop`, and silt a `drift`.
+ * Nothing on them is jittered into shape the way a crag is: a work was
+ * built true, and what says it stopped is where its parts now lie. The
+ * shrine's dressed stones are the same stock, and the growth's plates are
+ * its own script's. A buried part is built whole
+ * and cut at the floor (`sunk`), because the runtime seats a prop by its
+ * lowest vertex (environmentModels.ts): a leg left running under y = 0
+ * would lift the whole rig off the ground by its own burial.
+ * ------------------------------------------------------------------------ */
+
+const vec = (p) => new THREE.Vector3(...p);
+
+/**
+ * The frame across a direction: `side` and `rise`, unit vectors square to
+ * `axis` and to each other, `rise` the nearest to `up` the axis allows. An
+ * axis along `up` takes +x for its side instead.
+ */
+export function across(axis, up = [0, 1, 0]) {
+  const a = vec(axis).normalize();
+  let side = new THREE.Vector3().crossVectors(a, vec(up));
+  if (side.lengthSq() < 1e-10)
+    side = new THREE.Vector3().crossVectors(a, new THREE.Vector3(1, 0, 0));
+  side.normalize();
+  const rise = new THREE.Vector3().crossVectors(side, a).normalize();
+  return { axis: a, side, rise };
+}
+
+/**
+ * A ring of `n` corners about `centre` in the plane across `axis`:
+ * `radius` to each corner, or `[across, through]` for an ellipse's two,
+ * the first corner `phase` radians round from the frame's side toward its
+ * rise. Every ring a script takes from one axis runs the same way round,
+ * which is what `shaft` asks of a run of them.
+ */
+export function ringOf(centre, axis, radius, n, { phase = 0, up } = {}) {
+  const { side, rise } = across(axis, up);
+  const [rs, rr] = typeof radius === 'number' ? [radius, radius] : radius;
+  const c = vec(centre);
+  return Array.from({ length: n }, (_, i) => {
+    const t = phase + (2 * Math.PI * i) / n;
+    return c
+      .clone()
+      .addScaledVector(side, rs * Math.cos(t))
+      .addScaledVector(rise, rr * Math.sin(t))
+      .toArray();
+  });
+}
+
+/**
+ * A straight member from `a` to `b`, `w` across and `h` through: a closed
+ * `shaft` of two rings, four-sided (12 triangles) or, with `sides` 3, a
+ * three-sided brace with one flat down its `rise` side (8). The lattice of
+ * a derrick, a leg, a saddle's cheek, a fallen beam.
+ */
+export function girder(a, b, w, h = w, { up, sides = 4 } = {}) {
+  const axis = vec(b).sub(vec(a));
+  const { side, rise } = across(axis, up);
+  const corners =
+    sides === 3
+      ? [
+          [-0.5, -0.5],
+          [0.5, -0.5],
+          [0, 0.5],
+        ]
+      : [
+          [-0.5, -0.5],
+          [0.5, -0.5],
+          [0.5, 0.5],
+          [-0.5, 0.5],
+        ];
+  const ring = (p) =>
+    corners.map(([s, r]) =>
+      vec(p)
+        .addScaledVector(side, s * w)
+        .addScaledVector(rise, r * h)
+        .toArray()
+    );
+  return shaft([ring(a), ring(b)]);
+}
+
+/**
+ * A length of pipe from `a` to `b`, `n`-sided at `radius` with a flat
+ * down: a closed `shaft`, capped flat at an end that is joined or buried,
+ * and at an end named in `open` turned in over a wall `wall` thick to a
+ * floor `depth` down the bore, so a parted end shows a dark mouth and not
+ * a lid. Wound by its rings' order, since a mouth's rings turn back down
+ * the bore. 2 n + 2 (n - 2) triangles, and 4 n more an open end.
+ */
+export function pipe(a, b, radius, n, { open = [], wall = 0.3, depth = 1.6, up } = {}) {
+  const axis = vec(b).sub(vec(a)).normalize();
+  const phase = -Math.PI / 2 + Math.PI / n;
+  const at = (p, r) => ringOf(p, axis.toArray(), r, n, { phase, up });
+  const mouth = (p, inward) => [
+    at(
+      vec(p)
+        .addScaledVector(axis, inward * depth)
+        .toArray(),
+      radius - wall
+    ),
+    at(p, radius - wall),
+  ];
+  const rings = [];
+  if (open.includes('a')) rings.push(...mouth(a, 1));
+  rings.push(at(a, radius), at(b, radius));
+  if (open.includes('b')) rings.push(...mouth(b, -1).reverse());
+  return shaft(rings, { wound: true });
+}
+
+/**
+ * A plate or a block on eight corners, `b` round one face and `t` the
+ * corners over them in the same order: twelve triangles, stitched edge
+ * against edge and turned outward once by the sign of the volume they
+ * enclose, so the two quads may be given either way round. Not wound
+ * against a point inside: a strake of bow plate is twisted, and a facet of
+ * a twisted block can face its own middle. A strake of hull plate between
+ * two frames, a deck, a cut stone.
+ */
+export function hexa(b, t) {
+  const points = [...b, ...t];
+  const quads = [
+    [0, 3, 2, 1],
+    [4, 5, 6, 7],
+    [0, 1, 5, 4],
+    [1, 2, 6, 5],
+    [2, 3, 7, 6],
+    [3, 0, 4, 7],
+  ];
+  const tris = quads.flatMap(([p, q, r, s]) => [
+    [p, q, r],
+    [p, r, s],
+  ]);
+  let six = 0;
+  for (const [i, j, k] of tris) six += vec(points[i]).dot(vec(points[j]).cross(vec(points[k])));
+  if (!(Math.abs(six) > 1e-12)) throw new Error('hexa: the eight corners enclose no volume');
+  if (six < 0) for (const tri of tris) tri.reverse();
+  return faceted(points, tris);
+}
+
+/**
+ * A web frame: the band between an `outer` ring and an `inner` one of the
+ * same count in the same plane, `thickness` through along `normal`. Eight
+ * triangles a corner, each segment wound away from its own middle. A
+ * hauler's hold frame, seen where her plate is gone.
+ */
+export function hoop(outer, inner, thickness, normal) {
+  const n = outer.length;
+  const half = vec(normal)
+    .normalize()
+    .multiplyScalar(thickness / 2);
+  const points = [];
+  for (const ring of [outer, inner])
+    for (const s of [-1, 1])
+      for (const p of ring) points.push(vec(p).addScaledVector(half, s).toArray());
+  // Four rows of n: outer back, outer front, inner back, inner front.
+  const at = (row, i) => row * n + (i % n);
+  const tris = [];
+  for (let i = 0; i < n; i++) {
+    const corners = [0, 1, 2, 3].flatMap((row) => [at(row, i), at(row, i + 1)]);
+    const inside = middle(corners.map((k) => points[k]));
+    for (const [r0, r1] of [
+      [0, 1],
+      [1, 3],
+      [3, 2],
+      [2, 0],
+    ]) {
+      const [p, q, r, s] = [at(r0, i), at(r0, i + 1), at(r1, i + 1), at(r1, i)];
+      tris.push(facing(points, [p, q, r], inside), facing(points, [p, r, s], inside));
+    }
+  }
+  return faceted(points, tris);
+}
+
+/**
+ * Silt lying against something: a low mound on the floor about
+ * `at` = [x, z], `rx` by `rz` to its foot and turned `yaw` about the
+ * vertical, a shoulder ring at 0.45 of its height and 0.6 of its foot,
+ * drawn `lean` = [dx, dz] of the way to the crown, and the crown point
+ * `h` up over `lean`. Every foot corner is pushed in or out by up to
+ * `rough` of its radius from the script's stream, `n` draws for the foot
+ * and `n` for the shoulder, in that order. Open underneath, where the
+ * floor is: 3 n triangles.
+ */
+export function drift(rnd, { at, rx, rz, h, n = 9, yaw = 0, lean = [0, 0], rough = 0.14 }) {
+  const [cx, cz] = at;
+  const [c, s] = [Math.cos(yaw), Math.sin(yaw)];
+  const place = (x, y, z) => [cx + x * c + z * s, y, cz - x * s + z * c];
+  const ring = (k, y, [lx, lz]) =>
+    Array.from({ length: n }, (_, i) => {
+      const t = (2 * Math.PI * i) / n;
+      const push = 1 + rnd.between(-rough, rough);
+      return place(lx + k * push * rx * Math.cos(t), y, lz + k * push * rz * Math.sin(t));
+    });
+  const foot = ring(1, 0, [0, 0]);
+  const shoulder = ring(0.6, 0.45 * h, [0.5 * lean[0], 0.5 * lean[1]]);
+  const points = [...foot, ...shoulder, place(lean[0], h, lean[1])];
+  const inside = place(0.5 * lean[0], 0.2 * h, 0.5 * lean[1]);
+  const tris = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    tris.push(
+      facing(points, [i, j, n + j], inside),
+      facing(points, [i, n + j, n + i], inside),
+      facing(points, [n + i, n + j, 2 * n], inside)
+    );
+  }
+  return faceted(points, tris);
+}
+
+/**
+ * A part the ground has taken: `geo`'s triangles cut at `floor`, what
+ * stood under it dropped and each triangle the floor crosses kept as the
+ * one or two that stand over it. The cut is left open, since the floor
+ * closes it, so a sunk part is no longer a closed skin and no tool asks
+ * it to face out as one. Flat and non-indexed, like its input; null for a
+ * part wholly under the floor.
+ */
+export function sunk(geo, floor = 0) {
+  const p = geo.attributes.position;
+  const out = [];
+  const cut = (a, b) => {
+    const t = (floor - a[1]) / (b[1] - a[1]);
+    return [a[0] + t * (b[0] - a[0]), floor, a[2] + t * (b[2] - a[2])];
+  };
+  for (let t = 0; t < p.count; t += 3) {
+    const tri = [0, 1, 2].map((k) => [p.getX(t + k), p.getY(t + k), p.getZ(t + k)]);
+    const poly = [];
+    for (let k = 0; k < 3; k++) {
+      const a = tri[k];
+      const b = tri[(k + 1) % 3];
+      const [ain, bin] = [a[1] >= floor, b[1] >= floor];
+      if (ain) poly.push(a);
+      if (ain !== bin) poly.push(cut(a, b));
+    }
+    for (let k = 1; k + 1 < poly.length; k++) {
+      const [a, b, c] = [poly[0], poly[k], poly[k + 1]];
+      const area = vec(b)
+        .sub(vec(a))
+        .cross(vec(c).sub(vec(a)))
+        .length();
+      if (area > 1e-8) out.push(...a, ...b, ...c);
+    }
+  }
+  if (!out.length) return null;
+  const cutGeo = new THREE.BufferGeometry();
+  cutGeo.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
+  cutGeo.computeVertexNormals();
+  return cutGeo;
+}
+
+/**
+ * Take a built prop to the ground: bake every placement into its buffer,
+ * cut every part at the floor (`sunk`), and settle it at its footprint
+ * (`settle`). A part the floor took whole leaves the file, and its name is
+ * returned in `buried` for the script to hold against what it meant to
+ * bury. Returns that and the fit.
+ */
+export function inter(root, footprintM) {
+  bake(root);
+  const buried = [];
+  for (const o of [...root.children]) {
+    if (!o.isMesh) continue;
+    const cut = sunk(o.geometry);
+    if (cut) o.geometry = cut;
+    else {
+      root.remove(o);
+      buried.push(o.name);
+    }
+  }
+  return { fit: settle(root, footprintM), buried };
+}

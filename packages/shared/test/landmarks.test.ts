@@ -82,8 +82,8 @@ describe('the simulation never reads a landmark', () => {
     for (const file of files) {
       const text = readFileSync(file, 'utf8');
       assert.ok(
-        !/PUBLIC_LANDMARKS|landmarkState|landmarkCells|PublicLandmark/.test(text),
-        `${file} reads the landmark table`
+        !/PUBLIC_LANDMARKS|landmarkState|landmarkCells|PublicLandmark|GARDEN_MAPS/.test(text),
+        `${file} reads what a map is only dressed by`
       );
     }
   });

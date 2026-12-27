@@ -257,8 +257,8 @@
  * pitch. The conn view is read at its home pitch only, 55° below the
  * horizontal (`HOME_PITCH_DEG`,
  * packages/frontend/src/game/PerspectiveView.ts). The camera pitches from
- * 10° to 88° on a map (`PITCH_MIN_DEG` and `PITCH_MAX_DEG` there), and
- * from −60°, looking up, in the free-water study (`STUDY_PITCH_MIN_DEG`),
+ * 10° to 88° (`LEVEL_PITCH_DEG` and `PITCH_MAX_DEG` there), and down to
+ * −60°, looking up, from a focus off the seabed (`PITCH_MIN_DEG`),
  * which this file does not read. At 55° a knee bud stands outside its
  * silhouette, and under 55° more parts. It was read again on 5 December
  * 2026 on a raster: every part drawn orthographic at 0.02 m a pixel against the

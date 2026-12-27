@@ -491,7 +491,7 @@ Not a map with markers on it. A scope.
 - **Terrain** — biome wash only, at the desaturated fills in `palette.ts`. No structures, no roads, no detail that competes with returns.
 - **Returns** — same tier fidelity as the world view, scaled down. A Tier-1 haze on the scope is a large soft smear, and a player must not be able to click one to select it.
 - **Echo Marks** — a separate dimmer layer, drawn beneath returns, in a colder hue. Past and present must never share an ink.
-- **The camera box is the compass.** The scope stays north-up, always; the world camera does not ([free-camera.md](free-camera.md)). So the box — the view's true ground footprint, a trapezoid — turns with the camera, and its far edge is drawn heavier to say which way that is. A view that runs past the map's edge is cut there as a polygon, never clamped corner by corner, so the box keeps its true sides and stops at the frame; when the far edge is off the map, the heavy edge is the box's side on the rim the view leaves by (#1558). This is where the correspondence the old yaw lock enforced now lives: the player reads their heading off the instrument built for measuring, rather than off a frame that can no longer be assumed.
+- **The camera box is the compass.** The scope stays north-up, always; the world camera does not ([free-camera.md](free-camera.md)). So the box — the view's true ground footprint, a trapezoid — turns with the camera, and its far edge is drawn heavier to say which way that is. A view that runs past the map's edge is cut there as a polygon, never clamped corner by corner, so the box keeps its true sides and stops at the frame; when the far edge is off the map, the heavy edge is the box's side on the rim the view leaves by (#1558). This is where the correspondence the old yaw lock enforced now lives: the player reads their heading off the instrument built for measuring, rather than off a frame that can no longer be assumed. Where a view looks up past the ground (#2370) there is no footprint to draw, so the eye and the way it faces are marked instead.
 - **The section scope is the study's second reading.** In the free-water study only, a vertical slice along the camera's heading stands beside this scope, in the same ink rules: the plan scope picks a position, the section picks a depth (§9, "Vertical command").
 - **No fog.** There is no explored/unexplored state anywhere in this game. Terrain is always fully drawn; what is hidden is *occupancy*, and occupancy is drawn only as returns. Any "unexplored black" would be the wrong game. §4.5's acoustic veil is not a counter-example and is not drawn here: it is present tense rather than memory, it drains the ground rather than withholding it, and it stays in the world view — this instrument's promise is own force at full clarity, and a mark's own size already says how much to trust it.
 
@@ -618,7 +618,7 @@ The vertical axis needs permanent, glanceable representation ([systems-depth.md]
 - **Descent and ascent** — descending shows the SIG cost as a live spike on the meter; ascending shows a time-to-surface estimate, because the ascent is the part players underestimate.
 - **The Lid is drawn as what it is** — the ribbon's top 150 m carries a threat-red hatch ([systems-depth.md](systems-depth.md) §2, [world.md](world.md)): sour water, priced for everyone. A selected hull inside it shows its sour state on the card's state line (§12.5) — `SOUR — 12 s of grace` counting down, its word in amber, then `SOUR — bleeding · dive below 150 m` in threat red once the water starts keeping the hull. The countdown is the player's own timer on their own hull; it reveals nothing about anyone else.
 - **Floor-following reads as a mode, not a depth** — a hull following the floor (§9: any move onto the ground) shows `FOLLOWING FLOOR` on its card and keeps its ribbon marker, because the marker reports where the hull *is* while the mode explains why that keeps changing. Disengaging at the PR edge (§2's rule) flips the card to the PR badge's warning register, so a hull that stopped following says why it stopped.
-- **The next order's depth is on the ribbon before it is given** — a tick at the camera's focus depth, which is where a click into open water lands once the focus is raised (§9); on the seabed it marks the seabed under the screen's centre, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
+- **The next order's depth is on the ribbon before it is given** — a tick at the depth a click into open water would order: the camera's focus depth, once the hand has raised it (§9). Following a hull never lifts it to the hull. With the focus left on the seabed it marks the seabed under the screen's centre, wherever that goes, and a click there is on the ground. Depth is ordered with the click now, so the depth a click would give has to be readable without giving it.
 
 Implemented in the client scaffold: the ribbon runs down the left edge with a marker per
 selected hull, a ghost marker at its ordered depth and that depth beside it, `→ 1,200 m`
@@ -656,21 +656,21 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | --- | --- |
 | Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts |
 | Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts |
-| Double click | Select every visible unit of that class (`Alt`-click does the same). In the free-water study it also glides to the hull clicked and follows it ([free-camera.md](free-camera.md) §4, "The study's camera feel") |
+| Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel") |
 | Right click | Context order — move, attack a contact, or work a field — given on release. A move lands at a depth as well as a place (below). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
-| Right drag, free-water study only | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #1775**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above |
+| Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
 | `X` | Stop: drop the plan, the route, the chase and the posture, and stand. Depth is a commitment and is left alone, floor-following included |
 | `S` / `D` | Rise / dive the selected hulls by 150 m, without moving the camera or cancelling their horizontal orders. The SQUAD card offers the same two controls |
 | `H` | Hold position: fire at what comes into range, chase nothing, go nowhere. Any move releases it |
-| `1`–`9` | Recall control group; `Ctrl` + digit assigns; `Shift` + digit adds the selection; recall twice to centre, and in the free-water study to glide there and follow the group. A hull aboard a transport stays in its group, and is in hand again when it lands; it counts at its transport when the group is centred (#1337) |
+| `1`–`9` | Recall control group; `Ctrl` + digit assigns; `Shift` + digit adds the selection; recall twice to glide there and follow the group. A hull aboard a transport stays in its group, and is in hand again when it lands; it counts at its transport when the group is centred (#1337) |
 | `0` | Select the army — every hull that fights, wherever it is |
 | Middle drag | Pan |
 | Left + right drag | Move the camera: across pans sideways, up and down raises and sinks the focus through the water column, the water moving with the hand. Either button may land first, and once both are down neither click fires ([free-camera.md](free-camera.md) §4) |
 | Arrows, screen edge | Pan. Edge scrolling is a setting (§14), because a trackpad makes the edge a place the pointer lands by accident |
 | Wheel | Zoom about the cursor |
-| `Shift` + middle drag | Orbit the camera — horizontal yaws, vertical pitches, within 10°–88° ([free-camera.md](free-camera.md) §4) |
+| `Shift` + middle drag | Orbit the camera — horizontal yaws, vertical pitches, within 10°–88°, and on up to −60° from a focus off the seabed ([free-camera.md](free-camera.md) §4) |
 | `Shift` + wheel | Raise / sink the camera's focus through the water column, 150 m a notch: the one-button route beside the left + right drag. **This gesture zoomed before the camera was freed**, and the reassignment is written down here because a mouse interaction that silently changes meaning is the one thing §9 will not do |
 | `Home` | Home the camera — north, 55°, focus back on the seabed. The frame every match opens on, one press away from anywhere |
 | `Space` | Toggle Silent Running for the selection |
@@ -752,21 +752,25 @@ it — there is no plane: a click is on the ground under the cursor, wherever th
 so every move from the home frame onto the seabed follows the floor, and one on a closed roof
 holds under it. A raised focus that a pan pushes onto shallower ground stays raised at that
 depth and keeps its plane, as terrain raises a hull without making it follow the floor.
-Cruising at a depth starts with raising the focus — the
-left + right drag, or `Shift` + wheel — until §8's focus tick sits where the hull should go.
-Attack-move lands the same way, and a queued leg keeps the depth it was given. A rally point
-stays a place on the map: the ground under the cursor, whatever the focus.
+Following a hull moves the picture and not the plane, so a click means what it meant before
+the double-click ([free-camera.md](free-camera.md) §4). Cruising at a depth starts with
+raising the focus — the left + right drag, or `Shift` + wheel — until §8's focus tick sits
+where the hull should go. Attack-move lands the same way, and a queued leg keeps the depth it
+was given. A rally point stays a place on the map: the ground under the cursor, whatever the
+focus.
 
 A structure's footprint holds every hull out at every depth: the simulation gives it no height
-to pass over or under, whatever height the art draws it at (#1214). So the water above a
-structure is a point the hull cannot reach, and a move or an attack-move there is taken to the
-footprint's edge nearest the point, where it ends. A hull coming straight through the centre
-is taken 0.1 rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a
-side to go round. The depth order still runs from the edge, and a leg queued behind the move
-begins. An edge against the map's edge can still hold the hull off its point. Two footprints
-closer than a hull is wide close the water between them (#1361): a hull pressed into the notch
-where both hold it out has no side to go round, so its move ends there, short of the point,
-and the next leg begins.
+to pass over or under, whatever height the art draws it at (#1214). The Kelp Labyrinth is the
+one shipped map where it does, and there a hull may hold its point over or under one
+([systems-depth.md](systems-depth.md) §2). On every other the water above a structure is a
+point the hull cannot reach, and a move or an attack-move there is taken to the footprint's
+edge nearest the point, where it ends. A hull coming straight through the centre is taken 0.1
+rad (17 m for a Light Scout at a Refinery) to one side of the point, so it has a side to go
+round. The depth order still runs from the edge, and a leg queued behind the move begins. An
+edge against the map's edge can still hold the hull off its point. Two footprints closer than a
+hull is wide close the water between them (#1361): a hull pressed into the notch where both
+hold it out has no side to go round, so its move ends there, short of the point, and the next
+leg begins.
 
 The right button acts on **release**, not on press, and so does a left click that an armed
 attack-move or a pending build is waiting for, so that a press can still become the left +
@@ -774,6 +778,12 @@ right drag. One click is armed at a time, the last one armed: a build key or but
 attack-move, and `W` drops a pending build (#1335). The order goes to where the press was, with
 the press's modifiers. What the click asked for is drawn where it asked (§12): the ring that
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
+
+The browser's own menu is held back over the water and the strip, and for a right press that
+began on the water, wherever it ends (#2370). A right drag turns the camera and can end over a
+panel, where Windows asks for that menu as the button comes up. Held back over the whole
+screen, it took with it copying a room code, an order or a log entry (§10) by the mouse; not
+held at all, it would open over the match.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first

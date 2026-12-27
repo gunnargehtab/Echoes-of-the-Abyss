@@ -155,12 +155,19 @@ export interface SimWorld extends IWorld {
    */
   ambientBands: Partial<Record<FaunaSpecies, AmbientBand>>;
   /**
-   * The map lifts docs/systems-depth.md §2's planar limits
-   * (`MapDefinition.volumetric`): only the development crater does, by the
-   * owner's choice on #1754 (docs/free-water-slice.md §9). False everywhere
-   * else, which keeps every shipped map's movement bit-for-bit as it was.
+   * Hulls and structures hold clear in depth as well as in plan
+   * (`MapDefinition.volumetric`): the development crater, by the owner's choice
+   * on #1754 (docs/free-water-slice.md §9), and the Kelp Labyrinth (#2370,
+   * docs/systems-depth.md §2). False everywhere else, so what it lifts moves no
+   * hull on another map.
    */
   volumetric: boolean;
+  /**
+   * A route may climb and dive round ground too: the crater alone. A route's
+   * dive is as loud as an ordered one, which is why the Labyrinth, a map of
+   * walls played for silence, keeps its routes in the plane.
+   */
+  volumetricRoutes: boolean;
   /** Monotonic fixed-step tick counter. */
   tick: number;
   /** Seconds per fixed step. */
@@ -423,6 +430,13 @@ export interface SimWorld extends IWorld {
    */
   structureGrid: SpatialHash;
   /**
+   * The levels those structures block between, each once, as pairs of the depth a
+   * work stands at and the height it is drawn: filled beside `structureGrid`, on
+   * volumetric ground alone. The depth system asks it first, so a climb or a dive
+   * that meets no work's foot or roof costs no query (`holdOffWorks`).
+   */
+  workLevels: number[];
+  /**
    * Broadphase for torpedo fuses, rebuilt each tick a torpedo is in the water.
    *
    * A third grid rather than a reuse of either of the others, for the reason
@@ -441,8 +455,9 @@ export interface SimWorld extends IWorld {
   orderQueues: Map<number, QueuedOrder[]>;
   /**
    * The route each moving hull is following (#431), by entity. Derived
-   * state — from position, order and ground — so not hashed; dropped with
-   * the entity like the order queue is, and for the same reason.
+   * state — from position, order and ground, but for what `PathPlan` excepts —
+   * so not hashed; dropped with the entity like the order queue is, and for the
+   * same reason.
    */
   paths: Map<number, PathPlan>;
   /** One search's worth of scratch, sized to the terrain grid once. */
@@ -597,6 +612,7 @@ export function createSimWorld(
   world.terrain = terrain;
   world.ambientBands = {};
   world.volumetric = false;
+  world.volumetricRoutes = false;
   // The map is built; from here, a cell write is something that happened in
   // the match. That is the distinction the wire and the state hash both need
   // (#197) — the join payload already carries the constructed ground.
@@ -632,6 +648,7 @@ export function createSimWorld(
   world.separationBuffer = [];
   world.stepWork = newStepWork();
   world.structureGrid = new SpatialHash(SEPARATION.CELL_M);
+  world.workLevels = [];
   world.fuseGrid = new SpatialHash(SEPARATION.CELL_M);
   world.fuseBuffer = [];
   world.orderQueues = new Map();

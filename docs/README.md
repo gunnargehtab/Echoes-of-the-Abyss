@@ -208,7 +208,7 @@ The Tetherjelly's second home, once the fifth item here and the one that was wor
 built: [bestiary.md](bestiary.md) §4 settles it as one animal re-homed per map rather than a
 second species, `marr-plateau` names the Kelp Forest band, and *Tend* seeds its shoals and
 clusters (#480). It was expected to be missed on a Kelp Labyrinth map first; in the event the
-Labyrinth's kelp floor is 1,800 m and already holds the duct population, and the map that lacked
+Labyrinth's kelp floor was 1,800 m and already held the duct population, and the map that lacked
 the species was Marr Plateau.
 
 Beyond these four, nothing in the world or storyline docs is planned. A loose end in one of them

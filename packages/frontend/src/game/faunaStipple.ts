@@ -61,7 +61,7 @@ import { DRIFT } from '@echoes/shared';
 import type { JellyCluster, ShoalTell } from '@echoes/shared';
 import { FURNITURE_DOT_GAIN } from './ladder.ts';
 import { FAUNA_COLOR } from './palette.ts';
-import { depthToWorldY } from './perspectiveTerrain.ts';
+import { DEPTH_VISUAL_M_PER_M, depthToWorldY } from './perspectiveTerrain.ts';
 
 // ------------------------------------------------------------ the field
 
@@ -87,6 +87,19 @@ export const JELLY_DOTS_PER_FIELD = JELLY_BELLS_PER_FIELD * DOTS_PER_BELL;
 export const BELL_RADIUS_M = 22;
 const BELL_HEIGHT_M = 16;
 const TENTACLE_M = 44;
+/**
+ * TUNABLE — the least drawn water a bell keeps under its rim (#2372). A field
+ * re-homed to a canopy hangs at 250 m over ground as shallow as 300
+ * (docs/bestiary.md §4, "One species, two waters"), which is 11 drawn metres:
+ * its bells stand clear of the ground, and its tentacles are as long as the
+ * water under them, where 65 to 75% of each was under the seabed.
+ */
+const BELL_CLEAR_M = 9;
+/**
+ * TUNABLE — the seats a field has for a bell whose own spot is rock, on a finer
+ * spiral over the same disc: each about 36 m from the next.
+ */
+const BELL_SEATS = 100;
 /**
  * TUNABLE, render-only — how far a bell's centre may sit above or below the
  * depth the server published, in metres of depth, so the bloom has a body in
@@ -120,8 +133,28 @@ const JELLY_GAIN = FURNITURE_DOT_GAIN.jelly;
 
 // ------------------------------------------------------------ the shoal
 
+/**
+ * TUNABLE — a shoal's fish, and the dots each is drawn in: a dash, its head the
+ * brightest, and every dash of a shoal lying one way (#2372). A cloud of single
+ * dots is what marine snow is, and at 320 m a formed shoal could not be told
+ * from it, on the one tell a silent hull cannot suppress (docs/bestiary.md §4).
+ * Nothing in the water but a school holds a common line. The heading is the
+ * shoal's id's and never changes, so it states no current and no course.
+ */
+export const SHOAL_FISH = 72;
+export const SHOAL_DASH = 3;
 /** §8's dot cap per shoal, formed or scattered. */
-export const SHOAL_DOTS = 72;
+export const SHOAL_DOTS = SHOAL_FISH * SHOAL_DASH;
+/** TUNABLE — metres between a fish's dots, and how bright each is against its head. */
+export const SHOAL_DASH_M = 2.6;
+const SHOAL_DASH_GAIN = [1, 0.65, 0.35] as const;
+/**
+ * TUNABLE — CSS pixels a dot's own 3.2 m spans where a fish's tail begins to
+ * show, and where it shows whole: from about 2 km in to 800 m. Past that the
+ * three would land on one pixel and add up, over the gain the ladder weighs a
+ * shoal by, so a far shoal is the one dot a fish it always was.
+ */
+const SHOAL_TAIL_PX = [1.5, 4] as const;
 /** TUNABLE — a formed shoal's cloud on the plan, and its height, in world
  * units. The old motes sat within ~40 m; the cloud keeps that footprint. */
 export const SHOAL_FORMED_RADIUS_M = 40;
@@ -239,6 +272,8 @@ export class StippleCloud {
       lift: number;
       /** Whether a dot's layout eases in from another (`aBurst`): shoals. */
       burst: boolean;
+      /** Whether a trailing dot shows only where it stands clear of its head: shoals. */
+      dash?: boolean;
     }
   ) {
     this.uniforms = {
@@ -305,6 +340,11 @@ export class StippleCloud {
         '  float trans = exp( - t * t );',
         `  float twinkle = 1.0 - ${f(motion.twinkle)} * ( 0.5 + 0.5 * sin( uTime * ${f((Math.PI * 2) / motion.twinkleS)} + aSeed.x * 7.0 + aSeed.y * 13.0 ) );`,
         `  vAlpha = aSeed.y * burst.z * trans * twinkle * ( 1.0 + ${f(motion.lift)} * beat );`,
+        ...(motion.dash === true
+          ? [
+              `  if ( aDot.w > 0.0 ) vAlpha *= smoothstep( ${f(SHOAL_TAIL_PX[0])}, ${f(SHOAL_TAIL_PX[1])}, uPixelScale / ( max( dist, 1.0 ) * uSizePx.x ) );`,
+            ]
+          : []),
         '  vec4 mvPosition = modelViewMatrix * vec4( world, 1.0 );',
         '  gl_Position = projectionMatrix * mvPosition;',
         '  gl_PointSize = clamp( uPixelScale / max( dist, 1.0 ), uSizePx.x, uSizePx.y );',
@@ -438,14 +478,19 @@ export class FaunaStipple {
     periodS: SHOAL_PULSE_S,
     squeeze: SHOAL_SQUEEZE,
     stretch: 0,
-    trailSqueeze: 0,
+    // A fish breathes in with the shoal whole: its tail as its head does.
+    trailSqueeze: SHOAL_SQUEEZE,
     trailLag: 0,
     twinkle: SHOAL_TWINKLE,
     twinkleS: SHOAL_TWINKLE_S,
     lift: 0,
     burst: true,
+    dash: true,
   });
   private jellyKey = '';
+  private jelliesShown: readonly JellyCluster[] = [];
+  /** The drawn seabed's height, for the water under a bell; none until a ground stands. */
+  private groundY: ((xM: number, yM: number) => number) | null = null;
   private shoalKey = '';
   private shoalsShown: readonly ShoalTell[] = [];
   /** Each shoal's tween, by its public id: what it eases from and to (as a
@@ -479,16 +524,28 @@ export class FaunaStipple {
 
   /** The public layers, as the snapshot carries them. */
   setLife(jellies: readonly JellyCluster[], shoals: readonly ShoalTell[]): void {
-    const jellyKey = jellies.map((j) => `${j.id}:${j.x}:${j.y}:${j.depth}`).join('|');
-    if (jellyKey !== this.jellyKey) {
-      this.jellyKey = jellyKey;
-      this.jellies.write(jellies.length * JELLY_DOTS_PER_FIELD, (anchor, dot, seed) => {
-        jellies.forEach((jelly, i) =>
-          writeField(jelly, i * JELLY_DOTS_PER_FIELD, anchor, dot, seed)
-        );
-      });
-    }
+    this.setJellies(jellies);
     this.setShoals(shoals);
+  }
+
+  /** The drawn seabed, on each rebuild of it: the bells hang over what now stands there. */
+  setGround(groundY: ((xM: number, yM: number) => number) | null): void {
+    this.groundY = groundY;
+    this.jellyKey = '';
+    this.setJellies(this.jelliesShown);
+  }
+
+  private setJellies(jellies: readonly JellyCluster[]): void {
+    this.jelliesShown = jellies;
+    // Never empty, so a new ground writes a colony again and no jellies clear one.
+    const jellyKey = `|${jellies.map((j) => `${j.id}:${j.x}:${j.y}:${j.depth}`).join('|')}`;
+    if (jellyKey === this.jellyKey) return;
+    this.jellyKey = jellyKey;
+    this.jellies.write(jellies.length * JELLY_DOTS_PER_FIELD, (anchor, dot, seed) => {
+      jellies.forEach((jelly, i) =>
+        writeField(jelly, i * JELLY_DOTS_PER_FIELD, anchor, dot, seed, this.groundY)
+      );
+    });
   }
 
   private setShoals(shoals: readonly ShoalTell[]): void {
@@ -556,6 +613,28 @@ export class FaunaStipple {
 
 // ---------------------------------------------------------- the shapes
 
+type GroundY = (xM: number, yM: number) => number;
+
+/** One bell as its field's id draws it, before the ground has a say in where it hangs. */
+interface Bell {
+  x: number;
+  z: number;
+  /** The height it wants: its field's depth, give or take the jitter. */
+  y: number;
+  phase: number;
+  offsets: Float32Array;
+  gains: Float32Array;
+  /** The highest drawn ground under it, once it has a seat. */
+  floorY: number | null;
+}
+
+/** A place on a field's sunflower spiral: radius by the square root of the index, so area is even. */
+function onSpiral(jelly: JellyCluster, turn: number, k: number, of: number) {
+  const r = BELL_AXIS_REACH_M * Math.sqrt((k + 0.5) / of);
+  const a = turn + k * GOLDEN_ANGLE;
+  return { x: jelly.x + Math.cos(a) * r, z: jelly.y + Math.sin(a) * r };
+}
+
 /**
  * One field's bells, written at `base`. Bell axes are spread over the field on
  * a sunflower spiral, turned by the field's id, so a colony fills its circle
@@ -566,35 +645,109 @@ function writeField(
   base: number,
   anchor: Float32Array,
   dot: Float32Array,
-  seed: Float32Array
+  seed: Float32Array,
+  groundY: GroundY | null
 ): void {
   const rng = rngFor(jelly.id, 0x6a656c6c);
   const turn = rng() * Math.PI * 2;
-  for (let b = 0; b < JELLY_BELLS_PER_FIELD; b++) {
-    // Sunflower: radius by the square root of the index, so area is even.
-    const r = BELL_AXIS_REACH_M * Math.sqrt((b + 0.5) / JELLY_BELLS_PER_FIELD);
-    const a = turn + b * GOLDEN_ANGLE;
-    const ax = jelly.x + Math.cos(a) * r;
-    const az = jelly.y + Math.sin(a) * r;
-    const ay = depthToWorldY(jelly.depth + (rng() * 2 - 1) * BELL_DEPTH_JITTER_M);
+  const bells = Array.from({ length: JELLY_BELLS_PER_FIELD }, (_, b): Bell => {
+    const y = depthToWorldY(jelly.depth + (rng() * 2 - 1) * BELL_DEPTH_JITTER_M);
     const phase = rng() * Math.PI * 2;
-    const start = base + b * DOTS_PER_BELL;
     const offsets = bellOffsets(rng);
+    const gains = Float32Array.from({ length: DOTS_PER_BELL }, () => 0.7 + rng() * 0.3);
+    return {
+      ...onSpiral(jelly, turn, b, JELLY_BELLS_PER_FIELD),
+      y,
+      phase,
+      offsets,
+      gains,
+      floorY: null,
+    };
+  });
+  seatBells(jelly, bells, turn, groundY);
+  bells.forEach((bell, b) => {
+    const { x, z, phase, offsets, gains } = bell;
+    const floorY = bell.floorY ?? Number.NEGATIVE_INFINITY;
+    const y = Math.max(bell.y, floorY + BELL_CLEAR_M);
+    // A tentacle reaches a contraction's stretch past its rest, and no further
+    // than a metre short of the ground.
+    const reach = Math.min(1, (y - floorY - 1) / (TENTACLE_M * (1 + BELL_STRETCH)));
     for (let d = 0; d < DOTS_PER_BELL; d++) {
-      const i = start + d;
-      anchor[i * 3] = ax;
-      anchor[i * 3 + 1] = ay;
-      anchor[i * 3 + 2] = az;
-      dot[i * 4] = offsets[d * 4]!;
-      dot[i * 4 + 1] = offsets[d * 4 + 1]!;
-      dot[i * 4 + 2] = offsets[d * 4 + 2]!;
-      dot[i * 4 + 3] = offsets[d * 4 + 3]!;
-      seed[i * 2] = phase;
-      // Tentacles fade toward their tips, so the trail reads as trailing.
+      const i = base + b * DOTS_PER_BELL + d;
       const trail = offsets[d * 4 + 3]!;
-      seed[i * 2 + 1] = JELLY_GAIN * (0.7 + rng() * 0.3) * (1 - 0.5 * trail);
+      anchor[i * 3] = x;
+      anchor[i * 3 + 1] = y;
+      anchor[i * 3 + 2] = z;
+      dot[i * 4] = offsets[d * 4]!;
+      dot[i * 4 + 1] = offsets[d * 4 + 1]! * (trail > 0 ? reach : 1);
+      dot[i * 4 + 2] = offsets[d * 4 + 2]!;
+      dot[i * 4 + 3] = trail;
+      seed[i * 2] = phase;
+      // Tentacles fade toward their tips, so the trail reads as trailing. A bell
+      // with no water to hang in is not drawn.
+      seed[i * 2 + 1] = bell.floorY === null ? 0 : JELLY_GAIN * gains[d]! * (1 - 0.5 * trail);
     }
+  });
+}
+
+/**
+ * Give each bell a seat with water under it at its field's own depth (#2372). A
+ * bell's position says the depth (docs/map-visuals.md §8), so ground that rises
+ * through a field moves a bell aside and never up: lifted onto what stood there,
+ * one of a field at 1,280 m hung at 323 m, over a garden's top. It keeps within
+ * the jitter of the field's depth. Where the server hangs a field on the seabed
+ * itself, it keeps within that of the least water a bell needs over the deepest
+ * ground the field has.
+ */
+function seatBells(
+  jelly: JellyCluster,
+  bells: readonly Bell[],
+  turn: number,
+  groundY: GroundY | null
+): void {
+  if (groundY === null) {
+    for (const bell of bells) bell.floorY = Number.NEGATIVE_INFINITY;
+    return;
   }
+  const spare = Array.from({ length: BELL_SEATS }, (_, k) => onSpiral(jelly, turn, k, BELL_SEATS));
+  const deepestY = Math.min(...spare.map((at) => groundY(at.x, at.z)));
+  const hangY = Math.max(depthToWorldY(jelly.depth), deepestY + BELL_CLEAR_M);
+  const limitY = hangY + BELL_DEPTH_JITTER_M * DEPTH_VISUAL_M_PER_M - BELL_CLEAR_M;
+  const seated: Bell[] = [];
+  const seat = (bell: Bell, x: number, z: number): boolean => {
+    const floorY = highestUnder(groundY, x, z, bell.offsets, limitY);
+    if (floorY === null) return false;
+    Object.assign(bell, { x, z, floorY });
+    seated.push(bell);
+    return true;
+  };
+  // Their own seats first, so a field over open water is the colony it always was.
+  for (const bell of bells.filter((each) => !seat(each, each.x, each.z))) {
+    const away = (at: { x: number; z: number }) => Math.hypot(at.x - bell.x, at.z - bell.z);
+    spare
+      .filter((at) => seated.every((o) => Math.hypot(o.x - at.x, o.z - at.z) >= 2 * BELL_RADIUS_M))
+      .sort((a, b) => away(a) - away(b))
+      .some((at) => seat(bell, at.x, at.z));
+  }
+}
+
+/**
+ * The highest drawn ground under a bell: under its axis and under every dot of
+ * it, since a wall can stand under a tentacle and not under the crown. Null as
+ * soon as any of it is over `limitY`.
+ */
+function highestUnder(
+  groundY: GroundY,
+  x: number,
+  z: number,
+  offsets: Float32Array,
+  limitY: number
+): number | null {
+  let highest = groundY(x, z);
+  for (let d = 0; d < DOTS_PER_BELL && highest <= limitY; d++) {
+    highest = Math.max(highest, groundY(x + offsets[d * 4]!, z + offsets[d * 4 + 2]!));
+  }
+  return highest <= limitY ? highest : null;
 }
 
 /**
@@ -662,8 +815,9 @@ function bellOffsets(rng: () => number): Float32Array {
 }
 
 /**
- * One shoal's motes, written at `base`: a flattened cloud about the shoal's
- * centre, tight while formed and flung wide and dim while scattered. The
+ * One shoal's fish, written at `base`: a flattened cloud about the shoal's
+ * centre, tight while formed and flung wide and dim while scattered, each fish
+ * a dash of `SHOAL_DASH` dots and every dash on the shoal's one heading. The
  * scatter starts on the tick the server says so, because it is the tell; the
  * burst toward this layout is `aBurst`'s, written beside it by `setShoals`.
  */
@@ -678,17 +832,31 @@ function writeShoal(
   const radius = shoal.scattered ? SHOAL_SCATTERED_RADIUS_M : SHOAL_FORMED_RADIUS_M;
   const height = shoal.scattered ? SHOAL_SCATTERED_HEIGHT_M : SHOAL_FORMED_HEIGHT_M;
   const gain = shoal.scattered ? SHOAL_SCATTERED_GAIN : SHOAL_FORMED_GAIN;
+  // The scattered layout is the formed one scaled (`SCATTERED_RATIO`), so a
+  // fish stretches with it: startled, it streaks.
+  const dashM = SHOAL_DASH_M * (radius / SHOAL_FORMED_RADIUS_M);
   const offsets = new Float32Array(SHOAL_DOTS * 4);
-  for (let m = 0; m < SHOAL_DOTS; m++) {
+  for (let fish = 0; fish < SHOAL_FISH; fish++) {
     // Denser at the heart: a shoal is one glow with a ragged edge, not a disc.
     const r = radius * Math.pow(rng(), 0.75);
     const a = rng() * Math.PI * 2;
-    offsets[m * 4] = Math.cos(a) * r;
-    offsets[m * 4 + 1] = (rng() * 2 - 1) * height * 0.5;
-    offsets[m * 4 + 2] = Math.sin(a) * r;
-    offsets[m * 4 + 3] = 0;
+    const y = (rng() * 2 - 1) * height * 0.5;
+    for (let k = 0; k < SHOAL_DASH; k++) {
+      // About the fish's middle, so the dashes add nothing to the shoal's mean.
+      const along = ((SHOAL_DASH - 1) / 2 - k) * dashM;
+      offsets.set([Math.cos(a) * r + along, y, Math.sin(a) * r, 0], (fish * SHOAL_DASH + k) * 4);
+    }
   }
   recentre(offsets, SHOAL_DOTS);
+  // One heading a shoal, from its id: the whole layout turned about its centre.
+  const heading = rngFor(shoal.id, 0x68656164)() * Math.PI * 2;
+  const [cos, sin] = [Math.cos(heading), Math.sin(heading)];
+  for (let m = 0; m < SHOAL_DOTS; m++) {
+    const [x, z] = [offsets[m * 4]!, offsets[m * 4 + 2]!];
+    offsets[m * 4] = x * cos - z * sin;
+    offsets[m * 4 + 2] = x * sin + z * cos;
+    offsets[m * 4 + 3] = (m % SHOAL_DASH) / SHOAL_DASH;
+  }
   const ax = shoal.x;
   const ay = depthToWorldY(shoal.depth);
   const az = shoal.y;
@@ -698,10 +866,12 @@ function writeShoal(
     anchor[i * 3 + 1] = ay;
     anchor[i * 3 + 2] = az;
     dot.set(offsets.subarray(m * 4, m * 4 + 4), i * 4);
-    // Each mote its own phase, so the twinkle is a shimmer rather than a
+    // Each fish its own phase, so the twinkle is a shimmer rather than a
     // blink the whole shoal makes at once.
-    seed[i * 2] = rng() * Math.PI * 2;
-    seed[i * 2 + 1] = gain * (0.6 + rng() * 0.4);
+    const k = m % SHOAL_DASH;
+    seed[i * 2] = k === 0 ? rng() * Math.PI * 2 : seed[(i - k) * 2]!;
+    seed[i * 2 + 1] =
+      k === 0 ? gain * (0.6 + rng() * 0.4) : seed[(i - k) * 2 + 1]! * SHOAL_DASH_GAIN[k]!;
   }
 }
 

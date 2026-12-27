@@ -308,7 +308,7 @@ export function groundNoiseTexture(): DataTexture {
  * texture, and shifting the coordinate by the smoothstep of its fraction makes
  * the bilinear filter interpolate it as value noise does.
  */
-function fragmentPars(mode: GroundDetailMode): string {
+function fragmentPars(mode: GroundDetailMode, window: boolean): string {
   return `
 uniform sampler2D uGroundDetail;
 uniform sampler2D uGroundNoise;
@@ -319,7 +319,7 @@ vec4 groundNoise(vec2 x) {
   vec2 t = x - i;
   return texture2D(uGroundNoise, (i + t * t * (3.0 - 2.0 * t) + 0.5) / ${f(NOISE_SIZE)});
 }
-${mode === 'relief' ? basaltPars() : ''}`;
+${window ? 'uniform vec4 uGroundCells;\n' : ''}${mode === 'relief' ? basaltPars() : ''}`;
 }
 
 /**
@@ -373,8 +373,9 @@ vec2 basaltCrack(vec2 x) {
 `;
 }
 
-function fragmentMain(mode: GroundDetailMode): string {
+function fragmentMain(mode: GroundDetailMode, window: boolean): string {
   const d = SEABED_DETAIL;
+  const cellUv = window ? '(gp - uGroundCells.xy) / uGroundCells.zw' : 'gp / uGroundDetailSize';
   // The one wave under both ends of the layer: Low's dunes, and the lit
   // ground's ridges, which are fewer and wander less for their spacing.
   const { SPACING_M, LEE, MEANDER } = HIGH_GRAPHICS.RIDGE;
@@ -391,7 +392,7 @@ function fragmentMain(mode: GroundDetailMode): string {
   return `
 {
   vec2 gp = vSurveyXZ;
-  vec4 gStrength = texture2D(uGroundDetail, gp / uGroundDetailSize) * ${f(STRENGTH_SCALE)};
+  vec4 gStrength = texture2D(uGroundDetail, ${cellUv}) * ${f(STRENGTH_SCALE)};
   // Derivatives first, outside every branch.
   vec2 gDx = dFdx(gp);
   vec2 gDy = dFdy(gp);
@@ -475,7 +476,7 @@ function fragmentMain(mode: GroundDetailMode): string {
       0.8 * (groundNoise(gp / ${f(d.GRAIN_FINE_M)} + 19.0).a - ${f(GRAIN_MEAN[1])}) *
           smoothstep(${f(d.GRAIN_PX[0])}, ${f(d.GRAIN_PX[1])}, ${f(d.GRAIN_FINE_M)} / gMpp);
 
-${mode === 'relief' ? reliefTail() : paintTail()}
+${mode === 'relief' ? reliefTail(cellUv) : paintTail()}
 }
 `;
 }
@@ -513,7 +514,7 @@ function paintTail(): string {
  * The grain is not relief. It is the silt's own colour, and stays painted
  * into the albedo as Low paints it, under the same cap.
  */
-function reliefTail(): string {
+function reliefTail(cellUv: string): string {
   const d = SEABED_DETAIL;
   const { LEE, RUN_M, FADE, DEPTH: RIDGE_DEPTH, LIP, SKIRT, DUNES, SCOUR } = HIGH_GRAPHICS.RIDGE;
   const { PLATE_M, BEND, HALF_M, DEPTH, EDGE, EDGE_M } = HIGH_GRAPHICS.CRACK;
@@ -553,7 +554,7 @@ function reliefTail(): string {
   // A scour's is the hollow itself, uncentred: the mean is the light's to
   // lose. Silt and basalt keep a share of theirs, and rock, which has little
   // else, the whole.
-  float gBasalt = texture2D(uGroundBasalt, gp / uGroundDetailSize).r;
+  float gBasalt = texture2D(uGroundBasalt, ${cellUv}).r;
   float gQuiet = min(1.0, gStrength.r / ${f(leastDrift)} + gBasalt);
   float gScourHollow = mix(1.0, ${f(SCOUR)}, gQuiet) * (gScour + ${f(SCOUR_MEAN)});
   // The cracks, where the floor is basalt. Turned off the lattice's axes, and
@@ -603,13 +604,19 @@ export interface GroundDetailUniforms {
  * colour — before the veil (veilShading.ts), the ink and the fog. `basalt`
  * (`groundBasaltTexture`) is the lit ground's alone, which is then installed
  * after it: handing one over is what ends the layer as `relief`.
+ *
+ * `cells` is where the two textures lie on the map, when they are not the
+ * map's own: the ring round a placed mission reads its own cells, which start
+ * its pads to the north-west of the mission's (litApron.ts, #2369). The pattern
+ * is still the mission's, by its metres and its current, so it runs on.
  */
 export function installGroundDetail(
   material: Material,
   terrain: TerrainPayload,
   texture: DataTexture,
   source: [number, number] = duneSource(null, terrain),
-  basalt: DataTexture | null = null
+  basalt: DataTexture | null = null,
+  cells: { fromM: [number, number]; sizeM: [number, number] } | null = null
 ): GroundDetailUniforms {
   const mode: GroundDetailMode = basalt === null ? 'paint' : 'relief';
   const uniforms: GroundDetailUniforms = {
@@ -624,12 +631,18 @@ export function installGroundDetail(
     before.call(material, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
     if (basalt !== null) shader.uniforms.uGroundBasalt = { value: basalt };
+    if (cells !== null) {
+      shader.uniforms.uGroundCells = { value: [...cells.fromM, ...cells.sizeM] };
+    }
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${fragmentPars(mode)}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${fragmentMain(mode)}`);
+      .replace('#include <common>', `#include <common>\n${fragmentPars(mode, cells !== null)}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\n${fragmentMain(mode, cells !== null)}`
+      );
   };
   material.customProgramCacheKey = () =>
-    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-3' : ''}`;
+    `${key}:seabed-detail-5${mode === 'relief' ? '-relief-3' : ''}${cells === null ? '' : '-window'}`;
   material.needsUpdate = true;
   return uniforms;
 }

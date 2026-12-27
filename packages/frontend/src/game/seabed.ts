@@ -36,6 +36,7 @@ import { Biome, HIGH_GRAPHICS, SEABED_DETAIL, TERRAIN_LIFT, WORLD } from '@echoe
 import type { TerrainPayload } from '../net/GameClient.ts';
 import type { StoneSeat } from './environment.ts';
 import { BIOME_COLOR, depthShade, reliefTextureGain, ROCK_FACE, scaleRgb } from './palette.ts';
+import { cellBlend } from './authoredFloor.ts';
 import { ROUNDED_CELLS, roundedCellsOf, roundedDistances } from './roundedCells.ts';
 
 /**
@@ -254,14 +255,14 @@ export function bandedFill(terrain: TerrainPayload, xM: number, yM: number): num
 /** Detail wavelengths, metres. Fixed globally so the *field* is continuous and
  * only its per-biome amplitude changes across a region boundary — varying the
  * frequency instead would print the authoring rectangles back onto the noise. */
-const WAVELENGTH_M = 420;
-const FAST_WAVELENGTH_M = 140;
+export const WAVELENGTH_M = 420;
+export const FAST_WAVELENGTH_M = 140;
 /** Coral's sampling grid: ruin-block sized, well above one bake pixel. */
-const BLOCK_M = 90;
+export const BLOCK_M = 90;
 /** Mottle wavelengths, metres — finer than the relief so the variegation
  * reads as surface, not as more shape. Both sit above one bake pixel. */
-const MOTTLE_WAVELENGTH_M = 170;
-const MOTTLE_FAST_WAVELENGTH_M = 55;
+export const MOTTLE_WAVELENGTH_M = 170;
+export const MOTTLE_FAST_WAVELENGTH_M = 55;
 
 /**
  * FNV-1a over the payload's dimensions and floor. The seed is the ground
@@ -300,16 +301,7 @@ function latticeNoise(ix: number, iy: number, seed: number): number {
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-/**
- * The weight a cell centre's neighbour gets at fraction `t` of the way to it,
- * for everything upsampled from cells: the floor, and the relief parameters
- * over it. Linear, so the upsample is the bilinear one docs/map-visuals.md §4
- * rule 1 names. It was a smoothstep, whose zero slope at every centre made
- * each cell a flat tread and put its whole step in an S between two centres,
- * so an authored ramp or curve climbed as a staircase of 250 m terraces
- * (#1532). Either reaches one cell, which the partial rebuilds stand on.
- */
-export const cellBlend = (t: number) => t;
+export { cellBlend };
 
 const NO_RELIEF: BiomeRelief = { amplitudeM: 0, roughness: 0, blockiness: 0, mottle: 0 };
 

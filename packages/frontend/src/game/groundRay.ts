@@ -4,9 +4,10 @@
  *
  * three's `Mesh.raycast` has no bounds tree, so asked of the terrain it tests
  * every triangle: a 64-cell map at four vertices a cell is 131k of them, and
- * the free-water study's eight a cell four times that. The ear asks once a
- * snapshot (`EchoRenderer.earPosition`), and in #2156's container drive the
- * raycast was most of a 44–49 ms task off the frame. The ground is a regular grid in x and z
+ * the free-water study's eight a cell four times that. In #2156's container
+ * drive the raycast was most of a 44–49 ms task off the frame, asked once a
+ * snapshot by the ear, which is over the camera's focus since #2370 and asks
+ * nothing. A click still does. The ground is a regular grid in x and z
  * (`buildHeightGrid`, the index loop in `PerspectiveView.rebuildTerrain`), so
  * the triangles a ray can meet are the ones in the squares its shadow on the
  * grid crosses — a few hundred, not a hundred thousand.
@@ -15,8 +16,7 @@
  * winding are read from the mesh's live buffers, each triangle goes through the
  * same `Ray.intersectTriangle` with the same culling `Mesh.raycast` applies for
  * the material's side, and the distance is measured the same way. So a click
- * on a ridge face still lands on the ridge, and the ear still lands on the
- * ground the player is looking at, not on a placed mission's exterior (#1461).
+ * on a ridge face still lands on the ridge.
  * The test holds the two equal over seeded rays, to a millionth of the distance.
  */
 

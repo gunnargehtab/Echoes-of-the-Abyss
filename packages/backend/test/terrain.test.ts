@@ -18,7 +18,8 @@ import {
   UnitKind,
   maxAudibleRangeM,
 } from '@echoes/shared';
-import { Terrain, shapeContains, type Shape } from '../src/sim/terrain.ts';
+import { MAPS, MISSION_MAPS, terrainFor } from '../src/sim/maps/index.ts';
+import { SOLID, Terrain, shapeContains, type Shape } from '../src/sim/terrain.ts';
 import { EchoLayer } from '../src/sim/systems/echoLayer.ts';
 import { Acoustic, Position } from '../src/sim/components.ts';
 import { createSimWorld, spawnUnit } from '../src/sim/world.ts';
@@ -526,6 +527,80 @@ describe('Terrain water column', () => {
     }
   });
 
+  it('names the next ground up from a depth, and the shallowest on a line (#2391)', () => {
+    const t = new Terrain(2000, 1000, 250, { floorM: 2600 });
+    t.fillGround(500, 0, 250, 1000, { floorM: 1800 });
+    t.fillGround(1500, 0, 250, 1000, { floorM: 700 });
+    assert.equal(t.nextGroundUp(2570), 1800);
+    // Level with ground a hull fits over it already: the next is the one above.
+    assert.equal(t.nextGroundUp(1800), 700);
+    assert.ok(Number.isNaN(t.nextGroundUp(700)), 'there is none above the highest');
+    assert.equal(t.shallowestAlong(100, 100, 400, 900, 670), 2600);
+    assert.equal(t.shallowestAlong(100, 100, 1200, 900, 670), 1800);
+    assert.equal(t.shallowestAlong(100, 100, 1600, 900, 670), 700);
+  });
+
+  it('takes a line past a corner by the cell beside it that lets the hull by (#2391)', () => {
+    // From one cell's middle to that of the next but diagonal, through the corner at
+    // (500, 500). A wall is on one side of the corner, and on the other what `beside` is.
+    const past = (beside: { floorM: number }) => {
+      const t = new Terrain(1000, 1000, 250, { floorM: 2600 });
+      t.fillGround(250, 500, 250, 250, { floorM: 450 });
+      t.fillGround(500, 250, 250, 250, beside);
+      return {
+        t,
+        admits: (depthM: number) => t.segmentAdmits(375, 375, 625, 625, depthM),
+        shallowestM: (depthM: number) => t.shallowestAlong(375, 375, 625, 625, depthM),
+        climbForM: (depthM: number) => t.climbFor(375, 375, 625, 625, depthM, 0),
+      };
+    };
+    const water = past({ floorM: 2600 });
+    assert.ok(water.admits(1770), 'the wall is slid off');
+    assert.equal(water.shallowestM(1770), 2600, 'and is no part of the way');
+    const sill = past({ floorM: 1400 });
+    assert.ok(sill.admits(1370));
+    assert.equal(sill.shallowestM(1370), 1400, 'the way is over the sill');
+    assert.ok(!sill.admits(1770), 'and to a deeper hull there is none');
+    assert.equal(sill.climbForM(1770), 1400, 'the lower of the two is what it climbs for');
+    sill.t.fillGround(500, 500, 250, 250, { floorM: 2600, ceilingM: 1900 });
+    assert.equal(
+      sill.climbForM(1770),
+      Infinity,
+      'but not where the cell past them asks for a dive'
+    );
+  });
+
+  it('says what a hull climbs for on its way to its order, and where that gets it no further (#2394)', () => {
+    // Along the middle of an 1,800 m channel, from 100 m to 1,900 m, past what is in it.
+    const wall = [1000, { floorM: 450 }] as const;
+    const sill = [750, { floorM: 1400 }] as const;
+    const ledge = [750, { floorM: 700 }] as const;
+    const rock = [1000, SOLID] as const;
+    const roof = (x: number, ceilingM: number) => [x, { floorM: 1800, ceilingM }] as const;
+    const under = [roof(0, 520), roof(1000, 800)];
+    // What is in it, the hull's depth, the depth it rises to, and what it climbs for: NaN
+    // where another place may serve it better, Infinity where it climbs for nothing.
+    for (const [what, inIt, depthM, risesToM, floorM] of [
+      ['a wall', [wall], 1770, 0, 450],
+      ['a sill before a wall', [sill, wall], 1770, 0, 1400],
+      ['a wall behind a higher roof', [roof(500, 400), wall], 1770, 0, 450],
+      ['a wall behind a deeper roof', [roof(500, 520), wall], 1770, 0, NaN],
+      ['that wall, ordered to 600 m', [roof(500, 520), wall], 1770, 600, Infinity],
+      ['that wall, at the roof, ordered to 470 m', [roof(500, 520), wall], 520, 470, NaN],
+      ['rock', [rock], 1770, 0, NaN],
+      ['rock, ordered to 300 m', [rock], 1770, 300, Infinity],
+      ['rock, for a hull that keeps its depth', [rock], 1770, Infinity, Infinity],
+      ['a roof to dive under', [roof(1000, 800)], 600, 0, Infinity],
+      ['one deeper than the ground before it', [ledge, roof(1000, 800)], 600, 0, NaN],
+      ['one to dive under, from under a roof', under, 520, 0, NaN],
+      ['that one, for a hull that keeps its depth', under, 520, Infinity, Infinity],
+    ] as const) {
+      const t = new Terrain(2000, 250, 250, { floorM: 1800 });
+      for (const [x, ground] of inIt) t.fillGround(x, 0, 250, 250, ground);
+      assert.equal(t.climbFor(100, 125, 1900, 125, depthM, risesToM), floorM, what);
+    }
+  });
+
   it('makes a roofed passage reachable only from below its roof', () => {
     const t = new Terrain(4000, 4000, 250, { floorM: 2800 });
     t.fillGround(1000, 1000, 1000, 1000, { floorM: 380 });
@@ -571,6 +646,143 @@ describe('Terrain water column', () => {
     assert.equal(wire.ceiling[0], 100);
     assert.equal(wire.floor[wire.cols * wire.rows - 1], 900);
     assert.equal(wire.ceiling[wire.cols * wire.rows - 1], 0);
+  });
+});
+
+describe('a step is tested where it will be stored (#2389)', () => {
+  it('takes no mover from water into rock, at any edge of any shipped map', () => {
+    // `Position` is an f32. A step that ends a hair short of an edge is stored on
+    // it, and the edge is the next cell's: rock the step was never tested against.
+    const out = { x: 0, y: 0 };
+    let refusals = 0;
+    const slipped: string[] = [];
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const terrain = terrainFor(map);
+      const { cols, rows, cellM } = terrain;
+      for (let cell = 0; cell < cols * rows; cell++) {
+        const [cx, cy] = [cell % cols, Math.floor(cell / cols)];
+        // A cell's water is one interval, so a neighbour that refuses any depth that
+        // fits here refuses the floor's own or the ceiling's.
+        for (const depthM of [terrain.floorOfCell(cell), terrain.ceilingOfCell(cell)]) {
+          if (!terrain.admitsCell(cx, cy, depthM)) continue;
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ] as const) {
+            const [nx, ny] = [cx + dx, cy + dy];
+            if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+            if (terrain.admitsCell(nx, ny, depthM)) continue;
+            refusals++;
+            // Half a metre inside, stepping to within every hair of the edge.
+            const edgeX = dx === 0 ? (cx + 0.37) * cellM : Math.max(cx, nx) * cellM;
+            const edgeY = dy === 0 ? (cy + 0.37) * cellM : Math.max(cy, ny) * cellM;
+            const fromX = Math.fround(edgeX - dx * 0.5);
+            const fromY = Math.fround(edgeY - dy * 0.5);
+            for (const hairM of [1e-2, 1e-3, 1e-4, 1e-5, 1e-7]) {
+              const [toX, toY] = [edgeX - dx * hairM, edgeY - dy * hairM];
+              terrain.resolveStep(fromX, fromY, toX, toY, depthM, out);
+              if (terrain.admits(Math.fround(out.x), Math.fround(out.y), depthM)) continue;
+              slipped.push(`${map.id}: ${toX}, ${toY} at ${depthM} m`);
+            }
+          }
+        }
+      }
+    }
+    assert.ok(refusals > 2000, `the premise: ${refusals} refusals at the edges of the maps`);
+    assert.equal(slipped.length, 0, `${slipped.length} steps into rock, the first ${slipped[0]}`);
+  });
+});
+
+describe('a hull put out by another is put in open water (#2390)', () => {
+  const RING_M = 200;
+  const out = { x: 0, y: 0 };
+
+  it('from every place on every shipped map: clear of its carrier, with water all the way', () => {
+    let rock = 0;
+    const wrong: string[] = [];
+    for (const map of [...MAPS, ...MISSION_MAPS]) {
+      const terrain = terrainFor(map);
+      // Three places a cell: hard in one corner, off its middle, and hard in the other.
+      const lattice = [2, 110, 248].map((m) => (m * terrain.cellM) / 250);
+      for (let cell = 0; cell < terrain.cols * terrain.rows; cell++) {
+        const cx = (cell % terrain.cols) * terrain.cellM;
+        const cy = Math.floor(cell / terrain.cols) * terrain.cellM;
+        // The floor's own depth and the roof's: a neighbour that refuses any depth
+        // that fits here refuses one of them.
+        for (const depthM of [terrain.floorOfCell(cell), terrain.ceilingOfCell(cell)]) {
+          if (!terrain.admits(cx, cy, depthM)) continue;
+          for (const at of lattice) {
+            const [x, y] = [Math.fround(cx + at), Math.fround(cy + at)];
+            for (let i = 0; i < 6; i++) {
+              const bearing = (i / 6) * Math.PI * 2;
+              const [tx, ty] = [x + Math.cos(bearing) * RING_M, y + Math.sin(bearing) * RING_M];
+              if (!terrain.admits(tx, ty, depthM)) rock++;
+              terrain.openPlace(x, y, RING_M, bearing, depthM, out);
+              const awayM = Math.hypot(out.x - x, out.y - y);
+              if (awayM > RING_M / 2 - 1 && terrain.segmentAdmits(x, y, out.x, out.y, depthM)) {
+                continue;
+              }
+              wrong.push(`${map.id}: from ${x}, ${y} at ${depthM} m to ${out.x}, ${out.y}`);
+            }
+          }
+        }
+      }
+    }
+    assert.ok(rock > 5000, `the premise: ${rock} places on a ring are rock`);
+    assert.equal(wrong.length, 0, `${wrong.length} put out wrong, the first ${wrong[0]}`);
+  });
+
+  it('takes the place it is asked for, or the nearest round the ring', () => {
+    // A wall 100 m thick from x 1000, which the ring reaches past.
+    const terrain = new Terrain(2000, 2000, 100, { floorM: 1600 });
+    terrain.fillGround(1000, 0, 100, 2000, SOLID);
+    terrain.openPlace(500, 500, RING_M, 0, 900, out);
+    assert.deepEqual([out.x, out.y], [500 + RING_M, 500], 'in open water it is that place');
+    // 100 m from the wall and straight at it: the ring clears it past 60 degrees, and
+    // three sixteenths of the way round is 67.5.
+    terrain.openPlace(900, 500, RING_M, 0, 900, out);
+    const degrees = (Math.atan2(out.y - 500, out.x - 900) * 180) / Math.PI;
+    assert.ok(Math.abs(degrees - 67.5) < 0.01, `it is ${degrees.toFixed(1)} degrees round`);
+    // Hard in a corner, with the map's edge for its other wall. The bearing is a hair
+    // off the axis, as a cosine leaves it.
+    terrain.openPlace(995, 5, RING_M, -Math.PI / 2, 900, out);
+    assert.ok(out.x < 995 && out.y >= 0, `it ended at ${out.x}, ${out.y}`);
+    assert.equal(Math.round(Math.hypot(out.x - 995, out.y - 5)), RING_M);
+    // A place a hair short of the wall is stored on its edge, which is the wall's.
+    terrain.openPlace(800, 500, RING_M - 1e-6, 0, 900, out);
+    assert.ok(out.x < 1000, `a hair short of the wall it ended at x ${out.x}`);
+    // A place somebody has is passed over while there is another, and taken where all
+    // of them are.
+    const south = (_x: number, y: number) => y < 500;
+    terrain.openPlace(500, 500, RING_M, Math.PI / 2, 900, out, south);
+    assert.ok(out.y < 500, `it ended at ${out.x}, ${out.y}`);
+    assert.equal(
+      terrain.openPlace(500, 500, RING_M, 0, 900, out, () => false),
+      0
+    );
+    assert.deepEqual([out.x, out.y], [500 + RING_M, 500]);
+    // Too tight for the ring any way: half of it.
+    terrain.fillGround(0, 0, 2000, 2000, SOLID);
+    terrain.fillGround(500, 500, 200, 200, { floorM: 1600, ceilingM: 0 });
+    terrain.openPlace(600, 600, RING_M, 0, 900, out);
+    assert.equal(Math.round(Math.hypot(out.x - 600, out.y - 600)), RING_M / 2);
+  });
+
+  it('from under a roof its depth is above goes out past the roof, up to twice as far', () => {
+    const terrain = new Terrain(2000, 2000, 50, { floorM: 1600 });
+    // The roof's half width: past the first ring, then past the second.
+    for (const [halfM, wayM] of [
+      [250, 300],
+      [350, 400],
+    ] as const) {
+      const from = 1000 - halfM;
+      terrain.fillGround(from, from, 2 * halfM, 2 * halfM, { floorM: 1600, ceilingM: 520 });
+      terrain.openPlace(1000, 1000, RING_M, 0, 300, out);
+      assert.ok(terrain.admits(out.x, out.y, 300), `it ended at ${out.x}, ${out.y}`);
+      assert.equal(Math.round(Math.hypot(out.x - 1000, out.y - 1000)), wayM);
+    }
   });
 });
 

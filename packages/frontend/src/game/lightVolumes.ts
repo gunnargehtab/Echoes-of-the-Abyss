@@ -138,15 +138,13 @@ export class LightVolumes {
     depthTest: false,
     depthWrite: false,
   });
-  private geometry = new InstancedBufferGeometry();
+  private geometry = LightVolumes.quads(new Float32Array(0));
   private readonly mesh: Mesh;
   private readonly scene = new Scene();
   /** Sources drawn: zero draws no pass. */
   count = 0;
 
   constructor() {
-    this.geometry.copy(new PlaneGeometry(2, 2) as unknown as InstancedBufferGeometry);
-    this.geometry.instanceCount = 0;
     this.mesh = new Mesh(this.geometry, this.material);
     // Drawn through the world's camera, whichever layer its pass has it on.
     this.mesh.layers.enableAll();
@@ -154,13 +152,30 @@ export class LightVolumes {
     this.scene.add(this.mesh);
   }
 
-  /** The sources to draw, as `volumeInstances` lays them out (worldLights.ts). */
-  setLights(instances: Float32Array): void {
+  /** One quad a source. */
+  private static quads(instances: Float32Array): InstancedBufferGeometry {
+    const geometry = new InstancedBufferGeometry();
+    geometry.copy(new PlaneGeometry(2, 2) as unknown as InstancedBufferGeometry);
     const buffer = new InstancedInterleavedBuffer(instances, VOLUME_STRIDE);
-    this.geometry.setAttribute('aCentre', new InterleavedBufferAttribute(buffer, 4, 0));
-    this.geometry.setAttribute('aColour', new InterleavedBufferAttribute(buffer, 4, 4));
-    this.count = instances.length / VOLUME_STRIDE;
-    this.geometry.instanceCount = this.count;
+    geometry.setAttribute('aCentre', new InterleavedBufferAttribute(buffer, 4, 0));
+    geometry.setAttribute('aColour', new InterleavedBufferAttribute(buffer, 4, 4));
+    geometry.instanceCount = instances.length / VOLUME_STRIDE;
+    return geometry;
+  }
+
+  /**
+   * The sources to draw, as `volumeInstances` lays them out (worldLights.ts).
+   *
+   * A new geometry, not a longer buffer: three keeps the first instance count a
+   * geometry draws. A furrow a mission sowed added its lights to a ground
+   * already drawn, and a third of the garden's glows went missing (#2381); the
+   * campaign's next mission, through the same view, would lose its own.
+   */
+  setLights(instances: Float32Array): void {
+    this.geometry.dispose();
+    this.geometry = LightVolumes.quads(instances);
+    this.mesh.geometry = this.geometry;
+    this.count = this.geometry.instanceCount;
   }
 
   /**

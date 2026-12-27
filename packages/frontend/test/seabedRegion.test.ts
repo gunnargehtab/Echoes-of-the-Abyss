@@ -39,6 +39,22 @@ function demoTerrain(): TerrainPayload {
   return { cols, rows, cellM: 250, biomes, floor, ceiling };
 }
 
+/**
+ * Ground that seats a stone whatever the layout: the same 6×5 cells, the east
+ * half trench. The demo map seated one by luck, and a new layout
+ * (environment.ts `PLACES.SALT`) left it none; this seats four or more in every
+ * one of 600 layouts tried.
+ */
+function stonyTerrain(): TerrainPayload {
+  const terrain = { ...demoTerrain(), ceiling: new Array(30).fill(0) };
+  const east = (i: number) => i % terrain.cols >= terrain.cols / 2;
+  return {
+    ...terrain,
+    biomes: terrain.biomes.map((_, i) => (east(i) ? Biome.AbyssalTrench : Biome.OpenWater)),
+    floor: terrain.floor.map((_, i) => (east(i) ? 2600 : 1800)),
+  };
+}
+
 function sliceOf(full: Uint8ClampedArray, fullW: number, rect: CellRect): Uint8ClampedArray {
   const P = SEABED_PX_PER_CELL;
   const x0 = rect.col0 * P;
@@ -168,7 +184,7 @@ describe('the scour round a seated stone', () => {
 });
 
 describe('the bake with seated stones', () => {
-  const terrain = demoTerrain();
+  const terrain = stonyTerrain();
   const seed = seabedSeed(terrain);
   const range = seabedRange(terrain);
   const whole = { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 };
@@ -180,7 +196,7 @@ describe('the bake with seated stones', () => {
   const P = SEABED_PX_PER_CELL;
 
   it('darkens only the cells a stone stands in, and only darkens them', () => {
-    assert.ok(stones.length > 0, 'the demo map seats no stone');
+    assert.ok(stones.length > 0, 'the stony ground seats no stone');
     const holding = new Set(stones.map((s) => s.cellIndex));
     let darkened = 0;
     for (let py = 0; py < bare.h; py++) {
@@ -202,7 +218,7 @@ describe('the bake with seated stones', () => {
     // scour. The ring's rebake must equal a full bake on the new seats, and
     // every cell outside the ring must be the old seated bake's.
     const seatedCell = stones[0]!.cellIndex;
-    const changed = demoTerrain();
+    const changed = stonyTerrain();
     changed.ceiling[seatedCell] = 3000;
     const after = stoneSeats(changed, source);
     assert.ok(

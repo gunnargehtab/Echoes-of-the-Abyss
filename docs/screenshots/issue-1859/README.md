@@ -123,12 +123,13 @@ to 835,327 of the crater's 900,000
 
 Two costs the counts above do not show.
 
-**Writing the beads.** A lantern's 331 points are placed on the CPU every frame. Written
-as #1837 wrote them that was 9.3 ms a frame for 125 jellies; it is 1.3 to 1.8 ms now, and
-0.8 ms held under reduced motion, with every light the same to eleven places
-([beads.mjs](beads.mjs), in Node on this container, and a stopwatch, not a budget).
-`packages/frontend/test/jellyLight.test.ts` holds the work by counting it: 18 sines a
-jelly a frame where there were 720.
+**Writing the beads.** A lantern's 331 points were placed on the CPU every frame.
+Written as #1837 wrote them that was 9.3 ms a frame for 125 jellies. This step brought
+it to 1.3 to 1.8 ms, and 0.8 ms held under reduced motion, with every light the same to
+eleven places ([beads.mjs](beads.mjs), in Node on this container, and a stopwatch, not a
+budget): 18 sines a jelly a frame where there were 720. The card places them since
+[#2367](../issue-2367/README.md), and `packages/frontend/test/jellyLight.test.ts` holds
+that a frame writes none.
 
 **Fragments.** [river.mjs](river.mjs) sums the area of every point's disc, a point never
 drawn narrower than its 1.6 px floor. The bells' own pixels are not in it: a bell is two

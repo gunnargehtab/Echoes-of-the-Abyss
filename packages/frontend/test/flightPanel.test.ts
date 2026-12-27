@@ -39,7 +39,7 @@ const noop = () => {};
  * in their order and its conditions, and the decorative-life disclosure is no
  * longer its first line but the shell's own, in the corner. FLIGHT left the
  * panel with #1775, when NAV became the one way into flight
- * (docs/free-camera.md §4, "The study's camera feel", decision 4).
+ * (docs/free-camera.md §4, "The camera's feel", decision 4).
  */
 describe('free-water camera panel', () => {
   const render = (flight: FlightReading | null) => {

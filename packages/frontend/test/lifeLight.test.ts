@@ -369,8 +369,9 @@ describe('a fry’s own light (#1837)', () => {
 });
 
 describe('a frame’s lights, copied into their clouds (#2087)', () => {
-  // The crater stands 41,375 jelly lights at High, copied every frame. A view
-  // a light, as `subarray` made, cost 3 to 4 ms a frame in a container profile.
+  // The crater's 41,375 jelly lights were copied so every frame at High, until the
+  // card placed them (#2367). A view a light, as `subarray` made, cost 3 to 4 ms a
+  // frame in a container profile.
   const stand = (count: number, stride: 5 | 8) => {
     const staged = new Float32Array(count * stride);
     for (let i = 0; i < staged.length; i++) staged[i] = i + 0.5;

@@ -435,6 +435,15 @@ export const PUBLIC_LANDMARKS: Readonly<Record<string, readonly PublicLandmark[]
   ],
 };
 
+/**
+ * The maps whose Kelp Forest is a Commune garden, sown and tended, with no bed
+ * marked in it: the client stands its kelp in lines (docs/art-direction.md,
+ * "Environmental Shapes"; #2381). Dressing, so it is written as a landmark is,
+ * beside the ground and outside it, and the simulation never reads it. Marr
+ * Plateau's gardens are beds its map marks, so it is not one of these.
+ */
+export const GARDEN_MAPS: ReadonlySet<string> = new Set(['kell-shoulder', 'anholt-furrow']);
+
 /** The two states a landmark is drawn in; gate 1's rule 1 says which. */
 export type LandmarkState = 'intact' | 'ruined';
 

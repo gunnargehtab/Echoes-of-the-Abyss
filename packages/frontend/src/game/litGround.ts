@@ -40,6 +40,7 @@ import { HIGH_GRAPHICS } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { LID_GLOW } from './palette.ts';
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
+import { ROOF_TILT } from './roofStone.ts';
 import { SEABED_PX_PER_CELL, type LitBake } from './seabed.ts';
 import { SEARCHLIGHT_GLSL, SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 
@@ -174,7 +175,7 @@ const LIT_GROUND_KEY = ':lit-ground-10';
  * ground as it was before the shade.
  */
 export const LID_SHADE_UNIFORMS = { uLidShade: { value: 0 } };
-const LIT_ROOF_KEY = ':lit-roof-1';
+const LIT_ROOF_KEY = ':lit-roof-2';
 
 /** The unlit sum the patch replaces: three's basic material, r187. */
 const UNLIT_SUM = 'vec3 outgoingLight = reflectedLight.indirectDiffuse;';
@@ -224,8 +225,9 @@ export function installLitGround(
  * Light the stone over a roofed passage (passages.ts). A roof has no bake of
  * its own: its vertex colour is the Low stone, lifted here by the ground's
  * one gain, and its normal is the face's, read off the drawn triangle and
- * turned to the eye, since a roof is seen from above and from inside a mouth.
- * Install it after the veil, whose hook and key it chains.
+ * turned to the eye, since a roof is seen from above and from inside a mouth,
+ * and tilted by the stone's grain (roofStone.ts), which is 0 with none laid.
+ * Install it after the veil and the grain, whose hooks and key it chains.
  */
 export function installLitRoof(material: MeshBasicMaterial, albedoGain: number): void {
   const before = material.onBeforeCompile;
@@ -244,13 +246,14 @@ export function installLitRoof(material: MeshBasicMaterial, albedoGain: number):
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        `#include <common>\nvarying vec3 vLitWorld;\n${LIT_IRRADIANCE_GLSL}`
+        `#include <common>\nvarying vec3 vLitWorld;\nvec3 ${ROOF_TILT} = vec3( 0.0 );\n${LIT_IRRADIANCE_GLSL}`
       )
       .replace(
         UNLIT_SUM,
         [
           'vec3 litFace = normalize( cross( dFdx( vLitWorld ), dFdy( vLitWorld ) ) );',
           'litFace *= sign( dot( litFace, cameraPosition - vLitWorld ) );',
+          `litFace = normalize( litFace + ${ROOF_TILT} );`,
           `vec3 outgoingLight = diffuseColor.rgb * ${glsl(albedoGain)}`,
           '  * echoesLitIrradiance( litFace, vLitWorld.y ) * 0.3183098861837907;',
         ].join('\n')

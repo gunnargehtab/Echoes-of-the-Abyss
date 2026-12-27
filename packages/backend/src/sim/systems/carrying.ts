@@ -168,15 +168,24 @@ function board(world: SimWorld, carrier: number, eid: number): void {
   Acoustic.sig[eid] = 0;
 }
 
+/** Reused across landings: `Terrain.openPlace` writes here rather than allocating. */
+const berth = { x: 0, y: 0 };
+
+/** How far off each other two hulls touch. */
+const apart = (a: number, b: number): number =>
+  unitRadiusM(Unit.kind[a] as UnitKind) + unitRadiusM(Unit.kind[b] as UnitKind);
+
 /**
  * Land a carrier's whole hold around it, at its depth. Returns what landed.
  *
  * A ring, not a pile: `HOLD.LANDING_RING_RADII` of the carrier's own radius,
- * spread evenly, so separation has nothing to untangle on the tick the hold
- * opens. Each landed hull arrives with no orders and no posture — where it
- * is and how deep it is are the carrier's, and the rest is the player's next
- * order. The Antiphon's landing carries the Spire's grant on a clock, on the
- * hulls it landed and nothing else (docs/units.md).
+ * spread evenly, so in open water separation has nothing to untangle on the tick
+ * the hold opens. Where a place on it is rock the hull takes the nearest free one
+ * that is not (#2390), and in a corner with none left, one that is taken.
+ * Each landed hull arrives with no orders and no posture — where it is and how
+ * deep it is are the carrier's, and the rest is the player's next order. The
+ * Antiphon's landing carries the Spire's grant on a clock, on the hulls it
+ * landed and nothing else (docs/units.md).
  */
 export function landHold(world: SimWorld, carrier: number): number[] {
   const aboard = world.holds.get(carrier);
@@ -193,8 +202,16 @@ export function landHold(world: SimWorld, carrier: number): number[] {
     const angle = (i / landed.length) * Math.PI * 2;
     removeComponent(world, Carried, eid);
     addComponent(world, Position, eid);
-    Position.x[eid] = world.terrain.clampXM(cx + Math.cos(angle) * ring);
-    Position.y[eid] = world.terrain.clampYM(cy + Math.sin(angle) * ring);
+    // Clear of those landed before it: beside a wall two can want one place.
+    const free = (x: number, y: number) =>
+      landed
+        .slice(0, i)
+        .every(
+          (other) => Math.hypot(Position.x[other]! - x, Position.y[other]! - y) >= apart(other, eid)
+        );
+    world.terrain.openPlace(cx, cy, ring, angle, depth, berth, free);
+    Position.x[eid] = berth.x;
+    Position.y[eid] = berth.y;
     Position.depth[eid] = depth;
     Velocity.x[eid] = 0;
     Velocity.y[eid] = 0;

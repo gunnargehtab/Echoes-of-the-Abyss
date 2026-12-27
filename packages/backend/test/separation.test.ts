@@ -20,6 +20,7 @@ import {
   structureStatsFor,
   unitRadiusM,
 } from '@echoes/shared';
+import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -678,6 +679,44 @@ describe('separation', () => {
     });
   });
 
+  for (const [mapId, from, to] of [
+    ['abyssal-rift-corridor', [6025, 3625], [6875, 3475]],
+    ['ventfront-divide', [5725, 2625], [6225, 2275]],
+  ] as const) {
+    it(`never shoves a hull into the rock beside its fleet: ${mapId} (#2389)`, () => {
+      // Eight hulls over deep ground, sent by one ordinary click along a cliff.
+      // The ones behind press the ones in front along its edge.
+      const match = new Match(mapById(mapId), { fauna: false, seed: 9 });
+      match.addPlayer(0, Faction.Directorate);
+      const { terrain } = match.world;
+      const fleet = [...Array(8).keys()].map((i) => {
+        const x = from[0] + (i % 4) * 60 - 90;
+        const y = from[1] + (i >> 2) * 60 - 30;
+        const depth = terrain.floorAt(x, y) - 30;
+        const hull = { kind: UnitKind.Corvette, slot: 0, faction: Faction.Directorate };
+        return spawnUnit(match.world, { ...hull, x, y, depth });
+      });
+      match.orderMoves(0, fleet, to[0], to[1], false, terrain.floorAt(to[0], to[1]));
+      const inRock = new Set<number>();
+      let worstM = 0;
+      for (let t = 0; t < 20; t += 1 / SIM.TICK_HZ) {
+        match.update(STEP_MS);
+        for (const eid of fleet) {
+          const floorM = terrain.floorAt(Position.x[eid]!, Position.y[eid]!);
+          const underM = Position.depth[eid]! - floorM;
+          if (underM <= 0) continue;
+          inRock.add(eid);
+          worstM = Math.max(worstM, underM);
+        }
+      }
+      assert.equal(
+        inRock.size,
+        0,
+        `${inRock.size} of 8 in the rock, up to ${worstM.toFixed(0)} m under its top`
+      );
+    });
+  }
+
   it('does not change what movement was already for', () => {
     // Separation is a correction, not a replacement: a lone unit must still
     // arrive exactly where it was sent, and silent running must still be slow.
@@ -790,6 +829,47 @@ describe('separation', () => {
         `${work.separationCells} cell probes, ${work.acquisitionPairs} acquisition candidates, ` +
         `worst tick ${match.worstStepMsCost.toFixed(3)} ms (${perTick.toFixed(3)} ms/tick mean)`
     );
+  });
+
+  it('stays inside it where a work holds hulls in depth, with the whole crowd diving', () => {
+    // On the Kelp Labyrinth the depth system asks what is over and under a hull
+    // that changes depth (docs/systems-depth.md §2, #2370). Asked every tick, the
+    // crowd probed 6,798 cells; asked on the tick a hull meets a work's own foot
+    // or roof, 4,408.
+    const HULLS = 200;
+    const match = new Match(KELP_LABYRINTH, { fauna: false, seed: 8 });
+    for (let slot = 0; slot < 4; slot++) match.addPlayer(slot, slot as Faction);
+    for (let i = 0; i < 24; i++) {
+      spawnStructure(match.world, {
+        kind: StructureKind.SentinelTurret,
+        slot: i % 4,
+        faction: (i % 4) as Faction,
+        x: 3500 + (i % 6) * 200,
+        y: 3500 + Math.floor(i / 6) * 250,
+        prebuilt: true,
+      });
+    }
+    const crowd = Array.from({ length: HULLS }, (_, i) => {
+      const eid = spawnUnit(match.world, {
+        kind: (i % 5) as UnitKind,
+        slot: i % 4,
+        faction: (i % 4) as Faction,
+        x: 3600 + ((i * 37) % 800),
+        y: 3600 + ((i * 53) % 800),
+      });
+      // Turrets among them, and this counts a crowd rather than a fight.
+      Health.max[eid] = Health.hp[eid] = 1e7;
+      return eid;
+    });
+    for (let i = 0; i < 420; i++) {
+      if (i % 200 === 0) {
+        for (const [k, eid] of crowd.entries()) match.orderDepth(k % 4, eid, i % 400 ? 500 : 2300);
+      }
+      match.update(STEP_MS);
+    }
+    const { separationPairs, separationCells } = match.worstStepWork;
+    assert.ok(separationPairs <= 8_000, `${separationPairs} pair tests in the worst tick`);
+    assert.ok(separationCells <= 6_000, `${separationCells} cells probed in the worst tick`);
   });
 
   it('does not raise the acquisition worst case by giving ordered guns point defence', () => {

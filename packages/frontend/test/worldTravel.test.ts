@@ -77,7 +77,7 @@ import {
 } from './support/headless.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
 import { saveSettings, loadSettings } from '../src/settings/store.ts';
-import { HOME_DOLLY_M, type CameraFrame } from '../src/game/PerspectiveView.ts';
+import { HOME_DOLLY_M, HOME_PITCH_DEG, type CameraFrame } from '../src/game/PerspectiveView.ts';
 import { WorldBackdrop, type WorldBackdropProps } from '../src/game/WorldBackdrop.tsx';
 import { overviewDepthAtM, overviewGrid } from '../src/game/worldOverview.ts';
 import {
@@ -840,6 +840,33 @@ describe('a second placed mission, in the same world (#1598)', () => {
     assert.equal(view.rehome(SORROWGATE_REGION), false, "never under a session's ground");
     assert.equal(view.setLook('sorrowgate'), false);
     worldView.release(lent.claim);
+  });
+
+  it('opens a session square at once, however the last match left the camera', async () => {
+    // The last match's feel stayed on the shared view, so the next session's
+    // Home glided: it opened turned 112.5° and took 0.7 s to reach north.
+    const gl = new HeadlessWebGLRenderer();
+    const host = createHost(1280, 720) as unknown as HTMLElement;
+    const devices = { glRenderer: () => gl.asRenderer(), environment: gl.environment };
+    const first = worldView.acquire(ATTENDING_INTAKE_HEADER.id, host, devices)!;
+    const view = first.view;
+    view.setActive(true);
+    view.setReducedMotion(false);
+    view.setCameraFeel(true);
+    view.setTerrain(terrainOf(BANDING_GROUND_REGION, BANDING_GROUND_GROUND));
+    for (const takeover of [false, true]) {
+      view.setCameraFeel(true);
+      view.orbitBy(200, 60);
+      await frameAt(1);
+      assert.ok(Math.abs(view.frame.yawDeg) > 90, `the premise: turned ${view.frame.yawDeg}`);
+      if (!takeover) worldView.release(first.claim);
+      const next = worldView.acquire(ATTENDING_INTAKE_HEADER.id, host, devices)!;
+      assert.equal(next.view, view, 'the same view');
+      assert.equal(view.frame.yawDeg, 0);
+      assert.equal(view.frame.pitchDeg, HOME_PITCH_DEG);
+      assert.equal(view.feelReading, null, 'and no hand on it until a match takes it');
+      if (takeover) worldView.release(next.claim);
+    }
   });
 
   it("takes a return from Intake back to the pilot's board, and the prologue home again", async () => {

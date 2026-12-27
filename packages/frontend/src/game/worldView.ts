@@ -106,6 +106,10 @@ export class WorldViewHost {
       this.view.resetForNewMatch();
       this.view.clearTerrain();
     }
+    // The last match's feel goes too, whoever comes next: the board and a travel
+    // keep the instant camera (docs/free-camera.md §4), and a match's renderer
+    // turns it on.
+    this.view?.setCameraFeel(false);
     if (this.view !== null && !this.dress(this.view, missionId, look, as)) this.dispose();
     if (this.view === null) {
       // Placed in the world, so its border is drawn and faded (#1461).
@@ -118,7 +122,7 @@ export class WorldViewHost {
     // Every session opens on the same frame a fresh view would: north, the
     // home pitch, the focus on the ground. The fit to the map follows when
     // the session's ground arrives. A return keeps the frame it was left on.
-    if (as !== 'return') this.view.home();
+    if (as !== 'return') this.view.squareUp();
     const claim = Symbol('world-view-session');
     this.holder = claim;
     return { view: this.view, claim };

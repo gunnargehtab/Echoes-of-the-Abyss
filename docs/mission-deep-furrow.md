@@ -42,7 +42,7 @@ the scar branches under the shoulder: a cleft below the lanes *Tend* heard from 
 ([mission-tend.md](mission-tend.md) §7), a doorway no plateau's lane had ever gone down. Ten years
 ago Sefa Anholt seeded one furrow of its floor. It grew, it has been tended since whatever any
 plateau was turning, and today it is a green terrace on bare rock, lit from its own pigment, one
-row wide. [world-map.md](world-map.md) §3 now carries the entry, at this document's depths.
+furrow wide. [world-map.md](world-map.md) §3 now carries the entry, at this document's depths.
 
 Three facts about that water decide the whole mission, and none of them is a fence.
 
@@ -782,7 +782,7 @@ is the point, and this document agrees in writing.
 > We're not going to tell you what to do down there. We couldn't if we wanted to, and past the
 > layer we won't be able to hear whether you did.
 >
-> The furrow's ten years old and one row wide. Sefa's people have tended it since the proof,
+> The garden's ten years old and one furrow wide. Sefa's people have tended it since the proof,
 > whatever the plateaus were turning at the time, and it holds. We're saying *holds* the way
 > we'd say it of a row: a hull of ours that isn't rated for that water sits on that ground and
 > pays nothing for it, and the water over it takes sound the way the rows at home take it.

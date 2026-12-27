@@ -782,7 +782,10 @@ replacing losses in the middle of a fight is audible doing it. That is the tell 
 bought with: you cannot hear the flight, and you can hear the deck.
 
 The craft enters the water on a ring 2.5 hull-radii from the carrier, at **the carrier's own
-depth**.
+depth**. Where rock is in the way of its place there or of its station beyond, it takes the
+nearest bearing that has water all the way
+([#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390)): the ground lifts
+whatever stands in it, and a craft holds its band.
 
 ### What a craft does
 
@@ -794,11 +797,15 @@ In order, every tick:
    ordered hull does.
 2. **Whatever it can reach, if the carrier has no target.** A craft is an armed hull and
    auto-acquires like one (§4), inside its own 300–500 m.
-3. **Station, otherwise.** It holds a ring around its carrier and follows it there.
+3. **Station, otherwise.** It holds a ring around its carrier and follows it there, by the
+   same rule beside a wall, and passes over a place inside a building's footprint
+   ([#2398](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2398)).
 
-**A craft goes round its carrier, never through it.** The launch ring is fixed to the map, not
-to the target, so a craft can enter the water astern with its target on the far side of the
-hull that launched it. It steers round that hull, and where the two touch it is the craft that
+**A craft goes round its carrier, never through it.** The launch ring is fixed to the map,
+not to the target, so a craft can enter the water astern with its target on the far side of
+the hull that launched it. It steers round that hull on the side its target lies, or on the
+side that is water where that one is a wall. On the way to a turn of its route it keeps to
+the side it took until the hull is out of its way. Where the two touch it is the craft that
 gives way: a flight that shoved its carrier toward the fight would undo the kilometre it
 exists to buy.
 

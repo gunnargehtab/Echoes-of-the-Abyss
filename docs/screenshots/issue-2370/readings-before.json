@@ -1,0 +1,232 @@
+{
+ "url": "http://localhost:5174/?map=ventfront-divide",
+ "eased": false,
+ "hull": {
+  "id": 1038,
+  "name": "Light Scout",
+  "xM": 1020,
+  "zM": 1550,
+  "clickedAt": {
+   "x": 617,
+   "y": 351
+  }
+ },
+ "summary": [
+  {
+   "mark": "look up: a 120 px flick from the opening frame",
+   "frames": 33,
+   "distanceM": [
+    2600,
+    2600
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    21.6
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": 1
+   },
+   "focusPathM": 0,
+   "eyeOutM": 2600,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "look up: 56 px back, held still",
+   "frames": 6,
+   "distanceM": [
+    2600,
+    2600
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    21.6,
+    37.2
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": 1
+   },
+   "focusPathM": 0,
+   "eyeOutM": 2601,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "orbit: 144 px across, let go moving",
+   "frames": 23,
+   "distanceM": [
+    2600,
+    2600
+   ],
+   "turnedDeg": 81,
+   "pitchDeg": [
+    37.2,
+    37.2
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": 1,
+    "pitch": null
+   },
+   "focusPathM": 0,
+   "eyeOutM": 2601,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "home: from the turned view",
+   "frames": 12,
+   "distanceM": [
+    2600,
+    2600
+   ],
+   "turnedDeg": 81,
+   "pitchDeg": [
+    37.2,
+    55
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": 1,
+    "pitch": 1
+   },
+   "focusPathM": 0,
+   "eyeOutM": 2598,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "wheel: three notches in",
+   "frames": 13,
+   "distanceM": [
+    2600,
+    1953
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    55
+   ],
+   "largestFrame": {
+    "distance": 0.36,
+    "turn": null,
+    "pitch": null
+   },
+   "focusPathM": 194,
+   "eyeOutM": 1956,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "pan: 192 px, let go moving",
+   "frames": 22,
+   "distanceM": [
+    1953,
+    1953
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    55
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": null
+   },
+   "focusPathM": 304,
+   "eyeOutM": 1956,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "pan: held still, then let go",
+   "frames": 7,
+   "distanceM": [
+    1953,
+    1953
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    55
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": null
+   },
+   "focusPathM": 303,
+   "eyeOutM": 1947,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": null,
+   "followGapM": null
+  },
+  {
+   "mark": "follow: double-click the Light Scout",
+   "frames": 14,
+   "distanceM": [
+    1400,
+    1400
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    55
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": null
+   },
+   "focusPathM": 0,
+   "eyeOutM": 1397,
+   "following": false,
+   "hullMovedM": 0,
+   "hullDepthM": 600,
+   "followGapM": null
+  },
+  {
+   "mark": "follow: the hull sent off",
+   "frames": 32,
+   "distanceM": [
+    1400,
+    1400
+   ],
+   "turnedDeg": 0,
+   "pitchDeg": [
+    55,
+    55
+   ],
+   "largestFrame": {
+    "distance": null,
+    "turn": null,
+    "pitch": null
+   },
+   "focusPathM": 0,
+   "eyeOutM": 1397,
+   "following": false,
+   "hullMovedM": 549,
+   "hullDepthM": 670,
+   "followGapM": null
+  }
+ ]
+}

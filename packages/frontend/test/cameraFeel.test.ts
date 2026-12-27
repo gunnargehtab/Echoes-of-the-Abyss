@@ -13,7 +13,7 @@ import {
 } from '../src/game/cameraFeel.ts';
 
 /**
- * docs/free-camera.md §4, "The study's camera feel" (#1775): the six rules as
+ * docs/free-camera.md §4, "The camera's feel" (#1775): the six rules as
  * arithmetic, before any renderer is booted. The renderer's own tests hold
  * the same rules through the real class (rendererCamera.test.ts).
  */
@@ -41,7 +41,7 @@ function settle(feel: OrbitFeel, drawn: OrbitPose, limit = 600): number {
   return Number.POSITIVE_INFINITY;
 }
 
-describe('the study camera feel, as arithmetic (#1775)', () => {
+describe('the camera’s feel, as arithmetic (#1775)', () => {
   it('eases a step by e every EASE_S, and arrives exactly rather than chasing for ever', () => {
     assert.equal(easeShare(0), 0);
     assert.ok(Math.abs(easeShare(CAMERA_FEEL.EASE_S) - (1 - 1 / Math.E)) < 1e-12);
@@ -247,6 +247,35 @@ describe('the study camera feel, as arithmetic (#1775)', () => {
       assert.ok(step <= glideOnly + k * 150 + 1e-6, `frame ${i} moved ${step} m of depth`)
     );
     assert.equal(stepped.drawn.depthM, 950, "the notch's depth arrives");
+  });
+
+  it('eases a tilt the ground pushed up back onto its glide, at a ridge and past the glide’s end', () => {
+    // A press on the scope while looking up. `PerspectiveView` raises the tilt
+    // after each step where the eye would be in the ground, as here.
+    const glideFrames = Math.ceil(CAMERA_FEEL.GLIDE_S / FRAME_S);
+    for (const [from, to] of [
+      [8, 14],
+      [glideFrames - 4, glideFrames + 4],
+    ] as const) {
+      const drawn = pose({ pitch: -0.9 });
+      const feel = new OrbitFeel(drawn);
+      feel.jump(drawn, 600);
+      feel.goal.x = 6000;
+      let fell = 0;
+      for (let frame = 1; frame <= 4 * glideFrames; frame++) {
+        const was = drawn.pitch;
+        feel.step(drawn, FRAME_S, flatSeabed, false);
+        fell = Math.max(fell, was - drawn.pitch);
+        if (frame >= from && frame <= to) drawn.pitch = Math.max(drawn.pitch, 0.1);
+      }
+      // The ease's own first frame, of the whole radian it had been pushed up.
+      assert.ok(
+        fell <= easeShare(FRAME_S) + 1e-9,
+        `a ridge at ${from} to ${to}: ${fell.toFixed(2)} rad`
+      );
+      assert.equal(drawn.pitch, -0.9, 'and it is back where the player had it');
+      assert.equal(drawn.x, 6000, 'with the glide where it was sent');
+    }
   });
 
   it('starts a jump clean after a step made mid-glide (rule 5)', () => {

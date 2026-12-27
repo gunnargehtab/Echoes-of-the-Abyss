@@ -95,7 +95,7 @@ export const SETUP_CARD: Readonly<Record<string, string>> = {
   [ABYSSAL_RIFT_CORRIDOR_HEADER.id]:
     'Two seats, one at each end of a long, deep trench. Narrow choke points, and pressure that wears down a hull in the deepest water.',
   [KELP_LABYRINTH_HEADER.id]:
-    'Four seats round a kelp maze, where a hull is hard to hear. Winding routes, hidden tunnels, and the crystal at its centre.',
+    'Four seats round a kelp maze, where a hull is hard to hear. Go round its walls, over them or under them, to the crystal at its centre. Hulls can pass over and under each other here.',
 };
 
 export function mapHeaderById(id: string): MapHeader | undefined {
