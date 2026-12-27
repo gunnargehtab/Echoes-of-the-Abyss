@@ -2,7 +2,8 @@
 
   python3 docs/screenshots/issue-2429/sheet.py <frames dir> <picked mock-up's dir>
 
-The frames dir holds what fall.mjs wrote with TAG=before, built, hud, m and ring; the mock-up's
+The frames dir holds what fall.mjs wrote with TAG=before, built, hud, m and ring, and with a colour-vision
+palette's name for TAG, in that palette; the mock-up's
 holds e-H-v3-4.png, e-H-v3-8.png and e-F-v3-4.png, the frames the owner picked from.
 """
 
@@ -84,5 +85,9 @@ sheet(
 for second, name in (("4", "4s"), ("8", "8s"), ("10", "10s"), ("20.4", "down")):
     cut = Image.open(FRAMES / f"ring-H-{second}.png").convert("RGB").crop((800, 370, 1120, 530))
     cut.save(OUT / "rings" / f"{name}.png", optimize=True)
+for palette in ("protanopia", "deuteranopia", "tritanopia"):
+    for second, name in (("8", "8s"), ("20.4", "down")):
+        cut = Image.open(FRAMES / f"{palette}-H-{second}.png").convert("RGB").crop((800, 370, 1120, 530))
+        cut.save(OUT / "rings" / f"{palette}-{name}.png", optimize=True)
 for name, frame in (("hud-opening.jpg", "hud-H-8.png"), ("hud-pier.jpg", "hud-F-8.png")):
     Image.open(FRAMES / frame).convert("RGB").save(OUT / name, quality=88)

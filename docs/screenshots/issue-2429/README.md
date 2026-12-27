@@ -11,10 +11,13 @@ The frames are a software rasteriser's. None is offered for acceptance: that is 
 ## The target
 
 The mock-up the owner picked, in the middle column of the first two sheets: dust that hangs for a moment where the arch
-stood, then rolls out over the flight. The build is the same 384 puffs on the same paths, but for two things:
+stood, then rolls out over the flight. The build is the same 384 puffs on the same paths, but for three things:
 
 - **It has no cards.** The mock-up drew flat cards of light. The build draws soft balls that end where the ground, the wall or
   a hull does.
+- **Each puff sends 10 to 17 % more light through its heart**, since a ball that a wall or the floor cuts gives less than a
+  whole card did: 0.045 of the silt's colour, for 0.03 of a paler one. In eleven windows of the sheets below the two read
+  within 5 of 255 of each other ([pick.py](pick.py)): the wall at the pier 49 for 53, its foot 66 for 61.
 - **No searchlight lights it.** The mock-up's dust took the player's beams. In the mission none stands there while the dust
   does, but for the second an escort dives.
 
@@ -28,7 +31,7 @@ stood, then rolls out over the flight. The build is the same 384 puffs on the sa
 
 With the HUD, 8 s after the fall: [the opening](hud-opening.jpg) and [the pier](hud-pier.jpg).
 
-![Twelve moments from the opening: debris at 0.2 s, the arch's outline in dust from 0.6 s, sinking from 4 s, a low sheet over the escorts by 8 s, thin at 12 s and gone to the eye at 14 s](moments.jpg)
+![Twelve moments from the opening: falling blocks at 0.2 and 0.6 s, dust at the foot at 1.5 s, the arch's outline whole in it at 2.5 s, sinking from 4 s, a low sheet over the escorts by 8 s, thin at 12 s and gone to the eye at 14 s](moments.jpg)
 
 The [clip](clip.mp4) is the first 16 s of it, until nothing of the dust is left to see, with the camera coming down from the
 opening to the flight. The dust's clock is held for each of its frames, so the clip runs at the fall's own speed.
@@ -45,20 +48,20 @@ with the first five seconds [side by side](start.mp4). The owner took the third 
 - **In 1.5 s.** It fills from the foot, so the place is bare at its crown for a moment.
 - **In 2.5 s, as in the mock-up (taken, built).** The place stands bare for the first second, but for falling blocks.
 
-From 3.5 s on the three are the same. [start.py](start.py) says how they were taken.
+From 3.5 s on the three look the same. [start.py](start.py) says how they were taken.
 
 ## The flight reads through it
 
 The dust only adds light, and every mark is drawn after it. At the opening each escort's ring stands out from the ground
-beside it by a contrast of 1.25 to 1.36 in the dust, and of 1.19 to 1.39 once it is down, read by [rings.py](rings.py) on
+beside it by a contrast of 1.25 to 1.39 in the dust, and of 1.12 to 1.37 once it is down, read by [rings.py](rings.py) on
 [these cuts](rings):
 
 | | West | Middle | East | South |
 | --- | ---: | ---: | ---: | ---: |
-| 4 s after the fall | 1.32 | 1.30 | 1.29 | 1.30 |
-| 8 s | 1.25 | 1.32 | 1.31 | 1.36 |
-| 10 s | 1.28 | 1.31 | 1.34 | 1.32 |
-| The dust down | 1.19 | 1.22 | 1.22 | 1.39 |
+| 4 s after the fall | 1.25 | 1.28 | 1.26 | 1.35 |
+| 8 s | 1.27 | 1.31 | 1.30 | 1.33 |
+| 10 s | 1.37 | 1.33 | 1.36 | 1.39 |
+| The dust down | 1.18 | 1.23 | 1.12 | 1.37 |
 
 In the three colour-vision palettes the rings read 1.30 to 1.43 at 8 s, and 1.17 to 1.37 with the dust down.
 
@@ -110,14 +113,19 @@ VIEW_W=1920 VIEW_H=1080 SETTINGS_JSON='{"graphicsQuality":"high"}' POSES=H,F,S A
 ```
 
 The dust is held at each second it is shown at (`window.__archStudy({ fallS })`). `main` cannot hold its fall, so its frames
-are at true seconds. Low's three takes are too, with `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0` at 1,280 × 720. The clip is
-`CLIP=1 FPS=10 SECS=16`. [sheet.py](sheet.py) lays the rest side by side.
+are at true seconds. [sheet.py](sheet.py) lays the frames side by side and cuts the rings. What each took beside the above:
 
-| Frames | Version |
-| --- | --- |
-| Before, here and at Low | `73e67bfb3`, the version this change was built on |
-| Built | `86d19002f` |
-| The mock-up | A trial on `899bbbc4a`; its source is in the owner's Look Calls page, `f/2429-study.txt` |
+| Frames | How | Version |
+| --- | --- | --- |
+| Before, in the sheets | `TAG=before` | `73e67bfb3`, which this change was built on |
+| Built | `TAG=built` | `fd31e52d8` |
+| With the HUD, and the rings | `TAG=hud AT=8`, `TAG=ring POSES=H AT=4,8,10,20.4`, no `HUD=0` | `fd31e52d8` |
+| The rings in a palette | the same at 8 and 20.4, `TAG` its name, `"palette":"protanopia"` in `SETTINGS_JSON` | `813a6e967`, whose dust is this from 4.5 s on |
+| Twelve moments | `TAG=m POSES=H` at 1,280 × 720 | `fd31e52d8` |
+| The clip | `CLIP=1 FPS=10 SECS=16 HUD=0` at 1,280 × 720 | `fd31e52d8` to 5 s, then `86d19002f`, whose dust is this from 4.5 s on |
+| The three ways to start | [start.py](start.py) | `e61fd15d0`, with two numbers its own |
+| Low, before and after | `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 HUD=0` at 1,280 × 720 | `73e67bfb3` and `fd31e52d8` |
+| The mock-up | its source is `f/2429-study.txt` in the owner's Look Calls page | a trial on `899bbbc4a` |
 
 Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2378](../issue-2378/README.md) ·
 [graphics-standards.md](../../graphics-standards.md), gate 6
