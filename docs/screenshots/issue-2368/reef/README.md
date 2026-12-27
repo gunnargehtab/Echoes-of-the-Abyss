@@ -5,6 +5,7 @@ The Kelp Labyrinth's walls read by their lit rims, and their faces were near bla
 ([#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368)). So at High living coral grows there, one cell
 in two wherever a face comes down to a corridor: 71 colonies, 464 growths, and none over the deep pockets.
 [art-direction.md](../../../art-direction.md) has the rule, under "Environmental Shapes", and `wallReef.ts` transcribes it.
+The owner took it as built on 27 December 2026, on these frames, over the two other strengths below.
 
 Every picture is High on a GTX 1070, 1,920 × 1,080, 26 December 2026. Before and built are one match, the reef switched
 off and on in the page. The fleet is at home except where a picture says otherwise.

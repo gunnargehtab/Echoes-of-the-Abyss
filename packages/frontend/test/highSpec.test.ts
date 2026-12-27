@@ -43,6 +43,9 @@
  * far ground melt into the water behind a map (#2361), the three under it. One
  * of the three stays TUNABLE, `WATER.MURK_DEPTH_M`, which no accepted frame
  * shows.
+ *
+ * On 27 December 2026 the owner accepted the light of the reef at a kelp wall's
+ * foot (#2368), a block that the reef's own paragraph prints.
  */
 
 import assert from 'node:assert/strict';
@@ -77,6 +80,9 @@ const HEADINGS = {
   CRATER: '#### The crater from above',
   RIDGE: '#### Long ridges and cracked basalt',
   MARK: '#### A mark on the lit world',
+  // A paragraph of "Environmental Shapes", which has no heading of its own.
+  REEF: "**A reef grows at a kelp wall's foot**",
+  NAVIES: '## Faction Art Styles',
 } as const;
 
 /** A section's text, from its heading to the next one this file names. */
@@ -144,7 +150,7 @@ const FAMILIES = ['vent', 'flora', 'crystal', 'ore', 'civic'] as const;
 
 /**
  * The steps accepted after step 1 (#1814, #1811, #1836, #1867, #1928, #1939, #2175, the
- * searchlight look's, #2216 and #2247): a
+ * searchlight look's, #2216, #2247 and #2368): a
  * block each, printed by the section that owns it, which ends where the next of
  * the doc's begins. `except` names the blocks inside one that it does not print,
  * and `beside` the other block its table prints as well.
@@ -185,6 +191,7 @@ const LATER_STEPS: readonly {
   { block: 'MOTES', heading: HEADINGS.MOTES, next: HEADINGS.CRATER },
   { block: 'CRATER', heading: HEADINGS.CRATER, next: HEADINGS.RIDGE },
   { block: 'RIDGE', beside: 'CRACK', heading: HEADINGS.RIDGE, next: HEADINGS.MARK },
+  { block: 'WALL_REEF', heading: HEADINGS.REEF, next: HEADINGS.NAVIES },
 ];
 
 describe("High's step 1, as SPEC", () => {

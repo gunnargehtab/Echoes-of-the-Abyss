@@ -18,7 +18,11 @@ import type { ResourceNodeInfo } from '@echoes/shared';
 import { ENVIRONMENT_PROPS, fieldRadiusM, meetsPlan, propHash } from './environment.ts';
 import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './environment.ts';
 
-/** TUNABLE, all of them, until the owner accepts a frame: where a colony stands, and its shape. */
+/**
+ * Where a colony stands, and its shape. SPEC since the owner accepted it on 27 December 2026,
+ * for what the doc gives: the deepest foot, the least wall, one cell in two, and how many
+ * growths. How those stand to one another is TUNABLE, as a bed's groves are.
+ */
 export const REEF = {
   SLUG: 'env-coral-growth',
   /** The deepest floor one grows from, metres: under it the Abyssal keeps its dark. */
