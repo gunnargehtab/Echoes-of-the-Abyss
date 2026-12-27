@@ -86,6 +86,7 @@ import {
   onTheGround,
   ORDNANCE,
   OrdnanceKind,
+  ordnanceStatsFor,
   PERSISTENCE,
   priceOf,
   PRODUCIBLE,
@@ -9078,7 +9079,9 @@ export class EchoRenderer {
             ? structureStatsFor(contact.structure).name
             : contact.fauna !== undefined
               ? faunaStatsFor(contact.fauna).name
-              : 'contact';
+              : contact.ordnance !== undefined
+                ? ordnanceStatsFor(contact.ordnance).name
+                : 'contact';
       const faction = contact.faction !== undefined ? FACTION_NAME[contact.faction] : '';
       return faction === '' ? name : `${faction} ${name}`;
     }
