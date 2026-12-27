@@ -1,0 +1,77 @@
+# Issue 2417: the Kelp Labyrinth's walls, worn
+
+The walls stood up in [#2368](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2368) on the plain blend between
+250 m cells, so each drew as a ruled box with flat sides
+([#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417)). At High the map now wears the crater's ground:
+corners rounded, straight edges wandering, and a face with a foot and a lip. [map-visuals.md](../../map-visuals.md) §4 has
+the rule, under "The Kelp Labyrinth's clause". The target is the crater's own ground, in
+[issue-1774](../issue-1774/README.md).
+
+Every pair is `main` on the left and this change on the right, at High, 1,600 × 900, from one seat and one camera. **All
+of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges the named GPU's
+frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+
+![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep worn faces that bow, with coral at their feet and light climbing from it](walls.jpg)
+
+![With the HUD, home and the whole map: the base's terrace has worn edges, and the coral ring keeps its square blocks](hud.jpg)
+
+[walls.webm](walls.webm), 6 s, comes down from over the south wall into the corridor. It is stills joined at ten a second
+([clip.mjs](clip.mjs)), not a recording, so it says nothing about the frame rate.
+
+## What stands on the ground
+
+- **The reef moved to the drawn foot.** It was placed from the middle of a cell, where the plain slope starts. Left there,
+  9 of its 71 colonies hung on a cliff steeper than 60 degrees. It has the same 71 colonies and 464 growths, on the same
+  cells, with the same light.
+- **Kelp, vents and ore kept their places.** None stands on ground steeper than 35 degrees.
+- **Coral kept its square blocks.** The crater cuts them into benches. The owner chose on 23 December to leave a reef's as
+  they are ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
+- **The arches and the two wall tunnels keep straight sides.** A roof holds the cell edges under it.
+
+## Hulls beside a wall
+
+The view lifts a hull that the drawn ground would cover, so a wall drawn over open water shows as a hull that hops. 24
+Corvettes sailed the maze for 240 s, and each track was read against both grounds ([lift.mjs](lift.mjs)):
+
+| Orders | Lifted, before | Lifted, after | By over 25 m, before | By over 25 m, after |
+| --- | ---: | ---: | ---: | ---: |
+| Along the floor | 32.05 % | 20.52 % | 20.85 % | 7.88 % |
+| At 900 to 1,600 m | 8.61 % | 4.86 % | 3.49 % | 1.75 % |
+| At 600 m | 1.79 % | 1.93 % | 1.13 % | 0.95 % |
+
+At 600 m it is slightly more often, where the outer wall's top bows out over the corridor.
+
+## How dark the views are
+
+The share of the frame under 2 % of white ([sheet.py](sheet.py)):
+
+| | Before | After |
+| --- | ---: | ---: |
+| Over the maze | 48.5 % | 45.2 % |
+| Down a corridor | 27.4 % | 25.6 % |
+| Down on an arch | 20.5 % | 14.8 % |
+| At the arch | 27.5 % | 20.0 % |
+| Along the south wall | 62.1 % | 59.4 % |
+
+## Low
+
+Low draws the ground it drew. With reduced motion on, which holds the camera's sway, by
+`node tools/render-stack/framediff.mjs low/<view>-main.png low/<view>-branch.png --floor=low/<view>-main-again.png
+--area=frame`:
+
+| | Two takes of `main` | `main` against this change |
+| --- | ---: | ---: |
+| Down a corridor, mean of 255 | 0.05 | 0.05 |
+| Over the maze, mean of 255 | 0.10 | 0.25 |
+
+Over the maze the rest is fish and jellies that had drifted on between takes; no edge of the ground is in it. With the sway
+left on, every edge moves about a pixel in either pair, so those takes were not used.
+
+## What it costs
+
+- **Triangles.** 98,304 more in the ground, High's alone: over the whole map with the HUD the frame goes from 930,371 to
+  1,145,035, the ink's second draw of the ground among them.
+- **The start of a match.** The ground takes about 1.1 s longer to build, once, in this container: 21 to 760 ms for its
+  shape and 754 to 1,103 ms for its picture, the median of five in Node.
+- **A frame's time** is not read here. It is owed on
+  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
