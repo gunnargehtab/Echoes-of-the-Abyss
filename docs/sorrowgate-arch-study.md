@@ -910,7 +910,8 @@ the arch stood, then rolls out over the flight.
   filling the outline at once (recommended, since the arch is gone in the frame of the change)
   or in 1.5 s ([the three](screenshots/issue-2429/README.md#how-it-starts)).
 - **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
-  slowing, up to 300 m out, low over the floor and over the four escorts.
+  slowing, up to 300 m out, low over the floor and over the four escorts. A puff of either half
+  comes up to its whole light in 0.8 s.
 - **It hides nothing.** It only adds light, and every mark, ring and lamp is drawn after it.
 - **It has no edge.** A puff is a soft ball, and a pixel takes what stands of it in front of
   the world. So the dust thins to nothing where it meets the floor, the wall or a hull.
@@ -922,30 +923,34 @@ It is one draw into the scatter pass, at a quarter of the frame's pixels, for 20
 mission. What it costs is the pixels it covers, most with the camera in it.
 
 Its numbers are TUNABLE until the look is accepted. Heights are drawn metres, 0.22 of depth's,
-over the arch's foot, and a place is a puff's heart.
+over the arch's foot, and a place is a puff's heart. Of a pair, a puff's own is by chance
+between the two, but for the radius, which opens from the first to the second.
 
 | What | In `HIGH_GRAPHICS.FALL_DUST` | Value |
 | --- | --- | --- |
 | Puffs, half of each kind | `PUFFS` | 384 |
 | Share of the light on a puff that it sends to the eye through its heart | `ALBEDO` | 0.045 |
 | How far up a puff looks for that light, 1 being level ground | `FACING` | 0.7 |
-| A puff's own size, of the radius given below: least and most | `SPREAD` | 0.6, 1.4 |
+| A puff's own size, of the radius given below | `SPREAD` | 0.6, 1.4 |
 | How long a puff takes to come up to its whole light, seconds | `SHOWS_S` | 0.8 |
+| How far to either side of straight out from the wall it goes, degrees | `TURN_DEG` | 31.5 |
 | Hanging: how much of the arch's length it stands along | `HANG.ALONG` | 1.05 |
 | How high it stands at the crown, metres | `HANG.TOP_M` | 290 |
 | What the outline keeps of that at the piers | `HANG.PIER` | 0.35 |
+| The power it falls away by between the two | `HANG.CURVE` | 1.6 |
 | Share of its height a puff loses | `HANG.SUNK` | 0.8 |
-| How far out it drifts at most, metres | `HANG.OUT_M` | 80 |
+| How far out it drifts, metres | `HANG.OUT_M` | 12, 80 |
 | A puff's radius at first and at last, metres | `HANG.RADIUS_M` | 55, 100 |
 | How long after the change the last one forms, seconds | `HANG.LAG_S` | 2.5 |
-| How long a puff is on its way at most, seconds | `HANG.LIFE_S` | 18 |
+| How much of that wait is luck, the rest being its height | `HANG.CHANCE` | 0.35 |
+| How long a puff is on its way, seconds | `HANG.LIFE_S` | 12.6, 18 |
 | Rolling: how much of the arch's length it leaves from | `ROLL.ALONG` | 1.1 |
 | How high it starts at most, metres | `ROLL.FROM_M` | 10 |
-| How far it climbs at most, metres | `ROLL.RISE_M` | 75 |
-| How far out it goes at most, metres | `ROLL.OUT_M` | 300 |
+| How far it climbs, metres | `ROLL.RISE_M` | 15, 75 |
+| How far out it goes, metres | `ROLL.OUT_M` | 45, 300 |
 | A puff's radius at first and at last, metres | `ROLL.RADIUS_M` | 30, 90 |
 | How long after the change the first and the last leave, seconds | `ROLL.LAG_S` | 1.2, 3.7 |
-| How long a puff is on its way at most, seconds | `ROLL.LIFE_S` | 14 |
+| How long a puff is on its way, seconds | `ROLL.LIFE_S` | 9.8, 14 |
 
 `packages/frontend/test/fallDust.test.ts` holds the table to the constants, the dust to the
 bounds above, and the light of a pixel to the sum along its sight line.

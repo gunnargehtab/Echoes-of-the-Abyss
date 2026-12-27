@@ -40,6 +40,7 @@ import {
   InstancedBufferGeometry,
   InstancedInterleavedBuffer,
   InterleavedBufferAttribute,
+  MathUtils,
   Matrix4,
   Mesh,
   OneFactor,
@@ -78,8 +79,8 @@ export const UNSEEN = 0.0002;
 const SIDES = 8;
 /** The seconds after the ground change at which the last puff has settled. */
 export const FALL_DUST_SECONDS = Math.max(
-  SPEC.HANG.LAG_S + SPEC.HANG.LIFE_S,
-  SPEC.ROLL.LAG_S[1] + SPEC.ROLL.LIFE_S
+  SPEC.HANG.LAG_S + SPEC.HANG.LIFE_S[1],
+  SPEC.ROLL.LAG_S[1] + SPEC.ROLL.LIFE_S[1]
 );
 
 const VERTEX = [
@@ -342,25 +343,27 @@ export function fallDustPuffs(
   [west, east]: readonly [Vector3, Vector3],
   south: Vector3
 ): Float32Array {
-  const { HANG, ROLL, SPREAD } = SPEC;
+  const { HANG, ROLL, SPREAD, TURN_DEG } = SPEC;
   const puffs = new Float32Array(SPEC.PUFFS * PUFF_STRIDE);
   for (let i = 0; i < SPEC.PUFFS; i++) {
+    /** A puff's own, by chance between the two of a pair. */
+    const between = ([least, most]: readonly number[], salt: number): number =>
+      least! + (most! - least!) * dustHash(i, salt);
     const rolls = i < SPEC.PUFFS / 2;
     const half = rolls ? ROLL : HANG;
     // Along the foot, a little past the arch's ends.
     const u = 0.5 + (dustHash(i, 1) - 0.5) * half.ALONG;
     const across = Math.min(1, Math.abs(2 * u - 1));
     // The arch's outline: whole in the middle, and what is left at the piers.
-    const top = rolls ? ROLL.FROM_M : HANG.TOP_M * (1 - (1 - HANG.PIER) * across ** 1.6);
+    const top = rolls ? ROLL.FROM_M : HANG.TOP_M * (1 - (1 - HANG.PIER) * across ** HANG.CURVE);
     const high = top * dustHash(i, 2);
     const lag = rolls
-      ? ROLL.LAG_S[0] + (ROLL.LAG_S[1] - ROLL.LAG_S[0]) * dustHash(i, 3)
-      : HANG.LAG_S * (0.35 * dustHash(i, 3) + 0.65 * (high / HANG.TOP_M));
-    const out = half.OUT_M * (0.15 + 0.85 * dustHash(i, 5));
-    // Within some 30 degrees of straight out from the face.
-    const turn = (dustHash(i, 6) - 0.5) * 1.1;
+      ? between(ROLL.LAG_S, 3)
+      : HANG.LAG_S * (HANG.CHANCE * dustHash(i, 3) + (1 - HANG.CHANCE) * (high / HANG.TOP_M));
+    const out = between(half.OUT_M, 5);
+    const turn = MathUtils.degToRad(between([-TURN_DEG, TURN_DEG], 6));
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
-    const size = SPREAD[0] + (SPREAD[1] - SPREAD[0]) * dustHash(i, 8);
+    const size = between(SPREAD, 8);
     puffs.set(
       [
         west.x + (east.x - west.x) * u,
@@ -369,9 +372,9 @@ export function fallDustPuffs(
         lag,
         out * (south.x * cos - south.z * sin),
         out * (south.x * sin + south.z * cos),
-        rolls ? ROLL.RISE_M * (0.2 + 0.8 * dustHash(i, 7)) : 0,
+        rolls ? between(ROLL.RISE_M, 7) : 0,
         rolls ? 0 : high * HANG.SUNK,
-        half.LIFE_S * (0.7 + 0.3 * dustHash(i, 4)),
+        between(half.LIFE_S, 4),
         half.RADIUS_M[0] * size,
         half.RADIUS_M[1] * size,
         1,

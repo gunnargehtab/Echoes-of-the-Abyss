@@ -1085,19 +1085,22 @@ export const HIGH_GRAPHICS = {
    * `PUFFS` balls of silt, half of them each kind, and `ALBEDO` the share of
    * the light on one that it sends to the eye through its heart, in the silt's
    * colour. `FACING` is how far up a puff looks for the Lid's glow, 1 being
-   * level ground: it is matter all round. `SPREAD` is the least and the most
-   * of its kind's radius a puff has, and `SHOWS_S` the seconds one takes to
-   * come up to its whole light. Heights are drawn metres over the arch's foot.
-   * `HANG` stands where the arch stood, up to `TOP_M` in the middle and `PIER`
-   * of that at the ends, and comes down by `SUNK` of its height. `ROLL` starts
-   * within `FROM_M` of the foot and climbs up to `RISE_M`. Both go up to
-   * `OUT_M` out from the wall, over `ALONG` of the arch's length, and open
-   * from the first of `RADIUS_M` to the second. A puff sets off `LAG_S` after
-   * the fall, `HANG`'s up to that and the higher the later, `ROLL`'s between
-   * the two, and is gone at most `LIFE_S` later. So the arch's outline fills
-   * from its foot, the owner's pick of 27 December 2026 over filling it at
-   * once. The doc prints every number, and fallDust.test.ts holds the two
-   * together.
+   * level ground: it is matter all round. `SPREAD` is a puff's own size, of
+   * its kind's radius, `SHOWS_S` the seconds one takes to come up to its whole
+   * light, and `TURN_DEG` how far to either side of straight out from the wall
+   * it goes. Of a pair, a puff's own is by chance between the two.
+   *
+   * Heights are drawn metres over the arch's foot. `HANG` stands where the
+   * arch stood, up to `TOP_M` in the middle and `PIER` of that at the ends,
+   * falling away between them by the power `CURVE`, and comes down by `SUNK`
+   * of its height. The higher a puff hangs, the later it forms: the last at
+   * `LAG_S`, of which `CHANCE` is luck and the rest its height. So the arch's
+   * outline fills from its foot, the owner's pick of 27 December 2026 over
+   * filling it at once. `ROLL` starts within `FROM_M` of the foot and climbs
+   * by `RISE_M`, and sets off between the two of `LAG_S`. Both go `OUT_M` out
+   * from the wall, over `ALONG` of the arch's length, open from the first of
+   * `RADIUS_M` to the second, and are gone `LIFE_S` after they set off. The
+   * doc prints every number, and fallDust.test.ts holds the two together.
    */
   FALL_DUST: {
     PUFFS: 384,
@@ -1105,24 +1108,27 @@ export const HIGH_GRAPHICS = {
     FACING: 0.7,
     SPREAD: [0.6, 1.4],
     SHOWS_S: 0.8,
+    TURN_DEG: 31.5,
     HANG: {
       ALONG: 1.05,
       TOP_M: 290,
       PIER: 0.35,
+      CURVE: 1.6,
       SUNK: 0.8,
-      OUT_M: 80,
+      OUT_M: [12, 80],
       RADIUS_M: [55, 100],
       LAG_S: 2.5,
-      LIFE_S: 18,
+      CHANCE: 0.35,
+      LIFE_S: [12.6, 18],
     },
     ROLL: {
       ALONG: 1.1,
       FROM_M: 10,
-      RISE_M: 75,
-      OUT_M: 300,
+      RISE_M: [15, 75],
+      OUT_M: [45, 300],
       RADIUS_M: [30, 90],
       LAG_S: [1.2, 3.7],
-      LIFE_S: 14,
+      LIFE_S: [9.8, 14],
     },
   },
   /**

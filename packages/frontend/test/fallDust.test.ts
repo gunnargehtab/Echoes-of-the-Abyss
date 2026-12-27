@@ -50,7 +50,7 @@ import { glslProgram, type GlslFunctions } from './support/glslRun.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 import { boot } from './support/rendererSmoke.ts';
 
-const { PUFFS, ALBEDO, FACING, SPREAD, SHOWS_S, HANG, ROLL } = HIGH_GRAPHICS.FALL_DUST;
+const { PUFFS, ALBEDO, FACING, SPREAD, SHOWS_S, TURN_DEG, HANG, ROLL } = HIGH_GRAPHICS.FALL_DUST;
 const ARCH = PUBLIC_LANDMARKS['sorrowgate']![0]!;
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 /** The arch's own foot, 570 m of it, on a floor drawn 352 m down. */
@@ -98,6 +98,8 @@ describe('where the dust stands, and for how long', () => {
   const hangs = puffs.slice(PUFFS / 2);
   const within = (value: number, low: number, high: number) =>
     assert.ok(value >= low - 1e-3 && value <= high + 1e-3, `${value} is not in ${low} to ${high}`);
+  /** Degrees off straight out from the face. */
+  const bearing = ({ outX, outZ }: Puff) => (Math.atan2(outX, outZ) * 180) / Math.PI;
 
   it('hangs half of it in the arch’s outline, and brings that down', () => {
     assert.equal(puffs.length, 384);
@@ -109,15 +111,17 @@ describe('where the dust stands, and for how long', () => {
       const high = puff.y - FOOT_Y;
       (across < 0.35 ? middle : across > 0.8 ? piers : []).push(high);
       // The outline falls away from the crown to what the piers keep.
-      within(high, 0, HANG.TOP_M * (1 - (1 - HANG.PIER) * Math.min(1, across) ** 1.6));
-      within(puff.sinks, 0.8 * high, 0.8 * high);
+      within(high, 0, HANG.TOP_M * (1 - (1 - HANG.PIER) * Math.min(1, across) ** HANG.CURVE));
+      within(puff.sinks, HANG.SUNK * high, HANG.SUNK * high);
       assert.equal(puff.climbs, 0);
-      // From the foot up: the higher it hangs, the later it forms.
-      within(puff.starts, 0.65 * HANG.LAG_S * (high / HANG.TOP_M), HANG.LAG_S);
-      within(Math.hypot(puff.outX, puff.outZ), 0, HANG.OUT_M);
+      // From the foot up: the higher it hangs, the later it forms, but for luck.
+      const wait = HANG.LAG_S * (1 - HANG.CHANCE) * (high / HANG.TOP_M);
+      within(puff.starts, wait, wait + HANG.LAG_S * HANG.CHANCE);
+      within(Math.hypot(puff.outX, puff.outZ), ...HANG.OUT_M);
+      within(bearing(puff), -TURN_DEG, TURN_DEG);
       within(puff.from, HANG.RADIUS_M[0] * SPREAD[0], HANG.RADIUS_M[0] * SPREAD[1]);
       within(puff.to, HANG.RADIUS_M[1] * SPREAD[0], HANG.RADIUS_M[1] * SPREAD[1]);
-      within(puff.lasts, 0, HANG.LIFE_S);
+      within(puff.lasts, ...HANG.LIFE_S);
     }
     assert.ok(Math.max(...middle) > 0.85 * HANG.TOP_M, 'it stands as tall as the arch did');
     assert.ok(Math.max(...piers) < 0.5 * HANG.TOP_M, 'and as low at its ends');
@@ -126,16 +130,36 @@ describe('where the dust stands, and for how long', () => {
   it('rolls the rest out from the wall’s foot over the floor', () => {
     for (const puff of rolls) {
       within(puff.y - FOOT_Y, 0, ROLL.FROM_M);
-      within(puff.climbs, 0, ROLL.RISE_M);
+      within(puff.climbs, ...ROLL.RISE_M);
       assert.equal(puff.sinks, 0);
       within(puff.starts, ROLL.LAG_S[0], ROLL.LAG_S[1]);
       assert.ok(puff.outZ > 0, 'out from the face, never into the rock behind it');
-      within(Math.hypot(puff.outX, puff.outZ), 0, ROLL.OUT_M);
+      within(Math.hypot(puff.outX, puff.outZ), ...ROLL.OUT_M);
+      within(bearing(puff), -TURN_DEG, TURN_DEG);
       within(puff.from, ROLL.RADIUS_M[0] * SPREAD[0], ROLL.RADIUS_M[0] * SPREAD[1]);
       within(puff.to, ROLL.RADIUS_M[1] * SPREAD[0], ROLL.RADIUS_M[1] * SPREAD[1]);
-      within(puff.lasts, 0, ROLL.LIFE_S);
+      within(puff.lasts, ...ROLL.LIFE_S);
     }
-    assert.ok(Math.max(...rolls.map((p) => p.outZ)) > 0.85 * ROLL.OUT_M);
+    assert.ok(Math.max(...rolls.map((p) => p.outZ)) > 0.85 * ROLL.OUT_M[1]);
+  });
+
+  it('spreads over the whole of each range, both kinds of it', () => {
+    const spans = (kind: Puff[], of: (puff: Puff) => number, [least, most]: readonly number[]) => {
+      const seen = kind.map(of);
+      const tenth = (most! - least!) / 10;
+      assert.ok(Math.min(...seen) < least! + tenth && Math.max(...seen) > most! - tenth, `${of}`);
+    };
+    for (const [kind, { OUT_M, RADIUS_M, LIFE_S }] of [
+      [hangs, HANG],
+      [rolls, ROLL],
+    ] as const) {
+      spans(kind, (p) => Math.hypot(p.outX, p.outZ), OUT_M);
+      spans(kind, bearing, [-TURN_DEG, TURN_DEG]);
+      spans(kind, (p) => p.lasts, LIFE_S);
+      spans(kind, (p) => p.from / RADIUS_M[0], SPREAD);
+    }
+    spans(rolls, (p) => p.climbs, ROLL.RISE_M);
+    spans(rolls, (p) => p.starts, ROLL.LAG_S);
   });
 
   it('goes the way the wall faces, wherever that is', () => {
