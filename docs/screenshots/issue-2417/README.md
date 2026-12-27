@@ -8,8 +8,8 @@ the rule, under "The Kelp Labyrinth's clause". The target is the crater's own gr
 [issue-1774](../issue-1774/README.md).
 
 Every pair is `main` on the left and this change on the right, at High, 1,600 × 900, from one seat and one camera. **All
-of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges the named GPU's
-frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges [the
+GTX 1070's frames](gpu/README.md).
 
 ![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep worn faces that bow, with coral at their feet and light climbing from it](walls.jpg)
 
@@ -78,7 +78,8 @@ left on, every edge moves about a pixel in either pair, so those takes were not 
 
 - **Triangles.** 98,304 more in the ground, High's alone: over the whole map with the HUD the frame goes from 930,371 to
   1,145,035, the ink's second draw of the ground among them.
-- **The start of a match.** The ground takes about 1.1 s longer to build, once, in this container: 21 to 760 ms for its
-  shape and 754 to 1,103 ms for its picture, the median of five in Node.
-- **A frame's time** is not read here. It is owed on
-  [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+- **The start of a match.** The ground takes about 1.1 s longer to build in this container: 21 to 760 ms for its
+  shape and 754 to 1,103 ms for its picture, the median of five in Node. In a browser it is built twice and the dressing
+  many times over, so [a match starts about 6 s later](gpu/README.md#the-start-of-a-match).
+- **A frame's time** passes gate 6 on [the GTX 1070](gpu/README.md#gate-6): 3.91 ms of 8 at the dearest camera, for
+  3.70.
