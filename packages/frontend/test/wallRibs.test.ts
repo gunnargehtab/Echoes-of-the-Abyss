@@ -17,6 +17,7 @@ import {
   litGroundSurface,
 } from '../src/game/litGround.ts';
 import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
+import { CONN_FOV_DEG } from '../src/game/readability.ts';
 import {
   ERODED_MAPS,
   SEABED_PX_PER_CELL,
@@ -96,13 +97,13 @@ function cutAt(x: number, y: number, z: number, cracks = 1, seams = 1) {
 /** The share of its light a wall keeps there: the last line of `echoesWallRibs`. */
 const share = (cut: number): number => Math.max(WALL_RIBS.LEAST, 1 - WALL_RIBS.SHADE * cut);
 
-/** The lines of one of the shader's functions, its comments aside. */
-function body(name: string): string[] {
+/** The lines of one of the shader's functions, its signature first and its comments aside. */
+function lines(name: string): string[] {
   const glsl = wallRibsGlsl();
   const from = glsl.indexOf(`float ${name}(`);
   assert.ok(from >= 0, `wallRibs.ts lost ${name}`);
   return glsl
-    .slice(glsl.indexOf('{', from) + 1, glsl.indexOf('\n}', from))
+    .slice(from, glsl.indexOf('\n}', from))
     .split('\n')
     .map((line) => line.trim())
     .filter((line) => line !== '' && !line.startsWith('//'));
@@ -158,12 +159,14 @@ describe('ribs on a worn wall (#2424)', () => {
     const r = WALL_RIBS;
     const num = (value: number) => value.toFixed(6);
     const [along, down] = r.SEAM_FINER;
-    assert.deepEqual(body('echoesWallHash'), [
+    assert.deepEqual(lines('echoesWallHash'), [
+      'float echoesWallHash( vec3 p ) {',
       'p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) );',
       'p += dot( p, p.yxz + 33.33 );',
       'return fract( ( p.x + p.y ) * p.z );',
     ]);
-    assert.deepEqual(body('echoesWallNoise'), [
+    assert.deepEqual(lines('echoesWallNoise'), [
+      'float echoesWallNoise( vec3 p ) {',
       'vec3 i = floor( p );',
       'vec3 t = fract( p );',
       't = t * t * ( 3.0 - 2.0 * t );',
@@ -175,7 +178,8 @@ describe('ribs on a worn wall (#2424)', () => {
       'vec2 b = mix( a.xy, a.zw, t.y );',
       'return mix( b.x, b.y, t.x ) * 2.0 - 1.0;',
     ]);
-    assert.deepEqual(body('echoesWallCut'), [
+    assert.deepEqual(lines('echoesWallCut'), [
+      'float echoesWallCut( vec3 at, float cracks, float seams ) {',
       `vec3 q = vec3( at.x, at.y / ${num(r.CLIMB)}, at.z ) / ${num(r.WIDTH_M)};`,
       `q.xz += ${num(r.LEAN)} * vec2( echoesWallNoise( at / ${num(r.LEAN_M)} + 31.0 ), echoesWallNoise( at / ${num(r.LEAN_M)} + 57.0 ) );`,
       `float crack = 1.0 - sqrt( min( 1.0, ${num(r.CRACK_SHARP)} * abs( echoesWallNoise( q + 7.0 ) ) ) );`,
@@ -184,7 +188,8 @@ describe('ribs on a worn wall (#2424)', () => {
     ]);
     // How near the eye is, 0 to 1 of each; the cut; the normal a beam reads;
     // and the share, which is 1 on ground that is no wall.
-    assert.deepEqual(body('echoesWallRibs'), [
+    assert.deepEqual(lines('echoesWallRibs'), [
+      'float echoesWallRibs( inout vec3 normal, vec3 at, float wall ) {',
       'float mpp = length( fwidth( at ) );',
       'if ( wall <= 0.0 ) return 1.0;',
       `float cracks = 1.0 - smoothstep( ${r.CRACK_FADE_M.map(num).join(', ')}, mpp );`,
@@ -226,6 +231,18 @@ describe('ribs on a worn wall (#2424)', () => {
     assert.ok(Math.abs(mean.crack / n - WALL_RIBS_MEAN.CRACK) < 0.01, `crack ${mean.crack / n}`);
     assert.ok(Math.abs(mean.seam / n - WALL_RIBS_MEAN.SEAM) < 0.01, `seam ${mean.seam / n}`);
     assert.ok(Math.abs(mean.kept / n - 1) < 0.01, `a face keeps ${mean.kept / n} of its light`);
+  });
+
+  it('show whole in the picture the owner picked them from, and fade past it', () => {
+    // docs/screenshots/issue-2424/target.jpg, 675 px high: its farthest view,
+    // over the maze, stands 2,600 m off. On a face square to the eye a pixel
+    // runs as far down as across, and `echoesWallRibs` reads the two together.
+    const acrossM = (2 * 2600 * Math.tan(((CONN_FOV_DEG / 2) * Math.PI) / 180)) / 675;
+    const mpp = Math.hypot(acrossM, acrossM);
+    for (const [whole, gone] of [WALL_RIBS.CRACK_FADE_M, WALL_RIBS.SEAM_FADE_M]) {
+      assert.ok(mpp < whole, `faded from ${whole} m a pixel, and there it is ${mpp}`);
+      assert.ok(whole < gone, `a fade from ${whole} to ${gone} m a pixel runs backwards`);
+    }
   });
 
   it('give a beam back about three quarters of what the bare wall did', () => {
@@ -291,7 +308,8 @@ describe('ribs on a worn wall (#2424)', () => {
     };
     const [plain, carved] = [patched(false), patched(true)];
     assert.notEqual(plain.key, carved.key);
-    assert.ok(!plain.text.includes('echoesWall'));
+    assert.ok(plain.text.includes(LIT_GROUND_GLSL) && !plain.text.includes('echoesWall'));
+    assert.ok(carved.text.includes(LIT_GROUND_RIBBED_GLSL), 'the ribs never reach the program');
     // The bake's share is read before three makes the ground's alpha whole.
     const read = carved.text.indexOf('echoesWall = 1.0 - diffuseColor.a;');
     assert.ok(read > 0 && read < carved.text.indexOf('#include <opaque_fragment>'));
