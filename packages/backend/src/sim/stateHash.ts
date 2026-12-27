@@ -639,6 +639,7 @@ export type DerivedWorldState =
   | 'separationBuffer'
   | 'fuseBuffer'
   | 'pathfinder'
+  | 'detour'
   | 'paths'
   | 'draw'
   | 'driftNoise'

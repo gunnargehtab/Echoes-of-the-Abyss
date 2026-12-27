@@ -86,7 +86,8 @@ the hull along the floor rather than through the water above it.
 
 **An order in three dimensions is not a volumetric pathfinder.** Routes are planned
 in the map plane at the hull's current depth and reconsidered as depth changes.
-They do not search for a climb or dive around an obstacle. Each terrain cell holds
+They do not search for a climb or dive around an obstacle, but for a hull following the
+floor that no level route brings to its order (below). Each terrain cell holds
 one water interval; it cannot model two separate traversable layers at the same plan
 position. Hull separation is planar too, and structures' footprints exclude hulls at
 every depth, regardless of their rendered height. Every shipped map but the Kelp
@@ -113,7 +114,7 @@ hull is thrown clear. An order ends where the ground lets it: a dive to 820 m ov
 shelf ends on the shelf, beside a work's foot and never under it.
 
 **Its routes stay in the plane.** Nothing there climbs a wall or dives behind one without an
-order, and a silent hull holding a depth keeps its silence. One following the floor can lose
+order that lies up there or down there, and a silent hull holding a depth keeps its silence. One following the floor can lose
 it beside a wall, here as on the other skirmish maps
 ([#2385](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2385)). Routes free to
 climb were tried too, and declined. Such a route takes a hull over the outer wall where that
@@ -158,45 +159,61 @@ and crosses where it would otherwise be refused. Toward its route and not the st
 its order, because a route goes round ground the line crosses, and a hull that rose beside a
 ridge it never crossed would dive back over nothing, loud (#1193).
 
-**A climb is kept, and so is the way it opens**
-([#2391](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2391)). Where no route
-at a follower's depth reaches its order, the route ends in the reachable water nearest it,
-at the foot of higher ground, and the hull climbs there. This is how a follower leaves a
-basin, and how one comes home up its own terrace. Each time it comes level with other ground
-on the way up, its route is searched again. A route that now reaches the order, or ends
-nearer it, over ground the climb has opened, is taken at once, however far round it leads,
-and the hull holds its clearance over the shallowest ground still ahead on it. Until there
-is one the climb stands, though a current or a work moves the hull off the spot. Read from
-the ground alone, both were lost. The way out of a basin on the Rift Corridor lies over a
-1,400 m shelf and sets out over the basin's own floor. A hull that had climbed to it dived,
-lost it, went back to the wall and climbed again, for good, at a descent's SIG 72. Past the
-shallowest ground a hull follows the floor down again. Where its way still ends short of the
-order it keeps its depth, since as a rule it has another climb at the end. A new order drops
-the climb, the same click given again too. Every map plays so but the crater, whose routes
-climb and dive for themselves.
+**A follower climbs and dives where its way does**
+([#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409)). A hull goes by a
+level route wherever one at its depth reaches its order. Where none does, one following the
+floor is routed through the depths as well: over the sill of the basin it is in, under a
+roof, up its own terrace. Each leg of such a route has a depth, which the hull holds until
+that leg is behind it, 30 m over the ground where the roof leaves room for that. The order
+keeps the route to its end. It is searched again only where the ground changes, or once the
+hull has got no nearer the next turn for a second, in the plan or in depth.
 
-**Where such a route ends**
-([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). The water
-nearest a wall's top can be in the tunnel through the wall, and there the roof would stop
-the climb, for good. So the route ends at the nearest place that suits the climb, wherever
-one is in reach, and the hull climbs there for the ground the place was chosen for. That is
-the first ground to stop it on the straight line from there to its order, with no deeper
-roof before it. A roof to dive under suits it as well, where the water before it is as deep,
-though a hull that keeps a climb does not dive there, and stands. Rock does not. The route
-of a hull rising by a depth order ends so too, except that rock, any roof ahead or a wall's
-top above that depth will do: it may get no further elsewhere.
+**It climbs as late and as little as it can.** Shallow water costs such a route twice as
+much for every 250 m (TUNABLE), so it goes round a wall it can go round, and takes the climb
+to a wall's top at the end and not along it: up there more of the map hears a hull, and the
+way back down is a dive. It never takes a hull below its Pressure Rating.
 
-**A roof holds no climb for good.** Led there by the foot of the wall, shoved under by its
-fleet, or sent there where no place suits its climb, a hull can come to a roof all the same.
-A second later its route is searched again, and ends at a place that suits its climb, or
-else in the nearest water with less of a roof, where it climbs on. Its own fleet can still
-shut it in there ([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)).
+Read from the ground alone, step by step, this went wrong in three ways. The way out of a
+basin on the Rift Corridor lies over a 1,400 m shelf and sets out over the basin's own
+floor, and a hull that had climbed to it dived, lost it, and climbed again, for good, at a
+descent's SIG 72 ([#2391](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2391)).
+The water nearest a wall's top is in the tunnel through the wall, and the climb ended at its
+roof ([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). And the
+straight line to the order was the only guess at where to climb, so a hull whose way led off
+it stood beside the rock with its order open.
 
-The straight line is only a guess at the way. Where that climbs or dives somewhere off the
-line, or no place in reach suits, a hull can stand at the end of its route for good, its
-order open ([#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409)). One
-that a building keeps off that end climbs beside the building, unless it is wedged between
-that and a cliff ([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399)).
+**A roof holds no climb for good**
+([#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394)). A hull told to
+rise to a depth keeps to its level route and rises on it. Where its order is out of reach
+until it is up, the route ends at the nearest place it can get on with the climb, for the
+straight line from there: not under a roof no higher than the hull, nor behind one from a
+wall's top it would clear. Led there by the foot of a wall, or shoved under by its fleet, it
+can come to a roof all the same. A second later its route is searched again, and ends at
+such a place or else in the nearest water with less of a roof, where it climbs on.
+
+### Round buildings, and into a crowd
+
+A building's footprint keeps a hull out, and the hull slides round it to the side its course
+leans to. **Where that side is shut, it takes the other**
+([#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399),
+[#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405)). Rock, the map's
+edge, the next building and a craft's own carrier can each shut one. A hull that has stood
+for a second beside a building, or at once in the notch between two, is sent round by
+whatever way is open within about 1,500 m, to the farthest place on its route it can get to.
+A hull that slides round by itself keeps its course. Where no way is found in some five
+seconds, with no climb or dive left to finish, the move ends there. An order into a gap no
+hull fits ends at the gap at once
+([#1361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1361)), and one that
+lies in a footprint ends at its edge
+([#1214](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1214)).
+
+**A fleet arrives together**
+([#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400)). One click sends
+a group to one point, and one hull has room there. So a move ends as well where a hull bound
+for the same place is in the way: one that has arrived, or any once a second of pressing
+brings this one no nearer. That counts only within the disk the group fills when it lies
+packed about the point; farther out a hull goes on round the others. A fleet that has
+arrived reads its idle SIG, and each hull goes on to its next leg.
 
 A direct rise or dive ([ui-ux.md](ui-ux.md) §9) is a new depth order, not a new
 course. It ends floor-following, offsets each hull's active depth target (or its current

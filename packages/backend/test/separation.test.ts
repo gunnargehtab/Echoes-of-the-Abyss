@@ -15,8 +15,8 @@ import {
   SEPARATION,
   SIM,
   StructureKind,
-  UnitKind,
   statsFor,
+  UnitKind,
   structureStatsFor,
   unitRadiusM,
 } from '@echoes/shared';
@@ -25,6 +25,7 @@ import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
 import {
+  Acoustic,
   Health,
   MoveOrder,
   Ordnance,
@@ -645,25 +646,19 @@ describe('separation', () => {
       assert.ok(left < 10, `the queued leg ran to its point, ${left.toFixed(0)}m short`);
     });
 
-    it('ends a move aimed past the pair at a slant, once it slides into the notch', () => {
+    it('goes round the pair to a place aimed at past it, out of the notch (#2405)', () => {
       // Aimed south-west beyond the pair from the north-east, the course
       // presses into the western footprint and away from the eastern one: the
-      // hull slid along the eastern one into the notch and was held there,
-      // under way at 120 s. Its point is in open water; the move still ends.
-      const { match, refineries, hull, clear } = pair(44, 40, A.y - 1200);
+      // hull slides along the eastern one into the notch. Its move ended there, with the
+      // way round the outside open.
+      const { match, hull } = pair(44, 40, A.y - 1200);
       Position.x[hull] = 3377;
       Position.y[hull] = 5746;
       match.orderMove(0, hull, 2230, 6861);
 
-      const ended = untilEnded(match, hull, 60);
-      assert.ok(ended < 20, `the move ended, at ${ended}s`);
-      for (const s of refineries) {
-        const d = Math.hypot(
-          Position.x[hull]! - Position.x[s]!,
-          Position.y[hull]! - Position.y[s]!
-        );
-        assert.ok(d >= clear * 0.95, `out of each footprint, ${d.toFixed(1)}m from its centre`);
-      }
+      const ended = untilEnded(match, hull, 90);
+      const left = Math.hypot(Position.x[hull]! - 2230, Position.y[hull]! - 6861);
+      assert.ok(left < 10, `the move ended at ${ended} s, ${left.toFixed(0)} m short`);
     });
 
     it('still runs through a gap a hull is narrower than', () => {
@@ -676,6 +671,133 @@ describe('separation', () => {
 
       const left = Math.hypot(Position.x[hull]! - point.x, Position.y[hull]! - point.y);
       assert.ok(left < 10, `the hull went through and arrived, ${left.toFixed(1)}m short`);
+    });
+  });
+
+  describe('a hull that a building holds goes round by the open side', () => {
+    /** One hull at 600 m, sent past buildings of its own: how far short of its place its move ends. */
+    function past(
+      kind: UnitKind,
+      from: readonly [number, number],
+      to: readonly [number, number],
+      buildings: readonly (readonly [StructureKind, number, number])[],
+      seconds: number
+    ) {
+      const match = new Match(mapById('ventfront-divide'), { fauna: false, seed: 9 });
+      match.addPlayer(0, Faction.Bathyarch);
+      const own = { slot: 0, faction: Faction.Bathyarch };
+      for (const [work, x, y] of buildings) {
+        spawnStructure(match.world, { ...own, kind: work, x, y, prebuilt: true });
+      }
+      const eid = spawnUnit(match.world, { ...own, kind, x: from[0], y: from[1], depth: 600 });
+      match.orderMove(0, eid, to[0], to[1]);
+      let turns = 0;
+      for (let t = 0; t < seconds && MoveOrder.active[eid]; t += 1 / SIM.TICK_HZ) {
+        match.update(STEP_MS);
+        turns += match.world.paths.get(eid)?.detour.length ?? 0;
+      }
+      const shortM = Math.hypot(Position.x[eid]! - to[0], Position.y[eid]! - to[1]);
+      return { ended: MoveOrder.active[eid] === 0, shortM, turns };
+    }
+
+    it('from between a turret and a cliff (#2399)', () => {
+      const turret = [[StructureKind.SentinelTurret, 970, 689]] as const;
+      const trip = past(UnitKind.Corvette, [4655, 1173], [101, 1363], turret, 240);
+      assert.ok(trip.ended, `still under way after 240 s, ${trip.shortM.toFixed(0)} m short`);
+      assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+    });
+
+    it('out of a yard with three neighbours, for its rally point (#2405)', () => {
+      const base = [
+        [StructureKind.Foundry, 4651, 1523],
+        [StructureKind.SentinelTurret, 4755, 1206],
+        [StructureKind.SentinelTurret, 4943, 1499],
+        [StructureKind.Refinery, 4945, 1768],
+      ] as const;
+      const trip = past(UnitKind.Cruiser, [4595, 1736], [7045, 1535], base, 240);
+      assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+    });
+
+    it('and where a building fills the only way, its move ends there', () => {
+      // A Bastion in a channel 500 m wide, with rock on both sides: 8 m short of a hull's width.
+      const terrain = new Terrain(9000, 9000, 250, { floorM: 1800 });
+      terrain.fillGround(3000, 0, 1000, 9000, { floorM: 300 });
+      terrain.fillGround(3000, 4250, 1000, 500, { floorM: 1800 });
+      const match = new Match(undefined, { fauna: false, seed: 3, terrain });
+      match.addPlayer(0, Faction.Bathyarch);
+      const own = { slot: 0, faction: Faction.Bathyarch };
+      const bastion = { kind: StructureKind.Bastion, x: 3500, y: 4500, prebuilt: true };
+      spawnStructure(match.world, { ...own, ...bastion });
+      const hull = { kind: UnitKind.Corvette, x: 2500, y: 4400, depth: 600 };
+      const eid = spawnUnit(match.world, { ...own, ...hull });
+      match.orderMove(0, eid, 5000, 4500);
+      match.orderMove(0, eid, 2000, 4500, true);
+      advance(match, 60);
+      const offM = Math.hypot(Position.x[eid]! - 2000, Position.y[eid]! - 4500);
+      assert.ok(offM < 10, `the leg queued behind it ends ${offM.toFixed(0)} m off`);
+    });
+
+    it('and one that slides round by itself is left to it', () => {
+      const bastion = [[StructureKind.Bastion, 4200, 4500]] as const;
+      const trip = past(UnitKind.Corvette, [3400, 4450], [5000, 4500], bastion, 120);
+      assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
+      assert.equal(trip.turns, 0, 'it was given a way round that it did not need');
+    });
+  });
+
+  describe('a fleet arrives together (#2400)', () => {
+    /** `count` hulls in open water, sent 1,500 m by one click, and then on by a second. */
+    function fleet(kind: UnitKind, count: number, then?: readonly [number, number]) {
+      const terrain = new Terrain(9000, 9000, 250, { floorM: 1800 });
+      const match = new Match(undefined, { fauna: false, seed: 3, terrain });
+      match.addPlayer(0, Faction.Bathyarch);
+      const own = { kind, slot: 0, faction: Faction.Bathyarch, depth: 600 };
+      const hulls = [...Array(count).keys()].map((i) => {
+        return spawnUnit(match.world, { ...own, x: 5000 + (i % 4) * 90, y: 5000 + (i >> 2) * 90 });
+      });
+      match.orderMoves(0, hulls, 6500, 5400);
+      if (then !== undefined) for (const eid of hulls) match.orderMove(0, eid, ...then, true);
+      return { match, hulls };
+    }
+
+    for (const [name, kind, count] of [
+      ['eight Cruisers', UnitKind.Cruiser, 8],
+      ['eight Corvettes', UnitKind.Corvette, 8],
+      ['three Cruisers', UnitKind.Cruiser, 3],
+    ] as const) {
+      it(`every move ends, near its place, and the fleet falls quiet: ${name}`, () => {
+        const { match, hulls } = fleet(kind, count);
+        advance(match, 120);
+        const under = hulls.filter((eid) => MoveOrder.active[eid] === 1);
+        assert.equal(under.length, 0, `${under.length} of ${count} are still under way`);
+        const packedM = unitRadiusM(kind) * Math.sqrt(count / 0.6);
+        for (const eid of hulls) {
+          const offM = Math.hypot(Position.x[eid]! - 6500, Position.y[eid]! - 5400);
+          // It may be shoved a little farther out by those that come after it.
+          assert.ok(offM < packedM * 1.5, `one lies ${offM.toFixed(0)} m off its place`);
+          assert.equal(Acoustic.sig[eid], statsFor(kind).sigIdle, 'a hull that lies there is loud');
+        }
+      });
+    }
+
+    it('and every hull begins the leg queued behind the first', () => {
+      const { match, hulls } = fleet(UnitKind.Cruiser, 8, [3000, 7000]);
+      advance(match, 180);
+      for (const eid of hulls) {
+        const offM = Math.hypot(Position.x[eid]! - 3000, Position.y[eid]! - 7000);
+        assert.ok(offM < 600, `one is ${offM.toFixed(0)} m from where the second leg ends`);
+      }
+    });
+
+    it('but a hull goes on past companions that lie short of the place', () => {
+      // Parked by an earlier order 700 m out, on the way of one more that is sent there.
+      const { match, hulls } = fleet(UnitKind.Corvette, 2);
+      const [parked, sent] = hulls as [number, number];
+      match.orderMove(0, parked, 5800, 5215);
+      advance(match, 60);
+      assert.equal(MoveOrder.active[sent], 0);
+      const offM = Math.hypot(Position.x[sent]! - 6500, Position.y[sent]! - 5400);
+      assert.ok(offM < 10, `it stopped ${offM.toFixed(0)} m short`);
     });
   });
 
