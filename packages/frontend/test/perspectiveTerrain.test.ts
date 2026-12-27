@@ -20,6 +20,7 @@ import {
   ERODED_EDGES,
   ERODED_MAPS,
   erodedGroundAtM,
+  drawnFill,
   erodedReachM,
   reliefAtCell,
   ROCK_RELIEF,
@@ -28,6 +29,7 @@ import {
 import {
   buildRoundedCells,
   forgetRoundedCells,
+  kindsNear,
   ROUNDED_CELLS,
   type RoundedCells,
   roundedCellsOf,
@@ -916,6 +918,40 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
       }
     }
   });
+});
+
+describe('ground asked of the kinds near a point alone (#2422)', () => {
+  for (const map of [KELP_LABYRINTH, FREE_WATER_SLICE]) {
+    it(`is the ground asked of them all, to the bit: ${map.id}`, () => {
+      const terrain = terrainFor(map).serialize();
+      const rockTop = rockTopDepthM(terrain);
+      const field = roundedCellsOf(terrain);
+      const read = new Float64Array(field.kinds.length);
+      let fewer = 0;
+      let furthest = 0;
+      // Steps no sample or cell divides, over the whole map.
+      for (let y = 3; y < terrain.rows * terrain.cellM; y += 41) {
+        for (let x = 5; x < terrain.cols * terrain.cellM; x += 43) {
+          const whole = erodedGroundAtM(terrain, rockTop, x, y);
+          const near = erodedGroundAtM(terrain, rockTop, x, y, true);
+          assert.equal(near.stepM, whole.stepM);
+          assert.equal(near.floorM, whole.floorM);
+          assert.equal(near.rockWeight, whole.rockWeight);
+          assert.deepEqual(near.relief, whole.relief);
+          // The bake's two readings of the edges: the stone's side, and in the
+          // water the fill, which stone draws none of.
+          assert.equal(near.coastM >= 0, whole.coastM >= 0);
+          if (whole.coastM < 0) assert.equal(drawnFill(near.biomeM), drawnFill(whole.biomeM));
+          if (kindsNear(field, x, y).length < field.kinds.length) fewer++;
+          roundedDistances(field, x, y, read);
+          furthest = Math.max(furthest, -Math.max(...read));
+        }
+      }
+      assert.ok(fewer > 1000, 'the premise: most points leave most kinds out');
+      // What `NEAR_M` rests on: 120 m behind the nearest kind, wherever it is.
+      assert.ok(furthest + 120 < ROUNDED_CELLS.NEAR_M, `the nearest is ${furthest} m outside`);
+    });
+  }
 });
 
 describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)', () => {

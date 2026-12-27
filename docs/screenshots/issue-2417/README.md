@@ -78,8 +78,15 @@ left on, every edge moves about a pixel in either pair, so those takes were not 
 
 - **Triangles.** 98,304 more in the ground, High's alone: over the whole map with the HUD the frame goes from 930,371 to
   1,145,035, the ink's second draw of the ground among them.
-- **The start of a match.** The ground takes about 1.1 s longer to build in this container: 21 to 760 ms for its
-  shape and 754 to 1,103 ms for its picture, the median of five in Node. In a browser it is built twice and the dressing
-  many times over, so [a match starts about 6 s later](gpu/README.md#the-start-of-a-match).
+- **The start of a match.** A room sends its ground on the join and again as the match starts. `main` builds it both times,
+  and this keeps the one standing. In this container:
+  - **The join, in the lobby**, holds the page 2.17 s, for 1.38 s on `main` (a browser's profile of a page load).
+  - **The start** no longer builds the ground. The room's map and fields each still stand the dressing again, about 0.7 s
+    in all, for 2.7 s on `main` (the view's own calls, timed in Node).
+
+  The first build of this change held the page twice for over 3 s, which the GTX 1070 found
+  ([#2422](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2422)): it read all twelve kinds of ground at each
+  point, and placed every prop again as each model landed. What is drawn has not changed by a byte since. On that card
+  [the join now holds the page 1.87 s, for 1.36 s on `main`, and the start 0.79 s, for 1.89 s](gpu/README.md#the-start-of-a-match).
 - **A frame's time** passes gate 6 on [the GTX 1070](gpu/README.md#gate-6): 3.91 ms of 8 at the dearest camera, for
   3.70.

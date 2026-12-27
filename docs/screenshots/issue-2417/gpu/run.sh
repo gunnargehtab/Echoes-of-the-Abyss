@@ -4,11 +4,14 @@
 #   bash docs/screenshots/issue-2417/gpu/run.sh looks     # stills, HUD, Low and the clip, two windows at once
 #   bash docs/screenshots/issue-2417/gpu/run.sh time      # gate 6 and the start of a match, nothing else running
 #   bash docs/screenshots/issue-2417/gpu/run.sh page again     # the page's own time, profiles, and the ship again
+#   bash docs/screenshots/issue-2417/gpu/run.sh start     # the start of a match once more, main against the fix
 #
 # Windows and Git Bash only. It checks each tree out in turn, so run it from a clean tree on a branch, with ports
 # 3000 and 5173 free; the trap puts the branch back. A server takes two matches from one address, then a new one.
+HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)" || exit 1
-declare -A REF=([before]=c612c170c [built]=a683b0499)
+# main is where the branch last took main in; fixed is the branch with the start's cost taken off.
+declare -A REF=([before]=c612c170c [built]=a683b0499 [main]=7fc9b1312 [fixed]=13b3516e4)
 OUT=.dev-loop/2417/run; S=.dev-loop/2417/steps; LOG=$OUT/run.log
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
 DEV=; FAILED=0
@@ -17,7 +20,7 @@ held() { netstat -ano | grep LISTENING | grep -E ":(3000|5173) " | awk '{print $
 [ -z "$(held)" ] || { echo "ports already held"; exit 1; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "tree not clean"; exit 1; }
 mkdir -p $S $OUT
-cp docs/screenshots/issue-2417/gpu/{start,cpu}.mjs $S/ || exit 1
+cp "$HERE"/{start,cpu}.mjs $S/ || exit 1
 # The five times longer lens is for the hull: at the other cameras it reads bare ground, so they skip it.
 git show "${REF[built]}":docs/screenshots/issue-2368/reef/walls.mjs |
   sed "s/for (const lens of \[40, 8\]) {/for (const lens of name === 'crowded' ? [40, 8] : [40]) {/" > $S/walls.mjs
@@ -111,6 +114,16 @@ again() { # a second drive of each: the hull was sunk before its long lens in th
     drive $t-hull-2 walls WAYS=drawn TIMES=1 UNPACED=1 CAMS=crowded
   done
 }
+start_() { # three starts and a profiled one a tree, by turns
+  local n t
+  for n in 1 2; do
+    for t in main fixed; do
+      serve $t
+      drive $t-start-$n start
+      if [ $n = 1 ]; then drive $t-start-3 start; else drive $t-start-profile start PROFILE=1; fi
+    done
+  done
+}
 for part in "$@"; do
-  case $part in looks) looks ;; time) time_ ;; page) page_ ;; again) again ;; *) echo "no part $part"; exit 1 ;; esac
+  case $part in looks) looks ;; time) time_ ;; page) page_ ;; again) again ;; start) start_ ;; *) echo "no part $part"; exit 1 ;; esac
 done

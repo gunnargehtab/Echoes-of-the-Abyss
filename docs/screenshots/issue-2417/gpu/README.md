@@ -7,8 +7,9 @@ GTX 1070, in Edge with no window, at 1,920 × 1,080: `c612c170c`, `main` before 
 - **The look matches [the software frames](../README.md).** The corners are round, the faces steep and bowed, and every
   colony in view stands at a foot. **The owner has not accepted it yet.**
 - **Gate 6 passes:** 3.91 ms of 8 at the dearest camera, for 3.70 before.
-- **A match starts about 6 s later,** and holds the page for 3.4 to 3.7 s twice, for 1.3 to 1.5 s twice before. In a
-  container that was read as 1.1 s, once ([below](#the-start-of-a-match)).
+- **A match starts no later than on `main`.** The first build, `a683b0499`, started one about 6 s later. `13b3516e4`
+  took that off, and a second run the same day confirms it ([below](#the-start-of-a-match)). A test
+  in #2422 holds the ground to the same bits, so the frames and gate 6 were not taken again.
 - **Low does not move.**
 
 ![Five views, main on the left and the change on the right: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep bowed faces with coral at their feet and teal light climbing from it](walls.jpg)
@@ -52,26 +53,28 @@ was not looked for. A frame at 60 a second has 16.7.
 ## The start of a match
 
 From the page's load to a running match, with Ready pressed at once: every task that held the page over 50 ms, as the
-browser lists them ([start.mjs](start.mjs)). Three drives a tree, on the development build.
+browser lists them ([start.mjs](start.mjs)). Three drives a tree by turns, on the development build. `main` is
+`7fc9b1312`, where the branch last took it in.
 
-| | Before | Built |
+| | `main` | Fixed, `13b3516e4` |
 | --- | ---: | ---: |
-| The ground arriving in the lobby | 1.32, 1.40, 1.39 s | 3.46, 3.46, 3.45 s |
-| The ground arriving again at the start | 1.40, 1.44, 1.46 s | 3.66, 3.56, 3.44 s |
-| All such tasks together | 9.6, 9.6, 9.3 s | 17.3, 16.9, 16.4 s |
-| The last one ends, after the page's load | 13.8, 14.1, 14.3 s | 20.5, 20.4, 20.7 s |
+| The ground arriving in the lobby | 1.36, 1.36, 1.30 s | 1.87, 1.86, 1.87 s |
+| The ground, the map and its nodes arriving at the start, two holds together | 1.97, 1.89, 1.81 s | 0.79, 0.72, 0.79 s |
+| The first frame of the match, compiling its shaders | 1.22, 1.31, 1.33 s | 1.26, 1.21, 1.63 s |
+| All tasks over 50 ms together | 9.8, 9.3, 9.4 s | 8.7, 9.1, 9.1 s |
+| The last one ends, after the page's load | 14.7, 14.4, 13.7 s | 13.9, 13.8, 13.1 s |
 
-A profiled drive a tree names three costs:
+A profiled drive a tree says what each hold is:
 
-- **The ground is built twice,** in the lobby and again at the start, as
-  [#2402](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2402) found of a mission's. So its new cost is paid
-  twice: about 2.1 s each time, of which `erodedGroundAtM` is the most.
-- **Each model that loads stands the dressing again.** That is a held frame of 55 to 80 ms about twenty times over while
-  the lobby is up, most of it `wallReefs` seating the same 71 colonies. On `main` those rebuilds stay under 50 ms.
-- **The map's name and its nodes** each stand it once more: 0.8 and 1.1 s, for 0.2 and 0.6 s.
+- **The lobby** pays 0.5 s for the worn ground, once.
+- **The start** no longer builds the ground. The map and its nodes each still stand the dressing again, 0.35 to 0.40 s a
+  time.
+- **The first frame** is the graphics driver's work on `main` and here alike. The profiled drives read 1.25 and 1.83 s,
+  so its spread is the driver's, or a cost these few drives cannot tell from it.
 
-The colonies, the floor and the seats are the same at every rebuild, so keeping them until the ground changes would save
-most of it, and skipping a ground equal to the one standing the rest. A production build was not timed.
+**The first build** held the page 3.45 s in the lobby and 3.44 to 3.66 s at the start, and its last task ended 20.4 to
+20.7 s after the load, for 13.8 to 14.3 on `main` that day. It built the ground twice, and stood the dressing again as each
+model loaded, about twenty times. A production build was not timed in either run.
 
 ## Low
 
@@ -85,8 +88,8 @@ most of it, and skipping a ground equal to the one standing the rest. A producti
 
 ## Taking it again
 
-[run.sh](run.sh), on a tree that has this folder: `looks` takes 6 min, and `time`, `page` and `again` 30 min with
-nothing else on the machine.
+[run.sh](run.sh): `looks` takes 6 min. With nothing else on the machine, `time`, `page` and `again` take 30 min, and
+`start`, the second run, 3 min.
 
 Related: [issue-2417](../README.md) · [map-visuals.md](../../../map-visuals.md) §4 ·
 [graphics-standards.md](../../../graphics-standards.md), gate 6

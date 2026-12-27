@@ -31,6 +31,7 @@ import {
   benchedDetailM,
   detailM,
   erodedGroundAtM,
+  type ErodedGround,
   reliefAtCell,
   rockDetailM,
   seabedSeed,
@@ -127,17 +128,14 @@ export function seabedDepthAtM(
   benched = true
 ): number {
   if (eroded) {
-    const { stepM, rockWeight, relief } = erodedGroundAtM(terrain, rockTopM, xM, yM);
-    // The relief over the open share, the crag over the rock share, and the
-    // rock share clamped at the surface as a mesa is: at a centre, one or the
-    // other whole. The relief blends across the drawn edges as the floor
-    // does, and coral's is benched (`benchedDetailM`), so a centre reads its
-    // own biome's relief, as the plain sample's does, only benched.
-    const open = benched
-      ? benchedDetailM(xM, yM, seed, relief)
-      : detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
-    const crag = rockSurfaceDepthM(seed, rockTopM, xM, yM) - rockTopM;
-    return stepM + (1 - rockWeight) * open + rockWeight * crag;
+    return erodedDepthM(
+      erodedGroundAtM(terrain, rockTopM, xM, yM, true),
+      seed,
+      rockTopM,
+      xM,
+      yM,
+      benched
+    );
   }
   const relief = reliefAtCell(terrain, xM / terrain.cellM - 0.5, yM / terrain.cellM - 0.5);
   const homeIndex = homeCellIndex(terrain, xM, yM);
@@ -145,6 +143,27 @@ export function seabedDepthAtM(
 
   const floor = authoredFloorAtM(terrain, xM, yM);
   return floor + detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
+}
+
+/** Seabed depth at a point of the eroded ground: what stands there, and the relief laid on it. */
+function erodedDepthM(
+  { stepM, rockWeight, relief }: ErodedGround,
+  seed: number,
+  rockTopM: number,
+  xM: number,
+  yM: number,
+  benched: boolean
+): number {
+  // The relief over the open share, the crag over the rock share, and the
+  // rock share clamped at the surface as a mesa is: at a centre, one or the
+  // other whole. The relief blends across the drawn edges as the floor
+  // does, and coral's is benched (`benchedDetailM`), so a centre reads its
+  // own biome's relief, as the plain sample's does, only benched.
+  const open = benched
+    ? benchedDetailM(xM, yM, seed, relief)
+    : detailM(xM, yM, seed, relief.amplitudeM, relief.roughness, relief.blockiness);
+  const crag = rockSurfaceDepthM(seed, rockTopM, xM, yM) - rockTopM;
+  return stepM + (1 - rockWeight) * open + rockWeight * crag;
 }
 
 /**
@@ -248,14 +267,15 @@ function readVertex(
   const i = iz * grid.vertsX + ix;
   const xM = ix * grid.stepM;
   const yM = iz * grid.stepM;
-  grid.y[i] = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, xM, yM, eroded, benched));
   if (!eroded) {
+    grid.y[i] = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, xM, yM));
     grid.floor[i] = authoredFloorAtM(terrain, xM, yM);
     return;
   }
   // The study's survey reads the drawn ground's own edges, so its ink lies
   // where the ground changes (docs/map-visuals.md §4, the study's clause).
   const drawn = erodedGroundAtM(terrain, rockTop, xM, yM);
+  grid.y[i] = depthToWorldY(erodedDepthM(drawn, seed, rockTop, xM, yM, benched));
   grid.floor[i] = drawn.floorM;
   grid.coast![i] = drawn.coastM;
   for (let b = 0; b < BIOME_FIELDS; b++) grid.biomes![i * BIOME_FIELDS + b] = drawn.biomeM[b]!;

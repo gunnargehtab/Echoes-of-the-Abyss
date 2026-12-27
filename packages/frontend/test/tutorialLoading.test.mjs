@@ -165,6 +165,42 @@ describe('pending prop delivery', () => {
     }
   });
 
+  it('stands the places it had as each model lands, and asks its rule once a rebuild (#2422)', async () => {
+    // A dozen models and more land as a match opens, and placing a map's
+    // dressing on eroded ground held the page for 60 ms each time. The rule
+    // reads the drawn floor, so those reads are the work counted.
+    controlLoads();
+    const cells = terrain();
+    const layer = new EnvironmentLayer();
+    let reads = 0;
+    layer.setWorldPass(true);
+    layer.setDrawnFloor(() => {
+      reads++;
+      return 700;
+    });
+    try {
+      layer.rebuild(cells, () => -200);
+      const once = reads;
+      assert.ok(once > 0, 'the premise: the rule reads the drawn floor');
+      await until(() => pending.length > 1);
+      const models = pending.length;
+      let props = 0;
+      for (let landed = 0; landed < models; landed++) {
+        pending[landed].resolve(source());
+        await until(() => layer.stats().props > props);
+        props = layer.stats().props;
+      }
+      assert.equal(reads, once, `${models} models landing asked it again`);
+      layer.worldLightSites(cells);
+      assert.equal(reads, once, 'the light asked it again');
+      // A caller's rebuild asks, whatever moved: a ground is changed in place.
+      layer.rebuild(cells, () => -200);
+      assert.equal(reads, 2 * once);
+    } finally {
+      layer.destroy();
+    }
+  });
+
   it('notifies every waiting caller once and separates both look templates', async () => {
     controlLoads();
     const ready = [0, 0, 0];
