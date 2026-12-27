@@ -5,11 +5,12 @@ The run [#2422](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2422) o
 GTX 1070, in Edge with no window, at 1,920 × 1,080: `c612c170c`, `main` before the change, against `a683b0499`, with it.
 
 - **The look matches [the software frames](../README.md).** The corners are round, the faces steep and bowed, and every
-  colony in view stands at a foot. **The owner has not accepted it yet.**
+  colony in view stands at a foot. **The owner accepted it as built** on
+  27 December 2026, on these frames.
 - **Gate 6 passes:** 3.91 ms of 8 at the dearest camera, for 3.70 before.
 - **A match starts no later than on `main`.** The first build, `a683b0499`, started one about 6 s later. `13b3516e4`
-  took that off, and a second run the same day confirms it ([below](#the-start-of-a-match)). A test
-  in #2422 holds the ground to the same bits, so the frames and gate 6 were not taken again.
+  took that off, and a second run the same day confirms it ([below](#the-start-of-a-match)). A test in
+  #2422 holds the ground to the same bits, so the frames and gate 6 were not taken again.
 - **Low does not move.**
 
 ![Five views, main on the left and the change on the right: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, straight trapezoids with coral part way up each slope; after, steep bowed faces with coral at their feet and teal light climbing from it](walls.jpg)
