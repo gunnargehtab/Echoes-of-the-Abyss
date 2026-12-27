@@ -6793,7 +6793,7 @@ export class PerspectiveView {
     // layer lays its props' own (environmentLayer.ts `wearWorldLight`).
     // So does a landmark whose model lands, whose lamps are read off it.
     const lampsLanded =
-      this.high.on && this.environment.lampPositions().length !== this.landmarkLamps.length;
+      this.high.on && this.environment.landmarkLamps !== this.landmarkLamps.length;
     if ((lampsLanded || this.worldLightPalette !== ACTIVE_PALETTE.name) && this.terrain !== null) {
       this.standWorldLights(this.terrain);
       this.emberBucket = -1;

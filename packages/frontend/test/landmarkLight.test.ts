@@ -468,10 +468,17 @@ describe('the layer’s sequence', () => {
         'the stone takes it, the lamp does not'
       );
       assert.equal(layer.casters.group.children.length, 4, 'and hides it from what is behind');
-      assert.equal(layer.lampPositions().length, LAMP_COUNT);
+      assert.deepEqual(
+        [layer.lampPositions().length, layer.landmarkLamps],
+        [LAMP_COUNT, LAMP_COUNT]
+      );
       collapse(terrain);
       stand(layer, terrain);
-      assert.equal(layer.lampPositions().length, 0, 'the ruin lights nothing');
+      assert.deepEqual(
+        [layer.lampPositions().length, layer.landmarkLamps],
+        [0, 0],
+        'a ruin has none'
+      );
     } finally {
       resetLandmarkModels();
     }

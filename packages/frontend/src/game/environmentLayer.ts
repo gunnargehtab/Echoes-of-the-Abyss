@@ -1379,7 +1379,14 @@ export class EnvironmentLayer {
     return { ...this.switches };
   }
 
-  /** Where the lit landmarks' lamps stand, world units, for the probe to project. */
+  /** How many lamps the landmarks standing carry: none before a model lands, nor on a ruin. */
+  get landmarkLamps(): number {
+    let n = 0;
+    for (const { template, stand } of this.litStands) n += lampCount(template.states[stand.state]);
+    return n;
+  }
+
+  /** Where the lit landmarks' lamps stand, world units: High's lights there, and the probe's. */
   lampPositions(): Vector3[] {
     const out: Vector3[] = [];
     for (const { template, stand } of this.litStands) {
