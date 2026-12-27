@@ -27,7 +27,8 @@ Low on the left and High on the right, from one camera each, at 1,920 × 1,080 w
 
 ![A lamp on the paving from 260 m](pair-G.jpg)
 
-With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg).
+With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg). The [clip](clip.mp4) is the camera coming down from the first
+to the second, 70 frames posed one by one, so the clock runs fast in it.
 
 ## How they were taken
 
