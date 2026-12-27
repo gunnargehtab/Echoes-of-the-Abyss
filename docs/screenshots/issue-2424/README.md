@@ -9,8 +9,8 @@ buttresses parted by narrow cracks. [art-direction.md](../../art-direction.md#ri
 [target-bare.jpg](target-bare.jpg) is the same ribs with none of the silt's stripes, at the brightness the walls had.
 
 Every pair is the walls as #2417 left them on the left and this change on the right, at High, 1,600 × 900, from one seat and
-one camera. **All of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges the
-named GPU's frames, owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+one camera. **All of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges
+[the GTX 1070's frames](gpu/README.md).
 
 ![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, smooth faces with fine stripes up them; after, bare rock parted into buttresses by dark cracks that lean, fork and close](walls.jpg)
 
@@ -92,8 +92,9 @@ the ships' with `FLEET=1 HUD=1 CAMS="beside deep"`. [beam.mjs](beam.mjs) takes t
 
 ## Cost
 
-A wall's pixel pays for twelve reads of a noise, and a pixel that is no wall for none. What that is in time is the GTX
-1070's to say, on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+A wall's pixel pays for twelve reads of a noise, and a pixel that is no wall for none. On
+[the GTX 1070](gpu/README.md#gate-6) that is about 1.1 ms over the maze and 0.9 down a corridor: 4.78 ms of gate 6's 8 at the
+dearest camera, for 3.63. One hold of the page in the lobby grows from 0.7 to 1.4 s, the driver compiling shaders.
 
-Related: [issue-2417](../issue-2417/README.md) · [art-direction.md](../../art-direction.md#ribs-on-a-worn-wall) ·
-[map-visuals.md](../../map-visuals.md) §4
+Related: [the GTX 1070's run](gpu/README.md) · [issue-2417](../issue-2417/README.md) ·
+[art-direction.md](../../art-direction.md#ribs-on-a-worn-wall) · [map-visuals.md](../../map-visuals.md) §4
