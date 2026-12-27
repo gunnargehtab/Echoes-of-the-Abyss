@@ -1,0 +1,474 @@
+/** three's WebGPURenderer, drawing what webgl.mjs draws, and the routes the note names. */
+import * as THREE from 'three/webgpu';
+import {
+  Fn,
+  cameraViewMatrix,
+  emissive,
+  float,
+  instancedBufferAttribute,
+  max,
+  mix,
+  output,
+  positionView,
+  positionWorld,
+  smoothstep,
+  texture,
+  toneMapping,
+  uv,
+  vec3,
+  vec4,
+  workingToColorSpace,
+} from 'three/tsl';
+import { ShaderMaterial } from '../../../packages/frontend/node_modules/three/src/materials/ShaderMaterial.js';
+import { waterEnvironmentSource } from '../../../packages/frontend/src/game/modelLighting.ts';
+import { DEPTH_VISUAL_M_PER_M } from '../../../packages/frontend/src/game/perspectiveTerrain.ts';
+import { WATER_RAMP_DEPTHS_M, waterColorAt } from '../../../packages/frontend/src/game/water.ts';
+import {
+  ADDED,
+  FOG_DENSITY,
+  SIZE,
+  litBall,
+  manyDraws,
+  metalBall,
+  smallFrame,
+  timeFrames,
+} from './scene.mjs';
+
+const errors = [];
+const options = Object.fromEntries(new URLSearchParams(location.search));
+
+async function made(size = SIZE, more = {}) {
+  const renderer = new THREE.WebGPURenderer({
+    antialias: true,
+    stencil: true,
+    forceWebGL: options.fallback === '1',
+    ...more,
+  });
+  renderer.setSize(size, size, false);
+  await renderer.init();
+  renderer.backend.device?.addEventListener('uncapturederror', ({ error }) =>
+    errors.push(error.message.replace(/\s+/g, ' ').slice(0, 200))
+  );
+  return renderer;
+}
+
+/** The WebGL 2 fallback hands rows back bottom first, as WebGL does: turned to match. */
+function topFirst(up, w, h) {
+  const down = new up.constructor(up.length);
+  for (let y = 0; y < h; y++)
+    down.set(up.subarray(y * w * 4, (y + 1) * w * 4), (h - 1 - y) * w * 4);
+  return down;
+}
+
+/** The canvas as bytes, top row first, copied by hand in the task that drew it. */
+async function readCanvas(renderer) {
+  const { backend } = renderer;
+  const { width: w, height: h } = renderer.domElement;
+  if (!backend.isWebGPUBackend) {
+    const { gl } = backend;
+    const px = new Uint8Array(w * h * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return topFirst(px, w, h);
+  }
+  const { device } = backend;
+  const drawn = backend.context.getCurrentTexture();
+  const bytesPerRow = Math.ceil((w * 4) / 256) * 256;
+  const buffer = device.createBuffer({
+    size: bytesPerRow * h,
+    usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+  });
+  const encoder = device.createCommandEncoder();
+  encoder.copyTextureToBuffer({ texture: drawn }, { buffer, bytesPerRow }, [w, h]);
+  device.queue.submit([encoder.finish()]);
+  await buffer.mapAsync(GPUMapMode.READ);
+  const rows = new Uint8Array(buffer.getMappedRange());
+  const out = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++)
+    out.set(rows.subarray(y * bytesPerRow, y * bytesPerRow + w * 4), y * w * 4);
+  if (drawn.format === 'bgra8unorm')
+    for (let i = 0; i < out.length; i += 4) [out[i], out[i + 2]] = [out[i + 2], out[i]];
+  return out;
+}
+
+const flat = () => {
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
+  camera.position.z = 5;
+  return camera;
+};
+const quad = (material) =>
+  new THREE.Scene().add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material));
+
+async function shot(scene) {
+  const renderer = await made();
+  renderer.render(scene, flat());
+  const px = await readCanvas(renderer);
+  const at = (SIZE / 2) * (SIZE + 1) * 4;
+  let lit = 0;
+  for (let i = 0; i < px.length; i += 4) if (px[i] + px[i + 1] + px[i + 2] > 60) lit++;
+  return { centre: [...px.slice(at, at + 3)], lit };
+}
+
+/** The water's colour at a depth: the game's own table by water.ts's own chain of mixes. */
+const waterColor = (depthM) => {
+  const stops = WATER_RAMP_DEPTHS_M.map((d) => Object.values(waterColorAt(d)));
+  const d = depthM.clamp(0, WATER_RAMP_DEPTHS_M.at(-1));
+  return stops
+    .slice(1)
+    .reduce(
+      (c, stop, i) =>
+        mix(c, vec3(...stop), smoothstep(WATER_RAMP_DEPTHS_M[i], WATER_RAMP_DEPTHS_M[i + 1], d)),
+      vec3(...stops[0])
+    );
+};
+const encode = (rgb) => workingToColorSpace(vec4(rgb, 1), THREE.SRGBColorSpace).rgb;
+
+/**
+ * Low's whole ending as one node, which DirectRenderPipeline puts at the end of
+ * every material: the curve on surface light with the glow added after it
+ * (modelLighting.ts), the encode, then the water's fog over encoded values
+ * (water.ts). A material opts out by the flags it already carries.
+ */
+const lowEnding = Fn((_, { material }) => {
+  const c = output.rgb.toVar();
+  if (material.toneMapped !== false) {
+    const surface = vec4(output.rgb.sub(emissive).max(0), 1);
+    c.assign(toneMapping(THREE.ACESFilmicToneMapping, float(1), surface).rgb.add(emissive));
+    c.divAssign(max(1, max(c.r, max(c.g, c.b))));
+  }
+  c.assign(encode(c));
+  if (material.fog === true) {
+    const swim = positionView.z.mul(FOG_DENSITY);
+    const water = waterColor(positionWorld.y.div(DEPTH_VISUAL_M_PER_M).negate());
+    c.assign(mix(c, encode(water), swim.mul(swim).negate().exp().oneMinus()));
+  }
+  return vec4(c, output.a);
+});
+
+const lowPipeline = (renderer) => {
+  const pipeline = new THREE.DirectRenderPipeline(renderer, lowEnding());
+  pipeline.outputColorTransform = false;
+  return pipeline;
+};
+
+/** Read one texel of a float target: `x` and `y` as shares of it, from the top left. */
+async function texel(renderer, target, x, y) {
+  const { width: w, height: h } = target;
+  const px = await renderer.readRenderTargetPixelsAsync(target, 0, 0, w, h);
+  const at = (Math.floor(y * h) * w + Math.floor(x * w)) * 4;
+  return [...px.slice(at, at + 4)].map((v) => Number(v.toFixed(4)));
+}
+
+/** A quad over the left half of the view, half way into its depth. */
+const leftHalf = (material) => {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 2), material);
+  mesh.position.x = -0.5;
+  return new THREE.Scene().add(mesh);
+};
+/** A full-screen draw that writes `node` as it is, into a float target. */
+async function writeOut(renderer, node) {
+  const material = new THREE.NodeMaterial();
+  material.fragmentNode = node;
+  material.depthTest = false;
+  const target = new THREE.RenderTarget(32, 32, { type: THREE.FloatType });
+  renderer.setRenderTarget(target);
+  renderer.render(quad(material), flat());
+  renderer.setRenderTarget(null);
+  return {
+    left: await texel(renderer, target, 0.25, 0.5),
+    right: await texel(renderer, target, 0.75, 0.5),
+  };
+}
+
+/** The halo's and the colour split's copies, taken inside the canvas pass. */
+async function canvasCopies() {
+  const renderer = await made(32);
+  const depth = new THREE.DepthTexture(32, 32, THREE.UnsignedInt248Type);
+  depth.format = THREE.DepthStencilFormat;
+  const colour = new THREE.FramebufferTexture(32, 32);
+  const scene = leftHalf(new THREE.MeshBasicMaterial({ color: 0x40d0ff, toneMapped: false }));
+  scene.children[0].onAfterRender = () => {
+    renderer.copyFramebufferToTexture(depth);
+    renderer.copyFramebufferToTexture(colour);
+  };
+  const pipeline = lowPipeline(renderer);
+  for (const child of scene.children) child.material.fog = false;
+  pipeline.render(scene, flat());
+  const held = renderer.backend.get(depth).texture;
+  const read = await writeOut(renderer, vec4(texture(depth, uv()).r, 0, 0, 1));
+  const painted = await writeOut(renderer, texture(colour, uv()));
+  return {
+    depthSamples: held.sampleCount,
+    depthFormat: held.format,
+    depthRead: [read.left[0], read.right[0]],
+    colourRead: painted.left.map((v) => Math.round(v * 255)),
+    errors: errors.splice(0),
+  };
+}
+
+/**
+ * The halo's composite: a second draw onto the canvas, kept off what a lamp
+ * marked in the stencil by the first. And the same depth copy asked for once
+ * the canvas pass has ended, which is when the client takes it today.
+ */
+async function laterDraw() {
+  const renderer = await made(32);
+  const lamp = new THREE.MeshBasicMaterial({ color: 0x40d0ff, toneMapped: false, fog: false });
+  Object.assign(lamp, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
+  lowPipeline(renderer).render(leftHalf(lamp), flat());
+  const add = new THREE.NodeMaterial();
+  add.fragmentNode = vec4(1, 0, 0, 1);
+  add.depthTest = false;
+  Object.assign(add, { stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc });
+  const asWritten = new THREE.DirectRenderPipeline(renderer);
+  asWritten.outputColorTransform = false;
+  renderer.autoClear = false;
+  asWritten.render(quad(add), flat());
+  const px = await readCanvas(renderer);
+  const at = (x) => [...px.slice((16 * 32 + x) * 4, (16 * 32 + x) * 4 + 3)];
+  const depth = new THREE.DepthTexture(32, 32, THREE.UnsignedInt248Type);
+  depth.format = THREE.DepthStencilFormat;
+  let copyAfterThePass = 'ran';
+  try {
+    renderer.copyFramebufferToTexture(depth);
+    const read = await writeOut(renderer, vec4(texture(depth, uv()).r, 0, 0, 1));
+    copyAfterThePass = [read.left[0], read.right[0]];
+  } catch (error) {
+    copyAfterThePass = error.message.slice(0, 160);
+  }
+  return { marked: at(8), unmarked: at(24), copyAfterThePass, errors: errors.splice(0) };
+}
+
+/** High's world target: four samples of half-float with a depth texture, alpha a hair under zero. */
+async function worldTarget() {
+  const renderer = await made(32);
+  const target = new THREE.RenderTarget(32, 32, {
+    samples: 4,
+    type: THREE.HalfFloatType,
+    depthTexture: new THREE.DepthTexture(32, 32, THREE.UnsignedIntType),
+  });
+  const alphaOf = async (material) => {
+    renderer.setRenderTarget(target);
+    renderer.render(leftHalf(material), flat());
+    renderer.setRenderTarget(null);
+    return (await writeOut(renderer, vec4(texture(target.texture, uv()).a, 0, 0, 1))).left[0];
+  };
+  const raw = new THREE.NodeMaterial();
+  raw.fragmentNode = vec4(0, 0, 0, -0.01);
+  const basic = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.NoBlending });
+  basic.opacityNode = float(-0.01);
+  const alphaByFragmentNode = await alphaOf(raw);
+  const alphaByOpacity = await alphaOf(basic);
+  const read = await writeOut(renderer, vec4(texture(target.depthTexture, uv()).r, 0, 0, 1));
+  return {
+    depthSamples: renderer.backend.get(target.depthTexture).texture.sampleCount,
+    depthRead: [read.left[0], read.right[0]],
+    alphaByFragmentNode,
+    alphaByOpacity,
+    errors: errors.splice(0),
+  };
+}
+
+/** A thousand sized points as one instanced sprite. */
+async function sprites() {
+  const renderer = await made();
+  const places = new Float32Array(3000).map(() => Math.random() * 2 - 1);
+  const material = new THREE.PointsNodeMaterial({ size: 4, sizeAttenuation: false });
+  material.positionNode = instancedBufferAttribute(new THREE.InstancedBufferAttribute(places, 3));
+  const cloud = new THREE.Sprite(material);
+  cloud.count = 1000;
+  cloud.frustumCulled = false;
+  renderer.info.autoReset = false;
+  const pipeline = lowPipeline(renderer);
+  material.fog = false;
+  pipeline.render(new THREE.Scene().add(cloud), flat());
+  const { drawCalls, triangles } = renderer.info.render;
+  return { drawCalls, triangles, errors: errors.splice(0) };
+}
+
+/** A scene's light in a float target, before any curve or encode. */
+async function linear(renderer, scene) {
+  const target = new THREE.RenderTarget(SIZE, SIZE, { type: THREE.FloatType });
+  renderer.setRenderTarget(target);
+  renderer.render(scene, flat());
+  return [...(await renderer.readRenderTargetPixelsAsync(target, 0, 0, SIZE, SIZE))];
+}
+
+/** The client's environment, baked by the same call, on a metal ball that shows little else. */
+async function environment() {
+  const renderer = await made();
+  const baked = new THREE.PMREMGenerator(renderer).fromEquirectangular(waterEnvironmentSource());
+  return {
+    ball: await linear(renderer, metalBall(THREE, baked.texture)),
+    bytes: baked.width * baked.height * 8,
+  };
+}
+
+/** Light added inside three's own light sums, by a lighting node the material returns. */
+class AddedLight extends THREE.LightingNode {
+  setup(builder) {
+    const { irradiance, radiance } = builder.context;
+    irradiance.addAssign(vec3(...ADDED.irradiance));
+    radiance.addAssign(vec3(...ADDED.radiance));
+    builder.lightsNode.setupDirectLight(builder, this, {
+      lightDirection: cameraViewMatrix.mul(vec4(...ADDED.beam.towards, 0)).xyz.normalize(),
+      lightColor: vec3(...ADDED.beam.colour),
+    });
+  }
+}
+class WorldLitMaterial extends THREE.MeshStandardNodeMaterial {
+  setupMaterialLightings(builder) {
+    return [...super.setupMaterialLightings(builder), new AddedLight()];
+  }
+}
+
+/**
+ * How many pipelines the first frame still builds after `compileAsync`, over
+ * the ground, the hull and the lamp, which take two between them. The default
+ * route builds one, its own output pass. The direct route has no compile of
+ * its own: `own` sets round the compile what its `render` sets round the draw.
+ */
+async function builtByTheFirstFrame(route) {
+  const renderer = await made(32);
+  const { device } = renderer.backend;
+  const make = device.createRenderPipeline.bind(device);
+  let built = 0;
+  device.createRenderPipeline = (descriptor) => (built++, make(descriptor));
+  const pipeline = new THREE.DirectRenderPipeline(renderer);
+  const { scene, camera } = smallFrame(THREE);
+  scene.children.splice(-2);
+  const { contextNode, outputColorSpace } = renderer;
+  if (route === 'own') {
+    pipeline._update();
+    renderer.contextNode = pipeline._contextNode;
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  }
+  await renderer.compileAsync(scene, camera);
+  Object.assign(renderer, { contextNode, outputColorSpace });
+  built = 0;
+  if (route === 'default') renderer.render(scene, camera);
+  else pipeline.render(scene, camera);
+  return built;
+}
+
+/** The small frame by the direct route again, into a 4-sample target rather than the canvas. */
+async function frameThroughTarget() {
+  const renderer = await made();
+  const target = new THREE.RenderTarget(SIZE, SIZE, { samples: 4 });
+  renderer.setOutputRenderTarget(target);
+  renderer.setRenderTarget(target);
+  const { scene, camera } = smallFrame(THREE);
+  lowPipeline(renderer).render(scene, camera);
+  const px = await renderer.readRenderTargetPixelsAsync(target, 0, 0, SIZE, SIZE);
+  return [...(renderer.backend.isWebGPUBackend ? px : topFirst(px, SIZE, SIZE))];
+}
+
+/**
+ * An instanced quad in a recorded bundle, moved from side to side of the view
+ * on each of ten frames: whether every frame drew it where it stood, and on
+ * which frames the bundle was recorded.
+ */
+async function bundleMoves() {
+  const renderer = await made(32);
+  const mesh = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(1, 2),
+    new THREE.MeshBasicMaterial({ color: 0x40d0ff, toneMapped: false, fog: false }),
+    1
+  );
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const group = new THREE.BundleGroup();
+  group.add(mesh);
+  const scene = new THREE.Scene().add(group);
+  const recordedOn = [];
+  let frame = 0;
+  const begin = renderer.backend.beginBundle.bind(renderer.backend);
+  renderer.backend.beginBundle = (context) => (recordedOn.push(frame), begin(context));
+  const pipeline = lowPipeline(renderer);
+  // One camera throughout: a bundle is kept a camera, as well as a group.
+  const camera = flat();
+  let drawnInPlace = 0;
+  for (; frame < 10; frame++) {
+    const right = frame % 2 === 1;
+    mesh.setMatrixAt(0, new THREE.Matrix4().makeTranslation(right ? 0.5 : -0.5, 0, 0));
+    mesh.instanceMatrix.needsUpdate = true;
+    pipeline.render(scene, camera);
+    const px = await readCanvas(renderer);
+    const lit = [8, 24].map((at) => px[(16 * 32 + at) * 4 + 2] > 200);
+    if (lit[0] === !right && lit[1] === right) drawnInPlace++;
+  }
+  return { frames: frame, drawnInPlace, recordedOn, errors: errors.splice(0) };
+}
+
+async function timestamps() {
+  const renderer = await made(32, { trackTimestamp: true });
+  renderer.render(quad(new THREE.MeshBasicMaterial()), flat());
+  const ms = await renderer.resolveTimestampsAsync('render');
+  return typeof ms === 'number' && ms > 0;
+}
+
+window.checks = async () => {
+  const RED = 'gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );';
+  let hookRan = false;
+  const patched = new THREE.MeshBasicMaterial({ color: 0x0000ff, toneMapped: false });
+  patched.onBeforeCompile = (shader) => {
+    hookRan = true;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', RED);
+  };
+  const point = new THREE.Points(
+    new THREE.BufferGeometry().setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute([0, 0, 0], 3)
+    ),
+    new THREE.PointsMaterial({ size: 20, sizeAttenuation: false, toneMapped: false })
+  );
+  const out = {
+    backend: (await made()).backend.isWebGPUBackend ? 'webgpu' : 'webgl2',
+    patch: { ...(await shot(quad(patched))), hookRan },
+    shaderMaterial: await shot(
+      quad(new ShaderMaterial({ fragmentShader: `void main() { ${RED} }` }))
+    ),
+    point: await shot(new THREE.Scene().add(point)),
+  };
+  const { scene, camera } = smallFrame(THREE);
+  const renderer = await made();
+  lowPipeline(renderer).render(scene, camera);
+  out.frame = [...(await readCanvas(renderer))];
+  out.errors = errors.splice(0);
+  out.frameThroughTarget = await frameThroughTarget();
+  if (out.backend === 'webgl2') return out;
+  return {
+    ...out,
+    canvasCopies: await canvasCopies(),
+    laterDraw: await laterDraw(),
+    worldTarget: await worldTarget(),
+    sprites: await sprites(),
+    environment: await environment(),
+    addedLight: await linear(await made(), litBall(THREE, new WorldLitMaterial())),
+    builtByTheFirstFrame: {
+      default: await builtByTheFirstFrame('default'),
+      direct: await builtByTheFirstFrame('direct'),
+      directCompiledUnderItsContext: await builtByTheFirstFrame('own'),
+    },
+    bundleMoves: await bundleMoves(),
+    timestamps: await timestamps(),
+  };
+};
+
+window.timing = async ({ direct, ...shape }) => {
+  const renderer = await made(64);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  document.body.append(renderer.domElement);
+  const { scene, camera, step } = manyDraws(THREE, shape);
+  const pipeline = direct ? new THREE.DirectRenderPipeline(renderer) : null;
+  const { backend } = renderer;
+  const px = new Uint8Array(4);
+  return timeFrames({
+    step,
+    draw: () => (pipeline ? pipeline.render(scene, camera) : renderer.render(scene, camera)),
+    settle: backend.isWebGPUBackend
+      ? () => backend.device.queue.onSubmittedWorkDone()
+      : async () =>
+          backend.gl.readPixels(0, 0, 1, 1, backend.gl.RGBA, backend.gl.UNSIGNED_BYTE, px),
+  });
+};
+window.ready = true;

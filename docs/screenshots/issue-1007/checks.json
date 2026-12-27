@@ -1,0 +1,132 @@
+{
+  "three": "0.187.0",
+  "browser": "159.0.8154.112",
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "frameAgainstWebGL": {
+    "webgpu": {
+      "mostOf255": 51,
+      "pixelsPastOne": 100,
+      "ofThoseOffEdges": 0,
+      "pixels": 16384
+    },
+    "fallback": {
+      "mostOf255": 105,
+      "pixelsPastOne": 338,
+      "ofThoseOffEdges": 0,
+      "pixels": 16384
+    },
+    "fallbackThroughTarget": {
+      "mostOf255": 1,
+      "pixelsPastOne": 0,
+      "ofThoseOffEdges": 0,
+      "pixels": 16384
+    }
+  },
+  "offPercent": {
+    "environment": {
+      "mean": 0,
+      "most": 0.68
+    },
+    "addedLight": {
+      "mean": 0.01,
+      "most": 4.39
+    }
+  },
+  "webgl": {
+    "environment": {
+      "bytes": 524288
+    },
+    "patch": {
+      "centre": [255, 0, 0],
+      "lit": 16384
+    },
+    "shaderMaterial": {
+      "centre": [255, 0, 0],
+      "lit": 16384
+    },
+    "point": {
+      "centre": [255, 255, 255],
+      "lit": 400
+    },
+    "said": []
+  },
+  "webgpu": {
+    "backend": "webgpu",
+    "patch": {
+      "centre": [0, 0, 255],
+      "lit": 16384,
+      "hookRan": false
+    },
+    "shaderMaterial": {
+      "centre": [0, 0, 0],
+      "lit": 0
+    },
+    "point": {
+      "centre": [64, 64, 64],
+      "lit": 4
+    },
+    "errors": [],
+    "canvasCopies": {
+      "depthSamples": 4,
+      "depthFormat": "depth24plus-stencil8",
+      "depthRead": [0.5, 1],
+      "colourRead": [64, 208, 255, 255],
+      "errors": []
+    },
+    "laterDraw": {
+      "marked": [64, 208, 255],
+      "unmarked": [255, 0, 0],
+      "copyAfterThePass": [0, 0],
+      "errors": [
+        "Source [Texture (unlabeled 32x32 px, TextureFormat::Depth24PlusStencil8)] sample count (4) and destination [Texture (unlabeled 32x32 px, TextureFormat::Depth24PlusStencil8)] sample count (1) does not ",
+        "[Invalid CommandBuffer from CommandEncoder \"copyFramebufferToTexture_38\"] is invalid due to a previous error. - While calling [Queue].Submit([[Invalid CommandBuffer from CommandEncoder \"copyFramebuffe"
+      ]
+    },
+    "worldTarget": {
+      "depthSamples": 4,
+      "depthRead": [0.5, 1],
+      "alphaByFragmentNode": -0.01,
+      "alphaByOpacity": 0,
+      "errors": []
+    },
+    "sprites": {
+      "drawCalls": 1,
+      "triangles": 2000,
+      "errors": []
+    },
+    "environment": {
+      "bytes": 524288
+    },
+    "builtByTheFirstFrame": {
+      "default": 1,
+      "direct": 2,
+      "directCompiledUnderItsContext": 0
+    },
+    "bundleMoves": {
+      "frames": 10,
+      "drawnInPlace": 10,
+      "recordedOn": [0],
+      "errors": []
+    },
+    "timestamps": true,
+    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible."]
+  },
+  "fallback": {
+    "backend": "webgl2",
+    "patch": {
+      "centre": [0, 0, 255],
+      "lit": 16384,
+      "hookRan": false
+    },
+    "shaderMaterial": {
+      "centre": [0, 0, 0],
+      "lit": 0
+    },
+    "point": {
+      "centre": [64, 64, 64],
+      "lit": 4
+    },
+    "errors": [],
+    "said": ["THREE.NodeBuilder: Material \"ShaderMaterial\" is not compatible."]
+  }
+}
