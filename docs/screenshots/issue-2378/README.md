@@ -13,6 +13,33 @@ The arch study's own frames, as the owner accepted them on 17 December 2026
 ([issue-1683](../issue-1683/README.md)): the same cameras, the same order of what is read first, in the light every
 other mission has at High ([issue-2369](../issue-2369/README.md)). No number of the light is new.
 
+## The frames
+
+Low on the left and High on the right, from one camera each, at 1,920 × 1,080 with reduced motion.
+
+![The opening: Low, flat and dark; High, the paving shows, the arch stands in the light of its lamps and growths glow across the court](pair-H.jpg)
+
+![The east pier from 420 m: Low, a lamp lights its own housing; High, two lamps light the pier's foot, the floor and the water round them](pair-C.jpg)
+
+![The low court: High sets the arch off from the wall behind it](pair-L.jpg)
+
+![Survey: the vents, the Concourse's lamps and the arch each read as a place](pair-S.jpg)
+
+![A lamp on the paving from 260 m](pair-G.jpg)
+
+With the HUD: [the opening](high-H.jpg) and [the pier](high-C.jpg).
+
 ## How they were taken
 
-[capture.mjs](capture.mjs) holds the cameras and says how to run it.
+[capture.mjs](capture.mjs) holds the cameras and says how to run it. Every frame is `e90f2a3c6`, but for the control's
+`before-*`, which are `05e0ff306`, the version before this change.
+
+## Low does not move
+
+Four cameras at Low, before and after, with reduced motion and no particle or HUD, in [low-control](low-control): 0.00 % of
+the pixels moved in each. The same reading of two different cameras moves 81 %.
+
+```bash
+cd docs/screenshots/issue-2378/low-control
+for n in C L S E; do node ../../../../tools/render-stack/framediff.mjs before-$n.png after-$n.png --area=frame; done
+```
