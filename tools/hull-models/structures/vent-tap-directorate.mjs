@@ -75,6 +75,11 @@
  * Triangles 2,800 → 3,996. `facets.mjs` names no ring here; the sweep
  * drops one pair, `wellhead_flood_2` on the manifold ring at exactly
  * 0.000 m, which its box test does not count (#746).
+ *
+ * WELLHEAD (#2195). The clamp's throat down to the chimney's lip, the
+ * manifold's sleeve seated in it and the draw pipes run 6 m on into the
+ * rock are the kit's (kit.mjs `ventWellhead`, `ventDrawArm`). No part
+ * moves; 4,056 triangles become 4,146.
  */
 import {
   THREE,

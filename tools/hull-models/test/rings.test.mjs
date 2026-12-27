@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { closedLathe, loft, ventWellhead } from '../kit.mjs';
 import { growthRings } from '../factions/pelagia.mjs';
-import { isClosed, readGlb, sceneParts, windingFault } from '../glb.mjs';
+import { boundsOf, isClosed, readGlb, sceneParts, windingFault } from '../glb.mjs';
 
 const MODELS = resolve(dirname(fileURLToPath(import.meta.url)), '../../../docs/concept-art/models');
 
@@ -190,14 +190,12 @@ test("a Vent Tap's clamp and manifold are closed solids that face out", () => {
     }
 });
 
+// A ring has corners under it now that the band never had, the clamp's
+// throat and the manifold's sleeve (#2195), so the band's are looked for
+// among the ring's rather than matched against them.
 test("a Vent Tap ring's face keeps the open band's corners and normals", () => {
   for (const facets of WELLHEAD_COUNTS)
     for (const { ring, part, band } of wellhead(facets)) {
-      assert.deepEqual(
-        [...corners(part)].sort(),
-        [...corners(band)].sort(),
-        `${ring}_ring at ${facets}: corners moved`
-      );
       const is = corners(part, true);
       const lost = [...corners(band, true)].filter((c) => !is.has(c));
       assert.deepEqual(lost, [], `${ring}_ring at ${facets}: corners lost the band's normal`);
@@ -286,4 +284,113 @@ test('no committed model carries an open ring, but the two half rings on the Ref
   assert.equal(hatches, 4);
   assert.ok(seen > 200, `${seen} ring parts read`);
   assert.deepEqual(open, HALF);
+});
+
+/*
+ * A ring inside the body it rings draws nothing and is paid for all the
+ * same. Thirty-five were: every `lobe_ring_*` on the Commune's Slipway, two
+ * of three `bladder_ring_*` on each of its Vent Tap's bladders, both on the
+ * Sower's, and the Foundry's `stern_ring`, 0 m² of any from 37 views
+ * (#2193). Parity on three rays off the axes, two of three deciding: a ray
+ * straight up from a ring's crown passes through its orb's pole, which a
+ * lathe leaves a pinhole (contacts.test.mjs).
+ */
+const RAYS = [
+  [0.3713, 0.8427, 0.3901],
+  [-0.5241, 0.6113, 0.5931],
+  [0.2113, -0.4471, 0.8691],
+];
+
+/** How many of `b`'s triangles the ray from `o` along `d` crosses (Möller–Trumbore). */
+function crossings(b, o, d) {
+  let n = 0;
+  for (let u = 0; u < b.length; u += 9) {
+    const e1 = [b[u + 3] - b[u], b[u + 4] - b[u + 1], b[u + 5] - b[u + 2]];
+    const e2 = [b[u + 6] - b[u], b[u + 7] - b[u + 1], b[u + 8] - b[u + 2]];
+    const p = [
+      d[1] * e2[2] - d[2] * e2[1],
+      d[2] * e2[0] - d[0] * e2[2],
+      d[0] * e2[1] - d[1] * e2[0],
+    ];
+    const det = e1[0] * p[0] + e1[1] * p[1] + e1[2] * p[2];
+    if (Math.abs(det) < 1e-14) continue;
+    const t = [o[0] - b[u], o[1] - b[u + 1], o[2] - b[u + 2]];
+    const s = (t[0] * p[0] + t[1] * p[1] + t[2] * p[2]) / det;
+    if (s < 0 || s > 1) continue;
+    const q = [
+      t[1] * e1[2] - t[2] * e1[1],
+      t[2] * e1[0] - t[0] * e1[2],
+      t[0] * e1[1] - t[1] * e1[0],
+    ];
+    const v = (d[0] * q[0] + d[1] * q[1] + d[2] * q[2]) / det;
+    if (v < 0 || s + v > 1) continue;
+    if ((e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]) / det > 0) n++;
+  }
+  return n;
+}
+
+/** Whether every corner of `ring` is inside the closed part `body`. */
+function buried(ring, body) {
+  const a = ring.positions;
+  for (let i = 0; i < a.length; i += 3) {
+    const at = [a[i], a[i + 1], a[i + 2]];
+    if (RAYS.filter((d) => crossings(body.positions, at, d) % 2 === 1).length < 2) return false;
+  }
+  return true;
+}
+
+test('a ring sunk whole in an orb reads as buried, and one that stands proud does not', () => {
+  const root = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial();
+  const named = (name, geo, scale = 1) => {
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.name = name;
+    mesh.scale.setScalar(scale);
+    root.add(mesh);
+  };
+  named('orb', new THREE.SphereGeometry(9, 16, 16));
+  // Crown at 7.2 and at 9.4 m, about X, on an orb of 9 the two rings straddle.
+  for (const [name, crown] of [
+    ['sunk', 7.2],
+    ['proud', 9.4],
+  ])
+    named(
+      name,
+      closedLathe(
+        [
+          [-0.8, crown - 0.7],
+          [0, crown],
+          [0.8, crown - 0.7],
+        ],
+        16
+      ).rotateZ(-Math.PI / 2)
+    );
+  root.updateMatrixWorld(true);
+  const { parts } = sceneParts(root);
+  const part = (name) => parts.find((p) => p.name === name);
+  assert.equal(buried(part('sunk'), part('orb')), true);
+  assert.equal(buried(part('proud'), part('orb')), false);
+});
+
+test('no committed ring stands wholly inside one closed part', () => {
+  const under = [];
+  let seen = 0;
+  for (const file of readdirSync(MODELS).filter((f) => f.endsWith('.glb'))) {
+    const { parts } = readGlb(join(MODELS, file));
+    const closed = parts.filter(isClosed).map((p) => [p, boundsOf(p)]);
+    for (const ring of parts.filter((p) => /(^|_)rings?(_|$)/.test(p.name))) {
+      seen++;
+      const box = boundsOf(ring);
+      for (const [body, wider] of closed)
+        if (
+          body !== ring &&
+          box.min.every((c, k) => c >= wider.min[k] - 1e-6) &&
+          box.max.every((c, k) => c <= wider.max[k] + 1e-6) &&
+          buried(ring, body)
+        )
+          under.push(`${file} ${ring.name} in ${body.name}`);
+    }
+  }
+  assert.ok(seen > 200, `${seen} ring parts read`);
+  assert.deepEqual(under, []);
 });

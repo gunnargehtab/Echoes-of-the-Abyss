@@ -349,10 +349,10 @@ pelagia.huskLobes(root, chitin, {
   ],
 });
 
-// The spore sac, sunk into the back amidships: a paler dome, no ring, no lamp.
+// The spore sac, sunk into the back amidships: a paler dome, no lamp.
 pelagia.bladder(
   root,
-  { chitin: spore, ridge },
+  { chitin: spore },
   {
     name: 'spore_sac',
     x: -2,

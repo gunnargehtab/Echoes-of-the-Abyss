@@ -14,9 +14,9 @@
  * one `drive_paddle`):
  *
  *   Sower      bloom_bed · bed_underside · rib_0..6 · rib_vein_0..6 · bladder ·
- *              bladder_ring_0..1 · bud · seed_pod_0..5 · pod_cap_0..5 · stem ·
- *              stem_ring_0..2 · stem_keel · caudal_p/s · leaf_tip ·
- *              edge_light_p0..2/s0..2 · stem_light
+ *              bud · seed_pod_0..5 · pod_cap_0..5 · stem · stem_ring_0..2 ·
+ *              stem_keel · caudal_p/s · leaf_tip · edge_light_p0..2/s0..2 ·
+ *              stem_light
  *   Spinner    pod_body · growth_ring_0..2 · mine_sac_0..3 · sac_bud_0..3 ·
  *              pectoral_p/s · fluke_p/s · dorsal_blade · spinneret · nav_bow ·
  *              nav_dorsal · dorsal_vein
@@ -864,43 +864,23 @@ export function ribFan(root, { ridge, vein }, opts) {
 }
 
 /**
- * The pressure bladder at a leaf's node, ringed. A squashed orb — `squash`
- * is height over beam, and the Sower's is 0.5, the flattest body in the
- * navy — with growth rings at `rings` = `[dx, r]` offsets along it. `ring`
- * is `growthRings`' option and means the same here, torus and all gone the
- * same way: each ring a lathed ridge cresting at `r + 0.8`, its shoulders
- * `rise` below, `halfWidth` 0.8 unless said — the Sower's two are 0.7 m
- * ridges on sixteen facets.
+ * The pressure bladder at a leaf's node. A squashed orb — `squash` is
+ * height over beam, and the Sower's is 0.5, the flattest body in the navy.
+ * The approved Sower ringed it twice, ridges cresting at 7.2 and 8.2 m
+ * inside an orb of 9: both stood wholly within it and showed 0 m² from 37
+ * views, so no ring is built (#2193).
  *
  * `name` and `z` are the Blight's: its spore sac is this orb sunk into
  * the back amidships in the `spore_pod` finish rather than chitin, a
- * little off the centreline, ringless and unlit (hulls/blight.mjs;
+ * little off the centreline and unlit (hulls/blight.mjs;
  * docs/models-plan.md §3.2 rule 4). The Sower's stays `bladder` on the
  * keel line.
  */
-export function bladder(root, { chitin, ridge }, opts) {
-  const { name = 'bladder', x, y, z = 0, r, squash = 0.5, rings = [], ring } = opts;
+export function bladder(root, { chitin }, opts) {
+  const { name = 'bladder', x, y, z = 0, r, squash = 0.5 } = opts;
   const { cut: rule = METRE } = opts;
-  noCount(name, ring, 'facets');
-  const tube = 0.8;
   const body = [r, r * squash, r];
   add(root, name, orb(...rule.orb(1, { scale: body })), chitin, [x, y, z], [0, 0, 0], body);
-  const scale = [1, squash, 1];
-  rings.forEach(([dx, rr], i) =>
-    add(
-      root,
-      `bladder_ring_${i}`,
-      ruledRidge(
-        rule,
-        { crown: rr + tube, shoulder: rr + tube - ring.rise, halfWidth: ring.halfWidth ?? tube },
-        { scale }
-      ),
-      ridge,
-      [x + dx, y, z],
-      [0, 0, 0],
-      scale
-    )
-  );
 }
 
 /**
@@ -1243,11 +1223,14 @@ const shell = (r, [w, h], { round = 1, down = 1 } = {}) =>
 
 /**
  * The exchanger on the end of a Vent Tap's draw arm, on `bearing` (#608),
- * grown as a bladder: a squashed orb ringed three times, the pale bud on its
- * crown, the one vein along its back, and three roots leaning out into the
- * ground beyond. The rings are lofts round the arm's own axis, squashed with
- * the bladder — the same shoulder–crown–shoulder ridge `ridgeRing` lathes for
- * the Sower's `bladder` rings, turned to the pipe's axis. Distances are
+ * grown as a bladder: a squashed orb with a ring where the arm meets it, the
+ * pale bud on its crown, the one vein along its back, and three roots
+ * leaning out into the ground beyond. A ring is a loft round the arm's own
+ * axis, squashed with the bladder — the same shoulder–crown–shoulder ridge
+ * `ridgeRing` lathes for the Sower's `bladder` rings, turned to the pipe's
+ * axis — one for each of `rings.stations`. The approved file had three, and
+ * the two further out stood wholly inside the bladder: 0 m² of either from
+ * 37 views, so the script lists the one that shows (#2193). Distances are
  * metres out along the bearing, as the kit's `ventDrawArm` takes them;
  * `roots.across` are metres to the right of it, looking out.
  */
@@ -1476,11 +1459,11 @@ export function magazine(root, { pipe: pipeMat, pod: podMat, flange }, opts) {
  * posts, which are grown: a ridge stalk of a leg leaning out with a
  * chitin knuckle where it meets the beam, and a tall chitin orb of a
  * pylon at the head; and the hall, six husk lobes along the slip, each
- * ringed twice in membrane with a pale bud on its crown, five knuckles
- * between them, a ridge lip along the slip's edge with five veins lit
- * along it, six roots into the ground along the outer wall and three
- * ballast bladders beyond. Every number is the approved
- * slipway-pelagia.glb's own and is the default.
+ * with a pale bud on its crown, five knuckles between them, a ridge lip
+ * along the slip's edge with five veins lit along it, six roots into the
+ * ground along the outer wall and three ballast bladders beyond. Every
+ * number is the approved slipway-pelagia.glb's own and is the default,
+ * and the file's rings inside the lobes are left out (`slipwayHall`).
  * ------------------------------------------------------------------------ */
 
 /** A gantry leg: a ridge stalk 44 m tall, 32 m out, leaning 0.18 outward, on the rule's count (the file's was eight). */
@@ -1537,13 +1520,15 @@ export function slipwayHull(root, { hull: membrane, deck: chitin }, opts = {}) {
  * One hall flanking the slip, on `sgn`'s side, built into `hall` (the
  * `hall_s` or `hall_p` frame the script makes): six husk lobes 50 m apart,
  * ridge on the even and chitin on the odd, no two the same size — 17, 19
- * and 21 m tall by turns, 26 and 30 m across by turns — each with two
- * membrane rings lathed round it (`ridgeRing`, cresting at 0.8 of the
- * lobe's half-beam and shouldered at 0.9 of that, squashed 0.62 with the
- * lobe) and a spore bud on its crown; five chitin knuckles between the
- * lobes; the ridge lip along the slip's edge with five veins along it;
- * six ridge roots along the outer wall; three membrane ballast bladders
- * beyond them.
+ * and 21 m tall by turns, 26 and 30 m across by turns — each with a spore
+ * bud on its crown; five chitin knuckles between the lobes; the ridge lip
+ * along the slip's edge with five veins along it; six ridge roots along the
+ * outer wall; three membrane ballast bladders beyond them.
+ *
+ * The approved file ringed each lobe twice in membrane, a ridge cresting at
+ * 0.8 of the lobe's half-beam and squashed 0.62, which is inside the lobe
+ * all the way round: twenty-four parts and 2,304 triangles that showed
+ * 0 m² from 37 views. They are not built (#2193).
  *
  * The roots are the approved file's own and are carried across rather
  * than mirrored (#540): each is a stalk laid across by π/2 about X and
@@ -1557,7 +1542,6 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
     sgn,
     z = 54,
     lobes = { count: 6, from: -125, pitch: 50, y: 8, sx: 30, sy: [17, 19, 21], sz: [26, 30] },
-    rings = { dx: [-12, 8], crown: 0.8, shoulder: 0.9, halfWidth: 1.5, squash: 0.62 },
     buds = { dx: 6, rise: 9, out: 6, r: [4, 3, 4] },
     knuckles = { count: 5, from: -100, pitch: 50, y: 6, r: [12, 9, 14] },
     lip = { size: [320, 3, 8], y: 1.5, z: 27 },
@@ -1577,7 +1561,6 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
   } = opts;
   for (const [what, o] of [
     ['husk_lobe', lobes],
-    ['lobe_ring', rings],
     ['lobe_bud', buds],
     ['husk_knuckle', knuckles],
     ['ballast_bladder', bladders],
@@ -1598,26 +1581,6 @@ export function slipwayHall(hall, { chitin, ridge, membrane, spore, vein }, opts
       [x, lobes.y, sgn * z],
       [0, 0, 0],
       lobe
-    );
-    const squash = [1, rings.squash, 1];
-    rings.dx.forEach((dx, j) =>
-      add(
-        hall,
-        `lobe_ring_${i}_${j}`,
-        ruledRidge(
-          rule,
-          {
-            crown: rings.crown * sz,
-            shoulder: rings.shoulder * rings.crown * sz,
-            halfWidth: rings.halfWidth,
-          },
-          under(squash)
-        ),
-        membrane,
-        [x + dx, lobes.y, sgn * z],
-        [0, 0, 0],
-        squash
-      )
     );
     add(
       hall,
@@ -2497,14 +2460,14 @@ export function outriggerLobes(root, { skin, ring: ringMat, bud: budMat }, opts)
 
 /**
  * The stern pod closing the Foundry's blind end: a squashed orb with a
- * growth ring lying flat round it and a pale bud on its shoulder —
- * `stern_pod`, `stern_ring`, `stern_bud`.
+ * pale bud on its shoulder — `stern_pod`, `stern_bud`. The approved file
+ * laid a growth ring flat round the pod, 0.2–0.5 m inside its skin all the
+ * way round: 0 m² of it from 37 views, so it is not built (#2193).
  */
-export function sternPod(root, { skin, ring: ringMat, bud: budMat }, opts) {
-  const { frame = zLong, pod, ring, bud, cut: rule = METRE } = opts;
+export function sternPod(root, { skin, bud: budMat }, opts) {
+  const { frame = zLong, pod, bud, cut: rule = METRE } = opts;
   const yaw = frame === zLong;
   noCount('stern_pod', pod, 'facets');
-  noCount('stern_ring', ring, 'facets');
   noCount('stern_bud', bud, 'facets');
   frame.part(
     root,
@@ -2514,15 +2477,6 @@ export function sternPod(root, { skin, ring: ringMat, bud: budMat }, opts) {
     pod.at,
     pod.rot,
     pod.scale
-  );
-  frame.part(
-    root,
-    'stern_ring',
-    torus(ring.R, ring.tube, ...rule.torus(ring.R, ring.tube, { ...ring, yaw })),
-    ringMat,
-    ring.at,
-    ring.rot,
-    ring.scale
   );
   const pale = new THREE.SphereGeometry(bud.r, ...rule.orb(bud.r, { yaw }));
   frame.part(root, 'stern_bud', pale, budMat, bud.at);
