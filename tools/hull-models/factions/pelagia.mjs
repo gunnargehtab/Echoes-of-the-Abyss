@@ -1227,7 +1227,7 @@ const shell = (r, [w, h], { round = 1, down = 1 } = {}) =>
  * pale bud on its crown, the one vein along its back, and three roots
  * leaning out into the ground beyond. A ring is a loft round the arm's own
  * axis, squashed with the bladder — the same shoulder–crown–shoulder ridge
- * `ridgeRing` lathes for the Sower's `bladder` rings, turned to the pipe's
+ * `ridgeRing` lathes for a hull's `growthRings`, turned to the pipe's
  * axis — one for each of `rings.stations`. The approved file had three, and
  * the two further out stood wholly inside the bladder: 0 m² of either from
  * 37 views, so the script lists the one that shows (#2193). Distances are

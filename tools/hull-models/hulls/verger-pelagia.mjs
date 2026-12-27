@@ -247,7 +247,8 @@
  *   and the two midribs in, and 6,672 triangles where there were 4,414 (32
  *   and 7,370 now: a leaf in each vane in its midrib's place, and a bore
  *   in each hatch ring, 580 triangles over the four, #2193; five pixels
- *   of the albedo, finish and height maps move with the bores). The seven
+ *   of the albedo, finish and height maps and two of the emissive move
+ *   with the bores). The seven
  *   lamps keep their names; the rims moved with their hatches, and
  *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind has
  *   no generated outline of this navy's. The baked map is 400 by 204 px

@@ -851,11 +851,18 @@ function planSide(ax, az, bx, bz, px, pz) {
  * Ray parity straight up from (x, y, z) through the triangles of `b`.
  *
  * A triangle's plan is half-open (`planSide`), so a ray up an edge crosses
- * one of the two triangles that share it, and a ray up a pole one of the
- * fan. With the bounds taken inclusively each counted the crossing: one
- * crossing read as two, and a vertex outside a part read as inside it or one
- * inside as outside. contacts.mjs listed three pairs that way that stand 0.2
- * to 0.4 m apart, on the Reed and the Sower (#2193).
+ * one of the two triangles that share it, and a ray up a vertex one of the
+ * fan round it. With the bounds taken inclusively each counted the
+ * crossing: one crossing read as two, and a vertex outside a part read as
+ * inside it or one inside as outside. contacts.mjs listed twelve pairs that
+ * way that stand 0.23 to 9.7 m apart, three of them on the Reed and the
+ * Sower (#2193).
+ *
+ * Not held: the axis of a sphere or a capsule. three puts one pole of each
+ * on the axis and leaves the other a ring 1e-16 m across, so a ray up the
+ * axis counts the first and passes through the second, and a point on the
+ * axis can read wrong. `gapBetween` asks only of a vertex inside the other
+ * part's box, which is why no pair in the library turns on it.
  */
 function inside(b, x, y, z) {
   let crossings = 0;

@@ -49,9 +49,10 @@
  * 6 m on into the rock are the kit's (kit.mjs `ventWellhead`,
  * `ventDrawArm`). Each bladder keeps the one ring that shows of its three:
  * the two further out stood inside it, 0.00 m² of either from 37 views
- * (pelagia.mjs `bladderHead`). Four pixels of the albedo map move, one a
- * bladder, where the bake drew a sliver of the outermost ring. 98 parts and 6,272 triangles become 90 and
- * 5,600.
+ * (pelagia.mjs `bladderHead`). Dropping the rings moves four pixels of
+ * the albedo and finish maps, one a bladder, where the bake drew a sliver
+ * of the outermost ring; the wellhead moves the rest, 801 of the albedo
+ * map in all. 98 parts and 6,272 triangles become 90 and 5,600.
  */
 import {
   THREE,
