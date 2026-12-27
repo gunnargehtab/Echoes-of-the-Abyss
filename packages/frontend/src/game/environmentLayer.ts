@@ -371,10 +371,11 @@ export class EnvironmentLayer {
   /** The floor as drawn, where the view erodes the cells (environment.ts `MapDressing.floorM`). */
   private drawnFloorM: ((xM: number, yM: number) => number) | undefined;
   /**
-   * What the rule stood last, and on which ground. Each model that lands
-   * stands the layer again, a dozen or more as a match opens, on the same
-   * placements. Whatever the rule reads drops them: every setter below, and
-   * `setDrawnFloor`, which the view calls on each ground it stands or patches.
+   * What the rule stood on the last `rebuild`, and on which ground. A model
+   * that lands stands the layer again (`stand`), a dozen or more as a match
+   * opens, and the world's light reads the same places: neither asks the rule
+   * a second time. A caller's `rebuild` always does, since a ground is changed
+   * in place and every setter below leaves the rebuild to its caller.
    */
   private dressed: { terrain: TerrainPayload; all: ReturnType<typeof placeAll> } | null = null;
   /** Which of them lie open, and how much of its height each one's kelp stands at now. */
@@ -454,6 +455,17 @@ export class EnvironmentLayer {
     placements?: readonly PropPlacement[],
     stands?: readonly LandmarkStand[]
   ): void {
+    this.dressed = null;
+    this.stand(terrain, groundY, placements, stands);
+  }
+
+  /** Stand the layer: a `rebuild`'s work, and again as each model lands, on the places it had. */
+  private stand(
+    terrain: TerrainPayload,
+    groundY: (xM: number, yM: number) => number,
+    placements?: readonly PropPlacement[],
+    stands?: readonly LandmarkStand[]
+  ): void {
     const generation = ++this.generation;
     if (this.look === 'free-water' && placements === undefined) {
       this.rebuildFixture(terrain, groundY, generation);
@@ -481,7 +493,7 @@ export class EnvironmentLayer {
     for (const stand of stands ?? []) {
       const template = this.standLandmark(stand, terrain, !standsFields, () => {
         if (generation === this.generation) {
-          this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
+          this.stand(terrain, groundY, standsFields ? undefined : placements, stands);
         }
       });
       if (template === null || !standsFields) continue;
@@ -564,7 +576,7 @@ export class EnvironmentLayer {
           // beside it, or the board's arch goes with the first prop to land
           // (#2265).
           if (generation === this.generation) {
-            this.rebuild(terrain, groundY, standsFields ? undefined : placements, stands);
+            this.stand(terrain, groundY, standsFields ? undefined : placements, stands);
           }
         },
         this.look,
@@ -642,7 +654,6 @@ export class EnvironmentLayer {
    */
   setBeds(beds: readonly KelpBed[]): void {
     this.beds = beds;
-    this.dressed = null;
     this.bedOpens = beds.map(() => false);
     this.bedHeights = beds.map(() => 1);
   }
@@ -650,13 +661,11 @@ export class EnvironmentLayer {
   /** Take whether the map's kelp is a garden's. The caller rebuilds, as for its beds. */
   setGarden(garden: boolean): void {
     this.garden = garden;
-    this.dressed = null;
   }
 
   /** Take the floor as the view draws it, or undefined where it draws the plain blend. The caller rebuilds. */
   setDrawnFloor(floorM: ((xM: number, yM: number) => number) | undefined): void {
     this.drawnFloorM = floorM;
-    this.dressed = null;
   }
 
   /**
@@ -767,7 +776,7 @@ export class EnvironmentLayer {
         spec.footprintM,
         spec.swayM,
         () => {
-          if (generation === this.generation) this.rebuild(terrain, groundY);
+          if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
         templateLighting(spec, this.worldPass)
@@ -872,7 +881,7 @@ export class EnvironmentLayer {
         spec.footprintM,
         spec.swayM,
         () => {
-          if (generation === this.generation) this.rebuild(terrain, groundY);
+          if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
         templateLighting(spec, true)
@@ -1150,7 +1159,6 @@ export class EnvironmentLayer {
    */
   setWorldPass(on: boolean): void {
     this.worldPass = on;
-    this.dressed = null;
   }
 
   /** Whether the map's places hold decorative animals. The caller rebuilds, as for the fields. */
@@ -1164,7 +1172,6 @@ export class EnvironmentLayer {
    */
   setLandmarks(landmarks: readonly PublicLandmark[]): void {
     this.landmarks = landmarks;
-    this.dressed = null;
   }
 
   /**
@@ -1271,7 +1278,6 @@ export class EnvironmentLayer {
    */
   setFields(fields: readonly ResourceNodeInfo[]): void {
     this.fields = fields;
-    this.dressed = null;
   }
 
   /**

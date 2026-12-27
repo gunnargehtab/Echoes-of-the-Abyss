@@ -50,6 +50,7 @@ import {
   ROUNDED_CELLS,
   roundedCellsOf,
   roundedDistances,
+  type RoundedCells,
 } from './roundedCells.ts';
 
 /**
@@ -533,25 +534,25 @@ export interface ErodedGround {
    * edges, risen to the rock top across each face. The darken-only slope the
    * bake lights, and the surface the heightfield stands on, less its relief.
    */
-  stepM: number;
+  readonly stepM: number;
   /** How much of the point is rock, 0–1: whole from a face's lip inward. */
-  rockWeight: number;
+  readonly rockWeight: number;
   /**
    * The open floor under the step, metres, with the rock's rise left out:
    * the study's `HeightGrid.floor`. Inside the stone it reads the nearest
    * open floor, so a face stands no false scarp at its foot.
    */
-  floorM: number;
+  readonly floorM: number;
   /** Signed distance to the drawn rock coast, metres, positive in the stone: the solid coastline is its zero. */
-  coastM: number;
+  readonly coastM: number;
   /**
    * Per biome, by its enum index, the signed distance to that biome's drawn
    * edge, metres, positive inside it: each dashed coastline is a zero of
    * one. A biome nowhere near reads far outside.
    */
-  biomeM: number[];
+  readonly biomeM: readonly number[];
   /** The relief the open ground carries here, blended across the drawn edges as its floor is. */
-  relief: BiomeRelief;
+  readonly relief: Readonly<BiomeRelief>;
 }
 
 let distances = new Float64Array(16);
@@ -599,17 +600,41 @@ export function erodedGroundAtM(
   near = false
 ): ErodedGround {
   const field = roundedCellsOf(terrain);
+  const asked = near ? kindsNear(field, xM, yM) : field.every;
+  // Alone, open ground is its cells' own wherever the point is, so each kind's
+  // is read once: half a map's points and more.
+  if (near && asked.length === 1 && !field.kinds[asked[0]!]!.rock) {
+    let held = alone.get(field);
+    if (held === undefined) alone.set(field, (held = []));
+    return (held[asked[0]!] ??= sharedGround(terrain, field, asked, rockTopM, xM, yM, true));
+  }
+  return sharedGround(terrain, field, asked, rockTopM, xM, yM, near);
+}
+
+/** Per field, the ground of each open kind with no other near (`erodedGroundAtM`). */
+const alone = new WeakMap<RoundedCells, ErodedGround[]>();
+
+/** `erodedGroundAtM` at a point the kinds in `asked` may share. */
+function sharedGround(
+  terrain: TerrainPayload,
+  field: RoundedCells,
+  asked: Uint8Array,
+  rockTopM: number,
+  xM: number,
+  yM: number,
+  near: boolean
+): ErodedGround {
   const { cellM } = terrain;
   const { kinds } = field;
-  const n = kinds.length;
-  if (distances.length < n) {
-    distances = new Float64Array(n);
-    shares = new Float64Array(n);
+  if (distances.length < kinds.length) {
+    distances = new Float64Array(kinds.length);
+    shares = new Float64Array(kinds.length);
   }
-  const s = distances.subarray(0, n);
-  const w = shares.subarray(0, n);
+  // Longer than the kinds are, on a map with fewer than the last: only the
+  // kinds asked are ever read.
+  const s = distances;
+  const w = shares;
 
-  const asked = near ? kindsNear(field, xM, yM) : field.every;
   if (near) nearDistances(field, asked, xM, yM, s);
   else roundedDistances(field, xM, yM, s);
   const reach = erodedReachM();
@@ -661,7 +686,8 @@ export function erodedGroundAtM(
   const cap = -(ROUNDED_CELLS.SEARCH_CELLS + 1) * cellM;
   let rockSide = cap;
   let openSide = cap;
-  const biomeSide = new Array<number>(BIOME_COUNT).fill(cap);
+  const biomeSide: number[] = [];
+  for (let b = 0; b < BIOME_COUNT; b++) biomeSide.push(cap);
   for (const k of asked) {
     const kind = kinds[k]!;
     const share = w[k]! / total;
@@ -712,14 +738,17 @@ export function erodedGroundAtM(
       first = v;
     } else if (v > second) second = v;
   }
-  const biomeM = biomeSide.map((v) => (v - (v === first ? second : first)) / 2);
+  for (let b = 0; b < BIOME_COUNT; b++) {
+    const v = biomeSide[b]!;
+    biomeSide[b] = (v - (v === first ? second : first)) / 2;
+  }
 
   return {
     stepM: rock >= 1 ? rockTopM : floorM + (rockTopM - floorM) * rock ** ERODED_EDGES.LIP,
     rockWeight: rock,
     floorM,
     coastM: (rockSide - openSide) / 2,
-    biomeM,
+    biomeM: biomeSide,
     relief,
   };
 }

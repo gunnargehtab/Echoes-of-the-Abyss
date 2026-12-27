@@ -377,37 +377,40 @@ describe('the reefs of the shipped maps (#2368)', () => {
     }
   });
 
-  it('are placed once a dressing, however many models land on it (#2422)', () => {
-    // Each model that loads stands the layer again. The rule reads the drawn
-    // floor thousands of times, so those reads are the work counted.
+  it('are placed once a rebuild, however many models land on it (#2422)', () => {
+    // A model that lands stands the layer again, on the places it had. The
+    // rule reads the drawn floor thousands of times, so those reads are the
+    // work counted.
     let reads = 0;
     const layer = new EnvironmentLayer('standard');
-    const stand = () => {
+    const groundY = () => -100;
+    const counted = (work: () => void) => {
       reads = 0;
-      layer.rebuild(ground, () => -100);
-      layer.worldLightSites(ground);
+      work();
       return reads;
     };
-    const floorM = (x: number, y: number) => {
+    layer.setWorldPass(true);
+    layer.setDrawnFloor((x, y) => {
       reads++;
       return drawn(x, y);
-    };
-    layer.setWorldPass(true);
-    layer.setDrawnFloor(floorM);
-    assert.ok(stand() > 1000, 'the premise: the rule reads the floor');
-    assert.equal(stand(), 0, 'a model landing asks nothing again');
-    // Whatever the rule reads places it again.
-    for (const [what, change] of [
-      ['fields', () => layer.setFields(fieldsOf(labyrinth))],
-      ['beds', () => layer.setBeds(bedsOf(labyrinth))],
-      ['a garden', () => layer.setGarden(true)],
-      ['landmarks', () => layer.setLandmarks([])],
-      ['another quality', () => layer.setWorldPass(true)],
-      ['ground', () => layer.setDrawnFloor(floorM)],
-    ] as const) {
-      change();
-      assert.ok(stand() > 1000, `${what} left the old places standing`);
-    }
+    });
+    const once = counted(() => layer.rebuild(ground, groundY));
+    assert.ok(once > 1000, 'the premise: the rule reads the floor');
+    // What each load's listener calls.
+    const landed = layer as unknown as { stand(on: typeof ground, y: typeof groundY): void };
+    assert.equal(
+      counted(() => landed.stand(ground, groundY)),
+      0
+    );
+    assert.equal(
+      counted(() => layer.worldLightSites(ground)),
+      0
+    );
+    // A caller's rebuild asks again, whatever moved: a ground changes in place.
+    assert.equal(
+      counted(() => layer.rebuild(ground, groundY)),
+      once
+    );
     layer.destroy();
   });
 
