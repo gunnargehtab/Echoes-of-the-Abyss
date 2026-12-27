@@ -152,11 +152,75 @@ test('a capsule is closed, and a part sunk whole in one meets it', () => {
   // every capsule open, so a box buried in a ballast tank met nothing.
   const parts = meshes([
     { name: 'tank', geometry: new THREE.CapsuleGeometry(2, 6, 8, 16), at: [0, 0, 0] },
-    // Off the axis: a ray up the axis runs down the pole's seams, where
-    // parity counts two faces at one crossing.
+    // Off the axis: three's lathe ends a pole in a ring 1e-16 m across, not
+    // a point, and a ray up the axis passes through it and counts nothing.
     { name: 'core', geometry: new THREE.BoxGeometry(0.3, 0.3, 0.3), at: [0.37, 0.5, 0.23] },
   ]);
   assert.equal(isClosed(parts[0]), true);
   assert.deepEqual(names(contactsOf(parts, { part: /tank/ })), ['core · tank']);
   assert.deepEqual(names(contactsOf(parts, { part: /core/ })), ['core · tank']);
+});
+
+/**
+ * A funnel: a square mouth at y 0, two triangles split along x = z, drawn
+ * down to an apex off that diagonal. Closed and facing out. A ray straight
+ * up from any point of the plane x = z meets the mouth on the edge its two
+ * triangles share.
+ */
+function funnel() {
+  const [a, b, c, d] = [
+    [-1, 0, -1],
+    [1, 0, -1],
+    [1, 0, 1],
+    [-1, 0, 1],
+  ];
+  const apex = [0.3, -1, 0.1];
+  return soup([a, c, b, a, d, c, apex, a, b, apex, b, c, apex, c, d, apex, d, a]);
+}
+
+const soup = (corners) =>
+  new THREE.BufferGeometry().setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(corners.flat(), 3)
+  );
+
+test('a part under a shared edge of its neighbour, and clear of it, does not meet it', () => {
+  // The Reed's `seed_node_lip_s` read as meeting a torpedo 0.406 m off, and
+  // the Sower's `stem_ring_0` two fins 0.23 m off (#2193): a vertex stood
+  // under an edge two triangles of the other share, each counted the
+  // crossing, and three crossings read as inside. The bead's corners at
+  // x = z = 0.5 are 0.3 m under the funnel's wall, outside it.
+  const parts = meshes([
+    { name: 'funnel', geometry: funnel(), at: [0, 0, 0] },
+    {
+      name: 'bead',
+      geometry: soup([
+        [0.5, -0.9, 0.5],
+        [0.6, -0.9, 0.4],
+        [0.5, -1, 0.5],
+      ]),
+      at: [0, 0, 0],
+    },
+  ]);
+  assert.equal(isClosed(parts[0]), true);
+  assert.deepEqual(contactsOf(parts), []);
+});
+
+test('a part sunk whole under a shared edge of its neighbour meets it', () => {
+  // The same miscount the other way: every corner of the sliver is inside
+  // the funnel and under the mouth's shared edge, so one crossing counted
+  // twice read as outside, and a part with no edge through a wall met nothing.
+  const parts = meshes([
+    { name: 'funnel', geometry: funnel(), at: [0, 0, 0] },
+    {
+      name: 'sliver',
+      geometry: soup([
+        [0.4, -0.2, 0.4],
+        [0.6, -0.2, 0.6],
+        [0.5, -0.1, 0.5],
+      ]),
+      at: [0, 0, 0],
+    },
+  ]);
+  assert.deepEqual(names(contactsOf(parts)), ['funnel · sliver']);
 });
