@@ -117,7 +117,6 @@ describe('the world’s own lights at High (#1801)', () => {
 
   it('lights a landmark’s lamps where they hang, two on a pier as two in one place (#2378)', () => {
     const { POWER, RADIUS_M, HEIGHT_M } = HIGH_GRAPHICS.WORLD_LIGHT.civic;
-    const share = HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP;
     // The arch's four: two on each pier, 45 m apart, the piers 400 m apart.
     const places = [-245, -200, 200, 245].map((x) => ({ x, y: -322, z: 80 }));
     const lights = lampLights(places);
@@ -128,15 +127,15 @@ describe('the world’s own lights at High (#1801)', () => {
     );
     const energy = ({ r, g, b }: WorldLight) => r + g + b;
     const token = new Color(WORLD_LIGHT.civic);
-    const lamp = share * POWER * (token.r + token.g + token.b);
+    const lamp = POWER * (token.r + token.g + token.b);
     const pier = energy(lights[0]!) + energy(lights[1]!);
     const [merged] = worldLightsOf(
       [0, 1].map((i) => ({ family: 'civic' as const, xM: 10 + i, yM: 10 })),
       flat
     );
     assert.ok(
-      Math.abs(pier - share * energy(merged!)) < 1e-9,
-      'a pier gives its share of what a pair on the ground does'
+      Math.abs(pier - energy(merged!)) < 1e-9,
+      'a pier gives what a pair on the ground does'
     );
     assert.ok(pier < 2 * lamp && pier > lamp);
     for (const light of lights) {

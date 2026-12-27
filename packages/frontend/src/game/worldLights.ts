@@ -206,14 +206,13 @@ export function reefGlows(
  * The lights of a public landmark's lamps (environmentLayer.ts `lampPositions`): one a lamp,
  * where its glass hangs and not over the ground under it. Lamps near enough to be merged on
  * the ground (`worldLightsOf`) share the power that one would have: two on a pier give the
- * light of two lamps in one place. Each is `LANDMARK_LAMP` of a civic light.
+ * light of two lamps in one place.
  */
 export function lampLights(places: readonly { x: number; y: number; z: number }[]): WorldLight[] {
   const { POWER, RADIUS_M, HEIGHT_M } = HIGH_GRAPHICS.WORLD_LIGHT.civic;
-  const lamp = HIGH_GRAPHICS.WORLD_LIGHT.LANDMARK_LAMP * POWER;
   return places.map(({ x, y, z }) => {
     const near = places.filter((at) => Math.hypot(at.x - x, at.z - z) < RADIUS_M / 2).length;
-    const { r, g, b } = new Color(WORLD_LIGHT.civic).multiplyScalar(lamp / Math.sqrt(near));
+    const { r, g, b } = new Color(WORLD_LIGHT.civic).multiplyScalar(POWER / Math.sqrt(near));
     return { family: 'civic', x, y, z, r, g, b, radiusM: RADIUS_M, heightM: HEIGHT_M };
   });
 }

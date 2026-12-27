@@ -423,7 +423,6 @@ GPU ([issue-2366](screenshots/issue-2366/held/README.md)).
 | How fast a volume's light dies from its source out | `WORLD_LIGHT.VOLUME_FALLOFF` | 24 |
 | What the volumes gathered at one source are held to, in sources of its family | `WORLD_LIGHT.VOLUME_HOLD` | 1.5 |
 | Share of a source one vent ember is | `WORLD_LIGHT.EMBER_SHARE` | 0.2 |
-| Share of a civic light one lamp of Sorrowgate's arch is (TUNABLE, in development: [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)) | `WORLD_LIGHT.LANDMARK_LAMP` | 0.5 |
 
 The world's own sources, a family a row: the light level ground takes directly under
 one, how far its pool and its volume reach, and how high over the ground it stands.

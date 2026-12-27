@@ -11,8 +11,8 @@ on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 The arch study's own frames, as the owner accepted them on 17 December 2026
 ([arch-lean](../issue-1637/gpu/README.md)): the same cameras, in the light every other mission has at High
-([issue-2369](../issue-2369/README.md)). One thing differs from the target: the arch's lamps are read before the flight
-(below).
+([issue-2369](../issue-2369/README.md)). No number of the light is new. One
+thing differs from the target: the arch's lamps are read before the flight (below).
 
 ## The frames
 
@@ -42,23 +42,24 @@ frame. The wall, its rubble and the 4 s of debris are Low's. So is the dust, 384
 too faint to see here. The pale column in the last frame of the pier is a contact whose depth the flight does not know, as the
 game draws one in every mission.
 
-## The lamps at half a civic light's power, or a whole one
+## The lamps at a whole civic light's power, or half of one
 
 ![The opening and the east pier: the lamps at half power on the left, at a whole civic light's on the right](lamps-half-or-whole.jpg)
 
-On the left is what is built. At a whole one the glow covers the pier's foot and its lamps, and at H the east capital reads
-under its floor, which the study's §11 rules out. At either power the lamps outshine the flight, as they do not at Low:
+On the right is what is built: the owner took it on 27 December 2026, over the half this page leaned to. The glow covers the
+pier's foot, and at H the east capital reads under its floor, which the study's §11 rules out at Low. At either power the
+lamps outshine the flight, as they do not at Low:
 
 | The windows round the four lamps, and the escorts' laminate, mean luma at H | Lamps | Laminate |
 | --- | --- | --- |
 | Low, as accepted | 22, 20, 20, 23 | 35 |
-| High, half (built) | 47, 53, 49, 42 | 34 |
-| High, whole | 80, 93, 72, 64 | 34 |
+| High, whole (built) | 80, 93, 72, 64 | 34 |
+| High, half | 47, 53, 49, 42 | 34 |
 
 ```bash
 node docs/screenshots/issue-1683/criteria.mjs docs/screenshots/issue-2378/readings high
 node docs/screenshots/issue-2378/first-read.mjs docs/screenshots/issue-1637/gpu/arch-lean/gpu-lean \
-  docs/screenshots/issue-2378/readings/high docs/screenshots/issue-2378/readings/whole
+  docs/screenshots/issue-2378/readings/high docs/screenshots/issue-2378/readings/half
 ```
 
 ## The join from the campaign board
@@ -90,11 +91,12 @@ The versions:
 
 | Frames | Version |
 | --- | --- |
-| High, the clip, the fall, `readings/high`, and the control's `after` | `1161b8789` |
-| The lamps at a whole civic light's power, `readings/whole` | the same, with `LANDMARK_LAMP` at 1 |
-| Sand and paving | `e90f2a3c6` and `3a6b1b90d`, both with whole lamps |
+| High, the clip and the fall | `3a6b1b90d` |
+| `readings/high`, and the lamps at a whole civic light's power | `a943c713b`, which draws the same |
+| The lamps at half, and `readings/half` | `1161b8789` |
+| Sand and paving | `e90f2a3c6` and `3a6b1b90d` |
 | Low, beside High | `e90f2a3c6` |
-| The control's `before` | `05e0ff306`, the version before this change |
+| The control's `before` and `after` | `05e0ff306`, the version before this change, and `1161b8789` |
 
 ## Low does not move
 
