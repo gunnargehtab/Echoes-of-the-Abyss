@@ -1011,6 +1011,24 @@ and no row below is open.
 | The free-water frame test counting between a strip and a console that have moved | [#2377](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2377) |
 | A click home leaving a hull at the foot of its own terrace | [#2382](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2382) |
 | `Ctrl` + `C` over a selected hull dropping a depth charge | [#2383](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2383) |
+| A silent hull on the floor losing its silence at a wall’s corner | [#2385](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2385) |
+| Four orb paths left in the Directorate’s builders, reached by no script | [#2386](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2386) |
+| Two quick camera jumps cutting each other short | [#2388](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2388) |
+| Fleet hulls slipping into the rock and sailing through it | [#2389](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2389) |
+| A transport beside a cliff landing its hulls inside the rock | [#2390](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2390) |
+| A floor-following hull climbing and diving at a wall for good | [#2391](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2391) |
+| A hull sent onto a wall’s top ending under a roof beside it | [#2394](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2394) |
+| Three big hulls of a fleet stopping round a turn of their route | [#2395](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2395) |
+| A yard beside a wall delivering its hulls inside the rock | [#2396](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2396) |
+| A craft whose station is inside a building never reaching it | [#2398](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2398) |
+| A hull held between a building and a cliff, and a craft between a building and its carrier | [#2399](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2399) |
+| Most of a fleet sent to one point never ending its move, and staying at cruise SIG | [#2400](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2400) |
+| The HUD’s ground rings holding a low camera beside a base to 31 to 39 frames a second | [#2401](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2401) |
+| A campaign launch freezing for 2 to 4 s while the seabed bakes twice | [#2402](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2402) |
+| A white point at the map’s north-west corner, from the wake’s spent bubbles | [#2403](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2403) |
+| A new hull’s order ending beside its yard among close buildings | [#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405) |
+| A craft beside rock taking the long way round a carrier under way | [#2408](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2408) |
+| A hull standing at its route’s end where the way climbs or dives off the straight line | [#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409) |
 
 **How the project runs**
 
