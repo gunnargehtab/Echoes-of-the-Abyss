@@ -39,6 +39,7 @@ import {
 } from 'three';
 import { BERTHS, SIG_BANDS } from '@echoes/shared';
 import { SIG_GLOW_EFOLD } from './glow.ts';
+import { swimAsLight } from './water.ts';
 
 /**
  * SPEC — docs/art-direction.md "Rendering Target": the wake is gate 3's curve
@@ -148,6 +149,7 @@ export class HullWake {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.material);
     this.positions = new Float32BufferAttribute(new Float32Array(WAKE_POOL * 3), 3);
     this.colors = new Float32BufferAttribute(new Float32Array(WAKE_POOL * 3), 3);
     this.positions.setUsage(DynamicDrawUsage);

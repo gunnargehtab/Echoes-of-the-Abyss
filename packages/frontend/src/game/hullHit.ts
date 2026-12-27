@@ -31,6 +31,7 @@ import {
   PointsMaterial,
 } from 'three';
 import { GLOW_FACTOR_MAX } from './glow.ts';
+import { swimAsLight } from './water.ts';
 
 /**
  * TUNABLE — the share of a hull's maximum HP one blow must take to throw the
@@ -151,6 +152,7 @@ export class HullHits {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.material);
     this.positions = new Float32BufferAttribute(new Float32Array(HIT_POOL * 3), 3);
     this.colors = new Float32BufferAttribute(new Float32Array(HIT_POOL * 3), 3);
     this.positions.setUsage(DynamicDrawUsage);

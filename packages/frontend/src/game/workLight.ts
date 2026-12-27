@@ -45,6 +45,7 @@ import {
   PointsMaterial,
 } from 'three';
 import type { PlumeSource } from './siltPlume.ts';
+import { swimAsLight } from './water.ts';
 
 /**
  * TUNABLE — the lights: how many harvesters light the ground at once, how
@@ -126,6 +127,7 @@ export class WorkLights {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.material);
     this.positions = new Float32BufferAttribute(new Float32Array(SPARK_POOL * 3), 3);
     this.colors = new Float32BufferAttribute(new Float32Array(SPARK_POOL * 3), 3);
     this.positions.setUsage(DynamicDrawUsage);

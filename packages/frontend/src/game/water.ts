@@ -332,6 +332,8 @@ let fogInstalled = false;
 
 /** What `blendSwimByCoverage` tells the fog chunk: this draw's alpha is its own. */
 export const SWIM_COVERAGE_DEFINE = 'ECHOES_SWIM_COVERAGE';
+/** What `swimAsLight` tells the fog chunk: this draw is added to the frame. */
+const SWIM_LIGHT_DEFINE = 'ECHOES_SWIM_LIGHT';
 
 /**
  * Teach three.js's fog that water has a depth.
@@ -428,9 +430,15 @@ export function installWaterFog(): void {
     '      gl_FragColor.a *= echoesSwim;',
     '    #endif',
     '  } else {',
-    '    vec3 waterAtFragment = echoesWaterColor( echoesWaterDepthM( vWaterWorldY ) );',
-    '    waterAtFragment = linearToOutputTexel( vec4( waterAtFragment, 1.0 ) ).rgb;',
-    '    gl_FragColor.rgb = mix( gl_FragColor.rgb, waterAtFragment, fogFactor );',
+    // A draw that is added hides none of the water behind it, so it is owed
+    // none of the water's colour back (`swimAsLight`).
+    `    #ifdef ${SWIM_LIGHT_DEFINE}`,
+    '      gl_FragColor.rgb *= 1.0 - fogFactor;',
+    '    #else',
+    '      vec3 waterAtFragment = echoesWaterColor( echoesWaterDepthM( vWaterWorldY ) );',
+    '      waterAtFragment = linearToOutputTexel( vec4( waterAtFragment, 1.0 ) ).rgb;',
+    '      gl_FragColor.rgb = mix( gl_FragColor.rgb, waterAtFragment, fogFactor );',
+    '    #endif',
     '  }',
     '#endif',
   ].join('\n');
@@ -468,6 +476,23 @@ export function blendSwimByCoverage(material: Material, coverage: number | null)
   }
   material.defines = defines;
   if (was !== (coverage !== null)) material.needsUpdate = true;
+}
+
+/**
+ * Let the fog chunk only take light from an *additive* draw. Every fogged
+ * material drawn on the canvas with `AdditiveBlending` owes this call, or the
+ * opt-out the embers take (`waterTransmittance`). The High world pass owes
+ * nothing: its half of the chunk only takes light from any draw.
+ *
+ * Mixed toward the water, an additive fragment adds the water's colour to
+ * water already drawn, so a far one brightens as the water thickens and a
+ * spent one, black by design, lights up. A particle ring keeps its unused
+ * slots at one point: the wake's few hundred summed to white there (#2403).
+ *
+ * Set before the material first compiles.
+ */
+export function swimAsLight(material: Material): void {
+  material.defines = { ...(material.defines ?? {}), [SWIM_LIGHT_DEFINE]: '' };
 }
 
 /**

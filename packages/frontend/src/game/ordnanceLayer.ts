@@ -45,6 +45,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ORDNANCE, OrdnanceKind, type OwnOrdnance } from '@echoes/shared';
 import { SIG_GLOW_EFOLD } from './glow.ts';
 import type { DepthCues } from './depthCues.ts';
+import { swimAsLight } from './water.ts';
 
 /**
  * SPEC — gate 3's curve E(SIG) = 0.45·e^(SIG/14), read as a ratio against the
@@ -225,6 +226,7 @@ export class OrdnanceLayer {
       blending: AdditiveBlending,
       depthWrite: false,
     });
+    swimAsLight(this.bubbleMaterial);
     this.bubblePositions = new Float32BufferAttribute(new Float32Array(BUBBLE_POOL * 3), 3);
     this.bubbleColors = new Float32BufferAttribute(new Float32Array(BUBBLE_POOL * 3), 3);
     this.bubblePositions.setUsage(DynamicDrawUsage);
