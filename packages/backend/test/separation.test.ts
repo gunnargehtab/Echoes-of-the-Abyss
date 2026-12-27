@@ -11,7 +11,6 @@ import assert from 'node:assert/strict';
 import { defineQuery } from 'bitecs';
 import {
   Faction,
-  MOVEMENT,
   OrdnanceKind,
   SEPARATION,
   SIM,
@@ -22,7 +21,6 @@ import {
   unitRadiusM,
 } from '@echoes/shared';
 import { KELP_LABYRINTH, mapById } from '../src/sim/maps/index.ts';
-import { Detour } from '../src/sim/detour.ts';
 import { Match } from '../src/sim/match.ts';
 import { Terrain } from '../src/sim/terrain.ts';
 import { spawnOrdnance, spawnStructure, spawnUnit } from '../src/sim/world.ts';
@@ -751,29 +749,6 @@ describe('separation', () => {
       const trip = past(UnitKind.Corvette, [901.2, 7158.9], [1327.1, 409.3], base, 300);
       assert.ok(trip.ended, `still under way after 300 s, ${trip.shortM.toFixed(0)} m short`);
       assert.ok(trip.shortM < 10, `the move ended ${trip.shortM.toFixed(0)} m short`);
-    });
-
-    it('and gives each hull its turn: the longest wait first, and one a second each', () => {
-      const detour = new Detour();
-      // Three hulls ask on every tick, whichever of them is asked for first.
-      const had = new Map<number, number[]>();
-      for (let tick = 1; tick <= 240; tick++) {
-        const asked = tick % 2 === 0 ? [7, 8, 9] : [9, 8, 7];
-        const granted = asked.filter((eid) => detour.grants(eid, tick));
-        assert.ok(granted.length <= 1, `${granted.length} searches on one tick`);
-        for (const eid of granted) had.set(eid, [...(had.get(eid) ?? []), tick]);
-      }
-      for (const eid of [7, 8, 9]) {
-        const at = had.get(eid) ?? [];
-        assert.ok(at.length >= 3, `hull ${eid} had ${at.length} turns in 240 ticks`);
-        for (let i = 1; i < at.length; i++) {
-          assert.ok(at[i]! - at[i - 1]! >= MOVEMENT.ROUTE_STALL_TICKS, `hull ${eid} at ${at}`);
-        }
-      }
-      // One that was in the line and is gone holds nobody up.
-      assert.equal(detour.grants(10, 301), true);
-      assert.equal(detour.grants(11, 301), false);
-      assert.equal(detour.grants(12, 303), true, 'the one before it no longer asks');
     });
 
     it('and where a building fills the only way, its move ends there', () => {

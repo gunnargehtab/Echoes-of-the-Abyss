@@ -150,8 +150,9 @@ export interface PathPlan {
   standsY: number;
   standsTick: number;
   /**
-   * The tick a hull bound for the same place last pressed on this one (`separation.ts`),
-   * the nearest it has been to its order, and since which tick no nearer (`crowdedOut`).
+   * The tick a hull bound for the same place, or lying on it, last pressed on this one
+   * (`separation.ts`), the nearest it has been to its order, and since which tick no
+   * nearer (`crowdedOut`).
    */
   crowdTick: number;
   nearestOrderM: number;
