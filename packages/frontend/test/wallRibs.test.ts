@@ -307,6 +307,13 @@ describe('ribs on a worn wall (#2424)', () => {
     assert.notEqual(plain.key, carved.key);
     assert.ok(plain.text.includes(LIT_GROUND_GLSL) && !plain.text.includes('echoesWall'));
     assert.ok(carved.text.includes(LIT_GROUND_RIBBED_GLSL), 'the ribs never reach the program');
+    // And nothing else tells the two apart, so nothing lifts a wall on the way in.
+    assert.equal(
+      carved.text
+        .replace(LIT_GROUND_RIBBED_GLSL, () => LIT_GROUND_GLSL)
+        .replace('echoesWall = 1.0 - diffuseColor.a;\n', ''),
+      plain.text
+    );
     // The bake's share is read before three makes the ground's alpha whole.
     const read = carved.text.indexOf('echoesWall = 1.0 - diffuseColor.a;');
     assert.ok(read > 0 && read < carved.text.indexOf('#include <opaque_fragment>'));

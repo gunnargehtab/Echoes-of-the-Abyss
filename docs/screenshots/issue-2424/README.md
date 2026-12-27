@@ -30,8 +30,9 @@ The two sides are two matches, so the contacts and the losses they log are each 
 ## Against the targets
 
 - **The cracks are the mock-ups'**, in the same places: the build kept their noise and their numbers.
-- **The stripes are gone.** They were the silt's ripples, laid on the plan and so drawn out up a wall. No silt lies on one
-  now, and the floor keeps its own.
+- **The stripes are gone.** They were the silt's ripples, laid on the plan and so drawn out up a wall. None of the silt's
+  relief lies on one now, and the floor keeps its own. The silt's grain stays, as in the target: the faint upright streaks
+  in the close view.
 - **It is as bright, and nothing is lifted to be.** The first mock-up lit the stone between the cracks up to 1.26 times
   over, to make up for what the cracks took. Rock at its own light, with no silt to take any of it, comes to the second's
   brightness to within 3 %.
@@ -52,8 +53,10 @@ under 2 % of white, by [sheet.py](../issue-2417/sheet.py):
 | At the arch | 22.2 | 22.2 | 20.0 % | 20.4 % | 4.2 % | 5.4 % |
 | Along the south wall | 8.4 | 8.5 | 59.2 % | 56.8 % | 2.5 % | 2.5 % |
 
-- **A view is as bright as it was**, to within 3 %. The cracks take about what the silt did, and nothing is lifted to make up
-  for them.
+- **Each of these views is as bright as it was**, to within 3 %. The cracks take about what the silt did, and nothing is
+  lifted to make up for them.
+- **From the whole map a wall is a little darker.** The silt fades out with distance and the cracks' share does not. In
+  the lower pair of `hud.jpg` four faces read stand at 0.84 to 0.91 of the light they had, about 1 of 255 as displayed.
 - **At the arch and down the corridor a little more of the frame is past 18.8 %**, which the ladder's comparisons hold to
   in the standard palette: 5.4 % for 4.2, and 7.9 % for 6.2. With ships there, by the same script on `ships.jpg`, it is
   26.5 % for 22.7 beside the wall and 19.0 % for 17.7 in the corridor. A mark over a reef's pool is read on the frame, by

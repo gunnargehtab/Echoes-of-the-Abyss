@@ -2885,14 +2885,16 @@ the named GPU's frames.*
 - **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
   apart on average, and they lean, fork and close as they climb. Finer seams cross the
   buttresses, and fade with distance before they could shimmer.
-- **No silt lies on it.** The silt's ridges, dunes, ripples and scours end at the wall's foot, and
-  the rock above is bare. They are laid on the plan, so they ran up a face as ruled stripes and
-  wide bands.
+- **None of the silt's relief lies on it.** The silt's ridges, dunes, ripples and scours end at the
+  wall's foot, and the rock above is bare. They are laid on the plan, so they ran up a face as
+  ruled stripes and wide bands. The silt's grain stays: it is colour and not relief.
 - **A crack only takes light away.** The stone between the cracks takes the light bare rock takes,
   from the Lid and from a reef's pool, and a crack loses most of it. So the light still climbs
   whole faces, and nothing lifts, as on the silt. A whole face keeps about 0.80 of bare rock's
   light, near or too far off to show its cracks. That is about what the silt left it, so a wall is
-  as bright as #2417 left it.
+  as bright as #2417 left it wherever the silt was drawn. From the whole map the silt had faded
+  out, and there a wall stands a tenth to a sixth darker in light than it did, about 1 of 255 as
+  displayed.
 - **A searchlight finds the cracks' sides**, as it finds a dune's lit face and its lee. It gets
   back about three quarters of what bare rock would give it.
 - **It is a wall's, and not a reef's blocks'.** Only ground that is itself a scarp is ribbed, the

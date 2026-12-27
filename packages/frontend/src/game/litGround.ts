@@ -175,7 +175,7 @@ const litGroundGlsl = (ribbed: boolean): string =>
     // A hollow hides both from the ground in it, as the bake's occlusion does,
     // and under an own entity's ground shadow as anywhere else: the relief
     // runs under each shadow (#1801, D3). A ribbed wall has its cracks for
-    // hollows and none of the silt's, which lies on no wall.
+    // hollows and none of the silt's, whose grain alone is laid on it.
     `  return albedo * irradiance * relief.g * ${ribbed ? 'ribs * mix( echoesLitSky, 1.0, echoesWall )' : 'echoesLitSky'} * 0.3183098861837907;`,
     '}',
   ].join('\n');

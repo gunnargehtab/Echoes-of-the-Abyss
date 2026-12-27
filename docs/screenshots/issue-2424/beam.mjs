@@ -3,7 +3,7 @@
  * across the corridor and straight at its west wall, and a camera on the pool
  * it throws there.
  *
- *   OUT_DIR=<dir> VIEW_W=1600 VIEW_H=900 node .claude/skills/run-game/scripts/drive.mjs \
+ *   VIEW_W=1600 VIEW_H=900 node .claude/skills/run-game/scripts/drive.mjs \
  *     --url 'http://localhost:5173/?map=kelp-labyrinth' --out <dir> \
  *     --steps docs/screenshots/issue-2424/beam.mjs
  *

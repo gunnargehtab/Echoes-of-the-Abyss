@@ -10,8 +10,8 @@
  *
  * The bake says where a wall is (`wallShare`, in the albedo's alpha), since
  * the drawn slope alone cannot: a reef's square blocks are as steep. The lit
- * ground lays none of the silt's relief there either (litGround.ts): silt lies
- * on no wall, and its ripples, laid on the plan, ran up one as ruled stripes.
+ * ground lays none of the silt's relief there either (litGround.ts), since its
+ * ripples, laid on the plan, ran up a wall as ruled stripes.
  */
 
 /**
