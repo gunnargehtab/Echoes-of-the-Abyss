@@ -8,7 +8,7 @@ GTX 1070, in Edge with no window, at 1,920 × 1,080 and High: `45311f21b`, `main
 with it.
 
 - **The look matches [the software frames](../README.md)**: the crown drops, the sides topple after it, the feet go, and
-  the rock and the dust are over them by 4 s. The owner's call on these frames is open.
+  the rock and the dust are over them by 4 s. **The owner accepted it as built** on 28 December 2026, on these frames.
 - **The long hold is gone.** The frame the arch falls in takes 50 to 67 ms, and took 250 to 289.
 - **Gate 6 passes:** 2.67 ms of 8 at most.
 
@@ -54,8 +54,19 @@ one before, each there and back.
 | 3.5 s | 2.25, 2.26 | 2.65, 2.66, 2.67, 2.65 |
 | The dust down | 2.05, 2.02 | 2.44, 2.37, 2.37, 2.35 |
 
-The build reads 0.5 ms more at its dearest. **Some of that stays:** with the fall over it still reads 0.2 to 0.4 ms more.
-`main` had one drive, and the cause was not looked for.
+The build reads 0.5 ms more at its dearest. **What it still reads with the dust down, 0.2 to 0.4 ms, is the held clock's.**
+Held, a fall never ends: every frame writes the rock's heights again, and draws what stood on the old floor. A match ends it
+after 5.1 s, and a frame then hands the card what `main`'s does. Counted by [work.mjs](../work.mjs) on a CPU, from the
+opening:
+
+| | | Draws | Vertices | Pixels uploaded |
+| --- | --- | ---: | ---: | ---: |
+| Held at 20.4 s, as above | Before | 78 | 478,824 | 320 |
+| | Built | 78 | 487,260 | 24,529 |
+| Run out, as in a match | Before | 74 | 467,403 | 320 |
+| | Built | 74 | 467,405 | 320 |
+
+The west pier counts alike. The card itself was not read again.
 
 ## Taking it again
 

@@ -24,7 +24,7 @@
  * a few cells a frame until then, into pixels of its own, and so are the
  * heights a searchlight's shadow is cast by.
  *
- * TUNABLE with the fall it goes with: `HIGH_GRAPHICS.ARCH_FALL.ROCK`.
+ * Its numbers are SPEC with the fall it goes with: `HIGH_GRAPHICS.ARCH_FALL.ROCK`.
  */
 import { RGBAFormat, type BufferAttribute, type BufferGeometry, type DataTexture } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';

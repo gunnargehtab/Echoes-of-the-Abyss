@@ -886,9 +886,10 @@ brightest window passes the laminate, 33.6 over 33.2
 
 ### The fall of the stones
 
-*In development ([#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435)):
-built on a software rasteriser's frames ([issue-2435](screenshots/issue-2435/README.md)),
-and for the owner to accept on the named GPU's.*
+*Accepted as built by the owner on 28 December 2026
+([#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435)), on
+[the named GPU's frames](screenshots/issue-2435/gpu/README.md), where gate 6 passes at 2.67 ms
+of 8. How it was built and picked is in [issue-2435](screenshots/issue-2435/README.md).*
 
 The file holds the arch whole and in ruins, and nothing between. So at 10:40 the standing arch
 was swapped for the ruin in one frame, behind a wall of rock that covered both. The owner,
@@ -928,10 +929,10 @@ keeps the swap, the owner's call over both qualities (recommended).
 - **The frame of the change is a cheap one.** The new paint is not drawn for 1.5 s, so it is
   baked a column of cells a frame until then, and only the heights that moved are read again.
   Baked and read at once, they held the page for 0.3 s on the named GPU's machine
-  ([#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440)). No shader is built
-  in it: the stones' are made ready while the arch stands, on the layer that draws them, and the
-  roofs, the vents' embers and what stops a beam at a prop keep theirs when the ground is
-  dressed again.
+  ([#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440)), where that frame
+  takes 50 to 67 ms now. No shader is built in it: the stones' are made ready while the arch
+  stands, on the layer that draws them, and the roofs, the vents' embers and what stops a beam at
+  a prop keep theirs when the ground is dressed again.
 - **It answers the received ground change and nothing else**, as §8 has it, under an arch that
   a frame has shown standing. A reload, a reconnection, reduced motion, Low, and a quality
   chosen in the middle of the fall show the ruin at once. In a page that is hidden the fall runs
@@ -940,9 +941,8 @@ keeps the swap, the owner's call over both qualities (recommended).
 
 It is three draws in the world pass for 4 s, 4,186 triangles, beside the ruined state's four.
 
-Its numbers are TUNABLE until the look is accepted. Metres are the model's, the arch's foot at
-0: along the span, up, and Z toward the court. Of a pair, a stone's own is by chance between
-the two.
+Its numbers are SPEC. Metres are the model's, the arch's foot at 0: along the span, up, and Z
+toward the court. Of a pair, a stone's own is by chance between the two.
 
 | What | In `HIGH_GRAPHICS.ARCH_FALL` | Value |
 | --- | --- | --- |

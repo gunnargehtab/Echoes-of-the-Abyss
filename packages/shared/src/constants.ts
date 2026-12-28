@@ -1132,8 +1132,8 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
-   * TUNABLE until the owner accepts its look on the named GPU's frames
-   * (docs/sorrowgate-arch-study.md §12, "The fall of the stones"; #2435): the
+   * SPEC (docs/sorrowgate-arch-study.md §12, "The fall of the stones"; #2435),
+   * accepted by the owner on 28 December 2026 on the named GPU's frames: the
    * arch of Sorrowgate coming down in its own stones, at High (archFall.ts).
    * Metres are the model's, the arch's foot at 0: along the span, up, and out
    * toward the court. Of a pair, a stone's own is by chance between the two.

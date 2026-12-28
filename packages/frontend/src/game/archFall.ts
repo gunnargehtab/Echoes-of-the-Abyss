@@ -29,8 +29,8 @@
  * for the world; reduced motion breaks nothing, and the view cuts to the ruin.
  * So does Low, by the owner's call.
  *
- * TUNABLE until the owner accepts it on the named GPU's frames:
- * `HIGH_GRAPHICS.ARCH_FALL` in packages/shared/src/constants.ts.
+ * Its numbers are SPEC, accepted by the owner on 28 December 2026 on the named
+ * GPU's frames: `HIGH_GRAPHICS.ARCH_FALL` in packages/shared/src/constants.ts.
  */
 import {
   BufferAttribute,

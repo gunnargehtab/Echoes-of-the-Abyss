@@ -6,9 +6,8 @@ On 28 December they picked, from three films on Look Calls, the crown first, the
 High alone.
 [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12, "The fall of the stones", holds the rules and the numbers.
 
-**Every frame here was drawn on a CPU, by SwiftShader, and is not offered for acceptance.** The pictures and the clip are for
-the shape of the change; the GPU run on the collective issue ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637))
-is what the owner accepts from.
+The frames here were drawn on a CPU, by SwiftShader, for the shape of the change. The owner accepted the look on 28 December
+2026 on [the GTX 1070's](gpu/README.md), where gate 6 passes at 2.67 ms of 8.
 
 ## Before, the pick, built
 
@@ -67,7 +66,8 @@ reads the page's own work off a CPU profile of the running game, here twice for 
 | The dressing laid again, once the rock is whole | in that frame | 9, 8 |
 
 The late writes are 47 steps of about 4 ms, at most one a frame at 60 frames a second (`archFall.test.ts`). The pools of light
-are laid again only where a light came or went. The run on the named machine has yet to read it ([hold.mjs](hold.mjs)).
+are laid again only where a light came or went. On the GTX 1070's machine that frame took 250 to 289 ms before, and takes 50
+to 67 built ([its run](gpu/README.md#the-page-as-the-arch-falls)).
 
 That work is the page's own. A graphics card also builds a shader the first time it draws with it, and the page waits: on the
 GTX 1070 the first hull lost in a match froze for over 1 s ([issue-2259](../issue-2259/gpu/README.md#the-freeze)). The cause
