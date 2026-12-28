@@ -7,7 +7,8 @@ The run [#2451](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2451) o
 GTX 1070, in Edge with no window, at 1,920 × 1,080 and High, at `7911026c1`. The page switches the ground there, so a pair
 is one match from one camera. The start of a match is against `570c886dd`, `main` before the change.
 
-- **The look matches [the software frames](../README.md)**, view for view. The owner's call on these frames is open.
+- **The look matches [the software frames](../README.md)**, view for view. **The owner accepted it as built** on
+  28 December 2026, on these frames.
 - **Gate 6 passes:** 4.77 ms of 8 at the dearest camera of the plain lens, for 3.48 before. Through a lens five times as
   long, on a ship, 6.63.
 - **A match starts about as soon.** Two holds of the page in the lobby are longer, by 0.4 and 0.7 s
