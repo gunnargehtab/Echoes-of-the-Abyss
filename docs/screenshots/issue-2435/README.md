@@ -98,10 +98,10 @@ second is held (`window.__archStudy({ fallS })`).
 | Frames | How | Version |
 | --- | --- | --- |
 | Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3`, and `POSES=A AT=0,1,2,3,5` | `fcee4aa5f`, whose drawing this change was built on |
-| Built | `BEFORE=1 TAG=built`, `POSES=H`, `C,A` and `E,W`, each `AT` the seconds its sheet shows | `5df218f8c` |
+| Built | `BEFORE=1 TAG=built`, `POSES=H`, `C,A` and `E,W`, each `AT` the seconds its sheet shows | `14789e58c` |
 | The ship in the opening | `BEFORE=1 POSES=U AT=0,1,3,5 PARTICLES=0` | `fcee4aa5f` and `14789e58c` |
-| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `5df218f8c` |
-| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `5df218f8c` |
+| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `14789e58c` |
+| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `14789e58c` |
 | The profiles | `profile.mjs` at High | `fcee4aa5f` and `5df218f8c` |
 | The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
 
