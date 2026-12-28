@@ -880,7 +880,8 @@ export class ContactVoice {
     // one already roused that is news again, made out better or back from fading (§3).
     // But not each time the flag comes up, which at the edge of hearing is several
     // times a second. The thump below does it for any news. Nothing else takes back a
-    // committed swell with its family unchanged (docs/invariants.md, 25).
+    // committed swell of a voice that goes on, its family unchanged
+    // (docs/invariants.md, 25).
     const roused = inputs.roused === true && inputs.tier >= ResolutionTier.Classification;
     if (timbre !== null && roused && inputs.breaksInS !== undefined) {
       this.oscGain.gain.cancelScheduledValues(now);
