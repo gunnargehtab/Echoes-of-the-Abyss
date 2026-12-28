@@ -43,6 +43,7 @@ import {
   STONE_WAY,
   type StonePart,
 } from '../src/game/archFall.ts';
+import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { ENVIRONMENT_PROPS, PUBLIC_LANDMARK_SPECS } from '../src/game/environment.ts';
 import type { EnvironmentLayer } from '../src/game/environmentLayer.ts';
 import {
@@ -480,6 +481,8 @@ describe('when the view plays it', () => {
   });
 
   interface View {
+    /** The ground as the changes have left it. */
+    terrain: TerrainPayload;
     environment: EnvironmentLayer;
     terrainMesh: Mesh;
     groundYAt(xM: number, zM: number): number;
@@ -720,7 +723,8 @@ describe('when the view plays it', () => {
         it.stand();
         const inside = it.conn as unknown as Drawn;
         const unit = inside.units[0]!;
-        Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1560 });
+        // Deeper than the floor there, so that it is the ground it rests on.
+        Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1700 });
         it.camera(...UNDER, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM });
         inside.syncEntities();
         it.frames(3);
@@ -768,6 +772,60 @@ describe('when the view plays it', () => {
     }
   });
 
+  it('holds a low eye, a raised focus and a building over the row to it too', async () => {
+    interface Drawn {
+      camera: { position: Vector3 };
+      pitch: number;
+      focusDepthM: number | null;
+      structures: { id: number; x: number; y: number; depth: number }[];
+      structureHandles: Map<number, { drawnY: number }>;
+      syncEntities(): void;
+      clampTarget(): void;
+    }
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Drawn;
+      const yard = inside.structures[0]!;
+      Object.assign(yard, { x: UNDER[0], y: UNDER[1], depth: 1600 });
+      inside.syncEntities();
+      // From the south of the row, looking south: the eye is low over the row itself.
+      it.camera(2550, 2350, 300, { pitchDeg: 20, yawDeg: 180, focusDepthM: null });
+      it.frames(3);
+      const read = () => ({
+        eye: inside.camera.position.y,
+        tilt: inside.pitch,
+        yard: inside.structureHandles.get(yard.id)!.drawnY,
+      });
+      const before = read();
+      assert.ok(inside.camera.position.z < 2150, 'the premise: it is over the row');
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      assert.ok(Math.abs(read().yard - before.yard) < 0.01, 'the building, before any snapshot');
+      it.frames(2);
+      const first = read();
+      assert.ok(Math.abs(first.eye - before.eye) < 2, `the eye goes ${first.eye - before.eye} m`);
+      assert.ok(Math.abs(first.tilt - before.tilt) < 1e-6);
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      const top = it.view.groundYAt(inside.camera.position.x, inside.camera.position.z);
+      assert.ok(read().eye > top, 'and the rock lifts it');
+      // A focus raised into the water under the arch, and panned: the drawn floor holds it, not the rock to come.
+      it.hold(0);
+      it.frames(2);
+      it.camera(...UNDER, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM: 1400 });
+      it.frames(2);
+      inside.clampTarget();
+      assert.equal(inside.focusDepthM, 1400);
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      inside.clampTarget();
+      assert.ok(inside.focusDepthM! < 300, 'which it is held by once it has come');
+    } finally {
+      it.teardown();
+    }
+  });
+
   it('stops no beam while it falls, and does again once it lies there', async () => {
     const it = await prologue('high');
     try {
@@ -794,6 +852,8 @@ describe('when the view plays it', () => {
       it.conn.applyGround(it.fallen);
       it.frames(2);
       assert.deepEqual([solid('ruined').length > 0, casters()], [true, [0, 0]]);
+      environment.rebuild(it.view.terrain, (x, z) => it.view.groundYAt(x, z));
+      assert.deepEqual([solid('ruined').length > 0, casters()], [true, [0, 0]], 'nor stood again');
       sixSecondsOn(() => {
         it.hold(null);
         it.frames(2);
