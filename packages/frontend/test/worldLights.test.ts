@@ -9,7 +9,12 @@ import { describe, it } from 'node:test';
 import { Color, DataUtils, FloatType, NearestFilter } from 'three';
 import { Biome, HIGH_GRAPHICS } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
-import { PALETTES, setActivePalette, WORLD_LIGHT } from '../src/game/palette.ts';
+import {
+  PALETTES,
+  setActivePalette,
+  WORLD_LIGHT,
+  type WorldLightFamily,
+} from '../src/game/palette.ts';
 import {
   lampLights,
   lightWindow,
@@ -18,6 +23,7 @@ import {
   poolTexture,
   reefGlows,
   reefLights,
+  relightPools,
   SOURCE_TEXELS_WIDE,
   sourceCells,
   sourceIrradiance,
@@ -28,6 +34,7 @@ import {
   type SourceCells,
   type WorldLight,
   type WorldLightSite,
+  type PoolImage,
 } from '../src/game/worldLights.ts';
 
 const flat = () => -100;
@@ -243,6 +250,33 @@ describe('the world’s own lights at High (#1801)', () => {
     // No source, no light: the texture is black, not absent.
     const none = poolTexture(terrain, []).image.data as Uint16Array;
     assert.ok(none.every((v, i) => i % 4 === 3 || v === 0));
+  });
+
+  it('lays them again where a light came or went, to the bit what laying them all gives', () => {
+    const terrain = { cols: 8, rows: 8, cellM: 250 } as TerrainPayload;
+    const at = (sites: [WorldLightFamily, number, number][]) =>
+      worldLightsOf(
+        sites.map(([family, xM, yM]) => ({ family, xM, yM })),
+        () => -300
+      );
+    // Thirty that stay, over one another; some that go and one that comes, one at the map's corner.
+    const families = ['vent', 'flora', 'civic'] as const;
+    const stay = Array.from({ length: 30 }, (_, i): [WorldLightFamily, number, number] => [
+      families[i % 3]!,
+      (i * 631) % 2000,
+      (i * 1163) % 2000,
+    ]);
+    const was = at([...stay, ['civic', 960, 1030], ['flora', 300, 1500], ['vent', 4, 1996]]);
+    const now = at([...stay, ['crystal', 700, 480]]);
+    const [pools, before, after] = [was, was, now].map(
+      (lights) => poolTexture(terrain, lights).image as PoolImage
+    );
+    const off = (wanted: PoolImage) => pools!.data.findIndex((half, i) => half !== wanted.data[i]);
+    assert.notEqual(off(after!), -1, 'the premise');
+    relightPools(pools!, terrain.cellM, was, now);
+    assert.equal(off(after!), -1);
+    relightPools(pools!, terrain.cellM, now, was);
+    assert.equal(off(before!), -1, 'and back');
   });
 
   it('lays a light out for the volume pass: centre and reach, then colour', () => {

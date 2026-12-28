@@ -1603,10 +1603,52 @@ export async function bakeSeabedInSlices(
 }
 
 /**
- * Re-bake the cells a ground delta touched, plus the one-cell ring the
- * shading reaches into, onto the canvas the full bake produced (#434). A
- * collapsed span used to re-bake the whole map — a million pixels for a
- * handful of cells.
+ * The cells whose pixels a ground delta changes: those it touched, and the
+ * one-cell ring the shading reaches into, on the map. The study's rounding
+ * reads the cells several away (roundedCells.ts), so under it a delta re-bakes
+ * the whole map. Only a mission writes ground, and neither the study's fixture
+ * nor a map in `ERODED_MAPS` is one's.
+ */
+export function rebakeRect(
+  { cols, rows }: Pick<TerrainPayload, 'cols' | 'rows'>,
+  touched: CellRect,
+  eroded = false
+): CellRect {
+  if (eroded) return { col0: 0, row0: 0, col1: cols - 1, row1: rows - 1 };
+  return {
+    col0: Math.max(0, touched.col0 - 1),
+    row0: Math.max(0, touched.row0 - 1),
+    col1: Math.min(cols - 1, touched.col1 + 1),
+    row1: Math.min(rows - 1, touched.row1 + 1),
+  };
+}
+
+/** A rectangle of cells in slices `count` columns wide, west to east. */
+export function columnsOf(rect: CellRect, count: number): CellRect[] {
+  const slices: CellRect[] = [];
+  for (let col0 = rect.col0; col0 <= rect.col1; col0 += count) {
+    slices.push({ ...rect, col0, col1: Math.min(rect.col1, col0 + count - 1) });
+  }
+  return slices;
+}
+
+/** Bake one rectangle of cells onto the canvas, and beside it what `options.lit` asks for. */
+export function bakeSeabedRect(
+  canvas: HTMLCanvasElement,
+  terrain: TerrainPayload,
+  seed: number,
+  range: SeabedRange,
+  rect: CellRect,
+  stones: readonly StoneSeat[] = [],
+  options: BakeOptions = {}
+): void {
+  paintSeabed(canvas, shadeSeabed(terrain, seed, range, rect, stones, options));
+}
+
+/**
+ * Re-bake what a ground delta changes (`rebakeRect`) onto the canvas the full
+ * bake produced (#434). A collapsed span used to re-bake the whole map — a
+ * million pixels for a handful of cells.
  */
 export function rebakeSeabedCells(
   canvas: HTMLCanvasElement,
@@ -1617,17 +1659,6 @@ export function rebakeSeabedCells(
   stones: readonly StoneSeat[] = [],
   options: BakeOptions = {}
 ): void {
-  // The study's rounding reads the cells several away (roundedCells.ts), so
-  // under it a delta re-bakes the whole map. Only a mission writes ground, and
-  // neither the study's fixture nor a map in `ERODED_MAPS` is one's.
-  const rect =
-    options.eroded !== undefined
-      ? { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 }
-      : {
-          col0: touched.col0 - 1,
-          row0: touched.row0 - 1,
-          col1: touched.col1 + 1,
-          row1: touched.row1 + 1,
-        };
-  paintSeabed(canvas, shadeSeabed(terrain, seed, range, rect, stones, options));
+  const rect = rebakeRect(terrain, touched, options.eroded !== undefined);
+  bakeSeabedRect(canvas, terrain, seed, range, rect, stones, options);
 }

@@ -3719,7 +3719,7 @@ export class EchoRenderer {
   private contactColumn(contact: Contact): ColumnPoint[] | null {
     const conn = this.conn;
     if (conn === null) return null;
-    const depths = columnDepthsM(conn.seabedDepthAt(contact.x, contact.y));
+    const depths = columnDepthsM(conn.drawnDepthAt(contact.x, contact.y));
     if (depths === null) return null;
     return depths.map((depthM) => conn.projectPoint(contact.x, contact.y, depthM));
   }
@@ -12203,9 +12203,11 @@ export class EchoRenderer {
   }
 
   /**
-   * Where one of the player's own hulls is drawn this frame: between its last
-   * two snapshots, from the conn's tracker (#429; docs/ui-ux.md §12), so the
-   * ink this pass paints about a hull sits on the hull the conn is drawing.
+   * Where one of the player's own hulls is this frame: between its last two
+   * snapshots, from the conn's tracker (#429; docs/ui-ux.md §12), so the ink this
+   * pass paints about a hull glides with the hull the conn is drawing. Ink that
+   * sits on the hull goes through `projectInWater` from here, and so stands beside
+   * a wall drawn over it (#2453). What measures the water stays at this place.
    * Without a conn there is nothing to glide toward, and the snapshot stands.
    */
   private drawnPosition(unit: OwnUnit): { x: number; y: number; depth: number } {
@@ -12600,8 +12602,9 @@ export class EchoRenderer {
    * want of one, which is the ring asking (map-visuals.md §5's voice).
    *
    * Rung 6, beside the mission's markers: the player's own freight and an
-   * authored number. A course on the chart floor round where the hull is drawn,
-   * so it glides with it, cut at the rim like every ground ring.
+   * authored number. A course on the chart floor round the tender's own place,
+   * so it glides with it, cut at the rim like every ground ring. It measures the
+   * water, so it stays there where a wall sets the tender's hull aside (#2453).
    */
   private drawTenderEars(g: Graphics): void {
     const ears = this.missionEars;

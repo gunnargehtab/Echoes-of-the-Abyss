@@ -24,11 +24,11 @@ the last still held. Each still is drawn on a held clock, so the clip says nothi
 **Its beam comes and goes, and most of that is not the chimneys.** The ship and its ring move on evenly throughout. On the
 new side:
 
-- **It comes on at 2.0 s**, before the ship is at them, and until 2.24 s it starts in open water above the bow. The likely
-  cause is on [#2461](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2461): the lamp is still lifted over the
-  wall that the bow is in.
+- **It comes on at 2.0 s**, before the ship is at them, and until 2.24 s it starts in open water above the bow. The bow
+  is in the cliff there, and its lamp was lifted straight up out of the rock. `1ae0cfe0f` ended that after this run
+  ([its beam](../README.md#its-beam)).
 - **It changes length between one still and the next** at 3.5 and 4.0 s, as the ship passes the two chimneys at the cliff's
-  foot. What does that was not looked for.
+  foot. That is their shadow on it, which the same section shows.
 - **It dies away from 6.5 to 7.0 s**, well past them, and is back by 7.9 s. The old way fades there too.
 
 ## Taking it again

@@ -12,8 +12,9 @@
  * 900 m and a little off the map's floor, `floor` along the ground. Each is read
  * once a second, and one track is read against both grounds, so the two differ by
  * the drawing alone. On a map with Abyssal ground they are the Directorate's, which
- * it does not crush (`WATERS`, #2449). Any shipped map will do, and on a campaign map
- * they start at random open places too (#2453). It does
+ * it does not crush (`WATERS`, #2449). `work` and `floor` take any shipped map, and `deep`
+ * any with water under 900 m, which Marr Plateau and Kell Shoulder have not; on a campaign
+ * map they start at random open places too (#2453). It does
  * so from `seeds` seeds, 12 unless given, and prints the mean and each seed's
  * own share, and what does the lifting: the bumps of the cell the hull is over, or
  * a wall that is drawn into it. Last come the hulls that lay still inside a drawn

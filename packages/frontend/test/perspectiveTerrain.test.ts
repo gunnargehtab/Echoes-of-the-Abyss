@@ -197,6 +197,8 @@ describe('perspective heightfield', () => {
     const fresh = buildHeightGrid(after, seed, rockTop);
     assert.deepEqual([...grid.y], [...fresh.y]);
     assert.deepEqual([...grid.floor], [...fresh.floor]);
+    assert.deepEqual([...grid.bare!], [...fresh.bare!]);
+    assert.deepEqual([...grid.rock!], [...fresh.rock!]);
     assert.ok(span.first < span.last, 'the changed span is a real range of vertices');
 
     // The ring is enough: with the same seed and rock top, nothing outside it
@@ -872,6 +874,7 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
     const fresh = buildHeightGrid(after, seed, rockTop, true, true, true);
     assert.deepEqual([...grid.y], [...fresh.y]);
     assert.deepEqual([...grid.floor], [...fresh.floor]);
+    assert.deepEqual([...grid.bare!], [...fresh.bare!]);
     assert.deepEqual([...grid.coast!], [...fresh.coast!]);
     assert.deepEqual([...grid.biomes!], [...fresh.biomes!]);
     assert.deepEqual([...grid.turned!], [...fresh.turned!]);

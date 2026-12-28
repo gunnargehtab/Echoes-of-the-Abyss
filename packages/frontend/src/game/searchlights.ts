@@ -76,6 +76,7 @@ import {
 import { HIGH_GRAPHICS, statsFor, UnitKind } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { haloGain } from './glow.ts';
+import type { CellRect } from './seabed.ts';
 
 const SPEC = HIGH_GRAPHICS.SEARCHLIGHT;
 const LAMPS = HIGH_GRAPHICS.LAMPS;
@@ -205,12 +206,27 @@ export function searchlightsOf(
   const color = new Color(glow);
   // Where a beam starts: at its lamp, and never in the ground. A hull
   // skimming the floor at a far dolly is drawn several times its size, and
-  // a lamp under its keel line with it.
-  const hangAt = ({ x, y, z }: At): At => ({
-    x,
-    y: Math.max(y, groundY(x, z) + SPEC.LAMP_CLEAR_M),
-    z,
-  });
+  // a lamp under its keel line with it; one beside a wall may have its bow in
+  // it (besideWall.ts). So the start goes to the nearest place over the ground,
+  // up or back along the hull. On a level floor that is straight up, and in a
+  // wall it is where the hull comes out of it, not on the cliff above.
+  const hangAt = (hull: SearchlightHull, lamp: At): At => {
+    const liftAt = (x: number, z: number): number =>
+      Math.max(0, groundY(x, z) + SPEC.LAMP_CLEAR_M - lamp.y);
+    const start = { x: lamp.x, y: lamp.y + liftAt(lamp.x, lamp.z), z: lamp.z };
+    let nearest = start.y - lamp.y;
+    const [alongX, alongZ] = [hull.x - lamp.x, hull.z - lamp.z];
+    const lengthM = Math.hypot(alongX, alongZ);
+    for (let backM = 1; backM < Math.min(nearest, lengthM); backM++) {
+      const [x, z] = [lamp.x + (alongX * backM) / lengthM, lamp.z + (alongZ * backM) / lengthM];
+      const lift = liftAt(x, z);
+      const off = Math.hypot(backM, lift);
+      if (off >= nearest) continue;
+      nearest = off;
+      Object.assign(start, { x, y: lamp.y + lift, z });
+    }
+    return start;
+  };
   // One beam, along the plan direction `(ax, az)` and `rise` radians over the
   // level, at `share` of what the bow's lamp throws at this hull's live SIG.
   const beam = (
@@ -261,7 +277,7 @@ export function searchlightsOf(
     return atGround(
       { ...hull, sig: Math.min(hull.sig, GAIN_SIG_CAP) },
       'bow',
-      hangAt(seat),
+      hangAt(hull, seat),
       Math.cos(hull.heading),
       Math.sin(hull.heading),
       THROW_M,
@@ -276,7 +292,7 @@ export function searchlightsOf(
     beam(
       hull,
       'mast',
-      hangAt(seat),
+      hangAt(hull, seat),
       Math.cos(hull.heading),
       Math.sin(hull.heading),
       radians(LAMPS.MAST.RISE_DEG),
@@ -289,7 +305,7 @@ export function searchlightsOf(
     atGround(
       hull,
       side === 1 ? 'starboard' : 'port',
-      hangAt(seat),
+      hangAt(hull, seat),
       -Math.sin(hull.heading) * side,
       Math.cos(hull.heading) * side,
       LAMPS.FLOOD.THROW_M,
@@ -361,7 +377,8 @@ export const GROUND_HEIGHT_PX_PER_CELL = 16;
 /**
  * The drawn ground's height as a plan texture, for a beam to ask what stands
  * between a point and its lamp: one half-float a pixel, row 0 the north edge,
- * filtered. Static as the ground is; a ground delta rebuilds it.
+ * filtered. Static as the ground is; a ground delta reads what it moved again
+ * (`patchGroundHeights`).
  */
 export function groundHeightTexture(
   terrain: TerrainPayload,
@@ -369,21 +386,43 @@ export function groundHeightTexture(
 ): DataTexture {
   const width = terrain.cols * GROUND_HEIGHT_PX_PER_CELL;
   const height = terrain.rows * GROUND_HEIGHT_PX_PER_CELL;
-  const mPerPx = terrain.cellM / GROUND_HEIGHT_PX_PER_CELL;
   const data = new Uint16Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    data[i] = DataUtils.toHalfFloat(
-      groundY(((i % width) + 0.5) * mPerPx, (Math.floor(i / width) + 0.5) * mPerPx)
-    );
-  }
   const texture = new DataTexture(data, width, height, RedFormat, HalfFloatType);
   texture.name = 'searchlight-ground';
   texture.flipY = false;
   texture.magFilter = texture.minFilter = LinearFilter;
   texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
   texture.generateMipmaps = false;
+  const all = { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 };
+  patchGroundHeights(data, terrain, all, groundY);
   texture.needsUpdate = true;
   return texture;
+}
+
+/** Read one rectangle of cells into its pixels again: those whose heights a ground delta moved. */
+export function patchGroundHeights(
+  data: Uint16Array,
+  terrain: TerrainPayload,
+  cells: CellRect,
+  groundY: (xM: number, yM: number) => number
+): void {
+  const width = terrain.cols * GROUND_HEIGHT_PX_PER_CELL;
+  const mPerPx = terrain.cellM / GROUND_HEIGHT_PX_PER_CELL;
+  for (
+    let row = cells.row0 * GROUND_HEIGHT_PX_PER_CELL;
+    row < (cells.row1 + 1) * GROUND_HEIGHT_PX_PER_CELL;
+    row++
+  ) {
+    for (
+      let col = cells.col0 * GROUND_HEIGHT_PX_PER_CELL;
+      col < (cells.col1 + 1) * GROUND_HEIGHT_PX_PER_CELL;
+      col++
+    ) {
+      data[row * width + col] = DataUtils.toHalfFloat(
+        groundY((col + 0.5) * mPerPx, (row + 0.5) * mPerPx)
+      );
+    }
+  }
 }
 
 /**
