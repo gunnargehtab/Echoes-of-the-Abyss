@@ -202,7 +202,9 @@ It therefore has to survive §4. A player at full plant noise is having trouble 
 
 **The player whose noise woke it hears the call, and nobody else** (#2231, the owner's call). In a skirmish that is whoever owns what the Sounder is steering at. Told to everyone, it would announce that somebody had pinged. A mission's player hears it when a beat marked loud drives one, whosever noise it is answering: Sorrowgate's is Drenn's. A beat that sends one away says nothing.
 
-**It calls as it turns, which is before it charges.** [bestiary.md](bestiary.md) §2 has a creature turn toward a source when it is Interested, and that is when the Sounder goes from 45 SIG to 100. The commit can be twenty seconds behind that, and by then the contact has been on the chart for all of them. In a mission it is heard on the beat itself, one Echo tick before the creature can resolve.
+**It calls as it turns, which is before it charges.** [bestiary.md](bestiary.md) §2 has a creature turn toward a source when it is Interested, and that is when the Sounder goes from 45 SIG to 100. The commit can be twenty seconds behind that.
+
+**It is seldom the first the player has heard of the animal.** A Sounder at rest is 45 SIG, and a player hears it from much further off than it takes an interest in them, so in a skirmish the contact is as a rule on the chart already. What the call is first with is that the thing has *turned on you*, which nothing on the chart says. It is ahead of the contact itself where a mission's beat brings a Sounder into water the player has not resolved one in, as Sorrowgate's 09:20 does and its 14:30 does not.
 
 **Once for each time it turns on them.** It answers the loudest thing it hears, twice a second, so between two loud fleets it changes its mind as often, and at the end of a pass it lets go and takes hold again. Neither is a new mistake. It is one when the Sounder has been off them for the thirty seconds it takes to lose interest.
 

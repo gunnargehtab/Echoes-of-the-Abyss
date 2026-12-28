@@ -791,9 +791,8 @@ export class Match {
     const bound = runtime.boundSig;
     if (bound !== null) own.boundSig = bound;
     // A beat that drives a Sounder is heard on the snapshot of its own tick, by
-    // the same road and for a reason of its own: the next pass is the first that
-    // can resolve the creature, and docs/audio-direction.md §5 has the call sound
-    // before that.
+    // the same road: a creature the beat has just put in the water cannot resolve
+    // until the next pass, and docs/audio-direction.md §5 has the call come first.
     if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
     if (resolution !== null) this.missionResult = resolution;
   }

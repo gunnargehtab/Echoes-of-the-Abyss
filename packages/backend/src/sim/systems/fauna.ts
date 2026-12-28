@@ -228,8 +228,9 @@ export function faunaSystem(world: SimWorld, destroyed: number[]): void {
  *
  * Owed to whoever owns what it is steering at, and to nobody else (#2231). From
  * Interested and not from Committed: that is the stage §2 has it turn toward the
- * source at, and the one it goes from 45 to 100 on, so a call that waited for the
- * charge would come up to twenty seconds behind the contact it is there to precede.
+ * source at, and a call that waited for the charge would give away up to twenty
+ * seconds of the warning. The contact is usually on the chart by then: it is heard at
+ * rest from further off than it cares. That it has turned on them is not.
  *
  * Once for each time it turns on them. It listens twice a second and answers the
  * loudest, so between two loud fleets it changes its mind as often, and at the end

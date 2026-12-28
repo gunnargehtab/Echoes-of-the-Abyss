@@ -110,14 +110,14 @@ describe("the Sounder's answering call", () => {
     assert.equal(turned.stage, FaunaStage.Interested);
     const calls = called(run, 0);
     assert.equal(calls.length, 1, 'one mistake is one call');
-    // §5: before any fauna contact resolves. It goes from 45 to 100 as it turns, so
-    // the pass that first carries the one has to be the pass that carries the other.
+    // docs/bestiary.md §2: it turns toward the source when it is Interested, which is
+    // as long before the charge as the ladder allows. What it is ahead of is the
+    // charge, and not the contact: a yard this near has heard it all along.
     assert.equal(calls[0]!.atS, turned.atS);
     assert.equal(turned.sig, SOUNDER.sigActive);
-    assert.ok(
-      run.some(({ stage }) => stage === FaunaStage.Committed),
-      'and it does come'
-    );
+    const charge = run.find(({ stage }) => stage === FaunaStage.Committed);
+    assert.ok(charge !== undefined, 'and it does come');
+    assert.ok(charge.atS - calls[0]!.atS > 15, `${charge.atS - calls[0]!.atS} s of warning`);
     assert.deepEqual(called(run, 1), [], 'the other commander was told somebody was loud');
   });
 
@@ -242,7 +242,7 @@ describe('a mission that drives one', () => {
   }
   const spawnAt = { x: 1600, y: 3400, depthM: 2200 };
 
-  it('calls the player on the beat, before the creature can be a contact', () => {
+  it('calls the player on the beat, ahead of the contact when the beat brings the creature in', () => {
     const { calls, seen } = calledOn([
       beat({ atTick: T(10), species: FaunaSpecies.Sounder, spawnAt }),
     ]);
