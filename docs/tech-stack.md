@@ -600,11 +600,11 @@ and simply stops being the only thing that can end a match.
 
 ### The result, and the rematch
 
-A resolved match sets `winnerSlot`, clears every ready flag and shows a result screen. That
-screen reports **one fact: who won.** No kill tally, no resource graph, no map of where the
-other commander actually was. A post-match report that reveals the match is a delayed
-maphack — the next game on the same ground would be played with knowledge the last one
-refused to give. The player's own contact log stays on screen behind it, which is the
+A resolved match sets `winnerSlot`, clears every person's ready flag and shows a result
+screen. That screen reports **one fact: who won.** No kill tally, no resource graph, no map
+of where the other commander actually was. A post-match report that reveals the match is a
+delayed maphack — the next game on the same ground would be played with knowledge the last
+one refused to give. The player's own contact log stays on screen behind it, which is the
 honest version of a post-match report: what you knew, not what was true.
 Where the last Bastions fall on the same step, no commander is left standing. The match ends
 then as well, with `winnerSlot` at -1, and tells each of them that nobody won.
@@ -621,12 +621,13 @@ not where the colossus actually went. A mission is replayable, so the second run
 one that benefited.
 
 Ready doubles as the rematch vote, because it is the same question both times — *is this
-commander waiting on anyone else?* A rematch builds a **new** `Match` on the same map
-rather than resetting the old one in place: a `Match` owns an ECS world, and unwinding one
-in place is how stale entities survive into game two. The client mirrors that with
-`EchoRenderer.resetForNewMatch()`, since every entity id it is holding — selections,
-control groups, tracked contacts — now refers to something that no longer exists or, worse,
-to a different thing handed the same id.
+commander waiting on anyone else?* An AI is waiting on nobody, so its seat stays ready and
+the people in the room decide. A rematch builds a **new** `Match` on the same map rather
+than resetting the old one in place: a `Match` owns an ECS world, and unwinding one in place
+is how stale entities survive into game two. The client mirrors that with
+`EchoRenderer.resetForNewMatch()`, since every entity id it is holding — selections, control
+groups, tracked contacts — now refers to something that no longer exists or, worse, to a
+different thing handed the same id.
 
 A room with no rematch closes itself after `LIFECYCLE.POST_MATCH_S` rather than lingering
 until the process restarts. A running room is **locked**, so `joinOrCreate` routes a late
