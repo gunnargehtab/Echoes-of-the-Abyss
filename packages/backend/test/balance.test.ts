@@ -11,7 +11,7 @@
  * something a test suite pays for on every push.
  */
 
-import { describe, it } from 'node:test';
+import { describe, it, mock } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { hasComponent } from 'bitecs';
@@ -155,6 +155,20 @@ describe('telemetry measures what it says it measures', () => {
         player.nodulesEarned < ECONOMY.STARTING_NODULES / 2,
         `slot ${player.slot} should have earned almost nothing yet, got ${player.nodulesEarned}`
       );
+    }
+  });
+
+  it('records a match nobody was left standing in as one with no winner (#2276)', () => {
+    // The payload says it with a slot nobody holds, and a report that counted that slot
+    // would divide every navy's wins by a match none of them could have won.
+    const result = mock.getter(Match.prototype, 'result', () => ({ winnerSlot: -1 }));
+    try {
+      const ended = runMatch({ seats: DUEL, seed: 58, maxMinutes: 0.5, fauna: false });
+      assert.equal(ended.timedOut, false, 'it ended, and not on the clock');
+      assert.equal(ended.winnerSlot, null);
+      assert.equal(summarise([ended]).draws, 1);
+    } finally {
+      result.mock.restore();
     }
   });
 

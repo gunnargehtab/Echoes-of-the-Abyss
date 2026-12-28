@@ -1255,7 +1255,7 @@ export function GameCanvas({
           {/* A mission concluded and a match resolved are different endings, and
           only one of them is on screen: `MatchResult` reads `winnerSlot`,
           which a mission never sets, so it would report an evacuation as a
-          defeat. */}
+          match nobody was left standing in. */}
           {resultUp && missionOver !== null && (
             <MissionResult
               result={missionOver}

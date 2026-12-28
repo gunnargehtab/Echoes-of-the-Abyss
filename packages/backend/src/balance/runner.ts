@@ -102,9 +102,13 @@ export function runMatch(options: RunOptions): MatchTelemetryResult {
   // The carrier want's reasons (#839), read off the seats the same way.
   const carrierWant = new Map(seats.map((seat) => [seat.slot, seat.carrierWant]));
 
+  // The payload's -1 is nobody left standing, which the report counts as the draw it is
+  // rather than as a win for a slot no navy sat in (#2276).
+  const winnerSlot = match.result?.winnerSlot ?? -1;
+
   return telemetry.finish(
     match.tick,
-    match.result?.winnerSlot ?? null,
+    winnerSlot < 0 ? null : winnerSlot,
     timedOut,
     match.faunaComplement,
     ordnanceWant,

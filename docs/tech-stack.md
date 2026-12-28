@@ -606,6 +606,8 @@ other commander actually was. A post-match report that reveals the match is a de
 maphack — the next game on the same ground would be played with knowledge the last one
 refused to give. The player's own contact log stays on screen behind it, which is the
 honest version of a post-match report: what you knew, not what was true.
+Where the last Bastions fall on the same step, no commander is left standing. The match ends
+then as well, with `winnerSlot` at -1, and tells each of them that nobody won.
 [competitive.md](competitive.md) §6 designs what the screen may add, all of it the
 commander's own. Its §7 makes the one exception: a broadcast every commander consented
 to, which each can watch afterwards.
