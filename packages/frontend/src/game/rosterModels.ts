@@ -302,6 +302,11 @@ export interface RosterModelInstance {
    * holds it, so a model's own shadow never falls on itself (#1928).
    */
   caster: number;
+  /**
+   * How much of it is drawn, 1 whole and 0 gone. Only a wreck's batch reads it
+   * (`RosterBatches.wreck`, hullWreck.ts): a living model is always whole.
+   */
+  left: number;
   /** Extents of the recoloured template, metres, after centring. */
   lengthM: number;
   beamM: number;
@@ -835,6 +840,7 @@ export function instantiate(template: Template): RosterModelInstance {
     emissives: template.emissives,
     glow: 1,
     caster: NO_CASTER,
+    left: 1,
     lengthM: template.lengthM,
     beamM: template.beamM,
     heightM: template.heightM,

@@ -20,6 +20,10 @@
  * a searchlight's lamp draws that cladding into its shadow's map
  * (searchlightCast.ts, #1928), and a model knows its own shadow by the id.
  *
+ * A lost hull's model is drawn two seconds more (#2259, hullWreck.ts): its
+ * instance moves to its template's wreck batch, whose materials are copies that
+ * discard by a hash, and how much of each instance is left is one more attribute.
+ *
  * A batch's bounds are recomputed after any of its slots moves, so a kind with
  * nothing on screen is still culled whole. The props and the ordnance turn
  * culling off instead (environmentLayer.ts, ordnanceLayer.ts); their instances
@@ -38,6 +42,7 @@ import {
   type Object3D,
 } from 'three';
 import { WORLD_LAYER } from './highFrame.ts';
+import { LEFT_ATTRIBUTE, thinAway } from './hullWreck.ts';
 import { LAMP_ORDER, markLamp } from './lampHaloPass.ts';
 import { readsInstanceGlow } from './modelLighting.ts';
 import type { RosterModelInstance, Template } from './rosterModels.ts';
@@ -95,9 +100,11 @@ class Batch {
    * which has none.
    */
   private casters: InstancedBufferAttribute | null = null;
+  /** How much of each instance is left, which every part of a wreck batch reads; null on any other. */
+  private left: InstancedBufferAttribute | null = null;
   private capacity = FIRST_CAPACITY;
   private readonly materials: Map<Material, Material>;
-  /** #2259's mock-up: a wreck's cladding, copies of its own that can thin away. */
+  /** A wreck batch's cladding: copies of the template's, which thin away as its lamps do. */
   private readonly clad = new Map<Material, Material>();
 
   constructor(
@@ -107,16 +114,11 @@ class Batch {
     private worldPass: boolean,
     readonly wreck = false
   ) {
-    // A solo copy takes the template lamp's shader hooks by reference, since
-    // clone() drops them and they are pure string patches of the program.
     this.materials = new Map(
-      template.emissives.map(({ material }) => {
-        if (!solo) return [material, material];
-        const own = material.clone();
-        own.onBeforeCompile = material.onBeforeCompile;
-        own.customProgramCacheKey = material.customProgramCacheKey;
-        return [material, own];
-      })
+      template.emissives.map(({ material }) => [
+        material,
+        solo || wreck ? copy(material) : material,
+      ])
     );
     this.lamps = [...this.materials.values()] as MeshStandardMaterial[];
     if (wreck) {
@@ -125,34 +127,12 @@ class Batch {
         const source = child.material as Material | Material[];
         for (const material of Array.isArray(source) ? source : [source]) {
           if (this.materials.has(material) || this.clad.has(material)) continue;
-          const own = material.clone();
-          own.onBeforeCompile = material.onBeforeCompile;
-          own.customProgramCacheKey = material.customProgramCacheKey;
-          this.clad.set(material, own);
+          this.clad.set(material, copy(material));
         }
       });
-      for (const material of [...this.clad.values(), ...this.lamps]) {
-        material.alphaHash = true;
-        // A finish that mixes its own colour writes a whole alpha over the material's
-        // (coats.ts), so what is left is put back just before the hash reads it.
-        const patch = material.onBeforeCompile;
-        const key = material.customProgramCacheKey;
-        material.onBeforeCompile = (shader, renderer) => {
-          patch.call(material, shader, renderer);
-          shader.fragmentShader = shader.fragmentShader.replace(
-            '#include <alphahash_fragment>',
-            'diffuseColor.a = opacity;\n#include <alphahash_fragment>'
-          );
-        };
-        material.customProgramCacheKey = () => `${key.call(material)}-wreck`;
-      }
+      for (const material of [...this.clad.values(), ...this.lamps]) thinAway(material);
     }
     this.build();
-  }
-
-  /** How much of a wreck is still drawn, 1 whole and 0 gone. */
-  setLeft(left: number): void {
-    for (const material of [...this.clad.values(), ...this.lamps]) material.opacity = left;
   }
 
   add(instance: RosterModelInstance): number {
@@ -216,6 +196,12 @@ class Batch {
       casters.addUpdateRange(index, 1);
       casters.needsUpdate = true;
     }
+    const left = this.left;
+    if (left !== null && left.getX(index) !== Math.fround(instance.left)) {
+      left.setX(index, instance.left);
+      left.addUpdateRange(index, 1);
+      left.needsUpdate = true;
+    }
   }
 
   /** Whether a frame with a world pass draws this batch (`RosterBatches.setWorldPass`). */
@@ -248,7 +234,7 @@ class Batch {
     // A shared batch's lamps are the template's and outlive it: they leave
     // unmarked, so a kind built again with the halo off writes no stencil.
     for (const lamp of this.lamps) markLamp(lamp, false);
-    if (this.solo) for (const lamp of this.lamps) lamp.dispose();
+    if (this.solo || this.wreck) for (const lamp of this.lamps) lamp.dispose();
     for (const material of this.clad.values()) material.dispose();
   }
 
@@ -270,8 +256,15 @@ class Batch {
       // that mixes it with a lamp stays on the canvas and still runs the patch.
       const clad = materials.some((m) => this.template.world.has(m));
       // The template's buffers, shared, and this batch's own beside them.
-      const shell = glows || clad;
+      const shell = glows || clad || this.wreck;
       if (shell) geometry = shareBuffers(geometry);
+      if (this.wreck) {
+        if (this.left === null) {
+          this.left = new InstancedBufferAttribute(new Float32Array(this.capacity).fill(1), 1);
+          this.left.setUsage(DynamicDrawUsage);
+        }
+        geometry.setAttribute(LEFT_ATTRIBUTE, this.left);
+      }
       if (clad) {
         if (this.casters === null) {
           this.casters = new InstancedBufferAttribute(
@@ -317,6 +310,7 @@ class Batch {
     for (const { matrices } of this.frames) matrices.clearUpdateRanges();
     this.glow?.clearUpdateRanges();
     this.casters?.clearUpdateRanges();
+    this.left?.clearUpdateRanges();
     this.setCount();
   }
 
@@ -346,12 +340,12 @@ class Batch {
       this.group.remove(mesh);
       mesh.dispose();
       if (shell) {
-        // Only the glow and the casters' ids are this batch's: let go of the
-        // shared buffers first, or disposing the geometry would delete them
-        // under the template.
+        // Only the glow, the casters' ids and what is left of a wreck are this
+        // batch's: let go of the shared buffers first, or disposing the
+        // geometry would delete them under the template.
         const geometry = mesh.geometry;
         for (const name of Object.keys(geometry.attributes)) {
-          if (name !== 'instanceGlow' && name !== CASTER_ATTRIBUTE) {
+          if (name !== 'instanceGlow' && name !== CASTER_ATTRIBUTE && name !== LEFT_ATTRIBUTE) {
             geometry.deleteAttribute(name);
           }
         }
@@ -363,7 +357,19 @@ class Batch {
     this.frames = [];
     this.glow = null;
     this.casters = null;
+    this.left = null;
   }
+}
+
+/**
+ * A material of a batch's own. It takes the template's shader hooks by reference, since
+ * clone() drops them and they are pure string patches of the program.
+ */
+function copy<M extends Material>(material: M): M {
+  const own = material.clone();
+  own.onBeforeCompile = material.onBeforeCompile;
+  own.customProgramCacheKey = material.customProgramCacheKey;
+  return own;
 }
 
 /**
@@ -417,8 +423,8 @@ export class RosterBatches {
   private readonly shared = new Map<Template, Batch>();
   private readonly slots = new Map<RosterModelInstance, { batch: Batch; index: number }>();
   private solo: Batch | null = null;
-  /** #2259's mock-up: one batch a wreck, with materials of its own. */
-  private readonly wrecks = new Set<Batch>();
+  /** Every lost model still drawn, one batch a template (`wreck`). */
+  private readonly wrecks = new Map<Template, Batch>();
   private worldPass = true;
   /** The ids in use among the casters, and where the next is looked for. */
   private readonly named = new Set<number>();
@@ -448,39 +454,32 @@ export class RosterBatches {
   }
 
   detach(instance: RosterModelInstance): void {
-    const slot = this.slots.get(instance);
-    if (slot === undefined) return;
-    this.slots.delete(instance);
+    if (!this.slots.has(instance)) return;
+    this.leave(instance);
     this.named.delete(instance.caster);
     instance.caster = NO_CASTER;
-    const moved = slot.batch.remove(slot.index);
-    if (moved !== null) this.slots.get(moved)!.index = slot.index;
-    if (slot.batch.instances.length > 0) return;
-    // An empty batch is let go: a kind with nothing left keeps no meshes.
-    slot.batch.dispose();
-    if (this.wrecks.delete(slot.batch)) return;
-    if (slot.batch === this.solo) this.solo = null;
-    else this.shared.delete(slot.batch.template);
   }
 
-  /** #2259's mock-up: draw an instance from a batch of its own, so it can thin away. */
+  /**
+   * Draw an attached instance as a wreck from here on (#2259): from its template's wreck
+   * batch, whose materials discard what `instance.left` says is gone. It keeps its id
+   * among the casters, so a beam still falls on it and not through it, and `detach`
+   * lets it go as it does any other.
+   */
   wreck(instance: RosterModelInstance): void {
-    if (!this.slots.has(instance)) return;
-    this.detach(instance);
-    this.name(instance);
-    const batch = new Batch(instance.template, this.group, true, this.worldPass, true);
-    this.wrecks.add(batch);
+    const slot = this.slots.get(instance);
+    if (slot === undefined || slot.batch.wreck) return;
+    this.leave(instance);
+    let batch = this.wrecks.get(instance.template);
+    if (batch === undefined) {
+      batch = new Batch(instance.template, this.group, false, this.worldPass, true);
+      this.wrecks.set(instance.template, batch);
+    }
     this.slots.set(instance, { batch, index: batch.add(instance) });
     this.place(instance);
   }
 
-  /** How much of a wreck is still drawn. */
-  setLeft(instance: RosterModelInstance, left: number): void {
-    const slot = this.slots.get(instance);
-    if (slot !== undefined && slot.batch.wreck) slot.batch.setLeft(left);
-  }
-
-  /** Write an instance's slot from its root and its glow, after either changed. */
+  /** Write an instance's slot from its root, its glow and what is left of it, after any changed. */
   place(instance: RosterModelInstance): void {
     const slot = this.slots.get(instance);
     if (slot !== undefined) slot.batch.write(slot.index);
@@ -517,7 +516,7 @@ export class RosterBatches {
     const alone = typeof mark === 'object' && this.slots.has(mark) ? mark : null;
     this.isolate(alone);
     for (const batch of this.batches()) {
-      const on = !batch.wreck && (mark === 'all' || (alone !== null && batch.solo));
+      const on = mark === 'all' || (alone !== null && batch.solo);
       for (const lamp of batch.lamps) markLamp(lamp, on);
     }
   }
@@ -560,13 +559,29 @@ export class RosterBatches {
 
   private *batches(): Generator<Batch> {
     yield* this.shared.values();
-    yield* this.wrecks;
+    yield* this.wrecks.values();
     if (this.solo !== null) yield this.solo;
+  }
+
+  /** Take an instance out of the batch that draws it, and let an emptied batch go. */
+  private leave(instance: RosterModelInstance): void {
+    const slot = this.slots.get(instance)!;
+    this.slots.delete(instance);
+    const moved = slot.batch.remove(slot.index);
+    if (moved !== null) this.slots.get(moved)!.index = slot.index;
+    if (slot.batch.instances.length > 0) return;
+    // An empty batch is let go: a kind with nothing left keeps no meshes.
+    slot.batch.dispose();
+    if (slot.batch.wreck) this.wrecks.delete(slot.batch.template);
+    else if (slot.batch === this.solo) this.solo = null;
+    else this.shared.delete(slot.batch.template);
   }
 
   /** Draw one instance from a solo batch, or none; the rest from their own. */
   private isolate(instance: RosterModelInstance | null): void {
     const current = this.solo?.instances[0] ?? null;
+    // A wreck stays in its batch: it has two seconds left, and its lamps are going out.
+    if (instance !== null && this.slots.get(instance)?.batch.wreck === true) instance = null;
     if (current === instance) return;
     if (current !== null) {
       this.detach(current);

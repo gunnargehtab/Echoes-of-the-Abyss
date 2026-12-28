@@ -67,6 +67,13 @@ const HIT_START_SHARE = 0.3;
 const HIT_SPREAD_PER_S = 1.6;
 const HIT_BUBBLE_RISE_PER_S = 1;
 const HIT_DEBRIS_SINK_PER_S = 0.6;
+/**
+ * TUNABLE — a wreck's trail (`bubble`), in its drawn half-length: how far from its centre
+ * a bubble may start, how fast it wanders out, and how bright it is beside a full hit's.
+ */
+const BUBBLE_START_SHARE = 0.5;
+const BUBBLE_SPREAD_PER_S = 0.25;
+const BUBBLE_STRENGTH = 0.6;
 /** Debris falls out of the spray sooner than the bubbles climb out of it. */
 const HIT_DEBRIS_LIFE_SHARE = 0.6;
 const HIT_SIZE_PX = 5;
@@ -259,23 +266,27 @@ export class HullHits {
     }
   }
 
-  /** #2259's mock-up: one bubble off a sinking wreck, no flash. */
+  /**
+   * One bubble with no flash, climbing from somewhere inside `radiusM` of a point: the
+   * trail off a wreck as it goes down (hullWreck.ts, #2259). It shares the ring, so a
+   * wreck costs no draw of its own. Reduced motion drops it with the spray.
+   */
   bubble(x: number, y: number, z: number, radiusM: number, nowMs: number): void {
     if (this.reducedMotion) return;
     const seed = this.thrown * 4;
     const yaw = hash(seed) * Math.PI * 2;
     const r = Math.max(radiusM, 1e-3);
-    const start = r * 0.5 * hash(seed + 3);
+    const start = r * BUBBLE_START_SHARE * hash(seed + 3);
     this.spawn(
       x + Math.cos(yaw) * start,
       y,
       z + Math.sin(yaw) * start,
-      Math.cos(yaw) * r * 0.25,
+      Math.cos(yaw) * r * BUBBLE_SPREAD_PER_S,
       r * HIT_BUBBLE_RISE_PER_S * (0.6 + 0.6 * hash(seed + 2)),
-      Math.sin(yaw) * r * 0.25,
+      Math.sin(yaw) * r * BUBBLE_SPREAD_PER_S,
       0,
       0,
-      0.6,
+      BUBBLE_STRENGTH,
       false,
       nowMs
     );
