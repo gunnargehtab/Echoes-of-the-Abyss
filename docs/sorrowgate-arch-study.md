@@ -928,7 +928,9 @@ keeps the swap, the owner's call over both qualities (recommended).
 - **The frame of the change is a cheap one.** The new paint is not drawn for 1.5 s, so it is
   baked a column of cells a frame until then, and only the heights that moved are read again.
   Baked and read at once, they held the page for 0.3 s on the named GPU's machine
-  ([#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440)).
+  ([#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440)). No shader is built
+  in it: the stones' are made ready while the arch stands, on the layer that draws them, and the
+  roofs and the vents' embers keep theirs when the ground is dressed again.
 - **It answers the received ground change and nothing else**, as §8 has it, under an arch that
   a frame has shown standing. A reload, a reconnection, reduced motion, Low, and a quality
   chosen in the middle of the fall show the ruin at once. In a page that is hidden the fall runs

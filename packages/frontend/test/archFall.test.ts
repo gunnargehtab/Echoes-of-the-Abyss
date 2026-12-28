@@ -54,6 +54,7 @@ import {
   templateLighting,
 } from '../src/game/environmentModels.ts';
 import { intersectGroundGrid } from '../src/game/groundRay.ts';
+import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import {
   buildLandmarkTemplate,
   primeLandmarkTemplate,
@@ -576,11 +577,18 @@ describe('when the view plays it', () => {
 
   it('draws the old ground under the falling stones, and answers by the new', async () => {
     const it = await prologue('high');
+    // The stones whose programs are asked for as the world pass draws them: into its
+    // target, and on its layer. three keys a program by the lights that layer sees, so
+    // one asked for on another is one nothing draws, and links again as the arch falls.
     const linked = new Set<string>();
     const compile = it.gl.compile.bind(it.gl);
-    it.gl.compile = (scene) => {
-      scene.traverse(({ name }) => void (name.includes(':stones:') && linked.add(name)));
-      return compile(scene);
+    it.gl.compile = (scene, camera) => {
+      const materials = compile(scene, camera);
+      const { layers, target } = it.gl.compileAsks.at(-1)!;
+      if (target && layers === 1 << WORLD_LAYER) {
+        scene.traverse(({ name }) => void (name.includes(':stones:') && linked.add(name)));
+      }
+      return materials;
     };
     it.gl.extensionNames.add('KHR_parallel_shader_compile');
     try {
@@ -1069,6 +1077,55 @@ describe('when the view plays it', () => {
         it.frames(2);
       });
       assert.ok(read().yard > before.yard + 100, 'and the building stands on it, with no snapshot');
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('dresses the ground again in the materials it had, so that no program links in the fall', async () => {
+    interface Dressed {
+      roofs: { material: Material }[];
+      embers: Points;
+    }
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Dressed;
+      const worn = () => [
+        ...inside.roofs.map(({ material }) => material),
+        inside.embers.material as Material,
+      ];
+      const before = worn();
+      const standing = inside.embers;
+      assert.ok(before.length > 1, 'the premise: the lock has its roof');
+      const gone = new Set<Material>();
+      for (const material of before) {
+        material.addEventListener('dispose', () => void gone.add(material));
+      }
+      const same = (when: string) => {
+        const now = worn();
+        assert.equal(now.length, before.length, when);
+        assert.ok(
+          now.every((material, i) => material === before[i]),
+          when
+        );
+        assert.equal(gone.size, 0, `${when}: none is let go`);
+      };
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      assert.notEqual(inside.embers, standing, 'the premise: it is dressed again');
+      same('the frame of the change');
+      sixSecondsOn(() => {
+        it.hold(null);
+        it.frames(2);
+      });
+      same('the rock whole');
+      // Another ground, or another quality's, wears its own.
+      it.quality('low');
+      it.frames(2);
+      assert.equal(gone.size, before.length);
+      assert.ok(worn().every((material) => !before.includes(material)));
     } finally {
       it.teardown();
     }

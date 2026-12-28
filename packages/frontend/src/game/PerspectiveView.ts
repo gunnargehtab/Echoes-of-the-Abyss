@@ -2314,11 +2314,6 @@ export class PerspectiveView {
     this.placed = false;
     this.disposeApron();
     this.disposeGround();
-    for (const roof of this.roofs) {
-      roof.mesh.geometry.dispose();
-      roof.material.dispose();
-    }
-    this.roofs = [];
     this.passages = null;
     this.stones = [];
     this.environment.reset();
@@ -3976,20 +3971,38 @@ export class PerspectiveView {
       this.basaltCells = null;
       this.basaltTexture = null;
     }
-    this.disposeEmbers();
+    this.dropEmbers()?.dispose();
+    for (const material of this.dropRoofs()) material.dispose();
     this.terrainDressing.clear();
   }
 
-  /** Take the ember cloud out of the scene. Every dressing rebuild stands a
-   * new one, and the fields and the map each rebuild after the ground in
-   * every match: a cloud left in the scene adds on top of the live one,
-   * frozen at its last bucket, in the palette it was last written in (#1906). */
-  private disposeEmbers(): void {
-    if (this.embers === null) return;
-    this.scene.remove(this.embers);
-    this.embers.geometry.dispose();
-    (this.embers.material as PointsMaterial).dispose();
+  /** Take the ember cloud out of the scene, and hand back its material.
+   * Every dressing rebuild stands a new one, and the fields and the map each
+   * rebuild after the ground in every match: a cloud left in the scene adds on
+   * top of the live one, frozen at its last bucket, in the palette it was last
+   * written in (#1906).
+   *
+   * The next cloud on the same ground wears the material again, as the roofs
+   * do theirs. Disposed with nothing else in its program, it takes that along,
+   * and the new one links in the frame it is first drawn: the frame a ground
+   * delta arrives in (#2440). */
+  private dropEmbers(): PointsMaterial | null {
+    const { embers } = this;
+    if (embers === null) return null;
+    this.scene.remove(embers);
+    embers.geometry.dispose();
     this.embers = null;
+    return embers.material as PointsMaterial;
+  }
+
+  /** Let go of the roofs, and hand back their materials in the roofs' order (`dropEmbers`). */
+  private dropRoofs(): MeshBasicMaterial[] {
+    const worn = this.roofs.map(({ mesh, material }) => {
+      mesh.geometry.dispose();
+      return material;
+    });
+    this.roofs = [];
+    return worn;
   }
 
   private rebuildTerrain(): void {
@@ -4728,11 +4741,7 @@ export class PerspectiveView {
     // a lintel over every mouth (passages.ts). Unlit like the ground they
     // stand in, and translucent-capable, because a roof over one of your own
     // hulls turns to glass (`openRoofs`). Rung 2, the stone.
-    for (const roof of this.roofs) {
-      roof.mesh.geometry.dispose();
-      roof.material.dispose();
-    }
-    this.roofs = [];
+    const worn = this.dropRoofs();
     const passages = roofedPassages(terrain);
     this.passages = passages;
     const linear = new Color();
@@ -4761,35 +4770,14 @@ export class PerspectiveView {
       );
       geometry.setAttribute(ROOF_GRAIN_ATTRIBUTE, new BufferAttribute(shape.grain, 3));
       geometry.setIndex(new BufferAttribute(shape.indices, 1));
-      // Double-sided: the underside is seen from inside a mouth, and the
-      // sides from either hand. Under High, opaque until it turns to glass:
-      // the world pass writes what survived the swim into alpha only for an
-      // opaque program (water.ts `installWaterFog`), and a blended stone there
-      // took no water at all and drew flat black at range (#1829). Low blends
-      // it always, as it did, so opening a roof never changes its program.
-      const material = new MeshBasicMaterial({
-        vertexColors: true,
-        toneMapped: false,
-        side: DoubleSide,
-        transparent: !this.high.on,
-      });
-      // Blended, it draws after the lamps it can hide, so it takes back their
-      // marks, and the halo falls on the stone and not round them (#2321).
-      coverLamps(material, !this.high.on);
-      installDisplayVeil(material);
-      // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
-      if (this.look !== 'sorrowgate' || this.high.on) {
-        installRoofStone(material, this.high.on ? 'relief' : 'paint');
-      }
+      const material = worn.shift() ?? this.roofMaterial();
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
-      if (this.high.on) {
-        installLitRoof(material, LIT_ALBEDO_GAIN);
-        mesh.layers.set(WORLD_LAYER);
-      }
+      if (this.high.on) mesh.layers.set(WORLD_LAYER);
       this.terrainDressing.add(mesh);
       this.roofs.push({ mesh, material });
     }
+    for (const spare of worn) spare.dispose();
     this.shadeRoofs();
 
     // Tunnel routes: one line per passage, mouth to mouth along it, drawn on
@@ -4904,6 +4892,31 @@ export class PerspectiveView {
     this.terrainDressing.add(skirt);
   }
 
+  private roofMaterial(): MeshBasicMaterial {
+    // Double-sided: the underside is seen from inside a mouth, and the
+    // sides from either hand. Under High, opaque until it turns to glass:
+    // the world pass writes what survived the swim into alpha only for an
+    // opaque program (water.ts `installWaterFog`), and a blended stone there
+    // took no water at all and drew flat black at range (#1829). Low blends
+    // it always, as it did, so opening a roof never changes its program.
+    const material = new MeshBasicMaterial({
+      vertexColors: true,
+      toneMapped: false,
+      side: DoubleSide,
+      transparent: !this.high.on,
+    });
+    // Blended, it draws after the lamps it can hide, so it takes back their
+    // marks, and the halo falls on the stone and not round them (#2321).
+    coverLamps(material, !this.high.on);
+    installDisplayVeil(material);
+    // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
+    if (this.look !== 'sorrowgate' || this.high.on) {
+      installRoofStone(material, this.high.on ? 'relief' : 'paint');
+    }
+    if (this.high.on) installLitRoof(material, LIT_ALBEDO_GAIN);
+    return material;
+  }
+
   /** Vent embers as one Points cloud: per-ember flicker rides the colour
    * attribute under additive blending, so 400 embers stay one draw call.
    * The 5 Hz step and the SPEC ember hue are seabed.ts's, unchanged.
@@ -4914,7 +4927,7 @@ export class PerspectiveView {
    * is a few more points, not another draw call, and it takes the veil and
    * the swim the same way. */
   private buildEmbers(terrain: TerrainPayload): void {
-    this.disposeEmbers();
+    const worn = this.dropEmbers();
     const embers: LeftBehind['embers'] = [
       ...ventEmbers(terrain, this.groundSeed),
       ...(this.left?.embers ?? []),
@@ -4927,7 +4940,10 @@ export class PerspectiveView {
     const all = [...embers, ...lamps];
     this.emberPositions = all.map((e) => ({ xM: e.xM, yM: e.yM }));
     const count = this.emberPositions.length;
-    if (count === 0) return;
+    if (count === 0) {
+      worn?.dispose();
+      return;
+    }
     const emberPositions = new Float32Array(count * 3);
     const emberColors = new Float32Array(count * 3);
     all.forEach((at, i) => {
@@ -4945,7 +4961,15 @@ export class PerspectiveView {
       VEIL_SHADE_ATTRIBUTE,
       new BufferAttribute(new Float32Array(count * 3).fill(1), 3)
     );
-    const emberMaterial = new PointsMaterial({
+    this.embers = new Points(emberGeometry, worn ?? this.emberMaterial());
+    this.embers.name = 'vent_embers';
+    this.embers.renderOrder = 1;
+    this.scene.add(this.embers);
+    this.emberBucket = -1;
+  }
+
+  private emberMaterial(): PointsMaterial {
+    const material = new PointsMaterial({
       toneMapped: false,
       size: 55,
       sizeAttenuation: true,
@@ -4962,12 +4986,8 @@ export class PerspectiveView {
       // A point without a map rasterises as a square; an ember is a glow.
       map: this.emberSpriteTexture(),
     });
-    installDisplayVeil(emberMaterial);
-    this.embers = new Points(emberGeometry, emberMaterial);
-    this.embers.name = 'vent_embers';
-    this.embers.renderOrder = 1;
-    this.scene.add(this.embers);
-    this.emberBucket = -1;
+    installDisplayVeil(material);
+    return material;
   }
 
   /**
@@ -7272,7 +7292,7 @@ export class PerspectiveView {
         // The active palette's tokens, read on the bucket as a mark's ink is
         // read on its draw (palette.ts): this cloud follows a palette changed
         // mid-match within one step of its own flicker. There is one cloud:
-        // a rebuild disposes the last (`disposeEmbers`, #1906).
+        // a rebuild disposes the last (`dropEmbers`, #1906).
         const ember = EMBER_COLOR.setHex(WORLD_LIGHT.vent);
         LAMP_COLOR.setHex(WORLD_LIGHT.civic);
         const eye = this.camera.position;

@@ -284,7 +284,7 @@ export class RisingRock {
   /**
    * How much of its rise the rock has still to make at a place, 1 to 0: what
    * the corners of the ground's triangle there have. A lump is about as long as
-   * two squares of the grid, and read at the place itself this was up to 20 m
+   * two squares of the grid, and read at the place itself this was up to 21 m
    * off the rock as drawn.
    */
   toCome(xM: number, zM: number): number {
