@@ -43,7 +43,7 @@ export function MatchResult({
     <div className="result" role="dialog" aria-label="Match result">
       <div className="result-panel">
         <GlassBacking dialog />
-        <h2 className={won ? 'result-won' : 'result-lost'}>
+        <h2 className={won ? 'result-won' : winnerSlot < 0 ? 'result-drawn' : 'result-lost'}>
           {winner === null ? 'Match ended' : won ? 'The water is yours' : 'Contact lost'}
         </h2>
         <p className="result-line">

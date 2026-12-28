@@ -55,7 +55,7 @@ export class MatchState extends Schema {
   /** Which authored map this room is on. Chosen at creation, fixed for its life. */
   @type('string') mapId = '';
   /**
-   * Winning slot, or -1 while a match is unresolved.
+   * Winning slot, or -1 while a match is unresolved or where nobody was left standing.
    *
    * int8 rather than uint8 so "nobody has won" is a representable value
    * instead of a sentinel that collides with slot 0 — the slot a player is
