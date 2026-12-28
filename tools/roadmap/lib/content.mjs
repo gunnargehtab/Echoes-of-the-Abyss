@@ -767,7 +767,7 @@ export const items = {
   2236: 'Beats and rhythms in thirteen missions blurred together, so you cannot hear one stop',
   2237: 'The ring that should spread from your ship when it pings, designed but never drawn',
   2238: 'Two design documents promising differences in loudness that the game cannot play yet',
-  2239: 'Six smaller sounds still missing, from the whoomp of crossing the thermocline to a mission’s bells',
+  2239: 'Echoes that fit the water you are in, and a background sound for each region, designed but not built',
   2240: 'An identified torpedo or depth charge being listed in the log only as a contact',
   2241: 'A picket pinging every 23 seconds, when the rhythm an enemy can learn is meant to be 20',
   2242: 'The game not noticing when the server goes quiet, and letting the chart fade without a word',

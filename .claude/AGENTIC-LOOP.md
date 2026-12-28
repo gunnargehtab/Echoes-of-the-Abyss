@@ -241,8 +241,8 @@ it is allowed to select.
   from the backlog` (`trig_0188TRMLkmwkoArLR7DZ3RGR`) has fired since 27 August
   in a fresh session per firing — every four hours on `13 */4 * * *` until
   15 September, every six on `13 */6 * * *` until 10 October, every two on
-  `13 */2 * * *` until 17 October, and every six on `15 */6 * * *` since, which
-  the repository owner confirmed on 24 October. It slowed first because the
+  `13 */2 * * *` until 17 October, every six on `15 */6 * * *` until 28 December,
+  and every two on `15 */2 * * *` since. It slowed first because the
   loop's open-PR cap bound on review throughput rather than on backlog supply: the 04:15 firing on
   15 September was the first to find two of its own pull requests open, green
   and unmerged, and to stop at step 2 without selecting anything. It sped up on
@@ -250,7 +250,11 @@ it is allowed to select.
   issues were eligible, the loop's pull requests merged a median 55 minutes after
   opening, and a firing ends well inside two hours. Overnight, when nothing
   merges, the cap still stops it after five (two until 11 October, when the owner
-  raised it). It clones `main` at the start of
+  raised it). The owner sped it up again on 28 December, with 22 issues eligible, and
+  the same day narrowed what `work-issue` §3 passes over. Until then an open pull request
+  held every file it touched whole, `EchoRenderer.ts` (14,805 lines, `wc -l` at
+  `8f1ee4759`) as much as a hull's, and by #2204's entries that passed over #2231, #2232
+  and #2235 in 15 firings each. It clones `main` at the start of
   every run and invokes `/work-issue`, whose §5 hands the work to `dev-loop` —
   so a firing picks up the rounds and the critic **from the clone**, with no
   change to the Routine at all. That took effect when these files merged on
