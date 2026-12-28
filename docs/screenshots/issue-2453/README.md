@@ -71,9 +71,13 @@ order was given. The ring that answers the click closes on the ground under the 
 ## Low
 
 **The rule holds at Low too, which sets gate 6's "Low does not move" aside** ([graphics-standards.md](../../graphics-standards.md)).
-The other way was to keep it to High until the look is accepted. Then a ship's ring would stand in one place at High and in
-another at Low, and [art-direction.md](../../art-direction.md)'s tactical layer is the same at both. And Low's slopes lift more
-ships than High's cliffs do. The owner has been asked.
+The other way was to keep it to High until the look is accepted. But Low has the fault as often as High, and 21 of the 23
+maps draw one ground at both. The owner took it at both on 28 December 2026.
+
+**Each quality goes by the wall it draws.** High draws the Ventfront Divide and the Kelp Labyrinth worn, so a hull by a wall
+there stands elsewhere at High than at Low, with its ring: 34 and 36 m apart in the middle case, 142 m at most
+([apart.mjs](apart.mjs) `13`). One ground for both would keep them together, and at High would draw hulls out from walls that
+are not drawn there.
 
 Nothing else of Low moves. Two views of the Divide with no hull by a wall, at Low, before this change and after it
 ([framediff.mjs](../../../tools/render-stack/framediff.mjs) on the frames in [low/](low)), in 255ths:
@@ -85,5 +89,6 @@ Nothing else of Low moves. Two views of the Divide with no hull by a wall, at Lo
 
 ## What it costs
 
-3.5 to 4.4 µs for a hull under a wall and 0.2 to 0.4 for any other, once or twice a frame ([cost.mjs](cost.mjs)). So a hundred
-hulls, a third of them by a wall, cost a third of a millisecond. It adds no draw and no triangle.
+3.5 to 4.4 µs for a hull under a wall and 0.2 to 0.4 for any other ([cost.mjs](cost.mjs)), twice a frame: for the hull and
+for its ring. So a hundred hulls, a third of them by a wall, cost a third of a millisecond. A selected hull under orders is
+asked about once more, and twice for each leg given a depth. It adds no draw and no triangle.

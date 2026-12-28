@@ -50,7 +50,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)). A fourth is in development: on the two maps drawn worn at High, a hull beside a wall stands beside the wall each quality draws, and its marks with it ([Camera & Projection](#camera--projection)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -4913,10 +4913,11 @@ The projection change moved the old plan-view protections; it did not drop them:
   the first clear water: a few tens of metres off as a rule and never over 240 m. It slides and is
   not thrown. For each metre it would be lifted it moves by 20 m at most, so a hull that dives past
   the lip of a cliff comes out from under it by the way.
-  It holds on every map and at both qualities. That sets gate 6's "Low does not move" aside
-  ([graphics-standards.md](graphics-standards.md)), since a mark may not stand elsewhere at High
-  than at Low ([Two layers, two laws](#two-layers-two-laws)). It is the recommended reading, and
-  the owner's to confirm.
+  It holds on every map and, by the owner's call of the same day, at both qualities. That sets
+  gate 6's "Low does not move" aside ([graphics-standards.md](graphics-standards.md)): Low has the
+  fault as often as High. Each quality goes by the wall it draws. So on the two maps drawn worn at
+  High a hull by a wall, with its marks, stands elsewhere there than at Low: 35 m off in the middle
+  case and 142 m at most.
   What is *about* a hull goes with it: its ring and bars, its lamps and their beams, its wake,
   its plumb and its shadow. So do a contact that has earned its depth, the player's own shots,
   the marker of an order at its depth, and the ring that answers an order onto a hull. What

@@ -510,14 +510,14 @@ browser's compositor and a weaker card.
   the decision. Counts are what Low's tests already hold, and the next line holds its
   cost.
 - **Low does not move.** A High change shows Low's frames and readings unchanged at the
-  same cameras, as its non-target control. A change to gate 4's recolour is the one
+  same cameras, as its non-target control. A change to gate 4's recolour is one
   exception: Low, High and the chart's sprites share it
   ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)),
   so it moves both qualities, says so in its pull request and owes no unchanged Low frame
   (the owner, 15 December 2026,
-  [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)). A second is in
-  development and the owner's to confirm: where a hull beside a wall is drawn, whose marks are the
-  same at both ([art-direction.md](art-direction.md#camera--projection), #2453).
+  [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)). A second is
+  the owner's call of 28 December 2026: a hull beside a wall is drawn beside it at Low too, which
+  had the fault as often ([art-direction.md](art-direction.md#camera--projection), #2453).
 - **High is production code behind the setting**, not behind a development URL flag. The
   arch study stayed behind one until the owner shipped it (gate 1), and the free-water study
   still does, so it has reached no player.
