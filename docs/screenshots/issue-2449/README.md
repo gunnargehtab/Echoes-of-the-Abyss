@@ -65,7 +65,7 @@ each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<o
 
 - **Fewer hulls are pushed up a wall, and those go further.** A worn face is steep, so a hull that is inside the drawn one
   stands nearer its top: along the floor 482 m at most as drawn, which is the whole wall, for 357. It lasts while the hull
-  lies there: along the floor 470 of the 1,152 lay still inside a drawn wall for 10 s or more, for 772 on the cells.
+  lies there: along the floor 414 of the 1,152 lay still inside a drawn wall for 10 s or more, for 613 on the cells.
 - **At 600 m it happens more often**, and #2449 asked for no more than today. Most of the rise is over the plateaus, whose own
   bumps lift a hull by 10 m at most: level right up to the rim, there is more of them to sail over. A wall drawn into the
   hull's cell is 204 readings of 276,480, for 20. Most of those are four hulls that lay still in an inner corner, which the

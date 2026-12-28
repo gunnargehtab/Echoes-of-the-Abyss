@@ -109,9 +109,10 @@ function sail(orders) {
         if (lift <= 0.5) continue;
         const kind = by[name][terrain.floor[cell(x, y)] - ground > WALL_M ? 'wall' : 'bumps'];
         if (kind === by[name].wall) {
-          const id = `${orders}:${hull}:${Math.round(x)},${Math.round(y)}`;
-          const rest = rests[name].get(id) ?? { x, y, seconds: 0, most: 0 };
-          rests[name].set(id, rest);
+          const id = `${orders}:${hull}`;
+          const at = `${id}:${Math.round(x)},${Math.round(y)}`;
+          const rest = rests[name].get(at) ?? { id, x, y, seconds: 0, most: 0 };
+          rests[name].set(at, rest);
           rest.seconds++;
           rest.most = Math.max(rest.most, lift);
         }
@@ -148,6 +149,6 @@ for (const name of Object.keys(GROUNDS)) {
         `${seconds} s at ${x.toFixed(0)},${y.toFixed(0)} to ${most.toFixed(0)} m`
     );
   console.log(
-    `  still inside a drawn wall for 10 s or more: ${still.length} hulls; ${shown.join('; ')}`
+    `  still inside a drawn wall for 10 s or more: ${new Set(still.map(({ id }) => id)).size} hulls; ${shown.join('; ')}`
   );
 }
