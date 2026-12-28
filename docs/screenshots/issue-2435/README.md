@@ -53,9 +53,9 @@ reads the page's own work off a CPU profile of the running game, here twice for 
 
 | | Before | Built |
 | --- | ---: | ---: |
-| The frame the change arrives in | 361, 367 | 85, 79 |
-| The new paint and heights, written over the next 1.5 s | in that frame | 175, 210 |
-| The dressing laid again, once the rock is whole | in that frame | 11, 9 |
+| The frame the change arrives in | 328, 323 | 79, 77 |
+| The new paint and heights, written over the next 1.5 s | in that frame | 172, 200 |
+| The dressing laid again, once the rock is whole | in that frame | 9, 8 |
 
 The late writes are 47 steps of about 4 ms, at most one a frame at 60 frames a second (`archFall.test.ts`). The pools of light
 are laid again only where a light came or went. The run on the named machine has yet to read it
