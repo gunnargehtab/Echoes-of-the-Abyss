@@ -897,7 +897,7 @@ and no row below is open.
 | No audible tell when a creature turns on a hull | [#2235](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2235) |
 | The 20 s ghost smoothing away thirteen missions’ rhythms | [#2236](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2236) |
 | Two docs promising a loudness and a cone the mix cannot render | [#2238](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2238) |
-| Six smaller sounds the docs promise and nothing plays | [#2239](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2239) |
+| Reverberation, and a sound of its own for each region | [#2239](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2239) |
 | Torpedoes and Directorate hulls falling into step under contact timbre | [#2246](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2246) |
 | Known contacts louder than the exposure strike under contact timbre | [#2254](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2254) |
 | The water 3 dB quieter on a 96 kHz device than at 48 kHz | [#2261](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2261) |

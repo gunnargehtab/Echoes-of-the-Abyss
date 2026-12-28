@@ -135,13 +135,14 @@ claimed (§1), not assigned, and not labelled:
 
 - **An assignee means taken, whoever it is.** The loop runs under the owner's login, so
   the name cannot tell a person from an earlier firing; the claim comment can.
-- **Pass over an issue whose files an open pull request already changes.** List the files
-  of each open pull request from this repository's branches (`pull_request_read` with
-  `get_files`). If the issue names or plainly needs one, such as a navy's
-  `tools/hull-models/factions/` module, `tools/hull-models/seabed.mjs` or a block of
-  `docs/asset-prompts-3d.md`, leave it for a later firing and say so. Sibling issues run one
-  after another: three begun six minutes apart on shared hull files cost $1,214, most of it
-  re-merging and re-baking.
+- **Pass over an issue whose work an open pull request already changes.** Read the patch of
+  each open pull request from this repository's branches (`pull_request_read` with
+  `get_files`). A hull file in it is held whole: anything under `tools/hull-models/`, a GLB,
+  a generated file or a block of `docs/asset-prompts-3d.md`. Three issues begun six minutes
+  apart on shared hull files cost $1,214, most of it re-merging and re-baking. Any other
+  file is held by the part: the function, style rule or doc section the patch changes. An
+  issue that needs another part of that file is eligible, and so is one where you cannot
+  tell. Name the part that held each issue you pass over.
 - **A stale claim** — assigned, the loop's latest comment a claim rather than a release,
   over a day old, no branch — goes on the run log's "Needs a person" line. Still skip it;
   do not clear it.
