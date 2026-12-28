@@ -3,13 +3,15 @@
  * 3 s before the change to 8 s after it. Three readings, since no one of them shows every hold:
  *
  *   gaps    every gap between two of the page's frames over 20 ms: the page itself was held
- *   tasks   every task of the page over 50 ms, which says what held it
+ *   tasks   every task of the page over 50 ms, which says whether its own work held it: a gap with no task beside it was
+ *           held elsewhere, or by less than that
  *   kept    the frames in which the canvas kept its last picture while a shader linked (`PerspectiveView.precompile`):
  *           the page runs on, so no gap shows them, and the falling stones stand still
  *
  *   POSE=W  from over the whole map, where two hulls' beams lie on a prop; else from the opening
  *
- * One fall a match, so one view a run. issue-2429/early.py brings the fall forward in a private copy.
+ * One fall a match, so one view a run. issue-2429/early.py brings the fall forward in a private copy, but read `kept` in a
+ * match played to T+10:40: brought forward, it can also show shaders that a real match has long since built.
  */
 export default async ({ page }) => {
   await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked === 6, null, { timeout: 60_000 });

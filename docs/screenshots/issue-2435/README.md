@@ -86,10 +86,12 @@ two matches a version and a view:
 
 Two of the earlier build's were the stones'. The roof's and the vents' embers' are in both columns: their materials were made
 anew each time the ground was dressed, and so once more as the rock was whole. So was the one that stops a beam at a prop,
-which is drawn where a beam lies on one, as two of the tenders' do over the whole map. All three are kept now. What the build
-still has in the 12 s after is asked for ahead of a draw, when the mission's next new contact comes: the campaign map's, whose
-picture is ready only after such a match has begun. By the mission's own T+10:40 that is long done: of two matches played to
-it, one from each view, neither built a shader from the change on.
+which is drawn where a beam lies on one, as two of the tenders' do over the whole map. All three are kept now.
+
+What the build still has in the 12 s after is asked for ahead of a draw, when the mission's next new contact comes: the
+campaign map's, whose picture is ready only after a match entered straight has begun, and over the whole map two for the props
+a beam lies on. By the mission's own T+10:40 both are long done: of two matches played to it, one from each view, neither built
+a shader from the change on.
 
 The stones are 218, 4,186 triangles in three draws, for 4 s. No pass and no target is added, and the ground a fall ends on is
 the one a cut gives, to the bit, with its paint, its light and every prop.
@@ -127,9 +129,9 @@ second is held (`window.__archStudy({ fallS })`).
 | The shaders counted | `links.mjs` at High, under [#2448's stand-in](https://github.com/gunnargehtab/Echoes-of-the-Abyss/blob/b0cc1878db7cc3d3a6acc6a955df60d736cbfb08/docs/screenshots/issue-2259/links-init.js) for what a software renderer lacks, at 960 × 540 | `fcee4aa5f`, `5df218f8c` and `2e1b37c92`; to T+10:40, `1e4f2c3b0` |
 | The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
 
-All at 1,280 × 720 with `HUD=0`, High unless it says otherwise. No picture was taken again for the shaders, which change when
-one is built. One thing is drawn otherwise since, and on none of these: the lock's roof stays glass over a hull of yours as
-the ground changes, where it was solid until the next snapshot.
+All at 1,280 × 720 with `HUD=0`, High unless it says otherwise. No picture was taken again for the repair of the shaders,
+which changes only when one is built. One thing is drawn otherwise since, and on none of these: the lock's roof stays glass
+over a hull of yours as the ground changes, where it was solid until the next snapshot.
 
 Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2429](../issue-2429/README.md) ·
 [issue-2378](../issue-2378/README.md) · [graphics-standards.md](../../graphics-standards.md), gate 6
