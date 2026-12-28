@@ -644,10 +644,10 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
 | One contact arriving, Tier 2 and Tier 1 | | -21.7, -22.4 |
-| A creature turning, and eight of them roused with the force running silent | | -21.5, -14.0 |
 | The same two once known | -33 | -29.4, -30.3 |
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
+| A creature turning, and eight of them roused with the force running silent | | -21.5, -14.0 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |

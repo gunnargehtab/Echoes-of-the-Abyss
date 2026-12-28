@@ -372,8 +372,8 @@ export interface Contact {
    *
    * It says that the creature has turned and never on whom: whoever holds the
    * contact is told, whether or not it is theirs that was heard. Never set on a
-   * Hollow, whose coil is not to be heard, nor on a Sounder, which has a call of
-   * its own (docs/audio-direction.md §5).
+   * Hollow, whose coil is not to be heard, nor on a Sounder, which is left to
+   * the call docs/audio-direction.md §5 gives it (#2231).
    */
   roused?: true;
   /**

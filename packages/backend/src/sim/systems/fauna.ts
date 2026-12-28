@@ -90,8 +90,8 @@ export function isDriven(world: SimWorld, eid: number): boolean {
  * told either: it is making for a place.
  *
  * Two never are. A Hollow's tell is where it lies and not what it is doing (§4). A
- * Sounder calls, and calls to the player it has turned on
- * (docs/audio-direction.md §5): two voices for one turn would be two warnings.
+ * Sounder is left to the answering call docs/audio-direction.md §5 gives it, which is
+ * #2231's to build: two voices for one turn would be two warnings.
  */
 export function isRoused(world: SimWorld, eid: number): boolean {
   if (!hasComponent(world, Fauna, eid) || Fauna.targetEid[eid] === 0) return false;
@@ -627,8 +627,8 @@ function wreckBonus(world: SimWorld, x: number, y: number): number {
  * timer, no SIG change, because an ambush that announced itself would be a
  * different animal. The strike fires the instant something it hears at Commit
  * is inside the trigger range in three dimensions. It is the deliberate
- * exception to §8's "every commit is preceded by 4 s of Interested behaviour
- * with an audible tell"; the doc prices that with ground instead of time.
+ * exception to §8's rule that a creature at rest takes 4 s of a noise to turn, and
+ * is heard to; the doc prices that with ground instead of time.
  */
 function hollowStage(
   world: SimWorld,

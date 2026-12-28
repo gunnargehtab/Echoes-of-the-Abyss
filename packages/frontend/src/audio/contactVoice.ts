@@ -878,7 +878,8 @@ export class ContactVoice {
     // A creature turning does not wait out the train it was on: at rest its family's
     // next swell can be eight seconds off, and it may be biting in thirteen. Once for
     // the news and not each time the flag comes up, which at the edge of hearing is
-    // several times a second. The thump below does it for any news.
+    // several times a second. The thump below does it for any news. It is the one time a
+    // committed swell is taken back with its family unchanged (docs/invariants.md, 25).
     const roused = inputs.roused === true && inputs.tier >= ResolutionTier.Classification;
     if (timbre !== null && roused && inputs.breaksInS !== undefined) {
       this.oscGain.gain.cancelScheduledValues(now);
