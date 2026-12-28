@@ -6880,10 +6880,14 @@ export class PerspectiveView {
     this.tracks = tracks.map((t) => ({ ...t }));
     if (this.renderer === null || this.terrain === null) return;
     this.syncTracks();
-    if (this.sceneGrew) {
-      this.sceneGrew = false;
-      this.precompile();
-    }
+    this.linkGrown();
+  }
+
+  /** Link what a sync has grown the scene by before any frame draws it (`precompile`). */
+  private linkGrown(): void {
+    if (!this.sceneGrew) return;
+    this.sceneGrew = false;
+    this.precompile();
   }
 
   /**
@@ -7018,10 +7022,7 @@ export class PerspectiveView {
     }
     this.syncTracks();
     this.syncOrdnance(now);
-    if (this.sceneGrew) {
-      this.sceneGrew = false;
-      this.precompile();
-    }
+    this.linkGrown();
   }
 
   /**
@@ -7515,7 +7516,10 @@ export class PerspectiveView {
       this.syncOrdnance(now);
       // Nor does a track, but where its place is drawn does while rock comes up
       // over it, and its mark goes there with every frame (`drawnInWater`).
-      if (this.rising !== null) this.syncTracks();
+      if (this.rising !== null) {
+        this.syncTracks();
+        this.linkGrown();
+      }
     } else {
       // A launch burst outlives a torpedo that hits inside its 1.5 s, and a
       // wake outlives the run that shed it.

@@ -1269,7 +1269,13 @@ cone, its shadow and its share of the frame's six are as they were.
   set-back bow lamp shone through its own bow
   ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
 - **A beam still starts over the ground.** A start nearer the ground than
-  `SEARCHLIGHT.LAMP_CLEAR_M` is lifted to it, as before.
+  `SEARCHLIGHT.LAMP_CLEAR_M` goes to the nearest place that is not, up or back along its hull
+  *(in development, [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453))*. Off
+  a level floor that is a lift, as before. Of the hulls that stand by a cliff
+  ([A hull beside a wall](#camera--projection)) nearly half have their bow in it, and a lift alone
+  threw the beam from up the face: 91 m over the lamp in the middle case on the Ventfront Divide
+  and 290 m at most. It starts 28 m off the lamp now, and 39 m at most
+  ([issue-2453](screenshots/issue-2453/README.md#its-beam)).
 - **Five numbers are retired, and none is added.** The accepted beam's
   `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
   `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the

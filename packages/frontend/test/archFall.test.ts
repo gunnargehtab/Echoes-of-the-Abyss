@@ -786,6 +786,7 @@ describe('when the view plays it', () => {
   it('brings a hull it closes over out from under it before it comes up, at its own depth', async () => {
     interface Placing extends Drawn {
       drawScale: number;
+      sceneGrew: boolean;
       trackHandles: Map<number, { drawnX: number; drawnZ: number }>;
       drawnInWater(
         xM: number,
@@ -862,6 +863,15 @@ describe('when the view plays it', () => {
         }
       }
       assert.ok(caught > 1500, `${caught} places`);
+      // What an enemy's model brings that lands in the fall is linked before a frame draws it.
+      it.gl.extensionNames.add('KHR_parallel_shader_compile');
+      const asks = it.gl.compileAsks.length;
+      it.hold(2);
+      it.frames(1);
+      assert.equal(it.gl.compileAsks.length, asks, 'the premise: a frame links nothing itself');
+      inside.sceneGrew = true;
+      it.frames(1);
+      assert.ok(it.gl.compileAsks.length > asks);
       // And nothing moves as the fall ends: that is where any wall has it drawn.
       sixSecondsOn(() => {
         it.hold(null);
