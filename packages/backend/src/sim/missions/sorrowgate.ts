@@ -962,8 +962,7 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     // non-directional: the only sound in the game that means you have made a
     // mistake that is now coming, and the player has already been taught what
     // it means. Five and a half minutes of warning against §10's sixty-second
-    // requirement, and the wounded dome is complaining underneath it the whole
-    // way in.
+    // requirement, and the wounded dome joins it for the last of them (19:00).
     {
       atTick: T(14, 30),
       kind: 'creature',
@@ -972,6 +971,31 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
       untilTick: T(20),
       loud: true,
       note: 'The colossus has turned',
+    },
+
+    // 19:00 — the gate (§8). The transit left the dome standing and wounded, and
+    // it complains "continuously, and gets louder as the mass approaches": three
+    // levels, twenty seconds apart, over the last minute.
+    {
+      atTick: T(19),
+      kind: 'complaint',
+      level: 1,
+      text: 'The dome is groaning. It falls at T+20:00, and only tenders at the Concourse count.',
+      note: 'The wounded dome, a full minute before it goes',
+    },
+    {
+      atTick: T(19, 20),
+      kind: 'complaint',
+      level: 2,
+      text: 'The dome groans louder. It falls at T+20:00, and only tenders at the Concourse count.',
+      note: '',
+    },
+    {
+      atTick: T(19, 40),
+      kind: 'complaint',
+      level: 3,
+      text: 'The dome is giving way. It falls at T+20:00, and only tenders at the Concourse count.',
+      note: 'The mass is on it',
     },
 
     // 20:00 — the court adjourns. The dome comes down on whatever is still

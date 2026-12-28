@@ -45,6 +45,7 @@ import {
   type BoundSig,
   type CommanderAbilityView,
   type EchoSnapshot,
+  type GroundComplaint,
   type MissionAbility,
   type MissionLine,
   type MissionView,
@@ -459,6 +460,8 @@ export class MissionRuntime {
    */
   private readonly conditionStartedAt = new Map<number, number>();
   private debtS = 0;
+  /** The last `complaint` beat's, until the next one — see types.ts. */
+  private complaint: GroundComplaint | null = null;
   /**
    * The figure the ledger last charged against, latched by
    * `applySilenceLedger` so the panel reads the very number the court read.
@@ -1164,6 +1167,9 @@ export class MissionRuntime {
         // Every row, at the walk's own figure and for its own length. A
         // convening is not a partial act (habitats.md §2).
         this.ring(world, () => true, this.definition.walk?.bell.ticks ?? 0);
+        return;
+      case 'complaint':
+        this.complaint = { level: beat.level, text: beat.text };
         return;
       case 'say': {
         const voice = beat.voice ?? voiceOf(this.definition.playerFaction);
@@ -2512,6 +2518,11 @@ export class MissionRuntime {
       held: this.held,
       ears: this.ears,
       struck: this.struckIds,
+      // Lifted by the close, whichever way it came. The room sends the view of the
+      // deciding tick after the result, and re-sends it to a client that comes back
+      // to an ended room, and neither may start the ground up again under a result
+      // that has already said what became of it.
+      ...(this.complaint === null || this.resolution !== null ? {} : { complaint: this.complaint }),
       debtS: this.debtS,
     };
     if (this.definition.walk !== undefined) {

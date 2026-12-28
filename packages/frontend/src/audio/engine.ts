@@ -43,7 +43,13 @@
  *    applies to those banks and not to the prototype.
  */
 
-import { SIM, type EchoMarkKind, type MissionSpeaker, type MissionVoice } from '@echoes/shared';
+import {
+  SIM,
+  type ComplaintLevel,
+  type EchoMarkKind,
+  type MissionSpeaker,
+  type MissionVoice,
+} from '@echoes/shared';
 import {
   ContactMixer,
   type Coming,
@@ -57,6 +63,7 @@ import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
 import { TunedBed, tunedMixFor, type TunedInputs, type TunedMix } from './tunedBed.ts';
 import { WaterBed, waterMixFor } from './waterBed.ts';
+import { ComplaintBed } from './complaintBed.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SelfMixer, type SelfAudioFrame } from './selfMixer.ts';
 import { playHail, readingSeconds } from './speechVoice.ts';
@@ -411,6 +418,9 @@ export class AudioEngine {
   private pendingMarks: Map<EchoMarkKind, number> | null = null;
   /** The water itself, by biome (§9). Built and driven beside the tuned bed. */
   private waterBed: WaterBed | null = null;
+  /** The ground a mission is about to lose, groaning (§9). */
+  private complaintBed: ComplaintBed | null = null;
+  private pendingComplaint: ComplaintLevel | null | undefined = undefined;
   private tunedBed: TunedBed | null = null;
   private pendingTuned: TunedInputs | null = null;
   /** The last mix the tuned bed was driven to — the harness's "does it ring". */
@@ -640,6 +650,11 @@ export class AudioEngine {
     // And the water both of them stand in, which is what the bus is *for*: §4
     // opens it when the player goes quiet, and there has to be something there.
     this.waterBed = new WaterBed(context, world);
+    // Into the world's trim and past the world's gain. It is the ground's voice and
+    // the player's World slider is over it, but §4's own noise and §13's duck are
+    // both written on the bus, and together they are 18 dB off the one warning that
+    // a mission is about to end.
+    this.complaintBed = new ComplaintBed(context, this.trimNodes.world);
 
     // The score is built here with every gain at zero and nothing started, and
     // begins on the first own-force frame — which the port's engine never
@@ -769,6 +784,12 @@ export class AudioEngine {
       this.driveTuned(tunedBed, tuned, this.context.currentTime);
     }
 
+    const complaint = this.pendingComplaint;
+    this.pendingComplaint = undefined;
+    if (complaint !== undefined && this.context !== null) {
+      this.complaintBed?.update(complaint, this.context.currentTime);
+    }
+
     const selfMixer = this.selfMixer;
     const selfFrame = this.pendingSelf;
     this.pendingSelf = null;
@@ -818,6 +839,7 @@ export class AudioEngine {
     this.pendingFrame = null;
     this.pendingMarks = null;
     this.pendingTuned = null;
+    this.pendingComplaint = undefined;
     this.pendingSelf = null;
     this.pendingSpeech = [];
   }
@@ -907,6 +929,9 @@ export class AudioEngine {
    * the result card, or through a dropped signal, is the mix sounding surer than
    * the server is (§1). They wind down, and the water is what is left.
    *
+   * And so does failing ground, which the result has already said the end of
+   * (#2232). Told again on the next snapshot, it comes back with a signal.
+   *
    * The tuned bed is not let go, only narrowed (#1332). The crystal and the
    * player's own corridor are true with nothing ticking, so they keep
    * sounding; a corridor read off tracked Spires is dropped, because its
@@ -917,9 +942,11 @@ export class AudioEngine {
     this.pendingMarks = null;
     const tuned = this.pendingTuned ?? this.lastTunedInputs;
     this.pendingTuned = null;
+    this.pendingComplaint = undefined;
     const context = this.context;
     if (context === null) return;
     this.mixer?.letGo(context.currentTime);
+    this.complaintBed?.update(null, context.currentTime);
     this.pendingSelf = null;
     this.selfMixer?.letGo();
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
@@ -950,6 +977,20 @@ export class AudioEngine {
   /** Hand the mix the residue the player can currently read (§6). */
   applyMarks(intensityByKind: Map<EchoMarkKind, number>): void {
     this.pendingMarks = intensityByKind;
+  }
+
+  /**
+   * Hand the mix how far gone the mission's ground is, or null where none is
+   * failing (§9). Said on every tick, like the rest of the picture, so that a
+   * mix that let go of it for a lost signal or a hidden tab is told again.
+   */
+  applyComplaint(level: ComplaintLevel | null): void {
+    this.pendingComplaint = level;
+  }
+
+  /** What the ground is heard at, or null while it holds. */
+  get complaintLevel(): ComplaintLevel | null {
+    return this.complaintBed?.level ?? null;
   }
 
   /** Hand the mix what is true of the player's own force on this tick. */
@@ -1272,6 +1313,9 @@ export class AudioEngine {
     this.tunedBed = null;
     this.waterBed?.stop(this.context?.currentTime ?? 0);
     this.waterBed = null;
+    this.complaintBed?.stop(this.context?.currentTime ?? 0);
+    this.complaintBed = null;
+    this.pendingComplaint = undefined;
     this.pendingTuned = null;
     this.lastTuned = null;
     this.lastTunedInputs = null;

@@ -347,6 +347,15 @@ export function MissionPanel({
           );
         })}
 
+        {view.complaint !== undefined && (
+          // The ground groaning, for a player who cannot hear it (§10.5, §11,
+          // #2232). Under the rows and over the withheld list, because it is
+          // about what the rows still ask for. Authored and verbatim, like them.
+          <p className={`objectives-complaint level-${view.complaint.level}`}>
+            {view.complaint.text}
+          </p>
+        )}
+
         {view.locks.length > 0 && (
           <div className="objectives-locks">
             {/* The fold's summary is the count, and it stays on screen folded:

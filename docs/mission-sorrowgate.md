@@ -369,7 +369,7 @@ beat table; the court adjourns at 20:00.
 | --- | --- |
 | 00:00 | The basin. A slow, non-directional presence at the very edge of hearing, from the moment the flight is admitted. The mission never names it and no character mentions it |
 | 14:30 | **The second calling voice.** SIG 100, non-directional, from the far end of the basin — the colossus has turned. [audio-direction.md](audio-direction.md) §5 already owns this sound: *the only sound in the game that means you have made a mistake that is now coming* |
-| 19:00 | **The gate.** The transit took the arch and the array and left the dome standing ([bestiary.md](bestiary.md)). A wounded dome under 1,500 m of water complains, continuously, and gets louder as the mass approaches it |
+| 19:00 | **The gate.** The transit took the arch and the array and left the dome standing ([bestiary.md](bestiary.md)). A wounded dome under 1,500 m of water complains, continuously, and gets louder as the mass approaches it: at 19:00, 19:20 and 19:40 ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down") |
 
 Five and a half minutes of warning against a run north that takes three (§9), delivered twice, by
 two different sounds, one of which the player has already learned the meaning of — and the second
@@ -406,6 +406,7 @@ mission.
 | 13:40 | Tender Two is loaded |
 | **14:30** | **The second calling voice.** The colossus has turned |
 | 16:00–19:00 | The run north and the climb. Crossing 1,200 m, the disaster behind falls away to almost nothing — ascent is slow and silent ([systems-depth.md](systems-depth.md) §2), the layer is a wall, and the player leaves without being told how it finished |
+| 19:00 | **The dome complains**, and gets louder at 19:20 and at 19:40 (§8) |
 | **20:00** | **The court adjourns.** The dome comes down on whatever is still inside it, and the record closes on whatever count the player earned |
 
 The array is lost to an authored beat rather than to the colossus's pathing, because a mission's
@@ -803,6 +804,15 @@ does the readings (#1883):
 | `tender-one` | Order Tender One and an escort within 400 m to the Concourse together, through the service lock. |
 | `tender-two` | The same for Tender Two: order it and an escort within 400 m to the Concourse together, through the service lock. |
 
+The dome's complaint (§8) has a line of its own under the rows, for a player who cannot hear it
+([ui-ux.md](ui-ux.md) §10.5):
+
+| From | Line |
+| --- | --- |
+| 19:00 | The dome is groaning. It falls at T+20:00, and only tenders at the Concourse count. |
+| 19:20 | The dome groans louder. It falls at T+20:00, and only tenders at the Concourse count. |
+| 19:40 | The dome is giving way. It falls at T+20:00, and only tenders at the Concourse count. |
+
 ---
 
 ## 13. Scaffold Status
@@ -826,6 +836,7 @@ not.
 | The court's four lines in the opening window | **Built** (#726) — four `say` beats at 00:20, 01:00, 01:50 and 02:40, authored in §12 and transcribed by the literal, in the court's register and signed by Halloran, who until now spoke only in the briefing. They name no control, for the two reasons §9 gives, and they are `say` beats and nothing else, so no objective and no conditional beat keys on one. `missionRuntime.test.ts` plays the mission and asserts all four arrive at their minute, that the four in the water still arrive at theirs, and that a run which ignores every one of them still resolves on §8's terms |
 | The four voices in the water | **Built** (#381) — the `say` beat carries speaker and line to the mission log beside the orders panel at the times §12 gives, and the mix now hails each on the speech bus [audio-direction.md](audio-direction.md) §13 owns: 600 ms of signature in the speaker's register's material, then a murmur bed for the reading. The four are four registers by construction — Kalliso in the Order's note at 06:20, Drenn in the concern's beat at 09:00, Sende in the cohorts' ticks at 09:20, Teel in the plateaus' breath at 10:40 — and `missionRuntime.test.ts` plays the mission and asserts they arrive as four different voices. Under the silence order the hail whispers (−6 dB, the top octave gone, the bed half as long) and never mutes; the log stays the caption, so a player with their eyes on the water now hears that somebody spoke and which of the four it was. Under the cast (#403) Kalliso and Teel are signed — the Order's own note at a soldier's pace, and the warden's breath — and Drenn and Sende, who have no entry in [characters.md](characters.md), speak as the grid and as those below: still four registers, and now four speakers |
 | Ghost markers as a taught system | **Not taught here, and [campaign.md](campaign.md) §3 now says so.** §10's fourth beat was written for a fading twenty-second trail; measured, the colossus holds Tier 4 from 09:00 to the adjournment in every drive — passive, escorted, and escorted-with-the-climb — because SIG 100 through PF 1.6 stays four times over threshold even across the thermocline. §10 row 4 has been rewritten to what the phase does teach. Whether the lesson moves to another mission or the colossus is made quieter is a campaign-level decision, not this document's |
+| The wounded dome's complaint, 19:00 to the close | **Built** (#2232) — three `complaint` beats twenty seconds apart, voiced by the mix and printed in the orders panel. `missionRuntime.test.ts` plays the mission and asserts each at its time and none after the close |
 | Mid-match Coral Ruins state change | Built, and spent by three other missions; not relied on here ([environments.md](environments.md)) |
 | Campaign progression, and recording that the prologue was played | Built (#371) — the prologue is still replayable, and the shell now knows whether it has been played ([campaign.md](campaign.md) §11) |
 

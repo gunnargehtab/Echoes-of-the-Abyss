@@ -59,6 +59,7 @@ import {
   PROLOGUE_SORROWGATE,
   callsignOf,
 } from '../src/sim/missions/index.ts';
+import { LEDGER_ASSET_RECOVERY } from '../src/sim/missions/assetRecovery.ts';
 import { LEDGER_EXPOSURE } from '../src/sim/missions/exposure.ts';
 import { ATTENDING_TRENCH_AWAKENING } from '../src/sim/missions/trenchAwakening.ts';
 import { Match } from '../src/sim/match.ts';
@@ -570,6 +571,8 @@ describe('the beat schedule', () => {
         // `bell` names nothing either: a bell belongs to a row, and the walk
         // states where the rows are (types.ts, `bell`).
         if (beat.kind === 'resolve' || beat.kind === 'say' || beat.kind === 'bell') continue;
+        // And the ground is nobody: it complains from nowhere (types.ts, `complaint`).
+        if (beat.kind === 'complaint') continue;
         assert.ok(
           placed.has(beat.tag) || spawnedByBeat.has(beat.tag),
           `${mission.id}: a ${beat.kind} beat names "${beat.tag}", which nothing places`
@@ -675,6 +678,36 @@ describe('docs/campaign.md §10, over every mission there will ever be', () => {
         `${mission.id}: ${leadS.toFixed(0)}s between the last loud beat and the close, ` +
           `against §10's ${MISSION.FAILURE_TELEGRAPH_S}s`
       );
+    }
+  });
+
+  it('has ground that complains do it for sixty seconds, and only ever get worse (#2232)', () => {
+    // A warning that starts inside the last minute, or eases off before the close,
+    // is not the one §10 asks for. That it is sent at these ticks is each
+    // mission's own run to show (`missionRuntime`, `missionAssetRecovery`).
+    const complaining = MISSIONS.filter((m) => m.beats.some((b) => b.kind === 'complaint'));
+    assert.deepEqual(
+      complaining.map((mission) => mission.id).sort(),
+      [LEDGER_ASSET_RECOVERY.id, PROLOGUE_SORROWGATE.id].sort()
+    );
+    for (const mission of complaining) {
+      const beats = mission.beats.flatMap((beat) => (beat.kind === 'complaint' ? [beat] : []));
+      const resolve = mission.beats.find((beat) => beat.kind === 'resolve')!;
+      const leadS = (resolve.atTick - beats[0]!.atTick) / SIM.TICK_HZ;
+      assert.ok(leadS >= MISSION.FAILURE_TELEGRAPH_S, `${mission.id}: ${leadS}s of it`);
+      assert.deepEqual(
+        beats.map((beat) => beat.level),
+        [1, 2, 3],
+        `${mission.id}: the ground does not climb one level at a time`
+      );
+      // The muted player's half, from the document like every plain line (§12).
+      const doc = readFileSync(new URL(`../../../${mission.doc}`, import.meta.url), 'utf8');
+      const closes = `T+${resolve.atTick / SIM.TICK_HZ / 60}:00`;
+      for (const { text } of beats) {
+        assert.ok(doc.includes(text), `${mission.id}: "${text}" is not in ${mission.doc}`);
+        assert.ok(text.includes(closes), `${mission.id}: "${text}" does not say ${closes}`);
+        assert.ok(text.length <= 160, `${mission.id}: a ${text.length}-character line`);
+      }
     }
   });
 
@@ -2536,7 +2569,7 @@ describe('a beat fired by a condition, as docs/mission-aptitude.md §13 asks for
           );
           continue;
         }
-        if (beat.kind === 'bell') continue;
+        if (beat.kind === 'bell' || beat.kind === 'complaint') continue;
         assert.ok(
           placed.has(beat.tag),
           `${mission.id}: a conditional ${beat.kind} beat names "${beat.tag}", ` +

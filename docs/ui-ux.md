@@ -1468,6 +1468,12 @@ something new, and a log role would re-announce the whole panel every time a cou
   And it **names no key** — the same panel is read on a device with no keyboard, where naming
   one is the same lie as hiding a working one (#722); a gloss points at what is on screen, and
   §7's affordances carry their own bindings.
+- **Ground that is failing has a line of its own, under the rows** (#2232). Two missions end
+  when a dome or a mine face comes down, and the player hears it groan first
+  ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down"). The line is that
+  warning for a player who does not: what is failing, when it goes and what will count, in the
+  mission's own authored words (§12 of its document), changing in place as the sound does. Its
+  ink climbs with the sound, dim, amber, then red, and the words say it without the ink.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
@@ -1650,10 +1656,11 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
+| **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes on the same tick and says when it goes |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Six rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, and a vent waking and going off under a hull — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Seven rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, and ground about to come down — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 

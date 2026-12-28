@@ -840,6 +840,47 @@ describe('the shell: what it wires to what', () => {
     }
   });
 
+  it('groans while the mission’s ground is failing, says so, and stops at the close (#2232)', async () => {
+    // The view is sent when it changes and the mix is told on every tick, so the
+    // shell holds one for the other. In the wire's order: a tick's snapshot goes
+    // before its view, and a result before both.
+    type Probe = { window: { __audioProbe: () => { complaint: number | null } } };
+    const g = globalThis as unknown as Probe;
+    const heard = () => g.window.__audioProbe().complaint;
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      await firstGesture(world);
+      world.room.changeState({ phase: MatchPhase.Playing });
+      const text = 'The dome is groaning.';
+      const failing = { ...cannedMissionView(), complaint: { level: 1 as const, text } };
+      world.room.emit(SERVER_MSG.mission, failing);
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(100), 0));
+      await world.settle();
+      assert.equal(heard(), 1);
+      assert.ok(shows(world.tree, text), 'a muted player is told nothing');
+
+      world.room.emit(SERVER_MSG.missionOver, {
+        missionId: 'prologue-sorrowgate',
+        outcome: MissionOutcome.Lost,
+        epilogue: '',
+        objectives: [],
+      });
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(112), 1));
+      world.room.emit(SERVER_MSG.mission, cannedMissionView());
+      world.room.changeState({ phase: MatchPhase.Ended });
+      await world.settle();
+      assert.equal(heard(), null, 'it groaned on under the result');
+
+      world.room.changeState({ phase: MatchPhase.Playing });
+      world.room.emit(SERVER_MSG.echo, encodeEcho(null, cannedSnapshot(12), 2));
+      await world.settle();
+      assert.equal(heard(), null, 'and into the rematch');
+    } finally {
+      await world.unmount();
+    }
+  });
+
   it('carries the silence order’s reading from the Echo tick to the panel', async () => {
     // #623 criterion 8. The reading rides the Echo snapshot and the rest of the
     // panel rides the mission view, so the two reach this shell on different

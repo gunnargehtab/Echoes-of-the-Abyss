@@ -59,6 +59,8 @@ interface Run {
   resolvedAtTick: number;
   /** Ticks on which a vent turned Active, from a minute before the stampede to one after. */
   eruptionTicks: number[];
+  /** Each thing the failing ground said, and the second it was first sent. */
+  complaints: [atS: number, said: MissionView['complaint']][];
   outcome: MissionOutcome | null;
   epilogue: string | null;
 }
@@ -88,6 +90,7 @@ function run(): Run {
   let stageOpenAfter = stageOpenBefore;
   let resolvedAtTick = 0;
   const eruptionTicks: number[] = [];
+  const complaints: Run['complaints'] = [];
   const phases = match.world.hazards.map((h) => h.phase);
 
   for (let tick = 0; tick <= T(18, 30); tick++) {
@@ -104,6 +107,9 @@ function run(): Run {
     if (view !== null) {
       if (firstView === null) firstView = view;
       lastView = view;
+      if (view.complaint?.level !== complaints.at(-1)?.[1]?.level) {
+        complaints.push([Math.round(view.tick / SIM.TICK_HZ), view.complaint]);
+      }
     }
     if (tick === T(12)) {
       stageOpenAfter = match.world.terrain.admits(STAGE.x, STAGE.y, STAGE.depthM);
@@ -123,6 +129,7 @@ function run(): Run {
     lastViewIds: lastView?.objectives.map((o) => o.id) ?? [],
     resolvedAtTick,
     eruptionTicks,
+    complaints,
     outcome: match.missionOver?.outcome ?? null,
     epilogue: match.missionOver?.epilogue ?? null,
   };
@@ -155,6 +162,28 @@ describe('the writ, run out — docs/mission-asset-recovery.md §8, §9', () => 
   it('closes a stage of Face Six at eleven-thirty, on the clock', () => {
     assert.ok(run().stageOpenBefore, 'the stage was rock before the fall shifted');
     assert.ok(!run().stageOpenAfter, 'the fall shifted and the water stayed');
+  });
+
+  it('is heard falling from the first tick to the last, and climbs twice (#2232)', () => {
+    // §8's table: 00:00, 11:30 and 17:00, "a full minute before the end". And
+    // nothing once it has closed, which is the last view the room sends.
+    const { complaints } = run();
+    assert.deepEqual(
+      complaints.map(([atS, said]) => [atS, said?.level]),
+      [
+        [0, 1],
+        [11.5 * 60, 2],
+        [17 * 60, 3],
+        [18 * 60, undefined],
+      ]
+    );
+    const authored = LEDGER_ASSET_RECOVERY.beats.flatMap((beat) =>
+      beat.kind === 'complaint' ? [beat.text] : []
+    );
+    assert.deepEqual(
+      complaints.flatMap(([, said]) => (said === undefined ? [] : [said.text])),
+      authored
+    );
   });
 
   it('meets the stampede with an eruption, as §7 hangs it on one', () => {

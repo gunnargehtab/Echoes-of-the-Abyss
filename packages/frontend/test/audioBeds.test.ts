@@ -17,6 +17,7 @@ import {
   StubStereoPannerNode,
   type StubGainNode,
 } from './support/headlessAudio.ts';
+import { COMPLAINT, ComplaintBed } from '../src/audio/complaintBed.ts';
 import { Glass, GLASS_HARMONICS, GLASS_TAIL } from '../src/audio/glass.ts';
 import { Layer, atAudioTime } from '../src/audio/layer.ts';
 import {
@@ -246,6 +247,78 @@ describe('the water itself (§9)', () => {
     assert.ok(NOISE_S >= 8);
     assert.equal(ensureNoiseBuffer(ctx)!.duration, NOISE_S);
     assert.equal(ensureNoiseBuffer(ctx), ensureNoiseBuffer(ctx), 'filled once a context');
+  });
+});
+
+describe('ground that is coming down (§9, #2232)', () => {
+  const LEVELS = [1, 2, 3] as const;
+
+  it('is heard at one level at a time, and at none while the ground holds', () => {
+    const { context, ctx, bus, out } = rig();
+    const bed = new ComplaintBed(ctx, out);
+    assert.equal(bus.inputs.length, 0, 'it is rendered in a mission with nothing failing');
+    for (const level of LEVELS) {
+      bed.update(level, context.currentTime);
+      context.advance(20);
+      assert.equal(bus.inputs.length, 1, `level ${level} over another`);
+      const { gain } = bus.inputs[0] as StubGainNode;
+      assert.ok(Math.abs(gain.value - COMPLAINT[level].level) < 1e-3);
+    }
+    bed.update(null, context.currentTime);
+    context.advance(20);
+    assert.equal(bus.inputs.length, 0);
+  });
+
+  it('climbs a register a level, by crossing and never by sliding', () => {
+    // A rise means *rise* and a fall means *dive* (§4), and neither is true here.
+    const lowest = LEVELS.map((level) => COMPLAINT[level].rock[0]![0]);
+    assert.ok(lowest[1]! > 1.4 * lowest[0]! && lowest[2]! > 1.4 * lowest[1]!);
+    const { context, ctx, out } = rig();
+    const bed = new ComplaintBed(ctx, out);
+    const pitched = context.nodes.flatMap((node) =>
+      node instanceof StubOscillatorNode || node instanceof StubBiquadFilterNode
+        ? [node.frequency]
+        : []
+    );
+    for (const level of LEVELS) {
+      bed.update(level, context.currentTime);
+      context.advance(5);
+    }
+    assert.ok(pitched.length > 0);
+    assert.ok(
+      pitched.every((frequency) => frequency.writes.length === 0),
+      'a pitch was moved from one place to another'
+    );
+  });
+
+  it('stays out of the contacts’ band, and in both ears alike', () => {
+    const { context, ctx, bus, out } = rig();
+    const bed = new ComplaintBed(ctx, out);
+    for (const level of LEVELS) {
+      assert.ok(COMPLAINT[level].rock.every(([hz]) => hz > 160));
+      bed.update(level, context.currentTime);
+      const floor = bus.inputs.at(-1)!.inputs[0] as StubBiquadFilterNode;
+      assert.equal(floor.type, 'highpass');
+      assert.ok(floor.frequency.value > 160, `${floor.frequency.value} Hz is a contact’s`);
+    }
+    const pans = context.nodes.flatMap((node) =>
+      node instanceof StubStereoPannerNode ? [node.pan.value] : []
+    );
+    assert.equal(
+      pans.reduce((sum, pan) => sum + pan, 0),
+      0,
+      'it leans to a side, which is a bearing'
+    );
+  });
+
+  it('is told on every tick and does nothing on most of them', () => {
+    const { context, ctx, out } = rig();
+    const bed = new ComplaintBed(ctx, out);
+    bed.update(2, 0);
+    context.resetLedger();
+    for (let i = 1; i <= 20; i++) bed.update(2, i * TICK_S);
+    assert.equal(context.ledger.scheduled, 0);
+    assert.equal(context.createdCount, 0);
   });
 });
 

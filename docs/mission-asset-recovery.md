@@ -275,7 +275,7 @@ The precursor is diegetic, continuous, and older than the mission:
 
 | When | What the player hears |
 | --- | --- |
-| 00:00 | The fall's complaint — a wounded gallery under 1,150 m of water complains continuously, from the first tick, under everything else the mission plays |
+| 00:00 | The fall's complaint — a wounded gallery under 1,150 m of water complains continuously, from the first tick, under everything else the mission plays ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down") |
 | 11:30 | **The fall shifts.** A ground beat closes part of Face Six; the complaint climbs a register and stays there. Osk names it for what it is (§12) |
 | 17:00 | **The complaint's terminal note** — the sound of shoring finishing. A full minute before the end, for a player who ignored eleven |
 
@@ -460,6 +460,15 @@ Every row also carries a plain gloss under [ui-ux.md](ui-ux.md) §10.5 (#1883): 
 | `asset-200` | The chamber rides on one of your three Harvesters, so load all three on the Working Edge and bring every one to the Rail Head. |
 | `column` | Bring your Cruiser and both Corvettes to the Rail Head before the mission closes at T+18:00. |
 
+The fall's complaint (§8) has a line of its own under the rows, for a player who cannot hear it
+([ui-ux.md](ui-ux.md) §10.5):
+
+| From | Line |
+| --- | --- |
+| 00:00 | Face Six is groaning. It closes at T+18:00, and only what has reached the Rail Head counts. |
+| 11:30 | Part of Face Six has closed, and it groans higher. The rest closes at T+18:00. |
+| 17:00 | Face Six is giving way. It closes at T+18:00, and only what has reached the Rail Head counts. |
+
 ---
 
 ## 13. Scaffold Status
@@ -477,6 +486,7 @@ written from the document side.
 | The map, its six regions, trench paint at Mid-Water depth | **Built** — `ninefold-face-six`, one row of the literal per row of §11's table, in the mission registry beside Sorrowgate's. The mission definition itself is `ledger-asset-recovery`, transcribing this document whole |
 | **The Klaxon band** — +12% damage while SIG > 60 | **Built** (#174). `FACTION_COMBAT.KLAXON` carries it in shared constants, SPEC-tagged against [factions.md](factions.md), and the combat pass reads the hull's *live* signature through `damageMultiplierFor` — the band switches on by being loud, not by owning a stat, which is the posture §4 teaches. [systems-combat.md](systems-combat.md) §11 lists it under the faction kits |
 | **The taps — an authored static emitter** | **Built** (#246). A placed, periodic sound source, resolved per observer through the ordinary Echo pass, whose classification names nothing — audible, locatable, not a unit — and silenced by the lift that rigs it, which is §6's own coupling |
+| **The fall's complaint — continuous, climbing at 11:30, terminal at 17:00** | **Built** (#2232). Three `complaint` beats, voiced by the mix and printed in the orders panel. No emitter: the ground is not a contact, and nothing in the water turns on it. `missionAssetRecovery.test.ts` runs the writ out and asserts all three |
 | **The lift — a hold-and-cut at an authored SIG** | **Built** (#239). A table row, not a language: the barge holds inside the authored region at the stated loudness for the stated time, then carries, and the `extract` predicate's `loaded` flag counts only rigged loads — three empty barges through the Rail Head read zero |
 | The flagship's systems-live state as a player-facing toggle | Resolved as a consequence, which the open question permitted: [units.md](units.md)'s 55/65 split is live in the roster, and keeping way on is the deliberate act that holds the Cruiser at 65, inside the band. A dedicated toggle remains unbuilt and unneeded — standing still is the quiet choice, and it costs the band, which is §4's trade stated in helm orders |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line: the `say` beat still carries the §12 lines to the mission log, and the speech bus now carries the concern's beat under each of them |
