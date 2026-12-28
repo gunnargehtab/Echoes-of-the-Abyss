@@ -15,7 +15,8 @@
  * 2. **The scatter pass**, where the ground stands a source of its own or an
  *    own hull throws a searchlight: the light those scatter in the water,
  *    summed against the world's depth into a half-resolution target
- *    (lightVolumes.ts, searchlightVolumes.ts).
+ *    (lightVolumes.ts, searchlightVolumes.ts), and what the dust of a
+ *    landmark's fall sends on while it is aloft (fallDust.ts).
  * 3. **The occlusion pass and the bloom passes** (highChain.ts): how much of
  *    the water above each point the ground round it hides, and the light
  *    over a soft threshold spread down four levels and back.
@@ -69,6 +70,7 @@ import {
 } from 'three';
 import { Biome, HIGH_GRAPHICS } from '@echoes/shared';
 import { BLOOM_THRESHOLD_GLSL, LightChain } from './highChain.ts';
+import type { FallDust } from './fallDust.ts';
 import { LightVolumes } from './lightVolumes.ts';
 import { SearchlightVolumes } from './searchlightVolumes.ts';
 import { WATER_HUE } from './palette.ts';
@@ -241,6 +243,8 @@ export interface HighFrameView {
    * (water.ts `waterColumnDensity`); 0 where the column takes nothing.
    */
   columnDensity: number;
+  /** The dust of a landmark's fall (fallDust.ts): drawn while any is aloft. */
+  dust?: FallDust | null;
 }
 
 /** One texel of one colour, for a sampler nothing has been handed for yet. */
@@ -493,7 +497,8 @@ export class HighFrame {
       // 2. What the world's own sources scatter in the water, against the
       // depth the world pass just resolved.
       const beams = this.beams.count > 0;
-      const scattered = this.volumes.count > 0 || beams;
+      const dust = (view.dust?.puffs ?? 0) > 0 ? view.dust! : null;
+      const scattered = this.volumes.count > 0 || beams || dust !== null;
       if (scattered) {
         this.marker?.('high-scatter');
         this.uniforms.tScatter.value = this.volumes.render(
@@ -512,6 +517,10 @@ export class HighFrame {
             this.volumes.surface!,
             view.reachM
           );
+          renderer.autoClear = true;
+        }
+        if (dust !== null) {
+          dust.render(renderer, camera, target.depthTexture!, this.volumes.surface!, view.reachM);
           renderer.autoClear = true;
         }
       } else {
