@@ -1,0 +1,95 @@
+# The fall of the arch's stones, #2435 and #2440
+
+At 10:40 Sorrowgate's arch was swapped for its ruin in one frame, behind a wall of rock that covered both. The owner, 27
+December 2026: "is it not supposed to collapse? The collapse would need a couple of seconds for the structure to fall apart."
+On 28 December they picked, from three films on Look Calls, the crown first, then the sides, then the feet, down in 4 s, at
+High alone.
+[sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12, "The fall of the stones", holds the rules and the numbers.
+
+**Every frame here was drawn on a CPU, by SwiftShader, and is not offered for acceptance.** The pictures and the clip are for
+the shape of the change; the GPU run on the collective issue ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637))
+is what the owner accepts from.
+
+## Before, the pick, built
+
+![The arch from the court 0.75, 1.5, 2.25 and 3 s after the change, three columns. Before: bare dark rock in all four. The film picked and the build, alike: the crown drops out, the sides stand and topple in after it, the feet go, and dust stands where they were](court.jpg)
+
+The left column is the branch this was built on, with the dust of [#2429](../issue-2429/README.md): the rock stands from the
+first frame, with the dust before it. The middle one is the film the owner picked, a mock-up, and the right one is this
+change. They differ in one thing: the coral by the arch's east foot shines on in the build, until the rock is over it.
+
+## The fall, from the opening
+
+![Twelve moments from the opening, from before the change to 4 s after: the lamps go out, the crown sags at 0.5 s and is through at 1.5 s, the sides topple at 1.75 to 2.5 s with the rock heaping up behind them, and at 4 s the wall stands with dust before it](moments.jpg)
+
+The [clip](clip.mp4) is the first 6 s, from the opening on the left and from the court on the right. The clock is held for each
+of its frames, so it runs at the fall's own speed.
+
+## The ground with it
+
+![The east end of the new rock's row and the whole map, before the change and at 0, 2.5, 3.5 and 5 s: at 0 s only the arch's lamps are out, the vents and corals on the row still shine, and the rock then heaps up over them in lumps with the map's rim on its edge](row.jpg)
+
+What stood on the old floor stays until the rock is over it. An earlier build let it go with the change, and the row's vents,
+its corals' light and its ruins went out 1.6 s before there was any rock.
+
+![The frame of the change against one from before it, from the opening and from the court, with the difference six times over: the arch's lamps are out, the masonry they lit is darker, two thin lines of survey ink stand where the new rock is, and the mission's array has left the court. The vents, the corals and the ruins stand](first-frame.jpg)
+
+## The flight is clear of it
+
+`archFall.test.ts` turns every stone through its whole fall by the program's own text: no corner passes Z +150, the end of the
+ruin's rubble, and the last is under the drawn floor by 4 s. The flight's seats begin at Z +155.
+
+## What the change's frame costs (#2440)
+
+The page held for 0.3 s as the arch fell, on the GTX 1070's machine and before this change too. [profile.mjs](profile.mjs)
+reads the page's own work off a CPU profile of the running game, here twice for each version, in milliseconds:
+
+| | Before | Built |
+| --- | ---: | ---: |
+| The frame the change arrives in | 361, 367 | 85, 79 |
+| The new paint and heights, written over the next 1.5 s | in that frame | 175, 210 |
+| The dressing laid again, once the rock is whole | in that frame | 11, 9 |
+
+The late writes are 47 steps of about 4 ms, at most one a frame at 60 frames a second (`archFall.test.ts`). The pools of light
+are laid again only where a light came or went. The run on the named machine has yet to read it
+([hitch.mjs](../issue-2429/gpu/hitch.mjs)).
+
+The stones are 218, 4,186 triangles in three draws, for 4 s. No pass and no target is added, and the ground a fall ends on is
+the one a cut gives, to the bit, with its paint, its light and every prop.
+
+## Low is as it was
+
+Low keeps the swap, by the owner's call. Three cameras at Low once the arch is down, twice before and once after this change,
+with reduced motion and no particle or panel, in [low-control](low-control): at each camera the three files are the same to
+the byte.
+
+```bash
+cd docs/screenshots/issue-2435/low-control
+for n in H F S; do node ../../../../tools/render-stack/framediff.mjs before-$n.png after-$n.png \
+  --floor=before-again-$n.png --area=frame; done
+```
+
+With motion on, `archFall.test.ts` holds that Low draws no stone, and the new ground in the frame it arrives.
+
+## How they were taken
+
+[fall.mjs](fall.mjs) takes every frame and says how to run it. The arch falls at T+10:40. For these,
+[early.py](../issue-2429/early.py) brought that to T+0:30 in a private copy and one edit more to T+1:15, so that the frames
+from before the change fit; neither copy is committed. Each second is held (`window.__archStudy({ fallS })`).
+[sheet.py](sheet.py) lays the frames side by side and makes the clip. The profiles are the running clock's.
+
+| Frames | How | Version |
+| --- | --- | --- |
+| Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3` | `fcee4aa5f`, which this change was built on |
+| Built | `BEFORE=1 TAG=built POSES=C,H,E,W AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `def325dcf` |
+| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `def325dcf` |
+| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `def325dcf` |
+| The profiles | `profile.mjs` at High | `fcee4aa5f` and `def325dcf` |
+| The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
+
+All at 1,280 × 720 with `HUD=0`, High unless it says Low. The built frames and the clip were taken on a working copy from
+before that commit's last edits, which say when a fall is not played (a reconnection, a hidden page) and draw nothing
+differently.
+
+Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2429](../issue-2429/README.md) ·
+[issue-2378](../issue-2378/README.md) · [graphics-standards.md](../../graphics-standards.md), gate 6
