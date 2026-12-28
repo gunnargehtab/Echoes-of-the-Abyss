@@ -46,8 +46,23 @@ ffmpeg -loglevel error -y \
 # The camera turning about the wreck: stills 0.1 s apart played at ten a second, the last held.
 ffmpeg -loglevel error -y -framerate 10 -i "$IN/high/clip-%03d.png" \
   -vf 'tpad=stop_mode=clone:stop_duration=1,format=yuv420p' -c:v libx264 -crf 21 -movflags +faststart "$HERE/high.mp4"
+# Once, at promotion, where run.sh's last four takes are there: the loss close in the four
+# palettes, and with reduced motion beside without.
+if [ -d "$IN/pal-tritanopia" ] && [ -d "$IN/reduced" ]; then
+  n=0
+  for palette in standard deuteranopia protanopia tritanopia; do
+    take=pal-$palette; [ "$palette" = standard ] && take=high
+    strip "$take" close "$palette" "$TMP/p$n.png"; n=$((n + 1))
+  done
+  ffmpeg -loglevel error -y -i "$TMP/p0.png" -i "$TMP/p1.png" -i "$TMP/p2.png" -i "$TMP/p3.png" \
+    -filter_complex '[0][1][2][3]hstack=4' -q:v 3 "$HERE/palettes.jpg"
+  strip high close 'motion' "$TMP/p0.png"
+  strip reduced close 'reduced motion' "$TMP/p1.png"
+  ffmpeg -loglevel error -y -i "$TMP/p0.png" -i "$TMP/p1.png" -filter_complex '[0][1]hstack=2' -q:v 3 "$HERE/reduced.jpg"
+fi
+
 # A run that films fewer takes, as the GPU's does with no links take, copies what it has.
-for take in high high-survey low staged-foundry staged-veil links; do
+for take in high high-survey low staged-foundry staged-veil links pal-deuteranopia pal-protanopia pal-tritanopia reduced; do
   if [ -f "$IN/$take/readings.json" ]; then cp "$IN/$take/readings.json" "$HERE/$take-readings.json"; fi
 done
 rm -r "$TMP"

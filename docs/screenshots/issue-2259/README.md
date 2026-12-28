@@ -99,6 +99,23 @@ its copies linked ahead, so the other kinds' still hold them: the round 3 critic
 program before the loss and 12, 4, 7, 12, 4 and 7 after it. Without the extension no other kind's copies had been
 drawn, so the Foundry's were the only holders.
 
+## Once, at promotion
+
+The owner accepted the look on 28 December 2026, so what a look owes once was taken that day, on the software
+rasteriser, of `b118ecbb0`: a real Caisson's loss from 360 m in each palette, and with reduced motion.
+
+![The loss close, at five moments, in the standard palette, deuteranopia, protanopia and tritanopia. In each the hull lists, sinks, goes dark and thins away under a trail of bubbles in that palette's faction glow: amber in the first three, pale in tritanopia](palettes.jpg)
+
+The wreck takes no colour of its own: its lamps and bubbles are the faction glow each palette already owns, and its
+cladding only loses light. Each palette's take reads one wreck and 1, 7, 16, 20 and 16 bubbles, as the standard one.
+
+![The loss close, with motion and with reduced motion. With reduced motion the hull stays level where it was, its lamps fall evenly, no bubble rises, and it thins away by 2.0 s](reduced.jpg)
+
+With reduced motion the take reads one wreck and no bubble at every moment
+([reduced-readings.json](reduced-readings.json)). Gate 6's reading on the GPU is in [gpu/README.md](gpu/README.md), at 360 m
+and 900 m with one wreck and with four; it was not read at the four stations of `tools/render-stack/capture.mjs`, since
+a loss has no place of its own.
+
 ## Low without a loss
 
 Low draws nothing for a loss, and with nothing lost it does not move either: the opening fleet at the same three
@@ -130,15 +147,15 @@ fleet: hulls, their rings and the log.
   `packages/frontend/test/hullLoss.test.ts` holds it.
 - **A building's wreck while the camera pulls back.** That it stays on its footing as the scale changes is held by
   `packages/frontend/test/hullWreck.test.mjs`; every strip here is one camera.
-- **Reduced motion.** The same test file holds it: no gutter, list, sinking or bubbles. Its frames run at promotion.
+- **The palettes and reduced motion on the GPU.** The promotion set below is a software rasteriser's.
 - **The cost on a GPU.** [gpu/README.md](gpu/README.md) has gate 6's reading, and the frame gaps before the fix and with it.
 - **A wreck when the quality falls to Low**, or a hull's wreck while the camera pulls back: both held by tests.
 
 ## Commands
 
-With `npm run dev` up, from the repository root. [run.sh](run.sh) films the six takes and [sheet.sh](sheet.sh) lays
+With `npm run dev` up, from the repository root. [run.sh](run.sh) films the ten takes and [sheet.sh](sheet.sh) lays
 them out. The High and staged takes are of `1d11930e1`. The Low take is of the tree one step before it, whose Low path
-is the same: nothing is drawn or built there. The links take is of the commit that adds it.
+is the same: nothing is drawn or built there. The links take is of the commit that adds it, and the four of the promotion set of `b118ecbb0`.
 
 ```sh
 docs/screenshots/issue-2259/run.sh /tmp/takes
