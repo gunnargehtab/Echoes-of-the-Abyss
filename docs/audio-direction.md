@@ -991,16 +991,19 @@ gaps:
 
 - **The Sounder's answering call** (§5) has never been built, and it is the one warning this
   document promises never to lose (#2231).
-- **§9's *Space* column.** There is no reverberation in the client. The trench's second arrival,
-  the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1 the voice
-  lies under every filter in the table, so what tells a player their water there is the water.
-- **The thermocline.** The simulation models it as a property of a listening pair's depths rather
-  than of a place, so there is no biome for the voicing table to key on. The mix would have to
-  read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
+- **§9's *Space* column** (#2239). There is no reverberation in the client. The trench's second
+  arrival, the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1
+  the voice lies under every filter in the table, so what tells a player their water there is the
+  water.
+- **The thermocline** (#2463). The simulation models it as a property of a listening pair's depths
+  rather than of a place, so there is no biome for the voicing table to key on. The mix would have
+  to read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
   now experiences without hearing.
+- **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
+  First's does not: it stands as deep as the deepest crystal on its map.
 - **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
-  is roused (#2235), two missions' warnings of the room about to close (#2232), the bells and the
-  held soundings (#2239).
+  is roused (#2235), two missions' warnings of the room about to close (#2232), Convocation's bells
+  (#2464) and the held soundings (#2465).
 
 ---
 
