@@ -7,8 +7,8 @@ own depth, and its marks go with it. [art-direction.md](../../art-direction.md#c
 beside a wall is drawn beside it".
 
 **The target is the owner's pick of 28 December 2026**, over drawing every wall back into its own rock. All of it is a
-software rasteriser's, so it guides and is not offered for acceptance. What it owes the GTX 1070 is on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+software rasteriser's, so it guides and is not offered for acceptance. The owner accepted the look that day, on
+[the GTX 1070's frames](gpu/README.md).
 
 ![The owner's pick: two views of one ship at a cliff's foot. On the left the ship sits on the cliff's top and its ring at the foot; on the right ship, ring and beam are together at the foot](target.jpg)
 
