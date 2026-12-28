@@ -81,10 +81,10 @@ from before the change fit; neither copy is committed. Each second is held (`win
 | Frames | How | Version |
 | --- | --- | --- |
 | Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3` | `fcee4aa5f`, which this change was built on |
-| Built | `BEFORE=1 TAG=built POSES=C,H,E,W AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `def325dcf` |
-| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `def325dcf` |
-| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `def325dcf` |
-| The profiles | `profile.mjs` at High | `fcee4aa5f` and `def325dcf` |
+| Built | `BEFORE=1 TAG=built POSES=C,H,E,W AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `6e55838a6` |
+| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `6e55838a6` |
+| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `6e55838a6` |
+| The profiles | `profile.mjs` at High | `fcee4aa5f` and `6e55838a6` |
 | The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
 
 All at 1,280 × 720 with `HUD=0`, High unless it says Low. The built frames and the clip were taken on a working copy from
