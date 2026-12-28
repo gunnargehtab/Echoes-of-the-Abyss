@@ -567,6 +567,7 @@ describe('when the layer raises it', () => {
         rebuild();
         layer.tick(0);
         assert.equal(layer.stats().dustPuffs, 0, 'none while the arch stands');
+        layer.tick(9_980);
         fall();
         layer.tick(10_000);
         assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 0]);
@@ -619,6 +620,7 @@ describe('when the layer raises it', () => {
     withArch(() => {
       const first = stand(true);
       first.rebuild();
+      first.layer.tick(0);
       first.fall();
       first.layer.tick(1000);
       first.layer.tick(6000);
@@ -627,11 +629,31 @@ describe('when the layer raises it', () => {
       assert.equal(first.layer.stats().dustPuffs, 0);
       const again = stand(true, first.layer);
       again.rebuild();
+      again.layer.tick(59_000);
       again.fall();
       again.layer.tick(60_000);
       assert.deepEqual([again.layer.stats().dustPuffs, again.layer.dust.seconds], [PUFFS, 0]);
       again.layer.tick(63_000);
       assert.equal(again.layer.dust.seconds, 3);
+    }));
+
+  it('is not raised again by a reconnection, which hands the opening ground and its history in one task', () =>
+    withArch(() => {
+      for (const high of [true, false]) {
+        const { layer, rebuild, fall } = stand(high);
+        rebuild();
+        layer.tick(0);
+        fall();
+        layer.tick(0);
+        assert.equal(layer.stats().dustPuffs, PUFFS, 'the premise');
+        layer.tick(30_000);
+        const back = stand(high, layer);
+        back.rebuild();
+        back.fall();
+        layer.tick(31_000);
+        const { dustPuffs, cloudMotes } = layer.stats();
+        assert.deepEqual([dustPuffs, cloudMotes], [0, 0]);
+      }
     }));
 
   it('keeps its time while High’s copy of the arch is still landing', () =>
@@ -640,6 +662,7 @@ describe('when the layer raises it', () => {
       // and nothing of the arch stands until High's own has loaded.
       const { layer, rebuild, fall } = stand(false);
       rebuild();
+      layer.tick(0);
       fall();
       layer.tick(0);
       resetLandmarkModels();

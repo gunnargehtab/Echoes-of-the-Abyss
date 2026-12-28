@@ -150,7 +150,7 @@ export interface LandmarkUniforms {
   uPoolColor: { value: Float32Array };
   /** The sway's clock, seconds; held under reduced motion. */
   uHangTime: { value: number };
-  /** The collapse's progress, 0 to 1 over `FALL_SECONDS`; 1 is at rest. */
+  /** The collapse's progress, 0 to 1 over `FALL_SECONDS`; 1 is at rest, and under 0 has not begun. */
   uFallT: { value: number };
   /** The court bounce's irradiance at full incidence, linear RGB (§11, `BOUNCE_GAIN`). */
   uBounce: { value: Color };
@@ -362,6 +362,9 @@ if ( ${HANG_ATTRIBUTE}.z > 0.0 ) {
   });
 }
 
+/** How far under the floor a piece of debris that has not come loose waits, metres. */
+const UNSEEN_UNDER_M = 900;
+
 /**
  * The debris: a piece starts its recorded height above its rest and falls
  * under gravity's shape, each piece a little after the last, all down by
@@ -369,7 +372,7 @@ if ( ${HANG_ATTRIBUTE}.z > 0.0 ) {
  * nothing is displaced and the ruin is the file's.
  */
 export function installFallDrop(material: Material, uniforms: LandmarkUniforms): void {
-  chain(material, 'arch-fall-drop-1', (shader) => {
+  chain(material, 'arch-fall-drop-2', (shader) => {
     shader.uniforms.uFallT = uniforms.uFallT;
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -384,6 +387,8 @@ if ( ${FALL_ATTRIBUTE}.x > 0.0 ) {
 	float fallStart = ${FALL_ATTRIBUTE}.y / ${FALL_COUNT.toFixed(1)} * 0.5;
 	float fallU = clamp( ( uFallT - fallStart ) / 0.5, 0.0, 1.0 );
 	transformed.y += ${FALL_ATTRIBUTE}.x * ( 1.0 - fallU * fallU );
+	// Not come loose yet, under the stones that fall first at High (archFall.ts).
+	if ( uFallT < 0.0 ) transformed.y -= ${UNSEEN_UNDER_M.toFixed(1)};
 }`
       );
   });

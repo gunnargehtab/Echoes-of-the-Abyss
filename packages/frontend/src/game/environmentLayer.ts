@@ -46,8 +46,10 @@ import {
   MeshStandardMaterial,
   Quaternion,
   Vector3,
+  type BufferGeometry,
+  type Material,
 } from 'three';
-import { HazardPhase } from '@echoes/shared';
+import { HazardPhase, HIGH_GRAPHICS } from '@echoes/shared';
 import type { HazardState, PublicLandmark, ResourceNodeInfo } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import {
@@ -113,9 +115,16 @@ import {
   type WorldLightFamily,
 } from './palette.ts';
 import { VentSmoke } from './ventSmoke.ts';
+import { ArchFall, debrisT } from './archFall.ts';
 import { FallDust } from './fallDust.ts';
+import { risen, type RisingRock } from './risingRock.ts';
 import { FieldHaze, hazeSites } from './fieldHaze.ts';
 import { StandCasters } from './standCast.ts';
+
+const ARCH_FALL = HIGH_GRAPHICS.ARCH_FALL;
+
+/** Milliseconds between two frames that no slow machine takes: the page was hidden. */
+const HIDDEN_MS = 2000;
 
 const TMP_MATRIX = new Matrix4();
 const TMP_QUAT = new Quaternion();
@@ -139,8 +148,9 @@ export interface StudySwitches {
   ceiling: number;
   /**
    * The collapse held at this many seconds after its ground change, its debris
-   * and High's dust, for a frame or a GPU reading of it; null lets it run. Set
-   * before the change arrives: a fall that has settled has nothing to hold.
+   * and High's stones, rock and dust, for a frame or a GPU reading of it; null
+   * lets it run. Set before the change arrives: a fall that has settled has
+   * nothing to hold.
    */
   fallS: number | null;
 }
@@ -314,14 +324,19 @@ export class EnvironmentLayer {
   /** The templates standing in this build whose light and motion this layer drives. */
   private lit: LandmarkTemplate[] = [];
   /**
-   * The state each landmark last stood in here, across rebuilds: the collapse
-   * sequence starts only on a rebuild that turns an intact landmark ruined in
-   * this same layer (the received ground change), never on a layer whose
-   * first ground already holds the ruin (a reload after 10:40), which stands
-   * it from its first frame and plays nothing. Cleared with `reset`, not
-   * `clear`, since a rebuild is exactly the moment it is read.
+   * The state a frame last showed each landmark in, across rebuilds: the
+   * collapse sequence starts only on a rebuild that turns an intact landmark
+   * ruined in this same layer (the received ground change), never on a layer
+   * whose first ground already holds the ruin (a reload after 10:40), which
+   * stands it from its first frame and plays nothing. Nor on a reconnection,
+   * which stands the opening ground and writes the match's history over it
+   * before any frame (GameClient.ts): the ruin was the last thing shown. So it
+   * is taken in `tick`, and cleared with `reset`, not `clear`, since a rebuild
+   * is exactly the moment it is read.
    */
   private lastStates = new Map<string, LandmarkState>();
+  /** When the last frame was drawn, by `tick`'s clock; before the first, never. */
+  private frameMs = Infinity;
   /** The sonar bucket the lamps were last stepped on. */
   private lampBucket = -1;
   /**
@@ -349,6 +364,23 @@ export class EnvironmentLayer {
   /** The collapse's clock, milliseconds on the bucket, while the debris falls; null at rest. */
   private fallStartedMs: number | null = null;
   private falling = false;
+  /**
+   * The stones the standing arch comes apart into at High (archFall.ts, #2435),
+   * and the meshes that draw them: standing with it unseen, and drawn while
+   * they fall. `fellXM` is where along the map the landmark they are of stands.
+   */
+  private readonly stones = new ArchFall();
+  private stoneMeshes: InstancedMesh[] = [];
+  private fellXM = 0;
+  /**
+   * What stood on an old floor that is still drawn while rock comes up over it
+   * (`leave`), with its place and the height of that floor there.
+   */
+  private left = new Map<PropPlacement, { place: Matrix4; floorY: number }>();
+  /** What stands on ground that is still coming up, with its own place on it (`sink`). */
+  private sunk:
+    { mesh: InstancedMesh; instance: number; placement: PropPlacement; place: Matrix4 }[] | null =
+    null;
   /**
    * What stands in this build wearing a licensed world light: each prop
    * template with its family, and each landmark with its lamps
@@ -504,7 +536,6 @@ export class EnvironmentLayer {
       });
       if (template === null || !standsFields) continue;
       const prior = this.lastStates.get(stand.landmark.slug);
-      this.lastStates.set(stand.landmark.slug, stand.state);
       if (template.uniforms === null) continue;
       this.lit.push(template);
       this.litStands.push({ template, stand });
@@ -555,6 +586,20 @@ export class EnvironmentLayer {
         // High's, in place of those motes. Raised at either quality, so one
         // chosen in the middle of the fall finds it where it would be.
         this.dust.raise(line, south, this.shade);
+        if (this.worldPass) {
+          this.stones.start();
+          this.fellXM = landmark.anchorXM;
+        }
+      }
+      // A stone's program links while the arch still stands. Once it is down,
+      // a rebuild stands them again only while they fall.
+      if (this.worldPass && (stand.state === 'intact' || this.stones.seconds !== null)) {
+        const at = this.landmarkPlace(stand, terrain);
+        for (const part of this.stones.of(template, stand.spec)) {
+          const mesh = this.standPart(part, at, `${landmark.slug}:stones`);
+          mesh.visible = this.stones.seconds !== null;
+          this.stoneMeshes.push(mesh);
+        }
       }
     }
     this.sift.build(sifts, this.shade);
@@ -562,6 +607,7 @@ export class EnvironmentLayer {
 
     if (placements.length === 0) return;
     this.bedGround = groundY;
+    placements = [...placements, ...this.left.keys()];
     // Where each standing slug tops out, per unit scale: the chimneys' mouths.
     const topM = new Map<string, number>();
 
@@ -603,7 +649,11 @@ export class EnvironmentLayer {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;
         list.forEach((placement, i) =>
-          mesh.setMatrixAt(i, this.standMatrix(placement, sinkM, groundY, lies(placement)))
+          mesh.setMatrixAt(
+            i,
+            this.left.get(placement)?.place ??
+              this.standMatrix(placement, sinkM, groundY, lies(placement))
+          )
         );
         mesh.instanceMatrix.needsUpdate = true;
         this.shaded.push({ mesh, list });
@@ -625,7 +675,8 @@ export class EnvironmentLayer {
     const sites = plumeSites(placements, (placement) => {
       const top = topM.get(placement.slug);
       if (top === undefined) return null;
-      return groundY(placement.xM, placement.yM) + top * placement.scale;
+      const floorY = this.left.get(placement)?.floorY ?? groundY(placement.xM, placement.yM);
+      return floorY + top * placement.scale;
     });
     this.breathe(sites);
     const hazes = standsFields ? hazeSites(this.fields, terrain, groundY) : [];
@@ -1130,27 +1181,9 @@ export class EnvironmentLayer {
     if (!this.lamplit.includes(template)) this.lamplit.push(template);
     const state = template.states[stand.state];
     const { landmark } = stand;
-    TMP_POS.set(landmark.anchorXM, depthToWorldY(landmark.originFloorM), landmark.anchorYM);
-    TMP_QUAT.setFromAxisAngle(Y_AXIS, landmark.yawRad);
-    TMP_SCALE.setScalar(1);
-    TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
-    const at: PropPlacement = {
-      slug: landmark.slug,
-      xM: landmark.anchorXM,
-      yM: landmark.anchorYM,
-      yawRad: landmark.yawRad,
-      scale: 1,
-      cellIndex: landmark.cells.row * terrain.cols + landmark.cells.col0,
-    };
+    const at = this.landmarkPlace(stand, terrain);
     const meshes = state.parts.map((part) => {
-      const mesh = new InstancedMesh(part.geometry, part.material, 1);
-      mesh.frustumCulled = false;
-      mesh.name = `${landmark.slug}:${stand.state}:${part.material.name}`;
-      mesh.setMatrixAt(0, TMP_MATRIX);
-      mesh.instanceMatrix.needsUpdate = true;
-      this.shaded.push({ mesh, list: [at] });
-      this.applyShade(mesh, [at]);
-      this.group.add(mesh);
+      const mesh = this.standPart(part, at, `${landmark.slug}:${stand.state}`);
       this.landmarkParts.push({
         mesh,
         material: part.material.name,
@@ -1163,6 +1196,39 @@ export class EnvironmentLayer {
     this.landmarksStanding++;
     this.landmarkTris += state.triangles;
     return template;
+  }
+
+  /** Where a landmark stands, as a prop's place, and in `TMP_MATRIX` as its parts' matrix. */
+  private landmarkPlace({ landmark }: LandmarkStand, terrain: TerrainPayload): PropPlacement {
+    TMP_POS.set(landmark.anchorXM, depthToWorldY(landmark.originFloorM), landmark.anchorYM);
+    TMP_QUAT.setFromAxisAngle(Y_AXIS, landmark.yawRad);
+    TMP_SCALE.setScalar(1);
+    TMP_MATRIX.compose(TMP_POS, TMP_QUAT, TMP_SCALE);
+    return {
+      slug: landmark.slug,
+      xM: landmark.anchorXM,
+      yM: landmark.anchorYM,
+      yawRad: landmark.yawRad,
+      scale: 1,
+      cellIndex: landmark.cells.row * terrain.cols + landmark.cells.col0,
+    };
+  }
+
+  /** One draw of a landmark, in the veil's shade at its place, standing on `TMP_MATRIX`. */
+  private standPart(
+    { geometry, material }: { geometry: BufferGeometry; material: Material },
+    at: PropPlacement,
+    name: string
+  ): InstancedMesh {
+    const mesh = new InstancedMesh(geometry, material, 1);
+    mesh.frustumCulled = false;
+    mesh.name = `${name}:${material.name}`;
+    mesh.setMatrixAt(0, TMP_MATRIX);
+    mesh.instanceMatrix.needsUpdate = true;
+    this.shaded.push({ mesh, list: [at] });
+    this.applyShade(mesh, [at]);
+    this.group.add(mesh);
+    return mesh;
   }
 
   /**
@@ -1193,6 +1259,12 @@ export class EnvironmentLayer {
    */
   tick(nowMs: number, waterReachM?: number, matchMs = 0, eye?: Vector3): void {
     this.matchMs = matchMs;
+    for (const { stand } of this.landmarkParts)
+      this.lastStates.set(stand.landmark.slug, stand.state);
+    // The browser draws no hidden page. A collapse that came meanwhile has run
+    // on without it: its clocks start from the last frame there was.
+    if (nowMs - this.frameMs > HIDDEN_MS) this.tickLandmarks(this.frameMs);
+    this.frameMs = nowMs;
     if (eye !== undefined) this.eye.copy(eye);
     if (this.wornPalette !== ACTIVE_PALETTE.name) this.wearWorldLight();
     if (this.look === 'free-water' || this.fixtureBatches.size > 0) this.tickFixture();
@@ -1241,18 +1313,22 @@ export class EnvironmentLayer {
     // one is still landing: High's, on a switch to it in the middle of the fall.
     const held = this.dust.puffs > 0 ? this.switches.fallS : null;
     this.dust.tick(nowMs, held);
+    this.tickStones(nowMs, held);
     if (this.lit.length === 0) return;
     const stepped = Math.floor(nowMs / LIGHT_BUCKET_MS) * LIGHT_BUCKET_MS;
     const bucket = stepped / LIGHT_BUCKET_MS;
     const bucketChanged = bucket !== this.lampBucket;
     this.lampBucket = bucket;
     if (this.falling && this.fallStartedMs === null) this.fallStartedMs = stepped;
+    const stonesS = this.stones.seconds;
     const fallT =
-      held !== null
-        ? Math.min(1, held / FALL_SECONDS)
-        : this.falling && this.fallStartedMs !== null
-          ? Math.min(1, (stepped - this.fallStartedMs) / 1000 / FALL_SECONDS)
-          : 1;
+      stonesS !== null
+        ? debrisT(stonesS)
+        : held !== null
+          ? Math.min(1, held / FALL_SECONDS)
+          : this.falling && this.fallStartedMs !== null
+            ? Math.min(1, (stepped - this.fallStartedMs) / 1000 / FALL_SECONDS)
+            : 1;
     if (fallT >= 1) this.falling = false;
     for (const { uniforms } of this.lit) {
       if (uniforms === null) continue;
@@ -1271,6 +1347,92 @@ export class EnvironmentLayer {
     if (this.cloud.motes > 0 && this.cloud.tick(nowMs)) this.group.remove(this.cloud.points);
   }
 
+  /**
+   * The stones' clock, which runs smoothly where the lamps' are on the bucket.
+   * The ruin's own rubble comes up through the floor with the rock beside it.
+   */
+  private tickStones(nowMs: number, held: number | null): void {
+    if (this.stones.seconds === null) return;
+    const falls = this.stones.tick(nowMs, held);
+    for (const mesh of this.stoneMeshes) mesh.visible = falls;
+    const up = risen(this.stones.seconds ?? Infinity, ARCH_FALL.RUBBLE.LATER_S);
+    for (const { mesh, stand } of this.landmarkParts) {
+      if (stand.state === 'ruined') mesh.position.y = ARCH_FALL.RUBBLE.UNDER_M * (up - 1);
+    }
+  }
+
+  /**
+   * The landmark coming down at High: seconds since the ground changed, and
+   * where along the map it stood. Null with none, so a caller that draws the
+   * ground behind the truth (risingRock.ts) draws it whole.
+   */
+  get fall(): { s: number; xM: number } | null {
+    const s = this.stones.seconds;
+    return s === null ? null : { s, xM: this.fellXM };
+  }
+
+  /** Whether a landmark the last frame showed has stones to fall in: it alone asks a view to keep the old ground. */
+  get mayFall(): boolean {
+    const shown = [...this.lastStates.values()].includes('intact');
+    return shown && this.stoneMeshes.length > 0 && !this.reducedMotion;
+  }
+
+  /** The ruin at once, its dust still settling: the ground was built again under it. */
+  cutFall(): void {
+    if (this.stones.seconds === null) return;
+    this.stones.stop();
+    for (const mesh of this.stoneMeshes) mesh.visible = false;
+    for (const { mesh } of this.landmarkParts) mesh.position.y = 0;
+    this.sink(null);
+  }
+
+  /**
+   * Keep what stands on these cells where it stands, through the rebuilds to
+   * come, though the ground there is about to be another: the view goes on
+   * drawing the old floor until rock is over it (risingRock.ts). Null lets it
+   * go, with the rebuild after.
+   */
+  leave(cells: ReadonlySet<number> | null): void {
+    this.left.clear();
+    if (cells === null) return;
+    for (const { placement, place } of this.standingOn(cells)) {
+      const floorY = this.bedGround!(placement.xM, placement.yM);
+      this.left.set(placement, { place, floorY });
+    }
+  }
+
+  /**
+   * Draw what stands on the rising rock as far under its place as the rock has
+   * still to come (risingRock.ts), and further, so that a crag stays in the old
+   * floor until the rock does come. `null` puts all of it back in its place.
+   */
+  sink(rock: Pick<RisingRock, 'before' | 'sunkAt'> | null): void {
+    if (rock !== null) this.sunk ??= this.standingOn(rock.before.cells);
+    for (const { mesh, instance, place } of this.sunk ?? []) {
+      const at = TMP_MATRIX.copy(place).elements;
+      at[13]! -= rock?.sunkAt(at[12]!, at[14]!, at[13]!) ?? 0;
+      mesh.setMatrixAt(instance, TMP_MATRIX);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (rock === null) this.sunk = null;
+  }
+
+  /** Every instance on one of these cells, less the landmark's own parts and what was left there. */
+  private standingOn(cells: ReadonlySet<number>): NonNullable<typeof this.sunk> {
+    const landmarks = new Set([...this.stoneMeshes, ...this.landmarkParts.map(({ mesh }) => mesh)]);
+    const out: NonNullable<typeof this.sunk> = [];
+    for (const { mesh, list } of this.shaded) {
+      if (landmarks.has(mesh)) continue;
+      list.forEach((placement, instance) => {
+        if (!cells.has(placement.cellIndex) || this.left.has(placement)) return;
+        const place = new Matrix4();
+        mesh.getMatrixAt(instance, place);
+        out.push({ mesh, instance, placement, place });
+      });
+    }
+    return out;
+  }
+
   setReducedMotion(reduced: boolean): void {
     this.reducedMotion = reduced;
     this.plume.setReducedMotion(reduced);
@@ -1287,6 +1449,7 @@ export class EnvironmentLayer {
         this.group.remove(this.cloud.points);
       }
       this.dust.clear();
+      this.cutFall();
       this.lampBucket = -1;
     }
   }
@@ -1345,6 +1508,7 @@ export class EnvironmentLayer {
     siftMotes: number;
     cloudMotes: number;
     dustPuffs: number;
+    stonesFalling: number;
     decorativePhotophores: number;
     lifeGlints: number;
     photophoreLights: number;
@@ -1365,6 +1529,7 @@ export class EnvironmentLayer {
       cloudMotes: this.cloud.motes,
       // Raised at either quality, and drawn at High alone.
       dustPuffs: this.dust.puffs,
+      stonesFalling: this.stoneMeshes.some(({ visible }) => visible) ? this.stones.count : 0,
       decorativePhotophores: this.decorativeDots?.dotCount ?? 0,
       // One cloud holds both: a fry's one, and a deep fish's six.
       lifeGlints: this.glow.count - this.seatLights,
@@ -1494,6 +1659,8 @@ export class EnvironmentLayer {
     this.generation++;
     this.clear();
     this.lastStates.clear();
+    this.cutFall();
+    this.leave(null);
     this.falling = false;
     this.fallStartedMs = null;
     this.cloud.clear();
@@ -1508,6 +1675,7 @@ export class EnvironmentLayer {
     this.sift.dispose();
     this.cloud.dispose();
     this.dust.dispose();
+    this.stones.dispose();
     this.glow.dispose();
     this.lantern.dispose();
     this.comb.dispose();
@@ -1532,6 +1700,8 @@ export class EnvironmentLayer {
     this.lit = [];
     this.litStands = [];
     this.landmarkParts = [];
+    this.stoneMeshes = [];
+    this.sunk = null;
     this.licensed = [];
     this.lamplit = [];
     this.props = 0;

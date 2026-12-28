@@ -1,0 +1,1066 @@
+/**
+ * Sorrowgate's arch falling apart (archFall.ts, risingRock.ts):
+ * docs/sorrowgate-arch-study.md §8 and §12, "The fall of the stones"; #2435.
+ *
+ * What a GPU-less runner can hold: that the stones are the arch until one lets
+ * go, by running the program's own text on what the draw hands it; where they
+ * go and when they are gone; how the drawn rock comes up and that it ends on
+ * the ground; and when the layer and the view play it, and when they cut to the
+ * ruin. How it looks is docs/screenshots/issue-2435/.
+ */
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { after, before, describe, it, mock } from 'node:test';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DataTexture,
+  DoubleSide,
+  FrontSide,
+  InstancedMesh,
+  Matrix4,
+  Points,
+  RedFormat,
+  ShaderLib,
+  Triangle,
+  Vector3,
+  type Group,
+  type Material,
+  type Mesh,
+  type Object3D,
+} from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HIGH_GRAPHICS, PUBLIC_LANDMARKS, WORLD_REGIONS } from '@echoes/shared';
+import { missionMapById, terrainFor } from '../../backend/src/sim/maps/index.ts';
+import { PROLOGUE_SORROWGATE } from '../../backend/src/sim/missions/index.ts';
+import {
+  ARCH_FALL_SECONDS,
+  ArchFall,
+  STONE_FALL_GLSL,
+  STONE_HEART,
+  STONE_TURN,
+  STONE_WAY,
+  type StonePart,
+} from '../src/game/archFall.ts';
+import { ENVIRONMENT_PROPS, PUBLIC_LANDMARK_SPECS } from '../src/game/environment.ts';
+import type { EnvironmentLayer } from '../src/game/environmentLayer.ts';
+import {
+  buildTemplate,
+  primeEnvTemplate,
+  resetEnvironmentModels,
+  templateLighting,
+} from '../src/game/environmentModels.ts';
+import {
+  buildLandmarkTemplate,
+  primeLandmarkTemplate,
+  resetLandmarkModels,
+  type LandmarkTemplate,
+} from '../src/game/landmarkModels.ts';
+import {
+  heightsBefore,
+  paintBefore,
+  RisingRock,
+  ROCK_WHOLE_S,
+  type GroundBefore,
+} from '../src/game/risingRock.ts';
+import { glslProgram } from './support/glslRun.ts';
+import { PerspectiveView } from '../src/game/PerspectiveView.ts';
+import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
+import { boot } from './support/rendererSmoke.ts';
+
+const SPEC = HIGH_GRAPHICS.ARCH_FALL;
+const ARCH = PUBLIC_LANDMARKS['sorrowgate']![0]!;
+const ROW = PUBLIC_LANDMARK_SPECS.find(({ slug }) => slug === ARCH.slug)!;
+const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
+
+async function modelOf(slug: string): Promise<Group> {
+  const bytes = readFileSync(new URL(`${slug}.glb`, MODELS));
+  const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  return (await new GLTFLoader().parseAsync(buffer, '')).scene;
+}
+
+const at = (geometry: BufferGeometry, name: string, v: number): number[] => {
+  const attribute = geometry.getAttribute(name);
+  return Array.from({ length: attribute.itemSize }, (_, k) => attribute.getComponent(v, k));
+};
+const program = glslProgram(STONE_FALL_GLSL);
+/** A stone's functions as the vertex program has them, `s` seconds after the change. */
+const vertex = (geometry: BufferGeometry, v: number, s: number) =>
+  program({
+    uBreakS: s,
+    [STONE_HEART]: at(geometry, STONE_HEART, v),
+    [STONE_WAY]: at(geometry, STONE_WAY, v),
+    [STONE_TURN]: at(geometry, STONE_TURN, v),
+  }).call as Record<string, (of: number[]) => number[]>;
+
+/** Every corner of a part, where it is `s` seconds after the change. */
+function cornersAt({ geometry }: StonePart, s: number): number[][] {
+  return Array.from({ length: geometry.getAttribute('position').count }, (_, v) =>
+    vertex(geometry, v, s).stoneAt!(at(geometry, 'position', v))
+  );
+}
+
+function area(geometry: BufferGeometry): number {
+  const position = geometry.getAttribute('position');
+  const corners = [new Vector3(), new Vector3(), new Vector3()] as const;
+  let sum = 0;
+  for (let v = 0; v < position.count; v += 3) {
+    corners.forEach((corner, k) => corner.fromBufferAttribute(position, v + k));
+    sum += new Triangle(...corners).getArea();
+  }
+  return sum;
+}
+
+describe('the stones the arch comes apart into', () => {
+  let template: LandmarkTemplate;
+  let parts: readonly StonePart[];
+  before(async () => {
+    template = buildLandmarkTemplate(await modelOf(ARCH.slug), ROW, 'sorrowgate', { high: true });
+    parts = new ArchFall().of(template, ROW);
+  });
+
+  it('are the arch, cut: the same faces, and none of its lamps', () => {
+    const standing = template.states.intact.parts.filter(
+      ({ material }) => material.name !== 'civic_lamp'
+    );
+    assert.deepEqual(
+      parts.map(({ material }) => material.name),
+      standing.map(({ material }) => material.name)
+    );
+    standing.forEach(({ geometry }, k) => {
+      const cut = parts[k]!.geometry;
+      assert.ok(Math.abs(area(cut) / area(geometry) - 1) < 1e-5, 'as much stone as there was');
+      geometry.computeBoundingBox();
+      cut.computeBoundingBox();
+      for (const end of ['min', 'max'] as const) {
+        const apart = cut.boundingBox![end].distanceTo(geometry.boundingBox![end]);
+        assert.ok(apart < 1e-3, `in the same place: ${apart}`);
+      }
+    });
+    // What §12 and gate 6 say it costs.
+    const triangles = parts.map(({ geometry }) => geometry.getAttribute('position').count / 3);
+    assert.deepEqual([parts.length, triangles.reduce((sum, n) => sum + n)], [3, 4186]);
+  });
+
+  it('stand exactly where the arch stood until one lets go', () => {
+    for (const part of parts) {
+      cornersAt(part, 0).forEach((corner, v) =>
+        assert.deepEqual(corner, at(part.geometry, 'position', v))
+      );
+    }
+  });
+
+  it('wear the standing arch’s own materials, turned with them, both faces drawn', () => {
+    const fall = new ArchFall();
+    for (const { material } of fall.of(template, ROW)) {
+      const worn = template.states.intact.parts.find(
+        (part) => part.material.name === material.name
+      )!;
+      const given = { ...ShaderLib.standard, uniforms: {} as Record<string, { value: unknown }> };
+      const stood = { ...ShaderLib.standard, uniforms: {} as Record<string, { value: unknown }> };
+      material.onBeforeCompile(given as never, null as never);
+      worn.material.onBeforeCompile(stood as never, null as never);
+      const { uBreakS, ...rest } = given.uniforms;
+      assert.deepEqual(Object.keys(rest), Object.keys(stood.uniforms));
+      // The lamps, the sway and the debris's clock are the template's, and the stones read the same.
+      for (const [name, uniform] of Object.entries(template.uniforms!)) {
+        if (name in stood.uniforms) assert.equal(rest[name], uniform, name);
+      }
+      // The one clock, which every stone's program reads.
+      fall.start();
+      fall.tick(0);
+      fall.tick(1500);
+      assert.equal(uBreakS!.value, 1.5);
+      fall.stop();
+      assert.equal(given.fragmentShader, stood.fragmentShader);
+      const [before, main] = given.vertexShader.split('void main() {') as [string, string];
+      assert.ok(before.includes(STONE_FALL_GLSL.trim()));
+      const at = (text: string) => {
+        assert.equal(main.split(text).length, 2, text);
+        return main.indexOf(text);
+      };
+      assert.ok(
+        at('objectNormal = stoneTurned( objectNormal );') > at('#include <beginnormal_vertex>')
+      );
+      assert.ok(at('transformed = stoneAt( transformed );') > at('#include <begin_vertex>'));
+      assert.equal(material.side, DoubleSide, 'a cut stone shows its inside');
+      assert.equal(worn.material.side, FrontSide);
+      assert.notEqual(material.customProgramCacheKey(), worn.material.customProgramCacheKey());
+    }
+  });
+
+  it('come down to the floor in 4 s, and never onto the flight', () => {
+    let last = Infinity;
+    for (let s = 0; s <= SPEC.END_S; s += 0.25) {
+      const corners = parts.flatMap((part) => cornersAt(part, s));
+      const most = (k: number) => corners.reduce((top, c) => Math.max(top, c[k]!), -Infinity);
+      // The ruin's own rubble ends at Z +150, and the flight's seats begin at Z +155.
+      assert.ok(most(2) <= 150 + 1e-6, `${s} s: a corner at Z ${most(2)}`);
+      assert.ok(most(1) <= last + 1, `${s} s: ${most(1)} over ${last}`);
+      last = most(1);
+    }
+    assert.equal(SPEC.END_S, 4);
+    // The court's floor is drawn 25 m over the arch's foot.
+    assert.ok(last < 25, `${last} m over the foot at the end`);
+  });
+
+  it('let go from the crown down: the sides stand a moment, and the feet go last', () => {
+    const ways = parts.flatMap(({ geometry, stones }) => {
+      const first = new Map<string, number>();
+      for (let v = 0; v < geometry.getAttribute('position').count; v++) {
+        const heart = at(geometry, STONE_HEART, v).join();
+        if (!first.has(heart)) first.set(heart, at(geometry, STONE_WAY, v)[0]!);
+      }
+      assert.equal(first.size, stones.length);
+      return [...first].map(([heart, startS]) => {
+        const [x, y] = heart.split(',').map(Number) as [number, number];
+        return { x: Math.abs(x), y, startS };
+      });
+    });
+    assert.equal(ways.length, 218);
+    const starts = (of: typeof ways) => of.map(({ startS }) => startS);
+    const crown = starts(ways.filter(({ x, y }) => y > 240 && x < 70));
+    const sides = starts(ways.filter(({ x, y }) => y > 110 && x > 110));
+    const feet = starts(ways.filter(({ y }) => y < 100));
+    assert.ok(crown.length > 5 && sides.length > 20 && feet.length > 40);
+    assert.ok(Math.max(...crown) < 0.2, 'the crown at once');
+    assert.ok(Math.min(...sides) > 0.8, 'the sides after it');
+    assert.ok(Math.min(...feet) >= SPEC.LETS_GO_S.PIERS[0] - 1e-6, 'and the feet after them');
+    const pierTops = starts(ways.filter(({ y }) => y > 80 && y < 105));
+    const footings = starts(ways.filter(({ y }) => y < 0));
+    const mean = (all: number[]) => all.reduce((sum, s) => sum + s, 0) / all.length;
+    assert.ok(mean(pierTops) < mean(footings), 'from their tops down');
+  });
+
+  it('go by the numbers their doc prints, all of them, and within its bounds', () => {
+    const doc = readFileSync(
+      new URL('../../../docs/sorrowgate-arch-study.md', import.meta.url),
+      'utf8'
+    );
+    const from = doc.indexOf('\n### The fall of the stones\n');
+    const part = doc.slice(from, doc.indexOf('\n### ', from + 1));
+    const printed = [...part.matchAll(/^\| .+ \| `([A-Z._0-9]+)` \| ([-\d., ]+) \|$/gm)].map(
+      ([, path, value]) => [path, value!.split(',').map(Number)]
+    );
+    const held: [string, number[]][] = [];
+    const walk = (value: object, path: string[]): void => {
+      for (const [key, of] of Object.entries(value)) {
+        if (typeof of === 'number') held.push([[...path, key].join('.'), [of]]);
+        else if (Array.isArray(of)) held.push([[...path, key].join('.'), of as number[]]);
+        else walk(of as object, [...path, key]);
+      }
+    };
+    walk(SPEC, []);
+    assert.deepEqual(printed, held);
+    assert.equal(ROCK_WHOLE_S.toFixed(2), '5.05', 'within §8’s 5.1 s');
+    assert.equal(
+      (ROCK_WHOLE_S - SPEC.ROCK.ALONG_S).toFixed(2),
+      '4.45',
+      'and beside the arch in 4.5'
+    );
+  });
+});
+
+describe('the clock of a fall', () => {
+  it('runs from its first frame till the last of the rock is up, whatever that frame’s time', () => {
+    const fall = new ArchFall();
+    assert.equal(fall.tick(1000), false, 'nothing falls');
+    assert.equal(fall.seconds, null);
+    fall.start();
+    assert.equal(fall.seconds, 0, 'from the change on');
+    assert.equal(fall.tick(9000), true);
+    assert.equal(fall.seconds, 0, 'and its clock from the frame after');
+    assert.equal(fall.tick(9000 + 3900), true);
+    assert.equal(fall.tick(9000 + 4000), false, 'the stones are gone');
+    assert.equal(fall.seconds, 4, 'and the rock still coming');
+    fall.tick(9000 + 1000 * ARCH_FALL_SECONDS);
+    assert.equal(fall.seconds, null);
+  });
+
+  it('is held at a second for a camera, turned back, and runs on when let go', () => {
+    const fall = new ArchFall();
+    fall.start();
+    fall.tick(0);
+    assert.equal(fall.tick(10, 6), false);
+    assert.equal(fall.seconds, 6, 'held past its end it is not over');
+    assert.equal(fall.tick(20, 2), true);
+    assert.equal(fall.seconds, 2);
+    fall.tick(3000);
+    assert.equal(fall.seconds, 3);
+  });
+});
+
+describe('the rock drawn catching up with the ground', () => {
+  /** A floor of 20 cells by 6, 8 vertices a cell, whose third row turns to rock. */
+  const STEP = 31.25;
+  const [VERTS_X, VERTS_Z] = [161, 49];
+  const [WIDTH, HEIGHT] = [64, 24];
+  const FLOOR_Y = -327;
+  function change() {
+    const geometry = new BufferGeometry();
+    const positions = new BufferAttribute(new Float32Array(VERTS_X * VERTS_Z * 3), 3);
+    geometry.setAttribute('position', positions);
+    const now = new Float32Array(positions.count);
+    for (let v = 0; v < now.length; v++) {
+      const [x, z] = [(v % VERTS_X) * STEP, Math.floor(v / VERTS_X) * STEP];
+      positions.setXYZ(v, x, FLOOR_Y, z);
+      now[v] = z >= 500 && z <= 750 ? -42 - 0.01 * x : FLOOR_Y;
+    }
+    const paint = new DataTexture(new Uint8Array(WIDTH * HEIGHT * 4).fill(200), WIDTH, HEIGHT);
+    const cells = new DataTexture(new Uint8Array(20 * 6).fill(200), 20, 6, RedFormat);
+    const before: GroundBefore = {
+      cells: new Set(Array.from({ length: 20 }, (_, col) => 2 * 20 + col)),
+      grid: { y: new Float32Array(now.length).fill(FLOOR_Y), vertsX: VERTS_X, stepM: STEP },
+      meshes: [heightsBefore(geometry)],
+      paints: [paintBefore(paint, 4, 16), paintBefore(cells, 1, 4)],
+    };
+    // What the view's own patches write: the row's heights, its paint and its cells' amounts.
+    const pixels = paint.image.data as Uint8Array;
+    now.forEach((y, v) => positions.setY(v, y));
+    for (let row = 8; row < 12; row++) {
+      pixels.fill(20, (row * WIDTH + 3) * 4, (row * WIDTH + 60) * 4);
+    }
+    (cells.image.data as Uint8Array).fill(0, 40, 60);
+    const after = [pixels.slice(), (cells.image.data as Uint8Array).slice()];
+    return { positions, now, paint, cells, before, after };
+  }
+  const heights = (positions: BufferAttribute) =>
+    Float32Array.from({ length: positions.count }, (_, v) => positions.getY(v));
+
+  it('starts on the old ground and ends on the new one, to the bit', () => {
+    const { positions, now, paint, cells, before, after } = change();
+    const drawn = [paint, cells].map(({ image }) => image.data as Uint8Array);
+    const rock = new RisingRock(before, now, 2550);
+    assert.deepEqual(heights(positions), before.grid.y);
+    for (const data of drawn)
+      assert.ok(
+        data.every((byte) => byte === 200),
+        'and in its paint'
+      );
+    for (const s of [ROCK_WHOLE_S, Infinity]) {
+      rock.draw(0);
+      rock.draw(s);
+      assert.deepEqual(heights(positions), now);
+      assert.deepEqual(drawn, after);
+    }
+  });
+
+  it('comes up beside the arch first, in lumps, and never drops back', () => {
+    const { positions, now, before } = change();
+    const rock = new RisingRock(before, now, 2550);
+    const share = (x: number) => {
+      const v = 20 * VERTS_X + Math.round(x / STEP);
+      return (positions.getY(v) - FLOOR_Y) / (now[v]! - FLOOR_Y);
+    };
+    const along = (from: number) => Array.from({ length: 16 }, (_, i) => share(from + 33 * i));
+    const mean = (all: number[]) => all.reduce((sum, u) => sum + u, 0) / all.length;
+    rock.draw(SPEC.ROCK.STARTS_S);
+    let last = heights(positions);
+    assert.deepEqual(last, before.grid.y, 'nothing before it starts');
+    for (let s = SPEC.ROCK.STARTS_S; s <= ROCK_WHOLE_S; s += 0.1) {
+      rock.draw(s);
+      const drawn = heights(positions);
+      assert.ok(
+        drawn.every((y, v) => y >= last[v]! - 1e-3),
+        `${s}`
+      );
+      last = drawn;
+    }
+    rock.draw(SPEC.ROCK.STARTS_S + SPEC.ROCK.RISES_S / 2);
+    const [near, far] = [along(2300), along(4400)];
+    assert.ok(mean(near) > mean(far) + 0.1);
+    assert.ok(Math.max(...near) - Math.min(...near) > 0.1, 'not as one lid');
+  });
+
+  it('hands the card only what it moved, and says how far under the ground it is', () => {
+    const { positions, now, paint, cells, before } = change();
+    const rock = new RisingRock(before, now, 2550);
+    assert.deepEqual(paint.updateRanges, [], 'whole, the first time');
+    positions.clearUpdateRanges();
+    rock.draw(3);
+    const [first, end] = [16 * VERTS_X, 25 * VERTS_X];
+    assert.deepEqual(positions.updateRanges, [{ start: first * 3, count: (end - first) * 3 }]);
+    assert.deepEqual(
+      paint.updateRanges,
+      [8, 9, 10, 11].map((row) => ({ start: (row * WIDTH + 3) * 4, count: 57 * 4 }))
+    );
+    assert.deepEqual(cells.updateRanges, [], 'a texture of one channel goes whole');
+    for (const v of [18 * VERTS_X + 40, 20 * VERTS_X + 81, 24 * VERTS_X + 3]) {
+      const [x, z] = [(v % VERTS_X) * STEP, Math.floor(v / VERTS_X) * STEP];
+      assert.ok(Math.abs(rock.lagAt(x, z) - (now[v]! - positions.getY(v))) < 1e-2);
+    }
+    assert.equal(rock.lagAt(2550, 1200), 0, 'and nothing where the ground did not change');
+  });
+
+  it('keeps what stands on it in the old floor till it comes, by the ground it stands on', () => {
+    const { now, before } = change();
+    const rock = new RisingRock(before, now, 2550);
+    // On the rock's last few metres, which its drawn edge slopes away under.
+    const [x, z, y] = [2550, 770, -42];
+    const rise = y - FLOOR_Y;
+    assert.ok(rock.lagAt(x, z) < rise / 2, 'the premise');
+    assert.ok(Math.abs(rock.sunkAt(x, z, y) - rise * (1 + SPEC.ROCK.BURIES)) < 1e-6);
+    assert.equal(rock.sunkAt(x, z, FLOOR_Y), 0, 'what stands as low as before stays');
+    rock.draw(3);
+    const half = rock.sunkAt(x, z, y);
+    assert.ok(half > 0 && half < rise);
+    rock.draw(ROCK_WHOLE_S);
+    assert.equal(rock.sunkAt(x, z, y), 0);
+  });
+});
+
+/**
+ * Sorrowgate's ground, and the change its arch falls on, both the mission's own: the arch's row
+ * turns to rock, and the Service Lock is cut back through it in the same tick.
+ */
+function sorrowgate() {
+  const ground = terrainFor(missionMapById(PROLOGUE_SORROWGATE.mapId)!);
+  const terrain = ground.serialize();
+  const painted = ground.revision;
+  const shapes = PROLOGUE_SORROWGATE.beats.filter((beat) => beat.kind === 'ground');
+  const { atTick } = shapes.find(({ region }) => region === 'arch-span')!;
+  for (const beat of shapes.filter((other) => other.atTick === atTick)) {
+    const { x, y, widthM, heightM } = PROLOGUE_SORROWGATE.regions.find(
+      ({ id }) => id === beat.region
+    )!;
+    ground.fillGround(x, y, widthM, heightM, beat);
+  }
+  const fallen = ground.changesSince(painted);
+  assert.equal(fallen.length, 22, 'the row, and the lock’s two cells again');
+  return { terrain, fallen };
+}
+
+/** `run`, six seconds on by the page's clock: every fall under way has run out. */
+function sixSecondsOn(run: () => void): void {
+  const now = performance.now;
+  const clock = mock.method(performance, 'now', () => now.call(performance) + 6000);
+  try {
+    run();
+  } finally {
+    clock.mock.restore();
+  }
+}
+
+/** The same numbers to the bit. A failed `deepEqual` of a whole picture runs out of memory. */
+function identical(a: ArrayLike<number>, b: ArrayLike<number>, why: string): void {
+  assert.equal(a.length, b.length, why);
+  let off = 0;
+  while (off < a.length && Object.is(a[off], b[off])) off++;
+  assert.ok(off === a.length, `${why}: ${a[off]} for ${b[off]} at ${off} of ${a.length}`);
+}
+
+describe('when the view plays it', () => {
+  before(async () => {
+    const scene = await modelOf(ARCH.slug);
+    for (const high of [false, true]) {
+      const template = buildLandmarkTemplate(scene, ROW, 'sorrowgate', { high });
+      primeLandmarkTemplate(template, 'sorrowgate', false, high);
+    }
+    // And every prop the map can stand, for what comes up with the rock and what does not.
+    for (const spec of ENVIRONMENT_PROPS) {
+      const lit = templateLighting(spec, true);
+      const model = await modelOf(spec.slug);
+      const { footprintM, swayM, slug } = spec;
+      primeEnvTemplate(
+        slug,
+        buildTemplate(model, footprintM, swayM, 'sorrowgate', lit),
+        'sorrowgate',
+        lit
+      );
+    }
+  });
+  after(() => {
+    resetLandmarkModels();
+    resetEnvironmentModels();
+  });
+
+  interface View {
+    environment: EnvironmentLayer;
+    terrainMesh: Mesh;
+    groundYAt(xM: number, zM: number): number;
+  }
+  interface VolumeAttributes {
+    getAttribute(name: 'aCentre'): { data: { array: Float32Array; count: number } };
+  }
+  /** What a placed view draws its ground from, and the ground round it. */
+  interface Placed {
+    environment: EnvironmentLayer;
+    rising: RisingRock | null;
+    searchGround: DataTexture;
+    pools: DataTexture;
+    apronPools: { value: DataTexture };
+    embers: Points;
+    high: { volumes: { geometry: BufferGeometry & VolumeAttributes } };
+    groundYAt(xM: number, zM: number): number;
+    terrainMesh: Mesh;
+    litSurface: { albedo: DataTexture; relief: DataTexture };
+    detailTexture: DataTexture;
+    basaltTexture: DataTexture;
+    edges: { positions: BufferAttribute }[];
+    apron: {
+      mesh: Mesh;
+      lit: {
+        surface: { albedo: DataTexture; relief: DataTexture };
+        silt: { strengthTexture: DataTexture; basaltTexture: DataTexture };
+      };
+    };
+  }
+  type Probes = {
+    __perspectiveQuality: (quality: 'low' | 'high') => string;
+    __archStudy: (switches: { fallS: number | null }) => unknown;
+  };
+  /** The prologue at one quality on its first ground, and what the tests read off it. */
+  async function prologue(quality: 'low' | 'high') {
+    const world = await boot({ look: 'sorrowgate' });
+    const probes = (globalThis as unknown as { window: Probes }).window;
+    assert.equal(probes.__perspectiveQuality(quality), quality);
+    const view = world.conn as unknown as View;
+    const { terrain, fallen } = sorrowgate();
+    const frames = (n: number) => {
+      world.gl.finishLinking();
+      world.frame(n);
+    };
+    return {
+      ...world,
+      view,
+      terrain,
+      fallen,
+      frames,
+      stand: () => {
+        // The ground first: the arch stands from what a session's own ground says.
+        world.conn.setTerrain(terrain);
+        world.conn.setMap('sorrowgate');
+        frames(2);
+      },
+      hold: (fallS: number | null) => probes.__archStudy({ fallS }),
+      quality: (to: 'low' | 'high') => probes.__perspectiveQuality(to),
+      /** The drawn ground's height at the vertex nearest a place. */
+      drawnY: (xM: number, zM: number) => {
+        const positions = view.terrainMesh.geometry.getAttribute('position');
+        let best = 0;
+        let near = Infinity;
+        for (let v = 0; v < positions.count; v++) {
+          const off = Math.hypot(positions.getX(v) - xM, positions.getZ(v) - zM);
+          if (off < near) [near, best] = [off, positions.getY(v)];
+        }
+        return best;
+      },
+      /** The stones the last frame drew. */
+      stones: () =>
+        world.gl.frameDraws.flat().filter((object: Object3D) => object.name.includes(':stones:')),
+    };
+  }
+  /** Under the arch's crown, in the middle of its row. */
+  const UNDER = [2550, 2125] as const;
+
+  it('draws the old ground under the falling stones, and answers by the new', async () => {
+    const it = await prologue('high');
+    const linked = new Set<string>();
+    const compile = it.gl.compile.bind(it.gl);
+    it.gl.compile = (scene) => {
+      scene.traverse(({ name }) => void (name.includes(':stones:') && linked.add(name)));
+      return compile(scene);
+    };
+    it.gl.extensionNames.add('KHR_parallel_shader_compile');
+    try {
+      it.stand();
+      const floor = it.drawnY(...UNDER);
+      assert.equal(it.stones().length, 0, 'none is drawn while the arch stands');
+      assert.equal(linked.size, 3, 'and each one’s program has linked');
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      assert.equal(it.stones().length, 3, 'one draw a material');
+      assert.ok(Math.abs(it.drawnY(...UNDER) - floor) < 1e-3, 'the floor it stood on');
+      const rock = it.view.groundYAt(...UNDER);
+      assert.ok(rock > floor + 200, 'orders and marks have the rock from the first frame');
+
+      it.hold(3);
+      it.frames(2);
+      const rising = it.drawnY(...UNDER);
+      assert.ok(rising > floor + 20 && rising < rock - 20, `${floor} ${rising} ${rock}`);
+      it.hold(SPEC.END_S);
+      it.frames(2);
+      assert.equal(it.stones().length, 0, 'the last is under the floor');
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      assert.ok(Math.abs(it.drawnY(...UNDER) - rock) < 1);
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('cuts to the ruin on a reload or a reconnection, in a hidden page, under reduced motion, at Low, and on a switch of the quality', async () => {
+    const cases = {
+      reload: async () => {
+        const it = await prologue('high');
+        for (const { index, ceilingM } of it.fallen) it.terrain.ceiling[index] = ceilingM;
+        it.stand();
+        return it;
+      },
+      // The page keeps its view: the opening ground comes again, and its history in the same task.
+      reconnection: async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.conn.applyGround(it.fallen);
+        it.frames(2);
+        assert.equal(it.stones().length, 3);
+        sixSecondsOn(() => it.frames(2));
+        it.conn.setTerrain(it.terrain);
+        it.conn.applyGround(it.fallen);
+        assert.equal(it.view.environment.fall, null);
+        return it;
+      },
+      // No frame is drawn while the page is hidden: the first comes long after the change.
+      'a hidden page': async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.conn.applyGround(it.fallen);
+        sixSecondsOn(() => it.frames(1));
+        assert.equal(it.view.environment.fall, null);
+        assert.ok(
+          Math.abs(it.view.environment.dust.seconds! - 6) < 0.1,
+          'its dust as old as the change'
+        );
+        return it;
+      },
+      'reduced motion': async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.view.environment.setReducedMotion(true);
+        it.hold(1);
+        it.conn.applyGround(it.fallen);
+        return it;
+      },
+      'reduced motion, halfway': async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.hold(1);
+        it.conn.applyGround(it.fallen);
+        it.frames(2);
+        assert.equal(it.stones().length, 3);
+        it.view.environment.setReducedMotion(true);
+        return it;
+      },
+      Low: async () => {
+        const it = await prologue('low');
+        it.stand();
+        it.hold(1);
+        it.conn.applyGround(it.fallen);
+        return it;
+      },
+      'a switch': async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.hold(1);
+        it.conn.applyGround(it.fallen);
+        it.frames(2);
+        it.quality('low');
+        it.frames(2);
+        it.quality('high');
+        return it;
+      },
+    };
+    for (const [name, play] of Object.entries(cases)) {
+      const it = await play();
+      try {
+        it.frames(2);
+        assert.equal(it.stones().length, 0, name);
+        assert.ok(Math.abs(it.drawnY(...UNDER) - it.view.groundYAt(...UNDER)) < 1, name);
+      } finally {
+        it.teardown();
+      }
+    }
+  });
+
+  it('keeps the ruin and what stands on the rock down until the rock is up', async () => {
+    const it = await prologue('high');
+    try {
+      it.stand();
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      const { group } = it.view.environment;
+      const drawn = (name: string) =>
+        group.children.filter((child): child is InstancedMesh => child.name.includes(name));
+      const ruin = drawn(':ruined:');
+      assert.equal(ruin.length, 3, 'the premise: the ruin stands, a draw a material');
+      const debris = () => {
+        const shader = { ...ShaderLib.standard, uniforms: {} as Record<string, { value: number }> };
+        (ruin[0]!.material as Material).onBeforeCompile(shader as never, null as never);
+        return shader.uniforms.uFallT!.value;
+      };
+      // Every prop, on the new rock and off it: where each instance is drawn.
+      const props = group.children.flatMap((child) =>
+        !(child instanceof InstancedMesh) || child.name.includes(ARCH.slug)
+          ? []
+          : Array.from({ length: child.count }, (_, k) => () => {
+              const place = new Matrix4();
+              child.getMatrixAt(k, place);
+              const [x, y, z] = place.elements.slice(12) as [number, number, number];
+              return { x, y, z };
+            })
+      );
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      // What stands on the rock once that is up, a crag to a cell or two, and all the rest.
+      const onRock = ({ y, z }: { y: number; z: number }) => z >= 2000 && z < 2250 && y > -100;
+      const risers = props.filter((prop) => onRock(prop()));
+      const others = props.filter((prop) => !onRock(prop()));
+      assert.ok(risers.length > 20 && others.length > 300, `${risers.length} and ${others.length}`);
+      const at = (s: number) => {
+        it.hold(s);
+        it.frames(2);
+        return {
+          risers: risers.map((prop) => prop()),
+          others: others.map((prop) => prop()),
+          heap: ruin.map(({ position }) => position.y),
+          debris: debris(),
+        };
+      };
+      const end = at(ROCK_WHOLE_S);
+      assert.deepEqual(end.heap, [0, 0, 0]);
+      assert.equal(end.debris, 1);
+      const start = at(0);
+      assert.deepEqual(start.heap, [
+        -SPEC.RUBBLE.UNDER_M,
+        -SPEC.RUBBLE.UNDER_M,
+        -SPEC.RUBBLE.UNDER_M,
+      ]);
+      assert.ok(start.debris < 0, 'none of its last pieces hangs in the water yet');
+      assert.deepEqual(start.others, end.others, 'on another cell nothing moves');
+      start.risers.forEach(({ x, y, z }, i) => {
+        const floor = it.drawnY(x, z);
+        assert.ok(y < floor - 60, `one stands in the open at ${x}, ${z}: ${y} on ${floor}`);
+        assert.ok(end.risers[i]!.y > floor + 100, 'and on the rock at the end');
+      });
+      const half = at(3);
+      assert.ok(half.heap[0]! < -1 && half.heap[0]! > -SPEC.RUBBLE.UNDER_M + 1);
+      assert.ok(half.debris > 0.5 && half.debris < 1);
+      risers.forEach((_, i) => {
+        const [from, y, to] = [start, half, end].map((when) => when.risers[i]!.y);
+        assert.ok(y! > from! && y! < to!);
+      });
+      assert.deepEqual(at(0), start, 'and a clock turned back puts them back');
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('draws the stones in the veil the arch stood in', async () => {
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const { environment } = it.view;
+      environment.setShade((_x, _y, out) => void out.setRGB(0.4, 0.5, 0.6));
+      const shade = (of: string) =>
+        environment.group.children
+          .filter((child): child is InstancedMesh => child.name.includes(of))
+          .map(({ instanceColor }) => [...instanceColor!.array].map((c) => +c.toFixed(3)));
+      assert.deepEqual(shade(':stones:'), [
+        [0.4, 0.5, 0.6],
+        [0.4, 0.5, 0.6],
+        [0.4, 0.5, 0.6],
+      ]);
+      assert.deepEqual(shade(':intact:')[0], shade(':stones:')[0]);
+    } finally {
+      it.teardown();
+    }
+  });
+
+  /** The prologue as the campaign stands it: at High, in its place on the map, with ground all round it. */
+  function placed(moves: boolean) {
+    const home = WORLD_REGIONS.find(({ id }) => id === 'sorrowgate')!;
+    const view = new PerspectiveView('sorrowgate', home);
+    const gl = new HeadlessWebGLRenderer();
+    const host = createHost(1280, 720) as unknown as HTMLElement;
+    assert.ok(view.mount(host, () => gl.asRenderer(), gl.environment));
+    view.setGraphicsQuality('high');
+    view.setActive(true);
+    pumpAnimationFrames();
+    const { terrain, fallen } = sorrowgate();
+    view.setTerrain({ ...terrain, region: home.id });
+    view.setMap('sorrowgate');
+    pumpAnimationFrames(2);
+    const inside = view as unknown as Placed;
+    if (!moves) inside.environment.setReducedMotion(true);
+    const probes = (globalThis as unknown as { window: Probes }).window;
+    return {
+      terrain,
+      fallen,
+      rising: () => inside.rising,
+      /** How many heights of the ground are read from here on. */
+      countHeights: () => {
+        const read = inside.groundYAt.bind(view);
+        let count = 0;
+        inside.groundYAt = (xM, zM) => {
+          count++;
+          return read(xM, zM);
+        };
+        return () => count;
+      },
+      change: (cells: typeof fallen) => view.applyGround(cells),
+      at: (fallS: number | null) => {
+        probes.__archStudy({ fallS });
+        pumpAnimationFrames(2);
+      },
+      ground: () => groundOf(inside),
+      dressing: () => dressingOf(inside),
+      clear: () => view.clearTerrain(),
+      destroy: () => view.destroy(),
+    };
+  }
+
+  /** Everything the change writes that a frame draws the ground from. */
+  function groundOf(view: Placed) {
+    const { terrainMesh, apron, litSurface, detailTexture, basaltTexture, edges } = view;
+    const pixels = ({ image }: DataTexture) => (image.data as Uint8Array).slice();
+    const { surface, silt } = apron.lit;
+    return {
+      floor: heightsBefore(terrainMesh.geometry).y,
+      ring: heightsBefore(apron.mesh.geometry).y,
+      rim: Float32Array.from(edges.flatMap(({ positions }) => [...positions.array])),
+      paint: [litSurface.albedo, litSurface.relief, detailTexture, basaltTexture].map(pixels),
+      ringPaint: [surface.albedo, surface.relief, silt.strengthTexture, silt.basaltTexture].map(
+        pixels
+      ),
+    };
+  }
+
+  type Ground = ReturnType<typeof groundOf>;
+  /** The same ground to the bit, but for the rim, which is hung on it and may round by a hair. */
+  const same = ({ rim, ...drawn }: Ground, wanted: Ground, why: string) => {
+    for (const part of Object.keys(drawn) as (keyof typeof drawn)[]) {
+      const [now, then] = [drawn[part], wanted[part]].map((data) => [data].flat());
+      now!.forEach((data, k) => identical(data, then![k]!, `${why}: ${part} ${k}`));
+    }
+    assert.ok(
+      rim.every((m, i) => Math.abs(m - wanted.rim[i]!) < 1e-4),
+      `the rim: ${why}`
+    );
+  };
+
+  /** What stands and shines on that ground, and its heights as a beam and a hull read them. */
+  function dressingOf(view: Placed) {
+    const { environment, embers, high, pools, apronPools, searchGround } = view;
+    const place = new Matrix4();
+    const glows = high.volumes.geometry.getAttribute('aCentre').data;
+    return {
+      props: environment.group.children.flatMap((child) =>
+        !(child instanceof InstancedMesh) || child.name.includes(':stones:')
+          ? []
+          : Array.from({ length: child.count }, (_, k) => {
+              child.getMatrixAt(k, place);
+              return [...place.elements];
+            })
+      ),
+      embers: [...embers.geometry.getAttribute('position').array],
+      smoke: environment.ventSites.map(({ x, y, z }) => [x, y, z]),
+      /** A light in the water: where, how far, and its colour. */
+      glows: Array.from({ length: glows.count }, (_, k) =>
+        [...glows.array.slice(k * 8, k * 8 + 7)].map(Number)
+      ),
+      pools: (pools.image.data as Uint16Array).slice(),
+      past: (apronPools.value.image.data as Uint16Array).slice(),
+      heights: (searchGround.image.data as Uint16Array).slice(),
+    };
+  }
+
+  it('takes the map’s edge and the ground round it with it, and ends where a cut ends', () => {
+    const cuts = placed(false);
+    const [was, cut] = [cuts.ground(), (cuts.change(cuts.fallen), cuts.ground())];
+    cuts.destroy();
+    const falls = placed(true);
+    try {
+      const before = falls.ground();
+      assert.deepEqual(before, was, 'the premise: two views of one ground');
+      for (const part of ['floor', 'ring', 'rim'] as const) {
+        assert.notDeepEqual(cut[part], before[part], `the premise: the change moves the ${part}`);
+      }
+      falls.at(0);
+      falls.change(falls.fallen);
+      falls.at(0);
+      same(falls.ground(), before, 'the old ground, all of it, in the first frame');
+      falls.at(3);
+      for (const part of ['floor', 'ring', 'rim'] as const) {
+        const now = falls.ground()[part];
+        const moving = now.filter((y, v) => y > before[part][v]! + 1 && y < cut[part][v]! - 1);
+        assert.ok(moving.length > 0, `the ${part} is on its way`);
+      }
+      falls.at(ROCK_WHOLE_S);
+      same(falls.ground(), cut, 'the ground a cut gives');
+    } finally {
+      falls.destroy();
+    }
+  });
+
+  it('bakes no paint in the frame of the change, a little in each after it, and all before the rock starts', () => {
+    const falls = placed(true);
+    try {
+      const reads = falls.countHeights();
+      falls.at(0);
+      falls.change(falls.fallen);
+      const calls = falls.rising()!.waiting;
+      // The arch's row and the ring round it: a column of cells a call, and as many pixels of the ground beyond.
+      assert.ok(calls > 20, `${calls} calls wait`);
+      // The heights the searchlights' shadow and the light pools read, of the cells the change moves alone.
+      const cells = falls.terrain.cols * 3;
+      assert.ok(reads() < 1.2 * cells * 16 ** 2, `${reads()} heights read for ${cells} cells`);
+      const starts = SPEC.ROCK.STARTS_S - SPEC.ROCK.PAINT_AHEAD_S;
+      let last = calls;
+      for (let frame = 1; frame <= 60 * starts; frame++) {
+        falls.at(frame / 60);
+        const { waiting } = falls.rising()!;
+        assert.ok(last - waiting <= 1, `frame ${frame} makes ${last - waiting} calls`);
+        last = waiting;
+      }
+      assert.equal(last, 0, 'and the paint is ready when the rock is');
+    } finally {
+      falls.destroy();
+    }
+  });
+
+  it('keeps what stood and shone on the old floor till the rock is over it, and ends where a cut ends', () => {
+    const cuts = placed(false);
+    cuts.change(cuts.fallen);
+    pumpAnimationFrames(2);
+    const cut = cuts.dressing();
+    cuts.destroy();
+    const falls = placed(true);
+    try {
+      const before = falls.dressing();
+      const changed = new Set(falls.fallen.map(({ index }) => index));
+      for (const { index, ceilingM } of falls.fallen) {
+        if (falls.terrain.ceiling[index] === ceilingM) changed.delete(index);
+      }
+      assert.equal(changed.size, 18, 'the premise: the lock is as it was');
+      const on = (x: number, z: number) =>
+        changed.has(Math.floor(z / 250) * 20 + Math.floor(x / 250));
+      const stoodOn = before.props.filter(([, , , , , , , , , , , , x, , z]) => on(x!, z!));
+      const shoneOn = before.glows.filter(
+        ([x, , z, , r, g]) => on(x!, z!) && !(r! > g! && g! > 0.3 * r!)
+      );
+      const sparks = Array.from({ length: before.embers.length / 3 }, (_, k) =>
+        before.embers.slice(k * 3, k * 3 + 3)
+      ).filter(([x, , z]) => on(x!, z!));
+      assert.ok(stoodOn.length > 9 && shoneOn.length > 6 && sparks.length > 2, 'the premise');
+      const held = (all: number[][], one: number[]) =>
+        all.some((other) => other.every((m, i) => Object.is(m, one[i])));
+
+      falls.at(0);
+      falls.change(falls.fallen);
+      falls.at(0);
+      const first = falls.dressing();
+      for (const prop of stoodOn)
+        assert.ok(held(first.props, prop), `${prop.slice(12, 15)} stands`);
+      for (const spark of sparks) {
+        assert.ok(first.embers.some((_, i) => spark.every((m, k) => first.embers[i + k] === m)));
+      }
+      const smoked = before.smoke.filter(([x, , z]) => on(x!, z!));
+      assert.equal(smoked.length, 1);
+      assert.ok(held(first.smoke, smoked[0]!), 'a chimney smokes on');
+      identical(first.heights, before.heights, 'the heights a beam is cut by');
+      identical(first.past, before.past, 'the light past the map’s edge');
+      // The pools too, but where the arch's lamps shone, which go out at once.
+      const wide = falls.terrain.cols * 16 * 4;
+      for (let i = 0; i < first.pools.length; i++) {
+        const xM = (((i % wide) >> 2) / 16) * 250;
+        if (Math.abs(xM - 2550) < 500) continue;
+        assert.equal(first.pools[i], before.pools[i], `the pools at ${xM}`);
+      }
+      const glowAt = ({ glows }: typeof first, [x, y, z]: number[]) =>
+        glows.find((glow) => glow[0] === x && glow[1] === y && glow[2] === z)!;
+      for (const glow of shoneOn)
+        assert.deepEqual(glowAt(first, glow), glow, 'a light in the water');
+
+      falls.at(3);
+      const half = falls.dressing();
+      for (const glow of shoneOn) {
+        const share = (glowAt(half, glow)[5]! + 1e-9) / (glow[5]! + 1e-9);
+        assert.ok(share > 0 && share < 1, `goes out as the rock comes: ${share}`);
+      }
+
+      // The rock is up: nothing is left to see of it, though its props stand yet.
+      falls.at(ROCK_WHOLE_S);
+      const up = falls.dressing();
+      for (const glow of shoneOn) assert.deepEqual(glowAt(up, glow).slice(4), [0, 0, 0]);
+      // The pools' light alone: the ground's heights beside it follow with the dressing.
+      const lit = (pools: Uint16Array) => pools.filter((_, i) => i % 4 !== 3);
+      for (const part of ['pools', 'past'] as const) identical(lit(up[part]), lit(cut[part]), part);
+      identical(up.heights, cut.heights, 'the heights a beam is cut by');
+      const { floor } = falls.ground();
+      /** The drawn ground at a place, between its vertices, four to a cell each way. */
+      const drawnAt = (x: number, z: number) => {
+        const [u, w] = [x / 62.5, z / 62.5];
+        const [col, row] = [Math.floor(u), Math.floor(w)];
+        const y = (dx: number, dz: number) =>
+          floor[(row + dz) * (falls.terrain.cols * 4 + 1) + col + dx]!;
+        const [north, south] = [0, 1].map((dz) => y(0, dz) + (y(1, dz) - y(0, dz)) * (u - col));
+        return north! + (south! - north!) * (w - row);
+      };
+      for (const [, , , , , , , , , , , , x, y, z] of stoodOn) {
+        const over = drawnAt(x!, z!) - y!;
+        assert.ok(over > 100, `${over} m of rock over the foot of the one at ${x}, ${z}`);
+      }
+
+      // And with the fall over, the dressing is the one a cut lays.
+      sixSecondsOn(() => falls.at(null));
+      assert.equal(falls.rising(), null);
+      const last = falls.dressing();
+      for (const part of ['props', 'embers', 'smoke', 'glows'] as const) {
+        identical(last[part].flat(), cut[part].flat(), part);
+      }
+      for (const part of ['pools', 'past', 'heights'] as const)
+        identical(last[part], cut[part], part);
+    } finally {
+      falls.destroy();
+    }
+  });
+
+  it('lets a fall go with the session’s ground', () => {
+    const falls = placed(true);
+    try {
+      falls.at(2);
+      falls.change(falls.fallen);
+      falls.at(2);
+      assert.ok(falls.rising() !== null, 'the premise');
+      falls.clear();
+      assert.equal(falls.rising(), null);
+      pumpAnimationFrames(2);
+    } finally {
+      falls.destroy();
+    }
+  });
+
+  it('takes a second change into the fall under way', () => {
+    const cuts = placed(false);
+    const [first, second] = [cuts.fallen.slice(5), cuts.fallen.slice(0, 5)];
+    cuts.change(first);
+    const firstAlone = cuts.ground().floor;
+    cuts.change(second);
+    const cut = cuts.ground();
+    cuts.destroy();
+    const falls = placed(true);
+    try {
+      falls.at(2.5);
+      falls.change(first);
+      falls.at(2.5);
+      const halfway = falls.ground().floor;
+      falls.change(second);
+      falls.at(2.5);
+      const both = falls.ground().floor;
+      const ofFirst = both.filter((_, v) => firstAlone[v] === cut.floor[v]);
+      assert.deepEqual(
+        ofFirst,
+        halfway.filter((_, v) => firstAlone[v] === cut.floor[v]),
+        'what was going up goes on from where it was'
+      );
+      assert.notDeepEqual(both, halfway, 'and the rest joins it');
+      falls.at(ROCK_WHOLE_S);
+      same(falls.ground(), cut, 'the ground a cut gives');
+    } finally {
+      falls.destroy();
+    }
+  });
+});
