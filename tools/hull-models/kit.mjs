@@ -2652,9 +2652,10 @@ export function flangedPipes(root, { pipe: pipeMat, flange: flangeMat }, opts = 
  * the Order's, while the Commune's kept the face slab, a 0.63 m² dot past
  * its roof. #894 found three fixtures under one name and made the crown
  * strip the drum cowls' one fixture: on the Order's and the Commune's the
- * slab lies level along the ridge, flush with the cowl's end over the
- * face, its underside a little under the ridge and its top a hair proud,
- * so the crown passes through it and the whole slab shows from above.
+ * slab lies level along the ridge, at the cowl's end over the face (the
+ * Commune's 6 cm proud of it, #2251), its underside a little under the
+ * ridge and its top a hair proud, so the crown passes through it and the
+ * whole slab shows from above.
  * That is `maw.at` and `maw.rot`, each file's own; the default is the
  * Commune's, on its `crusher_roof`. The Directorate's is not a slab at
  * all: on a Directorate model a lit slab on the outside of the cowl is
@@ -2695,11 +2696,13 @@ export function crusher(root, mats, opts = {}) {
       rot: crusherDome.rot,
       scale: crusherDome.scale,
     },
-    // The Commune's: 1.5 of a unit along the house's own axis from its
-    // centre, so the slab ends flush with the roof's forward end.
+    // The Commune's: 1.505 of a unit along the house's own axis from its
+    // centre, so the slab's end stands 6 cm proud of the roof's forward end
+    // on the built yard. Flush, the two ends were one plane under two
+    // finishes, and flickered (#2251).
     maw = {
       size: [1.7, 0.3, 1.3],
-      at: [5.2 + 1.5 * Math.cos(0.25), 5.13, -2.2 + 1.5 * Math.sin(0.25)],
+      at: [5.2 + 1.505 * Math.cos(0.25), 5.13, -2.2 + 1.505 * Math.sin(0.25)],
       rot: [0, -0.25, 0],
     },
   } = opts;

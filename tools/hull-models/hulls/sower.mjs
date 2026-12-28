@@ -318,6 +318,8 @@ pelagia.edgeLights(root, light, {
     [32, 18],
   ],
 });
-pelagia.navMarks(root, light, { marks: [['stem_light', -32, 6.65]], w: 1.2, h: 0.4, d: 0.8 });
+// The bar is 0.9 across on a keel 0.8 thick, 5 cm proud a side: at the keel's
+// own thickness its flanks lay in the keel's, two finishes in one plane (#2251).
+pelagia.navMarks(root, light, { marks: [['stem_light', -32, 6.65]], w: 1.2, h: 0.4, d: 0.9 });
 
 await exportGlb(root, 'sower-pelagia.glb', { trim: pelagia.TRIM });
