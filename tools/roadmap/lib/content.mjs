@@ -855,6 +855,17 @@ export const items = {
   2405: 'A new ship stopping beside its shipyard when buildings stand close around it',
   2408: 'A carrier’s craft taking the long way round it beside rock, and reaching the fight late',
   2409: 'A ship stopping for good beside rock when the way on climbs or dives somewhere off to the side',
+  2413: 'Glowing coral lighting the walls of the Kelp Labyrinth in the High look',
+  2417: 'The Kelp Labyrinth’s walls looking like worn rock, not ruled boxes, in the High look',
+  2419: 'A ship following the seabed getting stuck under the edge of a ledge it was sent to',
+  2424: 'Ribs and ledges in the rock of the Kelp Labyrinth’s walls, in the High look',
+  2427: 'The seabed keeping its old look when you change the graphics quality while the picture is lost',
+  2428: 'A ship sent to the edge of a shelf ending up over the deep water beside it',
+  2429: 'A cloud of dust you can see when the arch at Sorrowgate falls, in the High look',
+  2432: 'The dust of the falling arch at Sorrowgate being too dark to see in the Low look',
+  2435: 'The arch at Sorrowgate falling apart over a few seconds, not vanishing in an instant',
+  2440: 'The game freezing for a moment as the arch at Sorrowgate falls',
+  2442: 'The defeat screen saying nobody won once the winner has left the match',
   1574: 'The game online, played by people who did not build it, and its first tagged version',
 };
 
