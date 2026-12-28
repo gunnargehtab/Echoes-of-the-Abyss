@@ -330,7 +330,7 @@ describe('the court adjourns, and reads the count it was left with', () => {
 describe('the wounded dome complains before it comes down (#2232)', () => {
   it('starts a full minute out, gets louder twice, and stops with the mission', () => {
     // docs/mission-sorrowgate.md §8, 19:00: "complains, continuously, and gets louder
-    // as the mass approaches it". Off the views the room would have sent.
+    // as it fails, at 19:20 and at 19:40". Off the views the room would have sent.
     const said = passiveRun()
       .views.map(({ tick, complaint }) => ({ tick, complaint }))
       .filter(({ complaint }, i, all) => complaint?.level !== all[i - 1]?.complaint?.level);
