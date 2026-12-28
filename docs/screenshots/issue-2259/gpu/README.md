@@ -8,7 +8,7 @@ The run [#2448](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2448) o
 - **The first loss of a match froze the picture for 1.05 to 1.18 s**, so the player missed half of the wreck's 2.2 s.
   `main` holds nothing there. **#2448 fixed it** in `b0cc1878d`, and [a second run](#the-fix-built-in) the same day
   confirms it.
-- **The look matches the target**, and Low draws nothing. The owner's call on these frames is still open.
+- **The look matches the target**, and Low draws nothing. The owner accepted it as built on these frames, the same day.
 - **Gate 6 passes:** a wreck costs no more than the living hull it replaces.
 
 ## The freeze

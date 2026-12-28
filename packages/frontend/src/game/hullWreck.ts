@@ -23,30 +23,35 @@ import { flashedGlow, hash, type HullHits } from './hullHit.ts';
 import type { RosterBatches } from './rosterBatches.ts';
 import type { RosterModelInstance } from './rosterModels.ts';
 
-/** TUNABLE — how long a wreck is drawn. The owner picked "about 2 s" on #2259's mock-up. */
+/**
+ * SPEC, this one and those below (docs/art-direction.md "UI FX"): the owner accepted the
+ * look as built on 28 December 2026, on the named GPU's frames (#2259).
+ *
+ * How long a wreck is drawn. The owner picked "about 2 s" on the mock-up.
+ */
 export const WRECK_LIFE_MS = 2200;
-/** TUNABLE — by when its lamps are out: before the hull is gone, so it is seen dark. */
+/** SPEC — by when its lamps are out: before the hull is gone, so it is seen dark. */
 export const WRECK_LAMPS_MS = 1500;
-/** TUNABLE — the jolt its lamps open on, the blow that took it: a hit's flash, shorter. */
+/** SPEC — the jolt its lamps open on, the blow that took it: a hit's flash, shorter. */
 export const WRECK_FLASH_MS = 140;
 /**
- * TUNABLE — the gutter: the lamps hold a random share of what is left for a fourteenth of
+ * SPEC — the gutter: the lamps hold a random share of what is left for a fourteenth of
  * a second at a time, a smaller share as they die. The eye follows a light that stutters
  * out; one that fades evenly reads as the hull getting farther away.
  */
 export const WRECK_GUTTER_HZ = 14;
 export const WRECK_GUTTER_DEPTH = 0.85;
-/** TUNABLE — how far a hull sinks in its life, in its own drawn half-lengths. */
+/** SPEC — how far a hull sinks in its life, in its own drawn half-lengths. */
 export const WRECK_SINK = 1.1;
-/** TUNABLE — the share of its way a hull keeps, and how fast the water takes that. */
+/** SPEC — the share of its way a hull keeps, and how fast the water takes that. */
 export const WRECK_DRIFT = 0.6;
 const WRECK_DRAG_PER_S = 0.8;
-/** TUNABLE — how far a hull lists and noses down by the end, radians. */
+/** SPEC — how far a hull lists and noses down by the end, radians. */
 export const WRECK_ROLL = 0.6;
 export const WRECK_PITCH = 0.22;
-/** TUNABLE — the share of its life a wreck is drawn whole before it thins away. */
+/** SPEC — the share of its life a wreck is drawn whole before it thins away. */
 export const WRECK_FADE_FROM = 0.3;
-/** TUNABLE — one bubble leaves a wreck this often, over this share of its life. */
+/** SPEC — one bubble leaves a wreck this often, over this share of its life. */
 export const WRECK_BUBBLE_MS = 60;
 export const WRECK_BUBBLE_SHARE = 0.8;
 

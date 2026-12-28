@@ -3,13 +3,13 @@
 A hull or a building of the player's own that was destroyed left the world view between two frames
 ([#2259](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2259)). At High it is now drawn 2.2 s more: its
 lamps jolt and gutter out, a hull lists and sinks along its way, and it thins away. At Low it leaves at once, as before.
-[art-direction.md](../../art-direction.md), "UI FX", has the rule and its numbers, all TUNABLE.
+[art-direction.md](../../art-direction.md), "UI FX", has the rule and its numbers, SPEC since the owner accepted the look.
 
 **Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The run on the owner's
 GTX 1070 is [gpu/README.md](gpu/README.md), of `fa214b512`: the look matches the target, Low draws nothing and gate 6
 passes, and the first loss of a match froze the picture for 1.05 to 1.18 s. `b0cc1878d` fixes the cause, as below, and
-the card's second run confirms it: 33 ms at most at a match's first loss, in four drives, with no program linked. The
-owner's call on the GPU frames is open.
+the card's second run confirms it: 33 ms at most at a match's first loss, in four drives, with no program linked. **The
+owner accepted the look as built on 28 December 2026**, on those GPU frames.
 
 ## The target
 

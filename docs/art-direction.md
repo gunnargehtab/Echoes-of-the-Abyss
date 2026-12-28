@@ -228,6 +228,10 @@ hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 **Ribs on a worn wall** ([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424))
 were accepted on 28 December 2026, on the named GPU's frames of
 [issue-2424](screenshots/issue-2424/gpu/README.md), and their numbers are SPEC too.
+**A lost own hull going dark** ([#2259](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2259))
+was accepted on 28 December 2026, on the named GPU's frames of
+[issue-2259](screenshots/issue-2259/gpu/README.md), and its numbers are SPEC too
+([UI FX](#ui-fx)).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -4748,29 +4752,32 @@ spray.
 
 A hull or a building of the player's own that is lost (#2259) is drawn about two seconds
 more, at High. At Low it leaves between two frames, as it always did: the owner's call of
-28 December 2026, since Low does not move for a look in development. Its lamps jolt as a
-hit's do, for 0.14 s, then gutter out inside 1.5 s, holding a random share of what is left
-for a fourteenth of a second at a time: a dead hull makes no sound, and its lamps are its
-sound (gate 3). A hull keeps a share of its way, lists up to 0.6 rad to one side, noses
-down 0.22 rad and sinks 1.1 of its drawn half-length, never under the ground. A building
-stays where it stands, on its footing at whatever scale the camera draws it. Either is
-whole for the first 30% of its 2.2 s and then thins away, by a hash and no blend, so its
-cladding stays opaque where it is still drawn. A part that blends already, a Spore Veil's
-haze or a Sounding Spire's shimmer, keeps its blend and its own faintness, less what is
-gone. One bubble in the faction glow climbs off a wreck every 60 ms for the first 80%. No
-hit's spray is thrown for a loss: the owner picked the hull going dark over the spray, and
-the frames picked from show the trail alone. The trigger is the server's `Lost`
-self-event, and the wreck starts where the entity was last drawn, so nothing unresolved is
-drawn. It is a draw and no entity: nothing reads it, and it leaves no mark on the chart,
-whose cross and log row are the record ([ui-ux.md](ui-ux.md) §5). A site, or a hull still
-drawn as its flat sprite, has no model to keep and leaves at once, as at Low: the owner's
-call of 28 December 2026. Reduced motion keeps the jolt and holds the wreck where it was:
-its lamps fall evenly and it thins away, with no gutter, list, sinking or bubbles.
+28 December 2026, made while the look was in development, when Low does not move. Its
+lamps jolt as a hit's do, for 0.14 s, then gutter out inside 1.5 s, holding a random share
+of what is left, down to 15% of it by the end, for a fourteenth of a second at a time: a
+dead hull makes no sound, and its lamps are its sound (gate 3). A hull keeps 0.6 of its
+way at first, which the water takes at 0.8 a second, lists up to 0.6 rad to one side,
+noses down 0.22 rad and sinks 1.1 of its drawn half-length, never under the ground. A
+building stays where it stands, on its footing at whatever scale the camera draws it.
+Either is whole for the first 30% of its 2.2 s and then thins away, by a hash and no
+blend, so its cladding stays opaque where it is still drawn. A part that blends already, a
+Spore Veil's haze or a Sounding Spire's shimmer, keeps its blend and its own faintness,
+less what is gone. One bubble in the faction glow climbs off a wreck every 60 ms for the
+first 80%. No hit's spray is thrown for a loss: the owner picked the hull going dark over
+the spray, and the frames picked from show the trail alone. The trigger is the server's
+`Lost` self-event, and the wreck starts where the entity was last drawn, so nothing
+unresolved is drawn. It is a draw and no entity: nothing reads it, and it leaves no mark
+on the chart, whose cross and log row are the record ([ui-ux.md](ui-ux.md) §5). A site, or
+a hull still drawn as its flat sprite, has no model to keep and leaves at once, as at Low:
+the owner's call of 28 December 2026. Reduced motion keeps the jolt and holds the wreck
+where it was: its lamps fall evenly and it thins away, with no gutter, list, sinking or
+bubbles.
 
-*The look is in development.* The owner picked it on 28 December 2026 from a software
-rasteriser's mock-up of three options ([issue-2259](screenshots/issue-2259/README.md)),
-and the named GPU's frames are in [its run](screenshots/issue-2259/gpu/README.md); the
-owner's call on them is open. Every number above is TUNABLE, in `hullWreck.ts`.
+*Accepted as built on 28 December 2026, by the owner, on the named GPU's frames
+([issue-2259/gpu](screenshots/issue-2259/gpu/README.md)).* The owner picked it that day
+from a software rasteriser's mock-up of three options
+([issue-2259](screenshots/issue-2259/README.md)). Every number above is SPEC, in
+`hullWreck.ts`.
 
 A live Tier-4 track whose hp falls between two readings (#1517) takes the same hit on the
 chart, beside its sprite: a pale flash swelling as it fades and the same spray, bubbles in
