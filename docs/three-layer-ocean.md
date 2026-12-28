@@ -151,7 +151,7 @@ The ground already has a shape; now it gets geometry.
   instead of merely darkening the fill. It keeps every existing constraint: amplitude belongs
   to the biome, the simulation never reads it, and no gameplay quantity may ever derive from
   it. Texture, not information — now with a third dimension. Below the mesh's 62.5 m vertex
-  step (31.25 m on the Kelp Labyrinth at High, [map-visuals.md](map-visuals.md) §4), silt dunes, ripples and scours are shaded rather than displaced, and loose stone
+  step (31.25 m on a map drawn worn at High, [map-visuals.md](map-visuals.md) §4), silt dunes, ripples and scours are shaded rather than displaced, and loose stone
   sits sunk partly into them ([art-direction.md](art-direction.md#silt-detail-and-seated-stones--spec)).
 - **Biome texturing carries the existing rules.** Hue belongs to the biome, depth is
   luminance, albedo mottling stays hue-preserving and centred on the fill. Vent embers become

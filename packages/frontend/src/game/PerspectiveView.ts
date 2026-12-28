@@ -131,6 +131,7 @@ import {
   buildHeightGrid,
   edgeRing,
   type EdgePoint,
+  gridIndices,
   patchHeightGrid,
   type HeightGrid,
   DEPTH_VISUAL_M_PER_M,
@@ -1699,8 +1700,18 @@ export class PerspectiveView {
    * (`setMap`, `applyGraphicsQuality`).
    */
   private get erodedGround(): boolean {
-    if (this.look === 'free-water') return true;
-    return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
+    return this.look === 'free-water' || this.wornMap;
+  }
+
+  /**
+   * Whether that ground is a shipped map's, at High: its walls are carved in
+   * ribs, in the lit ground alone (wallRibs.ts; #2424), and its mesh is split
+   * along each square's flatter diagonal (perspectiveTerrain.ts `turnSquares`,
+   * #2449). The study's stays as accepted, at both qualities.
+   */
+  private get wornMap(): boolean {
+    if (this.look === 'free-water' || this.mapId === null) return false;
+    return this.high.on && ERODED_MAPS.has(this.mapId);
   }
 
   /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
@@ -1712,14 +1723,6 @@ export class PerspectiveView {
   /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
   private get benchedCoral(): boolean {
     return this.look === 'free-water';
-  }
-
-  /**
-   * Whether that ground's walls are carved in ribs (wallRibs.ts; #2424): a
-   * shipped map's, in the lit ground alone. The study's stay as accepted.
-   */
-  private get ribbedWalls(): boolean {
-    return this.high.on && this.erodedGround && this.look !== 'free-water';
   }
 
   /**
@@ -1743,7 +1746,7 @@ export class PerspectiveView {
             eroded: {
               rockTopM: this.groundRockTopM,
               benched: this.benchedCoral,
-              ribbed: this.ribbedWalls,
+              ribbed: this.wornMap,
             },
           }
         : {}),
@@ -3962,7 +3965,8 @@ export class PerspectiveView {
       this.groundSeed,
       this.groundRockTopM,
       this.erodedGround,
-      this.benchedCoral
+      this.benchedCoral,
+      this.wornMap
     );
     const positions = new Float32Array(grid.vertsX * grid.vertsZ * 3);
     const uvs = new Float32Array(grid.vertsX * grid.vertsZ * 2);
@@ -3974,22 +3978,6 @@ export class PerspectiveView {
         positions[i * 3 + 2] = iz * grid.stepM;
         uvs[i * 2] = (ix * grid.stepM) / grid.widthM;
         uvs[i * 2 + 1] = (iz * grid.stepM) / grid.heightM;
-      }
-    }
-    const indices = new Uint32Array((grid.vertsX - 1) * (grid.vertsZ - 1) * 6);
-    let k = 0;
-    for (let iz = 0; iz < grid.vertsZ - 1; iz++) {
-      for (let ix = 0; ix < grid.vertsX - 1; ix++) {
-        const a = iz * grid.vertsX + ix;
-        const b = a + 1;
-        const c = a + grid.vertsX;
-        const d = c + 1;
-        indices[k++] = a;
-        indices[k++] = c;
-        indices[k++] = b;
-        indices[k++] = b;
-        indices[k++] = c;
-        indices[k++] = d;
       }
     }
     const geometry = new BufferGeometry();
@@ -4013,7 +4001,7 @@ export class PerspectiveView {
       geometry.setAttribute('surveyBiomeA', new InterleavedBufferAttribute(biomes, 3, 0));
       geometry.setAttribute('surveyBiomeB', new InterleavedBufferAttribute(biomes, 3, 3));
     }
-    geometry.setIndex(new BufferAttribute(indices, 1));
+    geometry.setIndex(new BufferAttribute(gridIndices(grid), 1));
 
     // Seated stones scour the bake (seabed.ts `stoneScourGain`) only where
     // the layer seats them: a hollow with no stone in it would be a lie.
@@ -4104,7 +4092,7 @@ export class PerspectiveView {
           this.basaltTexture
         );
       }
-      installLitGround(lit, this.litSurface.relief, this.litPools, this.ribbedWalls);
+      installLitGround(lit, this.litSurface.relief, this.litPools, this.wornMap);
       this.shadeLid(grid);
       this.litMaterial = lit;
       // The water over this ground wears its biomes' hues (waterMedium.ts).
@@ -4378,6 +4366,11 @@ export class PerspectiveView {
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     for (let i = span.first; i <= span.last; i++) positions.setY(i, grid.y[i]!);
     positions.needsUpdate = true;
+    if (grid.turned !== undefined) {
+      const index = mesh.geometry.getIndex()!;
+      index.copyArray(gridIndices(grid));
+      index.needsUpdate = true;
+    }
     this.groundShadows?.patched();
     // A delta can turn water to rock or change a biome, which moves a
     // coastline. The study's coast fields are the grid's own arrays, already

@@ -2,7 +2,8 @@
 
     python docs/screenshots/issue-2417/sheet.py <before dir> <after dir> <out.jpg> <camera>...
 
-Each camera is a row, `main` on the left and the change on the right. It also prints how dark each frame is, as
+Each camera is a row, `main` on the left and the change on the right. A folder may name another way of that script's
+to take from it, as `<dir>@cells`. It also prints how dark each frame is, as
 docs/screenshots/issue-2368/reef/sheet.py counts it: a pixel is dark under 2 % of white, by Rec. 709's luma of the
 values as displayed.
 """
@@ -17,8 +18,9 @@ W, GAP = 960, 8
 
 def find(folders, camera):
     for folder in folders.split(','):
+        folder, _, way = folder.partition('@')
         for name in sorted(os.listdir(folder)):
-            if name.endswith(f'-drawn-{camera}.png'):
+            if name.endswith(f'-{way or "drawn"}-{camera}.png'):
                 return Image.open(os.path.join(folder, name)).convert('RGB')
     raise SystemExit(f'no {camera} in {folders}')
 

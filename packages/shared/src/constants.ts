@@ -583,15 +583,17 @@ export const HIGH_GRAPHICS = {
   },
   /**
    * SPEC — docs/art-direction.md, "Environmental Shapes" (#2368, accepted on
-   * 27 December 2026): the light of the living coral at a kelp
-   * wall's foot (wallReef.ts), in `flora-biolight`. A colony is one light
+   * 27 December 2026): the light of what stands at a wall's foot
+   * (wallReef.ts), in its own family's token: living coral, and a group of
+   * vents on worn ground (#2455, accepted the day after). A colony is one light
    * outside `WORLD_LIGHT.MAX`, for the ground and for a hull, and its numbers
    * mean what a family's do: `POWER` at size 1, against a plant's 4;
-   * `RADIUS_M` past the wall's top, 175 to 205 m from the heart in plan;
-   * `HEIGHT_M` how wide its pool is. A hull takes it from `STANDS_M` over the
-   * heart. In the water each growth glows by itself with a plant's `POWER`,
-   * `TIP_RADIUS_M` wide round its tips `TIP_UP_M` up, both at a scale of 1, and
-   * a colony's glows are held as a family's are (`VOLUME_HOLD`).
+   * `RADIUS_M` past the wall's top, 175 to 205 m from the heart in plan on the
+   * Kelp Labyrinth; `HEIGHT_M` how wide its pool is. A hull takes it from
+   * `STANDS_M` over the heart. In the water each growth glows by itself with
+   * its family's own `POWER`, `TIP_RADIUS_M` wide round its tips `TIP_UP_M` up,
+   * both at a scale of 1, and a colony's glows are held as a family's are
+   * (`VOLUME_HOLD`).
    */
   WALL_REEF: {
     POWER: 12,

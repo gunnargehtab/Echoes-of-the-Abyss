@@ -40,7 +40,8 @@ A geothermal battlefield split by erupting thermal veins.
   lips break at the corners and recede across the gaps, and the coral reefs reach out of the
   vents at either end. The shapes moved outlines, not the water between seats: every
   straight line from one spawn to another crosses the cells it always did, and the trenches
-  stay off all of them, because the loud way is the way round
+  stay off all of them, because the loud way is the way round. At High their edges are drawn
+  worn, and no cell moves (#2449, [map-visuals.md](map-visuals.md) §4)
 
 ### Biome Distribution
 

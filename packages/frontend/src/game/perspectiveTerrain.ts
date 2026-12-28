@@ -60,8 +60,11 @@ export const VERTS_PER_CELL = 4;
  * wide drawn through vertices 62.5 m apart saw-tooths wherever it crosses them
  * at an angle: in its lip most (#1774). A plain map's edges run along the grid
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
- * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32 it is
- * 98,304 more than the plain grid's 32,768, all of them High's.
+ * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32, and the
+ * Ventfront Divide's, it is 98,304 more than the plain grid's 32,768, all of
+ * them High's. Finer vertices alone still leave teeth where a lip crosses the
+ * grid against the way its squares are split, which a shipped map mends
+ * (`turnSquares`).
  */
 export const ERODED_VERTS_PER_CELL = 8;
 
@@ -207,6 +210,17 @@ export interface HeightGrid {
    * coast.
    */
   biomes?: Float32Array;
+  /**
+   * On a shipped map's eroded ground, which way each square is split into its
+   * two triangles (`turnSquares`), by the vertex at the square's north-west
+   * corner: 1 from that corner to the south-east one, 0 from the north-east to
+   * the south-west. Absent on a plain ground and on the free-water study's,
+   * whose squares are all split the second way.
+   * Whatever is drawn or read on the ground's own triangles goes by it: the
+   * mesh (`gridIndices`), a hull's shadow (groundShadows.ts) and the flight
+   * camera's floor (flightCamera.ts).
+   */
+  turned?: Uint8Array;
   widthM: number;
   heightM: number;
 }
@@ -215,13 +229,18 @@ export interface HeightGrid {
  * The whole map as a vertex grid, ready to become a BufferGeometry. Row-major
  * north to south, matching the seabed bake's canvas rows, so `u = x / widthM`
  * and `v = z / heightM` with an unflipped texture line the two up.
+ *
+ * `flatter` splits each square of an eroded ground along its flatter diagonal
+ * (`turnSquares`): a shipped map's, at High alone. The free-water study keeps
+ * the one split it was accepted on (docs/free-water-slice.md §9, "Mesh").
  */
 export function buildHeightGrid(
   terrain: TerrainPayload,
   seed = seabedSeed(terrain),
   rockTop = rockTopDepthM(terrain),
   eroded = false,
-  benched = true
+  benched = true,
+  flatter = false
 ): HeightGrid {
   const perCell = eroded ? ERODED_VERTS_PER_CELL : VERTS_PER_CELL;
   const vertsX = terrain.cols * perCell + 1;
@@ -239,6 +258,7 @@ export function buildHeightGrid(
           biomes: new Float32Array(vertsX * vertsZ * BIOME_FIELDS),
         }
       : {}),
+    ...(eroded && flatter ? { turned: new Uint8Array(vertsX * vertsZ) } : {}),
     widthM: terrain.cols * terrain.cellM,
     heightM: terrain.rows * terrain.cellM,
   };
@@ -247,7 +267,52 @@ export function buildHeightGrid(
       readVertex(grid, terrain, seed, rockTop, ix, iz, eroded, benched);
     }
   }
+  turnSquares(grid);
   return grid;
+}
+
+/**
+ * Split each square of such a ground along its flatter diagonal, in place, and
+ * of any other leave it (docs/map-visuals.md §4, the Ventfront Divide's clause;
+ * #2449). A scarp is
+ * 80 m wide and a square 31 m, so where a lip crosses the grid at an angle a
+ * square has corners at its top and part way down its face. Split along the
+ * lip, the two triangles draw it as one line; split across it, each square
+ * folds the wrong way and the lip is a row of teeth, hundreds of metres deep on
+ * a tall wall. A tie keeps the plain ground's split.
+ */
+function turnSquares({ vertsX, vertsZ, y, turned }: HeightGrid): void {
+  if (turned === undefined) return;
+  for (let iz = 0; iz < vertsZ - 1; iz++) {
+    for (let ix = 0; ix < vertsX - 1; ix++) {
+      const a = iz * vertsX + ix;
+      const c = a + vertsX;
+      turned[a] = Math.abs(y[a]! - y[c + 1]!) < Math.abs(y[a + 1]! - y[c]!) ? 1 : 0;
+    }
+  }
+}
+
+/** The ground mesh's triangles, two a square and six indices, each split the way the grid says. */
+export function gridIndices({ vertsX, vertsZ, turned }: HeightGrid): Uint32Array {
+  const indices = new Uint32Array((vertsX - 1) * (vertsZ - 1) * 6);
+  let k = 0;
+  for (let iz = 0; iz < vertsZ - 1; iz++) {
+    for (let ix = 0; ix < vertsX - 1; ix++) {
+      const a = iz * vertsX + ix;
+      const b = a + 1;
+      const c = a + vertsX;
+      const d = c + 1;
+      // a c b, b c d, or turned a c d, a d b.
+      const turn = turned?.[a] === 1;
+      indices[k++] = a;
+      indices[k++] = c;
+      indices[k++] = turn ? d : b;
+      indices[k++] = turn ? a : b;
+      indices[k++] = turn ? d : c;
+      indices[k++] = turn ? b : d;
+    }
+  }
+  return indices;
 }
 
 /** The biome fields a study vertex carries: one per `Biome` value, which run from 0. */
@@ -318,6 +383,7 @@ export function patchHeightGrid(
       readVertex(grid, terrain, seed, rockTop, ix, iz, eroded, benched);
     }
   }
+  turnSquares(grid);
   return { first: iz0 * grid.vertsX + ix0, last: iz1 * grid.vertsX + ix1 };
 }
 

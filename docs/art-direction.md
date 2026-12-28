@@ -2897,7 +2897,8 @@ crack to no jump in its width.
 frames of [issue-2424](screenshots/issue-2424/gpu/README.md), so this section is SPEC. The Kelp
 Labyrinth's walls took worn outlines in
 [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a corridor each
-smooth face still read as a curtain. The ribs are drawn on that map alone.*
+smooth face still read as a curtain. The ribs were accepted on that map. The Ventfront Divide wears
+them too, accepted later that day ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).*
 
 - **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
   apart on average, and they lean, fork and close as they climb. Finer seams cross the
@@ -2921,8 +2922,8 @@ smooth face still read as a curtain. The ribs are drawn on that map alone.*
 - **It is texture, not information.** It is drawn in the light on a face and not in the ground, so
   it adds no triangle, moves no edge, and lifts no hull. It says nothing that the wall's own edge
   does not.
-- **Low draws none**, and nor does any other map (`ERODED_MAPS`, [map-visuals.md](map-visuals.md)
-  §4). The stone over a roofed passage stays smooth.
+- **Low draws none**, and nor does any map but those `ERODED_MAPS` names
+  ([map-visuals.md](map-visuals.md) §4). The stone over a roofed passage stays smooth.
 
 The owner made three calls on 27 December 2026, each from software frames. **Ribs** were taken over
 ledges and over both. **The brightness the walls had** was taken over a dimmer build, which laid
@@ -4448,7 +4449,8 @@ and the kelp stand already, in their `flora-biolight`
 that ground can wear without saying something false. **Kelp** says that the water round it
 slows and hides a hull, and down there it does neither. **A vent, a crystal or a lamp** says
 heat, a field or people. **An animal's** light reaches no ground. A wall whose foot lies
-deeper than 1,800 m keeps its dark, which is the Abyssal's. The rule names no map, and the
+deeper than 1,800 m keeps its dark, which is the Abyssal's, save on worn ground, whose rule is
+below. The rule names no map, and the
 Labyrinth is the one shipped map with such walls. The owner took it as built on 27 December
 2026, on the named GPU's frames, over the same colonies a third brighter and over a smaller
 one on every cell ([issue-2368](screenshots/issue-2368/reef/README.md)). So what this
@@ -4477,6 +4479,32 @@ growths there are, which walls carry one and the light each throws are unchanged
 loose stands on such a face either: a prop scattered onto drawn ground over 35 degrees stands on
 the nearest level of its own cell, clear of the cell's edge, and a seated stone takes its
 scour with it. Both are SPEC since the owner accepted that ground on 27 December 2026.
+
+**On worn ground the floor says what lights a wall**
+([#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)). The Ventfront
+Divide's cliffs, worn since #2449, rise from floors at 2,600 and 2,900 m. That is too deep for the
+rule above, so at High they stood near black and their ribs hardly showed. On 28 December 2026 the
+owner was shown four ways, in a software rasteriser's frames
+([issue-2455](screenshots/issue-2455/README.md)). **Nothing** leaves them black. **Coral at every
+foot** lights the trenches too, the darkest ground the map has. **Vents along the rift alone**
+leave every other cliff black. **Vents along the rift, coral in the gaps and dark trenches** is
+what the owner named, and accepted as built the same day, on the named GPU's frames
+([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)). So it is SPEC. On a map
+drawn worn ([map-visuals.md](map-visuals.md) §4) the ground at a wall's foot says by its own kind,
+at any depth, what stands on it:
+
+- **On a Thermal Vein, vents**, two to five chimneys to a group. The Labyrinth could not wear one
+  without saying something false. This ground is hot, so here a vent says what is so.
+- **On Open Water, living coral**, a colony as above.
+- **In an Abyssal Trench, nothing**, and nothing on any other ground. The Abyssal keeps its dark
+  where the Abyssal is.
+
+A wall here is Kelp Forest or Coral Ruins that stands 1,000 m or more over the cell at its foot.
+Which cells carry a group, how it is laid out and the one wide light it throws up the face are the
+reef's, and vents throw theirs in `vent-ember`. Each chimney stands plumb and breathes its smoke, as
+every chimney does. All of it stands on the level at the drawn foot, and where two walls meet in a
+corner, in front of both. The Labyrinth keeps its 71 colonies, since its corridors are Open Water,
+and its trench keeps its dark.
 
 What people left stands
 beside a place's light, one of each story to a quarter of the chart

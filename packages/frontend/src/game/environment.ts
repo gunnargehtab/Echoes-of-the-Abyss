@@ -493,9 +493,9 @@ export interface PropPlacement {
   /** How many plants' light it throws at High, 0 where a neighbour carries it (`GROVE_LIT`). */
   glow?: number;
   /**
-   * A growth of the reef at a kelp wall's foot (wallReef.ts), which leans with
-   * the slope it stands on: its colony's size at the heart, which carries the
-   * colony's light, and 0 at the rest.
+   * A growth of the reef at a wall's foot (wallReef.ts), which leans with the
+   * slope it stands on, or a chimney of the vents there, which stands plumb: its
+   * group's size at the heart, which carries the group's light, and 0 at the rest.
    */
   reef?: number;
   /** A fixture retains its slot when public ground no longer admits it. */

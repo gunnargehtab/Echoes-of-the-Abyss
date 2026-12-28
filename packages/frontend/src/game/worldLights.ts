@@ -149,10 +149,10 @@ export function worldLightsOf(
 }
 
 /**
- * The light each colony at a kelp wall's foot throws on the ground and on a
- * hull (wallReef.ts, `WALL_REEF`): one, at its heart, wide enough to climb the
- * face. One a colony and not one a growth, since a hull's fragment prices every
- * light of its cell.
+ * The light each colony, or group of vents, at a wall's foot throws on the
+ * ground and on a hull (wallReef.ts, `WALL_REEF`): one, at its heart, in its own
+ * family's colour, wide enough to climb the face. One a colony and not one a
+ * growth, since a hull's fragment prices every light of its cell.
  */
 export function reefLights(
   sites: readonly WorldLightSite[],
@@ -170,8 +170,9 @@ export function reefLights(
 
 /**
  * What a reef glows with in the water: a small light round the tips of every
- * growth, off the slope it leans with. The colony's own wide light is not in
- * the water, where it would stand over the coral with nothing in it.
+ * growth, off the slope it leans with, and over the foot of a chimney, which
+ * stands plumb. The colony's own wide light is not in the water, where it would
+ * stand over the coral with nothing in it.
  */
 export function reefGlows(
   sites: readonly WorldLightSite[],
@@ -184,8 +185,9 @@ export function reefGlows(
       const { POWER } = HIGH_GRAPHICS.WORLD_LIGHT[family];
       const { r, g, b } = new Color(WORLD_LIGHT[family]).multiplyScalar(POWER);
       const e = 10;
-      const east = groundY(xM - e, yM) - groundY(xM + e, yM);
-      const south = groundY(xM, yM - e) - groundY(xM, yM + e);
+      const leans = family === 'vent' ? 0 : 1;
+      const east = leans * (groundY(xM - e, yM) - groundY(xM + e, yM));
+      const south = leans * (groundY(xM, yM - e) - groundY(xM, yM + e));
       const heightM = TIP_UP_M * scale;
       const up = heightM / Math.hypot(east, 2 * e, south);
       return {

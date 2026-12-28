@@ -82,7 +82,7 @@ reference, the way `WATER_RAMP` is: the values are TUNABLE, the shape is not.
   ease into each other across 60 m of the edge ([art-direction.md](art-direction.md),
   "Reading the Sea Floor"); the dashed coast is what states the boundary, so the ink stays
   on the edge whatever the fill does beside it. The free-water study is one exception, and the
-  Kelp Labyrinth at High the other (their clauses below).
+  shipped maps drawn worn at High are the others (their clauses below).
 - **No isobaths.** No line contours the floor's depth. Until 28 November 2026 a minor line
   ran every 100 m of the authored floor, a major one at each depth-band boundary and a double
   rule at the thermocline. The owner asked for no grey lines on the terrain, a sore to the
@@ -97,9 +97,9 @@ Six rules ride with the ink, and each is a review question:
 
 1. **Ink traces the authored cells, never the texture.** The detail relief is render-only
    texture; a line drawn off it would dress noise up as measurement. The coastlines lie on the
-   cell edges the author wrote. The free-water study, and the Kelp Labyrinth at High, round
-   their cells (their clauses below), and the ink traces that ground: a second reading of the
-   same cells, not texture laid on them.
+   cell edges the author wrote. The free-water study, and the Kelp Labyrinth and the Ventfront
+   Divide at High, round their cells (their clauses below), and the ink traces that ground: a
+   second reading of the same cells, not texture laid on them.
 2. **Ink reveals nothing a client does not already hold.** The floor, the ceiling and the biome
    of every cell are public map data. Ink reads nothing else — no contact, no field, no veil.
 3. **Ink is hue-neutral.** One colour, near-grey with the canvas's blue memory, no more
@@ -141,7 +141,7 @@ run where that ground changes kind, and the fills ease across its edges, so the 
 with the ground it lies on. Rules 2 to 6
 hold unchanged. The PF boundary the simulation prices is still the cell edge, and the
 console's scope still draws the cells square. Every shipped map keeps its coastlines on the
-cell edges, but for the one below.
+cell edges, but for the two below.
 
 **The Kelp Labyrinth's clause.** Its walls stood up in #2368, and drawn on the cell edges they
 are ruled boxes with flat sides. On 27 December 2026 the owner asked in session for the
@@ -158,7 +158,7 @@ reduced-motion frame.
 
 - **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
   hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.
-- **Low draws the cell edges**, as it did, and so does every other shipped map.
+- **Low draws the cell edges**, as it did, and so does every shipped map with no clause here.
 - **Its walls are bare, ribbed rock at High**, in the light on a face and not in the ground
   ([art-direction.md](art-direction.md#ribs-on-a-worn-wall),
   [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)).
@@ -184,6 +184,27 @@ reduced-motion frame.
 
 `packages/frontend/test/perspectiveTerrain.test.ts` holds the table to the code. A map joins by
 name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own frames.
+
+**The Ventfront Divide's clause**
+([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)). A new match opens on
+this map. Its plateaus, its two reefs and its gardens stand 1,900 to 2,220 m over the seabed, and
+drawn on the cell edges their rims run in stairs. On 28 December 2026 the owner asked in session
+for the Labyrinth's walls there. So at High it takes the Labyrinth's clause whole, with its
+numbers, its ribs and its coral in square blocks. The owner accepted it as built the same day, on
+the named GPU's frames ([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)),
+so this clause is SPEC. What is its own:
+
+- **A rim is one line and not a row of teeth.** Each square of the worn mesh is split along its
+  flatter diagonal. Split all one way, a rim that crossed the grid the other way was drawn as
+  teeth, one a square, and these walls stand up to twice as tall as the Labyrinth's. The Labyrinth
+  takes this too, and what lies on the ground's own triangles, a hull's shadow, reads the same
+  split. The study keeps the mesh it was accepted on.
+- **Its walls are lit from their foot, by what the floor is**: by vents along the rift, by coral
+  over Open Water, and by nothing in a trench
+  ([art-direction.md](art-direction.md#environmental-shapes),
+  [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)). So the light tells
+  a player which water they are beside: the rift that masks a hull, the open gap, or the trench
+  that carries every sound (§7).
 
 ## 5. The loudness ladder — SPEC
 
@@ -387,7 +408,7 @@ biomes, so they need no new row: their silhouettes come from their floors and th
 
 | Biome | PF | Fill (`BIOME_COLOR`) | Relief character | World light | Props | Admits public life |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at the foot of a kelp wall, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
+| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at a wall's foot, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
 | Thermal Vein | 0.45 | `#2C130A` | Broken, 95 m | Vent ember | Chimneys, basalt | No — the Ashgrazer's ground alone |
 | Kelp Forest | 0.55 | `#0A1E18` | Rolling, 65 m | Flora biolight | Kelp, coral towers, growth | Yes |
 | Abyssal Trench | 1.6 | `#040609` | Pressure-smoothed, 40 m | None | Spires, slabs | Yes |

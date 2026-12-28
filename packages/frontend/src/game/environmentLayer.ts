@@ -596,9 +596,12 @@ export class EnvironmentLayer {
       this.license(spec.worldLight, template);
 
       const sinkM = this.seatStones ? (spec.buryFraction ?? 0) * template.heightM : 0;
-      // A reef's growths lean with their wall; the same model elsewhere stands plumb.
+      // A reef's growths lean with their wall; the same model elsewhere stands plumb. So does a
+      // chimney at a wall's foot: its smoke rises over the place it stands, and has to leave its mouth.
       const lies = ({ reef }: PropPlacement) =>
-        reef === undefined ? spec.lies : ([spec.footprintM, spec.footprintM] as const);
+        reef === undefined || spec.plume === true
+          ? spec.lies
+          : ([spec.footprintM, spec.footprintM] as const);
       const meshes = template.parts.map((part) => {
         const mesh = new InstancedMesh(part.geometry, part.material, list.length);
         mesh.frustumCulled = false;

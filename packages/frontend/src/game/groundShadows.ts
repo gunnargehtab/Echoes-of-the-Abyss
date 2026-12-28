@@ -20,8 +20,9 @@
  * - **It softens and fades with height**, never to nothing: the highest hull
  *   is the one whose depth most needs reading.
  * - **It lies on the drawn ground.** The ground is drawn as flat triangles
- *   and a smooth height is up to 9 m off them on Ventfront Divide, so a
- *   shadow is tiles of the ground's own quads, on the heights its mesh holds.
+ *   and a smooth height is up to 10 m off them on Ventfront Divide drawn
+ *   plain, and 43 on its worn cliffs, so a shadow is tiles of the ground's own quads, on the heights its mesh holds
+ *   and split the way its mesh splits them (`HeightGrid.turned`, #2449).
  *
  * Only what the view says is own is laid here (limit 2): it walks its units
  * and its structures, and never a track.
@@ -195,6 +196,7 @@ export interface GroundShadow {
 
 const VERTEX = [
   'uniform highp sampler2D tGroundY;',
+  'uniform sampler2D tTurned;',
   'varying float vEyeM;',
   'uniform float uStepM;',
   'uniform vec2 uLast;',
@@ -207,7 +209,14 @@ const VERTEX = [
   'flat varying vec3 vField;',
   'flat varying vec2 vSpan;',
   'void main() {',
-  '  vec2 at = min( aTile + position.xz, uLast );',
+  // `position.y` is which corner of its square a vertex is, 0 to 3 for a to d, and a
+  // turned square's go a quarter turn on: its two triangles then meet along a to d,
+  // as the ground's own do (perspectiveTerrain.ts `gridIndices`).
+  '  vec2 square = min( aTile + position.xz, uLast );',
+  '  vec2 corner = vec2( mod( position.y, 2.0 ), floor( position.y / 2.0 ) );',
+  '  if ( texelFetch( tTurned, ivec2( square + 0.5 ), 0 ).r > 0.0 )',
+  '    corner = vec2( corner.y, 1.0 - corner.x );',
+  '  vec2 at = min( square + corner, uLast );',
   '  float y = texelFetch( tGroundY, ivec2( at + 0.5 ), 0 ).r;',
   '  vec3 world = vec3( at.x * uStepM, y, at.y * uStepM );',
   '  vec2 off = ( world.xz - aAt.xy ) / aPlan.w;',
@@ -273,6 +282,7 @@ export class GroundShadows {
   private readonly layers = new Map<string, { layer: number; halfM: number; inradiusM: number }>();
   private readonly uniforms = {
     tGroundY: { value: null as DataTexture | null },
+    tTurned: { value: null as DataTexture | null },
     uStepM: { value: 1 },
     uLast: { value: new Vector2() },
     tPlans: { value: this.plans },
@@ -316,10 +326,12 @@ export class GroundShadows {
     this.mesh.visible = false;
   }
 
-  /** The drawn ground's own vertex heights. `grid.y` is shared, so a patch is `patched()`. */
+  /** The drawn ground's own vertex heights and splits, shared with its grid, so a patch is `patched()`. */
   setGround(grid: HeightGrid | null): void {
-    this.uniforms.tGroundY.value?.dispose();
-    this.uniforms.tGroundY.value = null;
+    for (const uniform of [this.uniforms.tGroundY, this.uniforms.tTurned]) {
+      uniform.value?.dispose();
+      uniform.value = null;
+    }
     this.grid = grid;
     this.mesh.visible = false;
     if (grid === null) return;
@@ -327,12 +339,17 @@ export class GroundShadows {
     y.minFilter = y.magFilter = NearestFilter;
     y.needsUpdate = true;
     this.uniforms.tGroundY.value = y;
+    const turned = grid.turned ?? new Uint8Array(grid.vertsX * grid.vertsZ);
+    this.uniforms.tTurned.value = new DataTexture(turned, grid.vertsX, grid.vertsZ, RedFormat);
+    this.uniforms.tTurned.value.needsUpdate = true;
     this.uniforms.uStepM.value = grid.stepM;
     this.uniforms.uLast.value.set(grid.vertsX - 1, grid.vertsZ - 1);
   }
 
   patched(): void {
-    if (this.uniforms.tGroundY.value !== null) this.uniforms.tGroundY.value.needsUpdate = true;
+    for (const { value } of [this.uniforms.tGroundY, this.uniforms.tTurned]) {
+      if (value !== null) value.needsUpdate = true;
+    }
   }
 
   /** Lay this frame's shadows: only the ground tiles each one's box touches. */
@@ -427,15 +444,14 @@ export class GroundShadows {
 
   private geometry(): InstancedBufferGeometry {
     const geometry = new InstancedBufferGeometry();
-    const n = TILE_QUADS + 1;
-    const at = new Float32Array(n * n * 3);
-    for (let z = 0; z < n; z++) for (let x = 0; x < n; x++) at.set([x, 0, z], (z * n + x) * 3);
+    // Four corners a square and none shared, since each square may be split its own way.
+    const at = new Float32Array(TILE_QUADS * TILE_QUADS * 4 * 3);
     const index: number[] = [];
     for (let z = 0; z < TILE_QUADS; z++) {
       for (let x = 0; x < TILE_QUADS; x++) {
-        const a = z * n + x;
-        // The ground's own diagonal (PerspectiveView `rebuildTerrain`).
-        index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+        const a = (z * TILE_QUADS + x) * 4;
+        for (let corner = 0; corner < 4; corner++) at.set([x, corner, z], (a + corner) * 3);
+        index.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
       }
     }
     geometry.setAttribute('position', new BufferAttribute(at, 3));
@@ -473,7 +489,8 @@ export class GroundShadows {
 
   get bytes(): number {
     const plans = SPEC.PLAN_PX * SPEC.PLAN_PX * PLAN_LAYERS * 2;
-    return plans + (this.grid?.y.byteLength ?? 0);
+    const ground = this.grid === null ? 0 : this.grid.y.byteLength + this.grid.y.length;
+    return plans + ground;
   }
 
   dispose(): void {

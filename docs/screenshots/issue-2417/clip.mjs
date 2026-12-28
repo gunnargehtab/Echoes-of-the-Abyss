@@ -5,12 +5,17 @@
  *   OUT_DIR=<dir> VIEW_W=960 VIEW_H=540 node .claude/skills/run-game/scripts/drive.mjs \
  *     --url 'http://localhost:5173/?map=kelp-labyrinth' --out <dir> \
  *     --steps docs/screenshots/issue-2417/clip.mjs
+ *
+ * PLAN=<file> takes another map's way, as reef/walls.mjs does (#2449).
  */
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const STILLS = 60;
+const PLAN = process.env.PLAN;
+const plan = PLAN === undefined ? {} : await import(pathToFileURL(resolve(PLAN)).href);
 /** `[x, z, distance, yaw, pitch, focus]`, #2368's own way through the walls (reef/walls.mjs `PATH`). */
-const PATH = [
+const PATH = plan.PATH ?? [
   [4000, 3400, 2600, 0, 28, 1500],
   [3000, 3000, 1500, 30, 22, 1400],
   [2750, 2900, 700, 45, 12, 1500],

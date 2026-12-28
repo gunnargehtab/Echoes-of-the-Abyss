@@ -212,7 +212,9 @@ moves no other. A map whose kelp is wild is not named.
 High the coral growth also stands at the foot of a kelp wall, by one rule for every map
 ([art-direction.md](art-direction.md), "Environmental Shapes"). It reads a cell and the four
 beside it, so a ground delta moves only the reef next to it, and a growth gives way to
-whatever else stands there.
+whatever else stands there. On a map drawn worn the ground at the foot says which model stands:
+the vent chimney on a Thermal Vein, the coral growth on Open Water, and none elsewhere
+([#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)).
 
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
@@ -592,8 +594,9 @@ quarter of the vein's boulders and a sixth of the trench's spires. High stands t
 beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
 reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms. So are a
 skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
-alone and are drawn only as far as each reads, and the reefs at the Kelp Labyrinth's walls
-(gate 1), 464 growths and 90,944 triangles.
+alone and are drawn only as far as each reads, and what stands at a wall's foot (gate 1): 464
+growths and 90,944 triangles in the Kelp Labyrinth, and 292 growths, 99 chimneys and 100,198
+triangles in the Ventfront Divide.
 
 On 26 December 2026 no view of nine shipped maps passed 5.53 ms of that 8 on the named GPU, at up
 to 1,083,439 triangles a frame ([issue-2366](screenshots/issue-2366/gpu/README.md)). The animals'
@@ -705,7 +708,8 @@ whole fleet, updated in place from wherever the hull is drawn; the probe's `draw
 is where the difference shows. At High every own shadow is one more call
 (`groundShadows.ts`, #2216): 128 triangles a tile of ground, in the crater one to four
 tiles a hull near true scale and 7 for each of the opening fleet at the survey, 1 MB for
-the models' plans and 4 bytes for each vertex height of the ground. With the
+the models' plans and 5 bytes for each vertex of the ground: its height, and which way its
+square is split. With the
 sources a clad fragment reads, #2216 costs at most 0.1 ms of queued GPU time on the named
 GPU, and its worst camera reads 3.44 ms against the 8
 ([issue-2216](screenshots/issue-2216/README.md#gate-6)). And a ground delta no longer

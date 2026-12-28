@@ -41,6 +41,7 @@ import {
   BIOME_FIELDS,
   buildHeightGrid,
   edgeRing,
+  gridIndices,
   patchHeightGrid,
   DEPTH_VISUAL_M_PER_M,
   depthToWorldY,
@@ -59,6 +60,7 @@ import {
   MAPS,
   MISSION_MAPS,
   terrainFor,
+  VENTFRONT_DIVIDE,
 } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 
@@ -853,7 +855,8 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
   });
 
   it('patches a ground delta into the grid a full eroded build would make (#434)', () => {
-    const grid = buildHeightGrid(terrain, seed, rockTop, true);
+    // Split as a shipped map's is, which the study's own is not.
+    const grid = buildHeightGrid(terrain, seed, rockTop, true, true, true);
     const after = { ...terrain, floor: [...terrain.floor], ceiling: [...terrain.ceiling] };
     after.floor[7 * cols + 7] = 2600; // the bowl's floor drops
     after.ceiling[11 * cols + 5] = 3000; // a bowl cell becomes rock
@@ -866,11 +869,12 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
       { col0: 5, row0: 7, col1: 7, row1: 11 },
       true
     );
-    const fresh = buildHeightGrid(after, seed, rockTop, true);
+    const fresh = buildHeightGrid(after, seed, rockTop, true, true, true);
     assert.deepEqual([...grid.y], [...fresh.y]);
     assert.deepEqual([...grid.floor], [...fresh.floor]);
     assert.deepEqual([...grid.coast!], [...fresh.coast!]);
     assert.deepEqual([...grid.biomes!], [...fresh.biomes!]);
+    assert.deepEqual([...grid.turned!], [...fresh.turned!]);
     // The rounding reads cells several away, so the study re-reads it whole.
     assert.deepEqual(span, { first: 0, last: grid.vertsX * grid.vertsZ - 1 });
   });
@@ -959,7 +963,7 @@ describe('ground asked of the kinds near a point alone (#2422)', () => {
 
 describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)', () => {
   const terrain = terrainFor(KELP_LABYRINTH).serialize();
-  const { cols, rows, cellM } = terrain;
+  const { cols, cellM } = terrain;
   const rockTop = rockTopDepthM(terrain);
   const floorM = (x: number, y: number) => erodedGroundAtM(terrain, rockTop, x, y).floorM;
 
@@ -982,30 +986,6 @@ describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)',
     for (const [, name, value] of rows) assert.equal(code[name!], Number(value), name);
     const [least, most] = REEF.FOOT_OUT_M;
     assert.ok(read('art-direction.md').includes(`heart ${least} to ${most} m out from it`));
-  });
-
-  it('names shipped maps alone, and none a mission writes ground on', () => {
-    // A ground delta re-reads the whole eroded map (`patchHeightGrid`), and a
-    // mission is all that writes one.
-    const skirmish = new Set(MAPS.map(({ id }) => id));
-    const missions = new Set(MISSION_MAPS.map(({ id }) => id));
-    for (const id of ERODED_MAPS) assert.ok(skirmish.has(id) && !missions.has(id), id);
-    assert.ok(ERODED_MAPS.has(KELP_LABYRINTH.id));
-  });
-
-  it('moves no cell centre, and keeps coral its square blocks (#2227)', () => {
-    const seed = seabedSeed(terrain);
-    let benches = 0;
-    for (let i = 0; i < cols * rows; i++) {
-      const [x, y] = [((i % cols) + 0.5) * cellM, (Math.floor(i / cols) + 0.5) * cellM];
-      assert.ok(Math.abs(floorM(x, y) - terrain.floor[i]!) < 1e-6, `cell ${i}'s floor`);
-      const plain = seabedDepthAtM(terrain, seed, rockTop, x, y);
-      const worn = seabedDepthAtM(terrain, seed, rockTop, x, y, true, false);
-      assert.ok(Math.abs(worn - plain) < 1e-6, `cell ${i} stands at ${worn}, not ${plain}`);
-      const benched = seabedDepthAtM(terrain, seed, rockTop, x, y, true);
-      if (Math.abs(benched - plain) > 1) benches++;
-    }
-    assert.ok(benches > 100, `the premise: the study's benches move ${benches} coral centres`);
   });
 
   it('leaves no long wall ruled: both faces of each arm of the outer wall bow', () => {
@@ -1055,4 +1035,170 @@ describe('the Kelp Labyrinth on eroded ground (docs/map-visuals.md §4, #2417)',
     }
     assert.equal(faces, 16);
   });
+});
+
+describe('the shipped maps drawn worn (docs/map-visuals.md §4)', () => {
+  const maps = [KELP_LABYRINTH, VENTFRONT_DIVIDE].map((map) => {
+    const terrain = terrainFor(map).serialize();
+    return { id: map.id, terrain, seed: seabedSeed(terrain), rockTop: rockTopDepthM(terrain) };
+  });
+
+  it('are the two its clauses name, and none a mission writes ground on', () => {
+    // A ground delta re-reads the whole eroded map (`patchHeightGrid`), and a
+    // mission is all that writes one.
+    assert.deepEqual([...ERODED_MAPS].sort(), maps.map(({ id }) => id).sort());
+    const skirmish = new Set(MAPS.map(({ id }) => id));
+    const missions = new Set(MISSION_MAPS.map(({ id }) => id));
+    for (const id of ERODED_MAPS) assert.ok(skirmish.has(id) && !missions.has(id), id);
+  });
+
+  for (const { id, terrain, seed, rockTop } of maps) {
+    const { cols, rows, cellM } = terrain;
+    const drawn = (x: number, y: number) => erodedGroundAtM(terrain, rockTop, x, y);
+
+    it(`moves no cell centre of ${id}, and keeps coral its square blocks (#2227)`, () => {
+      let [coral, benches] = [0, 0];
+      for (let i = 0; i < cols * rows; i++) {
+        const [x, y] = [((i % cols) + 0.5) * cellM, (Math.floor(i / cols) + 0.5) * cellM];
+        assert.ok(Math.abs(drawn(x, y).floorM - terrain.floor[i]!) < 1e-6, `cell ${i}'s floor`);
+        const plain = seabedDepthAtM(terrain, seed, rockTop, x, y);
+        const worn = seabedDepthAtM(terrain, seed, rockTop, x, y, true, false);
+        assert.ok(Math.abs(worn - plain) < 1e-6, `cell ${i} stands at ${worn}, not ${plain}`);
+        const benched = seabedDepthAtM(terrain, seed, rockTop, x, y, true);
+        if (Math.abs(benched - plain) > 1) benches++;
+        if (terrain.biomes[i] === Biome.CoralRuins) coral++;
+      }
+      assert.ok(coral > 40, `the premise: ${id} has coral, on ${coral} cells`);
+      assert.ok(benches > coral / 2, `and the study's benches move ${benches} centres of it`);
+    });
+
+    it(`moves no edge of ${id} past the licence`, () => {
+      // Wherever the drawn ground is another biome's than its cell, a cell of
+      // that biome lies within the licence.
+      let moved = 0;
+      for (let y = 5; y < rows * cellM; y += 23) {
+        for (let x = 5; x < cols * cellM; x += 23) {
+          const [col, row] = [Math.floor(x / cellM), Math.floor(y / cellM)];
+          const { biomeM } = drawn(x, y);
+          const biome = biomeM.indexOf(Math.max(...biomeM));
+          if (biome === terrain.biomes[row * cols + col]) continue;
+          let off = Number.POSITIVE_INFINITY;
+          for (let r = Math.max(0, row - 1); r <= Math.min(rows - 1, row + 1); r++) {
+            for (let c = Math.max(0, col - 1); c <= Math.min(cols - 1, col + 1); c++) {
+              if (terrain.biomes[r * cols + c] !== biome) continue;
+              const past = (at: number, cell: number) =>
+                Math.max(0, cell * cellM - at, at - (cell + 1) * cellM);
+              off = Math.min(off, Math.hypot(past(x, c), past(y, r)));
+            }
+          }
+          assert.ok(off <= ROUNDED_CELLS.LICENCE_M, `${x},${y}: drawn ${off} m past its cells`);
+          moved = Math.max(moved, off);
+        }
+      }
+      assert.ok(moved > 60, `the premise: an edge moved ${moved} m at most`);
+    });
+
+    it(`runs the rims of ${id} off the grid, where its cells run them along it`, () => {
+      // The line where the floor stands half way up the walls, over a quarter
+      // of the map: how much of its length lies within 3 degrees of an axis.
+      const ruled = (floorM: (x: number, y: number) => number) => {
+        const step = 25;
+        const [nx, ny] = [(cols * cellM) / 2 / step, (rows * cellM) / 2 / step];
+        const over = Array.from({ length: (nx + 1) * (ny + 1) }, (_, i) => {
+          return floorM((i % (nx + 1)) * step, Math.floor(i / (nx + 1)) * step) - 1200;
+        });
+        let [length, along] = [0, 0];
+        for (let j = 0; j < ny; j++) {
+          for (let i = 0; i < nx; i++) {
+            const a = j * (nx + 1) + i;
+            const round = [
+              [0, 0, over[a]!],
+              [1, 0, over[a + 1]!],
+              [1, 1, over[a + nx + 2]!],
+              [0, 1, over[a + nx + 1]!],
+            ] as const;
+            const cut = round.flatMap(([x, y, v], k) => {
+              const [u, w, next] = round[(k + 1) % 4]!;
+              const f = v / (v - next);
+              return v < 0 === next < 0 ? [] : [[x + (u - x) * f, y + (w - y) * f] as const];
+            });
+            if (cut.length !== 2) continue;
+            const run = Math.abs(cut[1]![0] - cut[0]![0]);
+            const rise = Math.abs(cut[1]![1] - cut[0]![1]);
+            length += Math.hypot(run, rise);
+            if (Math.atan2(Math.min(run, rise), Math.max(run, rise)) < Math.PI / 60) {
+              along += Math.hypot(run, rise);
+            }
+          }
+        }
+        return along / length;
+      };
+      const plain = ruled((x, y) => authoredFloorAtM(terrain, x, y));
+      const worn = ruled((x, y) => drawn(x, y).floorM);
+      assert.ok(plain > 0.45, `the premise: ${plain} of the plain rims are ruled`);
+      // What is left is the tunnels' jambs, which a roof holds to the cell edges, and runs the
+      // wander happens to leave nearly straight, the longest by the map's edge.
+      assert.ok(worn < 0.3, `${worn} of the worn ones still are`);
+    });
+
+    it(`splits each square of ${id} along its flatter diagonal, faced up (#2449)`, () => {
+      const plain = buildHeightGrid(terrain, seed, rockTop);
+      assert.equal(plain.turned, undefined, 'a plain ground splits every square one way');
+      const study = buildHeightGrid(terrain, seed, rockTop, true, false);
+      assert.equal(study.turned, undefined, 'and an eroded one does unless it is asked');
+      const grid = buildHeightGrid(terrain, seed, rockTop, true, false, true);
+      const indices = [plain, grid].map((of) => gridIndices(of));
+      for (const [k, { vertsX, vertsZ, y }] of [plain, grid].entries()) {
+        assert.equal(indices[k]!.length, (vertsX - 1) * (vertsZ - 1) * 6);
+        let turned = 0;
+        for (let i = 0; i < indices[k]!.length; i += 6) {
+          const square = i / 6;
+          const a = Math.floor(square / (vertsX - 1)) * vertsX + (square % (vertsX - 1));
+          const [b, c, d] = [a + 1, a + vertsX, a + vertsX + 1];
+          const six = [...indices[k]!.subarray(i, i + 6)];
+          const [one, two] = [six.slice(0, 3), six.slice(3)];
+          assert.deepEqual([...new Set(six)].sort(), [a, b, c, d].sort(), 'its own four corners');
+          const shared = one.filter((v) => two.includes(v)).sort((p, q) => p - q);
+          const flatter = Math.abs(y[a]! - y[d]!) < Math.abs(y[b]! - y[c]!);
+          if (k === 1 && flatter) turned++;
+          assert.deepEqual(shared, k === 1 && flatter ? [a, d] : [b, c], `square ${square}`);
+          for (const [p, q, r] of [one, two] as [number, number, number][]) {
+            const at = (v: number) => [v % vertsX, Math.floor(v / vertsX)] as const;
+            const [[px, pz], [qx, qz], [rx, rz]] = [at(p), at(q), at(r)];
+            assert.equal((qz - pz) * (rx - px) - (qx - px) * (rz - pz), 1, 'half the square, up');
+          }
+        }
+        assert.ok(k === 0 || turned > indices[k]!.length / 6 / 4, `the premise: ${turned} turned`);
+      }
+    });
+
+    it(`draws the walls of ${id} nearer their own ground than squares split one way (#2449)`, () => {
+      // How far the mesh lies off the ground it is of, at the middle of each
+      // square as steep as a wall: the teeth, by their depth.
+      const { vertsX, vertsZ, y, stepM, turned } = buildHeightGrid(
+        terrain,
+        seed,
+        rockTop,
+        true,
+        false,
+        true
+      );
+      let [steep, split, oneWay] = [0, 0, 0];
+      for (let iz = 0; iz < vertsZ - 1; iz++) {
+        for (let ix = 0; ix < vertsX - 1; ix++) {
+          const a = iz * vertsX + ix;
+          const corners = [y[a]!, y[a + 1]!, y[a + vertsX]!, y[a + vertsX + 1]!] as const;
+          if (Math.max(...corners) - Math.min(...corners) < stepM) continue;
+          const [x, z] = [(ix + 0.5) * stepM, (iz + 0.5) * stepM];
+          const ground = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, x, z, true, false));
+          const [ad, bc] = [(corners[0] + corners[3]) / 2, (corners[1] + corners[2]) / 2];
+          steep++;
+          split += Math.abs((turned![a] === 1 ? ad : bc) - ground);
+          oneWay += Math.abs(bc - ground);
+        }
+      }
+      assert.ok(steep > 2000 && oneWay / steep > 5, 'the premise: walls, and teeth in them');
+      assert.ok(split < 0.7 * oneWay, `${split / steep} m off, for ${oneWay / steep}`);
+    });
+  }
 });
