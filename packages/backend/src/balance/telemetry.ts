@@ -304,7 +304,7 @@ export interface PlayerTelemetry {
 export interface MatchTelemetryResult {
   seed: number;
   mapId: string;
-  /** Null when nobody won inside the time budget. */
+  /** Null when nobody won inside the time budget, or the last to stand fell together. */
   winnerSlot: number | null;
   timedOut: boolean;
   finalTick: number;

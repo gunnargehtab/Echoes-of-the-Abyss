@@ -13,6 +13,7 @@ import {
   FaunaSpecies,
   HazardPhase,
   LossCause,
+  MatchPhase,
   OrdnanceKind,
   SERVER_MSG,
   SIM,
@@ -293,55 +294,71 @@ describe('the lost event', () => {
 describe('the loss that decides a match', () => {
   /**
    * A skirmish through the room that serves it, every update after the first second
-   * `steps` fixed steps long. Slot 0's Bastion falls on step `at` of the first update to
-   * begin `phase` steps past an Echo pass. Everything sent from that update on is read.
+   * `steps` fixed steps long. The Bastion of each slot in `fallen` falls on step `at` of
+   * the first update to begin `phase` steps past an Echo pass. Everything sent from that
+   * update on is read.
    */
-  async function decided(steps: number, phase: number, at: number): Promise<void> {
+  async function decided(
+    steps: number,
+    phase: number,
+    at: number,
+    fallen: readonly number[] = [0],
+    winnerSlot = 1
+  ): Promise<void> {
     const every = SIM.TICK_HZ / SIM.ECHO_HZ;
-    const where = `updates of ${steps}, the Bastion falling ${phase} + ${at} steps past a pass`;
+    const where = `updates of ${steps}, ${fallen.length} falling ${phase} + ${at} steps past a pass`;
     const room = await bootRoom();
     try {
-      const [loser, winner] = startPlaying(room);
+      const seats = startPlaying(room);
       room.setTimestep();
-      room.clients.push(loser as never, winner as never);
-      mock.method(room, 'broadcast', (type: string, payload: unknown) =>
-        loser!.sent.push({ type, payload })
-      );
+      room.clients.push(...(seats as never[]));
+      mock.method(room, 'broadcast', (type: string, payload: unknown) => {
+        for (const seat of seats) seat.sent.push({ type, payload });
+      });
       const match = internals(room).match as unknown as Match;
       const update = (length: number): void =>
         (room as unknown as { update(ms: number): void }).update(length * STEP_MS + 1e-6);
       while (match.tick < 60 || match.tick % every !== phase) update(1);
 
       const { world } = match;
-      const bastion = Array.from({ length: world.maxEid }, (_, i) => i + 1).find(
+      const bastions = Array.from({ length: world.maxEid }, (_, i) => i + 1).filter(
         (eid) =>
           hasComponent(world, Structure, eid) &&
           Structure.kind[eid] === StructureKind.Bastion &&
-          Owner.slot[eid] === 0
-      )!;
+          fallen.includes(Owner.slot[eid]!)
+      );
+      assert.equal(bastions.length, fallen.length, 'the premise: one Bastion each');
       const falls = match.tick + at;
       const inner = match as unknown as { step(): void };
       const step = inner.step.bind(match);
       mock.method(inner, 'step', () => {
-        if (match.tick === falls) Health.hp[bastion] = 0;
+        if (match.tick === falls) for (const bastion of bastions) Health.hp[bastion] = 0;
         step();
       });
-      loser!.sent.length = winner!.sent.length = 0;
+      for (const seat of seats) seat.sent.length = 0;
       for (let i = 0; i < 3 * every; i++) update(steps);
 
-      const lost = (to: typeof loser): unknown[] =>
-        to!.sent.flatMap(({ type, payload }) =>
+      const lost = (to: (typeof seats)[number]): unknown[] =>
+        to.sent.flatMap(({ type, payload }) =>
           type !== SERVER_MSG.echo
             ? []
             : (payload as EchoSnapshot).selfEvents
                 .filter((event) => event.kind === SelfEventKind.Lost)
                 .map((event) => event.loss?.structure)
         );
-      assert.deepEqual(lost(loser), [StructureKind.Bastion], where);
-      assert.deepEqual(lost(winner), [], where);
-      const results = loser!.sent.filter(({ type }) => type === SERVER_MSG.gameOver);
-      assert.equal(results.length, 1, where);
-      assert.equal(loser!.sent.at(-1), results[0], `the result is the last of it: ${where}`);
+      seats.forEach((seat, slot) => {
+        const own = fallen.includes(slot) ? [StructureKind.Bastion] : [];
+        assert.deepEqual(lost(seat), own, `slot ${slot}: ${where}`);
+        const results = seat.sent.filter(({ type }) => type === SERVER_MSG.gameOver);
+        assert.deepEqual(
+          results.map(({ payload }) => payload),
+          [{ winnerSlot }],
+          where
+        );
+        assert.equal(seat.sent.at(-1), results[0], `the result is the last of it: ${where}`);
+      });
+      assert.equal(room.state.phase, MatchPhase.Ended, where);
+      assert.equal(room.state.winnerSlot, winnerSlot, where);
       const late = match.tick - falls;
       assert.ok(late < every + steps, `the result came ${late} steps later: ${where}`);
     } finally {
@@ -358,5 +375,48 @@ describe('the loss that decides a match', () => {
     for (const steps of [1, 5])
       for (let phase = 0; phase < SIM.TICK_HZ / SIM.ECHO_HZ; phase++)
         for (let at = 0; at < steps; at++) await decided(steps, phase, at);
+  });
+
+  it('ends with no winner when the last Bastions fall on one step (#2276)', async () => {
+    // Only a commander left alone was ever named, and here nobody is: the room played
+    // on over an empty map, and a resignation could not end it, both being out already.
+    for (const steps of [1, 5])
+      for (const phase of [0, SIM.TICK_HZ / SIM.ECHO_HZ - 1])
+        for (let at = 0; at < steps; at++) await decided(steps, phase, at, [0, 1], -1);
+  });
+
+  it('is won by the one commander left and by nobody where none is, of two, three or four', () => {
+    // Every split of a table into those out before, those whose Bastions fall together,
+    // and those left standing after.
+    const navies = [Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron];
+    for (let seats = 2; seats <= 4; seats++)
+      for (let split = 0; split < 3 ** seats; split++) {
+        const fate = (slot: number): number => Math.floor(split / 3 ** slot) % 3;
+        const slots = navies.slice(0, seats).map((_, slot) => slot);
+        const [before, together, after] = [0, 1, 2].map((each) =>
+          slots.filter((slot) => fate(slot) === each)
+        ) as [number[], number[], number[]];
+        // A match already decided before the fall is not one this can ask about.
+        if (together.length === 0 || seats - before.length < 2) continue;
+        const match = new Match(PLAIN, {
+          fauna: false,
+          seed: 2276,
+          terrain: new Terrain(12000, 12000, 250),
+        });
+        for (const slot of slots) match.addPlayer(slot, navies[slot]!);
+        for (const slot of before) match.resign(slot);
+        assert.equal(match.result, null, 'the premise: two or more are standing');
+        const { world } = match;
+        for (let eid = 1; eid <= world.maxEid; eid++)
+          if (
+            hasComponent(world, Structure, eid) &&
+            Structure.kind[eid] === StructureKind.Bastion &&
+            together.includes(Owner.slot[eid]!)
+          )
+            Health.hp[eid] = 0;
+        match.update(STEP_MS);
+        const expected = after.length > 1 ? null : { winnerSlot: after[0] ?? -1 };
+        assert.deepEqual(match.result, expected, `out ${before}; ${together} fall; ${after} left`);
+      }
   });
 });

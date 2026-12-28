@@ -138,6 +138,17 @@ describe('the match result: one fact, and no more than one', () => {
     }
   });
 
+  it('tells nobody they lost a match nobody won (#2276)', async () => {
+    const { view } = await matchResult({ winnerSlot: -1, sessionId: 'seat-1' });
+    try {
+      assert.ok(view.shows('Match ended'));
+      assert.ok(view.shows('No commander was left standing.'));
+      assert.equal(headingInk(view), 'var(--glass-tells)', 'a result and not a failure (§12.5)');
+    } finally {
+      await view.unmount();
+    }
+  });
+
   it('says the match merely ended when no seat holds the winning slot', async () => {
     // Everyone gone: there is no winner to name, and inventing one from the
     // slot number would name a commander who is not there.

@@ -41,7 +41,9 @@ import {
   shutdown,
   startPlaying,
   until,
+  type FakeClient,
 } from './support/room.ts';
+import type { MatchRoom } from '../src/rooms/MatchRoom.ts';
 import { handleKeyForSeed } from '../src/sim/handleKey.ts';
 
 /**
@@ -446,6 +448,63 @@ describe('a room giving its world back', () => {
       assert.equal(steps(second), false, 'the ended room left its world standing');
     } finally {
       if (!ended) await shutdown(room);
+    }
+  });
+});
+
+describe('a rematch in a room with an AI (#2345)', () => {
+  /** Seat the people named and one AI, start, and resign them all to a result. */
+  const playedToAResult = async (room: MatchRoom, names: string[]): Promise<FakeClient[]> => {
+    const people = names.map((name) => fakeClient(name));
+    for (const person of people) room.onJoin(person as unknown as Client);
+    deliver(room, CLIENT_MSG.addAi, people[0]!, {});
+    assert.equal(room.state.players.size, names.length + 1, 'the premise: the AI took a seat');
+    for (const person of people) deliver(room, CLIENT_MSG.ready, person, { ready: true });
+    assert.equal(room.state.phase, MatchPhase.Playing, 'the premise: the first match is on');
+    for (const person of people) deliver(room, CLIENT_MSG.resign, person, {});
+    await until(() => room.state.phase === MatchPhase.Ended, 'the result');
+    return people;
+  };
+
+  it('starts on the one vote there is to cast', async () => {
+    const room = await bootRoom();
+    try {
+      const [person] = await playedToAResult(room, ['one']);
+      const first = internals(room).match;
+      assert.equal(room.state.players.get(person!.sessionId)!.ready, false, 'nobody has voted yet');
+
+      deliver(room, CLIENT_MSG.ready, person!, { ready: true });
+
+      assert.equal(room.state.phase, MatchPhase.Playing, 'the rematch is waiting on the AI');
+      assert.notEqual(internals(room).match, first, 'the rematch should build a new world');
+      await until(() => room.state.tick > 0, 'the rematch to step');
+    } finally {
+      await shutdown(room);
+    }
+  });
+
+  it('still waits for every person in the room', async () => {
+    const room = await bootRoom();
+    try {
+      const [one, two] = await playedToAResult(room, ['one', 'two']);
+      deliver(room, CLIENT_MSG.ready, one!, { ready: true });
+      assert.equal(room.state.phase, MatchPhase.Ended, 'one of two people started it');
+      deliver(room, CLIENT_MSG.ready, two!, { ready: true });
+      assert.equal(room.state.phase, MatchPhase.Playing);
+    } finally {
+      await shutdown(room);
+    }
+  });
+
+  it('does not start for the AI alone when the last person leaves the result', async () => {
+    const room = await bootRoom();
+    try {
+      const [person] = await playedToAResult(room, ['one']);
+      room.onLeave(person as unknown as Client);
+      assert.equal(room.state.players.size, 1, 'the premise: only the AI is left');
+      assert.equal(room.state.phase, MatchPhase.Ended);
+    } finally {
+      await shutdown(room);
     }
   });
 });

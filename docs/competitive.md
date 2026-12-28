@@ -30,7 +30,7 @@ a change to one of these rows.
 | Finding a match | Quick match (`joinOrCreate`, filtered by map and mission), the room browser, and a room code ([tech-stack.md](tech-stack.md), "Finding a match"). A pug-lobby model: no queue, no rating |
 | Seats | A skirmish room seats up to the map's spawn count, four at most. AI seats are added from the ready room (`addAi`) |
 | Spawns | Slot *n* takes spawn *n*, and slots are allocated lowest-free. So the first two commanders into a four-spawn room take its first two spawns |
-| Victory | Free-for-all: the last slot standing wins (`Match.resolveVictory`). There are no teams; "allied" in the code means *your own* |
+| Victory | Free-for-all: the last slot standing wins, and nobody does where the last of them fall on one step (`Match.resolveVictory`). There are no teams; "allied" in the code means *your own* |
 | Maps | Three archetypes in the public catalogue — the Ventfront Divide and the Kelp Labyrinth with four spawns, the Abyssal Rift Corridor with two ([maps.md](maps.md), "Scaffold Status") |
 | Identity | None. A commander name is typed per match. No auth code, no persistence code; PostgreSQL and Redis are planned and absent ([tech-stack.md](tech-stack.md), "Backend"). The campaign record is `localStorage` ([campaign.md](campaign.md) §11) |
 | Result | One fact: who won. The contact log stays on screen behind it ([tech-stack.md](tech-stack.md), "The result, and the rematch") |

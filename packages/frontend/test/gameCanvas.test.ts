@@ -1338,6 +1338,33 @@ describe('the shell: the glass over the water', () => {
     }
   });
 
+  it('writes each seat its own verdict, and a match nobody won as neither won nor lost (#2276)', async () => {
+    for (const [winnerSlot, written] of [
+      [0, 'THE RIFT FALLS SILENT — VICTORY'],
+      [1, 'CONTACT LOST — DEFEAT'],
+      [-1, 'MATCH ENDED — NO WINNER'],
+    ] as const) {
+      const world = await mount();
+      try {
+        await joinMatch(world);
+        world.room.changeState(readyRoom(MatchPhase.Playing));
+        await world.settle();
+        world.room.emit(SERVER_MSG.gameOver, { winnerSlot });
+        world.room.changeState({ ...readyRoom(MatchPhase.Ended), winnerSlot });
+        await world.settle();
+        assert.deepEqual(
+          ['VICTORY', 'DEFEAT', 'NO WINNER']
+            .map((word) => textSaying(world.app.stage, word))
+            .filter((text) => text !== null),
+          [written],
+          `slot 0, told ${winnerSlot}`
+        );
+      } finally {
+        await world.unmount();
+      }
+    }
+  });
+
   it('never leaves the water inert behind a menu a lost signal closed', async () => {
     // A signal that is not 'connected' closes the menu, because the reconnect
     // overlay is information the player must see. The flag has to come down

@@ -1317,5 +1317,6 @@ export interface JellyCluster {
 
 /** Broadcast once when the match resolves. Elimination is public. */
 export interface GameOverPayload {
+  /** The one commander left standing, or -1 where the last of them went out on one step. */
   winnerSlot: number;
 }

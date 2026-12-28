@@ -704,7 +704,7 @@ export class Match {
     return this.echo.contactPathWalksLastPass;
   }
 
-  /** Non-null from the moment a winner exists. */
+  /** Non-null once fewer than two commanders stand, in a match that seated two or more. */
   get result(): GameOverPayload | null {
     return this.matchResult;
   }
@@ -3271,12 +3271,16 @@ export class Match {
     }
   }
 
+  /**
+   * A match that seated two or more is over once fewer than two commanders stand.
+   * Bastions that fall on one step fall together, so there can be nobody left to name
+   * (#2276): that is a result with no winner. Naming one by the order the step read its
+   * hulls in would be a verdict no player could see the reason for.
+   */
   private resolveVictory(): void {
     if (this.matchResult !== null || this.slots.length < 2) return;
     const standing = this.slots.filter((slot) => !this.eliminated.has(slot));
-    if (standing.length === 1) {
-      this.matchResult = { winnerSlot: standing[0]! };
-    }
+    if (standing.length < 2) this.matchResult = { winnerSlot: standing[0] ?? -1 };
   }
 
   /**

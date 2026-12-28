@@ -951,6 +951,16 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
     this.startMatch();
   }
 
+  /**
+   * Every person is asked again: ready was the answer to the last question.
+   *
+   * An AI seat stays ready. It waits on nobody and has no way to say so, and a
+   * cleared one held the rematch until the room closed itself (#2345).
+   */
+  private clearVotes(): void {
+    for (const player of this.state.players.values()) player.ready = player.isAi;
+  }
+
   private startMatch(): void {
     const players = [...this.state.players.values()].sort((a, b) => a.slot - b.slot);
     // A rematch is a new world, so last match's commanders are holding entity
@@ -962,7 +972,6 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
       // force: `addPlayer` would hand the flight a Bastion, a Foundry and a
       // harvester it has no economy for.
       if (this.mission === null) this.match.addPlayer(player.slot, player.faction as Faction);
-      player.ready = false;
       if (player.isAi) {
         this.aiSeats.set(
           player.slot,
@@ -979,6 +988,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
       }
     }
 
+    this.clearVotes();
     this.state.phase = MatchPhase.Playing;
     this.state.winnerSlot = -1;
     this.state.tick = 0;
@@ -1342,7 +1352,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
     this.aiSeats.clear();
     this.state.phase = MatchPhase.Ended;
     this.state.winnerSlot = -1;
-    for (const player of this.state.players.values()) player.ready = false;
+    this.clearVotes();
     for (const client of this.clients) {
       this.sendTo(client, SERVER_MSG.missionOver, {
         missionId: this.mission!.id,
@@ -1386,7 +1396,7 @@ export class MatchRoom extends Room<{ state: MatchState; metadata: MatchRoomMeta
     this.aiSeats.clear();
     this.state.phase = MatchPhase.Ended;
     this.state.winnerSlot = winnerSlot;
-    for (const player of this.state.players.values()) player.ready = false;
+    this.clearVotes();
     this.announce(SERVER_MSG.gameOver, { winnerSlot });
 
     // A room whose match is over holds a slot on the server and answers no
