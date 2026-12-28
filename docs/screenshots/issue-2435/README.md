@@ -41,6 +41,15 @@ goes up with the rock it draws, not ahead of it.
 
 ![Six moments from a camera centred on the arch, in two rows. Before: at the change the view leaps up and the arch is gone behind rock. Built: the view stays, the arch comes apart in the middle of it, and the camera rises as the rock does, over it by 5 s](centred.jpg)
 
+A ship in the opening stays over the old floor with its shadow under it, until the rock takes it up. An earlier build put the
+ship or its shadow on the new rock at once.
+
+![Five moments of an escort seated under the arch, in two rows. Before: in the frame of the change it lies on top of the new rock. Built: at 0 and 1 s its shadow is under it on the old floor, at 3 s it lies on the rock coming up, and at 5 s it is on top](opening.jpg)
+
+Escort Four is seated there for the picture, and the mission's flight keeps clear of the span. It hangs higher each time
+because the match runs on while the fall is held: the server raises a hull that rock closes over to 200 m
+([mission-sorrowgate.md](../../mission-sorrowgate.md) §9).
+
 ## The flight is clear of it
 
 `archFall.test.ts` turns every stone through its whole fall by the program's own text: no corner passes Z +150, the end of the
@@ -82,13 +91,15 @@ With motion on, `archFall.test.ts` holds that Low draws no stone, and the new gr
 
 [fall.mjs](fall.mjs) takes every frame and says how to run it. The arch falls at T+10:40. For these,
 [early.py](../issue-2429/early.py) brought that to T+0:30 in a private copy and one edit more to T+1:15, so that the frames
-from before the change fit; neither copy is committed. Each second is held (`window.__archStudy({ fallS })`).
+from before the change fit. A third seats Escort Four at Z 2,140 m for the ship in the opening. No copy is committed. Each
+second is held (`window.__archStudy({ fallS })`).
 [sheet.py](sheet.py) lays the frames side by side and makes the clip. The profiles are the running clock's.
 
 | Frames | How | Version |
 | --- | --- | --- |
 | Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3`, and `POSES=A AT=0,1,2,3,5` | `fcee4aa5f`, whose drawing this change was built on |
-| Built | `BEFORE=1 TAG=built POSES=C,H,E,W,A AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `5df218f8c` |
+| Built | `BEFORE=1 TAG=built`, `POSES=H`, `C,A` and `E,W`, each `AT` the seconds its sheet shows | `5df218f8c` |
+| The ship in the opening | `BEFORE=1 POSES=U AT=0,1,3,5 PARTICLES=0` | `fcee4aa5f` and `14789e58c` |
 | The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `5df218f8c` |
 | Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `5df218f8c` |
 | The profiles | `profile.mjs` at High | `fcee4aa5f` and `5df218f8c` |

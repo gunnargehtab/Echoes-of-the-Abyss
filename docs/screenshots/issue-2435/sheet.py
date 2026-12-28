@@ -20,6 +20,7 @@ FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 GAP, GROUND = 8, (40, 60, 70)
 # Boxes of a 1280 x 720 frame.
 COURT, OPENING, WHOLE = (200, 20, 1080, 515), (330, 40, 950, 389), (0, 0, 1280, 720)
+UNDER = (320, 0, 960, 360)
 
 
 def cut(path, box, size):
@@ -106,6 +107,23 @@ sheet(
     ],
     6,
     (316, 178),
+)
+
+sheet(
+    "opening.jpg",
+    [
+        (FRAMES / f"{tag}-U-{s}.png", UNDER, f"{name}, {text}")
+        for tag, name in (("before", "Before"), ("built", "Built"))
+        for s, text in (
+            ("before", "the arch standing"),
+            ("0", "the change"),
+            ("1", "1 s"),
+            ("3", "3 s"),
+            ("5", "5 s"),
+        )
+    ],
+    5,
+    (380, 214),
 )
 
 # The frame of the change against one from before it, and six times what differs.

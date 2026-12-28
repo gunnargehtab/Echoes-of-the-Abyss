@@ -8,7 +8,8 @@
  * The arch falls at T+10:40 and a run waits for it; issue-2429/early.py brings it forward in a private copy.
  *
  *   POSES   H the opening, C the court from 1,100 m, E the east end of the new rock's row, W the whole map,
- *           A centred on the arch, its focus on the ground: the rock comes up under that focus
+ *           A centred on the arch, its focus on the ground: the rock comes up under that focus,
+ *           U the opening from 380 m, for an escort seated in it
  *   AT      seconds after the ground change, each held (`window.__archStudy({ fallS })`)
  *   BEFORE=1  takes each camera once before the change as well
  *   HUD=0   leaves the panels and the marks out; PARTICLES=0 the snow and the motes
@@ -37,6 +38,7 @@ const POSE = {
   E: [4750, 2350, 1100, { pitchDeg: 28, yawDeg: 25, focusDepthM: 1250 }],
   W: [2550, 2600, 5200, { pitchDeg: 40, yawDeg: 0, focusDepthM: 1250 }],
   A: [2550, 2125, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM: null }],
+  U: [2550, 2200, 380, { pitchDeg: 42, yawDeg: 0, focusDepthM: null }],
 };
 
 export default async ({ page }) => {
