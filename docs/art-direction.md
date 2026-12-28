@@ -240,7 +240,8 @@ High draws the one scene as two layers
    scene-referred. A fragment there only loses light to the water.
 2. **The scatter pass** draws what the world's own sources and the own hulls'
    searchlights scatter in the water, against the world's depth, at half the frame's
-   size.
+   size. The dust of [an arch's fall](sorrowgate-arch-study.md#the-dust-of-the-fall) is
+   drawn there too, while any is aloft.
 3. **The chain** runs at half the frame's size and smaller: ambient occlusion off the
    world's depth, then the frame's light over a soft threshold, spread down four levels
    and back as bloom.
@@ -2724,6 +2725,12 @@ Built, in the campaign's missions:
   the lit ground now, with silt relief round the paving and none on it, and the arch stands in
   the world pass with its four lamps among the world's own sources
   ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
+- **The fall of that arch raises dust that can be seen.** *Accepted by the owner on
+  28 December 2026, on the named GPU's frames
+  ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)).* It hangs for a
+  moment where the arch stood, then rolls out over the flight. It is lit matter, as a
+  chimney's breath is, and stands in for the faint motes Low raises
+  ([The dust of the fall](sorrowgate-arch-study.md#the-dust-of-the-fall)).
 
 Not built: the scarp bands and the roofed cut's ruled sides
 ([free-water-slice.md](free-water-slice.md) §9). **The
