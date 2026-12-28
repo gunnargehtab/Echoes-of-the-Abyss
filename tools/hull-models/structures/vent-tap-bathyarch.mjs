@@ -67,6 +67,13 @@
  * parts and 2,984 triangles become 166 and 3,992. The footprint the fit
  * measures is the hazard bands' corners at r 68.6, and the ranks end at the
  * apron's rim, r 58.
+ *
+ * WELLHEAD (#2195). The clamp's throat down to the chimney's lip, the
+ * manifold's sleeve seated in it and the draw pipes run 6 m on into the
+ * rock are the kit's (kit.mjs `ventWellhead`, `ventDrawArm`). No part
+ * moves, and a pipe 6 m longer takes its strakes afresh, so the rust and
+ * grey bands shift along all four pipes; the "019" stays where it was.
+ * 4,096 triangles become 4,180.
  */
 import {
   THREE,

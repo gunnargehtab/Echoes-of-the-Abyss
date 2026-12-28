@@ -37,7 +37,7 @@
  * them. Metre-true at 100 m along +X, the hull axis at y = 0: the body's
  * point is on the bow at +50 and the siphon's lip on the stern at −50,
  * 50.9 m across the vanes' margins and 22.7 m from the keel to the
- * amidships ring's crest. 32 parts, 6,790 triangles, six finishes:
+ * amidships ring's crest. 32 parts, 7,370 triangles, six finishes:
  * `chitin_hull`, `growth_ridge`, `algae_membrane`, `bio_vein`,
  * `bio_vein_unlit` and `bio_light`.
  *
@@ -75,7 +75,8 @@
  * - **The four hatches low on the flanks**, alternating from starboard
  *   aft, s p s p, at x = −6.9, +1.4, +14.5 and +22.9 (`bayHatches`): each
  *   a sphincter — a muscle ring of ridge 6.5 to 7.2 m across its crown,
- *   swelling out of the skin and rounding over to its lip; a lit rim on
+ *   swelling out of the skin and rounding over to its lip, a solid with
+ *   a bore 6 cm inside its face from lip to foot (#2193); a lit rim on
  *   the crown; and inside the lip the valve, shut: a dark membrane drawn
  *   0.6 to 1.0 m in to a crease and back out to a knot on its axis, its
  *   edge buried in the rim — its centre 3.5 to 3.7 m under the axis on a
@@ -244,7 +245,10 @@
  * - **What it cost, declared.** 32 parts where there were 37, the four
  *   lobes, the dorsal vane, the nozzle's pucker and the siphon's ring out
  *   and the two midribs in, and 6,672 triangles where there were 4,414 (32
- *   and 6,790 now, a leaf in each vane in its midrib's place). The seven
+ *   and 7,370 now: a leaf in each vane in its midrib's place, and a bore
+ *   in each hatch ring, 580 triangles over the four, #2193; five pixels
+ *   of the albedo, finish and height maps and two of the emissive move
+ *   with the bores). The seven
  *   lamps keep their names; the rims moved with their hatches, and
  *   `nav_bow` is 3 m aft of where it was, at x = +41 for +44. The kind has
  *   no generated outline of this navy's. The baked map is 400 by 204 px
