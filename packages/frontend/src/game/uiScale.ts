@@ -14,10 +14,10 @@ import { UI_SCALE_MIN } from '../settings/store.ts';
 /**
  * How much smaller the orders panel's own type is set than the panel it sits
  * in. The free-water camera panel takes the same square root; it has no
- * transform, so App.css multiplies this by the scale itself. The two logs do
+ * `zoom`, so App.css multiplies this by the scale itself. The two logs do
  * not take it: each magnifies whole (§11).
  *
- * The panels scale by a transform, so at 200% each one covers four times the
+ * The panels scale by a CSS `zoom`, so at 200% each one covers four times the
  * area while the screen between the top strip and the console stays the size
  * it was. The orders panel lost that argument outright: at 200% on a 900 px
  * screen it had about 182 panel units of room for 444 units of rows, which is

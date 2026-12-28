@@ -35,8 +35,8 @@ export function GlassBacking({ small, log, noDrop, shade, dialog }: GlassBacking
     if (el === null || panel === null || panel === undefined) return;
     if (dress === null || dress.glass === null) return;
     const pane = new GlassPane(el);
-    // The panel's own box, before its UI-scale transform: the pane scales
-    // with the panel, as everything in it does.
+    // The panel's own box, before its UI-scale `zoom`: the pane scales with
+    // the panel, as everything in it does.
     const fit = (): void =>
       pane.set(dress, 0, 0, panel.offsetWidth, panel.offsetHeight, 1, {
         small,

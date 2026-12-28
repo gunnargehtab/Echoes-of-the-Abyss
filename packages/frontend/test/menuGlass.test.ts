@@ -1,10 +1,11 @@
 /**
- * The menus' glass — docs/ui-ux.md §12.5, "The menus' glass".
+ * The DOM panes' glass — docs/ui-ux.md §12.5: every menu's, and the match's
+ * three floating panels', the orders and both logs (#2344).
  *
  * Three promises here break without a crash, and two of them without a frame
  * that looks wrong to anyone who has not seen the right one:
  *
- * - **Every menu is a pane, laid under its own words.** The pane is a panel's
+ * - **Every one is a pane, laid under its own words.** The pane is a panel's
  *   first child and the words are positioned after it, so a screen that forgot
  *   it stands on nothing, and one that laid it last hides what it says.
  * - **Nothing from a pane out to the page makes a stacking context.** The
@@ -49,6 +50,10 @@ import { EscMenu } from '../src/game/EscMenu.tsx';
 import { Lobby } from '../src/game/Lobby.tsx';
 import { MatchResult } from '../src/game/MatchResult.tsx';
 import { MissionResult } from '../src/game/MissionResult.tsx';
+import { ContactLog } from '../src/game/ContactLog.tsx';
+import { MissionLog } from '../src/game/MissionLog.tsx';
+import { MissionPanel } from '../src/game/MissionPanel.tsx';
+import { SkirmishOrders } from '../src/game/SkirmishOrders.tsx';
 import {
   contrast,
   fieldOver,
@@ -211,6 +216,37 @@ const MATCH: ReadonlyArray<readonly [string, () => ReactElement]> = [
   ],
 ];
 
+/** The panels that float over a match's water (§2), which wear its glass too. */
+const FLOATING: ReadonlyArray<readonly [string, () => ReactElement]> = [
+  ['the contact log', () => createElement(ContactLog, { entries: [], onFocus: nothing })],
+  ["a skirmish's orders", () => createElement(SkirmishOrders, { seated: 2 })],
+  [
+    "a mission's orders",
+    () =>
+      createElement(MissionPanel, {
+        view: {
+          missionId: PROLOGUE_SORROWGATE_HEADER.id,
+          tick: 1200,
+          objectives: [
+            {
+              id: 'quiet',
+              text: 'The flight stays under twenty.',
+              status: ObjectiveStatus.Pending,
+            },
+          ],
+          markers: [],
+          locks: [],
+          held: [],
+          sigBudget: 20,
+          debtS: 0,
+        },
+        onFocus: nothing,
+        onCommanderAbility: nothing,
+      }),
+  ],
+  ['the mission log', () => createElement(MissionLog, { lines: [] })],
+];
+
 const classesOf = (node: ReactTestInstance): string[] =>
   String((node.props as { className?: string }).className ?? '')
     .split(/\s+/)
@@ -248,6 +284,17 @@ describe('every menu is a pane (docs/ui-ux.md §12.5, "The menus\' glass")', () 
   it('stands every menu on one, laid before its words', async () => {
     for (const [what, screen] of [...PORT, ...MATCH]) {
       const view = await render(screen());
+      try {
+        holds(view, what);
+      } finally {
+        await view.unmount();
+      }
+    }
+  });
+
+  it('stands the orders and both logs on one, laid before their words', async () => {
+    for (const [what, panel] of FLOATING) {
+      const view = await render(panel());
       try {
         holds(view, what);
       } finally {
@@ -335,9 +382,6 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
   const sheet = stacking(
     APP_CSS + readFileSync(new URL('../src/index.css', import.meta.url), 'utf8')
   );
-  /** The HUD's three floating panels, whose own panes break the rule and are no menu's (#2344). */
-  const HUD_PANES = '[data-dress] :is(.contact-log, .objectives, .mission-log) > .glass-backing';
-  const around = sheet.filter((rule) => rule.selector !== HUD_PANES);
   /** The pane itself: the box a panel gives it, and the one `GlassPane` builds its layers in. */
   const pane: Node[] = [
     { tag: 'span', classes: ['glass-backing'] },
@@ -364,7 +408,7 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     // nowhere here is left out first: it styles nothing in this pane's line. One
     // that names a neighbour is kept, since a neighbour is not in the line.
     const here = new Set(over.flatMap((node) => node.classes));
-    const near = around.filter((rule) =>
+    const near = sheet.filter((rule) =>
       rule.selector
         .split(',')
         .some(
@@ -403,11 +447,10 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
   };
 
   it('finds one where there is one, or it would hold over anything', () => {
-    // The HUD's floating logs still take a `z-index` and a scale of their own,
-    // and their panes with them (#2344).
+    // MOVE 3D is no pane: an opaque card, which still scales by a transform.
     const found = rulesTargeting(
-      around,
-      { tag: 'section', classes: ['contact-log'], ancestors: [] },
+      sheet,
+      { tag: 'div', classes: ['move-preview'], ancestors: [] },
       new Set(['transform'])
     );
     assert.ok(found.some((rule) => rule.declarations.some(([p]) => p === 'transform')));
@@ -455,9 +498,27 @@ describe('nothing from a pane out to the page is a stacking context (§12.5)', (
     }
   });
 
-  it('excuses the HUD’s three floating panels, and only while they need it (#2344)', () => {
-    // A pane sent under its words by a `z-index` paints right and bends nothing.
-    assert.ok(sheet.some((rule) => rule.selector === HUD_PANES));
+  it('leaves the orders and both logs open to the match, folded or not (#2344)', async () => {
+    // A pane sent under its words by a `z-index`, or a panel scaled by a
+    // transform, paints right and bends nothing.
+    for (const root of roots) {
+      const match = [...page, root, { tag: 'div', classes: ['game-under'] }];
+      for (const [what, panel] of FLOATING) {
+        const view = await render(panel());
+        try {
+          open(view, match, what);
+          if (view.allByClass('panel-fold').length > 0) {
+            await click(view, what === 'the contact log' ? 'CONTACT LOG' : 'IN THE WATER');
+            assert.ok(view.allByClass('folded').length > 0, `${what} folds`);
+            open(view, match, `${what}, folded`);
+            clearStorage();
+            installStorage();
+          }
+        } finally {
+          await view.unmount();
+        }
+      }
+    }
   });
 });
 
