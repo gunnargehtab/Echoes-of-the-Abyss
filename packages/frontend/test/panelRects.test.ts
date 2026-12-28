@@ -169,7 +169,7 @@ describe('the floating panels, measured for the chart (#1662)', () => {
 /**
  * A floating panel's foot, in HUD units from the window's foot, as the shipped
  * sheet sets it: the custom properties GameCanvas hands CSS put in, at scale
- * 1, since every offset here scales with the HUD (`* var(--ui-scale, 1)`).
+ * 1, since every offset here scales with the HUD, by the panel's `zoom`.
  * Anything else in the value throws rather than reading as a number.
  */
 function footUnits(bottom: string): number {
@@ -257,6 +257,9 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     );
     return Function(`return (${sum});`)() as number;
   };
+  /** The same as it is drawn: a panel's `zoom` takes every length it declares (#2344). */
+  const drawn = (panel: string, property: string, at: At): number =>
+    px(last(panel, property, at.w <= 900), at) * px(last(panel, 'zoom', at.w <= 900), at);
   /** Each navy's band under a property, and 0 for a panel with no glass. */
   const bands = (property: string): number[] => [
     0,
@@ -267,8 +270,8 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
   /** The log's box at its height's cap: content-box, its padding and 1 px border outside. */
   const logBox = (at: At): { left: number; right: number; top: number; foot: number } => {
     const narrow = at.w <= 900;
-    const right = at.w - px(last('.mission-log', 'right', narrow), at);
-    const foot = at.h - px(last('.mission-log', 'bottom', narrow), at);
+    const right = at.w - drawn('.mission-log', 'right', at);
+    const foot = at.h - drawn('.mission-log', 'bottom', at);
     const width = px(last('.mission-log', 'width', narrow), at) + 2 * at.pad + 2;
     const height = px(last('.mission-log', 'max-height', narrow), at) + 2 * at.pad + 2;
     return { left: right - width * at.scale, right, top: foot - height * at.scale, foot };
@@ -278,8 +281,8 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     const narrow = at.w <= 900;
     const cap = px(last('.objectives', 'max-height', narrow), at) + 2 * at.pad + 2;
     return {
-      left: px(last('.objectives', 'left', narrow), at),
-      foot: px(last('.objectives', 'top', narrow), at) + cap * at.scale,
+      left: drawn('.objectives', 'left', at),
+      foot: drawn('.objectives', 'top', at) + cap * at.scale,
     };
   };
   /** Every narrow window the game is drawn in, at the scale each setting is held to there. */
@@ -363,7 +366,7 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
         const at = { w: 1440, h, scale, pad };
         const { top } = logBox(at);
         const contacts = px(last('.contact-log', 'max-height', false), at) + 2 * pad + 2;
-        const foot = px(last('.contact-log', 'top', false), at) + contacts * scale;
+        const foot = drawn('.contact-log', 'top', at) + contacts * scale;
         assert.ok(top > foot, `${h} px at ${scale.toFixed(2)}, padded by ${pad}: ${top}, ${foot}`);
       }
     }

@@ -11,9 +11,9 @@
  * the shell measures them and hands the rects across. One `ResizeObserver`
  * watches each panel, for a fold or a row arriving, and the canvas's host, for
  * the window; a `MutationObserver` on their layer catches a panel mounting or
- * leaving. A UI-scale change it cannot see: three of the panels scale by a CSS
- * transform, which moves no layout box, so the shell calls `measure` after
- * each one. The rects are in the canvas's own pixels, the chart's overlay's.
+ * leaving. A UI-scale change it may not see: the panels scale by a CSS `zoom`,
+ * and an observer reads a box in the panel's own units, which a zoom leaves
+ * alone, so the shell calls `measure` after each one. The rects are in the canvas's own pixels, the chart's overlay's.
  */
 import type { PanelRect } from './EchoRenderer.ts';
 

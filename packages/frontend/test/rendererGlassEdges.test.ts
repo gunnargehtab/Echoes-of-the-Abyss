@@ -1103,7 +1103,7 @@ describe("the depth ladder's marks (docs/ui-ux.md §12.5, #2182)", () => {
           .filter(([name]) => name === property)
           .at(-1)![1];
       assert.match(declared('.objectives', 'left'), /var\(--ribbon-units/);
-      assert.equal(declared('.objectives', 'top'), 'calc(74px * var(--ui-scale, 1))');
+      assert.equal(declared('.objectives', 'top'), '74px');
       for (const dress of ['bronze', 'seaglass', 'slate', 'cyanotype']) {
         const pad = Number.parseFloat(declared(`[data-dress='${dress}']`, '--dress-band-small'));
         const sum = declared('.objectives', 'width')
@@ -1379,7 +1379,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
   });
 
   /**
-   * The mission log's box in canvas px, as App.css lays it and scales it from
+   * The mission log's box in canvas px, as App.css lays it and zooms it in
    * its corner: content-box, so the slate's band of 11 and the border stand
    * outside a wide window's 340. In a narrow one the sheet takes both back
    * out, and the log runs from the ladder's names. Its foot is over MENU and
@@ -1409,7 +1409,7 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
         );
     const narrow = '@media (max-width: 900px)';
     assert.deepEqual(
-      [said('width'), said('right'), said('bottom')],
+      [said('width'), said('right'), said('bottom'), said('zoom')],
       [
         [
           [null, 'min(340px, calc(32vw / var(--ui-scale, 1)))'],
@@ -1418,8 +1418,10 @@ describe("the Directorate's legend on the water (docs/ui-ux.md §12.5, #2182)", 
             'calc( 100vw / var(--ui-scale, 1) - var(--ribbon-units) - 12px - 2 * var(--dress-pad, 0px) )',
           ],
         ],
-        [[null, 'calc(10px * var(--ui-scale, 1))']],
-        [[null, 'calc(var(--capsule-row-units) * var(--ui-scale, 1))']],
+        [[null, '10px']],
+        [[null, 'var(--capsule-row-units)']],
+        // Which multiplies all three by the scale.
+        [[null, 'var(--ui-scale, 1)']],
       ],
       'the premise: the box above is the sheet\u2019s own'
     );

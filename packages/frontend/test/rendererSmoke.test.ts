@@ -1538,7 +1538,7 @@ describe('renderer smoke test: input and teardown', () => {
         return found[found.length - 1]![1];
       };
       const cap = declared('.objectives', 'max-height');
-      assert.equal(declared('.objectives', 'top'), `calc(${RIBBON_TOP}px * var(--ui-scale, 1))`);
+      assert.equal(declared('.objectives', 'top'), `${RIBBON_TOP}px`);
       assert.equal(declared('[data-dress] .objectives', 'padding'), 'var(--dress-pad)');
       assert.equal(declared('[data-dress] .objectives', '--dress-pad'), 'var(--dress-band-small)');
       const pads = [

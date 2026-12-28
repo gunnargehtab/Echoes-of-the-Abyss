@@ -28,7 +28,7 @@ describe('DOM panels under the UI scale', () => {
     const anchored = [...declarationsBySelector()].filter(([, decls]) =>
       decls.some(([property, value]) => OFFSETS.has(property) && scales(value))
     );
-    assert.ok(anchored.length >= 6, `the panels were found (${anchored.length})`);
+    assert.ok(anchored.length >= 3, `the panels were found (${anchored.length})`);
     const unscaled = anchored
       .filter(
         ([, decls]) =>
@@ -40,6 +40,31 @@ describe('DOM panels under the UI scale', () => {
       )
       .map(([selector]) => selector);
     assert.deepEqual(unscaled, [], 'anchored by the scale, drawn at 100%');
+  });
+
+  it('zooms the three floating panels whole, and scales no length of theirs twice (#2344)', () => {
+    // A `zoom` multiplies every length its element declares and every window
+    // share with them, so an offset that named the scale would take it twice,
+    // and a share of the window that did not divide by it would grow past it.
+    const rules = parseCss(APP_CSS);
+    for (const panel of ['.contact-log', '.objectives', '.mission-log']) {
+      const own = rules.filter((rule) => rule.selector.split(',').some((s) => s.trim() === panel));
+      const said = own.flatMap((rule) => rule.declarations);
+      assert.deepEqual(
+        said.filter(([property]) => property === 'zoom').map(([, value]) => value),
+        ['var(--ui-scale, 1)'],
+        `${panel} takes the scale, once`
+      );
+      const offsets = said.filter(([property]) => OFFSETS.has(property));
+      assert.equal(offsets.length, 2, `${panel} is anchored to a corner`);
+      for (const [property, value] of offsets) {
+        assert.ok(!scales(value), `${panel} { ${property}: ${value} } takes the scale twice`);
+      }
+      for (const [property, value] of said) {
+        if (!scales(value) || property === 'zoom') continue;
+        assert.doesNotMatch(value, /\* var\(--ui-scale/, `${panel} { ${property}: ${value} }`);
+      }
+    }
   });
 });
 

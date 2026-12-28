@@ -1038,10 +1038,10 @@ export function GameCanvas({
   }, [menuUp]);
 
   /**
-   * The panels again once a new UI scale is on them: three scale by a CSS
-   * transform, which no observer sees, and a marker's name keeps out from
+   * The panels again once a new UI scale is on them: they scale by a CSS
+   * `zoom`, which an observer may not see, and a marker's name keeps out from
    * under where they now stand (docs/ui-ux.md §10.5, #1662). So does the esc
-   * menu, whose own slider moves the scale, by a zoom no observer sees either.
+   * menu, whose own slider moves the scale.
    */
   useEffect(() => {
     panelsRef.current?.measure();

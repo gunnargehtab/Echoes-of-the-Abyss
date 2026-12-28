@@ -1348,7 +1348,7 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
   });
 
   it('does not depend on the UI scale, at either end of §11’s 75–200%', async () => {
-    // §11's scale is applied as `transform: scale()` on `.objectives` as a
+    // §11's scale is applied as `zoom` on `.objectives` as a
     // whole, so the row and the body it sits in are scaled by one factor and
     // the overflow — a difference between two lengths in the same space —
     // scales with them. Two things have to hold for that to be true, and both

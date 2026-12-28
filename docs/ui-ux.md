@@ -3023,7 +3023,7 @@ the screen, not a technology.
 | Speaker profile | toggle | [audio-direction.md](audio-direction.md) §11's small-speaker mix: the low band carried on its harmonics, for a phone's or a laptop's own speaker. **On by default** where the device implies one, and until the player touches it |
 | Visual-first | toggle | Removes the §1.3 fade-in delay so marks arrive at ≤ 30 ms (§11) |
 | Colour vision | standard · deuteranopia · protanopia · tritanopia | The four palettes in [style-neon-noir.md](style-neon-noir.md); tier *shape* never moves, only its ink (§11) |
-| UI scale | 75–200% | A transform on the HUD layer and the DOM panels, never on the world, held where the window is too short for it (§11) |
+| UI scale | 75–200% | One factor on the HUD layer and the DOM panels, never on the world, held where the window is too short for it (§11) |
 | Reduced motion | toggle | Static equivalents for the scope sweep, the exposure flash and the crush badge — same information, no movement (§11) |
 | Acoustic veil | 0–100% | How cold the ground goes where nothing of yours is listening (§4.5). Reaches off, because the veil dims no mark and withholds nothing — a player who cannot read a drained chart gives up no information by turning it down |
 | Water density | 0–100% | How much the water hides with distance, and how much marine snow drifts through it (art-direction.md, "Reading the Water"). Reaches off, because distance hides only your own force and the ground it stands on — turning it down reveals, never withholds. The depth ramp does not move |
