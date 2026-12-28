@@ -20,16 +20,18 @@ switches the ground ([divide.mjs](../issue-2449/divide.mjs)).
 
 ![Three near views: chimneys at a cliff's foot with their smoke rising up the lit rock, a lit face as near as a ring lies, and coral at the foot of another](near.jpg)
 
-[stands.mjs](stands.mjs) reads the counts here.
+[walls.webm](walls.webm), 6 s, goes from the gap past the garden to the plateau's flank and the rift. It is stills joined at
+ten a second ([clip.mjs](../issue-2417/clip.mjs)), not a recording, so it says nothing about the frame rate.
+[stands.mjs](stands.mjs) reads the counts below.
 
 ## Against the target
 
 - **It is the pick, view for view.** The three pictures' means are 25.0, 19.5 and 15.1 of 255 as displayed, for the
   mock-up's 25.2, 19.6 and 15.9 ([light.py](../issue-2424/light.py) on `target.jpg`).
 - **No coral hangs on a cliff.** In the mock-up a few did, where two walls meet. Everything now stands within 36 m of its own
-  floor's depth, 5 m as drawn, so 391 stand for the mock-up's 398, in the same 72 groups.
-- **The chimneys stand plumb.** In the mock-up they leaned with the ground, up to 61 degrees by a wall, and their smoke rose
-  beside them.
+  floor's depth, 8 m as drawn, so 391 stand for the mock-up's 398, in the same 72 groups.
+- **The chimneys stand plumb.** In the mock-up they leaned with the ground, which is as steep as 61 degrees under one by a
+  wall, and their smoke rose beside their mouths.
 
 ## Reading a ship before a lit cliff
 
@@ -81,7 +83,7 @@ The share of the frame under 2 % of white ([sheet.py](../issue-2417/sheet.py)):
 ## What it costs
 
 - **391 props and 100,198 triangles**, High's alone.
-- **72 lights**, 264 for 192, and no more in the fullest cell: 11, as before. A ship's surface pays for the lights of its own
-  cell.
+- **72 lights**, 264 for 192. A ship's surface pays for the lights that reach its own cell. The fullest on the map still has
+  11, and the fullest by a cliff 10, for 7.
 - **99 more columns of smoke.**
 - **A frame's time** is owed on the GTX 1070.

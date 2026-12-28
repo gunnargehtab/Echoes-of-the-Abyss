@@ -35,7 +35,10 @@ export const CAMS = {
   overview: [4000, 4000, 9000, 0, 50, 1500],
 };
 
-/** Where the opening hulls go, `[x, z, depth]`: before a cliff the vents light, one the coral does, and on a rim. */
+/**
+ * Where the opening hulls go, `[x, z, depth]`: before a cliff the vents light, one the coral does, and on a rim.
+ * For the timings, the cell by a cliff that the most lights reach: 10 of them.
+ */
 export const PLACES = {
   fleet: {
     rift: [3120, 3400, 1500],
@@ -43,7 +46,7 @@ export const PLACES = {
     rim: [2230, 1500, 600],
     foot: [3100, 3150, 1700],
   },
-  times: { crowded: [3150, 3300, 1500] },
+  times: { crowded: [1440, 2970, 1500] },
 };
 
 export const WAYS = {

@@ -402,7 +402,7 @@ describe('the reefs of the shipped maps (#2368)', () => {
           .filter((cell) => biomes[cell] === Biome.OpenWater || biomes[cell] === Biome.ThermalVein);
         const off = Math.min(...feet.map((cell) => Math.abs(floor[cell]! - drawn(xM, yM))));
         const at = `${slug} at ${xM.toFixed(0)}, ${yM.toFixed(0)}`;
-        // A fiftieth of the tallest wall here, 7 m as drawn.
+        // A fiftieth of the tallest wall here, 10 m as drawn.
         assert.ok(off <= 45, `${at} stands ${off.toFixed(0)} m off its floor`);
         assert.notEqual(biomes[cellIndex], Biome.AbyssalTrench, at);
         assert.equal(Math.floor(yM / cellM) * cols + Math.floor(xM / cellM), cellIndex);
