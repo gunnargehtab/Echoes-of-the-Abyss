@@ -515,7 +515,6 @@ test('a fin and a keel rake aft: neither edge leans toward the bow on its way ou
  * cradle beside the hull, until #2314 gave each cradle an arm: they are held like any part.
  */
 const FREE = {
-  'clarion-hadron.glb': /^emitter_/, // in its horn's mouth (#2305)
   'cantus-hadron.glb': /^cradle_foot_/, // 2 cm short of its strut
   'chorister-hadron.glb': /^rail_[sp]$/, // the spine-gun's, either side of the spine
 };

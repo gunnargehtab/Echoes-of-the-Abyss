@@ -645,7 +645,7 @@ export function spine(root, { alloy, ridge = alloy, crystal, seam, table }, opts
  */
 export function bowArray(root, { alloy, crystal, seam, node }, opts) {
   const { from, to, r, y = 0, horn = null, lip = null, ridges = true, emitter = null } = opts;
-  const { coreLead = null } = opts;
+  const { coreLead = null, throat = null } = opts;
   const L = to - from;
   // The Clarion's array is the Responsory's said in the rung's forms: a horn
   // and a lip that are six-facet lathes on their own stations with a vertex on
@@ -677,6 +677,12 @@ export function bowArray(root, { alloy, crystal, seam, node }, opts) {
       [to - 0.8, y, 0],
       [0, 0, Math.PI / 2]
     );
+  // The horn's inside (#2305): a `spar` on the horn's own facets and press whose
+  // stations run from the lip's inner edge aft to a seat and close there, so
+  // its faces look into the mouth. A lathed horn is one skin facing out, and
+  // from ahead nothing drew its wall: what stood in the mouth hung in open
+  // water. The emitter's foot is drawn behind the seat, so it stands out of it.
+  if (throat) spar(root, 'array_throat', throat.mat, { facets: 6, y, ...throat, mat: undefined });
   if (ridges) {
     add(root, 'array_ridge', box(L * 0.9, 0.5, 1.6), seam, [from + L / 2, y + r * 0.86, 0]);
     bothSides((side, sgn) =>

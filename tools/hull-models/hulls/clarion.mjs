@@ -8,7 +8,8 @@
  * them sweep aft. Five cut crystal stones stand along the crown, each
  * six-sided with a point fore and aft and a paler flat table, set in a
  * channel of shadow indigo that runs on to both ends. The bow flares into a
- * six-facet horn with an emitter crystal standing in its mouth. Canards at
+ * six-facet horn, its mouth a throat of shadow indigo with an emitter crystal
+ * standing out of it. Canards at
  * the bow and swept guard wings aft, each ground from a ridge to its leading
  * edge, with one long crystal stone along each wing tip; a thin raked fin
  * above and a raked keel blade below. Lit at the horn's lip and along six
@@ -22,8 +23,8 @@
  * that were three pressed lathes, wings and canards that were plates, a fin
  * and a keel that were boxes. The body, the spine, the wings, the fin and
  * the keel are cut now, from the tables the port had. The horn, its lip, the
- * emitter, the six seams, the drive and the stern mark are the port's still,
- * number for number. What the model does, measured on the file in the
+ * emitter, the drive and the stern mark are the port's still, number for
+ * number; the horn's throat and the seams' length are #2305's. What the model does, measured on the file in the
  * script's own units, which the root scales by 90 / 98.5:
  *
  * - `blade_hull` runs x −45 to 30 on the pressed spar's six stations, 11.9 m
@@ -88,20 +89,22 @@
  *   to −8.8: its tip chord is 0.9 of its foot's, both edges rake aft on the
  *   way down, and it is 0.72 m thick at its tip against 0.8 at its root. As
  *   a box it hung 0.3 m under the hull.
- * - 32 parts, 1,040 triangles, six finishes. Every part the cut draws is
- *   closed (the horn and its lip are open lathes, as they were), and
- *   `contacts.mjs` finds each in touch with the hull but the emitter and its
- *   core, which stand in the horn's mouth touching only each other, as they
- *   did in the approved export.
+ * - 33 parts, 1,088 triangles, six finishes. Every part the cut draws is
+ *   closed (the horn and its lip are open lathes, as they were, and the
+ *   throat is a third), and `contacts.mjs` finds each in touch with the
+ *   hull, the emitter through the throat's seat since #2305: in the approved
+ *   export it and its core touched only each other, and the horn had no
+ *   inside, so from ahead they hung in open water.
  * - No lamp moved: nine lit parts, 26.3 m² facing up.
  *
  * Three things about the parts the port still draws; the second is the
  * approved model's, the first and the third this script's own since #890
  * and #640:
  *
- * - The horn's seams are 14 m boxes at the radius the horn has at x 35.3, so
- *   the flare buries the forward two-thirds of each in the horn and the run
- *   reads as diving toward the lip. The approved file rolled them onto the
+ * - The horn's seams are 10 m boxes at the radius the horn has at x 35.3, so
+ *   the flare buries the forward half of each in the horn and the run
+ *   reads as diving toward the lip. They were 14 m and ran on to the lip
+ *   until #2305, their last 4 m inside the mouth. The approved file rolled them onto the
  *   horn's six edges as a ring, three of them under the horn, and the light
  *   audit named those three on every build from #586 to #890 — see LIGHT.
  * - The canard is drawn inside each wing's group, because the approved file
@@ -267,14 +270,31 @@ hadron.bowArray(
       ],
       flat: [0.7, 1],
     },
+    // The mouth's wall, in the channel's indigo so the crystal is the one light
+    // in it: from the lip's inner edge in to a seat 3 m of radius at x 41,
+    // closed there. The crystal's foot is at x 40.5, half a metre behind it.
+    throat: {
+      mat: shadow,
+      profile: [
+        [45.6, 5.8],
+        [44, 5.2],
+        [42, 3.8],
+        [41, 3.0],
+        [40.9, 0],
+      ],
+      flat: [0.7, 1],
+    },
     ridges: false,
     emitter: { x: 44, r: 2.2, length: 7, core: { x: 46, r: 1.0, length: 5 } },
   }
 );
+// The seams end at x 41, at the throat's seat: run on to the lip, their last
+// 4 m stood in the mouth as six lit bars (#2305). The horn buried that end
+// from above, so what they show there is what it was.
 hadron.hornSeams(root, seam, {
-  x: 38,
+  x: 36,
   y: 0.6,
-  length: 14,
+  length: 10,
   section: [0.45, 0.3],
   halfHeight: 2.52,
   halfBeam: 3.6,
