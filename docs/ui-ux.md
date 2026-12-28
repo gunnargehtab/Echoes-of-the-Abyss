@@ -1656,7 +1656,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
-| **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes on the same tick and says when it goes |
+| **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes with it, inside one Echo tick, and says when it goes |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
