@@ -159,6 +159,9 @@ reduced-motion frame.
 - **Nothing the simulation prices moves.** The propagation factor, the routes and the water a
   hull fits in are the cells', and no drawn edge stands as far as 115 m from its cell edge.
 - **Low draws the cell edges**, as it did, and so does every other shipped map.
+- **Its walls are bare, ribbed rock at High**, in the light on a face and not in the ground
+  ([art-direction.md](art-direction.md#ribs-on-a-worn-wall),
+  [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)).
 - **The map's symmetry is the cells'.** The wander is one field over the plan, so the four
   quarters are the same ground to play on and not the same picture.
 - **A hull keeps its depth where the drawing lets it.** The view lifts a hull that the drawn

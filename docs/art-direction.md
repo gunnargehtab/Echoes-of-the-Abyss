@@ -223,6 +223,9 @@ So was **the Consortium's working yellow**, on its hulls and its yards
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)), with the paint that dims while a
 hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), on the frames of
 [issue-2296](screenshots/issue-2296/step-2/README.md#on-the-gtx-1070).
+**Ribs on a worn wall** ([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424))
+were accepted on 28 December 2026, on the named GPU's frames of
+[issue-2424](screenshots/issue-2424/gpu/README.md), and their numbers are SPEC too.
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -2873,6 +2876,67 @@ nothing and to the map's current. It holds the middle ridge to running longer th
 dune ran, and every ridge to standing no deeper than a dune did. It holds Low's program to
 nothing of the relief's, the nine reads to finding every crack a wider search would, and a
 crack to no jump in its width.
+
+#### Ribs on a worn wall
+
+*Accepted by the owner on 28 December 2026
+([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)), on the named GPU's
+frames of [issue-2424](screenshots/issue-2424/gpu/README.md), so this section is SPEC. The Kelp
+Labyrinth's walls took worn outlines in
+[#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a corridor each
+smooth face still read as a curtain. The ribs are drawn on that map alone.*
+
+- **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
+  apart on average, and they lean, fork and close as they climb. Finer seams cross the
+  buttresses, and fade with distance before they could shimmer.
+- **None of the silt's relief lies on it.** The silt's ridges, dunes, ripples and scours end at the
+  wall's foot, and the rock above is bare. They are laid on the plan, so they ran up a face as
+  ruled stripes and wide bands. The silt's grain stays: it is colour and not relief.
+- **A crack only takes light away.** The stone between the cracks takes the light bare rock takes,
+  from the Lid and from a reef's pool, and a crack loses most of it. So the light still climbs
+  whole faces, and nothing lifts, as on the silt. A whole face keeps about 0.80 of bare rock's
+  light, near or too far off to show its cracks. That is about what the silt left it, so a wall is
+  as bright as #2417 left it wherever the silt was drawn. From the whole map the silt had faded
+  out, and there a wall stands a tenth to a sixth darker in light than it did, about 1 of 255 as
+  displayed.
+- **A searchlight finds the cracks' sides**, as it finds a dune's lit face and its lee. It gets
+  back about three quarters of what bare rock would give it.
+- **It is a wall's, and not a reef's blocks'.** Only ground that is itself a scarp is ribbed, the
+  coral's own scarps among it. A reef's square blocks are steep in their relief and not in the
+  ground, and off a scarp they stay as they were
+  ([#2227](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2227)).
+- **It is texture, not information.** It is drawn in the light on a face and not in the ground, so
+  it adds no triangle, moves no edge, and lifts no hull. It says nothing that the wall's own edge
+  does not.
+- **Low draws none**, and nor does any other map (`ERODED_MAPS`, [map-visuals.md](map-visuals.md)
+  §4). The stone over a roofed passage stays smooth.
+
+The owner made three calls on 27 December 2026, each from software frames. **Ribs** were taken over
+ledges and over both. **The brightness the walls had** was taken over a dimmer build, which laid
+the cracks over the silt and left each view 5 to 10 % darker. **Bare rock** was taken over the
+silt's stripes. That brightness was first held by lighting the stone between the cracks 1.24 times
+over. With the silt gone, rock at its own light has it, to within 3 %, and the lift came out.
+
+The numbers are `WALL_RIBS` in `packages/frontend/src/game/wallRibs.ts`, and
+`packages/frontend/test/wallRibs.test.ts` holds this table to them:
+
+| What | Constant | Value |
+| --- | --- | --- |
+| The noise's cell along a face, about half of how far apart two cracks stand, metres | `WALL_RIBS.WIDTH_M` | 46 |
+| How many times longer than wide a buttress is | `WALL_RIBS.CLIMB` | 22 |
+| How far a crack leans off the plumb, in cells | `WALL_RIBS.LEAN` | 0.16 |
+| The noise's cell for that lean, metres | `WALL_RIBS.LEAN_M` | 52 |
+| How narrow a crack is; more is narrower | `WALL_RIBS.CRACK_SHARP` | 3.4 |
+| How narrow a seam is | `WALL_RIBS.SEAM_SHARP` | 3.8 |
+| How much finer the seams run than the cracks, along the face and down it | `WALL_RIBS.SEAM_FINER` | 2.4, 3.6 |
+| How deep a crack is cut | `WALL_RIBS.CRACK` | 1.25 |
+| How deep a seam is cut | `WALL_RIBS.SEAM` | 0.7 |
+| How far the stone stands out of a cut of 1, which turns a beam at its sides, metres | `WALL_RIBS.STANDS_M` | 7 |
+| The share of its light a cut of 1 takes | `WALL_RIBS.SHADE` | 0.57 |
+| The least share of its light any crack keeps | `WALL_RIBS.LEAST` | 0.11 |
+| Metres of face to a pixel over which the seams fade to their mean | `WALL_RIBS.SEAM_FADE_M` | 4.6, 18.4 |
+| Metres of face to a pixel over which the cracks do | `WALL_RIBS.CRACK_FADE_M` | 14, 46 |
+| How high the ground's normal stands, as the light reads it, where a slope starts to be a wall, and where it is one whole | `WALL_RIBS.STEEP` | 0.72, 0.42 |
 
 #### A mark on the lit world
 
