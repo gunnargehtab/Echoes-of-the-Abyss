@@ -1199,6 +1199,7 @@ describe('the objectives panel: ground that is failing (#2232)', () => {
     id: 'station',
     text: 'The flight holds at the arch.',
     status: ObjectiveStatus.Met,
+    weight: ObjectiveWeight.Optional,
     gloss: 'Hold under the arch until it falls.',
   });
   const kept = objective({
@@ -1206,7 +1207,14 @@ describe('the objectives panel: ground that is failing (#2232)', () => {
     text: 'The flight stays under twenty.',
     status: ObjectiveStatus.Met,
     form: ObjectiveForm.Rule,
+    weight: ObjectiveWeight.Optional,
     gloss: 'Keep every escort under SIG 20.',
+  });
+  // Asset Recovery's first lift, home: the second is loaded "the same way" as it.
+  const counted = objective({
+    id: 'asset-114',
+    status: ObjectiveStatus.Met,
+    gloss: 'Hold your Harvesters on the Working Edge for 120 s each to load.',
   });
   const open = objective({ gloss: 'Order both to the Concourse.' });
   const glosses = (rendered: Rendered) => rendered.allByClass('objectives-gloss').map(reads);
@@ -1223,15 +1231,20 @@ describe('the objectives panel: ground that is failing (#2232)', () => {
     }
   });
 
-  it('takes its room from a met task’s gloss, and from no row still asking for something', async () => {
+  it('takes its room from a met, optional task’s gloss, and from no row still asking for something', async () => {
     // §2 has every row on screen at once and no scrolling, and §10.5 says whose
     // room this line has. A rule that holds can still be broken, so its gloss stays.
-    const objectives = [met, kept, open];
+    const objectives = [met, kept, counted, open];
     const failing = await panel(missionView({ objectives, complaint: { level: 1, text: TEXT } }));
     const holding = await panel(missionView({ objectives }));
     try {
-      assert.deepEqual(glosses(failing.rendered), [kept.gloss, open.gloss]);
-      assert.deepEqual(glosses(holding.rendered), [met.gloss, kept.gloss, open.gloss]);
+      assert.deepEqual(glosses(failing.rendered), [kept.gloss, counted.gloss, open.gloss]);
+      assert.deepEqual(glosses(holding.rendered), [
+        met.gloss,
+        kept.gloss,
+        counted.gloss,
+        open.gloss,
+      ]);
       assert.equal(holding.rendered.allByClass('objectives-complaint').length, 0);
     } finally {
       await failing.rendered.unmount();

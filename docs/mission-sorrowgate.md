@@ -374,7 +374,8 @@ beat table; the court adjourns at 20:00.
 Five and a half minutes of warning against a run north that takes three (§9), delivered twice, by
 two different sounds, one of which the player has already learned the meaning of — and the second
 of them lands with a minute left, for a player who ignored the first. [campaign.md](campaign.md)
-§10 is satisfied with margin and it costs the mix nothing it does not already have.
+§10 is satisfied with margin. The first sound is one the mix owes any Sounder, and the second is a
+bed it shares with [Asset Recovery](mission-asset-recovery.md).
 
 ---
 

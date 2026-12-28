@@ -35,6 +35,7 @@ import { statusIcon } from './statusIcon.tsx';
 import {
   ObjectiveForm,
   ObjectiveStatus,
+  ObjectiveWeight,
   type BoundSig,
   type MissionAbility,
   type AbilityLock,
@@ -130,13 +131,16 @@ const withheldCount = (count: number): string =>
 
 /**
  * Whether a row's gloss gives its room to the failing ground's line (§10.5,
- * #2232). Only a met task's, which says how to do a thing that is done, and only
- * while the line is up: every row has to be on screen at once (§2), and a 720 px
- * window had 3 px to spare for one more.
+ * #2232). Only a met, optional task's, which says how to do a thing that is done,
+ * and only while the line is up: every row has to be on screen at once (§2), and a
+ * 720 px window had 3 px to spare for one more. A row the result counts keeps its
+ * own, because the next may lean on it: Asset Recovery's second lift is loaded
+ * "the same way" as its first.
  */
 const glossPutAway = (view: MissionView, objective: ObjectiveView): boolean =>
   view.complaint !== undefined &&
   objective.status === ObjectiveStatus.Met &&
+  objective.weight === ObjectiveWeight.Optional &&
   (objective.form ?? ObjectiveForm.Task) === ObjectiveForm.Task;
 
 export interface MissionPanelProps {

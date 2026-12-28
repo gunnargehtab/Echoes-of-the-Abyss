@@ -1474,8 +1474,9 @@ something new, and a log role would re-announce the whole panel every time a cou
   warning for a player who does not: what is failing and when it goes, in the mission's own
   authored words (§12 of its document), changing in place as the sound does. Its ink climbs with
   the sound, dim, amber, then red, and the words say it without the ink. It is one short line, and
-  while it is up a **met task's gloss is put away** to make its room (§2): that gloss says how to do
-  a thing that is done. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
+  while it is up a **met, optional task's gloss is put away** to make its room (§2): that gloss says
+  how to do a thing that is done. A row the result counts keeps its own, because the next row may
+  lean on it. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
