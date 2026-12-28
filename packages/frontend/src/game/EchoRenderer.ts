@@ -479,7 +479,11 @@ interface TrackedContact {
   trackTick: number | null;
   /** The last server tick it was a creature after something, or null while it never has been. */
   rousedTick: number | null;
-  /** When its hackles last came up, for their fade-in, which `firstSeenMs` is too old to time. */
+  /**
+   * What its hackles' fade-in is counted from, `firstSeenMs` being too old for it: the
+   * snapshot they last came up on, or `ROUSED_WAIT.LEAST_S` after it for a creature
+   * roused again, which is no news and whose thump may be that far off.
+   */
   hacklesMs: number;
 }
 
