@@ -5,8 +5,9 @@ The run [#2448](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2448) o
 1070, in Edge with no window: `2cd66c34b`, `main` before the change, against `fa214b512`, with it. #2448's next commit,
 `141df4b17`, changes one test and nothing drawn. The wreck is High's alone, by the owner's call, so Low is the control.
 
-- **The first loss of a match freezes the picture for 1.05 to 1.18 s**, so the player misses half of the wreck's 2.2 s.
-  `main` holds nothing there. The cause is named below, and a trial of three lines clears it.
+- **The first loss of a match froze the picture for 1.05 to 1.18 s**, so the player missed half of the wreck's 2.2 s.
+  `main` holds nothing there. **#2448 fixed it** in `b0cc1878d`, and [a second run](#the-fix-built-in) the same day
+  confirms it.
 - **The look matches the target**, and Low draws nothing. The owner's call on these frames is still open.
 - **Gate 6 passes:** a wreck costs no more than the living hull it replaces.
 
@@ -38,9 +39,24 @@ they do link, but as other programs than the ones drawn:
   sources of the two pairs differ by those three point lights and nothing else.
 
 [trial.py](trial.py) sets the camera to `WORLD_LAYER` round that one compile, in a private copy. No loss then linked a
-program, and a match held 97 programs in place of 110 to 114. It is a trial, not a change made here: the fix is #2448's
-to take, or its own issue's, since `main` compiles the wrong programs too. Whether that also holds a frame on `main`,
-when something is first drawn mid-match, was not measured.
+program, and a match held 97 programs in place of 110 to 114. `main` compiles the wrong programs too until #2448 merges.
+Whether that also holds a frame there, when something is first drawn mid-match, was not measured.
+
+### The fix, built in
+
+#2448 took the trial's change in `b0cc1878d`, and no draw changed with it. The same five losses, the longest gap in ms,
+with `fa214b512` as the control:
+
+| The loss | `main` | #2448 before the fix | #2448 with it, `b0cc1878d` |
+| --- | ---: | ---: | ---: |
+| A Caisson, the first of the match | 33, 33 | **1,400, 1,367** | **33, 33, 33, 33** |
+| A second Caisson | 33, 50 | 33, 33 | 33, 33, 50, 33 |
+| A Light Scout | 33, 34 | 67, 83 | 33, 33, 33, 50 |
+| A Harvester | 50, 33 | 67, 67 | 34, 33, 33, 33 |
+| A Foundry | 33, 34 | 50, 67 | 33, 33, 33, 33 |
+
+With the fix a match held 97 programs before every loss and after it. The owner's other game held about 30 % of the card
+through all eight drives, so read a row across and not against the table above.
 
 ## The look
 
@@ -86,7 +102,7 @@ that game started.
 ## Taking it again
 
 [run.sh](run.sh) from a clean tree on a branch, with ports 3000 and 5173 free: `looks` takes 5 minutes with four drives side
-by side, `live` 4, `hitch` 12 and `gate` 7, the last three with nothing else running. [lose.py](lose.py) edits the
+by side, `live` 4, `hitch` 12, `gate` 7 and `confirm` 9, the last four with nothing else running. [lose.py](lose.py) edits the
 server in a private copy so that a named hull dies on demand, which is why these losses need no fight. The sheets are laid
 out by #2448's own `sheet.sh`.
 
