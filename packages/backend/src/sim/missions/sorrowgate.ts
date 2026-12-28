@@ -974,28 +974,29 @@ export const PROLOGUE_SORROWGATE: MissionDefinition = {
     },
 
     // 19:00 — the gate (§8). The transit left the dome standing and wounded, and
-    // it complains "continuously, and gets louder as the mass approaches": three
-    // levels, twenty seconds apart, over the last minute.
+    // it complains, "continuously, and gets louder as it fails": three levels,
+    // twenty seconds apart, over the last minute. On the clock and not on the
+    // colossus, which has stood at the gate since 15:30 and comes no nearer.
     {
       atTick: T(19),
       kind: 'complaint',
       level: 1,
-      text: 'The dome is groaning. It falls at T+20:00, and only tenders at the Concourse count.',
+      text: 'The dome is groaning. It falls at T+20:00.',
       note: 'The wounded dome, a full minute before it goes',
     },
     {
       atTick: T(19, 20),
       kind: 'complaint',
       level: 2,
-      text: 'The dome groans louder. It falls at T+20:00, and only tenders at the Concourse count.',
+      text: 'The dome groans louder. It falls at T+20:00.',
       note: '',
     },
     {
       atTick: T(19, 40),
       kind: 'complaint',
       level: 3,
-      text: 'The dome is giving way. It falls at T+20:00, and only tenders at the Concourse count.',
-      note: 'The mass is on it',
+      text: 'The dome is giving way. It falls at T+20:00.',
+      note: 'The dome giving way',
     },
 
     // 20:00 — the court adjourns. The dome comes down on whatever is still

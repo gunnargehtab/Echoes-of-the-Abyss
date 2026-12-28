@@ -482,8 +482,8 @@ add('scene:eruption', { seconds: 36 }, (now, i) => ({
   tuned: around(Biome.ThermalVein),
 }));
 /**
- * Asset Recovery's last minute at the plant it is played at, with and without the
- * fall giving way in it: what the one adds to the other is what a player is told.
+ * Asset Recovery at the plant it is played at, with no complaint in it and with each
+ * level of one: what the one adds to the other is what a player is told.
  */
 for (const complaint of [null, 1, 2, 3]) {
   add(`scene:haul-home-${complaint ?? 'silent'}`, { seconds: BED_S }, () => ({

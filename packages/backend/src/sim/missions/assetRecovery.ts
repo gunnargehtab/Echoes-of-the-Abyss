@@ -379,7 +379,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       atTick: 0,
       kind: 'complaint',
       level: 1,
-      text: 'Face Six is groaning. It closes at T+18:00, and only what has reached the Rail Head counts.',
+      text: 'Face Six is groaning. It closes at T+18:00.',
       note: "The fall's complaint, in the water from the first tick",
     },
     // 00:00 — the field is attending before the writ finishes being read.
@@ -585,7 +585,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       atTick: T(11, 30),
       kind: 'complaint',
       level: 2,
-      text: 'Part of Face Six has closed, and it groans higher. The rest closes at T+18:00.',
+      text: 'Face Six groans higher. It closes at T+18:00.',
       note: 'The complaint climbs a register and stays there',
     },
 
@@ -619,7 +619,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       atTick: T(17),
       kind: 'complaint',
       level: 3,
-      text: 'Face Six is giving way. It closes at T+18:00, and only what has reached the Rail Head counts.',
+      text: 'Face Six is giving way. It closes at T+18:00.',
       note: "The complaint's terminal note",
     },
 

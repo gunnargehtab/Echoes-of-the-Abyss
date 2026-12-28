@@ -465,9 +465,9 @@ The fall's complaint (§8) has a line of its own under the rows, for a player wh
 
 | From | Line |
 | --- | --- |
-| 00:00 | Face Six is groaning. It closes at T+18:00, and only what has reached the Rail Head counts. |
-| 11:30 | Part of Face Six has closed, and it groans higher. The rest closes at T+18:00. |
-| 17:00 | Face Six is giving way. It closes at T+18:00, and only what has reached the Rail Head counts. |
+| 00:00 | Face Six is groaning. It closes at T+18:00. |
+| 11:30 | Face Six groans higher. It closes at T+18:00. |
+| 17:00 | Face Six is giving way. It closes at T+18:00. |
 
 ---
 

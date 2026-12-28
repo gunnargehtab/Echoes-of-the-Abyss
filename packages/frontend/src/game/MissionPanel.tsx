@@ -33,6 +33,8 @@ import {
 } from './objectiveWords.ts';
 import { statusIcon } from './statusIcon.tsx';
 import {
+  ObjectiveForm,
+  ObjectiveStatus,
   type BoundSig,
   type MissionAbility,
   type AbilityLock,
@@ -125,6 +127,17 @@ const lockSetKey = (view: MissionView): string =>
 /** `7 actions withheld` — a count of the player's own buttons, never of anything hostile. */
 const withheldCount = (count: number): string =>
   `${count} ${count === 1 ? 'action' : 'actions'} withheld`;
+
+/**
+ * Whether a row's gloss gives its room to the failing ground's line (§10.5,
+ * #2232). Only a met task's, which says how to do a thing that is done, and only
+ * while the line is up: every row has to be on screen at once (§2), and a 720 px
+ * window had 3 px to spare for one more.
+ */
+const glossPutAway = (view: MissionView, objective: ObjectiveView): boolean =>
+  view.complaint !== undefined &&
+  objective.status === ObjectiveStatus.Met &&
+  (objective.form ?? ObjectiveForm.Task) === ObjectiveForm.Task;
 
 export interface MissionPanelProps {
   view: MissionView;
@@ -302,7 +315,7 @@ export function MissionPanel({
                   same rule; secondary in the reading order is this position,
                   after the authored sentence. A player who wants the fiction
                   reads it first and can stop there. */}
-              {objective.gloss !== undefined && (
+              {objective.gloss !== undefined && !glossPutAway(view, objective) && (
                 <span className="objectives-gloss">{objective.gloss}</span>
               )}
               {progress !== undefined && <span className="objectives-progress">{progress}</span>}

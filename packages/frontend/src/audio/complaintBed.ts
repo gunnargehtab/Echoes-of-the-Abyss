@@ -50,7 +50,7 @@ export const COMPLAINT: Record<ComplaintLevel, ComplaintVoicing> = {
   3: { level: 1.6, slipHz: 41, rock: upBy(2), swell: { hz: 0.9, depth: 0.3 }, splitting: 0.12 },
 };
 
-/** Under this there is nothing: §10's contact band ends here. */
+/** The corner of the cut under it, which keeps it clear of the contacts' 40-160 Hz (§10). */
 export const COMPLAINT_FLOOR_HZ = 175;
 
 /** How sharply the rock rings: enough to have a note, too little to be a bell. TUNABLE. */

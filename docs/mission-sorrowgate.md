@@ -369,7 +369,7 @@ beat table; the court adjourns at 20:00.
 | --- | --- |
 | 00:00 | The basin. A slow, non-directional presence at the very edge of hearing, from the moment the flight is admitted. The mission never names it and no character mentions it |
 | 14:30 | **The second calling voice.** SIG 100, non-directional, from the far end of the basin — the colossus has turned. [audio-direction.md](audio-direction.md) §5 already owns this sound: *the only sound in the game that means you have made a mistake that is now coming* |
-| 19:00 | **The gate.** The transit took the arch and the array and left the dome standing ([bestiary.md](bestiary.md)). A wounded dome under 1,500 m of water complains, continuously, and gets louder as the mass approaches it: at 19:00, 19:20 and 19:40 ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down") |
+| 19:00 | **The gate.** The transit took the arch and the array and left the dome standing ([bestiary.md](bestiary.md)). A wounded dome under 1,500 m of water complains, continuously, and gets louder as it fails, at 19:20 and at 19:40. The colossus is why; the beats are when, since the colossus has been at the gate since 15:30 ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down") |
 
 Five and a half minutes of warning against a run north that takes three (§9), delivered twice, by
 two different sounds, one of which the player has already learned the meaning of — and the second
@@ -809,9 +809,9 @@ The dome's complaint (§8) has a line of its own under the rows, for a player wh
 
 | From | Line |
 | --- | --- |
-| 19:00 | The dome is groaning. It falls at T+20:00, and only tenders at the Concourse count. |
-| 19:20 | The dome groans louder. It falls at T+20:00, and only tenders at the Concourse count. |
-| 19:40 | The dome is giving way. It falls at T+20:00, and only tenders at the Concourse count. |
+| 19:00 | The dome is groaning. It falls at T+20:00. |
+| 19:20 | The dome groans louder. It falls at T+20:00. |
+| 19:40 | The dome is giving way. It falls at T+20:00. |
 
 ---
 

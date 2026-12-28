@@ -1471,9 +1471,11 @@ something new, and a log role would re-announce the whole panel every time a cou
 - **Ground that is failing has a line of its own, under the rows** (#2232). Two missions end
   when a dome or a mine face comes down, and the player hears it groan first
   ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down"). The line is that
-  warning for a player who does not: what is failing, when it goes and what will count, in the
-  mission's own authored words (§12 of its document), changing in place as the sound does. Its
-  ink climbs with the sound, dim, amber, then red, and the words say it without the ink.
+  warning for a player who does not: what is failing and when it goes, in the mission's own
+  authored words (§12 of its document), changing in place as the sound does. Its ink climbs with
+  the sound, dim, amber, then red, and the words say it without the ink. It is one short line, and
+  while it is up a **met task's gloss is put away** to make its room (§2): that gloss says how to do
+  a thing that is done. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
