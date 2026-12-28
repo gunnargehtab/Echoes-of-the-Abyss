@@ -67,10 +67,15 @@ looks() {
   serve built
   drive built-stills walls "WAYS=cells worn" "CAMS=gap flank rim reef garden base stacks colony" &
   a=$!; joined built-stills
-  drive built-hud walls "WAYS=cells worn" HUD=1 "CAMS=home overview" &
+  # `gap` first: a drive's first switch can miss its picture, and `home` came out worn on both sides.
+  drive built-hud walls "WAYS=cells worn" HUD=1 "CAMS=gap home overview" &
   wait $a $!
   serve built
   drive built-ships walls "WAYS=cells worn" FLEET=1 HUD=1 "CAMS=rift gap" "PALETTES=deuteranopia protanopia tritanopia"
+}
+hud() {
+  serve built
+  drive built-hud walls "WAYS=cells worn" HUD=1 "CAMS=gap home overview"
 }
 clip() {
   serve built
@@ -93,5 +98,5 @@ start() { # there and back, three drives a tree
   drive built-start-6 start
 }
 for part in "$@"; do
-  case $part in looks) looks ;; clip) clip ;; time) time_ ;; start) start ;; *) echo "no part $part"; exit 1 ;; esac
+  case $part in looks) looks ;; hud) hud ;; clip) clip ;; time) time_ ;; start) start ;; *) echo "no part $part"; exit 1 ;; esac
 done
