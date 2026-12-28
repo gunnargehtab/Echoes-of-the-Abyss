@@ -591,7 +591,8 @@ describe('doctrine marks (docs/ui-ux.md §12.5)', () => {
       .flatMap((rule) => rule.declarations);
     const said = (name: string) => sheet.filter(([n]) => n === name).at(-1)?.[1] ?? '';
     assert.match(said('width'), /^min\(340px, calc\(32vw \//);
-    assert.match(said('right'), /^calc\(10px \*/);
+    assert.equal(said('right'), '10px');
+    assert.equal(said('zoom'), 'var(--ui-scale, 1)', 'and the scale takes both');
     type Chart = {
       selectionLabel: Text;
       hintCapsule: object | null;
