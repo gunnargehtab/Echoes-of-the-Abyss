@@ -1,0 +1,107 @@
+# Issue 2449: the Ventfront Divide's cliffs, worn and ribbed
+
+The map a new match opens on drew its cliffs as ramps in stairs, along the 250 m cells
+([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)). At High it now wears the Kelp Labyrinth's
+ground: worn edges, and bare rock in ribs on the faces. [map-visuals.md](../../map-visuals.md) §4 has the rule, under
+"The Ventfront Divide's clause". The target is the Labyrinth as the owner accepted it, in
+[issue-2417](../issue-2417/gpu/README.md) and [issue-2424](../issue-2424/gpu/README.md).
+
+Every pair is the ground on the cells on the left and as built on the right, at High, 1,600 × 900, in one match from one
+camera: the page switches the ground ([divide.mjs](divide.mjs)). **All of it is a software rasteriser's**, so it guides and
+is not offered for acceptance. What it owes the GTX 1070 is on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+
+![Six views, before and after: the gap between two bases, a plateau's flank beside the vents, over a reef's end, a reef's side over the vents, the north garden, and a base from the trench. Before, ramps with stair-stepped rims; after, steep cliffs of ribbed rock with curved rims, and the garden a round stack](walls.jpg)
+
+![With the HUD, home and the whole map: the plateaus, the reefs and the gardens have curved rims where they had stairs](hud.jpg)
+
+[walls.webm](walls.webm), 6 s, goes from the gap past the garden to the plateau's flank. It is stills joined at ten a
+second, not a recording, so it says nothing about the frame rate.
+
+## The rims
+
+[counts.mjs](counts.mjs) reads every count here and in the next section.
+
+- **They leave the grid.** Over a quarter of the map the cliffs run 9.8 km, and 50 % of that lay along the grid, to
+  within 3 degrees. Now it is 22 % of 9.4 km. What is left is mostly the two tunnels, whose roofs hold the cell edges.
+- **They are lines and not teeth.** The mesh split every square the same way. Where a rim crossed the grid the other way
+  each square folded across it, and the worn rim came out as a saw. Each square is now split along its flatter diagonal,
+  for no more triangles.
+
+![A reef's far rim three ways: on the cells, a ruled edge; worn with every square split one way, a row of teeth; and as built, one line](rim.jpg)
+
+In the middle of a square as steep as a wall, the mesh lay this far off the ground it draws, in metres as drawn:
+
+| | Split one way | As built |
+| --- | ---: | ---: |
+| Ventfront Divide | 14.4 | 6.7 |
+| Kelp Labyrinth | 8.9 | 5.5 |
+| The free-water study | 12.7 | 9.2 |
+
+A hull's shadow is laid on those triangles, so it reads the same split. Without it a shadow on a cliff breaks:
+
+![Large black test shadows on a cliff painted white: whole as built, and in shards where the shadow does not know how the squares are split](shadow.jpg)
+
+## What stands on the ground
+
+- **Nothing loose stands on a face.** On the cells 26 of 591 props stood on 35 degrees or more, up to 66. Worn, 9 would
+  have, and each stands on the nearest level of its own cell instead. The kelp of the beds, the vents and the ore are among
+  the 591.
+- **The bases stand on more level ground.** On the cells the plateau fell away under 31 % of the Bastion's square and 24 %
+  of the Foundry's. Worn, it is 6 to 12 % and 1 to 15 %, seat by seat: the wander differs between the four.
+- **The two tunnels keep straight sides**, as the Labyrinth's do, under worn brows.
+
+## Hulls beside a cliff
+
+The view lifts a hull that the drawn ground would cover. 24 Corvettes sailed the map's middle for 240 s, from 48 seeds, and
+each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<orders> 48 ventfront-divide`):
+
+| Orders | Lifted, before | Lifted, after | By over 25 m, before | By over 25 m, after |
+| --- | ---: | ---: | ---: | ---: |
+| Along the floor | 31.52 % | 21.38 % | 16.72 % | 6.55 % |
+| At 900 to 2,400 m | 5.80 % | 4.03 % | 2.47 % | 0.82 % |
+| At 600 m | 1.69 % | 2.03 % | 0.01 % | 0.05 % |
+
+**At 600 m it happens a fifth more often**, and #2449 asked for no more than today. Most of it is over the plateaus, whose
+own bumps lift a hull by 10 m at most: level right up to the rim, there is more of them to sail over. Beside a reef or a
+garden it was 5 readings of 29,851 and is 136, by up to 54 m. The owner took the same trade on the Labyrinth on
+27 December 2026, over holding a wall's top from bowing.
+
+## How dark the views are
+
+The share of the frame under 2 % of white ([sheet.py](../issue-2417/sheet.py)):
+
+| | Before | After |
+| --- | ---: | ---: |
+| The gap between two bases | 50.7 % | 45.6 % |
+| A plateau's flank | 47.1 % | 42.0 % |
+| Over a reef's end | 51.5 % | 41.1 % |
+| A reef's side | 56.7 % | 56.8 % |
+| The north garden | 55.5 % | 54.8 % |
+| A base from the trench | 49.3 % | 45.8 % |
+
+A worn top stays level to its rim, where the cells' sloped away into the dark, so most views are a little lighter.
+
+**The walls themselves stand nearly black**, by a rule the owner has accepted: no reef grows on Abyssal ground, and these walls start
+there. So the ribs show where a vent, a searchlight or the kelp at a rim lights them.
+
+## What does not move
+
+By `node tools/render-stack/framediff.mjs <view>-main.png <view>-branch.png --floor=<view>-main-again.png --area=frame`,
+at 1,200 × 675 with reduced motion on, the mean of each pixel's largest difference, of 255:
+
+| | Two takes of `main` | `main` against this change |
+| --- | ---: | ---: |
+| This map at Low, the gap ([low/](low)) | 0.18 | 0.11 |
+| This map at Low, a plateau's flank | 0.02 | 0.02 |
+| The Labyrinth at High, down a corridor ([labyrinth/](labyrinth)) | 0.01 | 0.33 |
+
+**Low does not move. The Labyrinth does, by a hair**: its mesh is split by the new rule too. A few cracks shift at the
+corners of its walls, where the mesh had folded, and nothing on their faces.
+
+## What it costs
+
+- **Triangles.** 98,304 more in the ground, High's alone, drawn twice with its ink: at the last of the six cameras the frame
+  goes from 1,085,112 to 1,284,984.
+- **The start of a match.** One build of the ground holds the page 1.0 to 1.3 s in this container, for 0.95 s on the cells.
+- **A frame's time** is owed on the GTX 1070, with the ribs' shader on these taller walls.

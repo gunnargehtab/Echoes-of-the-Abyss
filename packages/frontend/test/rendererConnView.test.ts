@@ -2132,8 +2132,14 @@ describe('renderer smoke test: the water', () => {
           const { geometry, material } = object as Mesh;
           if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count !== vertices) return;
           found++;
-          // Its squares are split the way that ground's are (#2449).
-          assert.deepEqual(geometry.getIndex()!.array, gridIndices(grid), `${when}: its triangles`);
+          // Its squares are split the way that ground's are (#2449). Compared by hand: a
+          // hundred thousand indices are more than an assertion can print the difference of.
+          const index = geometry.getIndex()!.array;
+          const want = gridIndices(grid);
+          assert.ok(
+            index.length === want.length && want.every((v, i) => v === index[i]),
+            `${when}: its triangles`
+          );
           const key = (material as Material).customProgramCacheKey();
           if (key.includes(':lit-ground-ribbed-')) ribbed++;
           if (!key.includes(':lit-ground-')) return;

@@ -65,7 +65,8 @@ const cameras = (process.env.CAMS ?? EVERY.join(' ')).split(/[\s,]+/);
 
 /**
  * What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws,
- * and `worn` whether the map is drawn on worn ground (`ERODED_MAPS`).
+ * and `worn` whether the map is drawn on worn ground (`ERODED_MAPS`), `oneWay` with every square of its
+ * mesh split the plain ground's way, as it was before #2449.
  */
 const WAYS = {
   drawn: null,
@@ -179,6 +180,15 @@ async function wear(page, change) {
     if (change.worn !== undefined) {
       window.__worn?.[change.worn ? 'add' : 'delete'](conn.mapId);
       conn.rebuildTerrain();
+      if (change.oneWay) {
+        const { terrainMesh, terrainGrid: { vertsX, vertsZ } } = conn;
+        const { index } = terrainMesh.geometry;
+        for (let i = 0; i < (vertsX - 1) * (vertsZ - 1); i++) {
+          const a = i + Math.floor(i / (vertsX - 1));
+          index.array.set([a, a + vertsX, a + 1, a + 1, a + vertsX, a + vertsX + 1], i * 6);
+        }
+        index.needsUpdate = true;
+      }
       return;
     }
     Object.assign(held.REEF, held.reef, change.reef);

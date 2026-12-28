@@ -7,8 +7,10 @@
  *     --url 'http://localhost:5173/?map=ventfront-divide' --out <dir> \
  *     --steps docs/screenshots/issue-2368/reef/walls.mjs
  *
- * `cells` is the ground as it was, on the cell edges, and `worn` as built. The page
- * switches between them, so a pair is one match, one camera and one tree.
+ * `cells` is the ground as it was, on the cell edges, and `worn` as built. `oneway` is
+ * the worn ground with every square of its mesh split the same way, which is what drew
+ * the teeth. The page switches between them, so a pair is one match, one camera and one
+ * tree.
  */
 
 /** `[x, z, distance, yaw, pitch, focus]`. */
@@ -20,8 +22,8 @@ export const CAMS = {
   flank: [1900, 2350, 800, 120, 20, 1000],
   // The west reef from over its north end, whose rim crosses the grid both ways.
   rim: [2800, 3000, 1100, -20, 32, 700],
-  // The west reef's side over the vents, and the mouth of its tunnel.
-  reef: [3050, 3750, 1100, -75, 14, 1500],
+  // The west reef's side, from over the vents that light it.
+  reef: [2980, 3350, 1200, 70, 12, 1500],
   // The north garden, from the level of its middle.
   garden: [4000, 2250, 900, 10, 12, 1100],
   // A base on its plateau, from over the trench.
@@ -40,13 +42,17 @@ export const PLACES = {
   times: { crowded: [3150, 3300, 1500] },
 };
 
-export const WAYS = { cells: { worn: false }, worn: { worn: true } };
+export const WAYS = {
+  cells: { worn: false },
+  oneway: { worn: true, oneWay: true },
+  worn: { worn: true },
+};
 
-/** The clip's way: over the gap, down past the reef's rim to its side, and along it over the vents. */
+/** The clip's way: over the gap, past the garden, round to the plateau's flank and along it to the vents. */
 export const PATH = [
-  [3600, 1900, 3200, -10, 28, 1400],
-  [3100, 2500, 1900, -30, 24, 1200],
-  [3000, 3050, 1200, -50, 20, 1100],
-  [3080, 3450, 900, -70, 15, 1500],
-  [3100, 4100, 800, -95, 12, 1300],
+  [3000, 2000, 3000, -20, 25, 1500],
+  [3300, 2100, 2000, 15, 22, 1300],
+  [2500, 2300, 1500, 70, 20, 1200],
+  [1950, 2350, 850, 110, 18, 1100],
+  [1500, 2750, 900, 95, 14, 1400],
 ];
