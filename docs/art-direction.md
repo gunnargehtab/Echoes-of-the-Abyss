@@ -4902,6 +4902,27 @@ The projection change moved the old plan-view protections; it did not drop them:
   because the view draws depth at 0.22 and models true, and on any floor shallower than
   about 900 m its lower half was underground (#955). The plumb runs from the footing to the
   seabed.
+- **A hull beside a wall is drawn beside it.** *In development
+  ([#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453)).* The ground is
+  drawn smooth between the cells, so a wall is drawn partly over the open water at its foot.
+  A hull in that water used to be lifted to the drawn ground, onto a cliff's top at worst, and
+  its ring stayed behind at its depth. Two ways were written. **Every wall drawn back into its
+  own rock** redraws the walls the owner has accepted. **The hull drawn beside the wall** is the
+  owner's pick of 28 December 2026. So what is in water that the ground is drawn more than 5 m
+  over, as drawn and less its bumps, is drawn at its own depth, slid down the fall of the wall to
+  the first clear water: a few tens of metres off as a rule and never over 240 m. It slides and is
+  not thrown. For each metre it would be lifted it moves by 20 m at most, so a hull that dives past
+  the lip of a cliff comes out from under it by the way.
+  It holds on every map and at both qualities. That sets gate 6's "Low does not move" aside
+  ([graphics-standards.md](graphics-standards.md)), since a mark may not stand elsewhere at High
+  than at Low ([Two layers, two laws](#two-layers-two-laws)). It is the recommended reading, and
+  the owner's to confirm.
+  What is *about* a hull goes with it: its ring and bars, its lamps and their beams, its wake,
+  its plumb and its shadow. So do a contact that has earned its depth, the player's own shots,
+  the marker of an order at its depth, and the ring that answers an order onto a hull. What
+  *measures* the water stays at the hull's true place: the range rings, the scope and its
+  section. No order, route or range reads the drawing. A hull still rises with the bumps of the
+  ground it lies on, which on worn ground is the mesh as drawn, and a structure stands as above.
 - **An unearned depth is drawn as a column, not as a height.** Below Tier 3 the server
   sends no depth at all, and a projection that picks one — even a stable, deliberately
   arbitrary one — draws a precision the tier never carried. So a contact with no earned

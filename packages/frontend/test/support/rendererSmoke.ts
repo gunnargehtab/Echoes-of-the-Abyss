@@ -216,7 +216,8 @@ export function selectHull(
 ): void {
   world.chart.focusOn(unit.x, unit.y);
   world.frame(2);
-  const at = world.conn.projectPoint(unit.x, unit.y, unit.depth);
+  // Where it is drawn, which is beside a wall that is drawn over it (#2453).
+  const at = world.conn.projectInWater(unit.x, unit.y, unit.depth);
   assert.ok(at.visible, 'the camera is looking at the hull we are about to select');
   for (const type of ['pointerdown', 'pointerup']) {
     world.app.canvas.dispatch(type, {

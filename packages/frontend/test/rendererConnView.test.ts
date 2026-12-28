@@ -36,6 +36,7 @@ import {
 import { blendOverOpaque } from './support/worldBlend.ts';
 import {
   buildHeightGrid,
+  depthToWorldY,
   ERODED_VERTS_PER_CELL,
   gridIndices,
   rockTopDepthM,
@@ -43,6 +44,7 @@ import {
   VERTS_PER_CELL,
 } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
+import type { DepthCues } from '../src/game/depthCues.ts';
 import { LAMP_ORDER, LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { ROOF_OPEN_OPACITY } from '../src/game/passages.ts';
 import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
@@ -2197,6 +2199,188 @@ describe('renderer smoke test: the water', () => {
       world.conn.setTerrain(cannedTerrain());
       assert.equal(probes().__perspectiveQuality('low'), 'low');
       stands(false, 'the Divide back at Low');
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws a hull beside a wall that is drawn over it, at its own depth and with its marks (#2453)', async () => {
+    // docs/art-direction.md, "Camera & Projection": a wall is drawn partly over the
+    // water at its foot, and a hull in there used to be lifted onto its drawn face.
+    type Placed = { mesh: Mesh; model: { root: Object3D } | null; cue: number };
+    type Marks = { held: Map<number, Graphics> };
+    const world = await boot();
+    try {
+      // A cliff 1,900 m high down the middle of the map, open water east of it.
+      const terrain = cannedTerrain();
+      const [edgeM, depth] = [8 * CELL_M, 2570];
+      const floor = terrain.floor.map((_, i) => (i % COLS < 8 ? 700 : 2600));
+      const cliff = {
+        ...terrain,
+        floor,
+        ceiling: floor.map(() => 0),
+        biomes: floor.map(() => Biome.OpenWater),
+      };
+      world.chart.setTerrain(cliff);
+      world.conn.setTerrain(cliff);
+      const canned = cannedSnapshot(400);
+      // 20 m off the cliff, where the slope drawn from cell to cell stands 176 m over a keel.
+      const at = { x: edgeM + 20, depth };
+      const snapshot = {
+        ...canned,
+        structures: [{ ...canned.structures[0]!, ...at, y: 3000 }],
+        units: [{ ...canned.units[0]!, ...at, y: 1900 }],
+        // A shot no snapshot has had before, or it would glide here from where it was.
+        ordnance: [{ ...canned.ordnance[0]!, ...at, id: 33, y: 1500 }],
+        contacts: canned.contacts
+          .filter(({ id }) => id >= 103 && id <= 105)
+          .map((contact, i) => ({ ...contact, ...at, y: 2300 + 300 * i })),
+      };
+      // Under way, so that it leaves a wake: one snapshot has no speed in it.
+      mock.method(world.conn.motion, 'speedOf', () => 20);
+      world.chart.applySnapshot(snapshot);
+      world.conn.applySnapshot(snapshot);
+      world.chart.focusOn(edgeM + 100, 2000);
+      const heard = mock.method(
+        world.chart as unknown as { propagationAt: (x: number, y: number) => number },
+        'propagationAt'
+      );
+      world.frame(2);
+
+      const view = world.conn as unknown as {
+        unitHandles: Map<number, Placed>;
+        trackHandles: Map<number, Placed>;
+        structureHandles: Map<number, Placed>;
+        wakeSources: { x: number; z: number }[];
+        followedFocus: (ids: number[], nowMs: number) => { x: number; y: number };
+        cues: DepthCues;
+      };
+      const chart = world.chart as unknown as Record<
+        'unitSymbols' | 'contactSymbols' | 'ordnanceSymbols',
+        Marks
+      >;
+      const seen = (x: number, y: number) => world.conn.projectPoint(x, y, depth);
+      for (const [what, handle, mark, y] of [
+        ['an own hull', view.unitHandles.get(11)!, chart.unitSymbols.held.get(11)!, 1900],
+        ['a track', view.trackHandles.get(104)!, chart.contactSymbols.held.get(104)!, 2600],
+      ] as const) {
+        const place = handle.mesh.visible ? handle.mesh.position : handle.model!.root.position;
+        const over = place.y - depthToWorldY(depth);
+        assert.ok(over < 25, `${what} stands ${over.toFixed(0)} m over its depth, up the cliff`);
+        const off = place.x - at.x;
+        assert.ok(off > 60 && off < 180, `${what} is drawn ${off.toFixed(0)} m off the cliff`);
+        assert.ok(Math.abs(place.z - y) < 5, `${what} is drawn straight off it`);
+        const [plumb, shadow] = [view.cues.plumbAt(handle.cue), view.cues.shadowAt(handle.cue)];
+        assert.deepEqual([plumb.x, plumb.z], [shadow.x, shadow.z]);
+        assert.ok(Math.abs(plumb.x - place.x) < 1e-3, `${what}'s plumb hangs from it`);
+        const ring = seen(place.x, place.z);
+        const apart = Math.hypot(mark.position.x - ring.x, mark.position.y - ring.y);
+        assert.ok(apart < 0.5, `${what}'s mark is ${apart.toFixed(0)} px off it`);
+      }
+      // Its wake leaves it where it is drawn, and a camera that follows it looks there.
+      const own = view.unitHandles.get(11)!;
+      const hull = own.mesh.visible ? own.mesh.position : own.model!.root.position;
+      const focus = view.followedFocus([11], performance.now());
+      const [wake] = view.wakeSources;
+      assert.deepEqual([wake!.x, wake!.z, focus.x, focus.y], [hull.x, hull.z, hull.x, hull.z]);
+      // What measures the water keeps the hull's own place: how far it is heard is that cell's.
+      assert.ok(heard.mock.callCount() > 0, 'the premise: a loud hull wears its reach');
+      for (const call of heard.mock.calls) assert.deepEqual(call.arguments, [at.x, 1900]);
+      // A structure stands on its ground, where its marks are.
+      const site = view.structureHandles.get(21)!;
+      const stood = site.mesh.visible ? site.mesh.position : site.model!.root.position;
+      assert.deepEqual([stood.x, stood.z], [at.x, 3000]);
+      const turret = chart.contactSymbols.held.get(105)!.position;
+      const ground = seen(at.x, 2900);
+      assert.ok(Math.hypot(turret.x - ground.x, turret.y - ground.y) < 0.5, 'a contact of one');
+      // An order to attack the track closes its ring there, not up on the cliff's face.
+      const enemy = view.trackHandles.get(104)!;
+      const track = enemy.mesh.visible ? enemy.mesh.position : enemy.model!.root.position;
+      const [from, target] = [seen(hull.x, hull.z), seen(track.x, track.z)];
+      for (const [button, at] of [
+        [0, from],
+        [2, target],
+      ] as const) {
+        for (const type of ['pointerdown', 'pointerup']) {
+          world.app.canvas.dispatch(type, {
+            button,
+            pointerId: 1,
+            pointerType: 'mouse',
+            clientX: at.x,
+            clientY: at.y,
+            shiftKey: false,
+            ctrlKey: false,
+            metaKey: false,
+          });
+        }
+      }
+      assert.equal(world.log.first('onAttackOrder')?.[1], 104, 'the premise: the track is ordered');
+      const { orderMarkers } = world.chart as unknown as {
+        orderMarkers: { x: number; y: number }[];
+      };
+      const [flash] = orderMarkers;
+      assert.ok(
+        Math.hypot(flash!.x - track.x, flash!.y - track.z) < 1,
+        'the order is marked there'
+      );
+      // What has no model is marked beside the cliff as well: a hull only classified, and a shot.
+      for (const [what, mark, y] of [
+        ['a classified contact', chart.contactSymbols.held.get(103)!, 2300],
+        ['a shot', chart.ordnanceSymbols.held.get(33)!, 1500],
+      ] as const) {
+        const [under, clear] = [seen(at.x + 60, y), seen(at.x + 180, y)];
+        assert.ok(
+          mark.position.x > under.x && mark.position.x < clear.x,
+          `${what} is marked under the cliff`
+        );
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('draws a hull at its own depth all the way up a worn cliff at High (#2453)', async () => {
+    // A worn face is a scarp 80 m wide. The smooth ground it is of stands tens of metres off
+    // the mesh there, so a hull is held off the mesh, which is what is drawn.
+    type Placed = { mesh: Mesh; model: { root: Object3D } | null };
+    type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
+    const world = await boot();
+    try {
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      assert.equal(probes.__perspectiveQuality('high'), 'high');
+      world.conn.setMap('ventfront-divide');
+      const floor = cannedTerrain().floor.map((_, i) => (i % COLS < 8 ? 700 : 2600));
+      const cliff = {
+        ...cannedTerrain(),
+        floor,
+        ceiling: floor.map(() => 0),
+        biomes: floor.map(() => Biome.OpenWater),
+      };
+      world.chart.setTerrain(cliff);
+      world.conn.setTerrain(cliff);
+      const canned = cannedSnapshot(400);
+      // A fleet up and along the cliff's foot, 5 to 95 m off its cells.
+      const units = Array.from({ length: 120 }, (_, i) => ({
+        ...canned.units[0]!,
+        id: 200 + i,
+        x: 8 * CELL_M + 5 + 10 * (i % 10),
+        y: 300 + 28 * i,
+        depth: 760 + 150 * (i % 13),
+      }));
+      const snapshot = { ...canned, structures: [], ordnance: [], contacts: [], units };
+      world.chart.applySnapshot(snapshot);
+      world.conn.applySnapshot(snapshot);
+      world.frame(1);
+      const { unitHandles } = world.conn as unknown as { unitHandles: Map<number, Placed> };
+      let aside = 0;
+      for (const { id, x, y, depth } of units) {
+        const { mesh, model } = unitHandles.get(id)!;
+        const place = mesh.visible ? mesh.position : model!.root.position;
+        const over = place.y - depthToWorldY(depth);
+        assert.ok(over < 25, `${over.toFixed(0)} m over ${depth} m at ${x}, ${y}`);
+        if (place.x !== x || place.z !== y) aside++;
+      }
+      assert.ok(aside > 30, `the premise: ${aside} of ${units.length} are drawn beside it`);
     } finally {
       world.teardown();
     }

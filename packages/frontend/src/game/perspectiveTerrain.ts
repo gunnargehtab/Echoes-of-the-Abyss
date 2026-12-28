@@ -199,6 +199,12 @@ export interface HeightGrid {
    */
   floor: Float32Array;
   /**
+   * World Y per vertex as `y` is, with none of the relief: the open floor between the
+   * drawn edges, and the rock's top on rock. What a wall is drawn over, whatever bumps
+   * its ground has (besideWall.ts). Absent on the overview, which no hull sails.
+   */
+  bare?: Float32Array;
+  /**
    * The free-water study's coastlines per vertex, metres, or absent on every
    * other ground: the signed distance to the drawn rock coast
    * (`ErodedGround.coastM`), whose zero the study's ink draws solid.
@@ -252,6 +258,7 @@ export function buildHeightGrid(
     stepM,
     y: new Float32Array(vertsX * vertsZ),
     floor: new Float32Array(vertsX * vertsZ),
+    bare: new Float32Array(vertsX * vertsZ),
     ...(eroded
       ? {
           coast: new Float32Array(vertsX * vertsZ),
@@ -315,6 +322,36 @@ export function gridIndices({ vertsX, vertsZ, turned }: HeightGrid): Uint32Array
   return indices;
 }
 
+/**
+ * A height each vertex has, `y` or `bare`, read at a point on the mesh's own two
+ * triangles: what is drawn there, where a bilinear read of a steep square is
+ * metres off it. Past the map's edge it reads the edge.
+ */
+export function onTriangles(
+  { vertsX, vertsZ, stepM, turned }: HeightGrid,
+  heights: Float32Array,
+  x: number,
+  z: number
+): number {
+  const gx = Math.min(vertsX - 1, Math.max(0, x / stepM));
+  const gz = Math.min(vertsZ - 1, Math.max(0, z / stepM));
+  const ix = Math.min(vertsX - 2, Math.floor(gx));
+  const iz = Math.min(vertsZ - 2, Math.floor(gz));
+  const u = gx - ix;
+  const v = gz - iz;
+  const a = iz * vertsX + ix;
+  const ya = heights[a]!;
+  const yb = heights[a + 1]!;
+  const yc = heights[a + vertsX]!;
+  const yd = heights[a + vertsX + 1]!;
+  if (turned?.[a] === 1) {
+    return u >= v ? ya + (yb - ya) * u + (yd - yb) * v : ya + (yd - yc) * u + (yc - ya) * v;
+  }
+  return u + v <= 1
+    ? ya + (yb - ya) * u + (yc - ya) * v
+    : yd + (yc - yd) * (1 - u) + (yb - yd) * (1 - v);
+}
+
 /** The biome fields a study vertex carries: one per `Biome` value, which run from 0. */
 export const BIOME_FIELDS = 6;
 
@@ -334,7 +371,10 @@ function readVertex(
   const yM = iz * grid.stepM;
   if (!eroded) {
     grid.y[i] = depthToWorldY(seabedDepthAtM(terrain, seed, rockTop, xM, yM));
-    grid.floor[i] = authoredFloorAtM(terrain, xM, yM);
+    const floor = authoredFloorAtM(terrain, xM, yM);
+    grid.floor[i] = floor;
+    const rock = isRock(terrain, homeCellIndex(terrain, xM, yM));
+    grid.bare![i] = depthToWorldY(rock ? rockTop : floor);
     return;
   }
   // The study's survey reads the drawn ground's own edges, so its ink lies
@@ -342,6 +382,7 @@ function readVertex(
   const drawn = erodedGroundAtM(terrain, rockTop, xM, yM);
   grid.y[i] = depthToWorldY(erodedDepthM(drawn, seed, rockTop, xM, yM, benched));
   grid.floor[i] = drawn.floorM;
+  grid.bare![i] = depthToWorldY(drawn.stepM);
   grid.coast![i] = drawn.coastM;
   for (let b = 0; b < BIOME_FIELDS; b++) grid.biomes![i * BIOME_FIELDS + b] = drawn.biomeM[b]!;
 }

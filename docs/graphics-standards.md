@@ -515,7 +515,9 @@ browser's compositor and a weaker card.
   ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)),
   so it moves both qualities, says so in its pull request and owes no unchanged Low frame
   (the owner, 15 December 2026,
-  [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
+  [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)). A second is in
+  development and the owner's to confirm: where a hull beside a wall is drawn, whose marks are the
+  same at both ([art-direction.md](art-direction.md#camera--projection), #2453).
 - **High is production code behind the setting**, not behind a development URL flag. The
   arch study stayed behind one until the owner shipped it (gate 1), and the free-water study
   still does, so it has reached no player.
@@ -1196,7 +1198,9 @@ carries gameplay information projects through that same camera: the Pixi mark la
 conform, symbols billboard — a range ring is sampled onto the terrain so equal metres read
 as the same water, while contact marks, bars and glyphs face the screen at local scale —
 and no drawing path may approximate a ring as a screen ellipse or flatten a measurement it
-should project. The gate's content was always that nothing keeps a *second* projection, and
+should project. What is in water that a wall is drawn over is drawn beside the wall, its marks
+with it, and no measurement is ([art-direction.md](art-direction.md#camera--projection), #2453).
+The gate's content was always that nothing keeps a *second* projection, and
 that is what freeing the camera does not touch.
 
 What the freedom adds is a wider judgement: every gate judged "at every zoom the camera

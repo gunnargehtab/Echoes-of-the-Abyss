@@ -2491,6 +2491,8 @@ export class EchoRenderer {
   private frameNowMs = 0;
   /** Scratch for `drawnPosition`, consumed before the next call. */
   private readonly drawnScratch = { x: 0, y: 0, depth: 0 };
+  /** Scratch for `inWater`, the same way. */
+  private readonly inWaterScratch = { x: 0, y: 0 };
   /** Scratch for a structure's drawn centre (`drawStructures`), consumed at once. */
   private readonly centreScratch: ProjectedPoint = {
     x: 0,
@@ -3657,6 +3659,41 @@ export class EchoRenderer {
   }
 
   /**
+   * Where the conn view draws a thing at a depth, in plan: beside a wall that is
+   * drawn over it (besideWall.ts, #2453), its own place anywhere else and before
+   * there is a conn view. Ink *about* a thing starts here. Whatever measures the
+   * water, a range ring or the scope, keeps the thing's own place.
+   */
+  private inWater(xM: number, yM: number, depthM: number): { x: number; y: number } {
+    const out = this.inWaterScratch;
+    out.x = xM;
+    out.y = yM;
+    return this.conn?.drawnInWater(xM, yM, depthM, out) ?? out;
+  }
+
+  /**
+   * A thing at a depth as screen pixels, where it is drawn (`inWater`), on
+   * `project`'s terms. With no depth it is on the ground, where it is.
+   */
+  private projectInWater(xM: number, yM: number, depthM: number | null): ProjectedPoint | null {
+    if (depthM === null) return this.project(xM, yM, null);
+    const at = this.inWater(xM, yM, depthM);
+    return this.project(at.x, at.y, depthM);
+  }
+
+  /** A contact at the depth it earned, where it is drawn. A structure stands on its own ground. */
+  private projectContact(contact: Contact, depthM: number | null): ProjectedPoint | null {
+    return contact.structure === undefined
+      ? this.projectInWater(contact.x, contact.y, depthM)
+      : this.project(contact.x, contact.y, depthM);
+  }
+
+  /** Where that is in plan. A contact with no depth earned is marked over its own place. */
+  private contactPlace({ x, y, depth, structure }: Contact): { x: number; y: number } {
+    return structure === undefined && depth !== undefined ? this.inWater(x, y, depth) : { x, y };
+  }
+
+  /**
    * How much larger than true scale the conn view is drawing own hulls and
    * structures (docs/art-direction.md "Far-zoom readability scale"). Only ink
    * *about* an own entity may read it; anything that measures water — range
@@ -4725,7 +4762,7 @@ export class EchoRenderer {
     const inside: number[] = [];
     for (const unit of this.units) {
       const d = this.drawnPosition(unit);
-      const p = this.project(d.x, d.y, d.depth);
+      const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null || !p.visible) continue;
       const sx = p.x + canvasRect.left;
       const sy = p.y + canvasRect.top;
@@ -4748,7 +4785,7 @@ export class EchoRenderer {
     const height = this.app.screen.height;
     return this.units.filter((unit) => {
       const d = this.drawnPosition(unit);
-      const p = this.project(d.x, d.y, d.depth);
+      const p = this.projectInWater(d.x, d.y, d.depth);
       return p !== null && p.visible && p.x >= 0 && p.x <= width && p.y >= 0 && p.y <= height;
     });
   }
@@ -7262,7 +7299,7 @@ export class EchoRenderer {
       if (contact.kind === undefined && contact.structure === undefined) continue;
       // Not what the world view does not draw (#2001), as `nearestContactAt`.
       if (ghostedHullTrack(contact, now - lastSeenMs)) continue;
-      const p = this.project(contact.x, contact.y, contact.depth);
+      const p = this.projectContact(contact, contact.depth);
       if (p === null || !p.visible) continue;
       const distance = Math.hypot(p.x - at.x, p.y - at.y);
       const reach = Math.max(TARGET_RADIUS_M * p.pxPerM, AIM_FLOOR_PX);
@@ -7575,7 +7612,8 @@ export class EchoRenderer {
       );
       if (boarding.length > 0) {
         this.callbacks.onEmbarkOrder(boarding, carrier.id);
-        this.noteOrder(boarding, 'move', carrier.x, carrier.y, false);
+        const mark = this.inWater(carrier.x, carrier.y, carrier.depth);
+        this.noteOrder(boarding, 'move', carrier.x, carrier.y, false, undefined, mark);
         return;
       }
     }
@@ -7593,7 +7631,8 @@ export class EchoRenderer {
         const attacking = this.movable(unitIds);
         if (attacking.length > 0) {
           this.callbacks.onAttackOrder(attacking, contact.id, queued);
-          this.noteOrder(attacking, 'attack', contact.x, contact.y, queued);
+          const mark = this.contactPlace(contact);
+          this.noteOrder(attacking, 'attack', contact.x, contact.y, queued, undefined, mark);
         }
         return;
       }
@@ -7667,7 +7706,7 @@ export class EchoRenderer {
         distance = distanceToColumn(at.x, at.y, points);
         reach = Math.max(TARGET_RADIUS_M * mid.pxPerM, AIM_FLOOR_PX);
       } else {
-        const p = this.project(contact.x, contact.y, contact.depth);
+        const p = this.projectContact(contact, contact.depth);
         if (p === null || !p.visible) continue;
         distance = Math.hypot(p.x - at.x, p.y - at.y);
         reach = Math.max(TARGET_RADIUS_M * p.pxPerM, AIM_FLOOR_PX);
@@ -7687,7 +7726,7 @@ export class EchoRenderer {
     let bestDistance = Infinity;
     for (const unit of this.units) {
       const d = this.drawnPosition(unit);
-      const p = this.project(d.x, d.y, d.depth);
+      const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null || !p.visible) continue;
       const reach = Math.max(SELECT_RADIUS_M * p.pxPerM, AIM_FLOOR_PX);
       const distance = Math.hypot(p.x - at.x, p.y - at.y);
@@ -10255,7 +10294,7 @@ export class EchoRenderer {
     const at = this.lastTrackHitAt;
     // Where it projects now, in CSS pixels, so a drive can tell a hit in
     // frame from one off it.
-    const p = at === null ? null : this.project(at.x, at.y, at.depthM);
+    const p = at === null ? null : this.projectInWater(at.x, at.y, at.depthM);
     return {
       trackHits: this.trackHits.count,
       trackHitAt: at,
@@ -10427,7 +10466,7 @@ export class EchoRenderer {
         }
         anchor = column.anchor;
       } else {
-        const p = this.project(contact.x, contact.y, contact.depth);
+        const p = this.projectContact(contact, contact.depth);
         if (p === null) break;
         if (!p.visible) {
           this.contactSymbols.acquire(id).visible = false;
@@ -10708,7 +10747,7 @@ export class EchoRenderer {
       // break-silence ring fades to nothing by design and is weighed at its
       // peak (#866). Every alpha here is the ladder's (ladder.ts).
       const d = this.drawnPosition(unit);
-      const p = this.project(d.x, d.y, d.depth);
+      const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null) break;
       const g = this.unitSymbols.acquire(unit.id);
       if (!p.visible) {
@@ -10840,7 +10879,7 @@ export class EchoRenderer {
       const conn = this.conn;
       const d =
         conn === null ? shot : conn.ordnanceMotion.at(shot, this.frameNowMs, this.drawnScratch);
-      const p = this.project(d.x, d.y, d.depth);
+      const p = this.projectInWater(d.x, d.y, d.depth);
       if (p === null) break;
       const g = this.ordnanceSymbols.acquire(shot.id);
       if (!p.visible) {
@@ -12183,7 +12222,8 @@ export class EchoRenderer {
   /**
    * The local half of order feedback (docs/ui-ux.md §12): a ring at the point
    * ordered, now, and the route to it drawn from the hull until the server's
-   * plan takes over. What was *asked*, never what the hull is doing.
+   * plan takes over. What was *asked*, never what the hull is doing. `mark` is
+   * where the ring goes when the point is a hull drawn beside a wall (#2453).
    */
   private noteOrder(
     unitIds: readonly number[],
@@ -12191,11 +12231,12 @@ export class EchoRenderer {
     x: number,
     y: number,
     queued: boolean,
-    depth?: number
+    depth?: number,
+    mark: { x: number; y: number } = { x, y }
   ): void {
     this.orderMarkers.push(
       depth === undefined
-        ? { kind, x, y, atMs: performance.now() }
+        ? { kind, x: mark.x, y: mark.y, atMs: performance.now() }
         : { kind, x, y, depth, atMs: performance.now() }
     );
     this.ordersSeq++;
@@ -12225,11 +12266,12 @@ export class EchoRenderer {
    * does in the conn view (depthCues.ts). Nothing for a point on the ground.
    */
   private plumbTo(g: Graphics, x: number, y: number, depthM: number): boolean {
-    const at = this.project(x, y, depthM);
+    const place = this.inWater(x, y, depthM);
+    const at = this.project(place.x, place.y, depthM);
     if (at === null || !at.visible) return false;
     const ax = at.x;
     const ay = at.y;
-    const foot = this.project(x, y, null);
+    const foot = this.project(place.x, place.y, null);
     if (foot === null || !foot.visible) return false;
     if (Math.hypot(foot.x - ax, foot.y - ay) < 2) return false;
     g.moveTo(ax, ay).lineTo(foot.x, foot.y);
@@ -12608,20 +12650,20 @@ export class EchoRenderer {
       // The route is plotted on the ground — a course on the chart floor —
       // and its markers are instrument glyphs, held at screen size.
       const d = this.drawnPosition(unit);
-      let fromX = d.x;
-      let fromY = d.y;
+      let { x: fromX, y: fromY } = this.inWater(d.x, d.y, d.depth);
       for (const order of plan) {
-        if (this.traceLine(g, fromX, fromY, order.x, order.y, null)) {
+        const depth = order.depth ?? null;
+        const { x: toX, y: toY } = depth === null ? order : this.inWater(order.x, order.y, depth);
+        if (this.traceLine(g, fromX, fromY, toX, toY, null)) {
           g.stroke({ width: 1.5, color: UI.accent, alpha: INSTRUMENT_OUTLINE_ALPHA.orderRoute });
         }
         // The route stays a course on the chart floor; a leg given a depth
         // stands its ring at that depth on a plumb line from the course, so
         // the plan reads in three dimensions as the click did (§9, #1132).
-        const depth = order.depth ?? null;
         if (depth !== null && this.plumbTo(g, order.x, order.y, depth)) {
           g.stroke({ width: 1, color: UI.accent, alpha: INSTRUMENT_OUTLINE_ALPHA.orderRoute });
         }
-        const p = this.project(order.x, order.y, depth);
+        const p = this.project(toX, toY, depth);
         if (p !== null && p.visible) {
           const marker = order.kind === 'move' ? 7 : 11;
           const hostile = order.kind === 'attack' || order.kind === 'attackMove';
@@ -12631,8 +12673,8 @@ export class EchoRenderer {
             alpha: INSTRUMENT_OUTLINE_ALPHA.orderMarker,
           });
         }
-        fromX = order.x;
-        fromY = order.y;
+        fromX = toX;
+        fromY = toY;
       }
     }
 
@@ -12653,7 +12695,7 @@ export class EchoRenderer {
       if (marker.depth !== undefined && this.plumbTo(g, marker.x, marker.y, marker.depth)) {
         g.stroke({ width: 1 * this.uiScale, color, alpha });
       }
-      const p = this.project(marker.x, marker.y, marker.depth ?? null);
+      const p = this.projectInWater(marker.x, marker.y, marker.depth ?? null);
       if (p === null || !p.visible) continue;
       const radius = this.reducedMotion ? 9 : 16 - 11 * t;
       g.circle(p.x, p.y, radius * this.uiScale).stroke({
@@ -12674,7 +12716,7 @@ export class EchoRenderer {
       const reading = readMovePreview(preview, this.terrain, this.units, this.refits);
       const color = reading.reason === null ? UI.accent : UI.threat;
       if (this.plumbTo(g, x, y, preview.depthM)) g.stroke({ width: 1.5, color, alpha: 0.9 });
-      const p = this.project(x, y, preview.depthM);
+      const p = this.projectInWater(x, y, preview.depthM);
       if (p?.visible) g.circle(p.x, p.y, 9 * this.uiScale).stroke({ width: 2, color });
     }
   }
@@ -13478,7 +13520,7 @@ export class EchoRenderer {
         if (!say.mark) continue;
         const earnedDepth =
           contact.tier >= ResolutionTier.Classification ? (contact.depth ?? null) : null;
-        const p = this.project(contact.x, contact.y, earnedDepth);
+        const p = this.projectContact(contact, earnedDepth);
         if (p === null || !p.visible) continue;
         const mark = edgeMark(rect, EDGE_MARK_INSET_PX, p.x, p.y, menu);
         if (mark === null) continue;

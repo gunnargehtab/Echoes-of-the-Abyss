@@ -57,7 +57,7 @@ A hull's shadow is laid on those triangles, so it reads the same split. Without 
 
 ## Hulls beside a cliff
 
-The view lifts a hull that the drawn ground would cover. 24 Corvettes sailed the map's middle for 240 s, from 48 seeds, and
+The view lifted a hull that the drawn ground would cover. 24 Corvettes sailed the map's middle for 240 s, from 48 seeds, and
 each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<orders> 48 ventfront-divide`):
 
 | Orders | Lifted, before | After | By over 25 m, before | After | Hulls pushed that far up a wall, before | After |
@@ -76,8 +76,7 @@ each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<o
   352 m off, where on the cells it was up to 146.
 
 The owner took this trade on the Labyrinth on 27 December 2026, over holding a wall's top from bowing, and here as built on
-28 December 2026. [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453) is to end the jump itself, on
-every map.
+28 December 2026. [#2453](../issue-2453/README.md) ended the jump itself, on every map: a hull is drawn beside the wall.
 
 ## How dark the views are
 

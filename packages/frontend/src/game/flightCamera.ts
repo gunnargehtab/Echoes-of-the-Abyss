@@ -1,7 +1,7 @@
 import { DEPTH, FLIGHT_CAMERA } from '@echoes/shared';
 import { Quaternion, Vector3 } from 'three';
 import type { TerrainPayload } from '../net/GameClient.ts';
-import { DEPTH_VISUAL_M_PER_M, type HeightGrid } from './perspectiveTerrain.ts';
+import { DEPTH_VISUAL_M_PER_M, type HeightGrid, onTriangles } from './perspectiveTerrain.ts';
 
 export interface FlightReading {
   flying: boolean;
@@ -15,25 +15,7 @@ export interface FlightReading {
 }
 
 /** The actual two triangles per rendered ground square, not a second noise sample. */
-function floorY(grid: HeightGrid, x: number, z: number): number {
-  const gx = x / grid.stepM;
-  const gz = z / grid.stepM;
-  const ix = Math.min(grid.vertsX - 2, Math.floor(gx));
-  const iz = Math.min(grid.vertsZ - 2, Math.floor(gz));
-  const u = gx - ix;
-  const v = gz - iz;
-  const a = iz * grid.vertsX + ix;
-  const ya = grid.y[a]!;
-  const yb = grid.y[a + 1]!;
-  const yc = grid.y[a + grid.vertsX]!;
-  const yd = grid.y[a + grid.vertsX + 1]!;
-  if (grid.turned?.[a] === 1) {
-    return u >= v ? ya + (yb - ya) * u + (yd - yb) * v : ya + (yd - yc) * u + (yc - ya) * v;
-  }
-  return u + v <= 1
-    ? ya + (yb - ya) * u + (yc - ya) * v
-    : yd + (yc - yd) * (1 - u) + (yb - yd) * (1 - v);
-}
+const floorY = (grid: HeightGrid, x: number, z: number): number => onTriangles(grid, grid.y, x, z);
 
 export function flightInterval(
   terrain: TerrainPayload,
