@@ -41,6 +41,7 @@ import {
 import { LANTERN_SPILL_UNIFORMS } from '../src/game/lanternSpill.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
+import { LEFT_ATTRIBUTE } from '../src/game/hullWreck.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
 import { NO_CASTER } from '../src/game/searchlights.ts';
@@ -167,7 +168,11 @@ describe('a model’s cladding in the world pass (#1814)', () => {
       [1, 2, 3],
       'each attached instance holds an id of its own'
     );
-    const parts = batches.group.children as InstancedMesh[];
+    // The living's parts: under High the kind's wreck batch stands by beside them, empty
+    // and undrawn until one of these is lost (#2259, hullWreck.test.mjs).
+    const parts = (batches.group.children as InstancedMesh[]).filter(
+      (part) => !part.geometry.hasAttribute(LEFT_ATTRIBUTE)
+    );
     const ids = (part: InstancedMesh) => {
       const held = part.geometry.getAttribute(CASTER_ATTRIBUTE);
       return Array.from({ length: part.count }, (_, i) => held.getX(i));
