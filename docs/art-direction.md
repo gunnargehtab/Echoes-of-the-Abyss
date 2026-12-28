@@ -4673,6 +4673,26 @@ trigger is the server's `Damaged` self-event, and the size is the difference of 
 snapshots, so nothing unresolved is drawn. Reduced motion keeps the flash and drops the
 spray.
 
+A hull or a building of the player's own that is lost (#2259) is drawn about two seconds
+more, at both graphics qualities. Its lamps jolt as a hit's do, for 0.14 s, then gutter out
+inside 1.5 s, holding a random share of what is left for a fourteenth of a second at a
+time: a dead hull makes no sound, and its lamps are its sound (gate 3). A hull keeps a
+share of its way, lists up to 0.6 rad to one side, noses down 0.22 rad and sinks 1.1 of its
+drawn half-length, never under the ground. A building stays where it stands. Either is
+whole for the first 30% of its 2.2 s and then thins away, by a hash and no blend, so its
+cladding stays opaque where it is still drawn. A hit's spray leaves it at full strength as
+it goes, and one bubble in the faction glow climbs off it every 60 ms for the first 80%.
+The trigger is the server's `Lost` self-event, and the wreck starts where the entity was
+last drawn, so nothing unresolved is drawn. It is a draw and no entity: nothing reads it,
+and it leaves no mark on the chart, whose cross and log row are the record
+([ui-ux.md](ui-ux.md) §5). A site, or a hull still drawn as its flat sprite, throws the
+spray and goes. Reduced motion keeps the jolt and holds the wreck where it was: its lamps
+fall evenly and it thins away, with no gutter, list, sinking, spray or bubbles.
+
+*The look is in development.* The owner picked it on 28 December 2026 from a software
+rasteriser's mock-up of three options ([issue-2259](screenshots/issue-2259/README.md)),
+and has not seen it on the named GPU. Every number above is TUNABLE, in `hullWreck.ts`.
+
 A live Tier-4 track whose hp falls between two readings (#1517) takes the same hit on the
 chart, beside its sprite: a pale flash swelling as it fades and the same spray, bubbles in
 the contact's colour and pale fragments, at the size the same blow on an own hull would

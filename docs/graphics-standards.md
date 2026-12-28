@@ -650,6 +650,14 @@ one draw call for any number of hits and none once the last spray fades. The lam
 costs no draw: it rides the gate-3 glow attribute the hull already writes. The probe
 reports live hits as `hits` and their particles as `hitParticles`.
 
+A lost own hull or building is drawn 2.2 s more (`hullWreck.ts`, #2259), from a wreck
+batch of its template: copies of that template's materials that discard by a hash, and one
+more instanced attribute for how much of each is left. Any number of wrecks of one kind
+cost that kind's calls once more, and nothing once the last is gone. The copies are a
+program of their own for each material, built at the first loss of a kind. The lamps cost
+no draw, as a hit's flash costs none, and the bubbles join the hit's ring: one 60 ms, 30 a
+wreck. The probe reports `wrecks` and where the last went down as `lossAt`.
+
 An own gun's shot is one more `Points` (`gunFire.ts`, #1511): a fixed ring of 544
 particles, sixteen shots' flash and pressure ring, a full ring overwriting its oldest.
 That is one draw call for any number of guns and none once the last ring fades. A siege
