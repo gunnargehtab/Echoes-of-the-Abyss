@@ -5,8 +5,11 @@ A hull or a building of the player's own that was destroyed left the world view 
 lamps jolt and gutter out, a hull lists and sinks along its way, and it thins away. At Low it leaves at once, as before.
 [art-direction.md](../../art-direction.md), "UI FX", has the rule and its numbers, all TUNABLE.
 
-**Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The run on the named GPU
-is owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The run on the owner's
+GTX 1070 is [gpu/README.md](gpu/README.md), of `fa214b512`: the look matches the target, Low draws nothing and gate 6
+passes, and the first loss of a match froze the picture for 1.05 to 1.18 s. `b0cc1878d` fixes the cause, as below. One
+`hitch` run of that commit or a later one is owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)
+to confirm it, and the owner's call on the GPU frames is open.
 
 ## The target
 
@@ -80,7 +83,7 @@ are not committed. No take logged a console error.
 
 A driver that links off the frame is asked for a kind's wreck programs with the kind's first model. To see that in the
 real client, [links-init.js](links-init.js) stands in for `KHR_parallel_shader_compile` and counts every `linkProgram`,
-on the staged Foundry ([links-readings.json](links-readings.json)). It counts and times nothing.
+on the staged Foundry ([links-readings.json](links-readings.json)). It counts links and times nothing.
 
 | Tree | Links before the loss | Links at the loss, to 3.5 s | A wreck program's links |
 | --- | ---: | ---: | --- |
@@ -90,9 +93,11 @@ on the staged Foundry ([links-readings.json](links-readings.json)). It counts an
 Round 2 of the critic found the first row: the world pass's programs were asked for with the canvas's work lights
 counted, so the two the wreck's cladding draws with linked in the frame of the loss. The second row is the fix, and
 [links-before-readings.json](links-before-readings.json) is the same take with that one line taken out. The fixed
-take also makes 18 fewer links before the loss: nothing is linked once for the wrong lights and again for the right. In the fixed take the program count holds at 97 after
-the wreck is gone, where the take without the extension fell back to 47. I did not find out why programs asked for
-ahead outlive their materials. three finds a program by its key, so a kind built again takes these up.
+take also makes 18 fewer links before the loss: nothing is linked once for the wrong lights and again for the right. In the fixed take the program count holds at 97 after the wreck is gone, where the take without the extension fell
+back to 47. Every kind's wreck materials share the same six programs, and with the extension every kind standing has
+its copies linked ahead, so the other kinds' still hold them: the round 3 critic read 15, 5, 8, 15, 5 and 8 holders a
+program before the loss and 12, 4, 7, 12, 4 and 7 after it. Without the extension no other kind's copies had been
+drawn, so the Foundry's were the only holders.
 
 ## Low without a loss
 
@@ -126,7 +131,7 @@ fleet: hulls, their rings and the log.
 - **A building's wreck while the camera pulls back.** That it stays on its footing as the scale changes is held by
   `packages/frontend/test/hullWreck.test.mjs`; every strip here is one camera.
 - **Reduced motion.** The same test file holds it: no gutter, list, sinking or bubbles. Its frames run at promotion.
-- **The cost on a GPU**, and how long a link off the frame takes, which a software run cannot time.
+- **The cost on a GPU.** [gpu/README.md](gpu/README.md) has gate 6's reading and the frame gaps, before the fix.
 - **A wreck when the quality falls to Low**, or a hull's wreck while the camera pulls back: both held by tests.
 
 ## Commands

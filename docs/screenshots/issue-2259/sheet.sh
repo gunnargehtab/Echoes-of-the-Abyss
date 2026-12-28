@@ -46,5 +46,8 @@ ffmpeg -loglevel error -y \
 # The camera turning about the wreck: stills 0.1 s apart played at ten a second, the last held.
 ffmpeg -loglevel error -y -framerate 10 -i "$IN/high/clip-%03d.png" \
   -vf 'tpad=stop_mode=clone:stop_duration=1,format=yuv420p' -c:v libx264 -crf 21 -movflags +faststart "$HERE/high.mp4"
-for take in high high-survey low staged-foundry staged-veil links; do cp "$IN/$take/readings.json" "$HERE/$take-readings.json"; done
+# A run that films fewer takes, as the GPU's does with no links take, copies what it has.
+for take in high high-survey low staged-foundry staged-veil links; do
+  if [ -f "$IN/$take/readings.json" ]; then cp "$IN/$take/readings.json" "$HERE/$take-readings.json"; fi
+done
 rm -r "$TMP"

@@ -4769,7 +4769,8 @@ its lamps fall evenly and it thins away, with no gutter, list, sinking or bubble
 
 *The look is in development.* The owner picked it on 28 December 2026 from a software
 rasteriser's mock-up of three options ([issue-2259](screenshots/issue-2259/README.md)),
-and has not seen it on the named GPU. Every number above is TUNABLE, in `hullWreck.ts`.
+and the named GPU's frames are in [its run](screenshots/issue-2259/gpu/README.md); the
+owner's call on them is open. Every number above is TUNABLE, in `hullWreck.ts`.
 
 A live Tier-4 track whose hp falls between two readings (#1517) takes the same hit on the
 chart, beside its sprite: a pale flash swelling as it fades and the same spray, bubbles in

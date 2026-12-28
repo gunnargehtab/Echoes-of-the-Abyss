@@ -189,6 +189,8 @@ describe('the conn view on a Lost', () => {
     const { gone, snapshot } = withoutUnit(301, true);
     const asked = gl.compiles.length;
     const cameraLayers = (view as unknown as Inside).camera.layers.mask;
+    // The boot asked once already: a mask left on the world layer would only match itself below.
+    assert.equal(cameraLayers, 1, 'the camera’s own layer, after the boot’s ask');
     stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
     assert.ok(gl.compiles.length > asked, 'the model’s arrival asks');
     // The world pass's own are asked for on the layer it draws: a program is keyed by the
