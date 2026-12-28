@@ -13,8 +13,12 @@ import { join } from 'node:path';
 const PANELS = ['objectives', 'contact-log', 'mission-log'];
 
 export default async ({ page, shot }) => {
-  await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked === 6, null, { timeout: 60_000 });
+  await page.waitForFunction(() => window.__perspectiveProbe?.().modelBacked === 6, null, {
+    timeout: 60_000,
+  });
   await page.waitForFunction(() => !window.__perspectiveProbe().programHold?.holding);
+  // The mission log comes up with the mission's first line.
+  await page.waitForSelector('.mission-log', { timeout: 60_000 });
   await page.waitForTimeout(3000);
   const read = await page.evaluate((panels) => {
     const box = (name) => {

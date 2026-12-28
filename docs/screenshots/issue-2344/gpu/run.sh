@@ -57,8 +57,10 @@ frames() {
   local t
   for t in before built; do
     serve $t
-    drive $t-100 frames tutorial "$HIGH"
-    drive $t-200 frames tutorial '{"graphicsQuality":"high","uiScale":2}' SCALE=2 VIEW_H=1400
+    drive $t-100 frames tutorial "$HIGH" &
+    local a=$!
+    drive $t-200 frames tutorial '{"graphicsQuality":"high","uiScale":2}' SCALE=2 VIEW_H=1400 &
+    wait $a $!
   done
 }
 timed() { # paced or unpaced: a skirmish, and the tutorial, which holds all three panels, there and back
