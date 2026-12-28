@@ -87,10 +87,15 @@
  * was twelve by twelve; the six seed pods seven to twelve round and eight to
  * fourteen a turn down at 1.7–3 m, where they were ten by twelve, and their
  * caps five at 0.7–1.3 m, where they were eight by twelve; the stem and its
- * three rings sixteen at 3.8–4 m, where they were fourteen. The bladder, its
- * two rings and the leaf tip keep the counts they had, sixteen and six,
- * which the rule gives them. 47 parts and 2,352 triangles become 47 and
- * 1,814.
+ * three rings sixteen at 3.8–4 m, where they were fourteen. The bladder and
+ * the leaf tip keep the counts they had, sixteen and six, which the rule
+ * gives them. 47 parts and 2,352 triangles become 47 and 1,814.
+ *
+ * RINGS (#2193). The export ringed the bladder twice, and both rings stood
+ * wholly inside it: 0.00 m² of either from 37 views. They are not built
+ * (pelagia.mjs `bladder`). Two pixels of the albedo and finish maps move,
+ * one on each beam, where the bake drew a sliver of a ring that no ray
+ * from above reaches. 50 parts and 2,038 triangles become 48 and 1,846.
  */
 import { THREE, exportGlb } from '../kit.mjs';
 import * as pelagia from '../factions/pelagia.mjs';
@@ -201,21 +206,16 @@ pelagia.ribFan(
 );
 
 // The pressure bladder at the node — 18 m across and 9 m tall, the flattest
-// body in the navy — ringed twice with 0.7 m ridges, and the one lit bud
-// riding on it, 2.6 m across and 1.4 m tall.
+// body in the navy — and the one lit bud riding on it, 2.6 m across and
+// 1.4 m tall.
 pelagia.bladder(
   root,
-  { chitin, ridge },
+  { chitin },
   {
     x: -6,
     y: 2.5,
     r: 9,
     squash: 0.5,
-    rings: [
-      [0, 6.4],
-      [-3, 7.4],
-    ],
-    ring: { rise: 0.7 },
     cut,
   }
 );

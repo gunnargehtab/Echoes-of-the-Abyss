@@ -1715,6 +1715,14 @@ export class PerspectiveView {
   }
 
   /**
+   * Whether that ground's walls are carved in ribs (wallRibs.ts; #2424): a
+   * shipped map's, in the lit ground alone. The study's stay as accepted.
+   */
+  private get ribbedWalls(): boolean {
+    return this.high.on && this.erodedGround && this.look !== 'free-water';
+  }
+
+  /**
    * Whether hulls, structures, shots and live tracks hang on plumb lines
    * (docs/art-direction.md, "Depth is drawn, not implied"): on every look but
    * the free-water study's, which takes the altitude lines off the hulls and
@@ -1731,7 +1739,13 @@ export class PerspectiveView {
   private bakeOptions(): BakeOptions {
     return {
       ...(this.erodedGround
-        ? { eroded: { rockTopM: this.groundRockTopM, benched: this.benchedCoral } }
+        ? {
+            eroded: {
+              rockTopM: this.groundRockTopM,
+              benched: this.benchedCoral,
+              ribbed: this.ribbedWalls,
+            },
+          }
         : {}),
       // Under High the bake writes the lit ground's pixels beside the skin.
       ...(this.litSurface !== null ? { lit: this.litSurface.bake } : {}),
@@ -4090,7 +4104,7 @@ export class PerspectiveView {
           this.basaltTexture
         );
       }
-      installLitGround(lit, this.litSurface.relief, this.litPools);
+      installLitGround(lit, this.litSurface.relief, this.litPools, this.ribbedWalls);
       this.shadeLid(grid);
       this.litMaterial = lit;
       // The water over this ground wears its biomes' hues (waterMedium.ts).

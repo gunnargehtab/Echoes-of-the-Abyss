@@ -321,17 +321,49 @@ export function loft(profile, facets = 10, phase = 0) {
  * `facets` is the caller's, and a rule is asked it of `face`, never of the
  * closed profile: a count must not hear of the underside.
  */
-export function closedRidge(face, facets, phase = 0) {
+export function closedRidge(face, facets, phase = 0, under = []) {
+  return closedLathe(face, facets, phase, under).rotateZ(-Math.PI / 2);
+}
+
+/**
+ * `closedRidge` before it is laid along X: the same solid about Y, stations
+ * `[h, r]` running up, for a ring a builder lathes upright in a frame of its
+ * own. The ends need not share a radius. The Verger's hatch rings swell from
+ * a foot inside the skin and draw in to a lip (pelagia.mjs `bayHatches`), and
+ * were lathed open like the rest: a view into a mouth from low on the beam
+ * saw up to 0.97 m² of the far wall's inside under the lip, culled (#2193).
+ * The profile runs back from the last station to the first, a cone where
+ * the two radii differ, and it faces the axis all the same.
+ *
+ * `under` is stations the profile passes on its way back, for a ring whose
+ * underside is a shape of its own: the bore that follows a hatch ring's
+ * face a wall inside it, so the ring does not stand over its own door
+ * (`bayHatches`); the throat that carries a Vent Tap's clamp in to the
+ * chimney's lip, the sleeve that seats its manifold in the clamp
+ * (`ventWellhead`, #2195). Each is listed twice, as the far shoulder
+ * is and for the same reason, so every corner under the ring is a hard one;
+ * `v` runs back through them in even steps.
+ */
+export function closedLathe(face, facets, phase = 0, under = []) {
   const repeat = face.length - 1;
-  const geo = loft([...face, face[repeat], face[0]], facets, phase);
-  const len = face.length + 2;
+  const stations = [...face, face[repeat], ...under.flatMap((s) => [s, s]), face[0]];
+  const pts = stations.map(([h, r]) => new THREE.Vector2(Math.max(r, 0.001), h));
+  const geo = new THREE.LatheGeometry(pts, facets, phase);
+  const len = stations.length;
   // Two triangles to a quad, `len - 1` quads to a facet, in station order.
+  // A station listed twice makes a quad of no area: the far shoulder's, and
+  // one at each station of `under`.
+  const flat = new Set([repeat, ...under.map((_, k) => repeat + 2 + 2 * k)]);
   const index = geo.getIndex().array;
   const kept = [];
   for (let q = 0; q < index.length / 6; q++)
-    if (q % (len - 1) !== repeat) kept.push(...index.slice(q * 6, q * 6 + 6));
+    if (!flat.has(q % (len - 1))) kept.push(...index.slice(q * 6, q * 6 + 6));
   geo.setIndex(kept);
-  const v = [...face.map((_, j) => j / repeat), 1, 0];
+  const back = under.flatMap((_, k) => {
+    const share = 1 - (k + 1) / (under.length + 1);
+    return [share, share];
+  });
+  const v = [...face.map((_, j) => j / repeat), 1, ...back, 0];
   const uv = geo.attributes.uv;
   for (let k = 0; k < uv.count; k++) uv.setY(k, v[k % len]);
   return geo;
@@ -635,11 +667,14 @@ export function mitredTube(points, r, { facets = 6, down = [0, -1, 0], caps = tr
 export function louvres(root, name, mat, opts) {
   const { x, y, z = 0, length, count, pitch, slat = pitch * 0.8, tilt = 0.5, t = 0.15 } = opts;
   for (let i = 0; i < count; i++)
-    add(root, `${name}_${i}`, box(length, t, slat), mat, [x, y, z + (i - (count - 1) / 2) * pitch], [
-      tilt,
-      0,
-      0,
-    ]);
+    add(
+      root,
+      `${name}_${i}`,
+      box(length, t, slat),
+      mat,
+      [x, y, z + (i - (count - 1) / 2) * pitch],
+      [tilt, 0, 0]
+    );
 }
 
 /** A strut between two points, oriented by quaternion — no Euler-order guesswork. */
@@ -788,8 +823,7 @@ export function lightAudit(root, { ppm = 4, minM2 = 0.25, minGapM = 0.2 } = {}) 
   }));
   // A point is two or three cells at the maps' density, too few to compare
   // with the next, so a rank's are read again at four times it.
-  const finely = () =>
-    new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
+  const finely = () => new Map([...showing(4 * ppm)].map(([k, m2]) => [parts[k].name, m2]));
   return {
     lit,
     totalM2: +lit.reduce((s, l) => s + l.m2, 0).toFixed(1),
@@ -1090,6 +1124,19 @@ export function holdCrown(root, crownM, { tall = null, tolerance = 0.01 } = {}) 
  * The face is the files' own, so the upper facet is still the top and
  * `wellheadFloods` rests where it did; the count is asked of the face, as
  * before.
+ *
+ * And each bears on what is under it (#2195). The files stood the clamp at
+ * y 23–29 with its shoulders at 16, round a chimney that has tapered to 12
+ * by its lip at y 24: four metres of water all round, and a clamp that
+ * clamped nothing. The manifold hung 0.8 m over the clamp and met only its
+ * own floods. Neither ring moves. The clamp's underside is a throat now, a
+ * cone from its upper shoulder down through the chimney's lip to its own
+ * foot, so the rock's rim lies in it; the manifold's is a `sleeve`, a skirt
+ * from its foot down `sink` into the mouth of that throat, wider there by
+ * `flare` and its bore narrower by `bore`, so its foot is inside the clamp.
+ * Both are `closedLathe`'s `under`, which leaves each face the files' own,
+ * station for station, and both are checked: a caller's chimney or ring
+ * that would leave either in the water again throws.
  */
 export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock }, opts = {}) {
   // Each group is the files' numbers with a caller's laid over them, key by
@@ -1118,7 +1165,15 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
   const ember = { r: 11.5, y: 24.4, t: 1.2, facets: 12, ...opts.ember };
   const apron = { r: 64, rTop: 60, y: -3.5, t: 3, facets: 16, ...opts.apron };
   const clamp = { y: 26, r: 16, crown: 19, halfWidth: 3, facets: 16, ...opts.clamp };
-  const manifold = { y: 31, r: 14.5, crown: 19.5, halfWidth: 1.2, facets: 16, ...opts.manifold };
+  const manifold = {
+    y: 31,
+    r: 14.5,
+    crown: 19.5,
+    halfWidth: 1.2,
+    sleeve: { flare: 1.1, bore: 0.6, sink: 1.4 },
+    facets: 16,
+    ...opts.manifold,
+  };
   const upright = [0, 0, Math.PI / 2];
   const widest = Math.max(...chimney.profile.map(([, r]) => r));
   add(
@@ -1140,13 +1195,11 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
       lobes.size
     )
   );
-  add(
-    root,
-    'vent_mouth',
-    cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)),
-    mouth,
-    [0, ember.y, 0]
-  );
+  add(root, 'vent_mouth', cyl(ember.r, ember.r, ember.t, asked(ember.facets, ember.r)), mouth, [
+    0,
+    ember.y,
+    0,
+  ]);
   add(
     root,
     'apron',
@@ -1154,21 +1207,79 @@ export function ventWellhead(root, { rock, mouth, steel, clamp: clampMat = rock 
     rock,
     [0, apron.y, 0]
   );
-  const ring = ({ r, crown, halfWidth, facets }) =>
+  const count = ({ r, crown, facets }) => asked(facets, Math.max(r, crown));
+  // The throat: the line from the clamp's upper shoulder through the
+  // chimney's lip, carried on down to the height of the clamp's foot.
+  const [lipY, lipR] = chimney.profile.at(-1);
+  const top = clamp.y + clamp.halfWidth;
+  const foot = clamp.y - clamp.halfWidth;
+  if (!(foot < lipY && lipY < top && lipR < clamp.r))
+    throw new Error(
+      `${root.name}: the chimney's lip, r ${lipR} at y ${lipY}, is not inside the clamp, r ${clamp.r} over y ${foot}–${top}`
+    );
+  const fall = (clamp.r - lipR) / (top - lipY);
+  add(
+    root,
+    'clamp_ring',
     closedRidge(
       [
-        [-halfWidth, r],
-        [0, crown],
-        [halfWidth, r],
+        [-clamp.halfWidth, clamp.r],
+        [0, clamp.crown],
+        [clamp.halfWidth, clamp.r],
       ],
-      asked(facets, Math.max(r, crown))
+      count(clamp),
+      0,
+      [[-clamp.halfWidth, lipR - fall * (lipY - foot)]]
+    ),
+    clampMat,
+    [0, clamp.y, 0],
+    upright
+  );
+  // The sleeve: down the manifold's bore, drawing in by `bore`, to `sink`
+  // under the clamp's top; out to `flare` past the bore's own radius; and
+  // back up to the manifold's foot, a skirt. The bore draws in so the skirt
+  // has a wall where it leaves the foot. Its own foot is inside the clamp
+  // if the throat is narrower than the skirt there, flat against corner
+  // since the two rings may be cut to different counts, and it stays inside
+  // the clamp's shoulder rather than coming up round it.
+  const { sleeve } = manifold;
+  const skirtR = manifold.r + sleeve.flare;
+  const seatY = top - sleeve.sink;
+  const throatAt = clamp.r - fall * sleeve.sink;
+  if (
+    !(
+      sleeve.bore > 0 &&
+      throatAt < skirtR * Math.cos(Math.PI / count(manifold)) &&
+      skirtR < clamp.r
+    )
+  )
+    throw new Error(
+      `${root.name}: the manifold's sleeve, r ${skirtR} down to y ${seatY}, is not seated in the clamp's throat, r ${throatAt.toFixed(2)} there under a shoulder of ${clamp.r}`
     );
-  add(root, 'clamp_ring', ring(clamp), clampMat, [0, clamp.y, 0], upright);
-  add(root, 'manifold_ring', ring(manifold), steel, [0, manifold.y, 0], upright);
+  add(
+    root,
+    'manifold_ring',
+    closedRidge(
+      [
+        [-manifold.halfWidth, manifold.r],
+        [0, manifold.crown],
+        [manifold.halfWidth, manifold.r],
+      ],
+      count(manifold),
+      0,
+      [
+        [seatY - manifold.y, manifold.r - sleeve.bore],
+        [seatY - manifold.y, skirtR],
+      ]
+    ),
+    steel,
+    [0, manifold.y, 0],
+    upright
+  );
 }
 
 /**
- * One draw arm on `bearing`: the pipe from the manifold out to the riser, the
+ * One draw arm on `bearing`: the pipe from the chimney out to the riser, the
  * valve block and stem where it leaves the clamp, three lamps along the run,
  * the riser the exchanger hangs off, and the floodlit working platform on
  * two legs under the pipe — "four radial draw pipes running out to heat
@@ -1189,8 +1300,12 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     legs = { spread: 6, r: [0.9, 1.1], h: 10, y: 2.5 },
   } = opts;
   // The files' eight sides, or a navy's rule (#919, `asked`), laid over key
-  // by key as `ventWellhead`'s are.
-  const pipe = { from: 18, to: 62, r: 2.6, y: 20, facets: 8, ...opts.pipe };
+  // by key as `ventWellhead`'s are. From 12, inside the chimney's wall: the
+  // files began each pipe at 18, 3.3 m short of the rock it draws from, an
+  // open end in the water under the clamp (#2195). At the pipe's height the
+  // chimney is 12.9 m of radius over the crown and 14.7 at the axis, so the
+  // whole end is in the rock at the kit's ten sides and at a navy's sixteen.
+  const pipe = { from: 12, to: 62, r: 2.6, y: 20, facets: 8, ...opts.pipe };
   const riser = { at: 64, r: 2.4, h: 20, y: 10, facets: 8, ...opts.riser };
   const yaw = [0, -a, 0];
   // A cylinder is born on Y; laid along the bearing this way it keeps a
@@ -1203,7 +1318,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, (pipe.from + pipe.to) / 2, pipe.y),
     [0, -a, -Math.PI / 2]
   );
-  add(root, 'valve_block', box(valve.block, valve.block, valve.block), rock, polar(a, valve.at, pipe.y), yaw);
+  add(
+    root,
+    'valve_block',
+    box(valve.block, valve.block, valve.block),
+    rock,
+    polar(a, valve.at, pipe.y),
+    yaw
+  );
   // The stem's and the legs' counts are the file's six unless a navy asks its rule (#919).
   add(
     root,
@@ -1224,7 +1346,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
   // a fixture on a pipe is, and reads the same on all four.
   const lampY = pipe.y + pipe.r + lamps.size[1] / 2 - lamps.sink;
   for (let i = 0; i < lamps.count; i++)
-    add(root, `pipe_lamp_${i}`, box(...lamps.size), lamp, polar(a, lamps.from + lamps.pitch * i, lampY), yaw);
+    add(
+      root,
+      `pipe_lamp_${i}`,
+      box(...lamps.size),
+      lamp,
+      polar(a, lamps.from + lamps.pitch * i, lampY),
+      yaw
+    );
   add(
     root,
     'riser',
@@ -1233,7 +1362,14 @@ export function ventDrawArm(root, { rock, steel, deck, lamp, flood }, opts) {
     polar(a, riser.at, riser.y)
   );
   add(root, 'platform', box(...platform.size), deck, polar(a, platform.at, platform.y), yaw);
-  add(root, 'platform_flood', box(...platform.flood.size), flood, polar(a, platform.at, platform.flood.y), yaw);
+  add(
+    root,
+    'platform_flood',
+    box(...platform.flood.size),
+    flood,
+    polar(a, platform.at, platform.flood.y),
+    yaw
+  );
   for (const [tag, sgn] of [
     ['a', -1],
     ['b', 1],
@@ -1438,13 +1574,11 @@ export function slipwayGantry(root, { beam, trolley, cable, worklight }, opts) {
   add(g, 'gantry_beam', box(...beamBar.size), beam, [x, beamBar.y, 0]);
   add(g, 'gantry_trolley', box(...crab.size), trolley, [x, crab.y, crab.z]);
   // The cable is the file's four-sided fall unless a navy asks its rule (#919).
-  add(
-    g,
-    'gantry_cable',
-    cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)),
-    cable,
-    [x, fall.y, crab.z]
-  );
+  add(g, 'gantry_cable', cyl(fall.r, fall.r, fall.h, asked(fall.facets ?? 4, fall.r)), cable, [
+    x,
+    fall.y,
+    crab.z,
+  ]);
   add(g, 'gantry_worklight', box(...light.size), worklight, [
     x + beamBar.size[0] / 2 + light.clear,
     light.y,
@@ -1742,7 +1876,8 @@ export function tapExport(fn) {
 export async function exportGlb(root, filename, { occlusion = null, trim = null } = {}) {
   if (exportTap) return exportTap(root, filename);
   const out = outputPath(filename);
-  const laid = trim && (trim.coats ? layoutCoats(root, trim) : layoutTrim(root, sheetLayout(trim), trim));
+  const laid =
+    trim && (trim.coats ? layoutCoats(root, trim) : layoutTrim(root, sheetLayout(trim), trim));
   const ao = occlusion ? bakeOcclusion(root, occlusion) : null;
   const unflatten = flatFacets(root);
   const unshare = shareAlike(root);
@@ -2570,7 +2705,15 @@ export function crusher(root, mats, opts = {}) {
   } = opts;
   frame.part(root, 'crusher_house', box(...house.size), mats.house, house.at, house.rot);
   frame.part(root, cowl.name ?? 'crusher_cowl', cowl.geo, mats.cowl, cowl.at, cowl.rot, cowl.scale);
-  frame.part(root, 'crusher_maw', maw.geo ?? box(...maw.size), mats.maw, maw.at, maw.rot, maw.scale);
+  frame.part(
+    root,
+    'crusher_maw',
+    maw.geo ?? box(...maw.size),
+    mats.maw,
+    maw.at,
+    maw.rot,
+    maw.scale
+  );
 }
 
 /**
@@ -2600,7 +2743,12 @@ export function exhaustStacks(root, { steel, glow }, opts = {}) {
         root,
         `exhaust_stack_${s.n}`,
         geo('stack', () =>
-          cyl(stack.radii[0], stack.radii[1], stack.h, asked(stack.facets, Math.max(...stack.radii)))
+          cyl(
+            stack.radii[0],
+            stack.radii[1],
+            stack.h,
+            asked(stack.facets, Math.max(...stack.radii))
+          )
         ),
         steel,
         s.at,
@@ -2689,7 +2837,11 @@ export function conveyorGantry(root, mats, opts = {}) {
         // files' own numbers and pass nothing; the Order's row hung over
         // the belt and takes its second rail (#907, refinery-hadron.mjs).
         const placement = side.lights.on
-          ? seat(gantry, side.lights.on, station, { stand: lights.r, sink: lights.r / 2, drop: true })
+          ? seat(gantry, side.lights.on, station, {
+              stand: lights.r,
+              sink: lights.r / 2,
+              drop: true,
+            })
           : { at: station };
         frame.place(
           gantry,

@@ -43,6 +43,16 @@
  * through kit.mjs `ventDrawArm` since the pass — five for the stems where
  * the kit drew six, and the six it drew for the legs, which is the rule's
  * at their radius. 98 parts and 3,360 triangles become 98 and 5,824.
+ *
+ * WELLHEAD AND RINGS (#2193, #2195). The clamp's throat down to the
+ * chimney's lip, the manifold's sleeve seated in it and the draw pipes run
+ * 6 m on into the rock are the kit's (kit.mjs `ventWellhead`,
+ * `ventDrawArm`). Each bladder keeps the one ring that shows of its three:
+ * the two further out stood inside it, 0.00 m² of either from 37 views
+ * (pelagia.mjs `bladderHead`). Dropping the rings moves four pixels of
+ * the albedo and finish maps, one a bladder, where the bake drew a sliver
+ * of the outermost ring; the wellhead moves the rest, 801 of the albedo
+ * map in all. 98 parts and 6,272 triangles become 90 and 5,600.
  */
 import {
   THREE,
@@ -139,11 +149,8 @@ radialSeries({ count: 4, phase: Math.PI / 4 }, (a) => {
       rings: {
         from: 68,
         pitch: 6,
-        stations: [
-          [10.2, 9.5],
-          [9.7, 9],
-          [9.2, 8.5],
-        ],
+        // The file's second and third, at 74 and 80, stood inside the bladder (#2193).
+        stations: [[10.2, 9.5]],
         halfWidth: 0.8,
         squash: 0.85,
       },

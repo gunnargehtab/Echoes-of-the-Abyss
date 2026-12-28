@@ -26,9 +26,9 @@
  * `factions/pelagia.mjs`: a membrane orb of a hull on the blocks, grown
  * posts — leaning ridge stalks with chitin knuckles, tall chitin orbs for
  * pylons under a chitin lintel — and the husk hall: six lobes along the
- * slip, no two the same size, each ringed twice in membrane with a spore
- * bud on its crown, five knuckles between them, a ridge lip with five
- * veins, six roots and three ballast bladders.
+ * slip, no two the same size, each with a spore bud on its crown, five
+ * knuckles between them, a ridge lip with five veins, six roots and three
+ * ballast bladders.
  *
  * THE FILE IS X-LONG, so nothing here is yawed: the export lies along +X
  * with the mouth at −x and the head gate at +x, and every part is placed by
@@ -85,6 +85,11 @@
  * the rule says five: kit.mjs `slipwayGantry` writes that count itself, and
  * the Commune has no section to keep it. 134 parts and 7,824 triangles
  * become 134 and 14,144.
+ *
+ * RINGS (#2193). The export ringed each husk lobe twice in membrane, and
+ * all twenty-four rings stood inside their lobes: 0 m² of any from 37
+ * views. They are not built (pelagia.mjs `slipwayHall`), and no pixel of
+ * a map moves. 134 parts and 14,924 triangles become 110 and 12,620.
  */
 import {
   THREE,

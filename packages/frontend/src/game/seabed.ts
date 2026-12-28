@@ -52,6 +52,7 @@ import {
   roundedDistances,
   type RoundedCells,
 } from './roundedCells.ts';
+import { wallShare } from './wallRibs.ts';
 
 /**
  * Bake density. 32 px across a 250 m cell is 7.8 m/px — enough for a ridge to
@@ -76,9 +77,10 @@ export interface BakeOptions {
    * The free-water study's eroded cell edges (`erodedGroundAtM`), given the
    * rock top the heightfield stands its mesas on, and whether coral is cut in
    * benches; undefined on every shipped map but `ERODED_MAPS` at High, which
-   * bakes the authored step as it always has.
+   * bakes the authored step as it always has. With `ribbed`, each lit pixel
+   * also says how much of a wall its ground is (`LitBake.albedo`).
    */
-  eroded?: { rockTopM: number; benched?: boolean };
+  eroded?: { rockTopM: number; benched?: boolean; ribbed?: boolean };
   /**
    * The High graphics quality's lit ground (litGround.ts): what a light needs
    * of each pixel, written beside the skin the bake shades, the whole map's
@@ -87,7 +89,9 @@ export interface BakeOptions {
    *
    * `albedo` is the fill and its mottle, sRGB, with no depth and no relief
    * shaded in: every fill and the stone lifted by one gain, so their order
-   * holds (`LIT_ALBEDO_GAIN`). `relief` is data: the drawn surface's normal
+   * holds (`LIT_ALBEDO_GAIN`). Its alpha is whole, but where a wall is to be
+   * carved: there it is 1 less the ground's `wallShare` (wallRibs.ts), which
+   * the opaque ground never blends by. `relief` is data: the drawn surface's normal
    * in R (east) and B (south), 0.5 level, and in G the darkening the bake
    * gives a cliff's rim, its lee and a stone's scour, which no light here
    * casts. `heightPerDepthM` is the drawn column's scale, world metres of
@@ -1062,7 +1066,9 @@ export function writeLit(
   dropX: number,
   dropY: number,
   mPerPx: number,
-  occlusion: number
+  occlusion: number,
+  /** How much of a wall the ground is here, 0 to 1 (wallRibs.ts `wallShare`). */
+  wall = 0
 ): void {
   const gain = LIT_ALBEDO_GAIN * mottle;
   const r = srgbDecode((fill >> 16) & 0xff) * gain;
@@ -1074,7 +1080,7 @@ export function writeLit(
   lit.albedo[at] = srgbEncode(grey + (r - grey) * keep);
   lit.albedo[at + 1] = srgbEncode(grey + (g - grey) * keep);
   lit.albedo[at + 2] = srgbEncode(grey + (b - grey) * keep);
-  lit.albedo[at + 3] = 255;
+  lit.albedo[at + 3] = Math.round(255 * (1 - wall));
   // World height is minus the depth at the drawn scale, so ground that
   // deepens eastward faces east. Steepened, since the column is drawn flat.
   const slope = (HIGH_GRAPHICS.GROUND.RELIEF_GAIN * lit.heightPerDepthM) / (2 * mPerPx);
@@ -1280,6 +1286,19 @@ export function shadeSeabed(
       : CLIFF_SHADOW_GAIN +
         (1 - CLIFF_SHADOW_GAIN) * smooth(Math.min(1, Math.max(0, 1 - 2 * rockShare)));
   /**
+   * How much of a wall the ground is at a pixel, by its slope as `writeLit`
+   * steepens it and with no relief on it: a reef's blocks are steep in their
+   * relief alone.
+   */
+  const wallAt = (px: number, py: number): number => {
+    if (eroded?.ribbed !== true || options.lit === undefined) return 0;
+    const i = (py - ey0) * ew + (px - ex0);
+    const slope = (HIGH_GRAPHICS.GROUND.RELIEF_GAIN * options.lit.heightPerDepthM) / (2 * mPerPx);
+    const east = ground[i + (px < w - 1 ? 1 : 0)]! - ground[i - (px > 0 ? 1 : 0)]!;
+    const south = ground[i + (py < h - 1 ? ew : 0)]! - ground[i - (py > 0 ? ew : 0)]!;
+    return wallShare(1 / Math.hypot(east * slope, 1, south * slope));
+  };
+  /**
    * Where a rock cell meets the stone over a roofed passage, the share steps
    * from 1 to 0 on the edge (`erodedGroundAtM`), so the face gain has nothing
    * to draw there; the rim keeps its plain treatment against that edge, as
@@ -1370,7 +1389,8 @@ export function shadeSeabed(
             dropX,
             dropY,
             mPerPx,
-            rim
+            rim,
+            wallAt(px, py)
           );
         }
       } else {
@@ -1433,7 +1453,8 @@ export function shadeSeabed(
             hR - hL,
             hD - hU,
             mPerPx,
-            lee * scour
+            lee * scour,
+            wallAt(px, py)
           );
         }
       }

@@ -16,7 +16,7 @@
  * each ringed where it grew — two or three growth rings, no two alike —
  * with three knuckles a flank where they meet; two outrigger lobes off the
  * corners, the big one ringed and the small one budded; a stern pod with
- * its ring and bud closing the blind end; the bay itself — floor, forge
+ * its bud closing the blind end; the bay itself — floor, forge
  * line, the hull in progress, a lip either side and a rank of five
  * biolight guides either side of the forge line — and two gantry cranes
  * over it, without finials; the launch mouth with the glow drum lying
@@ -151,7 +151,8 @@
  * twelve at 0.9–2.8 m, where they had 20 on 4; the knuckles, the outrigger
  * lobes, the stern pod and the three buds sixteen by eight at 7–65 m, where
  * they had 7 × 5 to 10 × 6; the outrigger and stern rings sixteen on tubes
- * of seven and eight at 1.6–1.9 m, where they had 16 and 18 on 4; the four
+ * of seven and eight at 1.6–1.9 m, where they had 16 and 18 on 4 (the stern
+ * ring is gone since #2193, below); the four
  * veins three segments over 1.06–1.37 rad, fourteen to eighteen a turn, on
  * a tube of five at 1.1 m, where they had 12 on 4; and the kit's parts at
  * its numbers — the hull in progress and the two tanks capsules of sixteen
@@ -196,6 +197,11 @@
  * hair over the outrigger's bud. 87 parts and 12,660 triangles become 99 and 14,592; no part moved,
  * no lamp's plan changed, no plan grew, and the fit is the same 17.4354
  * long.
+ *
+ * RINGS (#2193). The export laid a ring flat round the stern pod, inside
+ * its skin all the way round: 0 m² of it from 37 views. It is not built
+ * (pelagia.mjs `sternPod`). 99 parts and 14,592 triangles become 98 and
+ * 14,336.
  */
 import {
   THREE,
@@ -378,7 +384,7 @@ pelagia.grownNubs(root, spore, {
 });
 
 // The outrigger lobes off the corners, the big one ringed and the small one
-// budded; and the stern pod with its ring and bud at the blind end.
+// budded; and the stern pod with its bud at the blind end.
 pelagia.outriggerLobes(
   root,
   { skin: chitin, ring, bud: spore },
@@ -392,11 +398,10 @@ pelagia.outriggerLobes(
 );
 pelagia.sternPod(
   root,
-  { skin: chitin, ring, bud: spore },
+  { skin: chitin, bud: spore },
   {
     cut,
     pod: { r: 3.1, at: [0.7, 1, -7.2], rot: [0, 0, 0], scale: [1.15, 0.75, 0.9] },
-    ring: { R: 2.35, tube: 0.09, at: [0.7, 2, -7.2], rot: FLAT, scale: [1.15, 0.9, 1] },
     bud: { r: 0.55, at: [1.6, 2.9, -8] },
   }
 );

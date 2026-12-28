@@ -832,11 +832,44 @@ export function windingFault(part) {
   );
 }
 
-/** Ray parity straight up from (x, y, z) through the triangles of `b`. */
+/**
+ * Which side of the plan line from a to b the point p lies on: positive to
+ * one side, negative to the other, never zero. A point on the line takes the
+ * side a step toward +x would land it on, and toward +z when the line runs
+ * along x, so one point has one answer at every edge. The ends are put in one
+ * order first: the two triangles that share an edge then work the same
+ * floats, and cannot both claim the point or both refuse it.
+ */
+function planSide(ax, az, bx, bz, px, pz) {
+  const turned = ax > bx || (ax === bx && az > bz);
+  if (turned) [ax, az, bx, bz] = [bx, bz, ax, az];
+  const e = (bx - ax) * (pz - az) - (bz - az) * (px - ax) || az - bz || bx - ax;
+  return turned ? -e : e;
+}
+
+/**
+ * Ray parity straight up from (x, y, z) through the triangles of `b`.
+ *
+ * A triangle's plan is half-open (`planSide`), so a ray up an edge crosses
+ * one of the two triangles that share it, and a ray up a vertex one of the
+ * fan round it. With the bounds taken inclusively each counted the
+ * crossing: one crossing read as two, and a vertex outside a part read as
+ * inside it or one inside as outside. contacts.mjs listed twelve pairs that
+ * way that stand 0.23 to 9.7 m apart, three of them on the Reed and the
+ * Sower (#2193).
+ *
+ * Not held where three writes one place as two floats: a full turn's seam,
+ * one copy at x 0 and the other 1.5e-14 m off it at r 60; one pole of a
+ * sphere and both of a capsule, each a ring 1e-16 m across. The two
+ * triangles there do not work the same floats, a ray between the copies
+ * can count neither, or several at a capsule's lower pole, and a vertex on
+ * it can read wrong. The library's 15,166
+ * pairs are the same with the ray moved 2e-6 m to one side, so no pair
+ * turns on such a vertex today.
+ */
 function inside(b, x, y, z) {
   let crossings = 0;
   for (let u = 0; u < b.length; u += 9) {
-    // Barycentrics in plan, as `topDown` takes them.
     const x0 = b[u],
       y0 = b[u + 1],
       z0 = b[u + 2];
@@ -848,10 +881,14 @@ function inside(b, x, y, z) {
       z2 = b[u + 8];
     const det = (x1 - x0) * (z2 - z0) - (x2 - x0) * (z1 - z0);
     if (Math.abs(det) < 1e-12) continue;
+    const s0 = planSide(x0, z0, x1, z1, x, z);
+    const s1 = planSide(x1, z1, x2, z2, x, z);
+    const s2 = planSide(x2, z2, x0, z0, x, z);
+    if (det > 0 ? s0 < 0 || s1 < 0 || s2 < 0 : s0 > 0 || s1 > 0 || s2 > 0) continue;
+    // Barycentrics in plan, as `topDown` takes them, for the height alone.
     const l1 = ((x - x0) * (z2 - z0) - (x2 - x0) * (z - z0)) / det;
     const l2 = ((x1 - x0) * (z - z0) - (x - x0) * (z1 - z0)) / det;
     const l0 = 1 - l1 - l2;
-    if (l0 < 0 || l1 < 0 || l2 < 0) continue;
     if (l0 * y0 + l1 * y1 + l2 * y2 > y) crossings++;
   }
   return crossings % 2 === 1;

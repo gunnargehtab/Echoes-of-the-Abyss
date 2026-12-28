@@ -60,6 +60,11 @@
  * the four risers six, where they share eight. The mouth and the draw
  * pipes were on the rule. 82 parts and 1,952 triangles become 82 and
  * 2,088 — the one model the pass makes heavier, by its lobes.
+ *
+ * WELLHEAD (#2195). The clamp's throat down to the chimney's lip, the
+ * manifold's sleeve seated in it and the draw pipes run 6 m on into the
+ * rock are the kit's (kit.mjs `ventWellhead`, `ventDrawArm`). No part
+ * moves; 2,136 triangles become 2,208.
  */
 import {
   THREE,

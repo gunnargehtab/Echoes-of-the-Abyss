@@ -7,7 +7,7 @@ The commit after it draws the same.
 
 - **The look matches
   [the software frames](https://github.com/gunnargehtab/Echoes-of-the-Abyss/blob/709e49cb91da212773d490acc982377c5195f263/docs/screenshots/issue-2424/README.md).**
-  The stripes are gone, and dark cracks part each lit face into buttresses. **It is the owner's to accept.**
+  The stripes are gone, and dark cracks part each lit face into buttresses. **The owner accepted it on 28 December 2026.**
 - **Gate 6 passes:** 4.78 ms of 8 at the dearest camera of the plain lens, for 3.63 before. Through a lens five times as
   long, on a ship, 6.82.
 - **One hold of the page in the lobby is twice as long,** 1.4 s for 0.7, and a match starts no later
