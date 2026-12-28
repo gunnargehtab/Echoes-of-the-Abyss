@@ -96,15 +96,17 @@
  *   hull, the emitter through the throat's seat since #2305: in the approved
  *   export it and its core touched only each other, and the horn had no
  *   inside, so from ahead they hung in open water.
- * - No lamp moved: nine lit parts, 26.3 m² facing up.
+ * - Nine lit parts, 26.3 m² facing up. The cut moved no lamp; #2305 drew
+ *   the six seams' middles 2 m aft, from x 38 to 36, `horn_seam_1` the mast
+ *   beam's seat among them, and what each shows from above is what it was.
  *
  * Three things about the parts the port still draws; the second is the
  * approved model's, the first and the third this script's own since #890
  * and #640:
  *
  * - The horn's seams are 10 m boxes at the radius the horn has at x 35.3, so
- *   the flare buries the forward half of each in the horn and the run
- *   reads as diving toward the lip. They were 14 m and ran on to the lip
+ *   the flare buries the forward end of each in the horn, most on the pair
+ *   at ±60°, and the run reads as diving toward the lip. They were 14 m and ran on to the lip
  *   until #2305, their last 4 m inside the mouth. The approved file rolled them onto the
  *   horn's six edges as a ring, three of them under the horn, and the light
  *   audit named those three on every build from #586 to #890 — see LIGHT.
@@ -271,8 +273,8 @@ hadron.bowArray(
       ],
       flat: [0.7, 1],
     },
-    // The mouth's wall, in the channel's indigo so the crystal is the one light
-    // in it: from the lip's inner edge in to a seat 3 m of radius at x 41,
+    // The mouth's wall, in the channel's indigo and unlit, so the emitter's core
+    // is the one lamp in it: from the lip's inner edge in to a seat 3 m of radius at x 41,
     // closed there. The crystal's foot is at x 40.5, half a metre behind it.
     throat: {
       mat: shadow,
