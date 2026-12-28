@@ -1,6 +1,6 @@
 /**
- * Living coral at the foot of a kelp wall, High's alone
- * (docs/art-direction.md, "Environmental Shapes"; #2368).
+ * What lights a wall from its foot, High's alone: living coral, and vents along
+ * a rift (docs/art-direction.md, "Environmental Shapes"; #2368, #2455).
  *
  * The Kelp Labyrinth's walls stand 1,100 and 1,350 m over its corridors, and
  * kelp grows on their level tops and nowhere below, so at High their faces
@@ -9,8 +9,14 @@
  * as every growth's do, and which throws one wide light up the face
  * (worldLights.ts `reefLights`, `reefGlows`).
  *
- * One rule for every map, and no map by name. It says nothing a chart does
- * not: that kelp stands on a wall here. On plain ground it reads a cell and the
+ * The Ventfront Divide's cliffs start deeper than coral grew, and stood black
+ * too. The owner picked what lights them, and the pick is the rule of every map
+ * drawn worn (`groupAt`): vents where a wall stands on a Thermal Vein, coral at
+ * any depth over Open Water, and nothing in an Abyssal Trench, which keeps its
+ * dark. A group of vents is laid out as a colony is.
+ *
+ * No map is named here, and nothing is said that a chart does not say: where a
+ * wall stands, and on what floor. On plain ground the rule reads a cell and the
  * four beside it, so a ground delta moves only the reef next to it. On eroded
  * ground (`ReefOn.floorM`) the drawn foot answers to cells further off, and a
  * colony gives way to the ones before it, so a delta could move others; no map
@@ -28,9 +34,15 @@ import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './envi
  */
 export const REEF = {
   SLUG: 'env-coral-growth',
-  /** The deepest floor one grows from, metres: under it the Abyssal keeps its dark. */
+  /**
+   * TUNABLE — in development (#2455): what stands in a colony's place on a Thermal
+   * Vein of worn ground, and how many of them at size 1.
+   */
+  VENT_SLUG: 'env-vent-chimney',
+  VENTS: 4,
+  /** The deepest floor one grows from on plain ground, metres: under it the Abyssal keeps its dark. */
   FOOT_M: DEPTH_BANDS[DepthBand.MidWater].max,
-  /** How far over that floor the kelp has to stand, metres: a wall, and no shelf's step. */
+  /** How far over the floor at its foot a wall has to stand, metres: no shelf's step does. */
   STEP_M: 1000,
   /** One cell in this many along a wall has a colony, so a lit stretch follows a dark one. */
   EVERY: 2,
@@ -84,6 +96,27 @@ export interface ReefOn {
   floorM?: ((xM: number, yM: number) => number) | undefined;
 }
 
+/** What a wall's foot carries: the prop, and how many of it there are in a group of size 1. */
+interface Group {
+  slug: string;
+  count: number;
+}
+const CORAL: Group = { slug: REEF.SLUG, count: REEF.GROWTHS };
+const VENTS: Group = { slug: REEF.VENT_SLUG, count: REEF.VENTS };
+
+/**
+ * What stands in a cell at the foot of a wall, if anything. On plain ground it
+ * is coral, on a floor no deeper than `FOOT_M` that is not kelp itself. On a map
+ * drawn worn the ground's own kind says it, at any depth: vents on a Thermal
+ * Vein, where heat is what is there, coral on Open Water, and nothing on the
+ * rest, an Abyssal Trench above all (#2455).
+ */
+function groupAt(biome: number, floorM: number, worn: boolean): Group | null {
+  if (!worn) return biome !== Biome.KelpForest && floorM <= REEF.FOOT_M ? CORAL : null;
+  if (biome === Biome.ThermalVein) return VENTS;
+  return biome === Biome.OpenWater ? CORAL : null;
+}
+
 /** From a cell to the one beside it, by column and row: a wall stands on that side. */
 const SIDES = [
   [1, 0],
@@ -92,14 +125,18 @@ const SIDES = [
   [0, -1],
 ] as const;
 
-/** Every reef a map stands, cell by cell, a colony at a time with its heart first. */
+/** All that stands at a map's walls, cell by cell, a colony or a group of vents at a time, its heart first. */
 export function wallReefs(
   { terrain, fields, standing, plans, floorM }: ReefOn,
   specs: readonly PropSpec[] = ENVIRONMENT_PROPS
 ): PropPlacement[] {
   const { cols, rows, floor, ceiling, biomes } = terrain;
-  const coral = specs.find(({ slug }) => slug === REEF.SLUG);
-  if (coral === undefined) return [];
+  const worn = floorM !== undefined;
+  /** Whether what stands there is a wall: kelp, and on worn ground coral as well. */
+  const walled = (cell: number) =>
+    ceiling[cell] === 0 &&
+    (biomes[cell] === Biome.KelpForest || (worn && biomes[cell] === Biome.CoralRuins));
+  const bySlug = new Map(specs.map((spec) => [spec.slug, spec]));
   const footprints = new Map(specs.map((spec) => [spec.slug, spec.footprintM]));
   const radius = ({ slug, scale }: PropPlacement) => ((footprints.get(slug) ?? 0) * scale) / 2;
   const near = new Map<number, PropPlacement[]>();
@@ -114,7 +151,7 @@ export function wallReefs(
     const off = (x: number, y: number) => Math.hypot(x - growth.xM, y - growth.yM);
     const clear = (prop: PropPlacement) => off(prop.xM, prop.yM) >= radius(prop) + own;
     if (fields.some((field) => off(field.x, field.y) < fieldRadiusM(field) + own)) return false;
-    if (plans.some((plan) => meetsPlan(growth, coral, plan))) return false;
+    if (plans.some((plan) => meetsPlan(growth, bySlug.get(growth.slug)!, plan))) return false;
     return (
       corner.every(clear) &&
       [-1, 0, 1].every((dr) =>
@@ -127,36 +164,41 @@ export function wallReefs(
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
       const foot = row * cols + col;
-      if (ceiling[foot] !== 0 || floor[foot]! > REEF.FOOT_M) continue;
-      if (biomes[foot] === Biome.KelpForest) continue;
+      const group = groupAt(biomes[foot]!, floor[foot]!, worn);
+      if (ceiling[foot] !== 0 || group === null || !bySlug.has(group.slug)) continue;
       // A corner has two walls, and may have a colony at the foot of each.
       const corner: PropPlacement[] = [];
       for (const [side, [dc, dr]] of SIDES.entries()) {
         const [c, r] = [col + dc, row + dr];
         if (c < 0 || r < 0 || c >= cols || r >= rows) continue;
         const wall = r * cols + c;
-        if (ceiling[wall] !== 0 || biomes[wall] !== Biome.KelpForest) continue;
-        if (floor[foot]! - floor[wall]! < REEF.STEP_M) continue;
+        const step = floor[foot]! - floor[wall]!;
+        if (!walled(wall) || step < REEF.STEP_M) continue;
+        // On the foot's own level, in front of every wall round it, and down no bank beside it.
+        const level = ({ xM, yM }: PropPlacement) =>
+          floorM === undefined || Math.abs(floor[foot]! - floorM(xM, yM)) <= step * REEF.FOOT_RISE;
         // One of each `EVERY` cells along the wall, by the wall's own line.
         const [along, across] = dc === 0 ? [col, row] : [row, col];
         const lot = propHash([Math.floor(along / REEF.EVERY), across, side, REEF.SALT]);
         if (along % REEF.EVERY !== Math.floor(lot * REEF.EVERY)) continue;
         // What stands of a colony here: nothing, where its heart cannot.
         const stands = (slideM: number): PropPlacement[] => {
-          const [heart, ...rest] = colony(terrain, col, row, side, floorM, slideM);
+          const [heart, ...rest] = colony(terrain, group, col, row, side, floorM, slideM);
           // A drawn foot may lie past the cell edge, in the wall's own cell, and
           // so near another cell's colony round a corner of the wall.
           const beside = floorM === undefined ? corner : [...reefs, ...corner];
-          if (heart === undefined || !bare(heart, beside)) return [];
+          if (heart === undefined || !level(heart) || !bare(heart, beside)) return [];
           const own = ({ cellIndex }: PropPlacement) =>
             cellIndex === foot || (floorM !== undefined && cellIndex === wall);
-          return [heart, ...rest.filter((growth) => own(growth) && bare(growth, beside))];
+          const stays = (growth: PropPlacement) =>
+            own(growth) && level(growth) && bare(growth, beside);
+          return [heart, ...rest.filter(stays)];
         };
         // On eroded ground a crowded one slides along its wall to the first
         // place that holds it whole, or the one that holds the most of it.
         let best = stands(0);
         if (floorM !== undefined) {
-          const whole = colony(terrain, col, row, side, floorM).length;
+          const whole = colony(terrain, group, col, row, side, floorM).length;
           for (const slideM of REEF.SLIDE_M) {
             if (best.length === whole) break;
             const there = stands(slideM);
@@ -171,9 +213,10 @@ export function wallReefs(
   return reefs;
 }
 
-/** A colony's growths, the heart first, on the slope one cell raises toward its neighbour. */
+/** A colony's growths, or a group's vents, the heart first, on the slope one cell raises toward its neighbour. */
 function colony(
   { cols, cellM, floor }: TerrainGrid,
+  group: Group,
   col: number,
   row: number,
   side: number,
@@ -203,7 +246,7 @@ function colony(
     return level;
   };
   const heartAlong = REEF.JITTER_M * (lot(1) * 2 - 1) + slideM;
-  const count = Math.round(REEF.GROWTHS * size);
+  const count = Math.round(group.count * size);
   const [nearest, farthest] = REEF.SPREAD_M;
   return Array.from({ length: count }, (_, k) => {
     // The heart, then the rest spread evenly round it.
@@ -222,7 +265,7 @@ function colony(
         : footUp(along) - Math.abs(heartOut - climb);
     const { xM, yM } = at(up, along);
     return {
-      slug: REEF.SLUG,
+      slug: group.slug,
       xM,
       yM,
       yawRad: lot(100 + k) * Math.PI * 2,

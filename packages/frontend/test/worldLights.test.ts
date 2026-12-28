@@ -395,6 +395,21 @@ describe('the world’s own lights at High (#1801)', () => {
       assert.equal(reefGlows(colony, slope).length, 3);
     });
 
+    it('lights a wall from its vents in their own colour, and glows over each foot (#2455)', () => {
+      const vents = colony.map((site) => ({ ...site, family: 'vent' as const }));
+      const token = new Color(WORLD_LIGHT.vent);
+      const [light, ...more] = reefLights(vents, flat);
+      assert.equal(more.length, 0, 'one a group');
+      const of = [light!.r / token.r, light!.g / token.g, light!.b / token.b];
+      for (const share of of) assert.ok(Math.abs(share - WALL_REEF.POWER * 1.25) < 1e-4);
+      // A chimney stands plumb on the slope a growth leans with.
+      const slope = (_: number, yM: number) => 0.75 * yM;
+      const [heart] = reefGlows(vents, slope);
+      assert.deepEqual([heart!.x, heart!.z], [500, 500]);
+      assert.ok(Math.abs(heart!.y - slope(0, 500) - WALL_REEF.TIP_UP_M * 2.4) < 1e-6);
+      assert.ok(Math.abs(heart!.r - token.r * family.vent.POWER) < 1e-6);
+    });
+
     it('holds a colony’s glows among themselves, and leaves a plant’s beside them alone', () => {
       const thicket = Array.from({ length: 6 }, (_, i) => growth(500 + 4 * i, i === 0 ? 1 : 0));
       const plant: WorldLightSite = { family: 'flora', xM: 510, yM: 500 };

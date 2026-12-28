@@ -20,7 +20,8 @@
  * as near as the camera goes, and through a lens five times as long.
  *
  * PLAN=<file> takes another map's cameras, places, way and ways from a module
- * (docs/screenshots/issue-2449/divide.mjs is one).
+ * (docs/screenshots/issue-2449/divide.mjs is one). PALETTES="deuteranopia tritanopia"
+ * takes each picture again in those colour-vision palettes, in the same match.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -62,6 +63,7 @@ const PLACES =
       });
 const EVERY = FLEET ? Object.keys(PLACES) : Object.keys(CAMS).filter((name) => name !== 'fleet');
 const cameras = (process.env.CAMS ?? EVERY.join(' ')).split(/[\s,]+/);
+const palettes = ['standard', ...(process.env.PALETTES?.split(/[\s,]+/) ?? [])];
 
 /**
  * What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws,
@@ -105,6 +107,7 @@ export default async ({ page, shot }) => {
     const loaded = (part) =>
       performance.getEntriesByType('resource').map((r) => r.name).find((name) => name.includes(part));
     window.__worn = (await import(loaded('/src/game/seabed.ts'))).ERODED_MAPS;
+    window.__settings = await import(loaded('/src/settings/store.ts'));
     const reef = loaded('/src/game/wallReef.ts');
     if (reef === undefined) return;
     const { REEF } = await import(reef);
@@ -141,7 +144,13 @@ export default async ({ page, shot }) => {
     await aim(CAMS[name], 700);
     for (const way of ways) {
       Object.assign(readings[way], await wear(page, WAYS[way]));
-      await shot(`${way}-${name}`);
+      for (const palette of palettes) {
+        if (palettes.length > 1) {
+          await page.evaluate((palette) => window.__settings.saveSettings({ palette }), palette);
+          await page.waitForTimeout(500);
+        }
+        await shot(palette === 'standard' ? `${way}-${name}` : `${way}-${name}-${palette}`);
+      }
     }
   }
   if (TIMES) {
@@ -177,6 +186,8 @@ async function wear(page, change) {
   await page.evaluate((change) => {
     const [conn, held] = [window.__conn, window.__reef];
     if (change === null) return;
+    Object.assign(held.REEF, held.reef, change.reef);
+    Object.assign(held.LIGHT, held.light, change.light);
     if (change.worn !== undefined) {
       window.__worn?.[change.worn ? 'add' : 'delete'](conn.mapId);
       conn.rebuildTerrain();
@@ -191,8 +202,6 @@ async function wear(page, change) {
       }
       return;
     }
-    Object.assign(held.REEF, held.reef, change.reef);
-    Object.assign(held.LIGHT, held.light, change.light);
     conn.rebuildDressing();
   }, change);
   await page.waitForTimeout(600);

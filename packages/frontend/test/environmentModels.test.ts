@@ -289,6 +289,25 @@ describe('a growth on a slope', () => {
       resetEnvironmentModels();
     }
   });
+
+  it('never leans a chimney, whose smoke has to leave its mouth (#2455)', async () => {
+    const spec = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-vent-chimney')!;
+    primeEnvTemplate(spec.slug, buildTemplate(await parse(spec.slug), spec.footprintM, 0));
+    const layer = new EnvironmentLayer();
+    const at = { slug: spec.slug, xM: 500, yM: 500, yawRad: 1, scale: 2, cellIndex: 0 };
+    try {
+      const groundY = (_: number, yM: number) => 0.75 * yM;
+      layer.rebuild(terrainFor(FREE_WATER_SLICE).serialize(), groundY, [{ ...at, reef: 1.2 }]);
+      const mesh = layer.group.children.find((m): m is InstancedMesh => m instanceof InstancedMesh);
+      const matrix = new Matrix4();
+      mesh!.getMatrixAt(0, matrix);
+      const up = new Vector3().setFromMatrixColumn(matrix, 1).normalize();
+      assert.ok(up.distanceTo(new Vector3(0, 1, 0)) < 1e-6, `leans to ${up.toArray().join(', ')}`);
+    } finally {
+      layer.destroy();
+      resetEnvironmentModels();
+    }
+  });
 });
 
 describe('standing props in an own hull’s beam (#1926)', () => {

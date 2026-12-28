@@ -11,6 +11,9 @@ camera: the page switches the ground ([divide.mjs](divide.mjs)). **All of it is 
 is not offered for acceptance. What it owes the GTX 1070 is on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
+**These frames show the ground alone, and its walls dark.** What lights them now came after, and has
+[its own page](../issue-2455/README.md). `WAYS="cells dark"` takes these pictures again.
+
 ![Six views, before and after: the gap between two bases, a plateau's flank beside the vents, over a reef's end, a reef's side over the vents, the north garden, and a base from the trench. Before, ramps with stair-stepped rims; after, steep cliffs of ribbed rock with curved rims, and the garden a round stack](walls.jpg)
 
 ![With the HUD, home and the whole map: the plateaus, the reefs and the gardens have curved rims where they had stairs](hud.jpg)
@@ -72,8 +75,9 @@ each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<o
   worn ground fills in. Three lay at a reef's end for 21 to 58 s, 17 to 54 m off. One sank beside a plateau for 36 s, up to
   352 m off, where on the cells it was up to 146.
 
-The owner took this trade on the Labyrinth on 27 December 2026, over holding a wall's top from bowing. It is theirs to
-confirm here.
+The owner took this trade on the Labyrinth on 27 December 2026, over holding a wall's top from bowing, and here as built on
+28 December 2026. [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453) is to end the jump itself, on
+every map.
 
 ## How dark the views are
 
@@ -90,19 +94,21 @@ The share of the frame under 2 % of white ([sheet.py](../issue-2417/sheet.py)):
 
 A worn top stays level to its rim, where the cells' sloped away into the dark, so most views are a little lighter.
 
-**The walls themselves stand nearly black**, by a rule the owner has accepted: no reef grows on Abyssal ground, and these walls start
-there. So the ribs show where a vent, a searchlight or the kelp at a rim lights them.
+**The walls themselves stood nearly black** on this ground, by a rule the owner had accepted: no reef grew deeper than 1,800 m,
+and these walls start at 2,600. On 28 December 2026 the owner had their foot lit
+([#2455](../issue-2455/README.md)).
 
 ## What does not move
 
 By `node tools/render-stack/framediff.mjs <view>-main.png <view>-branch.png --floor=<view>-main-again.png --area=frame`,
-at 1,200 × 675 with reduced motion on, the mean of each pixel's largest difference, of 255:
+at 1,200 × 675 with reduced motion on, the mean of each pixel's largest difference, of 255. The frames of this change were
+taken again with the cliffs' light in:
 
 | | Two takes of `main` | `main` against this change |
 | --- | ---: | ---: |
-| This map at Low, the gap ([low/](low)) | 0.18 | 0.11 |
+| This map at Low, the gap ([low/](low)) | 0.18 | 0.12 |
 | This map at Low, a plateau's flank | 0.02 | 0.02 |
-| The Labyrinth at High, down a corridor ([labyrinth/](labyrinth)) | 0.01 | 0.33 |
+| The Labyrinth at High, down a corridor ([labyrinth/](labyrinth)) | 0.01 | 0.35 |
 
 **Low does not move. The Labyrinth does, by a hair**: its mesh is split by the new rule too. A few cracks shift at the
 corners of its walls, where the mesh had folded, and nothing on their faces. No other ground takes the new split:

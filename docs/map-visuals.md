@@ -197,9 +197,12 @@ numbers, its ribs and its coral in square blocks. What is its own:
   teeth, one a square, and these walls stand up to twice as tall as the Labyrinth's. The Labyrinth
   takes this too, and what lies on the ground's own triangles, a hull's shadow, reads the same
   split. The study keeps the mesh it was accepted on.
-- **Its walls stand dark.** No reef grows at their feet, which are Abyssal ground
-  ([art-direction.md](art-direction.md#environmental-shapes)). The ribs show where a vent, a
-  searchlight or the kelp at a rim lights them.
+- **Its walls are lit from their foot, by what the floor is**: by vents along the rift, by coral
+  over Open Water, and by nothing in a trench
+  ([art-direction.md](art-direction.md#environmental-shapes),
+  [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)). So the light tells
+  a player which water they are beside: the rift that masks a hull, the open gap, or the trench
+  that carries every sound (§7).
 
 ## 5. The loudness ladder — SPEC
 
@@ -403,7 +406,7 @@ biomes, so they need no new row: their silhouettes come from their floors and th
 
 | Biome | PF | Fill (`BIOME_COLOR`) | Relief character | World light | Props | Admits public life |
 | --- | --- | --- | --- | --- | --- | --- |
-| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at the foot of a kelp wall, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
+| Open Water | 1.0 | `#07131E` | Gentle, 40 m | None; flora biolight at a wall's foot, at High ([art-direction.md](art-direction.md#environmental-shapes)) | Boulders, and growth there | Yes |
 | Thermal Vein | 0.45 | `#2C130A` | Broken, 95 m | Vent ember | Chimneys, basalt | No — the Ashgrazer's ground alone |
 | Kelp Forest | 0.55 | `#0A1E18` | Rolling, 65 m | Flora biolight | Kelp, coral towers, growth | Yes |
 | Abyssal Trench | 1.6 | `#040609` | Pressure-smoothed, 40 m | None | Spires, slabs | Yes |

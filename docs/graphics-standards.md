@@ -212,7 +212,9 @@ moves no other. A map whose kelp is wild is not named.
 High the coral growth also stands at the foot of a kelp wall, by one rule for every map
 ([art-direction.md](art-direction.md), "Environmental Shapes"). It reads a cell and the four
 beside it, so a ground delta moves only the reef next to it, and a growth gives way to
-whatever else stands there.
+whatever else stands there. On a map drawn worn the ground at the foot says which model stands:
+the vent chimney on a Thermal Vein, the coral growth on Open Water, and none elsewhere (in
+development, [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)).
 
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with
@@ -592,8 +594,9 @@ quarter of the vein's boulders and a sixth of the trench's spires. High stands t
 beside the clusters, 13 in a 400 m bed and at most 28 in a wider one, outside the
 reservation, which is Low's: what High alone stands is bounded by the frame's 8 ms. So are a
 skirmish map's decorative animals ([map-visuals.md](map-visuals.md) §8), which stand at High
-alone and are drawn only as far as each reads, and the reefs at the Kelp Labyrinth's walls
-(gate 1), 464 growths and 90,944 triangles.
+alone and are drawn only as far as each reads, and what stands at a wall's foot (gate 1): 464
+growths and 90,944 triangles in the Kelp Labyrinth, and 292 growths, 99 chimneys and 100,198
+triangles in the Ventfront Divide.
 
 On 26 December 2026 no view of nine shipped maps passed 5.53 ms of that 8 on the named GPU, at up
 to 1,083,439 triangles a frame ([issue-2366](screenshots/issue-2366/gpu/README.md)). The animals'

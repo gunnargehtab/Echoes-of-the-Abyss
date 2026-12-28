@@ -9,8 +9,8 @@
  *
  * `cells` is the ground as it was, on the cell edges, and `worn` as built. `oneway` is
  * the worn ground with every square of its mesh split the same way, which is what drew
- * the teeth. The page switches between them, so a pair is one match, one camera and one
- * tree.
+ * the teeth. `dark` is as built with nothing at the foot of the cliffs (#2455). The page
+ * switches between them, so a pair is one match, one camera and one tree.
  */
 
 /** `[x, z, distance, yaw, pitch, focus]`. */
@@ -28,16 +28,20 @@ export const CAMS = {
   garden: [4000, 2250, 900, 10, 12, 1100],
   // A base on its plateau, from over the trench.
   base: [1650, 1000, 900, 180, 14, 700],
+  // What lights them (#2455): as near a lit face as a ring lies, the vents there, and the coral.
+  face: [3120, 3400, 170, 60, 22, 1500],
+  stacks: [3040, 3480, 520, 70, 18, 2450],
+  colony: [2266, 1592, 300, 60, 20, 2550],
   overview: [4000, 4000, 9000, 0, 50, 1500],
 };
 
-/** Where the opening hulls go, `[x, z, depth]`: over a rim, beside a face, and by a garden. */
+/** Where the opening hulls go, `[x, z, depth]`: before a cliff the vents light, one the coral does, and on a rim. */
 export const PLACES = {
   fleet: {
+    rift: [3120, 3400, 1500],
+    gap: [2420, 1620, 1400],
     rim: [2230, 1500, 600],
-    face: [2420, 1560, 900],
-    foot: [2450, 1700, 1700],
-    garden: [3640, 2000, 900],
+    foot: [3100, 3150, 1700],
   },
   times: { crowded: [3150, 3300, 1500] },
 };
@@ -45,6 +49,7 @@ export const PLACES = {
 export const WAYS = {
   cells: { worn: false },
   oneway: { worn: true, oneWay: true },
+  dark: { worn: true, reef: { STEP_M: 1e9 } },
   worn: { worn: true },
 };
 
