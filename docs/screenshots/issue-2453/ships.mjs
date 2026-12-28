@@ -3,11 +3,12 @@
  * (#2453), for `PLAN=` of docs/screenshots/issue-2368/reef/walls.mjs.
  *
  *   PLAN=docs/screenshots/issue-2453/ships.mjs FLEET=1 HUD=1 WAYS="lifted beside" \
- *     CAMS="corner corner-near rift" OUT_DIR=<dir> VIEW_W=1600 VIEW_H=900 \
+ *     CAMS="corner corner-near" OUT_DIR=<dir> VIEW_W=1600 VIEW_H=900 \
  *     node .claude/skills/run-game/scripts/drive.mjs --url 'http://localhost:5173/?map=ventfront-divide' \
  *       --out <dir> --steps docs/screenshots/issue-2368/reef/walls.mjs
  *
- * MAP=labyrinth takes the ships into the Kelp Labyrinth, for `?map=kelp-labyrinth`. The
+ * MAP=labyrinth takes the ships into the Kelp Labyrinth, for `?map=kelp-labyrinth` and
+ * CAMS="corridor corridor-near"; SETTINGS_JSON='{"graphicsQuality":"low"}' takes Low. The
  * page switches between the two ways, so a pair is one match, one camera and one tree.
  */
 const LABYRINTH = process.env.MAP === 'labyrinth';

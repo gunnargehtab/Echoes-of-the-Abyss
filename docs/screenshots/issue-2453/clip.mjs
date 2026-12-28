@@ -10,6 +10,7 @@
  * ship sails, then played back on a clock of this script's, once for each way, with a still
  * every `STEP_MS` of the match: `lifted-000.jpg`, `beside-000.jpg` and on, which `ffmpeg` joins.
  * The panels are hidden, so that none lies over the ship. Its ring and its bar are not.
+ * On a real GPU, STEP_MS=20 gives fifty a second.
  */
 import { join } from 'node:path';
 
@@ -20,7 +21,7 @@ const [FROM, TO] = [
 ];
 /** `[x, z, distance, yaw, pitch, focus]`, from across the rift. */
 const CAMERA = [2160, 3330, 900, -62, 12, 1950];
-const STEP_MS = 125;
+const STEP_MS = Number(process.env.STEP_MS ?? 125);
 /** `SIM.TICK_HZ`'s. */
 const TICK_MS = 1000 / 60;
 
