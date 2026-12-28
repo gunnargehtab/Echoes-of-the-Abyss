@@ -122,6 +122,12 @@ describe('a creature that has turned (docs/bestiary.md §3)', () => {
       assert.equal(chart.told()!.roused, undefined);
       chart.after(1, { roused: true });
       assert.equal(chart.rows().length, 1);
+      // No news, and still a mark that comes up: §2 has it fade in behind the voice.
+      chart.wait(0);
+      assert.equal(chart.hackles(), null, 'the eye had it first');
+      for (let i = 0; i < 5; i++) chart.after(0.2, { roused: true });
+      chart.wait(0);
+      assert.notEqual(chart.hackles(), null);
 
       for (let i = 0; i <= DRIFT.COOL_AFTER_S; i++) chart.after(1, {});
       chart.after(1, { roused: true });
@@ -153,9 +159,7 @@ describe('a creature that has turned (docs/bestiary.md §3)', () => {
   it('is not said of a ghost, which is where one was', async () => {
     const chart = await water();
     try {
-      chart.after(0, { roused: true });
-      chart.wait(1);
-      chart.after(0.2, { roused: true });
+      for (let i = 0; i < 6; i++) chart.after(0.2, { roused: true });
       chart.wait(0);
       assert.notEqual(chart.hackles(), null);
       chart.after(1, null);

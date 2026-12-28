@@ -471,7 +471,8 @@ the Echo Layer knows.
   stand evenly because the server sends no heading for one. They do not move, so reduced motion
   has nothing to take away, and a ghost has none. They start at least 11 px from the animal's
   middle and are at least 5 px long, or a 12 m Draymaw would lose them at survey height. They
-  come in behind the voice, on the fade a contact's own mark takes.
+  fade in each time they come up, as a contact's own mark does on arriving, behind the voice
+  ([audio-direction.md](audio-direction.md) §3).
 - **Below Tier 3 there is no stipple.** A fauna contact at Tier 1 or 2 goes through the same haze
   and column as a hull ([bestiary.md](bestiary.md) §3). No dot pattern may make it
   recognisable early. This is rule 2 of §4 applied to animals.

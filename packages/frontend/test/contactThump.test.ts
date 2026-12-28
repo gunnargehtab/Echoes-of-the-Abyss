@@ -222,6 +222,30 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.ok(Math.min(...unearned) >= 1.2 - 1e-9);
   });
 
+  it('thumps at once for one roused again, and is no rattle where it flickers', () => {
+    // It is no news then, and its mark comes up all the same (§2).
+    const tier = ResolutionTier.Classification;
+    for (let phase = 0; phase < 12; phase++) {
+      const { level, context, run } = rig();
+      run(6 + phase * TICK_S, { tier });
+      const at = context.currentTime;
+      run(1.2, { tier, roused: true });
+      const swells = level.gain.swells.map((swell) => swell.at);
+      const last = swells.filter((each) => each < at).at(-1)!;
+      const next = swells.find((each) => each >= at)!;
+      const owed = Math.max(at + THUMP.SCATTER_S, last + ROUSED_WAIT.LEAST_S);
+      assert.ok(next <= owed + 1e-9, `${next - at} s after it was roused again`);
+    }
+    const { voice, level, context, inputs } = rig();
+    for (let i = 0; i < 150; i++) {
+      voice.update(inputs({ tier, ...(i % 2 === 0 ? { roused: true } : {}) }), context.currentTime);
+      context.advance(TICK_S);
+    }
+    const at = level.gain.swells.map((swell) => swell.at);
+    const waits = at.slice(1).map((each, i) => each - at[i]!);
+    assert.ok(Math.min(...waits) >= ROUSED_WAIT.LEAST_S - 1e-9, `${Math.min(...waits)} s apart`);
+  });
+
   it('charges the bus for thumping oftener, and stops when the creature lets go', () => {
     const { voice, inputs, context } = rig();
     const tier = ResolutionTier.Classification;

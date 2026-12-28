@@ -663,6 +663,8 @@ export class ContactVoice {
   private oscBase: number = DRIVE_LEVEL.THUMP;
   /** Absolute time of the next event this voice owes its mechanism. */
   private nextEventAt = 0;
+  /** And of the last it placed. */
+  private eventAt = Number.NEGATIVE_INFINITY;
   /**
    * The family the events already on the clock belong to, or null for the
    * thump.
@@ -886,6 +888,14 @@ export class ContactVoice {
     if (timbre !== null && roused && inputs.breaksInS !== undefined) {
       this.oscGain.gain.cancelScheduledValues(now);
       this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
+    } else if (roused && !this.roused) {
+      // One that let go and took hold again is no news, and its mark comes up all the
+      // same (`drawHackles`), so the ear is owed it first (§2). At once then, but never
+      // inside the shortest wait it has roused, or a contact flickering at the edge of
+      // hearing would be a rattle. Nothing already on the clock is touched.
+      const least = periodAfter(timbre, () => 0, 1, true) ?? 0;
+      const soon = Math.max(now + this.turn * THUMP.SCATTER_S, this.eventAt + least);
+      this.nextEventAt = Math.min(this.nextEventAt, soon);
     }
     this.roused = roused;
 
@@ -1087,6 +1097,7 @@ export class ContactVoice {
       // cycle is walked by it — see `organisePhase`.
       const interval = period * stretch;
       this.emit(timbre, at, period, interval);
+      this.eventAt = at;
       this.nextEventAt = at + interval;
     }
   }

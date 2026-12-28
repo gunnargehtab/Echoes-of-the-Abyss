@@ -74,7 +74,7 @@ Being *tracked* is not news, and three rules had treated it as though it were. A
 
 **A classified creature that is after something thumps more than twice as often** (#2235, [bestiary.md](bestiary.md) §3): every 0.6 to 1.1 s, still drawn, where nothing else waits under 1.2. So two thumps are enough to tell, and it is no beat (§8). It goes on for as long as the creature is after something, and the last of it is the last snapshot that said so: an echo of one slows like any other.
 
-**The turn is news, and not an arrival.** It takes a voice, speaks at once and is heard in full for two and a half seconds, and nothing gives way to it, since the player has that contact already. It is news once a turn, by the bestiary's rule for what one is.
+**The turn is news, and not an arrival.** It takes a voice, speaks at once and is heard in full for two and a half seconds, and nothing gives way to it, since the player has that contact already. It is news once a turn, by the bestiary's rule for what one is. A creature that lets go and takes hold again inside that rule is no news, and still thumps at once, or 0.6 s after its last thump if that is later, because its mark on the chart comes up again and §2 has the ear first.
 
 It says what the creature is *doing*, so it sounds with §8's families off too. With them on, the family's own swell quickens instead (§8.1), and sounds at once when a roused creature is news, for its turn or for either of the other reasons one already known can be. It never says whom it heard, and neither does its log row.
 

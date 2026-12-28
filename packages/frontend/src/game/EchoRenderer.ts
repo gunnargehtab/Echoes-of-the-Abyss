@@ -478,8 +478,8 @@ interface TrackedContact {
   trackTick: number | null;
   /** The last server tick it was a creature after something, or null while it never has been. */
   rousedTick: number | null;
-  /** When it last turned, for the mark's fade-in, which `firstSeenMs` is too old to time. */
-  turnedMs: number;
+  /** When its hackles last came up, for their fade-in, which `firstSeenMs` is too old to time. */
+  hacklesMs: number;
 }
 
 export interface RendererCallbacks {
@@ -8301,10 +8301,15 @@ export class EchoRenderer {
       // A creature that has turned: one row, one voice, and the mark (roused.ts).
       const roused = this.isRousedContact(contact);
       const rousedTick = previous?.rousedTick ?? null;
-      let turnedMs = previous?.turnedMs ?? now;
+      // Timed by the mark and not by the turn: one that lets go and takes hold again is
+      // no news, and its strokes have been down for all that.
+      const wereUp =
+        previous !== undefined &&
+        this.isRousedContact(previous.contact) &&
+        now - previous.lastSeenMs <= LIVE_TRACK_MS;
+      const hacklesMs = wereUp ? previous.hacklesMs : now;
       if (roused && hasTurned(rousedTick, snapshot.tick)) {
         turned.add(contact.id);
-        turnedMs = now;
         this.emitContactEvent(contact, snapshot.tick, false, ROUSED_ROW);
       }
       this.tracked.set(contact.id, {
@@ -8313,7 +8318,7 @@ export class EchoRenderer {
         firstSeenMs: previous?.firstSeenMs ?? now,
         trackTick: tracked ? snapshot.tick : held,
         rousedTick: roused ? snapshot.tick : rousedTick,
-        turnedMs,
+        hacklesMs,
       });
     }
 
@@ -10504,7 +10509,7 @@ export class EchoRenderer {
       const hackles =
         halfLengthM === null
           ? 0
-          : alpha * markOpacity(now - entry.turnedMs, worldFade.start, worldFade.full);
+          : alpha * markOpacity(now - entry.hacklesMs, worldFade.start, worldFade.full);
       if (halfLengthM !== null) {
         figure = Math.max(figure, hacklesReachM(halfLengthM, inverseScale));
       }
