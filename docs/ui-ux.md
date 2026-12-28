@@ -547,8 +547,8 @@ return is something the server actually sent.
   row had no word for what took it. Two things are no loss: a deck's craft, which its carrier
   builds again, and what is scuttled when a commander is out
   ([game-identity.md](game-identity.md), "Scuttling"), which is the end of the match for them and
-  not thirty losses. In the conn view the hull itself is seen going: it settles and goes dark
-  over about two seconds ([art-direction.md](art-direction.md), "UI FX", #2259).
+  not thirty losses. In the conn view at High the hull itself is seen going: it settles and
+  goes dark over about two seconds ([art-direction.md](art-direction.md), "UI FX", #2259).
 - **A vent waking under a hull is said while there is time to leave** (#2234), and it is the
   hull that is told of: `Harvester over a waking vent — 25 s to clear`, as the ring begins to
   close on it or as it sails in, with whatever time is left. If it is still there when the vent

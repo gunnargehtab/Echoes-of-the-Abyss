@@ -10,8 +10,8 @@
  *
  * Own force only, and every input is resolved: the event names an entity of the player's,
  * and the wreck starts where that entity was last drawn. It is a draw and no entity: it
- * holds no cell, takes no order and nothing reads it. Both graphics qualities draw it, as
- * they do a hit: a lamp going out is gate 3's, and the tactical layer is one at both.
+ * holds no cell, takes no order and nothing reads it. High alone draws it, by the owner's
+ * call of 28 December 2026: the look is in development, and Low does not move for one.
  *
  * This file is the wreck's shape in time, as numbers a test can hold, the list of wrecks
  * alive, and the one shader patch. The view says when one starts
@@ -119,6 +119,8 @@ export interface WreckStart {
   vz: number;
   /** Its drawn half-length, which its sink and its bubbles are sized by. */
   radiusM: number;
+  /** The readability scale all of that was drawn at, which the dolly may move meanwhile. */
+  scale: number;
   /** True for a building, which stays where it stands. */
   stands: boolean;
   /** Gate 3's lamp factor it rested at, which its lamps fall from. */
@@ -184,9 +186,14 @@ export class Wrecks {
       model.left = pose.left;
       const x = wreck.x + wreck.vx * pose.carry;
       const z = wreck.z + wreck.vz * pose.carry;
+      // What was measured at the loss rides the scale as the model does. A building's
+      // footing is `groundM` of its model over the ground (rosterModels.ts `standingY`), so
+      // a wreck held at the height it was lost at would leave the ground with the dolly.
+      const radiusM = (wreck.radiusM * drawScale) / wreck.scale;
+      const y = wreck.stands ? wreck.y + model.groundM * (drawScale - wreck.scale) : wreck.y;
       // Never under the ground, and never lifted to it: a hull lost on the bottom stays there.
-      const floor = Math.min(wreck.y, floorAt(x, z));
-      model.root.position.set(x, Math.max(wreck.y - wreck.radiusM * pose.sink, floor), z);
+      const floor = Math.min(y, floorAt(x, z));
+      model.root.position.set(x, Math.max(y - radiusM * pose.sink, floor), z);
       model.root.rotation.set(
         wreck.roll + pose.roll,
         -wreck.yaw,
@@ -205,9 +212,9 @@ export class Wrecks {
         );
         this.bubbles.bubble(
           wreck.x + wreck.vx * then.carry,
-          Math.max(wreck.y - wreck.radiusM * then.sink, floor),
+          Math.max(y - radiusM * then.sink, floor),
           wreck.z + wreck.vz * then.carry,
-          wreck.radiusM,
+          radiusM,
           wreck.nextBubbleAt
         );
         wreck.nextBubbleAt += WRECK_BUBBLE_MS;
@@ -226,17 +233,24 @@ export class Wrecks {
 export const LEFT_ATTRIBUTE = 'instanceLeft';
 
 const WRECK_KEY = ':wreck-1';
+const WRECK_BLEND_KEY = ':wreck-blend-1';
 
 /**
  * Make a material discard what its instance has lost. A hash and no blend: the cladding
  * stays opaque, so it keeps writing depth, and at High the world pass's alpha keeps
  * meaning what the swim spared (highFrame.ts) where a blend would have written a share of
  * the hull there. A finish that mixes its own colour writes a whole alpha over the
- * material's (coats.ts), so what is left is put in just before the hash reads it. Chained
- * onto any earlier patch, on a copy a wreck batch owns and never on a template's.
+ * material's (coats.ts), so what is left is put in just before the hash reads it.
+ *
+ * A part that blends already, a Spore Veil's haze or a Sounding Spire's shimmer, keeps its
+ * blend and its own faint alpha, less what is gone. Hashed at what is left, a haze drawn at
+ * 16% would turn solid the moment its building was lost, and that is a light coming on.
+ *
+ * Chained onto any earlier patch, on a copy a wreck batch owns and never on a template's.
  */
 export function thinAway(material: Material): void {
-  material.alphaHash = true;
+  const blends = material.transparent;
+  if (!blends) material.alphaHash = true;
   const before = material.onBeforeCompile;
   const key = material.customProgramCacheKey;
   material.onBeforeCompile = (shader, renderer) => {
@@ -263,8 +277,9 @@ varying float vInstanceLeft;`
       .replace('#include <common>', '#include <common>\nvarying float vInstanceLeft;')
       .replace(
         '#include <alphahash_fragment>',
-        'diffuseColor.a = vInstanceLeft;\n#include <alphahash_fragment>'
+        `diffuseColor.a ${blends ? '*=' : '='} vInstanceLeft;\n#include <alphahash_fragment>`
       );
   };
-  material.customProgramCacheKey = () => `${key.call(material)}${WRECK_KEY}`;
+  material.customProgramCacheKey = () =>
+    `${key.call(material)}${blends ? WRECK_BLEND_KEY : WRECK_KEY}`;
 }

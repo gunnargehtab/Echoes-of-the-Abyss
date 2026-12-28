@@ -5831,7 +5831,7 @@ export class PerspectiveView {
   /**
    * The entities this snapshot's `Lost` events name, each with the way it had on: read
    * before the arrays are replaced, since the motion forgets a hull the tick it leaves
-   * them.
+   * them. At both qualities, since the quality may change before the hull leaves.
    */
   private markLost(snapshot: EchoSnapshot): void {
     this.lostNow.clear();
@@ -5845,34 +5845,32 @@ export class PerspectiveView {
   }
 
   /**
-   * An own entity has left the lists. One the server says was lost throws a hit's spray at
-   * full strength from where it was drawn, and its model stays as a wreck (hullWreck.ts,
-   * #2259). One that merely left is dropped as before. A site, or a hull whose model is
-   * not built yet, is a flat sprite, which has nothing to keep: it throws the spray and
-   * goes.
+   * An own entity has left the lists. One the server says was lost stays as a wreck, its
+   * model drawn two seconds more from where it was (hullWreck.ts, #2259). One that merely
+   * left is dropped as before, and so is a site or a hull whose model is not built yet: a
+   * flat sprite has nothing to keep. No hit's spray is thrown for a loss: the owner picked
+   * the hull going dark over the spray, and the frames picked from show only its trail.
+   *
+   * At High alone, by the owner's call of 28 December 2026: the look is in development, and
+   * Low does not move for one. There a lost entity leaves between two frames, as it always
+   * did, and the probe still says where.
    */
   private loseHandle(group: Group, handle: EntityHandle, id: number): void {
     const way = this.lostNow.get(id);
-    if (way === undefined) {
-      this.dropHandle(group, handle);
-      return;
-    }
-    const now = performance.now();
     const model = handle.mesh.visible ? null : handle.model;
-    const at = model === null ? handle.mesh.position : model.root.position;
-    const radiusM = 0.5 * this.drawScale * (model?.lengthM ?? handle.widthM);
-    const vx = Math.cos(way.heading) * way.speed;
-    const vz = Math.sin(way.heading) * way.speed;
-    this.hits.setPalette(FACTION_PALETTE[this.faction].glow);
-    this.hits.hit(id, at.x, at.y, at.z, 1, radiusM, now, vx, vz);
-    this.lastLossAt = { x: at.x, z: at.z, depthM: -at.y / DEPTH_VISUAL_M_PER_M };
-    if (model === null) {
+    if (way !== undefined) {
+      const at = model === null ? handle.mesh.position : model.root.position;
+      this.lastLossAt = { x: at.x, z: at.z, depthM: -at.y / DEPTH_VISUAL_M_PER_M };
+    }
+    if (way === undefined || model === null || !this.high.on) {
       this.dropHandle(group, handle);
       return;
     }
     // Its sprite, plumb line and shadow go now; the model is the wreck's until it is gone.
     group.remove(handle.mesh);
     this.cues.release(handle.cue);
+    const at = model.root.position;
+    this.hits.setPalette(FACTION_PALETTE[this.faction].glow);
     this.wrecks.start(
       {
         model,
@@ -5883,14 +5881,15 @@ export class PerspectiveView {
         yaw: -model.root.rotation.y,
         roll: model.root.rotation.x,
         pitch: -model.root.rotation.z,
-        vx,
-        vz,
-        radiusM,
+        vx: Math.cos(way.heading) * way.speed,
+        vz: Math.sin(way.heading) * way.speed,
+        radiusM: 0.5 * this.drawScale * model.lengthM,
+        scale: this.drawScale,
         stands: handle.stands,
         rest: handle.restGlow,
         side: id % 2 === 0 ? 1 : -1,
       },
-      now
+      performance.now()
     );
   }
 
@@ -6319,7 +6318,8 @@ export class PerspectiveView {
    * One hit per struck entity this tick, however many blows landed in it:
    * the HP lost is one number a tick, so it cannot be split between them.
    * Thrown from where the entity is drawn, so the spray leaves the hull the
-   * player sees. An entity gone with the blow is not drawn, and gets none.
+   * player sees. An entity gone with the blow gets none: what a loss shows is
+   * `loseHandle`'s.
    */
   private throwHits(struck: Map<number, number>): void {
     const now = performance.now();
@@ -7743,6 +7743,9 @@ export class PerspectiveView {
       // Lost hulls and buildings still drawn, and where the last went down (#2259).
       wrecks: this.wrecks.count,
       lossAt: this.lastLossAt,
+      // Programs the renderer holds after the last frame: a loss that links one in the
+      // frame that draws it shows here as a step (#2259, graphics-standards.md gate 6).
+      programs: this.connCounts.programs,
       // Own guns' shots since the view was made, their flash and ring, and
       // the siege hulls still kicking back (#1511).
       shots: this.gunFire.shotCount,

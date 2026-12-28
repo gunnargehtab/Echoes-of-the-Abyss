@@ -6,11 +6,13 @@
  * What it must hold: the lamps are out before the hull is gone, and a hull is seen whole
  * before it thins; a building, and anything under reduced motion, stays where it was; any
  * number of wrecks of one kind cost that kind's calls once; each thins by its own share on
- * materials the living never draw with; and a wreck is let go when its life has run.
+ * materials the living never draw with, made before any loss and once a kind; a part that
+ * blends stays as faint as it was; and a wreck is let go when its life has run.
  *
  * Counted work, never a stopwatch: the clock is a number the test hands in. Plain JS in
  * .mjs, as rosterBatches.test.mjs is: it reads the GLBs off disk. The path from the
- * server's `Lost` to a wreck is hullHit.test.ts's neighbour in hullLoss.test.ts.
+ * server's `Lost` to a wreck, on the real view with these same models, is
+ * hullLoss.test.ts.
  */
 
 import assert from 'node:assert/strict';
@@ -34,7 +36,7 @@ import {
   Wrecks,
   wreckPose,
 } from '../src/game/hullWreck.ts';
-import { buildTemplate, instantiate, slugFor } from '../src/game/rosterModels.ts';
+import { buildTemplate, instantiate, slugFor, standingY } from '../src/game/rosterModels.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
@@ -50,6 +52,11 @@ async function template(key, high = false) {
 
 const CAISSON = { unit: UnitKind.Caisson, faction: Faction.Bathyarch };
 const FOUNDRY = { structure: StructureKind.Foundry, faction: Faction.Bathyarch };
+/** The two roster models with a part that blends: a haze drawn at 16% and a shimmer at 6%. */
+const BLENDED = [
+  { structure: StructureKind.SporeVeil, faction: Faction.Pelagia },
+  { structure: StructureKind.SoundingSpire, faction: Faction.Hadron },
+];
 
 function calls(...objects) {
   const renderer = new HeadlessWebGLRenderer();
@@ -84,6 +91,7 @@ function lost(batches, built, { x = 0, stands = false, side = 1, rest = 1 } = {}
     vx: 20,
     vz: 0,
     radiusM: 30,
+    scale: 1,
     stands,
     rest,
     side,
@@ -194,7 +202,12 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
       const batches = new RosterBatches();
       const living = lost(batches, built).model;
       const [a, b] = [1, 2].map((i) => lost(batches, built, { x: i * 200 }).model);
-      const shared = new Set(batches.group.children.map((part) => part.material));
+      // The living batch's, which are the template's own.
+      const shared = new Set(
+        batches.group.children
+          .filter((part) => !part.geometry.hasAttribute(LEFT_ATTRIBUTE))
+          .map((part) => part.material)
+      );
       batches.wreck(a);
       batches.wreck(b);
       a.left = 0.25;
@@ -213,6 +226,7 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
       assert.deepEqual([...buffer.array.slice(0, 2)].sort(), [0.25, 0.75]);
       for (const part of parts) {
         assert.ok(!shared.has(part.material), 'a wreck’s material is its own');
+        assert.equal(part.material.transparent, false, 'the Caisson has no part that blends');
         assert.equal(part.material.alphaHash, true);
         assert.match(part.material.customProgramCacheKey(), /:wreck-1$/);
         assert.equal(
@@ -241,6 +255,96 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
         );
       }
       batches.dispose();
+    }
+  });
+
+  it('has a kind’s wreck materials before its first loss, and makes none at a later one', async () => {
+    // A program goes with the last material that uses it, and a new one links in the frame
+    // that draws it: about 200 ms a loss, measured, where the copies were made at the loss.
+    const thinning = (batches) =>
+      new Set(
+        batches.group.children
+          .filter((part) => part.geometry.hasAttribute(LEFT_ATTRIBUTE))
+          .map((part) => part.material)
+      );
+    const built = await template(CAISSON, true);
+    const batches = new RosterBatches();
+    const [living, first, second] = [0, 1, 2].map(
+      (i) => lost(batches, built, { x: i * 200 }).model
+    );
+    const ahead = thinning(batches);
+    assert.equal(ahead.size, materialsOf(living.root).size, 'with the kind’s first model');
+    const alone = calls(batches.group).calls;
+    assert.equal(batches.stats().meshes, materialsOf(living.root).size, 'and none of it drawn');
+
+    batches.wreck(first);
+    assert.deepEqual(thinning(batches), ahead, 'the first loss draws with them');
+    batches.detach(first);
+    assert.equal(calls(batches.group).calls, alone, 'an empty wreck batch costs no call');
+    batches.wreck(second);
+    assert.deepEqual(thinning(batches), ahead, 'and so does the next');
+    batches.detach(second);
+
+    // The last of a kind takes its wreck's materials with it, once the wreck is gone.
+    batches.wreck(living);
+    assert.deepEqual(thinning(batches), ahead);
+    batches.detach(living);
+    assert.equal(batches.group.children.length, 0);
+    batches.dispose();
+  });
+
+  it('builds none ahead where no wreck is drawn: Low, and a template Low drew', async () => {
+    const high = await template(CAISSON, true);
+    const low = await template(CAISSON);
+    const batches = new RosterBatches();
+    const count = () =>
+      batches.group.children.filter((part) => part.geometry.hasAttribute(LEFT_ATTRIBUTE)).length;
+    // A contact keeps Low's template under High, and is never a wreck.
+    const contact = lost(batches, low).model;
+    assert.equal(count(), 0);
+    batches.setWorldPass(false);
+    const own = lost(batches, high, { x: 200 }).model;
+    assert.equal(count(), 0, 'Low draws no wreck');
+    batches.setWorldPass(true);
+    assert.equal(count(), materialsOf(own.root).size, 'High coming on builds each own kind’s');
+    batches.setWorldPass(false);
+    assert.equal(count(), 0, 'and High leaving lets the empty ones go');
+    batches.detach(contact);
+    batches.detach(own);
+    batches.dispose();
+  });
+
+  it('leaves a part that blends as faint as it was, less what is gone', async () => {
+    for (const key of BLENDED) {
+      for (const high of [false, true]) {
+        const built = await template(key, high);
+        const batches = new RosterBatches();
+        const { model } = lost(batches, built, { stands: true });
+        const faint = [...materialsOf(model.root)].filter((m) => m.transparent);
+        assert.ok(faint.length > 0, `${slugFor(key)} has a blended part`);
+        batches.wreck(model);
+        const parts = batches.group.children.filter((part) => part.material.transparent);
+        assert.equal(parts.length, faint.length);
+        for (const part of parts) {
+          const from = faint.find((m) => m.name === part.material.name);
+          assert.ok(from !== undefined && from !== part.material);
+          assert.equal(part.material.alphaHash, false, 'a hash would draw it solid');
+          assert.equal(part.material.opacity, from.opacity);
+          assert.ok(part.material.opacity < 0.5);
+          assert.match(part.material.customProgramCacheKey(), /:wreck-blend-1$/);
+          const shader = {
+            uniforms: UniformsUtils.clone(ShaderLib.standard.uniforms),
+            vertexShader: ShaderLib.standard.vertexShader,
+            fragmentShader: ShaderLib.standard.fragmentShader,
+          };
+          part.material.onBeforeCompile(shader, null);
+          assert.match(
+            shader.fragmentShader,
+            /diffuseColor\.a \*= vInstanceLeft;\n#include <alphahash_fragment>/
+          );
+        }
+        batches.dispose();
+      }
     }
   });
 
@@ -332,9 +436,18 @@ describe('the wrecks alive (`Wrecks`)', () => {
     const wrecks = new Wrecks(batches, new HullHits());
     const start = lost(batches, built, { stands: true });
     wrecks.start(start, 0);
-    wrecks.tick(WRECK_LIFE_MS / 2, 3, FLOOR, false);
-    const { root, baseScale } = start.model;
+    wrecks.tick(WRECK_LIFE_MS / 2, 1, FLOOR, false);
+    const { root, baseScale, groundM } = start.model;
     assert.deepEqual(root.position.toArray(), [0, -400, 300]);
+    // The dolly pulls back and the readability scale trebles: a living building's footing
+    // rises by its model's own share (`standingY`), and so does a wreck's.
+    assert.ok(groundM > 0);
+    wrecks.tick(WRECK_LIFE_MS / 2, 3, FLOOR, false);
+    assert.deepEqual(root.position.toArray(), [0, -400 + groundM * 2, 300]);
+    assert.ok(
+      Math.abs(root.position.y - standingY(groundM, 3, -400 - groundM, -5000)) < 1e-9,
+      'where the view would stand it'
+    );
     assert.equal(Math.abs(root.rotation.x) + Math.abs(root.rotation.z), 0, 'no list');
     assert.equal(root.scale.x, baseScale * 3);
     batches.dispose();

@@ -23,6 +23,8 @@
  * A lost hull's model is drawn two seconds more (#2259, hullWreck.ts): its
  * instance moves to its template's wreck batch, whose materials are copies that
  * discard by a hash, and how much of each instance is left is one more attribute.
+ * Under High a kind's wreck batch stands by, empty and undrawn, from the kind's first
+ * model, so its programs link with the kind's and never in the frame of a loss.
  *
  * A batch's bounds are recomputed after any of its slots moves, so a kind with
  * nothing on screen is still culled whole. The props and the ordnance turn
@@ -439,6 +441,17 @@ export class RosterBatches {
   setWorldPass(on: boolean): void {
     this.worldPass = on;
     for (const batch of this.batches()) batch.setWorldPass(on);
+    // Wrecks are High's: each kind already drawn gets its batch as High comes on, in the
+    // same hold that links High's other programs, and an empty one goes as High leaves.
+    for (const template of this.shared.keys()) {
+      if (this.wrecksAhead(template)) this.wreckBatch(template);
+    }
+    if (on) return;
+    for (const [template, batch] of this.wrecks) {
+      if (batch.instances.length > 0) continue;
+      batch.dispose();
+      this.wrecks.delete(template);
+    }
   }
 
   attach(instance: RosterModelInstance): void {
@@ -448,6 +461,11 @@ export class RosterBatches {
     if (batch === undefined) {
       batch = new Batch(instance.template, this.group, false, this.worldPass);
       this.shared.set(instance.template, batch);
+      // Its wreck batch stands by, empty and undrawn, from the kind's first model on:
+      // the view links a new kind's programs off the frame (`precompile`, #1495), and a
+      // wreck's are its own. Built at the loss, they linked inside the frame that drew
+      // it, about 200 ms each time.
+      if (this.wrecksAhead(instance.template)) this.wreckBatch(instance.template);
     }
     this.slots.set(instance, { batch, index: batch.add(instance) });
     this.place(instance);
@@ -455,9 +473,16 @@ export class RosterBatches {
 
   detach(instance: RosterModelInstance): void {
     if (!this.slots.has(instance)) return;
+    const { template } = instance;
     this.leave(instance);
     this.named.delete(instance.caster);
     instance.caster = NO_CASTER;
+    // A kind with nothing left, living or lost, keeps no meshes and no materials.
+    const wrecks = this.wrecks.get(template);
+    if (wrecks !== undefined && wrecks.instances.length === 0 && !this.shared.has(template)) {
+      wrecks.dispose();
+      this.wrecks.delete(template);
+    }
   }
 
   /**
@@ -470,13 +495,28 @@ export class RosterBatches {
     const slot = this.slots.get(instance);
     if (slot === undefined || slot.batch.wreck) return;
     this.leave(instance);
-    let batch = this.wrecks.get(instance.template);
-    if (batch === undefined) {
-      batch = new Batch(instance.template, this.group, false, this.worldPass, true);
-      this.wrecks.set(instance.template, batch);
-    }
+    const batch = this.wreckBatch(instance.template);
     this.slots.set(instance, { batch, index: batch.add(instance) });
     this.place(instance);
+  }
+
+  /**
+   * Whether a template's wreck batch is built before any loss: under High, where a wreck
+   * is drawn (#2259), for a template High built, which is an own model's. A contact keeps
+   * Low's template there and is never a wreck, so its kind links nothing more.
+   */
+  private wrecksAhead(template: Template): boolean {
+    return this.worldPass && template.world.size > 0;
+  }
+
+  /** A template's wreck batch, made the first time it is asked for and kept while the kind is. */
+  private wreckBatch(template: Template): Batch {
+    let batch = this.wrecks.get(template);
+    if (batch === undefined) {
+      batch = new Batch(template, this.group, false, this.worldPass, true);
+      this.wrecks.set(template, batch);
+    }
+    return batch;
   }
 
   /** Write an instance's slot from its root, its glow and what is left of it, after any changed. */
@@ -569,11 +609,13 @@ export class RosterBatches {
     this.slots.delete(instance);
     const moved = slot.batch.remove(slot.index);
     if (moved !== null) this.slots.get(moved)!.index = slot.index;
-    if (slot.batch.instances.length > 0) return;
+    // A wreck batch outlives its last wreck: its materials are copies, and a program goes
+    // with the last material that uses it, so one let go here is linked again at the next
+    // loss of the kind. `detach` lets it go with the kind.
+    if (slot.batch.instances.length > 0 || slot.batch.wreck) return;
     // An empty batch is let go: a kind with nothing left keeps no meshes.
     slot.batch.dispose();
-    if (slot.batch.wreck) this.wrecks.delete(slot.batch.template);
-    else if (slot.batch === this.solo) this.solo = null;
+    if (slot.batch === this.solo) this.solo = null;
     else this.shared.delete(slot.batch.template);
   }
 
