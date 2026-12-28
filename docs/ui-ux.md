@@ -1231,7 +1231,8 @@ the tier it is held at, with its bearing and range, and focusable like any detec
 ([bestiary.md](bestiary.md) §3, #2235). It says *a* noise. The server does not say whose it was,
 so a row that said yours would be guessing. It is written once a turn, and a creature that lets
 go and takes hold again inside 30 s has not turned again, unless its ghost had left the chart
-in between.
+in between. One held below `CLASSIFIED` for 30 s is told again on being classified, since what it
+did meanwhile was not heard.
 
 **The rows that point the other way** — what the rest of the map holds on *you* — are
 implemented too (#623), and they are the half that makes "when did they hear me" answerable

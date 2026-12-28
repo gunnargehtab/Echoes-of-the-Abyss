@@ -17,7 +17,9 @@ import { DRIFT, SIM } from '@echoes/shared';
  * creature takes to lose interest (docs/bestiary.md §2). It lets go and takes hold
  * again in a moment: when what it bit dies, when a hull boards a carrier, and
  * whenever its contact is lost and found. One lost for so long that its ghost has gone
- * is a contact the chart no longer knows, and is told afresh. Counted in three
+ * is a contact the chart no longer knows, and is told afresh. So is one held under
+ * Tier 3 for the 30 s: the server says nothing of it there, and a second turn missed
+ * costs a player more than one told twice. Counted in three
  * skirmishes, two in five of the times the flag came up were inside the 30 s.
  */
 export function hasTurned(lastTick: number | null, tick: number): boolean {
@@ -30,7 +32,11 @@ export function hasTurned(lastTick: number | null, tick: number): boolean {
  */
 export const ROUSED_ROW = ' roused — after a noise';
 
-/** Strokes in the mark. They start half a step off the vertical, so none runs into a health bar. */
+/**
+ * Strokes in the mark. They start half a step off the vertical, so none stands under the
+ * middle of a tracked one's health bar. The bar is in metres and these have a floor in
+ * pixels, so at some heights the upper two cross it, and it is drawn over them.
+ */
 export const HACKLES = 8;
 
 /**

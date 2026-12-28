@@ -131,6 +131,25 @@ describe('a creature that has turned (docs/bestiary.md §3)', () => {
     }
   });
 
+  it('is told again of one that went unclassified for as long as that', async () => {
+    // Under Tier 3 the server says nothing of it, so whether it lost interest is not
+    // known. §3 would have a turn told twice before one that was never told.
+    const chart = await water();
+    try {
+      const under = { tier: ResolutionTier.Bearing };
+      chart.after(0, { roused: true });
+      for (let i = 0; i < DRIFT.COOL_AFTER_S - 5; i++) chart.after(1, under);
+      chart.after(1, { roused: true });
+      assert.equal(chart.rows().length, 1, 'inside the 30 s it is the same turn');
+      for (let i = 0; i <= DRIFT.COOL_AFTER_S; i++) chart.after(1, under);
+      chart.after(1, { roused: true });
+      assert.equal(chart.rows().length, 2);
+      assert.ok(chart.told()!.turned, 'and the voice says it with the row');
+    } finally {
+      chart.teardown();
+    }
+  });
+
   it('is not said of a ghost, which is where one was', async () => {
     const chart = await water();
     try {

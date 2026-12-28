@@ -53,7 +53,7 @@ Every creature emits SIG and resolves through the same tiers you do. At Tier 1 a
 
 - **It never says on whom.** It has heard *something*. Everybody who holds the creature at Tier 3 is told, whether it was their noise or not, and working out whose is the game.
 - **Below Tier 3 there is nothing to hear.** The table above stands: a smudge that quickened would be a creature before it had been classified as one.
-- **A turn is one until it has lost interest.** A creature lets go when what it bit dies, and takes hold of the next in a moment. That is the same mistake, still being paid for, so it is told again only after the 30 s of §2's Cooling row, or when the player lost the creature for so long that its ghost had left the chart.
+- **A turn is one until it has lost interest.** A creature lets go when what it bit dies, and takes hold of the next in a moment. That is the same mistake, still being paid for, so it is told again only when the player has not held it roused for the 30 s of §2's Cooling row, or has lost it for so long that its ghost had left the chart. Thirty seconds below Tier 3 count as well: whether it calmed down in them is not known, and of the two mistakes a turn told twice is the cheaper one.
 - **Cooling is not a turn.** It is as loud, and it is going home.
 - **The Hollow never tells** (§4). Neither does the **Sounder**, which is left to the answering call that [audio-direction.md](audio-direction.md) §5 gives it: two voices for one turn would be two warnings, and the call is the one that must not be missed. Until that call is built (#2231) a Sounder turns unannounced.
 
