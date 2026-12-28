@@ -32,7 +32,7 @@ import {
   type Mesh,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { HIGH_GRAPHICS, PUBLIC_LANDMARKS, WORLD_REGIONS } from '@echoes/shared';
+import { Faction, HIGH_GRAPHICS, PUBLIC_LANDMARKS, UnitKind, WORLD_REGIONS } from '@echoes/shared';
 import { missionMapById, terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { PROLOGUE_SORROWGATE } from '../../backend/src/sim/missions/index.ts';
 import {
@@ -786,6 +786,7 @@ describe('when the view plays it', () => {
   it('brings a hull it closes over out from under it before it comes up, at its own depth', async () => {
     interface Placing extends Drawn {
       drawScale: number;
+      trackHandles: Map<number, { drawnX: number; drawnZ: number }>;
       drawnInWater(
         xM: number,
         yM: number,
@@ -801,10 +802,16 @@ describe('when the view plays it', () => {
       // The flight's own depth, seated under the arch.
       const depth = 1450;
       Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth });
+      // And an enemy's hull there at Tier 4, that no snapshot moves in the fall.
+      const [id, kind, faction] = [900, UnitKind.Corvette, Faction.Hadron];
+      it.conn.setTracks([{ id, kind, faction, x: UNDER[0], y: UNDER[1], depth, heading: 0 }]);
+      it.conn.setTracks = () => {};
       inside.syncEntities();
       it.frames(2);
       const at = () => {
         const { drawnX: x, drawnY: y, drawnZ: z } = inside.unitHandles.get(unit.id)!;
+        const track = inside.trackHandles.get(id)!;
+        assert.deepEqual([track.drawnX, track.drawnZ], [x, z], 'an enemy’s goes the same way');
         return { x, y, z };
       };
       const before = at();

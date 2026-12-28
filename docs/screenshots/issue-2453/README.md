@@ -80,11 +80,24 @@ So the rule holds there too, **recommended, taken, and the owner's to confirm**.
 snapshots played back at its pace, eight stills a second ([arch.mjs](arch.mjs)). The counts are
 [caught.mjs](caught.mjs)'s, over 11,250 places in the row at each depth:
 
-| The ship's depth | Carried up, as drawn | Beside the wall | How far aside, in the middle case | At most |
-| --- | ---: | ---: | ---: | ---: |
-| 600 m | 95 m | 0 | 72 m | 191 m |
-| 1,000 m | 183 m | 0 | 80 m | 198 m |
-| 1,450 m, the flight's | 282 m | 0 | 90 m | 210 m |
+| The ship's depth | Carried up, as drawn | Beside the wall | How far aside, in the middle case | At most | Across the middle, in one step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 600 m | 95 m | 0 | 72 m | 191 m | 267 m |
+| 1,000 m | 183 m | 0 | 80 m | 198 m | 285 m |
+| 1,450 m, the flight's | 282 m | 0 | 90 m | 210 m | 305 m |
+
+**It costs a leap of its own, the last column.** The ship is drawn on the side of the wall its place falls to, so one that
+sails across the middle of the rock, about y 2,095, changes sides in one frame. From under the arch's marker, at y 2,125, it
+is on the court's side, where the mission sends the flight next. The other way leaps too, 279 m down the wall, by whichever
+side the ship sails out.
+
+**Asset Recovery closes rock over open water as well**, a stage of Face Six at T+11:30
+([mission-asset-recovery.md](../../mission-asset-recovery.md) §9). Nothing falls there to watch: the rock is drawn whole in
+one frame, and the ship is beside it in the same one (**recommended, taken**). Eased out over 1.6 s it would stand in rock
+that is drawn already. At 1,120 m, as a ship that follows that floor sails, it goes 65 m aside in the middle case and 216 m
+at most, where it was lifted 127 m. At 15 of 625 places it still is. At T+18:00 the whole face closes, 500 m square, and the
+mission ends on that tick. No side of that is within 240 m of its middle, so there, at 180 of 1,875 places, a ship is lifted
+as before.
 
 A vent's blast may throw a ship into higher ground too, and it is brought out of that in the same way. Of 13,324 places 20 and
 80 m into such ground, over every shipped map, a ship was lifted by over 25 m at 10,003. It is at 14 now.

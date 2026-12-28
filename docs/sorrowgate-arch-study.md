@@ -929,10 +929,15 @@ keeps the swap, the owner's call over both qualities (recommended).
   case and 210 m at most ([issue-2453](screenshots/issue-2453/README.md#under-sorrowgates-arch)). The
   simulation is raising it the while, 15 m of depth a second
   ([mission-sorrowgate.md](mission-sorrowgate.md) §9), so it goes up the wall's face for 83 s and in
-  over the top, unless it is sailed out before. The fall was accepted with the other way, the owner's
-  to weigh against this one: the rock carried the hull up in the picture and left it on top. There it
-  stood 282 m over its own depth as drawn, with its ring at the wall's foot, and dropped down the wall
-  in one frame as it sailed out.
+  over the top, unless it is sailed out before.
+
+  Each way has one leap in it, and the choice is the owner's. **This one** draws the hull on the side
+  of the wall its place falls to. So one that sails across the middle of the rock, about y 2,095,
+  changes sides in one frame, 305 m through the wall at the flight's depth. From under the arch's
+  marker, at y 2,125, it is on the court's side, where the mission sends the flight next. **The other
+  way** is the one the fall was accepted with: the rock carried the hull up in the picture and left it
+  on top. There it stood 282 m over its own depth as drawn, with its ring at the wall's foot, and
+  dropped down the wall in one frame, by whichever side it sailed out.
 - **The old floor keeps what is on it until then.** Its ruins, corals and vents stand, smoke
   and shine where they did, and their light goes out as the rock comes over it. Switched off
   with the change, they left a dark floor lying bare for 1.6 s.

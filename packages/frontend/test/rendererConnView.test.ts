@@ -2339,6 +2339,48 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
+  it('draws a hull that rock closes over beside that rock, at once where no arch falls (#2453)', async () => {
+    // As a stage of Face Six does in Asset Recovery at T+11:30: the rock is drawn whole in
+    // that frame at either quality, and the hull may be in it.
+    type Placed = { drawnX: number; drawnY: number; drawnZ: number };
+    type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
+    const world = await boot();
+    try {
+      const probes = (globalThis as unknown as { window: Probes }).window;
+      const [col, row, floorM, depth] = [8, 6, 1150, 1120];
+      const level = cannedTerrain().floor.map(() => floorM);
+      const canned = cannedSnapshot(400);
+      // 75 m in from its cell's east side, to which the rock will slope down inside the cell.
+      const [x, y, side] = [(col + 0.7) * CELL_M, (row + 0.5) * CELL_M, (col + 1) * CELL_M];
+      const unit = { ...canned.units[0]!, x, y, depth };
+      for (const quality of ['low', 'high'] as const) {
+        assert.equal(probes.__perspectiveQuality(quality), quality);
+        for (const view of [world.chart, world.conn]) {
+          view.setTerrain({
+            ...cannedTerrain(),
+            floor: [...level],
+            ceiling: level.map(() => 0),
+            biomes: level.map(() => Biome.OpenWater),
+          });
+          view.applySnapshot({ ...canned, units: [unit] });
+        }
+        world.frame(2);
+        const { unitHandles } = world.conn as unknown as { unitHandles: Map<number, Placed> };
+        const stood = unitHandles.get(unit.id)!;
+        assert.deepEqual([stood.drawnX, stood.drawnZ], [x, y], 'the premise: open water');
+        const rock = { index: row * COLS + col, floorM: 200, ceilingM: 201, biome: 0 };
+        for (const view of [world.chart, world.conn]) view.applyGround([rock]);
+        const { drawnX, drawnY, drawnZ } = unitHandles.get(unit.id)!;
+        const over = drawnY - depthToWorldY(depth);
+        assert.ok(over < 5, `${quality}: ${over.toFixed(0)} m over its depth, up on the rock`);
+        assert.ok(drawnX >= side && drawnX < side + 1, `${quality}: at ${drawnX}, for ${side}`);
+        assert.ok(Math.abs(drawnZ - y) < 5, `${quality}: straight out of it, at ${drawnZ}`);
+      }
+    } finally {
+      world.teardown();
+    }
+  });
+
   it('draws a hull at its own depth all the way up a worn cliff at High (#2453)', async () => {
     // A worn face is a scarp 80 m wide. The smooth ground it is of stands tens of metres off
     // the mesh there, so a hull is held off the mesh, which is what is drawn.

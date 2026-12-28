@@ -8,12 +8,15 @@
  * view used to lift it to the ground drawn there, onto a cliff's top at worst.
  * It is drawn beside the wall instead, at its own depth: slid the way the wall
  * falls, as far as the first water the drawn ground leaves clear. So is one that is
- * in the rock itself, where Sorrowgate's arch has closed over it (risingRock.ts) or,
- * seldom, a vent's blast has thrown it, until it is raised out or has sailed out.
+ * in the rock itself, until it is raised out or has sailed out: where a mission closes
+ * rock over it, as Sorrowgate's arch (risingRock.ts) and a stage of Face Six do, or,
+ * seldom, a vent's blast has thrown it.
  *
  * A place, a depth and the public ground decide it, and nothing else does, so
  * every reader of it agrees: a hull, its ring, a shot at it. Water the ground
  * leaves clear is drawn where it is, and so is a place this has brought to it.
+ * The price is paid in rock: a hull that sails across the middle of it changes
+ * sides at a stroke.
  * Render-only, like the slope it answers: no order, route or range reads it.
  */
 import { onTriangles, type HeightGrid } from './perspectiveTerrain.ts';

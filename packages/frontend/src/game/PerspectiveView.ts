@@ -7513,6 +7513,9 @@ export class PerspectiveView {
       // the frame nothing.
       this.placeUnits(now);
       this.syncOrdnance(now);
+      // Nor does a track, but where its place is drawn does while rock comes up
+      // over it, and its mark goes there with every frame (`drawnInWater`).
+      if (this.rising !== null) this.syncTracks();
     } else {
       // A launch burst outlives a torpedo that hits inside its 1.5 s, and a
       // wake outlives the run that shed it.
