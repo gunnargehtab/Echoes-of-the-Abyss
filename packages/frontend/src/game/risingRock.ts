@@ -3,13 +3,14 @@
  * up with the ground (docs/sorrowgate-arch-study.md §12, "The fall of the
  * stones"; #2435).
  *
- * The ground itself changed on the tick it changed. An order, a mark, a hull's
- * shadow and every height the view reads are the new ground's from that frame
- * (`PerspectiveView.groundYAt`, the grid). What lags is the drawn ground, for
- * the few seconds the arch takes to come down: without that the new rock stands
- * over the arch before a stone moves. That is its surface, its paint, the light
- * that lies on it and what stands on it. The old floor keeps its own props and
- * their light until the rock is over them (`PerspectiveView.leave`).
+ * The ground itself changed on the tick it changed. An order goes by the new
+ * one from that frame, and so does every depth the client tells
+ * (`PerspectiveView.seabedDepthAt`, the grid). What lags is the drawn ground,
+ * for the few seconds the arch takes to come down: without that the new rock
+ * stands over the arch before a stone moves. That is its surface, its paint, the
+ * light that lies on it and what is drawn on it, a hull and the camera's focus
+ * with the rest (`PerspectiveView.drawnYAt`). The old floor keeps its own props
+ * and their light until the rock is over them (`PerspectiveView.leave`).
  *
  * The rock heaps up out of the old floor, first beside the fallen landmark and
  * later further along, and in lumps rather than as one lid. Everything here is
@@ -74,6 +75,8 @@ export interface GroundBefore {
   cells: ReadonlySet<number>;
   /** The grid's heights: `vertsX` to a row, `stepM` apart. */
   grid: { y: Float32Array; vertsX: number; stepM: number };
+  /** The ground's own height at a place, between those too. */
+  heightAt: (xM: number, zM: number) => number;
   meshes: readonly HeightsBefore[];
   paints: readonly PaintBefore[];
 }
@@ -243,21 +246,27 @@ export class RisingRock {
     return true;
   }
 
-  /** How far under its ground a place is drawn, metres of world Y. */
+  /** How far under its ground's surface a place is drawn, for what hangs on that surface's edge. */
   lagAt(xM: number, zM: number): number {
     const under = this.heightAt(this.now, xM, zM) - this.heightAt(this.before.grid.y, xM, zM);
     return under * this.toCome(xM, zM);
   }
 
   /**
-   * How far under its place a thing on one of the change's cells is drawn, that
-   * stands at `y`: in the old floor at first, and up with the rock. It stands
-   * on the ground's own height, which the drawn rock slopes down from where it
-   * ends, so it is `y` that says how far it has to come and not `lagAt`.
+   * How far under the ground's own height `y` at a place the ground is drawn
+   * there: what a hull and the camera stand on. Not `lagAt`, since the drawn
+   * rock slopes down from where it ends and the ground does not.
+   */
+  underAt(xM: number, zM: number, y: number): number {
+    return (y - this.before.heightAt(xM, zM)) * this.toCome(xM, zM);
+  }
+
+  /**
+   * How far under its place a prop on one of the change's cells is drawn, that
+   * stands at `y`: buried in the old floor at first, and up with the rock.
    */
   sunkAt(xM: number, zM: number, y: number): number {
-    const over = y - this.heightAt(this.before.grid.y, xM, zM);
-    return Math.max(0, over) * (1 + SPEC.BURIES) * this.toCome(xM, zM);
+    return Math.max(0, this.underAt(xM, zM, y)) * (1 + SPEC.BURIES);
   }
 
   /** How much of its rise the rock has still to make at a place, 1 to 0. */

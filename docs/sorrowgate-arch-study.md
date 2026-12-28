@@ -319,10 +319,11 @@ gate 6 for cost. Its numbers:
 
 Before 10:40 the lamps mark the station the flight holds. After it the Upper Concourse's
 lamps are again the one warm thing in the frame, which is the way up (#1533). The
-collapse dresses the ground change; it never delays, precedes or replaces it. An order, a mark
-and every height the client reads are the new ground's from the frame it arrives in. At High
-the *picture* of the new rock alone may follow, by at most 5.1 s and only while the arch's own
-stones come down. Drawn at once, it covered the arch before a stone could move.
+collapse dresses the ground change; it never delays, precedes or replaces it. What the client
+tells is the new ground's from the frame it arrives in: where an order goes, the depth a
+readout gives, the survey's ink. At High the *picture* of the new rock alone may follow, by at
+most 5.1 s and only while the arch's own stones come down, with what is drawn on the ground.
+Drawn at once, the rock covered the arch before a stone could move.
 
 ## 9. Shot specification
 
@@ -906,15 +907,22 @@ keeps the swap, the owner's call over both qualities (recommended).
   lamps.
 - **None falls on the flight's station.** What falls from high goes south, to the new wall's
   face, where it is seen against the rock. However a stone turns, no corner of it passes
-  Z +150, the ruin's own rubble. The flight's seats begin at Z +155. A hull in the span itself
-  is covered, as the rock alone covered it.
+  Z +150, the ruin's own rubble. The flight's seats begin at Z +155. Over a hull in the span
+  itself they do fall, and the rock then carries it up and leaves it on top
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §9).
 - **The rock comes up behind them.** Its picture starts 1.6 s after the change and heaps up in
   lumps, beside the arch first: whole after 4.5 s there, and after 5.1 s at the ends of its
   row. Its paint, the map's rim, the ground round the map and what stands on the rock come up
   with it. The survey's ink does not wait: it says where rock is, and rock is there.
+- **What is drawn on the ground goes with the drawn rock** (recommended, taken): the camera's
+  focus, a hull, the aim of its beam and the foot of a mark. Put on the new ground at once, a
+  view centred on the arch leapt 300 m up and off the fall, and a hull in the span hung there in
+  open water. Easing the camera up alone would leave the hull hanging.
 - **The old floor keeps what is on it until then.** Its ruins, corals and vents stand, smoke
   and shine where they did, and their light goes out as the rock comes over it. Switched off
   with the change, they left a dark floor lying bare for 1.6 s.
+- **The stones throw no shadow.** A hull's searchlight lights them as it lit the arch, and shines
+  on between them. The ruin stops it once the rock is whole.
 - **The frame of the change is a cheap one.** The new paint is not drawn for 1.5 s, so it is
   baked a column of cells a frame until then, and only the heights that moved are read again.
   Baked and read at once, they held the page for 0.3 s on the named GPU's machine

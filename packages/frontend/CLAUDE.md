@@ -83,8 +83,8 @@ chimney's steam leaves the canvas wherever High draws, since #1853: `ventSmoke.t
 draws it in the world pass as matter lit by the vent, the Lid and the beams, one plume
 a stack. The dust of Sorrowgate's fall is lit matter too (#2429, `fallDust.ts`), drawn into
 the scatter pass, and the arch comes down in its own stones (#2435, `archFall.ts`). For those
-5 s the drawn ground is behind the ground (`risingRock.ts`), so a height comes from the grid
-or `groundYAt`, never off the terrain's mesh.
+5 s the drawn ground is behind the ground (`risingRock.ts`): what is drawn on it stands at
+`drawnYAt`, what is told reads `seabedDepthAt`, and neither comes off the terrain's mesh.
 The lit ground's silt is not Low's dunes alone (#2227, #2247): a few long
 ridges over a low swell of them, and on a Thermal Vein's floor the cracks between plates
 of basalt, all hollows in the relief half of `seabedDetail.ts`, none of it in Low's

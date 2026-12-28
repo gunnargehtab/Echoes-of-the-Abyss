@@ -385,6 +385,8 @@ export interface SourceCells {
   cellM: number;
   /** The most sources one cell holds: what a fragment there prices. */
   most: number;
+  /** Where in the texture each light's power lies: a place for every cell it reaches. */
+  places: ReadonlyMap<WorldLight, readonly number[]>;
 }
 
 /**
@@ -424,10 +426,12 @@ export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight
   }
   const height = Math.ceil((runs.length + 2 * held) / SOURCE_TEXELS_WIDE);
   const data = new Float32Array(SOURCE_TEXELS_WIDE * height * 4);
+  const places = new Map(lights.map((light): [WorldLight, number[]] => [light, []]));
   let next = runs.length;
   runs.forEach((run, cell) => {
     data.set([next, run.length], cell * 4);
     for (const light of run) {
+      places.get(light)!.push((next + 1) * 4);
       data.set([light.x, light.y, light.z, sourceReachM(light)], next * 4);
       data.set(
         [light.r * SHARE, light.g * SHARE, light.b * SHARE, (light.radiusM * GLOW) ** 2],
@@ -443,7 +447,19 @@ export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight
   texture.magFilter = texture.minFilter = NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
-  return { texture, cols, rows, cellM, most };
+  return { texture, cols, rows, cellM, most, places };
+}
+
+/** Leave a light this much of its power, 0 to 1, for every hull that reads it. */
+export function dimSource({ texture, places }: SourceCells, light: WorldLight, left: number): void {
+  const power = left * HIGH_GRAPHICS.HULL_SOURCE.SHARE;
+  for (const at of places.get(light) ?? []) {
+    (texture.image.data as Float32Array).set(
+      [light.r * power, light.g * power, light.b * power],
+      at
+    );
+  }
+  texture.needsUpdate = true;
 }
 
 /** Floats a light is, as the volume pass's instances take it. */

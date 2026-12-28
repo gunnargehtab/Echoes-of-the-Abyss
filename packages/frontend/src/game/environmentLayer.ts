@@ -329,10 +329,10 @@ export class EnvironmentLayer {
    * ruined in this same layer (the received ground change), never on a layer
    * whose first ground already holds the ruin (a reload after 10:40), which
    * stands it from its first frame and plays nothing. Nor on a reconnection,
-   * which stands the opening ground and writes the match's history over it
-   * before any frame (GameClient.ts): the ruin was the last thing shown. So it
-   * is taken in `tick`, and cleared with `reset`, not `clear`, since a rebuild
-   * is exactly the moment it is read.
+   * which hands over the opening ground and the match's history on it before any
+   * frame (GameClient.ts). So it is taken in `tick`, and cleared by a whole
+   * ground (`forgetShown`) and by `reset`, not by `clear`, since a rebuild is
+   * exactly the moment it is read.
    */
   private lastStates = new Map<string, LandmarkState>();
   /** When the last frame was drawn, by `tick`'s clock; before the first, never. */
@@ -589,6 +589,7 @@ export class EnvironmentLayer {
         if (this.worldPass) {
           this.stones.start();
           this.fellXM = landmark.anchorXM;
+          this.casters.clear();
         }
       }
       // A stone's program links while the arch still stands. Once it is down,
@@ -1192,7 +1193,9 @@ export class EnvironmentLayer {
       });
       return mesh;
     });
-    if (this.worldPass) this.casters.add(meshes, { sway: null });
+    // While it comes down nothing of it stops a beam: its stones are on their
+    // way, and its heap is still under the floor (study §12).
+    if (this.worldPass && this.stones.seconds === null) this.casters.add(meshes, { sway: null });
     this.landmarksStanding++;
     this.landmarkTris += state.triangles;
     return template;
@@ -1369,6 +1372,11 @@ export class EnvironmentLayer {
   get fall(): { s: number; xM: number } | null {
     const s = this.stones.seconds;
     return s === null ? null : { s, xM: this.fellXM };
+  }
+
+  /** A whole ground is handed over: what fell on the way to it is not to be seen falling. */
+  forgetShown(): void {
+    this.lastStates.clear();
   }
 
   /** Whether a landmark the last frame showed has stones to fall in: it alone asks a view to keep the old ground. */

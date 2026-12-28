@@ -239,6 +239,7 @@ import {
   reefGlows,
   reefLights,
   relightPools,
+  dimSource,
   sourceCells,
   volumeInstances,
   lampLights,
@@ -2134,6 +2135,7 @@ export class PerspectiveView {
   ): void {
     // A room's ground is a session's own, never one a return is letting go.
     this.groundLeaving = false;
+    this.environment.forgetShown();
     // A room sends its ground on the join and again as the match starts, and
     // building it holds the page for seconds: the one standing is kept.
     if (this.stands(terrain)) {
@@ -2596,7 +2598,7 @@ export class PerspectiveView {
         y: Math.min(terrain.rows * terrain.cellM, Math.max(0, hit.point.z)),
       };
     }
-    const groundY = this.groundYAt(this.target.x, this.target.z);
+    const groundY = this.drawnYAt(this.target.x, this.target.z);
     const direction = raycaster.ray.direction;
     const point = DIR_TMP.copy(raycaster.ray.origin).addScaledVector(
       direction,
@@ -2667,7 +2669,7 @@ export class PerspectiveView {
       // hull with no plane there, and a click past the rim has to land where a
       // rally would.
       ground = 'floor';
-      const focusGroundY = this.groundYAt(this.target.x, this.target.z);
+      const focusGroundY = this.drawnYAt(this.target.x, this.target.z);
       const along = groundPlaneT(origin.y, direction.y, focusGroundY);
       x = origin.x + direction.x * along;
       z = origin.z + direction.z * along;
@@ -2764,7 +2766,7 @@ export class PerspectiveView {
       out.worldY = 0;
       return out;
     }
-    const y = depthM === null ? this.groundYAt(xM, yM) : depthToWorldY(depthM);
+    const y = depthM === null ? this.drawnYAt(xM, yM) : depthToWorldY(depthM);
     return this.projectWorld(PROJECT_TMP.set(xM, y, yM), out);
   }
 
@@ -3065,7 +3067,7 @@ export class PerspectiveView {
     // (rule 2), and moving it lets go of a followed hull.
     this.takeHold();
     this.followIds = null;
-    const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+    const seabed = this.drawnDepthAt(this.target.x, this.target.z);
     const next = (this.focusDepthM ?? seabed) - metres;
     this.focusDepthM = next >= seabed ? null : next;
     this.handPlaneM = undefined;
@@ -3097,7 +3099,7 @@ export class PerspectiveView {
     this.followIds = null;
     feel.beforeStep(['depthM']);
     const goal = feel.goal;
-    const seabed = this.seabedDepthAt(goal.x, goal.z);
+    const seabed = this.drawnDepthAt(goal.x, goal.z);
     const next = (goal.depthM ?? seabed) - metres;
     goal.depthM = next >= seabed ? null : Math.max(0, next);
     this.handPlaneM = undefined;
@@ -3177,7 +3179,7 @@ export class PerspectiveView {
       // A jump (rule 4): from where the camera is drawn to the home angles,
       // by the glide. The place and the dolly are not its to move, and go on
       // to where they were going (rule 5).
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       feel.jump(this.drawnPose(), seabed, ['yaw', 'pitch', 'depthM']);
       feel.goal.yaw = 0;
       feel.goal.pitch = (HOME_PITCH_DEG * Math.PI) / 180;
@@ -3309,7 +3311,7 @@ export class PerspectiveView {
     BLEND_TURN.copy(this.camera.quaternion);
     const eye = this.camera.position.lerpVectors(blend.position, BLEND_EYE, s);
     this.camera.quaternion.slerpQuaternions(blend.quaternion, BLEND_TURN, s);
-    const floor = this.groundYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    const floor = this.drawnYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
     if (eye.y < floor) eye.y = floor;
   }
 
@@ -3429,7 +3431,7 @@ export class PerspectiveView {
     const x = this.target.x + Math.sin(this.yaw) * reach;
     const z = this.target.z + Math.cos(this.yaw) * reach;
     const y = this.focusY() + Math.sin(pitch) * this.distance;
-    return y >= this.groundYAt(x, z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    return y >= this.drawnYAt(x, z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
   }
 
   /**
@@ -3546,7 +3548,7 @@ export class PerspectiveView {
     // From the seabed it arrives level, though it was still on its way there. The turn, and
     // a tilt that needs no such help, go on to where they were going.
     const levels = depthM === null && pitch < LEVEL_PITCH;
-    const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+    const seabed = this.drawnDepthAt(this.target.x, this.target.z);
     feel.jump(this.drawnPose(), seabed, [
       'x',
       'z',
@@ -3584,7 +3586,7 @@ export class PerspectiveView {
     const feel = this.feel;
     const glides = this.easing() !== null;
     if (glides) {
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       feel.jump(this.drawnPose(), seabed, ['x', 'z', 'depthM']);
     }
     feel.goal.x = at.x;
@@ -3783,7 +3785,7 @@ export class PerspectiveView {
       goal.z = held.y;
     }
     if (goal.depthM !== null) {
-      goal.depthM = Math.min(this.seabedDepthAt(goal.x, goal.z), Math.max(0, goal.depthM));
+      goal.depthM = Math.min(this.drawnDepthAt(goal.x, goal.z), Math.max(0, goal.depthM));
     }
     const diagonal = this.mapDiagonal();
     goal.distance = Math.min(diagonal * 2.2, Math.max(250, goal.distance));
@@ -3854,7 +3856,7 @@ export class PerspectiveView {
     feel.step(
       drawn,
       instant ? Number.POSITIVE_INFINITY : dtS,
-      (x, z) => this.seabedDepthAt(x, z),
+      (x, z) => this.drawnDepthAt(x, z),
       this.followIds !== null
     );
     this.setDrawnPose(drawn);
@@ -3876,7 +3878,7 @@ export class PerspectiveView {
   groundQuad(): Array<{ x: number; y: number }> {
     const terrain = this.terrain;
     if (terrain === null || this.renderer === null) return [];
-    const groundY = this.groundYAt(this.target.x, this.target.z);
+    const groundY = this.drawnYAt(this.target.x, this.target.z);
     if (this.flight) {
       const frustum = new Frustum().setFromProjectionMatrix(
         new Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
@@ -4377,7 +4379,8 @@ export class PerspectiveView {
       this.litPools.value = this.pools;
       this.layPastEdge(this.pastEdge(lights));
     }
-    this.sources = sourceCells(terrain, lights);
+    // As a hull beside one takes them (hullLight.ts), what was left on the old floor too.
+    this.sources = sourceCells(terrain, [...lights, ...(this.left?.lights ?? [])]);
   }
 
   private layPastEdge(lights: readonly WorldLight[]): void {
@@ -4420,6 +4423,7 @@ export class PerspectiveView {
       ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
     );
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    // Each light left on the old floor, as far gone out as the rock has come over it.
     const left = (this.left?.lights ?? []).map((light): WorldLight => {
       const still = this.rising?.toCome(light.x, light.z) ?? 1;
       return { ...light, r: light.r * still, g: light.g * still, b: light.b * still };
@@ -4486,6 +4490,7 @@ export class PerspectiveView {
         vertsX: grid.vertsX,
         stepM: grid.stepM,
       },
+      heightAt: rising?.before.heightAt ?? this.heightsNow(),
       meshes:
         rising?.before.meshes ??
         [terrainMesh, apron?.mesh ?? null].flatMap((mesh) =>
@@ -4536,6 +4541,7 @@ export class PerspectiveView {
     const fromX = this.environment.fall?.xM ?? 0;
     this.rising = new RisingRock(before, this.terrainGrid!.y, fromX, late);
     this.syncRock();
+    this.syncEntities();
   }
 
   /** A line or a wall along the map's edge goes with the drawn ground there (`syncRock`). */
@@ -4563,7 +4569,12 @@ export class PerspectiveView {
     }
     if (fall !== null) {
       this.environment.sink(rock);
-      if (moved) this.standVolumes();
+      if (moved) {
+        this.standVolumes();
+        for (const light of this.left?.lights ?? []) {
+          if (this.sources !== null) dimSource(this.sources, light, rock.toCome(light.x, light.z));
+        }
+      }
       return;
     }
     this.settleGround();
@@ -4693,7 +4704,8 @@ export class PerspectiveView {
     // propagation factor — so the field this shades from moved, not just the
     // heights it is written onto.
     this.refreshVeil();
-    this.syncEntities();
+    // On a ground still to be drawn they are placed once there is one (`raiseRock`).
+    if (late.length === 0) this.syncEntities();
     return late;
   }
 
@@ -5987,7 +5999,7 @@ export class PerspectiveView {
     if (outside !== undefined) return true;
     if (past) return this.meetsNoPlane(clientX, clientY, place);
     const { origin, direction } = RAY_TMP.ray;
-    const along = groundPlaneT(origin.y, direction.y, this.groundYAt(this.target.x, this.target.z));
+    const along = groundPlaneT(origin.y, direction.y, this.drawnYAt(this.target.x, this.target.z));
     return (
       exteriorDistanceM(placed, {
         x: origin.x + direction.x * along,
@@ -6011,7 +6023,15 @@ export class PerspectiveView {
    * column here" to the one caller that needs it.
    */
   seabedDepthAt(xM: number, yM: number): number {
-    const terrain = this.terrain;
+    return this.depthOn(this.terrain, this.apron, xM, yM);
+  }
+
+  private depthOn(
+    terrain: TerrainPayload | null,
+    apron: typeof this.apron,
+    xM: number,
+    yM: number
+  ): number {
     // A placed view with no session's ground — the board, a travel — stands
     // on the atlas as it is drawn (docs/world-map.md §7.6).
     if (terrain === null) return this.worldRegion === null ? 0 : this.atlasGroundAt(xM, yM);
@@ -6019,7 +6039,6 @@ export class PerspectiveView {
     // overview's across the seam band, and past the detail the overview's, as
     // each is drawn: so an eye that orbits out keeps its clearance over what
     // is under it (§7.4 rule 1), and a point projected there lands on it.
-    const apron = this.apron;
     const region = this.worldRegion;
     const rect = this.missionRect();
     if (
@@ -6081,6 +6100,37 @@ export class PerspectiveView {
   private groundYAt(xM: number, zM: number): number {
     if (this.terrain === null && this.worldRegion === null) return 0;
     return depthToWorldY(this.seabedDepthAt(xM, zM));
+  }
+
+  /**
+   * The height the ground is drawn at: its own, but where rock is still coming
+   * up out of the old floor (risingRock.ts, #2435). What is drawn on the ground
+   * stands here, a hull, a beam's aim and the foot of a mark, and so does the
+   * camera's focus. What an order or a readout says is the ground's own.
+   */
+  private drawnYAt(xM: number, zM: number): number {
+    const y = this.groundYAt(xM, zM);
+    return y - (this.rising?.underAt(xM, zM, y) ?? 0);
+  }
+
+  /** The same as a depth, metres: how deep the camera's focus may go. */
+  private drawnDepthAt(xM: number, zM: number): number {
+    const depthM = this.seabedDepthAt(xM, zM);
+    const under = this.rising?.underAt(xM, zM, depthToWorldY(depthM)) ?? 0;
+    return depthM + under / DEPTH_VISUAL_M_PER_M;
+  }
+
+  /** The ground's height at a place as it is now, for whoever asks once a delta has written over it. */
+  private heightsNow(): (xM: number, zM: number) => number {
+    const kept = (terrain: TerrainPayload): TerrainPayload => ({
+      ...terrain,
+      floor: [...terrain.floor],
+      ceiling: [...terrain.ceiling],
+      biomes: [...terrain.biomes],
+    });
+    const terrain = kept(this.terrain!);
+    const apron = this.apron === null ? null : { ...this.apron, terrain: kept(this.apron.terrain) };
+    return (xM, zM) => depthToWorldY(this.depthOn(terrain, apron, xM, zM));
   }
 
   private spriteTexture(key: string, canvas: HTMLCanvasElement): CanvasTexture {
@@ -6263,7 +6313,7 @@ export class PerspectiveView {
     // The sync hides the sprite exactly when the model is showing.
     const model = handle.mesh.visible ? null : handle.model;
     const y = depthToWorldY(depthM);
-    const groundY = this.groundYAt(x, z);
+    const groundY = this.drawnYAt(x, z);
     // The clearance rides the scale: a bottomed hull drawn four times over
     // would otherwise bury half its own height in the seabed at survey zoom.
     const hullY = Math.max(y, groundY + 4 * draw);
@@ -6450,7 +6500,7 @@ export class PerspectiveView {
       hulls,
       FACTION_PALETTE[this.faction].glow,
       { x: this.target.x, z: this.target.z },
-      (x, z) => this.groundYAt(x, z),
+      (x, z) => this.drawnYAt(x, z),
       structures
     );
     this.searchReading = { lights };
@@ -6823,7 +6873,7 @@ export class PerspectiveView {
           x: at.x,
           z: at.y,
           worldY: depthToWorldY(at.depth),
-          groundY: this.groundYAt(at.x, at.y),
+          groundY: this.drawnYAt(at.x, at.y),
         };
       },
       this.drawScale,
@@ -6871,7 +6921,7 @@ export class PerspectiveView {
     // onto a 400 m plateau is asking to sit inside rock, and the answer is the
     // same one terrain gives a hull — the ground raises it.
     if (this.focusDepthM !== null) {
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       this.focusDepthM = Math.min(seabed, Math.max(0, this.focusDepthM));
     }
   }
@@ -6883,7 +6933,7 @@ export class PerspectiveView {
    */
   private focusY(): number {
     return this.focusDepthM === null
-      ? this.groundYAt(this.target.x, this.target.z)
+      ? this.drawnYAt(this.target.x, this.target.z)
       : depthToWorldY(this.focusDepthM);
   }
 
@@ -6912,7 +6962,7 @@ export class PerspectiveView {
       // shortened: the player keeps the framing they asked for, and the camera
       // keeps looking at the thing they pointed it at — a shortened dolly would
       // silently zoom them in every time they swung past a ridge.
-      const floorY = this.groundYAt(eyeX, eyeZ) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+      const floorY = this.drawnYAt(eyeX, eyeZ) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
       if (eyeY < floorY) eyeY = floorY;
 
       this.camera.position.set(eyeX, eyeY, eyeZ);
@@ -6959,7 +7009,7 @@ export class PerspectiveView {
     eye.addScaledVector(right, SWAY_TMP.right * frameM).addScaledVector(up, SWAY_TMP.up * frameM);
     // A heave that would dip the eye under its clearance is lifted straight
     // up rather than re-aimed: still a translation, and still clear of rock.
-    const floorY = this.groundYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    const floorY = this.drawnYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
     if (eye.y < floorY) eye.y = floorY;
   }
 
@@ -7284,7 +7334,11 @@ export class PerspectiveView {
     if (Math.abs(scale - this.drawScale) > 1e-3) {
       this.drawScale = scale;
       this.syncEntities();
-    } else if (this.motion.animating(now) || this.ordnanceMotion.animating(now)) {
+    } else if (
+      this.motion.animating(now) ||
+      this.ordnanceMotion.animating(now) ||
+      this.rising !== null
+    ) {
       // Own hulls and own ordnance glide between Echo ticks (docs/ui-ux.md
       // §12); contacts do not, and the chart owns those. A still fleet costs
       // the frame nothing.

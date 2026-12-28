@@ -161,6 +161,9 @@ describe('the stones the arch comes apart into', () => {
       const stood = { ...ShaderLib.standard, uniforms: {} as Record<string, { value: unknown }> };
       material.onBeforeCompile(given as never, null as never);
       worn.material.onBeforeCompile(stood as never, null as never);
+      // `clone` drops them, and one compiles in the court's light on the arch.
+      assert.deepEqual(material.defines, worn.material.defines);
+      assert.ok('ARCH_BOUNCE' in material.defines!);
       const { uBreakS, ...rest } = given.uniforms;
       assert.deepEqual(Object.keys(rest), Object.keys(stood.uniforms));
       // The lamps, the sway and the debris's clock are the template's, and the stones read the same.
@@ -312,6 +315,7 @@ describe('the rock drawn catching up with the ground', () => {
     const before: GroundBefore = {
       cells: new Set(Array.from({ length: 20 }, (_, col) => 2 * 20 + col)),
       grid: { y: new Float32Array(now.length).fill(FLOOR_Y), vertsX: VERTS_X, stepM: STEP },
+      heightAt: () => FLOOR_Y,
       meshes: [heightsBefore(geometry)],
       paints: [paintBefore(paint, 4, 16), paintBefore(cells, 1, 4)],
     };
@@ -451,12 +455,12 @@ function identical(a: ArrayLike<number>, b: ArrayLike<number>, why: string): voi
 }
 
 describe('when the view plays it', () => {
+  let high: LandmarkTemplate;
   before(async () => {
     const scene = await modelOf(ARCH.slug);
-    for (const high of [false, true]) {
-      const template = buildLandmarkTemplate(scene, ROW, 'sorrowgate', { high });
-      primeLandmarkTemplate(template, 'sorrowgate', false, high);
-    }
+    primeLandmarkTemplate(buildLandmarkTemplate(scene, ROW, 'sorrowgate'), 'sorrowgate');
+    high = buildLandmarkTemplate(scene, ROW, 'sorrowgate', { high: true });
+    primeLandmarkTemplate(high, 'sorrowgate', false, true);
     // And every prop the map can stand, for what comes up with the rock and what does not.
     for (const spec of ENVIRONMENT_PROPS) {
       const lit = templateLighting(spec, true);
@@ -492,6 +496,7 @@ describe('when the view plays it', () => {
     apronPools: { value: DataTexture };
     embers: Points;
     high: { volumes: { geometry: BufferGeometry & VolumeAttributes } };
+    sources: { texture: DataTexture };
     groundYAt(xM: number, zM: number): number;
     terrainMesh: Mesh;
     litSurface: { albedo: DataTexture; relief: DataTexture };
@@ -509,6 +514,12 @@ describe('when the view plays it', () => {
   type Probes = {
     __perspectiveQuality: (quality: 'low' | 'high') => string;
     __archStudy: (switches: { fallS: number | null }) => unknown;
+    __perspectiveCamera: (
+      xM: number,
+      zM: number,
+      distance: number,
+      aim: { pitchDeg: number; yawDeg: number; focusDepthM: number | null }
+    ) => unknown;
   };
   /** The prologue at one quality on its first ground, and what the tests read off it. */
   async function prologue(quality: 'low' | 'high') {
@@ -534,6 +545,7 @@ describe('when the view plays it', () => {
         frames(2);
       },
       hold: (fallS: number | null) => probes.__archStudy({ fallS }),
+      camera: probes.__perspectiveCamera,
       quality: (to: 'low' | 'high') => probes.__perspectiveQuality(to),
       /** The drawn ground's height at the vertex nearest a place. */
       drawnY: (xM: number, zM: number) => {
@@ -612,6 +624,24 @@ describe('when the view plays it', () => {
         assert.equal(it.view.environment.fall, null);
         return it;
       },
+      // The connection was lost before the change and is back after it: the arch last shown still stood.
+      'a reconnection across it': async () => {
+        const it = await prologue('high');
+        it.stand();
+        it.conn.setTerrain(it.terrain);
+        it.conn.applyGround(it.fallen);
+        assert.equal(it.view.environment.fall, null);
+        assert.equal(it.view.environment.stats().dustPuffs, 0);
+        return it;
+      },
+      'a reconnection across it, at Low': async () => {
+        const it = await prologue('low');
+        it.stand();
+        it.conn.setTerrain(it.terrain);
+        it.conn.applyGround(it.fallen);
+        assert.equal(it.view.environment.stats().cloudMotes, 0);
+        return it;
+      },
       // No frame is drawn while the page is hidden: the first comes long after the change.
       'a hidden page': async () => {
         const it = await prologue('high');
@@ -671,6 +701,106 @@ describe('when the view plays it', () => {
       } finally {
         it.teardown();
       }
+    }
+  });
+
+  it('leaves the camera, a hull and the foot of a mark on the ground it draws, and tells the new one', async () => {
+    interface Drawn {
+      camera: { position: Vector3 };
+      units: { id: number; x: number; y: number; depth: number }[];
+      unitHandles: Map<number, { drawnY: number }>;
+      syncEntities(): void;
+      seabedDepthAt(xM: number, yM: number): number;
+      projectPoint(xM: number, yM: number, depthM: number | null): { x: number; y: number };
+    }
+    // The focus on the floor under the arch, and raised into the water there.
+    for (const focusDepthM of [null, 1400]) {
+      const it = await prologue('high');
+      try {
+        it.stand();
+        const inside = it.conn as unknown as Drawn;
+        const unit = inside.units[0]!;
+        Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1560 });
+        it.camera(...UNDER, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM });
+        inside.syncEntities();
+        it.frames(3);
+        const read = () => ({
+          eye: inside.camera.position.y,
+          hull: inside.unitHandles.get(unit.id)!.drawnY,
+          foot: inside.projectPoint(...UNDER, null).y,
+        });
+        const before = read();
+        const told = inside.seabedDepthAt(...UNDER);
+        it.hold(0);
+        it.conn.applyGround(it.fallen);
+        assert.ok(inside.seabedDepthAt(...UNDER) < told - 1000, 'the rock is told at once');
+        it.frames(2);
+        const first = read();
+        // The camera's own slow sway is a metre or two of this.
+        assert.ok(Math.abs(first.eye - before.eye) < 5, `the eye goes ${first.eye - before.eye} m`);
+        assert.ok(
+          Math.abs(first.hull - before.hull) < 0.01,
+          `the hull, ${first.hull - before.hull}`
+        );
+        assert.ok(
+          Math.abs(first.foot - before.foot) < 5,
+          `the mark, ${first.foot - before.foot} px`
+        );
+        it.hold(3);
+        it.frames(2);
+        const half = read();
+        it.hold(ROCK_WHOLE_S);
+        it.frames(2);
+        const last = read();
+        const top = it.view.groundYAt(...UNDER);
+        assert.ok(last.hull >= top, 'the rock has carried it up');
+        assert.ok(half.hull > first.hull + 10 && half.hull < last.hull - 10);
+        const goes = last.eye - before.eye;
+        // A focus the player raised stays at its depth until it is moved.
+        if (focusDepthM !== null) assert.ok(Math.abs(goes) < 5, `the raised focus goes ${goes} m`);
+        else {
+          assert.ok(goes > 100, `and the camera is over it: ${goes} m`);
+          assert.ok(half.eye > first.eye + 10 && half.eye < last.eye - 10, 'by degrees');
+        }
+      } finally {
+        it.teardown();
+      }
+    }
+  });
+
+  it('stops no beam while it falls, and does again once it lies there', async () => {
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const { environment } = it.view;
+      const solid = (state: string) =>
+        environment.group.children
+          .filter((child): child is InstancedMesh =>
+            child.name.startsWith(`${ARCH.slug}:${state}:`)
+          )
+          .map(({ name }) => name);
+      const casters = () => {
+        const { batches } = environment.casters as unknown as {
+          batches: { parts: InstancedMesh[] }[];
+        };
+        const of = (parts: LandmarkTemplate['states']['intact']['parts']) =>
+          batches.filter(({ parts: cast }) =>
+            cast.some(({ geometry }) => parts.some((part) => part.geometry === geometry))
+          ).length;
+        return [of(high.states.intact.parts), of(high.states.ruined.parts)];
+      };
+      assert.deepEqual([solid('intact').length > 0, casters()], [true, [1, 0]]);
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      assert.deepEqual([solid('ruined').length > 0, casters()], [true, [0, 0]]);
+      sixSecondsOn(() => {
+        it.hold(null);
+        it.frames(2);
+      });
+      assert.deepEqual(casters(), [0, 1]);
+    } finally {
+      it.teardown();
     }
   });
 
@@ -843,7 +973,7 @@ describe('when the view plays it', () => {
 
   /** What stands and shines on that ground, and its heights as a beam and a hull read them. */
   function dressingOf(view: Placed) {
-    const { environment, embers, high, pools, apronPools, searchGround } = view;
+    const { environment, embers, high, pools, apronPools, searchGround, sources } = view;
     const place = new Matrix4();
     const glows = high.volumes.geometry.getAttribute('aCentre').data;
     return {
@@ -864,6 +994,8 @@ describe('when the view plays it', () => {
       pools: (pools.image.data as Uint16Array).slice(),
       past: (apronPools.value.image.data as Uint16Array).slice(),
       heights: (searchGround.image.data as Uint16Array).slice(),
+      /** The lights as a hull beside them takes them. */
+      sources: (sources.texture.image.data as Float32Array).slice(),
     };
   }
 
@@ -971,8 +1103,19 @@ describe('when the view plays it', () => {
       }
       const glowAt = ({ glows }: typeof first, [x, y, z]: number[]) =>
         glows.find((glow) => glow[0] === x && glow[1] === y && glow[2] === z)!;
-      for (const glow of shoneOn)
+      /** The green a hull takes from the light at a place, off the first cell's list it is on; null for none. */
+      const greenAt = ({ sources }: typeof first, [x, y, z]: number[]) => {
+        for (let i = 0; i < sources.length; i += 4) {
+          if (sources[i] === x && sources[i + 1] === y && sources[i + 2] === z)
+            return sources[i + 5]!;
+        }
+        return null;
+      };
+      for (const glow of shoneOn) {
         assert.deepEqual(glowAt(first, glow), glow, 'a light in the water');
+        assert.ok(greenAt(before, glow)! > 0, 'the premise');
+        assert.equal(greenAt(first, glow), greenAt(before, glow), 'and on a hull beside it');
+      }
 
       falls.at(3);
       const half = falls.dressing();
@@ -984,7 +1127,10 @@ describe('when the view plays it', () => {
       // The rock is up: nothing is left to see of it, though its props stand yet.
       falls.at(ROCK_WHOLE_S);
       const up = falls.dressing();
-      for (const glow of shoneOn) assert.deepEqual(glowAt(up, glow).slice(4), [0, 0, 0]);
+      for (const glow of shoneOn) {
+        assert.deepEqual(glowAt(up, glow).slice(4), [0, 0, 0]);
+        assert.equal(greenAt(up, glow), 0);
+      }
       // The pools' light alone: the ground's heights beside it follow with the dressing.
       const lit = (pools: Uint16Array) => pools.filter((_, i) => i % 4 !== 3);
       for (const part of ['pools', 'past'] as const) identical(lit(up[part]), lit(cut[part]), part);
@@ -1011,8 +1157,9 @@ describe('when the view plays it', () => {
       for (const part of ['props', 'embers', 'smoke', 'glows'] as const) {
         identical(last[part].flat(), cut[part].flat(), part);
       }
-      for (const part of ['pools', 'past', 'heights'] as const)
+      for (const part of ['pools', 'past', 'heights', 'sources'] as const) {
         identical(last[part], cut[part], part);
+      }
     } finally {
       falls.destroy();
     }

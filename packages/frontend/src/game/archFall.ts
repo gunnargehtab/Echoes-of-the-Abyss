@@ -318,6 +318,8 @@ vec3 stoneAt( vec3 v ) {
 /** A standing part's material, for its stones: the same hooks on the same uniforms, and the fall over them. */
 function loosened(worn: Material, uBreakS: { value: number }): Material {
   const material = worn.clone();
+  // `clone` leaves these behind too, and the court's light on the arch is compiled in by one.
+  material.defines = { ...worn.defines };
   // A cut stone shows its inside.
   material.side = DoubleSide;
   // `clone` leaves the hooks behind: the pools, the court's bounce, the beams and the veil.
