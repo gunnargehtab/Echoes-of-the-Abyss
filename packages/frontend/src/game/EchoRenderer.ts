@@ -265,6 +265,7 @@ import {
   type ContactAudioEntry,
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
+import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
@@ -8301,17 +8302,20 @@ export class EchoRenderer {
       // A creature that has turned: one row, one voice, and the mark (roused.ts).
       const roused = this.isRousedContact(contact);
       const rousedTick = previous?.rousedTick ?? null;
+      const news = roused && hasTurned(rousedTick, snapshot.tick);
+      if (news) {
+        turned.add(contact.id);
+        this.emitContactEvent(contact, snapshot.tick, false, ROUSED_ROW);
+      }
       // Timed by the mark and not by the turn: one that lets go and takes hold again is
-      // no news, and its strokes have been down for all that.
+      // no news, and its strokes have been down for all that. Its next thump may be as
+      // much as `ROUSED_WAIT.LEAST_S` off (contactVoice.ts), so the strokes wait that out.
       const wereUp =
         previous !== undefined &&
         this.isRousedContact(previous.contact) &&
         now - previous.lastSeenMs <= LIVE_TRACK_MS;
-      const hacklesMs = wereUp ? previous.hacklesMs : now;
-      if (roused && hasTurned(rousedTick, snapshot.tick)) {
-        turned.add(contact.id);
-        this.emitContactEvent(contact, snapshot.tick, false, ROUSED_ROW);
-      }
+      const comeUpMs = news ? now : now + ROUSED_WAIT.LEAST_S * 1000;
+      const hacklesMs = wereUp ? previous.hacklesMs : comeUpMs;
       this.tracked.set(contact.id, {
         contact,
         lastSeenMs: now,

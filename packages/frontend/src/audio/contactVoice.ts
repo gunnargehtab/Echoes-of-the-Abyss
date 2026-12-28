@@ -890,7 +890,7 @@ export class ContactVoice {
       this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
     } else if (roused && !this.roused) {
       // One that let go and took hold again is no news, and its mark comes up all the
-      // same (`drawHackles`), so the ear is owed it first (§2). At once then, but never
+      // same (`drawHackles`), so the ear is owed it first (§2), and the chart waits for it. At once then, but never
       // inside the shortest wait it has roused, or a contact flickering at the edge of
       // hearing would be a rattle. Nothing already on the clock is touched.
       const least = periodAfter(timbre, () => 0, 1, true) ?? 0;

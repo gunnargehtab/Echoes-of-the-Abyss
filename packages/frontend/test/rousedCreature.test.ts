@@ -11,6 +11,7 @@ import { describe, it, mock } from 'node:test';
 import type { Container, Graphics } from 'pixi.js';
 import { DRIFT, FaunaSpecies, ResolutionTier, SIM, type Contact } from '@echoes/shared';
 import type { ContactAudioFrame } from '../src/audio/contactMixer.ts';
+import { ROUSED_WAIT } from '../src/audio/contactVoice.ts';
 import type { ContactLogEntry } from '../src/game/EchoRenderer.ts';
 import { FAUNA_COLOR, TIER_STYLE } from '../src/game/palette.ts';
 import { cannedSnapshot } from './support/cannedMatch.ts';
@@ -123,6 +124,8 @@ describe('a creature that has turned (docs/bestiary.md §3)', () => {
       chart.after(1, { roused: true });
       assert.equal(chart.rows().length, 1);
       // No news, and still a mark that comes up: §2 has it fade in behind the voice.
+      // It waits as long as the thump may, which contactThump.test.ts holds.
+      for (let t = 0; t < ROUSED_WAIT.LEAST_S - 1e-9; t += 0.2) chart.after(0.2, { roused: true });
       chart.wait(0);
       assert.equal(chart.hackles(), null, 'the eye had it first');
       for (let i = 0; i < 5; i++) chart.after(0.2, { roused: true });

@@ -471,7 +471,9 @@ the Echo Layer knows.
   stand evenly because the server sends no heading for one. They do not move, so reduced motion
   has nothing to take away, and a ghost has none. They start at least 11 px from the animal's
   middle and are at least 5 px long, or a 12 m Draymaw would lose them at survey height. They
-  fade in each time they come up, as a contact's own mark does on arriving, behind the voice
+  fade in each time they come up, as a contact's own mark does on arriving, and behind the thump
+  that says so: on a turn that is 250 ms after the snapshot that told it, and for a creature roused again inside the
+  30 s of one turn 0.6 s later still, which is as long as that thump may wait
   ([audio-direction.md](audio-direction.md) §3).
 - **Below Tier 3 there is no stipple.** A fauna contact at Tier 1 or 2 goes through the same haze
   and column as a hull ([bestiary.md](bestiary.md) §3). No dot pattern may make it

@@ -235,6 +235,8 @@ describe('the unclassified voice is a thump (§3)', () => {
       const next = swells.find((each) => each >= at)!;
       const owed = Math.max(at + THUMP.SCATTER_S, last + ROUSED_WAIT.LEAST_S);
       assert.ok(next <= owed + 1e-9, `${next - at} s after it was roused again`);
+      // Which is as long as the mark waits for it (rousedCreature.test.ts).
+      assert.ok(next - at <= ROUSED_WAIT.LEAST_S);
     }
     const { voice, level, context, inputs } = rig();
     for (let i = 0; i < 150; i++) {
