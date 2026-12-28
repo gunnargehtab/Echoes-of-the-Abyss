@@ -1240,6 +1240,7 @@ export class EnvironmentLayer {
    */
   setWorldPass(on: boolean): void {
     this.worldPass = on;
+    if (!on) this.casters.dispose();
   }
 
   /** Whether the map's places hold decorative animals. The caller rebuilds, as for the fields. */
@@ -1677,6 +1678,7 @@ export class EnvironmentLayer {
 
   destroy(): void {
     this.reset();
+    this.casters.dispose();
     this.plume.dispose();
     this.smoke.dispose();
     this.haze.dispose();

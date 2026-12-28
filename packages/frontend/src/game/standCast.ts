@@ -30,10 +30,17 @@ export class StandCasters {
     poses: Matrix4[];
     bounds: Sphere[];
     ids: InstancedBufferAttribute;
-    material: ShaderMaterial;
     release: () => void;
   }> = [];
   private count = 0;
+  /**
+   * One material for each template that sways and one for all that stand
+   * still, kept from one dressing of the ground to the next. Let go with the
+   * stands, it took its program along, and where a beam lay on a prop the next
+   * one linked inside the cast pass, in the frame a ground delta arrives in
+   * (#2440).
+   */
+  private readonly materials = new Map<EnvTemplate['sway'], ShaderMaterial>();
 
   add(meshes: readonly InstancedMesh[], template: Pick<EnvTemplate, 'sway'>): void {
     const solids = meshes.filter(
@@ -43,18 +50,7 @@ export class StandCasters {
     const first = solids[0];
     if (!first) return;
     const ids = new InstancedBufferAttribute(new Float32Array(first.count), 1);
-    const material = new ShaderMaterial({
-      defines: { STAND_CAST: 1 },
-      // The shared fragment asks whose beam it is; a stand is never a thrower.
-      uniforms: { uCastThrower: CAST_THROWER, uCastFitting: CAST_FITTING },
-      vertexShader: CASTER_VERTEX,
-      fragmentShader: CASTER_FRAGMENT,
-      side: DoubleSide,
-      toneMapped: false,
-    });
-    // The scene override draws rigid hulls. A stand's own distance material also bends its blades.
-    material.allowOverride = false;
-    if (template.sway) patchSway(material, template.sway);
+    const material = this.materialOf(template.sway);
     const local = new Sphere();
     const parts = solids.map((mesh) => {
       const source = mesh.geometry;
@@ -87,7 +83,6 @@ export class StandCasters {
       poses,
       bounds,
       ids,
-      material,
       release: () => {
         solids.forEach((mesh, i) => {
           const shell = mesh.geometry;
@@ -98,6 +93,25 @@ export class StandCasters {
         });
       },
     });
+  }
+
+  private materialOf(sway: EnvTemplate['sway']): ShaderMaterial {
+    const kept = this.materials.get(sway);
+    if (kept !== undefined) return kept;
+    const material = new ShaderMaterial({
+      defines: { STAND_CAST: 1 },
+      // The shared fragment asks whose beam it is; a stand is never a thrower.
+      uniforms: { uCastThrower: CAST_THROWER, uCastFitting: CAST_FITTING },
+      vertexShader: CASTER_VERTEX,
+      fragmentShader: CASTER_FRAGMENT,
+      side: DoubleSide,
+      toneMapped: false,
+    });
+    // The scene override draws rigid hulls. A stand's own distance material also bends its blades.
+    material.allowOverride = false;
+    if (sway) patchSway(material, sway);
+    this.materials.set(sway, material);
+    return material;
   }
 
   aim(light: Searchlight): void {
@@ -122,15 +136,22 @@ export class StandCasters {
     }
   }
 
+  /** Let the stands go, for the next dressing's. */
   clear(): void {
-    for (const { parts, material, release } of this.batches) {
+    for (const { parts, release } of this.batches) {
       release();
       for (const mesh of parts) mesh.dispose();
-      material.dispose();
     }
     this.group.clear();
     this.batches = [];
     this.count = 0;
+  }
+
+  /** And their materials, where nothing casts any more: at Low, and with the layer. */
+  dispose(): void {
+    this.clear();
+    for (const material of this.materials.values()) material.dispose();
+    this.materials.clear();
   }
 }
 

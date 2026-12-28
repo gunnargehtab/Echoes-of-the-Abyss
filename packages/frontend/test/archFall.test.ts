@@ -1083,23 +1083,36 @@ describe('when the view plays it', () => {
   });
 
   it('dresses the ground again in the materials it had, so that no program links in the fall', async () => {
-    interface Dressed {
+    interface Dressed extends Drawn {
       roofs: { material: Material }[];
       embers: Points;
+      openRoofs(): void;
     }
     const it = await prologue('high');
     try {
       it.stand();
       const inside = it.conn as unknown as Dressed;
+      const { casters } = it.view.environment;
+      // A hull in the service lock, whose roof turns to glass over it.
+      const lock = PROLOGUE_SORROWGATE.regions.find(({ id }) => id === 'service-lock')!;
+      const at = { x: lock.x + lock.widthM / 2, y: lock.y + lock.heightM / 2, depth: 1450 };
+      Object.assign(inside.units[0]!, at);
+      inside.openRoofs();
       const worn = () => [
         ...inside.roofs.map(({ material }) => material),
         inside.embers.material as Material,
       ];
-      const before = worn();
+      /** What a beam is stopped by: one material, since no prop sways here. */
+      const casting = () =>
+        new Set(casters.group.children.map((part) => (part as InstancedMesh).material as Material));
+      const [before, cast] = [worn(), casting()];
       const standing = inside.embers;
       assert.ok(before.length > 1, 'the premise: the lock has its roof');
+      assert.equal(cast.size, 1);
+      const glass = before[0]!.opacity;
+      assert.ok(glass < 1, 'the premise: it is glass');
       const gone = new Set<Material>();
-      for (const material of before) {
+      for (const material of [...before, ...cast]) {
         material.addEventListener('dispose', () => void gone.add(material));
       }
       const same = (when: string) => {
@@ -1108,6 +1121,12 @@ describe('when the view plays it', () => {
         assert.ok(
           now.every((material, i) => material === before[i]),
           when
+        );
+        assert.equal(now[0]!.opacity, glass, `${when}: the roof stays glass over the hull`);
+        const casts = casting();
+        assert.ok(
+          [...cast].every((material) => casts.has(material)),
+          `${when}: what stops a beam`
         );
         assert.equal(gone.size, 0, `${when}: none is let go`);
       };
@@ -1121,11 +1140,12 @@ describe('when the view plays it', () => {
         it.frames(2);
       });
       same('the rock whole');
-      // Another ground, or another quality's, wears its own.
+      // Another ground, or another quality's, wears its own, and nothing stops a beam at Low.
       it.quality('low');
       it.frames(2);
-      assert.equal(gone.size, before.length);
+      assert.equal(gone.size, before.length + cast.size);
       assert.ok(worn().every((material) => !before.includes(material)));
+      assert.equal(casting().size, 0);
     } finally {
       it.teardown();
     }
