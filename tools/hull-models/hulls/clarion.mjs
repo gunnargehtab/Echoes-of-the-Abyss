@@ -24,8 +24,9 @@
  * and a keel that were boxes. The body, the spine, the wings, the fin and
  * the keel are cut now, from the tables the port had. The horn, its lip, the
  * emitter, the drive and the stern mark are the port's still, number for
- * number; the horn's throat and the seams' length are #2305's. What the model does, measured on the file in the
- * script's own units, which the root scales by 90 / 98.5:
+ * number; the horn's throat and the seams' length are #2305's. What the
+ * model does, measured on the file in the script's own units, which the
+ * root scales by 90 / 98.5:
  *
  * - `blade_hull` runs x −45 to 30 on the pressed spar's six stations, 11.9 m
  *   in beam at x −16. Its crown stands 3.00 m over the chine at its highest,
@@ -91,7 +92,7 @@
  *   a box it hung 0.3 m under the hull.
  * - 33 parts, 1,088 triangles, six finishes. Every part the cut draws is
  *   closed (the horn and its lip are open lathes, as they were, and the
- *   throat is a third), and `contacts.mjs` finds each in touch with the
+ *   throat is a third), and `contacts.mjs` finds each joined to the
  *   hull, the emitter through the throat's seat since #2305: in the approved
  *   export it and its core touched only each other, and the horn had no
  *   inside, so from ahead they hung in open water.
@@ -288,8 +289,9 @@ hadron.bowArray(
     emitter: { x: 44, r: 2.2, length: 7, core: { x: 46, r: 1.0, length: 5 } },
   }
 );
-// The seams end at x 41, at the throat's seat: run on to the lip, their last
-// 4 m stood in the mouth as six lit bars (#2305). The horn buried that end
+// The seams end at x 41, the seat's station, behind the throat's wall and
+// not in it: run on to the lip, their last 4 m stood in the mouth as six lit
+// bars (#2305). The horn buried that end
 // from above, so what they show there is what it was.
 hadron.hornSeams(root, seam, {
   x: 36,

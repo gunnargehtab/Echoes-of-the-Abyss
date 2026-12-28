@@ -2436,8 +2436,9 @@ crown on the keel line, and the joins between them sweep aft. Five cut
 crystal stones stand along the crown, each six-sided with a point fore and
 aft and a paler flat table, set in a channel of shadow indigo that runs on
 to both ends. The bow flares into a six-facet horn, its mouth a throat of
-shadow indigo with an emitter crystal standing out of it. Canards at the bow and swept guard wings aft, each
-ground from a ridge to its leading edge, with one long crystal stone along
+shadow indigo with an emitter crystal standing out of it. Canards at the
+bow and swept guard wings aft, each ground from a ridge to its leading
+edge, with one long crystal stone along
 each wing tip; a thin raked fin above and a raked keel blade below. Lit at
 the horn's lip and along
 six seams over the horn's back and shoulders, dark astern but for one
