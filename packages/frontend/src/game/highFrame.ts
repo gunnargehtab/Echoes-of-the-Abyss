@@ -449,14 +449,23 @@ export class HighFrame {
    * `precompile`). three keys a program by the target it draws into: one
    * compiled for the canvas is tone-mapped and encoded, and is another
    * program.
+   *
+   * And by the lights the camera's layers see, so the ask is made on the
+   * world pass's own layer, as `render` draws it. On the camera's default
+   * layers it counted the canvas's work lights, which the world pass never
+   * sees: every lit program asked for was one nothing drew, and the one
+   * drawn linked in its first frame after all (#2259).
    */
   compile(renderer: WebGLRenderer, scene: Scene, camera: PerspectiveCamera): Set<Material> {
     const target = this.sized(renderer);
+    const mask = camera.layers.mask;
+    camera.layers.set(WORLD_LAYER);
     renderer.setRenderTarget(target);
     try {
       return renderer.compile(scene, camera);
     } finally {
       renderer.setRenderTarget(null);
+      camera.layers.mask = mask;
     }
   }
 

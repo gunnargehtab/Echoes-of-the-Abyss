@@ -73,9 +73,26 @@ not, and the room running on moves a count by a call or two.
 The renderer held 47 programs before the loss and 50 from the wreck's first frame. This rasteriser cannot link off the
 frame, so a kind's first loss links its three wreck programs in that frame; they are kept after it, at 50, so a second
 Caisson links none. The staged Foundry read 47, 50, then 47 again: it was the last of its kind, and its wreck's
-programs went with it. The Spore Veil read 52, 56 and 52. On a driver that links off the frame they are asked for with
-the kind's first model, which `packages/frontend/test/hullLoss.test.ts` holds on a modelled renderer and no frame here
-can show. No take logged a console error.
+programs went with it. The Spore Veil read 52, 56 and 52. Those three "before" numbers are from the takes' logs, which
+are not committed. No take logged a console error.
+
+## Links, with the extension stood in for
+
+A driver that links off the frame is asked for a kind's wreck programs with the kind's first model. To see that in the
+real client, [links-init.js](links-init.js) stands in for `KHR_parallel_shader_compile` and counts every `linkProgram`,
+on the staged Foundry ([links-readings.json](links-readings.json)). It counts and times nothing.
+
+| Tree | Links before the loss | Links at the loss, to 3.5 s | A wreck program's links |
+| --- | ---: | ---: | --- |
+| `HighFrame.compile` on the camera's default layers | 135 | 137 | 113 to 115, 123 to 125, **136, 137** |
+| on the world pass's layer, as committed | 117 | 117 | 100 to 102, 108 to 110 |
+
+Round 2 of the critic found the first row: the world pass's programs were asked for with the canvas's work lights
+counted, so the two the wreck's cladding draws with linked in the frame of the loss. The second row is the fix, and
+[links-before-readings.json](links-before-readings.json) is the same take with that one line taken out. The fixed
+take also makes 18 fewer links before the loss: nothing is linked once for the wrong lights and again for the right. In the fixed take the program count holds at 97 after
+the wreck is gone, where the take without the extension fell back to 47. I did not find out why programs asked for
+ahead outlive their materials. three finds a program by its key, so a kind built again takes these up.
 
 ## Low without a loss
 
@@ -109,13 +126,14 @@ fleet: hulls, their rings and the log.
 - **A building's wreck while the camera pulls back.** That it stays on its footing as the scale changes is held by
   `packages/frontend/test/hullWreck.test.mjs`; every strip here is one camera.
 - **Reduced motion.** The same test file holds it: no gutter, list, sinking or bubbles. Its frames run at promotion.
-- **The cost on a GPU**, and the link off the frame, which a software run cannot time.
+- **The cost on a GPU**, and how long a link off the frame takes, which a software run cannot time.
+- **A wreck when the quality falls to Low**, or a hull's wreck while the camera pulls back: both held by tests.
 
 ## Commands
 
-With `npm run dev` up, from the repository root. [run.sh](run.sh) films the five takes and [sheet.sh](sheet.sh) lays
+With `npm run dev` up, from the repository root. [run.sh](run.sh) films the six takes and [sheet.sh](sheet.sh) lays
 them out. The High and staged takes are of `1d11930e1`. The Low take is of the tree one step before it, whose Low path
-is the same: nothing is drawn or built there.
+is the same: nothing is drawn or built there. The links take is of the commit that adds it.
 
 ```sh
 docs/screenshots/issue-2259/run.sh /tmp/takes

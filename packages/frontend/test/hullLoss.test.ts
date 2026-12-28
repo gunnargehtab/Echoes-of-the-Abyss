@@ -16,9 +16,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
-import type { Material, Mesh } from 'three';
+import type { Material, Mesh, PerspectiveCamera } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Faction, SelfEventKind, StructureKind, UnitKind } from '@echoes/shared';
+import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import { HIT_LIFE_MS } from '../src/game/hullHit.ts';
 import { LEFT_ATTRIBUTE, WRECK_LIFE_MS } from '../src/game/hullWreck.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
@@ -58,6 +59,7 @@ interface Inside {
   models: RosterBatches;
   /** Set by the view when a model joins the scene: its programs are asked for (#1495). */
   sceneGrew: boolean;
+  camera: PerspectiveCamera;
 }
 
 async function model(key: RosterModelKey, high: boolean): Promise<RosterModelInstance> {
@@ -186,8 +188,20 @@ describe('the conn view on a Lost', () => {
     pumpAnimationFrames();
     const { gone, snapshot } = withoutUnit(301, true);
     const asked = gl.compiles.length;
+    const cameraLayers = (view as unknown as Inside).camera.layers.mask;
     stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
     assert.ok(gl.compiles.length > asked, 'the model’s arrival asks');
+    // The world pass's own are asked for on the layer it draws: a program is keyed by the
+    // lights its camera's layers see, and asked for with the canvas's work lights counted
+    // it is one nothing draws, so the wreck's cladding linked in the loss's frame.
+    const asks = gl.compileAsks.slice(asked);
+    const world = asks.filter((ask) => ask.target);
+    assert.ok(world.length > 0, 'High asks for its target’s programs');
+    for (const ask of world) assert.equal(ask.layers, 1 << WORLD_LAYER);
+    const canvas = asks.filter((ask) => !ask.target);
+    assert.ok(canvas.length > 0);
+    for (const ask of canvas) assert.equal(ask.layers, cameraLayers, 'the canvas’s as it draws');
+    assert.equal((view as unknown as Inside).camera.layers.mask, cameraLayers, 'and put back');
     // Every material a wreck of the kind will draw with is in that ask, undrawn as it is.
     const thinning = (view as unknown as Inside).models.group.children
       .filter((part) => (part as Mesh).geometry.hasAttribute(LEFT_ATTRIBUTE))
@@ -263,6 +277,21 @@ describe('the conn view on a Lost', () => {
     const at = probe().lossAt;
     assert.ok(at !== null);
     assert.ok(Math.hypot(at.x - gone.x, at.z - gone.y) < 60, 'where the hull was');
+  });
+
+  it('lets a wreck go when the quality falls to Low under it', async () => {
+    const view = boot('high');
+    const { gone, snapshot } = withoutUnit(301, true);
+    stand(view, (view as unknown as Inside).unitHandles.get(gone.id)!, await model(CAISSON, true));
+    view.applySnapshot(snapshot);
+    clock += 16;
+    pumpAnimationFrames();
+    assert.equal(probe().wrecks, 1);
+    view.setGraphicsQuality('low');
+    pumpAnimationFrames();
+    assert.equal(probe().graphicsQuality.drawn, 'low');
+    assert.equal(probe().wrecks, 0, 'Low draws none, one already going included');
+    assert.equal(wreckParts(view), 0);
   });
 
   it('lets a hull still drawn as its flat sprite leave, at High too', () => {

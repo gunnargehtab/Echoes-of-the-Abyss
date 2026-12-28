@@ -8,8 +8,8 @@
 //     node .claude/skills/run-game/scripts/drive.mjs --out <dir> --faction 0 \
 //     --url 'http://localhost:5173/?map=ventfront-divide' --steps docs/screenshots/issue-2259/loss.mjs
 //
-// LOSS_PARK_M is how far the camera stands when the hull goes, since the spray is sized by
-// the readability scale at that moment. SETTINGS_JSON='{"graphicsQuality":"low"}' takes Low,
+// LOSS_PARK_M is how far the camera stands when the hull goes, for the readings: the
+// camera is moved to each strip's own distance after. SETTINGS_JSON='{"graphicsQuality":"low"}' takes Low,
 // which draws nothing for a loss: its frames and readings are the control.
 //
 // LOSS_STAGE stages a building's loss instead, since nothing in a solo opening destroys
@@ -94,6 +94,14 @@ export default async ({ page, shot }) => {
     };
   });
 
+  // Programs the renderer holds, and links made (links-init.js), with the entity still alive.
+  const counts = () =>
+    page.evaluate(() => ({
+      programs: window.__perspectiveProbe().programs,
+      links: window.__links ?? null,
+    }));
+  let before = null;
+
   /** A building of the seat's own is taken out of what the page draws from, as a loss. */
   const stage = async () => {
     await page.waitForTimeout(6000);
@@ -172,10 +180,7 @@ export default async ({ page, shot }) => {
     // Its model is fetched and built, and its programs linked, before it is lost.
     await page.waitForTimeout(20_000);
     await shot('standing');
-    console.log(
-      'programs before the loss',
-      (await page.evaluate(() => window.__perspectiveProbe())).programs
-    );
+    before = await counts();
     await page.evaluate((id) => (window.__stage.lose = id), target.id);
     for (let i = 0; i < 100; i++) {
       if (await page.evaluate(() => window.__held === true)) return;
@@ -224,8 +229,7 @@ export default async ({ page, shot }) => {
         await page.waitForTimeout(600);
         await page.mouse.click(C.x, C.y, { button: 'right' });
         sent = true;
-        const before = await page.evaluate(() => window.__perspectiveProbe().programs);
-        console.log('programs before the loss', before);
+        before = await counts();
         console.log('sent on its way', JSON.stringify(now));
       }
       await page.waitForTimeout(400);
@@ -253,6 +257,8 @@ export default async ({ page, shot }) => {
       hitParticles: p.hitParticles,
       drawCalls: p.drawCalls,
       programs: p.programs,
+      // Counted by links-init.js, where a take runs under it.
+      links: await page.evaluate(() => window.__links ?? null),
       hullScale: p.hullScale,
     });
   };
@@ -287,6 +293,9 @@ export default async ({ page, shot }) => {
   await read('gone', LIFE_MS + 100);
   await frame(LIFE_MS + 1300);
   await read('after', LIFE_MS + 1300);
-  writeFileSync(`${OUT}/readings.json`, `${JSON.stringify({ at, readings }, null, 1)}\n`);
+  // Which links were a wreck's programs, by their place in the count (links-init.js).
+  const wreckLinks = await page.evaluate(() => window.__wreckLinks ?? null);
+  const record = { at, before, wreckLinks, readings };
+  writeFileSync(`${OUT}/readings.json`, `${JSON.stringify(record, null, 1)}\n`);
   console.log(JSON.stringify(readings));
 };

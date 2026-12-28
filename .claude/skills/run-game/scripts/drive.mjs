@@ -26,6 +26,9 @@
  * how a capture takes a colour-vision palette: the settings panel is Pixi,
  * so no selector reaches it (#1637). A seeded `graphicsQuality` is marked as the
  * player's pick, since the store reads an unpicked one as the default (#2175).
+ * INIT_SCRIPT=<file> runs that script in the page before any of its own: what
+ * stands in for something the browser lacks, or counts a GL call, must be there
+ * before three first asks (docs/screenshots/issue-2259/links-init.js).
  * SHOW_SCROLLBARS=1 keeps the scrollbars a player sees. Headless Chromium is
  * launched with `--hide-scrollbars` by Playwright's defaults, so a scrolling
  * panel otherwise measures 15 px wider than it is (logFit.mjs, #1893).
@@ -167,6 +170,11 @@ if (process.env.SETTINGS_JSON) {
   await context.addInitScript((settings) => {
     window.localStorage.setItem('echoes.settings', JSON.stringify(settings));
   }, seed);
+}
+if (process.env.INIT_SCRIPT) {
+  // Before any script of the page's own: three asks for an extension once and keeps the
+  // answer, so what stands in for one a software rasteriser lacks must be there first.
+  await context.addInitScript({ path: process.env.INIT_SCRIPT });
 }
 const page = await context.newPage();
 const recordingStartedMs = process.env.RECORD_VIDEO ? Date.now() : null;

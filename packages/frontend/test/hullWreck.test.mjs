@@ -411,6 +411,27 @@ describe('the wrecks alive (`Wrecks`)', () => {
     batches.dispose();
   });
 
+  it('sinks a hull by its drawn length, at whatever scale the camera draws it now', async () => {
+    const built = await template(CAISSON);
+    const batches = new RosterBatches();
+    const wrecks = new Wrecks(batches, new HullHits());
+    const start = lost(batches, built);
+    wrecks.start(start, 0);
+    const sunk = (scale) => {
+      wrecks.tick(WRECK_LIFE_MS / 2, scale, FLOOR, false);
+      return -400 - start.model.root.position.y;
+    };
+    const near = sunk(1);
+    assert.ok(near > 0);
+    // Lost at scale 1 with a half-length of 30; the dolly pulls back and it is drawn at 3.
+    assert.ok(Math.abs(sunk(3) - 3 * near) < 1e-9, 'three times the hull, three times the sink');
+    assert.ok(
+      Math.abs(near - 30 * wreckPose(WRECK_LIFE_MS / 2, start.side, false, false).sink) < 1e-9
+    );
+    wrecks.clear();
+    batches.dispose();
+  });
+
   it('never draws a hull under the ground, nor lifts one that lay on it', async () => {
     const built = await template(CAISSON);
     const batches = new RosterBatches();

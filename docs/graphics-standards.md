@@ -653,15 +653,16 @@ reports live hits as `hits` and their particles as `hitParticles`.
 At High a lost own hull or building is drawn 2.2 s more (`hullWreck.ts`, #2259), from a wreck
 batch of its template: copies of that template's materials that discard by a hash, and one more
 instanced attribute for how much of each is left. Any number of wrecks of one kind cost that
-kind's calls once more, and nothing once the last is gone. The copies are a program of their
-own for each material. A kind's wreck batch is built with its first living model, empty and
-undrawn, and kept while the kind is: its programs link in the hold that links the kind's own
-(#1495), and no loss builds a material. Where the driver cannot link off the frame, a kind's
-first loss links them in its frame, once while the kind stands, as that kind's first model
-linked its own. The lamps cost no draw, as a hit's flash costs none, and the bubbles join the
-hit's ring: one 60 ms, 30 a wreck. Low draws none of it and builds none. The probe reports
-`wrecks`, where the last loss was as `lossAt` at either quality, and the programs the renderer
-holds as `programs`.
+kind's calls once more, and nothing once the last is gone. The copies need programs of their
+own, which they share among themselves as the living's materials do: a Caisson's seven
+copies draw with three. A kind's wreck batch is built with its first living model, empty and undrawn, and kept
+while the kind is: its programs link in the hold that links the kind's own (#1495), each asked
+for on the layer its pass draws, and no loss builds a material or links a program. Where the
+driver cannot link off the frame, a kind's first loss links them in its frame, once while the
+kind stands, as that kind's first model linked its own. The lamps cost no draw, as a hit's
+flash costs none, and the bubbles join the hit's ring: one 60 ms, 30 a wreck. Low draws none of
+it and builds none. The probe reports `wrecks`, where the last loss was as `lossAt` at either
+quality, and the programs the renderer holds as `programs`.
 
 An own gun's shot is one more `Points` (`gunFire.ts`, #1511): a fixed ring of 544
 particles, sixteen shots' flash and pressure ring, a full ring overwriting its oldest.
