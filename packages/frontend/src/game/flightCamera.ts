@@ -52,9 +52,11 @@ export function flightInterval(
 }
 
 /**
- * Split at every triangle and cell boundary. Inside each span the floor and
- * the moving eye are linear and the ceiling constant: testing both ends
- * cannot skip a thin rock corner, even for a long wheel or delayed frame.
+ * Split at every triangle and cell boundary, and at both diagonals of a square,
+ * since either may be the one it is split along (`HeightGrid.turned`). Inside
+ * each span the floor and the moving eye are linear and the ceiling constant:
+ * testing both ends cannot skip a thin rock corner, even for a long wheel or
+ * delayed frame.
  */
 export function sweepFlight(
   eye: Vector3,
@@ -68,6 +70,7 @@ export function sweepFlight(
     [start.x, delta.x],
     [start.z, delta.z],
     [start.x + start.z, delta.x + delta.z],
+    [start.x - start.z, delta.x - delta.z],
   ] as const) {
     if (d === 0) continue;
     const lo = Math.min(a, a + d);

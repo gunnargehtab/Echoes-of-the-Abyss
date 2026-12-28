@@ -15,7 +15,8 @@
  * it does not crush (`WATERS`, #2449). It does
  * so from `seeds` seeds, 12 unless given, and prints the mean and each seed's
  * own share, and what does the lifting: the bumps of the cell the hull is over, or
- * a wall that is drawn into it. The tracks are the simulation's at the commit it runs on, so a
+ * a wall that is drawn into it. Last come the hulls that lay still inside a drawn
+ * wall, the longest first. The tracks are the simulation's at the commit it runs on, so a
  * change to how a hull moves moves them: quote the commit beside the counts.
  */
 import {
@@ -65,6 +66,9 @@ const by = Object.fromEntries(
   ])
 );
 
+/** By ground, the hulls that lay still inside a drawn wall: for how long, where, and how far off at most. */
+const rests = Object.fromEntries(Object.keys(GROUNDS).map((name) => [name, new Map()]));
+
 /** One seed's tracks: how far each reading is lifted on each ground, world metres. */
 function sail(orders) {
   const rng = new Rng(orders);
@@ -104,6 +108,13 @@ function sail(orders) {
         lifts[name].push(lift);
         if (lift <= 0.5) continue;
         const kind = by[name][terrain.floor[cell(x, y)] - ground > WALL_M ? 'wall' : 'bumps'];
+        if (kind === by[name].wall) {
+          const id = `${orders}:${hull}:${Math.round(x)},${Math.round(y)}`;
+          const rest = rests[name].get(id) ?? { x, y, seconds: 0, most: 0 };
+          rests[name].set(id, rest);
+          rest.seconds++;
+          rest.most = Math.max(rest.most, lift);
+        }
         kind.lifted++;
         kind.most = Math.max(kind.most, lift);
         if (lift > FAR_M) kind.far.add(`${orders}:${hull}`);
@@ -128,4 +139,15 @@ for (const name of Object.keys(GROUNDS)) {
       `the most ${most.toFixed(0)} m, by over ${FAR_M} m ${hulls.size} of ${24 * seeds} hulls`
     );
   }
+  const still = [...rests[name].values()].filter(({ seconds }) => seconds >= 10);
+  still.sort((a, b) => b.seconds - a.seconds);
+  const shown = still
+    .slice(0, 5)
+    .map(
+      ({ x, y, seconds, most }) =>
+        `${seconds} s at ${x.toFixed(0)},${y.toFixed(0)} to ${most.toFixed(0)} m`
+    );
+  console.log(
+    `  still inside a drawn wall for 10 s or more: ${still.length} hulls; ${shown.join('; ')}`
+  );
 }

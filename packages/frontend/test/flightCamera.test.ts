@@ -11,7 +11,7 @@ import {
   gridIndices,
 } from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
-import { terrainFor } from '../../backend/src/sim/maps/index.ts';
+import { terrainFor, VENTFRONT_DIVIDE } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
 
 describe('free-water flight boundary', () => {
@@ -148,6 +148,34 @@ describe('free-water flight boundary', () => {
       read[grid.turned![Math.floor(z / stepM) * vertsX + Math.floor(x / stepM)]!]!++;
     }
     assert.ok(Math.min(...read) > 80, `the premise: squares split both ways were read, ${read}`);
+  });
+
+  it('cannot sweep through the ridge between a square’s two triangles, whichever way it is split (#2449)', () => {
+    // From one of the two corners the ridge does not join to the other, just
+    // clear of the floor at both ends: what stands between them is the ridge.
+    const terrain = terrainFor(VENTFRONT_DIVIDE).serialize();
+    const grid = buildHeightGrid(terrain, seabedSeed(terrain), undefined, true, false, true);
+    const { vertsX, vertsZ, stepM, turned } = grid;
+    const met = [0, 0];
+    for (let iz = 0; iz < vertsZ - 1; iz++) {
+      for (let ix = 0; ix < vertsX - 1; ix++) {
+        const way = turned![iz * vertsX + ix]!;
+        const at = (t: number) => {
+          const across = 0.1 + 0.8 * t;
+          return [(ix + (way === 1 ? 1 - across : across)) * stepM, (iz + across) * stepM] as const;
+        };
+        const [from, middle, to] = [0, 0.5, 1].map((t) => flightInterval(terrain, grid, ...at(t)));
+        if (!from || !middle || !to) continue;
+        if (middle.minY - (from.minY + to.minY) / 2 < 1) continue;
+        const [[x0, z0], [x1, z1]] = [at(0), at(1)];
+        const eye = new Vector3(x0, from.minY + 0.01, z0);
+        const delta = new Vector3(x1 - x0, to.minY - from.minY, z1 - z0);
+        const through = sweepFlight(eye, delta, terrain, grid);
+        assert.equal(through, false, `through the ridge of square ${ix},${iz}, split ${way}`);
+        met[way]!++;
+      }
+    }
+    assert.ok(Math.min(...met) > 100, `the premise: ridges of both kinds were met, ${met}`);
   });
 
   it('composes each rotation through poles and a full revolution without levelling', () => {

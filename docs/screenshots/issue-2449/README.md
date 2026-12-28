@@ -64,12 +64,13 @@ each track was read against both grounds ([lift.mjs](../issue-2417/lift.mjs) `<o
 | At 600 m | 1.69 % | 2.03 % | 0.01 % | 0.05 % | 1 | 12 |
 
 - **Fewer hulls are pushed up a wall, and those go further.** A worn face is steep, so a hull that is inside the drawn one
-  stands nearer its top: along the floor 482 m at most as drawn, which is the whole wall, for 357.
-- **At 600 m it happens more often**, and #2449 asked for no more than today. Most of that is over the plateaus, whose own
+  stands nearer its top: along the floor 482 m at most as drawn, which is the whole wall, for 357. It lasts while the hull
+  lies there: along the floor 470 of the 1,152 lay still inside a drawn wall for 10 s or more, for 772 on the cells.
+- **At 600 m it happens more often**, and #2449 asked for no more than today. Most of the rise is over the plateaus, whose own
   bumps lift a hull by 10 m at most: level right up to the rim, there is more of them to sail over. A wall drawn into the
-  hull's cell is 204 readings of 276,480, for 20. Over half of those are three hulls at rest in an inner corner, which the
-  worn ground fills in. Two lay at 600 m at a reef's end for 21 and 58 s, 48 to 54 m off. One sank beside a plateau for 33 s,
-  up to 352 m off, where on the cells it was up to 146.
+  hull's cell is 204 readings of 276,480, for 20. Most of those are four hulls that lay still in an inner corner, which the
+  worn ground fills in. Three lay at a reef's end for 21 to 58 s, 17 to 54 m off. One sank beside a plateau for 36 s, up to
+  352 m off, where on the cells it was up to 146.
 
 The owner took this trade on the Labyrinth on 27 December 2026, over holding a wall's top from bowing. It is theirs to
 confirm here.
