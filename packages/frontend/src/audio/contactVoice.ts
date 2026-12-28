@@ -117,6 +117,15 @@ const TIER_HZ = { CONTACT: 55, BEARING: 72 } as const;
 /** §3's wait from one thump to the next, seconds: "irregular period 1.2-2.5 s". */
 const THUMP_WAIT = { LEAST_S: 1.2, MOST_S: 2.5 } as const;
 
+/**
+ * The same wait for a creature that has turned on something — §3, "A creature that
+ * has turned". TUNABLE.
+ *
+ * All of it under the shortest wait there is otherwise, so two thumps are enough to
+ * tell, and no less irregular for its length: a steady one would be a beat (§8).
+ */
+export const ROUSED_WAIT = { LEAST_S: 0.6, MOST_S: 1.1 } as const;
+
 /** Built per context and cached; a wave is immutable and every voice wants it. */
 const THUMP_WAVE_BY_CONTEXT = new WeakMap<AudioContext, PeriodicWave>();
 
@@ -220,6 +229,11 @@ export const THUMP = {
    */
   SCATTER_S: 0.025,
 } as const;
+
+/** The thump's `DUTY` at that wait: the same thump, oftener. */
+const ROUSED_DUTY =
+  (THUMP.DUTY * (THUMP_WAIT.LEAST_S + THUMP_WAIT.MOST_S)) /
+  (ROUSED_WAIT.LEAST_S + ROUSED_WAIT.MOST_S);
 
 /**
  * Tier 2's "filtered wash" — water moved by whatever the thump came off. TUNABLE.
@@ -431,7 +445,8 @@ export const ENVELOPE = {
 function periodAfter(
   timbre: ContactTimbre | null,
   draw: () => number,
-  freshness: number
+  freshness: number,
+  roused: boolean
 ): number | null {
   // `timbre` is null exactly when `update` found no family to sound — below
   // Tier 3, or at Tier 3 with no identity — and both want the wandering thump
@@ -448,7 +463,7 @@ function periodAfter(
   // wander alone moves an interval by twice what the slowing does, and half of
   // all fading trains did not sound as though they were slowing at all.
   if (timbre === null) {
-    const { LEAST_S, MOST_S } = THUMP_WAIT;
+    const { LEAST_S, MOST_S } = roused ? ROUSED_WAIT : THUMP_WAIT;
     return (LEAST_S + MOST_S) / 2 + (draw() - 0.5) * (MOST_S - LEAST_S) * freshness;
   }
   if (timbre.rateHz <= 0) return null;
@@ -545,6 +560,11 @@ export interface VoiceInputs {
   faction?: Faction;
   fauna?: FaunaSpecies;
   ordnance?: OrdnanceKind;
+  /**
+   * Whether it is a creature that has turned on something it heard, at Tier 3+ only.
+   * What it is doing and not what it is, so it is told with the families off too.
+   */
+  roused?: true;
   biome: Biome;
   /** 0-1, where 1 is a fresh detection and 0 a fully decayed ghost. */
   freshness: number;
@@ -707,6 +727,8 @@ export class ContactVoice {
   /** When the last thump was placed, and whether a fixture has been let go since (§3, "Decay"). */
   private thumpedAt = Number.NEGATIVE_INFINITY;
   private letGo = false;
+  /** Whether it was a creature after something, the last it was told (§3). */
+  private roused = false;
   /** Whether the next thump is the one that says the contact is news. */
   private accent = false;
   /** The delay the tap is set to, seconds, and the audio clock it may next be opened at. */
@@ -791,7 +813,7 @@ export class ContactVoice {
    * bus would be turned back up by as much, and be as loud as it was.
    */
   get load(): number {
-    const duty = this.voicedMechanism === null ? THUMP.DUTY : 1;
+    const duty = this.voicedMechanism !== null ? 1 : this.roused ? ROUSED_DUTY : THUMP.DUTY;
     return duty * this.heard ** 2 * this.costs;
   }
 
@@ -852,6 +874,17 @@ export class ContactVoice {
       this.strokePhase = 0;
       this.organisePhase = 0;
     }
+
+    // A creature turning does not wait out the train it was on: at rest its family's
+    // next swell can be eight seconds off, and it may be biting in thirteen. Once for
+    // the news and not each time the flag comes up, which at the edge of hearing is
+    // several times a second. The thump below does it for any news.
+    const roused = inputs.roused === true && inputs.tier >= ResolutionTier.Classification;
+    if (timbre !== null && roused && inputs.breaksInS !== undefined) {
+      this.oscGain.gain.cancelScheduledValues(now);
+      this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
+    }
+    this.roused = roused;
 
     // --- Spatialisation: the rule at the top of this file -------------------
     this.aim(this.panner.pan, panFor(inputs.tier, inputs.bearing), now, 0.12);
@@ -1034,7 +1067,7 @@ export class ContactVoice {
 
     while (this.nextEventAt < horizon) {
       const at = this.nextEventAt;
-      const period = periodAfter(timbre, this.draw, inputs.freshness);
+      const period = periodAfter(timbre, this.draw, inputs.freshness, this.roused);
       if (period === null) {
         // An eventless mechanism has no pulse at all, so emit nothing and
         // carry the train forward — the bump is a *re-trigger*, and "keep it

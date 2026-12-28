@@ -17,7 +17,13 @@ import {
   type StubAudioNode,
   type StubGainNode,
 } from './support/headlessAudio.ts';
-import { ContactVoice, THUMP, VEIL, type VoiceInputs } from '../src/audio/contactVoice.ts';
+import {
+  ContactVoice,
+  ROUSED_WAIT,
+  THUMP,
+  VEIL,
+  type VoiceInputs,
+} from '../src/audio/contactVoice.ts';
 import { BIOME_VOICING } from '../src/audio/biome.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
@@ -196,6 +202,33 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.ok(Math.abs(first!.at - 0.1) <= THUMP.SCATTER_S);
     assert.ok(first!.to > second!.to, 'and the one after it is an ordinary thump');
     assert.equal(says({ breaksInS: 0.1 })[0]!.to, second!.to);
+  });
+
+  it('quickens for a creature that has turned, past any wait there is at rest', () => {
+    // §3, "A creature that has turned": two thumps are enough to tell.
+    const waits = (over: Partial<VoiceInputs>): number[] => {
+      const { level, run } = rig();
+      run(90, { tier: ResolutionTier.Classification, ...over });
+      const at = level.gain.swells.map((swell) => swell.at);
+      return at.slice(1).map((next, i) => next - at[i]!);
+    };
+    const rest = waits({});
+    const roused = waits({ roused: true });
+    assert.ok(Math.max(...roused) < Math.min(...rest), 'one wait could be either');
+    assert.ok(Math.min(...roused) >= ROUSED_WAIT.LEAST_S);
+    assert.ok(Math.max(...roused) - Math.min(...roused) > 0.3, 'a steady one is a beat (§8)');
+    // Under Tier 3 nothing may tell a creature from a hull, whatever the voice is told.
+    const unearned = waits({ tier: ResolutionTier.Bearing, roused: true });
+    assert.ok(Math.min(...unearned) >= 1.2 - 1e-9);
+  });
+
+  it('charges the bus for thumping oftener, and stops when the creature lets go', () => {
+    const { voice, inputs, context } = rig();
+    const tier = ResolutionTier.Classification;
+    voice.update(inputs({ tier, roused: true }), context.currentTime);
+    assert.ok(voice.load > 2 * THUMP.DUTY && voice.load < 1, `charged ${voice.load}`);
+    voice.update(inputs({ tier }), context.currentTime);
+    assert.equal(voice.load, THUMP.DUTY);
   });
 
   it('goes on parting from the rest it was found with, through the thumps they share', () => {

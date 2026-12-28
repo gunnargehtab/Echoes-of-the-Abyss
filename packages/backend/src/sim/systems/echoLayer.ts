@@ -70,6 +70,7 @@ import { hasBow } from '../directional.ts';
 import { HandleCipher, randomHandleKey } from '../handleKey.ts';
 import { SpatialHash } from '../spatialHash.ts';
 import { localIdOf, type SimWorld } from '../world.ts';
+import { isRoused } from './fauna.ts';
 import type { Terrain } from '../terrain.ts';
 
 /** Player slots the room admits. Sized for the flat per-slot scratch arrays. */
@@ -1871,6 +1872,8 @@ export class EchoLayer {
             // meaningless slot would let a client infer that this is fauna one
             // tier earlier than it earned.
             contact.fauna = Fauna.species[eid] as FaunaSpecies;
+            // Behind the same wall, and not a word on whose noise it was.
+            if (isRoused(world, eid)) contact.roused = true;
           } else if (hasComponent(world, Ordnance, eid)) {
             // docs/systems-combat.md §1: a torpedo must be *audible* its whole
             // run, not identifiable for it. Below Tier 3 a closing contact

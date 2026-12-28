@@ -81,6 +81,27 @@ export function isDriven(world: SimWorld, eid: number): boolean {
 }
 
 /**
+ * Whether a creature has turned on something it heard — docs/bestiary.md §3, "The
+ * turn". What the Echo Layer tells a player who has classified it (#2235).
+ *
+ * Interested or Committed, and with something to be after: the two stages `act`
+ * steers it at a hull in. Not Cooling, which is as loud and is going home, and not
+ * a Rasp at its wreck. A creature a beat is driving holds no target, so it is not
+ * told either: it is making for a place.
+ *
+ * Two never are. A Hollow's tell is where it lies and not what it is doing (§4). A
+ * Sounder calls, and calls to the player it has turned on
+ * (docs/audio-direction.md §5): two voices for one turn would be two warnings.
+ */
+export function isRoused(world: SimWorld, eid: number): boolean {
+  if (!hasComponent(world, Fauna, eid) || Fauna.targetEid[eid] === 0) return false;
+  const species = Fauna.species[eid] as FaunaSpecies;
+  if (species === FaunaSpecies.Hollow || species === FaunaSpecies.Sounder) return false;
+  const stage = Fauna.stage[eid] as FaunaStage;
+  return stage === FaunaStage.Interested || stage === FaunaStage.Committed;
+}
+
+/**
  * A weapon landed on a creature — damage is a sound (docs/bestiary.md §4).
  *
  * Weapons call this after they take hull off something, and only weapons: the

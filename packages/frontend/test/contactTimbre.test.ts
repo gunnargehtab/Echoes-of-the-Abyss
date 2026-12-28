@@ -32,6 +32,7 @@ import {
 import {
   ALL_TIMBRES,
   CREATURE_TIMBRE,
+  ROUSED_CREATURE_TIMBRE,
   FACTION_TIMBRE,
   ORDNANCE_TIMBRE,
   identityFor,
@@ -235,6 +236,57 @@ describe('contact timbre', () => {
           `of ${fasterTimbre.mechanism} (${faster[1].toFixed(4)} s at its slowest)`
       );
     }
+  });
+
+  it('hurries a creature that has turned, and into no other family’s band', () => {
+    // §8.1, "Roused": 1.2x clear of the Commune's slowest breath, which is the margin
+    // between families, and under the shortest wait the creature itself has at rest.
+    const [least, most] = periodBand(ROUSED_CREATURE_TIMBRE)!;
+    const [rest] = periodBand(CREATURE_TIMBRE)!;
+    const [, breath] = periodBand(FACTION_TIMBRE[Faction.Pelagia])!;
+    assert.ok(least >= breath * 1.2, `${least} s is a navy breathing`);
+    assert.ok(most < rest, `${most} s is a creature at rest`);
+    assert.equal(ROUSED_CREATURE_TIMBRE.mechanism, CREATURE_TIMBRE.mechanism);
+    assert.equal(ROUSED_CREATURE_TIMBRE.baseHz, CREATURE_TIMBRE.baseHz);
+
+    const gaps = intervals(
+      drive({ fauna: FaunaSpecies.Draymaw, roused: true }, ResolutionTier.Classification).pulses
+    );
+    assert.ok(gaps.length > 2);
+    for (const gap of gaps) assert.ok(gap > least - 1e-6 && gap < most + 1e-6, `${gap} s`);
+  });
+
+  it('swells at once when a creature turns, and not again each time the word comes', () => {
+    const context = new HeadlessAudioContext();
+    const bus = context.createGain() as unknown as AudioNode;
+    const voice = new ContactVoice(context as unknown as AudioContext, bus, TURN);
+    const osc = context.nodes.find(
+      (n): n is StubOscillatorNode => n instanceof StubOscillatorNode
+    )!;
+    const { gain } = osc.outputs[0] as StubGainNode;
+    const say = (over: Partial<VoiceInputs>): void => {
+      voice.update(
+        {
+          tier: ResolutionTier.Classification,
+          biome: Biome.OpenWater,
+          freshness: 1,
+          fauna: FaunaSpecies.Draymaw,
+          ...over,
+        },
+        context.currentTime
+      );
+      context.advance(ECHO_STEP_S);
+    };
+    const swells = (): number[] =>
+      gain.writes.filter((w) => w.method === 'setValueAtTime').map((w) => w.at);
+    for (let i = 0; i < 5; i++) say({});
+    const [turnedAt, before] = [context.currentTime, swells().length];
+    say({ roused: true, breaksInS: 0 });
+    assert.equal(swells().length, before + 1);
+    assert.ok(swells().at(-1)! - turnedAt <= 0.03, 'up to eight seconds late, it is no warning');
+    // At the edge of hearing the flag goes with the contact, several times a second.
+    for (let i = 0; i < 5; i++) say(i % 2 === 0 ? {} : { roused: true });
+    assert.equal(swells().length, before + 1);
   });
 
   it('keeps the beat the Consortium’s, and gives no other identity one', () => {
