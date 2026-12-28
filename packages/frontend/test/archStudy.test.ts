@@ -488,7 +488,11 @@ describe('the court at High (#2378)', () => {
       assert.equal(lamps.length, LAMP_COUNT);
       const dark = lamps.map(under);
       world.frame(1);
-      assert.equal(view.worldLights.length, without + LAMP_COUNT, 'its lamps are lights of the world');
+      assert.equal(
+        view.worldLights.length,
+        without + LAMP_COUNT,
+        'its lamps are lights of the world'
+      );
       const lit = lamps.map(under);
       lit.forEach((red, i) => assert.ok(red > dark[i]! + 1, `lamp ${i}: ${dark[i]} to ${red}`));
       const stood = view.pools;
