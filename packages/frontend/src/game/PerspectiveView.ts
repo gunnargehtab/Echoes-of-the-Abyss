@@ -117,6 +117,9 @@ import {
   ERODED_MAPS,
   erodedGroundAtM,
   LIT_ALBEDO_GAIN,
+  bakeSeabedRect,
+  columnsOf,
+  rebakeRect,
   rebakeSeabedCells,
   SEABED_PX_PER_CELL,
   seabedRange,
@@ -124,7 +127,10 @@ import {
   ventEmbers,
   type BakeOptions,
   type CellRect,
+  type CivicLamp,
+  type LitBake,
   type SeabedRange,
+  type VentEmber,
 } from './seabed.ts';
 import {
   BIOME_FIELDS,
@@ -179,6 +185,15 @@ import { createWaterEnvironment, keepsGlowOutsideToneMapping } from './modelLigh
 import { BeamMotes } from './beamMotes.ts';
 import { GroundShadows, type GroundShadow } from './groundShadows.ts';
 import { HighFrame, openWaterSurface, WORLD_LAYER } from './highFrame.ts';
+import {
+  heightsBefore,
+  paintBefore,
+  RisingRock,
+  type GroundBefore,
+  type LateWrite,
+  type Pixels,
+  type PaintBefore,
+} from './risingRock.ts';
 import { setHullPools, setHullSources } from './hullLight.ts';
 import { writeLanternSpill } from './lanternSpill.ts';
 import {
@@ -195,10 +210,12 @@ import {
   type ApronSilt,
   bakeLitApron,
   installLitBorder,
+  LIT_APRON_PX_PER_CELL,
   type LitApron,
   litApronSurface,
   lightsPastEdge,
   patchApronSilt,
+  shadeLitApron,
   rimShadeTexture,
   writeRimShade,
 } from './litApron.ts';
@@ -218,18 +235,26 @@ import {
 } from './graphicsQuality.ts';
 import { repaintWaterHue, waterHueTexture } from './waterMedium.ts';
 import {
+  layPoolHeights,
+  POOL_PX_PER_CELL,
   poolTexture,
   reefGlows,
   reefLights,
+  relightPools,
+  dimSource,
   sourceCells,
   volumeInstances,
   lampLights,
   worldLightsOf,
+  type PoolImage,
   type SourceCells,
+  type WorldLight,
   type WorldLightSite,
 } from './worldLights.ts';
 import {
+  GROUND_HEIGHT_PX_PER_CELL,
   groundHeightTexture,
+  patchGroundHeights,
   hullLamps,
   isWorkLit,
   NO_GROUND,
@@ -505,6 +530,20 @@ export interface ProjectedPoint {
 /** What the lit ground reads where no source of the world's pools on it. */
 const NO_POOLS = new DataTexture(new Uint8Array(4), 1, 1);
 NO_POOLS.needsUpdate = true;
+
+/** No cell whose ground the lights have still to be told of (`rebuildDressing`). */
+const NO_CELLS: CellRect = { col0: 0, row0: 0, col1: -1, row1: -1 };
+
+/**
+ * What shone on a floor that rock is still to come over, each with where it is:
+ * the lights of its props and embers, and the embers and lamps as points
+ * (`PerspectiveView.leave`). Its props are the environment's to keep.
+ */
+interface LeftBehind {
+  lights: readonly WorldLight[];
+  embers: (VentEmber & { floorY?: number })[];
+  lamps: (CivicLamp & { floorY?: number })[];
+}
 
 /**
  * Scratch for `projectPoint`. The overlay painter projects every vertex of
@@ -1297,6 +1336,16 @@ export class PerspectiveView {
    * a layer of its own over it. Built with the ground and gone with it.
    */
   private litSurface: LitGroundSurface | null = null;
+  /**
+   * The rock coming up where Sorrowgate's arch falls, at High (risingRock.ts,
+   * #2435): the drawn ground for a few seconds behind the ground, which the
+   * grid holds. Null at every other time.
+   */
+  private rising: RisingRock | null = null;
+  /** What shone on the old floor there, which goes on until the rock is over it (`leave`). */
+  private left: LeftBehind | null = null;
+  /** The map's rim and skirt, which hang on the drawn ground's edge, with their own heights. */
+  private edges: { positions: BufferAttribute; y: Float32Array }[] = [];
   private litMaterial: MeshBasicMaterial | null = null;
   private groundSkin: MeshBasicMaterial | null = null;
   private inkOverlay: Mesh | null = null;
@@ -1331,7 +1380,8 @@ export class PerspectiveView {
   /** The same sources as an own hull reads them, each from where it stands (#2216). */
   private sources: SourceCells | null = null;
   private readonly litPools: { value: Texture } = { value: NO_POOLS };
-  private worldLightCount = 0;
+  /** Every light the ground takes, as last stood. */
+  private worldLights: readonly WorldLight[] = [];
   /** Where every source stands, as last stood: what the volumes are built from. */
   private lightSites: WorldLightSite[] = [];
   /** A public landmark's lamps, as last stood: none before its model lands, nor on a ruin. */
@@ -2101,6 +2151,7 @@ export class PerspectiveView {
   ): void {
     // A room's ground is a session's own, never one a return is letting go.
     this.groundLeaving = false;
+    this.environment.forgetShown();
     // A room sends its ground on the join and again as the match starts, and
     // building it holds the page for seconds: the one standing is kept.
     if (this.stands(terrain)) {
@@ -2156,11 +2207,12 @@ export class PerspectiveView {
     const terrain = this.terrain;
     if (terrain === null || cells.length === 0) return;
     let touched: CellRect | null = null;
+    // Each cell as the delta leaves it: Sorrowgate's shuts the lock and opens it
+    // again in one tick, which is no change.
+    const last = new Map<number, (typeof cells)[number]>();
     for (const cell of cells) {
       if (cell.index < 0 || cell.index >= terrain.floor.length) continue;
-      terrain.floor[cell.index] = cell.floorM;
-      terrain.ceiling[cell.index] = cell.ceilingM;
-      terrain.biomes[cell.index] = cell.biome;
+      last.set(cell.index, cell);
       const col = cell.index % terrain.cols;
       const row = Math.floor(cell.index / terrain.cols);
       if (touched === null) touched = { col0: col, row0: row, col1: col, row1: row };
@@ -2172,6 +2224,18 @@ export class PerspectiveView {
       }
     }
     if (touched === null) return;
+    const changed = [...last.values()].filter(
+      ({ index, floorM, ceilingM, biome }) =>
+        terrain.floor[index] !== floorM ||
+        terrain.ceiling[index] !== ceilingM ||
+        terrain.biomes[index] !== biome
+    );
+    const before = this.groundBefore(new Set(changed.map(({ index }) => index)), touched);
+    for (const { index, floorM, ceilingM, biome } of changed) {
+      terrain.floor[index] = floorM;
+      terrain.ceiling[index] = ceilingM;
+      terrain.biomes[index] = biome;
+    }
     // The study's rounded ground was read off the cells these replaced
     // (roundedCells.ts), so it is read again; no other ground keeps one.
     forgetRoundedCells(terrain);
@@ -2180,8 +2244,9 @@ export class PerspectiveView {
     // three from the new ground would move every cell on the map to change a
     // few (seabed.ts, `seabedSeed`). The apron is patched after the mission,
     // whose edge it takes; the overview is public ground and never moves.
-    this.patchTerrain(touched);
-    this.patchApron(cells, touched);
+    const waits = before !== null;
+    const late = [...this.patchTerrain(touched, waits), ...this.patchApron(cells, touched, waits)];
+    if (before !== null) this.raiseRock(before, late);
   }
 
   applySnapshot(snapshot: EchoSnapshot): void {
@@ -2269,11 +2334,6 @@ export class PerspectiveView {
     this.placed = false;
     this.disposeApron();
     this.disposeGround();
-    for (const roof of this.roofs) {
-      roof.mesh.geometry.dispose();
-      roof.material.dispose();
-    }
-    this.roofs = [];
     this.passages = null;
     this.stones = [];
     this.environment.reset();
@@ -2553,7 +2613,7 @@ export class PerspectiveView {
         y: Math.min(terrain.rows * terrain.cellM, Math.max(0, hit.point.z)),
       };
     }
-    const groundY = this.groundYAt(this.target.x, this.target.z);
+    const groundY = this.drawnYAt(this.target.x, this.target.z);
     const direction = raycaster.ray.direction;
     const point = DIR_TMP.copy(raycaster.ray.origin).addScaledVector(
       direction,
@@ -2624,7 +2684,7 @@ export class PerspectiveView {
       // hull with no plane there, and a click past the rim has to land where a
       // rally would.
       ground = 'floor';
-      const focusGroundY = this.groundYAt(this.target.x, this.target.z);
+      const focusGroundY = this.drawnYAt(this.target.x, this.target.z);
       const along = groundPlaneT(origin.y, direction.y, focusGroundY);
       x = origin.x + direction.x * along;
       z = origin.z + direction.z * along;
@@ -2721,7 +2781,7 @@ export class PerspectiveView {
       out.worldY = 0;
       return out;
     }
-    const y = depthM === null ? this.groundYAt(xM, yM) : depthToWorldY(depthM);
+    const y = depthM === null ? this.drawnYAt(xM, yM) : depthToWorldY(depthM);
     return this.projectWorld(PROJECT_TMP.set(xM, y, yM), out);
   }
 
@@ -3022,7 +3082,7 @@ export class PerspectiveView {
     // (rule 2), and moving it lets go of a followed hull.
     this.takeHold();
     this.followIds = null;
-    const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+    const seabed = this.drawnDepthAt(this.target.x, this.target.z);
     const next = (this.focusDepthM ?? seabed) - metres;
     this.focusDepthM = next >= seabed ? null : next;
     this.handPlaneM = undefined;
@@ -3054,7 +3114,7 @@ export class PerspectiveView {
     this.followIds = null;
     feel.beforeStep(['depthM']);
     const goal = feel.goal;
-    const seabed = this.seabedDepthAt(goal.x, goal.z);
+    const seabed = this.drawnDepthAt(goal.x, goal.z);
     const next = (goal.depthM ?? seabed) - metres;
     goal.depthM = next >= seabed ? null : Math.max(0, next);
     this.handPlaneM = undefined;
@@ -3134,7 +3194,7 @@ export class PerspectiveView {
       // A jump (rule 4): from where the camera is drawn to the home angles,
       // by the glide. The place and the dolly are not its to move, and go on
       // to where they were going (rule 5).
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       feel.jump(this.drawnPose(), seabed, ['yaw', 'pitch', 'depthM']);
       feel.goal.yaw = 0;
       feel.goal.pitch = (HOME_PITCH_DEG * Math.PI) / 180;
@@ -3266,7 +3326,7 @@ export class PerspectiveView {
     BLEND_TURN.copy(this.camera.quaternion);
     const eye = this.camera.position.lerpVectors(blend.position, BLEND_EYE, s);
     this.camera.quaternion.slerpQuaternions(blend.quaternion, BLEND_TURN, s);
-    const floor = this.groundYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    const floor = this.drawnYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
     if (eye.y < floor) eye.y = floor;
   }
 
@@ -3386,7 +3446,7 @@ export class PerspectiveView {
     const x = this.target.x + Math.sin(this.yaw) * reach;
     const z = this.target.z + Math.cos(this.yaw) * reach;
     const y = this.focusY() + Math.sin(pitch) * this.distance;
-    return y >= this.groundYAt(x, z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    return y >= this.drawnYAt(x, z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
   }
 
   /**
@@ -3503,7 +3563,7 @@ export class PerspectiveView {
     // From the seabed it arrives level, though it was still on its way there. The turn, and
     // a tilt that needs no such help, go on to where they were going.
     const levels = depthM === null && pitch < LEVEL_PITCH;
-    const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+    const seabed = this.drawnDepthAt(this.target.x, this.target.z);
     feel.jump(this.drawnPose(), seabed, [
       'x',
       'z',
@@ -3541,7 +3601,7 @@ export class PerspectiveView {
     const feel = this.feel;
     const glides = this.easing() !== null;
     if (glides) {
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       feel.jump(this.drawnPose(), seabed, ['x', 'z', 'depthM']);
     }
     feel.goal.x = at.x;
@@ -3740,7 +3800,7 @@ export class PerspectiveView {
       goal.z = held.y;
     }
     if (goal.depthM !== null) {
-      goal.depthM = Math.min(this.seabedDepthAt(goal.x, goal.z), Math.max(0, goal.depthM));
+      goal.depthM = Math.min(this.drawnDepthAt(goal.x, goal.z), Math.max(0, goal.depthM));
     }
     const diagonal = this.mapDiagonal();
     goal.distance = Math.min(diagonal * 2.2, Math.max(250, goal.distance));
@@ -3811,7 +3871,7 @@ export class PerspectiveView {
     feel.step(
       drawn,
       instant ? Number.POSITIVE_INFINITY : dtS,
-      (x, z) => this.seabedDepthAt(x, z),
+      (x, z) => this.drawnDepthAt(x, z),
       this.followIds !== null
     );
     this.setDrawnPose(drawn);
@@ -3833,7 +3893,7 @@ export class PerspectiveView {
   groundQuad(): Array<{ x: number; y: number }> {
     const terrain = this.terrain;
     if (terrain === null || this.renderer === null) return [];
-    const groundY = this.groundYAt(this.target.x, this.target.z);
+    const groundY = this.drawnYAt(this.target.x, this.target.z);
     if (this.flight) {
       const frustum = new Frustum().setFromProjectionMatrix(
         new Matrix4().multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
@@ -3883,6 +3943,8 @@ export class PerspectiveView {
    * A rebuild puts them back; `clearTerrain` does not.
    */
   private disposeGround(): void {
+    // A fall under way ends with the ground it is on, and its ruin stands on the next.
+    this.settleGround();
     if (this.terrainMesh !== null) {
       this.scene.remove(this.terrainMesh);
       this.terrainMesh.geometry.dispose();
@@ -3929,20 +3991,38 @@ export class PerspectiveView {
       this.basaltCells = null;
       this.basaltTexture = null;
     }
-    this.disposeEmbers();
+    this.dropEmbers()?.dispose();
+    for (const material of this.dropRoofs()) material.dispose();
     this.terrainDressing.clear();
   }
 
-  /** Take the ember cloud out of the scene. Every dressing rebuild stands a
-   * new one, and the fields and the map each rebuild after the ground in
-   * every match: a cloud left in the scene adds on top of the live one,
-   * frozen at its last bucket, in the palette it was last written in (#1906). */
-  private disposeEmbers(): void {
-    if (this.embers === null) return;
-    this.scene.remove(this.embers);
-    this.embers.geometry.dispose();
-    (this.embers.material as PointsMaterial).dispose();
+  /** Take the ember cloud out of the scene, and hand back its material.
+   * Every dressing rebuild stands a new one, and the fields and the map each
+   * rebuild after the ground in every match: a cloud left in the scene adds on
+   * top of the live one, frozen at its last bucket, in the palette it was last
+   * written in (#1906).
+   *
+   * The next cloud on the same ground wears the material again, as the roofs
+   * do theirs. Disposed with nothing else in its program, it takes that along,
+   * and the new one links in the frame it is first drawn: the frame a ground
+   * delta arrives in (#2440). */
+  private dropEmbers(): PointsMaterial | null {
+    const { embers } = this;
+    if (embers === null) return null;
+    this.scene.remove(embers);
+    embers.geometry.dispose();
     this.embers = null;
+    return embers.material as PointsMaterial;
+  }
+
+  /** Let go of the roofs, and hand back their materials in the roofs' order (`dropEmbers`). */
+  private dropRoofs(): MeshBasicMaterial[] {
+    const worn = this.roofs.map(({ mesh, material }) => {
+      mesh.geometry.dispose();
+      return material;
+    });
+    this.roofs = [];
+    return worn;
   }
 
   private rebuildTerrain(): void {
@@ -4224,7 +4304,7 @@ export class PerspectiveView {
    * (environment.ts, the locality guard), so a delta rebuilds them whole and
    * they land exactly where a full rebuild would have put them.
    */
-  private rebuildDressing(): void {
+  private rebuildDressing(moved?: CellRect): void {
     const terrain = this.terrain;
     const grid = this.terrainGrid;
     if (terrain === null || grid === null) return;
@@ -4242,7 +4322,7 @@ export class PerspectiveView {
     } else {
       this.environment.rebuild(terrain, groundY);
     }
-    this.standWorldLights(terrain);
+    this.standWorldLights(terrain, moved);
     this.life.setGround(groundY);
   }
 
@@ -4253,25 +4333,33 @@ export class PerspectiveView {
    * from the same public ground, so it answers nothing a match does
    * (docs/art-direction.md, "Two layers, two laws", limit 4).
    */
-  private standWorldLights(terrain: TerrainPayload): void {
+  private standWorldLights(terrain: TerrainPayload, moved?: CellRect): void {
+    const was = this.worldLights;
     this.worldLightPalette = ACTIVE_PALETTE.name;
-    this.pools?.dispose();
     this.sources?.texture.dispose();
     this.sources = null;
-    this.pools = null;
-    this.litPools.value = NO_POOLS;
-    this.worldLightCount = 0;
-    this.searchGround?.dispose();
-    this.searchGround = null;
+    this.worldLights = [];
     this.lightSites = [];
-    if (this.apronPools.value !== NO_POOLS) this.apronPools.value.dispose();
-    this.apronPools.value = NO_POOLS;
     if (!this.high.on) {
+      this.dropPools();
+      this.searchGround?.dispose();
+      this.searchGround = null;
       this.high.setLights(new Float32Array(0));
       return;
     }
-    // Whether or not the map stands a source: a searchlight is a hull's.
-    this.searchGround = groundHeightTexture(terrain, (xM, yM) => this.groundYAt(xM, yM));
+    const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    // Whether or not the map stands a source: a searchlight is a hull's. A
+    // delta moves the cells round it and no others, and the rest are the dearest
+    // thing here to read (#2440).
+    const { searchGround, pools } = this;
+    if (moved !== undefined && searchGround !== null) {
+      patchGroundHeights(searchGround.image.data as Uint16Array, terrain, moved, groundY);
+      searchGround.needsUpdate = true;
+    } else {
+      searchGround?.dispose();
+      this.searchGround = groundHeightTexture(terrain, groundY);
+    }
+    const heights = this.searchGround!.image.data as Uint16Array;
     this.lightSites = [
       ...ventEmbers(terrain, this.groundSeed).map((ember) => ({
         family: 'vent' as const,
@@ -4287,28 +4375,60 @@ export class PerspectiveView {
       ...this.environment.worldLightSites(terrain),
     ];
     this.landmarkLamps = this.environment.lampPositions();
-    const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
-    const lights = [
-      ...worldLightsOf(this.lightSites, groundY),
-      ...reefLights(this.lightSites, groundY),
-      ...lampLights(this.landmarkLamps),
-    ];
-    this.worldLightCount = lights.length;
+    const lights = [...this.siteLights(), ...lampLights(this.landmarkLamps)];
+    this.worldLights = lights;
     this.standVolumes();
-    if (lights.length === 0) return;
-    this.pools = poolTexture(terrain, lights, groundY);
-    this.litPools.value = this.pools;
-    if (this.apron !== null) {
-      const { terrain: padded, pads } = this.apron;
-      const { cols, rows, cellM } = terrain;
-      const past = lightsPastEdge(
-        lights,
-        { widthM: cols * cellM, heightM: rows * cellM },
-        { xM: pads.west * cellM, zM: pads.north * cellM }
-      );
-      if (past.length > 0) this.apronPools.value = poolTexture(padded, past);
+    if (moved !== undefined && pools !== null) {
+      const image = pools.image as PoolImage;
+      relightPools(image, terrain.cellM, was, lights);
+      layPoolHeights(image.data, heights);
+      pools.needsUpdate = true;
+      const [had, has] = [this.pastEdge(was), this.pastEdge(lights)];
+      const beyond = this.apronPools.value;
+      if (beyond === NO_POOLS) this.layPastEdge(has);
+      else {
+        relightPools(beyond.image as PoolImage, terrain.cellM, had, has);
+        beyond.needsUpdate = true;
+      }
+    } else {
+      this.dropPools();
+      if (lights.length === 0) return;
+      this.pools = poolTexture(terrain, lights, heights);
+      this.litPools.value = this.pools;
+      this.layPastEdge(this.pastEdge(lights));
     }
-    this.sources = sourceCells(terrain, lights);
+    // As a hull beside one takes them (hullLight.ts), what was left on the old floor too.
+    this.sources = sourceCells(terrain, [...lights, ...(this.left?.lights ?? [])]);
+  }
+
+  private layPastEdge(lights: readonly WorldLight[]): void {
+    if (lights.length > 0) this.apronPools.value = poolTexture(this.apron!.terrain, lights);
+  }
+
+  private dropPools(): void {
+    this.pools?.dispose();
+    this.pools = null;
+    this.litPools.value = NO_POOLS;
+    if (this.apronPools.value !== NO_POOLS) this.apronPools.value.dispose();
+    this.apronPools.value = NO_POOLS;
+  }
+
+  /** The light of every source but a landmark's lamps, from where it stands on the ground. */
+  private siteLights(): WorldLight[] {
+    const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    return [...worldLightsOf(this.lightSites, groundY), ...reefLights(this.lightSites, groundY)];
+  }
+
+  /** The lights whose pools reach past the map's edge, in the padded ground's own metres. */
+  private pastEdge(lights: readonly WorldLight[]): WorldLight[] {
+    if (this.apron === null) return [];
+    const { cols, rows, cellM } = this.terrain!;
+    const { west, north } = this.apron.pads;
+    return lightsPastEdge(
+      lights,
+      { widthM: cols * cellM, heightM: rows * cellM },
+      { xM: west * cellM, zM: north * cellM }
+    );
   }
 
   /**
@@ -4321,13 +4441,175 @@ export class PerspectiveView {
       ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
     );
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+    // Each light left on the old floor, as far gone out as the rock has come over it.
+    const left = (this.left?.lights ?? []).map((light): WorldLight => {
+      const still = this.rising?.toCome(light.x, light.z) ?? 1;
+      return { ...light, r: light.r * still, g: light.g * still, b: light.b * still };
+    });
     this.high.setLights(
       volumeInstances(
-        worldLightsOf(standing, groundY),
+        [...worldLightsOf(standing, groundY), ...left],
         reefGlows(standing, groundY),
         lampLights(this.landmarkLamps)
       )
     );
+  }
+
+  /**
+   * The drawn ground a landmark may be about to fall on, kept before a delta
+   * writes over it: the heights, and the rows of each paint the rebakes will
+   * touch, of the map and of the ring round a placed one. With it goes what
+   * stands and shines on the cells the delta changes, which stays till the rock
+   * is over it. Null wherever no landmark stands that could fall, which is every
+   * map but one.
+   *
+   * A change that comes while rock is still going up joins the one it is of,
+   * from the same old ground. The new one is put back first, since the rebakes
+   * write into the pixels they find.
+   */
+  private groundBefore(cells: ReadonlySet<number>, touched: CellRect): GroundBefore | null {
+    const { litSurface, terrainMesh, terrainGrid: grid, rising, apron } = this;
+    if (litSurface === null || terrainMesh === null || grid === null) return null;
+    if (rising === null && !this.environment.mayFall) return null;
+    if (rising === null) this.leave(cells);
+    rising?.draw(Infinity);
+    const paint = (texture: DataTexture | null, perCell: number, north = 0): PaintBefore[] => {
+      if (texture === null) return [];
+      const [first, end] = [touched.row0 + north - 1, touched.row1 + north + 2];
+      const now = paintBefore(texture, first * perCell, end * perCell);
+      const kept = rising?.before.paints.find((of) => of.texture === texture);
+      if (kept === undefined) return [now];
+      const firstRow = Math.min(now.firstRow, kept.firstRow);
+      return [{ ...kept, firstRow, endRow: Math.max(now.endRow, kept.endRow) }];
+    };
+    // The pools of light as they lie once the landmark's lamps are out, which is at once.
+    const unlit = (
+      pools: DataTexture | null,
+      reaching: (lights: readonly WorldLight[]) => readonly WorldLight[],
+      padded = 0
+    ): PaintBefore[] => {
+      const kept = paint(pools, POOL_PX_PER_CELL, padded);
+      const [was, now] = [reaching(this.worldLights), reaching(this.siteLights())];
+      for (const { pixels } of rising === null ? kept : []) {
+        const { width, height } = pools!.image;
+        const image = { data: pixels as Uint16Array, width, height };
+        relightPools(image, this.terrain!.cellM, was, now);
+      }
+      return kept;
+    };
+    const ring = apron?.lit ?? null;
+    const north = apron?.pads.north ?? 0;
+    const past = this.apronPools.value;
+    const beyond = past === NO_POOLS ? null : (past as DataTexture);
+    return {
+      cells: new Set([...(rising?.before.cells ?? []), ...cells]),
+      grid: rising?.before.grid ?? {
+        y: grid.y.slice(),
+        vertsX: grid.vertsX,
+        stepM: grid.stepM,
+      },
+      heightAt: rising?.before.heightAt ?? this.heightsNow(),
+      meshes:
+        rising?.before.meshes ??
+        [terrainMesh, apron?.mesh ?? null].flatMap((mesh) =>
+          mesh === null ? [] : [heightsBefore(mesh.geometry)]
+        ),
+      paints: [
+        ...paint(litSurface.albedo, SEABED_PX_PER_CELL),
+        ...paint(litSurface.relief, SEABED_PX_PER_CELL),
+        ...paint(this.detailTexture, 1),
+        ...paint(this.basaltTexture, 1),
+        ...paint(ring?.surface.albedo ?? null, LIT_APRON_PX_PER_CELL, north),
+        ...paint(ring?.surface.relief ?? null, LIT_APRON_PX_PER_CELL, north),
+        ...paint(ring?.silt?.strengthTexture ?? null, 1, north),
+        ...paint(ring?.silt?.basaltTexture ?? null, 1, north),
+        // What a beam is cut by, and what a hull hangs over: the ground as drawn.
+        ...paint(this.searchGround, GROUND_HEIGHT_PX_PER_CELL),
+        ...unlit(this.pools, (lights) => lights),
+        ...unlit(beyond, (lights) => this.pastEdge(lights), north),
+      ],
+    };
+  }
+
+  /** Keep what stands and shines on these cells, as it is, for as long as their old floor is drawn. */
+  private leave(cells: ReadonlySet<number>): void {
+    const terrain = this.terrain!;
+    const { cols, cellM } = terrain;
+    const on = (xM: number, zM: number): boolean =>
+      cells.has(Math.floor(zM / cellM) * cols + Math.floor(xM / cellM));
+    const standing = <T extends { xM: number; yM: number }>(sites: readonly T[]) =>
+      sites
+        .filter(({ xM, yM }) => on(xM, yM))
+        .map((site) => ({ ...site, floorY: this.groundYAt(site.xM, site.yM) }));
+    this.environment.leave(cells);
+    this.left = {
+      lights: this.siteLights().filter(({ x, z }) => on(x, z)),
+      embers: standing(ventEmbers(terrain, this.groundSeed)),
+      lamps: standing(civicLamps(terrain, this.groundSeed)),
+    };
+  }
+
+  /** Draw a landmark's rock coming up out of the ground that was there before the delta. */
+  private raiseRock(before: GroundBefore, late: readonly LateWrite[]): void {
+    // A ray must find the old floor while it is still drawn (`resolveGround`).
+    const { geometry } = this.terrainMesh!;
+    const lowest = before.grid.y.reduce((low, y) => Math.min(low, y), Infinity);
+    geometry.boundingBox!.min.y = Math.min(geometry.boundingBox!.min.y, lowest);
+    geometry.boundingBox!.getBoundingSphere(geometry.boundingSphere!);
+    const fromX = this.environment.fall?.xM ?? 0;
+    const grid = this.terrainGrid!;
+    this.rising = new RisingRock(before, grid.y, fromX, late);
+    // A hull's shadow lies on the drawn ground, which is not the grid's until the rock is whole.
+    this.groundShadows?.setGround({ ...grid, y: this.rising.drawnY });
+    this.syncRock();
+  }
+
+  /** A line or a wall along the map's edge goes with the drawn ground there (`syncRock`). */
+  private hangOnEdge(geometry: BufferGeometry): void {
+    const positions = geometry.getAttribute('position') as BufferAttribute;
+    const y = Float32Array.from({ length: positions.count }, (_, v) => positions.getY(v));
+    this.edges.push({ positions, y });
+  }
+
+  /**
+   * The rising rock on the fall's own clock, and what stands on it. Once that
+   * has run out the ground is drawn as it is, and dressed again without what
+   * was left on the old floor, which is under the rock by then.
+   */
+  private syncRock(): void {
+    const rock = this.rising;
+    if (rock === null) return;
+    const fall = this.environment.fall;
+    const moved = rock.draw(fall?.s ?? Infinity);
+    if (moved) this.groundShadows?.patched();
+    for (const { positions, y } of this.edges) {
+      for (let v = 0; v < y.length; v++) {
+        positions.setY(v, y[v]! - rock.lagAt(positions.getX(v), positions.getZ(v)));
+      }
+      positions.needsUpdate = true;
+    }
+    if (fall !== null) {
+      this.environment.sink(rock);
+      if (moved) {
+        this.standVolumes();
+        for (const light of this.left?.lights ?? []) {
+          if (this.sources !== null) dimSource(this.sources, light, rock.toCome(light.x, light.z));
+        }
+      }
+      return;
+    }
+    this.settleGround();
+    this.rebuildDressing(NO_CELLS);
+    this.syncEntities();
+  }
+
+  /** The ground is drawn as it is from here on, and nothing is left on what it was. */
+  private settleGround(): void {
+    if (this.rising !== null) this.groundShadows?.setGround(this.terrainGrid);
+    this.rising = null;
+    this.left = null;
+    this.environment.cutFall();
+    this.environment.leave(null);
   }
 
   /**
@@ -4344,7 +4626,7 @@ export class PerspectiveView {
    * shipped maps drawn eroded (seabed.ts `ERODED_MAPS`) would pay the whole
    * grid's re-read alone, and see no delta: a mission alone writes ground.
    */
-  private patchTerrain(touched: CellRect): void {
+  private patchTerrain(touched: CellRect, waits: boolean): LateWrite[] {
     const terrain = this.terrain;
     const mesh = this.terrainMesh;
     const grid = this.terrainGrid;
@@ -4352,7 +4634,7 @@ export class PerspectiveView {
     const texture = this.seabedTexture;
     if (terrain === null || mesh === null || grid === null || canvas === null || texture === null) {
       this.rebuildTerrain();
-      return;
+      return [];
     }
     const span = patchHeightGrid(
       grid,
@@ -4406,16 +4688,34 @@ export class PerspectiveView {
       patchGroundBasaltCells(this.basaltCells, terrain, touched);
       this.basaltTexture.needsUpdate = true;
     }
-    rebakeSeabedCells(
-      canvas,
-      terrain,
-      this.groundSeed,
-      this.seabedRange,
-      touched,
-      this.stones,
-      this.bakeOptions()
-    );
-    texture.needsUpdate = true;
+    // While a landmark comes down its new ground is not drawn yet, so its paint
+    // and the heights a beam is cut by wait (`raiseRock`), a column of cells to
+    // a call.
+    const options = this.bakeOptions();
+    const { groundSeed: seed, seabedRange: range, stones, litSurface, searchGround } = this;
+    const cells = rebakeRect(terrain, touched, this.erodedGround);
+    const late: LateWrite[] = [];
+    if (waits && litSurface !== null && searchGround !== null) {
+      const columns = columnsOf(cells, 1);
+      const paint = columns.map((rect) => ([albedo, relief]: readonly Pixels[]) => {
+        const lit = { ...litSurface.bake, albedo, relief } as LitBake;
+        bakeSeabedRect(canvas, terrain, seed, range, rect, stones, { ...options, lit });
+        texture.needsUpdate = true;
+      });
+      const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
+      const heights = columns.map(
+        (rect) =>
+          ([pixels]: readonly Pixels[]) =>
+            patchGroundHeights(pixels as Uint16Array, terrain, rect, groundY)
+      );
+      late.push(
+        { textures: [litSurface.albedo, litSurface.relief], calls: paint },
+        { textures: [searchGround], calls: heights }
+      );
+    } else {
+      rebakeSeabedCells(canvas, terrain, seed, range, touched, stones, options);
+      texture.needsUpdate = true;
+    }
     if (this.litSurface !== null) {
       // The rebake wrote the touched pixels' shade back to none.
       this.shadeLid(grid);
@@ -4427,12 +4727,14 @@ export class PerspectiveView {
     // A delta can change a cell's biome, and the water's hue is its biome's.
     if (this.waterHue !== null) repaintWaterHue(this.waterHue, terrain);
 
-    this.rebuildDressing();
+    this.rebuildDressing(late.length > 0 ? NO_CELLS : cells);
     // A ground delta can change a cell's biome, and the biome is the water's
     // propagation factor — so the field this shades from moved, not just the
     // heights it is written onto.
     this.refreshVeil();
-    this.syncEntities();
+    // What stands on a ground still to be drawn is where it was (`syncRock`).
+    if (late.length === 0) this.syncEntities();
+    return late;
   }
 
   /**
@@ -4444,15 +4746,12 @@ export class PerspectiveView {
    * the open water behind it.
    */
   private buildTerrainDressing(terrain: TerrainPayload, grid: HeightGrid): void {
+    this.edges = [];
     // The roofs (#1105): stone over each passage, risen clear of its ceiling,
     // a lintel over every mouth (passages.ts). Unlit like the ground they
     // stand in, and translucent-capable, because a roof over one of your own
     // hulls turns to glass (`openRoofs`). Rung 2, the stone.
-    for (const roof of this.roofs) {
-      roof.mesh.geometry.dispose();
-      roof.material.dispose();
-    }
-    this.roofs = [];
+    const worn = this.dropRoofs();
     const passages = roofedPassages(terrain);
     this.passages = passages;
     const linear = new Color();
@@ -4481,35 +4780,14 @@ export class PerspectiveView {
       );
       geometry.setAttribute(ROOF_GRAIN_ATTRIBUTE, new BufferAttribute(shape.grain, 3));
       geometry.setIndex(new BufferAttribute(shape.indices, 1));
-      // Double-sided: the underside is seen from inside a mouth, and the
-      // sides from either hand. Under High, opaque until it turns to glass:
-      // the world pass writes what survived the swim into alpha only for an
-      // opaque program (water.ts `installWaterFog`), and a blended stone there
-      // took no water at all and drew flat black at range (#1829). Low blends
-      // it always, as it did, so opening a roof never changes its program.
-      const material = new MeshBasicMaterial({
-        vertexColors: true,
-        toneMapped: false,
-        side: DoubleSide,
-        transparent: !this.high.on,
-      });
-      // Blended, it draws after the lamps it can hide, so it takes back their
-      // marks, and the halo falls on the stone and not round them (#2321).
-      coverLamps(material, !this.high.on);
-      installDisplayVeil(material);
-      // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
-      if (this.look !== 'sorrowgate' || this.high.on) {
-        installRoofStone(material, this.high.on ? 'relief' : 'paint');
-      }
+      const material = worn.shift() ?? this.roofMaterial();
       const mesh = new Mesh(geometry, material);
       // Under High the stone takes the rig's light, in the world pass.
-      if (this.high.on) {
-        installLitRoof(material, LIT_ALBEDO_GAIN);
-        mesh.layers.set(WORLD_LAYER);
-      }
+      if (this.high.on) mesh.layers.set(WORLD_LAYER);
       this.terrainDressing.add(mesh);
       this.roofs.push({ mesh, material });
     }
+    for (const spare of worn) spare.dispose();
     this.shadeRoofs();
 
     // Tunnel routes: one line per passage, mouth to mouth along it, drawn on
@@ -4568,10 +4846,13 @@ export class PerspectiveView {
     // The rim is rung 5 too, at the ladder's alpha. The skirt below it is
     // unnamed in §5 and placed on rung 1, the deep water the world ends in.
     if (!this.dreamStudy) {
-      const rim = perimeter.map((p) => new Vector3(p.x, p.y + 4, p.z));
+      const rim = new BufferGeometry().setFromPoints(
+        perimeter.map((p) => new Vector3(p.x, p.y + 4, p.z))
+      );
+      this.hangOnEdge(rim);
       this.terrainDressing.add(
         new LineLoop(
-          new BufferGeometry().setFromPoints(rim),
+          rim,
           new LineBasicMaterial({
             toneMapped: false,
             color: UI.glassStroke,
@@ -4603,6 +4884,7 @@ export class PerspectiveView {
       new BufferAttribute(new Float32Array(skirtPositions), 3)
     );
     skirtGeometry.setIndex(skirtIndices);
+    this.hangOnEdge(skirtGeometry);
     // Fogged, unlike before the water landed (#836): the skirt is the wall
     // the world ends at, and a wall that stays crisp while the seabed in
     // front of it dissolves is the hard edge this whole change exists to
@@ -4620,6 +4902,31 @@ export class PerspectiveView {
     this.terrainDressing.add(skirt);
   }
 
+  private roofMaterial(): MeshBasicMaterial {
+    // Double-sided: the underside is seen from inside a mouth, and the
+    // sides from either hand. Under High, opaque until it turns to glass:
+    // the world pass writes what survived the swim into alpha only for an
+    // opaque program (water.ts `installWaterFog`), and a blended stone there
+    // took no water at all and drew flat black at range (#1829). Low blends
+    // it always, as it did, so opening a roof never changes its program.
+    const material = new MeshBasicMaterial({
+      vertexColors: true,
+      toneMapped: false,
+      side: DoubleSide,
+      transparent: !this.high.on,
+    });
+    // Blended, it draws after the lamps it can hide, so it takes back their
+    // marks, and the halo falls on the stone and not round them (#2321).
+    coverLamps(material, !this.high.on);
+    installDisplayVeil(material);
+    // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
+    if (this.look !== 'sorrowgate' || this.high.on) {
+      installRoofStone(material, this.high.on ? 'relief' : 'paint');
+    }
+    if (this.high.on) installLitRoof(material, LIT_ALBEDO_GAIN);
+    return material;
+  }
+
   /** Vent embers as one Points cloud: per-ember flicker rides the colour
    * attribute under additive blending, so 400 embers stay one draw call.
    * The 5 Hz step and the SPEC ember hue are seabed.ts's, unchanged.
@@ -4630,20 +4937,31 @@ export class PerspectiveView {
    * is a few more points, not another draw call, and it takes the veil and
    * the swim the same way. */
   private buildEmbers(terrain: TerrainPayload): void {
-    this.disposeEmbers();
-    const embers = ventEmbers(terrain, this.groundSeed);
-    const lamps = civicLamps(terrain, this.groundSeed);
+    const worn = this.dropEmbers();
+    const embers: LeftBehind['embers'] = [
+      ...ventEmbers(terrain, this.groundSeed),
+      ...(this.left?.embers ?? []),
+    ];
+    const lamps: LeftBehind['lamps'] = [
+      ...civicLamps(terrain, this.groundSeed),
+      ...(this.left?.lamps ?? []),
+    ];
     this.emberPhases = embers.map((e) => e.phase);
-    this.emberPositions = [...embers, ...lamps].map((e) => ({ xM: e.xM, yM: e.yM }));
+    const all = [...embers, ...lamps];
+    this.emberPositions = all.map((e) => ({ xM: e.xM, yM: e.yM }));
     const count = this.emberPositions.length;
-    if (count === 0) return;
+    if (count === 0) {
+      worn?.dispose();
+      return;
+    }
     const emberPositions = new Float32Array(count * 3);
     const emberColors = new Float32Array(count * 3);
-    this.emberPositions.forEach((at, i) => {
+    all.forEach((at, i) => {
       emberPositions[i * 3] = at.xM;
       // A lamp stands lower than an ember's glow: "few, low"
       // (docs/habitats-art-brief.md, Sorrowgate).
-      emberPositions[i * 3 + 1] = this.groundYAt(at.xM, at.yM) + (i < embers.length ? 6 : 3);
+      const floorY = at.floorY ?? this.groundYAt(at.xM, at.yM);
+      emberPositions[i * 3 + 1] = floorY + (i < embers.length ? 6 : 3);
       emberPositions[i * 3 + 2] = at.yM;
     });
     const emberGeometry = new BufferGeometry();
@@ -4653,7 +4971,15 @@ export class PerspectiveView {
       VEIL_SHADE_ATTRIBUTE,
       new BufferAttribute(new Float32Array(count * 3).fill(1), 3)
     );
-    const emberMaterial = new PointsMaterial({
+    this.embers = new Points(emberGeometry, worn ?? this.emberMaterial());
+    this.embers.name = 'vent_embers';
+    this.embers.renderOrder = 1;
+    this.scene.add(this.embers);
+    this.emberBucket = -1;
+  }
+
+  private emberMaterial(): PointsMaterial {
+    const material = new PointsMaterial({
       toneMapped: false,
       size: 55,
       sizeAttenuation: true,
@@ -4670,12 +4996,8 @@ export class PerspectiveView {
       // A point without a map rasterises as a square; an ember is a glow.
       map: this.emberSpriteTexture(),
     });
-    installDisplayVeil(emberMaterial);
-    this.embers = new Points(emberGeometry, emberMaterial);
-    this.embers.name = 'vent_embers';
-    this.embers.renderOrder = 1;
-    this.scene.add(this.embers);
-    this.emberBucket = -1;
+    installDisplayVeil(material);
+    return material;
   }
 
   /**
@@ -5576,12 +5898,13 @@ export class PerspectiveView {
    */
   private patchApron(
     cells: readonly { index: number; floorM: number; ceilingM: number; biome: number }[],
-    touched: CellRect
-  ): void {
+    touched: CellRect,
+    waits: boolean
+  ): LateWrite[] {
     const apron = this.apron;
     const terrain = this.terrain;
     const missionGrid = this.terrainGrid;
-    if (apron === null || terrain === null) return;
+    if (apron === null || terrain === null) return [];
     const { west, north } = apron.pads;
     for (const cell of cells) {
       if (cell.index < 0 || cell.index >= terrain.floor.length) continue;
@@ -5598,7 +5921,7 @@ export class PerspectiveView {
       touched.col1 >= terrain.cols - 2 ||
       touched.row1 >= terrain.rows - 2;
     const { mesh, grid, canvas, texture } = apron;
-    if (!reachesEdge || mesh === null || grid === null || missionGrid === null) return;
+    if (!reachesEdge || mesh === null || grid === null || missionGrid === null) return [];
     const shifted: CellRect = {
       col0: touched.col0 + west,
       row0: touched.row0 + north,
@@ -5633,16 +5956,24 @@ export class PerspectiveView {
       rebakeSeabedCells(canvas, apron.terrain, this.groundSeed, this.seabedRange, shifted);
       texture.needsUpdate = true;
     }
-    if (apron.lit !== null) {
-      // The cells and the ring round them, as the mission's own rebake takes.
-      bakeLitApron(apron.lit.surface, apron.terrain, this.groundSeed, this.seabedRange, {
-        col0: Math.max(0, shifted.col0 - 1),
-        row0: Math.max(0, shifted.row0 - 1),
-        col1: Math.min(apron.terrain.cols - 1, shifted.col1 + 1),
-        row1: Math.min(apron.terrain.rows - 1, shifted.row1 + 1),
-      });
-      if (apron.lit.silt !== null) patchApronSilt(apron.lit.silt, apron.terrain, shifted);
+    if (apron.lit === null) return [];
+    const { surface, silt } = apron.lit;
+    if (silt !== null) patchApronSilt(silt, apron.terrain, shifted);
+    // The cells and the ring round them, as the mission's own rebake takes.
+    const { groundSeed: seed, seabedRange: range } = this;
+    const { terrain: padded } = apron;
+    const rect = rebakeRect(padded, shifted);
+    if (!waits) {
+      bakeLitApron(surface, padded, seed, range, rect);
+      return [];
     }
+    // As many pixels to a call as a column of the mission's.
+    const calls = columnsOf(rect, (SEABED_PX_PER_CELL / LIT_APRON_PX_PER_CELL) ** 2).map(
+      (part) =>
+        ([albedo, relief]: readonly Pixels[]) =>
+          shadeLitApron({ ...surface.bake, albedo, relief } as LitBake, padded, seed, range, part)
+    );
+    return [{ textures: [surface.albedo, surface.relief], calls }];
   }
 
   /**
@@ -5703,7 +6034,7 @@ export class PerspectiveView {
     if (outside !== undefined) return true;
     if (past) return this.meetsNoPlane(clientX, clientY, place);
     const { origin, direction } = RAY_TMP.ray;
-    const along = groundPlaneT(origin.y, direction.y, this.groundYAt(this.target.x, this.target.z));
+    const along = groundPlaneT(origin.y, direction.y, this.drawnYAt(this.target.x, this.target.z));
     return (
       exteriorDistanceM(placed, {
         x: origin.x + direction.x * along,
@@ -5718,16 +6049,17 @@ export class PerspectiveView {
     return this.pickPlane(clientX, clientY, this.focusDepth()) === null;
   }
 
-  /**
-   * How much water stands over this patch of ground, in metres.
-   *
-   * The conn view owns the ground, so the overlay painter asks it rather than
-   * running the heightfield a second time — the same rule `projectPoint` and
-   * `resolveGround` follow. 0 before a terrain arrives, which reads as "no
-   * column here" to the one caller that needs it.
-   */
+  /** How much water stands over this patch of ground, in metres. 0 before a terrain arrives. */
   seabedDepthAt(xM: number, yM: number): number {
-    const terrain = this.terrain;
+    return this.depthOn(this.terrain, this.apron, xM, yM);
+  }
+
+  private depthOn(
+    terrain: TerrainPayload | null,
+    apron: typeof this.apron,
+    xM: number,
+    yM: number
+  ): number {
     // A placed view with no session's ground — the board, a travel — stands
     // on the atlas as it is drawn (docs/world-map.md §7.6).
     if (terrain === null) return this.worldRegion === null ? 0 : this.atlasGroundAt(xM, yM);
@@ -5735,7 +6067,6 @@ export class PerspectiveView {
     // overview's across the seam band, and past the detail the overview's, as
     // each is drawn: so an eye that orbits out keeps its clearance over what
     // is under it (§7.4 rule 1), and a point projected there lands on it.
-    const apron = this.apron;
     const region = this.worldRegion;
     const rect = this.missionRect();
     if (
@@ -5797,6 +6128,46 @@ export class PerspectiveView {
   private groundYAt(xM: number, zM: number): number {
     if (this.terrain === null && this.worldRegion === null) return 0;
     return depthToWorldY(this.seabedDepthAt(xM, zM));
+  }
+
+  /**
+   * The height the ground is drawn at: its own, but where rock is still coming
+   * up out of the old floor (risingRock.ts, #2435). What is drawn on the ground
+   * stands here, a hull, a beam's aim and the foot of a mark, and so does the
+   * camera's focus. A shadow lies on the mesh itself (`RisingRock.drawnY`). What
+   * an order or a readout says is the ground's own.
+   */
+  private drawnYAt(xM: number, zM: number): number {
+    const y = this.groundYAt(xM, zM);
+    return y - (this.rising?.underAt(xM, zM, y) ?? 0);
+  }
+
+  /**
+   * The same as a depth, metres: how deep the camera's focus may go, and where
+   * the column under a contact of no known depth ends.
+   *
+   * The conn view owns the ground, so the overlay painter asks it rather than
+   * running the heightfield a second time — the same rule `projectPoint` and
+   * `resolveGround` follow. 0 before a terrain arrives, which reads as "no
+   * column here" to that caller.
+   */
+  drawnDepthAt(xM: number, zM: number): number {
+    const depthM = this.seabedDepthAt(xM, zM);
+    const under = this.rising?.underAt(xM, zM, depthToWorldY(depthM)) ?? 0;
+    return depthM + under / DEPTH_VISUAL_M_PER_M;
+  }
+
+  /** The ground's height at a place as it is now, for whoever asks once a delta has written over it. */
+  private heightsNow(): (xM: number, zM: number) => number {
+    const kept = (terrain: TerrainPayload): TerrainPayload => ({
+      ...terrain,
+      floor: [...terrain.floor],
+      ceiling: [...terrain.ceiling],
+      biomes: [...terrain.biomes],
+    });
+    const terrain = kept(this.terrain!);
+    const apron = this.apron === null ? null : { ...this.apron, terrain: kept(this.apron.terrain) };
+    return (xM, zM) => depthToWorldY(this.depthOn(terrain, apron, xM, zM));
   }
 
   private spriteTexture(key: string, canvas: HTMLCanvasElement): CanvasTexture {
@@ -6044,7 +6415,7 @@ export class PerspectiveView {
     // The sync hides the sprite exactly when the model is showing.
     const model = handle.mesh.visible ? null : handle.model;
     const y = depthToWorldY(depthM);
-    const groundY = this.groundYAt(x, z);
+    const groundY = this.drawnYAt(x, z);
     // The clearance rides the scale: a bottomed hull drawn four times over
     // would otherwise bury half its own height in the seabed at survey zoom.
     const hullY = Math.max(y, groundY + 4 * draw);
@@ -6231,7 +6602,7 @@ export class PerspectiveView {
       hulls,
       FACTION_PALETTE[this.faction].glow,
       { x: this.target.x, z: this.target.z },
-      (x, z) => this.groundYAt(x, z),
+      (x, z) => this.drawnYAt(x, z),
       structures
     );
     this.searchReading = { lights };
@@ -6605,7 +6976,7 @@ export class PerspectiveView {
           x: at.x,
           z: at.y,
           worldY: depthToWorldY(at.depth),
-          groundY: this.groundYAt(at.x, at.y),
+          groundY: this.drawnYAt(at.x, at.y),
         };
       },
       this.drawScale,
@@ -6653,7 +7024,7 @@ export class PerspectiveView {
     // onto a 400 m plateau is asking to sit inside rock, and the answer is the
     // same one terrain gives a hull — the ground raises it.
     if (this.focusDepthM !== null) {
-      const seabed = this.seabedDepthAt(this.target.x, this.target.z);
+      const seabed = this.drawnDepthAt(this.target.x, this.target.z);
       this.focusDepthM = Math.min(seabed, Math.max(0, this.focusDepthM));
     }
   }
@@ -6665,7 +7036,7 @@ export class PerspectiveView {
    */
   private focusY(): number {
     return this.focusDepthM === null
-      ? this.groundYAt(this.target.x, this.target.z)
+      ? this.drawnYAt(this.target.x, this.target.z)
       : depthToWorldY(this.focusDepthM);
   }
 
@@ -6694,7 +7065,7 @@ export class PerspectiveView {
       // shortened: the player keeps the framing they asked for, and the camera
       // keeps looking at the thing they pointed it at — a shortened dolly would
       // silently zoom them in every time they swung past a ridge.
-      const floorY = this.groundYAt(eyeX, eyeZ) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+      const floorY = this.drawnYAt(eyeX, eyeZ) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
       if (eyeY < floorY) eyeY = floorY;
 
       this.camera.position.set(eyeX, eyeY, eyeZ);
@@ -6741,7 +7112,7 @@ export class PerspectiveView {
     eye.addScaledVector(right, SWAY_TMP.right * frameM).addScaledVector(up, SWAY_TMP.up * frameM);
     // A heave that would dip the eye under its clearance is lifted straight
     // up rather than re-aimed: still a translation, and still clear of rock.
-    const floorY = this.groundYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
+    const floorY = this.drawnYAt(eye.x, eye.z) + EYE_CLEARANCE_M * DEPTH_VISUAL_M_PER_M;
     if (eye.y < floorY) eye.y = floorY;
   }
 
@@ -6997,7 +7368,7 @@ export class PerspectiveView {
         // The active palette's tokens, read on the bucket as a mark's ink is
         // read on its draw (palette.ts): this cloud follows a palette changed
         // mid-match within one step of its own flicker. There is one cloud:
-        // a rebuild disposes the last (`disposeEmbers`, #1906).
+        // a rebuild disposes the last (`dropEmbers`, #1906).
         const ember = EMBER_COLOR.setHex(WORLD_LIGHT.vent);
         LAMP_COLOR.setHex(WORLD_LIGHT.civic);
         const eye = this.camera.position;
@@ -7042,6 +7413,7 @@ export class PerspectiveView {
         Math.min(1000 / SIM.ECHO_HZ, Math.max(0, now - this.decorationArrivedMs)),
       this.camera.position
     );
+    this.syncRock();
     for (const detail of this.drawnDetails()) detail.props.tick(now, this.waterReach);
     this.connParts.mark('decor', performance.now());
 
@@ -7065,7 +7437,11 @@ export class PerspectiveView {
     if (Math.abs(scale - this.drawScale) > 1e-3) {
       this.drawScale = scale;
       this.syncEntities();
-    } else if (this.motion.animating(now) || this.ordnanceMotion.animating(now)) {
+    } else if (
+      this.motion.animating(now) ||
+      this.ordnanceMotion.animating(now) ||
+      this.rising !== null
+    ) {
       // Own hulls and own ordnance glide between Echo ticks (docs/ui-ux.md
       // §12); contacts do not, and the chart owns those. A still fleet costs
       // the frame nothing.
@@ -7084,7 +7460,7 @@ export class PerspectiveView {
     this.wrecks.tick(
       now,
       this.drawScale,
-      (x, z) => this.groundYAt(x, z) + 4 * this.drawScale,
+      (x, z) => this.drawnYAt(x, z) + 4 * this.drawScale,
       this.reducedMotion
     );
     this.hits.tick(now);
@@ -7628,7 +8004,7 @@ export class PerspectiveView {
             ? null
             : { triangles: this.outer.triangles, bytes: litGroundBytes(this.outer.surface) },
         // The world's own sources lighting this ground and its water.
-        worldLights: this.worldLightCount,
+        worldLights: this.worldLights.length,
         // Own hulls throwing a searchlight this frame (searchlights.ts).
         searchlights: this.high.on ? searchlightCount() : 0,
         // The casters' target, once a beam was thrown (searchlightCast.ts).

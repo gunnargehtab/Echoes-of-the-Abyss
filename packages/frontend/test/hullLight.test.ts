@@ -44,7 +44,7 @@ import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { LEFT_ATTRIBUTE } from '../src/game/hullWreck.ts';
 import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
-import { NO_CASTER } from '../src/game/searchlights.ts';
+import { groundHeightTexture, NO_CASTER } from '../src/game/searchlights.ts';
 import { poolTexture, sourceCells, worldLightsOf } from '../src/game/worldLights.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
@@ -386,7 +386,8 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     const terrain = { cols: 2, rows: 2, cellM: 250 } as TerrainPayload;
     const groundY = (xM: number, yM: number) => -100 - xM / 10 - yM / 100;
     const lights = worldLightsOf([{ family: 'vent', xM: 250, yM: 250 }], groundY);
-    const texture = poolTexture(terrain, lights, groundY);
+    const heights = groundHeightTexture(terrain, groundY).image.data as Uint16Array;
+    const texture = poolTexture(terrain, lights, heights);
     const data = texture.image.data as Uint16Array;
     const width = texture.image.width;
     const mPerPx = 500 / width;

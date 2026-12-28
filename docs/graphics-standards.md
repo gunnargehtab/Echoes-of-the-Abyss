@@ -572,8 +572,11 @@ prologue's look already stands 50,356 prop triangles after the collapse, so the 
 reaches 62,356 of 120,000. Its silt sift is one more `Points` of at most 256 motes, moved
 in its vertex shader as the vent steam is. The collapse cloud is one more of at most 384
 motes, alive only for the 14 s after the ground change, and the only cost the collapse
-adds: its debris is the ruined state's own parts, inside its four calls. At High dust
-stands in for that cloud
+adds: its debris is the ruined state's own parts, inside its four calls. At High the arch's
+own stones are three calls more for 4 s, 4,186 triangles
+([#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435)). While the rock
+comes up behind them, for 5.1 s at most, a frame writes the vertices and the pixels that
+differ between two grounds already built, and rebuilds neither. Dust stands in for that cloud
 ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)): one
 instanced draw of at most 384 puffs into the scatter pass, for 20.5 s, whose cost is the
 pixels it covers. High's frame time bounds it, read with the dust held at its densest.

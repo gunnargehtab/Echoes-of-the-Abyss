@@ -40,6 +40,7 @@ import {
 import { HIGH_GRAPHICS } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { WORLD_LIGHT, type WorldLightFamily } from './palette.ts';
+import { GROUND_HEIGHT_PX_PER_CELL } from './searchlights.ts';
 
 /** One world-owned source, in the scene's metres, with its family's linear colour. */
 export interface WorldLight {
@@ -237,23 +238,25 @@ export function poolIrradiance(light: WorldLight, dM: number): number {
 /**
  * Plan pixels a cell of the pool texture: 15.6 m a pixel on a 250 m cell,
  * under the narrowest family's pool. Half-float RGBA, so 2 MB for a
- * 32 × 32-cell map.
+ * 32 × 32-cell map. The same pixels the ground's heights are read at.
  */
-export const POOL_PX_PER_CELL = 16;
+export const POOL_PX_PER_CELL = GROUND_HEIGHT_PX_PER_CELL;
 
 /**
  * The light the ground takes from every source, as a plan texture: linear
  * half-float RGB, row 0 the north edge as the skin's is, filtered. Static,
  * as the sources are: a ground delta rebuilds it with the dressing.
  *
- * Alpha is the drawn ground's height at the pixel, where `groundY` is given:
+ * Alpha is the drawn ground's height at the pixel, where `heights` are given:
  * a hull over the ground takes the pool under it by how far over it hangs
- * (hullLight.ts). The ground itself never reads it.
+ * (hullLight.ts). The ground itself never reads it. They are the half floats of
+ * the searchlights' own texture (`groundHeightTexture`), taken as they lie:
+ * reading the ground for them again took as long as the first time (#2440).
  */
 export function poolTexture(
   terrain: TerrainPayload,
   lights: readonly WorldLight[],
-  groundY: ((xM: number, yM: number) => number) | null = null
+  heights: ArrayLike<number> | null = null
 ): DataTexture {
   const width = terrain.cols * POOL_PX_PER_CELL;
   const height = terrain.rows * POOL_PX_PER_CELL;
@@ -277,15 +280,13 @@ export function poolTexture(
   }
   const data = new Uint16Array(width * height * 4);
   for (let i = 0; i < width * height; i++) {
-    data[i * 4] = DataUtils.toHalfFloat(sum[i * 3]!);
-    data[i * 4 + 1] = DataUtils.toHalfFloat(sum[i * 3 + 1]!);
-    data[i * 4 + 2] = DataUtils.toHalfFloat(sum[i * 3 + 2]!);
-    data[i * 4 + 3] = DataUtils.toHalfFloat(
-      groundY === null
-        ? 1
-        : groundY(((i % width) + 0.5) * mPerPx, (Math.floor(i / width) + 0.5) * mPerPx)
-    );
+    // Most of a map lies in no pool, and its zeros are zero already (#2440).
+    for (let k = 0; k < 3; k++) {
+      const light = sum[i * 3 + k]!;
+      if (light !== 0) data[i * 4 + k] = DataUtils.toHalfFloat(light);
+    }
   }
+  layPoolHeights(data, heights ?? new Uint16Array(width * height).fill(DataUtils.toHalfFloat(1)));
   const texture = new DataTexture(data, width, height, RGBAFormat, HalfFloatType);
   texture.name = 'world-light-pools';
   texture.flipY = false;
@@ -295,6 +296,66 @@ export function poolTexture(
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
   return texture;
+}
+
+/** The pools as they lie in memory: `poolTexture`'s own, or a copy of them. */
+export interface PoolImage {
+  data: Uint16Array;
+  width: number;
+  height: number;
+}
+
+/** Hand every pixel the ground's height there, as `poolTexture` takes it. */
+export function layPoolHeights(data: Uint16Array, heights: ArrayLike<number>): void {
+  for (let i = 0; i < heights.length; i++) data[i * 4 + 3] = heights[i]!;
+}
+
+/**
+ * Lay the pools again under other lights, on the pixels that a light which came
+ * or went reaches: what `poolTexture` lays there, to the bit. A ground delta
+ * changes a few of a map's hundred, and laying them all again took most of the
+ * frame it arrives in (#2440). The caller uploads it.
+ */
+export function relightPools(
+  { data, width, height }: PoolImage,
+  cellM: number,
+  was: readonly WorldLight[],
+  now: readonly WorldLight[]
+): void {
+  const mPerPx = cellM / POOL_PX_PER_CELL;
+  const key = ({ x, z, r, g, b }: WorldLight): string => [x, z, r, g, b].join();
+  const [had, has] = [was, now].map((lights) => new Set(lights.map(key)));
+  const laid = new Uint8Array(width * height);
+  for (const { x, z, radiusM } of [
+    ...was.filter((light) => !has!.has(key(light))),
+    ...now.filter((light) => !had!.has(key(light))),
+  ]) {
+    const near = now.filter(
+      (light) => Math.hypot(light.x - x, light.z - z) < light.radiusM + radiusM + 3 * mPerPx
+    );
+    const reach = Math.ceil(radiusM / mPerPx);
+    const [cx, cy] = [Math.floor(x / mPerPx), Math.floor(z / mPerPx)];
+    for (let py = Math.max(0, cy - reach); py <= Math.min(height - 1, cy + reach); py++) {
+      for (let px = Math.max(0, cx - reach); px <= Math.min(width - 1, cx + reach); px++) {
+        const i = py * width + px;
+        if (laid[i] === 1) continue;
+        laid[i] = 1;
+        let [r, g, b] = [0, 0, 0];
+        for (const light of near) {
+          const d = Math.hypot((px + 0.5) * mPerPx - light.x, (py + 0.5) * mPerPx - light.z);
+          const e = poolIrradiance(light, d);
+          if (e <= 0) continue;
+          // Rounded at each step, as the sums of the whole texture are.
+          r = Math.fround(r + light.r * e);
+          g = Math.fround(g + light.g * e);
+          b = Math.fround(b + light.b * e);
+        }
+        data[i * 4] = DataUtils.toHalfFloat(r);
+        data[i * 4 + 1] = DataUtils.toHalfFloat(g);
+        data[i * 4 + 2] = DataUtils.toHalfFloat(b);
+      }
+    }
+  }
 }
 
 /** How far a source lights a hull, metres (`HULL_SOURCE.REACH`). */
@@ -326,6 +387,8 @@ export interface SourceCells {
   cellM: number;
   /** The most sources one cell holds: what a fragment there prices. */
   most: number;
+  /** Where in the texture each light's power lies: a place for every cell it reaches. */
+  places: ReadonlyMap<WorldLight, readonly number[]>;
 }
 
 /**
@@ -365,10 +428,12 @@ export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight
   }
   const height = Math.ceil((runs.length + 2 * held) / SOURCE_TEXELS_WIDE);
   const data = new Float32Array(SOURCE_TEXELS_WIDE * height * 4);
+  const places = new Map(lights.map((light): [WorldLight, number[]] => [light, []]));
   let next = runs.length;
   runs.forEach((run, cell) => {
     data.set([next, run.length], cell * 4);
     for (const light of run) {
+      places.get(light)!.push((next + 1) * 4);
       data.set([light.x, light.y, light.z, sourceReachM(light)], next * 4);
       data.set(
         [light.r * SHARE, light.g * SHARE, light.b * SHARE, (light.radiusM * GLOW) ** 2],
@@ -384,7 +449,19 @@ export function sourceCells(terrain: TerrainPayload, lights: readonly WorldLight
   texture.magFilter = texture.minFilter = NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
-  return { texture, cols, rows, cellM, most };
+  return { texture, cols, rows, cellM, most, places };
+}
+
+/** Leave a light this much of its power, 0 to 1, for every hull that reads it. */
+export function dimSource({ texture, places }: SourceCells, light: WorldLight, left: number): void {
+  const power = left * HIGH_GRAPHICS.HULL_SOURCE.SHARE;
+  for (const at of places.get(light) ?? []) {
+    (texture.image.data as Float32Array).set(
+      [light.r * power, light.g * power, light.b * power],
+      at
+    );
+  }
+  texture.needsUpdate = true;
 }
 
 /** Floats a light is, as the volume pass's instances take it. */

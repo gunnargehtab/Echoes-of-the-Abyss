@@ -460,7 +460,7 @@ describe('the court at High (#2378)', () => {
     type Inner = {
       environment: EnvironmentLayer;
       pools: DataTexture | null;
-      worldLightCount: number;
+      worldLights: readonly unknown[];
       groundYAt(xM: number, yM: number): number;
     };
     const view = world.conn as unknown as Inner;
@@ -479,7 +479,7 @@ describe('the court at High (#2378)', () => {
       };
       assert.equal(quality('high'), 'high');
       world.frame(1);
-      const without = view.worldLightCount;
+      const without = view.worldLights.length;
 
       // The model lands: the layer stands it itself, as a template's `onReady` does.
       primeLandmarkTemplate(template, 'sorrowgate', false, true);
@@ -488,7 +488,11 @@ describe('the court at High (#2378)', () => {
       assert.equal(lamps.length, LAMP_COUNT);
       const dark = lamps.map(under);
       world.frame(1);
-      assert.equal(view.worldLightCount, without + LAMP_COUNT, 'its lamps are lights of the world');
+      assert.equal(
+        view.worldLights.length,
+        without + LAMP_COUNT,
+        'its lamps are lights of the world'
+      );
       const lit = lamps.map(under);
       lit.forEach((red, i) => assert.ok(red > dark[i]! + 1, `lamp ${i}: ${dark[i]} to ${red}`));
       const stood = view.pools;

@@ -283,7 +283,7 @@ contract reads:
 | --- | --- |
 | Where it is written | A shared table of public landmarks keyed by map id, beside `SORROWGATE_GROUND` in `packages/shared/src/ground.ts` but outside it, since `MapGround` holds ground alone by its own comment. It names the slug, the anchor (2550, 2125), yaw 0, the anchor cells and the origin's floor, 1,600 m. Public map data, identical for every client and every mission on the ground. The client imports it; the backend never does, so the simulation cannot read it |
 | State | Intact while all three anchor cells are water; ruined once any is rock in the published grid. Nothing else switches it |
-| Join | A session whose first ground already holds the collapse, such as a reload after 10:40, draws the ruined state from its first frame and plays no sequence |
+| Join | A session whose first ground already holds the collapse, such as a reload after 10:40, draws the ruined state from its first frame and plays no sequence. So does a reconnection, which hands the opening ground and its history over before a frame |
 | Baseline | Every layer that stands the map's props stands the arch too, in the state its own cells give: the region's baseline detail, on the board and in travel, stands it intact from the literal, and the session's layer from the received ground. The join trades like for like ([world-map.md](world-map.md) §7.6, #1488), so a travel waits for the arch's model as for every prop's (#2265), in the copy its session's quality draws (#2378). On the board the 570 m arch draws about 29 px, at canonical scale, where the frame holds Sorrowgate's detail: a tall window's does, and a wide one's two details are nearer regions ([world-map.md](world-map.md) §7.5) |
 | Locality | Both states stay inside the anchor cells and the one-cell ring a ground delta re-shades. A delta elsewhere never touches the arch |
 | Budget | One instance from the prop reservation, spent after the fields and before the scatter: four calls standing, 12,000 triangles at most. With the look's 50,356, that is 62,356 of 120,000 |
@@ -315,11 +315,15 @@ gate 6 for cost. Its numbers:
 | Flicker | A lamp dips to 60 % for one or two 200 ms buckets, at most once in any 2 s; no two lamps dip in one bucket; never above the steady level | No dips |
 | Sift | At most 8 sites on the intact state and 4 on the ruined; at most 256 motes; sinks only, at no more than twice the marine snow's rate, stepping on the 5 Hz grid as the field haze does; the silt colour, capped at 0.10 of it | Held still |
 | Sway | At most six hung fittings, at most 1.5 m at the free end, periods 9–14 s; each fitting's axis is its own, spread over at least 120° across the set | Held at rest |
-| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High that cloud is lit dust in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no cloud and no dust |
+| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High the arch comes down in its own stones, all of them under the floor within 4 s and none past Z +150, with the picture of the new rock coming up behind them, whole within 5.1 s ([§12](#the-fall-of-the-stones)); and that cloud is lit dust in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no stones, no cloud and no dust |
 
 Before 10:40 the lamps mark the station the flight holds. After it the Upper Concourse's
 lamps are again the one warm thing in the frame, which is the way up (#1533). The
-collapse dresses the ground change; it never delays, precedes or replaces it.
+collapse dresses the ground change; it never delays, precedes or replaces it. What the client
+tells is the new ground's from the frame it arrives in: where an order goes, the depth a
+readout gives, the survey's ink. At High the *picture* of the new rock alone may follow, by at
+most 5.1 s and only while the arch's own stones come down, with what is drawn on the ground.
+Drawn at once, the rock covered the arch before a stone could move.
 
 ## 9. Shot specification
 
@@ -850,7 +854,7 @@ Radicals, on the same map, keeps the silt alone and stands no arch.
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
 | The hulls | The Commune's laminate | The surface High draws on every own hull |
 | The far ground | The distance grade | None: High's own water takes the far ground |
-| The collapse | Lamps dark, debris, a cloud | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
+| The collapse | Lamps dark, debris, a cloud. The arch is gone in the frame of the change | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. The arch comes down in its own stones ([below](#the-fall-of-the-stones)). For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
 | A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
 
 **The lamps have a whole civic light's power, as every lamp of the city has.** The owner took
@@ -880,6 +884,119 @@ line by about a point: "H, capitals" holds in the east, 26.7 over 25.9, and the 
 brightest window passes the laminate, 33.6 over 33.2
 ([the run](screenshots/issue-2378/gpu/README.md#the-arch-studys-readings)).
 
+### The fall of the stones
+
+*Accepted as built by the owner on 28 December 2026
+([#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435)), on
+[the named GPU's frames](screenshots/issue-2435/gpu/README.md), where gate 6 passes at 2.67 ms
+of 8. How it was built and picked is in [issue-2435](screenshots/issue-2435/README.md).*
+
+The file holds the arch whole and in ruins, and nothing between. So at 10:40 the standing arch
+was swapped for the ruin in one frame, behind a wall of rock that covered both. The owner,
+27 December 2026: "The collapse would need a couple of seconds for the structure to fall
+apart." On 28 December they picked from three films on Look Calls. **All at once**, every
+stone lets go and the arch is down in 2.5 s: quick, and hard to follow. **Sinking** in one
+piece for a second and then shattering, it is down in 3 s, and its breaking is lost in the
+dust. **The crown first** is taken (recommended): the crown drops out, the two sides stand a
+moment and topple in after it, and the feet go last, down in 4 s. What gives way is seen. Low
+keeps the swap, the owner's call over both qualities (recommended).
+
+- **They are the arch's own stones.** A solid of the file is a stone. The ring is cut into
+  voussoirs of ten degrees, and a block wider than a stone is cut again, out of line as bonded
+  masonry is: 218 stones, in the standing arch's own materials. Until one lets go they are the
+  arch exactly, so the frame of the change shows what the frame before it did, but for the
+  lamps.
+- **None falls on the flight's station.** What falls from high goes south, to the new wall's
+  face, where it is seen against the rock. However a stone turns, no corner of it passes
+  Z +150, the ruin's own rubble. The flight's seats begin at Z +155. Over a hull in the span
+  itself they do fall, and the rock then carries it up and leaves it on top
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §9).
+- **The rock comes up behind them.** Its picture starts 1.6 s after the change and heaps up in
+  lumps, beside the arch first: whole after 4.5 s there, and after 5.1 s at the ends of its
+  row. Its paint, the map's rim, the ground round the map and what stands on the rock come up
+  with it. The survey's ink does not wait: it says where rock is, and rock is there.
+- **What is drawn on the ground goes with the drawn rock** (recommended, taken): the camera's
+  focus, a hull with its shadow, the floor a lost one sinks to, the aim of its beam, and the foot
+  of a mark or of an unknown contact's column. Put on the new ground at once, a view centred on
+  the arch leapt 300 m up and off the fall, and a hull in the span hung there in open water.
+  Easing the camera up alone would leave the hull hanging. A free flight alone is stopped by the
+  new rock from the first frame: an eye let in under the arch would be shut in it.
+- **The old floor keeps what is on it until then.** Its ruins, corals and vents stand, smoke
+  and shine where they did, and their light goes out as the rock comes over it. Switched off
+  with the change, they left a dark floor lying bare for 1.6 s.
+- **The stones throw no shadow.** A hull's searchlight lights them as it lit the arch, and shines
+  on between them. The ruin stops it once the rock is whole.
+- **The frame of the change is a cheap one.** The new paint is not drawn for 1.5 s, so it is
+  baked a column of cells a frame until then, and only the heights that moved are read again.
+  Baked and read at once, they held the page for 0.3 s on the named GPU's machine
+  ([#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440)), where that frame
+  takes 50 to 67 ms now. No shader is built in it: the stones' are made ready while the arch
+  stands, on the layer that draws them, and the roofs, the vents' embers and what stops a beam at
+  a prop keep theirs when the ground is dressed again.
+- **It answers the received ground change and nothing else**, as §8 has it, under an arch that
+  a frame has shown standing. A reload, a reconnection, reduced motion, Low, and a quality
+  chosen in the middle of the fall show the ruin at once. In a page that is hidden the fall runs
+  on unseen, and is not played late. What each stone does is a hash of its own number, the same
+  on every client.
+
+It is three draws in the world pass for 4 s, 4,186 triangles, beside the ruined state's four.
+
+Its numbers are SPEC. Metres are the model's, the arch's foot at 0: along the span, up, and Z
+toward the court. Of a pair, a stone's own is by chance between the two.
+
+| What | In `HIGH_GRAPHICS.ARCH_FALL` | Value |
+| --- | --- | --- |
+| When the last stone is under the floor, seconds after the change | `END_S` | 4 |
+| A solid longer than this is the ring, metres | `RING.SPANS_M` | 300 |
+| How high the point is that it is cut round, metres | `RING.ABOUT_Y_M` | 20 |
+| A voussoir, degrees | `RING.EVERY_DEG` | 10 |
+| How far each cut is before or after its place, by turns, degrees | `RING.OFF_DEG` | 1.6 |
+| Where a voussoir is cut through its depth, Z metres | `RING.THROUGH_Z_M` | -25, 9 |
+| A solid lower than this is a block, metres | `BLOCK.UNDER_M` | 60 |
+| About how long a block's lumps are, metres | `BLOCK.ALONG_M` | 48 |
+| About how deep they are, metres | `BLOCK.DEEP_M` | 64 |
+| How far their cuts scatter, of a lump | `BLOCK.OFF` | 0.36 |
+| How far round from the top the crown reaches, the springing being 1 | `CROWN` | 0.2 |
+| What stands under this is a pier, metres | `PIER_TOP_M` | 110 |
+| When the sides let go, from the crown's edge to the springing, seconds | `LETS_GO_S.SIDES` | 0.84, 1.44 |
+| When the piers do, from their tops to their feet, seconds | `LETS_GO_S.PIERS` | 1.52, 1.84 |
+| How much later a stone may by chance, seconds | `LETS_GO_S.LUCK` | 0.16 |
+| The pull on a stone, drawn metres a second each second | `PULL_M_S2` | 95 |
+| The speed the water holds it to, drawn metres a second | `SINK_M_S` | 175 |
+| How fast a stone turns, radians a second | `TURN.RAD_S` | 0.34, 1.105 |
+| How soon it comes up to that, the higher the sooner | `TURN.EASE_PER_S` | 1.8 |
+| Its axis along the span | `TURN.ALONG` | 0.1, 1.3 |
+| Its axis up | `TURN.UP` | -0.3, 0.3 |
+| Its axis toward the court, by its side of the arch | `TURN.OUT` | 0.9 |
+| How soon a stone gets where it goes over the floor, the higher the sooner | `OVER.EASE_PER_S2` | 1.1 |
+| How far the sides go in over the opening, metres | `OVER.IN_M` | 75 |
+| How soon round from the top a stone goes that far, one over the share | `OVER.IN_BY` | 2.2 |
+| How far the piers go out, metres | `OVER.PIERS_M` | 22.5 |
+| A stone's own share of either | `OVER.SHARE` | 0.6, 1 |
+| How far short of the new wall's face a stone may land, metres | `OVER.SHORT_M` | 20 |
+| What stood this high goes all the way to the face, metres | `OVER.HIGH_M` | 200 |
+| The least of the way any goes | `OVER.LOW` | 0.12 |
+| What stood north of this goes less far, Z metres | `OVER.NEAR_Z_M` | -10 |
+| How much of the way that is | `OVER.FAR` | 0.55 |
+| When the ruin's own last pieces come down the face, seconds | `DEBRIS_S` | 0.9, 4 |
+| How far under its place the ruin's heap waits, metres | `RUBBLE.UNDER_M` | 75 |
+| How much later than the rock it comes up, seconds | `RUBBLE.LATER_S` | 0.3 |
+| When the rock starts, seconds | `ROCK.STARTS_S` | 1.6 |
+| How long a place takes to rise, seconds | `ROCK.RISES_S` | 2.5 |
+| How far along the span the last place to start is, metres | `ROCK.ALONG_M` | 2500 |
+| How much later it starts, seconds | `ROCK.ALONG_S` | 0.6 |
+| How much later a lump may start, seconds | `ROCK.LUMP_S` | 0.35 |
+| The lumps' waves along the span, radians a metre | `ROCK.LUMP.ALONG` | 0.021 |
+| How far those bend across it, radians | `ROCK.LUMP.BEND` | 1.3 |
+| How often they do, radians a metre | `ROCK.LUMP.BENDS` | 0.013 |
+| The lumps' waves across the span, radians a metre | `ROCK.LUMP.ACROSS` | 0.031 |
+| How far those lean along it, radians a metre | `ROCK.LUMP.SKEW` | 0.007 |
+| How far ahead of the rock its paint goes over, seconds | `ROCK.PAINT_AHEAD_S` | 0.1 |
+| How far what stands on the rock is buried, of what is still to come | `ROCK.BURIES` | 0.29 |
+
+`packages/frontend/test/archFall.test.ts` holds the table to the constants, the stones to the
+bounds above, and the ground the fall ends on to the one a cut gives, to the bit.
+
 ### The dust of the fall
 
 *Accepted as built by the owner on 28 December 2026
@@ -908,8 +1025,8 @@ the arch stood, then rolls out over the flight.
 - **Half of it hangs, then comes down.** It fills the arch's outline from the foot in 2.5 s,
   the higher a puff hangs the later it forms, and each comes down from then by four fifths of
   its height. The owner took that on Look Calls, 27 December 2026, as the mock-up had it, over
-  filling the outline at once (recommended, since the arch is gone in the frame of the change)
-  or in 1.5 s ([the three](screenshots/issue-2429/README.md#how-it-starts)).
+  filling the outline at once (recommended, since the arch was gone in the frame of the change
+  then) or in 1.5 s ([the three](screenshots/issue-2429/README.md#how-it-starts)).
 - **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
   slowing, up to 300 m out, low over the floor and over the four escorts. A puff of either half
   comes up to its whole light in 0.8 s.
