@@ -1,0 +1,180 @@
+// #2259 evidence, a drive.mjs --steps module: one Caisson of the opening fleet is ordered
+// up into the Lid's sour water, which takes it in about two minutes: a real `Lost` from a
+// real room, in lit water. The wreck lives 2.2 s and a software rasteriser takes seconds
+// over a frame, so from the snapshot that carries the loss the page's clock and its
+// animation frames are stepped from here. The room runs on, and nothing in the client knows.
+//
+//   LOSS_OUT=<dir> LOSS_PARK_M=360 LOSS_FILM=close,clip,home VIEW_W=1280 VIEW_H=760 \
+//     node .claude/skills/run-game/scripts/drive.mjs --out <dir> --faction 0 \
+//     --url 'http://localhost:5173/?map=ventfront-divide' --steps docs/screenshots/issue-2259/loss.mjs
+//
+// LOSS_PARK_M is how far the camera stands when the hull goes, since the spray is sized by
+// the readability scale at that moment. SETTINGS_JSON='{"graphicsQuality":"low"}' takes Low.
+import { writeFileSync } from 'node:fs';
+
+const C = { x: Number(process.env.VIEW_W ?? 1440) / 2, y: Number(process.env.VIEW_H ?? 900) / 2 };
+const OUT = process.env.LOSS_OUT ?? '/tmp/issue-2259';
+const PARK_M = Number(process.env.LOSS_PARK_M ?? 360);
+const FILM = (process.env.LOSS_FILM ?? 'close,clip,home').split(',');
+const HULL = process.env.LOSS_HULL ?? 'Caisson';
+/** Inside the Lid, above 150 m, where a hull bleeds after 20 s (docs/systems-depth.md §2). */
+const SOUR_M = 110;
+/** The five moments of a strip, and a clip's step: ten frames a second. */
+const MOMENTS = [0, 400, 900, 1500, 2000];
+const STEP_MS = 100;
+const LIFE_MS = 2200;
+
+const CAMERAS = {
+  close: { distance: 360, pitchDeg: 38, yawDeg: 25, deep: true },
+  home: { distance: 900, pitchDeg: 55, yawDeg: 0, deep: false },
+  survey: { distance: 2600, pitchDeg: 62, yawDeg: 0, deep: false },
+};
+
+export default async ({ page, shot }) => {
+  const look = (x, z, distance, pitchDeg, focusDepthM = null, yawDeg = 0) =>
+    page.evaluate(
+      ([x, z, distance, pitchDeg, focusDepthM, yawDeg]) =>
+        window.__perspectiveCamera(x, z, distance, { pitchDeg, focusDepthM, yawDeg }),
+      [x, z, distance, pitchDeg, focusDepthM, yawDeg]
+    );
+  const hull = (id) =>
+    page.evaluate(
+      ([id, name]) => {
+        const units = window.__perspectiveLamps().units;
+        const u =
+          id === null
+            ? units.filter((u) => u.name === name).at(-1)
+            : units.find((u) => u.id === id);
+        return u === undefined ? null : { id: u.id, x: u.xM, z: u.zM, depthM: u.depthM, hp: u.hp };
+      },
+      [id, HULL]
+    );
+
+  // The page is held the moment a snapshot carries a loss, inside the task that applied it.
+  await page.evaluate(() => {
+    const hold = () => {
+      if (window.__held) return;
+      window.__held = true;
+      const t0 = performance.now();
+      const due = [];
+      window.__age = 0;
+      performance.now = () => t0 + window.__age;
+      window.requestAnimationFrame = (callback) => due.push(callback);
+      window.cancelAnimationFrame = () => {};
+      window.__frame = (ageMs) => {
+        window.__age = ageMs;
+        for (const callback of due.splice(0)) callback(performance.now());
+      };
+    };
+    const hooked = new Set();
+    const send = WebSocket.prototype.send;
+    WebSocket.prototype.send = function (...args) {
+      if (!hooked.has(this)) {
+        hooked.add(this);
+        const deliver = this.onmessage;
+        this.onmessage = (event) => {
+          deliver.call(this, event);
+          if (window.__perspectiveProbe().lossAt !== null) hold();
+        };
+      }
+      return send.apply(this, args);
+    };
+  });
+
+  await page.waitForTimeout(6000);
+  const first = await hull(null);
+  if (first === null) throw new Error(`no ${HULL} in the opening fleet`);
+  await look(first.x, first.z, 300, 55, first.depthM);
+  await page.waitForTimeout(1500);
+  await page.mouse.click(C.x, C.y);
+  await page.waitForTimeout(800);
+  await shot('selected');
+
+  // Up, in open water just south of the yard, and a second point to be sent on to, both
+  // inside what the rest of the fleet hears: where no ear is left the ground goes cold
+  // (docs/ui-ux.md §4.5), and that would be the frame. The click is a point in the water at
+  // the focus (docs/ui-ux.md §3.5).
+  const below = { x: first.x, z: first.z + 250 };
+  const away = { x: below.x + 800, z: below.z };
+  await look(below.x, below.z, PARK_M, 55, SOUR_M);
+  await page.waitForTimeout(1500);
+  await page.mouse.click(C.x, C.y, { button: 'right' });
+  console.log('ordered up', JSON.stringify({ first, below, away }));
+
+  // It is sent on its way again when it has seconds left, so it is lost with way on.
+  const deadline = Date.now() + 9 * 60_000;
+  let sent = false;
+  let held = false;
+  let said = 0;
+  while (Date.now() < deadline && !held) {
+    held = await page.evaluate(() => window.__held === true);
+    if (held) break;
+    const now = await hull(first.id);
+    if (now !== null && Date.now() - said > 15_000) {
+      said = Date.now();
+      console.log('hull', JSON.stringify(now));
+    }
+    if (now !== null && !sent && now.depthM < 150 && now.hp < 45) {
+      await look(away.x, away.z, PARK_M, 55, SOUR_M);
+      await page.waitForTimeout(600);
+      await page.mouse.click(C.x, C.y, { button: 'right' });
+      sent = true;
+      console.log('sent on its way', JSON.stringify(now));
+    }
+    await page.waitForTimeout(400);
+  }
+  if (!held) throw new Error('no loss inside the deadline');
+
+  const probe = () => page.evaluate(() => window.__perspectiveProbe());
+  const frame = async (ageMs, file) => {
+    // Twice: the first frame takes the camera, the second draws from it.
+    await page.evaluate((ageMs) => (window.__frame(ageMs), window.__frame(ageMs)), ageMs);
+    if (file !== undefined) await page.screenshot({ path: `${OUT}/${file}.png` });
+  };
+  const at = (await probe()).lossAt;
+  const readings = [];
+  const read = async (label, ageMs) => {
+    const p = await probe();
+    readings.push({
+      label,
+      ageMs,
+      wrecks: p.wrecks,
+      hitParticles: p.hitParticles,
+      drawCalls: p.drawCalls,
+      hullScale: p.hullScale,
+    });
+  };
+  console.log(
+    'held at',
+    JSON.stringify(at),
+    'quality',
+    JSON.stringify((await probe()).graphicsQuality)
+  );
+
+  for (const name of FILM) {
+    const cam = CAMERAS[name === 'clip' ? 'close' : name];
+    const aim = (yawDeg) =>
+      look(at.x, at.z, cam.distance, cam.pitchDeg, cam.deep ? at.depthM : null, yawDeg);
+    if (name === 'clip') {
+      // The camera coming round the wreck as it goes down, a third of a degree a frame.
+      for (let i = 0; i * STEP_MS < LIFE_MS; i++) {
+        await aim(cam.yawDeg - 4 + i * 0.35);
+        await frame(i * STEP_MS, `clip-${String(i).padStart(3, '0')}`);
+      }
+    } else {
+      await aim(cam.yawDeg);
+      for (const ageMs of MOMENTS) {
+        await frame(ageMs, `${name}-${String(ageMs).padStart(4, '0')}`);
+        await read(name, ageMs);
+      }
+    }
+    console.log('filmed', name);
+  }
+  // Past its life: nothing of it is drawn.
+  await frame(LIFE_MS + 100, 'gone');
+  await read('gone', LIFE_MS + 100);
+  await frame(LIFE_MS + 1300);
+  await read('after', LIFE_MS + 1300);
+  writeFileSync(`${OUT}/readings.json`, `${JSON.stringify({ at, readings }, null, 1)}\n`);
+  console.log(JSON.stringify(readings));
+};

@@ -1,0 +1,65 @@
+{
+ "at": {
+  "x": 1731.3109130859375,
+  "z": 1803.671875,
+  "depthM": 110
+ },
+ "readings": [
+  {
+   "label": "survey",
+   "ageMs": 0,
+   "wrecks": 1,
+   "hitParticles": 25,
+   "drawCalls": 142,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 400,
+   "wrecks": 1,
+   "hitParticles": 31,
+   "drawCalls": 142,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 900,
+   "wrecks": 1,
+   "hitParticles": 32,
+   "drawCalls": 141,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 1500,
+   "wrecks": 1,
+   "hitParticles": 20,
+   "drawCalls": 140,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 2000,
+   "wrecks": 1,
+   "hitParticles": 16,
+   "drawCalls": 139,
+   "hullScale": 1.29
+  },
+  {
+   "label": "gone",
+   "ageMs": 2300,
+   "wrecks": 0,
+   "hitParticles": 11,
+   "drawCalls": 135,
+   "hullScale": 1.29
+  },
+  {
+   "label": "after",
+   "ageMs": 3500,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 134,
+   "hullScale": 1.29
+  }
+ ]
+}
