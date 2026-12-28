@@ -70,6 +70,22 @@ The late writes are 47 steps of about 4 ms, at most one a frame at 60 frames a s
 are laid again only where a light came or went. The run on the named machine has yet to read it
 ([hitch.mjs](../issue-2429/gpu/hitch.mjs)).
 
+That work is the page's own. A graphics card also builds a shader the first time it draws with it, and the page waits: on the
+GTX 1070 the first hull lost in a match froze for over 1 s ([issue-2259](../issue-2259/gpu/README.md#the-freeze)). The cause
+was one for the arch as well. The stones' shaders were made ready while it stood, but for a scene with three lamps the world
+pass never sees, so they were built again as the first stone was drawn. [links.mjs](links.mjs) counts the shaders built, in
+two matches a version:
+
+| | Before | An earlier build | Built |
+| --- | ---: | ---: | ---: |
+| Until the change | 125, 125 | 129, 129 | 106, 106 |
+| In the frame the change is drawn in | 2, 2 | 4, 4 | **0, 0** |
+| In the 12 s after | 7, 9 | 9, 9 | 4, 4 |
+
+Two of the earlier build's four were the stones'. The other two, the roof's and the vents' embers', are in both columns: their
+materials were made anew each time the ground was dressed, and so once more as the rock was whole. The rest are asked for
+ahead of a draw, when the mission's next new contact comes.
+
 The stones are 218, 4,186 triangles in three draws, for 4 s. No pass and no target is added, and the ground a fall ends on is
 the one a cut gives, to the bit, with its paint, its light and every prop.
 
@@ -103,9 +119,11 @@ second is held (`window.__archStudy({ fallS })`).
 | The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `14789e58c` |
 | Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `14789e58c` |
 | The profiles | `profile.mjs` at High | `fcee4aa5f` and `5df218f8c` |
+| The shaders counted | `links.mjs` at High, under [#2448's stand-in](https://github.com/gunnargehtab/Echoes-of-the-Abyss/blob/b0cc1878db7cc3d3a6acc6a955df60d736cbfb08/docs/screenshots/issue-2259/links-init.js) for what a software renderer lacks, at 960 × 540 | `fcee4aa5f`, `5df218f8c` and `fbb7c0181` |
 | The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
 
-All at 1,280 × 720 with `HUD=0`, High unless it says Low.
+All at 1,280 × 720 with `HUD=0`, High unless it says otherwise. No picture was taken again on `fbb7c0181`: it changes when a
+shader is built, and nothing drawn.
 
 Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2429](../issue-2429/README.md) ·
 [issue-2378](../issue-2378/README.md) · [graphics-standards.md](../../graphics-standards.md), gate 6
