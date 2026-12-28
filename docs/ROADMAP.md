@@ -1029,6 +1029,12 @@ and no row below is open.
 | A new hull’s order ending beside its yard among close buildings | [#2405](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2405) |
 | A craft beside rock taking the long way round a carrier under way | [#2408](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2408) |
 | A hull standing at its route’s end where the way climbs or dives off the straight line | [#2409](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2409) |
+| A floor-following hull left under a terrace’s edge once the ground passes its rating | [#2419](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2419) |
+| A quality picked while the graphics context is lost leaving the old ground standing | [#2427](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2427) |
+| An order to a shelf’s edge ending over the deep beside it | [#2428](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2428) |
+| The dust of the arch’s fall at Low, too dark to see and gone after a second | [#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432) |
+| The page holding for 0.3 s as Sorrowgate’s arch falls | [#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440) |
+| The loser’s result card denying there was a winner once the winner leaves | [#2442](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2442) |
 
 **How the project runs**
 
@@ -1095,6 +1101,11 @@ and no row below is open.
 | High drawing on two of the campaign’s twenty maps | [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) |
 | The wall under a map’s edge drawing nearly black at High | [#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374) |
 | Sorrowgate’s masonry and arch still drawing Low at High | [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378) |
+| The coral light on the Kelp Labyrinth’s walls, for the owner to accept | [#2413](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2413) |
+| The Kelp Labyrinth’s ruled walls given the crater’s worn edges | [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417) |
+| Ribs and ledges on the Kelp Labyrinth’s smooth wall faces | [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424) |
+| Dust that can be seen when Sorrowgate’s arch falls | [#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429) |
+| Sorrowgate’s arch coming apart over seconds, not in one frame | [#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435) |
 
 **Store art**
 
