@@ -20,7 +20,9 @@ import {
   FrontSide,
   InstancedMesh,
   Matrix4,
+  Object3D,
   Points,
+  Ray,
   RedFormat,
   ShaderLib,
   Triangle,
@@ -28,7 +30,6 @@ import {
   type Group,
   type Material,
   type Mesh,
-  type Object3D,
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { HIGH_GRAPHICS, PUBLIC_LANDMARKS, WORLD_REGIONS } from '@echoes/shared';
@@ -52,6 +53,7 @@ import {
   resetEnvironmentModels,
   templateLighting,
 } from '../src/game/environmentModels.ts';
+import { intersectGroundGrid } from '../src/game/groundRay.ts';
 import {
   buildLandmarkTemplate,
   primeLandmarkTemplate,
@@ -66,6 +68,7 @@ import {
   type GroundBefore,
 } from '../src/game/risingRock.ts';
 import { glslProgram } from './support/glslRun.ts';
+import type { HeightGrid } from '../src/game/perspectiveTerrain.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { boot } from './support/rendererSmoke.ts';
@@ -485,7 +488,9 @@ describe('when the view plays it', () => {
     terrain: TerrainPayload;
     environment: EnvironmentLayer;
     terrainMesh: Mesh;
+    terrainGrid: HeightGrid;
     groundYAt(xM: number, zM: number): number;
+    drawnYAt(xM: number, zM: number): number;
   }
   interface VolumeAttributes {
     getAttribute(name: 'aCentre'): { data: { array: Float32Array; count: number } };
@@ -525,8 +530,8 @@ describe('when the view plays it', () => {
     ) => unknown;
   };
   /** The prologue at one quality on its first ground, and what the tests read off it. */
-  async function prologue(quality: 'low' | 'high') {
-    const world = await boot({ look: 'sorrowgate' });
+  async function prologue(quality: 'low' | 'high', cameraFeel = false) {
+    const world = await boot({ look: 'sorrowgate', cameraFeel });
     const probes = (globalThis as unknown as { window: Probes }).window;
     assert.equal(probes.__perspectiveQuality(quality), quality);
     const view = world.conn as unknown as View;
@@ -589,7 +594,7 @@ describe('when the view plays it', () => {
       assert.equal(it.stones().length, 3, 'one draw a material');
       assert.ok(Math.abs(it.drawnY(...UNDER) - floor) < 1e-3, 'the floor it stood on');
       const rock = it.view.groundYAt(...UNDER);
-      assert.ok(rock > floor + 200, 'orders and marks have the rock from the first frame');
+      assert.ok(rock > floor + 200, 'what the client tells of the ground is the rock at once');
 
       it.hold(3);
       it.frames(2);
@@ -707,15 +712,17 @@ describe('when the view plays it', () => {
     }
   });
 
+  /** The parts of the view and the chart that draw on the ground under the arch. */
+  interface Drawn {
+    camera: { position: Vector3 };
+    units: { id: number; x: number; y: number; depth: number }[];
+    unitHandles: Map<number, { drawnY: number }>;
+    syncEntities(): void;
+    seabedDepthAt(xM: number, yM: number): number;
+    projectPoint(xM: number, yM: number, depthM: number | null): { x: number; y: number };
+  }
+
   it('leaves the camera, a hull and the foot of a mark on the ground it draws, and tells the new one', async () => {
-    interface Drawn {
-      camera: { position: Vector3 };
-      units: { id: number; x: number; y: number; depth: number }[];
-      unitHandles: Map<number, { drawnY: number }>;
-      syncEntities(): void;
-      seabedDepthAt(xM: number, yM: number): number;
-      projectPoint(xM: number, yM: number, depthM: number | null): { x: number; y: number };
-    }
     // The focus on the floor under the arch, and raised into the water there.
     for (const focusDepthM of [null, 1400]) {
       const it = await prologue('high');
@@ -760,7 +767,7 @@ describe('when the view plays it', () => {
         assert.ok(last.hull >= top, 'the rock has carried it up');
         assert.ok(half.hull > first.hull + 10 && half.hull < last.hull - 10);
         const goes = last.eye - before.eye;
-        // A focus the player raised stays at its depth until it is moved.
+        // With no easing a raised focus is held to the ground as it is moved, and not between.
         if (focusDepthM !== null) assert.ok(Math.abs(goes) < 5, `the raised focus goes ${goes} m`);
         else {
           assert.ok(goes > 100, `and the camera is over it: ${goes} m`);
@@ -769,6 +776,242 @@ describe('when the view plays it', () => {
       } finally {
         it.teardown();
       }
+    }
+  });
+
+  it('lays a hull’s shadow on the ground it draws, vertex for vertex', async () => {
+    interface Shadows extends Drawn {
+      groundShadows: { uniforms: { tGroundY: { value: DataTexture } }; tiled: number };
+      laidShadows: { x: number; z: number; topY: number }[];
+    }
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Shadows;
+      const unit = inside.units[0]!;
+      Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1700 });
+      // A sprite here has no size, and what has none throws no shadow.
+      Object.assign(inside.unitHandles.get(unit.id)!, { widthM: 100, heightM: 30 });
+      inside.syncEntities();
+      it.frames(2);
+      const { terrainMesh, terrainGrid } = it.view;
+      const texture = () => inside.groundShadows.uniforms.tGroundY.value;
+      const lies = (when: string) => {
+        const [y, drawn] = [
+          texture().image.data as Float32Array,
+          heightsBefore(terrainMesh.geometry),
+        ];
+        identical(y, drawn.y, when);
+        assert.ok(inside.groundShadows.tiled > 0, when);
+        // One whose ground is over the hull's top is not drawn (`OVERHEAD_M`).
+        const { stepM, vertsX } = terrainGrid;
+        const under = Math.round(UNDER[1] / stepM) * vertsX + Math.round(UNDER[0] / stepM);
+        const laid = inside.laidShadows.find(({ x, z }) => x === UNDER[0] && z === UNDER[1])!;
+        assert.ok(laid.topY > y[under]!, `${when}: the ground at ${y[under]} over ${laid.topY}`);
+        return y[under]!;
+      };
+      const before = lies('standing');
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      assert.equal(lies('the frame of the change'), before);
+      const { version } = texture();
+      it.hold(3);
+      it.frames(2);
+      const half = lies('halfway');
+      assert.ok(half > before + 20, 'it goes up with the rock');
+      assert.ok(texture().version > version, 'and the card is handed it');
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      assert.ok(lies('the rock whole') > half + 20);
+      sixSecondsOn(() => {
+        it.hold(null);
+        it.frames(2);
+      });
+      assert.equal(texture().image.data, terrainGrid.y, 'and then on the ground’s own again');
+      lies('settled');
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('ends a contact’s column, a shot, a beam and the scope’s box on it too', async () => {
+    interface Placing extends Drawn {
+      unitHandles: Map<number, { drawnY: number; model: unknown; mesh: Object3D }>;
+      ordnance: { x: number; y: number; depth: number }[];
+      ordnanceLayer: { sync(items: unknown[], at: (item: unknown) => { groundY: number }): void };
+      aimSearchlights(): void;
+      searchReading: { lights: { y: number; dy: number }[] };
+      groundQuad(): { x: number; y: number }[];
+    }
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Placing;
+      const chart = it.chart as unknown as {
+        contactColumn(at: { x: number; y: number }): { y: number }[];
+      };
+      const [x, y] = UNDER;
+      const unit = inside.units[0]!;
+      Object.assign(unit, { x, y, depth: 1700 });
+      inside.syncEntities();
+      it.camera(x, y, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM: null });
+      let shot = 0;
+      const { sync } = inside.ordnanceLayer;
+      inside.ordnanceLayer.sync = function (...args) {
+        shot = args[1]({ ...inside.ordnance[0]!, id: -1, x, y }).groundY;
+        sync.apply(this, args);
+      };
+      /** The beam of a hull there, had its model landed: its lamp hangs over the ground, and looks at it. */
+      const beam = () => {
+        const handle = inside.unitHandles.get(unit.id)!;
+        const { model } = handle;
+        const root = new Object3D();
+        root.position.set(x, handle.drawnY, y);
+        root.updateMatrixWorld();
+        const lamps = { bow: new Vector3() };
+        Object.assign(handle, { model: { template: { hullLamps: lamps }, root, heightM: 0 } });
+        handle.mesh.visible = false;
+        inside.aimSearchlights();
+        handle.mesh.visible = true;
+        Object.assign(handle, { model });
+        return inside.searchReading.lights[0]!;
+      };
+      const read = () => {
+        it.frames(2);
+        const [{ y: lamp, dy }, quad] = [beam(), inside.groundQuad()];
+        return {
+          shot,
+          lamp,
+          looks: dy * 100,
+          column: chart.contactColumn({ x, y }).at(-1)!.y,
+          box: quad[0]!.y,
+          far: quad[2]!.y,
+        };
+      };
+      const before = read();
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      const first = read();
+      it.hold(3);
+      const half = read();
+      for (const part of Object.keys(before) as (keyof typeof before)[]) {
+        // The camera's own slow sway is a few pixels, and a few metres of the box, of this.
+        const goes = first[part] - before[part];
+        assert.ok(Math.abs(goes) < 12, `${part} goes ${goes} in the frame of the change`);
+        if (part !== 'looks') assert.notEqual(half[part], first[part], `${part} with the rock`);
+      }
+      assert.ok(half.shot > first.shot + 20 && half.lamp > first.lamp + 20);
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('stands what is on the rock on it as it is drawn, between its corners too', async () => {
+    const it = await prologue('high');
+    try {
+      it.stand();
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      const { terrainMesh, terrainGrid } = it.view;
+      const down = new Vector3(0, -1, 0);
+      for (const s of [0, 2, 2.5, 3, 3.5, 4, ROCK_WHOLE_S]) {
+        it.hold(s);
+        it.frames(2);
+        let [worst, where] = [0, ''];
+        for (let xM = 2300; xM <= 2800; xM += 12.5) {
+          for (let zM = 2070; zM <= 2180; zM += 10) {
+            const ray = new Ray(new Vector3(xM, 1000, zM), down);
+            const mesh = intersectGroundGrid(ray, terrainMesh, terrainGrid)!.point.y;
+            const off = Math.abs(it.view.drawnYAt(xM, zM) - mesh);
+            if (off > worst) [worst, where] = [off, `${xM}, ${zM}`];
+          }
+        }
+        assert.ok(worst < 2, `${worst} m off the rock at ${where}, ${s} s after the change`);
+      }
+    } finally {
+      it.teardown();
+    }
+  });
+
+  it('eases, glides and follows on the ground it draws, as a match’s camera does', async () => {
+    interface Feel extends Drawn {
+      focusDepthM: number | null;
+      motion: { reset(): void; record(units: unknown[], nowMs: number): void };
+    }
+    // Three of the page's frames in one, 50 ms: the rock lifts nothing over 9 m in that.
+    const page = performance.now;
+    const clock = mock.method(performance, 'now', () => page.call(performance) * 3);
+    const it = await prologue('high', true);
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Feel;
+      const unit = inside.units[0]!;
+      Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1560, vx: 0, vy: 0 });
+      inside.motion.reset();
+      inside.motion.record(inside.units, performance.now());
+      inside.syncEntities();
+      /** The most the eye rises or sinks in one of the next frames, and how far it goes. */
+      const goes = (frames: number, act = () => {}) => {
+        const from = inside.camera.position.y;
+        let [last, most] = [from, 0];
+        act();
+        for (let n = 0; n < frames; n++) {
+          it.frames(1);
+          const { y } = inside.camera.position;
+          most = Math.max(most, Math.abs(y - last));
+          last = y;
+        }
+        return { most, by: last - from };
+      };
+      const over = (depthM: number | null, yawDeg = 0) => {
+        it.camera(...UNDER, 1400, { pitchDeg: 55, yawDeg, focusDepthM: depthM });
+        goes(4);
+      };
+
+      // Following a hull in the span, from before the change until the rock is whole.
+      over(null);
+      goes(20, () => it.conn.follow([unit.id]));
+      const lifted = goes(20 * ARCH_FALL_SECONDS + 4, () => it.conn.applyGround(it.fallen));
+      assert.ok(lifted.most < 15, `it leaps ${lifted.most} m in a frame`);
+      assert.ok(lifted.by > 200, `and is over the rock at the end: ${lifted.by} m`);
+
+      // The fall once more, held halfway: every hand on the camera starts from the drawn ground.
+      it.conn.setTerrain(sorrowgate().terrain);
+      it.frames(2);
+      it.hold(2.5);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      const hands: [string, () => void][] = [
+        ['a notch', () => it.conn.stepFocusBy(50)],
+        ['a drag', () => it.conn.raiseFocusBy(50)],
+        ['Home', () => it.conn.home()],
+        ['a press on the scope', () => it.conn.glideTo(UNDER[0] - 150, UNDER[1])],
+        ['F on a hull', () => it.conn.follow([unit.id])],
+      ];
+      for (const [hand, act] of hands) {
+        over(null, 40);
+        const { most, by } = goes(16, act);
+        assert.ok(most < 15, `${hand} leaps ${most} m in a frame`);
+        assert.ok(Math.abs(by) < 60, `${hand} ends ${by} m away`);
+      }
+      // Home from a raised focus lands it on the drawn ground, by degrees.
+      over(900);
+      const lands = goes(16, () => it.conn.home());
+      assert.equal(inside.focusDepthM, null);
+      assert.ok(lands.most < 15 && lands.by < 0, `it sinks ${lands.by} m, ${lands.most} at most`);
+
+      // And a raised focus stays at its depth until the rock has come up to it.
+      it.hold(0);
+      it.frames(2);
+      over(1400);
+      assert.equal(inside.focusDepthM, 1400);
+      it.hold(ROCK_WHOLE_S);
+      it.frames(2);
+      assert.ok(inside.focusDepthM! < 300, `${inside.focusDepthM} m`);
+    } finally {
+      it.teardown();
+      clock.mock.restore();
     }
   });
 
@@ -1085,6 +1328,7 @@ describe('when the view plays it', () => {
         const moving = now.filter((y, v) => y > before[part][v]! + 1 && y < cut[part][v]! - 1);
         assert.ok(moving.length > 0, `the ${part} is on its way`);
       }
+      identical(falls.rising()!.drawnY, falls.ground().floor, 'a shadow’s ground is the map’s own');
       falls.at(ROCK_WHOLE_S);
       same(falls.ground(), cut, 'the ground a cut gives');
     } finally {

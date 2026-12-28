@@ -8,9 +8,10 @@
  * (`PerspectiveView.seabedDepthAt`, the grid). What lags is the drawn ground,
  * for the few seconds the arch takes to come down: without that the new rock
  * stands over the arch before a stone moves. That is its surface, its paint, the
- * light that lies on it and what is drawn on it, a hull and the camera's focus
- * with the rest (`PerspectiveView.drawnYAt`). The old floor keeps its own props
- * and their light until the rock is over them (`PerspectiveView.leave`).
+ * light that lies on it and what is drawn on it, a hull with its shadow
+ * (`drawnY`) and the camera's focus with the rest (`PerspectiveView.drawnYAt`).
+ * The old floor keeps its own props and their light until the rock is over them
+ * (`PerspectiveView.leave`).
  *
  * The rock heaps up out of the old floor, first beside the fallen landmark and
  * later further along, and in lumps rather than as one lid. Everything here is
@@ -77,6 +78,7 @@ export interface GroundBefore {
   grid: { y: Float32Array; vertsX: number; stepM: number };
   /** The ground's own height at a place, between those too. */
   heightAt: (xM: number, zM: number) => number;
+  /** The map's own first, whose vertices are the grid's in the grid's order. */
   meshes: readonly HeightsBefore[];
   paints: readonly PaintBefore[];
 }
@@ -135,9 +137,13 @@ function runsOf({ texture, pixels, firstRow, endRow, after }: Omit<Repaint, 'run
   return runs;
 }
 
-/** A mesh between two grounds: the vertices that move, and how much later than the first each starts. */
+/**
+ * A mesh between two grounds, and its heights as they are drawn: the vertices
+ * that move, and how much later than the first each starts.
+ */
 interface Rise extends HeightsBefore {
   after: Float32Array;
+  drawn: Float32Array;
   moved: number[];
   later: number[];
 }
@@ -171,7 +177,7 @@ export class RisingRock {
         moved.push(v);
         later.push(laterS(positions.getX(v), positions.getZ(v), fromX));
       }
-      return { positions, y, after, moved, later };
+      return { positions, y, after, drawn: y.slice(), moved, later };
     });
     // The late calls write beside the drawn pixels, which stay the old ground's.
     const written = new Map<DataTexture, Pixels>();
@@ -218,10 +224,11 @@ export class RisingRock {
     const still = this.s >= 0 && Math.max(s, this.s) <= SPEC.STARTS_S;
     this.s = s;
     this.bake(s);
-    for (const { positions, y, after, moved, later } of this.rises) {
+    for (const { positions, y, after, drawn, moved, later } of this.rises) {
       if (still || moved.length === 0) continue;
       moved.forEach((v, i) => {
-        positions.setY(v, y[v]! + (after[v]! - y[v]!) * risen(s, later[i]!));
+        drawn[v] = y[v]! + (after[v]! - y[v]!) * risen(s, later[i]!);
+        positions.setY(v, drawn[v]!);
       });
       const first = moved[0]!;
       positions.addUpdateRange(first * 3, (moved.at(-1)! + 1 - first) * 3);
@@ -244,6 +251,11 @@ export class RisingRock {
       texture.needsUpdate = true;
     }
     return true;
+  }
+
+  /** The heights the map's mesh is drawn at, for what lies on its triangles (groundShadows.ts). */
+  get drawnY(): Float32Array {
+    return this.rises[0]!.drawn;
   }
 
   /** How far under its ground's surface a place is drawn, for what hangs on that surface's edge. */
@@ -269,9 +281,22 @@ export class RisingRock {
     return Math.max(0, this.underAt(xM, zM, y)) * (1 + SPEC.BURIES);
   }
 
-  /** How much of its rise the rock has still to make at a place, 1 to 0. */
+  /**
+   * How much of its rise the rock has still to make at a place, 1 to 0: what
+   * the corners of the ground's triangle there have. A lump is about as long as
+   * two squares of the grid, and read at the place itself this was up to 20 m
+   * off the rock as drawn.
+   */
   toCome(xM: number, zM: number): number {
-    return 1 - risen(this.s, laterS(xM, zM, this.fromX));
+    const { stepM } = this.before.grid;
+    const [ix, iz] = [Math.floor(xM / stepM), Math.floor(zM / stepM)];
+    const [u, w] = [xM / stepM - ix, zM / stepM - iz];
+    const at = (x: number, z: number): number =>
+      1 - risen(this.s, laterS((ix + x) * stepM, (iz + z) * stepM, this.fromX));
+    // A square is cut from its corner east to its corner south (`rebuildTerrain`).
+    const [east, south] = [at(1, 0), at(0, 1)];
+    if (u + w <= 1) return at(0, 0) * (1 - u - w) + east * u + south * w;
+    return at(1, 1) * (u + w - 1) + east * (1 - w) + south * (1 - u);
   }
 
   /** What a grid of heights says between its vertices. */

@@ -4539,7 +4539,10 @@ export class PerspectiveView {
     geometry.boundingBox!.min.y = Math.min(geometry.boundingBox!.min.y, lowest);
     geometry.boundingBox!.getBoundingSphere(geometry.boundingSphere!);
     const fromX = this.environment.fall?.xM ?? 0;
-    this.rising = new RisingRock(before, this.terrainGrid!.y, fromX, late);
+    const grid = this.terrainGrid!;
+    this.rising = new RisingRock(before, grid.y, fromX, late);
+    // A hull's shadow lies on the drawn ground, which is not the grid's until the rock is whole.
+    this.groundShadows?.setGround({ ...grid, y: this.rising.drawnY });
     this.syncRock();
   }
 
@@ -4560,6 +4563,7 @@ export class PerspectiveView {
     if (rock === null) return;
     const fall = this.environment.fall;
     const moved = rock.draw(fall?.s ?? Infinity);
+    if (moved) this.groundShadows?.patched();
     for (const { positions, y } of this.edges) {
       for (let v = 0; v < y.length; v++) {
         positions.setY(v, y[v]! - rock.lagAt(positions.getX(v), positions.getZ(v)));
@@ -4583,6 +4587,7 @@ export class PerspectiveView {
 
   /** The ground is drawn as it is from here on, and nothing is left on what it was. */
   private settleGround(): void {
+    if (this.rising !== null) this.groundShadows?.setGround(this.terrainGrid);
     this.rising = null;
     this.left = null;
     this.environment.cutFall();
@@ -6014,14 +6019,7 @@ export class PerspectiveView {
     return this.pickPlane(clientX, clientY, this.focusDepth()) === null;
   }
 
-  /**
-   * How much water stands over this patch of ground, in metres.
-   *
-   * The conn view owns the ground, so the overlay painter asks it rather than
-   * running the heightfield a second time — the same rule `projectPoint` and
-   * `resolveGround` follow. 0 before a terrain arrives, which reads as "no
-   * column here" to the one caller that needs it.
-   */
+  /** How much water stands over this patch of ground, in metres. 0 before a terrain arrives. */
   seabedDepthAt(xM: number, yM: number): number {
     return this.depthOn(this.terrain, this.apron, xM, yM);
   }
@@ -6106,15 +6104,24 @@ export class PerspectiveView {
    * The height the ground is drawn at: its own, but where rock is still coming
    * up out of the old floor (risingRock.ts, #2435). What is drawn on the ground
    * stands here, a hull, a beam's aim and the foot of a mark, and so does the
-   * camera's focus. What an order or a readout says is the ground's own.
+   * camera's focus. A shadow lies on the mesh itself (`RisingRock.drawnY`). What
+   * an order or a readout says is the ground's own.
    */
   private drawnYAt(xM: number, zM: number): number {
     const y = this.groundYAt(xM, zM);
     return y - (this.rising?.underAt(xM, zM, y) ?? 0);
   }
 
-  /** The same as a depth, metres: how deep the camera's focus may go. */
-  private drawnDepthAt(xM: number, zM: number): number {
+  /**
+   * The same as a depth, metres: how deep the camera's focus may go, and where
+   * the column under a contact of no known depth ends.
+   *
+   * The conn view owns the ground, so the overlay painter asks it rather than
+   * running the heightfield a second time — the same rule `projectPoint` and
+   * `resolveGround` follow. 0 before a terrain arrives, which reads as "no
+   * column here" to that caller.
+   */
+  drawnDepthAt(xM: number, zM: number): number {
     const depthM = this.seabedDepthAt(xM, zM);
     const under = this.rising?.underAt(xM, zM, depthToWorldY(depthM)) ?? 0;
     return depthM + under / DEPTH_VISUAL_M_PER_M;

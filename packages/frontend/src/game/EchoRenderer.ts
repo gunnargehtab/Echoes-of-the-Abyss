@@ -3682,7 +3682,7 @@ export class EchoRenderer {
   private contactColumn(contact: Contact): ColumnPoint[] | null {
     const conn = this.conn;
     if (conn === null) return null;
-    const depths = columnDepthsM(conn.seabedDepthAt(contact.x, contact.y));
+    const depths = columnDepthsM(conn.drawnDepthAt(contact.x, contact.y));
     if (depths === null) return null;
     return depths.map((depthM) => conn.projectPoint(contact.x, contact.y, depthM));
   }
