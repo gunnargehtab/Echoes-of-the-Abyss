@@ -16,7 +16,9 @@ is what the owner accepts from.
 
 The left column is the branch this was built on, with the dust of [#2429](../issue-2429/README.md): the rock stands from the
 first frame, with the dust before it. The middle one is the film the owner picked, a mock-up, and the right one is this
-change. They differ in one thing: the coral by the arch's east foot shines on in the build, until the rock is over it.
+change. The stones fall alike. Two things differ. The build's stones keep the light the court throws on the arch, which the
+film's lost in the frame of the change, so they are paler. And the coral by the arch's east foot shines on, until the rock is
+over it.
 
 ## The fall, from the opening
 
@@ -32,7 +34,12 @@ of its frames, so it runs at the fall's own speed.
 What stood on the old floor stays until the rock is over it. An earlier build let it go with the change, and the row's vents,
 its corals' light and its ruins went out 1.6 s before there was any rock.
 
-![The frame of the change against one from before it, from the opening and from the court, with the difference six times over: the arch's lamps are out, the masonry they lit is darker, two thin lines of survey ink stand where the new rock is, and the mission's array has left the court. The vents, the corals and the ruins stand](first-frame.jpg)
+![The frame of the change against one from before it, from the opening and from the court, with the difference six times over: the arch's lamps are out, two thin lines of survey ink stand where the new rock is, and the mission's array has left the court. The arch, the vents, the corals and the ruins stand](first-frame.jpg)
+
+A view centred on the arch stays with it. The ground under that focus is 300 m higher from the first frame, and the camera
+goes up with the rock it draws, not ahead of it.
+
+![Six moments from a camera centred on the arch, in two rows. Before: at the change the view leaps up and the arch is gone behind rock. Built: the view stays, the arch comes apart in the middle of it, and the camera rises as the rock does, over it by 5 s](centred.jpg)
 
 ## The flight is clear of it
 
@@ -80,16 +87,14 @@ from before the change fit; neither copy is committed. Each second is held (`win
 
 | Frames | How | Version |
 | --- | --- | --- |
-| Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3` | `fcee4aa5f`, which this change was built on |
-| Built | `BEFORE=1 TAG=built POSES=C,H,E,W AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `6e55838a6` |
-| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `6e55838a6` |
-| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `6e55838a6` |
-| The profiles | `profile.mjs` at High | `fcee4aa5f` and `6e55838a6` |
+| Before | `BEFORE=1 TAG=before POSES=C,H,E AT=0,0.75,1.5,2.25,3`, and `POSES=A AT=0,1,2,3,5` | `fcee4aa5f`, whose drawing this change was built on |
+| Built | `BEFORE=1 TAG=built POSES=C,H,E,W,A AT=0,0.5,0.75,1,1.25,1.5,1.75,2,2.25,2.5,3,3.5,4,5` | `5df218f8c` |
+| The clip | `CLIP=1 TAG=clip POSES=H,C FPS=12 SECS=6` | `5df218f8c` |
+| Low, before and after | [issue-2429's fall.mjs](../issue-2429/fall.mjs), `REAL=1 AT=25 REDUCED_MOTION=1 PARTICLES=0 POSES=H,F,S` | `fcee4aa5f` and `5df218f8c` |
+| The profiles | `profile.mjs` at High | `fcee4aa5f` and `5df218f8c` |
 | The film picked | its source is `f/2435-study.txt` in the owner's Look Calls page | a trial on `737f7a460` |
 
-All at 1,280 × 720 with `HUD=0`, High unless it says Low. The built frames and the clip were taken on a working copy from
-before that commit's last edits, which say when a fall is not played (a reconnection, a hidden page) and draw nothing
-differently.
+All at 1,280 × 720 with `HUD=0`, High unless it says Low.
 
 Related: [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md) §12 · [issue-2429](../issue-2429/README.md) ·
 [issue-2378](../issue-2378/README.md) · [graphics-standards.md](../../graphics-standards.md), gate 6

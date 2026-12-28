@@ -90,6 +90,24 @@ sheet(
     (380, 214),
 )
 
+sheet(
+    "centred.jpg",
+    [
+        (FRAMES / f"{tag}-A-{s}.png", WHOLE, f"{name}, {text}")
+        for tag, name in (("before", "Before"), ("built", "Built"))
+        for s, text in (
+            ("before", "the arch standing"),
+            ("0", "the change"),
+            ("1", "1 s"),
+            ("2", "2 s"),
+            ("3", "3 s"),
+            ("5", "5 s"),
+        )
+    ],
+    6,
+    (316, 178),
+)
+
 # The frame of the change against one from before it, and six times what differs.
 w, h = 640, 360
 first = Image.new("RGB", (3 * (w + GAP) - GAP, 2 * (h + GAP) - GAP), GROUND)
