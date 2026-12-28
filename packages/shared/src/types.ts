@@ -1247,6 +1247,17 @@ export interface EchoSnapshot {
   exposure: ExposureReport;
   /** Discrete things that happened to your own force on this tick. */
   selfEvents: SelfEvent[];
+  /**
+   * The Sounder's answering call (docs/audio-direction.md §5): sent to the
+   * player it has turned on, or to a mission's player when a beat drives one,
+   * on the one snapshot it happens on.
+   *
+   * Not a `SelfEvent`, because every one of those names an entity, and which
+   * hull was heard is where the call came from by another road. §5's call says
+   * nothing of where, how far or what, so there is nothing here but that it was
+   * made (#2231).
+   */
+  sounderCall?: true;
   /** Thermal Draw, as a rate. Never accumulates — see DrawReport. */
   draw: DrawReport;
   /**

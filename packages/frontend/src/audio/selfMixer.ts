@@ -46,6 +46,7 @@ import {
   type SourMix,
 } from './selfNoise.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
+import { SOUNDER_CALL_S } from './sounderCall.ts';
 import { screenBearing, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -245,6 +246,8 @@ export interface SelfAudioFrame {
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
   returns: PingReturn[];
+  /** The Sounder has answered, on this snapshot and for this player — §5. */
+  sounderCall?: boolean;
   /**
    * The conn camera's turn, radians anticlockwise from north (`screenPan.ts`
    * says which way), so an event's world bearing pans on the screen's axis
@@ -281,6 +284,8 @@ export interface SelfSink {
    * how far to raise it over the plant it has to be heard through.
    */
   notice(at: number, lift: number): void;
+  /** The Sounder's answering call — §5. No pan and no level: there is none to give. */
+  sounderCall(at: number): void;
   /** The Lid's continuous texture — §4, "The Lid". State, never news. */
   sour(mix: SourMix, now: number): void;
   /** The bite: sour grace running out. The Lid's one transient while the hull lives. */
@@ -339,13 +344,14 @@ export class SelfMixer {
   constructor(private readonly sink: SelfSink) {}
 
   /**
-   * Audio-clock time each of this bus's two claims on the chain runs out.
+   * Audio-clock time each claim this mixer has on the chain runs out: its own bus's
+   * two, and the Sounder's on the world's rung (§13).
    *
-   * Two and not the louder one's: a ping sent while a strike is still ringing
+   * Each and not the loudest one's: a ping sent while a strike is still ringing
    * goes on for three seconds after it, and with one claim between them the ping
    * was dropped, so its last echoes came back into a plant at full level.
    */
-  private readonly claims = { 'self-exposure': 0, self: 0 };
+  private readonly claims = { 'self-exposure': 0, self: 0, world: 0 };
   /**
    * Every cue this mixer has actually played, by name, and how many times.
    *
@@ -365,14 +371,15 @@ export class SelfMixer {
   }
 
   /**
-   * What is sounding loudest on this bus at `now`, for the precedence chain.
+   * What of this mixer's is sounding loudest at `now`, for the precedence chain.
    *
    * Exposed so the engine can duck the rungs below it without this module
    * having to know what a GainNode is.
    */
   rungAt(now: number): BusRung | null {
     if (now < this.claims['self-exposure']) return 'self-exposure';
-    return now < this.claims.self ? 'self' : null;
+    if (now < this.claims.self) return 'self';
+    return now < this.claims.world ? 'world' : null;
   }
 
   /** The SIG the plant is heard at (`BAND_HOLD_S`), for the score to follow the same one. */
@@ -427,6 +434,14 @@ export class SelfMixer {
       // a running engagement is delivered but not played, and the harness
       // reads this counter to ask "did it sound".
       if (this.voice(event, now, frame.tick)) this.count(SelfEventKind[event.kind]!);
+    }
+
+    // One while it sounds, as with every cue: a second Sounder on the heels of the
+    // first adds nothing the player can act on, and the log has both.
+    if (frame.sounderCall === true && now >= this.claims.world) {
+      this.sink.sounderCall(now);
+      this.raise('world', now, SOUNDER_CALL_S);
+      this.count('SounderCall');
     }
 
     if (this.shots > 0 && now - this.lastGunsAt >= OWN_GUNS_GAP_S) {
@@ -681,7 +696,7 @@ export class SelfMixer {
     return last !== undefined && tick - last < STILL_PINGING.WITHIN_S * SIM.TICK_HZ;
   }
 
-  private raise(rung: 'self-exposure' | 'self', now: number, seconds: number): void {
+  private raise(rung: keyof SelfMixer['claims'], now: number, seconds: number): void {
     // A second cue on the same rung may lengthen the claim and never shorten it:
     // a knock landing inside a ping used to let the water back up over the ping.
     this.claims[rung] = Math.max(this.claims[rung], now + seconds);
@@ -730,5 +745,6 @@ export class SelfMixer {
   private unclaim(): void {
     this.claims['self-exposure'] = 0;
     this.claims.self = 0;
+    this.claims.world = 0;
   }
 }

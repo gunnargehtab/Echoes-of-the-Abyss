@@ -790,6 +790,11 @@ export class Match {
     // mission never assigned them would be a number about nothing.
     const bound = runtime.boundSig;
     if (bound !== null) own.boundSig = bound;
+    // A beat that drives a Sounder is heard on the snapshot of its own tick, by
+    // the same road and for a reason of its own: the next pass is the first that
+    // can resolve the creature, and docs/audio-direction.md §5 has the call sound
+    // before that.
+    if (this.world.sounderCalls.delete(runtime.definition.playerSlot)) own.sounderCall = true;
     if (resolution !== null) this.missionResult = resolution;
   }
 
@@ -3500,8 +3505,10 @@ export class Match {
         driftHealth,
         shoals,
         jellies,
+        ...(this.world.sounderCalls.has(slot) ? { sounderCall: true as const } : {}),
       });
     }
+    this.world.sounderCalls.clear();
     return snapshots;
   }
 
