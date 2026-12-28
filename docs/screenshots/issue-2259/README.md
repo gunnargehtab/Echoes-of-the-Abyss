@@ -7,9 +7,9 @@ lamps jolt and gutter out, a hull lists and sinks along its way, and it thins aw
 
 **Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The run on the owner's
 GTX 1070 is [gpu/README.md](gpu/README.md), of `fa214b512`: the look matches the target, Low draws nothing and gate 6
-passes, and the first loss of a match froze the picture for 1.05 to 1.18 s. `b0cc1878d` fixes the cause, as below. One
-`hitch` run of that commit or a later one is owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)
-to confirm it, and the owner's call on the GPU frames is open.
+passes, and the first loss of a match froze the picture for 1.05 to 1.18 s. `b0cc1878d` fixes the cause, as below, and
+the card's second run confirms it: 33 ms at most at a match's first loss, in four drives, with no program linked. The
+owner's call on the GPU frames is open.
 
 ## The target
 
@@ -131,7 +131,7 @@ fleet: hulls, their rings and the log.
 - **A building's wreck while the camera pulls back.** That it stays on its footing as the scale changes is held by
   `packages/frontend/test/hullWreck.test.mjs`; every strip here is one camera.
 - **Reduced motion.** The same test file holds it: no gutter, list, sinking or bubbles. Its frames run at promotion.
-- **The cost on a GPU.** [gpu/README.md](gpu/README.md) has gate 6's reading and the frame gaps, before the fix.
+- **The cost on a GPU.** [gpu/README.md](gpu/README.md) has gate 6's reading, and the frame gaps before the fix and with it.
 - **A wreck when the quality falls to Low**, or a hull's wreck while the camera pulls back: both held by tests.
 
 ## Commands
