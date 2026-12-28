@@ -4933,10 +4933,11 @@ The projection change moved the old plan-view protections; it did not drop them:
   case and 142 m at most. That is the recommended reading, taken over one ground for both.
   A hull in the ground itself is drawn in the water beside it too *(in development)*, until the
   simulation has raised it out or it has sailed out. Two missions close rock over open water in
-  play: Sorrowgate's arch falls ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §12), and a
-  stage of Face Six goes ([mission-asset-recovery.md](mission-asset-recovery.md) §9). A vent's
-  blast may throw one there too ([hazards.md](hazards.md) §1). What slides elsewhere can leap here: a
-  hull that sails across the middle of the rock changes sides in one frame.
+  play. Sorrowgate's arch falls, where this is the owner's pick of the same day
+  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §12), and a stage of Face Six goes
+  ([mission-asset-recovery.md](mission-asset-recovery.md) §9). A vent's blast may throw one there
+  too ([hazards.md](hazards.md) §1). What slides elsewhere can leap here: a hull that sails across
+  the middle of the rock changes sides in one frame.
   What is *about* a hull goes with it: its ring and bars, its lamps and their beams, its wake,
   its plumb and its shadow. So do a contact that has earned its depth, the player's own shots,
   the marker of an order at its depth, and the ring that answers an order onto a hull. What

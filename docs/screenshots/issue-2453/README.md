@@ -6,10 +6,13 @@ cliff to its top at worst, and left the hull's ring behind at its depth
 own depth, and its marks go with it. [art-direction.md](../../art-direction.md#camera--projection) has the rule, "A hull
 beside a wall is drawn beside it".
 
-**The target is the owner's pick of 28 December 2026**, over drawing every wall back into its own rock. They accepted it as
-built the same day, on the GTX 1070's frames ([#2462](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2462)). That
-does not cover [the ship under Sorrowgate's arch](#under-sorrowgates-arch), which came after. All here is a software
-rasteriser's, so it guides.
+**The target is the owner's pick of 28 December 2026**, over drawing every wall back into its own rock. All of it is a
+software rasteriser's, so it guides and is not offered for acceptance. What it owes the GTX 1070 is on
+[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+
+Two parts came after the owner accepted the rest as built, on the GTX 1070's frames of the same day
+([#2462](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2462)): [where a beam starts](#its-beam) whose ship has its
+bow in a wall, and [the ship under Sorrowgate's arch](#under-sorrowgates-arch), their pick too. That card has yet to show both.
 
 ![The owner's pick: two views of one ship at a cliff's foot. On the left the ship sits on the cliff's top and its ring at the foot; on the right ship, ring and beam are together at the foot](target.jpg)
 
@@ -68,8 +71,7 @@ in company ([fleet.mjs](fleet.mjs)). Of the pairs within 150 m of one another, 1
 A ship by a wall may have its bow in it, and with the bow the lamp its beam starts from. A lamp in the ground was lifted
 straight up out of it, which in a cliff is up the face, so the beam started in open water over the ship. It now starts at the
 nearest place over the ground, up or back along the ship, and off a level floor it is lifted as before. With the bow in the
-rock the rock takes the beam, and it shows again as the bow comes out. This came after the owner accepted the rest, so it is
-theirs to confirm.
+rock the rock takes the beam, and it shows again as the bow comes out.
 
 ![Three moments of the ship sailing along the rift with its bow in the rock, in two rows. Above, before: a yellow beam starts in open water beside the ship's ring and falls to the rift's floor. Below, built: no beam starts in the water, and the ship lies in its ring as before](beam.jpg)
 
@@ -95,8 +97,9 @@ the rock itself. The fall was accepted with the ship carried up on the rock as i
 ([issue-2435](../issue-2435/README.md)). That is this page's fault at its largest. From the flight's own depth the ship stood
 282 m over it as drawn, with its ring at the new wall's foot, and dropped down the wall in one frame as it sailed out.
 
-So the rule holds there too, **recommended, taken, and the owner's to confirm**. The ship goes out from under the arch in the
-1.6 s before any rock is drawn, and stands beside the new wall at its own depth.
+So the rule holds there too, **the owner's pick of 28 December 2026** over carrying the ship up, with the cost of either way
+before them. The ship goes out from under the arch in the 1.6 s before any rock is drawn, and stands beside the new wall at its
+own depth.
 
 ![Four moments of an escort sailed under the arch, before the fall and at 1.6, 3.2 and 5 s after the change, in two rows. Above, as on main: the ship is drawn up on the rock as it rises, and its ring is left empty at the wall's foot. Below, this change: the ship is out from under the arch before the rock starts, and lies in its ring at the new wall's foot](arch.jpg)
 
