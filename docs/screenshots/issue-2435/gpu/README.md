@@ -8,7 +8,8 @@ GTX 1070, in Edge with no window, at 1,920 × 1,080 and High: `45311f21b`, `main
 with it.
 
 - **The look matches [the software frames](../README.md)**: the crown drops, the sides topple after it, the feet go, and
-  the rock and the dust are over them by 4 s. The owner's call on these frames is open.
+  the rock and the dust are over them by 4 s. **The owner accepted it as built** on
+  28 December 2026, on these frames.
 - **The long hold is gone.** The frame the arch falls in takes 50 to 67 ms, and took 250 to 289.
 - **Gate 6 passes:** 2.67 ms of 8 at most.
 
