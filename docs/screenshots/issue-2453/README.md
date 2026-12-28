@@ -90,5 +90,6 @@ Nothing else of Low moves. Two views of the Divide with no hull by a wall, at Lo
 ## What it costs
 
 3.5 to 4.4 µs for a hull under a wall and 0.2 to 0.4 for any other ([cost.mjs](cost.mjs)), twice a frame: for the hull and
-for its ring. So a hundred hulls, a third of them by a wall, cost a third of a millisecond. A selected hull under orders is
-asked about once more, and twice for each leg given a depth. It adds no draw and no triangle.
+for its ring. So a hundred hulls, a third of them by a wall, cost a third of a millisecond. A hull the camera follows is asked
+about once more, and so is a selected hull under orders, with twice more for each leg given a depth. It adds no draw and no
+triangle.

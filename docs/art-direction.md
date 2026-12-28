@@ -4917,7 +4917,8 @@ The projection change moved the old plan-view protections; it did not drop them:
   gate 6's "Low does not move" aside ([graphics-standards.md](graphics-standards.md)): Low has the
   fault as often as High. Each quality goes by the wall it draws. So on the two maps drawn worn at
   High a hull by a wall, with its marks, stands elsewhere there than at Low: 35 m off in the middle
-  case and 142 m at most.
+  case and 142 m at most. That is the recommended reading, over one ground for both, and the
+  owner's to confirm.
   What is *about* a hull goes with it: its ring and bars, its lamps and their beams, its wake,
   its plumb and its shadow. So do a contact that has earned its depth, the player's own shots,
   the marker of an order at its depth, and the ring that answers an order onto a hull. What
