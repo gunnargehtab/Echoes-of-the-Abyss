@@ -27,6 +27,9 @@ function floorY(grid: HeightGrid, x: number, z: number): number {
   const yb = grid.y[a + 1]!;
   const yc = grid.y[a + grid.vertsX]!;
   const yd = grid.y[a + grid.vertsX + 1]!;
+  if (grid.turned?.[a] === 1) {
+    return u >= v ? ya + (yb - ya) * u + (yd - yb) * v : ya + (yd - yc) * u + (yc - ya) * v;
+  }
   return u + v <= 1
     ? ya + (yb - ya) * u + (yc - ya) * v
     : yd + (yc - yd) * (1 - u) + (yb - yd) * (1 - v);

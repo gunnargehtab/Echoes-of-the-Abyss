@@ -18,18 +18,24 @@
  * TIMES=1 with UNPACED=1 sends one hull over the inner wall's top, among the most
  * of the map's sources, and reads the queued GPU time there, as gate 6 does: from
  * as near as the camera goes, and through a lens five times as long.
+ *
+ * PLAN=<file> takes another map's cameras, places, way and ways from a module
+ * (docs/screenshots/issue-2449/divide.mjs is one).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const OUT = process.env.OUT_DIR;
 const CLIP = process.env.CLIP === '1';
 const HUD = process.env.HUD === '1';
 const TIMES = process.env.TIMES === '1';
 const FLEET = TIMES || process.env.FLEET === '1';
+const PLAN = process.env.PLAN;
+const plan = PLAN === undefined ? {} : await import(pathToFileURL(resolve(PLAN)).href);
 
 /** `[x, z, distance, yaw, pitch, focus]`, the cameras #2368's walls were judged at and two more. */
-const CAMS = {
+const CAMS = plan.CAMS ?? {
   home: null,
   corridor: [2750, 2900, 700, 45, 12, 1500],
   arch: [2500, 2500, 900, 45, 8, 1000],
@@ -43,30 +49,36 @@ const CAMS = {
 };
 
 /** Where the hulls go, the warships first, `[x, z, depth]`, and the camera each gives. */
-const PLACES = TIMES
-  ? // Over the inner wall's top.
-    { crowded: [2969, 4219, 600] }
-  : {
-      beside: [2640, 3078, 1400],
-      deep: [2700, 3180, 1500],
-      high: [2760, 2960, 600],
-      far: [2900, 2760, 600],
-    };
+const PLACES =
+  plan.PLACES?.[TIMES ? 'times' : 'fleet'] ??
+  (TIMES
+    ? // Over the inner wall's top.
+      { crowded: [2969, 4219, 600] }
+    : {
+        beside: [2640, 3078, 1400],
+        deep: [2700, 3180, 1500],
+        high: [2760, 2960, 600],
+        far: [2900, 2760, 600],
+      });
 const EVERY = FLEET ? Object.keys(PLACES) : Object.keys(CAMS).filter((name) => name !== 'fleet');
 const cameras = (process.env.CAMS ?? EVERY.join(' ')).split(/[\s,]+/);
 
-/** What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws. */
+/**
+ * What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws,
+ * and `worn` whether the map is drawn on worn ground (`ERODED_MAPS`).
+ */
 const WAYS = {
   drawn: null,
   none: { reef: { STEP_M: 1e9 } },
   built: {},
   more: { light: { POWER: 16, HEIGHT_M: 120, RADIUS_M: 330 } },
   every: { light: { POWER: 9 }, reef: { EVERY: 1, SIZE: [0.4, 1.1] } },
+  ...plan.WAYS,
 };
 const ways = (process.env.WAYS ?? (CLIP ? 'built' : 'none built')).split(/[\s,]+/);
 
 /** The clip's way: from over the south wall, down into the corridor, to a colony, and on to the arch. */
-const PATH = [
+const PATH = plan.PATH ?? [
   [4000, 3400, 2600, 0, 28, 1500],
   [3000, 3000, 1500, 30, 22, 1400],
   [2750, 2900, 700, 45, 12, 1500],
@@ -91,6 +103,7 @@ export default async ({ page, shot }) => {
           else if (typeof held?.moveTo === 'function') window.__client = held;
     const loaded = (part) =>
       performance.getEntriesByType('resource').map((r) => r.name).find((name) => name.includes(part));
+    window.__worn = (await import(loaded('/src/game/seabed.ts'))).ERODED_MAPS;
     const reef = loaded('/src/game/wallReef.ts');
     if (reef === undefined) return;
     const { REEF } = await import(reef);
@@ -163,6 +176,11 @@ async function wear(page, change) {
   await page.evaluate((change) => {
     const [conn, held] = [window.__conn, window.__reef];
     if (change === null) return;
+    if (change.worn !== undefined) {
+      window.__worn?.[change.worn ? 'add' : 'delete'](conn.mapId);
+      conn.rebuildTerrain();
+      return;
+    }
     Object.assign(held.REEF, held.reef, change.reef);
     Object.assign(held.LIGHT, held.light, change.light);
     conn.rebuildDressing();

@@ -35,7 +35,9 @@ import {
 } from './support/cannedMatch.ts';
 import { blendOverOpaque } from './support/worldBlend.ts';
 import {
+  buildHeightGrid,
   ERODED_VERTS_PER_CELL,
+  gridIndices,
   rockTopDepthM,
   seabedDepthAtM,
   VERTS_PER_CELL,
@@ -2094,10 +2096,10 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
-  it('draws the Kelp Labyrinth on eroded edges at High, and no other shipped map (#2417)', async () => {
-    // docs/map-visuals.md §4, the Kelp Labyrinth's clause. The switch is the
-    // map's id and the quality, so whichever of them comes last, the mesh and
-    // the view's own ground read are the same ground.
+  it('draws the Kelp Labyrinth and the Ventfront Divide on eroded edges at High, and no other shipped map (#2417, #2449)', async () => {
+    // docs/map-visuals.md §4, their clauses. The switch is the map's id and the
+    // quality, so whichever of them comes last, the mesh and the view's own
+    // ground read are the same ground.
     type Probes = {
       __perspectiveQuality: (quality: 'low' | 'high') => string;
       __perspectiveProbe: () => { ground: { eroded: boolean } };
@@ -2112,12 +2114,13 @@ describe('renderer smoke test: the water', () => {
     ]);
     const world = await boot();
     try {
-      const stands = (eroded: boolean, when: string) => {
+      const stands = (eroded: boolean, when: string, ground = terrain) => {
         world.frame(1);
         assert.equal(probes().__perspectiveProbe().ground.eroded, eroded, when);
+        const grid = buildHeightGrid(ground, seed, rockTop, eroded, false);
         for (const [x, z] of points) {
           // Coral keeps its blocks (#2227): the study's benches are not the map's.
-          const want = seabedDepthAtM(terrain, seed, rockTop, x!, z!, eroded, false);
+          const want = seabedDepthAtM(ground, seed, rockTop, x!, z!, eroded, false);
           assert.equal(probes().__perspectiveSeabedM(x!, z!), want, when);
         }
         // The mesh is the same ground: its vertices a cell are the eroded grid's or the plain one's.
@@ -2129,6 +2132,8 @@ describe('renderer smoke test: the water', () => {
           const { geometry, material } = object as Mesh;
           if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count !== vertices) return;
           found++;
+          // Its squares are split the way that ground's are (#2449).
+          assert.deepEqual(geometry.getIndex()!.array, gridIndices(grid), `${when}: its triangles`);
           const key = (material as Material).customProgramCacheKey();
           if (key.includes(':lit-ground-ribbed-')) ribbed++;
           if (!key.includes(':lit-ground-')) return;
@@ -2149,12 +2154,22 @@ describe('renderer smoke test: the water', () => {
       stands(false, 'the Labyrinth at Low');
       assert.equal(probes().__perspectiveQuality('high'), 'high');
       stands(true, 'the Labyrinth at High');
-      world.conn.setMap('ventfront-divide');
+      world.conn.setMap('abyssal-rift-corridor');
       stands(false, 'another map at High');
-      world.conn.setMap('kelp-labyrinth');
-      stands(true, 'the Labyrinth named after its ground');
+      world.conn.setMap('ventfront-divide');
+      stands(true, 'the Divide named after its ground');
+      // No map drawn so has a ground delta, and one would still be whole.
+      const after = cannedTerrain();
+      const index = 5 * COLS + 6;
+      const [floorM, ceilingM, biome] = [after.floor[index]! + 900, 0, Biome.OpenWater];
+      Object.assign(after.floor, { [index]: floorM });
+      Object.assign(after.ceiling, { [index]: ceilingM });
+      Object.assign(after.biomes, { [index]: biome });
+      world.conn.applyGround([{ index, floorM, ceilingM, biome }]);
+      stands(true, 'the Divide after a ground delta', after);
+      world.conn.setTerrain(cannedTerrain());
       assert.equal(probes().__perspectiveQuality('low'), 'low');
-      stands(false, 'the Labyrinth back at Low');
+      stands(false, 'the Divide back at Low');
     } finally {
       world.teardown();
     }

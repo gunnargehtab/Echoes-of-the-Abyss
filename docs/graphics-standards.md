@@ -685,7 +685,8 @@ whole fleet, updated in place from wherever the hull is drawn; the probe's `draw
 is where the difference shows. At High every own shadow is one more call
 (`groundShadows.ts`, #2216): 128 triangles a tile of ground, in the crater one to four
 tiles a hull near true scale and 7 for each of the opening fleet at the survey, 1 MB for
-the models' plans and 4 bytes for each vertex height of the ground. With the
+the models' plans and 5 bytes for each vertex of the ground: its height, and which way its
+square is split. With the
 sources a clad fragment reads, #2216 costs at most 0.1 ms of queued GPU time on the named
 GPU, and its worst camera reads 3.44 ms against the 8
 ([issue-2216](screenshots/issue-2216/README.md#gate-6)). And a ground delta no longer

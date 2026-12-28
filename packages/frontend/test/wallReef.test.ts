@@ -29,7 +29,7 @@ import {
 } from '../src/game/environment.ts';
 import { REEF, wallReefs, type ReefOn } from '../src/game/wallReef.ts';
 import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
-import { erodedGroundAtM, stoneScourGain } from '../src/game/seabed.ts';
+import { ERODED_MAPS, erodedGroundAtM, stoneScourGain } from '../src/game/seabed.ts';
 
 const CELL_M = 250;
 const COLS = 24;
@@ -263,6 +263,12 @@ describe('the reefs of the shipped maps (#2368)', () => {
   const rockTopM = rockTopDepthM(ground);
   /** The Labyrinth's floor as High draws it (#2417). */
   const drawn = (xM: number, yM: number) => erodedGroundAtM(ground, rockTopM, xM, yM).floorM;
+  const wornMaps = MAPS.filter(({ id }) => ERODED_MAPS.has(id)).map((map) => {
+    const cells = terrainFor(map).serialize();
+    const top = rockTopDepthM(cells);
+    const floorM = (xM: number, yM: number) => erodedGroundAtM(cells, top, xM, yM).floorM;
+    return { map, ground: cells, drawn: floorM };
+  });
 
   it('grow in the Kelp Labyrinth, at High alone', () => {
     for (const map of [...MAPS, ...MISSION_MAPS]) {
@@ -319,62 +325,64 @@ describe('the reefs of the shipped maps (#2368)', () => {
     });
   });
 
-  it('leave nothing loose on an eroded wall’s face (#2417)', () => {
-    // As steep as the view draws it, across a prop 24 m wide.
-    const slope = ({ xM: x, yM: y }: PropPlacement) =>
-      (Math.atan(
-        (Math.hypot(drawn(x + 12, y) - drawn(x - 12, y), drawn(x, y + 12) - drawn(x, y - 12)) /
-          24) *
-          DEPTH_VISUAL_M_PER_M
-      ) *
-        180) /
-      Math.PI;
-    const steep = (prop: PropPlacement) => slope(prop) >= 35;
-    const loose = (floorM?: ReefOn['floorM']) =>
-      dressed(labyrinth, true, floorM).filter(({ reef }) => reef === undefined);
-    const [before, after] = [loose(), loose(drawn)];
-    assert.ok(before.filter(steep).length > 5, 'the premise: the plain places hang on it');
-    assert.equal(after.filter(steep).length, 0);
-    assert.deepEqual(
-      after.map(({ slug, cellIndex }) => [slug, cellIndex]),
-      before.map(({ slug, cellIndex }) => [slug, cellIndex])
-    );
-    const moved = after.filter(({ xM, yM }, i) => xM !== before[i]!.xM || yM !== before[i]!.yM);
-    assert.equal(moved.length, before.filter(steep).length, 'and what stood level stays');
-    // Where they land is level and free, and clear of the edge of the cell
-    // each was scattered in, by its own radius.
-    const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
-    const { cellM, cols } = ground;
-    for (const prop of moved) {
-      assert.ok(slope(prop) < 10, `${prop.slug} stands on ${slope(prop).toFixed(0)} degrees`);
-      const cell = Math.floor(prop.yM / cellM) * cols + Math.floor(prop.xM / cellM);
-      assert.equal(cell, prop.cellIndex);
-      for (const at of [prop.xM % cellM, prop.yM % cellM]) {
-        assert.ok(at >= radius(prop) && cellM - at >= radius(prop), `${prop.slug} over its edge`);
+  for (const { map, ground, drawn } of wornMaps) {
+    it(`leave nothing loose on an eroded wall’s face in ${map.id} (#2417, #2449)`, () => {
+      // As steep as the view draws it, across a prop 24 m wide.
+      const slope = ({ xM: x, yM: y }: PropPlacement) =>
+        (Math.atan(
+          (Math.hypot(drawn(x + 12, y) - drawn(x - 12, y), drawn(x, y + 12) - drawn(x, y - 12)) /
+            24) *
+            DEPTH_VISUAL_M_PER_M
+        ) *
+          180) /
+        Math.PI;
+      const steep = (prop: PropPlacement) => slope(prop) >= 35;
+      const loose = (floorM?: ReefOn['floorM']) =>
+        dressed(map, true, floorM).filter(({ reef }) => reef === undefined);
+      const [before, after] = [loose(), loose(drawn)];
+      assert.ok(before.filter(steep).length > 5, 'the premise: the plain places hang on it');
+      assert.equal(after.filter(steep).length, 0);
+      assert.deepEqual(
+        after.map(({ slug, cellIndex }) => [slug, cellIndex]),
+        before.map(({ slug, cellIndex }) => [slug, cellIndex])
+      );
+      const moved = after.filter(({ xM, yM }, i) => xM !== before[i]!.xM || yM !== before[i]!.yM);
+      assert.equal(moved.length, before.filter(steep).length, 'and what stood level stays');
+      // Where they land is level and free, and clear of the edge of the cell
+      // each was scattered in, by its own radius.
+      const radius = ({ slug, scale }: PropPlacement) => (propSpec(slug)!.footprintM * scale) / 2;
+      const { cellM, cols } = ground;
+      for (const prop of moved) {
+        assert.ok(slope(prop) < 10, `${prop.slug} stands on ${slope(prop).toFixed(0)} degrees`);
+        const cell = Math.floor(prop.yM / cellM) * cols + Math.floor(prop.xM / cellM);
+        assert.equal(cell, prop.cellIndex);
+        for (const at of [prop.xM % cellM, prop.yM % cellM]) {
+          assert.ok(at >= radius(prop) && cellM - at >= radius(prop), `${prop.slug} over its edge`);
+        }
+        for (const other of after) {
+          if (other === prop) continue;
+          const off = Math.hypot(other.xM - prop.xM, other.yM - prop.yM);
+          assert.ok(off >= radius(prop) + radius(other), `${prop.slug} stands in a ${other.slug}`);
+        }
       }
-      for (const other of after) {
-        if (other === prop) continue;
-        const off = Math.hypot(other.xM - prop.xM, other.yM - prop.yM);
-        assert.ok(off >= radius(prop) + radius(other), `${prop.slug} stands in a ${other.slug}`);
+      // A seated stone's scour is baked where the stone stands, and whole there,
+      // on either ground.
+      for (const floorM of [undefined, drawn]) {
+        const seats = stoneSeats(ground, [-9000, -9000], floorM);
+        const stones = loose(floorM).filter(({ slug }) => (propSpec(slug)!.buryFraction ?? 0) > 0);
+        assert.ok(stones.length > 30, 'the premise: the map seats stones');
+        assert.equal(seats.length, stones.length, 'and no hollow without its stone');
+        for (const { slug, xM, yM } of stones) {
+          const seat = seats.find((at) => at.xM === xM && at.yM === yM);
+          assert.ok(seat !== undefined, `${slug} off its seat`);
+          const [x0, y0] = [Math.floor(xM / cellM) * cellM, Math.floor(yM / cellM) * cellM];
+          const cell = { x0, y0, x1: x0 + cellM, y1: y0 + cellM };
+          const gain = stoneScourGain(xM, yM, seat, cell);
+          assert.ok(gain <= SEABED_DETAIL.STONE_SCOUR_GAIN + 0.01, `${slug}'s scour is ${gain}`);
+        }
       }
-    }
-    // A seated stone's scour is baked where the stone stands, and whole there,
-    // on either ground.
-    for (const floorM of [undefined, drawn]) {
-      const seats = stoneSeats(ground, [-9000, -9000], floorM);
-      const stones = loose(floorM).filter(({ slug }) => (propSpec(slug)!.buryFraction ?? 0) > 0);
-      assert.ok(stones.length > 30, 'the premise: the map seats stones');
-      assert.equal(seats.length, stones.length, 'and no hollow without its stone');
-      for (const { slug, xM, yM } of stones) {
-        const seat = seats.find((at) => at.xM === xM && at.yM === yM);
-        assert.ok(seat !== undefined, `${slug} off its seat`);
-        const [x0, y0] = [Math.floor(xM / cellM) * cellM, Math.floor(yM / cellM) * cellM];
-        const cell = { x0, y0, x1: x0 + cellM, y1: y0 + cellM };
-        const gain = stoneScourGain(xM, yM, seat, cell);
-        assert.ok(gain <= SEABED_DETAIL.STONE_SCOUR_GAIN + 0.01, `${slug}'s scour is ${gain}`);
-      }
-    }
-  });
+    });
+  }
 
   it('stand clear of everything else on the ground', () => {
     for (const floorM of [undefined, drawn]) {

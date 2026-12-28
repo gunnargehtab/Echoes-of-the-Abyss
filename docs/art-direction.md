@@ -2884,7 +2884,8 @@ crack to no jump in its width.
 frames of [issue-2424](screenshots/issue-2424/gpu/README.md), so this section is SPEC. The Kelp
 Labyrinth's walls took worn outlines in
 [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a corridor each
-smooth face still read as a curtain. The ribs are drawn on that map alone.*
+smooth face still read as a curtain. The ribs were accepted on that map. The Ventfront Divide wears
+them too, in development ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).*
 
 - **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
   apart on average, and they lean, fork and close as they climb. Finer seams cross the
@@ -2908,8 +2909,8 @@ smooth face still read as a curtain. The ribs are drawn on that map alone.*
 - **It is texture, not information.** It is drawn in the light on a face and not in the ground, so
   it adds no triangle, moves no edge, and lifts no hull. It says nothing that the wall's own edge
   does not.
-- **Low draws none**, and nor does any other map (`ERODED_MAPS`, [map-visuals.md](map-visuals.md)
-  §4). The stone over a roofed passage stays smooth.
+- **Low draws none**, and nor does any map but those `ERODED_MAPS` names
+  ([map-visuals.md](map-visuals.md) §4). The stone over a roofed passage stays smooth.
 
 The owner made three calls on 27 December 2026, each from software frames. **Ribs** were taken over
 ledges and over both. **The brightness the walls had** was taken over a dimmer build, which laid

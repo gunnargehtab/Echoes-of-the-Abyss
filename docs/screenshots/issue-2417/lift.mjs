@@ -1,16 +1,18 @@
 /**
- * How often the view draws a hull off its depth on the Kelp Labyrinth, on the
- * plain ground and on the worn one (#2417). The view lifts a hull the drawn
- * ground would cover (`PerspectiveView.place`), so ground drawn over water a
- * hull may sail shows as a hull that hops.
+ * How often the view draws a hull off its depth on the Kelp Labyrinth, or on
+ * another map drawn worn, on the plain ground and on the worn one (#2417). The
+ * view lifts a hull the drawn ground would cover (`PerspectiveView.place`), so
+ * ground drawn over water a hull may sail shows as a hull that hops.
  *
  *   node --import tsx --import ./packages/frontend/test/support/viteAssets.mjs \
- *     docs/screenshots/issue-2417/lift.mjs <work|deep|floor> [seeds]
+ *     docs/screenshots/issue-2417/lift.mjs <work|deep|floor> [seeds] [map]
  *
- * 24 Corvettes sail to random open places over the maze for 240 s, a new order
- * a minute, by the simulation's own routes: `work` at 600 m, `deep` at 900 to
- * 1,600 m, `floor` along the ground. Each is read once a second, and one track
- * is read against both grounds, so the two differ by the drawing alone. It does
+ * 24 Corvettes sail to random open places over the map's middle for 240 s, a new
+ * order a minute, by the simulation's own routes: `work` at 600 m, `deep` between
+ * 900 m and a little off the map's floor, `floor` along the ground. Each is read
+ * once a second, and one track is read against both grounds, so the two differ by
+ * the drawing alone. On a map with Abyssal ground they are the Directorate's, which
+ * it does not crush (`WATERS`, #2449). It does
  * so from `seeds` seeds, 12 unless given, and prints the mean and each seed's
  * own share. The tracks are the simulation's at the commit it runs on, so a
  * change to how a hull moves moves them: quote the commit beside the counts.
@@ -22,7 +24,7 @@ import {
   UnitKind,
 } from '../../../packages/shared/dist/index.js';
 import { Position } from '../../../packages/backend/src/sim/components.ts';
-import { KELP_LABYRINTH, terrainFor } from '../../../packages/backend/src/sim/maps/index.ts';
+import { mapById, terrainFor } from '../../../packages/backend/src/sim/maps/index.ts';
 import { Match } from '../../../packages/backend/src/sim/match.ts';
 import { Rng } from '../../../packages/backend/src/sim/rng.ts';
 import { spawnUnit } from '../../../packages/backend/src/sim/world.ts';
@@ -34,8 +36,16 @@ import { seabedSeed } from '../../../packages/frontend/src/game/seabed.ts';
 
 const which = process.argv[2] ?? 'work';
 const seeds = Number(process.argv[3] ?? 12);
+const mapId = process.argv[4] ?? 'kelp-labyrinth';
 
-const terrain = terrainFor(KELP_LABYRINTH).serialize();
+/** How deep `deep` goes on a map, metres, and the navy that sails it. */
+const WATERS = {
+  'kelp-labyrinth': { deepM: 1600, faction: Faction.Bathyarch },
+  'ventfront-divide': { deepM: 2400, faction: Faction.Directorate },
+};
+const { deepM, faction } = WATERS[mapId];
+const map = mapById(mapId);
+const terrain = terrainFor(map).serialize();
 const [seed, rockTopM] = [seabedSeed(terrain), rockTopDepthM(terrain)];
 const cell = (x, y) => Math.floor(y / terrain.cellM) * terrain.cols + Math.floor(x / terrain.cellM);
 
@@ -48,12 +58,12 @@ const GROUNDS = { plain: false, worn: true };
 function sail(orders) {
   const rng = new Rng(orders);
   const between = (from, to) => from + rng.next() * (to - from);
-  const match = new Match(KELP_LABYRINTH, { fauna: false, seed: 5 });
+  const match = new Match(map, { fauna: false, seed: 5 });
   const hulls = Array.from({ length: 24 }, (_, i) =>
     spawnUnit(match.world, {
       kind: UnitKind.Corvette,
       slot: 0,
-      faction: Faction.Bathyarch,
+      faction,
       x: 700 + 60 * (i % 6),
       y: 700 + 60 * Math.floor(i / 6),
       depth: 600,
@@ -63,7 +73,7 @@ function sail(orders) {
     for (let tries = 0; tries < 60; tries++) {
       const [x, y] = [between(1200, 6800), between(1200, 6800)];
       const floor = terrain.floor[cell(x, y)];
-      const depth = which === 'floor' ? floor : which === 'deep' ? between(900, 1600) : 600;
+      const depth = which === 'floor' ? floor : which === 'deep' ? between(900, deepM) : 600;
       if (depth > floor || terrain.ceiling[cell(x, y)] >= depth) continue;
       match.orderMove(0, hull, x, y, false, depth);
       return;

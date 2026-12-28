@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { Quaternion, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Mesh, Quaternion, Raycaster, Vector3 } from 'three';
+import { DEPTH, FLIGHT_CAMERA } from '@echoes/shared';
 import { flightInterval, rotateFlight, sweepFlight } from '../src/game/flightCamera.ts';
 import { freeWaterControlsEnabled } from '../src/game/freeWaterControls.ts';
 import { cannedTerrain } from './support/cannedMatch.ts';
-import { buildHeightGrid, DEPTH_VISUAL_M_PER_M } from '../src/game/perspectiveTerrain.ts';
+import {
+  buildHeightGrid,
+  DEPTH_VISUAL_M_PER_M,
+  gridIndices,
+} from '../src/game/perspectiveTerrain.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
 import { terrainFor } from '../../backend/src/sim/maps/index.ts';
 import { FREE_WATER_SLICE } from '../../backend/src/sim/maps/freeWaterSlice.ts';
@@ -115,6 +120,34 @@ describe('free-water flight boundary', () => {
       Math.round(sweepFlightDepth(eroded, terrain, x, z, onEroded.maxY)),
       'the two grids stop the eye at different depths'
     );
+  });
+
+  it('stands off the triangles the ground draws, whichever way a square is split (#2449)', () => {
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const grid = buildHeightGrid(terrain, seabedSeed(terrain), undefined, true);
+    const { vertsX, vertsZ, stepM, y } = grid;
+    const at = new Float32Array(y.length * 3);
+    for (let i = 0; i < y.length; i++) {
+      at.set([(i % vertsX) * stepM, y[i]!, Math.floor(i / vertsX) * stepM], i * 3);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(at, 3));
+    geometry.setIndex(new BufferAttribute(gridIndices(grid), 1));
+    const ground = new Mesh(geometry);
+    const down = new Vector3(0, -1, 0);
+    const read = [0, 0];
+    for (let i = 0; i < 400; i++) {
+      const x = ((i * 137.3 + 11) % 1000) * ((vertsX - 1) / 1000) * stepM;
+      const z = ((i * 251.9 + 7) % 1000) * ((vertsZ - 1) / 1000) * stepM;
+      const interval = flightInterval(terrain, grid, x, z);
+      if (interval === null) continue;
+      const [hit] = new Raycaster(new Vector3(x, 1000, z), down).intersectObject(ground);
+      const floorY = Math.max(hit!.point.y, -DEPTH.MAX_M * DEPTH_VISUAL_M_PER_M);
+      const off = interval.minY - FLIGHT_CAMERA.CLEARANCE_M * DEPTH_VISUAL_M_PER_M - floorY;
+      assert.ok(Math.abs(off) < 0.01, `${x},${z}: ${off} m off the ground drawn there`);
+      read[grid.turned![Math.floor(z / stepM) * vertsX + Math.floor(x / stepM)]!]!++;
+    }
+    assert.ok(Math.min(...read) > 80, `the premise: squares split both ways were read, ${read}`);
   });
 
   it('composes each rotation through poles and a full revolution without levelling', () => {

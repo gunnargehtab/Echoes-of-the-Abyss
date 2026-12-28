@@ -131,6 +131,7 @@ import {
   buildHeightGrid,
   edgeRing,
   type EdgePoint,
+  gridIndices,
   patchHeightGrid,
   type HeightGrid,
   DEPTH_VISUAL_M_PER_M,
@@ -3959,22 +3960,6 @@ export class PerspectiveView {
         uvs[i * 2 + 1] = (iz * grid.stepM) / grid.heightM;
       }
     }
-    const indices = new Uint32Array((grid.vertsX - 1) * (grid.vertsZ - 1) * 6);
-    let k = 0;
-    for (let iz = 0; iz < grid.vertsZ - 1; iz++) {
-      for (let ix = 0; ix < grid.vertsX - 1; ix++) {
-        const a = iz * grid.vertsX + ix;
-        const b = a + 1;
-        const c = a + grid.vertsX;
-        const d = c + 1;
-        indices[k++] = a;
-        indices[k++] = c;
-        indices[k++] = b;
-        indices[k++] = b;
-        indices[k++] = c;
-        indices[k++] = d;
-      }
-    }
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
@@ -3996,7 +3981,7 @@ export class PerspectiveView {
       geometry.setAttribute('surveyBiomeA', new InterleavedBufferAttribute(biomes, 3, 0));
       geometry.setAttribute('surveyBiomeB', new InterleavedBufferAttribute(biomes, 3, 3));
     }
-    geometry.setIndex(new BufferAttribute(indices, 1));
+    geometry.setIndex(new BufferAttribute(gridIndices(grid), 1));
 
     // Seated stones scour the bake (seabed.ts `stoneScourGain`) only where
     // the layer seats them: a hollow with no stone in it would be a lie.
@@ -4353,6 +4338,11 @@ export class PerspectiveView {
     const positions = mesh.geometry.getAttribute('position') as BufferAttribute;
     for (let i = span.first; i <= span.last; i++) positions.setY(i, grid.y[i]!);
     positions.needsUpdate = true;
+    if (grid.turned !== undefined) {
+      const index = mesh.geometry.getIndex()!;
+      index.copyArray(gridIndices(grid));
+      index.needsUpdate = true;
+    }
     this.groundShadows?.patched();
     // A delta can turn water to rock or change a biome, which moves a
     // coastline. The study's coast fields are the grid's own arrays, already

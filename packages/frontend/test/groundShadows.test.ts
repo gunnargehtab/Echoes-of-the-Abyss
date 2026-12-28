@@ -20,8 +20,13 @@ import {
   ZeroFactor,
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
-import { GroundShadows, type GroundShadow, planField } from '../src/game/groundShadows.ts';
-import type { HeightGrid } from '../src/game/perspectiveTerrain.ts';
+import {
+  GroundShadows,
+  type GroundShadow,
+  planField,
+  TILE_QUADS,
+} from '../src/game/groundShadows.ts';
+import { gridIndices, type HeightGrid } from '../src/game/perspectiveTerrain.ts';
 
 /** A hull 80 m long and 10 across, with a boom 30 m out to starboard (+Z) at its bow. */
 function hull(): Group {
@@ -100,6 +105,63 @@ describe('a hull’s shadow on the ground (#2216)', () => {
     assert.ok(instances(shadows) >= 1);
     shadows.lay([]);
     assert.equal(shadows.mesh.visible, false, 'and an empty fleet draws nothing');
+    shadows.dispose();
+  });
+
+  it('lies on the ground’s own two triangles, whichever way a square is split (#2449)', () => {
+    // An eroded ground splits each square its own way (`HeightGrid.turned`),
+    // and a tile split otherwise would sink in it or stand off it.
+    const shadows = new GroundShadows();
+    const { vertexShader, uniforms } = shadows.mesh.material as ShaderMaterial;
+    const verts = TILE_QUADS * 2 + 1;
+    const own = (index: ArrayLike<number>, vertex: (i: number) => number) =>
+      Array.from({ length: index.length / 3 }, (_, t) => {
+        const three = [0, 1, 2].map((k) => vertex(index[t * 3 + k]!));
+        // From its lowest corner on, so the winding counts and the start does not.
+        const from = three.indexOf(Math.min(...three));
+        return [0, 1, 2].map((k) => three[(from + k) % 3]).join(' ');
+      }).sort();
+    // What the shader does with a tile's vertices, which are four to a square and share none.
+    for (const line of [
+      'vec2 square = min( aTile + position.xz, uLast );',
+      'vec2 corner = vec2( mod( position.y, 2.0 ), floor( position.y / 2.0 ) );',
+      'if ( texelFetch( tTurned, ivec2( square + 0.5 ), 0 ).r > 0.0 )',
+      'corner = vec2( corner.y, 1.0 - corner.x );',
+      'vec2 at = min( square + corner, uLast );',
+      'float y = texelFetch( tGroundY, ivec2( at + 0.5 ), 0 ).r;',
+    ]) {
+      assert.ok(vertexShader.includes(line), line);
+    }
+    const mixed = Uint8Array.from({ length: verts * verts }, (_, i) => ((i * 7) % 5 > 2 ? 1 : 0));
+    for (const turned of [undefined, mixed]) {
+      const ground = { ...grid(verts), ...(turned === undefined ? {} : { turned }) };
+      shadows.setGround(ground);
+      const { data } = uniforms.tTurned!.value.image as { data: Uint8Array };
+      const position = shadows.mesh.geometry.getAttribute('position');
+      const drawn: string[] = [];
+      for (const [col, row] of [0, 1].flatMap((r) => [0, 1].map((c) => [c, r] as const))) {
+        const index = shadows.mesh.geometry.getIndex()!.array;
+        const vertex = (i: number) => {
+          const [x, z] = [col * TILE_QUADS + position.getX(i), row * TILE_QUADS + position.getZ(i)];
+          let corner = [position.getY(i) % 2, Math.floor(position.getY(i) / 2)] as const;
+          if (data[z * verts + x]! > 0) corner = [corner[1], 1 - corner[0]];
+          return (z + corner[1]) * verts + x + corner[0];
+        };
+        drawn.push(...own(index, vertex));
+      }
+      assert.deepEqual(
+        drawn.sort(),
+        own(gridIndices(ground), (i) => i)
+      );
+    }
+    // A ground written on sends both again.
+    const versions = () => [uniforms.tGroundY!.value.version, uniforms.tTurned!.value.version];
+    const before = versions();
+    shadows.patched();
+    assert.deepEqual(
+      versions(),
+      before.map((v) => v + 1)
+    );
     shadows.dispose();
   });
 
