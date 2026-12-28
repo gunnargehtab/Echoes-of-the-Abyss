@@ -704,7 +704,7 @@ export class Match {
     return this.echo.contactPathWalksLastPass;
   }
 
-  /** Non-null from the moment fewer than two commanders stand. */
+  /** Non-null once fewer than two commanders stand, in a match that seated two or more. */
   get result(): GameOverPayload | null {
     return this.matchResult;
   }
@@ -3272,10 +3272,10 @@ export class Match {
   }
 
   /**
-   * The match is over once fewer than two commanders stand. Bastions that fall on one
-   * step fall together, so there can be nobody left to name (#2276): that is a result
-   * with no winner. Naming one by the order the step read its hulls in would be a
-   * verdict no player could see the reason for.
+   * A match that seated two or more is over once fewer than two commanders stand.
+   * Bastions that fall on one step fall together, so there can be nobody left to name
+   * (#2276): that is a result with no winner. Naming one by the order the step read its
+   * hulls in would be a verdict no player could see the reason for.
    */
   private resolveVictory(): void {
     if (this.matchResult !== null || this.slots.length < 2) return;

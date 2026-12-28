@@ -12103,8 +12103,7 @@ export class EchoRenderer {
       // Bastion, a scuttling and a resignation (#1588) all arrive as one
       // `winnerSlot`. "BASTION LOST" stood over a resigned player's Bastion,
       // still standing on screen. The result card's own heading is the line.
-      // Below zero nobody won: the last Bastions fell together, and no seat was beaten
-      // by another that outlived it (#2276).
+      // Below zero nobody won: the last Bastions standing fell together (#2276).
       const [text, ink] = won
         ? ['THE RIFT FALLS SILENT — VICTORY', UI.friendly]
         : winnerSlot < 0

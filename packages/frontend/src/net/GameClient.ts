@@ -75,7 +75,7 @@ export type {
 export interface LobbyView {
   phase: MatchPhase;
   mapId: string;
-  /** -1 until a match resolves. */
+  /** -1 until a match resolves, and after one that left nobody standing. */
   winnerSlot: number;
   players: LobbyPlayerView[];
 }
