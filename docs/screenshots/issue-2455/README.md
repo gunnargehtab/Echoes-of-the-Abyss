@@ -16,7 +16,7 @@ switches the ground ([divide.mjs](../issue-2449/divide.mjs)).
 
 ![Six views: the gap between two bases, a plateau's flank, over a reef's end, a reef's side, the north garden, and a base from the trench. Before, ramps in stairs, dark but for a vent here and there; after, steep ribbed cliffs lit orange or teal from their foot, and the base's own cliff, over a trench, dark](walls.jpg)
 
-![With the HUD, home and the whole map: the cliffs' feet draw the rift in orange and the gaps in teal, and the hazards' rims stand clear of both](hud.jpg)
+![With the HUD, home and the whole map: the cliffs' feet draw the rift in orange and the gaps in teal, and the hazards' rims read over both](hud.jpg)
 
 ![Three near views: chimneys at a cliff's foot with their smoke rising up the lit rock, a lit face as near as a ring lies, and coral at the foot of another](near.jpg)
 
@@ -35,7 +35,11 @@ ten a second ([clip.mjs](../issue-2417/clip.mjs)), not a recording, so it says n
 
 ## Reading a ship before a lit cliff
 
-![Two Caissons in the four palettes, standard, deuteranopia, protanopia and tritanopia, one before a cliff the vents light and one before the coral's: hull and ring stand out in each, and the ring is faintest where the ship's own beam crosses the brightest rock](ships.jpg)
+![Two Caissons in the four palettes, standard, deuteranopia, protanopia and tritanopia, one before a cliff the vents light and one before the coral's: hull, lamps and ring stand out in each, the ring faintest where the ship's own beam crosses the brightest rock, and on the right the brine's thin rim crosses the lit cliff](ships.jpg)
+
+**The hulls, their lamps and their rings stand out in all four.** One hazard's rim crosses a lit face, the toxic brine's. It is
+thin, red or rust by the palette, and it reads: at the lower left of each picture in the right column it runs down the coral's
+cliff. It passes 2 m from the nearest colony, and no rim comes nearer than 236 m to a group of vents.
 
 A ring wears its ship's loudness, in one of three inks a palette. [marks.py](marks.py) reads how much of a view is under 3:1
 against each: a [lit face](face) as near as a ring lies, and vents the owner has accepted on the GTX 1070, on this map's rift
@@ -84,6 +88,6 @@ The share of the frame under 2 % of white ([sheet.py](../issue-2417/sheet.py)):
 
 - **391 props and 100,198 triangles**, High's alone.
 - **72 lights**, 264 for 192. A ship's surface pays for the lights that reach its own cell. The fullest on the map still has
-  11, and the fullest by a cliff 10, for 7.
+  11. In the 250 m beside a cliff the fullest has 10, for 7. On the Labyrinth, as accepted, those are 13 and 11.
 - **99 more columns of smoke.**
 - **A frame's time** is owed on the GTX 1070.
