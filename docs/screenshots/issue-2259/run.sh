@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # Every take the README shows, from the repository root, with `npm run dev` up:
 #   docs/screenshots/issue-2259/run.sh <out-dir>
-# Each take is a new match that loses one Caisson to the Lid's sour water, about 3 min
+# A real take is a new match that loses one Caisson to the Lid's sour water, about 3 min
 # before the first frame, and a software rasteriser takes seconds over a frame after it.
+# A staged take loses a building the room never lost (loss.mjs, LOSS_STAGE).
 set -euo pipefail
 OUT=${1:?an output directory}
-take() { # name, camera distance at the loss (m), strips to film, stored settings
+take() { # name, camera distance at the loss (m), strips to film, quality, seat, stage
   mkdir -p "$OUT/$1"
-  SETTINGS_JSON="$4" LOSS_OUT="$OUT/$1" LOSS_PARK_M=$2 LOSS_FILM=$3 VIEW_W=1280 VIEW_H=760 \
-    node .claude/skills/run-game/scripts/drive.mjs --out "$OUT/$1" --faction 0 \
+  SETTINGS_JSON="{\"graphicsQuality\":\"$4\"}" LOSS_OUT="$OUT/$1" LOSS_PARK_M=$2 LOSS_FILM=$3 \
+    LOSS_STAGE=${6:-} VIEW_W=1280 VIEW_H=760 \
+    node .claude/skills/run-game/scripts/drive.mjs --out "$OUT/$1" --faction "${5:-0}" \
     --url 'http://localhost:5173/?map=ventfront-divide' \
     --steps docs/screenshots/issue-2259/loss.mjs
 }
-take high 360 close,clip,home '{"graphicsQuality":"high"}'
-take low 360 close,clip,home '{"graphicsQuality":"low"}'
-take high-survey 2600 survey '{"graphicsQuality":"high"}'
-take low-survey 2600 survey '{"graphicsQuality":"low"}'
+take high 360 close,clip,home high
+take high-survey 2600 survey high
+# Low draws nothing for a loss, so one take holds all three cameras.
+take low 360 close,home,survey low
+# A Bathyarch Foundry, and a Spore Veil stood for the Pelagia seat: both staged.
+take staged-foundry 900 home high 0 foundry
+take staged-veil 900 home high 1 veil

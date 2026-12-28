@@ -1,7 +1,7 @@
 {
  "at": {
-  "x": 1731.3109130859375,
-  "z": 1803.671875,
+  "x": 1599.9139404296875,
+  "z": 1796.158935546875,
   "depthM": 110
  },
  "readings": [
@@ -9,24 +9,27 @@
    "label": "survey",
    "ageMs": 0,
    "wrecks": 1,
-   "hitParticles": 25,
+   "hitParticles": 1,
    "drawCalls": 142,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
    "label": "survey",
    "ageMs": 400,
    "wrecks": 1,
-   "hitParticles": 31,
+   "hitParticles": 7,
    "drawCalls": 142,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
    "label": "survey",
    "ageMs": 900,
    "wrecks": 1,
-   "hitParticles": 32,
+   "hitParticles": 16,
    "drawCalls": 141,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
@@ -35,6 +38,7 @@
    "wrecks": 1,
    "hitParticles": 20,
    "drawCalls": 140,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
@@ -42,7 +46,8 @@
    "ageMs": 2000,
    "wrecks": 1,
    "hitParticles": 16,
-   "drawCalls": 139,
+   "drawCalls": 142,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
@@ -51,6 +56,7 @@
    "wrecks": 0,
    "hitParticles": 11,
    "drawCalls": 135,
+   "programs": 50,
    "hullScale": 1.29
   },
   {
@@ -59,6 +65,7 @@
    "wrecks": 0,
    "hitParticles": 0,
    "drawCalls": 134,
+   "programs": 50,
    "hullScale": 1.29
   }
  ]

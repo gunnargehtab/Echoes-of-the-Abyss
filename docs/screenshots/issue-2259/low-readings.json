@@ -1,105 +1,145 @@
 {
  "at": {
-  "x": 1810.7891845703125,
-  "z": 1798.7301025390625,
+  "x": 1736.5365048828385,
+  "z": 1798.2821103515626,
   "depthM": 110
  },
  "readings": [
   {
    "label": "close",
    "ageMs": 0,
-   "wrecks": 1,
-   "hitParticles": 25,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 75,
    "hullScale": 1
   },
   {
    "label": "close",
    "ageMs": 400,
-   "wrecks": 1,
-   "hitParticles": 31,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 75,
    "hullScale": 1
   },
   {
    "label": "close",
    "ageMs": 900,
-   "wrecks": 1,
-   "hitParticles": 32,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 75,
    "hullScale": 1
   },
   {
    "label": "close",
    "ageMs": 1500,
-   "wrecks": 1,
-   "hitParticles": 20,
-   "drawCalls": 78,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 74,
    "hullScale": 1
   },
   {
    "label": "close",
    "ageMs": 2000,
-   "wrecks": 1,
-   "hitParticles": 16,
-   "drawCalls": 78,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 74,
    "hullScale": 1
   },
   {
    "label": "home",
    "ageMs": 0,
-   "wrecks": 1,
-   "hitParticles": 25,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 71,
    "hullScale": 1
   },
   {
    "label": "home",
    "ageMs": 400,
-   "wrecks": 1,
-   "hitParticles": 31,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 71,
    "hullScale": 1
   },
   {
    "label": "home",
    "ageMs": 900,
-   "wrecks": 1,
-   "hitParticles": 32,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 71,
    "hullScale": 1
   },
   {
    "label": "home",
    "ageMs": 1500,
-   "wrecks": 1,
-   "hitParticles": 20,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 70,
    "hullScale": 1
   },
   {
    "label": "home",
    "ageMs": 2000,
-   "wrecks": 1,
-   "hitParticles": 16,
-   "drawCalls": 79,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 70,
    "hullScale": 1
+  },
+  {
+   "label": "survey",
+   "ageMs": 0,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 77,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 400,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 77,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 900,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 77,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 1500,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 76,
+   "hullScale": 1.29
+  },
+  {
+   "label": "survey",
+   "ageMs": 2000,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 76,
+   "hullScale": 1.29
   },
   {
    "label": "gone",
    "ageMs": 2300,
    "wrecks": 0,
-   "hitParticles": 11,
-   "drawCalls": 72,
-   "hullScale": 1
+   "hitParticles": 0,
+   "drawCalls": 76,
+   "hullScale": 1.29
   },
   {
    "label": "after",
    "ageMs": 3500,
    "wrecks": 0,
    "hitParticles": 0,
-   "drawCalls": 70,
-   "hullScale": 1
+   "drawCalls": 75,
+   "hullScale": 1.29
   }
  ]
 }
