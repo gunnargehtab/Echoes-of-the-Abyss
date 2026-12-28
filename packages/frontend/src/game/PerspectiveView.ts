@@ -579,6 +579,8 @@ const BLEND_TURN = new Quaternion();
 const FOLLOW_AT = { x: 0, y: 0, depth: 0 };
 /** Something in the water on its way to where it is drawn (`drawnInWater`), written per call. */
 const WATER_AT = { x: 0, y: 0 };
+/** And where the old floor had it, while rock is coming up out of that. */
+const BEFORE_AT = { x: 0, y: 0 };
 /** The lamp reading's box and corner; a capture reads it once a frame at most. */
 const LAMP_BOX = new Box3();
 
@@ -2796,7 +2798,9 @@ export class PerspectiveView {
    * Where a thing in the water is drawn in plan: its own place, or beside a wall
    * that is drawn over it (besideWall.ts, #2453). Every hull, contact and shot
    * here stands by it and so does the chart's ink about one, so a ring never
-   * comes off its hull. Written into `out`, which may be the point handed in.
+   * comes off its hull. What rock has just closed over goes there from where the
+   * old floor had it, by degrees and before that rock is drawn (risingRock.ts).
+   * Written into `out`, which may be the point handed in.
    */
   drawnInWater<T extends { x: number; y: number }>(
     xM: number,
@@ -2806,9 +2810,16 @@ export class PerspectiveView {
   ): T {
     out.x = xM;
     out.y = yM;
-    if (this.terrainGrid !== null) {
-      standBesideWall(this.terrainGrid, out, depthToWorldY(depthM));
-    }
+    if (this.terrainGrid === null) return out;
+    const worldY = depthToWorldY(depthM);
+    standBesideWall(this.terrainGrid, out, worldY);
+    if (this.rising === null) return out;
+    const { before, cleared } = this.rising;
+    BEFORE_AT.x = xM;
+    BEFORE_AT.y = yM;
+    standBesideWall(before.grid, BEFORE_AT, worldY);
+    out.x = BEFORE_AT.x + (out.x - BEFORE_AT.x) * cleared;
+    out.y = BEFORE_AT.y + (out.y - BEFORE_AT.y) * cleared;
     return out;
   }
 
@@ -4541,11 +4552,7 @@ export class PerspectiveView {
     const beyond = past === NO_POOLS ? null : (past as DataTexture);
     return {
       cells: new Set([...(rising?.before.cells ?? []), ...cells]),
-      grid: rising?.before.grid ?? {
-        y: grid.y.slice(),
-        vertsX: grid.vertsX,
-        stepM: grid.stepM,
-      },
+      grid: rising?.before.grid ?? structuredClone(grid),
       heightAt: rising?.before.heightAt ?? this.heightsNow(),
       meshes:
         rising?.before.meshes ??
@@ -6171,7 +6178,7 @@ export class PerspectiveView {
   /**
    * The height the ground is drawn at: its own, but where rock is still coming
    * up out of the old floor (risingRock.ts, #2435). What is drawn on the ground
-   * stands here, a hull, a beam's aim and the foot of a mark, and so does the
+   * stands here, a building, a beam's aim and the foot of a mark, and so does the
    * camera's focus. A shadow lies on the mesh itself (`RisingRock.drawnY`). What
    * an order or a readout says is the ground's own.
    */

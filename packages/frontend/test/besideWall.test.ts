@@ -145,6 +145,54 @@ describe('a hull beside a wall that is drawn over it (#2453)', () => {
     assert.ok(thrown < steps / 10_000, `${thrown} of ${steps} steps threw a hull over 10 m aside`);
   });
 
+  it('is brought out of ground that it is in, to the water beside it, on every shipped map', () => {
+    // A vent's blast throws a hull there, and the ground closes over one (docs/systems-depth.md
+    // §2). It is raised out at its ascent rate, which takes a minute and more in deep water.
+    const PLACES = [20, 80].flatMap((intoM) => [-60, 60].map((alongM) => ({ intoM, alongM })));
+    let [caught, inRock, kept] = [0, 0, 0];
+    for (const ground of GROUNDS) {
+      const { name, terrain, grid } = ground;
+      const { cols, rows, cellM, floor, ceiling } = terrain;
+      for (let cell = 0; cell < cols * rows; cell++) {
+        const [col, row] = [cell % cols, Math.floor(cell / cols)];
+        const rock = isRock(terrain, cell);
+        const middle = { x: (col + 0.5) * cellM, y: (row + 0.5) * cellM };
+        const topM = -onTriangles(grid, grid.bare!, middle.x, middle.y) / DEPTH_VISUAL_M_PER_M;
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const) {
+          const beside = (row + dy) * cols + col + dx;
+          if (col + dx < 0 || col + dx >= cols || row + dy < 0 || row + dy >= rows) continue;
+          if (isRock(terrain, beside)) continue;
+          // As deep as the water beside it has one that sails its floor, and halfway.
+          const low = floor[beside]! - FOLLOW_FLOOR.CLEARANCE_M;
+          for (const depthM of [(ceiling[beside]! + low) / 2, low]) {
+            // Far enough under that ground's top to be worth the whole way.
+            if ((depthM - topM) * DEPTH_VISUAL_M_PER_M < 25) continue;
+            for (const { intoM, alongM } of PLACES) {
+              const x = middle.x + dx * (cellM / 2 - intoM) + (dx === 0 ? alongM : 0);
+              const y = middle.y + dy * (cellM / 2 - intoM) + (dy === 0 ? alongM : 0);
+              const at = drawn(ground, x, y, depthM);
+              caught++;
+              if (rock) inRock++;
+              // The view stands what is over rock's own cell on its top, on a plain ground.
+              const plain = grid.turned === undefined;
+              const still = plain && isRock(terrain, homeCellIndex(terrain, at.x, at.y));
+              const where = `${name} at ${x}, ${y}, ${depthM.toFixed(0)} m deep`;
+              assert.ok(!still, `${where}: in the rock still, at ${at.x}, ${at.y}`);
+              if (over(grid, at.x, at.y, depthM) > OVER_M + 0.01) kept++;
+            }
+          }
+        }
+      }
+    }
+    assert.ok(caught > 10_000 && inRock > 300, `the premise: ${caught} caught, ${inRock} in rock`);
+    assert.ok(kept < caught / 100, `${kept} of ${caught} left under the ground`);
+  });
+
   it('is drawn in the middle of a pit one cell wide, under a wall on every side', () => {
     const [cols, cellM] = [9, 250];
     const floor = Array.from({ length: cols * cols }, (_, i) => (i === 40 ? 2600 : 700));

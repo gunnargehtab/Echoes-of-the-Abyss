@@ -6,9 +6,10 @@ cliff to its top at worst, and left the hull's ring behind at its depth
 own depth, and its marks go with it. [art-direction.md](../../art-direction.md#camera--projection) has the rule, "A hull
 beside a wall is drawn beside it".
 
-**The target is the owner's pick of 28 December 2026**, over drawing every wall back into its own rock. All of it is a
-software rasteriser's, so it guides and is not offered for acceptance. What it owes the GTX 1070 is on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+**The target is the owner's pick of 28 December 2026**, over drawing every wall back into its own rock. They accepted it as
+built the same day, on the GTX 1070's frames ([#2462](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2462)). That
+does not cover [the ship under Sorrowgate's arch](#under-sorrowgates-arch), which came after. All here is a software
+rasteriser's, so it guides.
 
 ![The owner's pick: two views of one ship at a cliff's foot. On the left the ship sits on the cliff's top and its ring at the foot; on the right ship, ring and beam are together at the foot](target.jpg)
 
@@ -61,6 +62,32 @@ In a corridor one cell wide a fleet is drawn closer together than it sails, sinc
 leave clear water. At Low that is a strip about 10 m wide down the middle. Eight Corvettes sailed the Labyrinth's corridors
 in company ([fleet.mjs](fleet.mjs)). Of the pairs within 150 m of one another, 1.4 % are drawn under 30 m apart at Low and
 0.1 % at High. None are in the water, and none were drawn so before.
+
+## Under Sorrowgate's arch
+
+As the arch falls its whole row turns to rock in one tick, and a ship may be under it. The rock does not hold such a ship. It
+raises it by 15 m of depth a second ([mission-sorrowgate.md](../../mission-sorrowgate.md) §9), and until then the ship is in
+the rock itself. The fall was accepted with the ship carried up on the rock as it is drawn coming up, and left on top
+([issue-2435](../issue-2435/README.md)). That is this page's fault at its largest. From the flight's own depth the ship stood
+282 m over it as drawn, with its ring at the new wall's foot, and dropped down the wall in one frame as it sailed out.
+
+So the rule holds there too, **recommended, taken, and the owner's to confirm**. The ship goes out from under the arch in the
+1.6 s before any rock is drawn, and stands beside the new wall at its own depth.
+
+![Four moments of an escort sailed under the arch, before the fall and at 1.6, 3.2 and 5 s after the change, in two rows. Above, as on main: the ship is drawn up on the rock as it rises, and its ring is left empty at the wall's foot. Below, this change: the ship is out from under the arch before the rock starts, and lies in its ring at the new wall's foot](arch.jpg)
+
+[arch.webm](arch.webm), 7.5 s, is the fall both ways, `main` on the left and this change on the right, each a match's own
+snapshots played back at its pace, eight stills a second ([arch.mjs](arch.mjs)). The counts are
+[caught.mjs](caught.mjs)'s, over 11,250 places in the row at each depth:
+
+| The ship's depth | Carried up, as drawn | Beside the wall | How far aside, in the middle case | At most |
+| --- | ---: | ---: | ---: | ---: |
+| 600 m | 95 m | 0 | 72 m | 191 m |
+| 1,000 m | 183 m | 0 | 80 m | 198 m |
+| 1,450 m, the flight's | 282 m | 0 | 90 m | 210 m |
+
+A vent's blast may throw a ship into higher ground too, and it is brought out of that in the same way. Of 13,324 places 20 and
+80 m into such ground, over every shipped map, a ship was lifted by over 25 m at 10,003. It is at 14 now.
 
 ## What stays at the true place
 

@@ -8,10 +8,11 @@
  * (`PerspectiveView.seabedDepthAt`, the grid). What lags is the drawn ground,
  * for the few seconds the arch takes to come down: without that the new rock
  * stands over the arch before a stone moves. That is its surface, its paint, the
- * light that lies on it and what is drawn on it, a hull with its shadow
- * (`drawnY`) and the camera's focus with the rest (`PerspectiveView.drawnYAt`).
+ * light that lies on it and what is drawn on it, a hull's shadow (`drawnY`) and a
+ * building and the camera's focus with the rest (`PerspectiveView.drawnYAt`).
  * The old floor keeps its own props and their light until the rock is over them
- * (`PerspectiveView.leave`).
+ * (`PerspectiveView.leave`). A hull the rock closes over is out from under it by the
+ * time it starts (`cleared`).
  *
  * The rock heaps up out of the old floor, first beside the fallen landmark and
  * later further along, and in lumps rather than as one lid. Everything here is
@@ -28,13 +29,19 @@
  */
 import { RGBAFormat, type BufferAttribute, type BufferGeometry, type DataTexture } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
+import type { HeightGrid } from './perspectiveTerrain.ts';
 
 const SPEC = HIGH_GRAPHICS.ARCH_FALL.ROCK;
 
+/** From 0 to 1 over a stretch of time, slow at both ends: `u` is the share of it gone. */
+function eased(u: number): number {
+  const at = Math.min(1, Math.max(0, u));
+  return at * at * (3 - 2 * at);
+}
+
 /** How much of its rise the rock has made at a place that starts `laterS` after the first, 0 to 1. */
 export function risen(s: number, laterS: number): number {
-  const u = Math.min(1, Math.max(0, (s - SPEC.STARTS_S - laterS) / SPEC.RISES_S));
-  return u * u * (3 - 2 * u);
+  return eased((s - SPEC.STARTS_S - laterS) / SPEC.RISES_S);
 }
 
 /** How much later than the first a place starts: the further along from `fromX`, and by its lump. */
@@ -74,8 +81,7 @@ export interface PaintBefore {
 export interface GroundBefore {
   /** The cells the change leaves other than it found them: what stands on another keeps its place. */
   cells: ReadonlySet<number>;
-  /** The grid's heights: `vertsX` to a row, `stepM` apart. */
-  grid: { y: Float32Array; vertsX: number; stepM: number };
+  grid: HeightGrid;
   /** The ground's own height at a place, between those too. */
   heightAt: (xM: number, zM: number) => number;
   /** The map's own first, whose vertices are the grid's in the grid's order. */
@@ -258,6 +264,16 @@ export class RisingRock {
     return this.rises[0]!.drawn;
   }
 
+  /**
+   * How far a hull the rock closed over has got, 0 to 1, from where the old floor
+   * had it to where it is drawn beside the new wall (besideWall.ts, #2453): all of
+   * the way as the first of the rock starts. So none is in the rock as it comes up,
+   * or carried up on it, a cliff's height over its own depth, to drop off its edge.
+   */
+  get cleared(): number {
+    return eased(this.s / SPEC.STARTS_S);
+  }
+
   /** How far under its ground's surface a place is drawn, for what hangs on that surface's edge. */
   lagAt(xM: number, zM: number): number {
     const under = this.heightAt(this.now, xM, zM) - this.heightAt(this.before.grid.y, xM, zM);
@@ -266,7 +282,7 @@ export class RisingRock {
 
   /**
    * How far under the ground's own height `y` at a place the ground is drawn
-   * there: what a hull and the camera stand on. Not `lagAt`, since the drawn
+   * there: what a building and the camera stand on. Not `lagAt`, since the drawn
    * rock slopes down from where it ends and the ground does not.
    */
   underAt(xM: number, zM: number, y: number): number {

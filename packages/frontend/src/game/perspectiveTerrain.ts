@@ -205,6 +205,13 @@ export interface HeightGrid {
    */
   bare?: Float32Array;
   /**
+   * On a plain ground, 1 at each vertex of a rock cell's own, whose square to the
+   * south-east is that cell's all over. Such a cell stands as high as its top right up
+   * to its edge for whoever asks for the ground at a place (`seabedDepthAtM`), while
+   * the mesh slopes down inside it. Absent on an eroded ground, which does not step.
+   */
+  rock?: Uint8Array;
+  /**
    * The free-water study's coastlines per vertex, metres, or absent on every
    * other ground: the signed distance to the drawn rock coast
    * (`ErodedGround.coastM`), whose zero the study's ink draws solid.
@@ -264,7 +271,7 @@ export function buildHeightGrid(
           coast: new Float32Array(vertsX * vertsZ),
           biomes: new Float32Array(vertsX * vertsZ * BIOME_FIELDS),
         }
-      : {}),
+      : { rock: new Uint8Array(vertsX * vertsZ) }),
     ...(eroded && flatter ? { turned: new Uint8Array(vertsX * vertsZ) } : {}),
     widthM: terrain.cols * terrain.cellM,
     heightM: terrain.rows * terrain.cellM,
@@ -375,6 +382,7 @@ function readVertex(
     grid.floor[i] = floor;
     const rock = isRock(terrain, homeCellIndex(terrain, xM, yM));
     grid.bare![i] = depthToWorldY(rock ? rockTop : floor);
+    grid.rock![i] = rock ? 1 : 0;
     return;
   }
   // The study's survey reads the drawn ground's own edges, so its ink lies

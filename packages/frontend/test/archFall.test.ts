@@ -69,7 +69,7 @@ import {
   type GroundBefore,
 } from '../src/game/risingRock.ts';
 import { glslProgram } from './support/glslRun.ts';
-import type { HeightGrid } from '../src/game/perspectiveTerrain.ts';
+import { depthToWorldY, type HeightGrid } from '../src/game/perspectiveTerrain.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { boot } from './support/rendererSmoke.ts';
@@ -319,7 +319,15 @@ describe('the rock drawn catching up with the ground', () => {
     const cells = new DataTexture(new Uint8Array(20 * 6).fill(200), 20, 6, RedFormat);
     const before: GroundBefore = {
       cells: new Set(Array.from({ length: 20 }, (_, col) => 2 * 20 + col)),
-      grid: { y: new Float32Array(now.length).fill(FLOOR_Y), vertsX: VERTS_X, stepM: STEP },
+      grid: {
+        y: new Float32Array(now.length).fill(FLOOR_Y),
+        floor: new Float32Array(now.length),
+        vertsX: VERTS_X,
+        vertsZ: VERTS_Z,
+        stepM: STEP,
+        widthM: (VERTS_X - 1) * STEP,
+        heightM: (VERTS_Z - 1) * STEP,
+      },
       heightAt: () => FLOOR_Y,
       meshes: [heightsBefore(geometry)],
       paints: [paintBefore(paint, 4, 16), paintBefore(cells, 1, 4)],
@@ -724,28 +732,23 @@ describe('when the view plays it', () => {
   interface Drawn {
     camera: { position: Vector3 };
     units: { id: number; x: number; y: number; depth: number }[];
-    unitHandles: Map<number, { drawnY: number }>;
+    unitHandles: Map<number, { drawnX: number; drawnY: number; drawnZ: number }>;
     syncEntities(): void;
     seabedDepthAt(xM: number, yM: number): number;
     projectPoint(xM: number, yM: number, depthM: number | null): { x: number; y: number };
   }
 
-  it('leaves the camera, a hull and the foot of a mark on the ground it draws, and tells the new one', async () => {
+  it('leaves the camera and the foot of a mark on the ground it draws, and tells the new one', async () => {
     // The focus on the floor under the arch, and raised into the water there.
     for (const focusDepthM of [null, 1400]) {
       const it = await prologue('high');
       try {
         it.stand();
         const inside = it.conn as unknown as Drawn;
-        const unit = inside.units[0]!;
-        // Deeper than the floor there, so that it is the ground it rests on.
-        Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth: 1700 });
         it.camera(...UNDER, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM });
-        inside.syncEntities();
         it.frames(3);
         const read = () => ({
           eye: inside.camera.position.y,
-          hull: inside.unitHandles.get(unit.id)!.drawnY,
           foot: inside.projectPoint(...UNDER, null).y,
         });
         const before = read();
@@ -758,10 +761,6 @@ describe('when the view plays it', () => {
         // The camera's own slow sway is a metre or two of this.
         assert.ok(Math.abs(first.eye - before.eye) < 5, `the eye goes ${first.eye - before.eye} m`);
         assert.ok(
-          Math.abs(first.hull - before.hull) < 0.01,
-          `the hull, ${first.hull - before.hull}`
-        );
-        assert.ok(
           Math.abs(first.foot - before.foot) < 5,
           `the mark, ${first.foot - before.foot} px`
         );
@@ -771,9 +770,6 @@ describe('when the view plays it', () => {
         it.hold(ROCK_WHOLE_S);
         it.frames(2);
         const last = read();
-        const top = it.view.groundYAt(...UNDER);
-        assert.ok(last.hull >= top, 'the rock has carried it up');
-        assert.ok(half.hull > first.hull + 10 && half.hull < last.hull - 10);
         const goes = last.eye - before.eye;
         // With no easing a raised focus is held to the ground as it is moved, and not between.
         if (focusDepthM !== null) assert.ok(Math.abs(goes) < 5, `the raised focus goes ${goes} m`);
@@ -784,6 +780,89 @@ describe('when the view plays it', () => {
       } finally {
         it.teardown();
       }
+    }
+  });
+
+  it('brings a hull it closes over out from under it before it comes up, at its own depth', async () => {
+    interface Placing extends Drawn {
+      drawScale: number;
+      drawnInWater(
+        xM: number,
+        yM: number,
+        depthM: number,
+        out: { x: number; y: number }
+      ): { x: number; y: number };
+    }
+    const it = await prologue('high');
+    try {
+      it.stand();
+      const inside = it.conn as unknown as Placing;
+      const unit = inside.units[0]!;
+      // The flight's own depth, seated under the arch.
+      const depth = 1450;
+      Object.assign(unit, { x: UNDER[0], y: UNDER[1], depth });
+      inside.syncEntities();
+      it.frames(2);
+      const at = () => {
+        const { drawnX: x, drawnY: y, drawnZ: z } = inside.unitHandles.get(unit.id)!;
+        return { x, y, z };
+      };
+      const before = at();
+      assert.deepEqual([before.x, before.z], UNDER, 'the premise: it is drawn where it is');
+      // Nor does the change move one anywhere else, in open water or beside an old wall.
+      const everywhere = () =>
+        Array.from({ length: 50 * 40 * 2 }, (_, i) => {
+          const [col, row] = [i % 50, Math.floor(i / 50) % 40];
+          const [xM, yM, depthM] = [col * 100 + 37, row * 100 + 37, i < 2000 ? depth : 1100];
+          const { x, y } = inside.drawnInWater(xM, yM, depthM, { x: 0, y: 0 });
+          return { x, y, off: Math.hypot(x - xM, y - yM) };
+        });
+      const stood = everywhere();
+      assert.ok(
+        stood.filter(({ off }) => off > 0).length > 50,
+        'the premise: some stand by a wall'
+      );
+      it.hold(0);
+      it.conn.applyGround(it.fallen);
+      it.frames(2);
+      assert.deepEqual(at(), before, 'and is in the frame of the change');
+      assert.deepEqual(everywhere(), stood);
+      // What any wall may lift one it stands beside: the 5 m it may stand over the keel
+      // (`BESIDE_WALL.OVER_M`), the clearance a hull has of the ground, and the ground's bumps.
+      const mostM = 5 + 4 * inside.drawScale + 2;
+      let last = before;
+      for (let s = 0; s < ROCK_WHOLE_S + 0.05; s += 0.05) {
+        it.hold(s);
+        it.frames(1);
+        const now = at();
+        const goes = Math.hypot(now.x - last.x, now.z - last.z);
+        assert.ok(goes < 12, `by degrees: ${goes} m in the 50 ms to ${s}`);
+        if (s >= SPEC.ROCK.STARTS_S + 0.05) assert.equal(goes, 0, `it is there by then: ${s}`);
+        const lifted = now.y - before.y;
+        assert.ok(lifted >= 0 && lifted < mostM, `at its own depth: ${lifted} m over it at ${s}`);
+        last = now;
+      }
+      // Everywhere in the row, but for the Service Lock's two columns, which stay open.
+      const off = { x: 0, y: 0 };
+      let caught = 0;
+      for (let xM = 20; xM < 5000; xM += 40) {
+        if (xM > 1700 && xM < 2300) continue;
+        for (let yM = 2005; yM < 2250; yM += 15) {
+          inside.drawnInWater(xM, yM, depth, off);
+          const over = it.view.drawnYAt(off.x, off.y) - before.y;
+          assert.ok(over < 10, `${xM}, ${yM}: ${over} m of rock over it at ${off.x}, ${off.y}`);
+          caught++;
+        }
+      }
+      assert.ok(caught > 1500, `${caught} places`);
+      // And nothing moves as the fall ends: that is where any wall has it drawn.
+      sixSecondsOn(() => {
+        it.hold(null);
+        it.frames(2);
+      });
+      assert.deepEqual(at(), last);
+    } finally {
+      it.teardown();
     }
   });
 
@@ -811,12 +890,15 @@ describe('when the view plays it', () => {
         ];
         identical(y, drawn.y, when);
         assert.ok(inside.groundShadows.tiled > 0, when);
-        // One whose ground is over the hull's top is not drawn (`OVERHEAD_M`).
         const { stepM, vertsX } = terrainGrid;
-        const under = Math.round(UNDER[1] / stepM) * vertsX + Math.round(UNDER[0] / stepM);
-        const laid = inside.laidShadows.find(({ x, z }) => x === UNDER[0] && z === UNDER[1])!;
-        assert.ok(laid.topY > y[under]!, `${when}: the ground at ${y[under]} over ${laid.topY}`);
-        return y[under]!;
+        const under = (xM: number, zM: number) =>
+          y[Math.round(zM / stepM) * vertsX + Math.round(xM / stepM)]!;
+        // One whose ground is over the hull's top is not drawn (`OVERHEAD_M`).
+        const { drawnX, drawnZ } = inside.unitHandles.get(unit.id)!;
+        const laid = inside.laidShadows.find(({ x, z }) => x === drawnX && z === drawnZ)!;
+        const ground = under(drawnX, drawnZ);
+        assert.ok(laid.topY > ground, `${when}: the ground at ${ground} over ${laid.topY}`);
+        return under(...UNDER);
       };
       const before = lies('standing');
       it.hold(0);
@@ -844,8 +926,8 @@ describe('when the view plays it', () => {
   });
 
   it('ends a contact’s column, a shot, a lost hull’s sinking, a beam and the scope’s box on it too', async () => {
-    interface Placing extends Drawn {
-      unitHandles: Map<number, { drawnY: number; model: unknown; mesh: Object3D }>;
+    interface Placing extends Omit<Drawn, 'unitHandles'> {
+      unitHandles: Map<number, { model: unknown; mesh: Object3D }>;
       ordnance: { x: number; y: number; depth: number }[];
       ordnanceLayer: { sync(items: unknown[], at: (item: unknown) => { groundY: number }): void };
       wrecks: {
@@ -869,13 +951,13 @@ describe('when the view plays it', () => {
       };
       const [x, y] = UNDER;
       const unit = inside.units[0]!;
-      Object.assign(unit, { x, y, depth: 1700 });
-      inside.syncEntities();
+      const floorY = it.view.drawnYAt(x, y);
       it.camera(x, y, 1400, { pitchDeg: 45, yawDeg: 0, focusDepthM: null });
+      // What a shot over the row hangs above, one the rock does not come up to.
       let shot = 0;
       const { sync } = inside.ordnanceLayer;
       inside.ordnanceLayer.sync = function (...args) {
-        shot = args[1]({ ...inside.ordnance[0]!, id: -1, x, y }).groundY;
+        shot = args[1]({ ...inside.ordnance[0]!, id: -1, x, y, depth: 150 }).groundY;
         sync.apply(this, args);
       };
       // The lowest a lost hull there may sink to (hullWreck.ts).
@@ -885,12 +967,12 @@ describe('when the view plays it', () => {
         sinks = args[2](x, y);
         tick.apply(this, args);
       };
-      /** The beam of a hull there, had its model landed: its lamp hangs over the ground, and looks at it. */
+      /** The beam of a hull low there, had its model landed: its lamp keeps clear of the ground, and looks at it. */
       const beam = () => {
         const handle = inside.unitHandles.get(unit.id)!;
         const { model } = handle;
         const root = new Object3D();
-        root.position.set(x, handle.drawnY, y);
+        root.position.set(x, floorY, y);
         root.updateMatrixWorld();
         const lamps = { bow: new Vector3() };
         Object.assign(handle, { model: { template: { hullLamps: lamps }, root, heightM: 0 } });
@@ -960,6 +1042,7 @@ describe('when the view plays it', () => {
 
   it('eases, glides and follows on the ground it draws, as a match’s camera does', async () => {
     interface Feel extends Drawn {
+      target: Vector3;
       focusDepthM: number | null;
       motion: { reset(): void; record(units: unknown[], nowMs: number): void };
     }
@@ -998,7 +1081,12 @@ describe('when the view plays it', () => {
       goes(20, () => it.conn.follow([unit.id]));
       const lifted = goes(20 * ARCH_FALL_SECONDS + 4, () => it.conn.applyGround(it.fallen));
       assert.ok(lifted.most < 15, `it leaps ${lifted.most} m in a frame`);
-      assert.ok(lifted.by > 200, `and is over the rock at the end: ${lifted.by} m`);
+      const { drawnX, drawnZ } = inside.unitHandles.get(unit.id)!;
+      const off = Math.hypot(inside.target.x - drawnX, inside.target.z - drawnZ);
+      assert.ok(
+        drawnZ > UNDER[1] + 100 && off < 5,
+        `and ends at the hull, beside the rock: ${off} m`
+      );
 
       // The fall once more, held halfway: every hand on the camera starts from the drawn ground.
       it.conn.setTerrain(sorrowgate().terrain);
@@ -1006,6 +1094,10 @@ describe('when the view plays it', () => {
       it.hold(2.5);
       it.conn.applyGround(it.fallen);
       it.frames(2);
+      // And a hull as deep as the rock has come by then, which is drawn beside it.
+      unit.depth = it.view.drawnYAt(...UNDER) / depthToWorldY(1);
+      inside.motion.reset();
+      inside.motion.record(inside.units, performance.now());
       const hands: [string, () => void][] = [
         ['a notch', () => it.conn.stepFocusBy(50)],
         ['a drag', () => it.conn.raiseFocusBy(50)],
@@ -1069,6 +1161,8 @@ describe('when the view plays it', () => {
       it.hold(0);
       it.conn.applyGround(it.fallen);
       assert.ok(Math.abs(read().yard - before.yard) < 0.01, 'the building, before any snapshot');
+      inside.syncEntities();
+      assert.ok(Math.abs(read().yard - before.yard) < 0.01, 'and after one');
       it.frames(2);
       const first = read();
       assert.ok(Math.abs(first.eye - before.eye) < 2, `the eye goes ${first.eye - before.eye} m`);
