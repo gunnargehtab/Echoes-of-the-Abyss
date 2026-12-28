@@ -147,6 +147,20 @@ for (const [name, tier] of [
     contacts: [contact(1, tier)],
   }));
 }
+/** A creature after something: the turn itself, what follows, and a bus full of them. */
+const ROUSED = { fauna: FaunaSpecies.Draymaw, roused: true };
+add('contact:creature-turns', { bus: 'contact' }, (_, i) => ({
+  contacts: [contact(1, Tier.Classification, { ...ROUSED, ...(i === 0 ? { turned: true } : {}) })],
+}));
+add('contact:creature-roused', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  contacts: [contact(1, Tier.Classification, ROUSED)],
+}));
+add('contacts:roused-silent', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
+  self: SILENT,
+  contacts: Array.from({ length: 8 }, (_, i) =>
+    contact(i, Tier.Track, { bearing: 0.8 * i, rangeM: 250 + 100 * i, ...ROUSED })
+  ),
+}));
 /** The faintest of those: made out better, and far off. */
 add('contact:far-known-silent', { bus: 'contact', seconds: LONG_S, from: 5 }, () => ({
   self: SILENT,
@@ -201,6 +215,7 @@ const FAMILIES = [
   ['directorate', { faction: Faction.Directorate }],
   ['knights', { faction: Faction.Hadron }],
   ['creature', { fauna: FaunaSpecies.Sounder }],
+  ['creature-roused', { fauna: FaunaSpecies.Draymaw, roused: true }],
   ['ordnance', { ordnance: OrdnanceKind.Torpedo }],
 ];
 /** A full bus of tracks round the player, 250 to 950 m off, of whatever `who` says each is. */

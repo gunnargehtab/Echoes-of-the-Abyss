@@ -47,6 +47,16 @@ Modifiers, additive to perceived loudness:
 
 Every creature emits SIG and resolves through the same tiers you do. At Tier 1 and Tier 2 there is **no marker, colour, or sound that distinguishes fauna from an army** — see [audio-direction.md](audio-direction.md) §7. Classification at Tier 3 is the moment you find out, and it is a genuine relief or a genuine problem.
 
+### The turn
+
+**A creature you have classified is heard to turn** (#2235). From the moment it is Interested in something, and for as long as it is Interested or Committed and has something to be after, its voice quickens ([audio-direction.md](audio-direction.md) §3), its hackles stand up on the chart ([map-visuals.md](map-visuals.md) §8) and the log says so once. In two counted matches the bite came 13 to 23 s later, which is time to go quiet, to change depth or to leave.
+
+- **It never says on whom.** It has heard *something*. Everybody who holds the creature at Tier 3 is told, whether it was their noise or not, and working out whose is the game.
+- **Below Tier 3 there is nothing to hear.** The table above stands: a smudge that quickened would be a creature before it had been classified as one.
+- **A turn is one until it has lost interest.** A creature lets go when what it bit dies, and takes hold of the next in a moment. That is the same mistake, still being paid for, so it is told again only after the 30 s of §2's Cooling row, or when the player lost the creature for so long that its ghost had left the chart.
+- **Cooling is not a turn.** It is as loud, and it is going home.
+- **The Hollow never tells** (§4). Neither does the **Sounder**, which has a call of its own ([audio-direction.md](audio-direction.md) §5): two voices for one turn would be two warnings, and the call is the one that must not be missed.
+
 That rule describes simulated fauna. The [free-water slice](free-water-slice.md) §5, a
 development map, explicitly licenses eight public decorative
 shapes outside this roster, four small, one ray of 18 m (#1777), one drifting medusa
@@ -301,7 +311,7 @@ None of this is announced. §2 rule 5 ends "and nobody tells them why", so there
 | Directorate free income snowballs | Biomass requires the kill *and* a harvest cycle at SIG 45–60, at a corpse whose location the whole region just heard |
 | Drift Health becomes a mandatory chore | It is never a resource the player spends deliberately; it degrades from things players already want to do, and only one faction profits from ruining it |
 | Tier-1 ambiguity reads as noise, not dread | Fauna density is regionally bounded and species-typed, so an experienced player learns *which* ambiguity a region produces |
-| Fauna aggro feels random | Every threshold is deterministic against perceived loudness, and every commit is preceded by 4 s of Interested behaviour with an audible tell — except the Hollow, deliberately (§4): its tell is positional, not temporal, and a wounded one's tell is the shell that woke it |
+| Fauna aggro feels random | Every threshold is deterministic against perceived loudness, and no creature turns until something has stood over its Interest for 4 s, or over its Commit while it is still Cooling. The turn has an audible tell for whoever has classified it (§3, "The turn") — except the Hollow, deliberately (§4): its tell is positional, not temporal, and a wounded one's tell is the shell that woke it |
 | The Drift cannot threaten a hull that outranges it | Damage is a sound (§4): a Hollow shot from outside its trigger lunges at strike loudness, so range buys a free rendering only in numbers — a lone hull is bitten from 650 m — and every rendering is announced from the first shell |
 
 ---
@@ -336,6 +346,10 @@ All seven species are simulated (#306). The framework was the deliverable; the r
 They carry Position, Acoustic, Owner and Health like anything else and are owned by a slot no player can hold, so the Echo Layer's "different slot" test admits them for everybody. **Nothing in the detection pass knows fauna exist** — not the broadphase, not the pair loop, not the tier maths. The only place in the whole pass that mentions them is the classification step at Tier 3, which is exactly where §3 says a player finds out.
 
 That is what makes a Tier-1 smudge genuinely ambiguous rather than ambiguous-looking. A creature and a cruiser take the same code path until the moment one of them is named.
+
+### How the turn is told
+
+One optional flag, `roused`, on a contact at Tier 3 and above, set by `isRoused` (`packages/backend/src/sim/systems/fauna.ts`) beside the species: Interested or Committed, with a target, and neither a Hollow nor a Sounder. When it is news is one rule in the client (`packages/frontend/src/game/roused.ts`), which the voice, the mark and the log row all take. Counted over three fifteen-minute skirmishes between two commanders, that is 12 to 32 turns for each of them (#2235).
 
 ### How the thresholds are read
 

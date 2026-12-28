@@ -1226,6 +1226,13 @@ A creature or a piece of ordnance is named alone from Tier 3, `Draymaw` or `Torp
 because the server sends no navy for either (#2240). A mission's fixture, which the server
 classifies as nothing, stays `contact`.
 
+**A creature that has turned writes a row of its own**, `Draymaw roused — after a noise`, under
+the tier it is held at, with its bearing and range, and focusable like any detection
+([bestiary.md](bestiary.md) §3, #2235). It says *a* noise. The server does not say whose it was,
+so a row that said yours would be guessing. It is written once a turn, and a creature that lets
+go and takes hold again inside 30 s has not turned again, unless its ghost had left the chart
+in between.
+
 **The rows that point the other way** — what the rest of the map holds on *you* — are
 implemented too (#623), and they are the half that makes "when did they hear me" answerable
 rather than only "what did I hear". `you were pinged` was the only one of them for a long
@@ -1629,6 +1636,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Tier-4 lock tone** — one short tone on acquisition | **Acquisition brackets** that close onto the contact over 700 ms, once per acquisition, plus the log row for the tier change. One rule times both: found by the player's own ping, they come with its echo, and a contact the water has lost by then gets neither (#2229). A hull that only the ping was hearing leaves the world view when the ping's three seconds are up, so one found past about 700 m takes the end of its brackets with it (§4, #1993) |
 | A first thump struck harder than the rest — a contact that has just arrived | The mark fading in and the log row for the detection; for one heard again after ten seconds, its marker back at full (below) |
 | That voice standing back once the contact is no longer news, and all of them coming forward when a hull goes quiet | The log row scrolling down under what came after it; that hull dimming, and `SILENT RUNNING – open` when it is all of them |
+| **A classified creature's voice quickening** — it has turned on something it heard | **Its hackles**: eight short strokes standing out round its dots for as long as it is after something ([map-visuals.md](map-visuals.md) §8), and a log row for the turn, `Draymaw roused — after a noise` (§10, #2235) |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
@@ -1653,7 +1661,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Six rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, and a vent waking and going off under a hull — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Seven rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 

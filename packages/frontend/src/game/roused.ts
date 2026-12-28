@@ -16,8 +16,9 @@ import { DRIFT, SIM } from '@echoes/shared';
  * Once for each turn, and a turn is a new one when it has been off for the time a
  * creature takes to lose interest (docs/bestiary.md §2). It lets go and takes hold
  * again in a moment: when what it bit dies, when a hull boards a carrier, and
- * whenever its contact is lost and found. Counted in three skirmishes, a third of
- * the times the flag came up were one of those.
+ * whenever its contact is lost and found. One lost for so long that its ghost has gone
+ * is a contact the chart no longer knows, and is told afresh. Counted in three
+ * skirmishes, two in five of the times the flag came up were inside the 30 s.
  */
 export function hasTurned(lastTick: number | null, tick: number): boolean {
   return lastTick === null || tick - lastTick > DRIFT.COOL_AFTER_S * SIM.TICK_HZ;
@@ -29,7 +30,7 @@ export function hasTurned(lastTick: number | null, tick: number): boolean {
  */
 export const ROUSED_ROW = ' roused — after a noise';
 
-/** Strokes in the mark. An odd half-turn off the vertical, so none runs into a health bar. */
+/** Strokes in the mark. They start half a step off the vertical, so none runs into a health bar. */
 export const HACKLES = 8;
 
 /**
