@@ -12097,13 +12097,21 @@ export class EchoRenderer {
     // card lists the objectives, so it is tall enough to cut a line set here in
     // two, where a match's stands clear under it (docs/ui-ux.md §12.5).
     if (this.gameOver !== null) {
-      const won = this.gameOver.winnerSlot === this.slot;
+      const { winnerSlot } = this.gameOver;
+      const won = winnerSlot === this.slot;
       // The loss names no cause, because the result carries none: a fallen
       // Bastion, a scuttling and a resignation (#1588) all arrive as one
       // `winnerSlot`. "BASTION LOST" stood over a resigned player's Bastion,
       // still standing on screen. The result card's own heading is the line.
-      this.bannerLabel.text = won ? 'THE RIFT FALLS SILENT — VICTORY' : 'CONTACT LOST — DEFEAT';
-      this.bannerLabel.style.fill = won ? UI.friendly : UI.threat;
+      // Below zero nobody won: the last Bastions fell together, and no seat was beaten
+      // by another that outlived it (#2276).
+      const [text, ink] = won
+        ? ['THE RIFT FALLS SILENT — VICTORY', UI.friendly]
+        : winnerSlot < 0
+          ? ['MATCH ENDED — NO WINNER', CHROME.tells]
+          : ['CONTACT LOST — DEFEAT', UI.threat];
+      this.bannerLabel.text = text;
+      this.bannerLabel.style.fill = ink;
       this.bannerLabel.position.set(screenWidth / 2, this.hudHeight() / 2);
     } else {
       this.bannerLabel.text = '';
