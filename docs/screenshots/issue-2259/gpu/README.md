@@ -44,8 +44,8 @@ Whether that also holds a frame there, when something is first drawn mid-match, 
 
 ### The fix, built in
 
-#2448 took the trial's change in `b0cc1878d`, and no draw changed with it. The same five losses, the longest gap in ms,
-with `fa214b512` as the control:
+The trial's change went into #2448 in `b0cc1878d`, and no draw changed with it. The same five losses, the longest gap in
+ms, with `fa214b512` as the control:
 
 | The loss | `main` | #2448 before the fix | #2448 with it, `b0cc1878d` |
 | --- | ---: | ---: | ---: |
