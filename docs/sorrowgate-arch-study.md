@@ -315,7 +315,7 @@ gate 6 for cost. Its numbers:
 | Flicker | A lamp dips to 60 % for one or two 200 ms buckets, at most once in any 2 s; no two lamps dip in one bucket; never above the steady level | No dips |
 | Sift | At most 8 sites on the intact state and 4 on the ruined; at most 256 motes; sinks only, at no more than twice the marine snow's rate, stepping on the 5 Hz grid as the field haze does; the silt colour, capped at 0.10 of it | Held still |
 | Sway | At most six hung fittings, at most 1.5 m at the free end, periods 9–14 s; each fitting's axis is its own, spread over at least 120° across the set | Held at rest |
-| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s | A cut to the ruined state, with no cloud |
+| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High that cloud is lit dust in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no cloud and no dust |
 
 Before 10:40 the lamps mark the station the flight holds. After it the Upper Concourse's
 lamps are again the one warm thing in the frame, which is the way up (#1533). The
@@ -850,7 +850,7 @@ Radicals, on the same map, keeps the silt alone and stands no arch.
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
 | The hulls | The Commune's laminate | The surface High draws on every own hull |
 | The far ground | The distance grade | None: High's own water takes the far ground |
-| The collapse | Lamps dark, debris, a cloud | The same, and the lamps' light leaves the floor and the water in the same frame |
+| The collapse | Lamps dark, debris, a cloud | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
 | A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
 
 **The lamps have a whole civic light's power, as every lamp of the city has.** The owner took
@@ -879,6 +879,83 @@ The numbers above are the software rasteriser's. On the GTX 1070 two of them cro
 line by about a point: "H, capitals" holds in the east, 26.7 over 25.9, and the arch's
 brightest window passes the laminate, 33.6 over 33.2
 ([the run](screenshots/issue-2378/gpu/README.md#the-arch-studys-readings)).
+
+### The dust of the fall
+
+*Accepted as built by the owner on 28 December 2026
+([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)), on
+[the named GPU's frames](screenshots/issue-2429/gpu/README.md), where gate 6 passes at 3.40 ms
+of 8. How it was built and picked is in [issue-2429](screenshots/issue-2429/README.md).*
+
+The arch falling is the prologue's biggest moment, and nobody can see §8's cloud. Its motes are
+a tenth as bright as silt, and rise at most 30 m from the arch's foot, where the court's floor
+is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see, at
+High, and picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
+foot shows the force, and leaves the arch's place empty. **Dust that hangs** in the arch's
+outline shows what fell, and stays where it was. **Both** is taken: it hangs for a moment where
+the arch stood, then rolls out over the flight.
+
+- **It is matter, and shows by the light on it**, as a chimney's breath does at High
+  ([art-direction.md](art-direction.md#the-vents-at-work)). The Lid's glow falls on it at its
+  depth, and each puff sends a small share on in the silt's colour. §8's cap of a tenth is for
+  motes drawn at a level of their own, which no light reaches. The dust has no such level: it
+  is as bright as the light on it makes it.
+- **Nothing else lights it.** The arch's lamps went out with the arch, and a growth's glow is
+  already drawn in the water it hangs in. No searchlight stands in it either: the flight
+  under way is too quiet to throw one, and no tender is let go before 11:20, when the dust is
+  down. An escort told to dive throws one for about a second, which crosses the dust and
+  does not light it.
+- **Half of it hangs, then comes down.** It fills the arch's outline from the foot in 2.5 s,
+  the higher a puff hangs the later it forms, and each comes down from then by four fifths of
+  its height. The owner took that on Look Calls, 27 December 2026, as the mock-up had it, over
+  filling the outline at once (recommended, since the arch is gone in the frame of the change)
+  or in 1.5 s ([the three](screenshots/issue-2429/README.md#how-it-starts)).
+- **Half of it rolls out.** It leaves the wall's foot 1.2 to 3.7 s after the change, fast and
+  slowing, up to 300 m out, low over the floor and over the four escorts. A puff of either half
+  comes up to its whole light in 0.8 s.
+- **It hides nothing.** It only adds light, and every mark, ring and lamp is drawn after it.
+- **It has no edge.** A puff is a soft ball, and a pixel takes what stands of it in front of
+  the world. So the dust thins to nothing where it meets the floor, the wall or a hull.
+- **It answers the received ground change and nothing else**, as §8 has it for the collapse.
+  A reload raises none, reduced motion raises none, and what a match does moves no puff. The
+  acoustic veil drains it as it drains the steam.
+
+It is one draw into the scatter pass, at a quarter of the frame's pixels, for 20.5 s in a
+mission. What it costs is the pixels it covers, most with the camera in it: 1.0 ms there on
+the named GPU.
+
+Its numbers are SPEC. Heights are drawn metres, 0.22 of depth's, over the arch's foot, and a
+place is a puff's heart. Of a pair, a puff's own is by chance between the two, but for the
+radius, which opens from the first to the second.
+
+| What | In `HIGH_GRAPHICS.FALL_DUST` | Value |
+| --- | --- | --- |
+| Puffs, half of each kind | `PUFFS` | 384 |
+| Share of the light on a puff that it sends to the eye through its heart | `ALBEDO` | 0.045 |
+| How far up a puff looks for that light, 1 being level ground | `FACING` | 0.7 |
+| A puff's own size, of the radius given below | `SPREAD` | 0.6, 1.4 |
+| How long a puff takes to come up to its whole light, seconds | `SHOWS_S` | 0.8 |
+| How far to either side of straight out from the wall it goes, degrees | `TURN_DEG` | 31.5 |
+| Hanging: how much of the arch's length it stands along | `HANG.ALONG` | 1.05 |
+| How high it stands at the crown, metres | `HANG.TOP_M` | 290 |
+| What the outline keeps of that at the piers | `HANG.PIER` | 0.35 |
+| The power it falls away by between the two | `HANG.CURVE` | 1.6 |
+| Share of its height a puff loses | `HANG.SUNK` | 0.8 |
+| How far out it drifts, metres | `HANG.OUT_M` | 12, 80 |
+| A puff's radius at first and at last, metres | `HANG.RADIUS_M` | 55, 100 |
+| How long after the change the last one forms, seconds | `HANG.LAG_S` | 2.5 |
+| How much of that wait is luck, the rest being its height | `HANG.CHANCE` | 0.35 |
+| How long a puff is on its way, seconds | `HANG.LIFE_S` | 12.6, 18 |
+| Rolling: how much of the arch's length it leaves from | `ROLL.ALONG` | 1.1 |
+| How high it starts at most, metres | `ROLL.FROM_M` | 10 |
+| How far it climbs, metres | `ROLL.RISE_M` | 15, 75 |
+| How far out it goes, metres | `ROLL.OUT_M` | 45, 300 |
+| A puff's radius at first and at last, metres | `ROLL.RADIUS_M` | 30, 90 |
+| How long after the change the first and the last leave, seconds | `ROLL.LAG_S` | 1.2, 3.7 |
+| How long a puff is on its way, seconds | `ROLL.LIFE_S` | 9.8, 14 |
+
+`packages/frontend/test/fallDust.test.ts` holds the table to the constants, the dust to the
+bounds above, and the light of a pixel to the sum along its sight line.
 
 ## Related
 

@@ -4163,8 +4163,16 @@ export class PerspectiveView {
     // A program is keyed by where it draws, and under High the world layer
     // draws into a target: those programs link on the driver's threads too.
     if (this.high.on) {
-      for (const material of this.high.compile(renderer, this.scene, this.camera)) {
-        materials.add(material);
+      const worlds = [this.scene];
+      // Lamps burn on a landmark that still stands, and may fall. Its dust is a
+      // scene of its own, and links here rather than in the frame of the fall,
+      // or of a switch to High while it is aloft.
+      const { dust } = this.environment;
+      if (this.landmarkLamps.length > 0 || dust.puffs > 0) worlds.push(dust.scene);
+      for (const world of worlds) {
+        for (const material of this.high.compile(renderer, world, this.camera)) {
+          materials.add(material);
+        }
       }
     }
     this.linking = { materials, until: performance.now() + PROGRAM_HOLD_MAX_MS };
@@ -7082,6 +7090,7 @@ export class PerspectiveView {
                 ? 1 / this.scene.fog.density
                 : 0,
             columnDensity: this.waterColumn,
+            dust: this.environment.dust,
           })
         );
       } else {
