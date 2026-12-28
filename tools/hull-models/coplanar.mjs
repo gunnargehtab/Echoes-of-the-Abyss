@@ -26,8 +26,7 @@
  *
  * `test/coplanar.test.mjs` holds the Knights' hulls to none, but for one lamp's
  * foot on the Submersible, and their yards (#2258) and the Consortium's models (#2296)
- * to none in sight.
- * The Commune's Refinery and its Sower still show some (#2251).
+ * and the Commune's (#2251) to none in sight.
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';

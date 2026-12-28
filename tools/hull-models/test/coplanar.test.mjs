@@ -3,7 +3,8 @@
  * faces that look at each other are a seat, two of one finish draw one pixel,
  * and a strip half off its plate shares half of itself (#2251). And the
  * Knights' hulls, whose edge strips were the fault, share nothing since #2255,
- * and the Consortium's models nothing the camera can see since #2296.
+ * and the Consortium's models nothing the camera can see since #2296, nor the
+ * Commune's since its Refinery's maw and its Sower's stem light stood proud.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -177,6 +178,18 @@ test('no Consortium model shows two finishes in one plane (#2251)', () => {
     sharedFaces(readGlb(join(MODELS, file)).parts)
       // A palm's breadth is what two bolts make.
       .filter((pair) => pair.seen > 0.01)
+      .map((pair) => `${file} ${pair.a} ${pair.b} ${pair.seen.toFixed(2)} m²`)
+  );
+  assert.deepEqual(seen, []);
+});
+
+test('no Commune model shows two finishes in one plane (#2251)', () => {
+  // The Refinery's maw ended in its roof's end and the Sower's stem light was its keel's width.
+  const files = readdirSync(MODELS).filter((f) => f.endsWith('-pelagia.glb'));
+  assert.equal(files.length, 28);
+  const seen = files.flatMap((file) =>
+    sharedFaces(readGlb(join(MODELS, file)).parts)
+      .filter((pair) => pair.seen > 0)
       .map((pair) => `${file} ${pair.a} ${pair.b} ${pair.seen.toFixed(2)} m²`)
   );
   assert.deepEqual(seen, []);
