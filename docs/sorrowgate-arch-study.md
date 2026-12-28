@@ -915,11 +915,11 @@ keeps the swap, the owner's call over both qualities (recommended).
   row. Its paint, the map's rim, the ground round the map and what stands on the rock come up
   with it. The survey's ink does not wait: it says where rock is, and rock is there.
 - **What is drawn on the ground goes with the drawn rock** (recommended, taken): the camera's
-  focus, a hull with its shadow, the aim of its beam, and the foot of a mark or of an unknown
-  contact's column. Put on the new ground at once, a view centred on the arch leapt 300 m up and
-  off the fall, and a hull in the span hung there in open water. Easing the camera up alone would
-  leave the hull hanging. A free flight alone is stopped by the new rock from the first frame: an
-  eye let in under the arch would be shut in it.
+  focus, a hull with its shadow, the floor a lost one sinks to, the aim of its beam, and the foot
+  of a mark or of an unknown contact's column. Put on the new ground at once, a view centred on
+  the arch leapt 300 m up and off the fall, and a hull in the span hung there in open water.
+  Easing the camera up alone would leave the hull hanging. A free flight alone is stopped by the
+  new rock from the first frame: an eye let in under the arch would be shut in it.
 - **The old floor keeps what is on it until then.** Its ruins, corals and vents stand, smoke
   and shine where they did, and their light goes out as the rock comes over it. Switched off
   with the change, they left a dark floor lying bare for 1.6 s.

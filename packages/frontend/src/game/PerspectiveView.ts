@@ -7467,7 +7467,7 @@ export class PerspectiveView {
     this.wrecks.tick(
       now,
       this.drawScale,
-      (x, z) => this.groundYAt(x, z) + 4 * this.drawScale,
+      (x, z) => this.drawnYAt(x, z) + 4 * this.drawScale,
       this.reducedMotion
     );
     this.hits.tick(now);

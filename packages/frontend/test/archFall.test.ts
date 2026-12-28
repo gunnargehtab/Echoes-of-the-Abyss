@@ -843,11 +843,19 @@ describe('when the view plays it', () => {
     }
   });
 
-  it('ends a contact’s column, a shot, a beam and the scope’s box on it too', async () => {
+  it('ends a contact’s column, a shot, a lost hull’s sinking, a beam and the scope’s box on it too', async () => {
     interface Placing extends Drawn {
       unitHandles: Map<number, { drawnY: number; model: unknown; mesh: Object3D }>;
       ordnance: { x: number; y: number; depth: number }[];
       ordnanceLayer: { sync(items: unknown[], at: (item: unknown) => { groundY: number }): void };
+      wrecks: {
+        tick(
+          ms: number,
+          scale: number,
+          floorAt: (x: number, z: number) => number,
+          still: boolean
+        ): void;
+      };
       aimSearchlights(): void;
       searchReading: { lights: { y: number; dy: number }[] };
       groundQuad(): { x: number; y: number }[];
@@ -870,6 +878,13 @@ describe('when the view plays it', () => {
         shot = args[1]({ ...inside.ordnance[0]!, id: -1, x, y }).groundY;
         sync.apply(this, args);
       };
+      // The lowest a lost hull there may sink to (hullWreck.ts).
+      let sinks = 0;
+      const { tick } = inside.wrecks;
+      inside.wrecks.tick = function (...args) {
+        sinks = args[2](x, y);
+        tick.apply(this, args);
+      };
       /** The beam of a hull there, had its model landed: its lamp hangs over the ground, and looks at it. */
       const beam = () => {
         const handle = inside.unitHandles.get(unit.id)!;
@@ -890,6 +905,7 @@ describe('when the view plays it', () => {
         const [{ y: lamp, dy }, quad] = [beam(), inside.groundQuad()];
         return {
           shot,
+          sinks,
           lamp,
           looks: dy * 100,
           column: chart.contactColumn({ x, y }).at(-1)!.y,
