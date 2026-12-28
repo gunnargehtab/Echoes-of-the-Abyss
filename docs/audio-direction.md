@@ -76,7 +76,7 @@ Being *tracked* is not news, and three rules had treated it as though it were. A
 
 **The turn is news, and not an arrival.** It takes a voice, speaks at once and is heard in full for two and a half seconds, and nothing gives way to it, since the player has that contact already. It is news once a turn, by the bestiary's rule for what one is.
 
-It says what the creature is *doing*, so it sounds with §8's families off too. With them on, the family's own swell quickens instead (§8.1). It never says whom it heard, and neither does its log row.
+It says what the creature is *doing*, so it sounds with §8's families off too. With them on, the family's own swell quickens instead (§8.1), and sounds at once when a roused creature is news, for its turn or for either of the other reasons one already known can be. It never says whom it heard, and neither does its log row.
 
 ### Panning is information
 

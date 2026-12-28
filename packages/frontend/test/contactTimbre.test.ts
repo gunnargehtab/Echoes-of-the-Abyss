@@ -256,7 +256,7 @@ describe('contact timbre', () => {
     for (const gap of gaps) assert.ok(gap > least - 1e-6 && gap < most + 1e-6, `${gap} s`);
   });
 
-  it('swells at once when a creature turns, and not again each time the word comes', () => {
+  it('swells at once when a roused creature is news, and not each time the word comes', () => {
     const context = new HeadlessAudioContext();
     const bus = context.createGain() as unknown as AudioNode;
     const voice = new ContactVoice(context as unknown as AudioContext, bus, TURN);
@@ -287,6 +287,14 @@ describe('contact timbre', () => {
     // At the edge of hearing the flag goes with the contact, several times a second.
     for (let i = 0; i < 5; i++) say(i % 2 === 0 ? {} : { roused: true });
     assert.equal(swells().length, before + 1);
+    // Made out better while it is still at it: §3's news, which speaks at once too.
+    const furtherAt = context.currentTime;
+    say({ roused: true, breaksInS: 0, tier: ResolutionTier.Track });
+    assert.equal(swells().length, before + 2);
+    assert.ok(swells().at(-1)! - furtherAt <= 0.03);
+    // And one at rest that is news waits out its swell, as every family does.
+    say({ breaksInS: 0 });
+    assert.equal(swells().length, before + 2);
   });
 
   it('keeps the beat the Consortium’s, and gives no other identity one', () => {
