@@ -124,7 +124,7 @@ describe('free-water flight boundary', () => {
 
   it('stands off the triangles the ground draws, whichever way a square is split (#2449)', () => {
     const terrain = terrainFor(FREE_WATER_SLICE).serialize();
-    const grid = buildHeightGrid(terrain, seabedSeed(terrain), undefined, true);
+    const grid = buildHeightGrid(terrain, seabedSeed(terrain), undefined, true, true, true);
     const { vertsX, vertsZ, stepM, y } = grid;
     const at = new Float32Array(y.length * 3);
     for (let i = 0; i < y.length; i++) {

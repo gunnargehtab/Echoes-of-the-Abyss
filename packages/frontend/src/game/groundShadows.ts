@@ -20,8 +20,8 @@
  * - **It softens and fades with height**, never to nothing: the highest hull
  *   is the one whose depth most needs reading.
  * - **It lies on the drawn ground.** The ground is drawn as flat triangles
- *   and a smooth height is up to 9 m off them on Ventfront Divide, so a
- *   shadow is tiles of the ground's own quads, on the heights its mesh holds
+ *   and a smooth height is up to 9 m off them on Ventfront Divide drawn
+ *   plain, and 42 on its worn cliffs, so a shadow is tiles of the ground's own quads, on the heights its mesh holds
  *   and split the way its mesh splits them (`HeightGrid.turned`, #2449).
  *
  * Only what the view says is own is laid here (limit 2): it walks its units

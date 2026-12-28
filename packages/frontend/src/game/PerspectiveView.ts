@@ -1689,8 +1689,18 @@ export class PerspectiveView {
    * (`setMap`, `applyGraphicsQuality`).
    */
   private get erodedGround(): boolean {
-    if (this.look === 'free-water') return true;
-    return this.high.on && this.mapId !== null && ERODED_MAPS.has(this.mapId);
+    return this.look === 'free-water' || this.wornMap;
+  }
+
+  /**
+   * Whether that ground is a shipped map's, at High: its walls are carved in
+   * ribs, in the lit ground alone (wallRibs.ts; #2424), and its mesh is split
+   * along each square's flatter diagonal (perspectiveTerrain.ts `turnSquares`,
+   * #2449). The study's stays as accepted, at both qualities.
+   */
+  private get wornMap(): boolean {
+    if (this.look === 'free-water' || this.mapId === null) return false;
+    return this.high.on && ERODED_MAPS.has(this.mapId);
   }
 
   /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
@@ -1702,14 +1712,6 @@ export class PerspectiveView {
   /** Whether that ground cuts coral in benches: the study's alone (perspectiveTerrain.ts `seabedDepthAtM`). */
   private get benchedCoral(): boolean {
     return this.look === 'free-water';
-  }
-
-  /**
-   * Whether that ground's walls are carved in ribs (wallRibs.ts; #2424): a
-   * shipped map's, in the lit ground alone. The study's stay as accepted.
-   */
-  private get ribbedWalls(): boolean {
-    return this.high.on && this.erodedGround && this.look !== 'free-water';
   }
 
   /**
@@ -1733,7 +1735,7 @@ export class PerspectiveView {
             eroded: {
               rockTopM: this.groundRockTopM,
               benched: this.benchedCoral,
-              ribbed: this.ribbedWalls,
+              ribbed: this.wornMap,
             },
           }
         : {}),
@@ -3946,7 +3948,8 @@ export class PerspectiveView {
       this.groundSeed,
       this.groundRockTopM,
       this.erodedGround,
-      this.benchedCoral
+      this.benchedCoral,
+      this.wornMap
     );
     const positions = new Float32Array(grid.vertsX * grid.vertsZ * 3);
     const uvs = new Float32Array(grid.vertsX * grid.vertsZ * 2);
@@ -4072,7 +4075,7 @@ export class PerspectiveView {
           this.basaltTexture
         );
       }
-      installLitGround(lit, this.litSurface.relief, this.litPools, this.ribbedWalls);
+      installLitGround(lit, this.litSurface.relief, this.litPools, this.wornMap);
       this.shadeLid(grid);
       this.litMaterial = lit;
       // The water over this ground wears its biomes' hues (waterMedium.ts).

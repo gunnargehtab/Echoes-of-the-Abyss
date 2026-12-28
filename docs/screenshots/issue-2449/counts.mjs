@@ -1,6 +1,6 @@
 /**
  * What the worn ground changes on the Ventfront Divide, counted (#2449), with the
- * Kelp Labyrinth and the free-water study beside it where the mesh is theirs too.
+ * Kelp Labyrinth beside it where the mesh is its too.
  *
  *   node --import tsx --import ./packages/frontend/test/support/viteAssets.mjs \
  *     docs/screenshots/issue-2449/counts.mjs
@@ -12,7 +12,6 @@ import {
   ECONOMY,
   ResourceKind,
 } from '../../../packages/shared/dist/index.js';
-import { FREE_WATER_SLICE } from '../../../packages/backend/src/sim/maps/freeWaterSlice.ts';
 import {
   KELP_LABYRINTH,
   terrainFor,
@@ -46,6 +45,20 @@ const both = [
   ['worn', divide.worn],
 ];
 
+const { cellM, ceiling, cols, rows } = divide.terrain;
+/** The two tunnels' cells, `[col, row]`. */
+const roofed = ceiling.flatMap((depthM, i) =>
+  depthM > 0 ? [[i % cols, Math.floor(i / cols)]] : []
+);
+/** How far a point lies from the nearest roofed cell, metres. */
+const offRoofM = (x, y) =>
+  Math.min(
+    ...roofed.map(([c, r]) => {
+      const past = (at, cell) => Math.max(0, cell * cellM - at, at - (cell + 1) * cellM);
+      return Math.hypot(past(x, c), past(y, r));
+    })
+  );
+
 /** Of the line where the floor stands at 1,200 m, over a quarter of the map: its length, and what runs along the grid. */
 function rims(floorM) {
   const [step, side] = [10, 400];
@@ -53,7 +66,7 @@ function rims(floorM) {
     { length: (side + 1) ** 2 },
     (_, i) => floorM((i % (side + 1)) * step, Math.floor(i / (side + 1)) * step) - 1200
   );
-  let [length, ruled] = [0, 0];
+  let [length, ruled, roofs, edge] = [0, 0, 0, 0];
   for (let i = 0; i < side * side; i++) {
     const a = i + Math.floor(i / side);
     const round = [
@@ -71,23 +84,30 @@ function rims(floorM) {
     const [run, rise] = [0, 1].map((k) => Math.abs(cut[1][k] - cut[0][k]));
     length += Math.hypot(run, rise) * step;
     if (Math.atan2(Math.min(run, rise), Math.max(run, rise)) < Math.PI / 60) {
-      ruled += Math.hypot(run, rise) * step;
+      const metres = Math.hypot(run, rise) * step;
+      const [x, y] = [(i % side) * step, Math.floor(i / side) * step];
+      ruled += metres;
+      if (offRoofM(x, y) <= 250) roofs += metres;
+      else if (Math.min(x, y) <= 750) edge += metres;
     }
   }
-  return `${(length / 1000).toFixed(1)} km, ${percent(ruled, length)} within 3 degrees of the grid`;
+  return (
+    `${(length / 1000).toFixed(1)} km, ${percent(ruled, length)} within 3 degrees of the grid; ` +
+    `of that ${percent(roofs, ruled)} within 250 m of a tunnel, ${percent(edge, ruled)} more within 750 m of the map's edge`
+  );
 }
 for (const [name, floorM] of both) console.log(`rims, ${name}: ${rims(floorM)}`);
 
 /** How far the mesh lies off the ground it is of, in the middle of a square as steep as a wall, drawn metres. */
-for (const map of [VENTFRONT_DIVIDE, KELP_LABYRINTH, FREE_WATER_SLICE]) {
+for (const map of [VENTFRONT_DIVIDE, KELP_LABYRINTH]) {
   const { terrain, seed, rockTopM } = ground(map);
-  const benched = map === FREE_WATER_SLICE;
   const { vertsX, vertsZ, stepM, turned, y } = buildHeightGrid(
     terrain,
     seed,
     rockTopM,
     true,
-    benched
+    false,
+    true
   );
   let [steep, oneWay, flatter] = [0, 0, 0];
   for (let i = 0; i < (vertsX - 1) * (vertsZ - 1); i++) {
@@ -96,7 +116,7 @@ for (const map of [VENTFRONT_DIVIDE, KELP_LABYRINTH, FREE_WATER_SLICE]) {
     const [ya, yb, yc, yd] = [a, a + 1, a + vertsX, a + vertsX + 1].map((v) => y[v]);
     if (Math.max(ya, yb, yc, yd) - Math.min(ya, yb, yc, yd) < stepM) continue;
     const [x, z] = [(ix + 0.5) * stepM, (iz + 0.5) * stepM];
-    const there = depthToWorldY(seabedDepthAtM(terrain, seed, rockTopM, x, z, true, benched));
+    const there = depthToWorldY(seabedDepthAtM(terrain, seed, rockTopM, x, z, true, false));
     steep++;
     oneWay += Math.abs((yb + yc) / 2 - there);
     flatter += Math.abs((turned[a] === 1 ? ya + yd : yb + yc) / 2 - there);
@@ -169,6 +189,27 @@ for (const [building, off, half] of [
     });
     console.log(
       `ground under the ${building}, ${name}: ${seats.join(', ')} of it falls away, seat by seat`
+    );
+  }
+}
+
+/** How much of each tunnel's floor lies within 25 m of the 1,400 m it is authored at, and how wide that is half way through. */
+for (const [tunnel, x0] of [
+  ['west', 2250],
+  ['east', 5000],
+]) {
+  for (const [name, floorM] of both) {
+    const level = (x, y) => Math.abs(floorM(x, y) - 1400) <= 25;
+    let [all, flat, wide] = [0, 0, 0];
+    for (let y = 3755; y < 4250; y += 10) {
+      for (let x = x0 + 5; x < x0 + 750; x += 10) {
+        all++;
+        if (level(x, y)) flat++;
+      }
+      if (level(x0 + 375, y)) wide += 10;
+    }
+    console.log(
+      `the ${tunnel} tunnel, ${name}: ${percent(flat, all)} of its floor level, ${wide} m of its 500 wide`
     );
   }
 }

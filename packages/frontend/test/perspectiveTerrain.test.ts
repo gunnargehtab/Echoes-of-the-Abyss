@@ -855,7 +855,8 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
   });
 
   it('patches a ground delta into the grid a full eroded build would make (#434)', () => {
-    const grid = buildHeightGrid(terrain, seed, rockTop, true);
+    // Split as a shipped map's is, which the study's own is not.
+    const grid = buildHeightGrid(terrain, seed, rockTop, true, true, true);
     const after = { ...terrain, floor: [...terrain.floor], ceiling: [...terrain.ceiling] };
     after.floor[7 * cols + 7] = 2600; // the bowl's floor drops
     after.ceiling[11 * cols + 5] = 3000; // a bowl cell becomes rock
@@ -868,7 +869,7 @@ describe('the rounded ground (docs/free-water-slice.md §9)', () => {
       { col0: 5, row0: 7, col1: 7, row1: 11 },
       true
     );
-    const fresh = buildHeightGrid(after, seed, rockTop, true);
+    const fresh = buildHeightGrid(after, seed, rockTop, true, true, true);
     assert.deepEqual([...grid.y], [...fresh.y]);
     assert.deepEqual([...grid.floor], [...fresh.floor]);
     assert.deepEqual([...grid.coast!], [...fresh.coast!]);
@@ -1135,14 +1136,17 @@ describe('the shipped maps drawn worn (docs/map-visuals.md §4)', () => {
       const plain = ruled((x, y) => authoredFloorAtM(terrain, x, y));
       const worn = ruled((x, y) => drawn(x, y).floorM);
       assert.ok(plain > 0.45, `the premise: ${plain} of the plain rims are ruled`);
-      // What is left is the tunnels' jambs, which a roof holds to the cell edges, and short runs.
+      // What is left is the tunnels' jambs, which a roof holds to the cell edges, and runs the
+      // wander happens to leave nearly straight, the longest by the map's edge.
       assert.ok(worn < 0.3, `${worn} of the worn ones still are`);
     });
 
     it(`splits each square of ${id} along its flatter diagonal, faced up (#2449)`, () => {
       const plain = buildHeightGrid(terrain, seed, rockTop);
       assert.equal(plain.turned, undefined, 'a plain ground splits every square one way');
-      const grid = buildHeightGrid(terrain, seed, rockTop, true, false);
+      const study = buildHeightGrid(terrain, seed, rockTop, true, false);
+      assert.equal(study.turned, undefined, 'and an eroded one does unless it is asked');
+      const grid = buildHeightGrid(terrain, seed, rockTop, true, false, true);
       const indices = [plain, grid].map((of) => gridIndices(of));
       for (const [k, { vertsX, vertsZ, y }] of [plain, grid].entries()) {
         assert.equal(indices[k]!.length, (vertsX - 1) * (vertsZ - 1) * 6);
@@ -1176,7 +1180,8 @@ describe('the shipped maps drawn worn (docs/map-visuals.md §4)', () => {
         seed,
         rockTop,
         true,
-        false
+        false,
+        true
       );
       let [steep, split, oneWay] = [0, 0, 0];
       for (let iz = 0; iz < vertsZ - 1; iz++) {

@@ -194,9 +194,9 @@ numbers, its ribs and its coral in square blocks. What is its own:
 
 - **A rim is one line and not a row of teeth.** Each square of the worn mesh is split along its
   flatter diagonal. Split all one way, a rim that crossed the grid the other way was drawn as
-  teeth, one a square, and these walls stand up to twice as tall as the Labyrinth's. Every worn
-  ground takes this, the Labyrinth's and the study's with it, and what lies on the ground's own
-  triangles, a hull's shadow, reads the same split.
+  teeth, one a square, and these walls stand up to twice as tall as the Labyrinth's. The Labyrinth
+  takes this too, and what lies on the ground's own triangles, a hull's shadow, reads the same
+  split. The study keeps the mesh it was accepted on.
 - **Its walls stand dark.** No reef grows at their feet, which are Abyssal ground
   ([art-direction.md](art-direction.md#environmental-shapes)). The ribs show where a vent, a
   searchlight or the kelp at a rim lights them.

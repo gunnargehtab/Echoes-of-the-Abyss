@@ -14,7 +14,8 @@
  * the drawing alone. On a map with Abyssal ground they are the Directorate's, which
  * it does not crush (`WATERS`, #2449). It does
  * so from `seeds` seeds, 12 unless given, and prints the mean and each seed's
- * own share. The tracks are the simulation's at the commit it runs on, so a
+ * own share, and what does the lifting: the bumps of the cell the hull is over, or
+ * a wall that is drawn into it. The tracks are the simulation's at the commit it runs on, so a
  * change to how a hull moves moves them: quote the commit beside the counts.
  */
 import {
@@ -52,7 +53,17 @@ const cell = (x, y) => Math.floor(y / terrain.cellM) * terrain.cols + Math.floor
 /** As `PerspectiveView.place`: 4 world metres over the drawn ground at the least. */
 const CLEAR_M = 4;
 const FAR_M = 25;
+/** Ground this far over its cell's own floor is a wall's, metres of depth: no relief stands so high. */
+const WALL_M = 150;
 const GROUNDS = { plain: false, worn: true };
+
+/** By ground, the readings over each kind: how many are lifted, the most, and by which hulls over `FAR_M`. */
+const by = Object.fromEntries(
+  Object.keys(GROUNDS).map((name) => [
+    name,
+    { bumps: { lifted: 0, most: 0, far: new Set() }, wall: { lifted: 0, most: 0, far: new Set() } },
+  ])
+);
 
 /** One seed's tracks: how far each reading is lifted on each ground, world metres. */
 function sail(orders) {
@@ -89,7 +100,13 @@ function sail(orders) {
       const [x, y, depth] = [Position.x[hull], Position.y[hull], Position.depth[hull]];
       for (const [name, worn] of Object.entries(GROUNDS)) {
         const ground = seabedDepthAtM(terrain, seed, rockTopM, x, y, worn, false);
-        lifts[name].push(Math.max(0, (depth - ground) * DEPTH_VISUAL_M_PER_M + CLEAR_M));
+        const lift = Math.max(0, (depth - ground) * DEPTH_VISUAL_M_PER_M + CLEAR_M);
+        lifts[name].push(lift);
+        if (lift <= 0.5) continue;
+        const kind = by[name][terrain.floor[cell(x, y)] - ground > WALL_M ? 'wall' : 'bumps'];
+        kind.lifted++;
+        kind.most = Math.max(kind.most, lift);
+        if (lift > FAR_M) kind.far.add(`${orders}:${hull}`);
       }
     }
   }
@@ -105,4 +122,10 @@ for (const name of Object.keys(GROUNDS)) {
     `${which} ${name}: lifted ${mean(any).toFixed(2)} %, by over ${FAR_M} m ${mean(far).toFixed(2)} %;`,
     `by seed ${any.map((v) => v.toFixed(2)).join(' ')}`
   );
+  for (const [kind, { lifted, most, far: hulls }] of Object.entries(by[name])) {
+    console.log(
+      `  by ${kind === 'wall' ? 'a wall drawn into its cell' : "its own ground's bumps"}: ${lifted} readings,`,
+      `the most ${most.toFixed(0)} m, by over ${FAR_M} m ${hulls.size} of ${24 * seeds} hulls`
+    );
+  }
 }

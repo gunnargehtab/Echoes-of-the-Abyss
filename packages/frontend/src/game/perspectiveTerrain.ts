@@ -62,8 +62,9 @@ export const VERTS_PER_CELL = 4;
  * lines, which 62.5 m draws whole. On the study's 16 × 16 cells this costs
  * 24,576 triangles, inside its 720,000; on the Kelp Labyrinth's 32 × 32, and the
  * Ventfront Divide's, it is 98,304 more than the plain grid's 32,768, all of
- * them High's. Finer vertices alone still left teeth where a lip crosses the
- * grid against the way its squares are split (`turnSquares`).
+ * them High's. Finer vertices alone still leave teeth where a lip crosses the
+ * grid against the way its squares are split, which a shipped map mends
+ * (`turnSquares`).
  */
 export const ERODED_VERTS_PER_CELL = 8;
 
@@ -210,10 +211,11 @@ export interface HeightGrid {
    */
   biomes?: Float32Array;
   /**
-   * On eroded ground, which way each square is split into its two triangles
-   * (`turnSquares`), by the vertex at the square's north-west corner: 1 from
-   * that corner to the south-east one, 0 from the north-east to the south-west.
-   * Absent on a plain ground, whose squares are all split the second way.
+   * On a shipped map's eroded ground, which way each square is split into its
+   * two triangles (`turnSquares`), by the vertex at the square's north-west
+   * corner: 1 from that corner to the south-east one, 0 from the north-east to
+   * the south-west. Absent on a plain ground and on the free-water study's,
+   * whose squares are all split the second way.
    * Whatever is drawn or read on the ground's own triangles goes by it: the
    * mesh (`gridIndices`), a hull's shadow (groundShadows.ts) and the flight
    * camera's floor (flightCamera.ts).
@@ -227,13 +229,18 @@ export interface HeightGrid {
  * The whole map as a vertex grid, ready to become a BufferGeometry. Row-major
  * north to south, matching the seabed bake's canvas rows, so `u = x / widthM`
  * and `v = z / heightM` with an unflipped texture line the two up.
+ *
+ * `flatter` splits each square of an eroded ground along its flatter diagonal
+ * (`turnSquares`): a shipped map's, at High alone. The free-water study keeps
+ * the one split it was accepted on (docs/free-water-slice.md §9, "Mesh").
  */
 export function buildHeightGrid(
   terrain: TerrainPayload,
   seed = seabedSeed(terrain),
   rockTop = rockTopDepthM(terrain),
   eroded = false,
-  benched = true
+  benched = true,
+  flatter = false
 ): HeightGrid {
   const perCell = eroded ? ERODED_VERTS_PER_CELL : VERTS_PER_CELL;
   const vertsX = terrain.cols * perCell + 1;
@@ -249,9 +256,9 @@ export function buildHeightGrid(
       ? {
           coast: new Float32Array(vertsX * vertsZ),
           biomes: new Float32Array(vertsX * vertsZ * BIOME_FIELDS),
-          turned: new Uint8Array(vertsX * vertsZ),
         }
       : {}),
+    ...(eroded && flatter ? { turned: new Uint8Array(vertsX * vertsZ) } : {}),
     widthM: terrain.cols * terrain.cellM,
     heightM: terrain.rows * terrain.cellM,
   };
@@ -265,8 +272,9 @@ export function buildHeightGrid(
 }
 
 /**
- * Split each square of an eroded ground along its flatter diagonal, in place
- * (docs/map-visuals.md §4, the Ventfront Divide's clause; #2449). A scarp is
+ * Split each square of such a ground along its flatter diagonal, in place, and
+ * of any other leave it (docs/map-visuals.md §4, the Ventfront Divide's clause;
+ * #2449). A scarp is
  * 80 m wide and a square 31 m, so where a lip crosses the grid at an angle a
  * square has corners at its top and part way down its face. Split along the
  * lip, the two triangles draw it as one line; split across it, each square

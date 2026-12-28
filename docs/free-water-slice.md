@@ -1118,9 +1118,9 @@ its ink with them:
   shipped map keeps 4 ([three-layer-ocean.md](three-layer-ocean.md) §5), those drawn worn
   at High apart ([map-visuals.md](map-visuals.md) §4, their clauses). An 80 m scarp
   that curves across vertices 62.5 m apart saw-tooths in its lip. The
-  finer mesh adds 25,984 triangles to a study frame, inside §7's 720,000. Each square is
-  split along its flatter diagonal, so a lip draws as one line whichever way it crosses the
-  grid ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).
+  finer mesh adds 25,984 triangles to a study frame, inside §7's 720,000. Its squares are
+  all split one way, as they were accepted. A shipped map drawn worn splits each along its
+  flatter diagonal ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).
 - **Terraces.** Coral's blocks become benches cut in the relief's own depth, so their edges
   wander with the ground rather than marching on the 90 m grid. Every shipped map keeps
   the blocks.

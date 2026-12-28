@@ -1981,6 +1981,7 @@ describe('renderer smoke test: the water', () => {
         globalThis as unknown as {
           window: {
             __perspectiveProbe: () => { ground: { eroded: boolean } };
+            __perspectiveQuality: (quality: 'low' | 'high') => string;
             __perspectiveSeabedM: (x: number, z: number) => number;
           };
         }
@@ -2015,6 +2016,26 @@ describe('renderer smoke test: the water', () => {
       study.frame(1);
       assert.equal(probes().__perspectiveProbe().ground.eroded, true);
       assert.equal(probes().__perspectiveSeabedM(x, z), eroded);
+      // Its mesh is the one it was accepted on, at both qualities: every square
+      // split one way, where a shipped map's are split each its own (#2449).
+      const oneWay = gridIndices(buildHeightGrid(terrain, seed, rockTop, true));
+      for (const quality of ['low', 'high'] as const) {
+        assert.equal(probes().__perspectiveQuality(quality), quality);
+        study.frame(1);
+        let found = 0;
+        study.gl.lastScene?.traverse((object) => {
+          const { geometry } = object as Mesh;
+          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE) === undefined) return;
+          const index = geometry.getIndex()?.array;
+          if (index?.length !== oneWay.length) return;
+          found++;
+          assert.ok(
+            oneWay.every((v, i) => v === index[i]),
+            `the study's triangles moved at ${quality}`
+          );
+        });
+        assert.ok(found > 0, `the premise: the study's ground stands at ${quality}`);
+      }
     } finally {
       study.teardown();
     }
@@ -2117,7 +2138,7 @@ describe('renderer smoke test: the water', () => {
       const stands = (eroded: boolean, when: string, ground = terrain) => {
         world.frame(1);
         assert.equal(probes().__perspectiveProbe().ground.eroded, eroded, when);
-        const grid = buildHeightGrid(ground, seed, rockTop, eroded, false);
+        const grid = buildHeightGrid(ground, seed, rockTop, eroded, false, eroded);
         for (const [x, z] of points) {
           // Coral keeps its blocks (#2227): the study's benches are not the map's.
           const want = seabedDepthAtM(ground, seed, rockTop, x!, z!, eroded, false);
