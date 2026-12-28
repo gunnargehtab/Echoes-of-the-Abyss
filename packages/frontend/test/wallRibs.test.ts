@@ -5,6 +5,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { MeshBasicMaterial, ShaderLib } from 'three';
 import { Biome } from '@echoes/shared';
@@ -145,6 +146,20 @@ describe('ribs on a worn wall (#2424)', () => {
       if (patch.albedo[4 * i + 3]! < 128) walls++;
     }
     assert.ok(walls > 1000, 'the premise: a wall crosses the patch');
+  });
+
+  it('are drawn by the numbers their section prints', () => {
+    const doc = readFileSync(new URL('../../../docs/art-direction.md', import.meta.url), 'utf8');
+    const from = doc.indexOf('#### Ribs on a worn wall');
+    const section = doc.slice(from, doc.indexOf('#### A mark on the lit world', from));
+    const printed = [...section.matchAll(/\| `WALL_RIBS\.(\w+)` \| ([\d., ]+) \|/g)].map(
+      ([, name, value]) => [name, value!.split(', ').map(Number)]
+    );
+    assert.deepEqual(
+      Object.fromEntries(printed),
+      Object.fromEntries(Object.entries(WALL_RIBS).map(([name, value]) => [name, [value].flat()]))
+    );
+    assert.equal(printed.length, Object.keys(WALL_RIBS).length, 'and prints each once');
   });
 
   it('are the shader this file measures a copy of', () => {

@@ -223,6 +223,9 @@ So was **the Consortium's working yellow**, on its hulls and its yards
 ([#2296](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2296)), with the paint that dims while a
 hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)), on the frames of
 [issue-2296](screenshots/issue-2296/step-2/README.md#on-the-gtx-1070).
+**Ribs on a worn wall** ([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424))
+were accepted on 28 December 2026, on the named GPU's frames of
+[issue-2424](screenshots/issue-2424/gpu/README.md), and their numbers are SPEC too.
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -2876,11 +2879,12 @@ crack to no jump in its width.
 
 #### Ribs on a worn wall
 
-*In development, on the Kelp Labyrinth alone
-([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)). Its walls took worn
-outlines in [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a
-corridor each smooth face still read as a curtain. The numbers are TUNABLE until the owner accepts
-the named GPU's frames.*
+*Accepted by the owner on 28 December 2026
+([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)), on the named GPU's
+frames of [issue-2424](screenshots/issue-2424/gpu/README.md), so this section is SPEC. The Kelp
+Labyrinth's walls took worn outlines in
+[#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a corridor each
+smooth face still read as a curtain. The ribs are drawn on that map alone.*
 
 - **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
   apart on average, and they lean, fork and close as they climb. Finer seams cross the
@@ -2912,6 +2916,27 @@ ledges and over both. **The brightness the walls had** was taken over a dimmer b
 the cracks over the silt and left each view 5 to 10 % darker. **Bare rock** was taken over the
 silt's stripes. That brightness was first held by lighting the stone between the cracks 1.24 times
 over. With the silt gone, rock at its own light has it, to within 3 %, and the lift came out.
+
+The numbers are `WALL_RIBS` in `packages/frontend/src/game/wallRibs.ts`, and
+`packages/frontend/test/wallRibs.test.ts` holds this table to them:
+
+| What | Constant | Value |
+| --- | --- | --- |
+| The noise's cell along a face, about half of how far apart two cracks stand, metres | `WALL_RIBS.WIDTH_M` | 46 |
+| How many times longer than wide a buttress is | `WALL_RIBS.CLIMB` | 22 |
+| How far a crack leans off the plumb, in cells | `WALL_RIBS.LEAN` | 0.16 |
+| The noise's cell for that lean, metres | `WALL_RIBS.LEAN_M` | 52 |
+| How narrow a crack is; more is narrower | `WALL_RIBS.CRACK_SHARP` | 3.4 |
+| How narrow a seam is | `WALL_RIBS.SEAM_SHARP` | 3.8 |
+| How much finer the seams run than the cracks, along the face and down it | `WALL_RIBS.SEAM_FINER` | 2.4, 3.6 |
+| How deep a crack is cut | `WALL_RIBS.CRACK` | 1.25 |
+| How deep a seam is cut | `WALL_RIBS.SEAM` | 0.7 |
+| How far the stone stands out of a cut of 1, which turns a beam at its sides, metres | `WALL_RIBS.STANDS_M` | 7 |
+| The share of its light a cut of 1 takes | `WALL_RIBS.SHADE` | 0.57 |
+| The least share of its light any crack keeps | `WALL_RIBS.LEAST` | 0.11 |
+| Metres of face to a pixel over which the seams fade to their mean | `WALL_RIBS.SEAM_FADE_M` | 4.6, 18.4 |
+| Metres of face to a pixel over which the cracks do | `WALL_RIBS.CRACK_FADE_M` | 14, 46 |
+| How high the ground's normal stands, as the light reads it, where a slope starts to be a wall, and where it is one whole | `WALL_RIBS.STEEP` | 0.72, 0.42 |
 
 #### A mark on the lit world
 

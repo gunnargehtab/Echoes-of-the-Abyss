@@ -15,8 +15,9 @@
  */
 
 /**
- * TUNABLE — in development until the owner accepts the look (#2424). They stand
- * beside their one reader, as `ROUNDED_CELLS` and `REEF` do.
+ * SPEC (docs/art-direction.md, "Ribs on a worn wall") — accepted by the owner
+ * on 28 December 2026, on the GTX 1070's frames (#2424). They stand beside their
+ * one reader, as `ROUNDED_CELLS` and `REEF` do.
  */
 export const WALL_RIBS = {
   /**

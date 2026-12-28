@@ -9,7 +9,7 @@ buttresses parted by narrow cracks. [art-direction.md](../../art-direction.md#ri
 [target-bare.jpg](target-bare.jpg) is the same ribs with none of the silt's stripes, at the brightness the walls had.
 
 Every pair is the walls as #2417 left them on the left and this change on the right, at High, 1,600 × 900, from one seat and
-one camera. **All of it is a software rasteriser's**, so it guides and is not offered for acceptance. The owner judges
+one camera. **All of it is a software rasteriser's**, so it guides. The owner accepted the look on 28 December 2026, on
 [the GTX 1070's frames](gpu/README.md).
 
 ![Five views, before and after: over the maze, down a corridor, down on an arch, at the arch, and along the south wall. Before, smooth faces with fine stripes up them; after, bare rock parted into buttresses by dark cracks that lean, fork and close](walls.jpg)
