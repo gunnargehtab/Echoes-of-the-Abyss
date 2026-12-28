@@ -24,7 +24,7 @@ import {
 } from 'three';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { litSurface, type LitGroundSurface } from './litGround.ts';
-import { type CellRect, type SeabedRange, shadeSeabed } from './seabed.ts';
+import { type CellRect, type LitBake, type SeabedRange, shadeSeabed } from './seabed.ts';
 import {
   groundBasaltCells,
   groundBasaltTexture,
@@ -123,6 +123,17 @@ export function litApronSurface(
   return surface;
 }
 
+/** Bake a rectangle of its cells into the pixels it is handed. */
+export function shadeLitApron(
+  lit: LitBake,
+  padded: TerrainPayload,
+  seed: number,
+  range: SeabedRange,
+  rect: CellRect
+): void {
+  shadeSeabed(padded, seed, range, rect, [], { pxPerCell: LIT_APRON_PX_PER_CELL, lit });
+}
+
 /** Bake a rectangle of its cells, as a ground delta that reaches the edge does. */
 export function bakeLitApron(
   surface: LitGroundSurface,
@@ -131,10 +142,7 @@ export function bakeLitApron(
   range: SeabedRange,
   rect: CellRect
 ): void {
-  shadeSeabed(padded, seed, range, rect, [], {
-    pxPerCell: LIT_APRON_PX_PER_CELL,
-    lit: surface.bake,
-  });
+  shadeLitApron(surface.bake, padded, seed, range, rect);
   surface.albedo.needsUpdate = true;
   surface.relief.needsUpdate = true;
 }

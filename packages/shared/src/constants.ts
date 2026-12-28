@@ -1134,6 +1134,75 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
+   * SPEC (docs/sorrowgate-arch-study.md §12, "The fall of the stones"; #2435),
+   * accepted by the owner on 28 December 2026 on the named GPU's frames: the
+   * arch of Sorrowgate coming down in its own stones, at High (archFall.ts).
+   * Metres are the model's, the arch's foot at 0: along the span, up, and out
+   * toward the court. Of a pair, a stone's own is by chance between the two.
+   *
+   * The stones: a solid over `RING.SPANS_M` long is the ring, cut every
+   * `EVERY_DEG` round a point `ABOUT_Y_M` up, by turns `OFF_DEG` before and
+   * after its place, and once through its depth. A solid under `BLOCK.UNDER_M`
+   * high is cut into lumps `ALONG_M` by `DEEP_M`, each cut up to half of `OFF`
+   * of a lump out of line.
+   *
+   * The crown, `CROWN` of the way round to the springing, lets go at once.
+   * `LETS_GO_S` gives the sides, the higher the earlier, and the piers, all
+   * that stands under `PIER_TOP_M`, from their tops down; each stone waits up
+   * to `LUCK` more. It is pulled down at `PULL_M_S2` and held by the water to
+   * `SINK_M_S`, turns about an axis along the span, up and out, and by `END_S`
+   * is under the floor. `OVER` is how far it goes over the floor: the sides in
+   * over the opening by up to `IN_M`, reached `1 / IN_BY` of the way round, the
+   * piers out by `PIERS_M`, and what stood `HIGH_M` up to within `SHORT_M` of
+   * the new wall's face. What stood lower goes less far, `LOW` of that at the
+   * least, and what stood north of `NEAR_Z_M`, `FAR` of it.
+   *
+   * `DEBRIS_S`: when the ruin's own last pieces come down the face. `RUBBLE`:
+   * how far under its place the ruin's heap waits, and how much later than the
+   * rock it comes up. `ROCK` is the picture of the new ground (risingRock.ts):
+   * it starts at `STARTS_S` and takes `RISES_S`, up to `ALONG_S` later
+   * `ALONG_M` along the span and up to `LUMP_S` later by its lump, whose waves
+   * `LUMP` gives in radians a metre. Its paint goes over `PAINT_AHEAD_S` ahead
+   * of it, and what stands on it is buried by `BURIES` of what is still to
+   * come. The doc prints every number, and archFall.test.ts holds the two
+   * together.
+   */
+  ARCH_FALL: {
+    END_S: 4,
+    RING: { SPANS_M: 300, ABOUT_Y_M: 20, EVERY_DEG: 10, OFF_DEG: 1.6, THROUGH_Z_M: [-25, 9] },
+    BLOCK: { UNDER_M: 60, ALONG_M: 48, DEEP_M: 64, OFF: 0.36 },
+    CROWN: 0.2,
+    PIER_TOP_M: 110,
+    LETS_GO_S: { SIDES: [0.84, 1.44], PIERS: [1.52, 1.84], LUCK: 0.16 },
+    PULL_M_S2: 95,
+    SINK_M_S: 175,
+    TURN: { RAD_S: [0.34, 1.105], EASE_PER_S: 1.8, ALONG: [0.1, 1.3], UP: [-0.3, 0.3], OUT: 0.9 },
+    OVER: {
+      EASE_PER_S2: 1.1,
+      IN_M: 75,
+      IN_BY: 2.2,
+      PIERS_M: 22.5,
+      SHARE: [0.6, 1],
+      SHORT_M: 20,
+      HIGH_M: 200,
+      LOW: 0.12,
+      NEAR_Z_M: -10,
+      FAR: 0.55,
+    },
+    DEBRIS_S: [0.9, 4],
+    RUBBLE: { UNDER_M: 75, LATER_S: 0.3 },
+    ROCK: {
+      STARTS_S: 1.6,
+      RISES_S: 2.5,
+      ALONG_M: 2500,
+      ALONG_S: 0.6,
+      LUMP_S: 0.35,
+      LUMP: { ALONG: 0.021, BEND: 1.3, BENDS: 0.013, ACROSS: 0.031, SKEW: 0.007 },
+      PAINT_AHEAD_S: 0.1,
+      BURIES: 0.29,
+    },
+  },
+  /**
    * SPEC: marine snow in a searchlight (docs/art-direction.md, "Snow in a
    * beam"; #1855), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). The fine snow an own
    * hull's beam shows, drawn as matter that sends on the beam's light

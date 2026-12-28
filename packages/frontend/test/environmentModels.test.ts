@@ -38,6 +38,7 @@ import {
   buildTemplate,
   primeEnvTemplate,
   resetEnvironmentModels,
+  templateLighting,
   wearWorldLight,
   type EnvTemplate,
 } from '../src/game/environmentModels.ts';
@@ -378,6 +379,55 @@ describe('standing props in an own hull’s beam (#1926)', () => {
       assert.equal(high.parts[0]!.geometry.hasAttribute(CASTER_ATTRIBUTE), false);
     } finally {
       layer.destroy();
+      resetEnvironmentModels();
+    }
+  });
+
+  it('casts in the materials it had when the props are laid again, until Low or the layer’s end', async () => {
+    // Made anew, their program links inside the cast pass, in the frame of a ground delta (#2440).
+    const terrain = terrainFor(FREE_WATER_SLICE).serialize();
+    const kelp = ENVIRONMENT_PROPS.find((p) => p.slug === 'env-kelp-stand')!;
+    const still = ENVIRONMENT_PROPS.filter(({ swayM, life }) => swayM === 0 && !life).slice(0, 2);
+    const placements: PropPlacement[] = [];
+    for (const [i, spec] of [kelp, ...still].entries()) {
+      const lit = templateLighting(spec, true);
+      const template = buildTemplate(
+        await parse(spec.slug),
+        spec.footprintM,
+        spec.swayM,
+        'standard',
+        lit
+      );
+      primeEnvTemplate(spec.slug, template, 'standard', lit);
+      placements.push({ slug: spec.slug, xM: 500, yM: 500, yawRad: 0, scale: 1, cellIndex: i });
+    }
+    const layer = new EnvironmentLayer();
+    const gone = new Set<unknown>();
+    /** What stops a beam once the props are laid again. */
+    const laid = () => {
+      layer.rebuild(terrain, () => 0, placements);
+      const worn = new Set(
+        layer.casters.group.children.map((mesh) => (mesh as InstancedMesh).material as Material)
+      );
+      for (const material of worn) material.addEventListener('dispose', () => gone.add(material));
+      return worn;
+    };
+    try {
+      layer.setWorldPass(true);
+      const first = laid();
+      assert.equal(first.size, 2, 'one for the kelp that sways, one for the two that stand still');
+      const again = laid();
+      assert.ok(again.size === 2 && [...again].every((material) => first.has(material)));
+      assert.equal(gone.size, 0);
+      layer.setWorldPass(false);
+      assert.equal(gone.size, 2, 'Low holds none');
+      assert.equal(laid().size, 0);
+      layer.setWorldPass(true);
+      const back = laid();
+      assert.ok(back.size === 2 && [...back].every((material) => !first.has(material)));
+      layer.destroy();
+      assert.equal(gone.size, 4, 'and they go with the layer');
+    } finally {
       resetEnvironmentModels();
     }
   });

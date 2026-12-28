@@ -76,6 +76,7 @@ import {
 import { HIGH_GRAPHICS, statsFor, UnitKind } from '@echoes/shared';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { haloGain } from './glow.ts';
+import type { CellRect } from './seabed.ts';
 
 const SPEC = HIGH_GRAPHICS.SEARCHLIGHT;
 const LAMPS = HIGH_GRAPHICS.LAMPS;
@@ -361,7 +362,8 @@ export const GROUND_HEIGHT_PX_PER_CELL = 16;
 /**
  * The drawn ground's height as a plan texture, for a beam to ask what stands
  * between a point and its lamp: one half-float a pixel, row 0 the north edge,
- * filtered. Static as the ground is; a ground delta rebuilds it.
+ * filtered. Static as the ground is; a ground delta reads what it moved again
+ * (`patchGroundHeights`).
  */
 export function groundHeightTexture(
   terrain: TerrainPayload,
@@ -369,21 +371,43 @@ export function groundHeightTexture(
 ): DataTexture {
   const width = terrain.cols * GROUND_HEIGHT_PX_PER_CELL;
   const height = terrain.rows * GROUND_HEIGHT_PX_PER_CELL;
-  const mPerPx = terrain.cellM / GROUND_HEIGHT_PX_PER_CELL;
   const data = new Uint16Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    data[i] = DataUtils.toHalfFloat(
-      groundY(((i % width) + 0.5) * mPerPx, (Math.floor(i / width) + 0.5) * mPerPx)
-    );
-  }
   const texture = new DataTexture(data, width, height, RedFormat, HalfFloatType);
   texture.name = 'searchlight-ground';
   texture.flipY = false;
   texture.magFilter = texture.minFilter = LinearFilter;
   texture.wrapS = texture.wrapT = ClampToEdgeWrapping;
   texture.generateMipmaps = false;
+  const all = { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 };
+  patchGroundHeights(data, terrain, all, groundY);
   texture.needsUpdate = true;
   return texture;
+}
+
+/** Read one rectangle of cells into its pixels again: those whose heights a ground delta moved. */
+export function patchGroundHeights(
+  data: Uint16Array,
+  terrain: TerrainPayload,
+  cells: CellRect,
+  groundY: (xM: number, yM: number) => number
+): void {
+  const width = terrain.cols * GROUND_HEIGHT_PX_PER_CELL;
+  const mPerPx = terrain.cellM / GROUND_HEIGHT_PX_PER_CELL;
+  for (
+    let row = cells.row0 * GROUND_HEIGHT_PX_PER_CELL;
+    row < (cells.row1 + 1) * GROUND_HEIGHT_PX_PER_CELL;
+    row++
+  ) {
+    for (
+      let col = cells.col0 * GROUND_HEIGHT_PX_PER_CELL;
+      col < (cells.col1 + 1) * GROUND_HEIGHT_PX_PER_CELL;
+      col++
+    ) {
+      data[row * width + col] = DataUtils.toHalfFloat(
+        groundY((col + 0.5) * mPerPx, (row + 0.5) * mPerPx)
+      );
+    }
+  }
 }
 
 /**

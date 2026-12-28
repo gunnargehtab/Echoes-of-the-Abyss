@@ -169,9 +169,17 @@ export class LightVolumes {
    * A new geometry, not a longer buffer: three keeps the first instance count a
    * geometry draws. A furrow a mission sowed added its lights to a ground
    * already drawn, and a third of the garden's glows went missing (#2381); the
-   * campaign's next mission, through the same view, would lose its own.
+   * campaign's next mission, through the same view, would lose its own. The
+   * same number is written where it lies, as lights that go out one frame after
+   * another are (`PerspectiveView.syncRock`).
    */
   setLights(instances: Float32Array): void {
+    const laid = this.geometry.getAttribute('aCentre') as InterleavedBufferAttribute | undefined;
+    if (laid?.data.array.length === instances.length) {
+      laid.data.set(instances);
+      laid.data.needsUpdate = true;
+      return;
+    }
     this.geometry.dispose();
     this.geometry = LightVolumes.quads(instances);
     this.mesh.geometry = this.geometry;
