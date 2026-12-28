@@ -2892,7 +2892,7 @@ frames of [issue-2424](screenshots/issue-2424/gpu/README.md), so this section is
 Labyrinth's walls took worn outlines in
 [#2417](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2417), and from a corridor each
 smooth face still read as a curtain. The ribs were accepted on that map. The Ventfront Divide wears
-them too, in development ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).*
+them too, accepted later that day ([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).*
 
 - **A face is broad buttresses parted by narrow cracks.** They run down it, unevenly, some 90 m
   apart on average, and they lean, fork and close as they climb. Finer seams cross the
@@ -4474,16 +4474,18 @@ loose stands on such a face either: a prop scattered onto drawn ground over 35 d
 the nearest level of its own cell, clear of the cell's edge, and a seated stone takes its
 scour with it. Both are SPEC since the owner accepted that ground on 27 December 2026.
 
-**On worn ground the floor says what lights a wall** *(in development,
-[#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455))*. The Ventfront
+**On worn ground the floor says what lights a wall**
+([#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)). The Ventfront
 Divide's cliffs, worn since #2449, rise from floors at 2,600 and 2,900 m. That is too deep for the
 rule above, so at High they stood near black and their ribs hardly showed. On 28 December 2026 the
 owner was shown four ways, in a software rasteriser's frames
 ([issue-2455](screenshots/issue-2455/README.md)). **Nothing** leaves them black. **Coral at every
 foot** lights the trenches too, the darkest ground the map has. **Vents along the rift alone**
 leave every other cliff black. **Vents along the rift, coral in the gaps and dark trenches** is
-what the owner named. So on a map drawn worn ([map-visuals.md](map-visuals.md) §4) the ground at a
-wall's foot says by its own kind, at any depth, what stands on it:
+what the owner named, and accepted as built the same day, on the named GPU's frames
+([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)). So it is SPEC. On a map
+drawn worn ([map-visuals.md](map-visuals.md) §4) the ground at a wall's foot says by its own kind,
+at any depth, what stands on it:
 
 - **On a Thermal Vein, vents**, two to five chimneys to a group. The Labyrinth could not wear one
   without saying something false. This ground is hot, so here a vent says what is so.

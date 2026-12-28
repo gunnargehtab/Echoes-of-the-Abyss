@@ -584,8 +584,8 @@ export const HIGH_GRAPHICS = {
   /**
    * SPEC — docs/art-direction.md, "Environmental Shapes" (#2368, accepted on
    * 27 December 2026): the light of what stands at a wall's foot
-   * (wallReef.ts), in its own family's token: living coral, and in development
-   * a group of vents on worn ground (#2455). A colony is one light
+   * (wallReef.ts), in its own family's token: living coral, and a group of
+   * vents on worn ground (#2455, accepted the day after). A colony is one light
    * outside `WORLD_LIGHT.MAX`, for the ground and for a hull, and its numbers
    * mean what a family's do: `POWER` at size 1, against a plant's 4;
    * `RADIUS_M` past the wall's top, 175 to 205 m from the heart in plan on the

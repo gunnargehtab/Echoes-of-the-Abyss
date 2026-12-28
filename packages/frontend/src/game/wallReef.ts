@@ -35,8 +35,8 @@ import type { LandmarkStand, PropPlacement, PropSpec, TerrainGrid } from './envi
 export const REEF = {
   SLUG: 'env-coral-growth',
   /**
-   * TUNABLE — in development (#2455): what stands in a colony's place on a Thermal
-   * Vein of worn ground, and how many of them at size 1.
+   * What stands in a colony's place on a Thermal Vein of worn ground, and how many of
+   * them at size 1. The owner accepted them on 28 December 2026 (#2455).
    */
   VENT_SLUG: 'env-vent-chimney',
   VENTS: 4,

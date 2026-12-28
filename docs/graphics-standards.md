@@ -213,8 +213,8 @@ High the coral growth also stands at the foot of a kelp wall, by one rule for ev
 ([art-direction.md](art-direction.md), "Environmental Shapes"). It reads a cell and the four
 beside it, so a ground delta moves only the reef next to it, and a growth gives way to
 whatever else stands there. On a map drawn worn the ground at the foot says which model stands:
-the vent chimney on a Thermal Vein, the coral growth on Open Water, and none elsewhere (in
-development, [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)).
+the vent chimney on a Thermal Vein, the coral growth on Open Water, and none elsewhere
+([#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455)).
 
 **Public landmarks** ([#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637)).
 A map may name one approved `env-*` model at a fixed anchor, yaw and canonical scale, with

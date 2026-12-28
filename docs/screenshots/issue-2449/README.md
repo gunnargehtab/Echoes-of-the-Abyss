@@ -7,9 +7,9 @@ ground: worn edges, and bare rock in ribs on the faces. [map-visuals.md](../../m
 [issue-2417](../issue-2417/gpu/README.md) and [issue-2424](../issue-2424/gpu/README.md).
 
 Every pair is the ground on the cells on the left and as built on the right, at High, 1,600 × 900, in one match from one
-camera: the page switches the ground ([divide.mjs](divide.mjs)). **All of it is a software rasteriser's**, so it guides and
-is not offered for acceptance. What it owes the GTX 1070 is on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+camera: the page switches the ground ([divide.mjs](divide.mjs)). **All of it is a software rasteriser's**, so it guides.
+The owner accepted the look, with its light, on 28 December 2026, on the GTX 1070's frames
+([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)).
 
 **These frames show the ground alone, and its walls dark.** What lights them now came after, and has
 [its own page](../issue-2455/README.md). `WAYS="cells dark"` takes these pictures again.

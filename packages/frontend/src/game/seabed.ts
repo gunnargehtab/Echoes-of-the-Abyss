@@ -448,9 +448,9 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
 /**
  * SPEC (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"): the shipped
  * maps drawn on the study's eroded ground, at High alone. The owner accepted
- * the first on 27 December 2026 (#2417). The second is in development until
- * they accept its frames ("The Ventfront Divide's clause", #2449). Named one by
- * one, because each map's walls, reefs and roofs are looked at before it joins.
+ * the first on 27 December 2026 (#2417), and the second the day after ("The
+ * Ventfront Divide's clause", #2449). Named one by one, because each map's
+ * walls, reefs and roofs are looked at before it joins.
  */
 export const ERODED_MAPS: ReadonlySet<string> = new Set([
   KELP_LABYRINTH_HEADER.id,

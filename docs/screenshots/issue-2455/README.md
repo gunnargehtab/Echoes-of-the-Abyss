@@ -6,8 +6,8 @@ along the rift, living coral on the open water, and nothing in a trench. [art-di
 rule, "On worn ground the floor says what lights a wall".
 
 **The target is the owner's pick of 28 December 2026**, the fourth of four mock-ups. All of it is a software rasteriser's, so
-it guides and is not offered for acceptance. What it owes the GTX 1070 is on
-[#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
+it guides. The owner accepted the look that day, on the GTX 1070's frames
+([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)).
 
 ![The owner's pick on the left and the build on the right, from three cameras: a plateau's flank, orange where it faces the rift and teal round the corner; a reef's side, orange from the chimneys at its foot; and the gap between two bases, its cliffs teal](target.jpg)
 

@@ -185,12 +185,14 @@ reduced-motion frame.
 `packages/frontend/test/perspectiveTerrain.test.ts` holds the table to the code. A map joins by
 name (`ERODED_MAPS` in `packages/frontend/src/game/seabed.ts`), after its own frames.
 
-**The Ventfront Divide's clause.** *In development
-([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)).* A new match opens on
+**The Ventfront Divide's clause**
+([#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449)). A new match opens on
 this map. Its plateaus, its two reefs and its gardens stand 1,900 to 2,220 m over the seabed, and
 drawn on the cell edges their rims run in stairs. On 28 December 2026 the owner asked in session
 for the Labyrinth's walls there. So at High it takes the Labyrinth's clause whole, with its
-numbers, its ribs and its coral in square blocks. What is its own:
+numbers, its ribs and its coral in square blocks. The owner accepted it as built the same day, on
+the named GPU's frames ([#2459](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2459)),
+so this clause is SPEC. What is its own:
 
 - **A rim is one line and not a row of teeth.** Each square of the worn mesh is split along its
   flatter diagonal. Split all one way, a rim that crossed the grid the other way was drawn as
