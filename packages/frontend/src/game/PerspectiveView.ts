@@ -4541,7 +4541,6 @@ export class PerspectiveView {
     const fromX = this.environment.fall?.xM ?? 0;
     this.rising = new RisingRock(before, this.terrainGrid!.y, fromX, late);
     this.syncRock();
-    this.syncEntities();
   }
 
   /** A line or a wall along the map's edge goes with the drawn ground there (`syncRock`). */
@@ -4579,6 +4578,7 @@ export class PerspectiveView {
     }
     this.settleGround();
     this.rebuildDressing(NO_CELLS);
+    this.syncEntities();
   }
 
   /** The ground is drawn as it is from here on, and nothing is left on what it was. */
@@ -4704,7 +4704,7 @@ export class PerspectiveView {
     // propagation factor — so the field this shades from moved, not just the
     // heights it is written onto.
     this.refreshVeil();
-    // On a ground still to be drawn they are placed once there is one (`raiseRock`).
+    // What stands on a ground still to be drawn is where it was (`syncRock`).
     if (late.length === 0) this.syncEntities();
     return late;
   }

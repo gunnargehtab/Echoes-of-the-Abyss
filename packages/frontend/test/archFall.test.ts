@@ -789,8 +789,8 @@ describe('when the view plays it', () => {
       const yard = inside.structures[0]!;
       Object.assign(yard, { x: UNDER[0], y: UNDER[1], depth: 1600 });
       inside.syncEntities();
-      // From the south of the row, looking south: the eye is low over the row itself.
-      it.camera(2550, 2350, 300, { pitchDeg: 20, yawDeg: 180, focusDepthM: null });
+      // From the row, looking south: the eye is low over the row itself, and nearly level.
+      it.camera(2550, 2350, 300, { pitchDeg: 5, yawDeg: 180, focusDepthM: null });
       it.frames(3);
       const read = () => ({
         eye: inside.camera.position.y,
@@ -821,6 +821,11 @@ describe('when the view plays it', () => {
       it.frames(2);
       inside.clampTarget();
       assert.ok(inside.focusDepthM! < 300, 'which it is held by once it has come');
+      sixSecondsOn(() => {
+        it.hold(null);
+        it.frames(2);
+      });
+      assert.ok(read().yard > before.yard + 100, 'and the building stands on it, with no snapshot');
     } finally {
       it.teardown();
     }
