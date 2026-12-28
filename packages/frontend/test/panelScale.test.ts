@@ -43,9 +43,8 @@ describe('DOM panels under the UI scale', () => {
   });
 
   it('zooms the three floating panels whole, and scales no length of theirs twice (#2344)', () => {
-    // A `zoom` multiplies every length its element declares and every window
-    // share with them, so an offset that named the scale would take it twice,
-    // and a share of the window that did not divide by it would grow past it.
+    // A `zoom` multiplies every length its element declares, so an offset
+    // that named the scale would take it twice.
     const rules = parseCss(APP_CSS);
     for (const panel of ['.contact-log', '.objectives', '.mission-log']) {
       const own = rules.filter((rule) => rule.selector.split(',').some((s) => s.trim() === panel));

@@ -28,7 +28,7 @@
    by, border and padding included.
    Its type takes the orders panel's square root of the UI scale (ui-ux.md
    §11): its rows must all be on screen too, and it neither scrolls nor folds.
-   It carries no transform, so the scale and `--panel-type` both multiply here;
+   It carries no `zoom`, so the scale and `--panel-type` both multiply here;
    `--panel-type` is a bare number, and alone it is no font size at all. */
 .flight-panel {
   box-sizing: border-box;

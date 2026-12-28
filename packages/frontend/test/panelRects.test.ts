@@ -132,7 +132,7 @@ describe('the floating panels, measured for the chart (#1662)', () => {
     resize.fire();
     assert.equal(pushed.at(-1)![0]!.height, 120, 'a fold is measured');
 
-    // A UI-scale change: a CSS transform moves the box and no observer fires.
+    // A UI-scale change: a CSS `zoom` moves the box, and an observer may not fire.
     log.rect = { left: 855, top: 95, width: 425, height: 270 };
     watch.measure();
     assert.deepEqual(pushed.at(-1)![1], { x: 845, y: 75, width: 425, height: 270 });
