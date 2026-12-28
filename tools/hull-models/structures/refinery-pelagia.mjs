@@ -64,8 +64,9 @@
  *   ridge, its end 6 cm proud of the roof's forward end over the face
  *   (flush until #2251, two finishes in one plane), its
  *   underside 0.27 under the ridge — the ridge stands at 5.25 and the two
- *   crown facets fall from it at 15°, so at the slab's edges (0.65 out)
- *   they are at 5.075 and the underside at 4.98 is 0.095 into them — and
+ *   crown facets fall from it at 11.25° on the eight the roof has since
+ *   #919, so at the slab's edges (0.65 out) they are at 5.121 and the
+ *   underside at 4.98 is 0.141 into them — and
  *   its top at 5.28, 0.03 proud, so the whole slab shows from above.
  *   `diff.mjs` lists `crusher_maw` and no other part.
  *
