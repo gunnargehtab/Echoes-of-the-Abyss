@@ -5,13 +5,14 @@
 #   bash docs/screenshots/issue-2259/gpu/run.sh live        # the recordings
 #   bash docs/screenshots/issue-2259/gpu/run.sh gate hitch  # gate 6, and the page at a loss, nothing else running
 #
+#   bash docs/screenshots/issue-2259/gpu/run.sh confirm     # the page at a loss with the fix built in, b0cc1878d
 #   TREE=built NAME=links STEPS=hitch VARS=LINKS=1 bash docs/screenshots/issue-2259/gpu/run.sh try   # one drive
 #
 # Windows and Git Bash only. It checks each version out and edits files there (lose.py, trial.py), so run it from a
 # clean tree on a branch, with ports 3000 and 5173 free; the trap puts the files and the branch back.
 HERE=$(cd "$(dirname "$0")" && pwd)
 cd "$(git rev-parse --show-toplevel)" || exit 1
-declare -A REF=([before]=2cd66c34b [built]=fa214b512 [trial]=fa214b512)
+declare -A REF=([before]=2cd66c34b [built]=fa214b512 [trial]=fa214b512 [fixed]=b0cc1878d)
 OUT=.dev-loop/2259/run; S=.dev-loop/2259/steps; LOG=$OUT/run.log
 EDITS="packages/backend/src/sim/match.ts packages/backend/src/rooms/admission.ts packages/frontend/src/game/highFrame.ts"
 HOME_REF=$(git symbolic-ref --short HEAD) || exit 1
@@ -98,6 +99,13 @@ hitch() { # there and back, two drives a turn
     for _ in 1 2; do i=$((i + 1)); drive "hitch-$tree-$i" hitch "$HIGH"; done
   done
 }
+confirm() { # the same with the trial's fix built in, b0cc1878d, and the build before it as the control
+  local tree i=0
+  for tree in fixed built before fixed; do
+    serve $tree
+    for _ in 1 2; do i=$((i + 1)); drive "confirm-$tree-$i" hitch "$HIGH"; done
+  done
+}
 for part in "$@"; do
-  case $part in looks) looks ;; live) live ;; gate) gate ;; hitch) hitch ;; try) serve "$TREE"; drive "$NAME" "$STEPS" "${SET:-$HIGH}" ${VARS:-X=1} ;; *) echo "no part $part"; exit 1 ;; esac
+  case $part in looks) looks ;; live) live ;; gate) gate ;; hitch) hitch ;; confirm) confirm ;; try) serve "$TREE"; drive "$NAME" "$STEPS" "${SET:-$HIGH}" ${VARS:-X=1} ;; *) echo "no part $part"; exit 1 ;; esac
 done
