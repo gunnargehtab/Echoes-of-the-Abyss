@@ -1,0 +1,134 @@
+{
+ "at": {
+  "x": 1656.4903564453125,
+  "z": 1797.4888916015625,
+  "depthM": 110
+ },
+ "before": {
+  "programs": 47,
+  "links": null
+ },
+ "wreckLinks": null,
+ "readings": [
+  {
+   "label": "close",
+   "ageMs": 0,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 136,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 400,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 137,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 900,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 137,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 1500,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 136,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 2000,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 135,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 0,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 137,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 400,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 137,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 900,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 136,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 1500,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 134,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 2000,
+   "wrecks": 1,
+   "hitParticles": 0,
+   "drawCalls": 134,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "gone",
+   "ageMs": 2300,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 127,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  },
+  {
+   "label": "after",
+   "ageMs": 3500,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 133,
+   "programs": 50,
+   "links": null,
+   "hullScale": 1
+  }
+ ]
+}

@@ -31,7 +31,9 @@ the named GPU's frames, the owner took the plates away: a mark stands bare
 written to carry that out. On 13 November 2026 the owner read limit 2 for a model in the
 world pass ([A model in the world's light](#a-model-in-the-worlds-light)). On 22 November
 2026 the owner read the tactical layer's law for the survey ink: at High it fades by the
-water over the ground it lies on ([The crater from above](#the-crater-from-above)).*
+water over the ground it lies on ([The crater from above](#the-crater-from-above)). On
+28 December 2026 the owner read it for a lost own hull: its last two seconds are drawn at
+High alone ([UI FX](#ui-fx)).*
 
 The owner turned the look down three times in two weeks. Three proposed designs "seem
 lifeless" (26 October, #1637). The free-water slice was "a map editor, not an ocean" on
@@ -48,7 +50,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -226,6 +228,10 @@ hull is silent ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issu
 **Ribs on a worn wall** ([#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424))
 were accepted on 28 December 2026, on the named GPU's frames of
 [issue-2424](screenshots/issue-2424/gpu/README.md), and their numbers are SPEC too.
+**A lost own hull going dark** ([#2259](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2259))
+was accepted on 28 December 2026, on the named GPU's frames of
+[issue-2259](screenshots/issue-2259/gpu/README.md), and its numbers are SPEC too
+([UI FX](#ui-fx)).
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
@@ -4743,6 +4749,35 @@ quiet the flash lights the paint as well, and no further than at rest (#2309). T
 trigger is the server's `Damaged` self-event, and the size is the difference of two own
 snapshots, so nothing unresolved is drawn. Reduced motion keeps the flash and drops the
 spray.
+
+A hull or a building of the player's own that is lost (#2259) is drawn about two seconds
+more, at High. At Low it leaves between two frames, as it always did: the owner's call of
+28 December 2026, made while the look was in development, when Low does not move. Its
+lamps jolt as a hit's do, for 0.14 s, then gutter out inside 1.5 s, holding a random share
+of what is left, down to 15% of it by the end, for a fourteenth of a second at a time: a
+dead hull makes no sound, and its lamps are its sound (gate 3). A hull keeps 0.6 of its
+way at first, which the water takes at 0.8 a second, lists up to 0.6 rad to one side,
+noses down 0.22 rad and sinks 1.1 of its drawn half-length, never under the ground. A
+building stays where it stands, on its footing at whatever scale the camera draws it.
+Either is whole for the first 30% of its 2.2 s and then thins away, by a hash and no
+blend, so its cladding stays opaque where it is still drawn. A part that blends already, a
+Spore Veil's haze or a Sounding Spire's shimmer, keeps its blend and its own faintness,
+less what is gone. One bubble in the faction glow climbs off a wreck every 60 ms for the
+first 80%. No hit's spray is thrown for a loss: the owner picked the hull going dark over
+the spray, and the frames picked from show the trail alone. The trigger is the server's
+`Lost` self-event, and the wreck starts where the entity was last drawn, so nothing
+unresolved is drawn. It is a draw and no entity: nothing reads it, and it leaves no mark
+on the chart, whose cross and log row are the record ([ui-ux.md](ui-ux.md) §5). A site, or
+a hull still drawn as its flat sprite, has no model to keep and leaves at once, as at Low:
+the owner's call of 28 December 2026. Reduced motion keeps the jolt and holds the wreck
+where it was: its lamps fall evenly and it thins away, with no gutter, list, sinking or
+bubbles.
+
+*Accepted as built on 28 December 2026, by the owner, on the named GPU's frames
+([issue-2259/gpu](screenshots/issue-2259/gpu/README.md)).* The owner picked it that day
+from a software rasteriser's mock-up of three options
+([issue-2259](screenshots/issue-2259/README.md)). Every number above is SPEC, in
+`hullWreck.ts`.
 
 A live Tier-4 track whose hp falls between two readings (#1517) takes the same hit on the
 chart, beside its sprite: a pale flash swelling as it fades and the same spray, bubbles in

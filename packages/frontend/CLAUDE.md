@@ -88,8 +88,9 @@ of basalt, all hollows in the relief half of `seabedDetail.ts`, none of it in Lo
 program. Past the survey knee the crater's floors also lose light to the water over them
 (#1891, `water.ts` `waterColumnDensity`, on the fog sign's green), the lit bake's alpha
 holds the glow its walls hide (`lidShade.ts`), and the ink overlay fades by the same
-column: a tactical draw High changes by the owner's call, and the only one beside an own
-hull's ground shadow.
+column: a tactical draw High changes by the owner's call, as an own hull's ground shadow
+is, and the two seconds a lost own hull goes dark in (#2259, `hullWreck.ts`), which Low
+does not draw.
 The crater's ground also runs on past the map's edge there (`outerGround.ts`): one more
 lit draw of the world pass, the edge's own ground read on, with no cell under it.
 

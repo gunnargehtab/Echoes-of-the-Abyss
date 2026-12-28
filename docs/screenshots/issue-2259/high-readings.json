@@ -1,0 +1,117 @@
+{
+ "at": {
+  "x": 1663.0297449951042,
+  "z": 1797.6540712280273,
+  "depthM": 110
+ },
+ "readings": [
+  {
+   "label": "close",
+   "ageMs": 0,
+   "wrecks": 1,
+   "hitParticles": 1,
+   "drawCalls": 138,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 400,
+   "wrecks": 1,
+   "hitParticles": 7,
+   "drawCalls": 138,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 900,
+   "wrecks": 1,
+   "hitParticles": 16,
+   "drawCalls": 138,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 1500,
+   "wrecks": 1,
+   "hitParticles": 20,
+   "drawCalls": 137,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "close",
+   "ageMs": 2000,
+   "wrecks": 1,
+   "hitParticles": 16,
+   "drawCalls": 135,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 0,
+   "wrecks": 1,
+   "hitParticles": 1,
+   "drawCalls": 136,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 400,
+   "wrecks": 1,
+   "hitParticles": 7,
+   "drawCalls": 136,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 900,
+   "wrecks": 1,
+   "hitParticles": 16,
+   "drawCalls": 139,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 1500,
+   "wrecks": 1,
+   "hitParticles": 20,
+   "drawCalls": 139,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "home",
+   "ageMs": 2000,
+   "wrecks": 1,
+   "hitParticles": 16,
+   "drawCalls": 138,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "gone",
+   "ageMs": 2300,
+   "wrecks": 0,
+   "hitParticles": 11,
+   "drawCalls": 129,
+   "programs": 50,
+   "hullScale": 1
+  },
+  {
+   "label": "after",
+   "ageMs": 3500,
+   "wrecks": 0,
+   "hitParticles": 0,
+   "drawCalls": 128,
+   "programs": 50,
+   "hullScale": 1
+  }
+ ]
+}
