@@ -2720,7 +2720,8 @@ Built, in the campaign's missions:
   the lit ground now, with silt relief round the paving and none on it, and the arch stands in
   the world pass with its four lamps among the world's own sources
   ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
-- **The fall of that arch raises dust that can be seen.** *In development
+- **The fall of that arch raises dust that can be seen.** *Accepted by the owner on
+  28 December 2026, on the named GPU's frames
   ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)).* It hangs for a
   moment where the arch stood, then rolls out over the flight. It is lit matter, as a
   chimney's breath is, and stands in for the faint motes Low raises

@@ -9,7 +9,7 @@ owner's GTX 1070, in Edge with no window, at 1,920 × 1,080 and High: `f5bb0bc35
 - **The look matches
   [the software frames](https://github.com/gunnargehtab/Echoes-of-the-Abyss/blob/737f7a460e1aa58892697cc1bd13b8b8a48161fd/docs/screenshots/issue-2429/README.md).**
   Pale dust fills the arch's place from the foot, sinks, and rolls out low over the four escorts.
-  **It is the owner's to accept.**
+  **The owner accepted it as built** on 28 December 2026, on these frames.
 - **Gate 6 passes:** 3.40 ms of 8 at most, with the camera inside the dust. At the opening the dust costs nothing that can
   be read.
 - **The page holds for 0.3 s as the arch falls**, on `main` and with the dust alike.

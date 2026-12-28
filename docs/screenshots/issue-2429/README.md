@@ -5,8 +5,8 @@ High, and picked it from three mock-ups on 27 December 2026
 ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)). The rules are in
 [sorrowgate-arch-study.md](../../sorrowgate-arch-study.md#the-dust-of-the-fall) §12.
 
-The frames are a software rasteriser's. None is offered for acceptance: that is judged on
-[the named GPU's](gpu/README.md).
+The frames are a software rasteriser's. The owner accepted the look on 28 December 2026 on [the GTX 1070's](gpu/README.md),
+where gate 6 passes at 3.40 ms of 8.
 
 ## The target
 

@@ -1079,8 +1079,8 @@ export const HIGH_GRAPHICS = {
     GLOW_REACH_M: 14,
   },
   /**
-   * TUNABLE until the owner accepts its look on the named GPU's frames
-   * (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429): the
+   * SPEC (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429),
+   * accepted by the owner on 28 December 2026 on the named GPU's frames: the
    * dust Sorrowgate's arch raises when it falls, at High (fallDust.ts).
    * `PUFFS` balls of silt, half of them each kind, and `ALBEDO` the share of
    * the light on one that it sends to the eye through its heart, in the silt's

@@ -29,8 +29,8 @@
  * does moves one. Its clock runs smoothly, since High releases the 5 Hz grid
  * for the world; reduced motion raises none, and the view cuts to the ruin.
  *
- * TUNABLE until the owner accepts it on the named GPU's frames:
- * `HIGH_GRAPHICS.FALL_DUST` in packages/shared/src/constants.ts.
+ * Its numbers are SPEC, accepted by the owner on 28 December 2026 on the named
+ * GPU's frames: `HIGH_GRAPHICS.FALL_DUST` in packages/shared/src/constants.ts.
  */
 
 import {
