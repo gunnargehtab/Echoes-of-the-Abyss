@@ -1027,6 +1027,9 @@ export type MissionBeatEffect =
        * seconds. The test measures the gap between the last loud beat and the
        * resolve, which is the only way a prose rule of this shape is enforced
        * rather than remembered.
+       *
+       * On a beat that drives a Sounder it is also heard: the player is sent the
+       * answering call on its tick (docs/audio-direction.md §5, #2231).
        */
       loud: boolean;
       note: string;
@@ -1220,8 +1223,9 @@ export type MissionBeatEffect =
  * `objective` and a `move`, and the close stays on the clock where §9 puts it.
  *
  * For the same reason there is no `loud` flag here as the `creature` beat
- * carries: `loud` exists solely to be the left-hand side of that measurement,
- * and a beat with no tick cannot be one. The barge falling silent at twenty is
+ * carries: `loud` is the left-hand side of that measurement, and a beat with no
+ * tick cannot be one. It is also what has a Sounder's beat call the player
+ * (docs/audio-direction.md §5), and no conditional beat drives one. The barge falling silent at twenty is
  * still the audible precursor §5 designs — it is simply a precursor to the
  * recall, which is not a close, rather than to a close that this list cannot
  * author.
