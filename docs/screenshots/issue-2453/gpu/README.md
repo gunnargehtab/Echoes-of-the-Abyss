@@ -6,7 +6,8 @@ The run [#2461](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2461) o
 GTX 1070, in Edge with no window, at `31c66f1e7`. The page switches between the old way and the new, so each pair is one
 match, one ship and one camera, a second or two apart. No timing was asked for, and none was taken.
 
-- **The look matches [the software frames](../README.md)**, view for view. The owner's call on these frames is open.
+- **The look matches [the software frames](../README.md)**, view for view. **The owner accepted it as built** on
+  28 December 2026, on these frames.
 - **In all six pairs the ship lies in its own ring, beside the cliff.** Before, its ring is empty: the ship is up the cliff,
   or out of the near views altogether.
 - **It sails along the rift with no jump**, in 401 stills, 50 to a second. Its ring and its bar go with it.
