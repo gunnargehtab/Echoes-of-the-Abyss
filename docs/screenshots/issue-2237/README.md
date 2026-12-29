@@ -1,6 +1,7 @@
 # The ping's wavefront (#2237)
 
-One ping from the Light Scout, in a real match at the Low graphics quality.
+One ping from the Light Scout, in a real match, at the Low graphics quality on a software
+rasteriser. High was too slow to capture there and has not been looked at.
 
 - `front.jpg`: the front on its way out, red round a white core. It passes behind the models
   and stops at the map's rim, as every ring on the ground does.

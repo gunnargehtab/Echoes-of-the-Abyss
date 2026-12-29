@@ -2925,7 +2925,7 @@ export class EchoRenderer {
    */
   private ownPing: { x: number; y: number; atMs: number } | null = null;
   /**
-   * Each own hull's ordered ping still being transmitted, where it went out from and
+   * Each own hull's ordered ping of the last three seconds, where it went out from and
    * when, for its wavefront (pingWave.ts, #2237). One to a hull, as the server keeps
    * one transmission to a hull and a second press restarts it. Apart from `ownPing`,
    * which is spent on the snapshot that schedules the echoes.
@@ -9761,8 +9761,8 @@ export class EchoRenderer {
 
   /**
    * The noise of each ordered ping going out (pingWave.ts, #2237): a red ring with a
-   * white core while it moves, then its afterimage at 2,400 m until the hull stops
-   * transmitting.
+   * white core while it moves, then its afterimage at 2,400 m until the ping's three
+   * seconds are up, whether or not the hull lives to see it.
    *
    * Round where the ping went out from and not round the hull, which has sailed on: the
    * echoes are ranged from the same place. Over the reach rings, because this is the

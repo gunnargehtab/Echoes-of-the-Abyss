@@ -1318,7 +1318,8 @@ rest.
 - No full-saturation fills — neon is edges, strokes, glyphs, and points, never
   a filled rectangle.
 - No white UI. The brightest steady element is `text-bright`; pure white is
-  reserved for one-frame cores (ping front, commit flash).
+  reserved for a core that stays nowhere: the ping's front while it moves, and
+  the commit flash's one frame.
 - No stacking halos on interface elements, no bloom slider: the lamp halo is one toggle.
   Two glow layers per interface element, hard cap.
 - No tint on information. The glass's tint or rim never inks a SIG band, a tier, a

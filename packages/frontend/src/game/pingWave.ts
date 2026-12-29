@@ -22,7 +22,7 @@ const EMISSION_MS = ACTIVE_SONAR.REVEAL_DURATION_S * 1000;
 
 /**
  * The front's core. Pure white, which style-neon-noir's Don'ts keep for a core that
- * stands nowhere: the front crosses 1.6 m of water a millisecond, and the ring that
+ * stays nowhere: the front crosses 1.6 m of water a millisecond, and the ring that
  * stays behind at 2,400 m has none.
  */
 export const PING_CORE = 0xffffff;
@@ -44,7 +44,10 @@ export interface PingWave {
   strength: number;
 }
 
-/** The ring `ageMs` after the ping, or null once the hull has stopped transmitting. */
+/**
+ * The ring `ageMs` after the ping, or null once its three seconds are up. It asks nothing
+ * of the hull: one sunk in that time has already made the noise.
+ */
 export function pingWaveAt(ageMs: number): PingWave | null {
   if (ageMs < 0 || ageMs >= EMISSION_MS) return null;
   if (ageMs < PING_WAVE_MS) {
