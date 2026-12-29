@@ -4,7 +4,7 @@ The run [#2469](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2469) o
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), for
 [#2305](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2305). Taken on 29 December 2026 on the owner's GTX 1070,
 in Edge with no window, at #2469's merge, `c2a24c0ae`. Before is the same build with the older model handed to the page, so
-the model alone differs. **It waits for the owner's yes.**
+the model alone differs. **The owner accepted it as built** the same day, on these frames.
 
 - **The horn has an inside, at High and at Low.** A six-sided wall runs back from the lip, and the crystal stands out of its
   end. Before, the water behind the ship shows through the mouth.

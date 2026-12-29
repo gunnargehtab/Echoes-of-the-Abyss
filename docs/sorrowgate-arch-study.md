@@ -920,8 +920,9 @@ keeps the swap, the owner's call over both qualities (recommended).
   on the arch leapt 300 m up and off the fall, and a shadow in the span lay up there in open water.
   Easing the camera up alone would leave the shadow there. A free flight alone is stopped by the
   new rock from the first frame: an eye let in under the arch would be shut in it.
-- **A hull the rock closes over goes out from under it** (the owner's pick of 28 December 2026;
-  *in development*, [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453)). It
+- **A hull the rock closes over goes out from under it** (the owner's pick of 28 December 2026,
+  [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453); accepted as built the day after,
+  on [the GTX 1070's frames](screenshots/issue-2453/gpu/README.md#the-last-two-views)). It
   is drawn beside the new wall at its own depth, as beside any wall
   ([art-direction.md](art-direction.md#camera--projection)), and gets there by degrees in the 1.6 s
   before the rock starts, with its ring, its beam and its shadow. Where the ruin is shown at once,

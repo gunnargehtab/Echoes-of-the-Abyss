@@ -34,8 +34,8 @@ new side:
 ## The last two views
 
 Taken on 29 December 2026 on the same card, at High, for the two parts built after that acceptance: `main` at `8f1ee4759`
-against #2461's last commit, `ab052c7a8`. They match the software frames but for three stills of the beam. **They wait for
-the owner's yes.**
+against #2461's last commit, `ab052c7a8`. They match the software frames but for three stills of the beam. **The owner
+accepted both as built** the same day, on these frames.
 
 **The ship under Sorrowgate's arch stays in its ring** through the whole fall. It glides out before the rock comes up, and
 lies at the new wall's foot. On `main` it goes up with the rock, and its ring is left empty.
