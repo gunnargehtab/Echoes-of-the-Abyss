@@ -21,6 +21,7 @@ import {
   StubBufferSourceNode,
   StubOscillatorNode,
   StubStereoPannerNode,
+  StubWaveShaperNode,
   type StubAudioNode,
   type StubGainNode,
 } from './support/headlessAudio.ts';
@@ -275,6 +276,10 @@ describe('what the regions put in the water (§9)', () => {
           )
       );
     assert.ok(walk(left!)[0] !== undefined && walk(left!)[0] !== walk(right!)[0], 'in step');
+    // "Acoustic shadows are sharp": open or shut, and not long on the way.
+    const { curve } = walk(left!)[0]!.outputs.find((node) => node instanceof StubWaveShaperNode)!;
+    const between = curve!.filter((stands) => Math.abs(stands) < 0.76).length / curve!.length;
+    assert.ok(between < 0.2, `half shut for ${Math.round(100 * between)}% of its walk`);
   });
 
   it('hushes the water and nothing that is in it', () => {

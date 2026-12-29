@@ -432,7 +432,7 @@ mission's map stands in the Rift and where the named places are on it
 
 | Region | What the gazetteer hears | In the mix | Where |
 | --- | --- | --- | --- |
-| The West Wall | *The loudest, permanently. The wall hums* | **The works.** Pumps, each turning at a rate of its own, coming and going | The Holding to the Ninefold Vein, and gone 7 km off |
+| The West Wall | *The loudest, permanently. The wall hums* | **The works.** Pumps, each turning at a rate of its own, coming and going | The Holding to the Ninefold Vein, and gone 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
 | The Plateaus | *The quietest inhabited water* | **The hush.** The water stands back 9 dB | Over a terrace's rows, and gone down its drop |
 | The Trench Country | *The ambient hush deepens* | **The hush**, 13 dB, which makes the two as quiet | Round Sufficiency, its terraces and its galleries, and gone out on the axis |
 | Its shallow band | *Work that does not stop, and nobody in it is loud* | **The works**, 8 dB down | Round the rendering row |
@@ -440,8 +440,8 @@ mission's map stands in the Rift and where the named places are on it
 | The Resonance Fields | *The ring* | It was there already: tuned water, below | Where the crystal is |
 | The Mouth | *The return* | **The return.** The water draws in for some seconds, faster and brighter, and stops, and nothing was struck. It is a tail (above) the wrong way round | The Rim, and more of it toward the Lip |
 
-All of it is the water's and keeps the water's rules above, but one: a return ends at once, because
-that is what it is. Five more are its own:
+All of it is the water's and keeps the water's rules above, but for two things that are what they
+are: a return ends at once, and a wall leans the sea toward the other ear. Five more rules are its own:
 
 - **The works are not a hum.** The Wall is said to, and *hum* is the word this mix was reported in
   three times (§3). So there is no tone in them. A pump is two bands of noise that turn together, and
@@ -449,7 +449,7 @@ that is what it is. Five more are its own:
   Its rate is near no multiple of another's, so there is nothing to count.
 - **They stop when the ground starts to go.** *A sector that goes quiet is a sector that has been
   sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register, and the first groan
-  (below) stood 4 dB less clear for them. So at Face Six the warning begins with the pumps stopping.
+  (below) stood 5 dB less clear for them. So at Face Six the warning begins with the pumps stopping.
 - **A hush is heard on the way in or not at all.** It goes by how far the ear is from the place, over
   two kilometres or so, and it is taken from the water alone. The past, the crystal and the contacts
   are what a quiet city can hear.
@@ -812,6 +812,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A thermal vent, and in Silent Running | -30, -24 | |
 | The same on the West Wall, with its works | -28, -22 | |
 | A plateau's rows or Sufficiency's galleries, and in Silent Running | -53, -47 | |
+| The drowned city, and in Silent Running | -44, -38 | |
 | The Rim, at the Lip, and a return at its height | -44 | -36 |
 | Residue in Silent Running, one kind or all four | -35 to -37 | -32 to -36 |
 | Crystal, and in Silent Running | -45, -39 | |

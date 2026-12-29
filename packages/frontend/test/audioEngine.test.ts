@@ -1291,7 +1291,7 @@ describe('the audio engine: ground that is coming down (§9, #2232)', () => {
 
 describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
   it('stops them as the ground starts to go, and starts none under the result', () => {
-    // They are in the rock's own register: running, they had 4 dB of the first groan. "A
+    // They are in the rock's own register: running, they had 5 dB of the first groan. "A
     // sector that goes quiet is a sector that has been sealed" (docs/habitats.md §3).
     const { engine, context } = boot();
     try {

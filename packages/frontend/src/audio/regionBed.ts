@@ -6,7 +6,9 @@
  * hush, is water that is not there, and `waterBed.ts` only has to play less.
  *
  * All of it is the water's, and keeps the water's rules (`waterBed.ts`): out of 40-160 Hz,
- * nothing with a start to it, nothing to count, and in no direction.
+ * nothing with a start to it, nothing to count, and in no direction. Two things break one
+ * each, because it is what they are. A return stops dead, and a wall leans the sea to the
+ * other ear.
  */
 
 import { Layer, perBlock } from './layer.ts';
@@ -16,7 +18,7 @@ import type { RegionMix } from './region.ts';
 
 /**
  * The West Wall's works. "The wall hums — vents, pumps, freight screws" (docs/world-map.md),
- * and a hum is the one thing a player ever reported this mix for, three times (#663, #2229).
+ * and *hum* is the word this mix was reported in, three times (#663, #2229).
  *
  * So there is no tone in it. A pump here is two bands of noise, each too wide to be a note,
  * that turn together, and turning together is what makes one thing of them: it is how they
@@ -55,18 +57,19 @@ export const WORKS = {
 
 /**
  * The drowned city's walls. A low-pass on each ear, open or shut and seldom between, and
- * the two of them in no step: "one step sideways restores a contact". TUNABLE.
+ * the two of them in no step: "acoustic shadows are sharp — one step sideways restores a
+ * contact" (§9). Slower to fall than a second or two, it was only a current. TUNABLE.
  */
 export const SHADOW = {
   /** Where an ear stands half shut, Hz, and how far either way it goes, cents. */
-  HALF_HZ: 1100,
+  HALF_HZ: 1000,
   SPAN_CENTS: 1200,
   /** Where it stands with no walls about: over everything the water has. */
   OPEN_HZ: 9000,
-  /** How often one falls or lifts, a second, about. */
-  TURNS_HZ: 0.12,
+  /** How often one may fall or lift, a second, about. */
+  TURNS_HZ: 0.16,
   /** How sharp its edge is. */
-  EDGE: 3,
+  EDGE: 9,
 } as const;
 
 /**

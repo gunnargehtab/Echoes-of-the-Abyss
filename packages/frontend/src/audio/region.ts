@@ -38,8 +38,9 @@ interface PlaceSound {
 
 /** docs/world-map.md §3's *Sound* lines. The words are SPEC, the metres TUNABLE. */
 export const PLACE_SOUNDS: readonly PlaceSound[] = [
-  // "The loudest region in the setting, permanently. The wall hums." Not Sector Kell, which
-  // is sealed, nor Halvard: "Sound: none."
+  // "The loudest region in the setting, permanently. The wall hums." It is "heard four minutes
+  // before it is reached" (docs/habitats.md §8), which is seven kilometres to the slowest hull
+  // there is. Not Sector Kell, which is sealed, nor Halvard: "Sound: none."
   {
     as: 'works',
     places: [
