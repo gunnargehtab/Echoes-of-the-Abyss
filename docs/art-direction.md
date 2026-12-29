@@ -541,9 +541,11 @@ now fall on an own model's cladding with the water over it, and that 7 is 6.
   does. That is arithmetic on a matte face at 0.067, the foot of the recolour's register,
   against a prop's 0.06. It counts the Lid's glow, which a hull takes and a standing prop
   does not. It leaves out the pools, the sources, and any sheet or surface a navy wears.
-  The rock under the Directorate's Vent Tap draws under that prop at any depth
+  The rock under the Directorate's Vent Tap is drawn at 0.055, under that prop
   ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)): it is ground,
-  and all that stands on it draws over.
+  and all that stands on it draws over. At Low, and under a contact's yard, it draws under
+  the prop at any depth. An own yard's at High takes the glow too, so its level top draws
+  over the prop to about 700 m.
 
 It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
 

@@ -664,7 +664,8 @@ export const HIGH_GRAPHICS = {
    * which keeps the whole rig and takes none of the Lid's glow: on a level
    * back to about 1,950 m, and on an upright flank on the key's side, the
    * first face to go under, to about 1,300 m (test/hullLight.test.ts). The
-   * rock one yard stands on is under that prop at any depth (`GROUND_LIFT`).
+   * rock one yard stands on is drawn under that prop (`GROUND_LIFT`), and the
+   * glow alone holds an own one's level top over it, to about 700 m.
    */
   HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
   /**

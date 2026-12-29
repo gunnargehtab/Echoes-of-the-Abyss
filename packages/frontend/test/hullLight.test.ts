@@ -29,10 +29,12 @@ import {
 import {
   DEPTH,
   Faction,
+  GROUND_LIFT,
   HIGH_GRAPHICS,
   MODEL_LIGHTING,
   StructureKind,
   UnitKind,
+  YARD_LIFT,
 } from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
@@ -361,11 +363,11 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
     // The foot of the register (rosterModels.ts `CLADDING_FLOOR`) against a prop's ceiling
     // (environmentModels.ts `ENV_LUMINANCE_CEILING`).
-    const against = (face: Vector3, depthM: number): number =>
-      (CLADDING_CEILING * 0.42 * lit(face, depthM, true, true)) /
-      (0.06 * lit(face, depthM, false, false));
-    const goesUnder = (face: Vector3): number => {
-      for (let m = 0; m <= 6000; m += 5) if (against(face, m) < 1) return m;
+    const darkest = CLADDING_CEILING * 0.42;
+    const against = (face: Vector3, depthM: number, drawn = darkest): number =>
+      (drawn * lit(face, depthM, true, true)) / (0.06 * lit(face, depthM, false, false));
+    const goesUnder = (face: Vector3, drawn = darkest): number => {
+      for (let m = 0; m <= 6000; m += 5) if (against(face, m, drawn) < 1) return m;
       return Infinity;
     };
 
@@ -392,6 +394,11 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     assert.ok(first.dot(toKey) > 0.4, 'and on the key’s side');
     assert.equal(Math.round((1 - against(first, 1800)) * 100), 5);
     assert.equal(goesUnder(new Vector3(0, 0, 1)), Infinity, 'a face neither light reaches');
+    // The rock a yard stands on, from the yard's black at 0.068 (claddingInk.test.ts): under the
+    // prop where both take one light, and over it by the glow alone on an own yard's level top.
+    const rock = 0.068 * YARD_LIFT[Faction.Directorate]! * GROUND_LIFT.ground_black!;
+    assert.ok(Math.abs(rock - 0.055) < 5e-4 && rock < 0.06);
+    near(goesUnder(back, rock), 700);
     // The same sum gives the section's own figures for a back.
     const lost = (m: number) =>
       Math.round((1 - lit(back, m, true, true) / lit(back, m, false, true)) * 100);
