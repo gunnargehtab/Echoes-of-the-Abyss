@@ -47,7 +47,9 @@ ship or its shadow on the new rock at once.
 
 Escort Four is seated there for the picture, and the mission's flight keeps clear of the span. It hangs higher each time
 because the match runs on while the fall is held: the server raises a hull that rock closes over to 200 m
-([mission-sorrowgate.md](../../mission-sorrowgate.md) §9).
+([mission-sorrowgate.md](../../mission-sorrowgate.md) §9). Since
+[#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453) such a ship goes out from under the rock before it
+comes up, to its own depth beside the new wall ([issue-2453](../issue-2453/README.md#under-sorrowgates-arch)).
 
 ## The flight is clear of it
 

@@ -255,6 +255,24 @@ describe("an own hull's searchlight", () => {
     assert.ok(skimming.y >= FLOOR() + SPEC.LAMP_CLEAR_M);
   });
 
+  it('leaves a hull whose bow is in a wall at the hull, not up on the wall (#2453)', () => {
+    // Beside a cliff that stands 5 m for each of plan from 10 m ahead of its middle, so its
+    // stem, 40 m ahead, is 150 m deep in it. Off a level floor a start still goes straight up.
+    const face = (x: number) => -130 + 5 * Math.max(0, x - 1010);
+    const nosed = hull({ y: -100, lamps: 4 });
+    const { bow } = nosed.seats;
+    assert.ok(face(bow!.x) - bow!.y > 100, 'the premise');
+    const { lights } = searchlightsOf([nosed], GLOW, { x: 0, z: 0 }, face);
+    assert.equal(lights.length, 4);
+    for (const light of lights) {
+      const seat = nosed.seats[light.lamp as HullLamp]!;
+      assert.ok(light.y >= face(light.x) + SPEC.LAMP_CLEAR_M - 1e-9, `${light.lamp}: in the wall`);
+      assert.ok(light.y - seat.y < 10, `${light.lamp}: ${light.y - seat.y} m up the wall`);
+      const [ahead, aside] = [light.x - 1000, Math.abs(light.z - 1000)];
+      assert.ok(ahead >= -1e-9 && ahead <= seat.x - 1000 && aside <= 6, `${light.lamp}: off it`);
+    }
+  });
+
   it('brightens with the hull, by the gain alone', () => {
     const at = (sig: number) =>
       searchlightsOf([hull({ sig })], GLOW, { x: 0, z: 0 }, FLOOR).lights[0]!.g;

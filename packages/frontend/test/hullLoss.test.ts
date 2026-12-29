@@ -18,11 +18,20 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, it } from 'node:test';
 import type { Material, Mesh, PerspectiveCamera } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { Faction, SelfEventKind, StructureKind, UnitKind } from '@echoes/shared';
+import {
+  Biome,
+  type EchoSnapshot,
+  Faction,
+  FOLLOW_FLOOR,
+  SelfEventKind,
+  StructureKind,
+  UnitKind,
+} from '@echoes/shared';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import { HIT_LIFE_MS } from '../src/game/hullHit.ts';
 import { LEFT_ATTRIBUTE, WRECK_LIFE_MS } from '../src/game/hullWreck.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
+import { onTriangles, type HeightGrid } from '../src/game/perspectiveTerrain.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import type { RosterBatches } from '../src/game/rosterBatches.ts';
 import {
@@ -33,7 +42,7 @@ import {
   type RosterModelKey,
 } from '../src/game/rosterModels.ts';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
-import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
+import { cannedSnapshot, cannedTerrain, CELL_M, COLS } from './support/cannedMatch.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 const CAISSON: RosterModelKey = { unit: UnitKind.Caisson, faction: Faction.Bathyarch };
@@ -62,11 +71,15 @@ interface Inside {
   camera: PerspectiveCamera;
 }
 
-async function model(key: RosterModelKey, high: boolean): Promise<RosterModelInstance> {
+async function template(key: RosterModelKey, high: boolean) {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const raw = (await new GLTFLoader().parseAsync(buffer, '')).scene;
-  return instantiate(buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high));
+  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high);
+}
+
+async function model(key: RosterModelKey, high: boolean): Promise<RosterModelInstance> {
+  return instantiate(await template(key, high));
 }
 
 describe('the conn view on a Lost', () => {
@@ -107,12 +120,17 @@ describe('the conn view on a Lost', () => {
   };
 
   /** Hand an entity its model as the loader would, and stand it. */
-  const stand = (view: PerspectiveView, handle: Handle, instance: RosterModelInstance) => {
+  const stand = (
+    view: PerspectiveView,
+    handle: Handle,
+    instance: RosterModelInstance,
+    snapshot: EchoSnapshot = { ...cannedSnapshot(300), selfEvents: [] }
+  ) => {
     handle.model = instance;
     handle.modelKey = 'test';
     (view as unknown as Inside).models.attach(instance);
     (view as unknown as Inside).sceneGrew = true;
-    view.applySnapshot({ ...cannedSnapshot(300), selfEvents: [] });
+    view.applySnapshot(snapshot);
     pumpAnimationFrames();
   };
 
@@ -180,6 +198,58 @@ describe('the conn view on a Lost', () => {
     clock += HIT_LIFE_MS;
     pumpAnimationFrames();
     assert.equal(probe().hitParticles, 0);
+  });
+
+  it('sinks a hull lost at the foot of a worn cliff no lower than the ground drawn there', async () => {
+    // The smooth ground a worn cliff is of stands metres off its mesh, which is what is drawn
+    // and what a living hull is held over (#2453).
+    const view = boot('high');
+    view.setMap('ventfront-divide');
+    const floor = cannedTerrain().floor.map((_, i) => (i % COLS < 8 ? 700 : 2600));
+    view.setTerrain({
+      ...cannedTerrain(),
+      floor,
+      ceiling: floor.map(() => 0),
+      biomes: floor.map(() => Biome.OpenWater),
+    });
+    const canned = cannedSnapshot(300);
+    const units = Array.from({ length: 40 }, (_, i) => ({
+      ...canned.units[0]!,
+      id: 200 + i,
+      x: 8 * CELL_M + 5 + 10 * (i % 10),
+      y: 300 + 85 * i,
+      depth: 2600 - FOLLOW_FLOOR.CLEARANCE_M,
+    }));
+    const alive = { ...canned, structures: [], ordnance: [], contacts: [], units, selfEvents: [] };
+    view.applySnapshot(alive);
+    const inside = view as unknown as Inside & { terrainGrid: HeightGrid };
+    const kind = await template(CAISSON, true);
+    const instances = units.map(({ id }) => {
+      const instance = instantiate(kind);
+      stand(view, inside.unitHandles.get(id)!, instance, alive);
+      return instance;
+    });
+    view.applySnapshot({
+      ...alive,
+      tick: 301,
+      units: [],
+      selfEvents: units.map(({ id, kind, x, y }) => ({
+        kind: SelfEventKind.Lost,
+        unitId: id,
+        loss: { kind, x, y },
+      })),
+    });
+    clock += 16;
+    pumpAnimationFrames();
+    assert.equal(probe().wrecks, units.length);
+    clock += WRECK_LIFE_MS / 2;
+    pumpAnimationFrames();
+    const { terrainGrid } = inside;
+    for (const { root } of instances) {
+      const { x, y, z } = root.position;
+      const over = y - onTriangles(terrainGrid, terrainGrid.y, x, z);
+      assert.ok(over > 0, `${over.toFixed(1)} m over the ground at ${x.toFixed(0)}, ${z}`);
+    }
   });
 
   it('asks for a wreck’s programs with its kind’s first model, and for none at the loss', async () => {

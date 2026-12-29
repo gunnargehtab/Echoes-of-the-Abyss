@@ -68,7 +68,8 @@ const palettes = ['standard', ...(process.env.PALETTES?.split(/[\s,]+/) ?? [])];
 /**
  * What each way changes: `REEF` says where the colonies stand, `WALL_REEF` how much light one throws,
  * and `worn` whether the map is drawn on worn ground (`ERODED_MAPS`), `oneWay` with every square of its
- * mesh split the plain ground's way, as it was before #2449.
+ * mesh split the plain ground's way, as it was before #2449. `lifted` draws a hull over a wall that is
+ * drawn over it, as it was before #2453.
  */
 const WAYS = {
   drawn: null,
@@ -186,6 +187,12 @@ async function wear(page, change) {
   await page.evaluate((change) => {
     const [conn, held] = [window.__conn, window.__reef];
     if (change === null) return;
+    if (change.lifted !== undefined) {
+      // As it was before #2453: with no such ground to go by, a hull is lifted over the wall.
+      window.__bare ??= conn.terrainGrid.bare;
+      conn.terrainGrid.bare = change.lifted ? undefined : window.__bare;
+      return;
+    }
     Object.assign(held.REEF, held.reef, change.reef);
     Object.assign(held.LIGHT, held.light, change.light);
     if (change.worn !== undefined) {

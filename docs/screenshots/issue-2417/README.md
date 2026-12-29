@@ -34,7 +34,7 @@ frames](gpu/README.md).
 
 ## Hulls beside a wall
 
-The view lifts a hull that the drawn ground would cover, so a wall drawn over open water shows as a hull that hops. 24
+The view lifted a hull that the drawn ground would cover, so a wall drawn over open water showed as a hull that hops. 24
 Corvettes sailed the maze for 240 s, and each track was read against both grounds, from twelve seeds
 ([lift.mjs](lift.mjs), at `9380a41c1`):
 
@@ -46,7 +46,8 @@ Corvettes sailed the maze for 240 s, and each track was read against both ground
 
 **At 600 m, the depth a hull works at, it happens more often**, half as much again, where the outer wall's top bows out
 over the corridor. The issue asked for no more than today at any depth. The owner took it as built on 27 December 2026,
-over the other way: to stop a wall's top from bowing over open water, which draws those faces straighter.
+over the other way: to stop a wall's top from bowing over open water, which draws those faces straighter. The day after,
+[#2453](../issue-2453/README.md) ended it: a hull is drawn beside the wall.
 
 ## How dark the views are
 

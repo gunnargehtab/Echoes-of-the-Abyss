@@ -142,6 +142,7 @@ import {
   type HeightGrid,
   DEPTH_VISUAL_M_PER_M,
   depthToWorldY,
+  onTriangles,
   rockTopDepthM,
   seabedDepthAtM,
 } from './perspectiveTerrain.ts';
@@ -163,6 +164,7 @@ import {
   type RosterModelKey,
 } from './rosterModels.ts';
 import { RosterBatches } from './rosterBatches.ts';
+import { standBesideWall } from './besideWall.ts';
 import {
   buildRoofGeometry,
   roofedPassages,
@@ -576,6 +578,10 @@ const BLEND_EYE = new Vector3();
 const BLEND_TURN = new Quaternion();
 /** One followed hull's drawn place, written per frame (`followedFocus`). */
 const FOLLOW_AT = { x: 0, y: 0, depth: 0 };
+/** Something in the water on its way to where it is drawn (`drawnInWater`), written per call. */
+const WATER_AT = { x: 0, y: 0 };
+/** And where the old floor had it, while rock is coming up out of that. */
+const BEFORE_AT = { x: 0, y: 0 };
 /** The lamp reading's box and corner; a capture reads it once a frame at most. */
 const LAMP_BOX = new Box3();
 
@@ -716,9 +722,12 @@ interface EntityHandle {
   modelKey: string;
   /** A structure stands on its depth; a hull hangs by its centre (#955). */
   stands: boolean;
-  /** The world Y it was last placed at, clearance included: where its wake
-   * starts (hullWake.ts), so the wake never re-reads the ground. */
+  /** Where it was last placed in the world, clearance included and beside a wall
+   * drawn over it: where its wake starts (hullWake.ts), so the wake never re-reads
+   * the ground. */
+  drawnX: number;
   drawnY: number;
+  drawnZ: number;
   /** Gate 3's lamp factor as the sync last set it, which a hit's flash lifts
    * from and returns to (hullHit.ts). */
   restGlow: number;
@@ -2787,6 +2796,45 @@ export class PerspectiveView {
   }
 
   /**
+   * Where a thing in the water is drawn in plan: its own place, or beside a wall
+   * that is drawn over it (besideWall.ts, #2453). Every hull, contact and shot
+   * here stands by it and so does the chart's ink about one, so a ring never
+   * comes off its hull. What rock has just closed over goes there from where the
+   * old floor had it, by degrees and before that rock is drawn (risingRock.ts).
+   * Written into `out`, which may be the point handed in.
+   */
+  drawnInWater<T extends { x: number; y: number }>(
+    xM: number,
+    yM: number,
+    depthM: number,
+    out: T
+  ): T {
+    out.x = xM;
+    out.y = yM;
+    if (this.terrainGrid === null) return out;
+    const worldY = depthToWorldY(depthM);
+    standBesideWall(this.terrainGrid, out, worldY);
+    if (this.rising === null) return out;
+    const { before, cleared } = this.rising;
+    BEFORE_AT.x = xM;
+    BEFORE_AT.y = yM;
+    standBesideWall(before.grid, BEFORE_AT, worldY);
+    out.x = BEFORE_AT.x + (out.x - BEFORE_AT.x) * cleared;
+    out.y = BEFORE_AT.y + (out.y - BEFORE_AT.y) * cleared;
+    return out;
+  }
+
+  /**
+   * A thing in the water to pixels, where it is drawn. For ink about a thing: a
+   * hull's ring, a contact's mark, an order's. Whatever measures the water, a
+   * range ring first, asks `projectPoint`, which moves nothing.
+   */
+  projectInWater(xM: number, yM: number, depthM: number, out?: ProjectedPoint): ProjectedPoint {
+    const at = this.drawnInWater(xM, yM, depthM, WATER_AT);
+    return this.projectPoint(at.x, at.y, depthM, out);
+  }
+
+  /**
    * A plan point at a world height to pixels, as `projectPoint` reports it,
    * with no read of the ground. For a point on the straight line between two
    * projected points, at the height interpolated between theirs: that line is
@@ -3820,6 +3868,7 @@ export class PerspectiveView {
       const unit = this.units.find((own) => own.id === id);
       if (unit === undefined) continue;
       const at = this.motion.at(unit, nowMs, FOLLOW_AT);
+      this.drawnInWater(at.x, at.y, at.depth, at);
       x += at.x;
       y += at.y;
       depth += at.depth;
@@ -4504,11 +4553,7 @@ export class PerspectiveView {
     const beyond = past === NO_POOLS ? null : (past as DataTexture);
     return {
       cells: new Set([...(rising?.before.cells ?? []), ...cells]),
-      grid: rising?.before.grid ?? {
-        y: grid.y.slice(),
-        vertsX: grid.vertsX,
-        stepM: grid.stepM,
-      },
+      grid: rising?.before.grid ?? structuredClone(grid),
       heightAt: rising?.before.heightAt ?? this.heightsNow(),
       meshes:
         rising?.before.meshes ??
@@ -6134,7 +6179,7 @@ export class PerspectiveView {
   /**
    * The height the ground is drawn at: its own, but where rock is still coming
    * up out of the old floor (risingRock.ts, #2435). What is drawn on the ground
-   * stands here, a hull, a beam's aim and the foot of a mark, and so does the
+   * stands here, a building, a beam's aim and the foot of a mark, and so does the
    * camera's focus. A shadow lies on the mesh itself (`RisingRock.drawnY`). What
    * an order or a readout says is the ground's own.
    */
@@ -6169,6 +6214,19 @@ export class PerspectiveView {
     const terrain = kept(this.terrain!);
     const apron = this.apron === null ? null : { ...this.apron, terrain: kept(this.apron.terrain) };
     return (xM, zM) => depthToWorldY(this.depthOn(terrain, apron, xM, zM));
+  }
+
+  /**
+   * The ground under something in the water: what its hull rises over and its wreck
+   * sinks to, and its plumb and shadow meet. On eroded ground that is the mesh
+   * itself, since the smooth ground it is of stands tens of metres off it on a scarp
+   * and a hull beside one hung in the water over what is drawn (#2453). Rock still
+   * coming up is where it is drawn by now, either way.
+   */
+  private groundUnderY(xM: number, zM: number): number {
+    const grid = this.erodedGround ? this.terrainGrid : null;
+    if (grid === null) return this.drawnYAt(xM, zM);
+    return onTriangles(grid, this.rising?.drawnY ?? grid.y, xM, zM);
   }
 
   private spriteTexture(key: string, canvas: HTMLCanvasElement): CanvasTexture {
@@ -6322,7 +6380,9 @@ export class PerspectiveView {
         model: null,
         modelKey: '',
         stands: spec.stands,
+        drawnX: 0,
         drawnY: 0,
+        drawnZ: 0,
         restGlow: 1,
         scaled: spec.scaled ?? true,
       };
@@ -6406,17 +6466,25 @@ export class PerspectiveView {
    */
   private placeHandle(
     handle: EntityHandle,
-    x: number,
-    z: number,
+    xM: number,
+    zM: number,
     depthM: number,
     yaw: number,
     attitude?: Attitude
   ): void {
+    // A hull stands beside a wall drawn over it, with everything here (#2453). A
+    // structure stands on its ground, where its marks are laid too.
+    WATER_AT.x = xM;
+    WATER_AT.y = zM;
+    if (!handle.stands) this.drawnInWater(xM, zM, depthM, WATER_AT);
+    const { x, y: z } = WATER_AT;
+    handle.drawnX = x;
+    handle.drawnZ = z;
     const draw = handle.scaled ? this.drawScale : 1;
     // The sync hides the sprite exactly when the model is showing.
     const model = handle.mesh.visible ? null : handle.model;
     const y = depthToWorldY(depthM);
-    const groundY = this.drawnYAt(x, z);
+    const groundY = handle.stands ? this.drawnYAt(x, z) : this.groundUnderY(x, z);
     // The clearance rides the scale: a bottomed hull drawn four times over
     // would otherwise bury half its own height in the seabed at survey zoom.
     const hullY = Math.max(y, groundY + 4 * draw);
@@ -6481,7 +6549,6 @@ export class PerspectiveView {
       const speedMps = this.motion.speedOf(unit.id);
       const strength = wakeStrength(unit.sig, speedMps, unit.engineOff);
       if (strength <= 0) continue;
-      const at = this.motion.at(unit, nowMs, this.drawn);
       const source = (this.wakeSources[n] ??= {
         id: 0,
         x: 0,
@@ -6493,9 +6560,9 @@ export class PerspectiveView {
         strength: 0,
       });
       source.id = unit.id;
-      source.x = at.x;
+      source.x = handle.drawnX;
       source.y = handle.drawnY;
-      source.z = at.y;
+      source.z = handle.drawnZ;
       source.heading = this.headings.get(unit.id) ?? 0;
       source.speedMps = speedMps;
       source.sternM = 0.5 * draw * (handle.model?.lengthM ?? handle.widthM);
@@ -6651,15 +6718,13 @@ export class PerspectiveView {
     const draw = this.drawScale;
     let n = 0;
     for (const [id, strength] of this.dredging) {
-      const unit = this.units.find((u) => u.id === id);
       const handle = this.unitHandles.get(id);
-      if (unit === undefined || handle === undefined) continue;
-      const at = this.motion.at(unit, nowMs, this.drawn);
+      if (handle === undefined) continue;
       const source = (this.plumeSources[n] ??= { id: 0, x: 0, y: 0, z: 0, strength: 0 });
       source.id = id;
-      source.x = at.x;
+      source.x = handle.drawnX;
       source.y = handle.drawnY - 0.5 * draw * (handle.model?.heightM ?? 0);
-      source.z = at.y;
+      source.z = handle.drawnZ;
       source.strength = strength;
       n++;
     }
@@ -6816,10 +6881,14 @@ export class PerspectiveView {
     this.tracks = tracks.map((t) => ({ ...t }));
     if (this.renderer === null || this.terrain === null) return;
     this.syncTracks();
-    if (this.sceneGrew) {
-      this.sceneGrew = false;
-      this.precompile();
-    }
+    this.linkGrown();
+  }
+
+  /** Link what a sync has grown the scene by before any frame draws it (`precompile`). */
+  private linkGrown(): void {
+    if (!this.sceneGrew) return;
+    this.sceneGrew = false;
+    this.precompile();
   }
 
   /**
@@ -6954,10 +7023,7 @@ export class PerspectiveView {
     }
     this.syncTracks();
     this.syncOrdnance(now);
-    if (this.sceneGrew) {
-      this.sceneGrew = false;
-      this.precompile();
-    }
+    this.linkGrown();
   }
 
   /**
@@ -6973,11 +7039,12 @@ export class PerspectiveView {
       this.ordnance,
       (item) => {
         const at = this.ordnanceMotion.at(item, nowMs, this.drawn);
+        this.drawnInWater(at.x, at.y, at.depth, at);
         return {
           x: at.x,
           z: at.y,
           worldY: depthToWorldY(at.depth),
-          groundY: this.drawnYAt(at.x, at.y),
+          groundY: this.groundUnderY(at.x, at.y),
         };
       },
       this.drawScale,
@@ -7448,6 +7515,12 @@ export class PerspectiveView {
       // the frame nothing.
       this.placeUnits(now);
       this.syncOrdnance(now);
+      // Nor does a track, but where its place is drawn does while rock comes up
+      // over it, and its mark goes there with every frame (`drawnInWater`).
+      if (this.rising !== null) {
+        this.syncTracks();
+        this.linkGrown();
+      }
     } else {
       // A launch burst outlives a torpedo that hits inside its 1.5 s, and a
       // wake outlives the run that shed it.
@@ -7461,7 +7534,7 @@ export class PerspectiveView {
     this.wrecks.tick(
       now,
       this.drawScale,
-      (x, z) => this.drawnYAt(x, z) + 4 * this.drawScale,
+      (x, z) => this.groundUnderY(x, z) + 4 * this.drawScale,
       this.reducedMotion
     );
     this.hits.tick(now);

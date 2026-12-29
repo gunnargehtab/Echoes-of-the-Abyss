@@ -537,7 +537,8 @@ inside. Without that a flight parked on the arch would be entombed for the remai
 minutes, with nothing on screen to say why. Nor does the rock lift it into the Lid: closing
 rock keeps its floor at 200 m, below the Lid's 150 m, so the seabed's veto
 ([systems-depth.md](systems-depth.md) §2) raises a hull deeper than that to 200 m and stops,
-and a hull already shallower stays where it was (#1271).
+and a hull already shallower stays where it was (#1271). Until it is up, or out, it is drawn
+beside the new wall at its own depth ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §12).
 
 ---
 

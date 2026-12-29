@@ -909,18 +909,35 @@ keeps the swap, the owner's call over both qualities (recommended).
 - **None falls on the flight's station.** What falls from high goes south, to the new wall's
   face, where it is seen against the rock. However a stone turns, no corner of it passes
   Z +150, the ruin's own rubble. The flight's seats begin at Z +155. Over a hull in the span
-  itself they do fall, and the rock then carries it up and leaves it on top
-  ([mission-sorrowgate.md](mission-sorrowgate.md) §9).
+  itself they do fall, as it goes out from under them (below).
 - **The rock comes up behind them.** Its picture starts 1.6 s after the change and heaps up in
   lumps, beside the arch first: whole after 4.5 s there, and after 5.1 s at the ends of its
   row. Its paint, the map's rim, the ground round the map and what stands on the rock come up
   with it. The survey's ink does not wait: it says where rock is, and rock is there.
 - **What is drawn on the ground goes with the drawn rock** (recommended, taken): the camera's
-  focus, a hull with its shadow, the floor a lost one sinks to, the aim of its beam, and the foot
-  of a mark or of an unknown contact's column. Put on the new ground at once, a view centred on
-  the arch leapt 300 m up and off the fall, and a hull in the span hung there in open water.
-  Easing the camera up alone would leave the hull hanging. A free flight alone is stopped by the
+  focus, a building, a hull's shadow, the floor a lost one sinks to, the aim of its beam, and the
+  foot of a mark or of an unknown contact's column. Put on the new ground at once, a view centred
+  on the arch leapt 300 m up and off the fall, and a shadow in the span lay up there in open water.
+  Easing the camera up alone would leave the shadow there. A free flight alone is stopped by the
   new rock from the first frame: an eye let in under the arch would be shut in it.
+- **A hull the rock closes over goes out from under it** (the owner's pick of 28 December 2026;
+  *in development*, [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453)). It
+  is drawn beside the new wall at its own depth, as beside any wall
+  ([art-direction.md](art-direction.md#camera--projection)), and gets there by degrees in the 1.6 s
+  before the rock starts, with its ring, its beam and its shadow. Where the ruin is shown at once,
+  at Low first, it is there at once. From 1,450 m, the flight's own depth, that is 90 m in the middle
+  case and 210 m at most ([issue-2453](screenshots/issue-2453/README.md#under-sorrowgates-arch)). The
+  simulation is raising it the while, 15 m of depth a second
+  ([mission-sorrowgate.md](mission-sorrowgate.md) §9), so it goes up the wall's face for 83 s and in
+  over the top, unless it is sailed out before.
+
+  Each way had one leap in it. **This one** draws the hull on the side of the wall its place falls to.
+  So one that sails across the middle of the rock, about y 2,095, changes sides in one frame, 305 m
+  through the wall at the flight's depth. From under the arch's marker, at y 2,125, it is on the
+  court's side, where the mission sends the flight next. **The other way** is the one the fall was
+  accepted with: the rock carried the hull up in the picture and left it on top. There it stood 282 m
+  over its own depth as drawn, with its ring at the wall's foot, and dropped down the wall in one
+  frame, by whichever side it sailed out.
 - **The old floor keeps what is on it until then.** Its ruins, corals and vents stand, smoke
   and shine where they did, and their light goes out as the rock comes over it. Switched off
   with the change, they left a dark floor lying bare for 1.6 s.

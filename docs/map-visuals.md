@@ -164,11 +164,12 @@ reduced-motion frame.
   [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424)).
 - **The map's symmetry is the cells'.** The wander is one field over the plan, so the four
   quarters are the same ground to play on and not the same picture.
-- **A hull keeps its depth where the drawing lets it.** The view lifts a hull that the drawn
-  ground would cover. The faces are steeper than the plain slope, so that happens less near the
-  floor and in deep water. At 600 m it happens more, where the outer wall's top bows out over
-  the corridor ([issue-2417](screenshots/issue-2417/README.md) has the counts). The owner took
-  that as built on 27 December 2026, over holding the walls' tops straighter.
+- **A hull keeps its depth beside a wall.** The walls bow out over the water at their feet, and
+  the view used to lift a hull in that water up the face
+  ([issue-2417](screenshots/issue-2417/README.md) has the counts). The owner took that as built on
+  27 December 2026, over holding the walls' tops straighter, and had it ended the day after: the
+  hull is drawn beside the wall ([art-direction.md](art-direction.md#camera--projection),
+  [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453)).
 
 | What | Constant | Value |
 | --- | --- | --- |

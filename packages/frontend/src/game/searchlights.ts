@@ -206,12 +206,27 @@ export function searchlightsOf(
   const color = new Color(glow);
   // Where a beam starts: at its lamp, and never in the ground. A hull
   // skimming the floor at a far dolly is drawn several times its size, and
-  // a lamp under its keel line with it.
-  const hangAt = ({ x, y, z }: At): At => ({
-    x,
-    y: Math.max(y, groundY(x, z) + SPEC.LAMP_CLEAR_M),
-    z,
-  });
+  // a lamp under its keel line with it; one beside a wall may have its bow in
+  // it (besideWall.ts). So the start goes to the nearest place over the ground,
+  // up or back along the hull. On a level floor that is straight up, and in a
+  // wall it is where the hull comes out of it, not on the cliff above.
+  const hangAt = (hull: SearchlightHull, lamp: At): At => {
+    const liftAt = (x: number, z: number): number =>
+      Math.max(0, groundY(x, z) + SPEC.LAMP_CLEAR_M - lamp.y);
+    const start = { x: lamp.x, y: lamp.y + liftAt(lamp.x, lamp.z), z: lamp.z };
+    let nearest = start.y - lamp.y;
+    const [alongX, alongZ] = [hull.x - lamp.x, hull.z - lamp.z];
+    const lengthM = Math.hypot(alongX, alongZ);
+    for (let backM = 1; backM < Math.min(nearest, lengthM); backM++) {
+      const [x, z] = [lamp.x + (alongX * backM) / lengthM, lamp.z + (alongZ * backM) / lengthM];
+      const lift = liftAt(x, z);
+      const off = Math.hypot(backM, lift);
+      if (off >= nearest) continue;
+      nearest = off;
+      Object.assign(start, { x, y: lamp.y + lift, z });
+    }
+    return start;
+  };
   // One beam, along the plan direction `(ax, az)` and `rise` radians over the
   // level, at `share` of what the bow's lamp throws at this hull's live SIG.
   const beam = (
@@ -262,7 +277,7 @@ export function searchlightsOf(
     return atGround(
       { ...hull, sig: Math.min(hull.sig, GAIN_SIG_CAP) },
       'bow',
-      hangAt(seat),
+      hangAt(hull, seat),
       Math.cos(hull.heading),
       Math.sin(hull.heading),
       THROW_M,
@@ -277,7 +292,7 @@ export function searchlightsOf(
     beam(
       hull,
       'mast',
-      hangAt(seat),
+      hangAt(hull, seat),
       Math.cos(hull.heading),
       Math.sin(hull.heading),
       radians(LAMPS.MAST.RISE_DEG),
@@ -290,7 +305,7 @@ export function searchlightsOf(
     atGround(
       hull,
       side === 1 ? 'starboard' : 'port',
-      hangAt(seat),
+      hangAt(hull, seat),
       -Math.sin(hull.heading) * side,
       Math.cos(hull.heading) * side,
       LAMPS.FLOOD.THROW_M,

@@ -50,7 +50,7 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)) |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)). A fourth is in development: on the two maps drawn worn at High, a hull beside a wall stands beside the wall each quality draws, and its marks with it ([Camera & Projection](#camera--projection)) |
 | **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
 
 ### What the world layer may do at High
@@ -1269,7 +1269,13 @@ cone, its shadow and its share of the frame's six are as they were.
   set-back bow lamp shone through its own bow
   ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
 - **A beam still starts over the ground.** A start nearer the ground than
-  `SEARCHLIGHT.LAMP_CLEAR_M` is lifted to it, as before.
+  `SEARCHLIGHT.LAMP_CLEAR_M` goes to the nearest place that is not, up or back along its hull
+  *(in development, [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453))*. Off
+  a level floor that is a lift, as before. Of the hulls that stand by a cliff
+  ([A hull beside a wall](#camera--projection)) nearly half have their bow in it, and a lift alone
+  threw the beam from up the face: 91 m over the lamp in the middle case on the Ventfront Divide
+  and 290 m at most. It starts 28 m off the lamp now, and 39 m at most
+  ([issue-2453](screenshots/issue-2453/README.md#its-beam)).
 - **Five numbers are retired, and none is added.** The accepted beam's
   `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
   `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
@@ -4907,6 +4913,37 @@ The projection change moved the old plan-view protections; it did not drop them:
   because the view draws depth at 0.22 and models true, and on any floor shallower than
   about 900 m its lower half was underground (#955). The plumb runs from the footing to the
   seabed.
+- **A hull beside a wall is drawn beside it**
+  ([#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453)). The ground is
+  drawn smooth between the cells, so a wall is drawn partly over the open water at its foot.
+  A hull in that water used to be lifted to the drawn ground, onto a cliff's top at worst, and
+  its ring stayed behind at its depth. Two ways were written. **Every wall drawn back into its
+  own rock** redraws the walls the owner has accepted. **The hull drawn beside the wall** is the
+  owner's pick of 28 December 2026, accepted as built the same day, on the named GPU's frames
+  ([#2462](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2462)). So it is SPEC. What
+  is in water that the ground is drawn more than 5 m over, as drawn and less its bumps, is drawn
+  at its own depth, slid down the fall of the wall to the first clear water: a few tens of metres
+  off as a rule and never over 240 m. It slides and is not thrown. For each metre it would be
+  lifted it moves by 20 m at most, so a hull that dives past the lip of a cliff comes out from
+  under it by the way.
+  It holds on every map and, by the owner's call of the same day, at both qualities. That sets
+  gate 6's "Low does not move" aside ([graphics-standards.md](graphics-standards.md)): Low has the
+  fault as often as High. Each quality goes by the wall it draws. So on the two maps drawn worn at
+  High a hull by a wall, with its marks, stands elsewhere there than at Low: 35 m off in the middle
+  case and 142 m at most. That is the recommended reading, taken over one ground for both.
+  A hull in the ground itself is drawn in the water beside it too *(in development)*, until the
+  simulation has raised it out or it has sailed out. Two missions close rock over open water in
+  play. Sorrowgate's arch falls, where this is the owner's pick of the same day
+  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §12), and a stage of Face Six goes
+  ([mission-asset-recovery.md](mission-asset-recovery.md) §9). A vent's blast may throw one there
+  too ([hazards.md](hazards.md) §1). What slides elsewhere can leap here: a hull that sails across
+  the middle of the rock changes sides in one frame.
+  What is *about* a hull goes with it: its ring and bars, its lamps and their beams, its wake,
+  its plumb and its shadow. So do a contact that has earned its depth, the player's own shots,
+  the marker of an order at its depth, and the ring that answers an order onto a hull. What
+  *measures* the water stays at the hull's true place: the range rings, the scope and its
+  section. No order, route or range reads the drawing. A hull still rises with the bumps of the
+  ground it lies on, which on worn ground is the mesh as drawn, and a structure stands as above.
 - **An unearned depth is drawn as a column, not as a height.** Below Tier 3 the server
   sends no depth at all, and a projection that picks one — even a stable, deliberately
   arbitrary one — draws a precision the tier never carried. So a contact with no earned
