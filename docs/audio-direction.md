@@ -371,8 +371,8 @@ Six rules keep it from costing what the voice is for:
   the less each time. The Knights' drone strikes nothing and leaves nothing.
 
 It is written out and not reverberated, as the score's is (§10), and §12 has the price of the other
-way. Read back off the mix (`tools/audio-meter`, `tail:*`), the long ones fall in 2.3 to 2.5 s, the
-short in 1.1 and the kelp's in 0.7. All six had read alike, to a tenth.
+way. Read back off the mix (`tools/audio-meter`, `tail:*`), the long ones fall in 2.3 to 2.6 s, the
+short in 1.0 to 1.2 and the kelp's in 0.7 to 0.8. All six had read alike, to a tenth.
 
 Only a contact has one. What is aboard is dry, the ping by name (§5), and so are the ping's echoes.
 The exposure strike has a tail of its own, and residue is nothing but tail already (§6).

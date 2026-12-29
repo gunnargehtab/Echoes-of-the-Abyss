@@ -332,22 +332,32 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
     // docs/invariants.md, 25. A family's strikes are on the clock ahead of the caller, and
     // so is what they leave. One that has sounded is owed its answer: the trench's comes
     // after the next snapshot, which may be the one that lets a fixture go.
-    let committed = 0;
-    for (let demoted = 5; demoted <= 12; demoted++) {
-      const { voice, ring, run, inputs, context } = rig();
-      run(demoted * TICK_S, { tier: Classification, faction: Faction.Directorate });
-      const now = context.currentTime;
-      const due = ring.gain.writes.filter(({ at, value }) => at > now + 0.06 && value > 0);
-      committed += due.length;
-      const before = ring.gain.writes.length;
-      voice.update(inputs(), now);
-      const since = ring.gain.writes.slice(before);
-      if (due.length === 0) continue;
-      const cancel = since.find((write) => write.method === 'cancel')!;
-      assert.ok(cancel.at > now && due.every(({ at }) => at >= cancel.at), 'a click rang on');
-      assert.equal(since.find((write) => write.method === 'setTargetAtTime')!.value, 0);
+    const swarm = { tier: Classification, faction: Faction.Directorate };
+    for (const [from, to, what] of [
+      [swarm, {}, 'a click rang on once the hull had no name'],
+      [{}, { tier: Contact, bearing: undefined, rangeM: undefined }, 'a Tier-1 contact rang'],
+    ] as const) {
+      let committed = 0;
+      for (let demoted = 5; demoted <= 40; demoted++) {
+        const { voice, ring, run, inputs, context } = rig();
+        run(demoted * TICK_S, from);
+        const now = context.currentTime;
+        const due = ring.gain.writes.filter(({ at, value }) => at > now + 0.06 && value > 0);
+        const before = ring.gain.writes.length;
+        voice.update(inputs(to), now);
+        if (due.length === 0) continue;
+        committed++;
+        const since = ring.gain.writes.slice(before);
+        const cancel = since.find((write) => write.method === 'cancel');
+        assert.ok(cancel !== undefined && cancel.at > now, what);
+        assert.ok(
+          due.every(({ at }) => at >= cancel.at),
+          what
+        );
+        assert.equal(since.find((write) => write.method === 'setTargetAtTime')!.value, 0);
+      }
+      assert.ok(committed > 0, 'no demotion left anything committed, so this proved nothing');
     }
-    assert.ok(committed > 0, 'no demotion left anything committed, so this proved nothing');
 
     const { voice, inputs, context, level } = rig();
     const fixture = { tier: Classification, biome: Biome.AbyssalTrench };

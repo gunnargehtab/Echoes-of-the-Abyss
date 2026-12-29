@@ -1005,7 +1005,8 @@ export class ContactVoice {
         this.osc.frequency.cancelScheduledValues(now);
         this.aim(this.osc.frequency, thumpHz, now, THUMP.SETTLE_S);
         // Tier 1 stays a bare thump, so falling back to it takes the committed
-        // half of a wash with it: the wash is a tier it no longer has.
+        // half of a wash with it, and the tail: they are a tier it no longer has.
+        if (!washed) this.tail.takeBack(now);
         this.washRest = washed ? WASH.REST : 0;
         this.washPeak = washed ? WASH.PEAK : 0;
         this.noiseGain.gain.cancelScheduledValues(now);
