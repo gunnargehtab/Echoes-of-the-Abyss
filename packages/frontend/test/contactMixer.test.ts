@@ -392,6 +392,42 @@ describe('a contact is news once', () => {
     assert.equal(claims(), false, 'nothing gives way to what is already known');
   });
 
+  it('is told of a creature that turns, families off, and nothing gives way to it', () => {
+    // §3, "A creature that has turned". It is one the player already has, so it is
+    // said at once and is not an arrival.
+    const { built, send, hold, claims } = drive();
+    const at = (over: Partial<ContactAudioEntry> = {}) =>
+      entry({ id: 1, tier: ResolutionTier.Classification, fauna: FaunaSpecies.Draymaw, ...over });
+    hold(4, at());
+    assert.equal(built[0]!.last.roused, undefined);
+    send(at({ roused: true, turned: true }));
+    const { breaksInS, accent, roused, fauna, known } = built[0]!.last;
+    assert.equal(breaksInS, 0, 'it is said at once');
+    assert.equal(known, undefined, 'and in full');
+    assert.notEqual(accent, true);
+    assert.equal(roused, true);
+    assert.equal(fauna, undefined, 'what it is stays withheld');
+    assert.equal(claims(), false);
+    hold(NEWS_S + 0.2, at({ roused: true }));
+    assert.equal(built[0]!.last.roused, true, 'for as long as it is after something');
+    assert.equal(built[0]!.last.known, true);
+  });
+
+  it('takes a voice for a creature that turns from one that has nothing new to say', () => {
+    const { mixer, built } = harness(1);
+    const track = entry({ id: 1, tier: ResolutionTier.Track });
+    const creature = entry({ id: 2, tier: ResolutionTier.Classification });
+    let tick = 0;
+    for (; tick < 4 * SIM.TICK_HZ; tick += 12) {
+      mixer.update({ tick, entries: [track, creature] }, tick / SIM.TICK_HZ);
+    }
+    assert.equal(built.at(-1)!.last.tier, ResolutionTier.Track, 'fixture: the track has it');
+    const entries = [track, { ...creature, roused: true, turned: true } as const];
+    mixer.update({ tick, entries }, tick / SIM.TICK_HZ);
+    assert.equal(built.at(-1)!.last.roused, true);
+    assert.equal(built.at(-1)!.stopped, false);
+  });
+
   it('stands a contact back once it is known, unless the player has gone quiet to listen', () => {
     // It is what the next arrival is heard over: level with it, half of them have
     // something the player has known for minutes knocking louder beside them.

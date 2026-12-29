@@ -17,7 +17,13 @@ import {
   type StubAudioNode,
   type StubGainNode,
 } from './support/headlessAudio.ts';
-import { ContactVoice, THUMP, VEIL, type VoiceInputs } from '../src/audio/contactVoice.ts';
+import {
+  ContactVoice,
+  ROUSED_WAIT,
+  THUMP,
+  VEIL,
+  type VoiceInputs,
+} from '../src/audio/contactVoice.ts';
 import { BIOME_VOICING } from '../src/audio/biome.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
@@ -196,6 +202,59 @@ describe('the unclassified voice is a thump (§3)', () => {
     assert.ok(Math.abs(first!.at - 0.1) <= THUMP.SCATTER_S);
     assert.ok(first!.to > second!.to, 'and the one after it is an ordinary thump');
     assert.equal(says({ breaksInS: 0.1 })[0]!.to, second!.to);
+  });
+
+  it('quickens for a creature that has turned, past any wait there is at rest', () => {
+    // §3, "A creature that has turned": two thumps are enough to tell.
+    const waits = (over: Partial<VoiceInputs>): number[] => {
+      const { level, run } = rig();
+      run(90, { tier: ResolutionTier.Classification, ...over });
+      const at = level.gain.swells.map((swell) => swell.at);
+      return at.slice(1).map((next, i) => next - at[i]!);
+    };
+    const rest = waits({});
+    const roused = waits({ roused: true });
+    assert.ok(Math.max(...roused) < Math.min(...rest), 'one wait could be either');
+    assert.ok(Math.min(...roused) >= ROUSED_WAIT.LEAST_S);
+    assert.ok(Math.max(...roused) - Math.min(...roused) > 0.3, 'a steady one is a beat (§8)');
+    // Under Tier 3 nothing may tell a creature from a hull, whatever the voice is told.
+    const unearned = waits({ tier: ResolutionTier.Bearing, roused: true });
+    assert.ok(Math.min(...unearned) >= 1.2 - 1e-9);
+  });
+
+  it('thumps at once for one roused again, and is no rattle where it flickers', () => {
+    // It is no news then, and its mark comes up all the same (§2).
+    const tier = ResolutionTier.Classification;
+    for (let phase = 0; phase < 12; phase++) {
+      const { level, context, run } = rig();
+      run(6 + phase * TICK_S, { tier });
+      const at = context.currentTime;
+      run(1.2, { tier, roused: true });
+      const swells = level.gain.swells.map((swell) => swell.at);
+      const last = swells.filter((each) => each < at).at(-1)!;
+      const next = swells.find((each) => each >= at)!;
+      const owed = Math.max(at + THUMP.SCATTER_S, last + ROUSED_WAIT.LEAST_S);
+      assert.ok(next <= owed + 1e-9, `${next - at} s after it was roused again`);
+      // Which is as long as the mark waits for it (rousedCreature.test.ts).
+      assert.ok(next - at <= ROUSED_WAIT.LEAST_S);
+    }
+    const { voice, level, context, inputs } = rig();
+    for (let i = 0; i < 150; i++) {
+      voice.update(inputs({ tier, ...(i % 2 === 0 ? { roused: true } : {}) }), context.currentTime);
+      context.advance(TICK_S);
+    }
+    const at = level.gain.swells.map((swell) => swell.at);
+    const waits = at.slice(1).map((each, i) => each - at[i]!);
+    assert.ok(Math.min(...waits) >= ROUSED_WAIT.LEAST_S - 1e-9, `${Math.min(...waits)} s apart`);
+  });
+
+  it('charges the bus for thumping oftener, and stops when the creature lets go', () => {
+    const { voice, inputs, context } = rig();
+    const tier = ResolutionTier.Classification;
+    voice.update(inputs({ tier, roused: true }), context.currentTime);
+    assert.ok(voice.load > 2 * THUMP.DUTY && voice.load < 1, `charged ${voice.load}`);
+    voice.update(inputs({ tier }), context.currentTime);
+    assert.equal(voice.load, THUMP.DUTY);
   });
 
   it('goes on parting from the rest it was found with, through the thumps they share', () => {

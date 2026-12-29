@@ -213,8 +213,9 @@ information.
 The packs are the pressure: working depth 900 m, pursuit band 500–1,300 m — the workings, the
 roads, and the Scar are all theirs to reach ([bestiary.md](bestiary.md) §4). They shadow at the
 edge of hearing, grow interested when the lift noise runs, and commit when it peaks, which is
-the species' own doctrine quoted back at it. Every commitment is preceded by four seconds of
-audible tell, and every commitment goes to the loudest hull in reach — which is the whole game
+the species' own doctrine quoted back at it. A pack at rest turns only on what it has heard for
+four seconds, a pack held classified is heard to turn ([bestiary.md](bestiary.md) §3), and every
+commitment goes to the loudest hull in reach — which is the whole game
 of §4, played over and over with rising stakes as the lifts stagger.
 
 The herd is the weather: Ashgrazers feed on the upper terrace (350–850 m band), reluctant,

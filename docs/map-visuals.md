@@ -467,6 +467,16 @@ the Echo Layer knows.
   again.
 - **Classified animals are stipple agents (rung 7).** At Tier 3 a fauna contact is drawn as its
   species' shape in dots. Tier 4 draws the same shape denser, so more dots means more knowledge.
+- **A roused creature has its hackles up** ([bestiary.md](bestiary.md) §3, #2235): eight short
+  strokes standing out all round its dots, in the fauna colour at the dots' own alpha, for as long
+  as it is after something. They point outward because nothing else a creature wears does, and
+  stand evenly because the server sends no heading for one. They do not move, so reduced motion
+  has nothing to take away, and a ghost has none. They start at least 11 px from the animal's
+  middle and are at least 5 px long, or a 12 m Draymaw would lose them at survey height. They
+  fade in each time they come up, as a contact's own mark does on arriving, and behind the thump
+  that says so: on a turn that is 250 ms after the snapshot that told it, and for a creature roused again inside the
+  30 s of one turn 0.6 s later still, which is as long as that thump may wait
+  ([audio-direction.md](audio-direction.md) §3).
 - **Below Tier 3 there is no stipple.** A fauna contact at Tier 1 or 2 goes through the same haze
   and column as a hull ([bestiary.md](bestiary.md) §3). No dot pattern may make it
   recognisable early. This is rule 2 of §4 applied to animals.

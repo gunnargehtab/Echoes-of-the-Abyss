@@ -504,6 +504,8 @@ function contactTier(tier: ChartTier, alpha: number, label: string) {
     // colour, blended normally. Every species and both densities draw the
     // same dot.
     [`faunaDot${label}`]: atPeak(alpha, fauna),
+    // A roused one's strokes (roused.ts), at the dots' own alpha and colour.
+    [`hackles${label}`]: steady(alpha, fauna),
     [`glyph${label}`]: steady(alpha, primaries),
   };
   if (tier === ResolutionTier.Classification) {
