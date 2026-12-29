@@ -2,9 +2,9 @@
 
 One ping from the Light Scout, in a real match at the Low graphics quality.
 
-- `front.png`: the front on its way out, red round a white core. It passes behind the models
+- `front.jpg`: the front on its way out, red round a white core. It passes behind the models
   and stops at the map's rim, as every ring on the ground does.
-- `afterimage.png`: the ring at 2,400 m, red alone, fading until the emission ends.
+- `afterimage.jpg`: the ring at 2,400 m, red alone, fading until the emission ends.
 
 [`ping.mjs`](ping.mjs) takes them through the `run-game` driver. It slows the page's clock to
 0.08 of the wall's, because a software rasteriser draws fewer than two frames a second here and
