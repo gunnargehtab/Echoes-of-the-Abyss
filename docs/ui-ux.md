@@ -588,7 +588,7 @@ The one interaction the UI is allowed to be pushy about.
 | --- | --- |
 | **Hover / preview** | Two rings on the terrain at the emitting unit: 900 m reveal in friendly cyan, 2,400 m self-reveal in threat-red `#FF3B30`, plus a live count of enemy contacts currently known inside the outer ring |
 | **Commit** | Explicit press. Never bound to a bare click on the world; never fires from a double-tap of another ability |
-| **Transmit** | 3 s emission, the reveal's own window ([systems-echo.md](systems-echo.md) §5): the SIG meter pegs to 95 and glows, the outer ring stays drawn for the duration |
+| **Transmit** | 3 s emission, the reveal's own window ([systems-echo.md](systems-echo.md) §5): the SIG meter pegs to 95 and glows, and the noise goes out as a threat-red ring that reaches 2,400 m in 1.5 s and stays there, fading, until the emission ends ([style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", #2237) |
 | **Reveal** | 3 s of Tier-4 rendering for everything inside 900 m, with a hard countdown ring so the player can see their knowledge expiring |
 | **After** | Every revealed contact drops to its earned tier and begins normal ghost decay. The drop is instant and visible — the player must watch certainty end |
 | **Being pinged** | Screen-edge flash on the emitter's bearing, log entry, and the SIG meter's frame turns red for 2 s. You always know you were lit |
@@ -1655,7 +1655,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Exposure strike** — you have been lit, and softer for a contact that has only just done it before | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail, a log row each time, and the contact itself on that bearing |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
 | Breaking silence to fire | An expanding ring on the hull that broke it, so the player knows *which* one gave the ambush away |
-| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment until the wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is drawn (#2237) |
+| Active sonar transmit and its returns | The wavefront, a red ring that leaves with the sweep and reaches 2,400 m as it ends (#2237), with the SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment: the wavefront is the noise going out, and has passed a contact before its echo is heard |
 | A picket's own ping, small and unanswered | The same collar, at 80 |
 | Your own guns | The muzzle flash and the hull's collar |
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
@@ -2368,6 +2368,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Detection ring, selected and loud (§3.5) | Implemented — `maxAudibleRangeM` at the hull's own SIG and local PF against baseline HYD, projected onto the terrain. Drawn for a selected hull at full ink and for any hull at or above §3's amber stop at half it, so a fleet in Silent Running draws none. Merged into **one envelope**: an arc survives only where no other own hull's reach already covers it, which is what keeps a twenty-hull squad from drawing twenty circles of which one or two bound anything (`insideAnotherReach`) |
 | The loudness collar (§3.5) | Implemented — a gauge on every own hull and every own structure, its track the full circle and its sweep `SIG / 100` of a turn from 12 o'clock, inked on §3's stops, and about the model's centre on a structure (#1583). It replaces a tick whose radius was `6 + sig × 0.35` metres on a hull and `10 + sig × 0.35` on a structure: a made-up distance in a view where every other radius is a real one, drawn at alpha 0.25 where nothing could read it, and a *radius* for a quantity that is not a distance at all |
 | Ping preview rings, ping commit | Implemented (hold `Alt`, `P`) |
+| The ping's wavefront (§6, Transmit) | Implemented (#2237), for a ping the player ordered |
 | Silent-running dimming | Implemented |
 | Depth ribbon, PR badge, unrecoverable-hull hatching | Implemented (the focus tick, and a click's depth since #1132; hold `Alt` to preview the click's cost) |
 | Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, dashed, the duct hatched in the same ink, `DUCT` / `UNDER` in the readout |

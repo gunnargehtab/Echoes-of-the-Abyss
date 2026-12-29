@@ -480,8 +480,9 @@ const ORBIT_PITCH_PER_PX = ((PITCH_MAX_DEG - LEVEL_PITCH_DEG) * Math.PI) / 180 /
  * else ever will. Drawn unlit in a scene that *does* light its meshes, it
  * simply arrives brighter than everything around it — measured over a mid
  * zoom, a Caisson's sprite ran a mean of 0.299 against a modelled hull's
- * 0.165, and clipped to pure white, which the style guide reserves for
- * one-frame cores (ping front, commit flash) and denies any steady element.
+ * 0.165, and clipped to pure white, which the style guide reserves for a core
+ * that stays nowhere (the ping's moving front, the commit flash) and denies any
+ * steady element.
  *
  * Gate 1 sanctions the procedural fallback for a hull with no approved model
  * — the Caisson, the transports, three navies' Choristers. It does not
