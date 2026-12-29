@@ -33,6 +33,8 @@
 import { Biome } from '@echoes/shared';
 import { Layer, perBlock } from './layer.ts';
 import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
+import type { RegionMix } from './region.ts';
+import { RegionBed, Shadow, WORKS } from './regionBed.ts';
 
 /** One water, as synthesis. TUNABLE throughout, except where §9 is quoted. */
 export interface WaterVoicing {
@@ -144,6 +146,14 @@ const RAMP_S = 2.5;
 const WAY_S = { AWAY: 0.1, BACK: 1.2 } as const;
 
 /**
+ * How far the water stands back in a settlement that keeps its quiet, dB (`region.ts`). TUNABLE.
+ *
+ * It is only ever heard on the way in, and cut stone is louder water than the trench it
+ * opens on: at 8 the galleries were two or three under the axis, and that is no hush.
+ */
+export const HUSH_DB = 13;
+
+/**
  * Each biome's level, from its share of the water around the ear.
  *
  * Square-root shares, the sum law for sources that are not in phase, so a
@@ -166,6 +176,8 @@ export class WaterBed {
   private readonly sources: AudioBufferSourceNode[] = [];
   /** The waters' one way out, how much of it they have, and what they come to together. */
   private readonly way: GainNode;
+  private readonly region: RegionBed;
+  private readonly shadow: Shadow;
   private given = 1;
   private level = 0;
   private stopped = false;
@@ -176,8 +188,10 @@ export class WaterBed {
   ) {
     this.way = this.gain(1);
     this.way.connect(destination);
-    const { out: wide, sources } = createWideNoise(context);
+    const { out: wide, sources, ears } = createWideNoise(context);
     this.sources.push(...sources);
+    this.shadow = new Shadow(context, sources, ears);
+    this.region = new RegionBed(context, wide, this.way);
     for (const biome of BIOMES) this.waters.push(this.build(WATER[biome], wide, this.way));
   }
 
@@ -246,11 +260,14 @@ export class WaterBed {
     this.sources.push(drift);
   }
 
-  /** Aim every water at its level in `mix`, in `Biome` order. */
-  update(mix: readonly number[], now: number): void {
+  /** Aim every water at its level in `mix`, in `Biome` order, and at whose it is. */
+  update(mix: readonly number[], region: Readonly<RegionMix>, now: number): void {
     if (this.stopped) return;
-    this.level = Math.hypot(...mix);
-    this.waters.forEach((water, i) => water.aim(mix[i] ?? 0, now, RAMP_S / 3));
+    const quiet = Math.pow(10, (-HUSH_DB * region.hush) / 20);
+    this.level = Math.hypot(...mix.map((level) => level * quiet), WORKS.AS_WATER * region.works);
+    this.waters.forEach((water, i) => water.aim((mix[i] ?? 0) * quiet, now, RAMP_S / 3));
+    this.region.update(region, now);
+    this.shadow.update(region, now);
   }
 
   /**
@@ -274,6 +291,8 @@ export class WaterBed {
     if (this.stopped) return;
     this.stopped = true;
     for (const water of this.waters) water.aim(0, now, 0.4);
+    this.region.stop(now, now + 1.5);
+    this.shadow.stop(now + 1.5);
     for (const source of this.sources) {
       try {
         source.stop(now + 1.5);

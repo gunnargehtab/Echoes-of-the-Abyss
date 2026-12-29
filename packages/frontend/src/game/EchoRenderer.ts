@@ -278,6 +278,7 @@ import {
   type TunedInputs,
   type TunedNode,
 } from '../audio/tunedBed.ts';
+import { NOBODYS, regionOnMap } from '../audio/region.ts';
 import { EAR_HEIGHT_SHARE, screenBearing, screenPan } from '../audio/screenPan.ts';
 import {
   PRECEDENCE_MS,
@@ -8885,9 +8886,9 @@ export class EchoRenderer {
    * The water the player is in, and the interval standing in it —
    * docs/audio-direction.md §9, "Tuned water".
    *
-   * Three readings, all off things the client already holds. The crystal share
+   * Four readings, all off things the client already holds. The crystal share
    * and the rise are the terrain grid, which is public chart data every
-   * commander has. The corridor is an inference over own structures and Tier-4
+   * commander has, and so is the atlas that says whose water it is. The corridor is an inference over own structures and Tier-4
    * tracks — see `corridorFrom`, which owns the argument for why that is an
    * instrument rather than a leak.
    *
@@ -8901,7 +8902,14 @@ export class EchoRenderer {
   private tunedAudioFrame(now: number): TunedInputs {
     const terrain = this.terrain;
     if (terrain === null) {
-      return { shares: [], crystal: 0, riseM: 0, corridor: null, ownCorridor: null };
+      return {
+        shares: [],
+        crystal: 0,
+        riseM: 0,
+        corridor: null,
+        ownCorridor: null,
+        region: NOBODYS,
+      };
     }
     const ear = this.earPosition();
 
@@ -8970,7 +8978,8 @@ export class EchoRenderer {
     const theirs = corridorFrom(tracked, ear, yaw, height);
     const corridor = worthHearing(mine, theirs);
 
-    return { shares, crystal, riseM, corridor, ownCorridor: mine };
+    const region = regionOnMap(this.map?.id, ear);
+    return { shares, crystal, riseM, corridor, ownCorridor: mine, region };
   }
 
   /**

@@ -721,7 +721,7 @@ engine (#353).
 | PR-3 across this map, with no floor under it | **Built** — `requiredPressureRating` is band-derived and the deepest metre here is 2,400 m, so nothing crushes a Directorate hull anywhere on the map. Stated because a reader will ask, and because it is why §8 can say the mission has nothing to lose but the placing |
 | The shallow penalty, never fired | **Built and deliberately untouched** — `inDirectorateShallows` tests the Shelf band, and the shallowest floor this map authors is the ascent's 1,500 m. Mission 4 owns that system and this document does not borrow a metre of it (§11) |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line |
-| The mix — a city underfoot, a year at work, and one call at 15:00 | Not started ([audio-direction.md](audio-direction.md)). §7's inversion of Attendance's mix is the half of this mission that only exists in prose |
+| The mix — a city underfoot, a year at work, and one call at 15:00 | Partial. The city's hush reaches the map's south edge ([audio-direction.md](audio-direction.md) §9, "The regions"), and the call has its sound (§5 there); the year at work is not started. §7's inversion of Attendance's mix is the half of this mission that only exists in prose |
 
 ---
 

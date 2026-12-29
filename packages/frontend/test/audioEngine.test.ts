@@ -61,6 +61,8 @@ import { BUBBLE_Q } from '../src/audio/eruption.ts';
 import { duckFor } from '../src/audio/precedence.ts';
 import type { Layer } from '../src/audio/layer.ts';
 import { MARK_CEILING, markLevels } from '../src/audio/markBed.ts';
+import { NOBODYS } from '../src/audio/region.ts';
+import { WORKS } from '../src/audio/regionBed.ts';
 import { SILENT_MIX, selfMixFor } from '../src/audio/selfNoise.ts';
 import { LAYER_LEVEL, PEDAL_LEVEL, SCORE_LAYERS, scoreMixFor } from '../src/audio/score.ts';
 import type { ContactAudioEntry, ContactAudioFrame } from '../src/audio/contactMixer.ts';
@@ -690,7 +692,14 @@ describe('the audio engine: what a tick costs', () => {
     try {
       const theirs = { pan: -0.5, rangeM: 800, hpFraction: 0.9 };
       const mine = { pan: 0.75, rangeM: 2000, hpFraction: 1 };
-      const tracked = { shares: [], crystal: 1, riseM: 0, corridor: theirs, ownCorridor: null };
+      const tracked = {
+        shares: [],
+        crystal: 1,
+        riseM: 0,
+        corridor: theirs,
+        ownCorridor: null,
+        region: NOBODYS,
+      };
       engine.applyTuned(tracked);
       engine.onEchoTick();
       assert.ok(engine.tunedMix!.corridor > 0, 'the premise: a tracked corridor sounding');
@@ -711,7 +720,14 @@ describe('the audio engine: what a tick costs', () => {
 
       // A nearer tracked line outranks the player's own while ticks run; at a
       // drop the bed falls back to the player's own line, not to silence.
-      engine.applyTuned({ shares: [], crystal: 1, riseM: 0, corridor: theirs, ownCorridor: mine });
+      engine.applyTuned({
+        shares: [],
+        crystal: 1,
+        riseM: 0,
+        corridor: theirs,
+        ownCorridor: mine,
+        region: NOBODYS,
+      });
       engine.onEchoTick();
       assert.equal(engine.tunedMix!.corridorPan, theirs.pan, 'the premise: the nearer line wins');
       engine.releasePicture();
@@ -1014,7 +1030,14 @@ describe('the audio engine: the Precedence Law and the trims', () => {
       const play = (seconds: number): void => {
         for (let i = 0; i < seconds * SIM.ECHO_HZ; i++) {
           engine.applySelf(selfFrame({ tick: (tick += 12), fleetSig: 5, silentRunning: true }));
-          engine.applyTuned({ shares, crystal: 0, riseM: 0, corridor: null, ownCorridor: null });
+          engine.applyTuned({
+            shares,
+            crystal: 0,
+            riseM: 0,
+            corridor: null,
+            ownCorridor: null,
+            region: NOBODYS,
+          });
           engine.onEchoTick();
           context.advance(1 / SIM.ECHO_HZ);
         }
@@ -1045,7 +1068,14 @@ describe('the audio engine: the Precedence Law and the trims', () => {
         engine.say({ voice: 'concern', speakerId: 'osk', text }, false);
       const shares = [0, 0, 0, 0, 0, 0];
       shares[Biome.ThermalVein] = 1;
-      engine.applyTuned({ shares, crystal: 0, riseM: 0, corridor: null, ownCorridor: null });
+      engine.applyTuned({
+        shares,
+        crystal: 0,
+        riseM: 0,
+        corridor: null,
+        ownCorridor: null,
+        region: NOBODYS,
+      });
       speak('Cut it.');
       engine.onEchoTick();
       engine.releasePicture();
@@ -1252,6 +1282,50 @@ describe('the audio engine: ground that is coming down (§9, #2232)', () => {
       engine.applyComplaint(2);
       engine.onEchoTick();
       assert.equal(engine.complaintLevel, 2);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+});
+
+describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
+  it('stops them as the ground starts to go, and starts none under the result', () => {
+    // They are in the rock's own register: running, they had 4 dB of the first groan. "A
+    // sector that goes quiet is a sector that has been sealed" (docs/habitats.md §3).
+    const { engine, context } = boot();
+    try {
+      const { region } = (
+        engine as unknown as { waterBed: { region: { works: { level: StubGainNode } } } }
+      ).waterBed;
+      const works = () => region.works.level.gain.target;
+      const wall = {
+        shares: [1, 0, 0, 0, 0, 0],
+        crystal: 0,
+        riseM: 0,
+        corridor: null,
+        ownCorridor: null,
+        region: { ...NOBODYS, works: 1 },
+      };
+      const tick = (complaint: 1 | null) => {
+        engine.applyTuned(wall);
+        engine.applyComplaint(complaint);
+        engine.onEchoTick();
+        context.advance(1 / SIM.ECHO_HZ);
+      };
+      tick(null);
+      assert.equal(works(), WORKS.LEVEL);
+      // The ground is told after the water, so it is the next tick that has them off.
+      tick(1);
+      tick(1);
+      assert.equal(works(), 0, 'the pumps ran on under the warning');
+      // A result lets go of the groan. The face is no less down for it.
+      engine.releasePicture();
+      assert.equal(engine.complaintLevel, null);
+      assert.equal(works(), 0, 'the pumps started again under the result card');
+      // And a rematch is on ground that holds.
+      tick(null);
+      assert.equal(works(), WORKS.LEVEL);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();
@@ -1532,6 +1606,7 @@ describe('the audio engine: mono centres every pan, not just the contacts', () =
         riseM: 0,
         corridor: { pan: 1, rangeM: 400, hpFraction: 1 },
         ownCorridor: null,
+        region: NOBODYS,
       });
       engine.onEchoTick();
       // A position is written when a sound is placed. A pan set once, as the

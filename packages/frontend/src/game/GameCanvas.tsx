@@ -440,6 +440,7 @@ export function GameCanvas({
               crystal: Number((tunedInputs?.crystal ?? 0).toFixed(3)),
               riseM: Math.round(tunedInputs?.riseM ?? 0),
             },
+      region: tunedInputs?.region ?? null,
       worstTickMs: Number(audio.worstTickCostMs.toFixed(4)),
       lastTickMs: Number(audio.lastTickCostMs.toFixed(4)),
       lastTickBuilt: audio.lastTickVoicesBuilt,

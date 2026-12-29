@@ -1,0 +1,251 @@
+/**
+ * The regions' own sound — docs/audio-direction.md §9, "The regions".
+ *
+ * `region.ts` says which of these a listener has round them. The works and the return are
+ * in the water, and the shadow is something done to all of it. The fourth, a settlement's
+ * hush, is water that is not there, and `waterBed.ts` only has to play less.
+ *
+ * All of it is the water's, and keeps the water's rules (`waterBed.ts`): out of 40-160 Hz,
+ * nothing with a start to it, nothing to count, and in no direction.
+ */
+
+import { Layer, perBlock } from './layer.ts';
+import { lcg } from './menuBed.ts';
+import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
+import type { RegionMix } from './region.ts';
+
+/**
+ * The West Wall's works. "The wall hums — vents, pumps, freight screws" (docs/world-map.md),
+ * and a hum is the one thing a player ever reported this mix for, three times (#663, #2229).
+ *
+ * So there is no tone in it. A pump here is two bands of noise, each too wide to be a note,
+ * that turn together, and turning together is what makes one thing of them: it is how they
+ * are heard at all, in ground that is mostly vents and roars. No two pumps turn at one rate,
+ * so there is nothing to count, and each comes and goes besides, and labours as it comes.
+ * What is left is that something is running, everywhere and all the time. TUNABLE.
+ */
+export const WORKS = {
+  /** Linear, on the world bus. */
+  LEVEL: 0.4,
+  /**
+   * What the works at their height come to as water, on `WATER_LEVEL`'s scale: 6 dB over
+   * the open sea. A level on a few narrow bands is not to be compared with one on a broad
+   * one, so this is off the meter, and is what a voice has them stand back by (§13).
+   */
+  AS_WATER: 0.24,
+  /**
+   * How often each turns, a second, and its bands: centre, Hz, and how loud. No rate is near
+   * a multiple of another, or two of them would be one pump with a beat.
+   */
+  PUMPS: [
+    [2.3, [193, 1], [427, 0.75]],
+    [3.2, [241, 1], [551, 0.65]],
+    [4.1, [290, 0.95], [637, 0.5]],
+    [5.7, [367, 0.8], [743, 0.45]],
+  ],
+  Q: 11,
+  /** How much of it each turn takes away, 0-1. */
+  TURN: 0.7,
+  /** How often each comes and goes, a second, about; how far down it goes, 0-1; and by how
+   * much of its rate it is the quicker for it. */
+  COMES_HZ: 0.06,
+  DEPTH: 0.8,
+  LABOURS: 0.06,
+} as const;
+
+/**
+ * The drowned city's walls. A low-pass on each ear, open or shut and seldom between, and
+ * the two of them in no step: "one step sideways restores a contact". TUNABLE.
+ */
+export const SHADOW = {
+  /** Where an ear stands half shut, Hz, and how far either way it goes, cents. */
+  HALF_HZ: 1100,
+  SPAN_CENTS: 1200,
+  /** Where it stands with no walls about: over everything the water has. */
+  OPEN_HZ: 9000,
+  /** How often one falls or lifts, a second, about. */
+  TURNS_HZ: 0.12,
+  /** How sharp its edge is. */
+  EDGE: 3,
+} as const;
+
+/**
+ * The Mouth. It "returns sonar pings before they should arrive" (docs/world-map.md), so here
+ * the water rings before and not after: it draws in for some seconds, faster and faster and
+ * brighter, and stops, and nothing was struck. TUNABLE.
+ */
+export const RETURNED = {
+  LEVEL: 0.12,
+  /** Seconds one takes to come, and seconds of nothing between two, each drawn. */
+  COMES_S: [5, 9],
+  WAITS_S: [6, 16],
+  /** How far under its height it starts, and where its top opens from and to, Hz. */
+  FROM_DB: 50,
+  OPENS_HZ: [260, 1300],
+  /** It stops, but it is not cut: a click would be a contact. */
+  STOPS_S: 0.045,
+} as const;
+
+/** How far ahead of the clock the next one is written, seconds. A tick is 0.2. */
+const AHEAD_S = 1;
+
+/** Seconds, as a time constant, to follow the ear from place to place. The water's own. */
+const RAMP_TAU_S = 2.5 / 3;
+
+/** The bottom of all of it, Hz: clear of the contacts' 40-160 (§10). */
+const FLOOR_HZ = 185;
+
+export class RegionBed {
+  private readonly works: Layer;
+  private readonly returned: Layer;
+  private readonly ring: GainNode;
+  private readonly top: BiquadFilterNode;
+  private readonly sources: AudioScheduledSourceNode[] = [];
+  private readonly draw = lcg(2239);
+  private nextAt = 0;
+
+  constructor(
+    private readonly context: AudioContext,
+    noise: AudioNode,
+    destination: AudioNode
+  ) {
+    this.works = new Layer(context, destination);
+    // Noise of its own: off the sea's, it would only have been more of the sea.
+    const { out: own, sources } = createWideNoise(context);
+    this.sources.push(...sources);
+    // One filter under all of it, since a band that narrow has next to nothing down there.
+    const floor = this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB);
+    floor.connect(this.works.level);
+    for (const [turnsHz, ...bands] of WORKS.PUMPS) {
+      const turning = this.gain(1 - WORKS.TURN / 2);
+      const turn = context.createOscillator();
+      turn.frequency.value = turnsHz;
+      turn.connect(this.gain(WORKS.TURN / 2)).connect(perBlock(turning.gain));
+      turn.start();
+      this.sources.push(turn);
+      const comes = this.gain(1 - WORKS.DEPTH / 2);
+      const drift = createDrift(context, WORKS.COMES_HZ * (0.75 + 0.5 * this.draw()));
+      if (drift !== null) {
+        drift.connect(this.gain(WORKS.DEPTH / 2)).connect(perBlock(comes.gain));
+        drift.connect(this.gain(turnsHz * WORKS.LABOURS)).connect(perBlock(turn.frequency));
+        this.sources.push(drift);
+      }
+      for (const [hz, level] of bands) {
+        // A band of noise is as loud as it is wide, and the wider ones are higher up.
+        const even = this.gain(level * Math.sqrt((200 * WORKS.Q) / hz));
+        own
+          .connect(this.filter('bandpass', hz, WORKS.Q))
+          .connect(even)
+          .connect(turning);
+      }
+      turning.connect(comes).connect(floor);
+    }
+
+    this.returned = new Layer(context, destination);
+    this.ring = this.gain(0);
+    this.top = this.filter('lowpass', RETURNED.OPENS_HZ[0], BUTTERWORTH_DB);
+    perBlock(this.top.frequency);
+    noise
+      .connect(this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB))
+      .connect(this.ring)
+      .connect(this.top)
+      .connect(this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB))
+      .connect(this.returned.level);
+  }
+
+  update({ works, returned }: Readonly<RegionMix>, now: number): void {
+    this.works.aim(WORKS.LEVEL * works, now, RAMP_TAU_S);
+    this.returned.aim(RETURNED.LEVEL * returned, now, RAMP_TAU_S);
+    if (returned <= 0 || now + AHEAD_S < this.nextAt) return;
+    const between = ([least, most]: readonly [number, number]): number =>
+      least + this.draw() * (most - least);
+    const from = Math.max(now, this.nextAt);
+    const at = from + between(RETURNED.COMES_S);
+    const { gain } = this.ring;
+    gain.setValueAtTime(10 ** (-RETURNED.FROM_DB / 20), from);
+    gain.exponentialRampToValueAtTime(1, at);
+    gain.setTargetAtTime(0, at, RETURNED.STOPS_S);
+    this.top.frequency.setValueAtTime(RETURNED.OPENS_HZ[0], from);
+    this.top.frequency.exponentialRampToValueAtTime(RETURNED.OPENS_HZ[1], at);
+    this.nextAt = at + between(RETURNED.WAITS_S);
+  }
+
+  stop(now: number, end: number): void {
+    this.works.aim(0, now, 0.4);
+    this.returned.aim(0, now, 0.4);
+    for (const source of this.sources) source.stop(end);
+  }
+
+  private gain(value: number): GainNode {
+    const node = this.context.createGain();
+    node.gain.value = value;
+    return node;
+  }
+
+  private filter(type: BiquadFilterType, hz: number, q: number): BiquadFilterNode {
+    const node = this.context.createBiquadFilter();
+    node.type = type;
+    node.frequency.value = hz;
+    node.Q.value = q;
+    return node;
+  }
+}
+
+/**
+ * The walls, one before each ear of the noise the water is made of. In the graph only where
+ * there are any, since anywhere else it would be two filters doing nothing (§12).
+ */
+export class Shadow {
+  private readonly walls: BiquadFilterNode[] = [];
+  private readonly spans: GainNode[] = [];
+  private readonly drifts: AudioScheduledSourceNode[] = [];
+  private standing = false;
+
+  /** `sources` are what the ears hear, a side each, and `ears` where each of them goes in. */
+  constructor(
+    context: AudioContext,
+    private readonly sources: readonly AudioNode[],
+    private readonly ears: readonly AudioNode[]
+  ) {
+    // Open or shut, and quickly from one to the other: a wall has an edge, and drawn
+    // straight from the walk it would have been a current.
+    const edge = new Float32Array(257).map((_, i) => Math.tanh(SHADOW.EDGE * (i / 128 - 1)));
+    for (let ear = 0; ear < ears.length; ear++) {
+      const wall = context.createBiquadFilter();
+      wall.type = 'lowpass';
+      wall.Q.value = BUTTERWORTH_DB;
+      wall.frequency.value = SHADOW.OPEN_HZ;
+      perBlock(wall.detune);
+      const span = context.createGain();
+      span.gain.value = 0;
+      this.walls.push(wall);
+      this.spans.push(span);
+      const drift = createDrift(context, SHADOW.TURNS_HZ);
+      if (drift === null) continue;
+      const sharp = context.createWaveShaper();
+      sharp.curve = edge;
+      drift.connect(sharp).connect(span).connect(wall.detune);
+      this.drifts.push(drift);
+    }
+  }
+
+  update({ shadow }: Readonly<RegionMix>, now: number): void {
+    if (shadow <= 0 && !this.standing) return;
+    if (!this.standing) {
+      this.standing = true;
+      for (const [ear, wall] of this.walls.entries()) {
+        this.sources[ear]!.disconnect();
+        this.sources[ear]!.connect(wall).connect(this.ears[ear]!);
+      }
+    }
+    const hz = SHADOW.OPEN_HZ * (SHADOW.HALF_HZ / SHADOW.OPEN_HZ) ** shadow;
+    for (const wall of this.walls) wall.frequency.setTargetAtTime(hz, now, RAMP_TAU_S);
+    for (const span of this.spans) {
+      span.gain.setTargetAtTime(SHADOW.SPAN_CENTS * shadow, now, RAMP_TAU_S);
+    }
+  }
+
+  stop(end: number): void {
+    for (const drift of this.drifts) drift.stop(end);
+  }
+}

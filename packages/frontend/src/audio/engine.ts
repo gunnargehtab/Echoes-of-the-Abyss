@@ -963,7 +963,6 @@ export class AudioEngine {
     const context = this.context;
     if (context === null) return;
     this.mixer?.letGo(context.currentTime);
-    this.complaintBed?.update(null, context.currentTime);
     this.pendingSelf = null;
     this.selfMixer?.letGo();
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
@@ -979,6 +978,9 @@ export class AudioEngine {
         context.currentTime
       );
     }
+    // After the water, which is what has its works off for it: they do not start again
+    // under the result.
+    this.complaintBed?.update(null, context.currentTime);
     this.writeChain();
   }
 
@@ -989,7 +991,12 @@ export class AudioEngine {
     this.lastTunedInputs = inputs;
     this.lastTuned = mix;
     tunedBed.update(mix, now);
-    this.waterBed?.update(waterMixFor(inputs.shares), now);
+    // The works stop as the ground starts to go: "a sector that goes quiet is a sector that
+    // has been sealed" (docs/habitats.md §3). They are in the rock's own register, and the
+    // first groan stood 4 dB less clear for them.
+    const sealed = this.complaintLevel !== null;
+    const region = sealed ? { ...inputs.region, works: 0 } : inputs.region;
+    this.waterBed?.update(waterMixFor(inputs.shares), region, now);
   }
 
   /** Hand the mix the residue the player can currently read (§6). */
