@@ -2113,10 +2113,9 @@ describe('the shell: the persistent world view', () => {
 
 /**
  * Two charts can be up at once: `Application.init` and the face load are async, so
- * a mount let go before they answer is dropped once its successor already draws.
- * StrictMode does it to every development page, and a player who leaves a match
- * while it loads and enters another does it in production (#2348). Driven as the
- * second, since React's test renderer mounts once under StrictMode.
+ * a mount let go before they answer can be dropped once its successor already
+ * draws. StrictMode does it to every development page (#2348). Driven here as an
+ * unmount and a second mount, since React's test renderer mounts once under it.
  */
 describe('the shell: a chart dropped while another draws (#2348)', () => {
   it('leaves the pools and patterns the live chart draws from, and frees them with the last', async () => {
