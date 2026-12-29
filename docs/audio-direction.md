@@ -366,8 +366,8 @@ Six rules keep it from costing what the voice is for:
 - **A contact that is no longer news stands back 10 dB in its tail**, where its thump stands back 5.
   Tails are what fills the water between thumps, and a skirmish keeps eight contacts sounding: at
   five, eight in the open put 4 dB on everything between 300 Hz and 3 kHz. At ten the mix is as full as
-  it was, to within one, or two emptier in kelp. An arrival rings, and so does all of it for a player
-  gone quiet (§4).
+  it was, to within one, and emptier where little rings on: by one in the ruins and two in kelp. An
+  arrival rings, and so does all of it for a player gone quiet (§4).
 - **None gives its water more for striking oftener**: a family (§8), or a creature that has turned
   (§3), leaves less each time. The Knights' drone strikes nothing and leaves nothing.
 
