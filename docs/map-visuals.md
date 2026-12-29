@@ -224,7 +224,7 @@ on #866.
 | 3 — Ground | Biome fills, relief, mottle, props | 5–10% luminance, hue by biome |
 | 4 — Survey ink | Coastlines, solid on rock and dashed between biomes | Hue-neutral, thin, constant width (§4) |
 | 5 — Map furniture | Hazard sites, resource fields, currents, tunnel routes, Tetherjelly fields, Lampfry shoals, the map rim, acoustic residue | Public, or your own heard residue; conforming, each in its own token |
-| 6 — Instruments | Range rings, ping preview, blocked ground, selection, the loudness collar, a mission's named markers, a tender's ears | The interface voice: cyan tells, magenta asks, red warns |
+| 6 — Instruments | Range rings, ping preview, a ping's wavefront, blocked ground, selection, the loudness collar, a mission's named markers, a tender's ears | The interface voice: cyan tells, magenta asks, red warns |
 | 7 — Agents | Own hulls and structures, contacts at every tier, ordnance | Loudest; glow is loudness (gate 3) |
 
 **World light stands outside the ladder.** A vent ember is a point of additive light, and it
@@ -292,7 +292,8 @@ The owner settled this on #865.
 
 **A fading mark is weighed at its steady peak**, the moment it is fully present. A contact is
 weighed at its fresh alpha, not while it fades in or as a ghost. The lock brackets, the
-break-silence ring and an order's acknowledgement are weighed at their peak alpha.
+break-silence ring, a ping's wavefront and an order's acknowledgement are weighed at their peak
+alpha.
 
 **A rimless mark is weighed by its loudest crisp element**, a dot, a hatch line or a dash, at
 its peak, as if it were an outline. Soft fills stay unweighed, as the haze does. Blocked

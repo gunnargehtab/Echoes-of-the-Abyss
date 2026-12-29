@@ -802,7 +802,14 @@ is: **if the motion is the message, it stays.**
   quantise to that 200 ms grid so the interface *feels* like sonar, not video.
 - **Ping**: expanding `neon-red` ring with a white core front, 1.5 s to the
   2,400 m radius, leaving a decaying afterimage — the most expensive light in
-  the game should look expensive.
+  the game should look expensive. The ring is the *noise*, out to who hears it,
+  and not the 900 m reveal, whose returns keep the echoes' own clock
+  ([audio-direction.md](audio-direction.md) §5, #2237). It runs at one speed, and
+  keeps its centre where the ping went out when the hull sails on. The core is
+  white only while the front moves, so no place wears it. The afterimage is the
+  ring at 2,400 m, fading until the 3 s emission ends. A ping nobody ordered, a
+  picket's cadence, draws none, and an enemy's draws none: its centre would be the
+  pinger's position, which the server withholds.
 - **Damage**: chrome flicker (2–3 dropped frames of bevel glow), cavitation
   distortion per [art-direction.md](art-direction.md) UI FX.
 - **The loudness collar's glow** ([ui-ux.md](ui-ux.md) §3.5) is gated on SIG,
