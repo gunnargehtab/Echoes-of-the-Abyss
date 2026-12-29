@@ -111,14 +111,16 @@ export type BusRung = (typeof BUS_PRIORITY)[number];
  * no reason anybody argued for. So each pair is written down, the pairs that
  * predate speech keep the values they had, and speech gets its own rows.
  *
- * Two cells under `speech` are deliberately 1. The world bus carries §5's
- * Sounder call "at a level the −8 dB duck cannot bury", and a voice that
- * talked for eight seconds over a −10 dB world would bury the one warning the
- * mix promises never to; the self bus carries the exposure strike and the
+ * Two cells under `speech` are deliberately 1. The world is what a player listens
+ * to for whatever has not been said yet, and a voice that talked for eight seconds
+ * over it at −10 dB would shut it for as long; the self bus carries the exposure strike and the
  * ping, which are the top of this chain, and a bus-level duck to make room
  * for a voice would cut the loudest event in the game. A line sits *over*
  * the player's own noise and the water rather than pressing them down, and a
  * water too loud to be sat over stands back by itself (`waterBed.ts`, `giveWay`).
+ *
+ * The `world` row is claimed by the Sounder's call (§5) and by nothing else on that
+ * bus. The call itself is under none of this: it goes in past the world's gain.
  */
 const DUCK_TABLE: Readonly<Record<BusRung, Partial<Record<BusRung, number>>>> = {
   'self-exposure': { contact: 0.55, speech: 0.3, self: 0.3, world: 0.3, music: 0.3 },

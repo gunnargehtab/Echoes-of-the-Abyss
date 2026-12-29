@@ -1063,6 +1063,15 @@ export class MissionRuntime {
           depthM: beat.driveTo.depthM,
           untilTick: beat.untilTick,
         });
+        // The Sounder's answering call (docs/audio-direction.md §5, #2231). `loud`
+        // marks the beats a mission's document says are heard. One parked at rest is
+        // not, nor one turned while it is already calling, and that holds even where
+        // the turn is through the player's own yard (docs/mission-trench-awakening.md
+        // §8 lists what the row hears, and 13:00 is not on it). By what the creature is and not by `beat.species`, which only the beat that
+        // spawns it carries.
+        if (beat.loud && Fauna.species[eid] === FaunaSpecies.Sounder) {
+          world.sounderCalls.add(this.definition.playerSlot);
+        }
         return;
       }
       case 'lose': {

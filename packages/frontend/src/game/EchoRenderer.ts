@@ -8485,6 +8485,18 @@ export class EchoRenderer {
       }
     }
 
+    // §11's half of the Sounder's call, and as bare as the call is: no bearing, so the
+    // detail column says there is none to be had, no focus, and no name for it.
+    if (snapshot.sounderCall === true) {
+      this.callbacks.onContactEvent({
+        id: `own:${this.ownRowSeq++}`,
+        tick: snapshot.tick,
+        tier: ResolutionTier.Silent,
+        fresh: true,
+        label: 'something is coming — get clear',
+      });
+    }
+
     const { under, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
     for (const { x, y, hulls, what } of rows) {
       // One row however many are over it, as it is one sound: it is one vent, and one
@@ -8550,6 +8562,7 @@ export class EchoRenderer {
         return contactId === undefined ? event : { ...event, contactId };
       }),
       returns: this.pingReturns(now),
+      ...(snapshot.sounderCall === true ? { sounderCall: true } : {}),
       ...(under === undefined ? {} : { vent: { ...under, pan: this.fromEar(under).pan } }),
       bursts: this.heardBursts(bursts),
       yawRad: this.earYawRad(),
