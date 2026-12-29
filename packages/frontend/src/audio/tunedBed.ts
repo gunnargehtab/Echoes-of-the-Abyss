@@ -41,6 +41,7 @@
 import { STANDING_WAVE } from '@echoes/shared';
 import { Layer, perBlock } from './layer.ts';
 import { createDrift } from './noise.ts';
+import type { RegionMix } from './region.ts';
 import { screenPan, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -330,6 +331,8 @@ export interface TunedInputs {
    * falls back to this one and says no more than the chart.
    */
   ownCorridor: CorridorReading | null;
+  /** What is heard of the places round the ear: whose water it is (`region.ts`). */
+  region: Readonly<RegionMix>;
 }
 
 /** What the four voices are doing. Linear gains, and cents for the flat. */
@@ -383,7 +386,9 @@ export const BED_HZ = {
  * un-scatters its cells") — water that has been tuned by hand, which is
  * exactly as loud wherever it was laid.
  */
-export function tunedMixFor(inputs: Omit<TunedInputs, 'ownCorridor' | 'shares'>): TunedMix {
+export function tunedMixFor(
+  inputs: Omit<TunedInputs, 'ownCorridor' | 'shares' | 'region'>
+): TunedMix {
   const crystal = clamp01(inputs.crystal);
   const bed = TUNED.CEILING * crystal;
   const chord = clamp01(inputs.riseM / TUNED.CHORD_FULL_RISE_M);

@@ -67,10 +67,12 @@ import {
   treeSize,
   windowListenerCount,
 } from './support/headless.ts';
-import { cannedNodes, cannedSnapshot, CELL_M, COLS } from './support/cannedMatch.ts';
+import { cannedMap, cannedNodes, cannedSnapshot, CELL_M, COLS } from './support/cannedMatch.ts';
 import { APP_CSS, parseCss } from './support/cssBox.ts';
 import { LOCK_GAP_S, type ContactAudioFrame } from '../src/audio/contactMixer.ts';
+import { NOBODYS } from '../src/audio/region.ts';
 import type { SelfAudioFrame } from '../src/audio/selfMixer.ts';
+import type { TunedInputs } from '../src/audio/tunedBed.ts';
 import { ONE_HANDED_BINDINGS } from '../src/input/bindings.ts';
 import {
   CONSOLE_HEIGHT,
@@ -2220,6 +2222,26 @@ describe('what the mix is told', () => {
         assert.deepEqual(sent(sig, true).returns, [], 'nobody asked, so nothing answers');
         assert.equal(sent(sig, false).returns.length, 1, `an order heard at SIG ${sig}`);
       }
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('says whose water the ear is in, by the map and by where on it the camera is', async () => {
+    // docs/audio-direction.md §9, "The regions": the galleries' hush, heard on the way in
+    // from the axis, and nobody's water on a map the atlas does not place.
+    const world = await boot();
+    try {
+      const water = telling<TunedInputs>(world, 'onTunedAudio');
+      const from = (x: number, y: number): TunedInputs['region'] => {
+        world.conn.aimFrame({ xM: x, yM: y, distanceM: 400, yawDeg: 0, pitchDeg: 55 }, null);
+        world.frame();
+        return water({}).region;
+      };
+      assert.deepEqual(from(2500, 700), NOBODYS, 'the canned map is a skirmish’s');
+      world.chart.setMap({ ...cannedMap(), id: 'attending-galleries' });
+      const [axis, near, city] = [from(2500, 3600), from(2500, 1800), from(2500, 700)];
+      assert.ok(axis.hush < 0.1 && near.hush > axis.hush && city.hush === 1, `${near.hush}`);
     } finally {
       world.teardown();
     }

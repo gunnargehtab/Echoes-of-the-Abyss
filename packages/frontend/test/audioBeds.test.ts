@@ -29,6 +29,7 @@ import {
   markLevels,
 } from '../src/audio/markBed.ts';
 import { NOISE_S, ensureNoiseBuffer } from '../src/audio/noise.ts';
+import { NOBODYS } from '../src/audio/region.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
 import { SelfBed } from '../src/audio/selfVoice.ts';
 import { BED_HZ, TUNED, TunedBed, tunedMixFor } from '../src/audio/tunedBed.ts';
@@ -118,9 +119,9 @@ describe('a layer is rendered while it can be heard (#2229)', () => {
     const { context, ctx, bus, out } = rig();
     const bed = new WaterBed(ctx, out);
     const [way] = bus.inputs;
-    bed.update(waterMixFor(only(Biome.OpenWater)), 0);
+    bed.update(waterMixFor(only(Biome.OpenWater)), NOBODYS, 0);
     assert.equal(way!.inputs.length, 1, 'open water, and five oceans that are not here');
-    bed.update(waterMixFor(only(Biome.KelpForest)), 0);
+    bed.update(waterMixFor(only(Biome.KelpForest)), NOBODYS, 0);
     assert.equal(way!.inputs.length, 2, 'the crossing has both');
     context.advance(20);
     assert.equal(way!.inputs.length, 1);
@@ -166,14 +167,14 @@ describe('the water itself (§9)', () => {
     const { gain } = bus.inputs[0] as StubGainNode;
     for (const biome of BIOMES) {
       const mix = waterMixFor(only(biome));
-      bed.update(mix, 0);
+      bed.update(mix, NOBODYS, 0);
       bed.giveWay(true, 0);
       const stands = Math.hypot(...mix) * gain.target;
       assert.ok(stands <= WATER_LEVEL + 1e-9, `${Biome[biome]} stands over a voice`);
       assert.ok(gain.target === 1 || biome === Biome.ThermalVein, 'and what is under it is left');
     }
     // It goes on as the ear crosses into one, and the roar is no onset when it is back.
-    bed.update(waterMixFor(only(Biome.ThermalVein)), 1);
+    bed.update(waterMixFor(only(Biome.ThermalVein)), NOBODYS, 1);
     bed.giveWay(true, 1);
     const away = gain.writes.at(-1)!;
     bed.giveWay(false, 2);
@@ -189,6 +190,7 @@ describe('the water itself (§9)', () => {
     const { context, ctx, bus, out } = rig();
     new WaterBed(ctx, out).update(
       BIOMES.map(() => 1),
+      NOBODYS,
       0
     );
     // The last filter in front of each water's level is the floor under it.
@@ -205,9 +207,10 @@ describe('the water itself (§9)', () => {
     const sides = context.nodes.filter(
       (node): node is StubStereoPannerNode => node instanceof StubStereoPannerNode
     );
-    assert.deepEqual(sides.map((side) => side.pan.value).sort(), [-1, 1]);
+    // The sea's noise, and the works' (`regionBed.ts`).
+    assert.deepEqual(sides.map((side) => side.pan.value).sort(), [-1, -1, 1, 1]);
     const offsets = sides.map((side) => (side.inputs[0] as StubBufferSourceNode).startedOffset);
-    assert.notEqual(offsets[0], offsets[1], 'one noise in both ears is a sound in the middle');
+    assert.equal(new Set(offsets).size, 4, 'one noise in both ears is a sound in the middle');
   });
 
   it('stands the Fields’ comb on the notes the crystal rings at', () => {
@@ -215,7 +218,7 @@ describe('the water itself (§9)', () => {
     // renders in: asked for 440 Hz it came round at 202, and 880 and 1,320 were
     // each in a trough of it. So every reflection is written out.
     const { context, ctx, bus, out } = rig();
-    new WaterBed(ctx, out).update(waterMixFor(only(Biome.ResonanceField)), 0);
+    new WaterBed(ctx, out).update(waterMixFor(only(Biome.ResonanceField)), NOBODYS, 0);
     const taps = context.nodes.filter(
       (node): node is StubDelayNode => node instanceof StubDelayNode && node.reaches(bus)
     );

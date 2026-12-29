@@ -116,7 +116,7 @@ export function startNoise(source: AudioBufferSourceNode, at = 0): void {
 /**
  * Noise with width and no direction: two readers of the one buffer, a side each,
  * so the ears are never told the same thing (docs/audio-direction.md §9). Started
- * already; `sources` is what to stop.
+ * already; `sources` is what to stop, and `ears` is where each goes in.
  *
  * It is what an ocean is allowed. A pan is a bearing, and §3's Tier-1 voice is
  * known by standing still in the middle of the head, where every bed in the mix
@@ -125,9 +125,11 @@ export function startNoise(source: AudioBufferSourceNode, at = 0): void {
 export function createWideNoise(context: AudioContext): {
   out: GainNode;
   sources: AudioBufferSourceNode[];
+  ears: StereoPannerNode[];
 } {
   const out = context.createGain();
   const sources: AudioBufferSourceNode[] = [];
+  const ears: StereoPannerNode[] = [];
   for (const side of [-1, 1]) {
     const source = createNoiseSource(context);
     if (source === null) continue;
@@ -136,8 +138,9 @@ export function createWideNoise(context: AudioContext): {
     source.connect(pan).connect(out);
     startNoise(source);
     sources.push(source);
+    ears.push(pan);
   }
-  return { out, sources };
+  return { out, sources, ears };
 }
 
 /**

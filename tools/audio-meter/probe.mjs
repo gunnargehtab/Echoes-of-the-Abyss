@@ -32,6 +32,7 @@ import {
 import { AudioEngine } from '../../packages/frontend/src/audio/engine.ts';
 import { MenuBed } from '../../packages/frontend/src/audio/menuBed.ts';
 import { ensureNoiseBuffer } from '../../packages/frontend/src/audio/noise.ts';
+import { NOBODYS } from '../../packages/frontend/src/audio/region.ts';
 import { returnDelayS } from '../../packages/frontend/src/audio/selfMixer.ts';
 import { SELF_BANDS } from '../../packages/frontend/src/audio/selfNoise.ts';
 
@@ -85,6 +86,7 @@ const around = (biome, over = {}) => ({
   riseM: 0,
   corridor: null,
   ownCorridor: null,
+  region: NOBODYS,
   ...over,
 });
 
@@ -308,6 +310,29 @@ add('water:silent-running-vent-line', { bus: 'world', from: 5 }, (_, i) => ({
       ? [{ voice: 'concern', speakerId: 'the-grid', text: 'The grid holds. '.repeat(8) }]
       : [],
 }));
+/**
+ * And where it is somebody's ("The regions"): six places, on the ground they stand on. The
+ * shares are what the ear has round it there, open water first, as `Biome` has them.
+ */
+for (const [name, shares, region] of [
+  ['the-holding', [0, 0.83, 0, 0, 0, 0.17], { works: 1 }],
+  ['shallow-band', [0, 0, 0, 0.44, 0, 0.56], { works: 0.4 }],
+  ['marr-plateau', [0, 0, 0.67, 0.33, 0, 0], { hush: 0.7 }],
+  ['galleries', [0, 0, 0, 0.29, 0, 0.71], { hush: 1 }],
+  ['drowned-city', [0, 0, 0, 0.1, 0, 0.9], { shadow: 1 }],
+  ['the-lip', [0, 0, 0, 0.5, 0.5, 0], { indraught: 1 }],
+]) {
+  const tuned = () =>
+    around(null, { shares, crystal: shares[4], region: { ...NOBODYS, ...region } });
+  add(`region:${name}`, { bus: 'world', seconds: LONG_S, from: 5 }, () => ({
+    self: {},
+    tuned: tuned(),
+  }));
+  add(`region:${name}-silent`, { bus: 'world', seconds: LONG_S, from: 5 }, () => ({
+    self: SILENT,
+    tuned: tuned(),
+  }));
+}
 const line = (hpFraction) => ({ pan: 0, rangeM: 200, hpFraction });
 /** The notes by themselves. What stands around them is `water:resonance-field`. */
 const crystal = (over = {}) => around(Biome.ResonanceField, { shares: [], ...over });

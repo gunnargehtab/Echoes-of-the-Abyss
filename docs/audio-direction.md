@@ -423,6 +423,60 @@ the bus carries more than water: what is too loud to be spoken over stands back 
 Open water stands a little under a hull at rest and well over one running silent. That crossing is
 the whole of what its level is for.
 
+### The regions
+
+*A place is its sound* ([world-map.md](world-map.md)), and a biome is not a place. Mixed by biome
+alone, the Holding's wall and a vent in nobody's water were one water (#2239). The atlas says where a
+mission's map stands in the Rift and where the named places are on it
+([world-map.md](world-map.md) §7.2), so the water is also the water of wherever the ear is.
+
+| Region | What the gazetteer hears | In the mix | Where |
+| --- | --- | --- | --- |
+| The West Wall | *The loudest region in the setting, permanently. The wall hums* | **The works.** Pumps, each with a beat of its own and none with a note, coming and going | The Holding to the Ninefold Vein, but for Face Six (below), and first heard 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
+| The Plateaus | *The quietest inhabited water* | **The hush.** The water stands back 9 dB | Over the kelp, and not off a terrace's edge |
+| The Trench Country | *The ambient hush deepens* | **The hush**, 13 dB | Round Sufficiency, its terraces and its galleries, and gone out on the axis |
+| Its shallow band | *Work that does not stop, and nobody in it is loud* | **The works**, 8 dB down | Round the rendering row |
+| The Drowned City | *Occluded and untrustworthy* | **The shadow.** A wall stands between one ear and the sea, and then the other | All of it |
+| The Resonance Fields | *The ring* | It was there already: tuned water, below | Where the crystal is |
+| The Mouth | *The return* | **The indraught.** The water draws in for some seconds, faster and brighter, and stops, and nothing was struck. It is a tail (above) the wrong way round | The Rim, and more of it toward the Lip |
+
+All of it is the water's and keeps the water's rules above, but for three things that are what they
+are. The works have beats, because the Wall is the Consortium's and a beat is theirs (§8). The
+rendering row has them too, as *the one posting in the Directorate that resembles the debt-berth they
+despise* ([habitats.md](habitats.md) §6). An indraught ends at once. And a wall leans the sea toward
+the other ear, by about 6 dB and for some seconds. That is a side, which no other sea has, and it is
+nobody's bearing: a contact's own is not touched by it. Seven more rules are its own:
+
+- **The works are not a hum.** The Wall is said to, and *hum* is the word this mix was reported in
+  three times (§3). So there is no note in them. A pump is two bands of noise, each wider than the
+  ear's own filter, that turn together, and turning together is what the ear makes one thing of, over
+  ground that is mostly vents and roars.
+- **Nor are they a hull.** They are four at once, in no direction, over the band a thump is in, and
+  steady, where a thump draws each wait (§3). Each turns at an interval that neither a family nor a
+  creature's roused thump has. They stand 3 to 11 % clear of the nearest, where §8.1 keeps the
+  families 20 % from each other: at that, slower than a flutter, there is room for one steady beat
+  and not for four.
+- **None run where the ground is failing.** *A sector that goes quiet is a sector that has been
+  sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register too, and its groan
+  (below) would be 3 dB less clear for them to a force running silent. Face Six groans from its first
+  tick, so it has its vents and no pumps.
+- **The Commune's hush is the kelp's.** It is over the rows and not off them. The edge is what
+  [habitats.md](habitats.md) §2 calls a plateau's *hush*, and there it is the watch that is quiet,
+  because *the bare slope carries*. So a garden is quiet beside the cleft it is in, and ground goes
+  quiet on the tick it is sown ([mission-deep-furrow.md](mission-deep-furrow.md) §4).
+- **The two quietest waters are as quiet as each other.** [world-map.md](world-map.md) §3 has the
+  plateaus *the quietest inhabited water in the setting*, and [mission-attendance.md](mission-attendance.md)
+  §7 has the Ninth *the quietest authored water in the bible*. More is taken from the Directorate's,
+  because cut stone is louder water than kelp. Either is heard on the way in or not at all, and is
+  taken from the water alone: the past, the crystal and the contacts are what a quiet city can hear.
+- **The indraught is not the return.** That is a contact: a mission sounds it, the chart marks it and
+  an objective enters it. This is what the water there does, about twice a minute, and no row of the
+  log says so.
+- **Nobody's water stays nobody's.** A skirmish map has no place in the atlas, and no one is at home on
+  it, so it is its biomes and nothing else. So are the two mission maps the atlas does not place.
+  Sector Kell, which is sealed, and Halvard, whose sound is *none*, are not among the works. And what
+  is an event on a map, a bell, a klaxon or a stall dreaming, is that mission's to strike.
+
 ### Ground that is coming down
 
 Two missions end when the ground does: [Sorrowgate](mission-sorrowgate.md)'s dome and the mine face
@@ -774,6 +828,10 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
 | A thermal vent, and in Silent Running | -30, -24 | |
+| The same on the West Wall, with its works | -29, -22 | |
+| A plateau's rows or Sufficiency's galleries, and in Silent Running | -53, -47 | |
+| The drowned city, and in Silent Running | -44, -38 | |
+| The Rim, at the Lip, and an indraught at its height | -45 | -37 |
 | Residue in Silent Running, one kind or all four | -35 to -37 | -32 to -36 |
 | Crystal, and in Silent Running | -45, -39 | |
 | Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |
@@ -907,7 +965,8 @@ quiet match costs the audio thread 37 ms a second where it cost 65, one running 
 cost 62, a crowded one 73 where it cost 207, and the port 19 where it cost 52. The tails (§9) are
 written out for this reason. Eight contacts' of them put 15 more on a crowded match and none on an
 empty one, and a single `ConvolverNode` with open water's length in it takes 41, with every water
-wanting its own (#2239).
+wanting its own (#2239). The Wall's works are 23 while the ear is on the Wall, a city's walls and the
+Mouth's indraughts 5 to 8, and a hush nothing.
 
 The **music bus carries the port's bed and the score** (§10). The shell opens an engine with the
 same buses and output as the match's and none of its layers; the match's score is silent until the
@@ -1125,9 +1184,9 @@ Trench's *axial* behaviour needs PF as a function of bearing, which the simulati
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
 gaps:
 
-- **The regions' own sound** (#2239). [world-map.md](world-map.md) gives each a *Sound*, and
-  [habitats.md](habitats.md) §8 calls the ambient bed a city's establishing shot. The water is mixed
-  by biome alone, so the Holding's wall and a vent field in nobody's water are one water.
+- **Which works they are.** One set of pumps runs from the Holding to the Vein, where a grid-walker
+  *knows which sector they are in by the note of the circulation* ([habitats.md](habitats.md) §3), and
+  the freight screws in the Wall's hum are not in it.
 - **The thermocline** (#2463). The simulation models it as a property of a listening pair's depths
   rather than of a place, so there is no biome for the voicing table to key on. The mix would have
   to read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player

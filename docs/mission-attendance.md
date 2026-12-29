@@ -650,7 +650,7 @@ what it was missing.
 | **The Hollow's working depth** | **Specified and built since** — [bestiary.md](bestiary.md) §4 gives the Hollow 1,700 m, pursuing to 2,150, and §1 reads it that way: six hundred metres short of the shallowest water on this map, so the mission's opening claim stands as written |
 | The Drift, absent | **Built** — `fauna: false`, which the format already carries for a mission whose only creatures are authored. This is the first that authors none |
 | In-mission character speech, heard | **Heard** (#381) — the channel [mission-sorrowgate.md](mission-sorrowgate.md) §13 records, and the [audio-direction.md](audio-direction.md) §13 hail under every line |
-| The dreams as audio — the stalls, breathing, and a city that announces itself by subtraction | Not started ([audio-direction.md](audio-direction.md)). The mission reads correctly as text and is the one in the bible that reads *right* only with the mix |
+| The dreams as audio — the stalls, breathing, and a city that announces itself by subtraction | Partial. The subtraction is heard on the way in from the axis ([audio-direction.md](audio-direction.md) §9, "The regions"); the stalls and the breathing are not started. The mission reads correctly as text and is the one in the bible that reads *right* only with the mix |
 
 ---
 
