@@ -2267,6 +2267,12 @@ const TAB_LABEL: Record<Exclude<CommandTab, 'units'>, string> = {
   squad: 'SQUAD',
 };
 
+/**
+ * The charts holding a Pixi application now, from `init` to `dropApp`. The last one
+ * out empties what they share.
+ */
+const liveRenderers = new Set<EchoRenderer>();
+
 export class EchoRenderer {
   /**
    * The Pixi application. Injectable, with exactly one non-default caller:
@@ -3156,10 +3162,12 @@ export class EchoRenderer {
       resolution: window.devicePixelRatio || 1,
     });
 
+    liveRenderers.add(this);
+
     // init() is async, so the host may already have been torn down by a
     // StrictMode double-mount by the time we get here.
     if (this.destroyed) {
-      this.app.destroy(true, { children: true });
+      this.dropApp();
       return;
     }
 
@@ -3224,7 +3232,7 @@ export class EchoRenderer {
     // condensed fallback stack simply stands.
     await loadDressFaces(HUD_DRESS.plate);
     if (this.destroyed) {
-      this.app.destroy(true, { children: true });
+      this.dropApp();
       return;
     }
 
@@ -14978,17 +14986,36 @@ export class EchoRenderer {
     this.detachInput = null;
     this.tracked.clear();
     this.conn = null;
-    // The bake caches are module-level; drop them so a remount re-bakes
-    // rather than serving textures the GPU no longer holds.
-    destroyHullTextures();
-    destroyStructureTextures();
-    // Pixi tears down the ticker, canvas and all child display objects.
-    if (this.app.renderer !== null && this.app.renderer !== undefined) {
-      this.app.destroy(true, { children: true });
+    this.dropApp();
+  }
+
+  /**
+   * Let the Pixi application go, and what the page's charts share with the last
+   * of them.
+   *
+   * The shell can hold two at once: `init` is async, so a mount let go while it
+   * loads can be dropped after its successor already draws (StrictMode, on every
+   * development page). Pixi's pools, the baked sprites and the stipple patterns
+   * are module state both draw from, and emptying them under the live one throws
+   * inside its ticker, which then never asks for another frame (#2348).
+   */
+  private dropApp(): void {
+    // Nothing yet, where `init` has not answered (it drops the app when it does),
+    // or already let go: a second `Application.destroy` throws.
+    if (this.app.renderer === null || this.app.renderer === undefined) return;
+    liveRenderers.delete(this);
+    const last = liveRenderers.size === 0;
+    if (last) {
+      // Dropped so a remount re-bakes rather than serving textures the GPU no
+      // longer holds.
+      destroyHullTextures();
+      destroyStructureTextures();
     }
+    // Pixi tears down the ticker, canvas and all child display objects.
+    this.app.destroy({ removeView: true, releaseGlobalResources: last }, { children: true });
     // After the stage, not before: the stipple bodies draw these shared
     // patterns and never own them, so the bodies go first and the patterns
     // are freed once nothing draws them.
-    destroyAgentStippleContexts();
+    if (last) destroyAgentStippleContexts();
   }
 }
