@@ -1,10 +1,9 @@
 /**
  * What a contact leaves in the water it is in — docs/audio-direction.md §9, "The tails".
  *
- * Until #2239 a contact died away alike in all six waters, against a table that gives each a
- * length, and no test said so. How loud a tail is and how long it takes, tools/audio-meter
- * reads off rendered audio (`tail:*`). Held here is what the voice asks for, played back
- * from the schedule it wrote.
+ * Until #2239 a contact died away alike in all six waters, and no test said so. How loud a
+ * tail is and how long it takes, tools/audio-meter reads off rendered audio (`tail:*`). Held
+ * here is what the voice asks for, played back from the schedule it wrote.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -20,9 +19,9 @@ import {
   type ParamWrite,
   type StubGainNode,
 } from './support/headlessAudio.ts';
-import { ContactVoice, WASH, type VoiceInputs } from '../src/audio/contactVoice.ts';
+import { ContactVoice, type VoiceInputs } from '../src/audio/contactVoice.ts';
 import { AudioEngine } from '../src/audio/engine.ts';
-import { SIXTY_DB, TAILS, TAIL_TOP_HZ, ensureTailNoise } from '../src/audio/tail.ts';
+import { TAILS, TAIL_TOP_HZ, Tail, asFarOver, ensureTailNoise } from '../src/audio/tail.ts';
 import {
   ALL_TIMBRES,
   CREATURE_TIMBRE,
@@ -33,6 +32,8 @@ import {
 const TICK_S = 1 / SIM.ECHO_HZ;
 const { Contact, Bearing, Classification } = ResolutionTier;
 const BIOMES = Object.keys(TAILS).map((key) => Number(key) as Biome);
+/** The waters that add something to a contact. In kelp what is left is its own wash. */
+const RINGING = BIOMES.filter((biome) => TAILS[biome] !== null);
 
 /** What a parameter does, played back: what was taken back is gone, and the rest in order. */
 function played(writes: readonly ParamWrite[]): (at: number) => number {
@@ -56,9 +57,31 @@ function played(writes: readonly ParamWrite[]): (at: number) => number {
   };
 }
 
-/** A voice, and the tail beside it: the only thing here made of noise with two sides. */
-function rig(turn = 0.3) {
-  const context = new HeadlessAudioContext();
+/** The highest a parameter stands from `from` on. It turns only where something is written. */
+function peakOf(writes: readonly ParamWrite[], from: number): number {
+  const level = played(writes);
+  return Math.max(...writes.filter(({ at }) => at >= from).map(({ at }) => level(at)));
+}
+
+/** A tail by itself, struck when it is told to be. */
+function bareTail(biome: Biome, context: HeadlessAudioContext) {
+  const bus = context.createGain();
+  const from = context.nodes.length;
+  const tail = new Tail(context as unknown as AudioContext, bus as unknown as AudioNode, 0.3);
+  tail.stand(biome, 0, 0);
+  const own = context.nodes.slice(from);
+  const gain = (own.find((node) => node.kind === 'GainNode') as StubGainNode).gain;
+  const top = own.find(
+    (node): node is StubBiquadFilterNode => node instanceof StubBiquadFilterNode
+  )!;
+  return { tail, gain, top: top.frequency };
+}
+
+/**
+ * A voice, and the tail beside it: the only thing here made of noise with two sides. Many
+ * may share a context, whose noise is most of what one costs.
+ */
+function rig(turn = 0.3, context = new HeadlessAudioContext()) {
   const bus = context.createGain();
   const from = context.nodes.length;
   const voice = new ContactVoice(
@@ -117,12 +140,11 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     const lasts: [Biome, number][] = [
       [Biome.OpenWater, 2.5],
       [Biome.ThermalVein, 1.2],
-      [Biome.KelpForest, 0.8],
       [Biome.AbyssalTrench, 2.5],
       [Biome.ResonanceField, 2.5],
-      [Biome.CoralRuins, 1.2],
+      [Biome.CoralRuins, 0.8],
     ];
-    assert.equal(lasts.length, BIOMES.length, 'a water with no tail');
+    assert.deepEqual(lasts.map(([biome]) => biome).sort(), [...RINGING].sort());
     for (const [biome, seconds] of lasts) {
       const { strikes, level } = struckIn(biome);
       const { at } = strikes()[0]!;
@@ -131,12 +153,35 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     }
   });
 
-  it('is what is left when the contact’s own sound is over, in the kelp too', () => {
+  it('is what is left when the contact’s own sound is over, and in kelp nothing is', () => {
     // The wash fell 60 dB in 2.2 s wherever it was, so a contact in kelp rang for as long as
-    // one in the open and no water's own length could be heard for it.
-    const washS = WASH.DECAY_S * SIXTY_DB;
+    // one in the open and no water's own length could be heard for it. Both are noise through
+    // the one low-pass here, so their levels say which of them is heard.
+    const LATE_S = 0.55;
     for (const biome of BIOMES) {
-      assert.ok(washS < TAILS[biome].lastsS, `${Biome[biome]}: the wash takes ${washS} s`);
+      const { voice, ring, inputs } = rig();
+      voice.update(inputs({ biome, breaksInS: 0 }), 0);
+      const { noiseGain, out } = voice as unknown as Record<'noiseGain' | 'out', StubGainNode>;
+      const shape = played(noiseGain.gain.writes);
+      const wash = (at: number) => shape(at) * out.gain.target;
+      const tail = played(ring.gain.writes);
+      const over = (at: number) => db(tail(at) / wash(at));
+      // 0.3 s after it is let go it has given up most of what it may, which is 18 dB: it
+      // had given up 6. "Close and dead", in every water, for the water to ring on in.
+      const held = Math.max(...noiseGain.gain.writes.map(({ at }) => wash(at)));
+      assert.ok(db(held / wash(LATE_S)) > 13, `${Biome[biome]}: the wash hangs on`);
+      if (biome === Biome.KelpForest) {
+        assert.equal(tail(LATE_S), 0, 'kelp rings');
+      } else if (biome === Biome.CoralRuins) {
+        // Its four reflections are all there is of it, and they are over by then. Each is
+        // written as a rise and the gap after it, and is at its height 8 ms into the rise.
+        const rises = ring.gain.writes.slice(0, 8).filter((_, i) => i % 2 === 0);
+        for (const [i, { at }] of rises.entries()) {
+          assert.ok(over(at + 0.008) > 4, `reflection ${i + 1} is under its contact's wash`);
+        }
+      } else {
+        assert.ok(over(LATE_S) > 8, `${Biome[biome]}: under its contact's wash`);
+      }
     }
   });
 
@@ -172,7 +217,8 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     run(30, { biome: Biome.ThermalVein });
     const gusts: number[][] = [];
     let gust: number[] = [];
-    for (const { value, at } of ring.gain.writes) {
+    for (const { value, at, method } of ring.gain.writes) {
+      if (method === 'cancel') continue;
       if (value === 0) {
         gusts.push(gust);
         gust = [];
@@ -226,6 +272,9 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     };
     const thump = power({});
     assert.ok(thump > 0);
+    // A creature after something thumps twice as often, its family's voice on or off.
+    const roused = power({ roused: true });
+    assert.ok(roused > 0 && roused < 1.3 * thump, `roused: ${(roused / thump).toFixed(2)} times`);
     const families: [string, Partial<VoiceInputs>, (typeof ALL_TIMBRES)[number]][] = [
       ['Consortium', { faction: Faction.Bathyarch }, FACTION_TIMBRE[Faction.Bathyarch]],
       ['Commune', { faction: Faction.Pelagia }, FACTION_TIMBRE[Faction.Pelagia]],
@@ -237,7 +286,7 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     for (const [name, is] of families) {
       const theirs = power(is);
       assert.ok(theirs > 0, `${name}: no tail at all`);
-      assert.ok(theirs < 1.6 * thump, `${name}: ${(theirs / thump).toFixed(2)} times a thump’s`);
+      assert.ok(theirs < 1.3 * thump, `${name}: ${(theirs / thump).toFixed(2)} times a thump’s`);
     }
     assert.equal(power({ faction: Faction.Hadron }), 0, 'a drone strikes nothing');
   });
@@ -279,20 +328,34 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
     assert.ok(Math.abs(both / Math.sqrt(left * right)) < 0.03, 'one noise in both ears');
   });
 
-  it('is heard where its contact is, and from all round in the Fields alone', () => {
-    // As loud in one ear as in the other it covered the wash, and the wash is what says
-    // the bearing: the side a contact was heard on fell from 8 dB to 1.
-    for (const biome of BIOMES) {
+  it('is heard as far over as its contact, and from all round in the Fields alone', () => {
+    // As loud in one ear as in the other it covered the wash, and the wash is what says the
+    // bearing: the side a contact was heard on fell from 8 dB to 1. By the contact's own pan
+    // it still stood 3 nearer the middle, because the Web Audio API has two laws for a
+    // panner, one for a sound with one side and one for a sound with two.
+    const { cos, sin, PI, max } = Math;
+    const oneSide = (pan: number) => sin(((pan + 1) * PI) / 4) / cos(((pan + 1) * PI) / 4);
+    const twoSides = (pan: number) => {
+      const [far, over] = [cos((pan * PI) / 2) ** 2, sin((pan * PI) / 2) ** 2];
+      return Math.sqrt((1 + over) / far);
+    };
+    for (let pan = 0; pan < 0.99; pan += 0.03) {
+      assert.ok(Math.abs(db(twoSides(asFarOver(pan)) / oneSide(pan))) < 1e-6, `at ${pan}`);
+      assert.equal(asFarOver(-pan), -asFarOver(pan));
+    }
+    assert.ok(max(...[0.2, 0.5, 0.9].map((pan) => db(oneSide(pan) / twoSides(pan)))) > 2.5);
+
+    for (const biome of RINGING) {
       const { voice, side, inputs, context } = struckIn(biome, { bearing: 0.2 });
       const own = (voice as unknown as { panner: StubStereoPannerNode }).panner.pan;
       const first = side.pan.writes[0]!;
       assert.equal(first.method, 'setValueAtTime', 'its first strike slides in from the middle');
       const nowhere = biome === Biome.ResonanceField;
-      assert.equal(first.value, nowhere ? 0 : own.target, Biome[biome]);
+      assert.equal(first.value, nowhere ? 0 : asFarOver(own.target), Biome[biome]);
       context.advance(TICK_S);
       voice.update(inputs({ biome, bearing: 2.6 }), context.currentTime);
       assert.ok(own.target < 0);
-      assert.equal(side.pan.target, nowhere ? 0 : own.target, `${Biome[biome]}, across`);
+      assert.equal(side.pan.target, nowhere ? 0 : asFarOver(own.target), `${Biome[biome]}, across`);
     }
   });
 
@@ -328,63 +391,113 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
     assert.ok(opens({ tier: ResolutionTier.Track, rangeM: 200 }) > TAIL_TOP_HZ);
   });
 
+  it('rings news out in full, whatever its contact was in the middle of', () => {
+    // The strikes of a contact have one gain between them. The last one's letting go, or the
+    // fall that was written for one taken back, came down inside the swell of the next: news
+    // is the strike that comes at any moment, and it lost up to 30 dB of what says so.
+    const news = { tier: Classification, breaksInS: 0 };
+    for (const biome of BIOMES) {
+      // A torn one is never twice as loud, so there is nothing to hold it to.
+      if (TAILS[biome] === null || TAILS[biome].torn !== undefined) continue;
+      const { context, ring } = struckIn(biome, news);
+      const alone = peakOf(ring.gain.writes, 0);
+      let [worst, at] = [0, ''];
+      for (const turn of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+        for (let ticks = 20; ticks < 34; ticks++) {
+          const { voice, ring, inputs, run } = rig(turn, context);
+          run(ticks * TICK_S, { biome, known: true });
+          const now = context.currentTime;
+          voice.update(inputs({ biome, ...news }), now);
+          const lost = db(alone / peakOf(ring.gain.writes, now));
+          if (lost > worst) [worst, at] = [lost, `${ticks} ticks in, turn ${turn}`];
+        }
+      }
+      assert.ok(worst < 0.2, `${Biome[biome]}: ${worst.toFixed(1)} dB short, ${at}`);
+    }
+  });
+
   it('takes back the tail of a strike that is taken back, and of no other', () => {
-    // docs/invariants.md, 25. A family's strikes are on the clock ahead of the caller, and
-    // so is what they leave. One that has sounded is owed its answer: the trench's comes
-    // after the next snapshot, which may be the one that lets a fixture go.
+    // docs/invariants.md, 25. A strike is on the clock ahead of the caller, and so is what it
+    // leaves. Taken back it leaves nothing, not even the last one's letting go undone, which
+    // it had put out of its own way.
+    const context = new HeadlessAudioContext();
+    for (const biome of RINGING) {
+      for (const gap of [0.05, 0.11, 0.2, 0.3, 0.45, 0.6, 0.9]) {
+        const taken = bareTail(biome, context);
+        const never = bareTail(biome, context);
+        for (const { tail } of [taken, never]) tail.strike(1, 0.5, 1200);
+        for (const at of [1 + gap, 1 + 2 * gap]) taken.tail.strike(at, 1, 900);
+        taken.tail.takeBack(1 + gap / 2);
+        for (const param of ['gain', 'top'] as const) {
+          const [is, was] = [played(taken[param].writes), played(never[param].writes)];
+          const off = Array.from({ length: 100 }, (_, i) =>
+            Math.abs(is(1 + i / 50) - was(1 + i / 50))
+          );
+          assert.ok(
+            Math.max(...off) < 1e-9,
+            `${Biome[biome]}, ${gap} s apart: its ${param} is off`
+          );
+        }
+      }
+    }
+
+    // And the voice takes one back wherever it takes back the strike.
     const swarm = { tier: Classification, faction: Faction.Directorate };
+    const unplaced = { tier: Contact, bearing: undefined, rangeM: undefined };
     for (const [from, to, what] of [
       [swarm, {}, 'a click rang on once the hull had no name'],
-      [{}, { tier: Contact, bearing: undefined, rangeM: undefined }, 'a Tier-1 contact rang'],
+      [{}, unplaced, 'a Tier-1 contact rang'],
+      [{}, { breaksInS: 0.2 }, 'the thump that news replaced rang on under it'],
     ] as const) {
       let committed = 0;
-      for (let demoted = 5; demoted <= 40; demoted++) {
-        const { voice, ring, run, inputs, context } = rig();
-        run(demoted * TICK_S, from);
+      for (let ticks = 5; ticks <= 40; ticks++) {
+        const { voice, ring, run, inputs } = rig(0.3, context);
+        run(ticks * TICK_S, from);
         const now = context.currentTime;
         const due = ring.gain.writes.filter(({ at, value }) => at > now + 0.06 && value > 0);
         const before = ring.gain.writes.length;
         voice.update(inputs(to), now);
         if (due.length === 0) continue;
         committed++;
-        const since = ring.gain.writes.slice(before);
-        const cancel = since.find((write) => write.method === 'cancel');
-        assert.ok(cancel !== undefined && cancel.at > now, what);
-        assert.ok(
-          due.every(({ at }) => at >= cancel.at),
-          what
-        );
-        assert.equal(since.find((write) => write.method === 'setTargetAtTime')!.value, 0);
+        const cancel = ring.gain.writes.slice(before).find(({ method }) => method === 'cancel');
+        assert.ok(cancel !== undefined && due.every(({ at }) => at >= cancel.at), what);
       }
-      assert.ok(committed > 0, 'no demotion left anything committed, so this proved nothing');
+      assert.ok(committed > 0, `nothing was ever committed, so this proved nothing: ${what}`);
     }
 
-    const { voice, inputs, context, level } = rig();
+    const { voice, inputs, level } = rig(0.3, context);
     const fixture = { tier: Classification, biome: Biome.AbyssalTrench };
-    voice.update(inputs({ ...fixture, struck: true, breaksInS: 0 }), 0);
+    const heard = context.currentTime;
+    voice.update(inputs({ ...fixture, struck: true, breaksInS: 0 }), heard);
     context.advance(TICK_S);
-    voice.update(inputs({ ...fixture, struck: false, freshness: 0.99 }), TICK_S);
-    assert.ok(level(0.45) > 0.1, 'a strike that was heard was not answered');
+    voice.update(inputs({ ...fixture, struck: false, freshness: 0.99 }), context.currentTime);
+    assert.ok(level(heard + 0.45) > 0.1, 'a strike that was heard was not answered');
   });
 });
 
 describe('a tail nobody can hear is not rendered (§12)', () => {
   it('leaves the graph when it has rung out, and builds nothing to come back', () => {
-    const { voice, side, bus, inputs, context } = rig();
-    let joined = 0;
-    voice.update(inputs({ biome: Biome.KelpForest }), 0);
-    const built = context.nodes.length;
-    for (let tick = 0; tick < 200; tick++) {
-      voice.update(inputs({ biome: Biome.KelpForest }), context.currentTime);
-      if (side.outputs.length > 0) joined++;
-      assert.ok(side.outputs.length <= 1, 'joined twice');
-      context.advance(TICK_S);
-    }
-    assert.equal(context.nodes.length, built);
-    assert.ok(joined > 0 && joined < 120, `rendered on ${joined} ticks of 200`);
-    voice.stop(context.currentTime);
-    context.advance(1);
-    assert.ok(!side.reaches(bus), 'it outlived its voice');
+    const rendered = (biome: Biome): number => {
+      const { voice, side, bus, inputs, context } = rig();
+      let joined = 0;
+      voice.update(inputs({ biome }), 0);
+      const built = context.nodes.length;
+      for (let tick = 0; tick < 200; tick++) {
+        voice.update(inputs({ biome }), context.currentTime);
+        if (side.outputs.length > 0) joined++;
+        assert.ok(side.outputs.length <= 1, 'joined twice');
+        context.advance(TICK_S);
+      }
+      assert.equal(context.nodes.length, built);
+      voice.stop(context.currentTime);
+      context.advance(1);
+      assert.ok(!side.reaches(bus), 'it outlived its voice');
+      return joined;
+    };
+    const ruins = rendered(Biome.CoralRuins);
+    assert.ok(ruins > 0 && ruins < 140, `rendered on ${ruins} ticks of 200`);
+    // One of the kelp's own was under the contact's wash from end to end (#2239).
+    assert.equal(rendered(Biome.KelpForest), 0);
   });
 
   it('is made of what was made with the graph, and not on a contact’s tick', () => {

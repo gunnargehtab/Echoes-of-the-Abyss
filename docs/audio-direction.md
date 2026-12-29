@@ -344,19 +344,19 @@ second everywhere now, and what is heard after it is the water's.
 | --- | --- | --- |
 | Open mid-water | 2.5 s | Swells behind the thump, and holds until 0.4 s |
 | Thermal Vein | 1.2 s | Torn into gusts for half a second, and never the same way twice |
-| Kelp Forest | 0.8 s | Hardly there: close and dead |
+| Kelp Forest | 0.8 s | It has none of its own. This is the wash by itself: close and dead |
 | Abyssal Trench | 2.5 s | Nothing for 180 ms, and then it swells until 0.4 s. The trench answers late |
 | Resonance Field | 2.5 s | Swells as in the open, and from all round |
-| Coral Ruins | 1.2 s | Four hard reflections inside 150 ms, and then what is left of them |
+| Coral Ruins | 0.8 s | Four hard reflections inside 150 ms, and after them only the wash |
 
 Six rules keep it from costing what the voice is for:
 
 - **It is not the thump, and none of it is in the contacts' band.** It is noise from 300 Hz up, and
   each ear has its own. The thump's own reverberation would be 72 Hz held for two seconds by every
   contact on the bus, which is the hum §3 did away with.
-- **It is heard where its contact is**, by §3's one rule. As loud in one ear as the other it covered
-  the wash, which is what says the bearing: the side a contact stood on fell from 8 dB to 1. Only
-  the Fields do that, because *unlocatable* is what they are.
+- **It is heard as far over as its contact**, by §3's one rule. As loud in one ear as the other it
+  covered the wash, which is what says the bearing: the side a contact stood on fell from 8 dB to 1.
+  Only the Fields do that, because *unlocatable* is what they are.
 - **It comes through what its contact comes through**, the same low-pass, so far water and a lower
   tier dull it too, and its top goes first. It is never brighter than 1,800 Hz: let through whole,
   they brought eight tracks close by to within half a decibel of being lit (§12).
@@ -366,13 +366,15 @@ Six rules keep it from costing what the voice is for:
 - **A contact that is no longer news stands back 10 dB in its tail**, where its thump stands back 5.
   Tails are what fills the water between thumps, and a skirmish keeps eight contacts sounding: at
   five, eight in the open put 4 dB on everything between 300 Hz and 3 kHz. At ten the mix is as full as
-  it was, to within one. An arrival rings, and so does all of it for a player gone quiet (§4).
-- **A family gives its water no more than a thump does** (§8), however often it strikes: the oftener,
-  the less each time. The Knights' drone strikes nothing and leaves nothing.
+  it was, to within one, or two emptier in kelp. An arrival rings, and so does all of it for a player
+  gone quiet (§4).
+- **None gives its water more for striking oftener**: a family (§8), or a creature that has turned
+  (§3), leaves less each time. The Knights' drone strikes nothing and leaves nothing.
 
 It is written out and not reverberated, as the score's is (§10), and §12 has the price of the other
-way. Read back off the mix (`tools/audio-meter`, `tail:*`), the long ones fall in 2.3 to 2.6 s, the
-short in 1.0 to 1.2 and the kelp's in 0.7 to 0.8. All six had read alike, to a tenth.
+way. Read back off the mix (`tools/audio-meter`, `tail:*`), the long ones fall in 2.4 to 2.6 s and the
+vein's in 1.1 to 1.3. What kelp leaves is gone in 0.7 to 0.8, and what the ruins do in 0.6 to 0.8. The
+noise is a new one each time, so a reading moves by a tenth. All six had read alike, to within one.
 
 Only a contact has one. What is aboard is dry, the ping by name (§5), and so are the ping's echoes.
 The exposure strike has a tail of its own, and residue is nothing but tail already (§6).
@@ -757,7 +759,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | The same two once known | -33 | -29.4, -30.3 |
 | And with the force running silent | -28 | -24.0, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
-| A creature turning, and eight of them roused with the force running silent | | -21.0, -13.7 |
+| A creature turning, and eight of them roused with the force running silent | | -21.3, -13.8 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |

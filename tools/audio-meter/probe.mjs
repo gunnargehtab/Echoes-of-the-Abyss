@@ -270,7 +270,8 @@ add(
 // --- §9: the water, and what is tuned in it ---------------------------------
 /**
  * One strike in each water and no more of the contact, so what is left is what the water
- * does with it ("The tails"). A mission's fixture is the one thing heard once and let go.
+ * does with it ("The tails"), or in kelp and the ruins the contact's own wash. A mission's
+ * fixture is the one thing heard once and let go.
  */
 for (const [name, biome] of Object.entries(Biome)) {
   if (typeof biome !== 'number') continue;

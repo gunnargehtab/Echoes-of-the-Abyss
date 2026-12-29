@@ -1693,10 +1693,11 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // the horizon, which is the thing under test. A steady state schedules one
     // tick's worth of clusters per tick; twice that plus one is the slack a
     // horizon needs, and a horizon set to seconds rather than to a tick would
-    // blow straight through it. A cluster is its clicks and the one tail they leave: what
-    // the water does with it, its letting go, and its top put up and brought down (§9).
+    // blow straight through it. A cluster is its clicks and the one tail they leave (§9):
+    // room made for it on two parameters, what the water does with it, its letting go, and
+    // its top put up and brought down.
     const perTick = FACTION_TIMBRE[Faction.Directorate].rateHz * ECHO_STEP_S;
-    const cluster = SWARM_LAYERS * 2 + TAILS[Biome.OpenWater].answers.length + 3;
+    const cluster = SWARM_LAYERS * 2 + TAILS[Biome.OpenWater]!.answers.length + 5;
     const allowed = ramps + Math.ceil(perTick * 2 + 1) * cluster;
     const swarm = worstTick(Faction.Directorate);
     assert.ok(

@@ -250,9 +250,9 @@ const ROUSED_DUTY =
  * contact that lost it on being classified would sound like less is known
  * about it rather than more.
  *
- * It is over sooner than the shortest tail there is, so that what goes on after it is the
- * water's (`tail.ts`). It fell at a third of the pace, which is 60 dB in 2.2 s and a tail
- * of its own, the same in kelp as in the open (#2239).
+ * Let go, it falls 60 dB in three quarters of a second, and what is heard after that is the
+ * water's (`tail.ts`), or in kelp nothing. It took 2.2 s, which was a tail in itself, and
+ * the same one in kelp as in the open (#2239).
  */
 export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_S: 0.11 } as const;
 
@@ -485,14 +485,17 @@ function periodAfter(
 }
 
 /**
- * How much of a tail one event leaves, against a thump's — §9, "The tails".
+ * How much of a tail one event leaves, against an ordinary thump's — §9, "The tails".
  *
- * A contact gives its water the same whatever it is, so a family that strikes oftener
- * than a thump leaves less each time. Power adds over the events and this is a level,
- * hence the root.
+ * None gives its water more for striking oftener, so a family, or a creature that has turned,
+ * leaves less each time: by the root, since what is held even is power and this is a level.
+ * The quickest come out some way under a thump, because their strikes have one gain between
+ * them and do not add.
  */
-function tailOf(timbre: ContactTimbre | null): number {
-  return timbre === null ? 1 : Math.min(1, Math.sqrt(THUMPS_A_SECOND / timbre.rateHz));
+function tailOf(timbre: ContactTimbre | null, roused: boolean): number {
+  const { LEAST_S, MOST_S } = roused ? ROUSED_WAIT : THUMP_WAIT;
+  const rateHz = timbre?.rateHz ?? 2 / (LEAST_S + MOST_S);
+  return Math.min(1, Math.sqrt(THUMPS_A_SECOND / rateHz));
 }
 
 /**
@@ -1164,7 +1167,7 @@ export class ContactVoice {
    */
   private emit(timbre: ContactTimbre | null, at: number, period: number, interval: number): void {
     const struck = timbre === null && this.accent ? DRIVE_LEVEL.NEWS : 1;
-    this.tail.strike(at, this.rings * struck * tailOf(timbre), this.topHz);
+    this.tail.strike(at, this.rings * struck * tailOf(timbre, this.roused), this.topHz);
     if (timbre !== null && timbre.mechanism === 'reciprocating') {
       const stroke = this.strokePhase;
       this.strokePhase = (stroke + 1) % RECIPROCATING.STROKES;
