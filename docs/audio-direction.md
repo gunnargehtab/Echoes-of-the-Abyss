@@ -452,9 +452,10 @@ nobody's bearing: a contact's own is not touched by it. Seven more rules are its
   ear's own filter, that turn together, and turning together is what the ear makes one thing of, over
   ground that is mostly vents and roars.
 - **Nor are they a hull.** They are four at once, in no direction, over the band a thump is in, and
-  each turns at an interval that none of the families has. They stand 3 to 11 % clear of the nearest,
-  where §8.1 keeps the families a fifth from each other: at that, slower than a flutter, there is room
-  for one beat and not for four.
+  steady, where a thump draws each wait (§3). Each turns at an interval that neither a family nor a
+  creature's roused thump has. They stand 3 to 11 % clear of the nearest, where §8.1 keeps the
+  families 20 % from each other: at that, slower than a flutter, there is room for one steady beat
+  and not for four.
 - **None run where the ground is failing.** *A sector that goes quiet is a sector that has been
   sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register too, and its groan
   (below) would be 3 dB less clear for them to a force running silent. Face Six groans from its first
@@ -469,8 +470,8 @@ nobody's bearing: a contact's own is not touched by it. Seven more rules are its
   because cut stone is louder water than kelp. Either is heard on the way in or not at all, and is
   taken from the water alone: the past, the crystal and the contacts are what a quiet city can hear.
 - **The indraught is not the return.** That is a contact: a mission sounds it, the chart marks it and
-  an objective enters it as a time. This is what the water there does, about twice a minute, and
-  no row of the log says so.
+  an objective enters it. This is what the water there does, about twice a minute, and no row of the
+  log says so.
 - **Nobody's water stays nobody's.** A skirmish map has no place in the atlas, and no one is at home on
   it, so it is its biomes and nothing else. So are the two mission maps the atlas does not place.
   Sector Kell, which is sealed, and Halvard, whose sound is *none*, are not among the works. And what

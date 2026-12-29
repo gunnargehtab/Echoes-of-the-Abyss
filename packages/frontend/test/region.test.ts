@@ -217,7 +217,7 @@ describe('what the regions put in the water (§9)', () => {
         node instanceof StubBiquadFilterNode && node.type === 'bandpass'
     );
     assert.equal(bands.length, WORKS.PUMPS.length * 2);
-    // Noise narrower than the ear's own filter is heard as a note, and seven bands were.
+    // Noise narrower than the ear's own filter is heard as a note, and all eight were.
     for (const { frequency, Q } of bands) {
       const width = frequency.value / Q.value;
       assert.ok(width >= earWidthHz(frequency.value), `${frequency.value} Hz is a note`);
@@ -240,7 +240,8 @@ describe('what the regions put in the water (§9)', () => {
       for (const [from, to] of taken) {
         assert.ok(most < from || least > to, `${hz} a second turns as a contact strikes`);
       }
-      // A tenth of a turn off a multiple, two that fall into step are out of it within five.
+      // A tenth of a turn off a multiple, two that fall into step are out of it in five turns if
+      // they are steady. Straying, they take about five, and seldom more than twelve.
       for (const slower of rates.slice(0, i)) {
         const off = Math.abs(hz / slower - Math.round(hz / slower));
         assert.ok(off > 0.1, `${hz} is near ${Math.round(hz / slower)} times ${slower}`);

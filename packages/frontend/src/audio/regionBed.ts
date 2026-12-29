@@ -32,11 +32,12 @@ export function earWidthHz(hz: number): number {
  * than the ear's own filter, and turning together is what makes one thing of them.
  *
  * It does have a beat, where no other water may, because the Wall is the Consortium's and a
- * beat is theirs (§8). Drawn afresh for each turn it would be heard no less, but a pulse that
- * never repeats is the Commune's, and drawn as widely as a torpedo's screw all four run into
- * some contact's interval, where a steady one fits between them (§8.1). What keeps it from
- * being a hull is that it is four at once, in no direction, over the band a thump is in. Each
- * comes and goes besides. TUNABLE.
+ * beat is theirs (§8). Drawn afresh for each turn it would be heard no less. But every thump
+ * draws its wait (§3), so with §8's families off, as they are unless asked for, a steady beat
+ * is what no contact has. With them on, a pulse that never repeats is the Commune's, and drawn
+ * as widely as a torpedo's screw all four run into some contact's interval, where a steady one
+ * fits between them (§8.1). They are four at once besides, in no direction, over the band a
+ * thump is in, and each comes and goes. TUNABLE.
  */
 export const WORKS = {
   /** Linear, on the world bus. */
@@ -86,8 +87,8 @@ export const SHADOW = {
  * the water rings before and not after: it draws in for some seconds, faster and faster and
  * brighter, and stops, and nothing was struck.
  *
- * It is not *the return*. That is a thing a mission sounds, once, that the chart marks and an
- * objective enters as a time, and this is only what the water does there. TUNABLE.
+ * It is not *the return*. That is a thing a mission sounds, that the chart marks and an
+ * objective enters, and this is only what the water does there. TUNABLE.
  */
 export const INDRAUGHT = {
   LEVEL: 0.12,
