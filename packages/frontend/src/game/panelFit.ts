@@ -15,9 +15,9 @@
  * smaller than 100% does, because the console it raised took their room.
  *
  * `.objectives`' width rule divides by `--panel-type` too, so the override
- * widens the panel as its type shrinks, up to its 288-unit cap. That is wanted:
- * a wider line wraps less, which is height the fit does not have to take out of
- * the type.
+ * widens the panel as its type shrinks, up to its 288-unit cap or, in a window
+ * of 900 px and under, to 10 units from the right edge. That is wanted: a wider
+ * line wraps less, which is height the fit does not have to take out of the type.
  *
  * In a window of 900 px and under the mission log runs under the orders panel,
  * and yields to it in turn: `tellFoot` hands it the foot this fit left (#2341).
