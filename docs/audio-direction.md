@@ -174,7 +174,7 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 ### A storm
 
-A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for thirty seconds and half that for eight more, which is 408, and a harvester has 300. It gathers for twelve seconds first, and only the eye was told (#2262). The rules are the vent's: hulls only, state while one is in the ring, one breath of it as news, and silence as the all-clear. The sound is not, because the answer differs. An eruption is over in four seconds, and a hull too late to leave has only to live through it. A storm goes on, and a hull that waits for the end of a whole one is lost.
+A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for thirty seconds and half that for eight more, which is 408, and a harvester has 300. It gathers for twelve seconds first, and only the eye was told (#2262). The rules are the vent's: hulls only, state while one is in the ring, one breath of it as news, and silence as the all-clear. The sound is not, because the answer differs. An eruption is over in four seconds, and a hull too late to leave has only to live through it. A storm goes on taking hull for as long as one stays, so leaving late is still worth doing.
 
 | State | What the mix does | Why |
 | --- | --- | --- |
@@ -187,9 +187,9 @@ A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for
 
 **It is dry where the vent is wet**, and that is how the two are told apart: snaps with no ring to them from 620 Hz to 1,900, where a vent's bubbles ring between 230 and 850. Like the stir it neither rises nor falls, has no note and keeps no beat, for the reasons above. The Lid's texture is the other thing in that band, and it is narrow, even and has no snap in it.
 
-**Nobody's storm is silent.** An eruption near the ear is heard as weather because it is an event. A storm with none of the player's hulls in it is a place on the chart, and the ring says so.
+**A storm with nobody in it is silent.** An eruption near the ear is heard as weather because it is an event. A storm with none of the player's hulls in it stays a place on the chart, and the ring says so.
 
-**One storm is heard at a time, and it is the one still gathering.** With vents it is the one going off. Half a minute of a storm that stands would hide the whole warning of another, and that is the one a hull can still be got out of early.
+**One storm is heard at a time, and it is the one still gathering.** With vents it is the one going off. Half a minute of a storm that stands would hide the whole warning of another, and that is the one a hull can still be got out of early. The one that stands has its row in the log as it sets in, and no breath.
 
 **No other hazard is voiced.** A current and a kelp bed take no hull.
 

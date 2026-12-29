@@ -517,7 +517,7 @@ add('scene:eruption', { seconds: 36 }, (now, i) => ({
   },
   tuned: around(Biome.ThermalVein),
 }));
-/** The same harvester in a storm, which has all but taken it when the thirty seconds are up. */
+/** And a whole storm, on a hull at a harvester's SIG with enough of its own to come through it. */
 add('scene:storm', { seconds: 54 }, (now) => ({
   self: { fleetSig: 45, ...caught(now - 1) },
   tuned: around(Biome.OpenWater),

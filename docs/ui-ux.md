@@ -562,8 +562,8 @@ return is something the server actually sent.
 - **A storm is said the same way, and says how long it lasts** (#2262):
   `Harvester in a gathering storm — 12 s to clear`, then, if it is still there or sails in later,
   `Harvester caught in a storm — it lasts 38 s`. That is all the time the storm has left to take
-  hull, the eight seconds it subsides over included, because the choice is to leave or to lose the
-  hull. Who is named, and when, is the vent's rule. Its sounds are
+  hull, the eight seconds it subsides over included, because every second a hull stays in it
+  costs hull, and a harvester has less than a whole one takes. Who is named, and when, is the vent's rule. Its sounds are
   [audio-direction.md](audio-direction.md) §4's, "A storm".
 - **A harvester with nothing to do is a chore, not a threat**, and the scope says so in
   the interface's own ink: a dim breathing marker on the hull while the stall lasts, and

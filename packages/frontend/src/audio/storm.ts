@@ -6,7 +6,7 @@
  * the ring on the chart closes. Then it sets in, and the gaps between them fill with one
  * torn sheet of noise that stands at one level for as long as the storm does. That is the
  * difference from a vent, which swells to a bang and is over. Nothing here goes off,
- * because after a bang a player waits, and a hull that waits in a storm is lost to it.
+ * because after a bang a player waits, and every second a hull waits in a storm costs it.
  *
  * It stops when the hull is clear, as the stir does, and like the stir it has no note, no
  * beat and no part that slides (`eruption.ts` says why for each).

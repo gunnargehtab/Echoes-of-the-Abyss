@@ -2985,7 +2985,7 @@ export class EchoRenderer {
   private previousStructures: OwnStructure[] = [];
   /** Where each hull or building went down, for the scope (§5). */
   private readonly losses: { x: number; y: number; atMs: number }[] = [];
-  /** Which vents the player's own hulls stand over, and which of them went off. */
+  /** Which vents and storms the player's own hulls are in, and which vents went off. */
   private readonly ventWatch = new VentWatch();
 
   private destroyed = false;

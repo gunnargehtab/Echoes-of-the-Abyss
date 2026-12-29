@@ -1,7 +1,7 @@
 // #2262 evidence, a drive.mjs --steps module: the opening fleet is sent into the storm in the
 // corner nearest its base on the Abyssal Rift Corridor. What is waited for is each row in
-// turn, since the log is DOM, and then the frame. That storm first stands from about 0:36 to
-// 1:19, so the fleet goes in behind it, and is there when it gathers again at about 2:59.
+// turn, since the log is DOM, and then the frame. That storm first gathers at about 0:29 and has
+// subsided by 1:19, so the fleet goes in behind it, and is there when it gathers again at about 2:59.
 //
 //   VIEW_W=1280 VIEW_H=760 VIEW_DPR=2 SETTINGS_JSON='{"graphicsQuality":"low"}' \
 //     node .claude/skills/run-game/scripts/drive.mjs --out <dir> --faction 1 \
