@@ -44,12 +44,15 @@ export function carriesDecoy(unit: OwnUnit): boolean {
 }
 
 /**
- * The hint bar's words for a DECOY or a MINE that no selected hull can serve
+ * The hint bar's words for a DECOY, a MINE or a CHARGE no selected hull can serve
  * because its mission seated it weapons-cold (docs/ui-ux.md §7), or null where
  * no selected hull is cold. Its own reason: *no armed hull selected* sends the
  * player looking for a gun, and the hull in hand is of a class that has one.
  */
-export function coldRefusal(order: 'DECOY' | 'MINE', units: readonly OwnUnit[]): string | null {
+export function coldRefusal(
+  order: 'DECOY' | 'MINE' | 'CHARGE',
+  units: readonly OwnUnit[]
+): string | null {
   return units.some((unit) => unit.weaponsCold === true)
     ? `${order}: no hull selected is armed in this mission`
     : null;
@@ -57,3 +60,6 @@ export function coldRefusal(order: 'DECOY' | 'MINE', units: readonly OwnUnit[]):
 
 /** The hint bar's words for a DECOY no selected hull can drop (docs/ui-ux.md §7). */
 export const NO_DECOY_TEXT = 'DECOY: no armed hull selected — only a gun carries the suite';
+
+/** The same for a CHARGE, which comes off the same suite (`dropDepthCharge`). */
+export const NO_CHARGE_TEXT = 'CHARGE: no armed hull selected — only a gun carries the suite';

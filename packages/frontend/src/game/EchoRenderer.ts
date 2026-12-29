@@ -237,6 +237,7 @@ import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
 import { FACTION_NAME } from './factions.ts';
 import {
   DREDGE_STRUCK_TEXT,
+  NO_CHARGE_TEXT,
   NO_DECOY_TEXT,
   carriesDecoy,
   coldRefusal,
@@ -1128,9 +1129,12 @@ export const STRUCTURE_SHORT: Record<StructureKind, string> = {
   [StructureKind.BioReactor]: 'BIO',
 };
 
-/** A recharging DECOY's refusal (docs/ui-ux.md §7), on the cell and on `N`. */
-function decoyRechargeText(seconds: number): string {
-  return `DECOY: the suite is recharging — ready in ${Math.ceil(seconds)} s`;
+/**
+ * The refusal of a DECOY or a CHARGE whose suite is recharging (docs/ui-ux.md
+ * §7), on the cell and on its key. One suite serves both, on one clock.
+ */
+function rechargeText(order: 'DECOY' | 'CHARGE', seconds: number): string {
+  return `${order}: the suite is recharging — ready in ${Math.ceil(seconds)} s`;
 }
 
 /** SCREEN with its magazine spent: where it refills (docs/systems-combat.md §5). */
@@ -1154,7 +1158,7 @@ function decoyOrder(units: readonly OwnUnit[]): {
   const ready = armed.filter((u) => u.decoyCooldownS === undefined);
   if (ready.length > 0) return { ready, refusal: null };
   const coolingS = Math.min(...armed.map((u) => u.decoyCooldownS!));
-  return { ready, coolingS, refusal: decoyRechargeText(coolingS) };
+  return { ready, coolingS, refusal: rechargeText('DECOY', coolingS) };
 }
 
 /**
@@ -1169,6 +1173,68 @@ function mineRefusal(units: readonly OwnUnit[]): string | null {
     ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
     : (coldRefusal('MINE', units) ??
         'MINE: no hull selected carries mines — a hull with a gun does');
+}
+
+/**
+ * The hulls a CHARGE press sends and the depth it sets, or why it sends none.
+ * The cell and `C` both read this, as DECOY's do `decoyOrder`.
+ *
+ * The server's own tests, asked per hull (`Match.orderDepthCharge`,
+ * `dropDepthCharge`): the set depth lies outside the dropper's band, its rating
+ * carries a charge there (`depthChargeCarries`, refits counted, #1268), and it
+ * has a suite that is ready. The cell once asked only the first two, so it lit
+ * for a Harvester, a cold hull and a recharging one, and the server dropped the
+ * order without a word (#2283).
+ *
+ * `depth` is the station of the band under the first hull that has a suite, or
+ * null from the Abyssal and where none has one. That hull's depth rather than
+ * the one it is headed for, and a band rather than a rung, because that is the
+ * test the server makes: rung to rung from the ordered depth sent a Mid-Water
+ * hull's charge to the duct's 1,200 m, inside its own band (#1260). One hull
+ * decides, so a mixed-depth squad drops one pattern rather than fanning it out.
+ * Ready or not, so the depth on the key does not jump as a suite recharges.
+ * With an aimed contact (`chargeContact`), its depth instead (#1994), already
+ * resolved for this listener since a contact only carries one at Tier 3+.
+ *
+ * The reason is the one that stays: a hull no wait would let drop there says
+ * its band or its rating, and one that would says how long the wait is.
+ */
+function chargeOrder(
+  units: readonly OwnUnit[],
+  aimed: Contact | null
+): {
+  ready: OwnUnit[];
+  depth: number | null;
+  /** The soonest recharge, when every hull that could drop there is recharging. */
+  coolingS?: number;
+  refusal: string | null;
+} {
+  const armed = units.filter(carriesDecoy);
+  const lead = armed[0];
+  if (lead === undefined) {
+    return { ready: [], depth: null, refusal: coldRefusal('CHARGE', units) ?? NO_CHARGE_TEXT };
+  }
+  const below = BAND_BELOW[depthBandFor(lead.depth)];
+  const depth = aimed?.depth ?? (below === undefined ? null : BAND_STATION_DEPTH_M[below]);
+  if (depth === null) return { ready: [], depth, refusal: 'CHARGE: no band below the Abyssal' };
+  const band = depthBandFor(depth);
+  const crossing = armed.filter((u) => depthBandFor(u.depth) !== band);
+  const able = crossing.filter((u) => depthChargeCarries(u.pressureRating, u.depth, depth));
+  const ready = able.filter((u) => u.decoyCooldownS === undefined);
+  if (ready.length > 0) return { ready, depth, refusal: null };
+  if (able.length > 0) {
+    const coolingS = Math.min(...able.map((u) => u.decoyCooldownS!));
+    return { ready, depth, coolingS, refusal: rechargeText('CHARGE', coolingS) };
+  }
+  const metres = depth.toLocaleString('en-US');
+  return {
+    ready,
+    depth,
+    refusal:
+      crossing.length === 0
+        ? `CHARGE: contact at ${metres} m is in this hull's band`
+        : `CHARGE: a PR-${crossing[0]!.pressureRating} charge implodes before ${metres} m`,
+  };
 }
 
 /**
@@ -5518,28 +5584,28 @@ export class EchoRenderer {
         // Where the charge is set, read before the press: the band it must
         // cross is what the order decides (docs/ui-ux.md §9, #1754). On a
         // contact, the depth `C` would set there (#1994).
-        const aimed = this.chargeContact();
-        const chargeAt = this.chargeDepth(units, aimed);
-        const chargeLive =
-          this.missionLock('depthCharges') === null && this.chargeRefusal(units, aimed) === null;
+        const charge = chargeOrder(units, this.chargeContact());
+        const chargeLive = this.missionLock('depthCharges') === null && charge.refusal === null;
         buttons.push({
           label: 'CHARGE',
           bound: 'depthCharge',
           hover:
             'CHARGE: drop a charge into the band below  \u00b7  it goes off at the depth it is set to',
+          // The wait in the depth's place while there is one, as DECOY has it.
           price:
-            chargeAt === null
+            charge.depth === null || charge.coolingS !== undefined
               ? undefined
-              : `${chargeAt.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(chargeAt)]}`,
+              : `${charge.depth.toLocaleString('en-US')} m ${BAND_LABEL[depthBandFor(charge.depth)]}`,
+          state:
+            charge.coolingS === undefined ? undefined : `ready in ${Math.ceil(charge.coolingS)} s`,
           enabled: chargeLive,
           active: false,
           // The press is on the card, where no contact is under the pointer.
           action: () => this.commandDepthCharge(),
-          refusal:
-            this.missionLock('depthCharges') ?? this.chargeRefusal(units, aimed) ?? undefined,
+          refusal: this.missionLock('depthCharges') ?? charge.refusal ?? undefined,
           reason: withheld('depthCharges'),
-          // Dropped from a gun's rack, as a shot is fired (`dropDepthCharge`).
-          ...(chargeLive && breaks(carriesDecoy)
+          // The drop is a discharge, as a shot is (`dropDepthCharge`).
+          ...(chargeLive && breaks((u) => charge.ready.includes(u))
             ? {
                 warn: SILENT_WARN,
                 hover: `CHARGE breaks silent running  \u00b7  ${spike} on the hull that drops it`,
@@ -7230,33 +7296,6 @@ export class EchoRenderer {
   }
 
   /**
-   * Where the selection's depth charge is set: the station of the band under
-   * the lead hull's own depth (docs/systems-combat.md §8), or null from the
-   * Abyssal.
-   *
-   * The hull's depth rather than the one it is headed for, and a band rather
-   * than a rung, because that is the test the server makes: a charge set
-   * inside its dropper's band is refused (`Match.orderDepthCharge`). Stepping
-   * rung to rung from the ordered depth sent a Mid-Water hull's charge to the
-   * duct's 1,200 m, inside its own band, and greyed the button on a hull still
-   * in Mid-Water but ordered to the Abyssal (#1260). The lead decides, so a
-   * mixed-depth squad drops one pattern rather than fanning it out. Whether
-   * the charge survives the trip is `chargeRefusal`'s question.
-   *
-   * With an aimed contact (`chargeContact`), its depth instead (#1994): the
-   * server takes any depth outside the dropper's band, and a structure on a
-   * 1,500 m floor sits under no station. The contact's depth is already
-   * resolved for this listener, since it only exists at Tier 3+.
-   */
-  private chargeDepth(units: OwnUnit[], aimed: Contact | null = null): number | null {
-    const lead = units[0];
-    if (lead === undefined) return null;
-    if (aimed?.depth !== undefined) return aimed.depth;
-    const below = BAND_BELOW[depthBandFor(lead.depth)];
-    return below === undefined ? null : BAND_STATION_DEPTH_M[below];
-  }
-
-  /**
    * The contact a press of `C` would set the charge to, or null for the band
    * station (#1994, docs/ui-ux.md §9).
    *
@@ -7327,33 +7366,6 @@ export class EchoRenderer {
       }
     }
     return best;
-  }
-
-  /**
-   * Why CHARGE would drop nothing, or null while some selected hull's charge
-   * would be taken.
-   *
-   * The server's own two tests, asked per hull: the set depth must lie outside
-   * the dropper's band, and inside what its rating carries
-   * (`depthChargeCarries`, refits counted). A PR-2 hull's charge set to the
-   * Abyssal imploded at 1,800 m having cost the rack, the launch burst and
-   * Silent Running; the server now refuses it, and the button says so before
-   * the press rather than after (#1268, docs/ui-ux.md §7). Any hull rather than
-   * the lead, because the server takes each hull's drop on its own: a PR-3 hull
-   * in the squad still drops when its PR-2 lead cannot.
-   *
-   * An aimed contact inside every selected hull's band is the first test's
-   * refusal, which the station never meets (#1994).
-   */
-  private chargeRefusal(units: OwnUnit[], aimed: Contact | null = null): string | null {
-    const target = this.chargeDepth(units, aimed);
-    if (target === null) return 'CHARGE: no band below the Abyssal';
-    const band = depthBandFor(target);
-    const crossing = units.filter((u) => depthBandFor(u.depth) !== band);
-    if (crossing.some((u) => depthChargeCarries(u.pressureRating, u.depth, target))) return null;
-    const depth = target.toLocaleString('en-US');
-    if (crossing.length === 0) return `CHARGE: contact at ${depth} m is in this hull's band`;
-    return `CHARGE: a PR-${crossing[0]!.pressureRating} charge implodes before ${depth} m`;
   }
 
   /** `0`: every hull that fights, wherever it is (§9). */
@@ -7512,9 +7524,8 @@ export class EchoRenderer {
    *
    * The band below rather than an arbitrary depth, because that is the decision
    * the weapon exists for: the hull under you is in the next band down, and
-   * getting a charge to it is the whole of the vertical argument. One band down
-   * from where the lead hull is (`chargeDepth`), refused here on the server's
-   * own tests (`chargeRefusal`).
+   * getting a charge to it is the whole of the vertical argument. The depth,
+   * the hulls sent and the refusal are the cell's (`chargeOrder`).
    *
    * `aimed` is the key's contact (`chargeContact`, #1994); the button passes
    * none, so a press on the card sets the station.
@@ -7523,15 +7534,14 @@ export class EchoRenderer {
     if (this.refusedByMission('depthCharges')) return;
     const units = this.selectedUnits();
     if (units.length === 0) return;
-    const refused = this.chargeRefusal(units, aimed);
-    if (refused !== null) {
-      this.refuse(refused);
+    const { ready, depth, refusal } = chargeOrder(units, aimed);
+    if (refusal !== null) {
+      this.refuse(refusal);
       return;
     }
-    const target = this.chargeDepth(units, aimed)!;
     this.callbacks.onDepthCharge(
-      units.map((u) => u.id),
-      target
+      ready.map((u) => u.id),
+      depth!
     );
   }
 

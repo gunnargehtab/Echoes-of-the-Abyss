@@ -752,7 +752,8 @@ export interface OwnUnit {
   /** Seconds until the next torpedo is aboard, while rearming at a depot. */
   rearmRemainingS?: number;
   /**
-   * Seconds until the decoy suite can fire again. Absent when it is ready.
+   * Seconds until the decoy suite can fire again, a decoy or a depth charge.
+   * Absent when it is ready.
    *
    * Sent for the same reason the magazine is: a countermeasure the player
    * cannot see the state of is one they will reach for at the moment it is
@@ -765,9 +766,9 @@ export interface OwnUnit {
    * drops its decoy, its mine and its depth charge. Absent on every armed hull, and on a class
    * with no gun, whose kind already says so.
    *
-   * Sent because `kind` cannot say it, and docs/ui-ux.md §7 wants DECOY and
-   * MINE greyed with a reason before the press rather than dropped after it
-   * (#2218). Own hulls only: which of another party's hulls is unarmed is
+   * Sent because `kind` cannot say it, and docs/ui-ux.md §7 wants DECOY, MINE
+   * and CHARGE greyed with a reason before the press rather than dropped after
+   * it (#2218, #2283). Own hulls only: which of another party's hulls is unarmed is
    * nothing a listener has resolved.
    */
   weaponsCold?: true;
