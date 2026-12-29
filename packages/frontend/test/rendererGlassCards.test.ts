@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
+import { addComponent } from 'bitecs';
 import { CanvasTextMetrics, Container, Graphics, Text, type GraphicsPath } from 'pixi.js';
 import {
   Faction,
@@ -52,6 +53,9 @@ import {
 import { Match } from '../../backend/src/sim/match.ts';
 import { missionMapById } from '../../backend/src/sim/maps/index.ts';
 import { MISSIONS, missionById } from '../../backend/src/sim/missions/index.ts';
+import { Terrain } from '../../backend/src/sim/terrain.ts';
+import { Countermeasure, Craft } from '../../backend/src/sim/components.ts';
+import { spawnUnit } from '../../backend/src/sim/world.ts';
 import { FACTION_PALETTE, sigColor, UI } from '../src/game/palette.ts';
 import { CHROME, contrast, DRESS, HUD_DRESS, laid } from '../src/game/hudDress.ts';
 import { kitFor, type DressKit } from '../src/game/hudDressKit.ts';
@@ -2681,6 +2685,176 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         dispatchWindow('keydown', { code: 'KeyN' });
         dispatchWindow('keyup', { code: 'KeyN' });
         assert.deepEqual(world.log.first('onDeployNoisemaker')?.[0], [taken[0]!.id]);
+      } finally {
+        world.teardown();
+      }
+    }
+  });
+
+  /**
+   * #2283. A charge comes off the countermeasure suite, so the server drops the
+   * order of a hull with none and of one whose suite is recharging, and CHARGE
+   * asked about neither. It drops a deck's craft's too, which has a suite and
+   * takes no order (`Match.owns`). Held against the real match over every selection from a
+   * fleet that has each kind, in both orders, since the first hull with a suite
+   * sets the depth: `C` sends exactly the hulls the server serves at the depth
+   * on the key, and the key is lit exactly when that is one or more.
+   */
+  it('lights CHARGE exactly where the server drops one, and sends only the hulls that can', async () => {
+    const match = new Match(undefined, {
+      fauna: false,
+      seed: 61,
+      terrain: new Terrain(12000, 12000, 200),
+    });
+    match.addPlayer(0, Faction.Bathyarch);
+    const seat = (kind: UnitKind, depth: number, more: { weaponsCold?: boolean } = {}): number =>
+      spawnUnit(match.world, {
+        kind,
+        slot: 0,
+        faction: Faction.Bathyarch,
+        x: 6000,
+        y: 6000,
+        depth,
+        ...more,
+      });
+    // Where a charge from each is set: the station of the band under it.
+    const station = new Map<number, number | null>([
+      [seat(UnitKind.Harvester, 900), null],
+      [seat(UnitKind.Corvette, 300, { weaponsCold: true }), null],
+      [seat(UnitKind.Corvette, 300), 1000],
+      [seat(UnitKind.Corvette, 900), 2400],
+      [seat(UnitKind.AbyssalSubmersible, 900), 2400],
+    ]);
+    const cooling = [seat(UnitKind.Corvette, 300), seat(UnitKind.AbyssalSubmersible, 900)];
+    station.set(cooling[0]!, 1000).set(cooling[1]!, 2400);
+    for (const id of cooling) Countermeasure.cooldownRemainingS[id] = 9;
+    // A carrier, and a craft off its deck as `flightSystem` launches one. Last,
+    // so that it leads the selection in the order that is reversed.
+    const gantry = seat(UnitKind.Gantry, 300);
+    const spark = seat(UnitKind.Spark, 300);
+    addComponent(match.world, Craft, spark);
+    Craft.carrier[spark] = gantry;
+    Craft.enduranceRemainingS[spark] = 60;
+    station.set(gantry, null).set(spark, null);
+    let own: EchoSnapshot | undefined;
+    while (own === undefined) own = match.update(1000 / SIM.TICK_HZ)?.get(0);
+    const fleet = own.units.filter((unit) => station.has(unit.id));
+    assert.equal(fleet.length, station.size, 'the premise: every hull is its owner’s to order');
+
+    /** What the server serves, its suites as they stood before it was asked. */
+    const served = (id: number, depth: number): boolean => {
+      const before = Countermeasure.cooldownRemainingS[id]!;
+      const took = match.orderDepthCharge(0, id, depth) !== 0;
+      Countermeasure.cooldownRemainingS[id] = before;
+      return took;
+    };
+    const world = await squad([], WIDE);
+    try {
+      const chart = world.chart as unknown as {
+        selected: Set<number>;
+        onSelectionChanged(): void;
+      };
+      const seen = { lit: 0, grey: 0, passedOver: 0 };
+      for (const units of [fleet, [...fleet].reverse()]) {
+        // No canned structure: one shares an id with a hull seated here, and
+        // selecting the hull would open its yard's page.
+        world.chart.applySnapshot({ ...cannedSnapshot(302), units, structures: [] });
+        for (let pick = 1; pick < 1 << units.length; pick++) {
+          const picked = units.filter((_, i) => (pick >> i) & 1).map((unit) => unit.id);
+          chart.selected.clear();
+          for (const id of picked) chart.selected.add(id);
+          chart.onSelectionChanged();
+          world.log.calls.length = 0;
+          dispatchWindow('keydown', { code: 'KeyC' });
+          dispatchWindow('keyup', { code: 'KeyC' });
+          world.frame(1);
+          const lead = picked.find((id) => station.get(id) !== null);
+          const depth = lead === undefined ? null : station.get(lead)!;
+          const takes = depth === null ? [] : picked.filter((id) => served(id, depth));
+          const where = `${picked.join(', ')} at ${depth} m`;
+          const order = world.log.first('onDepthCharge');
+          assert.deepEqual(order?.[0] ?? [], takes, `sent: ${where}`);
+          if (takes.length > 0) assert.equal(order?.[1], depth, `set to: ${where}`);
+          const { cell } = key(world, 'CHARGE');
+          assert.equal(cell.enabled, takes.length > 0, `lit: ${where}`);
+          if (takes.length === 0) {
+            assert.ok(cell.refusal, `a reason: ${where}`);
+            assert.equal(chartOf(world).hintEntry().text, cell.refusal, `said by C: ${where}`);
+          }
+          seen[takes.length > 0 ? 'lit' : 'grey'] += 1;
+          if (takes.length > 0 && takes.length < picked.length) seen.passedOver += 1;
+        }
+      }
+      for (const [what, count] of Object.entries(seen)) assert.ok(count > 0, `none ${what}`);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  /** The words of the above (docs/ui-ux.md §7, §9): the reason is the hull's own. */
+  it('says why CHARGE is grey: no gun, a cold hull, a craft, a suite recharging', async () => {
+    const depth = 300;
+    const as = (patch: Partial<OwnUnit>) => (unit: OwnUnit) =>
+      unit.id === 11 ? { ...unit, depth, depthOrder: undefined, ...patch } : unit;
+    const unarmed = 'CHARGE: no armed hull selected — only a gun carries the suite';
+    const cold = 'CHARGE: no hull selected is armed in this mission';
+    const craft = 'CHARGE: a craft takes no orders, and its carrier has no gun';
+    const recharging = 'CHARGE: the suite is recharging — ready in 9 s';
+    for (const [ids, patch, refusal, line] of [
+      [[13], {}, unarmed, null],
+      [[11], { weaponsCold: true }, cold, null],
+      [[11, 13], { weaponsCold: true }, cold, null],
+      [[11], { kind: UnitKind.Spark }, craft, null],
+      [[11, 13], { kind: UnitKind.Spark }, craft, null],
+      [[11], { decoyCooldownS: 8.2 }, recharging, 'ready in 9 s'],
+      // No wait would light it, so the reason is the one that stays.
+      [
+        [11],
+        { depth: 900, decoyCooldownS: 8.2 },
+        'CHARGE: a PR-2 charge implodes before 2,400 m',
+        '2,400 m ABYSS',
+      ],
+      [[11], {}, undefined, '1,000 m MID'],
+      // A Harvester in the Mid-Water beside it sets no charge, first or not.
+      [[13, 11], {}, undefined, '1,000 m MID'],
+    ] as const) {
+      const world = await squad([...ids], WIDE, as(patch));
+      try {
+        const where = `${ids.join(', ')} ${JSON.stringify(patch)}`;
+        assert.equal(key(world, 'CHARGE').cell.refusal, refusal, where);
+        assert.equal(said(world, 'CHARGE')[1], line, where);
+        // One predicate for the suite's keys, so DECOY and MINE say it as well.
+        if (refusal === craft) {
+          for (const label of ['DECOY', 'MINE']) {
+            const { cell } = key(world, label);
+            assert.equal(cell.enabled, false, `${label}: ${where}`);
+            assert.equal(cell.refusal, craft.replace('CHARGE', label), where);
+          }
+        }
+      } finally {
+        world.teardown();
+      }
+    }
+    // The key warns for the hulls its press sends (§7): not for a silent hull
+    // whose suite is recharging, beside a loud one that drops.
+    const beside = (silent: number) => (unit: OwnUnit) => {
+      if (unit.id !== 11 && unit.id !== 12) return unit;
+      const drops = unit.id === 12;
+      return {
+        ...unit,
+        depth,
+        depthOrder: undefined,
+        silentRunning: unit.id === silent,
+        decoyCooldownS: drops ? undefined : 8.2,
+      };
+    };
+    for (const [silent, line] of [
+      [11, '1,000 m MID'],
+      [12, SILENT_WARN],
+    ] as const) {
+      const world = await squad([11, 12], WIDE, beside(silent));
+      try {
+        assert.equal(said(world, 'CHARGE')[1], line, `${silent} silent`);
       } finally {
         world.teardown();
       }
