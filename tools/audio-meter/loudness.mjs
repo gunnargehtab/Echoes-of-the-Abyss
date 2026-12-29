@@ -15,10 +15,11 @@
  * an ungated average is dragged down by every silence in the material and
  * reports a bed as quiet because the match had a lull in it.
  *
- * Pure and sample-rate-pinned at 48 kHz. The K-weighting coefficients below
- * are the standard's own, tabulated for 48 kHz, and resampling a mix to meet
- * them would put an interpolator inside the measurement. The renderer is asked
- * for 48 kHz instead (tools/audio-meter/meter.mjs).
+ * Pure, and loudness is read at 48 kHz alone: the K-weighting coefficients below
+ * are the standard's own, tabulated for that. So the renderer is asked for 48 kHz
+ * (tools/audio-meter/meter.mjs) and nothing stands between the mix and the reading.
+ * Only a render asked for at a faster rate is filtered and thinned to it first
+ * (`decimate`, below).
  */
 
 /** The rate the K-weighting coefficients below are specified at. */
