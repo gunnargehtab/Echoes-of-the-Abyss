@@ -540,10 +540,20 @@ describe('the mission log: a box that shrinks keeps its newest line (docs/ui-ux.
       fire();
       assert.equal(host.scrollTop, 400, 'the newest line stays in sight');
 
+      // A browser sends a line's own scroll event before it says the box shrank,
+      // and in the smaller box that place reads as well short of the tail.
+      const scrolled = () =>
+        view.act(() => {
+          (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
+        });
+      host.scrollTop = 340;
+      host.clientHeight = 30;
+      await scrolled();
+      fire();
+      assert.equal(host.scrollTop, 400, 'a shrink is not the player scrolling up');
+
       host.scrollTop = 40;
-      await view.act(() => {
-        (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
-      });
+      await scrolled();
       fire();
       assert.equal(host.scrollTop, 40, 'and a reader is left where they scrolled to');
     } finally {
