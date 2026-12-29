@@ -1,6 +1,6 @@
 /**
- * What the screen says of a vent, and what it hands the mix (#2234) — docs/ui-ux.md §5,
- * §10 and §11, and docs/audio-direction.md §4, "An eruption".
+ * What the screen says of a vent and of a storm, and what it hands the mix (#2234, #2262) —
+ * docs/ui-ux.md §5, §10 and §11, and docs/audio-direction.md §4, "An eruption" and "A storm".
  *
  * `ventWatch.test.ts` holds which vents are the player's business. This holds that the
  * chart asks it, says the answer as a row a player can act on, and puts each sound where
@@ -115,6 +115,38 @@ describe('a vent, on the screen and in the ear', () => {
         );
         assert.equal(Math.sign(heard[1]!.vent!.pan), side);
       }
+    } finally {
+      chart.destroy();
+    }
+  });
+
+  it('says a storm in its own words, and hands the mix that and no vent', async () => {
+    const { chart, rows, heard, send } = await quietChart();
+    try {
+      const { WARNING_S: gathers, ACTIVE_S: stands, DECAY_S: subsides } = HAZARDS.STORM;
+      const storm = (phase: HazardPhase, remainingS: number): HazardState =>
+        vent(1300, 100, { kind: 'resonance-storm', radiusM: 900, phase, remainingS });
+      const units = [hull(1, 1500, 100)];
+      send(1, { units, hazards: [storm(HazardPhase.Dormant, 1)] });
+      rows.length = 0;
+      heard.length = 0;
+      send(2, { units, hazards: [storm(HazardPhase.Warning, gathers)] });
+      send(3, { units, hazards: [storm(HazardPhase.Active, stands)] });
+      send(4, { units: [hull(1, 1500, 1100)], hazards: [storm(HazardPhase.Active, stands - 1)] });
+      assert.deepEqual(
+        rows.map((row) => [row.label, row.focusX, row.focusY]),
+        [
+          [`Harvester in a gathering storm — ${gathers} s to clear`, 1500, 100],
+          [`Harvester caught in a storm — it lasts ${stands + subsides} s`, 1500, 100],
+        ]
+      );
+      assert.deepEqual(
+        heard.map((frame) => frame.storm && [frame.storm.phase, frame.storm.news]),
+        [[HazardPhase.Warning, true], [HazardPhase.Active, true], undefined]
+      );
+      // East of an ear that faces north.
+      assert.ok(heard[0]!.storm!.pan > 0);
+      assert.ok(heard.every((frame) => frame.vent === undefined && !frame.bursts?.length));
     } finally {
       chart.destroy();
     }

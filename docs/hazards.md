@@ -155,6 +155,7 @@ A suppressed field is drawn but inert: no drag, no noise, nothing to route aroun
 - Magnetic interference → disables abilities
 - Buildings take reduced damage
 - Projectiles curve unpredictably
+- A hull in a gathering storm is told: in the log as it gathers and as it sets in, and by ear for as long as it stays ([audio-direction.md](audio-direction.md) §4, "A storm")
 
 ### Faction Interactions
 

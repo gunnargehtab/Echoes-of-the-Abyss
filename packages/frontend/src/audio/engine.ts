@@ -58,6 +58,7 @@ import {
 } from './contactMixer.ts';
 import { ContactVoice, playLockTone } from './contactVoice.ts';
 import { StirBed, playEruption, stirMixFor } from './eruption.ts';
+import { StormBed, stormMixFor } from './storm.ts';
 import { atAudioTime } from './layer.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
@@ -416,6 +417,7 @@ export class AudioEngine {
   private selfBed: SelfBed | null = null;
   private sourBed: SourBed | null = null;
   private stirBed: StirBed | null = null;
+  private stormBed: StormBed | null = null;
   private markBed: MarkBed | null = null;
   private pendingMarks: Map<EchoMarkKind, number> | null = null;
   /** The water itself, by biome (§9). Built and driven beside the tuned bed. */
@@ -673,11 +675,14 @@ export class AudioEngine {
     this.sourBed = sour;
     const stir = new StirBed(context, self);
     this.stirBed = stir;
+    const storm = new StormBed(context, self);
+    this.stormBed = storm;
     this.selfMixer = new SelfMixer({
       bed: (mix, now) => bed.update(mix, now),
       sour: (mix, now) => sour.update(mix, now),
       sourBite: (at) => playSourBite(context, self, at),
       stir: (mix, pan, news, now) => stir.update(mix, this.heardPan(pan), news, now),
+      storm: (mix, pan, news, now) => storm.update(mix, this.heardPan(pan), news, now),
       // Through the hull that is over it, or through the water like any weather.
       eruption: (at, { pan, near, caught }, level) =>
         playEruption(
@@ -961,6 +966,7 @@ export class AudioEngine {
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
     this.sourBed?.update({ gain: 0, rateHz: 0, bleeding: false }, context.currentTime);
     this.stirBed?.update(stirMixFor(undefined), 0, false, context.currentTime);
+    this.stormBed?.update(stormMixFor(undefined), 0, false, context.currentTime);
     this.score?.windDown(context.currentTime, WIND_DOWN_S);
     this.markBed?.update(new Map(), context.currentTime);
     if (this.tunedBed !== null && tuned !== null) {
@@ -1150,7 +1156,7 @@ export class AudioEngine {
   /**
    * A pan as the chosen mode renders it. The contact mixer applies the mode
    * itself; every other panned voice — the ping's returns, the exposure
-   * strike, the tuned bed's corridor, a vent waking and going off — passes
+   * strike, the tuned bed's corridor, a vent and a storm on a hull — passes
    * through here, so mono centres them too rather than leaving the one listener
    * who chose it hearing those off-centre (#1329). Read when the sound is
    * placed, so a toggle mid-match takes effect on the next strike and the next
@@ -1334,6 +1340,8 @@ export class AudioEngine {
     this.sourBed = null;
     this.stirBed?.stop(this.context?.currentTime ?? 0);
     this.stirBed = null;
+    this.stormBed?.stop(this.context?.currentTime ?? 0);
+    this.stormBed = null;
     this.selfMixer?.reset();
     this.selfMixer = null;
     this.pendingSelf = null;

@@ -94,7 +94,7 @@ Ghost markers decay over 20 s. Their voices decay with them: level falls on the 
 
 Hulls and creatures keep the decay: theirs is a sound that was lost, and a fixture's is one that ended. Below Tier 3 nothing has been named, so a fixture there decays like anything else. The interval is the machine's own, sent by the server, and no mechanism of the mix (§8.1).
 
-**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid, a vent working up and the score go with them. All four follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
+**A picture that stops is let go.** The mix hears contacts only on a snapshot, and a voice stops only on one that leaves its contact out or gives its voice to another, so when the picture ends — the match is over, or the signal is lost — every contact voice fades out as a contact leaving does, the echoes and locks still to come are let go, and the residue beds begin §6's slow fade, rather than holding their last level. The plant, the Lid, a vent working up, a storm on a hull and the score go with them. All five follow the fleet, no snapshot is coming to say what it is doing, and a plant held at full under the result card is the mix sounding surer than the server is (#2229). What is left is the water. A snapshot follows every mission's result, the deciding tick's: the chart draws it, and the mix lets it go. A skirmish's result follows its last snapshot instead, at most a fifth of a second after the Bastion fell, so the loss that decided the match is heard and rings out over the card (#2233). The chart's ghosts fade on their own clock, for up to 20 s, so the screen says more than the ear for that time and never less, which is the direction §11 allows. A reconnection's first snapshot brings back every live contact the chart still tracks, in turn (§2), and none of its ghosts: an echo is the end of a sound, and one with no voice of its own would be a contact announced on leaving. A rematch's first is heard as the new match's (#1326). Tuned water (§9) is narrowed rather than let go: the crystal and the player's own corridor stay true with nothing ticking, so they keep sounding, and a corridor read off tracked Spires drops with the picture, since its tracks fade off the chart (#1332).
 
 ---
 
@@ -180,7 +180,26 @@ A vent takes hull from whatever stands over it, and gives twenty-five seconds' w
 
 **It follows the phase the snapshot carries** and keeps no clock of its own. A Knight is told six seconds early ([hazards.md](hazards.md) §1), so the stir is theirs for thirty-one.
 
-**Eruptions, and no other hazard yet.** A current and a kelp bed take no hull. A storm does, and a whole one takes more than a harvester has. But it stands for thirty seconds where an eruption is over in four, and in three more matches, on a map with four of them, nobody had anything in the ring of one in 200 warnings. Its telegraph is still the eye's alone (§12).
+### A storm
+
+A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for thirty seconds and half that for eight more, which is 408, and a harvester has 300. It gathers for twelve seconds first, and only the eye was told (#2262). The rules are the vent's: hulls only, state while one is in the ring, one breath of it as news, and silence as the all-clear. The sound is not, because the answer differs. An eruption is over in four seconds, and a hull too late to leave has only to live through it. A storm goes on taking hull for as long as one stays, so leaving late is still worth doing.
+
+| State | What the mix does | Why |
+| --- | --- | --- |
+| **A storm gathering on a hull** | **Arcs**: short runs of dry snaps, apart from one another, and nearly four times as many of them by the end of the twelve seconds. Heard on the side the storm is, until the hull is clear | State, and the countdown |
+| **The first of it, and its setting in** | A breath of arcs together, which the water stands back for, and again when none of the hulls left there has been named | News |
+| **The storm standing** | The same arcs with a torn sheet of noise filling the gaps, at **one level** for all thirty seconds | State. There is no gap to wait for |
+| **The storm subsiding** | The sheet goes and the arcs draw apart, and the last of them stops when the storm does | It still takes hull, so it is still heard |
+
+**It has no bang.** After a bang a player waits for it to be over. Nor does it swell once it stands, which would promise a top to it. The log says the rest: `caught in a storm — it lasts 38 s`.
+
+**It is dry where the vent is wet**, and that is how the two are told apart: snaps with no ring to them from 620 Hz to 1,900, where a vent's bubbles ring between 230 and 850. Like the stir it neither rises nor falls, has no note and keeps no beat, for the reasons above. The Lid's texture is the other thing in that band, and it is narrow, even and has no snap in it.
+
+**A storm with nobody in it is silent.** An eruption near the ear is heard as weather because it is an event. A storm with none of the player's hulls in it stays a place on the chart, and the ring says so.
+
+**One storm is heard at a time, and it is the one last told of.** With vents it is the one going off first. A storm has no burst, and half a minute of one that stands would hide the whole warning of another. So each row in the log has its breath, on its own side, and the sound stays with that storm until there is news of another or its hulls are clear. Two told of on one snapshot are one breath (§5).
+
+**No other hazard is voiced.** A current and a kelp bed take no hull.
 
 ---
 
@@ -695,6 +714,8 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A creature turning, and eight of them roused with the force running silent | | -21.5, -14.0 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
+| A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |
+| The same storm setting in, and standing | -26, -27 | -22, -24 |
 | Ground groaning, a register up, and giving way, at any SIG | -36, -30, -25 | -32, -27, -23 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
@@ -867,7 +888,7 @@ lit, was hit, ran out of work, was lost. All of it is resolved information about
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
 and §5's cue is far too loud to fire on a guess. Two things are worked out by the client all the
-same, the corridor and the vent under a hull, and what makes them no guess is below.
+same, the corridor and the vent or storm on a hull, and what makes them no guess is below.
 
 **A blow on the hull is audible once per engagement.** The `Damaged` event fires for
 violence only — a gun, ordnance, a creature — never for crush attrition or the shallow
@@ -1040,7 +1061,8 @@ not there rather than an alarm firing on nothing.
 **The vent under a hull is the second** (§4, "An eruption"), and it is an alarm. It may be one
 because nothing was withheld and nothing is left over to get wrong: the ring and its phase are the
 server's, sent to this player as they stand, the hulls are the player's own, and the server burns
-what is within that ring by the same distance from the same centre (`applyEruption`).
+what is within that ring by the same distance from the same centre (`applyEruption`). A storm is read the
+same way (§4, "A storm"; `applyStorm`).
 
 **What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
 Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
@@ -1057,8 +1079,8 @@ gaps:
   now experiences without hearing.
 - **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
   First's does not: it stands as deep as the deepest crystal on its map.
-- **What other documents write as sounds**: a storm's telegraph (#2262), Convocation's bells (#2464)
-  and the held soundings (#2465).
+- **What other documents write as sounds**: Convocation's bells (#2464) and the held soundings
+  (#2465).
 
 ---
 
@@ -1103,7 +1125,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **The last row is the Sounder's call and nothing else's** (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

@@ -42,6 +42,7 @@ import {
 } from '../src/audio/selfVoice.ts';
 import { playSounderCall } from '../src/audio/sounderCall.ts';
 import { CAST, playHail } from '../src/audio/speechVoice.ts';
+import { StormBed, stormMixFor } from '../src/audio/storm.ts';
 import { WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
 
 const MEASURED_AT = 48_000;
@@ -86,6 +87,10 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   stir: (ctx, out) => {
     const vent = { phase: HazardPhase.Warning, progress: 0.5, pan: 0, news: true };
     new StirBed(ctx, out).update(stirMixFor(vent), 0, true, 0);
+  },
+  storm: (ctx, out) => {
+    const storm = { phase: HazardPhase.Active, progress: 0.5, pan: 0, news: true };
+    new StormBed(ctx, out).update(stormMixFor(storm), 0, true, 0);
   },
   eruption: (ctx, out) =>
     playEruption(ctx, out, 2, 0, 1, burstLevelFor({ pan: 0, near: 1, caught: true }, 1)),
