@@ -15,9 +15,12 @@
  * smaller than 100% does, because the console it raised took their room.
  *
  * `.objectives`' width rule divides by `--panel-type` too, so the override
- * widens the panel as its type shrinks, up to its 288-unit cap. That is wanted:
- * a wider line wraps less, which is height the fit does not have to take out of
- * the type.
+ * widens the panel as its type shrinks, up to its 288-unit cap or, in a window
+ * of 900 px and under, to 10 units from the right edge. That is wanted: a wider
+ * line wraps less, which is height the fit does not have to take out of the type.
+ *
+ * In a window of 900 px and under the mission log runs under the orders panel,
+ * and yields to it in turn: `tellFoot` hands it the foot this fit left (#2341).
  */
 
 import { UI_SCALE_MIN } from '../settings/store.ts';
@@ -74,4 +77,26 @@ export function fitPanel(panel: HTMLElement, body: HTMLElement): void {
   const type = fitPanelType(base, Math.min(base, PANEL_TYPE_FLOOR / scale), overflows);
   if (type === base) panel.style.removeProperty('--panel-type');
   else panel.style.setProperty('--panel-type', String(type));
+}
+
+/** Where the orders panel's foot is drawn, in the window's px, for the mission log's cap (App.css). */
+const FOOT = '--orders-foot';
+
+/**
+ * Tell the panels' layer where a fitted panel ends. The log's rule reads it
+ * rather than the orders panel's cap, so the log gives up only the height the
+ * orders on screen take (docs/ui-ux.md §2). Rounded up, so that a part of a
+ * pixel never brings the two together, and written only when it moves, because
+ * a property on the layer restyles all it holds.
+ */
+export function tellFoot(panel: HTMLElement): void {
+  const layer = panel.parentElement;
+  if (layer === null) return;
+  const foot = `${Math.ceil(panel.getBoundingClientRect().bottom)}px`;
+  if (layer.style.getPropertyValue(FOOT) !== foot) layer.style.setProperty(FOOT, foot);
+}
+
+/** Take the foot back once the panel has gone: a log with nothing over it owes no room. */
+export function forgetFoot(layer: HTMLElement | null): void {
+  layer?.style.removeProperty(FOOT);
 }

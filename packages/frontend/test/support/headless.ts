@@ -246,6 +246,11 @@ export class StubElement {
     return this.attributes.get(name) ?? null;
   }
 
+  /** The parent as an element: every node this stub holds is one. */
+  get parentElement(): StubElement | null {
+    return this.parentNode;
+  }
+
   get firstChild(): StubElement | null {
     return this.childNodes[0] ?? null;
   }

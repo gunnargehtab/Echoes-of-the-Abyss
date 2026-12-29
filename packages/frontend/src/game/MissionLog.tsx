@@ -39,6 +39,8 @@ export interface MissionLogProps {
 export function MissionLog({ lines }: MissionLogProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const pinnedToBottom = useRef(true);
+  /** The box's height as its observer last read it, or null where nothing observes. */
+  const boxHeight = useRef<number | null>(null);
   const [folded, toggleFold] = usePanelFold('missionLog');
   const listId = useId();
 
@@ -50,6 +52,22 @@ export function MissionLog({ lines }: MissionLogProps) {
     if (list === null || !pinnedToBottom.current) return;
     list.scrollTop = list.scrollHeight;
   }, [lines, folded]);
+
+  // And follow it when the box itself changes. In a narrow window the orders
+  // panel takes height from this one as it grows (docs/ui-ux.md §2, #2341), and
+  // a box that shrinks keeps its `scrollTop`, so its newest line, the one a
+  // mute player is reading, went under the foot until the next was spoken.
+  useEffect(() => {
+    const list = listRef.current;
+    // The headless test runner may have no ResizeObserver, and lays nothing out.
+    if (list === null || typeof ResizeObserver === 'undefined') return;
+    const size = new ResizeObserver(() => {
+      boxHeight.current = list.clientHeight;
+      if (pinnedToBottom.current) list.scrollTop = list.scrollHeight;
+    });
+    size.observe(list);
+    return () => size.disconnect();
+  }, []);
 
   return (
     <section className={folded ? 'mission-log folded' : 'mission-log'} aria-label="Mission log">
@@ -70,6 +88,10 @@ export function MissionLog({ lines }: MissionLogProps) {
         aria-live="polite"
         onScroll={(event) => {
           const el = event.currentTarget;
+          // Only a scroll in a box that kept its size is the player's. A line's own
+          // scroll event comes before the observer hears of a shrink, and in the
+          // smaller box its place reads as scrolled up.
+          if (boxHeight.current !== null && boxHeight.current !== el.clientHeight) return;
           pinnedToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
         }}
       >

@@ -10,7 +10,13 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { PANEL_TYPE_FLOOR, fitPanel, fitPanelType } from '../src/game/panelFit.ts';
+import {
+  PANEL_TYPE_FLOOR,
+  fitPanel,
+  fitPanelType,
+  forgetFoot,
+  tellFoot,
+} from '../src/game/panelFit.ts';
 import { panelType } from '../src/game/uiScale.ts';
 import { StubElement } from './support/headless.ts';
 
@@ -108,5 +114,24 @@ describe('fitPanel', () => {
     body.clientHeight = 600;
     fitPanel(panel as unknown as HTMLElement, body as unknown as HTMLElement);
     assert.equal(type(), base, 'and grew back');
+  });
+});
+
+describe('tellFoot (docs/ui-ux.md §2, #2341)', () => {
+  it("hands the panels' layer the foot as drawn, rounded up, and takes it back", () => {
+    const layer = new StubElement('div');
+    const panel = layer.appendChild(new StubElement('section'));
+    const told = () => layer.style.getPropertyValue('--orders-foot');
+
+    panel.clientHeight = 310.2;
+    tellFoot(panel as unknown as HTMLElement);
+    assert.equal(told(), '311px', 'never a part of a pixel short of the foot');
+
+    panel.clientHeight = 180;
+    tellFoot(panel as unknown as HTMLElement);
+    assert.equal(told(), '180px', 'and it follows a panel that shrank');
+
+    forgetFoot(layer as unknown as HTMLElement);
+    assert.equal(told(), '', 'a log with no orders over it owes them no room');
   });
 });

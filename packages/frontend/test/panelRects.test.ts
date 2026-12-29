@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { FLOATING_PANELS, HINT_ROW_PANELS, watchPanels } from '../src/game/panelRects.ts';
 import type { PanelRect } from '../src/game/EchoRenderer.ts';
+import { PANEL_TYPE_FLOOR } from '../src/game/panelFit.ts';
 import {
   CAPSULE_ROW_UNITS,
   CONSOLE_HEIGHT,
@@ -17,6 +18,7 @@ import {
   HINT_LINE_HEIGHT,
   MENU_RISE,
   PANEL_CAP_UNITS,
+  panelType,
   READOUT_RISE,
   RIBBON_LABEL_ROOM,
   RIBBON_LABEL_X,
@@ -216,7 +218,7 @@ describe("the floating panels' feet (docs/ui-ux.md §2, #1762)", () => {
   });
 });
 
-describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #2182, #2222)", () => {
+describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #2182, #2222, #2341)", () => {
   // At 900 px and under the log took the window's width. The glass pads it by
   // the navy's band outside that width, which took its left rim off the window:
   // 14 px of it at 100% in the Directorate's glass. Its magnification grows it
@@ -237,9 +239,21 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     return found.at(-1)![1];
   };
   /** A window, the scale its HUD is drawn at, and a navy's band round a panel. */
-  type At = { w: number; h: number; scale: number; pad: number };
-  const px = (value: string, { w, h, scale, pad }: At): number => {
+  type At = {
+    w: number;
+    h: number;
+    scale: number;
+    pad: number;
+    /** The orders panel's type, the scale's own where a test does not say. */
+    type?: number;
+    /** The orders panel's foot as `tellFoot` hands it over, 0 with no such panel. */
+    foot?: number;
+  };
+  const px = (value: string, at: At): number => {
+    const { w, h, scale, pad } = at;
     const sum = value
+      .replace(/var\(--panel-type, 1\)/g, String(at.type ?? panelType(scale)))
+      .replace(/var\(--orders-foot, 0px\)/g, String(at.foot ?? 0))
       .replace(/var\(--ui-scale, 1\)/g, String(scale))
       .replace(/var\(--dress-pad, 0px\)/g, String(pad))
       .replace(/var\(--capsule-row-units\)/g, String(CAPSULE_ROW_UNITS))
@@ -276,12 +290,15 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     const height = px(last('.mission-log', 'max-height', narrow), at) + 2 * at.pad + 2;
     return { left: right - width * at.scale, right, top: foot - height * at.scale, foot };
   };
-  /** The orders panel's left edge, and its foot at its height's cap. */
-  const ordersBox = (at: At): { left: number; foot: number } => {
+  /** The orders panel's sides, and its foot at its height's cap. */
+  const ordersBox = (at: At): { left: number; right: number; foot: number } => {
     const narrow = at.w <= 900;
     const cap = px(last('.objectives', 'max-height', narrow), at) + 2 * at.pad + 2;
+    const width = px(last('.objectives', 'width', narrow), at) + 2 * at.pad + 2;
+    const left = drawn('.objectives', 'left', at);
     return {
-      left: drawn('.objectives', 'left', at),
+      left,
+      right: left + width * at.scale,
       foot: drawn('.objectives', 'top', at) + cap * at.scale,
     };
   };
@@ -397,19 +414,89 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
 
   it("keep the log's head off the orders panel's foot, at every scale (#2222)", () => {
     // A row past the orders panel's cap can be scrolled to, and one under the
-    // log cannot, so neither panel's share may reach the other's box.
+    // log cannot, so the log stands under that panel however tall it is drawn.
+    const pad = Math.max(...bands('--dress-band'));
     for (const at of narrowWindows()) {
       if (at.h < 420) continue;
-      const pad = Math.max(...bands('--dress-band'));
       const orders = ordersBox({ ...at, pad: Math.max(...bands('--dress-band-small')) });
-      const log = logBox({ ...at, pad });
-      assert.ok(log.top > orders.foot, `${at.said}: ${log.top} over ${orders.foot}`);
-      // The title is 29 units, and a speaker over one line of speech 45 at most.
-      const inside = (log.foot - log.top) / at.scale - 2 * pad - 2;
-      assert.ok(inside >= 74 - 0.01, `${at.said}: ${inside} units inside the log`);
-      // At 100% and under, the orders panel keeps the whole of its share.
-      const cap = orders.foot / at.scale - 74 - 2;
-      if (at.scale <= 1) assert.ok(Math.abs(cap - 0.26 * at.h) < 0.01, `${at.said}: ${cap}`);
+      const head = drawn('.objectives', 'top', at);
+      for (const share of [0.25, 0.5, 0.75, 1]) {
+        const foot = head + share * (orders.foot - head);
+        const log = logBox({ ...at, pad, foot });
+        assert.ok(log.top > foot, `${at.said}, ${share} of its cap: ${log.top} over ${foot}`);
+        // The title is 29 units, and a speaker over one line of speech 45 at most.
+        const inside = (log.foot - log.top) / at.scale - 2 * pad - 2;
+        assert.ok(inside >= 74 - 0.01, `${at.said}: ${inside} units inside the log`);
+      }
+    }
+  });
+
+  it('end inside the window, the orders panel at every type it steps down to (#2341)', () => {
+    // Its width is magnified by the zoom, and grows as its type yields.
+    for (const at of narrowWindows()) {
+      const base = panelType(at.scale);
+      const floor = Math.min(base, PANEL_TYPE_FLOOR / at.scale);
+      for (const pad of bands('--dress-band-small')) {
+        for (const type of [base, (base + floor) / 2, floor]) {
+          const { left, right } = ordersBox({ ...at, pad, type });
+          const said = `${at.said}, type ${type.toFixed(2)}, padded by ${pad}: ${right}`;
+          assert.ok(right <= at.w - 10 * at.scale + 0.01, said);
+          // And it is still a column to read in, not the share a scale divided twice.
+          assert.ok(right - left > 100 * at.scale, said);
+        }
+      }
+    }
+    // The header's two parts do not fit side by side in the narrowest column.
+    assert.equal(
+      last('.objectives-title', 'flex-wrap', true),
+      'wrap',
+      'nor does its header run out'
+    );
+  });
+
+  it('leave a status word and its counter room side by side in every window (#2341)', () => {
+    // A row's track may go under its word (`min-width: 0`), so nothing but the
+    // room keeps `12 of 30 s` off the end of `BUDGET`. Their advances are
+    // Chromium's, in em, the widest of the four navies' faces; the row spends 16
+    // on its padding, 14 on its icon and 8 at each of three gaps.
+    const longest = 4.65 + 4.63;
+    const size = (cell: string, at: At): number =>
+      px(
+        last(cell, 'font-size', true).replace(/([\d.]+)rem/g, (_, n) => `${Number(n) * 16}px`),
+        at
+      );
+    for (const at of narrowWindows()) {
+      const base = panelType(at.scale);
+      for (const pad of bands('--dress-band-small')) {
+        for (const type of [base, Math.min(base, PANEL_TYPE_FLOOR / at.scale)]) {
+          const here = { ...at, pad, type };
+          const room = px(last('.objectives', 'width', true), here) - 16 - 14 - 3 * 8;
+          const word = size('.objectives-status', here);
+          assert.equal(size('.objectives-progress', here), word, 'one size on one line');
+          assert.equal(size('.objectives-clock', here), word, 'one size on one line');
+          const said = `${at.said}, type ${type.toFixed(2)}, padded by ${pad}`;
+          // What the tracks fall short by, the words take out of the gap between them.
+          const gap = 8 - Math.max(0, longest * word - room);
+          assert.ok(gap >= 4, `${said}: ${gap} between a word and its counter`);
+        }
+      }
+    }
+  });
+
+  it('give the orders panel all the room but the least log (#2341)', () => {
+    // §2: the window's height in HUD units less 426, and no share of the window.
+    for (const at of narrowWindows()) {
+      const cap = ordersBox(at).foot / at.scale - 74 - 2;
+      const room = Math.max(100, at.h / at.scale - 426);
+      assert.ok(Math.abs(cap - room) < 0.01, `${at.said}: ${cap}, not ${room}`);
+    }
+  });
+
+  it('take no height from the log for orders that leave it room (#2341)', () => {
+    // The log's own share is 18% (§2). A panel's foot at 200 of 1,000 is far over it.
+    for (const scale of [0.75, 1, 1.25]) {
+      const { top, foot } = logBox({ w: 800, h: 1000, scale, pad: 0, foot: 200 });
+      assert.ok(Math.abs(foot - top - 2 * scale - 180) < 0.01, `at ${scale}: ${foot - top}`);
     }
   });
 
