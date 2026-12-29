@@ -6,7 +6,8 @@
  * gesture, and the readers are free. A WeakMap rather than a module-level
  * singleton: a buffer belongs to the context that made it, and holding one
  * after the context closes would pin a dead device handle for the life of the
- * page.
+ * page. The walks (`createDrift`) have a small one of their own, filled when the first
+ * of them is asked for.
  *
  * **Eight seconds, and the length matters** (#2229). It used to be one, on the
  * reasoning that the loop *point* is inaudible under the filters everything

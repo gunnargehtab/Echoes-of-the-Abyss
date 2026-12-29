@@ -8,16 +8,26 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { HazardPhase } from '@echoes/shared';
+import {
+  Biome,
+  Faction,
+  HazardPhase,
+  ResolutionTier,
+  SIM,
+  registerOf,
+  type MissionSpeaker,
+} from '@echoes/shared';
 import {
   HeadlessAudioContext,
   StubBufferSourceNode,
   StubGainNode,
   type AudioBufferLike,
 } from './support/headlessAudio.ts';
+import { ContactVoice } from '../src/audio/contactVoice.ts';
 import { StirBed, burstLevelFor, playEruption, stirMixFor } from '../src/audio/eruption.ts';
 import { MarkBed } from '../src/audio/markBed.ts';
-import { createDrift, createNoiseSource } from '../src/audio/noise.ts';
+import { MenuBed } from '../src/audio/menuBed.ts';
+import { createDrift, createNoiseSource, ensureNoiseBuffer } from '../src/audio/noise.ts';
 import { SELF_BANDS, selfMixFor } from '../src/audio/selfNoise.ts';
 import {
   SelfBed,
@@ -26,10 +36,11 @@ import {
   playExposure,
   playLoss,
   playOwnGuns,
+  playPingTransmit,
   playUnderFire,
 } from '../src/audio/selfVoice.ts';
 import { playSounderCall } from '../src/audio/sounderCall.ts';
-import { playHail } from '../src/audio/speechVoice.ts';
+import { CAST, playHail } from '../src/audio/speechVoice.ts';
 import { WaterBed, waterMixFor } from '../src/audio/waterBed.ts';
 
 const MEASURED_AT = 48_000;
@@ -59,7 +70,7 @@ function read(source: AudioBufferSourceNode | null): { peak: number; power: numb
 const near = (value: number, wanted: number, what: string): void =>
   assert.ok(Math.abs(value / wanted - 1) < 0.02, `${what}: ${value} against ${wanted}`);
 
-/** Everything outside the menu that plays the noise, struck or stood up as the game does it. */
+/** Everything that plays the noise, struck or stood up as the game does it. */
 const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   water: (ctx, out) => {
     new WaterBed(ctx, out).update(waterMixFor([0.5, 0.5, 0, 0, 0, 0]), 0);
@@ -81,12 +92,34 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   'breaking silence': (ctx, out) => playBreakSilence(ctx, out, 2),
   blow: (ctx, out) => playUnderFire(ctx, out, 2),
   guns: (ctx, out) => playOwnGuns(ctx, out, 2, 3),
+  ping: (ctx, out) => playPingTransmit(ctx, out, 2),
   sounder: (ctx, out) => playSounderCall(ctx, out, 2),
-  line: (ctx, out) =>
-    void playHail(ctx, out as GainNode, { voice: 'plateaus', speakerId: 'the-bloom' }, 0, {
-      whisper: false,
-      readingS: 2,
-    }),
+  contact: (ctx, out) => {
+    // Ticked as the mixer does it, for long enough that each voice thumps or strikes. The
+    // wash is Tier 2's and up, and a named navy's voice is another one again.
+    const { Contact, Bearing, Classification } = ResolutionTier;
+    const heard = [
+      { tier: Contact },
+      { tier: Bearing },
+      ...[Faction.Bathyarch, Faction.Pelagia, Faction.Directorate, Faction.Hadron].map(
+        (faction) => ({ tier: Classification, faction })
+      ),
+    ];
+    for (const each of heard) {
+      const voice = new ContactVoice(ctx, out, 0.3);
+      for (let now = 0; now < 6; now += 1 / SIM.ECHO_HZ) {
+        voice.update({ ...each, biome: Biome.OpenWater, freshness: 1 }, now);
+      }
+    }
+  },
+  // Everybody there is, since what a signature is made of is the speaker's register's.
+  lines: (ctx, out) => {
+    for (const speakerId of Object.keys(CAST) as MissionSpeaker[]) {
+      const line = { voice: registerOf(speakerId), speakerId };
+      playHail(ctx, out, line, 0, { whisper: false, readingS: 2 });
+    }
+  },
+  port: (ctx, out) => void new MenuBed(ctx, out, ensureNoiseBuffer(ctx)),
 };
 
 describe('the noise is as loud at every device rate (§12, #2261)', () => {

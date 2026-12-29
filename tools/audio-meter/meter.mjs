@@ -180,14 +180,16 @@ try {
         const floats = new Float32Array(
           bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
         );
-        return decimate(Float64Array.from(floats), rate / RATE);
+        return Float64Array.from(floats);
       });
+      const heard = data.map((channel) => decimate(channel, rate / RATE));
       rows.push({
         name,
-        lufs: integratedLufs(data),
-        loudest: loudestLufs(data),
+        lufs: integratedLufs(heard),
+        loudest: loudestLufs(heard),
+        // Of what the device is handed, before anything over 24 kHz is taken off it.
         truePeak: truePeakDb(data),
-        bands: bandShares(data, RATE),
+        bands: bandShares(heard, RATE),
       });
     }
   };
