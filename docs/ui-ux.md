@@ -74,19 +74,21 @@ px wide and at most 30% of the screen's height; and the mission log bottom-right
 MENU (§12.5), 340 px wide and at most 18%. In a window of 900 px and under the log runs from
 the orders panel's left edge to 10 px from the right. Its foot stands over the depth
 readout as well as over MENU, so it covers neither the depth ladder nor its readout
-(#2222). Its head stands 8 units under the orders panel's foot as that panel is drawn, so no
-objective is covered: the log is a text box and scrolls, so it gives up height first, and only
-as much as the orders on screen need, down to a title, a speaker and one line. The orders panel
-there takes 46% of the window's width, growing as its type yields (§11) and ending at least 10
-units from the right edge. Its height has no share there either: it is as tall as what it holds,
-up to the room over that least log, which is the window's height in HUD units less 426, and never
-under 100 (#2341). Orders that outgrow that room at the smallest type scroll, which a short window
-at a raised scale still does to the longest missions. A window under about 390 px tall does not
-hold both panels, and there the log's head stands over the orders panel's foot. The orders panel
-is the narrow one because it is
-the tall one: in the frames the glass was taken from, about 5,000 px of a 340 px orders
-panel lay in the centre of the water, and at 288 px its edge stops at x 384 of 1,920, a
-fifth of the way across (#2182). Those caps are the panels'
+(#2222). Its head stands at least 8 units under the orders panel's foot as that panel is
+drawn, so no objective is covered: the log is a text box and scrolls, so it gives up height
+first, and only as much as the orders on screen need, down to a title, a speaker and one
+line. The orders panel there takes 46% of the window's width and its glass's band, more
+above 100% and as its type yields (§11), and ends at least 10 units from the right edge. Its
+height has no share there either: it is as tall as what it holds, up to the room over that
+least log, which is the window's height in HUD units less 426, and never under 100 (#2341).
+Orders that outgrow that room at the smallest type scroll. With every row revealed, an
+objective is then out of sight at 100% on 5 of 29 missions at 480 × 800 and 2 at 800 × 900,
+and at 200% on about half at 480 × 1,376. A window under about 390 px tall does not hold
+both panels, and there the log's head stands over the orders panel's foot. The orders panel
+is the narrow one because it is the tall one: in the frames the glass was taken from, about
+5,000 px of a 340 px orders panel lay in the centre of the water, and at 288 px its edge
+stops at x 384 of 1,920, a fifth of the way across (#2182).
+Those caps are the panels'
 whole claim on the water, and they were cut from 40% and 24% (#1532) because at 1440 × 900
 the three together covered a third of what the console leaves. The orders panel has no
 share of its own: it is as tall as what it holds, up to the room between the strip and the
