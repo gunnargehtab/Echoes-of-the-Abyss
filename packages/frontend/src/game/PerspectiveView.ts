@@ -1193,6 +1193,7 @@ export class PerspectiveView {
   private lastShotAt: { x: number; z: number; depthM: number } | null = null;
 
   private faction: Faction = Faction.Bathyarch;
+  /** The player's own hulls in the water: none in a hold (`applySnapshot`). */
   private units: OwnUnit[] = [];
   private structures: OwnStructure[] = [];
   private readonly headings = new Map<number, number>();
@@ -2266,10 +2267,15 @@ export class PerspectiveView {
     // are replaced: the blow's size is the difference (hullHit.ts).
     const struck = this.hpBeforeHits(snapshot);
     this.markLost(snapshot);
+    // A hull in a hold is not in the water, and hears nothing from there
+    // (docs/systems-echo.md §3). The snapshot still lists it, at its carrier,
+    // for the cards. Left out here, once, it is no second model on the carrier,
+    // no ear in the veil and nothing the camera follows (#2337).
+    const afloat = snapshot.units.filter((unit) => unit.aboard === undefined);
     // Which harvesters' cargo rose since the last tick, read before the
     // arrays are replaced: that rise is the dredge biting (siltPlume.ts).
-    this.markDredging(snapshot.units);
-    this.units = snapshot.units;
+    this.markDredging(afloat);
+    this.units = afloat;
     this.structures = snapshot.structures;
     this.ordnance = snapshot.ordnance;
     // Rewritten only when a public layer changed: a field or shoal was born or
@@ -2280,7 +2286,7 @@ export class PerspectiveView {
     const arrivedAt = performance.now();
     this.decorationTickMs = (snapshot.tick * 1000) / SIM.TICK_HZ;
     this.decorationArrivedMs = arrivedAt;
-    this.motion.record(snapshot.units, arrivedAt);
+    this.motion.record(afloat, arrivedAt);
     this.ordnanceMotion.record(snapshot.ordnance, arrivedAt);
     // The bow the server holds (`OwnUnit.heading`, #839), never one read off
     // the last metre moved (#1840). Separation shoves a resting hull a few
@@ -2289,7 +2295,7 @@ export class PerspectiveView {
     // to face the shove. A stopped hull holds the last course it had
     // (docs/systems-echo.md §8), so the drawn bow does too.
     this.headings.clear();
-    for (const unit of snapshot.units) this.headings.set(unit.id, unit.heading);
+    for (const unit of afloat) this.headings.set(unit.id, unit.heading);
     if (this.renderer !== null) this.syncEntities();
     if (struck !== null) this.throwHits(struck);
     this.fireGuns(snapshot);
@@ -3629,9 +3635,9 @@ export class PerspectiveView {
   /**
    * Follow own hulls (docs/free-camera.md §4, "Focus and follow"): the focus
    * glides to their drawn centre and stays on it, at its depth, until a pan,
-   * a focus step, Home or NAV lets go, or the last of them leaves the
-   * snapshot. Ids the snapshot does not hold are ignored, and with none left
-   * nothing moves.
+   * a focus step, Home or NAV lets go, or the last of them leaves the water,
+   * lost or into a hold. Ids of no hull in the water are ignored, and with none
+   * left nothing moves.
    */
   follow(ids: readonly number[]): void {
     if (this.flight) return;

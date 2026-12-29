@@ -9,7 +9,7 @@
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
 import { Graphics, type GraphicsPath } from 'pixi.js';
-import { Biome, HIGH_GRAPHICS, ResolutionTier } from '@echoes/shared';
+import { Biome, HIGH_GRAPHICS, type OwnUnit, ResolutionTier } from '@echoes/shared';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { STUDY_SNOW_NEAR_COUNT, SWIM_COVERAGE_DEFINE, waterReachM } from '../src/game/water.ts';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
@@ -216,6 +216,63 @@ describe('renderer smoke test: the conn view', () => {
         false,
         'the conn view holds nothing else about contacts'
       );
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('leaves a hull in a hold out of the water, and puts it back when it lands (#2337)', async () => {
+    // docs/systems-echo.md §3, "A hull in a hold": a carried hull is not in the water, and
+    // has no ears either. The server still lists it to its owner, at its carrier.
+    const world = await boot({ cameraFeel: true });
+    try {
+      const view = world.conn as unknown as { unitHandles: Map<number, unknown> };
+      const drawn = (): number[] => [...view.unitHandles.keys()];
+      const canned = cannedSnapshot(360);
+      const [carrier, carried] = canned.units as [OwnUnit, OwnUnit];
+      const afloat = { ...canned, units: [carrier, carried], structures: [], selfEvents: [] };
+      const alone = { ...afloat, units: [carrier] };
+      const loaded = {
+        ...afloat,
+        units: [
+          carrier,
+          {
+            ...carried,
+            aboard: carrier.id,
+            x: carrier.x,
+            y: carrier.y,
+            depth: carrier.depth,
+          },
+        ],
+      };
+      const shades = (): number[] => [
+        ...(
+          terrainMesh(world.gl.lastScene).geometry.getAttribute(
+            VEIL_SHADE_ATTRIBUTE
+          ) as BufferAttribute
+        ).array,
+      ];
+
+      world.conn.applySnapshot(alone);
+      world.frame(1);
+      const carrierHears = shades();
+      world.conn.applySnapshot(afloat);
+      world.frame(1);
+      assert.deepEqual(drawn(), [carrier.id, carried.id], 'the premise: both in the water');
+      assert.notDeepEqual(shades(), carrierHears, 'the premise: the second hull has ears');
+      world.conn.follow([carried.id]);
+      assert.deepEqual(world.conn.following, [carried.id]);
+
+      world.conn.applySnapshot(loaded);
+      world.frame(1);
+      assert.deepEqual(drawn(), [carrier.id], 'one model where the carrier is, its own');
+      assert.deepEqual(shades(), carrierHears, 'and nothing in the hold hears');
+      // docs/free-camera.md §4: carried aboard a transport ends the follow.
+      assert.deepEqual(world.conn.following, [], 'nor does the camera follow it there');
+
+      world.conn.applySnapshot(afloat);
+      world.frame(1);
+      assert.deepEqual(drawn(), [carrier.id, carried.id], 'landed, it is drawn again');
     } finally {
       world.teardown();
     }
