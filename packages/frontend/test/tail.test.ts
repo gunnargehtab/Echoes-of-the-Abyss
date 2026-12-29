@@ -1,10 +1,10 @@
 /**
  * What a contact leaves in the water it is in — docs/audio-direction.md §9, "The tails".
  *
- * Until #2239 a contact died away alike in all six waters, and nothing said so: the table's
- * *Space* column was in the doc and in no test. How loud a tail is and how long one is
- * heard for, tools/audio-meter reads off rendered audio (`tail:*`). Held here is what the
- * voice asks for, played back from the schedule it wrote.
+ * Until #2239 a contact died away alike in all six waters, against a table that gives each a
+ * length, and no test said so. How loud a tail is and how long it takes, tools/audio-meter
+ * reads off rendered audio (`tail:*`). Held here is what the voice asks for, played back
+ * from the schedule it wrote.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -152,7 +152,7 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     // The voice holds its first strike back by up to 25 ms.
     assert.equal(trench(0.18), 0, 'the trench’s far wall is 180 ms away');
     assert.ok(open(0.18) > 0.7 * height(Biome.OpenWater), 'and the open sea has no wall');
-    assert.ok(trench(0.45) > 0.9 * height(Biome.AbyssalTrench));
+    assert.ok(trench(0.4) > 0.9 * height(Biome.AbyssalTrench), 'and answers inside 400');
 
     const ruins = struckIn(Biome.CoralRuins).level;
     const heard = Array.from({ length: 400 }, (_, i) => ruins(i * 0.0005));
@@ -301,7 +301,7 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
     const { ring, side, run, strikes, context } = rig();
     run(6, { tier: Contact, bearing: undefined, rangeM: undefined });
     assert.deepEqual(ring.gain.writes, []);
-    assert.deepEqual(side.outputs, [], 'and nothing is rendered for one');
+    assert.equal(side.outputs.length, 0, 'and nothing is rendered for one');
     run(4);
     const heard = strikes().length;
     assert.ok(heard >= 1);
@@ -309,7 +309,7 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
     run(6, { tier: Contact, bearing: undefined, rangeM: undefined });
     // The thump that was due when it fell back, and no more.
     assert.ok(strikes().filter(({ at }) => at > back + 1).length === 0, 'Tier 1 rang');
-    assert.deepEqual(side.outputs, [], 'and is let go of once the last has rung out');
+    assert.equal(side.outputs.length, 0, 'and is let go of once the last has rung out');
   });
 
   it('comes through what its contact comes through, up to a point, and loses its top first', () => {

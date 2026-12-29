@@ -1,8 +1,9 @@
 /**
  * What a contact leaves in the water it is in — docs/audio-direction.md §9, "The tails".
  *
- * The *Space* column of §9's table, which had nothing behind it until #2239. `biome.ts`
- * is the rest of that table: what the water does to the contact while it sounds.
+ * The *Space* column of §9's table. `biome.ts` is the rest of it, what the water does to
+ * the contact while it sounds, and has the trench's second arrival and one reflection in
+ * the ruins, which are the contact itself again and were all there was until #2239.
  *
  * **Written out, and not reverberated.** What a reverb gives back for a blow this short
  * is noise under an envelope, so that is what is played: a noise that is always running,
@@ -77,11 +78,11 @@ export const TAILS: Record<Biome, TailVoicing> = {
     answers: [[0.05, 1, 0.03]],
     levelDb: -5,
   },
-  // "Long delay taps along the axis, 180-400 ms." The one tap `biome.ts` has is the
-  // thump again. This is all that comes back round it.
+  // "Long delay taps along the axis, 180-400 ms." `biome.ts` has the thump again, at
+  // 260. This is all that comes back round it.
   [Biome.AbyssalTrench]: {
     lastsS: 2.5,
-    heldS: 0.5,
+    heldS: 0.4,
     answers: [[0.18, 1, 0.07]],
     levelDb: 0,
   },
@@ -296,7 +297,7 @@ export class Tail {
 
   /**
    * Unmake the tails of strikes that are taken back before they sound, and of no other:
-   * one that has sounded has its answer still to come, in a trench for half a second.
+   * one that has sounded has its answer still to come, in a trench for 400 ms.
    */
   takeBack(now: number): void {
     const first = this.due.find((at) => at > now);
