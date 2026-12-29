@@ -3,6 +3,8 @@
  *
  *   source → biome filter → (delay tap) → panner → gain → contact bus
  *
+ * and beside it, from Tier 2 up, the tail its water gives it (`tail.ts`).
+ *
  * The rule this file exists to protect is §3's "Panning is information":
  *
  *   "Stereo position is the player's ear reporting a bearing, and at Tier 1
@@ -29,6 +31,7 @@ import { voicingFor, type BiomeVoicing } from './biome.ts';
 import { Layer, perBlock } from './layer.ts';
 import { lcg } from './menuBed.ts';
 import { createNoiseSource, nextShare, startNoise } from './noise.ts';
+import { Tail } from './tail.ts';
 import { identityFor, timbreFor, type ContactTimbre, type Mechanism } from './timbre.ts';
 
 /**
@@ -116,6 +119,9 @@ const TIER_HZ = { CONTACT: 55, BEARING: 72 } as const;
 
 /** §3's wait from one thump to the next, seconds: "irregular period 1.2-2.5 s". */
 const THUMP_WAIT = { LEAST_S: 1.2, MOST_S: 2.5 } as const;
+
+/** How often that comes to, on average: what a family's rate is set against (`tailOf`). */
+const THUMPS_A_SECOND = 2 / (THUMP_WAIT.LEAST_S + THUMP_WAIT.MOST_S);
 
 /**
  * The same wait for a creature that has turned on something — §3, "A creature that
@@ -243,8 +249,13 @@ const ROUSED_DUTY =
  * heard working, so it is what says how far and how veiled (`VEIL`), and a
  * contact that lost it on being classified would sound like less is known
  * about it rather than more.
+ *
+ * `DECAY_S` is SPEC, for it is all the tail there is in kelp: 60 dB in three quarters of a
+ * second, against §9's ~0.8. It is the last of a contact in the ruins too, and in the other
+ * four what is heard after it is the water's (`tail.ts`). It took 2.2 s, which was a tail in
+ * itself, and the same one in kelp as in the open (#2239).
  */
-export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_S: 0.32 } as const;
+export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_S: 0.11 } as const;
 
 /**
  * How far past the caller's own clock a mechanism's events are placed, seconds.
@@ -475,6 +486,20 @@ function periodAfter(
 }
 
 /**
+ * How much of a tail one event leaves, against an ordinary thump's — §9, "The tails".
+ *
+ * None gives its water more than a thump does, so what strikes oftener than one leaves less
+ * each time: by the root, since what is held to is power and this is a level. The quickest
+ * come out some way under it, because their strikes have one gain between them and do not
+ * add.
+ */
+function tailOf(timbre: ContactTimbre | null, roused: boolean): number {
+  const { LEAST_S, MOST_S } = roused ? ROUSED_WAIT : THUMP_WAIT;
+  const rateHz = timbre?.rateHz ?? 2 / (LEAST_S + MOST_S);
+  return Math.min(1, Math.sqrt(THUMPS_A_SECOND / rateHz));
+}
+
+/**
  * How far apart a swarm cluster's layers land at one instant, seconds.
  *
  * Zero when they are in unison and a third of the family's period when they
@@ -657,6 +682,8 @@ export class ContactVoice {
   private readonly oscGain: GainNode;
   private readonly noise: AudioBufferSourceNode | null;
   private readonly noiseGain: GainNode;
+  /** What it leaves in its water, which goes round `out` and is told its level (§9). */
+  private readonly tail: Tail;
 
   private tier: ResolutionTier = ResolutionTier.Silent;
   /** The level the oscillator is being held at, which a pulse bumps around. */
@@ -722,6 +749,9 @@ export class ContactVoice {
   /** What the voice was last aimed at, so an unchanged tick writes nothing over an event. */
   private aimed = '';
   private heard = 0;
+  /** What a tail of its is struck at: how loud, and where its low-pass stands, Hz. */
+  private rings = 0;
+  private topHz = VEIL_FLOOR_HZ;
   /** What the bus is charged for it, of the power it has as news. */
   private costs = 1;
   /** Whether the voice has been told anything yet: until it has, there is nothing to glide from. */
@@ -786,6 +816,7 @@ export class ContactVoice {
     this.delay.connect(this.delayFeedback).connect(this.delay);
     this.delay.connect(this.echo.level);
     this.panner.connect(this.out).connect(destination);
+    this.tail = new Tail(context, destination, turn);
 
     // At its own point in the cycle, for the same reason: everything a ping
     // finds is built on one tick, and voices that start together stay together
@@ -813,6 +844,8 @@ export class ContactVoice {
    *
    * That level is not charged for at all. Charged less for being turned down, a full
    * bus would be turned back up by as much, and be as loud as it was.
+   *
+   * Nor is its tail, which at its height is a twentieth of the thump's power.
    */
   get load(): number {
     const duty = this.voicedMechanism !== null ? 1 : this.roused ? ROUSED_DUTY : THUMP.DUTY;
@@ -860,6 +893,7 @@ export class ContactVoice {
     const mechanism = timbre?.mechanism ?? null;
     if (mechanism !== this.voicedMechanism) {
       this.oscGain.gain.cancelScheduledValues(now);
+      this.tail.takeBack(now);
       if (this.aimed !== '') {
         // A thump is three parameters where a strike is one, so a contact that
         // is classified between two of them takes back all three.
@@ -887,6 +921,7 @@ export class ContactVoice {
     const roused = inputs.roused === true && inputs.tier >= ResolutionTier.Classification;
     if (timbre !== null && roused && inputs.breaksInS !== undefined) {
       this.oscGain.gain.cancelScheduledValues(now);
+      this.tail.takeBack(now);
       this.nextEventAt = now + inputs.breaksInS + this.turn * THUMP.SCATTER_S;
     } else if (roused && !this.roused) {
       // One that let go and took hold again is no news, and its mark comes up all the
@@ -900,7 +935,10 @@ export class ContactVoice {
     this.roused = roused;
 
     // --- Spatialisation: the rule at the top of this file -------------------
-    this.aim(this.panner.pan, panFor(inputs.tier, inputs.bearing), now, 0.12);
+    const pan = panFor(inputs.tier, inputs.bearing);
+    this.aim(this.panner.pan, pan, now, 0.12);
+    // Tier 1 has no tail: it is the wash's kind of sound, and the wash is Tier 2's (§3).
+    this.tail.stand(isContactTier ? null : inputs.biome, pan, now);
 
     // --- Level -------------------------------------------------------------
     // A refreshed contact snaps back; everything else eases. §3 makes the snap a
@@ -909,7 +947,12 @@ export class ContactVoice {
     const heard = inputs.struck === false ? 0 : inputs.freshness;
     const back = heard > this.heard || inputs.breaksInS !== undefined;
     const ramp = back ? REFRESH_SNAP_S : 0.25;
-    this.aim(this.out.gain, levelFor(inputs) * (timbre?.level ?? 1), now, ramp);
+    const level = levelFor(inputs) * (timbre?.level ?? 1);
+    this.aim(this.out.gain, level, now, ramp);
+    // One that stands back does so twice over in its tail (§9). Tails are what fills the
+    // water between thumps, and eight contacts' of them are up for most of a skirmish.
+    const standsBack = inputs.known === true && inputs.forward !== true;
+    this.rings = level * (standsBack ? KNOWN_LEVEL : 1);
     this.heard = heard;
     const forward = inputs.forward === true && timbre !== null;
     this.costs = inputs.known !== true ? 1 : forward ? FORWARD_COST : KNOWN_LEVEL ** 2;
@@ -920,7 +963,8 @@ export class ContactVoice {
     const reach =
       isContactTier || inputs.rangeM === undefined ? 1 : 1 / (1 + inputs.rangeM / VEIL_REFERENCE_M);
     const corner = voicing.cutoffHz * (VEIL[inputs.tier] ?? 1) * reach;
-    this.aim(this.filter.frequency, Math.max(VEIL_FLOOR_HZ, corner), now, 0.2);
+    this.topHz = Math.max(VEIL_FLOOR_HZ, corner);
+    this.aim(this.filter.frequency, this.topHz, now, 0.2);
     this.aim(this.filter.Q, voicing.q, now, 0.2);
     this.tap(voicing, now);
 
@@ -965,7 +1009,8 @@ export class ContactVoice {
         this.osc.frequency.cancelScheduledValues(now);
         this.aim(this.osc.frequency, thumpHz, now, THUMP.SETTLE_S);
         // Tier 1 stays a bare thump, so falling back to it takes the committed
-        // half of a wash with it: the wash is a tier it no longer has.
+        // half of a wash with it, and the tail: they are a tier it no longer has.
+        if (!washed) this.tail.takeBack(now);
         this.washRest = washed ? WASH.REST : 0;
         this.washPeak = washed ? WASH.PEAK : 0;
         this.noiseGain.gain.cancelScheduledValues(now);
@@ -1017,6 +1062,7 @@ export class ContactVoice {
       param.cancelScheduledValues(now);
       param.setTargetAtTime(rest, now, tau);
     }
+    this.tail.takeBack(now);
   }
 
   /**
@@ -1121,6 +1167,8 @@ export class ContactVoice {
    * the only one §8.1 admits — so the cycle is in what each strike is.
    */
   private emit(timbre: ContactTimbre | null, at: number, period: number, interval: number): void {
+    const struck = timbre === null && this.accent ? DRIVE_LEVEL.NEWS : 1;
+    this.tail.strike(at, this.rings * struck * tailOf(timbre, this.roused), this.topHz);
     if (timbre !== null && timbre.mechanism === 'reciprocating') {
       const stroke = this.strokePhase;
       this.strokePhase = (stroke + 1) % RECIPROCATING.STROKES;
@@ -1224,6 +1272,7 @@ export class ContactVoice {
     this.out.gain.setTargetAtTime(0, now, 0.12);
     this.heard = 0;
     const end = now + 0.6;
+    this.tail.stop(now, end);
     // A stopped voice has to leave the graph and not only fall silent in it:
     // the delay feeds itself, and a loop still wired to the bus is still
     // rendered, block after block, for a contact that is gone.
@@ -1251,5 +1300,6 @@ export class ContactVoice {
     ]) {
       node?.disconnect();
     }
+    this.tail.release();
   }
 }

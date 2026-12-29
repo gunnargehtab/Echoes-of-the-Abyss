@@ -33,7 +33,8 @@ export interface BiomeVoicing {
 }
 
 /**
- * Voicings per biome, transcribed from §9's table.
+ * Voicings per biome, transcribed from §9's table. What a contact leaves behind it, which
+ * is the table's *Space*, is `tail.ts`.
  *
  * Two rows in that table have no counterpart here and are not modelled:
  *
@@ -67,7 +68,7 @@ export const BIOME_VOICING: Record<Biome, BiomeVoicing> = {
     delayFeedback: 0,
     gain: 0.72,
   },
-  // "Steep HF absorption above 2 kHz", and no tail: everything close and dead.
+  // "Steep HF absorption above 2 kHz", and next to no tail: everything close and dead.
   // It was 900, which under a Tier-2 veil took the wash away as well, and the
   // wash is what that tier has to be told by (#2229).
   [Biome.KelpForest]: {

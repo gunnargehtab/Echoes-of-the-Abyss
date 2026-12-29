@@ -45,6 +45,7 @@ import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { RATE, decimate, integratedLufs, loudestLufs, truePeakDb } from './loudness.mjs';
 import { BAND_LABELS, bandShares } from './spectrum.mjs';
+import { fallS } from './decay.mjs';
 
 const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -191,6 +192,8 @@ try {
         // Of what the device is handed, before anything over 24 kHz is taken off it.
         truePeak: truePeakDb(data),
         bands: bandShares(heard, RATE),
+        // Only of the cases that are one thing dying away. Of any other it is a number too.
+        falls: name.startsWith('tail:') ? fallS(heard, RATE) : null,
       });
     }
   };
@@ -217,7 +220,8 @@ console.log(
 for (const row of rows) {
   console.log(
     `${row.name.padEnd(28)}${db(row.lufs)}${db(row.loudest)}${db(row.truePeak)}   ` +
-      row.bands.map((share) => pct(share).padStart(6)).join(' ')
+      row.bands.map((share) => pct(share).padStart(6)).join(' ') +
+      (row.falls === null ? '' : `   60 dB in ${row.falls.toFixed(2)} s`)
   );
 }
 console.log(

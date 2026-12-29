@@ -95,10 +95,10 @@ tools/audio-meter  What the mix measures, rather than what it was meant to.
                    meter.mjs boots the production AudioEngine on an offline
                    context in Chromium and ticks it as it renders (probe.mjs, a
                    script a case), then reads the samples in Node: loudness.mjs
-                   is ITU-R BS.1770-4 integrated LUFS, the loudest 400 ms and
-                   true peak, spectrum.mjs the band split. A case leaves up one
-                   bus, to say which layer made the mix hot (#663), or the two one
-                   act comes out of, or all; --profile adds §11's speaker profile,
+                   is ITU-R BS.1770-4 integrated LUFS, the loudest 400 ms and true
+                   peak, spectrum.mjs the band split, decay.mjs a tail's length
+                   (#2239). A case leaves up one bus, to say which layer made the mix
+                   hot (#663), or the two of one act, or all; --profile adds §11's speaker profile,
                    --rate 96000 a faster device (#2261). The engine and not voices of
                    its own, which measured a mix nobody heard (#2229). Not a workspace
                    or a gate: it needs a browser, and a level is a judgement.

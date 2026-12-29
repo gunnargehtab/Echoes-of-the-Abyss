@@ -1671,7 +1671,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A classified creature's voice quickening** — it has turned on something it heard | **Its hackles**: eight short strokes standing out round its dots for as long as it is after something ([map-visuals.md](map-visuals.md) §8), and a log row for the turn, `Draymaw roused — after a noise` (§10, #2235) |
 | A voice fading as its contact goes stale | Ghost marker fading on the same clock, `PERSISTENCE.GHOST_MARKER_DECAY_S` |
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
-| Biome colouring of a return | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
+| Biome colouring of a return, and the tail its water gives it | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
 | The water itself — a noise floor for the biomes around the camera | The biome tint of that ground |
 | Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`). A strip too short for the label (§12.5) says it in the meter's own explanation (§7) |
 | The world bus giving way to your own noise | `– masking` beside that label, or in that explanation: you are drowning yourself out, and it says so |
