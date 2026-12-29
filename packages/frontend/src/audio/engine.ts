@@ -998,7 +998,7 @@ export class AudioEngine {
     tunedBed.update(mix, now);
     // No works run where the ground is failing: "a sector that goes quiet is a sector that
     // has been sealed" (docs/habitats.md §3). They are in the rock's own register, and its
-    // groan stood 5 dB less clear for them.
+    // groan would be 3 dB less clear for them to a force running silent.
     const region = this.groundFailing ? { ...inputs.region, works: 0 } : inputs.region;
     this.waterBed?.update(waterMixFor(inputs.shares), region, now);
   }

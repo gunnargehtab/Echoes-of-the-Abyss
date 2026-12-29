@@ -240,6 +240,7 @@ describe('what the regions put in the water (§9)', () => {
       for (const [from, to] of taken) {
         assert.ok(most < from || least > to, `${hz} a second turns as a contact strikes`);
       }
+      // A tenth of a turn off a multiple, two that fall into step are out of it within five.
       for (const slower of rates.slice(0, i)) {
         const off = Math.abs(hz / slower - Math.round(hz / slower));
         assert.ok(off > 0.1, `${hz} is near ${Math.round(hz / slower)} times ${slower}`);

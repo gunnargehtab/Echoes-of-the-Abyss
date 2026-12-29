@@ -432,7 +432,7 @@ mission's map stands in the Rift and where the named places are on it
 
 | Region | What the gazetteer hears | In the mix | Where |
 | --- | --- | --- | --- |
-| The West Wall | *The loudest, permanently. The wall hums* | **The works.** Pumps, each with a beat of its own and none with a note, coming and going | The Holding to the Ninefold Vein, but for Face Six (below), and first heard 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
+| The West Wall | *The loudest region in the setting, permanently. The wall hums* | **The works.** Pumps, each with a beat of its own and none with a note, coming and going | The Holding to the Ninefold Vein, but for Face Six (below), and first heard 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
 | The Plateaus | *The quietest inhabited water* | **The hush.** The water stands back 9 dB | Over the kelp, and not off a terrace's edge |
 | The Trench Country | *The ambient hush deepens* | **The hush**, 13 dB | Round Sufficiency, its terraces and its galleries, and gone out on the axis |
 | Its shallow band | *Work that does not stop, and nobody in it is loud* | **The works**, 8 dB down | Round the rendering row |
@@ -452,10 +452,13 @@ nobody's bearing: a contact's own is not touched by it. Seven more rules are its
   ear's own filter, that turn together, and turning together is what the ear makes one thing of, over
   ground that is mostly vents and roars.
 - **Nor are they a hull.** They are four at once, in no direction, over the band a thump is in, and
-  each turns at an interval that none of the families has (§8.1).
+  each turns at an interval that none of the families has. They stand 3 to 11 % clear of the nearest,
+  where §8.1 keeps the families a fifth from each other: at that, slower than a flutter, there is room
+  for one beat and not for four.
 - **None run where the ground is failing.** *A sector that goes quiet is a sector that has been
-  sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register, and its groan (below)
-  stood 5 dB less clear for them. Face Six groans from its first tick, so it has its vents and no pumps.
+  sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register too, and its groan
+  (below) would be 3 dB less clear for them to a force running silent. Face Six groans from its first
+  tick, so it has its vents and no pumps.
 - **The Commune's hush is the kelp's.** It is over the rows and not off them. The edge is what
   [habitats.md](habitats.md) §2 calls a plateau's *hush*, and there it is the watch that is quiet,
   because *the bare slope carries*. So a garden is quiet beside the cleft it is in, and ground goes
@@ -827,7 +830,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | The same on the West Wall, with its works | -29, -22 | |
 | A plateau's rows or Sufficiency's galleries, and in Silent Running | -53, -47 | |
 | The drowned city, and in Silent Running | -44, -38 | |
-| The Rim, at the Lip, and an indraught at its height | -45 | -36 |
+| The Rim, at the Lip, and an indraught at its height | -45 | -37 |
 | Residue in Silent Running, one kind or all four | -35 to -37 | -32 to -36 |
 | Crystal, and in Silent Running | -45, -39 | |
 | Score, hull creak to full plant | -45, -43, -39, -36 | -39 to -26 |

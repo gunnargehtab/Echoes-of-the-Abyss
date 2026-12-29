@@ -1291,8 +1291,8 @@ describe('the audio engine: ground that is coming down (§9, #2232)', () => {
 
 describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
   it('runs none where the ground is failing, nor under the result, till it is told it holds', () => {
-    // They are in the rock's own register: running, they had 5 dB of the groan. "A sector
-    // that goes quiet is a sector that has been sealed" (docs/habitats.md §3).
+    // "A sector that goes quiet is a sector that has been sealed" (docs/habitats.md §3), and
+    // they are in the rock's own register: running, they would have 3 dB of its groan.
     const { engine, context } = boot();
     try {
       const { region } = (

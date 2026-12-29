@@ -66,8 +66,8 @@ export const PLACE_SOUNDS: readonly PlaceSound[] = [
     goneM: 7_000,
   },
   // "Maintenance. The band is heard as work that does not stop, and nobody in it is loud." The
-  // Consortium's own pumps, and faint: it is "the one posting in the Directorate that resembles
-  // the debt-berth they despise" (docs/habitats.md §6).
+  // Wall's pumps, and faint: it is "the one posting in the Directorate that resembles the
+  // debt-berth they despise" (docs/habitats.md §6).
   { as: 'works', places: ['the-row'], level: 0.4, fullM: 500, goneM: 2_500 },
   // "The quietest inhabited water in the setting", and "kelp absorption eats what little that
   // carries". So it is over the rows and not off them: at a terrace's edge "the bare slope

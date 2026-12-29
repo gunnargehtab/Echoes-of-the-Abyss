@@ -24,6 +24,9 @@
  * - **It says only what the chart already shows.** The shares it is mixed from
  *   are the public terrain around the ear, the same sweep the tuned bed reads.
  *
+ * What a region puts in it keeps them all but for three things, each of them named where it
+ * is made: the works' beat, the indraught's end and the walls' lean (`regionBed.ts`).
+ *
  * It rides the world bus, so everything the bus does reaches it: your own noise
  * drowns it (§4), a contact arriving hushes it (§13), and going quiet brings it up.
  *

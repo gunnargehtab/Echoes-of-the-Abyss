@@ -32,10 +32,11 @@ export function earWidthHz(hz: number): number {
  * than the ear's own filter, and turning together is what makes one thing of them.
  *
  * It does have a beat, where no other water may, because the Wall is the Consortium's and a
- * beat is theirs (§8). Drawn afresh for each turn there was no telling it from the vents it
- * runs among, and a pulse that never repeats is the Commune's. What keeps it from being a
- * hull is that it is four at once, in no direction, over the band a thump is in, and at
- * intervals that none of the families has (§8.1). Each comes and goes besides. TUNABLE.
+ * beat is theirs (§8). Drawn afresh for each turn it would be heard no less, but a pulse that
+ * never repeats is the Commune's, and drawn as widely as a torpedo's screw all four run into
+ * some contact's interval, where a steady one fits between them (§8.1). What keeps it from
+ * being a hull is that it is four at once, in no direction, over the band a thump is in. Each
+ * comes and goes besides. TUNABLE.
  */
 export const WORKS = {
   /** Linear, on the world bus. */
