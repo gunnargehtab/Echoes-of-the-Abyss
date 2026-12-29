@@ -13,7 +13,7 @@
  * - **Nobody's.** Two long notes and no beat, since a beat is the Consortium's (§8).
  */
 
-import { BUTTERWORTH_DB, createNoiseSource, noiseLift, startNoise } from './noise.ts';
+import { BUTTERWORTH_DB, createNoiseSource, startNoise } from './noise.ts';
 
 /** How long it sounds, seconds: two notes, the second the longer. TUNABLE. */
 export const SOUNDER_CALL_S = 8;
@@ -97,7 +97,7 @@ export function playSounderCall(context: AudioContext, destination: AudioNode, a
   body.type = 'bandpass';
   body.frequency.value = 130;
   body.Q.value = 0.8;
-  gain.gain.value = 0.7 * noiseLift(context);
+  gain.gain.value = 0.7;
   breath.connect(body).connect(gain).connect(swell);
   startNoise(breath, at);
   breath.stop(ends);

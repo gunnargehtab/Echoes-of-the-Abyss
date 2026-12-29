@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { HeadlessAudioContext, StubBiquadFilterNode } from './support/headlessAudio.ts';
-import type { StubAudioNode, StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
+import type { StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
 import {
   EXPOSURE_TAIL_S,
   LOSS_S,
@@ -128,24 +128,5 @@ describe('the player’s own cues, as they are made (§5)', () => {
       part.map(({ at }) => (at - part[0]!.at).toFixed(3)).join()
     );
     assert.equal(new Set(patterns).size, 7, 'two parts folded alike');
-  });
-
-  it('is as loud on a device at 96 kHz, where noise is thinner and a push is not', () => {
-    const loud = (sampleRate: number): number[] => {
-      const { context, ctx, out, made } = rig();
-      Object.defineProperty(context, 'sampleRate', { value: sampleRate });
-      playLoss(ctx, out, 3);
-      return made<StubAudioNode>('AudioBufferSourceNode').map((noise) => {
-        let node = noise.outputs[0]!;
-        while (node.kind !== 'GainNode') node = node.outputs[0]!;
-        const { gain } = node as StubGainNode;
-        return Math.max(gain.value, ...gain.writes.map((write) => write.value));
-      });
-    };
-    const [at48, at96] = [loud(48_000), loud(96_000)];
-    assert.equal(at48.length, 2, 'the plate tearing, and the air');
-    for (const [i, level] of at48.entries()) {
-      assert.ok(Math.abs(at96[i]! / level - Math.SQRT2) < 1e-6, `${at96[i]} against ${level}`);
-    }
   });
 });

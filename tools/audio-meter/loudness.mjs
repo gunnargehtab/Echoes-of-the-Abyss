@@ -25,6 +25,36 @@
 export const RATE = 48000;
 
 /**
+ * What a device at `by` times `RATE` plays under 24 kHz, at `RATE`.
+ *
+ * For a render asked for at another rate, and an identity at this one, so no ordinary
+ * reading has a filter in it. A windowed sinc, flat to 20 kHz: what is over the new
+ * Nyquist has to go before samples are dropped, or it folds down into the reading.
+ */
+export function decimate(samples, by) {
+  if (by === 1) return samples;
+  const half = 64 * by;
+  // Blackman's skirt is 5.5 / 128 of `RATE` across, all of it between 20 kHz and 24.
+  const cut = 22000 / (RATE * by);
+  const taps = new Float64Array(2 * half + 1);
+  let sum = 0;
+  for (let k = 0; k < taps.length; k++) {
+    const t = k - half;
+    const sinc = t === 0 ? 2 * cut : Math.sin(2 * Math.PI * cut * t) / (Math.PI * t);
+    const w = k / (2 * half);
+    taps[k] = sinc * (0.42 - 0.5 * Math.cos(2 * Math.PI * w) + 0.08 * Math.cos(4 * Math.PI * w));
+    sum += taps[k];
+  }
+  const out = new Float64Array(Math.floor(samples.length / by));
+  for (let i = 0; i < out.length; i++) {
+    let acc = 0;
+    for (let k = 0; k < taps.length; k++) acc += taps[k] * (samples[i * by + k - half] ?? 0);
+    out[i] = acc / sum;
+  }
+  return out;
+}
+
+/**
  * Stage 1 of the K-weighting: the high-shelf that stands in for the head.
  *
  * BS.1770-4 Table 1. +4 dB above roughly 1 kHz, which is why a mix whose

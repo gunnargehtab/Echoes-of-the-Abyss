@@ -18,35 +18,72 @@
  *
  * Every reader also starts somewhere of its own in it (`startNoise`), so two
  * layers are two noises rather than one noise played twice.
+ *
+ * **It is filled louder on a faster device** (#2261), and nothing that reads it makes up
+ * for the rate again: see `noiseLift`.
  */
 
 /** TUNABLE — the loop's length, seconds. 1.5 MB at 48 kHz, once per context. */
 export const NOISE_S = 8;
 
+/**
+ * TUNABLE — how much noise the walks are read from, samples. At the fastest any of them
+ * turns, thirteen a second, it is an hour and twenty minutes before one comes round.
+ */
+const WALK_SAMPLES = 2 ** 16;
+
 const NOISE_BY_CONTEXT = new WeakMap<AudioContext, AudioBuffer>();
+const WALK_BY_CONTEXT = new WeakMap<AudioContext, AudioBuffer>();
 
 /**
- * The context's noise, filled on first ask, or null where there is no buffer
- * to be had. `Math.random` deliberately: this is presentation, and the
+ * How far to raise noise for it to be as loud as at 48 kHz, where the mix was measured.
+ *
+ * White noise is spread over everything the device can carry, so at 96 kHz half of it is
+ * above hearing, and any band of what is left is 3 dB down. A sound with pitches in it
+ * stays where it was, and the two of them part.
+ *
+ * Not exported: it is in the buffer, and a voice that raised its own noise as well would
+ * be 3 dB too loud on the devices this is for and right on the one it was written on.
+ */
+function noiseLift(context: AudioContext): number {
+  return Math.sqrt(context.sampleRate / 48000);
+}
+
+/**
+ * Noise between -`peak` and `peak`, made on first ask and kept in `kept`, or null where
+ * there is no buffer to be had. `Math.random` deliberately: this is presentation, and the
  * simulation's determinism rules stop at the audio boundary (§12).
  */
-export function ensureNoiseBuffer(context: AudioContext): AudioBuffer | null {
-  const cached = NOISE_BY_CONTEXT.get(context);
+function filled(
+  kept: WeakMap<AudioContext, AudioBuffer>,
+  context: AudioContext,
+  length: number,
+  peak: number
+): AudioBuffer | null {
+  const cached = kept.get(context);
   if (cached !== undefined) return cached;
   try {
-    const buffer = context.createBuffer(1, context.sampleRate * NOISE_S, context.sampleRate);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
     const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    NOISE_BY_CONTEXT.set(context, buffer);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * peak;
+    kept.set(context, buffer);
     return buffer;
   } catch {
     return null;
   }
 }
 
+/** The context's noise, as loud on this device as the mix was measured to be. */
+export function ensureNoiseBuffer(context: AudioContext): AudioBuffer | null {
+  return filled(NOISE_BY_CONTEXT, context, context.sampleRate * NOISE_S, noiseLift(context));
+}
+
 /** A looping reader of the noise, not yet started — see `startNoise`. */
 export function createNoiseSource(context: AudioContext): AudioBufferSourceNode | null {
-  const buffer = ensureNoiseBuffer(context);
+  return looping(context, ensureNoiseBuffer(context));
+}
+
+function looping(context: AudioContext, buffer: AudioBuffer | null): AudioBufferSourceNode | null {
   if (buffer === null) return null;
   try {
     const source = context.createBufferSource();
@@ -56,17 +93,6 @@ export function createNoiseSource(context: AudioContext): AudioBufferSourceNode 
   } catch {
     return null;
   }
-}
-
-/**
- * How far to raise noise for it to be as loud as at 48 kHz, where the mix was measured.
- *
- * White noise is spread over everything the device can carry, so at 96 kHz half of it is
- * above hearing, and any band of what is left is 3 dB down. A sound with pitches in it
- * stays where it was, and the two of them part.
- */
-export function noiseLift(context: AudioContext): number {
-  return Math.sqrt(context.sampleRate / 48000);
 }
 
 /**
@@ -117,16 +143,21 @@ export function createWideNoise(context: AudioContext): {
  * A slow random walk between -1 and 1, turning about `hz` times a second — the
  * movement in anything here that is meant to be alive. Started already.
  *
- * It is the same noise played very slowly: the source interpolates between
- * samples, so at a few samples a second what comes out is a smooth wander, and
- * eight seconds of buffer last for hours. An oscillator would have been an LFO,
- * and an LFO is a period the ear finds.
+ * It is noise played very slowly: the source interpolates between samples, so
+ * at a few samples a second what comes out is a smooth wander, and it is over an
+ * hour coming round. An oscillator would have been an LFO, and an LFO is a period
+ * the ear finds.
+ *
+ * From a buffer of its own, which no rate raises. All of a walk is far below
+ * hearing whatever the device runs at, so there is nothing to make up, and read
+ * from the noise it would swing 1.4 times as far at 96 kHz.
  */
 export function createDrift(context: AudioContext, hz: number): AudioBufferSourceNode | null {
-  const source = createNoiseSource(context);
-  if (source === null) return null;
+  const buffer = filled(WALK_BY_CONTEXT, context, WALK_SAMPLES, 1);
+  const source = looping(context, buffer);
+  if (buffer === null || source === null) return null;
   source.playbackRate.value = hz / context.sampleRate;
-  startNoise(source);
+  source.start(0, nextShare() * buffer.duration);
   return source;
 }
 

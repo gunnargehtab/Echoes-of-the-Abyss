@@ -8,7 +8,9 @@
  *   node tools/audio-meter/meter.mjs --case plant:full-plant,cue:* --profile
  *
  * `--profile` renders through §11's speaker profile, which is the small speaker's
- * mix; `--seconds` overrides how long each case runs for.
+ * mix; `--seconds` overrides how long each case runs for. `--rate 96000` renders as
+ * a device at that rate would and reads back what is under 24 kHz of it, which is how
+ * a level is known to be the same on two devices (§12, #2261).
  *
  * §12 states "-18 LUFS integrated, -1 dBTP" and #661 gave the graph the second
  * of those and only the second. A true-peak ceiling is a promise about the
@@ -40,7 +42,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { RATE, integratedLufs, loudestLufs, truePeakDb } from './loudness.mjs';
+import { RATE, decimate, integratedLufs, loudestLufs, truePeakDb } from './loudness.mjs';
 import { BAND_LABELS, bandShares } from './spectrum.mjs';
 
 const require = createRequire(import.meta.url);
@@ -68,6 +70,12 @@ const asked = (name) =>
   only.some((want) => (want.endsWith('*') ? name.startsWith(want.slice(0, -1)) : name === want));
 const seconds = flag('seconds', null) === null ? null : Number(flag('seconds', null));
 const profile = args.includes('--profile');
+/** What the device runs at. Whole multiples only: `decimate` drops samples and makes none up. */
+const rate = Number(flag('rate', RATE));
+if (!Number.isInteger(rate / RATE) || rate < RATE) {
+  console.error(`--rate takes a whole multiple of ${RATE}, not ${flag('rate', RATE)}`);
+  process.exit(1);
+}
 
 // --- Playwright, the same resolution dance the other browser tools do -------
 function loadPlaywright() {
@@ -165,14 +173,14 @@ try {
       await load(page);
       const channels = await page.evaluate(
         ([caseName, options]) => globalThis.audioMeter.render(caseName, options),
-        [name, { seconds, profile }]
+        [name, { seconds, profile, rate }]
       );
       const data = channels.map((channel) => {
         const bytes = Buffer.from(channel, 'base64');
         const floats = new Float32Array(
           bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
         );
-        return Float64Array.from(floats);
+        return decimate(Float64Array.from(floats), rate / RATE);
       });
       rows.push({
         name,
@@ -195,7 +203,10 @@ try {
 const db = (value) => (Number.isFinite(value) ? value.toFixed(1) : '-').padStart(9);
 const pct = (value) => `${(value * 100).toFixed(0).padStart(3)}%`;
 
-console.log(`\nat the output, ${profile ? "through §11's speaker profile" : 'profile off'}\n`);
+console.log(
+  `\nat the output, ${profile ? "through §11's speaker profile" : 'profile off'}` +
+    `${rate === RATE ? '' : `, on a device at ${rate} Hz`}\n`
+);
 console.log(
   `${'case'.padEnd(28)}${'LUFS'.padStart(9)}${'loudest'.padStart(9)}${'dBTP'.padStart(9)}   ` +
     BAND_LABELS.map((label) => label.padStart(6)).join(' ')
