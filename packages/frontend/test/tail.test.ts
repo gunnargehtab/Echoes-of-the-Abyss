@@ -272,7 +272,8 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
     };
     const thump = power({});
     assert.ok(thump > 0);
-    // A creature after something thumps twice as often, its family's voice on or off.
+    // A creature after something thumps more than twice as often, where families are not
+    // voiced (§3). Where they are, its swell is the quicker one, and still slower than a thump.
     const roused = power({ roused: true });
     assert.ok(roused > 0 && roused < 1.3 * thump, `roused: ${(roused / thump).toFixed(2)} times`);
     const families: [string, Partial<VoiceInputs>, (typeof ALL_TIMBRES)[number]][] = [
@@ -283,6 +284,7 @@ describe('a contact rings on in the water it is in (§9, "The tails")', () => {
       ['ordnance', { ordnance: 0 }, ORDNANCE_TIMBRE],
     ];
     assert.equal(families.length + 1, ALL_TIMBRES.length);
+    families.push(['creature, turned', { fauna: 0, roused: true }, CREATURE_TIMBRE]);
     for (const [name, is] of families) {
       const theirs = power(is);
       assert.ok(theirs > 0, `${name}: no tail at all`);
@@ -441,22 +443,27 @@ describe('a tail takes nothing from what its contact says (§3, §9)', () => {
       }
     }
 
-    // And the voice takes one back wherever it takes back the strike.
+    // And the voice takes one back wherever it takes back the strike, which is in five places.
     const swarm = { tier: Classification, faction: Faction.Directorate };
+    const creature = { tier: Classification, fauna: 0 };
     const unplaced = { tier: Contact, bearing: undefined, rangeM: undefined };
-    for (const [from, to, what] of [
+    const cases: [Partial<VoiceInputs>, Partial<VoiceInputs> | 'stops', string][] = [
       [swarm, {}, 'a click rang on once the hull had no name'],
       [{}, unplaced, 'a Tier-1 contact rang'],
       [{}, { breaksInS: 0.2 }, 'the thump that news replaced rang on under it'],
-    ] as const) {
+      [creature, { ...creature, roused: true, breaksInS: 0.2 }, 'a swell rang on under the turn'],
+      [{}, 'stops', 'a voice that had stopped rang'],
+    ];
+    for (const [from, to, what] of cases) {
       let committed = 0;
-      for (let ticks = 5; ticks <= 40; ticks++) {
+      for (let ticks = 5; ticks <= 60; ticks++) {
         const { voice, ring, run, inputs } = rig(0.3, context);
         run(ticks * TICK_S, from);
         const now = context.currentTime;
         const due = ring.gain.writes.filter(({ at, value }) => at > now + 0.06 && value > 0);
         const before = ring.gain.writes.length;
-        voice.update(inputs(to), now);
+        if (to === 'stops') voice.stop(now);
+        else voice.update(inputs(to), now);
         if (due.length === 0) continue;
         committed++;
         const cancel = ring.gain.writes.slice(before).find(({ method }) => method === 'cancel');
@@ -498,6 +505,19 @@ describe('a tail nobody can hear is not rendered (§12)', () => {
     assert.ok(ruins > 0 && ruins < 140, `rendered on ${ruins} ticks of 200`);
     // One of the kelp's own was under the contact's wash from end to end (#2239).
     assert.equal(rendered(Biome.KelpForest), 0);
+
+    // And not sooner. Let out on the tick after the water let go, a tail of 2.5 s read 0.6.
+    for (const biome of RINGING) {
+      const { voice, ring, side, inputs, context, level } = struckIn(biome);
+      const highest = peakOf(ring.gain.writes, 0);
+      for (let tick = 0; tick < 40 && side.outputs.length > 0; tick++) {
+        context.advance(TICK_S);
+        voice.update(inputs({ biome, struck: false, freshness: 0.98 }), context.currentTime);
+      }
+      assert.equal(side.outputs.length, 0, `${Biome[biome]}: still in the graph after 8 s`);
+      const down = db(highest / level(context.currentTime));
+      assert.ok(down > 40, `${Biome[biome]}: let out ${down.toFixed(1)} dB down`);
+    }
   });
 
   it('is made of what was made with the graph, and not on a contact’s tick', () => {

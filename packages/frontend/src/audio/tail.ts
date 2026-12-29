@@ -72,7 +72,8 @@ export const TAILS: Record<Biome, TailVoicing | null> = {
     torn: 0.35,
   },
   // "Very short tail, ~0.8 s. Everything sounds close and dead." That is the wash by itself
-  // (`contactVoice.ts`), and one of its own was never heard over it.
+  // (`contactVoice.ts`), and one of its own was never heard over it. A contact voiced as its
+  // family has no wash (§8, off as shipped), and leaves nothing here.
   [Biome.KelpForest]: null,
   // "Long delay taps along the axis, 180-400 ms." `biome.ts` has the thump again, at
   // 260. This is all that comes back round it.

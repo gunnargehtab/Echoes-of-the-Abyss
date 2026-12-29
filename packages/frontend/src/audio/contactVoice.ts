@@ -250,9 +250,10 @@ const ROUSED_DUTY =
  * contact that lost it on being classified would sound like less is known
  * about it rather than more.
  *
- * Let go, it falls 60 dB in three quarters of a second, and what is heard after that is the
- * water's (`tail.ts`), or in kelp nothing. It took 2.2 s, which was a tail in itself, and
- * the same one in kelp as in the open (#2239).
+ * `DECAY_S` is SPEC, for it is all the tail there is in kelp: 60 dB in three quarters of a
+ * second, against §9's ~0.8. It is the last of a contact in the ruins too, and in the other
+ * four what is heard after it is the water's (`tail.ts`). It took 2.2 s, which was a tail in
+ * itself, and the same one in kelp as in the open (#2239).
  */
 export const WASH = { REST: 0.05, PEAK: 0.42, RISE_S: 0.09, HOLD_S: 0.26, DECAY_S: 0.11 } as const;
 
@@ -487,10 +488,10 @@ function periodAfter(
 /**
  * How much of a tail one event leaves, against an ordinary thump's — §9, "The tails".
  *
- * None gives its water more for striking oftener, so a family, or a creature that has turned,
- * leaves less each time: by the root, since what is held even is power and this is a level.
- * The quickest come out some way under a thump, because their strikes have one gain between
- * them and do not add.
+ * None gives its water more than a thump does, so what strikes oftener than one leaves less
+ * each time: by the root, since what is held to is power and this is a level. The quickest
+ * come out some way under it, because their strikes have one gain between them and do not
+ * add.
  */
 function tailOf(timbre: ContactTimbre | null, roused: boolean): number {
   const { LEAST_S, MOST_S } = roused ? ROUSED_WAIT : THUMP_WAIT;

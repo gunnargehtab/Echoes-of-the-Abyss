@@ -338,13 +338,14 @@ The *Space* column is what the water does with a contact once it has sounded. Un
 was of it was the trench's second arrival and one reflection in the ruins. What hung in the water
 after a thump was the wash of Tier 2, and it died away at one rate in all six, 60 dB in 2.2 s: a
 contact in kelp rang on for as long as one in the open. So the wash falls in three quarters of a
-second everywhere now, and what is heard after it is the water's.
+second everywhere now. In kelp and the ruins it is the last there is of a contact, and in the other
+four what is heard after it is the water's.
 
 | Water | Falls 60 dB in | Before it falls |
 | --- | --- | --- |
 | Open mid-water | 2.5 s | Swells behind the thump, and holds until 0.4 s |
 | Thermal Vein | 1.2 s | Torn into gusts for half a second, and never the same way twice |
-| Kelp Forest | 0.8 s | It has none of its own. This is the wash by itself: close and dead |
+| Kelp Forest | 0.8 s | None of its own, which was never heard over the wash. This is the wash: close and dead |
 | Abyssal Trench | 2.5 s | Nothing for 180 ms, and then it swells until 0.4 s. The trench answers late |
 | Resonance Field | 2.5 s | Swells as in the open, and from all round |
 | Coral Ruins | 0.8 s | Four hard reflections inside 150 ms, and after them only the wash |
@@ -368,8 +369,9 @@ Six rules keep it from costing what the voice is for:
   five, eight in the open put 4 dB on everything between 300 Hz and 3 kHz. At ten the mix is as full as
   it was, to within one, and emptier where little rings on: by one in the ruins and two in kelp. An
   arrival rings, and so does all of it for a player gone quiet (§4).
-- **None gives its water more for striking oftener**: a family (§8), or a creature that has turned
-  (§3), leaves less each time. The Knights' drone strikes nothing and leaves nothing.
+- **None gives its water more than a thump does.** What strikes oftener than one leaves less each
+  time: the quicker families (§8), and a creature that has turned and thumps more than twice as often
+  (§3). The Knights' drone strikes nothing and leaves nothing.
 
 It is written out and not reverberated, as the score's is (§10), and §12 has the price of the other
 way. Read back off the mix (`tools/audio-meter`, `tail:*`), the long ones fall in 2.4 to 2.6 s and the
@@ -378,6 +380,9 @@ noise is a new one each time, so a reading moves by a tenth. All six had read al
 
 Only a contact has one. What is aboard is dry, the ping by name (§5), and so are the ping's echoes.
 The exposure strike has a tail of its own, and residue is nothing but tail already (§6).
+
+With Contact timbre on (§8) a classified contact has no wash, so in kelp it leaves nothing at all. That
+is deader than the table asks, and is left for whoever listens to those families next.
 
 ### The water itself
 
