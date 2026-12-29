@@ -162,6 +162,21 @@ describe('the wavefront on the chart', () => {
     }
   });
 
+  it('goes out from a hull sunk before the snapshot that tells of its ping', async () => {
+    // The noise was made, and its sweep sounds. The hull is in no snapshot after the one
+    // before, so where it stood there is where the ring starts.
+    const { hull, ping, tell, after, done } = await charted();
+    try {
+      tell({ selfEvents: [] });
+      ping({}, { units: cannedSnapshot().units.filter((unit) => unit.id !== hull.id) });
+      const rings = after(300);
+      assert.ok(rings.length > 0, 'a sunk hull’s ping drew nothing');
+      for (const ring of rings) assert.deepEqual([ring.x, ring.y], [hull.x, hull.y]);
+    } finally {
+      done();
+    }
+  });
+
   it('is kept under reduced motion, since the motion is the message', async () => {
     const { ping, after, done } = await charted(true);
     try {

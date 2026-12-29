@@ -8396,9 +8396,12 @@ export class EchoRenderer {
           // bus already, and nobody is sitting waiting for the echo.
           if (event.routine === true) break;
           const unit = this.units.find((u) => u.id === event.unitId);
-          if (unit !== undefined) {
-            this.ownPing = { x: unit.x, y: unit.y, atMs: now };
-            this.pingWaves.set(unit.id, this.ownPing);
+          if (unit !== undefined) this.ownPing = { x: unit.x, y: unit.y, atMs: now };
+          // The noise went out even if the hull was sunk before this snapshot, as its
+          // sweep still sounds. The echoes wait on a hull that is there to hear them.
+          const from = this.ownEntity(event.unitId);
+          if (from !== undefined) {
+            this.pingWaves.set(event.unitId, { x: from.x, y: from.y, atMs: now });
           }
           break;
         }
