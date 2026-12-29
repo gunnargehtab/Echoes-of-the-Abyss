@@ -46,17 +46,17 @@ Each tier gets a **voice** — a looping or one-shot sound bound to that contact
 | Tier | Sound | Spatialisation | What it must never do |
 | --- | --- | --- | --- |
 | **1 — Contact** | A low pressure-thump, 40–90 Hz, irregular period 1.2–2.5 s | **None.** Dead centre, no distance attenuation | Pan. Change pitch with range. Sound like a specific thing |
-| **2 — Bearing** | Thump plus a filtered wash | Panned to bearing; low-pass and level track distance | Carry class information in its timbre |
+| **2 — Bearing** | Thump plus a filtered wash, and the tail of the water it is in (§9) | Panned to bearing; low-pass and level track distance | Carry class information in its timbre |
 | **3 — Classification** | Drive signature of the unit's family (§8), still lightly veiled | Full azimuth, distance-filtered | Reveal health or exact position |
 | **4 — Track** | Full drive loop, cavitation detail, and a single short lock tone on acquisition | Full azimuth and distance, matched to the rendered position | Sustain the lock tone — it fires once |
 
 ### A thump is an event
 
-The voice of Tier 1 and Tier 2 is a thump with water either side of it: under half a second of pressure, and next to nothing until the next one. It was built as a tone, held for as long as the contact was tracked and wobbling by 3 dB, and seven of those are a chord of hum. *Hum* is the word the mix was reported in, three times (#663, #2229).
+The voice of Tier 1 and Tier 2 is a thump with water either side of it: under half a second of pressure, and next to nothing of it until the next one. It was built as a tone, held for as long as the contact was tracked and wobbling by 3 dB, and seven of those are a chord of hum. *Hum* is the word the mix was reported in, three times (#663, #2229).
 
 The wait to the next is drawn, by each contact for itself. Worked out from the clock, as it was, a train came to repeat itself every eight thumps and every contact came to the same round, so that a third of all pairs took strict turns for minutes on end, like the two halves of one machine (#2229). That is a beat, and a beat is the Consortium's (§8).
 
-With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash. Tier 3 lifts half the veil off the two of them and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
+With §8's families switched off, which is how the game ships, the same thump carries every tier, a little higher from Tier 2 up, and what tells the tiers apart is the water in front of it. Tier 2 adds the wash, and what its water does with it (§9, "The tails"). Tier 3 lifts half the veil off all of that and Tier 4 the rest. From Tier 2 up, where the server sent a range, the low-pass comes down with distance as well as the level, and stops above the thump's own partials: a contact a small speaker can no longer find is not further off, it is gone.
 
 **The lock is one event, on the screen and in the ear.** The tone and the acquisition brackets ([ui-ux.md](ui-ux.md) §11) are timed by one rule. A track is acquired when it is first held at Tier 4, and again only after ten seconds without it, since a contact at the edge of the tier crosses it for as long as it is there. Found by the player's own ping, both wait for its echo (§5), and a contact the water has lost by then gets neither: a lock says that this became exact, and of a hull already gone it would be the mix sounding surer than the server is (§1). The tone is no part of the contact's voice, because not every track has one (§12).
 
@@ -84,7 +84,7 @@ This is the rule the whole section exists to protect. Stereo position is the pla
 
 **The ear faces the way the camera faces.** The right ear is the screen's right, not world east, so a sound is heard on the side its contact, flash or line is drawn, however the camera is turned ([free-camera.md](free-camera.md) §4). Every pan in the mix used to be measured from world east, which matched the screen only with the camera facing the top of the map: turned round, a contact drawn on the left sounded on the right (#1324).
 
-**A sound is placed by how far across the picture it is drawn**, and not merely by which side. The ear is over the camera's focus, raised by a third of the camera's distance from it. On the ground, where it used to be, a direction is all or nothing: the contact a player had just centred was hard in one ear, and five metres across the middle of the screen swung it to the other (#2229). A contact, its echo and its lock are placed by the one rule, and an echo and a lock are moved with the contact until they sound, so they are never in two places: a player who has just pinged looks round while the answers come in.
+**A sound is placed by how far across the picture it is drawn**, and not merely by which side. The ear is over the camera's focus, raised by a third of the camera's distance from it. On the ground, where it used to be, a direction is all or nothing: the contact a player had just centred was hard in one ear, and five metres across the middle of the screen swung it to the other (#2229). A contact, its tail, its echo and its lock are placed by the one rule, and an echo and a lock are moved with the contact until they sound, so they are never in two places: a player who has just pinged looks round while the answers come in.
 
 ### Decay
 
@@ -331,6 +331,47 @@ PropagationFactor is a number in the detection maths and a **DSP chain** in the 
 | Resonance Field | 0.7 scattered | Comb filtering, slow phase drift | Diffuse, unlocatable | Returns from wrong bearings; false contacts sound identical to true ones |
 | Coral Ruins | 0.8 occluded | Hard occlusion behind geometry | Strong early reflections | Acoustic shadows are sharp — one step sideways restores a contact |
 | Thermocline boundary | 0.3 across / 1.2 along | Heavy low-pass across the layer | — | Crossing it is a *whoomp*: the map changes state in the mix |
+
+### The tails
+
+The *Space* column is what the water does with a contact once it has sounded. Until #2239 it did
+nothing. What hung in the water after a thump was the wash of Tier 2, dying away at one rate in all
+six, 60 dB in 2.2 s: a contact in kelp rang on for as long as one in the open. So the wash is over in
+three quarters of a second everywhere now, and what is heard after it is the water's.
+
+| Water | Falls 60 dB in | Before it falls |
+| --- | --- | --- |
+| Open mid-water | 2.5 s | Swells behind the thump, and holds until 0.4 s |
+| Thermal Vein | 1.2 s | Torn into gusts for half a second, and never the same way twice |
+| Kelp Forest | 0.8 s | Hardly there: close and dead |
+| Abyssal Trench | 2.5 s | Nothing for 180 ms, and then it swells until 0.5 s. The trench answers late |
+| Resonance Field | 2.5 s | Swells as in the open, and from all round |
+| Coral Ruins | 1.2 s | Four hard reflections inside 150 ms, and then what is left of them |
+
+Six rules keep it from costing what the voice is for:
+
+- **It is not the thump, and none of it is in the contacts' band.** It is noise from 300 Hz up, and
+  each ear has its own. The thump's own reverberation would be 72 Hz held for two seconds by every
+  contact on the bus, which is the hum §3 did away with.
+- **It is heard where its contact is**, by §3's one rule. As loud in one ear as the other it covered
+  the wash, which is what says the bearing: the side a contact stood on fell from 8 dB to 1. Only
+  the Fields do that, because *unlocatable* is what they are.
+- **It comes through what its contact comes through**, the same low-pass, so far water and a lower
+  tier dull it too, and its top goes first. It is never brighter than 1,800 Hz: let through whole,
+  the tails of eight tracks beside the ear came to within half a decibel of being lit (§12).
+- **Tier 1 has none.** The wash is Tier 2's and this is made of the same thing, and a Tier-1 voice is
+  the one sound that stands alone in the middle (§3). It lies under every filter in the table as well,
+  so what tells a player their water there is the water (below).
+- **A contact that is no longer news stands back 10 dB in its tail**, where its thump stands back 5.
+  Tails are what fills the water between thumps, and a skirmish keeps eight contacts sounding: at
+  five, eight in the open put 4 dB on everything between 300 Hz and 3 kHz. At ten the mix is as full as
+  it was. An arrival rings, and so does all of it for a player gone quiet (§4).
+- **A family gives its water no more than a thump does** (§8), however often it strikes: the oftener,
+  the less each time. The Knights' drone strikes nothing and leaves nothing.
+
+It is written out and not reverberated, as the score's is (§10), and §12 has the price of the other
+way. Only a contact has one. What is aboard is dry, the ping by name (§5); its echoes are, too; the
+exposure strike has a tail of its own; and residue is nothing but tail already (§6).
 
 ### The water itself
 
@@ -618,6 +659,7 @@ AudioContext
 ├── worldBus  (the water, residue, crystal, §6 and §9) ─────────┤
 ├── contactBus (hulls, creatures and ordnance, §3, §7) ─────────┼─► master ─► mono fold ─►
 │    └── per-contact voice: source → biomeFilter → panner → gain │     speaker profile (§11)
+│        and its tail beside it (§9): noise → envelope → panner  │
 ├── speechBus (the hail and the murmur bed, §13) ───────────────┤      ─► ceiling ─► device
 ├── selfBus   (own hull, drive, guns, sonar, §4 and §5) ────────┤
 └── uiBus     (the interface's notice and cues) ─────────────────┘
@@ -1069,10 +1111,9 @@ Trench's *axial* behaviour needs PF as a function of bearing, which the simulati
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
 gaps:
 
-- **§9's *Space* column** (#2239). There is no reverberation in the client. The trench's second
-  arrival, the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1
-  the voice lies under every filter in the table, so what tells a player their water there is the
-  water.
+- **The regions' own sound** (#2239). [world-map.md](world-map.md) gives each a *Sound*, and
+  [habitats.md](habitats.md) §8 calls the ambient bed a city's establishing shot. The water is mixed
+  by biome alone, so the Holding's wall and a vent field in nobody's water are one water.
 - **The thermocline** (#2463). The simulation models it as a property of a listening pair's depths
   rather than of a place, so there is no biome for the voicing table to key on. The mix would have
   to read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player

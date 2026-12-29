@@ -41,6 +41,7 @@ import {
 } from '../src/audio/timbre.ts';
 import { ContactMixer } from '../src/audio/contactMixer.ts';
 import { crowdGain } from '../src/audio/engine.ts';
+import { TAILS } from '../src/audio/tail.ts';
 import { MAX_CONTACT_VOICES, VoiceAllocator } from '../src/audio/voiceAllocator.ts';
 import { HeadlessAudioContext, StubGainNode, StubOscillatorNode } from './support/headlessAudio.ts';
 
@@ -1692,9 +1693,11 @@ describe('contact mechanisms, at the rate the engine drives them', () => {
     // the horizon, which is the thing under test. A steady state schedules one
     // tick's worth of clusters per tick; twice that plus one is the slack a
     // horizon needs, and a horizon set to seconds rather than to a tick would
-    // blow straight through it.
+    // blow straight through it. A cluster is its clicks and the one tail they leave: what
+    // the water does with it, its letting go, and its top put up and brought down (§9).
     const perTick = FACTION_TIMBRE[Faction.Directorate].rateHz * ECHO_STEP_S;
-    const allowed = ramps + Math.ceil(perTick * 2 + 1) * SWARM_LAYERS * 2;
+    const cluster = SWARM_LAYERS * 2 + TAILS[Biome.OpenWater].answers.length + 3;
+    const allowed = ramps + Math.ceil(perTick * 2 + 1) * cluster;
     const swarm = worstTick(Faction.Directorate);
     assert.ok(
       swarm <= allowed,

@@ -59,6 +59,7 @@ import {
 import { ContactVoice, playLockTone } from './contactVoice.ts';
 import { StirBed, playEruption, stirMixFor } from './eruption.ts';
 import { StormBed, stormMixFor } from './storm.ts';
+import { ensureTailNoise } from './tail.ts';
 import { atAudioTime } from './layer.ts';
 import { BUTTERWORTH_DB, ensureNoiseBuffer } from './noise.ts';
 import { MarkBed } from './markBed.ts';
@@ -632,6 +633,8 @@ export class AudioEngine {
     ensureNoiseBuffer(context);
     this.attachLifecycle();
     if (this.role === 'port') return;
+    // For the same reason, and it is filtered as well: it is what every tail is made of (§9).
+    ensureTailNoise(context);
 
     this.mixer = new ContactMixer(
       this.voices,
