@@ -10,7 +10,6 @@ import { describe, it } from 'node:test';
 import { HAZARDS, HazardPhase, SIM } from '@echoes/shared';
 import { HeadlessAudioContext } from './support/headlessAudio.ts';
 import type {
-  StubAudioNode,
   StubBiquadFilterNode,
   StubGainNode,
   StubStereoPannerNode,
@@ -210,25 +209,6 @@ describe('the stir, as it is made', () => {
     );
   });
 
-  it('is as loud on a device at 96 kHz, where the noise in it is thinner', () => {
-    const first = (sampleRate: number): number[] => {
-      const { context, ctx, out, made } = rig();
-      Object.defineProperty(context, 'sampleRate', { value: sampleRate });
-      new StirBed(ctx, out);
-      return made<StubAudioNode>('AudioBufferSourceNode').flatMap(({ outputs }) =>
-        outputs.map((node) => {
-          while (node.kind !== 'GainNode') node = node.outputs[0]!;
-          return (node as StubGainNode).gain.value;
-        })
-      );
-    };
-    const [at48, at96] = [first(48_000), first(96_000)];
-    assert.equal(at48.length, 3, 'in the bubbles, in the simmer, and what turns that over');
-    for (const [i, gain] of at48.entries()) {
-      assert.ok(Math.abs(at96[i]! / gain - Math.SQRT2) < 1e-6, `${at96[i]} against ${gain}`);
-    }
-  });
-
   it('is on the side the vent is, and follows it', () => {
     const { ctx, out, made } = rig();
     const bed = new StirBed(ctx, out);
@@ -242,9 +222,8 @@ describe('the stir, as it is made', () => {
 });
 
 describe('the burst (§4)', () => {
-  const struck = (near: number, caught: boolean, sampleRate = 48_000) => {
-    const { context, ctx, out, made } = rig();
-    Object.defineProperty(context, 'sampleRate', { value: sampleRate });
+  const struck = (near: number, caught: boolean) => {
+    const { ctx, out, made } = rig();
     playEruption(ctx, out, 2, 0.3, caught ? 1 : near, burstLevelFor({ pan: 0, near, caught }, 1));
     const peaks = made<StubGainNode>('GainNode').map(({ gain }) =>
       Math.max(...gain.writes.map((write) => write.value))
@@ -267,10 +246,5 @@ describe('the burst (§4)', () => {
     const beside = struck(1, false).loud;
     assert.ok(beside <= whole / 2 + 1e-9, 'weather as loud as a hull being lost to it');
     assert.ok(struck(0.3, false).loud < beside);
-  });
-
-  it('is as loud on a device at 96 kHz, being noise and nothing else', () => {
-    const { loud } = struck(1, true);
-    assert.ok(Math.abs(struck(1, true, 96_000).loud / loud - Math.SQRT2) < 1e-6);
   });
 });

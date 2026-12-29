@@ -36,7 +36,7 @@ import { returnDelayS } from '../../packages/frontend/src/audio/selfMixer.ts';
 import { SELF_BANDS } from '../../packages/frontend/src/audio/selfNoise.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
-/** Render rate, pinned: loudness.mjs's K-weighting is tabulated for 48 kHz. */
+/** Render rate unless one is asked for: loudness.mjs's K-weighting is tabulated for 48 kHz. */
 const RATE = 48000;
 const BUSES = ['music', 'world', 'contact', 'speech', 'self', 'ui'];
 
@@ -590,12 +590,12 @@ function boot(context, { bus, port, timbre, boost, script }, profile) {
  * it goes on. A run laid down ahead of time is one where every parameter a tick
  * reads back still holds what it held at zero, and where nothing has ended.
  */
-async function render(name, { seconds = null, profile = false } = {}) {
+async function render(name, { seconds = null, profile = false, rate = RATE } = {}) {
   const spec = CASES[name];
   if (spec === undefined) throw new Error(`unknown case: ${name}`);
   const from = spec.from ?? 0;
   const length = from + (seconds ?? spec.seconds);
-  const context = new OfflineAudioContext(2, Math.round(length * RATE), RATE);
+  const context = new OfflineAudioContext(2, Math.round(length * rate), rate);
   const tick = boot(context, spec, profile);
   const errors = [];
   tick(0, 0);
@@ -618,7 +618,7 @@ async function render(name, { seconds = null, profile = false } = {}) {
   // same Float32 the renderer produced either way.
   const channels = [];
   for (let c = 0; c < buffer.numberOfChannels; c++) {
-    const heard = buffer.getChannelData(c).slice(Math.round(from * RATE));
+    const heard = buffer.getChannelData(c).slice(Math.round(from * rate));
     const bytes = new Uint8Array(heard.buffer);
     let binary = '';
     const CHUNK = 0x8000;

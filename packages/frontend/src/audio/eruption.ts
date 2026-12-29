@@ -16,7 +16,7 @@
 import { HazardPhase } from '@echoes/shared';
 import { Layer } from './layer.ts';
 import { lcg } from './menuBed.ts';
-import { BUTTERWORTH_DB, createDrift, createNoiseSource, noiseLift, startNoise } from './noise.ts';
+import { BUTTERWORTH_DB, createDrift, createNoiseSource, startNoise } from './noise.ts';
 import { panned, strikeNoise, type Burst } from './selfVoice.ts';
 
 /** The vent a hull of the player's is over, as the mix is told of it. */
@@ -146,7 +146,7 @@ export class StirBed {
     const noise = createNoiseSource(context);
     // Some of the noise in every bubble and not much, or no two breaths are as loud as
     // each other, and the first of a warning is the part that has to be heard.
-    const rough = this.gain(0.4 * noiseLift(context));
+    const rough = this.gain(0.4);
     if (noise !== null) {
       noise.connect(rough);
       startNoise(noise);
@@ -164,12 +164,12 @@ export class StirBed {
     // What so many of them come to: a simmer, turning over and never evenly.
     this.simmer = this.gain(0);
     this.simmer.connect(floor);
-    const churn = this.gain(0.6 * noiseLift(context));
+    const churn = this.gain(0.6);
     churn.connect(this.simmer);
     noise?.connect(this.filter('bandpass', 400, 0.8)).connect(churn);
     const drift = createDrift(context, 9);
     if (drift !== null) {
-      drift.connect(this.gain(0.4 * noiseLift(context))).connect(churn.gain);
+      drift.connect(this.gain(0.4)).connect(churn.gain);
       this.sources.push(drift);
     }
   }
@@ -299,7 +299,7 @@ export function playEruption(
   for (const { lagS, peak, ...part } of BLAST) {
     strikeNoise(context, far, at + lagS, {
       ...part,
-      peak: peak * level * noiseLift(context),
+      peak: peak * level,
       toHz: part.hz,
       bendS: 0.1,
     });

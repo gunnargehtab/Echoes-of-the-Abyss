@@ -879,8 +879,11 @@ two.
 **And is as loud on one device as on another.** Everything in this section is read at 48 kHz. White
 noise is spread over all that a device can carry, so on one that runs at 96 kHz half of it is above
 hearing and what is left is 3 dB down, and a sound with pitches in it stays where it was. A loss is
-half noise and stands 2 dB over a blow, and at 192 kHz would be level with one. So its noise is
-raised by what the rate takes from it (`noiseLift`). The water's is not yet (#2261).
+half noise and stands 2 dB over a blow, and at 192 kHz would be level with one. So the noise is
+raised by what the rate takes from it (#2261), once, in the one buffer every voice reads
+(`noiseLift`). At 48 kHz that is nothing, and at 44.1 kHz it is 0.4 dB down. The slow walks that
+swells and drifts are made of are not raised: none of a walk is above hearing at any rate, so
+nothing is taken from it. `tools/audio-meter --rate 96000` reads the mix as that device plays it.
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring

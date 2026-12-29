@@ -14,7 +14,7 @@
 
 import { Layer } from './layer.ts';
 import { lcg } from './menuBed.ts';
-import { BUTTERWORTH_DB, createDrift, createNoiseSource, noiseLift, startNoise } from './noise.ts';
+import { BUTTERWORTH_DB, createDrift, createNoiseSource, startNoise } from './noise.ts';
 import {
   BREAK_SILENCE_S,
   SILENT_MIX,
@@ -931,7 +931,7 @@ export function playLoss(context: AudioContext, destination: AudioNode, at: numb
   push.offset.value = 1.5;
   push.start(at);
   push.stop(ends);
-  const tearing = level(0.55 * noiseLift(context));
+  const tearing = level(0.55);
   const noise = createNoiseSource(context);
   if (noise !== null) {
     startNoise(noise, at);
@@ -973,7 +973,7 @@ export function playLoss(context: AudioContext, destination: AudioNode, at: numb
     toHz: 520 * turn,
     bendS: 0.1,
     q: 0.7,
-    peak: 0.45 * noiseLift(context),
+    peak: 0.45,
     attackS: 0.3,
     decayS: 0.26,
   });
