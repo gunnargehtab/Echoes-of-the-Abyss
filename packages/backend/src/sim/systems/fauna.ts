@@ -38,6 +38,7 @@ import {
   faunaStatsFor,
   maxAudibleRangeM,
   SelfEventKind,
+  SIM,
   THERMOCLINE_ZONE_MAX,
   thermoclineFactor,
   thermoclineZone,
@@ -57,7 +58,7 @@ import {
 import { directionalFactorFor } from '../directional.ts';
 import { activeCurrentAt } from './hazards.ts';
 import { creditTaken, removedHull } from './rank.ts';
-import { raiseSelfEvent, type SimWorld } from '../world.ts';
+import { localIdOf, raiseSelfEvent, type SimWorld } from '../world.ts';
 import { anySongRunning, songWeightAt } from './siege.ts';
 
 /** Slot fauna are owned by. Never a player, so every player can hear them. */
@@ -90,8 +91,8 @@ export function isDriven(world: SimWorld, eid: number): boolean {
  * told either: it is making for a place.
  *
  * Two never are. A Hollow's tell is where it lies and not what it is doing (§4). A
- * Sounder is left to the answering call docs/audio-direction.md §5 gives it, which is
- * #2231's to build: two voices for one turn would be two warnings.
+ * Sounder calls, and to the player it has turned on alone (`answer`): two voices for
+ * one turn would be two warnings.
  */
 export function isRoused(world: SimWorld, eid: number): boolean {
   if (!hasComponent(world, Fauna, eid) || Fauna.targetEid[eid] === 0) return false;
@@ -238,8 +239,42 @@ export function faunaSystem(world: SimWorld, destroyed: number[]): void {
     if (held !== 0 && !hasComponent(world, Position, held)) Fauna.targetEid[eid] = 0;
 
     advanceStage(world, eid, stats, dt);
+    if (Fauna.species[eid] === FaunaSpecies.Sounder) answer(world, eid);
     act(world, eid, stats, dt, destroyed);
   }
+}
+
+/**
+ * The Sounder's answering call — docs/audio-direction.md §5, docs/bestiary.md §4.
+ *
+ * Owed to whoever owns what it is steering at, and to nobody else (#2231). From
+ * Interested and not from Committed: that is the stage §2 has it turn toward the
+ * source at, and a call that waited for the charge would give away up to twenty
+ * seconds of the warning. The contact is usually on the chart by then: it is heard at
+ * rest from further off than it cares. That it has turned on them is not.
+ *
+ * Once for each time it turns on them. It listens twice a second and answers the
+ * loudest, so between two loud fleets it changes its mind as often, and at the end
+ * of a pass it lets go and takes hold again; neither is a new mistake. What makes
+ * it new is having been off them for as long as it takes to lose interest.
+ *
+ * A creature a mission is driving holds no target, so its beat is what calls
+ * (`MissionRuntime.fire`).
+ */
+function answer(world: SimWorld, eid: number): void {
+  const stage = Fauna.stage[eid] as FaunaStage;
+  if (stage !== FaunaStage.Interested && stage !== FaunaStage.Committed) return;
+  const target = Fauna.targetEid[eid]!;
+  if (target === 0) return;
+  const slot = Owner.slot[target]!;
+  // By match-local id, which is never handed out twice, so a second Sounder does
+  // not inherit what a dead one was after. No slot reaches the stride: the
+  // highest there is belongs to the Drift, which is never a target.
+  const key = localIdOf(world, eid)! * DRIFT_SLOT + slot;
+  const last = world.sounderAfter.get(key);
+  world.sounderAfter.set(key, world.tick);
+  if (last !== undefined && world.tick - last <= DRIFT.COOL_AFTER_S * SIM.TICK_HZ) return;
+  world.sounderCalls.add(slot);
 }
 
 /**

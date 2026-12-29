@@ -23,7 +23,8 @@
  * ids that left; their order is sent whole only when an entry came or went,
  * because the server's order is part of the contract (own lists ascend by
  * id, and the client keeps them that way). Scalars and small objects are sent
- * when they differ. Self events are per-tick and always sent whole. Drift
+ * when they differ. Self events are per-tick and always sent whole, and so is
+ * the Sounder's call, on the one message it is made on. Drift
  * Health is sent as the regions that moved.
  *
  * Nothing here decides *what* a client may know: the delta of a snapshot the
@@ -102,13 +103,15 @@ export interface EchoPatch {
   /**
    * The silence order's reading, when it moved. `null` is the order going
    * away — see `applyBoundSig`, since `undefined` in a patch already means
-   * "unchanged" and this is the only field on a snapshot that can be absent.
+   * "unchanged" and this is the only *state* on a snapshot that can be absent.
    */
   boundSig?: BoundSig | null;
   draw?: DrawReport;
   /** [index, value] pairs for the regions that moved. */
   driftHealth?: number[];
   selfEvents: SelfEvent[];
+  /** An event like the line above, so absent is "not made", never "unchanged". */
+  sounderCall?: true;
 }
 
 export interface EchoKeyframe {
@@ -240,6 +243,7 @@ export function encodeEcho(
 ): EchoWire {
   if (prev === null || keyframe) return { kind: 'full', seq, snapshot: next };
   const patch: EchoPatch = { kind: 'patch', seq, tick: next.tick, selfEvents: next.selfEvents };
+  if (next.sounderCall === true) patch.sounderCall = true;
   const units = diffCollection(prev.units, next.units);
   if (units !== undefined) patch.units = units;
   const structures = diffCollection(prev.structures, next.structures);
@@ -278,7 +282,7 @@ export function encodeEcho(
 }
 
 /**
- * `boundSig` is the one field a snapshot may be missing, so it is the one that
+ * `boundSig` is the one state a snapshot may be missing, so it is the one that
  * needs a way to say *gone* as well as *changed*.
  *
  * A mission's silence order runs for the whole of a mission and for none of a
@@ -333,6 +337,9 @@ export function applyEchoWire(
     draw: wire.draw ?? base.draw,
     driftHealth,
     selfEvents: wire.selfEvents,
+    // Off the message and never off `base`, or one call would be heard on every
+    // snapshot until the next keyframe.
+    ...(wire.sounderCall === true ? { sounderCall: true as const } : {}),
     ...applyBoundSig(base, wire),
   };
 }

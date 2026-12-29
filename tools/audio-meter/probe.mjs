@@ -407,6 +407,22 @@ cue('loss-to-a-blow', 'self', {
 cue('eruption', 'self', { bursts: [{ pan: 0, near: 1, caught: true }] });
 cue('eruption-near', 'world', { bursts: [{ pan: 0, near: 1, caught: false }] });
 cue('eruption-far', 'world', { bursts: [{ pan: 0, near: 0.3, caught: false }] });
+/**
+ * The Sounder's answering call (§5), which is eight seconds long: alone, and where the
+ * world bus is lowest, at full plant with a contact arriving. The two have to read the
+ * same, and be over the plant and the contact as they stand while it sounds.
+ */
+const calling =
+  (over = {}) =>
+  (_, i) => ({
+    self: { ...over, sounderCall: i === AT },
+    ...(over.fleetSig === undefined || i < AT ? {} : { contacts: [contact(1, Tier.Contact)] }),
+  });
+const CALL_LONG_S = CUE_S + 5;
+add('cue:sounder', { bus: 'world', seconds: CALL_LONG_S }, calling());
+add('cue:sounder-under-it-all', { bus: 'world', seconds: CALL_LONG_S }, calling({ fleetSig: 85 }));
+add('cue:sounder-over-plant', { bus: 'self', seconds: CALL_LONG_S }, calling({ fleetSig: 85 }));
+add('scene:sounder', { seconds: CALL_LONG_S }, calling({ fleetSig: 85 }));
 cue('bite', 'self', { events: happened(SelfEventKind.SourBleed) });
 cue('own-gun', 'self', { events: happened(SelfEventKind.Fired, 1, { bearing: 0.4 }) });
 cue('broadside', 'self', { events: happened(SelfEventKind.Fired, 8, { bearing: 0.4 }) });
@@ -499,6 +515,7 @@ add('scene:silent-running', { seconds: MUSIC_S / 2 }, () => ({
 add('scene:everything', { seconds: CUE_S, boost: true }, (_, i) => ({
   self: {
     fleetSig: 95,
+    sounderCall: i === AT,
     events:
       i === AT
         ? [

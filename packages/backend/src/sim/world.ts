@@ -476,6 +476,17 @@ export interface SimWorld extends IWorld {
    */
   selfEvents: PendingSelfEvent[];
   /**
+   * Slots owed the Sounder's answering call on the next snapshot they are sent
+   * (docs/audio-direction.md §5, #2231). Drained like `selfEvents`, and a set
+   * because two of them calling at one instant is one call.
+   */
+  sounderCalls: Set<number>;
+  /**
+   * When each Sounder was last after each slot, keyed by the pair: what makes a
+   * call news. Read by nothing but the line that raises one.
+   */
+  sounderAfter: Map<number, number>;
+  /**
    * Acoustic residue. Lives on the world rather than on the terrain because
    * terrain is static map data shipped to clients wholesale, and residue is
    * neither — it is match state, resolved per listener.
@@ -659,6 +670,8 @@ export function createSimWorld(
   world.pathfinder = new Pathfinder(terrain.cols, terrain.rows);
   world.detour = new Detour();
   world.selfEvents = [];
+  world.sounderCalls = new Set();
+  world.sounderAfter = new Map();
   world.marks = new EchoMarkLayer();
   world.hazards = [];
   world.draw = new Map();

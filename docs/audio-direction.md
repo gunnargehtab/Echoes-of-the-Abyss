@@ -206,7 +206,17 @@ Every unit that pings also triples its fauna aggro contribution ([bestiary.md](b
 
 **That sentence is now load-bearing.** [campaign.md](campaign.md) §10 forbids a mission failing on a timer alone: every failure state must be something the player can hear coming for at least sixty seconds, and this is the sound that pays that debt. It is built to be useless as intelligence and complete as a warning. Non-directional, so it cannot be plotted; below any tier, so it cannot be tracked; arriving before the thing it announces has resolved into a contact, so the screen confirms nothing. The player is told exactly one fact and handed the time to act on it, which is the difference between dread and confusion.
 
-It therefore has to survive §4. A player at full plant noise is having trouble hearing contacts by design, and this is the one voice that must not be a casualty of that: it rides the **world** bus at a level the −8 dB duck cannot bury, because a warning masked by the player's own loudness is a mission lost to the mix. §11 binds it the same way — the call needs its visual equivalent or the sixty seconds are only granted to players who can hear. [mission-sorrowgate.md](mission-sorrowgate.md) §8 is the first failure state built on this, and the lead it gives is longer than the rule asks for.
+It therefore has to survive §4. A player at full plant noise is having trouble hearing contacts by design, and this is the one voice that must not be a casualty of that: it is the **world**'s, on the world's own slider, and past the gain that §4's −8 dB and §13's duck are written on, because a warning masked by the player's own loudness is a mission lost to the mix. §11 binds it the same way — the call needs its visual equivalent or the sixty seconds are only granted to players who can hear. [mission-sorrowgate.md](mission-sorrowgate.md) §8 is the first failure state built on this, and the lead it gives is longer than the rule asks for.
+
+**The player whose noise woke it hears the call, and nobody else** (#2231, the owner's call). In a skirmish that is whoever owns what the Sounder is steering at. Told to everyone, it would announce that somebody had pinged. A mission's player hears it when a beat marked loud drives one, whosever noise it is answering: Sorrowgate's is Drenn's. The beats marked loud are the ones the mission's own document says are heard. A beat that only turns an animal already calling need not be one, as Sorrowgate's 10:40 is not, nor Trench Awakening's 13:00, though that turn is through the player's yard ([mission-trench-awakening.md](mission-trench-awakening.md) §8).
+
+**It calls as it turns, which is before it charges.** [bestiary.md](bestiary.md) §2 has a creature turn toward a source when it is Interested, and that is when the Sounder goes from 45 SIG to 100. The commit can be twenty seconds behind that.
+
+**It is seldom the first the player has heard of the animal.** A Sounder at rest is 45 SIG, and a player hears it from much further off than it takes an interest in them, so in a skirmish the contact is as a rule on the chart already. What the call is first with is that the thing has *turned on you*, which nothing on the chart says. It is ahead of the contact itself, by one Echo tick, where a mission's beat puts the animal in the water. Twelve of the fifteen beats do. Sorrowgate's 09:20 is one, and its 14:30, which turns the same animal round, is not.
+
+**Once for each time it turns on them.** It answers the loudest thing it hears, twice a second, so between two loud fleets it changes its mind as often, and at the end of a pass it lets go and takes hold again. Neither is a new mistake. It is one when the Sounder has been off them for the thirty seconds it takes to lose interest.
+
+**It is two long notes, eight seconds of them**, sinking and coming back to the note they began on. Falling says *dive* and rising is owed to the crush cue (§4), so it says neither. It has no beat, which would be the Consortium's (§8). It is in the middle, at one level, every time: a call that was louder for a nearer Sounder would be a range. The plant stands back for it, since it lies in the plant's own octaves, and only the score is ducked (§13).
 
 ---
 
@@ -637,6 +647,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | | Integrated | Loudest 400 ms |
 | --- | --- | --- |
 | Exposure strike | | -12.6 |
+| The Sounder's call, at rest and at full plant with a contact arriving | | -15.9 |
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
@@ -998,8 +1009,6 @@ Trench's *axial* behaviour needs PF as a function of bearing, which the simulati
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
 gaps:
 
-- **The Sounder's answering call** (§5) has never been built, and it is the one warning this
-  document promises never to lose (#2231).
 - **§9's *Space* column** (#2239). There is no reverberation in the client. The trench's second
   arrival, the Fields' comb and the ruins' reflection are built, and the tails are not. At Tier 1
   the voice lies under every filter in the table, so what tells a player their water there is the
@@ -1059,11 +1068,11 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
-**Nothing claims the last row yet.** It is the Sounder's (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
+**The last row is the Sounder's call and nothing else's** (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.
 
-The world's cell under a line is deliberately **1**. The world bus carries §5's Sounder call "at a level the −8 dB duck cannot bury", and a voice that talked for eight seconds over a world at −10 dB would bury the one warning this document promises never to. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water, and on the chain it presses down the score and nothing else. **The water gives it room by itself, and only where there is too much of it**: while a line is up, a vent stands no higher than open water does. Its roar is 12 dB over that, and a force running silent lifts it by six more just as the line drops to a whisper, so without this the channel would be open with nobody able to hear it.
+The world's cell under a line is deliberately **1**. The world is what a player listens to for whatever has not been said yet, and a voice that talked for eight seconds over it at −10 dB would shut it for as long. §5's Sounder call is out of reach of the whole column: it goes to the world's slider past the bus this table writes. The self bus has no column at all, for the same shape of reason: it carries the exposure strike and the ping, which are the top of the chain, and a bus-level duck to make room for anything would cut the loudest event in the game. A line sits *over* the player's own noise and the water, and on the chain it presses down the score and nothing else. **The water gives it room by itself, and only where there is too much of it**: while a line is up, a vent stands no higher than open water does. Its roar is 12 dB over that, and a force running silent lifts it by six more just as the line drops to a whisper, so without this the channel would be open with nobody able to hear it.
 
-**The plant is on the self bus and is not the bus** (#2229). It is the one thing there that is atmosphere, and at full plant it was louder than the strike it was sounding under, so a player who had been lit while loud was told by nothing they could hear. It stands back by itself while an exposure or another own cue sounds, and the bus is still never written.
+**The plant is on the self bus and is not the bus** (#2229). It is the one thing there that is atmosphere, and at full plant it was louder than the strike it was sounding under, so a player who had been lit while loud was told by nothing they could hear. It stands back by itself while an exposure, another own cue or the Sounder's call sounds, and the bus is still never written.
 
 ### Under a silence order, and under Silent Running
 
