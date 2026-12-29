@@ -66,6 +66,7 @@ import { WaterBed, waterMixFor } from './waterBed.ts';
 import { ComplaintBed } from './complaintBed.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SelfMixer, type SelfAudioFrame } from './selfMixer.ts';
+import { playSounderCall } from './sounderCall.ts';
 import { playHail, readingSeconds } from './speechVoice.ts';
 import { Score, scoreMixFor } from './score.ts';
 import {
@@ -108,7 +109,8 @@ const SCORE_DUCK = { ATTACK_S: 0.04 / 3, RELEASE_S: 0.6 } as const;
 
 /**
  * How the player's own bed stands back for what shares its bus: §13's `self`
- * cell under an exposure, and one step under any other cue of its own.
+ * cell under an exposure, and one step under any other cue of its own. And under the
+ * Sounder's call, which lies in the plant's own octaves (§5).
  */
 const BED_UNDER = { EXPOSURE: duckFor('self', 'self-exposure'), CUE: 0.55 } as const;
 
@@ -622,6 +624,7 @@ export class AudioEngine {
     ui.connect(this.trimNodes.ui);
 
     this.buses = { music, world, contact, speech, self, ui, master };
+    const { world: worldTrim } = this.trimNodes;
     // Built here, at the unlock gesture, so the first contact of a match does
     // not pay for eight seconds of noise inside a 1 ms tick.
     ensureNoiseBuffer(context);
@@ -654,7 +657,7 @@ export class AudioEngine {
     // the player's World slider is over it, but §4's own noise and §13's duck are
     // both written on the bus, and together they are 18 dB off the one warning that
     // a mission is about to end.
-    this.complaintBed = new ComplaintBed(context, this.trimNodes.world);
+    this.complaintBed = new ComplaintBed(context, worldTrim);
 
     // The score is built here with every gain at zero and nothing started, and
     // begins on the first own-force frame — which the port's engine never
@@ -696,6 +699,11 @@ export class AudioEngine {
       exposure: (at, pan, level) => playExposure(context, self, at, this.heardPan(pan), level),
       breakSilence: (at) => playBreakSilence(context, self, at),
       underFire: (at) => playUnderFire(context, self, at),
+      // Into the world's trim and past the world's gain. It is the water's voice and
+      // the player's world slider is over it, but §4's own noise and §13's duck are
+      // both written on the bus, and together they are 18 dB on the one warning §5
+      // promises is never buried.
+      sounderCall: (at) => playSounderCall(context, worldTrim, at),
       loss: (at) => playLoss(context, self, at),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
@@ -878,7 +886,7 @@ export class AudioEngine {
     // alone so the strike and the ping can ride it, and the bed is what they
     // have to be heard over.
     this.selfBed?.giveWay(
-      own === 'self-exposure' ? BED_UNDER.EXPOSURE : own === 'self' ? BED_UNDER.CUE : 1,
+      own === 'self-exposure' ? BED_UNDER.EXPOSURE : own !== null ? BED_UNDER.CUE : 1,
       now
     );
     // Two independent claims on the contact bus, and they multiply: what the
@@ -886,7 +894,8 @@ export class AudioEngine {
     // the voices currently on it are entitled to between them. Same shape as
     // the world bus's pair in selfMixer, and for the same reason — a bus
     // written by whichever rule ran last is a bus with a bug in it.
-    const load = this.mixer?.loadAt(now, own !== null) ?? 0;
+    // The Sounder's call is not a cue of the player's own, and no arrival is part of it.
+    const load = this.mixer?.loadAt(now, own !== null && own !== 'world') ?? 0;
     const contacts = duckFor('contact', rung) * crowdGain(load);
     // Down at once and up slowly. On one slow ramp both ways the bus was still
     // open to the level of one voice while eight of them arrived on it.

@@ -145,6 +145,19 @@ describe('the Echo delta', () => {
     assert.equal('boundSig' in encodeEcho(under, { ...under, tick: 84 }, 3), false);
   });
 
+  it("carries the Sounder's call on the message it is made on, and on no other", () => {
+    // An event, so a patch without it says "not made" and never "unchanged": read the
+    // other way, one call would sound five times a second until the next keyframe.
+    const before = snapshot(60, [hull(1, 0, 0)]);
+    const made = snapshot(72, [hull(1, 0, 0)], { sounderCall: true });
+    const after = snapshot(84, [hull(1, 0, 0)]);
+    assert.deepEqual(roundTrip(before, made, 3), made);
+    assert.deepEqual(roundTrip(made, after, 3), after);
+    assert.equal('sounderCall' in encodeEcho(made, after, 3), false);
+    // Two in a row are two calls, whatever the client was last told.
+    assert.deepEqual(roundTrip(made, { ...made, tick: 84 }, 3), { ...made, tick: 84 });
+  });
+
   it('is whole for a first send and on the keyframe cadence', () => {
     const next = snapshot(72, [hull(1, 0, 0)]);
     assert.equal(encodeEcho(null, next, 1).kind, 'full');

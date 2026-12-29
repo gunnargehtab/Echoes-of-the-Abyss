@@ -51,6 +51,7 @@ import {
 import type { SourMix } from '../src/audio/selfNoise.ts';
 import type { BurstHeard, StirInput } from '../src/audio/eruption.ts';
 import { EXPOSURE_TAIL_S, PING_RETURN_WINDOW_S } from '../src/audio/selfVoice.ts';
+import { SOUNDER_CALL_S } from '../src/audio/sounderCall.ts';
 
 function recorder() {
   const calls: string[] = [];
@@ -76,6 +77,7 @@ function recorder() {
     breakSilence: () => calls.push('breakSilence'),
     underFire: () => calls.push('underFire'),
     loss: () => calls.push('loss'),
+    sounderCall: () => calls.push('sounderCall'),
     notice: () => calls.push('notice'),
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
@@ -1233,5 +1235,34 @@ describe('an eruption (#2234)', () => {
     mixer.update(frame({ tick: 12, bursts: [far!, near!] }), 0);
     assert.deepEqual(bursts, [near]);
     assert.equal(mixer.rungAt(0.1), null);
+  });
+});
+
+describe("the Sounder's answering call (§5, #2231)", () => {
+  it('sounds once while it sounds, holds only the score, and is let go with the rest', () => {
+    const { sink, calls } = recorder();
+    const mixer = new SelfMixer(sink);
+    const heard = (): number => calls.filter((call) => call === 'sounderCall').length;
+    mixer.update(frame({ tick: 12, sounderCall: true }), 0);
+    // The same snapshot again, and a second creature on the heels of the first.
+    mixer.update(frame({ tick: 12, sounderCall: true }), 0);
+    mixer.update(frame({ tick: 24, sounderCall: true }), 0.2);
+    assert.equal(heard(), 1);
+    assert.equal(mixer.rungAt(SOUNDER_CALL_S - 0.1), 'world', '§13: the last row is its own');
+    assert.equal(mixer.rungAt(SOUNDER_CALL_S + 0.1), null);
+    mixer.update(frame({ tick: 600, sounderCall: true }), 10);
+    assert.equal(heard(), 2, 'and the next is another');
+    assert.equal(mixer.firedCounts.SounderCall, 2);
+    mixer.letGo();
+    assert.equal(mixer.rungAt(10.1), null);
+  });
+
+  it('gives way on the chain to everything the player is told by another bus', () => {
+    const { sink } = recorder();
+    const mixer = new SelfMixer(sink);
+    const blow = [{ kind: SelfEventKind.Damaged, unitId: 1 }];
+    mixer.update(frame({ tick: 12, sounderCall: true, events: blow }), 0);
+    assert.equal(mixer.rungAt(0.1), 'self');
+    assert.equal(mixer.rungAt(1), 'world', 'and takes the rung back once the blow has rung');
   });
 });

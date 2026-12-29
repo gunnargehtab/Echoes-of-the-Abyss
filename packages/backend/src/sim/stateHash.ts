@@ -664,6 +664,10 @@ export type DerivedWorldState =
   // cleared. Anything that could make two runs raise different self-events has
   // already diverged in something above.
   | 'selfEvents'
+  // The same channel's other half, and the memory that decides whether it is
+  // written. Nothing in the simulation reads either.
+  | 'sounderCalls'
+  | 'sounderAfter'
   // One tick of memory: replaced whole on every tick a corridor stands and
   // cleared on every tick none does. It decides only whether a `selfEvents`
   // entry is raised, which nothing in the simulation reads, so two runs

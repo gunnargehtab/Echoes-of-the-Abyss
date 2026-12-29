@@ -633,6 +633,34 @@ describe('the audio engine: what a tick costs', () => {
     }
   });
 
+  it("puts the Sounder's call past every gain the mix writes, and nowhere in the stereo (#2231)", () => {
+    const { engine, context } = boot();
+    try {
+      const { world } = engine.graph as unknown as Record<'world', StubGainNode>;
+      const [slider] = world.outputs as StubGainNode[];
+      // The worst the world bus is ever put to: full plant, and a contact arriving.
+      engine.applySelf(selfFrame({ fleetSig: 90, sounderCall: true }));
+      engine.applyContacts(contactFrame(1));
+      const from = context.nodes.length;
+      engine.onEchoTick();
+      assert.ok(world.gain.target < 0.2, `the premise: the bus is down at ${world.gain.target}`);
+      const call = context.nodes
+        .slice(from)
+        .filter((node) => node instanceof StubOscillatorNode && node.reaches(slider!));
+      assert.ok(call.length > 0, "it is on the world's slider");
+      for (const node of call) {
+        assert.equal(node.reaches(world), false, '§5: the duck may not bury it');
+      }
+      const placed = context.nodes
+        .slice(from)
+        .filter((node) => node instanceof StubStereoPannerNode && node.reaches(slider!));
+      assert.deepEqual(placed, [], '§5: non-directional, so it cannot be plotted');
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
   it('stops a vent working up when the match ends with a hull still over it (#2234)', () => {
     const { engine, context } = boot();
     try {

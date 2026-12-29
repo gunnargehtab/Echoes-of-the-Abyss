@@ -350,3 +350,22 @@ describe('the ping row, with one bearing per ping (#1290)', () => {
     }
   });
 });
+
+describe("the Sounder's call, for a player with the sound off (#2231)", () => {
+  it('writes one row, which says what to do and gives nothing away', async () => {
+    const world = await boot();
+    try {
+      world.rows.length = 0;
+      world.send(1, { sounderCall: true });
+      world.send(2, {});
+      assert.deepEqual(labels(world.rows), ['something is coming — get clear']);
+      const row = world.rows[0]!;
+      assert.equal(row.tier, ResolutionTier.Silent, 'it is no detection');
+      assert.equal(row.focusX, undefined, 'there is nowhere to send the camera');
+      // docs/audio-direction.md §5: nothing of where, how far or what.
+      assert.deepEqual(detail(row), ['bearing unknown']);
+    } finally {
+      world.teardown();
+    }
+  });
+});
