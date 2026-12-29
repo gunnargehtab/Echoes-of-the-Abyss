@@ -20,7 +20,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { afterEach, describe, it } from 'node:test';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 import { createElement } from 'react';
 import type { ReactTestInstance } from 'react-test-renderer';
 import { ResolutionTier, SIM, type MissionLine } from '@echoes/shared';
@@ -503,5 +503,52 @@ describe('the two feeds: a fold the player takes, never a row the log loses', ()
       await view.unmount();
       delete g.localStorage;
     }
+  });
+});
+
+describe('the mission log: a box that shrinks keeps its newest line (docs/ui-ux.md §2, #2341)', () => {
+  /** What the browser does when the log's box changes: fire what watches it. */
+  let fire: () => void = () => {};
+  let watching = 0;
+  const g = globalThis as unknown as Record<string, unknown>;
+  let saved: unknown;
+  beforeEach(() => {
+    saved = g.ResizeObserver;
+    g.ResizeObserver = class {
+      constructor(callback: () => void) {
+        fire = callback;
+      }
+      observe(): void {
+        watching += 1;
+      }
+      disconnect(): void {
+        watching -= 1;
+      }
+    };
+  });
+  afterEach(() => {
+    g.ResizeObserver = saved;
+  });
+
+  it('follows the tail as the orders over it grow, unless the player scrolled up', async () => {
+    const view = await render(createElement(MissionLog, { lines: [line()] }));
+    try {
+      const host = view.hosts.get('mission-log-entries')!;
+      const list = view.byClass('mission-log-entries');
+      host.scrollHeight = 400;
+      host.clientHeight = 60;
+      fire();
+      assert.equal(host.scrollTop, 400, 'the newest line stays in sight');
+
+      host.scrollTop = 40;
+      await view.act(() => {
+        (list.props as { onScroll?: (e: unknown) => void }).onScroll?.({ currentTarget: host });
+      });
+      fire();
+      assert.equal(host.scrollTop, 40, 'and a reader is left where they scrolled to');
+    } finally {
+      await view.unmount();
+    }
+    assert.equal(watching, 0, 'and the watch goes with the log');
   });
 });

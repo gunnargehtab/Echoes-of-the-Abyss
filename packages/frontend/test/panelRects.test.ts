@@ -454,6 +454,35 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
     );
   });
 
+  it('leave a status word and its counter room side by side in every window (#2341)', () => {
+    // A row's track may go under its word (`min-width: 0`), so nothing but the
+    // room keeps `12 of 30 s` off the end of `BUDGET`. Their advances are
+    // Chromium's, in em, the widest of the four navies' faces; the row spends 16
+    // on its padding, 14 on its icon and 8 at each of three gaps.
+    const longest = 4.65 + 4.63;
+    const size = (cell: string, at: At): number =>
+      px(
+        last(cell, 'font-size', true).replace(/([\d.]+)rem/g, (_, n) => `${Number(n) * 16}px`),
+        at
+      );
+    for (const at of narrowWindows()) {
+      const base = panelType(at.scale);
+      for (const pad of bands('--dress-band-small')) {
+        for (const type of [base, Math.min(base, PANEL_TYPE_FLOOR / at.scale)]) {
+          const here = { ...at, pad, type };
+          const room = px(last('.objectives', 'width', true), here) - 16 - 14 - 3 * 8;
+          const word = size('.objectives-status', here);
+          assert.equal(size('.objectives-progress', here), word, 'one size on one line');
+          assert.equal(size('.objectives-clock', here), word, 'one size on one line');
+          const said = `${at.said}, type ${type.toFixed(2)}, padded by ${pad}`;
+          // What the tracks fall short by, the words take out of the gap between them.
+          const gap = 8 - Math.max(0, longest * word - room);
+          assert.ok(gap >= 4, `${said}: ${gap} between a word and its counter`);
+        }
+      }
+    }
+  });
+
   it('give the orders panel all the room but the least log (#2341)', () => {
     // §2: the window's height in HUD units less 426, and no share of the window.
     for (const at of narrowWindows()) {

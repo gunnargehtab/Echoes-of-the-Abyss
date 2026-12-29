@@ -2230,9 +2230,11 @@
    reaches both span the `minmax(0, …)` track, and an item spanning a flexible
    track is left out of the other tracks' sizing, so the min-content
    contribution the two values differ in cannot reach a track from here. Since
-   #2182 the word has an `auto` track on a line of its own, at least as wide
-   as its longest word, so it no longer overflows into the sentence at any
-   scale. So the narrower declaration, on the rule that nothing yet needs
+   #2182 the word has an `auto` track on a line of its own, so it no longer
+   overflows into the sentence at any scale. The rule above lets that track go
+   under its word, into the counter beside it, so where the column is that
+   narrow the words take the panel's type (under `@media (max-width: 900px)`,
+   #2341). So the narrower declaration, on the rule that nothing yet needs
    the wider one. `.contact-log-row`'s comment
    records `anywhere` giving a bearing as a vertical stack of digits in a
    fifteen-pixel column; that is why the wider one is not reached for, not a
@@ -2598,6 +2600,15 @@ button.objectives-row .objectives-text {
   .objectives-title {
     flex-wrap: wrap;
     row-gap: 0;
+  }
+
+  /* Nor has that column room for a status word and its counter at a flat size:
+     `12 of 30 s` stood over the end of `BUDGET`. They take the panel's type
+     here, as the reading under them does (§11, #2341). */
+  .objectives-status,
+  .objectives-progress,
+  .objectives-clock {
+    font-size: calc(0.58rem * var(--panel-type, 1));
   }
 }
 
