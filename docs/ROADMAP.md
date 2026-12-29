@@ -902,6 +902,10 @@ and no row below is open.
 | Known contacts louder than the exposure strike under contact timbre | [#2254](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2254) |
 | The water 3 dB quieter on a 96 kHz device than at 48 kHz | [#2261](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2261) |
 | A resonance storm killing a harvester with no sound and no log row | [#2262](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2262) |
+| Crossing the thermocline making no sound | [#2463](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2463) |
+| Convocation’s bells, the mission’s telegraph, never heard | [#2464](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2464) |
+| A held sounding playing as ordinary plant noise in seven missions | [#2465](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2465) |
+| The First’s chapter-house with no chord, and open crystal before it with one | [#2466](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2466) |
 
 **Defects the loop finds**
 
@@ -1035,6 +1039,10 @@ and no row below is open.
 | The dust of the arch’s fall at Low, too dark to see and gone after a second | [#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432) |
 | The page holding for 0.3 s as Sorrowgate’s arch falls | [#2440](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2440) |
 | The loser’s result card denying there was a winner once the winner leaves | [#2442](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2442) |
+| A skirmish’s rematch opening on the whole map, not on the player’s base | [#2444](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2444) |
+| The tech-stack doc promising a two-player lobby minimum the code leaves at one | [#2445](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2445) |
+| A hull at the foot of a cliff drawn up its face | [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453) |
+| A beam’s first prop linking a shader inside the draw at High | [#2456](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2456) |
 
 **How the project runs**
 
@@ -1106,6 +1114,8 @@ and no row below is open.
 | Ribs and ledges on the Kelp Labyrinth’s smooth wall faces | [#2424](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2424) |
 | Dust that can be seen when Sorrowgate’s arch falls | [#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429) |
 | Sorrowgate’s arch coming apart over seconds, not in one frame | [#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435) |
+| The Ventfront Divide’s cliffs given the Labyrinth’s worn, ribbed walls | [#2449](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2449) |
+| Vents and coral lighting the foot of the Ventfront Divide’s cliffs | [#2455](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2455) |
 
 **Store art**
 
@@ -1145,6 +1155,16 @@ is tagged from a green `main`.
 | Threat-modelling the game server before the playtest deploy | [#1920](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1920) |
 | The playtest deploy’s log caps and pinned proxy image | [#2086](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2086) |
 | The playtest deploy’s unused hosted-build argument | [#2207](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2207) |
+| Thin Water reading the same ending for 31 people saved or 50 | [#2471](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2471) |
+| Sorrowgate crediting Tender One when only Tender Two got out | [#2472](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2472) |
+| The campaign board opening every finale before the prologue | [#2473](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2473) |
+| Item Nine’s result card marking an unranked choice OPEN or MET | [#2474](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2474) |
+| The Rim Deposits giving orders to a cutter lost in Nineteen | [#2475](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2475) |
+| Which of Thin Water’s tenders need an escort, marked at the hull | [#2476](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2476) |
+| The way to stop an orbit and get back to the command view, shown | [#2477](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2477) |
+| Drenn’s decision at Sorrowgate given a beat before the exposure alarm | [#2478](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2478) |
+| A reason to listen during the wait at Sorrowgate | [#2479](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2479) |
+| Sorrowgate’s hint bar showing a mining hint for a loaded rescue tender | [#2480](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2480) |
 
 ---
 
@@ -1227,6 +1247,7 @@ A development-only slice ([free-water-slice.md](free-water-slice.md)), not a shi
 | A hull's shadow on another hull | [#1928](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1928) |
 | Work lights and floodlights on the player's own structures | [#1929](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1929) |
 | A hull lit from the vent beside it, with a soft ground shadow in its own shape | [#2216](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2216) |
+| A cheaper cut for the ribs on the Kelp Labyrinth’s walls | [#2447](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2447) |
 
 Look work under [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) at High. Most wait on a target frame or an owner call.
 
