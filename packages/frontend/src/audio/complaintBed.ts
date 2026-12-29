@@ -19,7 +19,7 @@
 
 import type { ComplaintLevel } from '@echoes/shared';
 import { Layer, perBlock } from './layer.ts';
-import { BUTTERWORTH_DB, createDrift, createWideNoise, noiseLift } from './noise.ts';
+import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
 
 export interface ComplaintVoicing {
   /** Level on the bus, linear. What it measures is in §12's table. */
@@ -80,10 +80,8 @@ export class ComplaintBed {
   ) {
     const { out: noise, sources } = createWideNoise(context);
     this.sources.push(...sources);
-    const lifted = this.gain(noiseLift(context));
-    noise.connect(lifted);
     for (const level of [1, 2, 3] as const) {
-      this.layers.set(level, this.build(COMPLAINT[level], lifted, destination));
+      this.layers.set(level, this.build(COMPLAINT[level], noise, destination));
     }
   }
 
