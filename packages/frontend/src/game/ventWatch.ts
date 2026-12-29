@@ -60,22 +60,14 @@ interface Watched {
   /** Hulls a row has named since the vent last slept: over it, and caught in it. */
   warned: Set<number>;
   caught: Set<number>;
+  /** The reading that last had news of it: of two storms, the later is heard. */
+  saidOn: number;
 }
 
 /** Which of two vents under two hulls is the one to be heard: going off, then going off soonest. */
 function urgency({ phase, remainingS }: HazardState): number {
   if (phase === HazardPhase.Active) return Infinity;
   return phase === HazardPhase.Warning ? 1000 - remainingS : 0;
-}
-
-/**
- * And of two storms: the one still gathering, soonest first, then the one that stands. The
- * other way round, half a minute of one would hide the whole warning of the other, and a
- * hull that is told in time has something to save.
- */
-function stormUrgency({ phase, remainingS }: HazardState): number {
-  if (phase === HazardPhase.Warning) return 1000 - remainingS;
-  return phase === HazardPhase.Active ? 1 : 0;
 }
 
 /** What a row says of a hull in the ring: the seconds it has, or what it is in. */
@@ -93,18 +85,26 @@ function said({ kind, phase, remainingS }: HazardState): string {
 
 export class VentWatch {
   private readonly vents = new Map<number, Watched>();
+  private readings = 0;
 
   /** Read one snapshot. */
   read(hazards: readonly HazardState[], units: readonly OwnUnit[]): VentReport {
     const report: VentReport = { bursts: [], rows: [] };
     let loudest = -1;
-    let loudestStorm = -1;
+    let lastSaid = -1;
+    this.readings++;
     for (const vent of hazards) {
       const storm = vent.kind === 'resonance-storm';
       if (!storm && vent.kind !== 'geothermal-eruption') continue;
       const { id, phase, remainingS, x, y } = vent;
       const before = this.vents.get(id);
-      const watched = before ?? { phase, remainingS, warned: new Set(), caught: new Set() };
+      const watched = before ?? {
+        phase,
+        remainingS,
+        warned: new Set(),
+        caught: new Set(),
+        saidOn: 0,
+      };
       this.vents.set(id, watched);
       const goesOff =
         before !== undefined && before.phase !== phase && phase === HazardPhase.Active;
@@ -140,15 +140,17 @@ export class VentWatch {
       const news = unnamed.length > 0 && (goesOff || unnamed.length === over.length);
       if (news) {
         for (const unit of over) told.add(unit.id);
+        watched.saidOn = this.readings;
         report.rows.push({ x, y, hulls: over, what: said(vent) });
       }
 
       if (over.length === 0) continue;
       const under = { phase, progress: vent.progress, x, y, news };
       if (storm) {
-        // A storm has no burst, so its first breath is the news of its setting in as well.
-        if (stormUrgency(vent) <= loudestStorm) continue;
-        loudestStorm = stormUrgency(vent);
+        // The one last said, so that every row has its breath: a storm has no burst to be the
+        // news of its setting in, and half a minute of one would hide another's whole warning.
+        if (watched.saidOn <= lastSaid) continue;
+        lastSaid = watched.saidOn;
         report.storm = under;
       } else if (urgency(vent) > loudest) {
         loudest = urgency(vent);

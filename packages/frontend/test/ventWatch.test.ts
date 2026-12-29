@@ -334,19 +334,56 @@ describe('the storm on a hull (#2262)', () => {
     assert.deepEqual(row(45), [45, 1, 'caught in a storm — it lasts 5 s']);
   });
 
-  it('is the one still gathering, where hulls stand in two', () => {
-    // Half a minute of the one that stands would hide the whole warning of the other.
+  /** Two storms, the second `lag` seconds behind, with hulls in and out of each as they please. */
+  const two = (lag: number, inFirst: (s: number) => boolean, inSecond: (s: number) => boolean) => {
     const watch = new VentWatch();
-    const units = [hull(1, 300), hull(2, 1900)];
-    const two = (a: number, b: number) =>
-      watch.read([stormAt(a), stormAt(b, { id: 2, x: 6000 })], units).storm;
-    assert.equal(two(STORM.WARNING_S + 1, -1)?.x, 4000);
-    assert.deepEqual(
-      [two(STORM.WARNING_S + 5, 0)?.x, two(STORM.WARNING_S + 6, 1)?.x],
-      [6000, 6000]
+    const out = [];
+    for (let i = -5; i <= (STORM_ENDS_S + lag + 2) * SIM.ECHO_HZ; i++) {
+      const s = i / SIM.ECHO_HZ;
+      const hazards = [stormAt(s), stormAt(s - lag, { id: 2, x: 6000 })];
+      const units = [hull(1, inFirst(s) ? 300 : 950), hull(2, inSecond(s) ? 1900 : 1050)];
+      out.push({ s, ...watch.read(hazards, units) });
+    }
+    return out;
+  };
+
+  it('is the one last said, where hulls stand in two, so that each row has its breath', () => {
+    // Five seconds apart is what the two northern storms of the Abyssal Rift Corridor are.
+    const heard = two(
+      5,
+      () => true,
+      () => true
     );
-    const later = two(STORM_ENDS_S - 4, STORM.WARNING_S + 1);
-    assert.equal(later?.x, 6000, 'and one that stands before one that is subsiding');
+    assert.deepEqual(
+      heard.filter(({ storm }) => storm?.news).map(({ s, storm }) => [s, storm!.x]),
+      [
+        [0, 4000],
+        [5, 6000],
+        [STORM.WARNING_S, 4000],
+        [STORM.WARNING_S + 5, 6000],
+      ]
+    );
+    // And between them it stays with the one it told of, for as long as a hull is in it.
+    assert.equal(heard.find(({ s }) => s === 8)!.storm!.x, 6000);
+    const left = two(
+      5,
+      () => true,
+      (s) => s < 8
+    );
+    assert.equal(left.find(({ s }) => s === 9)!.storm!.x, 4000, 'and goes back when it is clear');
+  });
+
+  it('writes no row without a breath from where it is, however hulls come and go in two', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const chance = lcg(seed);
+      const legs = [1, 2].map(() => Array.from({ length: 8 }, () => chance() * STORM_ENDS_S));
+      const inside = (i: number) => (s: number) =>
+        legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
+      for (const { s, rows, storm } of two(chance() * STORM_ENDS_S, inside(0), inside(1))) {
+        assert.equal(storm?.news === true, rows.length > 0, `seed ${seed}, ${s} s`);
+        if (rows.length > 0) assert.ok(rows.some(({ x }) => x === storm!.x));
+      }
+    }
   });
 
   it('is heard beside a vent, each as itself', () => {

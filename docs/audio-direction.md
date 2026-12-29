@@ -189,7 +189,7 @@ A resonance storm takes hull too ([hazards.md](hazards.md) §5): 12 a second for
 
 **A storm with nobody in it is silent.** An eruption near the ear is heard as weather because it is an event. A storm with none of the player's hulls in it stays a place on the chart, and the ring says so.
 
-**One storm is heard at a time, and it is the one still gathering.** With vents it is the one going off. Half a minute of a storm that stands would hide the whole warning of another, and that is the one a hull can still be got out of early. The one that stands has its row in the log as it sets in, and no breath.
+**One storm is heard at a time, and it is the one last told of.** With vents it is the one going off first. A storm has no burst, and half a minute of one that stands would hide the whole warning of another. So each row in the log has its breath, on its own side, and the sound stays with that storm until there is news of another or its hulls are clear. Two told of on one snapshot are one breath (§5).
 
 **No other hazard is voiced.** A current and a kelp bed take no hull.
 
