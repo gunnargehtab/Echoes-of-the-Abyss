@@ -2138,6 +2138,11 @@ describe('the shell: a chart dropped while another draws (#2348)', () => {
         await new Promise((resolve) => setTimeout(resolve, 10));
         for (const app of apps) if (!app.destroyed) app.frame();
       });
+    const mounted = new Set<ReactTestRenderer>();
+    const leave = async (tree: ReactTestRenderer): Promise<void> => {
+      mounted.delete(tree);
+      await act(async () => tree.unmount());
+    };
     const enter = async (): Promise<ReactTestRenderer> => {
       let tree!: ReactTestRenderer;
       await act(async () => {
@@ -2164,12 +2169,13 @@ describe('the shell: a chart dropped while another draws (#2348)', () => {
           { createNodeMock: () => createHost(1280, 720) }
         );
       });
+      mounted.add(tree);
       await settle();
       return tree;
     };
     try {
       const first = await enter();
-      await act(async () => first.unmount());
+      await leave(first);
       const second = await enter();
       const [dropped, live] = apps;
       assert.ok(dropped !== undefined && live !== undefined, 'each mount built a chart');
@@ -2189,13 +2195,18 @@ describe('the shell: a chart dropped while another draws (#2348)', () => {
         'and so are the patterns it draws'
       );
 
-      await act(async () => second.unmount());
+      await leave(second);
       await settle();
       assert.equal(live.destroyed, true, 'leaving lets the second go');
       assert.equal(releases.count, 1, 'and the last one out empties the pools, once');
       assert.equal(agentStippleContextCount(), 0, 'and frees the patterns');
     } finally {
+      // A failed assertion must not leave a chart up: with one mounted this file
+      // never exits.
       fonts.load = load;
+      letGo();
+      for (const tree of [...mounted]) await leave(tree);
+      await settle();
       GlobalResourceRegistry.unregister(releases);
     }
   });
