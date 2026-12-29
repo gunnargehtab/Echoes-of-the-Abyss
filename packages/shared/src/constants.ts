@@ -660,9 +660,12 @@ export const HIGH_GRAPHICS = {
    * a light keeps floor + (1 - floor) * exp(-d / FALLOFF_M) of itself, in
    * true metres. The rim's floor stands over the key's, so the silhouette
    * holds. A model takes one share, at its own depth. The floors stand where
-   * an own hull's darkest cladding still out-reads the palest prop, which
-   * keeps the whole rig, to the foot of Mid-Water. The rock one yard stands
-   * on is under that prop at any depth (`GROUND_LIFT`).
+   * an own hull's darkest cladding still out-reads the palest standing prop,
+   * which keeps the whole rig and takes none of the Lid's glow: on a level
+   * back to about 1,950 m, and on an upright flank on the key's side, the
+   * first face to go under, to about 1,300 m (test/hullLight.test.ts). The
+   * rock one yard stands on is drawn under that prop (`GROUND_LIFT`), and the
+   * glow alone holds an own one's level top over it, to about 700 m.
    */
   HULL_RIG: { KEY_FLOOR: 0.55, RIM_FLOOR: 0.85, FALLOFF_M: 1500 },
   /**

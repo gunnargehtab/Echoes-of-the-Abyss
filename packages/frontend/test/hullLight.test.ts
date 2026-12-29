@@ -22,10 +22,20 @@ import {
   Scene,
   ShaderLib,
   Texture,
-  type Vector3,
+  Color,
+  Vector3,
   type Object3D,
 } from 'three';
-import { Faction, HIGH_GRAPHICS, StructureKind, UnitKind } from '@echoes/shared';
+import {
+  DEPTH,
+  Faction,
+  GROUND_LIFT,
+  HIGH_GRAPHICS,
+  MODEL_LIGHTING,
+  StructureKind,
+  UnitKind,
+  YARD_LIFT,
+} from '@echoes/shared';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 import { WORLD_LAYER } from '../src/game/highFrame.ts';
 import {
@@ -39,12 +49,20 @@ import {
   takesHullLight,
 } from '../src/game/hullLight.ts';
 import { LANTERN_SPILL_UNIFORMS } from '../src/game/lanternSpill.ts';
-import { ACTIVE_PALETTE } from '../src/game/palette.ts';
+import { linearLuminance } from '../src/game/claddingInk.ts';
+import { ACTIVE_PALETTE, LID_GLOW } from '../src/game/palette.ts';
+import { installPropBeam } from '../src/game/propBeam.ts';
 import { RosterBatches } from '../src/game/rosterBatches.ts';
 import { LEFT_ATTRIBUTE } from '../src/game/hullWreck.ts';
-import { buildTemplate, instantiate, type Template } from '../src/game/rosterModels.ts';
+import {
+  buildTemplate,
+  CLADDING_CEILING,
+  instantiate,
+  type Template,
+} from '../src/game/rosterModels.ts';
 import { CAST_LAYER, CASTER_ATTRIBUTE } from '../src/game/searchlightCast.ts';
 import { groundHeightTexture, NO_CASTER } from '../src/game/searchlights.ts';
+import { waterColorAt } from '../src/game/water.ts';
 import { poolTexture, sourceCells, worldLightsOf } from '../src/game/worldLights.ts';
 import { HeadlessWebGLRenderer } from './support/headless.ts';
 
@@ -298,6 +316,93 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     assert.match(shader.vertexShader, /hullSeat = instanceMatrix \* hullSeat;/);
     assert.match(shader.vertexShader, /vHullRig = mix\(/);
     assert.throws(() => patchHullLight({ vertexShader: shader.vertexShader, fragmentShader: '' }));
+  });
+
+  it('holds a hull’s darkest finish over a standing prop as far down as its rule says (#2360)', () => {
+    // The premise: a hull takes the Lid's glow in this pass and a standing prop does not.
+    const program = (install: (material: MeshStandardMaterial) => unknown): string => {
+      const material = new MeshStandardMaterial();
+      install(material);
+      const shader = {
+        uniforms: {},
+        vertexShader: ShaderLib.physical.vertexShader,
+        fragmentShader: ShaderLib.physical.fragmentShader,
+      };
+      material.onBeforeCompile(shader as never, null as never);
+      return shader.fragmentShader;
+    };
+    assert.match(program(installHullLight), /echoesLitIrradiance/);
+    assert.doesNotMatch(program(installPropBeam), /echoesLitIrradiance|vHullRig/);
+
+    // A matte face's light, as three sums it: the rig over pi, and the water it stands in.
+    const luma = (hex: number): number => {
+      const { r, g, b } = new Color(hex);
+      return linearLuminance(r, g, b);
+    };
+    const { AMBIENT, AMBIENT_COLOR, KEY, KEY_COLOR, RIM, RIM_COLOR } = MODEL_LIGHTING;
+    const { HULL_RIG, HULL_LIGHT, LID } = HIGH_GRAPHICS;
+    // Where PerspectiveView.ts stands the two.
+    const toKey = new Vector3(-1400, 2600, -900).normalize();
+    const toRim = new Vector3(0, 900, -3000).normalize();
+    const deep = waterColorAt(DEPTH.MAX_M);
+    const [low, high] = [linearLuminance(deep.r, deep.g, deep.b), luma(AMBIENT_COLOR)];
+    const lit = (face: Vector3, depthM: number, falls: boolean, glow: boolean): number => {
+      const over = falls ? Math.exp(-depthM / HULL_RIG.FALLOFF_M) : 1;
+      const kept = (floor: number) => floor + (1 - floor) * over;
+      const key = luma(KEY_COLOR) * KEY * kept(HULL_RIG.KEY_FLOOR) * Math.max(0, face.dot(toKey));
+      const rim = luma(RIM_COLOR) * RIM * kept(HULL_RIG.RIM_FLOOR) * Math.max(0, face.dot(toRim));
+      const facing = LID.HORIZON + (1 - LID.HORIZON) * Math.max(0, face.y);
+      const fallen = Math.exp(-depthM / LID.FALLOFF_M);
+      const lid = glow ? luma(LID_GLOW) * LID.IRRADIANCE * facing * fallen * HULL_LIGHT.LID : 0;
+      // The water pales evenly with elevation (modelLighting.ts), so a face takes its
+      // cosine-weighted mean: half way up it on a flank, three quarters on a back, and by the
+      // sine of how far the face looks up between them.
+      const water = low + (high - low) * (0.5 + 0.25 * face.y);
+      const rig = luma(AMBIENT_COLOR) * AMBIENT + key + rim;
+      return (rig + lid) / Math.PI + water * MODEL_LIGHTING.ENVIRONMENT_INTENSITY;
+    };
+    // The foot of the register (rosterModels.ts `CLADDING_FLOOR`) against a prop's ceiling
+    // (environmentModels.ts `ENV_LUMINANCE_CEILING`).
+    const darkest = CLADDING_CEILING * 0.42;
+    const against = (face: Vector3, depthM: number, drawn = darkest): number =>
+      (drawn * lit(face, depthM, true, true)) / (0.06 * lit(face, depthM, false, false));
+    const goesUnder = (face: Vector3, drawn = darkest): number => {
+      for (let m = 0; m <= 6000; m += 5) if (against(face, m, drawn) < 1) return m;
+      return Infinity;
+    };
+
+    const back = new Vector3(0, 1, 0);
+    // Every way a face can look, evenly over the sphere, and the first of them to go under.
+    const COUNT = 6000;
+    let first = back;
+    let firstM = goesUnder(back);
+    for (let i = 0; i < COUNT; i++) {
+      const up = 1 - (2 * (i + 0.5)) / COUNT;
+      const turn = i * Math.PI * (3 - Math.sqrt(5));
+      const out = Math.sqrt(1 - up * up);
+      const face = new Vector3(out * Math.cos(turn), up, out * Math.sin(turn));
+      // The ratio only falls with depth, so a face still over here goes under no sooner.
+      if (against(face, firstM - 5) < 1) [first, firstM] = [face, goesUnder(face)];
+    }
+    // docs/art-direction.md, "The rig falls with depth", to the 50 m it rounds to.
+    const near = (got: number, said: number) =>
+      assert.ok(Math.abs(got - said) <= 25, `${got} m, and the rule says ${said}`);
+    near(goesUnder(back), 1950);
+    near(goesUnder(toRim), 1800);
+    near(firstM, 1300);
+    assert.ok(Math.abs(first.y) < 0.1, 'the face that goes first is upright');
+    assert.ok(first.dot(toKey) > 0.4, 'and on the key’s side');
+    assert.equal(Math.round((1 - against(first, 1800)) * 100), 5);
+    assert.equal(goesUnder(new Vector3(0, 0, 1)), Infinity, 'a face neither light reaches');
+    // The rock a yard stands on, from the yard's black at 0.068 (claddingInk.test.ts): under the
+    // prop where both take one light, and over it by the glow alone on an own yard's level top.
+    const rock = 0.068 * YARD_LIFT[Faction.Directorate]! * GROUND_LIFT.ground_black!;
+    assert.ok(Math.abs(rock - 0.055) < 5e-4 && rock < 0.06);
+    near(goesUnder(back, rock), 700);
+    // The same sum gives the section's own figures for a back.
+    const lost = (m: number) =>
+      Math.round((1 - lit(back, m, true, true) / lit(back, m, false, true)) * 100);
+    assert.deepEqual([lost(300), lost(600)], [5, 9]);
   });
 
   it('takes a hull’s share at its middle and a structure’s at its foot (#2216)', () => {
