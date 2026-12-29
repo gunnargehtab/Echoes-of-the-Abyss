@@ -446,6 +446,12 @@ describe("the floating panels' boxes in a narrow window (docs/ui-ux.md §2, #218
         }
       }
     }
+    // The header's two parts do not fit side by side in the narrowest column.
+    assert.equal(
+      last('.objectives-title', 'flex-wrap', true),
+      'wrap',
+      'nor does its header run out'
+    );
   });
 
   it('give the orders panel all the room but the least log (#2341)', () => {

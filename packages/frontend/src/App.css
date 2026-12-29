@@ -2591,6 +2591,14 @@ button.objectives-row .objectives-text {
         var(--dress-pad, 0px)
     );
   }
+
+  /* The SIG reading takes a line of its own where the title leaves it none: in
+     the 110 units a 480 px window has at 200%, `flight SIG 006 / 020` stood
+     beside it a word to a line, and its ink ran over the pane's rim (#2341). */
+  .objectives-title {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
 }
 
 /*
