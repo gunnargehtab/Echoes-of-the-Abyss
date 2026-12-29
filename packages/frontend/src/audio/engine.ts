@@ -426,6 +426,11 @@ export class AudioEngine {
   /** The ground a mission is about to lose, groaning (§9). */
   private complaintBed: ComplaintBed | null = null;
   private pendingComplaint: ComplaintLevel | null | undefined = undefined;
+  /**
+   * Whether the ground was failing when it was last told of. Not the groan's own level, which
+   * goes with the picture: a face that has gone is no less gone under the result.
+   */
+  private groundFailing = false;
   private tunedBed: TunedBed | null = null;
   private pendingTuned: TunedInputs | null = null;
   /** The last mix the tuned bed was driven to — the harness's "does it ring". */
@@ -793,17 +798,19 @@ export class AudioEngine {
       markBed.update(marks, this.context.currentTime);
     }
 
+    // The ground before the water, which has no works in it where the ground is failing.
+    const complaint = this.pendingComplaint;
+    this.pendingComplaint = undefined;
+    if (complaint !== undefined && this.context !== null) {
+      this.groundFailing = complaint !== null;
+      this.complaintBed?.update(complaint, this.context.currentTime);
+    }
+
     const tunedBed = this.tunedBed;
     const tuned = this.pendingTuned;
     this.pendingTuned = null;
     if (tunedBed !== null && tuned !== null && this.context !== null) {
       this.driveTuned(tunedBed, tuned, this.context.currentTime);
-    }
-
-    const complaint = this.pendingComplaint;
-    this.pendingComplaint = undefined;
-    if (complaint !== undefined && this.context !== null) {
-      this.complaintBed?.update(complaint, this.context.currentTime);
     }
 
     const selfMixer = this.selfMixer;
@@ -963,6 +970,7 @@ export class AudioEngine {
     const context = this.context;
     if (context === null) return;
     this.mixer?.letGo(context.currentTime);
+    this.complaintBed?.update(null, context.currentTime);
     this.pendingSelf = null;
     this.selfMixer?.letGo();
     this.selfBed?.windDown(context.currentTime, WIND_DOWN_S);
@@ -978,9 +986,6 @@ export class AudioEngine {
         context.currentTime
       );
     }
-    // After the water, which is what has its works off for it: they do not start again
-    // under the result.
-    this.complaintBed?.update(null, context.currentTime);
     this.writeChain();
   }
 
@@ -991,11 +996,10 @@ export class AudioEngine {
     this.lastTunedInputs = inputs;
     this.lastTuned = mix;
     tunedBed.update(mix, now);
-    // The works stop as the ground starts to go: "a sector that goes quiet is a sector that
-    // has been sealed" (docs/habitats.md §3). They are in the rock's own register, and the
-    // first groan stood 5 dB less clear for them.
-    const sealed = this.complaintLevel !== null;
-    const region = sealed ? { ...inputs.region, works: 0 } : inputs.region;
+    // No works run where the ground is failing: "a sector that goes quiet is a sector that
+    // has been sealed" (docs/habitats.md §3). They are in the rock's own register, and its
+    // groan stood 5 dB less clear for them.
+    const region = this.groundFailing ? { ...inputs.region, works: 0 } : inputs.region;
     this.waterBed?.update(waterMixFor(inputs.shares), region, now);
   }
 

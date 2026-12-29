@@ -1290,9 +1290,9 @@ describe('the audio engine: ground that is coming down (§9, #2232)', () => {
 });
 
 describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
-  it('stops them as the ground starts to go, and starts none under the result', () => {
-    // They are in the rock's own register: running, they had 5 dB of the first groan. "A
-    // sector that goes quiet is a sector that has been sealed" (docs/habitats.md §3).
+  it('runs none where the ground is failing, nor under the result, till it is told it holds', () => {
+    // They are in the rock's own register: running, they had 5 dB of the groan. "A sector
+    // that goes quiet is a sector that has been sealed" (docs/habitats.md §3).
     const { engine, context } = boot();
     try {
       const { region } = (
@@ -1313,19 +1313,22 @@ describe('the audio engine: the works of the West Wall (§9, #2239)', () => {
         engine.onEchoTick();
         context.advance(1 / SIM.ECHO_HZ);
       };
-      tick(null);
-      assert.equal(works(), WORKS.LEVEL);
-      // The ground is told after the water, so it is the next tick that has them off.
+      // Asset Recovery's face groans from its first tick, so its pumps never start.
       tick(1);
+      assert.equal(works(), 0, 'the pumps ran under the groan');
+      // A result lets go of the groan, and the face is no less down for it. The client lets
+      // go twice, on the result and on the deciding tick's snapshot after it (#1326).
+      engine.releasePicture();
       tick(1);
-      assert.equal(works(), 0, 'the pumps ran on under the warning');
-      // A result lets go of the groan. The face is no less down for it.
+      engine.releasePicture();
       engine.releasePicture();
       assert.equal(engine.complaintLevel, null);
-      assert.equal(works(), 0, 'the pumps started again under the result card');
-      // And a rematch is on ground that holds.
+      assert.equal(works(), 0, 'the pumps started under the result card');
+      // And a rematch is on ground that holds, until it does not.
       tick(null);
       assert.equal(works(), WORKS.LEVEL);
+      tick(1);
+      assert.equal(works(), 0, 'the pumps ran on as the ground began to go');
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

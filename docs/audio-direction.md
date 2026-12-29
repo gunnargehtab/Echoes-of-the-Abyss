@@ -432,7 +432,7 @@ mission's map stands in the Rift and where the named places are on it
 
 | Region | What the gazetteer hears | In the mix | Where |
 | --- | --- | --- | --- |
-| The West Wall | *The loudest, permanently. The wall hums* | **The works.** Pumps, each turning at a rate of its own, coming and going | The Holding to the Ninefold Vein, and gone 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
+| The West Wall | *The loudest, permanently. The wall hums* | **The works.** Pumps, each turning at a rate of its own, coming and going | The Holding to the Ninefold Vein, but for Face Six (below), and gone 7 km off, which is four minutes to the slowest hull ([habitats.md](habitats.md) §8) |
 | The Plateaus | *The quietest inhabited water* | **The hush.** The water stands back 9 dB | Over a terrace's rows, and gone down its drop |
 | The Trench Country | *The ambient hush deepens* | **The hush**, 13 dB, which makes the two as quiet | Round Sufficiency, its terraces and its galleries, and gone out on the axis |
 | Its shallow band | *Work that does not stop, and nobody in it is loud* | **The works**, 8 dB down | Round the rendering row |
@@ -447,9 +447,9 @@ are: a return ends at once, and a wall leans the sea toward the other ear. Five 
   three times (§3). So there is no tone in them. A pump is two bands of noise that turn together, and
   turning together is what the ear makes one thing of, over ground that is mostly vents and roars.
   Its rate is near no multiple of another's, so there is nothing to count.
-- **They stop when the ground starts to go.** *A sector that goes quiet is a sector that has been
-  sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register, and the first groan
-  (below) stood 5 dB less clear for them. So at Face Six the warning begins with the pumps stopping.
+- **None run where the ground is failing.** *A sector that goes quiet is a sector that has been
+  sealed* ([habitats.md](habitats.md) §3). They are in the rock's own register, and its groan (below)
+  stood 5 dB less clear for them. Face Six groans from its first tick, so it has its vents and no pumps.
 - **A hush is heard on the way in or not at all.** It goes by how far the ear is from the place, over
   two kilometres or so, and it is taken from the water alone. The past, the crystal and the contacts
   are what a quiet city can hear.
