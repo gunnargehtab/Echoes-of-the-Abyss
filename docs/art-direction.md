@@ -1270,12 +1270,14 @@ cone, its shadow and its share of the frame's six are as they were.
   ([A hull stands in its own beam](#a-hull-stands-in-its-own-beam)).
 - **A beam still starts over the ground.** A start nearer the ground than
   `SEARCHLIGHT.LAMP_CLEAR_M` goes to the nearest place that is not, up or back along its hull
-  *(in development, [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453))*. Off
+  ([#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453); SPEC: the owner accepted it as built on 29 December 2026,
+  on [the GTX 1070's frames](screenshots/issue-2453/gpu/README.md#the-last-two-views)). Off
   a level floor that is a lift, as before. Of the hulls that stand by a cliff
   ([A hull beside a wall](#camera--projection)) nearly half have their bow in it, and a lift alone
   threw the beam from up the face: 91 m over the lamp in the middle case on the Ventfront Divide
   and 290 m at most. It starts 28 m off the lamp now, and 39 m at most
-  ([issue-2453](screenshots/issue-2453/README.md#its-beam)).
+  ([issue-2453](screenshots/issue-2453/README.md#its-beam)). So as a bow comes out of a cliff its beam
+  starts a little above it for 0.06 s, which was accepted with the rest.
 - **Five numbers are retired, and none is added.** The accepted beam's
   `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
   `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
@@ -4931,7 +4933,8 @@ The projection change moved the old plan-view protections; it did not drop them:
   fault as often as High. Each quality goes by the wall it draws. So on the two maps drawn worn at
   High a hull by a wall, with its marks, stands elsewhere there than at Low: 35 m off in the middle
   case and 142 m at most. That is the recommended reading, taken over one ground for both.
-  A hull in the ground itself is drawn in the water beside it too *(in development)*, until the
+  A hull in the ground itself is drawn in the water beside it too, accepted as built on
+  29 December 2026 on [the GTX 1070's frames](screenshots/issue-2453/gpu/README.md#the-last-two-views), until the
   simulation has raised it out or it has sailed out. Two missions close rock over open water in
   play. Sorrowgate's arch falls, where this is the owner's pick of the same day
   ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §12), and a stage of Face Six goes
