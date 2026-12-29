@@ -23,7 +23,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { remaining, stamp } from './clock.ts';
-import { fitPanel } from './panelFit.ts';
+import { fitPanel, forgetFoot, tellFoot } from './panelFit.ts';
 import {
   progressWords,
   statusClass,
@@ -196,19 +196,21 @@ export function MissionPanel({
   // on a resize, which changes the room (panelFit.ts says why it is the type).
   const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  // The mission log under it in a narrow window is then told where it ends.
+  const refit = () => {
     if (panelRef.current !== null && bodyRef.current !== null) {
       fitPanel(panelRef.current, bodyRef.current);
+      tellFoot(panelRef.current);
     }
-  });
+  };
+  useLayoutEffect(refit);
   useEffect(() => {
-    const refit = () => {
-      if (panelRef.current !== null && bodyRef.current !== null) {
-        fitPanel(panelRef.current, bodyRef.current);
-      }
-    };
+    const layer = panelRef.current?.parentElement ?? null;
     window.addEventListener('resize', refit);
-    return () => window.removeEventListener('resize', refit);
+    return () => {
+      window.removeEventListener('resize', refit);
+      forgetFoot(layer);
+    };
   }, []);
 
   const markerFor = (objective: ObjectiveView) =>

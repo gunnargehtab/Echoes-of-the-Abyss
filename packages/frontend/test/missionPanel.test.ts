@@ -1286,9 +1286,9 @@ describe('the objectives panel: a row fits the panel that holds it', () => {
    *
    * It is the width to lead with because it is the one that was measured, not
    * because it is any kind of bound — the panel is `min(288px, 32vw /
-   * --ui-scale)` unconditionally since #2182 and `46vw` under `@media
-   * (max-width: 900px)`, so it is *wider* than 340 at a 900 px viewport and
-   * narrower on a large one. The fault does not depend on the number either way: under
+   * --ui-scale)` unconditionally since #2182 and 46vw over the scale and its
+   * type under `@media (max-width: 900px)`, so it is *wider* than 340 at a
+   * 900 px viewport and narrower on a large one. The fault does not depend on the number either way: under
    * `content-box` a row overflows its body by the sum of its padding whatever
    * that body measures, and under `border-box` it fits for the same reason.
    * The last test here holds that independence rather than leaving it as an
