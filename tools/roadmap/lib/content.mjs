@@ -759,7 +759,7 @@ export const items = {
   2223: 'The hint line’s backing sliding a little way under the corner of the mission log',
   2227: 'Cracked rock on the vent floors, and a few long ridges on the silt instead of even stripes of dunes',
   2229: 'The sound you hear not matching the sound that was designed: silent open water, droning contacts, and an exposure warning that is too quiet',
-  2231: 'The Sounder’s call, so low it has no direction, that should be heard before anything else gives it away',
+  2231: 'The Sounder’s call, so low it has no direction, that tells you it has turned on you',
   2232: 'Two missions where the thing you are about to lose should be heard failing, and is not',
   2233: 'Losing a ship or a building with no sound, and nothing in the log to say it was yours',
   2234: 'An eruption that can destroy a harvester without a sound or a line in the log',
