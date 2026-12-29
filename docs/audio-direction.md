@@ -441,10 +441,11 @@ mission's map stands in the Rift and where the named places are on it
 | The Mouth | *The return* | **The indraught.** The water draws in for some seconds, faster and brighter, and stops, and nothing was struck. It is a tail (above) the wrong way round | The Rim, and more of it toward the Lip |
 
 All of it is the water's and keeps the water's rules above, but for three things that are what they
-are. The works have beats, because the Wall is the Consortium's and a beat is theirs (§8). An
-indraught ends at once. And a wall leans the sea toward the other ear, by up to 6 dB and for some
-seconds. That is the one side any water has, and it is nobody's bearing: a contact's own is not
-touched by it. Seven more rules are its own:
+are. The works have beats, because the Wall is the Consortium's and a beat is theirs (§8). The
+rendering row has them too, as *the one posting in the Directorate that resembles the debt-berth they
+despise* ([habitats.md](habitats.md) §6). An indraught ends at once. And a wall leans the sea toward
+the other ear, by about 6 dB and for some seconds. That is a side, which no other sea has, and it is
+nobody's bearing: a contact's own is not touched by it. Seven more rules are its own:
 
 - **The works are not a hum.** The Wall is said to, and *hum* is the word this mix was reported in
   three times (§3). So there is no note in them. A pump is two bands of noise, each wider than the
