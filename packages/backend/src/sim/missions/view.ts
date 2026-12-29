@@ -16,6 +16,7 @@ import type {
   AbilityLock,
   CommanderAbilityView,
   EchoSnapshot,
+  GroundComplaint,
   MissionMarker,
   MissionView,
   MovementHold,
@@ -100,6 +101,8 @@ export interface MissionState {
    * of this observer's hulls, struck under a rule the mission authored.
    */
   struck?: ReadonlySet<number>;
+  /** What the failing ground last said — the `complaint` beat's own two fields. */
+  complaint?: GroundComplaint;
   debtS: number;
 }
 
@@ -168,6 +171,7 @@ export function projectMissionView(
     sigBudget: definition.sigBudget,
     debtS: state.debtS,
     ...(state.ability === undefined ? {} : { ability: state.ability }),
+    ...(state.complaint === undefined ? {} : { complaint: { ...state.complaint } }),
   };
 }
 

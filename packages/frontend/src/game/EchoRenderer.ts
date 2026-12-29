@@ -160,6 +160,7 @@ import {
   sigColor,
   type PaletteName,
 } from './palette.ts';
+import { PING_CORE, PING_HALO_SHARE, PING_WAVE_PX, pingWaveAt } from './pingWave.ts';
 import {
   BEAD_WELL,
   CHROME,
@@ -2933,6 +2934,13 @@ export class EchoRenderer {
    * wherever the player was looking.
    */
   private ownPing: { x: number; y: number; atMs: number } | null = null;
+  /**
+   * Each own hull's ordered ping of the last three seconds, where it went out from and
+   * when, for its wavefront (pingWave.ts, #2237). One to a hull, as the server keeps
+   * one transmission to a hull and a second press restarts it. Apart from `ownPing`,
+   * which is spent on the snapshot that schedules the echoes.
+   */
+  private readonly pingWaves = new Map<number, { x: number; y: number; atMs: number }>();
   /** Own hulls that have been under way since they were last heard to go quiet (docs/audio-direction.md §4). */
   private readonly swellOwed = new Set<number>();
   /** Where the player's own depots stand or lately stood, and the tick each was last seen working. */
@@ -8157,6 +8165,7 @@ export class EchoRenderer {
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
+    this.pingWaves.clear();
     this.swellOwed.clear();
     this.ownDepots.clear();
     this.tracked.clear();
@@ -8418,6 +8427,12 @@ export class EchoRenderer {
           if (event.routine === true) break;
           const unit = this.units.find((u) => u.id === event.unitId);
           if (unit !== undefined) this.ownPing = { x: unit.x, y: unit.y, atMs: now };
+          // The noise went out even if the hull was sunk before this snapshot, as its
+          // sweep still sounds. The echoes wait on a hull that is there to hear them.
+          const from = this.ownEntity(event.unitId);
+          if (from !== undefined) {
+            this.pingWaves.set(event.unitId, { x: from.x, y: from.y, atMs: now });
+          }
           break;
         }
         case SelfEventKind.BreakSilence:
@@ -9220,7 +9235,8 @@ export class EchoRenderer {
       // the water keeps the force ink on the frame cadence.
       this.ordnance.length > 0 ||
       this.orderMarkers.length > 0 ||
-      this.brokeSilence.size > 0;
+      this.brokeSilence.size > 0 ||
+      this.pingWaves.size > 0;
     const force = `${base}|${this.previewPing}|${this.ordersSeq}|${moving ? now : 0}|${this.inkRevision}|${this.missionMarksKey}|${this.panelKey}`;
     const forceStale = this.stale('force', force);
     if (forceStale) this.drawRings();
@@ -9670,9 +9686,10 @@ export class EchoRenderer {
    * It is the reach of the player's own noise, and whether that reach is a
    * mistake is theirs to judge.
    *
-   * Rung 6, instruments (docs/map-visuals.md §5): range rings and the ping
-   * preview. The unselected ring is the rung's floor in the standard and
-   * tritanopia palettes, and every ring here takes its alpha from the ladder.
+   * Rung 6, instruments (docs/map-visuals.md §5): range rings, the ping
+   * preview and a ping's wavefront. The unselected ring is the rung's floor in
+   * the standard and tritanopia palettes, and every ring here takes its alpha
+   * from the ladder.
    */
   private drawRings(): void {
     const g = this.ringLayer;
@@ -9790,6 +9807,41 @@ export class EchoRenderer {
             : LOUD_RING_ALPHA,
         });
       }
+    }
+    this.drawPingWaves(g);
+  }
+
+  /**
+   * The noise of each ordered ping going out (pingWave.ts, #2237): a red ring with a
+   * white core while it moves, then its afterimage at 2,400 m until the ping's three
+   * seconds are up, whether or not the hull lives to see it.
+   *
+   * Round where the ping went out from and not round the hull, which has sailed on: the
+   * echoes are ranged from the same place. Over the reach rings, because this is the
+   * loudest thing its owner can do. Traced on the ground and cut at the rim as every ring
+   * here is, and drawn under reduced motion too, since the motion is the message
+   * (docs/style-neon-noir.md, "Reduced motion").
+   *
+   * Rung 6, instruments, with the ping preview it follows. It fades by design, so the
+   * ladder weighs it at its peak.
+   */
+  private drawPingWaves(g: Graphics): void {
+    for (const [id, ping] of this.pingWaves) {
+      const wave = pingWaveAt(this.frameNowMs - ping.atMs);
+      if (wave === null) {
+        this.pingWaves.delete(id);
+        continue;
+      }
+      // Traced once a stroke: Pixi clears the path a stroke has drawn.
+      const ring = (width: number, color: number, alpha: number): void => {
+        if (this.traceCircle(g, ping.x, ping.y, wave.radiusM, null)) {
+          g.stroke({ width: width * this.uiScale, color, alpha: alpha * wave.strength });
+        }
+      };
+      const red = INSTRUMENT_OUTLINE_ALPHA.pingWavePeak;
+      ring(PING_WAVE_PX.HALO, UI.threat, red * PING_HALO_SHARE);
+      ring(PING_WAVE_PX.RING, UI.threat, red);
+      if (wave.front) ring(PING_WAVE_PX.CORE, PING_CORE, INSTRUMENT_OUTLINE_ALPHA.pingCorePeak);
     }
   }
 

@@ -57,6 +57,7 @@
 import { ECHO_MARKS, Faction, ResolutionTier, ResourceKind, TERRAIN_LIFT } from '@echoes/shared';
 import { MARK_STYLE } from './echoMarks.ts';
 import { BIOME_COLOR, scaleRgb, TIER_SHAPE, type Palette } from './palette.ts';
+import { PING_CORE } from './pingWave.ts';
 
 /**
  * The alpha of every outline rung 5 draws, by draw site.
@@ -227,6 +228,13 @@ export const INSTRUMENT_OUTLINE_ALPHA = {
   pingReveal: 0.5,
   /** And its self-reveal radius. */
   pingSelfReveal: 0.8,
+  /**
+   * An ordered ping's wavefront, at its peak: the ring, and the white core it wears while
+   * it moves (EchoRenderer `drawPingWaves`, #2237). The halo under them is the ring's glow
+   * and is not weighed, as the collar's is not.
+   */
+  pingWavePeak: 0.9,
+  pingCorePeak: 1,
   /**
    * Blocked ground's hatch lines (EchoRenderer `drawBlockedGround`). A rimless
    * mark, weighed by its hatch (#866); its faint fill is a soft fill and is
@@ -445,6 +453,8 @@ export const INSTRUMENT_OUTLINES: Readonly<Record<string, WeighedOutline>> = {
   selectedRing: steady(I.selectedRing, (p) => [p.ui.sigLow, p.ui.sigMid, p.ui.sigHigh]),
   pingReveal: steady(I.pingReveal, (p) => [p.ui.friendly]),
   pingSelfReveal: steady(I.pingSelfReveal, (p) => [p.ui.threat]),
+  pingWave: atPeak(I.pingWavePeak, (p) => [p.ui.threat]),
+  pingWaveCore: atPeak(I.pingCorePeak, () => [PING_CORE]),
   blockedHatch: atPeak(I.blockedHatch, (p) => [p.ui.accent]),
   selectionRing: steady(I.selectionRing, (p) => [p.ui.text]),
   collarTrack: steady(I.collarTrack, (p) => [p.ui.text]),

@@ -373,6 +373,15 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
    * they happen. The blowout is why; the beat is when.
    */
   beats: [
+    // 00:00 — the fall is still falling, and says so before anything else does
+    // (§8). Level 1 of three until 11:30, under everything the column does.
+    {
+      atTick: 0,
+      kind: 'complaint',
+      level: 1,
+      text: 'Face Six is groaning. It closes at T+18:00.',
+      note: "The fall's complaint, in the water from the first tick",
+    },
     // 00:00 — the field is attending before the writ finishes being read.
     // Pack one is placed at the workings and released to its own doctrine:
     // shadow the industry, commit to the loudest hull in reach (§7). The
@@ -562,7 +571,7 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
     // 11:30 — the fall shifts. Part of Face Six closes; the complaint climbs
     // a register and stays there (§8). The chamber's bearing does not move
     // and the taps do not stop. §8 points at §12 for Osk naming the shift,
-    // and §12 authors no line for it — the register climb is the mix's to
+    // and §12 authors no line for it — the climb is the `complaint` beat's to
     // carry, and this file does not invent dialogue the document did not
     // write.
     {
@@ -571,6 +580,13 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       region: 'fall-stage',
       ...SOLID,
       note: 'The fall shifts — a stage of Face Six goes, at every depth',
+    },
+    {
+      atTick: T(11, 30),
+      kind: 'complaint',
+      level: 2,
+      text: 'Face Six groans higher. It closes at T+18:00.',
+      note: 'The complaint climbs a register and stays there',
     },
 
     // 12:30 — loaded and under way (§12).
@@ -594,6 +610,17 @@ export const LEDGER_ASSET_RECOVERY: MissionDefinition = {
       untilTick: T(17),
       loud: true,
       note: 'The pack presses the road home — the pressure invoices to the end',
+    },
+
+    // 17:00 — the terminal note, "the sound of shoring finishing" (§8): a full
+    // minute before the end, which is campaign.md §10's sixty seconds paid by
+    // the ground itself.
+    {
+      atTick: T(17),
+      kind: 'complaint',
+      level: 3,
+      text: 'Face Six is giving way. It closes at T+18:00.',
+      note: "The complaint's terminal note",
     },
 
     // 18:00 — the last of the fall goes, and the writ closes at the count.

@@ -38,10 +38,10 @@ import {
   uninstallHeadlessAudio,
   StubBiquadFilterNode,
   StubBufferSourceNode,
+  StubGainNode,
   StubOscillatorNode,
   StubStereoPannerNode,
   type StubAudioNode,
-  type StubGainNode,
 } from './support/headlessAudio.ts';
 import {
   AudioEngine,
@@ -56,6 +56,7 @@ import { ARRIVAL_GAP_S, NEWS_S } from '../src/audio/contactMixer.ts';
 import { THUMP } from '../src/audio/contactVoice.ts';
 import { MAX_CONTACT_VOICES } from '../src/audio/voiceAllocator.ts';
 import { INTERFACE_CUE_GAP_S, INTERFACE_CUE_TAPS } from '../src/audio/interfaceCue.ts';
+import { COMPLAINT } from '../src/audio/complaintBed.ts';
 import { BUBBLE_Q } from '../src/audio/eruption.ts';
 import { duckFor } from '../src/audio/precedence.ts';
 import type { Layer } from '../src/audio/layer.ts';
@@ -1195,6 +1196,62 @@ describe('the audio engine: the Precedence Law and the trims', () => {
         contact.gain.writes.length > before,
         'the Precedence Law is re-asserted on every tick'
       );
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+});
+
+describe('the audio engine: ground that is coming down (§9, #2232)', () => {
+  it('is under the World slider, and under nothing the player does', () => {
+    const { engine, context } = boot();
+    try {
+      const { world, master } = engine.graph as unknown as Record<'world' | 'master', StubGainNode>;
+      const before = new Set(context.nodes.filter((node) => node.reaches(master)));
+      engine.applyComplaint(3);
+      engine.applySelf(selfFrame({ fleetSig: 90 }));
+      engine.applyContacts(contactFrame(3));
+      engine.onEchoTick();
+      context.advance(2);
+      assert.ok(world.gain.value < 0.6, 'full plant and an arrival are down on the bus');
+      const [level] = context.nodes.filter(
+        (node): node is StubGainNode =>
+          node instanceof StubGainNode &&
+          Math.abs(node.gain.value - COMPLAINT[3].level) < 0.1 &&
+          node.reaches(master) &&
+          !before.has(node)
+      );
+      assert.ok(level !== undefined, 'the ground is not in the mix');
+      assert.equal(level.reaches(world), false, 'it is masked by the player’s own noise');
+      // Straight into the trim the slider moves, and from there to master.
+      const [trim] = level.outputs as StubGainNode[];
+      engine.setBusTrim('world', 0);
+      context.advance(2);
+      assert.ok(trim!.gain.value < 1e-3);
+      assert.deepEqual(trim!.outputs, [master]);
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
+  it('goes with the picture, and comes back with the next snapshot', () => {
+    const { engine, context } = boot();
+    try {
+      engine.applyComplaint(1);
+      assert.equal(engine.complaintLevel, null, 'ahead of the tick');
+      engine.onEchoTick();
+      assert.equal(engine.complaintLevel, 1);
+      // A lost signal, or a result: no snapshot is coming to say that it holds.
+      engine.applyComplaint(1);
+      engine.releasePicture();
+      engine.onEchoTick();
+      assert.equal(engine.complaintLevel, null);
+      context.advance(1);
+      engine.applyComplaint(2);
+      engine.onEchoTick();
+      assert.equal(engine.complaintLevel, 2);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

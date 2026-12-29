@@ -23,6 +23,7 @@
 import type {
   AbilityLock,
   Biome,
+  ComplaintLevel,
   EconomyAccount,
   Faction,
   FaunaSpecies,
@@ -1142,6 +1143,19 @@ export type MissionBeatEffect =
    * and this beat does nothing there.
    */
   | { kind: 'bell'; note: string }
+  /**
+   * The ground complains, at this level until a later beat says otherwise —
+   * the wounded dome of docs/mission-sorrowgate.md §8 and the fall of
+   * docs/mission-asset-recovery.md §8 (#2232).
+   *
+   * Sent on the view, voiced by the mix and printed in the orders panel, and
+   * nothing more. It is no emitter: the ground is no contact to be plotted, and
+   * a placed sound would be one, smoothed flat by the 20 s ghost. So nothing in
+   * the water hears it either, and no creature turns on it.
+   *
+   * `text` is the plain line a muted player gets, from the document's §12.
+   */
+  | { kind: 'complaint'; level: ComplaintLevel; text: string; note: string }
   | { kind: 'objective'; id: string; status: ObjectiveStatus; note: string }
   /**
    * `voice` is the register the line is spoken in (docs/culture.md §3); absent

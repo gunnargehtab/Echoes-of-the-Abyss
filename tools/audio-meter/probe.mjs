@@ -36,7 +36,7 @@ import { returnDelayS } from '../../packages/frontend/src/audio/selfMixer.ts';
 import { SELF_BANDS } from '../../packages/frontend/src/audio/selfNoise.ts';
 
 const TICK_S = 1 / SIM.ECHO_HZ;
-/** Render rate, pinned: loudness.mjs's K-weighting is tabulated for 48 kHz. */
+/** Render rate unless one is asked for: loudness.mjs's K-weighting is tabulated for 48 kHz. */
 const RATE = 48000;
 const BUSES = ['music', 'world', 'contact', 'speech', 'self', 'ui'];
 
@@ -52,7 +52,7 @@ const CASES = {};
  * One case: what is up, for how long, and what is true on tick `i` at `now`.
  *
  * `script` returns any of `self` (over a quiet fleet), `contacts`, `marks`,
- * `tuned` and `say`. Whatever it leaves out, the engine is not told. `from` is
+ * `tuned`, `complaint` and `say`. Whatever it leaves out, the engine is not told. `from` is
  * where the reading starts, seconds in, for a case about what is no longer new.
  */
 function add(name, { bus = null, seconds = BED_S, from = 0, timbre = false }, script) {
@@ -443,6 +443,19 @@ for (const [voice, speakerId] of [
   }));
 }
 
+// --- §9: ground that is coming down ------------------------------------------
+/** Each level alone, over a quiet fleet and over full plant, which may not move it. */
+for (const complaint of [1, 2, 3]) {
+  add(`ground:${complaint}`, { bus: 'world', seconds: LONG_S, from: 4 }, () => ({
+    self: {},
+    complaint,
+  }));
+  add(`ground:${complaint}-full-plant`, { bus: 'world', seconds: LONG_S, from: 4 }, () => ({
+    self: { fleetSig: 80 },
+    complaint,
+  }));
+}
+
 // --- the whole mix ------------------------------------------------------------
 /**
  * The scene in #663's screenshot — SIG 35, "DRIVE HUM", "TRACKED x7" on the
@@ -499,6 +512,18 @@ add('scene:eruption', { seconds: 36 }, (now, i) => ({
   },
   tuned: around(Biome.ThermalVein),
 }));
+/**
+ * Asset Recovery at the plant it is played at, with no complaint in it and with each
+ * level of one: what the one adds to the other is what a player is told.
+ */
+for (const complaint of [null, 1, 2, 3]) {
+  add(`scene:haul-home-${complaint ?? 'silent'}`, { seconds: BED_S }, () => ({
+    self: { fleetSig: 80 },
+    contacts: SORROWGATE.map((each) => ({ ...each, biome: Biome.OpenWater })),
+    tuned: around(Biome.OpenWater),
+    complaint,
+  }));
+}
 /** And the two quietest a match gets: nothing detected, and nothing running. */
 add('scene:idle', { seconds: MUSIC_S / 2 }, () => ({
   self: { fleetSig: 8 },
@@ -561,11 +586,12 @@ function boot(context, { bus, port, timbre, boost, script }, profile) {
   }
   return (now, i) => {
     const tick = i * (SIM.TICK_HZ / SIM.ECHO_HZ);
-    const { self, contacts, marks, tuned, say = [] } = script(now, i);
+    const { self, contacts, marks, tuned, complaint, say = [] } = script(now, i);
     if (contacts !== undefined) engine.applyContacts({ tick, entries: contacts });
     if (self !== undefined) engine.applySelf({ ...FLEET, ...self, tick });
     if (marks !== undefined) engine.applyMarks(marks);
     if (tuned !== undefined) engine.applyTuned(tuned);
+    if (complaint !== undefined) engine.applyComplaint(complaint);
     for (const each of say) engine.say(each, false);
     engine.onEchoTick();
     engine.score.pump();
@@ -579,12 +605,12 @@ function boot(context, { bus, port, timbre, boost, script }, profile) {
  * it goes on. A run laid down ahead of time is one where every parameter a tick
  * reads back still holds what it held at zero, and where nothing has ended.
  */
-async function render(name, { seconds = null, profile = false } = {}) {
+async function render(name, { seconds = null, profile = false, rate = RATE } = {}) {
   const spec = CASES[name];
   if (spec === undefined) throw new Error(`unknown case: ${name}`);
   const from = spec.from ?? 0;
   const length = from + (seconds ?? spec.seconds);
-  const context = new OfflineAudioContext(2, Math.round(length * RATE), RATE);
+  const context = new OfflineAudioContext(2, Math.round(length * rate), rate);
   const tick = boot(context, spec, profile);
   const errors = [];
   tick(0, 0);
@@ -607,7 +633,7 @@ async function render(name, { seconds = null, profile = false } = {}) {
   // same Float32 the renderer produced either way.
   const channels = [];
   for (let c = 0; c < buffer.numberOfChannels; c++) {
-    const heard = buffer.getChannelData(c).slice(Math.round(from * RATE));
+    const heard = buffer.getChannelData(c).slice(Math.round(from * rate));
     const bytes = new Uint8Array(heard.buffer);
     let binary = '';
     const CHUNK = 0x8000;

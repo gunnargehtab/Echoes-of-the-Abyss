@@ -2229,6 +2229,27 @@ export interface CommanderAbilityView {
   reason?: string;
 }
 
+/**
+ * How far gone the ground a mission is about to lose is, as the mix voices it
+ * (docs/audio-direction.md §9, "Ground that is coming down"): groaning, a
+ * register up, and giving way. A code and not a loudness, so the server says
+ * how bad it is and the client alone says what that sounds like.
+ */
+export type ComplaintLevel = 1 | 2 | 3;
+
+/**
+ * Failing ground, heard: Sorrowgate's dome and Asset Recovery's fall (#2232).
+ *
+ * The mission's own schedule and an authored sentence, so it says nothing of
+ * anybody in the water. It carries no place, because the sound has none, and
+ * nothing in the simulation emits it: it is in no hull's ears but the player's.
+ */
+export interface GroundComplaint {
+  level: ComplaintLevel;
+  /** The same warning for a player who cannot hear it, authored and verbatim (docs/ui-ux.md §11). */
+  text: string;
+}
+
 export interface MissionView {
   missionId: string;
   /** The simulation tick this view was resolved beside. No wall-clock anywhere. */
@@ -2263,6 +2284,12 @@ export interface MissionView {
    * twelve missions written before docs/mission-convocation.md asked for one.
    */
   ability?: CommanderAbilityView;
+  /**
+   * The ground that is failing, from the beat that says so to the close.
+   * Absent before it, after it, and in every mission with nothing to lose
+   * that way.
+   */
+  complaint?: GroundComplaint;
 }
 
 export interface MissionResultPayload {

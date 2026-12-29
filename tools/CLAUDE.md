@@ -98,10 +98,10 @@ tools/audio-meter  What the mix measures, rather than what it was meant to.
                    is ITU-R BS.1770-4 integrated LUFS, the loudest 400 ms and
                    true peak, spectrum.mjs the band split. A case leaves up one
                    bus, to say which layer made the mix hot (#663), or the two one
-                   act comes out of, or all; --profile adds §11's speaker profile.
-                   The engine and not voices of its own, which measured a mix nobody
-                   heard (#2229). Not a workspace or a gate: it needs a browser, and
-                   a level is a judgement a number informs rather than settles.
+                   act comes out of, or all; --profile adds §11's speaker profile,
+                   --rate 96000 a faster device (#2261). The engine and not voices of
+                   its own, which measured a mix nobody heard (#2229). Not a workspace
+                   or a gate: it needs a browser, and a level is a judgement.
 tools/invariants   check.mjs reads docs/invariants.md's table and asserts that
                    every holder it names still resolves — the file is there and
                    the quoted test name is still in it, matched against the file

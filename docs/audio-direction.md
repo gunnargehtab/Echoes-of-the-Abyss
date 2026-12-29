@@ -202,9 +202,9 @@ What waits for an echo is the echo, and the lock that comes with it. The contact
 
 **One thing that happens is one sound** (#2229). A cue sounds once on a tick however many hulls it happened to, for the reason §4 gives about the bite, and a second broken silence, bite or loss within a second and a half is the first one still. An ambush is four hulls breaking silence together, or eight one after another, and as eight copies of one sound it went through the ceiling. The screen keeps them apart, with a ring, a pulse or a row in the log for every hull. A vent's row counts them instead, because there is one thing to do about it (§4).
 
-Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that plays before any fauna contact resolves — the only sound in the game that means *you have made a mistake that is now coming.*
+Every unit that pings also triples its fauna aggro contribution ([bestiary.md](bestiary.md) §2). The Sounder's answering call is a distinct, extremely low, non-directional sound that says the Sounder has turned on you, which nothing on the chart does, or that a mission has sent one — the only sound in the game that means *you have made a mistake that is now coming.*
 
-**That sentence is now load-bearing.** [campaign.md](campaign.md) §10 forbids a mission failing on a timer alone: every failure state must be something the player can hear coming for at least sixty seconds, and this is the sound that pays that debt. It is built to be useless as intelligence and complete as a warning. Non-directional, so it cannot be plotted; below any tier, so it cannot be tracked; arriving before the thing it announces has resolved into a contact, so the screen confirms nothing. The player is told exactly one fact and handed the time to act on it, which is the difference between dread and confusion.
+**That sentence is now load-bearing.** [campaign.md](campaign.md) §10 forbids a mission failing on a timer alone: every failure state must be something the player can hear coming for at least sixty seconds, and this is the sound that pays that debt. It is built to be useless as intelligence and complete as a warning. Non-directional, so it cannot be plotted; below any tier, so it cannot be tracked. The player is told exactly one fact and handed the time to act on it, which is the difference between dread and confusion.
 
 It therefore has to survive §4. A player at full plant noise is having trouble hearing contacts by design, and this is the one voice that must not be a casualty of that: it is the **world**'s, on the world's own slider, and past the gain that §4's −8 dB and §13's duck are written on, because a warning masked by the player's own loudness is a mission lost to the mix. §11 binds it the same way — the call needs its visual equivalent or the sixty seconds are only granted to players who can hear. [mission-sorrowgate.md](mission-sorrowgate.md) §8 is the first failure state built on this, and the lead it gives is longer than the rule asks for.
 
@@ -351,6 +351,40 @@ arrival hushes it (§13), and going quiet brings it up. A voice does not reach i
 the bus carries more than water: what is too loud to be spoken over stands back by itself (§13).
 Open water stands a little under a hull at rest and well over one running silent. That crossing is
 the whole of what its level is for.
+
+### Ground that is coming down
+
+Two missions end when the ground does: [Sorrowgate](mission-sorrowgate.md)'s dome and the mine face
+of [Asset Recovery](mission-asset-recovery.md) (§8 in both). Each document has the ground complain
+first, and until #2232 neither was heard to, so both losses read as a timer, which
+[campaign.md](campaign.md) §10 forbids.
+
+| Level | What it is |
+| --- | --- |
+| **1 — groaning** | Rock under load, sticking and slipping. It comes and goes and never quite stops |
+| **2 — a register up** | The same a fifth higher, 6 dB louder, with less between one groan and the next |
+| **3 — giving way** | A fifth higher again, 5 dB louder, held and no longer let go, with the shoring splitting through it |
+
+The mission's beats say which level it is at. The mix says what a level sounds like, and crosses
+from one to the next in about two seconds.
+
+- **It is nowhere.** Both ears have it alike and nothing pans it. It is no contact: no mark, no
+  tier, no ghost, and nothing in the water hears it.
+- **Nothing the player does moves it.** It goes past the world bus's gain, so neither full plant nor
+  an arrival buries it and Silent Running does not lift it. The World slider still does. A warning
+  masked by the player's own loudness is a mission lost to the mix (§5), and Asset Recovery is
+  played loud from end to end.
+- **It climbs in steps and never slides.** A rising glide is the crush cue's (§4) and a falling one
+  says *dive*, and about a dome there is nothing to do by changing depth. Within a level the pitch
+  wanders both ways.
+- **It keeps no time.** Its slips and its swells are on random walks, since a beat is the
+  Consortium's (§8).
+- **It stays above 160 Hz**, for the water's reason (above), which is also what a phone can play.
+- **It claims no rung** (§13). It is a state and lasts up to eighteen minutes.
+
+It stops with the picture, as the plant does (§3). A player who cannot hear it reads it in the orders
+panel ([ui-ux.md](ui-ux.md) §10.5). Its levels are measured (§12). Nobody has heard it on a device yet,
+and whether it says *rock* is for an ear to judge.
 
 ### Tuned water — the Fields' bed
 
@@ -661,6 +695,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A creature turning, and eight of them roused with the force running silent | | -21.5, -14.0 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
+| Ground groaning, a register up, and giving way, at any SIG | -36, -30, -25 | -32, -27, -23 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
@@ -853,8 +888,11 @@ two.
 **And is as loud on one device as on another.** Everything in this section is read at 48 kHz. White
 noise is spread over all that a device can carry, so on one that runs at 96 kHz half of it is above
 hearing and what is left is 3 dB down, and a sound with pitches in it stays where it was. A loss is
-half noise and stands 2 dB over a blow, and at 192 kHz would be level with one. So its noise is
-raised by what the rate takes from it (`noiseLift`). The water's is not yet (#2261).
+half noise and stands 2 dB over a blow, and at 192 kHz would be level with one. So the noise is
+raised by what the rate takes from it (#2261), once, in the one buffer every voice reads
+(`noiseLift`). At 48 kHz that is nothing, and at 44.1 kHz it is 0.4 dB down. The slow walks that
+swells and drifts are made of are not raised: none of a walk is above hearing at any rate, so
+nothing is taken from it. `tools/audio-meter --rate 96000` reads the mix as that device plays it.
 
 **The Lid has a voice.** "The Lid" above is implemented on the self bus: a second continuous
 bed alongside §4's plant bed rather than a mode of it, because a silent hull can be souring
@@ -1019,8 +1057,8 @@ gaps:
   now experiences without hearing.
 - **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
   First's does not: it stands as deep as the deepest crystal on its map.
-- **What other documents write as sounds**: a storm's telegraph (#2262), two missions' warnings of the room about to close (#2232), Convocation's bells
-  (#2464) and the held soundings (#2465).
+- **What other documents write as sounds**: a storm's telegraph (#2262), Convocation's bells (#2464)
+  and the held soundings (#2465).
 
 ---
 

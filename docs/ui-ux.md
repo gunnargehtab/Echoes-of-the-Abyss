@@ -588,7 +588,7 @@ The one interaction the UI is allowed to be pushy about.
 | --- | --- |
 | **Hover / preview** | Two rings on the terrain at the emitting unit: 900 m reveal in friendly cyan, 2,400 m self-reveal in threat-red `#FF3B30`, plus a live count of enemy contacts currently known inside the outer ring |
 | **Commit** | Explicit press. Never bound to a bare click on the world; never fires from a double-tap of another ability |
-| **Transmit** | 3 s emission, the reveal's own window ([systems-echo.md](systems-echo.md) §5): the SIG meter pegs to 95 and glows, the outer ring stays drawn for the duration |
+| **Transmit** | 3 s emission, the reveal's own window ([systems-echo.md](systems-echo.md) §5): the SIG meter pegs to 95 and glows, and the noise goes out as a threat-red ring that reaches 2,400 m in 1.5 s and stays there, fading, until the emission ends ([style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", #2237) |
 | **Reveal** | 3 s of Tier-4 rendering for everything inside 900 m, with a hard countdown ring so the player can see their knowledge expiring |
 | **After** | Every revealed contact drops to its earned tier and begins normal ghost decay. The drop is instant and visible — the player must watch certainty end |
 | **Being pinged** | Screen-edge flash on the emitter's bearing, log entry, and the SIG meter's frame turns red for 2 s. You always know you were lit |
@@ -1481,6 +1481,15 @@ something new, and a log role would re-announce the whole panel every time a cou
   And it **names no key** — the same panel is read on a device with no keyboard, where naming
   one is the same lie as hiding a working one (#722); a gloss points at what is on screen, and
   §7's affordances carry their own bindings.
+- **Ground that is failing has a line of its own, under the rows** (#2232). Two missions end
+  when a dome or a mine face comes down, and the player hears it groan first
+  ([audio-direction.md](audio-direction.md) §9, "Ground that is coming down"). The line is that
+  warning for a player who does not: what is failing and when it goes, in the mission's own
+  authored words (§12 of its document), changing in place as the sound does. Its ink climbs with
+  the sound, dim, amber, then red, and the words say it without the ink. It is one short line, and
+  while it is up a **met, optional task's gloss is put away** to make its room (§2): that gloss says
+  how to do a thing that is done. A row the result counts keeps its own, because the next row may
+  lean on it. Without that, Sorrowgate's panel would run past a 1280 × 720 window with no debt owed.
 - **A silence order states both of its numbers, and both come off the ledger.** Where a
   mission lends an array against a SIG ceiling, the panel carries the loudest hull the order
   binds beside the ceiling it is actually held to — both read from the ledger that charges
@@ -1655,7 +1664,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **Exposure strike** — you have been lit, and softer for a contact that has only just done it before | **Screen-edge flash on the bearing of the emitter**, decaying over the same two seconds as the tail, a log row each time, and the contact itself on that bearing |
 | Unpanned exposure strike — a tick with no bearing, which no server tick sends since #1300 | A `you were pinged` row reading `bearing unknown`; #1306's edge flash has nothing to mark |
 | Breaking silence to fire | An expanding ring on the hull that broke it, so the player knows *which* one gave the ambush away |
-| Active sonar transmit and its returns | The SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment until the wavefront that [style-neon-noir.md](style-neon-noir.md), "Motion and FX timing", specifies is drawn (#2237) |
+| Active sonar transmit and its returns | The wavefront, a red ring that leaves with the sweep and reaches 2,400 m as it ends (#2237), with the SIG meter and the hull's collar at the ping's 95. A contact it newly acquires closes its brackets on its own echo. One already held stands on the chart at the range its echo gives, and nothing marks the moment: the wavefront is the noise going out, and has passed a contact before its echo is heard |
 | A picket's own ping, small and unanswered | The same collar, at 80 |
 | Your own guns | The muzzle flash and the hull's collar |
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
@@ -1664,11 +1673,12 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
+| **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes with it, inside one Echo tick, and says when it goes |
 | **The Sounder's answering call** — two long low notes from nowhere: the player's noise has turned it on them, or a mission has sent one | A log row, `something is coming — get clear`, reading `bearing unknown`. The call says nothing of where, how far or what, so neither does the row, and nothing is marked on the chart or the scope (#2231) |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Eight rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, the Sounder's call, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Nine rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 
@@ -2367,6 +2377,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Detection ring, selected and loud (§3.5) | Implemented — `maxAudibleRangeM` at the hull's own SIG and local PF against baseline HYD, projected onto the terrain. Drawn for a selected hull at full ink and for any hull at or above §3's amber stop at half it, so a fleet in Silent Running draws none. Merged into **one envelope**: an arc survives only where no other own hull's reach already covers it, which is what keeps a twenty-hull squad from drawing twenty circles of which one or two bound anything (`insideAnotherReach`) |
 | The loudness collar (§3.5) | Implemented — a gauge on every own hull and every own structure, its track the full circle and its sweep `SIG / 100` of a turn from 12 o'clock, inked on §3's stops, and about the model's centre on a structure (#1583). It replaces a tick whose radius was `6 + sig × 0.35` metres on a hull and `10 + sig × 0.35` on a structure: a made-up distance in a view where every other radius is a real one, drawn at alpha 0.25 where nothing could read it, and a *radius* for a quantity that is not a distance at all |
 | Ping preview rings, ping commit | Implemented (hold `Alt`, `P`) |
+| The ping's wavefront (§6, Transmit) | Implemented (#2237), for a ping the player ordered |
 | Silent-running dimming | Implemented |
 | Depth ribbon, PR badge, unrecoverable-hull hatching | Implemented (the focus tick, and a click's depth since #1132; hold `Alt` to preview the click's cost) |
 | Thermocline on the ribbon, and the duct as a depth the focus can be put at (§8, #1132) | Implemented — cyan line at 1,200 m, dashed, the duct hatched in the same ink, `DUCT` / `UNDER` in the readout |
