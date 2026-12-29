@@ -9,8 +9,9 @@
  *
  * `--profile` renders through §11's speaker profile, which is the small speaker's
  * mix; `--seconds` overrides how long each case runs for. `--rate 96000` renders as
- * a device at that rate would and reads back what is under 24 kHz of it, which is how
- * a level is known to be the same on two devices (§12, #2261).
+ * a device at that rate would, which is how a level is known to be the same on two
+ * (§12, #2261). Loudness and the bands are then of what is under 24 kHz, and the true
+ * peak is of all of it.
  *
  * §12 states "-18 LUFS integrated, -1 dBTP" and #661 gave the graph the second
  * of those and only the second. A true-peak ceiling is a promise about the
