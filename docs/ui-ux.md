@@ -821,10 +821,12 @@ The owner chose it on 28 November 2026 (#1754).
 
 A charge comes off the suite `DECOY` uses, on the same clock, so a hull with no gun, a hull its
 mission seats weapons-cold and one whose suite is recharging drop none (#2283). The first
-selected hull with a suite sets the depth, and a press sends only the hulls whose charge the
-server takes there. With no suite selected CHARGE greys, prints no depth and says `no armed hull
-selected — only a gun carries the suite`, or §7's words where a cold hull is among them. When only
-the wait is in the way it prints `ready in 9 s` in the depth's place, as DECOY does.
+selected hull with a suite sets the depth, ready or recharging, so the depth does not move as
+suites come back. A press sends only the hulls whose charge the server takes there, so CHARGE can
+grey while another selected hull, in another band, could drop at a different depth. With no suite
+selected CHARGE greys, prints no depth and says `no armed hull selected — only a gun carries the
+suite`, or §7's words where a cold hull is among them. When only the wait is in the way it prints
+`ready in 9 s` in the depth's place, as DECOY does.
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
