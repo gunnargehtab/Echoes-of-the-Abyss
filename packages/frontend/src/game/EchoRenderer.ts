@@ -8888,7 +8888,7 @@ export class EchoRenderer {
    *
    * Four readings, all off things the client already holds. The crystal share
    * and the rise are the terrain grid, which is public chart data every
-   * commander has, and so is the atlas that says whose water it is. The corridor is an inference over own structures and Tier-4
+   * commander has, and so is the atlas that says whose water it is over it. The corridor is an inference over own structures and Tier-4
    * tracks — see `corridorFrom`, which owns the argument for why that is an
    * instrument rather than a leak.
    *
@@ -8978,7 +8978,7 @@ export class EchoRenderer {
     const theirs = corridorFrom(tracked, ear, yaw, height);
     const corridor = worthHearing(mine, theirs);
 
-    const region = regionOnMap(this.map?.id, ear);
+    const region = regionOnMap(this.map?.id, ear, terrain);
     return { shares, crystal, riseM, corridor, ownCorridor: mine, region };
   }
 

@@ -320,7 +320,7 @@ for (const [name, shares, region] of [
   ['marr-plateau', [0, 0, 0.67, 0.33, 0, 0], { hush: 0.7 }],
   ['galleries', [0, 0, 0, 0.29, 0, 0.71], { hush: 1 }],
   ['drowned-city', [0, 0, 0, 0.1, 0, 0.9], { shadow: 1 }],
-  ['the-lip', [0, 0, 0, 0.5, 0.5, 0], { returned: 1 }],
+  ['the-lip', [0, 0, 0, 0.5, 0.5, 0], { indraught: 1 }],
 ]) {
   const tuned = () =>
     around(null, { shares, crystal: shares[4], region: { ...NOBODYS, ...region } });

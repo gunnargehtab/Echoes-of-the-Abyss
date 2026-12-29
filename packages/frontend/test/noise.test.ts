@@ -76,7 +76,7 @@ const near = (value: number, wanted: number, what: string): void =>
 const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   water: (ctx, out) => {
     // And all that a region has in it, which is made of the same noise.
-    const everywhere = { works: 1, hush: 0, shadow: 1, returned: 1 };
+    const everywhere = { works: 1, hush: 0, shadow: 1, indraught: 1 };
     new WaterBed(ctx, out).update(waterMixFor([0.5, 0.5, 0, 0, 0, 0]), everywhere, 0);
   },
   residue: (ctx, out) => void new MarkBed(ctx, out),

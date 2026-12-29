@@ -1,14 +1,14 @@
 /**
  * The regions' own sound — docs/audio-direction.md §9, "The regions".
  *
- * `region.ts` says which of these a listener has round them. The works and the return are
+ * `region.ts` says which of these a listener has round them. The works and the indraught are
  * in the water, and the shadow is something done to all of it. The fourth, a settlement's
  * hush, is water that is not there, and `waterBed.ts` only has to play less.
  *
  * All of it is the water's, and keeps the water's rules (`waterBed.ts`): out of 40-160 Hz,
- * nothing with a start to it, nothing to count, and in no direction. Two things break one
- * each, because it is what they are. A return stops dead, and a wall leans the sea to the
- * other ear.
+ * nothing with a start to it, no period, and in no direction. Three things break one each,
+ * because it is what they are. The works have a beat, an indraught stops dead, and a wall
+ * leans the sea to the other ear.
  */
 
 import { Layer, perBlock } from './layer.ts';
@@ -17,42 +17,50 @@ import { BUTTERWORTH_DB, createDrift, createWideNoise } from './noise.ts';
 import type { RegionMix } from './region.ts';
 
 /**
+ * How wide the ear's own filter is at `hz`, in Hz: its equivalent rectangular bandwidth
+ * (Glasberg and Moore, 1990). Noise narrower than that is heard as a note.
+ */
+export function earWidthHz(hz: number): number {
+  return 24.7 * ((4.37 * hz) / 1000 + 1);
+}
+
+/**
  * The West Wall's works. "The wall hums — vents, pumps, freight screws" (docs/world-map.md),
  * and *hum* is the word this mix was reported in, three times (#663, #2229).
  *
- * So there is no tone in it. A pump here is two bands of noise, each too wide to be a note,
- * that turn together, and turning together is what makes one thing of them: it is how they
- * are heard at all, in ground that is mostly vents and roars. No two pumps turn at one rate,
- * so there is nothing to count, and each comes and goes besides, and labours as it comes.
- * What is left is that something is running, everywhere and all the time. TUNABLE.
+ * So there is no note in it. A pump here is two bands of noise that turn together, each wider
+ * than the ear's own filter, and turning together is what makes one thing of them.
+ *
+ * It does have a beat, where no other water may, because the Wall is the Consortium's and a
+ * beat is theirs (§8). Drawn afresh for each turn there was no telling it from the vents it
+ * runs among, and a pulse that never repeats is the Commune's. What keeps it from being a
+ * hull is that it is four at once, in no direction, over the band a thump is in, and at
+ * intervals that none of the families has (§8.1). Each comes and goes besides. TUNABLE.
  */
 export const WORKS = {
   /** Linear, on the world bus. */
-  LEVEL: 0.4,
+  LEVEL: 0.7,
   /**
    * What the works at their height come to as water, on `WATER_LEVEL`'s scale: 6 dB over
-   * the open sea. A level on a few narrow bands is not to be compared with one on a broad
-   * one, so this is off the meter, and is what a voice has them stand back by (§13).
+   * the open sea. A level on a few bands is not to be compared with one on a broad one, so
+   * this is off the meter, and is what a voice has them stand back by (§13).
    */
   AS_WATER: 0.24,
-  /**
-   * How often each turns, a second, and its bands: centre, Hz, and how loud. No rate is near
-   * a multiple of another, or two of them would be one pump with a beat.
-   */
+  /** How often each turns, a second, and its bands: centre, Hz, and how loud. */
   PUMPS: [
-    [2.3, [193, 1], [427, 0.75]],
-    [3.2, [241, 1], [551, 0.65]],
-    [4.1, [290, 0.95], [637, 0.5]],
-    [5.7, [367, 0.8], [743, 0.45]],
+    [1.9, [215, 1], [540, 0.75]],
+    [2.9, [270, 1], [670, 0.65]],
+    [5.5, [340, 0.95], [820, 0.5]],
+    [7.1, [430, 0.8], [1000, 0.4]],
   ],
-  Q: 11,
-  /** How much of it each turn takes away, 0-1. */
-  TURN: 0.7,
-  /** How often each comes and goes, a second, about; how far down it goes, 0-1; and by how
-   * much of its rate it is the quicker for it. */
+  /** How much wider than the ear's filter a band is. */
+  WIDE: 1.1,
+  /** How much of it each turn takes away, and how far off its rate it strays, 0-1. */
+  TURN: 0.8,
+  STRAYS: 0.03,
+  /** How often each comes and goes, a second, about; and how far down it goes, 0-1. */
   COMES_HZ: 0.06,
   DEPTH: 0.8,
-  LABOURS: 0.06,
 } as const;
 
 /**
@@ -75,13 +83,16 @@ export const SHADOW = {
 /**
  * The Mouth. It "returns sonar pings before they should arrive" (docs/world-map.md), so here
  * the water rings before and not after: it draws in for some seconds, faster and faster and
- * brighter, and stops, and nothing was struck. TUNABLE.
+ * brighter, and stops, and nothing was struck.
+ *
+ * It is not *the return*. That is a thing a mission sounds, once, that the chart marks and an
+ * objective enters as a time, and this is only what the water does there. TUNABLE.
  */
-export const RETURNED = {
+export const INDRAUGHT = {
   LEVEL: 0.12,
   /** Seconds one takes to come, and seconds of nothing between two, each drawn. */
   COMES_S: [5, 9],
-  WAITS_S: [6, 16],
+  WAITS_S: [12, 28],
   /** How far under its height it starts, and where its top opens from and to, Hz. */
   FROM_DB: 50,
   OPENS_HZ: [260, 1300],
@@ -98,9 +109,12 @@ const RAMP_TAU_S = 2.5 / 3;
 /** The bottom of all of it, Hz: clear of the contacts' 40-160 (§10). */
 const FLOOR_HZ = 185;
 
+/** The width of noise a pump's level is given for, Hz, so that a wide band is no louder. */
+const LOUD_AS_HZ = 50;
+
 export class RegionBed {
   private readonly works: Layer;
-  private readonly returned: Layer;
+  private readonly indraught: Layer;
   private readonly ring: GainNode;
   private readonly top: BiquadFilterNode;
   private readonly sources: AudioScheduledSourceNode[] = [];
@@ -116,9 +130,9 @@ export class RegionBed {
     // Noise of its own: off the sea's, it would only have been more of the sea.
     const { out: own, sources } = createWideNoise(context);
     this.sources.push(...sources);
-    // One filter under all of it, since a band that narrow has next to nothing down there.
     const floor = this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB);
-    floor.connect(this.works.level);
+    const under = this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB);
+    floor.connect(under).connect(this.works.level);
     for (const [turnsHz, ...bands] of WORKS.PUMPS) {
       const turning = this.gain(1 - WORKS.TURN / 2);
       const turn = context.createOscillator();
@@ -126,56 +140,54 @@ export class RegionBed {
       turn.connect(this.gain(WORKS.TURN / 2)).connect(perBlock(turning.gain));
       turn.start();
       this.sources.push(turn);
+      this.wander(0.3, turnsHz * WORKS.STRAYS, perBlock(turn.frequency));
       const comes = this.gain(1 - WORKS.DEPTH / 2);
-      const drift = createDrift(context, WORKS.COMES_HZ * (0.75 + 0.5 * this.draw()));
-      if (drift !== null) {
-        drift.connect(this.gain(WORKS.DEPTH / 2)).connect(perBlock(comes.gain));
-        drift.connect(this.gain(turnsHz * WORKS.LABOURS)).connect(perBlock(turn.frequency));
-        this.sources.push(drift);
-      }
+      const each = WORKS.COMES_HZ * (0.75 + 0.5 * this.draw());
+      this.wander(each, WORKS.DEPTH / 2, perBlock(comes.gain));
       for (const [hz, level] of bands) {
+        const width = WORKS.WIDE * earWidthHz(hz);
         // A band of noise is as loud as it is wide, and the wider ones are higher up.
-        const even = this.gain(level * Math.sqrt((200 * WORKS.Q) / hz));
+        const even = this.gain(level * Math.sqrt(LOUD_AS_HZ / width));
         own
-          .connect(this.filter('bandpass', hz, WORKS.Q))
+          .connect(this.filter('bandpass', hz, hz / width))
           .connect(even)
           .connect(turning);
       }
       turning.connect(comes).connect(floor);
     }
 
-    this.returned = new Layer(context, destination);
+    this.indraught = new Layer(context, destination);
     this.ring = this.gain(0);
-    this.top = this.filter('lowpass', RETURNED.OPENS_HZ[0], BUTTERWORTH_DB);
+    this.top = this.filter('lowpass', INDRAUGHT.OPENS_HZ[0], BUTTERWORTH_DB);
     perBlock(this.top.frequency);
     noise
       .connect(this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB))
       .connect(this.ring)
       .connect(this.top)
       .connect(this.filter('highpass', FLOOR_HZ, BUTTERWORTH_DB))
-      .connect(this.returned.level);
+      .connect(this.indraught.level);
   }
 
-  update({ works, returned }: Readonly<RegionMix>, now: number): void {
+  update({ works, indraught }: Readonly<RegionMix>, now: number): void {
     this.works.aim(WORKS.LEVEL * works, now, RAMP_TAU_S);
-    this.returned.aim(RETURNED.LEVEL * returned, now, RAMP_TAU_S);
-    if (returned <= 0 || now + AHEAD_S < this.nextAt) return;
+    this.indraught.aim(INDRAUGHT.LEVEL * indraught, now, RAMP_TAU_S);
+    if (indraught <= 0 || now + AHEAD_S < this.nextAt) return;
     const between = ([least, most]: readonly [number, number]): number =>
       least + this.draw() * (most - least);
     const from = Math.max(now, this.nextAt);
-    const at = from + between(RETURNED.COMES_S);
+    const at = from + between(INDRAUGHT.COMES_S);
     const { gain } = this.ring;
-    gain.setValueAtTime(10 ** (-RETURNED.FROM_DB / 20), from);
+    gain.setValueAtTime(10 ** (-INDRAUGHT.FROM_DB / 20), from);
     gain.exponentialRampToValueAtTime(1, at);
-    gain.setTargetAtTime(0, at, RETURNED.STOPS_S);
-    this.top.frequency.setValueAtTime(RETURNED.OPENS_HZ[0], from);
-    this.top.frequency.exponentialRampToValueAtTime(RETURNED.OPENS_HZ[1], at);
-    this.nextAt = at + between(RETURNED.WAITS_S);
+    gain.setTargetAtTime(0, at, INDRAUGHT.STOPS_S);
+    this.top.frequency.setValueAtTime(INDRAUGHT.OPENS_HZ[0], from);
+    this.top.frequency.exponentialRampToValueAtTime(INDRAUGHT.OPENS_HZ[1], at);
+    this.nextAt = at + between(INDRAUGHT.WAITS_S);
   }
 
   stop(now: number, end: number): void {
     this.works.aim(0, now, 0.4);
-    this.returned.aim(0, now, 0.4);
+    this.indraught.aim(0, now, 0.4);
     for (const source of this.sources) source.stop(end);
   }
 
@@ -191,6 +203,14 @@ export class RegionBed {
     node.frequency.value = hz;
     node.Q.value = q;
     return node;
+  }
+
+  /** Let a parameter walk about where it was set, by up to `depth` either way. */
+  private wander(hz: number, depth: number, param: AudioParam): void {
+    const drift = createDrift(this.context, hz);
+    if (drift === null) return;
+    drift.connect(this.gain(depth)).connect(param);
+    this.sources.push(drift);
   }
 }
 

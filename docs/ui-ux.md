@@ -1683,7 +1683,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | A voice snapping back to full level | The marker returning to full alpha on the same tick |
 | Biome colouring of a return, and the tail its water gives it | Biome tint under the contact, the propagation overlay on the player's own units, and §4.5's veil — water that masks is water the chart draws you holding less of |
 | The water itself — a noise floor for the biomes around the camera | The biome tint of that ground |
-| Whose water it is — the West Wall's works, a settlement's hush, the drowned city's walls, the Mouth's returns | The place's name on the top strip, and its ground, its region and whose water it is on the campaign chart (§14) |
+| Whose water it is — the West Wall's works, a settlement's hush, the drowned city's walls, the Mouth's indraught | The place's name on the top strip, and its ground, its region and whose water it is on the campaign chart (§14) |
 | Self-noise bed rising with your SIG | The SIG meter, plus a band label naming what the plant is doing (`DRIVE HUM`, `FULL PLANT`). A strip too short for the label (§12.5) says it in the meter's own explanation (§7) |
 | The world bus giving way to your own noise | `– masking` beside that label, or in that explanation: you are drowning yourself out, and it says so |
 | Hull creaks, cavitation and rattle | The same band label: `HULL CREAK`, `FULL PLANT` |
