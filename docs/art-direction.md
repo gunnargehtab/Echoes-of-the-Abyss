@@ -533,11 +533,17 @@ now fall on an own model's cladding with the water over it, and that 7 is 6.
   drawn at 0.22, so a share taken point by point would light a Bastion's roof as if it
   stood 580 m over its own foot, and would move as the camera pulls back.
 - **The ambient and the water's reflections stay**, and so does every light the world adds.
-- **Props, life and a contact keep the whole rig.** The floors are set so that, by
-  arithmetic on a matte face, an own hull's darkest cladding still draws over the palest
-  prop to the foot of Mid-Water. The rock under the Directorate's Vent Tap draws under that
-  prop at any depth ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)):
-  it is ground, and all that stands on it draws over.
+- **Props, life and a contact keep the whole rig.** The floors are set so that an own hull's
+  darkest cladding still draws over the palest standing prop as it dives, and how far down
+  turns on the face. A level back holds to about 1,950 m, past the foot of Mid-Water, and a
+  face square to the rim to about 1,800 m. An upright flank on the key's side goes first,
+  from about 1,300 m, and at 1,800 m it stands 5% under. A face neither light reaches never
+  does. That is arithmetic on a matte face at 0.067, the foot of the recolour's register,
+  against a prop's 0.06. It counts the Lid's glow, which a hull takes and a standing prop
+  does not. It leaves out the pools, the sources, and any sheet or surface a navy wears.
+  The rock under the Directorate's Vent Tap draws under that prop at any depth
+  ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)): it is ground,
+  and all that stands on it draws over.
 
 It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
 
