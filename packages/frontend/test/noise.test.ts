@@ -23,6 +23,7 @@ import {
   StubGainNode,
   type AudioBufferLike,
 } from './support/headlessAudio.ts';
+import { ComplaintBed } from '../src/audio/complaintBed.ts';
 import { ContactVoice } from '../src/audio/contactVoice.ts';
 import { StirBed, burstLevelFor, playEruption, stirMixFor } from '../src/audio/eruption.ts';
 import { MarkBed } from '../src/audio/markBed.ts';
@@ -76,6 +77,7 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
     new WaterBed(ctx, out).update(waterMixFor([0.5, 0.5, 0, 0, 0, 0]), 0);
   },
   residue: (ctx, out) => void new MarkBed(ctx, out),
+  'failing ground': (ctx, out) => new ComplaintBed(ctx, out).update(3, 0),
   plant: (ctx, out) => {
     const bed = new SelfBed(ctx, out);
     for (const { maxSig } of SELF_BANDS) bed.update(selfMixFor(maxSig, false), 0);
