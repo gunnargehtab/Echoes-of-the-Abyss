@@ -322,6 +322,10 @@ describe('a mission view says only what the player could have worked out', () =>
       'ears',
       'sigBudget',
       'debtS',
+      // Failing ground (#2232): a code, and a third free-text string admitted on
+      // `gloss`'s terms, one of the literal's own constants. The runs that reach
+      // it hold both fields to the literal (`missionRuntime`, `missionAssetRecovery`).
+      'complaint',
     ]);
     // `gloss` is named here deliberately rather than by accident: it is a
     // second free-text field on the row, which is exactly the shape this test

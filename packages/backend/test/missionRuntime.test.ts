@@ -327,6 +327,35 @@ describe('the court adjourns, and reads the count it was left with', () => {
   });
 });
 
+describe('the wounded dome complains before it comes down (#2232)', () => {
+  it('starts a full minute out, gets louder twice, and stops with the mission', () => {
+    // docs/mission-sorrowgate.md §8, 19:00: "complains, continuously, and gets louder
+    // as it fails, at 19:20 and at 19:40". Off the views the room would have sent.
+    const said = passiveRun()
+      .views.map(({ tick, complaint }) => ({ tick, complaint }))
+      .filter(({ complaint }, i, all) => complaint?.level !== all[i - 1]?.complaint?.level);
+    assert.deepEqual(
+      said.map(({ tick, complaint }) => [tick / SIM.TICK_HZ, complaint?.level]),
+      [
+        [19 * 60, 1],
+        [19 * 60 + 20, 2],
+        [19 * 60 + 40, 3],
+        // The view of the deciding tick follows the result, and the room re-sends
+        // it: it may not start the dome up again under what the court has read.
+        [20 * 60, undefined],
+      ]
+    );
+    const authored = PROLOGUE_SORROWGATE.beats.flatMap((beat) =>
+      beat.kind === 'complaint' ? [{ level: beat.level, text: beat.text }] : []
+    );
+    assert.deepEqual(
+      said.flatMap(({ complaint }) => (complaint === undefined ? [] : [complaint])),
+      authored,
+      'the view said something nobody authored'
+    );
+  });
+});
+
 describe('a tender does not move until it is loaded', () => {
   it('refuses the order while the hull is held, whatever the player clicks', () => {
     // §9: Tender One is loaded at 11:20 and Tender Two at 13:40. Before then

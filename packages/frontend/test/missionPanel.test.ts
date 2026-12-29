@@ -1193,6 +1193,66 @@ describe('the objectives panel: the commander’s one act', () => {
   });
 });
 
+describe('the objectives panel: ground that is failing (#2232)', () => {
+  const TEXT = 'The dome is groaning. It falls at T+20:00.';
+  const met = objective({
+    id: 'station',
+    text: 'The flight holds at the arch.',
+    status: ObjectiveStatus.Met,
+    weight: ObjectiveWeight.Optional,
+    gloss: 'Hold under the arch until it falls.',
+  });
+  const kept = objective({
+    id: 'silence',
+    text: 'The flight stays under twenty.',
+    status: ObjectiveStatus.Met,
+    form: ObjectiveForm.Rule,
+    weight: ObjectiveWeight.Optional,
+    gloss: 'Keep every escort under SIG 20.',
+  });
+  // Asset Recovery's first lift, home: the second is loaded "the same way" as it.
+  const counted = objective({
+    id: 'asset-114',
+    status: ObjectiveStatus.Met,
+    gloss: 'Hold your Harvesters on the Working Edge for 120 s each to load.',
+  });
+  const open = objective({ gloss: 'Order both to the Concourse.' });
+  const glosses = (rendered: Rendered) => rendered.allByClass('objectives-gloss').map(reads);
+
+  it('says it verbatim, inside the region that is read out', async () => {
+    const { rendered } = await panel(missionView({ complaint: { level: 2, text: TEXT } }));
+    try {
+      assert.equal(reads(rendered.byClass('objectives-complaint')), TEXT);
+      const live = rendered.byClass('objectives-body');
+      assert.equal(live.props.role, 'status');
+      assert.ok(deepText(live).includes(TEXT));
+    } finally {
+      await rendered.unmount();
+    }
+  });
+
+  it('takes its room from a met, optional task’s gloss, and from no row still asking for something', async () => {
+    // §2 has every row on screen at once and no scrolling, and §10.5 says whose
+    // room this line has. A rule that holds can still be broken, so its gloss stays.
+    const objectives = [met, kept, counted, open];
+    const failing = await panel(missionView({ objectives, complaint: { level: 1, text: TEXT } }));
+    const holding = await panel(missionView({ objectives }));
+    try {
+      assert.deepEqual(glosses(failing.rendered), [kept.gloss, counted.gloss, open.gloss]);
+      assert.deepEqual(glosses(holding.rendered), [
+        met.gloss,
+        kept.gloss,
+        counted.gloss,
+        open.gloss,
+      ]);
+      assert.equal(holding.rendered.allByClass('objectives-complaint').length, 0);
+    } finally {
+      await failing.rendered.unmount();
+      await holding.rendered.unmount();
+    }
+  });
+});
+
 describe('the objectives panel: silence owed', () => {
   it('shows the debt only while it is owed, rounded up to the second the player must pay', async () => {
     // docs/mission-sorrowgate.md §4. A permanent zero would be a number

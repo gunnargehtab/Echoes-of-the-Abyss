@@ -2536,6 +2536,26 @@ button.objectives-row .objectives-text {
   color: var(--neon-teal);
 }
 
+/* Failing ground (docs/ui-ux.md §10.5, #2232). The ink climbs with the sound and
+   the words say it without the ink. */
+.objectives-complaint {
+  margin: 0;
+  /* In the readings' column: a row's 8 px, its icon and its gap. */
+  padding: 2px 8px 2px 30px;
+  text-align: left;
+  font-size: calc(0.62rem * var(--panel-type, 1));
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+.objectives-complaint.level-2 {
+  color: var(--neon-amber);
+}
+
+.objectives-complaint.level-3 {
+  color: var(--neon-red);
+}
+
 /* Debt is a warning about your own noise, so it warns. */
 .objectives-debt {
   margin: 4px 0 0;

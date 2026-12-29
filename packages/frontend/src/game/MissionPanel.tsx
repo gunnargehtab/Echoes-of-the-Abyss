@@ -33,6 +33,9 @@ import {
 } from './objectiveWords.ts';
 import { statusIcon } from './statusIcon.tsx';
 import {
+  ObjectiveForm,
+  ObjectiveStatus,
+  ObjectiveWeight,
   type BoundSig,
   type MissionAbility,
   type AbilityLock,
@@ -125,6 +128,20 @@ const lockSetKey = (view: MissionView): string =>
 /** `7 actions withheld` — a count of the player's own buttons, never of anything hostile. */
 const withheldCount = (count: number): string =>
   `${count} ${count === 1 ? 'action' : 'actions'} withheld`;
+
+/**
+ * Whether a row's gloss gives its room to the failing ground's line (§10.5,
+ * #2232). Only a met, optional task's, which says how to do a thing that is done,
+ * and only while the line is up: every row has to be on screen at once (§2), and a
+ * 720 px window had 3 px to spare for one more. A row the result counts keeps its
+ * own, because the next may lean on it: Asset Recovery's second lift is loaded
+ * "the same way" as its first.
+ */
+const glossPutAway = (view: MissionView, objective: ObjectiveView): boolean =>
+  view.complaint !== undefined &&
+  objective.status === ObjectiveStatus.Met &&
+  objective.weight === ObjectiveWeight.Optional &&
+  (objective.form ?? ObjectiveForm.Task) === ObjectiveForm.Task;
 
 export interface MissionPanelProps {
   view: MissionView;
@@ -302,7 +319,7 @@ export function MissionPanel({
                   same rule; secondary in the reading order is this position,
                   after the authored sentence. A player who wants the fiction
                   reads it first and can stop there. */}
-              {objective.gloss !== undefined && (
+              {objective.gloss !== undefined && !glossPutAway(view, objective) && (
                 <span className="objectives-gloss">{objective.gloss}</span>
               )}
               {progress !== undefined && <span className="objectives-progress">{progress}</span>}
@@ -346,6 +363,15 @@ export function MissionPanel({
             </button>
           );
         })}
+
+        {view.complaint !== undefined && (
+          // The ground groaning, for a player who cannot hear it (§10.5, §11,
+          // #2232). Under the rows and over the withheld list, because it is
+          // about what the rows still ask for. Authored and verbatim, like them.
+          <p className={`objectives-complaint level-${view.complaint.level}`}>
+            {view.complaint.text}
+          </p>
+        )}
 
         {view.locks.length > 0 && (
           <div className="objectives-locks">

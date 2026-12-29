@@ -26,6 +26,7 @@ import {
   missionHeaderById,
   type AiDifficulty,
   type BoundSig,
+  type ComplaintLevel,
   type EchoSnapshot,
   type Faction,
   type JellyCluster,
@@ -425,6 +426,7 @@ export function GameCanvas({
       speechCues: audio.speechCuesFired,
       scoreBand: audio.scoreBand,
       scorePartials: audio.scorePartials,
+      complaint: audio.complaintLevel,
       tuned:
         audio.tunedMix === null
           ? null
@@ -464,6 +466,11 @@ export function GameCanvas({
     let anyHullSilent = false;
     /** Own harvesters seen working this match, for `harvestRow`. */
     const workedHarvesters = new Set<number>();
+    /**
+     * How far gone the mission's ground is, off the latest view. The view is sent
+     * when it changes and the mix is told on every tick, so the shell holds it.
+     */
+    let complaint: ComplaintLevel | null = null;
     /** Whether the latest mission view has a hold counting down (#1611). */
     let missionCounts = false;
 
@@ -716,6 +723,7 @@ export function GameCanvas({
                 : { ...snapshot, jellies: [...snapshot.jellies, ...studyField] };
             activeRenderer.applySnapshot(drawn);
             perspective.applySnapshot(drawn);
+            audio.applyComplaint(complaint);
             // A snapshot after a result is the deciding tick's: the chart draws
             // it under the result card, and the mix lets it go before the tick
             // can voice it (#1326).
@@ -737,6 +745,7 @@ export function GameCanvas({
           },
           onMission: (view) => {
             underSilenceOrder = view.debtS > 0;
+            complaint = view.complaint?.level ?? null;
             missionCounts = view.objectives.some((row) => row.endsAtTick !== undefined);
             setMission(view);
             // The renderer needs the locks, not the objectives: they decide

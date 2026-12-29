@@ -344,6 +344,40 @@ the bus carries more than water: what is too loud to be spoken over stands back 
 Open water stands a little under a hull at rest and well over one running silent. That crossing is
 the whole of what its level is for.
 
+### Ground that is coming down
+
+Two missions end when the ground does: [Sorrowgate](mission-sorrowgate.md)'s dome and the mine face
+of [Asset Recovery](mission-asset-recovery.md) (§8 in both). Each document has the ground complain
+first, and until #2232 neither was heard to, so both losses read as a timer, which
+[campaign.md](campaign.md) §10 forbids.
+
+| Level | What it is |
+| --- | --- |
+| **1 — groaning** | Rock under load, sticking and slipping. It comes and goes and never quite stops |
+| **2 — a register up** | The same a fifth higher, 6 dB louder, with less between one groan and the next |
+| **3 — giving way** | A fifth higher again, 5 dB louder, held and no longer let go, with the shoring splitting through it |
+
+The mission's beats say which level it is at. The mix says what a level sounds like, and crosses
+from one to the next in about two seconds.
+
+- **It is nowhere.** Both ears have it alike and nothing pans it. It is no contact: no mark, no
+  tier, no ghost, and nothing in the water hears it.
+- **Nothing the player does moves it.** It goes past the world bus's gain, so neither full plant nor
+  an arrival buries it and Silent Running does not lift it. The World slider still does. A warning
+  masked by the player's own loudness is a mission lost to the mix (§5), and Asset Recovery is
+  played loud from end to end.
+- **It climbs in steps and never slides.** A rising glide is the crush cue's (§4) and a falling one
+  says *dive*, and about a dome there is nothing to do by changing depth. Within a level the pitch
+  wanders both ways.
+- **It keeps no time.** Its slips and its swells are on random walks, since a beat is the
+  Consortium's (§8).
+- **It stays above 160 Hz**, for the water's reason (above), which is also what a phone can play.
+- **It claims no rung** (§13). It is a state and lasts up to eighteen minutes.
+
+It stops with the picture, as the plant does (§3). A player who cannot hear it reads it in the orders
+panel ([ui-ux.md](ui-ux.md) §10.5). Its levels are measured (§12). Nobody has heard it on a device yet,
+and whether it says *rock* is for an ear to judge.
+
 ### Tuned water — the Fields' bed
 
 The table at the head of this section is six colours. Every row of it changes how a contact *sounds*, and not one of
@@ -652,6 +686,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | Eight of those, a full bus | -23 | -17.1 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
+| Ground groaning, a register up, and giving way, at any SIG | -36, -30, -25 | -32, -27, -23 |
 | Plant, hull creak to full plant | -39, -33, -28, -23 | |
 | Plant, running silent | -42 | |
 | Open water, and in Silent Running | -41, -35 | |
@@ -1011,8 +1046,7 @@ gaps:
 - **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
   First's does not: it stands as deep as the deepest crystal on its map.
 - **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
-  is roused (#2235), two missions' warnings of the room about to close (#2232), Convocation's bells
-  (#2464) and the held soundings (#2465).
+  is roused (#2235), Convocation's bells (#2464) and the held soundings (#2465).
 
 ---
 
