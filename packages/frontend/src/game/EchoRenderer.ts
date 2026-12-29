@@ -240,9 +240,9 @@ import {
   NO_CHARGE_TEXT,
   NO_DECOY_TEXT,
   carriesDecoy,
-  coldRefusal,
   dredgeStruck,
   fights,
+  gunRefusal,
 } from './dredge.ts';
 import { cardTitleParts } from './cardTitle.ts';
 import { heldWholly, missionLineFor, movableIn } from './movementHolds.ts';
@@ -1153,7 +1153,7 @@ function decoyOrder(units: readonly OwnUnit[]): {
 } {
   const armed = units.filter(carriesDecoy);
   if (armed.length === 0) {
-    return { ready: [], refusal: coldRefusal('DECOY', units) ?? NO_DECOY_TEXT };
+    return { ready: [], refusal: gunRefusal('DECOY', units) ?? NO_DECOY_TEXT };
   }
   const ready = armed.filter((u) => u.decoyCooldownS === undefined);
   if (ready.length > 0) return { ready, refusal: null };
@@ -1164,14 +1164,15 @@ function decoyOrder(units: readonly OwnUnit[]): {
 /**
  * Why a MINE press would lay nothing, or null where it lays, on the server's
  * rule (`layMine`): a hull with a gun lays from its rack, and a grown magazine
- * while it has a mine left. A mission's weapons-cold hull has no rack, and says
- * so (#2218). No separators, as in every refusal: the line is never shortened.
+ * while it has a mine left. A mission's weapons-cold hull has no rack, and a
+ * craft takes no order; each says so (#2218, #2283). No separators, as in every
+ * refusal: the line is never shortened.
  */
 function mineRefusal(units: readonly OwnUnit[]): string | null {
   if (units.some((u) => (u.mines === undefined ? carriesDecoy(u) : u.mines > 0))) return null;
   return units.some((u) => u.mines !== undefined)
     ? 'MINE: magazine empty — a veil, Bastion or Bower regrows it'
-    : (coldRefusal('MINE', units) ??
+    : (gunRefusal('MINE', units) ??
         'MINE: no hull selected carries mines — a hull with a gun does');
 }
 
@@ -1183,8 +1184,8 @@ function mineRefusal(units: readonly OwnUnit[]): string | null {
  * `dropDepthCharge`): the set depth lies outside the dropper's band, its rating
  * carries a charge there (`depthChargeCarries`, refits counted, #1268), and it
  * has a suite that is ready. The cell once asked only the first two, so it lit
- * for a Harvester, a cold hull and a recharging one, and the server dropped the
- * order without a word (#2283).
+ * for a Harvester, a cold hull, a craft and a recharging one, and the server
+ * dropped the order without a word (#2283).
  *
  * `depth` is the station of the band under the first hull that has a suite, or
  * null from the Abyssal and where none has one. That hull's depth rather than
@@ -1212,7 +1213,7 @@ function chargeOrder(
   const armed = units.filter(carriesDecoy);
   const lead = armed[0];
   if (lead === undefined) {
-    return { ready: [], depth: null, refusal: coldRefusal('CHARGE', units) ?? NO_CHARGE_TEXT };
+    return { ready: [], depth: null, refusal: gunRefusal('CHARGE', units) ?? NO_CHARGE_TEXT };
   }
   const below = BAND_BELOW[depthBandFor(lead.depth)];
   const depth = aimed?.depth ?? (below === undefined ? null : BAND_STATION_DEPTH_M[below]);

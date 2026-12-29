@@ -819,8 +819,8 @@ describe('the command card when it is offered more than it holds', () => {
         'STOP',
         'HOLD',
       ],
-      // CHARGE is the canned PR-2 hulls' implosion, already with its reason.
-      // A lone Harvester carries no gun, so it has no suite, no mine and no shot.
+      // A lone Harvester carries no gun, so it has no suite, no mine, no charge
+      // and no shot. The Corvettes' CHARGE is their PR-2 charge's implosion.
       'a Harvester': ['ENGAGE', 'DECOY', 'MINE', 'CHARGE'],
       'a Corvette recharging, magazine empty': ['DECOY', 'SCREEN 0', 'CHARGE'],
       'a Corvette between decoys': ['SCREEN 3', 'CHARGE'],

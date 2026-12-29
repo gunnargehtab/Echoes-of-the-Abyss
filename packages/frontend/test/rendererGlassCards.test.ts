@@ -8,6 +8,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it, mock } from 'node:test';
+import { addComponent } from 'bitecs';
 import { CanvasTextMetrics, Container, Graphics, Text, type GraphicsPath } from 'pixi.js';
 import {
   Faction,
@@ -53,7 +54,7 @@ import { Match } from '../../backend/src/sim/match.ts';
 import { missionMapById } from '../../backend/src/sim/maps/index.ts';
 import { MISSIONS, missionById } from '../../backend/src/sim/missions/index.ts';
 import { Terrain } from '../../backend/src/sim/terrain.ts';
-import { Countermeasure } from '../../backend/src/sim/components.ts';
+import { Countermeasure, Craft } from '../../backend/src/sim/components.ts';
 import { spawnUnit } from '../../backend/src/sim/world.ts';
 import { FACTION_PALETTE, sigColor, UI } from '../src/game/palette.ts';
 import { CHROME, contrast, DRESS, HUD_DRESS, laid } from '../src/game/hudDress.ts';
@@ -2693,7 +2694,8 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   /**
    * #2283. A charge comes off the countermeasure suite, so the server drops the
    * order of a hull with none and of one whose suite is recharging, and CHARGE
-   * asked about neither. Held against the real match over every selection from a
+   * asked about neither. It drops a deck's craft's too, which has a suite and
+   * takes no order (`Match.owns`). Held against the real match over every selection from a
    * fleet that has each kind, in both orders, since the first hull with a suite
    * sets the depth: `C` sends exactly the hulls the server serves at the depth
    * on the key, and the key is lit exactly when that is one or more.
@@ -2726,6 +2728,14 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
     const cooling = [seat(UnitKind.Corvette, 300), seat(UnitKind.AbyssalSubmersible, 900)];
     station.set(cooling[0]!, 1000).set(cooling[1]!, 2400);
     for (const id of cooling) Countermeasure.cooldownRemainingS[id] = 9;
+    // A carrier, and a craft off its deck as `flightSystem` launches one. Last,
+    // so that it leads the selection in the order that is reversed.
+    const gantry = seat(UnitKind.Gantry, 300);
+    const spark = seat(UnitKind.Spark, 300);
+    addComponent(match.world, Craft, spark);
+    Craft.carrier[spark] = gantry;
+    Craft.enduranceRemainingS[spark] = 60;
+    station.set(gantry, null).set(spark, null);
     let own: EchoSnapshot | undefined;
     while (own === undefined) own = match.update(1000 / SIM.TICK_HZ)?.get(0);
     const fleet = own.units.filter((unit) => station.has(unit.id));
@@ -2746,7 +2756,9 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       };
       const seen = { lit: 0, grey: 0, passedOver: 0 };
       for (const units of [fleet, [...fleet].reverse()]) {
-        world.chart.applySnapshot({ ...cannedSnapshot(302), units });
+        // No canned structure: one shares an id with a hull seated here, and
+        // selecting the hull would open its yard's page.
+        world.chart.applySnapshot({ ...cannedSnapshot(302), units, structures: [] });
         for (let pick = 1; pick < 1 << units.length; pick++) {
           const picked = units.filter((_, i) => (pick >> i) & 1).map((unit) => unit.id);
           chart.selected.clear();
@@ -2780,17 +2792,20 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
   });
 
   /** The words of the above (docs/ui-ux.md §7, §9): the reason is the hull's own. */
-  it('says why CHARGE is grey: no gun, a cold hull, a suite recharging', async () => {
+  it('says why CHARGE is grey: no gun, a cold hull, a craft, a suite recharging', async () => {
     const depth = 300;
     const as = (patch: Partial<OwnUnit>) => (unit: OwnUnit) =>
       unit.id === 11 ? { ...unit, depth, depthOrder: undefined, ...patch } : unit;
     const unarmed = 'CHARGE: no armed hull selected — only a gun carries the suite';
     const cold = 'CHARGE: no hull selected is armed in this mission';
+    const craft = 'CHARGE: a craft takes no orders — its carrier does';
     const recharging = 'CHARGE: the suite is recharging — ready in 9 s';
     for (const [ids, patch, refusal, line] of [
       [[13], {}, unarmed, null],
       [[11], { weaponsCold: true }, cold, null],
       [[11, 13], { weaponsCold: true }, cold, null],
+      [[11], { kind: UnitKind.Spark }, craft, null],
+      [[11, 13], { kind: UnitKind.Spark }, craft, null],
       [[11], { decoyCooldownS: 8.2 }, recharging, 'ready in 9 s'],
       // No wait would light it, so the reason is the one that stays.
       [
@@ -2808,6 +2823,14 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
         const where = `${ids.join(', ')} ${JSON.stringify(patch)}`;
         assert.equal(key(world, 'CHARGE').cell.refusal, refusal, where);
         assert.equal(said(world, 'CHARGE')[1], line, where);
+        // One predicate for the suite's keys, so DECOY and MINE say it as well.
+        if (refusal === craft) {
+          for (const label of ['DECOY', 'MINE']) {
+            const { cell } = key(world, label);
+            assert.equal(cell.enabled, false, `${label}: ${where}`);
+            assert.equal(cell.refusal, craft.replace('CHARGE', label), where);
+          }
+        }
       } finally {
         world.teardown();
       }

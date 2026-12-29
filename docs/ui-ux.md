@@ -610,7 +610,7 @@ Silent Running trades away most of what a unit can do ([systems-echo.md](systems
 - Silent units render at **0.45 alpha** — quiet is a visible state.
 - An action that would end the silence says so **before the press**, never after it. The server does not refuse a silent hull its ping, its gun, its dive, its mine or its charge: it serves the order and ends the silence, and a shot or a charge adds the +40 SIG spike to its own (`SILENT_RUNNING.BREAK_SILENCE_SIG_SPIKE`). So `PING`, `ENGAGE`, `DIVE`, `MINE` and `CHARGE` stay live, and a key whose press would break a selected hull's silence carries `silent running` as its second line, in the asks ink, in place of its price or its depth. A key warns only for the hulls its press sends: the one hull `PING` sends, the hulls with a gun for `ENGAGE`, the hulls that would drop one for `CHARGE`, every selected hull for `DIVE`, and for `MINE` a hull with a gun and no grown magazine, since a grown mine keeps the silence. The hint over a warned key says the press breaks silent running, and on a shot or a charge that the break adds +40 SIG. `RISE`, `DECOY` and `SCREEN` keep the silence and carry no warning. The owner took this on 20 December 2026 over greying the keys, which would refuse an order the server serves (#2182).
 - A key a mission's rule withholds greys out **with a reason attached**, never silently: `withheld` on its own line, the word §10.5's list uses, and a press puts the lock's own authored reason in the hint bar.
-- A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, whose count then decides it. A press on any of them says `no hull selected is armed in this mission`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
+- A hull its mission seats weapons-cold has no gun, decoy, mine or charge, and its class does not say so, so the server marks it for its owner alone (#2218). `DECOY`, `MINE` and `CHARGE` pass over a cold hull as they pass over a hull with no gun (#2283). With a cold hull selected and no armed one, `DECOY` and `CHARGE` grey, and so does `MINE` unless a grown magazine is selected, whose count then decides it. A press on any of them says `no hull selected is armed in this mission`. They pass over a deck's craft too, which has a gun and takes no order ([systems-combat.md](systems-combat.md) §15); with a craft selected and nothing to serve the key, a press says `a craft takes no orders — its carrier does`. An armed hull beside a cold one is served as it would be alone, its recharge included. A mission's lock on the key comes first, with its own reason.
 - The selection card shows the live speed penalty as a number — `−45% silent` in its SPEED cell, while the hull runs silent with its engine on — and shows the Commune's reduced penalty as the same number with its doctrine mark (§12.5), `−20% silent` — no faction reads a different number in a different place. A mission commander's silence immunity lifts the penalty on the server without telling the client, so the card still prints it then.
 - Issuing an attack order to a silent unit raises a **break-silence confirmation** the first three times per match, showing the +40 SIG spike it will produce. After that it is trusted and the confirmation stops.
 
@@ -826,13 +826,14 @@ none, and while a hull that would drop runs silent §7's `silent running` stands
 The owner chose it on 28 November 2026 (#1754).
 
 A charge comes off the suite `DECOY` uses, on the same clock, so a hull with no gun, a hull its
-mission seats weapons-cold and one whose suite is recharging drop none (#2283). The first
-selected hull with a suite sets the depth, ready or recharging, so the depth does not move as
-suites come back. A press sends only the hulls whose charge the server takes there, so CHARGE can
-grey while another selected hull, in another band, could drop at a different depth. With no suite
-selected CHARGE greys, prints no depth and says `no armed hull selected — only a gun carries the
-suite`, or §7's words where a cold hull is among them. When only the wait is in the way it prints
-`ready in 9 s` in the depth's place, as DECOY does.
+mission seats weapons-cold and one whose suite is recharging drop none (#2283). Nor does a deck's
+craft, which takes no order and counts here as having no suite. The first selected hull with a
+suite sets the depth, ready or recharging, so the depth does not move as suites come back. A press
+sends only the hulls whose charge the server takes there, so CHARGE can grey while another selected
+hull, in another band, could drop at a different depth. With no suite selected CHARGE greys, prints
+no depth and says `no armed hull selected — only a gun carries the suite`, or §7's words where a
+cold hull or a craft is among them. When only the wait is in the way it prints `ready in 9 s` in
+the depth's place, as DECOY does.
 
 `C` with the pointer on a classified hull or structure, a Tier 3 or 4 contact whose depth the
 listener has earned, sets the charge to that contact's depth instead: a Bastion on a 1,500 m
