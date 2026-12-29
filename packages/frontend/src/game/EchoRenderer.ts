@@ -8551,10 +8551,11 @@ export class EchoRenderer {
       });
     }
 
-    const { under, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
+    const { under, storm, bursts, rows } = this.ventWatch.read(snapshot.hazards, this.units);
     for (const { x, y, hulls, what } of rows) {
-      // One row however many are over it, as it is one sound: it is one vent, and one
-      // thing to do about it. One hull is where it is, and several are where the vent is.
+      // One row however many are over it, as it is one sound: it is one vent or one
+      // storm, and one thing to do about it. One hull is where it is, and several are
+      // where the vent is.
       const [hull] = hulls;
       this.writeOwnRow(
         snapshot.tick,
@@ -8618,6 +8619,7 @@ export class EchoRenderer {
       returns: this.pingReturns(now),
       ...(snapshot.sounderCall === true ? { sounderCall: true } : {}),
       ...(under === undefined ? {} : { vent: { ...under, pan: this.fromEar(under).pan } }),
+      ...(storm === undefined ? {} : { storm: { ...storm, pan: this.fromEar(storm).pan } }),
       bursts: this.heardBursts(bursts),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),

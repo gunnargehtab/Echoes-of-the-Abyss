@@ -7,11 +7,11 @@
  * Audio calls are injected.
  *
  * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
- * vent's, and none is a guess. §5 makes exposure "the loudest event in the
+ * vent's and the storm's, and none is a guess. §5 makes exposure "the loudest event in the
  * game", and the cost of firing that on a guess is a player who learns to
  * distrust the loudest thing they hear — which would undo the mix as an
- * information channel far more thoroughly than having no cue at all. The vent's
- * is worked out (`ventWatch.ts`), from a ring and hulls the server sent whole (§12).
+ * information channel far more thoroughly than having no cue at all. Those two
+ * are worked out (`ventWatch.ts`), from a ring and hulls the server sent whole (§12).
  */
 
 import {
@@ -47,6 +47,7 @@ import {
 } from './selfNoise.ts';
 import { duckFor, louderRung, type BusRung } from './precedence.ts';
 import { SOUNDER_CALL_S } from './sounderCall.ts';
+import { STORM_NEWS_S, stormMixFor, type StormMix } from './storm.ts';
 import { screenBearing, type ScreenRight } from './screenPan.ts';
 
 /**
@@ -240,6 +241,8 @@ export interface SelfAudioFrame {
    * "An eruption". Read off the snapshot by `ventWatch.ts`, phase and all.
    */
   vent?: StirInput;
+  /** The storm gathering or standing on a hull of the player's — §4, "A storm". */
+  storm?: StirInput;
   /** Vents that went off on this snapshot, and could be heard to. */
   bursts?: BurstHeard[];
   /** Server-sent events about the player's own force, this tick. */
@@ -292,6 +295,8 @@ export interface SelfSink {
   sourBite(at: number): void;
   /** A vent working up under a hull — §4, "An eruption". State, but for the first of it. */
   stir(mix: StirMix, pan: number, news: boolean, now: number): void;
+  /** A storm on a hull — §4, "A storm". State, but for the first of it and its setting in. */
+  storm(mix: StormMix, pan: number, news: boolean, now: number): void;
   /** A vent going off, struck as hard as `level`. */
   eruption(at: number, burst: BurstHeard, level: number): void;
 }
@@ -462,6 +467,7 @@ export class SelfMixer {
         : mix.worldGain;
     // After the water, because how loud somebody else's vent goes off is set against it.
     this.vents(frame, now);
+    this.storm(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
@@ -578,6 +584,18 @@ export class SelfMixer {
     this.sink.eruption(now, burst, burstLevelFor(burst, this.worldGain));
     this.count('Eruption');
     if (burst.caught) this.raise('self', now, BURST_S);
+  }
+
+  /**
+   * The storm on a hull. It takes the rung for the breath and no longer, for the stir's
+   * reason: it may stand for half a minute, and the water is what the player moves by.
+   */
+  private storm({ storm }: SelfAudioFrame, now: number): void {
+    const news = storm?.news === true;
+    this.sink.storm(stormMixFor(storm), storm?.pan ?? 0, news, now);
+    if (!news) return;
+    this.count('Storm');
+    this.raise('self', now, STORM_NEWS_S);
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */

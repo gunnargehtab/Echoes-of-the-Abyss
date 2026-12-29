@@ -1,6 +1,6 @@
 /**
- * Which vents are the player's business (#2234) — docs/audio-direction.md §4, "An
- * eruption", and docs/hazards.md §1.
+ * Which vents and storms are the player's business (#2234, #2262) — docs/audio-direction.md
+ * §4, "An eruption" and "A storm", and docs/hazards.md §1 and §5.
  *
  * A vent wakes every minute and a half on a map that has one, and most of them are
  * nobody's. What is held here is which are said, how often, and in what words.
@@ -45,13 +45,17 @@ const vent = (over: Partial<HazardState> = {}): HazardState => ({
   ...over,
 });
 
-/** The vent as the snapshot has it `s` seconds after it wakes. */
-function at(s: number, over: Partial<HazardState> = {}): HazardState {
+/** The vent, or what else runs on `cycle`, as the snapshot has it `s` seconds after it wakes. */
+function at(
+  s: number,
+  over: Partial<HazardState> = {},
+  cycle: { WARNING_S: number; ACTIVE_S: number; DECAY_S: number } = HAZARDS.ERUPTION
+): HazardState {
   let left = s;
   for (const [phase, lasts] of [
-    [HazardPhase.Warning, WARNING_S],
-    [HazardPhase.Active, ACTIVE_S],
-    [HazardPhase.Decay, DECAY_S],
+    [HazardPhase.Warning, cycle.WARNING_S],
+    [HazardPhase.Active, cycle.ACTIVE_S],
+    [HazardPhase.Decay, cycle.DECAY_S],
   ] as const) {
     if (left >= 0 && left < lasts) {
       return vent({ phase, progress: left / lasts, remainingS: lasts - left, ...over });
@@ -61,14 +65,21 @@ function at(s: number, over: Partial<HazardState> = {}): HazardState {
   return vent(over);
 }
 
+const STORM = HAZARDS.STORM;
+const STORM_ENDS_S = STORM.WARNING_S + STORM.ACTIVE_S + STORM.DECAY_S;
+/** And a storm, `s` seconds after it starts to gather. */
+const stormAt = (s: number, over: Partial<HazardState> = {}): HazardState =>
+  at(s, { kind: 'resonance-storm', ...over }, STORM);
+
 /** One whole eruption at the Echo rate, with whatever hulls `units` says are there. */
 function run(
   watch: VentWatch,
   units: (s: number) => OwnUnit[],
-  hazard: (s: number) => HazardState = at
+  hazard: (s: number) => HazardState = at,
+  endsS = WARNING_S + ACTIVE_S + DECAY_S
 ): (VentReport & { s: number })[] {
   const out = [];
-  for (let i = -5; i <= (WARNING_S + ACTIVE_S + DECAY_S + 2) * SIM.ECHO_HZ; i++) {
+  for (let i = -5; i <= (endsS + 2) * SIM.ECHO_HZ; i++) {
     const s = i / SIM.ECHO_HZ;
     out.push({ s, ...watch.read([hazard(s)], units(s)) });
   }
@@ -161,35 +172,50 @@ describe('the vent under a hull', () => {
     assert.deepEqual(said(returns)[1], [12, 1, 'over a waking vent — 13 s to clear']);
   });
 
-  it('leaves nobody over a vent with none of them named, and names nobody for nothing', () => {
-    // Three hulls in and out of the ring as they please, four hundred eruptions of it.
-    for (let seed = 1; seed <= 400; seed++) {
-      const chance = lcg(seed);
-      const legs = [1, 2, 3].map(() => Array.from({ length: 8 }, () => chance() * 34));
-      const inside = (i: number, s: number): boolean =>
-        legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
-      const reports = run(new VentWatch(), (s) =>
-        [0, 1, 2].map((i) => hull(i + 1, inside(i, s) ? 300 : 900))
-      );
-      const named = { waking: new Set<number>(), after: new Set<number>() };
-      for (const { s, rows, under } of reports) {
-        const told = s < WARNING_S ? named.waking : named.after;
-        for (const { hulls } of rows) {
-          assert.ok(
-            hulls.some(({ id }) => !told.has(id)),
-            `seed ${seed}, ${s} s: a row with no news in it`
-          );
-          for (const { id } of hulls) told.add(id);
-        }
-        const there = [1, 2, 3].filter((_, i) => inside(i, s));
-        if (under === undefined) continue;
-        assert.ok(
-          there.some((id) => told.has(id)),
-          `seed ${seed}, ${s} s: ${there} and not a word`
+  for (const [name, hazard, sets, endsS] of [
+    [
+      'leaves nobody over a vent with none of them named, and names nobody for nothing',
+      at,
+      WARNING_S,
+      WARNING_S + ACTIVE_S + DECAY_S,
+    ],
+    ['and nobody in a storm', stormAt, STORM.WARNING_S, STORM_ENDS_S],
+  ] as const) {
+    it(name, () => {
+      // Three hulls in and out of the ring as they please, four hundred times over.
+      for (let seed = 1; seed <= 400; seed++) {
+        const chance = lcg(seed);
+        const legs = [1, 2, 3].map(() => Array.from({ length: 8 }, () => chance() * endsS));
+        const inside = (i: number, s: number): boolean =>
+          legs[i]!.filter((turn) => turn <= s).length % 2 === 1;
+        const reports = run(
+          new VentWatch(),
+          (s) => [0, 1, 2].map((i) => hull(i + 1, inside(i, s) ? 300 : 900)),
+          hazard,
+          endsS
         );
+        const named = { waking: new Set<number>(), after: new Set<number>() };
+        for (const { s, rows, under, storm } of reports) {
+          const told = s < sets ? named.waking : named.after;
+          for (const { hulls } of rows) {
+            assert.ok(
+              hulls.some(({ id }) => !told.has(id)),
+              `seed ${seed}, ${s} s: a row with no news in it`
+            );
+            for (const { id } of hulls) told.add(id);
+          }
+          const there = [1, 2, 3].filter((_, i) => inside(i, s));
+          const heard = under ?? storm;
+          assert.equal(heard !== undefined, s >= 0 && s < endsS - 1e-9 && there.length > 0);
+          if (heard === undefined) continue;
+          assert.ok(
+            there.some((id) => told.has(id)),
+            `seed ${seed}, ${s} s: ${there} and not a word`
+          );
+        }
       }
-    }
-  });
+    });
+  }
 
   it('starts again though the signal was lost for the whole of the sleep between', () => {
     // Back within the grace a dropped signal is given, into the next eruption, with the
@@ -238,7 +264,7 @@ describe('the vent under a hull', () => {
     assert.equal(under?.progress, 0);
   });
 
-  it('is only ever a hull the player can move, and only ever a vent', () => {
+  it('is only ever a hull the player can move, and only ever what takes hull', () => {
     for (const nobody of [
       hull(1, 300, { aboard: 9 }),
       hull(1, 300, { kind: UnitKind.Spark }),
@@ -248,9 +274,15 @@ describe('the vent under a hull', () => {
       assert.deepEqual(said(reports), []);
       assert.ok(reports.every(({ under }) => under === undefined));
     }
-    const storm = (s: number): HazardState => at(s, { kind: 'resonance-storm' });
-    const reports = run(new VentWatch(), () => [hull(1, 300)], storm);
-    assert.ok(reports.every((r) => r.under === undefined && r.rows.length + r.bursts.length === 0));
+    for (const kind of ['cold-shock', 'kelp-entanglement'] as const) {
+      const reports = run(
+        new VentWatch(),
+        () => [hull(1, 300)],
+        (s) => at(s, { kind })
+      );
+      assert.ok(reports.every((r) => (r.under ?? r.storm) === undefined));
+      assert.ok(reports.every((r) => r.rows.length + r.bursts.length === 0));
+    }
   });
 
   it('is the vent going off first, where hulls stand over two', () => {
@@ -265,5 +297,62 @@ describe('the vent under a hull', () => {
   it('never calls a vent that was already going off a burst', () => {
     // A match rejoined in the middle of one: the ring is there and the bang was not heard.
     assert.deepEqual(new VentWatch().read([at(WARNING_S + 1)], []).bursts, []);
+  });
+});
+
+describe('the storm on a hull (#2262)', () => {
+  const through = (units: (s: number) => OwnUnit[]) =>
+    run(new VentWatch(), units, stormAt, STORM_ENDS_S);
+
+  it('is said as it gathers and as it sets in, and heard until it has stopped taking hull', () => {
+    const reports = through(() => [hull(1, 300)]);
+    assert.deepEqual(said(reports), [
+      [0, 1, 'in a gathering storm — 12 s to clear'],
+      [STORM.WARNING_S, 1, 'caught in a storm — it lasts 38 s'],
+    ]);
+    const heard = reports.filter(({ storm }) => storm !== undefined);
+    assert.ok(Math.abs(heard.length / SIM.ECHO_HZ - STORM_ENDS_S) < 0.3);
+    // A vent's burst is the news of its going off. A storm has none, so its breath is.
+    assert.deepEqual(
+      heard.filter(({ storm }) => storm!.news).map(({ s }) => s),
+      [0, STORM.WARNING_S]
+    );
+    assert.ok(reports.every(({ under, bursts }) => under === undefined && bursts.length === 0));
+  });
+
+  it('stops being heard when the hull is clear, and says nothing of one with nobody in it', () => {
+    const left = through((s) => [hull(1, s < 20 ? 300 : 900)]);
+    assert.ok(left.every(({ s, storm }) => (storm !== undefined) === (s >= 0 && s < 20)));
+    const nobody = through(() => [hull(1, 900)]);
+    assert.ok(nobody.every(({ storm, rows }) => storm === undefined && rows.length === 0));
+  });
+
+  it('tells a hull that sails into one how long there is left of it', () => {
+    const row = (from: number) => said(through((s) => [hull(1, s < from ? 900 : 300)]))[0];
+    assert.deepEqual(row(22), [22, 1, 'caught in a storm — it lasts 28 s']);
+    // Subsiding, it takes half as much hull and is no all-clear.
+    assert.deepEqual(row(45), [45, 1, 'caught in a storm — it lasts 5 s']);
+  });
+
+  it('is the one still gathering, where hulls stand in two', () => {
+    // Half a minute of the one that stands would hide the whole warning of the other.
+    const watch = new VentWatch();
+    const units = [hull(1, 300), hull(2, 1900)];
+    const two = (a: number, b: number) =>
+      watch.read([stormAt(a), stormAt(b, { id: 2, x: 6000 })], units).storm;
+    assert.equal(two(STORM.WARNING_S + 1, -1)?.x, 4000);
+    assert.deepEqual(
+      [two(STORM.WARNING_S + 5, 0)?.x, two(STORM.WARNING_S + 6, 1)?.x],
+      [6000, 6000]
+    );
+    const later = two(STORM_ENDS_S - 4, STORM.WARNING_S + 1);
+    assert.equal(later?.x, 6000, 'and one that stands before one that is subsiding');
+  });
+
+  it('is heard beside a vent, each as itself', () => {
+    const watch = new VentWatch();
+    const { under, storm, rows } = watch.read([at(3), stormAt(3, { id: 2 })], [hull(1, 300)]);
+    assert.ok(under?.news && storm?.news);
+    assert.equal(rows.length, 2);
   });
 });

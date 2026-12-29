@@ -61,6 +61,7 @@ function recorder() {
   const guns: { at: number; guns: number }[] = [];
   const sourMixes: SourMix[] = [];
   const stirs: { gain: number; pan: number; news: boolean }[] = [];
+  const storms: { gain: number; pan: number; news: boolean }[] = [];
   const bursts: BurstHeard[] = [];
   const burstLevels: number[] = [];
   const sink: SelfSink = {
@@ -82,6 +83,7 @@ function recorder() {
     sour: (mix) => sourMixes.push(mix),
     sourBite: () => calls.push('sourBite'),
     stir: ({ gain }, pan, news) => stirs.push({ gain, pan, news }),
+    storm: ({ gain }, pan, news) => storms.push({ gain, pan, news }),
     eruption: (_at, burst, level) => {
       bursts.push(burst);
       burstLevels.push(level);
@@ -96,6 +98,7 @@ function recorder() {
     guns,
     sourMixes,
     stirs,
+    storms,
     bursts,
     burstLevels,
   };
@@ -1235,6 +1238,44 @@ describe('an eruption (#2234)', () => {
     mixer.update(frame({ tick: 12, bursts: [far!, near!] }), 0);
     assert.deepEqual(bursts, [near]);
     assert.equal(mixer.rungAt(0.1), null);
+  });
+});
+
+describe('a storm on a hull (#2262)', () => {
+  it('holds the water down for each breath of it, and not for the half minute it stands', () => {
+    const { sink, storms, stirs } = recorder();
+    const mixer = new SelfMixer(sink);
+    const storm = (phase: HazardPhase, progress: number, news: boolean): StirInput => ({
+      phase,
+      progress,
+      pan: 0.5,
+      news,
+    });
+    mixer.update(frame({ tick: 12, storm: storm(HazardPhase.Warning, 0, true) }), 0);
+    assert.equal(mixer.rungAt(0.2), 'self');
+    mixer.update(frame({ tick: 24, storm: storm(HazardPhase.Warning, 0.4, false) }), 5);
+    assert.equal(mixer.rungAt(5), null, 'a bed claimed the chain');
+    mixer.update(frame({ tick: 36, storm: storm(HazardPhase.Active, 0, true) }), 12);
+    assert.equal(mixer.rungAt(12.2), 'self', 'it set in, and nothing stood back for it');
+    mixer.update(frame({ tick: 48, storm: storm(HazardPhase.Active, 0.5, false) }), 27);
+    assert.equal(mixer.rungAt(27), null);
+    mixer.update(frame({ tick: 60 }), 28);
+    assert.deepEqual(
+      storms.map(({ news, pan }) => [news, pan]),
+      [
+        [true, 0.5],
+        [false, 0.5],
+        [true, 0.5],
+        [false, 0.5],
+        [false, 0],
+      ]
+    );
+    assert.equal(storms.at(-1)!.gain, 0, 'the hull is clear, and the sound went on');
+    assert.equal(mixer.firedCounts.Storm, 2);
+    assert.ok(
+      stirs.every(({ gain }) => gain === 0),
+      'and it was heard as a vent'
+    );
   });
 });
 

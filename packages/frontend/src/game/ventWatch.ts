@@ -1,5 +1,6 @@
 /**
- * What the vents have to do with the player — docs/audio-direction.md §4, "An eruption".
+ * What the vents and the storms have to do with the player — docs/audio-direction.md §4,
+ * "An eruption" and "A storm".
  *
  * A vent goes off every minute and a half on a map that has one, and most of them are
  * nobody's business. Two are the player's: the one a hull of theirs stands over, and
@@ -8,16 +9,17 @@
  * vent is are the server's, and a Knight is told of the warning six seconds before
  * anyone else (docs/hazards.md §1).
  *
- * Eruptions, and no other hazard yet (§4). A storm takes hull too, and warns the eye
- * alone (#2262).
+ * A storm is read the same way and answered apart (#2262). It has no burst: it sets in,
+ * and stands for thirty seconds and eight more. So what is said of it is how long it
+ * lasts, and nothing is said of one with nobody in it. No other hazard takes hull (§4).
  *
  * Hulls only, and neither a building nor a deck's craft. What is said is *move it*,
  * which is not a thing that can be done with either.
  */
 
-import { HazardPhase, statsFor, type HazardState, type OwnUnit } from '@echoes/shared';
+import { HAZARDS, HazardPhase, statsFor, type HazardState, type OwnUnit } from '@echoes/shared';
 
-/** The vent under a hull of the player's: the one with most to answer for, of several. */
+/** The vent or the storm on a hull of the player's: the one to be heard, of several. */
 export interface VentUnder {
   phase: HazardPhase.Warning | HazardPhase.Active | HazardPhase.Decay;
   /** 0-1 through that phase. */
@@ -36,7 +38,7 @@ export interface VentBurst {
   caught: boolean;
 }
 
-/** One line for the log: the vent, the hulls it is about, and what is said of them. */
+/** One line for the log: the vent or storm, the hulls it is about, and what is said of them. */
 export interface VentRow {
   x: number;
   y: number;
@@ -46,6 +48,8 @@ export interface VentRow {
 
 export interface VentReport {
   under?: VentUnder;
+  /** The storm on a hull of the player's. */
+  storm?: VentUnder;
   bursts: VentBurst[];
   rows: VentRow[];
 }
@@ -64,6 +68,29 @@ function urgency({ phase, remainingS }: HazardState): number {
   return phase === HazardPhase.Warning ? 1000 - remainingS : 0;
 }
 
+/**
+ * And of two storms: the one still gathering, soonest first, then the one that stands. The
+ * other way round, half a minute of one would hide the whole warning of the other, and a
+ * hull that is told in time has something to save.
+ */
+function stormUrgency({ phase, remainingS }: HazardState): number {
+  if (phase === HazardPhase.Warning) return 1000 - remainingS;
+  return phase === HazardPhase.Active ? 1 : 0;
+}
+
+/** What a row says of a hull in the ring: the seconds it has, or what it is in. */
+function said({ kind, phase, remainingS }: HazardState): string {
+  const seconds = (s: number): number => Math.max(1, Math.round(s));
+  const storm = kind === 'resonance-storm';
+  if (phase === HazardPhase.Warning) {
+    return `${storm ? 'in a gathering storm' : 'over a waking vent'} — ${seconds(remainingS)} s to clear`;
+  }
+  if (!storm) return 'caught in an eruption';
+  // To the end of what it does and not of the phase: it takes hull as it subsides too.
+  const after = phase === HazardPhase.Active ? HAZARDS.STORM.DECAY_S : 0;
+  return `caught in a storm — it lasts ${seconds(remainingS + after)} s`;
+}
+
 export class VentWatch {
   private readonly vents = new Map<number, Watched>();
 
@@ -71,8 +98,10 @@ export class VentWatch {
   read(hazards: readonly HazardState[], units: readonly OwnUnit[]): VentReport {
     const report: VentReport = { bursts: [], rows: [] };
     let loudest = -1;
+    let loudestStorm = -1;
     for (const vent of hazards) {
-      if (vent.kind !== 'geothermal-eruption') continue;
+      const storm = vent.kind === 'resonance-storm';
+      if (!storm && vent.kind !== 'geothermal-eruption') continue;
       const { id, phase, remainingS, x, y } = vent;
       const before = this.vents.get(id);
       const watched = before ?? { phase, remainingS, warned: new Set(), caught: new Set() };
@@ -100,7 +129,7 @@ export class VentWatch {
           statsFor(unit.kind).launchedFrom === undefined &&
           Math.hypot(unit.x - x, unit.y - y) <= vent.radiusM
       );
-      if (goesOff) report.bursts.push({ x, y, caught: over.length > 0 });
+      if (goesOff && !storm) report.bursts.push({ x, y, caught: over.length > 0 });
 
       // A row where nobody in the ring has been named, and again where it goes off under
       // somebody. So a fleet sailing in is one row, and a hull weaving on the rim is the
@@ -111,21 +140,20 @@ export class VentWatch {
       const news = unnamed.length > 0 && (goesOff || unnamed.length === over.length);
       if (news) {
         for (const unit of over) told.add(unit.id);
-        report.rows.push({
-          x,
-          y,
-          hulls: over,
-          what:
-            phase === HazardPhase.Warning
-              ? `over a waking vent — ${Math.max(1, Math.round(vent.remainingS))} s to clear`
-              : 'caught in an eruption',
-        });
+        report.rows.push({ x, y, hulls: over, what: said(vent) });
       }
 
-      if (over.length > 0 && urgency(vent) > loudest) {
+      if (over.length === 0) continue;
+      const under = { phase, progress: vent.progress, x, y, news };
+      if (storm) {
+        // A storm has no burst, so its first breath is the news of its setting in as well.
+        if (stormUrgency(vent) <= loudestStorm) continue;
+        loudestStorm = stormUrgency(vent);
+        report.storm = under;
+      } else if (urgency(vent) > loudest) {
         loudest = urgency(vent);
         // The burst is the news of a vent that goes off under a hull already warned.
-        report.under = { phase, progress: vent.progress, x, y, news: news && !goesOff };
+        report.under = { ...under, news: news && !goesOff };
       }
     }
     return report;
