@@ -28,8 +28,8 @@
  * runner it happened to land on.
  */
 
-import { Container, DOMAdapter, Graphics, Text } from 'pixi.js';
-import type { Application } from 'pixi.js';
+import { Container, DOMAdapter, GlobalResourceRegistry, Graphics, Text } from 'pixi.js';
+import type { Application, RendererDestroyOptions } from 'pixi.js';
 import {
   Color,
   NoToneMapping,
@@ -844,11 +844,20 @@ export class HeadlessApplication {
     for (let i = 0; i < count; i++) for (const fn of [...this.frameCallbacks]) fn();
   }
 
-  destroy(): void {
+  /**
+   * Pixi's own two habits here, modelled because a caller can trip on both: `true`
+   * empties the pools every renderer on the page draws from
+   * (`AbstractRenderer.destroy`), and a second call throws, the stage being gone.
+   */
+  destroy(options: RendererDestroyOptions = false): void {
+    if (this.destroyed) throw new TypeError('headless: the application is already destroyed');
     this.destroyed = true;
     this.renderer = null;
     this.frameCallbacks.length = 0;
     this.stage.destroy({ children: true });
+    if (options === true || (typeof options === 'object' && options.releaseGlobalResources)) {
+      GlobalResourceRegistry.release();
+    }
   }
 
   /** Hand to `new EchoRenderer(callbacks, app)`. */

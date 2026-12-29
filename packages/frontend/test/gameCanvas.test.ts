@@ -26,14 +26,17 @@
 
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
+import { GlobalResourceRegistry } from 'pixi.js';
 import { createElement } from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
 import {
   Faction,
+  FaunaSpecies,
   LIFECYCLE,
   MatchPhase,
   MissionOutcome,
   ObjectiveStatus,
+  ResolutionTier,
   SelfEventKind,
   StructureKind,
   encodeEcho,
@@ -56,6 +59,7 @@ import { installHeadlessAudio, uninstallHeadlessAudio } from './support/headless
 import { StubClient, StubRoom, stubCallbacks } from './support/colyseusStub.ts';
 import { cannedMap, cannedNodes, cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
 import { LEAVE_S } from '../src/audio/engine.ts';
+import { agentStippleContext, agentStippleContextCount } from '../src/game/faunaAgentStipple.ts';
 import { GameCanvas, type GameCanvasProps } from '../src/game/GameCanvas.tsx';
 import { heldUiScale, panelType } from '../src/game/uiScale.ts';
 import { seabedSeed } from '../src/game/seabed.ts';
@@ -2103,6 +2107,107 @@ describe('the shell: the persistent world view', () => {
       assert.equal(worldView.current, null, 'a failed mount keeps no half-built world');
     } finally {
       await world.unmount();
+    }
+  });
+});
+
+/**
+ * Two charts can be up at once: `Application.init` and the face load are async, so
+ * a mount let go before they answer can be dropped once its successor already
+ * draws. StrictMode does it to every development page (#2348). Driven here as an
+ * unmount and a second mount, since React's test renderer mounts once under it.
+ */
+describe('the shell: a chart dropped while another draws (#2348)', () => {
+  it('leaves the pools and patterns the live chart draws from, and frees them with the last', async () => {
+    const releases = { count: 0, clear: () => void releases.count++ };
+    GlobalResourceRegistry.register(releases);
+    // The page's first face load is the first mount's: hold it, as a slow disk does.
+    const fonts = (document as unknown as { fonts: { load(face: string): Promise<unknown[]> } })
+      .fonts;
+    const load = fonts.load;
+    let letGo: () => void = () => {};
+    fonts.load = () => {
+      fonts.load = load;
+      return new Promise((resolve) => {
+        letGo = () => resolve([]);
+      });
+    };
+    const apps: HeadlessApplication[] = [];
+    const settle = () =>
+      act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        for (const app of apps) if (!app.destroyed) app.frame();
+      });
+    const mounted = new Set<ReactTestRenderer>();
+    const leave = async (tree: ReactTestRenderer): Promise<void> => {
+      mounted.delete(tree);
+      await act(async () => tree.unmount());
+    };
+    const enter = async (): Promise<ReactTestRenderer> => {
+      let tree!: ReactTestRenderer;
+      await act(async () => {
+        const gl = new HeadlessWebGLRenderer();
+        tree = create(
+          createElement(GameCanvas, {
+            playerName: 'Marr',
+            mapId: 'smoke-basin',
+            resume: false,
+            onExit: () => {},
+            onRecord: () => {},
+            harness: {
+              environment: gl.environment,
+              application: () => {
+                const app = new HeadlessApplication();
+                apps.push(app);
+                return app.asApplication();
+              },
+              glRenderer: () => gl.asRenderer(),
+              netClient: () => new StubClient(new StubRoom()) as unknown as never,
+              callbacks: stubCallbacks,
+            },
+          }),
+          { createNodeMock: () => createHost(1280, 720) }
+        );
+      });
+      mounted.add(tree);
+      await settle();
+      return tree;
+    };
+    try {
+      const first = await enter();
+      await leave(first);
+      const second = await enter();
+      const [dropped, live] = apps;
+      assert.ok(dropped !== undefined && live !== undefined, 'each mount built a chart');
+      assert.equal(dropped.destroyed, false, 'the first is still waiting for its faces');
+      // A dot pattern the live chart would be drawing a creature with.
+      const pattern = agentStippleContext(FaunaSpecies.Draymaw, ResolutionTier.Track, 1);
+      assert.ok(pattern !== null, 'the species has a pattern at a Track');
+
+      letGo();
+      await settle();
+      assert.equal(dropped.destroyed, true, 'the first is let go once its faces answer');
+      assert.equal(live.destroyed, false, 'and the second still draws');
+      assert.equal(releases.count, 0, 'the pools the live chart draws from are left full');
+      assert.equal(
+        agentStippleContext(FaunaSpecies.Draymaw, ResolutionTier.Track, 1),
+        pattern,
+        'and so are the patterns it draws'
+      );
+
+      await leave(second);
+      await settle();
+      assert.equal(live.destroyed, true, 'leaving lets the second go');
+      assert.equal(releases.count, 1, 'and the last one out empties the pools, once');
+      assert.equal(agentStippleContextCount(), 0, 'and frees the patterns');
+    } finally {
+      // A failed assertion must not leave a chart up: with one mounted this file
+      // never exits.
+      fonts.load = load;
+      letGo();
+      for (const tree of [...mounted]) await leave(tree);
+      await settle();
+      GlobalResourceRegistry.unregister(releases);
     }
   });
 });
