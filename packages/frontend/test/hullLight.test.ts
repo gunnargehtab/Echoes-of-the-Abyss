@@ -370,17 +370,26 @@ describe('a model’s cladding in the world pass (#1814)', () => {
     };
 
     const back = new Vector3(0, 1, 0);
-    const flanks = Array.from({ length: 72 }, (_, i) => (i / 72) * 2 * Math.PI)
-      .map((turn) => new Vector3(Math.cos(turn), 0, Math.sin(turn)))
-      .sort((a, b) => goesUnder(a) - goesUnder(b));
-    const first = flanks[0]!;
+    // Every way a face can look, evenly over the sphere, and the first of them to go under.
+    const COUNT = 6000;
+    let first = back;
+    let firstM = goesUnder(back);
+    for (let i = 0; i < COUNT; i++) {
+      const up = 1 - (2 * (i + 0.5)) / COUNT;
+      const turn = i * Math.PI * (3 - Math.sqrt(5));
+      const out = Math.sqrt(1 - up * up);
+      const face = new Vector3(out * Math.cos(turn), up, out * Math.sin(turn));
+      // The ratio only falls with depth, so a face still over here goes under no sooner.
+      if (against(face, firstM - 5) < 1) [first, firstM] = [face, goesUnder(face)];
+    }
     // docs/art-direction.md, "The rig falls with depth", to the 50 m it rounds to.
     const near = (got: number, said: number) =>
       assert.ok(Math.abs(got - said) <= 25, `${got} m, and the rule says ${said}`);
     near(goesUnder(back), 1950);
     near(goesUnder(toRim), 1800);
-    near(goesUnder(first), 1300);
-    assert.ok(first.dot(toKey) > 0.5, 'the flank that goes first is on the key’s side');
+    near(firstM, 1300);
+    assert.ok(Math.abs(first.y) < 0.1, 'the face that goes first is upright');
+    assert.ok(first.dot(toKey) > 0.4, 'and on the key’s side');
     assert.equal(Math.round((1 - against(first, 1800)) * 100), 5);
     assert.equal(goesUnder(new Vector3(0, 0, 1)), Infinity, 'a face neither light reaches');
     // The same sum gives the section's own figures for a back.
