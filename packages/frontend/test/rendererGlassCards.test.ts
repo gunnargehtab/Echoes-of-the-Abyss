@@ -2798,7 +2798,7 @@ describe('the command card on the glass (docs/ui-ux.md §12.5, #2182)', () => {
       unit.id === 11 ? { ...unit, depth, depthOrder: undefined, ...patch } : unit;
     const unarmed = 'CHARGE: no armed hull selected — only a gun carries the suite';
     const cold = 'CHARGE: no hull selected is armed in this mission';
-    const craft = 'CHARGE: a craft takes no orders — its carrier does';
+    const craft = 'CHARGE: a craft takes no orders, and its carrier has no gun';
     const recharging = 'CHARGE: the suite is recharging — ready in 9 s';
     for (const [ids, patch, refusal, line] of [
       [[13], {}, unarmed, null],

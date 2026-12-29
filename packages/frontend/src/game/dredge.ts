@@ -63,7 +63,10 @@ export function gunRefusal(
   if (units.some((unit) => unit.weaponsCold === true)) {
     return `${order}: no hull selected is armed in this mission`;
   }
-  return units.some(isCraft) ? `${order}: a craft takes no orders — its carrier does` : null;
+  // Not "its carrier does": no carrier has a gun, so it refuses these three too.
+  return units.some(isCraft)
+    ? `${order}: a craft takes no orders, and its carrier has no gun`
+    : null;
 }
 
 /** The hint bar's words for a DECOY no selected hull can drop (docs/ui-ux.md §7). */
