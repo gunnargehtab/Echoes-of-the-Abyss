@@ -2604,10 +2604,12 @@ button.objectives-row .objectives-text {
 
   /* Nor has that column room for a status word and its counter at a flat size:
      `12 of 30 s` stood over the end of `BUDGET`. They take the panel's type
-     here, as the reading under them does (§11, #2341). */
+     here, as the reading under them does (§11, #2341), and stand level with
+     the icon, whose 14 px is then the taller. */
   .objectives-status,
   .objectives-progress,
   .objectives-clock {
+    align-self: center;
     font-size: calc(0.58rem * var(--panel-type, 1));
   }
 }
