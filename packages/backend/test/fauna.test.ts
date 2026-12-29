@@ -72,6 +72,94 @@ function advance(match: Match, seconds: number) {
   return last;
 }
 
+/** A scout beside a creature of `species`, so that slot 0 holds it classified. */
+function besideACreature(species: FaunaSpecies) {
+  const match = emptyMatch(77);
+  // Slot 1 watches from as near. It owns nothing the creature hears better.
+  match.addPlayer(1, Faction.Pelagia);
+  const creature = spawnFauna(match.world, { species, x: 4000, y: 4000 });
+  const depth = Position.depth[creature]!;
+  const hull = { kind: UnitKind.LightScout, y: 4000, depth };
+  const scout = spawnUnit(match.world, { ...hull, slot: 0, faction: Faction.Bathyarch, x: 4150 });
+  spawnUnit(match.world, { ...hull, slot: 1, faction: Faction.Pelagia, x: 3850 });
+  /** Hold the creature on a rung of the ladder, deaf, and read what each slot is sent. */
+  const on = (stage: FaunaStage, target = scout) => {
+    let last = null;
+    while (last === null) {
+      Fauna.stage[creature] = stage;
+      Fauna.targetEid[creature] = target;
+      Fauna.senseS[creature] = 60;
+      Fauna.quietS[creature] = 0;
+      Fauna.interestS[creature] = 0;
+      Fauna.interestedS[creature] = 0;
+      Fauna.heard[creature] = 0;
+      Fauna.coolingS[creature] = 30;
+      last = match.update(STEP_MS);
+    }
+    return [0, 1].map((slot) => last.get(slot)!.contacts.find((c) => c.fauna === species));
+  };
+  return { on };
+}
+
+describe('the turn (docs/bestiary.md §3, #2235)', () => {
+  it('is told to whoever has classified the creature, whoever it heard', () => {
+    const { on } = besideACreature(FaunaSpecies.Draymaw);
+    const told = (stage: FaunaStage, target?: number) =>
+      on(stage, target).map((contact) => {
+        assert.ok(contact !== undefined, 'fixture: both slots hold it classified');
+        return contact.roused;
+      });
+    const silent = [undefined, undefined];
+    assert.deepEqual(told(FaunaStage.Ambient), silent);
+    assert.deepEqual(told(FaunaStage.Interested), [true, true]);
+    assert.deepEqual(told(FaunaStage.Committed), [true, true]);
+    assert.deepEqual(told(FaunaStage.Interested, 0), silent, 'it is after nothing');
+    assert.deepEqual(told(FaunaStage.Cooling), silent, 'as loud, and going home');
+  });
+
+  it('is never told of a Hollow, nor of a Sounder', () => {
+    for (const species of [FaunaSpecies.Hollow, FaunaSpecies.Sounder]) {
+      const { on } = besideACreature(species);
+      for (const stage of [FaunaStage.Interested, FaunaStage.Committed]) {
+        const [own] = on(stage);
+        assert.ok(own !== undefined, `fixture: ${FaunaSpecies[species]} is held classified`);
+        assert.equal(own.roused, undefined, `${FaunaSpecies[species]} at ${FaunaStage[stage]}`);
+      }
+    }
+  });
+
+  it('comes well ahead of the bite', () => {
+    // §8: the turn is the warning, so a harvester's worth of it has to be time to act.
+    const match = emptyMatch(78);
+    const creature = spawnFauna(match.world, { species: FaunaSpecies.Draymaw, x: 4000, y: 4000 });
+    const prey = spawnUnit(match.world, {
+      kind: UnitKind.Harvester,
+      slot: 0,
+      faction: Faction.Bathyarch,
+      x: 4500,
+      y: 4000,
+      depth: Position.depth[creature]!,
+    });
+    const full = Health.hp[prey]!;
+    let turnedAt: number | null = null;
+    let bittenAt: number | null = null;
+    for (let t = 0; t < 60 * SIM.TICK_HZ && bittenAt === null; t++) {
+      // Heard from the first tick, as a harvester cutting is. No mechanism is asserted
+      // on the loudness itself.
+      Fauna.senseS[creature] = 60;
+      Fauna.targetEid[creature] = prey;
+      Fauna.heard[creature] = faunaStatsFor(FaunaSpecies.Draymaw).commit;
+      const snapshots = match.update(STEP_MS);
+      const held = snapshots?.get(0)!.contacts.find((c) => c.fauna !== undefined);
+      if (held?.roused === true) turnedAt ??= t;
+      if (Health.hp[prey]! < full) bittenAt = t;
+    }
+    assert.ok(turnedAt !== null && bittenAt !== null, `turned ${turnedAt}, bit ${bittenAt}`);
+    const lead = (bittenAt - turnedAt) / SIM.TICK_HZ;
+    assert.ok(lead > 5, `it was told ${lead.toFixed(1)} s ahead`);
+  });
+});
+
 describe('fauna are contacts', () => {
   it('resolve through the ordinary detection path', () => {
     const match = emptyMatch();

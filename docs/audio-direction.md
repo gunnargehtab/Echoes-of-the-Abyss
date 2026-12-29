@@ -62,13 +62,21 @@ With §8's families switched off, which is how the game ships, the same thump ca
 
 ### News
 
-A contact is **news** when it is first heard, when it is resolved further than it ever has been, and when it is heard again after ten seconds of fading. It stays news for two and a half. News takes a voice from something else (§12), and speaks at once.
+A contact is **news** when it is first heard, when it is resolved further than it ever has been, and when it is heard again after ten seconds of fading. So is a creature that has turned (below). It stays news for two and a half. News takes a voice from something else (§12), and speaks at once.
 
 The first and the last of those are the contact **arriving**. An arrival is also what the score, the water and a line give way to (§10, §13), and what is struck harder, the first of several for all of them (§2). A contact made out better is one the player already has, and what is new about it is in its own voice: the wash, the veil lifting, the lock.
 
 **A contact that is no longer news stands back 5 dB** (#2229). What an arrival has to be heard over is not the water or the score but the other contacts. Range alone puts six decibels between two of them, so struck three harder a new one would still be under something the player has known for minutes, half of the time, and a mix like that is a knocking that never stops and never says anything new. Stood back, it is one in nine. Going quiet brings them all forward again with the water (§4): that is what it is for.
 
 Being *tracked* is not news, and three rules had treated it as though it were. A skirmish tracks some twenty contacts from its first minutes to its last, most of them creatures, so whatever gave way for as long as one was tracked had given way for good: counted, the score was 20 dB down, the water 10 and the crew 5 in 99 ticks of every hundred (#2229). Nor is being made out better an arrival. More than half the news in a match is that, and with the water giving way to all of it the water was down for two thirds of one. For arrivals it is under half.
+
+### A creature that has turned
+
+**A classified creature that is after something thumps more than twice as often** (#2235, [bestiary.md](bestiary.md) §3): every 0.6 to 1.1 s, still drawn, where nothing else waits under 1.2. So two thumps are enough to tell, and it is no beat (§8). It goes on for as long as the creature is after something, and the last of it is the last snapshot that said so: an echo of one slows like any other.
+
+**The turn is news, and not an arrival.** It takes a voice, speaks at once and is heard in full for two and a half seconds, and nothing gives way to it, since the player has that contact already. It is news once a turn, by the bestiary's rule for what one is. A creature that lets go and takes hold again inside that rule is no news, and still thumps at once, or 0.6 s after its last thump if that is later, because its mark on the chart comes up again and §2 has the ear first. The mark waits out that 0.6 s. With §8's families on the mark can still lead: the swell may be 3.4 s off, and there is no room to hurry it (§8.1).
+
+It says what the creature is *doing*, so it sounds with §8's families off too. With them on, the family's own swell quickens instead (§8.1), and sounds at once when a roused creature is news, for its turn or for either of the other reasons one already known can be. It never says whom it heard, and neither does its log row.
 
 ### Panning is information
 
@@ -287,7 +295,7 @@ Two families, on the same terms as the four above: each owns a mechanism, and th
 
 **Separation is a property, not a preference.** No two mechanisms in this game may produce the same interval between events. Each family's period band — its rate, widened by its own wander — is disjoint from every other's, with the slower band's shortest interval at least 1.2× the faster band's longest. Each family's fundamental sits at least 10 Hz clear of every navy fundamental and of every octave of one inside the audible band, so no family is heard as another detuned.
 
-The creature is separated from the Commune by **scale**, not by arrhythmia. Both wander; the creature's shortest swell is longer than the Commune's longest breath. The screw is separated from the Directorate the same way and in the other direction: a screw faster than the Directorate's clicks would be the same mechanism heard at a different rate, and the mix already renders the Directorate as the fastest thing on the bus.
+The creature is separated from the Commune by **scale**, not by arrhythmia. Both wander; the creature's shortest swell is longer than the Commune's longest breath. **Roused**, it swells every 3.4 to 4.3 s and wanders less (#2235). That is the whole of the gap between its own shortest wait at rest and the 1.2× it has to stand clear of the Commune by, so each wait says which of the two it is, and none says a navy. The screw is separated from the Directorate the same way and in the other direction: a screw faster than the Directorate's clicks would be the same mechanism heard at a different rate, and the mix already renders the Directorate as the fastest thing on the bus.
 
 ---
 
@@ -684,6 +692,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | The same two once known | -33 | -29.4, -30.3 |
 | And with the force running silent | -28 | -24.3, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
+| A creature turning, and eight of them roused with the force running silent | | -21.5, -14.0 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | Ground groaning, a register up, and giving way, at any SIG | -36, -30, -25 | -32, -27, -23 |
@@ -1048,8 +1057,8 @@ gaps:
   now experiences without hearing.
 - **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
   First's does not: it stands as deep as the deepest crystal on its map.
-- **What other documents write as sounds**: a storm's telegraph (#2262), a creature's tell when it
-  is roused (#2235), Convocation's bells (#2464) and the held soundings (#2465).
+- **What other documents write as sounds**: a storm's telegraph (#2262), Convocation's bells (#2464)
+  and the held soundings (#2465).
 
 ---
 

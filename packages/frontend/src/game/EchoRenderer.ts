@@ -198,6 +198,7 @@ import {
 import { fieldRadiusM } from './environment.ts';
 import { roofedPassages } from './passages.ts';
 import { drawRankChevrons, rankChevronReachPx } from './rankChevrons.ts';
+import { drawHackles, hacklesReachM, hasTurned, ROUSED_ROW } from './roused.ts';
 import {
   actionFor,
   BUILD_ACTION_KIND,
@@ -265,6 +266,7 @@ import {
   type ContactAudioEntry,
   type ContactAudioFrame,
 } from '../audio/contactMixer.ts';
+import { ROUSED_WAIT } from '../audio/contactVoice.ts';
 import { returnDelayS, type PingReturn, type SelfAudioFrame } from '../audio/selfMixer.ts';
 import { BURST_EARSHOT_M, type BurstHeard } from '../audio/eruption.ts';
 import type { InterfaceCue } from '../audio/interfaceCue.ts';
@@ -309,7 +311,7 @@ import {
   structureSpriteSizeM,
   structureTexture,
 } from './structureTextures.ts';
-import { contactFidelity, ghostedHullTrack } from './trackFidelity.ts';
+import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
 import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
   TRACK_HIT_DOT_PX,
@@ -476,6 +478,14 @@ interface TrackedContact {
   firstSeenMs: number;
   /** The last server tick it was held at Tier 4, or null while it never has been or its lock was called off. */
   trackTick: number | null;
+  /** The last server tick it was a creature after something, or null while it never has been. */
+  rousedTick: number | null;
+  /**
+   * What its hackles' fade-in is counted from, `firstSeenMs` being too old for it: the
+   * snapshot they last came up on, or `ROUSED_WAIT.LEAST_S` after it for a creature
+   * roused again, which is no news and whose thump may be that far off.
+   */
+  hacklesMs: number;
 }
 
 export interface RendererCallbacks {
@@ -8301,6 +8311,7 @@ export class EchoRenderer {
 
     const now = performance.now();
     const acquired: number[] = [];
+    const turned = new Set<number>();
     for (const contact of snapshot.contacts) {
       // Log an event when a contact is first heard, and again whenever what
       // the player knows about it *changes* tier. Re-reporting an unchanged
@@ -8340,11 +8351,30 @@ export class EchoRenderer {
           loadStructureArt(contact.structure, contact.faction).catch(() => {});
         }
       }
+      // A creature that has turned: one row, one voice, and the mark (roused.ts).
+      const roused = this.isRousedContact(contact);
+      const rousedTick = previous?.rousedTick ?? null;
+      const news = roused && hasTurned(rousedTick, snapshot.tick);
+      if (news) {
+        turned.add(contact.id);
+        this.emitContactEvent(contact, snapshot.tick, false, ROUSED_ROW);
+      }
+      // Timed by the mark and not by the turn: one that lets go and takes hold again is
+      // no news, and its strokes have been down for all that. Its next thump may be as
+      // much as `ROUSED_WAIT.LEAST_S` off (contactVoice.ts), so the strokes wait that out.
+      const wereUp =
+        previous !== undefined &&
+        this.isRousedContact(previous.contact) &&
+        now - previous.lastSeenMs <= LIVE_TRACK_MS;
+      const comeUpMs = news ? now : now + ROUSED_WAIT.LEAST_S * 1000;
+      const hacklesMs = wereUp ? previous.hacklesMs : comeUpMs;
       this.tracked.set(contact.id, {
         contact,
         lastSeenMs: now,
         firstSeenMs: previous?.firstSeenMs ?? now,
         trackTick: tracked ? snapshot.tick : held,
+        rousedTick: roused ? snapshot.tick : rousedTick,
+        hacklesMs,
       });
     }
 
@@ -8381,7 +8411,7 @@ export class EchoRenderer {
       this.lockFlash.set(id, now + inS * 1000);
     }
     this.callbacks.onContactAudio({
-      ...this.contactAudioFrame(snapshot.tick, now, locks),
+      ...this.contactAudioFrame(snapshot.tick, now, locks, turned),
       calledOff,
     });
     this.callbacks.onSelfAudio(own);
@@ -8789,7 +8819,8 @@ export class EchoRenderer {
   private contactAudioFrame(
     tick: number,
     now: number,
-    locks: ReadonlyMap<number, number>
+    locks: ReadonlyMap<number, number>,
+    turned: ReadonlySet<number>
   ): ContactAudioFrame {
     const decayMs = PERSISTENCE.GHOST_MARKER_DECAY_S * 1000;
     const ear = this.earPosition();
@@ -8825,6 +8856,10 @@ export class EchoRenderer {
         audio.bearing = Math.acos(this.heardPan(dx, dy, contact.depth));
         audio.rangeM = Math.hypot(dx, dy);
       }
+      // Off this snapshot and no older one. A ghost of a creature that had turned
+      // slows like any other, or the mix would say that it is still coming.
+      if (entry.rousedTick === tick) audio.roused = true;
+      if (turned.has(contact.id)) audio.turned = true;
       const lockInS = locks.get(contact.id);
       if (lockInS !== undefined) audio.lockInS = lockInS;
       entries.push(audio);
@@ -9107,14 +9142,15 @@ export class EchoRenderer {
    * would also destroy the thing the log is *for* — reasoning about what was
    * knowable at the time (docs/ui-ux.md §10).
    */
-  private emitContactEvent(contact: Contact, tick: number, fresh: boolean): void {
+  private emitContactEvent(contact: Contact, tick: number, fresh: boolean, what = ''): void {
     const entry: ContactLogEntry = {
-      // Tier is part of the id: one contact climbing 1 -> 3 is two events.
-      id: `${tick}:${contact.id}:${contact.tier}`,
+      // Tier is part of the id: one contact climbing 1 -> 3 is two events. So is what
+      // it was found doing, which can come on the tick that classified it.
+      id: `${tick}:${contact.id}:${contact.tier}${what}`,
       tick,
       tier: contact.tier,
       fresh,
-      label: this.contactLabel(contact),
+      label: this.contactLabel(contact) + what,
     };
 
     // A Tier-1 report carries the *listener's* position, not the emitter's,
@@ -9133,6 +9169,19 @@ export class EchoRenderer {
     }
 
     this.callbacks.onContactEvent(entry);
+  }
+
+  /**
+   * Whether this is a creature told to be after something. Gated on the tier here as
+   * well as at the server, for `contactAudioFrame`'s reason: under Tier 3 nothing may
+   * tell a creature from a hull (docs/bestiary.md §3).
+   */
+  private isRousedContact(contact: Contact): boolean {
+    return (
+      contact.roused === true &&
+      contact.fauna !== undefined &&
+      contact.tier >= ResolutionTier.Classification
+    );
   }
 
   private contactLabel(contact: Contact): string {
@@ -10562,6 +10611,20 @@ export class EchoRenderer {
       // and, where the contact has a navy, the glyph over it (`drawGlyph`).
       const r = style.radius;
       let figure = r * 1.6;
+      // A creature after something has its hackles up, while it is there to be heard:
+      // a ghost is where one was, and what it was doing then is over. They come in
+      // behind the voice that says so, as a contact's mark does.
+      const halfLengthM =
+        age <= LIVE_TRACK_MS && this.isRousedContact(contact)
+          ? faunaStatsFor(contact.fauna!).lengthM / 2
+          : null;
+      const hackles =
+        halfLengthM === null
+          ? 0
+          : alpha * markOpacity(now - entry.hacklesMs, worldFade.start, worldFade.full);
+      if (halfLengthM !== null) {
+        figure = Math.max(figure, hacklesReachM(halfLengthM, inverseScale));
+      }
       if (contact.kind !== undefined && contact.faction !== undefined) {
         const size = hullSpriteSizeM(contact.kind, contact.faction);
         figure = Math.max(figure, Math.hypot(size.widthM, size.heightM) / 2);
@@ -10589,6 +10652,9 @@ export class EchoRenderer {
       }
 
       this.drawLockFlash(sg, id, contact, now, inverseScale);
+      if (halfLengthM !== null && hackles > 0) {
+        drawHackles(sg, halfLengthM, FAUNA_COLOR, hackles, inverseScale);
+      }
 
       // The tiers that earned no depth are drawn about the column instead of
       // at a point — a Tier-1 haze and a Tier-2 blob alike, each keeping its

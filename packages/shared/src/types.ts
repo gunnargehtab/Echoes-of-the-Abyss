@@ -367,6 +367,16 @@ export interface Contact {
    */
   fauna?: FaunaSpecies;
   /**
+   * Set while a creature is after something it heard, at Tier 3+ only and beside
+   * `fauna` (docs/bestiary.md §3, "The turn", #2235). Absent rather than false.
+   *
+   * It says that the creature has turned and never on whom: whoever holds the
+   * contact is told, whether or not it is theirs that was heard. Never set on a
+   * Hollow, whose coil is not to be heard, nor on a Sounder, which has a call
+   * of its own (`sounderCall`).
+   */
+  roused?: true;
+  /**
    * Ordnance kind, at Tier 3+ only — the same wall `kind` and `fauna` sit
    * behind, for the same reason.
    *

@@ -142,6 +142,22 @@ export const CREATURE_TIMBRE: ContactTimbre = {
 };
 
 /**
+ * The same creature once it has turned on something — §8.1, "Roused" (#2235).
+ * TUNABLE, inside a gap.
+ *
+ * The same body and the same swell, sooner and steadier: 3.4 to 4.3 s. Every wait is
+ * under the shortest it has at rest, 4.375 s, so one swell to the next says which.
+ * And every one is 1.2 times clear of the Commune's longest breath, 2.85 s, which is
+ * §8.1's own margin between families. That gap is all there is, so a creature cannot
+ * be hurried further here without being heard as a navy.
+ */
+export const ROUSED_CREATURE_TIMBRE: ContactTimbre = {
+  ...CREATURE_TIMBRE,
+  rateHz: 0.258,
+  jitter: 0.22,
+};
+
+/**
  * A small screw, running — §8.1. TUNABLE, as above.
  *
  * Four events a second, a register above every drive signature. Deliberately
@@ -184,13 +200,14 @@ export const ORDNANCE_TIMBRE: ContactTimbre = {
  */
 export type ContactIdentity =
   | { readonly sort: 'navy'; readonly faction: Faction }
-  | { readonly sort: 'creature'; readonly species: FaunaSpecies }
+  | { readonly sort: 'creature'; readonly species: FaunaSpecies; readonly roused?: true }
   | { readonly sort: 'ordnance'; readonly kind: OrdnanceKind };
 
 /** The wire fields an identity is read off, exactly as the contact carries them. */
 export interface IdentityFields {
   faction?: Faction;
   fauna?: FaunaSpecies;
+  roused?: true;
   ordnance?: OrdnanceKind;
 }
 
@@ -205,7 +222,10 @@ export interface IdentityFields {
  */
 export function identityFor(fields: IdentityFields): ContactIdentity | undefined {
   if (fields.faction !== undefined) return { sort: 'navy', faction: fields.faction };
-  if (fields.fauna !== undefined) return { sort: 'creature', species: fields.fauna };
+  if (fields.fauna !== undefined) {
+    const creature = { sort: 'creature', species: fields.fauna } as const;
+    return fields.roused === true ? { ...creature, roused: true } : creature;
+  }
   if (fields.ordnance !== undefined) return { sort: 'ordnance', kind: fields.ordnance };
   return undefined;
 }
@@ -233,7 +253,7 @@ export function timbreFor(identity: ContactIdentity | undefined): ContactTimbre 
     case 'navy':
       return FACTION_TIMBRE[identity.faction];
     case 'creature':
-      return CREATURE_TIMBRE;
+      return identity.roused === true ? ROUSED_CREATURE_TIMBRE : CREATURE_TIMBRE;
     case 'ordnance':
       return ORDNANCE_TIMBRE;
     default: {
@@ -243,7 +263,7 @@ export function timbreFor(identity: ContactIdentity | undefined): ContactTimbre 
   }
 }
 
-/** Every timbre the mix can produce, navy and non-navy alike. */
+/** Every family the mix can produce, navy and non-navy alike, each at rest. */
 export const ALL_TIMBRES: readonly ContactTimbre[] = [
   ...Object.values(FACTION_TIMBRE),
   CREATURE_TIMBRE,

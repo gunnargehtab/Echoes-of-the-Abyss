@@ -56,6 +56,17 @@ export interface ContactAudioEntry {
   fauna?: FaunaSpecies;
   ordnance?: OrdnanceKind;
   /**
+   * Whether it is a creature that has turned on something it heard (#2235), Tier 3+
+   * only. Not withheld with the identity while §8's families are off: it says what
+   * the contact is doing, which its mark and its row say too.
+   */
+  roused?: true;
+  /**
+   * On the tick it turned and no other, which makes it news (§3). The renderer's
+   * call, as a lock is, because the log's row is written by the same one.
+   */
+  turned?: true;
+  /**
    * 0-1 on `PERSISTENCE.GHOST_MARKER_DECAY_S`, computed by the renderer from
    * the same tracked-contact map the ghost markers fade on. One source of
    * truth, so the voice and the marker cannot disagree about how stale a
@@ -153,7 +164,7 @@ interface Remembered {
   freshness: number;
   /** Server tick it was last news on. */
   newsTick: number;
-  /** Whether that news is the contact arriving, and not it being made out better. */
+  /** Whether that news is the contact arriving, and not something new about it. */
   arrived: boolean;
   /** Whether its voice has said so. News can have to wait for one. */
   said: boolean;
@@ -491,9 +502,10 @@ export class ContactMixer {
   /**
    * Whether a contact is news on this tick, remembering what was known of it.
    *
-   * Three things are: a contact never heard before, one resolved further than
-   * it ever has been, and one back from ten seconds of silence — §3, "the
-   * return of a sound that was dying is itself a warning". *Ever* is the word
+   * Four things are: a contact never heard before, one resolved further than
+   * it ever has been, one back from ten seconds of silence — §3, "the
+   * return of a sound that was dying is itself a warning" — and a creature that has
+   * turned, which the renderer counts once a turn. *Ever* is the word
    * that matters. A contact at the edge of a tier crosses it four or five times
    * a minute, and with twenty of them on the chart every crossing counted would
    * be news without end, which is where this rule came in.
@@ -515,7 +527,7 @@ export class ContactMixer {
     }
     const returned = known.freshness < FADED && entry.freshness > known.freshness;
     const further = entry.tier > known.best;
-    if (returned || further) {
+    if (returned || further || entry.turned === true) {
       // One made out better before it was ever heard is still arriving.
       known.arrived = returned || (known.arrived && !known.said);
       known.said = false;
@@ -551,6 +563,7 @@ export class ContactMixer {
       if (entry.fauna !== undefined) inputs.fauna = entry.fauna;
       if (entry.ordnance !== undefined) inputs.ordnance = entry.ordnance;
     }
+    if (entry.roused === true) inputs.roused = true;
     const struck = struckOf(entry);
     if (struck !== undefined) inputs.struck = struck;
     if (entry.rangeM !== undefined) inputs.rangeM = entry.rangeM;
