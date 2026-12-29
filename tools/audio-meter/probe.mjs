@@ -102,31 +102,51 @@ add('lid:bleeding', { bus: 'self' }, () => ({ self: { ...SILENT, sourS: 40 } }))
  * What a hull over a vent is told, `s` seconds after the vent wakes: the phase and how
  * far through it, as `hazardStatesFor` sends them, and the burst on its tick.
  */
-const { WARNING_S, ACTIVE_S, DECAY_S } = HAZARDS.ERUPTION;
-const over = (s, pan = 0) => {
-  const at = Math.round(s * SIM.ECHO_HZ);
-  const goesOff = Math.round(WARNING_S * SIM.ECHO_HZ);
+const { WARNING_S } = HAZARDS.ERUPTION;
+const phaseAt = (s, { WARNING_S, ACTIVE_S, DECAY_S }) => {
   let left = s;
   for (const [phase, lasts] of [
     [HazardPhase.Warning, WARNING_S],
     [HazardPhase.Active, ACTIVE_S],
     [HazardPhase.Decay, DECAY_S],
   ]) {
-    if (left >= 0 && left < lasts - 1e-9) {
-      return {
-        vent: { phase, progress: left / lasts, pan, news: at === 0 },
-        bursts: at === goesOff ? [{ pan, near: 1, caught: true }] : [],
-      };
-    }
+    if (left >= 0 && left < lasts - 1e-9) return { phase, progress: left / lasts };
     left -= lasts;
   }
-  return {};
+  return null;
+};
+const over = (s, pan = 0) => {
+  const at = Math.round(s * SIM.ECHO_HZ);
+  const phase = phaseAt(s, HAZARDS.ERUPTION);
+  if (phase === null) return {};
+  return {
+    vent: { ...phase, pan, news: at === 0 },
+    bursts: at === Math.round(WARNING_S * SIM.ECHO_HZ) ? [{ pan, near: 1, caught: true }] : [],
+  };
+};
+/** And one in a storm, `s` seconds after it starts to gather. It is news again as it sets in. */
+const STORM_S = HAZARDS.STORM.WARNING_S;
+const caught = (s, pan = 0) => {
+  const at = Math.round(s * SIM.ECHO_HZ);
+  const phase = phaseAt(s, HAZARDS.STORM);
+  const news = at === 0 || at === Math.round(STORM_S * SIM.ECHO_HZ);
+  return phase === null ? {} : { storm: { ...phase, pan, news } };
 };
 /** The stir as a hull sails over it, and just before it goes off. */
 add('vent:first', { bus: 'self', seconds: CUE_S }, (now) => ({ self: over(now) }));
 add('vent:halfway', { bus: 'self', seconds: CUE_S }, (now) => ({ self: over(10 + now) }));
 add('vent:last', { bus: 'self', seconds: CUE_S }, (now) => ({
   self: over(WARNING_S - CUE_S + now),
+}));
+/** The storm as it gathers, just before it sets in, as it does, and standing, over the plant too. */
+add('storm:first', { bus: 'self', seconds: CUE_S }, (now) => ({ self: caught(now) }));
+add('storm:last', { bus: 'self', seconds: CUE_S }, (now) => ({
+  self: caught(STORM_S - CUE_S + now),
+}));
+add('storm:sets-in', { bus: 'self', seconds: CUE_S }, (now) => ({ self: caught(STORM_S + now) }));
+add('storm:stands', { bus: 'self' }, (now) => ({ self: caught(STORM_S + 5 + now) }));
+add('storm:subsides', { bus: 'self', seconds: CUE_S }, (now) => ({
+  self: caught(STORM_S + HAZARDS.STORM.ACTIVE_S + HAZARDS.STORM.DECAY_S - CUE_S + now),
 }));
 
 // --- §3: contacts, as shipped, with §8's families off -----------------------
@@ -511,6 +531,11 @@ add('scene:eruption', { seconds: 36 }, (now, i) => ({
     events: i === Math.round(32.4 * SIM.ECHO_HZ) ? happened(SelfEventKind.Lost) : [],
   },
   tuned: around(Biome.ThermalVein),
+}));
+/** And a whole storm, on a hull at a harvester's SIG with enough of its own to come through it. */
+add('scene:storm', { seconds: 54 }, (now) => ({
+  self: { fleetSig: 45, ...caught(now - 1) },
+  tuned: around(Biome.OpenWater),
 }));
 /**
  * Asset Recovery at the plant it is played at, with no complaint in it and with each

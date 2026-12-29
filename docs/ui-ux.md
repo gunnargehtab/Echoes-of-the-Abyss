@@ -532,8 +532,8 @@ return is something the server actually sent.
   contact log records the first blow of an engagement rather than every round of it: a
   hull hit again within ten seconds is the same fight (`PERSISTENCE.UNDER_FIRE_REARM_S`).
   Violence means a gun, ordnance, or fauna — never crush attrition or the shallow bleed,
-  which are §8's to draw, and never a hazard, which announces itself: an eruption has rows
-  of its own, below. What no cue may ever do is point back at the shooter: the hit is yours
+  which are §8's to draw, and never a hazard, which announces itself: an eruption and a
+  storm have rows of their own, below. What no cue may ever do is point back at the shooter: the hit is yours
   to know; the firer is still only whatever tier your listeners earned.
 - **A loss is said once and named** (#2233). A hull or a building that is gone writes a row in
   the contact log and leaves a cross on the scope where it went down. The cross holds for eight
@@ -559,6 +559,12 @@ return is something the server actually sent.
   can be told to move. The client works this one out, and it is no guess: the ring and the hulls
   are both on the snapshot, and what the server burns is what stands inside that ring. Its sounds
   are [audio-direction.md](audio-direction.md) §4's, "An eruption".
+- **A storm is said the same way, and says how long it lasts** (#2262):
+  `Harvester in a gathering storm — 12 s to clear`, then, if it is still there or sails in later,
+  `Harvester caught in a storm — it lasts 38 s`. That is all the time the storm has left to take
+  hull, the eight seconds it subsides over included, because every second a hull stays in it
+  costs hull, and a harvester has less than a whole one takes. Who is named, and when, is the vent's rule. Its sounds are
+  [audio-direction.md](audio-direction.md) §4's, "A storm".
 - **A harvester with nothing to do is a chore, not a threat**, and the scope says so in
   the interface's own ink: a dim breathing marker on the hull while the stall lasts, and
   one log row naming the reason the server actually has — the water is mined out, or no
@@ -570,11 +576,11 @@ return is something the server actually sent.
   reason exactly: two clients watching one slot cannot disagree about what was marked.
   [competitive.md](competitive.md) §5 designs team play, and its markers reach allies only.
 
-Every cue here but the vent's is a server-sent event, and none is a guess — a falling hp number
+Every cue here but the vent's and the storm's is a server-sent event, and none is a guess — a falling hp number
 cannot tell a shell from crush attrition. The wedge is the one that needed no new sound: it is the
 exposure strike's own mark moved onto the scope, and that strike has been the loudest thing in the
-game since §11's flash. The four genuinely new facts — a blow landing, a harvester stalling, a hull
-lost and a vent waking under one — each shipped with their audio half in the same change, because
+game since §11's flash. The five genuinely new facts — a blow landing, a harvester stalling, a hull
+lost, and a vent waking or a storm gathering on one — each shipped with their audio half in the same change, because
 §1.3 says the ear leads. Under reduced motion the wedge holds, the pulse becomes a steady ring, and
 the idle marker stops breathing; each still says what it said. The cross never moved.
 
@@ -1224,9 +1230,10 @@ The `you were pinged` row is implemented (#206, alongside the own-force rows it 
 shape with): it writes from the server-sent exposure flag at the fidelity sent — a bearing, never a position, and, on a tick that carries no bearing, one `bearing unknown` row — a fallback, since every tick that tells a side it was lit now carries its one bearing (#1290, #1300) — under the `---` tier the log
 reserves for events that are not detections. The log also carries the own-force rows §5
 licenses, in the same form: `Corvette under fire`, `Harvester idle — mined out`,
-`Harvester lost — eruption`, `Harvester over a waking vent — 25 s to clear`, each focusable
+`Harvester lost — eruption`, `Harvester over a waking vent — 25 s to clear`,
+`Harvester in a gathering storm — 12 s to clear`, each focusable
 because the hull is the player's own, a lost one to where it went down and several over one vent
-to the vent. For the same reason an own-force row prints its
+or in one storm to the middle of it. For the same reason an own-force row prints its
 range exact, in whole metres and with no tilde (`1,050 m`), while a contact's range is rounded
 to 100 m and tilded (`~1,400 m`): the tilde marks a resolution, and the player's own hull was
 never resolved (#1937). Tier-3 rows currently name the hull and
@@ -1682,12 +1689,13 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
+| **A storm on a hull** — dry arcs that gather, then one unbroken sheet that stands until the hull is clear | The closing ring round the storm and the fill once it stands, and a log row for each: the seconds the hull has, and then how long the storm lasts |
 | **Ground groaning before it comes down** — a mission's dome or mine face, a register up as it gets worse | The orders panel's own line for it (§10.5), which changes with it, inside one Echo tick, and says when it goes |
 | **The Sounder's answering call** — two long low notes from nowhere: the player's noise has turned it on them, or a mission has sent one | A log row, `something is coming — get clear`, reading `bearing unknown`. The call says nothing of where, how far or what, so neither does the row, and nothing is marked on the chart or the scope (#2231) |
 | **Idle notice** — two soft taps in the interface's voice, on the ui bus | The dim scope marker holding on the stalled harvester, and its log row naming the reason |
 | **Interface cues** — off by default; a tap for an order, a placement or a refusal, on the ui bus | The order's contracting marker (§12), the placement ghost and its `placing` line leaving the hint bar, and the hint bar's reason (§7), each drawn by the same click ([audio-direction.md](audio-direction.md) §12) |
 
-Nine rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
+Ten rows are genuinely *new* information in the mix — the Tier-4 lock tone, the exposure strike, the hull impact, the loss, a vent waking and going off under a hull, a storm on one, the Sounder's call, ground about to come down, and a creature turning — and each ships with the visual half in the same change. The idle notice is the odd one out in the other direction: the interface speaking rather than the water, and the first sound the ui bus has ever carried. Everything else restates something the renderer already draws. That is the intended ratio.
 
 The exposure strike is the harder of the two, and [audio-direction.md](audio-direction.md) §5 says why: "there is no visual equivalent that arrives sooner." Sooner is not the same as never. The flash arrives *with* the sound rather than before it, on the same bearing and the same two-second decay, and it is drawn in screen space rather than world space on purpose — a world-space marker would sit at a position, which is exactly what the server did not send.
 
@@ -2418,7 +2426,7 @@ What the current client implements against this spec, so nobody re-implements wh
 | Navy dress (§12.5) | Implemented (#2182), and accepted by the owner on 23 December 2026 on the GTX 1070's frames — the glass replaces the four material dresses of #2178, which were built and not accepted. Built: the panes of the strip, the ribbon and its readout's capsule, MENU, the console's blocks and the scope's round glass, and the hint's capsule while it carries a refusal or an armed key's prompt, lit faintly in asks, with their lens, field, cap and rim (`glassLayer.ts`); the inks and faces (`hudDress.ts`); what stands on the glass (`hudDressKit.ts`); the DOM panels' panes; and §2's console, 246 px as the frames draw it and 172 since its tabs lost their row and its rows came down to 36 px. The rim's sheen lies on the band alone. The browser's backdrop filter bends the water in Chrome and Edge, whatever the world's canvas draws under a pane, a contact's model and its lamps among them, while the chart's marks are cut out under every pane; Firefox and Safari draw the field alone. Each pane reads the water once, with no fringe of colour, so a match holds the display's 60 frames a second on the GTX 1070, where three reads held it to 20 ([#2264](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2264)). Built since 21 December 2026: the strip's cells, what the strip gives up when it runs short, the selection, fleet, command and production cards, the tabs and MENU, the depth ladder's marks and the Directorate's legend (§12.5, "What stands on the glass"). `rendererGlassEdges.test.ts` holds the last three ("the tabs and MENU on the glass", "the depth ladder's marks", "the Directorate's legend on the water"). Not adopted: an instrument that moves (the fan gauge, the ladder on the right edge) |
 | Doctrine marks (§12.5) | Implemented — `FactionInk.consoleAccent` carries each navy's accent in all four palettes, held to the style guide's floors by `palette.test.ts`. The selection and command rules take it. The selection card draws the Consortium's mark beside its SIG cell over 60 and the Directorate's beside its DEPTH cell above 400 m, through the same `damageMultiplierFor` and `inDirectorateShallows` the server reads. DEPTH prints where the hull is and ORDERED where it is going, so the mark stands beside the first, also while the state line says SOUR, and never on that line's `150 m`. The card prints §7's speed penalty in its SPEED cell while a hull runs silent, through the `silentSpeedMultiplierFor` movement reads, and the Commune's `−20%` wears its mark before `silent`. Both legends §12.5 adds are built, the Consortium's in the strip and the Directorate's at the depth ladder and beside its readout (#2182). `ENGAGE` prints the selection's loudest shot through `firingSigFor`, and the Knights' `+10 SIG` wears theirs (`firesEnergy`), except while §7's `silent running` stands in the price's place. `rendererGlassCards.test.ts` ("doctrine marks") holds all four |
 | The match clock | Implemented (#208) — the log's T+ axis live in the top strip, from the server tick both share |
-| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, and #2231's `something is coming` |
+| Own-force log rows | Implemented (§10, #206, #209, #623, #2233) — `you were pinged`, `under fire`, `idle — mined out`, `went loud`, `lost`, #2234's `over a waking vent` and `caught in an eruption`, #2262's `in a gathering storm` and `caught in a storm`, and #2231's `something is coming` |
 | The passive exposure record (§10) | Implemented (#623) — an edge detector on the server-sent `ExposureReport` writes a row each time the best tier anyone holds on the player settles on a new value, in both directions: `you were heard`, `they have your bearing`, `they have you classified`, `they have you tracked`, `they lost you`. Under the `---` tier and carrying no bearing, range or focus, because the report is a tier and a count and a row that pointed anywhere would be inventing a listener. A tier has to hold for `PERSISTENCE.EXPOSURE_SETTLE_S` before the log claims it — the pass recomputes it at 5 Hz, and a hull parked on a detection threshold would otherwise write ten rows a second saying nothing |
 | The log's `MARK` row | Implemented (§10, #214) — residue derived by diffing the mark set by id, once per mark per match |
 | The console (§2) | Implemented — the 80 px bar is a 172 px console of five blocks: scope, selection, fleet, a 4 × 3 command card, and production. It was 208 px until the glass (#2182) and 246 with it, until the tabs moved from a row of their own into the command card's head and MENU onto the water, and the rows came down from 44 px to 36 (#2365). Production is no longer behind a tab at all, and what its block says of each yard is the production card's row below. The selection card moved inside its block, which is what ends its collision with the hint line |

@@ -12,7 +12,8 @@ software rasteriser's, so it guides and is not offered for acceptance. What it o
 
 Two parts came after the owner accepted the rest as built, on the GTX 1070's frames of the same day
 ([#2462](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2462)): [where a beam starts](#its-beam) whose ship has its
-bow in a wall, and [the ship under Sorrowgate's arch](#under-sorrowgates-arch), their pick too. That card has yet to show both.
+bow in a wall, and [the ship under Sorrowgate's arch](#under-sorrowgates-arch), their pick too. The owner
+accepted both as built on 29 December 2026, on [that card's frames](gpu/README.md#the-last-two-views).
 
 ![The owner's pick: two views of one ship at a cliff's foot. On the left the ship sits on the cliff's top and its ring at the foot; on the right ship, ring and beam are together at the foot](target.jpg)
 
