@@ -49,16 +49,9 @@ describe('the Graphics quality', () => {
 
   it('reaches every match, and says why not elsewhere', () => {
     // graphics-standards.md gate 6: "High reaches every match", the prologue's since #2378.
-    assert.equal(highRefusal({ dreamStudy: false, board: false }), null);
+    assert.equal(highRefusal({ board: false }), null);
     // The board and its flights are a chart: no session's ground to light.
-    assert.match(
-      highRefusal({ dreamStudy: false, board: true }) ?? '',
-      /a mission is drawn lit when it opens/
-    );
-    assert.equal(
-      highRefusal({ dreamStudy: true, board: false }),
-      'the Dream Loop study draws its own light'
-    );
+    assert.match(highRefusal({ board: true }) ?? '', /a mission is drawn lit when it opens/);
   });
 
   it("holds gate 6's frame time as the constant its table tags", () => {

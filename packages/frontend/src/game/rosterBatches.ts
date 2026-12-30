@@ -12,7 +12,7 @@
  *
  * An entity keeps its own `RosterModelInstance`. Its root is a transform the
  * view moves and this class reads, and its meshes, never drawn, stay where the
- * lamp halo, the lamp reading and the Dream Loop look for its lamps. What it no
+ * lamp halo and the lamp reading look for its lamps. What it no
  * longer owns is a lamp material: gate 3 still dims each hull's lamps by its
  * own live SIG, as the `instanceGlow` attribute (modelLighting.ts), and the
  * paint they light by the same one (#2309). The High

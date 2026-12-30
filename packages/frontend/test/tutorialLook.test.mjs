@@ -58,7 +58,7 @@ afterEach(() => setActivePalette('standard'));
 describe('the Sorrowgate surface contract', () => {
   it('selects the mission, never its map or another mission', () => {
     assert.equal(lookForMission('prologue-sorrowgate'), 'sorrowgate');
-    for (const id of [undefined, '', 'sorrowgate', 'm1-ultimatum', '?dream-loop=1']) {
+    for (const id of [undefined, '', 'sorrowgate', 'm1-ultimatum']) {
       assert.equal(lookForMission(id), 'standard');
     }
   });

@@ -73,7 +73,6 @@ describe('the silt detail switch', () => {
     assert.equal(seabedDetailEnabled(false, ''), true);
     assert.equal(seabedDetailEnabled(true, ''), true);
     assert.equal(seabedDetailEnabled(true, '?seabed-detail=1'), true);
-    assert.equal(seabedDetailEnabled(true, '?dream-loop=1'), true);
     assert.equal(seabedDetailEnabled(true, '?map=ventfront-divide&seabed-detail=0'), false);
     // No shipped build can turn it off.
     assert.equal(seabedDetailEnabled(false, '?seabed-detail=0'), true);

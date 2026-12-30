@@ -9,7 +9,7 @@ The shape of the package: a React shell over a two-canvas renderer — the three
 view (the world) under a transparent PixiJS HUD, on one shared camera
 (`EchoRenderer.setConn`). A terminal, not a simulation.
 
-Outside the development-only Dream Loop study, the conn view lights its models with the
+The conn view lights its models with the
 shared `MODEL_LIGHTING` rig and a static PMREM water environment, baked once per mounted
 view, and tone-maps each material with ACES as it draws to the canvas (#974). Emission is
 added back after the curve (`packages/frontend/src/game/modelLighting.ts`), held at white

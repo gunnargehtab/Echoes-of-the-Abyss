@@ -294,7 +294,7 @@ loudness collar ([ui-ux.md](ui-ux.md) §3.5).
 material it patches, glowing props included. Environment reflections are surface light,
 never a substitute for SIG emission. The lamp halo
 ([art-direction.md](art-direction.md#lamp-halo--spec)) is the only pass that spreads lamp
-light in the conn view, the development-only Dream Loop study apart, and its source holds
+light in the conn view, and its source holds
 only own lamp-site splats, weighted zero through SIG **15** and linearly to full at 35,
 times E(SIG)/E(35): its energy follows loudness, never a lamp's area or brightness, so no
 reflected highlight enters and no brightness threshold plays a part. Compare quiet and loud own hulls under the shared rig before

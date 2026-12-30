@@ -73,7 +73,6 @@ import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
 import { claddingInk, linearSaturation, paleLift } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
-import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
 import {
   installInstanceGlow,
@@ -431,13 +430,7 @@ function luminance(color: Color): number {
  * not — the Directorate's `#C2465E` normalised to unit luminance clips its red
  * channel past 3.
  */
-function recolor(
-  root: Group,
-  faction: Faction,
-  look: WorldLook,
-  palette: Palette,
-  yard: boolean
-): void {
+function recolor(root: Group, faction: Faction, palette: Palette, yard: boolean): void {
   const ink = palette.faction[faction];
   const primary = new Color(ink.primary);
   const glow = new Color(ink.glow);
@@ -463,9 +456,7 @@ function recolor(
     if (coats !== null) {
       material.color.setScalar(1);
       material.map = coats;
-      if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
-      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309). After the
-      // Dream Loop's hook, which replaces rather than chains.
+      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309).
       const levels = TRIM_SHEET.COATS[sheet as string]!;
       const gear = levels.FINISH[material.name]!.PAINTED;
       installLampLitPaint(
@@ -503,7 +494,6 @@ function recolor(
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).
     if (typeof sheet === 'string') material.map = trimSheet(sheet);
-    if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
   }
 }
 
@@ -668,7 +658,7 @@ export function buildTemplate(
         : cloneOf(child.material);
     }
   });
-  recolor(copy, key.faction, look, palette, 'structure' in key);
+  recolor(copy, key.faction, palette, 'structure' in key);
   // The High quality's template alone: which cladding wears which surface, and
   // which wears a ground edge. That one is found before the parts are merged,
   // since a part knows its own creases and a merged buffer does not (#2255).
@@ -728,8 +718,6 @@ export function buildTemplate(
   const emissives: Emissive[] = [];
   for (const material of materialClones.values()) {
     if (!isLamp(material)) continue;
-    // The Dream Loop's hook replaces rather than chains, so it goes first.
-    if (DREAM_LOOP && look === 'standard') installDreamLamp(material);
     installInstanceGlow(material);
     keepGlowOutsideToneMapping(material);
     emissives.push({ material, restIntensity: material.emissiveIntensity });

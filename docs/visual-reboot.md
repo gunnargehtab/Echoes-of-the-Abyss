@@ -278,6 +278,10 @@ Allow eleven minutes for the authored clock, and do not run a build during captu
 
 ### Development-study compatibility
 
+*A record: the `?dream-loop=1` study was deleted on 30 December 2026 with the Low graphics
+quality it drew on ([graphics-standards.md](graphics-standards.md) gate 6), so this drive no
+longer runs.*
+
 The [compatibility drive](screenshots/issue-979/compatibility.mjs) repeats tutorial entry
 with `--url 'http://localhost:5173/?dream-loop=1'`, then enters Tend through Campaign.
 Its [readings](screenshots/issue-979/compatibility/readings.json) assert the flag really

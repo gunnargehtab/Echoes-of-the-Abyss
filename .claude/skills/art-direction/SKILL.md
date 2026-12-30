@@ -9,8 +9,8 @@ Start with `CLAUDE.md`, `docs/art-direction.md`, `docs/graphics-standards.md` an
 mission or screen being changed. `docs/visual-reboot.md` is the first worked brief:
 the tutorial is Sorrowgate, not a skirmish with a tutorial label. The second is
 game-wide: `docs/art-direction.md`'s "Shared model lighting — Abyss Render Stack" gives
-every production match Sorrowgate's rig, ACES and a static water environment, ranks the
-upgrades its follow-ups start from, and rules out the Dream Loop study as the reference.
+every production match Sorrowgate's rig, ACES and a static water environment, and ranks the
+upgrades its follow-ups start from.
 
 ## Author the shared brief
 

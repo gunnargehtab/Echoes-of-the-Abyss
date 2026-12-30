@@ -312,7 +312,6 @@ import { ChromaticSplit } from './chromaticSplit.ts';
 import { columnsFor, glassSpan, InkOcclusion } from './inkOcclusion.ts';
 import { FURNITURE_OUTLINE_ALPHA } from './ladder.ts';
 import { FaunaStipple } from './faunaStipple.ts';
-import { DREAM_LOOP } from './dreamLoop.ts';
 import { ARCH_STUDY_ON, landmarksFor } from './archStudy.ts';
 import { maskTarget, readMaterialMask, type MaskPixels } from './archMask.ts';
 import { installDistanceGrade, setDistanceGrade } from './distanceGrade.ts';
@@ -376,8 +375,6 @@ import {
   projectedCellPx,
   wantedDetail,
 } from './detailResidency.ts';
-import { DreamGroundCover } from './dreamGroundCover.ts';
-import { DreamLightHalos } from './dreamLightHalos.ts';
 import { swayAt, type SwayOffset } from './cameraSway.ts';
 import { installDisplayVeil, VEIL_SHADE_ATTRIBUTE } from './veilShading.ts';
 import { flightInterval, rotateFlight, sweepFlight, type FlightReading } from './flightCamera.ts';
@@ -1074,9 +1071,6 @@ export class PerspectiveView {
   private skinsBaked = 0;
   private stones: StoneSeat[] = [];
   private readonly terrainDressing = new Group();
-  private readonly dreamStudy: boolean;
-  private readonly dreamCover: DreamGroundCover | null;
-  private readonly dreamLights: DreamLightHalos | null;
   /** Environment props (environmentLayer.ts) — rebuilt on the terrain cadence. */
   private environment: EnvironmentLayer;
   private lightingEnvironment: WebGLRenderTarget | null = null;
@@ -1507,12 +1501,9 @@ export class PerspectiveView {
     // Sorrowgate keeps its own mission surface (docs/visual-reboot.md §5).
     this.seabedDetail = SEABED_DETAIL_ON && look === 'standard';
     this.environment = new EnvironmentLayer(look, this.seabedDetail);
-    this.dreamStudy = DREAM_LOOP && look === 'standard';
-    this.dreamCover = this.dreamStudy ? new DreamGroundCover() : null;
-    this.dreamLights = this.dreamStudy ? new DreamLightHalos() : null;
-    this.snow = new MarineSnow(this.dreamStudy ? 1200 : undefined, this.dreamStudy);
+    this.snow = new MarineSnow();
     if (look === 'free-water') {
-      this.nearSnow = new MarineSnow(STUDY_SNOW_NEAR_COUNT, false, STUDY_SNOW_NEAR);
+      this.nearSnow = new MarineSnow(STUDY_SNOW_NEAR_COUNT, STUDY_SNOW_NEAR);
     }
     this.cues.plumbsShown = this.plumbsDrawn;
     // Before the first material compiles: the water's fog is a patch on
@@ -1555,7 +1546,6 @@ export class PerspectiveView {
     if (this.nearSnow !== null) this.scene.add(this.nearSnow.points);
     this.beamMotes.points.layers.set(WORLD_LAYER);
     this.scene.add(this.beamMotes.points);
-    if (this.dreamLights !== null) this.scene.add(this.dreamLights.group);
     // The clear colour under the backdrop, and the deepest water there is —
     // the ramp's bottom stop is `UI.background` exactly, so the abyss is the
     // colour it always was and the change is all in the water above it.
@@ -1566,16 +1556,10 @@ export class PerspectiveView {
     // Baked ground/sprites and instrument ink keep their authored register.
     const ambient = new AmbientLight(MODEL_LIGHTING.AMBIENT_COLOR, MODEL_LIGHTING.AMBIENT);
     this.scene.add(ambient);
-    const key = new DirectionalLight(
-      MODEL_LIGHTING.KEY_COLOR,
-      this.dreamStudy ? 1.2 : MODEL_LIGHTING.KEY
-    );
+    const key = new DirectionalLight(MODEL_LIGHTING.KEY_COLOR, MODEL_LIGHTING.KEY);
     key.position.set(-1400, 2600, -900);
     this.scene.add(key, key.target);
-    const rim = new DirectionalLight(
-      this.dreamStudy ? UI.accent : MODEL_LIGHTING.RIM_COLOR,
-      this.dreamStudy ? 1.3 : MODEL_LIGHTING.RIM
-    );
+    const rim = new DirectionalLight(MODEL_LIGHTING.RIM_COLOR, MODEL_LIGHTING.RIM);
     rim.position.set(0, 900, -3000);
     this.scene.add(rim, rim.target);
     // The High quality's world pass draws another layer of this scene under
@@ -1609,20 +1593,18 @@ export class PerspectiveView {
       return false;
     }
     this.renderer.outputColorSpace = SRGBColorSpace;
-    if (!this.dreamStudy) {
-      this.renderer.toneMapping = ACESFilmicToneMapping;
-      this.renderer.toneMappingExposure = MODEL_LIGHTING.EXPOSURE;
-      try {
-        this.lightingEnvironment = makeEnvironment(this.renderer);
-      } catch (error) {
-        this.renderer.dispose();
-        this.renderer = null;
-        console.error('Could not initialise model environment lighting', error);
-        return false;
-      }
-      this.scene.environment = this.lightingEnvironment.texture;
-      this.scene.environmentIntensity = MODEL_LIGHTING.ENVIRONMENT_INTENSITY;
+    this.renderer.toneMapping = ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = MODEL_LIGHTING.EXPOSURE;
+    try {
+      this.lightingEnvironment = makeEnvironment(this.renderer);
+    } catch (error) {
+      this.renderer.dispose();
+      this.renderer = null;
+      console.error('Could not initialise model environment lighting', error);
+      return false;
     }
+    this.scene.environment = this.lightingEnvironment.texture;
+    this.scene.environmentIntensity = MODEL_LIGHTING.ENVIRONMENT_INTENSITY;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO));
     // Gate 6 counts a frame whole, every pass summed. three zeroes info on
     // every render() by default, which would leave the probe the last pass
@@ -1986,7 +1968,6 @@ export class PerspectiveView {
     const was = this.high.on;
     if (this.qualityAsked === 'high') {
       const refusal = highRefusal({
-        dreamStudy: this.dreamStudy,
         // High is a session's: it comes on with a mission's ground and goes
         // with it, and the board and its flights draw the chart as Low does
         // (docs/world-map.md §7.6, #2369).
@@ -2551,13 +2532,12 @@ export class PerspectiveView {
    * differs from the last one's keeps the page's world rather than a new one.
    * Between sessions only, as `rehome` is: the props layer is built again in
    * the new look, and so are the props of every detail held. False, and
-   * nothing changed, with a session's ground drawn or under the development
-   * Dream Loop study, whose layers are chosen at construction: the host then
-   * builds a view for the look.
+   * nothing changed, with a session's ground drawn: the host then builds a view
+   * for the look.
    */
   setLook(look: WorldLook): boolean {
     if (look === this.look) return true;
-    if (this.terrain !== null || DREAM_LOOP) return false;
+    if (this.terrain !== null) return false;
     const old = this.environment;
     const index = this.scene.children.indexOf(old.group);
     old.destroy();
@@ -2574,7 +2554,7 @@ export class PerspectiveView {
       this.nearSnow.dispose();
       this.nearSnow = null;
     } else if (this.nearSnow === null && this.waterStudy) {
-      this.nearSnow = new MarineSnow(STUDY_SNOW_NEAR_COUNT, false, STUDY_SNOW_NEAR);
+      this.nearSnow = new MarineSnow(STUDY_SNOW_NEAR_COUNT, STUDY_SNOW_NEAR);
       this.nearSnow.setReducedMotion(this.swayHeld);
       this.scene.add(this.nearSnow.points);
     }
@@ -2619,7 +2599,6 @@ export class PerspectiveView {
     this.nearSnow?.dispose();
     this.beamMotes.dispose();
     this.cast.dispose();
-    this.dreamLights?.dispose();
     this.life.dispose();
     for (const texture of this.spriteTextures.values()) texture.dispose();
     this.scene.environment = null;
@@ -4485,16 +4464,10 @@ export class PerspectiveView {
     this.buildTerrainDressing(terrain, grid);
     this.buildEmbers(terrain);
     // Props stand on the drawn ground — the same heights the mesh has, crag
-    // included. Normal play rebuilds only here; the opt-in study also selects
-    // its budgeted instances when the camera changes. Rung 3, ground.
+    // included. Rung 3, ground.
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
     this.environment.setDrawnFloor(this.drawnFloor(terrain));
-    if (this.dreamCover !== null) {
-      this.dreamCover.setTerrain(terrain, groundY);
-      this.environment.rebuild(terrain, groundY, this.dreamCover.update(this.camera) ?? []);
-    } else {
-      this.environment.rebuild(terrain, groundY);
-    }
+    this.environment.rebuild(terrain, groundY);
     this.standWorldLights(terrain, moved);
     this.life.setGround(groundY);
   }
@@ -5014,23 +4987,21 @@ export class PerspectiveView {
 
     // The rim is rung 5 too, at the ladder's alpha. The skirt below it is
     // unnamed in §5 and placed on rung 1, the deep water the world ends in.
-    if (!this.dreamStudy) {
-      const rim = new BufferGeometry().setFromPoints(
-        perimeter.map((p) => new Vector3(p.x, p.y + 4, p.z))
-      );
-      this.hangOnEdge(rim);
-      this.terrainDressing.add(
-        new LineLoop(
-          rim,
-          new LineBasicMaterial({
-            toneMapped: false,
-            color: UI.glassStroke,
-            transparent: true,
-            opacity: FURNITURE_OUTLINE_ALPHA.mapRim,
-          })
-        )
-      );
-    }
+    const rim = new BufferGeometry().setFromPoints(
+      perimeter.map((p) => new Vector3(p.x, p.y + 4, p.z))
+    );
+    this.hangOnEdge(rim);
+    this.terrainDressing.add(
+      new LineLoop(
+        rim,
+        new LineBasicMaterial({
+          toneMapped: false,
+          color: UI.glassStroke,
+          transparent: true,
+          opacity: FURNITURE_OUTLINE_ALPHA.mapRim,
+        })
+      )
+    );
 
     // A placed mission has no wall: its exterior is ground that fades
     // (docs/world-map.md §7.4). The rim above stays, as chart ink.
@@ -6964,12 +6935,11 @@ export class PerspectiveView {
    * The room's resource fields, stood as ore on the ground (#1555). They
    * arrive on their own message after the terrain, so a ground already
    * standing is re-dressed now; one not yet standing picks them up when it
-   * is. The opt-in study chooses its own placements and stands no field
-   * and raises no haze.
+   * is.
    */
   setNodes(nodes: readonly ResourceNodeInfo[]): void {
     this.environment.setFields(nodes);
-    if (this.terrain !== null && this.dreamCover === null) this.rebuildDressing();
+    if (this.terrain !== null) this.rebuildDressing();
   }
 
   /**
@@ -7268,13 +7238,9 @@ export class PerspectiveView {
    * `lookAt` has fixed the orientation, and moving the position afterwards
    * leaves it alone, so the sway can only translate: gate 8's rule that an
    * effect may not turn the camera holds by construction.
-   *
-   * Held in the Dream Loop study too: its ground cover rebuilds whenever the
-   * view matrix moves, and a sway that moved it every frame would rebuild
-   * every frame and change what the study measures.
    */
   private applySway(): void {
-    if (this.swayHeld || this.dreamStudy) return;
+    if (this.swayHeld) return;
     swayAt(this.swayClockMs, SWAY_TMP);
     const frameM = 2 * this.distance * Math.tan(((FOV_DEG / 2) * Math.PI) / 180);
     const quaternion = this.camera.quaternion;
@@ -7591,12 +7557,6 @@ export class PerspectiveView {
 
     this.swayClockMs = now;
     this.applyCamera();
-    if (this.dreamCover !== null && this.terrain !== null) {
-      const placements = this.dreamCover.update(this.camera);
-      if (placements !== null) {
-        this.environment.rebuild(this.terrain, (xM, yM) => this.groundYAt(xM, yM), placements);
-      }
-    }
     this.syncWater(now);
     this.syncDetail();
     // The readability factor follows the dolly, so it is recomputed on the
@@ -7645,18 +7605,6 @@ export class PerspectiveView {
     this.kickRecoils(now);
     this.gunFire.tick(now);
     this.syncPlumes(now);
-    if (this.dreamLights !== null) {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-      this.dreamLights.update(
-        this.shownModels(),
-        this.camera,
-        this.waterReach,
-        this.waterDensity,
-        (this.viewHeight * pixelRatio) / (2 * Math.tan((FOV_DEG * Math.PI) / 360)),
-        pixelRatio,
-        this.drawScale
-      );
-    }
     // Programs still linking (`precompile`): no pass draws, so none waits on
     // them, and the canvas keeps its last frame until they are ready.
     if (this.linkingPrograms(now)) {
@@ -8077,7 +8025,7 @@ export class PerspectiveView {
       yawDeg: Number((((this.yaw * 180) / Math.PI + 360) % 360).toFixed(1)),
       // Whether `eye` below includes the sway (cameraSway.ts): a capture
       // compared pixel for pixel across two revisions wants it held.
-      sway: this.swayHeld || this.dreamStudy || this.flight ? 'held' : 'on',
+      sway: this.swayHeld || this.flight ? 'held' : 'on',
       flight: this.flightReading(),
       orientation: this.camera.quaternion.toArray(),
       // Where the camera is looking, and from where. A screenshot review
@@ -8355,14 +8303,13 @@ export class PerspectiveView {
   /**
    * Turn the lamp halo on or off (docs/art-direction.md, "Lamp halo — SPEC").
    * On runs its capability check first; a view that fails it draws the frame
-   * without the halo and says why on the probe. Never on while the Dream
-   * Loop study is, which has lamp halos of its own.
+   * without the halo and says why on the probe.
    */
   setLampHalos(on: boolean, recheck = false): void {
     const refused = this.halo.state.startsWith('unavailable');
     const asked = this.haloWanted;
     this.haloWanted = on;
-    if (this.renderer === null || this.dreamStudy) return;
+    if (this.renderer === null) return;
     if (on) {
       if (this.halo.on) return;
       // A refused display is asked again after a context restore (SPEC) and
@@ -8411,17 +8358,6 @@ export class PerspectiveView {
     const handles = kind === 'unit' ? this.unitHandles : this.structureHandles;
     const handle = handles.get(Number(id));
     return handle === undefined || handle.mesh.visible ? null : handle.model;
-  }
-
-  /** Every own model showing, units then structures. */
-  private shownModels(): RosterModelInstance[] {
-    const shown: RosterModelInstance[] = [];
-    for (const handles of [this.unitHandles, this.structureHandles]) {
-      for (const handle of handles.values()) {
-        if (!handle.mesh.visible && handle.model !== null) shown.push(handle.model);
-      }
-    }
-    return shown;
   }
 
   /**

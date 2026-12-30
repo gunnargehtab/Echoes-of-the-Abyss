@@ -3100,8 +3100,7 @@ close, home, low-pitch and survey cameras with the HUD present, and includes qui
 and loud own-unit readings. The non-target control is the baked chart/overlay path,
 not the tutorial: both production profiles intentionally receive the lighting.
 Gate 6 counts steady-state work separately from the one-time PMREM bake; gates 3
-and 8 still bind. The development-only Dream Loop study remains an isolated
-experiment, not the production reference.
+and 8 still bind.
 
 #### Lamp halo — SPEC
 
@@ -3144,8 +3143,7 @@ GPU-timer bracket, four steps run, and the halo draws nothing else:
 
 There is no EffectComposer, no OutputPass and no second camera: the splats project through
 the conn camera, and the full-screen draws ignore its matrices (gate 8). A frame in which
-no entity draws a splat runs none of the four steps. The halo is never built while the
-development-only Dream Loop study is on, which has lamp halos of its own. The chromatic
+no entity draws a splat runs none of the four steps. The chromatic
 split runs after the composite, over the frame with its halo
 ([Atmosphere rides on top](#atmosphere-rides-on-top-in-screen-space)).
 
@@ -5105,8 +5103,7 @@ through the camera the frame was drawn with. So the overlay re-projects on every
 the sway: its static layers key on a revision that bumps whenever the applied camera or the
 viewport changes, and a swaying camera changes every frame. A heave that would dip the eye
 under its clearance is lifted straight up, not re-aimed. Reduced motion holds the sway at
-rest, because it carries nothing ([ui-ux.md](ui-ux.md) §11), and so does the
-development-only Dream Loop study, whose ground cover rebuilds whenever the view moves. A
+rest, because it carries nothing ([ui-ux.md](ui-ux.md) §11). A
 camera held still keeps its revision, so a frame that moves nothing leaves the overlay's
 static layers alone ([#1032](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1032)).
 Both are TUNABLE: `packages/frontend/src/game/cameraSway.ts` holds the sway's numbers, and

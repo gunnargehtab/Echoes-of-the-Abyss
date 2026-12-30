@@ -29,11 +29,9 @@ export function graphicsQualityOf(raw: unknown): GraphicsQuality {
  * (docs/graphics-standards.md gate 6, "High reaches every match"). `board` is a view of the
  * continuous world with no session's ground in it: the campaign board and the flight to and
  * from a mission, which draw the Rift's overview unlit. A mission's own ground is lit
- * wherever it is placed (#2369), the prologue's since #2378. The Dream Loop study replaces
- * the rig.
+ * wherever it is placed (#2369), the prologue's since #2378.
  */
-export function highRefusal(view: { dreamStudy: boolean; board: boolean }): string | null {
-  if (view.dreamStudy) return 'the Dream Loop study draws its own light';
+export function highRefusal(view: { board: boolean }): string | null {
   if (view.board) return 'the campaign map is a chart, and a mission is drawn lit when it opens';
   return null;
 }

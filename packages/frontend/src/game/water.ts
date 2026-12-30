@@ -55,7 +55,6 @@ import {
 } from 'three';
 import { DEPTH, HIGH_GRAPHICS, LID, THERMOCLINE } from '@echoes/shared';
 import { DEPTH_VISUAL_M_PER_M } from './perspectiveTerrain.ts';
-import { DREAM_LOOP, dreamSnowNear } from './dreamLoop.ts';
 import { EXTERIOR_FADE_GLSL } from './worldBorder.ts';
 
 // -------------------------------------------------------------- the ramp
@@ -803,7 +802,6 @@ export class MarineSnow {
 
   constructor(
     count: number = MARINE_SNOW_COUNT,
-    private readonly dreamStudy = DREAM_LOOP,
     private readonly profile: SnowProfile = SNOW_FAR
   ) {
     this.count = count;
@@ -974,18 +972,13 @@ export class MarineSnow {
     // The eye's height above the surface, in metres of column, is how far
     // out of the water the camera has climbed — see `SNOW_FADE_FROM_M`.
     const aboveM = Math.max(0, eye.y) / DEPTH_VISUAL_M_PER_M;
-    const near = this.dreamStudy
-      ? dreamSnowNear(aboveM)
-      : 1 - smoothstepAt(profile.fadeFromM, profile.fadeToM, aboveM);
+    const near = 1 - smoothstepAt(profile.fadeFromM, profile.fadeToM, aboveM);
     this.uniforms.uStrength.value = near * Math.min(1, Math.max(0, strength));
     this.uniforms.uReachM.value = reachM;
-    this.uniforms.uPixelScale.value = (this.dreamStudy ? 4.5 : SNOW_MOTE_M) * projectionScalePx;
+    this.uniforms.uPixelScale.value = SNOW_MOTE_M * projectionScalePx;
     // `gl_PointSize` is device pixels, so the clamp is too — a mote must not
     // shrink to a sub-pixel flicker on a 3× phone screen.
-    this.uniforms.uSizePx.value.set(
-      profile.minPx * pixelRatio,
-      (this.dreamStudy ? 4 : profile.maxPx) * pixelRatio
-    );
+    this.uniforms.uSizePx.value.set(profile.minPx * pixelRatio, profile.maxPx * pixelRatio);
     this.points.visible = strength > 0 && near > 0.002;
   }
 

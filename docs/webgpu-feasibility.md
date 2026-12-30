@@ -105,7 +105,7 @@ paths are under `packages/frontend/src/game/`.
 | `beamMotes.ts`; `ventSmoke.ts` | High: snow in a beam, smoke over a vent | An instanced sprite |
 | `ventPlume.ts`; `fieldHaze.ts`; `landmarkSift.ts`, `makeMaterial`, which two clouds share | Steam, a field's haze, the arch's sift and its collapse | An instanced sprite |
 | **Development-only** | | |
-| `dreamLoop.ts`, two; `archMask.ts`, two | The Dream Loop study, and the mask the arch's capture reads | May be dropped rather than ported |
+| `archMask.ts`, two | The mask the arch's capture reads | May be dropped rather than ported |
 
 ### The same dependency without a hook
 
@@ -115,7 +115,7 @@ paths are under `packages/frontend/src/game/`.
 | `water.ts`, `faunaStipple.ts`, `groundShadows.ts` | The backdrop, the marine snow, the public-life stipple and an own hull's shadow at High, four `ShaderMaterial`s | GLSL source; the snow and the stipple draw sized points |
 | `highFrame.ts`, `highChain.ts`, `lightVolumes.ts`, `searchlightVolumes.ts`, `searchlightCast.ts`, `standCast.ts` | High's own passes, ten | GLSL source |
 | `lampHaloPass.ts`, `chromaticSplit.ts` | The halo's four passes and the split's one | GLSL source |
-| `lampHaloPass.ts`, `gpuQueueLoad.ts`, `dreamLightHalos.ts` | Development-only: the lamp mask, the timer's load and the Dream Loop's halos | GLSL source |
+| `lampHaloPass.ts`, `gpuQueueLoad.ts` | Development-only: the lamp mask and the timer's load | GLSL source |
 | `lampHaloPass.ts`, `chromaticSplit.ts`, `highFrame.ts` | The halo's depth blit, the split's colour blit, and each pass's capability check | Raw WebGL 2 calls, and a target's `__webglFramebuffer` |
 | `hullWake.ts`, `hullHit.ts`, `gunFire.ts`, `siltPlume.ts`, `workLight.ts`, `ordnanceLayer.ts`, `PerspectiveView.ts` | Seven clouds on three's own `PointsMaterial`: wakes, hits, gunfire, silt, sparks, bubbles and embers | Sized points |
 | `PerspectiveView.ts`, `precompile` | Links programs on the driver's threads and holds the canvas until they have (#1495) | `KHR_parallel_shader_compile`, and each material's WebGL program |
