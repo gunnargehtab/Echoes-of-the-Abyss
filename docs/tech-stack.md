@@ -631,7 +631,9 @@ than resetting the old one in place: a `Match` owns an ECS world, and unwinding 
 is how stale entities survive into game two. The client mirrors that with
 `EchoRenderer.resetForNewMatch()`, since every entity id it is holding — selections, control
 groups, tracked contacts — now refers to something that no longer exists or, worse, to a
-different thing handed the same id.
+different thing handed the same id. The camera starts over too: a rematch travels
+nowhere, so the first sight of the new force opens on it at the home dolly, as any entry with
+no travel does ([world-map.md](world-map.md) §7.6, #2444).
 
 A room with no rematch closes itself after `LIFECYCLE.POST_MATCH_S` rather than lingering
 until the process restarts. A running room is **locked**, so `joinOrCreate` routes a late
