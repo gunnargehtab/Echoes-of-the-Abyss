@@ -11,7 +11,7 @@
  * Only the pixels are made here. The view stands them (`PerspectiveView.
  * prepareGround`, `setTerrain`), and bakes for itself whatever ground they
  * turn out not to be: a map its mission opened on another state of, or a
- * quality changed or refused since.
+ * quality changed since.
  */
 
 import { detailGround, type WorldRegion } from '@echoes/shared';

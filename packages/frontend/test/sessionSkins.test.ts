@@ -63,8 +63,11 @@ afterEach(() => {
   for (const view of views.splice(0)) view.destroy();
 });
 
-function mount({ region, look }: Placed, quality: 'low' | 'high'): PerspectiveView {
-  const gl = new HeadlessWebGLRenderer();
+function mount(
+  { region, look }: Placed,
+  quality: 'low' | 'high',
+  gl = new HeadlessWebGLRenderer()
+): PerspectiveView {
   const view = new PerspectiveView(look, region);
   views.push(view);
   const host = createHost(1280, 720) as unknown as HTMLElement;
@@ -185,6 +188,19 @@ describe("a launch's ground, baked before the join (§7.6 step 2, #2402)", () =>
     // A look is told apart as a region is, by the terms alone.
     assert.equal(sameTerms(terms, { ...terms }), true);
     assert.equal(sameTerms(terms, { ...terms, look: 'standard' }), false, 'another look');
+  });
+
+  it("bakes Low's on a display that refuses High, and joins on them", async () => {
+    const { region, look, ground } = PILOT;
+    const gl = new HeadlessWebGLRenderer();
+    gl.extensionNames.delete('EXT_color_buffer_float');
+    const view = mount(PILOT, 'high', gl);
+    await view.prepareGround({ region, look, high: true });
+    assert.equal(
+      baked(view, () => view.setTerrain(ground())),
+      0
+    );
+    assert.equal(internals(view).litSurface, null, 'the premise: drawn at Low');
   });
 
   it('holds one launch at a time, and nothing once the launch is off', async () => {

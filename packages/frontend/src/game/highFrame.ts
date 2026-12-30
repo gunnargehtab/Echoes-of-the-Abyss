@@ -375,7 +375,7 @@ export class HighFrame {
    */
   enable(renderer: WebGLRenderer): void {
     if (this.on) return;
-    const reason = this.check(renderer);
+    const reason = this.refusal(renderer);
     if (reason !== null) {
       this.current = `unavailable: ${reason}`;
       return;
@@ -411,7 +411,8 @@ export class HighFrame {
     this.quad.geometry.dispose();
   }
 
-  private check(renderer: WebGLRenderer): string | null {
+  /** Why this display cannot draw High, or null where it can: asked before the frame is turned on. */
+  refusal(renderer: WebGLRenderer): string | null {
     if (!renderer.extensions.has('EXT_color_buffer_float')) return 'no EXT_color_buffer_float';
     const gl = renderer.getContext() as WebGL2RenderingContext;
     const samples = gl.getParameter(gl.MAX_SAMPLES) as number;

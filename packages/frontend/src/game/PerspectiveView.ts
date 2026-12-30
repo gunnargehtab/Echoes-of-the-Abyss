@@ -2239,11 +2239,13 @@ export class PerspectiveView {
    * it lets the first go, so at most one session's skins are held. The next
    * ground takes them (`takeSkins`).
    */
-  prepareGround(terms: SkinTerms): Promise<void> {
-    if (this.ahead !== null && sameTerms(this.ahead.terms, terms)) return this.ahead.done;
-    this.dropPrepared();
+  prepareGround(asked: SkinTerms): Promise<void> {
     const renderer = this.renderer;
     if (renderer === null) return Promise.resolve();
+    // A display that refuses High draws the session at Low, so it takes Low's.
+    const terms = { ...asked, high: asked.high && this.high.refusal(renderer) === null };
+    if (this.ahead !== null && sameTerms(this.ahead.terms, terms)) return this.ahead.done;
+    this.dropPrepared();
     const abort = new AbortController();
     const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const yieldTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
