@@ -673,7 +673,7 @@ Implemented in the client scaffold today (`packages/frontend/src/game/EchoRender
 | Left click | Select nearest own unit; `Shift` adds, `Ctrl` subtracts |
 | Left drag | Box select own units; `Shift` adds, `Ctrl` subtracts |
 | Double click | Select every visible unit of that class (`Alt`-click does the same). It also glides to the hull clicked and follows it, until a pan or a focus step lets go ([free-camera.md](free-camera.md) §4, "The camera's feel") |
-| Right click | Context order — move, attack a contact, or work a field — given on release. A move lands at a depth as well as a place (below). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
+| Right click | Context order — move, attack a contact, or work a field — given on release. None on the console, the scope included (below). A move lands at a depth as well as a place (below). With a yard and nothing else selected: its rally point, where every hull it launches goes first |
 | `Shift` + right click | Queue the order behind the unit's current plan |
 | Right drag | Orbit the camera, as `Shift` + middle drag does, once the press has moved past the 6 px click slop; no order is given. **This gesture gave the order at the press point before #2370**, and it is written down here for the reason `Shift` + wheel's row gives. Under the slop a right press is still the click above |
 | `W`, then click | Attack-move: go there, and stop to fight whatever is met on the way, then carry on. The one order that advances a force into water it cannot hear — which is most of it. `Esc` disarms; `Shift` + click queues it |
@@ -800,11 +800,20 @@ attack-move, and `W` drops a pending build (#1335). The order goes to where the 
 the press's modifiers. What the click asked for is drawn where it asked (§12): the ring that
 acknowledges it closes on the point at its depth, with a plumb line to the ground below it.
 
-The browser's own menu is held back over the water and the strip, and for a right press that
-began on the water, wherever it ends (#2370). A right drag turns the camera and can end over a
-panel, where Windows asks for that menu as the button comes up. Held back over the whole
-screen, it took with it copying a room code, an order or a log entry (§10) by the mouse; not
-held at all, it would open over the match.
+**A right click on the console gives no order** (#2375), with `Shift` or `Ctrl` or without: not
+on a card, not on `MENU`, not on the space between the cards and not on the scope. An order to
+the water behind them is one nobody aimed. The water beside `MENU` is the player's (§2) and
+takes the order. On the scope a click is the left button's, and moves the view: a place there
+has no depth to give a move, and a move reads its depth off the click. The press decides, so one
+that begins on the console gives nothing wherever it ends. `Alt` held with the pointer there
+prices no click (§8), and still draws the ping's rings. A right drag that begins there still
+turns the camera, as one from the water does.
+
+The browser's own menu is held back over the water, the console and the strip, and for a right
+press that began on the water or the console, wherever it ends (#2370). A right drag turns the camera
+and can end over a panel, where Windows asks for that menu as the button comes up. Held back
+over the whole screen, it took with it copying a room code, an order or a log entry (§10) by the
+mouse; not held at all, it would open over the match.
 
 **Independent rise and dive (#1694).** Keeping depth only on the camera's focus is the
 smaller control scheme, but makes looking and commanding inseparable. The chosen first

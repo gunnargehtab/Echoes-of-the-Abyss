@@ -4224,8 +4224,8 @@ export class EchoRenderer {
         beginChord(e);
         return;
       }
-      // The sonar scope and the command bar swallow presses before any world
-      // interpretation happens.
+      // The sonar scope and the command bar swallow a left press before any world
+      // interpretation happens. A right press on them is only a camera drag, below.
       if (e.button === 0 && this.pressMinimap(e.clientX, e.clientY)) {
         minimapDrag = true;
         minimapPress = { x: e.clientX, y: e.clientY };
@@ -4270,6 +4270,10 @@ export class EchoRenderer {
       }
 
       if (e.button === 2) {
+        // On the console the click is not the water's behind the glass, and the
+        // console has no use for it: no order (docs/ui-ux.md §9, #2375). The
+        // press waits all the same, since a drag from there turns the camera.
+        if (this.overConsole(e.clientX, e.clientY)) return;
         // Shift queues the order behind whatever the unit is already doing,
         // and Ctrl makes it the launch. Both are read here, at the press.
         pendingRight = {
@@ -12927,7 +12931,8 @@ export class EchoRenderer {
    * and never crushes: following the floor stops where the ground falls past a
    * hull's rating (docs/systems-depth.md §2). So over a floor below a selected
    * hull's rating the mark is a depth that hull will not reach, and
-   * `stopsShort` is what says so. Null off the water or before a conn view.
+   * `stopsShort` is what says so. Null off the water, as the console is (§9,
+   * #2375), or before a conn view.
    */
   private clickPreview(selected: readonly OwnUnit[]): {
     depthM: number;
@@ -12941,6 +12946,7 @@ export class EchoRenderer {
   } | null {
     const lead = selected[0];
     const terrain = this.terrain;
+    if (this.overConsole(this.pointerClient.x, this.pointerClient.y)) return null;
     const water = this.screenToWater(this.pointerClient.x, this.pointerClient.y);
     if (lead === undefined || terrain === null || water === null) return null;
     const cell = this.terrainCell(water.x, water.y);
