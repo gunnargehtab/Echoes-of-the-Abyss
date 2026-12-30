@@ -1316,13 +1316,13 @@ describe("the Sounder's answering call (§5, #2231)", () => {
 
 describe('a picture that stops, and a tab that is hidden (§12, "Tab blur")', () => {
   it('leaves nothing waiting to be heard when it comes back', () => {
-    // A shot and a bang wait out the one before them. Everything a frame can announce is
-    // in here, so whatever is made to wait next is held to it too (#2523).
+    // A shot and a bang wait out the one before them. Every one-shot a frame can ask for
+    // is in here, so whatever is made to wait next is held to it too (#2523).
     const kinds = Object.values(SelfEventKind).filter((kind) => typeof kind === 'number');
     const everything = (i: number): SelfAudioFrame =>
       frame({
         tick: 12 * i,
-        events: kinds.map((kind) => event(kind, i, 0.4)),
+        events: [routine(i), ...kinds.map((kind) => event(kind, i, 0.4))],
         returns: [{ rangeM: 500, pan: 0 }],
         sounderCall: true,
         quieted: true,

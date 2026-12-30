@@ -1649,7 +1649,7 @@ describe('the ear turns with the camera (#1324)', () => {
         const WATER = 7778;
         let tick = 1000;
         let seen = 0;
-        /** How far across the picture a point is drawn, as a pan, or null out of sight. */
+        /** How far across the picture a point is drawn, as a pan, or null behind the eye. */
         const drawnAt = (x: number, y: number, depthM: number): number | null => {
           const point = world.conn.projectPoint(x, y, depthM);
           if (!point.visible) return null;
@@ -1759,12 +1759,12 @@ describe('the ear turns with the camera (#1324)', () => {
           world.conn.turnFlight(between(-2, 2), between(-1, 1), between(-1, 1));
           world.conn.flyLocal(between(-300, 300), between(-80, 80), between(-300, 300));
           world.frame(2);
-          // Somewhere in sight, where this view has the ground in it.
+          // Under some point of the screen, where this view has ground in it.
           const at = world.conn.pickPlane(between(100, 1180), between(60, 660), 1800);
           if (at === null) anywhere();
           else pansAt(at.x, at.y);
         }
-        assert.ok(seen > 30, `the premise: only ${seen} of them were in sight`);
+        assert.ok(seen > 30, `the premise: only ${seen} of them were in front of the eye`);
       } finally {
         world.teardown();
       }
