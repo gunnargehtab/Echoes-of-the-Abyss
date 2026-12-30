@@ -648,7 +648,10 @@ describe('the world behind the board (§7.6)', () => {
     )!;
     lent.view.setFrame(LEFT);
     gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    // A lost context answers null to every parameter it is asked for.
+    gl.context.maxSamples = 0;
     assert.equal(lent.view.drawsMatches, true, 'a context lost for now has refused nothing');
+    gl.context.maxSamples = 4;
     gl.extensionNames.delete('EXT_color_buffer_float');
     gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
     assert.equal(lent.view.drawsMatches, false);
@@ -662,6 +665,32 @@ describe('the world behind the board (§7.6)', () => {
     } finally {
       await board.unmount();
     }
+  });
+
+  it('opens a launch where its travel ended, though the display failed under the board (§7.6)', async () => {
+    // The chart needs no lit frame, so the board says nothing of it and the
+    // travel runs. The session is lent a view of its own, whose camera has never
+    // moved, and a travelled one is not framed again.
+    const board = await mountBackdrop({}, true, () => Promise.resolve());
+    const spoilt = worldView.current;
+    board.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+    board.gl.extensionNames.delete('EXT_color_buffer_float');
+    board.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+    await board.update({ target: PILOT });
+    await frameAt(1_000);
+    await frameAt(1_000 + WORLD.TRAVEL_S * 1000);
+    sameFrame(spoilt!.frame, HOME, 1e-6);
+
+    const gl = new HeadlessWebGLRenderer();
+    const lent = worldView.acquire(
+      PROLOGUE_SORROWGATE_HEADER.id,
+      createHost(1280, 720) as unknown as HTMLElement,
+      { glRenderer: () => gl.asRenderer(), environment: gl.environment }
+    )!;
+    await board.unmount();
+    assert.notEqual(lent.view, spoilt);
+    sameFrame(lent.view.frame, HOME, 1e-6);
+    worldView.release(lent.claim);
   });
 
   it('arrives at once where the device cannot draw the world', async () => {

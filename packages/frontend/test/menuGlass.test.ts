@@ -335,7 +335,7 @@ describe('every menu is a pane (docs/ui-ux.md §12.5, "The menus\' glass")', () 
   it('stands a match that cannot be drawn on one, before a seat and over a match', async () => {
     for (const seated of [false, true]) {
       const view = await render(
-        createElement(NoLight, { seated, playing: seated, onExit: nothing })
+        createElement(NoLight, { seated, decides: false, onExit: nothing })
       );
       try {
         holds(view, `no light, ${seated ? 'over a match' : 'with no seat'}`);

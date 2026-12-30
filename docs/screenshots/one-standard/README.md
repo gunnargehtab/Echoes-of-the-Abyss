@@ -64,9 +64,15 @@ The stones, the puffs of dust, the draw calls, the triangles and the passes are 
 - **That player's match is lit.**
 - **A display that cannot draw the lit world is told so**, here a browser with `EXT_color_buffer_float` taken away. It asks
   for no seat. The campaign board opens without the Rift behind it, and a mission from it is refused too.
-- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 49
+- **So is one that loses its graphics context in a match** and gets it back without that extension. The match goes on, 50
   messages in 5 s. Three keys that had sent the room two orders send none under the notice.
 - **Reload brings that player back to the same match**, lit. Return to port asks once more before it gives the seat up.
+
+[edges.mjs](edges.mjs) checks the rest:
+
+- **Where a reload would keep nothing, none is offered.** The ready room holds no seat for one, so the notice there is the
+  first one, with Return to port alone. A lost signal's own notice takes the place of this one until the signal is back.
+- **A mission launched after the display failed under the board** is drawn by a view of its own, and opens on the fleet.
 
 ![Settings: the Sight column ends at Lamp halos and Edge scrolling, with no graphics row](settings.jpg)
 

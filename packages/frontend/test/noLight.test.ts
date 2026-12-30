@@ -1,12 +1,11 @@
 /**
  * "No light in the water" — docs/ui-ux.md §14, "When something fails", and §9.5.
  *
- * With no seat held the notice costs nothing to leave. Over a live match it has
- * two promises to keep, and each fails as a lost seat: it says what to try and
- * the try is a button, a reload that keeps the seat; and Return to port is
- * armed, never instant, since the seat it gives up is one a reload would have
- * saved. That the match under it hears no key, and that a result puts it aside,
- * is the shell's: `gameCanvas.test.ts`.
+ * With no match under way the notice costs nothing to leave. Over one it has two
+ * promises to keep, and each fails as a lost seat: it says what to try and the
+ * try is a button, a reload that keeps the seat; and Return to port is armed,
+ * never instant, since the seat it gives up is one a reload would have saved.
+ * When it stands, and what outranks it, is the shell's: `gameCanvas.test.ts`.
  */
 
 import assert from 'node:assert/strict';
@@ -26,10 +25,17 @@ afterEach(() => {
 });
 
 async function notice(
-  held: Pick<NoLightProps, 'seated' | 'playing'> = { seated: true, playing: true }
+  match: Partial<NoLightProps> = {}
 ): Promise<{ view: Rendered; doors: { exits: number } }> {
   const doors = { exits: 0 };
-  const view = await render(createElement(NoLight, { ...held, onExit: () => doors.exits++ }));
+  const view = await render(
+    createElement(NoLight, {
+      seated: true,
+      decides: false,
+      onExit: () => doors.exits++,
+      ...match,
+    })
+  );
   return { view, doors };
 }
 
@@ -38,9 +44,9 @@ const escape = (view: Rendered): Promise<void> =>
     dispatchWindow('keydown', { code: 'Escape', preventDefault() {} });
   });
 
-describe('no light in the water, with no seat held', () => {
+describe('no light in the water, with no match under way', () => {
   it('names the usual fixes, and lets the player go at one press', async () => {
-    const { view, doors } = await notice({ seated: false, playing: false });
+    const { view, doors } = await notice({ seated: false });
     try {
       assert.ok(view.shows('No light in the water'));
       assert.ok(view.shows('hardware acceleration'));
@@ -72,16 +78,6 @@ describe('no light in the water, over a match', () => {
     }
   });
 
-  it('says a match goes on only while one does', async () => {
-    const { view } = await notice({ seated: true, playing: false });
-    try {
-      assert.equal(view.shows('goes on without you'), false, 'the ready room has none under way');
-      assert.deepEqual(view.buttonNames(), ['Reload', 'Return to port']);
-    } finally {
-      await view.unmount();
-    }
-  });
-
   it('arms Return to port, and leaves only on the press after its cost is named (§9.5)', async () => {
     const { view, doors } = await notice();
     try {
@@ -93,6 +89,19 @@ describe('no light in the water, over a match', () => {
       assert.equal(view.focused()?.name, 'Stay', 'so the Enter that armed it cannot leave');
       await click(view, 'Abandon the water');
       assert.equal(doors.exits, 1);
+    } finally {
+      await view.unmount();
+    }
+  });
+
+  it('names the loss where leaving decides the match, as the menu does (§9.5)', async () => {
+    const { view } = await notice({ decides: true });
+    try {
+      await click(view, 'Return to port');
+      assert.ok(
+        view.shows('Leaving ends the match as your loss, and you will not see the result.')
+      );
+      assert.equal(view.shows('Resign'), false, 'which is not offered here');
     } finally {
       await view.unmount();
     }

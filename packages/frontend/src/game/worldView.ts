@@ -112,8 +112,11 @@ export class WorldViewHost {
     this.view?.setCameraFeel(false);
     // A view whose context came back unable to draw a match is not lent again: a
     // new one asks a context of its own, and on a no there a session takes no
-    // seat (`mount`).
-    if (this.view?.drawsMatches === false) this.dispose();
+    // seat (`mount`). A launch's travel may have ended on the old one, so a
+    // session opens where its camera stood (§7.6 step 2).
+    const spoilt = this.view?.drawsMatches === false ? this.view : null;
+    const stood = spoilt && { frame: spoilt.frame, region: spoilt.region };
+    if (spoilt !== null) this.dispose();
     if (this.view !== null && !this.dress(this.view, missionId, look, as)) this.dispose();
     if (this.view === null) {
       // Placed in the world, so its border is drawn and faded (#1461).
@@ -122,6 +125,9 @@ export class WorldViewHost {
     if (!this.view.mount(host, devices.glRenderer, devices.environment)) {
       this.dispose();
       return null;
+    }
+    if (as === 'session' && stood !== null && stood.region !== null && this.view.region !== null) {
+      this.view.setFrame(inView(stood.frame, stood.region, this.view.region));
     }
     // Every session opens on the same frame a fresh view would: north, the
     // home pitch, the focus on the ground. The fit to the map follows when

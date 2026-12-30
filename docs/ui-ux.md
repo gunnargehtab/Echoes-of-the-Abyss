@@ -2335,8 +2335,9 @@ Rule 5 says which glass it is cut from, and each has something of its own to ben
 | The port's screens (§14) | the port's | the hydrophone's fall, or the board's world |
 | The ready room, a wait, a failure | the port's | the match's water, once there is any |
 
-**A dialog puts the HUD's words away under it.** The esc menu and a result are the only panes
-that stand over the console, and a field frosted by a pixel would print the HUD's words through
+**A dialog puts the HUD's words away under it.** The esc menu, a result and the notice of a display
+that cannot draw the match (§14) are the only panes that stand over the console, and a field frosted
+by a pixel would print the HUD's words through
 theirs. So the canvas HUD is cut to the dialog's outline, marks and words alike (rule 7), and a
 floating panel (§2) the dialog meets is hidden whole until it goes. The world stays, and so does
 the HUD's glass, so what shows through a menu is the match. Of two dialogs, the one on top puts
@@ -2620,7 +2621,10 @@ player is told the server is not answering and that nothing they did caused it.
 graphics there and gets them back without what the lit world needs. A fresh page may have them, so
 **Reload** comes first and has the focus, and the room holds the seat meanwhile ("Resume", below).
 Return to port is armed (§9.5). The HUD stays under the notice and hears no key and no click, as
-under the esc menu. A result needs no water behind it, so the notice stands aside for one.
+under the esc menu. The notice stands aside for a result, which needs no water behind it, and for a
+lost signal and a closed room, whose own notices say what is left of the seat. Before the match
+begins a reload keeps no seat ([tech-stack.md](tech-stack.md), "Reconnection"), so a display that
+fails in the ready room gets the first of the two notices.
 
 ### The listening room
 

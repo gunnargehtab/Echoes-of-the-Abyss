@@ -529,11 +529,7 @@ export function GameCanvas({
         }
       }
       // A context lost from here on may come back unable to draw a match (gate 6).
-      let refused = false;
-      perspective.onRefused = () => {
-        refused = true;
-        setGlFailed(true);
-      };
+      perspective.onRefused = () => setGlFailed(true);
       perspective.setActive(true);
 
       const activeRenderer = new EchoRenderer(
@@ -619,10 +615,11 @@ export function GameCanvas({
       // other state by seconds on a resume; unknown is not unlocked (#1693).
       if (missionId !== undefined) activeRenderer.awaitMissionView();
       await activeRenderer.init(host, glassHostRef.current ?? undefined);
-      // Refused while the HUD was starting, the display takes no seat, as one
-      // refused at the mount takes none.
-      if (cancelled || refused) {
+      // Asked again before the room is: a display that failed while the HUD was
+      // starting takes no seat, as one refused at the mount takes none.
+      if (cancelled || !perspective.drawsMatches) {
         activeRenderer.destroy();
+        if (!cancelled) setGlFailed(true);
         return;
       }
       renderer = activeRenderer;
@@ -1088,11 +1085,16 @@ export function GameCanvas({
    * a seat resumed into a match already over it comes well after the ending.
    */
   const resultUp = live && !ashore && phase === MatchPhase.Ended;
+  /** The display cannot draw the match (§14). A result needs no water behind it. */
+  const undrawn = glFailed && !resultUp;
+  /** Cut off from a room once joined: the overlay below says what is left of the seat. */
+  const cutOff =
+    status === 'reconnecting' || status === 'closed' || (status === 'error' && joinFailed === null);
   /**
-   * The display cannot draw the match, and the notice says so (§14). A result
-   * needs no water behind it, so the notice stands aside for one.
+   * The notice of that display is up. A result outranks it, and so does being
+   * cut off: a seat can be neither kept by a reload nor given up on a dead line.
    */
-  const unseen = glFailed && !resultUp;
+  const unseen = undrawn && !cutOff;
   /**
    * The esc menu is up. Not on the press alone: React draws a key press ahead
    * of a message still waiting its turn, so `Esc` on the heels of the join drew
@@ -1100,8 +1102,8 @@ export function GameCanvas({
    */
   const menuUp = live && menuOpen && !unseen;
   /**
-   * While the esc menu is up, or that notice, the water cannot hear the
-   * keyboard (§9.5). The renderer holds the window-level key listeners, so it
+   * While the esc menu is up, or the match goes undrawn, the water cannot hear
+   * the keyboard (§9.5). The renderer holds the window-level key listeners, so it
    * is the one that has to stop listening; pointer input dies on the menu's own
    * glass, and the renderer additionally ends any drag a pointer capture would
    * have carried through it. The DOM half goes `inert` so Tab cannot walk under
@@ -1110,7 +1112,7 @@ export function GameCanvas({
    * and both halves start with the flag down, which agrees with its initial
    * state.
    */
-  const covered = menuUp || unseen;
+  const covered = menuUp || undrawn;
   useEffect(() => {
     rendererRef.current?.setMenuOpen(covered);
     if (underRef.current !== null) underRef.current.inert = covered;
@@ -1155,6 +1157,8 @@ export function GameCanvas({
    * two still standing, and a resignation decides the match (§9.5).
    */
   const seated = lobby?.players.length ?? 0;
+  /** A match under way that this commander's leaving would end (§9.5). */
+  const leavingDecides = skirmish && phase === MatchPhase.Playing && seated === 2;
 
   return (
     <div
@@ -1315,21 +1319,18 @@ export function GameCanvas({
             ended={phase === MatchPhase.Ended}
             onResume={() => setMenuOpen(false)}
             onExit={exit}
-            {...(skirmish && phase === MatchPhase.Playing && seated === 2
-              ? { onResign: resign }
-              : {})}
+            {...(leavingDecides ? { onResign: resign } : {})}
           />
         </DressContext.Provider>
       )}
       {unseen && (
         <NoLight
-          // The room holds the seat through a lost signal, as through a reload.
-          seated={live || status === 'reconnecting'}
-          playing={phase === MatchPhase.Playing}
+          seated={live && phase === MatchPhase.Playing}
+          decides={leavingDecides}
           onExit={exit}
         />
       )}
-      {(!live || (waiting && !menuUp)) && !glFailed && (
+      {(!live || (waiting && !menuUp)) && !unseen && (
         // The menu is a player's way out of a wait, so the notice stands aside
         // for it. A travelled entry waiting on its room holds the frame the travel
         // ended on (docs/world-map.md §7.6 step 3): the wait is a caption at

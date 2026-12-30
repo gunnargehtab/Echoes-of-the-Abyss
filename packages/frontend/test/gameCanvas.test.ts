@@ -525,18 +525,22 @@ describe('the shell: booting', () => {
     }
   });
 
-  it('takes no seat on a display refused while the HUD was starting', async () => {
-    let start!: () => void;
-    const world = await mount({ slowHud: new Promise((resolve) => (start = resolve)) });
-    try {
-      assert.equal(world.net.calls.length, 0, 'the premise: the room is not asked yet');
-      await spoilDisplay(world);
-      start();
-      await world.settle();
-      assert.ok(shows(world.tree, 'No light in the water'));
-      assert.equal(world.net.calls.length, 0, 'nor after it');
-    } finally {
-      await world.unmount();
+  it('takes no seat on a display that fails while the HUD is starting', async () => {
+    // A placed mission's world is the unlit chart until its ground comes, so
+    // nothing there asks the display for a lit frame: the shell has to.
+    for (const props of [{}, { mapId: 'sorrowgate', missionId: 'prologue-sorrowgate' }]) {
+      let start!: () => void;
+      const world = await mount({ slowHud: new Promise((resolve) => (start = resolve)), props });
+      try {
+        assert.equal(world.net.calls.length, 0, 'the premise: the room is not asked yet');
+        await spoilDisplay(world);
+        start();
+        await world.settle();
+        assert.ok(shows(world.tree, 'No light in the water'));
+        assert.equal(world.net.calls.length, 0, 'nor after it');
+      } finally {
+        await world.unmount();
+      }
     }
   });
 
@@ -584,8 +588,56 @@ describe('the shell: booting', () => {
       await spoilDisplay(world);
       await press('Return to port');
       assert.equal(exits, 0, 'one press says what it costs');
+      assert.ok(shows(world.tree, 'you will not see how the match ends'));
+      // With a second commander seated, going ends the match for both.
+      world.room.seat('seat-2', { name: 'Korrin', slot: 1, ready: true });
+      await world.settle();
+      assert.ok(shows(world.tree, 'Leaving ends the match as your loss'));
       await press('Abandon the water');
       assert.equal(exits, 1);
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('promises a seat only while the room holds one (§14)', async () => {
+    // Outside a match under way the room lets a dropped seat go at once
+    // (`MatchRoom.onDrop`), so a reload would keep nothing.
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Lobby)(world);
+      await world.settle();
+      assert.ok(standing(world).room, 'the premise: the ready room is up');
+      await spoilDisplay(world);
+      assert.ok(shows(world.tree, 'No light in the water'));
+      assert.equal(shows(world.tree, 'Your seat is held'), false);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      assert.ok(shows(world.tree, 'Your seat is held'), 'the match has begun, and holds it');
+    } finally {
+      await world.unmount();
+    }
+  });
+
+  it('gives that notice’s place to a lost signal and to a closed room (§14)', async () => {
+    // Neither is a time to reload or to leave: a page would not load, and a
+    // leave sent down a dead line gives nothing up.
+    const world = await mount();
+    try {
+      await joinMatch(world);
+      stateIn(MatchPhase.Playing)(world);
+      await world.settle();
+      await spoilDisplay(world);
+      world.room.drop();
+      await world.settle();
+      assert.ok(shows(world.tree, 'Signal lost'));
+      assert.equal(shows(world.tree, 'No light in the water'), false);
+      assert.ok(standing(world).inert, 'and the HUD stays silent under it');
+      world.room.finishLeave(4002);
+      await world.settle();
+      assert.ok(shows(world.tree, 'Connection closed'));
+      assert.equal(shows(world.tree, 'No light in the water'), false);
     } finally {
       await world.unmount();
     }
