@@ -1295,6 +1295,58 @@ describe('an order ends over its place’s own ground (#2428)', () => {
     assert.ok(seconds < 60, `it took ${seconds.toFixed(0)} s to end`);
   });
 
+  it('nor an attack-move, shoved over its ground but off its place, its engine cut', () => {
+    let near = 0;
+    const each = (m: Match, eid: number): void => {
+      if (near === 2 || !shortOfIt(m, eid) || ++near < 2) return;
+      Position.y[eid] = to[1] + 8;
+      m.setEngineOff(0, eid, true);
+    };
+    const { m, eid, endsM } = ended(rift, scout, from, to, { attack: true, each });
+    assert.equal(near, 2, 'the premise: it was shoved');
+    assert.equal(endsM, 1400);
+    advance(m, 1);
+    assert.equal(MoveOrder.active[eid], 0, 'combat sent it off again');
+  });
+
+  for (const [mapId, kind, at, place] of [
+    [rift, scout, [372, 1682], [899.4, 1754.3]],
+    [rift, UnitKind.Cruiser, [4146, 3104], [3253, 3619.5]],
+    ['ventfront-divide', UnitKind.Cruiser, [1842, 2724], [2252.2, 3334.5]],
+    ['ventfront-divide', UnitKind.Cruiser, [7046, 4289], [6803.7, 5002.6]],
+  ] as const) {
+    it(`nor does one its fleet shoves off again, its engine cut: ${UnitKind[kind]} to ${place}`, () => {
+      for (const order of ['orderMove', 'orderAttackMove'] as const) {
+        const m = new Match(mapById(mapId)!, { fauna: false, seed: 9 });
+        m.addPlayer(0, Faction.Directorate);
+        const { terrain } = m.world;
+        const fleet = [-90, 0, 90].map((dx) => {
+          const [x, y] = [at[0] + dx, at[1]];
+          const depth = terrain.floorAt(x, y) - FOLLOW_FLOOR.CLEARANCE_M;
+          const own = { slot: 0, faction: Faction.Directorate, x, y, depth };
+          const eid = spawnUnit(m.world, { kind, ...own });
+          Health.hp[eid] = Health.max[eid] = 1e9;
+          m[order](0, eid, place[0], place[1], false, terrain.floorAt(place[0], place[1]));
+          return eid;
+        });
+        const offM = (eid: number) =>
+          Math.hypot(Position.x[eid]! - place[0], Position.y[eid]! - place[1]);
+        // The first to come within 5 m of the place is cut there, as the others come up.
+        let first: number | undefined;
+        for (let t = 0; t < 200 && first === undefined; t += 1 / SIM.TICK_HZ) {
+          m.update(STEP_MS);
+          first = fleet.find((eid) => offM(eid) <= 5);
+        }
+        assert.ok(first !== undefined && MoveOrder.active[first], 'the premise: it is under way');
+        m.setEngineOff(0, first, true);
+        advance(m, 60);
+        assert.ok(offM(first) > 5, 'the premise: its fleet shoves it off');
+        assert.equal(MoveOrder.active[first], 0, `its ${order} is still open`);
+        assert.equal(Posture.engage[first], 0, `its ${order} is still open`);
+      }
+    });
+  }
+
   for (const mapId of ['ventfront-divide', rift, 'kelp-labyrinth', 'banding-ground']) {
     it(`wherever a lone hull is sent just inside an edge: ${mapId}`, () => {
       const map = (mapById(mapId) ?? missionMapById(mapId))!;

@@ -121,6 +121,7 @@ function steerPoint(
       plan.noWay = 0;
       plan.held = false;
       plan.nearestOrderM = Infinity;
+      plan.edgeDepthM = NaN;
       plan.edgeTicks = 0;
       plan.index = 0;
       plan.tick = -MOVEMENT.ROUTE_REVALIDATE_TICKS;
@@ -952,22 +953,27 @@ export function offGroundOf(world: SimWorld, eid: number, x: number, y: number):
 }
 
 /**
- * Whether a hull within `ARRIVAL_EPSILON_M` of its place is still to be carried the last
- * metres, onto its place's ground (docs/systems-depth.md §2, #2428).
+ * Whether a move is done: the hull is within `ARRIVAL_EPSILON_M` of its place, and one that
+ * follows the floor over its place's ground as well, to which it is carried the last metres
+ * (docs/systems-depth.md §2, #2428).
  *
- * Not where no way leads there: that move ends beside its place. Nor for longer than a hull
- * at an edge presses on in a crowd, but for the time it climbs or dives: a current, or an
- * engine cut there, would hold the move open for good.
+ * Not carried where no way leads there: that move ends beside its place. Nor for longer than
+ * a hull at an edge presses on in a crowd, but for the time it climbs or dives, or a current
+ * could hold the move open for good. And one whose engine is cut once it has been that near
+ * is done where it lies, though its fleet has shoved it off again: it goes nowhere.
  */
-function hasMetresToGo(world: SimWorld, eid: number): boolean {
-  if (!offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) return false;
+function isDone(world: SimWorld, eid: number, distanceM: number, speedMps: number): boolean {
+  const near = distanceM <= MOVEMENT.ARRIVAL_EPSILON_M;
   const plan = world.paths.get(eid);
-  if (plan === undefined) return true;
-  if (plan.exhausted) return false;
+  if (!near) return speedMps === 0 && plan !== undefined && !Number.isNaN(plan.edgeDepthM);
+  if (!offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) return true;
+  if (speedMps === 0) return true;
+  if (plan === undefined) return false;
+  if (plan.exhausted) return true;
   const depthM = Position.depth[eid]!;
   if (depthM === plan.edgeDepthM) plan.edgeTicks++;
   plan.edgeDepthM = depthM;
-  return plan.edgeTicks < MOVEMENT.CROWD_EDGE_STALLS * MOVEMENT.ROUTE_STALL_TICKS;
+  return plan.edgeTicks >= MOVEMENT.CROWD_EDGE_STALLS * MOVEMENT.ROUTE_STALL_TICKS;
 }
 
 /** An attack-move that ended short of its point is over: combat sends a hull back to one left open. */
@@ -1003,8 +1009,11 @@ export function movementSystem(world: SimWorld): void {
     const distance = Math.hypot(dx, dy);
 
     const crowded = crowdedOut(world, eid, distance);
-    if (crowded || (distance <= MOVEMENT.ARRIVAL_EPSILON_M && !hasMetresToGo(world, eid))) {
-      if (crowded || offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) {
+    const stats = statsFor(Unit.kind[eid] as UnitKind);
+    const speed = Math.min(stats.speed * speedMultiplier(world, eid), paceOf(world, eid));
+    if (crowded || isDone(world, eid, distance, speed)) {
+      const short = crowded || distance > MOVEMENT.ARRIVAL_EPSILON_M;
+      if (short || offGroundOf(world, eid, MoveOrder.x[eid]!, MoveOrder.y[eid]!)) {
         endAttackMove(world, eid);
       }
       MoveOrder.active[eid] = 0;
@@ -1016,8 +1025,6 @@ export function movementSystem(world: SimWorld): void {
       continue;
     }
 
-    const stats = statsFor(Unit.kind[eid] as UnitKind);
-    const speed = Math.min(stats.speed * speedMultiplier(world, eid), paceOf(world, eid));
     const fromX = Position.x[eid]!;
     const fromY = Position.y[eid]!;
 

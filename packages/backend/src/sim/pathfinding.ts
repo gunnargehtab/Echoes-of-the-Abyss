@@ -158,8 +158,8 @@ export interface PathPlan {
   nearestOrderM: number;
   nearestOrderTick: number;
   /**
-   * Of a hull at its place in the plan, but not yet over its ground (`hasMetresToGo`): its
-   * depth a tick ago, and for how many ticks it has been so without climbing or diving.
+   * Of a hull that has been at its place in the plan, but not over its ground (`isDone`): its
+   * depth when it last was, or NaN, and for how many ticks it was so without climbing or diving.
    */
   edgeDepthM: number;
   edgeTicks: number;
