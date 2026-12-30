@@ -1,19 +1,19 @@
 /**
- * Silt sifting from the arch, the arch study's `Points`
- * (docs/sorrowgate-arch-study.md §8; docs/graphics-standards.md
- * gate 6's study line; docs/habitats-art-brief.md §5 "The arch study's
- * licence"; #1637). Built as the vent steam is (ventPlume.ts): buffers written
- * once per rebuild, the motion in the vertex shader, a clock uniform a frame.
+ * Silt sifting from the arch — the arch study's one `Points`
+ * (docs/sorrowgate-arch-study.md §8; docs/graphics-standards.md gate 6's study
+ * line; docs/habitats-art-brief.md §5 "The arch study's licence"; #1637). Built
+ * as the vent steam is (ventPlume.ts): buffers written once per rebuild, the
+ * motion in the vertex shader, a clock uniform a frame.
  *
- * Silt falls from the arch's fractures: the model's `sift_*`
- * nodes, at most eight on the intact state and four on the ruined. At most
- * 256 motes, and each only sinks, at no more than twice the marine snow's
- * rate, stepping on the 5 Hz grid as the field haze does. The silt colour
- * (`silt-drift`), capped at a tenth of it: dust in the dark, never a light.
- * Reduced motion holds every mote where it is.
+ * Silt falls from the arch's fractures: the model's `sift_*` nodes, at most
+ * eight on the intact state and four on the ruined. At most 256 motes, and each
+ * only sinks, at no more than twice the marine snow's rate, stepping on the
+ * 5 Hz grid as the field haze does. The silt colour (`silt-drift`), capped at a
+ * tenth of it: dust in the dark, never a light. Reduced motion holds every mote
+ * where it is.
  *
- * It reads nothing the match resolves: the sites are the model's and the
- * clock is the renderer's. What the collapse raises is fallDust.ts's.
+ * It reads nothing the match resolves: the sites are the model's and the clock
+ * is the renderer's. The collapse's dust is another file's (fallDust.ts).
  */
 import {
   AdditiveBlending,

@@ -792,7 +792,7 @@ export interface LandmarkSpec {
   plan: Record<LandmarkState, { x: readonly [number, number]; z: readonly [number, number] }>;
   /**
    * Where the ruined state's wall meets the floor, model metres along +Z:
-   * the study's §6 face foot, which the collapse's cloud rises from.
+   * the study's §6 face foot, which the collapse's dust rolls out from.
    */
   faceFootZ: number;
 }

@@ -23,7 +23,9 @@ rest.
 
 Three of High's shaders are younger than that commit, and the counts and tables below leave them
 out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
-(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Shaders the tables do list have been edited
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). One cloud they count is
+gone since: the motes that fall raised at Low, in `landmarkSift.ts`
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)). Shaders the tables do list have been edited
 since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
 that holds a shader and has changed since, whether or not the shader is what changed:
 

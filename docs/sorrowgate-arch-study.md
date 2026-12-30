@@ -369,8 +369,8 @@ feedback, rather than triggering either to improve the frame.
 
 Supply a second 12-second clip at C with no input: the sift, the sway and the lamps alone.
 Repeat it with reduced motion, where all three hold. Then supply an unedited clip at H's
-pose from 10:38 to 10:56 of the authored clock: the received change, the debris and cloud,
-and the settled ruin. Repeat it with reduced motion, which cuts to the ruin with no cloud.
+pose from 10:38 to 10:56 of the authored clock: the received change, the debris, the
+dust, and the settled ruin. Repeat it with reduced motion, which cuts to the ruin with no dust.
 Record the tick the ground change arrived and the frame the sequence began. Reload the page
 after 10:40 and show the ruin standing from the first frame, with no sequence.
 
@@ -401,8 +401,8 @@ The future prototype must remain within [gate 6](graphics-standards.md#6-perform
 its calls and its 400,000 triangles across the whole frame, including the prop layer's
 existing reservation of roughly 30 calls / 120,000 triangles and 600 instances.
 The arch's own share is gate 6's study line: four calls and 12,000 triangles standing,
-one `Points` for the sift, and one for the cloud while it lives. There is no other new
-budget or presumed headroom. Measure at least 240 frames per station;
+and one `Points` for the sift. There is no other new budget or presumed headroom. Measure at
+least 240 frames per station;
 report both painters' CPU work, frame interval, texture/target memory and every pass.
 GPU cost needs a named desktop GPU, unpaced and queued measurements at DPR 1 and 1.5;
 software-rasteriser timing is not acceptance evidence. Read C's GPU time with the pools
@@ -856,7 +856,7 @@ Radicals, on the same map, keeps the silt alone and stands no arch.
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
 | The hulls | The Commune's laminate | The surface every own hull wears |
 | The far ground | The distance grade | None: the lit water takes the far ground of itself |
-| The collapse | Lamps dark, debris, a cloud. The arch is gone in the frame of the change | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. The arch comes down in its own stones ([below](#the-fall-of-the-stones)). For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
+| The collapse | Lamps dark, debris, a cloud too dark to see. The arch is gone in the frame of the change | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. The arch comes down in its own stones ([below](#the-fall-of-the-stones)). For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
 | A roof | Plain, as accepted (#2373) | The stone relief every roof has |
 
 **The lamps have a whole civic light's power, as every lamp of the city has.** The owner took
@@ -1023,14 +1023,14 @@ bounds above, and the ground the fall ends on to the one a cut gives, to the bit
 [the named GPU's frames](screenshots/issue-2429/gpu/README.md), where gate 6 passes at 3.40 ms
 of 8. How it was built and picked is in [issue-2429](screenshots/issue-2429/README.md).*
 
-The arch falling is the prologue's biggest moment, and nobody could see the cloud §8 first
-licensed. Its motes were
-a tenth as bright as silt, and rose at most 30 m from the arch's foot, where the court's floor
-is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see,
-and picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
-foot shows the force, and leaves the arch's place empty. **Dust that hangs** in the arch's
-outline shows what fell, and stays where it was. **Both** is taken: it hangs for a moment where
-the arch stood, then rolls out over the flight.
+The arch falling is the prologue's biggest moment, and nobody could see the cloud §8 first gave
+it. Its motes were a tenth as bright as silt, and rose at most 30 m from the arch's foot, where
+the court's floor is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a
+cloud to see, and picked from three mock-ups on Look Calls. **Dust that rolls out**
+from the wall's foot shows the force, and leaves the arch's place empty. **Dust that hangs** in
+the arch's outline shows what fell, and stays where it was. **Both** is taken: it hangs for a
+moment where the arch stood, then rolls out over the flight. The first cloud went on 30 December
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)).
 
 - **It is matter, and shows by the light on it**, as a chimney's breath does
   ([art-direction.md](art-direction.md#the-vents-at-work)). The Lid's glow falls on it at its

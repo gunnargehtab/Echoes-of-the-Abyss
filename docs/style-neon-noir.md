@@ -1099,13 +1099,11 @@ a soft fill, as §5 of [map-visuals.md](map-visuals.md) leaves a haze unweighed.
 
 The arch study adds two more kinds of the ground's matter, on its landmark alone. Silt sifts
 from the arch's fractures and fittings: at most 256 motes from at most eight sites, sinking
-and never drifting. When the arch's cells turn to rock, a cloud of at most 384 motes rises
-at most 30 m from the new wall's south foot, spreads at most 40 m and settles within 14 s.
-Both take the silt colour at the haze's cap, 0.10 of it, and keep rules 3 and 4 as the haze
-does. Reduced motion holds the sift still and draws no cloud. At High the cloud is dust that
+and never drifting. It takes the silt colour at the haze's cap, 0.10 of it, and keeps rules 3
+and 4 as the haze does. When the arch's cells turn to rock, its fall raises dust that
 the Lid's glow lights ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)):
 silt still, but as bright as the light on it makes it, so the cap is not its rule. It answers
-the same ground change, and nothing else
+that ground change, and nothing else. Reduced motion holds the sift still and raises no dust
 ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#the-dust-of-the-fall)).
 
 Per-map count caps live in code beside the emitters (the `VENT_EMBER_CAP`

@@ -375,6 +375,7 @@ describe('the layer’s sequence', () => {
       collapse(terrain);
       stand(reloaded, terrain);
       assert.equal(reloaded.collapsing, false);
+      assert.equal(reloaded.stats().dustPuffs, 0);
       assert.equal(standLandmarks(terrain, [ARCH])[0]!.state, 'ruined');
 
       const still = new EnvironmentLayer('sorrowgate');
@@ -385,6 +386,7 @@ describe('the layer’s sequence', () => {
       collapse(fresh);
       stand(still, fresh);
       assert.equal(still.collapsing, false, 'reduced motion cuts to the ruin');
+      assert.equal(still.stats().dustPuffs, 0);
     } finally {
       resetLandmarkModels();
     }
