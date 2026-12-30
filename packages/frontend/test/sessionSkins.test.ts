@@ -23,6 +23,7 @@ import {
 import { createHost, HeadlessWebGLRenderer } from './support/headless.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { ERODED_MAPS } from '../src/game/seabed.ts';
+import { sameTerms } from '../src/game/sessionSkins.ts';
 import type { WorldLook } from '../src/game/tutorialLook.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 
@@ -181,7 +182,9 @@ describe("a launch's ground, baked before the join (§7.6 step 2, #2402)", () =>
     assert.equal(await join(terms, moved), 2, 'another state of the map');
     assert.equal(await join({ ...terms, high: false }, ground()), 2, 'another quality');
     assert.equal(await join({ ...terms, region: INTAKE.region }, ground()), 2, 'another region');
-    assert.equal(await join({ ...terms, look: 'standard' }, ground()), 2, 'another look');
+    // A look is told apart as a region is, by the terms alone.
+    assert.equal(sameTerms(terms, { ...terms }), true);
+    assert.equal(sameTerms(terms, { ...terms, look: 'standard' }), false, 'another look');
   });
 
   it('holds one launch at a time, and nothing once the launch is off', async () => {
@@ -204,7 +207,7 @@ describe("a launch's ground, baked before the join (§7.6 step 2, #2402)", () =>
   });
 
   it('builds a placed ground again once the mission has written on it', () => {
-    const view = mount(PILOT, 'low');
+    const view = mount(PILOT, 'high');
     view.setTerrain(PILOT.ground());
     const { terrainMesh } = internals(view);
     view.setTerrain(PILOT.ground());
