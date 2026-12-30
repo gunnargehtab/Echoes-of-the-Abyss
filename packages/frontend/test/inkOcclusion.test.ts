@@ -36,6 +36,7 @@ import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import {
   columnsFor,
   COLUMNS_LONG,
+  GLASS_MARGIN_PX,
   glassSpan,
   InkOcclusion,
   modelColumns,
@@ -241,9 +242,15 @@ describe('glassSpan', () => {
     assert.ok(off(near, far, 0) > 100, 'the near end is well off the glass');
     assert.equal(cut(near, far), true);
     assert.ok(span[0] > 0 && span[1] === 1);
-    assert.ok(Math.abs(off(near, far, span[0]) - 8) < 1e-6, 'eight pixels past the edge');
+    assert.ok(
+      Math.abs(off(near, far, span[0]) - GLASS_MARGIN_PX) < 1e-6,
+      'the margin past the edge'
+    );
     assert.equal(cut(far, near), true);
-    assert.ok(span[0] === 0 && Math.abs(off(far, near, span[1]) - 8) < 1e-6, 'from either end');
+    assert.ok(
+      span[0] === 0 && Math.abs(off(far, near, span[1]) - GLASS_MARGIN_PX) < 1e-6,
+      'from either end'
+    );
   });
 });
 
@@ -557,7 +564,7 @@ describe('the chart behind a model', () => {
       for (const radius of [120, 240, 400]) ring(at.x, at.y, radius);
       assert.ok(taken > 50, `some of a ring is on the glass (${taken} tests)`);
       // The margin a stroke's width needs, and one step of the walk past it.
-      assert.ok(far < 30, `and none is tested past it (${far} px)`);
+      assert.ok(far < GLASS_MARGIN_PX + 20, `and none is tested past it (${far} px)`);
       assert.ok(asked.length > 0);
     } finally {
       teardown();

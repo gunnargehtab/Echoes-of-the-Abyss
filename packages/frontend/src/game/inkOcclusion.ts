@@ -26,6 +26,8 @@ import {
   type Object3D,
   type PerspectiveCamera,
 } from 'three';
+import { UI_SCALE_MAX } from '../settings/store.ts';
+import { PING_WAVE_PX } from './pingWave.ts';
 
 /**
  * Cells along a model's longer plan side. A 300 m Bastion's cell is 9 m, under
@@ -156,10 +158,11 @@ const SPAN_FROM = new Vector4();
 const SPAN_TO = new Vector4();
 
 /**
- * How far past the glass a traced line is still walked, in CSS pixels: wider
- * than any line is stroked, so a break the walk leaves out shows no edge.
+ * How far past the glass a traced line is still walked, in CSS pixels: half
+ * the widest stroke a traced line wears, the ping's halo at the largest UI
+ * scale. A break the walk leaves out is then too far off to show.
  */
-const GLASS_MARGIN_PX = 8;
+export const GLASS_MARGIN_PX = (PING_WAVE_PX.HALO * UI_SCALE_MAX) / 2;
 
 /**
  * The part of a world segment drawn on the glass, as the two parameters along

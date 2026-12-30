@@ -3933,7 +3933,7 @@ export class EchoRenderer {
    * A sample is a test and not a point of the line (#2401). A straight world
    * line is straight on screen, so between two vertices the stroke turns
    * nowhere, and it is given only the samples where a model starts or stops
-   * hiding it. Every sample used to be stroked: beside a base, where the
+   * hiding it. Every sample in sight used to be stroked: beside a base, where the
    * models' boxes fill the screen, Pixi was building thousands of 2 px lines
    * a frame.
    *
