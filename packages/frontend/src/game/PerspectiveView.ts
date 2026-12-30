@@ -701,9 +701,11 @@ const HORIZON_T = 1e6;
 
 /**
  * How far inside the roof's own cell a click on a roof wall is drawn, metres.
- * Derived, not tuned: a hull counts as arrived anywhere within
+ * Derived, not tuned: a hull can end its move anywhere within
  * `MOVEMENT.ARRIVAL_EPSILON_M` of its point, and following the floor reads the
- * cell the hull stopped in (`followTheFloor`). Twice that keeps a hull coming
+ * cell the hull stopped in (`followTheFloor`). It is carried on to its point's
+ * ground, but not where something holds it off, nor where the floor beyond the wall
+ * is as deep and only the roof differs (#2428). Twice that keeps a hull coming
  * from the open side of a lintel stopping under the roof, so it holds over the
  * roof's floor rather than the one beyond the wall (#1227). A hull pressed
  * against a curtain it cannot pass under never arrives, which is how any move

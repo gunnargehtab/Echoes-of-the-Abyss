@@ -55,7 +55,7 @@ import {
   Posture,
 } from '../components.ts';
 import { applyFiringSpike } from './acoustics.ts';
-import { dropPlan } from './movement.ts';
+import { dropPlan, offGroundOf } from './movement.ts';
 import { creditWound, isDriven, wound } from './fauna.ts';
 import { wakeSpared } from './spared.ts';
 import { isInterceptable } from './ordnance.ts';
@@ -489,11 +489,15 @@ export function combatSystem(world: SimWorld, destroyed: number[]): void {
       // Nothing to fight: an attack-move that stopped to fight resumes its
       // course, and one that has reached it is spent.
       if (engaging && isMobile && MoveOrder.active[eid] === 0) {
-        const dx = Posture.engageX[eid]! - Position.x[eid]!;
-        const dy = Posture.engageY[eid]! - Position.y[eid]!;
-        if (dx * dx + dy * dy > MOVEMENT.ARRIVAL_EPSILON_M * MOVEMENT.ARRIVAL_EPSILON_M) {
-          MoveOrder.x[eid] = Posture.engageX[eid]!;
-          MoveOrder.y[eid] = Posture.engageY[eid]!;
+        const toX = Posture.engageX[eid]!;
+        const toY = Posture.engageY[eid]!;
+        const dx = toX - Position.x[eid]!;
+        const dy = toY - Position.y[eid]!;
+        const there = dx * dx + dy * dy <= MOVEMENT.ARRIVAL_EPSILON_M * MOVEMENT.ARRIVAL_EPSILON_M;
+        // Reached as `movementSystem` reads it: over the ground of its point as well (#2428).
+        if (!there || offGroundOf(world, eid, toX, toY)) {
+          MoveOrder.x[eid] = toX;
+          MoveOrder.y[eid] = toY;
           MoveOrder.active[eid] = 1;
         } else {
           Posture.engage[eid] = 0;
