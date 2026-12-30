@@ -1206,6 +1206,120 @@ export const HIGH_GRAPHICS = {
     },
   },
   /**
+   * TUNABLE, in development (docs/art-direction.md, "UI FX"; #2512): an own
+   * mine or depth charge going off, at High (ownBlast.ts). The owner picked it
+   * on 30 December 2026 from a software rasteriser's mock-up and has not seen
+   * it on the named GPU. Lights are in the renderer's linear units and a
+   * mine's, SIG 90; a quieter bang's are less by gate 3's curve. Heights and
+   * the gas are drawn metres, and the front's reach is the blast's own.
+   *
+   * `MAX` is how many are drawn at once, the newest: as many as the mines a
+   * player may hold armed (`ORDNANCE.MINE.CAP_PER_PLAYER`). `WHITES_PER_S` is
+   * docs/ui-ux.md §11's limit on white flashes, for all of them together.
+   *
+   * `FLASH`: the light it throws on the `GROUND` and scatters in the `WATER`,
+   * white, and the navy's glow at `GLOW` of that. They fall to 1/e in `WHITE_S`
+   * and `GLOW_S`, and the gas keeps an `EMBER` that takes `EMBER_S`; all are out
+   * by `OUT_S`. On ground it is half as strong `CORE_M` away and gone by
+   * `REACH_M`; in the water it is a core and a veil at `VEIL` of it, each
+   * falling to 1/e in its own of `WATER_M`. One the limit holds back, and any
+   * under reduced motion, has no white and `HELD` of its glow.
+   *
+   * `FRONT`: the pressure front runs to the blast's reach in `RUNS_S` and
+   * stands there `STANDS_S`, or under reduced motion stands there from the
+   * first and fades over `STILL_S`. Its lip is `THICK_M` through, churned water
+   * trails `WAKE_M` behind it, and it bends what is behind it by `BEND_M`.
+   * `LIGHT`, `HAZE` and `GROUND` are what the lip, that water and its wash over
+   * the floor show by.
+   *
+   * `GAS`: it swells to `RADIUS_M`, falls in, swells again and falls in, then
+   * tears, by the three `SWELLS_S`, each to its share in `SWELLS`, and over
+   * `TEARS_S`, climbing `RISE_M`. `SKIN` and `HEART` are what its edge and its
+   * inside show by. Its two falls give back `AGAIN` of the flash, white and
+   * glow falling to 1/e in the two of `AGAIN_S`.
+   *
+   * `COLUMN`: `BUBBLES` leave the gas, most as it tears and for `LETS_GO_S`
+   * after, live for between the two of `LIFE_S` and climb up to `CLIMBS_M`,
+   * the column opening to `SPREADS_M`. `MILK` soft balls of gas too fine to see
+   * hang among them. `LIGHT` and `MILK_LIGHT` are what the two show by.
+   *
+   * `SILT`: from `LAG_S` it runs out over the floor to `OUT` of the blast's
+   * reach, closing on it at `RUNS_PER_S`, stands up to `HEIGHT_M` at its lip and
+   * is gone by `LIFE_S`. It sends on `ALBEDO` of the light on it, `WHITE` of the
+   * flash's white and `INK` of the navy's glow. `PER_M` is how close its noise
+   * is: two that heap it and one that roughens the heaps. A line through it is
+   * read about every `STEP_M`, no fewer and no more times than the two of
+   * `STEPS`. A blast over ground that others have just stirred throws less, by
+   * `STIRRED` for each that stands whole over the same ground. `WARMTH` is what of the silt colour's red, green and blue
+   * it keeps (docs/style-neon-noir.md, "Suspended matter is not light").
+   */
+  BLAST: {
+    MAX: 12,
+    WHITES_PER_S: 3,
+    FLASH: {
+      GROUND: 8,
+      WATER: 2.8,
+      WHITE_S: 0.07,
+      GLOW: 0.34,
+      GLOW_S: 0.45,
+      EMBER: 0.3,
+      EMBER_S: 1.1,
+      OUT_S: 2.8,
+      CORE_M: 90,
+      REACH_M: 420,
+      WATER_M: [55, 240],
+      VEIL: 0.22,
+      HELD: 0.25,
+    },
+    FRONT: {
+      RUNS_S: 0.42,
+      STANDS_S: 0.3,
+      STILL_S: 1.5,
+      THICK_M: 7,
+      WAKE_M: 45,
+      BEND_M: 8,
+      LIGHT: 0.17,
+      HAZE: 0.04,
+      GROUND: 0.22,
+    },
+    GAS: {
+      RADIUS_M: 30,
+      SWELLS_S: [0.55, 0.4, 0.36],
+      SWELLS: [1, 0.66, 0.5],
+      TEARS_S: 0.75,
+      RISE_M: 26,
+      SKIN: 0.71,
+      HEART: 1.6,
+      AGAIN: [0.55, 0.275],
+      AGAIN_S: [0.035, 0.16],
+    },
+    COLUMN: {
+      BUBBLES: 1500,
+      MILK: 44,
+      LETS_GO_S: 1.1,
+      LIFE_S: [1.5, 3.2],
+      CLIMBS_M: 100,
+      SPREADS_M: 20,
+      LIGHT: 0.8,
+      MILK_LIGHT: 0.32,
+    },
+    SILT: {
+      OUT: 0.95,
+      RUNS_PER_S: 3.2,
+      LAG_S: 0.03,
+      LIFE_S: 8,
+      HEIGHT_M: 26,
+      ALBEDO: 0.8,
+      WHITE: 0.7,
+      INK: 0.22,
+      PER_M: [0.042, 0.083, 0.16],
+      STEP_M: 14,
+      STEPS: [12, 32],
+      STIRRED: 2,
+      WARMTH: [1, 0.8, 0.55],
+    },
+  },
+  /**
    * SPEC: marine snow in a searchlight (docs/art-direction.md, "Snow in a
    * beam"; #1855), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). The fine snow an own
    * hull's beam shows, drawn as matter that sends on the beam's light
