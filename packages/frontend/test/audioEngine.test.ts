@@ -656,6 +656,28 @@ describe('the audio engine: what a tick costs', () => {
     }
   });
 
+  it('hears the hull in hand cross the layer in both ears, and not through the water (#2463)', () => {
+    const { engine, context } = boot();
+    try {
+      const { self, world } = engine.graph as unknown as Record<'self' | 'world', StubGainNode>;
+      const from = context.nodes.length;
+      engine.applySelf(selfFrame({ crossed: true }));
+      engine.onEchoTick();
+      const ears = context.nodes
+        .slice(from)
+        .filter((node): node is StubStereoPannerNode => node instanceof StubStereoPannerNode)
+        .filter((ear) => ear.reaches(self));
+      assert.deepEqual(
+        ears.map((ear) => ear.pan.value),
+        [-1, 1]
+      );
+      assert.ok(ears.every((ear) => !ear.reaches(world)));
+    } finally {
+      void engine.destroy();
+      uninstallHeadlessAudio();
+    }
+  });
+
   it("puts the Sounder's call past every gain the mix writes, and nowhere in the stereo (#2231)", () => {
     const { engine, context } = boot();
     try {

@@ -26,6 +26,7 @@ import {
 import { ComplaintBed } from '../src/audio/complaintBed.ts';
 import { ContactVoice } from '../src/audio/contactVoice.ts';
 import { playBang } from '../src/audio/chargeBang.ts';
+import { playCrossing } from '../src/audio/crossing.ts';
 import { StirBed, burstLevelFor, playEruption, stirMixFor } from '../src/audio/eruption.ts';
 import { MarkBed } from '../src/audio/markBed.ts';
 import { MenuBed } from '../src/audio/menuBed.ts';
@@ -98,6 +99,7 @@ const PLAYERS: Record<string, (ctx: AudioContext, out: AudioNode) => void> = {
   eruption: (ctx, out) =>
     playEruption(ctx, out, 2, 0, 1, burstLevelFor({ pan: 0, near: 1, caught: true }, 1)),
   bang: (ctx, out) => playBang(ctx, out, 2, 0, 1),
+  crossing: (ctx, out) => playCrossing(ctx, out, 2),
   loss: (ctx, out) => playLoss(ctx, out, 3),
   exposure: (ctx, out) => playExposure(ctx, out, 2, 0),
   'breaking silence': (ctx, out) => playBreakSilence(ctx, out, 2),

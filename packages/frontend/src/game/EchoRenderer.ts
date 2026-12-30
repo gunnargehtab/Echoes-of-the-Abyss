@@ -315,6 +315,7 @@ import {
   structureTexture,
 } from './structureTextures.ts';
 import { contactFidelity, ghostedHullTrack, LIVE_TRACK_MS } from './trackFidelity.ts';
+import { LayerWatch } from './layerWatch.ts';
 import { GoneOff } from './ownBlast.ts';
 import { VentWatch, type VentBurst } from './ventWatch.ts';
 import {
@@ -3077,6 +3078,8 @@ export class EchoRenderer {
   private readonly ventWatch = new VentWatch();
   /** Own mines and charges as the mix hears them go off (ownBlast.ts, #2512). */
   private readonly goneOff = new GoneOff();
+  /** Which side of the thermocline each own hull is on, for the one in hand to be heard crossing. */
+  private readonly layerWatch = new LayerWatch();
 
   private destroyed = false;
   private detachInput: (() => void) | null = null;
@@ -8270,6 +8273,7 @@ export class EchoRenderer {
     this.losses.length = 0;
     this.ventWatch.reset();
     this.goneOff.reset();
+    this.layerWatch.reset();
     this.exposureFlashes.length = 0;
     this.brokeSilence.clear();
     this.ownPing = null;
@@ -8741,6 +8745,7 @@ export class EchoRenderer {
         const { rangeM, pan } = this.fromEar(piece);
         return { pan, near: Math.max(0, 1 - rangeM / BANG_FAR_M) };
       }),
+      crossed: this.layerWatch.read(this.units, this.selectedUnits()[0]?.id),
       yawRad: this.earYawRad(),
       ...(this.conn?.flying ? { right: this.conn.audioRight } : {}),
     };

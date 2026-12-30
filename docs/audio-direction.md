@@ -399,6 +399,20 @@ The exposure strike has a tail of its own, and residue is nothing but tail alrea
 With Contact timbre on (§8) a classified contact has no wash, so in kelp it leaves nothing at all. That
 is deader than the table asks, and is left for whoever listens to those families next.
 
+### Crossing the layer
+
+The table's last row is a depth and not a place, and what it says of crossing had no sound (#2463). The thermocline stands at 1,200 m, and it decides who can hear a hull at all ([systems-depth.md](systems-depth.md) §1).
+
+**It is a *whoomp***: water closing round the hull, swelling for a seventh of a second and gone in about one. A blow, a loss and a charge strike, and this has no edge to it, which is how it is told from them. It is all round, each ear with noise of its own, because it is the water the hull is in that changed. No part of it is in the contacts' band.
+
+**It is the same down and up**, and no part of it slides: falling is the Lid's *dive* and rising is owed to *rise* (§4). The depth readout says which it was.
+
+**It is the hull in hand's, and no other's**: the one whose depth the readout gives ([ui-ux.md](ui-ux.md) §8). In nine counted matches (#2463) hulls that are not harvesters crossed 308 times, nearly all of them the Directorate's, and a sound for each would be a noise about depths nobody was reading. So a group that crosses together is one sound, and with nothing in hand there is none. A hull picked up on the far side has not crossed, nor has one that was carried across aboard another. One that crosses while the last is still sounding is the same crossing, for a player going through a group hull by hull.
+
+**A hull that holds the layer is heard once.** It is told as it passes 1,200 m, and not again until it has been out of the duct, 1,100 to 1,300 m. One that turns back inside the duct is told as it leaves by the side it came in on, so the last crossing heard is always the one that put a hull where it is.
+
+It is an own cue (§13), and the water standing back for it and coming up again is half of what it says. It stands two decibels under a blow and four over the plant of a dive, which is 72 SIG (§12).
+
 ### The water itself
 
 The table is what a biome does to a *contact*. What a biome sounds like with nothing in it was
@@ -835,6 +849,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | And with the force running silent | -28 | -24.0, -25.2 |
 | Eight of those, a full bus | -23 | -17.1 |
 | A creature turning, and eight of them roused with the force running silent | | -21.3, -13.8 |
+| The hull in hand crossing the layer, and over a dive's plant | | -22.1, -21.4 |
 | One own gun | | -24.8 |
 | A vent waking under a hull, its first five seconds and its last | -31, -26 | -22, -24 |
 | A storm gathering on a hull, its first five seconds and its last | -32, -31 | -23, -27 |
@@ -1201,6 +1216,9 @@ the player's own pieces with the SIG each stands at, and a mine or a charge is l
 at only while it rings, in a Spore Veil too (`hasGoneOff`). The picture at High starts a blast by the
 same test, so the ear and the eye have one.
 
+**The hull in hand crossing the layer is the fourth** (§9, "Crossing the layer", #2463). Its depth is on
+the snapshot and the thermocline's is a published constant (`layerWatch.ts`).
+
 **What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
 Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
@@ -1209,10 +1227,9 @@ gaps:
 - **Which works they are.** One set of pumps runs from the Holding to the Vein, where a grid-walker
   *knows which sector they are in by the note of the circulation* ([habitats.md](habitats.md) §3), and
   the freight screws in the Wall's hum are not in it.
-- **The thermocline** (#2463). The simulation models it as a property of a listening pair's depths
-  rather than of a place, so there is no biome for the voicing table to key on. The mix would have
-  to read the local hull's own depth, and the *whoomp* of crossing the layer is an event the player
-  now experiences without hearing.
+- **The low-pass across the thermocline** (§9's table, #2527). The simulation models the layer as a
+  property of a listening pair's depths rather than of a place, so there is no biome for the voicing
+  table to key on, and a contact across it sounds as one on the same side does.
 - **The First's chord** (§9, #2466). A chapter-house is found by how far its ground rises, and the
   First's does not: it stands as deep as the deepest crystal on its map.
 - **What other documents write as sounds**: Convocation's bells (#2464) and the held soundings
@@ -1261,7 +1278,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite, an own charge going off, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, an own charge going off, the hull in hand crossing the layer, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **The last row is the Sounder's call and nothing else's** (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

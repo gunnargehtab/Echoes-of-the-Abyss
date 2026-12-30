@@ -7,12 +7,12 @@
  * Audio calls are injected.
  *
  * Every discrete cue here comes from a server-sent `SelfEvent`, but for the
- * vent's, the storm's and an own bang, and none is a guess. §5 makes exposure "the
+ * vent's, the storm's, an own bang and the layer, and none is a guess. §5 makes exposure "the
  * loudest event in the game", and the cost of firing that on a guess is a player who
  * learns to distrust the loudest thing they hear — which would undo the mix as an
- * information channel far more thoroughly than having no cue at all. Those three are
+ * information channel far more thoroughly than having no cue at all. Those four are
  * worked out from what the server sent whole (§12): a ring and hulls (`ventWatch.ts`),
- * and the piece's own signature (`ownBlast.ts`).
+ * the piece's own signature (`ownBlast.ts`), and a hull's own depth (`layerWatch.ts`).
  */
 
 import {
@@ -25,6 +25,7 @@ import {
   type SelfEvent,
 } from '@echoes/shared';
 import { BANG_GAP_S, BANG_S, type BangHeard } from './chargeBang.ts';
+import { CROSSING_S } from './crossing.ts';
 import {
   BURST_S,
   STIR_NEWS_S,
@@ -249,6 +250,8 @@ export interface SelfAudioFrame {
   bursts?: BurstHeard[];
   /** Own mines and depth charges that went off on it — §4, "Your own charge going off". */
   bangs?: BangHeard[];
+  /** The hull in hand crossed the thermocline on it — §9, "Crossing the layer". */
+  crossed?: boolean;
   /** Server-sent events about the player's own force, this tick. */
   events: HeardEvent[];
   /** Echoes from the player's own ping, if one is resolving. */
@@ -303,6 +306,8 @@ export interface SelfSink {
   storm(mix: StormMix, pan: number, news: boolean, now: number): void;
   /** A mine or a depth charge of the player's going off — §4. */
   bang(at: number, bang: BangHeard): void;
+  /** The hull in hand going through the thermocline — §9. The same either way. */
+  crossing(at: number): void;
   /** A vent going off, struck as hard as `level`. */
   eruption(at: number, burst: BurstHeard, level: number): void;
 }
@@ -351,6 +356,7 @@ export class SelfMixer {
   private lastBangAt = Number.NEGATIVE_INFINITY;
   /** The nearest bang that has gone off since the last one sounded. */
   private owed: BangHeard | null = null;
+  private lastCrossingAt = Number.NEGATIVE_INFINITY;
   private readonly stray = lcg(1511);
   /** The camera's turn on the frame being voiced: `SelfAudioFrame.yawRad`. */
   private yawRad: number | ScreenRight = 0;
@@ -478,6 +484,7 @@ export class SelfMixer {
     this.vents(frame, now);
     this.storm(frame, now);
     this.bangs(frame, now);
+    this.crossing(frame, now);
 
     // Returns are scheduled, not fired: §5 wants them ordered by range across
     // a three-second window so the player "literally hears the sweep resolve
@@ -623,6 +630,19 @@ export class SelfMixer {
     this.raise('self', at, BANG_S);
     this.lastBangAt = at;
     this.owed = null;
+  }
+
+  /**
+   * The hull in hand going through the layer. One begun while the last is sounding is the
+   * same one: a player going through the hulls of a group that is crossing takes up each as
+   * it does, and the group went through the once.
+   */
+  private crossing({ crossed }: SelfAudioFrame, now: number): void {
+    if (crossed !== true || now - this.lastCrossingAt < CROSSING_S) return;
+    this.sink.crossing(now);
+    this.count('Crossing');
+    this.raise('self', now, CROSSING_S);
+    this.lastCrossingAt = now;
   }
 
   /** Voice one event. Returns whether a cue actually sounded. */
@@ -788,6 +808,7 @@ export class SelfMixer {
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
     this.lastBangAt = Number.NEGATIVE_INFINITY;
     this.owed = null;
+    this.lastCrossingAt = Number.NEGATIVE_INFINITY;
     this.unclaim();
   }
 
