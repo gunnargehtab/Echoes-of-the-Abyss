@@ -3927,6 +3927,13 @@ export class EchoRenderer {
    * the test is of the line drawn. The ground was also most of the walk's
    * cost, read twice a sample: at a close dolly a model's screen box is
    * hundreds of pixels wide and a traced line crosses it in long segments.
+   *
+   * A sample is a test and not a point of the line (#2401). A straight world
+   * line is straight on screen, so between two vertices the stroke turns
+   * nowhere, and it is given only the samples where a model starts or stops
+   * hiding it. Every sample used to be stroked: beside a base, where the
+   * models' boxes fill the screen, Pixi was building thousands of 2 px lines
+   * a frame.
    */
   private penTo(g: Graphics, x: number, y: number, depthM: number | null): void {
     const pen = this.pen;
@@ -3940,6 +3947,10 @@ export class EchoRenderer {
     const sx = p.x;
     const sy = p.y;
     const wy = p.worldY;
+    // The last sample in sight that the line has passed and not been given.
+    let owed = false;
+    let owedX = 0;
+    let owedY = 0;
     if (pen.held && conn.inkCrosses(pen.sx, pen.sy, sx, sy)) {
       const x0 = pen.x;
       const y0 = pen.y;
@@ -3954,14 +3965,24 @@ export class EchoRenderer {
         const qy = y0 + (y - y0) * t;
         const qwy = wy0 + (wy - wy0) * t;
         const q = conn.projectHeight(qx, qwy, qy, this.walkScratch);
-        if (!q.visible) {
-          pen.open = false;
+        if (q.visible && !conn.inkHidden(qx, qwy, qy, q.x, q.y)) {
+          // A run opens at the sample, and an open one carries on past it.
+          if (pen.open) {
+            owed = true;
+            owedX = q.x;
+            owedY = q.y;
+          } else this.penPoint(g, q.x, q.y, false);
           continue;
         }
-        this.penPoint(g, q.x, q.y, conn.inkHidden(qx, qwy, qy, q.x, q.y));
+        // The run ends at the last sample that was in sight.
+        if (owed) this.penPoint(g, owedX, owedY, false);
+        owed = false;
+        pen.open = false;
       }
     }
-    this.penPoint(g, sx, sy, conn.inkHidden(x, wy, y, sx, sy));
+    const hidden = conn.inkHidden(x, wy, y, sx, sy);
+    if (hidden && owed) this.penPoint(g, owedX, owedY, false);
+    this.penPoint(g, sx, sy, hidden);
     pen.held = true;
     pen.x = x;
     pen.y = y;
