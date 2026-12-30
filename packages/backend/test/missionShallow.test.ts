@@ -162,11 +162,11 @@ describe('the Kell Shoulder, reused across campaigns — docs/mission-shallow.md
     assert.equal(KELL_SHOULDER.floorM, 340, '§11: base floor 340');
   });
 
-  it('puts only the corridor and the slope under the four-hundred-metre line', () => {
+  it('puts only the corridor, the under-run and the slope under the four-hundred-metre line', () => {
     // §1 and §4, as terrain rather than as prose: the Shoulder's floor is
     // 340 m, the Marr Approach's 280 and the Holdfast Gate's 260 — all Shelf,
     // all inside the penalty — and the only water on this map a Directorate
-    // hull can stand in without paying is the spur at 420 and the slope at 900.
+    // hull can stand in without paying is the spur at 420, the under-run at 620 and the slope at 900.
     const shelfFloors = KELL_SHOULDER.regions
       .map((region) => region.floorM!)
       .filter((floor) => depthBandFor(floor) === DepthBand.Shelf);
@@ -315,7 +315,7 @@ describe('altitude, as a cost — docs/mission-shallow.md §4', () => {
     const above = (speed: number) => to1(speed * DIRECTORATE_SHALLOW.SPEED_MULTIPLIER);
     const silent = (speed: number) =>
       to1(speed * DIRECTORATE_SHALLOW.SPEED_MULTIPLIER * SILENT_RUNNING.SPEED_MULTIPLIER);
-    assert.equal(CHORISTER.speed, 40, '§3: the slowest combat hull in the game');
+    assert.equal(CHORISTER.speed, 40, '§3: among the slowest combat hulls in the game');
     assert.deepEqual([above(CHORISTER.speed), silent(CHORISTER.speed)], [32, 17.6]);
     assert.deepEqual([above(SUBMERSIBLE.speed), silent(SUBMERSIBLE.speed)], [48, 26.4]);
     assert.deepEqual([above(CRUISER.speed), silent(CRUISER.speed)], [36, 19.8]);
@@ -913,10 +913,10 @@ describe('the mission runs its length — docs/mission-shallow.md §9, §13', ()
     return -1;
   }
 
-  it('would close ninety seconds early on the reveal’s own pass without the flag', () => {
+  it('would close sixty seconds early on the reveal’s own pass without the flag', () => {
     // §13's row, in the terms this mission needs it: all three terminal rows
     // can be true on the pass that reveals two of them, and a close there
-    // would delete the pack's whole purpose. `endure` at zero ticks stands in
+    // would cut the pack's telegraph to thirty seconds. `endure` at zero ticks stands in
     // for "already true when shown" — the shape `the-slope` has when six
     // Choristers are on the slope at 18:00 with five rows banked.
     const revealed = [0, 1, 2].map((n) => ({
@@ -936,7 +936,7 @@ describe('the mission runs its length — docs/mission-shallow.md §9, §13', ()
     assert.equal(ATTENDING_SHALLOW.runsItsLength, true);
   });
 
-  it('spends the ninety seconds the flag buys on the telegraph', () => {
+  it('spends the sixty seconds the flag buys on the telegraph', () => {
     // §8, §9: the close is a resolve and not a conclusion, because this
     // mission can be lost — so campaign.md §10's sixty seconds are measured,
     // and what pays them is the pack at 17:30 rather than a `say`.
@@ -1398,7 +1398,7 @@ describe('the tide, run out — docs/mission-shallow.md §3, §8', () => {
     assert.equal(first!.tick, ECHO_TICK_INTERVAL);
     assert.equal(first!.peakSig, CRUISER.sigIdle, '§3: the loudest thing the column owns');
     assert.equal(first!.exposure.tier, ResolutionTier.Track);
-    assert.ok(ECHO_TICK_INTERVAL * 50 <= 20 * SIM.TICK_HZ, 'a fiftieth of the first asking');
+    assert.ok(ECHO_TICK_INTERVAL * 50 <= 20 * SIM.TICK_HZ, 'under a fiftieth of the first asking');
 
     // And from the pass after it, for the whole of the rest of the tide, the
     // column is the Cruiser hull's own silent figure and nothing louder.

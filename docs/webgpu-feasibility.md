@@ -18,11 +18,13 @@ rest.
 
 Three of High's shaders are younger than that commit, and the counts and tables below leave them
 out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
-(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). This names every file
-under `game/` whose hooks or shader materials have changed since:
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Shaders the tables do list have been edited
+since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
+that holds a shader and has changed since, whether or not the shader is what changed:
 
 ```bash
-git diff --name-only -G'onBeforeCompile = |new ShaderMaterial' 1b50bed7a -- packages/frontend/src/game
+git diff --name-only 1b50bed7a -- packages/frontend/src/game \
+  | xargs grep -lE 'onBeforeCompile|ShaderMaterial|\bvec[234]\b'
 ```
 
 ## The answer

@@ -499,17 +499,19 @@ withdrawal and lost as a fight, and the document says both.
 ### The failure, and the sounds that precede it
 
 [campaign.md](campaign.md) §10 asks that no mission fail on a timer and that every failure be
-audible sixty seconds out. Three failures, all audible for minutes:
+audible sixty seconds out. Three failures, each told at least a minute out:
 
 - **The closure walks east from 14:00.** Two Corvettes at 85 m/s to x 2,500 by 14:26 and x 4,500
   by 16:54, at Track from the strip long before they are near it (5.28 at 1,310 m). The crossing
   to the slope is 650 m — twenty seconds cruising, thirty-seven silent — against eight for the
   thing chasing.
-- **The Holding's column, if it comes, is fifty-three seconds from the gate to x 2,500.** Silent at the gate it is a
-  smudge; un-silenced at 65 a Cruiser is Track to a submersible out to 2,638 m and Bearing out to
+- **The Holding's column, if it comes, is told by the second asking**, at thirty cumulative seconds
+  of Classification against the ninety that move it, so never less than sixty seconds ahead. Once
+  it moves it is quick: the three Corvettes are at x 2,500 in twenty-six seconds and the two
+  Cruisers in fifty-three. Silent at the gate it is a smudge; un-silenced at 65 a Cruiser is Track to a submersible out to 2,638 m and Bearing out to
   4,869, so it is Track to anything on the strip from the moment it moves and Bearing at the
-  column's own seat, 3,524 m away, at 2.15 through the real path. It moves at 45 m/s against a
-  column that walks at 32.
+  column's own seat, 3,524 m away, at 2.15 through the real path. The Corvettes
+  move at 85 m/s and the Cruisers at 45, against a column that walks at 32.
 - **The pack comes up the slope's west end at 17:30**, loud, ninety seconds before the turn, onto
   exactly the ground a column coming off the western strip comes down onto. A Draymaw hears a
   Directorate hull at ×0.4 ([bestiary.md](bestiary.md) §2) and commits to a cruising Chorister

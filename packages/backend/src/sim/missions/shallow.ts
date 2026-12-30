@@ -389,8 +389,8 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
   fauna: false,
   /**
    * §9, §13 — all three terminal rows can be true on the reveal's own pass at
-   * 18:00, which without the flag would close the tide ninety seconds early
-   * and delete the pack's whole purpose. With it, only `resolve` closes it.
+   * 18:00, which without the flag would close the tide sixty seconds early
+   * and cut the pack's telegraph to thirty. With it, only `resolve` closes it.
    */
   runsItsLength: true,
   /**
@@ -421,7 +421,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
       y: 1250,
       widthM: 5000,
       heightM: 500,
-      note: 'The Grid Spur — the posted closure, east to west. The one Mid-Water ribbon on the map: a Directorate hull that dives to its floor runs at forty again, and standing in it is the offence. The first asking keys on it',
+      note: 'The Grid Spur — the posted closure, east to west. The one Mid-Water ribbon north of the strip: a Directorate hull that dives to its floor runs at forty again, and standing in it is the offence. The first asking keys on it',
     },
     {
       id: 'kell-slope',
@@ -488,7 +488,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
           depthM: SEAT_DEPTH_M,
           role: 'ears',
           armed: true,
-          note: 'The best mobile ears in the game, and one of the only two hulls on the map that hold five of Marr’s six rows at Bearing from one standing (§3, §7)',
+          note: 'The best armed ears in the game, and one of the only two hulls on the map that hold five of Marr’s six rows at Bearing from one standing (§3, §7)',
         },
         {
           tag: 'submersible-east',
@@ -660,7 +660,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
           'four',
           'fourth',
           1225,
-          'The row a submersible stands under at (1225, 1850) and holds the other five from — 325 m and eighteen silent seconds away (§7)'
+          'The row a submersible stands under at (1225, 1850) and holds the other five from — 325 m and twelve silent seconds away (§7)'
         ),
         marrRow(
           'five',
@@ -953,8 +953,12 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
     // transcript is closed whatever it holds.
     ...escortTo(T(16), 2400, "The corridor's own station again, for the last three minutes"),
 
-    // 16:30 — the closure continues east, over the seat the column started in.
-    ...closureTo(T(16, 30), 4500, 'Over the seat the column started in. The tide is being closed'),
+    // 16:30 — the closure continues east, past the seat the column started in.
+    ...closureTo(
+      T(16, 30),
+      4500,
+      'Past the seat the column started in, 650 m north of it. The tide is being closed'
+    ),
 
     // 17:30 — the pack, up the slope's west end, ninety seconds before the
     // turn and onto exactly the ground a column coming off the western strip
@@ -973,7 +977,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
       driveTo: { x: 1000, y: 2550, depthM: PACK_DEPTH_M },
       untilTick: T(18, 30),
       loud: true,
-      note: 'A Draymaw hears a Directorate hull at ×0.4 and commits to a cruising Chorister inside 199 m, a silent one inside 68, and a *descending* one inside 396 — so the order that gets a hull under the line fastest is the order that calls the animals (§8)',
+      note: 'A Draymaw hears a Directorate hull at ×0.4 and commits to a cruising Chorister inside 199 m and a *descending* one inside 396, and to a silent one only after twenty seconds inside 107 — so the order that gets a hull under the line fastest is the order that calls the animals (§8)',
     },
     {
       atTick: T(17, 30),
@@ -992,7 +996,7 @@ export const ATTENDING_SHALLOW: MissionDefinition = {
     stalls(
       T(18),
       'The slope is called. The line is at four hundred and the column is asked to be under it.',
-      '§8, §9: the two withdrawal rows and their marker appear with this line. Ninety seconds, against a column that walks at 32 and 650 m of crossing — twenty seconds cruising, thirty-seven silent'
+      '§8, §9: the two withdrawal rows and their marker appear with this line. Sixty seconds, against a column that walks at 32 and 650 m of crossing — twenty seconds cruising, thirty-seven silent'
     ),
 
     // 19:00 — the tide turns. Korrin reads the count, and then says one

@@ -111,8 +111,8 @@ the riser, and only what stands on its line.
 
 | Hull | Count | Stats | Why |
 | --- | --- | --- | --- |
-| Chorister — the cohort | 12 | **SIG 16 idle / 24 cruise · HYD 75 (95 under the dome) · 200 HP · 40 m/s · 50 m hull** ([units.md](units.md)) | The slowest combat hull in the game, the cheapest, and the one a colossus does not notice. `pressureRating: 3` is authored on every one of them (§13) |
-| Abyssal Submersible — the watch | 6 | **SIG 22 / 28 · HYD 85 · PR-3 · 520 HP · 95 m hull** ([units.md](units.md)) | Four of the 9th Trench Cohort, and the rim's own two at the seats Prospect left them on. The best mobile ears in the game, and the shortest hull a Sounder grinds |
+| Chorister — the cohort | 12 | **SIG 16 idle / 24 cruise · HYD 75 (95 under the dome) · 200 HP · 40 m/s · 50 m hull** ([units.md](units.md)) | Among the slowest combat hulls in the game, the cheapest, and the one a colossus does not notice. `pressureRating: 3` is authored on every one of them (§13) |
+| Abyssal Submersible — the watch | 6 | **SIG 22 / 28 · HYD 85 · PR-3 · 520 HP · 95 m hull** ([units.md](units.md)) | Four of the 9th Trench Cohort, and the rim's own two at the seats Prospect left them on. The best armed ears in the game, and the shortest hull a Sounder grinds |
 | Cantor — the dome | 1 | SIG 35 · HYD 80 · **+25 HYD within 1,200 m, capped at 95** ([units.md](units.md)) | Stood on the lip where the column stopped. Structure, not hull; placed, never moved |
 
 The dome at 5000, 3400 reaches everything the Directorate has on this rim: 403 m to the nearest

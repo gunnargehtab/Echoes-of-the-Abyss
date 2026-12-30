@@ -170,7 +170,7 @@ describe('faction combat kits', () => {
   });
 
   it('a Directorate seeker hears what a Consortium seeker cannot', () => {
-    // §11: their torpedoes carry "the best mobile ears in the game,
+    // §11: their torpedoes carry "the best armed ears in the game,
     // miniaturised". Asserted as an acquisition a baseline seeker fails to make
     // against the same target at the same range.
     assert.ok(

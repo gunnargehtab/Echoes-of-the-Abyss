@@ -200,7 +200,7 @@ export const ATTENDING_ATTENDANCE: MissionDefinition = {
         // Four Abyssal Submersibles, seated at the gallery face. Born to
         // depth: PR-3 is the roster's, no refit, and nothing on this map
         // crushes them at any depth it authors. HYD 85 is the doctrine — the
-        // best mobile ears in the game, carried by the number rather than by a
+        // best armed ears in the game, carried by the number rather than by a
         // special case.
         {
           tag: 'watch-one',
