@@ -296,6 +296,7 @@ function App() {
                   ? { kind: 'mission', missionId: screen.missionId }
                   : { kind: 'board' }
               }
+              {...(screen.kind === 'briefing' ? { briefing: screen.missionId } : {})}
               skip={screen.kind === 'travel' && screen.skipped}
               onSettled={(drew) =>
                 setScreen((current) => onTravel(current, { settled: true, drew }))

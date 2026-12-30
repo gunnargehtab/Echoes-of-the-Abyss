@@ -471,9 +471,8 @@ class StubContext2D {
   fillText(): void {}
   strokeText(): void {}
   /**
-   * A canvas copied unscaled is honest, as the pixel calls are: a skin cut
-   * from one already baked (seabed.ts `cutSeabed`, #1495) would otherwise come
-   * back as zeros a test could not tell from a missing copy. The copy
+   * A canvas copied unscaled is honest, as the pixel calls are: it would
+   * otherwise come back as zeros a test could not tell from a missing copy. The copy
    * replaces what is under it, which is exact only for an opaque source drawn
    * source-over at full alpha with no filter, as every seabed skin is. Every
    * other draw, and every other source, stays a no-op: nothing here composites
