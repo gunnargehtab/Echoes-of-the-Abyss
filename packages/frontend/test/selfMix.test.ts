@@ -1367,4 +1367,21 @@ describe('the player’s own mines and charges going off (§4, #2512)', () => {
     hear(mixer, 3, [at(1)]);
     assert.equal(bangs.length, 2);
   });
+
+  it('owes nothing to a picture that stopped, or a tab that was hidden', () => {
+    const stops: Record<string, (mixer: SelfMixer) => void> = {
+      'the signal dropped': (mixer) => mixer.letGo(),
+      'the tab was hidden': (mixer) => mixer.miss(frame({ tick: 36 })),
+    };
+    for (const [why, stop] of Object.entries(stops)) {
+      const { sink, bangs } = recorder();
+      const mixer = new SelfMixer(sink);
+      hear(mixer, 1, [at(1)]);
+      hear(mixer, 2, [at(1)]);
+      assert.equal(bangs.length, 1, 'the premise: the second is waiting');
+      stop(mixer);
+      hear(mixer, 40);
+      assert.equal(bangs.length, 1, `${why}, and one went off when it came back`);
+    }
+  });
 });

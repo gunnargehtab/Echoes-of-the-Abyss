@@ -747,9 +747,10 @@ export class SelfMixer {
   /**
    * Note a tick nobody could hear, so what is heard next still agrees with the
    * log: an engagement that opened behind a hidden tab is not a new one when the
-   * tab comes back (docs/ui-ux.md §5).
+   * tab comes back (docs/ui-ux.md §5), and a bang still waiting then is old news.
    */
   miss(frame: SelfAudioFrame): void {
+    this.owed = null;
     for (const event of frame.events) {
       if (event.kind === SelfEventKind.Damaged) this.underFireTick.set(event.unitId, frame.tick);
     }
@@ -766,6 +767,7 @@ export class SelfMixer {
     this.worldGain = 1;
     this.hushUntil = 0;
     this.shots = 0;
+    this.owed = null;
   }
 
   reset(): void {

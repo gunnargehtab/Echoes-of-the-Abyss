@@ -8743,12 +8743,15 @@ export class EchoRenderer {
     };
   }
 
-  /** How far a place on the ground is from the ear, and where across the picture. */
-  private fromEar({ x, y }: { x: number; y: number }): { rangeM: number; pan: number } {
+  /** How far a place is from the ear over the ground, and where across the picture. */
+  private fromEar({ x, y, depth }: { x: number; y: number; depth?: number }): {
+    rangeM: number;
+    pan: number;
+  } {
     const ear = this.earPosition();
     return {
       rangeM: Math.hypot(x - ear.x, y - ear.y),
-      pan: this.heardPan(x - ear.x, y - ear.y, undefined),
+      pan: this.heardPan(x - ear.x, y - ear.y, depth),
     };
   }
 

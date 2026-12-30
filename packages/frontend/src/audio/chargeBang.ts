@@ -24,7 +24,7 @@ export interface BangHeard {
 
 /** How far from the ear one is as dull and as quiet as it gets, metres. TUNABLE. */
 export const BANG_FAR_M = 2400;
-/** What of its level is left there: it is the player's own, and is never lost. SPEC — §4. */
+/** What of its level is left there. TUNABLE, and never under §4's half: it is the player's own. */
 const FAR_LEVEL = 0.8;
 /** Seconds the rest of the mix stands back for one: to the end of the second thud. */
 export const BANG_S = 1.1;

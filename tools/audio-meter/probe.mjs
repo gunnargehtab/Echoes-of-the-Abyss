@@ -471,7 +471,7 @@ cue('eruption-far', 'world', { bursts: [{ pan: 0, near: 0.3, caught: false }] })
 /** An own mine or charge going off: beside the ear, and as far from it as it dulls. */
 cue('bang', 'self', { bangs: [{ pan: 0, near: 1 }] });
 cue('bang-far', 'self', { bangs: [{ pan: 0, near: 0 }] });
-/** Twelve on one tick, which are one, and twelve in a string, a seventh of a second apart. */
+/** Twelve on one tick, which are one, and nine in a string, a snapshot apart. */
 cue('bang-x12', 'self', { bangs: Array.from({ length: 12 }, () => ({ pan: 0, near: 1 })) });
 add('cue:bang-string', { bus: 'self', seconds: CUE_S }, (now, i) => ({
   self: i >= AT && i < AT + 9 ? { bangs: [{ pan: 0, near: 1 }] } : {},
