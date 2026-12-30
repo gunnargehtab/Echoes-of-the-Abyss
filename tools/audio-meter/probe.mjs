@@ -468,6 +468,14 @@ cue('loss-to-a-blow', 'self', {
 cue('eruption', 'self', { bursts: [{ pan: 0, near: 1, caught: true }] });
 cue('eruption-near', 'world', { bursts: [{ pan: 0, near: 1, caught: false }] });
 cue('eruption-far', 'world', { bursts: [{ pan: 0, near: 0.3, caught: false }] });
+/** An own mine or charge going off: beside the ear, and as far from it as it dulls. */
+cue('bang', 'self', { bangs: [{ pan: 0, near: 1 }] });
+cue('bang-far', 'self', { bangs: [{ pan: 0, near: 0 }] });
+/** Twelve on one tick, which are one, and nine in a string, a snapshot apart. */
+cue('bang-x12', 'self', { bangs: Array.from({ length: 12 }, () => ({ pan: 0, near: 1 })) });
+add('cue:bang-string', { bus: 'self', seconds: CUE_S }, (now, i) => ({
+  self: i >= AT && i < AT + 9 ? { bangs: [{ pan: 0, near: 1 }] } : {},
+}));
 /**
  * The Sounder's answering call (§5), which is eight seconds long: alone, and where the
  * world bus is lowest, at full plant with a contact arriving. The two have to read the
@@ -540,11 +548,13 @@ for (const fleetSig of [35, 80]) {
 }
 /**
  * A fight at full plant, and the same one being lost: two hulls and then a third,
- * which is a new sound only for being two seconds later.
+ * which is a new sound only for being two seconds later. And the same one over the
+ * player's own minefield, where three go off in a row and then one alone.
  */
-for (const [name, lostOn] of [
-  ['fight', []],
-  ['losing-a-fight', [20, 24, 34]],
+for (const [name, lostOn, minesOn] of [
+  ['fight', [], []],
+  ['losing-a-fight', [20, 24, 34], []],
+  ['mining-a-fight', [], [20, 21, 23, 34]],
 ]) {
   add(`scene:${name}`, { seconds: BED_S }, (_, i) => ({
     self: {
@@ -556,6 +566,7 @@ for (const [name, lostOn] of [
           : []),
         ...(lostOn.includes(i) ? happened(SelfEventKind.Lost) : []),
       ],
+      bangs: minesOn.includes(i) ? [{ pan: 0.4, near: 0.8 }] : [],
     },
     contacts: SORROWGATE.map((each) => ({ ...each, biome: Biome.OpenWater })),
     tuned: around(Biome.OpenWater),

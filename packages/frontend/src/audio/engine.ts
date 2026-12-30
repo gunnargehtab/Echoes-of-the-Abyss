@@ -57,6 +57,7 @@ import {
   type Spatialisation,
 } from './contactMixer.ts';
 import { ContactVoice, playLockTone } from './contactVoice.ts';
+import { playBang } from './chargeBang.ts';
 import { StirBed, playEruption, stirMixFor } from './eruption.ts';
 import { StormBed, stormMixFor } from './storm.ts';
 import { ensureTailNoise } from './tail.ts';
@@ -718,6 +719,7 @@ export class AudioEngine {
       // promises is never buried.
       sounderCall: (at) => playSounderCall(context, worldTrim, at),
       loss: (at) => playLoss(context, self, at),
+      bang: (at, { pan, near }) => playBang(context, self, at, this.heardPan(pan), near),
       // The interface's own voice, the ui bus's first producer. The other is
       // `interfaceCue` below, which answers a click rather than the tick.
       notice: (at, lift) => playNotice(context, ui, at, lift),

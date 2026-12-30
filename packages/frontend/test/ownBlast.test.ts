@@ -38,7 +38,7 @@ import {
   siltAt,
   WhiteFlashes,
 } from '../src/game/blastTime.ts';
-import { blastReachM, blastStrength, hasGoneOff } from '../src/game/ownBlast.ts';
+import { blastReachM, blastStrength, GoneOff, hasGoneOff } from '../src/game/ownBlast.ts';
 import { PerspectiveView } from '../src/game/PerspectiveView.ts';
 import { createHost, HeadlessWebGLRenderer, pumpAnimationFrames } from './support/headless.ts';
 import { cannedSnapshot, cannedTerrain } from './support/cannedMatch.ts';
@@ -89,6 +89,19 @@ describe('which own pieces have gone off', () => {
     for (const kind of [OrdnanceKind.Torpedo, OrdnanceKind.Noisemaker]) {
       for (const sig of [2, 60, 70, 90, 100]) assert.equal(hasGoneOff(piece({ kind, sig })), false);
     }
+  });
+
+  it('gives each the once, and a new piece under a spent one’s id again', () => {
+    const goneOff = new GoneOff();
+    const ids = (...ordnance: OwnOrdnance[]) => goneOff.read(ordnance).map(({ id }) => id);
+    assert.deepEqual(ids(gone({ id: 1 }), piece({ id: 2 })), [1]);
+    // It rings on through a snapshot or two, and another goes off beside it.
+    assert.deepEqual(ids(gone({ id: 1 }), gone({ id: 2 })), [2]);
+    assert.deepEqual(ids(gone({ id: 2 })), []);
+    assert.deepEqual(ids(piece({ id: 1 })), []);
+    assert.deepEqual(ids(gone({ id: 1 })), [1], 'the next piece to take that id');
+    goneOff.reset();
+    assert.deepEqual(ids(gone({ id: 1 })), [1], 'another match’s');
   });
 
   it('burns by its bang’s SIG on gate 3’s curve', () => {

@@ -3,8 +3,9 @@
 A player's own mine and depth charge went off with nothing drawn but their lamp at full for 0.6 s
 ([#2512](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2512)). At High the whole blast is drawn now: a
 flash, a pressure front out to the blast's own reach, the gas, the bubbles it climbs away as, and the silt it throws off
-the floor. Low is as it was. [art-direction.md](../../art-direction.md), "UI FX", has the rule and its numbers, TUNABLE
-until the owner accepts the look.
+the floor. In the world Low is as it was, and at either quality it is heard and has a row in the log.
+[art-direction.md](../../art-direction.md), "UI FX", has the look's rule and its numbers, TUNABLE until the owner accepts
+it.
 
 Low went the same day, when the owner made High the one standard ([graphics-standards.md](../../graphics-standards.md)
 gate 6). What this page shows of it was taken before that, and the scripts here film a match as every match is drawn now.
@@ -107,6 +108,30 @@ frame, so here they link as they are first drawn. With
 [links-init.js](../issue-2259/links-init.js) standing in for the extension a GPU's driver has, all are asked for ahead:
 113 links before the first charge, and 113 still after it and after a mine ([links-readings.json](links-readings.json)).
 
+## Its bang, and the log
+
+![A whole frame 0.3 s after a real charge. The contact log's two newest rows are "Depth Charge went off", with its bearing and range, and the battle site it left](log-row.jpg)
+
+In that match the mix played one bang and no other cue of the player's own (`window.__audioProbe().selfCues`), and the log
+wrote its row on the same update. Neither depends on the graphics quality (`packages/frontend/test/bangRecord.test.ts`).
+
+What it measures at the output, the loudest 400 ms in LUFS, the middle of five runs of
+`node tools/audio-meter/meter.mjs --case 'cue:bang*,cue:blow,cue:breaking-silence,cue:exposure,scene:fight,scene:mining-a-fight'`:
+
+| | Loudest 400 ms |
+| --- | ---: |
+| Breaking silence, for comparison | -17.2 |
+| One beside the ear | -18.5 |
+| A blow, for comparison | -20.3 |
+| One 2.4 km away | -22.9 |
+| Twelve on one tick | -18.3 |
+| Nine in a row, a snapshot apart | -16.8 |
+| A fight at full plant, and the same with four of the player's mines in it | -16.8, -15.7 |
+| An enemy's ping lighting a hull, the loudest cue there is | -12.7 |
+
+[audio-direction.md](../../audio-direction.md) §4, "Your own charge going off", has the rule, and
+[ui-ux.md](../../ui-ux.md) §5 the row's.
+
 ## Nothing moves without a blast
 
 **At High** a frame with no blast in it is drawn by the program it always was. The composite's text and the bloom
@@ -114,8 +139,8 @@ prefilter's were read off the class on `main` at `aeaee22fe` and on this branch:
 A blast's light is in two programs of its own, and `packages/frontend/test/ownBlast.test.ts` holds which of them draws a
 frame.
 
-**At Low** nothing is drawn for a blast but what always was. With nothing going off, the opening fleet at three cameras,
-two takes of `main` beside this branch, the page's clock standing at the same moment in each
+**At Low** nothing is drawn in the world for a blast but what always was. With nothing going off, the opening fleet at
+three cameras, two takes of `main` beside this branch, the page's clock standing at the same moment in each
 ([low-control/](low-control)):
 
 ```sh
@@ -141,7 +166,6 @@ room's own clock, which no two takes share to the tick: hulls, their rings, the 
 - **What it costs on a GPU**, and any frame of one. Both are owed on #1637.
 - **A blast under an enemy.** The mock-up's stage tried three times, and no contact ever reached the client there. A
   contact is drawn on the canvas after the blast, as the ships' rings here are.
-- **The bang.** It is silent until the sound comes, in a change of its own.
 - **The colour-vision palettes.** They run once, when the look is accepted. A blast takes the navy's glow from the palette
   in use.
 
@@ -159,4 +183,4 @@ python3 docs/screenshots/issue-2512/sheet.py /tmp/takes
 
 [art-direction.md](../../art-direction.md) ("UI FX", "Two layers, two laws") ·
 [graphics-standards.md](../../graphics-standards.md) (gate 6) · [map-visuals.md](../../map-visuals.md) §8 ·
-[ui-ux.md](../../ui-ux.md) §11 · [issue-2259](../issue-2259/README.md) (a lost hull's wreck)
+[ui-ux.md](../../ui-ux.md) §5 and §11 · [audio-direction.md](../../audio-direction.md) §4 · [issue-2259](../issue-2259/README.md) (a lost hull's wreck)

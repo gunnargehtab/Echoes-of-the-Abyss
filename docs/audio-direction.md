@@ -161,6 +161,21 @@ A hull or a building of the player's that is gone is the largest thing that can 
 
 **One sound, whatever took it and however many went.** A Freighter takes its hold down with it on one tick, and a fight being lost loses hulls seconds apart, so a second loss inside the first's second and a half is the first one still (§5). The log has a row for each, and says what took it where the player may be told ([ui-ux.md](ui-ux.md) §5). A sound for each cause would be five to learn, for news that has no answer.
 
+### Your own charge going off
+
+A mine or a depth charge of the player's goes off at SIG 90 or 85, where a ping is 95, and the mix said nothing of it (#2512). It is seen ([art-direction.md](art-direction.md#ui-fx)), and the log has a row for it that goes to where it was ([ui-ux.md](ui-ux.md) §5).
+
+**It is a crack, and then the gas.** The crack is over in a tenth of a second. Under it the water is thrown back, and falls in on the gas and is thrown back again: two softer thuds, 0.55 and 0.95 s after the crack, when the gas in the picture falls in. Then what is left of it goes up in bubbles. The three do not keep time, since a beat is the Consortium's (§8), and no part of them slides, since falling is the Lid's *dive* and rising is owed to *rise*.
+
+| Where it goes off | What the mix does | Why |
+| --- | --- | --- |
+| **Beside the ear** | Whole, on its side of the picture. It stands under a broken silence and over a blow | News, and the player's own: they laid it |
+| **Farther off** | On its side still, and duller: the crack goes first and the thuds last. It is never under half of what it is beside the ear | It is told wherever it is, because a mine has gone off somewhere the player is not looking more often than not |
+
+**It says that one went off, and where.** What it hit is the target's to say, on the health bar of a contact held at Track ([ui-ux.md](ui-ux.md) §4). A torpedo's end has no sound, because its launcher is never told what it found ([systems-combat.md](systems-combat.md) §5).
+
+**A field is one sound for each moment of it.** Those that go off on one tick are one bang, the nearest's, and another is not begun inside 0.3 s of the last: the ones between are in the next. The first is with the picture. One that begins within 1.1 s of the last strays from its snapshot by up to 0.15 s, as the player's guns do (§5), or a field going off was an exact beat too. Struck once for each, twelve charges on one tick came to 10 dB over the one, and over the exposure strike, which nothing may be (§12).
+
 ### An eruption
 
 A vent takes hull from whatever stands over it, and gives twenty-five seconds' warning first ([hazards.md](hazards.md) §1). The warning was to the eye alone: a ring closing on a part of the chart the player may not be looking at (#2234). In three counted matches on the Ventfront Divide, vents took twelve hulls. Of 336 warnings, one for each commander each time, 75 were to a commander with a hull in the ring, and 40 of those still had one there when it went off.
@@ -811,6 +826,7 @@ played (#2229). Through the engine that ships, in LUFS at the output:
 | A ping, with the two contacts it finds | | -16.8 |
 | Breaking silence | | -17.3 |
 | A hull or a building lost | | -18.4 |
+| An own mine or charge going off, beside the ear and 2.4 km from it | | -18.5, -22.9 |
 | A vent going off under a hull, and beside the ear | | -19.0, -25.1 |
 | A ping that finds nothing | | -19.8 |
 | A blow | | -20.3 |
@@ -1002,8 +1018,9 @@ directly: `EchoSnapshot.exposure` says how well the player is currently seen, an
 lit, was hit, ran out of work, was lost. All of it is resolved information about the player's own
 units, so it leaks nothing, and the alternative was guessing. A SIG jump could be a broken
 silence, a discharge or a descent; "am I being pinged" cannot be read off own-SIG at all,
-and §5's cue is far too loud to fire on a guess. Two things are worked out by the client all the
-same, the corridor and the vent or storm on a hull, and what makes them no guess is below.
+and §5's cue is far too loud to fire on a guess. Three things are worked out by the client all
+the same, the corridor, the vent or storm on a hull and an own charge going off, and what makes them no
+guess is below.
 
 **A blow on the hull is audible once per engagement.** The `Damaged` event fires for
 violence only — a gun, ordnance, a creature — never for crush attrition or the shallow
@@ -1179,6 +1196,11 @@ server's, sent to this player as they stand, the hulls are the player's own, and
 what is within that ring by the same distance from the same centre (`applyEruption`). A storm is read the
 same way (§4, "A storm"; `applyStorm`).
 
+**An own charge going off is the third** (§4, "Your own charge going off", #2512). The server lists
+the player's own pieces with the SIG each stands at, and a mine or a charge is louder than it stands
+at only while it rings, in a Spore Veil too (`hasGoneOff`). The picture starts a blast by the
+same test, so the ear and the eye have one.
+
 **What this document asks for and the mix does not do.** One of these is deliberate. The Abyssal
 Trench's *axial* behaviour needs PF as a function of bearing, which the simulation does not
 model, and voicing it would be the mix claiming to know something the game does not. The rest are
@@ -1239,7 +1261,7 @@ Information outranks a voice: a contact arriving mid-sentence dips the speaker a
 | Exposure (§5) | 0.55 | 0.3 | 0.3 | 0.3 |
 | A contact arriving, for as long as it is news (§3) | — | 0.55 | 0.3 | 0.3 |
 | **A line** | — | — | **1** | 0.5 |
-| An own cue — the ping, a broken silence, a blow, a loss, the bite, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
+| An own cue — the ping, a broken silence, a blow, a loss, the bite, an own charge going off, a vent waking or going off under a hull, a storm gathering or setting in on one | — | — | 0.55 | 0.3 |
 | The world | — | — | — | 0.55 |
 
 **The last row is the Sounder's call and nothing else's** (§5). The water under everything is not an event and must not hold the score down for a whole match, so the bus sounding is not a claim on it.

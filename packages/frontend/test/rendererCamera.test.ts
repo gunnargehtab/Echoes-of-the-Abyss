@@ -16,6 +16,8 @@ import {
   FREE_WATER_OPENING,
   MOVEMENT,
   onTheGround,
+  ORDNANCE,
+  OrdnanceKind,
   ResolutionTier,
   SelfEventKind,
   StructureKind,
@@ -1607,6 +1609,55 @@ describe('the ear turns with the camera (#1324)', () => {
       const echo = returnPan(0, 600, 0, away);
       assert.ok(echo < 0, 'the contact is drawn on the left');
       assert.ok(Math.abs(echo - sounded) < 1e-6, `the echo at ${echo}, its contact at ${sounded}`);
+    } finally {
+      world.teardown();
+    }
+  });
+
+  it('pans an own charge going off where a contact in its place is, in flight as in orbit', async () => {
+    const world = await boot({ controlsStudy: true });
+    try {
+      const template = cannedSnapshot().contacts.find((c) => c.tier === ResolutionTier.Track)!;
+      let tick = 1000;
+      /** One going off at a place, and a contact there: where the mix is told each of them is. */
+      const pansAt = (x: number, y: number, depth: number): { bang: number; contact: number } => {
+        world.frame(2);
+        world.log.calls.length = 0;
+        tick += 12;
+        const spent = {
+          id: tick,
+          kind: OrdnanceKind.DepthCharge,
+          heading: 0,
+          sig: ORDNANCE.DEPTH_CHARGE.SIG_DETONATION,
+          remainingS: 0,
+        };
+        world.chart.applySnapshot({
+          ...cannedSnapshot(tick),
+          contacts: [{ ...template, id: 7777, x, y, depth }],
+          ordnance: [{ ...spent, x, y, depth }],
+        });
+        const told = (name: string) => world.log.calls.filter((c) => c.name === name).at(-1)!;
+        const { bangs } = told('onSelfAudio').args[0] as SelfAudioFrame;
+        const { entries } = told('onContactAudio').args[0] as ContactAudioFrame;
+        assert.equal(bangs!.length, 1, 'the premise: it went off');
+        const bearing = entries.find((entry) => entry.id === 7777)!.bearing;
+        return { bang: bangs![0]!.pan, contact: panFor(ResolutionTier.Track, bearing) };
+      };
+      world.conn.focusWorld(2000, 2000, 1000);
+      const orbit = pansAt(2300, 2000, 1500);
+      assert.ok(orbit.bang > 0, 'it is on the right');
+      assert.ok(Math.abs(orbit.bang - orbit.contact) < 1e-6);
+
+      world.conn.raiseFocusBy(world.conn.focusDepth() - 300);
+      world.chart.toggleNavigation();
+      assert.equal(world.conn.flying, true);
+      // Far under the eye and a little to one side of it, so nearly in the middle of what it
+      // sees. The height left out, that was hard in one ear.
+      const eye = world.conn.eyePosition;
+      const flight = pansAt(eye.x + 50, eye.y, eye.depthM + 1800);
+      const { bang, contact } = flight;
+      assert.ok(Math.abs(bang - contact) < 1e-6, `the bang at ${bang}, a contact at ${contact}`);
+      assert.ok(Math.abs(bang) < 0.3, `${bang} for one almost straight below`);
     } finally {
       world.teardown();
     }

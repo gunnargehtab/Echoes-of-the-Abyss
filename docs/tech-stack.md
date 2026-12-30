@@ -542,8 +542,10 @@ reported as invalid rather than dropping an arrival into a game already under wa
 | Changing your pick clears your ready | `MatchRoom` | Otherwise "everyone is ready" can be true of a roster nobody has looked at since it last changed |
 | Disconnected players are not waited on | `everyoneIsReady` | One closed tab should not hold three other people hostage |
 
-`LIFECYCLE.MIN_PLAYERS` is **1**, deliberately: until there is an AI opponent, a solo lobby
-is the only way to exercise the game at all. It becomes 2 the day one exists.
+`LIFECYCLE.MIN_PLAYERS` is **1**, deliberately, and it stays 1 now that there is an AI
+opponent. A mission seats exactly one player, so a minimum of 2 would refuse the whole
+campaign. A commander alone in a skirmish's ready room may ready too, and the room says they
+will go in alone rather than refusing ([ui-ux.md](ui-ux.md) §14, "The ready room").
 
 The lobby rules are pure functions over a roster rather than methods on the room, because a
 Colyseus room is a network object — transports, timers, a matchmaker listing — and none of
