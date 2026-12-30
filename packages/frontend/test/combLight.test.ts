@@ -1,7 +1,7 @@
 /**
- * A comb jelly as eight seams of light at the High graphics quality
+ * A comb jelly as eight seams of light
  * (docs/art-direction.md, "A comb jelly is eight seams of light"; #1858).
- * What that section promises: at High the comb jelly's file is drawn as a
+ * What that section promises: the comb jelly's file is drawn as a
  * faint membrane in a token of its own, the second hue of the crater's life;
  * the eight comb rows its file marks are the light, as a brighter membrane
  * and as points hung along each row; waves of light run down the rows on the
@@ -98,7 +98,7 @@ describe('a comb jelly is eight seams of light (#1858)', () => {
     }
   });
 
-  it('draws the file as a membrane at High, reads its eight rows, and leaves the plain template alone', async () => {
+  it('draws the file as a membrane, reads its eight rows, and leaves the plain template alone', async () => {
     const spec = propSpec('env-comb-jelly')!;
     assert.equal(spec.glint, 'comb');
     assert.equal(spec.life, true);
@@ -108,14 +108,14 @@ describe('a comb jelly is eight seams of light (#1858)', () => {
     // The plain template is stone under the rig, as every prop's: no membrane.
     assert.equal(plain.comb, undefined);
     for (const part of plain.parts) assert.ok(part.material instanceof MeshStandardMaterial);
-    // High's is every part a membrane: one skin, and the rows' ridges.
+    // The lit one's is every part a membrane: one skin, and the rows' ridges.
     assert.ok(high.comb !== undefined);
     assert.deepEqual(high.parts.map((part) => part.material.name).sort(), [
       'comb_rows',
       'comb_skin',
     ]);
     // Its mouth is a dark band in the rows' material, two triangles: light
-    // cannot draw dark, so High leaves it undrawn and uncounted.
+    // cannot draw dark, so it is left undrawn and uncounted.
     assert.equal(plain.trianglesPerInstance, spec.triBudget);
     assert.equal(high.trianglesPerInstance, plain.trianglesPerInstance - 2);
     for (const part of high.parts) {

@@ -21,7 +21,7 @@
  * that counts them reads the match, not the change.
  *
  * `--floor` is a second take of the first frame's build. A live match never
- * frames alike twice, so a Low-unchanged figure means nothing without the
+ * frames alike twice, so an unchanged-frame figure means nothing without the
  * noise beside it, and it goes in the same table: the floor row first, the
  * pair under it. Before this script one round's floor quoted a take of `main`
  * that was never committed, and two critics could not reproduce it (#1892).

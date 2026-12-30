@@ -3,6 +3,11 @@
  * given within-region shape, lit per pixel by the same model as everything
  * else.
  *
+ * Two grounds come of it. The Rift's chart, behind the campaign board, wears a
+ * painted skin with its light shaded in (`shadeSeabed`). A match's ground is lit
+ * as it is drawn, so its bake hands over what a light needs of each pixel
+ * instead (`lightSeabed`, litGround.ts).
+ *
  * The vector terrain pass could only shade whole 250 m cells, so a region
  * authored as one flat rectangle rendered as one flat rectangle — relief
  * landed only at the seams. This bake gives the light something to find
@@ -74,35 +79,35 @@ export interface BakeOptions {
   pxPerCell?: number;
   /** Whether the detail field and the mottle shape the bake; true unless given. */
   detail?: boolean;
+}
+
+/** How a lit bake is taken: a skin's options, and the worn edges only a match's ground has. */
+export interface LitBakeOptions extends BakeOptions {
   /**
    * The free-water study's eroded cell edges (`erodedGroundAtM`), given the
    * rock top the heightfield stands its mesas on, and whether coral is cut in
-   * benches; undefined on every shipped map but `ERODED_MAPS` at High, which
-   * bakes the authored step as it always has. With `ribbed`, each lit pixel
-   * also says how much of a wall its ground is (`LitBake.albedo`).
+   * benches; undefined on every shipped map but `ERODED_MAPS`, which bakes the
+   * authored step. With `ribbed`, each pixel also says how much of a wall its
+   * ground is (`LitBake.albedo`).
    */
   eroded?: { rockTopM: number; benched?: boolean; ribbed?: boolean };
-  /**
-   * The High graphics quality's lit ground (litGround.ts): what a light needs
-   * of each pixel, written beside the skin the bake shades, the whole map's
-   * pixels, row-major and RGBA, as `eroded.floors` is taken. Undefined at
-   * Low, which bakes its light in and reads neither.
-   *
-   * `albedo` is the fill and its mottle, sRGB, with no depth and no relief
-   * shaded in: every fill and the stone lifted by one gain, so their order
-   * holds (`LIT_ALBEDO_GAIN`). Its alpha is whole, but where a wall is to be
-   * carved: there it is 1 less the ground's `wallShare` (wallRibs.ts), which
-   * the opaque ground never blends by. `relief` is data: the drawn surface's normal
-   * in R (east) and B (south), 0.5 level, and in G the darkening the bake
-   * gives a cliff's rim, its lee and a stone's scour, which no light here
-   * casts. `heightPerDepthM` is the drawn column's scale, world metres of
-   * height per metre of depth (perspectiveTerrain.ts, which imports this
-   * module): the normal is the drawn ground's, not the authored one's.
-   */
-  lit?: LitBake;
 }
 
-/** Where a bake writes the lit ground's pixels (`BakeOptions.lit`). */
+/**
+ * Where a bake writes the lit ground's pixels (litGround.ts): what a light needs
+ * of each, over the whole map, row-major and RGBA.
+ *
+ * `albedo` is the fill and its mottle, sRGB, with no depth and no relief
+ * shaded in: every fill and the stone lifted by one gain, so their order
+ * holds (`LIT_ALBEDO_GAIN`). Its alpha is whole, but where a wall is to be
+ * carved: there it is 1 less the ground's `wallShare` (wallRibs.ts), which
+ * the opaque ground never blends by. `relief` is data: the drawn surface's normal
+ * in R (east) and B (south), 0.5 level, and in G the darkening the bake
+ * gives a cliff's rim, its lee and a stone's scour, which no light here
+ * casts. `heightPerDepthM` is the drawn column's scale, world metres of
+ * height per metre of depth (perspectiveTerrain.ts, which imports this
+ * module): the normal is the drawn ground's, not the authored one's.
+ */
 export interface LitBake {
   albedo: Uint8Array;
   relief: Uint8Array;
@@ -447,7 +452,7 @@ export function mottleFactor(xM: number, yM: number, seed: number, mottle: numbe
 
 /**
  * SPEC (docs/map-visuals.md §4, "The Kelp Labyrinth's clause"): the shipped
- * maps drawn on the study's eroded ground, at High alone. The owner accepted
+ * maps drawn on the study's eroded ground. The owner accepted
  * the first on 27 December 2026 (#2417), and the second the day after ("The
  * Ventfront Divide's clause", #2449). Named one by one, because each map's
  * walls, reefs and roofs are looked at before it joins.
@@ -459,8 +464,8 @@ export const ERODED_MAPS: ReadonlySet<string> = new Set([
 
 /**
  * TUNABLE — the free-water study's drawn ground between cell centres
- * (docs/free-water-slice.md §9, "Crater walls"), which `ERODED_MAPS` wear at
- * High. Off on every other shipped map, and on every one at Low.
+ * (docs/free-water-slice.md §9, "Crater walls"), which `ERODED_MAPS` wear.
+ * Off on every other shipped map, and on the Rift's chart.
  *
  * The study rounds its cells and wanders their edges (roundedCells.ts), and
  * draws its ground across those edges: a floor that climbs across each, a rock face with a foot
@@ -1047,10 +1052,10 @@ const linearLuminance = (color: number): number =>
   0.0722 * srgbDecode(color & 0xff);
 
 /**
- * The one gain that lifts a Low fill to a lit ground's albedo: what takes the
+ * The one gain that lifts a chart fill to a lit ground's albedo: what takes the
  * palest biome fill to `HIGH_GRAPHICS.GROUND.ALBEDO_LUMINANCE`, linear. Every
  * fill and the stone take the same gain, so a trench stays the darkest ground
- * and stone stays under the palest fill, as the Low ramp holds them
+ * and stone stays under the palest fill, as the chart's ramp holds them
  * (palette.ts `ROCK_FACE`); only the light is new.
  */
 export const LIT_ALBEDO_GAIN =
@@ -1117,24 +1122,62 @@ export interface SeabedPixels {
 }
 
 /**
- * Shade one cell rectangle of the seabed, pure and canvas-free.
+ * Paint one cell rectangle of the seabed's skin, pure and canvas-free: the
+ * Rift's chart, whose light is shaded in (worldOverview.ts, a region's detail).
  *
- * The whole bake is this over every cell; a ground delta is this over the
- * cells it touched plus one ring, because both passes reach into their
- * neighbours — the floor and the relief parameters interpolate across cell
- * centres, and the cliff treatments look one cell out for the other kind of
- * ground — and one cell is as far as either reaches. The result is identical
- * to the same pixels of a full bake, which is the promise the partial rebuild
- * stands on and the tests hold.
+ * The whole bake is this over every cell, and any part of it is this over the
+ * cells of that part: both passes reach into their neighbours — the floor and
+ * the relief parameters interpolate across cell centres, and the cliff
+ * treatments look one cell out for the other kind of ground — and one cell is
+ * as far as either reaches. The result is identical to the same pixels of a full
+ * bake, which is the promise a sliced bake and a ground delta stand on, here and
+ * in `lightSeabed`, and the tests hold.
  */
 export function shadeSeabed(
   terrain: TerrainPayload,
   seed: number,
   range: SeabedRange,
   rect: CellRect,
-  stones: readonly StoneSeat[] = [],
   options: BakeOptions = {}
 ): SeabedPixels {
+  const ppc = options.pxPerCell ?? SEABED_PX_PER_CELL;
+  const x = Math.max(0, rect.col0) * ppc;
+  const y = Math.max(0, rect.row0) * ppc;
+  const w = Math.min(terrain.cols, rect.col1 + 1) * ppc - x;
+  const h = Math.min(terrain.rows, rect.row1 + 1) * ppc - y;
+  const data = new Uint8ClampedArray(w * h * 4);
+  bakeCells(terrain, seed, range, rect, [], options, data, null);
+  return { x, y, w, h, data };
+}
+
+/**
+ * Write one cell rectangle of a match's lit ground (`LitBake`), by the same
+ * promise as `shadeSeabed`: a part written alone is the same pixels of the whole.
+ * `stones` are the seated ones, whose scours darken the silt round them.
+ */
+export function lightSeabed(
+  lit: LitBake,
+  terrain: TerrainPayload,
+  seed: number,
+  range: SeabedRange,
+  rect: CellRect,
+  stones: readonly StoneSeat[] = [],
+  options: LitBakeOptions = {}
+): void {
+  bakeCells(terrain, seed, range, rect, stones, options, null, lit);
+}
+
+/** The walk both take over a rectangle's pixels, writing a skin (`paint`) or a lit ground. */
+function bakeCells(
+  terrain: TerrainPayload,
+  seed: number,
+  range: SeabedRange,
+  rect: CellRect,
+  stones: readonly StoneSeat[],
+  options: LitBakeOptions,
+  paint: Uint8ClampedArray | null,
+  lit: LitBake | null
+): void {
   const { cols, rows, cellM } = terrain;
   const ppc = options.pxPerCell ?? SEABED_PX_PER_CELL;
   const detail = options.detail ?? true;
@@ -1246,8 +1289,6 @@ export function shadeSeabed(
   // for the vector pass — one tuning, both renderers, and the overview's
   // 1,000 m cells shaded by the same slope as the mission's.
   const outW = x1 - x0;
-  const outH = y1 - y0;
-  const data = new Uint8ClampedArray(outW * outH * 4);
   const dropScale = (ppc / 2) * (WORLD.DETAIL_CELL_M / cellM);
 
   /**
@@ -1296,9 +1337,9 @@ export function shadeSeabed(
    * relief alone.
    */
   const wallAt = (px: number, py: number): number => {
-    if (eroded?.ribbed !== true || options.lit === undefined) return 0;
+    if (eroded?.ribbed !== true || lit === null) return 0;
     const i = (py - ey0) * ew + (px - ex0);
-    const slope = (HIGH_GRAPHICS.GROUND.RELIEF_GAIN * options.lit.heightPerDepthM) / (2 * mPerPx);
+    const slope = (HIGH_GRAPHICS.GROUND.RELIEF_GAIN * lit.heightPerDepthM) / (2 * mPerPx);
     const east = ground[i + (px < w - 1 ? 1 : 0)]! - ground[i - (px > 0 ? 1 : 0)]!;
     const south = ground[i + (py < h - 1 ? ew : 0)]! - ground[i - (py > 0 ? ew : 0)]!;
     return wallShare(1 / Math.hypot(east * slope, 1, south * slope));
@@ -1335,36 +1376,25 @@ export function shadeSeabed(
       const xM = px * mPerPx;
       const yM = py * mPerPx;
 
-      let color: number;
+      let color = 0;
       // Under the study the stone is where the drawn coast says, not the cell.
       const stone = coast !== null ? coast[(py - ey0) * ew + (px - ex0)]! >= 0 : isRock(index);
       if (stone) {
         // Rock is not water and is not drawn as any depth of it: no
         // depthShade, no biome hue — the stone ramp under its own hillshade.
-        // Gradients come off the rock detail field at bake-pixel step, scaled
-        // to metres-per-cell exactly as the water pass scales its own.
-        // The crag is all texture: rock has no authored step to keep dark.
-        // Under the study's eroded edges the stone has a face as well, set
-        // back from the cell edge, and the face's slope is a step that
-        // darkens only, as a wall's does across the water.
-        let shade: number;
+        // Gradients come off the rock detail field at bake-pixel step, or under
+        // eroded edges off the drawn height, whose stone has a face as well.
+        let dropX: number;
+        let dropY: number;
         if (eroded !== undefined) {
           const i = (py - ey0) * ew + (px - ex0);
-          shade = reliefTextureGain(
-            (ground[i + (px < w - 1 ? 1 : 0)]! - ground[i - (px > 0 ? 1 : 0)]!) * dropScale,
-            (ground[i + (py < h - 1 ? ew : 0)]! - ground[i - (py > 0 ? ew : 0)]!) * dropScale,
-            (height[i + (px < w - 1 ? 1 : 0)]! - height[i - (px > 0 ? 1 : 0)]!) * dropScale,
-            (height[i + (py < h - 1 ? ew : 0)]! - height[i - (py > 0 ? ew : 0)]!) * dropScale
-          );
+          dropX = height[i + (px < w - 1 ? 1 : 0)]! - height[i - (px > 0 ? 1 : 0)]!;
+          dropY = height[i + (py < h - 1 ? ew : 0)]! - height[i - (py > 0 ? ew : 0)]!;
         } else {
-          const hL = rockDetailM(xM - mPerPx, yM, seed);
-          const hR = rockDetailM(xM + mPerPx, yM, seed);
-          const hU = rockDetailM(xM, yM - mPerPx, seed);
-          const hD = rockDetailM(xM, yM + mPerPx, seed);
-          shade = reliefTextureGain(0, 0, (hR - hL) * dropScale, (hD - hU) * dropScale);
+          dropX = rockDetailM(xM + mPerPx, yM, seed) - rockDetailM(xM - mPerPx, yM, seed);
+          dropY = rockDetailM(xM, yM + mPerPx, seed) - rockDetailM(xM, yM - mPerPx, seed);
         }
         const stoneMottle = mottleFactor(xM, yM, seed, ROCK_RELIEF.mottle);
-        const texture = Math.min(1 + TERRAIN_LIFT.BAKE, shade * stoneMottle);
         // The rim: darkened toward ROCK_SHADOW where the mesa meets open
         // water, so a flat top reads as raised ground with an edge.
         const rim =
@@ -1374,20 +1404,9 @@ export function shadeSeabed(
                 edgeGain(roofedDistM(xM, yM, row, col), ROCK_EDGE_M, ROCK_EDGE_GAIN)
               )
             : edgeGain(oppositeDistM(xM, yM, row, col, false), ROCK_EDGE_M, ROCK_EDGE_GAIN);
-        color = scaleRgb(ROCK_FACE, texture * rim);
-        if (options.lit !== undefined) {
-          let dropX: number;
-          let dropY: number;
-          if (eroded !== undefined) {
-            const i = (py - ey0) * ew + (px - ex0);
-            dropX = height[i + (px < w - 1 ? 1 : 0)]! - height[i - (px > 0 ? 1 : 0)]!;
-            dropY = height[i + (py < h - 1 ? ew : 0)]! - height[i - (py > 0 ? ew : 0)]!;
-          } else {
-            dropX = rockDetailM(xM + mPerPx, yM, seed) - rockDetailM(xM - mPerPx, yM, seed);
-            dropY = rockDetailM(xM, yM + mPerPx, seed) - rockDetailM(xM, yM - mPerPx, seed);
-          }
+        if (lit !== null) {
           writeLit(
-            options.lit,
+            lit,
             (py * w + px) * 4,
             ROCK_FACE,
             stoneMottle,
@@ -1398,16 +1417,19 @@ export function shadeSeabed(
             wallAt(px, py)
           );
         }
+        if (paint !== null) {
+          // Scaled to metres-per-cell exactly as the water pass scales its own.
+          // The crag is all texture: rock has no authored step to keep dark.
+          const shade = reliefTextureGain(0, 0, dropX * dropScale, dropY * dropScale);
+          const texture = Math.min(1 + TERRAIN_LIFT.BAKE, shade * stoneMottle);
+          color = scaleRgb(ROCK_FACE, texture * rim);
+        }
       } else {
         const i = (py - ey0) * ew + (px - ex0);
         const hL = height[i - (px > 0 ? 1 : 0)]!;
         const hR = height[i + (px < w - 1 ? 1 : 0)]!;
         const hU = height[i - (py > 0 ? ew : 0)]!;
         const hD = height[i + (py < h - 1 ? ew : 0)]!;
-        const gL = ground[i - (px > 0 ? 1 : 0)]!;
-        const gR = ground[i + (px < w - 1 ? 1 : 0)]!;
-        const gU = ground[i - (py > 0 ? ew : 0)]!;
-        const gD = ground[i + (py < h - 1 ? ew : 0)]!;
         const biome = terrain.biomes[index] as Biome;
         const base = fills !== null ? fills[i]! : bandedFill(terrain, xM, yM);
         const mottle =
@@ -1429,29 +1451,16 @@ export function shadeSeabed(
             scour = Math.min(scour, stoneScourGain(xM, yM, seat, bounds));
           }
         }
-        // The shape the light finds, then what the surface is made of: both
-        // texture, centred on the step, and capped together. Each gain scales
-        // all three channels alike, so hue stays the biome's.
         const floorMottle = detail ? mottleFactor(xM, yM, seed, mottle) : 1;
-        const texture = Math.min(
-          1 + TERRAIN_LIFT.BAKE,
-          reliefTextureGain(
-            (gR - gL) * dropScale,
-            (gD - gU) * dropScale,
-            (hR - hL) * dropScale,
-            (hD - hU) * dropScale
-          ) * floorMottle
-        );
         // The wall's lee: open floor darkens where it meets a mesa, so the
         // rock reads as standing on the seabed, not pasted over it.
         const lee =
           eroded !== undefined
             ? faceGainOf(share[i]!)
             : edgeGain(oppositeDistM(xM, yM, row, col, true), CLIFF_SHADOW_M, CLIFF_SHADOW_GAIN);
-        color = scaleRgb(depthShade(base, height[i]!, shallowest, deepest), texture * lee * scour);
-        if (options.lit !== undefined) {
+        if (lit !== null) {
           writeLit(
-            options.lit,
+            lit,
             (py * w + px) * 4,
             base,
             floorMottle,
@@ -1462,16 +1471,37 @@ export function shadeSeabed(
             wallAt(px, py)
           );
         }
+        if (paint !== null) {
+          // The shape the light finds, then what the surface is made of: both
+          // texture, centred on the step, and capped together. Each gain scales
+          // all three channels alike, so hue stays the biome's.
+          const gL = ground[i - (px > 0 ? 1 : 0)]!;
+          const gR = ground[i + (px < w - 1 ? 1 : 0)]!;
+          const gU = ground[i - (py > 0 ? ew : 0)]!;
+          const gD = ground[i + (py < h - 1 ? ew : 0)]!;
+          const texture = Math.min(
+            1 + TERRAIN_LIFT.BAKE,
+            reliefTextureGain(
+              (gR - gL) * dropScale,
+              (gD - gU) * dropScale,
+              (hR - hL) * dropScale,
+              (hD - hU) * dropScale
+            ) * floorMottle
+          );
+          color = scaleRgb(
+            depthShade(base, height[i]!, shallowest, deepest),
+            texture * lee * scour
+          );
+        }
       }
 
-      data[j] = (color >> 16) & 0xff;
-      data[j + 1] = (color >> 8) & 0xff;
-      data[j + 2] = color & 0xff;
-      data[j + 3] = 255;
+      if (paint === null) continue;
+      paint[j] = (color >> 16) & 0xff;
+      paint[j + 1] = (color >> 8) & 0xff;
+      paint[j + 2] = color & 0xff;
+      paint[j + 3] = 255;
     }
   }
-
-  return { x: x0, y: y0, w: outW, h: outH, data };
 }
 
 /** Put one shaded rectangle onto the seabed canvas, in place. */
@@ -1481,41 +1511,6 @@ function paintSeabed(canvas: HTMLCanvasElement, pixels: SeabedPixels): void {
   const img = ctx.createImageData(pixels.w, pixels.h);
   img.data.set(pixels.data);
   ctx.putImageData(img, pixels.x, pixels.y);
-}
-
-/**
- * Bake the whole seabed to a canvas. `seed` and `range` default to the
- * terrain's own; the view passes the ones it froze at the join so that a
- * later partial rebake shades on exactly the same terms.
- */
-export function bakeSeabed(
-  terrain: TerrainPayload,
-  seed = seabedSeed(terrain),
-  range = seabedRange(terrain),
-  stones: readonly StoneSeat[] = [],
-  options: BakeOptions = {}
-): HTMLCanvasElement {
-  const ppc = options.pxPerCell ?? SEABED_PX_PER_CELL;
-  const canvas = document.createElement('canvas');
-  canvas.width = terrain.cols * ppc;
-  canvas.height = terrain.rows * ppc;
-  paintSeabed(
-    canvas,
-    shadeSeabed(
-      terrain,
-      seed,
-      range,
-      {
-        col0: 0,
-        row0: 0,
-        col1: terrain.cols - 1,
-        row1: terrain.rows - 1,
-      },
-      stones,
-      options
-    )
-  );
-  return canvas;
 }
 
 /**
@@ -1583,11 +1578,10 @@ export async function shadeInSlices(
 }
 
 /**
- * `bakeSeabed` in slices (`shadeInSlices`): for a bake too large to hold a
- * frame for, the overview's skin (worldOverview.ts), a region's detail
- * (`PerspectiveView`, §7.5) and a session's skins (sessionSkins.ts). A slice
- * shades the pixels a whole bake would, the promise the partial rebake stands
- * on, so the slices add up to exactly it.
+ * Bake a skin to a canvas in slices (`shadeInSlices`), since each is too large to
+ * hold a frame for: the overview's (worldOverview.ts) and a region's detail
+ * (`PerspectiveView`, §7.5). A slice shades the pixels a whole bake would
+ * (`shadeSeabed`), so the slices add up to exactly it.
  * `into` paints onto a canvas already baked instead, `col` and `row` cells in
  * from its corner: a mission's skin laid over its region's (#1491).
  */
@@ -1599,11 +1593,9 @@ export async function bakeSeabedInSlices(
   sliceCells: number,
   yieldTask: () => Promise<void>,
   {
-    stones = [],
     into,
     ...pace
   }: SlicePace & {
-    stones?: readonly StoneSeat[];
     into?: { canvas: HTMLCanvasElement; col: number; row: number };
   } = {}
 ): Promise<HTMLCanvasElement> {
@@ -1620,7 +1612,7 @@ export async function bakeSeabedInSlices(
     sliceCells,
     yieldTask,
     (rect) => {
-      const pixels = shadeSeabed(terrain, seed, range, rect, stones, options);
+      const pixels = shadeSeabed(terrain, seed, range, rect, options);
       paintSeabed(canvas, { ...pixels, x: pixels.x + dx, y: pixels.y + dy });
     },
     pace
@@ -1656,35 +1648,4 @@ export function columnsOf(rect: CellRect, count: number): CellRect[] {
     slices.push({ ...rect, col0, col1: Math.min(rect.col1, col0 + count - 1) });
   }
   return slices;
-}
-
-/** Bake one rectangle of cells onto the canvas, and beside it what `options.lit` asks for. */
-export function bakeSeabedRect(
-  canvas: HTMLCanvasElement,
-  terrain: TerrainPayload,
-  seed: number,
-  range: SeabedRange,
-  rect: CellRect,
-  stones: readonly StoneSeat[] = [],
-  options: BakeOptions = {}
-): void {
-  paintSeabed(canvas, shadeSeabed(terrain, seed, range, rect, stones, options));
-}
-
-/**
- * Re-bake what a ground delta changes (`rebakeRect`) onto the canvas the full
- * bake produced (#434). A collapsed span used to re-bake the whole map — a
- * million pixels for a handful of cells.
- */
-export function rebakeSeabedCells(
-  canvas: HTMLCanvasElement,
-  terrain: TerrainPayload,
-  seed: number,
-  range: SeabedRange,
-  touched: CellRect,
-  stones: readonly StoneSeat[] = [],
-  options: BakeOptions = {}
-): void {
-  const rect = rebakeRect(terrain, touched, options.eroded !== undefined);
-  bakeSeabedRect(canvas, terrain, seed, range, rect, stones, options);
 }

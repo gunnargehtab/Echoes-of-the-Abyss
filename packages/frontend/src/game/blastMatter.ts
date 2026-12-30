@@ -1,7 +1,7 @@
 /**
- * What an own blast stirs up, at the High graphics quality (docs/art-direction.md, "UI FX";
- * #2512): the silt it throws off the floor, the milk of fine gas in its column, and the
- * bubbles that climb there. `ownBlast.ts` says what each blast is by now.
+ * What an own blast stirs up (docs/art-direction.md, "UI FX"; #2512): the silt it throws
+ * off the floor, the milk of fine gas in its column, and the bubbles that climb there.
+ * `ownBlast.ts` says what each blast is by now.
  *
  * The silt and the milk are matter in the water, so they draw into the scatter pass's
  * target with the arch's dust, against the world's depth and by the same blend

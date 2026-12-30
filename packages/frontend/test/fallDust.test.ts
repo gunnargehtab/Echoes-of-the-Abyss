@@ -1,11 +1,11 @@
 /**
- * The dust of the arch's fall at High (fallDust.ts): docs/sorrowgate-arch-study.md
+ * The dust of the arch's fall (fallDust.ts): docs/sorrowgate-arch-study.md
  * §12, "The dust of the fall"; #2429.
  *
  * What a GPU-less runner can hold: where the puffs stand and for how long, as
  * that part writes it; the light a pixel takes, by running the program's own
- * text; when the layer raises it, holds it and lets it go; and which pass of
- * which quality draws it. How it looks is docs/screenshots/issue-2429/.
+ * text; when the layer raises it, holds it and lets it go; and which pass draws
+ * it. How it looks is docs/screenshots/issue-2429/.
  */
 
 import assert from 'node:assert/strict';
@@ -526,19 +526,13 @@ function fallenCells(terrain: ReturnType<typeof sorrowgate>) {
   });
 }
 
-/** The arch's template at both qualities, from the committed file, for as long as `run` takes. */
+/** The arch's template, from the committed file, for as long as `run` takes. */
 async function withArch(run: () => void | Promise<void>): Promise<void> {
   const bytes = readFileSync(new URL(`${ARCH.slug}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const { scene } = await new GLTFLoader().parseAsync(buffer, '');
   const spec = PUBLIC_LANDMARK_SPECS.find(({ slug }) => slug === ARCH.slug)!;
   primeLandmarkTemplate(buildLandmarkTemplate(scene, spec, 'sorrowgate'), 'sorrowgate');
-  primeLandmarkTemplate(
-    buildLandmarkTemplate(scene, spec, 'sorrowgate', { high: true }),
-    'sorrowgate',
-    false,
-    true
-  );
   try {
     await run();
   } finally {
@@ -547,9 +541,8 @@ async function withArch(run: () => void | Promise<void>): Promise<void> {
 }
 
 describe('when the layer raises it', () => {
-  const stand = (high: boolean, layer = new EnvironmentLayer('sorrowgate')) => {
+  const stand = (layer = new EnvironmentLayer('sorrowgate')) => {
     layer.setLandmarks([ARCH]);
-    layer.setWorldPass(high);
     const terrain = sorrowgate();
     const rebuild = () => layer.rebuild(terrain, () => -999);
     const fall = () => {
@@ -561,59 +554,36 @@ describe('when the layer raises it', () => {
 
   it('is on the ground change it received, through a rebuild, for its 20.5 s', () =>
     withArch(() => {
-      for (const high of [true, false]) {
-        const { layer, rebuild, fall } = stand(high);
-        rebuild();
-        layer.tick(0);
-        assert.equal(layer.stats().dustPuffs, 0, 'none while the arch stands');
-        layer.tick(9_980);
-        fall();
-        layer.tick(10_000);
-        assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 0]);
-        rebuild();
-        layer.tick(16_000);
-        assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 6]);
-        layer.tick(10_000 + 20_400);
-        assert.equal(layer.stats().dustPuffs, PUFFS);
-        layer.tick(10_000 + 20_500);
-        assert.equal(layer.stats().dustPuffs, 0);
-      }
-    }));
-
-  it('is High’s alone: through each rebuild of the fall, Low draws what a reload of the ruin draws', () =>
-    withArch(() => {
-      const drawn = (layer: EnvironmentLayer) => layer.group.children.map(({ name }) => name);
-      const reloaded = stand(false);
-      reloaded.fall();
-      const ruin = drawn(reloaded.layer);
-      assert.ok(ruin.includes('arch_sift'), 'the premise: the ruin still sifts');
-
-      const { layer, rebuild, fall } = stand(false);
+      const { layer, rebuild, fall } = stand();
       rebuild();
+      layer.tick(0);
+      assert.equal(layer.stats().dustPuffs, 0, 'none while the arch stands');
       layer.tick(9_980);
       fall();
-      // A rebuild can come at any point of the fall, and one used to change what Low drew (#2432).
-      for (const atMs of [10_000, 10_600, 11_400, 16_000, 24_200]) {
-        layer.tick(atMs);
-        assert.deepEqual(drawn(layer), ruin, `at ${atMs} ms`);
-        rebuild();
-        assert.deepEqual(drawn(layer), ruin, `rebuilt at ${atMs} ms`);
-      }
+      layer.tick(10_000);
+      assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 0]);
+      rebuild();
+      layer.tick(16_000);
+      assert.deepEqual([layer.stats().dustPuffs, layer.dust.seconds], [PUFFS, 6]);
+      layer.tick(10_000 + 20_400);
+      assert.equal(layer.stats().dustPuffs, PUFFS);
+      layer.tick(10_000 + 20_500);
+      assert.equal(layer.stats().dustPuffs, 0);
     }));
 
   it('is never on a reload, and never under reduced motion', () =>
     withArch(() => {
-      const reloaded = stand(true);
+      const reloaded = stand();
       reloaded.fall();
       assert.equal(reloaded.layer.stats().dustPuffs, 0, 'a first ground that holds the ruin');
 
-      const still = stand(true);
+      const still = stand();
       still.layer.setReducedMotion(true);
       still.rebuild();
       still.fall();
       assert.equal(still.layer.stats().dustPuffs, 0, 'reduced motion cuts to the ruin');
 
-      const stilled = stand(true);
+      const stilled = stand();
       stilled.rebuild();
       stilled.fall();
       stilled.layer.tick(0);
@@ -623,7 +593,7 @@ describe('when the layer raises it', () => {
 
   it('wears the veil the layer has, and each one after', () =>
     withArch(() => {
-      const { layer, rebuild, fall } = stand(true);
+      const { layer, rebuild, fall } = stand();
       layer.setShade(veiled);
       rebuild();
       fall();
@@ -635,7 +605,7 @@ describe('when the layer raises it', () => {
 
   it('goes with its session, and the next fall starts its own clock', () =>
     withArch(() => {
-      const first = stand(true);
+      const first = stand();
       first.rebuild();
       first.layer.tick(0);
       first.fall();
@@ -644,7 +614,7 @@ describe('when the layer raises it', () => {
       assert.equal(first.layer.dust.seconds, 5);
       first.layer.reset();
       assert.equal(first.layer.stats().dustPuffs, 0);
-      const again = stand(true, first.layer);
+      const again = stand(first.layer);
       again.rebuild();
       again.layer.tick(59_000);
       again.fall();
@@ -656,33 +626,30 @@ describe('when the layer raises it', () => {
 
   it('is not raised again by a reconnection, which hands the opening ground and its history in one task', () =>
     withArch(() => {
-      for (const high of [true, false]) {
-        const { layer, rebuild, fall } = stand(high);
-        rebuild();
-        layer.tick(0);
-        fall();
-        layer.tick(0);
-        assert.equal(layer.stats().dustPuffs, PUFFS, 'the premise');
-        layer.tick(30_000);
-        const back = stand(high, layer);
-        back.rebuild();
-        back.fall();
-        layer.tick(31_000);
-        assert.equal(layer.stats().dustPuffs, 0);
-      }
+      const { layer, rebuild, fall } = stand();
+      rebuild();
+      layer.tick(0);
+      fall();
+      layer.tick(0);
+      assert.equal(layer.stats().dustPuffs, PUFFS, 'the premise');
+      layer.tick(30_000);
+      const back = stand(layer);
+      back.rebuild();
+      back.fall();
+      layer.tick(31_000);
+      assert.equal(layer.stats().dustPuffs, 0);
     }));
 
-  it('keeps its time while High’s copy of the arch is still landing', () =>
+  it('keeps its time while the arch’s model is still landing', () =>
     withArch(() => {
-      // A switch to High in the middle of the fall: the copy Low stood goes,
-      // and nothing of the arch stands until High's own has loaded.
-      const { layer, rebuild, fall } = stand(false);
+      // Its template let go in the middle of the fall, so nothing of the arch
+      // stands until it has loaded again.
+      const { layer, rebuild, fall } = stand();
       rebuild();
       layer.tick(0);
       fall();
       layer.tick(0);
       resetLandmarkModels();
-      layer.setWorldPass(true);
       rebuild();
       layer.tick(3000);
       assert.deepEqual([layer.stats().landmarkTris, layer.dust.seconds], [0, 3]);
@@ -692,7 +659,7 @@ describe('when the layer raises it', () => {
 
   it('is held at a second for a harness, and runs on when let go', () =>
     withArch(() => {
-      const { layer, rebuild, fall } = stand(true);
+      const { layer, rebuild, fall } = stand();
       rebuild();
       layer.tick(0);
       assert.equal(layer.setStudySwitches({ fallS: 4 }).fallS, 4);
@@ -708,13 +675,9 @@ describe('when the layer raises it', () => {
 });
 
 describe('which pass draws it', () => {
-  it('is High’s scatter pass, one draw while any is aloft, linked with the ground', () =>
+  it('is the scatter pass, one draw while any is aloft, linked with the ground', () =>
     withArch(async () => {
-      type Probes = {
-        __perspectiveQuality: (quality: 'low' | 'high') => string;
-        __perspectiveSplit: (on: boolean) => string;
-        __archStudy: (switches: { fallS: number | null }) => unknown;
-      };
+      type Probes = { __archStudy: (switches: { fallS: number | null }) => unknown };
       const world = await boot({ look: 'sorrowgate' });
       try {
         const probes = (globalThis as unknown as { window: Probes }).window;
@@ -727,7 +690,6 @@ describe('which pass draws it', () => {
               .map(() => world.gl.frameTargets[k]?.texture.name ?? 'canvas')
           );
         world.gl.extensionNames.add('KHR_parallel_shader_compile');
-        assert.equal(probes.__perspectiveQuality('high'), 'high');
         world.gl.compiles.length = 0;
         const terrain = sorrowgate();
         world.conn.setMap('sorrowgate');
@@ -748,14 +710,13 @@ describe('which pass draws it', () => {
         assert.equal(dust.puffs, PUFFS);
         assert.deepEqual(passes(), ['high-scatter']);
 
-        // Low draws none of it, and High finds it again where it would be.
-        assert.equal(probes.__perspectiveQuality('low'), 'low');
-        world.gl.finishLinking();
-        world.frame(2);
-        assert.deepEqual(passes(), []);
+        // A context lost and back finds it again where it would be.
         world.gl.compiles.length = 0;
-        assert.equal(probes.__perspectiveQuality('high'), 'high');
-        assert.ok(world.gl.compiles.includes(dust.scene), 'and links it with the rest of High');
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+        world.frame(2);
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+        world.frame(1);
+        assert.ok(world.gl.compiles.includes(dust.scene), 'and links it with the rest');
         world.gl.finishLinking();
         world.frame(2);
         assert.deepEqual([passes(), dust.seconds], [['high-scatter'], 4]);

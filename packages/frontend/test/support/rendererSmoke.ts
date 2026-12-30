@@ -132,7 +132,7 @@ export async function boot(
     /** The free-water fixture itself, whose orbit opens low behind the fleet. */
     studySlice?: boolean;
     look?: WorldLook;
-    gpu?: Partial<Pick<HeadlessGL, 'timer' | 'rendererName'>>;
+    gpu?: Partial<Pick<HeadlessGL, 'timer' | 'rendererName' | 'stencilBits'>>;
     /** The hosts' width; the strip's own suite boots at `STRIP_WIDTH_PX`. */
     width?: number;
     /**

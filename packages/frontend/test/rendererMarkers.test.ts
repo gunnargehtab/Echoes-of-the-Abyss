@@ -625,11 +625,11 @@ describe("where a marker's name stands (#1662)", () => {
     }
   });
 
-  it('throws a searchlight from a loud own hull at High, and none at Low or on Silent Running (#1836)', async () => {
+  it('throws a searchlight from a loud own hull, and none on Silent Running (#1836)', async () => {
     // docs/art-direction.md, "An own hull's searchlight", and limit 5: "A
     // hull on Silent Running does not floodlight the seabed." Counted here as
     // beams and draws; the pixels are docs/screenshots/issue-1836.
-    // The template High draws an own hull from: it alone holds where the
+    // The template an own hull is drawn from: it alone holds where the
     // model's lamps stand, and a beam starts at one (#2177).
     const template = buildTemplate(
       await parsedModel('corvette-pelagia'),
@@ -645,15 +645,14 @@ describe("where a marker's name stands (#1662)", () => {
           window: {
             __perspectiveProbe: () => {
               passes: string[];
-              graphicsQuality: { searchlights: number; beamMotes: number; castBytes: number };
+              high: { searchlights: number; beamMotes: number; castBytes: number };
             };
-            __perspectiveQuality: (quality: 'low' | 'high') => string;
           };
         }
       ).window;
-      const beams = () => probes.__perspectiveProbe().graphicsQuality.searchlights;
+      const beams = () => probes.__perspectiveProbe().high.searchlights;
       // The fine snow a beam shows (#1855; "Snow in a beam"): a cell a beam.
-      const motes = () => probes.__perspectiveProbe().graphicsQuality.beamMotes;
+      const motes = () => probes.__perspectiveProbe().high.beamMotes;
       // What stands in a beam is drawn first, a pass a beam (#1928;
       // searchlightCast.ts), so the world pass follows as many passes as the
       // frame throws beams.
@@ -675,12 +674,6 @@ describe("where a marker's name stands (#1662)", () => {
         world.frame(3);
       };
       apply(48, false);
-      assert.equal(beams(), 0, 'Low throws no beam');
-      assert.equal(motes(), 0, 'and shows no snow in one');
-      assert.deepEqual(probes.__perspectiveProbe().passes.slice(0, 1), ['canvas']);
-
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
-      apply(48, false);
       // Every class throws one beam (#2186; docs/asset-prompts-3d.md,
       // "Searchlights a hull class throws"), though the Commune's Corvette
       // draws a mast lamp too ("The lamp each beam starts at").
@@ -693,7 +686,7 @@ describe("where a marker's name stands (#1662)", () => {
       // (searchlightCast.test.ts holds what a batch's cladding draws).
       assert.equal(world.gl.frameDraws[0]!.length, 0, 'a lamp sees no part of the world');
       assert.notEqual(world.gl.frameTargets[0], world.gl.frameTargets[1]);
-      assert.ok(probes.__perspectiveProbe().graphicsQuality.castBytes > 0);
+      assert.ok(probes.__perspectiveProbe().high.castBytes > 0);
       // The cones have no pass of their own: one more instanced draw, into
       // the scatter pass's target and over the sources' volumes.
       assert.ok(probes.__perspectiveProbe().passes.includes('high-scatter'));
@@ -714,16 +707,6 @@ describe("where a marker's name stands (#1662)", () => {
       assert.equal(probes.__perspectiveProbe().passes[0], 'high-world');
       assert.equal(motes(), 0, 'a silent hull shows no snow');
       assert.equal(worldDraws(), litWorld - 1, "the world pass without the snow's draw");
-
-      assert.equal(probes.__perspectiveQuality('low'), 'low');
-      apply(48, false);
-      assert.equal(
-        probes.__perspectiveProbe().graphicsQuality.castBytes,
-        0,
-        'Low holds nothing of the casters’ target after High'
-      );
-      assert.equal(beams(), 0, 'Low again throws none');
-      assert.equal(motes(), 0, 'and shows none');
     } finally {
       world.teardown();
     }
@@ -744,14 +727,12 @@ describe("where a marker's name stands (#1662)", () => {
     try {
       const view = window as unknown as {
         __perspectiveProbe: () => { passes: string[] };
-        __perspectiveQuality: (quality: 'low' | 'high') => string;
         __perspectiveSearchlights: () => { lights: { caster: number; fittingM: number }[] };
       };
       const { unitHandles, models } = world.conn as unknown as {
         unitHandles: Map<number, { model: unknown; modelKey: string }>;
         models: RosterBatches;
       };
-      assert.equal(view.__perspectiveQuality('high'), 'high');
       // The one model in a batch, so whatever a lamp draws is the thrower.
       const model = instantiate(template);
       Object.assign(unitHandles.get(11)!, { model, modelKey: 'test' });
@@ -780,14 +761,13 @@ describe("where a marker's name stands (#1662)", () => {
     }
   });
 
-  it('lights only a commissioned own fixture, and only at High (#1929)', async () => {
+  it('lights only a commissioned own fixture (#1929)', async () => {
     const raw = await parsedModel('bastion-bathyarch');
     const key = { structure: StructureKind.Bastion, faction: Faction.Bathyarch };
     const world = await boot();
     try {
       const probes = window as unknown as {
-        __perspectiveQuality: (quality: 'low' | 'high') => string;
-        __perspectiveProbe: () => { graphicsQuality: { searchlights: number } };
+        __perspectiveProbe: () => { high: { searchlights: number } };
         __perspectiveSearchlights: () => {
           lights: { structure?: number; x: number; y: number; z: number }[];
         };
@@ -809,13 +789,12 @@ describe("where a marker's name stands (#1662)", () => {
         world.chart.applySnapshot(snapshot);
         world.conn.applySnapshot(snapshot);
         world.frame(3);
-        return probes.__perspectiveProbe().graphicsQuality.searchlights;
+        return probes.__perspectiveProbe().high.searchlights;
       };
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
       assert.equal(draw(), 0, 'loading sprites have no fixture');
       const building = snapshot.structures[0]!;
       const model = instantiate(buildTemplate(raw, key, 'standard', undefined, true));
-      // Tracks normally get Low templates. Give this one a real lamp seat to
+      // A track's template has no lamp seat. Give this one an own model's to
       // prove that model eligibility alone cannot light a contact.
       const trackModel = instantiate(
         buildTemplate(await parsedModel('bastion-pelagia'), enemyKey, 'standard', undefined, true)
@@ -833,12 +812,13 @@ describe("where a marker's name stands (#1662)", () => {
         [beam!.x, beam!.y, beam!.z],
         model.root.localToWorld(model.template.structureLamp!.clone()).toArray()
       );
-      assert.equal(probes.__perspectiveQuality('low'), 'low');
-      assert.equal(draw(), 0, 'a standing model at Low has no beam');
-      assert.equal(searchlightCount(), 0, 'even cladding awaiting its Low template reads no beam');
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
       building.buildProgress = 0.9;
       assert.equal(draw(), 0, 'neither the loud scaffold nor the modelled track throws');
+      building.buildProgress = 1;
+      assert.equal(draw(), 1);
+      world.conn.clearTerrain();
+      world.frame(1);
+      assert.equal(searchlightCount(), 0, 'and a ground let go leaves no beam behind');
     } finally {
       world.teardown();
     }

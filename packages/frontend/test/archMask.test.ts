@@ -164,7 +164,9 @@ describe('the arch study’s per-material mask (§11)', () => {
       scene.add(ground, water, motes);
 
       const before = new Map<Object3D, Material | Material[]>();
+      const shown = new Map<Object3D, boolean>();
       scene.traverse((child) => {
+        shown.set(child, child.visible);
         if (child instanceof Mesh || child instanceof Points) before.set(child, child.material);
       });
       const parts = layer.maskParts();
@@ -208,7 +210,7 @@ describe('the arch study’s per-material mask (§11)', () => {
         if (child instanceof Mesh || child instanceof Points) {
           assert.equal(child.material, before.get(child), child.name || child.type);
         }
-        assert.equal(child.visible, true);
+        assert.equal(child.visible, shown.get(child), child.name || child.type);
       });
       assert.equal((scene.background as Color).getHex(), 0x010203);
       assert.equal(renderer.getRenderTarget(), null);

@@ -208,7 +208,7 @@ describe('the lamp each searchlight starts at (#2177)', () => {
       });
       const template = buildTemplate(scene, key, 'standard', ACTIVE_PALETTE, true);
       const seats = template.hullLamps;
-      assert.ok(seats !== null, `${slug}: a High hull template holds its seats`);
+      assert.ok(seats !== null, `${slug}: an own hull’s template holds its seats`);
       const half = new Vector3(template.lengthM, template.heightM, template.beamM)
         .multiplyScalar(0.5 / template.baseScale)
         .addScalar(1e-3);
@@ -315,11 +315,11 @@ describe('the lamp each searchlight starts at (#2177)', () => {
     }
   });
 
-  it('seats nothing on the template Low draws, nor on a structure', async () => {
+  it('seats nothing on a contact’s template, nor on a structure', async () => {
     const hull = { unit: UnitKind.Corvette, faction: Faction.Bathyarch };
     assert.equal(buildTemplate(await parse(slugFor(hull)), hull).hullLamps, null);
     const yard = { structure: StructureKind.Bastion, faction: Faction.Bathyarch };
-    const high = buildTemplate(await parse(slugFor(yard)), yard, 'standard', ACTIVE_PALETTE, true);
-    assert.equal(high.hullLamps, null);
+    const own = buildTemplate(await parse(slugFor(yard)), yard, 'standard', ACTIVE_PALETTE, true);
+    assert.equal(own.hullLamps, null);
   });
 });

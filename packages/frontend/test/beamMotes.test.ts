@@ -1,5 +1,5 @@
 /**
- * Marine snow in a searchlight at the High graphics quality
+ * Marine snow in a searchlight
  * (docs/art-direction.md, "Snow in a beam"; #1855). What that section
  * promises: the fine snow is one lattice fixed in the world, which a beam
  * that moves sweeps over and never carries; it shows by an own hull's beam

@@ -1,9 +1,9 @@
 /**
- * A drifting jelly as a lantern at the High graphics quality
+ * A drifting jelly as a lantern
  * (docs/art-direction.md, "A jelly is a lantern"; #1837). What that section
- * promises: at High the jelly's file is drawn as a lit membrane in a token of
- * its own, adding its light and hiding nothing, and Low's template is the
- * object it always was; its seats, the beads of its strands and the glow
+ * promises: the jelly's file is drawn as a lit membrane in a token of its own,
+ * adding its light and hiding nothing, where the chart's copy of it is a prop
+ * like any other; its seats, the beads of its strands and the glow
  * round its bell are points of the same light, hung from the lip; its stroke,
  * its strands' sway and its wave of light run on the match's clock, and
  * reduced motion holds all three. What it looks like is the frames in
@@ -106,24 +106,24 @@ describe('a jelly is a lantern (#1837)', () => {
     assert.equal(stone.color.getHex(), 0x112233);
   });
 
-  it('draws the file as a membrane at High and leaves Low’s template alone', async () => {
+  it('draws the file as a membrane, and leaves the chart’s template alone', async () => {
     const spec = propSpec('env-drift-jelly')!;
     assert.equal(spec.glint, 'lantern');
     const scene = await parse('env-drift-jelly');
-    const low = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
-    const high = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'lantern');
-    // Low's is stone under the rig, as every prop's: no membrane, no lip.
-    assert.equal(low.jelly, undefined);
-    for (const part of low.parts) assert.ok(part.material instanceof MeshStandardMaterial);
-    // High's is every part a membrane: one bell and its lobes.
-    assert.ok(high.jelly !== undefined);
-    assert.equal(high.parts.length, low.parts.length);
-    assert.deepEqual(high.parts.map((part) => part.material.name).sort(), [
+    const chart = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water');
+    const match = buildTemplate(scene, spec.footprintM, spec.swayM, 'free-water', 'lantern');
+    // The chart's is stone under the rig, as every prop's: no membrane, no lip.
+    assert.equal(chart.jelly, undefined);
+    for (const part of chart.parts) assert.ok(part.material instanceof MeshStandardMaterial);
+    // A match's is every part a membrane: one bell and its lobes.
+    assert.ok(match.jelly !== undefined);
+    assert.equal(match.parts.length, chart.parts.length);
+    assert.deepEqual(match.parts.map((part) => part.material.name).sort(), [
       'jelly_bell',
       'jelly_core',
     ]);
-    assert.equal(high.trianglesPerInstance, low.trianglesPerInstance);
-    for (const [i, part] of high.parts.entries()) {
+    assert.equal(match.trianglesPerInstance, chart.trianglesPerInstance);
+    for (const [i, part] of match.parts.entries()) {
       const material = part.material as MeshBasicMaterial;
       assert.ok(material instanceof MeshBasicMaterial);
       assert.equal(material.color.getHex(), PALETTES.standard.lantern);
@@ -141,15 +141,15 @@ describe('a jelly is a lantern (#1837)', () => {
       assert.equal(material.userData.worldLayer, true);
       // A membrane curves where the file's facets meet: one normal a vertex.
       const smooth = part.geometry.getAttribute('position').count;
-      const faceted = low.parts[i]!.geometry.getAttribute('position').count;
+      const faceted = chart.parts[i]!.geometry.getAttribute('position').count;
       assert.ok(smooth < faceted, `${material.name}: ${smooth} vertices against ${faceted}`);
       assert.ok(part.geometry.getAttribute('normal') !== undefined);
     }
     // The lip is the ring the seats stand on, under the crown and inside the footprint.
-    const { shape, uniforms } = high.jelly;
-    assert.equal(high.photophores?.length, 6);
+    const { shape, uniforms } = match.jelly;
+    assert.equal(match.photophores?.length, 6);
     assert.ok(shape.lipY > 0 && shape.lipY < shape.crownY);
-    assert.equal(shape.crownY, high.heightM);
+    assert.equal(shape.crownY, match.heightM);
     assert.ok(shape.lipR > 1 && shape.lipR <= spec.footprintM / 2 + 1e-6);
     assert.deepEqual(uniforms.uJellyShape.value.toArray(), [shape.lipY, shape.crownY, shape.lipR]);
   });

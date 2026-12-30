@@ -7,6 +7,9 @@ the floor. In the world Low is as it was, and at either quality it is heard and 
 [art-direction.md](../../art-direction.md), "UI FX", has the look's rule and its numbers, TUNABLE until the owner accepts
 it.
 
+Low went the same day, when the owner made High the one standard ([graphics-standards.md](../../graphics-standards.md)
+gate 6). What this page shows of it was taken before that, and the scripts here film a match as every match is drawn now.
+
 **Every frame here is a software rasteriser's**, so it guides and is offered for no acceptance. The owner's GTX 1070 has
 not drawn it: the run is owed on [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637), with what a
 blast costs a frame.

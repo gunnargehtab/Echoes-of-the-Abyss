@@ -1,11 +1,9 @@
 /**
- * The ground round a placed mission, lit: High's half of the mission border
- * (docs/world-map.md §7.4; docs/art-direction.md, "What is built at High";
- * #2369).
+ * The ground round a placed mission, lit (docs/world-map.md §7.4;
+ * docs/art-direction.md, "What is built at High"; #2369).
  *
  * A placed mission is a rectangle of the Rift, and what lies past its edge is
- * the region's own authored ground, fading out over 2 km. At Low that ring is
- * an unlit skin faded to the backdrop's colour (worldBorder.ts). At High it is
+ * the region's own authored ground, fading out over 2 km. That ring is
  * the mission's own lit ground carried on: one bake over the padded cells, the
  * same light, and the same silt, each cell's by its own biome. What fades it is
  * the border's own curve, and what it fades into is the water it stands in.
@@ -24,7 +22,7 @@ import {
 } from 'three';
 import type { TerrainPayload } from '../net/GameClient.ts';
 import { litSurface, type LitGroundSurface } from './litGround.ts';
-import { type CellRect, type LitBake, type SeabedRange, shadeSeabed } from './seabed.ts';
+import { type CellRect, lightSeabed, type LitBake, type SeabedRange } from './seabed.ts';
 import {
   groundBasaltCells,
   groundBasaltTexture,
@@ -131,7 +129,7 @@ export function shadeLitApron(
   range: SeabedRange,
   rect: CellRect
 ): void {
-  shadeSeabed(padded, seed, range, rect, [], { pxPerCell: LIT_APRON_PX_PER_CELL, lit });
+  lightSeabed(lit, padded, seed, range, rect, [], { pxPerCell: LIT_APRON_PX_PER_CELL });
 }
 
 /** Bake a rectangle of its cells, as a ground delta that reaches the edge does. */
@@ -222,18 +220,18 @@ export function writeRimShade(
  */
 export const LIT_BORDER_VEIL = `
 {
-  float gLeft = mix( 1.0, echoesExteriorFade( vLitWorld.xz ), uBorderStrength );
+  float gLeft = echoesExteriorFade( vLitWorld.xz );
   vec3 gRim = texture2D( uRimShade, ( vLitWorld.xz - uBorderRect.xy ) / uBorderRect.zw ).rgb;
   diffuseColor.rgb = echoesDisplayVeil( diffuseColor.rgb, mix( uExteriorFloor, gRim, gLeft ) );
 }`;
 export const LIT_BORDER_FADE = [
   '#include <fog_fragment>',
   '#ifdef USE_FOG',
-  '  if ( fogColor.r < 0.0 ) gl_FragColor *= mix( 1.0, echoesExteriorFade( vLitWorld.xz ), uBorderStrength );',
+  '  if ( fogColor.r < 0.0 ) gl_FragColor *= echoesExteriorFade( vLitWorld.xz );',
   '#endif',
 ].join('\n');
 
-const LIT_BORDER_KEY = ':lit-border-1';
+const LIT_BORDER_KEY = ':lit-border-2';
 
 /**
  * Install both, last in the ring's chain: they read `vLitWorld`, which
@@ -251,7 +249,6 @@ export function installLitBorder(
     before.call(material, shader, renderer);
     Object.assign(shader.uniforms, {
       uBorderRect: border.uBorderRect,
-      uBorderStrength: border.uBorderStrength,
       uExteriorFloor: border.uExteriorFloor,
       uRimShade: { value: rim },
     });
@@ -259,8 +256,7 @@ export function installLitBorder(
       // After the lit ground's own declarations, whose varying these read.
       .replace(
         'void main() {',
-        `uniform float uBorderStrength;
-uniform vec3 uExteriorFloor;
+        `uniform vec3 uExteriorFloor;
 uniform sampler2D uRimShade;
 ${EXTERIOR_FADE_GLSL}${DISPLAY_VEIL_GLSL}
 void main() {`

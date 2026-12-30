@@ -1,13 +1,13 @@
 /**
- * The ground shadow of an own hull or structure at the High graphics quality
- * (docs/art-direction.md, "A hull's shadow on the ground"; #2216).
+ * The ground shadow of an own hull or structure (docs/art-direction.md, "A
+ * hull's shadow on the ground"; #2216).
  *
  * A hull's height over its own shadow is its depth, so the shadow stands
- * straight under it and never leans from a light. At Low, and for a contact
- * or a shot at both qualities, it is depthCues.ts's flat black disc. Over
- * High's lit water that disc painted grey across a vent's glow. This is the
- * same mark in the same place, on the canvas and over the lit world, but it
- * multiplies what is there, so a glow keeps its hue.
+ * straight under it and never leans from a light. A contact's and a shot's is
+ * depthCues.ts's flat black disc, which painted grey across a vent's glow when
+ * an own hull wore it. This is the same mark in the same place, on the canvas
+ * and over the lit world, but it multiplies what is there, so a glow keeps its
+ * hue.
  *
  * It is not a shadow the world pass casts. That was built first and was faint
  * over a glow, which is in the water in front of the ground: with the ground

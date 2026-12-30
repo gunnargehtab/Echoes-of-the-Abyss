@@ -223,7 +223,7 @@ export const ink = {
  * The Commune's skin, as the trim sheet kit.mjs `exportGlb` lays a model over
  * (trim.mjs `grown`, #1110, drawn again for #2280): "grown chitin-and-algae
  * composite hull with growth rings ... nothing is painted" (Block 2), said in
- * light alone, so Low and High both show it.
+ * light alone, so a contact shows it too.
  *
  * **Zones, in the lower half of the sheet.** A body grew a zone at a time, as a
  * bracket fungus does: each is palest at its lip and falls away behind it to a
@@ -311,7 +311,7 @@ export const TRIM_BASE = { ...TRIM, strakeM: 20, plateM: 160 / 3 };
 
 /**
  * The Commune's surfaces: one tiling relief for each of its four clad
- * materials, worn at the High graphics quality (#1811; surface.mjs draws
+ * materials, worn by an own hull or yard (#1811; surface.mjs draws
  * them, surfaces.mjs writes them into the client's assets, and
  * docs/art-direction.md "What is built at High" says where they stand).
  *
@@ -344,8 +344,8 @@ export const TRIM_BASE = { ...TRIM, strakeM: 20, plateM: 160 / 3 };
  *
  * **A membrane's rays are its bodies' alone** (`leaves`). They ran down each fin
  * until #2280 too, in a frame the client found for it by its shape (#1844),
- * since at High a fin had nothing else on it. A fin is a leaf now, and its veins
- * are the trim sheet's at both qualities, so a leaf's face reads no relief.
+ * since a fin had nothing else on it. A fin is a leaf now, and its veins
+ * are the trim sheet's, so a leaf's face reads no relief.
  *
  * Every texel is 3.1 cm: the hull's skin at 512² over 16 m, since it is most
  * of what a camera sees of a hull, and the other three at 256² over 8 m.
@@ -5390,8 +5390,8 @@ export function stalkedLeaf(opts) {
  * is a second part that closes a hole of its own shape in the plate's top,
  * edge to edge and flush (`letIn`). It wears the membrane, and its UV0 lies on
  * one of the two leaves of the navy's sheet (trim.mjs `leafUv`), so its veins
- * run from its root to its tip at both graphics qualities. Until then High drew
- * a fin's rays as relief and Low drew nothing on it at all (#1844).
+ * run from its root to its tip on any copy of it. Until then an own hull drew
+ * a fin's rays as relief and a contact drew nothing on it at all (#1844).
  *
  * Let in and not laid on. The first cut laid the face 5 cm over a whole plate.
  * From the camera a match opens on, 2,600 m out, a step of the depth buffer is

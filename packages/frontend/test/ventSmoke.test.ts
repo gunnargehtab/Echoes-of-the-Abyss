@@ -1,5 +1,5 @@
 /**
- * A vent at work at the High graphics quality (docs/art-direction.md, "The
+ * A vent at work (docs/art-direction.md, "The
  * vents at work"; #1837). What that section promises: a chimney's breath is
  * matter drawn in the world pass, which shows by the vent's own light at its
  * mouth, the Lid's glow above and an own hull's searchlight where one
@@ -169,7 +169,7 @@ describe('a vent at work (#1837)', () => {
     }
   });
 
-  it('takes the veil a site at a time, as the steam does', () => {
+  it('takes the veil a site at a time', () => {
     const smoke = new VentSmoke();
     smoke.build([site(100, 100), site(900, 900)], (xM, _yM, out) => {
       out.setScalar(xM < 500 ? 0.25 : 1);

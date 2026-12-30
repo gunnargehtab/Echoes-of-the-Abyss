@@ -1,6 +1,6 @@
 /**
- * A navy material's surface, worn by a hull's cladding at the High graphics
- * quality (#1811; docs/art-direction.md, "What is built at High").
+ * A navy material's surface, worn by the cladding of the player's own models
+ * (#1811; docs/art-direction.md, "What is built at High").
  *
  * The image is one tiling relief a navy material, drawn once by
  * tools/hull-models/surface.mjs: red and green its slope along `u` and `v`,
@@ -55,7 +55,7 @@
  * light stays its SIG's (gate 3).
  *
  * Three-free of everything but a type, and free of the asset glob, so the
- * lit table bundles this file to photograph a hull as High draws it
+ * lit table bundles this file to photograph a hull as a match draws it
  * (tools/hull-renders/surface.mjs). navySurfaces.ts owns the textures.
  */
 import type { MeshStandardMaterial, Texture } from 'three';

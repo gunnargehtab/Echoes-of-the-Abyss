@@ -1,5 +1,5 @@
 /**
- * An own hull's searchlight at the High graphics quality (docs/art-direction.md,
+ * An own hull's searchlight (docs/art-direction.md,
  * "An own hull's searchlight"; #1836): what throws one, how bright, and what
  * shadows it. The frames are docs/screenshots/issue-1836/; these hold what a
  * frame cannot, which is limit 5: a silent hull throws nothing. Limit 2, that

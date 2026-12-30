@@ -43,11 +43,11 @@ import { HeadlessWebGLRenderer } from './support/headless.ts';
 
 const MODELS = new URL('../../../docs/concept-art/models/', import.meta.url);
 
-async function template(key, high = false) {
+async function template(key, own = false) {
   const bytes = readFileSync(new URL(`${slugFor(key)}.glb`, MODELS));
   const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
   const raw = (await new GLTFLoader().parseAsync(stripImages(buffer), '')).scene;
-  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, high);
+  return buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, own);
 }
 
 const CAISSON = { unit: UnitKind.Caisson, faction: Faction.Bathyarch };
@@ -197,8 +197,8 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
   });
 
   it('thins each by its own share, on copies the living never draw with', async () => {
-    for (const high of [false, true]) {
-      const built = await template(CAISSON, high);
+    for (const own of [false, true]) {
+      const built = await template(CAISSON, own);
       const batches = new RosterBatches();
       const living = lost(batches, built).model;
       const [a, b] = [1, 2].map((i) => lost(batches, built, { x: i * 200 }).model);
@@ -293,22 +293,14 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
     batches.dispose();
   });
 
-  it('builds none ahead where no wreck is drawn: Low, and a template Low drew', async () => {
-    const high = await template(CAISSON, true);
-    const low = await template(CAISSON);
+  it('builds none ahead for a contact, which is never a wreck', async () => {
     const batches = new RosterBatches();
     const count = () =>
       batches.group.children.filter((part) => part.geometry.hasAttribute(LEFT_ATTRIBUTE)).length;
-    // A contact keeps Low's template under High, and is never a wreck.
-    const contact = lost(batches, low).model;
+    const contact = lost(batches, await template(CAISSON)).model;
     assert.equal(count(), 0);
-    batches.setWorldPass(false);
-    const own = lost(batches, high, { x: 200 }).model;
-    assert.equal(count(), 0, 'Low draws no wreck');
-    batches.setWorldPass(true);
-    assert.equal(count(), materialsOf(own.root).size, 'High coming on builds each own kind’s');
-    batches.setWorldPass(false);
-    assert.equal(count(), 0, 'and High leaving lets the empty ones go');
+    const own = lost(batches, await template(CAISSON, true), { x: 200 }).model;
+    assert.equal(count(), materialsOf(own.root).size, 'positive control: an own kind builds its');
     batches.detach(contact);
     batches.detach(own);
     batches.dispose();
@@ -316,8 +308,8 @@ describe('the batch a wreck draws from (`RosterBatches.wreck`)', () => {
 
   it('leaves a part that blends as faint as it was, less what is gone', async () => {
     for (const key of BLENDED) {
-      for (const high of [false, true]) {
-        const built = await template(key, high);
+      for (const own of [false, true]) {
+        const built = await template(key, own);
         const batches = new RosterBatches();
         const { model } = lost(batches, built, { stands: true });
         const faint = [...materialsOf(model.root)].filter((m) => m.transparent);

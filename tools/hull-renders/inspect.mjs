@@ -36,8 +36,8 @@
  * it was before the sheets.
  *
  * `--surface <navy>` adds the model once more as the next column, its
- * cladding wearing that navy's surfaces as the High graphics quality puts
- * them on (#1811, surface.mjs): the client's own shader patch over the
+ * cladding wearing that navy's surfaces as an own hull does in a match
+ * (#1811, surface.mjs): the client's own shader patch over the
  * images in packages/frontend/src/assets/surface/, and the ground edges its
  * navy has (#2255). So a kit hull stands beside itself surfaced, and beside
  * any file `--with` adds, from one camera. A material with a normal map of

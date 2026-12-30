@@ -73,7 +73,6 @@ import { HULL_LENGTH_M } from './silhouettes.ts';
 import { glowFactor } from './glow.ts';
 import { claddingInk, linearSaturation, paleLift } from './claddingInk.ts';
 import { inkLamp } from './lampInk.ts';
-import { DREAM_LOOP, installDreamLamp, installDreamSteel } from './dreamLoop.ts';
 import { installHullSurface, type WorldLook } from './tutorialLook.ts';
 import {
   installInstanceGlow,
@@ -297,8 +296,8 @@ export interface RosterModelInstance {
   glow: number;
   /**
    * Its id among the casters while a batch draws it, or `NO_CASTER`
-   * (`RosterBatches.attach` names it). The batch hands it to the High
-   * quality's cladding (`CASTER_ATTRIBUTE`), and a searchlight's shadow map
+   * (`RosterBatches.attach` names it). The batch hands it to an own
+   * model's cladding (`CASTER_ATTRIBUTE`), and a searchlight's shadow map
    * holds it, so a model's own shadow never falls on itself (#1928).
    */
   caster: number;
@@ -337,17 +336,17 @@ export interface Template {
    */
   emissives: readonly Emissive[];
   /**
-   * The cladding the High quality's world pass draws and lights
-   * (`highVariant`): every opaque material that is no lamp. Empty on the
-   * template Low draws, whose every part stays on the canvas.
+   * The cladding the world pass draws and lights: every opaque material that is
+   * no lamp, of an own model (`buildTemplate`). Empty on a contact's template,
+   * whose every part stays on the canvas.
    */
   world: ReadonlySet<Material>;
-  /** Outboard lip of a named approach light, in root-local space, on High only. */
+  /** Outboard lip of a named approach light, in root-local space, on an own structure only. */
   structureLamp: Vector3 | null;
   /**
-   * Where each searchlight of a hull leaves the lamp its model draws for it,
-   * in root-local space, on High only (hullLampSeats.ts; #2177). Null on a
-   * structure and on the template Low draws, which throws no beam.
+   * Where each searchlight of an own hull leaves the lamp its model draws for it,
+   * in root-local space (hullLampSeats.ts; #2177). Null on a structure, and on a
+   * contact's template, which throws no beam.
    */
   hullLamps: HullLampSeats | null;
   lengthM: number;
@@ -355,7 +354,7 @@ export interface Template {
   heightM: number;
   /**
    * The point of the merged geometry that stands at the entity's own depth: a
-   * hull's middle, a structure's foot. High's rig falls with the water over it
+   * hull's middle, a structure's foot. The rig falls with the water over it
    * (hullLight.ts).
    */
   seat: Vector3;
@@ -431,13 +430,7 @@ function luminance(color: Color): number {
  * not — the Directorate's `#C2465E` normalised to unit luminance clips its red
  * channel past 3.
  */
-function recolor(
-  root: Group,
-  faction: Faction,
-  look: WorldLook,
-  palette: Palette,
-  yard: boolean
-): void {
+function recolor(root: Group, faction: Faction, palette: Palette, yard: boolean): void {
   const ink = palette.faction[faction];
   const primary = new Color(ink.primary);
   const glow = new Color(ink.glow);
@@ -463,9 +456,7 @@ function recolor(
     if (coats !== null) {
       material.color.setScalar(1);
       material.map = coats;
-      if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
-      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309). After the
-      // Dream Loop's hook, which replaces rather than chains.
+      // Painted gear, and a number on any plate, is lit by the hull's own lamps (#2309).
       const levels = TRIM_SHEET.COATS[sheet as string]!;
       const gear = levels.FINISH[material.name]!.PAINTED;
       installLampLitPaint(
@@ -503,7 +494,6 @@ function recolor(
     // A material the script laid out for its navy's trim sheet takes the
     // sheet here, under the ink: grey, so hue stays the palette's (#1005).
     if (typeof sheet === 'string') material.map = trimSheet(sheet);
-    if (DREAM_LOOP && look === 'standard') installDreamSteel(material);
   }
 }
 
@@ -519,7 +509,7 @@ function recolor(
  *
  * `eachPart` sees every part's own geometry once its transform is baked and
  * before it is merged away, which is the last moment a part can be told from
- * its neighbours: the High template finds its creases there (#2255). It answers
+ * its neighbours: an own model's template finds its creases there (#2255). It answers
  * the geometry to merge, the one it was given or another in its place.
  */
 export type EachPart = (geometry: BufferGeometry, material: Material) => BufferGeometry;
@@ -597,7 +587,7 @@ function designLengthM(key: RosterModelKey): number {
 function normalise(
   scene: Group,
   key: RosterModelKey,
-  high: boolean,
+  own: boolean,
   eachPart?: EachPart
 ): Omit<Template, 'emissives' | 'world'> {
   const raw = new Box3().setFromObject(scene).getSize(new Vector3());
@@ -610,8 +600,8 @@ function normalise(
   const scale = partsSize.x > 0 ? designLengthM(key) / partsSize.x : 1;
   const centre = parts.getCenter(new Vector3());
   const lamp =
-    high && 'structure' in key ? structureLamp(yawed, centre, key.structure, key.faction) : null;
-  const hullLamps = high && 'unit' in key ? hullLampSeats(yawed, centre, slugFor(key)) : null;
+    own && 'structure' in key ? structureLamp(yawed, centre, key.structure, key.faction) : null;
+  const hullLamps = own && 'unit' in key ? hullLampSeats(yawed, centre, slugFor(key)) : null;
 
   const merged = mergeByMaterial(yawed, eachPart);
   const drawn = new Box3().setFromObject(merged, true).getSize(new Vector3());
@@ -638,13 +628,21 @@ function normalise(
  * One slug's template from its parsed file, in the active palette. Exported for
  * the test that holds every committed roster model to intake's scale; the
  * parsed scene itself is left untouched.
+ *
+ * `own` builds the player's own: its cladding is the world pass's to draw and
+ * light (#1814), and wears its navy's surface where one is drawn (#1811). A
+ * contact's is another template, whole on the canvas, since in the world pass its
+ * body would hide the Lid's glow from the ground beside it and feed the bloom,
+ * and a contact casts neither shadow nor light (docs/art-direction.md, "Two
+ * layers, two laws", limit 2). So the default is a contact's: a caller that
+ * forgot to say can put none in the world pass.
  */
 export function buildTemplate(
   raw: Group,
   key: RosterModelKey,
   look: WorldLook = 'standard',
   palette: Palette = ACTIVE_PALETTE,
-  high = false
+  own = false
 ): Template {
   // Clone before recolouring: the parse cache stays hue-neutral so a
   // palette switch can recolour fresh rather than compounding tints.
@@ -668,15 +666,14 @@ export function buildTemplate(
         : cloneOf(child.material);
     }
   });
-  recolor(copy, key.faction, look, palette, 'structure' in key);
-  // The High quality's template alone: which cladding wears which surface, and
+  recolor(copy, key.faction, palette, 'structure' in key);
+  // An own model alone: which cladding wears which surface, and
   // which wears a ground edge. That one is found before the parts are merged,
   // since a part knows its own creases and a merged buffer does not (#2255).
   // A yard as broad as the Bastion lays both larger than a ship does (#2258).
-  // Low passes nothing, and its geometry is what it always was.
   const surfaces = new Map<Material, NavySurface>();
   const edges = new Map<Material, NavyEdge>();
-  if (high) {
+  if (own) {
     const navy = FACTION_SLUG[key.faction];
     const size = navyYardSize(slugFor(key));
     for (const material of materialClones.values()) {
@@ -691,7 +688,7 @@ export function buildTemplate(
   const template = normalise(
     copy,
     key,
-    high,
+    own,
     edges.size === 0
       ? undefined
       : (geometry, material) => {
@@ -699,22 +696,21 @@ export function buildTemplate(
           return edge === undefined ? geometry : groundEdges(geometry, edge);
         }
   );
-  if (look === 'sorrowgate' && !high) {
+  if (look === 'sorrowgate' && !own) {
     for (const material of materialClones.values()) {
       installHullSurface(material, key.faction, template.baseScale);
     }
   }
-  // The High quality's template alone (`highVariant`). Its cladding, every
+  // An own model's cladding, every
   // opaque material that is no lamp, is the world layer's: the world pass
   // draws it, in the world's light (hullLight.ts, #1814), and each material
   // its navy has drawn a surface for wears it, by the material's own name
-  // (#1811). Low's template is built without this block and stays the object
-  // it always was. A material that brings a normal map of its own keeps that
+  // (#1811). A material that brings a normal map of its own keeps that
   // one: a hull with a surface baked into its file (#1802's spike) is not
   // given a second over it. A blended material stays on the canvas, as a
   // prop's cloud does: the world pass's alpha is what the water left.
   const world = new Set<Material>();
-  if (high) {
+  if (own) {
     for (const material of materialClones.values()) {
       if (!isCladding(material)) continue;
       const surface = surfaces.get(material);
@@ -728,8 +724,6 @@ export function buildTemplate(
   const emissives: Emissive[] = [];
   for (const material of materialClones.values()) {
     if (!isLamp(material)) continue;
-    // The Dream Loop's hook replaces rather than chains, so it goes first.
-    if (DREAM_LOOP && look === 'standard') installDreamLamp(material);
     installInstanceGlow(material);
     keepGlowOutsideToneMapping(material);
     emissives.push({ material, restIntensity: material.emissiveIntensity });
@@ -742,7 +736,7 @@ function isLamp(material: Material): material is MeshStandardMaterial {
   return material instanceof MeshStandardMaterial && material.emissive.getHex() !== 0;
 }
 
-/** Cladding, as the High template takes it: opaque, standard, and no lamp. */
+/** Cladding, as the world pass takes it: opaque, standard, and no lamp. */
 function isCladding(material: Material): material is MeshStandardMaterial {
   return (
     material instanceof MeshStandardMaterial &&
@@ -759,7 +753,7 @@ function loadTemplate(
   load: () => Promise<string>,
   key: RosterModelKey,
   look: WorldLook,
-  high: boolean
+  own: boolean
 ): void {
   templates.set(templateKey, null);
   // The user can switch palettes before decoding finishes. Keep the ink
@@ -774,7 +768,7 @@ function loadTemplate(
   }
   scene
     .then((raw) => {
-      templates.set(templateKey, buildTemplate(raw, key, look, palette, high));
+      templates.set(templateKey, buildTemplate(raw, key, look, palette, own));
     })
     .catch(() => {
       // A model that fails to decode is a missing model: the entry stays
@@ -784,43 +778,23 @@ function loadTemplate(
 }
 
 /**
- * Whether a view drawing `high` takes a template of its own for a model: the
- * High quality's, whose cladding the world pass draws and lights (#1814) and
- * which wears its navy's surface where one is drawn (#1811). Only for a model
- * of the player's `own`: a contact's keeps the template Low draws, whole on
- * the canvas, since in the world pass its body would hide the Lid's glow from
- * the ground beside it and feed the bloom, and a contact casts neither shadow
- * nor light (docs/art-direction.md, "Two layers, two laws", limit 2).
- * Whatever the look: Sorrowgate's laminate is Low's stand-in for a surface
- * High draws. At Low the template is the one every
- * build before High drew, so nothing a Low frame draws is built, patched or
- * keyed differently for High existing. `own` has no default: a caller that
- * forgot it would put a contact in the world pass.
- */
-export function highVariant(high: boolean, own: boolean): boolean {
-  return high && own;
-}
-
-/**
  * A per-entity instance of the approved model, or null while it loads (or
  * when none exists — a kind whose navy has no variant, a failed decode).
  * Callers fall back to the Phase-1 sprite until this returns something, so a
- * null is never a hole on screen. `high` asks for the High quality's template,
- * which the caller has already decided this model takes (`highVariant`).
+ * null is never a hole on screen. `own` says it is the player's (`buildTemplate`).
  */
 export function rosterModelInstance(
   key: RosterModelKey,
   look: WorldLook = 'standard',
-  high = false
+  own = false
 ): RosterModelInstance | null {
   const slug = slugFor(key);
   const load = MODEL_BY_FILE.get(`${slug}.glb`);
   if (load === undefined) return null;
-  const lit = highVariant(high, true);
-  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${lit ? ':high' : ''}`;
+  const templateKey = `${slug}:${ACTIVE_PALETTE.name}:${look}${own ? ':own' : ''}`;
   const template = templates.get(templateKey);
   if (template === undefined) {
-    loadTemplate(templateKey, `${slug}.glb`, load, key, look, lit);
+    loadTemplate(templateKey, `${slug}.glb`, load, key, look, own);
     return null;
   }
   if (template === null) return null;

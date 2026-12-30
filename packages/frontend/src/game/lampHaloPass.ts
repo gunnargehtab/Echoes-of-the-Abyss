@@ -103,9 +103,8 @@ export function markLamp(material: Material, mark: boolean): void {
 
 /**
  * Have a material take back the marks it draws over, or stop: for what hides a
- * lamp and still draws after it, because it blends. Two things do: a closed
- * passage roof at Low, and the flat sprite an entity wears without its model
- * (PerspectiveView `openRoofs` and `syncEntity`).
+ * lamp and still draws after it, because it blends. The flat sprite an entity
+ * wears without its model does (PerspectiveView `syncEntity`).
  */
 export function coverLamps(material: Material, cover: boolean): void {
   writeStencil(material, cover, 0);

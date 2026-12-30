@@ -1,5 +1,5 @@
 /**
- * The High graphics quality's chain: ambient occlusion, bloom and the grade
+ * The world layer's chain: ambient occlusion, bloom and the grade
  * (docs/art-direction.md, "Two layers, two laws": the world layer may "spend
  * full-screen passes: bloom, grading, ambient occlusion"; #1801). How the
  * frame orders them is rendererConnView.test.ts.

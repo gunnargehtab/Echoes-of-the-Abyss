@@ -13,8 +13,7 @@
  * where it is.
  *
  * It reads nothing the match resolves: the sites are the model's and the clock
- * is the renderer's. The collapse's dust is another file's, and High's alone
- * (fallDust.ts).
+ * is the renderer's. The collapse's dust is another file's (fallDust.ts).
  */
 import {
   AdditiveBlending,

@@ -17,13 +17,12 @@
  * already chose, the colour at the fragment's own depth, so it carries no
  * hue and the ramp does not move.
  *
- * Terrain and props alone take it: the mission's ground, its apron, and the
- * prop templates of the prologue's look (archStudy.ts). The landmark, every
- * hull, contact, glow, lamp, survey ink and the HUD do not, since nothing
- * installs it on them, so it still hides nothing but ground.
+ * Props alone take it, and the chart's alone (environmentModels.ts): those of
+ * the prologue's look, on the campaign board. In a match the water itself takes
+ * the far ground, and the props on it (§12). The landmark, every hull, contact,
+ * glow, lamp, survey ink and the HUD never took it.
  */
 import type { Material } from 'three';
-import { SWIM_COVERAGE_DEFINE } from './water.ts';
 
 /** SPEC — the most the grade adds to the fog factor (§11). */
 export const GRADE_MAX = 0.35;
@@ -85,9 +84,7 @@ export function gradeExtra(rangeM: number, dollyM: number, waterDensity: number)
   return GRADE_MAX * Math.min(1, Math.max(0, waterDensity)) * over;
 }
 
-const KEY = 'arch-distance-grade-1';
-/** The line surveyInk.ts mixes its ink on, with `ink` its weight at the pixel. */
-const SURVEY_INK_LINE = '  if ( ink > 0.0 ) {';
+const KEY = 'arch-distance-grade-2';
 
 /**
  * Chain the grade onto a material that fogs. It lands after the fog chunk
@@ -95,13 +92,9 @@ const SURVEY_INK_LINE = '  if ( ink > 0.0 ) {';
  * it mixes the rest of the way: by g, where f + g (1 − f) is f plus the
  * extra, clamped to 1, which is exactly the fog's own mix at the summed factor.
  *
- * It works the water's colour out again rather than read the chunk's. The
- * chunk's own is a local of its Low half, a block that has closed by here, and
- * reading it stopped every graded program compiling once #1801 gave the chunk
- * that half. Under the chunk's High sign a fragment only loses light, by
- * (1 − f) for the swim, so there the grade takes the same g of what is left,
- * from alpha too wherever the chunk wrote the survivors to it: (1 − f)(1 − g)
- * is again the summed factor's.
+ * It works the water's colour out again rather than read the chunk's, which is
+ * a local of a block that has closed by here: reading it stopped every graded
+ * program compiling once #1801 gave the chunk its halves.
  */
 export function installDistanceGrade(material: Material): void {
   const before = material.onBeforeCompile;
@@ -117,13 +110,7 @@ export function installDistanceGrade(material: Material): void {
         '#include <fog_vertex>',
         `#include <fog_vertex>\n#ifdef ${GRADE_DEFINE}\nvGradeRange = length( mvPosition.xyz );\n#endif`
       );
-    // Survey ink is drawn inside the ground's own fragment (surveyInk.ts),
-    // before the fog, and the grade never reaches it: the ink's weight at
-    // the pixel is kept, and the grade takes only the ground under it.
-    const inked = shader.fragmentShader.includes(SURVEY_INK_LINE);
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', 'void main() {\n\tfloat gradeInk = 0.0;')
-      .replace(SURVEY_INK_LINE, `gradeInk = ink;\n${SURVEY_INK_LINE}`)
       .replace(
         '#include <common>',
         `#include <common>
@@ -137,29 +124,16 @@ varying float vGradeRange;`
         `#include <fog_fragment>
 #if defined( USE_FOG ) && defined( ${GRADE_DEFINE} )
 {
-	float gradeExtra = uGradeAmount * ( 1.0 - gradeInk ) * clamp( ( vGradeRange - uGradeFocusM ) / uGradeReachM, 0.0, 1.0 );
+	float gradeExtra = uGradeAmount * clamp( ( vGradeRange - uGradeFocusM ) / uGradeReachM, 0.0, 1.0 );
 	float gradeLeft = 1.0 - fogFactor;
 	if ( gradeLeft > 0.0 ) {
-		float gradeMix = min( gradeLeft, gradeExtra ) / gradeLeft;
-		if ( fogColor.r < 0.0 ) {
-			gl_FragColor.rgb *= 1.0 - gradeMix;
-			#if defined( OPAQUE ) || defined( ${SWIM_COVERAGE_DEFINE} )
-				gl_FragColor.a *= 1.0 - gradeMix;
-			#endif
-		} else {
-			vec3 gradeWater = echoesWaterColor( echoesWaterDepthM( vWaterWorldY ) );
-			gradeWater = linearToOutputTexel( vec4( gradeWater, 1.0 ) ).rgb;
-			gl_FragColor.rgb = mix( gl_FragColor.rgb, gradeWater, gradeMix );
-		}
+		vec3 gradeWater = echoesWaterColor( echoesWaterDepthM( vWaterWorldY ) );
+		gradeWater = linearToOutputTexel( vec4( gradeWater, 1.0 ) ).rgb;
+		gl_FragColor.rgb = mix( gl_FragColor.rgb, gradeWater, min( gradeLeft, gradeExtra ) / gradeLeft );
 	}
 }
 #endif`
       );
-    if (!inked && shader.fragmentShader.includes('uSurveyInk')) {
-      throw new Error(
-        'surveyInk.ts moved its ink line: the distance grade keeps off the ink by it'
-      );
-    }
   };
   material.customProgramCacheKey = () => `${previousKey}:${KEY}`;
   material.needsUpdate = true;

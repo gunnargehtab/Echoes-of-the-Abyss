@@ -10,7 +10,8 @@
  * It decides nothing about the board and owns no input: the canvas takes no
  * pointer events and nothing here is focusable. Loaded on demand, as the match
  * is (#442), so the title screen's bundle does not carry three.js; the board is
- * drawn before this arrives, and drawn alone when it cannot (no WebGL).
+ * drawn before this arrives, and drawn alone when it cannot (no WebGL,
+ * or a display that cannot draw a match).
  *
  * `target` is where the camera should stand. The board's frame is held from
  * mount; a mission's id travels home — the spawn, at the home dolly — over
@@ -22,9 +23,8 @@
  *
  * Mounted by a return from a board launch (§7.6 step 4), the board's target
  * travels back from the frame the session left: `worldView.showBoard` keeps
- * it, and the travel waits for the fade to ramp out first — and under reduced
- * motion for the session's ground to give way to its baseline, so the cut and
- * the swap land in one frame.
+ * it, and the travel waits for the session's ground to give way to its baseline
+ * first. Under reduced motion the cut and that swap land in one frame.
  */
 
 import { useEffect, useRef } from 'react';
@@ -79,11 +79,7 @@ function plan(target: WorldTarget, prepare: typeof prepareRegion, view: WorldReg
   if (region === undefined || to === undefined) return null;
   return {
     to: inView(to, region, view ?? region),
-    prepared: prepare(
-      region,
-      lookForMission(target.missionId),
-      loadSettings().graphicsQuality === 'high'
-    ),
+    prepared: prepare(region, lookForMission(target.missionId)),
   };
 }
 
@@ -138,11 +134,7 @@ export function WorldBackdrop({
     if (view === null) return;
     if (region === undefined) view.dropPrepared();
     else {
-      groundRef.current = view.prepareGround({
-        region,
-        look: lookForMission(ahead),
-        high: loadSettings().graphicsQuality === 'high',
-      });
+      groundRef.current = view.prepareGround({ region, look: lookForMission(ahead) });
     }
   }, [ahead]);
 
@@ -164,9 +156,9 @@ export function WorldBackdrop({
       announced: false,
     };
     runRef.current = run;
-    // Under reduced motion a return's cut waits for its baseline, and lands
-    // in the frame the session's ground gives way, before it is drawn: one
-    // change rather than a cut and then a swap (§7.6 step 4).
+    // Under reduced motion a return's cut lands in the very frame the session's
+    // ground gives way, before it is drawn: one change rather than a swap and
+    // then a cut (§7.6 step 4).
     const holdForGround = reduced && target.kind === 'board' && view.leavingGround;
     if (holdForGround) {
       view.onGroundGone = () => {
@@ -185,9 +177,9 @@ export function WorldBackdrop({
     // the travel runs on the same clock whoever schedules the frame.
     const tick = () => {
       if (runRef.current !== run || run.travelled) return;
-      // A return's fade ramps out where the session left the camera before
+      // A return's ground gives way where the session left the camera, before
       // the camera moves (§7.6 step 4); the travel's clock starts after it.
-      if (!view.borderSettled || (holdForGround && view.leavingGround)) {
+      if (view.leavingGround) {
         frame = requestAnimationFrame(tick);
         return;
       }

@@ -341,19 +341,19 @@ describe('the reefs of the shipped maps (#2368)', () => {
         kind: 'kelp-entanglement',
       })),
     ]);
-  const dressed = (map: MapDefinition, high: boolean, floorM?: ReefOn['floorM']) =>
+  const dressed = (map: MapDefinition, match: boolean, floorM?: ReefOn['floorM']) =>
     placeProps(
       terrainFor(map).serialize(),
       undefined,
       map.id === 'sorrowgate' ? 'sorrowgate' : 'standard',
       fieldsOf(map),
       [],
-      { beds: bedsOf(map), garden: GARDEN_MAPS.has(map.id), high, floorM }
+      { beds: bedsOf(map), garden: GARDEN_MAPS.has(map.id), match, floorM }
     );
   const labyrinth = MAPS.find(({ id }) => id === 'kelp-labyrinth')!;
   const ground = terrainFor(labyrinth).serialize();
   const rockTopM = rockTopDepthM(ground);
-  /** The Labyrinth's floor as High draws it (#2417). */
+  /** The Labyrinth's floor as it is drawn (#2417). */
   const drawn = (xM: number, yM: number) => erodedGroundAtM(ground, rockTopM, xM, yM).floorM;
   const wornMaps = MAPS.filter(({ id }) => ERODED_MAPS.has(id)).map((map) => {
     const cells = terrainFor(map).serialize();
@@ -362,7 +362,7 @@ describe('the reefs of the shipped maps (#2368)', () => {
     return { map, ground: cells, drawn: floorM };
   });
 
-  it('stand on the two worn maps, at High alone, as many as gate 6 counts', () => {
+  it('stand on the two worn maps, in a match alone, as many as gate 6 counts', () => {
     // docs/graphics-standards.md gate 6: how many of each, and in how many groups.
     const counts: Record<string, [string, number, number][]> = {
       'kelp-labyrinth': [[REEF.SLUG, 464, 71]],
@@ -385,7 +385,7 @@ describe('the reefs of the shipped maps (#2368)', () => {
       );
       assert.ok(
         dressed(map, false).every(({ reef }) => reef === undefined),
-        `${map.id} at Low`
+        `${map.id} on the chart`
       );
     }
   });

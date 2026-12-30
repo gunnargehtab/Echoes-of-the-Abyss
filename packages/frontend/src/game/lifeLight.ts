@@ -1,12 +1,11 @@
 /**
- * The world's light on a decorative body at the High graphics quality
- * (docs/art-direction.md, "Life in the world's light"; #1837).
+ * The world's light on a decorative body (docs/art-direction.md, "Life in the
+ * world's light"; #1837).
  *
- * At Low a body of the crater's decorative life is a prop under the shared
- * rig (environmentModels.ts), and through High's first steps it stayed one in
- * the world pass: a fish beside a lit hull stood in none of the light the hull
- * did, and read as a hole in the water. This patch gives a body the three
- * lights an own hull's cladding takes (hullLight.ts), beside the rig:
+ * A body of the crater's decorative life was first a prop under the shared rig
+ * (environmentModels.ts): a fish beside a lit hull stood in none of the light
+ * the hull did, and read as a hole in the water. This patch gives a body the
+ * three lights an own hull's cladding takes (hullLight.ts), beside the rig:
  *
  * - **The Lid's glow**, the ground's own function of it (litGround.ts).
  * - **The pools**, from below, off the plan texture a hull reads.
@@ -24,8 +23,8 @@
  * school crosses a beam or misses it and is not moved by either (limit 4).
  * Nothing of a contact is in the beams it reads (limit 2).
  *
- * A body is a High template's alone (environmentModels.ts `buildTemplate`), so
- * nothing Low draws is built, patched or keyed differently.
+ * A match's templates alone wear it (environmentModels.ts `buildTemplate`): the
+ * campaign board's chart stands no body.
  *
  * SPEC since the owner accepted this step on 17 December 2026 (#2175): `HIGH_GRAPHICS.LIFE` in
  * packages/shared/src/constants.ts holds each share.

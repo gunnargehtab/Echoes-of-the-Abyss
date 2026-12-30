@@ -8,6 +8,11 @@ each shader patch becomes, and where the new renderer behaves differently enough
 SPEC. [art-direction.md](art-direction.md) row 8 defers the migration until that decision.
 Nothing here changes the shipped renderer.
 
+*Low went on 30 December 2026 ([graphics-standards.md](graphics-standards.md) gate 6): every match
+is drawn as High. What is read of Low below stands as it was read, and a migration owes Low
+nothing. What is drawn unlit now is the campaign board's chart, on 300 calls and 400 k
+triangles, and the tactical pass over a match's world still ends as Low did.*
+
 **Read against** three **r187**, the client's own copy, at `1b50bed7a`. Every renderer fact
 below names a file under `packages/frontend/node_modules/three/src`; the root's
 `node_modules/three` is still r169, for the hull scripts. A fact marked *(run)* was run as well
@@ -18,9 +23,11 @@ rest.
 
 Three of High's shaders are younger than that commit, and the counts and tables below leave them
 out: a lost hull thinning away (`hullWreck.ts`, `thinAway`), the arch's falling stones
-(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). One cloud they count is
-gone since: the motes that fall raised at Low, in `landmarkSift.ts`
-([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)). Shaders the tables do list have been edited
+(`archFall.ts`, `loosened`) and the dust of that fall (`fallDust.ts`). Some of what they count is
+gone since, all of it on 30 December: the motes that fall raised at Low, in `landmarkSift.ts`
+([#2432](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2432)); the Dream Loop study,
+in `dreamLoop.ts` and `dreamLightHalos.ts`, development-only; and `worldBorder.ts`'s two patches, for
+which the chart has one, `installDetailShading`. Shaders the tables do list have been edited
 since too, `litGround.ts` and `groundShadows.ts` among them. This names every file under `game/`
 that holds a shader and has changed since, whether or not the shader is what changed:
 

@@ -1,12 +1,13 @@
 /**
  * What a dialog puts away under it — docs/ui-ux.md §12.5, "The menus' glass".
  *
- * The esc menu and a result are the only panes that stand over the HUD, and
- * their field is frosted by a pixel or so: a word left behind one prints
- * through its own. So the canvas HUD is cut to a dialog's outline and a
- * floating panel it meets is hidden whole, and both come back when it goes. A
- * panel that stayed hidden, or a canvas that stayed cut, is a HUD with a hole
- * in it for the rest of the match, which is what this file is for.
+ * The esc menu, a result and the notice of a display that cannot draw the match
+ * are the only panes that stand over the HUD, and their field is frosted by a
+ * pixel or so: a word left behind one prints through its own. So the canvas HUD
+ * is cut to a dialog's outline and a floating panel it meets is hidden whole,
+ * and both come back when it goes. A panel that stayed hidden, or a canvas that
+ * stayed cut, is a HUD with a hole in it for the rest of the match, which is
+ * what this file is for.
  *
  * The runner lays nothing out, so the boxes here are the test's own.
  */

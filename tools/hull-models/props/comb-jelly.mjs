@@ -1,14 +1,14 @@
 /**
  * The comb jelly — 3.5 m of footprint, the one deep body of the free-water
  * crater: a solitary comb jelly hanging upright in the open water under
- * 400 m, which the owner commissioned in session on 27 November 2026 for
- * the High graphics quality (#1858): "a comb jelly, an upright egg with
+ * 400 m, which the owner commissioned in session on 27 November 2026
+ * (#1858): "a comb jelly, an upright egg with
  * eight lit comb rows and no strands". Public decoration under the eighth
  * clause of Block 4's public-microfauna variant of ENV STYLE, not an animal
  * of the bestiary: no SIG, no entity, no collision, and nothing lit in the
  * file.
  *
- * "Crater rim, suspended under 400 m, High alone | env-comb-jelly | 3.5 m |
+ * "Crater rim, suspended under 400 m | env-comb-jelly | 3.5 m |
  * 5.00 m | ≤ 700 | none" (docs/asset-prompts-3d.md, Block 4). Two
  * materials, `fish_flank` on the skin and `stone_dark` on the eight comb
  * rows and the mouth; 674 triangles; 5.00 m tall (5.0037) at its 3.5 m by

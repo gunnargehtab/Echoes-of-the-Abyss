@@ -1,5 +1,5 @@
 /**
- * A lantern's light on what passes it, at the High graphics quality
+ * A lantern's light on what passes it
  * (docs/art-direction.md, "A lantern lights what passes it"; #1861). What
  * that section promises: the reach is 30 **true** metres, unstretched from
  * the drawn depth axis, so the fleet at rest at 300 m takes nothing from any

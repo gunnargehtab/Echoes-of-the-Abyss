@@ -469,7 +469,7 @@ it. Everything the player earned draws at full strength over it:
 | Own force, its rings, bars, routes and depth cues | Gate 5's Asymmetric Fidelity Law: the own force is never in question |
 | Hazard warnings and their countdowns | A hazard announces itself ([hazards.md](hazards.md)); dread requires seeing it coming |
 | The chart register — tunnel routes, map rim, skirt | Instrument lines drawn *on* the water rather than things standing in it. An instrument does not go quiet because you stopped listening |
-| Survey ink — the coastlines | Drawn in the seabed's own shader, but it is the survey both navies own rather than anything heard ([map-visuals.md](map-visuals.md) §4, rule 5) |
+| Survey ink — the coastlines | Drawn along the seabed, but it is the survey both navies own rather than anything heard ([map-visuals.md](map-visuals.md) §4, rule 5) |
 | Every HUD element, the scope, the log | §3's rule: own loudness is always on screen |
 
 It is a fog of the **present tense**, and this is the load-bearing distinction. A hull that
@@ -1164,7 +1164,8 @@ cost, and §1.5 forbids paying it by accident — so the first press arms the en
 the cost, the second press leaves, and arming moves focus to **Stay**, so the `Enter` that
 armed it cannot also be the `Enter` that leaves. The result screen's own "Return to port"
 stays un-armed, because a resolved match has already spent everything the button could
-cost.
+cost. The one on the notice of a display that fails in a match (§14) is armed in the same
+words, because that match has not.
 
 **Resign ends at a result** (#1588). Walking out of a live match already resigns
 ([tech-stack.md](tech-stack.md), "Match lifecycle"), but it gives the seat up in the same
@@ -1191,9 +1192,10 @@ the tab, which is not an exit so much as an evacuation. The room carries a `MENU
 at the far end of its foot, since the console's stands behind it, out of the pointer's reach.
 Once a room is joined it is the way out of a wait too (§2), whose notice steps aside for it.
 
-Two things outrank it, and both close it. **A lost signal**: the reconnect overlay is
+Three things outrank it, and each closes it. **A lost signal**: the reconnect overlay is
 information the player must see, so the menu steps aside and will not open until the
-signal returns. **A result**: one coming up closes the menu, because an outcome must be seen
+signal returns. **A display that can no longer draw the match**: the notice that says so
+(§14) takes the menu's place. **A result**: one coming up closes the menu, because an outcome must be seen
 the moment it exists: as the match resolves, or, on a seat resumed into a match already over,
 as its wait ends (§2). Opened again over the result, the menu drops
 the arming from Return to port and stops claiming the water is running — a resolved match
@@ -1714,7 +1716,7 @@ The parity table. Every row is a claim that the mix tells the player nothing the
 | Echo Mark beds — the sound of the past | Residue stains on the seabed, sized and faded by intensity |
 | Industrial hum in the mix | The same stain in a cooler colour and a wider radius, so an economy reads differently from a fight at a glance |
 | **Hull impact** — a blow on your own plating, once per engagement | **Scope pulse on the hull that was hit** and a log row for the first blow; the world view already carries the health bar |
-| **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), and the battle site on the chart where a hull hears it; at High the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
+| **Your own mine or depth charge going off** — a crack and two softer thuds, on its side of the picture | **A log row that says which and goes to where it was**, `Mine went off` (§5), the battle site on the chart where a hull hears it, and the blast itself ([art-direction.md](art-direction.md#ui-fx), #2512) |
 | **A loss** — a hull or a building breaking up, one sound however many went | **A cross on the scope where it went down**, and a log row for each that names it, and what took it when that was the water, the depth or a sinking carrier |
 | **A vent waking under a hull** — a breath of bubbles, then a boil that swells until the hull is clear | **The closing ring** round the vent, and a log row naming the hull and the seconds it has |
 | **A vent going off** — whole under a hull of the player's, and as weather near the ear | The plume filling the ring on the chart, and under a hull a log row that it was caught |
@@ -1854,7 +1856,7 @@ Seven rules bind the glass:
    nothing to hold still.
 7. **Where the lens cannot run, the field stands alone.** The lens bends the world under
    a pane and never a tactical mark, and nothing a player reads is in the bend. Wherever a
-   browser or a graphics quality cannot run the lens, the field, frosted and tinted,
+   browser cannot run the lens, the field, frosted and tinted,
    stands under the same rim. The browser's backdrop filter bends the water, the owner's
    call of 20 December 2026 (#2182): Chrome and Edge bend it, and Firefox and Safari draw
    the field alone. The filter takes whatever the world's canvas draws under a pane, a
@@ -2341,8 +2343,9 @@ Rule 5 says which glass it is cut from, and each has something of its own to ben
 | The port's screens (§14) | the port's | the hydrophone's fall, or the board's world |
 | The ready room, a wait, a failure | the port's | the match's water, once there is any |
 
-**A dialog puts the HUD's words away under it.** The esc menu and a result are the only panes
-that stand over the console, and a field frosted by a pixel would print the HUD's words through
+**A dialog puts the HUD's words away under it.** The esc menu, a result and the notice of a display
+that cannot draw the match (§14) are the only panes that stand over the console, and a field frosted
+by a pixel would print the HUD's words through
 theirs. So the canvas HUD is cut to the dialog's outline, marks and words alike (rule 7), and a
 floating panel (§2) the dialog meets is hidden whole until it goes. The world stays, and so does
 the HUD's glass, so what shows through a menu is the match. Of two dialogs, the one on top puts
@@ -2617,9 +2620,20 @@ player is told the server is not answering and that nothing they did caused it.
 | A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
-| No WebGL | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
+| No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
+| A display that loses the lit world in a match | No light in the water | The browser lost that 3D view and could not start it again, the match goes on, and a reload may bring it back with the seat held for 90 s. Reload and Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
+
+**A display that fails in a match costs a seat only if the player gives it up.** It loses its
+graphics there and gets them back without what the lit world needs. A fresh page may have them, so
+**Reload** comes first and has the focus, and the room holds the seat meanwhile ("Resume", below).
+Return to port is armed (§9.5). The HUD stays under the notice and hears no key and no click, as
+under the esc menu. The notice stands aside for a result, which needs no water behind it, and for a
+lost signal and a closed room, whose own notices say what is left of the seat. It goes by itself if
+the display loses its graphics once more and gets them back whole. Before the match
+begins a reload keeps no seat ([tech-stack.md](tech-stack.md), "Reconnection"), so a display that
+fails in the ready room gets the first of the two notices.
 
 ### The listening room
 
@@ -3104,7 +3118,6 @@ the screen, not a technology.
 | Contact timbre | toggle | Whether a classified contact is heard as *what it is* — [audio-direction.md](audio-direction.md) §8's families ([#731](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/731)). **Off by default** while those families are redesigned; the control exists so the redesign can be auditioned on a real speaker without a rebuild, which is the one way §8 can be judged. Off, a contact still sounds and still reports bearing, range and freshness — it stops carrying identity, which the mark and the log carry anyway |
 | Interface cues | toggle | A soft tap on the UI bus when an order paints its marker (§12), a structure is placed, or a press is refused with its reason on the hint bar (§7) — [audio-direction.md](audio-direction.md) §12 ([#1600](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1600)). **Off by default**, because in this game a sound means something is in the water. On, the cue says the interface took the click, never that the room accepted it, and each thing it says is already drawn |
 | Lamp halos | toggle | The soft light a loud own lamp spreads into the water, a second reading of loudness ([art-direction.md](art-direction.md) "Lamp halo — SPEC"). **On by default** since its reading on the named GPU met gate 6 and the owner approved its frames ([#1001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1001)). Off withholds nothing: the lamp core and the collar carry every loudness fact. A display that fails the halo's capability check keeps the choice, and the row says "Not available on this display" |
-| High graphics | toggle | The Graphics quality ([graphics-standards.md](graphics-standards.md) gate 6): off is Low, and on is High, the lit world layer ([art-direction.md](art-direction.md#two-layers-two-laws)). **On by default** since the owner accepted the High slice whole on 21 December 2026 ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)); a player who never touched the row takes the default. A Low stored before that date cannot be told from the old default and turns to High; a High stored then, and any pick made since, is kept. Either way costs no information: the tactical layer is drawn the same at both, with one exception the owner took on 22 November 2026. At High the survey ink fades with the water over the ground it lies on, today in the free-water study alone and from 2,000 m of dolly out ([art-direction.md](art-direction.md#the-crater-from-above)); the ground it lies on fades with it, and the scope draws its cells as ever. A view High does not reach, which is the campaign board and its flights, or a display that fails its check, draws Low and keeps the choice, and the row says "Not drawn here" with the reason |
 
 User volume lives on trim nodes *beside* the ducking chain, never on the ducked gains —
 the Precedence Law's ducking writes those every tick, and a user slider fighting it would

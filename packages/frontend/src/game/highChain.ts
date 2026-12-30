@@ -1,9 +1,9 @@
 /**
- * The High graphics quality's chain: ambient occlusion and bloom
+ * The lit frame's chain: ambient occlusion and bloom
  * (docs/art-direction.md, "Two layers, two laws": the world layer may "spend
  * full-screen passes: bloom, grading, ambient occlusion"; #1801).
  *
- * Both are passes of the High frame (highFrame.ts), on the world layer's
+ * Both are passes of that frame (highFrame.ts), on the world layer's
  * light alone: they run before the tactical pass draws, so no mark, ring or
  * lamp is occluded, spread or graded by them (gate 3: an own lamp's light is
  * its halo's and its collar's to say).

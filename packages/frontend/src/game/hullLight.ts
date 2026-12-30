@@ -1,10 +1,10 @@
 /**
- * The world's light on a model's cladding at the High graphics quality
- * (docs/art-direction.md, "What is built at High"; #1814).
+ * The world's light on an own model's cladding (docs/art-direction.md, "What is
+ * built at High"; #1814).
  *
- * At Low a hull is lit by the shared rig and nothing else, at one strength. At High its
- * cladding is the world layer's: the world pass draws it (rosterBatches.ts),
- * so the water takes its light as it takes the ground's, and the occlusion,
+ * A contact's model is lit by the shared rig and nothing else, at one strength.
+ * An own one's cladding is the world layer's: the world pass draws it
+ * (rosterBatches.ts), so the water takes its light as it takes the ground's, and the occlusion,
  * the bloom and the grade reach it. This patch adds the two lights the ground
  * takes and a hull did not, then the lights that reach a hull from beside it:
  *
@@ -311,7 +311,7 @@ const RIG_LINE = 'getDirectionalLightInfo( directionalLight, directLight );';
  * three unrolls the loop after this hook runs, so the index is its own
  * UNROLLED_LOOP_INDEX: 0 is the key and the rest the rim, in the order
  * PerspectiveView.ts adds them. Read here and not at import, so a three that
- * moved the line stops High and leaves Low alone.
+ * moved the line fails the hull that needs it and not every page that loads this.
  */
 function fallenRig(): string {
   const chunk = ShaderChunk.lights_fragment_begin;
