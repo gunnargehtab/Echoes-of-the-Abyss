@@ -906,6 +906,8 @@ and no row below is open.
 | Convocation’s bells, the mission’s telegraph, never heard | [#2464](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2464) |
 | A held sounding playing as ordinary plant noise in seven missions | [#2465](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2465) |
 | The First’s chapter-house with no chord, and open crystal before it with one | [#2466](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2466) |
+| The second of two waking vents logging a row with no sound | [#2491](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2491) |
+| Intake’s Sounder calling with its transit, not a minute before it | [#2503](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2503) |
 
 **Defects the loop finds**
 
@@ -1043,6 +1045,11 @@ and no row below is open.
 | The tech-stack doc promising a two-player lobby minimum the code leaves at one | [#2445](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2445) |
 | A hull at the foot of a cliff drawn up its face | [#2453](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2453) |
 | A beam’s first prop linking a shader inside the draw at High | [#2456](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2456) |
+| A resonance storm’s ring drawn in harmless cyan, when a storm kills | [#2489](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2489) |
+| MINE staying lit at the mine cap and while a hull is still laying | [#2494](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2494) |
+| A carrier’s craft taking a selection and lit keys, and no orders | [#2495](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2495) |
+| A Bulwark pushing a Freighter across the map, never getting aboard | [#2498](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2498) |
+| The combat doc disagreeing with itself on guns firing at an unheard hull | [#2505](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2505) |
 
 **How the project runs**
 
@@ -1208,6 +1215,7 @@ recorded and left.
 | Accepting the eight built High steps, then the High slice whole | [#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175) |
 | Whether a navy’s HUD dress may move an instrument, not only restyle it | [#2182](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2182) |
 | Switching on the weekly docs check and the pull request review | [#2306](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2306) |
+| Hearing the roused creature’s thump on a real device | [#2490](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2490) |
 
 A reading of the world is worth less done by the hands that wrote it, so no unattended run
 takes this one.

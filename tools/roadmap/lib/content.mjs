@@ -887,6 +887,14 @@ export const items = {
   2478: 'A moment to hear Drenn’s decision in the first mission before the alarm sounds',
   2479: 'A reason to listen closely during the long wait in the first mission',
   2480: 'The first mission showing a mining hint when it should explain how to escort a rescue ship',
+  2489: 'The ring around a resonance storm drawn in the colour for harmless, when a storm can destroy a ship',
+  2490: 'The quicker thump of a creature hunting a noise, waiting for a person to judge it on real speakers',
+  2491: 'A second vent waking under your ships with a line in the log but no sound',
+  2494: 'The mine key staying lit when your ship cannot lay another mine yet',
+  2495: 'A carrier’s small craft looking ready for orders that only its carrier can take',
+  2498: 'A Bulwark pushing a Freighter away when it tries to get aboard',
+  2503: 'The Sounder’s call in the mission Intake coming a minute late, so you lose the warning',
+  2505: 'Two design rules that disagree on whether guns can fire at a ship nobody has heard',
   1574: 'The game online, played by people who did not build it, and its first tagged version',
 };
 
