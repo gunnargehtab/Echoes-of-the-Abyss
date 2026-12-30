@@ -132,7 +132,7 @@ export function patchVentSmoke(shader: { vertexShader: string; fragmentShader: s
         '  smokeLit += smokeBeam * echoesSearchShadeCoarse( i, smokeAt );',
         '}',
         // Thin at the mouth, where a puff forms, and thinning again as it
-        // climbs and spreads; then the veil's drain, as the steam takes it.
+        // climbs and spreads; then the veil's drain.
         'float smokeLeft = 1.0 - smokeT;',
         `vSmokeLight = smokeLit * ( ${glsl(SPEC.ALBEDO)} * smoothstep( 0.0, 0.06, smokeT ) * smokeLeft * sqrt( smokeLeft ) * aSmokeVeil );`,
       ].join('\n')
@@ -241,9 +241,9 @@ export class VentSmoke {
   }
 
   /**
-   * Take the acoustic veil's shade (docs/ui-ux.md §4.5), as the steam does: a
-   * vent nobody is listening to goes as cold as the ground it stands on. On
-   * the veil's cadence, never per frame.
+   * Take the acoustic veil's shade (docs/ui-ux.md §4.5): a vent nobody is
+   * listening to goes as cold as the ground it stands on. On the veil's
+   * cadence, never per frame.
    */
   setShade(shade: ShadeFn | null): void {
     const veils = this.points.geometry.getAttribute('aSmokeVeil') as

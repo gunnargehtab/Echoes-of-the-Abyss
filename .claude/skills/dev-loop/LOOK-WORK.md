@@ -35,9 +35,9 @@ unchanged. What changes is what a round is graded against.
   its non-target control: the one view the lit world does not reach, named here so that no
   author picks the frame that grades them. `docs/screenshots/one-standard/board.mjs` takes
   it. A look for one map shows another map unchanged as well, and one for own hulls a
-  contact's hull. Two changes reach a control by what they are: gate 4's recolour moves every
-  hull (#2161), and a prop's model moves the chart. Each says so in its pull request and owes
-  no unchanged frame of what it moves.
+  contact's hull. Some changes reach a control by what they are, as gate 4's recolour moves
+  every hull (#2161), and a prop's model or a biome's fill moves the chart. Each says so in its
+  pull request and owes no unchanged frame of what it moves.
 - **A claim a script can measure carries the script.** A frame unchanged is a pixel
   difference from `main` at the same camera, beside two takes of `main` for the noise. A
   cost is gate 6's reading, and an edge is a profile across it. The difference and the

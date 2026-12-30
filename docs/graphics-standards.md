@@ -507,7 +507,8 @@ browser's compositor and a weaker card.
 - **A display that cannot draw it is told so.** The world pass needs a colour buffer of half-floats
   (`EXT_color_buffer_float`) and four samples a pixel. A display with either missing gets the
   screen a browser without WebGL gets, "No light in the water" ([ui-ux.md](ui-ux.md) §14), and
-  takes no seat. It drew Low until 30 December 2026.
+  takes no seat. One that loses either in a match is told there, and keeps its seat for a reload.
+  Both drew Low until 30 December 2026.
 - **A stored choice is dropped.** A player who had picked Low plays what everyone plays, and
   keeps everything else they had set.
 - **A change shows what it leaves alone.** Its non-target control is the campaign board's chart,
@@ -516,9 +517,10 @@ browser's compositor and a weaker card.
   30 December 2026. Gate 4's recolour is one every hull shares, on a model and
   on the overlay's sprites
   ([Block 2b](asset-prompts-3d.md#block-2b--the-derived-palette-and-why-it-is-not-a-palette)), so a
-  change to it moves them all, says so in its pull request and owes no contact's frame (the owner,
-  15 December 2026, [#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)).
-  A change to a prop's model moves the chart, and says so the same way.
+  change to it moves them all: it says so in its pull request and owes no contact's hull. On
+  15 December 2026 the owner had let it owe no Low frame
+  ([#2161](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2161)). A change to what the
+  chart draws as well, a prop's model or a biome's fill, moves the chart, and says so the same way.
 - **It is production code**, not behind a development URL flag. The arch study stayed behind one
   until the owner shipped it (gate 1), and the free-water study still does, so it has reached no
   player.

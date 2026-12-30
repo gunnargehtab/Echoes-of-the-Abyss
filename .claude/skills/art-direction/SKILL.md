@@ -50,8 +50,8 @@ with a reason, not permission to skip the role or asset audit.
 
 Use [run-game](../run-game/SKILL.md) for the real client, with the HUD present. A screenshot
 of a standalone scene does not prove a playable slice. Compare the same cameras before
-and after, and include a non-target control: a mission outside the slice or, for a
-game-wide change, the path it must leave alone (#974's was the baked chart and overlay).
+and after, and include the non-target controls that
+[look work](../dev-loop/LOOK-WORK.md) names, "The chart does not move".
 
 The coordinator runs **one** [dev-loop](../dev-loop/SKILL.md), with its round cap
 and fresh independent critic. Specialists do not start nested loops or approve their own

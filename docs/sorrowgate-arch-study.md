@@ -1057,7 +1057,7 @@ moment where the arch stood, then rolls out over the flight. The first cloud wen
   the world. So the dust thins to nothing where it meets the floor, the wall or a hull.
 - **It answers the received ground change and nothing else**, as §8 has it for the collapse.
   A reload raises none, reduced motion raises none, and what a match does moves no puff. The
-  acoustic veil drains it as it drains the steam.
+  acoustic veil drains it.
 
 It is one draw into the scatter pass, at a quarter of the frame's pixels, for 20.5 s in a
 mission. What it costs is the pixels it covers, most with the camera in it: 1.0 ms there on

@@ -169,7 +169,7 @@ describe('a vent at work (#1837)', () => {
     }
   });
 
-  it('takes the veil a site at a time, as the steam does', () => {
+  it('takes the veil a site at a time', () => {
     const smoke = new VentSmoke();
     smoke.build([site(100, 100), site(900, 900)], (xM, _yM, out) => {
       out.setScalar(xM < 500 ? 0.25 : 1);
