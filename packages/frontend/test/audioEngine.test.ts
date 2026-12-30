@@ -1728,12 +1728,14 @@ describe('the audio engine: a device that is not always there', () => {
       engine.applySelf(selfFrame());
       engine.applyContacts(contactFrame(2));
       engine.onEchoTick();
-      // Two mines a snapshot apart: the second is waiting out the first when the tab goes.
+      // Two mines and two shots a snapshot apart: the second of each is waiting out the
+      // first when the tab goes.
+      const events = [{ kind: SelfEventKind.Fired, unitId: 1, bearing: 0 }];
       for (let i = 1; i <= 2; i++) {
-        engine.applySelf(selfFrame({ tick: 100 + i, bangs: [{ pan: 0, near: 1 }] }));
+        engine.applySelf(selfFrame({ tick: 100 + i, events, bangs: [{ pan: 0, near: 1 }] }));
         engine.onEchoTick();
       }
-      assert.deepEqual(engine.selfCuesFired, { Bang: 1 }, 'the premise');
+      assert.deepEqual(engine.selfCuesFired, { Fired: 2, Bang: 1 }, 'the premise');
       await context.suspend();
       context.resetLedger();
       for (let i = 1; i <= 50; i++) {
@@ -1753,16 +1755,17 @@ describe('the audio engine: a device that is not always there', () => {
       context.advance(1);
       engine.applySelf(selfFrame({ tick: 900 }));
       engine.onEchoTick();
+      assert.equal(context.ledger.started, 0, 'a sound from while the tab was away');
       assert.equal(engine.speechCuesFired, 0, 'a line from while the tab was away');
       assert.equal(
         cues(),
-        1,
+        3,
         `a cue from while the tab was away (${JSON.stringify(engine.selfCuesFired)})`
       );
       // And the next thing to happen is heard as it always was.
       engine.applySelf(lit(1000));
       engine.onEchoTick();
-      assert.equal(cues(), 2);
+      assert.equal(cues(), 4);
     } finally {
       void engine.destroy();
       uninstallHeadlessAudio();

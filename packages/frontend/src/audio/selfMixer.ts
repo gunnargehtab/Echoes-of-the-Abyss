@@ -770,10 +770,10 @@ export class SelfMixer {
   /**
    * Note a tick nobody could hear, so what is heard next still agrees with the
    * log: an engagement that opened behind a hidden tab is not a new one when the
-   * tab comes back (docs/ui-ux.md §5), and a bang still waiting then is old news.
+   * tab comes back (docs/ui-ux.md §5), and what was waiting its turn is old news.
    */
   miss(frame: SelfAudioFrame): void {
-    this.owed = null;
+    this.dropWaiting();
     for (const event of frame.events) {
       if (event.kind === SelfEventKind.Damaged) this.underFireTick.set(event.unitId, frame.tick);
     }
@@ -789,6 +789,16 @@ export class SelfMixer {
     this.unclaim();
     this.worldGain = 1;
     this.hushUntil = 0;
+    this.dropWaiting();
+  }
+
+  /**
+   * Let go of what was waiting its turn, a shot or a bang inside the gap after the last.
+   * Whoever was to hear it has stopped listening, and it would sound on its own when they
+   * came back. One list, because `miss` and `letGo` each kept one, and `miss`'s forgot the
+   * shots (#2523).
+   */
+  private dropWaiting(): void {
     this.shots = 0;
     this.owed = null;
   }
@@ -804,10 +814,9 @@ export class SelfMixer {
     this.loudUntil = 0;
     this.bareStrikeTick = -1;
     this.hushUntil = 0;
-    this.shots = 0;
+    this.dropWaiting();
     this.lastGunsAt = Number.NEGATIVE_INFINITY;
     this.lastBangAt = Number.NEGATIVE_INFINITY;
-    this.owed = null;
     this.lastCrossingAt = Number.NEGATIVE_INFINITY;
     this.unclaim();
   }
