@@ -14,9 +14,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import type { Material, Mesh, PerspectiveCamera, Points, Scene } from 'three';
 import {
+  DEPTH_VISUAL_M_PER_M,
   type EchoSnapshot,
   Faction,
   HIGH_GRAPHICS,
+  mineCapFor,
   ORDNANCE,
   OrdnanceKind,
   ordnanceStatsFor,
@@ -177,13 +179,25 @@ describe('a blast in time', () => {
   });
 
   it('holds its whole skirt in its box, over ground that falls away', () => {
-    const ground = (x: number, z: number) => -120 + 0.4 * x - 0.2 * z;
-    const { reachM, lowY, highY } = laySkirt(50, ground(50, 80) + 5, 80, 200, ground)!;
-    for (let k = 0; k < 64; k++) {
-      const turn = (k / 64) * Math.PI * 2;
-      const y = ground(50 + Math.cos(turn) * reachM, 80 + Math.sin(turn) * reachM);
+    const ground = (x: number, z: number) => -120 + 0.2 * x - 0.1 * z;
+    const { lowY, highY } = laySkirt(50, ground(50, 80) + 5, 80, 200, ground)!;
+    let held = 0;
+    for (let k = 0; k < 64 * 8; k++) {
+      const [turn, r] = [(k / 64) * Math.PI * 2, 25 * (1 + ((k / 64) | 0))];
+      const y = ground(50 + Math.cos(turn) * r, 80 + Math.sin(turn) * r);
+      // What the blast did not reach has none on it, and would only make the box larger.
+      if (Math.hypot(r, (ground(50, 80) + 5 - y) / DEPTH_VISUAL_M_PER_M) > 200) continue;
       assert.ok(y >= lowY && y + BLAST.SILT.HEIGHT_M <= highY, `${y} in ${lowY} to ${highY}`);
+      held++;
     }
+    assert.ok(held > 200);
+  });
+
+  it('makes its box no taller for a wall it does not reach the top of', () => {
+    const cliff = (x: number) => (x > 60 ? 100 : -120);
+    const beside = laySkirt(0, -115, 0, 200, cliff)!;
+    const open = laySkirt(0, -115, 0, 200, () => -120)!;
+    assert.deepEqual([beside.lowY, beside.highY], [open.lowY, open.highY]);
   });
 
   it('stands its front at the reach under reduced motion, and moves nothing', () => {
@@ -402,7 +416,8 @@ describe('the conn view on an own blast', () => {
       Array.from({ length: n }, (_, i) => gone({ id: 800 + i, x: 1500 + 20 * i }));
     see(view, 16, ...field(BLAST.MAX));
     assert.equal(probe().blasts, BLAST.MAX, 'every mine a player may hold armed, at once');
-    assert.equal(BLAST.MAX, ORDNANCE.MINE.CAP_PER_PLAYER);
+    const navies = Object.values(Faction).filter((each) => typeof each === 'number');
+    assert.equal(BLAST.MAX, Math.max(...navies.map(mineCapFor)));
     see(view, 16, ...field(BLAST.MAX + 3));
     assert.equal(probe().blasts, BLAST.MAX);
     const drawnAt = BLAST_UNIFORMS.uBlastAt.value.map((at) => at.x).sort((a, b) => a - b);

@@ -9,7 +9,8 @@
 //    staged charges, and the programs the renderer holds. The first links none if the ask
 //    ahead of it worked (docs/graphics-standards.md gate 6). Read this part on a paced run.
 // 2. Cost, queued: the page's clock stands still at a moment while its frames run on, so a
-//    reading has as many as it asks for. None, one mine and twelve, at gate 6's cameras.
+//    reading has as many as it asks for. None, one mine and eighteen, as many as are ever
+//    drawn, at gate 6's cameras.
 //
 // Every blast is staged, as blast.mjs stages one: the piece is written into the update the
 // page draws from, spent, as the server lists one. The room dropped nothing.
@@ -35,8 +36,8 @@ const mine = (id, dx = 0, dz = 0) => ({
   sig: 90,
   remainingS: 100,
 });
-const FIELD = Array.from({ length: 12 }, (_, i) =>
-  mine(9_100_000 + i, ((i % 4) - 1.5) * 150, (Math.floor(i / 4) - 1) * 150)
+const FIELD = Array.from({ length: 18 }, (_, i) =>
+  mine(9_100_000 + i, ((i % 6) - 2.5) * 150, (Math.floor(i / 6) - 1) * 150)
 );
 
 export default async ({ page }) => {
@@ -106,7 +107,7 @@ export default async ({ page }) => {
   }
 
   // Only where there is a GPU to time: a software rasteriser is held up by it for over a minute.
-  // Five times capture.mjs' length, since it has to outlast a frame with twelve blasts in it.
+  // Five times capture.mjs' length, since it has to outlast a frame with eighteen blasts in it.
   if ((await probe()).gpuTimer === 'timing') {
     await page.evaluate(
       (steps) => window.__perspectiveGpuQueue(steps),
@@ -154,7 +155,7 @@ export default async ({ page }) => {
   });
   for (const [what, pieces] of [
     ['one', [mine(9_000_100)]],
-    ['twelve', FIELD],
+    ['eighteen', FIELD],
   ]) {
     await page.evaluate(() => window.__age(null));
     await goOff(pieces);

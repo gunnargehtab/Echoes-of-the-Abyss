@@ -686,8 +686,9 @@ hull's recoil costs no draw: it moves the hull the view already places. The prob
 At High an own mine or depth charge going off (`ownBlast.ts`, #2512) is three draws for any
 number of blasts: its silt and its milk of fine gas in the scatter pass, and its bubbles,
 1,500 a blast, on the canvas. Each shape is built once, and an instance reads its own blast's
-slot of one set of uniforms, so a blast writes no buffer. Twelve are drawn at once, as many as
-the mines a player may hold armed, and past that the oldest goes. Its light is in the
+slot of one set of uniforms, so a blast writes no buffer. Eighteen are drawn at once, as many as
+the mines the Commune may hold armed, the most of any navy (`mineCapFor`), and past that the
+oldest goes. Its light is in the
 composite, by a second program there and a second for the bloom's threshold, drawn only while
 a blast in view gives light, 2.8 s at the most: a frame without one is drawn by the programs
 it always was. Every program is asked for with the scene's own (#1495), so where the driver

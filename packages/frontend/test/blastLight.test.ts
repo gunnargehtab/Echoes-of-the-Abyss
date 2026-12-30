@@ -5,8 +5,9 @@
  * Every pixel here is the shipped programs' own text, run (support/glslRun.ts): that with
  * no blast in it the composite gives what the ordinary one gives; that the front's wash
  * ends where the blast does harm; that a quieter bang lights less; that no mark is bent,
- * since the depth handed to the pass that draws them is the pixel's own; and that the silt
- * lies round the blast on every side, so it states no current.
+ * since the depth handed to the pass that draws them is the pixel's own; that the water
+ * between takes its share; and that the silt lies round the blast on every side, so it states
+ * no current, and on no ground the blast did not reach.
  */
 
 import assert from 'node:assert/strict';
@@ -47,7 +48,7 @@ interface Pixel {
 }
 
 /** A composite's own text over a level lit floor, seen from `eye`. */
-function composite(which: 'material' | 'blastMaterial', eye: Vector3) {
+function composite(which: 'material' | 'blastMaterial', eye: Vector3, reachM = 2400) {
   const material = (new HighFrame() as unknown as Record<string, ShaderMaterial>)[which]!;
   const { fragmentShader } = material;
   const program = glslProgram(fragmentShader.slice(0, fragmentShader.indexOf('void main() {')));
@@ -87,7 +88,7 @@ function composite(which: 'material' | 'blastMaterial', eye: Vector3) {
       uInvViewProj: unproject.elements,
       uEye: eye.toArray(),
       uFocusDepthM: 600,
-      uReachM: 2400,
+      uReachM: reachM,
       vUv: uv,
       vFarPoint: new Vector4(uv[0]! * 2 - 1, uv[1]! * 2 - 1, 1, 1)
         .applyMatrix4(unproject)
@@ -111,7 +112,8 @@ function composite(which: 'material' | 'blastMaterial', eye: Vector3) {
 function burn(
   s: number,
   places: Vector3[] = [HEART],
-  sig: number = ORDNANCE.MINE.SIG_DETONATION
+  sig: number = ORDNANCE.MINE.SIG_DETONATION,
+  groundAt: (x: number, z: number) => number = () => FLOOR_Y
 ): OwnBlasts {
   const blasts = new OwnBlasts();
   const pieces = places.map((at, id): OwnOrdnance => ({
@@ -128,7 +130,7 @@ function burn(
     pieces,
     0,
     ({ id }) => ({ x: places[id]!.x, y: places[id]!.y, z: places[id]!.z, shade: 1 }),
-    () => FLOOR_Y
+    groundAt
   );
   const camera = new PerspectiveCamera(50, 16 / 9, 1, 60_000);
   camera.position.copy(ABOVE);
@@ -233,6 +235,26 @@ describe('an own blast in the composite', () => {
     assert.ok(Math.abs(both / alone - 2) < 0.01, `${both} beside ${alone}`);
   });
 
+  it('burns through the water between, as any light there does', () => {
+    // The flash alone, the front and the gas, and the gas falling in.
+    for (const s of [0.03, 0.3, 0.56]) {
+      burn(s);
+      for (const awayM of [600, 1500, 2700]) {
+        const eye = HEART.clone().add(new Vector3(0, 0.2, 1).normalize().multiplyScalar(awayM));
+        const adds = (reachM: number): number => {
+          const [lit, none] = (['blastMaterial', 'material'] as const).map((which) =>
+            sum(composite(which, eye, reachM)([0.5, 0.5]).water)
+          );
+          return lit! - none!;
+        };
+        const left = adds(900) / adds(0);
+        // No part of it is nearer or farther than its front.
+        const [near, far] = [-REACH_M, REACH_M].map((m) => Math.exp(-(((awayM + m) / 900) ** 2)));
+        assert.ok(left < near! && left > far!, `${s} s, ${awayM} m: ${left} of it gets here`);
+      }
+    }
+  });
+
   it('marches the gas a sight line meets first', () => {
     const s = 0.25;
     burn(s);
@@ -251,7 +273,7 @@ describe('an own blast in the composite', () => {
 
 describe('the silt an own blast throws', () => {
   /** The silt's own program, looked down on from straight above: the light of a point of the floor. */
-  const seen = (blasts: OwnBlasts) => {
+  const seen = (blasts: OwnBlasts, groundAt: (x: number, z: number) => number = () => FLOOR_Y) => {
     const silt = blasts.matter.scene.children[0] as Mesh<InstancedBufferGeometry, ShaderMaterial>;
     assert.equal(silt.material.name, 'blast-silt');
     const program = glslProgram(`uniform vec4 gl_FragCoord;\n${silt.material.fragmentShader}`);
@@ -262,15 +284,15 @@ describe('the silt an own blast throws', () => {
     camera.lookAt(HEART.x, FLOOR_Y, HEART.z);
     camera.updateMatrixWorld();
     const unproject = camera.matrixWorld.clone().multiply(camera.projectionMatrixInverse);
-    const depth = new Vector3(HEART.x, FLOOR_Y, HEART.z).project(camera).z * 0.5 + 0.5;
     const slots = (name: keyof typeof BLAST_UNIFORMS) =>
       (BLAST_UNIFORMS[name].value as Vector4[]).map((slot) => slot.toArray() as number[]);
     return (eastM: number, southM: number): number => {
-      const at = new Vector3(HEART.x + eastM, FLOOR_Y, HEART.z + southM).project(camera);
+      const [x, z] = [HEART.x + eastM, HEART.z + southM];
+      const at = new Vector3(x, groundAt(x, z), z).project(camera);
       const { call, out } = program({
         gl_FragCoord: [at.x * 0.5 + 0.5, at.y * 0.5 + 0.5, 0, 1],
-        tDepth: () => [depth, 0, 0, 1],
-        tSearchGround: () => [FLOOR_Y, 0, 0, 1],
+        tDepth: () => [at.z * 0.5 + 0.5, 0, 0, 1],
+        tSearchGround: ([u, v]) => [groundAt(u! * 8000, v! * 8000), 0, 0, 1],
         uSearchMap: [8000, 8000],
         uInvViewProj: unproject.elements,
         uEye: eye.toArray(),
@@ -282,6 +304,7 @@ describe('the silt an own blast throws', () => {
         uBlastSkin: slots('uBlastSkin'),
         uBlastSilt: slots('uBlastSilt'),
         uBlastSkirt: slots('uBlastSkirt'),
+        uBlastReach: BLAST_UNIFORMS.uBlastReach.value,
         vBlast: 0,
       });
       call.main!();
@@ -344,6 +367,36 @@ describe('the silt an own blast throws', () => {
     const [clods, cloud] = [clear(0.4), clear(HIGH_GRAPHICS.BLAST.SILT.THICKENS_S)];
     assert.ok(clods > 0.4, `${clods} of it is clear water at first`);
     assert.ok(cloud < clods / 2, `${cloud} of it still is once it has joined`);
+  });
+
+  it('lies on no ground the blast did not reach, however near it is on the map', () => {
+    /** The most it shows by on the west side and on the east, where the ground steps by so many metres of depth. */
+    const sides = (stepM: number, rings = [80, 110, 140]): [number, number] => {
+      const groundAt = (x: number) =>
+        FLOOR_Y + (x > HEART.x + 60 ? stepM * DEPTH_VISUAL_M_PER_M : 0);
+      const blasts = burn(2, [HEART], ORDNANCE.MINE.SIG_DETONATION, groundAt);
+      const light = seen(blasts, groundAt);
+      const most = (side: number) =>
+        Math.max(
+          ...rings.flatMap((r) => [-60, -20, 20, 60].map((south) => light(side * r, south)))
+        );
+      const shows: [number, number] = [most(-1), most(1)];
+      blasts.dispose();
+      return shows;
+    };
+    const [level] = sides(0);
+    assert.ok(level > 0);
+    for (const stepM of [1000, 400, -400, -1000]) {
+      const [west, east] = sides(stepM);
+      assert.ok(Math.abs(west / level - 1) < 0.1, `${west} on the floor beside a step, ${level}`);
+      assert.equal(east, 0, `${east} on ground ${stepM} m of depth away`);
+    }
+    // And it does lie on a ledge that is in reach. One the blast only just reaches has it on
+    // the near side, and not along the rest.
+    assert.ok(sides(60)[1] > level / 3);
+    const along = [165, 180];
+    assert.ok(sides(0, along)[1] > 0 && sides(250, [75, 90])[1] > 0);
+    assert.equal(sides(250, along)[1], 0);
   });
 
   it('is thrown once: a floor others have just stirred gives less', () => {

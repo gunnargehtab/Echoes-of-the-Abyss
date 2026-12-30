@@ -4871,7 +4871,8 @@ always did. In the order they come:
 - **The column** is that gas climbing away, up to 100 drawn metres, as fine bubbles.
 - **The silt** is thrown off the floor on every side at once, as clods that join into one low
   cloud by 2.2 s. It runs out, slows, hangs and settles: less of it the higher the blast stood
-  over the floor, and none where the floor is past the blast's reach. A floor gives its silt up once, so a blast over ground that another
+  over the floor, and none on ground past the blast's reach, the top of a wall beside it or the
+  foot of one. A floor gives its silt up once, so a blast over ground that another
   has just stirred throws less.
 
 **It says how loud and how far, and nothing else.** Its light is its bang's SIG on gate 3's
@@ -4887,8 +4888,9 @@ snapshot for those 0.6 s at its bang's SIG, which no live one reaches, in a Spor
 of it. In the conn view the piece gives way to its blast. Its mark on the chart stays for as
 long as it is listed, as at Low.
 
-The flash, the front and the gas are light, added in the composite before the curve. The
-silt is matter in the water and shows by the light on it, as the arch's dust does
+The flash, the front and the gas are light, added in the composite before the curve. The water
+between takes its share of them, as of any light, so a blast across the map does not burn like
+one beside the eye. The silt is matter in the water and shows by the light on it, as the arch's dust does
 ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#the-dust-of-the-fall)). Every mark, ring
 and lamp is drawn after both, so none is bent, covered or lit. The bubbles are drawn on the
 canvas, as a launch's are. That the silt goes outward is an exception to the rule against

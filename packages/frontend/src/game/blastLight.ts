@@ -9,7 +9,9 @@
  * to its reach is a low lens and not a ball.
  *
  * It is before the curve and before every mark: a range ring, a lamp and a glyph are drawn
- * after it, so none is bent and none is covered.
+ * after it, so none is bent and none is covered. The water between takes its share of all of
+ * it, as of any light (water.ts), so a blast across the map does not burn like one beside the
+ * eye. What a surface sends back has lost that already, with the rest of what it sends.
  *
  * Several blasts share a frame, so each pixel goes round them once for what is cheap, and
  * marches one gas body at most, the nearest its sight line enters.
@@ -49,6 +51,8 @@ export const BLAST_UNIFORMS = {
   uBlastSilt: { value: vectors() },
   /** x the lowest and y the highest the silt can be, world Y; z half the width of the box that holds it; w how far its clods have joined. */
   uBlastSkirt: { value: vectors() },
+  /** How far each does harm, metres: past it no floor gives up its silt. */
+  uBlastReach: { value: Array.from({ length: BLAST.MAX }, () => 1) },
   /** The navy's glow. */
   uBlastInk: { value: new Color(1, 1, 1) },
   uBlastViewProj: { value: new Matrix4() },
@@ -75,7 +79,7 @@ export const BLAST_NOISE_GLSL = [
 ].join('\n');
 
 /** Plan metres to a metre of depth, on each axis: what makes a front true to its reach. */
-const LENS = `vec3( 1.0, ${glsl(1 / DEPTH_VISUAL_M_PER_M)}, 1.0 )`;
+export const BLAST_LENS_GLSL = `vec3( 1.0, ${glsl(1 / DEPTH_VISUAL_M_PER_M)}, 1.0 )`;
 const EACH = [`  for ( int i = 0; i < ${BLAST.MAX}; i ++ ) {`, '    if ( i >= uBlastLit ) break;'];
 
 /**
@@ -93,12 +97,16 @@ export const BLAST_LIGHT_GLSL = [
   LIT_IRRADIANCE_GLSL,
   BLAST_NOISE_GLSL,
   'vec3 echoesBlastOnWorld = vec3( 0.0 );',
+  // What the water leaves of a light so far from the eye.
+  'float echoesBlastSwim( float far ) {',
+  '  return uReachM > 0.0 ? exp( - ( far * far ) / ( uReachM * uReachM ) ) : 1.0;',
+  '}',
   // A front's shell, `thick` metres through and `r` out, where a sight line crosses it on
   // its way in and on its way out: x how much of the shell it passes through at each, 1 at
   // the most, and y and z how far along the line the two are.
   'vec3 echoesBlastShell( vec3 from, vec3 ray, float r, float thick ) {',
-  `  vec3 o = from * ${LENS};`,
-  `  vec3 d = ray * ${LENS};`,
+  `  vec3 o = from * ${BLAST_LENS_GLSL};`,
+  `  vec3 d = ray * ${BLAST_LENS_GLSL};`,
   '  float a = dot( d, d );',
   '  float b = dot( o, d );',
   '  float c = dot( o, o );',
@@ -133,7 +141,7 @@ export const BLAST_LIGHT_GLSL = [
   '      float hit = shell.y > 0.0 && shell.y < tWorld ? shell.y : ( shell.z > 0.0 && shell.z < tWorld ? shell.z : - 1.0 );',
   '      if ( hit > 0.0 ) {',
   '        vec3 p = eye + ray * hit;',
-  `        vec3 outward = normalize( ( p - uBlastAt[ i ].xyz ) * ${LENS} * ${LENS} );`,
+  `        vec3 outward = normalize( ( p - uBlastAt[ i ].xyz ) * ${BLAST_LENS_GLSL} * ${BLAST_LENS_GLSL} );`,
   `        seen += echoesBlastOnScreen( p - outward * ( ${glsl(FRONT.BEND_M)} * front.y * shell.x ) ) - uv;`,
   '      }',
   '    }',
@@ -182,7 +190,7 @@ export const BLAST_LIGHT_GLSL = [
   '    float b = dot( from, ray );',
   '    float h = sqrt( max( 0.0, dot( from, from ) - b * b ) + 30.0 );',
   '    float seen = ( atan( ( tWorld + b ) / h ) - atan( b / h ) ) / h;',
-  `    medium += flash * ( ${glsl(FLASH.WATER)} * seen * ( exp( - h / ${glsl(FLASH.WATER_M[0])} ) + ${glsl(FLASH.VEIL)} * exp( - h / ${glsl(FLASH.WATER_M[1])} ) ) );`,
+  `    medium += flash * ( echoesBlastSwim( clamp( - b, 0.0, tWorld ) ) * ${glsl(FLASH.WATER)} * seen * ( exp( - h / ${glsl(FLASH.WATER_M[0])} ) + ${glsl(FLASH.VEIL)} * exp( - h / ${glsl(FLASH.WATER_M[1])} ) ) );`,
   // The front: a lip that shows most at its rim, the churned water it drags, and its wash
   // over the ground.
   '    vec4 front = uBlastFront[ i ];',
@@ -191,10 +199,10 @@ export const BLAST_LIGHT_GLSL = [
   `      vec3 lip = echoesBlastShell( from, ray, front.x, ${glsl(FRONT.THICK_M)} );`,
   '      float near = lip.y > 0.0 ? lip.x * smoothstep( 0.0, 12.0, tWorld - lip.y ) : 0.0;',
   '      float far = lip.z > 0.0 ? lip.x * smoothstep( 0.0, 12.0, tWorld - lip.z ) : 0.0;',
-  `      medium += edge * ( ${glsl(FRONT.LIGHT)} * shows * ( near * near + far * far ) );`,
+  `      medium += edge * ( ${glsl(FRONT.LIGHT)} * shows * ( near * near * echoesBlastSwim( lip.y ) + far * far * echoesBlastSwim( lip.z ) ) );`,
   '      vec3 wake = echoesBlastShell( from, ray, front.x, front.z );',
   '      if ( wake.z > 0.0 ) {',
-  '        float trails = shows * wake.x * ( smoothstep( 0.0, 30.0, tWorld - wake.y ) + smoothstep( - 20.0, 50.0, tWorld - wake.z ) );',
+  '        float trails = shows * wake.x * ( smoothstep( 0.0, 30.0, tWorld - wake.y ) * echoesBlastSwim( max( wake.y, 0.0 ) ) + smoothstep( - 20.0, 50.0, tWorld - wake.z ) * echoesBlastSwim( min( wake.z, tWorld ) ) );',
   '        churn += trails;',
   '        if ( trails > churnMost ) {',
   '          churnMost = trails;',
@@ -203,7 +211,7 @@ export const BLAST_LIGHT_GLSL = [
   '        }',
   '      }',
   '      if ( solid ) {',
-  `        float x = length( ( ground - heart ) * ${LENS} ) - front.x;`,
+  `        float x = length( ( ground - heart ) * ${BLAST_LENS_GLSL} ) - front.x;`,
   `        swash += x > 0.0 ? 0.0 : shows * exp( x / front.z ) * ( 1.0 - exp( x / ${glsl(FRONT.THICK_M * 2.5)} ) );`,
   '      }',
   '    }',
@@ -257,7 +265,8 @@ export const BLAST_LIGHT_GLSL = [
   '      if ( off < 0.015 * r ) { hit = t; break; }',
   '      t += max( off * 0.55, 0.02 * r );',
   '    }',
-  `    vec3 hot = ${BLAST_WHITE_GLSL} * glow.x + uBlastInk * ( glow.y + glow.z );`,
+  '    float swim = echoesBlastSwim( hit > 0.0 ? hit : gasAt );',
+  `    vec3 hot = ( ${BLAST_WHITE_GLSL} * glow.x + uBlastInk * ( glow.y + glow.z ) ) * swim;`,
   '    if ( hit > 0.0 ) {',
   '      vec3 p = o + ray * hit;',
   '      float e = 0.05 * r;',
@@ -270,7 +279,7 @@ export const BLAST_LIGHT_GLSL = [
   // The gas shows hottest where the skin is thinnest: down in the folds between its lobes.
   `      medium += hot * ( ${glsl(GAS.HEART)} * ( 0.15 + 0.85 * facing * facing ) * ( 1.55 - 1.3 * lobe ) * mottle );`,
   '      vec3 above = echoesLitIrradiance( n, body.y ) * 0.3183;',
-  `      medium += edge * ( ${glsl(GAS.SKIN)} * ( 0.05 + rim ) * lobe * ( 0.55 + 0.45 * n.y ) * ( 0.25 * glow.w + glow.y + glow.z ) ) + above * ( ( 0.5 + 2.0 * rim ) * lobe );`,
+  `      medium += ( edge * ( ${glsl(GAS.SKIN)} * ( 0.05 + rim ) * lobe * ( 0.55 + 0.45 * n.y ) * ( 0.25 * glow.w + glow.y + glow.z ) ) + above * ( ( 0.5 + 2.0 * rim ) * lobe ) ) * swim;`,
   '    } else {',
   `      medium += hot * ( ${glsl(GAS.HEART * 0.35)} * close * close );`,
   '    }',

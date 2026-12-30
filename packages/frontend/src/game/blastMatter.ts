@@ -40,8 +40,20 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { HIGH_GRAPHICS } from '@echoes/shared';
-import { BLAST_NOISE_GLSL, BLAST_UNIFORMS, BLAST_WHITE_GLSL } from './blastLight.ts';
-import { blastHash as hash, GAS_FALLS_S, GAS_TEARS_S, gasAt, SKIRT_BOX } from './blastTime.ts';
+import {
+  BLAST_LENS_GLSL,
+  BLAST_NOISE_GLSL,
+  BLAST_UNIFORMS,
+  BLAST_WHITE_GLSL,
+} from './blastLight.ts';
+import {
+  blastHash as hash,
+  GAS_FALLS_S,
+  GAS_TEARS_S,
+  gasAt,
+  SILT_LIES,
+  SKIRT_BOX,
+} from './blastTime.ts';
 import { LIT_IRRADIANCE_GLSL } from './litGround.ts';
 import { SEARCHLIGHT_UNIFORMS } from './searchlights.ts';
 import { SILT_COLOR } from './siltPlume.ts';
@@ -102,6 +114,7 @@ const SILT_FRAGMENT = [
   'uniform vec2 uSearchMap;',
   'uniform vec3 uBlastInk;',
   ...slots('At', 'Glow', 'Skin', 'Silt', 'Skirt'),
+  `uniform float uBlastReach[ ${BLAST.MAX} ];`,
   'varying float vBlast;',
   BLAST_NOISE_GLSL,
   // A turn about no axis of the noise's own grid. Level ground cuts the grid square on, and
@@ -162,7 +175,8 @@ const SILT_FRAGMENT = [
   '    vec3 p = uEye + ray * ( t0 + ( float( k ) + first ) * dt );',
   // Past the map's edge there is no floor to throw any off.
   '    if ( p.x < 0.0 || p.z < 0.0 || p.x > uSearchMap.x || p.z > uSearchMap.y ) continue;',
-  '    float h = p.y - textureLod( tSearchGround, p.xz / uSearchMap, 0.0 ).r;',
+  '    float floorY = textureLod( tSearchGround, p.xz / uSearchMap, 0.0 ).r;',
+  '    float h = p.y - floorY;',
   `    if ( h < - 1.0 || h > silt.y * ${glsl(SILT_HIGH)} ) continue;`,
   '    vec2 d = p.xz - heart.xz;',
   '    float x = length( d ) / silt.x;',
@@ -177,7 +191,9 @@ const SILT_FRAGMENT = [
   `    float apart = ${glsl(SILT.CLODS)} * ( 1.0 - skirt.w );`,
   `    float heap = smoothstep( ${glsl(SILT.HEAPS[0])} + apart, ${glsl(SILT.HEAPS[1])} + apart, slow );`,
   // It has no edge of its own: it ends where its heaps do, each at its own distance.
-  '    float edge = 1.0 - smoothstep( 0.8, 1.25, x + ( 0.5 - slow ) * 0.7 + ( 0.5 - quick ) * 0.16 );',
+  // And it lies on no ground the blast did not reach, a wall's top beside it or the foot of one.
+  `    float off = length( vec3( d.x, floorY - heart.y, d.y ) * ${BLAST_LENS_GLSL} ) / uBlastReach[ i ];`,
+  `    float edge = ( 1.0 - smoothstep( 0.8, 1.25, x + ( 0.5 - slow ) * 0.7 + ( 0.5 - quick ) * 0.16 ) ) * ( 1.0 - smoothstep( ${glsl(SILT_LIES[0])}, ${glsl(SILT_LIES[1])}, off ) );`,
   '    if ( edge <= 0.0 ) continue;',
   // Filled from the crater out and a little higher toward the edge. It thins over a step at the
   // least, so no one step decides a pixel.

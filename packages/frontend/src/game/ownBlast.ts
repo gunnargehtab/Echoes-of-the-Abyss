@@ -237,6 +237,7 @@ export class OwnBlasts {
       light.ember * strength,
       strength
     );
+    u.uBlastReach.value[i] = blast.reachM;
     const front = frontAt(s, blast.reachM, this.still);
     u.uBlastFront.value[i]!.set(front.standsM, front.left, front.wakeM, blast.shade);
     const gas = gasAt(s);

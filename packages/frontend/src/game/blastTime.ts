@@ -164,6 +164,12 @@ export function frontAt(s: number, reachM: number, still: boolean): Front {
 
 /** The box round a skirt, against how far out its lip stands: a heap may lie past that. */
 export const SKIRT_BOX = 1.62;
+/**
+ * How far from a blast the ground may be that its silt lies on, against the blast's reach and
+ * with depth at its true length: all of it to the first, none past the second. What is thrown
+ * rolls on a little, but not up a wall to its top, nor down to a floor the blast never touched.
+ */
+export const SILT_LIES = [1.1, 1.3] as const;
 
 /** The skirt of silt under a blast, as it was laid when it went off. */
 export interface Skirt {
@@ -192,11 +198,13 @@ export function laySkirt(
   const near = Math.sqrt(Math.max(0, 1 - (gapM / reachM) ** 2));
   if (near <= 0) return null;
   const out = reachM * BLAST.SILT.OUT * Math.min(1, near * 1.2);
-  // The ground under the disc, read on a spiral: the box round the skirt must hold it all.
+  // The ground it may lie on, read on a spiral: the box round the skirt must hold it all.
   let [lowY, highY] = [Infinity, -Infinity];
   for (let i = 0; i < 49; i++) {
     const r = out * SKIRT_BOX * Math.sqrt(i / 48);
     const groundY = groundAt(x + Math.cos(i * 2.39996) * r, z + Math.sin(i * 2.39996) * r);
+    const off = Math.hypot(r, (y - groundY) / DEPTH_VISUAL_M_PER_M);
+    if (off > reachM * SILT_LIES[1]) continue;
     lowY = Math.min(lowY, groundY);
     highY = Math.max(highY, groundY);
   }

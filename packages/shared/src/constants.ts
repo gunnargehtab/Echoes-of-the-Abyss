@@ -1213,8 +1213,8 @@ export const HIGH_GRAPHICS = {
    * mine's, SIG 90; a quieter bang's are less by gate 3's curve. Heights and
    * the gas are drawn metres, and the front's reach is the blast's own.
    *
-   * `MAX` is how many are drawn at once, the newest: as many as the mines a
-   * player may hold armed (`ORDNANCE.MINE.CAP_PER_PLAYER`). `WHITES_PER_S` is
+   * `MAX` is how many are drawn at once, the newest: as many as the mines any
+   * navy may hold armed, which is the Commune's (`mineCapFor`). `WHITES_PER_S` is
    * docs/ui-ux.md §11's limit on white flashes, for all of them together.
    *
    * `FLASH`: the light it throws on the `GROUND` and scatters in the `WATER`,
@@ -1265,7 +1265,7 @@ export const HIGH_GRAPHICS = {
    * (docs/style-neon-noir.md, "Suspended matter is not light").
    */
   BLAST: {
-    MAX: 12,
+    MAX: 18,
     WHITES_PER_S: 3,
     FLASH: {
       GROUND: 9,
