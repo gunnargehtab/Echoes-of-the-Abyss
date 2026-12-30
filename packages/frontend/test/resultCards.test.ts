@@ -172,8 +172,8 @@ describe('the match result: one fact, and no more than one', () => {
   });
 
   it('never says nobody won a match somebody did, though it cannot name them (#2442)', async () => {
-    // A page reloaded after the winner left: the room says which slot won and
-    // seats nobody in it. Naming one from the slot number would be a guess.
+    // A page reloaded during the match, and back once the winner had left: the
+    // room says which slot won and seats nobody in it. A name would be a guess.
     const { view } = await matchResult({ winner: null, players: roster().slice(1) });
     try {
       assert.ok(view.shows('Contact lost'));

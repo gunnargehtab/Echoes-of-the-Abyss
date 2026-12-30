@@ -610,7 +610,8 @@ Where the last Bastions fall on the same step, no commander is left standing. Th
 then as well, with `winnerSlot` at -1, and tells each of them that nobody won.
 A winner may leave the room while the others still read the result. Their seat empties, and
 the client keeps their name and navy from when the result came, so the screen does not change
-(#2442). A page reloaded after that never saw them, and says only that the winner has left.
+(#2442). A page reloaded during the match that comes back after they have gone never saw
+them, and says only that the winner has left.
 [competitive.md](competitive.md) §6 designs what the screen may add, all of it the
 commander's own. Its §7 makes the one exception: a broadcast every commander consented
 to, which each can watch afterwards.

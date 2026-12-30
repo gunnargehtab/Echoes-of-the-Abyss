@@ -80,8 +80,8 @@ export interface LobbyView {
   /**
    * Who held `winnerSlot` when the result came, kept after they leave: a seat
    * empties the moment its commander goes, and who won does not change with it
-   * (#2442). Null while nobody has won, and for a client that never saw the
-   * winner seated, which is one that reloaded after they had gone.
+   * (#2442). Null while nobody has won, and for a page that never saw the
+   * winner seated: one reloaded during the match, and back after they had gone.
    */
   winner: LobbyPlayerView | null;
   players: LobbyPlayerView[];
