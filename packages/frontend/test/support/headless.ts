@@ -903,7 +903,7 @@ export class HeadlessGL {
   readonly FLOAT = 0x1406;
   readonly MAX_SAMPLES = 0x8d57;
   /** The most samples a target may take; a test sets 1 to model a context
-   * that cannot give the High graphics quality its four (highFrame.ts). */
+   * that cannot give the lit frame its four (highFrame.ts). */
   maxSamples = 4;
   /** The canvas's stencil bits; a test sets 0 to model a context without one. */
   stencilBits = 8;
@@ -1252,8 +1252,8 @@ export class HeadlessWebGLRenderer {
     const drawn: Object3D[] = [];
     scene.traverseVisible((object) => {
       // As three's `projectObject`: an object is drawn by the camera whose
-      // layers it shares, which is how the High graphics quality splits one
-      // scene into its world pass and its tactical pass (highFrame.ts).
+      // layers it shares, which is how the lit frame splits one scene into
+      // its world pass and its tactical pass (highFrame.ts).
       if (!object.layers.test(camera.layers)) return;
       const geometry = (
         object as {

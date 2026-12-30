@@ -558,7 +558,7 @@ export function encodedLuminance(color: number): number {
  * "Reading the Sea Floor"). The ladder's comparisons hold from black to it in
  * all four palettes, and are linear in the ground's luminance.
  *
- * The High graphics quality reads it once: a mark stands bare on the lit
+ * The lit frame reads it once: a mark stands bare on the lit
  * world (docs/art-direction.md, limit 6), and the Lid's glow is held where
  * the ground it alone lights is no paler than this (`HIGH_GRAPHICS.LID`;
  * test/litGround.test.ts). A pool may stand paler, and gate 7's glance is

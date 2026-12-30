@@ -21,10 +21,10 @@ import { rockTopDepthM } from '../src/game/perspectiveTerrain.ts';
 import { CONN_FOV_DEG } from '../src/game/readability.ts';
 import {
   ERODED_MAPS,
+  lightSeabed,
   SEABED_PX_PER_CELL,
   seabedRange,
   seabedSeed,
-  shadeSeabed,
 } from '../src/game/seabed.ts';
 import { WALL_RIBS, WALL_RIBS_MEAN, wallRibsGlsl, wallShare } from '../src/game/wallRibs.ts';
 
@@ -34,12 +34,11 @@ const terrain: TerrainPayload = terrainFor(
 const cells = terrain.cols * terrain.rows;
 const width = terrain.cols * SEABED_PX_PER_CELL;
 
-/** The map's lit pixels over a rectangle of cells, as the view at High bakes them. */
+/** The map's lit pixels over a rectangle of cells, as the view bakes them. */
 function bake(ribbed: boolean, detail = true, rect = whole()) {
   const surface = litGroundSurface(terrain, 1);
-  shadeSeabed(terrain, seabedSeed(terrain), seabedRange(terrain), rect, [], {
+  lightSeabed(surface.bake, terrain, seabedSeed(terrain), seabedRange(terrain), rect, [], {
     detail,
-    lit: surface.bake,
     eroded: { rockTopM: rockTopDepthM(terrain), benched: false, ribbed },
   });
   return surface.bake;

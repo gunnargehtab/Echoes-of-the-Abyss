@@ -27,9 +27,10 @@ a ping — is how you are found. So the style rule is the game rule:
 
 Since 11 November 2026 principles 1 and 3 are scoped by layer
 ([art-direction.md](art-direction.md#two-layers-two-laws)). Principle 1's 85–90 % and 95 %
-are the Low graphics quality's, and the chart's at both. Principle 3 is the tactical
-layer's at both: loudness is read from an agent's lamps, halo and collar, in its
-faction's hue. At High the world's own light is not loudness and wears no faction hue.
+are the campaign board's chart's. A match's world is lit, inside that section's limits.
+Principle 3 is the tactical
+layer's: loudness is read from an agent's lamps, halo and collar, in its
+faction's hue. The world's own light is not loudness and wears no faction hue.
 
 Since 20 December 2026 principles 2 and 4 are read with [Navy dress](#navy-dress) (#2182).
 A match's console is glass tinted for its navy, and glass is not neon: its rim may catch a
@@ -174,7 +175,7 @@ Five rules ride with the table:
   this table, and pale is a ratio here and not a level: at 0.1080 linear luminance it is
   five times `fish-flank`, and the runtime sets the level. Under the ceiling rule a prop's
   brightest material takes the props' level, so the file's belly would stand where a
-  fish's flank does. No frame draws it there: High alone stands the manta, and lifts its
+  fish's flank does. No frame draws it there: a match lifts the manta's
   belly to a register of its own, 0.7, over a body's 0.16 and over a vessel's cladding
   ([art-direction.md](art-direction.md#a-manta-shows-its-belly)), the author's call on
   #1867, waiting on the owner. Its back, lobes, tail and fins sit at 0.199 of the belly,
@@ -626,8 +627,8 @@ Three rules govern all three:
    palettes both sit on the preserved blue axis, and under tritanopia cyan
    reads cool and magenta reads warm. A bevel is not information. World light
    is not information either and moves all the same, so that no eye can take it
-   for an ink that is: a jelly's lantern and a comb jelly's light at the High
-   graphics quality in every palette, and four of the five families in the red-green pair
+   for an ink that is: a jelly's lantern and a comb jelly's light
+   in every palette, and four of the five families in the red-green pair
    ([World light](#rule-5-in-the-colour-vision-palettes)).
 2. **Biome fills and Echo Mark residue do not move either.** The seafloor is
    deliberately desaturated to 5–10 % luminance and carries no hue-only
@@ -847,30 +848,30 @@ families, and nothing else on the ground ever emits:
 
 | Token | Hex | Where | What it is |
 | --- | --- | --- | --- |
-| `vent-ember` | `#E06A2B` | Thermal Veins | Sparse ember points in the cracked ground — the original carve-out, unchanged — and the steam over a chimney's mouth, puffs climbing on the 5 Hz grid |
-| `flora-biolight` | `#2E8C74` | Kelp Forest, Coral Ruins; and at High a wall's foot ([art-direction.md](art-direction.md#environmental-shapes)) | Dim tips on kelp stalks and living coral — points and short lines, never a glowing canopy |
+| `vent-ember` | `#E06A2B` | Thermal Veins | Sparse ember points in the cracked ground — the original carve-out, unchanged — and on the chart the steam over a chimney's mouth, puffs climbing on the 5 Hz grid |
+| `flora-biolight` | `#2E8C74` | Kelp Forest, Coral Ruins; and in a match a wall's foot ([art-direction.md](art-direction.md#environmental-shapes)) | Dim tips on kelp stalks and living coral — points and short lines, never a glowing canopy |
 | `crystal-seam` | `#5B4A8C` | Resonance Fields | A dull internal seam in the crystal props — violet is already licensed here ("resonance" is one of its three contexts) |
 | `civic-lamp` | `#B8875A` | Coral Ruins with a floor at 350 m or shallower — the Upper Concourse; and Sorrowgate's arch ([licence](#the-arch-studys-licence)) | A steady tallow point standing low over the terminus, about one cell in three and never more than twelve to a map |
 | `ore-trace` | `#7A5634` | Resource fields, any biome — the nodule bed | A dull glint in the crust of a few nodules on each bed: facets the size of a lump, never a lit drift. The same charge a crystal seam carries whole, in the trace of it the ore keeps ([economy.md](economy.md) §2's two modelled resources are one substance at two grades) |
 
-**These rules are the Low graphics quality's, and the chart's at both.** Since 11 November
-2026 the world layer may be lit at High
+**These rules are the campaign board's chart's, whole.** Since 11 November
+2026 the world layer may be lit, and every match's is
 ([art-direction.md](art-direction.md#two-layers-two-laws)): rules 1 to 3 are released
 there, save rule 1's sentence that keeps terrain light out of the lamp halo's source.
-That section's "Move smoothly" answers rule 3's reason. Rules 4 and 5 bind both
-qualities. A world-owned source High adds, such as the Lid's glow, and each biome's water
+That section's "Move smoothly" answers rule 3's reason. Rules 4 and 5 bind both.
+A world-owned source the lit world adds, such as the Lid's glow, and each biome's water
 hue take their tokens in this section before they are drawn. An own hull's searchlight is
 agent light and keeps its navy's glow.
 
-**The Lid's glow at High.** One world-owned source joins the five families at the High
-graphics quality: `lid-glow`, `#5A6B80`, the light the ground takes from the whole water
+**The Lid's glow at High.** One world-owned source joins the five families in a match:
+`lid-glow`, `#5A6B80`, the light the ground takes from the whole water
 above it. It is the colour of the cold ambient the shared model rig already carries
 ([art-direction.md](art-direction.md#shared-model-lighting--abyss-render-stack)), so the
 ground under the Lid and the hulls in it stand in one colour of light; its level is the
 ground's own. It has no direction and casts no shadow: there is no sun below the Lid. `LID_GLOW` in
 `packages/frontend/src/game/palette.ts` transcribes it.
 
-**The water's hue at High.** At the High graphics quality the water wears the hue of the
+**The water's hue at High.** In a match the water wears the hue of the
 biome under it ([art-direction.md](art-direction.md#reading-the-water)). Six tokens, one a
 biome: the biome fill's own hue at one luminance, linear 0.05, with a fifth of its chroma
 eased out. Only a token's chromaticity is drawn, since the water's brightness is the depth
@@ -890,7 +891,7 @@ faction and no interface token wears. The owner accepted them with High's first 
 
 **Life's own light at High.** *Accepted with
 [#1837](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1837) on 17 December 2026, and `jelly-lantern` with the
-lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), and a deep fish's seats with #1857 on 21 December 2026.* Three more world-owned sources at the High graphics quality, each the light a
+lanterns on 13 December 2026 ([#1939](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1939)), and a deep fish's seats with #1857 on 21 December 2026.* Three more world-owned sources, each the light a
 body of the free-water crater's decorative life carries of its own
 ([art-direction.md](art-direction.md#life-in-the-worlds-light)), and the same body on a
 skirmish map since #2367 ([map-visuals.md](map-visuals.md) §8).
@@ -1012,8 +1013,8 @@ All three are placed by the fixture's authored loops and answer nothing a match 
 `packages/frontend/src/game/palette.ts` transcribe them.
 
 **A vent's breath at High.** *Accepted with #1837 and #1853 on 17 December 2026.*
-The steam over a chimney's mouth is world light in `vent-ember`, as the table says, at
-Low. Wherever High draws, over every chimney standing, it is drawn as matter
+The steam over a chimney's mouth is world light in `vent-ember`, as the table says, on the
+chart. In a match, over every chimney standing, it is drawn as matter
 and takes no token of its own: a column shows by the light that falls on
 it, which is `vent-ember` from the mouth under it, `lid-glow` above, and an own hull's
 searchlight in its navy's glow where one crosses
@@ -1022,8 +1023,8 @@ placed by the map's chimneys, and wears no hue but those lights'.
 
 **Snow in a beam at High.** *Accepted with
 [#1855](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1855) on
-17 December 2026.* Marine snow is the water's, in the water's one blue, at both qualities. At
-High the fine snow inside an own hull's searchlight is drawn as matter too, and takes no
+17 December 2026.* Marine snow is the water's, in the water's one blue.
+The fine snow inside an own hull's searchlight is drawn as matter too, and takes no
 token of its own: a mote shows by the beam that falls on it, in that navy's glow, and by
 nothing else ([art-direction.md](art-direction.md#snow-in-a-beam)). It is agent light on
 the world's matter, so rule 5 holds as it holds for the beam, and rule 4 is not asked of
@@ -1051,7 +1052,7 @@ Every family obeys the same five rules, and they are gates, not suggestions:
    proximity or anything else a player could read as a signal — a world light
    that responds to the game is an instrument, and instruments live on the HUD. Water
    an own hull stirs to light is that hull's own, not the world's
-   ([art-direction.md](art-direction.md#what-binds-both-layers-at-both-qualities), limit 4).
+   ([art-direction.md](art-direction.md#what-binds-both-layers), limit 4).
 5. **No UI hue ever touches it.** The families have their own tokens,
    deliberately away from the neons — `vent-ember` redder than Bathyarch's
    amber, `flora-biolight` dimmer and greyer than Pelagia's biolight,
@@ -1117,17 +1118,15 @@ the ladder in [map-visuals.md](map-visuals.md) §5. So public life's glow belong
 to neither an agent nor an instrument, and rung 5 bounds it instead: soft,
 additive dots, each at a furniture gain `ladder.ts` holds. An animal is an agent
 only as a contact, on rung 7 (§8 there). Either way its colour comes from the
-palette tables above. Rung 5 bounds public life's stipple at both graphics qualities. At
-High its modelled bodies and their light are world layer
+palette tables above. Rung 5 bounds public life's stipple.
+Its modelled bodies and their light are world layer
 ([art-direction.md](art-direction.md#two-layers-two-laws)).
 
-The planned [free-water slice](free-water-slice.md) §5 applies this same public-life
-point channel to its decorative deep fish, not to a gameplay animal: non-emissive
-bodies with at most six soft photophore dots each, bounded by rung 5. No lit skin,
-halo, new ground-light family or response to a participant is licensed. Its other
-decorative animals carry no emission; at Low this exception remains confined to the study. At
-High a schooling fry carries one point of world light, `life-glint`, a deep fish's
-seats carry that token in place of their dots, a drifting
+The [free-water slice](free-water-slice.md) §5's decorative animals are world layer's too, and
+never a gameplay animal's: their bodies emit nothing, and each light one carries is a world
+token's. No halo, new ground-light family or response to a participant is licensed. A schooling fry
+carries one point of world light, `life-glint`, and a deep fish's
+seats carry that token. A drifting
 jelly is drawn as a lantern, `jelly-lantern`, the far bloom's 120 over the
 bowl among them (#1859), and a comb jelly is drawn as eight seams of light,
 `comb-light` (#1858), all three above.
@@ -1164,7 +1163,7 @@ Fernandes 2009), which agree within 2 dE on these. The ember goes from orange to
 terracotta, the biolight from teal to a leaf green, the seam a shade bluer and the trace
 a shade redder. `civic-lamp` clears as it stands and does not move. The four are SPEC by that
 rule and not by a frame: rule 5 is a gate, the floor is its measure, and the owner took
-them as a correction to it on 24 November 2026, at both graphics qualities. No target
+them as a correction to it on 24 November 2026. No target
 frame was named for them. The owner read each as its family on 24 November 2026, at the
 frames in [screenshots/issue-1854](screenshots/issue-1854/README.md). The nearest
 held ink to each, to the eye its palette serves:
@@ -1292,15 +1291,16 @@ warm thing in the frame, and that is the way up (#1533). Reduced motion holds th
 their steady level. The court's key-art cyan stays key art: rule 5 still keeps every UI hue
 off the ground.
 
-**At High the four lamps are lights of the world**
+**The four lamps are lights of the world**
 ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378), accepted by the
-owner on 27 December 2026). The licence is Low's. High releases rules 1 to 3
-(above, "These rules are the Low graphics quality's"), so there each lamp pools on the
+owner on 27 December 2026). The licence was written for the unlit frame. The lit world releases
+rules 1 to 3
+(above, "These rules are the campaign board's chart's, whole"), so each lamp pools on the
 court's floor, glows in the water and lights a hull beside it, as every civic lamp does,
 from where its glass hangs. The two on a pier share the power two lamps of one place have.
 The stone keeps its own pools and the bounce, and the glass still gutters; the glow and the
-floor hold steady, as a vent's do. The ruin lights nothing at either quality.
-[sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality) has the
+floor hold steady, as a vent's do. The ruin lights nothing.
+[sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-in-the-lit-world) has the
 rest.
 
 ## Don'ts

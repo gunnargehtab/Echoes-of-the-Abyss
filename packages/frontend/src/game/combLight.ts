@@ -1,6 +1,5 @@
 /**
- * A comb jelly as eight seams of light, at the High graphics quality
- * (docs/art-direction.md, "A comb jelly is eight seams of light"; #1858).
+ * A comb jelly as eight seams of light (docs/art-direction.md, "A comb jelly is eight seams of light"; #1858).
  *
  * The deep body of the free-water crater's decorative life: what lives under
  * the Shelf's 400 m line, where the lanterns live over it
@@ -10,8 +9,8 @@
  * a wide bell, nothing hung under it, and in a token of its own,
  * `comb-light` (docs/style-neon-noir.md "World light"), so a hue tells depth.
  *
- * Its file marks eight comb rows as dark ridges and emits nothing. At High
- * the skin is a membrane, a faint one: it adds its light to what is behind
+ * Its file marks eight comb rows as dark ridges and emits nothing. Drawn, the
+ * skin is a membrane, a faint one: it adds its light to what is behind
  * it, most where the eye looks along it, so the egg reads by its outline.
  * The rows are the light. Each is the same membrane at a higher level, and a
  * line of points of the world pass (lifeGlow.ts) hung along it, so a row a
@@ -139,7 +138,7 @@ export function patchCombMembrane(shader: { vertexShader: string; fragmentShader
 }
 
 /**
- * The membrane a part of a comb jelly's file is drawn as at High: its `skin`,
+ * The membrane a part of a comb jelly's file is drawn as: its `skin`,
  * a faint one that reads by its edge and keeps still, or its `rows`, the
  * ridges of its eight comb rows, which are the light and take the waves.
  */

@@ -136,7 +136,7 @@ describe('environment prop budget over the shipped maps', () => {
     }
   });
 
-  it('grows every marked kelp bed on every map, at both qualities (#2366)', () => {
+  it('grows every marked kelp bed on every map (#2366)', () => {
     // A bed drags, hides and pays (docs/hazards.md §4, docs/systems-flora.md
     // §1), so a bare one is a rule the player cannot see. The scatter's luck
     // stood 2 to 5 plants in Ventfront's four and none on its gardens.
@@ -149,7 +149,7 @@ describe('environment prop budget over the shipped maps', () => {
         'standard',
         fieldsOf(map),
         [],
-        { ...dressingOf(map), high: true }
+        { ...dressingOf(map), match: true }
       );
       for (const [i, bed] of marked.entries()) {
         beds++;
@@ -186,45 +186,43 @@ describe('environment prop budget over the shipped maps', () => {
     );
     const lone = (p: { slug: string; glow?: number }) =>
       p.slug === BED_CLUSTERS.slug && p.glow === undefined;
-    for (const high of [false, true]) {
-      // What gathers: a lone plant of High's under a Bastion is hidden by it,
-      // and a grove would stand through it.
-      let under = 0;
-      for (const map of MAPS) {
-        const placed = placeProps(
-          terrainFor(map).serialize(),
-          ENVIRONMENT_PROPS,
-          'standard',
-          fieldsOf(map),
-          [],
-          { ...dressingOf(map), high }
-        ).filter((p) => !Object.values(FIELD_PROP_SLUG).includes(p.slug));
-        for (const [seat, spawn] of map.spawns.entries()) {
-          const yard = { x: spawn.x + spawn.foundryOffsetX, y: spawn.y + spawn.foundryOffsetY };
-          const mid = { x: (spawn.x + yard.x) / 2, y: (spawn.y + yard.y) / 2 };
-          const fromBase = (p: { xM: number; yM: number }) =>
-            Math.min(
-              Math.hypot(p.xM - spawn.x, p.yM - spawn.y),
-              Math.hypot(p.xM - yard.x, p.yM - yard.y)
-            );
-          const shown = placed.filter(
-            (p) =>
-              lit.has(p.slug) &&
-              p.glow !== 0 &&
-              fromBase(p) >= 170 &&
-              Math.abs(p.xM - mid.x) < 1250 &&
-              p.yM > mid.y - 800 &&
-              p.yM < mid.y + 330
+    // What gathers: a lone plant under a Bastion is hidden by it, and a
+    // grove would stand through it.
+    let under = 0;
+    for (const map of MAPS) {
+      const placed = placeProps(
+        terrainFor(map).serialize(),
+        ENVIRONMENT_PROPS,
+        'standard',
+        fieldsOf(map),
+        [],
+        { ...dressingOf(map), match: true }
+      ).filter((p) => !Object.values(FIELD_PROP_SLUG).includes(p.slug));
+      for (const [seat, spawn] of map.spawns.entries()) {
+        const yard = { x: spawn.x + spawn.foundryOffsetX, y: spawn.y + spawn.foundryOffsetY };
+        const mid = { x: (spawn.x + yard.x) / 2, y: (spawn.y + yard.y) / 2 };
+        const fromBase = (p: { xM: number; yM: number }) =>
+          Math.min(
+            Math.hypot(p.xM - spawn.x, p.yM - spawn.y),
+            Math.hypot(p.xM - yard.x, p.yM - yard.y)
           );
-          assert.ok(
-            shown.length >= 2,
-            `${map.id} seat ${seat + 1} opens on ${shown.length} lit props at ${high ? 'High' : 'Low'}`
-          );
-          under += placed.filter((p) => !lone(p) && fromBase(p) < 170).length;
-        }
+        const shown = placed.filter(
+          (p) =>
+            lit.has(p.slug) &&
+            p.glow !== 0 &&
+            fromBase(p) >= 170 &&
+            Math.abs(p.xM - mid.x) < 1250 &&
+            p.yM > mid.y - 800 &&
+            p.yM < mid.y + 330
+        );
+        assert.ok(
+          shown.length >= 2,
+          `${map.id} seat ${seat + 1} opens on ${shown.length} lit props`
+        );
+        under += placed.filter((p) => !lone(p) && fromBase(p) < 170).length;
       }
-      assert.ok(under <= 4, `${under} props stand under the ten seats' twenty buildings`);
     }
+    assert.ok(under <= 4, `${under} props stand under the ten seats' twenty buildings`);
   });
 
   it('leaves nothing of people’s within 330 m of a seat’s buildings, on any map (#2371)', () => {
@@ -238,7 +236,7 @@ describe('environment prop budget over the shipped maps', () => {
         map.id === 'sorrowgate' ? 'sorrowgate' : 'standard',
         fieldsOf(map),
         [],
-        { ...dressingOf(map), high: true }
+        { ...dressingOf(map), match: true }
       ).filter((p) => propSpec(p.slug)?.lies !== undefined);
       stood += left.length;
       for (const spawn of map.spawns) {

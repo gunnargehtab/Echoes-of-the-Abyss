@@ -1,5 +1,5 @@
 /**
- * A vent at work at the High graphics quality (docs/art-direction.md, "The
+ * A vent at work (docs/art-direction.md, "The
  * vents at work"; #1837). What that section promises: a chimney's breath is
  * matter drawn in the world pass, which shows by the vent's own light at its
  * mouth, the Lid's glow above and an own hull's searchlight where one

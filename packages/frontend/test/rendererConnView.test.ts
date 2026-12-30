@@ -49,7 +49,6 @@ import { LAMP_ORDER, LampHaloPass } from '../src/game/lampHaloPass.ts';
 import { ROOF_OPEN_OPACITY } from '../src/game/passages.ts';
 import { FURNITURE_OUTLINE_ALPHA } from '../src/game/ladder.ts';
 import { lampHaloStatus } from '../src/game/lampHaloStatus.ts';
-import { graphicsQualityStatus } from '../src/game/graphicsQuality.ts';
 import { PALETTES, setActivePalette, UI } from '../src/game/palette.ts';
 import {
   AlwaysStencilFunc,
@@ -91,16 +90,17 @@ function loneListener(world: Booted): void {
 }
 
 /**
- * Whether a mesh is the map's ground: the one whose own material draws the
- * survey ink, or carries it at High (surveyInk.ts `installSurveyInk`). By the
+ * Whether a mesh is the map's ground: the one whose own material carries the
+ * survey's cells and is lit last (litGround.ts `installLitGround`). By the
  * material's program key and not by its veil attribute, since the roofs over
  * a passage carry the veil too (#1105); and not the ink's overlay, which
- * shares the ground's geometry but is a layer over it.
+ * shares the ground's geometry but is a layer over it, nor the ground past the
+ * map's edge, which takes one patch more.
  */
 function isGround(object: Object3D): object is Mesh {
   if (!(object instanceof Mesh) || Array.isArray(object.material)) return false;
   const key = (object.material as Material).customProgramCacheKey();
-  return key.includes('survey-ink') && !key.includes('survey-ink-overlay');
+  return /^survey-ink.*:lit-ground-(ribbed-)?\d+$/.test(key);
 }
 
 /**
@@ -136,6 +136,27 @@ function shadeAt(mesh: Mesh, shades: BufferAttribute, xM: number, zM: number): n
     }
   }
   return (shades.getX(index) + shades.getY(index) + shades.getZ(index)) / 3;
+}
+
+/** The passes of a match's frame with no beam thrown, before the halo's and the split's. */
+const LIT_PASSES = [
+  'high-world',
+  'high-scatter',
+  'high-occlusion',
+  'high-bloom',
+  'high-composite',
+  'high-tactical',
+];
+
+/** What the probe reports of the lit frame (`PerspectiveView`, `high`). */
+interface LitReading {
+  on: boolean;
+  targetBytes: number;
+  groundBytes: number;
+  outerGround: { triangles: number; bytes: number } | null;
+  worldLights: number;
+  searchlights: number;
+  groundShadowTiles: number;
 }
 
 /** Whether a draw clears the lamps' stencil marks wherever it passes the depth test. */
@@ -593,10 +614,11 @@ describe('renderer smoke test: the conn view', () => {
       assert.ok(roofs()[0]!.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) !== undefined);
       assert.ok(readsDisplayVeil(material()), 'the roof takes the veil after the output transform');
       assert.equal(opacity(), 1, 'closed while no own hull is under it');
-      // Low blends its stone whether it is open or not, so a roof turning to
-      // glass never changes its program there (#1829).
-      assert.equal(material().transparent, true, 'Low blends closed stone, as it always has');
-      const lowVersion = material().version;
+      // Stone is opaque, so the world pass writes the water's share of it into
+      // alpha, and only glass blends (#1829): each switch is a new program,
+      // which the material's version asks for.
+      assert.equal(material().transparent, false, 'closed stone draws opaque');
+      const stoneVersion = material().version;
 
       // The same passage is on the scope, as a route stroked in rung 5's ink.
       const scope = (world.chart as unknown as { minimapTerrainG: Graphics }).minimapTerrainG;
@@ -616,34 +638,9 @@ describe('renderer smoke test: the conn view', () => {
       at(3250, 1500, 2000);
       assert.equal(opacity(), ROOF_OPEN_OPACITY, 'glass with a hull inside');
       assert.equal(material().depthWrite, false, 'and glass writes no depth');
+      assert.equal(material().transparent, true, 'and blends');
+      assert.ok(material().version > stoneVersion, 'a program change, asked for');
       assert.ok(!takesMarksBack(material()), 'so a lamp under it keeps its mark (#2321)');
-      at(2250, 1500, 2000);
-      assert.equal(opacity(), 1, 'stone again once it leaves');
-      assert.equal(material().depthWrite, true, 'and stone writes it again');
-      assert.ok(takesMarksBack(material()), 'and takes back the marks of what it hides (#2321)');
-      assert.equal(material().transparent, true, 'Low still blends it');
-      assert.equal(material().version, lowVersion, 'and never asked for another program');
-      assert.equal(material().blending, NormalBlending, 'on the blend Low always drew it with');
-
-      // Under High stone is opaque, so the world pass writes the water's share
-      // of it into alpha (#1829), and only glass blends: each switch is a new
-      // program, which the material's version asks for.
-      // A quality change rebuilds the roofs, and High's scene graph is not the
-      // one the finder above walks: read the view's own roof.
-      const probes = (
-        globalThis as unknown as { window: { __perspectiveQuality: (q: 'high') => string } }
-      ).window;
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
-      world.frame(2);
-      const view = world.conn as unknown as { roofs: { material: MeshBasicMaterial }[] };
-      assert.equal(view.roofs.length, 1, 'High rebuilt the one roof');
-      const stone = () => view.roofs[0]!.material;
-      assert.equal(stone().transparent, false, 'High draws closed stone opaque');
-      const highVersion = stone().version;
-      at(3250, 1500, 2000);
-      assert.equal(stone().opacity, ROOF_OPEN_OPACITY, 'glass under High too');
-      assert.equal(stone().transparent, true, 'and glass blends');
-      assert.ok(stone().version > highVersion, 'a program change, asked for');
       // And the water still reaches what the glass covers (#1832). The
       // composite adds the water by what alpha lost, so a pixel of glass over
       // a hull gives the water each layer's swim by its coverage: the glass's
@@ -657,7 +654,7 @@ describe('renderer smoke test: the conn view', () => {
         SWIM_COVERAGE_DEFINE in (material.defines ?? {})
           ? material.opacity * (1 - swim)
           : material.opacity;
-      const pixel = blendOverOpaque(stone(), glassAlpha(stone()), 1 - behind);
+      const pixel = blendOverOpaque(material(), glassAlpha(material()), 1 - behind);
       assert.ok(
         Math.abs(pixel.cover - ROOF_OPEN_OPACITY) < 1e-9,
         `the glass still covers by its opacity: ${pixel.cover}`
@@ -667,20 +664,25 @@ describe('renderer smoke test: the conn view', () => {
         Math.abs(pixel.water - owed) < 1e-9,
         `the water takes ${pixel.water} of the pixel, owed ${owed}`
       );
-      const glassVersion = stone().version;
+      const glassVersion = material().version;
       at(2250, 1500, 2000);
-      assert.equal(stone().transparent, false, 'opaque stone again once it leaves');
-      assert.ok(stone().version > glassVersion, 'and asked for again');
+      assert.equal(opacity(), 1, 'stone again once it leaves');
+      assert.equal(material().depthWrite, true, 'and stone writes its depth again');
+      assert.equal(material().transparent, false, 'opaque');
+      assert.ok(material().version > glassVersion, 'and asked for again');
       // Opaque only on three's usual blend: a custom one drops `OPAQUE`, and
       // with it the stone's alpha write (#1829).
-      assert.equal(stone().blending, NormalBlending, 'stone takes the usual blend back');
-      assert.ok(!(SWIM_COVERAGE_DEFINE in (stone().defines ?? {})), 'and its alpha is the fog’s');
+      assert.equal(material().blending, NormalBlending, 'stone takes the usual blend back');
+      assert.ok(
+        !(SWIM_COVERAGE_DEFINE in (material().defines ?? {})),
+        'and its alpha is the fog’s'
+      );
     } finally {
       world.teardown();
     }
   });
 
-  it('lets nothing solid on the canvas stand over a lamp that has marked, at either quality (#2321)', async () => {
+  it('lets nothing solid on the canvas stand over a lamp that has marked (#2321)', async () => {
     // docs/art-direction.md, "Lamp halo — SPEC", Composite: a hidden lamp marks
     // nothing. Whatever can hide one draws before the lamps, which stand last of
     // the opaque (rosterBatches.test.mjs), or takes back the marks it covers.
@@ -692,9 +694,6 @@ describe('renderer smoke test: the conn view', () => {
         structureHandles: Map<number, { mesh: Mesh }>;
         trackHandles: Map<number, { mesh: Mesh }>;
       };
-      const probes = (
-        globalThis as unknown as { window: { __perspectiveQuality: (q: string) => string } }
-      ).window;
       const snapshot = cannedSnapshot(400);
       const [lead, ...rest] = snapshot.units;
       const lampsAt = (x: number) =>
@@ -702,47 +701,45 @@ describe('renderer smoke test: the conn view', () => {
           ...snapshot,
           units: [{ ...lead!, x, y: 1500, depth: 2000, silentRunning: true }, ...rest],
         });
-      for (const quality of ['low', 'high']) {
-        assert.equal(probes.__perspectiveQuality(quality), quality);
-        for (const [x, roof] of [
-          [2250, 'closed'],
-          [3250, 'glass'],
-        ] as const) {
-          lampsAt(x);
-          world.frame(2);
-          // No model decodes under node, so every entity wears its flat sprite.
-          const sprites = [view.unitHandles, view.structureHandles, view.trackHandles].flatMap(
-            (handles) => [...handles.values()].map(({ mesh }) => mesh)
-          );
-          // What the view draws on the canvas: Low's one pass, High's tactical.
-          const canvas = world.gl.frameDraws
-            .filter((_, i) => world.gl.frameTargets[i] === null)
-            .flat()
-            .filter((object) => object instanceof Mesh);
-          for (const object of canvas) {
-            const material = object.material as Material;
-            const sprite = sprites.includes(object);
-            const label = `${quality}, ${roof} roof: ${sprite ? 'a sprite' : object.name || material.type}`;
-            // Blended, and hiding what it covers: stone, or a hull's map at full strength.
-            const hides = material.depthWrite || (sprite && material.opacity === 1);
-            if (!material.transparent)
-              assert.ok(object.renderOrder < LAMP_ORDER, `${label} draws among the lamps`);
-            else if (hides)
-              assert.ok(takesMarksBack(material), `${label} hides a lamp and leaves its mark`);
-            else assert.ok(!takesMarksBack(material), `${label} takes the mark of a lamp it shows`);
-            // The quad round a hull is clear, and a lamp seen through it keeps its mark.
-            if (sprite && hides)
-              assert.ok(material.alphaTest > 0, `${label} takes marks with its clear margin`);
-          }
-          // The positive controls: Low's canvas draws the ground and the roof, High's neither,
-          // and both draw sprites at full strength beside a silent hull's dimmed one.
-          assert.equal(canvas.some(isGround), quality === 'low', quality);
-          assert.equal(canvas.includes(view.roofs[0]!.mesh), quality === 'low', quality);
-          const strengths = canvas
-            .filter((object) => sprites.includes(object))
-            .map((object) => (object.material as Material).opacity);
-          assert.ok(strengths.includes(1) && strengths.some((o) => o < 1), `${strengths}`);
+      for (const [x, roof] of [
+        [2250, 'closed'],
+        [3250, 'glass'],
+      ] as const) {
+        lampsAt(x);
+        world.frame(2);
+        // No model decodes under node, so every entity wears its flat sprite.
+        const sprites = [view.unitHandles, view.structureHandles, view.trackHandles].flatMap(
+          (handles) => [...handles.values()].map(({ mesh }) => mesh)
+        );
+        // What the view draws on the canvas: the composite, then the tactical pass.
+        const canvas = world.gl.frameDraws
+          .filter((_, i) => world.gl.frameTargets[i] === null)
+          .flat()
+          .filter((object) => object instanceof Mesh);
+        for (const object of canvas) {
+          const material = object.material as Material;
+          const sprite = sprites.includes(object);
+          const label = `${roof} roof: ${sprite ? 'a sprite' : object.name || material.type}`;
+          // Blended, and hiding what it covers: a hull's map at full strength.
+          const hides = material.depthWrite || (sprite && material.opacity === 1);
+          if (!material.transparent)
+            assert.ok(object.renderOrder < LAMP_ORDER, `${label} draws among the lamps`);
+          else if (hides)
+            assert.ok(takesMarksBack(material), `${label} hides a lamp and leaves its mark`);
+          else assert.ok(!takesMarksBack(material), `${label} takes the mark of a lamp it shows`);
+          // The quad round a hull is clear, and a lamp seen through it keeps its mark.
+          if (sprite && hides)
+            assert.ok(material.alphaTest > 0, `${label} takes marks with its clear margin`);
         }
+        // The ground and the stone over a passage are the world pass's, drawn before
+        // any lamp. The positive control: sprites at full strength, beside a silent
+        // hull's dimmed one.
+        assert.ok(!canvas.some(isGround));
+        assert.ok(!canvas.includes(view.roofs[0]!.mesh));
+        const strengths = canvas
+          .filter((object) => sprites.includes(object))
+          .map((object) => (object.material as Material).opacity);
+        assert.ok(strengths.includes(1) && strengths.some((o) => o < 1), `${strengths}`);
       }
     } finally {
       world.teardown();
@@ -863,7 +860,7 @@ describe('renderer smoke test: the conn view', () => {
       assert.deepEqual(
         Object.keys(worst.parts),
         ['setup', 'decor', 'scene', 'prep', 'world', 'halo', 'split'],
-        'every section of a Low frame, in order'
+        'every section of a frame with no beam, in order'
       );
       const sum = Object.values(worst.parts).reduce((a, b) => a + b, 0);
       assert.ok(Math.abs(sum - worst.ms) < 0.05, `its sections sum to it: ${sum} of ${worst.ms}`);
@@ -883,27 +880,27 @@ describe('renderer smoke test: the conn view', () => {
       const split = (
         globalThis as unknown as { window: { __perspectiveSplit: (on: boolean) => string } }
       ).window.__perspectiveSplit;
-      // With the chromatic split off, the frame is the canvas pass alone.
+      // With the chromatic split off, the frame is the lit one alone.
       assert.equal(split(false), 'off');
       world.frame(3);
       const one = probe();
-      assert.deepEqual(one.passes, ['canvas']);
+      assert.deepEqual(one.passes, LIT_PASSES);
       assert.equal(
         one.drawCalls,
-        world.gl.ledger.calls,
-        "a one-pass frame reads that pass's calls"
+        world.gl.frameDraws.reduce((calls, pass) => calls + pass.length, 0),
+        "a frame reads every one of its passes' calls"
       );
-      assert.equal(one.triangles, world.gl.ledger.triangles);
+      assert.ok((one.triangles as number) > world.gl.ledger.triangles, 'not the world pass alone');
       world.frame(5);
       // The view resets once a frame, so frames never pile up into the reading.
       assert.equal(probe().drawCalls, one.drawCalls, 'five more frames read one frame');
-      // On, the split is a second render inside the frame: one full-screen
-      // triangle after the canvas pass, by the same renderer.
+      // On, the split is one more render inside the frame: one full-screen
+      // triangle after the tactical pass, by the same renderer.
       assert.equal(split(true), 'on');
       world.frame(2);
       const two = probe();
-      assert.deepEqual(two.passes, ['canvas', 'split-copy', 'split']);
-      assert.equal(two.drawCalls, (one.drawCalls as number) + 1, 'both passes are counted');
+      assert.deepEqual(two.passes, [...LIT_PASSES, 'split-copy', 'split']);
+      assert.equal(two.drawCalls, (one.drawCalls as number) + 1, 'every pass is counted');
       assert.equal(two.triangles, (one.triangles as number) + 1);
       world.frame(5);
       assert.equal(probe().drawCalls, two.drawCalls, 'and five more frames still read one');
@@ -932,7 +929,11 @@ describe('renderer smoke test: the conn view', () => {
       // The canned match draws sprites, not models, so no lamp feeds a splat:
       // the halo holds its targets and runs no pass.
       assert.equal(on.halo, 'idle');
-      assert.deepEqual(on.passes, ['canvas', 'split-copy', 'split'], 'the split alone follows');
+      assert.deepEqual(
+        on.passes,
+        [...LIT_PASSES, 'split-copy', 'split'],
+        'the split alone follows'
+      );
       assert.equal(on.haloCalls, 0);
       assert.equal(on.drawCalls, off.drawCalls, 'an idle halo adds no call');
       // 17.25 bytes a drawing-buffer pixel and the instance buffer (gate 6).
@@ -969,18 +970,17 @@ describe('renderer smoke test: the conn view', () => {
     const probes = (globalThis as unknown as { window: Partial<Probes> }).window;
     assert.equal(probes.__perspectiveHalo, undefined, 'the switch goes with the view');
 
-    // A view without the float colour target draws no halo pass,
+    // A view whose canvas got no stencil draws no halo pass,
     // and Settings learns it: the view publishes the pass's state, keeps
     // the choice, and asks the display again only on a context restore —
     // the settings subscription re-applies the whole store on every write,
     // so a repeated ask must not allocate and read back the targets again.
-    const blind = await boot();
+    const blind = await boot({ gpu: { stencilBits: 0 } });
     const checks = mock.method(LampHaloPass.prototype, 'enable');
     try {
-      blind.gl.extensionNames.delete('EXT_color_buffer_float');
       const window = (globalThis as unknown as { window: Probes }).window;
-      assert.equal(window.__perspectiveHalo!(true), 'unavailable: no EXT_color_buffer_float');
-      assert.equal(lampHaloStatus(), 'unavailable: no EXT_color_buffer_float');
+      assert.equal(window.__perspectiveHalo!(true), 'unavailable: no canvas stencil');
+      assert.equal(lampHaloStatus(), 'unavailable: no canvas stencil');
       assert.equal(checks.mock.callCount(), 1);
       window.__perspectiveHalo!(true);
       window.__perspectiveHalo!(true);
@@ -991,11 +991,11 @@ describe('renderer smoke test: the conn view', () => {
       blind.frame(2);
       const reading = window.__perspectiveProbe();
       assert.equal(reading.haloBytes, 0);
-      // No halo pass; the split, which needs no float target, still runs.
-      assert.deepEqual(reading.passes, ['canvas', 'split-copy', 'split']);
+      // No halo pass; the lit frame and the split still run.
+      assert.deepEqual(reading.passes, [...LIT_PASSES, 'split-copy', 'split']);
       assert.equal(window.__perspectiveHalo!(false), 'off');
       assert.equal(lampHaloStatus(), 'off', 'turning a refused halo off clears the note');
-      assert.equal(window.__perspectiveHalo!(true), 'unavailable: no EXT_color_buffer_float');
+      assert.equal(window.__perspectiveHalo!(true), 'unavailable: no canvas stencil');
     } finally {
       checks.mock.restore();
       blind.teardown();
@@ -1003,17 +1003,11 @@ describe('renderer smoke test: the conn view', () => {
     assert.equal(lampHaloStatus(), 'off', 'a view that is gone has refused nothing');
   });
 
-  it('lights the silt detail as relief at High, on the study’s ground too, and leaves Low’s ground as it was (#1801)', async () => {
+  it('lights the silt detail as relief, on the study’s ground too (#1801)', async () => {
     // docs/art-direction.md, "What is built at High": the lit ground takes
     // the silt detail as relief under the Lid's glow, in the free-water study
     // as in every match, and in the study the ground past the map's edge
-    // carries the edge's on ("The crater from above", #1904). Low paints it
-    // where it always did, and the study's Low ground stays the smooth bake it
-    // was: Low does not move.
-    type Probes = {
-      __perspectiveQuality?: (quality: 'low' | 'high') => string;
-      __perspectiveSplit: (on: boolean) => string;
-    };
+    // carries the edge's on ("The crater from above", #1904).
     const keysOf = (pass: Iterable<Object3D>): string[] =>
       [...pass]
         .map((o) => ((o as Mesh).material as Material).customProgramCacheKey())
@@ -1022,18 +1016,6 @@ describe('renderer smoke test: the conn view', () => {
     for (const look of ['standard', 'free-water'] as const) {
       const world = await boot({ look });
       try {
-        const probes = (globalThis as unknown as { window: Probes }).window;
-        probes.__perspectiveSplit(false);
-        world.frame(3);
-        const low = keysOf(world.gl.frameDraws[0]!);
-        if (look === 'standard') {
-          assert.equal(low.length, 1, 'Low paints the detail into its one ground');
-          assert.ok(low[0]!.endsWith(':seabed-detail-5'), low[0]);
-        } else {
-          assert.deepEqual(low, [], 'the study’s Low ground carries none');
-        }
-
-        assert.equal(probes.__perspectiveQuality!('high'), 'high');
         world.frame(3);
         const lit = world.gl.frameDraws.flatMap((pass) => keysOf(pass));
         const grounds = look === 'free-water' ? 2 : 1;
@@ -1044,7 +1026,7 @@ describe('renderer smoke test: the conn view', () => {
         );
         // The map's ground ends on the lit chain; the ground past its edge
         // takes one patch more, last, which lands it on the water (#2017).
-        const relief = ':seabed-detail-5-relief-3:lit-ground-10';
+        const relief = ':seabed-detail-6:lit-ground-10';
         assert.ok(
           lit.some((key) => key.endsWith(relief)),
           `${look}: the map's ground, ${lit.join(', ')}`
@@ -1054,21 +1036,16 @@ describe('renderer smoke test: the conn view', () => {
             lit.some((key) => key.endsWith(`${relief}:outer-fall-1`)),
             lit.join(', ')
           );
-
-        assert.equal(probes.__perspectiveQuality!('low'), 'low');
-        world.frame(3);
-        assert.deepEqual(keysOf(world.gl.frameDraws[0]!), low, `${look}: Low again is what it was`);
       } finally {
         world.teardown();
       }
     }
   });
 
-  it('cracks a floor that turns to basalt mid-match at High, and holds no basalt at Low (#2227)', async () => {
+  it('cracks a floor that turns to basalt mid-match (#2227)', async () => {
     // docs/art-direction.md, "Long ridges and cracked basalt": the lit ground
     // reads which floors are a Thermal Vein's from a texel a cell, so a ground
     // delta moves it with the map, and the texture goes with the lit ground.
-    type Probes = { __perspectiveQuality?: (quality: 'low' | 'high') => string };
     const basaltOf = (pass: Iterable<Object3D>): DataTexture | undefined => {
       for (const object of pass) {
         const material = (object as Mesh).material as Material | undefined;
@@ -1081,11 +1058,7 @@ describe('renderer smoke test: the conn view', () => {
     };
     const world = await boot();
     try {
-      const probes = (globalThis as unknown as { window: Probes }).window;
       const drawn = () => world.gl.frameDraws.flatMap((pass) => [...pass]);
-      world.frame(3);
-      assert.equal(basaltOf(drawn()), undefined, 'Low reads none');
-      assert.equal(probes.__perspectiveQuality!('high'), 'high');
       world.frame(3);
       const basalt = basaltOf(drawn());
       assert.ok(basalt, 'the lit ground reads its basalt');
@@ -1100,7 +1073,7 @@ describe('renderer smoke test: the conn view', () => {
       assert.ok(basalt.version > uploads, 'uploaded again');
       let freed = 0;
       basalt.addEventListener('dispose', () => freed++);
-      assert.equal(probes.__perspectiveQuality!('low'), 'low');
+      world.conn.clearTerrain();
       world.frame(3);
       assert.equal(freed, 1, 'and freed with the ground that read it');
       assert.equal(basaltOf(drawn()), undefined);
@@ -1109,16 +1082,13 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
-  it('lays a palette changed mid-match on the ember cloud and on High’s own lights (#1854)', async () => {
+  it('lays a palette changed mid-match on the ember cloud and on the world’s own lights (#1854)', async () => {
     // docs/style-neon-noir.md "Rule 5 in the colour-vision palettes": a
     // family's token is the active palette's. The ember cloud reads it on its
-    // 5 Hz bucket, and High's volumes hold it in their instances, so the view
+    // 5 Hz bucket, and the volumes hold it in their instances, so the view
     // stands them again. The canned ground stands vent embers and nothing
     // else that is lit, so every source here is `vent-ember`.
-    type Probes = {
-      __perspectiveProbe: () => Record<string, unknown>;
-      __perspectiveQuality?: (quality: 'low' | 'high') => string;
-    };
+    type Probes = { __perspectiveProbe: () => { high: LitReading } };
     const world = await boot();
     const drawn = (find: (object: Object3D) => boolean) =>
       world.gl.frameDraws.flatMap((pass) => [...pass]).find(find);
@@ -1155,36 +1125,32 @@ describe('renderer smoke test: the conn view', () => {
     try {
       const probes = (globalThis as unknown as { window: Probes }).window;
       world.frame(3);
-      same(emberHue(), hueOf(standard.worldLight.vent), 'Low, standard');
-      world.chart.setPalette('deuteranopia');
-      world.frame(2);
-      same(emberHue(), hueOf(deuteranopia.worldLight.vent), 'Low, changed mid-match');
-
-      assert.equal(probes.__perspectiveQuality!('high'), 'high');
-      world.frame(3);
-      const lights = (probes.__perspectiveProbe().graphicsQuality as { worldLights: number })
-        .worldLights;
+      const lights = probes.__perspectiveProbe().high.worldLights;
       assert.ok(lights > 0);
-      same(volumeHue(), hueOf(deuteranopia.worldLight.vent), 'High, stood under the palette');
-      world.chart.setPalette('standard');
-      world.frame(2);
-      same(volumeHue(), hueOf(standard.worldLight.vent), 'High, changed mid-match');
-      same(emberHue(), hueOf(standard.worldLight.vent), 'and its ember cloud');
-      assert.equal(
-        (probes.__perspectiveProbe().graphicsQuality as { worldLights: number }).worldLights,
-        lights,
-        'the same lights, stood again'
-      );
+      same(emberHue(), hueOf(standard.worldLight.vent), 'the embers, standard');
+      same(volumeHue(), hueOf(standard.worldLight.vent), 'the volumes, standard');
+      for (const palette of ['deuteranopia', 'standard'] as const) {
+        world.chart.setPalette(palette);
+        world.frame(2);
+        const { vent } = PALETTES[palette].worldLight;
+        same(emberHue(), hueOf(vent), `the embers, changed to ${palette}`);
+        same(volumeHue(), hueOf(vent), `the volumes, changed to ${palette}`);
+        assert.equal(
+          probes.__perspectiveProbe().high.worldLights,
+          lights,
+          'the same lights, stood again'
+        );
+      }
     } finally {
       setActivePalette('standard');
       world.teardown();
     }
   });
 
-  it('shades the ground under an own hull in its own shape at High, and no contact’s (#2216)', async () => {
-    // docs/art-direction.md, "A hull's shadow on the ground": High draws an
-    // own entity's shadow as one call of the canvas pass, a contact keeps its
-    // disc (limit 2), and Low keeps every disc it had.
+  it('shades the ground under an own hull in its own shape, and no contact’s (#2216)', async () => {
+    // docs/art-direction.md, "A hull's shadow on the ground": an own entity's
+    // shadow is one call of the canvas pass, and a contact keeps its disc
+    // (limit 2).
     type Handle = { own: boolean; cue: number; widthM: number; mesh: Mesh };
     type Inner = {
       unitHandles: Map<number, Handle>;
@@ -1192,10 +1158,7 @@ describe('renderer smoke test: the conn view', () => {
       trackHandles: Map<number, Handle>;
       cues: { shadowAt: (slot: number) => { radius: number } };
     };
-    type Probes = {
-      __perspectiveProbe: () => { graphicsQuality: { groundShadowTiles: number } };
-      __perspectiveQuality?: (quality: 'low' | 'high') => string;
-    };
+    type Probes = { __perspectiveProbe: () => { high: LitReading } };
     const world = await boot();
     // Held still, or the track would age into a ghost and leave the view.
     const clock = mock.method(performance, 'now', () => 100_000);
@@ -1203,10 +1166,8 @@ describe('renderer smoke test: the conn view', () => {
       world.chart.applySnapshot(cannedSnapshot(2000));
       const probes = (globalThis as unknown as { window: Probes }).window;
       const inner = world.conn as unknown as Inner;
-      const look = (quality: 'low' | 'high') => {
-        assert.equal(probes.__perspectiveQuality!(quality), quality);
-        // A track is stood on the frame that draws it, and again at a new
-        // quality, so the handles are read here.
+      const drawn = () => {
+        // A track is stood on the frame that draws it, so the handles are read here.
         world.frame(1);
         const own = [...inner.unitHandles.values(), ...inner.structureHandles.values()];
         const contacts = [...inner.trackHandles.values()];
@@ -1219,24 +1180,20 @@ describe('renderer smoke test: the conn view', () => {
         return {
           held: own.length,
           own: discs(own),
+          tracked: contacts.length,
           contacts: discs(contacts),
-          tiles: probes.__perspectiveProbe().graphicsQuality.groundShadowTiles,
+          tiles: probes.__perspectiveProbe().high.groundShadowTiles,
           calls: world.gl.frameDraws.map(
             (pass) => [...pass].filter((o) => o.name === 'own_ground_shadows').length
           ),
         };
       };
-      const low = look('low');
-      assert.ok(low.held > 0);
-      assert.equal(low.own, low.held, 'Low draws a disc under every own entity');
-      assert.ok(low.contacts > 0, 'and under a contact');
-      assert.ok(low.tiles === 0 && low.calls.every((n) => n === 0));
-
-      const high = look('high');
-      assert.equal(high.held, low.held);
-      assert.equal(high.own, 0, 'no disc under an own entity at High');
-      assert.equal(high.contacts, low.contacts, 'a contact keeps its disc');
-      assert.ok(high.tiles > 0, 'High lays ground tiles');
+      const first = drawn();
+      assert.ok(first.held > 0);
+      assert.equal(first.own, 0, 'no disc under an own entity');
+      assert.ok(first.tracked > 0);
+      assert.equal(first.contacts, first.tracked, 'and one under every contact');
+      assert.ok(first.tiles > 0, 'ground tiles are laid');
       // Each lies under its hull and turned as the hull is: its bow is the
       // plan's +X.
       let mesh: Mesh | undefined;
@@ -1249,7 +1206,7 @@ describe('renderer smoke test: the conn view', () => {
       for (const unit of turned) {
         const { x, z } = inner.unitHandles.get(unit.id)!.mesh.position;
         let found = false;
-        for (let i = 0; i < high.tiles; i++) {
+        for (let i = 0; i < first.tiles; i++) {
           if (Math.hypot(laid.getX(i) - x, laid.getY(i) - z) > 0.01) continue;
           found = true;
           const off = Math.hypot(
@@ -1261,34 +1218,29 @@ describe('renderer smoke test: the conn view', () => {
         assert.ok(found, `unit ${unit.id} has a shadow under it`);
       }
       assert.equal(
-        high.calls.reduce((a, b) => a + b, 0),
+        first.calls.reduce((a, b) => a + b, 0),
         1,
         'in one call'
       );
       assert.equal(
-        world.gl.frameTargets[high.calls.indexOf(1)],
+        world.gl.frameTargets[first.calls.indexOf(1)],
         null,
         'to the canvas, over the lit world'
       );
 
-      assert.deepEqual(look('low'), low, 'and Low again is what it was');
-
       // A lost context takes the mesh's buffers with it. Kept in the scene, it
-      // drew its last shadows beside the new mesh's, and at Low as well.
+      // drew its last shadows beside the new mesh's.
       const meshes = () => {
         let n = 0;
         world.gl.lastScene!.traverse((o) => (n += o.name === 'own_ground_shadows' ? 1 : 0));
         return n;
       };
-      look('high');
       assert.equal(meshes(), 1);
       world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
       assert.equal(meshes(), 0, 'a lost context leaves no shadow behind');
       world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
-      assert.deepEqual(look('high'), high, 'one mesh again once restored');
+      assert.deepEqual(drawn(), first, 'one mesh again once restored');
       assert.equal(meshes(), 1);
-      assert.deepEqual(look('low'), low);
-      assert.equal(meshes(), 0);
     } finally {
       clock.mock.restore();
       world.teardown();
@@ -1327,86 +1279,48 @@ describe('renderer smoke test: the conn view', () => {
     }
   });
 
-  it('ends the map in open water at High, and in the wall it always had at Low (#2374)', async () => {
+  it('ends the map in open water (#2374)', async () => {
     // docs/art-direction.md, "The water is a medium": "The wall under a map's
-    // edge is that water too". Low does not move (graphics-standards.md gate 6).
-    type Probes = { __perspectiveQuality?: (quality: 'low' | 'high') => string };
+    // edge is that water too".
     const world = await boot();
     try {
-      const quality = (globalThis as unknown as { window: Probes }).window.__perspectiveQuality!;
-      /** Every pass that draws a wall, by the pass's place in the frame and the wall's material. */
-      const walls = (): string[] =>
-        world.gl.frameDraws.flatMap((pass, i) =>
-          [...pass].flatMap((object) => {
-            const { material } = object as Mesh;
-            if (Array.isArray(material) || material === undefined) return [];
-            const dark =
-              material instanceof MeshBasicMaterial && material.color.getHex() === 0x040a12;
-            return dark || material.name === 'open-water'
-              ? [`${i} ${dark ? 'dark' : 'water'}`]
-              : [];
-          })
-        );
-      quality('low');
       world.frame(3);
-      assert.deepEqual(walls(), ['0 dark'], 'Low’s one pass draws its own');
-      quality('high');
-      world.frame(3);
-      assert.deepEqual(walls(), ['0 water'], 'the world pass draws it, and no other');
-      quality('low');
-      world.frame(3);
-      assert.deepEqual(walls(), ['0 dark'], 'and Low has its own back');
+      // Every pass that draws the wall, by its place in the frame.
+      const walls = world.gl.frameDraws.flatMap((pass, i) =>
+        [...pass].flatMap((object) => {
+          const { material } = object as Mesh;
+          return !Array.isArray(material) && material?.name === 'open-water' ? [i] : [];
+        })
+      );
+      assert.deepEqual(walls, [0], 'the world pass draws it once, and no other');
     } finally {
       world.teardown();
     }
   });
 
-  it('draws High as a lit world pass under the tactical pass Low draws, and Low as it always did (#1801)', async () => {
-    // docs/art-direction.md, "Two layers, two laws": the world layer is lit
-    // at High, and the tactical layer is "unchanged at both graphics
-    // qualities". graphics-standards.md gate 6: "Low does not move". Counted
-    // here as passes, targets and what each pass draws; the pixels are the
-    // frames in docs/screenshots/issue-1801.
+  it('draws a lit world pass under an unlit tactical pass, on every look (#1801)', async () => {
+    // docs/art-direction.md, "Two layers, two laws": the world layer is lit,
+    // and no light of it reaches the tactical layer. Counted here as passes,
+    // targets and what each pass draws; the pixels are the frames in
+    // docs/screenshots/issue-1801.
     type Probes = {
-      __perspectiveProbe: () => Record<string, unknown>;
-      __perspectiveQuality?: (quality: 'low' | 'high') => string;
+      __perspectiveProbe: () => { passes: string[]; high: LitReading };
       __perspectiveSplit: (on: boolean) => string;
     };
     const drawsOf = (gl: HeadlessWebGLRenderer) => gl.frameDraws.map((pass) => [...pass]);
     const world = await boot();
     try {
       const probes = (globalThis as unknown as { window: Probes }).window;
-      assert.ok(probes.__perspectiveQuality, 'outside a production build the switch is there');
       probes.__perspectiveSplit(false);
       world.frame(3);
-      const low = probes.__perspectiveProbe();
-      const quality = (p: Record<string, unknown>) => p.graphicsQuality as Record<string, unknown>;
-      assert.deepEqual(low.passes, ['canvas'], 'Low is the canvas pass');
-      assert.deepEqual(
-        quality(low),
-        {
-          asked: 'low',
-          drawn: 'low',
-          targetBytes: 0,
-          groundBytes: 0,
-          outerGround: null,
-          worldLights: 0,
-          searchlights: 0,
-          castBytes: 0,
-          beamMotes: 0,
-          groundShadowTiles: 0,
-          groundShadowBytes: 0,
-          frameGpuBudgetMs: 8,
-          frameCallBudget: 300,
-          frameTriangleBudget: 400_000,
-        },
-        'Low holds nothing of High’s'
-      );
-      const lowDraws = drawsOf(world.gl)[0]!;
+      const { passes, high } = probes.__perspectiveProbe();
+      assert.equal(high.on, true, 'lit from the first frame, and nothing to choose');
+      // The canned ground stands vent embers, which are sources of the
+      // world's own, so their light scatters in a pass of its own.
+      assert.ok(high.worldLights > 0, 'the ground’s own sources are lit');
+      assert.deepEqual(passes, LIT_PASSES);
       // What a draw is, to the GPU: the kind of object, and its material by
-      // type, program and the two flags that pick its curve and its fog. A
-      // quality change rebuilds the ground's dressing, so objects are compared
-      // by this and not by identity.
+      // type, program and the two flags that pick its curve and its fog.
       const kind = (object: Object3D): string => {
         const material = (object as Mesh).material as Material & { fog?: boolean };
         return [
@@ -1418,29 +1332,6 @@ describe('renderer smoke test: the conn view', () => {
           material.transparent,
         ].join('|');
       };
-      const count = (draws: Object3D[]) => {
-        const kinds = new Map<string, number>();
-        for (const object of draws) kinds.set(kind(object), (kinds.get(kind(object)) ?? 0) + 1);
-        return kinds;
-      };
-      const backdrop = lowDraws.find((o) => (o as Mesh).renderOrder === -1);
-      assert.ok(backdrop, 'Low draws the water backdrop');
-
-      assert.equal(probes.__perspectiveQuality!('high'), 'high');
-      assert.equal(graphicsQualityStatus(), 'high', 'and Settings is told');
-      world.frame(3);
-      const high = probes.__perspectiveProbe();
-      // The canned ground stands vent embers, which are sources of the
-      // world's own at High, so their light scatters in a pass of its own.
-      assert.ok((quality(high).worldLights as number) > 0, 'the ground’s own sources are lit');
-      assert.deepEqual(high.passes, [
-        'high-world',
-        'high-scatter',
-        'high-occlusion',
-        'high-bloom',
-        'high-composite',
-        'high-tactical',
-      ]);
       // The world, the scatter and the chain draw into targets: the
       // occlusion, the bloom's prefilter, three levels down and three back
       // up. The composite and the tactical pass draw to the canvas, and
@@ -1461,13 +1352,13 @@ describe('renderer smoke test: the conn view', () => {
       assert.deepEqual([scatter.width, scatter.height], [640, 360], 'at half the frame each way');
       assert.deepEqual(rest, [null, null]);
       assert.equal(
-        quality(high).targetBytes,
+        high.targetBytes,
         1280 * 720 * 12 * 5 +
           640 * 360 * 8 +
           640 * 360 * 4 +
           (640 * 360 + 320 * 180 + 160 * 90 + 80 * 45) * 8
       );
-      assert.ok((quality(high).groundBytes as number) > 0, 'the lit ground holds its pixels');
+      assert.ok(high.groundBytes > 0, 'the lit ground holds its pixels');
 
       const draws = drawsOf(world.gl);
       const [worldPass, volumes] = draws as [Object3D[], Object3D[]];
@@ -1518,101 +1409,97 @@ describe('renderer smoke test: the conn view', () => {
           'medium = ( 1.0 - clamp( world.a, 0.0, 1.0 ) ) * water + texture2D( tScatter, vUv ).rgb;'
         )
       );
-      // The water is the composite's at High: the backdrop is not drawn.
-      assert.ok(!worldPass.includes(backdrop) && !tactical.includes(backdrop));
-      // "Unchanged at both graphics qualities", by construction: everything
-      // else the tactical pass draws is a draw Low makes, in a material of the
-      // kind Low makes it in. (Low's first frames also hold what expires on
-      // its own, a wake or a spray, so this is a containment, not a count.)
-      const lowKinds = count(lowDraws);
-      for (const [made, times] of count(tactical.filter((o) => o !== ink))) {
-        assert.ok(
-          (lowKinds.get(made) ?? 0) >= times,
-          `the tactical pass draws ${made} as Low does`
+      // The water is the composite's: the chart's backdrop is not drawn.
+      for (const object of [...worldPass, ...tactical]) {
+        assert.notEqual(object.renderOrder, -1, `${kind(object)} is drawn, the backdrop among it`);
+      }
+      // The world's light reaches no mark, by construction: nothing the tactical
+      // pass draws wears a patch of the lit world's.
+      for (const object of tactical) {
+        assert.doesNotMatch(
+          kind(object),
+          /:lit-|hull-light|life-light/,
+          'the tactical layer is unlit'
         );
       }
       // The world pass is the world layer and nothing else: the lit ground,
       // the stone over a passage, and the skirt the world ends at.
       const roofs = worldPass.filter((o) => kind(o).includes(':lit-roof-2'));
       assert.equal(roofs.length, 1, 'the canned ground has one roofed passage');
-      // Low's roof, lit: the same draw, but blended, where High's is opaque
-      // (#1829), and its grain painted, where High's is a slope for the light
-      // (#2373). The transparent flag is the kind's last field.
-      const lowRoof = kind(roofs[0]!)
-        .replace(':lit-roof-2', '')
-        .replace(':roof-stone-1-relief', ':roof-stone-1-paint')
-        .replace(/\|false$/, '|true');
-      assert.ok(lowKinds.has(lowRoof), 'Low’s roof, lit, the same but blended');
       const skirt = worldPass.filter((o) => o !== ground && !roofs.includes(o));
       assert.equal(skirt.length, 1, 'and the skirt');
-      // It is the open water behind it there, and no draw of Low's (#2374).
+      // It is the open water behind it (#2374).
       assert.equal(((skirt[0] as Mesh).material as Material).name, 'open-water');
 
-      // Low again is the frame it was: the same pass, the same draws.
-      assert.equal(probes.__perspectiveQuality!('low'), 'low');
-      world.frame(3);
-      const again = probes.__perspectiveProbe();
-      assert.deepEqual(again.passes, ['canvas']);
-      assert.equal(quality(again).targetBytes, 0, 'the target goes with High');
-      assert.equal(quality(again).groundBytes, 0, 'and the lit ground');
-      const againDraws = drawsOf(world.gl)[0]!;
-      for (const object of againDraws)
-        assert.equal(object.layers.mask, 1, 'back on Low’s one layer');
-      // Low does not move: every draw is one Low made before High was ever
-      // asked for, the unlit ground and the backdrop among them.
-      for (const [made, times] of count(againDraws)) {
-        assert.ok((lowKinds.get(made) ?? 0) >= times, `Low draws ${made} as it did`);
-      }
-      assert.ok(againDraws.includes(backdrop), 'the backdrop is Low’s water again');
-      const skin = (draws: Object3D[]) => draws.find(isGround)!;
-      assert.equal(kind(skin(againDraws)), kind(skin(lowDraws)), 'the ground wears its skin again');
-      assert.equal(
-        againDraws.filter((o) => kind(o).includes('survey-ink')).length,
-        1,
-        'with its ink in it, not over it'
-      );
-
-      // A lost context takes the target and keeps the choice.
-      probes.__perspectiveQuality!('high');
+      // A lost context takes the target, and draws nothing in its place.
       world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
-      assert.equal(quality(probes.__perspectiveProbe()).targetBytes, 0);
+      world.frame(2);
+      assert.equal(probes.__perspectiveProbe().high.on, false);
+      assert.equal(probes.__perspectiveProbe().high.targetBytes, 0);
+      assert.deepEqual(probes.__perspectiveProbe().passes, [], 'no plainer frame stands in');
       world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
-      assert.equal(
-        quality(probes.__perspectiveProbe()).drawn,
-        'high',
-        'High again once it can draw'
+      world.frame(2);
+      assert.deepEqual(
+        probes.__perspectiveProbe().passes,
+        LIT_PASSES,
+        'lit again once it can draw'
       );
     } finally {
       world.teardown();
     }
-    assert.equal(graphicsQualityStatus(), 'low', 'a view that is gone draws nothing');
 
-    // A display without the float colour target, or without the samples,
-    // stays on Low, keeps the choice and says why.
-    const blind = await boot();
-    try {
-      const probes = (globalThis as unknown as { window: Probes }).window;
-      blind.gl.extensionNames.delete('EXT_color_buffer_float');
-      assert.equal(probes.__perspectiveQuality!('high'), 'unavailable: no EXT_color_buffer_float');
-      assert.equal(graphicsQualityStatus(), 'unavailable: no EXT_color_buffer_float');
-      probes.__perspectiveSplit(false);
-      blind.frame(2);
-      assert.deepEqual(probes.__perspectiveProbe().passes, ['canvas'], 'and draws Low');
-      probes.__perspectiveQuality!('low');
-      blind.gl.extensionNames.add('EXT_color_buffer_float');
-      blind.gl.context.maxSamples = 1;
-      assert.equal(probes.__perspectiveQuality!('high'), 'unavailable: fewer than 4 samples');
-    } finally {
-      blind.teardown();
-    }
-
-    // The prologue, whose masonry and arch were drawn for Low alone until #2378.
+    // The prologue, whose masonry and arch were drawn before the lit frame was (#2378).
     const sorrowgate = await boot({ look: 'sorrowgate' });
     try {
-      const probes = (globalThis as unknown as { window: Probes }).window;
-      assert.equal(probes.__perspectiveQuality!('high'), 'high');
+      sorrowgate.frame(2);
+      const { window } = globalThis as unknown as { window: Probes };
+      assert.equal(window.__perspectiveProbe().high.on, true);
     } finally {
       sorrowgate.teardown();
+    }
+  });
+
+  it('is no view on a display that cannot draw the lit frame, and says why (gate 6)', async () => {
+    // docs/graphics-standards.md gate 6: there is no plainer frame to fall back
+    // on, so such a display is told what one with no WebGL is.
+    const cannot: [string, (gl: HeadlessWebGLRenderer) => void][] = [
+      ['no EXT_color_buffer_float', (gl) => gl.extensionNames.delete('EXT_color_buffer_float')],
+      ['fewer than 4 samples', (gl) => (gl.context.maxSamples = 1)],
+    ];
+    for (const [why, take] of cannot) {
+      const gl = new HeadlessWebGLRenderer();
+      take(gl);
+      const host = createHost(1280, 720);
+      const said = mock.method(console, 'error', () => {});
+      try {
+        const view = new PerspectiveView();
+        const mounted = view.mount(
+          host as unknown as HTMLElement,
+          () => gl.asRenderer(),
+          gl.environment
+        );
+        assert.equal(mounted, false, why);
+        assert.ok(gl.disposed, 'and lets its context go');
+        assert.equal(gl.environmentBuilds, 0, 'before anything is built on it');
+        assert.match(String(said.mock.calls[0]?.arguments[0]), new RegExp(why));
+      } finally {
+        said.mock.restore();
+      }
+
+      // And one that could until its context was lost tells its host, once.
+      const world = await boot();
+      try {
+        let refused = 0;
+        world.conn.onRefused = () => refused++;
+        world.frame(2);
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+        assert.equal(refused, 0, 'a lost context has refused nothing yet');
+        take(world.gl);
+        world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+        assert.equal(refused, 1, why);
+      } finally {
+        world.teardown();
+      }
     }
   });
 
@@ -1645,7 +1532,7 @@ describe('renderer smoke test: the conn view', () => {
       canvas.dispatchEvent({ type: 'webglcontextrestored' });
       assert.equal(probes.__perspectiveProbe().split, 'unavailable: the colour copy failed');
       world.frame(2);
-      assert.deepEqual(probes.__perspectiveProbe().passes, ['canvas']);
+      assert.deepEqual(probes.__perspectiveProbe().passes, LIT_PASSES);
       world.gl.context.blitError = 0;
       canvas.dispatchEvent({ type: 'webglcontextlost' });
       canvas.dispatchEvent({ type: 'webglcontextrestored' });
@@ -1657,7 +1544,7 @@ describe('renderer smoke test: the conn view', () => {
       canvas.dispatchEvent({ type: 'webglcontextrestored' });
       assert.equal(probes.__perspectiveProbe().split, 'off', 'a split switched off stays off');
       world.frame(2);
-      assert.deepEqual(probes.__perspectiveProbe().passes, ['canvas']);
+      assert.deepEqual(probes.__perspectiveProbe().passes, LIT_PASSES);
     } finally {
       world.teardown();
     }
@@ -1904,7 +1791,7 @@ describe('renderer smoke test: the water', () => {
     return { embers, snow, stipple };
   }
 
-  it('draws the medium where there is no geometry, on two draw calls', async () => {
+  it('hangs snow and embers in the water, and leaves the backdrop to the chart', async () => {
     const world = await boot();
     try {
       world.frame(3);
@@ -1912,13 +1799,15 @@ describe('renderer smoke test: the water', () => {
       const { embers, snow } = clouds(scene);
       assert.ok(snow !== null, 'marine snow is in the scene');
 
-      // The backdrop is the term that removes the horizon, and it has to draw
-      // before everything and write no depth or it would be an occluder.
+      // The backdrop is the term that removes the campaign board's horizon, and
+      // it has to draw before everything and write no depth or it would be an
+      // occluder. A match's water is the composite's to add, so it stands hidden.
       assert.ok(scene !== null);
       const backdrop = scene.children.find(
         (child) => child instanceof Mesh && child.renderOrder === -1
       ) as Mesh | undefined;
       assert.ok(backdrop !== undefined, 'the backdrop is in the scene');
+      assert.equal(backdrop.visible, false, 'and not drawn in a match');
       const material = backdrop.material as { depthTest: boolean; depthWrite: boolean };
       assert.equal(material.depthTest, false, 'the backdrop never occludes');
       assert.equal(material.depthWrite, false);
@@ -1949,7 +1838,8 @@ describe('renderer smoke test: the water', () => {
       for (const cloud of stipple) {
         assert.ok(cloud.visible && cloud.geometry.drawRange.count > 0, 'each kind has dots');
       }
-      const withLife = world.gl.ledger.calls;
+      const calls = () => world.gl.frameDraws.reduce((n, pass) => n + pass.length, 0);
+      const withLife = calls();
 
       // A sea with no public life in it draws neither, and the frame is two
       // calls lighter for it — the cost is the stipple's and nothing else's.
@@ -1959,7 +1849,7 @@ describe('renderer smoke test: the water', () => {
       world.chart.applySnapshot(blank);
       world.conn.applySnapshot(blank);
       world.frame(3);
-      assert.equal(world.gl.ledger.calls, withLife - 2);
+      assert.equal(calls(), withLife - 2);
       assert.ok(clouds(world.gl.lastScene).stipple.every((cloud) => !cloud.visible));
 
       // Between matches the colony goes with the rest of the world.
@@ -2040,7 +1930,6 @@ describe('renderer smoke test: the water', () => {
         globalThis as unknown as {
           window: {
             __perspectiveProbe: () => { ground: { eroded: boolean } };
-            __perspectiveQuality: (quality: 'low' | 'high') => string;
             __perspectiveSeabedM: (x: number, z: number) => number;
           };
         }
@@ -2075,26 +1964,14 @@ describe('renderer smoke test: the water', () => {
       study.frame(1);
       assert.equal(probes().__perspectiveProbe().ground.eroded, true);
       assert.equal(probes().__perspectiveSeabedM(x, z), eroded);
-      // Its mesh is the one it was accepted on, at both qualities: every square
-      // split one way, where a shipped map's are split each its own (#2449).
+      // Its mesh is the one it was accepted on: every square split one way,
+      // where a shipped map's are split each its own (#2449).
       const oneWay = gridIndices(buildHeightGrid(terrain, seed, rockTop, true));
-      for (const quality of ['low', 'high'] as const) {
-        assert.equal(probes().__perspectiveQuality(quality), quality);
-        study.frame(1);
-        let found = 0;
-        study.gl.lastScene?.traverse((object) => {
-          const { geometry } = object as Mesh;
-          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE) === undefined) return;
-          const index = geometry.getIndex()?.array;
-          if (index?.length !== oneWay.length) return;
-          found++;
-          assert.ok(
-            oneWay.every((v, i) => v === index[i]),
-            `the study's triangles moved at ${quality}`
-          );
-        });
-        assert.ok(found > 0, `the premise: the study's ground stands at ${quality}`);
-      }
+      const index = terrainMesh(study.gl.lastScene).geometry.getIndex()!.array;
+      assert.ok(
+        index.length === oneWay.length && oneWay.every((v, i) => v === index[i]),
+        "the study's triangles moved"
+      );
     } finally {
       study.teardown();
     }
@@ -2107,16 +1984,7 @@ describe('renderer smoke test: the water', () => {
     try {
       const mesh = () => {
         world.frame(1);
-        let found: Mesh | undefined;
-        world.gl.lastScene?.traverse((object) => {
-          const { geometry } = object as Mesh;
-          const vertices = (COLS * VERTS_PER_CELL + 1) * (ROWS * VERTS_PER_CELL + 1);
-          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices) {
-            found = object as Mesh;
-          }
-        });
-        assert.ok(found !== undefined, 'the premise: a ground is drawn');
-        return found;
+        return terrainMesh(world.gl.lastScene);
       };
       world.conn.setTerrain(cannedTerrain());
       const first = mesh();
@@ -2142,57 +2010,21 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
-  it('stands Low’s ground after Low is picked under a lost context, and keeps it when the room sends it again (#2427)', async () => {
-    const world = await boot();
-    try {
-      type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
-      const probes = (globalThis as unknown as { window: Probes }).window;
-      const meshes = (perCell: number) => {
-        world.frame(1);
-        const found: Object3D[] = [];
-        world.gl.lastScene?.traverse((object) => {
-          const { geometry } = object as Mesh;
-          const vertices = (COLS * perCell + 1) * (ROWS * perCell + 1);
-          if (geometry?.getAttribute?.(VEIL_SHADE_ATTRIBUTE)?.count === vertices)
-            found.push(object);
-        });
-        return found;
-      };
-      world.conn.setMap('kelp-labyrinth');
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
-      assert.ok(meshes(ERODED_VERTS_PER_CELL).length > 0, "the premise: High's ground stands");
-      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
-      world.conn.setGraphicsQuality('low');
-      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
-      assert.equal(meshes(ERODED_VERTS_PER_CELL).length, 0, "High's ground was kept at Low");
-      const low = meshes(VERTS_PER_CELL);
-      assert.ok(low.length > 0, "Low's ground stands");
-      // The room sends the ground it sent before: a reconnection does.
-      world.conn.setTerrain(cannedTerrain());
-      const again = meshes(VERTS_PER_CELL);
-      assert.ok(
-        again.length === low.length && again.every((mesh, i) => mesh === low[i]),
-        'and is not built twice'
-      );
-    } finally {
-      world.teardown();
-    }
-  });
-
-  it('draws the whole scene at the quality it reports once a lost context is back (#2427)', async () => {
-    // Losing the context turns High off, so a view that asked only whether High
-    // had just changed kept High's ground and props under a frame drawn at Low.
-    type Probes = {
-      __perspectiveProbe: () => { graphicsQuality: { drawn: string; groundBytes: number } };
-    };
+  it('stands the whole scene again once a lost context is back (#2427)', async () => {
+    // Losing the context turns the lit frame off and leaves the scene standing,
+    // so a restore has to stand what went with the context, whatever the room
+    // sent meanwhile.
+    type Probes = { __perspectiveProbe: () => { high: LitReading } };
     // The clock is held, so no contact or hit runs out between two readings.
     const now = performance.now();
     const clock = mock.method(performance, 'now', () => now);
     const world = await boot();
     const { gl, conn } = world;
+    let refused = 0;
+    conn.onRefused = () => refused++;
     try {
-      const probe = () =>
-        (globalThis as unknown as { window: Probes }).window.__perspectiveProbe().graphicsQuality;
+      const lit = () =>
+        (globalThis as unknown as { window: Probes }).window.__perspectiveProbe().high;
       /** What stands in the scene: each draw by its kind, its program and its layer. */
       const standing = () => {
         world.frame(3);
@@ -2215,59 +2047,44 @@ describe('renderer smoke test: the water', () => {
         gl.context.maxSamples = samples;
         gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
       };
-      conn.setGraphicsQuality('high');
-      const high = standing();
-      conn.setGraphicsQuality('low');
-      const low = standing();
-      assert.notDeepEqual(low, high, 'the premise: the two qualities stand different scenes');
-
-      const cases: [string, 'low' | 'high', () => void, string][] = [
-        ['Low picked while lost', 'high', () => conn.setGraphicsQuality('low'), 'low'],
-        ['High picked while lost', 'low', () => conn.setGraphicsQuality('high'), 'high'],
-        ['nothing picked at High', 'high', () => {}, 'high'],
-        ['nothing picked at Low', 'low', () => {}, 'low'],
-        [
-          'Low picked and taken back',
-          'high',
-          () => {
-            conn.setGraphicsQuality('low');
-            conn.setGraphicsQuality('high');
-          },
-          'high',
-        ],
+      const whole = standing();
+      const other = cannedTerrain();
+      other.floor[0] = other.floor[0]! + 100;
+      const cases: [string, () => void][] = [
+        ['nothing sent', () => {}],
+        ['the same ground sent again', () => conn.setTerrain(cannedTerrain())],
+        ['another ground sent', () => conn.setTerrain(other)],
       ];
-      for (const [when, before, change, drawn] of cases) {
-        conn.setGraphicsQuality(before);
+      for (const [when, send] of cases) {
         lose();
-        change();
+        send();
+        assert.equal(lit().on, false, `${when}: nothing is drawn under a lost context`);
         restore();
-        assert.equal(probe().drawn, drawn, when);
-        assert.deepEqual(standing(), drawn === 'high' ? high : low, when);
-        assert.equal(probe().groundBytes > 0, drawn === 'high', `${when}: the lit ground's pixels`);
+        assert.equal(lit().on, true, when);
+        assert.deepEqual(standing(), whole, when);
+        assert.ok(lit().groundBytes > 0, `${when}: the lit ground's pixels`);
       }
+      assert.equal(refused, 0, 'a lost context asked for a frame has refused none');
 
-      // The choice stands, and the context that came back cannot draw it.
-      conn.setGraphicsQuality('high');
       lose();
       restore(1);
-      assert.equal(probe().drawn, 'unavailable: fewer than 4 samples');
-      assert.deepEqual(standing(), low, 'a restored context that refuses High');
+      assert.equal(lit().on, false);
+      assert.equal(refused, 1, 'a restored context that cannot draw it says so');
       lose();
       restore();
-      assert.equal(probe().drawn, 'high');
-      assert.deepEqual(standing(), high, 'and one that takes it again');
+      assert.equal(lit().on, true);
+      assert.deepEqual(standing(), whole, 'and one that takes it again');
     } finally {
       clock.mock.restore();
       world.teardown();
     }
   });
 
-  it('draws the Kelp Labyrinth and the Ventfront Divide on eroded edges at High, and no other shipped map (#2417, #2449)', async () => {
-    // docs/map-visuals.md §4, their clauses. The switch is the map's id and the
-    // quality, so whichever of them comes last, the mesh and the view's own
-    // ground read are the same ground.
+  it('draws the Kelp Labyrinth and the Ventfront Divide on eroded edges, and no other shipped map (#2417, #2449)', async () => {
+    // docs/map-visuals.md §4, their clauses. The switch is the map's id, so
+    // whether it or the ground comes last, the mesh and the view's own ground
+    // read are the same ground.
     type Probes = {
-      __perspectiveQuality: (quality: 'low' | 'high') => string;
       __perspectiveProbe: () => { ground: { eroded: boolean } };
       __perspectiveSeabedM: (x: number, z: number) => number;
     };
@@ -2322,12 +2139,11 @@ describe('renderer smoke test: the water', () => {
         // And its walls are carved wherever its edges are worn (wallRibs.ts, #2424).
         assert.equal(ribbed, eroded ? 1 : 0, `${when}: ${ribbed} ribbed grounds`);
       };
+      stands(false, 'a map no room has named');
       world.conn.setMap('kelp-labyrinth');
-      stands(false, 'the Labyrinth at Low');
-      assert.equal(probes().__perspectiveQuality('high'), 'high');
-      stands(true, 'the Labyrinth at High');
+      stands(true, 'the Labyrinth');
       world.conn.setMap('abyssal-rift-corridor');
-      stands(false, 'another map at High');
+      stands(false, 'another map');
       world.conn.setMap('ventfront-divide');
       stands(true, 'the Divide named after its ground');
       // No map drawn so has a ground delta, and one would still be whole.
@@ -2340,8 +2156,7 @@ describe('renderer smoke test: the water', () => {
       world.conn.applyGround([{ index, floorM, ceilingM, biome }]);
       stands(true, 'the Divide after a ground delta', after);
       world.conn.setTerrain(cannedTerrain());
-      assert.equal(probes().__perspectiveQuality('low'), 'low');
-      stands(false, 'the Divide back at Low');
+      stands(true, 'the Divide on its opening ground again');
     } finally {
       world.teardown();
     }
@@ -2484,55 +2299,47 @@ describe('renderer smoke test: the water', () => {
 
   it('draws a hull that rock closes over beside that rock, at once where no arch falls (#2453)', async () => {
     // As a stage of Face Six does in Asset Recovery at T+11:30: the rock is drawn whole in
-    // that frame at either quality, and the hull may be in it.
+    // that frame, and the hull may be in it.
     type Placed = { drawnX: number; drawnY: number; drawnZ: number };
-    type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
     const world = await boot();
     try {
-      const probes = (globalThis as unknown as { window: Probes }).window;
       const [col, row, floorM, depth] = [8, 6, 1150, 1120];
       const level = cannedTerrain().floor.map(() => floorM);
       const canned = cannedSnapshot(400);
       // 75 m in from its cell's east side, to which the rock will slope down inside the cell.
       const [x, y, side] = [(col + 0.7) * CELL_M, (row + 0.5) * CELL_M, (col + 1) * CELL_M];
       const unit = { ...canned.units[0]!, x, y, depth };
-      for (const quality of ['low', 'high'] as const) {
-        assert.equal(probes.__perspectiveQuality(quality), quality);
-        for (const view of [world.chart, world.conn]) {
-          view.setTerrain({
-            ...cannedTerrain(),
-            floor: [...level],
-            ceiling: level.map(() => 0),
-            biomes: level.map(() => Biome.OpenWater),
-          });
-          view.applySnapshot({ ...canned, units: [unit] });
-        }
-        world.frame(2);
-        const { unitHandles } = world.conn as unknown as { unitHandles: Map<number, Placed> };
-        const stood = unitHandles.get(unit.id)!;
-        assert.deepEqual([stood.drawnX, stood.drawnZ], [x, y], 'the premise: open water');
-        const rock = { index: row * COLS + col, floorM: 200, ceilingM: 201, biome: 0 };
-        for (const view of [world.chart, world.conn]) view.applyGround([rock]);
-        const { drawnX, drawnY, drawnZ } = unitHandles.get(unit.id)!;
-        const over = drawnY - depthToWorldY(depth);
-        assert.ok(over < 5, `${quality}: ${over.toFixed(0)} m over its depth, up on the rock`);
-        assert.ok(drawnX >= side && drawnX < side + 1, `${quality}: at ${drawnX}, for ${side}`);
-        assert.ok(Math.abs(drawnZ - y) < 5, `${quality}: straight out of it, at ${drawnZ}`);
+      for (const view of [world.chart, world.conn]) {
+        view.setTerrain({
+          ...cannedTerrain(),
+          floor: [...level],
+          ceiling: level.map(() => 0),
+          biomes: level.map(() => Biome.OpenWater),
+        });
+        view.applySnapshot({ ...canned, units: [unit] });
       }
+      world.frame(2);
+      const { unitHandles } = world.conn as unknown as { unitHandles: Map<number, Placed> };
+      const stood = unitHandles.get(unit.id)!;
+      assert.deepEqual([stood.drawnX, stood.drawnZ], [x, y], 'the premise: open water');
+      const rock = { index: row * COLS + col, floorM: 200, ceilingM: 201, biome: 0 };
+      for (const view of [world.chart, world.conn]) view.applyGround([rock]);
+      const { drawnX, drawnY, drawnZ } = unitHandles.get(unit.id)!;
+      const over = drawnY - depthToWorldY(depth);
+      assert.ok(over < 5, `${over.toFixed(0)} m over its depth, up on the rock`);
+      assert.ok(drawnX >= side && drawnX < side + 1, `at ${drawnX}, for ${side}`);
+      assert.ok(Math.abs(drawnZ - y) < 5, `straight out of it, at ${drawnZ}`);
     } finally {
       world.teardown();
     }
   });
 
-  it('draws a hull at its own depth all the way up a worn cliff at High (#2453)', async () => {
+  it('draws a hull at its own depth all the way up a worn cliff (#2453)', async () => {
     // A worn face is a scarp 80 m wide. The smooth ground it is of stands tens of metres off
     // the mesh there, so a hull is held off the mesh, which is what is drawn.
     type Placed = { mesh: Mesh; model: { root: Object3D } | null };
-    type Probes = { __perspectiveQuality: (quality: 'low' | 'high') => string };
     const world = await boot();
     try {
-      const probes = (globalThis as unknown as { window: Probes }).window;
-      assert.equal(probes.__perspectiveQuality('high'), 'high');
       world.conn.setMap('ventfront-divide');
       const floor = cannedTerrain().floor.map((_, i) => (i % COLS < 8 ? 700 : 2600));
       const cliff = {
@@ -2571,21 +2378,15 @@ describe('renderer smoke test: the water', () => {
     }
   });
 
-  it('stands the study’s crater under its own water and on ground past its edge at High, and nowhere else (#1891)', async () => {
+  it('stands the study’s crater under its own water and on ground past its edge, and no other look (#1891)', async () => {
     // docs/art-direction.md, "The crater from above": in the free-water
-    // study, at High, the water over a floor takes its light past the
-    // column's knee, the ink overlay takes the same column, and the ground is
-    // drawn on past the map's edge as one more lit draw of the world pass.
-    // Low draws none of it, and neither does any other look.
+    // study the water over a floor takes its light past the column's knee, the
+    // ink overlay takes the same column, and the ground is drawn on past the
+    // map's edge as one more lit draw of the world pass. No other look draws
+    // any of it.
     type Probes = {
-      __perspectiveQuality?: (quality: 'low' | 'high') => string;
-      __perspectiveSplit: (on: boolean) => string;
       __perspectiveCamera: (x: number, z: number, distance?: number) => void;
-      __perspectiveProbe: () => {
-        waterColumnM: number;
-        lidShade: number;
-        graphicsQuality: { outerGround: { triangles: number; bytes: number } | null };
-      };
+      __perspectiveProbe: () => { waterColumnM: number; lidShade: number; high: LitReading };
     };
     const lit = (pass: Iterable<Object3D>): Mesh[] =>
       [...pass].filter((o) =>
@@ -2612,27 +2413,20 @@ describe('renderer smoke test: the water', () => {
       const world = await boot({ look });
       try {
         const probes = (globalThis as unknown as { window: Probes }).window;
-        probes.__perspectiveSplit(false);
         probes.__perspectiveCamera(2000, 2000, WHOLE_M + 1000);
-        world.frame(3);
-        assert.equal(probes.__perspectiveProbe().waterColumnM, 0, `${look}: Low has no column`);
-        assert.equal(probes.__perspectiveProbe().lidShade, 0, `${look}: and takes no wall shade`);
-        assert.equal(probes.__perspectiveProbe().graphicsQuality.outerGround, null);
-
-        assert.equal(probes.__perspectiveQuality!('high'), 'high');
         world.frame(3);
         const report = probes.__perspectiveProbe();
         const grounds = world.gl.frameDraws.flatMap((pass) => lit(pass));
         if (look === 'standard') {
-          assert.equal(report.waterColumnM, 0, 'a shipped map has no column at High');
+          assert.equal(report.waterColumnM, 0, 'a shipped map has no column');
           assert.equal(report.lidShade, 0, 'and takes no wall shade');
-          assert.equal(report.graphicsQuality.outerGround, null);
+          assert.equal(report.high.outerGround, null);
           assert.equal(grounds.length, 1, 'and its one lit ground');
           assert.equal(inkColumn(world.gl.lastScene), 0, 'its ink fades by none');
         } else {
           assert.equal(report.waterColumnM, HIGH_GRAPHICS.CRATER.COLUMN_REACH_M);
           assert.equal(report.lidShade, 1, 'past the knee the walls’ shade is whole (#1950)');
-          const outer = report.graphicsQuality.outerGround;
+          const outer = report.high.outerGround;
           assert.ok(outer !== null && outer.triangles > 0, 'the study stands ground past its edge');
           const side = HIGH_GRAPHICS.CRATER.OUTER.BAKE_PX;
           assert.equal(outer.bytes, Math.round((2 * side * side * 4 * 4) / 3));
@@ -2658,15 +2452,13 @@ describe('renderer smoke test: the water', () => {
           const past = grounds.find(westOfMap)!;
           const map = grounds.find((m) => m !== past)!;
           assert.ok(past !== undefined && !westOfMap(map));
-          // Its silt runs on past the edge as the map's does at High, as
-          // relief, and the chart does not: the ink's carrier draws no stroke
-          // (#1904), since the chart ends at the rim.
+          // Its silt runs on past the edge as the map's does, and the chart
+          // does not: the ink's carrier draws no stroke (#1904), since the
+          // chart ends at the rim.
           const pastKey = (past.material as Material).customProgramCacheKey();
-          assert.ok(pastKey.includes('seabed-detail-5-relief'), pastKey);
+          assert.ok(pastKey.includes(':seabed-detail-'), pastKey);
           assert.match(pastKey, /^survey-ink(-drawn)?-carrier:/);
-          assert.ok(
-            (map.material as Material).customProgramCacheKey().includes('seabed-detail-5-relief')
-          );
+          assert.ok((map.material as Material).customProgramCacheKey().includes(':seabed-detail-'));
           const at = map.geometry.getAttribute('position') as BufferAttribute;
           const mapShade = map.geometry.getAttribute(VEIL_SHADE_ATTRIBUTE) as BufferAttribute;
           const shadeAt = new Map<string, number>();
@@ -2712,14 +2504,6 @@ describe('renderer smoke test: the water', () => {
           // Nor any wall shade, so the accepted cameras draw as they did (#1950).
           assert.equal(probes.__perspectiveProbe().lidShade, 0);
         }
-
-        assert.equal(probes.__perspectiveQuality!('low'), 'low');
-        probes.__perspectiveCamera(2000, 2000, WHOLE_M + 1000);
-        world.frame(3);
-        assert.equal(probes.__perspectiveProbe().waterColumnM, 0, `${look}: Low again has none`);
-        assert.equal(probes.__perspectiveProbe().lidShade, 0, `${look}: nor any wall shade`);
-        assert.equal(probes.__perspectiveProbe().graphicsQuality.outerGround, null);
-        assert.deepEqual(lit(world.gl.frameDraws[0]!), [], 'and no lit ground');
       } finally {
         world.teardown();
       }
@@ -2944,7 +2728,8 @@ describe('renderer smoke test: the queued GPU reading (gate 6, #1001)', () => {
       const before = probes.__perspectiveProbe();
       assert.equal(before.gpuQueue, null, 'no load until a capture asks for one');
       const unloaded = rendersInAFrame();
-      assert.deepEqual(world.gl.frameTargets, [null, null], 'the canvas pass, then the split');
+      const opensOn = () => world.gl.frameTargets[0]?.texture.name;
+      assert.equal(opensOn(), 'high-world', 'the frame opens on the world');
       assert.equal(probes.__perspectiveGpuQueue!(12000), 12000);
       world.frame(1);
       assert.equal(rendersInAFrame(), unloaded + 1, 'the load is one render the renderer made');
@@ -2952,7 +2737,7 @@ describe('renderer smoke test: the queued GPU reading (gate 6, #1001)', () => {
       assert.equal(queued.drawCalls, before.drawCalls, 'and none of the frame it precedes');
       assert.equal(queued.triangles, before.triangles);
       assert.deepEqual(queued.passes, before.passes);
-      assert.deepEqual(world.gl.frameTargets, [null, null], 'the frame still opens on the world');
+      assert.equal(opensOn(), 'high-world', 'the frame still opens on the world');
       assert.deepEqual(queued.gpuQueue, { steps: 12000, avgMs: 0, frames: 0, dropped: 0 });
       assert.equal(probes.__perspectiveGpuQueue!(0), 0);
       assert.equal(rendersInAFrame(), unloaded, 'taken away, it draws nothing');

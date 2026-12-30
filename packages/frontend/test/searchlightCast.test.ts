@@ -1,6 +1,6 @@
 /**
- * What the player's own models cast in a searchlight at the High graphics
- * quality (docs/art-direction.md, "A hull's shadow on a hull"; #1928). The
+ * What the player's own models cast in a searchlight
+ * (docs/art-direction.md, "A hull's shadow on a hull"; #1928). The
  * shadow is drawn: each beam's lamp looks down its cone and draws the nearest
  * own model's distance and id into a tile, and every reader of the beam asks
  * that tile. What that section promises and a frame cannot show: where a
@@ -247,7 +247,7 @@ describe("a hull's shadow, drawn from the lamp (#1928)", () => {
     const key = { unit: UnitKind.Corvette, faction: Faction.Pelagia };
     const batches = new RosterBatches();
     batches.attach(instantiate(buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, true)));
-    // A contact's model draws from Low's template, and is in no map (limit 2).
+    // A contact's model draws from a template of its own, and is in no map (limit 2).
     const contact = new RosterBatches();
     contact.attach(instantiate(buildTemplate(raw, key, 'standard', ACTIVE_PALETTE, false)));
     const ground = new Mesh(new BoxGeometry(100, 1, 100), new MeshStandardMaterial());

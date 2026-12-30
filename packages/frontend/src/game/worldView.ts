@@ -63,8 +63,8 @@ export class WorldViewHost {
   /**
    * Lend the world view to a session drawing into `host`. Builds it on first
    * use, and moves the one renderer into `host` on every later one. Returns
-   * the view and the claim `release` needs, or null when the device has no
-   * WebGL — in which case nothing is held.
+   * the view and the claim `release` needs, or null when the device cannot draw
+   * a match (`PerspectiveView.mount`) — in which case nothing is held.
    *
    * A second acquire while a session holds the view takes it over: the shell
    * mounts one match at a time, so the only way to get here is a session whose
@@ -133,11 +133,11 @@ export class WorldViewHost {
    * session, the pilot's region at the board's fixed frame, its loop running.
    * The board, the briefing it opens and a launch's travel all draw here, and
    * hand the view on with `release` or by a session's `acquire`. Null when the
-   * device has no WebGL, and the board is drawn alone.
+   * device cannot draw a match, and the board is drawn alone.
    *
    * After a return (§7.6 step 4) the camera is left where the session left
-   * it, the fade still ramping out and the session's ground still drawn
-   * (`PerspectiveView.releaseGround`): the board travels it back from there.
+   * it, and the session's ground still drawn (`PerspectiveView.releaseGround`):
+   * the board travels it back from there.
    */
   showBoard(host: HTMLElement, devices: WorldViewDevices = {}): symbol | null {
     const returning = this.returning;
@@ -189,16 +189,15 @@ export class WorldViewHost {
    *
    * `'return'` is Return to port from a board launch (§7.6 step 4): the
    * session's force and loop still go, but its ground stays until the
-   * baseline is built and the ramp-out is not landed, so the board's
-   * `showBoard` picks both up mid-way and travels back from the frame the
-   * session was left on.
+   * baseline is built, so the board's `showBoard` picks it up mid-way and
+   * travels back from the frame the session was left on.
    *
    * A board let go before its return has arrived keeps the return for one
    * microtask, for a board that takes the view straight back: development's
    * StrictMode mounts the board, lets it go and mounts it again within one
    * commit, and a plain release there would cut the return to the board's
    * frame. A board opened any later — the record's Back, say — opens at the
-   * board's frame, as §7.6 says, with the ground and the ramp landed.
+   * board's frame, as §7.6 says, with the session's ground gone.
    */
   release(claim: symbol, how: 'leave' | 'return' = 'leave'): void {
     if (this.holder !== claim || this.view === null) return;
@@ -208,7 +207,7 @@ export class WorldViewHost {
     this.view.resetForNewMatch();
     if (how === 'return' || midReturn) {
       this.view.releaseGround();
-      this.view.detach(false);
+      this.view.detach();
       this.returning = true;
       if (how === 'return') return;
       const letGo = Symbol('return-let-go');

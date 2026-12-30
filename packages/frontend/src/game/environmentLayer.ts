@@ -17,9 +17,14 @@
  * Sway (epic #308 PR-3) is the one thing here that runs per frame, and it is
  * one uniform write per bending template — the displacement itself is in the
  * vertex shader (environmentModels.ts), so the 60 Hz path carries no
- * geometry work and the instance matrices never change. The chimneys' steam
- * (ventPlume.ts, #1514) is the same bargain: one `Points` written per rebuild,
- * and a clock uniform per frame.
+ * geometry work and the instance matrices never change. The chimneys' columns
+ * (ventSmoke.ts, #1837; the chart's in ventPlume.ts, #1514) are the same
+ * bargain: one `Points` written per rebuild, and a clock uniform per frame.
+ *
+ * A layer stands a match's props, lit by the world's light, unless it is asked
+ * for the Rift's `chart`: a region's baseline detail, behind the campaign board
+ * and on the flights to and from a mission, which is drawn unlit
+ * (docs/world-map.md §7.6).
  */
 
 /**
@@ -75,8 +80,6 @@ import {
 } from './freeWaterDecoration.ts';
 import { LIFE_SEEN_M, mapLife } from './mapLife.ts';
 import type { WorldLightSite } from './worldLights.ts';
-import { StippleCloud, type StippleFrame } from './faunaStipple.ts';
-import { FURNITURE_DOT_GAIN } from './ladder.ts';
 import {
   lampCentres,
   landmarkTemplate,
@@ -90,13 +93,12 @@ import {
   BOUNCE_GAIN,
   bounceIrradiance,
   LANDMARK_LUMINANCE_CEILING,
-  FALL_SECONDS,
   LAMP_COUNT,
   lampLevels,
   LIGHT_BUCKET_MS,
   setCourtBounceCompiled,
 } from './landmarkLight.ts';
-import { CollapseCloud, LandmarkSift, SIFT_SITE_CAP, type SiftSite } from './landmarkSift.ts';
+import { LandmarkSift, SIFT_SITE_CAP, type SiftSite } from './landmarkSift.ts';
 import type { LandmarkState } from '@echoes/shared';
 import type { WorldLook } from './tutorialLook.ts';
 import type { MaskLandmarkPart } from './archMask.ts';
@@ -147,8 +149,8 @@ export interface StudySwitches {
   /** The landmark's diffuse ceiling (landmarkLight.ts `LANDMARK_LUMINANCE_CEILING`). */
   ceiling: number;
   /**
-   * The collapse held at this many seconds after its ground change, its debris
-   * and High's stones, rock and dust, for a frame or a GPU reading of it; null
+   * The collapse held at this many seconds after its ground change, its debris,
+   * stones, rock and dust, for a frame or a GPU reading of it; null
    * lets it run. Set before the change arrives: a fall that has settled has
    * nothing to hold.
    */
@@ -198,29 +200,19 @@ export class EnvironmentLayer {
    * (`PropSpec.buryFraction`, docs/art-direction.md "Silt detail and seated
    * stones — SPEC"). It travels with the silt detail: a stone seated over
    * ground with no scour baked round it would read as a hole in the map.
+   * `chart` stands the Rift's chart, unlit, and not a match's props (above).
    */
   constructor(
     private readonly look: WorldLook = 'standard',
-    private readonly seatStones = false
+    { seatStones = false, chart = false }: { seatStones?: boolean; chart?: boolean } = {}
   ) {
-    this.decorativeDots =
-      look === 'free-water'
-        ? new StippleCloud('decoration', {
-            periodS: 1,
-            squeeze: 0,
-            stretch: 0,
-            trailSqueeze: 0,
-            trailLag: 0,
-            twinkle: 0,
-            twinkleS: 1,
-            lift: 0,
-            burst: false,
-          })
-        : null;
+    this.seatStones = seatStones;
+    this.chart = chart;
   }
 
-  private readonly decorativeDots: StippleCloud | null;
-  /** Points of the fry's cloud that stand on a deep fish's seats, at High. */
+  private readonly seatStones: boolean;
+  private readonly chart: boolean;
+  /** Points of the fry's cloud that stand on a deep fish's seats. */
   private seatLights = 0;
   private fixtureBatches = new Map<
     string,
@@ -234,17 +226,9 @@ export class EnvironmentLayer {
   private fixtureGround: ((x: number, y: number) => number) | null = null;
   private matchMs = 0;
   /**
-   * Whether the view draws a world pass: the High graphics quality
-   * (highFrame.ts). The crater's fixture then stands High's own slots beside
-   * Low's (docs/free-water-slice.md §5, "High's own life") and draws each
-   * body from its High template (lifeLight.ts). The caller rebuilds, as for
-   * every other change to what stands on the ground.
-   */
-  private worldPass = false;
-  /**
    * Whether this map's places hold the decorative animals (mapLife.ts, #2367):
-   * a skirmish map's, where the view draws a world pass. A mission's water
-   * holds what its author put in it and nothing more.
+   * a skirmish map's. A mission's water holds what its author put in it and
+   * nothing more.
    */
   private life = false;
   /** Where the view's eye stood on the last tick, for what is too far to draw. */
@@ -253,46 +237,41 @@ export class EnvironmentLayer {
   /** Added to the scene once by the view; rebuilt in place. */
   readonly group = new Group();
   readonly casters = new StandCasters();
-  /** Every standing chimney's steam, one draw; in the group while a column stands. */
+  /** The chart's columns: every standing chimney's steam, one draw; in the group while one stands. */
   readonly plume = new VentPlume();
   /** Every field's sediment haze, one draw; in the group while a field stands (#1555). */
   readonly haze = new FieldHaze();
   /** The arch study's silt sift, one draw; in the group while a landmark stands (#1637). */
   readonly sift = new LandmarkSift();
-  /** The collapse's cloud at Low, one draw, alive for the 14 s after the ground change. */
-  readonly cloud = new CollapseCloud();
   /**
-   * The collapse's dust at High, in place of that cloud (#2429). It hangs on
-   * no group: the view hands it to the High frame, whose scatter pass draws it
-   * while any is aloft (highFrame.ts), so a rebuild mid-fall never drops it.
+   * The collapse's dust (#2429). It hangs on no group: the view hands it to the
+   * lit frame, whose scatter pass draws it while any is aloft (highFrame.ts), so
+   * a rebuild mid-fall never drops it.
    */
   readonly dust = new FallDust();
   /**
-   * The light the crater's fry carry of their own at High, and the deep
-   * fish's seats (#1857): one draw in the world pass, in the group while the
-   * view draws one (lifeGlow.ts, #1837).
+   * The light the crater's fry carry of their own, and the deep
+   * fish's seats (#1857): one draw in the world pass (lifeGlow.ts, #1837).
    */
   readonly glow = new LifeGlow();
   /**
-   * The points of light the crater's jellies carry at High, in their own
+   * The points of light the crater's jellies carry, in their own
    * token: the glow round each bell, its seats and its strands' beads
-   * (jellyLight.ts, #1837). One more draw in the world pass, in the group
-   * while the view draws one, and placed there by its bells' own matrices. The
-   * far bloom's lanterns are jellies of the same file, so their points are
+   * (jellyLight.ts, #1837). One more draw in the world pass, placed there by
+   * its bells' own matrices. The far bloom's lanterns are jellies of the same file, so their points are
    * this cloud's too and the river over the bowl adds no draw (#1859).
    */
   readonly lantern = new JellyLights();
   /**
-   * The points of light the crater's comb jellies carry at High, in their
+   * The points of light the crater's comb jellies carry, in their
    * own token: the glow round each body and the beads of its eight comb rows
-   * (combLight.ts, #1858). One more draw in the world pass, in the group
-   * while the view draws one. A point's level is its own, so the cloud's is 1.
+   * (combLight.ts, #1858). One more draw in the world pass. A point's level is
+   * its own, so the cloud's is 1.
    */
   readonly comb = new LifeGlow(COMB_LIGHT, 1, 'comb_light');
   /**
-   * What a chimney breathes at High, one draw in the world pass, in place of
-   * `plume`; in the group while a column stands and the view draws a world
-   * pass (ventSmoke.ts, #1837; every map's chimneys since #1853).
+   * What a match's chimneys breathe, one draw in the world pass; in the group
+   * while a column stands (ventSmoke.ts, #1837; every map's since #1853).
    */
   readonly smoke = new VentSmoke();
   /**
@@ -361,12 +340,9 @@ export class EnvironmentLayer {
   private landmarkParts: (MaskLandmarkPart & { stand: LandmarkStand })[] = [];
   /** The lit landmarks standing, with their stands, for the lamp positions the probe projects. */
   private litStands: { template: LandmarkTemplate; stand: LandmarkStand }[] = [];
-  /** The collapse's clock, milliseconds on the bucket, while the debris falls; null at rest. */
-  private fallStartedMs: number | null = null;
-  private falling = false;
   /**
-   * The stones the standing arch comes apart into at High (archFall.ts, #2435),
-   * and the meshes that draw them: standing with it unseen, and drawn while
+   * The stones the standing arch comes apart into (archFall.ts, #2435), whose
+   * clock is the collapse's, and the meshes that draw them: standing with it unseen, and drawn while
    * they fall. `fellXM` is where along the map the landmark they are of stands.
    */
   private readonly stones = new ArchFall();
@@ -442,14 +418,14 @@ export class EnvironmentLayer {
   /**
    * Where the props this layer stands carry a licensed world light, by family
    * (docs/style-neon-noir.md "World light"; environment.ts `worldLight`): the
-   * High graphics quality's sources (worldLights.ts). Read off the same pure
+   * lit world's sources (worldLights.ts). Read off the same pure
    * placements `rebuild` stands, so it does not wait on a model decoding. A
    * swimming fixture is life, not ground, and a disabled one stands nothing.
    */
   worldLightSites(terrain: TerrainPayload): WorldLightSite[] {
     const placements =
       this.look === 'free-water'
-        ? freeWaterPlacements(terrain, true, this.worldPass)
+        ? freeWaterPlacements(terrain, true)
         : this.dressing(terrain).placements;
     const sites: WorldLightSite[] = [];
     for (const placement of placements) {
@@ -475,7 +451,7 @@ export class EnvironmentLayer {
     const all = placeAll(terrain, ENVIRONMENT_PROPS, this.look, this.fields, this.landmarks, {
       beds: this.beds,
       garden: this.garden,
-      high: this.worldPass,
+      match: !this.chart,
       floorM: this.drawnFloorM,
     });
     this.dressed = { terrain, all };
@@ -562,10 +538,8 @@ export class EnvironmentLayer {
       }
       // The collapse: this layer stood it intact and now stands it ruined,
       // on the ground change it just received. Reduced motion cuts to the
-      // ruin with no sequence and no cloud (§8).
+      // ruin with no sequence and no dust (§8).
       if (prior === 'intact' && stand.state === 'ruined' && !this.reducedMotion) {
-        this.falling = true;
-        this.fallStartedMs = null;
         template.uniforms.uFallT.value = 0;
         // Along the wall's foot, where the face meets the floor (§6), from
         // the plan's west end to its east.
@@ -578,23 +552,14 @@ export class EnvironmentLayer {
           new Vector3(landmark.anchorXM + wx, originY, landmark.anchorYM + wz),
           new Vector3(landmark.anchorXM + ex, originY, landmark.anchorYM + ez),
         ] as const;
-        const south = new Vector3(sx, 0, sz);
-        if (!this.worldPass) {
-          this.cloud.build(line, south);
-          this.group.add(this.cloud.points);
-        }
-        // High's, in place of those motes. Raised at either quality, so one
-        // chosen in the middle of the fall finds it where it would be.
-        this.dust.raise(line, south, this.shade);
-        if (this.worldPass) {
-          this.stones.start();
-          this.fellXM = landmark.anchorXM;
-          this.casters.clear();
-        }
+        this.dust.raise(line, new Vector3(sx, 0, sz), this.shade);
+        this.stones.start();
+        this.fellXM = landmark.anchorXM;
+        this.casters.clear();
       }
       // A stone's program links while the arch still stands. Once it is down,
       // a rebuild stands them again only while they fall.
-      if (this.worldPass && (stand.state === 'intact' || this.stones.seconds !== null)) {
+      if (stand.state === 'intact' || this.stones.seconds !== null) {
         const at = this.landmarkPlace(stand, terrain);
         for (const part of this.stones.of(template, stand.spec)) {
           const mesh = this.standPart(part, at, `${landmark.slug}:stones`);
@@ -637,7 +602,7 @@ export class EnvironmentLayer {
           }
         },
         this.look,
-        templateLighting(spec, this.worldPass)
+        this.chart ? false : templateLighting(spec)
       );
       if (template === null) continue;
       this.license(spec.worldLight, template);
@@ -668,7 +633,7 @@ export class EnvironmentLayer {
       if (list.some((placement) => placement.bed !== undefined)) {
         this.bedded.push({ meshes, list, sinkM });
       }
-      if (this.worldPass && !spec.life) this.casters.add(meshes, template);
+      if (!this.chart && !spec.life) this.casters.add(meshes, template);
       this.props += list.length;
       this.propTris += list.length * template.trianglesPerInstance;
       if (template.sway !== null) this.swaying.push(template.sway);
@@ -686,7 +651,7 @@ export class EnvironmentLayer {
     const hazes = standsFields ? hazeSites(this.fields, terrain, groundY) : [];
     this.haze.build(hazes, this.shade);
     if (hazes.length > 0) this.group.add(this.haze.points);
-    if (this.life && this.worldPass && standsFields) this.standLife(terrain, groundY, generation);
+    if (this.life && standsFields) this.standLife(terrain, groundY, generation);
   }
 
   /**
@@ -786,23 +751,16 @@ export class EnvironmentLayer {
   }
 
   /**
-   * Stand a column on each chimney's mouth: the steam on the canvas
-   * (ventPlume.ts) at Low, or the same column as lit matter in the world pass
-   * (ventSmoke.ts) at High. One or the other, never both, and on every map
-   * the same: the crater's stand breathed smoke alone until a vent field had
-   * a frame of it (docs/art-direction.md, "The vents at work"; #1853).
+   * Stand a column on each chimney's mouth: lit matter in the world pass
+   * (ventSmoke.ts), or on the chart, which has no light to show it by, steam in
+   * the vent's own light (ventPlume.ts; docs/art-direction.md, "The vents at
+   * work"; #1853).
    */
   private breathe(sites: readonly PlumeSite[]): void {
-    this.group.remove(this.plume.points, this.smoke.points);
-    if (this.worldPass) {
-      this.plume.clear();
-      this.smoke.build(sites, this.shade);
-      if (sites.length > 0) this.group.add(this.smoke.points);
-    } else {
-      this.smoke.clear();
-      this.plume.build(sites, this.shade);
-      if (sites.length > 0) this.group.add(this.plume.points);
-    }
+    const column = this.chart ? this.plume : this.smoke;
+    this.group.remove(column.points);
+    column.build(sites, this.shade);
+    if (sites.length > 0) this.group.add(column.points);
   }
 
   /**
@@ -810,7 +768,7 @@ export class EnvironmentLayer {
    * placement order: the probe's list (#2211). Empty while none stands.
    */
   get ventSites(): readonly PlumeSite[] {
-    return this.worldPass ? this.smoke.standing : this.plume.standing;
+    return this.chart ? this.plume.standing : this.smoke.standing;
   }
 
   private rebuildFixture(
@@ -822,7 +780,7 @@ export class EnvironmentLayer {
     this.casters.clear();
     this.props = this.propTris = 0;
     const bySlug = new Map<string, PropPlacement[]>();
-    const placements = freeWaterPlacements(terrain, true, this.worldPass);
+    const placements = freeWaterPlacements(terrain, true);
     for (const p of placements) {
       const list = bySlug.get(p.slug) ?? [];
       list.push(p);
@@ -830,10 +788,6 @@ export class EnvironmentLayer {
     }
     // Where each standing slug tops out: the chimneys' mouths.
     const topM = new Map<string, number>();
-    // A slug the list no longer stands, as High's own at Low, goes with its batch.
-    for (const [slug, batch] of this.fixtureBatches) {
-      if (!bySlug.has(slug)) this.dropBatch(slug, batch);
-    }
     for (const [slug, list] of bySlug) {
       const spec = propSpec(slug)!;
       const template = envTemplate(
@@ -844,11 +798,11 @@ export class EnvironmentLayer {
           if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
-        templateLighting(spec, this.worldPass)
+        templateLighting(spec)
       );
       let batch = this.fixtureBatches.get(slug);
       // A batch is as long as its list was when it was made, and draws the
-      // template it was made from: another quality's is another batch.
+      // template it was made from.
       if (
         batch !== undefined &&
         (batch.template !== template || batch.list.length !== list.length)
@@ -868,7 +822,7 @@ export class EnvironmentLayer {
         }
       });
       for (const mesh of batch.meshes) this.applyShade(mesh, list);
-      if (this.worldPass && !spec.life) this.casters.add(batch.meshes, template);
+      if (!spec.life) this.casters.add(batch.meshes, template);
       this.props += list.filter((p) => p.disabled !== true).length;
       // Disabled slots retain zero-scale matrices, but are still submitted.
       this.propTris += list.length * template.trianglesPerInstance;
@@ -885,9 +839,7 @@ export class EnvironmentLayer {
         }
       )
     );
-    if (this.decorativeDots !== null) this.group.add(this.decorativeDots.points);
-    if (this.worldPass) this.group.add(this.glow.points, this.lantern.points, this.comb.points);
-    else this.group.remove(this.glow.points, this.lantern.points, this.comb.points);
+    this.group.add(this.glow.points, this.lantern.points, this.comb.points);
     this.tickFixture();
   }
 
@@ -925,7 +877,7 @@ export class EnvironmentLayer {
   /**
    * The decorative animals of a skirmish map's places (mapLife.ts), beside the
    * props a default rebuild has just stood: the crater's bodies, drawn from the
-   * same High templates and moved by the same tick.
+   * same templates and moved by the same tick.
    */
   private standLife(
     terrain: TerrainPayload,
@@ -949,7 +901,7 @@ export class EnvironmentLayer {
           if (generation === this.generation) this.stand(terrain, groundY);
         },
         this.look,
-        templateLighting(spec, true)
+        templateLighting(spec)
       );
       if (template === null) continue;
       for (const mesh of this.bodyBatch(slug, template, list).meshes) this.applyShade(mesh, list);
@@ -971,7 +923,6 @@ export class EnvironmentLayer {
   }
 
   private tickFixture(): void {
-    const points: Vector3[] = [];
     // The lanterns' light on what passes them opens empty each frame
     // (lanternSpill.ts): every lantern below offers its bell, and the view
     // about to draw seats the whole table, the same for every client.
@@ -1050,9 +1001,7 @@ export class EnvironmentLayer {
         drawn++;
         this.writeFixturePose(meshes, p, i);
         if (carries === 'lantern') {
-          // A jelly's seats are world light at High and nothing at Low: never
-          // the stipple channel's dots, which are the deep fish's alone, at Low.
-          if (!this.worldPass || template.jelly === undefined) return;
+          if (template.jelly === undefined) return;
           lanterns++;
           // The bell's own light on what passes it (lanternSpill.ts; #1861):
           // one candidate a lantern, at its bell's centre, breathing with
@@ -1070,9 +1019,7 @@ export class EnvironmentLayer {
           return;
         }
         if (carries === 'comb') {
-          // A comb jelly's rows are world light at High, and it stands at
-          // High alone: no point on a row of a body Low never draws.
-          if (!this.worldPass || template.comb === undefined) return;
+          if (template.comb === undefined) return;
           writeCombLights(
             template.combRows ?? [],
             template.heightM,
@@ -1084,10 +1031,8 @@ export class EnvironmentLayer {
           );
           return;
         }
-        if (carries === 'seats' && this.worldPass) {
-          // A deep fish's seats are world light at High, and no dot of the
-          // stipple channel stands on one there (#1857): one light a seat,
-          // or the water would take it and the canvas give it back.
+        if (carries === 'seats') {
+          // A deep fish's seats are world light, one a seat (#1857).
           const facings = template.photophoreFacings ?? [];
           (template.photophores ?? []).forEach((seat, k) => {
             // A seat's light is lit by the way its seat faces, turned with
@@ -1102,9 +1047,7 @@ export class EnvironmentLayer {
           });
           return;
         }
-        for (const seat of template.photophores ?? [])
-          points.push(seat.clone().applyMatrix4(TMP_MATRIX));
-        if (carries === 'axis' && this.worldPass) {
+        if (carries === 'axis') {
           glint(TMP_POS.set(0, p.motion.axisM, 0).applyMatrix4(TMP_MATRIX), LIFE_GLOW_KIND.axis);
         }
       });
@@ -1127,14 +1070,6 @@ export class EnvironmentLayer {
     this.comb.setToken(COMB_LIGHT, 1);
     const seams = this.combAt;
     this.comb.write(combs, (positions, glow) => copyStaged(seams, 5, combs, positions, glow));
-    this.decorativeDots?.write(points.length, (anchor, dot, seed) => {
-      dot.fill(0);
-      points.forEach((point, i) => {
-        point.toArray(anchor, i * 3);
-        seed[i * 2] = 0;
-        seed[i * 2 + 1] = FURNITURE_DOT_GAIN.shoalFormed;
-      });
-    });
   }
 
   /** Whether a body's loop is within so many drawn metres of the view's eye. */
@@ -1144,10 +1079,6 @@ export class EnvironmentLayer {
         ? this.fixtureGround!(p.xM, p.yM)
         : depthToWorldY(p.motion.depthM)) - this.eye.y;
     return Math.hypot(p.xM - this.eye.x, dy, p.yM - this.eye.z) < limitM + (p.motion?.radiusM ?? 0);
-  }
-
-  setDecorationFrame(frame: StippleFrame): void {
-    this.decorativeDots?.setFrame(frame);
   }
 
   /** Public authored positions only, for the integrated close-frame evidence. */
@@ -1179,7 +1110,7 @@ export class EnvironmentLayer {
     still: boolean,
     onReady: () => void
   ): LandmarkTemplate | null {
-    const template = landmarkTemplate(stand.spec, onReady, this.look, still, this.worldPass);
+    const template = landmarkTemplate(stand.spec, onReady, this.look, still);
     if (template === null) return null;
     wearCivicLamp(template, WORLD_LIGHT.civic);
     if (!this.lamplit.includes(template)) this.lamplit.push(template);
@@ -1198,7 +1129,7 @@ export class EnvironmentLayer {
     });
     // While it comes down nothing of it stops a beam: its stones are on their
     // way, and its heap is still under the floor (study §12).
-    if (this.worldPass && this.stones.seconds === null) this.casters.add(meshes, { sway: null });
+    if (!this.chart && this.stones.seconds === null) this.casters.add(meshes, { sway: null });
     this.landmarksStanding++;
     this.landmarkTris += state.triangles;
     return template;
@@ -1235,15 +1166,6 @@ export class EnvironmentLayer {
     this.applyShade(mesh, [at]);
     this.group.add(mesh);
     return mesh;
-  }
-
-  /**
-   * Take the view's quality: whether it draws a world pass (above). The
-   * caller rebuilds, as for the fields: the view owns *when*.
-   */
-  setWorldPass(on: boolean): void {
-    this.worldPass = on;
-    if (!on) this.casters.dispose();
   }
 
   /** Whether the map's places hold decorative animals. The caller rebuilds, as for the fields. */
@@ -1308,16 +1230,14 @@ export class EnvironmentLayer {
   }
 
   /**
-   * The study's clocks, each on the 5 Hz bucket (rule 3): the four lamps'
-   * levels and their pools with them, held at 1 under reduced motion; the
-   * hung fittings' clock, held still; the debris's progress over
-   * `FALL_SECONDS` from the first tick after the change, and the cloud's
-   * over its 14 s, after which the cloud leaves the group.
+   * The study's clocks. On the 5 Hz bucket (rule 3): the four lamps'
+   * levels and their pools with them, held at 1 under reduced motion, and the
+   * hung fittings' clock, held still. A collapse's own run smoothly.
    */
   private tickLandmarks(nowMs: number): void {
     this.sift.tick(nowMs);
     // The dust stands on no copy of the landmark, so its clock runs on while
-    // one is still landing: High's, on a switch to it in the middle of the fall.
+    // one is still landing.
     const held = this.dust.puffs > 0 ? this.switches.fallS : null;
     this.dust.tick(nowMs, held);
     this.tickStones(nowMs, held);
@@ -1326,17 +1246,8 @@ export class EnvironmentLayer {
     const bucket = stepped / LIGHT_BUCKET_MS;
     const bucketChanged = bucket !== this.lampBucket;
     this.lampBucket = bucket;
-    if (this.falling && this.fallStartedMs === null) this.fallStartedMs = stepped;
     const stonesS = this.stones.seconds;
-    const fallT =
-      stonesS !== null
-        ? debrisT(stonesS)
-        : held !== null
-          ? Math.min(1, held / FALL_SECONDS)
-          : this.falling && this.fallStartedMs !== null
-            ? Math.min(1, (stepped - this.fallStartedMs) / 1000 / FALL_SECONDS)
-            : 1;
-    if (fallT >= 1) this.falling = false;
+    const fallT = stonesS === null ? 1 : debrisT(stonesS);
     for (const { uniforms } of this.lit) {
       if (uniforms === null) continue;
       if (bucketChanged) {
@@ -1351,7 +1262,6 @@ export class EnvironmentLayer {
       uniforms.uHangTime.value = this.reducedMotion ? SWAY_HOLD_S : stepped / 1000;
       uniforms.uFallT.value = fallT;
     }
-    if (this.cloud.motes > 0 && this.cloud.tick(nowMs)) this.group.remove(this.cloud.points);
   }
 
   /**
@@ -1369,7 +1279,7 @@ export class EnvironmentLayer {
   }
 
   /**
-   * The landmark coming down at High: seconds since the ground changed, and
+   * The landmark coming down: seconds since the ground changed, and
    * where along the map it stood. Null with none, so a caller that draws the
    * ground behind the truth (risingRock.ts) draws it whole.
    */
@@ -1454,12 +1364,6 @@ export class EnvironmentLayer {
     if (reduced) {
       // A sequence under way cuts to the ruin (§8), and the lamps settle on
       // the next bucket.
-      this.falling = false;
-      this.fallStartedMs = null;
-      if (this.cloud.motes > 0) {
-        this.cloud.clear();
-        this.group.remove(this.cloud.points);
-      }
       this.dust.clear();
       this.cutFall();
       this.lampBucket = -1;
@@ -1518,10 +1422,8 @@ export class EnvironmentLayer {
     landmarks: number;
     landmarkTris: number;
     siftMotes: number;
-    cloudMotes: number;
     dustPuffs: number;
     stonesFalling: number;
-    decorativePhotophores: number;
     lifeGlints: number;
     photophoreLights: number;
     jellyLights: number;
@@ -1532,17 +1434,14 @@ export class EnvironmentLayer {
     return {
       props: this.props,
       propTris: this.propTris,
-      // Columns standing, as steam or as smoke: one or the other.
-      ventPlumes: this.plume.plumes + this.smoke.plumes,
+      // Columns standing, the chart's as steam and a match's as smoke.
+      ventPlumes: this.chart ? this.plume.plumes : this.smoke.plumes,
       fieldHazes: this.haze.fields,
       landmarks: this.landmarksStanding,
       landmarkTris: this.landmarkTris,
       siftMotes: this.sift.motes,
-      cloudMotes: this.cloud.motes,
-      // Raised at either quality, and drawn at High alone.
       dustPuffs: this.dust.puffs,
       stonesFalling: this.stoneMeshes.some(({ visible }) => visible) ? this.stones.count : 0,
-      decorativePhotophores: this.decorativeDots?.dotCount ?? 0,
       // One cloud holds both: a fry's one, and a deep fish's six.
       lifeGlints: this.glow.count - this.seatLights,
       photophoreLights: this.seatLights,
@@ -1566,7 +1465,8 @@ export class EnvironmentLayer {
 
   /** Whether the collapse's debris is still coming down, for the tests and the probe. */
   get collapsing(): boolean {
-    return this.falling;
+    const s = this.stones.seconds;
+    return s !== null && debrisT(s) < 1;
   }
 
   /**
@@ -1614,7 +1514,7 @@ export class EnvironmentLayer {
     return n;
   }
 
-  /** Where the lit landmarks' lamps stand, world units: High's lights there, and the probe's. */
+  /** Where the lit landmarks' lamps stand, world units: the world's lights there, and the probe's. */
   lampPositions(): Vector3[] {
     const out: Vector3[] = [];
     for (const { template, stand } of this.litStands) {
@@ -1673,9 +1573,6 @@ export class EnvironmentLayer {
     this.lastStates.clear();
     this.cutFall();
     this.leave(null);
-    this.falling = false;
-    this.fallStartedMs = null;
-    this.cloud.clear();
     this.dust.clear();
   }
 
@@ -1686,13 +1583,11 @@ export class EnvironmentLayer {
     this.smoke.dispose();
     this.haze.dispose();
     this.sift.dispose();
-    this.cloud.dispose();
     this.dust.dispose();
     this.stones.dispose();
     this.glow.dispose();
     this.lantern.dispose();
     this.comb.dispose();
-    this.decorativeDots?.dispose();
   }
 
   private clear(): void {
@@ -1703,9 +1598,8 @@ export class EnvironmentLayer {
       // belong to the template cache and must survive the rebuild.
       if (child instanceof InstancedMesh) child.dispose();
     }
-    // Emptied, not disposed: their materials outlive the rebuild. The cloud
-    // is not emptied here: a rebuild mid-sequence (a second delta in the 14 s)
-    // leaves it settling, and the group it is re-added to is this one.
+    // Emptied, not disposed: their materials outlive the rebuild. The dust
+    // is not emptied here: a rebuild mid-sequence leaves it settling.
     this.plume.clear();
     this.smoke.clear();
     this.haze.clear();
@@ -1729,7 +1623,6 @@ export class EnvironmentLayer {
     this.fixtureBatches.clear();
     this.fixtureGround = null;
     this.matchMs = 0;
-    this.decorativeDots?.write(0, () => {});
     this.glow.write(0, () => {});
     this.seatLights = 0;
     this.lantern.clear();

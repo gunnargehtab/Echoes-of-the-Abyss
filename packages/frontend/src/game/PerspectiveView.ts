@@ -75,7 +75,6 @@ import {
   FLIGHT_CAMERA,
   GARDEN_MAPS,
   HIGH_GRAPHICS,
-  LOW_GRAPHICS,
   MODEL_LIGHTING,
   MOVEMENT,
   SelfEventKind,
@@ -107,7 +106,6 @@ import type { TerrainPayload } from '../net/GameClient.ts';
 import { FACTION_PALETTE, sigColor, UI, WORLD_LIGHT, type PaletteName } from './palette.ts';
 import { DepthCues } from './depthCues.ts';
 import {
-  bakeSeabed,
   bakeSeabedInSlices,
   CIVIC_LAMP_LEVEL,
   civicLamps,
@@ -116,18 +114,17 @@ import {
   ERODED_MAPS,
   erodedGroundAtM,
   LIT_ALBEDO_GAIN,
-  bakeSeabedRect,
   columnsOf,
+  lightSeabed,
   rebakeRect,
-  rebakeSeabedCells,
   SEABED_PX_PER_CELL,
   seabedRange,
   seabedSeed,
   ventEmbers,
-  type BakeOptions,
   type CellRect,
   type CivicLamp,
   type LitBake,
+  type LitBakeOptions,
   type SeabedRange,
   type VentEmber,
 } from './seabed.ts';
@@ -157,7 +154,6 @@ import {
   applyLiveGlow,
   rosterModelInstance,
   slugFor,
-  highVariant,
   standingY,
   type RosterModelInstance,
   type RosterModelKey,
@@ -235,12 +231,6 @@ import {
   OUTER_FALL_ATTRIBUTE,
   outerMesh,
 } from './outerGround.ts';
-import {
-  highRefusal,
-  publishGraphicsQualityStatus,
-  type GraphicsQuality,
-  type GraphicsQualityState,
-} from './graphicsQuality.ts';
 import { repaintWaterHue, waterHueTexture } from './waterMedium.ts';
 import {
   layPoolHeights,
@@ -285,7 +275,6 @@ import {
 } from './surveyInk.ts';
 import { forgetRoundedCells } from './roundedCells.ts';
 import {
-  BACKDROP_SPAN_M,
   installWaterFog,
   MarineSnow,
   STUDY_SNOW_NEAR,
@@ -314,7 +303,7 @@ import { FURNITURE_OUTLINE_ALPHA } from './ladder.ts';
 import { FaunaStipple } from './faunaStipple.ts';
 import { ARCH_STUDY_ON, landmarksFor } from './archStudy.ts';
 import { maskTarget, readMaterialMask, type MaskPixels } from './archMask.ts';
-import { installDistanceGrade, setDistanceGrade } from './distanceGrade.ts';
+import { setDistanceGrade } from './distanceGrade.ts';
 import {
   duneSource,
   groundBasaltCells,
@@ -344,19 +333,16 @@ import {
   assignRivals,
   detailMesh,
   detailRival,
-  installApronShading,
-  installOverviewShading,
+  installDetailShading,
   missionCells,
   paddedTerrain,
   pasteMissionGrid,
   patchApronMesh,
   sameGround,
-  stepBorderStrength,
-  type ApronFrameUniforms,
   type ApronPads,
   type BorderUniforms,
+  type DetailFrameUniforms,
   type DetailRival,
-  type DrawnDetail,
   type SeamHeight,
 } from './worldBorder.ts';
 import {
@@ -566,8 +552,8 @@ const SPAN_B = new Vector3();
  * a Raycaster, a Vector2 and a cloned Vector3 or four on the way.
  */
 const RAY_TMP = new Raycaster();
-// The High quality moves the ground onto the world pass's layer (highFrame.ts);
-// a pointer still lands on it.
+// A match's ground is on the world pass's layer (highFrame.ts); a pointer
+// still lands on it.
 RAY_TMP.layers.enableAll();
 const NDC_TMP = new Vector2();
 const LOOK_TMP = new Vector3();
@@ -715,7 +701,7 @@ interface EntityHandle {
   cue: number;
   /** The shadow's drawn radius, recomputed by the sync and applied per place. */
   shadowRadius: number;
-  /** The player's own, and not a track: what High shadows on the ground (limit 2). */
+  /** The player's own, and not a track: what is shadowed on the ground (limit 2). */
   own: boolean;
   /** Its model's slug, which its plan is kept by (groundShadows.ts); '' with no model. */
   planKey: string;
@@ -785,8 +771,9 @@ interface EntitySpec {
   /** False for a track, which takes no readability factor (`EntityHandle.scaled`). */
   scaled?: boolean;
   /**
-   * True for a track. A contact's model stays whole on the canvas at both
-   * qualities (rosterModels.ts `highVariant`; the owner's call on #1814).
+   * True for a track. A contact's model is whole on the canvas, where an own
+   * one's cladding is lit (rosterModels.ts `buildTemplate`; the owner's call on
+   * #1814).
    */
   contact?: boolean;
 }
@@ -816,7 +803,6 @@ interface SkinsAhead {
  */
 interface RegionDetail {
   mesh: Mesh;
-  cells: DataTexture;
   terrain: TerrainPayload;
   /** The map's baseline cut from `terrain`, and its pads: drawn in its own frame (#1491). */
   mission: TerrainPayload;
@@ -826,8 +812,8 @@ interface RegionDetail {
   rockTopM: number;
   /** Its detail rectangle in this view's scene metres. */
   rect: PlanRect;
-  /** The apron uniforms that place it in this view's metres, which `rehome` moves. */
-  frame: ApronFrameUniforms;
+  /** The uniforms that place it in this view's metres, which `rehome` moves. */
+  frame: DetailFrameUniforms;
   /** The props its map's ground stands, a child of the mesh (#1488). */
   props: EnvironmentLayer;
   /** Its region, and the other drawn detail whose cells it leaves (#1528). */
@@ -943,13 +929,9 @@ export class PerspectiveView {
     terrain: TerrainPayload;
     pads: ApronPads;
     mesh: Mesh | null;
-    cells: DataTexture | null;
     /** Held with the mesh so a ground delta can patch the apron in place (#1459). */
     grid: HeightGrid | null;
-    canvas: HTMLCanvasElement | null;
-    texture: CanvasTexture | null;
-    classes: Uint8Array<ArrayBuffer> | null;
-    /** At High, the ring's lit pixels and what they read (litApron.ts, #2369). */
+    /** The ring's lit pixels and what they read (litApron.ts, #2369). */
     lit: LitApron | null;
   } | null = null;
   /** The world's light on the lit ring, past the edge of the mission's own pools. */
@@ -962,11 +944,8 @@ export class PerspectiveView {
    * drawn alone.
    */
   private overview: { mesh: Mesh; holes: string; ready: boolean } | null = null;
-  /** The overview's skin and whether it has landed, as the apron's seam band reads them. */
+  /** The overview's skin, as the seam band of a region's detail reads it. */
   private readonly seamMap: { value: CanvasTexture | null } = { value: null };
-  private readonly seamOn = { value: 0 };
-  /** The detail drawn with the apron, whose cells it leaves (#1528); kept across rebuilds. */
-  private readonly apronRival = detailRival();
   /**
    * Every other placed region's detail this view may draw (§7.5): held by
    * projected size, two regions at most with the session's own among them,
@@ -976,19 +955,12 @@ export class PerspectiveView {
   private readonly residency: DetailResidency<RegionDetail> | null;
   /** The placed regions with authored ground: the residency's candidates. */
   private readonly detailRegions: readonly WorldRegion[];
-  /**
-   * §7.4's ramp: how far the border fade has come in, and where it is going.
-   * In once a session's first state arrives, out when the session lets go; the
-   * apron and the snow read the strength through `border`.
-   */
-  private borderStrength = 0;
-  private borderTarget: 0 | 1 = 0;
-  private borderAt: number | null = null;
+  /** What §7.4's fade reads: the mission's rectangle, and the veil's floor past it. */
   private border: BorderUniforms | null = null;
   /**
    * A return to the board is under way (§7.6 step 4, `releaseGround`): the
    * session's ground is still drawn, and goes once the region's baseline
-   * detail is built and the fade has ramped out.
+   * detail is built.
    */
   private groundLeaving = false;
   /**
@@ -1006,48 +978,40 @@ export class PerspectiveView {
   private roofs: { mesh: Mesh; material: MeshBasicMaterial }[] = [];
   /**
    * What `rebuildTerrain` made, kept so `applyGround` can patch it (#434): the
-   * vertex grid the mesh's positions came from, and the canvas its texture
-   * is. A collapsed span used to rebuild all 16k vertices and re-bake every
-   * pixel of the seabed; now it moves the vertices within a cell of the
-   * change and re-shades those cells and a ring.
+   * vertex grid the mesh's positions came from, beside the lit pixels its
+   * material reads (`litSurface`). A collapsed span used to rebuild all 16k
+   * vertices and re-bake every pixel of the seabed; now it moves the vertices
+   * within a cell of the change and re-bakes those cells and a ring.
    */
   private terrainGrid: HeightGrid | null = null;
-  private seabedCanvas: HTMLCanvasElement | null = null;
-  private seabedTexture: CanvasTexture | null = null;
   /**
    * The survey ink's cell classes (surveyInk.ts): the bytes, and the texture
    * the terrain shader reads them through. Patched with the ground, like the
-   * canvas above.
+   * grid above.
    */
   private surveyClasses: Uint8Array<ArrayBuffer> | null = null;
   private surveyCells: DataTexture | null = null;
   /**
-   * The silt detail (seabedDetail.ts, docs/art-direction.md "Silt detail and
-   * seated stones — SPEC"): its per-cell strengths, the texture the terrain
-   * shader reads them through, and the seated stones the bake scours. Patched
-   * with the ground; all null on Sorrowgate's surface, or in a development
-   * build opened with `?seabed-detail=0`.
+   * Whether this look's ground seats stones (docs/art-direction.md "Silt detail
+   * and seated stones — SPEC"): the shipped maps' alone. Sorrowgate and the
+   * free-water study dress their own, and take the silt with no stone in it.
    */
-  private seabedDetail: boolean;
-  /**
-   * Whether the High graphics quality's lit ground carries the silt detail,
-   * as relief (seabedDetail.ts, `reliefTail`): wherever Low's skin does, on the
-   * free-water study's ground and round Sorrowgate's court (#2378). Those are
-   * without it at Low, and stay so, since Low is High's control and does not
-   * move (docs/art-direction.md, "What is built at High"). No stone is seated for
-   * it: the dressing of both is their own.
-   */
-  private get litDetail(): boolean {
-    return SEABED_DETAIL_ON;
+  private get seatsStones(): boolean {
+    return SEABED_DETAIL_ON && this.look === 'standard';
   }
   /** Whether the ground's Coral Ruins are paved, and carry no silt: the prologue's look. */
   private get paved(): boolean {
     return this.look === 'sorrowgate';
   }
+  /**
+   * The silt detail on this ground (seabedDetail.ts): its strength a cell, the
+   * texture the shader reads that through, and its uniforms. Patched with the
+   * ground; all null in a development build opened with `?seabed-detail=0`.
+   */
   private detailCells: Uint8Array<ArrayBuffer> | null = null;
   private detailTexture: DataTexture | null = null;
   private detailUniforms: GroundDetailUniforms | null = null;
-  /** Where the lit ground's floor is basalt, which cracks (seabedDetail.ts). High's alone. */
+  /** Where the floor is basalt, which cracks (seabedDetail.ts). */
   private basaltCells: Uint8Array<ArrayBuffer> | null = null;
   private basaltTexture: DataTexture | null = null;
   /**
@@ -1060,11 +1024,19 @@ export class PerspectiveView {
   /** The map the ground standing was built for: its stones' scours trail from that map's current. */
   private groundMapId: string | null = null;
   /**
-   * Whether `applyGraphicsQuality` last stood the ground, roofs and props for
-   * High. Losing the context turns `high` off and leaves them standing, so the
-   * two part until it next runs (#2427).
+   * Whether `applyLight` last stood the scene for the lit frame. Losing the
+   * context turns `high` off and leaves the scene standing, so the two part
+   * until the context is back (#2427).
    */
-  private groundHigh = false;
+  private stoodLit = false;
+  /** Whether the canvas has lost its context, and nothing can be drawn. */
+  private contextLost = false;
+  /**
+   * Told when this display turns out not to draw the frame a match is
+   * (`HighFrame.refusal`): a restored context may refuse what the lost one gave.
+   * One that refuses from the start is never mounted (`mount`).
+   */
+  onRefused: (() => void) | null = null;
   /** The skins of the session a launch is on its way to (`prepareGround`), or null. */
   private ahead: SkinsAhead | null = null;
   /** Skins this view shaded whole on a held frame since it was built, for the probe. */
@@ -1154,9 +1126,8 @@ export class PerspectiveView {
   private waterReach = waterReachM(4000);
   /**
    * The density of the water over a floor this frame, per metre of its depth
-   * (water.ts `waterColumnDensity`): the High world pass's, and the survey
-   * ink's over it. 0 on every shipped map and at every dolly a player
-   * commands from.
+   * (water.ts `waterColumnDensity`): the world pass's, and the survey ink's over
+   * it. 0 on every shipped map and at every dolly a player commands from.
    */
   private waterColumn = 0;
 
@@ -1272,7 +1243,7 @@ export class PerspectiveView {
   private heldFrames = 0;
   /**
    * Whether the scene needs a program since the last `precompile`: a ground, a
-   * handle or a model it gained, or under High a roof turned to glass or back.
+   * handle or a model it gained, or a roof turned to glass or back.
    */
   private sceneGrew = false;
   private lastFrameAt = 0;
@@ -1293,12 +1264,13 @@ export class PerspectiveView {
    * state by the time these run.
    */
   private readonly onContextLost = (): void => {
+    this.contextLost = true;
     this.queueLoad.set(0);
     this.split.disable();
-    // The world pass's target went with the context; the choice is kept.
+    // The world pass's target went with the context.
     if (this.high.on) this.high.disable();
     // So did the shadows' buffers. A mesh left standing would draw its last
-    // tiles beside the one the restore builds, and at Low as well.
+    // tiles beside the one the restore builds.
     this.dropGroundShadows();
     if (!this.halo.on) return;
     this.halo.disable();
@@ -1306,12 +1278,13 @@ export class PerspectiveView {
     publishLampHaloStatus(this.halo.state);
   };
   private readonly onContextRestored = (): void => {
+    this.contextLost = false;
     if (this.renderer === null) return;
     const gl = this.renderer.getContext();
     this.canvasStencilBits = (gl.getParameter?.(gl.STENCIL_BITS) as number | undefined) ?? 0;
     if (this.haloWanted) this.setLampHalos(true, true);
     this.setChromaticSplit(this.splitWanted);
-    this.applyGraphicsQuality();
+    this.applyLight();
   };
 
   /**
@@ -1350,24 +1323,23 @@ export class PerspectiveView {
   private readonly split = new ChromaticSplit();
   private splitWanted = true;
   /**
-   * The Graphics quality (docs/graphics-standards.md gate 6): what the player
-   * asked for, and the High frame that draws it where it can (highFrame.ts).
-   * Low is `high.on` false, and is the frame every build before #1801 drew.
+   * The lit frame every match is drawn by (highFrame.ts; docs/graphics-standards.md
+   * gate 6). Off on the campaign board's chart (`charting`) and while the
+   * context is lost.
    */
-  private qualityAsked: GraphicsQuality = 'low';
   private readonly high = new HighFrame();
   /** The focus's depth this frame, as the backdrop is anchored (`syncWater`). */
   private focusDepthNowM = 0;
   /**
-   * The lit ground (litGround.ts), under High alone: the bake's lit pixels
-   * and their textures, the material that lights them, and the survey ink as
-   * a layer of its own over it. Built with the ground and gone with it.
+   * The session's ground (litGround.ts): the bake's lit pixels and their
+   * textures, the material that lights them, and the survey ink as a layer of
+   * its own over it. Built with the ground and gone with it.
    */
   private litSurface: LitGroundSurface | null = null;
   /**
-   * The rock coming up where Sorrowgate's arch falls, at High (risingRock.ts,
-   * #2435): the drawn ground for a few seconds behind the ground, which the
-   * grid holds. Null at every other time.
+   * The rock coming up where Sorrowgate's arch falls (risingRock.ts, #2435):
+   * the drawn ground for a few seconds behind the ground, which the grid holds.
+   * Null at every other time.
    */
   private rising: RisingRock | null = null;
   /** What shone on the old floor there, which goes on until the rock is over it (`leave`). */
@@ -1375,14 +1347,13 @@ export class PerspectiveView {
   /** The map's rim and skirt, which hang on the drawn ground's edge, with their own heights. */
   private edges: { positions: BufferAttribute; y: Float32Array }[] = [];
   private litMaterial: MeshBasicMaterial | null = null;
-  private groundSkin: MeshBasicMaterial | null = null;
   private inkOverlay: Mesh | null = null;
   /** The ink overlay's column uniform (surveyInk.ts), written once a frame. */
   private inkColumn: { value: number } | null = null;
   /**
-   * The ground past the map's edge (outerGround.ts): the free-water study's,
-   * at High alone. Its mesh, its lit bake, its triangles for the probe, and
-   * its own outer boundary, which the skirt hangs from while it stands.
+   * The ground past the map's edge (outerGround.ts): the free-water study's.
+   * Its mesh, its lit bake, its triangles for the probe, and its own outer
+   * boundary, which the skirt hangs from while it stands.
    */
   private outer: {
     mesh: Mesh;
@@ -1396,13 +1367,13 @@ export class PerspectiveView {
   } | null = null;
   /**
    * The water's hue over this ground, a plan texture (waterMedium.ts), and
-   * the light the world's own sources pool on it (worldLights.ts), under
-   * High alone. `litPools` is the uniform the lit ground reads the pools
-   * through, so the dressing hands over a new texture without a new program.
+   * the light the world's own sources pool on it (worldLights.ts). `litPools`
+   * is the uniform the lit ground reads the pools through, so the dressing
+   * hands over a new texture without a new program.
    */
   private waterHue: DataTexture | null = null;
   private pools: DataTexture | null = null;
-  /** The own hulls' and structures' shadows on this ground, under High alone (#2216). */
+  /** The own hulls' and structures' shadows on this ground (#2216). */
   private groundShadows: GroundShadows | null = null;
   private readonly laidShadows: GroundShadow[] = [];
   /** The same sources as an own hull reads them, each from where it stands (#2216). */
@@ -1420,9 +1391,9 @@ export class PerspectiveView {
    */
   private worldLightPalette: PaletteName = ACTIVE_PALETTE.name;
   /**
-   * The drawn ground's heights under High, which an own hull's searchlight
-   * reads for what stands between a point and its lamp (searchlights.ts):
-   * the ground's, so made and dropped with the pools.
+   * The drawn ground's heights, which an own hull's searchlight reads for what
+   * stands between a point and its lamp (searchlights.ts): the ground's, so
+   * made and dropped with the pools.
    */
   private searchGround: DataTexture | null = null;
   /** Own sources only. A contact, even one whose class is known, never enters either list. */
@@ -1448,7 +1419,7 @@ export class PerspectiveView {
   private particlesDrawn = true;
   /**
    * The fine snow those beams show (beamMotes.ts, #1855). The world pass's
-   * for good, by its layer: the canvas pass never draws it, so Low has none.
+   * for good, by its layer: the canvas pass never draws it.
    */
   private readonly beamMotes = new BeamMotes();
   /** Stencil bits the canvas got, read once at mount (the halo needs 8). */
@@ -1498,9 +1469,7 @@ export class PerspectiveView {
             (id, signal) => this.loadRegionDetail(id, signal),
             (_id, detail) => this.releaseRegionDetail(detail)
           );
-    // Sorrowgate keeps its own mission surface (docs/visual-reboot.md §5).
-    this.seabedDetail = SEABED_DETAIL_ON && look === 'standard';
-    this.environment = new EnvironmentLayer(look, this.seabedDetail);
+    this.environment = new EnvironmentLayer(look, { seatStones: this.seatsStones });
     this.snow = new MarineSnow();
     if (look === 'free-water') {
       this.nearSnow = new MarineSnow(STUDY_SNOW_NEAR_COUNT, STUDY_SNOW_NEAR);
@@ -1562,13 +1531,15 @@ export class PerspectiveView {
     const rim = new DirectionalLight(MODEL_LIGHTING.RIM_COLOR, MODEL_LIGHTING.RIM);
     rim.position.set(0, 900, -3000);
     this.scene.add(rim, rim.target);
-    // The High quality's world pass draws another layer of this scene under
-    // the same rig (highFrame.ts): three takes a light by the camera's layers.
+    // The world pass draws another layer of this scene under the same rig
+    // (highFrame.ts): three takes a light by the camera's layers.
     for (const light of [ambient, key, rim]) light.layers.enable(WORLD_LAYER);
   }
 
   /**
-   * Create the GL surface. Returns false when WebGL is unavailable.
+   * Create the GL surface. Returns false when WebGL is unavailable, or cannot
+   * draw the lit frame a match is (`HighFrame.refusal`, gate 6): there is no
+   * plainer one to fall back on.
    *
    * `makeRenderer` is a seam with one non-default caller: the headless smoke
    * test (#443) hands in a stand-in that walks the scene and counts what a
@@ -1590,6 +1561,13 @@ export class PerspectiveView {
     try {
       this.renderer = makeRenderer();
     } catch {
+      return false;
+    }
+    const refusal = this.high.refusal(this.renderer);
+    if (refusal !== null) {
+      this.renderer.dispose();
+      this.renderer = null;
+      console.error(`This display cannot draw the game: ${refusal}`);
       return false;
     }
     this.renderer.outputColorSpace = SRGBColorSpace;
@@ -1637,7 +1615,7 @@ export class PerspectiveView {
     this.resizeObserver.observe(host);
     this.resize();
     this.setChromaticSplit(this.splitWanted);
-    this.applyGraphicsQuality();
+    this.applyLight({ rebuild: false });
     this.ensureOverview();
     this.rebuildTerrain();
     this.exposeProbe();
@@ -1650,16 +1628,9 @@ export class PerspectiveView {
    * water environment for the next session to adopt (docs/world-map.md §7.6,
    * #1458). The loop stops and the canvas leaves the page; nothing is
    * disposed, and `attach` or `mount` puts it back.
-   *
-   * A ramp under way lands, since nothing is drawn to show it — unless
-   * `landRamp` is false: a return hands the view straight to the board, which
-   * draws the ramp-out where the session left it (§7.6 step 4). The pause
-   * between the two is not counted as ramp time.
    */
-  detach(landRamp = true): void {
+  detach(): void {
     this.setActive(false);
-    if (landRamp) this.borderStrength = this.borderTarget;
-    this.borderAt = null;
     this.resizeObserver?.disconnect();
     this.renderer?.domElement.remove();
     this.host = null;
@@ -1759,25 +1730,24 @@ export class PerspectiveView {
    * Whether the ground's cell transitions are drawn eroded
    * (docs/free-water-slice.md §9, "Crater walls"; seabed.ts
    * `erodedGroundAtM`): the free-water study's, on the same switch as its
-   * water, and at High the maps `ERODED_MAPS` names (#2417). The heightfield,
-   * the bake and every ground read of the view's own take it, so what the eye
-   * clears and what the props stand on is what is drawn. It follows the map's
-   * id and the quality, so whatever changes either builds the ground again
-   * (`setMap`, `applyGraphicsQuality`).
+   * water, and the maps `ERODED_MAPS` names (#2417). The heightfield, the bake
+   * and every ground read of the view's own take it, so what the eye clears and
+   * what the props stand on is what is drawn. It follows the map's id, so what
+   * changes that builds the ground again (`setMap`).
    */
   private get erodedGround(): boolean {
     return this.look === 'free-water' || this.wornMap;
   }
 
   /**
-   * Whether that ground is a shipped map's, at High: its walls are carved in
-   * ribs, in the lit ground alone (wallRibs.ts; #2424), and its mesh is split
-   * along each square's flatter diagonal (perspectiveTerrain.ts `turnSquares`,
-   * #2449). The study's stays as accepted, at both qualities.
+   * Whether that ground is a shipped map's: its walls are carved in ribs
+   * (wallRibs.ts; #2424), and its mesh is split along each square's flatter
+   * diagonal (perspectiveTerrain.ts `turnSquares`, #2449). The study's stays as
+   * accepted.
    */
   private get wornMap(): boolean {
     if (this.look === 'free-water' || this.mapId === null) return false;
-    return this.high.on && ERODED_MAPS.has(this.mapId);
+    return ERODED_MAPS.has(this.mapId);
   }
 
   /** That ground's floor with no relief, for what stands by it (environment.ts `MapDressing.floorM`); none drawn plain. */
@@ -1805,37 +1775,32 @@ export class PerspectiveView {
   }
 
   /** The bake's options under this view's look: the eroded edges, or none. */
-  private bakeOptions(): BakeOptions {
+  private bakeOptions(): LitBakeOptions {
+    if (!this.erodedGround) return {};
     return {
-      ...(this.erodedGround
-        ? {
-            eroded: {
-              rockTopM: this.groundRockTopM,
-              benched: this.benchedCoral,
-              ribbed: this.wornMap,
-            },
-          }
-        : {}),
-      // Under High the bake writes the lit ground's pixels beside the skin.
-      ...(this.litSurface !== null ? { lit: this.litSurface.bake } : {}),
+      eroded: {
+        rockTopM: this.groundRockTopM,
+        benched: this.benchedCoral,
+        ribbed: this.wornMap,
+      },
     };
   }
 
   /**
    * Stand the ground past the map's edge (outerGround.ts; docs/art-direction.md,
-   * "The crater from above"): the free-water study's, at High alone, on the
-   * same switch as its water and its eroded ground. One more draw of the
-   * world pass, lit as the map's ground is from a bake of its own, with no
-   * pool on it and no ink: the chart ends at the rim, which stays where it
-   * was. It takes the veil at the edge it runs out from (`shadeOuterGround`).
-   * Low, and every shipped map, stand none and keep the skirt at the edge.
+   * "The crater from above"): the free-water study's, on the same switch as its
+   * water and its eroded ground. One more draw of the world pass, lit as the
+   * map's ground is from a bake of its own, with no pool on it and no ink: the
+   * chart ends at the rim, which stays where it was. It takes the veil at the
+   * edge it runs out from (`shadeOuterGround`). A shipped map stands none and
+   * keeps the skirt at the edge.
    * `cells` is the survey's cell texture, which the ink's carrier needs and
    * draws nothing from.
    */
   private buildOuterGround(grid: HeightGrid, cells: DataTexture | null): void {
     this.disposeOuterGround();
     const terrain = this.terrain;
-    if (terrain === null || this.renderer === null || !this.high.on || !this.waterStudy) return;
+    if (terrain === null || this.renderer === null || !this.waterStudy) return;
     const data = outerMesh(terrain, grid, this.groundSeed, this.groundRockTopM);
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
@@ -1944,74 +1909,52 @@ export class PerspectiveView {
   }
 
   /**
-   * The Graphics quality the player chose (docs/graphics-standards.md gate 6;
-   * docs/ui-ux.md §14). High draws the world layer lit (highFrame.ts) where
-   * this view can; where it cannot, the frame stays Low, the choice is kept,
-   * and the status says why, as the lamp halo's does.
+   * Whether this view is the campaign board's chart (docs/world-map.md §7.6): a
+   * placed view with no session's ground on it. The chart is unlit, one pass
+   * straight to the canvas. Everything else a view draws is a match, and lit.
    */
-  setGraphicsQuality(quality: GraphicsQuality): void {
-    if (quality === this.qualityAsked) return;
-    this.qualityAsked = quality;
-    this.applyGraphicsQuality();
+  private get charting(): boolean {
+    return this.worldRegion !== null && this.terrain === null;
   }
 
-  /** What the view draws, as Settings and the probe read it. */
-  private get qualityState(): GraphicsQualityState {
-    const state = this.high.state;
-    return state === 'on' ? 'high' : state === 'off' ? 'low' : state;
-  }
-
-  /** Bring the frame to the asked quality, and rebuild the ground it lights. */
-  private applyGraphicsQuality({ rebuild = true }: { rebuild?: boolean } = {}): void {
+  /**
+   * Turn the lit frame on for a match and off for the chart, and stand the scene
+   * again where that changed what draws it. A lost context can be asked nothing,
+   * so its restore asks.
+   */
+  private applyLight({ rebuild = true }: { rebuild?: boolean } = {}): void {
     const renderer = this.renderer;
-    if (renderer === null) return;
+    if (renderer === null || this.contextLost) return;
     const was = this.high.on;
-    if (this.qualityAsked === 'high') {
-      const refusal = highRefusal({
-        // High is a session's: it comes on with a mission's ground and goes
-        // with it, and the board and its flights draw the chart as Low does
-        // (docs/world-map.md §7.6, #2369).
-        board: this.worldRegion !== null && this.terrain === null,
-      });
-      if (refusal !== null) this.high.disable(refusal);
-      else this.high.enable(renderer);
-    } else {
-      this.high.disable();
+    if (this.charting) this.high.disable();
+    else if (!this.high.enable(renderer)) {
+      // Only a restored context can (`mount`), and nothing is drawn in its place.
+      this.onRefused?.();
+      return;
     }
-    publishGraphicsQualityStatus(this.qualityState);
-    // At Low the water is the backdrop's; at High the composite adds it.
+    // The backdrop is the chart's water; a lit frame's composite adds its own.
     this.backdrop.mesh.visible = !this.high.on;
-    // Two reasons to stand the scene again: High has just gone on or off, as it
-    // comes on at a restore, after a loss that took its targets; or the scene is
-    // still High's, because a lost context had turned High off already.
-    if (this.high.on === was && this.high.on === this.groundHigh) return;
-    this.groundHigh = this.high.on;
-    // A wreck is drawn from the template of the quality it was lost at, and goes with it.
-    this.wrecks.clear();
-    this.models.setWorldPass(this.high.on);
-    this.environment.setWorldPass(this.high.on);
+    // Two reasons to stand the scene again: the light has just come on or gone
+    // off, as it comes on at a restore, after a loss that took its targets; or
+    // the scene is still a match's, because a loss had turned the light off already.
+    if (this.high.on === was && this.high.on === this.stoodLit) return;
+    this.stoodLit = this.high.on;
     if (this.high.on) {
       this.groundShadows = new GroundShadows();
       this.scene.add(this.groundShadows.mesh);
       this.sceneGrew = true;
     } else {
       this.dropGroundShadows();
-    }
-    if (!this.high.on) {
-      this.leaveWorldLayer();
       this.beamMotes.hide();
-      // The loader may keep a High template on the canvas until Low's is
-      // ready. Its cladding must not read the previous frame's yard lights.
+      // Nothing of the last match's is read past it: not its beams, nor the
+      // light on its ground, nor the target its casters were drawn into.
       this.searchReading = { lights: [] };
       setSearchlights([], null);
-      // Nor the sources of a ground about to be let go.
       setHullPools(null);
       setHullSources(null);
-      // Low holds nothing of High's: the casters' target goes with it.
       this.cast.free();
     }
-    // The ground is another material under High, over another bake, and so is
-    // the ring round a placed mission.
+    // The ring round a placed mission is stood with the ground.
     this.dropApronMesh();
     if (rebuild && this.terrain !== null) this.rebuildTerrain();
   }
@@ -2065,8 +2008,8 @@ export class PerspectiveView {
 
   /**
    * Which of the prop layer's draws the world pass takes: its opaque models.
-   * Its additive clouds (steam, haze, sift) stay on the canvas as Low draws
-   * them. Read each frame under High, since models land as they decode.
+   * Its additive clouds (steam, haze, sift) stay on the canvas. Read each lit
+   * frame, since models land as they decode.
    */
   private enterWorldLayer(): void {
     this.environment.group.traverse((object) => {
@@ -2081,11 +2024,6 @@ export class PerspectiveView {
       const opaque = materials.every((m) => !m.transparent && m.blending === NormalBlending);
       mesh.layers.set(opaque ? WORLD_LAYER : 0);
     });
-  }
-
-  /** Everything back on the one layer Low draws. */
-  private leaveWorldLayer(): void {
-    this.environment.group.traverse((object) => object.layers.set(0));
   }
 
   /**
@@ -2188,9 +2126,9 @@ export class PerspectiveView {
       ceiling: [...terrain.ceiling],
     };
     this.placed = placed;
-    // A placed view turns High on with its session's ground, before that
-    // ground is built, so it is built once and lit (#2369).
-    this.applyGraphicsQuality({ rebuild: false });
+    // A placed view's light comes on with its session's ground, before that
+    // ground is built, so it is built once (#2369).
+    this.applyLight({ rebuild: false });
     this.refreshGroundCache();
     if (fit) this.fitToMap();
     this.rebuildTerrain(this.takeSkins());
@@ -2199,8 +2137,7 @@ export class PerspectiveView {
 
   /**
    * Whether this ground is the one standing, cell for cell, on the seed it was
-   * built on, for the map it was built for. A change of quality builds it itself
-   * (`applyGraphicsQuality`). A ground a mission has written
+   * built on, for the map it was built for. A ground a mission has written
    * since the join is built again, on the seed the room's opening ground gives
    * (`refreshGroundCache`). A placed view's surround is its region's, which
    * moves only with no ground standing (`rehome`), so the cells answer for the
@@ -2231,11 +2168,9 @@ export class PerspectiveView {
    * it lets the first go, so at most one session's skins are held. The next
    * ground takes them (`takeSkins`).
    */
-  prepareGround(asked: SkinTerms): Promise<void> {
+  prepareGround(terms: SkinTerms): Promise<void> {
     const renderer = this.renderer;
     if (renderer === null) return Promise.resolve();
-    // A display that refuses High draws the session at Low, so it takes Low's.
-    const terms = { ...asked, high: asked.high && this.high.refusal(renderer) === null };
     if (this.ahead !== null && sameTerms(this.ahead.terms, terms)) return this.ahead.done;
     this.dropPrepared();
     const abort = new AbortController();
@@ -2269,9 +2204,8 @@ export class PerspectiveView {
 
   /**
    * The skins baked ahead, for the ground just handed over, or null when they
-   * are not that ground's: another region, look or quality, or cells that are
-   * not the region's baseline. Either way none is held after, since a session
-   * has begun.
+   * are not that ground's: another region or look, or cells that are not the
+   * region's baseline. Either way none is held after, since a session has begun.
    */
   private takeSkins(): SessionSkins | null {
     const skins = this.ahead?.skins ?? null;
@@ -2281,7 +2215,7 @@ export class PerspectiveView {
       region === null ||
       this.apron === null ||
       this.mapId !== region.mapId ||
-      !sameTerms(skins.terms, { region, look: this.look, high: this.high.on }) ||
+      !sameTerms(skins.terms, { region, look: this.look }) ||
       skins.seed !== this.groundSeed ||
       !sameGround(skins.padded, this.apron.terrain)
     ) {
@@ -2341,8 +2275,6 @@ export class PerspectiveView {
   }
 
   applySnapshot(snapshot: EchoSnapshot): void {
-    // The session's first state: a placed mission's border fades in (§7.4).
-    if (this.worldRegion !== null) this.borderTarget = 1;
     // What each struck entity held before this tick, read before the arrays
     // are replaced: the blow's size is the difference (hullHit.ts).
     const struck = this.hpBeforeHits(snapshot);
@@ -2371,8 +2303,8 @@ export class PerspectiveView {
     // The bow the server holds (`OwnUnit.heading`, #839), never one read off
     // the last metre moved (#1840). Separation shoves a resting hull a few
     // metres when another passes, and the water carries an engine-off one; a
-    // heading taken from motion swung the hull, and at High its searchlight,
-    // to face the shove. A stopped hull holds the last course it had
+    // heading taken from motion swung the hull, and its searchlight, to face
+    // the shove. A stopped hull holds the last course it had
     // (docs/systems-echo.md §8), so the drawn bow does too.
     this.headings.clear();
     for (const unit of afloat) this.headings.set(unit.id, unit.heading);
@@ -2385,8 +2317,6 @@ export class PerspectiveView {
   }
 
   resetForNewMatch(): void {
-    // The mission's state is gone, so its border fades back out (§7.4).
-    this.borderTarget = 0;
     this.units = [];
     this.structures = [];
     this.ordnance = [];
@@ -2425,7 +2355,6 @@ export class PerspectiveView {
   clearTerrain(): void {
     this.groundLeaving = false;
     if (this.terrain === null) return;
-    if (this.high.on && this.worldRegion !== null) this.openBorder();
     this.terrain = null;
     this.placed = false;
     this.disposeApron();
@@ -2433,31 +2362,20 @@ export class PerspectiveView {
     this.passages = null;
     this.stones = [];
     this.environment.reset();
+    // The world round the mission is back in the frame its ground is not (#2369).
+    this.snow.setBorder(null);
+    if (this.overview !== null) this.overview.mesh.visible = this.overview.ready;
     this.cutOverview();
     // The session is gone, and its light with it: the board is a chart.
-    this.applyGraphicsQuality();
-  }
-
-  /**
-   * Let the border go whole in this frame, as Low has ramped it out by now:
-   * High holds it until the session's ground does, and the overview has to be
-   * there in the frame that ground is not (#2369).
-   */
-  private openBorder(): void {
-    this.borderStrength = 0;
-    if (this.border !== null) this.border.uBorderStrength.value = 0;
-    const rect = this.missionRect();
-    if (rect !== null) this.snow.setBorder(rect, 0);
-    if (this.overview !== null) this.overview.mesh.visible = this.overview.ready;
+    this.applyLight();
   }
 
   /**
    * Let go of the session's ground on a return to the board (§7.6 step 4):
    * not now, as `clearTerrain` does, but once the region's baseline detail is
-   * built and the fade has ramped out, so the swap falls under the travel's
-   * motion rather than standing the arch back up in front of the player. The
-   * baseline is built hidden meanwhile (`syncDetail`). A new room's ground,
-   * or `clearTerrain`, ends the wait.
+   * built and can take its place in one cut (#2369). The baseline is built
+   * hidden meanwhile (`syncDetail`). A new room's ground, or `clearTerrain`,
+   * ends the wait.
    */
   releaseGround(): void {
     if (this.terrain !== null) this.groundLeaving = true;
@@ -2466,11 +2384,6 @@ export class PerspectiveView {
   /** Whether a return's ground is still drawn, waiting on its baseline (`releaseGround`). */
   get leavingGround(): boolean {
     return this.groundLeaving && this.terrainMesh !== null;
-  }
-
-  /** Whether §7.4's ramp has reached its target, or there is no border to ramp. */
-  get borderSettled(): boolean {
-    return this.missionRect() === null || this.borderStrength === this.borderTarget;
   }
 
   /**
@@ -2512,10 +2425,6 @@ export class PerspectiveView {
       rect.y -= dy;
       mesh.position.set(rect.x, 0, rect.y);
       mesh.updateMatrixWorld(true);
-      frame.uApronPad.value = [
-        Math.round(-rect.x / detail.terrain.cellM),
-        Math.round(-rect.y / detail.terrain.cellM),
-      ];
       frame.uOverviewFrame.value = [region.x, region.y, WORLD.ATLAS_WIDTH_M, WORLD.ATLAS_HEIGHT_M];
       frame.uDetailRect.value = [rect.x, rect.y, rect.widthM, rect.heightM];
     }
@@ -2543,8 +2452,7 @@ export class PerspectiveView {
     old.destroy();
     this.scene.remove(old.group, old.casters.group);
     this.look = look;
-    this.seabedDetail = SEABED_DETAIL_ON && look === 'standard';
-    this.environment = new EnvironmentLayer(look, this.seabedDetail);
+    this.environment = new EnvironmentLayer(look, { seatStones: this.seatsStones });
     this.environment.setReducedMotion(this.swayHeld);
     // The plumbs and the study's near cloud come and go with the look, as the
     // props do.
@@ -2569,8 +2477,6 @@ export class PerspectiveView {
     for (const id of this.residency?.residentIds() ?? []) {
       this.restandDetailProps(this.residency!.get(id)!);
     }
-    // Whether High reaches the view is the look's to say (graphicsQuality.ts `highRefusal`).
-    this.applyGraphicsQuality();
     return true;
   }
 
@@ -2593,7 +2499,6 @@ export class PerspectiveView {
     this.cues.dispose();
     this.dropGroundShadows();
     this.high.dispose();
-    publishGraphicsQualityStatus('low');
     this.backdrop.dispose();
     this.snow.dispose();
     this.nearSnow?.dispose();
@@ -2959,7 +2864,7 @@ export class PerspectiveView {
    * the edge cell's depth, so the chart cuts its rings and lines here first
    * (rimClip.ts, #1556). A placed mission's exterior is ground
    * (docs/world-map.md §7.4), so ink past its edge lands on it, as before.
-   * The free-water study's ground past its edge at High is not that
+   * The free-water study's ground past its edge is not that
    * (outerGround.ts): no cell lies under it, so the chart still ends at the
    * rim, by a call written in docs/map-visuals.md §5.
    */
@@ -4106,11 +4011,7 @@ export class PerspectiveView {
     if (this.terrainMesh !== null) {
       this.scene.remove(this.terrainMesh);
       this.terrainMesh.geometry.dispose();
-      // The skin, whichever material the mesh wears: under High it wears the
-      // lit one, and its ink is a mesh of its own on the same geometry.
-      this.groundSkin?.map?.dispose();
-      this.groundSkin?.dispose();
-      this.groundSkin = null;
+      // Its ink is a mesh of its own on the same geometry.
       if (this.inkOverlay !== null) {
         this.scene.remove(this.inkOverlay);
         (this.inkOverlay.material as MeshBasicMaterial).dispose();
@@ -4139,8 +4040,6 @@ export class PerspectiveView {
       this.basaltTexture?.dispose();
       this.terrainGrid = null;
       this.groundShadows?.setGround(null);
-      this.seabedCanvas = null;
-      this.seabedTexture = null;
       this.surveyClasses = null;
       this.surveyCells = null;
       this.detailCells = null;
@@ -4189,13 +4088,12 @@ export class PerspectiveView {
     this.disposeGround();
     this.groundMapId = this.mapId;
 
-    // The grid gives the ground its shape; the seabed bake gives it its skin.
-    // One texture, one geometry, one draw call — the lighting is already in
-    // the bake, so the material is deliberately unlit.
+    // The grid gives the ground its shape; the seabed bake gives it its skin,
+    // and what a light needs of it, which the world pass lights (litGround.ts).
     //
-    // Three rungs in one mesh (docs/map-visuals.md §5): the bake's rock faces
-    // and cliff shadows are rung 2, its biome fills, relief and mottle rung
-    // 3, and the survey ink its shader draws rung 4. The veil below is a
+    // Three rungs on one geometry (docs/map-visuals.md §5): the bake's rock
+    // faces and cliff shadows are rung 2, its biome fills, relief and mottle
+    // rung 3, and the survey ink drawn over them rung 4. The veil below is a
     // drain on this ground, not a mark on it.
     const grid = buildHeightGrid(
       terrain,
@@ -4221,10 +4119,10 @@ export class PerspectiveView {
     geometry.setAttribute('position', new BufferAttribute(positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(uvs, 2));
     // The acoustic veil rides the ground as a vertex attribute, so it costs
-    // the frame no draw call and no triangle (gate 6): the terrain is already
-    // one unlit mesh with a baked map. In display terms, multiplied after the
-    // output transform (veilShading.ts, #1536). White until a field exists —
-    // a chart with nothing shading it is a chart, not a black tile.
+    // the frame no draw call and no triangle (gate 6). In display terms,
+    // multiplied after the output transform (veilShading.ts, #1536). White
+    // until a field exists — a chart with nothing shading it is a chart, not a
+    // black tile.
     const shades = new Float32Array(grid.vertsX * grid.vertsZ * 3).fill(1);
     geometry.setAttribute(VEIL_SHADE_ATTRIBUTE, new BufferAttribute(shades, 3));
     // The free-water study's coastlines, on its rounded ground's own edges
@@ -4242,125 +4140,84 @@ export class PerspectiveView {
 
     // Seated stones scour the bake (seabed.ts `stoneScourGain`) only where
     // the layer seats them: a hollow with no stone in it would be a lie.
-    this.stones = this.seabedDetail
+    this.stones = this.seatsStones
       ? stoneSeats(terrain, duneSource(this.mapId, terrain), this.drawnFloor(terrain))
       : [];
-    // Under High the bake below also writes the lit ground's pixels
-    // (`bakeOptions`), so they are allocated before it. A board launch's are
-    // baked already, and its skin with them (`prepareGround`).
-    if (this.high.on) {
-      this.litSurface =
-        skins?.lit ??
-        litGroundSurface(terrain, Math.min(4, this.renderer.capabilities.getMaxAnisotropy()));
-    }
-    let canvas = skins?.canvas;
-    if (canvas === undefined) {
+    // A board launch's pixels are baked already (`prepareGround`).
+    let surface = skins?.lit;
+    if (surface === undefined) {
       this.skinsBaked++;
-      canvas = bakeSeabed(
+      const { cols, rows } = terrain;
+      const { groundSeed: seed, seabedRange: range, stones } = this;
+      surface = litGroundSurface(
         terrain,
-        this.groundSeed,
-        this.seabedRange,
-        this.stones,
-        this.bakeOptions()
+        Math.min(4, this.renderer.capabilities.getMaxAnisotropy())
       );
+      const whole: CellRect = { col0: 0, row0: 0, col1: cols - 1, row1: rows - 1 };
+      lightSeabed(surface.bake, terrain, seed, range, whole, stones, this.bakeOptions());
     }
-    const texture = new CanvasTexture(canvas);
-    // The bake's row 0 is the map's north edge, and so is the grid's iz 0;
-    // an unflipped texture keeps the two aligned without inverting the v axis.
-    texture.flipY = false;
-    texture.colorSpace = SRGBColorSpace;
-    texture.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
-    const material = new MeshBasicMaterial({ map: texture, toneMapped: false });
-    // The survey: coastlines drawn in this material's own fragment shader,
-    // so the ground's silhouette costs no draw call.
+    this.litSurface = surface;
+    // The survey's cells: read by the ground, whose surface follows its biomes,
+    // and by the ink drawn over it.
     const classes = surveyCellClasses(terrain);
     const cells = surveyCellTexture(terrain, classes);
     this.surveyClasses = classes;
     this.surveyCells = cells;
     const drawnSurvey = grid.coast !== undefined;
-    installSurveyInk(material, terrain, cells, drawnSurvey);
-    // Between the two: the veil drains the finished ground, surface and
-    // detail and all, and the ink goes over it (veilShading.ts).
+    // The mesh wears the lit ground and joins the world pass. Each hook reads
+    // what the one before it declares, and the light goes last. The ink's
+    // carrier hands on a plan position and draws no stroke.
+    const material = new MeshBasicMaterial({ map: surface.albedo, toneMapped: false });
+    installSurveyInk(material, terrain, cells, drawnSurvey, 'carrier');
     installDisplayVeil(material);
-    // The arch study's distance grade (§11): the prologue's ground beyond the
-    // focus fades further into its water, after the fog it extends.
-    if (this.look === 'sorrowgate' && ARCH_STUDY_ON) installDistanceGrade(material);
     if (this.look === 'sorrowgate') installGroundSurface(material);
-    else if (this.seabedDetail) {
-      // After the ink, whose world position it reads and whose hook it chains.
-      this.detailCells = groundDetailCells(terrain);
+    // As relief the Lid's glow lights, on every ground a match draws.
+    if (SEABED_DETAIL_ON) {
+      this.detailCells = groundDetailCells(terrain, this.paved);
       this.detailTexture = groundDetailTexture(terrain, this.detailCells);
+      this.basaltCells = groundBasaltCells(terrain);
+      this.basaltTexture = groundBasaltTexture(terrain, this.basaltCells);
       this.detailUniforms = installGroundDetail(
         material,
         terrain,
         this.detailTexture,
-        duneSource(this.mapId, terrain)
+        duneSource(this.mapId, terrain),
+        this.basaltTexture
       );
     }
-    this.groundSkin = material;
-    if (this.litSurface !== null) {
-      // High: the mesh wears the lit ground and joins the world pass, and the
-      // survey is drawn over it by the tactical pass, as a layer of its own.
-      // The lit chain is the skin's, in the skin's order, with the light last.
-      const lit = new MeshBasicMaterial({ map: this.litSurface.albedo, toneMapped: false });
-      installSurveyInk(lit, terrain, cells, drawnSurvey, 'carrier');
-      installDisplayVeil(lit);
-      if (this.look === 'sorrowgate') installGroundSurface(lit);
-      // The lit ground carries the silt detail on the free-water study's
-      // ground too, where Low's skin draws none (`litDetail`).
-      if (this.detailTexture === null && this.litDetail) {
-        this.detailCells = groundDetailCells(terrain, this.paved);
-        this.detailTexture = groundDetailTexture(terrain, this.detailCells);
-      }
-      if (this.detailTexture !== null) {
-        // As relief the Lid's glow lights, not as Low's painted hillshade.
-        this.basaltCells = groundBasaltCells(terrain);
-        this.basaltTexture = groundBasaltTexture(terrain, this.basaltCells);
-        this.detailUniforms = installGroundDetail(
-          lit,
-          terrain,
-          this.detailTexture,
-          duneSource(this.mapId, terrain),
-          this.basaltTexture
-        );
-      }
-      installLitGround(lit, this.litSurface.relief, this.litPools, this.wornMap);
-      this.shadeLid(grid);
-      this.litMaterial = lit;
-      // The water over this ground wears its biomes' hues (waterMedium.ts).
-      this.waterHue = waterHueTexture(terrain);
-      this.high.setWater(this.waterHue, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
-      this.terrainMesh = new Mesh(geometry, lit);
-      this.terrainMesh.layers.set(WORLD_LAYER);
-      const ink = new MeshBasicMaterial({
-        toneMapped: false,
-        transparent: true,
-        depthWrite: false,
-        // The composite lays the world's depth a pixel at a time, and this
-        // mesh rasterises a sample at a time: without the offset the ink
-        // fights the ground it lies on.
-        polygonOffset: true,
-        polygonOffsetFactor: -2,
-        polygonOffsetUnits: -2,
-      });
-      this.inkColumn = installSurveyInk(ink, terrain, cells, drawnSurvey, 'overlay').uSurveyColumn;
-      this.inkColumn.value = this.waterColumn;
-      this.inkOverlay = new Mesh(geometry, ink);
-      // Before every other blended draw of the tactical pass: at Low the ink
-      // is part of the opaque ground, under all of them.
-      this.inkOverlay.renderOrder = -2;
-      this.scene.add(this.inkOverlay);
-    } else {
-      this.terrainMesh = new Mesh(geometry, material);
-    }
+    installLitGround(material, surface.relief, this.litPools, this.wornMap);
+    this.shadeLid(grid);
+    this.litMaterial = material;
+    // The water over this ground wears its biomes' hues (waterMedium.ts).
+    this.waterHue = waterHueTexture(terrain);
+    this.high.setWater(this.waterHue, terrain.cols * terrain.cellM, terrain.rows * terrain.cellM);
+    this.terrainMesh = new Mesh(geometry, material);
+    this.terrainMesh.layers.set(WORLD_LAYER);
+    // The survey is drawn over it by the tactical pass, as a layer of its own.
+    const ink = new MeshBasicMaterial({
+      toneMapped: false,
+      transparent: true,
+      depthWrite: false,
+      // The composite lays the world's depth a pixel at a time, and this
+      // mesh rasterises a sample at a time: without the offset the ink
+      // fights the ground it lies on.
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    this.inkColumn = installSurveyInk(ink, terrain, cells, drawnSurvey, 'overlay').uSurveyColumn;
+    this.inkColumn.value = this.waterColumn;
+    this.inkOverlay = new Mesh(geometry, ink);
+    // Before every other blended draw of the tactical pass: it is the ground's,
+    // and lies under all of them.
+    this.inkOverlay.renderOrder = -2;
+    this.scene.add(this.inkOverlay);
     this.scene.add(this.terrainMesh);
     this.buildOuterGround(grid, cells);
     if (this.apron !== null && this.apron.mesh === null) this.buildApron(grid, skins?.ring);
     this.cutOverview();
     this.terrainGrid = grid;
     this.groundShadows?.setGround(grid);
-    this.seabedCanvas = canvas;
-    this.seabedTexture = texture;
 
     // The fog is the water (water.ts). Exponential rather than linear, and
     // its density follows the dolly rather than the map: the colour is what
@@ -4396,7 +4253,7 @@ export class PerspectiveView {
    * hold, since `compile` hands back every material in the scene.
    *
    * Mid-match too, the owner's call on #1495: the first hull or structure of
-   * a kind not yet drawn holds the canvas the same way, and under High a roof
+   * a kind not yet drawn holds the canvas the same way, and so does a roof
    * turning to glass or back, which changes its program (`openRoofs`, #1829).
    * The HUD keeps drawing through the camera meanwhile, so its symbols slide
    * over a still world during a pan, and a resize leaves the canvas cleared
@@ -4412,13 +4269,13 @@ export class PerspectiveView {
     const renderer = this.renderer;
     if (renderer === null || !renderer.extensions.has('KHR_parallel_shader_compile')) return;
     const materials = renderer.compile(this.scene, this.camera);
-    // A program is keyed by where it draws, and under High the world layer
-    // draws into a target: those programs link on the driver's threads too.
+    // A program is keyed by where it draws, and a match's world layer draws
+    // into a target: those programs link on the driver's threads too.
     if (this.high.on) {
       const worlds = [this.scene];
       // Lamps burn on a landmark that still stands, and may fall. Its dust is a
       // scene of its own, and links here rather than in the frame of the fall,
-      // or of a switch to High while it is aloft.
+      // or of a context restored while it is aloft.
       const { dust } = this.environment;
       if (this.landmarkLamps.length > 0 || dust.puffs > 0) worlds.push(dust.scene);
       for (const world of worlds) {
@@ -4473,7 +4330,7 @@ export class PerspectiveView {
   }
 
   /**
-   * The world's own light at High (worldLights.ts): the vent embers, the
+   * The world's own light (worldLights.ts): the vent embers, the
    * civic lamps and the props that carry a licensed family, as the pools the
    * lit ground takes and the volumes the water shows. Stood with the dressing
    * from the same public ground, so it answers nothing a match does
@@ -4486,13 +4343,6 @@ export class PerspectiveView {
     this.sources = null;
     this.worldLights = [];
     this.lightSites = [];
-    if (!this.high.on) {
-      this.dropPools();
-      this.searchGround?.dispose();
-      this.searchGround = null;
-      this.high.setLights(new Float32Array(0));
-      return;
-    }
     const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
     // Whether or not the map stands a source: a searchlight is a hull's. A
     // delta moves the cells round it and no others, and the rest are the dearest
@@ -4582,7 +4432,6 @@ export class PerspectiveView {
    * bed that lies open: its tips are on the ground, where its pool stays.
    */
   private standVolumes(): void {
-    if (!this.high.on) return;
     const standing = this.lightSites.filter(
       ({ bed }) => bed === undefined || !this.environment.bedOpen(bed)
     );
@@ -4756,12 +4605,12 @@ export class PerspectiveView {
 
   /**
    * The ground delta path (#434): move the vertices within a cell of the
-   * change, re-shade those cells and their ring on the existing canvas, and
-   * leave the other sixteen thousand vertices and million pixels alone.
+   * change, re-bake those cells and their ring into the lit pixels, and leave
+   * the other sixteen thousand vertices and million pixels alone.
    *
    * The free-water study is outside that bargain, and was before #1891: its
    * rounding reads cells several away, so `patchHeightGrid` re-reads its
-   * whole grid. At High its delta now also reads the wall shade over the
+   * whole grid. Its delta also reads the wall shade over the
    * whole grid again (`shadeLid`) and stands the ground past the edge again
    * (`buildOuterGround`), inside the frame the delta arrives in. Its fixture
    * authors no delta, which is why neither is made local to the change. The
@@ -4772,9 +4621,8 @@ export class PerspectiveView {
     const terrain = this.terrain;
     const mesh = this.terrainMesh;
     const grid = this.terrainGrid;
-    const canvas = this.seabedCanvas;
-    const texture = this.seabedTexture;
-    if (terrain === null || mesh === null || grid === null || canvas === null || texture === null) {
+    const { litSurface } = this;
+    if (terrain === null || mesh === null || grid === null || litSurface === null) {
       this.rebuildTerrain();
       return [];
     }
@@ -4817,8 +4665,7 @@ export class PerspectiveView {
       patchGroundDetailCells(this.detailCells, terrain, touched, this.paved);
       this.detailTexture.needsUpdate = true;
       // Seats read their cell and its ring, which the rebake below covers.
-      // The lit ground's detail alone seats none (`litDetail`).
-      if (this.seabedDetail) {
+      if (this.seatsStones) {
         this.stones = stoneSeats(
           terrain,
           duneSource(this.mapId, terrain),
@@ -4834,15 +4681,14 @@ export class PerspectiveView {
     // and the heights a beam is cut by wait (`raiseRock`), a column of cells to
     // a call.
     const options = this.bakeOptions();
-    const { groundSeed: seed, seabedRange: range, stones, litSurface, searchGround } = this;
+    const { groundSeed: seed, seabedRange: range, stones, searchGround } = this;
     const cells = rebakeRect(terrain, touched, this.erodedGround);
     const late: LateWrite[] = [];
-    if (waits && litSurface !== null && searchGround !== null) {
+    if (waits && searchGround !== null) {
       const columns = columnsOf(cells, 1);
       const paint = columns.map((rect) => ([albedo, relief]: readonly Pixels[]) => {
         const lit = { ...litSurface.bake, albedo, relief } as LitBake;
-        bakeSeabedRect(canvas, terrain, seed, range, rect, stones, { ...options, lit });
-        texture.needsUpdate = true;
+        lightSeabed(lit, terrain, seed, range, rect, stones, options);
       });
       const groundY = (xM: number, yM: number) => this.groundYAt(xM, yM);
       const heights = columns.map(
@@ -4855,17 +4701,14 @@ export class PerspectiveView {
         { textures: [searchGround], calls: heights }
       );
     } else {
-      rebakeSeabedCells(canvas, terrain, seed, range, touched, stones, options);
-      texture.needsUpdate = true;
+      lightSeabed(litSurface.bake, terrain, seed, range, cells, stones, options);
     }
-    if (this.litSurface !== null) {
-      // The rebake wrote the touched pixels' shade back to none.
-      this.shadeLid(grid);
-      // The ground past the edge is the edge's, read on: built again whole.
-      this.buildOuterGround(grid, this.surveyCells);
-      this.litSurface.albedo.needsUpdate = true;
-      this.litSurface.relief.needsUpdate = true;
-    }
+    // The rebake wrote the touched pixels' shade back to none.
+    this.shadeLid(grid);
+    // The ground past the edge is the edge's, read on: built again whole.
+    this.buildOuterGround(grid, this.surveyCells);
+    litSurface.albedo.needsUpdate = true;
+    litSurface.relief.needsUpdate = true;
     // A delta can change a cell's biome, and the water's hue is its biome's.
     if (this.waterHue !== null) repaintWaterHue(this.waterHue, terrain);
 
@@ -4884,8 +4727,7 @@ export class PerspectiveView {
    * with their routes drawn on it (public map data — everyone sees the
    * passage, nobody sees who is in it), the map border as a rim line, and a
    * skirt falling away from the edge, so the world ends in deep water rather
-   * than in a void the fog never explains: a dark wall at Low, and at High
-   * the open water behind it.
+   * than in a void the fog never explains.
    */
   private buildTerrainDressing(terrain: TerrainPayload, grid: HeightGrid): void {
     this.edges = [];
@@ -4924,8 +4766,8 @@ export class PerspectiveView {
       geometry.setIndex(new BufferAttribute(shape.indices, 1));
       const material = worn.shift() ?? this.roofMaterial();
       const mesh = new Mesh(geometry, material);
-      // Under High the stone takes the rig's light, in the world pass.
-      if (this.high.on) mesh.layers.set(WORLD_LAYER);
+      // The stone takes the rig's light, in the world pass.
+      mesh.layers.set(WORLD_LAYER);
       this.terrainDressing.add(mesh);
       this.roofs.push({ mesh, material });
     }
@@ -5025,45 +4867,28 @@ export class PerspectiveView {
     );
     skirtGeometry.setIndex(skirtIndices);
     this.hangOnEdge(skirtGeometry);
-    // Fogged, unlike before the water landed (#836): the skirt is the wall
-    // the world ends at, and a wall that stays crisp while the seabed in
-    // front of it dissolves is the hard edge this whole change exists to
-    // remove. It falls away into the same water everything else does. The
-    // wall the lit world ends at belongs to its pass, and is that water
-    // itself (#2374).
-    const lit = this.high.on;
-    const skirt = new Mesh(
-      skirtGeometry,
-      lit
-        ? openWaterSurface()
-        : new MeshBasicMaterial({ color: 0x040a12, side: DoubleSide, toneMapped: false })
-    );
-    if (lit) skirt.layers.set(WORLD_LAYER);
+    // The skirt is the wall the world ends at, and a wall that stays crisp
+    // while the seabed in front of it dissolves is a hard edge. So it is the
+    // open water behind it, itself, and the world pass's to draw (#2374).
+    const skirt = new Mesh(skirtGeometry, openWaterSurface());
+    skirt.layers.set(WORLD_LAYER);
     this.terrainDressing.add(skirt);
   }
 
   private roofMaterial(): MeshBasicMaterial {
     // Double-sided: the underside is seen from inside a mouth, and the
-    // sides from either hand. Under High, opaque until it turns to glass:
+    // sides from either hand. Opaque until it turns to glass (`openRoofs`):
     // the world pass writes what survived the swim into alpha only for an
     // opaque program (water.ts `installWaterFog`), and a blended stone there
-    // took no water at all and drew flat black at range (#1829). Low blends
-    // it always, as it did, so opening a roof never changes its program.
+    // took no water at all and drew flat black at range (#1829).
     const material = new MeshBasicMaterial({
       vertexColors: true,
       toneMapped: false,
       side: DoubleSide,
-      transparent: !this.high.on,
     });
-    // Blended, it draws after the lamps it can hide, so it takes back their
-    // marks, and the halo falls on the stone and not round them (#2321).
-    coverLamps(material, !this.high.on);
     installDisplayVeil(material);
-    // Sorrowgate's Low frames were accepted on a plain roof, so its look keeps one (#2373).
-    if (this.look !== 'sorrowgate' || this.high.on) {
-      installRoofStone(material, this.high.on ? 'relief' : 'paint');
-    }
-    if (this.high.on) installLitRoof(material, LIT_ALBEDO_GAIN);
+    installRoofStone(material);
+    installLitRoof(material, LIT_ALBEDO_GAIN);
     return material;
   }
 
@@ -5274,24 +5099,21 @@ export class PerspectiveView {
       const material = this.roofs[id]!.material;
       const opacity = open.has(id) ? ROOF_OPEN_OPACITY : 1;
       if (material.opacity === opacity) continue;
+      const glass = opacity < 1;
       material.opacity = opacity;
       // Glass writes no depth, so what is under it draws as well as shows, and
       // a lamp under it keeps its mark.
-      material.depthWrite = opacity === 1;
-      coverLamps(material, opacity === 1 && !this.high.on);
-      // Under High only glass blends, and stone stays opaque for the world
-      // pass's fog (#1829). The switch is a program change, so the next
-      // `precompile` links it off the frame, as a new hull's kind is.
-      const glass = !this.high.on || opacity < 1;
-      if (material.transparent !== glass) {
-        material.transparent = glass;
-        material.needsUpdate = true;
-        this.sceneGrew = true;
-      }
-      // And High's glass blends by its opacity as a constant, so its alpha
+      material.depthWrite = !glass;
+      // Only glass blends, and stone stays opaque for the world pass's fog
+      // (#1829). The switch is a program change, so the next `precompile` links
+      // it off the frame, as a new hull's kind is.
+      material.transparent = glass;
+      material.needsUpdate = true;
+      this.sceneGrew = true;
+      // And the glass blends by its opacity as a constant, so its alpha
       // carries what of it survived the swim and the composite gives the
-      // water back what it took of the glass (#1832). Low's blend is Low's.
-      if (this.high.on) blendSwimByCoverage(material, opacity < 1 ? opacity : null);
+      // water back what it took of the glass (#1832).
+      blendSwimByCoverage(material, glass ? opacity : null);
     }
   }
 
@@ -5331,11 +5153,7 @@ export class PerspectiveView {
           terrain: padded,
           pads,
           mesh: null,
-          cells: null,
           grid: null,
-          canvas: null,
-          texture: null,
-          classes: null,
           lit: null,
         };
       }
@@ -5367,7 +5185,6 @@ export class PerspectiveView {
     apron.mesh.geometry.dispose();
     (apron.mesh.material as MeshBasicMaterial).map?.dispose();
     (apron.mesh.material as MeshBasicMaterial).dispose();
-    apron.cells?.dispose();
     apron.lit?.surface.relief.dispose();
     apron.lit?.rim.dispose();
     apron.lit?.silt?.strengthTexture.dispose();
@@ -5376,114 +5193,34 @@ export class PerspectiveView {
       terrain: apron.terrain,
       pads: apron.pads,
       mesh: null,
-      cells: null,
       grid: null,
-      canvas: null,
-      texture: null,
-      classes: null,
       lit: null,
     };
   }
 
   /**
-   * The apron's mesh and skin (docs/world-map.md §7.3–§7.4). Its skin is the
-   * mission's bake run over the padded ground on the mission's own terms —
-   * seed, rock top, depth range — so the colours meet at the edge; or the
-   * `ring` a board launch baked ahead, which is that bake (sessionSkins.ts).
-   * Unlit, like the mission mesh, and fogged like everything; then faded by
-   * plan distance from the mission, after the fog, to the deepest water the
-   * ramp has, which is the backdrop's darkness and the scene's clear colour.
+   * The apron: the region's own ground round a placed mission, under the
+   * mission's light (litApron.ts; docs/world-map.md §7.3–§7.4, #2369), in the
+   * mission ground's own chain and order, and its silt by its own cells on the
+   * mission's own pattern. Its bake is the mission's run over the padded ground
+   * on the mission's own terms — seed, rock top, depth range — so the two meet
+   * at the edge; or the `ring` a board launch baked ahead, which is that bake
+   * (sessionSkins.ts). It fades by plan distance from the mission, into the
+   * water it stands in.
    */
-  private buildApron(missionGrid: HeightGrid, ring?: SessionSkins['ring']): void {
+  private buildApron(missionGrid: HeightGrid, ring?: LitGroundSurface): void {
     const apron = this.apron;
     const terrain = this.terrain;
-    const region = this.worldRegion;
-    if (apron === null || terrain === null || region === null || this.renderer === null) return;
-    this.ensureOverview();
-    const overview = this.overview;
-    if (overview === null) return;
+    if (apron === null || terrain === null || this.renderer === null) return;
     const grid = buildHeightGrid(apron.terrain, this.groundSeed, this.groundRockTopM);
     const data = apronMesh(grid, missionGrid, apron.pads, terrain.cellM, this.seamHeight());
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(data.positions, 3));
     geometry.setAttribute('uv', new BufferAttribute(data.uvs, 2));
     geometry.setIndex(new BufferAttribute(data.indices, 1));
-    if (this.high.on) {
-      this.standLitApron(geometry, grid, ring !== undefined && 'bake' in ring ? ring : undefined);
-      return;
-    }
-    let canvas = ring !== undefined && !('bake' in ring) ? ring : undefined;
-    if (canvas === undefined) {
-      this.skinsBaked++;
-      canvas = bakeSeabed(apron.terrain, this.groundSeed, this.seabedRange);
-    }
-    const texture = new CanvasTexture(canvas);
-    texture.flipY = false;
-    texture.colorSpace = SRGBColorSpace;
-    const material = new MeshBasicMaterial({ map: texture, toneMapped: false });
-    // Shaded the way the mission's ground is (worldBorder.ts): its cells for
-    // the surface hook, the veil's shade on `color` (`shadeExterior`), the
-    // seam band into the overview's skin, and the fade to the backdrop behind
-    // it, ramped by §7.4's strength.
-    const border = this.borderUniforms();
-    const classes = surveyCellClasses(apron.terrain);
-    const cells = surveyCellTexture(apron.terrain, classes);
-    const detail = apronFrame(region, terrain.cellM).rect;
-    installApronShading(
-      material,
-      border,
-      {
-        cells,
-        cols: apron.terrain.cols,
-        rows: apron.terrain.rows,
-        cellM: apron.terrain.cellM,
-        padCols: apron.pads.west,
-        padRows: apron.pads.north,
-      },
-      BACKDROP_SPAN_M,
-      {
-        map: this.seamMap,
-        on: this.seamOn,
-        originM: [region.x, region.y],
-        sizeM: [WORLD.ATLAS_WIDTH_M, WORLD.ATLAS_HEIGHT_M],
-        detailRect: [detail.x, detail.y, detail.widthM, detail.heightM],
-        rival: this.apronRival,
-      }
-    );
-    if (this.look === 'sorrowgate') installGroundSurface(material);
-    // The arch study's distance grade (§11) reaches the apron's ground too.
-    if (this.look === 'sorrowgate' && ARCH_STUDY_ON) installDistanceGrade(material);
-    const mesh = new Mesh(geometry, material);
-    this.scene.add(mesh);
-    apron.mesh = mesh;
-    apron.cells = cells;
-    apron.grid = grid;
-    apron.canvas = canvas;
-    apron.texture = texture;
-    apron.classes = classes;
-    this.shadeExterior();
-  }
-
-  /**
-   * The apron at High (litApron.ts; docs/world-map.md §7.4, #2369): the same
-   * mesh under the mission's own light, in the lit ground's own chain and
-   * order, and its silt by its own cells on the mission's own pattern.
-   * One more draw of the world pass, in place of the one Low makes. The seam
-   * into the overview and the cells another region's detail owns are Low's
-   * alone: the overview and every other detail are not drawn at full strength,
-   * which is all High draws (`syncWater`).
-   */
-  private standLitApron(
-    geometry: BufferGeometry,
-    grid: HeightGrid,
-    baked?: LitGroundSurface
-  ): void {
-    const apron = this.apron;
-    const terrain = this.terrain;
-    if (apron === null || terrain === null || this.renderer === null) return;
-    if (baked === undefined) this.skinsBaked++;
+    if (ring === undefined) this.skinsBaked++;
     const surface =
-      baked ??
+      ring ??
       litApronSurface(
         apron.terrain,
         this.groundSeed,
@@ -5531,17 +5268,11 @@ export class PerspectiveView {
     });
   }
 
-  /**
-   * The fade's uniforms, one set for every exterior mesh: the mission
-   * rectangle once a session's ground has given it one, and nothing to fade
-   * before (strength 0 draws the whole world unfaded).
-   */
+  /** What the ring's fade reads: the mission's rectangle, and the veil's floor past it. */
   private borderUniforms(): BorderUniforms {
     const rect = this.missionRect() ?? { x: 0, y: 0, widthM: 0, heightM: 0 };
     this.border ??= {
       uBorderRect: { value: [] },
-      uBorderStrength: { value: this.borderStrength },
-      uFocusDepthM: this.backdrop.focusDepthUniform,
       uExteriorFloor: { value: [1, 1, 1] },
     };
     this.border.uBorderRect.value = [rect.x, rect.y, rect.widthM, rect.heightM];
@@ -5559,14 +5290,12 @@ export class PerspectiveView {
   /**
    * The overview's mesh (worldOverview.ts, docs/world-map.md §7.3), once for
    * the view's life: the atlas grid in atlas metres under a transform that
-   * puts the region's origin at the scene's, its skin, and the apron's fade
-   * from the same uniforms. Unlit, like the mission's ground. Shown once its
-   * skin has landed (`overviewSkin` bakes it between frames) and only while
-   * the fade is below full (`syncWater`): all of it lies past W, so at full
-   * strength every fragment would be the backdrop's colour, and where an
-   * overview rise stood between an orbited-out eye and the mission it would
-   * paint that colour over ground in play. Hidden, it takes no clicks either
-   * (`refusesPick`).
+   * puts the region's origin at the scene's, and its skin, whose light is
+   * painted in. Shown once that skin has landed (`overviewSkin` bakes it
+   * between frames), and on the chart alone (`syncWater`): all of it lies past
+   * W, where a mission's fade has left only water, and where an overview rise
+   * stood between an orbited-out eye and the mission it would stand over ground
+   * in play. Hidden, it takes no clicks either (`refusesPick`).
    */
   private ensureOverview(): void {
     const region = this.worldRegion;
@@ -5580,7 +5309,6 @@ export class PerspectiveView {
     geometry.setIndex(new BufferAttribute(indices, 1));
     geometry.setDrawRange(0, overviewIndices(grid, [], indices));
     const material = new MeshBasicMaterial({ toneMapped: false });
-    installOverviewShading(material, this.borderUniforms(), BACKDROP_SPAN_M);
     const mesh = new Mesh(geometry, material);
     // Render transform only: the data stays in atlas metres (§7.2).
     mesh.position.set(-region.x, 0, -region.y);
@@ -5589,7 +5317,6 @@ export class PerspectiveView {
     this.scene.add(mesh);
     const overview = { mesh, holes: '', ready: false };
     this.overview = overview;
-    this.shadeExterior();
     overviewSkin().then(
       (canvas) => {
         // A view torn down while the bake ran has nothing to put it on.
@@ -5600,12 +5327,11 @@ export class PerspectiveView {
         material.map = texture;
         material.needsUpdate = true;
         this.seamMap.value = texture;
-        this.seamOn.value = 1;
         overview.ready = true;
       },
       () => {
-        // No skin, no overview: the apron keeps its own colour, its last
-        // 500 m feathered to the backdrop as on #1461 (uSeamOn stays 0).
+        // No skin, no overview, and no detail cut into it: the board draws
+        // over the backdrop's water alone.
       }
     );
   }
@@ -5682,30 +5408,26 @@ export class PerspectiveView {
    * detailResidency.ts), and show them: every placed region but the
    * session's, by how wide one of its overview cells projects at its nearest
    * point, and whether its box is in view. Only while the overview is drawn:
-   * detail is cut into it, so none is wanted before its skin lands or at full
-   * strength, where all of it would be the backdrop's colour. A region let go
-   * is hidden and kept until a third would make it one too many. The overview
-   * is then cut where detail is drawn.
+   * detail is cut into it, so none is wanted before its skin lands, nor in a
+   * match, whose exterior is its own ring and the water past it. A region let
+   * go is hidden and kept until a third would make it one too many. The
+   * overview is then cut where detail is drawn.
    *
    * On a return (`releaseGround`) the session's own region is asked for
    * first whatever the camera, and built hidden under the session's ground,
-   * which still takes its slot. The first frame after the ramp-out that it
-   * is built — or has failed, when the overview takes its place — the
-   * session's ground goes and the baseline is drawn in the same frame.
+   * which still takes its slot. The first frame that it is built — or has
+   * failed, when the overview takes its place — the session's ground goes and
+   * the baseline is drawn in the same frame.
    */
   private syncDetail(): void {
     const residency = this.residency;
     const home = this.worldRegion;
     if (residency === null || home === null) return;
     const leaving = this.groundLeaving && this.terrainMesh !== null;
-    if (
-      leaving &&
-      // High's ring is lit and the board is not, so a return at High holds the
-      // session's frame whole until the board's ground can take its place: one
-      // cut, and no lit ground under an unlit world (§7.6 step 4, #2369).
-      (this.high.on || this.borderStrength === 0) &&
-      (residency.get(home.id) !== undefined || residency.hasFailed(home.id))
-    ) {
+    // The ring is lit and the board is not, so a return holds the session's
+    // frame whole until the board's ground can take its place: one cut, and no
+    // lit ground under an unlit world (§7.6 step 4, #2369).
+    if (leaving && (residency.get(home.id) !== undefined || residency.hasFailed(home.id))) {
       this.clearTerrain();
       this.onGroundGone?.();
       this.syncDetail();
@@ -5757,18 +5479,13 @@ export class PerspectiveView {
     if (leaving) drawn.delete(home.id);
     for (const id of residency.residentIds()) residency.get(id)!.mesh.visible = drawn.has(id);
     // Where two drawn details share cells, each draws only the cells it owns
-    // by place (§7.3, #1528). The session's apron is listed first, so it wins
-    // a tie; it is drawn until its ground goes, the ramp-out included. The
-    // others follow by id, so on the board a tie never turns on which region
-    // arrived first.
+    // by place (§7.3, #1528). Taken by id, so a tie never turns on which
+    // region arrived first.
     const details = [...drawn]
       .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
       .map((id) => residency.get(id)!);
-    const sharing: DrawnDetail[] =
-      (this.apron?.mesh ?? null) === null ? [] : [{ region: home, rival: this.apronRival }];
-    for (const detail of details) sharing.push({ region: detail.region, rival: detail.rival });
-    assignRivals(sharing, home);
-    const regions = sharing.map((d) => d.region);
+    assignRivals(details, home);
+    const regions = details.map((detail) => detail.region);
     for (const detail of details) this.standOwnedProps(detail, regions);
     this.cutOverview();
   }
@@ -5777,13 +5494,12 @@ export class PerspectiveView {
    * Build one region's detail where no session holds it, a step at a time
    * (§7.5's request): its authored ground with the map's baseline in the
    * middle, its grid eased into the overview by the seam as the apron is, its
-   * skin baked in slices between frames, then its mesh, shaded and faded as
-   * the apron is and placed by its transform, with its map's props standing
+   * skin baked in slices between frames, then its mesh, eased into the
+   * overview's skin and placed by its transform, with its map's props standing
    * on it (#1488). It gives up between steps when
    * the residency lets the region go, and holds nothing then. No look's
-   * surface hook is chained (`installGroundSurface`, which the apron takes
-   * under Sorrowgate's look): a region drawn without its session is the
-   * board's, and how it looks there is #1462's.
+   * surface hook is chained (`installGroundSurface`): a region drawn without
+   * its session is the board's, and how it looks there is #1462's.
    */
   private async loadRegionDetail(id: string, signal: AbortSignal): Promise<RegionDetail> {
     const region = worldRegionById(id);
@@ -5849,38 +5565,20 @@ export class PerspectiveView {
       widthM: atlas.widthM,
       heightM: atlas.heightM,
     };
-    const cellsTexture = surveyCellTexture(terrain, surveyCellClasses(terrain));
     const rival = detailRival();
-    const frame = installApronShading(
-      material,
-      this.borderUniforms(),
-      {
-        cells: cellsTexture,
-        cols: terrain.cols,
-        rows: terrain.rows,
-        cellM: terrain.cellM,
-        padCols: Math.round(-rect.x / terrain.cellM),
-        padRows: Math.round(-rect.y / terrain.cellM),
-      },
-      BACKDROP_SPAN_M,
-      {
-        map: this.seamMap,
-        on: this.seamOn,
-        originM: [home.x, home.y],
-        sizeM: [WORLD.ATLAS_WIDTH_M, WORLD.ATLAS_HEIGHT_M],
-        detailRect: [rect.x, rect.y, rect.widthM, rect.heightM],
-        rival,
-      }
-    );
+    const frame = installDetailShading(material, {
+      map: this.seamMap,
+      originM: [home.x, home.y],
+      sizeM: [WORLD.ATLAS_WIDTH_M, WORLD.ATLAS_HEIGHT_M],
+      detailRect: [rect.x, rect.y, rect.widthM, rect.heightM],
+      rival,
+    });
     const mesh = new Mesh(geometry, material);
     // Render transform only, as the overview's: the data stays in its own metres.
     mesh.position.set(rect.x, 0, rect.y);
     mesh.updateMatrixWorld();
     mesh.visible = false;
     this.scene.add(mesh);
-    // Under the veil's shade from its first frame: it is not resident yet, so
-    // `shadeExterior` would pass it by.
-    this.tintExterior(material);
     // The props the map's ground stands, on the map's own heights, which this
     // detail draws: the placements and the ground the session's layer stands
     // on the room's first ground, so the join and the return's swap trade like
@@ -5890,7 +5588,7 @@ export class PerspectiveView {
     // on their own map alone, and no placed map lies within W of another's
     // (the pilot's and the Banding Ground's stand 17.5 km apart); nor shades
     // them, since the veil is cleared before a return lets go.
-    const props = new EnvironmentLayer(this.look);
+    const props = new EnvironmentLayer(this.look, { chart: true });
     const patchX = region.x - atlas.x;
     const patchY = region.y - atlas.y;
     props.group.position.set(patchX, 0, patchY);
@@ -5911,7 +5609,6 @@ export class PerspectiveView {
     mesh.add(props.group);
     return {
       mesh,
-      cells: cellsTexture,
       terrain,
       mission,
       pads,
@@ -5936,7 +5633,7 @@ export class PerspectiveView {
   private restandDetailProps(detail: RegionDetail): void {
     detail.mesh.remove(detail.props.group);
     detail.props.destroy();
-    const props = new EnvironmentLayer(this.look);
+    const props = new EnvironmentLayer(this.look, { chart: true });
     const atlas = detailRect(detail.region);
     props.group.position.set(detail.region.x - atlas.x, 0, detail.region.y - atlas.y);
     props.setReducedMotion(this.swayHeld);
@@ -5994,7 +5691,6 @@ export class PerspectiveView {
     detail.mesh.geometry.dispose();
     (detail.mesh.material as MeshBasicMaterial).map?.dispose();
     (detail.mesh.material as MeshBasicMaterial).dispose();
-    detail.cells.dispose();
   }
 
   private disposeOverview(): void {
@@ -6006,7 +5702,6 @@ export class PerspectiveView {
     (mesh.material as MeshBasicMaterial).dispose();
     this.overview = null;
     this.seamMap.value = null;
-    this.seamOn.value = 0;
   }
 
   /**
@@ -6041,7 +5736,7 @@ export class PerspectiveView {
       touched.row0 <= 1 ||
       touched.col1 >= terrain.cols - 2 ||
       touched.row1 >= terrain.rows - 2;
-    const { mesh, grid, canvas, texture } = apron;
+    const { mesh, grid } = apron;
     if (!reachesEdge || mesh === null || grid === null || missionGrid === null) return [];
     const shifted: CellRect = {
       col0: touched.col0 + west,
@@ -6069,14 +5764,6 @@ export class PerspectiveView {
     positions.needsUpdate = true;
     mesh.geometry.computeBoundingSphere();
     mesh.geometry.computeBoundingBox();
-    if (apron.classes !== null && apron.cells !== null) {
-      patchSurveyCellClasses(apron.classes, apron.terrain, shifted);
-      apron.cells.needsUpdate = true;
-    }
-    if (canvas !== null && texture !== null) {
-      rebakeSeabedCells(canvas, apron.terrain, this.groundSeed, this.seabedRange, shifted);
-      texture.needsUpdate = true;
-    }
     if (apron.lit === null) return [];
     const { surface, silt } = apron.lit;
     if (silt !== null) patchApronSilt(silt, apron.terrain, shifted);
@@ -6098,14 +5785,13 @@ export class PerspectiveView {
   }
 
   /**
-   * The veil over the exterior, the apron and the overview alike: its floor,
-   * the shade of ground nobody hears, while anyone in the mission is
-   * listening (docs/ui-ux.md §4.5) — nothing outside a placed mission can be
-   * heard (docs/world-map.md §7.1) — and clear while nobody is, when the
-   * mission's own field is clear everywhere too. One uniform for every
-   * exterior mesh, in display terms, which the fade drains the exterior
-   * toward as it darkens (worldBorder.ts `borderFadeFragment`), so it costs no
-   * vertex walk and the apron's seam band and the overview share it.
+   * The veil over the ring round a placed mission: its floor, the shade of
+   * ground nobody hears, while anyone in the mission is listening
+   * (docs/ui-ux.md §4.5) — nothing outside a placed mission can be heard
+   * (docs/world-map.md §7.1) — and clear while nobody is, when the mission's
+   * own field is clear everywhere too. One uniform, in display terms, which the
+   * ring drains toward across its fade (litApron.ts), so it costs no vertex
+   * walk.
    */
   private shadeExterior(): void {
     const floor = this.veilFloor();
@@ -6116,15 +5802,6 @@ export class PerspectiveView {
   private veilFloor(): { r: number; g: number; b: number } {
     const k = this.veil.listening ? Math.min(1, Math.max(0, this.veilIntensity)) : 0;
     return veilShade(0, k);
-  }
-
-  /**
-   * An exterior material's own colour stays white: the veil reaches it through
-   * the fade's uniform (`shadeExterior`), never through a linear tint.
-   */
-  private tintExterior(material: MeshBasicMaterial): void {
-    material.color.setRGB(1, 1, 1);
-    this.shadeExterior();
   }
 
   /**
@@ -6337,7 +6014,7 @@ export class PerspectiveView {
   /**
    * The entities this snapshot's `Lost` events name, each with the way it had on: read
    * before the arrays are replaced, since the motion forgets a hull the tick it leaves
-   * them. At both qualities, since the quality may change before the hull leaves.
+   * them.
    */
   private markLost(snapshot: EchoSnapshot): void {
     this.lostNow.clear();
@@ -6356,10 +6033,6 @@ export class PerspectiveView {
    * left is dropped as before, and so is a site or a hull whose model is not built yet: a
    * flat sprite has nothing to keep. No hit's spray is thrown for a loss: the owner picked
    * the hull going dark over the spray, and the frames picked from show only its trail.
-   *
-   * At High alone, by the owner's call of 28 December 2026: the look is in development, and
-   * Low does not move for one. There a lost entity leaves between two frames, as it always
-   * did, and the probe still says where.
    */
   private loseHandle(group: Group, handle: EntityHandle, id: number): void {
     const way = this.lostNow.get(id);
@@ -6368,7 +6041,7 @@ export class PerspectiveView {
       const at = model === null ? handle.mesh.position : model.root.position;
       this.lastLossAt = { x: at.x, z: at.z, depthM: -at.y / DEPTH_VISUAL_M_PER_M };
     }
-    if (way === undefined || model === null || !this.high.on) {
+    if (way === undefined || model === null) {
       this.dropHandle(group, handle);
       return;
     }
@@ -6468,19 +6141,12 @@ export class PerspectiveView {
     // The model path: swap in the approved mesh the moment its template is
     // ready. A construction site passes modelDesc null and stays schematic
     // (gate 1's scaffold register) until commissioned.
-    // At High an own model draws from a template of its own, whose cladding
-    // the world pass lights (rosterModels.ts `highVariant`), so that is part
-    // of the key: a quality switch swaps a model the next time it is placed,
-    // and the one it had keeps drawing until the other is built. A contact's
-    // keeps Low's template (`EntitySpec.contact`).
-    const lit = spec.modelDesc !== null && highVariant(this.high.on, spec.contact !== true);
-    const modelKey = lit ? `${spec.modelCacheKey}:high` : spec.modelCacheKey;
-    if (spec.modelDesc !== null && handle.modelKey !== modelKey) {
-      const instance = rosterModelInstance(spec.modelDesc, this.look, lit);
+    if (spec.modelDesc !== null && handle.modelKey !== spec.modelCacheKey) {
+      const instance = rosterModelInstance(spec.modelDesc, this.look, handle.own);
       if (instance !== null) {
         if (handle.model !== null) this.models.detach(handle.model);
         handle.model = instance;
-        handle.modelKey = modelKey;
+        handle.modelKey = spec.modelCacheKey;
         handle.planKey = slugFor(spec.modelDesc);
         this.models.attach(instance);
         this.sceneGrew = true;
@@ -6521,7 +6187,7 @@ export class PerspectiveView {
       const material = handle.mesh.material as MeshBasicMaterial;
       material.opacity = spec.dimmed ? 0.45 : 1;
       // At full strength a sprite hides the lamps behind it, and it blends, so
-      // it draws after them and takes their marks back, as a closed roof does.
+      // it draws after them and takes their marks back.
       coverLamps(material, !spec.dimmed);
     }
     handle.shadowRadius =
@@ -6588,9 +6254,9 @@ export class PerspectiveView {
     // true-scale shadow under an exaggerated hull reads as the wrong depth.
     // Both are placed on every look; the study's plumbs are kept undrawn.
     this.cues.setPlumb(handle.cue, x, y, groundY + 1, z);
-    // At High an own entity's shadow is its hull's own shape, laid from what is
-    // placed here (`layGroundShadows`), so its disc draws nothing.
-    const disc = this.groundShadows !== null && handle.own ? 0 : handle.shadowRadius;
+    // An own entity's shadow is its hull's own shape, laid from what is placed
+    // here (`layGroundShadows`), so its disc draws nothing.
+    const disc = handle.own ? 0 : handle.shadowRadius;
     this.cues.setShadow(handle.cue, x, groundY + 2, z, disc);
   }
 
@@ -6667,8 +6333,8 @@ export class PerspectiveView {
    * Every standing chimney's mouth on the session's map, world metres, in
    * placement order: the probe's. A capture picks the one its target names,
    * since the first is not the nearest to anything (#2211). It follows the
-   * public terrain, the graphics quality and which models have loaded, never
-   * the match, so the list tells a player nothing.
+   * public terrain and which models have loaded, never the match, so the list
+   * tells a player nothing.
    */
   private ventPlumeSites(): { x: number; z: number; depthM: number }[] {
     return this.environment.ventSites.map((site) => ({
@@ -6698,8 +6364,7 @@ export class PerspectiveView {
     for (const unit of this.units) {
       const handle = this.unitHandles.get(unit.id);
       const model = handle?.model ?? null;
-      // A hull still drawn as its sprite has no lamp to throw a beam from
-      // yet, and neither has one on the template Low draws.
+      // A hull still drawn as its sprite has no lamp to throw a beam from yet.
       if (handle === undefined || model === null || handle.mesh.visible) continue;
       const drawn = model.template.hullLamps;
       if (drawn === null) continue;
@@ -7274,30 +6939,16 @@ export class PerspectiveView {
       : -this.focusY() / DEPTH_VISUAL_M_PER_M;
     this.backdrop.update(this.camera, focusDepthM);
     this.focusDepthNowM = focusDepthM;
+    // A placed mission's border is whole from its first frame until its ground
+    // goes, and the world past it is a chart, never drawn beside lit water
+    // (#2369): a mission's frame pays nothing for the world (#1459).
     const rect = this.worldRegion === null ? null : this.missionRect();
     if (rect !== null) {
-      // Whole at once at High, and until the session's ground goes: the world
-      // past the ring is a chart, and is never drawn beside lit water (#2369).
-      this.borderStrength = this.high.on
-        ? 1
-        : stepBorderStrength(
-            this.borderStrength,
-            this.borderTarget,
-            this.borderAt === null ? 0 : now - this.borderAt,
-            this.swayHeld
-          );
-      this.borderAt = now;
-      if (this.border !== null) this.border.uBorderStrength.value = this.borderStrength;
-      this.snow.setBorder(rect, this.borderStrength);
-      if (this.high.on) {
-        this.high.setBorder([rect.x, rect.y, rect.widthM, rect.heightM], this.borderStrength);
-      }
+      this.snow.setBorder(rect);
+      this.high.setBorder(rect);
     }
-    // At full strength every overview fragment is the backdrop behind it, so
-    // it is not drawn: a mission's frame pays for the world only while the
-    // fade is coming in or going out, or before there is one (#1459).
     if (this.overview !== null) {
-      this.overview.mesh.visible = this.overview.ready && this.borderStrength < 1;
+      this.overview.mesh.visible = this.overview.ready && this.charting;
     }
     const pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
     const projectionScalePx =
@@ -7332,14 +6983,6 @@ export class PerspectiveView {
     // Not the water, but it swims in it: the stipple fades with the same
     // reach and sizes its dots on the same projection scale as the snow.
     this.life.update({
-      now,
-      eye: this.camera.position,
-      reachM: this.waterReach,
-      waterDensity: this.waterDensity,
-      projectionScalePx,
-      pixelRatio,
-    });
-    this.environment.setDecorationFrame({
       now,
       eye: this.camera.position,
       reachM: this.waterReach,
@@ -7470,27 +7113,22 @@ export class PerspectiveView {
     if (this.scene.fog instanceof FogExp2) {
       this.scene.fog.density = fogDensityFor(this.distance, this.waterDensity, this.waterStudy);
     }
-    // The column is High's alone (docs/art-direction.md, "The crater from
-    // above"): Low's ground and its ink never read it.
-    this.waterColumn = this.high.on
-      ? waterColumnDensity(this.distance, this.waterDensity, this.waterStudy)
-      : 0;
+    this.waterColumn = waterColumnDensity(this.distance, this.waterDensity, this.waterStudy);
     if (this.inkColumn !== null) this.inkColumn.value = this.waterColumn;
     // The walls' shade comes in on the same knee, by the owner's call (#1950):
     // baked at every camera, it is taken only past the dolly the column is.
-    LID_SHADE_UNIFORMS.uLidShade.value =
-      this.high.on && this.waterStudy ? lidShadeWeight(this.distance) : 0;
-    // The arch study's distance grade breathes with the same dolly (§11).
+    LID_SHADE_UNIFORMS.uLidShade.value = this.waterStudy ? lidShadeWeight(this.distance) : 0;
+    // The distance grade on the chart's props breathes with the same dolly
+    // (docs/sorrowgate-arch-study.md §11).
     if (ARCH_STUDY_ON) setDistanceGrade(this.distance, this.waterDensity);
 
-    // High's pools and volumes hold each family's token in a texture and in
+    // The pools and volumes hold each family's token in a texture and in
     // instances, so a palette changed mid-match stands them again, once
-    // (docs/style-neon-noir.md "Rule 5 in the colour-vision palettes"). Low
-    // holds none: its embers read the token on their bucket below, and the
-    // layer lays its props' own (environmentLayer.ts `wearWorldLight`).
+    // (docs/style-neon-noir.md "Rule 5 in the colour-vision palettes"). The
+    // embers read the token on their bucket below, and the layer lays its
+    // props' own (environmentLayer.ts `wearWorldLight`).
     // So does a landmark whose model lands, whose lamps are read off it.
-    const lampsLanded =
-      this.high.on && this.environment.landmarkLamps !== this.landmarkLamps.length;
+    const lampsLanded = this.environment.landmarkLamps !== this.landmarkLamps.length;
     if ((lampsLanded || this.worldLightPalette !== ACTIVE_PALETTE.name) && this.terrain !== null) {
       this.standWorldLights(this.terrain);
       this.emberBucket = -1;
@@ -7627,12 +7265,12 @@ export class PerspectiveView {
       this.queueTimer?.end();
       renderer.info.reset();
     }
-    // High's beams are aimed before the frame's clock starts, since whether
-    // a lamp looks at all names the frame's first pass.
+    // The beams are aimed before the frame's clock starts, since whether a
+    // lamp looks at all names the frame's first pass.
     let casting = false;
     if (this.high.on) {
-      // High: the world layer lit and composited, then the tactical layer
-      // over it on the canvas, as Low draws it (highFrame.ts).
+      // A match: the world layer lit and composited, then the tactical layer
+      // over it on the canvas (highFrame.ts).
       this.enterWorldLayer();
       // The pools are this ground's, and a model's template is the page's.
       const terrain = this.terrain;
@@ -7688,10 +7326,11 @@ export class PerspectiveView {
             dust: this.environment.dust,
           })
         );
-      } else {
+      } else if (this.charting) {
         renderer.render(this.scene, this.camera);
         passes.push('canvas');
       }
+      // Neither is a match whose context is lost: nothing is drawn in its place.
       this.connParts.mark('world', performance.now());
       // A capture reads the canvas before the halo, inside this frame.
       const captured =
@@ -7858,8 +7497,8 @@ export class PerspectiveView {
       }
       (window as unknown as { __perspectiveLamps?: () => unknown }).__perspectiveLamps = () =>
         this.lampReading();
-      // The drawn beams, empty at Low (docs/screenshots/issue-1836):
-      // what a capture reads a shadow by.
+      // The drawn beams (docs/screenshots/issue-1836): what a capture reads a
+      // shadow by.
       (
         window as unknown as { __perspectiveSearchlights?: () => unknown }
       ).__perspectiveSearchlights = () => this.searchReading;
@@ -7897,14 +7536,6 @@ export class PerspectiveView {
       ) => {
         this.setLampHalos(on);
         return this.halo.state;
-      };
-      // The Graphics quality's capture switch (docs/screenshots/issue-1801):
-      // a Low and High pair on one page, beside the setting a player uses.
-      (
-        window as unknown as { __perspectiveQuality?: (quality: GraphicsQuality) => unknown }
-      ).__perspectiveQuality = (quality: GraphicsQuality) => {
-        this.setGraphicsQuality(quality);
-        return this.qualityState;
       };
       // The chromatic split's capture switch (tools/render-stack/split-cost.mjs):
       // its on/off pair for gate 6. Players have no setting (art-direction.md).
@@ -8053,8 +7684,8 @@ export class PerspectiveView {
       waterReachM: Math.round(this.waterReach),
       waterDensity: Number(this.waterDensity.toFixed(2)),
       // The depth of water that leaves 1/e of a floor's light this frame, or
-      // 0 where the column over a floor takes none: every shipped map, the
-      // Low quality, and the study's High under its knee (#1891).
+      // 0 where the column over a floor takes none: every shipped map, and the
+      // study under its knee (#1891).
       waterColumnM: this.waterColumn > 0 ? Math.round(1 / this.waterColumn) : 0,
       // How much of the walls' baked shade the lit ground takes this frame, 0
       // to 1: none under the column's knee, so the cameras a player commands
@@ -8085,13 +7716,12 @@ export class PerspectiveView {
       drawCalls: info?.render.calls ?? 0,
       triangles: info?.render.triangles ?? 0,
       passes: this.framePasses,
-      // The continuous world (docs/world-map.md §7): how far the fade has
-      // come in, and whether the overview was in the frame (#1459).
+      // The continuous world (docs/world-map.md §7): whether the overview was
+      // in the frame (#1459).
       world:
         this.worldRegion === null
           ? null
           : {
-              borderStrength: Number(this.borderStrength.toFixed(3)),
               overviewDrawn: this.overview?.mesh.visible === true,
               // A session's ground, and whether a return is letting it go (§7.6 step 4).
               sessionGround: this.terrainMesh !== null,
@@ -8118,11 +7748,10 @@ export class PerspectiveView {
       split: this.split.state,
       splitBytes: this.split.bytes,
       canvasStencilBits: this.canvasStencilBits,
-      // The Graphics quality (gate 6): what was asked, what is drawn, what
-      // the High frame holds, and the GPU time High is bounded by.
-      graphicsQuality: {
-        asked: this.qualityAsked,
-        drawn: this.qualityState,
+      // The lit frame (gate 6): whether it is on, as a match's is and the
+      // chart's is not, what it holds, and the GPU time it is bounded by.
+      high: {
+        on: this.high.on,
         targetBytes: this.high.bytes,
         groundBytes: this.litSurface === null ? 0 : litGroundBytes(this.litSurface),
         // The ground past the map's edge, where one stands (outerGround.ts):
@@ -8143,9 +7772,6 @@ export class PerspectiveView {
         groundShadowTiles: this.groundShadows?.tiled ?? 0,
         groundShadowBytes: this.groundShadows?.bytes ?? 0,
         frameGpuBudgetMs: HIGH_GRAPHICS.FRAME_GPU_MS,
-        // And the counts Low is bounded by, which capture.mjs holds a frame to.
-        frameCallBudget: LOW_GRAPHICS.FRAME_CALLS,
-        frameTriangleBudget: LOW_GRAPHICS.FRAME_TRIANGLES,
       },
       textures: info?.memory.textures ?? 0,
       // What the GPU shades: the capped pixel ratio, and the drawing buffer

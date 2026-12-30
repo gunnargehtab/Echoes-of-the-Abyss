@@ -10,8 +10,7 @@
  *
  * Own force only, and every input is resolved: the event names an entity of the player's,
  * and the wreck starts where that entity was last drawn. It is a draw and no entity: it
- * holds no cell, takes no order and nothing reads it. High alone draws it, by the owner's
- * call of 28 December 2026: the look is in development, and Low does not move for one.
+ * holds no cell, takes no order and nothing reads it.
  *
  * This file is the wreck's shape in time, as numbers a test can hold, the list of wrecks
  * alive, and the one shader patch. The view says when one starts
@@ -227,7 +226,7 @@ export class Wrecks {
     }
   }
 
-  /** Let every wreck go at once: a new match, or the quality they were drawn at left. */
+  /** Let every wreck go at once: a new match. */
   clear(): void {
     for (const wreck of this.alive) this.models.detach(wreck.model);
     this.alive.length = 0;
@@ -242,7 +241,7 @@ const WRECK_BLEND_KEY = ':wreck-blend-1';
 
 /**
  * Make a material discard what its instance has lost. A hash and no blend: the cladding
- * stays opaque, so it keeps writing depth, and at High the world pass's alpha keeps
+ * stays opaque, so it keeps writing depth, and the world pass's alpha keeps
  * meaning what the swim spared (highFrame.ts) where a blend would have written a share of
  * the hull there. A finish that mixes its own colour writes a whole alpha over the
  * material's (coats.ts), so what is left is put in just before the hash reads it.

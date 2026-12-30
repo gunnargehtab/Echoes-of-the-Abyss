@@ -505,7 +505,9 @@ Review screenshots are in `docs/screenshots/issue-836/`, the same five frames as
 `issue-831/` so the pair can be read against each other. They predate #1016: the fog mixed
 its linear ramp into a fragment three had already encoded, so fogged ground sank toward black,
 below the backdrop it should meet. `docs/screenshots/issue-1016/` pairs frames before and
-after the fix, with `tools/render-stack/fog.mjs` measuring the meeting.
+after the fix, and holds what a script since removed measured of the meeting. In a match
+the composite adds that water now, lit ([art-direction.md](art-direction.md#reading-the-water)); the
+fog and the backdrop below are the chart's.
 
 What the phase settled:
 
@@ -524,8 +526,8 @@ What the phase settled:
   700 m over Ventfront's north trench, the backdrop beside the far trench is graded 842 to
   1,162 m, 897 m at the median, and reads a median sRGB (6, 22, 32) over the trench's
   (3, 8, 14).
-  `tools/render-stack/fog.mjs` measures it, and `docs/screenshots/issue-1023/` holds the
-  frame and readings, taken on SwiftShader; the module's seam reading there matches #1016's
+  `docs/screenshots/issue-1023/` holds the
+  frame and readings, taken on SwiftShader; its seam reading matches #1016's
   GPU one to the level.
 - **The camera has no depth, and this is where that first mattered.** The column is drawn
   at 0.22 world-metres per metre, so at the home dolly the eye sits 8,946 m *above* the

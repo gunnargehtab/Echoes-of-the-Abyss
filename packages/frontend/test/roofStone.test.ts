@@ -97,14 +97,12 @@ describe('the grain of a roof (#2373)', () => {
   });
 
   it('is one gain on all three channels, so a roof never takes a biome’s hue', () => {
-    for (const mode of ['paint', 'relief'] as const) {
-      const main = roofStoneMain(mode);
-      const writes = main.match(/diffuseColor[^\n]*=[^\n]*/g);
-      assert.deepEqual(writes, [
-        `diffuseColor.rgb = roofScale(diffuseColor.rgb, min(gGain, ${1 + TERRAIN_LIFT.BAKE}));`,
-      ]);
-      assert.match(main, /float gGain = /, 'a number, never a colour');
-    }
+    const main = roofStoneMain();
+    const writes = main.match(/diffuseColor[^\n]*=[^\n]*/g);
+    assert.deepEqual(writes, [
+      `diffuseColor.rgb = roofScale(diffuseColor.rgb, min(gGain, ${1 + TERRAIN_LIFT.BAKE}));`,
+    ]);
+    assert.match(main, /float gGain = /, 'a number, never a colour');
     assert.ok(!/0x|uBiome|fill/i.test(ROOF_STONE_PARS), 'and nothing in it knows a colour');
   });
 
@@ -170,20 +168,18 @@ describe('the grain of a roof (#2373)', () => {
     }
   });
 
-  it('is every map’s but Sorrowgate’s, whose frames were accepted on a plain roof', () => {
+  it('is on every roof a match draws, Sorrowgate’s with the rest', () => {
     for (const look of ['standard', 'sorrowgate'] as const) {
       const view = new PerspectiveView(look);
       const gl = new HeadlessWebGLRenderer();
       const host = createHost(1280, 720) as unknown as HTMLElement;
       view.mount(host, () => gl.asRenderer(), gl.environment);
       try {
-        view.setGraphicsQuality('low');
         view.setTerrain(twoBiomes());
         const { roofs } = view as unknown as { roofs: { material: MeshBasicMaterial }[] };
         assert.ok(roofs.length > 0, 'the premise: a roof stands');
         for (const { material } of roofs) {
-          const grained = material.customProgramCacheKey().includes(':roof-stone-');
-          assert.equal(grained, look === 'standard', `${look}: ${grained ? 'grained' : 'plain'}`);
+          assert.match(material.customProgramCacheKey(), /:roof-stone-/, look);
         }
       } finally {
         view.destroy();
@@ -191,32 +187,25 @@ describe('the grain of a roof (#2373)', () => {
     }
   });
 
-  it('lands under the veil, and hands High its slope instead of a painted light', () => {
-    const low = new MeshBasicMaterial({ vertexColors: true });
-    installDisplayVeil(low);
-    installRoofStone(low, 'paint');
-    const painted = compiled(low);
-    assert.ok(painted.vertexShader.includes(`attribute vec3 ${ROOF_GRAIN_ATTRIBUTE};`));
+  it('lands under the veil, and hands the light its slope', () => {
+    const roof = new MeshBasicMaterial({ vertexColors: true });
+    installDisplayVeil(roof);
+    installRoofStone(roof);
+    installLitRoof(roof, LIT_ALBEDO_GAIN);
+    const { vertexShader, fragmentShader, uniforms } = compiled(roof);
+    assert.ok(vertexShader.includes(`attribute vec3 ${ROOF_GRAIN_ATTRIBUTE};`));
+    assert.ok(vertexShader.includes(VEIL_SHADE_ATTRIBUTE));
     assert.ok(
-      painted.fragmentShader.indexOf('roofScale(diffuseColor.rgb') <
-        painted.fragmentShader.indexOf('echoesDisplayVeil( diffuseColor.rgb'),
+      fragmentShader.indexOf('roofScale(diffuseColor.rgb') <
+        fragmentShader.indexOf('echoesDisplayVeil( diffuseColor.rgb'),
       'the veil drains the finished stone'
     );
-    assert.ok(painted.vertexShader.includes(VEIL_SHADE_ATTRIBUTE));
-    assert.ok(!painted.fragmentShader.includes(ROOF_TILT), 'Low has no light to tilt it to');
-    assert.ok('uRoofNoise' in painted.uniforms);
-
-    const high = new MeshBasicMaterial({ vertexColors: true });
-    installDisplayVeil(high);
-    installRoofStone(high, 'relief');
-    installLitRoof(high, LIT_ALBEDO_GAIN);
-    const lit = compiled(high).fragmentShader;
+    assert.ok('uRoofNoise' in uniforms);
     const [declared, laid, read] = [
-      lit.indexOf(`vec3 ${ROOF_TILT} = vec3( 0.0 );`),
-      lit.indexOf(`  ${ROOF_TILT} = gPlan`),
-      lit.indexOf(`normalize( litFace + ${ROOF_TILT} )`),
+      fragmentShader.indexOf(`vec3 ${ROOF_TILT} = vec3( 0.0 );`),
+      fragmentShader.indexOf(`  ${ROOF_TILT} = gPlan`),
+      fragmentShader.indexOf(`normalize( litFace + ${ROOF_TILT} )`),
     ];
     assert.ok(declared > 0 && declared < laid && laid < read, 'declared, laid, then lit by');
-    assert.notEqual(low.customProgramCacheKey(), high.customProgramCacheKey());
   });
 });

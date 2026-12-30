@@ -19,7 +19,7 @@
  * the model draws no lamp for, and the hull throws none of that kind. A hull
  * throws one beam for now, from its bow lamp, so every mast lamp and flood
  * here is listed and not thrown (#2186; searchlights.ts). The measure finds
- * where on that part the beam leaves it, once a High template.
+ * where on that part the beam leaves it, once a template.
  *
  * One class did gain a lamp. A Harvester's beam works the floor under its bow,
  * so each navy's draws a `work_lamp` at its bow, facing down ("A Harvester's work
@@ -255,7 +255,7 @@ function faceOf(mesh: Mesh, face: Vector3): Vector3 {
 }
 
 /**
- * Measured once on the yawed High template before its named parts are
+ * Measured once on an own model's yawed template before its named parts are
  * merged, as a yard's fixture is (structureLamp.ts). Each seat is in centred
  * root-local coordinates: the instance's own transform scales, turns and
  * places it with the drawn lamp at every dolly. A name the file does not

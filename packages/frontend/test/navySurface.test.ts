@@ -1,10 +1,10 @@
 /**
- * A navy material's surface is worn by a hull's cladding at the High
- * graphics quality and nowhere else (docs/art-direction.md, "What is built
- * at High"; #1811). What that section promises: the Low quality's template
- * is built, patched and keyed as it always was; at High each cladding
- * material its navy has a surface drawn for wears it, by the material's own
- * name; a lamp never does, and its light is what it was (gate 3); the ink is
+ * A navy material's surface is worn by the cladding of the player's own models
+ * and nowhere else (docs/art-direction.md, "What is built at High"; #1811).
+ * What that section promises: a contact's template wears none; on an own one
+ * each cladding material its navy has a surface drawn for wears it, by the
+ * material's own name; a lamp never does, and its light is what it was
+ * (gate 3); the ink is
  * what the recolour wrote (gate 4); and a navy's surface is one texture for
  * the page, read as data. The loader cannot decode an image here, so what is
  * held is ownership, not pixels; a frame through run-game holds the program.
@@ -32,7 +32,7 @@ import {
 } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Faction, HIGH_GRAPHICS, TRIM_SHEET, UnitKind } from '@echoes/shared';
-import { buildTemplate, highVariant } from '../src/game/rosterModels.ts';
+import { buildTemplate } from '../src/game/rosterModels.ts';
 import { ACTIVE_PALETTE } from '../src/game/palette.ts';
 import {
   NAVY_SURFACE_ANCHORS,
@@ -167,16 +167,6 @@ describe("a navy's surface on a roster model", () => {
       assert.equal(navySurface('directorate', plain), null, plain);
   });
 
-  it('asks for a template of its own wherever High draws, whatever the navy', () => {
-    // Since #1814 the High template is also what the world pass lights, so a
-    // navy with no surface drawn takes one too (test/hullLight.test.ts).
-    assert.equal(highVariant(true, true), true);
-    assert.equal(highVariant(false, true), false);
-    // A contact's model keeps Low's template at High: it casts no shadow
-    // and no light (art-direction.md, limit 2; #1814).
-    assert.equal(highVariant(true, false), false);
-  });
-
   it("ships the Knights' alloy, the one surface read turned over to port", () => {
     assert.deepEqual(Object.keys(NAVY_SURFACE_SCALES.hadron!), ['satin_alloy']);
     const alloy = navySurface('hadron', 'satin_alloy');
@@ -248,25 +238,24 @@ describe("a navy's surface on a roster model", () => {
     assert.ok(source.indexOf('#ifdef NAVY_MIRROR') < source.indexOf('texture2D( uNavySurface'));
   });
 
-  it("leaves the Low quality's template as it was built before any surface", () => {
-    // What every caller before #1811 built: no fifth argument.
-    const before = materialsOf(buildTemplate(hull(), KEY, 'standard', ACTIVE_PALETTE).root);
+  it("lays none on a contact's template, which is what a caller that says nothing gets", () => {
+    const unsaid = materialsOf(buildTemplate(hull(), KEY, 'standard', ACTIVE_PALETTE).root);
     build(false).forEach((material, i) => {
       // Cladding carries no hook at all on the standard surface; a lamp
       // carries gate 3's, and the same ones either way.
       if (material.emissive.getHex() === 0)
         assert.equal(material.onBeforeCompile, Material.prototype.onBeforeCompile, material.name);
-      assert.equal(material.customProgramCacheKey(), before[i]!.customProgramCacheKey());
+      assert.equal(material.customProgramCacheKey(), unsaid[i]!.customProgramCacheKey());
       assert.doesNotMatch(material.customProgramCacheKey(), /navy-surface/);
       assert.equal(material.userData.navySurface, undefined);
     });
   });
 
-  it('puts each surface on its own cladding at High, and never on a lamp', () => {
-    const low = build(false);
-    const high = build(true);
-    assert.equal(high.length, low.length, 'the surface added a material bucket');
-    high.forEach((material, i) => {
+  it('puts each surface on its own cladding, and never on a lamp', () => {
+    const contact = build(false);
+    const own = build(true);
+    assert.equal(own.length, contact.length, 'the surface added a material bucket');
+    own.forEach((material, i) => {
       const worn = COMMUNE.includes(material.name);
       assert.equal(
         material.userData.navySurface,
@@ -289,16 +278,16 @@ describe("a navy's surface on a roster model", () => {
       );
       assert.equal(asks('pigment'), material.name === 'chitin_hull', material.name);
       // Gate 4: the ink is the recolour's. Gate 3: so is the light.
-      assert.deepEqual(material.color, low[i]!.color, `${material.name} changed its ink`);
-      assert.deepEqual(material.emissive, low[i]!.emissive);
-      assert.equal(material.emissiveIntensity, low[i]!.emissiveIntensity);
-      assert.equal(material.map, low[i]!.map);
+      assert.deepEqual(material.color, contact[i]!.color, `${material.name} changed its ink`);
+      assert.deepEqual(material.emissive, contact[i]!.emissive);
+      assert.equal(material.emissiveIntensity, contact[i]!.emissiveIntensity);
+      assert.equal(material.map, contact[i]!.map);
       assert.equal(material.normalMap, null);
     });
-    const lamp = high.find((m) => m.name === 'bio_light');
-    const lowLamp = low.find((m) => m.name === 'bio_light');
-    assert.ok(lamp && lowLamp && lamp.emissive.getHex() !== 0);
-    assert.equal(lamp.customProgramCacheKey(), lowLamp.customProgramCacheKey());
+    const lamp = own.find((m) => m.name === 'bio_light');
+    const contactLamp = contact.find((m) => m.name === 'bio_light');
+    assert.ok(lamp && contactLamp && lamp.emissive.getHex() !== 0);
+    assert.equal(lamp.customProgramCacheKey(), contactLamp.customProgramCacheKey());
   });
 
   it('leaves a material that brings a normal map of its own with that one', () => {

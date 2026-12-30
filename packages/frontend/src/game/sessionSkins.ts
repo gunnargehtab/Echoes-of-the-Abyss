@@ -2,16 +2,15 @@
  * What a placed session's ground is drawn from, baked before its room is
  * joined (docs/world-map.md §7.6 step 2, #2402).
  *
- * A join shades two skins, the mission's and its ring's, about a second of
- * work between them, and shaded on the frame the ground arrives they hold the
+ * A join bakes two lit grounds, the mission's and its ring's, about a second of
+ * work between them, and baked on the frame the ground arrives they hold the
  * page for all of it. Both are public ground on the session's own terms, so
- * the board can shade them while the briefing is read and the travel runs: a
- * few cells at a time, at the quality the session will draw at.
+ * the board can bake them while the briefing is read and the travel runs: a
+ * few cells at a time.
  *
  * Only the pixels are made here. The view stands them (`PerspectiveView.
  * prepareGround`, `setTerrain`), and bakes for itself whatever ground they
- * turn out not to be: a map its mission opened on another state of, or a
- * quality changed since.
+ * turn out not to be: a map its mission opened on another state of.
  */
 
 import { detailGround, type WorldRegion } from '@echoes/shared';
@@ -20,13 +19,7 @@ import { DETAIL_SLICE_CELLS } from './detailResidency.ts';
 import { stoneSeats } from './environment.ts';
 import { LIT_APRON_PX_PER_CELL, shadeLitApron } from './litApron.ts';
 import { litGroundSurface, type LitGroundSurface, litSurface } from './litGround.ts';
-import {
-  bakeSeabedInSlices,
-  ERODED_MAPS,
-  seabedRange,
-  seabedSeed,
-  shadeInSlices,
-} from './seabed.ts';
+import { ERODED_MAPS, lightSeabed, seabedRange, seabedSeed, shadeInSlices } from './seabed.ts';
 import { duneSource, SEABED_DETAIL_ON } from './seabedDetail.ts';
 import type { WorldLook } from './tutorialLook.ts';
 import { apronFrame, missionCells } from './worldBorder.ts';
@@ -39,11 +32,10 @@ import { apronFrame, missionCells } from './worldBorder.ts';
  */
 export const SKIN_FRAME_SHARE = 0.25;
 
-/** What a session is drawn on: its region, its mission's look, and the quality. */
+/** What a session is drawn on: its region, and its mission's look. */
 export interface SkinTerms {
   region: WorldRegion;
   look: WorldLook;
-  high: boolean;
 }
 
 export interface SessionSkins {
@@ -51,21 +43,19 @@ export interface SessionSkins {
   /** The padded ground they were baked for, and the seed: a ground that differs bakes its own. */
   padded: TerrainPayload;
   seed: number;
-  /** The mission's own skin, and at High the lit ground baked beside it. */
-  canvas: HTMLCanvasElement;
-  lit: LitGroundSurface | null;
-  /** The ring's: a skin at Low, a lit ground at High. */
-  ring: HTMLCanvasElement | LitGroundSurface;
+  /** The mission's own lit ground, and its ring's. */
+  lit: LitGroundSurface;
+  ring: LitGroundSurface;
 }
 
 /** Whether two sessions are drawn on the same terms. */
 export function sameTerms(a: SkinTerms, b: SkinTerms): boolean {
-  return a.region.id === b.region.id && a.look === b.look && a.high === b.high;
+  return a.region.id === b.region.id && a.look === b.look;
 }
 
 /**
- * Bake both skins, yielding between slices. Undefined for a region with no
- * authored ground, and for a map High draws on worn ground (`ERODED_MAPS`):
+ * Bake both, yielding between slices. Undefined for a region with no
+ * authored ground, and for a map drawn on worn ground (`ERODED_MAPS`):
  * none of those is placed, and its bake reads the view's drawn floor. Throws
  * the signal's reason once it aborts, and holds nothing then.
  */
@@ -75,7 +65,7 @@ export async function bakeSessionSkins(
   yieldTask: () => Promise<void>,
   signal: AbortSignal
 ): Promise<SessionSkins | undefined> {
-  const { region, look, high } = terms;
+  const { region, look } = terms;
   // Off the frame that asked: a click on a slot opens its briefing first.
   await yieldTask();
   signal.throwIfAborted();
@@ -98,29 +88,14 @@ export async function bakeSessionSkins(
       ? stoneSeats(mission, duneSource(region.mapId, mission))
       : [];
   const pace = { signal, frameShare: SKIN_FRAME_SHARE };
-  const lit = high ? litGroundSurface(mission, anisotropy) : null;
-  const canvas = await bakeSeabedInSlices(
+  const lit = litGroundSurface(mission, anisotropy);
+  await shadeInSlices(
     mission,
-    seed,
-    range,
-    lit === null ? {} : { lit: lit.bake },
     DETAIL_SLICE_CELLS,
     yieldTask,
-    { ...pace, stones }
+    (rect) => lightSeabed(lit.bake, mission, seed, range, rect, stones),
+    pace
   );
-  const skins = { terms, padded, seed, canvas, lit };
-  if (!high) {
-    const ring = await bakeSeabedInSlices(
-      padded,
-      seed,
-      range,
-      {},
-      DETAIL_SLICE_CELLS,
-      yieldTask,
-      pace
-    );
-    return { ...skins, ring };
-  }
   const ring = litSurface(
     padded.cols * LIT_APRON_PX_PER_CELL,
     padded.rows * LIT_APRON_PX_PER_CELL,
@@ -133,13 +108,12 @@ export async function bakeSessionSkins(
     (rect) => shadeLitApron(ring.bake, padded, seed, range, rect),
     pace
   );
-  return { ...skins, ring };
+  return { terms, padded, seed, lit, ring };
 }
 
 /** Let go of skins no ground took. */
 export function disposeSkins({ lit, ring }: SessionSkins): void {
   for (const surface of [lit, ring]) {
-    if (surface === null || !('bake' in surface)) continue;
     surface.albedo.dispose();
     surface.relief.dispose();
   }

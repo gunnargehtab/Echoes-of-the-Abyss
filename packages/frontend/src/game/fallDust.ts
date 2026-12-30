@@ -1,10 +1,8 @@
 /**
- * The dust Sorrowgate's arch raises when it falls, at the High graphics
- * quality (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429).
+ * The dust Sorrowgate's arch raises when it falls
+ * (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429).
  *
- * At Low the fall raises a cloud of motes at the wall's foot, a tenth of the
- * silt's colour, on the canvas (landmarkSift.ts). At High the world layer is
- * lit, so its dust is matter in the water, which shows by the light on it, the
+ * It is matter in the water, which shows by the light on it, the
  * Lid's glow. Half of it hangs where the arch stood, in the arch's own outline,
  * and comes down; the rest rolls out from the wall's foot over the floor.
  *
@@ -26,8 +24,8 @@
  *
  * It answers one thing, the ground change every client receives, and never a
  * reload. Where each puff goes is a hash of its own number: nothing a match
- * does moves one. Its clock runs smoothly, since High releases the 5 Hz grid
- * for the world; reduced motion raises none, and the view cuts to the ruin.
+ * does moves one. Its clock runs smoothly, since the lit world is off the 5 Hz
+ * grid; reduced motion raises none, and the view cuts to the ruin.
  *
  * Its numbers are SPEC, accepted by the owner on 28 December 2026 on the named
  * GPU's frames: `HIGH_GRAPHICS.FALL_DUST` in packages/shared/src/constants.ts.

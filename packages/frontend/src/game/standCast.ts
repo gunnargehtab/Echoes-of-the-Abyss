@@ -147,7 +147,7 @@ export class StandCasters {
     this.count = 0;
   }
 
-  /** And their materials, where nothing casts any more: at Low, and with the layer. */
+  /** And their materials, with the layer. */
   dispose(): void {
     this.clear();
     for (const material of this.materials.values()) material.dispose();

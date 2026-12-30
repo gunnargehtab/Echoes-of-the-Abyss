@@ -75,6 +75,12 @@ const outlineOf = async (slug: string) => {
   };
 };
 
+/** §5's list in two: its first tables' slots, the rim ray's the last of them, then High's own. */
+const ownFrom = (list: readonly PropPlacement[]) =>
+  list.findIndex((p) => p.slug === 'env-rim-ray') + 1;
+const firstTables = (list: readonly PropPlacement[]) => list.slice(0, ownFrom(list));
+const highsOwn = (list: readonly PropPlacement[]) => list.slice(ownFrom(list));
+
 // Two convex outlines overlap unless an edge normal of one separates them.
 const outlinesOverlap = (
   p: readonly (readonly [number, number])[],
@@ -161,7 +167,7 @@ const lineCover = (y: number, outlines: readonly (readonly (readonly [number, nu
 describe('authored public decoration', () => {
   const ground = () => terrainFor(FREE_WATER_SLICE).serialize();
   it('places every commissioned instance without scatter, scale jitter or truncation', async () => {
-    const placements = freeWaterPlacements(ground());
+    const placements = firstTables(freeWaterPlacements(ground()));
     const counts: Record<string, number> = {};
     const plants = placements.filter((p) => p.motion === undefined);
     const outline = {
@@ -248,7 +254,10 @@ describe('authored public decoration', () => {
       'env-deep-fish': 26,
       'env-rim-ray': 1,
     });
-    assert.ok(placements.reduce((n, p) => n + propSpec(p.slug)!.triBudget, 0) <= 600000);
+    // §7: the whole list is counted against the frame's 950,000 triangles.
+    const all = freeWaterPlacements(ground());
+    const triangles = all.reduce((n, p) => n + propSpec(p.slug)!.triBudget, 0);
+    assert.ok(triangles < 950_000, `${triangles} triangles by the registry's budgets`);
     const control = terrainFor(KELP_LABYRINTH).serialize();
     assert.deepEqual(
       placeProps(control),
@@ -318,7 +327,7 @@ describe('authored public decoration', () => {
   });
 
   it('holds whole loops inside their authored patches and places the body axis at depth', () => {
-    for (const p of freeWaterPlacements(ground(), false, true)) {
+    for (const p of freeWaterPlacements(ground(), false)) {
       if (p.motion === undefined) continue;
       const m = p.motion;
       const start = decorationPose(p, 0, () => -88);
@@ -357,7 +366,7 @@ describe('authored public decoration', () => {
     // banked body's low wing reaches under its level origin (`bankedReach`).
     const terrain = ground();
     const groundY = drawnGround(terrain);
-    for (const p of freeWaterPlacements(terrain, false, true)) {
+    for (const p of freeWaterPlacements(terrain, false)) {
       if (p.motion === undefined || p.motion.depthM === null) continue;
       const half = propSpec(p.slug)!.footprintM / 2;
       const { below } = bankedReach(p);
@@ -586,7 +595,7 @@ describe('authored public decoration', () => {
       { slug: 'env-deep-fish', of: () => true, radiusM: 25, band: [1900, 2100] },
       { slug: 'env-rim-ray', of: () => true, radiusM: 70, band: [200, 300] },
     ];
-    for (const p of freeWaterPlacements(ground())) {
+    for (const p of firstTables(freeWaterPlacements(ground()))) {
       if (p.motion === undefined) continue;
       const matching = rows.filter((row) => row.slug === p.slug && row.of(p));
       assert.equal(matching.length, 1, `${p.slug} of ${p.xM},${p.yM} has one §5 row`);
@@ -675,15 +684,11 @@ describe('authored public decoration', () => {
     }
   });
 
-  it('stands High’s own life after Low’s list, and moves none of it (#1837)', () => {
-    // §5, "High's own life": behind the Graphics quality setting the fixture
-    // stands more, and Low's slots keep their order and their indices, so the
-    // frame Low draws does not move.
+  it('stands High’s own life after the first list’s last slot (#1837)', () => {
+    // §5, "High's own life": added after every slot that stood, so none of them
+    // moved in its file's list, which is what its seed is drawn by.
     const terrain = ground();
-    const low = freeWaterPlacements(terrain, true);
-    const high = freeWaterPlacements(terrain, true, true);
-    assert.deepEqual(high.slice(0, low.length), low);
-    const own = high.slice(low.length);
+    const own = highsOwn(freeWaterPlacements(terrain, true));
     const { FRY_STREAM, OUTER_STREAM, BACKLIT_STREAM } = FREE_WATER_HIGH_LIFE;
     // A stream's slug, its row's name in §5, and its numbers.
     const streams = [
@@ -712,7 +717,7 @@ describe('authored public decoration', () => {
       assert.notEqual(p.disabled, true, `${p.slug} of ${p.xM},${p.yM} is refused`);
       assert.equal(p.scale, 1);
     }
-    assert.deepEqual(freeWaterPlacements(terrain, true, true), high);
+    assert.deepEqual(highsOwn(freeWaterPlacements(terrain, true)), own);
 
     for (const [slug, name, stream] of streams) {
       const [x, y] = stream.at;
@@ -797,10 +802,10 @@ describe('authored public decoration', () => {
     );
     // After every slot #1837 to #1867 stood, which keep their indices, and
     // before the far bloom, which stays the last of the list.
-    const firstComb = high.indexOf(combs[0]!);
-    assert.equal(high[firstComb - 1]!.slug, 'env-rim-manta');
-    assert.deepEqual(high.slice(firstComb, firstComb + combs.length), combs);
-    assert.equal(high[firstComb + combs.length]!.far, true);
+    const firstComb = own.indexOf(combs[0]!);
+    assert.equal(own[firstComb - 1]!.slug, 'env-rim-manta');
+    assert.deepEqual(own.slice(firstComb, firstComb + combs.length), combs);
+    assert.equal(own[firstComb + combs.length]!.far, true);
     for (const p of combs) {
       const { phase: _phase, depthM: _depthM, ...motion } = p.motion!;
       assert.deepEqual(motion, { ...COMBS.MOTION });
@@ -861,15 +866,12 @@ describe('authored public decoration', () => {
     // lies beyond it as the target's Close camera sees it, so its bank turns
     // its belly to that eye on the loop's near side.
     const terrain = ground();
-    const low = freeWaterPlacements(terrain, true);
-    const high = freeWaterPlacements(terrain, true, true);
+    const list = freeWaterPlacements(terrain, true);
     const { MANTA } = FREE_WATER_HIGH_LIFE;
-    // High alone stands it, once, in the last slot before the comb jellies'
-    // (#1858) and the far bloom's (#1859): every slot before it keeps its
-    // index, and Low's list has none.
-    assert.equal(low.filter((p) => p.slug === 'env-rim-manta').length, 0);
-    assert.equal(high.filter((p) => p.slug === 'env-rim-manta').length, 1);
-    const manta = high.filter((p) => p.far !== true && p.slug !== 'env-comb-jelly').at(-1)!;
+    // Stood once, in the last slot before the comb jellies' (#1858) and the
+    // far bloom's (#1859).
+    assert.equal(list.filter((p) => p.slug === 'env-rim-manta').length, 1);
+    const manta = list.filter((p) => p.far !== true && p.slug !== 'env-comb-jelly').at(-1)!;
     assert.equal(manta.slug, 'env-rim-manta');
     assert.notEqual(manta.disabled, true);
     assert.equal(manta.scale, 1);
@@ -877,11 +879,6 @@ describe('authored public decoration', () => {
     const { phase, ...motion } = manta.motion!;
     assert.deepEqual(motion, { ...MANTA.MOTION });
     assert.ok(Math.abs(phase - (MANTA.startDeg * Math.PI) / 180) < 1e-12);
-    // The rim ray is not it, and did not move.
-    assert.deepEqual(
-      high.find((p) => p.slug === 'env-rim-ray'),
-      low.find((p) => p.slug === 'env-rim-ray')
-    );
 
     // docs/screenshots/issue-1799/README.md, Cameras: the Close eye, 420 m
     // back from its focus at 2 degrees of pitch.
@@ -976,22 +973,20 @@ describe('authored public decoration', () => {
     // stands before the stand's light as the target's Close camera sees it,
     // all lap long, which is what reads it dark against lit water.
     const terrain = ground();
-    const low = freeWaterPlacements(terrain, true);
-    const high = freeWaterPlacements(terrain, true, true);
+    const list = freeWaterPlacements(terrain, true);
     const { BACKLIT_STREAM } = FREE_WATER_HIGH_LIFE;
     const { MOTION, STATION } = BACKLIT_STREAM;
     const count = BACKLIT_STREAM.SCHOOLS * BACKLIT_STREAM.COUNT;
     // The last slots #1856 stood, so every slot #1837 stood keeps its place
     // in the list; the one after them is the manta's (#1867), then the comb
     // jellies' (#1858), and the far bloom's follow those (#1859).
-    const fish = high
+    const fish = list
       .filter((p) => p.far !== true && p.slug !== 'env-comb-jelly')
       .slice(-count - 1, -1);
     for (const p of fish) {
       assert.equal(p.slug, 'env-outer-fish');
       assert.deepEqual([p.xM, p.yM], [...BACKLIT_STREAM.at]);
     }
-    assert.ok(!low.some((p) => p.xM === BACKLIT_STREAM.at[0] && p.yM === BACKLIT_STREAM.at[1]));
 
     // docs/screenshots/issue-1799/README.md, Cameras: Close's focus on the
     // fleet's centroid at the hulls' 300 m, a 420 m dolly, 60 degrees east of
@@ -1095,14 +1090,13 @@ describe('authored public decoration', () => {
     // by it is over 400 m. A body's `depthM` is its axis (#1713), and it
     // swings `depthSwingM` either way of it.
     const terrain = ground();
-    const low = freeWaterPlacements(terrain, true);
-    const high = freeWaterPlacements(terrain, true, true);
+    const list = freeWaterPlacements(terrain, true);
     const span = (p: PropPlacement) => {
       const m = p.motion!;
       return [m.depthM! - m.depthSwingM, m.depthM! + m.depthSwingM] as const;
     };
     const shelf = DEPTH_BANDS[DepthBand.Shelf].max;
-    const own = high.slice(low.length).filter((p) => p.motion?.depthM != null);
+    const own = highsOwn(list).filter((p) => p.motion?.depthM != null);
     assert.ok(own.length > 0);
     for (const p of own) {
       const [shallowest, deepest] = span(p);
@@ -1127,24 +1121,22 @@ describe('authored public decoration', () => {
       FREE_WATER_HIGH_LIFE.OUTER_STREAM.SCHOOLS * FREE_WATER_HIGH_LIFE.OUTER_STREAM.COUNT
     );
     for (const p of rim) assert.ok(span(p)[0] >= shelf, `a rim fish at ${span(p)[0]} m`);
-    // Low is unchanged, and High draws Low's list whole, so Low's two fry
-    // schools over the clearing are the rule's one known exception, 2 km from
-    // the Close eye.
-    const inLid = low.filter((p) => p.motion?.depthM != null && span(p)[0] < LID.DEPTH_M);
+    // The two fry schools over the clearing, which stood before the rule did, are
+    // its one known exception, 2 km from the Close eye.
+    const inLid = list.filter((p) => p.motion?.depthM != null && span(p)[0] < LID.DEPTH_M);
     assert.deepEqual(
       [...new Set(inLid.map((p) => `${p.slug} ${p.xM},${p.yM}`))],
       ['env-shoal-fry 2035,1120', 'env-shoal-fry 2010,1160']
     );
   });
 
-  it('stands High’s one vent stand on the outside rim, and none at Low (#1837)', () => {
+  it('stands High’s one vent stand on the outside rim (#1837)', () => {
     // §5, "High's own vents": props by authored slots on the rim's own cells,
-    // so no floor, PF or route moves; Low stands none of it.
+    // so no floor, PF or route moves.
     const terrain = ground();
     const vents = (list: readonly PropPlacement[]) =>
       list.filter((p) => p.slug === 'env-vent-chimney' || p.slug === 'env-vent-basalt');
-    assert.equal(vents(freeWaterPlacements(terrain, true)).length, 0);
-    const stand = vents(freeWaterPlacements(terrain, true, true));
+    const stand = vents(freeWaterPlacements(terrain, true));
     const { CHIMNEYS, BASALT } = FREE_WATER_HIGH_VENTS;
     assert.deepEqual(
       stand.map((p) => [p.slug, p.xM, p.yM, Math.round((p.yawRad * 180) / Math.PI)]),
@@ -1177,13 +1169,10 @@ describe('authored public decoration', () => {
     // 80 m lattice (worldLights.ts `worldLightsOf`).
     const cells = new Set(CHIMNEYS.map(([x, y]) => `${Math.floor(x / 80)}:${Math.floor(y / 80)}`));
     assert.equal(cells.size, 1);
-    // The stand is the vent family's light at High, and no light at Low: the
-    // layer names a chimney's site only while the view draws a world pass.
+    // The stand is the vent family's light, which the layer names by its sites.
     const layer = new EnvironmentLayer('free-water');
     const family = (sites: ReturnType<EnvironmentLayer['worldLightSites']>) =>
       sites.filter((site) => site.family === 'vent').map((site) => [site.xM, site.yM]);
-    assert.deepEqual(family(layer.worldLightSites(terrain)), []);
-    layer.setWorldPass(true);
     assert.deepEqual(
       family(layer.worldLightSites(terrain)),
       CHIMNEYS.map(([x, y]) => [x, y])

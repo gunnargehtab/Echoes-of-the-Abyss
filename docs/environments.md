@@ -266,8 +266,8 @@ A dead thing carries no light, so each stands beside something that does whereve
 has one. On an unlit vein floor at 2,600 m the rig could not be seen from 330 m. A rig keeps
 clear of live ore by 120 m from the field's rim, since what it stood over is finished. Every
 piece lies on level ground of its story's own biome, laid to the slope, and gives way to what
-the scatter stands there, so nothing else moves for it. Low stands the first of each story on
-a map, and High every quarter's. None stands within 330 m of a seat's buildings, and Sorrowgate
+the scatter stands there, so nothing else moves for it. A match stands every quarter's of each
+story, and the campaign board's chart the first of each. None stands within 330 m of a seat's buildings, and Sorrowgate
 stands none: its frames were accepted as they are. All of it is dressing, and says nothing a
 chart does not. The owner took the five as built on 26 December 2026.
 `packages/frontend/src/game/leavings.ts` transcribes the table.

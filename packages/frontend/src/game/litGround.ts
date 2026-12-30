@@ -1,11 +1,11 @@
 /**
- * The lit ground: the High graphics quality's seabed and stone
+ * The lit ground: a match's seabed and stone
  * (docs/art-direction.md, "Two layers, two laws"; #1801).
  *
- * At Low the ground is one unlit material over a bake that has its light
- * shaded in (seabed.ts). At High the same mesh takes light instead: the bake
- * hands over each pixel's albedo, slope and occlusion beside the skin
- * (`BakeOptions.lit`), and this patch lights them with the Lid's glow, light
+ * The Rift's chart is unlit, over a bake that has its light shaded in
+ * (seabed.ts). A match's ground takes light instead: the bake
+ * hands over each pixel's albedo, slope and occlusion
+ * (`LitBake`), and this patch lights them with the Lid's glow, light
  * from the whole water above, with what the world's own sources pool on the
  * ground (worldLights.ts), and with the searchlights of the player's own
  * hulls (searchlights.ts). There is no sun below the Lid
@@ -14,7 +14,7 @@
  * with depth, so depth still darkens. A searchlight is the one light here
  * that has a direction, so the one the slope shades by where it comes from.
  *
- * The result is scene-referred: the material draws only in the High world
+ * The result is scene-referred: the material draws only in the world
  * pass, into a linear target, and that pass's composite owns the tone curve
  * (highFrame.ts). The survey ink is not here. It is the tactical layer's, and
  * is drawn over this ground by a pass of its own (surveyInk.ts, `overlay`).
@@ -55,7 +55,7 @@ export interface LitGroundSurface {
 /**
  * Allocate the lit ground's pixels for a terrain at the bake's density:
  * 8 bytes a bake pixel, 8 MB for a 32 × 32-cell map before its mips. The
- * arrays are empty until a bake fills them (`BakeOptions.lit`); a ground
+ * arrays are empty until a bake fills them (seabed.ts `lightSeabed`); a ground
  * delta rewrites the touched cells and flags both textures.
  */
 export function litGroundSurface(terrain: TerrainPayload, anisotropy: number): LitGroundSurface {
@@ -79,7 +79,7 @@ export function litSurface(width: number, height: number, anisotropy: number): L
   const texture = (data: Uint8Array, name: string, colour: boolean): DataTexture => {
     const made = new DataTexture(data, width, height, RGBAFormat, UnsignedByteType);
     made.name = name;
-    // Row 0 is the map's north edge, as the skin's is: unflipped.
+    // Row 0 is the map's north edge, as the grid's is: unflipped.
     made.flipY = false;
     made.colorSpace = colour ? SRGBColorSpace : LinearSRGBColorSpace;
     made.magFilter = LinearFilter;
@@ -146,7 +146,7 @@ const litGroundGlsl = (ribbed: boolean): string =>
     SEARCHLIGHT_GLSL,
     ...(ribbed ? ['float echoesWall = 0.0;', wallRibsGlsl()] : []),
     // The slope is the bake's, steepened there; the occlusion is the rim, the
-    // lee and the scour the Low bake darkens, which no light here casts.
+    // lee and the scour the chart's skin paints dark, which no light here casts.
     'vec3 echoesLitGround( vec3 albedo, vec2 uv, vec3 world ) {',
     '  vec4 relief = texture2D( uLitRelief, uv );',
     '  vec2 slope = relief.rb * 2.0 - 1.0;',
@@ -200,7 +200,7 @@ const UNLIT_SUM = 'vec3 outgoingLight = reflectedLight.indirectDiffuse;';
 
 /**
  * Light this ground material. Its `map` is the lit albedo, and its geometry's
- * `uv` spans the map as the skin's does. Install it last, after the ink's
+ * `uv` spans the map. Install it last, after the ink's
  * carrier, the veil and the silt detail, which all shape the albedo it
  * lights; it chains their hooks and suffixes their key. `pools` is the light
  * the world's own sources put on the ground (worldLights.ts `poolTexture`),
@@ -208,7 +208,7 @@ const UNLIT_SUM = 'vec3 outgoingLight = reflectedLight.indirectDiffuse;';
  * without a new program. The searchlights are the page's one set
  * (searchlights.ts), which a view writes before its world pass draws.
  * `ribbed` carves the walls, on a bake that says where they are
- * (`BakeOptions.eroded.ribbed`).
+ * (`LitBakeOptions.eroded.ribbed`).
  */
 export function installLitGround(
   material: MeshBasicMaterial,
@@ -247,7 +247,7 @@ export function installLitGround(
 
 /**
  * Light the stone over a roofed passage (passages.ts). A roof has no bake of
- * its own: its vertex colour is the Low stone, lifted here by the ground's
+ * its own: its vertex colour is the chart's stone, lifted here by the ground's
  * one gain, and its normal is the face's, read off the drawn triangle and
  * turned to the eye, since a roof is seen from above and from inside a mouth,
  * and tilted by the stone's grain (roofStone.ts), which is 0 with none laid.

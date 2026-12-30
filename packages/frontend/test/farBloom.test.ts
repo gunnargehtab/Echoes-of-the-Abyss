@@ -1,8 +1,8 @@
 /**
- * The far bloom at the High graphics quality (docs/art-direction.md, "A far
- * bloom of lanterns"; docs/free-water-slice.md §5, "A far bloom over the
- * bowl"; #1859). What those sections promise: a river of whole lanterns over
- * the bowl and nowhere else, the last slots of High's list; thickest at its
+ * The far bloom (docs/art-direction.md, "A far bloom of lanterns";
+ * docs/free-water-slice.md §5, "A far bloom over the bowl"; #1859). What those
+ * sections promise: a river of whole lanterns over the bowl and nowhere else,
+ * the last slots of the crater's list; thickest at its
  * middle, which starts at the loop's west end; over the hulls' depth; carried
  * clockwise round the eddy over the bowl, faster beside the stream and slower and
  * wider on its far side, each lantern wandering across the flow and heading
@@ -40,13 +40,13 @@ const HULLS_M = 300;
 
 describe('the far bloom (#1859)', () => {
   const crater = terrainFor(FREE_WATER_SLICE).serialize();
-  const high = freeWaterPlacements(crater, true, true);
-  const river = high.filter((p) => p.far === true);
+  const list = freeWaterPlacements(crater, true);
+  const river = list.filter((p) => p.far === true);
   const ground = () => 0;
 
-  it('is the last slots of High’s list, whole lanterns of the jelly’s own file, and none of Low’s', () => {
+  it('is the last slots of the crater’s list, whole lanterns of the jelly’s own file', () => {
     assert.equal(river.length, COUNT);
-    assert.deepEqual(high.slice(-COUNT), river);
+    assert.deepEqual(list.slice(-COUNT), river);
     for (const p of river) {
       assert.equal(p.slug, 'env-drift-jelly');
       assert.equal(p.scale, 1);
@@ -54,11 +54,10 @@ describe('the far bloom (#1859)', () => {
     }
     // The five by the fleet stay the first of their file's list, which is
     // what tells the membrane's program whose wave is the whole one.
-    const jellies = high.filter((p) => p.slug === 'env-drift-jelly');
+    const jellies = list.filter((p) => p.slug === 'env-drift-jelly');
     assert.equal(jellies.length, JELLIES.SLOTS.length + COUNT);
     assert.ok(jellies.slice(0, JELLIES.SLOTS.length).every((p) => p.far !== true));
     assert.ok(jellies.slice(JELLIES.SLOTS.length).every((p) => p.far === true));
-    assert.ok(!freeWaterPlacements(crater, true).some((p) => p.far === true));
   });
 
   it('sweeps open water over the bowl and nowhere else, a whole lap long', () => {
@@ -87,10 +86,10 @@ describe('the far bloom (#1859)', () => {
       ...crater,
       floor: crater.floor.map((floor, i) => (i === under ? depthM - STATION.depthM : floor)),
     };
-    const refused = freeWaterPlacements(shoaled, true, true).filter((p) => p.far === true);
+    const refused = freeWaterPlacements(shoaled, true).filter((p) => p.far === true);
     assert.equal(refused.length, COUNT);
     assert.ok(refused.every((p) => p.disabled === true));
-    assert.equal(freeWaterPlacements(shoaled, false, true).filter((p) => p.far === true).length, 0);
+    assert.equal(freeWaterPlacements(shoaled, false).filter((p) => p.far === true).length, 0);
   });
 
   it('is an authored list: every lantern inside the band, over the hulls, leaning its own way', () => {
@@ -144,7 +143,7 @@ describe('the far bloom (#1859)', () => {
       assert.equal(eddy.wanderPhase, draw(8) * Math.PI * 2);
     });
     assert.deepEqual(
-      freeWaterPlacements(crater, true, true).filter((p) => p.far === true),
+      freeWaterPlacements(crater, true).filter((p) => p.far === true),
       river
     );
   });
@@ -291,10 +290,11 @@ describe('the far bloom (#1859)', () => {
   });
 
   it('leaves a circle’s heading the expression it always was', () => {
-    // Low does not move: a body on a circle takes its heading as it did
-    // before an eddy was a loop, to the last bit.
-    const low = freeWaterPlacements(crater, true);
-    for (const p of low.filter((slot) => slot.motion !== undefined)) {
+    // A body on a circle takes its heading as it did before an eddy was a loop,
+    // to the last bit.
+    const circling = list.filter((slot) => slot.motion !== undefined && slot.far !== true);
+    assert.ok(circling.length > 0);
+    for (const p of circling) {
       assert.equal(p.motion!.eddy, undefined);
       const ms = 123456;
       const phase =

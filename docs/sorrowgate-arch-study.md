@@ -315,13 +315,13 @@ gate 6 for cost. Its numbers:
 | Flicker | A lamp dips to 60 % for one or two 200 ms buckets, at most once in any 2 s; no two lamps dip in one bucket; never above the steady level | No dips |
 | Sift | At most 8 sites on the intact state and 4 on the ruined; at most 256 motes; sinks only, at no more than twice the marine snow's rate, stepping on the 5 Hz grid as the field haze does; the silt colour, capped at 0.10 of it | Held still |
 | Sway | At most six hung fittings, at most 1.5 m at the free end, periods 9–14 s; each fitting's axis is its own, spread over at least 120° across the set | Held at rest |
-| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s; a cloud of at most 384 motes in the silt colour, at most 40 m out and 30 m up, settled by 14 s. At High the arch comes down in its own stones, all of them under the floor within 4 s and none past Z +150, with the picture of the new rock coming up behind them, whole within 5.1 s ([§12](#the-fall-of-the-stones)); and that cloud is lit dust in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no stones, no cloud and no dust |
+| Collapse | Starts on the received ground change. Lamps dark on the first bucket; the ruined state's debris down the new wall's south face for at most 4 s. The arch comes down in its own stones, all of them under the floor within 4 s and none past Z +150, with the picture of the new rock coming up behind them, whole within 5.1 s ([§12](#the-fall-of-the-stones)). Its dust is lit, in at most 384 puffs, as tall as the arch, their hearts at most 300 m out, settled by 21 s ([§12](#the-dust-of-the-fall)) | A cut to the ruined state, with no stones and no dust |
 
 Before 10:40 the lamps mark the station the flight holds. After it the Upper Concourse's
 lamps are again the one warm thing in the frame, which is the way up (#1533). The
 collapse dresses the ground change; it never delays, precedes or replaces it. What the client
 tells is the new ground's from the frame it arrives in: where an order goes, the depth a
-readout gives, the survey's ink. At High the *picture* of the new rock alone may follow, by at
+readout gives, the survey's ink. The *picture* of the new rock alone may follow, by at
 most 5.1 s and only while the arch's own stones come down, with what is drawn on the ground.
 Drawn at once, the rock covered the arch before a stone could move.
 
@@ -702,10 +702,10 @@ and motion licences and the distance grade each say so. The campaign board's wor
 that look, so a travel to the tutorial stands the still copy §7's "Baseline" row gives it.
 Nothing else moves: the model, the light, the motion, the mission and every number here are
 as accepted.
-Sorrowgate drew the Low quality whatever a player asked for, so what shipped was the quality
-the owner judged, under the glass HUD (#2182) and the hull finishes that merged since. High
-reaches it since [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)
-(§12); Low is as accepted.
+Sorrowgate was drawn unlit then, whatever a player asked for, so what shipped was the frame
+the owner judged, under the glass HUD (#2182) and the hull finishes that merged since. The lit
+world reaches it since [#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)
+(§12), and is the only one since 30 December 2026.
 
 What a look owes once, at promotion, was read on the accepted arch on 21 December, on a
 software rasteriser: the three palettes and reduced motion at H and C, the `ventfront-divide`
@@ -725,7 +725,7 @@ Every change holds on the prologue's look alone (§7, "Isolation").
 | Court bounce | A diffuse term on the landmark's own materials, as from the court floor: from the south and 30° below level, so the south faces and the soffit take it and the deck does not. In the rig's ambient colour, `MODEL_LIGHTING.AMBIENT_COLOR`, with no hue of its own. Its strength is bounded in display terms (30 October): the least whole gain on the ambient at which "H, masses" and "L" below both hold, and never one at which "H, order" fails, an arch pixel outside a pool reads over the escorts' brightest lamp pixel or the ember's mean breath, or an arch window over the escorts' laminate mean. The board's still copy takes none, as it takes no pool |
 | Diffuse ceiling | The landmark's brightest material at most 0.10 linear diffuse luminance, up from the props' 0.06; the materials keep their tokens' hues and ratios. This crosses the 0.067 cladding floor, so "H, order" below bounds it against the escorts' cladding. The board's still copy takes it too, since it is a material value |
 | Roughness | `structure_rib` 0.55–0.7, so the frame takes a sheen from the existing environment; `stone_dark` and `silt_drift` stay 0.9–1; metalness 0 throughout. The board's still copy takes it too |
-| Distance grade | Public ground beyond the focus fades further into the water it stands in. The measure is a fragment's range from the camera less the camera's distance to its focus. The fog factor is every map's plus 0.35 × that excess over the reach, clamped to 0–0.35 extra and to 1 in all, linear between, and the extra is multiplied by `waterDensity`, so 0 draws none. The reach is 0.58 of the dolly, 1,500 m at the opening's 2,600 m, so it breathes with the dolly as the falloff does. Terrain and props only: the landmark keeps every map's falloff, so at L, whose reach is 377 m, the Descent wall takes the full 0.35 and the arch none. The arch takes none at C either; C's far ground takes the grade, so C's darkness is read with it on. Never a hull, contact, glow, lamp, survey ink or HUD. No hue and no new pass. The region's baseline ground, which the campaign board and a travel draw, takes none, though the props on it do; so the grade darkens the far ground at a launch's join, by at most 0.9 of 255 levels ([issue-2265](screenshots/issue-2265/README.md#from-the-campaign-board)) |
+| Distance grade | Public ground beyond the focus fades further into the water it stands in. The measure is a fragment's range from the camera less the camera's distance to its focus. The fog factor is every map's plus 0.35 × that excess over the reach, clamped to 0–0.35 extra and to 1 in all, linear between, and the extra is multiplied by `waterDensity`, so 0 draws none. The reach is 0.58 of the dolly, 1,500 m at the opening's 2,600 m, so it breathes with the dolly as the falloff does. Terrain and props only: the landmark keeps every map's falloff, so at L, whose reach is 377 m, the Descent wall takes the full 0.35 and the arch none. The arch takes none at C either; C's far ground takes the grade, so C's darkness is read with it on. Never a hull, contact, glow, lamp, survey ink or HUD. No hue and no new pass. The region's baseline ground, which the campaign board and a travel draw, takes none, though the props on it do; so the grade darkens the far ground at a launch's join, by at most 0.9 of 255 levels ([issue-2265](screenshots/issue-2265/README.md#from-the-campaign-board)). No match draws the grade in the lit world (§12), so since 30 December 2026 those props on the board are all it reaches |
 | Proud piers | The span's south face set back from Z +72 to no further north than Z +45, the plinth and footings staying where they are. The rail bed, brackets and catenary move with the face or onto the capitals; the hung fittings stay six at most, each still at least +60 m at its lowest |
 | Drum setbacks | On the piers' south faces only: drum 0 stays at Z +76, so the lamps on it do not move; drums 1 and 2 each step back 5–6 m from the one below, from 1.5 m, and the capital stands proud again at about Z +75. Each drum's core steps back with it, so the cladding stays 8–11 m thick, the fallen-cladding recesses keep their depth and the ribs follow the core. The east and west faces stay, so §6's 370 m opening holds |
 | Ribs | At most 8 m deep, from 3.5 m, inside a recess at most 12 m deep, from 7 m, whose back moves with the span face. A rib is never proud of the face around its recess: its depth and its stand-off together are at most that recess's depth |
@@ -832,30 +832,32 @@ having found no committed target, and held rounds 10 and 11 until round 9's fram
 on the named GPU: neither is spent. On 17 December, on those frames, the owner accepted the
 look and took no further round, so the grant ends at round 9 with two rounds unspent.
 
-## 12. At the High graphics quality
+## 12. In the lit world
 
 *Accepted as built by the owner on 27 December 2026
 ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)), on
 [the GTX 1070's frames](screenshots/issue-2378/gpu/README.md), all but the fall, whose dust
 is [#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)'s. It was built on
-[a software rasteriser's](screenshots/issue-2378/README.md).* Everything above is Low's, and
-Low does not move.
+[a software rasteriser's](screenshots/issue-2378/README.md).* Everything above was accepted on
+the unlit frame the prologue drew until then. This section is what a match draws, and since
+30 December 2026 it is the only one
+([graphics-standards.md](graphics-standards.md) gate 6, "One graphics standard").
 
-The prologue is the first match a new player sees, and High is the default. So it is lit by
+The prologue is the first match a new player sees. So it is lit by
 the rules that light every other mission
 ([art-direction.md](art-direction.md#what-is-built-at-high)), and what is its own, the
 paving, the arch and its lamps, is drawn in that light. No number of the light is new.
 Radicals, on the same map, keeps the silt alone and stands no arch.
 
-| What | At Low | At High |
+| What | As §8 and §11 were accepted, unlit | In the lit world |
 | --- | --- | --- |
-| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, and no silt relief under the paving: a dune's trough there read as the shadow of nothing. The ground round it takes the relief every High ground has, and the vents' floor its cracks |
+| The court's ground | The masonry, painted on the bake: mottle, and the joints of the paving where the biome is Coral Ruins | The same masonry on the lit ground, and no silt relief under the paving: a dune's trough there read as the shadow of nothing. The ground round it takes the relief every lit ground has, and the vents' floor its cracks |
 | A lamp | Lights the arch's own stone within 20 m, and nothing else | That, and it is a civic light of the world: it pools on the floor, glows in the water and lights a hull beside it. The two on a pier share the power two lamps of one place have |
 | The arch | On the canvas, under the rig, its pools and its bounce | In the world pass, under the same three. An own hull's searchlight lights its stone, and is stopped by it |
-| The hulls | The Commune's laminate | The surface High draws on every own hull |
-| The far ground | The distance grade | None: High's own water takes the far ground |
+| The hulls | The Commune's laminate | The surface every own hull wears |
+| The far ground | The distance grade | None: the lit water takes the far ground of itself |
 | The collapse | Lamps dark, debris, a cloud. The arch is gone in the frame of the change | The lamps dark and the debris the same, and the lamps' light leaves the floor and the water in the same frame. The arch comes down in its own stones ([below](#the-fall-of-the-stones)). For the cloud, dust that can be seen ([below](#the-dust-of-the-fall)) |
-| A roof | Plain, as accepted (#2373) | The stone relief every High roof has |
+| A roof | Plain, as accepted (#2373) | The stone relief every roof has |
 
 **The lamps have a whole civic light's power, as every lamp of the city has.** The owner took
 it over half on Look Calls, 27 December 2026, on software frames
@@ -867,15 +869,15 @@ vent's is, over one that gutters with the glass. At H:
 | **A whole civic light (taken)** | "H, capitals" fails in the east, 24.8 under 26.2, for the lamps light that floor. Every other window reading holds | 64 to 93 | The lamps are the court's brightest place. At C their glow covers the pier's foot |
 | Half (recommended) | Every window reading holds. "H, capitals": west 19.9 over 16.8, east 21.5 over 18.7 | 42 to 53 | The pier's cladding and the lamps' glass are still read in the light |
 
-So two of Low's rules do not bind at High. "H, capitals" does not hold in the east. And the
+So two of §11's rules do not bind here. "H, capitals" does not hold in the east. And the
 lamps are read before the flight, where §9 asks for the flight, then the arch: the same windows
-read 20 to 23 in the frames accepted at Low, and the escorts' laminate 34 to 35 in all three.
+read 20 to 23 in the unlit frames accepted, and the escorts' laminate 34 to 35 in all three.
 
-The rest of §11 at High ([readings](screenshots/issue-2378/readings), printed by
+The rest of §11 in the lit world ([readings](screenshots/issue-2378/readings), printed by
 `criteria.mjs`): at H each pier's window stands 8.9 (west) and 6.5 (east) luma over the
 court floor's beside it and the opening's 20 under both, and no window of the arch is
 brighter than the escorts' laminate, 32.7 against 34.2. At L the crown face stands 10.2 over
-the Descent wall with no grade drawn. Its darkness budget is Low's: at High the flora and
+the Descent wall with no grade drawn. Its darkness budget is the unlit frame's: here the flora and
 the lamps glow in the water. The per-material mask reads the canvas pass alone, so C's rib
 and stone, and H's bands, are not told apart there.
 
@@ -898,8 +900,7 @@ apart." On 28 December they picked from three films on Look Calls. **All at once
 stone lets go and the arch is down in 2.5 s: quick, and hard to follow. **Sinking** in one
 piece for a second and then shattering, it is down in 3 s, and its breaking is lost in the
 dust. **The crown first** is taken (recommended): the crown drops out, the two sides stand a
-moment and topple in after it, and the feet go last, down in 4 s. What gives way is seen. Low
-keeps the swap, the owner's call over both qualities (recommended).
+moment and topple in after it, and the feet go last, down in 4 s. What gives way is seen.
 
 - **They are the arch's own stones.** A solid of the file is a stone. The ring is cut into
   voussoirs of ten degrees, and a block wider than a stone is cut again, out of line as bonded
@@ -925,8 +926,8 @@ keeps the swap, the owner's call over both qualities (recommended).
   on [the GTX 1070's frames](screenshots/issue-2453/gpu/README.md#the-last-two-views)). It
   is drawn beside the new wall at its own depth, as beside any wall
   ([art-direction.md](art-direction.md#camera--projection)), and gets there by degrees in the 1.6 s
-  before the rock starts, with its ring, its beam and its shadow. Where the ruin is shown at once,
-  at Low first, it is there at once. From 1,450 m, the flight's own depth, that is 90 m in the middle
+  before the rock starts, with its ring, its beam and its shadow. Where the ruin is shown at once
+  it is there at once. From 1,450 m, the flight's own depth, that is 90 m in the middle
   case and 210 m at most ([issue-2453](screenshots/issue-2453/README.md#under-sorrowgates-arch)). The
   simulation is raising it the while, 15 m of depth a second
   ([mission-sorrowgate.md](mission-sorrowgate.md) §9), so it goes up the wall's face for 83 s and in
@@ -952,8 +953,8 @@ keeps the swap, the owner's call over both qualities (recommended).
   stands, on the layer that draws them, and the roofs, the vents' embers and what stops a beam at
   a prop keep theirs when the ground is dressed again.
 - **It answers the received ground change and nothing else**, as §8 has it, under an arch that
-  a frame has shown standing. A reload, a reconnection, reduced motion, Low, and a quality
-  chosen in the middle of the fall show the ruin at once. In a page that is hidden the fall runs
+  a frame has shown standing. A reload, a reconnection and reduced motion show the ruin at once.
+  In a page that is hidden the fall runs
   on unseen, and is not played late. What each stone does is a hash of its own number, the same
   on every client.
 
@@ -1022,17 +1023,19 @@ bounds above, and the ground the fall ends on to the one a cut gives, to the bit
 [the named GPU's frames](screenshots/issue-2429/gpu/README.md), where gate 6 passes at 3.40 ms
 of 8. How it was built and picked is in [issue-2429](screenshots/issue-2429/README.md).*
 
-The arch falling is the prologue's biggest moment, and nobody can see §8's cloud. Its motes are
-a tenth as bright as silt, and rise at most 30 m from the arch's foot, where the court's floor
-is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see, at
-High, and picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
+The arch falling is the prologue's biggest moment, and nobody could see the cloud §8 first
+licensed. Its motes were
+a tenth as bright as silt, and rose at most 30 m from the arch's foot, where the court's floor
+is drawn 25 m above that foot. So on 27 December 2026 the owner asked for a cloud to see,
+and picked from three mock-ups on Look Calls. **Dust that rolls out** from the wall's
 foot shows the force, and leaves the arch's place empty. **Dust that hangs** in the arch's
 outline shows what fell, and stays where it was. **Both** is taken: it hangs for a moment where
 the arch stood, then rolls out over the flight.
 
-- **It is matter, and shows by the light on it**, as a chimney's breath does at High
+- **It is matter, and shows by the light on it**, as a chimney's breath does
   ([art-direction.md](art-direction.md#the-vents-at-work)). The Lid's glow falls on it at its
-  depth, and each puff sends a small share on in the silt's colour. §8's cap of a tenth is for
+  depth, and each puff sends a small share on in the silt's colour. §8's cap of a tenth on the
+  sift is for
   motes drawn at a level of their own, which no light reaches. The dust has no such level: it
   is as bright as the light on it makes it.
 - **Nothing else lights it.** The arch's lamps went out with the arch, and a growth's glow is

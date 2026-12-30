@@ -26,7 +26,7 @@ const FIXTURES: Partial<Record<StructureKind, string | Record<Faction, string>>>
   [StructureKind.VentTap]: 'wellhead_flood_0',
 };
 
-/** Measured once on the yawed High template before its named parts are merged.
+/** Measured once on an own model's yawed template before its named parts are merged.
  * Return the outboard lip in centred root-local coordinates; the instance's
  * own transform will scale and place it with the drawn fixture at every dolly. */
 export function structureLamp(

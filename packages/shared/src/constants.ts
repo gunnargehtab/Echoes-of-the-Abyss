@@ -82,12 +82,12 @@ export const FREE_WATER_LIFE = {
 
 /**
  * TUNABLE — docs/free-water-slice.md §5, "High's own life" (#1837): the life
- * the crater stands at the High graphics quality alone, where the target's
- * three cameras read a body. Placement, and TUNABLE even where the owner has
+ * the crater stands beside `FREE_WATER_LIFE`'s, where the target's three
+ * cameras read a body. Placement, and TUNABLE even where the owner has
  * accepted the look it places: the manta (#1867), the backlit mill (#1856),
  * and the lanterns, the far bloom and the comb jellies (#1939). §5 writes the
  * bands a body keeps, not its slot, and a look's own numbers are SPEC in
- * `HIGH_GRAPHICS`. Low's list is `FREE_WATER_LIFE` and does not move.
+ * `HIGH_GRAPHICS`.
  *
  * A stream is schools sharing one loop, `SCHOOLS` of them evenly round it, so
  * a still camera beside the loop sees fish pass at any match time rather than
@@ -258,9 +258,8 @@ export const FREE_WATER_HIGH_LIFE = {
 
 /**
  * TUNABLE — docs/free-water-slice.md §5, "High's own vents" (#1837): the one
- * vent stand the crater stands, at the High graphics quality alone, on the
- * outside rim by the fleet's start, where the target's Close camera has its
- * chimneys. Props by authored slots, each a plan position in map metres and
+ * vent stand the crater stands, on the outside rim by the fleet's start, where
+ * the target's Close camera has its chimneys. Props by authored slots, each a plan position in map metres and
  * a heading in degrees: the rim's cells stay Coral Ruins at 600 m, so no
  * floor, PF or route moves. Not SPEC until the owner accepts a frame of the
  * step.
@@ -284,10 +283,10 @@ export const FREE_WATER_HIGH_VENTS = {
  * accepted on 26 December 2026), for what its table gives. The rest, how many
  * swim together and how they move, is TUNABLE, as `FREE_WATER_HIGH_LIFE` is.
  *
- * The crater's approved animals on the three skirmish maps, at the High
- * graphics quality alone. The crater's are slots an author placed; these stand
- * by one rule from what the room publishes about a map: its cells, its kelp
- * beds and its resource fields (mapLife.ts). Never from who stands where.
+ * The crater's approved animals on the three skirmish maps. The crater's are
+ * slots an author placed; these stand by one rule from what the room publishes
+ * about a map: its cells, its kelp beds and its resource fields (mapLife.ts).
+ * Never from who stands where.
  *
  * A row is one habitat's animals. `OVER_FLOOR_M` is how far over the seabed a
  * school's loop runs, in metres of depth; `DEPTH_M` a depth in the water
@@ -413,35 +412,25 @@ export const FREE_WATER_OPENING = {
 } as const;
 
 /**
- * The Low graphics quality's counted budgets (docs/graphics-standards.md gate
- * 6, "Low: the counted budgets"). Presentation only; never read by the
- * simulation. The probe reports the frame's two beside each reading, and High
- * is bounded by a frame time instead, `HIGH_GRAPHICS.FRAME_GPU_MS`.
+ * What a frame of the campaign board's chart may count (docs/graphics-standards.md
+ * gate 6, "The chart's counts"). The chart is drawn unlit, in one pass, and is
+ * bounded by what it draws; a match is bounded by what its frame costs,
+ * `HIGH_GRAPHICS.FRAME_GPU_MS`. Presentation only; never read by the simulation.
  *
- * SPEC, every one: a gate's number, so the owner's call, and the doc first.
+ * SPEC, both: a gate's number, so the owner's call, and the doc first.
  */
-export const LOW_GRAPHICS = {
-  /**
-   * SPEC — "A mixed fleet": the most draw calls a frame makes, every pass
-   * summed. It was 150, read on forty hulls of one kind, until #2319.
-   */
+export const CHART_GRAPHICS = {
+  /** SPEC — the most draw calls a frame makes, every pass summed. */
   FRAME_CALLS: 300,
-  /** SPEC — "The berth ceiling": the most triangles a frame draws (#1027). */
+  /** SPEC — the most triangles a frame draws. */
   FRAME_TRIANGLES: 400_000,
-  /**
-   * SPEC — "A mixed fleet": what one navy's own models may ask of
-   * `FRAME_CALLS`, a call a finish: every hull it can have, the craft its
-   * carrier flies and its eight kinds of structure (the frontend's
-   * lowBudget.test.mjs). It holds a look and not a frame: nothing caps what
-   * the enemy's models ask.
-   */
-  NAVY_CALLS: 160,
 } as const;
 
 /**
- * The High graphics quality: the lit world layer (docs/art-direction.md, "Two
- * layers, two laws"; docs/graphics-standards.md gate 6, "Two graphics
- * qualities"). Presentation only; never read by the simulation.
+ * The lit world layer every match is drawn with (docs/art-direction.md, "Two
+ * layers, two laws"; docs/graphics-standards.md gate 6, "One graphics
+ * standard"). Its name is High: a player could pick it over a plainer Low until
+ * 30 December 2026. Presentation only; never read by the simulation.
  *
  * SPEC, step 1's numbers: the owner accepted its look on 19 November 2026
  * (#1801), and docs/art-direction.md, "Step 1's numbers — SPEC", prints each
@@ -455,10 +444,10 @@ export const LOW_GRAPHICS = {
  */
 export const HIGH_GRAPHICS = {
   /**
-   * SPEC — docs/graphics-standards.md gate 6, "Two graphics qualities".
-   * Gate 6's High budget, as its table tags it: GPU milliseconds over every
-   * pass of the frame, at 1920 × 1080 and pixel ratio 1 on the named GPU,
-   * read queued and unpaced. The probe reports it beside the reading.
+   * SPEC — docs/graphics-standards.md gate 6, "One graphics standard": GPU
+   * milliseconds over every pass of the frame, at 1920 × 1080 and pixel ratio 1
+   * on the named GPU, read queued and unpaced. The probe reports it beside the
+   * reading.
    */
   FRAME_GPU_MS: 8,
   /** MSAA samples of the world pass's target: the canvas's own four. */
@@ -1061,7 +1050,7 @@ export const HIGH_GRAPHICS = {
   },
   /**
    * SPEC: a vent at work (docs/art-direction.md, "The vents at work";
-   * #1837, #1853), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). What a chimney breathes at High,
+   * #1837, #1853), accepted by the owner on 17 December 2026 on the named GPU's frames (#2175, #2176). What a chimney breathes,
    * drawn as matter that shows by the light on it (ventSmoke.ts). A column is
    * `PUFFS` puffs, each `LIFE_S` from the mouth to gone, climbing `RISE_M`
    * from a mouth `MOUTH_M` in radius and opening `SPREAD_M` about its axis by
@@ -1086,7 +1075,7 @@ export const HIGH_GRAPHICS = {
   /**
    * SPEC (docs/sorrowgate-arch-study.md §12, "The dust of the fall"; #2429),
    * accepted by the owner on 28 December 2026 on the named GPU's frames: the
-   * dust Sorrowgate's arch raises when it falls, at High (fallDust.ts).
+   * dust Sorrowgate's arch raises when it falls (fallDust.ts).
    * `PUFFS` balls of silt, half of them each kind, and `ALBEDO` the share of
    * the light on one that it sends to the eye through its heart, in the silt's
    * colour. `FACING` is how far up a puff looks for the Lid's glow, 1 being
@@ -1139,7 +1128,7 @@ export const HIGH_GRAPHICS = {
   /**
    * SPEC (docs/sorrowgate-arch-study.md §12, "The fall of the stones"; #2435),
    * accepted by the owner on 28 December 2026 on the named GPU's frames: the
-   * arch of Sorrowgate coming down in its own stones, at High (archFall.ts).
+   * arch of Sorrowgate coming down in its own stones (archFall.ts).
    * Metres are the model's, the arch's foot at 0: along the span, up, and out
    * toward the court. Of a pair, a stone's own is by chance between the two.
    *
@@ -1289,13 +1278,13 @@ export const HIGH_GRAPHICS = {
   /**
    * SPEC since the owner accepted it on 23 December 2026 (#2247;
    * docs/art-direction.md, "Long ridges and cracked basalt"): the shape the lit ground's silt takes,
-   * after the seabed the owner named (docs/screenshots/issue-2227). Low
-   * keeps `SEABED_DETAIL`'s dunes, whose strengths and current these ridges
-   * take (seabedDetail.ts `reliefTail`).
+   * after the seabed the owner named (docs/screenshots/issue-2227). The ridges
+   * take `SEABED_DETAIL`'s strengths and current, and stand over its dunes
+   * (seabedDetail.ts).
    *
    * `SPACING_M` is how far apart the crests stand on average, and `LEE` the
    * lee's share of it. `MEANDER` is by how many spacings they wander, on
-   * `SEABED_DETAIL`'s coarse lattice and on its fine one: held to where Low's
+   * `SEABED_DETAIL`'s coarse lattice and on its fine one: held to where its
    * dunes stand, short of a crest bending back on itself and closing into a
    * ring (test/seabedDetail.test.ts). Each ridge fades in and out on a field
    * of its own: `RUN_M` is how far along the ridge that field takes to change,
@@ -1303,11 +1292,10 @@ export const HIGH_GRAPHICS = {
    * past a kilometre before they are gone. The lee is short, so the shade at
    * its foot starts at the crest: `LIP` is the power it dies away by, up the
    * next slope, and `SKIRT` the share of it that reaches further. `SCOUR` is
-   * how much of Low's scours silt and basalt keep, so the ground between is
-   * quiet; rock keeps them all. `DEPTH` is the share of a floor's dune
-   * strength a ridge takes, and `DUNES` the share of their old depth that
-   * Low's dunes keep between the ridges (#2247): the owner asked for both
-   * designs in one.
+   * how much of a scour silt and basalt keep, so the ground between is quiet;
+   * rock keeps it all. `DEPTH` is the share of a floor's dune strength a ridge
+   * takes, and `DUNES` the share the dunes between the ridges do (#2247): the
+   * owner asked for both designs in one.
    */
   RIDGE: {
     SPACING_M: 300,
@@ -1399,12 +1387,6 @@ export const WORLD = {
   ATLAS_CELL_M: 1_000,
   DETAIL_SURROUND_M: 2_500,
   FADE_M: 2_000,
-  /**
-   * TUNABLE — §7.4's ramp, a presentation number like the three above: the
-   * fade comes in over this once a mission's first state arrives, and goes
-   * out over the same. The doc states it, so moving it edits §7.4 too.
-   */
-  FADE_RAMP_S: 0.8,
   /**
    * TUNABLE — §7.5's residency, presentation numbers the doc states: detail
    * regions held at once (the one arriving and the one left, a session's own
@@ -1583,8 +1565,6 @@ export const SEABED_DETAIL = {
   /** SPEC — dune crest spacing, metres, and the lee face's share of it. */
   DUNE_M: 110,
   DUNE_LEE: 0.3,
-  /** TUNABLE — how hard the hillshade saturates: most of a lee dark, most of a stoss lit. */
-  DUNE_CONTRAST: 2.5,
   /** SPEC — the meander's lattice, metres, which also carries the field that fades the dunes. */
   MEANDER_M: 420,
   /** TUNABLE — by how many crest spacings the crests meander, and a finer meander. */

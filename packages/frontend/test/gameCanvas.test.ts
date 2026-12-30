@@ -109,11 +109,13 @@ interface Mounted {
  *
  * `webgl: false` withholds the GL renderer, which is the degradation path —
  * the one branch a screenshot review can never reach, because a machine that
- * can take a screenshot has a GPU.
+ * can take a screenshot has a GPU. `litWorld: false` hands over one that cannot
+ * draw a match's frame (docs/graphics-standards.md gate 6), which ends the same.
  */
 async function mount(
   options: {
     webgl?: boolean;
+    litWorld?: boolean;
     hang?: boolean;
     /** The first join fails unanswered, or with this refusal from the room. */
     refuse?: boolean | { code: number; message: string };
@@ -131,6 +133,7 @@ async function mount(
   else if (typeof options.refuse === 'object') net.fail('joinOrCreate', options.refuse);
   const app = new HeadlessApplication();
   const gl = new HeadlessWebGLRenderer();
+  if (options.litWorld === false) gl.extensionNames.delete('EXT_color_buffer_float');
   const hosts = new Map<string, StubElement>();
 
   let tree!: ReactTestRenderer;
@@ -473,11 +476,34 @@ describe('the shell: booting', () => {
     // The branch a screenshot review can never reach: a machine that can take
     // the screenshot has a GPU. Refusing the seat is the point — a commander
     // who cannot see the water should not be occupying one.
-    const world = await mount({ webgl: false });
+    // One with WebGL that cannot draw the lit world is told the same: there is
+    // one graphics standard, and nothing plainer behind it (gate 6).
+    const said = mock.method(console, 'error', () => {});
+    for (const lacks of [{ webgl: false }, { litWorld: false }]) {
+      const world = await mount(lacks);
+      try {
+        assert.ok(shows(world.tree, 'No light in the water'), 'it says so plainly');
+        assert.equal(world.net.calls.length, 0, 'and never joined a room');
+        assert.equal(world.gl.ledger.frames, 0, 'nothing was rendered');
+      } finally {
+        await world.unmount();
+      }
+    }
+    said.mock.restore();
+  });
+
+  it('says so in the middle of a match whose display comes back unable to draw it', async () => {
+    const world = await mount();
     try {
-      assert.ok(shows(world.tree, 'No light in the water'), 'it says so plainly');
-      assert.equal(world.net.calls.length, 0, 'and never joined a room');
-      assert.equal(world.gl.ledger.frames, 0, 'nothing was rendered');
+      await joinMatch(world);
+      assert.equal(shows(world.tree, 'No light in the water'), false);
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
+      await world.settle();
+      assert.equal(shows(world.tree, 'No light in the water'), false, 'a loss may yet be mended');
+      world.gl.extensionNames.delete('EXT_color_buffer_float');
+      world.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
+      await world.settle();
+      assert.ok(shows(world.tree, 'No light in the water'));
     } finally {
       await world.unmount();
     }

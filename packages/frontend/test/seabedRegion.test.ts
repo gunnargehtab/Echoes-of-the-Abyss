@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { Biome, SEABED_DETAIL } from '@echoes/shared';
 import {
+  lightSeabed,
   SEABED_PX_PER_CELL,
   seabedRange,
   seabedSeed,
@@ -17,6 +18,7 @@ import {
   type CellRect,
 } from '../src/game/seabed.ts';
 import { stoneSeats, type StoneSeat } from '../src/game/environment.ts';
+import { litGroundSurface } from '../src/game/litGround.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
 
 /** A 6×5 map with a plateau, a trench, rock, and two biomes. */
@@ -55,7 +57,11 @@ function stonyTerrain(): TerrainPayload {
   };
 }
 
-function sliceOf(full: Uint8ClampedArray, fullW: number, rect: CellRect): Uint8ClampedArray {
+function sliceOf(
+  full: Uint8ClampedArray | Uint8Array,
+  fullW: number,
+  rect: CellRect
+): Uint8ClampedArray {
   const P = SEABED_PX_PER_CELL;
   const x0 = rect.col0 * P;
   const y0 = rect.row0 * P;
@@ -183,34 +189,53 @@ describe('the scour round a seated stone', () => {
   });
 });
 
-describe('the bake with seated stones', () => {
-  const terrain = stonyTerrain();
+/** The pixels a lit bake hands the light, and a bake of any rectangle over them. */
+function litBake(terrain: TerrainPayload) {
+  const { bake } = litGroundSurface(terrain, 1);
   const seed = seabedSeed(terrain);
   const range = seabedRange(terrain);
   const whole = { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 };
-  const bare = shadeSeabed(terrain, seed, range, whole);
+  return {
+    bake,
+    w: terrain.cols * SEABED_PX_PER_CELL,
+    h: terrain.rows * SEABED_PX_PER_CELL,
+    light: (
+      ground: TerrainPayload,
+      stones: readonly StoneSeat[] = [],
+      eroded?: { rockTopM: number },
+      rect: CellRect = whole
+    ) => lightSeabed(bake, ground, seed, range, rect, stones, { eroded }),
+  };
+}
+
+describe('the bake with seated stones', () => {
+  const terrain = stonyTerrain();
+  const bare = litBake(terrain);
+  bare.light(terrain);
   // A current from the west, so the scours trail east, off the map's axes.
   const source = [-2000, 600] as const;
   const stones = stoneSeats(terrain, source);
-  const seated = shadeSeabed(terrain, seed, range, whole, stones);
+  const seated = litBake(terrain);
+  seated.light(terrain, stones);
   const P = SEABED_PX_PER_CELL;
 
-  it('darkens only the cells a stone stands in, and only darkens them', () => {
+  it('hides light only in the cells a stone stands in, and only ever hides it', () => {
     assert.ok(stones.length > 0, 'the stony ground seats no stone');
     const holding = new Set(stones.map((s) => s.cellIndex));
-    let darkened = 0;
+    // The relief's second byte is what the light keeps there (litGround.ts).
+    let scoured = 0;
     for (let py = 0; py < bare.h; py++) {
       for (let px = 0; px < bare.w; px++) {
         const index = Math.floor(py / P) * terrain.cols + Math.floor(px / P);
-        const j = (py * bare.w + px) * 4;
-        for (let k = 0; k < 3; k++) {
-          if (!holding.has(index)) assert.equal(seated.data[j + k], bare.data[j + k]);
-          else assert.ok(seated.data[j + k]! <= bare.data[j + k]!, 'a scour brightened the ground');
-        }
-        if (seated.data[j]! < bare.data[j]!) darkened++;
+        const kept = (py * bare.w + px) * 4 + 1;
+        const [with_, without] = [seated.bake.relief[kept]!, bare.bake.relief[kept]!];
+        if (!holding.has(index)) assert.equal(with_, without);
+        else assert.ok(with_ <= without, 'a scour brightened the ground');
+        if (with_ < without) scoured++;
       }
     }
-    assert.ok(darkened > 0, 'no stone scoured anything');
+    assert.ok(scoured > 0, 'no stone scoured anything');
+    assert.deepEqual(seated.bake.albedo, bare.bake.albedo, 'the fill is what it was');
   });
 
   it('rebakes a delta and its ring exactly as a full bake with the new stones would', () => {
@@ -225,7 +250,8 @@ describe('the bake with seated stones', () => {
       !after.some((s) => s.cellIndex === seatedCell),
       'the delta left the stone standing, so it tests nothing'
     );
-    const full = shadeSeabed(changed, seed, range, whole, after);
+    const full = litBake(terrain);
+    full.light(changed, after);
     const col = seatedCell % terrain.cols;
     const row = Math.floor(seatedCell / terrain.cols);
     const ring = {
@@ -234,17 +260,20 @@ describe('the bake with seated stones', () => {
       col1: Math.min(terrain.cols - 1, col + 1),
       row1: Math.min(terrain.rows - 1, row + 1),
     };
-    const part = shadeSeabed(changed, seed, range, ring, after);
-    assert.deepEqual(part.data, sliceOf(full.data, full.w, ring));
-    for (let r = 0; r < terrain.rows; r++) {
-      for (let c = 0; c < terrain.cols; c++) {
-        if (c >= ring.col0 && c <= ring.col1 && r >= ring.row0 && r <= ring.row1) continue;
-        const cell = { col0: c, row0: r, col1: c, row1: r };
-        assert.deepEqual(
-          sliceOf(full.data, full.w, cell),
-          sliceOf(seated.data, seated.w, cell),
-          `cell ${r * terrain.cols + c} moved outside the ring`
-        );
+    const part = litBake(terrain);
+    part.light(changed, after, undefined, ring);
+    for (const of of ['albedo', 'relief'] as const) {
+      assert.deepEqual(sliceOf(part.bake[of], part.w, ring), sliceOf(full.bake[of], full.w, ring));
+      for (let r = 0; r < terrain.rows; r++) {
+        for (let c = 0; c < terrain.cols; c++) {
+          if (c >= ring.col0 && c <= ring.col1 && r >= ring.row0 && r <= ring.row1) continue;
+          const cell = { col0: c, row0: r, col1: c, row1: r };
+          assert.deepEqual(
+            sliceOf(full.bake[of], full.w, cell),
+            sliceOf(seated.bake[of], seated.w, cell),
+            `cell ${r * terrain.cols + c} moved outside the ring`
+          );
+        }
       }
     }
   });
@@ -252,32 +281,32 @@ describe('the bake with seated stones', () => {
 
 /**
  * The free-water study's eroded edges in the bake (docs/free-water-slice.md
- * §9, "Crater walls"): the skin shades the surface the heightfield stands
+ * §9, "Crater walls"): the light finds the surface the heightfield stands
  * on, and a rectangle of it is still the full bake's rectangle, so a ground
  * delta under the study rebakes without a seam.
  */
 describe('the eroded bake', () => {
   const terrain = demoTerrain();
-  const seed = seabedSeed(terrain);
-  const range = seabedRange(terrain);
-  const whole = { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 };
-  const eroded = { rockTopM: Math.max(0, range.shallowest - 150) };
+  const eroded = { rockTopM: Math.max(0, seabedRange(terrain).shallowest - 150) };
 
-  it('shades a rectangle, rock included, exactly as the full eroded bake does', () => {
-    const full = shadeSeabed(terrain, seed, range, whole, [], { eroded });
+  it('lights a rectangle, rock included, exactly as the full eroded bake does', () => {
+    const [full, part] = [litBake(terrain), litBake(terrain)];
     const rect = { col0: 2, row0: 1, col1: 5, row1: 3 };
-    const part = shadeSeabed(terrain, seed, range, rect, [], { eroded });
-    assert.deepEqual(part.data, sliceOf(full.data, full.w, rect));
+    full.light(terrain, [], eroded);
+    part.light(terrain, [], eroded, rect);
+    for (const of of ['albedo', 'relief'] as const) {
+      assert.deepEqual(sliceOf(part.bake[of], part.w, rect), sliceOf(full.bake[of], full.w, rect));
+    }
   });
 
-  it('is a different skin from the shipped bake, and the shipped bake is unchanged', () => {
-    const plain = shadeSeabed(terrain, seed, range, whole);
-    const again = shadeSeabed(terrain, seed, range, whole, [], {});
-    assert.deepEqual(again.data, plain.data, 'no option, no change');
-    const study = shadeSeabed(terrain, seed, range, whole, [], { eroded });
+  it('is a different ground from the authored step', () => {
+    const [plain, study] = [litBake(terrain), litBake(terrain)];
+    plain.light(terrain);
+    study.light(terrain, [], eroded);
     let differ = 0;
-    for (let i = 0; i < plain.data.length; i += 4) {
-      if (plain.data[i] !== study.data[i] || plain.data[i + 1] !== study.data[i + 1]) differ++;
+    for (let i = 0; i < plain.bake.relief.length; i += 4) {
+      const at = (k: number) => plain.bake.relief[i + k] !== study.bake.relief[i + k];
+      if (at(0) || at(1) || at(2)) differ++;
     }
     assert.ok(differ > 1000, `${differ} pixels differ under the study`);
   });

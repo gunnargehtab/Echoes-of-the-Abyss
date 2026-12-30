@@ -121,7 +121,7 @@ describe('the stones the arch comes apart into', () => {
   let template: LandmarkTemplate;
   let parts: readonly StonePart[];
   before(async () => {
-    template = buildLandmarkTemplate(await modelOf(ARCH.slug), ROW, 'sorrowgate', { high: true });
+    template = buildLandmarkTemplate(await modelOf(ARCH.slug), ROW, 'sorrowgate');
     parts = new ArchFall().of(template, ROW);
   });
 
@@ -468,15 +468,14 @@ function identical(a: ArrayLike<number>, b: ArrayLike<number>, why: string): voi
 }
 
 describe('when the view plays it', () => {
-  let high: LandmarkTemplate;
+  let standing: LandmarkTemplate;
   before(async () => {
     const scene = await modelOf(ARCH.slug);
-    primeLandmarkTemplate(buildLandmarkTemplate(scene, ROW, 'sorrowgate'), 'sorrowgate');
-    high = buildLandmarkTemplate(scene, ROW, 'sorrowgate', { high: true });
-    primeLandmarkTemplate(high, 'sorrowgate', false, true);
+    standing = buildLandmarkTemplate(scene, ROW, 'sorrowgate');
+    primeLandmarkTemplate(standing, 'sorrowgate');
     // And every prop the map can stand, for what comes up with the rock and what does not.
     for (const spec of ENVIRONMENT_PROPS) {
-      const lit = templateLighting(spec, true);
+      const lit = templateLighting(spec);
       const model = await modelOf(spec.slug);
       const { footprintM, swayM, slug } = spec;
       primeEnvTemplate(
@@ -529,7 +528,6 @@ describe('when the view plays it', () => {
     };
   }
   type Probes = {
-    __perspectiveQuality: (quality: 'low' | 'high') => string;
     __archStudy: (switches: { fallS: number | null }) => unknown;
     __perspectiveCamera: (
       xM: number,
@@ -538,11 +536,10 @@ describe('when the view plays it', () => {
       aim: { pitchDeg: number; yawDeg: number; focusDepthM: number | null }
     ) => unknown;
   };
-  /** The prologue at one quality on its first ground, and what the tests read off it. */
-  async function prologue(quality: 'low' | 'high', cameraFeel = false) {
+  /** The prologue on its first ground, and what the tests read off it. */
+  async function prologue(cameraFeel = false) {
     const world = await boot({ look: 'sorrowgate', cameraFeel });
     const probes = (globalThis as unknown as { window: Probes }).window;
-    assert.equal(probes.__perspectiveQuality(quality), quality);
     const view = world.conn as unknown as View;
     const { terrain, fallen } = sorrowgate();
     const frames = (n: number) => {
@@ -563,7 +560,6 @@ describe('when the view plays it', () => {
       },
       hold: (fallS: number | null) => probes.__archStudy({ fallS }),
       camera: probes.__perspectiveCamera,
-      quality: (to: 'low' | 'high') => probes.__perspectiveQuality(to),
       /** The drawn ground's height at the vertex nearest a place. */
       drawnY: (xM: number, zM: number) => {
         const positions = view.terrainMesh.geometry.getAttribute('position');
@@ -584,7 +580,7 @@ describe('when the view plays it', () => {
   const UNDER = [2550, 2125] as const;
 
   it('draws the old ground under the falling stones, and answers by the new', async () => {
-    const it = await prologue('high');
+    const it = await prologue();
     // The stones whose programs are asked for as the world pass draws them: into its
     // target, and on its layer. three keys a program by the lights that layer sees, so
     // one asked for on another is one nothing draws, and links again as the arch falls.
@@ -627,17 +623,17 @@ describe('when the view plays it', () => {
     }
   });
 
-  it('cuts to the ruin on a reload or a reconnection, in a hidden page, under reduced motion, at Low, and on a switch of the quality', async () => {
+  it('cuts to the ruin on a reload or a reconnection, in a hidden page, under reduced motion, and across a lost context', async () => {
     const cases = {
       reload: async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         for (const { index, ceilingM } of it.fallen) it.terrain.ceiling[index] = ceilingM;
         it.stand();
         return it;
       },
       // The page keeps its view: the opening ground comes again, and its history in the same task.
       reconnection: async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         it.stand();
         it.conn.applyGround(it.fallen);
         it.frames(2);
@@ -650,7 +646,7 @@ describe('when the view plays it', () => {
       },
       // The connection was lost before the change and is back after it: the arch last shown still stood.
       'a reconnection across it': async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         it.stand();
         it.conn.setTerrain(it.terrain);
         it.conn.applyGround(it.fallen);
@@ -658,17 +654,9 @@ describe('when the view plays it', () => {
         assert.equal(it.view.environment.stats().dustPuffs, 0);
         return it;
       },
-      'a reconnection across it, at Low': async () => {
-        const it = await prologue('low');
-        it.stand();
-        it.conn.setTerrain(it.terrain);
-        it.conn.applyGround(it.fallen);
-        assert.equal(it.view.environment.stats().cloudMotes, 0);
-        return it;
-      },
       // No frame is drawn while the page is hidden: the first comes long after the change.
       'a hidden page': async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         it.stand();
         it.conn.applyGround(it.fallen);
         sixSecondsOn(() => it.frames(1));
@@ -680,7 +668,7 @@ describe('when the view plays it', () => {
         return it;
       },
       'reduced motion': async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         it.stand();
         it.view.environment.setReducedMotion(true);
         it.hold(1);
@@ -688,7 +676,7 @@ describe('when the view plays it', () => {
         return it;
       },
       'reduced motion, halfway': async () => {
-        const it = await prologue('high');
+        const it = await prologue();
         it.stand();
         it.hold(1);
         it.conn.applyGround(it.fallen);
@@ -697,22 +685,17 @@ describe('when the view plays it', () => {
         it.view.environment.setReducedMotion(true);
         return it;
       },
-      Low: async () => {
-        const it = await prologue('low');
-        it.stand();
-        it.hold(1);
-        it.conn.applyGround(it.fallen);
-        return it;
-      },
-      'a switch': async () => {
-        const it = await prologue('high');
+      // The restore stands the ground again, and a fall ends with the ground it is on.
+      'a lost context': async () => {
+        const it = await prologue();
         it.stand();
         it.hold(1);
         it.conn.applyGround(it.fallen);
         it.frames(2);
-        it.quality('low');
+        assert.equal(it.stones().length, 3);
+        it.gl.domElement.dispatchEvent({ type: 'webglcontextlost' });
         it.frames(2);
-        it.quality('high');
+        it.gl.domElement.dispatchEvent({ type: 'webglcontextrestored' });
         return it;
       },
     };
@@ -741,7 +724,7 @@ describe('when the view plays it', () => {
   it('leaves the camera and the foot of a mark on the ground it draws, and tells the new one', async () => {
     // The focus on the floor under the arch, and raised into the water there.
     for (const focusDepthM of [null, 1400]) {
-      const it = await prologue('high');
+      const it = await prologue();
       try {
         it.stand();
         const inside = it.conn as unknown as Drawn;
@@ -795,7 +778,7 @@ describe('when the view plays it', () => {
         out: { x: number; y: number }
       ): { x: number; y: number };
     }
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const inside = it.conn as unknown as Placing;
@@ -888,7 +871,7 @@ describe('when the view plays it', () => {
       groundShadows: { uniforms: { tGroundY: { value: DataTexture } }; tiled: number };
       laidShadows: { x: number; z: number; topY: number }[];
     }
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const inside = it.conn as unknown as Shadows;
@@ -959,7 +942,7 @@ describe('when the view plays it', () => {
       searchReading: { lights: { y: number; dy: number }[] };
       groundQuad(): { x: number; y: number }[];
     }
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const inside = it.conn as unknown as Placing;
@@ -1031,7 +1014,7 @@ describe('when the view plays it', () => {
   });
 
   it('stands what is on the rock on it as it is drawn, between its corners too', async () => {
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       it.hold(0);
@@ -1066,7 +1049,7 @@ describe('when the view plays it', () => {
     // Three of the page's frames in one, 50 ms: the rock lifts nothing over 9 m in that.
     const page = performance.now;
     const clock = mock.method(performance, 'now', () => page.call(performance) * 3);
-    const it = await prologue('high', true);
+    const it = await prologue(true);
     try {
       it.stand();
       const inside = it.conn as unknown as Feel;
@@ -1158,7 +1141,7 @@ describe('when the view plays it', () => {
       syncEntities(): void;
       clampTarget(): void;
     }
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const inside = it.conn as unknown as Drawn;
@@ -1215,7 +1198,7 @@ describe('when the view plays it', () => {
       embers: Points;
       openRoofs(): void;
     }
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const inside = it.conn as unknown as Dressed;
@@ -1267,19 +1250,19 @@ describe('when the view plays it', () => {
         it.frames(2);
       });
       same('the rock whole');
-      // Another ground, or another quality's, wears its own, and nothing stops a beam at Low.
-      it.quality('low');
+      // Another ground wears its own.
+      const other = { ...it.terrain, floor: it.terrain.floor.map((floorM) => floorM + 1) };
+      it.conn.setTerrain(other);
       it.frames(2);
-      assert.equal(gone.size, before.length + cast.size);
+      assert.equal(gone.size, before.length);
       assert.ok(worn().every((material) => !before.includes(material)));
-      assert.equal(casting().size, 0);
     } finally {
       it.teardown();
     }
   });
 
   it('stops no beam while it falls, and does again once it lies there', async () => {
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const { environment } = it.view;
@@ -1297,7 +1280,7 @@ describe('when the view plays it', () => {
           batches.filter(({ parts: cast }) =>
             cast.some(({ geometry }) => parts.some((part) => part.geometry === geometry))
           ).length;
-        return [of(high.states.intact.parts), of(high.states.ruined.parts)];
+        return [of(standing.states.intact.parts), of(standing.states.ruined.parts)];
       };
       assert.deepEqual([solid('intact').length > 0, casters()], [true, [1, 0]]);
       it.hold(0);
@@ -1317,7 +1300,7 @@ describe('when the view plays it', () => {
   });
 
   it('keeps the ruin and what stands on the rock down until the rock is up', async () => {
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       it.hold(0);
@@ -1391,7 +1374,7 @@ describe('when the view plays it', () => {
   });
 
   it('draws the stones in the veil the arch stood in', async () => {
-    const it = await prologue('high');
+    const it = await prologue();
     try {
       it.stand();
       const { environment } = it.view;
@@ -1411,14 +1394,13 @@ describe('when the view plays it', () => {
     }
   });
 
-  /** The prologue as the campaign stands it: at High, in its place on the map, with ground all round it. */
+  /** The prologue as the campaign stands it: in its place on the map, with ground all round it. */
   function placed(moves: boolean) {
     const home = WORLD_REGIONS.find(({ id }) => id === 'sorrowgate')!;
     const view = new PerspectiveView('sorrowgate', home);
     const gl = new HeadlessWebGLRenderer();
     const host = createHost(1280, 720) as unknown as HTMLElement;
     assert.ok(view.mount(host, () => gl.asRenderer(), gl.environment));
-    view.setGraphicsQuality('high');
     view.setActive(true);
     pumpAnimationFrames();
     const { terrain, fallen } = sorrowgate();

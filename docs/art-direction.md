@@ -14,15 +14,18 @@ The art direction should communicate three things instantly:
 
 *Decided by the owner in session on 11 November 2026, for
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637) and
-[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). High was built
-behind its setting a step at a time, and the owner accepted its first step
+[#1694](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1694). The lit world layer was
+built behind a setting a step at a time, as a quality named High beside a plainer Low, and the
+owner accepted its first step
 on 19 November 2026
 ([#1801](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1801)):
 [What is built at High](#what-is-built-at-high) lists what is drawn and what is accepted.
-The owner accepted the High slice whole on 21 December 2026, and High is the default
-since ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)). Low stays a player's choice
-([graphics-standards.md](graphics-standards.md) gate 6), and every rule released below
-still binds it. Limits 5 and 7 were the author's, written to carry the decision out, and
+The owner accepted it whole on 21 December 2026
+([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)), and on 30 December 2026
+made it the game's one graphics standard ([graphics-standards.md](graphics-standards.md) gate 6).
+Low went with the setting. High is still the standard's name below, and what a record here says of
+Low is what that quality drew until then. The campaign board's chart alone is unlit, and every rule
+released below still binds it. Limits 5 and 7 were the author's, written to carry the decision out, and
 the owner confirmed both on the same day
 ([#1798](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1798)). Limit 6 has
 been read twice. On 11 November 2026 a mark carried a plate, and on 19 November 2026, on
@@ -32,8 +35,8 @@ written to carry that out. On 13 November 2026 the owner read limit 2 for a mode
 world pass ([A model in the world's light](#a-model-in-the-worlds-light)). On 22 November
 2026 the owner read the tactical layer's law for the survey ink: at High it fades by the
 water over the ground it lies on ([The crater from above](#the-crater-from-above)). On
-28 December 2026 the owner read it for a lost own hull: its last two seconds are drawn at
-High alone ([UI FX](#ui-fx)).*
+28 December 2026 the owner read it for a lost own hull: its last two seconds are drawn
+([UI FX](#ui-fx)).*
 
 The owner turned the look down three times in two weeks. Three proposed designs "seem
 lifeless" (26 October, #1637). The free-water slice was "a map editor, not an ocean" on
@@ -50,8 +53,8 @@ The picture is two layers, and each now has its own law.
 
 | Layer | What is on it | Its law |
 | --- | --- | --- |
-| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged at both graphics qualities: no mark, ring, lamp or glyph is drawn differently at High. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). At High a mark stands bare on the lit world, and the glance test is asked of it there (limit 6). One thing is drawn differently, by the owner's call: the survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). A second is drawn on the canvas, by the owner's call: an own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). A third lasts two seconds, by the owner's call: a lost own hull or building goes dark and thins away at High, and at Low leaves at once ([UI FX](#ui-fx)). A fourth is in development: on the two maps drawn worn at High, a hull beside a wall stands beside the wall each quality draws, and its marks with it ([Camera & Projection](#camera--projection)) |
-| **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | At Low, every rule as written. At High, lit, inside the limits below |
+| **Tactical layer** | Rungs 4 to 7 of the ladder ([map-visuals.md](map-visuals.md) §5): survey ink, map furniture, instruments and agents. That is every mark, ring and glyph, public life's field marks and stipple, contacts at every tier, own lamps with their halo and collar, the scope and the Pixi HUD | Unchanged by the lit world: no mark, ring, lamp or glyph is drawn differently for it. Glow is loudness, hue is the faction's, fidelity is asymmetric and the glance test holds ([graphics-standards.md](graphics-standards.md) gates 3, 4, 5 and 7). A mark stands bare on the lit world, and the glance test is asked of it there (limit 6). Three things the lit world moved, each by the owner's call. The survey ink fades by the water over the ground it lies on, as that ground does ([The crater from above](#the-crater-from-above)). An own hull's ground shadow takes the hull's shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)). And a lost own hull or building goes dark and thins away over two seconds ([UI FX](#ui-fx)) |
+| **World layer** | Rungs 1 to 3 and world light: the water, stone and ground, flora, the modelled bodies of public life with their light, and the surfaces of hulls, structures, props and landmarks | Lit, inside the limits below. On the campaign board's chart, every rule as written before them |
 
 ### What the world layer may do at High
 
@@ -71,16 +74,16 @@ The picture is two layers, and each now has its own law.
   melts into it, by the owner's call
   ([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
 - **Spend full-screen passes**: bloom, grading, ambient occlusion and whatever else gate
-  6's High frame time holds.
+  6's frame time holds.
 - **Move smoothly**, light included. The 5 Hz grid is the instruments' cadence, not the
   world's. A smooth light on the ground was refused because it read as an agent
-  ([style-neon-noir.md](style-neon-noir.md) "World light", rule 3). At High an agent is
+  ([style-neon-noir.md](style-neon-noir.md) "World light", rule 3). In the lit world an agent is
   told by its mark: an own hull by its faction hue and collar as well, and a creature
   contact by the form [map-visuals.md](map-visuals.md) §8 holds against public life. No
   world-owned light takes an agent's token or answers activity, and no contact casts light
   (limits 2 to 4 below), so light moving on the ground is never an enemy's.
 
-### What binds both layers, at both qualities
+### What binds both layers
 
 1. **No sun below the Lid.** The canon is unchanged ([world.md](world.md)), so there are
    no sunlit shafts and no caustics ([Shallow caustics](#shallow-caustics--spec)). Light
@@ -88,7 +91,7 @@ The picture is two layers, and each now has its own law.
 2. **Nothing unresolved is drawn.** Light, shadow, wake and silt come from the world and
    from the player's own force. A contact casts none of them, and an enemy's lamp lights
    nothing: light from a contact would draw more than its tier resolves (gate 5). A
-   contact's model is drawn whole in the tactical pass at both qualities, so its body
+   contact's model is drawn whole in the tactical pass, so its body
    hides no light from the ground and feeds no bloom.
 3. **Faction and interface hues are reserved.** World light and the water keep their own
    tokens, away from the neons ([style-neon-noir.md](style-neon-noir.md) "World light",
@@ -116,13 +119,13 @@ The picture is two layers, and each now has its own law.
 6. **The tactical layer reads over the lit world.** A mark stands bare: nothing is drawn
    under it to hold the world's light back. The Lid's glow lights no ground paler than
    the palest the ladder weighs, so over ground the Lid alone lights each tactical rung's
-   floor reads as it reads at Low, in all four palettes. Over a pool, a volume or the
+   floor reads as the ladder has it, in all four palettes. Over a pool, a volume or the
    bloom nothing holds that by construction. Gate 7's questions are asked of the lit
    frame, and a light a mark cannot be read over is too bright or too busy
    ([A mark on the lit world](#a-mark-on-the-lit-world)).
 7. **No blur over play.** Depth of field and motion blur stay off the playfield while the
-   player commands. Reduced motion and the colour-vision palettes bind High as they bind
-   Low.
+   player commands. Reduced motion and the colour-vision palettes bind the lit world as they
+   bind the HUD.
 
 ### What it releases at High
 
@@ -145,14 +148,14 @@ loudness, which is the game's argument ([graphics-standards.md](graphics-standar
 gate 3). **Two layers** is taken: the world may be lit because the tactical layer keeps
 every law that makes it readable.
 
-This section sets no number. High's values are written here from the first frame the
+This section sets no number. A look's values are written here from the first frame the
 owner accepts, not before it, and the `dev-loop` skill's "Look work" is the loop that
 builds toward that frame. The slice, its renderer work and its assets are tracked on
 [#1637](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1637).
 
 ### What is built at High
 
-*Accepted whole on 21 December 2026, and the default graphics quality since
+*Accepted whole on 21 December 2026, and the one graphics standard since 30 December 2026
 ([graphics-standards.md](graphics-standards.md) gate 6). It was built a step at a time.
 **Four steps were accepted first**, each by the owner in
 session on 19 November 2026, on the named GPU's frames. **Step 1**
@@ -204,8 +207,8 @@ were accepted on 23 December 2026, on the named GPU's frames of
 [issue-2247](screenshots/issue-2247/README.md#the-frames), and their numbers are SPEC too.
 **The Directorate's and the Knights' hull finishes**
 ([#2248](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2248),
-[#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)) were accepted the same day, at
-both qualities, with the surface each wears at High ([A navy's surface](#a-navys-surface)). The
+[#2255](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2255)) were accepted the same day,
+with the surface each wears ([A navy's surface](#a-navys-surface)). The
 Directorate's shells went to satin on 24 December 2026
 ([#2297](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2297)), accepted on
 [that GPU's frames](screenshots/issue-2248/step-3/README.md#on-the-gtx-1070).
@@ -235,7 +238,7 @@ was accepted on 28 December 2026, on the named GPU's frames of
 The numbers left TUNABLE in `HIGH_GRAPHICS` (`packages/shared/src/constants.ts`) are each marked so where they are
 printed.*
 
-High draws the one scene as two layers
+A match's frame draws the one scene as two layers
 (`packages/frontend/src/game/highFrame.ts`):
 
 1. **The world pass** draws the world layer, the cladding of the player's own models
@@ -252,9 +255,9 @@ High draws the one scene as two layers
 4. **The composite** is one full-screen draw to the canvas. It sums the world's light,
    occluded, the water's own light by how much of each pixel the water took, the sources'
    volumes and the bloom. It grades the sum and runs the tone curve, and lays the world's
-   depth so the next pass is hidden by the world as it is at Low.
-5. **The tactical pass** draws everything else on the canvas as Low draws it: the same
-   materials, the same per-material curve, the same fog. Every lamp is drawn here, and
+   depth so the world hides the next pass.
+5. **The tactical pass** draws everything else on the canvas, each material under its own
+   curve and the fog. Every lamp is drawn here, and
    so is a contact's model, whole. The survey ink is drawn here,
    as a layer of its own over the lit ground, and fades by the water over that ground
    ([The crater from above](#the-crater-from-above)). The lamp halo and the chromatic split
@@ -271,18 +274,17 @@ Built so far:
   so their hues and their order hold. The slope and the darkening at a cliff's rim, its
   lee and a stone's scour come from the seabed bake. The glow's level stands at its
   bounds: the palest ground it lights is within a tenth of the palest ground the ladder
-  weighs, so a mark over ground the Lid alone lights reads as it does at Low (limit 6),
+  weighs, so a mark over ground the Lid alone lights reads as the ladder has it (limit 6),
   and just under the bloom's knee, so it spreads nothing.
-- **The silt is relief, not paint.** Low paints its dunes, ripples and scours as a
-  hillshade from the bake's key light
-  ([Silt detail and seated stones — SPEC](#silt-detail-and-seated-stones--spec)). The lit
-  ground takes the same three as hollows instead: a dune's trough and the foot of its
+- **The silt is relief, not paint.** Its dunes, ripples and scours
+  ([Silt detail and seated stones — SPEC](#silt-detail-and-seated-stones--spec)) were first
+  painted, as a hillshade from the bake's key light. The lit
+  ground takes the three as hollows instead: a dune's trough and the foot of its
   lee, a ripple's lee and a scour each lose a share of the water above them, by their
   biome's own strength, and the ground in them takes that much less of the Lid's glow
   and of a pool. Nothing reads a heading, since the glow has none (limit 1), and nothing
   lifts: a crest takes what level ground takes. The grain stays the silt's own colour.
-  The free-water study's ground carries the relief too, where its Low ground is a smooth
-  bake and stays one: Low is High's control and does not move. That relief is a
+  The free-water study's ground carries the relief too. That relief is a
   few long ridges over a low swell of the dunes, and a Thermal Vein's floor is cracked
   ([Long ridges and cracked basalt](#long-ridges-and-cracked-basalt)).
 - **The relief runs under a ground shadow.** A hull's height above its own shadow is its
@@ -307,7 +309,7 @@ Built so far:
   ([#2361](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2361)).
   The wall under a map's edge is that water too: it gives no light of its own and is drawn
   as the water behind it, so no band hangs under the edge line and no line stands at its
-  foot. It still hides what lies under the ground. The owner picked it over Low's wall on
+  foot. It still hides what lies under the ground. The owner picked it over the dark wall Low drew on
   26 December 2026, from software frames, and accepted it on 27 December on the named GPU's
   ([#2374](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2374);
   [issue-2374](screenshots/issue-2374/gpu/README.md)).
@@ -331,7 +333,7 @@ Built so far:
   and the ground does not. The grade puts a little weight into the darks and a little
   chroma back.
 - **The props** draw in the world pass under the shared rig. Their additive clouds, the
-  haze and the sift, stay in the tactical pass. A chimney's steam does not: at High it is
+  haze and the sift, stay in the tactical pass. A chimney's breath does not: it is
   lit smoke in the world pass ([The vents at work](#the-vents-at-work)).
 - **A navy's cladding wears a surface**
   ([#1811](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1811)), the
@@ -379,7 +381,7 @@ Built so far:
   walls' shade, on ground that runs on past the map's edge** ([#1891](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1891)).
   Accepted on 17 December 2026. Below.
 
-Standing props receive an own hull's beam at High
+Standing props receive an own hull's beam
 ([A searchlight on a standing prop](#a-searchlight-on-a-standing-prop)), accepted on
 17 December 2026, and shadow it, accepted on 21 December 2026
 ([#1927](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1927)).
@@ -483,18 +485,18 @@ the occlusion, the bloom and the grade reach it.
   against its model's brightest. The light is the world's own, placed by the map and the
   same for every client (limits 3 and 4).
 - **A lamp stays in the tactical pass**, with a blended material such as a haze. Its
-  hue, its strength and its halo are what Low draws (gate 3), and the world's depth
-  hides it as Low's does.
+  hue, its strength and its halo are gate 3's, and the world's depth
+  hides it.
 - **A contact's model is not in this pass.** A live Tier-4 track stands as its model
-  ([map-visuals.md](map-visuals.md) §5), and it keeps the template Low draws, whole in
+  ([map-visuals.md](map-visuals.md) §5), on a plain template under the rig alone, whole in
   the tactical pass. In the world pass its body would hide the Lid's glow from the
   ground beside it and feed the bloom, and a contact casts neither shadow nor light
   (limit 2). The other reading counted both as light received. Fidelity stays asymmetric
   (gate 5): the player's own navy is in the world's light and a contact is not.
 
-A model draws from a template of its own at High, as a surfaced one already did, so
-nothing Low draws is built, patched or keyed differently:
-`packages/frontend/test/hullLight.test.ts` holds that and the split of the two passes.
+An own model draws from a template of its own, so nothing a contact's draws is built, patched or
+keyed differently: `packages/frontend/test/hullLight.test.ts` holds that and the split of the two
+passes.
 
 How much of each light a hull takes is SPEC, promoted on 19 November 2026 with the
 owner's acceptance, at the values the accepted frames were taken with.
@@ -543,8 +545,8 @@ now fall on an own model's cladding with the water over it, and that 7 is 6.
   does not. It leaves out the pools, the sources, and any sheet or surface a navy wears.
   The rock under the Directorate's Vent Tap is drawn at 0.055, under that prop
   ([#2258](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)): it is ground,
-  and all that stands on it draws over. At Low, and under a contact's yard, it draws under
-  the prop at any depth. An own yard's at High takes the glow too, so its level top draws
+  and all that stands on it draws over. Under a contact's yard it draws under
+  the prop at any depth. An own yard's takes the glow too, so its level top draws
   over the prop to about 700 m.
 
 It is quiet where the fleet starts: a back loses 5% of its light at 300 m and 9% at 600 m.
@@ -615,8 +617,8 @@ the accepted frames look the same
 ([issue-2216](screenshots/issue-2216/README.md#the-promotion-run)).*
 
 A hull's height over its own shadow is its depth ("Depth is drawn, not implied", below).
-That shadow was a flat black disc, and over High's lit water it painted a hard grey ellipse
-across a vent's glow. At High an own hull and an own structure now shade the ground in
+That shadow was a flat black disc, and over lit water it painted a hard grey ellipse
+across a vent's glow. An own hull and an own structure now shade the ground in
 their own shape.
 
 - **It stands straight under the hull** and leans from no light, so the depth still reads.
@@ -630,7 +632,7 @@ their own shape.
   shadow dims a glow standing in the water in front of the ground, which no hull overhead
   would, because the depth it draws has to read there too.
 - **A contact keeps its disc**, and so does a shot. A shape under a contact would say what
-  it is (limit 2). Low keeps every disc.
+  it is (limit 2).
 
 Two ways to draw it were built. **In the world pass**, taking light from the ground alone,
 is the truer one, and needs no exception to the tactical layer's law. It was faint over a
@@ -695,7 +697,7 @@ tiles.
   [issue-2280](screenshots/issue-2280/step-1/README.md#on-the-gtx-1070)).* The model's frame stands a line at
   constant `u` square to the keel, so a fin's rays crossed a raked blade, and #1844 turned
   each blade into a frame of its own to mend it. A Commune fin is a leaf now, and its veins
-  are drawn on the navy's trim sheet, so Low shows them too
+  are drawn on the navy's trim sheet, so a contact shows them too
   ([UV layout and trim sheets](#uv-layout-and-trim-sheets--spec)). A row that says `leaves`
   is level on a leaf's face and on its rim, told by the part's own layout. The owner's pick of
   23 December 2026 takes the rays accepted with the flank along with it. The call said so.
@@ -712,10 +714,9 @@ tiles.
   and what the ink is multiplied by at each. It is one number times the ink, so hue stays the
   faction's (gate 4), and it takes the light the skin round it takes, so a vein in the dark is
   dark (gate 3).
-- **It is the world layer's, at High alone.** A hull's surface is on the world layer
-  ([Two layers, two laws](#two-layers-two-laws)). The High quality builds a model's
-  template apart from Low's, so nothing Low draws is built, patched or keyed differently:
-  `packages/frontend/test/navySurface.test.ts` holds that.
+- **It is an own model's alone.** A hull's surface is on the world layer
+  ([Two layers, two laws](#two-layers-two-laws)), where no contact is, and a contact's model wears
+  the finish under it: `packages/frontend/test/navySurface.test.ts` holds that.
 - **A hull that brings a surface of its own keeps it.** A material with a normal map in
   its file wears no second one over it.
 - **A pattern that leans is turned over to port.** *Accepted on 23 December
@@ -752,7 +753,7 @@ So the alloy's edge stands at 1.53 times the register, where the polished alloy 
 The structures wear both since #2258, and the Bastion and the Foundry lay them at three
 and a third times the size ([The yards in their ships'
 finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)). The finish under
-both moves Low as well
+both is a contact's too
 ([The Knights' hull finish](asset-prompts-3d.md#the-knights-hull-finish--spec-2255)). A cut
 stone's table, `satin_table`, wears the crystal's edge, which draws a ring round it
 ([The Knights' cut](asset-prompts-3d.md#the-knights-cut--spec-2272)).
@@ -776,7 +777,7 @@ the navy's `SURFACE`, in metres (`tools/hull-models/factions/pelagia.mjs`), and 
 *The skin's pigment was accepted on 24 December 2026, on the named GPU's frames of the hulls that
 wear it (#2280).* `chitin_hull` draws at 0.92 of its ink up to 1.4 cm over the
 relief's mean, which is over its growth lines and its net, and climbs to 1.75 of it at 6.3 cm,
-which is a vein's own crest. The finish under it moves Low as well
+which is a vein's own crest. The finish under it is a contact's too
 ([The Commune's hull finish](asset-prompts-3d.md#the-communes-hull-finish--spec-2280)).
 
 *The Directorate's was accepted the same day, the same way
@@ -791,7 +792,7 @@ axis as it does above and below it. One image serves both of the navy's shells, 
 `shell_black`, which are one skin in two colours. The structures wear it since #2258, and the
 Bastion and the Foundry lay it at three and a third times the size ([The yards
 in their ships' finish](asset-prompts-3d.md#the-yards-in-their-ships-finish--spec-2258)).
-The finish it is worn with moves both qualities
+The finish it is worn with is a contact's too
 ([The Directorate's hull finish](asset-prompts-3d.md#the-directorates-hull-finish--spec-2248)).
 
 *The Consortium's was accepted on 24 December 2026, on the named GPU's frames of the hulls and the
@@ -803,7 +804,7 @@ apart, each panel by its own depth and up to 7.5 cm, and struck here and there b
 `hazard_amber`, on hulls and structures alike. The edge reaches up to 30 cm either side of a
 crease over 25° on the grey, 25 on the black and 19 on the oxide, four fifths of the way to a
 metal at 0.25, 0.13 and 0.12 of full light. The paint has none, since its chips are on the navy's
-sheet. A part under 5 m long or 2.6 m across is a fitting. The finish under it moves Low as well
+sheet. A part under 5 m long or 2.6 m across is a fitting. The finish under it is a contact's too
 ([The Consortium's hull finish](asset-prompts-3d.md#the-consortiums-hull-finish--spec-2296)).
 
 The numbers that draw the Directorate's, the Knights' and the Consortium's are SPEC, accepted with
@@ -862,9 +863,9 @@ closed (#1811):
   frame. The spike stays as [#1802](screenshots/issue-1802/README.md)'s
   record, and no shipped hull is built by it.
 - **Nothing shimmers** on the swing round the hull (D2).
-- **The lean stays 2.5.** It was set under Low's rig, before the world lit a hull
+- **The lean stays 2.5.** It was set under the rig alone, before the world lit a hull
   (#1814), and the owner kept it under that light on 17 November 2026.
-- **Three taps a clad fragment fit gate 6.** High reads 2.11 to 2.78 ms queued at its
+- **Three taps a clad fragment fit gate 6.** The frame reads 2.11 to 2.78 ms queued at its
   four cameras with them in it, inside the 8 ms
   ([issue-1801](screenshots/issue-1801/README.md#on-the-named-gpu)).
 
@@ -898,7 +899,7 @@ ground and smoke could brighten on both sides of stone that never caught the lig
 The beam follows a swaying blade. Terrain and own models shade it just as they shade the
 ground. Licensed emissive parts, including the chimney mouth,
 keep their own light and receive none of this term. Surfaces outside the cone receive
-nothing from it. Contacts, the HUD and Low stay as they were.
+nothing from it. Contacts and the HUD stay as they were.
 
 **The shadow belongs to the same stand** (#1927, accepted on 21 December 2026). Its opaque parts
 enter the same [map a beam](#a-hulls-shadow-on-a-hull) as an own hull, in their drawn
@@ -1290,8 +1291,8 @@ cone, its shadow and its share of the frame's six are as they were.
   `SEARCHLIGHT.CLEAR_M` and `SEARCHLIGHT.KEEL`, and `LAMPS.MAST.AHEAD`,
   `LAMPS.MAST.CLEAR_M` and `LAMPS.FLOOD.OUT_M`, each said where a lamp hung beside the
   model. The model says it now.
-- **No model changes, and Low does not move.** Only the template High draws from is
-  measured, and Low throws no beam. The Harvesters' models gained one lamp three days
+- **No model changes.** Only an own hull's template is
+  measured, since no contact throws a beam. The Harvesters' models gained one lamp three days
   later ([A Harvester's work light](#a-harvesters-work-light)).
 
 `HULL_LAMP_PARTS` and the measure are `packages/frontend/src/game/hullLampSeats.ts`.
@@ -1371,11 +1372,8 @@ the cutters work.
   it behind the hull from five bearings to port
   ([lamp-seen.mjs](screenshots/issue-2197/lamp-seen.mjs)). Its maps carry the boom and
   the lamp, and gate 3 counts the lamp with its running lights.
-- **At Low the lamp is there** and throws nothing, as every
-  other is, so this step moves Low by one lamp, and on the Consortium's by its boom too.
-  **The owner kept it so** on 20 December 2026, with the look: "Low shows the lamp, as
-  built". The other reading left it off the template Low draws: Low would stand still,
-  and the two qualities would draw two hulls.
+- **The lamp is on a contact's model too**, where it throws nothing, as no lamp of a
+  contact's does.
   A hull's halo is one amount for its SIG, so its other lamps give the new one
   its share and glow a little less.
 - **It looks nearly straight down.** It looks at the ground 12 m ahead of itself, and is
@@ -1390,8 +1388,8 @@ the cutters work.
   nothing through 15. Past 28 a louder dredge is read on the hull's halo, its plume and
   its sparks, and not on this pool.
 - **The dredge's own light stays.** A harvester that cuts also lights the ore beds round
-  it, at both qualities (`workLight.ts`, #1555). That light is the work's: it is out when
-  the hull only carries. This beam is the lamp's, and High's alone.
+  it (`workLight.ts`, #1555). That light is the work's: it is out when
+  the hull only carries. This beam is the lamp's.
 
 Three options were not picked. **A**, the beam as it was, shorter: its pool still stood
 ahead of the work. **B**, the same beam with no shadow of the hull's own: it lit through
@@ -1420,8 +1418,8 @@ the working apron, not a circle of light under the entire building.*
   gantry. A Refinery uses an apron flood or a light on its feed gallery; a Vent Tap uses a
   wellhead flood. Each navy uses its own model's fitting. Running marks, warning
   beacons, reactor crowns and gun sights are not yard lights. A scaffold, a loading
-  sprite and every contact throw nothing. Adding generic posts would move the model
-  at Low; treating every emissive surface as a projector would turn windows into lamps.
+  sprite and every contact throw nothing. Adding generic posts would move the
+  approved model; treating every emissive surface as a projector would turn windows into lamps.
 - **Look out and down.** The light leaves the outboard lip of the fitting and aims away
   from the building's centre, at the ground a hull flood's throw away, with that flood's
   pitch limits. The beam moves with the *drawn* model at every dolly. A fitting buried in
@@ -1538,14 +1536,14 @@ What it costs: a pass a beam, six at most, each into a tile `CAST.SIZE` square o
 target, 1,536 × 1,024 in two half-floats a pixel with a depth buffer. A pass draws the
 cladding of each kind of own model with one in its lamp's cone, one call per material
 per kind. Standing props draw one call per solid part per slug, with only the instances
-in reach. A view that leaves High lets the target go.
+in reach.
 [graphics-standards.md](graphics-standards.md) gate 6 allocates it, and
 [issue-1928](screenshots/issue-1928/README.md) reads it against the 8 ms.
 
 `packages/frontend/test/searchlightCast.test.ts` holds where a lamp's view looks and what
 it covers, a point's tile, the rule a tap is read by, what the pass draws and this table.
-`packages/frontend/test/hullLight.test.ts` holds that each model's cladding carries its
-id, and that Low's template carries none.
+`packages/frontend/test/hullLight.test.ts` holds that each own model's cladding carries its
+id, and that a contact's template carries none.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -1579,8 +1577,7 @@ fry's own light, and where High's life stands.*
 The crater's decorative bodies
 ([free-water-slice.md](free-water-slice.md) §5) were props in the world pass under the
 shared rig: a fish beside a lit hull stood in none of the light the hull did, and read as
-a hole in the water. Each now draws from a template of its own at High, as an own hull
-does, and nothing Low draws is built, patched or keyed differently.
+a hole in the water. Each now draws from a template of its own, as an own hull does.
 
 - **A body takes the light a hull takes.** The rig stays, and beside it a face takes the
   Lid's glow by how far it looks up and by the water over it, and the pools from below.
@@ -1604,7 +1601,7 @@ does, and nothing Low draws is built, patched or keyed differently.
   ([style-neon-noir.md](style-neon-noir.md) "World light"). Under the Lid alone a school
   at the cladding's register is still only a little paler than the water, and the law
   gives the world layer "the modelled bodies of public life with their light". Three
-  readings were written. **No light but the deep fish's photophores**, as Low has them,
+  readings were written. **No light but the deep fish's photophores**
   leaves a school dim wherever no beam is. **One point on each schooling fry** is taken:
   a soft disc 0.22 m across on the flank, drawn in the world pass, so the water takes it
   with distance and the bloom spreads it a little. One light stands under the lamps of a
@@ -1612,7 +1609,7 @@ does, and nothing Low draws is built, patched or keyed differently.
   Corvette's lamp, at SIG 28, at 165. Light adds, so where a dense school's lights overlap
   the peak is 160, level with the Harvester's lamp at SIG 18. A quiet hull's lamp is
   dimmer than one fry: the Light Scout's, at SIG 6, reads 130. World light is not loudness
-  at High ([What it releases at High](#what-it-releases-at-high)). A fry over a quiet
+  ([What it releases at High](#what-it-releases-at-high)). A fry over a quiet
   hull's lamp is kept as built: the owner read a school beside a hull as clear of gate
   3's reading of it on 24 November 2026, on the named GPU's Close frame (#1863).
   **A light on every
@@ -1624,21 +1621,20 @@ does, and nothing Low draws is built, patched or keyed differently.
   each of the six seats its file marks, at a fry's level. A seat 190 m off read 127 of
   255 at Close, under every lamp, and the bell read by its body. The owner saw that
   frame on 20 November 2026 and asked for the target's jelly instead:
-  [A jelly is a lantern](#a-jelly-is-a-lantern), below. At Low a jelly is not stood, and
-  its seats are never the stipple channel's dots.
+  [A jelly is a lantern](#a-jelly-is-a-lantern), below. Its seats are never the stipple
+  channel's dots.
 - **A fry's light is not the stipple.** Rung 5's stipple is public life's field mark, in
-  the palette's fauna colour, on the tactical layer at both qualities
+  the palette's fauna colour, on the tactical layer
   ([map-visuals.md](map-visuals.md) §8). This is world light, in a world token, and it
   never scatters, gathers or brightens for anything a match does. The deep fish's
-  photophores are the stipple channel's at Low alone: the next call moves them.
+  photophores were the stipple channel's: the next call moved them.
 - **A deep fish's photophores are world light**
   ([#1857](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1857);
   [issue-1857](screenshots/issue-1857/README.md)). *Accepted on 21 December 2026, as
   built, on the named GPU's frames of [#2202](https://github.com/gunnargehtab/Echoes-of-the-Abyss/pull/2202).*
-  At High each of the six seats its file marks carries a point of `life-glint` in the
+  Each of the six seats its file marks carries a point of `life-glint` in the
   fry's cloud, and no dot of the stipple channel stands on one: a seat drawn twice would
-  be taken by the water once and handed back by the canvas. Low keeps its dots and its
-  licence ([free-water-slice.md](free-water-slice.md) §5). Three readings of the token
+  be taken by the water once and handed back by the canvas. Three readings of the token
   were written. **`life-glint`** is taken, one token for the crater's fish. **A token of
   its own**, a palette's as `jelly-lantern` is, would be a third hue of life for six
   points a fish. **Leave them the stipple's** keeps a field mark's colour on a body the
@@ -1662,9 +1658,9 @@ does, and nothing Low draws is built, patched or keyed differently.
   ordered down, and whether its points muddy gate 3's reading of a hull there is the
   owner's glance. **Three points
   held under the lamp**, at a level of about 0.45, was put to the owner with these and
-  not taken. The water takes a seat's light with distance, as it takes a fry's. From
-  gate 6's low camera the three rings Low draws into the pocket, 2 km off, are gone at
-  High, and were under every reading captured there: the widest lifted a ring's pixels
+  not taken. The water takes a seat's light with distance, as it takes a fry's. So from
+  gate 6's low camera the three rings the stipple drew into the pocket, 2 km off, are gone,
+  and were under every reading captured there: the widest lifted a ring's pixels
   by 8 of 255. That is the cost of the move, and the owner took it with the
   first call. A seat's light is lit by the way its seat faces
   ([#1876](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1876);
@@ -1682,11 +1678,11 @@ does, and nothing Low draws is built, patched or keyed differently.
   peak at 64 to 113 where they peaked at 102 to 162: the two seen end on lost 42 and
   49, and the other four lost 5 to 29, which was a far flank's light showing. **A
   fry's lift and no more** leaves one point of three doubled from abeam.
-- **High stands more life than Low**, where the target's cameras read a body
-  ([free-water-slice.md](free-water-slice.md) §5, "High's own life"). Two readings were
-  written. **Add to Low's lists** would move the frame Low draws. **Slots High alone
-  stands** is taken: two streams of schools by the fleet's start, 480 fry and 48 outer
-  fish, and five jellies over it, after Low's list and never among it. #1856 adds a
+- **The lit crater stands more life**, where the target's cameras read a body
+  ([free-water-slice.md](free-water-slice.md) §5, "High's own life"): two streams of schools by
+  the fleet's start, 480 fry and 48 outer
+  fish, and five jellies over it, after the slots that stood before them and never among them, so
+  none of those moved. #1856 adds a
   third stream, below. A school there
   keeps a tight station: a ribbon of fry 14 m long with a body about every metre. The
   first cut spread a school over 52 m, so that a still camera always held fish, and from
@@ -1717,9 +1713,9 @@ does, and nothing Low draws is built, patched or keyed differently.
   under every mark, and gate 7's glance at a ring among a school is the owner's, on the
   named GPU.
 
-`packages/frontend/test/lifeLight.test.ts` holds the two templates apart, the patch's
-anchors and the light's pass, and `packages/frontend/test/freeWaterDecoration.test.ts`
-holds Low's list unmoved under High's.
+`packages/frontend/test/lifeLight.test.ts` holds a body's template apart from the plain one, the
+patch's anchors and the light's pass, and `packages/frontend/test/freeWaterDecoration.test.ts`
+holds where each body stands.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -1822,8 +1818,7 @@ over long strands of beads of light. At High `env-drift-jelly` is drawn as one.
   not the fauna colour, a seventh as wide, over eighteen strands and not six, alone and
   adrift where a field's bells stand. The owner kept the figure as built on 24 November
   2026 (#1863).
-- **Low draws none of it, and no mark, lamp or halo is touched.** A jelly is not stood
-  at Low, and Low's template of its file is the stone it always was. A lantern hangs
+- **No mark, lamp or halo is touched.** A lantern hangs
   inside the Harvester's ring at Home and the Corvette's at Close, and along every
   ring's circle the lanterns lift the ground by 10 of 255 at most.
 
@@ -2024,11 +2019,11 @@ over the fleet's start alone. A river of 120 lanterns now drifts far out over th
   identify even with no lantern by it. That is the field's own mark, on the tactical
   layer, which this step does not touch:
   [#1882](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1882) holds it.
-- **Low draws none of it, and no mark, lamp or halo is touched.** With the fleet at
+- **No mark, lamp or halo is touched.** With the fleet at
   rest no ring stands in the water it crosses from Home's eye. The Corvette sent out
   under it is staged
   ([issue-1859](screenshots/issue-1859/README.md#gate-7-and-the-limits)): a mark is
-  drawn over the world, so its ring's stroke reads at High what it reads at Low, with
+  drawn over the world, so its ring's stroke reads what it read over the unlit one, with
   22 bells inside the ring and 1 across its stroke on the second cut, and 23 and 2
   since the river's top moved out of the Lid (#1858). The owner looked at the second
   cut's staged frame against gate 7's three questions: the ring is found straight away,
@@ -2041,7 +2036,7 @@ long, its list, its seed, the eddy's direction, pace, width and wander, and its 
 wave,
 `packages/frontend/test/jellyLight.test.ts` holds that no frame writes a lantern's lights,
 and `packages/frontend/test/tutorialLoading.test.mjs` counts the river's lanterns in the
-crater at High, none at Low, and holds it under reduced motion.
+crater, and holds it under reduced motion.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -2210,16 +2205,15 @@ a glance takes.
   and nothing that trails: a closed egg 1.42 times as tall as it is wide, lit along
   eight meridians, a twelfth as wide as a stipple bell, in a hue that is neither the
   fauna colour nor the lantern's. No view of it is an open bell's crescent.
-- **Low draws none of it, and no mark, lamp or halo is touched.** A comb jelly is not
-  stood at Low, and nothing reads its file there. Its mouth, a dark band under the egg
-  in the rows' material, is left undrawn at High: light cannot draw dark.
+- **No mark, lamp or halo is touched.** Its mouth, a dark band under the egg
+  in the rows' material, is left undrawn: light cannot draw dark.
 
 `packages/frontend/test/combLight.test.ts` holds the two templates apart, the membrane's
 blend and pass, the patch's anchors, the rows read off the file, the points a body
 hangs and what reduced motion holds. `packages/frontend/test/palette.test.ts` holds the
 token's floors in all four palettes, `packages/frontend/test/freeWaterDecoration.test.ts`
 each body under the line all lap, and `packages/frontend/test/tutorialLoading.test.mjs`
-counts them in the crater at High and none at Low.
+counts them in the crater.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -2248,13 +2242,13 @@ the table at this section's foot and `HIGH_GRAPHICS.LIFE.MANTA`
 `packages/frontend/test/highSpec.test.ts` holds them together. The owner named its
 target in session on 21 November 2026 ([target-manta.jpg](screenshots/issue-1867/target-manta.jpg)), a manta seen from below,
 and took three calls before any frame: the photograph is committed, the manta is a new
-model that High alone stands, and it keeps the rim ray's 18 m. Five more were taken in
+model of its own, and it keeps the rim ray's 18 m. Five more were taken in
 the open on the way: its belly's register, the light through its wings, its smoothed
 skin, its stroke, and its triangles. The owner kept all five with the frame, and the
 pale belly on darker water that reverses the target's figure.*
 
 The target's manta is a pale belly over the eye, its gill slits and blotches dark on it
-and its thin margins the palest of it. At High `env-rim-manta` is a body in the world's
+and its thin margins the palest of it. `env-rim-manta` is a body in the world's
 light, as a fish is ([Life in the world's light](#life-in-the-worlds-light)), with four
 things a fish has not. Where it glides is
 [free-water-slice.md](free-water-slice.md) §5's.
@@ -2321,8 +2315,8 @@ things a fish has not. Where it glides is
   of its own. The blotches are not mirrored port to starboard, as the target's are not.
 - **It is 2,689 triangles**, over the 800 Block 4 fences a prop at, in a row allowed
   4,000. Two readings were written. **Under 800**, as the rim ray is, is a body of
-  plates once it is 280 px across. **One body near the eye, High alone** is taken, as
-  the kelp stand's 9,000 were for a forest. High's frame stands at up to 764,047 with
+  plates once it is 280 px across. **One body near the eye** is taken, as
+  the kelp stand's 9,000 were for a forest. The frame stood at up to 764,047 with
   it, of the 900,000 its cap then was ([free-water-slice.md](free-water-slice.md) §9).
 - **What the target shows and this does not.** The target's manta is a mid tone
   against brighter water, the light behind it. Here it is the reverse, a pale belly on
@@ -2338,9 +2332,7 @@ things a fish has not. Where it glides is
   A gill slit is 0.11 to 0.14 m wide, about 2 px at the loop's near side and under one
   at its far side, so the marks read on the near part of the lap alone. None is built,
   and each is the owner's to ask for.
-- **It carries no light, and no mark, lamp or halo is touched.** Low never builds this
-  template: the manta is not stood there, and its file under the shared rig is the dark
-  prop every body's is.
+- **It carries no light, and no mark, lamp or halo is touched.**
 
 `packages/frontend/test/mantaWing.test.ts` holds the two templates apart, the belly's
 register and the back's ratio, the skin, the thickness, the stroke and what reduced
@@ -2379,13 +2371,13 @@ overturned by the round's critic, and the owner then took it on a frame of a ven
 [issue-1853](screenshots/issue-1853/README.md)), as written under it.*
 
 A chimney breathes steam as world light: puffs in the vent's own colour on the canvas,
-stepped on the 5 Hz grid ([style-neon-noir.md](style-neon-noir.md) "World light"). At
-High the world round it is lit, and a column of steam the colour of a lamp stands in it
-as a second light beside the vent's own. At High this step draws a chimney's breath
+stepped on the 5 Hz grid ([style-neon-noir.md](style-neon-noir.md) "World light"). In a
+match the world round it is lit, and a column of steam the colour of a lamp stood in it
+as a second light beside the vent's own. This step draws a chimney's breath
 another way.
 
 - **A chimney's breath is matter, and shows by the light on it.** Three readings were
-  written. **The steam as Low draws it** keeps the canvas pass untouched, and leaves a
+  written. **The steam as it was** keeps the canvas pass untouched, and leaves a
   column that no searchlight, pool or water reaches. **Lit matter in the world pass** is
   taken: one draw of soft puffs, scene-referred, so the water takes a column with
   distance and the bloom and the grade reach it. **Both** draws two columns on one
@@ -2409,16 +2401,15 @@ another way.
   it as it drains the steam.
 - **Every chimney a map stands breathes it.** Two readings were written. **Every
   chimney** was taken first, and #1837's critic overturned it: it changes every Thermal
-  Vein at High, no frame showed one, and look work starts from a frame. **The crater's
+  Vein, no frame showed one, and look work starts from a frame. **The crater's
   stand alone** stood in its place until a vent field had a frame. The owner took **every
   chimney** in session on 24 November 2026, on a software rasteriser's frames of the
   Ventfront Divide's middle vent field, the steam beside the smoke at four cameras, and
   named the target frame and its camera
   ([issue-1853](screenshots/issue-1853/README.md)). That names the target and is not the
   look's acceptance. Kept for good, the crater's stand alone would leave two readings of a
-  vent at High. So wherever High draws, every chimney breathes lit smoke, and at Low every
-  chimney breathes the steam: one plume a stack, never both. A view High does not reach
-  draws Low, steam and all ([graphics-standards.md](graphics-standards.md) gate 6). The
+  vent in one match. So every chimney a match stands breathes lit smoke, and on the campaign
+  board's chart, which has no light to show it by, the steam: one plume a stack, never both. The
   column's numbers are the crater's, unmoved. Over a field no hull listens to, a column
   reads faint: the acoustic veil drains it, as it drains the steam.
 - **The crater's stand is between two hulls.** The fixture stands two chimneys and three
@@ -2502,7 +2493,7 @@ The target frame's searchlight cones are full of lit particles
 ([issue-1799](screenshots/issue-1799/README.md)). A beam lit the ground, the cladding,
 the crater's bodies and a chimney's smoke, and scattered in the water as a smooth cone
 ([An own hull's searchlight](#an-own-hulls-searchlight)). The marine snow took none of
-it. At High the snow inside an own hull's beam now shows by the beam's light.
+it. The snow inside an own hull's beam shows by the beam's light.
 
 - **A beam shows a finer snow than the water draws.** Three readings were written.
   **The flakes the water already draws** ([Reading the Water](#reading-the-water)) are
@@ -2512,7 +2503,7 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
   pool: nine flakes. **A brighter cone and no particulate** is cheaper, and is the haze
   the cone already is. **A finer snow, which a beam is bright enough to show and the
   Lid's glow is not**, is taken: 2,604 motes in a million cubic metres, about 560 in that
-  cone. The flakes stay as they are at both qualities, on the canvas and in the water's
+  cone. The flakes stay as they are, on the canvas and in the water's
   one blue, and take no beam.
 - **The snow is the world's, and holds still.** It is one lattice, fixed in the world:
   36,000 motes in a cell 240 m on a side, repeated. A beam draws the copy of each mote
@@ -2576,8 +2567,8 @@ it. At High the snow inside an own hull's beam now shows by the beam's light.
 
 `packages/frontend/test/beamMotes.test.ts` holds the lattice still under a beam that
 moves, the fade inside the cell, the sink, the count and a mote's floor and ceiling, and
-`packages/frontend/test/rendererMarkers.test.ts` counts the snow's one draw at High with a
-loud hull and none at Low or on Silent Running.
+`packages/frontend/test/rendererMarkers.test.ts` counts the snow's one draw with a
+loud hull and none on Silent Running.
 
 | What | Constant | Value |
 | --- | --- | --- |
@@ -2611,7 +2602,7 @@ written under each.*
 From the survey dolly the free-water crater read as built: flat panels with dark
 outlines, a black hole in the middle, on a square tile
 ([free-water-slice.md](free-water-slice.md) §9, "Crater walls"). One cause produces all
-three. **At that dolly High's light and water do not work at the crater's scale.** The
+three. **At that dolly the light and the water did not work at the crater's scale.** The
 water's reach follows the dolly ([Reading the Water](#reading-the-water)) and stands at
 32 km from 10 km out, so every floor keeps 0.91 of its light whatever lies over it. The
 light is shaded a pixel at a time: by the slope under the pixel and by ground within
@@ -2622,15 +2613,14 @@ stops. Home and Close do not show the fault: there the eye's own swim is the med
 
 Four things were written against that cause, and the owner took the second.
 
-- **Water over each floor, and shade under each wall.** No ground moves, and Low is
-  untouched. Taken, with the next.
+- **Water over each floor, and shade under each wall.** No ground moves. Taken, with the next.
 - **Those, then ground past the map's edge,** falling away into the deep. Taken.
 - **Water alone.** It mends the hole and leaves the outlines. The option taken leaves
   them too. The water takes light by depth and the shade by the walls round a point, on
   a band as on the floor beside it, and neither answers the slope's own shade that draws
   the band.
-- **Reshape the ground:** slopes sized by their drop, or a re-cut literal. It moves Low
-  and the simulation's ground, so it is no step of High's.
+- **Reshape the ground:** slopes sized by their drop, or a re-cut literal. It moves the
+  simulation's ground, so it is no step of a look's.
 
 Built, in the free-water study alone:
 
@@ -2660,12 +2650,12 @@ Built, in the free-water study alone:
   eased between as the column is. Those three cameras then draw as they drew before the
   shade, and the walls' shade stands up as the camera pulls out. The player's water
   setting does not take it: the shade is light the walls hide, not water.
-- **The survey ink takes the same water.** The tactical layer is drawn as Low draws it,
+- **The survey ink takes the same water.** The lit world changes nothing on the tactical layer,
   and [map-visuals.md](map-visuals.md) §4, rule 6, has the ink fade into the water like
   the ground it lies on. With water over the deep floors the two disagree. Two readings
-  were written. **The ink stays as Low draws it** keeps the layer's law whole, and
+  were written. **The ink stays as it was** keeps the layer's law whole, and
   redraws every edge at full strength over ground the water has taken. **The ink fades
-  by the column over its ground** is the owner's call: rule 6 holds at High. An ink
+  by the column over its ground** is the owner's call: rule 6 holds. An ink
   stroke only loses strength by it, so rung 4 stays under rung 5 wherever it stood. Over
   the pocket a stroke keeps 0.27 of its strength from the survey dolly, and under the
   knee's 2,000 m of dolly it loses nothing.
@@ -2725,26 +2715,26 @@ Built, in the free-water study alone:
   ([map-visuals.md](map-visuals.md) §5), and the rim line stays where it was. The rim is
   where the heard water ends, and a ring laid past it would draw heard water the
   simulation does not have. **Marks land on it, as on a placed mission's exterior**
-  (#1556) would run the chart on with the ground, over ground with no cells. Low, and
-  every shipped map drawn alone, keep the skirt at the edge.
+  (#1556) would run the chart on with the ground, over ground with no cells. Every shipped map
+  drawn alone keeps the skirt at the edge.
 
 Built, in the campaign's missions:
 
 - **A placed mission stands in lit ground.** A campaign mission is a rectangle of the
   Rift with the region's own ground round it, and until
   [#2369](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2369) all but two of
-  the campaign's twenty maps drew Low for want of it. The ring is lit as the mission is, from
+  the campaign's twenty maps went unlit for want of it. The ring is lit as the mission is, from
   a bake of its own at 16 pixels a cell. Its silt and its cracks are its own cells', on the
   mission's one pattern, so a vein's cracks end at the vein out there too. It gives way to the water behind it by the border's curve
-  ([world-map.md](world-map.md) §7.4). It is the one draw Low's ring was. The composite
+  ([world-map.md](world-map.md) §7.4). It is one draw. The composite
   reads the same rectangle, so past the border a pixel's water eases from the ground's
   depth to the ray's, and no edge of the ring is left on the far water.
 - **Sorrowgate's court is lit by its arch's lamps.** *Accepted 27 December 2026
-  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue drew
-  Low until then, for its masonry and its arch were drawn for Low alone. The masonry lies on
+  ([#2378](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2378)).* The prologue was
+  unlit until then, for its masonry and its arch were drawn for that. The masonry lies on
   the lit ground now, with silt relief round the paving and none on it, and the arch stands in
   the world pass with its four lamps among the world's own sources
-  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-at-the-high-graphics-quality)).
+  ([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-in-the-lit-world)).
 - **That arch falls apart when its ground turns to rock.** *Accepted by the owner on
   28 December 2026, on the named GPU's frames
   ([#2435](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2435)).* Its own
@@ -2754,7 +2744,7 @@ Built, in the campaign's missions:
   28 December 2026, on the named GPU's frames
   ([#2429](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2429)).* It hangs for a
   moment where the arch stood, then rolls out over the flight. It is lit matter, as a
-  chimney's breath is, and stands in for the faint motes Low raises
+  chimney's breath is
   ([The dust of the fall](sorrowgate-arch-study.md#the-dust-of-the-fall)).
 
 Not built: the scarp bands and the roofed cut's ruled sides
@@ -2807,11 +2797,11 @@ from it, its cracks and its ridges ([issue-2227](screenshots/issue-2227/README.m
 designs might be appealing", and asked for fainter cracks. A reef's square blocks, which the
 calmer silt shows a little more, stay. The second build was accepted the same day.*
 
-At High the silt was Low's dunes taken as hollows: a trough every 110 m on every silt floor,
+The lit silt was first the painted layer's dunes taken as hollows
+([Silt detail](#silt-detail-and-seated-stones--spec)): a trough every 110 m on every silt floor,
 with scours blotched across them. Lit, they read as stripes. The painted seabed is calm
-between a few long ridges, and its vent field is a floor of broken plates. So at High the
-relief has a shape of its own. Low keeps the
-[silt detail](#silt-detail-and-seated-stones--spec) as it is written, to the pixel.
+between a few long ridges, and its vent field is a floor of broken plates. So the
+relief has a shape of its own.
 
 - **A ridge is a crest with a little shade under it.** Its lee is short, so the dark starts at
   a line, and it is down to half some 20 m up the next slope. It takes 0.75 of a dune's
@@ -2851,7 +2841,7 @@ relief has a shape of its own. Low keeps the
   0.40, and nothing lifts. The sum is held there where two grounds blend as well, since a
   crack stands whole on basalt the silt still half covers.
 - **It can still stand darker than a cliff.** The 0.40 keeps texture under an authored face
-  in Low's paint, and the lit ground is not paint. There the face of a 1,900 m cliff keeps
+  in paint, and the lit ground is not paint. There the face of a 1,900 m cliff keeps
   0.35 of its light before the cliff's own shadow, and the trough of an accepted dune on open
   water kept 0.17, clear of any scour. A ridge there keeps 0.27, 0.22 where a dune's trough
   meets it, and a dune between the ridges 0.45. A crack keeps 0.43, and 0.33 where it runs
@@ -2865,7 +2855,7 @@ quarter of their depth** can hardly be told from bare silt there. **The old dune
 their own wave**, is taken: at Home they read, and a ridge still stands out of them.
 
 Three ways to end a ridge were written. The painting's run most of its width, and the first
-build's ran 600 m. **The patches that fade Low's dunes, let in sooner**, cost nothing more, but
+build's ran 600 m. **The patches that fade the dunes, let in sooner**, cost nothing more, but
 every crest breaks where it crosses one, so a hole shows through the pattern. **A field of its
 own for each ridge** is taken: it costs one read more, and neighbours seldom end together.
 **Short runs, as first built**, leave the open plain in scattered dashes.
@@ -2907,8 +2897,8 @@ the ridges read nothing new, and add 0.03 ms at most
 
 `packages/frontend/test/seabedDetail.test.ts` holds the relief to that 0.40, to lifting
 nothing and to the map's current. It holds the middle ridge to running longer than the middle
-dune ran, and every ridge to standing no deeper than a dune did. It holds Low's program to
-nothing of the relief's, the nine reads to finding every crack a wider search would, and a
+dune ran, and every ridge to standing no deeper than a dune did. It holds the nine reads to
+finding every crack a wider search would, and a
 crack to no jump in its width.
 
 #### Ribs on a worn wall
@@ -2943,7 +2933,7 @@ them too, accepted later that day ([#2449](https://github.com/gunnargehtab/Echoe
 - **It is texture, not information.** It is drawn in the light on a face and not in the ground, so
   it adds no triangle, moves no edge, and lifts no hull. It says nothing that the wall's own edge
   does not.
-- **Low draws none**, and nor does any map but those `ERODED_MAPS` names
+- **No map draws them but those `ERODED_MAPS` names**
   ([map-visuals.md](map-visuals.md) §4). The stone over a roofed passage stays smooth.
 
 The owner made three calls on 27 December 2026, each from software frames. **Ribs** were taken over
@@ -2985,13 +2975,13 @@ the world layer there to what Low could draw. On 19 November 2026, on the named 
 frames of the garden and the survey with the plates and without, the owner took
 **bare**: the plates went, with their pass and their tests.*
 
-A mark is drawn at High as it is at Low, in the tactical pass, and nothing under it is
+A mark is drawn in the tactical pass, as it was over the unlit world, and nothing under it is
 changed for it. What that leaves standing, and what it does not:
 
 - **Over ground the Lid alone lights, the ladder holds.** Its comparisons for rungs 4 to
   7 hold over grey ground up to 11.8% encoded luminance in tritanopia, 17.3% in
   deuteranopia and protanopia, and 18.8% in the standard palette
-  ([map-visuals.md](map-visuals.md) §5). The palest ground the ladder weighs at Low is
+  ([map-visuals.md](map-visuals.md) §5). The palest ground the ladder weighs is
   the palest biome fill lifted by the terrain cap, 11.6%, and the Lid's glow lights no
   ground paler than that. The ladder's comparisons are linear in the ground's luminance,
   and `packages/frontend/test/ladder.test.ts` holds them from black to that ground in
@@ -3002,16 +2992,16 @@ changed for it. What that leaves standing, and what it does not:
   those. So a mark over one is read on the frame, by gate 7's glance
   ([graphics-standards.md](graphics-standards.md)), in all four palettes, and a light a
   mark cannot be read over is turned down at its source.
-- **Over shallow water a mark stands about where it does at Low.** Low's water is paler
-  than the palest ground above about 290 m, and in tritanopia rung 6 does not clear
+- **Over shallow water a mark stands about where the ladder has it.** The depth ramp's water is
+  paler than the palest ground above about 290 m, and in tritanopia rung 6 does not clear
   rung 5 over it above 270 m ([map-visuals.md](map-visuals.md) §10 records the
-  shallowest stop). High's water keeps the ramp's luminance and wears its biome's hue,
-  and in the ladder's measure a greyer hue reads paler than Low's blue at one luminance:
+  shallowest stop). The lit water keeps the ramp's luminance and wears its biome's hue,
+  and in the ladder's measure a greyer hue reads paler than the ramp's one blue at one luminance:
   by up to 1.7 of 255 at the surface, for the Abyssal Trench, the Coral Ruins and the
   Resonance Field. Whether that moves tritanopia's stop is read with the palettes, at
   promotion.
 - **No lamp, halo or mark is touched.** The chain runs before the tactical pass, so the
-  world's bloom spreads nothing of theirs, and gate 3 reads as it does at Low.
+  world's bloom spreads nothing of theirs, and gate 3 reads as it always has.
 
 Gate 7's glance at an own hull's ring over its own searchlight's pool
 ([An own hull's searchlight](#an-own-hulls-searchlight)), the brightest light a mark
@@ -3048,10 +3038,10 @@ Use gradients to show depth: dark → darker → pitch black → bioluminescent 
 
 ### Shared model lighting — Abyss Render Stack
 
-*This section specifies the Low graphics quality's rig, the only one built.
-[Two layers, two laws](#two-layers-two-laws) releases its bans on bloom, shadows and
-passes at High. The lamp halo below is tactical and binds both qualities, the 95% floor
-in its "Darkness" line apart.*
+*This section specifies the rig every model stands under, a match's and the campaign board's
+chart's. [Two layers, two laws](#two-layers-two-laws) releases its bans on bloom, shadows and
+passes, and the 95% floor in the lamp halo's "Darkness" line, for a match's world layer. The
+halo itself is tactical.*
 
 Sorrowgate is the blueprint for the game's graphics, not a permanently separate
 lighting style. The first increment of [#974](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/974)
@@ -3245,9 +3235,10 @@ sample by sample under 4× MSAA. A lamp therefore reads byte-identically with th
 off, at any strength, and gate 3's lamp core is untouched. An opaque lamp draws after
 everything else opaque on the canvas, so one that a plate, another hull or a rock hides
 marks nothing, and what hides it takes the halo
-([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). Two things hide
-a lamp and blend, so they draw later still, and take back the marks they cover: a closed
-passage roof at Low, and the flat sprite a hull or a yard wears until its model loads, or
+([#2321](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2321)). The ground, the
+props and a closed roof are the world pass's, and their depth is laid before any lamp draws. One
+thing hides a lamp and blends, so it draws later still, and takes back the marks it covers:
+the flat sprite a hull or a yard wears until its model loads, or
 where its navy has none. The sprite's soft rim takes marks too, so a lamp seen through it
 takes some of the halo. A roof turned to glass, and a sprite dimmed for silence or a building
 site, show the lamp and leave its mark. The canvas always asks for a stencil buffer for this,
@@ -3280,7 +3271,7 @@ stations:
 - **Darkness.** The conn canvas keeps at least 95 % of its pixels under 10 % encoded luma,
   and loses no more than 1.5 points against the halo-off frame, at every capture camera on
   both maps and both ratios. The frame with the HUD is reported beside it; the HUD already
-  holds that frame at 62–83 %. At the High graphics quality the 95 % floor is released
+  holds that frame at 62–83 %. The lit world released the 95 % floor
   with the rest of the luminance cap, and the 1.5 points stand.
 - **Flash.** One hull's ping changes no more than 0.6 % of the frame and 5.5 % of any
   third-by-third window at the close camera, counted by WCAG 2.3.1's pair: the 2× bound
@@ -3916,7 +3907,7 @@ no multiple of one ink says them.
   bake mix with the client's code (`tools/hull-renders/trimSheets.mjs`), so none can draw another
   plate than the game's.
 - **The hull's own lamps light its paint** ([#2309](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2309)).
-  The program takes the factor they burn at, one number a hull, at Low as at High
+  The program takes the factor they burn at, one number a hull
   (`packages/frontend/src/game/modelLighting.ts` `installLampLitPaint`). Painted gear dims by it
   whole, the steel in its chips too. On a plate only a number is paint, so the texture holds apart
   the light that paint gives, in the alpha an opaque plate has no other use for, and the program takes
@@ -3964,7 +3955,7 @@ It costs no pass and no tap. Four models ask one draw more, for paint they had n
 Submersible, the Bastion, the Refinery and the Sentinel Turret. The file is 478 KB, where the grey one was 47. On the GPU it is
 four textures at 512 × 1,024, one a finish, and 10.67 MiB with their mipmaps where one took 1.33
 ([graphics-standards.md](graphics-standards.md) gate 6). Mixing in the shader instead would hold
-one texture, do that work again for every fragment at both qualities, and alias the chips.
+one texture, do that work again for every fragment, and alias the chips.
 
 #### Ranked audit and remaining work
 
@@ -4133,8 +4124,7 @@ Three further layers of the same texture-not-information rule:
   [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
   colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
   on all three channels, under the texture rules above, and marks no route and no mouth
-  (`packages/frontend/src/game/roofStone.ts`). Accepted on 26 December 2026. Sorrowgate's own
-  look keeps the plain stone its frames were accepted on.
+  (`packages/frontend/src/game/roofStone.ts`). Accepted on 26 December 2026.
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**
   points in `#E06A2B` (SPEC — deliberately redder than Bathyarch's hazard amber),
@@ -4146,30 +4136,34 @@ Three further layers of the same texture-not-information rule:
   ceiling: decoration for ground the map already declares hot, alive, charged or
   built — deterministic per
   map, render-only, and carrying no state, never brightening with activity,
-  occupancy, or anything else a player could read as a signal. The seafloor
-  otherwise stays unlit at the Low graphics quality; at High it is lit, and its light may
-  leave the 5 Hz grid the steam below steps on
-  ([Two layers, two laws](#two-layers-two-laws)). Each vent chimney breathes steam in the ember's hue (#1514): soft
+  occupancy, or anything else a player could read as a signal. In a match the seafloor is lit
+  by them and by the Lid's glow, and that light may leave the 5 Hz grid
+  ([Two layers, two laws](#two-layers-two-laws)). Each vent chimney breathes lit smoke
+  ([The vents at work](#the-vents-at-work)). On the campaign board's chart the seafloor
+  stays unlit, and a chimney breathes steam in the ember's hue (#1514): soft
   puffs leave its mouth, climb straight up and thin out, each puff dimmer than an ember at its peak.
-  The climb steps on the same 5 Hz grid, and reduced motion holds each column still. At
-  High the column is lit smoke instead ([The vents at work](#the-vents-at-work)).
+  The climb steps on the same 5 Hz grid. Reduced motion holds either column still.
 
 #### Silt detail and seated stones — SPEC
 
 *For [#1083](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1083): #967's dune
 study, made fit for every map, and promoted to every match on
-[#1103](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1103).*
+[#1103](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1103). It was painted first, as
+a hillshade. The lit ground takes it as relief ([What is built at High](#what-is-built-at-high)),
+in the shape [Long ridges and cracked basalt](#long-ridges-and-cracked-basalt) gives it, and that
+is the one way it is drawn since 30 December 2026.*
 
 The bake draws the ground at 7.8 m a pixel, so at the home dolly, about a metre a pixel,
 a plain is one smooth wash. The target asks for low silt dunes and
 current ripples running east–west, shallow scours, and faceted stone half-buried in the
 silt ([issue-967](screenshots/issue-967/README.md), round 2). It is a fourth layer of
-texture, not information, and it obeys every rule above: render-only, deterministic,
-hue-preserving, centred on the fill under the cap, and quieter than any authored step.
+texture, not information, and it obeys every rule above: render-only, deterministic
+and hue-preserving.
 
-**Silt detail** is four terms shaded in the terrain's own fragment shader. Each is signed,
-in [−1, 1]: a positive term darkens and a negative one lifts. The biome's strength says how
-far either way it may move a pixel:
+**Silt detail** is four terms shaded in the terrain's own fragment shader. Dunes, ripples and
+scours are hollows, from 0 to 1: the ground in one takes less of the light. Grain is the silt's
+own colour, painted and signed, in [−1, 1]: it darkens and lifts about the fill. The biome's
+strength says how strong each may be:
 
 | Ground | Dunes | Ripples | Scours | Grain | Sum |
 | --- | --- | --- | --- | --- | --- |
@@ -4186,35 +4180,27 @@ so open water carries the most. Kelp baffles the current, and a vent field is br
 basalt with no silt to ripple. The trench is still water over pressure-eroded stone, swells
 without ripples, and rock admits no water at all.
 
-- **Never out-shading a step is structural.** No term exceeds 1, so a pixel loses at
-  most its row's sum, an encoded-space gain like the bake's. No row may exceed **0.40**:
-  a full-strength authored face darkens the fill to 0.58, and the detail at its worst holds
-  0.60. The bound is a property of the table, which a test holds, not of a picture.
-- **Why so near a face.** The ground sits near 20 of 255 at the home dolly. Capped at half
-  a face, 0.21, the layer moved one pixel in ten by a single code value, and its texture
-  read nothing; at 0.40 two pixels in five move and the dunes show. Darken-only, that was
-  still two fifths of the target's liveliness, because the target's lit faces rise above
-  the fill ([issue-1083](screenshots/issue-1083/README.md)). Signed terms give the same
-  table twice the span, and the cap below bounds the lit half.
-- **Centred, and capped.** Each term is centred on its own mean, measured off the lattice
-  it reads, so a patch of silt averages at or under the fill. A dune's stoss is 70 % of its
-  cycle, so a lit face as strong as the lee's shadow would tip the cycle bright: its lit side
-  takes 0.44 of the strength, the most that keeps every cycle at or under the fill at any
-  heading the meander gives it. A ripple is centred over its own 7 m, a scour on the
-  lattice's share of hollow, and grain on the lattice's mean byte. The detail lifts the
+- **The layer is capped by its table.** No term exceeds 1, so a pixel loses at most its row's
+  sum. No row may exceed **0.40**, which a test holds. The number was set in paint, where a
+  full-strength authored face darkens the fill to 0.58 and the detail at its worst held 0.60.
+  Capped at half a face, 0.21, the painted layer moved one pixel in ten by a single code value,
+  and its texture read nothing; at 0.40 two in five moved and the dunes showed
+  ([issue-1083](screenshots/issue-1083/README.md)). What 0.40 comes to in light is
+  [Long ridges and cracked basalt](#long-ridges-and-cracked-basalt)'s to say.
+- **Nothing lifts but the grain.** A hollow only takes light, so a crest and level ground stand
+  at the fill. Grain is centred on the lattice's mean byte, so a patch of silt averages at or
+  under its fill. It lifts the
   bake's pixel by at most 1.15 / 1.05 − 1, about 0.095, so with the bake's own 0.05 no pixel
   passes `TERRAIN_LIFT`'s 0.15 of its fill.
 - **Dunes** run in crests 110 m apart across the current, meandering over 420 m. The lee
   face is the far 30 % of each dune, down-current. Each map's current comes from a point off
   its edge, and the crests are arcs about that point
   ([#1560](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1560)): a distance
-  keeps the crests 110 m apart wherever they turn, so two plateaus never share a crest line
-  and the lit-face bound below holds at every bearing. One crest line on every map read as
-  corduroy, the only large regularity on an organic floor. They are hillshaded by the key light about
-  flat ground: a face turned from it darkens by the whole strength, flat ground stays at
-  the fill, and a face turned to it lifts by up to 0.44 of the strength, as far as the cap
-  lets it. The dunes read by their lit faces as well as their shadows. A second field on
-  the meander's 420 m lattice fades them in and out, down to a quarter of their strength.
+  keeps the crests 110 m apart wherever they turn, so two plateaus never share a crest line.
+  One crest line on every map read as
+  corduroy, the only large regularity on an organic floor. A second field on
+  the meander's 420 m lattice fades them in and out, down to a quarter of their strength. They
+  are the low swell between the lit ground's long ridges, which run on the same arcs.
 - **The current's source**, in metres east and south of the map's north-west corner:
 
   | Map | East | South | The water |
@@ -4229,8 +4215,8 @@ without ripples, and rock admits no water at all.
   water runs the other way. A map with no source of its own, every mission map today, takes
   one 60,000 m north of its centre: across 10 km of map its crests stay within 6° of
   east–west.
-- **Ripples** lie 7 m apart, parallel to the dunes and settled in their troughs. A
-  ripple's lee darkens, and the rest of its 7 m lifts by as much in sum. A ripple draws
+- **Ripples** lie 7 m apart, parallel to the ridges and settled in their troughs. A
+  ripple's hollow is its lee. A ripple draws
   while it spans 8 pixels and is gone at 3. **Scours** are hollows on a 38 m field,
   drawn out 1.8 times longer along the current
   ([#1573](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1573)). They take
@@ -4248,15 +4234,17 @@ without ripples, and rock admits no water at all.
   page-lifetime texture, four fields to a fetch, read as value noise by shifting the
   coordinate by the smoothstep of its fraction. A sine hash keeps few bits at map
   coordinates in single precision and differs between GPUs; an integer hash cost the
-  named GPU up to a millisecond a frame. Seven fetches a fragment, and the meander's slope
-  comes from its screen derivatives rather than more of them.
-- **Order.** It lands after the bake's colour, and before the veil, the survey ink and the
-  fog: the veil drains the finished ground in display terms, and the ink goes over it. Ink
+  named GPU up to a millisecond a frame. Nine fetches a fragment, and nine texels more where the
+  ground is basalt.
+- **Order.** It lands after the bake's colour, and before the veil, the light and the
+  fog: the veil drains the finished ground in display terms. The survey ink is a layer of its own
+  over it. Ink
   lifts darker ground further, but the ladder already weighs ink over black, the fully
   drained veil, so darkening cannot break it. Ink lifts paler ground less, so the
   ladder's tests also weigh it over the palest fill lifted by the whole cap.
 - **Cost.** No pass, draw call or triangle. One RGBA8 texture of one texel a cell, 4 KiB
-  on a 32 × 32 map, and the 64 KiB noise lattice, once a page. GPU time is read on the
+  on a 32 × 32 map, one byte a cell that says where the floor is basalt, and the 64 KiB noise
+  lattice, once a page. GPU time is read on the
   named GPU (gate 6, [issue-1083](screenshots/issue-1083/README.md),
   [issue-1103](screenshots/issue-1103/README.md)).
 
@@ -4276,11 +4264,9 @@ the edge, like an ember's glow. A ground delta's rebake of the touched cells and
 then redraws every scour it moved. Being in the bake, it costs nothing per frame, and fog,
 veil and ink treat it as ground.
 
-**Promoted on #1103.** The layer and the seated stones draw in every match, on the
-standard surfaces only: Sorrowgate keeps its own mission surface
-([visual-reboot.md](visual-reboot.md) §5). The owner took promotion with the lift above,
-not without it: darken-only, the layer was one few players would notice, and
-floor-following asks them to pick ground they can see. A development build opened with
+**Promoted on #1103.** The layer draws in every match, and the stones seat on every shipped map.
+Sorrowgate's look seats none, and its paved court takes no silt
+([sorrowgate-arch-study.md](sorrowgate-arch-study.md#12-in-the-lit-world)). A development build opened with
 `?seabed-detail=0` draws the ground without them, for an on/off pair; no shipped build can.
 The switch is one predicate, `seabedDetailEnabled` in
 `packages/frontend/src/game/seabedDetail.ts`.
@@ -4296,11 +4282,14 @@ the far ground is as deep as the water drawn behind it. Far ground at another de
 darker or brighter than that water, and the edge left there is the depth, kept on purpose
 ([free-camera.md](free-camera.md) Phase 5).
 
-At the High graphics quality the ramp's brightness stands and its one blue is released:
-the water may wear the hue of the biome under it, in a token of its own, and light may
-scatter in it ([Two layers, two laws](#two-layers-two-laws)). The reason given below for
+In a match the ramp's brightness stands and its one blue is released:
+the water wears the hue of the biome under it, in a token of its own, and light
+scatters in it ([Two layers, two laws](#two-layers-two-laws)). The reason given below for
 one blue is answered rather than dropped. A hue that is the biome's reads as that biome's
-base propagation factor, which is true, as the ground's hue does.
+base propagation factor, which is true, as the ground's hue does. A match's composite adds that
+water, where the ground's own light was lost to it and where there is no ground
+("The water is a medium", [What is built at High](#what-is-built-at-high)). The three terms below
+are the medium's law. As they are written, to the one blue, they draw the campaign board's chart.
 
 It exists because freeing the camera exposed that it did not ([free-camera.md](free-camera.md)
 §9). A pinned 55° filled the frame with seabed; a camera at 12° spends most of the frame
@@ -4376,17 +4365,16 @@ on, so turning it down can only ever reveal more. The ramp does not move with it
 Sorrowgate arch study's normal-view refinement
 ([sorrowgate-arch-study.md](sorrowgate-arch-study.md) §11) and nowhere else, and on
 23 December 2026 shipped it with the arch
-([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)). In the tutorial,
-in every build, public ground beyond the focus fades further into the
+([#2265](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2265)): in the tutorial,
+public ground beyond the focus faded further into the
 water it stands in. A fragment's range past the focus distance adds to the fog factor,
 linearly up to 0.35 extra at a reach of 0.58 of the dolly, 1,500 m at the opening, so the
 reach still breathes with the dolly and the ramp does not move. It takes the fade's colour from the fragment's depth, as above, so it carries no
-hue. It reaches terrain and props only, never the landmark, a hull, contact, glow, lamp or
-survey ink, so it still hides nothing but ground, and its extra is multiplied by
-`waterDensity`, so 0 draws none. The campaign board and its travels draw Sorrowgate's own
-ground without it, though the props on that ground take it, so the grade darkens the
-far ground at a launch's join, by at most 0.9 of 255 levels.
-Every other look keeps the falloff above.
+hue, and its extra is multiplied by `waterDensity`, so 0 draws none. No match draws it since
+30 December 2026: the lit water takes the far ground of itself
+([§12](sorrowgate-arch-study.md#12-in-the-lit-world)). It is left on the props of Sorrowgate's own
+ground where the campaign board and its travels draw them, which is where it always reached the
+chart. Every other look keeps the falloff above.
 
 ### Environmental Shapes
 
@@ -4798,8 +4786,7 @@ snapshots, so nothing unresolved is drawn. Reduced motion keeps the flash and dr
 spray.
 
 A hull or a building of the player's own that is lost (#2259) is drawn about two seconds
-more, at High. At Low it leaves between two frames, as it always did: the owner's call of
-28 December 2026, made while the look was in development, when Low does not move. Its
+more. Its
 lamps jolt as a hit's do, for 0.14 s, then gutter out inside 1.5 s, holding a random share
 of what is left, down to 15% of it by the end, for a fourteenth of a second at a time: a
 dead hull makes no sound, and its lamps are its sound (gate 3). A hull keeps 0.6 of its
@@ -4815,7 +4802,7 @@ the spray, and the frames picked from show the trail alone. The trigger is the s
 `Lost` self-event, and the wreck starts where the entity was last drawn, so nothing
 unresolved is drawn. It is a draw and no entity: nothing reads it, and it leaves no mark
 on the chart, whose cross and log row are the record ([ui-ux.md](ui-ux.md) §5). A site, or
-a hull still drawn as its flat sprite, has no model to keep and leaves at once, as at Low:
+a hull still drawn as its flat sprite, has no model to keep and leaves at once:
 the owner's call of 28 December 2026. Reduced motion keeps the jolt and holds the wreck
 where it was: its lamps fall evenly and it thins away, with no gutter, list, sinking or
 bubbles.
@@ -4904,7 +4891,7 @@ The projection change moved the old plan-view protections; it did not drop them:
   about the interface. Rings, hazard sites, residue stains and blocked ground lie on the
   terrain — they are statements about the water. The split is deliberate and load-bearing.
 - **Depth is drawn, not implied.** Own hulls render at true depth with a plumb line and
-  ground shadow; a hull's height above its own shadow *is* its depth. At High an own
+  ground shadow; a hull's height above its own shadow *is* its depth. An own
   hull's shadow has its shape ([A hull's shadow on the ground](#a-hulls-shadow-on-the-ground)).
   Verticality keeps
   its luminance-and-fog language ("Reading the Sea Floor" above); the tilt supports it
@@ -4934,11 +4921,8 @@ The projection change moved the old plan-view protections; it did not drop them:
   off as a rule and never over 240 m. It slides and is not thrown. For each metre it would be
   lifted it moves by 20 m at most, so a hull that dives past the lip of a cliff comes out from
   under it by the way.
-  It holds on every map and, by the owner's call of the same day, at both qualities. That sets
-  gate 6's "Low does not move" aside ([graphics-standards.md](graphics-standards.md)): Low has the
-  fault as often as High. Each quality goes by the wall it draws. So on the two maps drawn worn at
-  High a hull by a wall, with its marks, stands elsewhere there than at Low: 35 m off in the middle
-  case and 142 m at most. That is the recommended reading, taken over one ground for both.
+  It holds on every map, and goes by the wall as it is drawn: the worn one on the two maps drawn
+  worn.
   A hull in the ground itself is drawn in the water beside it too, accepted as built on
   29 December 2026 on [the GTX 1070's frames](screenshots/issue-2453/gpu/README.md#the-last-two-views), until the
   simulation has raised it out or it has sailed out. Two missions close rock over open water in

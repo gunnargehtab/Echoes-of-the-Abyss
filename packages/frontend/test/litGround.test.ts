@@ -1,6 +1,6 @@
 /**
- * The High graphics quality's lit ground (docs/art-direction.md, "Two layers,
- * two laws"; #1801): what the bake hands a light, and the patch that lights
+ * A match's lit ground (docs/art-direction.md, "Two layers, two laws"; #1801):
+ * what the bake hands a light, and the patch that lights
  * it. How the frame draws it is rendererConnView.test.ts; how it looks is the
  * frames in docs/screenshots/issue-1801.
  */
@@ -23,12 +23,12 @@ import {
 } from '../src/game/litGround.ts';
 import {
   BIOME_RELIEF,
+  lightSeabed,
   LIT_ALBEDO_GAIN,
   ROCK_RELIEF,
   SEABED_PX_PER_CELL,
   seabedRange,
   seabedSeed,
-  shadeSeabed,
 } from '../src/game/seabed.ts';
 import { DEPTH_VISUAL_M_PER_M } from '../src/game/perspectiveTerrain.ts';
 import { installSurveyInk, surveyCellClasses, surveyCellTexture } from '../src/game/surveyInk.ts';
@@ -67,13 +67,14 @@ function flatTerrain(): TerrainPayload {
 /** Bake a terrain's lit pixels, with no detail field: the fills and the step alone. */
 function bakeLit(terrain: TerrainPayload, detail = false) {
   const surface = litGroundSurface(terrain, 1);
-  shadeSeabed(
+  lightSeabed(
+    surface.bake,
     terrain,
     seabedSeed(terrain),
     seabedRange(terrain),
     { col0: 0, row0: 0, col1: terrain.cols - 1, row1: terrain.rows - 1 },
     [],
-    { detail, lit: surface.bake }
+    { detail }
   );
   const width = terrain.cols * SEABED_PX_PER_CELL;
   const at = (col: number, row = 0) =>
@@ -181,14 +182,12 @@ describe('the lit ground’s bake (#1801)', () => {
       albedo: whole.surface.bake.albedo.slice(),
       relief: whole.surface.bake.relief.slice(),
     };
-    shadeSeabed(
-      terrain,
-      seabedSeed(terrain),
-      seabedRange(terrain),
-      { col0: 2, row0: 0, col1: 2, row1: 0 },
-      [],
-      { lit: whole.surface.bake }
-    );
+    lightSeabed(whole.surface.bake, terrain, seabedSeed(terrain), seabedRange(terrain), {
+      col0: 2,
+      row0: 0,
+      col1: 2,
+      row1: 0,
+    });
     assert.deepEqual(whole.surface.bake.albedo, again.albedo);
     assert.deepEqual(whole.surface.bake.relief, again.relief);
   });

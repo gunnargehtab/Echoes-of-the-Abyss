@@ -520,13 +520,15 @@ export function GameCanvas({
           perspectiveHost === null ||
           !perspective.mount(perspectiveHost, harness?.glRenderer, harness?.environment)
         ) {
-          // No WebGL, no world. Say so rather than leaving a black screen
-          // wearing a working HUD — and take no seat in a match this device
-          // cannot render.
+          // No WebGL, or none that can draw the lit world, is no world. Say so
+          // rather than leaving a black screen wearing a working HUD — and take
+          // no seat in a match this device cannot render.
           setGlFailed(true);
           return;
         }
       }
+      // A context lost in the match may come back unable to draw it (gate 6).
+      perspective.onRefused = () => setGlFailed(true);
       perspective.setActive(true);
 
       const activeRenderer = new EchoRenderer(
@@ -897,9 +899,6 @@ export function GameCanvas({
         // The lamp halo's toggle (art-direction.md "Lamp halo — SPEC"): the
         // view runs its capability check on the way on and may refuse.
         perspective.setLampHalos(settings.lampHalos);
-        // The Graphics quality (graphics-standards.md gate 6): the view runs
-        // its capability check on the way to High and may refuse.
-        perspective.setGraphicsQuality(settings.graphicsQuality);
         activeRenderer.setEdgeScroll(settings.edgeScroll);
         applyScale(settings.uiScale);
       };
@@ -973,6 +972,7 @@ export function GameCanvas({
       clientRef.current = null;
       renderer?.destroy();
       rendererRef.current = null;
+      if (perspectiveRef.current !== null) perspectiveRef.current.onRefused = null;
       // A borrowed world view goes back with the session's state taken off it;
       // a view built for this match goes with the match.
       if (worldClaim !== null) {

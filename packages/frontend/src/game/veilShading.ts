@@ -41,7 +41,7 @@ const PROP_VEIL_KEY = ':prop-veil-1';
  * Both sides are held at 0 first. `mix` runs both branches, and `pow` of a
  * negative is NaN, which a weight of 0 does not cancel. A colour or a shade
  * goes negative where a multisampled edge reads a varying past its triangle:
- * at High that NaN lands in the world target, and the bloom spread it into a
+ * a NaN lands in the world target, and the bloom spread it into a
  * black octagon (#1829). Only a channel that was below 0 moves, and to 0.
  */
 export const DISPLAY_VEIL_GLSL = `vec3 echoesDisplayVeil( vec3 c, vec3 shade ) {

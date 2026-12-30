@@ -1,6 +1,6 @@
 /**
- * A lantern's light on what passes it, at the High graphics quality
- * (docs/art-direction.md, "A lantern lights what passes it"; #1861).
+ * A lantern's light on what passes it (docs/art-direction.md, "A lantern lights
+ * what passes it"; #1861).
  *
  * A drifting jelly reads as light and lit nothing: a fish crossed a bell's
  * glow and stayed dark. So each lantern's bell is a small source to three
@@ -35,7 +35,7 @@
  * light (limit 5, gate 3).
  *
  * The write consumes the frame's candidates. A view whose layer offered
- * none — another map, a Low frame between High ones — writes an empty table
+ * none — another map — writes an empty table
  * and every group closed, so no stale spill outlives the free-water view
  * that collected it.
  *

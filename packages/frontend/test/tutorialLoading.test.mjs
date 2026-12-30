@@ -29,7 +29,6 @@ let placeProps;
 let mapProps;
 let mapPlacements;
 let landmarkModels;
-let freeWaterPlacements;
 let surfaceTexture;
 let pending;
 
@@ -120,7 +119,6 @@ before(async () => {
   ({ EnvironmentLayer } = await vite.ssrLoadModule('/src/game/environmentLayer.ts'));
   ({ placeProps, mapProps, mapPlacements } = await vite.ssrLoadModule('/src/game/environment.ts'));
   landmarkModels = await vite.ssrLoadModule('/src/game/landmarkModels.ts');
-  ({ freeWaterPlacements } = await vite.ssrLoadModule('/src/game/freeWaterDecoration.ts'));
   ({ surfaceTexture } = await vite.ssrLoadModule('/src/game/tutorialLook.ts'));
 });
 
@@ -173,7 +171,6 @@ describe('pending prop delivery', () => {
     const cells = terrain();
     const layer = new EnvironmentLayer();
     let reads = 0;
-    layer.setWorldPass(true);
     layer.setDrawnFloor(() => {
       reads++;
       return 700;
@@ -257,7 +254,7 @@ describe('pending prop delivery', () => {
         (p) => Math.abs((p.cellIndex % 8) - 3) > 1 || Math.abs(Math.floor(p.cellIndex / 8) - 3) > 1
       );
     assert.deepEqual(unaffected(expected), unaffected(scatter(old)));
-    const kelp = env.envTemplate('env-kelp-cluster', 30, 2, () => {}, 'sorrowgate');
+    const kelp = env.envTemplate('env-kelp-cluster', 30, 2, () => {}, 'sorrowgate', 'stand');
     assert.ok(kelp?.sway);
     live.tick(1000);
     assert.equal(kelp.sway.uSwayTime.value, 1);
@@ -282,10 +279,8 @@ describe('pending prop delivery', () => {
       landmarks: 0,
       landmarkTris: 0,
       siftMotes: 0,
-      cloudMotes: 0,
       dustPuffs: 0,
       stonesFalling: 0,
-      decorativePhotophores: 0,
       lifeGlints: 0,
       photophoreLights: 0,
       jellyLights: 0,
@@ -334,19 +329,20 @@ describe('pending prop delivery', () => {
         'sorrowgate'
       )
       .then(() => (ready = true));
-    await until(() => pending.length === 2);
-    pending[0].resolve(source());
+    // Two copies a prop: the one the travel's chart ends on, and the session's own.
+    await until(() => pending.length === 4);
+    for (const load of pending.slice(0, 3)) load.resolve(source());
     await delay(30);
     assert.equal(ready, false, 'one model is still loading');
     mock.method(console, 'warn', () => {});
-    pending[1].reject(new Error('controlled decode failure'));
+    pending[3].reject(new Error('controlled decode failure'));
     await until(() => ready);
     // A load a reset forgets is not waited on for good.
     let forgotten = false;
     void env
       .whenEnvTemplatesReady([{ slug: 'env-open-boulder', footprintM: 12, swayM: 0 }], 'standard')
       .then(() => (forgotten = true));
-    await until(() => pending.length === 3);
+    await until(() => pending.length === 6);
     env.resetEnvironmentModels();
     await until(() => forgotten);
   });
@@ -397,56 +393,37 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     ({ prepareRegion } = await vite.ssrLoadModule('/src/game/worldTravel.ts'));
   });
 
-  /** Until `copies` of every prop the map stands in this look, and `arches` of the arch, are asked for. */
-  const asked = (look, arches, copies = 1) => {
+  /**
+   * Until every prop the map stands in this look is asked for twice, and the
+   * arch `arches` times: the copies the travel's chart ends on, and the
+   * session's own.
+   */
+  const asked = (look, arches) => {
     const slugs = new Set(mapProps('sorrowgate', look).map((p) => p.slug));
-    const all = slugs.size * copies + arches;
+    const all = slugs.size * 2 + arches;
     return until(() => archLoads().length >= arches && pending.length >= all);
   };
 
-  it("waits for Sorrowgate's arch as for its props, so the session's first rebuild stands it", async () => {
+  it("waits for both copies of Sorrowgate's arch and its props, so nothing leaves the frame the travel held (#2378)", async () => {
     controlLoads();
     let ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', false).then(() => (ready = true));
-    // Twice: the still copy the travel ends on, and the session's own.
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
     await asked('sorrowgate', 2);
     const arch = archLoads();
-    for (const p of pending) if (!arch.includes(p)) p.resolve(source());
+    const props = pending.filter((p) => !arch.includes(p));
     for (const load of arch) {
       await delay(30);
       assert.equal(ready, false, 'a copy of the arch is still loading');
       load.resolve(await archSource());
     }
-    await until(() => ready);
-    // The room's first ground: the arch is in the frame the travel held.
-    const layer = new EnvironmentLayer('sorrowgate');
-    try {
-      layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
-      layer.rebuild(sorrowgate(), () => -200);
-      assert.equal(layer.stats().landmarks, 1);
-    } finally {
-      layer.destroy();
-    }
-  });
-
-  it('waits for the copies High stands too, so nothing leaves the frame the travel held (#2378)', async () => {
-    controlLoads();
-    let ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', true).then(() => (ready = true));
-    // High's props and arch are copies of their own, beside the baseline's.
-    await asked('sorrowgate', 3, 2);
-    const arch = archLoads();
-    const props = pending.filter((p) => !arch.includes(p));
-    for (const load of arch) load.resolve(await archSource());
     for (const load of props) {
       assert.equal(ready, false, 'a copy of a prop is still loading');
       load.resolve(source());
     }
     await until(() => ready);
-    // The room's first ground at High: the arch and every prop, with nothing left to load.
+    // The room's first ground: the arch and every prop, with nothing left to load.
     const layer = new EnvironmentLayer('sorrowgate');
     try {
-      layer.setWorldPass(true);
       layer.setLandmarks(PUBLIC_LANDMARKS.sorrowgate);
       layer.rebuild(sorrowgate(), () => -200);
       const { landmarks, props: standing } = layer.stats();
@@ -464,7 +441,7 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     controlLoads();
     mock.method(console, 'warn', () => {});
     let ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'sorrowgate', false).then(() => (ready = true));
+    void prepareRegion(SORROWGATE_REGION, 'sorrowgate').then(() => (ready = true));
     await asked('sorrowgate', 2);
     const arch = archLoads();
     for (const p of pending) {
@@ -475,7 +452,7 @@ describe("a launch's preparation (world-map §7.6 step 2)", () => {
     // Radicals' own launch onto the same ground (study §7, "Isolation").
     controlLoads();
     ready = false;
-    void prepareRegion(SORROWGATE_REGION, 'standard', false).then(() => (ready = true));
+    void prepareRegion(SORROWGATE_REGION, 'standard').then(() => (ready = true));
     await asked('standard', 0);
     for (const p of pending) p.resolve(source());
     await until(() => ready);
@@ -489,7 +466,7 @@ describe('seated stones', () => {
     const open = { ...terrain(), biomes: Array(64).fill(Biome.OpenWater) };
     const boulders = placeProps(open).filter((p) => p.slug === 'env-open-boulder');
     assert.ok(boulders.length > 0, 'the open map seats no boulder');
-    const seated = new EnvironmentLayer('standard', true);
+    const seated = new EnvironmentLayer('standard', { seatStones: true });
     const standing = new EnvironmentLayer('standard');
     try {
       seated.rebuild(open, () => -200, boulders);
@@ -498,7 +475,14 @@ describe('seated stones', () => {
       pending[0].resolve(source());
       await until(() => seated.stats().props > 0 && standing.stats().props > 0);
       // The source box is 4 m by 2 m tall, held to the boulder's 12 m: 6 m.
-      const height = env.envTemplate('env-open-boulder', 12, 0, () => {}).heightM;
+      const { heightM: height } = env.envTemplate(
+        'env-open-boulder',
+        12,
+        0,
+        () => {},
+        'standard',
+        'stand'
+      );
       assert.ok(Math.abs(height - 6) < 1e-9, `the template stands ${height} m, not 6`);
       for (const mesh of seated.group.children) {
         boulders.forEach((p, i) => {
@@ -573,14 +557,14 @@ describe('what lies along the ground (#2371)', () => {
   });
 });
 
-describe('vent steam (#1514)', () => {
+describe('vent steam on the chart (#1514)', () => {
   it('stands one column on each chimney that stands, at its mouth, and none on basalt', async () => {
     controlLoads();
     const vents = { ...terrain(), biomes: Array(64).fill(Biome.ThermalVein) };
     const all = placeProps(vents);
     const chimneys = all.filter((p) => p.slug === 'env-vent-chimney');
     assert.ok(chimneys.length > 0 && all.some((p) => p.slug === 'env-vent-basalt'));
-    const layer = new EnvironmentLayer();
+    const layer = new EnvironmentLayer('standard', { chart: true });
     try {
       layer.rebuild(vents, () => -200, all);
       assert.equal(layer.stats().ventPlumes, 0, 'a chimney still loading breathes nothing');
@@ -611,9 +595,8 @@ describe('vent steam (#1514)', () => {
   });
 });
 
-describe('a vent at work at High (#1837)', () => {
-  // Serve every load as it is asked for, until `done`: High asks for a body's
-  // own template after Low's, so the count is not one number.
+describe('a vent at work (#1837)', () => {
+  // Serve every load as it is asked for, until `done`.
   const settle = async (done) => {
     let served = 0;
     await until(() => {
@@ -622,7 +605,7 @@ describe('a vent at work at High (#1837)', () => {
     });
   };
 
-  it('breathes lit smoke over a Thermal Vein at High, one plume a stack, and steam at Low', async () => {
+  it('breathes lit smoke over a Thermal Vein, one plume a stack, and no steam', async () => {
     controlLoads();
     const vents = { ...terrain(), biomes: Array(64).fill(Biome.ThermalVein) };
     const all = placeProps(vents);
@@ -631,8 +614,7 @@ describe('a vent at work at High (#1837)', () => {
     const layer = new EnvironmentLayer();
     try {
       // docs/art-direction.md, "The vents at work": every chimney a map
-      // stands breathes smoke at High (#1853), where the crater's stand did alone.
-      layer.setWorldPass(true);
+      // stands breathes smoke (#1853).
       layer.rebuild(vents, () => -200, all);
       assert.equal(layer.stats().ventPlumes, 0, 'a chimney still loading breathes nothing');
       await settle(() => layer.stats().props === all.length);
@@ -646,20 +628,12 @@ describe('a vent at work at High (#1837)', () => {
         layer.ventSites.map((s) => [s.xM, s.yM]),
         chimneys.map((c) => [c.xM, c.yM])
       );
-
-      // Back at Low the same stacks breathe the steam, and no smoke stands.
-      layer.setWorldPass(false);
-      layer.rebuild(vents, () => -200, all);
-      await settle(() => layer.plume.plumes === chimneys.length);
-      assert.equal(layer.smoke.plumes, 0);
-      assert.ok(layer.group.children.includes(layer.plume.points));
-      assert.ok(!layer.group.children.includes(layer.smoke.points));
     } finally {
       layer.destroy();
     }
   });
 
-  it('breathes lit smoke over the crater’s stand at High, and stands none of it at Low', async () => {
+  it('breathes lit smoke over the crater’s stand, and goes with it whole', async () => {
     controlLoads();
     // The outside rim's own cells everywhere: Coral Ruins at 600 m, open.
     const rim = {
@@ -675,16 +649,6 @@ describe('a vent at work at High (#1837)', () => {
     const layer = new EnvironmentLayer('free-water');
     try {
       layer.rebuild(rim, () => -132);
-      // Every slug Low stands, not one: a fixture whose load lands after
-      // `low` is read would count in the last line and not here (#2132).
-      const lowSlugs = new Set(freeWaterPlacements(rim, true, false).map((p) => p.slug));
-      await settle(() => [...lowSlugs].every((slug) => slug in layer.stats().fixtureAssets));
-      const low = layer.stats().props;
-      assert.equal(stacks(), 0, 'Low stands no vent');
-      assert.equal(layer.stats().ventPlumes, 0);
-
-      layer.setWorldPass(true);
-      layer.rebuild(rim, () => -132);
       await settle(() => stacks() === 2 && layer.smoke.plumes === 2);
       // One plume a stack, never both.
       assert.equal(layer.plume.plumes, 0);
@@ -692,15 +656,12 @@ describe('a vent at work at High (#1837)', () => {
       assert.ok(!layer.group.children.includes(layer.plume.points));
       assert.ok(chimneyMeshes().length > 0);
 
-      // Back at Low the stand goes whole: its meshes, its columns, its count.
-      layer.setWorldPass(false);
-      layer.rebuild(rim, () => -132);
-      assert.equal(chimneyMeshes().length, 0);
+      // Rock over the rim takes the stand whole: its columns and its count.
+      layer.rebuild({ ...rim, ceiling: Array(256).fill(700) }, () => -132);
       assert.equal(stacks(), 0);
       assert.equal(layer.smoke.plumes, 0);
       assert.equal(layer.stats().ventPlumes, 0);
       assert.ok(!layer.group.children.includes(layer.smoke.points));
-      assert.equal(layer.stats().props, low);
     } finally {
       layer.destroy();
     }
@@ -746,7 +707,7 @@ describe('roster look and palette cache isolation', () => {
   });
 });
 
-describe('a body’s own light at High (#1837)', () => {
+describe('a body’s own light (#1837)', () => {
   // A seat is a node its file names, so the two bodies that carry seats are
   // served as their real files and every other load as the stub.
   // The comb jelly's rows are nodes its file names too (#1858).
@@ -773,7 +734,7 @@ describe('a body’s own light at High (#1837)', () => {
     });
   };
 
-  it('lights a fry’s flank and a deep fish’s seats, hangs a jelly’s lantern, and leaves Low the stipple', async () => {
+  it('lights a fry’s flank and a deep fish’s seats, and hangs a jelly’s lantern', async () => {
     controlLoads();
     served = 0;
     const { terrainFor } = await import('../../backend/src/sim/maps/index.ts');
@@ -783,42 +744,26 @@ describe('a body’s own light at High (#1837)', () => {
     const count = (slug) => layer.stats().fixtureAssets[slug] ?? 0;
     try {
       layer.rebuild(cells, () => -132);
-      await settle(() => count('env-shoal-fry') > 0 && layer.stats().decorativePhotophores > 0);
-      layer.tick(0, undefined, 1000);
-      const low = layer.stats();
-      // Low: the deep fish's seats are the stipple's dots, no body is lit and
-      // no jelly stands.
-      const seats = low.decorativePhotophores / count('env-deep-fish');
-      assert.ok(Number.isInteger(seats) && seats >= 1 && seats <= 6, `${seats} seats a deep fish`);
-      assert.equal(low.lifeGlints, 0);
-      assert.equal(low.photophoreLights, 0);
-      assert.equal(low.jellyLights, 0);
-      assert.equal(low.farLanterns, 0);
-      assert.equal(count('env-drift-jelly'), 0);
-      assert.equal(low.combLights, 0);
-      assert.equal(count('env-comb-jelly'), 0);
-
-      layer.setWorldPass(true);
-      layer.rebuild(cells, () => -132);
       // The five by the fleet, and the far bloom's river after them (#1859).
       const fleet = FREE_WATER_HIGH_LIFE.JELLIES.SLOTS.length;
       const jellies = fleet + FREE_WATER_HIGH_LIFE.BLOOM.COUNT;
       await settle(
         () =>
           count('env-drift-jelly') === jellies &&
-          count('env-shoal-fry') > low.fixtureAssets['env-shoal-fry'] &&
           layer.stats().lifeGlints > 0 &&
+          layer.stats().photophoreLights > 0 &&
           layer.stats().jellyLights > 0 &&
           layer.stats().combLights > 0
       );
       layer.tick(0, undefined, 2000);
-      const high = layer.stats();
+      const lit = layer.stats();
       // docs/art-direction.md, "Life in the world's light": one light a fry
       // and one a seat of a deep fish, in the fry's cloud, and no other body
       // in it.
-      assert.equal(high.lifeGlints, count('env-shoal-fry'));
-      assert.equal(high.photophoreLights, low.decorativePhotophores);
-      assert.equal(layer.glow.count, high.lifeGlints + high.photophoreLights);
+      assert.equal(lit.lifeGlints, count('env-shoal-fry'));
+      const seats = lit.photophoreLights / count('env-deep-fish');
+      assert.ok(Number.isInteger(seats) && seats >= 1 && seats <= 6, `${seats} seats a deep fish`);
+      assert.equal(layer.glow.count, lit.lifeGlints + lit.photophoreLights);
       // A seat's light is a kind of its own, at its own level against the
       // cloud's: both kinds are in the cloud, and no other.
       const glow = layer.glow.points.geometry.getAttribute('aGlow');
@@ -833,8 +778,8 @@ describe('a body’s own light at High (#1837)', () => {
       assert.deepEqual(
         kinds,
         new Map([
-          [kind(SIZE_M, LEVEL), high.lifeGlints],
-          [kind(SEAT.SIZE_M, SEAT.LEVEL), high.photophoreLights],
+          [kind(SIZE_M, LEVEL), lit.lifeGlints],
+          [kind(SEAT.SIZE_M, SEAT.LEVEL), lit.photophoreLights],
         ])
       );
       // A seat's light carries the way its seat faces, a unit vector turned
@@ -848,14 +793,14 @@ describe('a body’s own light at High (#1837)', () => {
         assert.ok(Math.abs(length - (seat ? 1 : 0)) < 1e-5, `light ${i} faces by ${length}`);
         if (seat) faced++;
       }
-      assert.equal(faced, high.photophoreLights);
+      assert.equal(faced, lit.photophoreLights);
       const hung = layer.lantern.points.geometry;
       assert.ok(hung.getAttribute('aGlowFace').array.every((v) => v === 0));
       // "A jelly is a lantern": the glow round its bell, its six seats and
       // its strands' beads, in a cloud of its own token.
       const { COUNT, BEADS } = HIGH_GRAPHICS.LIFE.JELLY.STRANDS;
       const each = 1 + 6 + COUNT * BEADS;
-      assert.equal(high.jellyLights, jellies * each);
+      assert.equal(lit.jellyLights, jellies * each);
       // One jelly's points stand in memory, an instance a jelly, and each is hung
       // from the very buffer its bell is drawn by (#2367).
       assert.equal(hung.getAttribute('position').count, each);
@@ -866,8 +811,8 @@ describe('a body’s own light at High (#1837)', () => {
       // "A far bloom of lanterns" (#1859): the river over the bowl is whole
       // lanterns of the same file, so its points are that cloud's and its
       // bells the same draws: no cloud and no body of its own.
-      assert.equal(high.farLanterns, FREE_WATER_HIGH_LIFE.BLOOM.COUNT);
-      assert.equal(layer.lantern.count, high.jellyLights);
+      assert.equal(lit.farLanterns, FREE_WATER_HIGH_LIFE.BLOOM.COUNT);
+      assert.equal(layer.lantern.count, lit.jellyLights);
       assert.deepEqual(
         new Set(layer.group.children.filter((c) => c.isPoints && c.userData.worldLayer)),
         new Set([layer.glow.points, layer.lantern.points, layer.comb.points, layer.smoke.points]),
@@ -878,8 +823,8 @@ describe('a body’s own light at High (#1837)', () => {
       // and its file drawn as a membrane that names itself the world pass's.
       const combs = FREE_WATER_HIGH_LIFE.COMBS.SLOTS.length;
       assert.equal(count('env-comb-jelly'), combs);
-      assert.equal(high.combLights, combs * (1 + 8 * HIGH_GRAPHICS.LIFE.COMB.ROWS.BEADS));
-      assert.equal(layer.comb.count, high.combLights);
+      assert.equal(lit.combLights, combs * (1 + 8 * HIGH_GRAPHICS.LIFE.COMB.ROWS.BEADS));
+      assert.equal(layer.comb.count, lit.combLights);
       const eggs = layer.group.children.filter((c) => c.name === 'env-comb-jelly');
       assert.equal(eggs.length, 2);
       for (const egg of eggs) {
@@ -891,7 +836,7 @@ describe('a body’s own light at High (#1837)', () => {
       // a bead's level moves, and its place only as its body drifts.
       const seams = () =>
         Array.from(
-          layer.comb.points.geometry.getAttribute('aGlow').array.subarray(0, high.combLights * 2)
+          layer.comb.points.geometry.getAttribute('aGlow').array.subarray(0, lit.combLights * 2)
         );
       const seamsAt2s = seams();
       layer.tick(0, undefined, 3100);
@@ -966,26 +911,6 @@ describe('a body’s own light at High (#1837)', () => {
         assert.match(bell.material.name, /^jelly_/);
         assert.equal(bell.userData.worldLayer, true);
       }
-      // A seat that is world light is no dot of the stipple channel: not a
-      // jelly's, which never was one, and not a deep fish's, which is one at
-      // Low alone.
-      assert.equal(high.decorativePhotophores, 0);
-
-      layer.setWorldPass(false);
-      layer.rebuild(cells, () => -132);
-      layer.tick(0, undefined, 3000);
-      assert.equal(layer.stats().lifeGlints, 0);
-      assert.equal(layer.stats().photophoreLights, 0);
-      assert.equal(layer.stats().jellyLights, 0);
-      assert.equal(layer.stats().farLanterns, 0);
-      assert.equal(layer.lantern.count, 0);
-      assert.ok(!layer.group.children.includes(layer.lantern.points));
-      assert.equal(layer.stats().combLights, 0);
-      assert.equal(layer.comb.count, 0);
-      assert.ok(!layer.group.children.includes(layer.comb.points));
-      assert.equal(count('env-comb-jelly'), 0);
-      assert.equal(count('env-drift-jelly'), 0);
-      assert.equal(layer.stats().decorativePhotophores, low.decorativePhotophores);
     } finally {
       layer.destroy();
     }

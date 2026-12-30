@@ -134,19 +134,17 @@ describe('the Sorrowgate surface contract', () => {
     }
   });
 
-  it('shades ground before survey ink without replacing public cell data or fog', () => {
+  it('shades the ground without replacing public cell data or fog', () => {
     const terrain = cannedTerrain();
     const material = new MeshBasicMaterial({ vertexColors: true });
     const cells = surveyCellTexture(terrain, surveyCellClasses(terrain));
-    installSurveyInk(material, terrain, cells);
+    installSurveyInk(material, terrain, cells, false, 'carrier');
     installGroundSurface(material);
     const shader = compile(material, 'basic');
     assert.equal(shader.uniforms.uSurveyCells.value, cells);
     assert.equal(shader.uniforms.uSurfaceData.value, surfaceTexture());
-    assert.equal(material.customProgramCacheKey(), 'survey-ink:sorrowgate-ground-2');
-    const shade = shader.fragmentShader.indexOf('diffuseColor.rgb *= mix');
-    const ink = shader.fragmentShader.indexOf('diffuseColor.rgb = surveyDecode');
-    assert.ok(shade > 0 && ink > shade);
+    assert.equal(material.customProgramCacheKey(), 'survey-ink-carrier:sorrowgate-ground-2');
+    assert.match(shader.fragmentShader, /diffuseColor\.rgb \*= mix\(1\.0, surfaceShade/);
     assert.match(shader.fragmentShader, /smoothstep\(3\.0, 18\.0, surfaceMpp\)/);
     assert.match(shader.fragmentShader, /#include <fog_fragment>/);
     assert.match(shader.vertexShader, /#include <color_vertex>/);
@@ -261,11 +259,11 @@ describe('retained source models', () => {
       if (b.material.emissive.getHex() === 0) {
         patched++;
         assert.equal(shader.uniforms.uSurfaceData.value, surfaceTexture());
-        // The veil chains on every prop (veilShading.ts, #1536), and on the
-        // tutorial's the arch's distance grade after it (distanceGrade.ts, #2265).
+        // The veil chains on every prop (veilShading.ts, #1536), and on those of the
+        // tutorial's chart the arch's distance grade after it (distanceGrade.ts, #2265).
         assert.equal(
           b.material.customProgramCacheKey(),
-          'env-sway:sorrowgate-stone-1:prop-veil-1:arch-distance-grade-1'
+          'env-sway:sorrowgate-stone-1:prop-veil-1:arch-distance-grade-2'
         );
       }
     }

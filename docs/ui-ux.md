@@ -1846,7 +1846,7 @@ Seven rules bind the glass:
    nothing to hold still.
 7. **Where the lens cannot run, the field stands alone.** The lens bends the world under
    a pane and never a tactical mark, and nothing a player reads is in the bend. Wherever a
-   browser or a graphics quality cannot run the lens, the field, frosted and tinted,
+   browser cannot run the lens, the field, frosted and tinted,
    stands under the same rim. The browser's backdrop filter bends the water, the owner's
    call of 20 December 2026 (#2182): Chrome and Edge bend it, and Firefox and Safari draw
    the field alone. The filter takes whatever the world's canvas draws under a pane, a
@@ -2609,7 +2609,7 @@ player is told the server is not answering and that nothing they did caused it.
 | A join the room refused | Turned away | The room would not take the seat, and its reason; or the room is not open; or the server would not seat the player. Retry and Back |
 | An error the room raised once joined | No signal | The connection to the match failed, and the error's text. Return to port |
 | The room closed on the player | Connection closed | The room has closed, or the signal was gone too long to hold the seat. Return to port |
-| No WebGL | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
+| No WebGL, or a display that cannot draw the lit world ([graphics-standards.md](graphics-standards.md) gate 6) | No light in the water | The browser could not start the 3D view the game draws the water with, and the two usual fixes. Return to port |
 | The match screen crashed, or did not load outside a board launch | The match stopped | Something went wrong with the match screen, Retry reloads the game and usually clears it, and the error's text. Retry and Back |
 | The match browser got no answer | (in the list) | The server is not answering, so no rooms can be listed. The code field and both doors stay |
 
@@ -3096,7 +3096,6 @@ the screen, not a technology.
 | Contact timbre | toggle | Whether a classified contact is heard as *what it is* — [audio-direction.md](audio-direction.md) §8's families ([#731](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/731)). **Off by default** while those families are redesigned; the control exists so the redesign can be auditioned on a real speaker without a rebuild, which is the one way §8 can be judged. Off, a contact still sounds and still reports bearing, range and freshness — it stops carrying identity, which the mark and the log carry anyway |
 | Interface cues | toggle | A soft tap on the UI bus when an order paints its marker (§12), a structure is placed, or a press is refused with its reason on the hint bar (§7) — [audio-direction.md](audio-direction.md) §12 ([#1600](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1600)). **Off by default**, because in this game a sound means something is in the water. On, the cue says the interface took the click, never that the room accepted it, and each thing it says is already drawn |
 | Lamp halos | toggle | The soft light a loud own lamp spreads into the water, a second reading of loudness ([art-direction.md](art-direction.md) "Lamp halo — SPEC"). **On by default** since its reading on the named GPU met gate 6 and the owner approved its frames ([#1001](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/1001)). Off withholds nothing: the lamp core and the collar carry every loudness fact. A display that fails the halo's capability check keeps the choice, and the row says "Not available on this display" |
-| High graphics | toggle | The Graphics quality ([graphics-standards.md](graphics-standards.md) gate 6): off is Low, and on is High, the lit world layer ([art-direction.md](art-direction.md#two-layers-two-laws)). **On by default** since the owner accepted the High slice whole on 21 December 2026 ([#2175](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2175)); a player who never touched the row takes the default. A Low stored before that date cannot be told from the old default and turns to High; a High stored then, and any pick made since, is kept. Either way costs no information: the tactical layer is drawn the same at both, with one exception the owner took on 22 November 2026. At High the survey ink fades with the water over the ground it lies on, today in the free-water study alone and from 2,000 m of dolly out ([art-direction.md](art-direction.md#the-crater-from-above)); the ground it lies on fades with it, and the scope draws its cells as ever. A view High does not reach, which is the campaign board and its flights, or a display that fails its check, draws Low and keeps the choice, and the row says "Not drawn here" with the reason |
 
 User volume lives on trim nodes *beside* the ducking chain, never on the ducked gains —
 the Precedence Law's ducking writes those every tick, and a user slider fighting it would

@@ -19,7 +19,7 @@ import { BIOME_RELIEF, ERODED_MAPS, ROCK_RELIEF } from '../src/game/seabed.ts';
 type Terrain = Parameters<typeof buildHeightGrid>[0];
 const { OVER_M, PER_M, REACH_M } = BESIDE_WALL;
 
-/** A map as Low draws it, and as High does where that is another ground. */
+/** A map on its authored steps, and as it is drawn worn where that is another ground. */
 function grounds(): { name: string; terrain: Terrain; grid: HeightGrid }[] {
   return [...MAPS, ...MISSION_MAPS].flatMap((map) => {
     const terrain = terrainFor(map).serialize();

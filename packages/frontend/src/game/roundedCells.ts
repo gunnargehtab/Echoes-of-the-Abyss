@@ -39,7 +39,7 @@
  *
  * Pure data, no three.js, and render-only like everything the bake and the
  * heightfield draw: the cells stay the truth the simulation plays on.
- * The study's look reads it, and at High the shipped maps named in seabed.ts
+ * The study's look reads it, and the shipped maps named in seabed.ts
  * `ERODED_MAPS` (`erodedGroundAtM`).
  */
 

@@ -15,15 +15,15 @@
  * lamp halo and the lamp reading look for its lamps. What it no
  * longer owns is a lamp material: gate 3 still dims each hull's lamps by its
  * own live SIG, as the `instanceGlow` attribute (modelLighting.ts), and the
- * paint they light by the same one (#2309). The High
- * quality's cladding carries one more, its instance's id among the casters:
+ * paint they light by the same one (#2309). An own
+ * model's cladding carries one more, its instance's id among the casters:
  * a searchlight's lamp draws that cladding into its shadow's map
  * (searchlightCast.ts, #1928), and a model knows its own shadow by the id.
  *
  * A lost hull's model is drawn two seconds more (#2259, hullWreck.ts): its
  * instance moves to its template's wreck batch, whose materials are copies that
  * discard by a hash, and how much of each instance is left is one more attribute.
- * Under High a kind's wreck batch stands by, empty and undrawn, from the kind's first
+ * An own kind's wreck batch stands by, empty and undrawn, from the kind's first
  * model, so its programs link with the kind's and never in the frame of a loss.
  *
  * A batch's bounds are recomputed after any of its slots moves, so a kind with
@@ -63,7 +63,7 @@ interface Part {
   readonly frame: Frame;
   /** Whether it draws a lamp. */
   readonly lit: boolean;
-  /** Whether it is cladding the High world pass draws (`Template.world`). */
+  /** Whether it is cladding the world pass draws (`Template.world`). */
   readonly world: boolean;
   /** Whether its geometry is this batch's own shell over the template's buffers. */
   readonly shell: boolean;
@@ -97,9 +97,9 @@ class Batch {
   /** Each instance's gate-3 factor, which every lamp part reads, and paint; null without either. */
   private glow: InstancedBufferAttribute | null = null;
   /**
-   * Each instance's id among the casters, which every part with the High
-   * quality's cladding reads (`CASTER_ATTRIBUTE`); null on Low's template,
-   * which has none.
+   * Each instance's id among the casters, which every part of an own model's
+   * cladding reads (`CASTER_ATTRIBUTE`); null on a contact's template, which
+   * has none.
    */
   private casters: InstancedBufferAttribute | null = null;
   /** How much of each instance is left, which every part of a wreck batch reads; null on any other. */
@@ -113,7 +113,6 @@ class Batch {
     readonly template: Template,
     private readonly group: Group,
     readonly solo: boolean,
-    private worldPass: boolean,
     readonly wreck = false
   ) {
     this.materials = new Map(
@@ -206,12 +205,6 @@ class Batch {
     }
   }
 
-  /** Whether a frame with a world pass draws this batch (`RosterBatches.setWorldPass`). */
-  setWorldPass(on: boolean): void {
-    this.worldPass = on;
-    for (const { mesh, world } of this.parts) layer(mesh, world && on);
-  }
-
   /**
    * Whether a lamp's pass draws this batch (`RosterBatches.casting`): its
    * cladding stays on the casters' layer when `sees` finds one of its
@@ -220,7 +213,7 @@ class Batch {
   casting(sees: ((instance: RosterModelInstance) => boolean) | null): void {
     const on = sees === null || this.instances.some(sees);
     for (const { mesh, world } of this.parts) {
-      if (!world || !this.worldPass) continue;
+      if (!world) continue;
       if (on) mesh.layers.enable(CAST_LAYER);
       else mesh.layers.disable(CAST_LAYER);
     }
@@ -292,12 +285,11 @@ class Batch {
       const frame = this.frameAt(localMatrix(root, child));
       mesh.instanceMatrix = frame.matrices;
       mesh.name = `own_${child.name || 'part'}_${this.parts.length}`;
-      // The High quality's template names the cladding its world pass draws
-      // (rosterModels.ts `Template.world`): those parts leave the canvas for
-      // that pass, and a lamp never does (highFrame.ts; gate 3). Low's names
-      // none, so every part of it stays where it was.
+      // An own model's template names the cladding the world pass draws
+      // (rosterModels.ts `Template.world`), and a lamp never is (highFrame.ts;
+      // gate 3). A contact's names none, so every part of it is the canvas's.
       const world = !lit && materials.every((m) => this.template.world.has(m));
-      layer(mesh, world && this.worldPass);
+      layer(mesh, world);
       // An opaque lamp draws after everything opaque that could hide it. A part
       // is all lamp or all cladding, since a glTF primitive has one material. A
       // blended lamp, a spore haze or a heat shimmer, already draws after
@@ -427,45 +419,23 @@ export class RosterBatches {
   private solo: Batch | null = null;
   /** Every lost model still drawn, one batch a template (`wreck`). */
   private readonly wrecks = new Map<Template, Batch>();
-  private worldPass = true;
   /** The ids in use among the casters, and where the next is looked for. */
   private readonly named = new Set<number>();
   private nextCaster = 1;
-
-  /**
-   * Whether the frame has a world pass to draw a High template's cladding in.
-   * A view that leaves High says no: a model keeps the template it has until
-   * the other is built (PerspectiveView `syncEntity`), and for those frames
-   * its cladding draws on the canvas with the rest of it, not nowhere.
-   */
-  setWorldPass(on: boolean): void {
-    this.worldPass = on;
-    for (const batch of this.batches()) batch.setWorldPass(on);
-    // Wrecks are High's: each kind already drawn gets its batch as High comes on, in the
-    // same hold that links High's other programs, and an empty one goes as High leaves.
-    for (const template of this.shared.keys()) {
-      if (this.wrecksAhead(template)) this.wreckBatch(template);
-    }
-    if (on) return;
-    for (const [template, batch] of this.wrecks) {
-      if (batch.instances.length > 0) continue;
-      batch.dispose();
-      this.wrecks.delete(template);
-    }
-  }
 
   attach(instance: RosterModelInstance): void {
     if (this.slots.has(instance)) return;
     this.name(instance);
     let batch = this.shared.get(instance.template);
     if (batch === undefined) {
-      batch = new Batch(instance.template, this.group, false, this.worldPass);
+      batch = new Batch(instance.template, this.group, false);
       this.shared.set(instance.template, batch);
       // Its wreck batch stands by, empty and undrawn, from the kind's first model on:
       // the view links a new kind's programs off the frame (`precompile`, #1495), and a
       // wreck's are its own. Built at the loss, they linked inside the frame that drew
-      // it, about 200 ms each time.
-      if (this.wrecksAhead(instance.template)) this.wreckBatch(instance.template);
+      // it, about 200 ms each time. An own model's alone: a contact is never a
+      // wreck, so its kind links nothing more.
+      if (instance.template.world.size > 0) this.wreckBatch(instance.template);
     }
     this.slots.set(instance, { batch, index: batch.add(instance) });
     this.place(instance);
@@ -500,20 +470,11 @@ export class RosterBatches {
     this.place(instance);
   }
 
-  /**
-   * Whether a template's wreck batch is built before any loss: under High, where a wreck
-   * is drawn (#2259), for a template High built, which is an own model's. A contact keeps
-   * Low's template there and is never a wreck, so its kind links nothing more.
-   */
-  private wrecksAhead(template: Template): boolean {
-    return this.worldPass && template.world.size > 0;
-  }
-
   /** A template's wreck batch, made the first time it is asked for and kept while the kind is. */
   private wreckBatch(template: Template): Batch {
     let batch = this.wrecks.get(template);
     if (batch === undefined) {
-      batch = new Batch(template, this.group, false, this.worldPass, true);
+      batch = new Batch(template, this.group, false, true);
       this.wrecks.set(template, batch);
     }
     return batch;
@@ -632,7 +593,7 @@ export class RosterBatches {
     if (instance === null) return;
     this.detach(instance);
     this.name(instance);
-    this.solo = new Batch(instance.template, this.group, true, this.worldPass);
+    this.solo = new Batch(instance.template, this.group, true);
     this.slots.set(instance, { batch: this.solo, index: this.solo.add(instance) });
     this.place(instance);
   }

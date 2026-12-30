@@ -1,6 +1,6 @@
 /**
- * The cone a searchlight scatters in the water, at the High graphics quality
- * (docs/art-direction.md, "An own hull's searchlight"; #1836).
+ * The cone a searchlight scatters in the water (docs/art-direction.md, "An own
+ * hull's searchlight"; #1836).
  *
  * The world's own sources scatter as spheres (lightVolumes.ts). A beam has a
  * direction, so its volume is a cone, and what stands in the beam cuts it:

@@ -8,6 +8,11 @@ each shader patch becomes, and where the new renderer behaves differently enough
 SPEC. [art-direction.md](art-direction.md) row 8 defers the migration until that decision.
 Nothing here changes the shipped renderer.
 
+*Low went on 30 December 2026 ([graphics-standards.md](graphics-standards.md) gate 6): every match
+is drawn as High. What is read of Low below stands as it was read, and a migration owes Low
+nothing. What draws in its place unlit is the campaign board's chart, on 300 calls and 400 k
+triangles, and the tactical pass over a match's world still ends as Low did.*
+
 **Read against** three **r187**, the client's own copy, at `1b50bed7a`. Every renderer fact
 below names a file under `packages/frontend/node_modules/three/src`; the root's
 `node_modules/three` is still r169, for the hull scripts. A fact marked *(run)* was run as well

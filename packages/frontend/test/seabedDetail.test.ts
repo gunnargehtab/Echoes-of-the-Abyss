@@ -1,12 +1,13 @@
 /**
- * Silt detail — docs/art-direction.md "Silt detail and seated stones — SPEC" (#1083).
+ * Silt detail — docs/art-direction.md "Silt detail and seated stones — SPEC"
+ * (#1083) and "Long ridges and cracked basalt" (#2227).
  *
  * What a GPU-less runner can hold: the switch, the table's bound against the
- * hillshade, the doc's table against the constants, each term's centre against
+ * hillshade, the doc's table against the constants, the grain's centre against
  * the mean it promises (#1103), the per-cell texture and its ground-delta
- * locality, and the shader text's order, cap and hash. Whether it
+ * locality, and the shader text's order, cap, shapes and fetches. Whether it
  * compiles and how it looks are the run-game frames in
- * docs/screenshots/issue-1083/.
+ * docs/screenshots/issue-2227/.
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,7 +26,6 @@ import { Biome, HIGH_GRAPHICS, MAP_HEADERS, SEABED_DETAIL, TERRAIN_LIFT } from '
 import {
   DETAIL_LIFT,
   detailStrengths,
-  DUNE_LIT_SCALE,
   duneSource,
   GRAIN_MEAN,
   groundBasaltCells,
@@ -38,12 +38,10 @@ import {
   NOISE_SIZE,
   patchGroundBasaltCells,
   patchGroundDetailCells,
-  RIPPLE_MEAN,
-  SCOUR_MEAN,
   seabedDetailEnabled,
   STRENGTH_SCALE,
 } from '../src/game/seabedDetail.ts';
-import { RELIEF_DEPTH } from '../src/game/palette.ts';
+import { KEY_LIGHT, RELIEF_DEPTH } from '../src/game/palette.ts';
 import { ENVIRONMENT_PROPS } from '../src/game/environment.ts';
 import { installSurveyInk, surveyCellClasses, surveyCellTexture } from '../src/game/surveyInk.ts';
 import type { TerrainPayload } from '../src/net/GameClient.ts';
@@ -231,18 +229,6 @@ describe("the dunes' current (#1560)", () => {
   });
 });
 
-/** The shader's dune slope over one cycle, `gSlope`, at t in [0, 1). */
-function duneSlope(t: number): number {
-  const lee = SEABED_DETAIL.DUNE_LEE;
-  const stoss = 1 - lee;
-  if (t >= stoss) {
-    const fall = (t - stoss) / lee;
-    return (-6 * fall * (1 - fall)) / lee;
-  }
-  const rise = t / stoss;
-  return (6 * rise * (1 - rise)) / stoss;
-}
-
 /** One lattice channel read as the shader's `groundNoise` reads it. */
 function latticeNoise(pixels: Uint8Array, channel: number) {
   const at = (x: number, y: number) => {
@@ -262,70 +248,12 @@ function latticeNoise(pixels: Uint8Array, channel: number) {
   };
 }
 
-describe('the centred terms (#1103)', () => {
-  const d = SEABED_DETAIL;
+describe('the centred grain (#1103)', () => {
   const pixels = groundNoisePixels();
 
   it('leaves the bake and the detail together inside the terrain cap', () => {
     assert.ok((1 + TERRAIN_LIFT.BAKE) * (1 + DETAIL_LIFT) <= 1 + TERRAIN_LIFT.MAX + 1e-12);
     assert.ok(DETAIL_LIFT > 0 && TERRAIN_LIFT.BAKE > 0, 'each pass keeps a share of the lift');
-  });
-
-  it('keeps every dune cycle at or under the fill, at every heading the meander gives it', () => {
-    // The term is DUNE_CONTRAST * patch * slope * (cycle gradient . light) *
-    // leeNorm. The meander's gradient is clamped at 3 / MEANDER_FINE_M, so the
-    // heading and patch fold into one scale a in [-A, A].
-    const leeNorm = (d.DUNE_M * d.DUNE_LEE) / 1.5;
-    const A = d.DUNE_CONTRAST * (1 / d.DUNE_M + 3 / d.MEANDER_FINE_M) * leeNorm;
-    const n = 512;
-    const cycleMean = (a: number, k: number) => {
-      let total = 0;
-      for (let i = 0; i < n; i++) {
-        const x = Math.max(-1, Math.min(1, a * duneSlope((i + 0.5) / n)));
-        total += x < 0 ? k * x : x;
-      }
-      return total / n;
-    };
-    const worst = (k: number) => {
-      let least = Infinity;
-      for (let j = 0; j <= 400; j++) least = Math.min(least, cycleMean(-A + (2 * A * j) / 400, k));
-      return least;
-    };
-    assert.ok(worst(DUNE_LIT_SCALE) >= 0, `a dune cycle averages bright: ${worst(DUNE_LIT_SCALE)}`);
-    // And no darker than it has to be: the scale is the most the bound allows.
-    assert.ok(worst(DUNE_LIT_SCALE + 0.01) < 0, 'DUNE_LIT_SCALE leaves lift on the table');
-  });
-
-  it('centres a ripple over its own cycle', () => {
-    const lee = d.RIPPLE_LEE;
-    const n = 100000;
-    let total = 0;
-    for (let i = 0; i < n; i++) {
-      const r = (i + 0.5) / n;
-      total += (r >= 1 - lee ? Math.sin((Math.PI * (r - (1 - lee))) / lee) : 0) - RIPPLE_MEAN;
-    }
-    assert.ok(Math.abs(total / n) < 1e-6, `a ripple averages ${total / n}`);
-  });
-
-  it('centres the scours on the lattice share of hollow, rounded toward dark', () => {
-    const red = latticeNoise(pixels, 0);
-    const green = latticeNoise(pixels, 1);
-    const smoothstep = (x: number) => {
-      const t = Math.max(0, Math.min(1, (x - 0.52) / (0.78 - 0.52)));
-      return t * t * (3 - 2 * t);
-    };
-    const m = 512;
-    let total = 0;
-    for (let i = 0; i < m; i++) {
-      for (let j = 0; j < m; j++) {
-        const u = ((i + 0.37) * NOISE_SIZE) / m;
-        const v = ((j + 0.61) * NOISE_SIZE) / m;
-        total += smoothstep(0.65 * red(u, v) + 0.35 * green(u * 2.3 + 11, v * 2.3 + 11));
-      }
-    }
-    const mean = total / (m * m);
-    assert.ok(mean >= SCOUR_MEAN, `SCOUR_MEAN ${SCOUR_MEAN} is past the mean ${mean}`);
-    assert.ok(mean - SCOUR_MEAN < 0.005, `SCOUR_MEAN ${SCOUR_MEAN} is far under ${mean}`);
   });
 
   it("centres the grain on the lattice's mean byte, rounded toward dark", () => {
@@ -464,41 +392,50 @@ describe('the noise lattice', () => {
   });
 });
 
-describe('the silt detail shader', () => {
+describe('the silt detail shader, relief on the lit ground (#1801, #2227)', () => {
+  // docs/art-direction.md, "What is built at High": the ground takes the silt
+  // as relief under the Lid's glow, not as a painted hillshade, and "Long
+  // ridges and cracked basalt" gives that relief its shape.
+  const { RIDGE, CRACK, GROUND } = HIGH_GRAPHICS;
   const terrain = demoTerrain();
   const material = new MeshBasicMaterial({ vertexColors: true });
   const surveyCells = surveyCellTexture(terrain, surveyCellClasses(terrain));
-  installSurveyInk(material, terrain, surveyCells);
+  installSurveyInk(material, terrain, surveyCells, false, 'carrier');
   const texture = groundDetailTexture(terrain, groundDetailCells(terrain));
-  installGroundDetail(material, terrain, texture);
+  const basalt = groundBasaltTexture(terrain, groundBasaltCells(terrain));
+  installGroundDetail(material, terrain, texture, duneSource(null, terrain), basalt);
   const shader = compile(material);
   const fragment = shader.fragmentShader;
+  const all = fragment.replace(/\s+/g, ' ');
+  // The relief's own lines: from its first hollow to the albedo it leaves.
+  const tail = fragment.slice(fragment.indexOf('float gFoot'), fragment.indexOf('* gGain);') + 9);
+  const flat = tail.replace(/\s+/g, ' ');
+  const glsl = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
 
   it('chains the survey ink, keeps its cells, and keys itself apart', () => {
-    assert.equal(material.customProgramCacheKey(), 'survey-ink:seabed-detail-5');
-    assert.equal((shader.uniforms.uSurveyCells as { value: unknown }).value, surveyCells);
-    assert.equal((shader.uniforms.uGroundDetail as { value: unknown }).value, texture);
-    assert.deepEqual((shader.uniforms.uGroundDetailSize as { value: unknown }).value, [1500, 1250]);
-    assert.equal((shader.uniforms.uGroundNoise as { value: unknown }).value, groundNoiseTexture());
-    assert.deepEqual(
-      (shader.uniforms.uDuneSource as { value: unknown }).value,
-      duneSource(null, terrain)
-    );
+    assert.equal(material.customProgramCacheKey(), 'survey-ink-carrier:seabed-detail-6');
+    const value = (name: string) => (shader.uniforms[name] as { value: unknown }).value;
+    assert.equal(value('uSurveyCells'), surveyCells);
+    assert.equal(value('uGroundDetail'), texture);
+    assert.equal(value('uGroundBasalt'), basalt);
+    assert.deepEqual(value('uGroundDetailSize'), [1500, 1250]);
+    assert.equal(value('uGroundNoise'), groundNoiseTexture());
+    assert.deepEqual(value('uDuneSource'), duneSource(null, terrain));
   });
 
-  it('lays dunes and ripples on the distance from the source, not on a map axis (#1560)', () => {
-    const flat = fragment.replace(/\s+/g, ' ');
-    assert.ok(flat.includes('vec2 gFrom = gp - uDuneSource;'));
-    assert.ok(flat.includes(`float gCycle = gReach / ${SEABED_DETAIL.DUNE_M}.0 + gWarp;`));
-    assert.match(flat, /float gRCycle = \(gReach \+ gWarp/);
-    assert.doesNotMatch(flat, /gp\.y \//, 'a crest still runs along the map x axis');
+  it('lays ridges, dunes and ripples on the distance from the source, not on a map axis (#1560)', () => {
+    assert.ok(all.includes('float gReach = length(gp - uDuneSource);'));
+    assert.ok(all.includes(`float gCycle = gReach / ${glsl(RIDGE.SPACING_M)} + gWarp;`));
+    assert.ok(all.includes(`fract(gReach / ${glsl(SEABED_DETAIL.DUNE_M)} +`), 'the dunes');
+    assert.ok(all.includes('fract((gReach + gWarp *'), 'and the ripples');
+    assert.doesNotMatch(all, /gp\.y \//, 'a crest still runs along the map x axis');
+    assert.ok(RIDGE.SPACING_M > 2 * SEABED_DETAIL.DUNE_M, 'a few long ridges, not even dunes');
   });
 
   it("stretches the scours along the flow at the map's centre, one frame a map (#1573)", () => {
-    const flat = fragment.replace(/\s+/g, ' ');
-    assert.ok(flat.includes('vec2 gFlow = normalize(0.5 * uGroundDetailSize - uDuneSource);'));
-    assert.ok(flat.includes('vec2 gDown = vec2(gp.x * gFlow.y - gp.y * gFlow.x, dot(gp, gFlow));'));
-    assert.match(flat, /\(gDown \/ vec2\(/, 'the scours are stretched off the flow frame');
+    assert.ok(all.includes('vec2 gFlow = normalize(0.5 * uGroundDetailSize - uDuneSource);'));
+    assert.ok(all.includes('vec2 gDown = vec2(gp.x * gFlow.y - gp.y * gFlow.x, dot(gp, gFlow));'));
+    assert.match(all, /\(gDown \/ vec2\(/, 'the scours are stretched off the flow frame');
   });
 
   it('turns the scours down the Rift and leaves them north–south elsewhere (#1573)', () => {
@@ -517,60 +454,30 @@ describe('the silt detail shader', () => {
     assert.ok(near(flow(null, 5000, 3000), [0, 1]), 'a mission map keeps them north–south');
   });
 
-  it('shades after the bake and the veil, before the ink and the fog', () => {
+  it('shades after the bake, before the fog, and fades with distance', () => {
     const colour = fragment.indexOf('#include <color_fragment>');
     const detail = fragment.indexOf(
       'diffuseColor.rgb = surveyDecode(surveyEncode(diffuseColor.rgb) * gGain)'
     );
-    const ink = fragment.indexOf('diffuseColor.rgb = surveyDecode( mix(');
     const fog = fragment.indexOf('#include <fog_fragment>');
     assert.ok(colour > 0 && detail > colour, 'the detail must follow the bake and vertex colour');
-    assert.ok(ink > detail, 'the ink must be drawn over the detail');
-    assert.ok(fog > ink, 'the fog must still fade both');
-  });
-
-  it('moves all three channels by one gain, capped, and fades with distance', () => {
-    // The clamp is the structural half of the dark bound: no term past 1 either
-    // way. The min is the lift's cap.
-    assert.match(
-      fragment,
-      /vec4 gTerms = clamp\(vec4\(gDune, gRipple, gScour, gGrain\), -1\.0, 1\.0\);/
-    );
-    const cap = fragment.match(
-      /float gGain = min\(1\.0 - gFade \* dot\(gStrength, gTerms\), ([0-9.]+)\);/
-    );
-    assert.ok(cap !== null, 'the gain has lost its cap');
-    assert.ok(Math.abs(Number(cap[1]) - (1 + DETAIL_LIFT)) < 1e-12, `the cap is ${cap[1]}`);
-    // Scaled in encoded space, as the bake scales its bytes: RELIEF_DEPTH's units.
-    assert.match(fragment, /surveyDecode\(surveyEncode\(diffuseColor\.rgb\) \* gGain\)/);
+    assert.ok(fog > detail, 'the fog must still fade it');
     const [near, far] = SEABED_DETAIL.FADE_M_PER_PX;
     assert.match(fragment, new RegExp(`smoothstep\\(${near}\\.0, ${far}\\.0, gMpp\\)`));
-    for (const term of ['gDune', 'gRipple', 'gScour', 'gGrain']) {
-      assert.match(fragment, new RegExp(`float ${term} =`), `${term} is never computed`);
-    }
-    assert.match(fragment, /float gDune = clamp\(/, 'the dune term must stay in [-1, 1]');
-    assert.ok(
-      fragment.includes(`gDune = gDune < 0.0 ? ${DUNE_LIT_SCALE} * gDune : gDune;`),
-      "the dune's lit side has lost its scale"
-    );
-    const flat = fragment.replace(/\s+/g, ' ');
-    for (const centre of [RIPPLE_MEAN, SCOUR_MEAN, ...GRAIN_MEAN]) {
-      assert.ok(flat.includes(`- ${centre}`), `the centre ${centre} is not subtracted`);
-    }
   });
 
-  it('hashes nothing, fetches seven times, and takes derivatives before any branch', () => {
+  it('hashes nothing, fetches nine times off the basalt, and takes derivatives before any branch', () => {
     // The lattice is a texture of propHash bytes. A shader hash either loses
     // bits at map coordinates (a sine) or costs the named GPU a millisecond
     // (integer multiplies, the first cut), so neither may come back.
     const main = fragment.slice(fragment.indexOf('vec2 gp = vSurveyXZ;'));
     assert.doesNotMatch(fragment, /\buint\b|\buvec2\b|43758/);
     assert.doesNotMatch(main.slice(0, main.indexOf('float gGain')), /\bsin\(dot/);
-    const detail = main.slice(0, main.indexOf('diffuseColor.rgb = surveyDecode'));
-    const fetches = (detail.match(/texture2D\(|groundNoise\(/g) ?? []).length;
-    assert.ok(fetches <= 7, `${fetches} fetches a fragment, past seven`);
+    const layer = main.slice(0, main.indexOf('* gGain);'));
+    const fetches = (layer.match(/texture2D\(|groundNoise\(/g) ?? []).length;
+    assert.equal(fetches, 9, `${fetches} fetches a fragment`);
     const branch = main.search(/\?|\bif\b/);
-    for (const derivative of ['dFdx(gp)', 'dFdy(gp)', 'dFdx(gWarp)', 'dFdy(gWarp)']) {
+    for (const derivative of ['dFdx(gp)', 'dFdy(gp)']) {
       const at = main.indexOf(derivative);
       assert.ok(
         at > 0 && at < branch,
@@ -580,52 +487,10 @@ describe('the silt detail shader', () => {
   });
 
   it('leaves the material unlit and its other hooks in place', () => {
+    // The light is litGround.ts's, laid on the material after this.
     assert.equal(material.type, 'MeshBasicMaterial');
     assert.match(shader.vertexShader, /vSurveyXZ = /);
     assert.match(shader.vertexShader, /#include <color_vertex>/);
-  });
-});
-
-describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
-  // docs/art-direction.md, "What is built at High": at High the lit ground
-  // takes the silt as relief under the Lid's glow, not as the hillshade Low
-  // paints, and "Long ridges and cracked basalt" gives that relief its shape.
-  const { RIDGE, CRACK, GROUND } = HIGH_GRAPHICS;
-  const terrain = demoTerrain();
-  const basalt = groundBasaltTexture(terrain, groundBasaltCells(terrain));
-  const build = (lit: boolean) => {
-    const material = new MeshBasicMaterial({ vertexColors: true });
-    installSurveyInk(material, terrain, surveyCellTexture(terrain, surveyCellClasses(terrain)));
-    const texture = groundDetailTexture(terrain, groundDetailCells(terrain));
-    if (lit) installGroundDetail(material, terrain, texture, duneSource(null, terrain), basalt);
-    else installGroundDetail(material, terrain, texture);
-    const shader = compile(material);
-    return { material, uniforms: shader.uniforms, fragment: shader.fragmentShader };
-  };
-  const relief = build(true);
-  const paint = build(false);
-  // The relief's own lines: from its first hollow to the albedo it leaves.
-  const tail = relief.fragment.slice(
-    relief.fragment.indexOf('float gFoot'),
-    relief.fragment.indexOf('* gGain);') + 9
-  );
-  const flat = tail.replace(/\s+/g, ' ');
-  const glsl = (value: number) => (Number.isInteger(value) ? `${value}.0` : `${value}`);
-
-  it('keys itself apart, and leaves the painted layer’s program alone', () => {
-    // Low is High's control and does not move: nothing of the relief's, and
-    // none of its numbers, is in the program Low draws.
-    assert.equal(relief.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5-relief-3');
-    assert.equal(paint.material.customProgramCacheKey(), 'survey-ink:seabed-detail-5');
-    assert.equal((relief.uniforms.uGroundBasalt as { value: unknown }).value, basalt);
-    assert.equal(paint.uniforms.uGroundBasalt, undefined);
-    assert.doesNotMatch(
-      paint.fragment,
-      /echoesLitSky|basalt|gRidge|gCrack|texelFetch\(uGroundNoise/i
-    );
-    assert.ok(paint.fragment.includes('dot(gStrength, gTerms)'), 'and paints all four terms');
-    assert.ok(paint.fragment.includes(`gReach / ${glsl(SEABED_DETAIL.DUNE_M)} + gWarp`));
-    assert.ok(relief.fragment.includes(`gReach / ${glsl(RIDGE.SPACING_M)} + gWarp`));
   });
 
   it('hands the light a share of the water above, from the hollows alone', () => {
@@ -646,9 +511,9 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   it('never lifts: no hollow is negative, so the share is at most 1', () => {
     // A crest and the middle of a plate then take what level ground takes, and
     // the brightest ground the Lid lights is still the bake's
-    // (test/litGround.test.ts). The scour's centre is added back, so its
-    // hollow is the smoothstep's own, from 0.
-    assert.ok(flat.includes(`gQuiet) * (gScour + ${glsl(SCOUR_MEAN)})`));
+    // (test/litGround.test.ts). A scour's hollow is a smoothstep, from 0.
+    assert.match(all, /float gScour = smoothstep\(/);
+    assert.ok(flat.includes('gQuiet) * gScour;'));
     assert.match(flat, /\? sin\(PI \* \(gR - [0-9.]+\) \/ [0-9.]+\) : 0\.0\)/);
     assert.ok(flat.includes('float gFoot = clamp(1.0 - gProfile, 0.0, 1.0);'));
     const { DEPTH, LIP, DUNES, SCOUR } = RIDGE;
@@ -657,12 +522,12 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     assert.ok(RIDGE.SKIRT >= 0 && RIDGE.SKIRT <= 1, 'the ridge is a mix of two powers of its foot');
   });
 
-  it('stays inside the layer’s cap on every ground, and its silt no deeper than before', () => {
-    // art-direction.md, "Silt detail": no row passes MAX_SUM. The relief's
-    // rows are Low's strengths, its scour a share of Low's, and basalt has
-    // its cracks besides. And a ridge is nowhere deeper than a dune's trough
-    // was at the same height up its slope, nor a ridge and a dune together
-    // than a dune's trough at its foot.
+  it('stays inside the layer’s cap on every ground, a ridge no deeper than a dune’s whole trough', () => {
+    // art-direction.md, "Silt detail": no row passes MAX_SUM. The relief takes
+    // the table's strengths, a share of its scour, and basalt has its cracks
+    // besides. And a ridge is nowhere deeper than a dune's trough would be at
+    // the same height up its slope, nor a ridge and a dune together than a
+    // dune's trough at its foot.
     for (const share of [RIDGE.SCOUR, RIDGE.DEPTH, RIDGE.DUNES]) assert.ok(share <= 1);
     const ridgeAt = (foot: number) =>
       RIDGE.DEPTH * ((1 - RIDGE.SKIRT) * foot ** RIDGE.LIP + RIDGE.SKIRT * foot ** 2);
@@ -671,7 +536,7 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
       assert.ok(ridge <= foot ** 2 + 1e-12, `a ridge ${ridge} deep at ${foot}`);
     }
     const both = ridgeAt(1) + (1 - ridgeAt(1)) * RIDGE.DUNES;
-    assert.ok(both <= 1, `a dune's foot in a ridge's, ${both} of a dune's old trough`);
+    assert.ok(both <= 1, `a dune's foot in a ridge's, ${both} of a dune's whole trough`);
     for (const [name, row] of Object.entries(SEABED_DETAIL.STRENGTH)) {
       const cracks = Number(name) === Biome.ThermalVein ? CRACK.DEPTH + CRACK.EDGE : 0;
       const darkest = row[0] + row[1] + RIDGE.SCOUR * row[2] + row[3] + cracks;
@@ -682,10 +547,10 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     }
   });
 
-  it('lays Low’s dunes between the ridges, shallower than a ridge (#2247)', () => {
-    // "Between them lie the old dunes, at 0.45 of their depth." The wave is
-    // Low's own, spacing, meander, lee and fading patches, and the ridge takes
-    // its share of the hollow first.
+  it('lays the old dunes between the ridges, shallower than a ridge (#2247)', () => {
+    // "Between them lie the old dunes, at 0.45 of their depth." The wave has
+    // its own spacing, meander, lee and fading patches, and the ridge takes its
+    // share of the hollow first.
     const { DUNE_M, DUNE_LEE, MEANDER_CYCLES, MEANDER_FINE_CYCLES } = SEABED_DETAIL;
     assert.ok(
       flat.includes(
@@ -758,10 +623,12 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
   });
 
   it('stands no light in a quarter: the relief reads no heading', () => {
-    // art-direction.md limit 1: "No sun below the Lid". Low's hillshade turns
-    // a face from the key light; the relief's hollows read no heading at all.
-    assert.ok(relief.fragment.includes('vec2 gLight ='), 'the painted terms above still do');
-    assert.doesNotMatch(tail, /gLight|gAway|gDune\b|gRipple\b/);
+    // art-direction.md limit 1: "No sun below the Lid". A hillshade turns a face
+    // from the key light; the relief's hollows read no heading at all.
+    const heading = Math.hypot(KEY_LIGHT.x, KEY_LIGHT.y);
+    for (const part of [KEY_LIGHT.x, KEY_LIGHT.y])
+      for (const said of [part, part / heading])
+        assert.ok(!fragment.includes(Math.abs(said).toFixed(3)), `${said} is the key light's`);
   });
 
   it('paints the grain alone into the albedo, under the lift’s cap', () => {
@@ -773,15 +640,6 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     assert.ok(gain, 'the grain’s gain');
     assert.ok(Math.abs(Number(gain[1]) - (1 + DETAIL_LIFT)) < 1e-9);
     assert.match(tail, /surveyDecode\(surveyEncode\(diffuseColor\.rgb\) \* gGain\)/);
-  });
-
-  it('keeps every ridge on the map’s current, as the dunes are (#1560)', () => {
-    // The crests are arcs about the same source, so the floor still never
-    // says the water runs the other way: one wave under both programs.
-    const wave = (text: string) =>
-      text.slice(text.indexOf('vec2 gFrom ='), text.indexOf('float gCycle ='));
-    assert.equal(wave(relief.fragment), wave(paint.fragment));
-    assert.ok(RIDGE.SPACING_M > 2 * SEABED_DETAIL.DUNE_M, 'a few long ridges, not even dunes');
   });
 
   // Every catalogue map and a mission's, each with its own current's source,
@@ -918,18 +776,13 @@ describe('the silt detail as relief, on the lit ground (#1801, #2227)', () => {
     assert.ok(ridges >= dunes - 0.02, `the ridges at ${ridges.toFixed(2)}, the dunes ${dunes}`);
   });
 
-  it('spends two fetches more than the painted layer, and nine where the ground cracks', () => {
-    // A ridge's own field, and where the floor is basalt.
-    const fetches = (s: string) => (s.match(/texture2D\(|groundNoise\(/g) ?? []).length;
-    assert.equal(fetches(relief.fragment), fetches(paint.fragment) + 2);
+  it('spends nine fetches more where the ground cracks, and none of them elsewhere', () => {
     // The plates' nine come off the same lattice, inside the one branch the
     // silt never enters, and take no derivative there.
-    assert.equal((relief.fragment.match(/texelFetch\(uGroundNoise/g) ?? []).length, 1);
-    const [from, to] = ['vec2 basaltCrack(', 'float nearest ='].map((s) =>
-      relief.fragment.indexOf(s)
-    );
+    assert.equal((fragment.match(/texelFetch\(uGroundNoise/g) ?? []).length, 1);
+    const [from, to] = ['vec2 basaltCrack(', 'float nearest ='].map((s) => fragment.indexOf(s));
     assert.ok(from! >= 0 && to! > from!, 'the loop that fetches ends before the one that asks');
-    const plates = relief.fragment.slice(from, to);
+    const plates = fragment.slice(from, to);
     assert.match(plates, /k < 9; k\+\+\) \{\s+vec2 beside[\s\S]*texelFetch\(uGroundNoise/);
     const branch = tail.slice(tail.indexOf('if (gBasalt'), tail.indexOf('float gHollow ='));
     assert.ok(branch.includes('basaltCrack('));

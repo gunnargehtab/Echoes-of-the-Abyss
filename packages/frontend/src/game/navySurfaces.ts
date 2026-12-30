@@ -15,7 +15,7 @@
  * Page-lifetime cache, shared by every template and palette, never per
  * entity, as a trim sheet is (trimSheets.ts): a texture is a GPU object, and
  * two of one surface would be two uploads. Nothing is fetched until a
- * template asks, so a page that never draws High never loads one.
+ * template asks, so the campaign board never loads one.
  *
  * Without a DOM, the frontend tests, the texture is made and cached but its
  * image never loads; what those tests hold is ownership, not pixels.

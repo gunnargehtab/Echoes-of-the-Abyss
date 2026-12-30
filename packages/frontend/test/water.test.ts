@@ -248,51 +248,51 @@ describe('the fog patch', () => {
     assert.ok(material.version > once, 'and asked for again');
   });
 
-  it("gives the High world pass the fog's other half, behind a sign Low never sets", async () => {
+  it("gives the world pass the fog's other half, behind a sign no other draw sets", async () => {
     // highFrame.ts: in the world pass a fragment only loses light to the
     // water, and an opaque one writes what survived into alpha, so the
     // composite adds the water's light by what each pixel lost, per sample.
     // The sign is a negative red on `fogColor`, which the ramp left unused
-    // and the view holds at the deepest water: Low takes the mix it always
-    // took.
+    // and the view holds at the deepest water: the canvas's own draws and the
+    // chart's take the mix.
     const { ShaderChunk } = await import('three');
     installWaterFog();
     const fog = ShaderChunk.fog_fragment;
     const sign = fog.indexOf('if ( fogColor.r < 0.0 ) {');
     const otherwise = fog.indexOf('} else {');
     assert.ok(sign >= 0 && otherwise > sign);
-    const high = fog.slice(sign, otherwise);
+    const world = fog.slice(sign, otherwise);
     // What survives is one number: the swim from the eye, and the column
     // over the fragment, whose density rides the sign's green (#1891). At 0,
     // which is every shipped map and every dolly a player commands from, the
     // exponential is 1 and the number is the swim's alone.
     assert.ok(
-      high.includes(
+      world.includes(
         'float echoesColumn = fogColor.g * max( 0.0, echoesWaterDepthM( vWaterWorldY ) );'
       )
     );
     assert.ok(
-      high.includes(
+      world.includes(
         'float echoesSwim = ( 1.0 - fogFactor ) * exp( - echoesColumn * echoesColumn );'
       )
     );
-    assert.ok(high.includes('gl_FragColor.rgb *= echoesSwim;'));
-    assert.ok(high.includes('#ifdef OPAQUE'), 'a blended fragment leaves alpha to its blend');
-    assert.ok(high.includes('gl_FragColor.a = echoesSwim;'));
+    assert.ok(world.includes('gl_FragColor.rgb *= echoesSwim;'));
+    assert.ok(world.includes('#ifdef OPAQUE'), 'a blended fragment leaves alpha to its blend');
+    assert.ok(world.includes('gl_FragColor.a = echoesSwim;'));
     // Unless it blends by its coverage as a constant: then alpha carries what
     // of that coverage survived (#1832).
-    const own = high.indexOf(`#elif defined( ${SWIM_COVERAGE_DEFINE} )`);
-    assert.ok(own > high.indexOf('#ifdef OPAQUE'), 'a constant-blended fragment, apart');
-    assert.ok(high.slice(own).includes('gl_FragColor.a *= echoesSwim;'));
-    assert.ok(!high.includes('echoesWaterColor'), 'it adds none of the water’s colour');
-    const low = fog.slice(otherwise);
+    const own = world.indexOf(`#elif defined( ${SWIM_COVERAGE_DEFINE} )`);
+    assert.ok(own > world.indexOf('#ifdef OPAQUE'), 'a constant-blended fragment, apart');
+    assert.ok(world.slice(own).includes('gl_FragColor.a *= echoesSwim;'));
+    assert.ok(!world.includes('echoesWaterColor'), 'it adds none of the water’s colour');
+    const canvas = fog.slice(otherwise);
     assert.ok(
-      low.includes('gl_FragColor.rgb = mix( gl_FragColor.rgb, waterAtFragment, fogFactor );')
+      canvas.includes('gl_FragColor.rgb = mix( gl_FragColor.rgb, waterAtFragment, fogFactor );')
     );
-    assert.ok(!low.includes('echoesColumn'), 'Low reads no column');
+    assert.ok(!canvas.includes('echoesColumn'), 'and reads no column');
     assert.ok(HIGH_WORLD_FOG_SIGN < 0);
     const deepest = waterColorAt(DEPTH.MAX_M);
-    assert.ok(deepest.r >= 0, 'the colour Low holds there is no sign');
+    assert.ok(deepest.r >= 0, 'the colour the canvas holds there is no sign');
   });
 
   it('mixes toward the water in the space the fragment is already in', async () => {

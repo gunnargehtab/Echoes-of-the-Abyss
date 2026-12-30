@@ -83,7 +83,7 @@ describe('a structure reaches the ground it stands on (#2356)', () => {
 });
 
 describe('a structure lights its approach (#1929)', () => {
-  it('seats each navy’s five yard lights on drawn emissive metal; Low has none', async () => {
+  it('seats each navy’s five yard lights on drawn emissive metal; a contact’s has none', async () => {
     for (const structure of [
       StructureKind.Bastion,
       StructureKind.Foundry,
@@ -95,20 +95,17 @@ describe('a structure lights its approach (#1929)', () => {
         const key = { structure, faction };
         const slug = slugFor(key);
         const raw = await parse(`${slug}.glb`);
-        assert.equal(buildTemplate(raw, key).structureLamp, null, `${slug} at Low`);
-        const high = buildTemplate(raw, key, 'standard', undefined, true);
-        assert.ok(high.structureLamp, `a fixture on ${slug}`);
-        const at = high.root.localToWorld(high.structureLamp.clone());
-        assert.ok(at.y + high.groundM > 0, `${slug}: underground on flat ground`);
+        assert.equal(buildTemplate(raw, key).structureLamp, null, `${slug} on a contact`);
+        const own = buildTemplate(raw, key, 'standard', undefined, true);
+        assert.ok(own.structureLamp, `a fixture on ${slug}`);
+        const at = own.root.localToWorld(own.structureLamp.clone());
+        assert.ok(at.y + own.groundM > 0, `${slug}: underground on flat ground`);
         const outward = at.clone().setY(0).normalize();
         const ray = new Raycaster(at.clone().addScaledVector(outward, 1), outward.negate());
-        high.root.updateMatrixWorld(true);
+        own.root.updateMatrixWorld(true);
         const lamps = [];
-        high.root.traverse((part) => {
-          if (
-            part instanceof Mesh &&
-            high.emissives.some((lamp) => lamp.material === part.material)
-          )
+        own.root.traverse((part) => {
+          if (part instanceof Mesh && own.emissives.some((lamp) => lamp.material === part.material))
             lamps.push(part);
         });
         const hit = ray.intersectObjects(lamps, false)[0];
