@@ -56,7 +56,7 @@ on that material.
 
 - **Ride the ink's carrier, and leave the light for last.** Install after `installSurveyInk`'s
   `carrier`, read its `vSurveyXZ`, chain its hook and key. The patch lands after
-  `<color_fragment>`, where the bake's colour already is, and before the light, the veil and
+  `<color_fragment>`, where the bake's colour already is, and before the veil, the light and
   the fog. The ink is no part of it: a mesh of its own draws it over the lit ground.
 - **Relief is a hollow, never a hillshade.** There is no sun below the Lid, so no term reads a
   light's heading. Dunes, ripples, scours and cracks are hollows from 0 to 1, and the program
