@@ -4062,8 +4062,9 @@ is specified in [map-visuals.md](map-visuals.md) §4, with the ladder that keeps
 the quietest map-furniture outline and below your own unselected detection ring in §5.
 
 Within a region, the ground is allowed **texture, not information**. The renderer lays a
-deterministic detail relief under the authored floor and lights it with the shared key
-light, so a vent field reads as broken ground, the trench floor as pressure-eroded stone,
+deterministic detail relief under the authored floor. The lit world lights it as it lights
+the ground, and the campaign board's chart has its light painted in, from the shared key
+light. So a vent field reads as broken ground, the trench floor as pressure-eroded stone,
 and coral ruins as terraced right angles — "Environmental Shapes" below, become pixels.
 The free-water study cuts its coral as wandering benches instead
 ([free-water-slice.md](free-water-slice.md) §9, "Crater walls").
@@ -4082,9 +4083,10 @@ stayed at two fifths of #967's target. The owner lifted the ceiling on two condi
 them the ground averages to its fill, where the 5–10 % band was authored, rather than the
 5 % or so under it where darken-only texture had held the home plateau:
 
-- **No texture averages brighter than its fill.** Each texture pass is centred: a face turned
-  to the key light lifts and one turned from it darkens. Over many of its own scale — dune
-  cycles, ripples, the relief's and the mottle's wavelengths — it averages to the fill or
+- **No texture averages brighter than its fill.** What is painted is centred: the mottle, the
+  silt's grain, and on the chart the relief, where a face turned to the key light lifts and one
+  turned from it darkens. Over many of its own scale — the relief's and the mottle's
+  wavelengths — it averages to the fill or
   under it, within a thousandth of the fill. So wherever the eye averages, the ground keeps
   its brightness, the fills keep the 5–10 % band, and depth keeps reading as luminance.
 - **No pixel lifts past 0.15 of its fill** (`TERRAIN_LIFT`): the bake's texture takes 0.05
@@ -4122,8 +4124,9 @@ Three further layers of the same texture-not-information rule:
   row of the ground it stands in: the Coral Ruins' laid blocks, in courses down its sides, or
   the Resonance Field's broken bumps. Until
   [#2373](https://github.com/gunnargehtab/Echoes-of-the-Abyss/issues/2373) it was one flat
-  colour between ground that had both, and the Underworks is 44 % roof. The grain is one gain
-  on all three channels, under the texture rules above, and marks no route and no mouth
+  colour between ground that had both, and the Underworks is 44 % roof. Its mottle is one gain
+  on all three channels, under the texture rules above, and its slope leans the stone to the
+  light. Neither marks a route or a mouth
   (`packages/frontend/src/game/roofStone.ts`). Accepted on 26 December 2026.
 - **World light.** Terrain-owned light exists in exactly five families, spec'd and
   capped in [style-neon-noir.md](style-neon-noir.md) "World light": **vent ember**

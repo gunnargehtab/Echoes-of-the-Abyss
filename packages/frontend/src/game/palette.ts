@@ -729,7 +729,7 @@ const LIGHT_X = -0.45;
 const LIGHT_Y = -0.6;
 const LIGHT_Z = 0.66;
 
-/** The same key light, for the shaders that shade the ground after the bake. */
+/** The same key light, for a test: nothing a match draws of its ground is shaded by it. */
 export const KEY_LIGHT = { x: LIGHT_X, y: LIGHT_Y, z: LIGHT_Z } as const;
 
 /**

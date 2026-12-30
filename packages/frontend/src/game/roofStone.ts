@@ -10,9 +10,10 @@
  * in. Until this a roof was one flat colour over 1.5 km, between ground that
  * had both.
  *
- * It is texture and nothing else, under the ground's rules: every term is one
+ * It is texture and nothing else, under the ground's rules: its mottle is one
  * gain on all three channels, centred on the fill, and lifts it by no more
- * than the bake's share of `TERRAIN_LIFT`. No sim reads it, no route is drawn
+ * than the bake's share of `TERRAIN_LIFT`, and its slope only leans the stone
+ * to the light. No sim reads it, no route is drawn
  * from it, and the mesh stays the rock's (`roofSurfaceDepthM`).
  *
  * In a shader and not a bake, since a roof has sides: a plan-view texture

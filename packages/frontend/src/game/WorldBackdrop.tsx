@@ -10,7 +10,8 @@
  * It decides nothing about the board and owns no input: the canvas takes no
  * pointer events and nothing here is focusable. Loaded on demand, as the match
  * is (#442), so the title screen's bundle does not carry three.js; the board is
- * drawn before this arrives, and drawn alone when it cannot (no WebGL).
+ * drawn before this arrives, and drawn alone when it cannot (no WebGL,
+ * or a display that cannot draw a match).
  *
  * `target` is where the camera should stand. The board's frame is held from
  * mount; a mission's id travels home — the spawn, at the home dolly — over
