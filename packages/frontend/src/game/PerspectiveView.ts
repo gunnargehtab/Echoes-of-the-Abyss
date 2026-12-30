@@ -1983,9 +1983,9 @@ export class PerspectiveView {
     publishGraphicsQualityStatus(this.qualityState);
     // At Low the water is the backdrop's; at High the composite adds it.
     this.backdrop.mesh.visible = !this.high.on;
-    // Two reasons to stand the scene again: High has just gone on or off, a
-    // restore among them, which took High's targets; or the scene is still the
-    // other quality's, because a lost context had turned High off already.
+    // Two reasons to stand the scene again: High has just gone on or off, as it
+    // comes on at a restore, after a loss that took its targets; or the scene is
+    // still High's, because a lost context had turned High off already.
     if (this.high.on === was && this.high.on === this.standsHigh) return;
     this.standsHigh = this.high.on;
     // A wreck is drawn from the template of the quality it was lost at, and goes with it.
